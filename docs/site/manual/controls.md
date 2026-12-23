@@ -13,7 +13,7 @@ d-pad also works the cursor keys, which many MSX games read instead of the joyst
 ## Desktop keyboard defaults
 
 BeamRacer has two keyboard profiles. Player 1 uses profile 1. Two players can share one keyboard by giving player 2
-profile 2 (Input > Controllers, buttons & hotkeys... > Players).
+profile 2 (Input > Controllers, buttons & hotkeys… > Players).
 
 The button names are the NES ones; the other systems map their buttons onto them (see [Per-system buttons](#per-system-buttons)).
 
@@ -91,7 +91,7 @@ carry all five pads.
 
 ## The Controllers dialog
 
-**Input > Controllers, buttons & hotkeys...** has three tabs.
+**Input > Controllers, buttons & hotkeys…** has three tabs.
 
 ![The Players tab: console ports, Four Score, auto-select, the player list with Swap, and the live device list](../img/manual/controllers-players.png)
 
@@ -102,7 +102,7 @@ carry all five pads.
   Famicom 4-player adapter (players 3/4), Arkanoid paddle (Famicom)), **Four Score (4 players)** and **Auto-select
   devices from the ROM**.
 - **Players: which device drives each player**: for each player a controller ("Any unassigned controller", a specific
-  pad or none) and a keyboard profile (Keyboard 1, Keyboard 2 or none). **Press a button...** assigns the next device you
+  pad or none) and a keyboard profile (Keyboard 1, Keyboard 2 or none). **Press a button…** assigns the next device you
   press; **Swap** exchanges two players.
 - **Devices: press a button and watch its row light up**: every connected device. **Identify (rumble)** shakes the
   selected Xbox-compatible or PlayStation controller.
@@ -124,7 +124,7 @@ hidden, you choose which of the two drives a player.
 - Keyboard columns edit the player's keyboard profile, shared by every player that uses it.
 - Controller names follow the pad: PlayStation pads show Cross, Circle, Square, Triangle, L1, R1, Options, Create /
   Share, PS, the touchpad click and (DualSense) the mute button.
-- **Reset keyboard to defaults**, **Reset controller to defaults**, **Stick deadzone:** (percent).
+- **Reset keyboard to defaults**, **Reset controller to defaults**, **Stick deadzone** (percent).
 
 ### Hotkeys
 
@@ -152,7 +152,7 @@ PlayStation or Nintendo), setup uses that family's button names; with a mix, gen
 
 **Tilt cartridges** (Kirby Tilt 'n' Tumble, Command Master and other Game Boy tilt cartridges):
 
-- Desktop, **Emulation > Game Boy > Tilt controls...** ("Keys, a controller stick or the mouse tilt Kirby Tilt 'n'
+- Desktop, **Emulation > Game Boy > Tilt controls…** ("Keys, a controller stick or the mouse tilt Kirby Tilt 'n'
   Tumble and other tilt cartridges."): keys Tilt up (top edge down) = I, Tilt down = K, Tilt left = J, Tilt right = L;
   Controller stick: Right stick (default), Left stick or None; "Mouse tilts while held" (a key or mouse button, none by
   default); "Full tilt (g)" (default 1.0); "Mouse travel for full tilt (px)" (default 200).
@@ -164,12 +164,12 @@ PlayStation or Nintendo), setup uses that family's button names; with a mix, gen
 
 **Game Boy Camera**:
 
-- Desktop, **Emulation > Game Boy > Camera**: Webcam, Picture file..., Test pattern; Webcam device; Mirror the webcam
+- Desktop, **Emulation > Game Boy > Camera**: Webcam, Picture file…, Test pattern; Webcam device; Mirror the webcam
   picture; Switch the webcam off while minimised. "The webcam is only switched on while a camera game takes pictures." The
   status bar shows "Camera in use" while it is on. "Pictures stay in the game's save memory; nothing is uploaded or saved
   elsewhere."
 - Android: ☰ > **Game Boy** > **Camera sees** (Phone camera, Picture, Test pattern), **Which camera** (Front, Back),
-  **Mirror the front camera**, **Choose picture...**. Android asks for camera permission the first time.
+  **Mirror the front camera**, **Choose picture…**. Android asks for camera permission the first time.
 - During netplay every player's game sees the test pattern.
 
 ## Light guns, paddles and mats
@@ -264,7 +264,7 @@ hotkeys."
 
 ### Android controller setup
 
-☰ > Input > **Controllers / remap...**. Tabs:
+☰ > Input > **Controllers / remap…**. Tabs:
 
 - **Players**: which controller and which keyboard / mouse drive each player ("Controller: any unassigned controller"),
   detection ("press any button on the controller or a key on the keyboard that should be player N"), **Swap with**,

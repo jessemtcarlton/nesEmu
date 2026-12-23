@@ -8,7 +8,7 @@ Seven scripts in [examples/](examples/), each showing one kind of tool. They are
 controller input, stops the script and fails if a Lua error occurred or a script did not produce its expected result
 (listed under each example). Change the addresses at the top of a script to use it with another game.
 
-To try one: open the Lua window (Tools > Lua Script Window, or Game > Lua script... on Android), open the file, and it starts.
+To try one: open the Lua window (Tools > Lua Script Window, or Game > Lua script… on Android), open the file, and it starts.
 
 ## hud.lua: a heads-up display
 

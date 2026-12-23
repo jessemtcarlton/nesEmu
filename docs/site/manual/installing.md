@@ -65,7 +65,7 @@ screenshots folder**, **File > Open videos folder**, **View > HD pack > Open HdP
 ### Plugins
 
 Platform plugins are DLLs in a `plugins` folder beside `BeamRacer.exe`. BeamRacer asks once before it loads a new or changed
-plugin DLL. See [Desktop menus](menus-desktop.md#help) (Help > Plugins...) and the [SDK guide](../sdk.md).
+plugin DLL. See [Desktop menus](menus-desktop.md#help) (Help > Plugins…) and the [SDK guide](../sdk.md).
 
 ### Uninstalling
 
@@ -78,7 +78,7 @@ Remove Windows notification registration** first: it deletes the one registry ke
 ## Linux and macOS (preview)
 
 `src/BeamRacer.Avalonia` is a desktop app for Windows, Linux and macOS, built with Avalonia UI and SDL 3. It is a preview:
-it opens games (File > Open game..., File > Library..., or a game on the command line), runs the games through the same
+it opens games (File > Open game…, File > Library…, or a game on the command line), runs the games through the same
 emulation host, cores and settings as the Windows app (its selftest has run the NES, Game Boy, Mega Drive, Sega CD, PC
 Engine, Super NES, Game Boy Advance, Atari 800XL and Atari 2600; the other systems are unverified in this app), and has the
 File, Emulation, View and Help menus: save states and slots, the auto state, Close game, pause, frame advance, reset, fast
@@ -128,7 +128,7 @@ host (matching the host's game and receiving its patch still work). See [Netplay
 
 ### No games included
 
-Neither app includes games. On Android, open a game with **Open ROM...** or add a folder in the library (see
+Neither app includes games. On Android, open a game with **Open ROM…** or add a folder in the library (see
 [Opening games](opening-games.md) and [The library](library.md)).
 
 Next: [First run](first-run.md)

@@ -37,7 +37,7 @@ public sealed partial class MainForm
             ("library", "From the &library (the ROMs the library scan found)") })
             Choice(fw, text, () => _settings.A8Firmware == key, () => _settings.A8Firmware = key);
         fw.DropDownItems.Add(new ToolStripSeparator());
-        fw.DropDownItems.Add(new ToolStripMenuItem("Set the original &ROMs (zip, folder or file)...", null, (_, _) => PickAtari8Roms()));
+        fw.DropDownItems.Add(new ToolStripMenuItem("Set the original &ROMs (zip, folder or file)…", null, (_, _) => PickAtari8Roms()));
         fw.DropDownItems.Add(new ToolStripMenuItem("&Forget the original ROMs", null, (_, _) => { _settings.A8Roms = ""; Atari8SettingChanged(); }));
         menu.DropDownOpening += (_, _) =>
         {

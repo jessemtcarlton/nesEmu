@@ -29,7 +29,7 @@ public sealed partial class MainForm
         var send = new ToolStripMenuItem("Allow sending &games to players (host)") { CheckOnClick = true, Checked = _settings.NetplayRomSending,
             ToolTipText = "Offer, per session, to send the game to players who don't have it. You confirm each time that you may share the file (e.g. homebrew or your own work)." };
         send.Click += (_, _) => { _settings.NetplayRomSending = send.Checked; _settings.Save(); };
-        var dat = new ToolStripMenuItem("Game &names from No-Intro DATs...", null, (_, _) => ChooseDatFolder())
+        var dat = new ToolStripMenuItem("Game &names from No-Intro DATs…", null, (_, _) => ChooseDatFolder())
             { ToolTipText = "A folder of No-Intro .dat files: netplay names games by them (title, region, revision). Read only." };
         return new ToolStripItem[] { send, dat };
     }

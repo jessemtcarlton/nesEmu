@@ -43,7 +43,7 @@ sealed class PlatformSettingsForm : Form
         _scope.Enabled = _scope.Items.Count > 1;
         _scope.SelectedIndexChanged += (_, _) => LoadValues();
         var top = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(8, 8, 8, 0) };
-        top.Controls.Add(new Label { Text = "Settings for:", AutoSize = true, Padding = new Padding(0, 6, 0, 0) });
+        top.Controls.Add(new Label { Text = "Settings for", AutoSize = true, Padding = new Padding(0, 6, 0, 0) });
         top.Controls.Add(_scope);
         Build();
         var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, AutoSize = true };
@@ -121,7 +121,7 @@ sealed class PlatformSettingsForm : Form
                 break;
             default: // a file or a folder: a path and Browse
                 var path = new TextBox { Width = 230 };
-                var browse = new Button { Text = "Browse...", AutoSize = true };
+                var browse = new Button { Text = "Browse…", AutoSize = true };
                 bool folder = d.Kind == SettingKind.Folder;
                 browse.Click += (_, _) =>
                 {

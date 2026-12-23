@@ -82,6 +82,12 @@ static partial class LibraryTest
             && kept.Any(c => c.System == ConsoleSystem.SegaCd && c.Games == 0));
         var none = new List<SystemEntry> { new(ConsoleSystem.Nes, true) };
         Eq("chips: a firmware-only library has no games", LibrarySystems.Chips(LibrarySystems.Tiles(none), null).Single().Games, 0);
+        // a system with only its BIOS / firmware in the library gets a tile (and chip) with 0 games, in its place, so its section is reachable
+        var fwTiles = LibrarySystems.WithFirmware(tiles, [ConsoleSystem.GameBoyColor, ConsoleSystem.Nes]);
+        Eq("firmware tiles: a 0-game tile for a firmware-only system, in its place", string.Join(",", fwTiles.Select(t => t.System + ":" + t.Games)),
+            "Nes:1,GameBoy:2,GameBoyColor:0,PcEngine:1,PcEngineCd:1");
+        Check("firmware tiles: Close game counts systems with games only", !LibrarySystems.OpenSystemsAfterClose(LibrarySystems.WithFirmware(tiles.Take(1).ToList(), [ConsoleSystem.GameBoy])));
+        Check("firmware tiles: their chips", LibrarySystems.Chips(fwTiles, null).Any(c => c.System == ConsoleSystem.GameBoyColor && c.Games == 0));
 
         // what a load counts (MainActivity.LoadRomFromUri): a resumed game moves to the top but is no play, the patched and the plain counted apart
         Eq("count: a plain game opened is counted", PlayCount.ForLoad(patched: false, resumed: false), new PlayCount.Load(Plain: true, Patched: false));

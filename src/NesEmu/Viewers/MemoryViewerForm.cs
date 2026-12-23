@@ -33,11 +33,11 @@ public sealed class MemoryViewerForm : ViewerForm
         };
 
         var top = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 42, Padding = new Padding(4, 6, 0, 0) };
-        top.Controls.Add(new Label { Text = "Region:", AutoSize = true, Margin = new Padding(3, 6, 3, 0) });
+        top.Controls.Add(new Label { Text = "Region", AutoSize = true, Margin = new Padding(3, 6, 3, 0) });
         foreach (var r in _regions) _combo.Items.Add(r.Name);
         _combo.SelectedIndex = 0;
         top.Controls.Add(_combo);
-        top.Controls.Add(new Label { Text = "Go to ($):", AutoSize = true, Margin = new Padding(12, 6, 3, 0) });
+        top.Controls.Add(new Label { Text = "Go to ($)", AutoSize = true, Margin = new Padding(12, 6, 3, 0) });
         top.Controls.Add(_goto);
         var go = new Button { Text = "Go", Width = 40 };
         top.Controls.Add(go);

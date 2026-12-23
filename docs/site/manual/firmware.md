@@ -43,12 +43,12 @@ shows a note and keeps the old choice.
 
 Where the settings are:
 
-- FDS: desktop **Disk > FDS BIOS**; Android ☰ > **Game** > **FDS BIOS** and **Set disksys.rom...**.
+- FDS: desktop **Disk > FDS BIOS**; Android ☰ > **Game** > **FDS BIOS** and **Set disksys.rom…**.
 - GBA: desktop **Emulation > Game Boy Advance > BIOS**; Android ☰ > **Game Boy Advance** > **BIOS** and **Import
-  gba_bios.bin...**.
-- 32X: desktop **Emulation > 32X > BIOS**; Android ☰ > **32X** > **BIOS** and **Import the 32X BIOS files...**.
-- Sega CD: desktop **Emulation > Sega CD > BIOS** (with **Set the USA / Europe / Japan BIOS...**); Android ☰ > **Sega CD /
-  Mega-CD** > **BIOS** and the three **Import a Sega CD BIOS (...)...** buttons. Automatic uses your BIOS for the disc's
+  gba_bios.bin…**.
+- 32X: desktop **Emulation > 32X > BIOS**; Android ☰ > **32X** > **BIOS** and **Import the 32X BIOS files…**.
+- Sega CD: desktop **Emulation > Sega CD > BIOS** (with **Set the USA / Europe / Japan BIOS…**); Android ☰ > **Sega CD /
+  Mega-CD** > **BIOS** and the three **Import a Sega CD BIOS (...)…** buttons. Automatic uses your BIOS for the disc's
   region, else another region's, else the built-in one.
 
 - VIC-20 and C64: desktop **Emulation > Commodore > Firmware**; Android ☰ > **Commodore VIC-20 / 64** > **Firmware** and
@@ -64,8 +64,8 @@ and cassette (C:) handlers, SIO and the disk interface, the vertical blank and i
 is DOS's own). It has no BASIC: programs written in BASIC need the original BASIC ROM, and programs that call undocumented OS
 routines need the original OS.
 - FM Towns: desktop **Emulation > FM Towns > Firmware** (Automatic, Original ROMs only, From the library; **Set the FM Towns
-  ROMs (folder or zip)...**, **Forget the ROMs**); Android ☰ > **FM Towns** > **Firmware** (Auto, Original ROMs, From library)
-  and **Import FM Towns ROM set (zip)...**. Automatic uses your set, else the one the library found. Every choice needs the
+  ROMs (folder or zip)…**, **Forget the ROMs**); Android ☰ > **FM Towns** > **Firmware** (Auto, Original ROMs, From library)
+  and **Import FM Towns ROM set (zip)…**. Automatic uses your set, else the one the library found. Every choice needs the
   original ROMs for now.
 
 BeamRacer's own Commodore firmware loads and runs cartridges, programs (`.prg`), tapes and disks and has a small BASIC
@@ -152,15 +152,15 @@ With "Original only" chosen and no file found:
 - Android: "Cannot run this game", for example "...Import it in the menu (Game Boy Advance > Import gba_bios.bin), or
   choose Auto or Built-in." For the FDS the app asks for the BIOS file.
 - A plugin platform: "<platform> needs <description> (<file>): choose it in Emulation > Platform settings > <platform>, or
-  put it next to the game." (The desktop menu is actually **Emulation > Platforms > <platform> settings...**.)
+  put it next to the game." (The desktop menu is actually **Emulation > Platforms > <platform> settings…**.)
 
 ## Game Boy boot ROMs
 
 - **Emulation > Game Boy > Start games without a boot ROM** (default): the game starts at once, as after the boot ROM.
 - **Start games with BeamRacer's own boot intro**: BeamRacer's own start-up animation.
-- **Original Game Boy boot ROM (none)...** / **Original Game Boy Color boot ROM (none)...**: choose the original file (256
-  or 2304 bytes); the caption then names it. Android: **Original Game Boy boot ROM...**, **Original Game Boy Color boot
-  ROM...**, **Forget the original boot ROMs**.
+- **Original Game Boy boot ROM (none)…** / **Original Game Boy Color boot ROM (none)…**: choose the original file (256
+  or 2304 bytes); the caption then names it. Android: **Original Game Boy boot ROM…**, **Original Game Boy Color boot
+  ROM…**, **Forget the original boot ROMs**.
 
 ## How BIOS identity travels
 

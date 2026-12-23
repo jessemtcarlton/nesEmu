@@ -133,7 +133,7 @@ static partial class Program
             f.Controls.OfType<TableLayoutPanel>().First().Controls.OfType<FlowLayoutPanel>().First().Controls.OfType<Button>().Last().PerformClick();
             Pump(50);
             Check(logouts == 1 && !session.IsLoggedIn && session.Token == null, "Log out button logs out");
-            Check(f.UserText == "Not logged in" && f.LogInOutText == "Log in..." && !f.ProfileLinkShown && f.AchievementList.Items.Count == 0 && !f.HasAvatar,
+            Check(f.UserText == "Not logged in" && f.LogInOutText == "Log in…" && !f.ProfileLinkShown && f.AchievementList.Items.Count == 0 && !f.HasAvatar,
                 $"window after logout: \"{f.UserText}\", button \"{f.LogInOutText}\", {f.AchievementList.Items.Count} rows");
             using (var bmp = new Bitmap(f.Width, f.Height))
             {

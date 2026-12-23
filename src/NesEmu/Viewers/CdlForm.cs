@@ -25,8 +25,8 @@ public sealed class CdlForm : ViewerForm
 
         var bar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 38, Padding = new Padding(4, 4, 0, 0) };
         var reset = new Button { Text = "Reset", AutoSize = true };
-        var save = new Button { Text = "Save...", AutoSize = true };
-        var load = new Button { Text = "Load...", AutoSize = true };
+        var save = new Button { Text = "Save…", AutoSize = true };
+        var load = new Button { Text = "Load…", AutoSize = true };
         bar.Controls.AddRange(new Control[] { _toggle, reset, save, load });
         _toggle.Click += (_, _) => Toggle();
         reset.Click += (_, _) => { lock (Host.EmuLock) _dbg.Cdl?.Reset(); _statTick = 0; SafeRefresh(); };
@@ -92,7 +92,7 @@ public sealed class CdlForm : ViewerForm
             DrawMap(cdl);
         }
         _stats.Text = (on ? "LOGGING\n" : "Stopped\n") + _statText;
-        if (_status.Text.Length == 0 || _status.Text == "Idle") _status.Text = on ? "Logging..." : "Stopped";
+        if (_status.Text.Length == 0 || _status.Text == "Idle") _status.Text = on ? "Logging…" : "Stopped";
     }
 
     void DrawMap(Cdl cdl)

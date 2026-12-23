@@ -37,17 +37,20 @@ public sealed class CheatsForm : Form
         var remove = new Button { Text = "Remove", AutoSize = true };
         remove.Click += (_, _) => RemoveSelected();
         var close = new Button { Text = "Close", AutoSize = true, DialogResult = DialogResult.OK };
-        var import = new Button { Text = "Import .cht...", AutoSize = true };
+        var import = new Button { Text = "Import .cht…", AutoSize = true };
         import.Click += (_, _) => ImportFile();
-        var paste = new Button { Text = "Paste list...", AutoSize = true };
+        var paste = new Button { Text = "Paste list…", AutoSize = true };
         paste.Click += (_, _) => PasteList();
-        var browse = new Button { Text = "Browse cheat database...", AutoSize = true };
+        var browse = new Button { Text = "Browse cheat database…", AutoSize = true };
         browse.Click += (_, _) => BrowseDatabase();
         _code.KeyDown += (_, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; AddCheat(); } };
         _desc.KeyDown += (_, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; AddCheat(); } };
 
         var row = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, Padding = new Padding(6) };
-        row.Controls.AddRange(new Control[] { new Label { Text = "Code:", AutoSize = true, Margin = new Padding(0, 6, 0, 0) }, _code, _desc, add, remove, close });
+        row.Controls.AddRange(new Control[] { new Label { Text = "Code", AutoSize = true, Margin = new Padding(0, 6, 0, 0) }, _code, _desc, add, remove });
+        // Close on its own row at the right, away from Remove
+        var closeRow = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(6, 0, 6, 6) };
+        closeRow.Controls.Add(close);
         var row2 = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, Padding = new Padding(6, 0, 6, 0) };
         row2.Controls.AddRange(new Control[] { browse, import, paste });
         var errRow = new Panel { Dock = DockStyle.Bottom, Height = 22, Padding = new Padding(8, 2, 0, 0) };
@@ -57,6 +60,7 @@ public sealed class CheatsForm : Form
         Controls.Add(errRow);
         Controls.Add(row2);
         Controls.Add(row);
+        Controls.Add(closeRow);
         AcceptButton = null;
         CancelButton = close;
         _list.KeyDown += (_, e) => { if (e.KeyCode == Keys.Delete) RemoveSelected(); };

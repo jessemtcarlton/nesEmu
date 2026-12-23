@@ -61,12 +61,12 @@ public sealed partial class MainForm
         view.DropDownItems.Add(new ToolStripSeparator());
         _vrItem = new ToolStripMenuItem("&VR headset", null, (_, _) => ToggleVr())
         {
-            ToolTipText = "Shows the game on a big screen in a VR headset (OpenXR: SteamVR, Windows Mixed Reality, Oculus...).\n"
+            ToolTipText = "Shows the game on a big screen in a VR headset (OpenXR: SteamVR, Windows Mixed Reality, Oculus…).\n"
                 + "3-D games (Virtual Boy, 3-D glasses) show in true 3-D. Play with the gamepad or keyboard; a controller's\n"
                 + "menu button pauses.",
         };
         view.DropDownItems.Add(_vrItem);
-        view.DropDownItems.Add(new ToolStripMenuItem("VR &settings...", null, (_, _) => ShowVrSettings()));
+        view.DropDownItems.Add(new ToolStripMenuItem("VR &settings…", null, (_, _) => ShowVrSettings()));
         view.DropDownItems.Add(new ToolStripMenuItem("&Recenter VR view", null, (_, _) => _vr?.Recenter()) { ShortcutKeys = Keys.Control | Keys.Shift | Keys.R });
         view.DropDownOpening += (_, _) => _vrItem.Checked = _vr != null;
     }
@@ -82,7 +82,7 @@ public sealed partial class MainForm
         if (_vr != null)
         {
             _vr.Stop();
-            _statusLabel.Text = "Leaving VR...";
+            _statusLabel.Text = "Leaving VR…";
             return;
         }
         var vr = new VrSession(Host, VrSettingsFromSettings(),
@@ -99,7 +99,7 @@ public sealed partial class MainForm
         });
         _vr = vr;
         vr.SetDisplay(_display.DrawnOptions.Clone());
-        _statusLabel.Text = "Starting VR...";
+        _statusLabel.Text = "Starting VR…";
         vr.Start();
     }
 
@@ -114,7 +114,7 @@ public sealed partial class MainForm
         vr?.Dispose();
     }
 
-    void ShowVrSettings()
+    internal void ShowVrSettings()
     {
         using var f = new Form
         {
@@ -159,6 +159,8 @@ public sealed partial class MainForm
         f.Controls.Add(t);
         f.AcceptButton = ok;
         f.CancelButton = cancel;
+        Theme.Apply(f); // it was the one dialog left in Windows' light look
+        f.AutoScale96();
         if (f.ShowDialog(this) != DialogResult.OK) return;
         _settings.VrScreenWidth = (double)width.Value;
         _settings.VrDistance = (double)dist.Value;

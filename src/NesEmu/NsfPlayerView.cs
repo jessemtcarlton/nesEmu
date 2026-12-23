@@ -127,6 +127,8 @@ sealed class NsfPlayerView : UserControl
         var more = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0) };
         more.Controls.Add(_export); more.Controls.Add(_viewer);
         transport.Controls.Add(more, 6, 0);
+        // one row: every control centred in it with the same margins (the theme gives the buttons the drop-down's height)
+        foreach (Control c in transport.Controls) { c.Anchor = AnchorStyles.Left; c.Margin = new Padding(3); }
 
         // scrub bar row: the bar, then the A-B / clip controls and the clip light at its right end
         var scrubRow = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 4, RowCount = 1, Margin = new Padding(0), Padding = new Padding(0, 0, 8, 0) };
@@ -137,7 +139,6 @@ sealed class NsfPlayerView : UserControl
         _clipLight.Size = new Size(40, 22); // logical size: the view is DPI-scaled with the form
         _clipLight.Margin = new Padding(6, 0, 0, 0);
         scrubRow.Controls.Add(_timeline, 0, 0); scrubRow.Controls.Add(_ab, 1, 0); scrubRow.Controls.Add(_exportClip, 2, 0); scrubRow.Controls.Add(_clipLight, 3, 0);
-        _repeat.Margin = new Padding(3, 5, 3, 3);
 
         _ab.Click += (_, _) => CycleAb();
         _exportClip.Click += (_, _) => { if (_host.Nsf is { Looping: true } lp) ExportWav(lp.LoopA, lp.LoopB); };
@@ -376,14 +377,14 @@ sealed class NsfPlayerView : UserControl
         int rate = 44100;
         var cts = _exportCts = new CancellationTokenSource();
         _export.Text = "Cancel export";
-        _status($"Exporting \"{label}\"...");
+        _status($"Exporting \"{label}\"…");
         Task.Run(() =>
         {
             int lastPct = -1;
             var samples = NsfPlayer.Render(data, song, rate, muteMask: apuMute, chipMute: chipMute, progress: f =>
             {
                 int pct = (int)(f * 100);
-                if (pct != lastPct) { lastPct = pct; BeginInvokeSafe(() => _status($"Exporting \"{label}\"... {pct}%")); }
+                if (pct != lastPct) { lastPct = pct; BeginInvokeSafe(() => _status($"Exporting \"{label}\"… {pct}%")); }
                 return !cts.IsCancellationRequested;
             }, fromMs: fromMs ?? -1, toMs: toMs ?? -1);
             if (cts.IsCancellationRequested) return "Export cancelled";
