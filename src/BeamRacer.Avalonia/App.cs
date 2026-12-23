@@ -5,12 +5,24 @@ using Avalonia.Themes.Fluent;
 
 namespace BeamRacer.CrossPlatform;
 
-/// <summary>The application: the Fluent theme in its dark variant (the Night Drive look's base) and the main window.</summary>
+/// <summary>The application: the Fluent theme in its dark variant with the Night Drive colours and control tokens
+/// (NesCore.Branding.ControlTokens: cyan accent, square corners) and the main window.</summary>
 sealed class App : Application
 {
     public override void Initialize()
     {
-        Styles.Add(new FluentTheme());
+        static Avalonia.Media.Color C(uint argb) => Avalonia.Media.Color.FromUInt32(argb);
+        var fluent = new FluentTheme();
+        fluent.Palettes[ThemeVariant.Dark] = new ColorPaletteResources
+        {
+            Accent = C(NesCore.Branding.ControlTokens.Accent),
+            RegionColor = C(NesCore.Branding.Theme.Night),
+            AltHigh = C(NesCore.Branding.Theme.Void),
+            BaseHigh = C(NesCore.Branding.ControlTokens.Text),
+            ChromeMediumLow = C(NesCore.Branding.ControlTokens.Fill),
+        };
+        Styles.Add(fluent);
+        Resources["ControlCornerRadius"] = new CornerRadius(0); // the desktop app's standard controls are square too
         RequestedThemeVariant = ThemeVariant.Dark;
     }
 

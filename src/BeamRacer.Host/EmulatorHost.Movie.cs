@@ -133,7 +133,7 @@ public sealed partial class EmulatorHost
         try
         {
             var (h, p) = NetplayAddress.Parse(address);
-            status($"Connecting to {h}:{p}...");
+            status($"Connecting to {h}:{p}…");
             var ep = await Task.Run(() => NetplayAddress.Resolve(h, p), ct);
             t = new UdpTransport(0, ep.AddressFamily);
             var tr = t;

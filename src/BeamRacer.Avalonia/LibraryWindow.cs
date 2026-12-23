@@ -30,7 +30,7 @@ sealed class LibraryWindow : Window
         Title = "Library";
         Width = 640;
         Height = 600;
-        var choose = new Button { Content = "Folder...", Margin = new Avalonia.Thickness(0, 8, 8, 8) };
+        var choose = new Button { Content = "Folder…", Margin = new Avalonia.Thickness(0, 8, 8, 8) };
         choose.Click += async (_, _) => await ChooseFolder().ConfigureAwait(true);
         var top = new DockPanel();
         DockPanel.SetDock(choose, Dock.Right);
@@ -61,8 +61,8 @@ sealed class LibraryWindow : Window
 
     void Start(string? folder)
     {
-        if (folder == null || !Directory.Exists(folder)) { _status.Text = "Choose the folder your games are in (Folder...)."; return; }
-        _status.Text = "Reading the library...";
+        if (folder == null || !Directory.Exists(folder)) { _status.Text = "Choose the folder your games are in (Folder…)."; return; }
+        _status.Text = "Reading the library…";
         var ct = _cts.Token;
         string cacheFile = Path.Combine(Settings.DataDir, "library-cache", ScanCache.FileNameFor(folder));
         var thread = new Thread(() =>
@@ -70,7 +70,7 @@ sealed class LibraryWindow : Window
             ScanCache cache;
             try { cache = ScanCache.Load(cacheFile, folder); }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException) { cache = new ScanCache(folder); }
-            if (cache.Count > 0) Show(RomIndex.FromCache(folder, cache), "checking for changes...", ct);
+            if (cache.Count > 0) Show(RomIndex.FromCache(folder, cache), "checking for changes…", ct);
             RomIndex? result = null;
             string? error = null;
             try { result = RomIndex.Scan(folder, cache, null, ct); }

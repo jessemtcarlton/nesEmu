@@ -18,16 +18,16 @@ the same model. Desktop and Android play together.
 
 ## Hosting (desktop)
 
-1. Load the game. Netplay > Host game.... The dialog "Host netplay game" shows your LAN addresses.
+1. Load the game. Netplay > Host game…. The dialog "Host netplay game" shows your LAN addresses.
 2. Fill in:
 
    | Field | Choices |
    |---|---|
-   | **UDP port:** | default 7845 |
-   | **Players:** | 2 players - 3 players (needs Four Score) - 4 players (needs Four Score) |
-   | **Netcode:** | Rollback (up to 8 frames, recommended) - Rollback, deep (up to 15 frames, slow PCs stutter) - Delay-based lockstep (no rollback) |
-   | **Input delay:** | Auto (from ping) - 0 frames ... 8 frames |
-   | **Speed:** | 75% - 100% - 125% - 150% - 200%, or type a percentage 50-300 |
+   | **UDP port** | default 7845 |
+   | **Players** | 2 players - 3 players (needs Four Score) - 4 players (needs Four Score) |
+   | **Netcode** | Rollback (up to 8 frames, recommended) - Rollback, deep (up to 15 frames, slow PCs stutter) - Delay-based lockstep (no rollback) |
+   | **Input delay** | Auto (from ping) - 0 frames ... 8 frames |
+   | **Speed** | 75% - 100% - 125% - 150% - 200%, or type a percentage 50-300 |
 
 3. Optionally tick "Send the game to players who don't have it. I have the right to share this file (e.g. homebrew or my own
    work)." (shown when Netplay > Allow sending games to players (host) is on; it is unticked every session).
@@ -37,7 +37,7 @@ For internet play only the host forwards the UDP port on the router; the host re
 
 ## Joining (desktop)
 
-Netplay > Join game..., enter the host's address (optionally `host:port`), **Connect**. You do not need the game loaded: the
+Netplay > Join game…, enter the host's address (optionally `host:port`), **Connect**. You do not need the game loaded: the
 host announces its game and BeamRacer looks for any dump of it (another header, no header, zipped) in your recent files and
 library folder. A patch the host plays with is sent to you. Without a match you are told what you need:
 `You need "Title" (Region) (Revision) for the NES to join this game - ...`. Your controller 1 becomes the player number the host
@@ -88,7 +88,7 @@ host's "Run 50 Hz games at 60 Hz" choice also applies to everyone.
 
 ## The statistics window
 
-Netplay > Statistics... opens "Netplay statistics":
+Netplay > Statistics… opens "Netplay statistics":
 
 | Line | What it tells you |
 |---|---|

@@ -142,4 +142,8 @@ exact list from the code). On Windows, unlocks can be Windows notifications.
 ## Look and feel
 
 One theme source (`src/NesCore/Branding/Theme.cs`, "Night Drive") serves both apps and this site's HTML build. Its text and
-control colours are checked against WCAG 2.2 AA contrast by `NesTest frontendtest`.
+control colours are checked against WCAG 2.2 AA contrast by `NesTest frontendtest`. Every standard control (buttons, tabs,
+text boxes, text areas, sliders, drop-downs, check boxes, up-downs, list headers) takes its height, outline, focus ring and
+state colours from one set of control tokens (`src/NesCore/Branding/ControlTokens.cs`), also checked by `frontendtest`; on the
+desktop the selftest fails on a window with a control left in Windows' own look, and labels are centred on the control beside
+them. Android controls are at least 48 dp high.

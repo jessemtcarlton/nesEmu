@@ -28,6 +28,14 @@ static partial class FrontendTest
             double r = NesCore.Branding.Theme.Contrast(fg, bg);
             Check($"contrast: {what} {r:0.00}:1 (at least {min}:1)", r >= min);
         }
+        // every control state (NesCore.Branding.ControlTokens: both apps draw their controls from these)
+        foreach (var (what, fg, bg, min) in NesCore.Branding.ControlTokens.StatePairs)
+        {
+            double r = NesCore.Branding.Theme.Contrast(fg, bg);
+            Check($"contrast: {what} {r:0.00}:1 (at least {min}:1)", r >= min);
+        }
+        Check("control tokens: one-line controls are at least the 23 px Windows default", NesCore.Branding.ControlTokens.DesktopHeight >= 23);
+        Check("control tokens: Android touch targets are at least 48 dp", NesCore.Branding.ControlTokens.AndroidTarget >= 48);
         Check("contrast: black on white is 21:1", Math.Abs(NesCore.Branding.Theme.Contrast(0xFF000000, 0xFFFFFFFF) - 21) < 0.01);
     }
 

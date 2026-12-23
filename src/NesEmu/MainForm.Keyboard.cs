@@ -185,7 +185,7 @@ public sealed partial class MainForm
             if (slot.Writable)
             {
                 sub.DropDownItems.Add(new ToolStripMenuItem("&Write protect", null, (_, _) => PostMedia(new MediaCommand(MediaAction.WriteProtect, si, protect[si] ? 0 : 1), protect[si] ? "Write protection off" : "Write protected")) { Checked = protect[s] });
-                sub.DropDownItems.Add(new ToolStripMenuItem("&Revert disk to the original...", null, (_, _) => RevertMedia(si)) { Enabled = mounted[s] >= 0 });
+                sub.DropDownItems.Add(new ToolStripMenuItem("&Revert disk to the original…", null, (_, _) => RevertMedia(si)) { Enabled = mounted[s] >= 0 });
             }
             _mediaMenu.DropDownItems.Add(sub);
         }

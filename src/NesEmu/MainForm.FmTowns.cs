@@ -28,7 +28,7 @@ public sealed partial class MainForm
             fw.DropDownItems.Add(it);
         }
         fw.DropDownItems.Add(new ToolStripSeparator());
-        fw.DropDownItems.Add(new ToolStripMenuItem("Set the FM Towns &ROMs (folder or zip)...", null, (_, _) => PickTownsRoms()));
+        fw.DropDownItems.Add(new ToolStripMenuItem("Set the FM Towns &ROMs (folder or zip)…", null, (_, _) => PickTownsRoms()));
         fw.DropDownItems.Add(new ToolStripMenuItem("&Forget the ROMs", null, (_, _) => { _settings.TownsRoms = ""; TownsSettingChanged(true); }));
         var mouse = new ToolStripMenuItem("&Mouse in pad port 2", null, (_, _) => { _settings.TownsMouse = !_settings.TownsMouse; TownsSettingChanged(false); })
         {
