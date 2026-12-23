@@ -277,8 +277,10 @@ Every item power-cycles a running MSX game.
 - **Operating system**: Automatic (your originals if set, else the library's, else built-in), Built-in (BeamRacer's own),
   From the library (the OS and BASIC the library scan found); **Set the original ROMs
   (zip, folder or file)...**, **Forget the original ROMs**. See [Firmware](firmware.md).
+- **Overclock CPU (reduce slowdown)**: Off (the real computer), +25%, +50%, +100% CPU time; greyed out in hardcore mode and
+  during netplay. Applies at once. See [Enhancements](enhancements.md).
 
-Every item power-cycles a running game.
+Every other item power-cycles a running game.
 
 ### Emulation > Platforms
 

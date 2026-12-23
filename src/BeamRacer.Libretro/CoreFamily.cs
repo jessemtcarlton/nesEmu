@@ -24,31 +24,39 @@ public sealed record CoreFamily(string Id, string Name, IReadOnlyList<string> Ex
         new("gb", "BeamRacer Game Boy", ["gb", "gbc", "cgb", "sgb"], [ConsoleSystem.GameBoy, ConsoleSystem.GameBoyColor],
         [
             new("beamracer_gb_model", "Model", ["auto", "dmg", "cgb"]),
+            new("beamracer_gb_sprite_limit", "Sprite limit (10 per line)", ["on", "off"]),
+            new("beamracer_gb_colour", "Colour correction (Game Boy Color LCD)", ["off", "on"]),
         ], []),
         new("snes", "BeamRacer Super NES", ["sfc", "smc", "swc", "fig"], [ConsoleSystem.SuperNes],
         [
             new("beamracer_snes_region", "Region", ["auto", "ntsc", "pal"]),
+            new("beamracer_snes_sprite_limit", "Sprite limit (32 sprites / 34 tiles per line)", ["on", "off"]),
         ], []),
         new("gba", "BeamRacer GBA", ["gba", "agb"], [ConsoleSystem.GameBoyAdvance],
         [
             new("beamracer_gba_bios", "BIOS (original = gba_bios.bin)", Auto3),
+            new("beamracer_gba_sprite_limit", "Sprite limit (drawing time per line)", ["on", "off"]),
+            new("beamracer_gba_colour", "Colour correction (GBA LCD)", ["off", "on"]),
         ], ["gba_bios.bin"]),
         new("sms", "BeamRacer Sega 8-bit", ["sms", "gg", "sg", "sc", "mk3"], [ConsoleSystem.Sg1000, ConsoleSystem.MasterSystem, ConsoleSystem.GameGear],
         [
             new("beamracer_sms_region", "Video standard", ["auto", "ntsc", "pal"]),
             new("beamracer_sms_fm", "FM sound unit", ["on", "off"]),
+            new("beamracer_sms_sprite_limit", "Sprite limit (8 per line; SG-1000: 4)", ["on", "off"]),
         ], []),
         new("md", "BeamRacer Mega Drive", ["md", "gen", "smd", "bin", "32x", "cue", "ccd", "iso", "chd"], [ConsoleSystem.MegaDrive, ConsoleSystem.Sega32X, ConsoleSystem.SegaCd],
         [
             new("beamracer_md_region", "Region", ["auto", "usa", "japan", "europe"]),
             new("beamracer_md_six_button", "Six-button pads", ["on", "off"]),
             new("beamracer_mcd_bios", "Sega CD BIOS (original = bios_CD_U.bin, bios_CD_E.bin, bios_CD_J.bin)", Auto3),
+            new("beamracer_md_sprite_limit", "Sprite limit (20 sprites / 320 dots per line)", ["on", "off"]),
         ], ["bios_CD_U.bin", "bios_CD_E.bin", "bios_CD_J.bin"]),
         new("pce", "BeamRacer PC Engine", ["pce", "sgx"], [ConsoleSystem.PcEngine, ConsoleSystem.SuperGrafx],
         [
             new("beamracer_pce_console", "Console", ["auto", "pce", "tg16"]),
             new("beamracer_pce_six_button", "Six-button pads", ["off", "on"]),
             new("beamracer_pce_multitap", "Multitap (5 players)", ["off", "on"]),
+            new("beamracer_pce_sprite_limit", "Sprite limit (16 per line)", ["on", "off"]),
         ], []),
         new("vb", "BeamRacer Virtual Boy", ["vb", "vboy"], [ConsoleSystem.VirtualBoy],
         [
@@ -71,6 +79,7 @@ public sealed record CoreFamily(string Id, string Name, IReadOnlyList<string> Ex
             new("beamracer_msx_model", "Machine (auto: MSX2 for .mx2 and MSX2 sets)", ["auto", "msx1", "msx2"]),
             new("beamracer_msx_bios", "BIOS (original = MSX.ROM; MSX2.ROM and MSX2EXT.ROM; DISK.ROM)", Auto3),
             new("beamracer_msx_fm", "FM unit (MSX-MUSIC)", ["on", "off"]),
+            new("beamracer_msx_sprite_limit", "Sprite limit (4 per line; MSX2 modes: 8)", ["on", "off"]),
         ], ["MSX.ROM", "MSX2.ROM", "MSX2EXT.ROM", "DISK.ROM"]),
         new("atari", "BeamRacer Atari", ["a26", "a78", "a52", "lnx", "lyx"], [], [], ["5200.rom", "lynxboot.img"]),
     ];

@@ -39,6 +39,7 @@ public sealed class EnhancementSet
         ConsoleSystem.SuperNes => EnhancementFamily.SuperNes,
         ConsoleSystem.GameBoyAdvance => EnhancementFamily.GameBoyAdvance,
         ConsoleSystem.Msx or ConsoleSystem.Msx2 => EnhancementFamily.Msx,
+        ConsoleSystem.Atari8Bit => EnhancementFamily.Atari8,
         _ => EnhancementFamily.None,
     };
 
@@ -48,6 +49,7 @@ public sealed class EnhancementSet
         EnhancementFamily.GameBoy => EnhancementKinds.NoSpriteLimit | EnhancementKinds.Overclock | EnhancementKinds.ColourCorrection,
         EnhancementFamily.GameBoyAdvance => EnhancementKinds.NoSpriteLimit | EnhancementKinds.Overclock | EnhancementKinds.ColourCorrection,
         EnhancementFamily.None => EnhancementKinds.None,
+        EnhancementFamily.Atari8 => EnhancementKinds.Overclock,
         _ => EnhancementKinds.NoSpriteLimit | EnhancementKinds.Overclock,
     };
 
@@ -61,6 +63,7 @@ public sealed class EnhancementSet
         EnhancementFamily.SuperNes => "snes",
         EnhancementFamily.GameBoyAdvance => "gba",
         EnhancementFamily.Msx => "msx",
+        EnhancementFamily.Atari8 => "atari8",
         _ => "",
     };
 

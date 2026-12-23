@@ -101,6 +101,20 @@ public static class CoreFactory
     }
 
     /// <summary>
+    /// The optional enhancements a family's core options ask for (<see cref="Enhancements"/>): "beamracer_&lt;family&gt;_sprite_limit"
+    /// off removes the sprite limit, "beamracer_&lt;family&gt;_colour" on turns on LCD colour correction. Both change only the
+    /// picture. The overclock is not offered as a core option: it changes how a game runs, and a libretro core cannot tell when
+    /// the frontend is in RetroAchievements hardcore mode, where BeamRacer refuses it.
+    /// </summary>
+    public static void ApplyEnhancements(IConsoleCore core, string family, Func<string, string> option)
+    {
+        ArgumentNullException.ThrowIfNull(option);
+        if (core is not IEnhancedCore ec) return;
+        ec.Enhancements = new Enhancements(option($"beamracer_{family}_sprite_limit") == "off", 0, option($"beamracer_{family}_colour") == "on");
+        ec.OverclockBlocked = true;
+    }
+
+    /// <summary>
     /// Loads a game: <paramref name="data"/> is the file's bytes (a zip is opened), <paramref name="fileName"/> its name (the
     /// extension and the region tags count), <paramref name="option"/> the value of a core option (its default when not set),
     /// <paramref name="firmware"/> a file of the frontend's system directory by name, or null; <paramref name="path"/> the file's path when the

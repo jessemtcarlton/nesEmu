@@ -39,6 +39,7 @@ public sealed partial class MainForm
         fw.DropDownItems.Add(new ToolStripSeparator());
         fw.DropDownItems.Add(new ToolStripMenuItem("Set the original &ROMs (zip, folder or file)...", null, (_, _) => PickAtari8Roms()));
         fw.DropDownItems.Add(new ToolStripMenuItem("&Forget the original ROMs", null, (_, _) => { _settings.A8Roms = ""; Atari8SettingChanged(); }));
+        AddEnhancementItems(menu, NesCore.Systems.EnhancementFamily.Atari8); // MainForm.Enhancements.cs
         menu.DropDownOpening += (_, _) =>
         {
             foreach (var (isSet, it) in checks) it.Checked = isSet();

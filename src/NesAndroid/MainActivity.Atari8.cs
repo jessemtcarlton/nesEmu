@@ -35,6 +35,7 @@ public partial class MainActivity
         _panelRefresh.Add(() => b.Text = "Import Atari OS / BASIC ROMs (zip or file)" + (File.Exists(A8RomPath) ? " (set)" : "") + "…");
         Row(b);
         Caption(() => "Auto: your imported OS and BASIC when there, else the ones the library found, else BeamRacer's own OS, which boots disks, tapes, programs and cartridges (no BASIC). Changes restart a running game.");
+        EnhancementRows(NesCore.Systems.EnhancementFamily.Atari8); // MainActivity.Enhancements.cs
     }
 
     void A8Changed()

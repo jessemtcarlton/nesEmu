@@ -117,4 +117,6 @@ public enum EnhancementFamily
     GameBoyAdvance,
     /// <summary>MSX and MSX2.</summary>
     Msx,
+    /// <summary>Atari 400 / 800 / XL / XE computers (overclock only).</summary>
+    Atari8,
 }

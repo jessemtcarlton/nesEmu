@@ -3,8 +3,8 @@
 [Manual contents](index.md)
 
 Optional changes to how the Master System family, Mega Drive (with the 32X and the Sega CD), PC Engine, Game Boy, Super
-NES, Game Boy Advance and MSX run: fewer vanishing sprites, less slowdown, the colours of a handheld's own screen. All of
-them are off by default: off is the real console. The NES has its own options for the same things (**Remove sprite limit**
+NES, Game Boy Advance, MSX and the Atari 400 / 800 / XL / XE computers run: fewer vanishing sprites, less slowdown, the
+colours of a handheld's own screen. All of them are off by default: off is the real console. The NES has its own options for the same things (**Remove sprite limit**
 in [Display](display.md#nes-picture-options) and **Reduce slowdown** in [Speed](speed.md#reduce-slowdown-nes)).
 
 ## Where
@@ -15,10 +15,13 @@ in [Display](display.md#nes-picture-options) and **Reduce slowdown** in [Speed](
   colours)**.
 - Android: ☰ > the system's section: **Remove sprite limit (less flicker)**, **Overclock CPU (reduce slowdown)** (Off, +25%,
   +50%, +100%) and **Colour correction (LCD colours)**.
+- Cross-platform desktop app (preview): **Emulation > *system*: enhancements**, the same items and settings.
+- The Atari computers (Emulation > Atari computers, ☰ > Atari 400 / 800 / XL / XE) have **Overclock CPU** only (see below).
+- libretro cores: "Sprite limit" and "Colour correction" core options ([libretro](libretro.md#core-options)); no overclock.
 
 Each family has its own setting: the Master System, Game Gear and SG-1000 share one, the Mega Drive, 32X and Sega CD share
-one, the PC Engine and SuperGrafx share one, the Game Boy and Game Boy Color share one, MSX and MSX2 share one. A change
-applies at once to a running game.
+one, the PC Engine and SuperGrafx share one, the Game Boy and Game Boy Color share one, MSX and MSX2 share one, the Atari
+400 / 800, XL and XE share one. A change applies at once to a running game.
 
 ## Remove sprite limit
 
@@ -41,6 +44,14 @@ real chip's, so no game behaves differently; only the picture has more in it. A 
 line (the flicker you see in many shooters) still cycles them, so some flicker stays in such games; the option removes the
 sprites that vanish because a line is full.
 
+Sonic's lost rings on the Mega Drive are both kinds. When Sonic is hit, up to 36 sprites share a line for the first few
+frames, past the console's 20, so whole rows of rings drop out: in scripted runs (`NesTest enhancetest lines`) 15 lines of
+Sonic the Hedgehog's picture were over the limit at the burst, and 17 lines of Sonic the Hedgehog 2's. With the option those
+rings are drawn. Within about 10 frames the rings have spread out, no line is full any more, and the picture is the same
+with and without the option although 50 or more ring sprites are still on screen; the blinking of the scattered rings after
+that is drawn by the game itself, not caused by the limit, and stays. Over the runs only 20 of 1500 (Sonic 1) and 19 of 2600
+(Sonic 2) frames looked different at all.
+
 Some games use the limit on purpose to hide part of a sprite. On the Mega Drive the usual way is to put sprites off the
 picture on the lines to hide, using up the line (Sonic the Hedgehog's title screen hides Sonic's lower half behind the
 emblem this way); a line whose budget is mostly used by sprites off the picture keeps the console's limit. Games known to
@@ -59,13 +70,36 @@ finished its frame's work), so games that do not slow down are not changed much.
   console from a 60 Hz one, for example) and would hang or choose wrongly with extra time.
 - Not available in RetroAchievements hardcore mode (it changes how a game plays).
 - A game that times something by counting how long it runs between two frames may run too fast or behave differently with
-  it; turn it off for such a game.
+  it; turn it off for such a game. Games found to break with +100% (`NesTest enhancetest sweep` with the compat script,
+  December 2026: a first sweep of 965 games of the systems here, 25 s each, then the 49 that ended differently or looked wrong again for
+  30 s with the 3-second start-up rule): they hang, go black or stop reading the controller.
+
+  | System | Game | What happens with the overclock |
+  |---|---|---|
+  | Mega Drive | The Adventures of Mighty Max (USA) | black screen |
+  | Mega Drive | Cannon Fodder (Europe) | stops on the recruit screen |
+  | Game Boy | BreakThru! (USA) | stays on the publisher's logo |
+  | Game Boy | Konami GB Collection Vol.3 (Japan) | stops reading the controller |
+  | Game Boy Color | NBA Hoopz (USA) | stops reading the controller |
+  | Game Boy Color | The Powerpuff Girls - Paint the Townsville Green (USA) (Rev 2) | shows its "Game Boy Color only" screen |
+  | SG-1000 | Elevator Action (Japan) | freezes in play |
+
+  '96 Zenkoku Koukou Soccer Senshuken (Super NES), Champion Ice Hockey (SG-1000) and Genghis Khan (MSX) ended on a
+  different picture but kept reading the controller (whether they misbehave is unverified). The 39 other games of the first
+  sweep's list ended as without the overclock once it waited 3 seconds after power-on.
 - The Game Boy's overclock is the CPU only: the Game Boy Color's double-speed mode in a game that does not ask for it would
   also speed its timers up, so BeamRacer keeps the timers at the console's speed.
 - Mega Drive cartridges only: 32X and Sega CD games do their heavy work on the 32X's SH-2s or the Sega CD's own 68000, which
   the extra time does not run, so the item is greyed out for them.
 - The Super NES's extra time is the main CPU's (and its DMA); the coprocessors in some cartridges (SA-1, Super FX) run at
   their own speed.
+- Atari computers: the extra time comes at the start of line 248, before the vertical-blank interrupt; ANTIC's DMA does not
+  slow the CPU during it, and it ends early when the program writes WSYNC (it waits for the beam) or an interrupt is due.
+  A program that waits for the frame by watching the clock (RTCLOK) or VCOUNT just waits out the extra time.
+
+The Atari computers have no **Remove sprite limit**: their player-missile graphics are four players and four missiles that
+GTIA always draws, with no per-line limit to lift; games that show more objects reuse the players down the screen or on
+alternate frames, which only the game itself could change.
 
 ## Colour correction (LCD colours)
 

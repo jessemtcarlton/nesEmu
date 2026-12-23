@@ -121,6 +121,23 @@ static class EnhanceTest
         Check(LcdColours.Gbc[0x7FFF] == 0xFFF0F0F0 && LcdColours.Gbc[0] == 0xFF000000, "colours: Game Boy Color white is the screen's (F0F0F0), black stays black");
         uint gbaGrey = LcdColours.Gba[16 | 16 << 5 | 16 << 10] & 0xFF, rawGrey = LcdColours.Widened[16 | 16 << 5 | 16 << 10] & 0xFF;
         Check(gbaGrey < rawGrey && LcdColours.Gba[0x7FFF] == 0xFFFFFFFF, $"colours: GBA mid grey darker ({gbaGrey} < {rawGrey}), white stays white");
+
+        Check(EnhancementSet.FamilyOf(ConsoleSystem.Atari8Bit) == EnhancementFamily.Atari8 && EnhancementSet.OfferedBy(EnhancementFamily.Atari8) == EnhancementKinds.Overclock,
+            "families: the Atari computers have the overclock only");
+        // the Atari computers' held time while BeamRacer's OS waits in a firmware routine (hello8 reads K: a key at a time):
+        // the hold ends, the program's VBI routine still counts every frame, and the time given is the same each run
+        (long Given, byte Frames, uint Hash) A8(int percent)
+        {
+            var m = new AtariCore.Atari8(AtariCore.Atari8Model.Xl) { SampleRate = 48000 };
+            m.Load("hello8.xex", CoreTest.Hello8());
+            m.Enhancements = new Enhancements(true, percent, true);
+            for (int f = 0; f < 400; f++) ((IConsoleCore)m).RunFrame();
+            return (m.OverclockCycles, m.Ram[0x601], ((IConsoleCore)m).StateHash());
+        }
+        var a8Off = A8(0);
+        var a8Oc = A8(100);
+        Check(a8Off.Given == 0 && a8Oc.Given > 0 && a8Oc.Frames == a8Off.Frames && A8(100) == a8Oc,
+            $"Atari computers: +100% gives time while the OS waits for a key ({a8Oc.Given} cycles), the VBI counts the same frames ({a8Oc.Frames}), deterministic");
     }
 
     // ---------------------------------------------------------------- one game
@@ -173,6 +190,8 @@ static class EnhanceTest
                     g.Load(img.Image);
                     return g;
                 }
+                case ConsoleSystem.Atari8Bit:
+                    return CompatTest.BootA8(path);
                 default:
                     why = "no enhancements for " + sys;
                     return null;
@@ -190,7 +209,7 @@ static class EnhanceTest
     internal static uint Script(IConsoleCore core, int f)
     {
         var buttons = core.Input.Ports[0].Buttons;
-        uint Bit(params string[] names)
+        uint Bit(params ReadOnlySpan<string> names) // a span: no allocation per call (consolebench counts the bytes a frame)
         {
             foreach (var n in names)
                 for (int i = 0; i < buttons.Count; i++)
@@ -278,7 +297,7 @@ static class EnhanceTest
         {
             SmsCore.Sms s => s.OverclockCycles, MdCore.Md m => m.OverclockCycles, PceCore.Pce p => p.OverclockCycles,
             GbCore.GameBoy g => g.OverclockCycles, SnesCore.Snes s => s.OverclockClocks, GbaCore.Gba g => g.OverclockCycles,
-            MsxCore.Msx m => m.OverclockCycles, _ => 0,
+            MsxCore.Msx m => m.OverclockCycles, AtariCore.Atari8 m => m.OverclockCycles, _ => 0,
         };
         if ((offered & EnhancementKinds.Overclock) == 0)
         {
@@ -562,7 +581,7 @@ static class EnhanceTest
         {
             SmsCore.Sms s => s.OverclockCycles, MdCore.Md m => m.OverclockCycles, PceCore.Pce p => p.OverclockCycles,
             GbCore.GameBoy g => g.OverclockCycles, SnesCore.Snes s => s.OverclockClocks, GbaCore.Gba g => g.OverclockCycles,
-            MsxCore.Msx m => m.OverclockCycles, _ => 0,
+            MsxCore.Msx m => m.OverclockCycles, AtariCore.Atari8 m => m.OverclockCycles, _ => 0,
         };
         return new Row(rom, off.SystemName(), status, spriteFrames, maxDiff, maxFrame, stateEqual, offEnd, ocEnd, given, offLag, ocLag, sw.Elapsed.TotalSeconds);
     }

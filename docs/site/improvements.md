@@ -118,6 +118,7 @@ More in [What the app does](app.md).
 
 ## Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx
 
+- **Optional overclock (400/800/XL/XE).** Off by default: "Overclock CPU" gives the 6502 +25/50/100% of a frame held at the start of line 248, before the VBI, with ANTIC DMA and WSYNC suspended; ends at a WSYNC write or a pending NMI; not in the first 3 s, refused in hardcore, carried by netplay and movies (AnticMachine.RunHeldTime, Atari8.Enhance.cs). No sprite-limit option: the player-missile graphics have no per-line limit.
 - **No BIOS needed.** The 7800 and the Lynx start without their boot ROMs, with no cartridge signature check and no encryption: homebrew and hacks that were never signed run.
 - **5200 without its BIOS.** The 5200 starts cartridges at once with BeamRacer's firmware (no title screen wait); the original is optional.
 - **Bank switching found for you.** 2600 cartridges' schemes are recognised from size and code (Detect2600.cs); headerless 7800 dumps get their type from size or a short table (Cart7800.KnownTypes).
