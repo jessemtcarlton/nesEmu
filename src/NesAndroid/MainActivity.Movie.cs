@@ -50,6 +50,7 @@ public partial class MainActivity
         if (key != _infoKey) { _infoKey = key; _infoText.TextFormatted = full; }
         _infoText.Visibility = key.Length == 0 ? ViewStates.Invisible : ViewStates.Visible;
         UpdateTasBar(); // pause state may change from elsewhere (movie end, hotkey, netplay peer)
+        UpdateVrButton(); // the 3-D button follows the game (MainActivity.Cardboard.cs)
         _infoText.PostDelayed(_infoTick, InfoIntervalMs);
     }
 

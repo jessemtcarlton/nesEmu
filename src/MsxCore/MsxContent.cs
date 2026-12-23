@@ -20,9 +20,12 @@ public sealed class MsxContent
     /// <summary>The bytes the game is known by (netplay, achievements): the cartridge or tape, or the first disk.</summary>
     public byte[] Image => Data;
 
+    /// <summary>What the apps tell the user about the file's disks (a zip cut by its budget or its disk count); empty when none.</summary>
+    public IReadOnlyList<string> Problems => Media?.Problems ?? [];
+
     /// <summary>Opens <paramref name="data"/> (the file at <paramref name="path"/>; a disk also takes its "(Disk n of m)"
     /// siblings), with a patch applied to a cartridge (<paramref name="patch"/>, or a patch file inside the zip).</summary>
-    public static MsxContent Open(byte[] data, string path, byte[]? patch = null)
+    public static MsxContent Open(byte[] data, string path, byte[]? patch = null, bool siblings = true)
     {
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(path);
@@ -32,24 +35,43 @@ public sealed class MsxContent
             using var za = new ZipArchive(new MemoryStream(data, false), ZipArchiveMode.Read);
             var disks = new List<MediaImage>();
             MsxContent? first = null;
+            string? cut = null; // a disk the zip's limits left out: the set says so (the user is told)
+            var budget = new ZipBudget(ZipLimits.MaxZipBytes);
             foreach (var e in za.Entries.OrderBy(e => e.FullName, StringComparer.OrdinalIgnoreCase))
             {
                 if (e.Length <= 0) continue;
                 if (patch == null && RomPatcher.IsPatchName(e.Name)) { patch = ZipLimits.ReadAll(e, ZipLimits.MaxRomBytes); continue; }
                 string ext = Path.GetExtension(e.Name).ToLowerInvariant();
                 if (!Known.Contains(ext)) continue;
-                var bytes = ZipLimits.ReadAll(e, MediaImage.MaxBytes);
-                if (Msx.DiskExtensions.Contains(ext)) disks.Add(new MediaImage(Path.GetFileNameWithoutExtension(e.Name), e.Name, bytes));
+                // the entries share one byte budget; a zip's disks are at most MaxZipImages (see ZipBudget)
+                bool disk = Msx.DiskExtensions.Contains(ext);
+                if (disks.Count == ZipLimits.MaxZipImages)
+                {
+                    if (disk) cut = $"a zip takes at most {ZipLimits.MaxZipImages} disks";
+                    break;
+                }
+                var bytes = budget.Read(e, MediaImage.MaxBytes);
+                if (bytes == null)
+                {
+                    if (disk) cut = $"the images of a zip hold at most {ZipLimits.MaxZipBytes >> 20} MB together";
+                    break;
+                }
+                if (disk) disks.Add(new MediaImage(Path.GetFileNameWithoutExtension(e.Name), e.Name, bytes));
                 else first ??= new MsxContent { FileName = e.Name, Data = bytes };
             }
             if (first != null) c = first;
-            else if (disks.Count > 0) c = new MsxContent { FileName = disks[0].FileName, Data = disks[0].Data, Media = new MediaSet(disks) };
+            else if (disks.Count > 0)
+            {
+                var set = new MediaSet(disks);
+                if (cut != null) set.AddProblem($"Only the first {disks.Count} disks of {Path.GetFileName(path)} were read ({cut}).");
+                c = new MsxContent { FileName = disks[0].FileName, Data = disks[0].Data, Media = set };
+            }
             else throw new InvalidDataException("The zip holds no MSX cartridge, tape or disk");
         }
         else
         {
             c = new MsxContent { FileName = Path.GetFileName(path), Data = data };
-            if (Msx.DiskExtensions.Contains(Path.GetExtension(path).ToLowerInvariant()) && File.Exists(path))
+            if (siblings && Msx.DiskExtensions.Contains(Path.GetExtension(path).ToLowerInvariant()) && File.Exists(path))
             {
                 var set = MediaSet.Open(path, Msx.DiskExtensions);
                 if (set.Count > 1) c.Media = set;

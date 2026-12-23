@@ -31,7 +31,7 @@ public partial class MainActivity
 
     void BuildMsxRows()
     {
-        SectionFor("MSX / MSX2", NesCore.Systems.SystemScope.Msx);
+        Section(MenuScope.Msx);
         Choice("Machine", new[] { "Auto", "MSX", "MSX2" }, () => Store.GetInt(PrefMsxMachine, 0),
             i => { Store.Edit()!.PutInt(PrefMsxMachine, i)!.Apply(); MsxChanged(); }, () => !_host.NetplayActive);
         Choice("Region (keyboard)", new[] { "Auto", "Japan", "Europe", "USA" }, () => Store.GetInt(PrefMsxRegion, 0),

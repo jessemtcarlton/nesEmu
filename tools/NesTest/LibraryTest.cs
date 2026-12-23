@@ -36,6 +36,7 @@ static partial class LibraryTest
         ZipProbe();
         Firmware(); // LibraryTest.Firmware.cs
         CloseGameUnits();
+        Shelf(); // LibraryTest.Shelf.cs
         if (File.Exists(Path.Combine(real, RomIndex.IndexFileName))) Real(real);
         else Console.WriteLine($"libtest: {real}\\index.csv not found, real-set checks skipped");
         if (Directory.Exists(sets)) RealSets(sets);

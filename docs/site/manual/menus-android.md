@@ -12,14 +12,26 @@ The Android app has one slide-out menu panel, headed "Pit stop". It is built by 
 - Close: the ✕ button, a tap outside the panel, Back, or B / Start on a controller.
 - Under the heading, the panel shows the game's name ("No game loaded" without one) and its state: RUNNING, PAUSED,
   PAUSED WHILE THE MENU IS OPEN, NETPLAY (RUNNING), or OPEN A GAME FROM THE LIBRARY.
-- A row of section shortcuts at the side jumps to each section; with a controller, the d-pad moves through the rows and
-  A presses.
+- **Cardboard** (next to ✕, with a game loaded) opens the [Cardboard view](vr.md#cardboard-android) at once.
+- A strip of section tabs under the heading jumps to each section (a folded section opens). The tab of the section in view
+  is underlined with the beam and scrolls into view as the list scrolls. With a controller, the d-pad moves through the
+  tabs and rows and A presses.
+- Each section starts with a band: a raised strip with the beam mark, the section's name in cyan capitals and a chevron.
+  Tap the band (or press A on it) to fold the section to its band (▸) or open it again (▾); folded sections stay folded
+  the next time the menu opens. While a section's band has scrolled out of sight, a copy of it stays pinned over the top of
+  the list (with ▲: tap it to go back to the section's start). A row that the focus moves to (D-pad, pad) is scrolled to sit
+  below the pinned band, never under it. The next section's band pushes it up out of the way. Names
+  with "&" are spelt with "and" on the bands (the band's lettering has no "&").
+
+![The menu panel with a Virtual Boy game: the Cardboard button next to ✕, the section tabs with SAVE / LOAD STATE underlined, and the Save / load state band at the top of the list](../img/manual/android-menu-sections.png)
 
 At the top: **Pause while menu is open** (a toggle; during netplay the game keeps running: "pausing one side would stall
 the other player").
 
-Each system's section (Game Boy, Super NES, ..., Commodore) and the "NES only" rows are left out while a game of another
-system runs; a family counts as one (the Mega Drive / Genesis section shows for Mega Drive, 32X and Sega CD games, Game Boy
+Each system's section (Game Boy, Super NES, ..., Commodore, NES console revision, NES debugger) and the NES rows of the shared
+sections (NES ports, NES picture and palette, FDS BIOS, Cheats and Lua, Reduce slowdown, .fm2 export, Reset lag count) are
+left out while a game of another system runs, and captions speak of the running system only (for example **Sound** says
+whether the running system's sound is stereo); a family counts as one (the Mega Drive / Genesis section shows for Mega Drive, 32X and Sega CD games, Game Boy
 for Game Boy and Game Boy Color, Master System / Game Gear for the SG-1000 too, PC Engine for the SuperGrafx and PC Engine
 CD, MSX / MSX2 for both MSX models). With no game loaded, everything is shown, so settings can be made before a game is opened.
 
@@ -30,7 +42,7 @@ CD, MSX / MSX2 for both MSX models). With no game loaded, everything is shown, s
   than one system ([Close game](saves-and-states.md#close-game))
 - **Quit BeamRacer...** (on a TV only, below Close game: asks "Quit BeamRacer?"; holding Back asks the same)
 - **Reset**, **Pause** / **Resume ▶**, **Screenshot** (saved to Pictures/BeamRacer)
-- **Cheats...** (NES only), **RAM search...**, **Lua script...** (NES only). Cheats, RAM search and Lua are refused in
+- **Cheats...** (NES only), **RAM search...**, **Lua script...** (NES only; other systems show RAM search alone). Cheats, RAM search and Lua are refused in
   hardcore.
 - **Patch (IPS / UPS / BPS)**: **Play as** (None (unpatched) and each remembered patch, shown when the ROM has some),
   **Apply patch...**, **Remove patch**. A caption names the patch in use: "Patched with ...: its own saves, states and
@@ -63,27 +75,45 @@ default), **Resume when a game opens** (Ask, Always, Never) and **Autosave every
 
 - A caption lists the connected controllers.
 - **Controllers / remap...**: the controller setup screen (see [Controls](controls.md#android-controller-setup)).
-- **Port 1**, **Port 2** (NES only): Controller, Zapper (tap to shoot), Arkanoid paddle (drag, tap), Power Pad side A,
+- **NES ports** (NES only): **Port 1**, **Port 2**: Controller, Zapper (tap to shoot), Arkanoid paddle (drag, tap), Power Pad side A,
   Power Pad side B.
 - **Expansion port** (NES only): None, Famicom 4-player, Arkanoid (FC).
 - **Four Score (4 players)** (NES only), **Auto-select devices from ROM** (NES only).
 - **Turbo rate** (a − / + stepper, "N / s").
 - **Touch d-pad**: 8-way (diagonals), 4-way.
-- **Show turbo buttons**, **Microphone button** (NES only).
+- **Show turbo buttons**, **Microphone button (Famicom)** (NES only).
 
-## Display & palette
+## Display
 
 - **Display... (aspect, filter, renderer)**: the Display screen (see [Settings](settings.md#android-display-screen)).
 - **Keep clear of camera cutout & rounded corners**
 - **Show FPS**
 - **Flash a red mark when the emulation slows down or drops time**
-- NES only: **Remove sprite limit (less flicker)**, **Emulate OAM corruption (accurate sprite glitches)**, **Use HD pack**,
+- **NES picture and palette** (NES only): **Remove sprite limit (less flicker)**, **Emulate OAM corruption (accurate sprite glitches)**, **Use HD pack**,
   **Load HD pack (zip)...** (with a status caption), **Palette** (a list), **Load .pal file...**, **NTSC adjust...**
 
 The sections of the Game Boy, Super NES, Game Boy Advance, Master System / Game Gear, Mega Drive / Genesis, PC Engine /
 TurboGrafx-16 and MSX / MSX2 end with their enhancements (off by default): **Remove sprite limit (less flicker)**, **Overclock
 CPU (reduce slowdown)** (Off, +25%, +50%, +100%; greyed out in hardcore mode) and, for the Game Boy and the Game Boy
 Advance, **Colour correction (LCD colours)**, with a caption. See [Enhancements](enhancements.md).
+
+## Cardboard & 3-D
+
+![The Cardboard and 3-D section with an NES game: Cardboard view, Cardboard viewer..., the 3-D glasses games choice and the red / blue 3-D pictures choice](../img/manual/android-menu-cardboard.png)
+
+For every system, right after Display:
+
+- **Cardboard view** (with a game loaded) and **Cardboard viewer...** (the viewer's lens profile: scan its QR code, or type
+  its numbers). The caption says what the view shows for the running game: "This Virtual Boy game shows in 3-D, each eye its
+  own picture", "This game is driving its 3-D glasses: it shows in 3-D", "This game's red / blue picture is split between the
+  eyes: it shows in 3-D" or "This game shows on a big flat screen."
+- **3-D glasses games** (NES and Master System only: Off, Anaglyph, Left eye, Side by side, Cross-eye): how Famicom 3D System
+  and Master System 3-D glasses games show while they drive the glasses.
+- **Red / blue 3-D pictures in Cardboard** (every system but the Virtual Boy: Off, Auto, Split; Auto by default, and it acts only on
+  the games on the list in [VR and Cardboard](vr.md)): for games
+  that draw their own red / blue 3-D mode, such as the US Rad Racer.
+
+See [VR and Cardboard](vr.md).
 
 ## Game Boy
 
@@ -112,12 +142,6 @@ consoles)**. A change restarts a running game.
 ## Virtual Boy
 
 **Display** (Anaglyph, Left eye, Side by side, Cross-eye). Takes effect at once.
-
-## 3-D and Cardboard
-
-**3-D glasses games** (Off, Anaglyph, Left eye, Side by side, Cross-eye): how Famicom 3D System and Master System 3-D glasses
-games show while they drive the glasses. **Cardboard view** (with a game loaded) and **Cardboard viewer...** (the viewer's
-lens profile: scan its QR code, or type its numbers). See [VR and Cardboard](vr.md).
 
 ## Mega Drive / Genesis
 
@@ -171,7 +195,7 @@ Shown while a computer or a Sega CD disc runs (the Sega CD: only its CD drive, w
 [Computer keyboards](controls.md#computer-keyboards)), then one row per drive with its images, next disk, eject, write protect
 and revert.
 
-## Console revision (NES only)
+## NES console revision
 
 **CPU** and **PPU** (the same lists as on the desktop, see [Desktop menus](menus-desktop.md#emulation--console-revision-nes-only)),
 **Region (with Auto revisions)** (Auto, NTSC, PAL, Dendy), **Use the game's suggested revisions (Vs. System, Dendy)**. A
@@ -186,9 +210,9 @@ change power-cycles the game.
 | Netplay session speed (host) | 50%, 75%, 100%, 125%, 150%, 200%, 250%, 300%, while hosting |
 | Frameskip | Auto, 0, 1, 2, 3 |
 | Run-ahead (frames) | Off, 1, 2, 3, 4 (default Off on Android) |
-| Reduce slowdown | Off, Adaptive, +25%, +50%, +100% (NES) |
+| Reduce slowdown (NES) | Off, Adaptive, +25%, +50%, +100% (NES only) |
 | Pitch-corrected audio at non-1x speed | toggle |
-| Sound | Stereo, Mono |
+| Sound | Stereo, Mono (the caption says whether the running system's sound is stereo) |
 | Run 50 Hz games at 60 Hz | toggle (a netplay guest follows the host) |
 | Rewind enabled | toggle |
 
@@ -196,8 +220,9 @@ See [Speed](speed.md) and [Sound](sound.md).
 
 ## Movie & netplay
 
-**Record from power on...**, **Record from now...**, **Play (.nesmov / .fm2)...** (not in hardcore), **Stop** (shows what
-is running), **Read-only playback**, **Export last movie as .fm2...** (NES only), **Netplay...** (reads "Netplay...
+**Record from power on...**, **Record from now...**, **Play (.nesmov / .fm2)...** (NES; **Play movie...** for the other
+systems; not in hardcore), **Stop** (shows what
+is running), **Read-only playback**, **Export last movie as .fm2 (NES)...** (NES only), **Netplay...** (reads "Netplay...
 (connected)" in a session; see [Netplay](netplay.md)).
 
 ## Video recording
@@ -213,7 +238,7 @@ is running), **Read-only playback**, **Export last movie as .fm2...** (NES only)
 - **Input display** (Text, Diagram), **Input display corner** (Top left, Top right, Bottom left, Bottom right), **Input
   display size** (Small, Medium, Large), **Input display opacity** (100%, 75%, 50%, 25%), **Input display players** (Player 1, Players 1-2,
   All).
-- **Pause**, **Frame advance**, **Reset lag count**.
+- **Pause**, **Frame advance**, **Reset lag count** (NES only: the other systems count a movie's lag frames).
 - **Pause / frame-advance bar on screen**: a small bar over the game with these buttons.
 
 ## Sync & box art
@@ -221,12 +246,35 @@ is running), **Read-only playback**, **Export last movie as .fm2...** (NES only)
 A caption names the sync folder and the last result. **Choose sync folder...**, **Sync now**, **Stop syncing**, **Box art
 in the library (downloads covers)**. See [Saves and states](saves-and-states.md#save-sync-folder).
 
-## Debug (NES only)
+## NES debugger
 
 **Debugger / viewers...**: the debugger and the memory, pattern, nametable and status viewers. Refused in hardcore.
 
 ## About
 
 **Licences...**
+
+## Checking the menu
+
+The menu's scoping is declared in `src/NesAndroid/MenuScope.cs` (every section and every system's row in a shared section,
+with the systems it is for); `NesTest androidinputtest` checks it. To check what a build really shows, start it with a game
+and the `menu_dump` extra; once the game runs, the app opens the menu and logs each row it shows (tag `BeamRacerMenu`):
+
+```
+adb push game.nes /sdcard/Android/data/io.github.jessemtcarlton.beamracer/files/game.nes
+adb logcat -c
+adb shell am start -S -n io.github.jessemtcarlton.beamracer/crc64434e84a370b8ef2f.MainActivity \
+    -d file:///sdcard/Android/data/io.github.jessemtcarlton.beamracer/files/game.nes --ez open_with true --ez menu_dump true
+adb logcat -d -s BeamRacerMenu > menu.txt
+NesTest menuaudit menu.txt -v
+```
+
+`-S` is needed for a cold start: it stops a running app first, so the intent starts a new one. Without it, a running app takes the
+intent in its new-intent handler, and the dump runs there too, once a game is loaded.
+
+`menuaudit` fails when a running system's menu shows a section or row that names another system only. Several dumps can be
+put in one file; it lists each system's sections with `-v`. (The activity's name comes from `adb shell cmd package
+resolve-activity --brief io.github.jessemtcarlton.beamracer`.) On the branch that added it, 25 games of 22 systems on the
+Android emulator gave 5280 rows and no leaks.
 
 Next: [Settings](settings.md)
