@@ -151,7 +151,7 @@ static partial class CoreTest
         for (int off = 0; off < img.Length; off += MediaImage.BlockSize)
         {
             Array.Fill(pattern, (byte)(off >> 8));
-            img.Write(off, pattern);
+            img.Write(off, pattern.AsSpan(0, Math.Min(MediaImage.BlockSize, img.Length - off))); // the last block may be shorter
         }
         byte[] file = src.SaveState();
         var dst = MakeAtari8(atr, "big.atr");
@@ -159,7 +159,7 @@ static partial class CoreTest
         try { dst.LoadState(file); got = "loaded"; }
         catch (Exception e) { got = e.GetType().Name + ": " + e.Message; }
         bool same = got == "loaded" && dst.Media!.Set.Images[0].Data.AsSpan().SequenceEqual(img.Data);
-        Check(same, $"{sys}: a state of a 12 MB disk written all over ({file.Length >> 20} MB file) loads and the disk comes back as saved ({got})");
+        Check(same, $"{sys}: a state of a 12 MB disk written all over loads and the disk comes back as saved ({file.Length >> 10} KB compressed, {got})");
     }
 
     static void Atari8Core()
