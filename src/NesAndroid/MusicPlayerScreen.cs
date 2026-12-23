@@ -112,33 +112,54 @@ public sealed class MusicPlayerScreen : LinearLayout
 
     public void Refresh()
     {
+        // the emulation thread changes the list and the track: the player is read under its lock (a snapshot), the views are set after
+        int count, index, total;
+        double el;
+        bool unknown, shuffle, changed;
+        NsfRepeat repeat;
+        string title = "", artist = "", info = "";
+        List<string>? rows = null;
         var p = _host.Music.Player;
-        if (p.Entries.Count != _count)
+        lock (_host.EmuLock)
         {
-            List<string> rows;
-            lock (_host.EmuLock)
+            count = p.Entries.Count;
+            index = p.Index;
+            if (count != _count)
                 rows = p.Entries.Select((e, i) => $"{i + 1}. {p.TitleOf(e)}" + (e.LengthMs >= 0 ? "  " + MusicPlaylist.FormatTime(e.LengthMs) : "")).ToList();
+            changed = index != _shown || rows != null;
+            if (changed)
+            {
+                var e = p.Current;
+                var tags = p.Engine?.Tags;
+                title = e == null ? "Music player" : p.TitleOf(e);
+                artist = tags == null ? "" : string.Join(" · ", new[] { tags.Artist, tags.Game }.Where(s => s.Length > 0));
+                info = tags == null ? "" : $"{tags.Format} · {NesCore.Systems.ConsoleSystems.Name(tags.System)} · {tags.Chips}"
+                    + (tags.Copyright.Length > 0 ? " · " + tags.Copyright : "");
+            }
+            el = p.ElapsedMs;
+            total = p.TotalMs;
+            unknown = p.UnknownLength;
+            shuffle = p.Shuffle;
+            repeat = p.Repeat;
+        }
+        if (rows != null)
+        {
             _list.Adapter = new ArrayAdapter<string>(Context!, Android.Resource.Layout.SimpleListItemActivated1, rows);
             _count = rows.Count;
             _shown = -2;
         }
-        if (p.Index != _shown)
+        if (changed)
         {
-            _shown = p.Index;
-            if (p.Index >= 0 && p.Index < _count) { _list.SetItemChecked(p.Index, true); _list.SmoothScrollToPosition(p.Index); }
-            var e = p.Current;
-            var tags = p.Engine?.Tags;
-            _title.Text = e == null ? "Music player" : p.TitleOf(e);
-            _artist.Text = tags == null ? "" : string.Join(" · ", new[] { tags.Artist, tags.Game }.Where(s => s.Length > 0));
-            _info.Text = tags == null ? "" : $"{tags.Format} · {NesCore.Systems.ConsoleSystems.Name(tags.System)} · {tags.Chips}"
-                + (tags.Copyright.Length > 0 ? " · " + tags.Copyright : "");
+            _shown = index;
+            if (index >= 0 && index < _count) { _list.SetItemChecked(index, true); _list.SmoothScrollToPosition(index); }
+            _title.Text = title;
+            _artist.Text = artist;
+            _info.Text = info;
         }
-        double el = p.ElapsedMs;
-        int total = p.TotalMs;
-        _time.Text = MusicPlaylist.FormatTime((int)el) + (p.UnknownLength ? "" : " / " + MusicPlaylist.FormatTime(total));
+        _time.Text = MusicPlaylist.FormatTime((int)el) + (unknown ? "" : " / " + MusicPlaylist.FormatTime(total));
         if (!_dragging && total > 0) _seek.Progress = Math.Clamp((int)(el * 1000 / total), 0, 1000);
         _play.Text = _host.MusicPlaying ? "⏸" : "▶";
-        _shuffle.Text = p.Shuffle ? "Shuffle: on" : "Shuffle: off";
-        _repeat.Text = RepeatNames[(int)p.Repeat];
+        _shuffle.Text = shuffle ? "Shuffle: on" : "Shuffle: off";
+        _repeat.Text = RepeatNames[(int)repeat];
     }
 }

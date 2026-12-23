@@ -21,7 +21,7 @@ More in [What the app does](app.md).
 
 ## NES / Famicom
 
-- **NSF tracks in playlists.** The NSF player's Add to playlist... writes the track to an extended .m3u playlist; the music player plays NSF tracks mixed with the other systems' rips, and NES APU logs in VGM files (src/MusicCore/NsfEngine.cs, src/NesCore/Music; manual: music-player.md).
+- **NSF tracks in playlists.** The NSF player's Add to playlist... writes the track to an extended .m3u playlist; the music player plays NSF tracks mixed with the other systems' rips, and NES APU logs in VGM files (src/NesCore/Music/NsfEngine.cs, src/NesCore/Music; manual: music-player.md).
 - **Sprite limit removal.** Up to 64 sprites a line are drawn while the overflow flag still behaves as with 8 (Ppu.RemoveSpriteLimit).
 - **Reduce slowdown.** Adaptive or fixed extra CPU time once a frame, with the PPU, APU and mapper held, so music, frame rate and raster effects are unchanged (Nes.Slowdown.cs).
 - **Run 50 Hz games at 60 Hz.** PAL and Dendy games at the NTSC frame rate with pitch-kept music (Pacing/HostRate.cs).

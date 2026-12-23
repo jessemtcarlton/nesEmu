@@ -158,24 +158,45 @@ sealed class MusicPlayerView : UserControl
 
     void Tick()
     {
-        var p = _host.Music.Player;
-        if (p.Entries.Count != _shownCount) Refill();
-        if (p.Index != _shownIndex)
+        // the emulation thread changes the list and the track (a gapless switch removes and inserts entries): what is read from
+        // the player is read under its lock, and the controls are set after it
+        int count, index;
+        double el;
+        int total;
+        bool unknown, stopped, changed;
+        string title = "", artist = "", info = "";
+        lock (_host.EmuLock)
         {
-            _shownIndex = p.Index;
-            for (int i = 0; i < _list.Items.Count; i++) _list.Items[i].ForeColor = i == p.Index ? Theme.Cyan : _list.ForeColor;
-            var e = p.Current;
-            var tags = p.Engine?.Tags;
-            _title.Text = e == null ? "Music player" : p.TitleOf(e);
-            _artist.Text = tags == null ? "" : string.Join(" · ", new[] { tags.Artist, tags.Game }.Where(s => s.Length > 0));
-            _info.Text = tags == null ? "" : $"{tags.Format} · {NesCore.Systems.ConsoleSystems.Name(tags.System)} · {tags.Chips}"
-                + (tags.Copyright.Length > 0 ? " · " + tags.Copyright : "") + (tags.Ripper.Length > 0 ? " · ripped by " + tags.Ripper : "");
+            var p = _host.Music.Player;
+            count = p.Entries.Count;
+            index = p.Index;
+            changed = count != _shownCount || index != _shownIndex;
+            if (changed)
+            {
+                var e = p.Current;
+                var tags = p.Engine?.Tags;
+                title = e == null ? "Music player" : p.TitleOf(e);
+                artist = tags == null ? "" : string.Join(" · ", new[] { tags.Artist, tags.Game }.Where(s => s.Length > 0));
+                info = tags == null ? "" : $"{tags.Format} · {NesCore.Systems.ConsoleSystems.Name(tags.System)} · {tags.Chips}"
+                    + (tags.Copyright.Length > 0 ? " · " + tags.Copyright : "") + (tags.Ripper.Length > 0 ? " · ripped by " + tags.Ripper : "");
+            }
+            el = p.ElapsedMs;
+            total = p.TotalMs;
+            unknown = p.UnknownLength;
+            stopped = p.Stopped;
         }
-        double el = p.ElapsedMs;
-        int total = p.TotalMs;
-        _time.Text = MusicPlaylist.FormatTime((int)el) + (p.UnknownLength ? "" : " / " + MusicPlaylist.FormatTime(total));
+        if (count != _shownCount) Refill();
+        if (changed)
+        {
+            _shownIndex = index;
+            for (int i = 0; i < _list.Items.Count; i++) _list.Items[i].ForeColor = i == index ? Theme.Cyan : _list.ForeColor;
+            _title.Text = title;
+            _artist.Text = artist;
+            _info.Text = info;
+        }
+        _time.Text = MusicPlaylist.FormatTime((int)el) + (unknown ? "" : " / " + MusicPlaylist.FormatTime(total));
         if (!_seeking && total > 0) _seek.Value = Math.Clamp((int)(el * 1000 / total), 0, 1000);
-        _play.Text = _host.Paused || p.Stopped ? "▶ Play" : "⏸ Pause";
+        _play.Text = _host.Paused || stopped ? "▶ Play" : "⏸ Pause";
     }
 
     void MoveSelected(int by)
@@ -292,14 +313,18 @@ sealed class MusicPlayerView : UserControl
         _export.Text = "Cancel export";
         Task.Run(() =>
         {
-            var samples = MusicPlayer.RenderEntry(MusicCore.MusicEngines.Open, e, 44100, progress: f =>
+            // streamed to the file as it is rendered (the track is not held in memory); a cancelled export leaves no file
+            long frames;
+            using (var fs = File.Create(path))
             {
-                BeginInvokeSafe(() => _status($"Exporting... {(int)(f * 100)}%"));
-                return !cts.IsCancellationRequested;
-            });
-            if (cts.IsCancellationRequested) return "Export cancelled";
-            using (var fs = File.Create(path)) MusicPlayer.WriteWav(fs, samples, 44100);
-            return $"Exported {MusicPlaylist.FormatTime(samples.Length / 2 * 1000 / 44100)} to {Path.GetFileName(path)}";
+                frames = MusicPlayer.ExportWav(fs, MusicCore.MusicEngines.Open, e, 44100, progress: f =>
+                {
+                    BeginInvokeSafe(() => _status($"Exporting... {(int)(f * 100)}%"));
+                    return !cts.IsCancellationRequested;
+                });
+            }
+            if (cts.IsCancellationRequested) { File.Delete(path); return "Export cancelled"; }
+            return $"Exported {MusicPlaylist.FormatTime((int)(frames * 1000 / 44100))} to {Path.GetFileName(path)}";
         }).ContinueWith(t => BeginInvokeSafe(() =>
         {
             _exportCts = null;
