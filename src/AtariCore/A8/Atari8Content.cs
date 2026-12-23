@@ -15,10 +15,13 @@ public sealed record Atari8Content(string FileName, byte[] Data, MediaSet? Media
 {
     public byte[] Image => Media is { Count: > 0 } m ? m[0].Data : Data;
 
+    /// <summary>What the apps tell the user about the file's set (a zip cut by its budget or its image count); empty when none.</summary>
+    public IReadOnlyList<string> Problems => Media?.Problems ?? [];
+
     static readonly string[] MediaExtensions = [.. Atari8.DiskExtensions, .. Atari8.TapeExtensions];
     static readonly string[] Others = [.. Atari8.ProgramExtensions, .. Atari8.CartExtensions];
 
-    public static Atari8Content Open(byte[] file, string path, byte[]? patch = null)
+    public static Atari8Content Open(byte[] file, string path, byte[]? patch = null, bool siblings = true)
     {
         ArgumentNullException.ThrowIfNull(file);
         ArgumentNullException.ThrowIfNull(path);
@@ -26,7 +29,7 @@ public sealed record Atari8Content(string FileName, byte[] Data, MediaSet? Media
         string ext = Path.GetExtension(path).ToLowerInvariant();
         if (MediaExtensions.Contains(ext) && !Atari8.LooksLikeCart(file))
         {
-            var set = File.Exists(path) ? MediaSet.Open(path, MediaExtensions) : new MediaSet([new MediaImage(MediaSet.DisplayName(path), Path.GetFileName(path), file)]);
+            var set = siblings && File.Exists(path) ? MediaSet.Open(path, MediaExtensions) : new MediaSet([new MediaImage(MediaSet.DisplayName(path), Path.GetFileName(path), file)]);
             return new Atari8Content(Path.GetFileName(path), [], set);
         }
         if (patch != null) file = RomPatcher.Apply(file, patch);
@@ -41,13 +44,11 @@ public sealed record Atari8Content(string FileName, byte[] Data, MediaSet? Media
         var media = entries.Where(e => MediaExtensions.Contains(Ext(e))).OrderBy(e => e.FullName, Comparer<string>.Create(MediaSet.CompareNames)).ToList();
         if (media.Count > 0)
         {
-            var first = ZipLimits.ReadAll(media[0], ZipLimits.MaxRomBytes);
-            if (!Atari8.LooksLikeCart(first))
-            {
-                var set = new MediaSet();
-                MediaSet.AddBytes(set, zip, Path.GetFileName(path), MediaExtensions);
+            // the set reads the zip's disks once (within the zip budget); the first is what says whether this is a cartridge
+            var set = new MediaSet();
+            MediaSet.AddBytes(set, zip, Path.GetFileName(path), MediaExtensions);
+            if (set.Count > 0 && !Atari8.LooksLikeCart(set[0].Data))
                 return new Atari8Content(media[0].Name, [], set);
-            }
             entries = [media[0]];
         }
         var main = entries.Where(e => Others.Contains(Ext(e)) || media.Contains(e)).FirstOrDefault()

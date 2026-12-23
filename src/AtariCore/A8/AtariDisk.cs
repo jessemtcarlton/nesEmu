@@ -99,7 +99,8 @@ public sealed class AtxDisk : AtariDisk
 {
     readonly record struct Sector(int Number, byte Status, int Position, int Offset, int WeakFrom);
 
-    readonly byte[] _data;
+    // the image, not its array: the image makes its working copy at the first write (a hold on the array would not see it)
+    readonly MediaImage _image;
     readonly List<Sector>[] _tracks;
     readonly int _size, _spt;
     /// <summary>A disk turns 4.8 times a second: a 288 rpm drive makes one turn in about 372,870 CPU cycles; positions are in
@@ -114,9 +115,9 @@ public sealed class AtxDisk : AtariDisk
     /// <summary>The track the head is over (machine state: the caller saves it with its own).</summary>
     public int HeadTrack;
 
-    AtxDisk(byte[] data, List<Sector>[] tracks, int size, int spt)
+    AtxDisk(MediaImage image, List<Sector>[] tracks, int size, int spt)
     {
-        _data = data;
+        _image = image;
         _tracks = tracks;
         _size = size;
         _spt = spt;
@@ -158,8 +159,13 @@ public sealed class AtxDisk : AtariDisk
                         for (int i = 0; i < count && q + 8 + i * 8 + 8 <= q + clen; i++)
                         {
                             int e = (int)q + 8 + i * 8;
-                            list.Add(new Sector(d[e], d[e + 1], BinaryPrimitives.ReadUInt16LittleEndian(d.AsSpan(e + 2)),
-                                rec + (int)BinaryPrimitives.ReadUInt32LittleEndian(d.AsSpan(e + 4)), -1));
+                            // the offset is a 32-bit field from the file: summed in long, a sector whose bytes are not
+                            // all in the file is a record not found (a crafted field must not reach the slice in Read)
+                            long off = rec + (long)BinaryPrimitives.ReadUInt32LittleEndian(d.AsSpan(e + 4));
+                            byte status = d[e + 1];
+                            if (off < 0 || off + size > d.Length) { status |= 0x10; off = 0; }
+                            list.Add(new Sector(d[e], status, BinaryPrimitives.ReadUInt16LittleEndian(d.AsSpan(e + 2)),
+                                (int)off, -1));
                         }
                     else if (ctype == 0x10) weak[index] = hdata;
                     q += clen;
@@ -170,7 +176,7 @@ public sealed class AtxDisk : AtariDisk
             }
             p += len;
         }
-        return new AtxDisk(d, tracks, size, perTrack);
+        return new AtxDisk(image, tracks, size, perTrack);
     }
 
     public override int SectorCount => 40 * _spt;
@@ -193,9 +199,10 @@ public sealed class AtxDisk : AtariDisk
         int now = (int)(start % (long)CyclesPerTurn * PositionsPerTurn / (long)CyclesPerTurn);
         var s = copies.OrderBy(c => (c.Position - now + PositionsPerTurn) % PositionsPerTurn).First();
         int wait = ToControllerCycles + seek + (int)((long)((s.Position - now + PositionsPerTurn) % PositionsPerTurn) * (long)CyclesPerTurn / PositionsPerTurn) + ReadSectorCycles;
-        if ((s.Status & 0x10) != 0) return new(false, s.Status, wait);
-        int n = Math.Min(into.Length, Math.Max(0, _data.Length - s.Offset));
-        if (n > 0) _data.AsSpan(s.Offset, n).CopyTo(into);
+        var data = _image.Data;
+        if ((s.Status & 0x10) != 0 || s.Offset < 0 || s.Offset > data.Length) return new(false, (byte)(s.Status | 0x10), wait);
+        int n = Math.Min(into.Length, Math.Max(0, data.Length - s.Offset));
+        if (n > 0) data.AsSpan(s.Offset, n).CopyTo(into);
         if (s.WeakFrom >= 0)
         {
             // weak bytes read differently each time: made from the time of the read, so a replay reads the same

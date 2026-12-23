@@ -21,7 +21,7 @@ public sealed partial class ChdFile : IDisposable
     public const int CacheHunks = 8;
 
     readonly Stream _s;
-    readonly long _fileLength;
+    readonly long _fileLength, _maxLogicalBytes;
     readonly uint[] _codecs = new uint[4];
     long _mapOffset, _metaOffset;
 
@@ -30,10 +30,11 @@ public sealed partial class ChdFile : IDisposable
     readonly byte[][] _cache = new byte[CacheHunks][];
     int _cacheNext;
 
-    ChdFile(Stream s)
+    ChdFile(Stream s, long maxLogicalBytes)
     {
         _s = s;
         _fileLength = s.Length;
+        _maxLogicalBytes = maxLogicalBytes;
         Array.Fill(_cacheHunk, -1);
     }
 
@@ -62,13 +63,15 @@ public sealed partial class ChdFile : IDisposable
 
     /// <summary>
     /// Reads a CHD's header, metadata and map from a seekable stream, which the ChdFile owns from then on (also when this throws).
+    /// <paramref name="maxLogicalBytes"/> is the most data the caller can use (a CD's sectors): a larger CHD is refused before
+    /// anything sized by its hunk count is allocated.
     /// Throws <see cref="InvalidDataException"/> with a message for the user when the file is not a CHD this reader takes.
     /// </summary>
-    public static ChdFile Open(Stream stream)
+    public static ChdFile Open(Stream stream, long maxLogicalBytes = long.MaxValue)
     {
         ArgumentNullException.ThrowIfNull(stream);
         if (!stream.CanSeek) { stream.Dispose(); throw new InvalidDataException("The CHD cannot be read in place."); }
-        var chd = new ChdFile(stream);
+        var chd = new ChdFile(stream, maxLogicalBytes);
         try
         {
             chd.ReadHeader();
@@ -112,6 +115,8 @@ public sealed partial class ChdFile : IDisposable
         h.AsSpan(104, 20).CopyTo(ParentSha1);
         if (HunkBytes <= 0 || HunkBytes > MaxHunkBytes || UnitBytes <= 0 || HunkBytes % UnitBytes != 0)
             throw new InvalidDataException($"The CHD's hunk size ({HunkBytes}) or unit size ({UnitBytes}) is not usable.");
+        if (LogicalBytes > _maxLogicalBytes)
+            throw new InvalidDataException($"The CHD holds {LogicalBytes} bytes, more than the disc can have ({_maxLogicalBytes}).");
         long hunks = LogicalBytes <= 0 ? -1 : (LogicalBytes + HunkBytes - 1) / HunkBytes;
         if (hunks <= 0 || hunks > 1 << 24) throw new InvalidDataException("The CHD's size is not usable.");
         HunkCount = (int)hunks;

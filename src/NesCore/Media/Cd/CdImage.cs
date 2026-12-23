@@ -21,6 +21,8 @@ public sealed partial class CdImage : IDisposable
     public const int UserDataSize = 2048;
     /// <summary>Sectors a disc can hold (99:59:74 minus the lead-in gap).</summary>
     public const int MaxSectors = 99 * 60 * 75 + 59 * 75 + 74 - Msf.LeadInOffset;
+    /// <summary>Tracks a disc can have: the table of contents numbers them 01 to 99 (the identity writes the count in a byte).</summary>
+    public const int MaxTracks = 99;
 
     readonly CdTrack[] _tracks;
     readonly Func<int, Stream> _open;

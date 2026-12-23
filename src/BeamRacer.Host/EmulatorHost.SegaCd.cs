@@ -24,7 +24,7 @@ public sealed partial class EmulatorHost
             {
                 string line = raw.Trim();
                 if (line.Length == 0 || line.StartsWith('#')) continue;
-                files.Add(Path.GetFullPath(Path.Combine(dir, line)));
+                files.Add(MediaSet.PlaylistFile(dir, line, RomFiles.CdExtensions)); // a bare name or a relative path in the list's folder (see MediaSet)
             }
         }
         else

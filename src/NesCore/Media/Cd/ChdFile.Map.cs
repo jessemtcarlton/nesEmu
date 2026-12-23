@@ -15,6 +15,8 @@ public sealed partial class ChdFile
     const int KindCodec0 = 0, KindNone = 4, KindSelf = 5, KindParent = 6, KindRunShort = 7, KindRunLong = 8, KindSelfSame = 9,
         KindSelfNext = 10, KindParentNext = 13, KindZero = 255;
     // 11-13: a parent's hunk at this hunk's place, at the last parent offset, or the one after it (parents are refused)
+    // a compressed hunk's length may exceed the hunk by this much (the CD codecs' headers), no more
+    const int MaxCodedSlack = 1024;
 
     // per hunk: the kind after decoding (codec 0-3, none, self, parent, or zero), the compressed length, the file offset (for a
     // self reference the hunk it repeats), the CRC-16 of the decoded hunk (and whether the map gave one)
@@ -27,8 +29,15 @@ public sealed partial class ChdFile
     void ReadMap()
     {
         int n = HunkCount;
-        _kind = new byte[n]; _length = new int[n]; _offset = new long[n]; _crc = new ushort[n];
-        if (_codecs[0] == 0) { ReadPlainMap(); return; }
+        // nothing sized by the hunk count is allocated until the map that describes the hunks is known to fit the file: a
+        // header can claim 16M hunks in a file of a few hundred bytes
+        if (_codecs[0] == 0)
+        {
+            if (_mapOffset + 4L * n > _fileLength) throw new InvalidDataException("The CHD's hunk map is damaged.");
+            _kind = new byte[n]; _length = new int[n]; _offset = new long[n]; _crc = new ushort[n];
+            ReadPlainMap();
+            return;
+        }
         _hasCrc = true;
         var head = new byte[16];
         _s.Position = _mapOffset;
@@ -39,10 +48,14 @@ public sealed partial class ChdFile
         int lengthBits = head[12], selfBits = head[13], parentBits = head[14];
         if (_mapOffset + 16 + mapBytes > _fileLength || mapBytes > 64L * n + 1024 || lengthBits > 31 || selfBits > 31 || parentBits > 47)
             throw new InvalidDataException("The CHD's hunk map is damaged.");
+        // a hunk takes at least one bit of the map, and a run of up to 274 hunks at least three bits (the kind and two counts):
+        // a map of mapBytes bytes describes at most about 731 hunks a byte. Refused before the hunk arrays are made.
+        if (n > 736L * mapBytes) throw new InvalidDataException("The CHD's hunk map is damaged (more hunks than its map can hold).");
         var map = new byte[mapBytes];
         _s.ReadExactly(map);
         var bits = new BitReader(map);
         var code = PrefixCode.Read(bits, 16, 8);
+        _kind = new byte[n];
         int last = KindCodec0;
         for (int h = 0; h < n;)
         {
@@ -61,11 +74,15 @@ public sealed partial class ChdFile
             }
             else
             {
+                // a parent's hunk (6, 11-13) needs the parent CHD, which is refused; nothing is read from a file that is not there
+                if (kind is KindParent or 11 or 12 or KindParentNext)
+                    throw new InvalidDataException("This CHD takes hunks from a parent CHD, which is not supported. Make a stand-alone CHD with \"chdman copy\".");
                 if (kind > KindParentNext) throw new InvalidDataException("The CHD's hunk map is damaged.");
                 _kind[h++] = (byte)kind;
                 last = kind;
             }
         }
+        _length = new int[n]; _offset = new long[n]; _crc = new ushort[n];
         long lastSelf = 0;
         var entry = new byte[12];
         uint crcAll = 0xFFFF;
@@ -79,7 +96,9 @@ public sealed partial class ChdFile
                     _crc[h] = (ushort)bits.Read(16);
                     _offset[h] = offset;
                     offset += _length[h];
-                    if (_length[h] <= 0 || _offset[h] + _length[h] > _fileLength || _codecs[kind] == 0)
+                    // a hunk the codec could not make smaller is stored raw, so a compressed hunk is no bigger than a hunk: a longer
+                    // length is a damaged map, and the codec's buffer is never made from it
+                    if (_length[h] <= 0 || _length[h] > HunkBytes + MaxCodedSlack || _offset[h] + _length[h] > _fileLength || _codecs[kind] == 0)
                         throw new InvalidDataException($"The CHD's hunk map is damaged (hunk {h}).");
                     break;
                 case KindNone:
@@ -97,8 +116,7 @@ public sealed partial class ChdFile
                     _offset[h] = lastSelf;
                     break;
                 default:
-                    _kind[h] = KindParent;
-                    break;
+                    throw new InvalidDataException($"The CHD's hunk map is damaged (hunk {h}).");
             }
             // the CRC of the map covers each hunk as 12 bytes: kind, 24-bit length, 48-bit offset, CRC
             entry[0] = _kind[h];
