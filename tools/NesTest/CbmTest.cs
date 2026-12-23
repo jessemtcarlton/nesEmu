@@ -16,7 +16,20 @@ using NesCore.Systems;
 static class CbmTest
 {
     static int _fail;
-    static void Check(bool ok, string what) { Console.WriteLine((ok ? "PASS  " : "FAIL  ") + what); if (!ok) _fail++; }
+    static void Check(bool ok, string what) { Console.WriteLine((ok ? "PASS  " : "FAIL  ") + _fwTag + what); if (!ok) _fail++; }
+
+    // the firmware the cartridge checks run on: the built-in (null), or the user's originals, where the same test cartridges give
+    // the values the checks record as the originals' (cbmtest --roms; checks that read ROM bytes run on the built-in only)
+    static CbmRoms? _fwC64, _fwVic;
+    static string _fwTag = "";
+
+    static C64 NewC64() { var m = new C64(); Use(m, _fwC64); return m; }
+    static Vic20 NewVic20() { var m = new Vic20(); Use(m, _fwVic); return m; }
+    static void Use(CbmMachine m, CbmRoms? roms)
+    {
+        m.SetOriginals(roms);
+        m.FirmwareChoice = roms != null ? CbmFirmwareChoice.Original : CbmFirmwareChoice.BuiltIn;
+    }
 
     public static int Run(string[] a)
     {
@@ -36,7 +49,23 @@ static class CbmTest
             States(kind, n);
         }
         Cartridge();
-        if (roms != null) Originals(roms, shots);
+        Harness();
+        if (roms != null)
+        {
+            Originals(roms, shots);
+            HarnessOriginals(roms);
+            KeysOnOriginals(roms);
+            _fwC64 = CbmRomFiles.Read(Path.Combine(roms, @"Commodore - 64\[BIOS] Commodore 64 (USA, Europe) (R3).zip"), CbmKind.C64, null);
+            _fwVic = CbmRomFiles.Read(Path.Combine(roms, @"Commodore - VIC-20\[BIOS] Commodore VIC-20 (USA).zip"), CbmKind.Vic20, null);
+            if (_fwC64 != null && _fwVic != null)
+            {
+                _fwTag = "(original ROMs) ";
+                Cartridge();
+                _fwTag = "";
+                _fwC64 = _fwVic = null;
+            }
+            else Console.WriteLine("SKIP  the cartridge checks on the original ROMs: a ROM set is missing");
+        }
         Console.WriteLine(_fail == 0 ? "cbmtest: all passed" : $"cbmtest: {_fail} FAILED");
         return _fail == 0 ? 0 : 1;
     }
@@ -55,10 +84,13 @@ static class CbmTest
     }
 
     /// <summary>Loads a file the way the apps do (zips, multi-file VIC-20 cartridges, disk sets).</summary>
-    internal static CbmMachine Boot(string path, CbmFirmwareChoice fw = CbmFirmwareChoice.BuiltIn, CbmRoms? originals = null)
+    internal static CbmMachine Boot(string path, CbmFirmwareChoice fw = CbmFirmwareChoice.BuiltIn, CbmRoms? originals = null) => Boot(path, fw, originals, out _);
+
+    /// <summary><see cref="Boot(string, CbmFirmwareChoice, CbmRoms?)"/>, with what the file opened as.</summary>
+    internal static CbmMachine Boot(string path, CbmFirmwareChoice fw, CbmRoms? originals, out CbmContent content)
     {
         var sys = RomFiles.Detect(path);
-        var content = CbmContent.Open(File.ReadAllBytes(path), path);
+        content = CbmContent.Open(File.ReadAllBytes(path), path);
         bool pal = CbmContent.IsPalName(path);
         CbmMachine m = sys == ConsoleSystem.Vic20 ? new Vic20(pal) : new C64(pal);
         m.SampleRate = 44100;
@@ -276,8 +308,10 @@ static class CbmTest
     /// pad script on both ports) and prints the CPU's PC, the raster, the IRQ lines and the VIC-II's control registers every few
     /// frames, to see what a picture that does not change is waiting for. --trace N prints the first N instructions from reset
     /// (PC, opcode bytes, registers, the processor port 00h / 01h and the cartridge's EXROM / GAME lines); --at hex dumps RAM
-    /// 0000h-03FFh the first time the CPU reaches that address; --original runs the
-    /// user's original ROMs (the [BIOS] zips under dir) as a black box instead of the built-in firmware.</summary>
+    /// 0000h-03FFh the first time the CPU reaches that address; --original runs the user's original ROMs (the [BIOS] zips under
+    /// dir) as a black box instead of the built-in firmware. The text on the screen at the end follows. With --original nothing of the ROMs is printed (the clean room): the
+    /// trace leaves the bytes out wherever they fall in a firmware ROM's address range (<see cref="FirmwareRange"/>), and the
+    /// frame lines leave out the hardware IRQ vector.</summary>
     public static int Probe(string[] a)
     {
         string path = a[1];
@@ -299,6 +333,13 @@ static class CbmTest
             if (roms == null) { Console.WriteLine("cbmprobe: the original ROM set was not found or not recognized"); return 2; }
         }
         var m = Boot(path, roms != null ? CbmFirmwareChoice.Original : CbmFirmwareChoice.BuiltIn, roms);
+        Probe(m, frames, trace, at, roms != null, Console.Out);
+        return 0;
+    }
+
+    /// <summary>The probe on a loaded machine, to <paramref name="o"/>; <paramref name="original"/>: it runs the original ROMs.</summary>
+    internal static void Probe(CbmMachine m, int frames, int trace, int at, bool original, TextWriter o)
+    {
         int traced = 0;
         if (trace > 0 || at >= 0)
         {
@@ -309,13 +350,15 @@ static class CbmTest
                 {
                     // the first time the CPU reaches --at: RAM 0000h-03FFh as it is then (what the firmware has set up or overwritten)
                     at = -1;
-                    Console.WriteLine($"at ${c.PC:X4}: RAM 0000-03FF");
-                    for (int r = 0; r < 0x400; r += 32) Console.WriteLine($"  {r:X4}: {Convert.ToHexString(x.Ram, r, 32)}");
+                    o.WriteLine($"at ${c.PC:X4}: RAM 0000-03FF");
+                    for (int r = 0; r < 0x400; r += 32) o.WriteLine($"  {r:X4}: {Convert.ToHexString(x.Ram, r, 32)}");
                 }
                 if (traced++ >= trace) { if (at < 0) x.BeforeInstruction = null; return; }
                 ushort pc = c.PC;
                 string port = x is C64 k ? $" 00 ${k.PortDdr:X2} 01 ${k.PortData:X2} exrom {(k.Cart?.Exrom == true ? 1 : 0)} game {(k.Cart?.Game == true ? 1 : 0)}" : "";
-                Console.WriteLine($"{c.Cycles,9} ${pc:X4}  {x.Peek(pc):X2} {x.Peek((ushort)(pc + 1)):X2} {x.Peek((ushort)(pc + 2)):X2}  " +
+                string bytes = original && (FirmwareRange(x.Kind, pc) || FirmwareRange(x.Kind, (ushort)(pc + 2)))
+                    ? "        " : $"{x.Peek(pc):X2} {x.Peek((ushort)(pc + 1)):X2} {x.Peek((ushort)(pc + 2)):X2}";
+                o.WriteLine($"{c.Cycles,9} ${pc:X4}  {bytes}  " +
                     $"A {c.A:X2} X {c.X:X2} Y {c.Y:X2} S {c.S:X2} P {c.P:X2}{port} irq {(c.IrqLine ? 1 : 0)}");
             };
         }
@@ -327,14 +370,19 @@ static class CbmTest
             m.ApplyInput(input);
             m.RunFrame();
             if (m is not C64 c || (f >= 20 && f % 60 != 0)) continue;
-            Console.WriteLine($"frame {f,5} PC ${m.Cpu.PC:X4} raster {c.Vic.Raster,3} vicIrq {c.Vic.Irq} ciaIrq {c.Cia1.Irq}/{c.Cia2.Irq} " +
+            o.WriteLine($"frame {f,5} PC ${m.Cpu.PC:X4} raster {c.Vic.Raster,3} vicIrq {c.Vic.Irq} ciaIrq {c.Cia1.Irq}/{c.Cia2.Irq} " +
                 $"D011 ${c.Peek(0xD011):X2} D016 ${c.Peek(0xD016):X2} D018 ${c.Peek(0xD018):X2} D019 ${c.Peek(0xD019):X2} D01A ${c.Peek(0xD01A):X2} " +
-                $"01 ${c.Peek(0x01):X2} IRQv ${c.Peek(0xFFFE) | c.Peek(0xFFFF) << 8:X4} " +
+                $"01 ${c.Peek(0x01):X2} {(original ? "" : $"IRQv ${c.Peek(0xFFFE) | c.Peek(0xFFFF) << 8:X4} ")}" +
                 $"0314 ${c.Peek(0x0314) | c.Peek(0x0315) << 8:X4} DC0D ${c.Peek(0xDC0D):X2} DC0E ${c.Peek(0xDC0E):X2} " +
                 $"cart {(c.Cart is null ? "none" : c.Cart.Hardware.ToString())} exrom {c.Cart?.Exrom} game {c.Cart?.Game}");
         }
-        return 0;
+        o.WriteLine("screen text at the end:");
+        o.Write(Screen(m));
     }
+
+    /// <summary>An address in a firmware ROM's range, whatever is mapped there now: the C64's BASIC (A000h-BFFFh), character ROM
+    /// (D000h-DFFFh) and KERNAL (E000h-FFFFh); the VIC-20's character ROM (8000h-8FFFh), BASIC and KERNAL (C000h-FFFFh).</summary>
+    internal static bool FirmwareRange(CbmKind kind, ushort a) => kind == CbmKind.C64 ? a >= 0xA000 && a < 0xC000 || a >= 0xD000 : a is >= 0x8000 and < 0x9000 || a >= 0xC000;
 
     /// <summary>Loads a file; a refusal is false (the check it feeds reports FAIL) instead of ending the run.</summary>
     static bool LoadOrFail(CbmMachine m, string name, byte[] data)
@@ -353,9 +401,15 @@ static class CbmTest
         return rom;
     }
 
+    // what the originals give for the CHRIN sequence below (black box, cbmtest --roms): P after each call, then the characters
+    const string ChrinOriginal = "307400420D00";
+
+    // frames for a test cartridge to get going: the originals' RAMTAS tests the memory, which takes them several frames
+    static int Settle(int n) => _fwC64 != null ? n + 150 : n;
+
     static void Cartridge()
     {
-        var booted = Empty(CbmKind.C64);
+        var booted = Empty(CbmKind.C64, originals: _fwC64);
         Frames(booted, 60);
         byte BootVector(int i) => booted.Ram[0x0314 + i];
         // a C64 8 KB cartridge with the CBM80 autostart: writes a marker and loops
@@ -364,7 +418,7 @@ static class CbmTest
         rom[4] = 0xC3; rom[5] = 0xC2; rom[6] = 0xCD; rom[7] = 0x38; rom[8] = 0x30;
         byte[] code = [0xA9, 0x77, 0x8D, 0x00, 0xC0, 0x4C, 0x0E, 0x80];
         code.CopyTo(rom, 9);
-        var m = new C64 { FirmwareChoice = CbmFirmwareChoice.BuiltIn };
+        var m = NewC64();
         m.Load("cart.bin", rom);
         Frames(m, 30);
         Check(m.Ram[0xC000] == 0x77, "C64: an 8 KB cartridge autostarts (CBM80)");
@@ -372,13 +426,13 @@ static class CbmTest
         var prefixed = new byte[2 + rom.Length];
         prefixed[0] = 0x00; prefixed[1] = 0x80;
         rom.CopyTo(prefixed, 2);
-        var pm = new C64 { FirmwareChoice = CbmFirmwareChoice.BuiltIn };
+        var pm = NewC64();
         bool pLoaded = LoadOrFail(pm, "dump.bin", prefixed);
         Frames(pm, 30);
         Check(pLoaded && pm.Ram[0xC000] == 0x77, "C64: a .bin dump with a $8000 load address in front autostarts");
         var quarter = new byte[0x1000];
         rom.AsSpan(0, 0x1000).CopyTo(quarter);
-        var qm = new C64 { FirmwareChoice = CbmFirmwareChoice.BuiltIn };
+        var qm = NewC64();
         bool qLoaded = LoadOrFail(qm, "quarter.bin", quarter);
         Frames(qm, 30);
         Check(qLoaded && qm.Ram[0xC000] == 0x77, "C64: a 4 KB .bin dump with CBM80 autostarts (mirrored in the 8 KB window)");
@@ -392,7 +446,7 @@ static class CbmTest
         byte[] cint = [0xAD, 0x0E, 0xDC, 0x8D, 0x01, 0xC0, 0xA5, 0x00, 0x8D, 0x02, 0xC0, 0x20, 0x81, 0xFF,
             0xA9, 0x77, 0x8D, 0x00, 0xC0, 0xAD, 0x11, 0xD0, 0x8D, 0x03, 0xC0, 0xAD, 0x0E, 0xDC, 0x8D, 0x04, 0xC0, 0x4C, 0x28, 0x80];
         cint.CopyTo(big, 9);
-        var bm = new C64 { FirmwareChoice = CbmFirmwareChoice.BuiltIn };
+        var bm = NewC64();
         bm.Load("big.bin", big);
         Frames(bm, 30);
         Check(bm.Ram[0x0288] == 0x20 && bm.Ram[0xC000] == 0x77, $"C64: a cartridge calling CINT with HIBASE 0 gets back from it (stack kept; HIBASE ${bm.Ram[0x0288]:X2}, marker ${bm.Ram[0xC000]:X2})");
@@ -407,9 +461,9 @@ static class CbmTest
         viaBasic[0x2000] = 0x09; viaBasic[0x2001] = 0xA0; viaBasic[0x2002] = 0x09; viaBasic[0x2003] = 0xA0;
         byte[] romh = [0xA9, 0x66, 0x8D, 0x00, 0xC0, 0x4C, 0x0E, 0xA0];
         romh.CopyTo(viaBasic, 0x2009);
-        var vb = new C64 { FirmwareChoice = CbmFirmwareChoice.BuiltIn };
+        var vb = NewC64();
         vb.Load("viabasic.bin", viaBasic);
-        Frames(vb, 30);
+        Frames(vb, Settle(30));
         Check(vb.Ram[0xC000] == 0x66 && vb.Ram[0x0288] == 0x04, $"C64: a 16 KB cartridge starting at FCEFh (the reset after the cartridge check) runs from its ROMH through A000h (marker ${vb.Ram[0xC000]:X2})");
         // Kindercomp's start-up: IOINIT, RAMTAS, RESTOR, then the screen editor's E518h entry (the video chip, not the timer: the
         // original, run as a black box, leaves DC0E as it was), and 0314h hooked to EA34h, the IRQ routine after its clock update:
@@ -422,9 +476,9 @@ static class CbmTest
             0x8D, 0xF3, 0x03, 0xAD, 0x0E, 0xDC, 0x8D, 0xF4, 0x03, 0xA9, 0x01, 0x8D, 0x0E, 0xDC, 0xA9, 0x34, 0x8D, 0x14, 0x03, 0x58,
             0xEE, 0xF0, 0x03, 0x4C, 0x31, 0x80];
         kcCode.CopyTo(kc, 9);
-        var km = new C64 { FirmwareChoice = CbmFirmwareChoice.BuiltIn };
+        var km = NewC64();
         km.Load("kc.bin", kc);
-        Frames(km, 30);
+        Frames(km, Settle(30));
         int loops = 0;
         km.BeforeInstruction = x => { if (x.Cpu.PC == 0x8031) loops++; };
         Frames(km, 30);
@@ -441,12 +495,12 @@ static class CbmTest
         byte[] docCode = [0x20, 0x84, 0xFF, 0x20, 0x87, 0xFF, 0x20, 0x8A, 0xFF, 0x20, 0x81, 0xFF, 0x78, 0x20, 0x87, 0xEA, 0xA5, 0xCB, 0x8D, 0xF0, 0x03,
             0x20, 0xBC, 0xF6, 0xA5, 0x91, 0x8D, 0xF1, 0x03, 0x4C, 0x16, 0x80];
         docCode.CopyTo(doc, 9);
-        var dm = new C64 { FirmwareChoice = CbmFirmwareChoice.BuiltIn };
+        var dm = NewC64();
         dm.Load("doctor.bin", doc);
         var dkb = dm.Input.Keyboard!;
         var keyA = dkb.Find("A")!;
         var stopKey = dkb.Find("RunStop")!;
-        Frames(dm, 20);
+        Frames(dm, Settle(20));
         Frames(dm, 3, _ => { var f = new InputFrame(); dkb.Set(ref f, keyA.Bit, true); return f; });
         byte gotA = dm.Ram[0x03F0];
         Frames(dm, 3, _ => { var f = new InputFrame(); dkb.Set(ref f, stopKey.Bit, true); return f; });
@@ -454,7 +508,8 @@ static class CbmTest
         Frames(dm, 3);
         Check(gotA == keyA.Bit && gotStop == 0x7F && dm.Ram[0x03F1] == 0xFF && dm.Ram[0x03F0] == 64,
             $"C64: the keyboard scan at EA87h and the STOP key update at F6BCh (A: CB {gotA}, STOP: 91 ${gotStop:X2}, released: {dm.Ram[0x03F0]} / ${dm.Ram[0x03F1]:X2})");
-        Check(dm.Peek((ushort)(0xEB81 + keyA.Bit)) == 0x41 && dm.Peek((ushort)(0xEBC2 + keyA.Bit)) == 0xC1 && dm.Peek(0xEB81 + 64) == 0xFF,
+        if (_fwC64 == null) // these read the ROM: the built-in firmware's only (the clean room)
+            Check(dm.Peek((ushort)(0xEB81 + keyA.Bit)) == 0x41 && dm.Peek((ushort)(0xEBC2 + keyA.Bit)) == 0xC1 && dm.Peek(0xEB81 + 64) == 0xFF,
             $"C64: the keyboard decode tables at EB81h / EBC2h (A = ${dm.Peek((ushort)(0xEB81 + keyA.Bit)):X2} / ${dm.Peek((ushort)(0xEBC2 + keyA.Bit)):X2})");
         // the VIC-II set-up alone at E5A0h (the Fun Play / Power Play menus call it): D011 = 55h / HIBASE = 77h, JSR E5A0,
         // D011 -> 03F0, HIBASE -> 03F1, loop
@@ -464,43 +519,49 @@ static class CbmTest
         byte[] vicCode = [0xA9, 0x55, 0x8D, 0x11, 0xD0, 0xA9, 0x77, 0x8D, 0x88, 0x02, 0x20, 0xA0, 0xE5, 0xAD, 0x11, 0xD0, 0x8D, 0xF0, 0x03,
             0xAD, 0x88, 0x02, 0x8D, 0xF1, 0x03, 0x4C, 0x22, 0x80];
         vicCode.CopyTo(vicInit, 9);
-        var vm64 = new C64 { FirmwareChoice = CbmFirmwareChoice.BuiltIn };
+        var vm64 = NewC64();
         vm64.Load("vicinit.bin", vicInit);
         Frames(vm64, 10);
         Check(vm64.Ram[0x03F0] == 0x1B && vm64.Ram[0x03F1] == 0x77, $"C64: E5A0h sets up the VIC-II and leaves HIBASE alone, as the original does (D011 ${vm64.Ram[0x03F0]:X2}, HIBASE ${vm64.Ram[0x03F1]:X2})");
         // RESTOR's vector table at FD30h, which the Action Replay cartridges copy to 0314h themselves
-        bool same = true;
-        for (int i = 0; i < 32; i++) same &= vm64.Peek((ushort)(0xFD30 + i)) == BootVector(i);
-        Check(same, "C64: the table of RAM vectors at FD30h holds what RESTOR sets at 0314h-0333h");
+        if (_fwC64 == null)
+        {
+            bool same = true;
+            for (int i = 0; i < 32; i++) same &= vm64.Peek((ushort)(0xFD30 + i)) == BootVector(i);
+            Check(same, "C64: the table of RAM vectors at FD30h holds what RESTOR sets at 0314h-0333h");
+        }
         // an IRQ handler ending with JMP EA7Eh (BadLands, Cyberball): the KERNAL acknowledges CIA 1 there and returns, so the next
         // interrupt is the next timer underflow (about one a frame) and the main loop keeps running, as on the original (black box).
         // IOINIT, 0314 = handler, CLI, loop: INC 03F4; handler: INC 03F0/03F1, JMP EA7E
         var ack = Autostart8K([0x20, 0x84, 0xFF, 0x78, 0xA9, 0x1E, 0x8D, 0x14, 0x03, 0xA9, 0x80, 0x8D, 0x15, 0x03, 0x58, 0xEE, 0xF4, 0x03, 0x4C, 0x18, 0x80,
             0xEE, 0xF0, 0x03, 0xD0, 0x03, 0xEE, 0xF1, 0x03, 0x4C, 0x7E, 0xEA]);
-        var am = new C64 { FirmwareChoice = CbmFirmwareChoice.BuiltIn };
+        var am = NewC64();
         am.Load("ack.bin", ack);
         Frames(am, 60);
         int irqs = am.Ram[0x03F0] | am.Ram[0x03F1] << 8;
         Check(irqs is > 40 and < 120 && am.Cpu.PC is >= 0x8018 and <= 0x801D, $"C64: an IRQ handler ending at EA7Eh is acknowledged ({irqs} interrupts in 60 frames, PC ${am.Cpu.PC:X4})");
         // the processor port after the reset (Pitfall II): DDR = 2Fh before any write to 01h leaves the cartridge mapped (the output
         // latch holds 1s in LORAM / HIRAM), so the marker after it is written; LDA #2F, STA 00, LDA #77, STA 03F0, loop
-        var pp = new C64 { FirmwareChoice = CbmFirmwareChoice.BuiltIn };
+        var pp = NewC64();
         pp.Load("port.bin", Autostart8K([0xA9, 0x2F, 0x85, 0x00, 0xA9, 0x77, 0x8D, 0xF0, 0x03, 0x4C, 0x12, 0x80]));
         Frames(pp, 10);
         Check(pp.Ram[0x03F0] == 0x77 && pp.Cpu.PC is >= 0x8012 and <= 0x8014, $"C64: setting the port's direction first keeps the cartridge mapped (marker {pp.Ram[0x03F0]:X2}, PC ${pp.Cpu.PC:X4})");
         // the word at the reset vector + 11h is IOINIT's address, the operand of the reset's JSR (Jumpman Junior calls it that way; the
         // original holds FDA3h there). LDA FFFC, CLC, ADC #11, STA FB, LDA FFFD, ADC #0, STA FC, LDY #0, LDA (FB),Y, STA 03F0, INY,
         // LDA (FB),Y, STA 03F1, loop
-        var rv = new C64 { FirmwareChoice = CbmFirmwareChoice.BuiltIn };
-        rv.Load("resetvec.bin", Autostart8K([0xAD, 0xFC, 0xFF, 0x18, 0x69, 0x11, 0x85, 0xFB, 0xAD, 0xFD, 0xFF, 0x69, 0x00, 0x85, 0xFC, 0xA0, 0x00, 0xB1, 0xFB,
-            0x8D, 0xF0, 0x03, 0xC8, 0xB1, 0xFB, 0x8D, 0xF1, 0x03, 0x4C, 0x25, 0x80]));
-        Frames(rv, 10);
-        Check(rv.Ram[0x03F0] == 0xA3 && rv.Ram[0x03F1] == 0xFD, $"C64: the reset vector + 11h holds IOINIT's address (${rv.Ram[0x03F1]:X2}{rv.Ram[0x03F0]:X2}, original $FDA3)");
+        if (_fwC64 == null)
+        {
+            var rv = NewC64();
+            rv.Load("resetvec.bin", Autostart8K([0xAD, 0xFC, 0xFF, 0x18, 0x69, 0x11, 0x85, 0xFB, 0xAD, 0xFD, 0xFF, 0x69, 0x00, 0x85, 0xFC, 0xA0, 0x00, 0xB1, 0xFB,
+                0x8D, 0xF0, 0x03, 0xC8, 0xB1, 0xFB, 0x8D, 0xF1, 0x03, 0x4C, 0x25, 0x80]));
+            Frames(rv, 10);
+            Check(rv.Ram[0x03F0] == 0xA3 && rv.Ram[0x03F1] == 0xFD, $"C64: the reset vector + 11h holds IOINIT's address (${rv.Ram[0x03F1]:X2}{rv.Ram[0x03F0]:X2}, original $FDA3)");
+        }
         // MEMTOP's setting half at FE2Dh (Ninja Remix): X / Y into 0283h / 0284h even with the carry set, X and Y kept (the original's
         // result as a black box). MEMSIZ = 1111, X = 34, Y = 56, SEC, JSR FE2D, X / Y / MEMSIZ -> 03F2 / 03F3 / 03F0-03F1
         var mt = Autostart8K([0xA9, 0x11, 0x8D, 0x83, 0x02, 0x8D, 0x84, 0x02, 0xA2, 0x34, 0xA0, 0x56, 0x38, 0x20, 0x2D, 0xFE, 0x8E, 0xF2, 0x03,
             0x8C, 0xF3, 0x03, 0xAD, 0x83, 0x02, 0x8D, 0xF0, 0x03, 0xAD, 0x84, 0x02, 0x8D, 0xF1, 0x03, 0x4C, 0x2B, 0x80]);
-        var mm = new C64 { FirmwareChoice = CbmFirmwareChoice.BuiltIn };
+        var mm = NewC64();
         mm.Load("memtop.bin", mt);
         Frames(mm, 10);
         string mtGot = Convert.ToHexString(mm.Ram, 0x03F0, 4);
@@ -513,11 +574,12 @@ static class CbmTest
         {
             byte[] init = kind == CbmKind.C64 ? [0x20, 0x87, 0xFF, 0x20, 0x8A, 0xFF, 0x20, 0x84, 0xFF, 0x20, 0x81, 0xFF]
                 : [0x20, 0x8D, 0xFD, 0x20, 0x52, 0xFD, 0x20, 0xF9, 0xFD, 0x20, 0x18, 0xE5];
-            // then "A" and RETURN in the keyboard buffer (0277h, NDX C6h = 2); SEI, JSR FFCF, PHP, PLA -> 03F2 (the line input), and
-            // again -> 03F3 (the rest of the line): the originals give 30h then 74h (I clear, then as the caller left it)
+            // then "B" and RETURN in the keyboard buffer (0277h, NDX C6h = 2), so the screen line is "AB"; three times CLV, SEI,
+            // JSR FFCF, PHP, STA 03F5+i (the character), PLA, STA 03F2+i (P): the line input, then the rest of the line, then its RETURN
+            byte[] chrin = [];
+            for (int i = 0; i < 3; i++) chrin = [.. chrin, 0xB8, 0x78, 0x20, 0xCF, 0xFF, 0x08, 0x8D, (byte)(0xF5 + i), 0x03, 0x68, 0x8D, (byte)(0xF2 + i), 0x03];
             byte[] body = [.. init, 0x78, 0xA9, 0x41, 0x20, 0xD2, 0xFF, 0x08, 0x68, 0x8D, 0xF0, 0x03, 0x78, 0x20, 0xE4, 0xFF, 0x08, 0x68, 0x8D, 0xF1, 0x03,
-                0xA9, 0x41, 0x8D, 0x77, 0x02, 0xA9, 0x0D, 0x8D, 0x78, 0x02, 0xA9, 0x02, 0x85, 0xC6,
-                0x78, 0x20, 0xCF, 0xFF, 0x08, 0x68, 0x8D, 0xF2, 0x03, 0x78, 0x20, 0xCF, 0xFF, 0x08, 0x68, 0x8D, 0xF3, 0x03];
+                0xA9, 0x42, 0x8D, 0x77, 0x02, 0xA9, 0x0D, 0x8D, 0x78, 0x02, 0xA9, 0x02, 0x85, 0xC6, .. chrin];
             ushort basePc = kind == CbmKind.C64 ? (ushort)0x8000 : (ushort)0xA000;
             int loop = basePc + 9 + body.Length;
             var img = new byte[0x2000];
@@ -526,30 +588,59 @@ static class CbmTest
             sig.CopyTo(img, 4);
             body.CopyTo(img, 9);
             img[9 + body.Length] = 0x4C; img[10 + body.Length] = (byte)loop; img[11 + body.Length] = (byte)(loop >> 8);
-            CbmMachine cm = kind == CbmKind.C64 ? new C64 { FirmwareChoice = CbmFirmwareChoice.BuiltIn } : new Vic20 { FirmwareChoice = CbmFirmwareChoice.BuiltIn };
+            CbmMachine cm = kind == CbmKind.C64 ? NewC64() : (CbmMachine)NewVic20();
             cm.Load(kind == CbmKind.C64 ? "cli.bin" : "cli.a0", img);
-            Frames(cm, 30);
+            Frames(cm, Settle(30));
             string nm = kind == CbmKind.C64 ? "C64" : "VIC-20";
-            Check((cm.Ram[0x03F0] & 0x04) == 0 && (cm.Ram[0x03F1] & 0x04) != 0,
+            Check(cm.Ram[0x03F0] == 0x30 && cm.Ram[0x03F1] == 0x36,
                 $"{nm}: CHROUT to the screen returns with interrupts enabled, GETIN leaves them off (P {cm.Ram[0x03F0]:X2} / {cm.Ram[0x03F1]:X2}, original 30 / 36)");
-            Check((cm.Ram[0x03F2] & 0x04) == 0 && (cm.Ram[0x03F3] & 0x04) != 0,
-                $"{nm}: CHRIN's line input runs with interrupts enabled, the rest of the line leaves them (P {cm.Ram[0x03F2]:X2} / {cm.Ram[0x03F3]:X2}, original 30 / 74)");
+            string chrinGot = Convert.ToHexString(cm.Ram, 0x03F2, 6);
+            Check(chrinGot == ChrinOriginal,
+                $"{nm}: CHRIN's line input starts at the cursor and runs with interrupts enabled; its RETURN comes back with V set and I as the caller left it (P P P A A A = {chrinGot}, original {ChrinOriginal})");
         }
-        // joystick 1 shares CIA 1's port B with the keyboard rows: held up it closes row 0 in every column, and the KERNAL's scan
-        // reads the highest key number, "1" (Congo Bongo's "1 for one player" prompt takes it), as the original does as a black box
-        var jm = Empty(CbmKind.C64);
-        Frames(jm, 120);
-        Type(jm, "10 GET A$:IF A$=\"\"GOTO 10\n20 POKE 830,ASC(A$):END\nRUN\n", 20);
-        Frames(jm, 4, _ => { var f = new InputFrame(); f[1] = 0x10; return f; });
-        Frames(jm, 20);
-        Check(jm.Ram[830] == (byte)'1', $"C64: joystick 1 up reads as the key \"1\" (GET gave {jm.Ram[830]})");
+        // a cartridge holding a BASIC program (States and Capitals Tutorial on the C64, Kindercomp on the VIC-20): the KERNAL set-up,
+        // then BASIC's cold start in its parts (initialize the vectors, BASIC's RAM, the start-up message), TXTTAB set to the program
+        // in the cartridge ROM (10 POKE 830,77), RUN in the keyboard buffer, and the jump into the main loop (C64 E39Dh, VIC-20 C474h)
+        foreach (var kind in new[] { CbmKind.C64, CbmKind.Vic20 })
+        {
+            bool c64 = kind == CbmKind.C64;
+            ushort basePc = c64 ? (ushort)0x8000 : (ushort)0xA000, prog = (ushort)(basePc + 0x100);
+            byte[] init = c64 ? [0x20, 0xA3, 0xFD, 0x20, 0x50, 0xFD, 0x20, 0x15, 0xFD, 0x20, 0x5B, 0xFF, 0x58, 0x20, 0x53, 0xE4, 0x20, 0xBF, 0xE3, 0x20, 0x22, 0xE4]
+                : [0x20, 0x8D, 0xFD, 0x20, 0x52, 0xFD, 0x20, 0xF9, 0xFD, 0x20, 0x18, 0xE5, 0x58, 0x20, 0x5B, 0xE4, 0x20, 0xA4, 0xE3, 0x20, 0x04, 0xE4];
+            byte[] bcode = [.. init, 0xA9, (byte)prog, 0x85, 0x2B, 0xA9, (byte)(prog >> 8), 0x85, 0x2C,
+                0xA9, (byte)'R', 0x8D, 0x77, 0x02, 0xA9, (byte)'U', 0x8D, 0x78, 0x02, 0xA9, (byte)'N', 0x8D, 0x79, 0x02, 0xA9, 0x0D, 0x8D, 0x7A, 0x02,
+                0xA9, 0x04, 0x85, 0xC6, 0x4C, c64 ? (byte)0x9D : (byte)0x74, c64 ? (byte)0xE3 : (byte)0xC4];
+            var img = new byte[0x2000];
+            img[0] = 0x09; img[1] = (byte)(basePc >> 8); img[2] = 0x09; img[3] = (byte)(basePc >> 8);
+            byte[] sig = c64 ? [0xC3, 0xC2, 0xCD, 0x38, 0x30] : [0x41, 0x30, 0xC3, 0xC2, 0xCD];
+            sig.CopyTo(img, 4);
+            bcode.CopyTo(img, 9);
+            BasicPrg(prog, (10, [0x97, 0x20, .. "830"u8, 0x2C, .. "77"u8]))[2..].CopyTo(img, 0x100);
+            CbmMachine bm2 = c64 ? NewC64() : (CbmMachine)NewVic20();
+            bm2.Load(c64 ? "basiccart.bin" : "basiccart.a0", img);
+            Frames(bm2, Settle(60));
+            Check(bm2.Ram[830] == 77, $"{(c64 ? "C64" : "VIC-20")}: a cartridge's BASIC program runs through BASIC's cold start in parts and the main loop ({(c64 ? "E453h E3BFh E422h E39Dh" : "E45Bh E3A4h E404h C474h")}; marker {bm2.Ram[830]})");
+        }
+        // joystick 1 shares CIA 1's port B with the keyboard rows: held up it closes row 0 in every column, and the built-in scan
+        // reads the highest key number, "1" (Congo Bongo's "1 for one player" prompt takes it). The original types nothing for
+        // joystick 1 up (cbmtest --roms, "joystick 1 types what it does on the original"), though the eight row-0 keys pressed
+        // together give "1" on both: an open difference, so this check is the built-in's alone
+        if (_fwC64 == null)
+        {
+            var jm = Empty(CbmKind.C64);
+            Frames(jm, 120);
+            Type(jm, "10 GET A$:IF A$=\"\"GOTO 10\n20 POKE 830,ASC(A$):END\nRUN\n", 20);
+            Frames(jm, 4, _ => { var f = new InputFrame(); f[1] = 0x10; return f; });
+            Frames(jm, 20);
+            Check(jm.Ram[830] == (byte)'1', $"C64: joystick 1 up reads as the key \"1\" with the built-in firmware (GET gave {jm.Ram[830]})");
+        }
         // a VIC-20 cartridge at A000h with the A0CBM signature
         var v = new byte[0x2000];
         v[0] = 0x09; v[1] = 0xA0; v[2] = 0x09; v[3] = 0xA0;
         v[4] = 0x41; v[5] = 0x30; v[6] = 0xC3; v[7] = 0xC2; v[8] = 0xCD;
         byte[] vc = [0xA9, 0x66, 0x8D, 0x3C, 0x03, 0x4C, 0x0E, 0xA0];
         vc.CopyTo(v, 9);
-        var vm = new Vic20 { FirmwareChoice = CbmFirmwareChoice.BuiltIn };
+        var vm = NewVic20();
         vm.Load("game.a0", v);
         Frames(vm, 30);
         Check(vm.Ram[0x033C] == 0x66, "VIC-20: a cartridge at A000h autostarts (A0CBM)");
@@ -565,7 +656,7 @@ static class CbmTest
             0x20, 0xB2, 0xEA, 0xA5, 0xF3, 0x8D, 0xF3, 0x03, 0xA5, 0xF4, 0x8D, 0xF4, 0x03, 0xA5, 0xD1, 0x8D, 0xF5, 0x03, 0xA5, 0xD2, 0x8D, 0xF6, 0x03,
             0x4C, 0x4D, 0xA0];
         vvCode.CopyTo(vv, 9);
-        var vvm = new Vic20 { FirmwareChoice = CbmFirmwareChoice.BuiltIn };
+        var vvm = NewVic20();
         vvm.Load("vicinit.a0", vv);
         Frames(vvm, 10);
         string got = Convert.ToHexString(vvm.Ram, 0x03F0, 7);
@@ -576,7 +667,7 @@ static class CbmTest
         byte[] cpCode = [0xA9, 0x28, 0x85, 0xD1, 0xA9, 0x04, 0x85, 0xD2, 0xA9, 0x11, 0x85, 0xF3, 0x85, 0xF4, 0x20, 0x24, 0xEA, 0xA5, 0xF3, 0x8D, 0xF3, 0x03,
             0xA5, 0xF4, 0x8D, 0xF4, 0x03, 0x4C, 0x24, 0x80];
         cpCode.CopyTo(cp, 9);
-        var cpm = new C64 { FirmwareChoice = CbmFirmwareChoice.BuiltIn };
+        var cpm = NewC64();
         cpm.Load("colour.bin", cp);
         Frames(cpm, 10);
         Check(cpm.Ram[0x03F3] == 0x28 && cpm.Ram[0x03F4] == 0xD8, $"C64: EA24h sets the colour pointer from the line pointer (F3/F4 ${cpm.Ram[0x03F4]:X2}{cpm.Ram[0x03F3]:X2}, original $D828)");
@@ -619,6 +710,232 @@ static class CbmTest
             Check(Screen(d).Contains("DISK OK", StringComparison.Ordinal), $"{n}: the original KERNAL LOADs from the true 1541 over the serial bus and RUNs ({f} frames; {FirstLines(Screen(d))})");
             Shot(d, shots, n + "-truedrive");
         }
+    }
+
+    // ------------------------------------------------------------------ the compat sweep's judgement
+
+    // a sweep run, seconds long, as `compat` judges it: of a file's bytes on the built-in firmware (name: the title it is judged as),
+    // or of a file from the user's sets
+    static CompatTest.Result Judge(CbmKind kind, byte[] data, string file, string name, double seconds)
+    {
+        var content = CbmContent.Open(data, file, siblings: false);
+        CbmMachine m = kind == CbmKind.C64 ? new C64(false) : new Vic20();
+        m.FirmwareChoice = CbmFirmwareChoice.BuiltIn;
+        content.LoadInto(m);
+        return CompatTest.JudgeCbm(m, name, kind == CbmKind.C64 ? "C64" : "VIC20", content, null, 0, seconds, null, System.Diagnostics.Stopwatch.StartNew());
+    }
+
+    static CompatTest.Result JudgeFile(string path, double seconds, CbmRoms? originals = null)
+    {
+        var m = Boot(path, originals != null ? CbmFirmwareChoice.Original : CbmFirmwareChoice.BuiltIn, originals, out var content);
+        return CompatTest.JudgeCbm(m, path, m.Kind == CbmKind.C64 ? "C64" : "VIC20", content, originals, 0, seconds, null, System.Diagnostics.Stopwatch.StartNew());
+    }
+
+    // a .crt file: the 64-byte header (hardware type, EXROM / GAME as the cartridge's lines, name) and one 8 KB CHIP at 8000h
+    static byte[] Crt(int hardware, byte[] rom, string name)
+    {
+        var f = new byte[0x40 + 0x10 + rom.Length];
+        "C64 CARTRIDGE   "u8.CopyTo(f);
+        f[0x13] = 0x40; f[0x14] = 1; // header length, version 1.0
+        f[0x16] = (byte)(hardware >> 8); f[0x17] = (byte)hardware;
+        f[0x18] = 0; f[0x19] = 1; // EXROM active, GAME inactive: 8 KB at 8000h
+        Encoding.ASCII.GetBytes(name).CopyTo(f, 0x20);
+        "CHIP"u8.CopyTo(f.AsSpan(0x40));
+        int len = 0x10 + rom.Length;
+        f[0x44] = (byte)(len >> 24); f[0x45] = (byte)(len >> 16); f[0x46] = (byte)(len >> 8); f[0x47] = (byte)len;
+        f[0x4C] = 0x80; f[0x4E] = (byte)(rom.Length >> 8); f[0x4F] = (byte)rom.Length;
+        rom.CopyTo(f, 0x50);
+        return f;
+    }
+
+    // a BASIC program file from tokenized lines (line number, bytes), linked from the start of BASIC
+    static byte[] BasicPrg(int start, params (int Line, byte[] Code)[] lines)
+    {
+        var p = new List<byte> { (byte)start, (byte)(start >> 8) };
+        int at = start;
+        foreach (var (line, code) in lines)
+        {
+            int next = at + 4 + code.Length + 1;
+            p.AddRange([(byte)next, (byte)(next >> 8), (byte)line, (byte)(line >> 8), .. code, 0]);
+            at = next;
+        }
+        p.AddRange([0, 0]);
+        return [.. p];
+    }
+
+    static void Harness()
+    {
+        // a cartridge of a hardware type the core runs as a plain ROM (Final Cartridge III, 3) that ends on the bare machine's
+        // READY.: not a utility at work, and not ok
+        // the start code sets the machine up as the KERNAL's reset would and starts BASIC (JMP (A000h)); a utility would also move the
+        // LOAD vector (0330h), as a fast loader does
+        byte[] Toolkit(bool hook) => Autostart8K([0x20, 0x84, 0xFF, 0x20, 0x87, 0xFF, 0x20, 0x8A, 0xFF, 0x20, 0x81, 0xFF,
+            .. hook ? new byte[] { 0xA9, 0x34, 0x8D, 0x30, 0x03 } : [0xEA, 0xEA, 0xEA, 0xEA, 0xEA], 0x58, 0x6C, 0x00, 0xA0]);
+        var r = Judge(CbmKind.C64, Crt(3, Toolkit(false), "FINAL CARTRIDGE III"), "fc3.crt", "Final Cartridge III, The (Test) (Program).crt", 20);
+        Check(r.Status == "unsupported" && CompatJson.Map(r.Status) != "ok", $"compat: a Final Cartridge III left on the bare READY. is unsupported, not ok ({r.Status}: {r.Detail})");
+        // a utility cartridge that took over (the LOAD vector moved); the same cartridge without the vector is the bare READY.
+        r = Judge(CbmKind.C64, Toolkit(true), "toolkit.bin", "Test Toolkit (Program).bin", 20);
+        Check(r.Status == "utility" && CompatJson.Map(r.Status) == "utility", $"compat: a utility cartridge that moved a KERNAL vector is a utility, counted apart from ok ({r.Status}: {r.Detail})");
+        r = Judge(CbmKind.C64, Toolkit(false), "toolkit0.bin", "Test Toolkit (Program).bin", 20);
+        Check(r.Status == "basic-ready", $"compat: a utility cartridge that changed nothing is basic-ready ({r.Status}: {r.Detail})");
+        // the harness types RUN only for what the app starts by typing: programs, tapes and disks, never cartridges
+        Check(!CompatTest.TypedByApp(CbmContent.Open(new byte[0x2000], "game.crt", siblings: false)) && !CompatTest.TypedByApp(CbmContent.Open(new byte[0x2000], "game.bin", siblings: false))
+            && CompatTest.TypedByApp(CbmContent.Open([1, 8, 0, 0], "game.prg", siblings: false)) && CompatTest.TypedByApp(CbmContent.Open(CbmDisk.Blank("X", "XX"), "game.d64", siblings: false)),
+            "compat: RUN is typed for programs and disks, not for cartridges");
+        // a program that ends on its first RUN and stops on a still picture after the second: frozen counts from the RUN the
+        // harness typed (its picture history starts again there)
+        foreach (var kind in new[] { CbmKind.C64, CbmKind.Vic20 })
+        {
+            int start = kind == CbmKind.C64 ? 0x0801 : 0x1001;
+            var prg = BasicPrg(start,
+                (10, [0x8B, 0x20, 0xC2, 0x28, .. "251"u8, 0x29, 0xB2, (byte)'7', 0x20, 0xA7, 0x20, .. "30"u8]), // IF PEEK(251)=7 THEN 30
+                (20, [0x97, 0x20, .. "251"u8, 0x2C, (byte)'7', 0x3A, 0x80]), // POKE 251,7:END
+                (30, [0x89, 0x20, .. "30"u8])); // GOTO 30
+            r = Judge(kind, prg, "still.prg", "Still (Test).prg", 20);
+            Check(r.Status == "frozen", $"compat: {kind}: a picture that stops after the harness's RUN is frozen ({r.Status}: {r.Detail})");
+        }
+    }
+
+    static void HarnessOriginals(string root)
+    {
+        var c64 = CbmRomFiles.Read(Path.Combine(root, @"Commodore - 64\[BIOS] Commodore 64 (USA, Europe) (R3).zip"), CbmKind.C64, null);
+        if (c64 == null) { Console.WriteLine("SKIP  compat with the original ROMs: no C64 ROM set"); return; }
+        // cbmprobe --original --trace prints nothing of the ROMs: no bytes where the PC (or the next two bytes) fall in a firmware
+        // ROM's range; the built-in firmware's trace, the control, does print them there
+        foreach (bool original in new[] { true, false })
+        {
+            var m = Empty(CbmKind.C64, originals: original ? c64 : null);
+            var o = new StringWriter();
+            Probe(m, 30, 4000, -1, original, o);
+            int rom = 0, shown = 0;
+            foreach (var line in o.ToString().Split('\n'))
+            {
+                var t = System.Text.RegularExpressions.Regex.Match(line, @"^\s*\d+ \$([0-9A-F]{4})  (.{8})  A ");
+                if (!t.Success || !FirmwareRange(CbmKind.C64, Convert.ToUInt16(t.Groups[1].Value, 16))) continue;
+                rom++;
+                if (t.Groups[2].Value.Trim().Length > 0) shown++;
+            }
+            bool irqv = o.ToString().Contains("IRQv", StringComparison.Ordinal);
+            if (original) Check(rom > 1000 && shown == 0 && !irqv, $"cbmprobe --original --trace: no ROM bytes printed ({rom} instructions in ROM, {shown} with bytes, IRQv {irqv})");
+            else Check(rom > 1000 && shown == rom, $"cbmprobe --trace with the built-in firmware prints its bytes ({shown} of {rom})");
+        }
+        // the compat judgement on the original ROMs: the Final Cartridge III (a type the core runs as a plain ROM) left at the
+        // original's READY. (the stick on port 1 typing under it) is not ok; Checkers, which the app starts without typing, is
+        // judged on what its own autostart does
+        string fc3 = Path.Combine(root, @"Commodore - 64\Final Cartridge III, The (USA, Europe) (Dec 88) (Program).zip");
+        if (File.Exists(fc3))
+        {
+            var r = JudgeFile(fc3, 60, c64);
+            Check(r.Status != "ok" && CompatJson.Map(r.Status) != "ok", $"compat (original ROMs): the Final Cartridge III at READY. is not ok ({r.Status}: {r.Detail})");
+        }
+        // States and Capitals Tutorial and Kindercomp run their BASIC program through BASIC's cold start in parts (the check above);
+        // Checkers returns from its start code with RTS onto the power-on stack and is not started by the built-in firmware
+        foreach (var (game, builtIn) in new[] { (@"Commodore - 64\Checkers (USA, Europe).zip", false), (@"Commodore - 64\States and Capitals Tutorial (USA).zip", true), (@"Commodore - VIC-20\Kindercomp (World).zip", true) })
+        {
+            string path = Path.Combine(root, game);
+            if (!File.Exists(path)) { Console.WriteLine($"SKIP  compat: {game} not found"); continue; }
+            var r = JudgeFile(path, 60);
+            Check(builtIn ? r.Status == "ok" : r.Status != "ok", $"compat (built-in): {Path.GetFileNameWithoutExtension(game)} {(builtIn ? "starts by itself" : "is not ok while the built-in firmware leaves it at READY")} ({r.Status}: {r.Detail})");
+        }
+    }
+
+    // the codes the keyboard scan puts in the buffer for every key with C= or CTRL held, on the original and the built-in firmware
+    // (black box: a BASIC loop runs while each key is held for three frames, and the buffer at 0277h is read, never the ROM)
+    static void KeysOnOriginals(string root)
+    {
+        foreach (var (kind, zip) in new[] { (CbmKind.C64, @"Commodore - 64\[BIOS] Commodore 64 (USA, Europe) (R3).zip"), (CbmKind.Vic20, @"Commodore - VIC-20\[BIOS] Commodore VIC-20 (USA).zip") })
+        {
+            var roms = CbmRomFiles.Read(Path.Combine(root, zip), kind, null);
+            string n = kind == CbmKind.C64 ? "C64" : "VIC-20";
+            if (roms == null) { Console.WriteLine($"SKIP  {n}: the keyboard decode against the original: no ROM set"); continue; }
+            foreach (string modifier in new[] { "Commodore", "Ctrl", "LeftShift", "", "LeftShift+Ctrl", "Commodore+Ctrl", "LeftShift+Commodore" })
+            {
+                var orig = KeyCodes(kind, roms, modifier);
+                var ours = KeyCodes(kind, null, modifier);
+                var diff = orig.Keys.Where(k => orig[k] != ours[k]).ToList();
+                Check(diff.Count == 0, $"{n}: the keys {(modifier.Length > 0 ? "with " + modifier : "alone")} give the original's codes ({orig.Count - diff.Count} of {orig.Count} the same" +
+                    (diff.Count > 0 ? "; " + string.Join(", ", diff.Select(k => $"{k} {Code(orig[k])} / ours {Code(ours[k])}")) : "") + ")");
+            }
+        }
+        // joystick 1 on the C64's keyboard lines: each direction and fire held alone, the code the scan buffers
+        var c64 = CbmRomFiles.Read(Path.Combine(root, @"Commodore - 64\[BIOS] Commodore 64 (USA, Europe) (R3).zip"), CbmKind.C64, null);
+        if (c64 != null)
+        {
+            var orig = StickCodes(c64);
+            var ours = StickCodes(null);
+            // up: the original types nothing, the built-in "1" (an open difference, docs/cleanroom/COMMODORE.md); the rest must agree
+            var diff = orig.Keys.Where(k => k != "up" && orig[k] != ours[k]).ToList();
+            Check(diff.Count == 0, $"C64: joystick 1 types what it does on the original, up aside ({string.Join(", ", orig.Keys.Select(k => $"{k} {Code(orig[k])}{(orig[k] != ours[k] ? $" / ours {Code(ours[k])}" : "")}"))})");
+        }
+        if (c64 != null)
+        {
+            string[] combos = ["Del", "1", "Del+1", "Del+3", "1+3", "3+5", "Return+LeftArrow", "Del+3+5+7+9+Plus+Pound+1", "3+5+7+9+Plus+Pound+1",
+                "Del+3+5+7+9+Plus+Pound", "Del+Return", "Del+W", "Return+W", "Del+F7", "Del+CursorDown", "Pound+1", "Plus+1", "9+1", "7+1", "5+1", "Return+1", "W+1", "Q+1"];
+            // several keys at once: the highest key number wins on both (the eight row-0 keys give "1")
+            var o = ComboCodes(c64, combos);
+            var b = ComboCodes(null, combos);
+            var diff = combos.Where(k => o[k] != b[k]).ToList();
+            Check(diff.Count == 0, $"C64: keys pressed together give the original's codes ({combos.Length - diff.Count} of {combos.Length} the same" +
+                (diff.Count > 0 ? "; " + string.Join(", ", diff.Select(k => $"{k} {Code(o[k])} / ours {Code(b[k])}")) : "") + ")");
+        }
+        static string Code(int c) => c < 0 ? "none" : c.ToString("X2", System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    static Dictionary<string, int> ComboCodes(CbmRoms? roms, string[] combos)
+    {
+        var m = Empty(CbmKind.C64, originals: roms);
+        Frames(m, 300);
+        Type(m, "10 GOTO 10\nRUN\n");
+        Frames(m, 30);
+        var kb = m.Input.Keyboard!;
+        var codes = new Dictionary<string, int>();
+        foreach (var combo in combos)
+        {
+            var keys = combo.Split('+').Select(x => kb.Find(x)!).ToArray();
+            m.Ram[0xC6] = 0;
+            Frames(m, 3, _ => { var f = new InputFrame(); foreach (var k in keys) kb.Set(ref f, k.Bit, true); return f; });
+            Frames(m, 4);
+            codes[combo] = m.Ram[0xC6] > 0 ? m.Ram[0x0277] : -1;
+        }
+        return codes;
+    }
+
+    static Dictionary<string, int> StickCodes(CbmRoms? roms)
+    {
+        var m = Empty(CbmKind.C64, originals: roms);
+        Frames(m, 300);
+        Type(m, "10 GOTO 10\nRUN\n");
+        Frames(m, 30);
+        var codes = new Dictionary<string, int>();
+        foreach (var (name, bit) in new[] { ("up", 0x10), ("down", 0x20), ("left", 0x40), ("right", 0x80), ("fire", 0x01) })
+        {
+            m.Ram[0xC6] = 0;
+            Frames(m, 3, _ => { var f = new InputFrame(); f[1] = (byte)bit; return f; });
+            Frames(m, 4);
+            codes[name] = m.Ram[0xC6] > 0 ? m.Ram[0x0277] : -1;
+        }
+        return codes;
+    }
+
+    internal static Dictionary<string, int> KeyCodes(CbmKind kind, CbmRoms? roms, string modifier)
+    {
+        var m = Empty(kind, originals: roms);
+        Frames(m, 300);
+        Type(m, "10 GOTO 10\nRUN\n");
+        Frames(m, 30);
+        var kb = m.Input.Keyboard!;
+        var mods = modifier.Split('+', StringSplitOptions.RemoveEmptyEntries).Select(x => kb.Find(x)!).ToArray();
+        var codes = new Dictionary<string, int>();
+        for (int n = 0; n < 64; n++)
+        {
+            var k = kb.ByBit(n);
+            if (k == null || k.Name is "LeftShift" or "RightShift" or "Commodore" or "Ctrl" or "RunStop") continue;
+            m.Ram[0xC6] = 0;
+            Frames(m, 3, _ => { var f = new InputFrame(); foreach (var mk in mods) kb.Set(ref f, mk.Bit, true); kb.Set(ref f, k.Bit, true); return f; });
+            Frames(m, 4);
+            codes[k.Name] = m.Ram[0xC6] > 0 ? m.Ram[0x0277] : -1;
+        }
+        return codes;
     }
 
     // ------------------------------------------------------------------ cbmdebug: the keyboard / interrupt state of a machine

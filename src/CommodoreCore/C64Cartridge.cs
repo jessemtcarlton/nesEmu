@@ -12,6 +12,9 @@ namespace CommodoreCore;
 /// </summary>
 public sealed class C64Cartridge
 {
+    /// <summary>The .crt hardware types whose banking and lines are emulated (the list above); others run as plain ROMs.</summary>
+    public static bool Emulates(int hardware) => hardware is 0 or 4 or 5 or 7 or 8 or 10 or 11 or 15 or 17 or 18 or 19 or 21 or 32;
+
     [NonState] public readonly int Hardware;
     [NonState] readonly byte[][] _roml, _romh; // by bank; empty arrays where a bank has no chip
     [NonState] public readonly string Name;

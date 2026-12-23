@@ -50,17 +50,42 @@ public sealed partial class CbmFirmware
     void ColdBasic()
     {
         var c = _host.Cpu;
+        BasicRam();
+        BasicVectors();
+        BasicBanner();
+        c.P &= unchecked((byte)~Mos6502.FlagI);
+        Ready();
+    }
+
+    // the cold start's parts, each also an entry of its own (BASIC's set-up routines in the KERNAL ROM's address range, which
+    // cartridges that run a BASIC program from their ROM call: see CbmFirmware.BuildRom)
+    void BasicRam()
+    {
         var (start, end, _) = _host.Memory;
         PokeWord(TxtTab, start);
         PokeWord(MemSiz, end);
         Poke(start - 1, 0);
         NewProgram();
-        PokeWord(0x0300, 0xE38B); PokeWord(0x0302, 0xA483); // documented BASIC vectors (error, main): their values are informational here
-        int free = end - start - 2;
+    }
+
+    // documented BASIC vectors (error, main): their values are informational here
+    void BasicVectors() { PokeWord(0x0300, 0xE38B); PokeWord(0x0302, 0xA483); }
+
+    void BasicBanner()
+    {
+        int free = Word(MemSiz) - Word(TxtTab) - 2;
         Clrchn();
         Print(_kind == CbmKind.C64 ? "\n BEAMRACER BASIC FOR THE COMMODORE 64\n" : "\nBEAMRACER BASIC\nFOR THE VIC-20\n");
         Print("\n " + free.ToString(CultureInfo.InvariantCulture) + " BYTES FREE\n");
-        c.P &= unchecked((byte)~Mos6502.FlagI);
+    }
+
+    // the end of the cold start: BASIC's main loop with a fresh stack, taking what is in the keyboard buffer
+    void BasicMainLoop()
+    {
+        var c = _host.Cpu;
+        c.S = 0xFA;
+        c.P &= unchecked((byte)~(Mos6502.FlagI | Mos6502.FlagD));
+        Clrchn();
         Ready();
     }
 

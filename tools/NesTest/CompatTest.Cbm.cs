@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using CommodoreCore;
 using NesCore.Systems;
@@ -7,106 +8,128 @@ static partial class CompatTest
 {
     /// <summary>A VIC-20 / C64 program, cartridge, tape or disk with BeamRacer's firmware (NES_CBM_ROMS: a folder holding the [BIOS]
     /// zips runs the originals instead), PAL by the file name; the script's pad on both joystick ports (A / B fire, Select =
-    /// SPACE, Start = RETURN). The C64's port 1 shares CIA 1's lines with the keyboard, so the stick held right there types "2" (fire a
-    /// shifted space) as on the original: READY. followed only by that still counts as READY. last. "basic-error" is BASIC's error message left on the screen (the program did not load or start); "basic-ready" READY. as
-    /// the last line on the screen (the program ended or never took over) even after the harness typed RUN and ran 10 s more (a program
-    /// that starts with RUN is "ok"); "utility" READY. from a BASIC extension, freezer or other utility, where READY is what it shows
-    /// (the No-Intro "(Program)" tag, or a freezer / utility cartridge type); "jam" a CPU stopped on a jam opcode.</summary>
+    /// SPACE, Start = RETURN). The C64's port 1 shares CIA 1's lines with the keyboard, so the stick there types (right is "2", fire
+    /// a shifted space) as on the original: READY. followed only by that still counts as READY. last.
+    /// "basic-error" is BASIC's error message left on the screen (the program did not load or start). "basic-ready" is READY. as
+    /// the last line on the screen: the program ended or never took over. For what the app starts by typing (programs, tapes,
+    /// disks: LOAD and RUN) the harness types RUN once more and judges a second full run from there, as a user would; it never
+    /// types for a cartridge, which the app starts by its own autostart alone. "utility" is READY. from a BASIC extension, freezer
+    /// or other utility (a freezer / utility .crt type or a "(Program)" utility title) that shows it took over: its start screen
+    /// differs from the bare machine's, or it moved the top of BASIC or changed a BASIC / KERNAL vector. A cartridge of a hardware
+    /// type the core runs as a plain ROM that shows no such change is "unsupported". "jam" is a CPU stopped on a jam opcode.</summary>
     static Result RunCbm(string rom, int frames, double seconds, string? shots, Stopwatch sw)
     {
         CbmMachine m;
+        CbmContent content;
+        CbmRoms? originals = null;
         string sysName = "CBM";
         try
         {
             var sys = RomFiles.Detect(rom);
             sysName = sys == ConsoleSystem.Vic20 ? "VIC20" : "C64";
-            CbmRoms? originals = null;
             if (Environment.GetEnvironmentVariable("NES_CBM_ROMS") is { Length: > 0 } dir)
                 originals = CbmRomFiles.Read(Path.Combine(dir, sys == ConsoleSystem.Vic20 ? @"Commodore - VIC-20\[BIOS] Commodore VIC-20 (USA).zip" : @"Commodore - 64\[BIOS] Commodore 64 (USA, Europe) (R3).zip"),
                     sys == ConsoleSystem.Vic20 ? CbmKind.Vic20 : CbmKind.C64, Path.Combine(dir, @"Commodore - 64\[BIOS] Commodore 1541 (World) (R2).zip"));
-            m = CbmTest.Boot(rom, originals != null ? CbmFirmwareChoice.Original : CbmFirmwareChoice.BuiltIn, originals);
+            m = CbmTest.Boot(rom, originals != null ? CbmFirmwareChoice.Original : CbmFirmwareChoice.BuiltIn, originals, out content);
         }
         catch (Exception ex) { return new Result(rom, sysName, "", 0, -1, "loadfail", ex.GetType().Name + ": " + ex.Message, 0, 0, 0, 0, 0, 0, 0, 0, sw.Elapsed.TotalSeconds); }
+        return JudgeCbm(m, rom, sysName, content, originals, frames, seconds, shots, sw);
+    }
+
+    /// <summary>The app's autostart types LOAD / RUN or SYS for this content (a program, a tape or a disk; not a cartridge).</summary>
+    internal static bool TypedByApp(CbmContent content) =>
+        content.Media is { Count: > 0 } || Path.GetExtension(content.FileName).ToLowerInvariant() is ".prg" or ".p00" or ".t64";
+
+    /// <summary>Runs a machine loaded with <paramref name="content"/> for the sweep and classifies it (see <see cref="RunCbm"/>);
+    /// <paramref name="originals"/>: the ROMs the machine runs, if not the built-in firmware.</summary>
+    internal static Result JudgeCbm(CbmMachine m, string rom, string sysName, CbmContent content, CbmRoms? originals, int frames, double seconds, string? shots, Stopwatch sw)
+    {
+        bool typed = TypedByApp(content);
         string hw = m.RegionName;
         if (frames <= 0) frames = (int)Math.Round(seconds * m.FrameRate);
         var p = new Probe();
         string status = "ok", detail = "";
-        try
-        {
-            for (int f = 0; f < frames; f++)
-            {
-                var input = new NesCore.Systems.InputFrame();
-                byte b = DiffTest.DefaultInput(f);
-                input[0] = b; input[1] = b;
-                m.ApplyInput(input);
-                m.RunFrame();
-                p.After(m.FrameBuffer, m.FrameWidth * m.FrameHeight, m.ReadSamples, true);
-                if (m.Cpu.Jammed) { status = "jam"; detail = $"CPU jammed at frame {f} PC=${m.Cpu.PC:X4}"; break; }
-            }
-        }
-        catch (Exception ex) { status = "exception"; detail = ex.GetType().Name + ": " + ex.Message; }
+        Run(m, p, 0, frames, both: true, ref status, ref detail, "");
         string screen = CbmTest.Screen(m);
-        bool readyLast = ReadyLast(screen);
-        int total = frames;
-        if (status is "ok" or "frozen" && readyLast && !screen.Contains("  ERROR", StringComparison.Ordinal) && !IsUtility(rom, m))
+        bool atReady = status == "ok" && ReadyLast(screen) && !screen.Contains("  ERROR", StringComparison.Ordinal);
+        string? took = atReady && IsUtility(rom, m) ? TookOver(m, content, originals, screen) : null;
+        bool utility = took != null;
+        if (atReady && typed && !utility)
         {
-            // READY. with no error: a program that waits for RUN (or never took over). Clear what the stick typed (CLR through the keyboard
-            // buffer, 0277h with its count in C6h on both machines), type RUN, keep the script going 10 s on port 2 alone, look again
+            // READY. with no error after the app's LOAD / RUN: a program that waits for RUN, ended, or never took over. Clear what the
+            // stick typed (CLR through the keyboard buffer, 0277h with its count in C6h on both machines), type RUN, and judge a second
+            // run of the same length from there with its own picture history (the frozen check counts from the RUN), port 2 alone
             m.Ram[0x0277] = 0x93; m.Ram[0xC6] = 1;
             for (int f = 0; f < 5; f++) { m.ApplyInput(new NesCore.Systems.InputFrame()); m.RunFrame(); }
             m.AutoType("RUN\r");
-            int more = (int)Math.Round(10 * m.FrameRate);
-            try
-            {
-                for (int f = frames; f < frames + more; f++)
-                {
-                    var input = new NesCore.Systems.InputFrame();
-                    byte b = DiffTest.DefaultInput(f);
-                    input[0] = b;
-                    m.ApplyInput(input);
-                    m.RunFrame();
-                    p.After(m.FrameBuffer, m.FrameWidth * m.FrameHeight, m.ReadSamples, true);
-                    if (m.Cpu.Jammed) { status = "jam"; detail = $"CPU jammed at frame {f} PC=${m.Cpu.PC:X4} (after RUN)"; break; }
-                }
-            }
-            catch (Exception ex) { status = "exception"; detail = ex.GetType().Name + ": " + ex.Message; }
-            total = frames + more;
+            p = new Probe();
+            Run(m, p, frames, frames, both: false, ref status, ref detail, " (after RUN)");
             screen = CbmTest.Screen(m);
-            readyLast = ReadyLast(screen);
-            if (status is "ok" or "frozen" && !readyLast && !screen.Contains("  ERROR", StringComparison.Ordinal)) { status = "ok"; detail = "started with RUN"; }
+            atReady = status == "ok" && ReadyLast(screen) && !screen.Contains("  ERROR", StringComparison.Ordinal);
+            if (status == "ok" && !atReady) detail = "after RUN";
         }
-        if (status is "ok" or "frozen" && screen.Contains("  ERROR", StringComparison.Ordinal) && screen.Contains("READY.", StringComparison.Ordinal))
+        if (status == "ok" && screen.Contains("  ERROR", StringComparison.Ordinal) && screen.Contains("READY.", StringComparison.Ordinal))
         {
             status = "basic-error";
             detail = screen.Split('\n').FirstOrDefault(l => l.Contains("ERROR", StringComparison.Ordinal))?.Trim() ?? "";
         }
-        else if (status is "ok" or "frozen" && readyLast && IsUtility(rom, m))
+        else if (atReady && utility)
         {
             status = "utility";
-            detail = "READY. (a BASIC extension or utility)";
+            detail = "READY. from a BASIC extension or utility that took over: " + took;
         }
-        else if (status is "ok" or "frozen" && readyLast)
+        else if (atReady && m is C64 { Cart: { } cart } && !C64Cartridge.Emulates(cart.Hardware))
+        {
+            status = "unsupported";
+            detail = $"cartridge type {cart.Hardware} runs as a plain ROM: the bare machine's READY.";
+        }
+        else if (atReady)
         {
             // back at READY with nothing else on top: the program ended, broke off or never took over the machine
             status = "basic-ready";
-            detail = screen.Split('\n').Select(l => l.Trim()).LastOrDefault(l => l.Length > 0 && l != "READY.") ?? "";
+            detail = screen.Split('\n').Select(l => l.Trim()).LastOrDefault(l => l.Length > 0 && l != "READY." && !Typed(l)) ?? "";
         }
-        return Finish(rom, sysName, hw, m.ContentCrc, m is Vic20 v ? (int)v.Expansion : ((C64)m).Cart?.Hardware ?? -1, status, detail, m.FrameBuffer, m.FrameWidth, m.FrameHeight, p, total, shots, sw);
+        return Finish(rom, sysName, hw, m.ContentCrc, m is Vic20 v ? (int)v.Expansion : ((C64)m).Cart?.Hardware ?? -1, status, detail, m.FrameBuffer, m.FrameWidth, m.FrameHeight, p, frames, shots, sw);
     }
 
-    static bool ReadyLast(string screen)
+    // runs n frames of the script from frame `from` (both ports, or port 2 alone), feeding the probe; a jam or an exception ends it
+    static void Run(CbmMachine m, Probe p, int from, int n, bool both, ref string status, ref string detail, string when)
     {
-        // READY. on the last line, or followed only by what joystick 1 types on the C64 ("2", and "#" for a shifted space)
+        try
+        {
+            for (int f = from; f < from + n; f++)
+            {
+                var input = new NesCore.Systems.InputFrame();
+                byte b = DiffTest.DefaultInput(f);
+                input[0] = b;
+                if (both) input[1] = b;
+                m.ApplyInput(input);
+                m.RunFrame();
+                p.After(m.FrameBuffer, m.FrameWidth * m.FrameHeight, m.ReadSamples, true);
+                if (m.Cpu.Jammed) { status = "jam"; detail = $"CPU jammed at frame {f} PC=${m.Cpu.PC:X4}{when}"; return; }
+            }
+        }
+        catch (Exception ex) { status = "exception"; detail = ex.GetType().Name + ": " + ex.Message; }
+    }
+
+    internal static bool ReadyLast(string screen)
+    {
+        // READY. on the last line, or followed only by what joystick 1 types on the C64
         var lines = screen.Split('\n').Select(l => l.Trim()).ToList();
         int i = lines.FindLastIndex(l => l == "READY.");
-        return i >= 0 && lines.Skip(i + 1).All(l => l.All(c => c is '2' or ' ' or '#'));
+        return i >= 0 && lines.Skip(i + 1).All(Typed);
     }
 
-    /// <summary>A program whose READY. is what it is meant to show: a C64 cartridge of a freezer / utility hardware type from the .crt
-    /// type list (Action Replay 1, KCS Power Cartridge 2, Final Cartridge III 3, Atomic Power 9, Epyx FastLoad 10, Final Cartridge 13,
-    /// Super Snapshot 5 20), or a "(Program)" title of a family that extends BASIC or the loader and comes up at READY (fast loaders,
-    /// BASIC extensions, languages, monitors started from BASIC). Other "(Program)" titles show their own screen and are judged as
-    /// games are.</summary>
+    // a line of what joystick 1 types through CIA 1's keyboard lines: "2" (right), the shifted space of fire, which the screen
+    // text shows as "#" (any screen code from 40h up), and the shifted "2" of right and fire together, a quote, which the original
+    // KERNAL gives when both land in one scan; spaces between
+    static bool Typed(string line) => line.All(c => c is '2' or ' ' or '#' or '"');
+
+    /// <summary>A program whose READY. may be what it is meant to show: a C64 cartridge of a freezer / utility hardware type from the
+    /// .crt type list (Action Replay 1, KCS Power Cartridge 2, Final Cartridge III 3, Atomic Power 9, Epyx FastLoad 10, Final
+    /// Cartridge 13, Super Snapshot 5 20), or a "(Program)" title of a family that extends BASIC or the loader and comes up at READY
+    /// (fast loaders, BASIC extensions, languages, monitors started from BASIC). It counts as a utility only when
+    /// <see cref="TookOver"/> finds what it did.</summary>
     static bool IsUtility(string rom, CbmMachine m)
     {
         if (m is C64 { Cart.Hardware: 1 or 2 or 3 or 9 or 10 or 13 or 20 }) return true;
@@ -120,4 +143,72 @@ static partial class CompatTest
         "Simons' BASIC", "Super Expander", "ExBASIC", "BASIC V", "BASIC 4", "Combasic", "Magic Formel", "FORTH", "COMAL", "Toolkit",
         "Programmer's Aid", "64MON", "VicTool", "Cassette Turbo", "VC Extra",
     ];
+
+    /// <summary>Whether the machine shows a utility took over: a line above the first READY. that is not on the bare machine's start screen
+    /// (blank lines and what the stick types aside, so a screen scrolled by the stick still matches), or MEMSIZ (37h-38h) or a BASIC / KERNAL vector (0300h-0333h) differs from the bare machine's after the same start.
+    /// The bare machine is the same model, region, firmware and (VIC-20) memory expansion with nothing loaded; for a C64
+    /// cartridge, with the same cartridge plugged in but its CBM80 signature cleared (<see cref="Inert"/>), so the KERNAL starts
+    /// BASIC with the cartridge's ROM where it is (BASIC's free memory ends below it).</summary>
+    /// <returns>What differs (null: nothing).</returns>
+    internal static string? TookOver(CbmMachine m, CbmContent content, CbmRoms? originals, string screen)
+    {
+        var (banner, ram) = Bare(m, content, originals);
+        if (Banner(screen).FirstOrDefault(l => !Typed(l) && !banner.Contains(l)) is { } own) return $"its start screen (\"{own}\")";
+        var now = Fingerprint(m);
+        for (int i = 0; i < now.Length; i++)
+            if (now[i] != ram[i]) return i < 2 ? $"MEMSIZ {now[1]:X2}{now[0]:X2}h" : $"the vector at {0x0300 + i - 2:X4}h";
+        return null;
+    }
+
+    static readonly ConcurrentDictionary<string, (string[] Banner, byte[] Ram)> _bare = new();
+
+    static (string[] Banner, byte[] Ram) Bare(CbmMachine m, CbmContent content, CbmRoms? originals)
+    {
+        var mem = m is Vic20 v ? v.Expansion : default;
+        bool cart = m is C64 { Cart: not null };
+        string key = $"{m.Kind} {m.Pal} {m.FirmwareChoice} {(int)mem} {originals?.Id} {(cart ? m.ContentCrc : 0)}";
+        return _bare.GetOrAdd(key, _ =>
+        {
+            CbmMachine b = m.Kind == CbmKind.C64 ? new C64(m.Pal) : new Vic20(m.Pal) { MemoryOverride = mem };
+            b.SampleRate = 44100;
+            b.SetOriginals(originals);
+            b.FirmwareChoice = m.FirmwareChoice;
+            if (cart) b.Load(content.FileName, Inert(content.Data));
+            else b.Load("bare.prg", [0x01, m.Kind == CbmKind.C64 ? (byte)0x08 : (byte)0x10, 0, 0]);
+            var buf = new float[8192];
+            for (int f = 0; f < 300; f++) { b.ApplyInput(default); b.RunFrame(); while (b.ReadSamples(buf) > 0) { } }
+            return (Banner(CbmTest.Screen(b)), Fingerprint(b));
+        });
+    }
+
+    /// <summary>A C64 cartridge image (.crt or raw) with the CBM80 signature at 8004h cleared in its bank-0 ROM at 8000h.</summary>
+    internal static byte[] Inert(byte[] data)
+    {
+        var d = (byte[])data.Clone();
+        if (CrtFile.IsCrt(d))
+        {
+            int head = (int)System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(d.AsSpan(0x10));
+            if (head < 0x40 || head > d.Length) head = 0x40;
+            for (int p = head; p + 16 <= d.Length && d.AsSpan(p, 4).SequenceEqual("CHIP"u8);)
+            {
+                int len = (int)System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(d.AsSpan(p + 4));
+                int bank = System.Buffers.Binary.BinaryPrimitives.ReadUInt16BigEndian(d.AsSpan(p + 10));
+                int addr = System.Buffers.Binary.BinaryPrimitives.ReadUInt16BigEndian(d.AsSpan(p + 12));
+                if (bank == 0 && addr == 0x8000) Clear(d, p + 16);
+                if (len < 16) break;
+                p += len;
+            }
+        }
+        else { Clear(d, 0); Clear(d, 2); } // a raw dump, with or without a $8000 load address in front
+        return d;
+
+        static void Clear(byte[] d, int at)
+        {
+            if (at + 9 <= d.Length && d.AsSpan(at + 4, 5).SequenceEqual((ReadOnlySpan<byte>)[0xC3, 0xC2, 0xCD, 0x38, 0x30])) d.AsSpan(at + 4, 5).Clear();
+        }
+    }
+
+    static string[] Banner(string screen) => [.. screen.Split('\n').Select(l => l.Trim()).TakeWhile(l => l != "READY.")];
+
+    static byte[] Fingerprint(CbmMachine m) => [m.Ram[0x37], m.Ram[0x38], .. m.Ram.AsSpan(0x0300, 0x34)];
 }

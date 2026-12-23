@@ -3,7 +3,8 @@ using System.Text;
 using NesCore;
 
 // statecompat                  : the save-state format across builds, on a small generated ROM: states written by earlier
-//                                builds (fixtures/States, made with the cores of those commits), changed layouts, damaged files.
+//                                builds (fixtures/States, made with the cores of those commits; fixtures/States/cbm: C64 and
+//                                VIC-20 states, see CbmStatePrg), changed layouts, damaged files.
 // statecompat --makerom <file> : writes that ROM (to make fixtures with another build).
 // statecompat --check <dir> <rom>... : states made by earlier builds from real ROMs: <dir>/<build>/rom<n>.ss at frame 600, with
 //                                the RAM (.ram) and picture (.fb) that build had 60 frames later.
@@ -118,6 +119,30 @@ static class StateCompatTest
                 $"(frame counter {c} -> {Count(x)})");
         }
 
+        // C64 and VIC-20 states of earlier builds (fixtures/States/cbm/<build>-c64.ss / -vic20.ss, written by those builds'
+        // CommodoreCore with the built-in firmware: CbmStatePrg put in memory and RUN, saved at frame 300): they load into a machine
+        // with the same program, and the BASIC loop runs on through this build's firmware (the stub addresses in the state's RAM
+        // vectors and stack still lead to the same routines): the jiffy clock goes on, the loop copies it and prints
+        var cbm = Path.Combine(dir, "cbm");
+        var cbmFiles = Directory.Exists(cbm) ? Directory.GetFiles(cbm, "*.ss") : [];
+        Check("C64 / VIC-20 fixtures found", cbmFiles.Length >= 2, cbm);
+        foreach (var f in cbmFiles)
+        {
+            bool c64 = f.EndsWith("-c64.ss", StringComparison.Ordinal);
+            CommodoreCore.CbmMachine cm = c64 ? new CommodoreCore.C64(false) : new CommodoreCore.Vic20(false);
+            cm.SampleRate = 44100;
+            cm.FirmwareChoice = CommodoreCore.CbmFirmwareChoice.BuiltIn;
+            cm.Load("statecompat.prg", CbmStatePrg(c64 ? 0x0801 : 0x1001));
+            string? err = Error(() => cm.LoadState(File.ReadAllBytes(f)));
+            if (err != null) { Check("state of build " + Path.GetFileNameWithoutExtension(f), false, err); continue; }
+            int j0 = cm.Ram[162];
+            var buf = new float[8192];
+            for (int i = 0; i < 60; i++) { cm.RunFrame(); while (cm.ReadSamples(buf) > 0) { } }
+            int j1 = cm.Ram[162], ran = (j1 - j0 + 256) % 256, behind = (j1 - cm.Ram[830] + 256) % 256;
+            Check("state of build " + Path.GetFileNameWithoutExtension(f), !cm.Cpu.Jammed && ran is >= 55 and <= 65 && behind <= 3 && CbmTest.Screen(cm).Contains("XXXX", StringComparison.Ordinal),
+                $"(jiffy {j0} -> {j1}, 830 = {cm.Ram[830]}, PC ${cm.Cpu.PC:X4})");
+        }
+
         // another layout: a field this build does not know, and one the state does not have
         st = New(600).SaveState();
         var pw = New(0);
@@ -167,6 +192,14 @@ static class StateCompatTest
 
         Console.WriteLine($"statecompat: {_pass} passed, {_fail} failed");
         return _fail == 0 ? 0 : 1;
+    }
+
+    /// <summary>The C64 / VIC-20 fixtures' program at its start of BASIC: 10 POKE 830,PEEK(162):PRINT "X";:GOTO 10.</summary>
+    internal static byte[] CbmStatePrg(int start)
+    {
+        byte[] code = [0x97, 0x20, .. "830"u8, 0x2C, 0xC2, 0x28, .. "162"u8, 0x29, 0x3A, 0x99, 0x20, 0x22, 0x58, 0x22, 0x3B, 0x3A, 0x89, 0x20, .. "10"u8];
+        int next = start + 4 + code.Length + 1;
+        return [(byte)start, (byte)(start >> 8), (byte)next, (byte)(next >> 8), 10, 0, .. code, 0, 0, 0];
     }
 
     /// <summary>Changes the type of one field in the layout table (and the length of the string, so the table is rebuilt around it).</summary>

@@ -107,8 +107,9 @@ public sealed class C64 : CbmMachine, IMos6502Bus, IVicIIBus
         Cia2.Reset();
         Cart?.Reset();
         // the reset clears the processor port's direction register (all inputs, the pull-ups map the ROMs in); its output latch
-        // holds 1s in LORAM / HIRAM / CHAREN: Pitfall II sets the direction to 2Fh before it writes 01h and keeps running from its
-        // ROM. The other latch bits are not shown by anything here (unverified); they get the value IOINIT writes
+        // holds 1s in LORAM / HIRAM: Pitfall II sets the direction to 2Fh before it writes 01h and keeps running from its ROM, which
+        // needs those two bits only. The latch as a whole is 37h, the value IOINIT writes (unverified beyond LORAM / HIRAM; see
+        // docs/cleanroom/COMMODORE.md)
         PortDdr = 0; PortData = 0x37;
         Iec.ComputerAtn = Iec.ComputerClk = Iec.ComputerData = false;
         TrueDrive?.Reset();

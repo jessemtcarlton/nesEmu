@@ -77,6 +77,7 @@ public sealed partial class CbmFirmware
         Cint, Ioinit, Ramtas, Restor, Vector, Setmsg, Second, Tksa, Memtop, Membot, Scnkey, Settmo, Acptr, Ciout, Untlk, Unlsn,
         Listen, Talk, Readst, Setlfs, Setnam, Open, Close, Chkin, Chkout, Clrchn, Chrin, Chrout, Load, Save, Settim, Rdtim, Stop,
         Getin, Clall, Udtim, Screen, Plot, Iobase, ClearScreen, ResetAfterCartridge, InitEditor, IrqAfterClock, StopKey, InitVic, ColourPointer, SetMemtop,
+        BasicVectors, BasicRam, BasicBanner, BasicMainLoop,
     }
 
     // well-known addresses per machine
@@ -205,6 +206,16 @@ public sealed partial class CbmFirmware
             : [(0xFD8D, Trap.Ramtas), (0xFD52, Trap.Restor), (0xFDF9, Trap.Ioinit), (0xE518, Trap.Cint), (0xE55F, Trap.ClearScreen),
                (0xE5C3, Trap.InitVic), (0xEAB2, Trap.ColourPointer)];
         foreach (var (at, t) in inner) Stub(at, t);
+        // BASIC's cold start in parts, as cartridges that hold a BASIC program call them (C64-wiki's memory map names them):
+        // initialize the BASIC vectors, initialize BASIC's RAM, print the start-up message, and the main loop the cold start ends
+        // in; States and Capitals Tutorial (C64) calls E453h, E3BFh, E422h, then sets TXTTAB to its program, puts RUN in the
+        // keyboard buffer and jumps to E39Dh; Kindercomp (VIC-20) calls E45Bh, E3A4h, E404h, then jumps to C474h in BASIC (traced
+        // on the originals as black boxes: the addresses they call, nothing of the ROMs). The VIC-20's C474h jumps to a stub at a
+        // fixed free place (E39Dh: new stubs from E100h upward would move the others)
+        (ushort At, Trap T)[] basic = _kind == CbmKind.C64
+            ? [(0xE453, Trap.BasicVectors), (0xE3BF, Trap.BasicRam), (0xE422, Trap.BasicBanner), (0xE39D, Trap.BasicMainLoop)]
+            : [(0xE45B, Trap.BasicVectors), (0xE3A4, Trap.BasicRam), (0xE404, Trap.BasicBanner), (0xE39D, Trap.BasicMainLoop)];
+        foreach (var (at, t) in basic) Stub(at, t);
         // LOAD: STX C3 / STY C4 / JMP (0330); SAVE: STX AE / STY AF / TAX / LDA 00,X / STA C1 / LDA 01,X / STA C2 / JMP (0332)
         Put(0xFFD5, 0x4C, 0x00, 0xE0);
         Put(0xFFD8, 0x4C, 0x08, 0xE0);
@@ -225,6 +236,7 @@ public sealed partial class CbmFirmware
         // BASIC ROM: cold / warm start vectors at its first bytes (programs jump through them)
         ushort cold = StubOf(Trap.Cold), warm = StubOf(Trap.Warm);
         _basic[0] = (byte)cold; _basic[1] = (byte)(cold >> 8); _basic[2] = (byte)warm; _basic[3] = (byte)(warm >> 8);
+        if (_kind == CbmKind.Vic20) { _basic[0x0474] = 0x4C; _basic[0x0475] = 0x9D; _basic[0x0476] = 0xE3; } // C474h: JMP E39D, the main loop
         "BEAMRACER BASIC"u8.CopyTo(_basic.AsSpan(0x10));
     }
 
@@ -277,6 +289,10 @@ public sealed partial class CbmFirmware
             case Trap.Nmi: NmiRoutine(); break;
             case Trap.Brk: c.S = 0xFF; WarmStart(); break;
             case Trap.Cold: ColdBasic(); break;
+            case Trap.BasicVectors: BasicVectors(); break;
+            case Trap.BasicRam: BasicRam(); break;
+            case Trap.BasicBanner: BasicBanner(); break;
+            case Trap.BasicMainLoop: BasicMainLoop(); break;
             case Trap.Warm: WarmStart(); break;
             case Trap.BasicStep: BasicStep(); break;
             case Trap.SysReturn: SysReturned(); break;

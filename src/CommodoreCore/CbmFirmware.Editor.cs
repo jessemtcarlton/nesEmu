@@ -13,7 +13,8 @@ public sealed partial class CbmFirmware
 
     // the line being returned by CHRIN (read from the screen when RETURN was pressed)
     readonly byte[] _lineBuf = new byte[96];
-    int _lineLen, _linePos = -1;
+    int _lineLen, _linePos = -1; // -1: no line; -2: CHRIN's line input under way
+    const int Lxsp = 0xC9;
 
     static readonly byte[] ColorCodes = [144, 5, 28, 159, 156, 30, 31, 158, 129, 149, 150, 151, 152, 153, 154, 155];
 
@@ -296,8 +297,9 @@ public sealed partial class CbmFirmware
                     case "Ctrl": flags |= 4; continue;
                     case "RunStop": stop = true; break;
                 }
-                // C64: the highest key number wins (joystick 1 up, which closes row 0 in every column, reads as "1", key 56, with
-                // the original KERNAL run as a black box); the VIC-20 keeps the first key found (unverified)
+                // C64: the highest key number wins, as with the original KERNAL run as a black box (key combinations; joystick 1
+                // up, which closes row 0 in every column, reads as "1", key 56, here but types nothing on the original: open, see
+                // docs/cleanroom/COMMODORE.md); the VIC-20 keeps the first key found (unverified)
                 if (key == 64 || _kind == CbmKind.C64) key = d * 8 + s;
             }
         // the key number programs read: drive line * 8 + sense line on both machines (the original VIC-20 KERNAL, run as a black box,
@@ -314,23 +316,23 @@ public sealed partial class CbmFirmware
             SetLowerCase(!lower);
         }
         if (key == 64) { Poke(Lstx, 64); return; }
-        byte code = Decode(kb.ByBit(key)!.Name, flags);
+        int code = Decode(_kind, kb.ByBit(key)!.Name, flags);
         if (num != last)
         {
             Poke(Lstx, num);
             Poke(Delay, 16);
-            if (code != 0) Enqueue(code);
+            if (code >= 0) Enqueue((byte)code);
             return;
         }
         // held: repeat cursor keys, space and INST/DEL (028Ah = 80h: every key)
         bool repeats = Peek(Rptflg) == 0x80 || code is 17 or 145 or 29 or 157 or 32 or 20 or 148;
-        if (!repeats || code == 0) return;
+        if (!repeats || code < 0) return;
         int delay = Peek(Delay);
         if (delay > 0) { Poke(Delay, delay - 1); return; }
         int kount = Peek(Kount);
         if (kount > 0) { Poke(Kount, kount - 1); return; }
         Poke(Kount, 4);
-        if (Peek(Ndx) == 0) Enqueue(code);
+        if (Peek(Ndx) == 0) Enqueue((byte)code);
     }
 
     void Enqueue(byte code)
@@ -351,7 +353,6 @@ public sealed partial class CbmFirmware
         return v;
     }
 
-    /// <summary>A key's PETSCII code with SHIFT (1), C= (2) and CTRL (4), per the Programmer's Reference Guides' keyboard charts.</summary>
     /// <summary>The C64's keyboard decode tables at their documented places (C64-wiki memory map: EB81h unshifted, EBC2h shifted,
     /// EC03h Commodore, EC78h control), 64 PETSCII codes by key number and FFh after them, made from the editor's own decoding.
     /// 64 Doctor reads the key under C5h / CBh through EB81h. The modifier keys hold their SHFLAG bit and keys without a code FFh
@@ -370,7 +371,7 @@ public sealed partial class CbmFirmware
                     "LeftShift" or "RightShift" => (byte)1,
                     "Commodore" => (byte)2,
                     "Ctrl" => (byte)4,
-                    _ => Decode(k.Name, flags) is var c && c != 0 ? c : (byte)0xFF,
+                    _ => Decode(CbmKind.C64, k.Name, flags) is var c && c >= 0 ? (byte)c : (byte)0xFF,
                 };
                 Put((ushort)(at + n), code);
             }
@@ -378,23 +379,57 @@ public sealed partial class CbmFirmware
         }
     }
 
-    static byte Decode(string key, int flags)
+    /// <summary>A key's PETSCII code with SHIFT (1), C= (2) and CTRL (4); -1: the key gives no code. Unshifted and shifted, per the
+    /// Programmer's Reference Guides' keyboard charts. With C= or CTRL, the codes the original KERNALs put in the keyboard buffer,
+    /// run as black boxes (cbmtest --roms: "the keys with Commodore / Ctrl give the original's codes", each key held with the
+    /// modifier while a BASIC loop runs, the buffer at 0277h read): C= gives the graphics on the letter keys' fronts, the C64's
+    /// second eight colours on 1-8 (the VIC-20's shifted characters there), and the shifted code or a graphic on the other keys;
+    /// CTRL gives the colours and RVS on the digits, the control codes on the C64's letters and on : @ £ ; = up-arrow and left-arrow,
+    /// and nothing on the other keys (the VIC-20's letters too, but R, RVS ON). Several modifiers together: CTRL wins; SHIFT and
+    /// C= together give the plain codes (the same black box).</summary>
+    static int Decode(CbmKind kind, string key, int flags)
     {
         bool shift = (flags & 1) != 0, cbm = (flags & 2) != 0, ctrl = (flags & 4) != 0;
-        if (key.Length == 1 && key[0] is >= 'A' and <= 'Z')
+        if (shift && cbm && !ctrl) shift = cbm = false; // SHIFT and C= together (the character set switch) give the plain codes
+        bool letter = key.Length == 1 && key[0] is >= 'A' and <= 'Z', digit = key.Length == 1 && key[0] is >= '0' and <= '9';
+        if (ctrl)
         {
-            if (ctrl) return (byte)(key[0] - '@');
-            if (shift) return (byte)(key[0] + 0x80);
-            if (cbm) return (byte)(key[0] + 0x60);
-            return (byte)key[0];
+            if (digit) { int d = key[0] - '0'; return d switch { 0 => 146, 9 => 18, _ => ColorCodes[d - 1] }; }
+            if (letter) return kind == CbmKind.C64 ? key[0] - '@' : key == "R" ? 18 : -1;
+            return key switch
+            {
+                "LeftArrow" => 6,
+                "Colon" when kind == CbmKind.C64 => 27,
+                "At" when kind == CbmKind.C64 => 0,
+                "Pound" when kind == CbmKind.C64 => 28,
+                "Semicolon" when kind == CbmKind.C64 => 29,
+                "UpArrow" when kind == CbmKind.C64 => 30,
+                "Equals" when kind == CbmKind.C64 => 31,
+                _ => -1,
+            };
         }
-        if (key.Length == 1 && key[0] is >= '0' and <= '9')
+        if (cbm)
+        {
+            if (letter) return CbmLetters[key[0] - 'A'];
+            if (digit)
+            {
+                int d = key[0] - '0';
+                if (d == 0) return '0';
+                if (kind == CbmKind.C64) return d == 9 ? ')' : ColorCodes[d + 7];
+                return "!\"#$%&'()"[d - 1];
+            }
+            return key switch
+            {
+                "Plus" => 0xA6, "Minus" => 0xDC, "At" => 0xA4, "Pound" => 0xA8, "Asterisk" => 0xDF, "Equals" => '=', "LeftArrow" => 0x5F,
+                _ => Decode(kind, key, 1),
+            };
+        }
+        if (letter) return shift ? key[0] + 0x80 : key[0];
+        if (digit)
         {
             int d = key[0] - '0';
-            if (ctrl) return d switch { 0 => 146, 9 => 18, _ => ColorCodes[d - 1] };
-            if (cbm) return d is >= 1 and <= 8 ? ColorCodes[d + 7] : (byte)key[0];
-            if (shift) return d == 0 ? (byte)'0' : (byte)"!\"#$%&'()"[d - 1];
-            return (byte)key[0];
+            if (shift) return d == 0 ? '0' : "!\"#$%&'()"[d - 1];
+            return key[0];
         }
         return key switch
         {
@@ -422,14 +457,19 @@ public sealed partial class CbmFirmware
             "Comma" => shift ? (byte)60 : (byte)44,
             "Period" => shift ? (byte)62 : (byte)46,
             "Slash" => shift ? (byte)63 : (byte)47,
-            _ => 0,
+            _ => -1,
         };
     }
 
+    // C= with A-Z (both originals, black box)
+    static readonly byte[] CbmLetters = [0xB0, 0xBF, 0xBC, 0xAC, 0xB1, 0xBB, 0xA5, 0xB4, 0xA2, 0xB5, 0xA1, 0xB6, 0xA7, 0xAA, 0xB9, 0xAF, 0xAB, 0xB2, 0xAE, 0xA3, 0xB8, 0xBE, 0xB3, 0xBD, 0xB7, 0xAD];
+
     // ------------------------------------------------------------------ line input
 
-    /// <summary>Processes typed keys like the screen editor; true when RETURN ended a line (then in <see cref="_lineBuf"/>).</summary>
-    bool EditorPoll()
+    /// <summary>Processes typed keys like the screen editor; true when RETURN ended a line (then in <see cref="_lineBuf"/>). With
+    /// <paramref name="fromRow"/>: the line is taken from that row and column on when RETURN is pressed on the logical line holding
+    /// it (CHRIN's input starts where the cursor was), else from the line's start.</summary>
+    bool EditorPoll(int fromRow = -1, int fromCol = 0)
     {
         Poke(Blnsw, 0);
         while (Peek(Ndx) > 0)
@@ -442,8 +482,9 @@ public sealed partial class CbmFirmware
                 int row = CursorRow, first = FirstRow(row), last = LastRow(row);
                 int s = ScreenBase + first * Columns, len = (last - first + 1) * Columns;
                 while (len > 0 && (Peek(s + len - 1) & 0x7F) == 0x20) len--;
-                _lineLen = Math.Min(len, _lineBuf.Length);
-                for (int i = 0; i < _lineLen; i++) _lineBuf[i] = FromScreenCode(Peek(s + i));
+                int from = fromRow >= first && fromRow <= last ? Math.Min(len, (fromRow - first) * Columns + fromCol) : 0;
+                _lineLen = Math.Min(len - from, _lineBuf.Length);
+                for (int i = 0; i < _lineLen; i++) _lineBuf[i] = FromScreenCode(Peek(s + from + i));
                 Poke(Qtsw, 0); Poke(Insrt, 0); Poke(Rvs, 0);
                 NewLine(row);
                 return true;
@@ -467,11 +508,22 @@ public sealed partial class CbmFirmware
                 // from the CHRIN that took a line with I clear even when it was called with I set, and from the ones that hand out the
                 // rest of the line with I as it was; VICMon calls CHRIN from its BRK entry
                 c.P &= unchecked((byte)~Mos6502Core.Mos6502.FlagI);
-                if (!EditorPoll()) { Wait(); return; }
+                // the input starts where the cursor is (LXSP C9h / CAh: the cursor's row and column at the start of input, as the
+                // Programmer's Reference Guides' memory maps name them): the originals, as a black box, hand out "B" and RETURN for a
+                // line "AB" whose "A" was printed before the CHRIN
+                if (_linePos == -1) { Poke(Lxsp, CursorRow); Poke(Lxsp + 1, CursorCol); _linePos = -2; }
+                if (!EditorPoll(Peek(Lxsp), Peek(Lxsp + 1))) { Wait(); return; }
                 _linePos = 0;
             }
             if (_linePos < _lineLen) c.A = _lineBuf[_linePos++];
-            else { c.A = 13; _linePos = -1; }
+            else
+            {
+                // the RETURN that ends the line comes back with V set on both originals (black box: P 74h after SEI, JSR FFCF);
+                // nothing here shows what sets it, so only this case is matched (unverified for others)
+                c.A = 13;
+                _linePos = -1;
+                c.P |= Mos6502Core.Mos6502.FlagV;
+            }
         }
         else if (dev == 3) c.A = 13;
         else c.A = ChannelRead();
