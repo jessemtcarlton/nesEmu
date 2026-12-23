@@ -155,7 +155,7 @@ public sealed partial class Pm : ICartridgeCore
             if (_stateBiosId != _biosId && !UseBios(_stateBiosId))
                 throw new InvalidDataException(BiosIds.Missing(ConsoleSystem.PokemonMini, _stateBiosId, "save state"));
         }
-        catch (Exception e) when (e is InvalidDataException or EndOfStreamException or IndexOutOfRangeException or ArgumentException)
+        catch (Exception e) // any failure of the reader (also OOM, NullReference) restores the undo copy first
         {
             StateSnapshot.Load(this, undo.ToArray(), Excluded);
             if (_biosId != biosBefore) UseBios(biosBefore);

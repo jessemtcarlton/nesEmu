@@ -29,7 +29,7 @@ static class StateIo
             StateSnapshot.Load(root, data[4..].ToArray(), []);
             if (!consistent()) throw new InvalidDataException("The state's values are out of range.");
         }
-        catch (Exception e) when (e is InvalidDataException or EndOfStreamException or IndexOutOfRangeException or ArgumentException)
+        catch (Exception e) // any failure of the reader (also OOM, NullReference) restores the undo copy first
         {
             StateSnapshot.Load(root, undo.ToArray(), []);
             throw e as InvalidDataException ?? new InvalidDataException($"Damaged {machine} state.", e);

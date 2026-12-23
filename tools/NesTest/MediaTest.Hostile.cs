@@ -58,8 +58,10 @@ static class MediaHostileTest
         CueMutator(work);
         ZipBudgetTest(work);
         ZipCounts();
+        MsxZipEntries();
         ZipDamage();
         Playlists(work);
+        PlaylistBudget(work);
         DiscPlaylists(work);
         Junctions(work);
         BayState();
@@ -289,6 +291,26 @@ static class MediaHostileTest
 
     /// <summary>Playlist lines: only bare names and relative paths in the list's folder, of the slot's formats (or a zip), plain
     /// files. Each refused line is refused alone; a good line is taken.</summary>
+    /// <summary>A playlist shares one byte budget and the set's count: 70 lines naming one small disk give 64 images and a problem;
+    /// five lines naming a 64 MB disk give four (256 MB together) and a problem.</summary>
+    static void PlaylistBudget(string work)
+    {
+        string dir = Path.Combine(work, "budget");
+        Directory.CreateDirectory(dir);
+        File.WriteAllBytes(Path.Combine(dir, "Small.d64"), new byte[300]);
+        File.WriteAllLines(Path.Combine(dir, "many.m3u"), Enumerable.Repeat("Small.d64", 70));
+        var many = MediaSet.Open(Path.Combine(dir, "many.m3u"), [".d64"]);
+        Check(many.Count == MediaSet.MaxImages && many.Problems.Count == 1,
+            $"playlist: 70 lines naming one disk give {MediaSet.MaxImages} images and one problem ({many.Count} images, {many.Problems.Count} problem)");
+
+        using (var f = File.Create(Path.Combine(dir, "Big.d64"))) f.SetLength(64 << 20);
+        File.WriteAllLines(Path.Combine(dir, "five.m3u"), Enumerable.Repeat("Big.d64", 5));
+        var big = MediaSet.Open(Path.Combine(dir, "five.m3u"), [".d64"]);
+        long held = big.Images.Sum(i => (long)i.Length);
+        Check(big.Count == 4 && big.Problems.Count == 1 && held <= ZipLimits.MaxZipBytes,
+            $"playlist: five lines naming a 64 MB disk give 4 images and one problem ({big.Count} images, {held >> 20} MB held, {big.Problems.Count} problem)");
+    }
+
     static void Playlists(string work)
     {
         string dir = Path.Combine(work, "lists");
@@ -496,6 +518,54 @@ static class MediaHostileTest
         // the MSX's own "holds no disk" refusal is an InvalidDataException too: the damage must be the one named, not that
         Check(m != null && !m.StartsWith("OTHER", StringComparison.Ordinal) && !m.Contains("holds no MSX", StringComparison.Ordinal),
             $"zip: a damaged disk throws its own InvalidDataException through MsxContent.Open, not the zip-holds-no-disk one ({m})");
+
+        // the data reads fine, the CRC in the central directory does not match it
+        var crc = CrcFlipZip("Game (Disk 1 of 2).d64");
+        string? f = Refuse(() => MediaSet.AddBytes(new MediaSet(), crc, "game.zip", [".d64"]));
+        Check(f != null && !f.StartsWith("OTHER", StringComparison.Ordinal), $"zip: an entry whose CRC does not match is refused as InvalidDataException ({f})");
+    }
+
+    /// <summary>A zip with one stored-then-deflated entry of 64 KiB whose CRC (in the central directory) is flipped.</summary>
+    static byte[] CrcFlipZip(string name)
+    {
+        var data = new byte[64 << 10];
+        new Random(7).NextBytes(data);
+        var ms = new MemoryStream();
+        using (var z = new ZipArchive(ms, ZipArchiveMode.Create, true))
+        using (var s = z.CreateEntry(name, CompressionLevel.Optimal).Open()) s.Write(data);
+        byte[] zip = ms.ToArray();
+        // the central directory entry: its signature, then the CRC-32 at offset 16
+        int cd = zip.AsSpan().IndexOf(new byte[] { 0x50, 0x4B, 0x01, 0x02 });
+        zip[cd + 16] ^= 0x01;
+        return zip;
+    }
+
+    /// <summary>The MSX zip's cartridges and tapes are not disks: 17 disks sorted before a .rom do not hide the cartridge, and a
+    /// tape past the zip's byte budget is left out and the problem says so.</summary>
+    static void MsxZipEntries()
+    {
+        var disks = new MemoryStream();
+        using (var z = new ZipArchive(disks, ZipArchiveMode.Create, true))
+        {
+            for (int i = 1; i <= 17; i++) using (var s = z.CreateEntry($"Disk {i:D2}.dsk").Open()) s.Write(new byte[1024]);
+            using (var s = z.CreateEntry("Game.rom").Open()) s.Write(new byte[32 << 10]);
+        }
+        var found = MsxCore.MsxContent.Open(disks.ToArray(), "mixed.zip");
+        Check(found.FileName == "Game.rom" && found.Data.Length == 32 << 10 && found.Media == null && found.Problems.Count == 1,
+            $"MSX zip: 17 disks sorted before a .rom do not hide the cartridge ({found.FileName}, {found.Problems.Count} problem)");
+
+        var tapes = new MemoryStream();
+        using (var z = new ZipArchive(tapes, ZipArchiveMode.Create, true))
+        {
+            var zeros = new byte[1 << 20];
+            for (int i = 1; i <= 4; i++)
+                using (var s = z.CreateEntry($"A{i}.rom", CompressionLevel.Fastest).Open())
+                    for (int w = 0; w < 64 << 20; w += zeros.Length) s.Write(zeros);
+            using (var s = z.CreateEntry("Z Tape.cas").Open()) s.Write(new byte[1024]);
+        }
+        var tape = MsxCore.MsxContent.Open(tapes.ToArray(), "tapes.zip");
+        Check(tape.FileName == "A1.rom" && tape.Problems.Count == 1 && tape.Problems[0].Contains("256 MB", StringComparison.Ordinal),
+            $"MSX zip: a tape past the zip's byte budget is left out, and the problem says so ({tape.Problems.Count} problem: {string.Join(" | ", tape.Problems)})");
     }
 
     /// <summary>The counts and the byte budget of the cores' zips: an MSX zip of 40 disks gives its first 16 and says so; disks past the

@@ -150,7 +150,7 @@ sealed class StateDocument
             d.ReadRoot(null);
             return d;
         }
-        catch (Exception e) when (e is EndOfStreamException or KeyNotFoundException or ArgumentException or IndexOutOfRangeException or FormatException) { throw Corrupt(); }
+        catch (Exception e) when (e is IOException or KeyNotFoundException or ArgumentException or IndexOutOfRangeException or FormatException) { throw Corrupt(); } // IOException: a string length that is negative (BinaryReader), or the end of the data
     }
 
     /// <summary>Parses a version 1 body: tries the layouts of the builds that wrote that format until the hash matches.</summary>
@@ -228,8 +228,9 @@ sealed class StateDocument
         // enum arrays have the same bytes as arrays of their number type
         if (elem[0] == 'p')
         {
-            int bytes = checked(len * SizeOf((TypeCode)int.Parse(elem.AsSpan(1), NumberStyles.Integer, CultureInfo.InvariantCulture)));
-            a.Raw = _r.ReadBytes(bytes);
+            long bytes = (long)len * SizeOf((TypeCode)int.Parse(elem.AsSpan(1), NumberStyles.Integer, CultureInfo.InvariantCulture));
+            if (bytes > left) throw Corrupt(); // checked before ReadBytes allocates: an Int64 array takes 8 bytes an element
+            a.Raw = _r.ReadBytes((int)bytes);
             if (a.Raw.Length != bytes) throw Corrupt();
         }
         else

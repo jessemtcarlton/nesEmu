@@ -55,6 +55,7 @@ static partial class CoreTest
         GbMovies(make, sys);
         PceMovie5(make, sys);
         PceDamagedState(make()!, sys);
+        StateFileMutations(make, sys, 40);
         PceMemory(make()!, sys);
     }
 

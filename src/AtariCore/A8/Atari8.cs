@@ -554,7 +554,7 @@ public sealed partial class Atari8 : AnticMachine, ICartridgeCore, IBiosCore, IM
         var undo = new MemoryStream();
         SaveStateRaw(undo);
         try { LoadStateRaw(raw.ToArray()); }
-        catch (Exception e) when (e is InvalidDataException or EndOfStreamException or IndexOutOfRangeException or ArgumentException)
+        catch (Exception e) // any failure of the reader (also OOM, NullReference) restores the undo copy first
         {
             LoadStateRaw(undo.ToArray());
             throw e as InvalidDataException ?? new InvalidDataException("Bad save state", e);

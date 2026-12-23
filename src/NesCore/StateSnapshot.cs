@@ -25,7 +25,7 @@ public static class StateSnapshot
         var seg = System.Runtime.InteropServices.MemoryMarshal.TryGetArray(data, out var arr)
             ? new MemoryStream(arr.Array!, arr.Offset, arr.Count, false) : new MemoryStream(data.ToArray());
         using var br = new BinaryReader(seg);
-        new StateSerializer(br, excludedArrays).Run(root);
+        new StateSerializer(br, excludedArrays).RunLoad(root);
     }
 
     /// <summary>Hash of the type and field layout reachable from <paramref name="root"/> (changes when a build adds, removes or

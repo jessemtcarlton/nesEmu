@@ -80,12 +80,18 @@ public sealed partial class MediaSet
         if (Path.GetExtension(path).Equals(".m3u", StringComparison.OrdinalIgnoreCase))
         {
             string dir = Path.GetDirectoryName(Path.GetFullPath(path)) ?? ".";
+            // one byte budget for the whole list: its plain files and the images of its zips come out of the same MaxZipBytes
+            var budget = new ZipBudget(ZipLimits.MaxZipBytes);
+            string? cut = null; // why the rest of the list was not read (the user is told)
             foreach (var raw in File.ReadLines(path).Take(MaxImages * 4))
             {
                 string line = raw.Trim();
                 if (line.Length == 0 || line.StartsWith('#')) continue;
-                AddFile(set, PlaylistFile(dir, line, extensions), extensions);
+                if (set.Count == MaxImages) { cut = $"a set takes at most {MaxImages} images"; break; }
+                cut = AddPlaylistFile(set, PlaylistFile(dir, line, extensions), extensions, budget);
+                if (cut != null) break;
             }
+            if (cut != null) set.AddProblem($"Only the first {set.Count} images of the playlist were read ({cut}).");
         }
         else
         {
@@ -165,6 +171,23 @@ public sealed partial class MediaSet
         AddBytes(set, data, fi.Name, extensions);
     }
 
+    /// <summary>
+    /// Adds the image or zip a playlist line names, its bytes taken from <paramref name="budget"/> (shared by the whole list).
+    /// Returns why the set stopped taking images, or null when this one was taken (or was a zip read in full).
+    /// </summary>
+    static string? AddPlaylistFile(MediaSet set, string path, IReadOnlyList<string> extensions, ZipBudget budget)
+    {
+        var fi = new FileInfo(path);
+        string ext = Path.GetExtension(fi.Name).ToLowerInvariant();
+        if (ext != ".zip" && !extensions.Contains(ext)) throw new InvalidDataException($"{fi.Name} is not a {string.Join(" / ", extensions)} image.");
+        if (fi.Length > MediaImage.MaxBytes * 2L) throw new InvalidDataException($"{fi.Name} is too large.");
+        if (ext == ".zip") return AddImages(set, File.ReadAllBytes(path), extensions, budget).Cut;
+        if (set.Count == MaxImages) return $"a set takes at most {MaxImages} images";
+        if (!budget.Take(fi.Length)) return $"the images hold at most {ZipLimits.MaxZipBytes >> 20} MB together";
+        set.Add(new MediaImage(DisplayName(fi.Name), fi.Name, File.ReadAllBytes(path)));
+        return null;
+    }
+
     /// <summary>Adds an image file's bytes (or a zip's images of <paramref name="extensions"/>, in name order).</summary>
     public static void AddBytes(MediaSet set, byte[] data, string fileName, IReadOnlyList<string> extensions)
     {
@@ -177,23 +200,31 @@ public sealed partial class MediaSet
             set.Add(new MediaImage(DisplayName(fileName), fileName, data));
             return;
         }
+        // the images share one byte budget and the zip takes at most a few: a zip of many entries, each under its own cap, is
+        // not read in full (a 4 MB zip of zeros once held gigabytes)
+        var (cut, taken, total) = AddImages(set, data, extensions, new ZipBudget(ZipLimits.MaxZipBytes));
+        if (cut != null) set.AddProblem($"Only the first {taken} of the {total} images in {fileName} were read ({cut}).");
+    }
+
+    /// <summary>
+    /// Adds a zip's images of <paramref name="extensions"/>, in name order, while they fit <paramref name="budget"/> and the set.
+    /// Returns why the rest were not read (null when all were), and how many were taken of how many the zip holds.
+    /// </summary>
+    static (string? Cut, int Taken, int Total) AddImages(MediaSet set, byte[] data, IReadOnlyList<string> extensions, ZipBudget budget)
+    {
         using var zip = new ZipArchive(new MemoryStream(data), ZipArchiveMode.Read);
         var entries = zip.Entries.Where(e => e.Length > 0 && extensions.Contains(Path.GetExtension(e.Name).ToLowerInvariant()))
             .OrderBy(e => e.FullName, Comparer<string>.Create(CompareNames)).ToList();
-        // the images share one byte budget and the zip takes at most a few: a zip of many entries, each under its own cap, is
-        // not read in full (a 4 MB zip of zeros once held gigabytes)
-        var budget = new ZipBudget(ZipLimits.MaxZipBytes);
         int taken = 0;
-        string? cut = null; // why the rest of the zip's images were not read (the user is told)
         foreach (var e in entries)
         {
-            if (taken == ZipLimits.MaxZipImages) { cut = $"a zip takes at most {ZipLimits.MaxZipImages} images"; break; }
+            if (taken == ZipLimits.MaxZipImages) return ($"a zip takes at most {ZipLimits.MaxZipImages} images", taken, entries.Count);
             var bytes = budget.Read(e, MediaImage.MaxBytes);
-            if (bytes == null) { cut = $"the images of a zip hold at most {ZipLimits.MaxZipBytes >> 20} MB together"; break; }
-            if (set.Add(new MediaImage(DisplayName(e.Name), e.Name, bytes)) < 0) { cut = $"a set takes at most {MaxImages} images"; break; }
+            if (bytes == null) return ($"the images of a zip hold at most {ZipLimits.MaxZipBytes >> 20} MB together", taken, entries.Count);
+            if (set.Add(new MediaImage(DisplayName(e.Name), e.Name, bytes)) < 0) return ($"a set takes at most {MaxImages} images", taken, entries.Count);
             taken++;
         }
-        if (cut != null) set.AddProblem($"Only the first {taken} of the {entries.Count} images in {fileName} were read ({cut}).");
+        return (null, taken, entries.Count);
     }
 
     /// <summary>The name shown in menus: the file name without extension and without the region / language tags that every

@@ -76,6 +76,29 @@ sealed class StateSerializer
 
     void Mix(string s) { foreach (char c in s) _sig = (_sig ^ c) * 16777619; _sig = (_sig ^ 0xFF) * 16777619; }
 
+    /// <summary>A raw load that failed: the class fields it set to null (by owner and field), kept for the undo load that follows
+    /// on the same root. The state cannot rebuild an object, so without them the undo meets a null field with data for it and
+    /// leaves the console broken. Cleared by the next load that succeeds.</summary>
+    [ThreadStatic] static (object Root, Dictionary<(object Owner, FieldInfo Field), object> Nulled)? _failedLoad;
+    /// <summary>Class fields this load set to null (read path only; null until one is).</summary>
+    Dictionary<(object Owner, FieldInfo Field), object>? _nulled;
+    /// <summary>The nulled fields of a failed load on the same root, handed back to this load (see <see cref="_failedLoad"/>).</summary>
+    Dictionary<(object Owner, FieldInfo Field), object>? _revive;
+
+    /// <summary>Reads a raw snapshot into <paramref name="root"/>. A failure keeps what it nulled for the undo load (see <see cref="_failedLoad"/>).</summary>
+    public void RunLoad(object root)
+    {
+        var failed = _failedLoad;
+        _failedLoad = null;
+        if (failed is { } f && ReferenceEquals(f.Root, root)) _revive = f.Nulled;
+        try { Run(root); }
+        catch
+        {
+            if (_nulled != null) _failedLoad = (root, _nulled);
+            throw;
+        }
+    }
+
     /// <summary>Walks the graph from <paramref name="root"/>. Once per serializer.</summary>
     public void Run(object root)
     {
@@ -240,9 +263,13 @@ sealed class StateSerializer
             }
             var cur = f.GetValue(o);
             var kind = kinds[i];
+            // a field a failed load nulled gets its object back: the state has data for it, and the object holds the undo's values
+            bool revived = false;
+            if (!Writing && cur == null && kind == Kind.Class && _revive != null && _revive.Remove((o, f), out var old)) { cur = old; revived = true; }
             var nv = Process(kind, f.FieldType, cur, f);
+            if (!Writing && kind == Kind.Class && cur != null && nv == null) (_nulled ??= new())[(o, f)] = cur;
             // writing changes nothing; a read stores values (boxed copies) and replaced arrays back
-            if (!Writing && (!ReferenceEquals(nv, cur) || kind is Kind.Enum or Kind.Primitive or Kind.Struct)) f.SetValue(o, nv);
+            if (!Writing && (revived || !ReferenceEquals(nv, cur) || kind is Kind.Enum or Kind.Primitive or Kind.Struct)) f.SetValue(o, nv);
         }
     }
 
@@ -319,12 +346,18 @@ sealed class StateSerializer
         if (tag == TagNull) return null;
         if (tag == TagSeen || tag == TagExcluded) return cur;
         int len = _r.ReadInt32();
+        // The length comes from the file or a netplay peer: check it against the bytes left before anything is allocated
+        // (a 0x7FFFFFFF length would be gigabytes). Every element of a non-primitive array takes at least one byte.
+        long left = _r.BaseStream.Length - _r.BaseStream.Position;
+        if (len < 0 || (et.IsPrimitive ? (long)len * PrimitiveSize(et) : len) > left)
+            throw new InvalidDataException($"Save state is truncated or corrupt: array length {len} in {ctx?.DeclaringType}.{ctx?.Name} does not fit the data");
         if (cur == null || cur.Length != len) cur = Array.CreateInstance(et, len);
         _seen.Add(cur);
         if (et.IsPrimitive)
         {
             var bytes = RawBytes(cur);
-            for (int got = 0, n; got < bytes.Length; got += n) if ((n = _r.Read(bytes[got..])) == 0) break;
+            for (int got = 0, n; got < bytes.Length; got += n)
+                if ((n = _r.Read(bytes[got..])) == 0) throw new EndOfStreamException("Save state ends inside an array");
         }
         else
         {
@@ -333,6 +366,16 @@ sealed class StateSerializer
         }
         return cur;
     }
+
+    /// <summary>Bytes one element of a primitive array takes in a state (bool is one byte here, not the marshalling size).</summary>
+    static int PrimitiveSize(Type t) => Type.GetTypeCode(t) switch
+    {
+        TypeCode.Boolean or TypeCode.Byte or TypeCode.SByte => 1,
+        TypeCode.Char or TypeCode.Int16 or TypeCode.UInt16 => 2,
+        TypeCode.Int32 or TypeCode.UInt32 or TypeCode.Single => 4,
+        TypeCode.Int64 or TypeCode.UInt64 or TypeCode.Double => 8,
+        _ => throw new NotSupportedException($"Save state: unsupported primitive {t}"),
+    };
 
     /// <summary>The bytes of an array of primitives, in place (no copy).</summary>
     static Span<byte> RawBytes(Array a)
@@ -488,7 +531,7 @@ public sealed partial class Nes
         using var br = new BinaryReader(seg);
         int sampleRate = Apu.SampleRate;
         var (reg, cpuRev, ppuRev) = (Region, CpuRevision, PpuRevision);
-        new StateSerializer(br, StateExcludedArrays().Cast<Array>().Append(Ppu.FrameBuffer)).Run(this);
+        new StateSerializer(br, StateExcludedArrays().Cast<Array>().Append(Ppu.FrameBuffer)).RunLoad(this);
         Apu.SampleRate = sampleRate;
         AfterStateLoad(reg, cpuRev, ppuRev);
         if (!keepAudio) Apu.ClearAudioBuffer();

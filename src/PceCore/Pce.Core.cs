@@ -188,8 +188,7 @@ public sealed partial class Pce : ICartridgeCore
             StateSnapshot.Load(this, raw.ToArray(), Excluded);
             if (!StateIsConsistent()) throw new InvalidDataException("Save state values out of range");
         }
-        catch (Exception e) when (e is InvalidDataException or EndOfStreamException or IndexOutOfRangeException or ArgumentException
-            or NullReferenceException or InvalidCastException) // a damaged body can null an array the check then reads
+        catch (Exception e) // any failure of the reader (also OOM, NullReference) restores the undo copy first
         {
             StateSnapshot.Load(this, undo.ToArray(), Excluded);
             AfterStateLoad();
