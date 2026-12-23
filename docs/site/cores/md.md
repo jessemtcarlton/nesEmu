@@ -496,7 +496,10 @@ black box, its identity in states (`Md.BiosId`). Under it a backup RAM with no f
 with no file) is given the empty layout Sega's BIOS formats (its own FORMAT writes the same), so games find it initialized;
 the built-in BIOS does the same for a RAM with nothing but that empty layout. The two layouts differ, so files saved under
 one BIOS are not seen under the other. The built-in BIOS's file calls (BRMSERCH to BRMVERIFY) find no file in a RAM in Sega's
-layout and write nothing; its BRMFORMAT still formats any RAM (open: a game that formats a Sega-layout RAM is not guarded).
+layout and write nothing. Its BRMFORMAT is refused in a Sega-layout RAM that holds a save (carry set, nothing written), so a
+game's format cannot erase an original BIOS's saves; a blank RAM and Sega's empty layout still format. NBA Jam and AH-3
+Thunderstrike call BRMFORMAT (`scdprobe --calls`, 2026-12-23), so under the built-in BIOS those games cannot save into such a
+RAM. What Sega's BIOS does with the same call was not watched (open).
 
 **Save, states, front end.** The battery save is the 8 KB backup RAM followed by the RAM cartridge's. A state holds both CPUs,
 every memory and the drive position (about 1 MB raw, a few KB compressed; a Sega CD state is version 2, and a version 1 state made by an earlier build is refused with a message; the desktop and Android rewind keep every second frame in twice the
@@ -505,9 +508,9 @@ through the input frame. RAM search has "prgram", "wordram" and "bram"; the Retr
 and the first 128 KB of Word RAM (rcheevos' regions; the byte order of the last two is assumed).
 
 **Not emulated.** Mode 1 (a cartridge using the CD hardware), the CD 32X combination, CD+G subcode, the CD player and backup
-RAM manager screens of the original BIOS, zipped images and parent CHDs. **Commercial discs** (the 14 in the user's
-collection, 60 s each): with Sega's BIOS 9 reach a title, intro or menu (`docs/site/data/compat/segacd-bios.json`); with
-the built-in BIOS Fatal Fury Special, Sonic CD and Sonic CD++ reach their game and the rest stop before it
+RAM manager screens of the original BIOS, zipped images and parent CHDs. **Commercial discs** (the 62 in the user's
+collection, 60 s each, 2026-12-23): with Sega's BIOS the automatic check accepts 51 and 11 end blank
+(`docs/site/data/compat/segacd-bios.json`); with the built-in BIOS it accepts 14, 30 end frozen and 18 end blank
 (`docs/site/data/compat/segacd.json`); see the known issues. `NesTest scdprobe` shows where a disc stops (both CPUs, the
 drive, the registers each side touches, `--calls` for the BIOS calls, `--watch` for program RAM); `NesTest scdref --cdd`
 puts the drive's command and status nibbles next to the reference core's.
