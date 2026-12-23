@@ -106,7 +106,10 @@ public sealed class C64 : CbmMachine, IMos6502Bus, IVicIIBus
         Cia1.Reset();
         Cia2.Reset();
         Cart?.Reset();
-        PortDdr = 0; PortData = 0;
+        // the reset clears the processor port's direction register (all inputs, the pull-ups map the ROMs in); its output latch
+        // holds 1s in LORAM / HIRAM / CHAREN: Pitfall II sets the direction to 2Fh before it writes 01h and keeps running from its
+        // ROM. The other latch bits are not shown by anything here (unverified); they get the value IOINIT writes
+        PortDdr = 0; PortData = 0x37;
         Iec.ComputerAtn = Iec.ComputerClk = Iec.ComputerData = false;
         TrueDrive?.Reset();
         Drive8.Reset();

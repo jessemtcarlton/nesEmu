@@ -145,8 +145,14 @@ public sealed partial class CbmFirmware
         Stub(_resetAt, Trap.Reset);
         // the C64's reset routine just after its cartridge check: 16 KB cartridges (Miner 2049er, Lunar Leeper, Sammy Lightfoot)
         // give FCEFh as their own start vector at 8000h, so the KERNAL sets the machine up and then starts them through the
-        // BASIC cold start vector at A000h, which is their ROMH
-        if (_kind == CbmKind.C64) Stub(0xFCEF, Trap.ResetAfterCartridge);
+        // BASIC cold start vector at A000h, which is their ROMH. FCEFh jumps to that stub so that FCF2h can hold the reset's JSR to
+        // IOINIT: Jumpman Junior finds IOINIT by reading the word at the reset vector + 11h (FCF3h), as on the original
+        if (_kind == CbmKind.C64)
+        {
+            const ushort after = 0xFCF5; // a fixed free place: the other stubs, and the RAM vectors in states, stay where they were
+            Stub(after, Trap.ResetAfterCartridge);
+            Put(0xFCEF, 0x4C, after & 0xFF, after >> 8, 0x20, 0xA3, 0xFD);
+        }
         // IRQ entry: PHA TXA PHA TYA PHA TSX LDA 0104,X AND #10 BEQ +3 JMP (0316) JMP (0314)
         Put(_irqEntry, 0x48, 0x8A, 0x48, 0x98, 0x48, 0xBA, 0xBD, 0x04, 0x01, 0x29, 0x10, 0xF0, 0x03, 0x6C, 0x16, 0x03, 0x6C, 0x14, 0x03);
         // the IRQ routine: JSR UDTIM (the clock) first, the rest 3 bytes on; Kindercomp hooks 0314h to EA34h, skipping the clock

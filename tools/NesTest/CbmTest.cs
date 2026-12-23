@@ -482,6 +482,20 @@ static class CbmTest
         Frames(am, 60);
         int irqs = am.Ram[0x03F0] | am.Ram[0x03F1] << 8;
         Check(irqs is > 40 and < 120 && am.Cpu.PC is >= 0x8018 and <= 0x801D, $"C64: an IRQ handler ending at EA7Eh is acknowledged ({irqs} interrupts in 60 frames, PC ${am.Cpu.PC:X4})");
+        // the processor port after the reset (Pitfall II): DDR = 2Fh before any write to 01h leaves the cartridge mapped (the output
+        // latch holds 1s in LORAM / HIRAM), so the marker after it is written; LDA #2F, STA 00, LDA #77, STA 03F0, loop
+        var pp = new C64 { FirmwareChoice = CbmFirmwareChoice.BuiltIn };
+        pp.Load("port.bin", Autostart8K([0xA9, 0x2F, 0x85, 0x00, 0xA9, 0x77, 0x8D, 0xF0, 0x03, 0x4C, 0x12, 0x80]));
+        Frames(pp, 10);
+        Check(pp.Ram[0x03F0] == 0x77 && pp.Cpu.PC is >= 0x8012 and <= 0x8014, $"C64: setting the port's direction first keeps the cartridge mapped (marker {pp.Ram[0x03F0]:X2}, PC ${pp.Cpu.PC:X4})");
+        // the word at the reset vector + 11h is IOINIT's address, the operand of the reset's JSR (Jumpman Junior calls it that way; the
+        // original holds FDA3h there). LDA FFFC, CLC, ADC #11, STA FB, LDA FFFD, ADC #0, STA FC, LDY #0, LDA (FB),Y, STA 03F0, INY,
+        // LDA (FB),Y, STA 03F1, loop
+        var rv = new C64 { FirmwareChoice = CbmFirmwareChoice.BuiltIn };
+        rv.Load("resetvec.bin", Autostart8K([0xAD, 0xFC, 0xFF, 0x18, 0x69, 0x11, 0x85, 0xFB, 0xAD, 0xFD, 0xFF, 0x69, 0x00, 0x85, 0xFC, 0xA0, 0x00, 0xB1, 0xFB,
+            0x8D, 0xF0, 0x03, 0xC8, 0xB1, 0xFB, 0x8D, 0xF1, 0x03, 0x4C, 0x25, 0x80]));
+        Frames(rv, 10);
+        Check(rv.Ram[0x03F0] == 0xA3 && rv.Ram[0x03F1] == 0xFD, $"C64: the reset vector + 11h holds IOINIT's address (${rv.Ram[0x03F1]:X2}{rv.Ram[0x03F0]:X2}, original $FDA3)");
         // MEMTOP's setting half at FE2Dh (Ninja Remix): X / Y into 0283h / 0284h even with the carry set, X and Y kept (the original's
         // result as a black box). MEMSIZ = 1111, X = 34, Y = 56, SEC, JSR FE2D, X / Y / MEMSIZ -> 03F2 / 03F3 / 03F0-03F1
         var mt = Autostart8K([0xA9, 0x11, 0x8D, 0x83, 0x02, 0x8D, 0x84, 0x02, 0xA2, 0x34, 0xA0, 0x56, 0x38, 0x20, 0x2D, 0xFE, 0x8E, 0xF2, 0x03,
