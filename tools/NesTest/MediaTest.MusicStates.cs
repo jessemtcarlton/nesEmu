@@ -96,7 +96,11 @@ static class MediaMusicStateTest
                 "auto states: the close state of a music file resumes its track at its position",
                 $"(note \"{closeNote}\", error \"{resumeError}\", elapsed {c2.Music.Player.ElapsedMs:0} ms)");
         }
-        finally { Settings.TestDir = saved.Length == 0 ? null : saved; }
+        finally
+        {
+            Settings.TestDir = saved.Length == 0 ? null : saved;
+            try { Directory.Delete(dir, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        }
         Console.WriteLine(_fail == 0 ? "music states: all passed" : $"music states: {_fail} FAILED");
         return _fail;
     }
