@@ -8,8 +8,8 @@ namespace NesCore.Branding;
 /// </summary>
 public static class ControlTokens
 {
-    /// <summary>Height of a one-line control in a row (button, text box, drop-down, up-down) at 96 DPI: the height a one-line
-    /// text box has at the UI font, so drop-downs and buttons are made the same and every row shares one baseline.</summary>
+    /// <summary>Smallest height of a button of one line at 96 DPI. Inputs (text box, drop-down, up-down, slider) and the buttons in
+    /// a row with them take the height a one-line text box has at the UI font instead, so every row shares one baseline.</summary>
     public const int DesktopHeight = 24;
     /// <summary>Space between a label and the control it names, and between controls in a row (96-DPI px).</summary>
     public const int DesktopGap = 8;

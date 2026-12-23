@@ -28,18 +28,20 @@ public sealed partial class LibraryForm
     /// <summary>The tiles of the Systems view (selftest).</summary>
     internal IReadOnlyList<SystemTile> SystemTiles => _tiles;
 
-    /// <summary>The mapper filter applies to NES games only: shown while the NES is the system filtered.</summary>
-    internal bool MapperShown => L.System == (int)ConsoleSystem.Nes;
+    /// <summary>The mapper filter applies to NES games only: shown while the NES is the system filtered, or while every game in
+    /// the library is an NES game.</summary>
+    internal bool MapperShown => L.System == (int)ConsoleSystem.Nes || (L.System < 0 && _tiles.Count > 0 && _tiles.All(t => t.System == ConsoleSystem.Nes));
 
-    /// <summary>The system button's text: the system shown (or all of them) and how many systems the library holds.</summary>
-    internal string SystemsButtonText => "▦ " + (L.System >= 0 ? ConsoleSystems.Name((ConsoleSystem)L.System) : "All systems") + "  " + _tiles.Count + " ▾";
+    /// <summary>The system button's text: the system shown, or All systems; the arrow says it opens a choice.</summary>
+    internal string SystemsButtonText => "▦ " + (L.System >= 0 ? ConsoleSystems.Name((ConsoleSystem)L.System) : "All systems") + " ▾";
 
     /// <summary>The system button at the start of the view tabs, and the tiles for the library's games.</summary>
     void AddSystemsButton(List<RomEntry> all)
     {
         _tiles = LibrarySystems.Tiles(all.Select(e => e.System));
         // a remembered system the folder has no games for any more (or a plugin platform not loaded this run): show all
-        if (IndexLoaded && L.System >= 0 && _tiles.Count > 0 && !_tiles.Any(t => (int)t.System == L.System)) { L.System = -1; _mapper.Visible = false; }
+        if (IndexLoaded && L.System >= 0 && _tiles.Count > 0 && !_tiles.Any(t => (int)t.System == L.System)) L.System = -1;
+        _mapper.Visible = MapperShown;
         var b = new ToolStripButton(SystemsButtonText) { Tag = SystemsViewId, Padding = new Padding(4, 1, 4, 1), ToolTipText = "Ctrl+1: choose the system (a tile per system)", Checked = _systemsPanel.Visible };
         b.Click += (_, _) => ShowSystems();
         _views.Items.Add(b);

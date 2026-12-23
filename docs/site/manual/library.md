@@ -43,12 +43,12 @@ they are not opened again. The status line shows the scan's progress.
 
 - **Search box** ("Search titles  (Ctrl+F)"). Ctrl+F or F3 jump to it; Esc clears it (Esc with an empty box closes the
   window). Typing while the list has the focus goes on editing the search, and Up at the top of the list returns to it.
-- **System**: the button at the start of the view tabs names the system shown ("▦ All systems 3 ▾", "▦ NES 3 ▾": the
-  number is how many systems the folder holds). Click it (or Ctrl+1) to choose one in the [Systems view](#the-systems-view).
+- **System**: the button at the start of the view tabs names the system shown ("▦ All systems ▾", "▦ NES ▾"). Click it (or Ctrl+1) to choose one in the [Systems view](#the-systems-view).
   It is the only system filter: there is no system drop-down next to the search box. Only systems with games in the folder
   are offered; a remembered system the folder no longer has games for goes back to All systems.
 - **Region filter** ("All regions") next to the search box, and the **mapper filter** ("All mappers") while the NES is the
-  system shown (only NES games have mappers; the mapper chosen is kept and applies again when you come back to the NES).
+  system shown, or the folder holds NES games only (only NES games have mappers; the mapper chosen is kept and applies again
+  when you come back to the NES).
 - **Views** (the row of tabs): ★ Favourites, Recent, All (with its count), then each category with its count.
   Ctrl+1 to Ctrl+9 select the first nine views.
 - **Columns**: ★, Title, Version / tags, System, Category, Region, ✓ (verified dump), Mapper, Last played. Click a

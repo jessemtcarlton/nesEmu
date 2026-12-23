@@ -19,9 +19,9 @@ static partial class Theme
     static readonly Dictionary<Font, int> _inputHeights = new();
 
     /// <summary>
-    /// Height of a one-line control at a font: what a one-line text box with a single border is at that font (WinForms sizes it
-    /// from the font), at least <see cref="Tok.DesktopHeight"/> scaled. Drop-downs and sliders are made this height, so a row
-    /// of label, text box, drop-down and button shares one height and one centre line.
+    /// Height of a one-line input at a font: what a one-line text box with a single border is at that font (WinForms sizes it
+    /// from the font and it can't be made taller without its text leaving the centre). Drop-downs, up-downs, sliders and the
+    /// buttons in a row with them are made this height, so the row shares one height and one centre line.
     /// </summary>
     public static int InputHeight(Control c)
     {
@@ -30,8 +30,11 @@ static partial class Theme
             using var tb = new TextBox { Font = c.Font, BorderStyle = BorderStyle.FixedSingle };
             _inputHeights[c.Font] = h = tb.PreferredHeight;
         }
-        return Math.Max(h, c.LogicalToDeviceUnits(Tok.DesktopHeight) - 1);
+        return h;
     }
+
+    /// <summary>Height of a button of one line: the input height, at least <see cref="Tok.DesktopHeight"/> (96-DPI px) scaled.</summary>
+    public static int ButtonHeight(Control c) => Math.Max(InputHeight(c), c.LogicalToDeviceUnits(Tok.DesktopHeight));
 
     // ------------------------------------------------------------------ buttons
     /// <summary>A button (or toggle button): outline Edge at rest, Cyan with the focus, Rim and the panel's fill when disabled.</summary>
@@ -517,7 +520,7 @@ static partial class Theme
     static void FitButton(Button b)
     {
         if (b.Image != null || b.Dock != DockStyle.None || b.AutoSize || (b.Text ?? "").Contains('\n')) return;
-        int h = InputHeight(b);
+        int h = ButtonHeight(b);
         if (b.Height <= h || b.Height > h * 2 + h / 3) return;
         int textW = TextRenderer.MeasureText(b.Text, b.Font).Width + b.LogicalToDeviceUnits(2 * Tok.DesktopPadX);
         if (textW > b.Width) return; // its text wraps onto a second line: it needs the height
@@ -569,8 +572,9 @@ static partial class Theme
         foreach (var b in fields.OfType<Button>().ToList())
         {
             int mid = b.Top + b.Height / 2;
-            var input = fields.FirstOrDefault(f => f is TextBox or ComboBox or UpDownBase && mid >= f.Top && mid < f.Bottom && b.Height == f.Height);
-            if (input != null && b.Top != input.Top) b.Top = input.Top;
+            var input = fields.FirstOrDefault(f => f is TextBox or ComboBox or UpDownBase && mid >= f.Top && mid < f.Bottom
+                && Math.Abs(b.Height - f.Height) <= b.LogicalToDeviceUnits(6) && (b.Image == null || b.Text.Length > 0));
+            if (input != null) b.SetBounds(b.Left, input.Top, b.Width, input.Height);
         }
         foreach (var l in kids.Where(IsLineLabel).ToList())
         {
