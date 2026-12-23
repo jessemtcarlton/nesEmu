@@ -122,7 +122,8 @@ static partial class DocSite
 
     static Tally Count(JsonObject c)
     {
-        var g = Arr(c, "games").Select(x => Str(x, "status")).ToList();
+        // firmware dumps ("[BIOS]" zips) are listed, not counted as games
+        var g = Arr(c, "games").Select(x => Str(x, "status")).Where(s => s != "firmware").ToList();
         return new(g.Count, g.Count(s => s == "ok"), g.Count(s => s == "flagged"), g.Count(s => s == "fails"), g.Count(s => s == "unsupported"));
     }
 

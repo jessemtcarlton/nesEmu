@@ -76,9 +76,9 @@ public sealed class C64 : CbmMachine, IMos6502Bus, IVicIIBus
             Cart = new C64Cartridge(crt);
             return true;
         }
-        if (ext is ".bin" or ".rom" or ".80" && data.Length is 0x2000 or 0x4000)
+        if ((ext is ".bin" or ".rom" or ".80") && C64Cartridge.RawImage(data) is { } image)
         {
-            Cart = C64Cartridge.FromBin(data);
+            Cart = C64Cartridge.FromBin(image);
             return true;
         }
         return false;

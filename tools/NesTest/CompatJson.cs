@@ -23,6 +23,7 @@ static class CompatJson
     {
         "ok" or "boots" => "ok",
         "unsupported" => "unsupported",
+        "firmware" => "firmware",
         "blank-end" or "frozen" or "audio-nan" or "audio-clip" or "boots (blank at the end)" or "static" or "basic-ready" or "no-start" or "memo-pad" => "flagged",
         _ => "fails",
     };

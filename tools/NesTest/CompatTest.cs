@@ -26,7 +26,7 @@ static partial class CompatTest
         double Coverage, int LastChange, int Frames, long Samples, long Nan, long Clips, float Peak, double Secs);
 
     /// <summary>Statuses in report order (worst first).</summary>
-    static readonly string[] Order = ["loadfail", "unsupported", "exception", "jam", "lock", "hang", "basic-error", "blank", "blank-end", "frozen", "audio-nan", "audio-clip", "ok"];
+    static readonly string[] Order = ["loadfail", "unsupported", "exception", "jam", "lock", "hang", "basic-error", "blank", "blank-end", "frozen", "audio-nan", "audio-clip", "ok", "firmware"];
 
     public static int Run(string[] a)
     {
@@ -203,6 +203,9 @@ static partial class CompatTest
         if (RomFiles.IsSega8(sys)) return RunSms(rom, sys, frames, seconds, shots, sw);
         if (RomFiles.IsMegaDriveFamily(sys)) return RunMd(rom, frames, seconds, shots, sw);
         if (RomFiles.IsPcEngineFamily(sys)) return RunPce(rom, frames, seconds, shots, sw);
+        // a "[BIOS]" zip of the Commodore sets is a KERNAL, BASIC or drive ROM: firmware for the machines, not a program to run
+        if (RomFiles.IsCommodore(sys) && Path.GetFileName(rom).StartsWith("[BIOS]", StringComparison.Ordinal))
+            return new Result(rom, sys == ConsoleSystem.Vic20 ? "VIC20" : "C64", "", 0, -1, "firmware", "firmware dump (KERNAL, BASIC or drive ROM), not a program", 0, 0, 0, 0, 0, 0, 0, 0, sw.Elapsed.TotalSeconds);
         if (RomFiles.IsCommodore(sys)) return RunCbm(rom, frames, seconds, shots, sw);
         if (sys == ConsoleSystem.Atari8Bit) return RunA8(rom, frames, seconds, shots, sw);
         if (RomFiles.IsMsx(sys)) return RunMsx(rom, frames, seconds, shots, sw);
