@@ -405,15 +405,26 @@ public static class RomFiles
     public static string PlaylistsDesktopOnly(string playlistName) =>
         $"Playlists open in the desktop app only: {playlistName} names music files next to it, which this app cannot reach.";
 
+    /// <summary>A music playlist: a .m3u whose lines name music files (its lines name files in its folder).</summary>
+    public static bool IsMusicPlaylist(byte[] data, string fileName) =>
+        data.Length <= Music.MusicLimits.MaxPlaylistBytes && Path.GetExtension(fileName).Equals(".m3u", StringComparison.OrdinalIgnoreCase)
+        && Music.MusicPlaylist.IsMusicText(Music.MusicPlaylist.Decode(data));
+
+    /// <summary>The Android load path's refusal of a music playlist (a document has no folder for the files its lines name). Only
+    /// that path calls it; the system of a playlist is <see cref="ConsoleSystem.Music"/>. Remove with the Android playlists job.</summary>
+    public static void RefuseMusicPlaylist(byte[] data, string fileName)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        if (IsMusicPlaylist(data, fileName)) throw new InvalidDataException(PlaylistsDesktopOnly(Path.GetFileName(fileName)));
+    }
+
     /// <summary>The system of an image already in memory (a zip is looked into); <paramref name="fileName"/> gives the extension.
-    /// A music playlist (.m3u of music files) throws <see cref="InvalidDataException"/>: its lines name files in its folder.</summary>
+    /// A music playlist is <see cref="ConsoleSystem.Music"/> (no libretro core plays it: CoreFactory.SystemOf gives null).</summary>
     public static ConsoleSystem Detect(byte[] data, string fileName)
     {
         ArgumentNullException.ThrowIfNull(data);
         if (Music.MusicFormats.IsPlayerName(fileName)) return ConsoleSystem.Music;
-        if (data.Length <= Music.MusicLimits.MaxPlaylistBytes && Path.GetExtension(fileName).Equals(".m3u", StringComparison.OrdinalIgnoreCase)
-            && Music.MusicPlaylist.IsMusicText(Music.MusicPlaylist.Decode(data)))
-            throw new InvalidDataException(PlaylistsDesktopOnly(Path.GetFileName(fileName)));
+        if (IsMusicPlaylist(data, fileName)) return ConsoleSystem.Music;
         if (IsZip(data))
         {
             try { return DetectZip(new MemoryStream(data, false)); }

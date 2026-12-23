@@ -174,7 +174,8 @@ sealed class MusicPlayerView : UserControl
             _artist.Text = s.Artist;
             _info.Text = s.Info;
         }
-        _time.Text = MusicPlaylist.FormatTime((int)s.ElapsedMs) + (s.UnknownLength ? "" : " / " + MusicPlaylist.FormatTime(s.TotalMs));
+        string seeking = s.SeekFraction < 1 ? $"Seeking {(int)(s.SeekFraction * 100)}%   " : "";
+        _time.Text = seeking + MusicPlaylist.FormatTime((int)s.ElapsedMs) + (s.UnknownLength ? "" : " / " + MusicPlaylist.FormatTime(s.TotalMs));
         if (!_seeking && s.TotalMs > 0) _seek.Value = Math.Clamp((int)(s.ElapsedMs * 1000 / s.TotalMs), 0, 1000);
         _play.Text = _host.Paused || s.Stopped ? "▶ Play" : "⏸ Pause";
     }
@@ -310,7 +311,11 @@ sealed class MusicPlayerView : UserControl
                 }
                 done = !cts.IsCancellationRequested;
             }
-            finally { if (!done) File.Delete(path); }
+            finally
+            {
+                // a partly written file goes; a file the system will not let go of stays (the export's error is what the user sees)
+                if (!done) { try { File.Delete(path); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+            }
             if (!done) return "Export cancelled";
             return $"Exported {MusicPlaylist.FormatTime((int)(frames * 1000 / 44100))} to {Path.GetFileName(path)}";
         }).ContinueWith(t => BeginInvokeSafe(() =>

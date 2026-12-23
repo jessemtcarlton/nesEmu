@@ -17,6 +17,21 @@ static partial class MusicTest
         public void Render(Span<float> stereo) { if (FailRender) throw new InvalidOperationException("The faulty engine fails in Render."); stereo.Fill(0.25f); }
     }
 
+    /// <summary>A synthetic engine for a long track: Render fills a constant level and counts the frames, so a 10-minute track costs
+    /// little to render (the seek's lock and worker are what the checks measure).</summary>
+    sealed class RampEngine : IMusicEngine
+    {
+        /// <summary>Frames rendered since the last Start.</summary>
+        public long Frames { get; private set; }
+        public MusicTags Tags { get; } = new() { Format = "RAMP" };
+        public int TrackCount => 1;
+        public int DefaultTrack => 0;
+        public IReadOnlyList<int> PlayOrder => [0];
+        public MusicTrackInfo Track(int track) => new("Ramp", 600_000, 0);
+        public void Start(int track, int sampleRate) => Frames = 0;
+        public void Render(Span<float> stereo) { stereo.Fill(0.1f); Frames += stereo.Length / 2; }
+    }
+
     /// <summary>The player's behaviour around its engines, the file reads, the seeks and the export (MusicPlayer).</summary>
     static void PlayerChecks()
     {
@@ -42,22 +57,111 @@ static partial class MusicTest
         bool started = g.Start(0);
         Check("an engine that throws in Start: refused with its message, the next entry starts", started && g.Index == 1 && g.Entries[0].Error != null);
 
-        // a seek is applied a slice a call: the output is silent until the engine has caught up (SeekSliceMs of audio a call)
+        // a seek runs on a worker, outside the caller's lock: the output is silent until the worker is done, then plays from the target
         var s = new MusicPlayer(MusicEngines.Open) { SampleRate = 48000 };
         s.Entries.Add(new MusicEntry { Path = nsf, Name = "player.nsf", Format = "NSF", Track = 0, LengthMs = 10_000 });
         s.Start(0);
         s.Seek(5000);
         Check("a seek reports its target at once", s.SeekPending && Math.Abs(s.ElapsedMs - 5000) < 1);
         var sbuf = new float[48000 * 2];
-        int calls = 0;
         float silentPeak = 0;
-        while (s.SeekPending && calls < 400)
+        var seekWait = System.Diagnostics.Stopwatch.StartNew();
+        while (s.SeekPending && seekWait.Elapsed.TotalSeconds < 60)
         {
             s.Render(sbuf);
-            calls++;
             if (s.SeekPending) silentPeak = Math.Max(silentPeak, Peak(sbuf));
+            Thread.Sleep(1);
         }
-        Check("a 5 s seek takes 100 calls of 50 ms each, silent until it is done", calls == 100 && silentPeak == 0 && Peak(sbuf) > 0.01f, $"(calls {calls}, silent peak {silentPeak:0.000})");
+        Check("a 5 s seek is silent until its worker is done, then plays from 5 s", !s.SeekPending && silentPeak == 0 && Peak(sbuf) > 0.01f && Math.Abs(s.ElapsedMs - 6000) < 1,
+            $"(elapsed {s.ElapsedMs:0.0} ms, silent peak {silentPeak:0.000})");
+
+        // a 10-minute seek on a synthetic rip: the caller's lock is held for each call only (under 5 ms), and the seek is rendered on its
+        // worker, so the seek call itself returns at once
+        var gate10 = new object();
+        var long10 = new MusicPlayer(_ => new RampEngine()) { SampleRate = 48000 };
+        long10.Entries.Add(new MusicEntry { Path = "long.ramp", Name = "long.ramp", LengthMs = 600_000, FadeMs = 0 });
+        double maxHold = 0;
+        void Held(Action a) { var t = System.Diagnostics.Stopwatch.StartNew(); lock (gate10) a(); maxHold = Math.Max(maxHold, t.Elapsed.TotalMilliseconds); }
+        Held(() => long10.Start(0));
+        var seekClock = System.Diagnostics.Stopwatch.StartNew();
+        Held(() => long10.Seek(599_000));
+        double planMs = seekClock.Elapsed.TotalMilliseconds;
+        var ten = new float[4096 * 2];
+        bool pendingLong = true;
+        while (pendingLong && seekClock.Elapsed.TotalSeconds < 60)
+        {
+            Held(() => { long10.Render(ten); pendingLong = long10.SeekPending; });
+            Thread.Sleep(1);
+        }
+        double seekSeconds = seekClock.Elapsed.TotalSeconds;
+        Check("a 10-minute seek holds the lock under 5 ms a call, plans at once and is done in engine time",
+            !pendingLong && maxHold < 5 && planMs < 5 && Math.Abs(long10.ElapsedMs - 599_000) < 200 && seekSeconds < 60,
+            $"(max hold {maxHold:0.00} ms, planned in {planMs:0.00} ms, done in {seekSeconds:0.00} s, elapsed {long10.ElapsedMs:0} ms)");
+
+        // a newer seek discards the one under way: the older seek's worker is held at its open, the newer seek finishes first, and the
+        // older engine is never the one that plays
+        var gateA = new ManualResetEventSlim(false);
+        int opens = 0;
+        RampEngine? engA = null, engB = null;
+        var older = new MusicPlayer(_ =>
+        {
+            int n = Interlocked.Increment(ref opens);
+            if (n == 1) return new RampEngine();                              // the track that starts
+            if (n == 2) { gateA.Wait(); return engA = new RampEngine(); }      // the older seek's worker, held here
+            return engB = new RampEngine();                                    // the newer seek's worker
+        }) { SampleRate = 48000 };
+        older.Entries.Add(new MusicEntry { Path = "ramp.ramp", Name = "ramp.ramp", LengthMs = 600_000, FadeMs = 0 });
+        older.Start(0);
+        var newerWait = System.Diagnostics.Stopwatch.StartNew();
+        older.Seek(300_000);
+        while (Volatile.Read(ref opens) < 2 && newerWait.Elapsed.TotalSeconds < 10) Thread.Sleep(1);
+        older.Seek(100_000);
+        var nb = new float[4096 * 2];
+        bool pendingNewer = true;
+        while (pendingNewer && newerWait.Elapsed.TotalSeconds < 30) { older.Render(nb); pendingNewer = older.SeekPending; Thread.Sleep(1); }
+        gateA.Set(); // the older worker goes on: its epoch has moved on, so it stops
+        for (int i = 0; i < 50; i++) { older.Render(nb); Thread.Sleep(2); }
+        Check("a newer seek discards the one under way: the older seek's engine never plays",
+            !pendingNewer && ReferenceEquals(older.Engine, engB) && !ReferenceEquals(older.Engine, engA) && engB != null && older.ElapsedMs >= 100_000 && older.ElapsedMs < 105_000,
+            $"(pending {pendingNewer}, elapsed {older.ElapsedMs:0} ms, opened {opens} times)");
+
+        // a file the engine refuses once (InvalidDataException) is kept for its start: the prefetch's failure is what the user's click
+        // forgets, so the click opens the file again and it plays
+        int cReads = 0;
+        var refused = new MusicPlayer(path =>
+        {
+            if (path == "c.ramp" && Interlocked.Increment(ref cReads) == 1) throw new InvalidDataException("The file's header is damaged (first try).");
+            return new RampEngine();
+        }) { SampleRate = 48000 };
+        refused.Entries.Add(new MusicEntry { Path = "a.ramp", Name = "a.ramp", LengthMs = 500, FadeMs = 0 });
+        refused.Entries.Add(new MusicEntry { Path = "c.ramp", Name = "c.ramp", LengthMs = 500, FadeMs = 0 });
+        refused.Start(0);
+        refused.PrefetchNext();
+        var refusedWait = System.Diagnostics.Stopwatch.StartNew();
+        while (refused.PathToOpen(1) != null && refusedWait.Elapsed.TotalSeconds < 10) Thread.Sleep(1); // the refusal is recorded
+        var clickGate = new object();
+        MusicPlayer.RunStepAsync(act => { lock (clickGate) act(refused); }, p => p.NextTarget, p => p.Next()).GetAwaiter().GetResult();
+        Check("a refused file plays when the user clicks it again (the recorded failure is forgotten)", refused.Index == 1 && refused.Entries[1].Error == null && cReads == 2,
+            $"(index {refused.Index}, error {refused.Entries[1].Error}, opened {cReads} times)");
+
+        // a read failure (IOException) is kept for nothing: the prefetch's failed open does not stop the click, which opens the file again
+        int bReads = 0;
+        var flaky = new MusicPlayer(path =>
+        {
+            if (path == "b.ramp" && Interlocked.Increment(ref bReads) == 1) throw new IOException("The file is in use by another program.");
+            return new RampEngine();
+        }) { SampleRate = 48000 };
+        flaky.Entries.Add(new MusicEntry { Path = "a.ramp", Name = "a.ramp", LengthMs = 500, FadeMs = 0 });
+        flaky.Entries.Add(new MusicEntry { Path = "b.ramp", Name = "b.ramp", LengthMs = 500, FadeMs = 0 });
+        flaky.Start(0);
+        flaky.PrefetchNext();
+        var flakyWait = System.Diagnostics.Stopwatch.StartNew();
+        while (Volatile.Read(ref bReads) < 1 && flakyWait.Elapsed.TotalSeconds < 10) Thread.Sleep(1);
+        Thread.Sleep(20); // the failed open returns (it records nothing)
+        var flakyGate = new object();
+        MusicPlayer.RunStepAsync(act => { lock (flakyGate) act(flaky); }, p => p.NextTarget, p => p.Next()).GetAwaiter().GetResult();
+        Check("a file that fails to read once plays on the second attempt (prefetch, then the user's click)", flaky.Index == 1 && flaky.Entries[1].Error == null && bReads == 2,
+            $"(index {flaky.Index}, error {flaky.Entries[1].Error}, opened {bReads} times)");
 
         // a WAV export streams to the file: the sizes are patched in at the end
         var ms = new MemoryStream();

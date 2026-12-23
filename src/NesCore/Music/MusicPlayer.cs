@@ -24,7 +24,11 @@ public sealed class MusicPlayer
     long _pos, _playEnd, _fadeLen;
     long _silent;
     bool _unknownLength;
-    readonly float[] _scratch = new float[4096 * 2];
+    /// <summary>Bumped by every change of the playing track or of its position: a seek's result is for one epoch only.</summary>
+    long _epoch;
+    SeekJob? _seekJob;
+    bool _seekFailed;
+    string? _deferredPath;
 
     /// <param name="open">Opens a music file by its full path (reads, parses; throws <see cref="InvalidDataException"/> for a file
     /// it cannot play).</param>
@@ -104,7 +108,7 @@ public sealed class MusicPlayer
         if (i < 0 || i >= Entries.Count) return;
         Entries.RemoveAt(i);
         Modified = true;
-        if (i == Index) { Index = -1; Stopped = true; }
+        if (i == Index) { Index = -1; Stopped = true; _seekJob = null; _seekTo = -1; Interlocked.Increment(ref _epoch); }
         else if (i < Index) Index--;
         if (_shuffleOn) Reshuffle();
     }
@@ -125,12 +129,14 @@ public sealed class MusicPlayer
     /// <summary>The tracks of a music file as entries (its own play order), with the file's titles.</summary>
     public List<MusicEntry> TracksOf(string path)
     {
-        var engine = EngineFor(path);
+        var engine = EngineFor(path) ?? throw new InvalidOperationException("The file opens off the emulation lock first (RunStepAsync).");
         string code = MusicFormats.CodeOfName(path);
         return engine.PlayOrder.Select(t => new MusicEntry { Path = path, Name = Path.GetFileName(path), Format = code, Track = t }).ToList();
     }
 
-    IMusicEngine EngineFor(string path)
+    /// <summary>The engine of a file: the one open, handed over, or (a start with <see cref="DeferOpens"/> set) null with the path
+    /// kept for <see cref="TakeDeferredPath"/>; otherwise the file is opened here.</summary>
+    IMusicEngine? EngineFor(string path)
     {
         if (_engine != null && string.Equals(_enginePath, path, StringComparison.OrdinalIgnoreCase)) return _engine;
         IMusicEngine? e = null;
@@ -143,14 +149,34 @@ public sealed class MusicPlayer
                 throw new InvalidDataException(f.Message);
             }
         }
-        // not handed over: opened here, under the caller's lock. The hosts open a file first (PathToOpen, OpenAhead) for every
-        // start they make, so this is reached only when the list changed between that and the start.
+        // not handed over: a deferred start leaves the open to its host (off the lock); any other start opens it here, under the
+        // caller's lock. The hosts open a file first (PathToOpen, OpenAhead) for every start they make, so this is reached only when
+        // the list changed between that and the start.
+        if (e == null && DeferOpens) { _deferredPath = path; return null; }
         e ??= _open(path);
         _engine = e; _enginePath = path;
         return e;
     }
 
     // the next file, opened off the emulation thread (OpenAhead) and taken here: a start then does no file I/O under the lock
+    /// <summary>Set by a step that runs off the lock (<see cref="RunStepAsync"/>): a start whose file is not open stops there, with
+    /// the file in <see cref="TakeDeferredPath"/>, instead of opening it under the caller's lock.</summary>
+    public bool DeferOpens { get; set; }
+
+    /// <summary>The file a deferred start needs (null: none); clears it.</summary>
+    public string? TakeDeferredPath() { string? p = _deferredPath; _deferredPath = null; return p; }
+
+    /// <summary>Forgets an entry's recorded failure (its error, and a failed open of its file): a start the user makes tries the file
+    /// again.</summary>
+    public void ForgetFailure(int index)
+    {
+        if (index < 0 || index >= Entries.Count) return;
+        var e = Entries[index];
+        e.Error = null;
+        lock (_prefetchLock)
+            if (_prefetchFailed is { } f && string.Equals(f.Path, e.Path, StringComparison.OrdinalIgnoreCase)) _prefetchFailed = null;
+    }
+
     readonly object _prefetchLock = new();
     (string Path, IMusicEngine Engine)? _prefetched;
     (string Path, string Message)? _prefetchFailed; // the last open that failed: its start refuses the entry with the message
@@ -199,16 +225,20 @@ public sealed class MusicPlayer
     }
 
     /// <summary>Opens a file ahead of its start, on the calling thread (a worker: no lock held) and hands the engine over
-    /// (<see cref="Prefetch"/>). A failure is kept for the start, which refuses the entry with its message. Thread-safe.</summary>
+    /// (<see cref="Prefetch"/>). A file the engine refuses (<see cref="InvalidDataException"/>) is kept for the start, which refuses
+    /// the entry with its message. A read failure is kept for nothing: the next start reads the file again. Thread-safe.</summary>
     public void OpenAhead(string path)
     {
         ArgumentNullException.ThrowIfNull(path);
-        try { Prefetch(path, _open(path)); }
-        catch (Exception ex) when (ex is not OutOfMemoryException)
+        IMusicEngine engine;
+        try { engine = _open(path); }
+        catch (InvalidDataException ex)
         {
-            // the same rule as a start's: an engine's failure is the entry's error, not the host's
             lock (_prefetchLock) _prefetchFailed = (path, ex.Message);
+            return;
         }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { return; }
+        Prefetch(path, engine);
     }
 
     /// <summary>Hands over an engine opened for <paramref name="path"/> ahead of time. Thread-safe (the only member that is): called
@@ -220,12 +250,12 @@ public sealed class MusicPlayer
         lock (_prefetchLock) _prefetched = (path, engine);
     }
 
-    /// <summary>Runs a transport step (<see cref="Start"/>, <see cref="Next"/>, <see cref="Previous"/>) with its file opened first, on a
-    /// worker and outside the lock. <paramref name="withLock"/> runs an action on the player under the host's emulation lock;
-    /// <paramref name="target"/> gives the entry the step starts and <paramref name="step"/> does the step, both under that lock. The
-    /// file is opened between the two lock sections, so the step reads nothing from disk under the lock (the rare step that still
-    /// needs a file, because the list changed meanwhile, opens it under the lock, as a gapless switch does). Call it from the host's
-    /// UI or input thread; the task completes when the step has run.</summary>
+    /// <summary>Runs a transport step (<see cref="Start"/>, <see cref="Next"/>, <see cref="Previous"/>) with the file it starts opened
+    /// first, on a worker and outside the lock. <paramref name="withLock"/> runs an action on the player under the host's emulation
+    /// lock; <paramref name="target"/> gives the entry the step starts and <paramref name="step"/> does the step, both under that lock.
+    /// The user's first try at the entry forgets its recorded failure. The step reads no file under the lock: when the file it needs is
+    /// not open, the step stops there (<see cref="DeferOpens"/>), the file opens on the worker, and the step runs again. Call it from the
+    /// host's UI or input thread; the task completes when the step has run.</summary>
     public static async Task RunStepAsync(Action<Action<MusicPlayer>> withLock, Func<MusicPlayer, int> target, Action<MusicPlayer> step)
     {
         ArgumentNullException.ThrowIfNull(withLock);
@@ -235,11 +265,17 @@ public sealed class MusicPlayer
         for (int attempt = 0; ; attempt++)
         {
             string? path = null;
+            bool opening = attempt < 4; // bounded: after a few rounds the step opens the file under the lock, as a gapless switch does
             withLock(p =>
             {
                 player = p;
-                path = attempt < 4 ? p.PathToOpen(target(p)) : null; // bounded: after a few rounds the step runs as it is
-                if (path == null) step(p);
+                if (attempt == 0) p.ForgetFailure(target(p));
+                path = opening ? p.PathToOpen(target(p)) : null;
+                if (path != null) return;
+                p.DeferOpens = opening;
+                try { step(p); }
+                finally { p.DeferOpens = false; }
+                path = p.TakeDeferredPath();
             });
             if (path == null || player == null) return;
             string file = path;
@@ -261,7 +297,7 @@ public sealed class MusicPlayer
         string info = tags == null ? "" : $"{tags.Format} · {NesCore.Systems.ConsoleSystems.Name(tags.System)} · {tags.Chips}"
             + (tags.Copyright.Length > 0 ? " · " + tags.Copyright : "") + (tags.Ripper.Length > 0 ? " · ripped by " + tags.Ripper : "");
         return new MusicSnapshot(count, index, e == null ? "Music player" : TitleOf(e), artist, info, ElapsedMs, TotalMs, _unknownLength,
-            Stopped, Shuffle, Repeat);
+            Stopped, Shuffle, Repeat, SeekProgress);
     }
 
     /// <summary>The title shown for an entry: the list's, else the file's (when it is the open file), else "file #n".</summary>
@@ -286,11 +322,13 @@ public sealed class MusicPlayer
     /// cannot play gets its <see cref="MusicEntry.Error"/> and the next playable one starts instead; false when none can.</summary>
     public bool Start(int index)
     {
+        _deferredPath = null;
         for (int tries = 0; tries <= Entries.Count && Entries.Count > 0; tries++)
         {
             index = (index % Entries.Count + Entries.Count) % Entries.Count;
             var e = Entries[index];
             if (e.Error == null && TryStart(index)) return true;
+            if (_deferredPath != null) return false; // the file this entry needs opens off the lock first (RunStepAsync): not an error
             index = NextIndex(index, wrap: true);
             if (index < 0) break;
         }
@@ -302,7 +340,9 @@ public sealed class MusicPlayer
     bool TryStart(int index)
     {
         var e = Entries[index];
-        IMusicEngine engine;
+        Interlocked.Increment(ref _epoch); // the playing track changes: a seek under way is for the track before
+        _seekJob = null; _seekTo = -1;
+        IMusicEngine? engine;
         try { engine = EngineFor(e.Path); }
         catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException or NotSupportedException)
         {
@@ -310,6 +350,7 @@ public sealed class MusicPlayer
             _engine = null; _enginePath = null;
             return false;
         }
+        if (engine == null) return false; // deferred: the file is in _deferredPath, nothing read here
         if (e.Track < 0)
         {
             // a whole file: its tracks take the entry's place
@@ -425,10 +466,12 @@ public sealed class MusicPlayer
         float peakL = 0, peakR = 0;
         int frames = stereo.Length / 2, done = 0;
         int guard = 0;
+        CompleteSeek();
+        if (_seekJob != null) { stereo.Clear(); PeakLeft = 0; PeakRight = 0; return; } // a seek runs on its worker: silence until it is done
         while (done < frames)
         {
-            bool failed = _seekTo >= 0 && !CatchUp(); // a seek's silent catch-up; false when the engine threw: the track ends
-            if (!failed && _seekTo >= 0) { stereo[(done * 2)..].Clear(); break; } // still catching up: silence for the rest of the call
+            bool failed = _seekFailed; // a seek that failed ends the track here, as a failed Render does
+            _seekFailed = false;
             if (!failed && (Stopped || TrackFinished || _engine == null || Index < 0))
             {
                 stereo[(done * 2)..].Clear();
@@ -483,60 +526,96 @@ public sealed class MusicPlayer
         PeakLeft = peakL; PeakRight = peakR;
     }
 
-    /// <summary>Moves the current track to <paramref name="ms"/>: restarts it when the target is behind, then plays silently up to
-    /// the target (the engines keep no snapshots; seeking far ahead in a slow engine takes a moment).</summary>
+    /// <summary>Moves the current track to <paramref name="ms"/>. The track is started again on a worker, outside the caller's lock, and
+    /// rendered silently to the target there: a NSF or GBS engine renders about as fast as its audio plays back (a 10-minute seek takes
+    /// about a minute), so the output is silent until the seek is done and <see cref="SeekProgress"/> tells how far it is. This call only
+    /// plans the seek: no file read, no rendering. A newer seek, or a track change, discards a seek under way.</summary>
     public void Seek(double ms)
     {
-        if (_engine == null || Current is not { } e) return;
+        if (_engine == null || _enginePath == null || Current is not { } e) return;
         long target = (long)(Math.Clamp(ms, 0, Math.Max(0, TotalMs - 1)) * SampleRate / 1000);
-        if (target < _pos)
-        {
-            try { _engine.Start(e.Track, SampleRate); }
-            catch (Exception ex) when (ex is not OutOfMemoryException)
-            {
-                e.Error = ex.Message; _engine = null; _enginePath = null; _seekTo = -1;
-                Stopped = true;
-                return;
-            }
-            _pos = 0;
-        }
-        _seekTo = target; // the catch-up runs in Render, a slice a call (SeekSliceMs), not here under the caller's lock
+        var job = new SeekJob { Path = _enginePath, Track = e.Track, SampleRate = SampleRate, Target = target, Epoch = Interlocked.Increment(ref _epoch) };
+        _seekJob = job;
+        _seekTo = target; // ElapsedMs reports the target while the seek runs
         _silent = 0;
         TrackFinished = Stopped = false;
+        Task.Run(() => RunSeekJob(job));
     }
-
-    /// <summary>Most audio a seek renders silently in one <see cref="Render"/> call (50 ms): a seek is caught up a slice a frame, so
-    /// no call holds the emulation lock for long (a second of audio took 214 ms of it in the slow engines).</summary>
-    public const int SeekSliceMs = 50;
 
     /// <summary>A seek is under way: the output is silent until the engine has caught up to the target.</summary>
     public bool SeekPending => _seekTo >= 0;
 
+    /// <summary>How far the seek under way has got, 0..1 (1 when none runs). Reads the worker's count, so a view may read it under the
+    /// caller's lock.</summary>
+    public double SeekProgress => _seekJob is { } j && j.Target > 0 ? Math.Min(1.0, Volatile.Read(ref j.Done) / (double)j.Target) : 1.0;
+
     long _seekTo = -1;
 
-    /// <summary>Renders the seek's catch-up silently, at most <see cref="SeekSliceMs"/> of audio. True while the catch-up goes on;
-    /// false when the engine threw (the entry gets its error, and the caller ends the track).</summary>
-    bool CatchUp()
+    /// <summary>One seek: an engine of the track, started and rendered silently to <see cref="Target"/> on a worker. The worker writes its
+    /// results and then sets <see cref="Finished"/>; the emulation thread takes them in <see cref="Render"/>.</summary>
+    sealed class SeekJob
     {
-        if (_engine == null) { _seekTo = -1; return true; }
-        long budget = (long)SeekSliceMs * SampleRate / 1000;
+        public required string Path { get; init; }
+        public required int Track { get; init; }
+        public required int SampleRate { get; init; }
+        public required long Target { get; init; }
+        /// <summary>The player's epoch when the seek was planned: a track change or a newer seek moves it on.</summary>
+        public required long Epoch { get; init; }
+        /// <summary>Samples rendered so far (the worker's count).</summary>
+        public long Done;
+        public volatile bool Finished;
+        public IMusicEngine? Engine;
+        public string? Error;
+    }
+
+    /// <summary>The worker's part of a seek: it opens its own engine (not the one playing) and renders that silently to the target. It
+    /// stops early when the epoch has moved on. It reads no mutable state of the player but the epoch, so it runs off the lock.</summary>
+    void RunSeekJob(SeekJob job)
+    {
+        IMusicEngine? engine = null;
+        string? error = null;
         try
         {
-            while (_pos < _seekTo && budget > 0)
+            engine = _open(job.Path);
+            engine.Start(job.Track, job.SampleRate);
+            var buf = new float[4096 * 2];
+            long pos = 0;
+            while (pos < job.Target && Volatile.Read(ref _epoch) == job.Epoch)
             {
-                int n = (int)Math.Min(Math.Min(_scratch.Length / 2, _seekTo - _pos), budget);
-                _engine.Render(_scratch.AsSpan(0, n * 2));
-                _pos += n; budget -= n;
+                int n = (int)Math.Min(buf.Length / 2, job.Target - pos);
+                engine.Render(buf.AsSpan(0, n * 2));
+                pos += n;
+                Volatile.Write(ref job.Done, pos);
             }
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
-            Entries[Index].Error = ex.Message;
-            _engine = null; _enginePath = null; _seekTo = -1;
-            return false;
+            error = ex.Message;
+            engine = null;
         }
-        if (_pos >= _seekTo) _seekTo = -1;
-        return true;
+        job.Engine = engine;
+        job.Error = error;
+        job.Finished = true;
+    }
+
+    /// <summary>Takes a finished seek (under the caller's lock, no I/O): its engine becomes the track's, at its target. A seek that a
+    /// track change or a newer seek overtook is dropped.</summary>
+    void CompleteSeek()
+    {
+        var job = _seekJob;
+        if (job == null || !job.Finished) return;
+        _seekJob = null;
+        if (job.Epoch != Volatile.Read(ref _epoch)) { _seekTo = -1; return; }
+        if (job.Error != null)
+        {
+            if (Index >= 0 && Index < Entries.Count) Entries[Index].Error = job.Error;
+            _engine = null; _enginePath = null; _seekTo = -1;
+            _seekFailed = true; // Render ends the track with the error, as a failed start does
+            return;
+        }
+        if (job.Engine == null) { _seekTo = -1; return; }
+        _engine = job.Engine; _enginePath = job.Path;
+        _pos = job.Target; _seekTo = -1; _silent = 0;
     }
 
     /// <summary>Renders one entry offline (a WAV export): interleaved stereo until its end (time + fade, or silence), at most

@@ -174,8 +174,18 @@ public sealed class MusicConsole : ICartridgeCore
         int ms = BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(12));
         if (index < 0 || index >= Player.Entries.Count || Player.Entries[index].Track != track || ms < 0)
             throw new InvalidDataException("The state is of another playlist.");
-        if (Player.Index != index) Player.Start(index);
-        Player.Seek(ms);
+        if (Player.Index != index)
+        {
+            // no file is read under the emulation lock: a track whose file is not open yet is refused here (the host opens the file
+            // off the lock, as MusicPlayer.RunStepAsync does for the user's starts, and loads the state again)
+            Player.DeferOpens = true;
+            try { Player.Start(index); }
+            finally { Player.DeferOpens = false; }
+            if (Player.TakeDeferredPath() is { } need)
+                throw new InvalidDataException($"The state's track is not open yet: {Path.GetFileName(need)} opens off the emulation lock. Open it first, then load the state.");
+            if (Player.Index != index) throw new InvalidDataException("The state's track cannot be played.");
+        }
+        Player.Seek(ms); // planned here, run on a worker: the state's position is reached without holding the lock
         ClearAudio();
     }
 

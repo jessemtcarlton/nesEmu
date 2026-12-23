@@ -185,6 +185,12 @@ static partial class MusicTest
                 var parsed = MusicPlaylist.Parse("jct/x.nsf::NSF,1\n", dir);
                 Check("a list line through a junction keeps an error", parsed.Count == 1 && parsed[0].Error != null && parsed[0].Path.Length == 0);
             }
+            // on Android (MusicConsole.LoadData: a document, no folder to read libraries from) a set that names libraries is refused with
+            // the desktop message, before any file is read
+            string androidMsg = "";
+            try { new MusicCore.MusicConsole().LoadData(TestPsf(0x08000000, TestGbaRom(1792), "_lib=lib/x.gsflib\n"), "set.minigsf"); }
+            catch (InvalidDataException e) { androidMsg = e.Message; }
+            Check("GSF on Android: a set that names libraries needs the desktop app (no library is read)", androidMsg.Contains("needs the desktop app", StringComparison.Ordinal), androidMsg);
             // a file symbolic link (needs the privilege: skipped when it is missing)
             string fileLink = Path.Combine(dir, "linked.nsf");
             bool linked = false;
@@ -279,10 +285,10 @@ static partial class MusicTest
         p2.Render(through); // 0-1 s
         p2.Render(through); // 1-2 s
         p2.Seek(1000);
-        // the catch-up runs a slice a call (SeekSliceMs): a one-frame buffer drives it, and the call that finishes it also renders the
-        // frame at the target, so the audio after the seek starts one frame later than the 1 s mark
+        // the seek runs on its worker: the output is silent until it is done, and the call that applies it renders the frame at the
+        // target, so the audio after the seek starts one frame later than the 1 s mark
         var one = new float[2];
-        for (int i = 0; p2.SeekPending && i < 1000; i++) p2.Render(one);
+        for (int i = 0; p2.SeekPending && i < 100000; i++) { p2.Render(one); Thread.Sleep(1); }
         var seeked = new float[48000 * 2];
         p2.Render(seeked);
         bool same = Hash(seeked.AsSpan(0, 2 * 47999)) == Hash(through.AsSpan(2, 2 * 47999));

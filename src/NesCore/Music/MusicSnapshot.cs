@@ -7,4 +7,4 @@ namespace NesCore.Music;
 /// removes and inserts entries), so a view takes this under the host's lock and sets its controls after it.
 /// </summary>
 public readonly record struct MusicSnapshot(int Count, int Index, string Title, string Artist, string Info, double ElapsedMs,
-    int TotalMs, bool UnknownLength, bool Stopped, bool Shuffle, NsfRepeat Repeat);
+    int TotalMs, bool UnknownLength, bool Stopped, bool Shuffle, NsfRepeat Repeat, double SeekFraction = 1);

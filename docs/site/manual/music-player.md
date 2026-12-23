@@ -39,7 +39,11 @@ listed under Music as their own entries (desktop).
   optional `.fff`; empty: the file's own value, or the player's default).
 - **Open list...** opens another playlist; **Save list...** saves this one (see "Path rules": save it in the music's folder).
 - **Export WAV...** renders the playing track (with its length and fade) to a WAV file; click again to cancel.
-- The seek bar moves within the track; the transport has previous (back to the track's start after 3 s), play / pause, next,
+- The seek bar moves within the track. A seek plays the track again from its start up to the point, in the background: the
+  time shows "Seeking NN%" while it runs, and the output is silent until it is done. A long NSF or GBS seek takes a while: those
+  engines render about 8.5 times (NSF) and 10.5 times (GBS) faster than real time on the development machine (unverified on other
+  machines), so a 10-minute seek takes about 70 s (NSF) or 57 s (GBS). Another seek or a new track replaces a seek under way.
+- The transport has previous (back to the track's start after 3 s), play / pause, next,
   **Shuffle** (a new order each time it is turned on; the playing entry stays first) and the repeat mode (play the list once,
   repeat the list, repeat the track).
 - Tracks follow each other without a gap. A track with no known length plays 2:30 and fades for 8 s, and ends early after
@@ -107,5 +111,8 @@ programs are refused. The Commodore 64 core itself (File > Open ROM... a `.prg`)
 
 Music files are read only up to 32 MB (a VGZ or a GSF program inflates to at most 32 MB), playlists up to 1 MB and 10000
 entries, 256 tracks a file, 2 hours a track. A damaged file is refused with a message and does not stop the rest of a list.
+A file that cannot be read (a read error, a file in use) is not kept as refused: starting it again tries it again. A list entry
+that cannot play is shown with its reason and skipped; a saved position (the state) of a track whose file is not open yet is
+refused with a message, so open the track first and load the state again.
 
 Next: [Troubleshooting](troubleshooting.md)

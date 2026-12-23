@@ -1,4 +1,5 @@
 using System.Text;
+using NesCore.Music;
 
 namespace NesEmu;
 
@@ -41,12 +42,12 @@ static partial class Program
             Check(host.MusicActive && view.Visible && !form.GameView.Visible, "music player view replaces the game picture");
             Check(view.TitleText == "Low tone" && view.RowCount == (haveNsf ? 3 : 2), $"list and title (\"{view.TitleText}\", {view.RowCount} rows)");
             Check(host.Music.Player.ElapsedMs > 300, $"the first entry plays ({host.Music.Player.ElapsedMs:0} ms)");
-            host.WithMusic(p => p.Next());
+            MusicPlayer.RunStepAsync(host.WithMusic, p => p.NextTarget, p => p.Next()).GetAwaiter().GetResult();
             Pump(300);
             Check(host.Music.Player.Index == 1 && host.Music.Player.ElapsedMs > 50, $"next entry plays (index {host.Music.Player.Index})");
             if (haveNsf)
             {
-                host.WithMusic(p => p.Next());
+                MusicPlayer.RunStepAsync(host.WithMusic, p => p.NextTarget, p => p.Next()).GetAwaiter().GetResult();
                 Pump(300);
                 Check(host.Music.Player.Index == 2 && host.Music.Player.Engine?.Tags.Format.StartsWith("NSF", StringComparison.Ordinal) == true, "an NSF track in the list plays on the music player");
             }

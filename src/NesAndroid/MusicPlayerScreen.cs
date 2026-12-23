@@ -141,7 +141,8 @@ public sealed class MusicPlayerScreen : LinearLayout
             _artist.Text = s.Artist;
             _info.Text = s.Info;
         }
-        _time.Text = MusicPlaylist.FormatTime((int)s.ElapsedMs) + (s.UnknownLength ? "" : " / " + MusicPlaylist.FormatTime(s.TotalMs));
+        string seeking = s.SeekFraction < 1 ? $"Seeking {(int)(s.SeekFraction * 100)}%   " : "";
+        _time.Text = seeking + MusicPlaylist.FormatTime((int)s.ElapsedMs) + (s.UnknownLength ? "" : " / " + MusicPlaylist.FormatTime(s.TotalMs));
         if (!_dragging && s.TotalMs > 0) _seek.Progress = Math.Clamp((int)(s.ElapsedMs * 1000 / s.TotalMs), 0, 1000);
         _play.Text = playing ? "⏸" : "▶";
         _shuffle.Text = s.Shuffle ? "Shuffle: on" : "Shuffle: off";

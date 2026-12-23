@@ -170,6 +170,51 @@ static partial class MusicTest
         dacWatch.Stop();
         Check("VGM: eight DAC streams at FFFFFFFFh render a second well under a second", dacWatch.ElapsedMilliseconds < 500, $"({dacWatch.ElapsedMilliseconds} ms)");
 
+        // a DAC stream (90h-93h) at 22,050 Hz, step 1, over a 32-byte block sounds as the same bytes written by E0h and 8nh (a write
+        // every two samples, the first on the stream's first step): the stream's steps are checked against the commands they stand for
+        byte[] block = Enumerable.Range(0, 32).Select(i => (byte)(0x80 + i * 3)).ToArray();
+        void Block(List<byte> d) { d.AddRange([0x67, 0x66, 0x00, 0x20, 0x00, 0x00, 0x00]); d.AddRange(block); }
+        byte[] streamLog = TestVgm(d =>
+        {
+            d.AddRange([0x52, 0x2B, 0x80]);                                                  // YM2612 DAC on
+            Block(d);
+            d.AddRange([0x90, 0x00, 0x02, 0x00, 0x2A]);                                      // stream 0: YM2612 register 2Ah
+            d.AddRange([0x92, 0x00, 0x22, 0x56, 0x00, 0x00]);                                // 22,050 Hz
+            d.AddRange([0x91, 0x00, 0x00, 0x01, 0x00]);                                      // step 1, from 0
+            d.AddRange([0x93, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x20, 0x00, 0x00, 0x00]); // the block, 32 bytes, once
+            Wait(d, 2000);
+        }, [(0x2C, 7670453)]);
+        byte[] seekLog = TestVgm(d =>
+        {
+            d.AddRange([0x52, 0x2B, 0x80]);
+            Block(d);
+            d.AddRange([0xE0, 0x00, 0x00, 0x00, 0x00, 0x70]);                                // from 0; the first write on the first sample
+            for (int i = 0; i < 31; i++) d.Add(0x82);                                        // write, wait 2
+            d.Add(0x80);                                                                     // the last write
+            Wait(d, 2000);
+        }, [(0x2C, 7670453)]);
+        var streamAudio = Play(MusicEngines.Open(streamLog, "stream.vgm"), 0, 1000);
+        var seekAudio = Play(MusicEngines.Open(seekLog, "seek.vgm"), 0, 1000);
+        float streamDiff = 0;
+        for (int i = 0; i < streamAudio.Length; i++) streamDiff = Math.Max(streamDiff, Math.Abs(streamAudio[i] - seekAudio[i]));
+        Check("VGM: a 22,050 Hz step-1 DAC stream sounds as the same bytes written by E0h and 8nh", streamDiff == 0 && Peak(streamAudio) > 0.001f,
+            $"(largest difference {streamDiff}, peak {Peak(streamAudio):0.0000})");
+
+        // a DAC stream at 2 MHz advances as one at 1 MHz: the engine holds a stream to its ceiling (1 MHz), so both sound the same
+        byte[] Dac(uint hz) => TestVgm(d =>
+        {
+            d.AddRange([0x52, 0x2B, 0x80]);
+            Block(d);
+            d.AddRange([0x90, 0x00, 0x02, 0x00, 0x2A]);
+            d.Add(0x92); d.Add(0x00); d.AddRange(BitConverter.GetBytes(hz));
+            d.AddRange([0x91, 0x00, 0x00, 0x01, 0x00]);
+            d.AddRange([0x93, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00]); // from 0, forever
+            Wait(d, 2000);
+        }, [(0x2C, 7670453)]);
+        var fastDac = Play(MusicEngines.Open(Dac(2_000_000), "fast.vgm"), 0, 1000);
+        var cappedDac = Play(MusicEngines.Open(Dac(1_000_000), "capped.vgm"), 0, 1000);
+        Check("VGM: a DAC stream at 2 MHz advances as one at 1 MHz (the ceiling)", fastDac.AsSpan().SequenceEqual(cappedDac) && Peak(cappedDac) > 0.001f);
+
         HostileSamples.Add(("VGM", raw, ".vgm"));
         HostileSamples.Add(("VGM FM", fm, ".vgm"));
         HostileSamples.Add(("VGZ", Gzip(raw), ".vgz"));
