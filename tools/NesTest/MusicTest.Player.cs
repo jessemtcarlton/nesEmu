@@ -359,6 +359,101 @@ static partial class MusicTest
             rwOpens == 1 && rwCore.StateFileToOpen(at2) == null && Math.Abs(rw.ElapsedMs - 2000) < 1,
             $"(opened {rwOpens} times, elapsed {rw.ElapsedMs:0} ms)");
 
+        // M1: a state load after a forward seek has finished (a paused host never took it in Render): the seek's engine is taken back, the
+        // state's file opens off the lock, and the state plays at its saved time with audio
+        int m1Opens = 0;
+        var m1p = new MusicPlayer(path => { Interlocked.Increment(ref m1Opens); return MusicEngines.Open(path); }) { SampleRate = 48000 };
+        m1p.Entries.AddRange([
+            new MusicEntry { Path = nsf, Name = "player.nsf", Format = "NSF" }, new MusicEntry { Path = nsf2, Name = "player2.nsf", Format = "NSF" },
+            new MusicEntry { Path = nsf, Name = "player.nsf", Format = "NSF" }, new MusicEntry { Path = nsf2, Name = "player2.nsf", Format = "NSF" },
+        ]);
+        var m1 = new MusicCore.MusicConsole();
+        m1.Use(m1p);
+        m1p.Start(0);     // a whole file: its first track
+        m1p.Seek(60_000); // planned; no Render (the host is paused)
+        var m1Wait = System.Diagnostics.Stopwatch.StartNew();
+        while (m1p.SeekProgress < 1 && m1Wait.Elapsed.TotalSeconds < 60) Thread.Sleep(5);
+        Thread.Sleep(100); // the worker has stopped (its last block is in)
+        string m1Error = "";
+        try { LoadLikeHost(m1, State(3, 0, 2000), new object()); }
+        catch (InvalidDataException e) { m1Error = e.Message; }
+        DrainSeek(m1p);
+        int m1Index = m1p.Index;
+        double m1Elapsed = m1p.ElapsedMs;
+        var m1Buf = new float[4096 * 2];
+        m1p.Render(m1Buf);
+        Check("a state load after a finished forward seek: the engine is taken back, the state's file opens off the lock, and it plays at its time with audio",
+            m1Error.Length == 0 && m1Index == 3 && Math.Abs(m1Elapsed - 2000) < 1 && Peak(m1Buf) > 0.01f,
+            $"(index {m1Index}, elapsed {m1Elapsed:0} ms, peak {Peak(m1Buf):0.000}, error \"{m1Error}\", opened {m1Opens} times)");
+
+        // M3.1: a file whose read fails once while it is prefetched is not kept: the next track opens it again and plays with no error
+        int bReads2 = 0;
+        var rdp = new MusicPlayer(path =>
+        {
+            if (path == "b.ramp" && Interlocked.Increment(ref bReads2) == 1) throw new IOException("The file is in use by another program.");
+            return new RampEngine();
+        }) { SampleRate = 48000 };
+        rdp.Entries.Add(new MusicEntry { Path = "a.ramp", Name = "a.ramp", LengthMs = 300, FadeMs = 0 });
+        rdp.Entries.Add(new MusicEntry { Path = "b.ramp", Name = "b.ramp", LengthMs = 300, FadeMs = 0 });
+        rdp.Start(0);
+        rdp.PrefetchNext();
+        var rdWait = System.Diagnostics.Stopwatch.StartNew();
+        while (Volatile.Read(ref bReads2) < 1 && rdWait.Elapsed.TotalSeconds < 10) Thread.Sleep(1);
+        Thread.Sleep(100);
+        var rdBuf = new float[4096 * 2];
+        while (rdp.Index == 0 && rdWait.Elapsed.TotalSeconds < 20) rdp.Render(rdBuf);
+        Check("a read that fails once while prefetching is not kept: the next track opens the file again and plays with no error",
+            rdp.Index == 1 && rdp.Entries[1].Error == null && bReads2 == 2,
+            $"(index {rdp.Index}, error \"{rdp.Entries[1].Error}\", opened b {bReads2} times)");
+
+        // S1: a seek during a forward seek raises its target: the engine renders on to 9:05 once, with no restart from 0
+        int raiseOpens = 0;
+        RampEngine? raiseEng = null;
+        var raise = new MusicPlayer(_ => { Interlocked.Increment(ref raiseOpens); return raiseEng = new RampEngine(); }) { SampleRate = 48000 };
+        raise.Entries.Add(new MusicEntry { Path = "raise.ramp", Name = "raise.ramp", Track = 0, LengthMs = 600_000, FadeMs = 0 });
+        raise.Start(0);
+        raise.Seek(540_000);
+        raise.Seek(545_000);
+        DrainSeek(raise);
+        Check("a seek during a forward seek raises its target: one engine renders to 9:05, no restart",
+            raiseOpens == 1 && raiseEng!.Frames == 545_000L * 48 && Math.Abs(raise.ElapsedMs - 545_000) < 1,
+            $"(opened {raiseOpens} times, rendered {raiseEng?.Frames} frames, elapsed {raise.ElapsedMs:0} ms)");
+
+        // S2: a list replaced by another stops the seek under way: its worker does not render on to the end
+        RampEngine? cEng = null;
+        var cOld = new MusicPlayer(_ => cEng = new RampEngine()) { SampleRate = 48000 };
+        cOld.Entries.Add(new MusicEntry { Path = "old.ramp", Name = "old.ramp", Track = 0, LengthMs = 600_000, FadeMs = 0 });
+        var cConsole = new MusicCore.MusicConsole();
+        cConsole.Use(cOld);
+        cOld.Start(0);
+        cOld.Seek(590_000);
+        Thread.Sleep(300);
+        cConsole.Use(new MusicPlayer(MusicEngines.Open) { SampleRate = 48000 });
+        long cAtReplace = cEng!.Frames;
+        Thread.Sleep(300);
+        long cLater = cEng.Frames;
+        Check("a replaced list stops its seek under way: the worker renders no more after the replacement",
+            cLater - cAtReplace < 8192 && cAtReplace < 28_320_000L,
+            $"(frames at replacement {cAtReplace}, 300 ms later {cLater})");
+
+        // S3: a file that will not open in the step's tries refuses its entry; no open is made under the caller's lock
+        int stuckOpens = 0, stuckLocked = 0;
+        var stuckGate = new object();
+        var stuck = new MusicPlayer(path =>
+        {
+            if (path != "stuck.ramp") return new RampEngine();
+            Interlocked.Increment(ref stuckOpens);
+            if (Monitor.IsEntered(stuckGate)) Interlocked.Increment(ref stuckLocked);
+            throw new IOException("The file is in use by another program.");
+        }) { SampleRate = 48000 };
+        stuck.Entries.Add(new MusicEntry { Path = "ok.ramp", Name = "ok.ramp", Track = 0, LengthMs = 300, FadeMs = 0 });
+        stuck.Entries.Add(new MusicEntry { Path = "stuck.ramp", Name = "stuck.ramp", Track = 0, LengthMs = 300, FadeMs = 0 });
+        stuck.Start(0);
+        MusicPlayer.RunStepAsync(act => { lock (stuckGate) act(stuck); }, _ => 1, p => p.Start(1)).GetAwaiter().GetResult();
+        Check("a file that will not open in a step's tries refuses its entry: four opens off the lock, none under it, then the entry is refused",
+            stuckLocked == 0 && stuckOpens == 4 && stuck.Entries[1].Error != null && stuck.Index == 0,
+            $"(opened {stuckOpens} times, under the lock {stuckLocked}, error \"{stuck.Entries[1].Error}\", index {stuck.Index})");
+
         SnapshotStress(nsf);
     }
 
@@ -377,26 +472,28 @@ static partial class MusicTest
         var errors = new List<string>();
         int switches = 0, polls = 0, torn = 0;
         var clock = System.Diagnostics.Stopwatch.StartNew();
-        var pollsDone = new System.Threading.ManualResetEventSlim(false);
+        var renderDone = new System.Threading.ManualResetEventSlim(false);
         var render = new System.Threading.Thread(() =>
         {
             var buf = new float[960];
             try
             {
-                // switches for as long as the poller polls (a fixed count of polls, not a time: the count does not depend on the machine)
-                while (!pollsDone.IsSet && clock.ElapsedMilliseconds < 10_000)
+                // a fixed number of switches (not a time: the count does not depend on the machine), while the poller polls
+                for (int i = 0; i < 200 && clock.ElapsedMilliseconds < 10_000; i++)
                 {
                     lock (gate) { p.Next(); p.Render(buf); }
                     switches++;
                 }
             }
             catch (Exception ex) { lock (errors) errors.Add("render: " + ex.GetType().Name + ": " + ex.Message); }
+            finally { renderDone.Set(); }
         });
         var poll = new System.Threading.Thread(() =>
         {
             try
             {
-                while (polls < 500 && clock.ElapsedMilliseconds < 10_000)
+                // at least 100 polls, then until the switches are done (or 5000 polls, or 10 s)
+                while (clock.ElapsedMilliseconds < 10_000 && (polls < 100 || (!renderDone.IsSet && polls < 5000)))
                 {
                     MusicSnapshot s;
                     lock (gate) s = p.Snapshot();
@@ -405,12 +502,11 @@ static partial class MusicTest
                 }
             }
             catch (Exception ex) { lock (errors) errors.Add("poll: " + ex.GetType().Name + ": " + ex.Message); }
-            finally { pollsDone.Set(); }
         });
         render.Start(); poll.Start();
         render.Join(); poll.Join();
-        Check("the views' snapshot under the lock: 500 polls against the switches, no exception, no torn row",
-            errors.Count == 0 && torn == 0 && switches > 50 && polls >= 100,
+        Check("the views' snapshot under the lock: 200 switches against the polls, no exception, no torn row",
+            errors.Count == 0 && torn == 0 && switches == 200 && polls >= 100,
             $"(switches {switches}, polls {polls}, torn {torn}{(errors.Count > 0 ? ", " + string.Join("; ", errors) : "")})");
     }
 }

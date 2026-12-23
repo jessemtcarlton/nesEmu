@@ -280,6 +280,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         lock (EmuLock) if (!_core.IsLoaded) throw new InvalidOperationException("No ROM loaded");
         if (!File.Exists(f)) return false;
         byte[] data = File.ReadAllBytes(f); // read off the emulation lock
+        var marker = ReadMarker(f);
         // a music state whose track's file is not open yet (after a restart, or a track not played since): the file opens here, on this
         // thread and off the lock, and the load runs again; twice at most, then the core refuses the state with its message
         for (int attempt = 0; ; attempt++)
@@ -290,7 +291,6 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                 if (!_core.IsLoaded) throw new InvalidOperationException("No ROM loaded");
                 if (Netplay != null) throw new InvalidOperationException("Save states are not available during netplay");
                 if (Hardcore) throw new InvalidOperationException("Loading save states is disabled in RetroAchievements hardcore mode");
-                var marker = ReadMarker(f);
                 var why = Movies.ValidateLoad(marker);
                 if (why != null) throw new InvalidOperationException(why);
                 open = attempt < 2 && MusicActive ? Music.StateFileToOpen(data) : null;

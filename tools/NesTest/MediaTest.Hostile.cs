@@ -599,7 +599,7 @@ static class MediaHostileTest
 
     /// <summary>A host platform with no keys, pads, sound, camera or window: what the netplay loader reads from the host, and nothing
     /// more.</summary>
-    sealed class HeadlessPlatform : IHostPlatform
+    internal sealed class HeadlessPlatform : IHostPlatform
     {
         public KeyReader Keys { get; } = new NoKeys();
         public bool AppActive() => false;

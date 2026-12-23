@@ -44,6 +44,7 @@ public sealed class MusicConsole : ICartridgeCore
         else p.Entries.Add(new MusicEntry { Path = Path.GetFullPath(path), Name = Path.GetFileName(path), Format = MusicFormats.CodeOfName(path) });
         if (!p.Start(0))
             throw new InvalidDataException(p.Entries.FirstOrDefault(e => e.Error != null)?.Error ?? $"Nothing in {Path.GetFileName(path)} can be played.");
+        Player.Cancel(); // the list it replaces stops its seek
         Player = p;
         ContentCrc = Cartridge.Crc32Of(global::System.Text.Encoding.UTF8.GetBytes(Path.GetFullPath(path)));
         ClearAudio();
@@ -61,6 +62,7 @@ public sealed class MusicConsole : ICartridgeCore
         var p = new MusicPlayer(_ => MusicEngines.Open(data, name, libraries: false)) { SampleRate = SampleRate, Repeat = Player.Repeat };
         p.Entries.Add(new MusicEntry { Path = name, Name = name, Format = MusicFormats.CodeOfName(name) });
         if (!p.Start(0)) throw new InvalidDataException(p.Entries[0].Error ?? $"{name} cannot be played.");
+        Player.Cancel();
         Player = p;
         ContentCrc = Cartridge.Crc32Of(data);
         ClearAudio();
@@ -70,7 +72,9 @@ public sealed class MusicConsole : ICartridgeCore
     /// <summary>Takes a player built elsewhere (the playlist editor's "new list").</summary>
     public void Use(MusicPlayer player)
     {
-        Player = player ?? throw new ArgumentNullException(nameof(player));
+        ArgumentNullException.ThrowIfNull(player);
+        if (!ReferenceEquals(player, Player)) Player.Cancel();
+        Player = player;
         Player.SampleRate = SampleRate;
         ClearAudio();
     }
@@ -150,7 +154,7 @@ public sealed class MusicConsole : ICartridgeCore
     }
 
     public void ClearAudio() { lock (_ringLock) _ringHead = _ringCount = 0; }
-    public void Reset() => Player.Start(Math.Max(0, Player.Index));
+    public void Reset() => Player.StartOpen(Math.Max(0, Player.Index)); // a file that is not open is not read here: the reset waits for it
     public void PowerOn() => Reset();
 
     // ---------------------------------------------------------------- states: the position in the list
@@ -177,35 +181,58 @@ public sealed class MusicConsole : ICartridgeCore
         return true;
     }
 
-    /// <summary>The file a music state needs open before it loads: the file of its entry, when that entry is not playing and its file is
-    /// not open (nor handed over). Null when the state needs no file (the entry is playing already, or the state is not one of this list's
-    /// entries: <see cref="LoadState"/> refuses it). It reads nothing and is O(1): the host calls it under its lock, then opens the file
-    /// with <see cref="MusicPlayer.OpenAhead"/> outside the lock and loads the state again. Rewinds to the playing track need no file.</summary>
+    /// <summary>The file a music state needs open before it loads: the file of its entry, when that entry is not playing and its file is not
+    /// open (nor handed over). Null when the state needs no file (its track plays already) or the state is not one this list holds
+    /// (<see cref="LoadState"/> refuses it). A whole-file entry (a plain line, not played yet) needs its file the same way. It reads nothing
+    /// and is O(1): the host calls it under its lock, then opens the file with <see cref="MusicPlayer.OpenAhead"/> outside the lock and loads
+    /// the state again.</summary>
     public (MusicPlayer Player, string Path)? StateFileToOpen(byte[] data)
     {
         ArgumentNullException.ThrowIfNull(data);
-        if (!ReadState(data, out int index, out int track, out int ms)) return null;
-        if (index < 0 || index >= Player.Entries.Count || Player.Entries[index].Track != track || ms < 0) return null;
+        if (!ReadState(data, out int index, out int track, out int ms) || !Fits(index, track, ms)) return null;
         if (Player.Index == index) return null;
         return Player.PathToOpen(index) is { } path ? (Player, path) : null;
+    }
+
+    /// <summary>Whether a state's entry, track and time fit this list: the entry is in it, and its track is the state's, or the entry is a
+    /// whole file (a plain line) that the state's track is one of.</summary>
+    bool Fits(int index, int track, int ms) =>
+        index >= 0 && index < Player.Entries.Count && track >= 0 && ms >= 0 && (Player.Entries[index].Track < 0 || Player.Entries[index].Track == track);
+
+    /// <summary>Starts an entry with no file read under the caller's lock: when the file is not open, the start stops with the file in
+    /// <see cref="MusicPlayer.TakeDeferredPath"/> and the state is refused with its message (the host opens the file and loads again).</summary>
+    void StartDeferred(int i)
+    {
+        Player.DeferOpens = true;
+        try { Player.Start(i); }
+        finally { Player.DeferOpens = false; }
+        if (Player.TakeDeferredPath() is { } need)
+            throw new InvalidDataException($"The state's track is not open yet: {Path.GetFileName(need)} opens off the emulation lock. Open it first, then load the state.");
     }
 
     public void LoadState(byte[] data)
     {
         ArgumentNullException.ThrowIfNull(data);
         if (!ReadState(data, out int index, out int track, out int ms)) throw new InvalidDataException("Not a music player state.");
-        if (index < 0 || index >= Player.Entries.Count || Player.Entries[index].Track != track || ms < 0)
-            throw new InvalidDataException("The state is of another playlist.");
-        if (Player.Index != index)
+        if (!Fits(index, track, ms)) throw new InvalidDataException("The state is of another playlist.");
+        var entry = Player.Entries[index];
+        string path = entry.Path;
+        bool whole = entry.Track < 0;
+        int at = index;
+        if (whole || Player.Index != index)
         {
-            // no file is read under the emulation lock: a track whose file is not open yet is refused here (the host opens the file
-            // off the lock first, with StateFileToOpen, and loads the state again)
-            Player.DeferOpens = true;
-            try { Player.Start(index); }
-            finally { Player.DeferOpens = false; }
-            if (Player.TakeDeferredPath() is { } need)
-                throw new InvalidDataException($"The state's track is not open yet: {Path.GetFileName(need)} opens off the emulation lock. Open it first, then load the state.");
-            if (Player.Index != index) throw new InvalidDataException("The state's track cannot be played.");
+            StartDeferred(index);
+            if (whole)
+            {
+                // a whole-file entry expands into its tracks when it starts: the state's track is one of them
+                at = Player.Entries.FindIndex(index, x => x.Track == track && string.Equals(x.Path, path, StringComparison.OrdinalIgnoreCase));
+                if (at < 0) throw new InvalidDataException("The state's track cannot be played.");
+            }
+            if (Player.Index != at)
+            {
+                StartDeferred(at); // the file is open now: no read
+                if (Player.Index != at) throw new InvalidDataException("The state's track cannot be played.");
+            }
         }
         Player.Seek(ms); // planned here, run on a worker: the state's position is reached without holding the lock
         ClearAudio();

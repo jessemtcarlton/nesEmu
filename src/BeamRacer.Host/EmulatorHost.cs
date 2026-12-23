@@ -166,6 +166,7 @@ public sealed partial class EmulatorHost : IDisposable
         lock (EmuLock) if (!_core.IsLoaded) throw new InvalidOperationException("No ROM loaded");
         if (!File.Exists(path)) throw new FileNotFoundException(slot >= 0 ? "Slot " + slot + " is empty" : "There is no auto state");
         byte[] data = File.ReadAllBytes(path); // read off the emulation lock
+        var marker = ReadMarker(path);
         // a music state whose track's file is not open yet (after a restart, or a track not played since): the file opens here, on this
         // thread and off the lock, and the load runs again; twice at most, then the core refuses the state with its message
         for (int attempt = 0; ; attempt++)
@@ -177,7 +178,6 @@ public sealed partial class EmulatorHost : IDisposable
                 if (Netplay != null) throw new InvalidOperationException("Save states are not available during netplay");
                 if (Tas != null) throw new InvalidOperationException("Save states cannot be loaded in the TAS editor (use its branches)");
                 if (HardcoreBlocks("Loading save states")) throw new InvalidOperationException("Loading save states is disabled in RetroAchievements hardcore mode");
-                var marker = ReadMarker(path);
                 var why = Movies.ValidateLoad(marker);
                 if (why != null) throw new InvalidOperationException(why);
                 open = attempt < 2 && MusicActive ? Music.StateFileToOpen(data) : null;

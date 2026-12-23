@@ -28,7 +28,7 @@ public sealed partial class EmulatorHost
 
     /// <summary>Why no auto state can be written for the running game now (null: it can).</summary>
     public string? AutoStateSkipReason() => AutoStates.SkipReason(_core.IsLoaded, RomPath != null, Hardcore,
-        Netplay is { Role: NesCore.NetplayRole.Client }, Movies.Mode == MovieMode.Playing, MusicMode);
+        Netplay is { Role: NesCore.NetplayRole.Client }, Movies.Mode == MovieMode.Playing, Nsf != null);
 
     /// <summary>Writes the "on close" auto state of the running game when the setting is on. Returns a notice for the user when it
     /// was skipped or failed, else null. Takes EmuLock.</summary>

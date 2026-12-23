@@ -45,7 +45,7 @@ public sealed class MusicPlayer
     /// <summary>Position of the playing entry in <see cref="Entries"/> (-1: none yet).</summary>
     public int Index { get; private set; } = -1;
     public MusicEntry? Current => Index >= 0 && Index < Entries.Count ? Entries[Index] : null;
-    /// <summary>The engine of the current entry's file (null while a forward seek holds it on its worker, see <see cref="Seek"/>).</summary>
+    /// <summary>The engine of the current entry's file (also while a forward seek holds it on its worker, see <see cref="Seek"/>).</summary>
     public IMusicEngine? Engine => Playing;
     /// <summary>The playlist file this list came from (null: a single music file, or a new list).</summary>
     public string? ListPath;
@@ -219,7 +219,7 @@ public sealed class MusicPlayer
         if (index < 0 || index >= Entries.Count) return null;
         var e = Entries[index];
         if (e.Error != null) return null;
-        if (Playing != null && string.Equals(_enginePath, e.Path, StringComparison.OrdinalIgnoreCase)) return null;
+        if (_engine != null && string.Equals(_enginePath, e.Path, StringComparison.OrdinalIgnoreCase)) return null; // a held engine is not free: its file is opened here
         lock (_prefetchLock)
         {
             if (_prefetched is { } p && string.Equals(p.Path, e.Path, StringComparison.OrdinalIgnoreCase)) return null;
@@ -254,12 +254,33 @@ public sealed class MusicPlayer
         lock (_prefetchLock) _prefetched = (path, engine);
     }
 
+    /// <summary>Starts entry <paramref name="index"/> when its file is open (or handed over). Nothing is read here: when the file is not open,
+    /// nothing is started and false is returned, and the caller opens the file off the lock first (<see cref="PathToOpen"/>,
+    /// <see cref="OpenAhead"/>).</summary>
+    public bool StartOpen(int index)
+    {
+        TakeBackFinished();
+        if (index < 0 || index >= Entries.Count || PathToOpen(index) != null) return false;
+        DeferOpens = true;
+        try { return Start(index); }
+        finally { DeferOpens = false; }
+    }
+
+    /// <summary>Refuses an entry whose file could not be opened off the lock in the last try of a step (<see cref="RunStepAsync"/>): the entry
+    /// keeps the reason, and no file is read under the caller's lock to try again.</summary>
+    public void RefuseUnopened(int index, string path)
+    {
+        if (index < 0 || index >= Entries.Count) return;
+        Entries[index].Error = $"{Path.GetFileName(path)} could not be read: the file failed to open in several tries.";
+    }
+
     /// <summary>Runs a transport step (<see cref="Start"/>, <see cref="Next"/>, <see cref="Previous"/>) with the file it starts opened
     /// first, on a worker and outside the lock. <paramref name="withLock"/> runs an action on the player under the host's emulation
     /// lock; <paramref name="target"/> gives the entry the step starts and <paramref name="step"/> does the step, both under that lock.
     /// The user's first try at the entry forgets its recorded failure. The step reads no file under the lock: when the file it needs is
-    /// not open, the step stops there (<see cref="DeferOpens"/>), the file opens on the worker, and the step runs again. Call it from the
-    /// host's UI or input thread; the task completes when the step has run.</summary>
+    /// not open, the step stops there (<see cref="DeferOpens"/>), the file opens on the worker, and the step runs again. After four tries
+    /// that did not open the file, the entry is refused with its reason (<see cref="RefuseUnopened"/>) and nothing is opened under the
+    /// lock. Call it from the host's UI or input thread; the task completes when the step has run.</summary>
     public static async Task RunStepAsync(Action<Action<MusicPlayer>> withLock, Func<MusicPlayer, int> target, Action<MusicPlayer> step)
     {
         ArgumentNullException.ThrowIfNull(withLock);
@@ -269,17 +290,19 @@ public sealed class MusicPlayer
         for (int attempt = 0; ; attempt++)
         {
             string? path = null;
-            bool opening = attempt < 4; // bounded: after a few rounds the step opens the file under the lock, as a gapless switch does
             withLock(p =>
             {
                 player = p;
                 if (attempt == 0) p.ForgetFailure(target(p));
-                path = opening ? p.PathToOpen(target(p)) : null;
-                if (path != null) return;
-                p.DeferOpens = opening;
-                try { step(p); }
-                finally { p.DeferOpens = false; }
-                path = p.TakeDeferredPath();
+                path = p.PathToOpen(target(p));
+                if (path == null)
+                {
+                    p.DeferOpens = true;
+                    try { step(p); }
+                    finally { p.DeferOpens = false; }
+                    path = p.TakeDeferredPath();
+                }
+                if (path != null && attempt >= 4) { p.RefuseUnopened(target(p), path); path = null; } // the last try refuses the entry
             });
             if (path == null || player == null) return;
             string file = path;
@@ -344,6 +367,7 @@ public sealed class MusicPlayer
     bool TryStart(int index)
     {
         var e = Entries[index];
+        TakeBackFinished(); // a finished forward seek keeps its engine when the track changes to another file (the same file restarts on it)
         Interlocked.Increment(ref _epoch); // the playing track changes: a seek under way is for the track before
         _seekJob = null; _seekTo = -1;
         IMusicEngine? engine;
@@ -532,13 +556,20 @@ public sealed class MusicPlayer
 
     /// <summary>Moves the current track to <paramref name="ms"/>, rendered silently on a worker, outside the caller's lock: the output is
     /// silent until the seek is done and <see cref="SeekProgress"/> tells how far it is. A forward seek continues from the playing
-    /// position: the playing engine is handed to the worker (no copy, no file read) and renders only the difference. A backward seek, or
-    /// one made while another seek holds the engine, opens the file again and renders from the start. This call only plans the seek: no
-    /// file read, no rendering. A newer seek, or a track change, discards a seek under way.</summary>
+    /// position: the playing engine is handed to the worker (no copy, no file read) and renders only the difference; a newer forward
+    /// target raises a forward seek under way instead of restarting it. A backward seek, or one made while another seek holds the engine
+    /// and cannot take its target, opens the file again and renders from the start. This call only plans the seek: no file read, no
+    /// rendering. A track change discards a seek under way.</summary>
     public void Seek(double ms)
     {
         if (_enginePath == null || Current is not { } e) return;
         long target = (long)(Math.Clamp(ms, 0, Math.Max(0, TotalMs - 1)) * SampleRate / 1000);
+        if (_seekJob is { Forward: true } held && held.Epoch == Volatile.Read(ref _epoch) && RaiseSeek(held, target))
+        {
+            _seekTo = target; _silent = 0; TrackFinished = Stopped = false;
+            return;
+        }
+        TakeBackFinished(); // a finished forward seek gives its engine back: the player is where that seek got to
         bool forward = _seekJob == null && _engine != null && target >= _pos;
         var job = new SeekJob
         {
@@ -562,29 +593,34 @@ public sealed class MusicPlayer
 
     long _seekTo = -1;
 
-    /// <summary>One seek: an engine rendered silently from <see cref="From"/> to <see cref="Target"/> on a worker: the playing engine of a
-    /// forward seek (<see cref="Forward"/>), else a fresh one opened for the track (From 0). The worker writes its results and then sets
-    /// <see cref="Finished"/>; the emulation thread takes them in <see cref="Render"/>.</summary>
+    /// <summary>One seek: an engine rendered silently from <see cref="SeekJob.From"/> to <see cref="SeekJob.Target"/> on a worker: the playing
+    /// engine of a forward seek, else a fresh one opened for the track. <see cref="SeekJob.Target"/> and <see cref="SeekJob.Closing"/> change
+    /// only under the job's lock, so a raise and the worker's last look at the target cannot cross; the emulation thread takes the results
+    /// in <see cref="Render"/> after <see cref="SeekJob.Finished"/>.</summary>
     sealed class SeekJob
     {
         public required string Path { get; init; }
         public required int Track { get; init; }
         public required int SampleRate { get; init; }
-        public required long Target { get; init; }
+        /// <summary>The sample the seek reaches. A newer forward seek raises it (<see cref="RaiseSeek"/>).</summary>
+        public required long Target;
         /// <summary>The sample the engine is at when the seek starts (the playing position, or 0 for a fresh engine).</summary>
         public required long From { get; init; }
         public required bool Forward { get; init; }
         /// <summary>The player's epoch when the seek was planned: a track change or a newer seek moves it on.</summary>
         public required long Epoch { get; init; }
-        /// <summary>Samples rendered so far (the worker's count, from <see cref="From"/>).</summary>
+        /// <summary>Samples rendered so far, from <see cref="From"/> (the worker's count, under the lock).</summary>
         public long Done;
+        /// <summary>The worker has stopped taking targets (it reached its target, or its epoch moved on).</summary>
+        public bool Closing;
         public volatile bool Finished;
-        public IMusicEngine? Engine;
-        public string? Error;
+        public volatile IMusicEngine? Engine;
+        public volatile string? Error;
     }
 
-    /// <summary>The worker's part of a seek: the engine it renders is the playing one (a forward seek) or its own, opened and started for
-    /// the track. It stops early when the epoch has moved on. It reads no mutable state of the player but the epoch, so it runs off the lock.</summary>
+    /// <summary>The worker's part of a seek: it renders the engine (the playing one for a forward seek, else one it opened and started
+    /// for the track) to the target, checking the target and the epoch before each block. It reads no mutable state of the player but the
+    /// epoch, so it runs off the lock.</summary>
     void RunSeekJob(SeekJob job)
     {
         IMusicEngine? engine = job.Engine;
@@ -598,12 +634,18 @@ public sealed class MusicPlayer
             }
             var buf = new float[4096 * 2];
             long pos = job.From;
-            while (pos < job.Target && Volatile.Read(ref _epoch) == job.Epoch)
+            while (true)
             {
-                int n = (int)Math.Min(buf.Length / 2, job.Target - pos);
+                long want;
+                lock (job)
+                {
+                    want = job.Target;
+                    if (pos >= want || Volatile.Read(ref _epoch) != job.Epoch) { job.Closing = true; break; }
+                }
+                int n = (int)Math.Min(buf.Length / 2, want - pos);
                 engine.Render(buf.AsSpan(0, n * 2));
                 pos += n;
-                Volatile.Write(ref job.Done, pos - job.From);
+                lock (job) job.Done = pos - job.From;
             }
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
@@ -611,13 +653,14 @@ public sealed class MusicPlayer
             error = ex.Message;
             engine = null;
         }
+        lock (job) job.Closing = true;
         job.Engine = engine;
         job.Error = error;
         job.Finished = true;
     }
 
-    /// <summary>Takes a finished seek (under the caller's lock, no I/O): its engine becomes the track's, at its target. A seek that a
-    /// track change or a newer seek overtook is dropped.</summary>
+    /// <summary>Takes a finished seek (under the caller's lock, no file read): its engine becomes the track's, at the position it reached.
+    /// A seek that a track change or a newer seek overtook is dropped.</summary>
     void CompleteSeek()
     {
         var job = _seekJob;
@@ -633,7 +676,36 @@ public sealed class MusicPlayer
         }
         if (job.Engine == null) { _seekTo = -1; return; }
         _engine = job.Engine; _enginePath = job.Path;
-        _pos = job.Target; _seekTo = -1; _silent = 0;
+        _pos = job.From + Volatile.Read(ref job.Done); _seekTo = -1; _silent = 0;
+    }
+
+    /// <summary>A finished forward seek gives its engine back to the player, at the position it reached: a seek the host did not take in
+    /// Render (a paused host), or a state load or track start that comes first, must not lose the playing engine. Reads no file.</summary>
+    void TakeBackFinished()
+    {
+        if (_seekJob is not { Forward: true, Finished: true } job || job.Engine == null || job.Epoch != Volatile.Read(ref _epoch)) return;
+        _engine = job.Engine; _enginePath = job.Path;
+        _pos = job.From + Volatile.Read(ref job.Done);
+        _seekJob = null; _seekTo = -1; _silent = 0;
+    }
+
+    /// <summary>Raises a forward seek under way to a later target, so its worker goes on to it without a restart. False when the worker has
+    /// stopped taking targets, or the target is behind what it has rendered.</summary>
+    static bool RaiseSeek(SeekJob job, long target)
+    {
+        lock (job)
+        {
+            if (job.Closing || target < job.From + job.Done) return false;
+            job.Target = target;
+            return true;
+        }
+    }
+
+    /// <summary>Drops the seek under way: its worker stops at its next block, and its engine is not used. The player is being replaced.</summary>
+    public void Cancel()
+    {
+        _seekJob = null; _seekTo = -1; _deferredPath = null;
+        Interlocked.Increment(ref _epoch);
     }
 
     /// <summary>Renders one entry offline (a WAV export): interleaved stereo until its end (time + fade, or silence), at most

@@ -87,11 +87,12 @@ public static class AutoStates
 
     /// <summary>Why no auto state is written for the running game now, or null when one may be: states are not allowed in
     /// RetroAchievements hardcore mode, a netplay client's state is the host's game, a movie being played back and the NSF player
-    /// have nothing of the user's to keep, and a game held in memory only (from a netplay host) has no save identity.</summary>
+    /// have nothing of the user's to keep, and a game held in memory only (from a netplay host) has no save identity. A music file in the
+    /// music player has states like any other game: its close and periodic auto states resume its track and position.</summary>
     public static string? SkipReason(bool loaded, bool hasSaveIdentity, bool hardcore, bool netplayClient, bool moviePlaying, bool nsf)
     {
         if (!loaded) return "no game is loaded";
-        if (nsf) return "the NSF player has no states";
+        if (nsf) return "NSF files play in the NSF player, which keeps no states";
         if (!hasSaveIdentity) return "this game is kept in memory only";
         if (hardcore) return "RetroAchievements hardcore mode allows no states";
         if (netplayClient) return "a netplay client keeps no states of the host's game";
