@@ -493,7 +493,9 @@ static class MediaHostileTest
         Check(c != null && !c.StartsWith("OTHER", StringComparison.Ordinal), $"zip: a damaged disk throws InvalidDataException through CbmContent.Open ({c})");
         var msx = DamagedZip("Game (Disk 1 of 2).dsk", "Game (Disk 2 of 2).dsk");
         string? m = Refuse(() => MsxCore.MsxContent.Open(msx, "game.zip"));
-        Check(m != null && !m.StartsWith("OTHER", StringComparison.Ordinal), $"zip: a damaged disk throws InvalidDataException through MsxContent.Open ({m})");
+        // the MSX's own "holds no disk" refusal is an InvalidDataException too: the damage must be the one named, not that
+        Check(m != null && !m.StartsWith("OTHER", StringComparison.Ordinal) && !m.Contains("holds no MSX", StringComparison.Ordinal),
+            $"zip: a damaged disk throws its own InvalidDataException through MsxContent.Open, not the zip-holds-no-disk one ({m})");
     }
 
     /// <summary>The counts and the byte budget of the cores' zips: an MSX zip of 40 disks gives its first 16 and says so; disks past the
@@ -532,6 +534,17 @@ static class MediaHostileTest
         string? why = Refuse(() => problems = MediaOverlay.LoadAll(saveBase, new MediaSet([img])));
         Check(why == null && problems is { Count: 1 } && problems[0].Contains("could not be used", StringComparison.Ordinal) && File.Exists(ovl),
             $"overlay: a damaged file that cannot be renamed is reported and left in place ({why ?? string.Join(" | ", problems ?? [])})");
+
+        // a rename refused for a permission (UnauthorizedAccessException, which File.Move raises in a few cases a test cannot make
+        // on its own) is reported the same way, and nothing is thrown out of the load
+        var second = new MediaImage("Disk", "Disk.d64", new byte[1000]);
+        string saveBase2 = Path.Combine(dir, "Other");
+        string ovl2 = MediaOverlay.PathFor(saveBase2, second);
+        File.WriteAllBytes(ovl2, [1, 2, 3]);
+        List<string>? refused = null;
+        string? why2 = Refuse(() => refused = MediaOverlay.LoadAll(saveBase2, new MediaSet([second]), (_, _) => throw new UnauthorizedAccessException("access denied (test)")));
+        Check(why2 == null && refused is { Count: 1 } && refused[0].Contains("could not be used", StringComparison.Ordinal) && !refused[0].Contains("kept as", StringComparison.Ordinal) && File.Exists(ovl2),
+            $"overlay: a rename refused for a permission is reported and the file stays ({why2 ?? string.Join(" | ", refused ?? [])})");
     }
 
     /// <summary>A game received over netplay (no file here) is loaded as the sent image alone: its set has one image holding the sent

@@ -37,12 +37,11 @@ public sealed partial class EmulatorHost
         var content = MsxContent.Open(file, path ?? name, patch, siblings: path != null); // no siblings for a game with no file here
         var m = NewMsx(system, name, bySystem);
         if (content.Media != null && path != null) foreach (var problem in MediaOverlay.LoadAll(Path.Combine(Settings.SaveDir, RomNameFor(path, patchPath)), content.Media)) Notice?.Invoke(problem);
-        else if (content.Media == null && Msx.DiskExtensions.Contains(Path.GetExtension(content.FileName).ToLowerInvariant()))
+        else if (content.Media == null && path != null && Msx.DiskExtensions.Contains(Path.GetExtension(content.FileName).ToLowerInvariant()))
         {
-            // a single disk is a one-image set, received game too: the host's set has one image, so the joiner's must (the start state
-            // carries the bay); its overlay only when the game has a file here
+            // a single disk: its overlay through a one-image set
             content.Media = new MediaSet([new MediaImage(Path.GetFileNameWithoutExtension(content.FileName), content.FileName, content.Data)]);
-            if (path != null) foreach (var problem in MediaOverlay.LoadAll(Path.Combine(Settings.SaveDir, RomNameFor(path, patchPath)), content.Media)) Notice?.Invoke(problem);
+            foreach (var problem in MediaOverlay.LoadAll(Path.Combine(Settings.SaveDir, RomNameFor(path, patchPath)), content.Media)) Notice?.Invoke(problem);
         }
         InstallCartCore(m, () => content.LoadInto(m), content.Image, path, patchPath, ephemeralName, null);
         foreach (var problem in content.Problems) Notice?.Invoke(problem); // a zip cut by its limits: the user is told what was left out

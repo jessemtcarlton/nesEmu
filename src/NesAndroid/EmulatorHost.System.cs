@@ -200,6 +200,10 @@ public sealed unsafe partial class EmulatorHost
         var a8 = system == ConsoleSystem.Atari8Bit ? AtariCore.Atari8Content.Open(data, displayName, patch, siblings: false) : null; // the Atari computers likewise
         var file = cbm != null || msx != null || a8 != null || disc != null ? null : RomImage.Read(data, displayName, RomFiles.Extensions(system), patch, patchName, system == ConsoleSystem.SuperNes);
         var image = disc?.Identity ?? cbm?.Image ?? msx?.Image ?? a8?.Image ?? file!.Image;
+        // a zip cut by its limits (a disk count or the byte budget): the user is told what was left out
+        if (cbm != null) foreach (var problem in cbm.Problems) Notice?.Invoke(problem);
+        if (msx != null) foreach (var problem in msx.Problems) Notice?.Invoke(problem);
+        if (a8 != null) foreach (var problem in a8.Problems) Notice?.Invoke(problem);
         ICartridgeCore core;
         Action load;
         switch (system)
@@ -266,7 +270,7 @@ public sealed unsafe partial class EmulatorHost
                 core = m;
                 load = () =>
                 {
-                    if (cbm!.Media != null && saveBase != null) NesCore.Media.MediaOverlay.LoadAll(System.IO.Path.Combine(_saveDir, saveBase), cbm.Media);
+                    if (cbm!.Media != null && saveBase != null) foreach (var problem in NesCore.Media.MediaOverlay.LoadAll(System.IO.Path.Combine(_saveDir, saveBase), cbm.Media)) Notice?.Invoke(problem);
                     cbm.LoadInto(m);
                 };
                 break;
@@ -284,7 +288,7 @@ public sealed unsafe partial class EmulatorHost
                 core = t;
                 load = () =>
                 {
-                    if (saveBase != null) NesCore.Media.MediaOverlay.LoadAll(System.IO.Path.Combine(_saveDir, saveBase), set);
+                    if (saveBase != null) foreach (var problem in NesCore.Media.MediaOverlay.LoadAll(System.IO.Path.Combine(_saveDir, saveBase), set)) Notice?.Invoke(problem);
                     t.Load(displayName, set);
                 };
                 break;
@@ -296,7 +300,7 @@ public sealed unsafe partial class EmulatorHost
                 core = m;
                 load = () =>
                 {
-                    if (a8!.Media != null && saveBase != null) NesCore.Media.MediaOverlay.LoadAll(System.IO.Path.Combine(_saveDir, saveBase), a8.Media);
+                    if (a8!.Media != null && saveBase != null) foreach (var problem in NesCore.Media.MediaOverlay.LoadAll(System.IO.Path.Combine(_saveDir, saveBase), a8.Media)) Notice?.Invoke(problem);
                     a8.LoadInto(m);
                 };
                 break;
@@ -311,7 +315,7 @@ public sealed unsafe partial class EmulatorHost
                 {
                     if (msx!.Media == null && MsxCore.Msx.DiskExtensions.Contains(System.IO.Path.GetExtension(msx.FileName).ToLowerInvariant()))
                         msx.Media = new NesCore.Media.MediaSet([new NesCore.Media.MediaImage(System.IO.Path.GetFileNameWithoutExtension(msx.FileName), msx.FileName, msx.Data)]);
-                    if (msx.Media != null && saveBase != null) NesCore.Media.MediaOverlay.LoadAll(System.IO.Path.Combine(_saveDir, saveBase), msx.Media);
+                    if (msx.Media != null && saveBase != null) foreach (var problem in NesCore.Media.MediaOverlay.LoadAll(System.IO.Path.Combine(_saveDir, saveBase), msx.Media)) Notice?.Invoke(problem);
                     msx.LoadInto(m);
                 };
                 break;

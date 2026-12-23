@@ -156,8 +156,8 @@ and how much they may hold, in one place:
   any other damage.
 - **Netplay.** A game received from a peer has no file here, so it has no siblings: the Atari, Commodore and MSX openers take
   `siblings: false` for it (on Android, always: a game there is a document). Its name is never looked up in the working folder. A
-  received single disk is a one-image set, as a disk opened from a file is, so the joiner's bay holds what the host's does; its
-  overlay is kept only for a game with a file here.
+  received single disk is a one-image set, as a disk opened from a file is (the Atari and Commodore openers make it; the MSX core
+  makes it when no set is given), and a state checks the image by its CRC, so the two sides' bays match.
 - **CHD.** A disc's CHD may hold no more than a disc's sectors plus the track padding (`CdImage.MaxSectors`, `MaxTracks` 99): a
   larger header is refused before its map is read. The map is checked against the file before any array sized by the hunk count is
   made: a plain map is 4 bytes a hunk, so it must lie in the file; a compressed map of `n` hunks needs at least `n / 736` bytes (a
