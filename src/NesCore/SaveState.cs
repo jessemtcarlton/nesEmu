@@ -398,11 +398,7 @@ sealed class StateSerializer
         long left = _r.BaseStream.Length - _r.BaseStream.Position;
         if (len < 0 || (et.IsPrimitive ? (long)len * PrimitiveSize(et) : len) > left)
             throw new InvalidDataException($"Save state is truncated or corrupt: array length {len} in {ctx?.DeclaringType}.{ctx?.Name} does not fit the data");
-        // A state holds the lengths of the arrays the console was built with: a different length is a corrupt file, and resizing a
-        // table the console indexes would fault on the next frame.
-        if (cur != null && cur.Length != len)
-            throw new InvalidDataException($"Save state is corrupt: array {ctx?.DeclaringType}.{ctx?.Name} has {len} items, the console has {cur.Length}");
-        cur ??= Array.CreateInstance(et, len);
+        if (cur == null || cur.Length != len) cur = Array.CreateInstance(et, len);
         _seen.Add(cur);
         if (et.IsPrimitive)
         {

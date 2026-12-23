@@ -283,7 +283,7 @@ static partial class CoreTest
             if (!task.Wait(limit))
             {
                 // the call is still running on its thread: the console it used is given up, and the walk goes on on a fresh one
-                done++; other++; firstOther = firstOther.Length == 0 ? $"mutant {t} did not finish in {limit.TotalSeconds:F0} s (at {MutantStage})" : firstOther;
+                done++; other++; firstOther = firstOther.Length == 0 ? $"mutant {t} did not finish in {limit.TotalSeconds:F0} s (at {_mutantStage})" : firstOther;
                 core = make()!; core.LoadState(file);
                 continue;
             }
@@ -370,11 +370,11 @@ static partial class CoreTest
     }
 
     /// <summary>One mutant: load it, or check its refusal, then run its frames. Runs on the walk's own thread.</summary>
-    static volatile string MutantStage = "";
+    static volatile string _mutantStage = "";
 
     static (Mutant Outcome, string Detail) RunMutant(IConsoleCore core, byte[] mut, uint h)
     {
-        MutantStage = "loading";
+        _mutantStage = "loading";
         try { core.LoadState(mut); }
         catch (InvalidDataException)
         {
@@ -385,7 +385,7 @@ static partial class CoreTest
         for (int f = 0; f < WalkFrames; f++)
         {
             var sw = Stopwatch.StartNew();
-            MutantStage = $"frame {f}";
+            _mutantStage = $"frame {f}";
             try { core.ApplyInput(Script(30 + f)); core.RunFrame(); }
             catch (Exception e) { return (Mutant.Failed, $"frame {f} after load: {e.GetType().Name} at {e.StackTrace?.Split('\n')[0].Trim()}"); }
             if (sw.Elapsed.TotalMilliseconds > WalkFrameLimitMs) return (Mutant.Failed, $"frame {f} after load took {sw.Elapsed.TotalMilliseconds:F0} ms");

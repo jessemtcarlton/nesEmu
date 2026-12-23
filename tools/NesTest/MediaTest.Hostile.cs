@@ -551,21 +551,33 @@ static class MediaHostileTest
             using (var s = z.CreateEntry("Game.rom").Open()) s.Write(new byte[32 << 10]);
         }
         var found = MsxCore.MsxContent.Open(disks.ToArray(), "mixed.zip");
-        Check(found.FileName == "Game.rom" && found.Data.Length == 32 << 10 && found.Media == null && found.Problems.Count == 1,
-            $"MSX zip: 17 disks sorted before a .rom do not hide the cartridge ({found.FileName}, {found.Problems.Count} problem)");
+        // a cartridge is the zip's content: the disks it comes with are ignored, so they are not reported either
+        Check(found.FileName == "Game.rom" && found.Data.Length == 32 << 10 && found.Media == null && found.Problems.Count == 0,
+            $"MSX zip: 17 disks sorted before a .rom do not hide the cartridge, and are not reported ({found.FileName}, {found.Problems.Count} problems)");
 
+        // only the zip's first cartridge is read: the others are neither read nor reported
         var tapes = new MemoryStream();
         using (var z = new ZipArchive(tapes, ZipArchiveMode.Create, true))
         {
-            var zeros = new byte[1 << 20];
-            for (int i = 1; i <= 4; i++)
-                using (var s = z.CreateEntry($"A{i}.rom", CompressionLevel.Fastest).Open())
-                    for (int w = 0; w < 64 << 20; w += zeros.Length) s.Write(zeros);
+            for (int i = 1; i <= 3; i++) using (var s = z.CreateEntry($"A{i}.rom").Open()) s.Write(new byte[1024]);
             using (var s = z.CreateEntry("Z Tape.cas").Open()) s.Write(new byte[1024]);
         }
         var tape = MsxCore.MsxContent.Open(tapes.ToArray(), "tapes.zip");
-        Check(tape.FileName == "A1.rom" && tape.Problems.Count == 1 && tape.Problems[0].Contains("256 MB", StringComparison.Ordinal),
-            $"MSX zip: a tape past the zip's byte budget is left out, and the problem says so ({tape.Problems.Count} problem: {string.Join(" | ", tape.Problems)})");
+        Check(tape.FileName == "A1.rom" && tape.Problems.Count == 0,
+            $"MSX zip: only the first cartridge of a zip is read ({tape.FileName}, {tape.Problems.Count} problems)");
+
+        // a cartridge past the largest image is refused by the entry, and the message names it and its size
+        var big = new MemoryStream();
+        using (var z = new ZipArchive(big, ZipArchiveMode.Create, true))
+        {
+            var zeros = new byte[1 << 20];
+            using var s = z.CreateEntry("Huge.rom", CompressionLevel.Fastest).Open();
+            for (int w = 0; w < (256 << 20) + 1; w += zeros.Length) s.Write(zeros);
+        }
+        string refusal = "not refused";
+        try { MsxCore.MsxContent.Open(big.ToArray(), "huge.zip"); }
+        catch (InvalidDataException e) { refusal = e.Message; }
+        Check(refusal.Contains("Huge.rom", StringComparison.Ordinal) && refusal.Contains("too large", StringComparison.Ordinal), $"MSX zip: a cartridge past the largest image is refused, and the message names it ({refusal})");
     }
 
     /// <summary>The counts and the byte budget of the cores' zips: an MSX zip of 40 disks gives its first 16 and says so; disks past the
