@@ -155,7 +155,7 @@ static partial class Program
             Pump(200);
             Check(l.SystemsShown, "Close game opens the Systems view (two systems in the library)");
             // the NES tile also counts the ROM + patch games the patch pass remembered
-            Check(l.SystemTiles.Count == 2 && l.SystemTiles[0].System == ConsoleSystem.Nes && l.SystemTiles[1].Games == 1, "a tile per system with its count: " + string.Join(", ", l.SystemTiles));
+            Check(l.SystemTiles.Count(x => x.Games > 0) == 2 && l.SystemTiles[0].System == ConsoleSystem.Nes && l.SystemTiles[1].Games == 1, "a tile per system with its count: " + string.Join(", ", l.SystemTiles));
             shot(l, "library-systems");
             l.SelectView("*all");
             l.ShowSystems();

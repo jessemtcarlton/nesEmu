@@ -645,11 +645,12 @@ static partial class Theme
     /// </summary>
     static void Realign(Control c)
     {
-        if (c.Parent is not { } p || !p.IsHandleCreated || !_realign.Add(p)) return;
+        if (c.Parent is not { } p || !p.IsHandleCreated || !_realign.TryAdd(p, p)) return;
         p.BeginInvoke(() => { _realign.Remove(p); if (!p.IsDisposed) AlignRows(p); });
     }
 
-    static readonly HashSet<Control> _realign = new();
+    // weak: a container closed before its queued alignment ran (the message is dropped with its window) is not kept alive here
+    static readonly ConditionalWeakTable<Control, object> _realign = new();
 
     /// <summary>The height of a line of a control's text: the font's whole line, tall at the bundled font.</summary>
     static int LineHeight(Control l) => TextRenderer.MeasureText("Ag", l.Font).Height;

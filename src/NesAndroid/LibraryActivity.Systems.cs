@@ -31,7 +31,8 @@ public partial class LibraryActivity
     }
 
     /// <summary>The tiles for the games found so far (the system row's chips come from the same entries: LibrarySystems.Chips).</summary>
-    List<SystemTile> SystemTiles() => LibrarySystems.Tiles(SystemEntries());
+    /// <summary>The tiles (and chips): a system with only its BIOS in the folders gets one with 0 games, so its section is reachable.</summary>
+    List<SystemTile> SystemTiles() => LibrarySystems.WithFirmware(LibrarySystems.Tiles(SystemEntries()), LibrarySystems.FirmwareSystems(NesCore.Firmware.FirmwareIndex.Current));
 
     /// <summary>Every library file found so far, as the system views count it: its system, and whether it is firmware.</summary>
     List<SystemEntry> SystemEntries()

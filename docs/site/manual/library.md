@@ -7,15 +7,15 @@ games. It never changes or moves your files: what it learns is kept in BeamRacer
 
 ## Desktop: the Library window
 
-Open it with **File > Library...** (Ctrl+Shift+O). It is a separate window; the main window keeps running.
+Open it with **File > Library…** (Ctrl+Shift+O). It is a separate window; the main window keeps running.
 
 ### Choosing the folder
 
-The button at the bottom right reads "Choose library folder..." until a folder is set, then "Folder: <path>". Its menu:
+The button at the bottom right reads "Choose library folder…" until a folder is set, then "Folder: <path>". Its menu:
 
 | Item | What it does |
 |---|---|
-| Change folder... | pick the folder that holds your games |
+| Change folder… | pick the folder that holds your games |
 | Reload (F5) | read the folder again |
 | Open in Explorer | open the folder |
 | Show library when BeamRacer starts without a game | open this window at start when no game was given on the command line (on by default) |
@@ -24,7 +24,7 @@ The button at the bottom right reads "Choose library folder..." until a folder i
 ### Two kinds of folder
 
 - **A folder with an `index.csv`** (for example a "Definitive" set made by `tools/romset/definitive.py`) is used as it is.
-  The index gives titles, version tags, categories (Games, Translations, Homebrew, Asia Unlicensed, Arcade, Prototypes...),
+  The index gives titles, version tags, categories (Games, Translations, Homebrew, Asia Unlicensed, Arcade, Prototypes…),
   regions, a "verified good dump" mark and mappers. Loading it takes milliseconds.
 - **Any other folder is scanned.** Each file's system (and for NES games the mapper) comes from its first bytes; a zip's
   from the first game inside it. Files that are not games are skipped, and so are folders named in the No-Intro / Redump
@@ -45,8 +45,10 @@ they are not opened again. The status line shows the scan's progress.
   window). Typing while the list has the focus goes on editing the search, and Up at the top of the list returns to it.
 - **System** ("System: All", "System: NES"), between the search box and the region filter and drawn like the drop-downs
   beside it: click it (or Ctrl+1) to choose the system in the [Systems view](#the-systems-view). It is the only system
-  filter. Only systems with games in the folder
-  are offered; a remembered system the folder no longer has games for goes back to All systems.
+  filter. Systems with games in the folder are offered, and a system with only its BIOS / firmware there (0 games). The
+  system chosen is remembered: while the folder has none of its games (or a scan has not reached them yet) the list shows
+  All systems, and it is filtered again when they are back. Enter on the focused System button opens the tiles (it does not
+  play the selected game).
 - **Region filter** ("All regions") next to the search box, and the **mapper filter** ("All mappers") while the NES is the
   system shown, or the folder holds NES games only (only NES games have mappers; the mapper chosen is kept and applies again
   when you come back to the NES). The Mapper column shows with the mapper filter.
@@ -75,10 +77,10 @@ shows the ROM and patch files and the name its saves use.
 ### Right-click menu
 
 For a game: **Play** (Enter), **Add to favourites** / **Remove from favourites** (Ctrl+D), **Remove from recently
-played** (when it was played), **Apply patch...** ("Play this ROM with an IPS / UPS / BPS patch; the combination is
+played** (when it was played), **Apply patch…** ("Play this ROM with an IPS / UPS / BPS patch; the combination is
 remembered as its own library entry with its own saves"), **Open containing folder**, **Copy path**.
 
-For a patched game: **Play**, favourites, **Rename...** (F2), **Remove from library** (forgets the ROM + patch
+For a patched game: **Play**, favourites, **Rename…** (F2), **Remove from library** (forgets the ROM + patch
 combination; the ROM, the patch and the saves stay on disk), **Show patch file in Explorer**, **Open containing folder
 (ROM)**, **Copy paths**.
 
@@ -91,7 +93,8 @@ libretro-thumbnails collection on GitHub and are kept in `boxart\` in the data f
 ### The Systems view
 
 The System button (Ctrl+1) shows a tile per system that has games in the folder
-(plugin platforms included), each with BeamRacer's own picture of the machine (no maker's logos), its name, its number of
+(plugin platforms included) or only its BIOS / firmware ("0 games", so its [BIOS / firmware section](#bios--firmware-section)
+can be reached), each with BeamRacer's own picture of the machine (no maker's logos), its name, its number of
 games and, when the library holds its firmware, "BIOS ✓" or "BIOS: 2 of 3". **All systems** comes first, the size of the
 others. The system shown now has the lit (cyan-tinted) tile, with a "✓ shown" line. Choosing a tile filters the list to that
 system and the button takes its name; **All systems** removes the filter. Keys: arrows or Tab move between tiles (the focused tile has a cyan border), Enter or Space
@@ -109,9 +112,9 @@ is complete and what is missing. It is hidden for systems with nothing found. Se
 
 ## Android: the Library screen
 
-Open it with ☰ > **Game** > **Library...**.
+Open it with ☰ > **Game** > **Library…**.
 
-- **+ Add folder...** adds a folder (through the Android folder picker, which grants access). You can add several.
+- **+ Add folder…** adds a folder (through the Android folder picker, which grants access). You can add several.
   Long-press a folder's row to remove it ("Stop scanning this folder? Your files are not touched.").
 - **Open ROM…** opens a single file; **Close** goes back to the game.
 - **Search the shelf** filters by title. The system chips under it filter by system: **All systems N** and one chip per
@@ -135,7 +138,8 @@ Open it with ☰ > **Game** > **Library...**.
 ![Dragging on the A–Z picker: the large letter I by the finger; the shelf jumped to the next title with a game, under L](../img/manual/android-library-letters.png)
 
 - **Close game** in the menu opens the library on its Systems view ("pick a system") when the folders hold games of more
-  than one system: a tile per system with games in the folders, with its picture, name, number of games and "BIOS ✓" /
+  than one system: a tile per system with games in the folders (or only its BIOS / firmware, with 0 games, and a chip
+  for it too), with its picture, name, number of games and "BIOS ✓" /
   "BIOS: 2 of 3" when its firmware was found. Choosing a tile chooses the same system as its chip and shows the shelf; Back
   returns to it. On a TV every tile takes the focus ring and the remote moves between them.
 - While the shelf is filtered to a system whose firmware was found, a **BIOS / firmware in the library** section above the
@@ -145,15 +149,15 @@ Open it with ☰ > **Game** > **Library...**.
 - Long-press a game (or press Y or Menu on it with a controller or remote) for its details: title, system, category,
   region, a verified dump, the file and folder, and how often and when it was played, with **Play**, **Play in Cardboard
   (3-D viewer)** (opens the game straight in the [Cardboard view](vr.md#cardboard-android)), **★ Add to favourites** /
-  **Remove from favourites**, **Apply patch... (IPS / UPS / BPS)** and, in Recently played, **Remove from recently
+  **Remove from favourites**, **Apply patch… (IPS / UPS / BPS)** and, in Recently played, **Remove from recently
   played**. A game played more than once shows "N× played" on its row. Long-press a patched game for **Open**, **Play in Cardboard
-  (3-D viewer)**, **Rename...**, **Add to favourites** / **Remove from favourites** and **Remove from library**.
+  (3-D viewer)**, **Rename…**, **Add to favourites** / **Remove from favourites** and **Remove from library**.
 
 ![A game's details: system, category, file, folder and plays, with Play, Play in Cardboard (3-D viewer), Add to favourites and Apply patch](../img/manual/android-library-details.png)
 
 - **Box art** turns cover pictures on or off (the same switch is in ☰ > **Sync & box art** > "Box art in the library
   (downloads covers)"). Off by default; only game names are sent.
-- An empty library shows: "Empty garage. Add a folder of your own game backups ("Add folder...") and they line up here,
+- An empty library shows: "Empty garage. Add a folder of your own game backups ("Add folder…") and they line up here,
   or open a single file with "Open ROM…"."
 
 The scan cache works as on the desktop (kept in the app's own storage, never in your folder).

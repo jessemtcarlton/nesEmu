@@ -10,7 +10,7 @@ multi-code cheats. Code: `src/NesCore/Cheats.cs` (decoding and applying), `src/N
 ## Which systems
 
 **Cheat codes are NES only** (including Famicom Disk System games). The Cheats menu entry is hidden while any other system's
-game runs (desktop Tools > Cheats..., Android Menu > Game > Cheats…), and RAM search's "Add to cheat list" answers "Cheat codes
+game runs (desktop Tools > Cheats…, Android Menu > Game > Cheats…), and RAM search's "Add to cheat list" answers "Cheat codes
 are for NES games only." The code has no decoder for Game Boy GameShark / Game Genie, Super NES, Game Boy Advance, Sega or any
 other system's codes.
 
@@ -96,8 +96,8 @@ Errors are shown under the list, for example "Game Genie codes are 6 or 8 letter
 
 ## Entering a code (desktop)
 
-1. Load the game. Open Tools > Cheats.... The window title is "Cheats - <game name>".
-2. In **Code:** type the code (the box hints `SXIOPO / 8123:AD / 0075=09`). Optionally type a description in the second box.
+1. Load the game. Open Tools > Cheats…. The window title is "Cheats - <game name>".
+2. In **Code** type the code (the box hints `SXIOPO / 8123:AD / 0075=09`). Optionally type a description in the second box.
 3. Press **Add** (or Enter). The code appears with its tick box checked (enabled), the **Decoded** text and the description.
 4. Untick a cheat to switch it off without removing it. **Remove** (or Delete) removes the selected cheat. **Close** closes
    the window.
@@ -116,11 +116,11 @@ freeze). Long-press a code to delete." Type the code and description, tap **Add*
 
 BeamRacer carries the NES cheat files of libretro-database (CC BY-SA 4.0) inside the app.
 
-1. In the Cheats window press **Browse cheat database...**. The "Cheat database" window opens.
+1. In the Cheats window press **Browse cheat database…**. The "Cheat database" window opens.
 2. The left list shows the games whose names match the loaded file name (No-Intro, GoodNES and plain names are normalised and
    compared). The status line names the best match: "<game> (best match for this ROM): N cheats, M checked". If nothing
    matches it says "No matching game found - search for it above."
-3. To pick another game, type in **Search all games...**.
+3. To pick another game, type in **Search all games…**.
 4. Tick the cheats you want (**Tick all** / **Untick all** help), then **Add ticked**. **Cancel** adds nothing.
 5. The chosen cheats are added to the game's list **disabled** ("Nothing is enabled until you tick it in the Cheats window").
    Codes already in the list are skipped; the line under the list reports "Cheat database: N cheat(s) imported, M already in the
@@ -128,7 +128,7 @@ BeamRacer carries the NES cheat files of libretro-database (CC BY-SA 4.0) inside
 
 ## Importing a `.cht` file or a pasted list
 
-**Import .cht...** reads a file (filter "Cheat files (*.cht;*.txt)"). The format is detected:
+**Import .cht…** reads a file (filter "Cheat files (*.cht;*.txt)"). The format is detected:
 
 - **RetroArch `.cht`** (`cheats = N`, `cheatN_desc`, `cheatN_code`, `cheatN_enable`): each entry's code is parsed as above
   (multi-codes with `+` included) and keeps its enable flag. RetroArch's own RAM cheats (`cheatN_address`, `cheatN_value`,
@@ -137,14 +137,14 @@ BeamRacer carries the NES cheat files of libretro-database (CC BY-SA 4.0) inside
   (`cheat_type` 1) are supported, bit-sized ones are skipped.
 - **Anything else** is read as a code list (below).
 
-**Paste list...** opens "Paste cheat list": paste text copied from a cheat site, with a live count of what will be imported.
+**Paste list…** opens "Paste cheat list": paste text copied from a cheat site, with a live count of what will be imported.
 Rules: one cheat per line, the code anywhere on the line and the rest as its description; several codes on a line make one
 multi-code cheat; a line with only text is the description of the code-only lines that follow it (grouped into one cheat) until
 the next text line or blank line. Lines that look like codes but do not parse are counted as skipped. Press **Import**.
 
 Note that BeamRacer's own saved `<rom>.cht` (the `+ CODE description` lines) is not the RetroArch format. To move a game's
 cheats to another machine, copy that file into the other machine's saves folder under the same ROM name; it is read when the
-game loads. (Whether **Import .cht...** reads BeamRacer's own format is unverified.)
+game loads. (Whether **Import .cht…** reads BeamRacer's own format is unverified.)
 
 ## Cheats and the rest of the app
 

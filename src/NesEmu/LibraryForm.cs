@@ -434,6 +434,7 @@ public sealed partial class LibraryForm : Form
     {
         if (id == SystemsViewId) { ShowSystems(); return; } // LibraryForm.Systems.cs
         L.View = id;
+        HideSystems(); // a view (Ctrl+2 to Ctrl+9 too) shows the list, not the tiles
         foreach (var b in _views.Items.OfType<ToolStripButton>()) b.Checked = (string)b.Tag! == id;
         Refilter();
     }
@@ -456,7 +457,7 @@ public sealed partial class LibraryForm : Form
                 PlayedOnly = L.View == "*recent",
                 Regions = (RegionGroup)L.Region,
                 Mapper = MapperShown && L.Mapper >= 0 ? L.Mapper : null, // kept while another system is shown, applied with NES again
-                System = L.System >= 0 ? (ConsoleSystem)L.System : null,
+                System = ShownSystem >= 0 ? (ConsoleSystem)ShownSystem : null,
                 Sort = L.View == "*recent" ? LibrarySort.LastPlayed : (LibrarySort)L.Sort,
                 Descending = L.View != "*recent" && L.Descending,
             };
@@ -480,7 +481,7 @@ public sealed partial class LibraryForm : Form
     {
         if (_index == null) return;
         string src = _index.FromIndex ? "index.csv" : "folder scan";
-        string filt = (L.System >= 0 ? " · " + ConsoleSystems.Name((ConsoleSystem)L.System) : "") + (L.Region != 0 ? " · " + RomIndex.RegionLabel((RegionGroup)L.Region) : "") + (MapperShown && L.Mapper >= 0 ? " · mapper " + L.Mapper : "");
+        string filt = (ShownSystem >= 0 ? " · " + ConsoleSystems.Name((ConsoleSystem)ShownSystem) : "") + (L.Region != 0 ? " · " + RomIndex.RegionLabel((RegionGroup)L.Region) : "") + (MapperShown && L.Mapper >= 0 ? " · mapper " + L.Mapper : "");
         _status.Text = $"{_rows.Count} shown{filt}   ·   {_index.Entries.Count} in library ({src}, " +
                        (_scanStatus.Length > 0 ? _scanStatus + ")" : $"loaded in {_index.LoadMs:0} ms)") +
                        (_patched.Count > 0 ? $" + {_patched.Count} patched" : "") + $"   ·   {Favourites(State.Favourites.Count + _settings.PatchedGames.Count(g => g.Favourite))}";
@@ -598,6 +599,7 @@ public sealed partial class LibraryForm : Form
                 return true;
             case Keys.Enter:
                 if (_region.DroppedDown || _mapper.DroppedDown) break;
+                if (ActiveControl is IButtonControl focused) { focused.PerformClick(); return true; } // a focused button (System) does its own job, not Play
                 OpenSelected(); return true;
             case Keys.Control | Keys.D:
                 ToggleFavourite(); return true;
@@ -813,6 +815,40 @@ public sealed partial class LibraryForm : Form
 
     // ------------------------------------------------------------------ selftest
     /// <summary>Test hook (BeamRacer --selftest): sets the search text as if typed.</summary>
+    /// <summary>Selftest: a key through the window's own key handling (what ProcessCmdKey does with it); true when handled.</summary>
+    internal bool TestKey(Keys key)
+    {
+        var m = Message.Create(Handle, 0x0100, (nint)(key & Keys.KeyCode), 0); // WM_KEYDOWN
+        return ProcessCmdKey(ref m, key);
+    }
+
+    /// <summary>Selftest: focuses a control of the window (the System button).</summary>
+    internal void TestFocus(Control c) { Activate(); ActiveControl = c; }
+
+    /// <summary>The view shown ("*fav", "*all", a category) (selftest).</summary>
+    internal string ViewShown => L.View;
+
+    /// <summary>Selftest: shows a part of the folder's games the way a scan's batch does (the tiles, views and filter from them).</summary>
+    internal void TestShowBatch(Func<RomEntry, bool> keep)
+    {
+        if (_index == null) return;
+        var part = new RomIndex { Root = _index.Root };
+        part.Entries.AddRange(_index.Entries.Where(keep));
+        _full ??= _index;
+        _index = part;
+        _patchedDirty = true; BuildViews(); BuildMapperChoices(); Refilter();
+    }
+
+    /// <summary>Selftest: back to the whole folder after <see cref="TestShowBatch"/>.</summary>
+    internal void TestShowFull()
+    {
+        if (_full == null) return;
+        _index = _full; _full = null;
+        _patchedDirty = true; BuildViews(); BuildMapperChoices(); Refilter();
+    }
+
+    RomIndex? _full;
+
     /// <summary>Selftest: selects the first row and posts Enter or a double-click to the list itself (real window messages,
     /// nothing goes to other applications).</summary>
     internal void TestActivateFirst(bool doubleClick)

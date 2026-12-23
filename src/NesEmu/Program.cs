@@ -1051,6 +1051,8 @@ static partial class Program
         if (idFail > 0) return 50;
         if (TasShots(form, host, Shot) is int tasFail and > 0) return tasFail;
         if (LibraryShots(form, host, rom, Shot) is int libFail and > 0) return libFail;
+        if (LibraryFilterSelfTest(form, host, rom, outDir) is int filterFail and > 0) return filterFail; // Program.LibraryFilter.cs
+        if (ThemeRowSelfTest() is int rowFail and > 0) return rowFail; // Program.LibraryFilter.cs
         if (PatchedGameTest(form, host, rom, Shot) is int patchFail and > 0) return patchFail;
         if (ControllersTest(form, host, Shot) is int ctlFail and > 0) return ctlFail;
         if (_uiOnly)

@@ -164,14 +164,12 @@ static partial class Theme
         if (e.Control == null) return;
         Walk(e.Control);
         // added to a window already on screen (a page built on demand): align its rows too
-        if (sender is Control parent && parent.FindForm() is { IsHandleCreated: true, Visible: true } f && !_alignPending.Contains(f))
-        {
-            _alignPending.Add(f);
+        if (sender is Control parent && parent.FindForm() is { IsHandleCreated: true, Visible: true } f && _alignPending.TryAdd(f, f))
             f.BeginInvoke(() => { _alignPending.Remove(f); if (!f.IsDisposed) AlignRows(f); });
-        }
     }
 
-    static readonly HashSet<Form> _alignPending = new();
+    // weak: a window closed before its queued alignment ran (the message is dropped with it) is not kept alive here
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Form, object> _alignPending = new();
 
     /// <summary>Text colours the forms set for meaning, mapped to the theme: red-ish = warning amber, green = success.</summary>
     public static Color MapText(Color c)

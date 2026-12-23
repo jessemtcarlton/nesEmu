@@ -1,5 +1,6 @@
 using System.Drawing.Imaging;
 using NesCore.Library;
+using NesCore.Firmware;
 using NesCore.Systems;
 using SystemIcons = NesCore.Systems.SystemIcons;
 
@@ -30,15 +31,34 @@ public sealed partial class LibraryForm
 
     /// <summary>The mapper filter applies to NES games only: shown while the NES is the system filtered, or while every game in
     /// the library is an NES game.</summary>
-    internal bool MapperShown => L.System == (int)ConsoleSystem.Nes || (L.System < 0 && _tiles.Count > 0 && _tiles.All(t => t.System == ConsoleSystem.Nes));
+    internal bool MapperShown => ShownSystem == (int)ConsoleSystem.Nes || (ShownSystem < 0 && _tiles.Any(t => t.Games > 0) && _tiles.Where(t => t.Games > 0).All(t => t.System == ConsoleSystem.Nes));
+
+    /// <summary>
+    /// The system the list is filtered to: the remembered one while it has a tile, else -1 (all). The setting itself is written only
+    /// by a choice, so a folder scan still in progress (its first batches without that system), or a folder without it for now,
+    /// leaves it for when its games are back.
+    /// </summary>
+    internal int ShownSystem => L.System >= 0 && _tiles.Any(t => (int)t.System == L.System) ? L.System : -1;
+
+    /// <summary>A tile's text (selftest), or null without one.</summary>
+    internal string? TileText(ConsoleSystem system) => _systemsPanel.Controls.OfType<Button>().FirstOrDefault(b => b.Tag is ConsoleSystem s && s == system)?.Text;
+
+    /// <summary>The tiles' controls now in the Systems view (selftest: none left behind by a rebuild).</summary>
+    internal int TileControls => _systemsPanel.Controls.Count;
+
+    /// <summary>The remembered system (selftest: kept while it is not shown).</summary>
+    internal int SavedSystem => L.System;
 
     /// <summary>The System button's text: the system shown, or All (its chevron, drawn like the drop-downs', says it opens a choice).</summary>
-    internal string SystemsButtonText => "System: " + (L.System >= 0 ? ConsoleSystems.Name((ConsoleSystem)L.System) : "All");
+    internal string SystemsButtonText => "System: " + (ShownSystem >= 0 ? ConsoleSystems.Name((ConsoleSystem)ShownSystem) : "All");
 
     /// <summary>The System button in the search bar, between the search box and Region.</summary>
     internal Button SystemButton => _systemBtn;
 
-    readonly Button _systemBtn = new() { Margin = new Padding(0, 0, 8, 0) };
+    readonly Button _systemBtn = new()
+    {
+        Margin = new Padding(0, 0, 8, 0), AccessibleRole = AccessibleRole.ButtonDropDown, AccessibleDescription = "Ctrl+1: a tile per system",
+    };
 
     void MakeSystemButton()
     {
@@ -61,9 +81,8 @@ public sealed partial class LibraryForm
     /// <summary>The tiles for the library's games (after a load).</summary>
     void AddSystemsButton(List<RomEntry> all)
     {
-        _tiles = LibrarySystems.Tiles(all.Select(e => e.System));
-        // a remembered system the folder has no games for any more (or a plugin platform not loaded this run): show all
-        if (IndexLoaded && L.System >= 0 && _tiles.Count > 0 && !_tiles.Any(t => (int)t.System == L.System)) L.System = -1;
+        // a system with only its BIOS in the folder gets a tile too (0 games), so its BIOS / firmware section can be reached
+        _tiles = LibrarySystems.WithFirmware(LibrarySystems.Tiles(all.Select(e => e.System)), LibrarySystems.FirmwareSystems(FirmwareIndex.Current));
         UpdateSystemButton();
         if (_systemsPanel.Visible) BuildTiles();
         if (_systemsPending && IndexLoaded)
@@ -89,7 +108,7 @@ public sealed partial class LibraryForm
         _list.Visible = false;
         UpdateFirmwareBox();
         foreach (var b in _views.Items.OfType<ToolStripButton>()) b.Checked = false;
-        var focus = _systemsPanel.Controls.OfType<Button>().FirstOrDefault(t => (int)(ConsoleSystem)t.Tag! == L.System) ?? _systemsPanel.Controls.OfType<Button>().FirstOrDefault();
+        var focus = _systemsPanel.Controls.OfType<Button>().FirstOrDefault(t => (int)(ConsoleSystem)t.Tag! == ShownSystem) ?? _systemsPanel.Controls.OfType<Button>().FirstOrDefault();
         focus?.Focus();
     }
 
@@ -116,8 +135,8 @@ public sealed partial class LibraryForm
     void BuildTiles()
     {
         _systemsPanel.SuspendLayout();
-        foreach (Control c in _systemsPanel.Controls) c.Dispose();
-        _systemsPanel.Controls.Clear();
+        // disposing removes a tile from the collection, so take the first each time (a foreach skips every other one)
+        while (_systemsPanel.Controls.Count > 0) _systemsPanel.Controls[0].Dispose();
         if (_tiles.Count == 0)
             _systemsPanel.Controls.Add(new Label { AutoSize = true, ForeColor = Theme.Dim, Text = "No games in the library folder yet: choose one at the bottom right." });
         int px = this.Px(SystemIcons.Size * TileScale);
@@ -125,22 +144,22 @@ public sealed partial class LibraryForm
         // All systems first, the size of the others; the system shown says so in words, not by its fill alone
         var all = new Button
         {
-            Text = "All systems\n" + _tiles.Sum(t => t.Games) + " games" + (L.System < 0 ? "\n✓ shown" : ""), Size = size, Margin = new Padding(this.Px(8)),
+            Text = "All systems\n" + _tiles.Sum(t => t.Games) + " games" + (ShownSystem < 0 ? "\n✓ shown" : ""), Size = size, Margin = new Padding(this.Px(8)),
             Padding = new Padding(this.Px(6)), Tag = (ConsoleSystem)255,
         };
         all.Click += (_, _) => ChooseSystem(null);
-        AddTile(all, L.System < 0);
+        AddTile(all, ShownSystem < 0);
         foreach (var t in _tiles)
         {
             var tile = new Button
             {
                 Tag = t.System, Image = TileImage(t.System), ImageAlign = ContentAlignment.TopCenter, TextAlign = ContentAlignment.BottomCenter,
-                Text = t.Name + "\n" + t.Games + (t.Games == 1 ? " game" : " games") + FirmwareTileLine(t.System) + ((int)t.System == L.System ? "\n✓ shown" : ""), Size = size,
+                Text = t.Name + "\n" + t.Games + (t.Games == 1 ? " game" : " games") + FirmwareTileLine(t.System) + ((int)t.System == ShownSystem ? "\n✓ shown" : ""), Size = size,
                 Margin = new Padding(this.Px(8)), Padding = new Padding(this.Px(6)),
             };
             var sys = t.System;
             tile.Click += (_, _) => ChooseSystem(sys);
-            AddTile(tile, (int)sys == L.System);
+            AddTile(tile, (int)sys == ShownSystem);
         }
         _systemsPanel.ResumeLayout();
     }

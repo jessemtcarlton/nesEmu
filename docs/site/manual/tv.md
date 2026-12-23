@@ -32,14 +32,14 @@ launcher feature as optional, so the same APK still installs on phones and table
 
 ## Getting games onto the TV
 
-Games are opened the same way as on a phone: **Open ROM...** or a folder in the [library](library.md) (**+ Add
-folder...**). Both use Android's file picker, and most Google TV and Android TV devices come without it (the Google TV
+Games are opened the same way as on a phone: **Open ROM…** or a folder in the [library](library.md) (**+ Add
+folder…**). Both use Android's file picker, and most Google TV and Android TV devices come without it (the Google TV
 emulator image has none, and only a stub that says "You don't have an app that can do this"). BeamRacer checks first:
 
-- **Open ROM...** (and the other "open a file" buttons: patches, BIOS files, palettes, Lua scripts, ...) falls back to a
+- **Open ROM…** (and the other "open a file" buttons: patches, BIOS files, palettes, Lua scripts, ...) falls back to a
   file manager app that offers files to other apps, when one is installed. With none, it says "This device has no file
   picker. Install a file manager app, then try again."
-- **+ Add folder...** needs the folder picker, which has no stand-in: without it the library says so, and games open one
+- **+ Add folder…** needs the folder picker, which has no stand-in: without it the library says so, and games open one
   at a time.
 - **Open with**: in a file manager on the TV, open a game file (`.nes`, `.zip`, `.gb`, ...) and choose BeamRacer (it is
   offered for files the file manager calls a ROM, a zip or plain binary data; which ones depends on the file manager). The
@@ -62,7 +62,7 @@ grant lasting access (unverified per file manager); opening it again from the fi
 | Menu (on remotes that have it) | opens the menu | closes the menu |
 
 - The menu's Game section has **Close game** (back to the library, on its Systems view when the folders hold more than
-  one system) and, on a TV, **Quit BeamRacer...** below it. Both save the game as "On close" first when **Save a state
+  one system) and, on a TV, **Quit BeamRacer…** below it. Both save the game as "On close" first when **Save a state
   when the game closes** is on ([Auto states](saves-and-states.md#auto-states)); the quit question then says so.
 - When a game with an "On close" state opens and **Resume when a game opens** is Ask, "Resume where you left off?" asks
   with **Resume** focused: OK resumes, Back or **Start over** runs the game from power on.
@@ -88,7 +88,7 @@ picks it up as player 1 when you press a button (see [Controls](controls.md#andr
 
 ## Settings for TVs
 
-In ☰ > Input > **Controllers / remap...** > **Players**:
+In ☰ > Input > **Controllers / remap…** > **Players**:
 
 - **On-screen controls**: on a TV the default is **Never show**. Choose **Hide when a controller is used** or **Always
   show** to bring them back (for a TV with a touch screen).
@@ -100,7 +100,7 @@ In ☰ > Input > **Controllers / remap...** > **Players**:
 - The app runs in landscape only on a TV.
 - Menus, settings screens and the overlays (the menu panel, FPS, messages, the NSF player) keep a margin of 48 by 27 dp from
   the screen's edges, clear of TV overscan. The game picture itself is not shrunk: it fills the screen as set in
-  **Display...** (aspect, scaling, frames).
+  **Display…** (aspect, scaling, frames).
 - Text in the app's own screens is 15% larger than on a phone, for reading from the sofa.
 
 ## Not on TVs

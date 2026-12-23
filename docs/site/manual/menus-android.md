@@ -37,26 +37,26 @@ CD, MSX / MSX2 for both MSX models). With no game loaded, everything is shown, s
 
 ## Game
 
-- **Open ROM...**, **Library...**
+- **Open ROM…**, **Library…**
 - **Close game** (with a game loaded): ends the game and opens the library, on its Systems view when the folders hold more
   than one system ([Close game](saves-and-states.md#close-game))
-- **Quit BeamRacer...** (on a TV only, below Close game: asks "Quit BeamRacer?"; holding Back asks the same)
+- **Quit BeamRacer…** (on a TV only, below Close game: asks "Quit BeamRacer?"; holding Back asks the same)
 - **Reset**, **Pause** / **Resume ▶**, **Screenshot** (saved to Pictures/BeamRacer)
-- **Cheats...** (NES only), **RAM search...**, **Lua script...** (NES only; other systems show RAM search alone). Cheats, RAM search and Lua are refused in
+- **Cheats…** (NES only), **RAM search…**, **Lua script…** (NES only; other systems show RAM search alone). Cheats, RAM search and Lua are refused in
   hardcore.
 - **Patch (IPS / UPS / BPS)**: **Play as** (None (unpatched) and each remembered patch, shown when the ROM has some),
-  **Apply patch...**, **Remove patch**. A caption names the patch in use: "Patched with ...: its own saves, states and
+  **Apply patch…**, **Remove patch**. A caption names the patch in use: "Patched with ...: its own saves, states and
   cheats."
 - **FDS disk** (Famicom Disk System games): Eject, Disk 1A, Disk 1B, ...
-- **FDS BIOS** (NES only): Auto, Built-in, Original only, Library; **Set disksys.rom...** (reads "Set disksys.rom... (set)" once a
+- **FDS BIOS** (NES only): Auto, Built-in, Original only, Library; **Set disksys.rom…** (reads "Set disksys.rom… (set)" once a
   file is installed).
-- **Insert coin (Vs.)**, **Vs. DIP switches...** (Vs. System games)
-- **Battery saves**: **Export battery save...**, **Import battery save...** (games with a battery), **Export all saves
-  (.zip)...**, **Import all saves (.zip)...**
+- **Insert coin (Vs.)**, **Vs. DIP switches…** (Vs. System games)
+- **Battery saves**: **Export battery save…**, **Import battery save…** (games with a battery), **Export all saves
+  (.zip)…**, **Import all saves (.zip)…**
 
 ## RetroAchievements
 
-**Log in...** / **Log out**, **Switch user...**, **Achievements...**, **Profile (web)**, **Game page (web)**, **Hardcore
+**Log in…** / **Log out**, **Switch user…**, **Achievements…**, **Profile (web)**, **Game page (web)**, **Hardcore
 mode**. Caption: "Hardcore: no save-state loading, rewind, cheats, slow motion, frame advance, movie playback, Lua writes or
 debug tools. Turning it on restarts the game." See [RetroAchievements](achievements.md).
 
@@ -74,7 +74,7 @@ default), **Resume when a game opens** (Ask, Always, Never) and **Autosave every
 ## Input
 
 - A caption lists the connected controllers.
-- **Controllers / remap...**: the controller setup screen (see [Controls](controls.md#android-controller-setup)).
+- **Controllers / remap…**: the controller setup screen (see [Controls](controls.md#android-controller-setup)).
 - **NES ports** (NES only): **Port 1**, **Port 2**: Controller, Zapper (tap to shoot), Arkanoid paddle (drag, tap), Power Pad side A,
   Power Pad side B.
 - **Expansion port** (NES only): None, Famicom 4-player, Arkanoid (FC).
@@ -85,20 +85,20 @@ default), **Resume when a game opens** (Ask, Always, Never) and **Autosave every
 
 ## Display
 
-- **Display... (aspect, filter, renderer)**: the Display screen (see [Settings](settings.md#android-display-screen)).
+- **Display… (aspect, filter, renderer)**: the Display screen (see [Settings](settings.md#android-display-screen)).
 - **Keep clear of camera cutout & rounded corners**
 - **Show FPS**
 - **Flash a red mark when the emulation slows down or drops time**
 - **NES picture and palette** (NES only): **Remove sprite limit (less flicker)**, **Emulate OAM corruption (accurate sprite glitches)**, **Use HD pack**,
-  **Load HD pack (zip)...** (with a status caption), **Palette** (a list), **Load .pal file...**, **NTSC adjust...**
+  **Load HD pack (zip)…** (with a status caption), **Palette** (a list), **Load .pal file…**, **NTSC adjust…**
 
 ## Cardboard & 3-D
 
-![The Cardboard and 3-D section with an NES game: Cardboard view, Cardboard viewer..., the 3-D glasses games choice and the red / blue 3-D pictures choice](../img/manual/android-menu-cardboard.png)
+![The Cardboard and 3-D section with an NES game: Cardboard view, Cardboard viewer…, the 3-D glasses games choice and the red / blue 3-D pictures choice](../img/manual/android-menu-cardboard.png)
 
 For every system, right after Display:
 
-- **Cardboard view** (with a game loaded) and **Cardboard viewer...** (the viewer's lens profile: scan its QR code, or type
+- **Cardboard view** (with a game loaded) and **Cardboard viewer…** (the viewer's lens profile: scan its QR code, or type
   its numbers). The caption says what the view shows for the running game: "This Virtual Boy game shows in 3-D, each eye its
   own picture", "This game is driving its 3-D glasses: it shows in 3-D", "This game's red / blue picture is split between the
   eyes: it shows in 3-D" or "This game shows on a big flat screen."
@@ -114,9 +114,9 @@ See [VR and Cardboard](vr.md).
 
 - **Model**: Auto, Game Boy, Game Boy Color.
 - **Start-up**: Start the game, BeamRacer intro.
-- **Original Game Boy boot ROM...**, **Original Game Boy Color boot ROM...**, **Forget the original boot ROMs**.
+- **Original Game Boy boot ROM…**, **Original Game Boy Color boot ROM…**, **Forget the original boot ROMs**.
 - **Camera (Game Boy Camera)**: **Camera sees** (Phone camera, Picture, Test pattern), **Which camera** (Front, Back),
-  **Mirror the front camera**, **Choose picture...**.
+  **Mirror the front camera**, **Choose picture…**.
 - **Tilt (Kirby Tilt 'n' Tumble, Command Master)**: **Set current position as level**, **Tilt sensitivity** (0.5×, 1×,
   1.5×, 2×). "This device has no motion sensor: tilt games stay level." when it has none.
 
@@ -127,7 +127,7 @@ running Super NES game."
 
 ## Game Boy Advance
 
-**BIOS**: Auto, Built-in, gba_bios.bin, Library; **Import gba_bios.bin...** ("(set)" once imported).
+**BIOS**: Auto, Built-in, gba_bios.bin, Library; **Import gba_bios.bin…** ("(set)" once imported).
 
 ## Master System / Game Gear
 
@@ -150,35 +150,35 @@ consoles)**. A change restarts a running game.
 
 ## 32X
 
-**BIOS**: Auto, Built-in, Original files, Library (all three found in the library); **Import the 32X BIOS files...** (choose all three: `32X_G_BIOS.BIN`,
+**BIOS**: Auto, Built-in, Original files, Library (all three found in the library); **Import the 32X BIOS files…** (choose all three: `32X_G_BIOS.BIN`,
 `32X_M_BIOS.BIN`, `32X_S_BIOS.BIN`). The 32X uses the Mega Drive settings above.
 
 ## Sega CD / Mega-CD
 
-**BIOS**: Auto, Built-in, Original files, Library (the disc's region first); **Import a Sega CD BIOS (USA)...**, **(Europe)...**, **(Japan)...** (a 128 KB
+**BIOS**: Auto, Built-in, Original files, Library (the disc's region first); **Import a Sega CD BIOS (USA)…**, **(Europe)…**, **(Japan)…** (a 128 KB
 file each); **RAM cartridge** (None, 8 KB, 32 KB, 128 KB, 512 KB). The caption names the regions whose BIOS was imported. A
 change restarts a running disc. Discs open from the library folder; the Sega CD uses the Mega Drive settings above.
 
 ## Commodore VIC-20 / 64
 
 **Video standard** (Auto, NTSC (60 Hz), PAL (50 Hz)), **Firmware** (Auto, Built-in, Original ROMs), **Import VIC-20 ROM set
-(zip)...**, **Import C64 ROM set (zip)...**, **Import 1541 drive ROM (zip)...**, **C64 SID** (6581, 8580), **VIC-20 memory** (Auto,
+(zip)…**, **Import C64 ROM set (zip)…**, **Import 1541 drive ROM (zip)…**, **C64 SID** (6581, 8580), **VIC-20 memory** (Auto,
 None, 3 KB, 8 KB, 16 KB, 24 KB, 32 KB), **Border** (Normal, Full, None), **C64 joystick in port 1**. All but the joystick port
 restart a running game; none can change during netplay.
 
 ## Atari 400 / 800 / XL / XE
 
 **Model** (400 / 800, 800XL, 130XE), **Video standard** (Auto, NTSC (60 Hz), PAL (50 Hz)), **Operating system** (Auto, Built-in, From library),
-**Import Atari OS / BASIC ROMs (zip or file)...**. Each restarts a running game; none can change during netplay.
+**Import Atari OS / BASIC ROMs (zip or file)…**. Each restarts a running game; none can change during netplay.
 ## MSX / MSX2
 
 **Machine** (Auto, MSX, MSX2), **Region (keyboard)** (Auto, Japan, Europe, USA), **Video** (Auto, 60 Hz, 50 Hz), **BIOS** (Auto,
-Built-in, Original ROMs, Library), **Import MSX main ROM (32 KB)...**, **Import MSX2 SUB-ROM (16 KB)...**, **Import disk ROM (16 KB)...**,
+Built-in, Original ROMs, Library), **Import MSX main ROM (32 KB)…**, **Import MSX2 SUB-ROM (16 KB)…**, **Import disk ROM (16 KB)…**,
 **FM unit (MSX-MUSIC)**, **Mouse in port 1 (MSX2)**. All restart a running MSX game; the choices cannot change during netplay.
 
 ## FM Towns
 
-**Firmware** (Auto, Original ROMs, From library), **Import FM Towns ROM set (zip)...**, **Mouse in pad port 2 (drag on the picture, tap to
+**Firmware** (Auto, Original ROMs, From library), **Import FM Towns ROM set (zip)…**, **Mouse in pad port 2 (drag on the picture, tap to
 click)**. The FM Towns needs your own ROMs. Floppy images (`.d88`, `.d77`, `.hdm`) and CD images (`.cue`, `.ccd`, `.iso`, `.chd`) open; open a CD
 from the library folder that holds its track files. Changes apply to the next game.
 
@@ -213,9 +213,9 @@ See [Speed](speed.md) and [Sound](sound.md).
 
 ## Movie & netplay
 
-**Record from power on...**, **Record from now...**, **Play (.nesmov / .fm2)...** (NES; **Play movie...** for the other
+**Record from power on…**, **Record from now…**, **Play (.nesmov / .fm2)…** (NES; **Play movie…** for the other
 systems; not in hardcore), **Stop** (shows what
-is running), **Read-only playback**, **Export last movie as .fm2 (NES)...** (NES only), **Netplay...** (reads "Netplay...
+is running), **Read-only playback**, **Export last movie as .fm2 (NES)…** (NES only), **Netplay…** (reads "Netplay…
 (connected)" in a session; see [Netplay](netplay.md)).
 
 ## Video recording
@@ -236,16 +236,16 @@ is running), **Read-only playback**, **Export last movie as .fm2 (NES)...** (NES
 
 ## Sync & box art
 
-A caption names the sync folder and the last result. **Choose sync folder...**, **Sync now**, **Stop syncing**, **Box art
+A caption names the sync folder and the last result. **Choose sync folder…**, **Sync now**, **Stop syncing**, **Box art
 in the library (downloads covers)**. See [Saves and states](saves-and-states.md#save-sync-folder).
 
 ## NES debugger
 
-**Debugger / viewers...**: the debugger and the memory, pattern, nametable and status viewers. Refused in hardcore.
+**Debugger / viewers…**: the debugger and the memory, pattern, nametable and status viewers. Refused in hardcore.
 
 ## About
 
-**Licences...**
+**Licences…**
 
 ## Checking the menu
 

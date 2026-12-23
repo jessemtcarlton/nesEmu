@@ -70,10 +70,10 @@ Elsewhere on this site
 
 ## Conventions
 
-- Menu paths are written with `>`: **File > Battery Save > Sync folder...** means the File menu, its Battery Save
-  submenu, and the item "Sync folder...".
+- Menu paths are written with `>`: **File > Battery Save > Sync folder…** means the File menu, its Battery Save
+  submenu, and the item "Sync folder…".
 - Desktop menu captions are quoted without the `&` access-key markers the code uses (the code's `S&tate Slot` is shown
   as "State Slot"; underlined letters still work with Alt).
-- Default keys are the defaults. Almost every key can be rebound in **Input > Controllers, buttons & hotkeys...**
-  (desktop) or **Input > Controllers / remap...** (Android); the menus always show the current binding.
+- Default keys are the defaults. Almost every key can be rebound in **Input > Controllers, buttons & hotkeys…**
+  (desktop) or **Input > Controllers / remap…** (Android); the menus always show the current binding.
 - Keyboard capture for home computer systems (typing on an emulated keyboard) is planned; it is not in this version.

@@ -13,7 +13,7 @@ Code: `src/NesCore/RamSearch.cs` (search, value formats, address list), `src/Nes
 
 | | How to open |
 |---|---|
-| Desktop | Tools > RAM Search... (Ctrl+F). Window title: "RAM Search". |
+| Desktop | Tools > RAM Search… (Ctrl+F). Window title: "RAM Search". |
 | Android | Menu > Game > RAM search… (opens the Debug screen on its "RAM search" tab) |
 
 It is not available in RetroAchievements hardcore mode (the status bar says "RAM search is disabled in RetroAchievements
@@ -36,7 +36,7 @@ Top half, the search:
 | Control | Meaning |
 |---|---|
 | **Scan type** | How to compare (lists below). The list changes after the first scan. |
-| **Value** ... **and** ... | The number to compare with. The second box is only for **Between...**. Decimal; prefix `$` or `0x` for hex, or tick **Hex**. Press Enter in a box to run the scan. |
+| **Value** ... **and** ... | The number to compare with. The second box is only for **Between…**. Decimal; prefix `$` or `0x` for hex, or tick **Hex**. Press Enter in a box to run the scan. |
 | **First scan** | Starts a search. After the first scan the button reads **New scan** and starts over. |
 | **Next scan** | Filters the remaining candidates against fresh memory. |
 | **Undo** | Takes back the last scan (one level). Undoing the first scan resets the search. |
@@ -51,25 +51,25 @@ Bottom half, the **Address list** (see [The address list](#the-address-list)).
 
 ### First-scan types
 
-| Caption | Keeps addresses whose value is... |
+| Caption | Keeps addresses whose value is… |
 |---|---|
 | Exact value | equal to Value |
 | Unknown initial value | anything (keeps every address; use it when you do not know the number) |
-| Greater than... | greater than Value |
-| Less than... | less than Value |
-| Between... | between the two values (inclusive, either order) |
-| Not equal to... | different from Value |
+| Greater than… | greater than Value |
+| Less than… | less than Value |
+| Between… | between the two values (inclusive, either order) |
+| Not equal to… | different from Value |
 
 ### Next-scan types
 
 Compared with the previous scan unless the caption says otherwise.
 
-| Caption | Keeps addresses whose value now... |
+| Caption | Keeps addresses whose value now… |
 |---|---|
 | Exact value | equals Value |
-| Not equal to... | differs from Value |
-| Greater than... / Less than... | is greater / less than Value |
-| Between... | is between the two values |
+| Not equal to… | differs from Value |
+| Greater than… / Less than… | is greater / less than Value |
+| Between… | is between the two values |
 | Increased / Decreased | went up / down since the previous scan |
 | Increased by… / Decreased by… | went up / down by exactly Value |
 | Changed / Unchanged | changed / stayed the same since the previous scan |
@@ -85,7 +85,7 @@ repository's own scripts: `scripts/bizhawk_style_smb.lua` reads lives from `$075
 game stores "lives minus one". That off-by-one is a good lesson in itself.
 
 1. Start the game and begin playing. Note the number of lives the game shows (say 3).
-2. Open Tools > RAM Search... (Ctrl+F). Leave **Value type** at `1 byte`, Signed and BCD off.
+2. Open Tools > RAM Search… (Ctrl+F). Leave **Value type** at `1 byte`, Signed and BCD off.
 3. **Scan type** `Exact value`, **Value** `3`, press **First scan**. Expect many results: the NES has only 2 KB of RAM, but
    lots of bytes hold small numbers.
 4. Lose a life, wait until play resumes, and choose **Exact value** `2`, **Next scan**. Here is the lesson: `$075A` is **not**

@@ -8,7 +8,7 @@ list (watch and test it), a freeze (prove it works), and **Add to cheat list** (
 
 | Step | Tool | NES | Other systems |
 |---|---|---|---|
-| 1. Narrow down candidates | Tools > RAM Search... (Ctrl+F) | yes | yes |
+| 1. Narrow down candidates | Tools > RAM Search… (Ctrl+F) | yes | yes |
 | 2. Watch the candidates live | Address list | yes | yes |
 | 3. Test by poking and freezing | Value (editable), Freeze | yes | yes |
 | 4. Save permanently | Freeze (saved with the address list) | yes | yes |
@@ -22,7 +22,7 @@ stores lives minus one.
 
 ### 1. Search
 
-1. Start a game. Open Tools > RAM Search... (Ctrl+F).
+1. Start a game. Open Tools > RAM Search… (Ctrl+F).
 2. **Value type** `1 byte`. **Scan type** `Unknown initial value`. **First scan**. Every address is a candidate.
 3. Lose a life. When play resumes, **Scan type** `Decreased`, **Next scan**.
 4. Without dying, play a few seconds and run **Next scan** with `Unchanged`. Repeat two or three times: this throws out timers
@@ -55,13 +55,13 @@ a personal cheat on any system this is enough.
 ### 5. Save it as a cheat code (NES)
 
 Select the row and press **Add to cheat list**. The status line says "Added 1 RAM cheat code(s) to Tools > Cheats.". Open
-Tools > Cheats...: the list now holds `075A=08`, decoded as `RAM $075A = $08 (every frame)`, with your description. You can
+Tools > Cheats…: the list now holds `075A=08`, decoded as `RAM $075A = $08 (every frame)`, with your description. You can
 untick the freeze now: the cheat does the same job, can be switched on and off in the Cheats window, and the code can be
 shared. The equivalent Pro Action Replay spelling is `00075A08`.
 
 ### 6. Optional: find the code that changes it (NES)
 
-Right-click the row and choose **Break on write (debugger watchpoint)** (open Debug > Debugger... first). Lose a life: the
+Right-click the row and choose **Break on write (debugger watchpoint)** (open Debug > Debugger… first). Lose a life: the
 debugger stops on the instruction that wrote the new lives value. From there you could make a ROM code (Game Genie) that
 skips the decrement; see [Debugger](debugger.md) and the Game Genie encoding in [Cheat codes](cheat-codes.md). This step is for
 experts and is not needed for a working cheat.

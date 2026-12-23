@@ -8,7 +8,7 @@ Every key the apps respond to outside the game's own buttons, from the code: `sr
 
 ## Desktop hotkeys
 
-Rebind them in **Input > Controllers, buttons & hotkeys... > Hotkeys**. Each hotkey has two key slots and can also be a
+Rebind them in **Input > Controllers, buttons & hotkeys… > Hotkeys**. Each hotkey has two key slots and can also be a
 mouse button or a controller button or combination (hold the first button, press the second, for example Back + RB).
 Keys may use Ctrl, Alt and Shift. "Held hotkeys act while held; the others fire on press." Menus show the current
 binding next to their items.
@@ -74,11 +74,11 @@ These are not in the hotkey list and cannot be rebound.
 | Key | Action |
 |---|---|
 | Esc | leave fullscreen |
-| Ctrl+O | File > Open ROM... |
-| Ctrl+Shift+O | File > Library... |
-| Ctrl+F | Tools > RAM Search... |
-| Ctrl+L | Tools > Lua Script Window... (NES) |
-| Ctrl+D | Debug > Debugger... (NES) |
+| Ctrl+O | File > Open ROM… |
+| Ctrl+Shift+O | File > Library… |
+| Ctrl+F | Tools > RAM Search… |
+| Ctrl+L | Tools > Lua Script Window… (NES) |
+| Ctrl+D | Debug > Debugger… (NES) |
 | Alt + underlined letter | open a menu (File, Emulation, ...) |
 | 1 ... 9 in File > Recent ROMs | open that recent game |
 
@@ -157,7 +157,7 @@ The main window's hotkeys (frame advance, rewind, pause, ...) work in the TAS ed
 
 ## Android
 
-Hotkeys work from every controller and keyboard. Rebind them in ☰ > Input > **Controllers / remap...** > **Hotkeys**. A
+Hotkeys work from every controller and keyboard. Rebind them in ☰ > Input > **Controllers / remap…** > **Hotkeys**. A
 hotkey can be a combination (for example Select + R1): "the first button still reaches the game until the combo is
 complete".
 
