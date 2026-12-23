@@ -235,6 +235,17 @@ static partial class CoreTest
         Check(emptiesItem == "refused" && kids.Items[0] is { Value: 1 },
             $"state nulls: an item of an array the console has is refused, and kept ({emptiesItem}, item {(kids.Items[0] == null ? "null" : kids.Items[0].Value)})");
 
+        // an item of a [StateNullable] array of objects is never emptied (only an array of arrays may be): the state is refused, and the
+        // object is still there
+        var slots = new Slots();
+        var keptItem = slots.Items[0];
+        string emptiesSlot = "";
+        try { StateSnapshot.Load(slots, Stream(tagNew, Len(1), tagNull), []); emptiesSlot = "loaded"; }
+        catch (InvalidDataException) { emptiesSlot = "refused"; }
+        catch (Exception e) { emptiesSlot = "threw " + e.GetType().Name; }
+        Check(emptiesSlot == "refused" && ReferenceEquals(slots.Items[0], keptItem),
+            $"state nulls: an item of a [StateNullable] array of objects is refused, and kept ({emptiesSlot})");
+
         var fine = Stream(tagNew, Len(8), new byte[8], tagNew, Len(9));
         try { StateSnapshot.Load(strict, fine, []); Check(strict.Must?.Value == 9, "state nulls: a state with both fields loads (Value 9)"); }
         catch (Exception e) { Check(false, $"state nulls: a state with both fields loads ({e.GetType().Name}: {e.Message})"); }
@@ -259,6 +270,7 @@ static partial class CoreTest
     sealed class Holder { public byte[] Data = new byte[4]; [StateNullable] public Child? Kid = new() { Value = 7 }; public int[] Tail = new int[1]; }
     sealed class Strict { public byte[] Fifo = new byte[8]; public Child Must = new() { Value = 3 }; }
     sealed class Kids { public Child[] Items = { new Child { Value = 1 } }; }
+    sealed class Slots { [StateNullable] public Child?[] Items = { new Child { Value = 1 } }; }
 
     /// <summary>Frames a mutant that loads is run for, and the slowest frame allowed (a frame over it is a failure to report).</summary>
     const int WalkFrames = 30;

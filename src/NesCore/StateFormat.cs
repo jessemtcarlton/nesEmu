@@ -422,9 +422,9 @@ sealed class StateDocument
         {
             var old = cur.GetValue(i);
             var nv = Convert(a.Elem, a.Items![i], et, old);
-            // an item the console has is not emptied by a state unless its array field is [StateNullable] (see StateSerializer's array
+            // an item the console has is not emptied by a state unless its array field is [StateNullable] and the items are arrays (see StateSerializer's array
             // reader); the named load's undo is a whole raw restore, which gives the item back
-            if (nv == null && old != null && !et.IsValueType && !nullableItems) throw new InvalidDataException("Save state is corrupt: an item of an array is empty in the state, but the console has it");
+            if (nv == null && old != null && !et.IsValueType && (!nullableItems || !et.IsArray)) throw new InvalidDataException("Save state is corrupt: an item of an array is empty in the state, but the console has it");
             cur.SetValue(nv, i);
         }
         return cur;

@@ -252,6 +252,8 @@ public abstract partial class CbmMachine : ICartridgeCore, IBiosCore, IMediaCore
     public virtual void FlushMedia() { }
 
     /// <summary>The disk in drive 8 changed (the drive re-reads it).</summary>
+    // a machine with a true 1541 (the originals and a drive ROM) says so: its state holds the drive, so the setting is named on a refusal
+    protected virtual bool HasTrueDrive => false;
     protected virtual void DiskChanged() { }
 
     // ------------------------------------------------------------------ the firmware host's file access
@@ -475,7 +477,6 @@ public abstract partial class CbmMachine : ICartridgeCore, IBiosCore, IMediaCore
         Tape.Insert(img != null && TapImage.IsTap(img.Data) ? new TapImage(img.Data) : null, pos);
         Tape.Remaining = rem;
         Tape.Motor = motor;
-        DiskChanged();
     }
 
     const uint StateMagic = 0x4D424D43; // "CMBM"
@@ -512,7 +513,10 @@ public abstract partial class CbmMachine : ICartridgeCore, IBiosCore, IMediaCore
         if (data.Length < 24 || BinaryPrimitives.ReadUInt32LittleEndian(data) != StateMagic) throw new InvalidDataException("Not a Commodore save state");
         if (BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(4)) != StateVersion) throw new InvalidDataException("Unsupported save state version");
         if (BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(8)) != _contentCrc) throw new InvalidDataException("Save state is for another game");
-        if (BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(12)) != StateSnapshot.LayoutSignature(this, Excluded)) throw new InvalidDataException("Save state is from another build");
+        if (BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(12)) != StateSnapshot.LayoutSignature(this, Excluded))
+            throw new InvalidDataException(HasTrueDrive
+                ? "Save state does not match this machine: the 1541 drive is on here (Firmware menu, Set 1541 drive ROM), or the state is from another build"
+                : "Save state does not match this machine: the 1541 drive is off here (Firmware menu, Set 1541 drive ROM), or the state is from another build");
         if (BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(16)) != (int)System) throw new InvalidDataException("Save state is for another machine");
         // the firmware it was made with is checked here and switched to after the load has gone through: a refused state leaves it alone
         uint bios = BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(20));

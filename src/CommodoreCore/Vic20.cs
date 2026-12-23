@@ -211,6 +211,8 @@ public sealed partial class Vic20 : CbmMachine, IMos6502Bus, IVicBus
         Tape.Motor = false;
     }
 
+    protected override bool HasTrueDrive => TrueDrive != null;
+
     protected override void DiskChanged()
     {
         var img = Media!.Image(SlotDisk);

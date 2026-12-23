@@ -62,8 +62,8 @@ States are written by reflection over the live object graph (`SaveState.cs`), wi
   states come from files and netplay peers, so treat them as untrusted input (see "Untrusted input" below).
 - A state may not **empty** a class or array field the console has (the next frame would fail on it), nor an **item** of an
   array field: the walker refuses it. A field that is really null in normal use (an optional chip, a disc that can be ejected)
-  is marked `[StateNullable]`. On an array, `[StateNullable]` lets its **items** be empty too: a drive channel with no file
-  open, a closed channel's buffer. An emptied object is kept for the undo of a load, so a refused state puts it back. A
+  is marked `[StateNullable]`. On an array of arrays, `[StateNullable]` lets its **items** be empty too: a drive channel with no file
+  open, a closed channel's buffer. An array of objects never has an empty item: a state that empties one is refused, whatever the attribute says. An emptied array item is kept for the undo of a load, so a refused state puts it back. A
   console's post-load check (`StateIsConsistent`) is passed to the load, so a refused state is undone by the same transaction.
 - `NesTest statetest`, `statecompat` (states of earlier builds) and `rewindtest` must pass after any change to emulated state.
 

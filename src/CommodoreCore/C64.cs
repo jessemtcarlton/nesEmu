@@ -118,6 +118,8 @@ public sealed class C64 : CbmMachine, IMos6502Bus, IVicIIBus
         Tape.Motor = false;
     }
 
+    protected override bool HasTrueDrive => TrueDrive != null;
+
     protected override void DiskChanged()
     {
         var img = Media!.Image(SlotDisk);
