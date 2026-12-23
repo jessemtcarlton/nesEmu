@@ -1,14 +1,18 @@
 using NesCore;
+using NesCore.Sync;
 using NesCore.Systems;
 
 namespace NesEmu;
 
-/// <summary>Battery save support: change detection for periodic flushing, import/export helpers.</summary>
+/// <summary>Battery save support: change detection for periodic flushing, import/export helpers. The files are written outside
+/// EmuLock: the lock stages them (<see cref="SaveBattery"/>) and <see cref="StagedSaves.Flush"/> writes them after it is let go.</summary>
 public sealed partial class EmulatorHost
 {
     const long BatteryFlushMs = 5000;
-    byte[]? _lastSaved;      // snapshot of SaveRam as last written/loaded (EmuLock)
+    byte[]? _lastSaved;      // snapshot of SaveRam as last staged or loaded (EmuLock)
     long _batteryCheck;
+    /// <summary>The save files staged under EmuLock and not yet written (see <see cref="StagedSaves"/>).</summary>
+    readonly StagedSaves _saves; // set in the constructor: its notice is the host's Notice event
 
     public bool HasBattery => CartCore is { } k ? k.HasBattery : Nes.Cart is { HasBattery: true };
     /// <summary>Size in bytes of the current cartridge's battery RAM (0 if none).</summary>
@@ -24,56 +28,67 @@ public sealed partial class EmulatorHost
         _lastSaved = cart is { HasBattery: true } ? (byte[])cart.Mapper.SaveRam.Clone() : null;
     }
 
-    /// <summary>Called from the emulation thread every frame; writes the .sav only if the RAM changed (checked every few seconds).</summary>
+    /// <summary>Called from the emulation thread every frame, outside EmuLock: writes what is staged, and stages the battery RAM
+    /// when it changed (checked every few seconds).</summary>
     void BatteryTick()
     {
+        _saves.Flush(); // FDS disk writes staged during the frame (FdsTick)
         long now = Environment.TickCount64;
         if (now - _batteryCheck < BatteryFlushMs) return;
         _batteryCheck = now;
-        lock (EmuLock)
-        {
-            if (!NesActive) { if (CartBatteryChanged()) SaveBattery(); return; }
-            var cart = Nes.Cart;
-            if (cart == null || !cart.HasBattery || RomPath == null) return;
-            if (_lastSaved != null && cart.Mapper.SaveRam.AsSpan().SequenceEqual(_lastSaved)) return;
-            SaveBattery();
-        }
+        lock (EmuLock) StageBatteryIfChanged();
+        _saves.Flush();
+    }
+
+    /// <summary>Stages the battery RAM when it changed since it was last staged or loaded (EmuLock).</summary>
+    void StageBatteryIfChanged()
+    {
+        if (!NesActive) { if (CartBatteryChanged()) SaveBattery(); return; }
+        var cart = Nes.Cart;
+        if (cart == null || !cart.HasBattery || RomPath == null) return;
+        if (_lastSaved != null && cart.Mapper.SaveRam.AsSpan().SequenceEqual(_lastSaved)) return;
+        SaveBattery();
     }
 
     /// <summary>Flushes and returns a copy of the current battery RAM (null if the game has none).</summary>
     public byte[]? GetBatteryBytes()
     {
+        byte[]? bytes;
         lock (EmuLock)
         {
             if (!HasBattery) return null;
             SaveBattery();
-            return CartCore is { } k ? k.GetBatteryRam() : (byte[])Nes.Cart!.Mapper.SaveRam.Clone();
+            bytes = CartCore is { } k ? k.GetBatteryRam() : (byte[])Nes.Cart!.Mapper.SaveRam.Clone();
         }
+        _saves.Flush();
+        return bytes;
     }
 
     /// <summary>Replaces the battery RAM, persists it and resets the game. Throws if the size does not match.</summary>
     public void ImportBattery(byte[] data)
     {
-        lock (EmuLock)
-        {
-            if (!HasBattery) throw new InvalidOperationException("The current game has no battery save.");
-            if (CartCore is { } k)
-            {
-                CartridgeSaves.CheckImport(k, data.Length);
-                k.LoadBatteryRam(data);
-                SaveBattery();
-                k.Reset();
-                ResetRewind();
-                ClearAudio();
-                return;
-            }
-            var ram = Nes.Cart!.Mapper.SaveRam;
-            if (data.Length != ram.Length) throw new InvalidDataException($"Size mismatch: file is {data.Length} bytes, this game needs {ram.Length}.");
-            Array.Copy(data, ram, ram.Length);
-            SaveBattery();
-            Nes.Reset();
-            ResetRewind();
-        }
+        lock (EmuLock) ImportBatteryLocked(data);
+        _saves.Flush();
         ClearAudio();
+    }
+
+    void ImportBatteryLocked(byte[] data)
+    {
+        if (!HasBattery) throw new InvalidOperationException("The current game has no battery save.");
+        if (CartCore is { } k)
+        {
+            CartridgeSaves.CheckImport(k, data.Length);
+            k.LoadBatteryRam(data);
+            SaveBattery();
+            k.Reset();
+            ResetRewind();
+            return;
+        }
+        var ram = Nes.Cart!.Mapper.SaveRam;
+        if (data.Length != ram.Length) throw new InvalidDataException($"Size mismatch: file is {data.Length} bytes, this game needs {ram.Length}.");
+        Array.Copy(data, ram, ram.Length);
+        SaveBattery();
+        Nes.Reset();
+        ResetRewind();
     }
 }

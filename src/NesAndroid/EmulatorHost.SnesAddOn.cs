@@ -86,9 +86,9 @@ public sealed unsafe partial class EmulatorHost
     {
         if (!SnesActive || Snes.SecondBattery is not { } ram || _slotBSave == null) return;
         if (_slotBSaved != null && ram.AsSpan().SequenceEqual(_slotBSaved)) return;
-        Directory.CreateDirectory(_saveDir);
-        NesCore.Sync.SaveSync.WriteAtomic(_slotBSave, ram);
-        _slotBSaved = (byte[])ram.Clone();
+        var copy = (byte[])ram.Clone();
+        _saves.Stage(_slotBSave, copy); // written outside EmuLock (EmulatorHost.Battery.cs)
+        _slotBSaved = copy;
     }
 
     bool SlotBChanged() => SnesActive && Snes.SecondBattery is { } ram && _slotBSave != null && (_slotBSaved == null || !ram.AsSpan().SequenceEqual(_slotBSaved));

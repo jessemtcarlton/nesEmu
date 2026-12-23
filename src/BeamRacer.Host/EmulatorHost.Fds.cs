@@ -100,8 +100,7 @@ public sealed partial class EmulatorHost
         try
         {
             if (Nes.Cart?.Mapper is not FdsMapper f || !f.DiskModified || DiskSavePath == null) return;
-            Directory.CreateDirectory(Settings.SaveDir);
-            File.WriteAllBytes(DiskSavePath, f.ExportImage());
+            _saves.Stage(DiskSavePath, f.ExportImage());
             f.ClearModified();
         }
         catch { }

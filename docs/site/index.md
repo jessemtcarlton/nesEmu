@@ -26,8 +26,8 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 6 partial, 1 in progress, 2 queued |
 | Core and CPU projects | 18 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 240,523 in 1,281 files |
-| Test commands | 138 `NesTest` commands (`tools/NesTest/Program.cs`) |
+| Source lines (non-blank C# and assembly) | 240,936 in 1,284 files |
+| Test commands | 139 `NesTest` commands (`tools/NesTest/Program.cs`) |
 | Games checked by sweeps | 8,382 titles in 26 sets, 7,567 ok (90.3%) |
 
 ## Platforms
@@ -41,7 +41,7 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 | [Super NES / Super Famicom](#super-nes--super-famicom) | done | Super NES / Super Famicom (No-Intro): 263 of 300 ok, 25 flagged (sample 300 titles spread evenly over the set), 2026-12-19<br>Satellaview (branch nintendo-odd, not merged): 177 of 212 ok, 5 flagged, 2026-12-20 | 7 match, 10 close of 20 | Built-in; none needed | 5,827 | 13 | [core](cores/snes.md), [compat](compat/snes.md) |
 | [Game Boy Advance](#game-boy-advance) | done | not yet swept | 0 match, 17 close of 20 | Built-in; original optional | 4,747 | 12 | [core](cores/gba.md), [compat](compat/gba.md) |
 | [SG-1000 / Master System / Game Gear](#sg-1000--master-system--game-gear) | done | SG-1000 (No-Intro): 73 of 73 ok, 2026-12-20<br>Master System / Mark III (No-Intro): 347 of 348 ok, 2026-12-20<br>Game Gear (No-Intro): 353 of 354 ok, 2026-12-20 | sg1000: 3 match, 17 close of 20; sms: 18 match, 2 close of 20; gg: 20 match, 0 close of 20 | None needed | 3,032 | 10 | [core](cores/sega8.md), [compat](compat/sega8.md) |
-| [Mega Drive / Genesis / 32X / Sega CD](#mega-drive--genesis--32x--sega-cd) | done | Mega Drive / Genesis (No-Intro): 923 of 932 ok, 6 flagged, 2026-12-20<br>32X (No-Intro): 34 of 34 ok, 2026-12-20<br>Sega CD / Mega-CD: 14 of 62 ok, 48 flagged, 2026-12-23<br>Sega CD / Mega-CD (the user's BIOS files: bios_CD_U/E/J.bin): 51 of 62 ok, 11 flagged, 2026-12-23 | md: 9 match, 10 close of 20; 32x: 0 match, 7 close of 20; segacd: 0 match, 0 close of 6 | None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional | 12,152 | 14 | [core](cores/md.md), [compat](compat/md.md) |
+| [Mega Drive / Genesis / 32X / Sega CD](#mega-drive--genesis--32x--sega-cd) | done | Mega Drive / Genesis (No-Intro): 923 of 932 ok, 6 flagged, 2026-12-20<br>32X (No-Intro): 34 of 34 ok, 2026-12-20<br>Sega CD / Mega-CD: 14 of 62 ok, 48 flagged, 2026-12-23<br>Sega CD / Mega-CD (the user's BIOS files: bios_CD_U/E/J.bin): 51 of 62 ok, 11 flagged, 2026-12-23 | md: 9 match, 10 close of 20; 32x: 0 match, 7 close of 20; segacd: 0 match, 0 close of 6 | None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional | 12,155 | 14 | [core](cores/md.md), [compat](compat/md.md) |
 | [Virtual Boy](#virtual-boy) | done | Virtual Boy (branch nintendo-odd, not merged): 22 of 22 ok, 2026-12-20 | 4 match, 16 close of 20 | - | - | 0 | [compat](compat/vb.md) |
 | [Pokémon Mini](#pokémon-mini) | done | not yet swept | 0 match, 9 close of 16 | - | - | 0 | [compat](compat/pokemini.md) |
 | [Game & Watch](#game--watch) | partial | not yet swept | - | - | - | 0 | [compat](compat/gameandwatch.md) |
@@ -413,7 +413,7 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 |---|---|---|
 | `src/AtariCore` | 51 | 8,303 |
 | `src/BeamRacer.Avalonia` | 20 | 1,668 |
-| `src/BeamRacer.Host` | 58 | 6,896 |
+| `src/BeamRacer.Host` | 58 | 6,909 |
 | `src/BeamRacer.Libretro` | 23 | 1,431 |
 | `src/BeamRacer.Sdk` | 42 | 788 |
 | `src/CommodoreCore` | 45 | 8,977 |
@@ -422,11 +422,11 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/GbaCore` | 21 | 4,747 |
 | `src/GwCore` | 12 | 1,225 |
 | `src/M68kCore` | 7 | 1,679 |
-| `src/MdCore` | 33 | 7,195 |
+| `src/MdCore` | 33 | 7,198 |
 | `src/Mos6502Core` | 6 | 763 |
 | `src/MsxCore` | 30 | 5,586 |
-| `src/NesAndroid` | 113 | 20,276 |
-| `src/NesCore` | 298 | 53,152 |
+| `src/NesAndroid` | 113 | 20,290 |
+| `src/NesCore` | 299 | 53,269 |
 | `src/NesEmu` | 121 | 24,093 |
 | `src/PceCore` | 16 | 2,463 |
 | `src/PmCore` | 23 | 2,502 |
@@ -440,8 +440,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `tools/Feasibility` | 3 | 470 |
 | `tools/FeasibilityAndroid` | 1 | 61 |
 | `tools/FeasibilityKernels` | 30 | 5,005 |
-| `tools/NesTest` | 195 | 58,549 |
-| total | 1,281 | 240,523 |
+| `tools/NesTest` | 197 | 58,815 |
+| total | 1,284 | 240,936 |
 
 ## Compatibility statuses
 

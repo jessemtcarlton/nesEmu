@@ -140,7 +140,8 @@ the same BIOS setting for a game).
 An empty save memory (no saves in it) takes the layout of the BIOS that uses it next: the built-in BIOS formats it in its own
 layout, an original BIOS in Sega's. A game's own format under one BIOS would erase the other BIOS's saves, so the built-in BIOS
 refuses a format while saves in Sega's layout are present, and games then cannot save under the built-in BIOS. When a write
-changes the layout of a Sega CD's save file, the file as it was is kept beside it as `.bak` (once for each change).
+changes the layout of a Sega CD's save file, the file as it was is kept beside it as `<game>.sav.sega.bak` (Sega's layout) or
+`<game>.sav.beamracer.bak` (the built-in BIOS's), one copy per layout (see [Saves and states](saves-and-states.md)).
 
 ## When the original is required but missing
 

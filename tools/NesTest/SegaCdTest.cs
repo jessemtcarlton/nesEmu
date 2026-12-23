@@ -215,6 +215,7 @@ static class SegaCdTest
             failed += Units(verbose);
             failed += OriginalBiosBackupRam(dir, verbose);
             failed += SaveLayouts(dir, verbose);
+            failed += SegaCdHostTest.Run(dir, verbose);
             failed += BootRoutines(dir, verbose);
         }
         finally
@@ -378,8 +379,8 @@ static class SegaCdTest
     }
 
     /// <summary>The layouts a Sega CD save can be in (<see cref="MegaCd.LayoutOf"/>), and the host's rule for keeping a save when a write
-    /// changes its layout (<see cref="NesCore.Sync.SaveLayoutGuard"/>): a copy as .bak once for each change, none for a new file or a
-    /// write in the same layout.</summary>
+    /// changes its layout (<see cref="NesCore.Sync.SaveLayoutGuard"/>): a copy as that layout's .bak (one per layout), none for a new
+    /// file or a write in the same layout.</summary>
     static int SaveLayouts(string dir, bool verbose)
     {
         int failed = 0;
@@ -411,31 +412,39 @@ static class SegaCdTest
         odd[7] = 1;
         Check(MegaCd.LayoutOf(odd) == MegaCd.BramLayout.Other, "data with no layout's signature is another layout");
 
-        string path = Path.Combine(dir, "layouts.sav"), bak = path + ".bak";
-        File.Delete(path);
-        File.Delete(bak);
-        var guard = new NesCore.Sync.SaveLayoutGuard();
+        // one backup per layout: a save in layout B that replaces A keeps A's copy as <save>.<A>.bak; the change back to A
+        // keeps B's copy as <save>.<B>.bak and leaves A's copy alone (A -> B -> A must not replace the only copy of A)
+        string path = Path.Combine(dir, "layouts.sav"), beamBak = path + ".beamracer.bak", segaBak = path + ".sega.bak";
+        foreach (var f in new[] { path, beamBak, segaBak }) File.Delete(f);
+        var guard = MegaCd.NewLayoutGuard();
         int L(byte[] b) => (int)MegaCd.LayoutOf(b);
-        guard.Loaded(NesCore.Sync.SaveLayoutGuard.NoFile);
+        Check(guard.BackupPath(path, L(Beam(1))) == beamBak && guard.BackupPath(path, L(Sega(1))) == segaBak,
+            "a layout's backup is named for the layout: <save>.beamracer.bak, <save>.sega.bak");
+        guard.Loaded(path, NesCore.Sync.SaveLayoutGuard.NoFile);
         guard.Write(path, Beam(1), L(Beam(1)));
-        Check(!File.Exists(bak), "a new save keeps no copy");
-        guard.Loaded(L(Beam(1)));
+        Check(!File.Exists(beamBak) && !File.Exists(segaBak), "a new save keeps no copy");
+        guard.Loaded(path, L(Beam(1)));
         guard.Write(path, Beam(2), L(Beam(2)));
-        Check(!File.Exists(bak) && File.ReadAllBytes(path).AsSpan().SequenceEqual(Beam(2)), "a write in the same layout keeps no copy");
+        Check(!File.Exists(beamBak) && !File.Exists(segaBak) && File.ReadAllBytes(path).AsSpan().SequenceEqual(Beam(2)),
+            "a write in the same layout keeps no copy");
         guard.Write(path, Sega(3), L(Sega(3)));
-        Check(File.Exists(bak) && File.ReadAllBytes(bak).AsSpan().SequenceEqual(Beam(2)) && File.ReadAllBytes(path).AsSpan().SequenceEqual(Sega(3)),
-            "a write in another layout keeps the file it replaces as .bak");
-        File.WriteAllBytes(bak, [0x7E]);
-        guard.Write(path, Sega(4), L(Sega(4)));
-        Check(File.ReadAllBytes(bak).AsSpan().SequenceEqual(new byte[] { 0x7E }), "later writes in that layout keep the copy made for that change");
+        Check(File.ReadAllBytes(beamBak).AsSpan().SequenceEqual(Beam(2)) && !File.Exists(segaBak) && File.ReadAllBytes(path).AsSpan().SequenceEqual(Sega(3)),
+            "a write in another layout keeps the file it replaces as that layout's .bak");
         guard.Write(path, Beam(5), L(Beam(5)));
-        Check(File.ReadAllBytes(bak).AsSpan().SequenceEqual(Sega(4)) && File.ReadAllBytes(path).AsSpan().SequenceEqual(Beam(5)),
-            "a change back keeps the file of the last layout as .bak");
-        guard.Loaded(L(Sega(4)));
+        Check(File.ReadAllBytes(segaBak).AsSpan().SequenceEqual(Sega(3)) && File.ReadAllBytes(path).AsSpan().SequenceEqual(Beam(5)),
+            "a change back keeps the file of the layout it leaves as that layout's .bak");
+        Check(File.ReadAllBytes(beamBak).AsSpan().SequenceEqual(Beam(2)),
+            "A -> B -> A: the first copy of layout A is still there after the change back (the only copy of it)");
         guard.Write(path, Sega(6), L(Sega(6)));
-        Check(File.ReadAllBytes(bak).AsSpan().SequenceEqual(Sega(4)), "a file loaded in its own layout is not copied at the next write");
-        File.Delete(path);
-        File.Delete(bak);
+        Check(File.ReadAllBytes(beamBak).AsSpan().SequenceEqual(Beam(5)) && File.ReadAllBytes(segaBak).AsSpan().SequenceEqual(Sega(3)),
+            "B -> A -> B: layout B's copy is replaced by the newer B file; layout A's copy is untouched by the other layout");
+        guard.Write(path, Sega(7), L(Sega(7)));
+        Check(File.ReadAllBytes(segaBak).AsSpan().SequenceEqual(Sega(3)), "a write in the same layout keeps the copies of the other layouts");
+        guard.Loaded(path, L(Sega(7))); // the host read the file: it is Sega's layout, so that is the copy the next change makes
+        guard.Write(path, Beam(8), L(Beam(8)));
+        Check(File.ReadAllBytes(segaBak).AsSpan().SequenceEqual(Sega(7)) && File.ReadAllBytes(beamBak).AsSpan().SequenceEqual(Beam(5)),
+            "a file read from disk is copied under the layout it was read as, the other layout's copy is kept");
+        foreach (var f in new[] { path, beamBak, segaBak }) File.Delete(f);
         return failed;
     }
 

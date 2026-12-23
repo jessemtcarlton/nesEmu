@@ -404,6 +404,7 @@ public sealed unsafe partial class EmulatorHost
             _hdValid = false;
             _redraw = true;
         }
+        _saves.Flush(); // the battery save staged under EmuLock above, written outside it
         if (Gba.Cart?.Notice is { } n && GbaActive) Error?.Invoke(n); // hardware the core does not emulate (tilt, solar sensor, rumble...)
         AchievementsRomLoaded(ephemeralName == null ? image : null);
     }
@@ -564,12 +565,12 @@ public sealed unsafe partial class EmulatorHost
         var c = CartCore!;
         try
         {
-            _cartLayout.Loaded(NesCore.Sync.SaveLayoutGuard.NoFile);
+            _cartLayout.Loaded(_saveFile ?? "", NesCore.Sync.SaveLayoutGuard.NoFile);
             if (c.HasBattery && _saveFile != null && File.Exists(_saveFile))
             {
                 var save = File.ReadAllBytes(_saveFile);
                 c.LoadBatteryRam(save);
-                if (c.System == ConsoleSystem.SegaCd) _cartLayout.Loaded((int)MegaCd.LayoutOf(save));
+                if (c.System == ConsoleSystem.SegaCd) _cartLayout.Loaded(_saveFile, (int)MegaCd.LayoutOf(save));
                 if (c is GameBoy gb)
                 {
                     long saved = gb.BatterySavedUnixTime, now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
@@ -590,9 +591,9 @@ public sealed unsafe partial class EmulatorHost
         SaveCbmMedia();
         SaveSlotBBattery();
         if (!c.HasBattery || _saveFile == null || c.GetBatteryRam() is not { } data) return;
-        Directory.CreateDirectory(_saveDir);
-        if (c.System == ConsoleSystem.SegaCd) _cartLayout.Write(_saveFile, data, (int)MegaCd.LayoutOf(data));
-        else NesCore.Sync.SaveSync.WriteAtomic(_saveFile, data);
+        var copy = (byte[])data.Clone(); // staged: the write happens outside EmuLock, from this copy
+        if (c.System == ConsoleSystem.SegaCd) _saves.Stage(_saveFile, copy, _cartLayout, (int)MegaCd.LayoutOf(copy));
+        else _saves.Stage(_saveFile, copy);
         _lastSaved = (byte[]?)c.BatteryRam?.Clone();
     }
 

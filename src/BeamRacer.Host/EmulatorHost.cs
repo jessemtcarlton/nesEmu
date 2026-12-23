@@ -80,6 +80,7 @@ public sealed partial class EmulatorHost : IDisposable
     {
         ArgumentNullException.ThrowIfNull(platform);
         _platform = platform;
+        _saves = new NesCore.Sync.StagedSaves(m => Notice?.Invoke(m));
         _input = new Input(platform);
         Webcam = platform.CreateCamera(PocketCameraSize.Width, PocketCameraSize.Height);
         _core = Nes; _speedAudio = new SpeedAudio(Nes.Apu.SampleRate); Lua = new NesCore.Scripting.LuaHost(Nes, new LuaEnv(this));
@@ -111,19 +112,17 @@ public sealed partial class EmulatorHost : IDisposable
     /// <summary>Battery save file of a game identity (<see cref="RomName"/>).</summary>
     public static string SavePathFor(string romName) => Path.Combine(Settings.SaveDir, romName + ".sav");
 
+    /// <summary>Stages the running game's battery save (and disk, overlays): the writes happen in <see cref="NesCore.Sync.StagedSaves.Flush"/>,
+    /// after EmuLock is let go. Call under EmuLock.</summary>
     void SaveBattery()
     {
-        try
-        {
-            if (!NesActive) { SaveCartBattery(); return; }
-            SaveDisk();
-            var cart = Nes.Cart;
-            if (cart == null || !cart.HasBattery || RomPath == null) return;
-            Directory.CreateDirectory(Settings.SaveDir);
-            NesCore.Sync.SaveSync.WriteAtomic(SavePathFor(RomName), cart.Mapper.SaveRam); // atomic: the save sync may read it from another thread
-            _lastSaved = (byte[])cart.Mapper.SaveRam.Clone();
-        }
-        catch { }
+        if (!NesActive) { SaveCartBattery(); return; }
+        SaveDisk();
+        var cart = Nes.Cart;
+        if (cart == null || !cart.HasBattery || RomPath == null) return;
+        var ram = (byte[])cart.Mapper.SaveRam.Clone(); // the file's bytes: the emulation keeps running on SaveRam
+        _saves.Stage(SavePathFor(RomName), ram);
+        _lastSaved = ram;
     }
 
     string? StatePath(int slot) => RomPath == null ? null : Path.Combine(Settings.SaveDir, RomName + ".ss" + slot);
@@ -244,6 +243,7 @@ public sealed partial class EmulatorHost : IDisposable
             Paused = false;
             Interlocked.Exchange(ref FramesRun, 0);
         }
+        _saves.Flush(); // the battery save staged above, written outside EmuLock (EmulatorHost.Battery.cs)
         ClearAudio();
         if (ephemeralName == null) AchievementsRomLoaded(); // a game received over netplay is not looked up anywhere
         else Achievements?.UnloadGame();
@@ -439,6 +439,7 @@ public sealed partial class EmulatorHost : IDisposable
         StopPresentThread();
         DisconnectNetplay();
         lock (EmuLock) { StopMovieLocked(); SaveBattery(); AttachHdPackLocked(null); }
+        _saves.Flush();
         if (stopped) { StopPmRumble(); DisposePluginCores(); }
         if (stopped) _audio?.Dispose();
         if (_timerPeriod) { _timerPeriod = false; _ = timeEndPeriod(1); }

@@ -97,8 +97,7 @@ public sealed unsafe partial class EmulatorHost
         try
         {
             if (Nes.Cart?.Mapper is not FdsMapper f || !f.DiskModified || SaveBase == null) return;
-            Directory.CreateDirectory(_saveDir);
-            File.WriteAllBytes(DiskFile(SaveBase), f.ExportImage());
+            _saves.Stage(DiskFile(SaveBase), f.ExportImage()); // written outside EmuLock (EmulatorHost.Battery.cs)
             f.ClearModified();
         }
         catch { }

@@ -84,6 +84,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         _tv.Ready += () => _redraw = true; // a TV frame finished in the background: show it, also while paused (EmulatorHost.TvFrame.cs)
         _input = input;
         _saveDir = saveDir;
+        _saves = new NesCore.Sync.StagedSaves(m => Notice?.Invoke(m));
         _core = Nes;
         Lua = new NesCore.Scripting.LuaHost(Nes, new LuaEnv(this));
     }
@@ -118,6 +119,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         StopVsync();
         DisconnectNetplay();
         lock (EmuLock) { StopMovieLocked(); SaveBattery(); AttachHdPackLocked(null); }
+        _saves.Flush();
         ReleaseAudio();
     }
 
@@ -147,22 +149,20 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     public string SaveFileFor(string saveBase, NesCore.Systems.ConsoleSystem system = NesCore.Systems.ConsoleSystem.Nes) =>
         System.IO.Path.Combine(_saveDir, saveBase + NesCore.Systems.RomFiles.BatteryExtension(system));
 
+    /// <summary>Stages the running game's battery save (and disk, overlays): the writes happen in <see cref="NesCore.Sync.StagedSaves.Flush"/>,
+    /// after EmuLock is let go. Call under EmuLock.</summary>
     void SaveBattery()
     {
-        try
-        {
-            if (!NesActive) { SaveCartBattery(); return; }
-            SaveDisk();
-            var cart = Nes.Cart;
-            if (cart == null || !cart.HasBattery || _saveFile == null) return;
-            Directory.CreateDirectory(_saveDir);
-            NesCore.Sync.SaveSync.WriteAtomic(_saveFile, cart.Mapper.SaveRam); // atomic: the save sync may read it from another thread
-            _lastSaved = (byte[])cart.Mapper.SaveRam.Clone();
-        }
-        catch { }
+        if (!NesActive) { SaveCartBattery(); return; }
+        SaveDisk();
+        var cart = Nes.Cart;
+        if (cart == null || !cart.HasBattery || _saveFile == null) return;
+        var ram = (byte[])cart.Mapper.SaveRam.Clone(); // the file's bytes: the emulation keeps running on SaveRam
+        _saves.Stage(_saveFile, ram);
+        _lastSaved = ram;
     }
 
-    public void SaveBatteryLocked() { lock (EmuLock) SaveBattery(); }
+    public void SaveBatteryLocked() { lock (EmuLock) SaveBattery(); _saves.Flush(); }
 
     /// <summary>Loads a ROM image, optionally with an explicit IPS / UPS / BPS patch (a separate game identity, see <see cref="SaveBase"/>).
     /// Throws on failure, including a patch that does not fit the ROM (InvalidDataException); the running game is untouched then.
@@ -226,6 +226,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             new Span<uint>(_pix, W * H).Clear();
             _redraw = true;
         }
+        _saves.Flush(); // the battery save staged above, written outside EmuLock
         AchievementsRomLoaded(ephemeralName == null ? cart.Image : null); // a game from a netplay host is not looked up anywhere
     }
 

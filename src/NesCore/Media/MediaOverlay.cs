@@ -54,6 +54,22 @@ public static class MediaOverlay
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; }
     }
 
+    /// <summary>The overlay writes a save of <paramref name="set"/> needs, for a host to stage outside its emulation lock: each modified
+    /// image's file, with null data where the image is back to its original (its overlay is then removed). The images are clean
+    /// afterwards, as after <see cref="SaveModified"/>.</summary>
+    public static List<(string Path, byte[]? Data)> TakeModified(string saveBase, MediaSet set)
+    {
+        ArgumentNullException.ThrowIfNull(set);
+        var writes = new List<(string Path, byte[]? Data)>();
+        foreach (var img in set.Images)
+        {
+            if (!img.Modified) continue;
+            writes.Add((PathFor(saveBase, img), img.Changed ? img.OverlayBytes() : null));
+            img.Modified = false;
+        }
+        return writes;
+    }
+
     /// <summary>Writes the overlays of images written since the last save (atomically; an image back to its original removes the
     /// file). Call from the emulation thread or under its lock, every few seconds and when the game closes.</summary>
     public static void SaveModified(string saveBase, MediaSet set)
