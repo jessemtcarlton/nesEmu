@@ -39,9 +39,9 @@ static class ConsoleBench
             core.SampleRate = 48000;
             if (core is IEnhancedCore ec && enhance != null) ec.Enhancements = Enhancements.Parse(enhance);
             for (int f = 0; f < warmup; f++) { core.SetPortButtons(0, EnhanceTest.Script(core, f)); core.RunFrame(); core.ReadSamples(samples); } // past the boot
+            var sw = Stopwatch.StartNew(); // made before the count: the timer's own object is not the core's allocation
             long alloc0 = GC.GetAllocatedBytesForCurrentThread();
             long inputBytes = 0;
-            var sw = Stopwatch.StartNew();
             for (int f = 0; f < frames; f++)
             {
                 long before = GC.GetAllocatedBytesForCurrentThread();
@@ -58,7 +58,7 @@ static class ConsoleBench
             uint pic = 2166136261;
             for (int i = 0; i < core.FrameWidth * core.FrameHeight; i++) pic = (pic ^ core.FrameBuffer[i]) * 16777619;
             Console.WriteLine(string.Create(System.Globalization.CultureInfo.InvariantCulture,
-                $"{ConsoleSystems.Name(system)}: {Path.GetFileNameWithoutExtension(path)}: {fps:F0} fps ({1000 / fps:F2} ms a frame, {100 * core.FrameRate / fps:F0}% of real time, {allocPerFrame:F0} bytes allocated a frame ({inputBytes / (double)frames:F0} of them in the input); state {core.StateHash():X8}, picture {pic:X8})"));
+                $"{ConsoleSystems.Name(system)}: {Path.GetFileNameWithoutExtension(path)}: {fps:F0} fps ({1000 / fps:F2} ms a frame, {100 * core.FrameRate / fps:F0}% of real time, {allocPerFrame:F2} bytes allocated a frame ({inputBytes / (double)frames:F0} of them in the input); state {core.StateHash():X8}, picture {pic:X8})"));
         }
         return bad == 0 ? 0 : 1;
     }
