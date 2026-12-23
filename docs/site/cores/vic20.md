@@ -41,4 +41,7 @@ documented white with a cyan border and blue text. Disk programs load relocated 
 
 - The 6560's interlace bit, open bus at 9100h-910Fh and light-pen timing beyond the latch are not modelled.
 - Keyboard ghosting is not modelled.
-- Some 16 KB cartridges whose dump layout does not match the split rule above start to a black screen (see the compat page).
+- Programs that run code inside the original BASIC ROM, call the original KERNAL's internal routines or read ROM bytes need the
+  original ROMs (VIC Graph, Titan, Space Snake, Predator, Space Ric-O-Shay; see the clean-room notes).
+- Whether the VIAs answer at 9200h-93FFh is open: the core selects them anywhere in 9100h-93FFh, and Defender's random stars then
+  hit VIA 1 (see the clean-room notes).
