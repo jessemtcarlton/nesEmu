@@ -352,8 +352,13 @@ in `NesCore/Systems/SystemScope.cs` (`SystemScope.MegaDrive` = Mega Drive, 32X a
   `ApplySystemScope()` runs on every system change (`UpdateSystemUi`). The selftest checks in every system pass that no other
   system's item is visible or enabled and none of its own is hidden (`Program.CloseGame.cs`, `SystemMenusScoped`): a new system's
   pass gets the check by calling `SystemMenusScoped(form, host, out var why)`.
-- Android (`MainActivity.Menu.cs`): start the system's section with `SectionFor("MSX", SystemScope.X)` instead of `Section(...)`;
-  its rows are left out while another system's game runs. `ShowsFor(...)` answers the same question for a single row.
+- Android (`MainActivity.Menu.cs`): every section of the in-game menu is declared in `src/NesAndroid/MenuScope.cs` with the
+  systems it is for (`MenuScope.Msx = S("MSX / MSX2", SystemScope.Msx)`), and is started with `Section(MenuScope.Msx)`: its
+  band and rows are left out while another system's game runs. A system's rows inside a shared section are declared there too
+  (`MenuScope.NesPicture`) and guarded with `if (Shows(MenuScope.NesPicture))`. androidinputtest compiles MenuScope.cs and
+  checks that no section or row names another system than the ones it shows for and that no `Section("...")` is typed in
+  place; `NesTest menuaudit <logcat dump>` checks what the app really showed (the `menu_dump` test hook,
+  [Android menu](site/manual/menus-android.md#checking-the-menu)).
 
 ### Close game and auto states
 

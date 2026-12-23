@@ -50,6 +50,7 @@ static partial class FrontendTest
             TouchLatchTest();
             SlowdownTest();
             Consoles();
+            AnaglyphTests(); // FrontendTest.Anaglyph.cs
         }
         finally { try { Directory.Delete(tmp, true); } catch { } }
         Console.WriteLine($"frontendtest: {_pass} passed, {_fail} failed");

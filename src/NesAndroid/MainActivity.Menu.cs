@@ -9,65 +9,6 @@ using Brand = NesCore.Branding.Theme;
 
 namespace NesAndroid;
 
-/// <summary>
-/// Full-size overlay for the menu panel: a translucent scrim (tap = close) plus the panel itself.
-/// Landscape: the panel is a column on the right (~40% of the width). Portrait: a sheet that fills the area below
-/// the game picture (the controls area), so the game stays fully visible above it.
-/// </summary>
-public sealed class MenuOverlay : ViewGroup
-{
-    public readonly View Scrim;
-    public readonly View Panel;
-
-    public MenuOverlay(Context c, View panel) : base(c)
-    {
-        Scrim = new View(c) { Focusable = false, Clickable = true };
-        Scrim.SetBackgroundColor(Color.Argb(110, 0x0A, 0x0A, 0x14));
-        Panel = panel;
-        AddView(Scrim);
-        AddView(panel);
-    }
-
-    public static bool IsPortrait(int w, int h) => h > w;
-
-    Rect PanelRect(int w, int h)
-    {
-        float d = Resources!.DisplayMetrics!.Density;
-        if (IsPortrait(w, h))
-        {
-            int top = Math.Min(GameLayout.GameHeight(w, h), h * 55 / 100); // at least 45% of the height for the sheet
-            return new Rect(0, top, w, h);
-        }
-        // a TV: clear of the overscan on the right, top and bottom (the scrim still covers the whole screen), and wider for
-        // the larger text
-        int ox = GameLayout.OverscanX, oy = GameLayout.OverscanY;
-        int pw = Math.Max(w * (ox > 0 ? 46 : 40) / 100, (int)(340 * d));
-        pw = Math.Min(pw, w * 65 / 100);
-        return new Rect(w - pw - ox, oy, w - ox, h - oy);
-    }
-
-    protected override void OnMeasure(int widthMeasureSpec, int heightMeasureSpec)
-    {
-        int w = MeasureSpec.GetSize(widthMeasureSpec), h = MeasureSpec.GetSize(heightMeasureSpec);
-        SetMeasuredDimension(w, h);
-        Scrim.Measure(MeasureSpec.MakeMeasureSpec(w, MeasureSpecMode.Exactly), MeasureSpec.MakeMeasureSpec(h, MeasureSpecMode.Exactly));
-        var r = PanelRect(w, h);
-        Panel.Measure(MeasureSpec.MakeMeasureSpec(r.Width(), MeasureSpecMode.Exactly), MeasureSpec.MakeMeasureSpec(r.Height(), MeasureSpecMode.Exactly));
-    }
-
-    int _rimFor = -1;
-
-    protected override void OnLayout(bool changed, int l, int t, int r, int b)
-    {
-        int w = r - l, h = b - t;
-        Scrim.Layout(0, 0, w, h);
-        var p = PanelRect(w, h);
-        Panel.Layout(p.Left, p.Top, p.Right, p.Bottom);
-        int portrait = IsPortrait(w, h) ? 1 : 0;
-        if (portrait != _rimFor) { _rimFor = portrait; Panel.Background = new PanelRim(portrait == 1, Resources!.DisplayMetrics!.Density); }
-    }
-}
-
 /// <summary>Spinner adapter: light text with a ▾ marker on the closed spinner.</summary>
 sealed class DropAdapter : ArrayAdapter<string>
 {
@@ -122,8 +63,17 @@ public partial class MainActivity
     MenuOverlay _overlay = null!;
     LinearLayout _panelList = null!, _panelNav = null!;
     ScrollView _panelScroll = null!;
+    HorizontalScrollView _navScroll = null!;
     TextView _panelSub = null!, _panelTitle = null!;
-    readonly List<(View header, TextView tab)> _sections = new();
+    Button _menuCardboard = null!;
+    /// <summary>The sections built: the band, its tab in the nav strip, the body holding its rows, its title.</summary>
+    readonly List<(View header, TextView tab, LinearLayout body, string name)> _sections = new();
+    /// <summary>The pinned copy of the band of the section in view (over the top of the list).</summary>
+    LinearLayout _sticky = null!;
+    int _stickyFor = -1;
+    /// <summary>Where the rows being built go: the current section's body (null before the first section).</summary>
+    LinearLayout? _body;
+    const string PrefMenuCollapsed = "menu_collapsed";
     Android.Animation.ValueAnimator? _wipe;
     readonly List<Action> _panelRefresh = new();
     readonly HashSet<Keycode> _swallowUp = new();
@@ -162,27 +112,41 @@ public partial class MainActivity
         titles.AddView(_panelTitle);
         titles.AddView(_panelSub);
         header.AddView(titles, new LinearLayout.LayoutParams(0, -2, 1f));
+        // the Cardboard view, one tap from the top of the menu (MainActivity.Cardboard.cs)
+        _menuCardboard = PanelButton("Cardboard", Leave(EnterCardboard), () => _host.IsLoaded);
+        _menuCardboard.TextSize = 13;
+        _menuCardboard.ContentDescription = "Cardboard view: the game in a phone VR viewer";
+        header.AddView(_menuCardboard, new LinearLayout.LayoutParams(-2, -2) { RightMargin = _mp8 });
         var close = PanelButton("✕", CloseMenu);
         close.TextSize = 18;
+        close.ContentDescription = "Close the menu";
         close.SetPadding(_mp8 * 2, _mp4, _mp8 * 2, _mp4);
         header.AddView(close, new LinearLayout.LayoutParams(-2, -2));
         panel.AddView(header, new LinearLayout.LayoutParams(-1, -2));
 
-        // section tabs (jump to a section; the one in view gets the beam underline)
+        // section tabs (jump to a section; the one in view gets the beam underline and is scrolled into view)
         _panelNav = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
-        var navScroll = new HorizontalScrollView(this) { HorizontalScrollBarEnabled = false };
-        navScroll.AddView(_panelNav);
-        panel.AddView(navScroll, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _mp4 });
+        _navScroll = new HorizontalScrollView(this) { HorizontalScrollBarEnabled = false };
+        _navScroll.AddView(_panelNav);
+        panel.AddView(_navScroll, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _mp4 });
         var hair = new View(this);
         hair.SetBackgroundColor(UiUtil.Rim);
         panel.AddView(hair, new LinearLayout.LayoutParams(-1, Math.Max(1, (int)_md)));
 
         _panelList = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Vertical };
         _panelList.SetPadding(0, 0, 0, _mp8 * 3);
-        _panelScroll = new ScrollView(this) { FillViewport = true };
+        _panelScroll = new MenuScroll(this) { FillViewport = true, AfterLayout = () => KeepFocusBelowBand(CurrentFocus) };
         _panelScroll.AddView(_panelList);
         _panelScroll.ScrollChange += (_, _) => MarkSection();
-        panel.AddView(_panelScroll, new LinearLayout.LayoutParams(-1, 0, 1f) { TopMargin = _mp4 });
+        // the section in view stays pinned over the top of the list once its band has scrolled away (MainActivity.Menu.cs, MarkSection)
+        var listFrame = new FrameLayout(this);
+        listFrame.AddView(_panelScroll, new FrameLayout.LayoutParams(-1, -1));
+        _sticky = SectionBand("", null, sticky: true);
+        _sticky.Visibility = ViewStates.Gone;
+        listFrame.AddView(_sticky, new FrameLayout.LayoutParams(-1, -2, GravityFlags.Top));
+        // a row the D-pad or a pad moves to is scrolled into view below the pinned band, not under it (KeepFocusBelowBand)
+        _panelScroll.ViewTreeObserver!.GlobalFocusChange += (_, e) => { if (e.NewFocus is { } f) _panelScroll.Post(() => KeepFocusBelowBand(f)); };
+        panel.AddView(listFrame, new LinearLayout.LayoutParams(-1, 0, 1f) { TopMargin = _mp4 });
 
         _overlay = new MenuOverlay(this, panel) { Visibility = ViewStates.Gone };
         _overlay.Scrim.Click += (_, _) => CloseMenu();
@@ -305,14 +269,16 @@ public partial class MainActivity
         _panelNav.RemoveAllViews();
         _panelRefresh.Clear();
         _sections.Clear();
-        bool loaded = _host.IsLoaded;
-        bool nes = ShowsFor(NesCore.Systems.SystemScope.Nes); // NES-only settings and tools are left out while another system's game runs
+        _body = null;
+        _stickyFor = -1;
+        _skipRows = false;
+        _collapsed = new HashSet<string>(Store.GetStringSet(PrefMenuCollapsed, null) ?? (ICollection<string>)Array.Empty<string>());
 
         Toggle("Pause while menu is open", () => _pauseInMenu, SetPauseInMenu, () => !_host.NetplayActive);
         Caption(() => _host.NetplayActive ? "Netplay: the game keeps running while the menu is open (pausing one side would stall the other player)." : "");
 
         // ---- Game
-        Section("Game");
+        Section(MenuScope.Game);
         Row(PanelButton("Open ROM…", Leave(OpenRomPicker)), PanelButton("Library…", Leave(OpenLibrary)));
         Row(PanelButton("Close game", CloseGame, () => _host.IsLoaded)); // back to the library (MainActivity.AutoStates.cs)
         if (_tv) Row(PanelButton("Quit BeamRacer…", AskQuit)); // a TV has no recent-apps swipe; holding Back asks the same (MainActivity.Tv.cs)
@@ -320,7 +286,7 @@ public partial class MainActivity
         _panelRefresh.Add(() => pause.Text = _host.UserPaused ? "Resume ▶" : "Pause");
         Row(PanelButton("Reset", () => _host.Reset(), () => _host.IsLoaded), pause, PanelButton("Screenshot", TakeScreenshot, () => _host.IsLoaded));
         var ramSearch = PanelButton("RAM search…", () => { if (!HardcoreBlocked("RAM search")) Leave(OpenRamSearch)(); }, () => _host.IsLoaded);
-        if (nes)
+        if (Shows(MenuScope.NesTools))
             Row(PanelButton("Cheats…", () => { if (!HardcoreBlocked("Cheats")) Leave(OpenCheats)(); }, () => _host.IsLoaded),
                 ramSearch, PanelButton("Lua script…", () => { if (!HardcoreBlocked("Lua scripting")) Leave(ShowLuaDialog)(); }));
         else Row(ramSearch);
@@ -332,7 +298,7 @@ public partial class MainActivity
             Choice("FDS disk", names.ToArray(), () => _host.DiskSide < 0 ? (_host.DiskSide == -1 ? 0 : -1) : _host.DiskSide + 1,
                 i => { if (i == 0) _host.EjectDisk(); else _host.InsertDisk(i - 1); }, perRow: 3);
         }
-        if (nes)
+        if (Shows(MenuScope.FdsBios))
         {
             // Auto: the user's disksys.rom when one was chosen, else BeamRacer's own BIOS; applies from the next disk loaded
             Choice("FDS BIOS", new[] { "Auto", "Built-in", "Original only", "Library" }, () => (int)NesCore.FdsBios.Choice, i =>
@@ -345,7 +311,7 @@ public partial class MainActivity
             _panelRefresh.Add(() => bios.Text = _host.HasBios ? "Set disksys.rom… (set)" : "Set disksys.rom…");
             Row(bios);
         }
-        if (_host.Nes.Vs != null)
+        if (_host.NesActive && _host.Nes.Vs != null)
             Row(PanelButton("Insert coin (Vs.)", InsertVsCoin), PanelButton("Vs. DIP switches…", Leave(ShowDipDialog)));
         Label("Battery saves");
         Row(PanelButton("Export battery save…", Leave(() => BatteryTransfer.Start(this, _host, BatteryTransfer.ReqExportOne)), () => _host.HasBattery),
@@ -354,7 +320,7 @@ public partial class MainActivity
             PanelButton("Import all saves (.zip)…", Leave(() => BatteryTransfer.Start(this, _host, BatteryTransfer.ReqImportAll))));
 
         // ---- RetroAchievements
-        Section("RetroAchievements");
+        Section(MenuScope.Achievements);
         Caption(RaStatus);
         var raLogin = PanelButton("Log in…", RaLoginOrOut);
         _panelRefresh.Add(() => raLogin.Text = _host.Achievements?.IsLoggedIn == true ? "Log out" : "Log in…");
@@ -366,18 +332,19 @@ public partial class MainActivity
         Caption(() => "Hardcore: no save-state loading, rewind, cheats, slow motion, frame advance, movie playback, Lua writes or debug tools. Turning it on restarts the game.");
 
         // ---- Save / load state
-        Section("Save / load state");
+        Section(MenuScope.States);
         Caption(() => !_host.IsLoaded ? "Load a game first." : _host.NetplayActive ? "Save states are not available during netplay." : "");
         BuildStateSlots(); // slot picker with thumbnails (MainActivity.States.cs)
         BuildAutoStateRows(); // auto states and their settings (MainActivity.AutoStates.cs)
 
         // ---- Input
-        Section("Input");
+        Section(MenuScope.Input);
         Caption(GamepadInput.Summary);
         Row(PanelButton("Controllers / remap…", Leave(OpenControllerSetup)));
         var devNames = Enumerable.Range(0, 5).Select(i => DevName((PortDevice)i)).ToArray();
-        if (nes)
+        if (Shows(MenuScope.NesPorts))
         {
+            Label("NES ports");
             Dropdown("Port 1", devNames, () => (int)_host.Nes.InputConfig.Port1, i => SetPortDevice(1, (PortDevice)i), () => !_host.Nes.InputConfig.FourScore);
             Dropdown("Port 2", devNames, () => (int)_host.Nes.InputConfig.Port2, i => SetPortDevice(2, (PortDevice)i), () => !_host.Nes.InputConfig.FourScore);
             Caption(() => _host.Nes.InputConfig.FourScore ? "Four Score is plugged into both ports (4 controllers)." : "");
@@ -385,63 +352,65 @@ public partial class MainActivity
             Toggle("Four Score (4 players)", () => _host.Nes.InputConfig.FourScore, SetFourScore);
             Toggle("Auto-select devices from ROM", () => _autoDev, SetAutoDevices);
             BuildFamilyBasicRows(); // MainActivity.FamilyBasic.cs
+            Label("Touch controls");
         }
         Stepper("Turbo rate", () => _turboRate + " / s", () => StepTurboRate(-1), () => StepTurboRate(1));
         Choice("Touch d-pad", new[] { "8-way (diagonals)", "4-way" }, () => _controls.FourWay ? 1 : 0, i => SetFourWay(i == 1));
         Toggle("Show turbo buttons", () => _showTurbo, SetShowTurbo);
-        if (nes) Toggle("Microphone button", () => _micBtn, SetMicButton);
+        if (Shows(MenuScope.Microphone)) Toggle("Microphone button (Famicom)", () => _micBtn, SetMicButton);
 
-        BuildKeyboardRows(); // computers: MainActivity.Keyboard.cs
+        BuildKeyboardRows(); // computers and drives: MainActivity.Keyboard.cs
 
-        // ---- Display & palette
-        Section("Display & palette");
+        // ---- Display
+        Section(MenuScope.Display);
         Row(PanelButton("Display… (aspect, filter, renderer)", Leave(OpenDisplaySettings)));
         Toggle("Keep clear of camera cutout & rounded corners", () => GameLayout.SafeZone, SetSafeZone);
         Toggle("Show FPS", () => _showFps, SetShowFps);
         Toggle("Flash a red mark when the emulation slows down or drops time", () => _host.Slowdown.Enabled, SetSlowdownMark);
         Caption(() => "So far: " + _host.Slowdown.Summary);
-        if (nes)
+        if (Shows(MenuScope.NesPicture))
         {
+            Label("NES picture and palette");
             Toggle("Remove sprite limit (less flicker)", () => _host.RemoveSpriteLimit, SetRemoveSpriteLimit);
             Toggle("Emulate OAM corruption (accurate sprite glitches)", () => _host.EmulateOamCorruption, SetOamCorruption);
             Toggle("Use HD pack", () => _host.UseHdPacks, SetHdPacks);
-            Row(PanelButton("Load HD pack (zip)…", Leave(PickHdPack), () => _host.IsLoaded));
+            Row(PanelButton("Load HD pack (zip)…", Leave(PickHdPack), () => _host.IsLoaded && _host.NesActive));
             Caption(() => _host.HdPack is { } hd ? $"HD pack active: {hd.Scale}x, {hd.Pack.Tiles.Count} tiles, {hd.LastRenderMs:0.0} ms/frame" : _host.HdPackStatus ?? "");
             var palNames = Palettes.Names.Take(Palettes.HasCustom ? Palettes.Custom + 1 : Palettes.Custom).ToArray();
             Dropdown("Palette", palNames, () => Palettes.ActiveId, SelectPalette);
             Row(PanelButton("Load .pal file…", Leave(PickPalFile)), PanelButton("NTSC adjust…", Leave(ShowNtscDialog)));
         }
 
-        // ---- Game Boy model and boot ROMs (MainActivity.GameBoy.cs)
-        BuildGameBoyRows();
-        BuildConsoleRows(); // Super NES and Game Boy Advance (MainActivity.Consoles.cs)
+        // ---- Cardboard and 3-D (MainActivity.Cardboard.cs): every system can use the Cardboard view
+        BuildStereoRows();
+
+        // ---- each system's own settings: only the running system's while a game is loaded (MenuScope)
+        BuildConsoleRows(); // plugin platforms' commands, Super NES ... Sega CD (MainActivity.Consoles.cs)
+        BuildGameBoyRows(); // MainActivity.GameBoy.cs
         BuildCommodoreRows(); // VIC-20 and C64 (MainActivity.Commodore.cs)
         BuildAtari8Rows(); // MainActivity.Atari8.cs
         BuildMsxRows(); // MSX and MSX2 (MainActivity.Msx.cs)
         BuildTownsRows(); // MainActivity.FmTowns.cs
 
-        // ---- Console revision (chips of the emulated console; a change power-cycles the game)
-        if (nes)
-        {
-            Section("Console revision");
-            Caption(() => _host.ConsoleSummary());
-            var cpuRevs = ConsoleRevisions.AllCpu;
-            var ppuRevs = ConsoleRevisions.AllPpu;
-            Dropdown("CPU", cpuRevs.Select(ConsoleRevisions.Name).ToArray(), () => Array.IndexOf(cpuRevs, _host.CpuRevisionSetting),
-                i => { _host.CpuRevisionSetting = cpuRevs[i]; SaveConsolePrefs(); }, () => !_host.NetplayActive);
-            Dropdown("PPU", ppuRevs.Select(ConsoleRevisions.Name).ToArray(), () => Array.IndexOf(ppuRevs, _host.PpuRevisionSetting),
-                i => { _host.PpuRevisionSetting = ppuRevs[i]; SaveConsolePrefs(); }, () => !_host.NetplayActive);
-            Caption(() => (_host.CpuRevisionSetting == CpuRevision.Auto ? "" : "CPU: " + ConsoleRevisions.Describe(_host.CpuRevisionSetting) + "\n")
-                + "PPU: " + ConsoleRevisions.Describe(_host.PpuRevisionSetting));
-            NesCore.Region?[] regions = { null, NesCore.Region.Ntsc, NesCore.Region.Pal, NesCore.Region.Dendy };
-            Choice("Region (with Auto revisions)", new[] { "Auto", "NTSC", "PAL", "Dendy" }, () => Array.IndexOf(regions, _host.RegionSetting),
-                i => { _host.RegionSetting = regions[i]; SaveConsolePrefs(); }, () => !_host.NetplayActive);
-            Toggle("Use the game's suggested revisions (Vs. System, Dendy)", () => _host.UseSuggestedRevisions,
-                on => { _host.UseSuggestedRevisions = on; SaveConsolePrefs(); }, () => !_host.NetplayActive);
-        }
+        // ---- NES console revision (chips of the emulated console; a change power-cycles the game)
+        Section(MenuScope.ConsoleRevision);
+        Caption(() => _host.ConsoleSummary());
+        var cpuRevs = ConsoleRevisions.AllCpu;
+        var ppuRevs = ConsoleRevisions.AllPpu;
+        Dropdown("CPU", cpuRevs.Select(ConsoleRevisions.Name).ToArray(), () => Array.IndexOf(cpuRevs, _host.CpuRevisionSetting),
+            i => { _host.CpuRevisionSetting = cpuRevs[i]; SaveConsolePrefs(); }, () => !_host.NetplayActive);
+        Dropdown("PPU", ppuRevs.Select(ConsoleRevisions.Name).ToArray(), () => Array.IndexOf(ppuRevs, _host.PpuRevisionSetting),
+            i => { _host.PpuRevisionSetting = ppuRevs[i]; SaveConsolePrefs(); }, () => !_host.NetplayActive);
+        Caption(() => (_host.CpuRevisionSetting == CpuRevision.Auto ? "" : "CPU: " + ConsoleRevisions.Describe(_host.CpuRevisionSetting) + "\n")
+            + "PPU: " + ConsoleRevisions.Describe(_host.PpuRevisionSetting));
+        NesCore.Region?[] regions = { null, NesCore.Region.Ntsc, NesCore.Region.Pal, NesCore.Region.Dendy };
+        Choice("Region (with Auto revisions)", new[] { "Auto", "NTSC", "PAL", "Dendy" }, () => Array.IndexOf(regions, _host.RegionSetting),
+            i => { _host.RegionSetting = regions[i]; SaveConsolePrefs(); }, () => !_host.NetplayActive);
+        Toggle("Use the game's suggested revisions (Vs. System, Dendy)", () => _host.UseSuggestedRevisions,
+            on => { _host.UseSuggestedRevisions = on; SaveConsolePrefs(); }, () => !_host.NetplayActive);
 
         // ---- Speed & audio
-        Section("Speed & audio");
+        Section(MenuScope.Speed);
         int[] speeds = { 25, 50, 75, 100, 125, 150, 200, 300 };
         Choice("Game speed", Array.ConvertAll(speeds, v => v + "%"), () => Array.IndexOf(speeds, _host.SpeedPercent),
             i => { if (speeds[i] < 100 && HardcoreBlocked("Slow motion")) return; SetGameSpeed(speeds[i]); }, () => !_host.NetplayActive, perRow: 4);
@@ -456,30 +425,30 @@ public partial class MainActivity
         Choice("Frameskip", new[] { "Auto", "0", "1", "2", "3" }, () => _host.FrameSkip + 1, i => SetFrameSkip(i - 1));
         Choice("Run-ahead (frames)", new[] { "Off", "1", "2", "3", "4" }, () => _host.RunAhead, SetRunAhead);
         Caption(() => RunAheadHint);
-        if (nes)
+        if (Shows(MenuScope.ReduceSlowdown))
         {
-            Choice("Reduce slowdown", new[] { "Off", "Adaptive", "+25%", "+50%", "+100%" }, () => (int)_host.ReduceSlowdown, SetReduceSlowdown, perRow: 5);
+            Choice("Reduce slowdown (NES)", new[] { "Off", "Adaptive", "+25%", "+50%", "+100%" }, () => (int)_host.ReduceSlowdown, SetReduceSlowdown, perRow: 5);
             Caption(() => ReduceSlowdownHint);
         }
         Toggle("Pitch-corrected audio at non-1x speed", () => _host.PitchCorrectAudio, SetPitchAudio);
         Choice("Sound", new[] { "Stereo", "Mono" }, () => _host.StereoAudio ? 0 : 1, i => SetStereoAudio(i == 0));
-        Caption(() => "Game Boy, Super NES and GBA sound is stereo. Mono mixes left and right to the middle, for one speaker.");
+        Caption(SoundHint);
         Toggle("Run 50 Hz games at 60 Hz", () => _host.Netplay is { Role: NetplayRole.Client } g ? g.Pal60 : _host.Pal60, SetPal60,
             () => _host.Netplay is not { Role: NetplayRole.Client }); // NesCore/Pacing/HostRate.cs
         Caption(() => _host.Netplay is { Role: NetplayRole.Client } ? "In netplay the host's choice counts."
-            : "PAL and Dendy games run 20% faster, as smooth as NTSC; the music keeps its pitch.");
+            : (Shows(MenuScope.ReduceSlowdown) ? "PAL and Dendy games" : "PAL (50 Hz) games") + " run 20% faster, as smooth as 60 Hz ones; the music keeps its pitch.");
         Toggle("Rewind enabled", () => _host.RewindEnabled, SetRewind);
 
         // ---- Movie & netplay
-        Section("Movie & netplay");
+        Section(MenuScope.Movie);
         bool CanMovie() => _host.IsLoaded && !_host.NetplayActive;
         Row(PanelButton("Record from power on…", Leave(() => PickMovieSave(true)), CanMovie),
             PanelButton("Record from now…", Leave(() => PickMovieSave(false)), CanMovie));
         var stop = PanelButton("Stop", () => _host.StopMovie(), () => _host.Movies.Active);
         _panelRefresh.Add(() => stop.Text = _host.Movies.Active ? "Stop (" + _host.Movies.Describe() + ")" : "Stop");
-        Row(PanelButton("Play (.nesmov / .fm2)…", Leave(PickMovieOpen), () => CanMovie() && !_host.Hardcore), stop);
+        Row(PanelButton(Shows(MenuScope.Fm2Export) ? "Play (.nesmov / .fm2)…" : "Play movie…", Leave(PickMovieOpen), () => CanMovie() && !_host.Hardcore), stop);
         Toggle("Read-only playback", () => _movieReadOnly, SetMovieReadOnly);
-        if (nes) Row(PanelButton("Export last movie as .fm2…", Leave(PickFm2Save), () => _host.Movies.Movie != null && !_host.Movies.Active));
+        if (Shows(MenuScope.Fm2Export)) Row(PanelButton("Export last movie as .fm2 (NES)…", Leave(PickFm2Save), () => _host.Movies.Movie != null && !_host.Movies.Active));
         var net = PanelButton("Netplay…", Leave(OpenNetplay));
         _panelRefresh.Add(() => net.Text = _host.NetplayActive ? "Netplay… (connected)" : "Netplay…");
         Row(net);
@@ -491,21 +460,25 @@ public partial class MainActivity
         BuildTasRows();
         BuildSyncRows();
 
-        // ---- Debug
-        if (nes)
-        {
-            Section("Debug");
-            Row(PanelButton("Debugger / viewers…", () => { if (!HardcoreBlocked("The debugger")) Leave(OpenDebug)(); }));
-        }
+        // ---- NES debugger
+        Section(MenuScope.Debug);
+        Row(PanelButton("Debugger / viewers…", () => { if (!HardcoreBlocked("The debugger")) Leave(OpenDebug)(); }));
 
         // ---- About
-        Section("About");
+        Section(MenuScope.About);
         Row(PanelButton("Licences…", ShowLicences));
 
         _skipRows = false;
+        _body = null;
         RefreshPanel();
         _panelList.Post(MarkSection);
     }
+
+    /// <summary>The Sound caption for the running system: whether its sound is stereo (the core's channel count).</summary>
+    string SoundHint() => !_host.IsLoaded
+        ? "Mono mixes a stereo system's left and right to the middle, for one speaker."
+        : _host.Core.AudioChannels == 2 ? "This system's sound is stereo. Mono mixes left and right to the middle, for one speaker."
+        : "This system's sound is mono: both choices sound the same.";
 
     /// <summary>About > Licences: BeamRacer's MIT licence and the third-party notices, in a scrolling dialog.</summary>
     void ShowLicences()
@@ -526,11 +499,12 @@ public partial class MainActivity
     // ------------------------------------------------------------ control builders
     Drawable ChipBg(Color fill, bool transparent = false) => UiUtil.Chip(this, fill, transparent);
 
-    /// <summary>The section tab in view gets the beam underline and Ink text; the others are Dim.</summary>
+    /// <summary>The section in view: its tab gets the beam underline and Ink text (the others Dim) and is scrolled into the
+    /// nav strip's view; once its band has scrolled above the list's top, a copy of it stays pinned there.</summary>
     void MarkSection()
     {
         if (_sections.Count == 0 || _sections[^1].header.Top == 0) return; // not laid out yet: BuildPanel posts another pass
-        int y = _panelScroll.ScrollY + _mp8 * 3, cur = 0;
+        int y = _panelScroll.ScrollY, cur = 0;
         for (int i = 0; i < _sections.Count; i++) if (_sections[i].header.Top <= y) cur = i;
         if (!_panelScroll.CanScrollVertically(1) && _panelScroll.ScrollY > 0) cur = _sections.Count - 1; // at the end: the last one
         for (int i = 0; i < _sections.Count; i++)
@@ -539,8 +513,48 @@ public partial class MainActivity
             if (tab.Selected == (i == cur)) continue;
             tab.Selected = i == cur;
             tab.SetTextColor(i == cur ? UiUtil.Fg : UiUtil.Dim);
+            if (i == cur) // keep the current tab in view in the strip (smooth: it follows the scrolling)
+            {
+                int left = tab.Left - _mp8 * 4, right = tab.Right + _mp8 * 4, sx = _navScroll.ScrollX, w = _navScroll.Width;
+                if (left < sx) _navScroll.SmoothScrollTo(Math.Max(0, left), 0);
+                else if (right > sx + w) _navScroll.SmoothScrollTo(right - w, 0);
+            }
         }
+        // pinned band: shown while the current section's own band is above the top of the list
+        bool pin = _sections[cur].header.Bottom <= _panelScroll.ScrollY;
+        if (pin && _stickyFor != cur)
+        {
+            _stickyFor = cur;
+            ((TextView)_sticky.GetChildAt(1)!).Text = BandText(_sections[cur].name).ToUpperInvariant();
+        }
+        var vis = pin ? ViewStates.Visible : ViewStates.Gone;
+        if (_sticky.Visibility != vis) _sticky.Visibility = vis;
+        // the next section's band pushes the pinned one up out of the way, so two bands never stack
+        float push = 0;
+        if (pin && cur + 1 < _sections.Count && _sticky.Height > 0)
+            push = Math.Min(0, _sections[cur + 1].header.Top - _panelScroll.ScrollY - _sticky.Height);
+        if (_sticky.TranslationY != push) _sticky.TranslationY = push;
     }
+
+    /// <summary>While the pinned band shows, a focused row that the list would scroll to the top of the viewport is scrolled
+    /// to sit just below the band instead: the focus moves on under the band, and the next D-pad step still moves it.</summary>
+    void KeepFocusBelowBand(View? focus)
+    {
+        if (focus == null || !_menuOpen || _sticky.Visibility != ViewStates.Visible || _sticky.Height <= 0) return;
+        int top = 0;
+        View? v = focus;
+        while (v != null && v != _panelList) { top += v.Top; v = v.Parent as View; }
+        if (v == null) return; // not a row of the list
+        // a smooth scroll: it replaces the one the focus change may have started (a plain ScrollTo is undone by that animation)
+        if (top < _panelScroll.ScrollY + _sticky.Height) _panelScroll.SmoothScrollTo(0, Math.Max(0, top - _sticky.Height));
+    }
+
+    /// <summary>A section's name for its band: the band's pixel font has no "&amp;", so it is spelt out.</summary>
+    static string BandText(string name) => name.Replace(" & ", " and ");
+
+    /// <summary>Whether a scoped row of a shared section shows for the running system (MenuScope; with no game loaded every
+    /// system's rows show, to set them up in advance).</summary>
+    bool Shows(MenuScope.Item item) => item.Shows(_host.IsLoaded ? _host.RunningSystem : null);
 
     void BindEnabled(View v, Func<bool>? enabled)
     {
@@ -567,38 +581,39 @@ public partial class MainActivity
         return row;
     }
 
-    /// <summary>Adds a row to the panel, unless it belongs to a section of another system than the running one
-    /// (<see cref="SectionFor"/>).</summary>
+    /// <summary>Adds a row to the current section's body, unless the section belongs to another system than the running one
+    /// (<see cref="Section"/>).</summary>
     void AddPanelView(View v, ViewGroup.LayoutParams? lp = null)
     {
         if (_skipRows) return;
-        if (lp == null) _panelList.AddView(v); else _panelList.AddView(v, lp);
+        var to = (ViewGroup?)_body ?? _panelList;
+        if (lp == null) to.AddView(v); else to.AddView(v, lp);
     }
 
-    /// <summary>The rows being built belong to another system than the running one: they are left out of the panel.</summary>
+    /// <summary>The rows being built belong to a section of another system than the running one: they are left out of the panel.</summary>
     bool _skipRows;
+    /// <summary>Titles of the sections the user folded (kept in the preferences).</summary>
+    HashSet<string> _collapsed = new();
 
-    /// <summary>Whether a system's settings show: with no game loaded every system's (to set them up in advance), while a game
-    /// runs only its own (NesCore.Systems.SystemScope).</summary>
-    bool ShowsFor(params NesCore.Systems.ConsoleSystem[] systems) =>
-        NesCore.Systems.SystemScope.Shows(systems, _host.IsLoaded ? _host.RunningSystem : null);
-
-    /// <summary>A section of one system's (or family's) settings: it and its rows are left out while another system's game
-    /// runs. A new system's rows start with this (docs/ARCHITECTURE.md, Front ends).</summary>
-    void SectionFor(string name, params NesCore.Systems.ConsoleSystem[] systems)
-    {
-        bool show = ShowsFor(systems);
-        _skipRows = false;
-        if (show) Section(name);
-        _skipRows = !show;
-    }
-
-    void Section(string name)
+    /// <summary>
+    /// Starts a section (every section is declared in <see cref="MenuScope"/> with the systems it is for): its band (a raised
+    /// strip with the beam mark, the title and a fold chevron) and a body for its rows, plus a tab in the nav strip. A section of
+    /// another system than the running one is left out with its rows. A tap (or A / Enter) on the band folds or unfolds it.
+    /// </summary>
+    void Section(MenuScope.Item item, string? title = null)
     {
         _skipRows = false;
-        var h = UiUtil.Header(this, name, 12);
-        h.SetPadding(0, _mp8 * 3, 0, _mp4);
-        AddPanelView(h);
+        _body = null;
+        if (!item.IsSection || !Shows(item)) { _skipRows = true; return; }
+        string name = title ?? item.Name;
+        var body = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Vertical };
+        body.SetPadding(_mp4, 0, 0, _mp8);
+        bool folded = _collapsed.Contains(name);
+        body.Visibility = folded ? ViewStates.Gone : ViewStates.Visible;
+        var band = SectionBand(name, body, sticky: false);
+        _panelList.AddView(band, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _sections.Count == 0 ? _mp8 : _mp8 * 3 });
+        _panelList.AddView(body, new LinearLayout.LayoutParams(-1, -2));
+        _body = body;
         // the tab: caps, Dim; the section in view gets the beam underline (state "selected") and Ink
         var nav = new TextView(this) { Text = name.ToUpperInvariant(), Typeface = UiUtil.Semi(this), TextSize = 13, Focusable = true, Clickable = true, LetterSpacing = 0.06f };
         nav.SetTextColor(UiUtil.Dim);
@@ -608,9 +623,59 @@ public partial class MainActivity
         bg.AddState(new[] { Android.Resource.Attribute.StateSelected }, new BeamLine { Height = 3 * _md });
         bg.AddState(new[] { Android.Resource.Attribute.StatePressed }, new CutDrawable(Brand.Raised, 0, 0, Brand.Cut * _md));
         nav.Background = bg;
-        nav.Click += (_, _) => _panelScroll.SmoothScrollTo(0, h.Top);
+        nav.Click += (_, _) =>
+        {
+            if (body.Visibility != ViewStates.Visible) Fold(name, body, band, false); // a jump opens a folded section
+            _panelScroll.SmoothScrollTo(0, band.Top);
+        };
         _panelNav.AddView(nav, new LinearLayout.LayoutParams(-2, -2));
-        _sections.Add((h, nav));
+        _sections.Add((band, nav, body, name));
+    }
+
+    /// <summary>A section's band: the beam mark, the title in Silkscreen caps (cyan on Raised, WCAG AA) and the fold chevron
+    /// (Dim). sticky: the pinned copy over the list (a tap scrolls back to the section's top; no fold).</summary>
+    LinearLayout SectionBand(string name, LinearLayout? body, bool sticky)
+    {
+        var band = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal, Focusable = !sticky, Clickable = true };
+        band.SetGravity(GravityFlags.CenterVertical);
+        band.SetPadding(_mp8, _mp8 + _mp4 / 2, _mp8 + _mp4, _mp8 + _mp4 / 2);
+        float cut = Brand.Cut * _md;
+        var bg = new StateListDrawable();
+        bg.AddState(new[] { Android.Resource.Attribute.StateFocused }, new CutDrawable(Brand.Raised, Brand.Cyan, 2.5f * _md, cut));
+        bg.AddState(new[] { Android.Resource.Attribute.StatePressed }, new CutDrawable(Brand.SelectionIdle, Brand.Rim, _md, cut));
+        bg.AddState(Array.Empty<int>(), new CutDrawable(Brand.Raised, sticky ? Brand.Edge : Brand.Rim, _md, cut));
+        band.Background = bg;
+        if (sticky) band.Elevation = 4 * _md;
+        // the beam mark: a short slanted bar in the beam gradient, the brand's "section starts here"
+        var mark = new View(this) { Background = new CutDrawable(0, 0, 0, 3 * _md) { Gradient = true } };
+        band.AddView(mark, new LinearLayout.LayoutParams((int)(6 * _md), (int)(18 * _md)) { RightMargin = _mp8 + _mp4 / 2 });
+        var t = UiUtil.Header(this, BandText(name), 13);
+        t.SetSingleLine(true);
+        t.Ellipsize = TextUtils.TruncateAt.End;
+        band.AddView(t, new LinearLayout.LayoutParams(0, -2, 1f));
+        var chev = UiUtil.Label(this, 14);
+        chev.SetTextColor(UiUtil.Dim);
+        band.AddView(chev, new LinearLayout.LayoutParams(-2, -2));
+        if (sticky)
+        {
+            chev.Text = "▲";
+            band.Click += (_, _) => { if (_stickyFor >= 0 && _stickyFor < _sections.Count) _panelScroll.SmoothScrollTo(0, _sections[_stickyFor].header.Top); };
+            return band;
+        }
+        void Mark() { bool open = body!.Visibility == ViewStates.Visible; chev.Text = open ? "▾" : "▸"; band.ContentDescription = name + (open ? ", section, open" : ", section, folded"); }
+        Mark();
+        band.Click += (_, _) => { Fold(name, body!, band, body!.Visibility == ViewStates.Visible); Mark(); };
+        return band;
+    }
+
+    /// <summary>Folds (or opens) a section and remembers it.</summary>
+    void Fold(string name, LinearLayout body, View band, bool fold)
+    {
+        body.Visibility = fold ? ViewStates.Gone : ViewStates.Visible;
+        if (fold) _collapsed.Add(name); else _collapsed.Remove(name);
+        Store.Edit()!.PutStringSet(PrefMenuCollapsed, _collapsed)!.Apply();
+        if (band is LinearLayout b && b.ChildCount > 2 && b.GetChildAt(2) is TextView chev) chev.Text = fold ? "▸" : "▾";
+        _panelList.Post(MarkSection);
     }
 
     void Label(string text)

@@ -29,6 +29,7 @@ More in [What the app does](app.md).
 - **Selectable chip revisions.** Pick a CPU and PPU revision, with per-game suggestions for Vs. System, PlayChoice-10 and Dendy games.
 - **HD packs.** Mesen-format HD packs: replacement tiles, backgrounds and music.
 - **Famicom 3D System without the glasses.** A game that drives the 3D System's shutter (Famicom Grand Prix II: 3D Hot Rally, JJ, Highway Star, Falsion, Attack Animal Gakuen, Cosmic Epsilon) shows both eyes at once (anaglyph, side by side, cross-eye) instead of flickering, or in true 3-D in a VR headset (desktop) or a Cardboard viewer (Android); off by default, and only while the game alternates the eyes (Nes.Glasses.cs). Which of these games drive the shutter in 3-D mode is from the NESdev wiki's list (unverified against the games).
+- **Red / blue 3-D modes in Cardboard (Android).** A game's own red / blue paper-glasses picture is split into the left and right eyes for the Cardboard view (left: the red channel, right: green and blue, in grey); Auto follows the US Rad Racer's 3-D mode, The 3-D Battles of WorldRunner needs Split (src/NesCore/Display/Anaglyph.cs, tested with NesTest anaglyphprobe; how it looks through a viewer is unverified).
 
 ## Game Boy / Game Boy Color
 

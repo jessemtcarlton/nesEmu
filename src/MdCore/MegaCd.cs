@@ -40,11 +40,15 @@ public sealed partial class MegaCd : IM68kBus
     byte _wp;
     int _prgBank;
     bool _mode1M, _dmna, _ret = true;
+    /// <summary>The sub CPU's clock when a 1M-mode swap ends (DMNA back to 0).</summary>
+    long _dmnaUntil;
     int _pm;
     ushort _hintVector;
     byte _flagsMain, _flagsSub;
     readonly ushort[] _cmd = new ushort[8], _status = new ushort[8];
     bool _ledRed, _ledGreen;
+    /// <summary>The sub CPU's clock when the periphery reset (RES0 of FF8001h) ends: RES0 reads 0 until then.</summary>
+    long _res0Until;
 
     // sub-side interrupts: pending levels (bit n = level n) and the mask (IEN1-IEN6 at bits 1-6)
     int _pending, _mask;
@@ -62,6 +66,8 @@ public sealed partial class MegaCd : IM68kBus
     /// main CPU's (A12000h + r): the address, the value, true for a write; and the built-in BIOS's calls (the line-A opcode as
     /// the address, d0 as the value). Null in the apps.</summary>
     [NonState] public Action<uint, ushort, bool>? IoTrace;
+    /// <summary>A debugging hook: called with the sub CPU's PC before each instruction it runs (NesTest scdprobe).</summary>
+    [NonState] public Action<uint>? SubStepTrace;
 
     /// <summary>The sub CPU's clock count at the next timer / drive / graphics event.</summary>
     long _nextEvent;
@@ -108,10 +114,12 @@ public sealed partial class MegaCd : IM68kBus
         Sub.Cycles = 0;
         _subRunning = _subBusReq = false;
         _wp = 0; _prgBank = 0;
-        _mode1M = false; _dmna = false; _ret = true; _pm = 0;
+        _mode1M = false; _dmna = false; _ret = true; _pm = 0; _dmnaUntil = 0;
+        _bramPrepared = false;
         _flagsMain = _flagsSub = 0;
         Array.Clear(_cmd); Array.Clear(_status);
         _ledRed = _ledGreen = false;
+        _res0Until = PeripheryResetClocks;
         _pending = 0; _mask = 0;
         _timer = 0; _timerNext = long.MaxValue;
         _stopwatchBase = 0;
@@ -160,6 +168,7 @@ public sealed partial class MegaCd : IM68kBus
                 while (cpu.Cycles < until)
                 {
                     if (cpu.Stopped && cpu.IrqLevel <= ((cpu.SR >> 8) & 7)) { cpu.Cycles = until; break; }
+                    SubStepTrace?.Invoke(cpu.PC);
                     cpu.Step();
                 }
             }
@@ -218,7 +227,7 @@ public sealed partial class MegaCd : IM68kBus
         if (a < 0xE0000) return SubWordRam16(a);
         if (a >= 0xFF8000) return SubRegister(a & 0x1FE);
         if (a >= 0xFF0000) return SubPcm(a);
-        if (a >= 0xFE0000) return (ushort)(0xFF00 | _bram[(a >> 1) & 0x1FFF]);
+        if (a >= 0xFE0000) { if (!_bramPrepared) PrepareBram(); BramReadTrace?.Invoke(a); return (ushort)(0xFF00 | _bram[(a >> 1) & 0x1FFF]); }
         return 0;
     }
 
@@ -238,7 +247,7 @@ public sealed partial class MegaCd : IM68kBus
             return (a & 1) == 0 ? (byte)(w >> 8) : (byte)w;
         }
         if (a >= 0xFF0000) return (a & 1) == 0 ? (byte)0 : (byte)SubPcm(a);
-        if (a >= 0xFE0000) return (a & 1) == 0 ? (byte)0xFF : _bram[(a >> 1) & 0x1FFF];
+        if (a >= 0xFE0000) { if (!_bramPrepared) PrepareBram(); BramReadTrace?.Invoke(a); return (a & 1) == 0 ? (byte)0xFF : _bram[(a >> 1) & 0x1FFF]; }
         return 0;
     }
 
@@ -249,7 +258,7 @@ public sealed partial class MegaCd : IM68kBus
         if (a < 0xE0000) { SubWriteWordRam(a & ~1u, v, 3); return; }
         if (a >= 0xFF8000) { WriteSubRegister(a & 0x1FE, v, 3); return; }
         if (a >= 0xFF0000) { WriteSubPcm(a | 1, (byte)v); return; }
-        if (a >= 0xFE0000) _bram[(a >> 1) & 0x1FFF] = (byte)v;
+        if (a >= 0xFE0000) { _bram[(a >> 1) & 0x1FFF] = (byte)v; BramWriteTrace?.Invoke(a, (byte)v); }
     }
 
     public void Write8(uint a, byte v)
@@ -264,7 +273,7 @@ public sealed partial class MegaCd : IM68kBus
         }
         if (a >= 0xFF8000) { WriteSubRegister(a & 0x1FE, (ushort)(v << 8 | v), (a & 1) == 0 ? 2 : 1); return; }
         if (a >= 0xFF0000) { if ((a & 1) != 0) WriteSubPcm(a, v); return; }
-        if (a >= 0xFE0000 && (a & 1) != 0) _bram[(a >> 1) & 0x1FFF] = v;
+        if (a >= 0xFE0000 && (a & 1) != 0) { _bram[(a >> 1) & 0x1FFF] = v; BramWriteTrace?.Invoke(a, v); }
     }
 
     ushort SubPcm(uint a)
@@ -472,7 +481,7 @@ public sealed partial class MegaCd : IM68kBus
             case 0x00:
                 return (ushort)(((_mask & 4) != 0 ? 0x8000 : 0) | ((_pending & 4) != 0 ? 0x0100 : 0)
                     | (_subBusReq || !_subRunning ? 2 : 0) | (_subRunning ? 1 : 0));
-            case 0x02: return (ushort)(_wp << 8 | _prgBank << 6 | (_mode1M ? 4 : 0) | (_dmna ? 2 : 0) | (_ret ? 1 : 0));
+            case 0x02: return (ushort)(_wp << 8 | _prgBank << 6 | (_mode1M ? 4 : 0) | (Dmna() ? 2 : 0) | (_ret ? 1 : 0));
             case 0x04: return CdcModeWord();
             case 0x06: return _hintVector;
             case 0x08: return HostData(main: true);
@@ -505,11 +514,19 @@ public sealed partial class MegaCd : IM68kBus
                 if ((byteMask & 1) != 0)
                 {
                     _prgBank = (v >> 6) & 3;
-                    if ((v & 2) != 0)
+                    if (_mode1M)
                     {
-                        // DMNA: 2M mode hands Word RAM to the sub CPU; 1M mode asks for a swap at the sub CPU's next RET write
+                        // 1M mode: writing DMNA = 0 asks the sub CPU for a swap: DMNA reads 1 until the sub CPU writes RET.
+                        // Writing 1 asks for nothing. The Terminator writes 0, waits for 1 and its sub CPU waits for that 1;
+                        // Time Gal sets DMNA to 1 after each RET and waits for 0 (an assumption fitted to both;
+                        // docs/cleanroom/SEGACD.md)
+                        if ((v & 2) == 0) { _dmna = true; _dmnaUntil = long.MaxValue; }
+                    }
+                    else if ((v & 2) != 0)
+                    {
+                        // DMNA: 2M mode hands Word RAM to the sub CPU
                         _dmna = true;
-                        if (!_mode1M) _ret = false;
+                        _ret = false;
                     }
                 }
                 break;
@@ -547,8 +564,8 @@ public sealed partial class MegaCd : IM68kBus
     {
         switch (r)
         {
-            case 0x00: return (ushort)((_ledGreen ? 0x200 : 0) | (_ledRed ? 0x100 : 0) | 1);
-            case 0x02: return (ushort)(_wp << 8 | _pm << 3 | (_mode1M ? 4 : 0) | (_dmna ? 2 : 0) | (_ret ? 1 : 0));
+            case 0x00: return (ushort)((_ledGreen ? 0x200 : 0) | (_ledRed ? 0x100 : 0) | (Sub.Cycles >= _res0Until ? 1 : 0));
+            case 0x02: return (ushort)(_wp << 8 | _pm << 3 | (_mode1M ? 4 : 0) | (Dmna() ? 2 : 0) | (_ret ? 1 : 0));
             case 0x04: return (ushort)(CdcModeWord() | _cdcAddr);
             case 0x06: return ReadCdcRegister();
             case 0x08: return HostData(main: false);
@@ -581,6 +598,7 @@ public sealed partial class MegaCd : IM68kBus
         {
             case 0x00:
                 if (hi) { _ledRed = (v & 0x100) != 0; _ledGreen = (v & 0x200) != 0; }
+                if (lo && (v & 1) == 0) ResetPeriphery();
                 break;
             case 0x02:
                 if (lo) WriteMemoryMode(v);
@@ -640,6 +658,32 @@ public sealed partial class MegaCd : IM68kBus
         }
     }
 
+    /// <summary>About 100 ms of the sub CPU's clock: how long a periphery reset lasts (Hardware Manual, FF8000h).</summary>
+    const long PeripheryResetClocks = SubClock / 10;
+
+    /// <summary>RES0 = 0 (FF8001h): the periphery reset (ERES in JVC's X'Eye technical manual): the CD-ROM decoder, the PCM
+    /// sound source and the drive's mechanism controller are reset; RES0 reads 0 for about 100 ms, then 1 (Hardware Manual).
+    /// Sega's BIOS does this at every start and waits for RES0.</summary>
+    void ResetPeriphery()
+    {
+        _res0Until = Sub.Cycles + PeripheryResetClocks;
+        ResetCdcRegisters();
+        Pcm.Reset();
+        ResetDrive();
+    }
+
+    /// <summary>Sub-CPU clocks a 1M-mode swap shows DMNA = 1 after RET (an assumption). Time Gal's main and sub CPUs both wait
+    /// for DMNA to read 0 after the sub CPU wrote RET and then the main CPU wrote DMNA = 1, with nothing written in between: in
+    /// 1M mode the swap ends by itself.</summary>
+    const long SwapClocks = 100;
+
+    /// <summary>DMNA as read: a 1M-mode swap ends by itself.</summary>
+    bool Dmna()
+    {
+        if (_dmna && _mode1M && Sub.Cycles >= _dmnaUntil) _dmna = false;
+        return _dmna;
+    }
+
     /// <summary>FF8003h: priority mode, 1M / 2M, RET. In 2M mode RET = 1 hands Word RAM back to the main CPU; in 1M mode RET
     /// chooses which bank each CPU has and ends the main CPU's swap request.</summary>
     void WriteMemoryMode(ushort v)
@@ -654,8 +698,11 @@ public sealed partial class MegaCd : IM68kBus
         }
         else
         {
+            // 1M: the banks swap at once; DMNA reads 1 while the swap is under way (Hardware Manual: "setting the RET bit also
+            // causes the DMNA bit to be set to 1", "a DMNA of 0 means the completion of swap")
             _ret = ret;
-            _dmna = false;
+            _dmna = true;
+            _dmnaUntil = Sub.Cycles + SwapClocks;
         }
     }
 
@@ -677,6 +724,11 @@ public sealed partial class MegaCd : IM68kBus
     public byte[] WordRam => _wram;
     /// <summary>The internal backup RAM (8 KB).</summary>
     public byte[] BackupRam => _bram;
+
+    /// <summary>Debug hook: every sub-CPU write to the internal backup RAM (address, value).</summary>
+    [NonState] public Action<uint, byte>? BramWriteTrace;
+    /// <summary>Debug hook: every sub-CPU read of the internal backup RAM (address).</summary>
+    [NonState] public Action<uint>? BramReadTrace;
 
     internal bool IsConsistent() =>
         _prg.Length == 0x80000 && _wram.Length == 0x40000 && _bram.Length == 0x2000 && _cmd.Length == 8 && _status.Length == 8

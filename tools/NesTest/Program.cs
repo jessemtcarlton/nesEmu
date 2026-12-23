@@ -55,6 +55,8 @@ using NesCore;
 //   NesTest mediatest                                              (removable media: commands, bay, overlays, states, sets, CD images and CHD; MediaTest.cs)
 //   NesTest chdverify <file.chd|dir>... [--extract <dir>]          (decode every hunk of CHDs, check CRCs and SHA-1s, speed; ChdVerify.cs)
 //   NesTest scdprobe <disc> [--bios builtin|dir] [--frames n] [--trace f] [--dump hex]   (where a Sega CD disc stops; ScdProbe.cs)
+//   NesTest scdromcall <disc> <bios dir> <hex addr> [--frames n] [--a1 hex ...]         (a black-box call of a boot ROM routine on an original BIOS; ScdProbe.cs)
+//   NesTest scdref <cue> <bios dir> <out dir> [--frames n] [--at f,f] [--press f] [--side ref|ours|both] [--cdd]   (Sega's BIOS on the reference core and BeamRacer side by side; ScdRef.cs)
 //   NesTest cbmdisktest [--sets <dir>] [--rom <1541 zip>]           (Commodore disks: GCR, D64/G64/NIB, CBM DOS, virtual drive and 1541 on the IEC bus)
 //   NesTest playstationtest                                        (DualShock 4 / DualSense reports, button names, motion to tilt)
 //   NesTest videotest [--out dir] [--rom nes] [--gbrom gb] [--frames n]; videotest check <file.mp4> [--seconds s]   (video recording, VideoTest.cs)
@@ -152,6 +154,8 @@ return args.Length == 0 ? Usage() : args[0] switch
     "mediatest" => MediaTest.Run(args),
     "chdverify" => ChdVerify.Run(args),
     "scdprobe" => ScdProbe.Run(args),
+    "scdromcall" => ScdProbe.RomCall(args),
+    "scdref" => ScdRef.Run(args),
     "cbmdisktest" => CbmDiskTest.Run(args),
     "plugintest" => CoreTest.RunPlugins(args),
     "videotest" => VideoTest.Run(args),
@@ -163,6 +167,9 @@ return args.Length == 0 ? Usage() : args[0] switch
     "ratest" => global::NesTest.RaTest.Run(args),
     "libtest" => LibraryTest.Run(args),
     "frontendtest" => FrontendTest.Run(args),
+    "anaglyphprobe" => FrontendTest.AnaglyphProbe(args),
+    "anaglyphsweep" => FrontendTest.AnaglyphSweep(args),
+    "menuaudit" => MenuScopeTest.Audit(args),
     "nsftest" => NsfTest.Run(args),
     "musictest" => MusicTest.Run(args),
     "nsfprobe" => NsfTest.Probe(args),

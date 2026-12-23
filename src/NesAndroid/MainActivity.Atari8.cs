@@ -23,7 +23,7 @@ public partial class MainActivity
 
     void BuildAtari8Rows()
     {
-        SectionFor("Atari 400 / 800 / XL / XE", NesCore.Systems.SystemScope.Atari8);
+        Section(MenuScope.Atari8);
         Choice("Model", new[] { "400 / 800", "800XL", "130XE" }, () => (int)_host.A8ModelSetting,
             i => { Store.Edit()!.PutInt(PrefA8Model, i)!.Apply(); A8Changed(); }, () => !_host.NetplayActive);
         Choice("Video standard", new[] { "Auto", "NTSC (60 Hz)", "PAL (50 Hz)" },
