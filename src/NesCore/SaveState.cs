@@ -411,14 +411,15 @@ sealed class StateSerializer
             var ek = KindOf(et);
             // an array field may hold empty items (drive channels, open files): the state may empty one the console has, and the
             // object is kept for the undo load, as a nullable field is. Any other array keeps its items: the next frame would fail.
-            bool nullable = ctx != null && ctx.IsDefined(typeof(StateNullableAttribute), false);
             for (int i = 0; i < len; i++)
             {
                 var old = cur.GetValue(i);
-                if (!Writing && old == null && nullable && ek is Kind.Class or Kind.Array && _revive != null
+                if (!Writing && old == null && ek is Kind.Class or Kind.Array && _revive != null
                     && _revive.TryGetValue((cur, ctx!), out var kept) && kept is List<(int Index, object Item)> kepts)
                 {
-                    int pos = kepts.FindIndex(k => k.Index == i);
+                    // no lambda here: a closure over the loop variable would be allocated for every item of every array
+                    int pos = -1;
+                    for (int q = 0; q < kepts.Count && pos < 0; q++) if (kepts[q].Index == i) pos = q;
                     if (pos >= 0)
                     {
                         old = kepts[pos].Item; // the undo of a failed load gives the item back
@@ -429,7 +430,7 @@ sealed class StateSerializer
                 var nv = Process(ek, et, old, ctx);
                 if (!Writing && old != null && nv == null && ek is Kind.Class or Kind.Array)
                 {
-                    if (!nullable)
+                    if (ctx == null || !ctx.IsDefined(typeof(StateNullableAttribute), false)) // read only here: a reflection call allocates
                         throw new InvalidDataException($"Save state is corrupt: an item of {ctx?.DeclaringType?.Name}.{ctx?.Name} is empty in the state, but the console has it");
                     var nulled = _nulled ??= new(OwnerField.Instance);
                     if (!nulled.TryGetValue((cur, ctx!), out var list)) nulled[(cur, ctx!)] = list = new List<(int Index, object Item)>();
