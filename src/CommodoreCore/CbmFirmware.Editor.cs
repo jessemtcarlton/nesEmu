@@ -53,9 +53,16 @@ public sealed partial class CbmFirmware
 
     void ClearScreen()
     {
-        int s = ScreenBase, c = ColorBase, color = Peek(Color);
-        for (int i = 0; i < Columns * Rows; i++) { Poke(s + i, 0x20); Poke(c + i, color); }
+        int color = Peek(Color);
         for (int r = 0; r < Rows; r++) SetLink(r, true);
+        // bottom row first, each row at HIBASE as it is when the row is cleared. A cartridge that calls CINT before RAMTAS has
+        // HIBASE = 0 (power-on RAM): the original KERNAL, run as a black box on Galaxian, clears 0280h-03E7h, overwrites HIBASE
+        // at 0288h on its way up and puts the rows above at 2000h, so zero page and the stack (CINT's return address) survive.
+        for (int r = Rows - 1; r >= 0; r--)
+        {
+            int s = ScreenBase + r * Columns, c = ColorBase + r * Columns;
+            for (int i = 0; i < Columns; i++) { Poke(s + i, 0x20); Poke(c + i, color); }
+        }
         Poke(Blnon, 0);
         SetCursor(0, 0);
     }

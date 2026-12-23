@@ -36,6 +36,10 @@ public interface ICbmFirmwareHost
     /// <summary>The machine's I/O chips to their power-on state as the reset routine leaves them (timers for the 60 Hz interrupt,
     /// the video chip's registers, the ports).</summary>
     void InitIo();
+    /// <summary>The chips CINT sets up besides the editor's variables: the video chip's registers for the screen at HIBASE (0288h),
+    /// and on the C64 CIA 1's timer A for the 60 Hz interrupt (the original KERNAL's CINT, run as a black box, leaves it running
+    /// with its interrupt enabled; the VIC-20's leaves VIA 2's interrupts off). IOINIT does them too.</summary>
+    void InitScreenChips();
 }
 
 /// <summary>
@@ -241,7 +245,7 @@ public sealed partial class CbmFirmware
             case Trap.Warm: WarmStart(); break;
             case Trap.BasicStep: BasicStep(); break;
             case Trap.SysReturn: SysReturned(); break;
-            case Trap.Cint: InitScreen(); break;
+            case Trap.Cint: _host.InitScreenChips(); InitScreen(); break; // the guides: CINT sets up the video chip and the screen editor
             case Trap.ClearScreen: ScreenOut(147); break;
             case Trap.Ioinit: _host.InitIo(); break;
             case Trap.Ramtas: Ramtas(); break;
@@ -315,22 +319,24 @@ public sealed partial class CbmFirmware
         var c = _host.Cpu;
         c.S = 0xFF;
         c.P = (byte)((c.P | Mos6502.FlagI) & ~Mos6502.FlagD);
-        // a cartridge that starts itself (C64: "CBM80" at 8004h; VIC-20: "A0CBM" at A004h)
+        // a cartridge that starts itself (C64: "CBM80" at 8004h; VIC-20: "A0CBM" at A004h) gets the chips as the reset line left
+        // them: the original KERNAL, run as a black box, enters it with the processor port's DDR at 0, CIA 1's timers stopped and
+        // its interrupts masked. The cartridge calls IOINIT itself; a timer started here would interrupt it through a 0314h
+        // vector nobody has set yet.
         if (_kind == CbmKind.C64 && Peek(0x8004) == 0xC3 && Peek(0x8005) == 0xC2 && Peek(0x8006) == 0xCD && Peek(0x8007) == 0x38 && Peek(0x8008) == 0x30)
         {
-            _host.InitIo();
             Jump(Word(0x8000));
             return;
         }
         if (_kind == CbmKind.Vic20 && Peek(0xA004) == 0x41 && Peek(0xA005) == 0x30 && Peek(0xA006) == 0xC3 && Peek(0xA007) == 0xC2 && Peek(0xA008) == 0xCD)
         {
-            _host.InitIo();
             Jump(Word(0xA000));
             return;
         }
         _host.InitIo();
         Ramtas();
         RestoreVectors();
+        _host.InitScreenChips(); // again, now that RAMTAS has set HIBASE
         InitScreen();
         c.P &= unchecked((byte)~Mos6502.FlagI);
         Jump(Word(_basicBase)); // BASIC's cold start, through its vector

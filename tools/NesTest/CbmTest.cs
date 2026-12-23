@@ -261,14 +261,53 @@ static class CbmTest
         Check(b.StateHash() == h2, $"{n}: raw snapshot (rewind / run-ahead) round trip");
     }
 
-    /// <summary>NesTest cbmprobe &lt;file&gt; [frames]: runs a file the way the compat sweep does (the same pad script on both ports)
-    /// and prints the CPU's PC, the raster, the IRQ lines and the VIC-II's control registers every few frames, to see what a
-    /// picture that does not change is waiting for.</summary>
+    /// <summary>NesTest cbmprobe &lt;file&gt; [frames] [--trace N] [--at hex] [--original dir]: runs a file the way the compat sweep does (the same
+    /// pad script on both ports) and prints the CPU's PC, the raster, the IRQ lines and the VIC-II's control registers every few
+    /// frames, to see what a picture that does not change is waiting for. --trace N prints the first N instructions from reset
+    /// (PC, opcode bytes, registers, the processor port 00h / 01h and the cartridge's EXROM / GAME lines); --at hex dumps RAM
+    /// 0000h-03FFh the first time the CPU reaches that address; --original runs the
+    /// user's original ROMs (the [BIOS] zips under dir) as a black box instead of the built-in firmware.</summary>
     public static int Probe(string[] a)
     {
         string path = a[1];
-        int frames = a.Length > 2 ? int.Parse(a[2], System.Globalization.CultureInfo.InvariantCulture) : 600;
-        var m = Boot(path);
+        int frames = 600, trace = 0, at = -1;
+        string? original = null;
+        for (int i = 2; i < a.Length; i++)
+        {
+            if (a[i] == "--trace") trace = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
+            else if (a[i] == "--original") original = a[++i];
+            else if (a[i] == "--at") at = Convert.ToInt32(a[++i], 16);
+            else frames = int.Parse(a[i], System.Globalization.CultureInfo.InvariantCulture);
+        }
+        CbmRoms? roms = null;
+        if (original != null)
+        {
+            var kind = RomFiles.Detect(path) == ConsoleSystem.Vic20 ? CbmKind.Vic20 : CbmKind.C64;
+            string zip = kind == CbmKind.C64 ? @"Commodore - 64\[BIOS] Commodore 64 (USA, Europe) (R3).zip" : @"Commodore - VIC-20\[BIOS] Commodore VIC-20 (USA).zip";
+            roms = CbmRomFiles.Read(Path.Combine(original, zip), kind, null);
+            if (roms == null) { Console.WriteLine("cbmprobe: the original ROM set was not found or not recognized"); return 2; }
+        }
+        var m = Boot(path, roms != null ? CbmFirmwareChoice.Original : CbmFirmwareChoice.BuiltIn, roms);
+        int traced = 0;
+        if (trace > 0 || at >= 0)
+        {
+            m.BeforeInstruction = x =>
+            {
+                var c = x.Cpu;
+                if (c.PC == at)
+                {
+                    // the first time the CPU reaches --at: RAM 0000h-03FFh as it is then (what the firmware has set up or overwritten)
+                    at = -1;
+                    Console.WriteLine($"at ${c.PC:X4}: RAM 0000-03FF");
+                    for (int r = 0; r < 0x400; r += 32) Console.WriteLine($"  {r:X4}: {Convert.ToHexString(x.Ram, r, 32)}");
+                }
+                if (traced++ >= trace) { if (at < 0) x.BeforeInstruction = null; return; }
+                ushort pc = c.PC;
+                string port = x is C64 k ? $" 00 ${k.PortDdr:X2} 01 ${k.PortData:X2} exrom {(k.Cart?.Exrom == true ? 1 : 0)} game {(k.Cart?.Game == true ? 1 : 0)}" : "";
+                Console.WriteLine($"{c.Cycles,9} ${pc:X4}  {x.Peek(pc):X2} {x.Peek((ushort)(pc + 1)):X2} {x.Peek((ushort)(pc + 2)):X2}  " +
+                    $"A {c.A:X2} X {c.X:X2} Y {c.Y:X2} S {c.S:X2} P {c.P:X2}{port} irq {(c.IrqLine ? 1 : 0)}");
+            };
+        }
         var input = new InputFrame();
         for (int f = 0; f < frames; f++)
         {
@@ -319,6 +358,23 @@ static class CbmTest
         bool qLoaded = LoadOrFail(qm, "quarter.bin", quarter);
         Frames(qm, 30);
         Check(qLoaded && qm.Ram[0xC000] == 0x77, "C64: a 4 KB .bin dump with CBM80 autostarts (mirrored in the 8 KB window)");
+        // a 16 KB cartridge whose start code reads the chips as the reset left them, then calls CINT before RAMTAS (as Galaxian and
+        // other Atarisoft / Commodore cartridges do), with HIBASE (0288h) still the power-on RAM's 00h: LDA DC0E / STA C001,
+        // LDA 00 / STA C002, JSR FF81, LDA #$77 / STA C000, LDA D011 / STA C003,
+        // LDA DC0E / STA C004, loop
+        var big = new byte[0x4000];
+        big[0] = 0x09; big[1] = 0x80; big[2] = 0x09; big[3] = 0x80;
+        big[4] = 0xC3; big[5] = 0xC2; big[6] = 0xCD; big[7] = 0x38; big[8] = 0x30;
+        byte[] cint = [0xAD, 0x0E, 0xDC, 0x8D, 0x01, 0xC0, 0xA5, 0x00, 0x8D, 0x02, 0xC0, 0x20, 0x81, 0xFF,
+            0xA9, 0x77, 0x8D, 0x00, 0xC0, 0xAD, 0x11, 0xD0, 0x8D, 0x03, 0xC0, 0xAD, 0x0E, 0xDC, 0x8D, 0x04, 0xC0, 0x4C, 0x28, 0x80];
+        cint.CopyTo(big, 9);
+        var bm = new C64 { FirmwareChoice = CbmFirmwareChoice.BuiltIn };
+        bm.Load("big.bin", big);
+        Frames(bm, 30);
+        Check(bm.Ram[0x0288] == 0x20 && bm.Ram[0xC000] == 0x77, $"C64: a cartridge calling CINT with HIBASE 0 gets back from it (stack kept; HIBASE ${bm.Ram[0x0288]:X2}, marker ${bm.Ram[0xC000]:X2})");
+        Check((bm.Ram[0xC001] & 1) == 0 && bm.Ram[0xC002] == 0, $"C64: a cartridge starts with CIA 1's timer stopped and the port's DDR 0, as the reset left them (DC0E ${bm.Ram[0xC001]:X2}, 00 ${bm.Ram[0xC002]:X2})");
+        Check((bm.Ram[0xC003] & 0x10) != 0 && (bm.Ram[0xC004] & 1) != 0,
+            $"C64: CINT turns the screen on and starts CIA 1's 60 Hz timer, as the original's does (D011 ${bm.Ram[0xC003]:X2}, DC0E ${bm.Ram[0xC004]:X2})");
         // a VIC-20 cartridge at A000h with the A0CBM signature
         var v = new byte[0x2000];
         v[0] = 0x09; v[1] = 0xA0; v[2] = 0x09; v[3] = 0xA0;

@@ -236,10 +236,16 @@ public sealed partial class Vic20 : CbmMachine, IMos6502Bus, IVicBus
         // VIA 1: joystick and serial inputs, ATN out (bit 7); CA2 the cassette motor off (high)
         Write(0x9113, 0x80); Write(0x9111, 0x00); Write(0x911E, 0x7F); Write(0x911C, 0xFE);
         Write(0x911E, 0x82); // the RESTORE key's NMI (CA1)
-        // the VIC: screen origin, 22 x 23 characters, the screen page and characters (ROM at 8000h), our colours
+        InitScreenChips();
+    }
+
+    public override void InitScreenChips()
+    {
+        // the VIC: screen origin, 22 x 23 characters, the screen at HIBASE (0288h; the original CINT, run as a black box with
+        // HIBASE 0, sets 9002h to 16h) and characters (ROM at 8000h), our colours
         var (x, y) = Vic.DefaultScreenOrigin;
         _ = x; _ = y;
-        var (_, _, page) = Memory;
+        byte page = Ram[0x0288];
         Write(0x9000, (byte)(_pal ? 0x0C : 0x05));
         Write(0x9001, (byte)(_pal ? 0x26 : 0x19));
         Write(0x9002, (byte)(0x16 | (page == 0x1E ? 0x80 : 0x00) | 0)); // 22 columns, bit 7 = screen address bit 9
