@@ -408,6 +408,38 @@ static class CbmTest
         Check((km.Ram[0x03F3] & 0x10) != 0 && km.Ram[0x03F4] == 0, $"C64: the editor's E518h entry sets up the video chip and leaves CIA 1's timer alone (D011 ${km.Ram[0x03F3]:X2}, DC0E ${km.Ram[0x03F4]:X2})");
         Check(loops > 1000 && km.Ram[0xA2] == 0 && !km.Cpu.Jammed,
             $"C64: IRQs through EA34h (the routine after its clock update) return to the program ({loops} loops in 30 frames, jiffy {km.Ram[0xA2]})");
+        // 64 Doctor's keyboard test: the scan routine (EA87h) and the STOP key update (F6BCh) called directly, the key number in
+        // CBh looked up in the decode table at EB81h. IOINIT, RAMTAS, RESTOR, CINT, SEI, loop: JSR EA87 / CB -> 03F0,
+        // JSR F6BC / 91 -> 03F1
+        var doc = new byte[0x4000];
+        doc[0] = 0x09; doc[1] = 0x80; doc[2] = 0x09; doc[3] = 0x80;
+        doc[4] = 0xC3; doc[5] = 0xC2; doc[6] = 0xCD; doc[7] = 0x38; doc[8] = 0x30;
+        byte[] docCode = [0x20, 0x84, 0xFF, 0x20, 0x87, 0xFF, 0x20, 0x8A, 0xFF, 0x20, 0x81, 0xFF, 0x78, 0x20, 0x87, 0xEA, 0xA5, 0xCB, 0x8D, 0xF0, 0x03,
+            0x20, 0xBC, 0xF6, 0xA5, 0x91, 0x8D, 0xF1, 0x03, 0x4C, 0x16, 0x80];
+        docCode.CopyTo(doc, 9);
+        var dm = new C64 { FirmwareChoice = CbmFirmwareChoice.BuiltIn };
+        dm.Load("doctor.bin", doc);
+        var dkb = dm.Input.Keyboard!;
+        var keyA = dkb.Find("A")!;
+        var stopKey = dkb.Find("RunStop")!;
+        Frames(dm, 20);
+        Frames(dm, 3, _ => { var f = new InputFrame(); dkb.Set(ref f, keyA.Bit, true); return f; });
+        byte gotA = dm.Ram[0x03F0];
+        Frames(dm, 3, _ => { var f = new InputFrame(); dkb.Set(ref f, stopKey.Bit, true); return f; });
+        byte gotStop = dm.Ram[0x03F1];
+        Frames(dm, 3);
+        Check(gotA == keyA.Bit && gotStop == 0x7F && dm.Ram[0x03F1] == 0xFF && dm.Ram[0x03F0] == 64,
+            $"C64: the keyboard scan at EA87h and the STOP key update at F6BCh (A: CB {gotA}, STOP: 91 ${gotStop:X2}, released: {dm.Ram[0x03F0]} / ${dm.Ram[0x03F1]:X2})");
+        Check(dm.Peek((ushort)(0xEB81 + keyA.Bit)) == 0x41 && dm.Peek((ushort)(0xEBC2 + keyA.Bit)) == 0xC1 && dm.Peek(0xEB81 + 64) == 0xFF,
+            $"C64: the keyboard decode tables at EB81h / EBC2h (A = ${dm.Peek((ushort)(0xEB81 + keyA.Bit)):X2} / ${dm.Peek((ushort)(0xEBC2 + keyA.Bit)):X2})");
+        // joystick 1 shares CIA 1's port B with the keyboard rows: held up it closes row 0 in every column, and the KERNAL's scan
+        // reads the highest key number, "1" (Congo Bongo's "1 for one player" prompt takes it), as the original does as a black box
+        var jm = Empty(CbmKind.C64);
+        Frames(jm, 120);
+        Type(jm, "10 GET A$:IF A$=\"\"GOTO 10\n20 POKE 830,ASC(A$):END\nRUN\n", 20);
+        Frames(jm, 4, _ => { var f = new InputFrame(); f[1] = 0x10; return f; });
+        Frames(jm, 20);
+        Check(jm.Ram[830] == (byte)'1', $"C64: joystick 1 up reads as the key \"1\" (GET gave {jm.Ram[830]})");
         // a VIC-20 cartridge at A000h with the A0CBM signature
         var v = new byte[0x2000];
         v[0] = 0x09; v[1] = 0xA0; v[2] = 0x09; v[3] = 0xA0;

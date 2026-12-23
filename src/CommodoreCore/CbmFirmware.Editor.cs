@@ -255,6 +255,18 @@ public sealed partial class CbmFirmware
 
     // ------------------------------------------------------------------ keyboard
 
+    /// <summary>The STOP key alone into 91h (7Fh = held, FFh = not), as the clock update does every interrupt.</summary>
+    void StopKey()
+    {
+        var k = _host.Keyboard.Find("RunStop");
+        if (k == null) return;
+        int d = k.Bit >> 3, s = k.Bit & 7;
+        bool held;
+        if (_kind == CbmKind.C64) { Poke(0xDC00, ~(1 << d)); held = (Peek(0xDC01) & (1 << s)) == 0; Poke(0xDC00, 0x7F); }
+        else { Poke(0x9120, ~(1 << d)); held = (Peek(0x9121) & (1 << s)) == 0; Poke(0x9120, 0xF7); }
+        Poke(StopFlag, held ? 0x7F : 0xFF);
+    }
+
     /// <summary>The keyboard scan: the matrix through the machine's ports, the key's PETSCII code into the buffer (0277h), the
     /// shift keys in 028Dh, the STOP key in 91h, the key number in C5h / CBh (64 = none).</summary>
     void ScanKeyboard()
@@ -282,7 +294,9 @@ public sealed partial class CbmFirmware
                     case "Ctrl": flags |= 4; continue;
                     case "RunStop": stop = true; break;
                 }
-                if (key == 64) key = d * 8 + s;
+                // C64: the highest key number wins (joystick 1 up, which closes row 0 in every column, reads as "1", key 56, with
+                // the original KERNAL run as a black box); the VIC-20 keeps the first key found (unverified)
+                if (key == 64 || _kind == CbmKind.C64) key = d * 8 + s;
             }
         // the key number programs read: the C64's is column * 8 + row, the VIC-20's row * 8 + column
         int num = key == 64 || _kind == CbmKind.C64 ? key : (key & 7) * 8 + (key >> 3);
@@ -335,6 +349,32 @@ public sealed partial class CbmFirmware
     }
 
     /// <summary>A key's PETSCII code with SHIFT (1), C= (2) and CTRL (4), per the Programmer's Reference Guides' keyboard charts.</summary>
+    /// <summary>The C64's keyboard decode tables at their documented places (C64-wiki memory map: EB81h unshifted, EBC2h shifted,
+    /// EC03h Commodore, EC78h control), 64 PETSCII codes by key number and FFh after them, made from the editor's own decoding.
+    /// 64 Doctor reads the key under C5h / CBh through EB81h. The modifier keys hold their SHFLAG bit and keys without a code FFh
+    /// (unverified: the original's bytes for those were not checked).</summary>
+    void KeyTables()
+    {
+        var kb = CbmKeyboard.C64;
+        (ushort At, int Flags)[] tables = [(0xEB81, 0), (0xEBC2, 1), (0xEC03, 2), (0xEC78, 4)];
+        foreach (var (at, flags) in tables)
+        {
+            for (int n = 0; n < 64; n++)
+            {
+                var k = kb.ByBit(n);
+                byte code = k == null ? (byte)0xFF : k.Name switch
+                {
+                    "LeftShift" or "RightShift" => (byte)1,
+                    "Commodore" => (byte)2,
+                    "Ctrl" => (byte)4,
+                    _ => Decode(k.Name, flags) is var c && c != 0 ? c : (byte)0xFF,
+                };
+                Put((ushort)(at + n), code);
+            }
+            Put((ushort)(at + 64), 0xFF);
+        }
+    }
+
     static byte Decode(string key, int flags)
     {
         bool shift = (flags & 1) != 0, cbm = (flags & 2) != 0, ctrl = (flags & 4) != 0;
