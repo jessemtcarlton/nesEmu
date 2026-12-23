@@ -375,6 +375,39 @@ static class CbmTest
         Check((bm.Ram[0xC001] & 1) == 0 && bm.Ram[0xC002] == 0, $"C64: a cartridge starts with CIA 1's timer stopped and the port's DDR 0, as the reset left them (DC0E ${bm.Ram[0xC001]:X2}, 00 ${bm.Ram[0xC002]:X2})");
         Check((bm.Ram[0xC003] & 0x10) != 0 && (bm.Ram[0xC004] & 1) != 0,
             $"C64: CINT turns the screen on and starts CIA 1's 60 Hz timer, as the original's does (D011 ${bm.Ram[0xC003]:X2}, DC0E ${bm.Ram[0xC004]:X2})");
+        // a 16 KB cartridge whose start vector is the KERNAL's reset after the cartridge check (FCEFh, as Miner 2049er's): the machine
+        // is set up and the cartridge starts through BASIC's cold start vector at A000h, its ROMH: LDA #$66 / STA C000, loop
+        var viaBasic = new byte[0x4000];
+        viaBasic[0] = 0xEF; viaBasic[1] = 0xFC; viaBasic[2] = 0xEF; viaBasic[3] = 0xFC;
+        viaBasic[4] = 0xC3; viaBasic[5] = 0xC2; viaBasic[6] = 0xCD; viaBasic[7] = 0x38; viaBasic[8] = 0x30;
+        viaBasic[0x2000] = 0x09; viaBasic[0x2001] = 0xA0; viaBasic[0x2002] = 0x09; viaBasic[0x2003] = 0xA0;
+        byte[] romh = [0xA9, 0x66, 0x8D, 0x00, 0xC0, 0x4C, 0x0E, 0xA0];
+        romh.CopyTo(viaBasic, 0x2009);
+        var vb = new C64 { FirmwareChoice = CbmFirmwareChoice.BuiltIn };
+        vb.Load("viabasic.bin", viaBasic);
+        Frames(vb, 30);
+        Check(vb.Ram[0xC000] == 0x66 && vb.Ram[0x0288] == 0x04, $"C64: a 16 KB cartridge starting at FCEFh (the reset after the cartridge check) runs from its ROMH through A000h (marker ${vb.Ram[0xC000]:X2})");
+        // Kindercomp's start-up: IOINIT, RAMTAS, RESTOR, then the screen editor's E518h entry (the video chip, not the timer: the
+        // original, run as a black box, leaves DC0E as it was), and 0314h hooked to EA34h, the IRQ routine after its clock update:
+        // JSR FF84 / FF87 / FF8A, LDA #0 / STA DC0E, JSR E518, D011 -> 03F3, DC0E -> 03F4, start the timer, 0314 = EA34, CLI,
+        // loop: INC 03F0
+        var kc = new byte[0x4000];
+        kc[0] = 0x09; kc[1] = 0x80; kc[2] = 0x09; kc[3] = 0x80;
+        kc[4] = 0xC3; kc[5] = 0xC2; kc[6] = 0xCD; kc[7] = 0x38; kc[8] = 0x30;
+        byte[] kcCode = [0x20, 0x84, 0xFF, 0x20, 0x87, 0xFF, 0x20, 0x8A, 0xFF, 0xA9, 0x00, 0x8D, 0x0E, 0xDC, 0x20, 0x18, 0xE5, 0xAD, 0x11, 0xD0,
+            0x8D, 0xF3, 0x03, 0xAD, 0x0E, 0xDC, 0x8D, 0xF4, 0x03, 0xA9, 0x01, 0x8D, 0x0E, 0xDC, 0xA9, 0x34, 0x8D, 0x14, 0x03, 0x58,
+            0xEE, 0xF0, 0x03, 0x4C, 0x31, 0x80];
+        kcCode.CopyTo(kc, 9);
+        var km = new C64 { FirmwareChoice = CbmFirmwareChoice.BuiltIn };
+        km.Load("kc.bin", kc);
+        Frames(km, 30);
+        int loops = 0;
+        km.BeforeInstruction = x => { if (x.Cpu.PC == 0x8031) loops++; };
+        Frames(km, 30);
+        km.BeforeInstruction = null;
+        Check((km.Ram[0x03F3] & 0x10) != 0 && km.Ram[0x03F4] == 0, $"C64: the editor's E518h entry sets up the video chip and leaves CIA 1's timer alone (D011 ${km.Ram[0x03F3]:X2}, DC0E ${km.Ram[0x03F4]:X2})");
+        Check(loops > 1000 && km.Ram[0xA2] == 0 && !km.Cpu.Jammed,
+            $"C64: IRQs through EA34h (the routine after its clock update) return to the program ({loops} loops in 30 frames, jiffy {km.Ram[0xA2]})");
         // a VIC-20 cartridge at A000h with the A0CBM signature
         var v = new byte[0x2000];
         v[0] = 0x09; v[1] = 0xA0; v[2] = 0x09; v[3] = 0xA0;

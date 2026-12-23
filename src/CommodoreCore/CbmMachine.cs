@@ -108,7 +108,8 @@ public abstract partial class CbmMachine : ICartridgeCore, IBiosCore, IMediaCore
     public byte RamPeek(ushort address) => Ram[address];
     public virtual void RamPoke(ushort address, byte value) => Ram[address] = value;
     public abstract void InitIo();
-    public abstract void InitScreenChips();
+    public abstract void InitVideo();
+    public abstract void StartIrqTimer();
     /// <summary>The CPU-view read without side effects (debuggers, RAM search).</summary>
     public abstract byte Peek(ushort address);
     /// <summary>Runs the machine until the video chip finished a frame.</summary>

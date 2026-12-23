@@ -36,10 +36,12 @@ public interface ICbmFirmwareHost
     /// <summary>The machine's I/O chips to their power-on state as the reset routine leaves them (timers for the 60 Hz interrupt,
     /// the video chip's registers, the ports).</summary>
     void InitIo();
-    /// <summary>The chips CINT sets up besides the editor's variables: the video chip's registers for the screen at HIBASE (0288h),
-    /// and on the C64 CIA 1's timer A for the 60 Hz interrupt (the original KERNAL's CINT, run as a black box, leaves it running
-    /// with its interrupt enabled; the VIC-20's leaves VIA 2's interrupts off). IOINIT does them too.</summary>
-    void InitScreenChips();
+    /// <summary>The video chip's registers for the screen at HIBASE (0288h), as the screen editor's start-up sets them (CINT; IOINIT
+    /// does them too).</summary>
+    void InitVideo();
+    /// <summary>The timer of the 60 Hz interrupt, running with its interrupt enabled (IOINIT; on the C64 also CINT at FF81h, which the
+    /// original KERNAL, run as a black box, leaves with CIA 1's timer A running, while its E518h entry leaves the timer alone).</summary>
+    void StartIrqTimer();
 }
 
 /// <summary>
@@ -71,10 +73,10 @@ public sealed partial class CbmFirmware
 
     enum Trap
     {
-        Reset, Irq, Nmi, Brk, Cold, Warm, BasicStep, SysReturn,
+        Reset, Nmi, Brk, Cold, Warm, BasicStep, SysReturn,
         Cint, Ioinit, Ramtas, Restor, Vector, Setmsg, Second, Tksa, Memtop, Membot, Scnkey, Settmo, Acptr, Ciout, Untlk, Unlsn,
         Listen, Talk, Readst, Setlfs, Setnam, Open, Close, Chkin, Chkout, Clrchn, Chrin, Chrout, Load, Save, Settim, Rdtim, Stop,
-        Getin, Clall, Udtim, Screen, Plot, Iobase, ClearScreen,
+        Getin, Clall, Udtim, Screen, Plot, Iobase, ClearScreen, ResetAfterCartridge, InitEditor, IrqAfterClock,
     }
 
     // well-known addresses per machine
@@ -141,9 +143,15 @@ public sealed partial class CbmFirmware
 
         // reset, IRQ, NMI, BRK at their documented addresses
         Stub(_resetAt, Trap.Reset);
+        // the C64's reset routine just after its cartridge check: 16 KB cartridges (Miner 2049er, Lunar Leeper, Sammy Lightfoot)
+        // give FCEFh as their own start vector at 8000h, so the KERNAL sets the machine up and then starts them through the
+        // BASIC cold start vector at A000h, which is their ROMH
+        if (_kind == CbmKind.C64) Stub(0xFCEF, Trap.ResetAfterCartridge);
         // IRQ entry: PHA TXA PHA TYA PHA TSX LDA 0104,X AND #10 BEQ +3 JMP (0316) JMP (0314)
         Put(_irqEntry, 0x48, 0x8A, 0x48, 0x98, 0x48, 0xBA, 0xBD, 0x04, 0x01, 0x29, 0x10, 0xF0, 0x03, 0x6C, 0x16, 0x03, 0x6C, 0x14, 0x03);
-        Stub(_irqMain, Trap.Irq);
+        // the IRQ routine: JSR UDTIM (the clock) first, the rest 3 bytes on; Kindercomp hooks 0314h to EA34h, skipping the clock
+        Put(_irqMain, 0x20, 0xEA, 0xFF);
+        Stub((ushort)(_irqMain + 3), Trap.IrqAfterClock);
         Put(_irqExit, 0x68, 0xA8, 0x68, 0xAA, 0x68, 0x40); // PLA TAY PLA TAX PLA RTI
         if (_kind == CbmKind.Vic20) Put((ushort)(_irqExit - 3), 0xAD, 0x24, 0x91); // EB15: LDA 9124 (acknowledges VIA 2's timer) then the exit
         Put(_nmiEntry, 0x78, 0x6C, 0x18, 0x03); // SEI, JMP (0318)
@@ -176,7 +184,7 @@ public sealed partial class CbmFirmware
         // the routines behind the table that cartridges call directly in their start-up (the reset sequence the guides and
         // C64-wiki document: RAMTAS, RESTOR, IOINIT, CINT), and the screen editor's clear-screen entry
         (ushort At, Trap T)[] inner = _kind == CbmKind.C64
-            ? [(0xFD50, Trap.Ramtas), (0xFD15, Trap.Restor), (0xFDA3, Trap.Ioinit), (0xFF5B, Trap.Cint), (0xE544, Trap.ClearScreen)]
+            ? [(0xFD50, Trap.Ramtas), (0xFD15, Trap.Restor), (0xFDA3, Trap.Ioinit), (0xFF5B, Trap.Cint), (0xE544, Trap.ClearScreen), (0xE518, Trap.InitEditor)]
             : [(0xFD8D, Trap.Ramtas), (0xFD52, Trap.Restor), (0xFDF9, Trap.Ioinit), (0xE518, Trap.Cint), (0xE55F, Trap.ClearScreen)];
         foreach (var (at, t) in inner) Stub(at, t);
         // LOAD: STX C3 / STY C4 / JMP (0330); SAVE: STX AE / STY AF / TAX / LDA 00,X / STA C1 / LDA 01,X / STA C2 / JMP (0332)
@@ -238,14 +246,20 @@ public sealed partial class CbmFirmware
         switch (t)
         {
             case Trap.Reset: ResetRoutine(); break;
-            case Trap.Irq: IrqRoutine(); break;
+            case Trap.ResetAfterCartridge: c.S = 0xFF; ColdReset(); break;
+            case Trap.IrqAfterClock: IrqRoutine(); break;
             case Trap.Nmi: NmiRoutine(); break;
             case Trap.Brk: c.S = 0xFF; WarmStart(); break;
             case Trap.Cold: ColdBasic(); break;
             case Trap.Warm: WarmStart(); break;
             case Trap.BasicStep: BasicStep(); break;
             case Trap.SysReturn: SysReturned(); break;
-            case Trap.Cint: _host.InitScreenChips(); InitScreen(); break; // the guides: CINT sets up the video chip and the screen editor
+            case Trap.Cint: // the guides: CINT sets up the video chip and the screen editor
+                _host.InitVideo();
+                if (_kind == CbmKind.C64) _host.StartIrqTimer();
+                InitScreen();
+                break;
+            case Trap.InitEditor: _host.InitVideo(); InitScreen(); break;
             case Trap.ClearScreen: ScreenOut(147); break;
             case Trap.Ioinit: _host.InitIo(); break;
             case Trap.Ramtas: Ramtas(); break;
@@ -333,10 +347,17 @@ public sealed partial class CbmFirmware
             Jump(Word(0xA000));
             return;
         }
+        ColdReset();
+    }
+
+    // the reset after the cartridge check: I/O, RAM test, vectors, the screen, then BASIC's cold start through its vector
+    void ColdReset()
+    {
+        var c = _host.Cpu;
         _host.InitIo();
         Ramtas();
         RestoreVectors();
-        _host.InitScreenChips(); // again, now that RAMTAS has set HIBASE
+        _host.InitVideo(); // again, now that RAMTAS has set HIBASE
         InitScreen();
         c.P &= unchecked((byte)~Mos6502.FlagI);
         Jump(Word(_basicBase)); // BASIC's cold start, through its vector
@@ -365,10 +386,10 @@ public sealed partial class CbmFirmware
         PokeWord(0x0332, StubOf(Trap.Save));
     }
 
-    /// <summary>The 60 Hz interrupt: clock, STOP key, cursor blink, keyboard; then the documented exit.</summary>
+    /// <summary>The 60 Hz interrupt after the clock update (JSR UDTIM at the routine's start): cursor blink, keyboard; then the
+    /// documented exit.</summary>
     void IrqRoutine()
     {
-        TickClock();
         BlinkCursor();
         ScanKeyboard();
         // acknowledge the timer that raised it
