@@ -12,7 +12,7 @@ Swept 2026-12-22 with NesTest compat, 30 s per game, scripted input; the layer r
 | [window from mid-line](#window-from-mid-line) | 80 | 0 |
 | [Color BG priority off (LCDC bit 0)](#color-bg-priority-off-lcdc-bit-0) | 173 | 0 |
 | [window](#window) | 314 | 1 |
-| [8x16 objects](#8x16-objects) | 540 | 3 |
+| [8x16 objects](#8x16-objects) | 540 | 1 |
 
 ## Color BG tiles in front of objects
 

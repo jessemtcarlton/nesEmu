@@ -8,9 +8,9 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input; the layer r
 
 | Mode | Games | Flagged |
 |---|---|---|
-| [inverted colours](#inverted-colours) | 15 | 1 |
-| [8x16 characters](#8x16-characters) | 58 | 5 |
-| [multicolour characters](#multicolour-characters) | 80 | 5 |
+| [inverted colours](#inverted-colours) | 15 | 0 |
+| [8x16 characters](#8x16-characters) | 58 | 0 |
+| [multicolour characters](#multicolour-characters) | 80 | 0 |
 
 ## inverted colours
 

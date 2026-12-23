@@ -10,34 +10,34 @@ Swept 2026-12-22 with NesTest snessweep, 30 s per game, scripted input; the laye
 |---|---|---|
 | [mode 6 hi-res](#mode-6-hi-res) | 1 | 0 |
 | [colour math: subtract half, sub screen](#colour-math-subtract-half-sub-screen) | 2 | 0 |
-| [direct colour](#direct-colour) | 2 | 2 |
+| [direct colour](#direct-colour) | 2 | 0 |
 | [interlace](#interlace) | 2 | 0 |
 | [pseudo hi-res](#pseudo-hi-res) | 2 | 0 |
 | [mode 7 EXTBG](#mode-7-extbg) | 4 | 0 |
-| [mode 5 hi-res](#mode-5-hi-res) | 10 | 2 |
-| [colour math: subtract half, fixed colour](#colour-math-subtract-half-fixed-colour) | 11 | 1 |
-| [mode 4 offset-per-tile](#mode-4-offset-per-tile) | 13 | 1 |
-| [mode 2 offset-per-tile](#mode-2-offset-per-tile) | 17 | 1 |
+| [mode 5 hi-res](#mode-5-hi-res) | 10 | 0 |
+| [colour math: subtract half, fixed colour](#colour-math-subtract-half-fixed-colour) | 11 | 0 |
+| [mode 4 offset-per-tile](#mode-4-offset-per-tile) | 13 | 0 |
+| [mode 2 offset-per-tile](#mode-2-offset-per-tile) | 17 | 0 |
 | [colour window clips main screen to black](#colour-window-clips-main-screen-to-black) | 19 | 0 |
 | [colour math: add half, fixed colour](#colour-math-add-half-fixed-colour) | 20 | 0 |
-| [colour math: subtract, sub screen](#colour-math-subtract-sub-screen) | 33 | 2 |
-| [window masks the sub screen](#window-masks-the-sub-screen) | 34 | 2 |
-| [mode 3](#mode-3) | 36 | 6 |
-| [window masks a BG on the main screen](#window-masks-a-bg-on-the-main-screen) | 43 | 5 |
-| [mosaic](#mosaic) | 50 | 5 |
-| [colour math: add, fixed colour](#colour-math-add-fixed-colour) | 58 | 10 |
-| [mode 0](#mode-0) | 58 | 8 |
-| [colour math: add half, sub screen](#colour-math-add-half-sub-screen) | 59 | 4 |
-| [colour math: add, sub screen](#colour-math-add-sub-screen) | 71 | 5 |
-| [window masks OBJ on the main screen](#window-masks-obj-on-the-main-screen) | 75 | 9 |
-| [colour math inside / outside the colour window](#colour-math-inside--outside-the-colour-window) | 76 | 7 |
-| [colour math: subtract, fixed colour](#colour-math-subtract-fixed-colour) | 82 | 9 |
-| [mode 7](#mode-7) | 93 | 9 |
-| [colour math on OBJ](#colour-math-on-obj) | 105 | 11 |
-| [colour math on backdrop](#colour-math-on-backdrop) | 110 | 9 |
-| [sub screen layers](#sub-screen-layers) | 118 | 8 |
-| [sprite range / time over](#sprite-range--time-over) | 139 | 15 |
-| [mode 1 BG3 on top](#mode-1-bg3-on-top) | 237 | 20 |
+| [colour math: subtract, sub screen](#colour-math-subtract-sub-screen) | 33 | 0 |
+| [window masks the sub screen](#window-masks-the-sub-screen) | 34 | 0 |
+| [mode 3](#mode-3) | 36 | 0 |
+| [window masks a BG on the main screen](#window-masks-a-bg-on-the-main-screen) | 43 | 0 |
+| [mosaic](#mosaic) | 50 | 0 |
+| [colour math: add, fixed colour](#colour-math-add-fixed-colour) | 58 | 1 |
+| [mode 0](#mode-0) | 58 | 0 |
+| [colour math: add half, sub screen](#colour-math-add-half-sub-screen) | 59 | 0 |
+| [colour math: add, sub screen](#colour-math-add-sub-screen) | 71 | 0 |
+| [window masks OBJ on the main screen](#window-masks-obj-on-the-main-screen) | 75 | 1 |
+| [colour math inside / outside the colour window](#colour-math-inside--outside-the-colour-window) | 76 | 0 |
+| [colour math: subtract, fixed colour](#colour-math-subtract-fixed-colour) | 82 | 0 |
+| [mode 7](#mode-7) | 93 | 1 |
+| [colour math on OBJ](#colour-math-on-obj) | 105 | 0 |
+| [colour math on backdrop](#colour-math-on-backdrop) | 110 | 0 |
+| [sub screen layers](#sub-screen-layers) | 118 | 0 |
+| [sprite range / time over](#sprite-range--time-over) | 139 | 0 |
+| [mode 1 BG3 on top](#mode-1-bg3-on-top) | 237 | 2 |
 
 ## mode 6 hi-res
 

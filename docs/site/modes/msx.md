@@ -9,9 +9,9 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input; the layer r
 | Mode | Games | Flagged |
 |---|---|---|
 | [TMS multicolour](#tms-multicolour) | 3 | 0 |
-| [TMS graphics I](#tms-graphics-i) | 90 | 13 |
-| [TMS graphics II](#tms-graphics-ii) | 437 | 48 |
-| [TMS text mode](#tms-text-mode) | 545 | 109 |
+| [TMS graphics I](#tms-graphics-i) | 90 | 0 |
+| [TMS graphics II](#tms-graphics-ii) | 437 | 0 |
+| [TMS text mode](#tms-text-mode) | 545 | 0 |
 
 ## TMS multicolour
 

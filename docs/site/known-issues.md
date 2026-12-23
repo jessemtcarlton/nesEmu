@@ -42,7 +42,7 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **DMA start.** General-purpose DMA starts after the instruction that wrote $420B, not on the write cycle. (`src/SnesCore/Snes.cs`)
 - **S-DSP per sample.** Emulated per sample, not per DSP cycle; the APU TEST register is ignored. (`src/SnesCore/SnesDsp.cs`)
 - **IPL entry.** Only entry at $FFC0 is supported. (`docs/cleanroom/SNESCORE.md`)
-- **DSP-1 details.** Last-bit rounding may differ; Pilotwings' plane banks and circles without input; Ace o Nerae! is on a black screen at 60 s. (`docs/cleanroom/SNESCHIPS.md`)
+- **DSP-1 details.** Last-bit rounding may differ; Pilotwings' plane banks and circles without input; Ace o Nerae! was on a black screen at 60 s when SNESCHIPS.md was written; the 2026-12-22 sweep (30 s) has it ok (its 60 s picture is unverified). (`docs/cleanroom/SNESCHIPS.md`)
 - **DSP-2 command 0D.** No public description; done as nearest-pixel scaling. (`docs/cleanroom/SNESCHIPS.md`)
 - **ST010 computer cars.** Command 05 does nothing, so the computer cars do not race. (`src/SnesCore/SnesSt010.cs`)
 - **Cx4 timing.** Chip timing is not modelled; Mega Man X3's boss fights were not reached by the test script. (`docs/cleanroom/SNESCHIPS.md`)

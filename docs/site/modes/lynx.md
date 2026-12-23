@@ -12,9 +12,9 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input; the layer r
 | [type 6 XOR sprites](#type-6-xor-sprites) | 3 | 0 |
 | [type 3 boundary sprites](#type-3-boundary-sprites) | 5 | 0 |
 | [stretched / tilted sprites](#stretched--tilted-sprites) | 19 | 0 |
-| [type 0 background shadow sprites](#type-0-background-shadow-sprites) | 38 | 1 |
-| [type 5 non-collide sprites](#type-5-non-collide-sprites) | 51 | 1 |
-| [type 1 background non-collide sprites](#type-1-background-non-collide-sprites) | 62 | 1 |
+| [type 0 background shadow sprites](#type-0-background-shadow-sprites) | 38 | 0 |
+| [type 5 non-collide sprites](#type-5-non-collide-sprites) | 51 | 0 |
+| [type 1 background non-collide sprites](#type-1-background-non-collide-sprites) | 62 | 0 |
 
 ## type 7 shadow sprites
 

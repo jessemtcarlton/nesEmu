@@ -12,9 +12,9 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input; the layer r
 | [window plane, part of the line](#window-plane-part-of-the-line) | 49 | 1 |
 | [2-cell column vertical scroll](#2-cell-column-vertical-scroll) | 72 | 1 |
 | [shadow / highlight operator sprites](#shadow--highlight-operator-sprites) | 100 | 0 |
-| [shadow / highlight](#shadow--highlight) | 146 | 1 |
+| [shadow / highlight](#shadow--highlight) | 146 | 0 |
 | [H32](#h32) | 320 | 0 |
-| [window plane, whole line](#window-plane-whole-line) | 340 | 2 |
+| [window plane, whole line](#window-plane-whole-line) | 340 | 1 |
 
 ## interlace double resolution
 

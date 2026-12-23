@@ -10,7 +10,7 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input; the layer r
 |---|---|---|
 | [PRIOR 4 (playfield over players)](#prior-4-playfield-over-players) | 1 | 0 |
 | [fifth player](#fifth-player) | 1 | 0 |
-| [PRIOR 0 (conflicting priorities)](#prior-0-conflicting-priorities) | 5 | 2 |
+| [PRIOR 0 (conflicting priorities)](#prior-0-conflicting-priorities) | 5 | 0 |
 
 ## PRIOR 4 (playfield over players)
 

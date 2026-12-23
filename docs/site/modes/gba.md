@@ -9,19 +9,19 @@ Swept 2026-12-22 with NesTest gbatest --part library, 30 s per game, scripted in
 | Mode | Games | Flagged |
 |---|---|---|
 | [BG mode 5 bitmap](#bg-mode-5-bitmap) | 1 | 0 |
-| [BG mode 2](#bg-mode-2) | 10 | 1 |
-| [OBJ window](#obj-window) | 16 | 1 |
+| [BG mode 2](#bg-mode-2) | 10 | 0 |
+| [OBJ window](#obj-window) | 16 | 0 |
 | [BG mode 3 bitmap](#bg-mode-3-bitmap) | 19 | 0 |
 | [mosaic](#mosaic) | 23 | 0 |
 | [window 1](#window-1) | 33 | 0 |
-| [BG mode 1](#bg-mode-1) | 45 | 2 |
+| [BG mode 1](#bg-mode-1) | 45 | 1 |
 | [window hides OBJ](#window-hides-obj) | 49 | 0 |
-| [BG mode 4 bitmap](#bg-mode-4-bitmap) | 75 | 2 |
-| [window 0](#window-0) | 86 | 1 |
-| [semi-transparent OBJ](#semi-transparent-obj) | 89 | 1 |
-| [brightness up](#brightness-up) | 109 | 2 |
-| [alpha blending](#alpha-blending) | 165 | 2 |
-| [brightness down](#brightness-down) | 178 | 2 |
+| [BG mode 4 bitmap](#bg-mode-4-bitmap) | 75 | 0 |
+| [window 0](#window-0) | 86 | 0 |
+| [semi-transparent OBJ](#semi-transparent-obj) | 89 | 0 |
+| [brightness up](#brightness-up) | 109 | 0 |
+| [alpha blending](#alpha-blending) | 165 | 0 |
+| [brightness down](#brightness-down) | 178 | 0 |
 
 ## BG mode 5 bitmap
 

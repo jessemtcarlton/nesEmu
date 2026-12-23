@@ -14,7 +14,7 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input; the layer r
 | [sprites shifted left 8](#sprites-shifted-left-8) | 7 | 0 |
 | [zoomed sprites](#zoomed-sprites) | 7 | 0 |
 | [top rows not scrolled](#top-rows-not-scrolled) | 12 | 0 |
-| [8x16 sprites](#8x16-sprites) | 115 | 1 |
+| [8x16 sprites](#8x16-sprites) | 115 | 0 |
 | [left column blanked](#left-column-blanked) | 119 | 0 |
 | [BG priority tiles in front of sprites](#bg-priority-tiles-in-front-of-sprites) | 132 | 0 |
 

@@ -11,14 +11,14 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input; the layer r
 | [graphic 1 (SCREEN 1)](#graphic-1-screen-1) | 1 | 0 |
 | [zoomed sprites](#zoomed-sprites) | 1 | 0 |
 | [graphic 5 (SCREEN 6)](#graphic-5-screen-6) | 4 | 0 |
-| [graphic 7 (SCREEN 8)](#graphic-7-screen-8) | 9 | 1 |
-| [graphic 2 (SCREEN 2)](#graphic-2-screen-2) | 13 | 1 |
-| [graphic 3 (SCREEN 4)](#graphic-3-screen-4) | 13 | 2 |
-| [vertical scroll (R23)](#vertical-scroll-r23) | 31 | 3 |
-| [graphic 6 (SCREEN 7)](#graphic-6-screen-7) | 33 | 7 |
-| [colour 0 opaque (TP)](#colour-0-opaque-tp) | 40 | 3 |
-| [graphic 4 (SCREEN 5)](#graphic-4-screen-5) | 98 | 8 |
-| [text 1 (SCREEN 0, 40 columns)](#text-1-screen-0-40-columns) | 149 | 28 |
+| [graphic 7 (SCREEN 8)](#graphic-7-screen-8) | 9 | 0 |
+| [graphic 2 (SCREEN 2)](#graphic-2-screen-2) | 13 | 0 |
+| [graphic 3 (SCREEN 4)](#graphic-3-screen-4) | 13 | 0 |
+| [vertical scroll (R23)](#vertical-scroll-r23) | 31 | 0 |
+| [graphic 6 (SCREEN 7)](#graphic-6-screen-7) | 33 | 0 |
+| [colour 0 opaque (TP)](#colour-0-opaque-tp) | 40 | 0 |
+| [graphic 4 (SCREEN 5)](#graphic-4-screen-5) | 98 | 0 |
+| [text 1 (SCREEN 0, 40 columns)](#text-1-screen-0-40-columns) | 149 | 0 |
 
 ## graphic 1 (SCREEN 1)
 
