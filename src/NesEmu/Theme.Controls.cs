@@ -621,6 +621,27 @@ static partial class Theme
                 c.Margin = new Padding(c.Margin.Left, v, Math.Max(c.Margin.Right, c.LogicalToDeviceUnits(Tok.DesktopGap)), v);
             }
         }
+        // a one-line label beside a field takes the field's height and margins, its text centred: an auto-sized label is as
+        // high as the font's whole line (taller than the drop-down at the bundled font) with its text at the top, so centring
+        // the label's box alone left its text below the field's
+        var kids = t.Controls.Cast<Control>().ToList();
+        foreach (var l in kids.OfType<Label>().Where(IsLineLabel))
+        {
+            if (l.Dock != DockStyle.None || l.Text.Contains('\n')) continue;
+            var pos = t.GetPositionFromControl(l);
+            if (pos.Row < 0 || kids.FirstOrDefault(k => k != l && IsField(k) && t.GetRowSpan(k) == 1 && t.GetPositionFromControl(k).Row == pos.Row) is not { } f)
+                continue;
+            int w = l.PreferredWidth;
+            l.AutoSize = false;
+            l.Size = new Size(w, f.Height);
+            l.Margin = new Padding(l.Margin.Left, f.Margin.Top, l.Margin.Right, f.Margin.Bottom);
+            l.TextAlign = l.TextAlign is ContentAlignment.TopRight or ContentAlignment.MiddleRight or ContentAlignment.BottomRight
+                ? ContentAlignment.MiddleRight : ContentAlignment.MiddleLeft;
+            // both at the top of the row: a drop-down asks the table for more height than it draws (its own measure of the font),
+            // so the table would centre the label in the taller cell and leave the drop-down at its top
+            l.Anchor = (l.Anchor & (AnchorStyles.Left | AnchorStyles.Right)) | AnchorStyles.Top;
+            f.Anchor = (f.Anchor & (AnchorStyles.Left | AnchorStyles.Right)) | AnchorStyles.Top;
+        }
     }
 
     static void AlignFlow(FlowLayoutPanel f)
@@ -669,6 +690,19 @@ static partial class Theme
                     if (FieldFor(l, fields) is not { } f) continue;
                     int lc = l.Top + l.Height / 2, fc = f.Top + f.Height / 2;
                     if (Math.Abs(lc - fc) > 2) issues.Add($"label {l.Text} {lc - fc:+0;-0} px off the centre of {f.GetType().Name} beside it");
+                }
+            }
+            if (c is TableLayoutPanel { Visible: true } t)
+            {
+                // a label and the field in the same table row share a centre line
+                var kids = t.Controls.Cast<Control>().Where(k => k.Visible && k.Dock == DockStyle.None).ToList();
+                foreach (var l in kids.Where(IsLineLabel))
+                {
+                    int row = t.GetPositionFromControl(l).Row;
+                    if (kids.FirstOrDefault(k => IsField(k) && t.GetPositionFromControl(k).Row == row && t.GetRowSpan(k) == 1) is not { } f) continue;
+                    int lc = l.Top + l.Height / 2, fc = f.Top + f.Height / 2;
+                    if (Math.Abs(lc - fc) > 2)
+                        issues.Add($"label {l.Text} {lc - fc:+0;-0} px off the centre of {f.GetType().Name} in its table row (label {l.Top}+{l.Height} margin {l.Margin}, field {f.Top}+{f.Height} margin {f.Margin} anchor {f.Anchor})");
                 }
             }
             foreach (Control k in c.Controls) Visit(k);
