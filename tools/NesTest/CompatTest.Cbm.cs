@@ -6,8 +6,9 @@ using NesCore.Systems;
 static partial class CompatTest
 {
     /// <summary>A VIC-20 / C64 program, cartridge, tape or disk with BeamRacer's firmware (NES_CBM_ROMS: a folder holding the [BIOS]
-    /// zips runs the originals instead), PAL by the file name; the script's pad on both joystick ports (A / B fire, Select = SPACE,
-    /// Start = RETURN). "basic-error" is BASIC's error message left on the screen (the program did not load or start); "basic-ready" READY. as
+    /// zips runs the originals instead), PAL by the file name; the script's pad on joystick port 2 only (A / B fire, Select =
+    /// SPACE, Start = RETURN): the C64's port 1 shares CIA 1's lines with the keyboard, so a stick held there types (right is "2")
+    /// and would hide READY. "basic-error" is BASIC's error message left on the screen (the program did not load or start); "basic-ready" READY. as
     /// the last line on the screen (the program ended or never took over) even after the harness typed RUN and ran 10 s more (a program
     /// that starts with RUN is "ok"); "utility" READY. from a BASIC extension, freezer or other utility, where READY is what it shows
     /// (the No-Intro "(Program)" tag, or a freezer / utility cartridge type); "jam" a CPU stopped on a jam opcode.</summary>
@@ -36,7 +37,7 @@ static partial class CompatTest
             {
                 var input = new NesCore.Systems.InputFrame();
                 byte b = DiffTest.DefaultInput(f);
-                input[0] = b; input[1] = b;
+                input[0] = b; // pad 1 is joystick port 2 (and the VIC-20's port); see the summary
                 m.ApplyInput(input);
                 m.RunFrame();
                 p.After(m.FrameBuffer, m.FrameWidth * m.FrameHeight, m.ReadSamples, true);
@@ -58,7 +59,7 @@ static partial class CompatTest
                 {
                     var input = new NesCore.Systems.InputFrame();
                     byte b = DiffTest.DefaultInput(f);
-                    input[0] = b; input[1] = b;
+                    input[0] = b;
                     m.ApplyInput(input);
                     m.RunFrame();
                     p.After(m.FrameBuffer, m.FrameWidth * m.FrameHeight, m.ReadSamples, true);

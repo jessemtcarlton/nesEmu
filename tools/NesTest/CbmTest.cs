@@ -273,7 +273,7 @@ static class CbmTest
     }
 
     /// <summary>NesTest cbmprobe &lt;file&gt; [frames] [--trace N] [--at hex] [--original dir]: runs a file the way the compat sweep does (the same
-    /// pad script on both ports) and prints the CPU's PC, the raster, the IRQ lines and the VIC-II's control registers every few
+    /// pad script on joystick port 2) and prints the CPU's PC, the raster, the IRQ lines and the VIC-II's control registers every few
     /// frames, to see what a picture that does not change is waiting for. --trace N prints the first N instructions from reset
     /// (PC, opcode bytes, registers, the processor port 00h / 01h and the cartridge's EXROM / GAME lines); --at hex dumps RAM
     /// 0000h-03FFh the first time the CPU reaches that address; --original runs the
@@ -323,7 +323,7 @@ static class CbmTest
         for (int f = 0; f < frames; f++)
         {
             byte b = DiffTest.DefaultInput(f);
-            input[0] = b; input[1] = b;
+            input[0] = b; // port 2, as the compat sweep drives it
             m.ApplyInput(input);
             m.RunFrame();
             if (m is not C64 c || (f >= 20 && f % 60 != 0)) continue;
