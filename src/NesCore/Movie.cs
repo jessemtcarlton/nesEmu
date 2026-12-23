@@ -518,7 +518,12 @@ public sealed class MovieSession
         Stop(core);
         var m = new Movie { RomCrc = core.ContentCrc, System = core.System, Author = author, Description = description, Bios = (core as IBiosCore)?.BiosId };
         if (core is Nes nes) { m.Region = nes.Region; m.CpuRevision = nes.CpuRevision; m.PpuRevision = nes.PpuRevision; m.InputConfig = nes.InputConfig; }
-        if (core is IEnhancedCore ec) m.Enhancements = Enhancements.Applied(ec); // what runs: no overclock while it is blocked
+        if (core is IEnhancedCore ec)
+        {
+            // what runs, and what the core is then held to: a hardcore switch that ends mid-recording must not unblock the overclock
+            m.Enhancements = Enhancements.Applied(ec);
+            ec.Enhancements = m.Enhancements with { ColourCorrection = ec.Enhancements.ColourCorrection };
+        }
         if (fromPowerOn) core.PowerOn(); else m.StartState = core.SaveState();
         Begin(core, m, MovieMode.Recording);
         return m;

@@ -28,7 +28,7 @@
   },
   "tests": [
     { "suite": "Machine-checkable test ROMs (blargg, kevtris and newer suites)", "command": "NesTest testsuite", "result": "375 / 375, no known failures", "passed": 375, "total": 375, "source": "README, docs/cleanroom/BASELINE.md" },
-    { "suite": "AccuracyCoin", "command": "NesTest accuracycoin", "result": "147 / 147", "passed": 147, "total": 147, "source": "docs/cleanroom/BASELINE.md" },
+    { "suite": "AccuracyCoin", "command": "NesTest accuracycoin testroms/accuracycoin/AccuracyCoin.nes", "result": "147 / 147", "passed": 147, "total": 147, "source": "docs/cleanroom/BASELINE.md" },
     { "suite": "Scoreboard against MesenCE and the TASVideos table", "command": "NesTest scoreboard", "result": "386 pass, 0 fail, 130 manual", "source": "docs/accuracy/scoreboard.md" },
     { "suite": "nestest log incl. cycle counts", "command": "NesTest nestest", "result": "8991 / 8991 lines", "passed": 8991, "total": 8991, "source": "README" },
     { "suite": "Mapper unit checks", "command": "NesTest mappertest", "result": "1312 passed", "source": "docs/cleanroom/BASELINE.md" },

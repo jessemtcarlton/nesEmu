@@ -29,7 +29,7 @@ static partial class EnhanceTest
 
     /// <summary>Netplay on a simulated network with the host's sprite limit and overclock: the joiner starts with its own set (off)
     /// and must take the host's; every peer ends equal to a reference run with the host's set.</summary>
-    static void SessionSet()
+    static void SessionSet(bool hardcore = false)
     {
         const int n = 480, players = 2;
         var hostSet = new Enhancements(true, 50, false);
@@ -39,6 +39,9 @@ static partial class EnhanceTest
         var ses = new NetplaySession[players];
         for (int i = 0; i < players; i++) { cores[i] = SpinningGameBoy(); locks[i] = new object(); }
         ((IEnhancedCore)cores[0]).Enhancements = hostSet; // the joiner keeps Off until it joins
+        // hardcore: the session blocks the overclock for every peer when one of them is in hardcore mode
+        if (hardcore) foreach (var c in cores) ((IEnhancedCore)c).OverclockBlocked = true;
+        var expect = hardcore ? hostSet.Shared with { Overclock = 0 } : hostSet.Shared;
         for (int i = 0; i < 61; i++) { cores[0].ApplyInput(PadScript(i, 0)); cores[0].RunFrame(); }
         Func<double> clock = () => net.Now;
         ses[0] = NetplaySession.CreateHost(new SimTransport(net, 0), cores[0], locks[0],
@@ -52,7 +55,7 @@ static partial class EnhanceTest
             return;
         }
         var joinerSet = ((IEnhancedCore)cores[1]).Enhancements;
-        Check(joinerSet == hostSet.Shared, $"session set: the joiner took the host's sprite limit and overclock ({joinerSet.ToText()})");
+        Check(joinerSet == expect, $"session set{(hardcore ? " (hardcore)" : "")}: the joiner took the host's sprite limit and overclock ({joinerSet.ToText()})");
         byte[] start = cores[0].SaveState();
         long desync = -1;
         foreach (var s in ses) s.Desync += f => desync = f;
@@ -79,7 +82,7 @@ static partial class EnhanceTest
         // the reference: one instance with the host's set, fed the merged inputs of the frames the peers ran
         IConsoleCore r = SpinningGameBoy();
         r.LoadState(start);
-        ((IEnhancedCore)r).Enhancements = hostSet;
+        ((IEnhancedCore)r).Enhancements = expect;
         int d = ses[0].Delay;
         var pp = new InputFrame[players];
         for (int k = 0; k < n; k++)
@@ -89,9 +92,9 @@ static partial class EnhanceTest
         }
         uint want = r.StateHash();
         bool same = cores.All(c => c.StateHash() == want);
-        bool spun = cores.All(c => OverclockGiven(c) > 0);
+        bool spun = hardcore ? cores.All(c => OverclockGiven(c) == 0) : cores.All(c => OverclockGiven(c) > 0);
         Check(same && desync < 0 && spun,
-            $"session set: both peers ran the host's overclock ({OverclockGiven(cores[0])} and {OverclockGiven(cores[1])} cycles) and equal the reference after {n} frames, no desync");
+            $"session set{(hardcore ? " (hardcore)" : "")}: both peers ran the host's overclock ({OverclockGiven(cores[0])} and {OverclockGiven(cores[1])} cycles) and equal the reference after {n} frames, no desync");
         foreach (var s in ses) s.Dispose();
     }
 
@@ -159,10 +162,39 @@ static partial class EnhanceTest
         blocked.Stop(core);
         Check(mb.Enhancements.Overclock == 0, $"movie in hardcore: the recording's overclock is 0, not the one that never ran ({mb.Enhancements.Overclock})");
         ec.OverclockBlocked = false;
+        ec.Enhancements = new Enhancements(false, 100, false); // the core is as the app sets it (the blocked recording left it at none)
         var open = new MovieSession();
         var mo = open.StartRecording(core, fromPowerOn: true);
         open.Stop(core);
         Check(mo.Enhancements.Overclock == 100, $"movie out of hardcore: the recording keeps the overclock ({mo.Enhancements.Overclock})");
+    }
+
+    /// <summary>A hardcore switch that ends in the middle of a recording (the app's gate then sees decided and not hardcore):
+    /// the recording was started with the overclock blocked, so it stores none and the core keeps running none; the replay matches.</summary>
+    static void MovieHardcoreEnds()
+    {
+        const int n = 300;
+        var core = SpinningGameBoy();
+        var ec = (IEnhancedCore)core;
+        ec.Enhancements = new Enhancements(false, 100, false);
+        ec.OverclockBlocked = true;
+        var rec = new MovieSession();
+        var m = rec.StartRecording(core, fromPowerOn: true, author: "enhancetest");
+        var set = EnhancementSet.Empty.With(EnhancementFamily.GameBoy, new Enhancements(false, 100, false));
+        EnhancementGate.BeforeFrames(core, set, decided: true, hardcore: false);
+        var hashes = new uint[n];
+        for (int k = 0; k < n; k++)
+        {
+            core.ApplyInput(rec.Process(PadScript(k, 0)));
+            core.RunFrame();
+            rec.AfterFrame(core);
+            hashes[k] = core.StateHash();
+        }
+        rec.Stop(core);
+        Check(OverclockGiven(core) == 0 && m.Enhancements.Overclock == 0,
+            $"movie: hardcore ending mid-recording runs and stores no overclock (given {OverclockGiven(core)}, stored {m.Enhancements.Overclock})");
+        int diff = ReplayDiff(Movie.FromBytes(m.ToBytes()), hashes, forceOff: false, n);
+        Check(diff < 0, $"movie: the replay of that recording matches the state hashes on every frame{(diff >= 0 ? $" (differs from frame {diff})" : "")}");
     }
 
     /// <summary>The host rule: hardcore blocks the overclock; a netplay session or a movie keeps the set it is given.</summary>
@@ -217,13 +249,47 @@ static partial class EnhanceTest
             $"atari overclock across frame boundaries: a state saved at frame {save} and loaded agrees with the continuous run{(diff >= 0 ? $" (differs from frame {diff})" : "")} ({run.OverclockCycles} cycles given)");
     }
 
+    /// <summary>A frame in which the CPU is jammed from the start: the held time the video line starts is never taken in that frame,
+    /// so it must not be taken at the start of the next one. A run that goes on after the jammed frame agrees with one that loads the
+    /// state saved after it (the state does not hold the hold).</summary>
+    static void JammedHold()
+    {
+        AtariCore.Atari8 Make()
+        {
+            var a = new AtariCore.Atari8(AtariCore.Atari8Model.Xl) { SampleRate = 48000 };
+            a.Load("hello8.xex", CoreTest.Hello8());
+            a.Enhancements = new Enhancements(false, 100, false);
+            return a;
+        }
+        var run = Make();
+        for (int f = 0; f < Enhancements.SettleFrames + 20; f++) ((IConsoleCore)run).RunFrame(); // past the start-up settle: the overclock runs
+        run.Cpu.Jammed = true;
+        ((IConsoleCore)run).RunFrame();
+        var ms = new MemoryStream();
+        ((IConsoleCore)run).SaveStateRaw(ms);
+        var snap = ms.ToArray();
+        run.Cpu.Jammed = false;
+        ((IConsoleCore)run).RunFrame();
+        uint continuous = ((IConsoleCore)run).StateHash();
+        var back = Make();
+        ((IConsoleCore)back).LoadStateRaw(snap);
+        back.Cpu.Jammed = false;
+        ((IConsoleCore)back).RunFrame();
+        uint loaded = ((IConsoleCore)back).StateHash();
+        Check(continuous == loaded && run.OverclockCycles > 0,
+            $"atari overclock after a jammed frame: the next frame agrees with a run that loaded the state (no hold carried over; the overclock gave {run.OverclockCycles} cycles)");
+    }
+
     static void SessionChecks()
     {
         Console.WriteLine("enhancetest: sessions and movies");
         GateRule();
         MovieRecordsWhatRuns();
+        MovieHardcoreEnds();
         MovieSet();
         SessionSet();
+        SessionSet(hardcore: true);
         AtariHold();
+        JammedHold();
     }
 }

@@ -45,7 +45,8 @@ line (the flicker you see in many shooters) still cycles them, so some flicker s
 sprites that vanish because a line is full.
 
 Sonic's lost rings on the Mega Drive are both kinds. When Sonic is hit, a burst of rings shares a line: the console's
-limit (20 sprites a line, or the dot limit) drops whole rows of them, and with the option those rings are drawn. The
+limit (20 sprites a line, or the dot limit) drops whole rows of them, and with the option those rings are drawn (unverified: the lines report below does not show this with its
+defaults). The
 rings spread out within a few frames, after which the picture is the same with and without the option. The blinking of the
 scattered rings after that is drawn by the game itself and stays.
 
@@ -63,7 +64,7 @@ the December 2026 check: 223 of the 3600 frames had lines over the limit (most s
 in the list: 53, at frame 613), and no frame's picture differed with the option. Sonic 2 with the same arguments had no line
 over the limit (the most sprites in the list: 51, at frame 701). The earlier figures in this manual (15 lines of Sonic 1's
 picture and 17 of Sonic 2's over the limit at the burst, and 20 of 1500 and 19 of 2600 frames that looked different) were not
-reproduced with these arguments, and the arguments of that run were not recorded (unverified); until they are, treat them as
+reproduced with these arguments, and the arguments of that run were not recorded; until they are, the figures are
 unverified.
 
 Some games use the limit on purpose to hide part of a sprite. On the Mega Drive the usual way is to put sprites off the

@@ -158,6 +158,19 @@ static partial class CoreTest
         Check(dx.Ram[0x681] == 1 && dx.Ram[0x680] == 1, $"{sys}: the same disk as an .atx boots (status {dx.Ram[0x680]})");
         var t = new AtxDiskProbe(atx);
         Check(t.Missing5 && t.Has4, $"{sys}: an .atx sector the track lacks reads as record not found (10h)");
+        // two copies of sector 2 on track 0 at the same place: the first in the track's list is the copy the head reads (the copies'
+        // bytes differ, so the choice shows; a read that takes the last of equals gives sector 3's bytes instead)
+        var tie = Boot8Atx(atr);
+        const int recT0 = 48, entry1 = recT0 + 40 + 1 * 8, entry2 = recT0 + 40 + 2 * 8; // the list: 40 bytes in, 8 a sector
+        const int entry3 = recT0 + 40 + 3 * 8;
+        tie[entry2] = 2;                                  // the third entry becomes a second copy of sector 2 ...
+        Array.Copy(tie, entry3 + 4, tie, entry2 + 4, 4);  // ... with sector 4's bytes (the boot disk's sectors 2 and 3 are alike)
+        tie[entry2 + 2] = tie[entry1 + 2]; tie[entry2 + 3] = tie[entry1 + 3]; // ... at the first copy's position
+        var tieDisk = AtariDisk.Open(new NesCore.Media.MediaImage("tie", "tie.atx", tie))!;
+        var tieBuf = new byte[128];
+        var tieRead = tieDisk.Read(2, tieBuf, 0);
+        Check(tieRead.Ok && tieBuf.AsSpan().SequenceEqual(atr.AsSpan(16 + 128, 128)),
+            $"{sys}: of two copies of a sector at the same place, the first in the track's list is read");
         // a sector offset of FFFFFFC0h (-64 in 32 bits) is a record not found, not an exception out of RunFrame; a bounded
         // mutation loop over the track image (random 32-bit fields, anywhere) reads every sector without a throw
         var evil = Boot8Atx(atr);

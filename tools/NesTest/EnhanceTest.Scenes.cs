@@ -84,14 +84,20 @@ static partial class EnhanceTest
     static IEnumerable<SpriteScene> SpriteSceneList()
     {
         yield return SmsMode4Scene();
+        yield return SmsMode4Scene(overlap: true);
         yield return SgTmsScene();
+        yield return SgTmsScene(overlap: true);
         yield return MdScene(overlap: false);
         yield return MdScene(overlap: true);
         yield return PceScene();
+        yield return PceScene(overlap: true);
         yield return GameBoyScene();
         yield return SnesScene();
+        yield return SnesTimeOverScene();
         yield return GbaScene();
         yield return MsxScene();
+        yield return MsxScene(overlap: true);
+        yield return MsxGraphic3Scene();
     }
 
     // ---------------------------------------------------------------- Sega 8-bit (the VDP's ports as the CPU writes them)
@@ -117,8 +123,12 @@ static partial class EnhanceTest
         v.WriteData(value);
     }
 
-    /// <summary>Master System, mode 4: 12 sprites on a line (8 a line). The sprite palette's colour 15 is white.</summary>
-    static SpriteScene SmsMode4Scene() => new("Master System, mode 4: 12 sprites on a line (8 a line)",
+    /// <summary>Master System, mode 4: 12 sprites on a line (8 a line). The sprite palette's colour 15 is white. With
+    /// <paramref name="overlap"/> the four extra sprites lie over four of the chip's opaque ones: no pixel is added, and the
+    /// collision flag must stay the chip's (none).</summary>
+    static SpriteScene SmsMode4Scene(bool overlap = false) => new(overlap
+        ? "Master System, mode 4: 4 extra sprites over the chip's (the collision flag stays the chip's)"
+        : "Master System, mode 4: 12 sprites on a line (8 a line)",
         () => SegaMachine(ConsoleSystem.MasterSystem),
         core =>
         {
@@ -131,14 +141,14 @@ static partial class EnhanceTest
             for (int i = 0; i < 12; i++)
             {
                 SegaVram(v, 0x3F00 + i, 39);                      // Y: the top at line 40
-                SegaVram(v, 0x3F80 + i * 2, (byte)(8 + i * 16), 1); // X, tile 1
+                SegaVram(v, 0x3F80 + i * 2, (byte)(8 + (overlap && i >= 8 ? i - 8 : i) * 16), 1); // X, tile 1
             }
             SegaVram(v, 0x3F00 + 12, 0xD0); // the end of the list
         },
-        core => ((SmsCore.Sms)core).Vdp.ReadStatus(long.MaxValue - 1), 4, 64);
+        core => ((SmsCore.Sms)core).Vdp.ReadStatus(long.MaxValue - 1), overlap ? 0 : 4, 64);
 
     /// <summary>SG-1000, the TMS9918 mode: 6 sprites on a line (4 a line). The colour 15 sprite is white on a blue backdrop.</summary>
-    static SpriteScene SgTmsScene() => new("SG-1000, TMS9918 mode: 6 sprites on a line (4 a line)",
+    static SpriteScene SgTmsScene(bool overlap = false) => new(overlap ? "SG-1000, TMS9918 mode: 2 extra sprites over the chip's (the collision flag stays the chip's)" : "SG-1000, TMS9918 mode: 6 sprites on a line (4 a line)",
         () => SegaMachine(ConsoleSystem.Sg1000),
         core =>
         {
@@ -147,10 +157,10 @@ static partial class EnhanceTest
             var pattern = new byte[8];
             Array.Fill(pattern, (byte)0xFF);
             SegaVram(v, 0x800 + 8, pattern); // pattern base 0x800 (R6 = 1), tile 1
-            for (int i = 0; i < 6; i++) SegaVram(v, 0x3F00 + i * 4, 39, (byte)(8 + i * 16), 1, 0x0F);
+            for (int i = 0; i < 6; i++) SegaVram(v, 0x3F00 + i * 4, 39, (byte)(8 + (overlap && i >= 4 ? i - 4 : i) * 16), 1, 0x0F);
             SegaVram(v, 0x3F00 + 24, 0xD0);
         },
-        core => ((SmsCore.Sms)core).Vdp.ReadStatus(long.MaxValue - 1), 2, 64);
+        core => ((SmsCore.Sms)core).Vdp.ReadStatus(long.MaxValue - 1), overlap ? 0 : 2, 64);
 
     // ---------------------------------------------------------------- Mega Drive
 
@@ -213,7 +223,11 @@ static partial class EnhanceTest
 
     /// <summary>PC Engine: 20 sprites on a line (16 a line). The 16 the chip draws are empty; the four extra ones are opaque 16 x 16 cells
     /// in the first four columns (the chip's list is full before them).</summary>
-    static SpriteScene PceScene() => new("PC Engine: 20 sprites on a line (16 a line)",
+    /// <summary>With <paramref name="overlap"/>: sprite 0 is opaque, and the first extra sprite lies over it. The chip's collision
+    /// flag (CR bit 0 on) must stay the chip's: only the sprites the chip draws (the first 16) can collide.</summary>
+    static SpriteScene PceScene(bool overlap = false) => new(overlap
+        ? "PC Engine: an extra sprite over the chip's opaque sprite 0 (the collision flag stays the chip's)"
+        : "PC Engine: 20 sprites on a line (16 a line)",
         () =>
         {
             var pce = new PceCore.Pce { SampleRate = 48000 };
@@ -226,7 +240,7 @@ static partial class EnhanceTest
         {
             var pce = (PceCore.Pce)core;
             var vdc = pce.Vdc1;
-            WritePce(pce, 5, 0x00C2); // CR: sprites on, sprite overflow enabled (the chip sets its flag only then)
+            WritePce(pce, 5, (ushort)(overlap ? 0x00C3 : 0x00C2)); // CR: sprites on, sprite overflow enabled (the chip sets its flag only then), collisions (overlap)
             pce.Vce.Write(2, 0x0F); pce.Vce.Write(3, 0x01); // sprite palette 0, colour 15 (index 0x10F)
             pce.Vce.Write(4, 0xFF); pce.Vce.Write(5, 0x01); // white
             for (int i = 0; i < 64; i++) vdc.Vram[64 + i] = 0xFFFF; // cell 1: all four planes, 16 rows
@@ -235,11 +249,11 @@ static partial class EnhanceTest
                 int b = i * 4;
                 vdc.Sat[b] = 64 + 40;                       // Y: the list's origin is 64, the top at line 40
                 vdc.Sat[b + 1] = (ushort)(32 + (i < 16 ? i : i - 16) * 16); // X: the screen's left edge is 32
-                vdc.Sat[b + 2] = (ushort)(i < 16 ? 0 : 1 << 1);     // the chip's sprites are empty (cell 0); the extra ones cell 1
+                vdc.Sat[b + 2] = (ushort)(i < 16 && !(overlap && i == 0) ? 0 : 1 << 1); // the chip's sprites are empty (cell 0; sprite 0 opaque with overlap); the extra ones cell 1
                 vdc.Sat[b + 3] = 0;                        // 16 x 16, palette 0
             }
         },
-        core => (uint)(((PceCore.Pce)core).Vdc1.Status & 0x03), 4, 256);
+        core => (uint)(((PceCore.Pce)core).Vdc1.Status & 0x03), overlap ? 0 : 4, 256);
 
     static void WritePce(PceCore.Pce pce, int reg, ushort value)
     {
@@ -308,6 +322,32 @@ static partial class EnhanceTest
         },
         core => (uint)((SnesCore.Snes)core).Read(0x00213E) & 0xC0u, 4, 64);
 
+    /// <summary>Super NES: 18 sprites of 16 x 16 on a line: 36 tiles, past the chip's 34 (and 18 sprites, under the range's 32). The
+    /// chip stops at its 34th tile, so the last sprite's tiles are the enhancement's. That sprite is in a second palette (red), so
+    /// its pixels show; the time-over flag is STAT77's, the range-over flag stays clear.</summary>
+    static SpriteScene SnesTimeOverScene() => new("Super NES: 18 16 x 16 sprites on a line (36 tiles, 34 a line)",
+        SnesScene().Make,
+        core =>
+        {
+            var snes = (SnesCore.Snes)core;
+            var ppu = snes.Ppu;
+            snes.Write(0x2100, 0x0F); // screen on, full brightness
+            snes.Write(0x212C, 0x10); // sprites on the main screen
+            for (int i = 0; i < 64; i++) ppu.Vram[32 + i] = 0xFF; // OBJ tiles 1 and 2 (4bpp): colour 15
+            ppu.Cgram[(128 + 15) * 2] = 0xFF; ppu.Cgram[(128 + 15) * 2 + 1] = 0x7F; // palette 0, colour 15: white
+            ppu.Cgram[(128 + 16 + 15) * 2] = 0x1F; ppu.Cgram[(128 + 16 + 15) * 2 + 1] = 0x00; // palette 1, colour 15: red
+            Array.Clear(ppu.Oam, 0, ppu.Oam.Length);
+            for (int i = 0; i < 18; i++)
+            {
+                ppu.Oam[i * 4] = (byte)(i * 14);                                   // X: 16 wide, two a sprite apart
+                ppu.Oam[i * 4 + 1] = 40;                                           // Y
+                ppu.Oam[i * 4 + 2] = 1;                                            // tile 1 (and 2 to its right)
+                ppu.Oam[i * 4 + 3] = (byte)(0x30 | (i == 0 ? 2 : 0));              // priority 3; sprite 0 in palette 1
+                ppu.Oam[0x200 + (i >> 2)] |= (byte)(2 << ((i & 3) * 2));           // large (16 x 16)
+            }
+        },
+        core => (uint)((SnesCore.Snes)core).Read(0x00213E) & 0xC0u, -1, -1);
+
     // ---------------------------------------------------------------- Game Boy Advance
 
     /// <summary>Game Boy Advance: 128 sprites on a line (the time a line has for its sprites). Whether the budget is over is the
@@ -342,7 +382,7 @@ static partial class EnhanceTest
     // ---------------------------------------------------------------- MSX2 (V9938)
 
     /// <summary>MSX2 (V9938), graphic I: 6 sprites on a line (the chip draws 4). The colour 15 sprite is white on a dark-blue backdrop.</summary>
-    static SpriteScene MsxScene() => new("MSX2 (V9938), graphic I: 6 sprites on a line (4 a line)",
+    static SpriteScene MsxScene(bool overlap = false) => new(overlap ? "MSX2 (V9938), graphic I: 2 extra sprites over the chip's (the collision flag stays the chip's)" : "MSX2 (V9938), graphic I: 6 sprites on a line (4 a line)",
         () => MsxTest.Machine(MsxModel.Msx2),
         core =>
         {
@@ -358,11 +398,38 @@ static partial class EnhanceTest
             for (int i = 0; i < 6; i++)
             {
                 vram[i * 4] = 39;                     // Y: the top at line 40
-                vram[i * 4 + 1] = (byte)(8 + i * 16); // X
+                vram[i * 4 + 1] = (byte)(8 + (overlap && i >= 4 ? i - 4 : i) * 16); // X (overlap: the extra two over the chip's first two)
                 vram[i * 4 + 2] = 1;                  // pattern 1
                 vram[i * 4 + 3] = 0x0F;               // colour 15
             }
             vram[6 * 4] = 0xD0;
+        },
+        core => ((MsxCore.Msx)core).Vdp.ReadStatus(0) & 0x60u, overlap ? 0 : 2, 64);
+
+    /// <summary>MSX2 (V9938), graphic 3 (the sprite mode of graphics 3 to 7): 10 sprites on a line (8 a line). The colour comes from
+    /// the colour table (16 bytes a sprite), the ninth sprite flag shows the chip's limit.</summary>
+    static SpriteScene MsxGraphic3Scene() => new("MSX2 (V9938), graphic 3 (sprite mode 2): 10 sprites on a line (8 a line)",
+        () => MsxTest.Machine(MsxModel.Msx2),
+        core =>
+        {
+            var vdp = ((MsxCore.Msx)core).Vdp;
+            vdp.WriteControl(0x04, 0); vdp.WriteControl(0x80, 0); // R0: graphic 3 (M3)
+            vdp.WriteControl(0x40, 0); vdp.WriteControl(0x81, 0); // R1: display on, 8 x 8 sprites
+            vdp.WriteControl(0x0E, 0); vdp.WriteControl(0x82, 0); // R2: the name table at 0x3800
+            vdp.WriteControl(0x00, 0); vdp.WriteControl(0x85, 0); // R5: the sprite attribute table at 0 (its colour table at 0x1FE00)
+            vdp.WriteControl(0x01, 0); vdp.WriteControl(0x86, 0); // R6: the sprite patterns at 0x800
+            vdp.WriteControl(0x04, 0); vdp.WriteControl(0x87, 0); // R7: backdrop colour 4
+            var vram = vdp.Vram;
+            Array.Clear(vram, 0, vram.Length);
+            for (int i = 0; i < 8; i++) vram[0x800 + 8 + i] = 0xFF; // pattern 1: every row full
+            for (int i = 0; i < 10; i++)
+            {
+                vram[i * 4] = 39;                       // Y: the top at line 40
+                vram[i * 4 + 1] = (byte)(8 + i * 16);   // X
+                vram[i * 4 + 2] = 1;                    // pattern 1
+                for (int row = 0; row < 8; row++) vram[0x1FE00 + i * 16 + row] = 0x0F; // colour 15, no colour-table bits
+            }
+            vram[10 * 4] = 216; // the end of the list
         },
         core => ((MsxCore.Msx)core).Vdp.ReadStatus(0) & 0x60u, 2, 64);
 }

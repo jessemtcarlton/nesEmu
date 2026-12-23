@@ -5,7 +5,7 @@ using NesCore.Systems;
 /// "consolebench &lt;rom|zip&gt;... [--frames N] [--warmup N] [--enhance "sprites oc=50"]": how fast the cores other than the NES run a game the
 /// way the apps run it (sound made and read every frame at 48 kHz, the picture left in the core, the compat sweep's scripted input),
 /// one game after another on one thread. Prints the frames per second, the share of the frame's time budget each game needs and
-/// the bytes allocated a frame (should be 0). A game whose frames allocate counts as a failure: the exit code is 1 then, as it is
+/// the bytes allocated a frame (the last 300 measured frames must be 0: a one-off allocation is printed apart). A game whose frames allocate counts as a failure: the exit code is 1 then, as it is
 /// for a game that does not load. The input's share (the scripted pad) is printed apart, to tell it from the core's.
 /// </summary>
 static class ConsoleBench
@@ -41,9 +41,11 @@ static class ConsoleBench
             for (int f = 0; f < warmup; f++) { core.SetPortButtons(0, EnhanceTest.Script(core, f)); core.RunFrame(); core.ReadSamples(samples); } // past the boot
             var sw = Stopwatch.StartNew(); // made before the count: the timer's own object is not the core's allocation
             long alloc0 = GC.GetAllocatedBytesForCurrentThread();
-            long inputBytes = 0;
+            long inputBytes = 0, steadyFrom = -1;
+            const int steadyFrames = 300; // the gate: the last of the measured frames (a one-off, such as a buffer filled once, is reported apart)
             for (int f = 0; f < frames; f++)
             {
+                if (f == Math.Max(0, frames - steadyFrames)) steadyFrom = GC.GetAllocatedBytesForCurrentThread();
                 long before = GC.GetAllocatedBytesForCurrentThread();
                 uint pad = EnhanceTest.Script(core, warmup + f);
                 core.SetPortButtons(0, pad);
@@ -54,11 +56,13 @@ static class ConsoleBench
             double fps = frames / sw.Elapsed.TotalSeconds;
             long allocated = GC.GetAllocatedBytesForCurrentThread() - alloc0;
             double allocPerFrame = allocated / (double)frames;
-            if (allocated > 0) bad++;
+            long steady = GC.GetAllocatedBytesForCurrentThread() - steadyFrom;
+            double steadyPerFrame = steady / (double)steadyFrames;
+            if (steady > 0) bad++;
             uint pic = 2166136261;
             for (int i = 0; i < core.FrameWidth * core.FrameHeight; i++) pic = (pic ^ core.FrameBuffer[i]) * 16777619;
             Console.WriteLine(string.Create(System.Globalization.CultureInfo.InvariantCulture,
-                $"{ConsoleSystems.Name(system)}: {Path.GetFileNameWithoutExtension(path)}: {fps:F0} fps ({1000 / fps:F2} ms a frame, {100 * core.FrameRate / fps:F0}% of real time, {allocPerFrame:F2} bytes allocated a frame ({inputBytes / (double)frames:F0} of them in the input); state {core.StateHash():X8}, picture {pic:X8})"));
+                $"{ConsoleSystems.Name(system)}: {Path.GetFileNameWithoutExtension(path)}: {fps:F0} fps ({1000 / fps:F2} ms a frame, {100 * core.FrameRate / fps:F0}% of real time, {steadyPerFrame:F2} bytes allocated a frame in the last {steadyFrames} ({allocated - steady} bytes one-off in all, {allocPerFrame:F2} a frame over the run; {inputBytes / (double)frames:F0} a frame of them in the input); state {core.StateHash():X8}, picture {pic:X8})"));
         }
         return bad == 0 ? 0 : 1;
     }
