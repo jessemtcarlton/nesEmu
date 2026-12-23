@@ -98,6 +98,8 @@ system and the button takes its name; **All systems** removes the filter. Keys: 
 chooses, Esc goes back to the list. **Close game** (File menu, Ctrl+W) opens the library on this view when the folder holds
 games of more than one system.
 
+![The desktop library's Systems view: the search box, the System button ("System: All") and the region filter in the top bar, the views below, and the tiles with All systems first ("✓ shown"), NES and Game Boy](../img/manual/library-systems-desktop.png)
+
 ### BIOS / firmware section
 
 While the list is filtered to a system whose firmware was found in the folder, a **BIOS / firmware in the library** section

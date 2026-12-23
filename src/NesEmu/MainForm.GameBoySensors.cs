@@ -182,21 +182,22 @@ public sealed partial class MainForm
         {
             int row = i;
             grid.Controls.Add(new Label { Text = keys[i].Item1, AutoSize = true, Anchor = AnchorStyles.Left });
-            var b = new Button { Text = BindText(picked[i]), Anchor = AnchorStyles.Left | AnchorStyles.Right };
+            var b = new Button { Anchor = AnchorStyles.Left | AnchorStyles.Right };
+            ShowBind(b, picked[i]);
             b.Click += (_, _) => { b.Text = "Press a key or mouse button… (Esc: none)"; b.Tag = "wait"; };
             b.KeyDown += (_, e) =>
             {
                 if (b.Tag is not "wait") return;
                 e.Handled = e.SuppressKeyPress = true;
                 picked[row] = e.KeyCode == Keys.Escape ? default : Bind.Key((int)e.KeyCode);
-                b.Text = BindText(picked[row]); b.Tag = null;
+                ShowBind(b, picked[row]); b.Tag = null;
             };
             b.PreviewKeyDown += (_, e) => { if (b.Tag is "wait") e.IsInputKey = true; };
             b.MouseDown += (_, e) =>
             {
                 if (b.Tag is not "wait" || row != 4 || e.Button == MouseButtons.Left) return;
                 picked[row] = Bind.Key(e.Button switch { MouseButtons.Right => Vk.RButton, MouseButtons.Middle => Vk.MButton, MouseButtons.XButton1 => Vk.XButton1, _ => Vk.XButton2 });
-                b.Text = BindText(picked[row]); b.Tag = null;
+                ShowBind(b, picked[row]); b.Tag = null;
             };
             grid.Controls.Add(b);
         }
@@ -232,4 +233,7 @@ public sealed partial class MainForm
     }
 
     static string BindText(Bind b) => b.IsNone ? "(none)" : b.Display;
+
+    /// <summary>A binding on its button: "(none)" in Dim when empty, as in the Controllers window.</summary>
+    static void ShowBind(Button b, Bind bind) { b.Text = BindText(bind); b.ForeColor = bind.IsNone ? Theme.Dim : Theme.Ink; }
 }
