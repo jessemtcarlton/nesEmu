@@ -57,8 +57,9 @@ public sealed partial class CdImage
                 "MODE2" or "MODE2_FORM_MIX" => (CdTrackType.Mode2, 2336),
                 _ => throw new InvalidDataException($"{name}: track {number} is of type {type}, which BeamRacer does not read."),
             };
-            if (number != list.Count + 1 || frames < 0 || pregap < 0 || postgap < 0 || pregapStored && pregap > frames)
-                throw new InvalidDataException($"{name}: the CD track table is damaged (track {number}).");
+            // the identity writes the track count in one byte: more than 99 tracks cannot be named (the boot sector would move)
+            if (number != list.Count + 1 || number > MaxTracks || frames < 0 || pregap < 0 || postgap < 0 || pregapStored && pregap > frames)
+                throw new InvalidDataException($"{name}: the CD track table is damaged or has more than {MaxTracks} tracks (track {number}).");
             int stored = frames;
             int inTrack = frames - (pregapStored ? pregap : 0); // sectors from INDEX 01 on
             long start = lba + pregap;
@@ -99,7 +100,8 @@ public sealed partial class CdImage
     /// <summary>The CHD's data as a read-only stream, so the cue sheet reader's track code reads it like a .bin.</summary>
     sealed class ChdStream(Stream file) : Stream
     {
-        readonly ChdFile _chd = ChdFile.Open(file);
+        // a disc's frames are its sectors, its tracks padded to four frames each: a CHD bigger than that is no disc
+        readonly ChdFile _chd = ChdFile.Open(file, (long)(MaxSectors + 4 * MaxTracks) * ChdFile.CdFrameBytes);
         long _pos;
         public ChdFile Chd => _chd;
         public override bool CanRead => true;

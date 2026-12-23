@@ -144,7 +144,9 @@ static class ChdWriter
         return ([.. frames], [.. lines]);
     }
 
-    static byte[] Map(int[] kind, int[] length, long[] offset, ushort[] crc, long firstOffset)
+    /// <summary>The compressed map of the given hunks (kind, length, offset, CRC), with its CRC; the fuzzers splice such maps into
+    /// a CHD to reach the reader's checks past the CRC.</summary>
+    internal static byte[] Map(int[] kind, int[] length, long[] offset, ushort[] crc, long firstOffset)
     {
         int hunks = kind.Length;
         int lengthBits = Bits(length.Max()), selfBits = Bits((int)Math.Max(0, offset.Where((_, i) => kind[i] == 5).DefaultIfEmpty(0).Max()));

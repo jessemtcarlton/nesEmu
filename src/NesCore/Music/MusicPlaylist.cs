@@ -281,7 +281,7 @@ public static class MusicPlaylist
     /// extension (<paramref name="extensions"/>, or any music extension when null), a regular file that is not reached through a
     /// link (every folder on the way is checked, a junction included), and at most <see cref="MusicLimits.MaxFileBytes"/>. Throws
     /// <see cref="InvalidDataException"/> with a message for the user otherwise. The disk lists' rules are the same
-    /// (<c>MediaSet.PlaylistFile</c> on media-hardening-2; see docs/MEDIA.md).
+    /// (<c>MediaSet.PlaylistFile</c> calls the same helper; see docs/MEDIA.md).
     /// </summary>
     public static string ResolveFile(string dir, string name, IReadOnlyCollection<string>? extensions = null)
         => PathRules.PlaylistFile(dir, name, extensions ?? MusicFormats.Extensions, MusicLimits.MaxFileBytes, "music file");

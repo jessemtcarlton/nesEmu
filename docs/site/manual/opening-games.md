@@ -85,6 +85,23 @@ A `.zip` opens like the file inside it:
 - The library lists a zip under the system of the first game inside it. Zips holding nothing BeamRacer runs (another
   system's game, a zip of zips, a damaged zip) are not listed.
 
+## Playlists (.m3u) and disk sets
+
+Desktop: an `.m3u` file lists a game's disks, tapes or CDs in play order, one per line (lines starting with `#` are
+comments). Open the list; its disks go into the Media menu.
+
+- **A line is a file name in the list's own folder**, or a relative path inside that folder (`Disk 1.d64`, or
+  `disks\Disk 2.d64`). **Absolute paths (`C:\Games\Disk 1.d64`) no longer work**: a list written with them stops opening
+  with a message that names the line. Move the disks next to the list and write their names.
+- Also refused: a `..` part, a network path, a folder, a link or a junction on the way to the file, and a file of another
+  kind than the game's (a disk in a tape list). A refused line refuses the whole list; the message names it.
+- A CD (`.cue`, `.chd`, `.iso`) in a list is read where it is, so its size does not matter.
+- A zip of disks gives at most 16 disks, and their images hold at most 256 MB together. The rest are not read, and the
+  message says how many were read ("Only the first 16 of the 40 images in ... were read").
+- Disk changes are kept next to the saves, per game, as `<game>.<image CRC>.ovl`. A damaged one is not loaded: it is renamed
+  `<game>.<image CRC>.ovl.bad` (then `.2.bad`, `.3.bad`, ...), the game starts from the original disk, and the message says
+  where the file was kept. The next save writes a new `.ovl` and leaves the kept file alone, so earlier changes stay on disk.
+
 ## Patches
 
 BeamRacer applies IPS, UPS and BPS patches (translations, fixes, hacks). There are three ways a patch is applied:

@@ -5,7 +5,7 @@ namespace NesCore.Media;
 /// inside the playlist's own folder: a bare name or a relative path (no drive, no rooted or network path, no colon, no ".." or
 /// empty part; "\" is a separator too), of an extension the caller allows, a regular file (not a folder, not a link), and under
 /// the caller's size cap when it has one. Shared by the music player's playlists (<c>MusicPlaylist.ResolveFile</c>, with the music
-/// extensions and a size cap) and the disk sets (<c>MediaSet.PlaylistFile</c> on the media-hardening branch: the slot's extensions
+/// extensions and a size cap) and the disk sets (<c>MediaSet.PlaylistFile</c> calls this: the slot's extensions
 /// plus ".zip", no size cap, since a CD is read in place).
 /// </summary>
 public static class PathRules

@@ -63,9 +63,9 @@ Playlist lines and `_lib` names resolve only inside the list's folder through **
 shared): no rooted, network or colon names, no `..` or empty parts, the extension the caller gives, a regular file, not a link
 and not reached through one (every folder on the way is checked: a junction or a directory symbolic link in the middle is
 refused, which the last-part check alone missed), and the caller's size cap if it has one. `MusicPlaylist.ResolveFile` passes
-the music extensions and `MusicLimits.MaxFileBytes`; the disk lists' `MediaSet.PlaylistFile` (media-hardening-2) should call the
-same helper with its slot's extensions plus `.zip` and no size cap, and drop its own copy of the checks: the helper's message
-says "which is not a {what}", so pass what the file has to be ("NES image" or the slot's extensions). `NesTest musictest`
+the music extensions and `MusicLimits.MaxFileBytes`; the disk lists' `MediaSet.PlaylistFile` calls the same helper with its slot's
+extensions plus `.zip` and no size cap (a CD is read in place). There is one copy of these rules, in `PathRules`: the helper's
+message says "which is not a {what}", so the caller passes what the file has to be ("NES image", or the slot's extensions). `NesTest musictest`
 mutates each format's synthetic rip and playlists (bounded, with an allocation budget of 8 MB) and checks that a steady
 `Render` call allocates nothing after warm-up; its junction tests make and remove their own links.
 
@@ -152,3 +152,44 @@ and hand the core all of them; the core's bay has one `CdRom` slot and an image 
 menu's Insert / Eject / Next commands travel in the input frame like every other media command, so a disc swap replays in
 movies, rewind and netplay; the core opens and closes the tray (`MegaCd.Discs.cs`). A state records which disc was in the
 drive by its index.
+
+## Hostile input (limits)
+
+Every file here comes from whoever made it: a zip, a CHD, a cue sheet, a playlist, an overlay, a netplay peer. What the readers take
+and how much they may hold, in one place:
+
+- **Zips.** The images of one zip share a byte budget (`ZipBudget`, 256 MiB: `ZipLimits.MaxZipBytes`) and a count (16 images:
+  `ZipLimits.MaxZipImages`). An entry that does not fit stops the reading there; the images before it stay, and the set's
+  `Problems` says how many were read (the apps show it). A damaged entry (bad deflate data, a size or CRC its header does not
+  match, more data than the header claims) is an `InvalidDataException`, never a cut. Each entry is also capped at one image (64 MiB).
+  The cores' zips (MSX, Commodore, Atari 8-bit) read through the same budget.
+- **Copy on write.** `MediaImage` keeps the original file's bytes and makes its working copy (`Data`) at the first write. Until then
+  `Data` is the original's array; after a write it is the working copy, so a holder of the array from before the write reads the
+  original: read through the image (`Data` each time), as `AtxDisk` does. Revert and an overlay's apply restore the original.
+- **Playlists (`.m3u`).** A line is a bare name or a relative path inside the list's folder, with `/` or `\` as the separator. Refused
+  (the whole list): a drive, a rooted or network path, a `..` part, an empty part, a file of another format than the slot's (a zip is
+  allowed), a folder, a missing file, a link, or a folder on the way that is a link or a junction (every folder is checked, not only
+  the file). The Sega CD's list reader uses the same check, and has no size cap: a CD is read in place (a disk's size is checked when
+  it is read into memory, `MediaSet.AddFile`).
+- **Overlays.** A damaged `<game>.<CRC>.ovl` is renamed `<game>.<CRC>.ovl.bad` (then `.2.bad`, `.3.bad`, ...) and reported, so
+  the next save does not write over the user's earlier changes.
+- **Bay states.** An image index below -1 is a damaged state; a state cut short is an `InvalidDataException` ("cut short"), like
+  any other damage.
+- **Netplay.** A game received from a peer has no file here, so it has no siblings: the Atari, Commodore and MSX openers take
+  `siblings: false` for it (on Android, always: a game there is a document). Its name is never looked up in the working folder. A
+  received single disk is a one-image set, as a disk opened from a file is (the Atari and Commodore openers make it; the MSX core
+  makes it when no set is given), and a state checks the image by its CRC, so the two sides' bays match.
+- **CHD.** A disc's CHD may hold no more than a disc's sectors plus the track padding (`CdImage.MaxSectors`, `MaxTracks` 99): a
+  larger header is refused before its map is read. The map is checked against the file before any array sized by the hunk count is
+  made: a plain map is 4 bytes a hunk, so it must lie in the file; a compressed map of `n` hunks needs at least `n / 736` bytes (a
+  hunk takes a bit, a run of up to 274 hunks at least three). A parent hunk is refused (parents are not read). A compressed hunk is at
+  most one hunk plus 1 KB. More than 99 tracks is refused (the identity writes the count in a byte).
+- **Atari track images (`.atx`).** A sector's data offset is summed in 64 bits; a sector whose bytes are not all in the file reads as
+  record not found (10h), never as an exception.
+
+The checks are in `NesTest mediatest` (the hostile part: `tools/NesTest/MediaTest.Hostile.cs`: a CHD header that claims 2^24 hunks,
+structured random compressed maps with a valid CRC, a parent or oversized hunk, 100 tracks, a mutated cue sheet, a zip past its
+budget, unsafe playlist lines, a bay state with index -2, a damaged overlay, a received game beside a same-named file, a damaged zip
+entry, a zip's disk count and budget, a junction on a playlist's path, a 300 MB CHD in a list, the CHD map's bound with no size cap,
+the copies of a state load, the netplay host's Atari, C64 and MSX disks) and
+`ataritest` (a mutated `.atx`).
