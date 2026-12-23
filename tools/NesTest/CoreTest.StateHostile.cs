@@ -277,6 +277,25 @@ static partial class CoreTest
         if (headLen < 0) { Check(false, $"{sys}: the state file's header is found before its body"); return; }
         try { core.LoadState(Pack(body)); }
         catch (Exception e) { Check(false, $"{sys}: the body repacked under its header does not load ({e.GetType().Name}: {e.Message})"); return; }
+        // A length of 0x7FFFFFFF at every byte place of the first KB: the walker's lengths are there, and each must be refused (or load)
+        // without allocating a length's worth of memory.
+        // The cores turn the walker's failures into InvalidDataException, so the walker is judged by what it allocates before it refuses:
+        // the bytes a load allocates (its own packing is not counted) must stay under 64 MB at every place.
+        int sweepRefused = 0, sweepLoaded = 0, sweepOther = 0; string sweepFirst = "";
+        long sweepMax = 0;
+        for (int at = 0; at + 4 <= Math.Min(body.Length, 1024); at++)
+        {
+            var sweptBody = (byte[])body.Clone();
+            BitConverter.GetBytes(0x7FFFFFFF).CopyTo(sweptBody, at);
+            byte[] packed = Pack(sweptBody);
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            try { core.LoadState(packed); sweepLoaded++; }
+            catch (InvalidDataException) { sweepRefused++; }
+            catch (Exception e) { sweepOther++; if (sweepFirst.Length == 0) sweepFirst = $"at byte {at}: {e.GetType().Name}"; }
+            sweepMax = Math.Max(sweepMax, GC.GetAllocatedBytesForCurrentThread() - before);
+        }
+        Check(sweepOther == 0 && sweepMax < (64L << 20), $"{sys}: a length of 0x7FFFFFFF at any byte place of the first KB is refused or loads without allocating 64 MB ({sweepRefused} refused, {sweepLoaded} loaded, {sweepOther} other, most allocated {sweepMax >> 20} MB{(sweepOther > 0 ? ", first " + sweepFirst : "")})");
+        core.LoadState(Pack(body)); // back to the state the refusals are compared with
         var rnd = new Random(11);
         int loaded = 0, refused = 0, other = 0, changed = 0, done = 0;
         string firstOther = "";
