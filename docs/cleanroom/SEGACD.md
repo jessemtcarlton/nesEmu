@@ -178,11 +178,15 @@ routine on the main CPU (SR 2700h, a return to a parking loop at FFFC00h, the st
 work RAM ranges, the VDP's registers and memories, the registers. No BIOS code was read or disassembled; only the effects were
 watched, and what is written here is what they showed (unverified on hardware).
 
-- **340h** (no arguments): clears the nine words FFFDDEh-FFFDEFh to zero, A6 ends at FFFDF0h, D0 is 0 (the routine's last word
-  reads FFFDF0h unchanged). Observed under Sega's BIOS: the same words cleared, nothing else in work RAM.
-- **35Ch** (D0, D1): stores the low word of D0 at FFFDE4h and the low word of D1 at FFFDE6h.
-- **368h** (A1): stores A1 as a long word at FFFD08h, the vertical interrupt's vector that games set (see "Main-CPU jump table").
-- **340h-3FFh, the other entries**: the built-in BIOS answers them with a line-A opcode and returns at once, as if empty; Sega's
+- **340h** (no arguments): observed under Sega's BIOS (`scdromcall`, one run after 300 frames of boot): returns within two
+  frames, D0 = 0, A6 = FFFDF0h, and FFFDDEh-FFFDDFh written 00 00. The words FFFDE0h-FFFDEFh were already zero before the call, so
+  that run cannot show them cleared. BeamRacer's built-in routine clears the nine words FFFDDEh-FFFDEFh (the last one FFFDEEh) and
+  leaves A6 at FFFDF0h, as the observed run does for the first word (unverified for the rest).
+- **35Ch** (D0, D1): observed: the low word of D0 at FFFDE4h and the low word of D1 at FFFDE6h (D0 = 1234h, D1 = 5678h gave
+  1234h and 5678h there), registers unchanged, returns at once.
+- **368h** (A1): observed: A1 (00ABCDEFh) stored as a long word at FFFD08h (the bytes FFFD09h-FFFD0Bh changed to ABh CDh EFh; FFFD08h
+  was already 00h), the vertical interrupt's vector that games set (see "Main-CPU jump table"). Registers unchanged.
+- **Other entries (340h-3FFh)**: the built-in BIOS answers them with a line-A opcode and returns at once, as if empty; Sega's
   BIOS entries there were not characterised.
 
 The built-in BIOS checks these in `segacdtest` (`BootRoutines`): each routine's words after a call, and an unknown entry returning.
@@ -227,6 +231,18 @@ The discs of the user's collection (read-only, never copied) were looked at as d
   or BeamRacer's layout with no file in it), so the two directions switch with an empty RAM.
 - The boot screen: BeamRacer's text on a plain background with two stripes; no Sega logo or other trademark art.
 - The disc identity (`CdImage.Identity`): "BRCD", the table of contents, the first 16 data sectors, CRC32s of 32 raw sectors.
+
+## Baseline triage (2026-12-22)
+
+The regression baseline `tools/NesTest/baselines/segacd-set.json` (built-in BIOS, the diff harness's scripted input: Start for six
+frames at 120, 300 and 480, then Right held from frame 600 with A for six frames every 48 frames) is the place where a Sega CD
+picture's hash is checked at frames 600, 1800 and 3000.
+
+- **Fatal Fury Special** (`crc 0c505af0`): the entry's 1800 and 3000 pictures are now identical (`66c0d61e`). Rendered with that
+  input on the built-in BIOS, both frames show the game's LEVEL SELECT menu (Beginner, Easy, Normal, Hard, Expert, MVS, Options)
+  with the cursor on Beginner, static: the script's Right and A presses do not move it. So the game is idle on its menu from
+  frame 1800 on, and the picture hash does not change. The earlier entry (1800 and 3000 different) came from an earlier build;
+  whether that difference was an animation or a defect is not established (unverified).
 
 ## Tests
 

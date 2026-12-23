@@ -2,92 +2,92 @@
   "set": "segacd",
   "name": "Sega CD / Mega-CD (14 CHD discs, built-in BIOS)",
   "date": "2026-12-22",
-  "tool": "NesTest compat, 60 s per game, scripted input, built-in BIOS",
-  "source": "NesTest compat --csv",
+  "tool": "NesTest compat --json, 60 s per game, scripted input, built-in BIOS",
+  "source": "NesTest compat --json",
   "games": [
     {
       "title": "Adventures of Batman & Robin, The",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 90 bios built-in sub PC 001030 1.66 ms/frame (worst 10.3)"
+      "reason": "picture unchanged since frame 90 bios built-in sub PC 001030 1.94 ms/frame (worst 11.2)"
     },
     {
       "title": "Dragon's Lair",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 137 bios built-in sub PC 00934E 1.60 ms/frame (worst 2.6)"
+      "reason": "one colour since frame 137 bios built-in sub PC 00934E 1.80 ms/frame (worst 6.0)"
     },
     {
       "title": "Fatal Fury Special",
       "status": "ok",
       "check": "ok",
-      "reason": "bios built-in sub PC 005F7C 1.69 ms/frame (worst 41.7)"
+      "reason": "bios built-in sub PC 005F7C 1.94 ms/frame (worst 18.7)"
     },
     {
       "title": "Final Fight CD (Enhanced Colors)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 90 bios built-in sub PC 005F46 1.41 ms/frame (worst 11.3)"
+      "reason": "picture unchanged since frame 90 bios built-in sub PC 005F46 1.57 ms/frame (worst 14.8)"
     },
     {
       "title": "Lunar - Eternal Blue",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 341 display off at end bios built-in sub PC 01D6AC 1.12 ms/frame (worst 5.0)"
+      "reason": "one colour since frame 341 display off at end bios built-in sub PC 01D6AC 1.45 ms/frame (worst 35.6)"
     },
     {
       "title": "Lunar - Eternal Blue (Unworked)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 341 display off at end bios built-in sub PC 01D6AC 1.26 ms/frame (worst 7.6)"
+      "reason": "one colour since frame 341 display off at end bios built-in sub PC 01D6AC 1.52 ms/frame (worst 126.3)"
     },
     {
       "title": "Lunar - The Silver Star",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 90 bios built-in sub PC 00608A 1.76 ms/frame (worst 8.6)"
+      "reason": "picture unchanged since frame 90 bios built-in sub PC 00608A 2.17 ms/frame (worst 14.4)"
     },
     {
       "title": "Pitfall - The Mayan Adventure",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 214 display off at end bios built-in sub PC FC9E2701 0.94 ms/frame (worst 2.5)"
+      "reason": "one colour since frame 214 display off at end bios built-in sub PC FC9E2701 1.08 ms/frame (worst 5.8)"
     },
     {
       "title": "Prize Fighter (Disc 2)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 122 bios built-in sub PC 007A5E 1.42 ms/frame (worst 2.0)"
+      "reason": "one colour since frame 122 bios built-in sub PC 007A5E 1.59 ms/frame (worst 12.5)"
     },
     {
       "title": "Shining Force CD",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 184 bios built-in sub PC 00613C 1.42 ms/frame (worst 5.8)"
+      "reason": "one colour since frame 184 bios built-in sub PC 00613C 1.63 ms/frame (worst 25.0)"
     },
     {
       "title": "Sonic the Hedgehog CD",
       "status": "ok",
       "check": "ok",
-      "reason": "bios built-in sub PC 001030 1.80 ms/frame (worst 3.0)"
+      "reason": "bios built-in sub PC 001030 2.14 ms/frame (worst 31.9)"
     },
     {
       "title": "Sonic the Hedgehog CD++",
       "status": "ok",
       "check": "ok",
-      "reason": "bios built-in sub PC 005F34 1.74 ms/frame (worst 13.4)"
+      "reason": "bios built-in sub PC 005F34 2.58 ms/frame (worst 135.2)"
     },
     {
       "title": "Terminator, The",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 90 bios built-in sub PC 005F46 1.53 ms/frame (worst 3.7)"
+      "reason": "picture unchanged since frame 90 bios built-in sub PC 005F46 2.14 ms/frame (worst 140.7)"
     },
     {
       "title": "Time Gal",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 90 bios built-in sub PC 009198 1.52 ms/frame (worst 2.2)"
+      "reason": "picture unchanged since frame 90 bios built-in sub PC 009198 1.94 ms/frame (worst 66.3)"
     }
   ]
 }

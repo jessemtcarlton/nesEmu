@@ -1,93 +1,93 @@
 {
   "set": "segacd-bios",
-  "name": "Sega CD / Mega-CD (14 CHD discs, Sega's US BIOS 1.10)",
+  "name": "Sega CD / Mega-CD (14 CHD discs, the user's BIOS files: US 1.10 for US discs)",
   "date": "2026-12-22",
-  "tool": "NesTest compat --mcdbios, 60 s per game, scripted input, the user's own BIOS files (bios_CD_U/E/J.bin)",
-  "source": "NesTest compat --csv",
+  "tool": "NesTest compat --json --mcdbios (the user's folder), 60 s per game, scripted input, the user's own BIOS files (bios_CD_U/E/J.bin)",
+  "source": "NesTest compat --json",
   "games": [
     {
       "title": "Adventures of Batman & Robin, The",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 1106 bios C6D10268 sub PC 000604 1.82 ms/frame (worst 10.2)"
+      "reason": "one colour since frame 1106 bios C6D10268 sub PC 000604 2.26 ms/frame (worst 31.5)"
     },
     {
       "title": "Dragon's Lair",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 1126 bios C6D10268 sub PC 009332 1.68 ms/frame (worst 23.0)"
+      "reason": "one colour since frame 1126 bios C6D10268 sub PC 009332 2.05 ms/frame (worst 46.5)"
     },
     {
       "title": "Fatal Fury Special",
       "status": "ok",
       "check": "ok",
-      "reason": "bios C6D10268 sub PC 00891A 1.73 ms/frame (worst 13.6)"
+      "reason": "bios C6D10268 sub PC 00891A 2.36 ms/frame (worst 36.9)"
     },
     {
       "title": "Final Fight CD (Enhanced Colors)",
       "status": "ok",
       "check": "ok",
-      "reason": "bios 550F30BB sub PC 008E28 1.80 ms/frame (worst 20.1)"
+      "reason": "bios 550F30BB sub PC 008E28 2.12 ms/frame (worst 43.7)"
     },
     {
       "title": "Lunar - Eternal Blue",
       "status": "ok",
       "check": "ok",
-      "reason": "display off at end bios C6D10268 sub PC 01D6AC 1.65 ms/frame (worst 12.6)"
+      "reason": "display off at end bios C6D10268 sub PC 01D6AC 1.98 ms/frame (worst 18.7)"
     },
     {
       "title": "Lunar - Eternal Blue (Unworked)",
       "status": "ok",
       "check": "ok",
-      "reason": "display off at end bios C6D10268 sub PC 00EFE8 1.82 ms/frame (worst 17.9)"
+      "reason": "display off at end bios C6D10268 sub PC 00EFE8 2.93 ms/frame (worst 253.3)"
     },
     {
       "title": "Lunar - The Silver Star",
       "status": "ok",
       "check": "ok",
-      "reason": "bios C6D10268 sub PC 01019C 1.58 ms/frame (worst 22.0)"
+      "reason": "bios C6D10268 sub PC 01019C 2.13 ms/frame (worst 16.8)"
     },
     {
       "title": "Pitfall - The Mayan Adventure",
       "status": "ok",
       "check": "ok",
-      "reason": "bios C6D10268 sub PC 00602C 1.76 ms/frame (worst 30.5)"
+      "reason": "bios C6D10268 sub PC 00602C 2.07 ms/frame (worst 40.8)"
     },
     {
       "title": "Prize Fighter (Disc 2)",
       "status": "ok",
       "check": "ok",
-      "reason": "bios C6D10268 sub PC 007A82 1.60 ms/frame (worst 23.4)"
+      "reason": "bios C6D10268 sub PC 007A82 2.20 ms/frame (worst 37.5)"
     },
     {
       "title": "Shining Force CD",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 1144 bios C6D10268 sub PC 00060E 1.64 ms/frame (worst 4.7)"
+      "reason": "one colour since frame 1144 bios C6D10268 sub PC 00060E 1.93 ms/frame (worst 35.1)"
     },
     {
       "title": "Sonic the Hedgehog CD",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 2123 display off at end bios C6D10268 sub PC 007704 1.51 ms/frame (worst 16.9)"
+      "reason": "one colour since frame 2123 display off at end bios C6D10268 sub PC 007704 3.64 ms/frame (worst 351.2)"
     },
     {
       "title": "Sonic the Hedgehog CD++",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 2123 display off at end bios C6D10268 sub PC 007704 1.40 ms/frame (worst 12.3)"
+      "reason": "one colour since frame 2123 display off at end bios C6D10268 sub PC 007704 2.02 ms/frame (worst 45.9)"
     },
     {
       "title": "Terminator, The",
       "status": "ok",
       "check": "ok",
-      "reason": "bios C6D10268 sub PC 00633E 1.66 ms/frame (worst 20.3)"
+      "reason": "bios C6D10268 sub PC 00633E 2.33 ms/frame (worst 52.9)"
     },
     {
       "title": "Time Gal",
       "status": "ok",
       "check": "ok",
-      "reason": "bios C6D10268 sub PC 00060E 1.63 ms/frame (worst 4.3)"
+      "reason": "bios C6D10268 sub PC 00060E 1.85 ms/frame (worst 21.9)"
     }
   ]
 }
