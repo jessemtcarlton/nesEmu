@@ -117,7 +117,11 @@ public partial class LibraryActivity : Activity
         bar.AddView(add, new LinearLayout.LayoutParams(-2, -2) { RightMargin = p8 });
         bar.AddView(_artBtn, new LinearLayout.LayoutParams(-2, -2) { RightMargin = p8 });
         bar.AddView(close);
-        root.AddView(bar);
+        // one line of buttons of one height: on a narrow screen the bar scrolls sideways instead of wrapping its last button
+        foreach (var b in new[] { open, add, _artBtn, close }) b.SetSingleLine(true);
+        var barScroll = new HorizontalScrollView(this) { HorizontalScrollBarEnabled = false };
+        barScroll.AddView(bar);
+        root.AddView(barScroll);
 
         _search = UiUtil.StyleInput(this, new EditText(this) { Hint = "Search the shelf" });
         _search.SetSingleLine(true);

@@ -126,7 +126,7 @@ Open it with ☰ > **Game** > **Library...**.
   D-pad or remote, press Right on the shelf to reach it, Up / Down to move the letter (the shelf follows at once) and Left to
   go back; a keyboard's letter keys jump too.
 
-![The Android library filtered to NES: the system chips with their counts, Recently played and the folder's 3 of 25 games](../img/manual/android-library-filter.png)
+![The Android library filtered to NES: the bar (Open file, Add folder, Box art, Close), the search box and order, the system chips with their counts, Recently played and the folder's 1 of 3 games](../img/manual/android-library-filter.png)
 
 ![Dragging on the A–Z picker: the large letter I by the finger; the shelf jumped to the next title with a game, under L](../img/manual/android-library-letters.png)
 

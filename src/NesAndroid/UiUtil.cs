@@ -146,7 +146,10 @@ public static class UiUtil
     public static void SetChipState(Context c, TextView v, bool on)
     {
         int inset = Px(c, 5);
+        // a new background takes its drawable's padding (the inset's), so the chip's own padding is put back after it
+        int l = v.PaddingLeft, t = v.PaddingTop, r = v.PaddingRight, b = v.PaddingBottom;
         v.Background = new InsetDrawable(Chip(c, on ? Accent : Panel), 0, inset, 0, inset);
+        v.SetPadding(l, t, r, b);
         v.SetTextColor(on ? Bg : Fg);
     }
 
