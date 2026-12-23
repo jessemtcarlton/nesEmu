@@ -26,7 +26,7 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 6 partial, 1 in progress, 2 queued |
 | Core and CPU projects | 18 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 235,838 in 1,261 files |
+| Source lines (non-blank C# and assembly) | 236,042 in 1,261 files |
 | Test commands | 135 `NesTest` commands (`tools/NesTest/Program.cs`) |
 | Games checked by sweeps | 8,286 titles in 26 sets, 7,514 ok (90.7%) |
 
@@ -41,7 +41,7 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 | [Super NES / Super Famicom](#super-nes--super-famicom) | done | Super NES / Super Famicom (No-Intro): 263 of 300 ok, 25 flagged (sample 300 titles spread evenly over the set), 2026-12-19<br>Satellaview (branch nintendo-odd, not merged): 177 of 212 ok, 5 flagged, 2026-12-20 | 7 match, 10 close of 20 | Built-in; none needed | 5,827 | 13 | [core](cores/snes.md), [compat](compat/snes.md) |
 | [Game Boy Advance](#game-boy-advance) | done | not yet swept | 0 match, 17 close of 20 | Built-in; original optional | 4,747 | 12 | [core](cores/gba.md), [compat](compat/gba.md) |
 | [SG-1000 / Master System / Game Gear](#sg-1000--master-system--game-gear) | done | SG-1000 (No-Intro): 73 of 73 ok, 2026-12-20<br>Master System / Mark III (No-Intro): 347 of 348 ok, 2026-12-20<br>Game Gear (No-Intro): 353 of 354 ok, 2026-12-20 | sg1000: 3 match, 17 close of 20; sms: 18 match, 2 close of 20; gg: 20 match, 0 close of 20 | None needed | 3,032 | 10 | [core](cores/sega8.md), [compat](compat/sega8.md) |
-| [Mega Drive / Genesis / 32X / Sega CD](#mega-drive--genesis--32x--sega-cd) | done | Mega Drive / Genesis (No-Intro): 923 of 932 ok, 6 flagged, 2026-12-20<br>32X (No-Intro): 34 of 34 ok, 2026-12-20<br>Sega CD / Mega-CD (14 CHD discs, built-in BIOS): 3 of 14 ok, 11 flagged, 2026-12-22<br>Sega CD / Mega-CD (14 CHD discs, Sega's US BIOS 1.10): 9 of 14 ok, 5 flagged, 2026-12-22 | md: 9 match, 10 close of 20; 32x: 0 match, 7 close of 20; segacd: 0 match, 0 close of 6 | None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional | 12,081 | 13 | [core](cores/md.md), [compat](compat/md.md) |
+| [Mega Drive / Genesis / 32X / Sega CD](#mega-drive--genesis--32x--sega-cd) | done | Mega Drive / Genesis (No-Intro): 923 of 932 ok, 6 flagged, 2026-12-20<br>32X (No-Intro): 34 of 34 ok, 2026-12-20<br>Sega CD / Mega-CD (14 CHD discs, built-in BIOS): 3 of 14 ok, 11 flagged, 2026-12-22<br>Sega CD / Mega-CD (14 CHD discs, the user's BIOS files: US 1.10 for US discs): 9 of 14 ok, 5 flagged, 2026-12-22 | md: 9 match, 10 close of 20; 32x: 0 match, 7 close of 20; segacd: 0 match, 0 close of 6 | None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional | 12,106 | 13 | [core](cores/md.md), [compat](compat/md.md) |
 | [Virtual Boy](#virtual-boy) | done | Virtual Boy (branch nintendo-odd, not merged): 22 of 22 ok, 2026-12-20 | 4 match, 16 close of 20 | - | - | 0 | [compat](compat/vb.md) |
 | [Pokémon Mini](#pokémon-mini) | done | not yet swept | 0 match, 9 close of 16 | - | - | 0 | [compat](compat/pokemini.md) |
 | [Game & Watch](#game--watch) | partial | not yet swept | - | - | - | 0 | [compat](compat/gameandwatch.md) |
@@ -368,7 +368,7 @@ As stated in the repository (the source column says where); `docsite` does not r
 | Mega Drive / Genesis / 32X / Sega CD | SingleStepTests 68000 | `NesTest m68ktest` | 1,000,057 / 1,000,060 (3 allowed exceptions) | commit b4af4b7, docs/cleanroom/MDCORE.md |
 | Mega Drive / Genesis / 32X / Sega CD | SH-2: SH-4 single-step data and hand-written cases | `NesTest sh2test` | no totals recorded | tools/NesTest/Sh2Test.cs |
 | Mega Drive / Genesis / 32X / Sega CD | YM2612 alone: pitch, scale, DAC, timers, busy, release, state | `NesTest ym2612test` | no totals recorded | tools/NesTest/Ym2612Test.cs |
-| Mega Drive / Genesis / 32X / Sega CD | Sega CD test disc and units: boot, CDC reads and DMA, graphics ASIC, PCM, backup RAM (both layouts), CD-DA, Word RAM and 1M DMNA, the drive protocol Sega's BIOS uses (RES0, D/M, status 9 after a stop, pause after a stop, seek time), the decoder's PT / WA, states, disc swap | `NesTest segacdtest` | 71 / 71 checks | tools/NesTest/SegaCdTest.cs, tools/NesTest/SegaCdTestDisc.cs |
+| Mega Drive / Genesis / 32X / Sega CD | Sega CD test disc and units: boot, CDC reads and DMA, graphics ASIC, PCM, backup RAM (both layouts), CD-DA, Word RAM and 1M DMNA, the drive protocol Sega's BIOS uses (RES0, D/M, status 9 after a stop, pause after a stop, seek time), the decoder's PT / WA, states, disc swap | `NesTest segacdtest` | 84 / 84 checks | tools/NesTest/SegaCdTest.cs, tools/NesTest/SegaCdTestDisc.cs |
 | Mega Drive / Genesis / 32X / Sega CD | CD images: cue / bin / iso / chd, gaps, subchannel Q, identity | `NesTest mediatest` | all passed (the CD layer's checks in MediaTest.Cd.cs, the CHD reader's in MediaTest.Chd.cs) | tools/NesTest/MediaTest.Cd.cs, tools/NesTest/MediaTest.Chd.cs |
 | Mega Drive / Genesis / 32X / Sega CD | CHD files: every hunk's CRC-16, the data and overall SHA-1 | `NesTest chdverify <dir>` | 18 / 18 discs of the user's collection (14 Sega CD, 4 FM Towns), 35 MB/s | docs/cleanroom/CHD.md |
 | Mega Drive / Genesis / 32X / Sega CD | Regression baselines | `NesTest baseline check tools/NesTest/baselines/md-set.json (32x-set.json, segacd-set.json)` | 933 + 34 + 11 entries | tools/NesTest/baselines |
@@ -422,7 +422,7 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/GbaCore` | 21 | 4,747 |
 | `src/GwCore` | 12 | 1,225 |
 | `src/M68kCore` | 7 | 1,679 |
-| `src/MdCore` | 33 | 7,151 |
+| `src/MdCore` | 33 | 7,176 |
 | `src/Mos6502Core` | 6 | 763 |
 | `src/MsxCore` | 30 | 5,565 |
 | `src/NesAndroid` | 109 | 19,349 |
@@ -440,8 +440,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `tools/Feasibility` | 3 | 470 |
 | `tools/FeasibilityAndroid` | 1 | 61 |
 | `tools/FeasibilityKernels` | 30 | 5,005 |
-| `tools/NesTest` | 189 | 56,901 |
-| total | 1,261 | 235,838 |
+| `tools/NesTest` | 189 | 57,080 |
+| total | 1,261 | 236,042 |
 
 ## Compatibility statuses
 
