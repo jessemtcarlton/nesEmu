@@ -32,8 +32,9 @@ public sealed class AnaglyphGameState
     public bool Detecting(AnaglyphMode setting) =>
         setting == AnaglyphMode.On || setting == AnaglyphMode.Auto && _game is { Mode: AnaglyphGameMode.Detect };
 
-    /// <summary>The picture looks red / blue now, for a game the setting may detect (not in the first picture of a game).</summary>
-    public bool Seen(AnaglyphMode setting) => Detecting(setting) && !_fresh && _detector.Active;
+    /// <summary>The picture looks red / blue now, for a game the setting may detect (false until a picture of the game is fed: the
+    /// detector is reset by <see cref="Loaded"/> and only <see cref="Feed"/> turns it on).</summary>
+    public bool Seen(AnaglyphMode setting) => Detecting(setting) && _detector.Active;
 
     /// <summary>The Cardboard view splits the picture between the eyes now: On for any game, Auto for a listed game only.</summary>
     public bool Shown(AnaglyphMode setting) =>

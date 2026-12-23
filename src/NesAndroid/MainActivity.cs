@@ -810,7 +810,8 @@ public partial class MainActivity : Activity
     protected override void OnNewIntent(Intent? intent)
     {
         base.OnNewIntent(intent);
-        if (OpenFromIntent(intent)) { Intent = intent; MenuDumpFromIntent(intent); }
+        if (OpenFromIntent(intent)) Intent = intent;
+        MenuDumpFromIntent(intent); // any intent with the test hook, not only one that opens a game (a warm start: am start without -S)
     }
 
     /// <summary>Every picker this screen opens goes through <see cref="Tv.Picker"/> (TVs often have none).</summary>

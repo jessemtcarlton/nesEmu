@@ -98,12 +98,16 @@ public sealed unsafe partial class EmulatorHost
     /// game) and the detector starts over.</summary>
     void AnaglyphLoaded(Cartridge? cart) => _anaglyphState.Loaded(cart is { IsFds: false, IsNsf: false } ? cart.Crc : null);
 
-    /// <summary>After each picture (ConvertFrame, emulation thread): counts every 4th pixel of the shown part (the picture
-    /// buffer is R,G,B,A in memory) for the detector.</summary>
+    /// <summary>After each emulated picture (emulation thread, under EmuLock): the presented ones from ConvertFrame, and the skipped
+    /// NES frames from the frame loop. A NES game's 3-D picture can put its red eye on one frame and its blue on the next, so the
+    /// detector must see every frame: a frame skip or a speed above 100% that only shows every other one saw one eye only (the
+    /// anaglyphprobe with --every 2 never turns on for one of the two phases). NES frames are counted on the core's own picture
+    /// (256 x 240, as anaglyphprobe does), since a skipped frame is not converted; other systems count the shown part.</summary>
     void FeedAnaglyph()
     {
         bool detecting = AnaglyphDetecting;
-        if (_anaglyphState.Feed(detecting, detecting && PictureLooksRedBlue())) AnaglyphStarted?.Invoke();
+        bool looks = detecting && (NesActive ? Anaglyph.Looks(Nes.Ppu.FrameBuffer, NesCore.Ppu.Width, NesCore.Ppu.Height) : PictureLooksRedBlue());
+        if (_anaglyphState.Feed(detecting, looks)) AnaglyphStarted?.Invoke();
     }
 
     /// <summary>The shown part of the picture looks red / blue (Anaglyph.Looks over every 4th pixel).</summary>

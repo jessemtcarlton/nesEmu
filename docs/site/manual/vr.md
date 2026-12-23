@@ -128,8 +128,10 @@ colours, its CRC and whether Auto would split it (`--out <folder>` saves picture
 Select at frame 2400, again at 3000) the picture turned red and the detector on at the first sample after the first Select
 (frame 2460), and off again by the sample after the second Select (frame 3060). The other dump in the library, `Rad Racer
 (U) [b1]`, shows a solid green screen in the probe and is not used. With the European Rad Racer (`Rad Racer (E) [!p].nes`,
-the same Select frames) the probe's detector is on for 608 of 3600 frames, the frames Auto splits. Its red share at the sampled
-seconds is under 1% (the US dump has 17-26%), so how this 3-D picture splits in a viewer is unverified. `NesTest anaglyphsweep <folder> --count 50` plays a
+the same Select frames) the probe's detector is on for 608 of 3600 frames, the frames Auto splits. Both dumps draw their two eyes on alternate frames:
+a red frame, then a blue or green one, every frame. The European dump is one frame out of step with the US one, so the probe's
+once-a-second samples catch its blue frames, which is why its red share at those samples is under 1% (the US samples catch its
+red frames, 17-26%). How this 3-D picture looks through a real viewer is unverified. `NesTest anaglyphsweep <folder> --count 50` plays a
 sample of the library's NES games (read only, 2 workers, 3600 frames each) and fails when the detector turns on for a game
 that is not on the list: the test that keeps Auto to the listed games. How the split pictures look through a real viewer is
 unverified.

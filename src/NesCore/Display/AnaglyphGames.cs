@@ -26,6 +26,9 @@ public sealed record AnaglyphGame(string Title, uint Crc, AnaglyphGameMode Mode)
 /// pictures' colours every second, Select at frame 2400 and 3000 for Rad Racer). Rad Racer (U) [!] (verified dump): red 20-26%,
 /// blue 10% in its 3-D mode, under 2% red in its normal picture. The 3-D Battles of World Runner (U): red 0%, blue 42%, so it
 /// is listed as Split. The "[b1]" Rad Racer dump renders a solid green screen in the probe and is not listed.
+/// Rad Racer (E) [!p] (the same probe, Select at 2400 and 3000): the detector is on for 608 frames, Auto splits 608, on at the 2460
+/// sample and off at 3060, as the US dump. Both dumps alternate a red frame and a blue or green one every frame; the European one is
+/// a frame out of step, so its once-a-second samples are its blue frames (red under 1%, see the manual's Red / blue 3-D section).
 /// To add a game: run <c>NesTest anaglyphprobe "&lt;rom&gt;" --select f,f --frames N</c> with the game's 3-D mode switched on
 /// (the probe prints the CRC), check that Auto's picture is right, and add a line here (Detect when the picture follows the
 /// game's 3-D mode; Split when it does not). Then <c>NesTest anaglyphsweep</c> must still pass.

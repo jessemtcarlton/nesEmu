@@ -627,6 +627,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                         present = Nsf == null && (!frameDone || (_pacer.Locked ? ShowLocked() : ShouldPresent(sw.ElapsedTicks, next, freq, ff || speed == 0 || speed > 100))); // NSF: the player screen covers the picture. Above 100%: show at most one frame per refresh (the display cannot take more; waiting on it would cap the speed)
                     }
                     if (present) ConvertFrame(); // frameskip: skipped frames cost neither the conversion nor the Present
+                    else if (frameDone && NesActive) FeedAnaglyph(); // a skipped NES frame still reaches the 3-D detector (EmulatorHost.Stereo.cs)
                 }
             }
             catch (PluginFaultException ex)
