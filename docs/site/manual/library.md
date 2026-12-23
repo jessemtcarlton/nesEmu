@@ -140,8 +140,8 @@ Open it with ☰ > **Game** > **Library...**.
   region, a verified dump, the file and folder, and how often and when it was played, with **Play**, **Play in Cardboard
   (3-D viewer)** (opens the game straight in the [Cardboard view](vr.md#cardboard-android)), **★ Add to favourites** /
   **Remove from favourites**, **Apply patch... (IPS / UPS / BPS)** and, in Recently played, **Remove from recently
-  played**. A game played more than once shows "N× played" on its row. Long-press a patched game for **Rename...**, **Add
-  to favourites** / **Remove from favourites** and **Remove from library**.
+  played**. A game played more than once shows "N× played" on its row. Long-press a patched game for **Open**, **Play in Cardboard
+  (3-D viewer)**, **Rename...**, **Add to favourites** / **Remove from favourites** and **Remove from library**.
 
 ![A game's details: system, category, file, folder and plays, with Play, Play in Cardboard (3-D viewer), Add to favourites and Apply patch](../img/manual/android-library-details.png)
 
