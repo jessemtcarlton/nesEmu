@@ -96,5 +96,56 @@ static partial class MusicTest
         var visits = new HashSet<int> { q.Index };
         for (int i = 0; i < 3; i++) { q.Next(); visits.Add(q.Index); }
         Check("next visits every entry once (plain-line list, shuffled)", visits.Count == 4 && q.Entries.Count == 4, $"(visited {visits.Count} of {q.Entries.Count})");
+
+        SnapshotStress(nsf);
+    }
+
+    /// <summary>
+    /// The views' snapshot (MusicPlayer.Snapshot, read by the desktop and Android views) against the emulation thread: whole files
+    /// (plain lines) are switched on the rendering thread, each switch replacing the entry by its tracks, while another thread polls
+    /// the snapshot for 2.5 s. Both sides take the host's lock as the host and the views do. A torn snapshot (an index outside the
+    /// list, an empty title) or an exception on either thread fails the check.
+    /// </summary>
+    static void SnapshotStress(string nsf)
+    {
+        var p = new MusicPlayer(MusicEngines.Open) { SampleRate = 48000 };
+        for (int i = 0; i < 3; i++) p.Entries.Add(new MusicEntry { Path = nsf, Name = "stress.nsf", Format = "NSF" }); // Track -1: a whole file
+        p.Start(0);
+        var gate = new object();
+        var errors = new List<string>();
+        int switches = 0, polls = 0, torn = 0;
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var render = new System.Threading.Thread(() =>
+        {
+            var buf = new float[960];
+            try
+            {
+                while (clock.ElapsedMilliseconds < 2500)
+                {
+                    lock (gate) { p.Next(); p.Render(buf); }
+                    switches++;
+                }
+            }
+            catch (Exception ex) { lock (errors) errors.Add("render: " + ex.GetType().Name + ": " + ex.Message); }
+        });
+        var poll = new System.Threading.Thread(() =>
+        {
+            try
+            {
+                while (clock.ElapsedMilliseconds < 2500)
+                {
+                    MusicSnapshot s;
+                    lock (gate) s = p.Snapshot();
+                    polls++;
+                    if (s.Index < 0 || s.Index >= s.Count || s.Title.Length == 0) torn++;
+                }
+            }
+            catch (Exception ex) { lock (errors) errors.Add("poll: " + ex.GetType().Name + ": " + ex.Message); }
+        });
+        render.Start(); poll.Start();
+        render.Join(); poll.Join();
+        Check("the views' snapshot under the lock: switches and polls for 2.5 s, no exception, no torn row",
+            errors.Count == 0 && torn == 0 && switches > 50 && polls > 1000,
+            $"(switches {switches}, polls {polls}, torn {torn}{(errors.Count > 0 ? ", " + string.Join("; ", errors) : "")})");
     }
 }

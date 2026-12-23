@@ -79,7 +79,9 @@ sealed class MusicPlayerView : UserControl
         _next.Click += (_, _) => { _host.WithMusic(p => p.Next()); _host.Paused = false; };
         _play.Click += (_, _) =>
         {
-            if (_host.Music.Player.Stopped) { _host.WithMusic(p => p.Start(0)); _host.Paused = false; }
+            bool stopped;
+            lock (_host.EmuLock) stopped = _host.Music.Player.Stopped;
+            if (stopped) { _host.WithMusic(p => p.Start(0)); _host.Paused = false; }
             else _togglePause();
         };
         transport.Controls.AddRange(new Control[] { _prev, _play, _next, _time, _shuffle, _repeat });
@@ -88,7 +90,8 @@ sealed class MusicPlayerView : UserControl
         _seek.MouseUp += (_, _) =>
         {
             _seeking = false;
-            int total = _host.Music.Player.TotalMs;
+            int total;
+            lock (_host.EmuLock) total = _host.Music.Player.TotalMs;
             if (total > 0) { double ms = _seek.Value / 1000.0 * total; _host.WithMusic(p => p.Seek(ms)); }
         };
 
@@ -158,45 +161,22 @@ sealed class MusicPlayerView : UserControl
 
     void Tick()
     {
-        // the emulation thread changes the list and the track (a gapless switch removes and inserts entries): what is read from
-        // the player is read under its lock, and the controls are set after it
-        int count, index;
-        double el;
-        int total;
-        bool unknown, stopped, changed;
-        string title = "", artist = "", info = "";
-        lock (_host.EmuLock)
+        // the emulation thread changes the list and the track (a gapless switch removes and inserts entries): the views' snapshot
+        // is taken under the lock, and the controls are set after it
+        MusicSnapshot s;
+        lock (_host.EmuLock) s = _host.Music.Player.Snapshot();
+        if (s.Count != _shownCount) Refill();
+        if (s.Count != _shownCount || s.Index != _shownIndex)
         {
-            var p = _host.Music.Player;
-            count = p.Entries.Count;
-            index = p.Index;
-            changed = count != _shownCount || index != _shownIndex;
-            if (changed)
-            {
-                var e = p.Current;
-                var tags = p.Engine?.Tags;
-                title = e == null ? "Music player" : p.TitleOf(e);
-                artist = tags == null ? "" : string.Join(" · ", new[] { tags.Artist, tags.Game }.Where(s => s.Length > 0));
-                info = tags == null ? "" : $"{tags.Format} · {NesCore.Systems.ConsoleSystems.Name(tags.System)} · {tags.Chips}"
-                    + (tags.Copyright.Length > 0 ? " · " + tags.Copyright : "") + (tags.Ripper.Length > 0 ? " · ripped by " + tags.Ripper : "");
-            }
-            el = p.ElapsedMs;
-            total = p.TotalMs;
-            unknown = p.UnknownLength;
-            stopped = p.Stopped;
+            _shownIndex = s.Index;
+            for (int i = 0; i < _list.Items.Count; i++) _list.Items[i].ForeColor = i == s.Index ? Theme.Cyan : _list.ForeColor;
+            _title.Text = s.Title;
+            _artist.Text = s.Artist;
+            _info.Text = s.Info;
         }
-        if (count != _shownCount) Refill();
-        if (changed)
-        {
-            _shownIndex = index;
-            for (int i = 0; i < _list.Items.Count; i++) _list.Items[i].ForeColor = i == index ? Theme.Cyan : _list.ForeColor;
-            _title.Text = title;
-            _artist.Text = artist;
-            _info.Text = info;
-        }
-        _time.Text = MusicPlaylist.FormatTime((int)el) + (unknown ? "" : " / " + MusicPlaylist.FormatTime(total));
-        if (!_seeking && total > 0) _seek.Value = Math.Clamp((int)(el * 1000 / total), 0, 1000);
-        _play.Text = _host.Paused || stopped ? "▶ Play" : "⏸ Pause";
+        _time.Text = MusicPlaylist.FormatTime((int)s.ElapsedMs) + (s.UnknownLength ? "" : " / " + MusicPlaylist.FormatTime(s.TotalMs));
+        if (!_seeking && s.TotalMs > 0) _seek.Value = Math.Clamp((int)(s.ElapsedMs * 1000 / s.TotalMs), 0, 1000);
+        _play.Text = _host.Paused || s.Stopped ? "▶ Play" : "⏸ Pause";
     }
 
     void MoveSelected(int by)
@@ -278,11 +258,13 @@ sealed class MusicPlayerView : UserControl
     void SaveList()
     {
         var p = _host.Music.Player;
+        string? listPath, firstPath;
+        lock (_host.EmuLock) { listPath = p.ListPath; firstPath = p.Entries.FirstOrDefault()?.Path; }
         using var dlg = new SaveFileDialog
         {
             Filter = "Playlists (*.m3u)|*.m3u", Title = "Save the playlist (in the music's folder: a list names only files in its folder)",
-            FileName = p.ListPath != null ? Path.GetFileName(p.ListPath) : "Playlist.m3u",
-            InitialDirectory = Path.GetDirectoryName(p.ListPath ?? p.Entries.FirstOrDefault()?.Path ?? "") ?? "",
+            FileName = listPath != null ? Path.GetFileName(listPath) : "Playlist.m3u",
+            InitialDirectory = Path.GetDirectoryName(listPath ?? firstPath ?? "") ?? "",
         };
         if (dlg.ShowDialog(FindForm()) != DialogResult.OK) return;
         try
@@ -302,9 +284,9 @@ sealed class MusicPlayerView : UserControl
         if (_exportCts != null) { _exportCts.Cancel(); return; }
         var p = _host.Music.Player;
         MusicEntry? e;
-        lock (_host.EmuLock) e = p.Current?.Clone();
+        string name;
+        lock (_host.EmuLock) { e = p.Current?.Clone(); name = e == null ? "" : p.TitleOf(e); }
         if (e == null) return;
-        string name = p.TitleOf(e);
         foreach (char c in Path.GetInvalidFileNameChars()) name = name.Replace(c, '_');
         using var dlg = new SaveFileDialog { Filter = "WAV audio (*.wav)|*.wav", FileName = name + ".wav", Title = "Export track as WAV" };
         if (dlg.ShowDialog(FindForm()) != DialogResult.OK) return;

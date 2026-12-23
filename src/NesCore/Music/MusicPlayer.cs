@@ -190,6 +190,22 @@ public sealed class MusicPlayer
     }
 
     /// <summary>The title shown for an entry: the list's, else the file's (when it is the open file), else "file #n".</summary>
+    /// <summary>
+    /// The views' snapshot (see <see cref="MusicSnapshot"/>). The caller holds the host's lock: this reads the list, the track and
+    /// the engine together, so the row, the title and the tags of one snapshot belong to the same track.
+    /// </summary>
+    public MusicSnapshot Snapshot()
+    {
+        int count = Entries.Count, index = Index;
+        var e = index >= 0 && index < count ? Entries[index] : null;
+        var tags = _engine?.Tags;
+        string artist = tags == null ? "" : string.Join(" · ", new[] { tags.Artist, tags.Game }.Where(s => s.Length > 0));
+        string info = tags == null ? "" : $"{tags.Format} · {NesCore.Systems.ConsoleSystems.Name(tags.System)} · {tags.Chips}"
+            + (tags.Copyright.Length > 0 ? " · " + tags.Copyright : "") + (tags.Ripper.Length > 0 ? " · ripped by " + tags.Ripper : "");
+        return new MusicSnapshot(count, index, e == null ? "Music player" : TitleOf(e), artist, info, ElapsedMs, TotalMs, _unknownLength,
+            Stopped, Shuffle, Repeat);
+    }
+
     public string TitleOf(MusicEntry e)
     {
         ArgumentNullException.ThrowIfNull(e);

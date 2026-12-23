@@ -59,7 +59,8 @@ public sealed class MusicPlayerScreen : LinearLayout
         _seek.StopTrackingTouch += (_, _) =>
         {
             _dragging = false;
-            int total = _host.Music.Player.TotalMs;
+            int total;
+            lock (_host.EmuLock) total = _host.Music.Player.TotalMs;
             if (total > 0) { double ms = _seek.Progress / 1000.0 * total; _host.WithMusic(p => p.Seek(ms)); }
         };
         posRow.AddView(_seek, new LayoutParams(0, P(44), 1f) { Gravity = GravityFlags.CenterVertical });
@@ -112,35 +113,16 @@ public sealed class MusicPlayerScreen : LinearLayout
 
     public void Refresh()
     {
-        // the emulation thread changes the list and the track: the player is read under its lock (a snapshot), the views are set after
-        int count, index, total;
-        double el;
-        bool unknown, shuffle, changed;
-        NsfRepeat repeat;
-        string title = "", artist = "", info = "";
+        // the emulation thread changes the list and the track: the snapshot (and the rows, when the list changed) is read under the
+        // lock, and the views are set after it
+        MusicSnapshot s;
         List<string>? rows = null;
         var p = _host.Music.Player;
         lock (_host.EmuLock)
         {
-            count = p.Entries.Count;
-            index = p.Index;
-            if (count != _count)
+            s = p.Snapshot();
+            if (s.Count != _count)
                 rows = p.Entries.Select((e, i) => $"{i + 1}. {p.TitleOf(e)}" + (e.LengthMs >= 0 ? "  " + MusicPlaylist.FormatTime(e.LengthMs) : "")).ToList();
-            changed = index != _shown || rows != null;
-            if (changed)
-            {
-                var e = p.Current;
-                var tags = p.Engine?.Tags;
-                title = e == null ? "Music player" : p.TitleOf(e);
-                artist = tags == null ? "" : string.Join(" · ", new[] { tags.Artist, tags.Game }.Where(s => s.Length > 0));
-                info = tags == null ? "" : $"{tags.Format} · {NesCore.Systems.ConsoleSystems.Name(tags.System)} · {tags.Chips}"
-                    + (tags.Copyright.Length > 0 ? " · " + tags.Copyright : "");
-            }
-            el = p.ElapsedMs;
-            total = p.TotalMs;
-            unknown = p.UnknownLength;
-            shuffle = p.Shuffle;
-            repeat = p.Repeat;
         }
         if (rows != null)
         {
@@ -148,18 +130,19 @@ public sealed class MusicPlayerScreen : LinearLayout
             _count = rows.Count;
             _shown = -2;
         }
+        bool changed = s.Index != _shown || rows != null;
         if (changed)
         {
-            _shown = index;
-            if (index >= 0 && index < _count) { _list.SetItemChecked(index, true); _list.SmoothScrollToPosition(index); }
-            _title.Text = title;
-            _artist.Text = artist;
-            _info.Text = info;
+            _shown = s.Index;
+            if (s.Index >= 0 && s.Index < _count) { _list.SetItemChecked(s.Index, true); _list.SmoothScrollToPosition(s.Index); }
+            _title.Text = s.Title;
+            _artist.Text = s.Artist;
+            _info.Text = s.Info;
         }
-        _time.Text = MusicPlaylist.FormatTime((int)el) + (unknown ? "" : " / " + MusicPlaylist.FormatTime(total));
-        if (!_dragging && total > 0) _seek.Progress = Math.Clamp((int)(el * 1000 / total), 0, 1000);
+        _time.Text = MusicPlaylist.FormatTime((int)s.ElapsedMs) + (s.UnknownLength ? "" : " / " + MusicPlaylist.FormatTime(s.TotalMs));
+        if (!_dragging && s.TotalMs > 0) _seek.Progress = Math.Clamp((int)(s.ElapsedMs * 1000 / s.TotalMs), 0, 1000);
         _play.Text = _host.MusicPlaying ? "⏸" : "▶";
-        _shuffle.Text = shuffle ? "Shuffle: on" : "Shuffle: off";
-        _repeat.Text = RepeatNames[(int)repeat];
+        _shuffle.Text = s.Shuffle ? "Shuffle: on" : "Shuffle: off";
+        _repeat.Text = RepeatNames[(int)s.Repeat];
     }
 }
