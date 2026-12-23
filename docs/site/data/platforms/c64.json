@@ -64,7 +64,7 @@
       "suite": "Commodore machines: boot, BASIC, keyboard, loading, autostart, states, original ROMs",
       "command": "NesTest cbmtest --roms <dir>",
       "result": "all passed",
-      "source": "cbmtest run on branch commodore after the merge of main"
+      "source": "cbmtest run on branch cbm-compat2 (built-in, and with --roms)"
     },
     {
       "suite": "Core contract: state, rewind, run-ahead, movies",
@@ -152,24 +152,25 @@
       "source": "compat sweep of the PP set on branch commodore"
     },
     {
-      "title": "Utility cartridges hand back to BASIC",
-      "detail": "BASIC extensions, monitors, fast loaders and freezers start, change BASIC and return to READY, which the sweep flags (basic-ready). Most of them patch the original BASIC / KERNAL and need the original ROMs; Final Cartridge (types 3, 13), Super Snapshot (20), Warp Speed (16), Magic Formel (14) and Happy-Packer (12) are hardware types the core maps as plain ROMs. A few games also end at READY (unverified why).",
-      "source": "sweep (tools/NesTest/CompatTest.Cbm.cs), src/CommodoreCore/C64Cartridge.cs",
+      "title": "Programs that need the original ROMs",
+      "detail": "Tenpins calls BASIC's set-up (E453h, E3BFh) and then runs its own BASIC program through the interpreter's internals at A7AEh, which the built-in BASIC does not have; it runs with the original ROMs.",
+      "source": "docs/cleanroom/COMMODORE.md",
+      "games": [
+        "Tenpins (USA, Europe)"
+      ]
+    },
+    {
+      "title": "Utilities at READY",
+      "detail": "Freezer and utility cartridge types (Action Replay 1, KCS Power Cartridge 2, Final Cartridge III 3, Atomic Power 9, Epyx FastLoad 10, Final Cartridge 13, Super Snapshot 5 20) and BASIC extensions, fast loaders, languages and monitors named as such that come up at READY count as ok (utility); for other programs left at READY the sweep types RUN and runs 10 s more.",
+      "source": "tools/NesTest/CompatTest.Cbm.cs",
       "games": [
         "128er Quickload (USA, Europe) (Program)",
-        "256K-EPROM-System (Germany) (v5) (Program)",
         "64MON (USA, Europe) (v1.03) (Program)",
         "Action Replay Professional (Europe) (v3) (Program)",
-        "Adventure 1 - The Mutant Spiders (USA, Europe)",
-        "Adventure 3 - The Fourth Sarcophagus (USA, Europe)",
+        "Action Replay Professional (Europe) (v6.0) (Program)",
+        "Action Replay Professional (USA) (v5.0) (Program)",
         "C64-FORTH (USA, Europe) (Program)",
-        "Calc Result - The Spread Sheet - Advanced (USA, Europe) (Program)",
-        "Calc Result - The Spread Sheet - Easy (USA, Europe) (Alt) (Program)",
-        "Checkers (USA, Europe)",
         "COMAL 80 (USA, Europe) (Program)",
-        "Conrad Disk Booster (Germany) (Program)",
-        "Diary 64 (USA, Europe) (Program)",
-        "Doc'64 (USA, Europe) (v2.2) (Program)",
         "Epyx Fast Load Cartridge (USA, Europe) (Program)",
         "ExBASIC Level II (USA, Europe) (v64.1) (Program)",
         "Final Cartridge III, The (USA, Europe) (Dec 88) (Program)",
@@ -177,18 +178,88 @@
         "Final Cartridge III, The (USA, Europe) (Nov 87) (Program)",
         "Final Cartridge III, The (USA, Europe) (Sep 87) (Program)",
         "Final Cartridge, The (USA, Europe) (Program)",
-        "Fraction Fever (USA, Europe)",
+        "Hypra-Disk-Modul II (Germany) (Program)",
+        "Magic Formel (USA, Europe) (v1.2) (Program)",
+        "Nordic Power Action Cartridge (USA, Europe) (v7.2) (Program)",
+        "Simons' BASIC (USA, Europe) (Program)",
+        "Speedsaver Combi (USA, Europe) (Program)",
+        "Super Expander 64 (USA, Europe) (Program)",
+        "Super Snapshot 5 (Europe) (Program)",
+        "Super Snapshot 5 (USA) (Program)",
+        "Warp Speed (USA, Europe) (v1) (Program)",
+        "Warp Speed (USA, Europe) (v2.0) (Program)"
+      ]
+    },
+    {
+      "title": "Frozen pictures",
+      "detail": "The picture stops changing within the sweep's 60 s. Some wait for a key the script does not press; Paint Brush waits for SPACE and gets a shifted character from its own key handling (cause unverified); Fun Play's menu jams with the original KERNAL too; the others are not yet traced.",
+      "source": "compat sweep of the C64 set on branch cbm-compat2 (built-in firmware), traces with NesTest cbmprobe",
+      "games": [
+        "Action Cartridge Plus (Germany) (v6.0) (Program)",
+        "Action Replay Professional (Europe) (v4.2) (Program)",
+        "Battle Command (Europe)",
+        "Black Box (USA, Europe) (v2.0) (Program)",
+        "Bug Crusher (USA, Europe)",
+        "C-64 Import Test Diag (USA, Europe) (Program)",
+        "Conrad Disk Booster (Germany) (Program)",
+        "Crisis Mountain (USA, Europe)",
+        "Dance Fantasy (USA, Europe)",
+        "Dancing Feats (USA, Europe)",
+        "Dig Dug (USA, Europe)",
+        "Donkey Kong (USA, Europe)",
+        "Gridrunner (USA, Europe)",
+        "Halftime Battlin' Bands featuring... the Jazz Scats! (USA, Europe)",
         "Happy-Packer (Germany) (Program)",
+        "Leader Board - Pro Golf Simulator (USA, Europe)",
+        "Music Machine (USA, Europe) (MAX)",
+        "Navy Seals (Europe)",
+        "Oil's Well (USA, Europe)",
+        "PS-64 (Finland) (v2.00) (Program)",
+        "Paint Brush (USA, Europe)",
+        "Pipes (USA, Europe)",
+        "Pit, The (USA, Europe)",
+        "Power Cartridge (USA, Europe) (Program)",
+        "Professional Skateboard Simulator + Fast Food + Pro Tennis Simulator (USA, Europe) (Fun Play)",
+        "Rack 'em Up! (USA, Europe)",
+        "Rootin' Tootin' (USA, Europe)",
+        "Serpentine (USA, Europe)",
+        "Tank Wars (USA, Europe)",
+        "Teledata (Sweden) (Program)",
+        "Tennis (USA) (CCS)",
+        "Tennis (USA) (VICE)"
+      ]
+    },
+    {
+      "title": "Jams, blank screens, READY and BASIC errors",
+      "detail": "A jam opcode (The Expert and Format- und Hardcopymodul are freezer types the core maps as plain ROMs), a screen of one colour from the start or at the end, READY. still on the last line after the sweep typed RUN and ran 10 s more (programs that never take over the machine with the built-in firmware, among them the Rechenlowe series and Park Patrol), or a BASIC error (Viking Raider: ?FILE NOT FOUND; Adventure 1: ?OUT OF MEMORY after RUN); causes not yet traced unless named.",
+      "source": "compat sweep of the C64 set on branch cbm-compat2 (built-in firmware), traces with NesTest cbmprobe",
+      "games": [
+        "256K-EPROM-System (Germany) (v5) (Program)",
+        "Adventure 1 - The Mutant Spiders (USA, Europe)",
+        "Adventure 3 - The Fourth Sarcophagus (USA, Europe)",
+        "Calc Result - The Spread Sheet - Advanced (USA, Europe) (Program)",
+        "Calc Result - The Spread Sheet - Easy (USA, Europe) (Alt) (Program)",
+        "Calc Result - The Spread Sheet - Easy (USA, Europe) (Program)",
+        "Dela S-4-Modul (USA, Europe) (Program)",
+        "Diary 64 (USA, Europe) (Program)",
+        "Doc'64 (USA, Europe) (v2.2) (Program)",
+        "Electronic Mailbox-64 (USA, Europe) (Program)",
+        "Expert, The (USA, Europe) (Program)",
+        "Financial Advisor, The (USA, Europe) (Program)",
+        "Format- und Hardcopymodul (Germany) (Program)",
         "HES Writer 64 (USA, Europe) (Program)",
         "Human Skeleton Tutorial (USA)",
-        "Hypra-Disk-Modul II (Germany) (Program)",
-        "Lazer Zone (USA, Europe)",
-        "Leader Board - Pro Golf Simulator (USA, Europe)",
+        "IEEE-488 (USA, Europe) (Program)",
+        "Juice! (USA, Europe)",
+        "Kung-Fu Master (USA, Europe)",
+        "MAX BASIC (Japan) (MAX)",
         "Magic Desk I - Type and File (USA, Europe) (CCS) (Program)",
         "Magic Desk I - Type and File (USA, Europe) (VICE) (Program)",
-        "Magic Formel (USA, Europe) (v1.2) (Program)",
+        "Magic Voice (USA, Europe) (Program)",
         "Muistio 64 (Finland) (Program)",
+        "Myth (Europe)",
         "Park Patrol (USA, Europe)",
+        "REX-Ramfloppy (USA, Europe) (v4.0) (Program)",
         "Rechenlowe, Der - Fit in Addition und Subtraktion - 2.-3. Schuljahr (Germany)",
         "Rechenlowe, Der - Fit in Addition und Subtraktion - 3.-4. Schuljahr (Germany)",
         "Rechenlowe, Der - Fit in Geometrie - 3.-4. Schuljahr (Germany)",
@@ -196,17 +267,13 @@
         "Rechenlowe, Der - Fit in Multiplikation und Division - 2.-3. Schuljahr (Germany)",
         "Rechenlowe, Der - Fit in Multiplikation und Division - 3.-4. Schuljahr (Germany)",
         "Rechtschreiblowe, Der - Fit in Rechtschreibung - 3.-4. Schuljahr (Germany)",
-        "Simons' BASIC (USA, Europe) (Program)",
-        "Speedsaver Combi (USA, Europe) (Program)",
+        "Speedsaver $C000 (USA, Europe) (Program)",
         "Stat 64 (USA, Europe) (Program)",
-        "States and Capitals Tutorial (USA)",
-        "Super Expander 64 (USA, Europe) (Program)",
-        "Super Snapshot 5 (Europe) (Program)",
-        "Super Snapshot 5 (USA) (Program)",
+        "Super Explode 5 (USA, Europe) (Program)",
         "Tool-64, The (USA, Europe)",
         "Utah Counties Tutorial (USA)",
-        "Warp Speed (USA, Europe) (v1) (Program)",
-        "Warp Speed (USA, Europe) (v2.0) (Program)"
+        "Videomate (USA, Europe) (Program)",
+        "Viking Raider (USA, Europe)"
       ]
     },
     {
@@ -214,13 +281,9 @@
       "detail": "Zips of .bin chips with no .crt header in sizes or chip sets the loader does not map (two 32 KB chips, 8194 bytes, 4 KB at an unknown address).",
       "source": "src/CommodoreCore/CbmMachine.cs",
       "games": [
-        "Calc Result - The Spread Sheet - Easy (USA, Europe) (Program)",
         "Capture 2 (USA, Europe) (Program)",
         "Express Cartridge (USA, Europe) (Program)",
-        "IEEE-488 (USA, Europe) (Program)",
-        "Pagefox (Finland) (Program)",
-        "Super Explode 5 (USA, Europe) (Program)",
-        "Videomate (USA, Europe) (Program)"
+        "Pagefox (Finland) (Program)"
       ]
     },
     {
@@ -251,30 +314,6 @@
         "[BIOS] Commodore Educator 64 - CBM 4064 - PET 64 (USA, Europe)",
         "[BIOS] Commodore SX-64 (USA, Europe)",
         "[BIOS] Commodore VIP 64 (Sweden)"
-      ]
-    },
-    {
-      "title": "Jams and blank screens",
-      "detail": "Freezers and multi-game carts of unsupported types jam (The Expert, Dela S-4, two Power Play compilations); a few games end on a blank or one-colour screen (cause not yet found).",
-      "source": "sweep",
-      "games": [
-        "Dela S-4-Modul (USA, Europe) (Program)",
-        "Expert, The (USA, Europe) (Program)",
-        "Kung-Fu Master (USA, Europe)",
-        "MicroProse Soccer + Rick Dangerous + Stunt Car Racer (Europe) (Power Play)",
-        "Professional Skateboard Simulator + Fast Food + Pro Tennis Simulator (USA, Europe) (Fun Play)",
-        "VIC-Text 64 (Sweden) (Program)",
-        "Myth (Europe)",
-        "Space Gun (Europe)",
-        "Speedsaver $C000 (USA, Europe) (Program)",
-        "Beamrider (USA, Europe)",
-        "Castle Hassle (USA, Europe)",
-        "James Bond 007 (USA, Europe)",
-        "Juice! (USA, Europe)",
-        "Jungle Hunt (USA, Europe)",
-        "Serpentine (USA, Europe)",
-        "Financial Advisor, The (USA, Europe) (Program)",
-        "Viking Raider (USA, Europe)"
       ]
     }
   ]
