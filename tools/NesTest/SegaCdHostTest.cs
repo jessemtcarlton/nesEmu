@@ -40,6 +40,16 @@ static class SegaCdHostTest
         Check(!stage.Pending && File.ReadAllBytes(two).AsSpan().SequenceEqual(new byte[] { 4 }) && stagedNotes.Count == 1,
             "newer data staged after a failure is written at once, and the failure stays reported only once");
 
+        // a read sees what is staged before it is written: a load that follows a save in the same lock reads the save
+        stage.Stage(one, [7, 7, 7]);
+        bool readStaged = stage.Read(one) is { } before && before.AsSpan().SequenceEqual(new byte[] { 7, 7, 7 }) && File.ReadAllBytes(one).Length == 2;
+        stage.Flush();
+        stage.Stage(one, null);                           // a pending delete reads as no file, before the file goes
+        bool readDeleted = stage.Read(one) is null && File.Exists(one);
+        stage.Flush();
+        Check(readStaged && readDeleted && !File.Exists(one) && stage.Read(one) is null && !stage.Pending,
+            "a read returns the staged data (and a pending delete as no file) until the write is done, then the file");
+
         string root = Path.Combine(dir, "hostsaves");
         if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
         string? oldTestDir = Settings.TestDir;

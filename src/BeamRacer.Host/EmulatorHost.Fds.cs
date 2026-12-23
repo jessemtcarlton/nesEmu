@@ -89,7 +89,7 @@ public sealed partial class EmulatorHost
         try
         {
             var p = DiskSavePath;
-            if (p != null && File.Exists(p)) f.ImportImage(File.ReadAllBytes(p));
+            if (p != null && _saves.Read(p) is { } image) f.ImportImage(image); // as staged, if a write is pending
         }
         catch { }
     }

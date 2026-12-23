@@ -56,9 +56,8 @@ public sealed partial class EmulatorHost
         try
         {
             var p = SavePathFor(_slotBName, ConsoleSystem.SuperNes);
-            if (File.Exists(p))
+            if (_saves.Read(p) is { } data) // as staged, if a write is pending (the same lock)
             {
-                var data = File.ReadAllBytes(p);
                 data.AsSpan(0, Math.Min(data.Length, ram.Length)).CopyTo(ram);
             }
         }

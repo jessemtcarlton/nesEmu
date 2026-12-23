@@ -213,9 +213,8 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             LoadWatch();
             try
             {
-                if (cart.HasBattery && _saveFile != null && File.Exists(_saveFile))
+                if (cart.HasBattery && _saveFile != null && _saves.Read(_saveFile) is { } sav) // as staged, if a write is pending
                 {
-                    var sav = File.ReadAllBytes(_saveFile);
                     Array.Copy(sav, cart.Mapper.SaveRam, Math.Min(sav.Length, cart.Mapper.SaveRam.Length));
                 }
             }

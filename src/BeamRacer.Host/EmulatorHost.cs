@@ -231,9 +231,8 @@ public sealed partial class EmulatorHost : IDisposable
             FdsAfterLoad(cart);
             try
             {
-                if (cart.HasBattery && path != null && File.Exists(SavePathFor(RomName)))
+                if (cart.HasBattery && path != null && _saves.Read(SavePathFor(RomName)) is { } data) // as staged, if a write is pending
                 {
-                    var data = File.ReadAllBytes(SavePathFor(RomName));
                     Array.Copy(data, cart.Mapper.SaveRam, Math.Min(data.Length, cart.Mapper.SaveRam.Length));
                 }
             }

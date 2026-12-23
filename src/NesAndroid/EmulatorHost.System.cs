@@ -566,9 +566,8 @@ public sealed unsafe partial class EmulatorHost
         try
         {
             _cartLayout.Loaded(_saveFile ?? "", NesCore.Sync.SaveLayoutGuard.NoFile);
-            if (c.HasBattery && _saveFile != null && File.Exists(_saveFile))
+            if (c.HasBattery && _saveFile != null && _saves.Read(_saveFile) is { } save) // as staged, if a write is pending (the same lock)
             {
-                var save = File.ReadAllBytes(_saveFile);
                 c.LoadBatteryRam(save);
                 if (c.System == ConsoleSystem.SegaCd) _cartLayout.Loaded(_saveFile, (int)MegaCd.LayoutOf(save));
                 if (c is GameBoy gb)

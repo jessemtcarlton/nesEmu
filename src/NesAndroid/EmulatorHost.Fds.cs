@@ -89,7 +89,7 @@ public sealed unsafe partial class EmulatorHost
     {
         _fdsFrames = 0;
         if (cart.Mapper is not FdsMapper f || SaveBase == null) return;
-        try { var p = DiskFile(SaveBase); if (File.Exists(p)) f.ImportImage(File.ReadAllBytes(p)); } catch { }
+        try { if (_saves.Read(DiskFile(SaveBase)) is { } image) f.ImportImage(image); } catch { } // as staged, if a write is pending
     }
 
     void SaveDisk()

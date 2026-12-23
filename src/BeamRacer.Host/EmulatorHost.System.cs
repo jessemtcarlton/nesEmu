@@ -522,9 +522,8 @@ public sealed partial class EmulatorHost
         {
             var p = SavePathFor(RomName, c.System);
             _cartLayout.Loaded(p, NesCore.Sync.SaveLayoutGuard.NoFile);
-            if (c.HasBattery && RomPath != null && File.Exists(p))
+            if (c.HasBattery && RomPath != null && _saves.Read(p) is { } save) // as staged, if a write is pending (the same lock)
             {
-                var save = File.ReadAllBytes(p);
                 c.LoadBatteryRam(save);
                 if (c.System == ConsoleSystem.SegaCd) _cartLayout.Loaded(p, (int)MegaCd.LayoutOf(save));
                 if (c is GameBoy gb)

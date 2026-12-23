@@ -104,8 +104,7 @@ public sealed unsafe partial class EmulatorHost
         {
             if (CartCore is { } k)
             {
-                if (!k.HasBattery || _saveFile == null || !File.Exists(_saveFile)) return false;
-                var save = File.ReadAllBytes(_saveFile);
+                if (!k.HasBattery || _saveFile == null || _saves.Read(_saveFile) is not { } save) return false;
                 k.LoadBatteryRam(save);
                 _cartLayout.Loaded(_saveFile, k.System == ConsoleSystem.SegaCd ? (int)MegaCd.LayoutOf(save) : NesCore.Sync.SaveLayoutGuard.NoFile);
                 SnapshotBattery();
@@ -114,8 +113,7 @@ public sealed unsafe partial class EmulatorHost
                 return true;
             }
             var cart = Nes.Cart;
-            if (cart == null || !cart.HasBattery || _saveFile == null || !File.Exists(_saveFile)) return false;
-            var sav = File.ReadAllBytes(_saveFile);
+            if (cart == null || !cart.HasBattery || _saveFile == null || _saves.Read(_saveFile) is not { } sav) return false;
             if (sav.Length != cart.Mapper.SaveRam.Length) return false;
             Array.Copy(sav, cart.Mapper.SaveRam, sav.Length);
             SnapshotBattery();

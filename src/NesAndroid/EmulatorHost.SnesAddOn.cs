@@ -70,9 +70,8 @@ public sealed unsafe partial class EmulatorHost
         if (!SnesActive || Snes.SecondBattery is not { } ram || _slotBSave == null) return;
         try
         {
-            if (File.Exists(_slotBSave))
+            if (_saves.Read(_slotBSave) is { } data)
             {
-                var data = File.ReadAllBytes(_slotBSave);
                 data.AsSpan(0, Math.Min(data.Length, ram.Length)).CopyTo(ram);
             }
         }
