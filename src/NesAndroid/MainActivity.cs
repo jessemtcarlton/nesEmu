@@ -736,11 +736,12 @@ public partial class MainActivity : Activity
         {
             if (data.GetBooleanExtra(LibraryActivity.ExtraPick, false)) { OpenRomPicker(); return; }
             var patch = data.GetStringExtra(LibraryActivity.ExtraPatch);
+            bool cardboard = data.GetBooleanExtra(LibraryActivity.ExtraCardboard, false); // the library's "Play in Cardboard"
             if (data.Data != null)
             {
-                if (patch != null) OpenPatched(data.Data, Android.Net.Uri.Parse(patch)!);
-                else if (LoadRomFromUri(data.Data) && data.GetBooleanExtra(LibraryActivity.ExtraCardboard, false))
-                    _surface.Post(EnterCardboard); // the library's "Play in Cardboard" (once the screen is back)
+                // entered once the screen is back, and after the resume / save copy dialogs of the load (MainActivity.AutoStates.cs)
+                if (patch != null) { if (OpenPatched(data.Data, Android.Net.Uri.Parse(patch)!) && cardboard) EnterCardboardWhenDialogsClose(); }
+                else if (LoadRomFromUri(data.Data) && cardboard) EnterCardboardWhenDialogsClose();
             }
             return;
         }
@@ -884,14 +885,15 @@ public partial class MainActivity : Activity
             }
             string key = NesCore.Library.RomIndex.KeyForRom(disc ? _host.GameImage ?? bytes : bytes); // a disc: by its identity
             _romUri = uri; _patchUri = patchUri; _romKey = key;
+            var count = NesCore.Library.PlayCount.ForLoad(patched: patchUri != null, resumed: resume); // a resumed game is no play
             if (patchUri != null)
             {
                 PatchStore.Touch(this, uri.ToString()!, patchUri.ToString()!, name, patchName!, key);
-                if (!resume) LibraryStore.CountPatchedPlay(this, uri.ToString()!, patchUri.ToString()!);
+                if (count.Patched) LibraryStore.CountPatchedPlay(this, uri.ToString()!, patchUri.ToString()!);
             }
             else
             {
-                LibraryStore.Touch(this, uri.ToString()!, name, key, _host.RunningSystem, count: !resume);
+                LibraryStore.Touch(this, uri.ToString()!, name, key, _host.RunningSystem, count: count.Plain);
                 PatchStore.AdoptRom(this, uri.ToString()!, name, key);
             }
             var ed = Store.Edit()!.PutString(PrefUri, uri.ToString())!;

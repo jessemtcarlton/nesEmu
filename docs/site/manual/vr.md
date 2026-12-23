@@ -105,7 +105,7 @@ while playing; tested with `NesTest anaglyphprobe`, below). The Famicom's Highwa
 does with such a picture:
 
 - **Auto** (the default): it acts only on the games the app knows to draw a red / blue 3-D mode (the list below). On the
-  US **Rad Racer** it splits the picture between the eyes while the picture looks red / blue (red and blue parts, hardly any
+  US **Rad Racer** (and the European one, see below) it splits the picture between the eyes while the picture looks red / blue (red and blue parts, hardly any
   green, yellow or orange): within about a second after its 3-D mode starts, and about a second after it stops. On **The 3-D
   Battles of WorldRunner** it always splits the picture (its colours do not pass the test, so it is not detected: that game
   is split whatever is on screen). Every other game is not split by Auto, so a picture that is mostly blue is never split by
@@ -113,9 +113,11 @@ does with such a picture:
 - **Split**: always, whatever the game shows, for any game.
 - **Off**: both eyes see the picture as it is.
 
-**The list** is in the app's code (`NesCore/Display/AnaglyphGames.cs`) and names each game by the CRC32 of its ROM: the US Rad
-Racer (`Rad Racer (U) [!]`, the verified dump) and The 3-D Battles of WorldRunner (`(U)`). A patched copy, or another dump,
-is not on the list, so Auto leaves it alone; Split and On still apply. The list was measured with `NesTest anaglyphprobe`
+**The list** is in the app's code (`NesCore/Display/AnaglyphGames.cs`) and names each game by the CRC32 of its ROM after the
+16-byte iNES header, so the same ROM matches whatever header it carries (GoodNES, No-Intro or NES 2.0). It lists the US Rad
+Racer (`Rad Racer (U) [!]`, the verified dump), the European Rad Racer (`Rad Racer (E) [!p]`) and The 3-D Battles of
+WorldRunner (`(U)`). A patched, overdumped or other-region copy has other bytes, so it does not match and Auto leaves it alone
+unless its own CRC is listed; Split and On still apply. The list was measured with `NesTest anaglyphprobe`
 (below), and its remarks say where each entry comes from and how a game is added. A game that is not on the list needs Split
 chosen by hand.
 
@@ -124,7 +126,9 @@ screens, A held, and Select at the given frames, and prints every second how muc
 colours, its CRC and whether Auto would split it (`--out <folder>` saves pictures). With the US Rad Racer (`Rad Racer (U) [!].nes`,
 Select at frame 2400, again at 3000) the picture turned red and the detector on at the first sample after the first Select
 (frame 2460), and off again by the sample after the second Select (frame 3060). The other dump in the library, `Rad Racer
-(U) [b1]`, shows a solid green screen in the probe and is not used. `NesTest anaglyphsweep <folder> --count 50` plays a
+(U) [b1]`, shows a solid green screen in the probe and is not used. With the European Rad Racer (`Rad Racer (E) [!p].nes`,
+the same Select frames) the probe's detector is on for 608 of 3600 frames, the frames Auto splits. Its red share at the sampled
+seconds is under 1% (the US dump has 17-26%), so how this 3-D picture splits in a viewer is unverified. `NesTest anaglyphsweep <folder> --count 50` plays a
 sample of the library's NES games (read only, 2 workers, 3600 frames each) and fails when the detector turns on for a game
 that is not on the list: the test that keeps Auto to the listed games. How the split pictures look through a real viewer is
 unverified.

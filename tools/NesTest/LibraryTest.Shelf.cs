@@ -82,5 +82,11 @@ static partial class LibraryTest
             && kept.Any(c => c.System == ConsoleSystem.SegaCd && c.Games == 0));
         var none = new List<SystemEntry> { new(ConsoleSystem.Nes, true) };
         Eq("chips: a firmware-only library has no games", LibrarySystems.Chips(LibrarySystems.Tiles(none), null).Single().Games, 0);
+
+        // what a load counts (MainActivity.LoadRomFromUri): a resumed game moves to the top but is no play, the patched and the plain counted apart
+        Eq("count: a plain game opened is counted", PlayCount.ForLoad(patched: false, resumed: false), new PlayCount.Load(Plain: true, Patched: false));
+        Eq("count: a plain game the start resumed is not", PlayCount.ForLoad(patched: false, resumed: true), new PlayCount.Load(Plain: false, Patched: false));
+        Eq("count: a patched game opened counts under its patch", PlayCount.ForLoad(patched: true, resumed: false), new PlayCount.Load(Plain: false, Patched: true));
+        Eq("count: a patched game the start resumed does not count", PlayCount.ForLoad(patched: true, resumed: true), new PlayCount.Load(Plain: false, Patched: false));
     }
 }

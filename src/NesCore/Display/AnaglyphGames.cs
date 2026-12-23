@@ -36,6 +36,7 @@ public static class AnaglyphGames
     public static readonly AnaglyphGame[] List =
     [
         new("Rad Racer (U) [!]", 0x8B9D3E9C, AnaglyphGameMode.Detect),
+        new("Rad Racer (E) [!p]", 0x654F4E90, AnaglyphGameMode.Detect),
         new("3-D Battles of World Runner, The (U)", 0xE6A477B2, AnaglyphGameMode.Split),
     ];
 

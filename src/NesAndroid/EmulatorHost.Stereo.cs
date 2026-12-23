@@ -77,45 +77,41 @@ public sealed unsafe partial class EmulatorHost
     /// the games on <see cref="AnaglyphGames"/> (their picture decides, or they are always split); Split and On are the
     /// player's choice for any game.</summary>
     public volatile AnaglyphMode AnaglyphSetting = AnaglyphMode.Auto;
-    readonly AnaglyphDetector _anaglyph = new();
+    /// <summary>The running game's 3-D state (NesCore.Display.AnaglyphGameState): its Auto list entry, the detector, and the start
+    /// over of a new game. Loaded under EmuLock; FeedAnaglyph runs under it too.</summary>
+    readonly AnaglyphGameState _anaglyphState = new();
     uint[] _anaLeft = [], _anaRight = [];
-    /// <summary>The running game's entry on the Auto list (null: not on it, so Auto does nothing). Set under EmuLock on load.</summary>
-    volatile AnaglyphGame? _anaglyphGame;
-    /// <summary>The detector starts over on the next picture (set on load under EmuLock; FeedAnaglyph clears it on the emulation
-    /// thread), so the last game's picture does not show as the new game's 3-D.</summary>
-    volatile bool _anaglyphReset = true;
 
-    /// <summary>The detector runs for this game now: On, or Auto on a listed game that is detected (a Split listing needs none).</summary>
-    bool AnaglyphDetecting => _core.IsLoaded && !StereoCoreActive
-        && (AnaglyphSetting == AnaglyphMode.On || AnaglyphSetting == AnaglyphMode.Auto && _anaglyphGame is { Mode: AnaglyphGameMode.Detect });
+    /// <summary>The detector runs for this game now (not for a core that has its own two eyes).</summary>
+    bool AnaglyphDetecting => _core.IsLoaded && !StereoCoreActive && _anaglyphState.Detecting(AnaglyphSetting);
 
     /// <summary>The running game's picture looks red / blue now (the detector's answer, for a game the setting may detect; not
     /// for a core that has its own two eyes).</summary>
-    public bool AnaglyphSeen => AnaglyphDetecting && !_anaglyphReset && _anaglyph.Active;
+    public bool AnaglyphSeen => AnaglyphDetecting && _anaglyphState.Seen(AnaglyphSetting);
 
     /// <summary>The Cardboard view splits the picture between the eyes now: On for any game, Auto for a listed game only.</summary>
-    public bool AnaglyphShown => !StereoCoreActive && _core.IsLoaded && RunningSystem != ConsoleSystem.VirtualBoy && !_anaglyphReset
-        && (AnaglyphSetting == AnaglyphMode.On || AnaglyphSetting == AnaglyphMode.Auto && AnaglyphGames.AutoSplits(_anaglyphGame, _anaglyph.Active));
+    public bool AnaglyphShown => !StereoCoreActive && _core.IsLoaded && RunningSystem != ConsoleSystem.VirtualBoy && _anaglyphState.Shown(AnaglyphSetting);
 
     bool StereoCoreActive => _core is IStereoCore { StereoActive: true };
 
     /// <summary>Under EmuLock, after a game is loaded (any core): its Auto entry (none for a disc or NSF, or another system's
     /// game) and the detector starts over.</summary>
-    void AnaglyphLoaded(Cartridge? cart)
-    {
-        _anaglyphGame = cart is { IsFds: false, IsNsf: false } ? AnaglyphGames.Find(cart.Crc) : null;
-        _anaglyphReset = true;
-    }
+    void AnaglyphLoaded(Cartridge? cart) => _anaglyphState.Loaded(cart is { IsFds: false, IsNsf: false } ? cart.Crc : null);
 
     /// <summary>After each picture (ConvertFrame, emulation thread): counts every 4th pixel of the shown part (the picture
     /// buffer is R,G,B,A in memory) for the detector.</summary>
     void FeedAnaglyph()
     {
-        if (_anaglyphReset) { _anaglyphReset = false; _anaglyph.Reset(); }
-        if (!AnaglyphDetecting) { if (_anaglyph.Active) _anaglyph.Reset(); return; }
+        bool detecting = AnaglyphDetecting;
+        if (_anaglyphState.Feed(detecting, detecting && PictureLooksRedBlue())) AnaglyphStarted?.Invoke();
+    }
+
+    /// <summary>The shown part of the picture looks red / blue (Anaglyph.Looks over every 4th pixel).</summary>
+    bool PictureLooksRedBlue()
+    {
         var d = Display;
         int cw = Math.Max(1, d.CroppedWidth), ch = Math.Max(1, d.CroppedHeight), x0 = d.CropLeft, y0 = d.CropTop;
-        if (x0 + cw > W || y0 + ch > H) return;
+        if (x0 + cw > W || y0 + ch > H) return false;
         int red = 0, blue = 0, other = 0, total = 0;
         uint* src = _pix;
         for (int y = 0; y < ch; y += 4)
@@ -129,8 +125,7 @@ public sealed unsafe partial class EmulatorHost
                     case Anaglyph.Hue.Other: other++; break;
                 }
             }
-        bool was = _anaglyph.Active;
-        if (_anaglyph.Feed(Anaglyph.Looks((red, blue, other, total))) && !was) AnaglyphStarted?.Invoke();
+        return Anaglyph.Looks((red, blue, other, total));
     }
 
     /// <summary>Raised (emulation thread) when the running game's picture starts to look red / blue: the activity's 3-D hint.</summary>

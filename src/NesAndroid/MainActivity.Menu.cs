@@ -203,6 +203,8 @@ public partial class MainActivity
         _sticky = SectionBand("", null, sticky: true);
         _sticky.Visibility = ViewStates.Gone;
         listFrame.AddView(_sticky, new FrameLayout.LayoutParams(-1, -2, GravityFlags.Top));
+        // a row the D-pad or a pad moves to is scrolled into view below the pinned band, not under it (KeepFocusBelowBand)
+        _panelScroll.ViewTreeObserver!.GlobalFocusChange += (_, e) => { if (e.NewFocus is { } f) _panelScroll.Post(() => KeepFocusBelowBand(f)); };
         panel.AddView(listFrame, new LinearLayout.LayoutParams(-1, 0, 1f) { TopMargin = _mp4 });
 
         _overlay = new MenuOverlay(this, panel) { Visibility = ViewStates.Gone };
@@ -591,6 +593,18 @@ public partial class MainActivity
         if (pin && cur + 1 < _sections.Count && _sticky.Height > 0)
             push = Math.Min(0, _sections[cur + 1].header.Top - _panelScroll.ScrollY - _sticky.Height);
         if (_sticky.TranslationY != push) _sticky.TranslationY = push;
+    }
+
+    /// <summary>While the pinned band shows, a focused row that the list would scroll to the top of the viewport is scrolled
+    /// to sit just below the band instead: the focus moves on under the band, and the next D-pad step still moves it.</summary>
+    void KeepFocusBelowBand(View focus)
+    {
+        if (!_menuOpen || _sticky.Visibility != ViewStates.Visible || _sticky.Height <= 0) return;
+        int top = 0;
+        View? v = focus;
+        while (v != null && v != _panelList) { top += v.Top; v = v.Parent as View; }
+        if (v == null) return; // not a row of the list
+        if (top < _panelScroll.ScrollY + _sticky.Height) _panelScroll.ScrollTo(0, Math.Max(0, top - _sticky.Height));
     }
 
     /// <summary>A section's name for its band: the band's pixel font has no "&amp;", so it is spelt out.</summary>

@@ -13,6 +13,8 @@ public partial class MainActivity
     const string PrefAutoOnClose = "auto_on_close", PrefAutoResume = "auto_resume", PrefAutoMinutes = "auto_minutes";
     static readonly string[] ResumeKeys = ["ask", "always", "never"];
     AlertDialog? _resumeDialog;
+    AlertDialog? _saveCopyDialog; // MainActivity.Patch.cs: the battery save copy offered for a patched game
+    bool _cardboardAfterDialogs;  // a "Play in Cardboard" waits for those dialogs (EnterCardboardWhenDialogsClose)
 
     /// <summary>The auto state settings into the host (start-up).</summary>
     void LoadAutoStatePrefs()
@@ -103,11 +105,29 @@ public partial class MainActivity
             .SetPositiveButton("Resume", (_, _) => LoadAutoState(0))!
             .SetNegativeButton("Start over", (_, _) => { })!
             .Create()!;
-        dlg.DismissEvent += (_, _) => { _resumeDialog = null; if (!IsFinishing) ApplyMenuPause(); };
+        dlg.DismissEvent += (_, _) => { _resumeDialog = null; if (!IsFinishing) ApplyMenuPause(); GameDialogClosed(); };
         _resumeDialog = dlg;
         dlg.Show();
         UiUtil.StyleDialog(this, dlg);
         dlg.GetButton((int)Android.Content.DialogButtonType.Positive)?.RequestFocus(); // OK on the remote resumes
+    }
+
+    /// <summary>
+    /// The library's "Play in Cardboard" for the game just opened: the view is entered once the dialogs its load raised (the resume
+    /// offer, the battery save copy) have all closed, whichever button was chosen, so a viewer never shows one flat. At once when none is up.
+    /// </summary>
+    void EnterCardboardWhenDialogsClose()
+    {
+        if (_resumeDialog == null && _saveCopyDialog == null) { _surface.Post(EnterCardboard); return; }
+        _cardboardAfterDialogs = true;
+    }
+
+    /// <summary>A game dialog closed (its DismissEvent): the pending Cardboard entry goes when none is left.</summary>
+    void GameDialogClosed()
+    {
+        if (!_cardboardAfterDialogs || _resumeDialog != null || _saveCopyDialog != null) return;
+        _cardboardAfterDialogs = false;
+        _surface.Post(EnterCardboard);
     }
 
     /// <summary>

@@ -577,7 +577,7 @@ public partial class LibraryActivity : Activity
     /// <summary>Returns the game to MainActivity (cardboard: to open it in the Cardboard view).</summary>
     void OpenEntry(LibEntry e, bool cardboard)
     {
-        if (e.Patch != null) { OpenPatched(e.Patch); return; }
+        if (e.Patch != null) { OpenPatched(e.Patch, cardboard); return; }
         if (!LibraryStore.CanRead(this, e.Uri))
         {
             new AlertDialog.Builder(this)!.SetTitle("File not accessible")!
@@ -595,7 +595,7 @@ public partial class LibraryActivity : Activity
     }
 
     /// <summary>Returns ROM + patch to MainActivity, or explains why the patched game cannot be opened.</summary>
-    void OpenPatched(PatchRecord p)
+    void OpenPatched(PatchRecord p, bool cardboard = false)
     {
         var why = PatchProblem(p);
         if (why != null)
@@ -607,15 +607,16 @@ public partial class LibraryActivity : Activity
                 .SetNegativeButton("Keep", (_, _) => { })!.Show();
             return;
         }
-        Return(p.Game.Rom, p.RomFile, p.Game.Patch);
+        Return(p.Game.Rom, p.RomFile, p.Game.Patch, cardboard);
     }
 
-    void Return(string romUri, string name, string? patchUri)
+    void Return(string romUri, string name, string? patchUri, bool cardboard = false)
     {
         var i = new Intent();
         i.SetData(Android.Net.Uri.Parse(romUri));
         i.PutExtra(ExtraName, name);
         if (patchUri != null) i.PutExtra(ExtraPatch, patchUri);
+        if (cardboard) i.PutExtra(ExtraCardboard, true);
         SetResult(Result.Ok, i);
         Finish();
     }

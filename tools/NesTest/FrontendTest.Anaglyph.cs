@@ -93,6 +93,31 @@ static partial class FrontendTest
         Check("anaglyph detector: on for a red / blue game before the reset", d.Active);
         d.Reset();
         Check("anaglyph detector: a reset detector is off, and one ordinary frame keeps it off", !d.Active && !d.Feed(normal, w, h));
+
+        // the running game's state the Android host calls (NesCore.Display.AnaglyphGameState): a game's load starts the detector
+        // over, and a game off the list (or a disc) has no Auto entry, so its button and hint stay hidden
+        var st = new AnaglyphGameState();
+        st.Loaded(0x8B9D3E9C);
+        Check("anaglyph state: the US Rad Racer is a listed Detect game", st.Game is { Mode: AnaglyphGameMode.Detect } && st.Detecting(AnaglyphMode.Auto));
+        for (int i = 0; i < 60; i++) st.Feed(true, true);
+        Check("anaglyph state: the detector is on, the picture seen and the Cardboard view splits it", st.Active && st.Seen(AnaglyphMode.Auto) && st.Shown(AnaglyphMode.Auto));
+        st.Loaded(0x12345678);
+        Check("anaglyph state: a new game's load clears the detector that was on", !st.Active && st.Game == null);
+        Check("anaglyph state: an unlisted game shows no 3-D picture, button or hint under Auto",
+            !st.Seen(AnaglyphMode.Auto) && !st.Shown(AnaglyphMode.Auto) && !st.Detecting(AnaglyphMode.Auto));
+        for (int i = 0; i < 60; i++) st.Feed(false, true); // the host does not detect an unlisted game: the picture is not measured
+        Check("anaglyph state: an unlisted game's picture never turns the detector on", !st.Active && !st.Seen(AnaglyphMode.Auto));
+        Check("anaglyph state: On splits any game, listed or not", st.Shown(AnaglyphMode.On) && !st.Seen(AnaglyphMode.On));
+        st.Loaded(0x8B9D3E9C);
+        Check("anaglyph state: the start over holds a listed game's first picture back (not seen before one is fed)", !st.Seen(AnaglyphMode.Auto));
+        st.Loaded(0x654F4E90);
+        Check("anaglyph state: the European Rad Racer is a listed Detect game", st.Game is { Mode: AnaglyphGameMode.Detect });
+        st.Loaded(0xE6A477B2);
+        st.Feed(false, false);
+        Check("anaglyph state: a listed Split game is shown by Auto without a detector", st.Shown(AnaglyphMode.Auto) && !st.Seen(AnaglyphMode.Auto));
+        st.Loaded(null); // a disc, an NSF: no entry
+        st.Feed(false, false);
+        Check("anaglyph state: a disc or an NSF has no entry, so Auto never splits it", st.Game == null && !st.Shown(AnaglyphMode.Auto));
     }
 
     /// <summary>anaglyphprobe: see the class summary.</summary>
