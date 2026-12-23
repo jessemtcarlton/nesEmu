@@ -43,14 +43,15 @@ they are not opened again. The status line shows the scan's progress.
 
 - **Search box** ("Search titles  (Ctrl+F)"). Ctrl+F or F3 jump to it; Esc clears it (Esc with an empty box closes the
   window). Typing while the list has the focus goes on editing the search, and Up at the top of the list returns to it.
-- **System**: the button at the start of the view tabs names the system shown ("▦ All systems ▾", "▦ NES ▾"). Click it (or Ctrl+1) to choose one in the [Systems view](#the-systems-view).
-  It is the only system filter: there is no system drop-down next to the search box. Only systems with games in the folder
+- **System** ("System: All", "System: NES"), between the search box and the region filter and drawn like the drop-downs
+  beside it: click it (or Ctrl+1) to choose the system in the [Systems view](#the-systems-view). It is the only system
+  filter. Only systems with games in the folder
   are offered; a remembered system the folder no longer has games for goes back to All systems.
 - **Region filter** ("All regions") next to the search box, and the **mapper filter** ("All mappers") while the NES is the
   system shown, or the folder holds NES games only (only NES games have mappers; the mapper chosen is kept and applies again
-  when you come back to the NES).
+  when you come back to the NES). The Mapper column shows with the mapper filter.
 - **Views** (the row of tabs): ★ Favourites, Recent, All (with its count), then each category with its count.
-  Ctrl+1 to Ctrl+9 select the first nine views.
+  Ctrl+2 to Ctrl+9 select the first eight views.
 - **Columns**: ★, Title, Version / tags, System, Category, Region, ✓ (verified dump), Mapper, Last played. Click a
   header to sort.
 
@@ -89,10 +90,11 @@ libretro-thumbnails collection on GitHub and are kept in `boxart\` in the data f
 
 ### The Systems view
 
-The system button at the start of the view tabs (Ctrl+1) shows a tile per system that has games in the folder
+The System button (Ctrl+1) shows a tile per system that has games in the folder
 (plugin platforms included), each with BeamRacer's own picture of the machine (no maker's logos), its name, its number of
-games and, when the library holds its firmware, "BIOS ✓" or "BIOS: 2 of 3". The system shown now has the lit (cyan-tinted)
-tile. Choosing a tile filters the list to that system and the button takes its name; **All systems** removes the filter. Keys: arrows or Tab move between tiles (the focused tile has a cyan border), Enter or Space
+games and, when the library holds its firmware, "BIOS ✓" or "BIOS: 2 of 3". **All systems** comes first, the size of the
+others. The system shown now has the lit (cyan-tinted) tile, with a "✓ shown" line. Choosing a tile filters the list to that
+system and the button takes its name; **All systems** removes the filter. Keys: arrows or Tab move between tiles (the focused tile has a cyan border), Enter or Space
 chooses, Esc goes back to the list. **Close game** (File menu, Ctrl+W) opens the library on this view when the folder holds
 games of more than one system.
 

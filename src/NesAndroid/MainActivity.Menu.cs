@@ -126,7 +126,8 @@ public partial class MainActivity
 
         // section tabs (jump to a section; the one in view gets the beam underline and is scrolled into view)
         _panelNav = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
-        _navScroll = new HorizontalScrollView(this) { HorizontalScrollBarEnabled = false };
+        _navScroll = new HorizontalScrollView(this) { HorizontalScrollBarEnabled = false, HorizontalFadingEdgeEnabled = true };
+        _navScroll.SetFadingEdgeLength((int)(24 * _md)); // the strip goes on past the screen: its edges fade
         _navScroll.AddView(_panelNav);
         panel.AddView(_navScroll, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _mp4 });
         var hair = new View(this);
@@ -658,7 +659,7 @@ public partial class MainActivity
         band.AddView(chev, new LinearLayout.LayoutParams(-2, -2));
         if (sticky)
         {
-            chev.Text = "▲";
+            chev.Text = "▴"; // the small triangle, the size of the fold chevrons (▾ ▸)
             band.Click += (_, _) => { if (_stickyFor >= 0 && _stickyFor < _sections.Count) _panelScroll.SmoothScrollTo(0, _sections[_stickyFor].header.Top); };
             return band;
         }

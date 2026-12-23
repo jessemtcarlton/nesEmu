@@ -507,6 +507,10 @@ static partial class Program
         var systemNames = Enum.GetValues<NesCore.Systems.ConsoleSystem>().Select(s => NesCore.Systems.ConsoleSystems.Name(s)).Append("All systems").ToHashSet();
         var systemCombos = AllControls(lib).OfType<ComboBox>().Where(c => c.Items.Cast<object>().Any(i => systemNames.Contains(c.GetItemText(i) ?? ""))).ToList();
         if (systemCombos.Count > 0) { Console.Error.WriteLine("selftest: library: FAIL a system drop-down besides the Systems button"); return 15; }
+        // the System button: in the search bar, between the search box and the region filter
+        var sb = lib.SystemButton;
+        if (sb.Parent is not { } bar || bar.Controls.GetChildIndex(sb) != 1 || bar.Controls[0] is not TextBox || bar.Controls[2] is not ComboBox || !sb.Text.StartsWith("System: ", StringComparison.Ordinal))
+        { Console.Error.WriteLine($"selftest: library: FAIL the System button is not between the search box and Region (\"{sb.Text}\")"); return 15; }
         Console.WriteLine($"selftest: library system filter: \"{lib.SystemsButtonText}\" (no system drop-down)");
         foreach (var q in new[] { "z", "ze", "zel", "zelda" }) { lib.SetSearch(q); Pump(40); }
         lib.SelectView("*all");

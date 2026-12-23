@@ -349,7 +349,7 @@ static partial class Theme
     /// checked (Windows draws a white box and a blue tick). Drawn over Windows' mark after it paints.
     /// </summary>
     /// <summary>A check box mark as <see cref="AttachCheck"/> draws it (for rows of lists with check boxes).</summary>
-    internal static void DrawCheckMark(Graphics g, Rectangle r, bool on, bool enabled, Control dpiOf)
+    internal static void DrawCheckMark(Graphics g, Rectangle r, bool on, bool enabled)
     {
         int s = r.Width;
         var box = new Rectangle(r.X, r.Y, s - 1, s - 1);
@@ -609,7 +609,7 @@ static partial class Theme
 
     /// <summary>A button that can take a row's height: one line of text, no picture, not docked.</summary>
     static bool IsRowButton(Control c) => c is Button { Image: null, Dock: DockStyle.None } b && b.Text is { Length: > 0 } t && !t.Contains('\n')
-        && TextRenderer.MeasureText(t, b.Font).Width + b.LogicalToDeviceUnits(2 * Tok.DesktopPadX) <= Math.Max(b.Width, b.AutoSize ? int.MaxValue : 0);
+        && (b.AutoSize || TextRenderer.MeasureText(t, b.Font).Width <= b.Width); // its text on one line (not wrapped onto two)
 
     /// <summary>
     /// The height of a button in a row with an input: the input's, or more when the text needs it (never cut). An auto-sized
@@ -651,17 +651,35 @@ static partial class Theme
 
     static readonly HashSet<Control> _realign = new();
 
+    /// <summary>The height of a line of a control's text: the font's whole line, tall at the bundled font.</summary>
+    static int LineHeight(Control l) => TextRenderer.MeasureText("Ag", l.Font).Height;
+
     /// <summary>
-    /// Where a label's text line sits in it: an auto-sized label draws its line at the top, and the line (the font's whole
-    /// height, tall at the bundled font) is what text boxes and drop-downs centre. Check boxes centre their text themselves.
+    /// The centre of a label's text line (what the audit compares with the field's centre). A label draws its line at its top
+    /// when it is top-aligned, and also when the line is taller than the label (Windows then puts it at the top, not centred);
+    /// otherwise centred. A check box centres its text itself.
     /// </summary>
-    static int LineTop(Control l) => l is Label { AutoSize: true, TextAlign: ContentAlignment.TopLeft or ContentAlignment.TopCenter or ContentAlignment.TopRight } ? l.Padding.Top : 0;
+    static int LineCentre(Control c)
+    {
+        if (c is not Label l) return c.Top + c.Height / 2;
+        int line = LineHeight(l), inner = l.Height - l.Padding.Vertical;
+        bool top = l.AutoSize || line > inner || l.TextAlign is ContentAlignment.TopLeft or ContentAlignment.TopCenter or ContentAlignment.TopRight;
+        return top ? l.Top + l.Padding.Top + line / 2 : l.Top + l.Padding.Top + inner / 2;
+    }
 
-    static int LineHeight(Control l) => l is Label { AutoSize: true, TextAlign: ContentAlignment.TopLeft or ContentAlignment.TopCenter or ContentAlignment.TopRight }
-        ? TextRenderer.MeasureText("Ag", l.Font).Height : l.Height;
-
-    /// <summary>The centre of a label's text line (what the audit compares with the field's centre).</summary>
-    static int LineCentre(Control l) => l.Top + LineTop(l) + LineHeight(l) / 2;
+    /// <summary>A fixed-size label on a field's line: at least a text line high (so its text is centred, not put at the top),
+    /// centred on the field, its text centred in it.</summary>
+    static void CentreFixedLabel(Label l, Control f)
+    {
+        int h = Math.Max(f.Height, LineHeight(l) + l.Padding.Vertical);
+        l.SetBounds(l.Left, f.Top + (f.Height - h) / 2, l.Width, h);
+        l.TextAlign = l.TextAlign switch
+        {
+            ContentAlignment.TopRight or ContentAlignment.BottomRight or ContentAlignment.MiddleRight => ContentAlignment.MiddleRight,
+            ContentAlignment.TopCenter or ContentAlignment.BottomCenter or ContentAlignment.MiddleCenter => ContentAlignment.MiddleCenter,
+            _ => ContentAlignment.MiddleLeft,
+        };
+    }
 
     /// <summary>A one-line control a label can name.</summary>
     static bool IsField(Control c) => c is ComboBox or UpDownBase or TrackBar or TextBox { Multiline: false } or Button
@@ -701,19 +719,8 @@ static partial class Theme
         foreach (var l in kids.Where(IsLineLabel).ToList())
         {
             if (FieldFor(l, fields) is not { } f) continue;
-            if (l is Label { AutoSize: false } fixedLabel)
-            {
-                // a fixed-size label: the row's box, its text centred in it
-                fixedLabel.SetBounds(l.Left, f.Top, l.Width, f.Height);
-                fixedLabel.TextAlign = fixedLabel.TextAlign switch
-                {
-                    ContentAlignment.TopRight or ContentAlignment.BottomRight => ContentAlignment.MiddleRight,
-                    ContentAlignment.TopCenter or ContentAlignment.BottomCenter => ContentAlignment.MiddleCenter,
-                    ContentAlignment.MiddleRight or ContentAlignment.MiddleCenter => fixedLabel.TextAlign,
-                    _ => ContentAlignment.MiddleLeft,
-                };
-            }
-            else l.Top = f.Top + (f.Height - LineHeight(l)) / 2 - LineTop(l); // its line on the field's, as the field's text is
+            if (l is Label { AutoSize: false } fixedLabel) CentreFixedLabel(fixedLabel, f);
+            else l.Top = f.Top + (f.Height - LineHeight(l)) / 2 - (l is Label ? l.Padding.Top : 0) + (l is Label ? 0 : (LineHeight(l) - l.Height) / 2); // its line on the field's
         }
     }
 
@@ -739,12 +746,15 @@ static partial class Theme
         {
             if (l.Dock != DockStyle.None || l.Text.Contains('\n')) continue;
             var pos = t.GetPositionFromControl(l);
-            if (pos.Row < 0 || kids.FirstOrDefault(k => k != l && IsField(k) && t.GetRowSpan(k) == 1 && t.GetPositionFromControl(k).Row == pos.Row) is not { } f)
-                continue;
-            int w = l.PreferredWidth;
+            // the row's input if it has one (the buttons beside it follow it), else its other one-line control
+            var inRow = kids.Where(k => k != l && IsField(k) && t.GetRowSpan(k) == 1 && t.GetPositionFromControl(k).Row == pos.Row).ToList();
+            if ((inRow.FirstOrDefault(IsInput) ?? inRow.FirstOrDefault()) is not { } f) continue;
+            int w = l.PreferredWidth, h = Math.Max(f.Height, LineHeight(l) + l.Padding.Vertical);
             l.AutoSize = false;
-            l.Size = new Size(w, f.Height);
-            l.Margin = new Padding(l.Margin.Left, f.Margin.Top, l.Margin.Right, f.Margin.Bottom);
+            l.Size = new Size(w, h);
+            int up = (h - f.Height) / 2; // a label taller than its field starts that much higher
+            if (up > f.Margin.Top) f.Margin = new Padding(f.Margin.Left, up, f.Margin.Right, f.Margin.Bottom);
+            l.Margin = new Padding(l.Margin.Left, f.Margin.Top - up, l.Margin.Right, f.Margin.Bottom);
             l.TextAlign = l.TextAlign is ContentAlignment.TopRight or ContentAlignment.MiddleRight or ContentAlignment.BottomRight
                 ? ContentAlignment.MiddleRight : ContentAlignment.MiddleLeft;
             // both at the top of the row: a drop-down asks the table for more height than it draws (its own measure of the font),
@@ -867,7 +877,8 @@ static partial class Theme
                 foreach (var l in kids.Where(IsLineLabel))
                 {
                     int row = t.GetPositionFromControl(l).Row;
-                    if (kids.FirstOrDefault(k => IsField(k) && t.GetPositionFromControl(k).Row == row && t.GetRowSpan(k) == 1) is not { } f) continue;
+                    var inRow = kids.Where(k => k != l && IsField(k) && t.GetPositionFromControl(k).Row == row && t.GetRowSpan(k) == 1).ToList();
+                    if ((inRow.FirstOrDefault(IsInput) ?? inRow.FirstOrDefault()) is not { } f) continue;
                     int lc = LineCentre(l), fc = f.Top + f.Height / 2;
                     if (Math.Abs(lc - fc) > 2)
                         issues.Add($"label {l.Text} {lc - fc:+0;-0} px off the centre of {f.GetType().Name} in its table row (label {l.Top}+{l.Height} margin {l.Margin}, field {f.Top}+{f.Height} margin {f.Margin} anchor {f.Anchor})");

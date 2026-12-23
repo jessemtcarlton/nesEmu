@@ -111,7 +111,7 @@ public static class UiUtil
         b.Typeface = Semi(c);
         b.TextSize = ControlTokens.AndroidTextSp;
         b.SetAllCaps(false);
-        b.SetTextColor(Fg);
+        b.SetTextColor(TextColors(Fg));
         b.Background = Chip(c, Panel);
         b.StateListAnimator = null; // no Material lift shadow: it is drawn as a rounded rectangle under the cut shape
         b.SetMinWidth(0); b.SetMinimumWidth(Target(c));
@@ -122,15 +122,14 @@ public static class UiUtil
     }
 
     /// <summary>
-    /// A filter chip (category, region, system): Semi caps, cyan when chosen. 48 dp of touch target with a slimmer visible
+    /// A filter chip (category, region, system): Semi, cyan when chosen. 48 dp of touch target with a slimmer visible
     /// shape (the background is inset top and bottom), so a row of chips stays compact on a phone.
     /// </summary>
     public static TextView FilterChip(Context c, string text, bool on, Action click)
     {
         var t = Label(c, ControlTokens.AndroidTextSp - 1);
         t.Typeface = Semi(c);
-        t.Text = text.ToUpperInvariant();
-        t.LetterSpacing = 0.04f;
+        t.Text = text; // sentence case, like the buttons beside it
         t.Gravity = Android.Views.GravityFlags.Center;
         t.SetMinHeight(Target(c)); t.SetMinimumHeight(Target(c));
         t.SetPadding(Px(c, ControlTokens.AndroidPadX), Px(c, 4), Px(c, ControlTokens.AndroidPadX), Px(c, 4));
@@ -214,6 +213,11 @@ public static class UiUtil
         return b;
     }
 
+    /// <summary>A control's text colour with the disabled state (TextDisabled, 4.5:1 on the disabled fill).</summary>
+    public static Android.Content.Res.ColorStateList TextColors(Color normal) => new(
+        new[] { new[] { -Android.Resource.Attribute.StateEnabled }, Array.Empty<int>() },
+        new[] { Col(ControlTokens.TextDisabled).ToArgb(), normal.ToArgb() });
+
     /// <summary>Marks a button (or chip) as the selected one of a group: cyan fill, dark text; or back to normal.</summary>
     public static void Select(Context c, TextView v, bool on)
     {
@@ -231,10 +235,13 @@ public static class UiUtil
         // a control's outline: Edge (3:1 on the background and panels: WCAG 1.4.11); Rim was too faint to show where a button is
         uint rim = transparent || !outline ? 0u : (fill.ToArgb() == Panel.ToArgb() ? ControlTokens.Edge : 0u);
         var s = new StateListDrawable();
+        // disabled first (a state list takes the first match): the disabled fill and outline, the same for every control
+        s.AddState(new[] { -Android.Resource.Attribute.StateEnabled },
+            new CutDrawable(transparent ? 0u : ControlTokens.FillDisabled, transparent || !outline ? 0u : ControlTokens.EdgeDisabled, d, cut));
         uint focusFill = (uint)(transparent ? Panel.ToArgb() : idle);
         s.AddState(new[] { Android.Resource.Attribute.StateFocused }, Focused(new CutDrawable(focusFill, Theme.Cyan, 2.5f * d, cut), focusFill, false, d, cut));
         s.AddState(new[] { Android.Resource.Attribute.StatePressed },
-            new CutDrawable(Lighter(transparent ? (uint)Panel.ToArgb() : (uint)idle), Theme.Rim, d, cut));
+            new CutDrawable(Lighter(transparent ? (uint)Panel.ToArgb() : (uint)idle), ControlTokens.Edge, d, cut));
         s.AddState(Array.Empty<int>(), new CutDrawable((uint)idle, rim, d, cut));
         return s;
     }

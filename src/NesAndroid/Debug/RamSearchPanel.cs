@@ -101,7 +101,7 @@ public sealed class RamSearchPanel : DebugPanel
 
         _size = new Spinner(c);
         UiUtil.StyleSpinner(c, _size); // the control tokens (NesCore.Branding.ControlTokens)
-        _size.Adapter = new ArrayAdapter<string>(c, Android.Resource.Layout.SimpleSpinnerItem, Sizes.Select(s => s.Label).ToArray());
+        _size.Adapter = new DropAdapter(c, Sizes.Select(s => s.Label).ToArray());
         _signed = Check("Signed"); _bcd = Check("BCD"); _hex = Check("Hex"); _prg = Check("PRG-RAM");
         var row3 = new LinearLayout(c) { Orientation = Android.Widget.Orientation.Horizontal };
         row3.AddView(_size, new LinearLayout.LayoutParams(0, -2, 1.2f));
@@ -160,7 +160,7 @@ public sealed class RamSearchPanel : DebugPanel
         _kindsBuilt = true; _kindsFirst = first;
         var list = first ? FirstKinds : NextKinds;
         var cur = _kind.SelectedItem?.ToString();
-        _kind.Adapter = new ArrayAdapter<string>(_ctx, Android.Resource.Layout.SimpleSpinnerItem, list.Select(k => k.Label).ToArray());
+        _kind.Adapter = new DropAdapter(_ctx, list.Select(k => k.Label).ToArray());
         int idx = cur == null ? -1 : Array.FindIndex(list, k => k.Label == cur);
         _kind.SetSelection(idx >= 0 ? idx : 0);
     }

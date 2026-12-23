@@ -438,7 +438,7 @@ static partial class Theme
         {
             // the row's check box in the theme (Edge box on the fill, Cyan with a Void tick when ticked), where Windows puts its own
             int bs = lv.LogicalToDeviceUnits(13), bx = e.Bounds.Left + lv.LogicalToDeviceUnits(3), by = e.Bounds.Top + (e.Bounds.Height - bs) / 2;
-            DrawCheckMark(g, new Rectangle(bx, by, bs, bs), e.Item.Checked, lv.Enabled, lv);
+            DrawCheckMark(g, new Rectangle(bx, by, bs, bs), e.Item.Checked, lv.Enabled);
             pad = lv.LogicalToDeviceUnits(3) + bs + lv.LogicalToDeviceUnits(6);
         }
         if (e.ColumnIndex == 0 && lv.SmallImageList is { } icons)

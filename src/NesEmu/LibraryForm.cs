@@ -8,7 +8,7 @@ namespace NesEmu;
 /// <summary>
 /// Game library browser (File > Library..., Ctrl+Shift+O): the configured folder's index.csv (or a scan of it), with instant search,
 /// system / category / region / mapper filters, favourites and play history, and a screenshot preview. Keyboard: type to search, Up/Down
-/// move the selection while typing, Enter plays, Ctrl+D favourite, Ctrl+1..9 views, Esc clears the search / closes. The Systems view
+/// move the selection while typing, Enter plays, Ctrl+D favourite, Ctrl+1 the Systems view, Ctrl+2..9 views, Esc clears the search / closes. The Systems view
 /// (LibraryForm.Systems.cs) shows a tile per system.
 /// </summary>
 public sealed partial class LibraryForm : Form
@@ -611,7 +611,8 @@ public sealed partial class LibraryForm : Form
         {
             var ids = _views.Items.OfType<ToolStripButton>().Select(b => (string)b.Tag!).ToList();
             int n = (keyData & Keys.KeyCode) - Keys.D1;
-            if (n < ids.Count) SelectView(ids[n]);
+            if (n == 0) ShowSystems(); // Ctrl+1: the System button's tiles; Ctrl+2 to Ctrl+9 the views
+            else if (n - 1 < ids.Count) SelectView(ids[n - 1]);
             return true;
         }
         return base.ProcessCmdKey(ref msg, keyData);

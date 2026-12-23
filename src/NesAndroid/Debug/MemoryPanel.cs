@@ -30,7 +30,7 @@ public sealed class MemoryPanel : DebugPanel
         top.SetPadding((int)(4 * d), (int)(4 * d), (int)(4 * d), (int)(4 * d));
         _spin = new Spinner(c);
         UiUtil.StyleSpinner(c, _spin); // the control tokens (NesCore.Branding.ControlTokens)
-        _spin.Adapter = new ArrayAdapter<string>(c, Android.Resource.Layout.SimpleSpinnerItem, Names);
+        _spin.Adapter = new DropAdapter(c, Names.ToArray());
         _goto = new EditText(c) { Text = "0000", Typeface = Typeface.Monospace };
         UiUtil.StyleInput(c, _goto, mono: true); // the control tokens (NesCore.Branding.ControlTokens)
         _goto.SetTextColor(UiUtil.Fg);

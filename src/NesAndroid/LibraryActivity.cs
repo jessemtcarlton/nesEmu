@@ -106,8 +106,7 @@ public partial class LibraryActivity : Activity
         bar.SetPadding(0, p8, 0, p8);
         var open = _openBtn = UiUtil.Btn(this, "Open ROM…");
         open.Click += (_, _) => { var i = new Intent(); i.PutExtra(ExtraPick, true); SetResult(Result.Ok, i); Finish(); };
-        var add = UiUtil.Btn(this, "+ Add folder…");
-        UiUtil.Select(this, add, true); // the main way in: cyan
+        var add = UiUtil.PrimaryBtn(this, "+ Add folder…"); // the main way in: the beam gradient (cyan means chosen)
         add.Click += (_, _) => AddFolder();
         var close = UiUtil.Btn(this, "Close");
         close.Click += (_, _) => Finish();
@@ -119,7 +118,7 @@ public partial class LibraryActivity : Activity
         bar.AddView(close);
         // one line of buttons of one height: on a narrow screen the bar scrolls sideways instead of wrapping its last button
         foreach (var b in new[] { open, add, _artBtn, close }) b.SetSingleLine(true);
-        var barScroll = new HorizontalScrollView(this) { HorizontalScrollBarEnabled = false };
+        var barScroll = Scroller();
         barScroll.AddView(bar);
         root.AddView(barScroll);
 
@@ -138,6 +137,9 @@ public partial class LibraryActivity : Activity
         searchRow.SetGravity(GravityFlags.CenterVertical);
         searchRow.AddView(_search, UiUtil.RowParams(this, 1f));
         _sortBtn = UiUtil.Btn(this, "");
+        // as wide as its longest text, so the search box beside it keeps its width when the order changes
+        _sortBtn.SetMinWidth((int)Math.Ceiling(new[] { "Order: recent", "Order: most played", "Order: A–Z" }.Max(t => _sortBtn.Paint!.MeasureText(t)))
+            + _sortBtn.PaddingLeft + _sortBtn.PaddingRight);
         _sortBtn.Click += (_, _) => { _sort = (ShelfSort)(((int)_sort + 1) % 3); UpdateSortButton(); Rebuild(); };
         UpdateSortButton();
         searchRow.AddView(_sortBtn, UiUtil.RowParams(this, last: true));
@@ -149,7 +151,7 @@ public partial class LibraryActivity : Activity
         _regionRow = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
         foreach (var row in new[] { _catRow, _regionRow })
         {
-            var hs = new HorizontalScrollView(this) { HorizontalScrollBarEnabled = false };
+            var hs = Scroller();
             hs.AddView(row);
             chips.AddView(hs, new LinearLayout.LayoutParams(-1, -2) { BottomMargin = p8 / 2 });
         }
@@ -159,11 +161,12 @@ public partial class LibraryActivity : Activity
         // system chips: the library's one system filter (a chip per system with games, and All), for indexed and scanned folders
         // alike. The tile grid (LibraryActivity.Systems.cs) is only where Close game lands; it is not a second filter in the bar.
         _systemRow = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
-        var sysScroll = new HorizontalScrollView(this) { HorizontalScrollBarEnabled = false };
+        var sysScroll = Scroller();
         sysScroll.AddView(_systemRow);
         _systems = sysScroll;
         _systems.Visibility = ViewStates.Gone;
-        root.AddView(sysScroll, new LinearLayout.LayoutParams(-1, -2) { BottomMargin = p8 / 2 });
+        // the system row first, above the category and region chips: the widest choice before the narrower ones
+        root.AddView(sysScroll, root.IndexOfChild(chips), new LinearLayout.LayoutParams(-1, -2) { BottomMargin = p8 / 2 });
 
         _empty = UiUtil.Label(this, 14);
         _empty.SetTextColor(UiUtil.Dim);
@@ -341,6 +344,14 @@ public partial class LibraryActivity : Activity
     // ------------------------------------------------------------ chips (category / region)
     TextView Chip(string text, bool on, Action click) => UiUtil.FilterChip(this, text, on, click);
 
+    /// <summary>A sideways-scrolling row with faded edges (24 dp), so a row that goes on past the screen shows that it does.</summary>
+    HorizontalScrollView Scroller()
+    {
+        var hs = new HorizontalScrollView(this) { HorizontalScrollBarEnabled = false, HorizontalFadingEdgeEnabled = true };
+        hs.SetFadingEdgeLength(UiUtil.Px(this, 24));
+        return hs;
+    }
+
     /// <summary>The console a library entry is for: its library entry's (indexed and scanned folders read it from the file, zips
     /// included), else by its file name (a recent zip opened from outside the folders counts as NES).</summary>
     static ConsoleSystem SystemOf(LibEntry e) => e.Rom?.System ?? e.RanAs ?? RomFiles.SystemOfName(e.Name) ?? ConsoleSystem.Nes;
@@ -372,7 +383,7 @@ public partial class LibraryActivity : Activity
             foreach (var g in f.Games) counts[g.Rom!.Category] = counts.GetValueOrDefault(g.Rom.Category) + 1;
         var cats = RomIndex.KnownCategories.Where(counts.ContainsKey).Concat(counts.Keys.Except(RomIndex.KnownCategories).OrderBy(c => c)).ToList();
         if (_category.Length > 0 && !cats.Contains(_category)) _category = "";
-        _catRow.AddView(Chip("All " + counts.Values.Sum(), _category.Length == 0, () => { _category = ""; BuildChips(); Rebuild(); }));
+        _catRow.AddView(Chip("All categories " + counts.Values.Sum(), _category.Length == 0, () => { _category = ""; BuildChips(); Rebuild(); }));
         foreach (var c in cats)
         {
             string cat = c;
