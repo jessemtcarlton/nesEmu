@@ -40,6 +40,21 @@ public readonly record struct RomProbe(ConsoleSystem? System, int Mapper)
         }
     }
 
+    /// <summary>The bytes whose header names a music rip's chips: a VGZ's header is inside its gzip, so its first 256 bytes are
+    /// inflated from the head (the rest of the file is not read); the raw bytes when they do not inflate, or for any other file.</summary>
+    static ReadOnlySpan<byte> VgmHead(string fileName, ReadOnlySpan<byte> head)
+    {
+        if (!fileName.EndsWith(".vgz", StringComparison.OrdinalIgnoreCase) || head.Length < 2 || head[0] != 0x1F || head[1] != 0x8B) return head;
+        try
+        {
+            using var z = new GZipStream(new MemoryStream(head.ToArray()), CompressionMode.Decompress);
+            var buf = new byte[0x100];
+            return buf.AsSpan(0, z.ReadAtLeast(buf, buf.Length, false));
+        }
+        catch (InvalidDataException) { return head; } // a damaged gzip: the name decides
+        catch (IOException) { return head; }
+    }
+
     /// <summary>When the content cannot be read: a loose file by its extension (the NES loader reads odd-named images by content),
     /// a zip is not listed.</summary>
     static RomProbe ByName(string name) =>
@@ -69,11 +84,11 @@ public readonly record struct RomProbe(ConsoleSystem? System, int Mapper)
             n += s.ReadAtLeast(head.AsSpan(n), head.Length - n, false);
             // music: a rip under the console its header names (a VGM's chips), a playlist of music under "Music"
             if (Music.MusicFormats.IsMusicName(fileName))
-                return new(Music.MusicFormats.SystemOfContent(fileName, head.AsSpan(0, n)) ?? ConsoleSystem.Music, -1);
+                return new(Music.MusicFormats.SystemOfContent(fileName, VgmHead(fileName, head.AsSpan(0, n))) ?? ConsoleSystem.Music, -1);
             if (fileName.EndsWith(".m3u", StringComparison.OrdinalIgnoreCase))
             {
                 if (size > Music.MusicLimits.MaxPlaylistBytes) return NotAGame;
-                var all = new byte[Music.MusicLimits.MaxPlaylistBytes];
+                var all = new byte[Math.Max(size, n)]; // the list's own size (checked above to be at most the playlist cap), not the cap: probing a library probes many
                 head.AsSpan(0, n).CopyTo(all);
                 int got = n + s.ReadAtLeast(all.AsSpan(n), all.Length - n, false);
                 return Music.MusicPlaylist.IsMusicText(Music.MusicPlaylist.Decode(all[..got])) ? new(ConsoleSystem.Music, -1) : NotAGame;

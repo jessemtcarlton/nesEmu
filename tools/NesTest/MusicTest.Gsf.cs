@@ -47,6 +47,50 @@ static partial class MusicTest
         return ~crc;
     }
 
+    /// <summary>A PSF with no program, only its tags (the libraries of a fan-out are tiny).</summary>
+    static byte[] TagOnlyPsf(string tags)
+    {
+        var o = new List<byte>("PSF"u8.ToArray()) { 0x22 };
+        o.AddRange(BitConverter.GetBytes(0u)); o.AddRange(BitConverter.GetBytes(0u)); o.AddRange(BitConverter.GetBytes(0u));
+        o.AddRange("[TAG]"u8.ToArray());
+        o.AddRange(Encoding.UTF8.GetBytes(tags));
+        return [.. o];
+    }
+
+    /// <summary>The hostile fan-out: a file names _lib..._lib9, each library names nine more, four levels deep (7380 libraries of a
+    /// few hundred bytes). The depth limit alone allowed all of them (about 7380 reads of up to 32 MB each in the old code); the
+    /// file is refused once it has loaded 16, and quickly.</summary>
+    static void GsfFanOut(string dir)
+    {
+        // the libraries sit beside the file that names them (a name is resolved in the folder of the file that names it)
+        string tree = dir;
+        string Name(int level, int k) => $"f{level}_{k}.gsflib";
+        string Names(int level, int first)
+        {
+            var sb = new StringBuilder();
+            for (int j = 0; j < 9; j++) sb.Append(j == 0 ? "_lib=" : $"_lib{j + 1}=").Append(Name(level, first + j)).Append('\n');
+            return sb.ToString();
+        }
+        int files = 0;
+        for (int level = 1; level <= 4; level++)
+        {
+            int count = (int)Math.Pow(9, level);
+            for (int k = 0; k < count; k++)
+            {
+                string tags = level < 4 ? Names(level + 1, k * 9) : "title=leaf\n";
+                File.WriteAllBytes(Path.Combine(tree, Name(level, k)), TagOnlyPsf(tags));
+                files++;
+            }
+        }
+        File.WriteAllBytes(Path.Combine(dir, "fan.minigsf"), TestPsf(0x08000100, [0], Names(1, 0)));
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        string msg = "";
+        try { MusicEngines.Open(Path.Combine(dir, "fan.minigsf")); } catch (InvalidDataException ex) { msg = ex.Message; }
+        double secs = sw.Elapsed.TotalSeconds;
+        Check("GSF: a fan-out of libraries refused after 16 loads", msg.Contains("loads more than 16 libraries", StringComparison.Ordinal) && secs < 20,
+            $"({files} libraries; {msg}; {secs:0.00} s)");
+    }
+
     static void GsfChecks()
     {
         string dir = Path.Combine(_dir, "gsf");
@@ -78,8 +122,24 @@ static partial class MusicTest
         Check("GSF: _lib outside the folder refused", Refused("up.minigsf", TestPsf(0x08000100, [0], "_lib=../test.gsflib\n")));
         Check("GSF: rooted _lib refused", Refused("rooted.minigsf", TestPsf(0x08000100, [0], "_lib=C:\\Windows\\win.ini\n")));
         Check("GSF: network _lib refused", Refused("unc.minigsf", TestPsf(0x08000100, [0], "_lib=\\\\server\\share\\x.gsflib\n")));
-        Check("GSF: _lib of another type refused", Refused("type.minigsf", TestPsf(0x08000100, [0], "_lib=one.txt\n")));
+        // a valid PSF named .txt: refused for its name alone (without the rule it would load)
+        Put("one.txt", TestPsf(0x08000000, TestGbaRom(1792), ""));
+        Put("type.minigsf", TestPsf(0x08000100, [0], "_lib=one.txt\n"));
+        string typeMsg = "";
+        try { MusicEngines.Open(Path.Combine(dir, "type.minigsf")); } catch (InvalidDataException ex) { typeMsg = ex.Message; }
+        Check("GSF: _lib of another type refused", typeMsg.Contains("not a music file", StringComparison.Ordinal), $"({typeMsg})");
         Check("GSF: missing _lib refused", Refused("missing.minigsf", TestPsf(0x08000100, [0], "_lib=none.gsflib\n")));
+        // a library is loaded once; a fan-out of 9 names at each of 4 levels is 7380 libraries: at most 16 are loaded, and it is quick
+        Check("GSF: a library named twice refused", Refused("twice.minigsf", TestPsf(0x08000100, [0], "_lib=test.gsflib\n_lib2=test.gsflib\n")));
+        GsfFanOut(dir);
+        // libraries read and inflated together stay within 64 MB: three 31 MB programs (they compress to a few KB) are refused
+        Put("big1.gsflib", TestPsf(0x08000000, new byte[31 << 20], ""));
+        Put("big2.gsflib", TestPsf(0x08000000, new byte[31 << 20], ""));
+        Put("big3.gsflib", TestPsf(0x08000000, new byte[31 << 20], ""));
+        Put("big.minigsf", TestPsf(0x08000100, [0], "_lib=big1.gsflib\n_lib2=big2.gsflib\n_lib3=big3.gsflib\n"));
+        string bigMsg = "";
+        try { MusicEngines.Open(Path.Combine(dir, "big.minigsf")); } catch (InvalidDataException ex) { bigMsg = ex.Message; }
+        Check("GSF: libraries together past 64 MB refused", bigMsg.Contains("64 MB together", StringComparison.Ordinal), $"({bigMsg})");
         Check("GSF: a _lib naming itself refused (depth limit)", Refused("self.gsflib", TestPsf(0x08000100, [0], "_lib=self.gsflib\n")));
         var bad = TestPsf(0x08000000, TestGbaRom(1792), ""); bad[20] ^= 0xFF;
         Check("GSF: CRC mismatch refused", Refused("crc.gsf", bad));

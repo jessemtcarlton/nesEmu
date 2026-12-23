@@ -60,6 +60,13 @@ public sealed class VgmEngine : MusicEngine
         public int Pos, Left;
         public bool Loop, Running;
         public double Acc;
+
+        /// <summary>A stream as the 90h command makes it: the chip, port and register, nothing running.</summary>
+        public void Reset(int chip, int port, int reg)
+        {
+            Chip = chip; Port = port; Reg = reg;
+            StepSize = 1; StepBase = 0; Frequency = 0; Pos = 0; Left = 0; Loop = false; Running = false; Acc = 0;
+        }
     }
 
     public VgmEngine(byte[] file)
@@ -75,15 +82,23 @@ public sealed class VgmEngine : MusicEngine
         if (start < 0x40 || start >= _end) throw new InvalidDataException("The VGM data offset points outside the file.");
         _start = (int)start;
         uint Clock(int at) => at + 4 <= _start ? U32(at) : 0;
-        _snClock = Clock(0x0C) & 0x3FFFFFFF;
-        _opllClock = Clock(0x10) & 0x3FFFFFFF;
-        _opn2Clock = version >= 0x110 ? Clock(0x2C) & 0x3FFFFFFF : 0; // before 1.10 the YM2413's clock stood for the FM chips: those logs are played as Sega 8-bit ones
-        _ayClock = Clock(0x74) & 0x3FFFFFFF;
-        _gbClock = Clock(0x80) & 0x3FFFFFFF;
-        _nesClock = Clock(0x84) & 0x3FFFFFFF;
-        _sccClock = Clock(0x9C) & 0x3FFFFFFF;
-        _hucClock = Clock(0xA4) & 0x3FFFFFFF;
-        _pokeyClock = Clock(0xB0) & 0x3FFFFFFF;
+        // a chip's clock in the header, refused above the most its chip is built to run at (MaxClocks): a log that asks for more
+        // would cost the emulation a loop of steps per sample, not a different pitch
+        uint Chip(int at, string name, uint max)
+        {
+            uint hz = Clock(at) & 0x3FFFFFFF;
+            if (hz > max) throw new InvalidDataException($"The VGM's {name} clock is {hz:N0} Hz; the chip runs at up to {max:N0} Hz.");
+            return hz;
+        }
+        _snClock = Chip(0x0C, "SN76489", MaxClocks.Sn);
+        _opllClock = Chip(0x10, "YM2413", MaxClocks.Opll);
+        _opn2Clock = version >= 0x110 ? Chip(0x2C, "YM2612", MaxClocks.Opn2) : 0; // before 1.10 the YM2413's clock stood for the FM chips: those logs are played as Sega 8-bit ones
+        _ayClock = Chip(0x74, "AY-3-8910", MaxClocks.Ay);
+        _gbClock = Chip(0x80, "Game Boy APU", MaxClocks.Gb);
+        _nesClock = Chip(0x84, "NES APU", MaxClocks.Nes);
+        _sccClock = Chip(0x9C, "K051649", MaxClocks.Scc);
+        _hucClock = Chip(0xA4, "HuC6280", MaxClocks.Huc);
+        _pokeyClock = Chip(0xB0, "POKEY", MaxClocks.Pokey);
         _ggStereo = (Clock(0x28) >> 24 & 0x04) == 0; // SN76489 flags bit 2 clear: Game Gear stereo used
         _total = U32(0x18);
         long loopOff = U32(0x1C);
@@ -111,6 +126,22 @@ public sealed class VgmEngine : MusicEngine
         var skipped = new List<string>();
         foreach (var (at, name) in Unsupported) if (Clock(at) != 0) skipped.Add(name);
         Tags.Chips = string.Join(" + ", chips) + (skipped.Count > 0 ? " (not played: " + string.Join(", ", skipped) + ")" : "");
+    }
+
+    /// <summary>The most clock each chip is refused above: about twice the highest clock the chip is sold for (the NTSC / PAL
+    /// rates from the chips' public data sheets as commonly quoted, rounded; not re-checked against the sheets for this change).
+    /// The chips run one step per clock per sample, so a log's header sets the work per sample.</summary>
+    static class MaxClocks
+    {
+        public const uint Sn = 8_000_000;      // SN76489 / Sega PSG: 3.58 MHz NTSC, 4 MHz Game Gear
+        public const uint Opn2 = 16_000_000;   // YM2612: 7.67 MHz NTSC, 7.6 MHz PAL
+        public const uint Opll = 8_000_000;    // YM2413: 3.58 MHz
+        public const uint Ay = 4_000_000;      // AY-3-8910: 1.79 to 2 MHz
+        public const uint Gb = 8_388_608;      // Game Boy: 4.19 MHz
+        public const uint Nes = 4_000_000;     // 2A03 APU: 1.79 MHz NTSC, 1.66 MHz PAL
+        public const uint Scc = 8_000_000;     // K051649: 1.79 MHz (half the MSX clock as the logs give it), 3.58 MHz at the most
+        public const uint Huc = 14_318_180;    // HuC6280: 7.16 MHz
+        public const uint Pokey = 4_000_000;   // POKEY: 1.79 MHz NTSC, 1.77 MHz PAL
     }
 
     static readonly (int At, string Name)[] Unsupported =
@@ -278,8 +309,10 @@ public sealed class VgmEngine : MusicEngine
                 _pos += 5; return;
             case >= 0x70 and <= 0x7F: _wait = (op & 0x0F) + 1; _pos++; return;
             case >= 0x80 and <= 0x8F:
-                if (_opn2 != null && _pcmPos < _pcm.Count) { _opn2.WriteAddress(0, 0x2A); _opn2.WriteData(0, _pcm[_pcmPos]); }
-                _pcmPos++;
+                // a seek may set any 32-bit position: the read is checked both ways, and the step stops at the top instead of wrapping
+                // to a negative index (E0 FF FF FF 7F then two 80h would read _pcm[int.MinValue])
+                if (_opn2 != null && (uint)_pcmPos < (uint)_pcm.Count) { _opn2.WriteAddress(0, 0x2A); _opn2.WriteData(0, _pcm[_pcmPos]); }
+                if (_pcmPos < int.MaxValue) _pcmPos++;
                 _wait = op & 0x0F; _pos++; return;
             case >= 0x90 and <= 0x95: StreamCommand(op); return;
         }
@@ -321,7 +354,7 @@ public sealed class VgmEngine : MusicEngine
         if (type == 0x00 && _pcm.Count + size <= MusicLimits.MaxInflatedBytes && _loopsDone == 0)
         {
             _blocks.Add((_pcm.Count, (int)size));
-            _pcm.AddRange(_d.AsSpan(data, (int)size).ToArray());
+            foreach (byte b in _d.AsSpan(data, (int)size)) _pcm.Add(b); // no copy of the block: the list keeps its capacity across starts
         }
         _pos = (int)(data + size);
     }
@@ -334,7 +367,7 @@ public sealed class VgmEngine : MusicEngine
         var s = id == 0xFF ? null : _streams[id];
         switch (op)
         {
-            case 0x90: _streams[id] = new Stream { Chip = B(2) & 0x7F, Port = B(3), Reg = B(4) }; break;
+            case 0x90: (_streams[id] ??= new Stream()).Reset(B(2) & 0x7F, B(3), B(4)); break; // reused: a log may set up a stream many times
             case 0x91: if (s != null) { s.StepSize = Math.Max((int)B(3), 1); s.StepBase = B(4); } break;
             case 0x92: if (s != null) s.Frequency = BitConverter.ToUInt32(_d, _pos + 2); break;
             case 0x93:

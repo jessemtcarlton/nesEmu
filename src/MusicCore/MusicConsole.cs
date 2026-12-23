@@ -114,6 +114,7 @@ public sealed class MusicConsole : ICartridgeCore
         _carry -= n;
         var span = _frame.AsSpan(0, n * 2);
         Player.Render(span);
+        Player.PrefetchNext(); // the next file opens on a worker, not at the switch under the emulation lock
         if (_specDepth > 0) return true;
         lock (_ringLock)
         {

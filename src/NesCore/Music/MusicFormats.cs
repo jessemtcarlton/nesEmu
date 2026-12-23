@@ -20,6 +20,10 @@ public static class MusicLimits
     public const int MaxTrackMs = 2 * 3600 * 1000;
     /// <summary>Most library levels a PSF file may chain through _lib tags.</summary>
     public const int MaxLibDepth = 4;
+    /// <summary>Most libraries one open may load (a fan-out of _lib2..._lib9 at every level would be 7380 reads), and the bytes it
+    /// may read and inflate for them: a library's file size, then its inflated program (64 MB together).</summary>
+    public const int MaxLibLoads = 16;
+    public const long MaxLibBytes = 64L << 20;
 }
 
 /// <summary>The music rip formats the player opens, their file names and the console each one is music of.</summary>
@@ -112,6 +116,7 @@ public static class MusicFormats
 
     /// <summary>Whether track numbers of a format are 1-based in a NEZplug extended playlist line: only NSF's decimal numbers
     /// (NEZplug's in_nez.txt: "NSF playlist only has 1-based songno for historical reason"; "$" hex numbers are 0-based for every
-    /// format). Other players disagree for GBS (some count from 1; unverified which rips expect that).</summary>
+    /// format). Other players count GBS (and every format) from 1: Game_Music_Emu and foo_gep, per zumi.neocities.org "GBS tagging"
+    /// and the hydrogenaudio and HCS forum threads. Published rips exist both ways (unverified which); BeamRacer follows the NEZplug document.</summary>
     public static bool OneBasedInPlaylists(string code) => code == "NSF";
 }

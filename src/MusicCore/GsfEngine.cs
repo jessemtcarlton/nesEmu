@@ -29,6 +29,10 @@ public sealed class GsfEngine : MusicEngine
     readonly int _lengthMs = -1, _fadeMs = -1;
     Gba? _gba;
     readonly float[] _buf = new float[8192];
+    // the libraries one open loads: a count, the bytes read and inflated, and the names loaded (each once); only the constructor uses them
+    int _libLoads;
+    long _libBytes;
+    readonly HashSet<string> _libSeen = new(StringComparer.OrdinalIgnoreCase);
 
     public GsfEngine(byte[] d, string path)
     {
@@ -72,6 +76,7 @@ public sealed class GsfEngine : MusicEngine
             var prog = d.AsSpan((int)progAt, (int)size);
             if (Crc32(prog) != crc) throw new InvalidDataException($"{Path.GetFileName(path)}'s program fails its CRC check.");
             var data = Inflate(prog.ToArray());
+            if (depth > 0) Charge(data.Length);
             if (data.Length >= 12)
             {
                 uint e = BitConverter.ToUInt32(data, 0), offset = BitConverter.ToUInt32(data, 4);
@@ -88,11 +93,25 @@ public sealed class GsfEngine : MusicEngine
             if (fileTags.TryGetValue("_lib" + n.ToString(CultureInfo.InvariantCulture), out var more)) LoadLib(dir, more, depth, rom, ref entry, ref entrySet);
     }
 
+    /// <summary>Loads one library. Its name is resolved and typed like a playlist's file; a name already loaded in this open is
+    /// refused (a library is loaded once), and the loads and the bytes read or inflated stay within <see cref="MusicLimits"/>:
+    /// the fan-out of _lib names at every level is bounded, not only its depth.</summary>
     void LoadLib(string dir, string name, int depth, MemoryStream rom, ref uint entry, ref bool entrySet)
     {
         if (depth + 1 > MusicLimits.MaxLibDepth) throw new InvalidDataException("The GSF's libraries are nested too deep.");
         string full = MusicPlaylist.ResolveFile(dir, name.Trim(), LibExtensions);
+        if (!_libSeen.Add(full)) throw new InvalidDataException($"The GSF names {name} more than once; a library is loaded once.");
+        if (_libLoads + 1 > MusicLimits.MaxLibLoads) throw new InvalidDataException($"The GSF loads more than {MusicLimits.MaxLibLoads} libraries (it stopped at {name}).");
+        _libLoads++;
+        Charge(new FileInfo(full).Length);
         Load(MusicPlaylist.ReadMusicFile(full), full, depth + 1, rom, ref entry, ref entrySet, null);
+    }
+
+    /// <summary>Counts bytes read or inflated for the libraries; refused past <see cref="MusicLimits.MaxLibBytes"/>.</summary>
+    void Charge(long bytes)
+    {
+        _libBytes += bytes;
+        if (_libBytes > MusicLimits.MaxLibBytes) throw new InvalidDataException($"The GSF's libraries are larger than {MusicLimits.MaxLibBytes >> 20} MB together.");
     }
 
     static Dictionary<string, string> ReadTags(byte[] d, int at, Dictionary<string, string>? into)
@@ -138,14 +157,25 @@ public sealed class GsfEngine : MusicEngine
         catch (IOException e) { throw new InvalidDataException("The GSF program is damaged: " + e.Message, e); }
     }
 
+    // table-driven: a library budget of 64 MB is checked bit by bit otherwise (about 8 times slower)
+    static readonly uint[] CrcTable = MakeCrcTable();
+
+    static uint[] MakeCrcTable()
+    {
+        var t = new uint[256];
+        for (uint n = 0; n < 256; n++)
+        {
+            uint c = n;
+            for (int k = 0; k < 8; k++) c = (c & 1) != 0 ? 0xEDB88320 ^ (c >> 1) : c >> 1;
+            t[n] = c;
+        }
+        return t;
+    }
+
     static uint Crc32(ReadOnlySpan<byte> data)
     {
         uint crc = 0xFFFFFFFF;
-        foreach (byte b in data)
-        {
-            crc ^= b;
-            for (int k = 0; k < 8; k++) crc = (crc >> 1) ^ (0xEDB88320 & (uint)-(int)(crc & 1));
-        }
+        foreach (byte b in data) crc = CrcTable[(crc ^ b) & 0xFF] ^ (crc >> 8);
         return ~crc;
     }
 

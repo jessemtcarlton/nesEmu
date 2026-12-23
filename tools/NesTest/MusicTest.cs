@@ -60,6 +60,7 @@ static partial class MusicTest
             Playlists();
             PathRules();
             NsfPlaylists();
+            PlayerChecks();
             Formats();
             Hostile();
         }
@@ -153,6 +154,72 @@ static partial class MusicTest
         Check("too many entries refused", manyRefused);
         bool outsideRefused; try { MusicPlaylist.RelativeName(dir, Path.Combine(_dir, "outside.nsf")); outsideRefused = false; } catch (InvalidDataException) { outsideRefused = true; }
         Check("saving refuses a file outside the list's folder", outsideRefused && MusicPlaylist.RelativeName(dir, Path.Combine(dir, "sub", "deep.gbs")) == "sub/deep.gbs");
+        LinkRules(dir);
+    }
+
+    /// <summary>A junction (mklink /J: no privilege needed) sends a name to another folder, so every folder on the way is checked,
+    /// not only the last part; a file symbolic link needs the privilege and is skipped without it. The links are removed after
+    /// (rmdir without /S removes a junction and not what it points at).</summary>
+    static void LinkRules(string dir)
+    {
+        string real = Path.Combine(dir, "real");
+        Directory.CreateDirectory(real);
+        File.WriteAllBytes(Path.Combine(real, "x.nsf"), [1]);
+        File.WriteAllBytes(Path.Combine(real, "y.gsflib"), [1]);
+        Directory.CreateDirectory(Path.Combine(dir, "sub"));
+        string top = Path.Combine(dir, "jct"), deep = Path.Combine(dir, "sub", "jct2");
+        bool made = Junction(top, real) && Junction(deep, real);
+        bool Refused(string name) { try { MusicPlaylist.ResolveFile(dir, name); return false; } catch (InvalidDataException) { return true; } }
+        try
+        {
+            Check("a junction made the test links (Windows)", made || !OperatingSystem.IsWindows(), made ? "" : "(skipped: not on Windows or mklink refused)");
+            if (made)
+            {
+                Check("a file through a junction in the list's folder refused", Refused("jct/x.nsf") && Refused("jct\\x.nsf"));
+                Check("a file through a junction below it refused", Refused("sub/jct2/x.nsf"));
+                Check("the same file by its own folder still resolves", !Refused("real/x.nsf"));
+                string lib = Path.Combine(dir, "junction-lib.gsf");
+                File.WriteAllBytes(lib, TestPsf(0x08000100, [0], "_lib=jct/y.gsflib\n"));
+                bool libRefused; try { MusicEngines.Open(lib); libRefused = false; } catch (InvalidDataException) { libRefused = true; }
+                Check("a GSF _lib through a junction refused", libRefused);
+                var parsed = MusicPlaylist.Parse("jct/x.nsf::NSF,1\n", dir);
+                Check("a list line through a junction keeps an error", parsed.Count == 1 && parsed[0].Error != null && parsed[0].Path == "");
+            }
+            // a file symbolic link (needs the privilege: skipped when it is missing)
+            string fileLink = Path.Combine(dir, "linked.nsf");
+            bool linked = false;
+            try { File.CreateSymbolicLink(fileLink, Path.Combine(real, "x.nsf")); linked = true; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or PlatformNotSupportedException) { Console.WriteLine($"  skipped: file symbolic link ({ex.GetType().Name}: no privilege)"); }
+            if (linked) Check("a file symbolic link refused (not a plain file)", Refused("linked.nsf"));
+        }
+        finally
+        {
+            if (made) { Unlink(deep); Unlink(top); }
+            Check("the junctions are removed and their target is kept", !Directory.Exists(top) && File.Exists(Path.Combine(real, "x.nsf")));
+        }
+    }
+
+    static bool Junction(string link, string target)
+    {
+        if (!OperatingSystem.IsWindows()) return false;
+        try
+        {
+            using var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", $"/c mklink /J \"{link}\" \"{target}\"")
+                { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true });
+            if (p == null) return false;
+            p.StandardOutput.ReadToEnd();
+            p.WaitForExit();
+            return p.ExitCode == 0 && Directory.Exists(link);
+        }
+        catch (IOException) { return false; }
+    }
+
+    /// <summary>Removes a junction without touching its target (rmdir, no /S).</summary>
+    static void Unlink(string link)
+    {
+        if (!Directory.Exists(link)) return;
+        using var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", $"/c rmdir \"{link}\"") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true });
+        p?.WaitForExit();
     }
 
     // ------------------------------------------------------------------ NSF tracks in playlists, the player
@@ -299,7 +366,19 @@ static partial class MusicTest
                 worst = Math.Max(worst, GC.GetAllocatedBytesForCurrentThread() - before);
             }
             Check($"hostile {name}: 300 mutations open or refuse, nothing else", other == 0, $"(opened {opened}, refused {refused}, other {other} {otherMsg})");
-            Check($"hostile {name}: allocation per input bounded", worst < 256L << 20, $"(worst {worst >> 20} MB)");
+            Check($"hostile {name}: allocation per input bounded", worst < 8L << 20, $"(worst {worst >> 20} MB)");
+            // a steady state: after the start, a Render call allocates (almost) nothing, so the emulation thread's per-frame work
+            // does not feed the collector (the buffers are reused; the first calls may grow them)
+            if (MusicEngines.Open(valid, "steady" + ext) is { } steady)
+            {
+                steady.Start(steady.DefaultTrack, 48000);
+                var sbuf = new float[2 * 4800];
+                for (int i = 0; i < 3; i++) steady.Render(sbuf);
+                long a0 = GC.GetAllocatedBytesForCurrentThread();
+                for (int i = 0; i < 10; i++) steady.Render(sbuf);
+                long perCall = (GC.GetAllocatedBytesForCurrentThread() - a0) / 10;
+                Check($"steady render {name}: at most 1 KB a call after warm-up", perCall <= 1024, $"({perCall} bytes a call)");
+            }
         }
         // playlist text
         var text = System.Text.Encoding.UTF8.GetBytes("a.nsf::NSF,3,Title\\, x,2:10,0:20-,5,2\nb.kss::KSS,$0c\nc.vgm\n");

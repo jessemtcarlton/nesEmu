@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using NesCore.Media;
 
 namespace NesCore.Music;
 
@@ -13,13 +14,15 @@ namespace NesCore.Music;
 /// </code>
 /// An extended line is <c>file::FORMAT,track,title,time,loop,fade,loopcount</c>: the track is 1-based for NSF and 0-based for every
 /// other format when written in decimal, and 0-based for all with a "$" (hexadecimal, "$0C"); times are seconds, "m:s" or "h:m:s"
+/// (the 0-based decimal rule for VGM, SPC, SID, SAP and GSF, and fractions of a second, are BeamRacer's own choices: unverified)
 /// (fractions of a second allowed); the loop is a length, "start-" for where it starts, or "-" for the whole play time; a comma
 /// in the title is written "\,". Fields may be left empty. A plain line plays every track of the file.
 ///
-/// The list is text from whoever wrote it, so a file it names is taken only inside the list's own folder (the rules of the
-/// disk-set lists in <c>MediaSet</c>: no drive, no rooted or network path, no "..", no empty parts; a music file's extension; a
-/// regular file, not a link, and not over <see cref="MusicLimits.MaxFileBytes"/>). A line that breaks them is kept with an
-/// <see cref="MusicEntry.Error"/> and skipped when played.
+/// The list is text from whoever wrote it, so a file it names is taken only inside the list's own folder, by the rules of
+/// <see cref="PathRules.PlaylistFile"/> (the same rules as the disk-set lists' <c>MediaSet.PlaylistFile</c>: no drive, no rooted
+/// or network path, no "..", no empty parts; a music file's extension; a regular file, not a link and not reached through one,
+/// and not over <see cref="MusicLimits.MaxFileBytes"/>). A line that breaks them is kept with an <see cref="MusicEntry.Error"/>
+/// and skipped when played.
 /// </summary>
 public static class MusicPlaylist
 {
@@ -273,32 +276,15 @@ public static class MusicPlaylist
     }
 
     /// <summary>
-    /// The file a playlist line names, inside the list's folder: only a bare name or a relative path (no drive, no rooted or network
-    /// path, no "..", no empty parts; "\" is a separator too), a music file's extension, a regular file (not a link) of at most
-    /// <see cref="MusicLimits.MaxFileBytes"/>. Throws <see cref="InvalidDataException"/> with a message for the user otherwise.
-    /// The same rules as <c>MediaSet.PlaylistFile</c> for disk lists (branch media-hardening; to be shared once both are merged).
+    /// The file a playlist line names, inside the list's folder, by the rules of <see cref="PathRules.PlaylistFile"/>: a bare name
+    /// or a relative path (no drive, no rooted or network path, no "..", no empty parts; "\" is a separator too), a music file's
+    /// extension (<paramref name="extensions"/>, or any music extension when null), a regular file that is not reached through a
+    /// link (every folder on the way is checked, a junction included), and at most <see cref="MusicLimits.MaxFileBytes"/>. Throws
+    /// <see cref="InvalidDataException"/> with a message for the user otherwise. The disk lists' rules are the same
+    /// (<c>MediaSet.PlaylistFile</c> on media-hardening-2; see docs/MEDIA.md).
     /// </summary>
     public static string ResolveFile(string dir, string name, IReadOnlyCollection<string>? extensions = null)
-    {
-        ArgumentNullException.ThrowIfNull(dir);
-        ArgumentNullException.ThrowIfNull(name);
-        string rel = name.Replace('\\', '/');
-        bool inside = rel.Length > 0 && !rel.StartsWith('/') && !rel.Contains(':', StringComparison.Ordinal) && !Path.IsPathRooted(name)
-            && rel.Split('/').All(part => part.Length > 0 && part != "..");
-        if (!inside) throw new InvalidDataException($"The playlist names {name}, which is not a file in its folder.");
-        string root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(dir)) + Path.DirectorySeparatorChar;
-        string full = Path.GetFullPath(Path.Combine(root, rel));
-        if (!full.StartsWith(root, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException($"The playlist names {name}, which is not a file in its folder.");
-        bool typed = extensions == null ? MusicFormats.IsMusicName(full)
-            : extensions.Contains(Path.GetExtension(full), StringComparer.OrdinalIgnoreCase);
-        if (!typed) throw new InvalidDataException($"The playlist names {name}, which is not a music file.");
-        var fi = new FileInfo(full);
-        if (!fi.Exists) throw new InvalidDataException($"The playlist names {name}, which was not found next to it.");
-        if ((fi.Attributes & (FileAttributes.Directory | FileAttributes.ReparsePoint)) != 0)
-            throw new InvalidDataException($"The playlist names {name}, which is not a plain file.");
-        if (fi.Length > MusicLimits.MaxFileBytes) throw new InvalidDataException($"{fi.Name} is too large ({fi.Length >> 20} MB).");
-        return full;
-    }
+        => PathRules.PlaylistFile(dir, name, extensions ?? MusicFormats.Extensions, MusicLimits.MaxFileBytes, "music file");
 
     /// <summary>Reads a music file the player opens, bounded by <see cref="MusicLimits.MaxFileBytes"/>.</summary>
     public static byte[] ReadMusicFile(string path)

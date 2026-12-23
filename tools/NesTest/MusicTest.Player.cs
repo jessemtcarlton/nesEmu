@@ -1,0 +1,100 @@
+using MusicCore;
+using NesCore.Music;
+
+static partial class MusicTest
+{
+    /// <summary>An engine that fails where a damaged file's engine could: its Start or its Render throws.</summary>
+    sealed class FaultyEngine : IMusicEngine
+    {
+        public bool FailStart, FailRender;
+        public MusicTags Tags { get; } = new();
+        public int TrackCount => 1;
+        public int DefaultTrack => 0;
+        public IReadOnlyList<int> PlayOrder => [0];
+        public MusicTrackInfo Track(int track) => new("Faulty", 1000, 0);
+        public void Start(int track, int sampleRate) { if (FailStart) throw new ArgumentOutOfRangeException("index"); }
+        public void Render(Span<float> stereo) { if (FailRender) throw new ArgumentOutOfRangeException("index"); stereo.Fill(0.25f); }
+    }
+
+    /// <summary>The player's behaviour around its engines, the file reads, the seeks and the export (MusicPlayer).</summary>
+    static void PlayerChecks()
+    {
+        string nsf = WriteFile("player.nsf", TestNsf());
+
+        // an engine that throws in Render ends its entry (with its message); the list plays on with the next entry
+        var faulty = new FaultyEngine { FailRender = true };
+        IMusicEngine Open(string path) => path == "faulty.fake" ? faulty : MusicEngines.Open(path);
+        var f = new MusicPlayer(Open) { SampleRate = 48000 };
+        f.Entries.Add(new MusicEntry { Path = "faulty.fake", Name = "faulty.fake", LengthMs = 5000 });
+        f.Entries.Add(new MusicEntry { Path = nsf, Name = "player.nsf", Format = "NSF", Track = 1, LengthMs = 5000 });
+        f.Start(0);
+        var fbuf = new float[48000 * 2];
+        f.Render(fbuf);
+        Check("an engine that throws in Render: its entry gets the error and the next track plays",
+            f.Entries[0].Error != null && f.Index == 1 && !f.Stopped && Peak(fbuf.AsSpan(48000 * 2 - 2000)) > 0.01f, $"(error {f.Entries[0].Error})");
+
+        // an engine that throws in Start: the same, when it is started (the list's first entry)
+        var broken = new FaultyEngine { FailStart = true };
+        var g = new MusicPlayer(path => path == "broken.fake" ? broken : MusicEngines.Open(path)) { SampleRate = 48000 };
+        g.Entries.Add(new MusicEntry { Path = "broken.fake", Name = "broken.fake" });
+        g.Entries.Add(new MusicEntry { Path = nsf, Name = "player.nsf", Format = "NSF", Track = 0, LengthMs = 5000 });
+        bool started = g.Start(0);
+        Check("an engine that throws in Start: refused with its message, the next entry starts", started && g.Index == 1 && g.Entries[0].Error != null);
+
+        // a seek is applied a slice a call: the output is silent until the engine has caught up (SeekSliceMs of audio a call)
+        var s = new MusicPlayer(MusicEngines.Open) { SampleRate = 48000 };
+        s.Entries.Add(new MusicEntry { Path = nsf, Name = "player.nsf", Format = "NSF", Track = 0, LengthMs = 10_000 });
+        s.Start(0);
+        s.Seek(5000);
+        Check("a seek reports its target at once", s.SeekPending && Math.Abs(s.ElapsedMs - 5000) < 1);
+        var sbuf = new float[48000 * 2];
+        int calls = 0;
+        float silentPeak = 0;
+        while (s.SeekPending && calls < 20)
+        {
+            s.Render(sbuf);
+            calls++;
+            if (s.SeekPending) silentPeak = Math.Max(silentPeak, Peak(sbuf));
+        }
+        Check("a 5 s seek takes five calls of one second each, silent until it is done", calls == 5 && silentPeak == 0 && Peak(sbuf) > 0.01f, $"(calls {calls}, silent peak {silentPeak:0.000})");
+
+        // a WAV export streams to the file: the sizes are patched in at the end
+        var ms = new MemoryStream();
+        long frames = MusicPlayer.ExportWav(ms, MusicEngines.Open, new MusicEntry { Path = nsf, Name = "player.nsf", Format = "NSF", Track = 2, LengthMs = 300, FadeMs = 100 }, 48000);
+        var bytes = ms.GetBuffer();
+        Check("WAV export: the header's sizes match the samples written", frames == 19200 && ms.Length == 44 + frames * 4
+            && BitConverter.ToUInt32(bytes, 40) == frames * 4 && BitConverter.ToUInt32(bytes, 4) == 36 + frames * 4 && bytes[0] == 'R' && bytes[8] == 'W',
+            $"(frames {frames}, length {ms.Length})");
+        Check("WAV export: the same audio as the offline render", frames == MusicPlayer.RenderEntry(MusicEngines.Open,
+            new MusicEntry { Path = nsf, Name = "player.nsf", Format = "NSF", Track = 2, LengthMs = 300, FadeMs = 100 }, 48000).Length / 2);
+
+        // the next file opens on a worker thread (PrefetchNext), so the switch into it reads nothing on the rendering thread
+        string nsf2 = WriteFile("player2.nsf", TestNsf());
+        var opened = new List<int>();
+        var pf = new MusicPlayer(path => { lock (opened) opened.Add(Environment.CurrentManagedThreadId); return MusicEngines.Open(path); }) { SampleRate = 48000 };
+        pf.Entries.Add(new MusicEntry { Path = nsf, Name = "player.nsf", Format = "NSF", Track = 0, LengthMs = 500, FadeMs = 0 });
+        pf.Entries.Add(new MusicEntry { Path = nsf2, Name = "player2.nsf", Format = "NSF", Track = 0, LengthMs = 500, FadeMs = 0 });
+        int renderThread = Environment.CurrentManagedThreadId;
+        pf.Start(0);
+        pf.PrefetchNext();
+        for (int i = 0; i < 1000 && opened.Count < 2; i++) Thread.Sleep(5);
+        var pbuf = new float[48000 * 2];
+        pf.Render(pbuf);
+        int secondOpen; lock (opened) secondOpen = opened.Count >= 2 ? opened[1] : -1;
+        Check("the next file is opened off the rendering thread, and the switch takes it", pf.Index == 1 && secondOpen != -1 && secondOpen != renderThread,
+            $"(index {pf.Index}, opened on {secondOpen}, rendering on {renderThread})");
+
+        // a whole file expanded in a shuffled list keeps the shuffle's order; next visits every entry once
+        var q = new MusicPlayer(MusicEngines.Open, seed: 11) { SampleRate = 48000 };
+        q.Entries.Add(new MusicEntry { Path = nsf, Name = "player.nsf" });
+        q.Entries.Add(new MusicEntry { Path = nsf, Name = "player.nsf", Format = "NSF", Track = 1 });
+        q.Shuffle = true;
+        var before = q.ShuffleOrder.ToArray();
+        q.Start(0);
+        var expected = before.SelectMany(v => v == 0 ? new[] { 0, 1, 2 } : new[] { 3 }).ToArray();
+        Check("shuffle: an expansion keeps the order (the tracks take the file's place)", q.ShuffleOrder.SequenceEqual(expected), $"(before {string.Join(",", before)}, after {string.Join(",", q.ShuffleOrder)})");
+        var visits = new HashSet<int> { q.Index };
+        for (int i = 0; i < 3; i++) { q.Next(); visits.Add(q.Index); }
+        Check("next visits every entry once (plain-line list, shuffled)", visits.Count == 4 && q.Entries.Count == 4, $"(visited {visits.Count} of {q.Entries.Count})");
+    }
+}

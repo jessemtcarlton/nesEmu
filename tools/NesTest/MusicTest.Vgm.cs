@@ -125,13 +125,62 @@ static partial class MusicTest
         var oe = MusicEngines.Open(opm, "opm.vgm");
         Check("VGM: chips not played are listed", oe.Tags.Chips.Contains("not played: YM2151", StringComparison.Ordinal), $"({oe.Tags.Chips})");
         Play(oe, 0, 200);
+        // the bomb has a header whose end covers it: without that the header's end (0) refused it for its data offset, and the
+        // inflate cap was never reached
         var bomb = new byte[40 << 20];
         "Vgm "u8.CopyTo(bomb);
-        bool refused; try { MusicEngines.Open(Gzip(bomb), "bomb.vgz"); refused = false; } catch (InvalidDataException) { refused = true; }
-        Check("VGZ: inflating past the limit refused", refused);
+        BitConverter.GetBytes((uint)(bomb.Length - 4)).CopyTo(bomb, 4);
+        bool refused; string bombMsg = "";
+        try { MusicEngines.Open(Gzip(bomb), "bomb.vgz"); refused = false; } catch (InvalidDataException ex) { refused = true; bombMsg = ex.Message; }
+        Check("VGZ: inflating past the limit refused by the inflate cap", refused && bombMsg.Contains("inflates past", StringComparison.Ordinal), $"({bombMsg})");
+
+        // a PCM seek to the top of the range (E0 FF FF FF 7F) then two 80h reads: the position stopped at int.MaxValue wrapped to a
+        // negative index and read _pcm[int.MinValue]
+        var seekTop = TestVgm(d =>
+        {
+            d.AddRange([0x67, 0x66, 0x00, 0x10, 0x00, 0x00, 0x00]);
+            d.AddRange(new byte[16]); // a type 0 data block (the PCM the 8xh commands read)
+            d.AddRange([0xE0, 0xFF, 0xFF, 0xFF, 0x7F, 0x80, 0x80, 0x80]);
+            Wait(d, 44100);
+        }, [(0x2C, 7670453)]);
+        bool seekOk; string seekMsg = "";
+        try { Play(MusicEngines.Open(seekTop, "seek.vgm"), 0, 1000); seekOk = true; } catch (Exception ex) { seekOk = false; seekMsg = ex.GetType().Name; }
+        Check("VGM: a PCM seek at the top of the range does not wrap", seekOk, seekMsg);
+
+        // the clocks: a chip's clock past the most its chip runs at is refused before any chip is made; every chip at its limit
+        // renders a second in bounded time (about 700 chip steps a sample)
+        var huge = TestVgm(d => Wait(d, 44100), [(0x0C, 0x3FFFFFFF)]);
+        bool hugeRefused; string hugeMsg = "";
+        try { MusicEngines.Open(huge, "huge.vgm"); hugeRefused = false; } catch (InvalidDataException ex) { hugeRefused = true; hugeMsg = ex.Message; }
+        Check("VGM: a clock past the chip's range is refused", hugeRefused && hugeMsg.Contains("SN76489 clock", StringComparison.Ordinal), $"({hugeMsg})");
+        var allMax = TestVgm(d => Wait(d, 44100),
+        [
+            (0x0C, 8_000_000u), (0x10, 8_000_000u), (0x2C, 16_000_000u), (0x74, 4_000_000u), (0x80, 8_388_608u),
+            (0x84, 4_000_000u), (0x9C, 8_000_000u), (0xA4, 14_318_180u), (0xB0, 4_000_000u),
+        ]);
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        var am = MusicEngines.Open(allMax, "allmax.vgm");
+        Play(am, 0, 1000);
+        Check("VGM: every chip at its limit renders a second in bounded time", sw.Elapsed.TotalSeconds < 30, $"({sw.Elapsed.TotalSeconds:0.0} s)");
+
         HostileSamples.Add(("VGM", raw, ".vgm"));
         HostileSamples.Add(("VGM FM", fm, ".vgm"));
         HostileSamples.Add(("VGZ", Gzip(raw), ".vgz"));
+        // the commands that move through the PCM and the streams: a data block, seeks, reads, the DAC streams 90h-95h
+        HostileSamples.Add(("VGM PCM and streams", TestVgm(d =>
+        {
+            d.AddRange([0x67, 0x66, 0x00, 0x20, 0x00, 0x00, 0x00]);
+            for (int i = 0; i < 32; i++) d.Add((byte)(i * 8));
+            d.AddRange([0x90, 0x00, 0x02, 0x00, 0x2A]);          // stream 0: YM2612 port 0, register 2Ah
+            d.AddRange([0x92, 0x00, 0x40, 0x1F, 0x00, 0x00]);    // its frequency: 8000 Hz
+            d.AddRange([0x91, 0x00, 0x00, 0x02, 0x00]);          // its step
+            d.AddRange([0x93, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x10, 0x00, 0x00, 0x00]); // from 0, 16 bytes
+            d.AddRange([0xE0, 0x0F, 0x00, 0x00, 0x00, 0x80, 0x80, 0x8F]); // seek 15 and read on
+            d.AddRange([0x95, 0x00, 0x00, 0x00, 0x01]);          // block 0 on stream 0, looped
+            d.AddRange([0x93, 0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0x03, 0xFF, 0xFF, 0xFF, 0x7F]); // no seek, infinite
+            d.AddRange([0x94, 0x00, 0x94, 0xFF]);                // stop 0, then all
+            Wait(d, 4410);
+        }, [(0x2C, 7670453)]), ".vgm"));
     }
 
     /// <summary>Rising zero crossings of the left channel.</summary>
