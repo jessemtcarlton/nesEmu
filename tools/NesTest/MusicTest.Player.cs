@@ -335,11 +335,13 @@ static partial class MusicTest
         var restarted = new MusicCore.MusicConsole();
         restarted.Use(second);
         second.Start(0);
-        LoadLikeHost(restarted, saved, restartGate);
+        string restartError = "";
+        try { LoadLikeHost(restarted, saved, restartGate); }
+        catch (InvalidDataException e) { restartError = e.Message; }
         DrainSeek(second);
         Check("a state saved by a session loads in a fresh one: its file opens off the lock, and it plays at the saved position",
-            second.Index == 1 && Math.Abs(second.ElapsedMs - 2000) < 1 && restartLocked == 0 && restartOpens == 2 && !second.SeekPending,
-            $"(index {second.Index}, elapsed {second.ElapsedMs:0} ms, opened {restartOpens} times, under the lock {restartLocked})");
+            restartError.Length == 0 && second.Index == 1 && Math.Abs(second.ElapsedMs - 2000) < 1 && restartLocked == 0 && restartOpens == 2 && !second.SeekPending,
+            $"(index {second.Index}, elapsed {second.ElapsedMs:0} ms, opened {restartOpens} times, under the lock {restartLocked}, error \"{restartError}\")");
 
         // a load of the playing track's state (a rewind or a rollback to the same track, at or after the position) opens no file
         int rwOpens = 0;
