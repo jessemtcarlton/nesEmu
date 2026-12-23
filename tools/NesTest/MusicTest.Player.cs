@@ -380,8 +380,10 @@ static partial class MusicTest
         var m1Wait = System.Diagnostics.Stopwatch.StartNew();
         while (m1p.SeekProgress < 1 && m1Wait.Elapsed.TotalSeconds < 60) Thread.Sleep(5);
         Thread.Sleep(100); // the worker has stopped (its last block is in)
+        // the state names another whole-file entry of the held engine's file: the held engine does not count as that file's open engine
+        int sameFile = m1p.Entries.FindIndex(e => e.Track < 0 && e.Path == nsf);
         string m1Error = "";
-        try { LoadLikeHost(m1, State(3, 0, 2000), m1Gate); }
+        try { LoadLikeHost(m1, State(sameFile, 0, 2000), m1Gate); }
         catch (InvalidDataException e) { m1Error = e.Message; }
         DrainSeek(m1p);
         int m1Index = m1p.Index;
@@ -389,7 +391,7 @@ static partial class MusicTest
         var m1Buf = new float[4096 * 2];
         m1p.Render(m1Buf);
         Check("a state load after a finished forward seek: the engine is taken back, the state's file opens once off the lock, and it plays at its time with audio",
-            m1Error.Length == 0 && m1Index == 3 && Math.Abs(m1Elapsed - 2000) < 1 && Peak(m1Buf) > 0.01f && m1Opens == 2 && m1Locked == 0,
+            sameFile >= 0 && m1Error.Length == 0 && m1Index == sameFile && Math.Abs(m1Elapsed - 2000) < 1 && Peak(m1Buf) > 0.01f && m1Opens == 2 && m1Locked == 0,
             $"(index {m1Index}, elapsed {m1Elapsed:0} ms, peak {Peak(m1Buf):0.000}, error \"{m1Error}\", opened {m1Opens} times, under the lock {m1Locked})");
 
         // M3.1: a file whose read fails once while it is prefetched is not kept: the next track opens it again and plays with no error
