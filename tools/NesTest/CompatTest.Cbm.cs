@@ -6,9 +6,9 @@ using NesCore.Systems;
 static partial class CompatTest
 {
     /// <summary>A VIC-20 / C64 program, cartridge, tape or disk with BeamRacer's firmware (NES_CBM_ROMS: a folder holding the [BIOS]
-    /// zips runs the originals instead), PAL by the file name; the script's pad on joystick port 2 only (A / B fire, Select =
-    /// SPACE, Start = RETURN): the C64's port 1 shares CIA 1's lines with the keyboard, so a stick held there types (right is "2")
-    /// and would hide READY. "basic-error" is BASIC's error message left on the screen (the program did not load or start); "basic-ready" READY. as
+    /// zips runs the originals instead), PAL by the file name; the script's pad on both joystick ports (A / B fire, Select =
+    /// SPACE, Start = RETURN). The C64's port 1 shares CIA 1's lines with the keyboard, so the stick held right there types "2" (fire a
+    /// shifted space) as on the original: READY. followed only by that still counts as READY. last. "basic-error" is BASIC's error message left on the screen (the program did not load or start); "basic-ready" READY. as
     /// the last line on the screen (the program ended or never took over) even after the harness typed RUN and ran 10 s more (a program
     /// that starts with RUN is "ok"); "utility" READY. from a BASIC extension, freezer or other utility, where READY is what it shows
     /// (the No-Intro "(Program)" tag, or a freezer / utility cartridge type); "jam" a CPU stopped on a jam opcode.</summary>
@@ -37,7 +37,7 @@ static partial class CompatTest
             {
                 var input = new NesCore.Systems.InputFrame();
                 byte b = DiffTest.DefaultInput(f);
-                input[0] = b; // pad 1 is joystick port 2 (and the VIC-20's port); see the summary
+                input[0] = b; input[1] = b;
                 m.ApplyInput(input);
                 m.RunFrame();
                 p.After(m.FrameBuffer, m.FrameWidth * m.FrameHeight, m.ReadSamples, true);
@@ -50,7 +50,10 @@ static partial class CompatTest
         int total = frames;
         if (status is "ok" or "frozen" && readyLast && !screen.Contains("  ERROR", StringComparison.Ordinal) && !IsUtility(rom, m))
         {
-            // READY. with no error: a program that waits for RUN (or never took over). Type RUN, keep the script going 10 s, look again
+            // READY. with no error: a program that waits for RUN (or never took over). Clear what the stick typed (CLR through the keyboard
+            // buffer, 0277h with its count in C6h on both machines), type RUN, keep the script going 10 s on port 2 alone, look again
+            m.Ram[0x0277] = 0x93; m.Ram[0xC6] = 1;
+            for (int f = 0; f < 5; f++) { m.ApplyInput(new NesCore.Systems.InputFrame()); m.RunFrame(); }
             m.AutoType("RUN\r");
             int more = (int)Math.Round(10 * m.FrameRate);
             try
@@ -91,7 +94,13 @@ static partial class CompatTest
         return Finish(rom, sysName, hw, m.ContentCrc, m is Vic20 v ? (int)v.Expansion : ((C64)m).Cart?.Hardware ?? -1, status, detail, m.FrameBuffer, m.FrameWidth, m.FrameHeight, p, total, shots, sw);
     }
 
-    static bool ReadyLast(string screen) => screen.Split('\n').Select(l => l.Trim()).LastOrDefault(l => l.Length > 0) == "READY.";
+    static bool ReadyLast(string screen)
+    {
+        // READY. on the last line, or followed only by what joystick 1 types on the C64 ("2", and "#" for a shifted space)
+        var lines = screen.Split('\n').Select(l => l.Trim()).ToList();
+        int i = lines.FindLastIndex(l => l == "READY.");
+        return i >= 0 && lines.Skip(i + 1).All(l => l.All(c => c is '2' or ' ' or '#'));
+    }
 
     /// <summary>A program whose READY. is what it is meant to show: a C64 cartridge of a freezer / utility hardware type from the .crt
     /// type list (Action Replay 1, KCS Power Cartridge 2, Final Cartridge III 3, Atomic Power 9, Epyx FastLoad 10, Final Cartridge 13,
