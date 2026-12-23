@@ -153,7 +153,9 @@ static partial class CoreTest
             Array.Fill(pattern, (byte)(off >> 8));
             img.Write(off, pattern.AsSpan(0, Math.Min(MediaImage.BlockSize, img.Length - off))); // the last block may be shorter
         }
-        byte[] file = src.SaveState();
+        byte[] file;
+        try { file = src.SaveState(); }
+        catch (Exception e) { Check(false, $"{sys}: a state of a 12 MB disk written all over is saved ({e.GetType().Name}: {e.Message})"); return; }
         var dst = MakeAtari8(atr, "big.atr");
         string got;
         try { dst.LoadState(file); got = "loaded"; }
