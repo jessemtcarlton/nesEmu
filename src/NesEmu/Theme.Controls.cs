@@ -16,6 +16,12 @@ static partial class Theme
     /// <summary>Standard controls <see cref="Walk"/> has themed (the selftest's <see cref="Audit"/> looks for any it has not).</summary>
     static readonly ConditionalWeakTable<Control, object> _themed = new();
     static readonly object Themed = new();
+
+    /// <summary>Controls that got the theme's own drawing (outline, drop-down, box and tick, slider): the audit checks each kind
+    /// that needs it has it, not only that its colours were set.</summary>
+    static readonly ConditionalWeakTable<Control, object> _drawn = new();
+
+    static void Drawn(Control c) => _drawn.AddOrUpdate(c, Themed);
     static readonly Dictionary<Font, int> _inputHeights = new();
 
     /// <summary>
@@ -40,6 +46,7 @@ static partial class Theme
     /// <summary>A button (or toggle button): outline Edge at rest, Cyan with the focus, Rim and the panel's fill when disabled.</summary>
     static void AttachButton(ButtonBase b)
     {
+        Drawn(b);
         void Refresh()
         {
             bool on = b.Enabled;
@@ -82,6 +89,7 @@ static partial class Theme
 
         public static void Attach(Control c)
         {
+            Drawn(c);
             var p = new EdgePainter(c);
             if (c.IsHandleCreated) p.AssignHandle(c.Handle);
             c.HandleCreated += (_, _) => { if (p.Handle == IntPtr.Zero) p.AssignHandle(c.Handle); };
@@ -119,6 +127,7 @@ static partial class Theme
     /// <summary>An up-down: the Edge outline around it and its arrow buttons drawn on the control fill (Windows draws them light).</summary>
     static void AttachUpDown(UpDownBase ud)
     {
+        Drawn(ud);
         ud.BorderStyle = BorderStyle.FixedSingle;
         // an up-down sizes itself a few pixels shorter than a text box at the same font: given the row's height once the form
         // has its DPI (on handle creation, after the form's scaling)
@@ -175,6 +184,7 @@ static partial class Theme
     /// </summary>
     static void AttachCombo(ComboBox cb)
     {
+        Drawn(cb);
         if (cb.DropDownStyle == ComboBoxStyle.DropDownList && cb.DrawMode == DrawMode.Normal)
         {
             cb.DrawMode = DrawMode.OwnerDrawFixed;
@@ -293,6 +303,7 @@ static partial class Theme
     /// </summary>
     static void AttachCheck(ButtonBase c)
     {
+        Drawn(c);
         c.Paint += (_, e) =>
         {
             var align = c is CheckBox cb ? cb.CheckAlign : ((RadioButton)c).CheckAlign;
@@ -355,6 +366,7 @@ static partial class Theme
     /// </summary>
     static void AttachTrackBar(TrackBar tb)
     {
+        Drawn(tb);
         if (tb.Orientation == Orientation.Horizontal)
         {
             tb.AutoSize = false;
@@ -641,6 +653,10 @@ static partial class Theme
                 && !_themed.TryGetValue(c, out _))
                 issues.Add("not themed: " + Name());
             if (c is Button { FlatStyle: not FlatStyle.Flat } && standard) issues.Add("button not in the theme's flat style: " + Name());
+            bool drawnKind = c is ButtonBase or ComboBox or UpDownBase or TrackBar
+                || c is TextBox { BorderStyle: not BorderStyle.None } or RichTextBox { BorderStyle: not BorderStyle.None } or ListBox { BorderStyle: not BorderStyle.None };
+            if (standard && drawnKind && _themed.TryGetValue(c, out _) && !_drawn.TryGetValue(c, out _))
+                issues.Add("colours only, without the theme's drawing: " + Name());
             if (c is ComboBox { DropDownStyle: ComboBoxStyle.DropDownList, IsHandleCreated: true, Visible: true } cb && cb.DrawMode == DrawMode.OwnerDrawFixed
                 && Math.Abs(cb.Height - InputHeight(cb)) > 1)
                 issues.Add($"drop-down {cb.Height} px high, text boxes {InputHeight(cb)} px: " + Name());
