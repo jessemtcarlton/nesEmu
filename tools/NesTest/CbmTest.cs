@@ -261,6 +261,31 @@ static class CbmTest
         Check(b.StateHash() == h2, $"{n}: raw snapshot (rewind / run-ahead) round trip");
     }
 
+    /// <summary>NesTest cbmprobe &lt;file&gt; [frames]: runs a file the way the compat sweep does (the same pad script on both ports)
+    /// and prints the CPU's PC, the raster, the IRQ lines and the VIC-II's control registers every few frames, to see what a
+    /// picture that does not change is waiting for.</summary>
+    public static int Probe(string[] a)
+    {
+        string path = a[1];
+        int frames = a.Length > 2 ? int.Parse(a[2], System.Globalization.CultureInfo.InvariantCulture) : 600;
+        var m = Boot(path);
+        var input = new InputFrame();
+        for (int f = 0; f < frames; f++)
+        {
+            byte b = DiffTest.DefaultInput(f);
+            input[0] = b; input[1] = b;
+            m.ApplyInput(input);
+            m.RunFrame();
+            if (m is not C64 c || (f >= 20 && f % 60 != 0)) continue;
+            Console.WriteLine($"frame {f,5} PC ${m.Cpu.PC:X4} raster {c.Vic.Raster,3} vicIrq {c.Vic.Irq} ciaIrq {c.Cia1.Irq}/{c.Cia2.Irq} " +
+                $"D011 ${c.Peek(0xD011):X2} D016 ${c.Peek(0xD016):X2} D018 ${c.Peek(0xD018):X2} D019 ${c.Peek(0xD019):X2} D01A ${c.Peek(0xD01A):X2} " +
+                $"01 ${c.Peek(0x01):X2} IRQv ${c.Peek(0xFFFE) | c.Peek(0xFFFF) << 8:X4} " +
+                $"0314 ${c.Peek(0x0314) | c.Peek(0x0315) << 8:X4} DC0D ${c.Peek(0xDC0D):X2} DC0E ${c.Peek(0xDC0E):X2} " +
+                $"cart {(c.Cart is null ? "none" : c.Cart.Hardware.ToString())} exrom {c.Cart?.Exrom} game {c.Cart?.Game}");
+        }
+        return 0;
+    }
+
     /// <summary>Loads a file; a refusal is false (the check it feeds reports FAIL) instead of ending the run.</summary>
     static bool LoadOrFail(CbmMachine m, string name, byte[] data)
     {
