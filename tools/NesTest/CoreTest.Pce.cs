@@ -55,6 +55,7 @@ static partial class CoreTest
         GbMovies(make, sys);
         PceMovie5(make, sys);
         PceDamagedState(make()!, sys);
+        PceCutState((Pce)make()!, sys);
         StateFileMutations(make, sys, 40);
         PceMemory(make()!, sys);
     }
@@ -183,6 +184,36 @@ static partial class CoreTest
         core.LoadState(st);
         Check(refused > 0 && core.StateHash() == h && wrongGame,
             $"{sys}: damaged states refused ({refused} of {tries} flipped bytes), the console unchanged; another game's state refused");
+    }
+
+    /// <summary>
+    /// A state whose body is cut short, in the raw walk: the file's header is kept (it is valid), the body is recompressed up to a
+    /// cut. The walker has set some fields when it meets the end, and the load must put every one back (LoadState's undo), so the
+    /// console is unchanged and refuses the state. Damage in the compressed bytes never reaches the walker (Brotli refuses it first),
+    /// which is why <see cref="PceDamagedState"/> cannot show this.
+    /// </summary>
+    static void PceCutState(Pce pce, string sys)
+    {
+        for (int k = 0; k < 30; k++) { pce.ApplyInput(PceScript(k)); pce.RunFrame(); }
+        byte[] file = pce.SaveState();
+        using var rawMs = new MemoryStream();
+        pce.SaveStateRaw(rawMs);
+        byte[] body = rawMs.ToArray();
+        uint h = pce.StateHash();
+        var outcomes = new List<string>();
+        foreach (int cut in new[] { body.Length / 4, body.Length / 2, body.Length * 3 / 4 })
+        {
+            var made = new MemoryStream();
+            made.Write(file, 0, 24);
+            using (var z = new System.IO.Compression.BrotliStream(made, System.IO.Compression.CompressionLevel.Fastest, true)) z.Write(body, 0, cut);
+            string got;
+            try { pce.LoadState(made.ToArray()); got = "loaded"; }
+            catch (InvalidDataException) { got = "refused"; }
+            catch (EndOfStreamException) { got = "refused"; }
+            catch (Exception e) { got = "threw " + e.GetType().Name; }
+            outcomes.Add(got + (pce.StateHash() == h ? "" : ", CHANGED"));
+        }
+        Check(outcomes.All(o => o == "refused"), $"{sys}: a state cut short in its body is refused and the console unchanged ({string.Join("; ", outcomes)})");
     }
 
     static void PceMemory(IConsoleCore core, string sys)

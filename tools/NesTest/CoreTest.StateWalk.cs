@@ -67,6 +67,7 @@ static partial class CoreTest
     {
         var card = PceTestCard.Build();
         Func<IConsoleCore?> make = () => { var p = new Pce { SampleRate = 48000, Multitap = true }; p.Load(card, false, "test card (Japan).pce"); p.Multitap = true; return p; };
+        PceCutState((Pce)make()!, "PC Engine test card");
         StateFileMutations(make, "PC Engine test card", 40);
     }
 
