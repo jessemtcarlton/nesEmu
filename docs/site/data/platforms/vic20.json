@@ -166,8 +166,8 @@
         "Sargon II Chess (Japan, USA) (Alt)",
         "VC-20 Diagnostic (Europe) (Program)",
         "VIC Color Test (Germany) (Program)",
-        "VIC Music Composer, The (Japan, USA) (Program)",
         "VIC Music Composer, The (Japan, USA) (Alt) (Program)",
+        "VIC Music Composer, The (Japan, USA) (Program)",
         "VIC Super Slot (Japan, USA)",
         "VIC Super Slot (Japan, USA) (Alt)",
         "Victerm 40 (World) (Program)"
@@ -179,12 +179,14 @@
       "source": "compat sweep of the VIC-20 set on branch cbm-compat2 (built-in firmware), traces with NesTest cbmprobe",
       "games": [
         "Amidar (Europe)",
-        "BASIC 4.0 (World) (Program)",
         "BASIC V5 (World) (Program)",
         "Cassette Turbo (World) (Program)",
         "Handy Toolkit (Netherlands) (Program)",
         "Mine Madness (Japan, USA)",
         "Threshold (Japan, USA)",
+        "Turtle Graphics (World) (Alt 2) (Program)",
+        "Turtle Graphics (World) (Alt) (Program)",
+        "Turtle Graphics (World) (Program)",
         "VC Extra (World) (Program)",
         "Wordcraft 20 (World) (Alt 2) (Program)",
         "Wordcraft 20 (World) (Alt) (Program)",
@@ -211,21 +213,17 @@
     },
     {
       "title": "Back at READY or a BASIC error",
-      "detail": "The sweep types RUN for a program left at READY and runs 10 s more; these stay at READY or stop with a BASIC error (?SYNTAX ERROR from BASIC text the built-in interpreter does not take, ?OUT OF MEMORY from Turtle Graphics and HesWriter after their own set-up; causes not yet traced). Utilities whose READY is what they show count as ok (utility).",
+      "detail": "For a program left at READY the sweep types RUN, as the app's autostart does, and judges a fresh 60 s; a cartridge gets nothing typed. These stay at READY or stop with a BASIC error (?SYNTAX ERROR from BASIC text the built-in interpreter does not take; causes not yet traced). Utilities count apart (Utilities, below) only when they visibly took over.",
       "source": "compat sweep of the VIC-20 set on branch cbm-compat2 (built-in firmware), traces with NesTest cbmprobe; tools/NesTest/CompatTest.Cbm.cs",
       "games": [
         "Amazing Maze (World)",
         "Amazing Maze (World) (Alt)",
         "Assam (World) (SYS 700) (Program)",
+        "Combasic (World) (SYS 45056) (Program)",
         "HesWriter (World) (v1.1) (Program)",
-        "IFR (Flight Simulator) (World)",
-        "IFR (Flight Simulator) (World) (Alt)",
         "Robot Panic (World)",
         "Robot Panic (World) (Alt)",
         "Screen Master (World) (Program)",
-        "Turtle Graphics (World) (Alt 2) (Program)",
-        "Turtle Graphics (World) (Alt) (Program)",
-        "Turtle Graphics (World) (Program)",
         "Tutankham (World)",
         "VC Song-Cartridge - Inventio-Pac (Germany) (Program) [b]",
         "VC Song-Cartridge - The Mad Boogy (Germany) (Alt) (Program)",
@@ -234,6 +232,20 @@
         "VIC Rabbit (World) (Program) [b]",
         "VIC Stat (World) (Program)",
         "W&T Parallel-Interface (World) (Program)"
+      ]
+    },
+    {
+      "title": "Utilities (counted apart from ok)",
+      "detail": "BASIC extensions and toolkits that come up at READY. count as utility, apart from ok, only when the cartridge visibly took over: a line on the start screen the bare machine's has not (BASIC 4.0 prints a \"4\" above the built-in banner), or BASIC's memory top or a vector at 0300h-0333h moved. Those that change nothing stay basic-ready.",
+      "source": "tools/NesTest/CompatTest.Cbm.cs",
+      "games": [
+        "BASIC 4.0 (World) (Program)",
+        "Buti Toolkit (World) (Program)",
+        "ExBASIC Level II (World) (Program)",
+        "Hires Toolkit (World) (SYS 45056) (Program)",
+        "Programmer's Aid Cartridge (World) (SYS 28681) (Program)",
+        "Super Expander (World) (Program)",
+        "VicTool (World) (SYS 45056) (Program)"
       ]
     },
     {

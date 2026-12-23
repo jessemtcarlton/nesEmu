@@ -7,15 +7,14 @@
   "games": [
     {
       "title": "128er Quickload (USA, Europe) (Program)",
-      "status": "ok",
+      "status": "utility",
       "check": "utility",
-      "reason": "READY. (a BASIC extension or utility)"
+      "reason": "READY. from a BASIC extension or utility that took over: the vector at 0328h"
     },
     {
       "title": "256K-EPROM-System (Germany) (v5) (Program)",
-      "status": "fails",
-      "check": "blank",
-      "reason": "never more than one colour"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "64 Doctor (USA, Europe) (Program)",
@@ -24,9 +23,9 @@
     },
     {
       "title": "64MON (USA, Europe) (v1.03) (Program)",
-      "status": "ok",
-      "check": "utility",
-      "reason": "READY. (a BASIC extension or utility)"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "30717 BYTES FREE"
     },
     {
       "title": "Action Cartridge Plus (Germany) (v6.0) (Program)",
@@ -36,9 +35,8 @@
     },
     {
       "title": "Action Replay Professional (Europe) (v3) (Program)",
-      "status": "ok",
-      "check": "utility",
-      "reason": "READY. (a BASIC extension or utility)"
+      "status": "flagged",
+      "check": "basic-ready"
     },
     {
       "title": "Action Replay Professional (Europe) (v4.2) (Program)",
@@ -48,15 +46,15 @@
     },
     {
       "title": "Action Replay Professional (Europe) (v6.0) (Program)",
-      "status": "ok",
+      "status": "utility",
       "check": "utility",
-      "reason": "READY. (a BASIC extension or utility)"
+      "reason": "READY. from a BASIC extension or utility that took over: MEMSIZ 8000h"
     },
     {
       "title": "Action Replay Professional (USA) (v5.0) (Program)",
-      "status": "ok",
+      "status": "utility",
       "check": "utility",
-      "reason": "READY. (a BASIC extension or utility)"
+      "reason": "READY. from a BASIC extension or utility that took over: MEMSIZ 8000h"
     },
     {
       "title": "Activision Decathlon, The (USA, Europe)",
@@ -65,15 +63,15 @@
     },
     {
       "title": "Adventure 1 - The Mutant Spiders (USA, Europe)",
-      "status": "fails",
-      "check": "basic-error",
-      "reason": "?OUT OF MEMORY  ERROR IN 43112"
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 17"
     },
     {
       "title": "Adventure 3 - The Fourth Sarcophagus (USA, Europe)",
-      "status": "fails",
-      "check": "basic-error",
-      "reason": "?OUT OF MEMORY  ERROR IN 43112"
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 17"
     },
     {
       "title": "Adventure Creator (USA, Europe)",
@@ -226,9 +224,9 @@
     },
     {
       "title": "C64-FORTH (USA, Europe) (Program)",
-      "status": "ok",
-      "check": "utility",
-      "reason": "READY. (a BASIC extension or utility)"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "38909 BYTES FREE"
     },
     {
       "title": "Calc Result - The Spread Sheet - Advanced (USA, Europe) (Program)",
@@ -239,14 +237,12 @@
     {
       "title": "Calc Result - The Spread Sheet - Easy (USA, Europe) (Alt) (Program)",
       "status": "flagged",
-      "check": "basic-ready",
-      "reason": "RUN"
+      "check": "basic-ready"
     },
     {
       "title": "Calc Result - The Spread Sheet - Easy (USA, Europe) (Program)",
       "status": "flagged",
-      "check": "basic-ready",
-      "reason": "RUN"
+      "check": "basic-ready"
     },
     {
       "title": "Capture 2 (USA, Europe) (Program)",
@@ -271,9 +267,8 @@
     },
     {
       "title": "Checkers (USA, Europe)",
-      "status": "ok",
-      "check": "ok",
-      "reason": "started with RUN"
+      "status": "flagged",
+      "check": "basic-ready"
     },
     {
       "title": "Choplifter! (USA, Europe)",
@@ -312,9 +307,9 @@
     },
     {
       "title": "COMAL 80 (USA, Europe) (Program)",
-      "status": "ok",
-      "check": "utility",
-      "reason": "READY. (a BASIC extension or utility)"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "RUN"
     },
     {
       "title": "Commodore 64 Diagnostic (USA, Europe) (Program)",
@@ -374,7 +369,7 @@
       "title": "Dela S-4-Modul (USA, Europe) (Program)",
       "status": "flagged",
       "check": "basic-ready",
-      "reason": "RUN"
+      "reason": "30717 BYTES FREE"
     },
     {
       "title": "Delta Drawing (USA, Europe) (Program)",
@@ -394,8 +389,7 @@
     {
       "title": "Diary 64 (USA, Europe) (Program)",
       "status": "flagged",
-      "check": "basic-ready",
-      "reason": "RUN"
+      "check": "basic-ready"
     },
     {
       "title": "Dig Dug (USA, Europe)",
@@ -407,7 +401,7 @@
       "title": "Doc'64 (USA, Europe) (v2.2) (Program)",
       "status": "flagged",
       "check": "basic-ready",
-      "reason": "RUN"
+      "reason": "#ERNAL-###  ######  ??? VERSION #"
     },
     {
       "title": "Donkey Kong (USA, Europe)",
@@ -453,9 +447,9 @@
     },
     {
       "title": "Epyx Fast Load Cartridge (USA, Europe) (Program)",
-      "status": "ok",
-      "check": "utility",
-      "reason": "READY. (a BASIC extension or utility)"
+      "status": "fails",
+      "check": "basic-error",
+      "reason": "?OUT OF MEMORY  ERROR"
     },
     {
       "title": "Ernie's Magic Shapes (USA, Europe)",
@@ -469,9 +463,9 @@
     },
     {
       "title": "ExBASIC Level II (USA, Europe) (v64.1) (Program)",
-      "status": "ok",
+      "status": "utility",
       "check": "utility",
-      "reason": "READY. (a BASIC extension or utility)"
+      "reason": "READY. from a BASIC extension or utility that took over: the vector at 0300h"
     },
     {
       "title": "Expert, The (USA, Europe) (Program)",
@@ -502,33 +496,33 @@
     },
     {
       "title": "Final Cartridge III, The (USA, Europe) (Dec 88) (Program)",
-      "status": "ok",
-      "check": "utility",
-      "reason": "READY. (a BASIC extension or utility)"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "cartridge type 3 runs as a plain ROM: the bare machine's READY."
     },
     {
       "title": "Final Cartridge III, The (USA, Europe) (May 88) (Program)",
-      "status": "ok",
-      "check": "utility",
-      "reason": "READY. (a BASIC extension or utility)"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "cartridge type 3 runs as a plain ROM: the bare machine's READY."
     },
     {
       "title": "Final Cartridge III, The (USA, Europe) (Nov 87) (Program)",
-      "status": "ok",
-      "check": "utility",
-      "reason": "READY. (a BASIC extension or utility)"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "cartridge type 3 runs as a plain ROM: the bare machine's READY."
     },
     {
       "title": "Final Cartridge III, The (USA, Europe) (Sep 87) (Program)",
-      "status": "ok",
-      "check": "utility",
-      "reason": "READY. (a BASIC extension or utility)"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "cartridge type 3 runs as a plain ROM: the bare machine's READY."
     },
     {
       "title": "Final Cartridge, The (USA, Europe) (Program)",
-      "status": "ok",
-      "check": "utility",
-      "reason": "READY. (a BASIC extension or utility)"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "cartridge type 13 runs as a plain ROM: the bare machine's READY."
     },
     {
       "title": "Financial Advisor, The (USA, Europe) (Program)",
@@ -632,19 +626,21 @@
     },
     {
       "title": "HES Mon 64 (USA, Europe) (Program)",
-      "status": "ok",
-      "check": "ok"
+      "status": "fails",
+      "check": "jam",
+      "reason": "CPU jammed at frame 25 PC=$DC06"
     },
     {
       "title": "HES Mon 64 (USA, Europe) (Proto) (Program)",
-      "status": "ok",
-      "check": "ok"
+      "status": "fails",
+      "check": "jam",
+      "reason": "CPU jammed at frame 25 PC=$DCE6"
     },
     {
       "title": "HES Writer 64 (USA, Europe) (Program)",
-      "status": "fails",
-      "check": "basic-error",
-      "reason": "?DEVICE NOT PRESENT  ERROR IN 190"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "30717 BYTES FREE"
     },
     {
       "title": "Hop Along Counting (USA, Europe)",
@@ -653,21 +649,20 @@
     },
     {
       "title": "Human Skeleton Tutorial (USA)",
-      "status": "fails",
-      "check": "basic-error",
-      "reason": "?OUT OF MEMORY  ERROR IN 3030"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Hypra-Disk-Modul II (Germany) (Program)",
-      "status": "ok",
+      "status": "utility",
       "check": "utility",
-      "reason": "READY. (a BASIC extension or utility)"
+      "reason": "READY. from a BASIC extension or utility that took over: the vector at 0328h"
     },
     {
       "title": "IEEE-488 (USA, Europe) (Program)",
       "status": "flagged",
       "check": "basic-ready",
-      "reason": "RUN"
+      "reason": "30717 BYTES FREE"
     },
     {
       "title": "International Football (USA, Europe)",
@@ -789,21 +784,19 @@
     },
     {
       "title": "Magic Desk I - Type and File (USA, Europe) (CCS) (Program)",
-      "status": "fails",
-      "check": "basic-error",
-      "reason": "?SYNTAX  ERROR IN 37410"
+      "status": "flagged",
+      "check": "basic-ready"
     },
     {
       "title": "Magic Desk I - Type and File (USA, Europe) (VICE) (Program)",
-      "status": "fails",
-      "check": "basic-error",
-      "reason": "?SYNTAX  ERROR IN 37410"
+      "status": "flagged",
+      "check": "basic-ready"
     },
     {
       "title": "Magic Formel (USA, Europe) (v1.2) (Program)",
-      "status": "ok",
-      "check": "utility",
-      "reason": "READY. (a BASIC extension or utility)"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "cartridge type 14 runs as a plain ROM: the bare machine's READY."
     },
     {
       "title": "Magic Voice (USA, Europe) (Program)",
@@ -830,7 +823,7 @@
       "title": "MAX BASIC (Japan) (MAX)",
       "status": "flagged",
       "check": "basic-ready",
-      "reason": "RUN"
+      "reason": "2047 BASIC BYTES FREE"
     },
     {
       "title": "Maze Man (USA, Europe)",
@@ -920,8 +913,7 @@
     {
       "title": "Muistio 64 (Finland) (Program)",
       "status": "flagged",
-      "check": "basic-ready",
-      "reason": "RUN"
+      "check": "basic-ready"
     },
     {
       "title": "Music Composer (World) (MAX)",
@@ -958,9 +950,9 @@
     },
     {
       "title": "Nordic Power Action Cartridge (USA, Europe) (v7.2) (Program)",
-      "status": "ok",
+      "status": "utility",
       "check": "utility",
-      "reason": "READY. (a BASIC extension or utility)"
+      "reason": "READY. from a BASIC extension or utility that took over: its start screen (\"########@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\")"
     },
     {
       "title": "Nova Blast (USA, Europe)",
@@ -1023,8 +1015,7 @@
     {
       "title": "Park Patrol (USA, Europe)",
       "status": "flagged",
-      "check": "basic-ready",
-      "reason": "RUN"
+      "check": "basic-ready"
     },
     {
       "title": "Pastfinder (USA, Europe)",
@@ -1080,9 +1071,9 @@
     },
     {
       "title": "Power Cartridge (USA, Europe) (Program)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 2"
+      "status": "utility",
+      "check": "utility",
+      "reason": "READY. from a BASIC extension or utility that took over: the vector at 0302h"
     },
     {
       "title": "Princess and the Frog (USA, Europe)",
@@ -1093,13 +1084,13 @@
       "title": "Professional Skateboard Simulator + Fast Food + Pro Tennis Simulator (USA, Europe) (Fun Play)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 110"
+      "reason": "picture unchanged since frame 109"
     },
     {
       "title": "PS-64 (Finland) (v2.00) (Program)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 1"
+      "reason": "picture unchanged since frame 0"
     },
     {
       "title": "Q-bert (USA, Europe)",
@@ -1130,38 +1121,32 @@
     {
       "title": "Rechenlowe, Der - Fit in Addition und Subtraktion - 2.-3. Schuljahr (Germany)",
       "status": "flagged",
-      "check": "basic-ready",
-      "reason": "RUN"
+      "check": "basic-ready"
     },
     {
       "title": "Rechenlowe, Der - Fit in Addition und Subtraktion - 3.-4. Schuljahr (Germany)",
       "status": "flagged",
-      "check": "basic-ready",
-      "reason": "RUN"
+      "check": "basic-ready"
     },
     {
       "title": "Rechenlowe, Der - Fit in Geometrie - 3.-4. Schuljahr (Germany)",
       "status": "flagged",
-      "check": "basic-ready",
-      "reason": "RUN"
+      "check": "basic-ready"
     },
     {
       "title": "Rechenlowe, Der - Fit in Mathematik - 1. Schuljahr (Germany)",
       "status": "flagged",
-      "check": "basic-ready",
-      "reason": "RUN"
+      "check": "basic-ready"
     },
     {
       "title": "Rechenlowe, Der - Fit in Multiplikation und Division - 2.-3. Schuljahr (Germany)",
       "status": "flagged",
-      "check": "basic-ready",
-      "reason": "RUN"
+      "check": "basic-ready"
     },
     {
       "title": "Rechenlowe, Der - Fit in Multiplikation und Division - 3.-4. Schuljahr (Germany)",
       "status": "flagged",
-      "check": "basic-ready",
-      "reason": "RUN"
+      "check": "basic-ready"
     },
     {
       "title": "Rechtschreiblowe, Der - Fit in Rechtschreibung - 3.-4. Schuljahr (Germany)",
@@ -1176,9 +1161,9 @@
     },
     {
       "title": "REX-Ramfloppy (USA, Europe) (v4.0) (Program)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "RUN"
+      "status": "fails",
+      "check": "basic-error",
+      "reason": "?SYNTAX  ERROR#N###&#%#E#]<C##8#%#E##PE#"
     },
     {
       "title": "River Raid (USA, Europe)",
@@ -1269,9 +1254,9 @@
     },
     {
       "title": "Simons' BASIC (USA, Europe) (Program)",
-      "status": "ok",
+      "status": "utility",
       "check": "utility",
-      "reason": "READY. (a BASIC extension or utility)"
+      "reason": "READY. from a BASIC extension or utility that took over: the vector at 0300h"
     },
     {
       "title": "Solar Fox (USA, Europe)",
@@ -1316,9 +1301,9 @@
     },
     {
       "title": "Speedsaver Combi (USA, Europe) (Program)",
-      "status": "ok",
-      "check": "utility",
-      "reason": "READY. (a BASIC extension or utility)"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "30717 BYTES FREE"
     },
     {
       "title": "Spitball (USA, Europe)",
@@ -1352,15 +1337,14 @@
     },
     {
       "title": "Stat 64 (USA, Europe) (Program)",
-      "status": "fails",
-      "check": "basic-error",
-      "reason": "?SYNTAX  ERROR IN 1"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "30717 BYTES FREE"
     },
     {
       "title": "States and Capitals Tutorial (USA)",
       "status": "ok",
-      "check": "ok",
-      "reason": "started with RUN"
+      "check": "ok"
     },
     {
       "title": "Stix (USA, Europe)",
@@ -1379,9 +1363,9 @@
     },
     {
       "title": "Super Expander 64 (USA, Europe) (Program)",
-      "status": "ok",
+      "status": "utility",
       "check": "utility",
-      "reason": "READY. (a BASIC extension or utility)"
+      "reason": "READY. from a BASIC extension or utility that took over: MEMSIZ 0000h"
     },
     {
       "title": "Super Explode 5 (USA, Europe) (Program)",
@@ -1401,15 +1385,15 @@
     },
     {
       "title": "Super Snapshot 5 (Europe) (Program)",
-      "status": "ok",
-      "check": "utility",
-      "reason": "READY. (a BASIC extension or utility)"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "cartridge type 20 runs as a plain ROM: the bare machine's READY."
     },
     {
       "title": "Super Snapshot 5 (USA) (Program)",
-      "status": "ok",
-      "check": "utility",
-      "reason": "READY. (a BASIC extension or utility)"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "cartridge type 20 runs as a plain ROM: the bare machine's READY."
     },
     {
       "title": "Super Zaxxon (USA, Europe)",
@@ -1448,8 +1432,7 @@
     {
       "title": "Tenpins (USA, Europe)",
       "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 1"
+      "check": "basic-ready"
     },
     {
       "title": "Tenpins + Meteor Runner + Vortex (USA, Europe) (Megafun)",
@@ -1479,8 +1462,7 @@
     {
       "title": "Tool-64, The (USA, Europe)",
       "status": "flagged",
-      "check": "basic-ready",
-      "reason": "RUN"
+      "check": "basic-ready"
     },
     {
       "title": "Tooth Invaders (USA, Europe)",
@@ -1529,9 +1511,8 @@
     },
     {
       "title": "Utah Counties Tutorial (USA)",
-      "status": "fails",
-      "check": "basic-error",
-      "reason": "?SYNTAX  ERROR IN 3030"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "VIC-Text 64 (Sweden) (Program)",
@@ -1541,8 +1522,7 @@
     {
       "title": "Videomate (USA, Europe) (Program)",
       "status": "flagged",
-      "check": "basic-ready",
-      "reason": "RUN"
+      "check": "basic-ready"
     },
     {
       "title": "Viduzzles - Computerized Jigsaw Puzzles (USA, Europe)",
@@ -1567,15 +1547,15 @@
     },
     {
       "title": "Warp Speed (USA, Europe) (v1) (Program)",
-      "status": "ok",
-      "check": "utility",
-      "reason": "READY. (a BASIC extension or utility)"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "cartridge type 16 runs as a plain ROM: the bare machine's READY."
     },
     {
       "title": "Warp Speed (USA, Europe) (v2.0) (Program)",
-      "status": "ok",
-      "check": "utility",
-      "reason": "READY. (a BASIC extension or utility)"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "cartridge type 16 runs as a plain ROM: the bare machine's READY."
     },
     {
       "title": "Webster - The Word Game (USA, Europe)",

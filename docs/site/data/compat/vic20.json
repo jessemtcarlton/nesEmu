@@ -47,15 +47,15 @@
     },
     {
       "title": "Amazing Maze (World)",
-      "status": "fails",
-      "check": "basic-error",
-      "reason": "?SYNTAX  ERROR IN 3328"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "3581 BYTES FREE"
     },
     {
       "title": "Amazing Maze (World) (Alt)",
-      "status": "fails",
-      "check": "basic-error",
-      "reason": "?SYNTAX  ERROR IN 3328"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "3581 BYTES FREE"
     },
     {
       "title": "Amidar (Europe)",
@@ -104,7 +104,7 @@
       "title": "Assam (World) (SYS 700) (Program)",
       "status": "flagged",
       "check": "basic-ready",
-      "reason": "RUN"
+      "reason": "*** ASSEMBLING ***"
     },
     {
       "title": "Astroblitz (Europe)",
@@ -149,9 +149,9 @@
     },
     {
       "title": "BASIC 4.0 (World) (Program)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 126"
+      "status": "utility",
+      "check": "utility",
+      "reason": "READY. from a BASIC extension or utility that took over: its start screen (\"4\")"
     },
     {
       "title": "BASIC V5 (World) (Program)",
@@ -186,9 +186,9 @@
     },
     {
       "title": "Buti Toolkit (World) (Program)",
-      "status": "ok",
+      "status": "utility",
       "check": "utility",
-      "reason": "READY. (a BASIC extension or utility)"
+      "reason": "READY. from a BASIC extension or utility that took over: MEMSIZ 0000h"
     },
     {
       "title": "Cannonball Blitz (Japan, USA)",
@@ -268,9 +268,9 @@
     },
     {
       "title": "Combasic (World) (SYS 45056) (Program)",
-      "status": "ok",
-      "check": "utility",
-      "reason": "READY. (a BASIC extension or utility)"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "SYS45056"
     },
     {
       "title": "Commodore Artist (Japan, USA) (Program)",
@@ -413,9 +413,9 @@
     },
     {
       "title": "ExBASIC Level II (World) (Program)",
-      "status": "ok",
+      "status": "utility",
       "check": "utility",
-      "reason": "READY. (a BASIC extension or utility)"
+      "reason": "READY. from a BASIC extension or utility that took over: MEMSIZ 1DB0h"
     },
     {
       "title": "Face Maker (World)",
@@ -525,15 +525,15 @@
     },
     {
       "title": "HesWriter (World) (v1.1) (Program)",
-      "status": "fails",
-      "check": "basic-error",
-      "reason": "?OUT OF MEMORY  ERROR"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "RROR IN 190"
     },
     {
       "title": "Hires Toolkit (World) (SYS 45056) (Program)",
-      "status": "ok",
+      "status": "utility",
       "check": "utility",
-      "reason": "READY. (a BASIC extension or utility)"
+      "reason": "READY. from a BASIC extension or utility that took over: the vector at 0300h"
     },
     {
       "title": "Home Babysitter (World)",
@@ -547,15 +547,13 @@
     },
     {
       "title": "IFR (Flight Simulator) (World)",
-      "status": "fails",
-      "check": "basic-error",
-      "reason": "?SYNTAX  ERROR########"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "IFR (Flight Simulator) (World) (Alt)",
-      "status": "fails",
-      "check": "basic-error",
-      "reason": "?SYNTAX  ERROR########"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "In the Chips (Japan, USA)",
@@ -606,8 +604,7 @@
     {
       "title": "Kindercomp (World)",
       "status": "ok",
-      "check": "ok",
-      "reason": "started with RUN"
+      "check": "ok"
     },
     {
       "title": "Lazer Zone (World)",
@@ -879,9 +876,9 @@
     },
     {
       "title": "Programmer's Aid Cartridge (World) (SYS 28681) (Program)",
-      "status": "ok",
+      "status": "utility",
       "check": "utility",
-      "reason": "READY. (a BASIC extension or utility)"
+      "reason": "READY. from a BASIC extension or utility that took over: its start screen (\"#### @@@@@###$(@@@@@##\")"
     },
     {
       "title": "Protector (World)",
@@ -1023,8 +1020,7 @@
     {
       "title": "Screen Master (World) (Program)",
       "status": "flagged",
-      "check": "basic-ready",
-      "reason": "RUN"
+      "check": "basic-ready"
     },
     {
       "title": "Sea Wolf (Japan, USA)",
@@ -1085,8 +1081,7 @@
     {
       "title": "Space Snake (Netherlands)",
       "status": "flagged",
-      "check": "basic-ready",
-      "reason": "RUN"
+      "check": "basic-ready"
     },
     {
       "title": "Speed Math & Bingo Math (Japan, USA)",
@@ -1187,9 +1182,9 @@
     },
     {
       "title": "Super Expander (World) (Program)",
-      "status": "ok",
+      "status": "utility",
       "check": "utility",
-      "reason": "READY. (a BASIC extension or utility)"
+      "reason": "READY. from a BASIC extension or utility that took over: MEMSIZ 0000h"
     },
     {
       "title": "Super Smash (Europe)",
@@ -1235,9 +1230,8 @@
     },
     {
       "title": "Titan (World)",
-      "status": "fails",
-      "check": "basic-error",
-      "reason": "?SYNTAX  ERROR IN 2056"
+      "status": "flagged",
+      "check": "basic-ready"
     },
     {
       "title": "Tomarc the Barbarian (World)",
@@ -1267,27 +1261,26 @@
     },
     {
       "title": "Turtle Graphics (World) (Alt 2) (Program)",
-      "status": "fails",
-      "check": "basic-error",
-      "reason": "?OUT OF MEMORY  ERROR"
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 192"
     },
     {
       "title": "Turtle Graphics (World) (Alt) (Program)",
-      "status": "fails",
-      "check": "basic-error",
-      "reason": "?OUT OF MEMORY  ERROR"
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 192"
     },
     {
       "title": "Turtle Graphics (World) (Program)",
-      "status": "fails",
-      "check": "basic-error",
-      "reason": "?OUT OF MEMORY  ERROR"
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 192"
     },
     {
       "title": "Tutankham (World)",
       "status": "flagged",
-      "check": "basic-ready",
-      "reason": "RUN"
+      "check": "basic-ready"
     },
     {
       "title": "Type Attack (Japan, USA)",
@@ -1307,27 +1300,27 @@
     },
     {
       "title": "VC Song-Cartridge - Inventio-Pac (Germany) (Program) [b]",
-      "status": "fails",
-      "check": "basic-error",
-      "reason": "?SYNTAX  ERROR IN 8224"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "3581 BYTES FREE"
     },
     {
       "title": "VC Song-Cartridge - The Mad Boogy (Germany) (Alt) (Program)",
       "status": "flagged",
       "check": "basic-ready",
-      "reason": "RUN"
+      "reason": "3581 BYTES FREE"
     },
     {
       "title": "VC Song-Cartridge - The Mad Boogy (Germany) (Program)",
       "status": "flagged",
       "check": "basic-ready",
-      "reason": "RUN"
+      "reason": "3581 BYTES FREE"
     },
     {
       "title": "VC Song-Cartridge - The Synthe-Song (Germany) (Program)",
       "status": "flagged",
       "check": "basic-ready",
-      "reason": "RUN"
+      "reason": "3581 BYTES FREE"
     },
     {
       "title": "VC-20 Diagnostic (Europe) (Program)",
@@ -1384,7 +1377,7 @@
       "title": "VIC Rabbit (World) (Program) [b]",
       "status": "flagged",
       "check": "basic-ready",
-      "reason": "RUN"
+      "reason": "3581 BYTES FREE"
     },
     {
       "title": "VIC Radar Rat Race (Europe)",
@@ -1447,9 +1440,9 @@
     },
     {
       "title": "VicTool (World) (SYS 45056) (Program)",
-      "status": "ok",
+      "status": "utility",
       "check": "utility",
-      "reason": "READY. (a BASIC extension or utility)"
+      "reason": "READY. from a BASIC extension or utility that took over: the vector at 0300h"
     },
     {
       "title": "Video Vermin (World)",
@@ -1490,7 +1483,7 @@
       "title": "W&T Parallel-Interface (World) (Program)",
       "status": "flagged",
       "check": "basic-ready",
-      "reason": "RUN"
+      "reason": "3581 BYTES FREE"
     },
     {
       "title": "Wacky Waiters (Europe) (SYS 48896)",
