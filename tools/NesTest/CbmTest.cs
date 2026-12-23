@@ -46,6 +46,8 @@ static class CbmTest
             DiskChangeKept(kind, n);
             DriveSetting(kind, n);
             RewindMidLoad(kind, n, null);
+            LargeDisks(kind, n + " (.d64)", 64, 174848, ".d64");
+            LargeDisks(kind, n + " (.d81)", 16, 819200, ".d81");
             RomsFollowBios(kind, n);
             BrotliBomb(Empty(kind), n);
         }
@@ -420,6 +422,28 @@ static class CbmTest
 
     /// <summary>A rewind to a state taken in the middle of a LOAD from a .d64 (the transfer in progress, its channel open): after the rewind
     /// the load goes on to the program's end. Over the virtual drive, or over the true one when the originals are given.</summary>
+    /// <summary>Many disks written all over (incompressible) in the media of a machine: the state holds them all, and a load into a new
+    /// machine brings each disk back as saved. The console's own part of a state is about 8 MB, so this passes only when the disks count
+    /// toward the state's limit.</summary>
+    static void LargeDisks(CbmKind kind, string n, int count, int size, string ext)
+    {
+        var imgs = RandomDisks.Empty(count, size, ext);
+        CbmMachine src = kind == CbmKind.C64 ? new C64() : new Vic20();
+        src.FirmwareChoice = CbmFirmwareChoice.BuiltIn;
+        src.Load("disk0" + ext, imgs[0].Data, [], new MediaSet(imgs));
+        RandomDisks.Fill(new Random(count + size), imgs);
+        byte[] file;
+        try { file = src.SaveState(); }
+        catch (Exception e) { Check(false, $"{n}: {count} disks of {size >> 10} KB written all over are saved ({e.GetType().Name}: {e.Message})"); return; }
+        var dsts = RandomDisks.Empty(count, size, ext);
+        CbmMachine dst = kind == CbmKind.C64 ? new C64() : new Vic20();
+        dst.FirmwareChoice = CbmFirmwareChoice.BuiltIn;
+        dst.Load("disk0" + ext, dsts[0].Data, [], new MediaSet(dsts));
+        string got = Refusal(dst, file);
+        Check(got == "loaded" && RandomDisks.Same(dsts, imgs),
+            $"{n}: {count} disks of {size >> 10} KB written all over load back as saved ({file.Length >> 20} MB compressed, {got})");
+    }
+
     static void RewindMidLoad(CbmKind kind, string n, CbmRoms? roms)
     {
         int start = kind == CbmKind.C64 ? 0x0801 : 0x1001;
