@@ -194,8 +194,7 @@ public sealed partial class Sms : ICartridgeCore
         StateSnapshot.Save(this, undo, Excluded);
         try
         {
-            StateSnapshot.Load(this, raw.ToArray(), Excluded);
-            if (!StateIsConsistent()) throw new InvalidDataException("Save state values out of range");
+            StateSnapshot.Load(this, raw.ToArray(), Excluded, StateIsConsistent);
         }
         catch (Exception e) // any failure of the reader (also OOM, NullReference) restores the undo copy first
         {

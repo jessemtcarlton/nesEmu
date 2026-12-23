@@ -10,6 +10,13 @@ namespace NesCore;
 [AttributeUsage(AttributeTargets.Field)]
 public sealed class NonStateAttribute : Attribute { }
 
+/// <summary>Marks a class or array field that the console may legitimately not have (set to null by a load, a power-on or an
+/// unload in normal operation, e.g. a cartridge's optional chip). A save state may null any other such field only if the live
+/// console has it null already: a null in a field the console always has is refused (InvalidDataException) before the console
+/// changes, since the next frame would fail on it.</summary>
+[AttributeUsage(AttributeTargets.Field)]
+public sealed class StateNullableAttribute : Attribute { }
+
 /// <summary>Marks another emulation core's assembly (GbCore) whose classes and structs the save-state walker may serialize
 /// like NesCore's own (see <see cref="StateSnapshot"/>).</summary>
 [AttributeUsage(AttributeTargets.Assembly)]
@@ -85,19 +92,37 @@ sealed class StateSerializer
     /// <summary>The nulled fields of a failed load on the same root, handed back to this load (see <see cref="_failedLoad"/>).</summary>
     Dictionary<(object Owner, FieldInfo Field), object>? _revive;
 
-    /// <summary>Reads a raw snapshot into <paramref name="root"/>. A failure keeps what it nulled for the undo load (see <see cref="_failedLoad"/>).</summary>
-    public void RunLoad(object root)
+    /// <summary>Reads a raw snapshot into <paramref name="root"/>. <paramref name="valid"/> runs after the walk, inside the same
+    /// transaction: false refuses the load (InvalidDataException). A failure, whatever its cause, keeps what it nulled for the
+    /// undo load (see <see cref="_failedLoad"/>).</summary>
+    public void RunLoad(object root, Func<bool>? valid = null)
     {
         var failed = _failedLoad;
         _failedLoad = null;
         if (failed is { } f && ReferenceEquals(f.Root, root)) _revive = f.Nulled;
-        try { Run(root); }
+        try
+        {
+            Run(root);
+            if (valid != null && !valid()) throw new InvalidDataException("Save state values out of range");
+        }
         catch
         {
             if (_nulled != null) _failedLoad = (root, _nulled);
             throw;
         }
     }
+
+    /// <summary>A named-format load nulled <paramref name="owner"/>.<paramref name="f"/> (a field that may be null, see
+    /// <see cref="StateNullableAttribute"/>): the object is kept for the undo load on the same root, as a failed raw load keeps it.</summary>
+    internal static void KeepForUndo(object root, object owner, FieldInfo f, object old)
+    {
+        var nulled = _failedLoad is { } p && ReferenceEquals(p.Root, root) ? p.Nulled : new Dictionary<(object Owner, FieldInfo Field), object>();
+        nulled[(owner, f)] = old;
+        _failedLoad = (root, nulled);
+    }
+
+    /// <summary>A named-format load succeeded: nothing is left to undo.</summary>
+    internal static void ClearUndo() => _failedLoad = null;
 
     /// <summary>Walks the graph from <paramref name="root"/>. Once per serializer.</summary>
     public void Run(object root)
@@ -265,9 +290,15 @@ sealed class StateSerializer
             var kind = kinds[i];
             // a field a failed load nulled gets its object back: the state has data for it, and the object holds the undo's values
             bool revived = false;
-            if (!Writing && cur == null && kind == Kind.Class && _revive != null && _revive.Remove((o, f), out var old)) { cur = old; revived = true; }
+            if (!Writing && cur == null && kind is Kind.Class or Kind.Array && _revive != null && _revive.Remove((o, f), out var old)) { cur = old; revived = true; }
             var nv = Process(kind, f.FieldType, cur, f);
-            if (!Writing && kind == Kind.Class && cur != null && nv == null) (_nulled ??= new())[(o, f)] = cur;
+            if (!Writing && cur != null && nv == null && kind is Kind.Class or Kind.Array)
+            {
+                // the state empties a field the console has: the next frame would fail on it unless the field may be null
+                if (!f.IsDefined(typeof(StateNullableAttribute), false))
+                    throw new InvalidDataException($"Save state is corrupt: {f.DeclaringType!.Name}.{f.Name} is empty in the state, but the console always has it");
+                (_nulled ??= new())[(o, f)] = cur;
+            }
             // writing changes nothing; a read stores values (boxed copies) and replaced arrays back
             if (!Writing && (revived || !ReferenceEquals(nv, cur) || kind is Kind.Enum or Kind.Primitive or Kind.Struct)) f.SetValue(o, nv);
         }
@@ -507,6 +538,7 @@ public sealed partial class Nes
             undoPicture.CopyTo(Ppu.FrameBuffer, 0);
             throw;
         }
+        StateSerializer.ClearUndo(); // the named load went through: the nulled fields it kept are not needed
         Apu.SampleRate = sampleRate;
         AfterStateLoad(reg, cpuRev, ppuRev);
         Apu.ClearAudioBuffer();

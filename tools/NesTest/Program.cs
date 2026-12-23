@@ -50,6 +50,7 @@ using NesCore;
 //   NesTest smstest [--root <dir with testroms/>] [--part roms|state] [--shots dir]; smsshot <rom|zip> <frames> <out.png> [--model sg|sms|gg]   (Sega 8-bit core)
 //   NesTest familybasictest [--part unit|real] [--cart <rom|zip>] [--tape <wav|zip>] [--seconds n] [--shots dir]   (Family BASIC keyboard and Data Recorder)
 //   NesTest coretest                                               (system-neutral services on a non-NES test core, CoreTest.cs)
+//   NesTest statewalk [gb] [gbc] [snes] [gba] [pce] [md] [sms]     (hostile state-file walk of the cores alone, CoreTest.StateWalk.cs)
 //   NesTest keyboardtest                                           (emulated keyboards: typing, bindings, movies, netplay, display, Lua; KeyboardTest.cs)
 //   NesTest mediatest                                              (removable media: commands, bay, overlays, states, sets, CD images and CHD; MediaTest.cs)
 //   NesTest chdverify <file.chd|dir>... [--extract <dir>]          (decode every hunk of CHDs, check CRCs and SHA-1s, speed; ChdVerify.cs)
@@ -147,6 +148,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "shaders" => ShaderDump.Run(args),
     "runaheadtest" => RunAheadTest.Run(args),
     "coretest" => CoreTest.Run(args),
+    "statewalk" => CoreTest.RunStateWalk(args),
     "keyboardtest" => KeyboardTest.Run(args),
     "mediatest" => MediaTest.Run(args),
     "chdverify" => ChdVerify.Run(args),

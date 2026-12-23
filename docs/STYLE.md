@@ -60,6 +60,9 @@ States are written by reflection over the live object graph (`SaveState.cs`), wi
   rebuilt from saved fields when it's needed (`Nes.AfterStateLoad` is the place for whole-console fix-ups).
 - Load is validated **before** the running game is touched, and nothing loaded from a state is used as an unchecked index:
   states come from files and netplay peers, so treat them as untrusted input (see "Untrusted input" below).
+- A state may not **empty** a class or array field the console has (the next frame would fail on it): the walker refuses it.
+  A field that is really null in normal use (an optional chip, a disc that can be ejected) is marked `[StateNullable]`. A
+  console's post-load check (`StateIsConsistent`) is passed to the load, so a refused state is undone by the same transaction.
 - `NesTest statetest`, `statecompat` (states of earlier builds) and `rewindtest` must pass after any change to emulated state.
 
 ## Threads and locks

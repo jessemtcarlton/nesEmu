@@ -133,6 +133,7 @@ sealed class StateDocument
     uint _sig = 2166136261;
     Obj _root = null!;
     bool _sameLayout;
+    object? _applyRoot; // the console Apply copies into: the undo key of the fields it empties
 
     StateDocument(BinaryReader r, Dictionary<string, StateLayout> layouts, StateLayout[]? types) { _r = r; _layouts = layouts; _types = types; }
 
@@ -288,6 +289,7 @@ sealed class StateDocument
         _sameLayout = live.All(x => x.Now != null && x.Now.SameAs(x.Old));
         // fields the state knows nothing about get their power-on values, not whatever the running game left in them
         if (!_sameLayout && live.Any(x => x.Type != null && StateSerializer.FieldsOf(x.Type).Any(f => x.Old.Find(f) < 0))) nes.PowerOn();
+        _applyRoot = nes;
         ApplyFields(_root, nes);
     }
 
@@ -315,6 +317,13 @@ sealed class StateDocument
             // readonly arrays and parts are made by the constructor and never null: a state that says otherwise is damaged
             // (or hostile) and would only fail later, in the middle of a frame
             if (nv == null && cur != null && f.IsInitOnly) throw new InvalidDataException($"Save state is corrupt ({type.Name}.{f.Name} is missing)");
+            if (nv == null && cur != null && !f.FieldType.IsValueType)
+            {
+                // a class or array the console has: the state may empty it only where the field may be null (see StateNullableAttribute)
+                if (!f.IsDefined(typeof(StateNullableAttribute), false))
+                    throw new InvalidDataException($"Save state is corrupt: {type.Name}.{f.Name} is empty in the state, but the console always has it");
+                StateSerializer.KeepForUndo(_applyRoot!, target, f, cur);
+            }
             if (!ReferenceEquals(nv, cur) || f.FieldType.IsValueType) f.SetValue(target, nv); // a struct is changed in its box
         }
     }

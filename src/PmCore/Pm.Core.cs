@@ -150,8 +150,7 @@ public sealed partial class Pm : ICartridgeCore
         uint biosBefore = _biosId;
         try
         {
-            StateSnapshot.Load(this, raw.ToArray(), Excluded);
-            if (!StateIsConsistent()) throw new InvalidDataException("Save state values out of range");
+            StateSnapshot.Load(this, raw.ToArray(), Excluded, StateIsConsistent);
             if (_stateBiosId != _biosId && !UseBios(_stateBiosId))
                 throw new InvalidDataException(BiosIds.Missing(ConsoleSystem.PokemonMini, _stateBiosId, "save state"));
         }

@@ -31,8 +31,7 @@ public sealed partial class GameBoy
         byte[] undo = SaveStateRaw();
         try
         {
-            StateSnapshot.Load(this, data.ToArray(), Excluded);
-            if (!StateIsConsistent()) throw new InvalidDataException("Save state values out of range");
+            StateSnapshot.Load(this, data.ToArray(), Excluded, StateIsConsistent);
         }
         catch (Exception e) // any failure of the reader (also OOM, NullReference) restores the undo copy first
         {
