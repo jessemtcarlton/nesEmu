@@ -17,8 +17,8 @@ static partial class MusicTest
         public void Render(Span<float> stereo) { if (FailRender) throw new InvalidOperationException("The faulty engine fails in Render."); stereo.Fill(0.25f); }
     }
 
-    /// <summary>A synthetic engine for a long track: Render fills a constant level and counts the frames, so a 10-minute track costs
-    /// little to render (the seek's lock and worker are what the checks measure).</summary>
+    /// <summary>A synthetic engine for a long track: Render fills a constant level and spends a fixed time a call (0.5 ms for a 4096-frame
+    /// block: a 10-minute track costs about 3.5 s of engine time), so the lock checks measure a real cost and not the speed of a fill.</summary>
     sealed class RampEngine : IMusicEngine
     {
         /// <summary>Frames rendered since the last Start.</summary>
@@ -29,7 +29,13 @@ static partial class MusicTest
         public IReadOnlyList<int> PlayOrder => [0];
         public MusicTrackInfo Track(int track) => new("Ramp", 600_000, 0);
         public void Start(int track, int sampleRate) => Frames = 0;
-        public void Render(Span<float> stereo) { stereo.Fill(0.1f); Frames += stereo.Length / 2; }
+        public void Render(Span<float> stereo)
+        {
+            var spin = System.Diagnostics.Stopwatch.GetTimestamp();
+            while (System.Diagnostics.Stopwatch.GetElapsedTime(spin).TotalMilliseconds < 0.5 * stereo.Length / 8192.0) { }
+            stereo.Fill(0.1f);
+            Frames += stereo.Length / 2;
+        }
     }
 
     /// <summary>The player's behaviour around its engines, the file reads, the seeks and the export (MusicPlayer).</summary>
@@ -107,7 +113,7 @@ static partial class MusicTest
         {
             int n = Interlocked.Increment(ref opens);
             if (n == 1) return new RampEngine();                              // the track that starts
-            if (n == 2) { gateA.Wait(); return engA = new RampEngine(); }      // the older seek's worker, held here
+            if (n == 2) { gateA.Wait(20_000); return engA = new RampEngine(); } // the older seek's worker, held here (a bound: a broken build must not hang)
             return engB = new RampEngine();                                    // the newer seek's worker
         }) { SampleRate = 48000 };
         older.Entries.Add(new MusicEntry { Path = "ramp.ramp", Name = "ramp.ramp", LengthMs = 600_000, FadeMs = 0 });
