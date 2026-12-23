@@ -10,6 +10,24 @@ using Brand = NesCore.Branding.Theme;
 namespace NesAndroid;
 
 /// <summary>
+/// The menu's list. After each layout it calls <see cref="AfterLayout"/>: ScrollView also scrolls a newly focused row into view
+/// in its layout pass, after the focus change, so a row kept below the pinned section band (MainActivity.Menu.cs,
+/// KeepFocusBelowBand) must be checked once that pass is done.
+/// </summary>
+public sealed class MenuScroll : ScrollView
+{
+    public Action? AfterLayout;
+
+    public MenuScroll(Context c) : base(c) { }
+
+    protected override void OnLayout(bool changed, int l, int t, int r, int b)
+    {
+        base.OnLayout(changed, l, t, r, b);
+        AfterLayout?.Invoke();
+    }
+}
+
+/// <summary>
 /// Full-size overlay for the menu panel: a translucent scrim (tap = close) plus the panel itself.
 /// Landscape: the panel is a column on the right (~40% of the width). Portrait: a sheet that fills the area below
 /// the game picture (the controls area), so the game stays fully visible above it.
@@ -194,7 +212,7 @@ public partial class MainActivity
 
         _panelList = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Vertical };
         _panelList.SetPadding(0, 0, 0, _mp8 * 3);
-        _panelScroll = new ScrollView(this) { FillViewport = true };
+        _panelScroll = new MenuScroll(this) { FillViewport = true, AfterLayout = () => KeepFocusBelowBand(CurrentFocus) };
         _panelScroll.AddView(_panelList);
         _panelScroll.ScrollChange += (_, _) => MarkSection();
         // the section in view stays pinned over the top of the list once its band has scrolled away (MainActivity.Menu.cs, MarkSection)
@@ -597,14 +615,15 @@ public partial class MainActivity
 
     /// <summary>While the pinned band shows, a focused row that the list would scroll to the top of the viewport is scrolled
     /// to sit just below the band instead: the focus moves on under the band, and the next D-pad step still moves it.</summary>
-    void KeepFocusBelowBand(View focus)
+    void KeepFocusBelowBand(View? focus)
     {
-        if (!_menuOpen || _sticky.Visibility != ViewStates.Visible || _sticky.Height <= 0) return;
+        if (focus == null || !_menuOpen || _sticky.Visibility != ViewStates.Visible || _sticky.Height <= 0) return;
         int top = 0;
         View? v = focus;
         while (v != null && v != _panelList) { top += v.Top; v = v.Parent as View; }
         if (v == null) return; // not a row of the list
-        if (top < _panelScroll.ScrollY + _sticky.Height) _panelScroll.ScrollTo(0, Math.Max(0, top - _sticky.Height));
+        // a smooth scroll: it replaces the one the focus change may have started (a plain ScrollTo is undone by that animation)
+        if (top < _panelScroll.ScrollY + _sticky.Height) _panelScroll.SmoothScrollTo(0, Math.Max(0, top - _sticky.Height));
     }
 
     /// <summary>A section's name for its band: the band's pixel font has no "&amp;", so it is spelt out.</summary>

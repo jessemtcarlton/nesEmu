@@ -89,7 +89,8 @@ from any of these:
   "3-D game: tap 3-D at the top, or open Menu > Cardboard & 3-D" (or "3-D glasses mode: ...", "Red / blue 3-D: ..."). The
   3-D button is for touch; with a controller or a TV remote, the menu has the view (Menu > Cardboard & 3-D).
 - In the library, long-press a game (or press Y / Menu on it) and choose **Play in Cardboard (3-D viewer)**: the game opens
-  straight in the view.
+  straight in the view. If **Resume when a game opens** is Ask and the game has an "On close" state, the view waits until the
+  "Resume where you left off?" question is answered (Resume or Start over), so the question is not seen flat in the viewer.
 
 Then the phone turns to landscape, the touch controls and buttons go, and the
 screen shows the two eyes' pictures side by side, each bent to suit the viewer's lenses so the picture looks flat through

@@ -19,7 +19,8 @@ The Android app has one slide-out menu panel, headed "Pit stop". It is built by 
 - Each section starts with a band: a raised strip with the beam mark, the section's name in cyan capitals and a chevron.
   Tap the band (or press A on it) to fold the section to its band (▸) or open it again (▾); folded sections stay folded
   the next time the menu opens. While a section's band has scrolled out of sight, a copy of it stays pinned over the top of
-  the list (with ▲: tap it to go back to the section's start). The next section's band pushes it up out of the way. Names
+  the list (with ▲: tap it to go back to the section's start). A row that the focus moves to (D-pad, pad) is scrolled to sit
+  below the pinned band, never under it. The next section's band pushes it up out of the way. Names
   with "&" are spelt with "and" on the bands (the band's lettering has no "&").
 
 ![The menu panel with a Virtual Boy game: the Cardboard button next to ✕, the section tabs with SAVE / LOAD STATE underlined, and the Save / load state band at the top of the list](../img/manual/android-menu-sections.png)

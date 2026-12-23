@@ -626,6 +626,7 @@ public partial class LibraryActivity : Activity
         var items = new List<(string text, Action act)>
         {
             ("Open", () => OpenPatched(p)),
+            ("Play in Cardboard (3-D viewer)", () => OpenPatched(p, cardboard: true)),
             ("Rename…", () => RenamePatched(p)),
             (p.Game.Favourite ? "Remove from favourites" : "Add to favourites", () => { PatchStore.SetFavourite(this, p, !p.Game.Favourite); Rebuild(); }),
             ("Remove from library", () =>
