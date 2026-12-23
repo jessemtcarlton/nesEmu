@@ -16,7 +16,7 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **Power-on alignment.** The CPU/PPU alignment at power-on is fixed; it is random on hardware. (`docs/cleanroom/SPEC.md`)
 - **Differences from MesenCE.** 123 of 642 games differ from MesenCE over 3000 frames, a few unexplained. (`docs/accuracy/mesen-diff.md`)
 - **2C05-05 ID.** The $2002 ID of the RC2C05-05 is undocumented and left as open bus. (`src/NesCore/ConsoleRevision.cs`)
-- **Sweep, NES / Famicom (No-Intro, headered).** 0 fail, 7 unsupported, 123 flagged of 1392 (2026-12-19): [list](compat/nes.md).
+- **Sweep, NES / Famicom (No-Intro, headered).** 0 fail, 7 unsupported, 6 flagged of 1392 (2026-12-22): [list](compat/nes.md).
 
 ## Game Boy / Game Boy Color
 
@@ -48,7 +48,7 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **Cx4 timing.** Chip timing is not modelled; Mega Man X3's boss fights were not reached by the test script. (`docs/cleanroom/SNESCHIPS.md`)
 - **Unsupported chips.** Super FX, SA-1, S-DD1, SPC7110, DSP-3/4, ST011/018, OBC1, S-RTC games are refused. (`src/SnesCore/SnesCartridge.cs`)
 - **Input devices.** No multitap, mouse or Super Scope. (`src/SnesCore/Snes.Core.cs`)
-- **Sweep, Super NES / Super Famicom (No-Intro).** 2 fail, 10 unsupported, 25 flagged of 300 (2026-12-19): [list](compat/snes.md).
+- **Sweep, Super NES / Super Famicom (No-Intro).** 3 fail, 7 unsupported, 28 flagged of 300 (2026-12-22): [list](compat/snes.md).
 - **Sweep, Satellaview (branch nintendo-odd, not merged).** 30 fail, 0 unsupported, 5 flagged of 212 (2026-12-20): [list](compat/snes.md).
 
 ## Game Boy Advance
@@ -78,8 +78,8 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **No open bus.** Unmapped reads return FFh. (`src/SmsCore/Sms.Memory.cs`)
 - **Interrupt mode 0.** A non-RST byte on the bus is treated as RST 38h. (`src/Z80Core`)
 - **Nemesis mapper.** Coded but never selected by detection. (`src/SmsCore/SmsCartridge.cs`)
-- **Sweep, Master System / Mark III (No-Intro).** 1 fail, 0 unsupported, 0 flagged of 348 (2026-12-20): [list](compat/sega8.md).
-- **Sweep, Game Gear (No-Intro).** 1 fail, 0 unsupported, 0 flagged of 354 (2026-12-20): [list](compat/sega8.md).
+- **Sweep, Master System / Mark III (No-Intro).** 1 fail, 0 unsupported, 0 flagged of 348 (2026-12-22): [list](compat/sega8.md).
+- **Sweep, Game Gear (No-Intro).** 1 fail, 0 unsupported, 0 flagged of 354 (2026-12-22): [list](compat/sega8.md).
 
 ## Mega Drive / Genesis / 32X / Sega CD
 
@@ -96,7 +96,7 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **Sega CD high-level BIOS.** No CD player or backup RAM screen; backup RAM in BeamRacer's own layout (an original BIOS sees it unformatted); main-CPU jump table beyond FFFD06h assumed. (`src/MdCore/MegaCd.Hle.cs, src/MdCore/MegaCd.Backup.cs`)
 - **Sega CD not emulated parts.** Mode 1, CD+G subcode (R-W), the CD 32X combination, zipped discs, parent CHDs; Android: a Sega CD game can be hosted in netplay but not joined. (`docs/cleanroom/SEGACD.md`)
 - **PWM sampling.** Read once per YM2612 sample (about 53 kHz), sample-and-hold. (`src/MdCore/Mars.Pwm.cs`)
-- **Sweep, Mega Drive / Genesis (No-Intro).** 2 fail, 1 unsupported, 6 flagged of 932 (2026-12-20): [list](compat/md.md).
+- **Sweep, Mega Drive / Genesis (No-Intro).** 2 fail, 1 unsupported, 8 flagged of 932 (2026-12-22): [list](compat/md.md).
 - **Sweep, Sega CD / Mega-CD (14 CHD discs, built-in BIOS).** 0 fail, 0 unsupported, 13 flagged of 14 (2026-12-22): [list](compat/md.md).
 
 ## Virtual Boy
@@ -108,7 +108,7 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **Line-based VDC.** Register changes made mid-line show from the next line; VRAM access timing is not modelled. (`src/PceCore/Vdc.cs`)
 - **Inferred timing and layouts.** The raster compare's timing past the display and the 384 KB card layout were inferred from games, not documents. (`docs/cleanroom/PCENGINE.md`)
 - **Games that stop.** After Burner II runs into data and executes BRK; Dungeon Explorer freezes with the current 384 KB layout (an older one ran it but broke others); the rest stop on a blank or still screen for reasons not yet found. (`NesTest compat sweep on branch pcengine`)
-- **Sweep, PC Engine / TurboGrafx-16.** 1 fail, 0 unsupported, 6 flagged of 297 (2026-12-21): [list](compat/pce.md).
+- **Sweep, PC Engine / TurboGrafx-16.** 1 fail, 0 unsupported, 6 flagged of 297 (2026-12-22): [list](compat/pce.md).
 
 ## Commodore 64
 
@@ -165,8 +165,8 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **400/800/XL/XE: no BASIC, copy-protected A.E..** BeamRacer's OS has no BASIC: programs in BASIC need the original BASIC ROM (Air Rescue I returns to DOS and crashes, probably for this; unverified). A.E. (Side A)'s loader reads phantom sectors whose copy depends on the drive's exact timing; with the manual's ideal 810 timing it takes a path that crashes. Programs calling undocumented OS routines need the original OS. XIO 18 (fill) draws a line. The Kryoflux flux images of the set are not read. (`src/AtariCore/A8/Atari8.Os.cs`)
 - **Sweep, Atari 2600.** 4 fail, 0 unsupported, 8 flagged of 482 (2026-12-21): [list](compat/atari8.md).
 - **Sweep, Atari 5200.** 1 fail, 0 unsupported, 3 flagged of 71 (2026-12-22): [list](compat/atari8.md).
-- **Sweep, Atari 7800.** 1 fail, 0 unsupported, 3 flagged of 59 (2026-12-21): [list](compat/atari8.md).
-- **Sweep, Atari Lynx.** 0 fail, 0 unsupported, 1 flagged of 74 (2026-12-21): [list](compat/atari8.md).
+- **Sweep, Atari 7800.** 1 fail, 0 unsupported, 3 flagged of 59 (2026-12-22): [list](compat/atari8.md).
+- **Sweep, Atari Lynx.** 0 fail, 0 unsupported, 1 flagged of 74 (2026-12-22): [list](compat/atari8.md).
 - **Sweep, Atari 400/800/XL/XE.** 2 fail, 0 unsupported, 0 flagged of 5 (2026-12-22): [list](compat/atari8.md).
 
 ## FM Towns

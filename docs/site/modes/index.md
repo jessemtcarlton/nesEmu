@@ -9,6 +9,7 @@ The sweeps log the rarely used priority, mixing, blending and window modes each 
 | Set | Swept | Games | Modes |
 |---|---|---|---|
 | [32X](32x.md) | 2026-12-22 | 34 | 10 |
+| [Atari 400/800/XL/XE](atari8bit.md) | 2026-12-22 | 5 | 3 |
 | [Atari 5200](a5200.md) | 2026-12-22 | 71 | 8 |
 | [Atari 7800](a7800.md) | 2026-12-22 | 59 | 7 |
 | [Atari Lynx](lynx.md) | 2026-12-22 | 74 | 7 |

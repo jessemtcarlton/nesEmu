@@ -105,7 +105,7 @@ Boy Advance 300 games each), two workers.
 - **SuperGrafx**: 1941 Counter Attack is flagged with the VPC order sgxtech.txt gives and passes with the corrected order
   (`layertest`). With the correction, nothing in the set is flagged.
 - **No flag** in the NES (1,392), Mega Drive (932, apart from the two below), 32X, Master System, Game Gear, SG-1000, PC Engine,
-  SuperGrafx, Atari 5200, Atari 7800, Lynx, Virtual Boy, Commodore 64, VIC-20, MSX and MSX2 sets.
+  SuperGrafx, Atari 5200, Atari 7800, Atari 400/800/XL/XE (5), Lynx, Virtual Boy, Commodore 64, VIC-20, MSX and MSX2 sets.
 - No real emulation bug was found. The flags that remain are false positives, kept because the rules that would drop them
   would also drop the bugs they are for:
 
@@ -119,6 +119,24 @@ Boy Advance 300 games each), two workers.
 | Game Boy Advance | Mega Man Battle Network 4 Blue Moon | layer-missing: BG0 | An empty text layer during the intro. |
 | Game Boy | Mikeneko Holmes no Kishidou | layer-missing: BG | For the first 30 s the BG shows only colour 0 beside the text window; a 60 s run draws it. |
 | Game Boy Color | Bakukyuu Renpatsu!! Super B-Daman: Gekitan! Rising Valkyrie!! | layer-missing: BG | A name-entry screen and portrait in the window and sprites; the BG shows only colour 0 in the first 30 s. |
+
+### Flags in the stored baselines
+
+The baselines run each game 3000 frames with their own scripted input (the Sufami Turbo and Satellaview sets with the add-on
+script), so a few games are flagged there that the sweeps pass, and the reverse. Every baseline was checked with
+`baseline check --update-flags` in December 2026: all hashes held, and these entries carry flags (judged on contact sheets from
+`layertest game --film` and, for the Sufami Turbo, `addontest --part st --shots`):
+
+| Baseline | Game | Flag | Verdict |
+|---|---|---|---|
+| md-set | Raiden Trad | hidden-layer: sprites | False positive (above). |
+| md-set | Crusader of Centy | hidden-layer: sprites | False positive: low-priority sprites under high-priority planes in the intro; the file-select screen is complete. |
+| md-set | Ultimate Soccer | hidden-layer: sprites | False positive: low-priority sprites under the high-priority plane B of the menus; the menus are complete. |
+| nes-set | I Love Softball | cutout | Every hole comes from the sprite priority quirk (a behind-BG sprite earlier in OAM covering a front sprite; the mode log has it in 117 of 752 sampled frames), documented hardware behaviour the game relies on; the menus and map look complete. That the picture matches the console is unverified. |
+| bs-set | Mario Paint - BS Ban, Mario Paint - Yuushou Naizou Ban | layer-missing: BG1, BG2 | Deliberate: the title's letters are sprites on the backdrop; BG1 and BG2 are on and empty. |
+| bs-set | Chrono Trigger - Character Zukan | layer-missing: BG1 | Deliberate: the menu is in BG2, BG3 and sprites; BG1 is on and empty. |
+| bs-set | BS Zelda no Densetsu - Inishie no Sekiban - Dai-4-wa (SoundLink) | layer-missing: BG1, BG2 | Known gap, not a video bug: the episode waits for the satellite broadcast, which the built-in BIOS does not reproduce (`docs/cleanroom/SNESADDONS.md`); only the clock and status line show. |
+| st-set | Crayon Shin-chan - Nagagutsu Dobon!! | layer-missing: BG1, BG3 | Known gap, not a video bug: after the opening (Shin-chan over the water, frame 200) the screen stays black; BG1 and BG3 are on and empty, consistent with text drawn with the Sufami Turbo BIOS's character functions, which the built-in BIOS answers with blank characters (`docs/cleanroom/SNESADDONS.md`). That this is the cause is unverified (no original BIOS run). |
 
 Flags the tuning removed (each checked on a contact sheet):
 
