@@ -28,7 +28,7 @@ public partial class MainActivity
 
     void BuildTownsRows()
     {
-        SectionFor("FM Towns", NesCore.Systems.ConsoleSystem.FmTowns);
+        Section(MenuScope.FmTowns);
         Choice("Firmware", new[] { "Auto", "Original ROMs", "From library" }, () => Math.Clamp(Store.GetInt(PrefTownsFirmware, 0), 0, 2),
             i => { Store.Edit()!.PutInt(PrefTownsFirmware, i)!.Apply(); LoadTownsPrefs(); }, () => !_host.NetplayActive);
         var b = PanelButton("Import FM Towns ROM set (zip)…", Leave(() => PickCbmRoms(RequestTownsRoms)));

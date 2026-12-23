@@ -30,14 +30,19 @@ public partial class LibraryActivity
         return _systemsView;
     }
 
-    /// <summary>The tiles for the games found so far.</summary>
-    List<SystemTile> SystemTiles()
+    /// <summary>The tiles for the games found so far (the system row's chips come from the same entries: LibrarySystems.Chips).</summary>
+    List<SystemTile> SystemTiles() => LibrarySystems.Tiles(SystemEntries());
+
+    /// <summary>Every library file found so far, as the system views count it: its system, and whether it is firmware.</summary>
+    List<SystemEntry> SystemEntries()
     {
-        var all = new List<ConsoleSystem>();
-        foreach (var f in _indexed.Values) foreach (var g in f.Games) all.Add(SystemOf(g));
-        foreach (var sc in _scans.Values) if (sc != null) foreach (var g in sc) if (!IsFirmware(g)) all.Add(SystemOf(g));
-        return LibrarySystems.Tiles(all);
+        var all = new List<SystemEntry>();
+        foreach (var f in _indexed.Values) foreach (var g in f.Games) all.Add(SystemEntryOf(g));
+        foreach (var sc in _scans.Values) if (sc != null) foreach (var g in sc) all.Add(SystemEntryOf(g));
+        return all;
     }
+
+    SystemEntry SystemEntryOf(LibEntry e) => new(SystemOf(e), IsFirmware(e));
 
     /// <summary>After the folders' games changed: the button's count, and the view opened for Close game once two systems are known.</summary>
     void UpdateSystemsButton()
@@ -52,7 +57,7 @@ public partial class LibraryActivity
     {
         BuildSystemTiles(SystemTiles(), true);
         _systemsView.Visibility = ViewStates.Visible;
-        _list.Visibility = ViewStates.Gone;
+        _shelf.Visibility = ViewStates.Gone;
         _firmwareView.Visibility = ViewStates.Gone;
         _empty.Visibility = ViewStates.Gone;
     }
@@ -62,7 +67,7 @@ public partial class LibraryActivity
     {
         if (_systemsView.Visibility != ViewStates.Visible) return false;
         _systemsView.Visibility = ViewStates.Gone;
-        _list.Visibility = ViewStates.Visible;
+        _shelf.Visibility = ViewStates.Visible;
         Rebuild();
         _list.RequestFocus();
         return true;
@@ -131,6 +136,10 @@ public partial class LibraryActivity
     {
         if (e is { KeyCode: Keycode.Back, Action: KeyEventActions.Up } && _systemsView.Visibility == ViewStates.Visible) { HideSystems(); return true; }
         if (e is { KeyCode: Keycode.Back, Action: KeyEventActions.Down } && _systemsView.Visibility == ViewStates.Visible) return true;
+        // a pad's Y or the Menu key on a game: its details (as a long press)
+        if (e is { KeyCode: Keycode.ButtonY or Keycode.Menu, Action: KeyEventActions.Up } && _list.HasFocus && _list.SelectedItemPosition is int pos
+            && pos >= 0 && pos < _rows.Count && _rows[pos].Entry != null) { OnLong(_rows[pos]); return true; }
+        if (e is { KeyCode: Keycode.ButtonY or Keycode.Menu, Action: KeyEventActions.Down } && _list.HasFocus) return true;
         return base.DispatchKeyEvent(e);
     }
 }

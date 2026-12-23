@@ -12,8 +12,9 @@ headset or the viewer, the same picture to both eyes.
 | Games | How they pick the eye | In the window / on the phone |
 |---|---|---|
 | Virtual Boy | two displays, one per eye | Emulation > Virtual Boy > Display (desktop), ☰ > Virtual Boy > Display (Android) |
-| Famicom 3D System (Famicom Grand Prix II: 3D Hot Rally, JJ, Highway Star, Falsion, Attack Animal Gakuen, Cosmic Epsilon) | each frame is for the eye the game selects through `$4016` | Emulation > 3-D glasses (desktop), ☰ > 3-D and Cardboard > 3-D glasses games (Android) |
+| Famicom 3D System (Famicom Grand Prix II: 3D Hot Rally, JJ, Highway Star, Falsion, Attack Animal Gakuen, Cosmic Epsilon) | each frame is for the eye the game selects through `$4016` | Emulation > 3-D glasses (desktop), ☰ > Cardboard & 3-D > 3-D glasses games (Android) |
 | Master System 3-D glasses (SegaScope 3-D games) | each frame is for the eye the game selects through `$FFF8-$FFFB` | as above |
+| Red / blue 3-D modes drawn by the game (the US Rad Racer, The 3-D Battles of WorldRunner: Select while playing) | both eyes in one picture, the left eye's in red, the right eye's in blue | Android Cardboard view only: ☰ > Cardboard & 3-D > Red / blue 3-D pictures in Cardboard |
 
 The 3-D glasses games show their two eyes on alternate frames. With **3-D glasses** set to **Off** (the default) you see
 them as the console sends them, which flickers. Any other choice shows both eyes at once: **Anaglyph** (red / cyan
@@ -79,16 +80,69 @@ real headset are the real test. Please try:
 
 ## Cardboard (Android)
 
-The Cardboard view is for a phone in a Google Cardboard-style viewer, played with a controller. Choose **☰ > 3-D and
-Cardboard > Cardboard view** with a game loaded: the phone turns to landscape, the touch controls and buttons go, and the
+The Cardboard view is for a phone in a Google Cardboard-style viewer, played with a controller. With a game loaded, open it
+from any of these:
+
+- **Cardboard** at the top of the menu (next to ✕), or **☰ > Cardboard & 3-D > Cardboard view**.
+- The **3-D** button left of ☰ on the game screen. It shows while the game can be seen in 3-D: a Virtual Boy game, a 3-D
+  glasses game with its 3-D mode on, or a red / blue 3-D picture (below). The first time in a game, a message says so:
+  "3-D game: tap 3-D at the top, or open Menu > Cardboard & 3-D" (or "3-D glasses mode: ...", "Red / blue 3-D: ..."). The
+  3-D button is for touch; with a controller or a TV remote, the menu has the view (Menu > Cardboard & 3-D).
+- In the library, long-press a game (or press Y / Menu on it) and choose **Play in Cardboard (3-D viewer)**: the game opens
+  straight in the view. If **Resume when a game opens** is Ask and the game has an "On close" state, the view waits until the
+  "Resume where you left off?" question is answered (Resume or Start over), so the question is not seen flat in the viewer.
+
+Then the phone turns to landscape, the touch controls and buttons go, and the
 screen shows the two eyes' pictures side by side, each bent to suit the viewer's lenses so the picture looks flat through
-them. Virtual Boy and 3-D glasses games are in 3-D; everything else is a big flat screen. There is no head tracking.
+them. Virtual Boy and 3-D glasses games are in 3-D, and so are red / blue pictures when they are split (below); everything
+else is a big flat screen. There is no head tracking.
+
+### Red / blue 3-D pictures
+
+Some games have a 3-D mode of their own for red / blue paper glasses, drawn into the normal picture: the left eye's picture
+in red, the right eye's in blue (the US **Rad Racer** and **The 3-D Battles of WorldRunner** turn it on with **Select**
+while playing; tested with `NesTest anaglyphprobe`, below). The Famicom's Highway Star is the Japanese Rad Racer for the Famicom 3D System shutter glasses instead (a
+3-D glasses game, above). **☰ > Cardboard & 3-D > Red / blue 3-D pictures in Cardboard** chooses what the Cardboard view
+does with such a picture:
+
+- **Auto** (the default): it acts only on the games the app knows to draw a red / blue 3-D mode (the list below). On the
+  US **Rad Racer** (and the European one, see below) it splits the picture between the eyes while the picture looks red / blue (red and blue parts, hardly any
+  green, yellow or orange): within about a second after its 3-D mode starts, and about a second after it stops. On **The 3-D
+  Battles of WorldRunner** it always splits the picture (its colours do not pass the test, so it is not detected: that game
+  is split whatever is on screen). Every other game is not split by Auto, so a picture that is mostly blue is never split by
+  mistake. For such a game, choose Split yourself.
+- **Split**: always, whatever the game shows, for any game.
+- **Off**: both eyes see the picture as it is.
+
+**The list** is in the app's code (`NesCore/Display/AnaglyphGames.cs`) and names each game by the CRC32 of its ROM after the
+16-byte iNES header, so the same ROM matches whatever header it carries (GoodNES, No-Intro or NES 2.0). It lists the US Rad
+Racer (`Rad Racer (U) [!]`, the verified dump), the European Rad Racer (`Rad Racer (E) [!p]`) and The 3-D Battles of
+WorldRunner (`(U)`). A patched, overdumped or other-region copy has other bytes, so it does not match and Auto leaves it alone
+unless its own CRC is listed; Split and On still apply. The list was measured with `NesTest anaglyphprobe`
+(below), and its remarks say where each entry comes from and how a game is added. A game that is not on the list needs Split
+chosen by hand.
+
+How it was tested: `NesTest anaglyphprobe <rom> --select <frames>` runs an NES game with Start pressed through the title
+screens, A held, and Select at the given frames, and prints every second how much of the picture is red, blue and other
+colours, its CRC and whether Auto would split it (`--out <folder>` saves pictures). With the US Rad Racer (`Rad Racer (U) [!].nes`,
+Select at frame 2400, again at 3000) the picture turned red and the detector on at the first sample after the first Select
+(frame 2460), and off again by the sample after the second Select (frame 3060). The other dump in the library, `Rad Racer
+(U) [b1]`, shows a solid green screen in the probe and is not used. With the European Rad Racer (`Rad Racer (E) [!p].nes`,
+the same Select frames) the probe's detector is on for 608 of 3600 frames, the frames Auto splits. Its red share at the sampled
+seconds is under 1% (the US dump has 17-26%), so how this 3-D picture splits in a viewer is unverified. `NesTest anaglyphsweep <folder> --count 50` plays a
+sample of the library's NES games (read only, 2 workers, 3600 frames each) and fails when the detector turns on for a game
+that is not on the list: the test that keeps Auto to the listed games. How the split pictures look through a real viewer is
+unverified.
+
+Split, the left eye sees the picture's red, the right eye its blue (and green), each in grey: what the paper glasses do. As
+through the glasses, the colours are lost, and a game's red or blue 2-D parts look odd in Split. The other views (the
+screen, recordings, movies, netplay) keep the game's own picture.
 
 Leave with **Back** or a **long press** on the screen. Opening the menu (a controller's menu button) also leaves it.
 
 ### Your viewer
 
-The lenses of each viewer differ. **☰ > 3-D and Cardboard > Cardboard viewer...** sets them:
+The lenses of each viewer differ. **☰ > Cardboard & 3-D > Cardboard viewer...** sets them:
 
 - **Scan QR code...**: point the back camera at the QR code printed on the viewer. BeamRacer asks for the camera the first
   time and uses it only while the scanner is open; nothing is saved or uploaded. Most codes hold the viewer's profile

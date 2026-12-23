@@ -175,7 +175,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     {
         var system = NesCore.Systems.RomFiles.Detect(data, displayName);
         if (DiscSource != null && NesCore.Systems.RomFiles.IsCdName(displayName)) system = DiscSystem(); // the disc says (EmulatorHost.FmTowns.cs)
-        if (system != NesCore.Systems.ConsoleSystem.Nes) { LoadCartridgeGame(system, data, displayName, patch, patchName, ephemeralName, gbModel, identityName); return; } // EmulatorHost.System.cs
+        if (system != NesCore.Systems.ConsoleSystem.Nes) { LoadCartridgeGame(system, data, displayName, patch, patchName, ephemeralName, gbModel, identityName); lock (EmuLock) AnaglyphLoaded(null); return; } // EmulatorHost.System.cs
         Cartridge cart;
         lock (EmuLock) cart = Cartridge.Load(Nes, data, displayName, patch, patchName);
         NesCore.HdPacks.HdPack? hdPack = null;
@@ -193,6 +193,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             ApplyRevisionsForLoad(cart);
             AttachHdPackLocked(null);
             Nes.LoadCartridge(cart);
+            AnaglyphLoaded(cart); // the Auto list and the detector (EmulatorHost.Stereo.cs)
             AttachHdPackLocked(hdPack);
             _lastRom = ephemeralName == null ? (data, displayName, patch, patchName) : null; // a game from the host is not kept for a reload
             NsfAfterLoad(cart);
@@ -449,6 +450,12 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     }
 
     void ConvertFrame()
+    {
+        ConvertFrameOnly();
+        FeedAnaglyph(); // red / blue 3-D pictures (EmulatorHost.Stereo.cs)
+    }
+
+    void ConvertFrameOnly()
     {
         if (!NesActive) { ConvertCoreFrame(); _ntscValid = false; return; } // EmulatorHost.System.cs
         if (ConvertGlassesFrame()) { _ntscValid = false; return; } // a Famicom 3D System game in a 3-D view (EmulatorHost.Stereo.cs)
