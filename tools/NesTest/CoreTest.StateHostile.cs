@@ -167,6 +167,9 @@ static partial class CoreTest
         {
             ("an array of 30 million empty structs in a 32 MB body", Craft(crc, 30_000_000, 32 << 20)),
             ("an array of 16 empty structs", Craft(crc, 16, 64)),
+            // no bytes after the array: the trailing-data check would refuse a padded body whatever the layout says, so this one only
+            // the empty layout refuses (the padded cases above are refused by the budget and the trailing check)
+            ("an array of one empty struct, nothing after it", Craft(crc, 1, 0)),
         };
         foreach (var (name, file) in cases)
         {
@@ -202,6 +205,16 @@ static partial class CoreTest
         Check(emptyObject == "refused" && strict.Must != null && strict.Must.Value == 3,
             $"state nulls: an object the console has is refused, and kept ({emptyObject}, Value {strict.Must?.Value})");
 
+        // an item of an array of objects the console has: a state that empties it is refused, and the item is kept (the walk would
+        // leave a null in a table the console reads; the array's own check does not see it)
+        var kids = new Kids();
+        string emptiesItem = "";
+        try { StateSnapshot.Load(kids, Stream(tagNew, Len(1), tagNull), []); emptiesItem = "loaded"; }
+        catch (InvalidDataException) { emptiesItem = "refused"; }
+        catch (Exception e) { emptiesItem = "threw " + e.GetType().Name; }
+        Check(emptiesItem == "refused" && kids.Items[0] is { Value: 1 },
+            $"state nulls: an item of an array the console has is refused, and kept ({emptiesItem}, item {(kids.Items[0] == null ? "null" : kids.Items[0].Value)})");
+
         var fine = Stream(tagNew, Len(8), new byte[8], tagNew, Len(9));
         try { StateSnapshot.Load(strict, fine, []); Check(strict.Must?.Value == 9, "state nulls: a state with both fields loads (Value 9)"); }
         catch (Exception e) { Check(false, $"state nulls: a state with both fields loads ({e.GetType().Name}: {e.Message})"); }
@@ -225,6 +238,7 @@ static partial class CoreTest
     /// <summary>Walked in name order. Kid may be null in normal use; the others never are.</summary>
     sealed class Holder { public byte[] Data = new byte[4]; [StateNullable] public Child? Kid = new() { Value = 7 }; public int[] Tail = new int[1]; }
     sealed class Strict { public byte[] Fifo = new byte[8]; public Child Must = new() { Value = 3 }; }
+    sealed class Kids { public Child[] Items = { new Child { Value = 1 } }; }
 
     /// <summary>Frames a mutant that loads is run for, and the slowest frame allowed (a frame over it is a failure to report).</summary>
     const int WalkFrames = 30;

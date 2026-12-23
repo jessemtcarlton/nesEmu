@@ -138,8 +138,10 @@ sealed class StateDocument
     /// a slot, an object). The layout comes from the file, so a few bytes of Brotli could ask for millions of them.</summary>
     long _valueBudget;
 
-    /// <summary>One value per this many bytes of the body at most. Real states hold far fewer (see the note on <see cref="Charge"/>).</summary>
-    const int BodyBytesPerValue = 4;
+    /// <summary>One value per this many bytes of the body at most. Measured on the 526 NES state loads of statecompat (fixtures from
+    /// earlier builds): the densest holds one value per 774 bytes, so 64 leaves a wide margin, and the objects a hostile body can make
+    /// stay about its own size.</summary>
+    const int BodyBytesPerValue = 64;
 
     StateDocument(BinaryReader r, Dictionary<string, StateLayout> layouts, StateLayout[]? types)
     {
