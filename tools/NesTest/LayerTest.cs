@@ -155,21 +155,27 @@ static class LayerTest
     {
         string d = Path.Combine(roms, "Sega - Mega Drive - Genesis");
         if (!Directory.Exists(d) && extra.Length > 0) d = Path.Combine(extra, "Sega - Mega Drive - Genesis");
-        var rom = Directory.Exists(d) ? GameFiles(d).FirstOrDefault() : null;
-        var core = rom == null ? null : LayerRig.Boot(rom);
-        if (core == null || LayerCheck.Source(core) is not { } ls) { Console.WriteLine("  skipped: Mega Drive high-sprite holes (no game loaded)"); return; }
-        var s = new LayerStats(ls.LayerNames);
-        ls.Layers = s;
+        // the first games of the set, 600 frames each: a game with no high-priority sprite over a high plane proves nothing, so the sum counts
         long front = 0, holes = 0;
-        for (int f = 0; f < 600; f++)
+        string? name = null;
+        foreach (var rom in Directory.Exists(d) ? GameFiles(d).Take(6) : Enumerable.Empty<string>())
         {
-            LayerRig.Input(core, DiffTest.DefaultInput(f));
-            core.RunFrame();
-            front += s.Front; holes += s.Holes;
-            s.Clear();
+            var core = LayerRig.Boot(rom);
+            if (core == null || LayerCheck.Source(core) is not { } ls) continue;
+            var s = new LayerStats(ls.LayerNames);
+            ls.Layers = s;
+            name = Path.GetFileName(rom);
+            for (int f = 0; f < 1800; f++)
+            {
+                LayerRig.Input(core, DiffTest.DefaultInput(f));
+                core.RunFrame();
+                front += s.Front; holes += s.Holes;
+                s.Clear();
+            }
+            ls.Layers = null;
         }
-        ls.Layers = null;
-        Check(holes == 0, $"Mega Drive: no high-priority sprite pixel is a hole without a 32X ({Path.GetFileName(rom)}: {front} front sprite pixels, {holes} holes)");
+        if (name == null) { Console.WriteLine("  skipped: Mega Drive high-sprite holes (no game loaded)"); return; }
+        Check(front > 0 && holes == 0, $"Mega Drive: no high-priority sprite pixel is a hole without a 32X, with high sprites on screen ({name}: {front} front sprite pixels, {holes} holes)");
     }
 
     /// <summary>The game files of a set folder (zips, CD images): a set unpacked from its zip often has one folder more, so the
