@@ -47,6 +47,16 @@ static partial class Theme
         b.LostFocus += (_, _) => Refresh();
         b.EnabledChanged += (_, _) => Refresh();
         Refresh();
+        // Windows draws a disabled flat button's text dark grey on the dark fill (about 1.5:1): drawn again in Muted (4.5:1)
+        b.Paint += (_, e) =>
+        {
+            if (b.Enabled || b.Image != null || b.Text.Length == 0) return;
+            int k = Math.Max(1, b.FlatAppearance.BorderSize);
+            var inner = Rectangle.Inflate(b.ClientRectangle, -k, -k);
+            using (var fill = new SolidBrush(b.BackColor)) e.Graphics.FillRectangle(fill, inner);
+            var flags = TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak | TextFormatFlags.HidePrefix;
+            TextRenderer.DrawText(e.Graphics, b.Text, b.Font, Rectangle.Inflate(inner, -b.LogicalToDeviceUnits(2), 0), TokTextDisabled, flags);
+        };
     }
 
     /// <summary>
@@ -107,6 +117,15 @@ static partial class Theme
     static void AttachUpDown(UpDownBase ud)
     {
         ud.BorderStyle = BorderStyle.FixedSingle;
+        // an up-down sizes itself a few pixels shorter than a text box at the same font: given the row's height once the form
+        // has its DPI (on handle creation, after the form's scaling)
+        ud.HandleCreated += (_, _) =>
+        {
+            int h = InputHeight(ud);
+            if (ud.Height == h) return;
+            ud.AutoSize = false;
+            ud.Height = h;
+        };
         ud.Paint += (_, e) =>
         {
             using var pen = new Pen(!ud.Enabled ? TokEdgeDisabled : ud.ContainsFocus ? TokEdgeFocus : TokEdge);
@@ -343,12 +362,15 @@ static partial class Theme
             if (tb.Height != h) tb.Height = h;
         }
         // on handle creation: the form has been scaled for its DPI by then (sizes set earlier would be scaled a second time)
-        tb.HandleCreated += (_, _) => Fit();
-        if (tb.IsHandleCreated) Fit();
+        tb.HandleCreated += (_, _) => { Fit(); HideFocusRect(tb); };
+        if (tb.IsHandleCreated) { Fit(); HideFocusRect(tb); }
         TrackPainter.Attach(tb);
         tb.GotFocus += (_, _) => tb.Invalidate();
         tb.LostFocus += (_, _) => tb.Invalidate();
     }
+
+    /// <summary>No dotted focus rectangle around a slider: its thumb's Ink ring shows the focus (WM_CHANGEUISTATE, UISF_HIDEFOCUS).</summary>
+    static void HideFocusRect(Control c) { _ = SendMessage(c.Handle, 0x0127, (IntPtr)(1 | (1 << 16)), IntPtr.Zero); }
 
     sealed class TrackPainter : NativeWindow
     {
@@ -468,7 +490,11 @@ static partial class Theme
     {
         if (root is ToolStrip or UpDownBase or ComboBox or DataGridView or PropertyGrid or ListView or TreeView) return;
         root.SuspendLayout();
-        foreach (Control c in root.Controls) if (c.HasChildren) AlignRows(c);
+        foreach (Control c in root.Controls)
+        {
+            if (c is Button b) FitButton(b);
+            if (c.HasChildren) AlignRows(c);
+        }
         switch (root)
         {
             case TableLayoutPanel t: AlignTable(t); break;
@@ -477,6 +503,21 @@ static partial class Theme
             default: AlignAbsolute(root); break;
         }
         root.ResumeLayout(true);
+    }
+
+    /// <summary>
+    /// A button with one line of text is one row high (<see cref="InputHeight"/>), like the text boxes and drop-downs: the forms
+    /// gave them 23 to 28 px at 96 DPI, and forms scaled by their font made them taller still. It keeps its centre. Buttons with
+    /// a picture, more than one line, docked or auto-sized ones keep their size.
+    /// </summary>
+    static void FitButton(Button b)
+    {
+        if (b.Image != null || b.Dock != DockStyle.None || b.AutoSize || (b.Text ?? "").Contains('\n')) return;
+        int h = InputHeight(b);
+        if (b.Height <= h || b.Height > h * 2 + h / 3) return;
+        int textW = TextRenderer.MeasureText(b.Text, b.Font).Width + b.LogicalToDeviceUnits(2 * Tok.DesktopPadX);
+        if (textW > b.Width) return; // its text wraps onto a second line: it needs the height
+        b.SetBounds(b.Left, b.Top + (b.Height - h) / 2, b.Width, h);
     }
 
     /// <summary>A one-line control a label can name.</summary>
@@ -525,11 +566,12 @@ static partial class Theme
             }
             else l.Top = f.Top + (f.Height - l.Height) / 2;
         }
-        // a button beside a text box or drop-down takes its height, so the row has one height
+        // a button beside a text box or drop-down sits on its line, so the row has one height and one top
         foreach (var b in fields.OfType<Button>().ToList())
         {
-            var input = fields.FirstOrDefault(f => f is TextBox or ComboBox or UpDownBase && f.Top < b.Bottom && b.Top < f.Bottom && Math.Abs(f.Height - b.Height) <= b.LogicalToDeviceUnits(8));
-            if (input != null) b.SetBounds(b.Left, input.Top, b.Width, input.Height);
+            int mid = b.Top + b.Height / 2;
+            var input = fields.FirstOrDefault(f => f is TextBox or ComboBox or UpDownBase && mid >= f.Top && mid < f.Bottom && b.Height == f.Height);
+            if (input != null && b.Top != input.Top) b.Top = input.Top;
         }
     }
 

@@ -59,27 +59,47 @@ static partial class Theme
     /// AddFontMemResourceEx for GDI (TextRenderer, which most WinForms controls use), so both renderers find them by name.
     /// </summary>
     /// <summary>How many bundled font files GDI+ and GDI both accepted (selftest: 0 means every text falls back to Segoe UI).</summary>
-    public static string BundledFontsLoaded { get { Collection(); return $"{Collection().Families.Length} families, {_gdiFonts.Count} for GDI"; } }
+    public static string BundledFontsLoaded => $"{Collection().Families.Length} families ({string.Join(", ", Collection().Families.Select(f => f.Name))}), {_gdiFonts.Count} for GDI";
 
     static PrivateFontCollection Collection()
     {
         if (_collection != null) return _collection;
-        var pfc = new PrivateFontCollection();
+        var files = new List<byte[]>();
         foreach (var file in Brand.FontFiles)
         {
             using var s = typeof(Theme).Assembly.GetManifestResourceStream("BeamRacer.Fonts." + file);
             if (s == null) continue;
             var data = new byte[s.Length];
             s.ReadExactly(data);
-            // the collection reads the font from this memory for as long as it lives (the whole run): never freed
-            IntPtr mem = Marshal.AllocCoTaskMem(data.Length);
-            Marshal.Copy(data, 0, mem, data.Length);
-            pfc.AddMemoryFont(mem, data.Length);
+            files.Add(data);
+        }
+        // GDI (TextRenderer, which most WinForms controls use): once, from memory that stays for the whole run
+        foreach (var data in files)
+        {
             uint count = 0;
-            IntPtr h = AddFontMemResourceEx(mem, (uint)data.Length, IntPtr.Zero, ref count);
+            IntPtr h = AddFontMemResourceEx(Keep(data), (uint)data.Length, IntPtr.Zero, ref count);
             if (h != IntPtr.Zero) _gdiFonts.Add(h);
         }
-        return _collection = pfc;
+        // GDI+: now and then a collection came back with one family of the four (the selftest then drew every window in
+        // Segoe UI, unverified why): built again, a few times at most, until it holds every family
+        static bool Complete(PrivateFontCollection p) => Enum.GetValues<FontRole>().All(r => p.Families.Any(f => f.Name == Face(r).family));
+        PrivateFontCollection? pfc = null;
+        for (int attempt = 0; attempt < 4; attempt++)
+        {
+            pfc?.Dispose();
+            pfc = new PrivateFontCollection();
+            foreach (var data in files) pfc.AddMemoryFont(Keep(data), data.Length); // the collection reads this memory for as long as it lives
+            if (Complete(pfc)) break;
+        }
+        return _collection = pfc!;
+    }
+
+    /// <summary>A copy of a font file in memory that is never freed (fonts are read from it for the whole run).</summary>
+    static IntPtr Keep(byte[] data)
+    {
+        IntPtr mem = Marshal.AllocCoTaskMem(data.Length);
+        Marshal.Copy(data, 0, mem, data.Length);
+        return mem;
     }
 
     static (string family, FontStyle style) Face(FontRole role) => role switch

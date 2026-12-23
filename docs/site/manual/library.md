@@ -43,10 +43,12 @@ they are not opened again. The status line shows the scan's progress.
 
 - **Search box** ("Search titles  (Ctrl+F)"). Ctrl+F or F3 jump to it; Esc clears it (Esc with an empty box closes the
   window). Typing while the list has the focus goes on editing the search, and Up at the top of the list returns to it.
-- **System filter**: All systems, NES, Game Boy, Game Boy Color, Super NES, Game Boy Advance, SG-1000, Master System,
-  Game Gear, Virtual Boy, Pokémon Mini, Game & Watch, Mega Drive / Genesis, 32X, Sega CD / Mega-CD, PC Engine / TurboGrafx-16, SuperGrafx,
-  then each plugin platform.
-- **Region filter** and **mapper filter** ("All regions", "All mappers").
+- **System**: the button at the start of the view tabs names the system shown ("▦ All systems 3 ▾", "▦ NES 3 ▾": the
+  number is how many systems the folder holds). Click it (or Ctrl+1) to choose one in the [Systems view](#the-systems-view).
+  It is the only system filter: there is no system drop-down next to the search box. Only systems with games in the folder
+  are offered; a remembered system the folder no longer has games for goes back to All systems.
+- **Region filter** ("All regions") next to the search box, and the **mapper filter** ("All mappers") while the NES is the
+  system shown (only NES games have mappers; the mapper chosen is kept and applies again when you come back to the NES).
 - **Views** (the row of tabs): ★ Favourites, Recent, All (with its count), then each category with its count.
   Ctrl+1 to Ctrl+9 select the first nine views.
 - **Columns**: ★, Title, Version / tags, System, Category, Region, ✓ (verified dump), Mapper, Last played. Click a
@@ -66,7 +68,7 @@ shows the ROM and patch files and the name its saves use.
 | F5 | reload the folder |
 | Ctrl+F, F3 | search box |
 | Esc | clear the search, or close the window; in the Systems view, back to the list |
-| Ctrl+1 | the Systems view |
+| Ctrl+1 | the Systems view (choose the system shown) |
 | Ctrl+2 ... Ctrl+9 | select a view |
 
 ### Right-click menu
@@ -87,10 +89,10 @@ libretro-thumbnails collection on GitHub and are kept in `boxart\` in the data f
 
 ### The Systems view
 
-The **▦ Systems N** button at the start of the view tabs (Ctrl+1) shows a tile per system that has games in the folder
+The system button at the start of the view tabs (Ctrl+1) shows a tile per system that has games in the folder
 (plugin platforms included), each with BeamRacer's own picture of the machine (no maker's logos), its name, its number of
-games and, when the library holds its firmware, "BIOS ✓" or "BIOS: 2 of 3". Choosing a tile filters the list to that system;
-**All systems** removes the filter. Keys: arrows or Tab move between tiles (the focused tile has a cyan border), Enter or Space
+games and, when the library holds its firmware, "BIOS ✓" or "BIOS: 2 of 3". The system shown now has the lit (cyan-tinted)
+tile. Choosing a tile filters the list to that system and the button takes its name; **All systems** removes the filter. Keys: arrows or Tab move between tiles (the focused tile has a cyan border), Enter or Space
 chooses, Esc goes back to the list. **Close game** (File menu, Ctrl+W) opens the library on this view when the folder holds
 games of more than one system.
 
@@ -109,8 +111,8 @@ Open it with ☰ > **Game** > **Library...**.
   Long-press a folder's row to remove it ("Stop scanning this folder? Your files are not touched.").
 - **Open file...** opens a single file; **Close** goes back to the game.
 - **Search the shelf** filters by title. The system chips under it filter by system: **All systems N** and one chip per
-  system that has games, each with its number of games (the chosen one stays chosen the next time; the Systems view below
-  chooses the same filter). The filter applies to Favourites and Recently played too: a recent game counts under the system
+  system that has games, each with its number of games (the chosen one stays chosen the next time). These chips are the
+  library's only system filter; there is no Systems button in the bar. The filter applies to Favourites and Recently played too: a recent game counts under the system
   it ran as, even when it was opened from outside the folders.
 - **Order** (next to the search box) steps through **Order: A–Z** (by title, "The Legend of Zelda" under L), **Order:
   recent** (the games played last first) and **Order: most played** (the games played most often first); the rest follow in
@@ -128,10 +130,10 @@ Open it with ☰ > **Game** > **Library...**.
 
 ![Dragging on the A–Z picker: the large letter I by the finger; the shelf jumped to the next title with a game, under L](../img/manual/android-library-letters.png)
 
-- **Systems N** (top bar) shows a tile per system with games in the folders, with its picture, name, number of games and
-  "BIOS ✓" / "BIOS: 2 of 3" when its firmware was found; choosing a tile filters the shelf, Back returns to it. On a TV every
-  tile takes the focus ring and the remote moves between them. **Close game** in the menu opens the library on this view
-  when the folders hold games of more than one system.
+- **Close game** in the menu opens the library on its Systems view ("pick a system") when the folders hold games of more
+  than one system: a tile per system with games in the folders, with its picture, name, number of games and "BIOS ✓" /
+  "BIOS: 2 of 3" when its firmware was found. Choosing a tile chooses the same system as its chip and shows the shelf; Back
+  returns to it. On a TV every tile takes the focus ring and the remote moves between them.
 - While the shelf is filtered to a system whose firmware was found, a **BIOS / firmware in the library** section above the
   shelf lists it (hidden otherwise; see [BIOS files in the library](firmware.md#bios-files-in-the-library)). Firmware files
   never show as games.

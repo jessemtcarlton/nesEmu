@@ -95,7 +95,7 @@ off-screen for the light guns). See [Controls](controls.md#light-guns-paddles-an
 | F5 | reload the folder |
 | Ctrl+F, F3 | search box |
 | Esc | clear the search; with an empty search, close the window; in the Systems view, back to the list |
-| Ctrl+1 | the Systems view (a tile per system) |
+| Ctrl+1 | the Systems view (a tile per system): the library's system filter |
 | Ctrl+2 ... Ctrl+9 | select a view (Favourites, Recent, All, categories) |
 | Arrows, Tab, Enter, Space | in the Systems view: move between tiles, choose one |
 
