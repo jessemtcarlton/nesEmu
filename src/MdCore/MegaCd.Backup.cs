@@ -177,6 +177,7 @@ public sealed partial class MegaCd
         // in Sega's layout (an original BIOS's RAM, with its saves) a file call finds nothing and writes nothing
         if (fn is 2 or 3 or 4 or 5 or 7 or 8 && !BramFormatted())
         {
+            // BRMVERIFY reports no file as d0 0, as it does below for a name it cannot find
             if (fn == 8) SetDw(0, 0);
             Carry(true);
             return;
@@ -254,7 +255,10 @@ public sealed partial class MegaCd
                     Array.Clear(_bram, EntryAt(i), 16);
                     break;
                 }
-            case 6: BramFormat(); break; // BRMFORMAT
+            case 6: // BRMFORMAT: a RAM in Sega's layout with anything in it holds an original BIOS's saves; this format would erase them
+                if (!BramFormatted() && !(BramBlank() || BramSegaEmpty())) { Carry(true); break; }
+                BramFormat();
+                break;
             case 7: // BRMDIR
                 {
                     var template = ReadName(a0);
@@ -297,5 +301,22 @@ public sealed partial class MegaCd
         for (int i = 0; i < BramEntries; i++)
             if (EntryUsed(i)) list.Add(Encoding.ASCII.GetString(_bram, EntryAt(i), 11).TrimEnd('\0', ' '));
         return list;
+    }
+
+    /// <summary>The layouts a save's internal backup RAM can be in (<see cref="LayoutOf"/>).</summary>
+    public enum BramLayout { Blank, BeamRacer, Sega, Other }
+
+    /// <summary>The layout of a save file's internal 8 KB: all zero, BeamRacer's (its signature in block 127), Sega's (the last 16
+    /// bytes "RAM_CARTRIDGE___", the string BRMINIT looks for), or neither. The host compares the layout of a save it read with
+    /// the one it is about to write (<see cref="NesCore.Sync.SaveLayoutGuard"/>).</summary>
+    public static BramLayout LayoutOf(ReadOnlySpan<byte> save)
+    {
+        const int size = BramBlocks * BramBlock;
+        if (save.Length < size) return BramLayout.Other;
+        var bram = save[..size];
+        if (!bram.ContainsAnyExcept((byte)0)) return BramLayout.Blank;
+        if (bram.Slice((BramBlocks - 1) * BramBlock, BramSignature.Length).SequenceEqual(BramSignature)) return BramLayout.BeamRacer;
+        if (bram[^16..].SequenceEqual("RAM_CARTRIDGE___"u8)) return BramLayout.Sega;
+        return BramLayout.Other;
     }
 }

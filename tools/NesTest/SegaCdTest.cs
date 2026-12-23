@@ -214,6 +214,7 @@ static class SegaCdTest
             failed += IsoBoot(dir, verbose);
             failed += Units(verbose);
             failed += OriginalBiosBackupRam(dir, verbose);
+            failed += SaveLayouts(dir, verbose);
             failed += BootRoutines(dir, verbose);
         }
         finally
@@ -329,7 +330,129 @@ static class SegaCdTest
             Check(cd2.BackupRam.AsSpan().SequenceEqual(kept), "a BeamRacer-layout RAM holding a file is left as it is under an original BIOS");
             md2.CloseDiscs();
         }
+        // BRMFORMAT (function 6) under the built-in BIOS: a RAM in Sega's layout with a save is refused (carry set, nothing
+        // written), so a game's own format cannot erase what an original BIOS saved; a blank RAM and Sega's empty layout still
+        // format. BRMVERIFY (function 8) in that RAM finds no file: d0 0, carry set.
+        {
+            using var disc = CdImage.Open(Path.Combine(dir, "BRTEST.iso"));
+            var md = new Md { DiscardOutput = true, McdBiosOverride = McdBios.BuiltIn };
+            md.LoadDisc(disc, "BRTEST.iso");
+            var cd = md.Mcd!;
+            Array.Clear(cd.BackupRam);
+            SegaTail.CopyTo(cd.BackupRam.AsSpan(0x1FC0));
+            cd.BackupRam[5] = 0x42;
+            var before = cd.BackupRam.ToArray();
+            var (returned, carry, _) = CallBuram(md, 6);
+            Check(returned && carry && cd.BackupRam.AsSpan().SequenceEqual(before),
+                "BRMFORMAT under the built-in BIOS refuses a Sega-layout RAM holding a save: carry set, RAM byte for byte unchanged");
+            var (verifyReturned, verifyCarry, verifyD0) = CallBuram(md, 8);
+            Check(verifyReturned && verifyCarry && (verifyD0 & 0xFFFF) == 0 && cd.BackupRam.AsSpan().SequenceEqual(before),
+                $"BRMVERIFY in that RAM finds no file: d0 0, carry set ({verifyD0:X8})");
+            md.CloseDiscs();
+        }
+        {
+            using var disc = CdImage.Open(Path.Combine(dir, "BRTEST.iso"));
+            var md = new Md { DiscardOutput = true, McdBiosOverride = McdBios.BuiltIn };
+            md.LoadDisc(disc, "BRTEST.iso");
+            var cd = md.Mcd!;
+            Array.Clear(cd.BackupRam);
+            var (returned, carry, _) = CallBuram(md, 6);
+            Check(returned && !carry && System.Text.Encoding.ASCII.GetString(cd.BackupRam, 0x1FC0, 16) == "BEAMRACER-BRAM01",
+                "BRMFORMAT formats a blank backup RAM under the built-in BIOS");
+            md.CloseDiscs();
+        }
+        {
+            using var disc = CdImage.Open(Path.Combine(dir, "BRTEST.iso"));
+            var md = new Md { DiscardOutput = true, McdBiosOverride = McdBios.BuiltIn };
+            md.LoadDisc(disc, "BRTEST.iso");
+            var cd = md.Mcd!;
+            Array.Clear(cd.BackupRam);
+            SegaTail.CopyTo(cd.BackupRam.AsSpan(0x1FC0));
+            var (returned, carry, _) = CallBuram(md, 6);
+            Check(returned && !carry && System.Text.Encoding.ASCII.GetString(cd.BackupRam, 0x1FC0, 16) == "BEAMRACER-BRAM01"
+                && cd.BackupRam.AsSpan(0, 0x1FC0).IndexOfAnyExcept((byte)0) < 0,
+                "BRMFORMAT formats Sega's empty layout under the built-in BIOS (nothing else in the RAM)");
+            md.CloseDiscs();
+        }
         return failed;
+    }
+
+    /// <summary>The layouts a Sega CD save can be in (<see cref="MegaCd.LayoutOf"/>), and the host's rule for keeping a save when a write
+    /// changes its layout (<see cref="NesCore.Sync.SaveLayoutGuard"/>): a copy as .bak once for each change, none for a new file or a
+    /// write in the same layout.</summary>
+    static int SaveLayouts(string dir, bool verbose)
+    {
+        int failed = 0;
+        void Check(bool ok, string what)
+        {
+            if (!ok) failed++;
+            if (!ok || verbose) Console.WriteLine($"  {(ok ? "ok  " : "FAIL")} {what}");
+        }
+        byte[] Beam(byte mark)
+        {
+            var b = new byte[0x2000];
+            "BEAMRACER-BRAM01"u8.CopyTo(b.AsSpan(0x1FC0));
+            b[5] = mark;
+            return b;
+        }
+        byte[] Sega(byte mark)
+        {
+            var b = new byte[0x2000];
+            SegaTail.CopyTo(b.AsSpan(0x1FC0));
+            b[5] = mark;
+            return b;
+        }
+        Check(MegaCd.LayoutOf(new byte[0x2000]) == MegaCd.BramLayout.Blank, "a zero RAM is blank");
+        Check(MegaCd.LayoutOf(Beam(1)) == MegaCd.BramLayout.BeamRacer, "BeamRacer's signature in block 127 is BeamRacer's layout");
+        Check(MegaCd.LayoutOf(Sega(1)) == MegaCd.BramLayout.Sega, "Sega's empty tail is Sega's layout, with or without a save");
+        Check(MegaCd.LayoutOf(new byte[0x1000]) == MegaCd.BramLayout.Other && MegaCd.LayoutOf([1]) == MegaCd.BramLayout.Other,
+            "a short file is neither layout");
+        var odd = new byte[0x2000];
+        odd[7] = 1;
+        Check(MegaCd.LayoutOf(odd) == MegaCd.BramLayout.Other, "data with no layout's signature is another layout");
+
+        string path = Path.Combine(dir, "layouts.sav"), bak = path + ".bak";
+        File.Delete(path);
+        File.Delete(bak);
+        var guard = new NesCore.Sync.SaveLayoutGuard();
+        int L(byte[] b) => (int)MegaCd.LayoutOf(b);
+        guard.Loaded(NesCore.Sync.SaveLayoutGuard.NoFile);
+        guard.Write(path, Beam(1), L(Beam(1)));
+        Check(!File.Exists(bak), "a new save keeps no copy");
+        guard.Loaded(L(Beam(1)));
+        guard.Write(path, Beam(2), L(Beam(2)));
+        Check(!File.Exists(bak) && File.ReadAllBytes(path).AsSpan().SequenceEqual(Beam(2)), "a write in the same layout keeps no copy");
+        guard.Write(path, Sega(3), L(Sega(3)));
+        Check(File.Exists(bak) && File.ReadAllBytes(bak).AsSpan().SequenceEqual(Beam(2)) && File.ReadAllBytes(path).AsSpan().SequenceEqual(Sega(3)),
+            "a write in another layout keeps the file it replaces as .bak");
+        File.WriteAllBytes(bak, [0x7E]);
+        guard.Write(path, Sega(4), L(Sega(4)));
+        Check(File.ReadAllBytes(bak).AsSpan().SequenceEqual(new byte[] { 0x7E }), "later writes in that layout keep the copy made for that change");
+        guard.Write(path, Beam(5), L(Beam(5)));
+        Check(File.ReadAllBytes(bak).AsSpan().SequenceEqual(Sega(4)) && File.ReadAllBytes(path).AsSpan().SequenceEqual(Beam(5)),
+            "a change back keeps the file of the last layout as .bak");
+        guard.Loaded(L(Sega(4)));
+        guard.Write(path, Sega(6), L(Sega(6)));
+        Check(File.ReadAllBytes(bak).AsSpan().SequenceEqual(Sega(4)), "a file loaded in its own layout is not copied at the next write");
+        File.Delete(path);
+        File.Delete(bak);
+        return failed;
+    }
+
+    /// <summary>Calls a _BURAM function as a game does: the sub CPU's entry at 5F16h with d0 = the function, run until the RTS
+    /// returns to a parking loop in program RAM. Returns whether it returned, the carry and d0.</summary>
+    static (bool returned, bool carry, uint d0) CallBuram(Md md, uint fn)
+    {
+        var cd = md.Mcd!;
+        const uint park = 0x7FE00, stack = 0x7FF00;
+        cd.ProgramRam[park] = 0x60; cd.ProgramRam[park + 1] = 0xFE;                             // bra *
+        cd.ProgramRam[stack] = 0x00; cd.ProgramRam[stack + 1] = 0x07;                           // the return address,
+        cd.ProgramRam[stack + 2] = 0xFE; cd.ProgramRam[stack + 3] = 0x00;                       // a long word: 7FE00h
+        var cpu = cd.Sub;
+        cpu.D[0] = fn; cpu.A[0] = 0; cpu.A[1] = 0; cpu.A[7] = stack;
+        cpu.SetSR(0x2700); cpu.PC = 0x5F16; cpu.Refill(); cpu.Stopped = false;
+        for (int f = 0; f < 5 && cpu.PC != park; f++) md.RunFrame();
+        return (cpu.PC == park, (cpu.SR & 1) != 0, cpu.D[0]);
     }
 
     /// <summary>Sega's empty layout (the last 64 bytes of the internal RAM as Sega's BIOS formats it; the same bytes as

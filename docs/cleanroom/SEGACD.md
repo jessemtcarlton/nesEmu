@@ -227,8 +227,12 @@ The discs of the user's collection (read-only, never copied) were looked at as d
   written twice. An original BIOS sees this RAM as unformatted (and its files are not visible to the built-in BIOS). The
   built-in BIOS formats the RAM at power-on when it has no file in it: all zero, or Sega's empty layout (below) and nothing else.
   A RAM in Sega's layout with a save keeps it for Sega's BIOS, and the built-in BIOS's file calls find no file in it and write
-  nothing (its BRMFORMAT still formats any RAM: open). Under Sega's BIOS a RAM with no file is given Sega's empty layout (all zero,
-  or BeamRacer's layout with no file in it), so the two directions switch with an empty RAM.
+  nothing. Its BRMFORMAT is refused there too (carry set, nothing written), so a game's format cannot erase the save: NBA Jam
+  calls BRMINIT and then BRMFORMAT at its boot, and AH-3 Thunderstrike formats after Start and A (`scdprobe --calls` under the
+  built-in BIOS, Sega's empty layout with a save byte in it). Under the built-in BIOS those formats are refused, so the games
+  cannot save there; what Sega's BIOS makes of the same format was not watched (open). Under Sega's BIOS a RAM with no file is
+  given Sega's empty layout (all zero, or BeamRacer's layout with no file in it), so the two directions switch with an empty
+  RAM. A save file whose layout changes on a host write keeps the file it replaces as `.bak` (`SaveLayoutGuard`).
 - The boot screen: BeamRacer's text on a plain background with two stripes; no Sega logo or other trademark art.
 - The disc identity (`CdImage.Identity`): "BRCD", the table of contents, the first 16 data sectors, CRC32s of 32 raw sectors.
 

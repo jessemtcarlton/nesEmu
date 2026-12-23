@@ -9,7 +9,8 @@ using NesCore.Media;
 /// address, --cdd every change of the CDD command with the status the BIOS saw, --pcs the sub CPU's last PCs (--ring of them)
 /// before it reaches an address the n-th time, --press pad 1 buttons (hex) for 6 frames, --shot the last picture, --bram the
 /// internal backup RAM at the end (8 KB), --bramin backup RAM to start with. A tool for
-/// finding where a disc stops.
+/// finding where a disc stops. Under an original BIOS (--bios dir) the dumps are limited to the data area: program RAM from 5400h
+/// (--dump), main work RAM from FF0000h (--mdump), and --pcs lists no PC inside the BIOS image.
 /// </summary>
 static class ScdProbe
 {
@@ -59,8 +60,12 @@ static class ScdProbe
             }
         }
         McdBiosFile.SearchDirs.Clear();
-        if (bios == "builtin") McdBiosFile.Mode = McdBiosMode.BuiltIn;
+        bool builtIn = bios == "builtin";
+        if (builtIn) McdBiosFile.Mode = McdBiosMode.BuiltIn;
         else { McdBiosFile.SearchDirs.Add(bios); McdBiosFile.Mode = McdBiosMode.Original; }
+        // under an original BIOS the output is limited to the data area, as docs/cleanroom/SEGACD.md's method states: program RAM
+        // from 5400h (Sega's BIOS keeps its data there), no PCs inside the BIOS image, and main-CPU memory from FF0000h (work RAM)
+        const int BiosDataFrom = 0x5400, MainDataFrom = 0xFF0000;
         var md = new Md();
         md.LoadDisc(CdImage.Open(args[1]), args[1]);
         var mcd = md.Mcd!;
@@ -88,8 +93,11 @@ static class ScdProbe
             mcd.SubStepTrace = pc =>
             {
                 if (pcDump != null) return;
-                pcs.Enqueue($"f{frame} {pc:X6} SR {mcd.Sub.SR:X4} irq {mcd.Sub.IrqLevel}");
-                while (pcs.Count > pcRing) pcs.Dequeue();
+                if (builtIn || pc >= McdBios.Size)
+                {
+                    pcs.Enqueue($"f{frame} {pc:X6} SR {mcd.Sub.SR:X4} irq {mcd.Sub.IrqLevel}");
+                    while (pcs.Count > pcRing) pcs.Dequeue();
+                }
                 if (pc == pcStop && --pcHit == 0) pcDump = [.. pcs];
             };
         }
@@ -171,6 +179,7 @@ static class ScdProbe
         if (mDump != null) foreach (var t in mDump) Console.WriteLine(t);
         foreach (uint d in dumps)
         {
+            if (!builtIn && d < BiosDataFrom) { Console.WriteLine($"{d:X6}: not shown under an original BIOS (below {BiosDataFrom:X4}h)"); continue; }
             Console.Write($"{d:X6}:");
             for (int i = 0; i < 64; i++) Console.Write($"{(i % 16 == 0 && i > 0 ? "\n       " : " ")}{mcd.ProgramRam[(d + i) & 0x7FFFF]:X2}");
             Console.WriteLine();
@@ -178,6 +187,7 @@ static class ScdProbe
         var bus = md.Memory.First(m => m.Name == "bus");
         foreach (uint d in mdumps)
         {
+            if (!builtIn && d < MainDataFrom) { Console.WriteLine($"main {d:X6}: not shown under an original BIOS (below {MainDataFrom:X6}h)"); continue; }
             Console.Write($"main {d:X6}:");
             for (int i = 0; i < 64; i++) Console.Write($"{(i % 16 == 0 && i > 0 ? "\n             " : " ")}{bus.Peek((int)(d + i)):X2}");
             Console.WriteLine();

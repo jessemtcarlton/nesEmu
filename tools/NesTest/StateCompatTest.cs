@@ -179,6 +179,11 @@ static class StateCompatTest
     static void SegaCdStates(string fixtures)
     {
         string dir = Path.Combine(fixtures, "segacd");
+        if (!Directory.Exists(dir))
+        {
+            Check("Sega CD fixtures found", false, dir);
+            return;
+        }
         var files = Directory.GetFiles(dir, "*.ss");
         Check("Sega CD fixtures found", files.Length > 0, dir);
         string work = Path.Combine(Path.GetTempPath(), "brstatecompat-" + Environment.ProcessId);
