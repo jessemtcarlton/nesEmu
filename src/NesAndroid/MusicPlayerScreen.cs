@@ -116,11 +116,13 @@ public sealed class MusicPlayerScreen : LinearLayout
         // the emulation thread changes the list and the track: the snapshot (and the rows, when the list changed) is read under the
         // lock, and the views are set after it
         MusicSnapshot s;
+        bool playing;
         List<string>? rows = null;
         var p = _host.Music.Player;
         lock (_host.EmuLock)
         {
             s = p.Snapshot();
+            playing = _host.MusicPlaying;
             if (s.Count != _count)
                 rows = p.Entries.Select((e, i) => $"{i + 1}. {p.TitleOf(e)}" + (e.LengthMs >= 0 ? "  " + MusicPlaylist.FormatTime(e.LengthMs) : "")).ToList();
         }
@@ -141,7 +143,7 @@ public sealed class MusicPlayerScreen : LinearLayout
         }
         _time.Text = MusicPlaylist.FormatTime((int)s.ElapsedMs) + (s.UnknownLength ? "" : " / " + MusicPlaylist.FormatTime(s.TotalMs));
         if (!_dragging && s.TotalMs > 0) _seek.Progress = Math.Clamp((int)(s.ElapsedMs * 1000 / s.TotalMs), 0, 1000);
-        _play.Text = _host.MusicPlaying ? "⏸" : "▶";
+        _play.Text = playing ? "⏸" : "▶";
         _shuffle.Text = s.Shuffle ? "Shuffle: on" : "Shuffle: off";
         _repeat.Text = RepeatNames[(int)s.Repeat];
     }
