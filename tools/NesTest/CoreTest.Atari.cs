@@ -52,6 +52,7 @@ static partial class CoreTest
         LynxCore();
         Atari5200Core();
         Atari8Core();
+        Atari8Firmware();
         Console.WriteLine(_fail == 0 ? "ataritest: all passed" : $"ataritest: {_fail} FAILED");
         return _fail == 0 ? 0 : 1;
     }

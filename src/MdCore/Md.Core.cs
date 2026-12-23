@@ -121,7 +121,10 @@ public sealed partial class Md : ICartridgeCore, IBiosCore, NesCore.Media.IMedia
         && _sram.Length == (Cart!.Save is MdSaveKind.None or MdSaveKind.Eeprom ? 0 : Cart.SaveSize)
         && _eeprom.Data.Length == (Cart.Save == MdSaveKind.Eeprom ? Cart.EepromWiring.Size : 128)
         && _ymPhase is >= 0 and < YmClocks && _psgPhase is >= 0 and < PsgClocks && _z80Bank is >= 0 and < 0x200
-        && (Mars == null || Mars.IsConsistent()) && (Mcd == null || Mcd.IsConsistent());
+        && (Mars == null || Mars.IsConsistent()) && (Mcd == null || Mcd.IsConsistent())
+        // the frame loop runs the 68000 from the line start up to its clock: a line start far from the clock would run the CPU for
+        // as long as the state's number says (two frames of slack is far more than a frame ever runs ahead)
+        && Cpu.Cycles is >= 0 and < long.MaxValue / 8 && Math.Abs(_lineStart - Now) <= 2L * 313 * MdVdp.LineClocks;
 
     const uint StateMagic = 0x5344444D; // "MDDS"
     const uint MarsStateMagic = 0x5358324D; // "M2XS": a 32X game's state, whose header also names the boot ROMs (IBiosCore)

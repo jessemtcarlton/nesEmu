@@ -38,6 +38,10 @@ public sealed class SmsPsg
         _latched = 0; _latchedVolume = false; _noise = 0; _lfsr = 0x8000; Stereo = 0xFF;
     }
 
+    /// <summary>True when the latch names one of the four channels and each volume is a 4-bit level (the mixer indexes its level
+    /// table with them, and a state file can hold any value in either).</summary>
+    public bool IsConsistent() => _latched is >= 0 and < 4 && Array.TrueForAll(_volume, v => v is >= 0 and <= 15);
+
     /// <summary>A byte from the CPU: a latch byte (bit 7 set: channel, register type, low 4 bits of data) or a data byte (for a
     /// tone period the high 6 bits, otherwise the low 4 bits of the latched register).</summary>
     public void Write(byte v)

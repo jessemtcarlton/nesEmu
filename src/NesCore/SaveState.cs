@@ -87,19 +87,30 @@ sealed class StateSerializer
     /// on the same root. The state cannot rebuild an object, so without them the undo meets a null field with data for it and
     /// leaves the console broken. Cleared by the next load that succeeds.</summary>
     [ThreadStatic] static (object Root, Dictionary<(object Owner, FieldInfo Field), object> Nulled)? _failedLoad;
-    /// <summary>Class fields this load set to null (read path only; null until one is).</summary>
-    Dictionary<(object Owner, FieldInfo Field), object>? _nulled;
-    /// <summary>The nulled fields of a failed load on the same root, handed back to this load (see <see cref="_failedLoad"/>).</summary>
-    Dictionary<(object Owner, FieldInfo Field), object>? _revive;
+    /// <summary>Class fields the load in progress on this thread set to null (read path only; null until one is). Thread-static,
+    /// not a field of the serializer: a load makes one serializer, and a serializer is kept as small as it was.</summary>
+    [ThreadStatic] static Dictionary<(object Owner, FieldInfo Field), object>? _nulled;
+    /// <summary>The nulled fields of a failed load on the same root, handed back to the load in progress (see <see cref="_failedLoad"/>).</summary>
+    [ThreadStatic] static Dictionary<(object Owner, FieldInfo Field), object>? _revive;
+
+    /// <summary>The owner and field of a nulled field, compared by reference (an object's own Equals is not what decides which
+    /// object a state means).</summary>
+    sealed class OwnerField : IEqualityComparer<(object Owner, FieldInfo Field)>
+    {
+        public static readonly OwnerField Instance = new();
+        public bool Equals((object Owner, FieldInfo Field) x, (object Owner, FieldInfo Field) y) => ReferenceEquals(x.Owner, y.Owner) && ReferenceEquals(x.Field, y.Field);
+        public int GetHashCode((object Owner, FieldInfo Field) k) => HashCode.Combine(System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(k.Owner), System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(k.Field));
+    }
 
     /// <summary>Reads a raw snapshot into <paramref name="root"/>. <paramref name="valid"/> runs after the walk, inside the same
     /// transaction: false refuses the load (InvalidDataException). A failure, whatever its cause, keeps what it nulled for the
-    /// undo load (see <see cref="_failedLoad"/>).</summary>
+    /// undo load (see <see cref="_failedLoad"/>); a failed undo keeps nothing, so no console stays alive on this thread.</summary>
     public void RunLoad(object root, Func<bool>? valid = null)
     {
         var failed = _failedLoad;
         _failedLoad = null;
-        if (failed is { } f && ReferenceEquals(f.Root, root)) _revive = f.Nulled;
+        _revive = failed is { } f && ReferenceEquals(f.Root, root) ? f.Nulled : null;
+        _nulled = null;
         try
         {
             Run(root);
@@ -107,8 +118,13 @@ sealed class StateSerializer
         }
         catch
         {
-            if (_nulled != null) _failedLoad = (root, _nulled);
+            if (_nulled != null && _revive == null) _failedLoad = (root, _nulled);
             throw;
+        }
+        finally
+        {
+            _nulled = null;
+            _revive = null;
         }
     }
 
@@ -116,7 +132,7 @@ sealed class StateSerializer
     /// <see cref="StateNullableAttribute"/>): the object is kept for the undo load on the same root, as a failed raw load keeps it.</summary>
     internal static void KeepForUndo(object root, object owner, FieldInfo f, object old)
     {
-        var nulled = _failedLoad is { } p && ReferenceEquals(p.Root, root) ? p.Nulled : new Dictionary<(object Owner, FieldInfo Field), object>();
+        var nulled = _failedLoad is { } p && ReferenceEquals(p.Root, root) ? p.Nulled : new Dictionary<(object Owner, FieldInfo Field), object>(OwnerField.Instance);
         nulled[(owner, f)] = old;
         _failedLoad = (root, nulled);
     }
@@ -297,7 +313,7 @@ sealed class StateSerializer
                 // the state empties a field the console has: the next frame would fail on it unless the field may be null
                 if (!f.IsDefined(typeof(StateNullableAttribute), false))
                     throw new InvalidDataException($"Save state is corrupt: {f.DeclaringType!.Name}.{f.Name} is empty in the state, but the console always has it");
-                (_nulled ??= new())[(o, f)] = cur;
+                (_nulled ??= new(OwnerField.Instance))[(o, f)] = cur;
             }
             // writing changes nothing; a read stores values (boxed copies) and replaced arrays back
             if (!Writing && (revived || !ReferenceEquals(nv, cur) || kind is Kind.Enum or Kind.Primitive or Kind.Struct)) f.SetValue(o, nv);
@@ -382,7 +398,11 @@ sealed class StateSerializer
         long left = _r.BaseStream.Length - _r.BaseStream.Position;
         if (len < 0 || (et.IsPrimitive ? (long)len * PrimitiveSize(et) : len) > left)
             throw new InvalidDataException($"Save state is truncated or corrupt: array length {len} in {ctx?.DeclaringType}.{ctx?.Name} does not fit the data");
-        if (cur == null || cur.Length != len) cur = Array.CreateInstance(et, len);
+        // A state holds the lengths of the arrays the console was built with: a different length is a corrupt file, and resizing a
+        // table the console indexes would fault on the next frame.
+        if (cur != null && cur.Length != len)
+            throw new InvalidDataException($"Save state is corrupt: array {ctx?.DeclaringType}.{ctx?.Name} has {len} items, the console has {cur.Length}");
+        cur ??= Array.CreateInstance(et, len);
         _seen.Add(cur);
         if (et.IsPrimitive)
         {
@@ -393,7 +413,16 @@ sealed class StateSerializer
         else
         {
             var ek = KindOf(et);
-            for (int i = 0; i < len; i++) cur.SetValue(Process(ek, et, cur.GetValue(i), ctx), i);
+            for (int i = 0; i < len; i++)
+            {
+                var old = cur.GetValue(i);
+                var nv = Process(ek, et, old, ctx);
+                // an item the console has is not emptied by a state, as a field is not: the next frame would fail on it, and
+                // the undo of a load could not put a nulled item back
+                if (!Writing && old != null && nv == null && ek is Kind.Class or Kind.Array)
+                    throw new InvalidDataException($"Save state is corrupt: an item of {ctx?.DeclaringType?.Name}.{ctx?.Name} is empty in the state, but the console has it");
+                cur.SetValue(nv, i);
+            }
         }
         return cur;
     }

@@ -134,10 +134,27 @@ sealed class StateDocument
     Obj _root = null!;
     bool _sameLayout;
     object? _applyRoot; // the console Apply copies into: the undo key of the fields it empties
+    /// <summary>Values the body may still make: each field value and each item of an array of objects takes heap (a boxed number,
+    /// a slot, an object). The layout comes from the file, so a few bytes of Brotli could ask for millions of them.</summary>
+    long _valueBudget;
 
-    StateDocument(BinaryReader r, Dictionary<string, StateLayout> layouts, StateLayout[]? types) { _r = r; _layouts = layouts; _types = types; }
+    /// <summary>One value per this many bytes of the body at most. Real states hold far fewer (see the note on <see cref="Charge"/>).</summary>
+    const int BodyBytesPerValue = 4;
+
+    StateDocument(BinaryReader r, Dictionary<string, StateLayout> layouts, StateLayout[]? types)
+    {
+        _r = r; _layouts = layouts; _types = types;
+        _valueBudget = r.BaseStream.Length / BodyBytesPerValue;
+    }
 
     static InvalidDataException Corrupt() => new("Save state is truncated or corrupt");
+
+    /// <summary>Takes <paramref name="n"/> values from the budget, before they are allocated. A state whose layout asks for more than
+    /// its body can carry is corrupt (or hostile), and is refused before the memory is taken.</summary>
+    void Charge(long n)
+    {
+        if ((_valueBudget -= n) < 0) throw new InvalidDataException("Save state is corrupt: it holds more values than its size allows");
+    }
 
     /// <summary>Parses a version 2 body (layout table, then the data).</summary>
     public static StateDocument Read(byte[] body)
@@ -188,6 +205,7 @@ sealed class StateDocument
         if (register) _objects.Add(o);
         for (int i = 0; i < values.Length; i++)
         {
+            Charge(1);
             var f = l.Fields[i];
             object? lv = null;
             if (_types == null)
@@ -206,7 +224,13 @@ sealed class StateDocument
         switch (kind[0])
         {
             case 'p': return ReadPrim((TypeCode)int.Parse(kind.AsSpan(1), NumberStyles.Integer, CultureInfo.InvariantCulture));
-            case 's': return ReadFields(_layouts[kind[1..]], null);
+            case 's':
+            {
+                // a struct with no fields reads no bytes, so an array of them would have no size limit but the allocation
+                var sl = _layouts[kind[1..]];
+                if (sl.Fields.Length == 0) throw Corrupt();
+                return ReadFields(sl, null);
+            }
             case 'c' or 'a': break;
             default: throw Corrupt();
         }
@@ -236,6 +260,7 @@ sealed class StateDocument
         }
         else
         {
+            Charge(len); // before the item array is allocated: 8 bytes an item, and each item may be an object
             a.Items = new object?[len];
             var la = live as Array;
             for (int i = 0; i < len; i++) a.Items[i] = ReadValue(elem, la != null && i < la.Length ? la.GetValue(i) : null);
@@ -391,7 +416,14 @@ sealed class StateDocument
             for (int i = 0; i < n; i++) cur.SetValue(ToPrim(d.ReadPrim(st), et), i);
             return cur;
         }
-        for (int i = 0; i < n; i++) cur.SetValue(Convert(a.Elem, a.Items![i], et, cur.GetValue(i)), i);
+        for (int i = 0; i < n; i++)
+        {
+            var old = cur.GetValue(i);
+            var nv = Convert(a.Elem, a.Items![i], et, old);
+            // an item the console has is not emptied by a state, as a field is not (see StateSerializer's array reader)
+            if (nv == null && old != null && !et.IsValueType) throw new InvalidDataException("Save state is corrupt: an item of an array is empty in the state, but the console has it");
+            cur.SetValue(nv, i);
+        }
         return cur;
     }
 }

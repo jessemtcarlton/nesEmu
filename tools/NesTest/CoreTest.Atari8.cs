@@ -98,6 +98,45 @@ static partial class CoreTest
         for (int k = 0; k < frames; k++) { c.ApplyInput(f); c.RunFrame(); }
     }
 
+    /// <summary>A refused state that names the other operating system leaves it alone (the switch is made only after the load has
+    /// gone through), a good one switches, and a state with a brotli body that inflates to 64 MB is refused with a bounded allocation.</summary>
+    static void Atari8Firmware()
+    {
+        const string sys = "Atari 8-bit";
+        byte[] xex = Hello8();
+        var fromBuiltIn = MakeAtari8(xex, "hello8.xex");
+        Run8(fromBuiltIn, 20);
+        byte[] good = fromBuiltIn.SaveState();
+        var on = new Atari8(Atari8Model.Xl) { SampleRate = 48000, PreferOriginal = true };
+        on.SetOriginals(Enumerable.Repeat((byte)0xEA, 0x4000).ToArray(), null); // a stand-in: never the real OS
+        on.Load("hello8.xex", xex);
+        Run8(on, 20);
+        uint? want = on.BiosId;
+        string got;
+        try { on.LoadState(good[..^16]); got = "loaded"; } // cut short in its body: refused after the switch would have been made
+        catch (InvalidDataException) { got = "refused"; }
+        catch (Exception e) { got = "threw " + e.GetType().Name; }
+        Check(got == "refused" && on.BiosId == want && want != BiosIds.BuiltIn,
+            $"{sys}: a refused state naming the built-in operating system leaves the original in use ({got}, BiosId {on.BiosId:X8} before {want:X8})");
+        try { on.LoadState(good); Check(on.BiosId == BiosIds.BuiltIn, $"{sys}: a good state from the built-in operating system loads and switches to it"); }
+        catch (Exception e) { Check(false, $"{sys}: a good state from the built-in operating system loads ({e.GetType().Name}: {e.Message})"); }
+
+        using var bomb = new MemoryStream();
+        bomb.Write(good, 0, 28);
+        using (var z = new System.IO.Compression.BrotliStream(bomb, System.IO.Compression.CompressionLevel.Fastest, true))
+        {
+            var zeros = new byte[1 << 20];
+            for (int i = 0; i < 64; i++) z.Write(zeros);
+        }
+        byte[] evil = bomb.ToArray();
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        try { on.LoadState(evil); got = "loaded"; }
+        catch (InvalidDataException) { got = "refused"; }
+        catch (Exception e) { got = "threw " + e.GetType().Name; }
+        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        Check(got == "refused" && allocated < 64L << 20, $"{sys}: a 64 MB Brotli bomb in a {evil.Length >> 10} KB state is refused ({got}, {allocated >> 20} MB allocated)");
+    }
+
     static void Atari8Core()
     {
         const string sys = "Atari 8-bit";

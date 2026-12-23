@@ -1,5 +1,8 @@
 using System.Diagnostics;
+using System.Reflection;
+using MdCore;
 using NesCore;
+using NesCore.Media;
 using NesCore.Systems;
 
 /// <summary>
@@ -46,7 +49,7 @@ static partial class CoreTest
         // a refused load that already nulled an object (the state said "no object" there) gives the object back on the undo load
         var holder = new Holder();
         byte[] failing = Stream(tagNew, Len(4), new byte[4], new byte[] { 0 }, tagNew, Len(0x7FFFFFFF)); // Data; Kid: TagNull; Tail: a huge length
-        byte[] undo = Stream(tagNew, Len(4), new byte[4], tagNew, Len(7), tagNew, Len(0)); // Data; Kid: its Value 7; Tail: empty
+        byte[] undo = Stream(tagNew, Len(4), new byte[4], tagNew, Len(7), tagNew, Len(1), new byte[4]); // Data; Kid: its Value 7; Tail: the console's one item
         try { StateSnapshot.Load(holder, failing, []); } catch (InvalidDataException) { }
         bool nulled = holder.Kid == null;
         string restored = "not loaded";
@@ -54,6 +57,127 @@ static partial class CoreTest
         catch (Exception e) { restored = e.GetType().Name; }
         Check(nulled && restored == "7", $"state lengths: a refused load's nulled object is back after the undo load (nulled {nulled}, Kid.Value {restored})");
         StateNulls();
+        StateCraftedLayouts();
+        MdClosedCdState();
+    }
+
+    /// <summary>
+    /// A Mega Drive state made after the Sega CD was closed (its Mcd is null, so the walk empties a field the console has) loads on
+    /// a console that still has the Sega CD: <c>[StateNullable]</c> on <c>Md.Mcd</c>. The file is the header of a state made with the
+    /// Sega CD in, then the body of the closed console (the header size says whether a Sega CD is in the file).
+    /// </summary>
+    static void MdClosedCdState()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "brstate-mdcd-" + Environment.ProcessId);
+        Directory.CreateDirectory(dir);
+        SegaCdTestDisc.WriteDisc(dir);
+        string cue = Path.Combine(dir, "BRTEST.cue");
+        Md Make()
+        {
+            var md = new Md { DiscardOutput = true, SampleRate = 48000, McdBiosOverride = McdBios.BuiltIn };
+            md.LoadDiscs([CdImage.Open(cue)], [("Disc 1", "BRTEST.cue")], 0, cue);
+            return md;
+        }
+        var attached = Make();
+        for (int k = 0; k < 30; k++) attached.RunFrame();
+        byte[] withCd = attached.SaveState();
+        using var attachedBody = new MemoryStream();
+        attached.SaveStateRaw(attachedBody);
+        int head = HeaderLength(withCd, attachedBody.ToArray());
+
+        var closed = Make();
+        for (int k = 0; k < 30; k++) closed.RunFrame();
+        closed.CloseDiscs();
+        using var closedBody = new MemoryStream();
+        closed.SaveStateRaw(closedBody);
+        var packed = new MemoryStream();
+        packed.Write(withCd, 0, head);
+        using (var z = new System.IO.Compression.BrotliStream(packed, System.IO.Compression.CompressionLevel.Fastest, true)) z.Write(closedBody.ToArray());
+
+        var live = Make();
+        for (int k = 0; k < 30; k++) live.RunFrame();
+        string got;
+        try { live.LoadState(packed.ToArray()); got = live.Mcd == null ? "loaded, the Sega CD closed" : "loaded"; }
+        catch (InvalidDataException e) { got = "refused: " + e.Message; }
+        catch (Exception e) { got = "threw " + e.GetType().Name; }
+        try { live.RunFrame(); } catch (Exception e) { got += $", then a frame threw {e.GetType().Name}"; }
+        Check(got.StartsWith("loaded", StringComparison.Ordinal), $"mega drive: a state made after the Sega CD was closed loads on a console that has it ({got})");
+        try { Directory.Delete(dir, true); } catch (IOException) { } // a scratch copy of the test disc: leaving it is harmless
+    }
+
+    /// <summary>A named NES state that empties an object field the console always has (the picture unit) is refused, and the
+    /// console keeps every byte of its state (the walk set the fields before it; the undo load puts them back).</summary>
+    static void StateEmptiesObject(Nes live)
+    {
+        var src = new Nes();
+        src.LoadCartridge(Cartridge.FromBytes(src, StateCompatTest.MakeRom()));
+        for (int k = 0; k < 10; k++) src.RunFrame();
+        typeof(Nes).GetField("Ppu", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic)!.SetValue(src, null);
+        byte[] bad = src.SaveState();
+
+        for (int k = 0; k < 10; k++) live.RunFrame();
+        using var before = new MemoryStream();
+        live.SaveStateRaw(before);
+        string got;
+        try { live.LoadState(bad); got = "loaded"; }
+        catch (InvalidDataException e) { got = e.Message.Contains("Ppu", StringComparison.Ordinal) ? "refused" : "refused for another reason: " + e.Message; }
+        catch (Exception e) { got = "threw " + e.GetType().Name; }
+        using var after = new MemoryStream();
+        live.SaveStateRaw(after);
+        Check(got == "refused" && before.ToArray().AsSpan().SequenceEqual(after.ToArray()),
+            $"state nulls: a named state that empties the picture unit is refused and the console unchanged ({got})");
+    }
+
+    /// <summary>
+    /// A named (version 2) NES state whose layout table comes from the file: an array of structs with no fields (every element reads
+    /// no bytes) and an array longer than its body can hold. Both are refused before the arrays are allocated, so a 110-byte file
+    /// that means 30 million elements costs the emulator a few megabytes, not gigabytes.
+    /// </summary>
+    static void StateCraftedLayouts()
+    {
+        const long AllocLimit = 64L << 20;
+        var nes = new Nes();
+        nes.LoadCartridge(Cartridge.FromBytes(nes, StateCompatTest.MakeRom()));
+        uint crc = nes.Cart!.Crc;
+        StateEmptiesObject(nes);
+        RawLoadAllocation(nes, "NES", 512);
+
+        // the root (NesCore.Nes) has one field, Items: an array of EmptyStruct, which has no fields; the body is padded to its length
+        static byte[] Craft(uint crc, int count, int bodyLength)
+        {
+            var body = new MemoryStream();
+            using (var w = new BinaryWriter(body, System.Text.Encoding.UTF8, true))
+            {
+                w.Write((ushort)2);
+                w.Write("NesCore.Nes"); w.Write((ushort)1); w.Write(""); w.Write("Items"); w.Write("asEmptyStruct");
+                w.Write("EmptyStruct"); w.Write((ushort)0);
+                w.Write((byte)1); w.Write(count); // TagNew, the length of the array
+            }
+            while (body.Length < bodyLength) body.WriteByte(0);
+            var file = new MemoryStream();
+            using (var h = new BinaryWriter(file, System.Text.Encoding.UTF8, true))
+            {
+                h.Write(0x53534E45u); h.Write(2); h.Write(crc); h.Write(0u); h.Write((int)body.Length);
+            }
+            using (var z = new System.IO.Compression.BrotliStream(file, System.IO.Compression.CompressionLevel.Fastest, true))
+                z.Write(body.GetBuffer(), 0, (int)body.Length);
+            return file.ToArray();
+        }
+        var cases = new (string Name, byte[] File)[]
+        {
+            ("an array of 30 million empty structs in a 32 MB body", Craft(crc, 30_000_000, 32 << 20)),
+            ("an array of 16 empty structs", Craft(crc, 16, 64)),
+        };
+        foreach (var (name, file) in cases)
+        {
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            string got;
+            try { nes.LoadState(file); got = "loaded"; }
+            catch (InvalidDataException) { got = "refused"; }
+            catch (Exception e) { got = "threw " + e.GetType().Name; }
+            long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            Check(got == "refused" && allocated < AllocLimit, $"state lengths: {name} is refused ({got}, {allocated >> 20} MB allocated)");
+        }
     }
 
     /// <summary>A state that empties a field the console always has (an array, an object) is refused before anything is set, and a
@@ -86,7 +210,7 @@ static partial class CoreTest
         // must give the object back (a failed validation is a failed load, as a failed walk is).
         var holder = new Holder();
         byte[] emptiesKid = Stream(tagNew, Len(4), new byte[4], tagNull, tagNew, Len(0));
-        byte[] undo = Stream(tagNew, Len(4), new byte[4], tagNew, Len(7), tagNew, Len(0));
+        byte[] undo = Stream(tagNew, Len(4), new byte[4], tagNew, Len(7), tagNew, Len(1), new byte[4]);
         string refusal = "not refused";
         try { StateSnapshot.Load(holder, emptiesKid, [], () => false); refusal = "loaded"; }
         catch (InvalidDataException) { refusal = "refused"; }
@@ -123,15 +247,34 @@ static partial class CoreTest
         for (int k = 0; k < 30; k++) { core.ApplyInput(Script(k)); core.RunFrame(); }
         byte[] file = core.SaveState();
         uint h = core.StateHash();
+        // The body is mutated and recompressed under the file's own header. Damage to the compressed bytes is Brotli's to refuse
+        // (the walker never sees it), so it would test nothing of the walker. The header is the bytes before the Brotli stream.
+        var rawMs = new MemoryStream();
+        core.SaveStateRaw(rawMs);
+        byte[] body = rawMs.ToArray();
+        int headLen = HeaderLength(file, body);
+        byte[] Pack(byte[] raw)
+        {
+            var packed = new MemoryStream();
+            packed.Write(file, 0, headLen);
+            using (var z = new System.IO.Compression.BrotliStream(packed, System.IO.Compression.CompressionLevel.Fastest, true)) z.Write(raw);
+            return packed.ToArray();
+        }
+        if (headLen < 0) { Check(false, $"{sys}: the state file's header is found before its body"); return; }
+        try { core.LoadState(Pack(body)); }
+        catch (Exception e) { Check(false, $"{sys}: the body repacked under its header does not load ({e.GetType().Name}: {e.Message})"); return; }
         var rnd = new Random(11);
         int loaded = 0, refused = 0, other = 0, changed = 0, done = 0;
         string firstOther = "";
         for (int t = 0; t < tries; t++)
         {
-            var mut = (byte[])file.Clone();
-            int at = 20 + rnd.Next(mut.Length - 24);
-            if (t % 2 == 0) BitConverter.GetBytes(0x7FFFFFFF).CopyTo(mut, at);
-            else mut[at] ^= (byte)(1 + rnd.Next(255));
+            var mutBody = (byte[])body.Clone();
+            // a third of the mutants land in the first kilobyte, where the walk's tags and lengths are: a random byte is mostly in a
+            // big array of numbers, which loads whatever it says
+            int at = t % 3 == 2 ? rnd.Next(mutBody.Length - 4) : rnd.Next(Math.Min(1024, mutBody.Length - 4));
+            if (t % 2 == 0) BitConverter.GetBytes(0x7FFFFFFF).CopyTo(mutBody, at);
+            else mutBody[at] ^= (byte)(1 + rnd.Next(255));
+            byte[] mut = Pack(mutBody);
             var left = WalkLimit - started.Elapsed;
             if (left <= TimeSpan.Zero) break; // the walk's time is up: the check below counts the mutants not run
             var limit = left < WalkMutantLimit ? left : WalkMutantLimit;
@@ -140,7 +283,7 @@ static partial class CoreTest
             if (!task.Wait(limit))
             {
                 // the call is still running on its thread: the console it used is given up, and the walk goes on on a fresh one
-                done++; other++; firstOther = firstOther.Length == 0 ? $"mutant {t} did not finish in {limit.TotalSeconds:F0} s" : firstOther;
+                done++; other++; firstOther = firstOther.Length == 0 ? $"mutant {t} did not finish in {limit.TotalSeconds:F0} s (at {MutantStage})" : firstOther;
                 core = make()!; core.LoadState(file);
                 continue;
             }
@@ -163,9 +306,75 @@ static partial class CoreTest
             $"{sys}: {done} of {tries} mutated state files in {started.Elapsed.TotalSeconds:F0} s: {loaded} loaded and run {WalkFrames} frames, {refused} refused, {other} other failures{(firstOther.Length > 0 ? " (" + firstOther + ")" : "")}, {changed} refusals changed the console");
     }
 
+    /// <summary>
+    /// A state that empties an object the console always has (<paramref name="field"/>) is refused after the walk has set the fields
+    /// before it, and the console keeps its state: the core's load catch undoes whatever the walk did, for any failure.
+    /// </summary>
+    static void EmptiedObjectRefused(Func<IConsoleCore?> make, string sys, string field)
+    {
+        var src = make()!;
+        for (int k = 0; k < 30; k++) { src.ApplyInput(Script(k)); src.RunFrame(); }
+        var f = FieldOf(src.GetType(), field);
+        object? keep = f.GetValue(src);
+        f.SetValue(src, null);
+        byte[] bad = src.SaveState();
+        f.SetValue(src, keep);
+        var dst = make()!;
+        for (int k = 0; k < 40; k++) { dst.ApplyInput(Script(k)); dst.RunFrame(); } // another picture, so the walk changes fields
+        uint h = dst.StateHash();
+        string got;
+        try { dst.LoadState(bad); got = "loaded"; }
+        catch (InvalidDataException) { got = "refused"; }
+        catch (Exception e) { got = "threw " + e.GetType().Name; }
+        Check(got == "refused" && dst.StateHash() == h, $"{sys}: a state that empties {field}, which the console always has, is refused and the console unchanged ({got})");
+    }
+
+    static FieldInfo FieldOf(Type t, string name)
+    {
+        for (var b = t; b != null; b = b.BaseType)
+            if (b.GetField(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly) is { } f) return f;
+        throw new MissingFieldException(t.FullName, name);
+    }
+
+    /// <summary>Bytes a raw load allocates (rewind, run-ahead and rollback make one every frame): averaged over 20 loads after warm-up,
+    /// at most <paramref name="limit"/>.</summary>
+    static void RawLoadAllocation(IConsoleCore core, string sys, long limit)
+    {
+        for (int k = 0; k < 30; k++) { core.ApplyInput(Script(k)); core.RunFrame(); }
+        using var ms = new MemoryStream();
+        core.SaveStateRaw(ms);
+        byte[] body = ms.ToArray();
+        for (int i = 0; i < 3; i++) core.LoadStateRaw(body);
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 0; i < 20; i++) core.LoadStateRaw(body);
+        long per = (GC.GetAllocatedBytesForCurrentThread() - before) / 20;
+        Check(per <= limit, $"{sys}: a raw load allocates {per} bytes (at most {limit})");
+    }
+
+    /// <summary>The length of a state file's header: the offset where its Brotli stream starts, the one that inflates to <paramref name="body"/>
+    /// (-1 if none does).</summary>
+    static int HeaderLength(byte[] file, byte[] body)
+    {
+        for (int n = 0; n < Math.Min(64, file.Length); n++)
+        {
+            try
+            {
+                using var z = new System.IO.Compression.BrotliStream(new MemoryStream(file, n, file.Length - n), System.IO.Compression.CompressionMode.Decompress);
+                var inflated = new MemoryStream();
+                z.CopyTo(inflated);
+                if (inflated.ToArray().AsSpan().SequenceEqual(body)) return n;
+            }
+            catch (Exception e) when (e is IOException or InvalidOperationException) { } // not a Brotli stream at this offset: try the next
+        }
+        return -1;
+    }
+
     /// <summary>One mutant: load it, or check its refusal, then run its frames. Runs on the walk's own thread.</summary>
+    static volatile string MutantStage = "";
+
     static (Mutant Outcome, string Detail) RunMutant(IConsoleCore core, byte[] mut, uint h)
     {
+        MutantStage = "loading";
         try { core.LoadState(mut); }
         catch (InvalidDataException)
         {
@@ -176,8 +385,9 @@ static partial class CoreTest
         for (int f = 0; f < WalkFrames; f++)
         {
             var sw = Stopwatch.StartNew();
+            MutantStage = $"frame {f}";
             try { core.ApplyInput(Script(30 + f)); core.RunFrame(); }
-            catch (Exception e) { return (Mutant.Failed, $"frame {f} after load: {e.GetType().Name}"); }
+            catch (Exception e) { return (Mutant.Failed, $"frame {f} after load: {e.GetType().Name} at {e.StackTrace?.Split('\n')[0].Trim()}"); }
             if (sw.Elapsed.TotalMilliseconds > WalkFrameLimitMs) return (Mutant.Failed, $"frame {f} after load took {sw.Elapsed.TotalMilliseconds:F0} ms");
         }
         return (Mutant.Loaded, "");

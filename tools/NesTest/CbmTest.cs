@@ -36,6 +36,12 @@ static class CbmTest
             States(kind, n);
         }
         Cartridge();
+        foreach (var kind in new[] { CbmKind.C64, CbmKind.Vic20 })
+        {
+            string n = kind == CbmKind.C64 ? "C64" : "VIC-20";
+            BiosRefusals(kind, n);
+            BrotliBomb(Empty(kind), n);
+        }
         if (roms != null) Originals(roms, shots);
         Console.WriteLine(_fail == 0 ? "cbmtest: all passed" : $"cbmtest: {_fail} FAILED");
         return _fail == 0 ? 0 : 1;
@@ -259,6 +265,52 @@ static class CbmTest
         b.LoadStateRaw(ms.ToArray());
         Frames(b, 10);
         Check(b.StateHash() == h2, $"{n}: raw snapshot (rewind / run-ahead) round trip");
+    }
+
+    /// <summary>Stand-in original firmware (NOPs, another CRC: the real ROMs are never bundled). Booting it is harmless: it is only
+    /// loaded and its identity read.</summary>
+    static CbmRoms FakeOriginals() => new(Enumerable.Repeat((byte)0xEA, 0x2000).ToArray(), Enumerable.Repeat((byte)0xEA, 0x2000).ToArray(), CbmFont.Rom);
+
+    /// <summary>A refused state that names the other firmware leaves the firmware in use alone (the switch is made only after the
+    /// load has gone through): the machine on its originals stays on them, and a good state from the built-in firmware switches.</summary>
+    static void BiosRefusals(CbmKind kind, string n)
+    {
+        var fromBuiltIn = Empty(kind);
+        Frames(fromBuiltIn, 20);
+        byte[] good = fromBuiltIn.SaveState();
+        var on = Empty(kind, false, FakeOriginals());
+        Frames(on, 20);
+        uint? want = on.BiosId;
+        string got;
+        try { on.LoadState(good[..^16]); got = "loaded"; } // cut short in its body: refused after the switch would have been made
+        catch (InvalidDataException) { got = "refused"; }
+        catch (Exception e) { got = "threw " + e.GetType().Name; }
+        Check(got == "refused" && on.BiosId == want && want != BiosIds.BuiltIn,
+            $"{n}: a refused state naming the built-in firmware leaves the originals in use ({got}, BiosId {on.BiosId:X8} before {want:X8})");
+        try { on.LoadState(good); Check(on.BiosId == BiosIds.BuiltIn, $"{n}: a good state from the built-in firmware loads and switches to it"); }
+        catch (Exception e) { Check(false, $"{n}: a good state from the built-in firmware loads ({e.GetType().Name}: {e.Message})"); }
+    }
+
+    /// <summary>A state whose Brotli body inflates to 64 MB (a few kilobytes of Brotli) is refused, and the load allocates no more than
+    /// the cap: the body is read up to the cap, then refused, not copied whole.</summary>
+    static void BrotliBomb(CbmMachine m, string n)
+    {
+        byte[] file = m.SaveState();
+        using var bomb = new MemoryStream();
+        bomb.Write(file, 0, 24);
+        using (var z = new System.IO.Compression.BrotliStream(bomb, System.IO.Compression.CompressionLevel.Fastest, true))
+        {
+            var zeros = new byte[1 << 20];
+            for (int i = 0; i < 64; i++) z.Write(zeros);
+        }
+        byte[] evil = bomb.ToArray();
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        string got;
+        try { m.LoadState(evil); got = "loaded"; }
+        catch (InvalidDataException) { got = "refused"; }
+        catch (Exception e) { got = "threw " + e.GetType().Name; }
+        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        Check(got == "refused" && allocated < 64L << 20, $"{n}: a 64 MB Brotli bomb in a {evil.Length >> 10} KB state is refused ({got}, {allocated >> 20} MB allocated)");
     }
 
     static void Cartridge()

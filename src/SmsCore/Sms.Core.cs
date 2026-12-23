@@ -139,7 +139,8 @@ public sealed partial class Sms : ICartridgeCore
     bool StateIsConsistent() =>
         Vdp.Cram.Length == (Model == SmsModel.GameGear ? 64 : 32) && Vdp.Line >= 0 && Vdp.Line < Vdp.TotalLines
         && (!_mapperOpen || _mapper == SmsMapper.Sega) && Enum.IsDefined(_mapper) && Enum.IsDefined(Model)
-        && _psgPhase is >= 0 and < 16 && _samplePhase is >= 0 and < CyclesPerSample && Fm.IsConsistent();
+        && _psgPhase is >= 0 and < 16 && _samplePhase is >= 0 and < CyclesPerSample && Fm.IsConsistent()
+        && Vdp.IsConsistent() && Psg.IsConsistent();
 
     const uint StateMagic = 0x53534D53; // "SMSS"
     const int StateVersion = 1;

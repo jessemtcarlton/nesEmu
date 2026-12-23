@@ -17,7 +17,7 @@ public sealed class MediaImage
 
     readonly byte[] _original;
     // the working copy, made at the first write: until then an image that is only read holds one array, not two
-    [StateNullable] byte[]? _working; // Revert drops it again: a state from before the first write has none
+    byte[]? _working; // Revert drops it again
     readonly bool[] _dirty;
     int _dirtyCount;
 

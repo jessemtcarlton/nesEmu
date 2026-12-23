@@ -478,6 +478,7 @@ public abstract partial class CbmMachine : ICartridgeCore, IBiosCore, IMediaCore
 
     const uint StateMagic = 0x4D424D43; // "CMBM"
     const int StateVersion = 1;
+    const int MaxState = 8 << 20; // a state body inflated past this is refused (a Brotli bomb is small)
 
     public byte[] SaveState()
     {
@@ -508,23 +509,19 @@ public abstract partial class CbmMachine : ICartridgeCore, IBiosCore, IMediaCore
         if (BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(8)) != _contentCrc) throw new InvalidDataException("Save state is for another game");
         if (BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(12)) != StateSnapshot.LayoutSignature(this, Excluded)) throw new InvalidDataException("Save state is from another build");
         if (BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(16)) != (int)System) throw new InvalidDataException("Save state is for another machine");
+        // the firmware it was made with is checked here and switched to after the load has gone through: a refused state leaves it alone
         uint bios = BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(20));
-        if (bios != (BiosId ?? 0) && !UseBios(bios)) throw new InvalidDataException($"This state was made with {BiosIds.Describe(System, bios)}, which is not available here");
-        using var raw = new MemoryStream();
-        try
-        {
-            using var br = new global::System.IO.Compression.BrotliStream(new MemoryStream(data, 24, data.Length - 24), global::System.IO.Compression.CompressionMode.Decompress);
-            br.CopyTo(raw);
-        }
-        catch (Exception e) when (e is IOException or InvalidOperationException) { throw new InvalidDataException("Damaged save state", e); }
+        if (bios != (BiosId ?? 0) && !CanUseBios(bios)) throw new InvalidDataException($"This state was made with {BiosIds.Describe(System, bios)}, which is not available here");
+        byte[] raw = StateSnapshot.InflateBody(data, 24, MaxState);
         var undo = new MemoryStream();
         SaveStateRaw(undo);
-        try { LoadStateRaw(raw.ToArray()); }
+        try { LoadStateRaw(raw); }
         catch (Exception e) // any failure of the reader (also OOM, NullReference) restores the undo copy first
         {
             LoadStateRaw(undo.ToArray());
             throw e as InvalidDataException ?? new InvalidDataException("Bad save state", e);
         }
+        if (bios != (BiosId ?? 0)) UseBios(bios);
         ClearAudio();
     }
 
@@ -548,11 +545,14 @@ public abstract partial class CbmMachine : ICartridgeCore, IBiosCore, IMediaCore
 
     public uint? BiosId => UseBuiltIn ? BiosIds.BuiltIn : Originals?.Id;
 
+    /// <summary>The firmware <paramref name="id"/> is here to switch to (the built-in one, or the user's originals).</summary>
+    public bool CanUseBios(uint id) => id == BiosIds.BuiltIn || Originals != null && Originals.Id == id;
+
     public bool UseBios(uint id)
     {
-        if (id == BiosIds.BuiltIn) { UseBuiltIn = true; return true; }
-        if (Originals != null && Originals.Id == id) { UseBuiltIn = false; return true; }
-        return false;
+        if (!CanUseBios(id)) return false;
+        UseBuiltIn = id == BiosIds.BuiltIn;
+        return true;
     }
 
     // ------------------------------------------------------------------ memory spaces

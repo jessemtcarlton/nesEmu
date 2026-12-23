@@ -101,11 +101,15 @@ public sealed partial class Atari8 : AnticMachine, ICartridgeCore, IBiosCore, IM
 
     public uint? BiosId => UseBuiltInOs ? BiosIds.BuiltIn : Cartridge.Crc32Of(_originalOs!) is var c && c != 0 ? c : 1;
 
+    /// <summary>The operating system <paramref name="id"/> is here to switch to (the built-in one, or the user's original).</summary>
+    public bool CanUseBios(uint id) => id == BiosIds.BuiltIn || _originalOs != null && Cartridge.Crc32Of(_originalOs) == id;
+
     public bool UseBios(uint id)
     {
-        if (id == BiosIds.BuiltIn) { UseBuiltInOs = true; _os = Atari8Os.Image; return true; }
-        if (_originalOs != null && Cartridge.Crc32Of(_originalOs) == id) { PreferOriginal = true; SelectOs(); return true; }
-        return false;
+        if (!CanUseBios(id)) return false;
+        if (id == BiosIds.BuiltIn) { UseBuiltInOs = true; _os = Atari8Os.Image; }
+        else { PreferOriginal = true; SelectOs(); }
+        return true;
     }
 
     // ---------------------------------------------------------------- loading
@@ -510,6 +514,7 @@ public sealed partial class Atari8 : AnticMachine, ICartridgeCore, IBiosCore, IM
 
     const uint StateMagic = 0x38495441; // "ATI8"
     const int StateVersion = 1;
+    const int MaxState = 8 << 20; // a state body inflated past this is refused (a Brotli bomb is small)
 
     public byte[] SaveState()
     {
@@ -542,23 +547,19 @@ public sealed partial class Atari8 : AnticMachine, ICartridgeCore, IBiosCore, IM
         if (BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(12)) != StateSnapshot.LayoutSignature(this, Excluded)) throw new InvalidDataException("Save state is from another build");
         if (BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(16)) != (int)Model) throw new InvalidDataException("Save state is for another computer model");
         if (BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(24)) != (Pal ? 1 : 0)) throw new InvalidDataException("Save state is for another video standard");
+        // the operating system it was made with is checked here and switched to after the load has gone through: a refused state leaves it alone
         uint bios = BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(20));
-        if (bios != (BiosId ?? 0) && !UseBios(bios)) throw new InvalidDataException($"This state was made with {BiosIds.Describe(System, bios)}, which is not available here");
-        using var raw = new MemoryStream();
-        try
-        {
-            using var br = new global::System.IO.Compression.BrotliStream(new MemoryStream(data, 28, data.Length - 28), global::System.IO.Compression.CompressionMode.Decompress);
-            br.CopyTo(raw);
-        }
-        catch (Exception e) when (e is IOException or InvalidOperationException) { throw new InvalidDataException("Damaged save state", e); }
+        if (bios != (BiosId ?? 0) && !CanUseBios(bios)) throw new InvalidDataException($"This state was made with {BiosIds.Describe(System, bios)}, which is not available here");
+        byte[] raw = StateSnapshot.InflateBody(data, 28, MaxState);
         var undo = new MemoryStream();
         SaveStateRaw(undo);
-        try { LoadStateRaw(raw.ToArray()); }
+        try { LoadStateRaw(raw); }
         catch (Exception e) // any failure of the reader (also OOM, NullReference) restores the undo copy first
         {
             LoadStateRaw(undo.ToArray());
             throw e as InvalidDataException ?? new InvalidDataException("Bad save state", e);
         }
+        if (bios != (BiosId ?? 0)) UseBios(bios);
         ClearAudio();
     }
 

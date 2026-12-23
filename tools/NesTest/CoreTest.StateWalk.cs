@@ -40,8 +40,55 @@ static partial class CoreTest
         {
             Func<IConsoleCore?> make = () => GbBoot(rom, model);
             if (make() is not { } probe) continue;
-            StateFileMutations(make, ConsoleSystems.Name(probe.System), 40);
+            string sys = ConsoleSystems.Name(probe.System);
+            // main measures 472 bytes for this load (the brief's 424 was not reproduced): the limit is main's figure, not lower
+            RawLoadAllocation(make()!, sys, 472);
+            EmptiedObjectRefused(make, sys, "Ppu");
+            StateFileMutations(make, sys, 40);
+            if (model == GbModel.Dmg) GbPpuIndexes(rom);
         }
+    }
+
+    /// <summary>A Game Boy state whose PPU holds an index the next frame would fail on is refused, and the console keeps its state.
+    /// The damage is made on a second console with reflection and saved, so the file is what a hostile state would be.</summary>
+    static void GbPpuIndexes(string rom)
+    {
+        var good = GbBoot(rom, GbModel.Dmg);
+        if (good == null) return;
+        for (int k = 0; k < 30; k++) { good.ApplyInput(GbScript(k)); good.RunFrame(); }
+        byte[] file = good.SaveState();
+        // a scalar field, or element 0 of an array field
+        static void Set(object o, string name, object value)
+        {
+            var f = o.GetType().GetField(name, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+            if (f.GetValue(o) is Array a) a.SetValue(value, 0); else f.SetValue(o, value);
+        }
+
+        // (name, the damage): an LCD pixel queued at X 160 (the line has 160 pixels: LcdDot writes past the buffer on line 143),
+        // an object's OAM index 40 (OAM has 40 entries)
+        var damages = new (string What, Action<GbPpu> Damage)[]
+        {
+            ("a queued pixel at X 160 on line 143", p => { Set(p, "_lcdX", (byte)160); Set(p, "_lcdCount", 1); Set(p, "_line", 143); }),
+            ("an object index 40 (OAM has 40 entries)", p => Set(p, "_objIndex", (byte)40)),
+        };
+        foreach (var (what, damage) in damages)
+        {
+            var src = GbBoot(rom, GbModel.Dmg)!;
+            for (int k = 0; k < 30; k++) { src.ApplyInput(GbScript(k)); src.RunFrame(); }
+            damage(src.Ppu);
+            byte[] bad = src.SaveState();
+            var dst = GbBoot(rom, GbModel.Dmg)!;
+            for (int k = 0; k < 30; k++) { dst.ApplyInput(GbScript(k)); dst.RunFrame(); }
+            uint h = dst.StateHash();
+            string got;
+            try { dst.LoadState(bad); got = "loaded"; }
+            catch (InvalidDataException) { got = "refused"; }
+            catch (Exception e) { got = "threw " + e.GetType().Name; }
+            Check(got == "refused" && dst.StateHash() == h, $"game boy: a state with {what} is refused and the console unchanged ({got})");
+        }
+        var ok = GbBoot(rom, GbModel.Dmg)!;
+        try { ok.LoadState(file); Check(true, "game boy: the state of an undamaged console still loads"); }
+        catch (Exception e) { Check(false, $"game boy: the state of an undamaged console still loads ({e.GetType().Name}: {e.Message})"); }
     }
 
     static void SnesWalk()
@@ -51,7 +98,10 @@ static partial class CoreTest
         if (!File.Exists(rom)) { Check(false, $"super nes: missing {rom} (scripts/fetch-snes-testroms.sh)"); return; }
         byte[] data = File.ReadAllBytes(rom);
         Func<IConsoleCore?> make = () => { var s = new Snes { SampleRate = 48000 }; s.Load(data); return s; };
-        StateFileMutations(make, ConsoleSystems.Name(make()!.System), 40);
+        string sys = ConsoleSystems.Name(make()!.System);
+        RawLoadAllocation(make()!, sys, 376);
+        EmptiedObjectRefused(make, sys, "Ppu");
+        StateFileMutations(make, sys, 40);
     }
 
     static void GbaWalk()
@@ -60,7 +110,10 @@ static partial class CoreTest
         if (!File.Exists(rom)) { Check(false, $"game boy advance: missing {rom} (scripts/fetch-gba-testroms.sh)"); return; }
         byte[] data = File.ReadAllBytes(rom);
         Func<IConsoleCore?> make = () => { var g = new Gba { SampleRate = 48000, RtcStartTime = 1700000000 }; g.Load(data); return g; };
-        StateFileMutations(make, ConsoleSystems.Name(make()!.System), 40);
+        string sys = ConsoleSystems.Name(make()!.System);
+        RawLoadAllocation(make()!, sys, 312);
+        EmptiedObjectRefused(make, sys, "Ppu");
+        StateFileMutations(make, sys, 40);
     }
 
     static void PceWalk()
@@ -68,6 +121,8 @@ static partial class CoreTest
         var card = PceTestCard.Build();
         Func<IConsoleCore?> make = () => { var p = new Pce { SampleRate = 48000, Multitap = true }; p.Load(card, false, "test card (Japan).pce"); p.Multitap = true; return p; };
         PceCutState((Pce)make()!, "PC Engine test card");
+        RawLoadAllocation(make()!, "PC Engine test card", 312);
+        EmptiedObjectRefused(make, "PC Engine test card", "Vdc1");
         StateFileMutations(make, "PC Engine test card", 40);
     }
 
@@ -77,6 +132,7 @@ static partial class CoreTest
         if (!File.Exists(rom)) { Check(false, $"mega drive: missing {rom} (scripts/fetch-md-testroms.sh)"); return; }
         byte[] data = MdCartridge.Normalize(File.ReadAllBytes(rom));
         Func<IConsoleCore?> make = () => { var m = new Md { SampleRate = 48000, RegionOverride = MdRegion.Usa }; m.Load(data, "240pSuite.bin"); return m; };
+        RawLoadAllocation(make()!, "Mega Drive 240p suite", 312);
         StateFileMutations(make, "Mega Drive 240p suite", 40);
     }
 

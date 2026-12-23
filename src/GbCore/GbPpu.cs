@@ -369,7 +369,7 @@ public sealed partial class GbPpu
 
     bool LcdXAreValid()
     {
-        for (int i = 0; i < _lcdX.Length; i++) if (_lcdX[i] > Width) return false;
+        for (int i = 0; i < _lcdX.Length; i++) if (_lcdX[i] >= Width) return false; // LcdDot writes _back[line * Width + x]
         return true;
     }
 }

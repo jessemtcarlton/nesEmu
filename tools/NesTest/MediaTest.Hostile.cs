@@ -289,8 +289,6 @@ static class MediaHostileTest
         Check(small.Count == ZipLimits.MaxZipImages, $"zip: at most {ZipLimits.MaxZipImages} images of a zip ({small.Count} of 40)");
     }
 
-    /// <summary>Playlist lines: only bare names and relative paths in the list's folder, of the slot's formats (or a zip), plain
-    /// files. Each refused line is refused alone; a good line is taken.</summary>
     /// <summary>A playlist shares one byte budget and the set's count: 70 lines naming one small disk give 64 images and a problem;
     /// five lines naming a 64 MB disk give four (256 MB together) and a problem.</summary>
     static void PlaylistBudget(string work)
@@ -311,6 +309,8 @@ static class MediaHostileTest
             $"playlist: five lines naming a 64 MB disk give 4 images and one problem ({big.Count} images, {held >> 20} MB held, {big.Problems.Count} problem)");
     }
 
+    /// <summary>Playlist lines: only bare names and relative paths in the list's folder, of the slot's formats (or a zip), plain
+    /// files. Each refused line is refused alone; a good line is taken.</summary>
     static void Playlists(string work)
     {
         string dir = Path.Combine(work, "lists");
