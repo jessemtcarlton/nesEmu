@@ -2,6 +2,7 @@ using System.Globalization;
 using Android.Content.PM;
 using Android.Graphics;
 using Android.Views;
+using Android.Content;
 using NesCore.Display;
 using NesCore.Vr;
 
@@ -14,7 +15,7 @@ namespace NesAndroid;
 public partial class MainActivity
 {
     const int RequestCardboardCamera = 101;
-    const string PrefGlassesView = "glasses_view", PrefCardboardParams = "cardboard_params", PrefCardboardSize = "cardboard_size";
+    const string PrefGlassesView = "glasses_view", PrefCardboardParams = "cardboard_params", PrefCardboardSize = "cardboard_size", PrefAnaglyph = "anaglyph";
     /// <summary>The glasses views as stored ("off", then the Virtual Boy display keys in StereoView order).</summary>
     static readonly string[] GlassesKeys = ["off", "anaglyph", "left", "sidebyside", "crosseye"];
     /// <summary>The camera picture the QR scanner reads (square: the same either way up).</summary>
@@ -49,29 +50,171 @@ public partial class MainActivity
         int g = Math.Max(0, Array.IndexOf(GlassesKeys, Store.GetString(PrefGlassesView, "off")));
         _host.SetGlassesView(g == 0 ? null : (StereoView)(g - 1));
         _host.CardboardScreenSize = Math.Clamp(Store.GetInt(PrefCardboardSize, 40), 10, 120) / 100f;
+        _host.AnaglyphSetting = (AnaglyphMode)Math.Clamp(Store.GetInt(PrefAnaglyph, (int)AnaglyphMode.Auto), 0, 2);
     }
 
+    /// <summary>Menu > Cardboard &amp; 3-D: the Cardboard view for every system (the button also sits at the top of the menu), the
+    /// 3-D glasses games' view (NES and Master System only) and red / blue pictures for the games that draw their own.</summary>
     void BuildStereoRows()
     {
-        Section("3-D and Cardboard");
-        Choice("3-D glasses games", ["Off", "Anaglyph", "Left eye", "Side by side", "Cross-eye"],
-            () => Math.Max(0, Array.IndexOf(GlassesKeys, Store.GetString(PrefGlassesView, "off"))), i =>
-            {
-                i = Math.Clamp(i, 0, GlassesKeys.Length - 1);
-                Store.Edit()!.PutString(PrefGlassesView, GlassesKeys[i])!.Apply();
-                _host.SetGlassesView(i == 0 ? null : (StereoView)(i - 1));
-            }, () => true, 3);
-        Caption(() => "For Famicom 3D System and Master System 3-D glasses games (they show each eye's picture on alternate frames): "
-            + "Off shows them as they come; the other views show both eyes at once, while the game drives the glasses (its 3-D mode on)."
-            + (_host.GlassesActive ? " This game is driving its 3-D glasses now." : ""));
+        Section(MenuScope.Cardboard);
         Row(PanelButton("Cardboard view", Leave(EnterCardboard), () => _host.IsLoaded, primary: true), PanelButton("Cardboard viewer…", Leave(ShowCardboardSettings)));
-        Caption(() => "Put the phone in a Cardboard-style viewer and play with a controller. Virtual Boy and 3-D glasses games show in "
-            + "3-D; everything else on a big flat screen. Leave with Back or a long press on the screen. Viewer: " + ViewerName(ViewerProfile) + ".");
+        Caption(CardboardHint);
+        if (Shows(MenuScope.Glasses))
+        {
+            Choice("3-D glasses games", ["Off", "Anaglyph", "Left eye", "Side by side", "Cross-eye"],
+                () => Math.Max(0, Array.IndexOf(GlassesKeys, Store.GetString(PrefGlassesView, "off"))), i =>
+                {
+                    i = Math.Clamp(i, 0, GlassesKeys.Length - 1);
+                    Store.Edit()!.PutString(PrefGlassesView, GlassesKeys[i])!.Apply();
+                    _host.SetGlassesView(i == 0 ? null : (StereoView)(i - 1));
+                }, () => true, 3);
+            Caption(() => GlassesHint + (_host.GlassesActive ? " This game is driving its 3-D glasses now." : ""));
+        }
+        if (Shows(MenuScope.Anaglyph))
+        {
+            Choice("Red / blue 3-D pictures in Cardboard", ["Off", "Auto", "Split"], () => (int)_host.AnaglyphSetting, i =>
+            {
+                _host.AnaglyphSetting = (AnaglyphMode)Math.Clamp(i, 0, 2);
+                Store.Edit()!.PutInt(PrefAnaglyph, (int)_host.AnaglyphSetting)!.Apply();
+            });
+            Caption(() => "Some games draw their own 3-D mode for red / blue paper glasses (the US Rad Racer: press Select while racing). "
+                + "Split gives each eye its colour's picture in the Cardboard view, in grey, in any game. Auto does it only for the games "
+                + "it knows: the US Rad Racer while its 3-D mode is on, The 3-D Battles of WorldRunner always. Any other game is not split by Auto."
+                + (_host.AnaglyphShown ? " Splitting now." : ""));
+        }
     }
+
+    /// <summary>What the Cardboard view will show for the running game.</summary>
+    string CardboardHint()
+    {
+        string how = !_host.IsLoaded ? "Virtual Boy and 3-D glasses games show in 3-D, everything else on a big flat screen."
+            : _host.RunningSystem == NesCore.Systems.ConsoleSystem.VirtualBoy ? "This Virtual Boy game shows in 3-D, each eye its own picture."
+            : _host.GlassesActive ? "This game is driving its 3-D glasses: it shows in 3-D."
+            : _host.AnaglyphShown ? "This game's red / blue picture is split between the eyes: it shows in 3-D."
+            : Shows(MenuScope.Glasses) ? "This game shows on a big flat screen (3-D glasses games show in 3-D while their 3-D mode is on)."
+            : "This game shows on a big flat screen.";
+        return "Put the phone in a Cardboard-style viewer and play with a controller. " + how
+            + " Leave with Back or a long press on the screen. Viewer: " + ViewerName(ViewerProfile) + ".";
+    }
+
+    /// <summary>The 3-D glasses row's caption for the running system.</summary>
+    string GlassesHint => !_host.IsLoaded
+        ? "For Famicom 3D System and Master System 3-D glasses games (each eye's picture on alternate frames): Off shows them as they come; the other views show both eyes at once while the game drives the glasses."
+        : _host.SmsActive
+        ? "For Master System 3-D glasses games (each eye's picture on alternate frames): Off shows them as they come; the other views show both eyes at once while the game drives the glasses."
+        : "For Famicom 3D System games (each eye's picture on alternate frames; Highway Star, Famicom Grand Prix II): Off shows them as they come; the other views show both eyes at once while the game drives the glasses.";
 
     static string ViewerName(CardboardParams p) =>
         p == CardboardParams.Default ? "generic Cardboard v2" : p == CardboardParams.CardboardV1 ? "Cardboard (2014)"
         : string.Join(" ", new[] { p.Vendor, p.Model }.Where(s => !string.IsNullOrWhiteSpace(s))) is { Length: > 0 } n ? n : "custom";
+
+    // ------------------------------------------------------------------ finding it: the 3-D button and the hint
+
+    TextView _vrButton = null!;
+    /// <summary>The 3-D hint was given for the running game (once per game).</summary>
+    bool _hint3dShown;
+
+    /// <summary>OnCreate: the 3-D button left of the menu button (a cut chip, "3-D"), shown while the running game can show in
+    /// 3-D in the Cardboard view (a Virtual Boy game, a 3-D glasses game with its 3-D on, a red / blue picture). A tap opens the
+    /// Cardboard view. Touch only: pads and remotes reach the view from the menu's top row.</summary>
+    void CreateVrButton(GameLayout root)
+    {
+        float d = Resources!.DisplayMetrics!.Density;
+        _vrButton = new TextView(this) { Text = "3-D", Typeface = UiUtil.Semi(this), TextSize = 15, Focusable = false, Clickable = true, LetterSpacing = 0.06f };
+        _vrButton.SetTextColor(UiUtil.Fg);
+        _vrButton.Background = UiUtil.Chip(this, UiUtil.Panel);
+        _vrButton.SetPadding((int)(12 * d), (int)(6 * d), (int)(12 * d), (int)(6 * d));
+        _vrButton.ContentDescription = "Cardboard view: play this game in 3-D in a phone VR viewer";
+        _vrButton.Visibility = ViewStates.Gone;
+        _vrButton.Click += (_, _) => EnterCardboard();
+        root.VrButton = _vrButton;
+        root.AddView(_vrButton);
+        _host.AnaglyphStarted += () => RunOnUiThread(() => { UpdateVrButton(); Hint3d(); });
+    }
+
+    /// <summary>Whether the running game shows in 3-D in the Cardboard view now.</summary>
+    bool Game3d => _host.IsLoaded && (_host.RunningSystem == NesCore.Systems.ConsoleSystem.VirtualBoy || _host.GlassesActive
+        || _host.AnaglyphSeen || _host.AnaglyphSetting == AnaglyphMode.Auto && _host.AnaglyphShown); // Auto on a listed Split game: always
+
+    /// <summary>Shows or hides the 3-D button (UpdateInfo's tick and the game's start).</summary>
+    void UpdateVrButton()
+    {
+        if (_vrButton == null) return;
+        var v = Game3d && !_cardboard && !_menuOpen ? ViewStates.Visible : ViewStates.Gone;
+        if (_vrButton.Visibility == v) return;
+        _vrButton.Visibility = v;
+        if (v == ViewStates.Visible) Hint3d();
+    }
+
+    /// <summary>LoadRomFromUri: a new game, a new hint.</summary>
+    void GameStarted3D()
+    {
+        _hint3dShown = false;
+        UpdateVrButton();
+    }
+
+    /// <summary>Once per game, when it can show in 3-D: where the Cardboard view is.</summary>
+    void Hint3d()
+    {
+        if (_hint3dShown || !Game3d || _cardboard) return;
+        _hint3dShown = true;
+        // short: Android shows two lines of a toast at most. The 3-D button is touch only, so the words name the menu too (a TV
+        // or a controller has no button to tap).
+        string what = _host.RunningSystem == NesCore.Systems.ConsoleSystem.VirtualBoy ? "3-D game"
+            : _host.GlassesActive ? "3-D glasses mode" : "Red / blue 3-D";
+        Toast.MakeText(this, what + ": tap 3-D at the top, or open Menu > Cardboard & 3-D", ToastLength.Long)!.Show();
+    }
+
+    // ------------------------------------------------------------------ the menu audit (tools/NesTest menuaudit)
+
+    /// <summary>The test hook behind <c>adb shell am start ... --ez menu_dump true</c> (with a game to open): once the game runs,
+    /// opens the menu and logs every row it shows (tag BeamRacerMenu: system, section, text), for NesTest menuaudit. Reads and
+    /// writes nothing else.</summary>
+    void MenuDumpFromIntent(Intent? i)
+    {
+        if (i == null || !i.GetBooleanExtra("menu_dump", false)) return;
+        i.PutExtra("menu_dump", false); // once
+        ScheduleMenuDump(0);
+    }
+
+    /// <summary>Waits (up to two minutes) for a game to load, then opens the menu and logs it: the game may be opened from the
+    /// library after the launch.</summary>
+    void ScheduleMenuDump(int tries)
+    {
+        _surface.PostDelayed(() =>
+        {
+            if (_destroyed) return;
+            if (!_host.IsLoaded) { if (tries < 60) ScheduleMenuDump(tries + 1); return; }
+            OpenMenu();
+            _panelList.PostDelayed(DumpMenu, 500);
+        }, 2000);
+    }
+
+    void DumpMenu()
+    {
+        string sys = _host.RunningSystem.ToString();
+        void Walk(View v, string section)
+        {
+            if (v.Visibility != ViewStates.Visible) return;
+            if (v is Spinner sp) { if (sp.SelectedItem?.ToString() is { Length: > 0 } t) Log(section, t); return; }
+            if (v is TextView tv) { if (tv.Text is { Length: > 0 } t) Log(section, t.Replace('\n', ' ')); return; }
+            if (v is ViewGroup g) for (int k = 0; k < g.ChildCount; k++) Walk(g.GetChildAt(k)!, section);
+        }
+        void Log(string section, string text) => Android.Util.Log.Info("BeamRacerMenu", sys + "\t" + section + "\t" + text);
+        for (int k = 0; k < _panelList.ChildCount; k++)
+        {
+            var v = _panelList.GetChildAt(k)!;
+            int at = _sections.FindIndex(x => x.body == v || x.header == v);
+            if (at < 0) { Walk(v, "(top)"); continue; }
+            if (_sections[at].header == v) { Log(_sections[at].name, "(section)"); continue; }
+            bool folded = v.Visibility != ViewStates.Visible;
+            v.Visibility = ViewStates.Visible; // a folded section's rows count too
+            Walk(v, _sections[at].name);
+            if (folded) v.Visibility = ViewStates.Gone;
+        }
+        Android.Util.Log.Info("BeamRacerMenu", sys + "\t(end)\t" + _sections.Count + " sections");
+    }
 
     // ------------------------------------------------------------------ the view
 
@@ -111,6 +254,7 @@ public partial class MainActivity
         if (_surface.Parent is not GameLayout root) return;
         _controls.Visibility = show ? ViewStates.Visible : ViewStates.Gone;
         root.MenuButton.Visibility = show ? ViewStates.Visible : ViewStates.Gone;
+        if (!show) _vrButton.Visibility = ViewStates.Gone; else UpdateVrButton();
         root.FpsText.Visibility = show && _showFps ? ViewStates.Visible : ViewStates.Invisible;
         root.InfoText.Visibility = show ? ViewStates.Visible : ViewStates.Invisible;
         root.RequestLayout();
