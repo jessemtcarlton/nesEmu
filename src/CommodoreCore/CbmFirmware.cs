@@ -309,7 +309,16 @@ public sealed partial class CbmFirmware
             case Trap.Chkout: { int e = Chkout(c.X); Done(e != 0 && Fail(e)); break; }
             case Trap.Clrchn: Poke(Dfltn, 0); Poke(Dflto, 3); break;
             case Trap.Chrin: Chrin(); break;
-            case Trap.Chrout: Chrout(c.A); Done(false); break;
+            case Trap.Chrout:
+            {
+                // the screen editor's output ends with CLI on both machines (the originals, run as a black box, return from CHROUT to
+                // the screen with I clear for printable and control characters alike); Trashman's title waits on the jiffy clock after
+                // printing with interrupts still off from the reset
+                bool screen = Peek(Dflto) == 3;
+                Chrout(c.A); Done(false);
+                if (screen) c.P &= unchecked((byte)~Mos6502.FlagI);
+                break;
+            }
             case Trap.Load: LoadRoutine(); break;
             case Trap.Save: SaveRoutine(); break;
             case Trap.Settim: Poke(Jiffy, c.Y); Poke(Jiffy + 1, c.X); Poke(Jiffy + 2, c.A); break;

@@ -491,6 +491,30 @@ static class CbmTest
         Frames(mm, 10);
         string mtGot = Convert.ToHexString(mm.Ram, 0x03F0, 4);
         Check(mtGot == "34563456", $"C64: FE2Dh sets MEMSIZ from X / Y (0283 0284 X Y = {mtGot}, original 34563456)");
+        // CHROUT to the screen returns with interrupts enabled on both machines, GETIN leaves the I flag alone (the originals as black
+        // boxes: P 30h after SEI + CHROUT, 36h after SEI + GETIN); Trashman's title waits on the jiffy clock after printing with the I
+        // flag still set from the reset. RAMTAS, RESTOR, IOINIT, CINT; SEI, LDA #41, JSR FFD2, PHP, PLA -> 03F0; SEI, JSR FFE4, PHP,
+        // PLA -> 03F1
+        foreach (var kind in new[] { CbmKind.C64, CbmKind.Vic20 })
+        {
+            byte[] init = kind == CbmKind.C64 ? [0x20, 0x87, 0xFF, 0x20, 0x8A, 0xFF, 0x20, 0x84, 0xFF, 0x20, 0x81, 0xFF]
+                : [0x20, 0x8D, 0xFD, 0x20, 0x52, 0xFD, 0x20, 0xF9, 0xFD, 0x20, 0x18, 0xE5];
+            byte[] body = [.. init, 0x78, 0xA9, 0x41, 0x20, 0xD2, 0xFF, 0x08, 0x68, 0x8D, 0xF0, 0x03, 0x78, 0x20, 0xE4, 0xFF, 0x08, 0x68, 0x8D, 0xF1, 0x03];
+            ushort basePc = kind == CbmKind.C64 ? (ushort)0x8000 : (ushort)0xA000;
+            int loop = basePc + 9 + body.Length;
+            var img = new byte[0x2000];
+            img[0] = 0x09; img[1] = (byte)(basePc >> 8); img[2] = 0x09; img[3] = (byte)(basePc >> 8);
+            byte[] sig = kind == CbmKind.C64 ? [0xC3, 0xC2, 0xCD, 0x38, 0x30] : [0x41, 0x30, 0xC3, 0xC2, 0xCD];
+            sig.CopyTo(img, 4);
+            body.CopyTo(img, 9);
+            img[9 + body.Length] = 0x4C; img[10 + body.Length] = (byte)loop; img[11 + body.Length] = (byte)(loop >> 8);
+            CbmMachine cm = kind == CbmKind.C64 ? new C64 { FirmwareChoice = CbmFirmwareChoice.BuiltIn } : new Vic20 { FirmwareChoice = CbmFirmwareChoice.BuiltIn };
+            cm.Load(kind == CbmKind.C64 ? "cli.bin" : "cli.a0", img);
+            Frames(cm, 30);
+            string nm = kind == CbmKind.C64 ? "C64" : "VIC-20";
+            Check((cm.Ram[0x03F0] & 0x04) == 0 && (cm.Ram[0x03F1] & 0x04) != 0,
+                $"{nm}: CHROUT to the screen returns with interrupts enabled, GETIN leaves them off (P {cm.Ram[0x03F0]:X2} / {cm.Ram[0x03F1]:X2}, original 30 / 36)");
+        }
         // joystick 1 shares CIA 1's port B with the keyboard rows: held up it closes row 0 in every column, and the KERNAL's scan
         // reads the highest key number, "1" (Congo Bongo's "1 for one player" prompt takes it), as the original does as a black box
         var jm = Empty(CbmKind.C64);
