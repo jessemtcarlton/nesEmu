@@ -20,6 +20,28 @@ public readonly record struct SystemChip(ConsoleSystem? System, string Name, int
 /// </summary>
 public static class LibrarySystems
 {
+    /// <summary>
+    /// The folder (category) views worth a button next to Favourites / Recent / All, with their game counts, in the given order. A
+    /// library kept one folder per system (a No-Intro or Redump tree) would otherwise show every system twice, once in the system
+    /// filter and once as a folder. So with a system chosen, its folders show only when it has more than one (the Famicom Disk
+    /// System's FDS and QD sets, a hacks folder); with all systems shown, folders show only when one of them mixes systems (a
+    /// flat "Games" folder), since then the system filter does not say what the folders do. Counts are of the games shown.
+    /// </summary>
+    public static List<(string Category, int Games)> FolderViews(IEnumerable<(ConsoleSystem System, string Category)> games,
+        IEnumerable<string> order, ConsoleSystem? shown)
+    {
+        ArgumentNullException.ThrowIfNull(games);
+        ArgumentNullException.ThrowIfNull(order);
+        var all = games.ToList();
+        var systemsOf = all.GroupBy(g => g.Category).ToDictionary(g => g.Key, g => g.Select(x => x.System).Distinct().Count());
+        var inView = shown is { } s ? all.Where(g => g.System == s).ToList() : all;
+        var counts = inView.GroupBy(g => g.Category).ToDictionary(g => g.Key, g => g.Count());
+        bool show = shown != null ? counts.Count > 1 : systemsOf.Values.Any(n => n > 1);
+        if (!show) return new();
+        var names = order.Concat(counts.Keys).Distinct().Where(counts.ContainsKey);
+        return names.Select(c => (c, counts[c])).ToList();
+    }
+
     /// <summary>The tiles for the systems of a library's entries (firmware files left out).</summary>
     public static List<SystemTile> Tiles(IEnumerable<SystemEntry> entries)
     {

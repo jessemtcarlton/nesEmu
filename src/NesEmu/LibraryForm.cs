@@ -158,6 +158,9 @@ public sealed partial class LibraryForm : Form
     static readonly int[] ColWidths = { 26, 0, 170, 100, 110, 70, 28, 112, 118 };
     /// <summary>The Mapper column: shown with the mapper filter only (NES games).</summary>
     const int MapperColumn = 7;
+
+    /// <summary>The Category column: shown with the folder buttons only.</summary>
+    const int CategoryColumn = 4;
     static string Favourites(int n) => n == 1 ? "1 favourite" : n + " favourites";
 
     void SizeColumns()
@@ -166,7 +169,7 @@ public sealed partial class LibraryForm : Form
         float k = _list.DeviceDpi / 96f;
         int rest = _list.ClientSize.Width - SystemInformation.VerticalScrollBarWidth;
         for (int i = 0; i < ColWidths.Length; i++)
-            if (i != 1) { int w = i == MapperColumn && !MapperShown ? 0 : (int)(ColWidths[i] * k); if (_list.Columns[i].Width != w) _list.Columns[i].Width = w; rest -= w; }
+            if (i != 1) { int w = (i == MapperColumn && !MapperShown) || (i == CategoryColumn && !CategoryShown) ? 0 : (int)(ColWidths[i] * k); if (_list.Columns[i].Width != w) _list.Columns[i].Width = w; rest -= w; }
         int tw = Math.Max((int)(200 * k), rest);
         if (_list.Columns[1].Width != tw) _list.Columns[1].Width = tw;
     }
@@ -413,21 +416,37 @@ public sealed partial class LibraryForm : Form
         AddSystemsButton(all); // LibraryForm.Systems.cs
         var cats = _index?.Categories ?? new List<string>();
         foreach (var c in _patched.Select(e => e.Category).Distinct()) if (!cats.Contains(c)) cats.Add(c);
-        var counts = all.GroupBy(e => e.Category).ToDictionary(g => g.Key, g => g.Count());
-        var ids = SpecialViews.Select(v => v.id).Concat(cats).ToList();
-        if (!ids.Contains(L.View)) L.View = cats.Contains("Games") ? "Games" : "*all";
+        // folder buttons only where they say more than the system filter (a one-folder-per-system tree would list every system twice)
+        var shown = ShownSystem >= 0 ? (ConsoleSystem?)ShownSystem : null;
+        var folders = LibrarySystems.FolderViews(all.Select(e => (e.System, e.Category)), cats, shown);
+        _folderIds = folders.Select(f => f.Category).ToList();
+        int inView = shown is { } s ? all.Count(e => e.System == s) : all.Count;
+        var ids = SpecialViews.Select(v => v.id).Concat(_folderIds).ToList();
         int n = 1; // Ctrl+1 is the Systems view
         foreach (var id in ids)
         {
             string label = SpecialViews.FirstOrDefault(v => v.id == id).label ?? RomIndex.CategoryLabel(id);
-            if (id == "*all" && all.Count > 0) label += "  " + all.Count;
-            else if (counts.TryGetValue(id, out var c)) label += "  " + c;
-            var b = new ToolStripButton(label) { Tag = id, Checked = id == L.View, Padding = new Padding(4, 1, 4, 1), ToolTipText = ++n <= 9 ? "Ctrl+" + n : null };
+            if (id == "*all" && inView > 0) label += "  " + inView;
+            else if (folders.FirstOrDefault(f => f.Category == id) is { Games: > 0 } f) label += "  " + f.Games;
+            var b = new ToolStripButton(label) { Tag = id, Checked = id == ShownView, Padding = new Padding(4, 1, 4, 1), ToolTipText = ++n <= 9 ? "Ctrl+" + n : null };
             b.Click += (_, _) => SelectView((string)b.Tag!);
             _views.Items.Add(b);
-            if (id == "*all") _views.Items.Add(new ToolStripSeparator());
+            if (id == "*all" && _folderIds.Count > 0) _views.Items.Add(new ToolStripSeparator());
         }
+        SizeColumns(); // the Category column shows with the folder buttons
     }
+
+    List<string> _folderIds = new();
+
+    /// <summary>The view shown: the remembered one while it has a button, else All (a folder view of another system is kept, not
+    /// forgotten: choosing that system again brings it back).</summary>
+    string ShownView => L.View.StartsWith('*') || _folderIds.Contains(L.View) ? L.View : "*all";
+
+    /// <summary>Whether the Category column says anything: only with the folder buttons (each folder is a system set otherwise).</summary>
+    internal bool CategoryShown => _folderIds.Count > 0;
+
+    /// <summary>The folder buttons now in the view row (selftest).</summary>
+    internal IReadOnlyList<string> FolderViewIds => _folderIds;
 
     /// <summary>Selects a view: a category name or "*all" / "*fav" / "*recent".</summary>
     public void SelectView(string id)
@@ -452,14 +471,14 @@ public sealed partial class LibraryForm : Form
             var q = new LibraryQuery
             {
                 Text = _search.Text,
-                Category = L.View.StartsWith('*') ? null : L.View,
-                FavouritesOnly = L.View == "*fav",
-                PlayedOnly = L.View == "*recent",
+                Category = ShownView.StartsWith('*') ? null : ShownView,
+                FavouritesOnly = ShownView == "*fav",
+                PlayedOnly = ShownView == "*recent",
                 Regions = (RegionGroup)L.Region,
                 Mapper = MapperShown && L.Mapper >= 0 ? L.Mapper : null, // kept while another system is shown, applied with NES again
                 System = ShownSystem >= 0 ? (ConsoleSystem)ShownSystem : null,
-                Sort = L.View == "*recent" ? LibrarySort.LastPlayed : (LibrarySort)L.Sort,
-                Descending = L.View != "*recent" && L.Descending,
+                Sort = ShownView == "*recent" ? LibrarySort.LastPlayed : (LibrarySort)L.Sort,
+                Descending = ShownView != "*recent" && L.Descending,
             };
             _rows = (_index ?? EmptyIndex).Query(q, State, _patched);
         }
@@ -489,8 +508,8 @@ public sealed partial class LibraryForm : Form
 
     void UpdateHeaders()
     {
-        var sort = L.View == "*recent" ? LibrarySort.LastPlayed : (LibrarySort)L.Sort;
-        bool desc = L.View != "*recent" && L.Descending;
+        var sort = ShownView == "*recent" ? LibrarySort.LastPlayed : (LibrarySort)L.Sort;
+        bool desc = ShownView != "*recent" && L.Descending;
         int[] cols = sort switch { LibrarySort.Region => new[] { 5 }, LibrarySort.Mapper => new[] { 7 }, LibrarySort.LastPlayed => new[] { 8 }, _ => new[] { 1 } };
         for (int i = 0; i < Headers.Length; i++)
         {
@@ -502,7 +521,7 @@ public sealed partial class LibraryForm : Form
     void SortBy(int column)
     {
         if (HeaderSort[column] is not LibrarySort s) return;
-        if (L.View == "*recent") return;
+        if (ShownView == "*recent") return;
         if ((LibrarySort)L.Sort == s) L.Descending = !L.Descending;
         else { L.Sort = (int)s; L.Descending = false; }
         Refilter();
@@ -654,7 +673,7 @@ public sealed partial class LibraryForm : Form
         if (SelectedEntry is not RomEntry e) return;
         State.ToggleFavourite(e);
         _settings.Save();
-        if (L.View == "*fav") Refilter(); else { _list.Invalidate(); UpdateStatus(); }
+        if (ShownView == "*fav") Refilter(); else { _list.Invalidate(); UpdateStatus(); }
     }
 
     bool BuildContextMenu()
@@ -826,7 +845,7 @@ public sealed partial class LibraryForm : Form
     internal void TestFocus(Control c) { Activate(); ActiveControl = c; }
 
     /// <summary>The view shown ("*fav", "*all", a category) (selftest).</summary>
-    internal string ViewShown => L.View;
+    internal string ViewShown => ShownView;
 
     /// <summary>Selftest: shows a part of the folder's games the way a scan's batch does (the tiles, views and filter from them).</summary>
     internal void TestShowBatch(Func<RomEntry, bool> keep)

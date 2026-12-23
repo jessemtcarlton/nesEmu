@@ -104,7 +104,7 @@ public partial class LibraryActivity
             count.Text = t.Games + (t.Games == 1 ? " game" : " games") + (all ? "" : FirmwareTileLine(t.System) is { Length: > 0 } fw ? "\n" + fw : "");
             tile.AddView(count, new LinearLayout.LayoutParams(-2, -2));
             var sys = t.System;
-            tile.Click += (_, _) => { _system = all ? null : sys; HideSystems(); };
+            tile.Click += (_, _) => { _system = all ? null : sys; BuildChips(); HideSystems(); };
             var lp = new GridLayout.LayoutParams { Width = cell, Height = ViewGroup.LayoutParams.WrapContent };
             lp.SetMargins((int)(6 * d), (int)(6 * d), (int)(6 * d), (int)(6 * d));
             _systemsGrid.AddView(tile, lp);

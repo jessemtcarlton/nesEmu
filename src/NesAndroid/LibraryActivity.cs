@@ -59,6 +59,7 @@ public partial class LibraryActivity : Activity
     TextView _empty = null!;
     EditText _search = null!;
     LinearLayout _catRow = null!, _regionRow = null!, _systemRow = null!;
+    View _catScroll = null!; // the folder chips' scroller: gone with them
     View _chips = null!, _systems = null!;
     /// <summary>System filter (null = all), shown when the library holds games of more than one system.</summary>
     ConsoleSystem? _system;
@@ -154,6 +155,7 @@ public partial class LibraryActivity : Activity
             var hs = Scroller();
             hs.AddView(row);
             chips.AddView(hs, new LinearLayout.LayoutParams(-1, -2) { BottomMargin = p8 / 2 });
+            if (row == _catRow) _catScroll = hs;
         }
         _chips = chips;
         _chips.Visibility = ViewStates.Gone;
@@ -368,7 +370,7 @@ public partial class LibraryActivity : Activity
         foreach (var c in LibrarySystems.Chips(tiles, _system))
         {
             var sys = c.System; // null: All systems
-            _systemRow.AddView(Chip(c.System == null ? "All systems " + c.Games : c.Name + " " + c.Games, _system == sys, () => { _system = sys; Rebuild(); }));
+            _systemRow.AddView(Chip(c.System == null ? "All systems " + c.Games : c.Name + " " + c.Games, _system == sys, () => { _system = sys; BuildChips(); Rebuild(); }));
         }
     }
 
@@ -378,16 +380,17 @@ public partial class LibraryActivity : Activity
         _regionRow.RemoveAllViews();
         if (_indexed.Count == 0) { _chips.Visibility = ViewStates.Gone; return; }
         _chips.Visibility = ViewStates.Visible;
-        var counts = new Dictionary<string, int>();
-        foreach (var f in _indexed.Values)
-            foreach (var g in f.Games) counts[g.Rom!.Category] = counts.GetValueOrDefault(g.Rom.Category) + 1;
-        var cats = RomIndex.KnownCategories.Where(counts.ContainsKey).Concat(counts.Keys.Except(RomIndex.KnownCategories).OrderBy(c => c)).ToList();
-        if (_category.Length > 0 && !cats.Contains(_category)) _category = "";
-        _catRow.AddView(Chip("All categories " + counts.Values.Sum(), _category.Length == 0, () => { _category = ""; BuildChips(); Rebuild(); }));
-        foreach (var c in cats)
+        // folder chips only where they say more than the system chips (a one-folder-per-system tree would list every system twice)
+        var games = _indexed.Values.SelectMany(f => f.Games).Select(g => (g.Rom!.System, g.Rom.Category)).ToList();
+        var folders = LibrarySystems.FolderViews(games, RomIndex.KnownCategories, _system);
+        if (_category.Length > 0 && !folders.Any(f => f.Category == _category)) _category = "";
+        _catScroll.Visibility = folders.Count > 0 ? ViewStates.Visible : ViewStates.Gone;
+        if (folders.Count > 0)
+            _catRow.AddView(Chip("All folders " + folders.Sum(f => f.Games), _category.Length == 0, () => { _category = ""; BuildChips(); Rebuild(); }));
+        foreach (var (c, n) in folders)
         {
             string cat = c;
-            _catRow.AddView(Chip(RomIndex.CategoryLabel(c) + " " + counts[c], _category == c, () => { _category = cat; BuildChips(); Rebuild(); }));
+            _catRow.AddView(Chip(RomIndex.CategoryLabel(c) + " " + n, _category == c, () => { _category = cat; BuildChips(); Rebuild(); }));
         }
         foreach (var r in new[] { RegionGroup.None, RegionGroup.Usa, RegionGroup.Europe, RegionGroup.Japan, RegionGroup.World, RegionGroup.Other })
         {
