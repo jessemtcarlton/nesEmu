@@ -41,6 +41,18 @@ public readonly record struct Enhancements(bool NoSpriteLimit, int Overclock, bo
     /// <summary>The parts that change what two consoles show or compute (netplay and movies carry them): sprites and overclock.</summary>
     public Enhancements Shared => this with { ColourCorrection = false };
 
+    /// <summary>What <paramref name="core"/> really runs of its set, in the <see cref="Shared"/> parts: the overclock is dropped
+    /// while it is blocked (hardcore) and where the core does not offer it, the sprite limit where it is not offered. A movie
+    /// records this and a netplay host sends it, so no peer replays an overclock that never ran.</summary>
+    public static Enhancements Applied(IEnhancedCore core)
+    {
+        ArgumentNullException.ThrowIfNull(core);
+        var s = core.Enhancements.Shared;
+        if (core.OverclockBlocked || (core.Offered & EnhancementKinds.Overclock) == 0) s = s with { Overclock = 0 };
+        if ((core.Offered & EnhancementKinds.NoSpriteLimit) == 0) s = s with { NoSpriteLimit = false };
+        return s;
+    }
+
     /// <summary><paramref name="percent"/> moved to the nearest offered step at or below it (states and settings are untrusted).</summary>
     public static int ClampOverclock(int percent)
     {

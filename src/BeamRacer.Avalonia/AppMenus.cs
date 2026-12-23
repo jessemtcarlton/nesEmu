@@ -158,13 +158,13 @@ static class AppMenus
         var menu = new MenuNode { Text = name + ": enhancements", Systems = systems };
         if ((offered & EnhancementKinds.NoSpriteLimit) != 0)
             menu.Items.Add(new MenuNode { Text = "Remove sprite _limit (less flicker)", Systems = systems, Checked = () => Now().NoSpriteLimit,
-                Enabled = () => !host.NetplayActive, Click = () => Change(Now() with { NoSpriteLimit = !Now().NoSpriteLimit }) });
+                Enabled = () => !host.NetplayActive && !host.Movies.Active, Click = () => Change(Now() with { NoSpriteLimit = !Now().NoSpriteLimit }) });
         var oc = new MenuNode { Text = "_Overclock CPU (reduce slowdown; off in hardcore mode)", Systems = systems };
         foreach (int p in Enhancements.OverclockSteps)
         {
             int percent = p;
             oc.Items.Add(new MenuNode { Text = percent == 0 ? "Off (the real console)" : $"+{percent}% CPU time", Systems = systems, Checked = () => Now().Overclock == percent,
-                Enabled = () => !host.NetplayActive && !host.Hardcore, Click = () => Change(Now() with { Overclock = percent }) });
+                Enabled = () => !host.NetplayActive && !host.Movies.Active && !host.Hardcore, Click = () => Change(Now() with { Overclock = percent }) });
         }
         menu.Items.Add(oc);
         if ((offered & EnhancementKinds.ColourCorrection) != 0)

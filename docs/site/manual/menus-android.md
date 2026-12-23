@@ -93,7 +93,7 @@ default), **Resume when a game opens** (Ask, Always, Never) and **Autosave every
   **Load HD pack (zip)...** (with a status caption), **Palette** (a list), **Load .pal file...**, **NTSC adjust...**
 
 The sections of the Game Boy, Super NES, Game Boy Advance, Master System / Game Gear, Mega Drive / Genesis, PC Engine /
-TurboGrafx-16 and MSX / MSX2 end with their enhancements (off by default): **Remove sprite limit (less flicker)**, **Overclock
+TurboGrafx-16 and MSX / MSX2 end with their enhancements (off by default; the sprite limit and overclock are greyed out during netplay and movies): **Remove sprite limit (less flicker)**, **Overclock
 CPU (reduce slowdown)** (Off, +25%, +50%, +100%; greyed out in hardcore mode) and, for the Game Boy and the Game Boy
 Advance, **Colour correction (LCD colours)**, with a caption. See [Enhancements](enhancements.md).
 
@@ -175,7 +175,7 @@ restart a running game; none can change during netplay.
 
 **Model** (400 / 800, 800XL, 130XE), **Video standard** (Auto, NTSC (60 Hz), PAL (50 Hz)), **Operating system** (Auto, Built-in, From library),
 **Import Atari OS / BASIC ROMs (zip or file)...**. Each restarts a running game; none can change during netplay. Then
-**Overclock CPU (reduce slowdown)** (Off, +25%, +50%, +100%; greyed out in hardcore mode), which applies at once, with a
+**Overclock CPU (reduce slowdown)** (Off, +25%, +50%, +100%; greyed out in hardcore mode and while a movie records or plays), which applies at once, with a
 caption. See [Enhancements](enhancements.md).
 ## MSX / MSX2
 

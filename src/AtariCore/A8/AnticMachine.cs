@@ -183,6 +183,9 @@ public abstract class AnticMachine : IMos6502Bus
             if (_holdDue) RunHeldTime();
             if (Cpu.Cycles > limit) { while (!FrameDone) Tick(); }
         }
+        // a hold that the frame's end overtook (the guard above ticks the rest of the frame) must not carry into the next frame:
+        // _holdDue is not saved in a state, so a run that loads the state would lose it
+        _holdDue = false;
         FrameCount++;
     }
 

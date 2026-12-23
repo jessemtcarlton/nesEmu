@@ -9,7 +9,13 @@ using NesCore.Systems;
 /// <summary>
 /// The other consoles' enhancements (NesCore.Systems.Enhancements: sprite limit, overclock, colour correction).
 ///   NesTest enhancetest [--sets dir] [--frames N] [rom...]
-///     Settings text and wire forms, the movie "enhance" block, the host rule (EnhancementGate), the colour tables, then for a
+///     Settings text and wire forms, the movie "enhance" block, the host rule (EnhancementGate), the colour tables; the sessions
+///     (EnhanceTest.Sessions.cs): the host rule's three cases, a movie recorded in hardcore stores no overclock, a movie recorded
+///     with the overclock replays to the same state hashes (and not with it forced off), and a netplay joiner with its own set
+///     off runs the host's sprite limit and overclock and stays equal to a reference run; the sprite limit on each video chip
+///     (EnhanceTest.Scenes.cs: SMS mode 4, TMS9918, Mega Drive with and without a collision case, PC Engine, Game Boy, Super NES,
+///     Game Boy Advance, MSX2): with the option the sprites past the chip's line limit are drawn, and the state hash and the
+///     chip's flags equal the option-off run's on every frame; then for a
 ///     game of every system found in the ROM sets (skipped when missing): "Remove sprite limit" leaves the emulated state equal
 ///     to the real console's on every frame (the flags and timing are the chip's; only the picture differs), the overclock
 ///     blocked (hardcore) equals off, the overclock on gives extra time and is deterministic (two runs and a state round trip
@@ -27,7 +33,7 @@ using NesCore.Systems;
 ///     It tells the two kinds of missing sprites apart: a sprite the game leaves out of its list (the game's own blinking, the
 ///     same with the option) and a sprite the chip drops from a full line (gone only on the real console).
 /// </summary>
-static class EnhanceTest
+static partial class EnhanceTest
 {
     static int _fail;
 
@@ -69,6 +75,8 @@ static class EnhanceTest
         _fail = 0;
         Console.WriteLine("enhancetest: settings and file forms");
         Forms();
+        SessionChecks();
+        SpriteScenes();
         Console.WriteLine("enhancetest: games");
         foreach (var (folder, name) in Games)
         {

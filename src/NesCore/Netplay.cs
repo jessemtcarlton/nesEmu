@@ -436,7 +436,7 @@ public sealed partial class NetplaySession : IDisposable
                 DisableCheats();
                 state = _core.SaveState();
                 if (_core is Nes nes) { cfg = nes.InputConfig; sprite = nes.Ppu.RemoveSpriteLimit; oam = nes.Ppu.EmulateOamCorruption; }
-                if (_core is IEnhancedCore ec) enhance = ec.Enhancements.Shared; // every peer runs the host's sprite limit and overclock
+                if (_core is IEnhancedCore ec) enhance = Enhancements.Applied(ec); // every peer runs the host's sprite limit and overclock, as the host runs them
             }
             _startState = state;
             var names = new[] { _opt.PlayerName }.Concat(joined.Select(p => p.Name)).ToArray();

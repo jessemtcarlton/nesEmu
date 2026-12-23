@@ -154,8 +154,8 @@ A change power-cycles the game. A chip that exists in one region only also sets 
 
 Each console's menu below ends with its enhancements (off by default): **Remove sprite limit (less flicker)**, **Overclock
 CPU (reduce slowdown)** (Off (the real console), +25% CPU time, +50% CPU time, +100% CPU time) and, for the Game Boy and the
-Game Boy Advance, **Colour correction (LCD colours)**. The overclock is greyed out in RetroAchievements hardcore mode, the
-first two during netplay. See [Enhancements](enhancements.md).
+Game Boy Advance, **Colour correction (LCD colours)**. The overclock is greyed out in RetroAchievements hardcore mode; the
+sprite limit and the overclock are greyed out during netplay and while a movie records or plays. See [Enhancements](enhancements.md).
 
 ### Emulation > Game Boy
 
@@ -278,7 +278,7 @@ Every item power-cycles a running MSX game.
   From the library (the OS and BASIC the library scan found); **Set the original ROMs
   (zip, folder or file)...**, **Forget the original ROMs**. See [Firmware](firmware.md).
 - **Overclock CPU (reduce slowdown)**: Off (the real computer), +25%, +50%, +100% CPU time; greyed out in hardcore mode and
-  during netplay. Applies at once. See [Enhancements](enhancements.md).
+  during netplay and while a movie records or plays. Applies at once. See [Enhancements](enhancements.md).
 
 Every other item power-cycles a running game.
 
