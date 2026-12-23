@@ -106,7 +106,8 @@ static partial class FrontendTest
         Check("anaglyph state: an unlisted game shows no 3-D picture, button or hint under Auto",
             !st.Seen(AnaglyphMode.Auto) && !st.Shown(AnaglyphMode.Auto) && !st.Detecting(AnaglyphMode.Auto));
         for (int i = 0; i < 60; i++) st.Feed(false, true); // the host does not detect an unlisted game: the picture is not measured
-        Check("anaglyph state: an unlisted game's picture never turns the detector on", !st.Active && !st.Seen(AnaglyphMode.Auto));
+        Check("anaglyph state: an unlisted game's picture never turns the detector on, nor shows once pictures came",
+            !st.Active && !st.Seen(AnaglyphMode.Auto) && !st.Shown(AnaglyphMode.Auto));
         Check("anaglyph state: On splits any game, listed or not", st.Shown(AnaglyphMode.On) && !st.Seen(AnaglyphMode.On));
         st.Loaded(0x8B9D3E9C);
         Check("anaglyph state: the start over holds a listed game's first picture back (not seen before one is fed)", !st.Seen(AnaglyphMode.Auto));
