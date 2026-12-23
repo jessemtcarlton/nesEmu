@@ -166,18 +166,40 @@ public sealed class MusicConsole : ICartridgeCore
         return b;
     }
 
+    /// <summary>Reads a state's header: the playlist entry, its track and the time in the track (ms). False when it is not a music state.</summary>
+    static bool ReadState(ReadOnlySpan<byte> data, out int index, out int track, out int ms)
+    {
+        index = track = ms = 0;
+        if (data.Length != 16 || !data[..4].SequenceEqual(Magic)) return false;
+        index = BinaryPrimitives.ReadInt32LittleEndian(data[4..]);
+        track = BinaryPrimitives.ReadInt32LittleEndian(data[8..]);
+        ms = BinaryPrimitives.ReadInt32LittleEndian(data[12..]);
+        return true;
+    }
+
+    /// <summary>The file a music state needs open before it loads: the file of its entry, when that entry is not playing and its file is
+    /// not open (nor handed over). Null when the state needs no file (the entry is playing already, or the state is not one of this list's
+    /// entries: <see cref="LoadState"/> refuses it). It reads nothing and is O(1): the host calls it under its lock, then opens the file
+    /// with <see cref="MusicPlayer.OpenAhead"/> outside the lock and loads the state again. Rewinds to the playing track need no file.</summary>
+    public (MusicPlayer Player, string Path)? StateFileToOpen(byte[] data)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        if (!ReadState(data, out int index, out int track, out int ms)) return null;
+        if (index < 0 || index >= Player.Entries.Count || Player.Entries[index].Track != track || ms < 0) return null;
+        if (Player.Index == index) return null;
+        return Player.PathToOpen(index) is { } path ? (Player, path) : null;
+    }
+
     public void LoadState(byte[] data)
     {
         ArgumentNullException.ThrowIfNull(data);
-        if (data.Length != 16 || !data.AsSpan(0, 4).SequenceEqual(Magic)) throw new InvalidDataException("Not a music player state.");
-        int index = BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(4)), track = BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(8));
-        int ms = BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(12));
+        if (!ReadState(data, out int index, out int track, out int ms)) throw new InvalidDataException("Not a music player state.");
         if (index < 0 || index >= Player.Entries.Count || Player.Entries[index].Track != track || ms < 0)
             throw new InvalidDataException("The state is of another playlist.");
         if (Player.Index != index)
         {
             // no file is read under the emulation lock: a track whose file is not open yet is refused here (the host opens the file
-            // off the lock, as MusicPlayer.RunStepAsync does for the user's starts, and loads the state again)
+            // off the lock first, with StateFileToOpen, and loads the state again)
             Player.DeferOpens = true;
             try { Player.Start(index); }
             finally { Player.DeferOpens = false; }

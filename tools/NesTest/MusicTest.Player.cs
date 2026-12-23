@@ -38,6 +38,30 @@ static partial class MusicTest
         }
     }
 
+    /// <summary>Takes a player's seek once it is done (bounded: a broken seek cannot hang the test). The calls render no frames, so the
+    /// position stays where the seek put it (a block of playing frames would move it on).</summary>
+    static void DrainSeek(MusicPlayer p, double maxSeconds = 60)
+    {
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        while (p.SeekPending && clock.Elapsed.TotalSeconds < maxSeconds) { p.Render(Span<float>.Empty); Thread.Sleep(1); }
+    }
+
+    /// <summary>The host's state load (EmulatorHost.LoadStateFile): a music state whose file is not open is opened off the lock first, then
+    /// the state loads under the lock. Twice at most, as the host does.</summary>
+    static void LoadLikeHost(MusicCore.MusicConsole core, byte[] data, object gate)
+    {
+        for (int attempt = 0; ; attempt++)
+        {
+            (MusicPlayer Player, string Path)? open = null;
+            lock (gate)
+            {
+                open = attempt < 2 ? core.StateFileToOpen(data) : null;
+                if (open == null) { core.LoadState(data); return; }
+            }
+            open.Value.Player.OpenAhead(open.Value.Path);
+        }
+    }
+
     /// <summary>The player's behaviour around its engines, the file reads, the seeks and the export (MusicPlayer).</summary>
     static void PlayerChecks()
     {
@@ -104,8 +128,8 @@ static partial class MusicTest
             !pendingLong && maxHold < 5 && planMs < 5 && Math.Abs(long10.ElapsedMs - 599_000) < 200 && seekSeconds < 60,
             $"(max hold {maxHold:0.00} ms, planned in {planMs:0.00} ms, done in {seekSeconds:0.00} s, elapsed {long10.ElapsedMs:0} ms)");
 
-        // a newer seek discards the one under way: the older seek's worker is held at its open, the newer seek finishes first, and the
-        // older engine is never the one that plays
+        // a newer seek discards the one under way: a backward seek's worker (its own engine, opened) is held at its open, the newer seek
+        // finishes first, and the older engine is never the one that plays
         var gateA = new ManualResetEventSlim(false);
         int opens = 0;
         RampEngine? engA = null, engB = null;
@@ -119,16 +143,19 @@ static partial class MusicTest
         older.Entries.Add(new MusicEntry { Path = "ramp.ramp", Name = "ramp.ramp", LengthMs = 600_000, FadeMs = 0 });
         older.Start(0);
         var newerWait = System.Diagnostics.Stopwatch.StartNew();
-        older.Seek(300_000);
+        var ob = new float[4096 * 2];
+        older.Seek(30_000); // forward: the playing engine renders it, no open
+        while (older.SeekPending && newerWait.Elapsed.TotalSeconds < 30) { older.Render(ob); Thread.Sleep(1); }
+        older.Seek(20_000); // backward: a fresh engine, opened on the worker and held at the gate
         while (Volatile.Read(ref opens) < 2 && newerWait.Elapsed.TotalSeconds < 10) Thread.Sleep(1);
-        older.Seek(100_000);
+        older.Seek(10_000);
         var nb = new float[4096 * 2];
         bool pendingNewer = true;
         while (pendingNewer && newerWait.Elapsed.TotalSeconds < 30) { older.Render(nb); pendingNewer = older.SeekPending; Thread.Sleep(1); }
         gateA.Set(); // the older worker goes on: its epoch has moved on, so it stops
         for (int i = 0; i < 50; i++) { older.Render(nb); Thread.Sleep(2); }
         Check("a newer seek discards the one under way: the older seek's engine never plays",
-            !pendingNewer && ReferenceEquals(older.Engine, engB) && !ReferenceEquals(older.Engine, engA) && engB != null && older.ElapsedMs >= 100_000 && older.ElapsedMs < 105_000,
+            !pendingNewer && ReferenceEquals(older.Engine, engB) && !ReferenceEquals(older.Engine, engA) && engB != null && older.ElapsedMs >= 10_000 && older.ElapsedMs < 15_000,
             $"(pending {pendingNewer}, elapsed {older.ElapsedMs:0} ms, opened {opens} times)");
 
         // a file the engine refuses once (InvalidDataException) is kept for its start: the prefetch's failure is what the user's click
@@ -263,6 +290,72 @@ static partial class MusicTest
             $"(message \"{refusal}\", index {console.Player.Index})");
         console.LoadState(State(0, console.Player.Entries[0].Track, 2000));
         Check("a state of the open track restores its position", Math.Abs(console.Player.ElapsedMs - 2000) < 1 && console.Player.Index == 0, $"(elapsed {console.Player.ElapsedMs:0} ms)");
+
+        // a forward seek continues from the playing position: the playing engine renders the difference only (a 10 s seek at 9:50 into a
+        // 10-minute track renders 10 s, not 9:50 more), and it opens no file; a backward seek opens the file again and renders from its start
+        int fwdOpens = 0;
+        RampEngine? fwdEng = null;
+        var fwd = new MusicPlayer(_ => { Interlocked.Increment(ref fwdOpens); return fwdEng = new RampEngine(); }) { SampleRate = 48000 };
+        fwd.Entries.Add(new MusicEntry { Path = "fwd.ramp", Name = "fwd.ramp", LengthMs = 600_000, FadeMs = 0 });
+        fwd.Start(0);
+        fwd.Seek(590_000);
+        DrainSeek(fwd);
+        long fwdBefore = fwdEng!.Frames;
+        var tenWait = System.Diagnostics.Stopwatch.StartNew();
+        fwd.Seek(600_000);
+        DrainSeek(fwd);
+        double tenSeconds = tenWait.Elapsed.TotalSeconds;
+        long rendered = fwdEng.Frames - fwdBefore;
+        Check("a 10 s forward seek at 9:50 renders the 10 s difference on the playing engine (no file opened)",
+            !fwd.SeekPending && fwdOpens == 1 && Math.Abs(rendered - 480_000) < 8192 && ReferenceEquals(fwd.Engine, fwdEng) && Math.Abs(fwd.ElapsedMs - 600_000) < 2 && tenSeconds < 5,
+            $"(rendered {rendered} frames, opened {fwdOpens} times, {tenSeconds:0.00} s)");
+        fwd.Seek(5_000);
+        DrainSeek(fwd);
+        Check("a backward seek opens the file again and renders from its start", fwdOpens == 2 && !fwd.SeekPending && Math.Abs(fwd.ElapsedMs - 5_000) < 1,
+            $"(opened {fwdOpens} times, elapsed {fwd.ElapsedMs:0} ms)");
+
+        // a music state saved by one session loads in a fresh one (the app restarted, or the state written on close): the host opens the
+        // state's file off the lock, then loads the state, which plays at the saved position
+        string restartList = WriteFile("restart.m3u", System.Text.Encoding.UTF8.GetBytes($"{Path.GetFileName(nsf)}::NSF,1\n{Path.GetFileName(nsf2)}::NSF,1\n"));
+        var first = new MusicCore.MusicConsole();
+        first.Load(restartList);
+        first.Player.Start(1);
+        first.Player.Seek(2000);
+        DrainSeek(first.Player);
+        byte[] saved = first.SaveState();
+        var restartGate = new object();
+        int restartOpens = 0, restartLocked = 0;
+        var second = new MusicPlayer(path =>
+        {
+            Interlocked.Increment(ref restartOpens);
+            if (Monitor.IsEntered(restartGate)) Interlocked.Increment(ref restartLocked);
+            return MusicEngines.Open(path);
+        }) { SampleRate = 48000 };
+        second.Entries.AddRange(MusicPlaylist.Load(restartList));
+        var restarted = new MusicCore.MusicConsole();
+        restarted.Use(second);
+        second.Start(0);
+        LoadLikeHost(restarted, saved, restartGate);
+        DrainSeek(second);
+        Check("a state saved by a session loads in a fresh one: its file opens off the lock, and it plays at the saved position",
+            second.Index == 1 && Math.Abs(second.ElapsedMs - 2000) < 1 && restartLocked == 0 && restartOpens == 2 && !second.SeekPending,
+            $"(index {second.Index}, elapsed {second.ElapsedMs:0} ms, opened {restartOpens} times, under the lock {restartLocked})");
+
+        // a load of the playing track's state (a rewind or a rollback to the same track, at or after the position) opens no file
+        int rwOpens = 0;
+        var rw = new MusicPlayer(path => { Interlocked.Increment(ref rwOpens); return MusicEngines.Open(path); }) { SampleRate = 48000 };
+        rw.Entries.AddRange(MusicPlaylist.Load(restartList));
+        var rwCore = new MusicCore.MusicConsole();
+        rwCore.Use(rw);
+        rw.Start(0);
+        byte[] at2 = State(0, rw.Entries[0].Track, 2000);
+        rwCore.LoadState(at2);
+        DrainSeek(rw);
+        rwCore.LoadState(at2);
+        DrainSeek(rw);
+        Check("a load of the playing track's state opens no file (the same track, forward or the same position)",
+            rwOpens == 1 && rwCore.StateFileToOpen(at2) == null && Math.Abs(rw.ElapsedMs - 2000) < 1,
+            $"(opened {rwOpens} times, elapsed {rw.ElapsedMs:0} ms)");
 
         SnapshotStress(nsf);
     }

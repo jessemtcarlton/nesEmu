@@ -277,27 +277,40 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     /// callbacks are not told about). False when the file does not exist.</summary>
     bool LoadStateFile(string f, int slot)
     {
-        lock (EmuLock)
+        lock (EmuLock) if (!_core.IsLoaded) throw new InvalidOperationException("No ROM loaded");
+        if (!File.Exists(f)) return false;
+        byte[] data = File.ReadAllBytes(f); // read off the emulation lock
+        // a music state whose track's file is not open yet (after a restart, or a track not played since): the file opens here, on this
+        // thread and off the lock, and the load runs again; twice at most, then the core refuses the state with its message
+        for (int attempt = 0; ; attempt++)
         {
-            if (!_core.IsLoaded) throw new InvalidOperationException("No ROM loaded");
-            if (!File.Exists(f)) return false;
-            if (Netplay != null) throw new InvalidOperationException("Save states are not available during netplay");
-            if (Hardcore) throw new InvalidOperationException("Loading save states is disabled in RetroAchievements hardcore mode");
-            var marker = ReadMarker(f);
-            var why = Movies.ValidateLoad(marker);
-            if (why != null) throw new InvalidOperationException(why);
-            uint? bios = (_core as IBiosCore)?.BiosId;
-            _core.LoadState(File.ReadAllBytes(f));
-            if (BiosIds.SwitchNote(_core, bios) is { } note) Notice?.Invoke(note); // made with the other GBA / FDS BIOS
-            Movies.CommitLoad(marker);
-            ResetRewind();
-            _input.ReleaseLocks();
-            if (_hd != null) _hd.Capture.Valid = false; // the recording is of the frame before the load
-            Achievements?.OnStateLoaded(); // softcore: hit counts restart on the loaded timeline
-            ConvertFrame();
-            if (slot >= 0) Lua.NotifyStateLoaded(slot);
-            _redraw = true;
-            return true;
+            (NesCore.Music.MusicPlayer Player, string Path)? open = null;
+            lock (EmuLock)
+            {
+                if (!_core.IsLoaded) throw new InvalidOperationException("No ROM loaded");
+                if (Netplay != null) throw new InvalidOperationException("Save states are not available during netplay");
+                if (Hardcore) throw new InvalidOperationException("Loading save states is disabled in RetroAchievements hardcore mode");
+                var marker = ReadMarker(f);
+                var why = Movies.ValidateLoad(marker);
+                if (why != null) throw new InvalidOperationException(why);
+                open = attempt < 2 && MusicActive ? Music.StateFileToOpen(data) : null;
+                if (open == null)
+                {
+                    uint? bios = (_core as IBiosCore)?.BiosId;
+                    _core.LoadState(data);
+                    if (BiosIds.SwitchNote(_core, bios) is { } note) Notice?.Invoke(note); // made with the other GBA / FDS BIOS
+                    Movies.CommitLoad(marker);
+                    ResetRewind();
+                    _input.ReleaseLocks();
+                    if (_hd != null) _hd.Capture.Valid = false; // the recording is of the frame before the load
+                    Achievements?.OnStateLoaded(); // softcore: hit counts restart on the loaded timeline
+                    ConvertFrame();
+                    if (slot >= 0) Lua.NotifyStateLoaded(slot);
+                    _redraw = true;
+                    return true;
+                }
+            }
+            open.Value.Player.OpenAhead(open.Value.Path); // the music file, off the lock; the next round loads the state
         }
     }
 

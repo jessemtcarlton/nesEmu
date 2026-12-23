@@ -45,8 +45,8 @@ public sealed class MusicPlayer
     /// <summary>Position of the playing entry in <see cref="Entries"/> (-1: none yet).</summary>
     public int Index { get; private set; } = -1;
     public MusicEntry? Current => Index >= 0 && Index < Entries.Count ? Entries[Index] : null;
-    /// <summary>The engine of the current entry's file.</summary>
-    public IMusicEngine? Engine => _engine;
+    /// <summary>The engine of the current entry's file (null while a forward seek holds it on its worker, see <see cref="Seek"/>).</summary>
+    public IMusicEngine? Engine => Playing;
     /// <summary>The playlist file this list came from (null: a single music file, or a new list).</summary>
     public string? ListPath;
     /// <summary>The list was changed since it was opened or saved.</summary>
@@ -75,6 +75,10 @@ public sealed class MusicPlayer
         get => _shuffleOn;
         set { _shuffleOn = value; if (value) Reshuffle(); }
     }
+
+    /// <summary>The playing engine: the one of the track, also while a forward seek holds it on its worker (the views read its tags
+    /// and titles; an engine's tags and tracks do not change after its Start). Never used to start a track: a held engine is not free.</summary>
+    IMusicEngine? Playing => _engine ?? (_seekJob is { Forward: true } j ? j.Engine : null);
 
     /// <summary>Milliseconds played in the current track.</summary>
     public double ElapsedMs => (_seekTo >= 0 ? _seekTo : _pos) * 1000.0 / SampleRate;
@@ -215,7 +219,7 @@ public sealed class MusicPlayer
         if (index < 0 || index >= Entries.Count) return null;
         var e = Entries[index];
         if (e.Error != null) return null;
-        if (_engine != null && string.Equals(_enginePath, e.Path, StringComparison.OrdinalIgnoreCase)) return null;
+        if (Playing != null && string.Equals(_enginePath, e.Path, StringComparison.OrdinalIgnoreCase)) return null;
         lock (_prefetchLock)
         {
             if (_prefetched is { } p && string.Equals(p.Path, e.Path, StringComparison.OrdinalIgnoreCase)) return null;
@@ -292,7 +296,7 @@ public sealed class MusicPlayer
     {
         int count = Entries.Count, index = Index;
         var e = index >= 0 && index < count ? Entries[index] : null;
-        var tags = _engine?.Tags;
+        var tags = Playing?.Tags;
         string artist = tags == null ? "" : string.Join(" · ", new[] { tags.Artist, tags.Game }.Where(s => s.Length > 0));
         string info = tags == null ? "" : $"{tags.Format} · {NesCore.Systems.ConsoleSystems.Name(tags.System)} · {tags.Chips}"
             + (tags.Copyright.Length > 0 ? " · " + tags.Copyright : "") + (tags.Ripper.Length > 0 ? " · ripped by " + tags.Ripper : "");
@@ -307,11 +311,11 @@ public sealed class MusicPlayer
         if (e.Title.Length > 0) return e.Title;
         string file = Path.GetFileNameWithoutExtension(e.Name.Length > 0 ? e.Name : e.Path);
         if (e.Track < 0) return file;
-        if (_engine != null && string.Equals(_enginePath, e.Path, StringComparison.OrdinalIgnoreCase) && e.Track < _engine.TrackCount)
+        if (Playing is { } engine && string.Equals(_enginePath, e.Path, StringComparison.OrdinalIgnoreCase) && e.Track < engine.TrackCount)
         {
-            string t = _engine.Track(e.Track).Title;
+            string t = engine.Track(e.Track).Title;
             if (t.Length > 0) return t;
-            if (_engine.TrackCount == 1 && _engine.Tags.Title.Length > 0) return _engine.Tags.Title;
+            if (engine.TrackCount == 1 && engine.Tags.Title.Length > 0) return engine.Tags.Title;
         }
         return $"{file} #{e.Track + 1}";
     }
@@ -526,15 +530,22 @@ public sealed class MusicPlayer
         PeakLeft = peakL; PeakRight = peakR;
     }
 
-    /// <summary>Moves the current track to <paramref name="ms"/>. The track is started again on a worker, outside the caller's lock, and
-    /// rendered silently to the target there: a NSF or GBS engine renders about as fast as its audio plays back (a 10-minute seek takes
-    /// about a minute), so the output is silent until the seek is done and <see cref="SeekProgress"/> tells how far it is. This call only
-    /// plans the seek: no file read, no rendering. A newer seek, or a track change, discards a seek under way.</summary>
+    /// <summary>Moves the current track to <paramref name="ms"/>, rendered silently on a worker, outside the caller's lock: the output is
+    /// silent until the seek is done and <see cref="SeekProgress"/> tells how far it is. A forward seek continues from the playing
+    /// position: the playing engine is handed to the worker (no copy, no file read) and renders only the difference. A backward seek, or
+    /// one made while another seek holds the engine, opens the file again and renders from the start. This call only plans the seek: no
+    /// file read, no rendering. A newer seek, or a track change, discards a seek under way.</summary>
     public void Seek(double ms)
     {
-        if (_engine == null || _enginePath == null || Current is not { } e) return;
+        if (_enginePath == null || Current is not { } e) return;
         long target = (long)(Math.Clamp(ms, 0, Math.Max(0, TotalMs - 1)) * SampleRate / 1000);
-        var job = new SeekJob { Path = _enginePath, Track = e.Track, SampleRate = SampleRate, Target = target, Epoch = Interlocked.Increment(ref _epoch) };
+        bool forward = _seekJob == null && _engine != null && target >= _pos;
+        var job = new SeekJob
+        {
+            Path = _enginePath, Track = e.Track, SampleRate = SampleRate, Target = target, Epoch = Interlocked.Increment(ref _epoch),
+            Forward = forward, From = forward ? _pos : 0, Engine = forward ? _engine : null,
+        };
+        if (forward) _engine = null; // the worker holds it now: nothing else may start or render it until the seek is taken or dropped
         _seekJob = job;
         _seekTo = target; // ElapsedMs reports the target while the seek runs
         _silent = 0;
@@ -547,45 +558,52 @@ public sealed class MusicPlayer
 
     /// <summary>How far the seek under way has got, 0..1 (1 when none runs). Reads the worker's count, so a view may read it under the
     /// caller's lock.</summary>
-    public double SeekProgress => _seekJob is { } j && j.Target > 0 ? Math.Min(1.0, Volatile.Read(ref j.Done) / (double)j.Target) : 1.0;
+    public double SeekProgress => _seekJob is { } j && j.Target > j.From ? Math.Min(1.0, Volatile.Read(ref j.Done) / (double)(j.Target - j.From)) : 1.0;
 
     long _seekTo = -1;
 
-    /// <summary>One seek: an engine of the track, started and rendered silently to <see cref="Target"/> on a worker. The worker writes its
-    /// results and then sets <see cref="Finished"/>; the emulation thread takes them in <see cref="Render"/>.</summary>
+    /// <summary>One seek: an engine rendered silently from <see cref="From"/> to <see cref="Target"/> on a worker: the playing engine of a
+    /// forward seek (<see cref="Forward"/>), else a fresh one opened for the track (From 0). The worker writes its results and then sets
+    /// <see cref="Finished"/>; the emulation thread takes them in <see cref="Render"/>.</summary>
     sealed class SeekJob
     {
         public required string Path { get; init; }
         public required int Track { get; init; }
         public required int SampleRate { get; init; }
         public required long Target { get; init; }
+        /// <summary>The sample the engine is at when the seek starts (the playing position, or 0 for a fresh engine).</summary>
+        public required long From { get; init; }
+        public required bool Forward { get; init; }
         /// <summary>The player's epoch when the seek was planned: a track change or a newer seek moves it on.</summary>
         public required long Epoch { get; init; }
-        /// <summary>Samples rendered so far (the worker's count).</summary>
+        /// <summary>Samples rendered so far (the worker's count, from <see cref="From"/>).</summary>
         public long Done;
         public volatile bool Finished;
         public IMusicEngine? Engine;
         public string? Error;
     }
 
-    /// <summary>The worker's part of a seek: it opens its own engine (not the one playing) and renders that silently to the target. It
-    /// stops early when the epoch has moved on. It reads no mutable state of the player but the epoch, so it runs off the lock.</summary>
+    /// <summary>The worker's part of a seek: the engine it renders is the playing one (a forward seek) or its own, opened and started for
+    /// the track. It stops early when the epoch has moved on. It reads no mutable state of the player but the epoch, so it runs off the lock.</summary>
     void RunSeekJob(SeekJob job)
     {
-        IMusicEngine? engine = null;
+        IMusicEngine? engine = job.Engine;
         string? error = null;
         try
         {
-            engine = _open(job.Path);
-            engine.Start(job.Track, job.SampleRate);
+            if (engine == null)
+            {
+                engine = _open(job.Path);
+                engine.Start(job.Track, job.SampleRate);
+            }
             var buf = new float[4096 * 2];
-            long pos = 0;
+            long pos = job.From;
             while (pos < job.Target && Volatile.Read(ref _epoch) == job.Epoch)
             {
                 int n = (int)Math.Min(buf.Length / 2, job.Target - pos);
                 engine.Render(buf.AsSpan(0, n * 2));
                 pos += n;
-                Volatile.Write(ref job.Done, pos);
+                Volatile.Write(ref job.Done, pos - job.From);
             }
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
