@@ -130,6 +130,9 @@ public sealed partial class Md : ICartridgeCore, IBiosCore, NesCore.Media.IMedia
     const uint MarsStateMagic = 0x5358324D; // "M2XS": a 32X game's state, whose header also names the boot ROMs (IBiosCore)
     const uint McdStateMagic = 0x5344434D; // "MCDS": a Sega CD game's state, whose header also names the boot ROM
     const int StateVersion = 1;
+    // a Sega CD state is version 2: the drive, decoder (WA and PT count over 16 bits) and the 1M-mode swap's end changed, so a
+    // version 1 Sega CD state (made by earlier builds) is refused with a message rather than run on the new drive
+    const int McdStateVersion = 2;
     const int MaxState = 4 << 20;
 
     int StateHeaderSize => Mars != null || Mcd != null ? 24 : 20;
@@ -146,7 +149,7 @@ public sealed partial class Md : ICartridgeCore, IBiosCore, NesCore.Media.IMedia
         using var ms = new MemoryStream();
         Span<byte> head = stackalloc byte[StateHeaderSize];
         BinaryPrimitives.WriteUInt32LittleEndian(head, StateMagicNow);
-        BinaryPrimitives.WriteInt32LittleEndian(head[4..], StateVersion);
+        BinaryPrimitives.WriteInt32LittleEndian(head[4..], Mcd != null ? McdStateVersion : StateVersion);
         BinaryPrimitives.WriteUInt32LittleEndian(head[8..], _romCrc);
         BinaryPrimitives.WriteUInt32LittleEndian(head[12..], StateSnapshot.LayoutSignature(this, Excluded));
         BinaryPrimitives.WriteInt32LittleEndian(head[16..], (Pal ? 1 : 0) | (Japanese ? 2 : 0));
@@ -169,7 +172,10 @@ public sealed partial class Md : ICartridgeCore, IBiosCore, NesCore.Media.IMedia
         uint magic = StateMagicNow;
         if (data.Length < headSize || BinaryPrimitives.ReadUInt32LittleEndian(data) != magic)
             throw new InvalidDataException(Mcd != null ? "Not a Sega CD save state" : Mars != null ? "Not a 32X save state" : "Not a Mega Drive save state");
-        if (BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(4)) != StateVersion) throw new InvalidDataException("Unsupported save state version");
+        int version = BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(4));
+        if (Mcd != null && version == StateVersion)
+            throw new InvalidDataException("This Sega CD save state was made by an earlier build (the drive and decoder changed); it cannot be loaded");
+        if (version != (Mcd != null ? McdStateVersion : StateVersion)) throw new InvalidDataException("Unsupported save state version");
         if (BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(8)) != _romCrc) throw new InvalidDataException("Save state is for another game");
         if (BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(12)) != StateSnapshot.LayoutSignature(this, Excluded))
             throw new InvalidDataException("Save state is from another build");

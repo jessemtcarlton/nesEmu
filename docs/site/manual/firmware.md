@@ -135,8 +135,12 @@ starts the game the way the original BIOS does: it loads the disc's initial prog
 program for the sub 68000, and answers the BIOS calls games make (CD drive, CD audio, the CD-ROM decoder, subcode, backup
 RAM). It has no CD player or backup RAM manager screen: a music CD or a disc without a game shows a message. Its backup
 RAM layout is BeamRacer's own, so saves made with the original BIOS and with the built-in one do not see each other (use
-the same BIOS setting for a game). It was tested only with BeamRacer's own test disc, not with commercial games
-(unverified).
+the same BIOS setting for a game).
+
+An empty save memory (no saves in it) takes the layout of the BIOS that uses it next: the built-in BIOS formats it in its own
+layout, an original BIOS in Sega's. A game's own format under one BIOS would erase the other BIOS's saves, so the built-in BIOS
+refuses a format while saves in Sega's layout are present, and games then cannot save under the built-in BIOS. When a write
+changes the layout of a Sega CD's save file, the file as it was is kept beside it as `.bak` (once for each change).
 
 ## When the original is required but missing
 

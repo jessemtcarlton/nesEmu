@@ -1,3 +1,4 @@
+using MdCore;
 using NesCore;
 using NesCore.Systems;
 
@@ -9,6 +10,8 @@ public sealed unsafe partial class EmulatorHost
     const long BatteryFlushMs = 5000;
     byte[]? _lastSaved;      // snapshot of SaveRam as last written/loaded (EmuLock)
     long _batteryCheck;
+    /// <summary>The layout of the Sega CD save on disk (EmuLock): a write in another layout keeps the old file as .bak.</summary>
+    readonly NesCore.Sync.SaveLayoutGuard _cartLayout = new();
 
     public string SaveDir => _saveDir;
     public bool HasBattery => CartCore is { } k ? k.HasBattery : Nes.Cart is { HasBattery: true };
@@ -86,7 +89,9 @@ public sealed unsafe partial class EmulatorHost
             if (CartCore is { } k)
             {
                 if (!k.HasBattery || _saveFile == null || !File.Exists(_saveFile)) return false;
-                k.LoadBatteryRam(File.ReadAllBytes(_saveFile));
+                var save = File.ReadAllBytes(_saveFile);
+                k.LoadBatteryRam(save);
+                _cartLayout.Loaded(k.System == ConsoleSystem.SegaCd ? (int)MegaCd.LayoutOf(save) : NesCore.Sync.SaveLayoutGuard.NoFile);
                 SnapshotBattery();
                 k.Reset();
                 ResetRewind();
