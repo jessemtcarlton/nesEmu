@@ -16,7 +16,7 @@ public partial class MainActivity
 
     void BuildSyncRows()
     {
-        Section("Sync & box art");
+        Section(MenuScope.Sync);
         Caption(() => AndroidSync.TreeName(this) is { } n
             ? "Sync folder: " + n + (_syncStatus.Length > 0 ? "\n" + _syncStatus : "")
             : "Pick a folder (e.g. one synced by Syncthing, Google Drive or OneDrive) to mirror battery saves and save states with; the Windows app can share it.");

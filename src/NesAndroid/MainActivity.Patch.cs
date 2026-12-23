@@ -70,7 +70,7 @@ public partial class MainActivity
     /// Opens ROM + patch as a patched game. The first time (not yet remembered, no save of its own) with a non-empty battery save of the
     /// unpatched ROM, offers to copy that save to the patched game (default: no).
     /// </summary>
-    void OpenPatched(Android.Net.Uri rom, Android.Net.Uri patch)
+    bool OpenPatched(Android.Net.Uri rom, Android.Net.Uri patch)
     {
         _host.SaveBatteryLocked(); // the running game may be this ROM: its save file is current before it is read below
         byte[]? old = null;
@@ -88,10 +88,10 @@ public partial class MainActivity
             }
         }
         catch { old = null; }
-        if (!LoadRomFromUri(rom, patchUri: patch)) return;
-        if (old == null || !_host.HasBattery || old.Length != _host.BatterySize) return;
+        if (!LoadRomFromUri(rom, patchUri: patch)) return false;
+        if (old == null || !_host.HasBattery || old.Length != _host.BatterySize) return true;
         var save = old;
-        new AlertDialog.Builder(this)!.SetTitle("Copy battery save?")!
+        var dlg = new AlertDialog.Builder(this)!.SetTitle("Copy battery save?")!
             .SetMessage("Copy the unpatched game's battery save to \"" + (_host.GameTitle ?? "the patched game") + "\"?\n\n" +
                         "The patched game keeps its own save file. Translations usually work with the original's save, ROM hacks often do not. " +
                         "The unpatched game's save is not changed.")!
@@ -100,7 +100,11 @@ public partial class MainActivity
                 try { _host.ImportBattery(save); Toast.MakeText(this, "Copied the save", ToastLength.Short)!.Show(); }
                 catch (Exception ex) { Toast.MakeText(this, "The save was not copied: " + ex.Message, ToastLength.Long)!.Show(); }
             })!
-            .SetNegativeButton("Don't copy", (_, _) => { })!.Show();
+            .SetNegativeButton("Don't copy", (_, _) => { })!.Create()!;
+        dlg.DismissEvent += (_, _) => { _saveCopyDialog = null; GameDialogClosed(); }; // MainActivity.AutoStates.cs
+        _saveCopyDialog = dlg;
+        dlg.Show();
+        return true;
     }
 
     /// <summary>Menu: switch the running ROM to a remembered patch.</summary>

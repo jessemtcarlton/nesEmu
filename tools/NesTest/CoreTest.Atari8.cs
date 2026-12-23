@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using AtariCore;
 using NesCore.Systems;
 
@@ -157,6 +158,28 @@ static partial class CoreTest
         Check(dx.Ram[0x681] == 1 && dx.Ram[0x680] == 1, $"{sys}: the same disk as an .atx boots (status {dx.Ram[0x680]})");
         var t = new AtxDiskProbe(atx);
         Check(t.Missing5 && t.Has4, $"{sys}: an .atx sector the track lacks reads as record not found (10h)");
+        // a sector offset of FFFFFFC0h (-64 in 32 bits) is a record not found, not an exception out of RunFrame; a bounded
+        // mutation loop over the track image (random 32-bit fields, anywhere) reads every sector without a throw
+        var evil = Boot8Atx(atr);
+        BinaryPrimitives.WriteUInt32LittleEndian(evil.AsSpan(112 + 4), 0xFFFFFFC0u);
+        bool evilThrew = false;
+        try { Run8(MakeAtari8(evil, "evil.atx"), 300); } catch (ArgumentOutOfRangeException) { evilThrew = true; }
+        var evilDisk = AtariDisk.Open(new NesCore.Media.MediaImage("e", "e.atx", evil))!;
+        Check(!evilThrew && !evilDisk.Read(4, new byte[128], 0).Ok, $"{sys}: an .atx sector offset of FFFFFFC0h is record not found");
+        var rng = new Random(0x0A7C);
+        int mutantFailures = 0;
+        for (int k = 0; k < 300; k++)
+        {
+            var mut = (byte[])atx.Clone();
+            for (int j = rng.Next(1, 5); j > 0; j--)
+                BinaryPrimitives.WriteUInt32LittleEndian(mut.AsSpan(rng.Next(48, mut.Length - 4)), rng.Next(3) switch { 0 => 0xFFFFFFC0u, 1 => 0x80000000u, _ => (uint)rng.Next() });
+            var md = AtariDisk.Open(new NesCore.Media.MediaImage("m", "m.atx", mut));
+            if (md == null) continue;
+            var buf = new byte[256];
+            try { for (int s = 1; s <= md.SectorCount; s++) md.Read(s, buf.AsSpan(0, md.SizeOf(s)), k * 1000L); }
+            catch (Exception ex) when (ex is ArgumentException or IndexOutOfRangeException or OverflowException) { mutantFailures++; }
+        }
+        Check(mutantFailures == 0, $"{sys}: 300 mutated .atx track images read every sector without an exception ({mutantFailures} threw)");
         // the 130XE's banks and the 800's model boot the disk too
         var xe = MakeAtari8(atr, "boot8.atr", Atari8Model.Xe);
         Run8(xe, 300);

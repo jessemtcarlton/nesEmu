@@ -49,7 +49,7 @@ public sealed partial class MainActivity
         bool kb = _host.CoreKeyboard != null;
         var bay = _host.MediaBay;
         if (!kb && bay == null) return;
-        Section("Keyboard & media");
+        Section(MenuScope.KeyboardMedia);
         if (kb)
         {
             Toggle("On-screen keyboard", () => _kbView.Expanded, on => { _kbView.Expanded = on; _kbView.Invalidate(); Store.Edit()!.PutBoolean(PrefKbShown, on)!.Apply(); });

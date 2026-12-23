@@ -85,7 +85,7 @@ public partial class MainActivity
     /// <summary>Menu > Sega CD: the BIOS (Auto / Built-in / the imported originals, one per region) and the RAM cartridge.</summary>
     void BuildSegaCdRows()
     {
-        SectionFor("Sega CD / Mega-CD", NesCore.Systems.SystemScope.SegaCd);
+        Section(MenuScope.SegaCd);
         Choice("BIOS", ["Auto", "Built-in", "Original files", "Library"], () => (int)MdCore.McdBiosFile.Mode, i =>
         {
             if (!LibraryFirmwareOk(i == 3, "segacd")) return;

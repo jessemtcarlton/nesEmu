@@ -383,6 +383,7 @@ static class AndroidInputTest
         }
 
         fail += SnesGba();
+        fail += MenuScopeTest.Run(); // the in-game menu shows only the running system's sections (MenuScopeTest.cs)
 
         Console.WriteLine(fail == 0 ? "androidinputtest: all passed" : $"androidinputtest: {fail} FAILED");
         return fail == 0 ? 0 : 1;

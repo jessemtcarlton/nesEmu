@@ -34,16 +34,17 @@ public sealed partial class EmulatorHost
     /// null with <paramref name="ephemeralName"/>: a game received over netplay).</summary>
     void InstallMsx(ConsoleSystem system, byte[] file, string name, string? path, string? patchPath, byte[]? patch, string? ephemeralName, bool bySystem = false)
     {
-        var content = MsxContent.Open(file, path ?? name, patch);
+        var content = MsxContent.Open(file, path ?? name, patch, siblings: path != null); // no siblings for a game with no file here
         var m = NewMsx(system, name, bySystem);
-        if (content.Media != null && path != null) MediaOverlay.LoadAll(Path.Combine(Settings.SaveDir, RomNameFor(path, patchPath)), content.Media);
+        if (content.Media != null && path != null) foreach (var problem in MediaOverlay.LoadAll(Path.Combine(Settings.SaveDir, RomNameFor(path, patchPath)), content.Media)) Notice?.Invoke(problem);
         else if (content.Media == null && path != null && Msx.DiskExtensions.Contains(Path.GetExtension(content.FileName).ToLowerInvariant()))
         {
             // a single disk: its overlay through a one-image set
             content.Media = new MediaSet([new MediaImage(Path.GetFileNameWithoutExtension(content.FileName), content.FileName, content.Data)]);
-            MediaOverlay.LoadAll(Path.Combine(Settings.SaveDir, RomNameFor(path, patchPath)), content.Media);
+            foreach (var problem in MediaOverlay.LoadAll(Path.Combine(Settings.SaveDir, RomNameFor(path, patchPath)), content.Media)) Notice?.Invoke(problem);
         }
         InstallCartCore(m, () => content.LoadInto(m), content.Image, path, patchPath, ephemeralName, null);
+        foreach (var problem in content.Problems) Notice?.Invoke(problem); // a zip cut by its limits: the user is told what was left out
     }
 
     Msx NewMsx(ConsoleSystem system, string name, bool bySystem)
