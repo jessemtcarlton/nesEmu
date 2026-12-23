@@ -176,7 +176,7 @@ public sealed class NsfPlayerScreen : LinearLayout
     void AddSwitch(string name, int apuBit, NsfChips chip)
     {
         var box = new CheckBox(Context) { Text = name, Checked = true };
-        UiUtil.StyleCheck(Context, box); // the control tokens (NesCore.Branding.ControlTokens)
+        UiUtil.StyleCheck(Context!, box); // the control tokens (NesCore.Branding.ControlTokens)
         box.SetTextColor(Color.White);
         box.CheckedChange += (_, _) =>
         {
