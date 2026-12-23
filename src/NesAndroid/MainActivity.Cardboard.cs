@@ -175,9 +175,17 @@ public partial class MainActivity
     {
         if (i == null || !i.GetBooleanExtra("menu_dump", false)) return;
         i.PutExtra("menu_dump", false); // once
+        ScheduleMenuDump(0);
+    }
+
+    /// <summary>Waits (up to two minutes) for a game to load, then opens the menu and logs it: the game may be opened from the
+    /// library after the launch.</summary>
+    void ScheduleMenuDump(int tries)
+    {
         _surface.PostDelayed(() =>
         {
-            if (_destroyed || !_host.IsLoaded) return;
+            if (_destroyed) return;
+            if (!_host.IsLoaded) { if (tries < 60) ScheduleMenuDump(tries + 1); return; }
             OpenMenu();
             _panelList.PostDelayed(DumpMenu, 500);
         }, 2000);
