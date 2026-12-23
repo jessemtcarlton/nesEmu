@@ -334,6 +334,9 @@ static class CbmTest
 
     static void Cartridge()
     {
+        var booted = Empty(CbmKind.C64);
+        Frames(booted, 60);
+        byte BootVector(int i) => booted.Ram[0x0314 + i];
         // a C64 8 KB cartridge with the CBM80 autostart: writes a marker and loops
         var rom = new byte[0x2000];
         rom[0] = 0x09; rom[1] = 0x80; rom[2] = 0x09; rom[3] = 0x80;
@@ -432,6 +435,22 @@ static class CbmTest
             $"C64: the keyboard scan at EA87h and the STOP key update at F6BCh (A: CB {gotA}, STOP: 91 ${gotStop:X2}, released: {dm.Ram[0x03F0]} / ${dm.Ram[0x03F1]:X2})");
         Check(dm.Peek((ushort)(0xEB81 + keyA.Bit)) == 0x41 && dm.Peek((ushort)(0xEBC2 + keyA.Bit)) == 0xC1 && dm.Peek(0xEB81 + 64) == 0xFF,
             $"C64: the keyboard decode tables at EB81h / EBC2h (A = ${dm.Peek((ushort)(0xEB81 + keyA.Bit)):X2} / ${dm.Peek((ushort)(0xEBC2 + keyA.Bit)):X2})");
+        // the VIC-II set-up alone at E5A0h (the Fun Play / Power Play menus call it): D011 = 55h / HIBASE = 77h, JSR E5A0,
+        // D011 -> 03F0, HIBASE -> 03F1, loop
+        var vicInit = new byte[0x2000];
+        vicInit[0] = 0x09; vicInit[1] = 0x80; vicInit[2] = 0x09; vicInit[3] = 0x80;
+        vicInit[4] = 0xC3; vicInit[5] = 0xC2; vicInit[6] = 0xCD; vicInit[7] = 0x38; vicInit[8] = 0x30;
+        byte[] vicCode = [0xA9, 0x55, 0x8D, 0x11, 0xD0, 0xA9, 0x77, 0x8D, 0x88, 0x02, 0x20, 0xA0, 0xE5, 0xAD, 0x11, 0xD0, 0x8D, 0xF0, 0x03,
+            0xAD, 0x88, 0x02, 0x8D, 0xF1, 0x03, 0x4C, 0x22, 0x80];
+        vicCode.CopyTo(vicInit, 9);
+        var vm64 = new C64 { FirmwareChoice = CbmFirmwareChoice.BuiltIn };
+        vm64.Load("vicinit.bin", vicInit);
+        Frames(vm64, 10);
+        Check(vm64.Ram[0x03F0] == 0x1B && vm64.Ram[0x03F1] == 0x77, $"C64: E5A0h sets up the VIC-II and leaves HIBASE alone, as the original does (D011 ${vm64.Ram[0x03F0]:X2}, HIBASE ${vm64.Ram[0x03F1]:X2})");
+        // RESTOR's vector table at FD30h, which the Action Replay cartridges copy to 0314h themselves
+        bool same = true;
+        for (int i = 0; i < 32; i++) same &= vm64.Peek((ushort)(0xFD30 + i)) == BootVector(i);
+        Check(same, "C64: the table of RAM vectors at FD30h holds what RESTOR sets at 0314h-0333h");
         // joystick 1 shares CIA 1's port B with the keyboard rows: held up it closes row 0 in every column, and the KERNAL's scan
         // reads the highest key number, "1" (Congo Bongo's "1 for one player" prompt takes it), as the original does as a black box
         var jm = Empty(CbmKind.C64);

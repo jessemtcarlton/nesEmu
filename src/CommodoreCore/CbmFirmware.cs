@@ -76,7 +76,7 @@ public sealed partial class CbmFirmware
         Reset, Nmi, Brk, Cold, Warm, BasicStep, SysReturn,
         Cint, Ioinit, Ramtas, Restor, Vector, Setmsg, Second, Tksa, Memtop, Membot, Scnkey, Settmo, Acptr, Ciout, Untlk, Unlsn,
         Listen, Talk, Readst, Setlfs, Setnam, Open, Close, Chkin, Chkout, Clrchn, Chrin, Chrout, Load, Save, Settim, Rdtim, Stop,
-        Getin, Clall, Udtim, Screen, Plot, Iobase, ClearScreen, ResetAfterCartridge, InitEditor, IrqAfterClock, StopKey,
+        Getin, Clall, Udtim, Screen, Plot, Iobase, ClearScreen, ResetAfterCartridge, InitEditor, IrqAfterClock, StopKey, InitVic,
     }
 
     // well-known addresses per machine
@@ -183,10 +183,12 @@ public sealed partial class CbmFirmware
         }
         // the routines behind the table that cartridges call directly in their start-up (the reset sequence the guides and
         // C64-wiki document: RAMTAS, RESTOR, IOINIT, CINT), the screen editor's clear-screen and start-up (E518h) entries, and on the
-        // C64 the keyboard scan (EA87h, SCNKEY's routine) and the clock update's STOP key part (F6BCh) that 64 Doctor calls
+        // C64 the keyboard scan (EA87h, SCNKEY's routine) and the clock update's STOP key part (F6BCh) that 64 Doctor calls, and the
+        // VIC-II set-up alone (E5A0h: the Fun Play / Power Play cartridges call it; the original, run as a black box, sets the video
+        // registers there and leaves HIBASE, the CIAs and the screen alone)
         (ushort At, Trap T)[] inner = _kind == CbmKind.C64
             ? [(0xFD50, Trap.Ramtas), (0xFD15, Trap.Restor), (0xFDA3, Trap.Ioinit), (0xFF5B, Trap.Cint), (0xE544, Trap.ClearScreen), (0xE518, Trap.InitEditor),
-               (0xEA87, Trap.Scnkey), (0xF6BC, Trap.StopKey)]
+               (0xEA87, Trap.Scnkey), (0xF6BC, Trap.StopKey), (0xE5A0, Trap.InitVic)]
             : [(0xFD8D, Trap.Ramtas), (0xFD52, Trap.Restor), (0xFDF9, Trap.Ioinit), (0xE518, Trap.Cint), (0xE55F, Trap.ClearScreen)];
         foreach (var (at, t) in inner) Stub(at, t);
         // LOAD: STX C3 / STY C4 / JMP (0330); SAVE: STX AE / STY AF / TAX / LDA 00,X / STA C1 / LDA 01,X / STA C2 / JMP (0332)
@@ -196,7 +198,14 @@ public sealed partial class CbmFirmware
         Put(0xE008, 0x86, 0xAE, 0x84, 0xAF, 0xAA, 0xB5, 0x00, 0x85, 0xC1, 0xB5, 0x01, 0x85, 0xC2, 0x6C, 0x32, 0x03);
         StubOf(Trap.Load);
         StubOf(Trap.Save);
-        if (_kind == CbmKind.C64) KeyTables();
+        if (_kind == CbmKind.C64)
+        {
+            KeyTables();
+            // RESTOR's table of the RAM vectors 0314h-0333h at its documented place (C64-wiki memory map: FD30h); the Action Replay
+            // cartridges copy it to 0314h themselves instead of calling RESTOR
+            var v = DefaultVectors();
+            for (int i = 0; i < v.Length; i++) Put((ushort)(0xFD30 + i * 2), (byte)v[i], (byte)(v[i] >> 8));
+        }
         // hardware vectors
         Put(0xFFFA, (byte)_nmiEntry, (byte)(_nmiEntry >> 8), (byte)_resetAt, (byte)(_resetAt >> 8), (byte)_irqEntry, (byte)(_irqEntry >> 8));
         // BASIC ROM: cold / warm start vectors at its first bytes (programs jump through them)
@@ -241,7 +250,7 @@ public sealed partial class CbmFirmware
         Blnct = 0xCD, Gdbln = 0xCE, Blnon = 0xCF, Pnt = 0xD1, Pntr = 0xD3, Qtsw = 0xD4, Tblx = 0xD6, Insrt = 0xD8, Ldtb1 = 0xD9,
         Dfltn = 0x99, Dflto = 0x9A, Ldtnd = 0x98, Lat = 0x0259, Fat = 0x0263, Sat = 0x026D, Keyd = 0x0277, Memstr = 0x0281, Memsiz = 0x0283,
         Color = 0x0286, Gdcol = 0x0287, Hibase = 0x0288, Xmax = 0x0289, Rptflg = 0x028A, Kount = 0x028B, Delay = 0x028C, Shflag = 0x028D,
-        Lstshf = 0x028E, Mode = 0x0291, Cinv = 0x0314, Cbinv = 0x0316, Nminv = 0x0318, Iopen = 0x031A;
+        Lstshf = 0x028E, Mode = 0x0291, Cinv = 0x0314;
 
     void Run(Trap t)
     {
@@ -304,6 +313,7 @@ public sealed partial class CbmFirmware
             case Trap.Clall: Poke(Ldtnd, 0); Clrchn(); break;
             case Trap.Udtim: TickClock(); StopKey(); break;
             case Trap.StopKey: StopKey(); break;
+            case Trap.InitVic: _host.InitVideo(); break;
             case Trap.Screen: c.X = (byte)Columns; c.Y = (byte)Rows; break;
             case Trap.Plot:
                 if ((c.P & Mos6502.FlagC) != 0) { c.X = Peek(Tblx); c.Y = Peek(Pntr); }
@@ -380,14 +390,21 @@ public sealed partial class CbmFirmware
 
     void RestoreVectors()
     {
-        PokeWord(Cinv, _irqMain);
-        PokeWord(Cbinv, _brkAt);
-        PokeWord(Nminv, _nmiMain);
+        var v = DefaultVectors();
+        for (int i = 0; i < v.Length; i++) PokeWord(Cinv + i * 2, v[i]);
+    }
+
+    /// <summary>The RAM vectors 0314h-0333h as RESTOR sets them: IRQ, BRK, NMI, the ten I/O routines, USRCMD, LOAD, SAVE.</summary>
+    ushort[] DefaultVectors()
+    {
         Trap[] io = [Trap.Open, Trap.Close, Trap.Chkin, Trap.Chkout, Trap.Clrchn, Trap.Chrin, Trap.Chrout, Trap.Stop, Trap.Getin, Trap.Clall];
-        for (int i = 0; i < io.Length; i++) PokeWord(Iopen + i * 2, StubOf(io[i]));
-        PokeWord(0x032E, _brkAt); // USRCMD
-        PokeWord(0x0330, StubOf(Trap.Load));
-        PokeWord(0x0332, StubOf(Trap.Save));
+        var v = new ushort[16];
+        v[0] = _irqMain; v[1] = _brkAt; v[2] = _nmiMain;
+        for (int i = 0; i < io.Length; i++) v[3 + i] = StubOf(io[i]);
+        v[13] = _brkAt; // USRCMD
+        v[14] = StubOf(Trap.Load);
+        v[15] = StubOf(Trap.Save);
+        return v;
     }
 
     /// <summary>The 60 Hz interrupt after the clock update (JSR UDTIM at the routine's start): cursor blink, keyboard; then the
