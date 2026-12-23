@@ -125,6 +125,7 @@ static partial class Theme
             if (ud.Height == h) return;
             ud.AutoSize = false;
             ud.Height = h;
+            Realign(ud);
         };
         ud.Paint += (_, e) =>
         {
@@ -185,6 +186,7 @@ static partial class Theme
                 fitting = true;
                 try { cb.ItemHeight = Math.Max(8, cb.ItemHeight + d); }
                 finally { fitting = false; }
+                Realign(cb);
             }
             cb.HandleCreated += (_, _) => Fit();
             cb.FontChanged += (_, _) => Fit();
@@ -359,7 +361,9 @@ static partial class Theme
         {
             if (tb.IsDisposed || tb.Orientation != Orientation.Horizontal) return;
             int h = InputHeight(tb);
-            if (tb.Height != h) tb.Height = h;
+            if (tb.Height == h) return;
+            tb.Height = h;
+            Realign(tb);
         }
         // on handle creation: the form has been scaled for its DPI by then (sizes set earlier would be scaled a second time)
         tb.HandleCreated += (_, _) => { Fit(); HideFocusRect(tb); };
@@ -520,6 +524,18 @@ static partial class Theme
         b.SetBounds(b.Left, b.Top + (b.Height - h) / 2, b.Width, h);
     }
 
+    /// <summary>
+    /// A control changed its height after its form was aligned (its window is made only when its tab page first shows):
+    /// aligns its row again, once per container, after the current message.
+    /// </summary>
+    static void Realign(Control c)
+    {
+        if (c.Parent is not { } p || !p.IsHandleCreated || !_realign.Add(p)) return;
+        p.BeginInvoke(() => { _realign.Remove(p); if (!p.IsDisposed) AlignRows(p); });
+    }
+
+    static readonly HashSet<Control> _realign = new();
+
     /// <summary>A one-line control a label can name.</summary>
     static bool IsField(Control c) => c is ComboBox or UpDownBase or TrackBar or TextBox { Multiline: false } or Button
         || c is CheckBox { Appearance: Appearance.Button } || c is RadioButton { Appearance: Appearance.Button };
@@ -549,6 +565,13 @@ static partial class Theme
         var kids = parent.Controls.Cast<Control>().Where(c => c.Dock == DockStyle.None).ToList();
         var fields = kids.Where(IsField).ToList();
         if (fields.Count == 0) return;
+        // a button beside a text box or drop-down sits on its line, so the row has one height and one top
+        foreach (var b in fields.OfType<Button>().ToList())
+        {
+            int mid = b.Top + b.Height / 2;
+            var input = fields.FirstOrDefault(f => f is TextBox or ComboBox or UpDownBase && mid >= f.Top && mid < f.Bottom && b.Height == f.Height);
+            if (input != null && b.Top != input.Top) b.Top = input.Top;
+        }
         foreach (var l in kids.Where(IsLineLabel).ToList())
         {
             if (FieldFor(l, fields) is not { } f) continue;
@@ -565,13 +588,6 @@ static partial class Theme
                 };
             }
             else l.Top = f.Top + (f.Height - l.Height) / 2;
-        }
-        // a button beside a text box or drop-down sits on its line, so the row has one height and one top
-        foreach (var b in fields.OfType<Button>().ToList())
-        {
-            int mid = b.Top + b.Height / 2;
-            var input = fields.FirstOrDefault(f => f is TextBox or ComboBox or UpDownBase && mid >= f.Top && mid < f.Bottom && b.Height == f.Height);
-            if (input != null && b.Top != input.Top) b.Top = input.Top;
         }
     }
 
