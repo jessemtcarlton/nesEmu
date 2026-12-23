@@ -56,6 +56,9 @@ Not available:
 | Plugin platforms | A state from a newer plugin version is refused ("This save state was made by a newer ... plugin (...): update the plugin"). |
 | All | A state of another game is refused ("Save state is for another game" / "This save state belongs to a different ROM"). |
 
+A Sega CD state made by a build from before the drive and decoder change does not load, auto states included: it is refused
+with "This Sega CD save state was made by an earlier build". The game's battery save is kept, so the game's own saves still load.
+
 Battery saves do not change between versions. Before updating BeamRacer in the middle of a game, make sure the game's own
 save is up to date; do not rely on states to carry progress across updates.
 

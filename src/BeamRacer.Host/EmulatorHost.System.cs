@@ -51,6 +51,8 @@ public sealed partial class EmulatorHost
     byte[]? _pmBios;
     /// <summary>Battery RAM as last written to the save file (EmuLock): the Game Boy's clock alone does not make a save due.</summary>
     byte[]? _cartSaved;
+    /// <summary>The layout of the Sega CD save on disk (EmuLock): a write in another layout keeps the old file as .bak.</summary>
+    readonly NesCore.Sync.SaveLayoutGuard _cartLayout = new();
 
     /// <summary>Game Boy model for the next Game Boy game (Emulation settings).</summary>
     public volatile GbModel GbModelSetting = GbModel.Auto;
@@ -518,9 +520,12 @@ public sealed partial class EmulatorHost
         try
         {
             var p = SavePathFor(RomName, c.System);
+            _cartLayout.Loaded(NesCore.Sync.SaveLayoutGuard.NoFile);
             if (c.HasBattery && RomPath != null && File.Exists(p))
             {
-                c.LoadBatteryRam(File.ReadAllBytes(p));
+                var save = File.ReadAllBytes(p);
+                c.LoadBatteryRam(save);
+                if (c.System == ConsoleSystem.SegaCd) _cartLayout.Loaded((int)MegaCd.LayoutOf(save));
                 if (c is GameBoy gb)
                 {
                     long saved = gb.BatterySavedUnixTime, now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
@@ -542,7 +547,9 @@ public sealed partial class EmulatorHost
         SaveSlotBBattery();
         if (!c.HasBattery || RomPath == null || c.GetBatteryRam() is not { } data) return;
         Directory.CreateDirectory(Settings.SaveDir);
-        NesCore.Sync.SaveSync.WriteAtomic(SavePathFor(RomName, c.System), data);
+        string path = SavePathFor(RomName, c.System);
+        if (c.System == ConsoleSystem.SegaCd) _cartLayout.Write(path, data, (int)MegaCd.LayoutOf(data));
+        else NesCore.Sync.SaveSync.WriteAtomic(path, data);
         _cartSaved = (byte[]?)c.BatteryRam?.Clone();
     }
 

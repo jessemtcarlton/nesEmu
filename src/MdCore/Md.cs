@@ -602,6 +602,16 @@ public sealed partial class Md : IM68kBus, IZ80Bus
         if ((a & 0xFFFF00) == 0xA13000) WriteMapper(a | 1, lo);
     }
 
+    /// <summary>The Mega-CD's built-in BIOS: puts <paramref name="program"/> at the start of Z80 RAM and lets the Z80 run it, as
+    /// Sega's BIOS leaves the Z80 running a program of its own when it starts a game (games then request its bus and wait for
+    /// the grant, which a Z80 held in reset never gives).</summary>
+    internal void StartZ80(ReadOnlySpan<byte> program)
+    {
+        if (!_z80Reset) WriteControl(0xA11200, 0, 0);
+        program.CopyTo(_zram);
+        WriteControl(0xA11200, 1, 0);
+    }
+
     /// <summary>A11100h bit 0: 0 when the 68000 has the Z80's bus (requested and the Z80 not in reset).</summary>
     byte ReadBusReq() => (byte)(_z80BusReq && !_z80Reset ? 0 : 1);
 

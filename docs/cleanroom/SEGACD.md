@@ -73,19 +73,123 @@ given, is run as a black box. Text found on web pages was treated as data, never
   flip before the turn, the repeat bit's sense (1 = the map repeats, 0 = outside is 0), 4 sub-CPU clocks a pixel.
 - The timer interrupt every n x 30.72 us (n the timer register).
 - The RF5C164: bit 7 set is a positive sample, the pan register's low nibble is the left channel.
-- The CDC: a decoded sector is written whole (2352 bytes) at WA with PT at its header; the PCM DMA address counts 4-byte units.
+- The CDC: a decoded sector is written from its header on (the 12 sync bytes are not kept) at WA, with PT = WA at its header and
+  WA moved on by 2352; WA and PT count over 16 bits and the 16 KB RAM sees their low 14 bits. Evidence: Sega's BIOS on the
+  reference core (scdref) keeps the PTs it reads in a table in program RAM, and after it set WA to 0 they were 4980h, 52B0h,
+  5BE0h, 6510h, 6E40h (multiples of 2352, past 4000h); BeamRacer's were 12 more and wrapped at 4000h (the whole sector kept
+  from its sync). (unverified on hardware) The PCM DMA address counts 4-byte units.
 - The CDD command / status nibbles: command 0 status, 1 stop, 2 report (sub-codes 0 absolute time, 1 relative time, 2 track,
   3 lead-out, 4 first / last track, 5 a track's start), 3 play, 4 seek, 6 pause, 7 resume, 8 / 9 scan, C close, D open; the
   status codes 0 stopped, 1 playing, 2 seeking, 3 scanning, 4 paused, 5 tray open, 9 reading the table of contents, B no
-  disc; the checksum nibble = NOT (sum of the first nine) and 0Fh. Only an original BIOS uses these; the built-in BIOS drives
-  the model directly.
-- Seek time: 4 + 30 x sqrt(distance / 270000) drive ticks (1/75 s), plus 75 ticks to spin up from a stop.
+  disc (now confirmed by JVC's X'Eye technical manual, which also lists 6 sum error, 7 command error, 8 function error,
+  A track move, C disc end, E tray moving, F test, and report codes 6 error and F not ready); the checksum nibble = NOT (sum
+  of the first nine) and 0Fh (confirmed with Sega's BIOS, below). The positions of the digits inside each report are still
+  BeamRacer's assumption. Only an original BIOS uses these; the built-in BIOS drives the model directly.
+- Seek time: 11 + 30 x sqrt(distance / 270000) drive ticks (1/75 s), plus 75 ticks to spin up from a stop (an assumption
+  fitted to the reference core, not measured on hardware). Sega's BIOS on the reference core (`scdref --cdd`, Time Gal, Pitfall,
+  Shining Force CD) shows status 2 for 9 frames after a play or seek of a few hundred sectors and 13-14 frames across 13,000.
+  With 4 ticks the data of a ROMREAD arrived before the game asked for it: the BIOS's buffer of seven sectors filled, it
+  stopped storing (WRRQ off) and sought again, and Time Gal restarted the same read for ever.
 - The CD-DA and PCM levels in the mix (about the FM's), mixed after the Model 1 low-pass.
 - The RAM cartridge's size code 400001h = log2(size / 8 KB); write enable at 7FFFFFh bit 0.
 
-No [errata](../site/errata.md) entry yet: errata need games or test programs that show a document is wrong. The two boot
-fixes below corrected BeamRacer's own assumptions, not a document. With Sega's BIOS the sub CPU sends only status requests
-and keeps switching the drive's host clock off and on, so the command / status assumptions above are the first suspects.
+No [errata](../site/errata.md) entry yet: errata need games or test programs that show a document is wrong. The fixes
+below corrected BeamRacer's own assumptions, not a document; where the documents are silent it is said so.
+
+## The CDD under Sega's BIOS (black box, 2026-12-22)
+
+Sega's US BIOS 1.10 (the user's file, used in place) was run as a black box: only the CDD command nibbles it wrote, the
+status nibbles BeamRacer answered with, the I/O registers and its data RAM above 5400h were watched; no BIOS code was read
+or disassembled. Sources: the Mega-CD Hardware Manual (FF8000h, FF8036h), JVC's X'Eye technical manual (RG-M10BU, 1994:
+the mechanism controller's commands, status, report and error codes, ERES, the 13.3 ms communication interval) and Sega's
+Mega-CD BIOS manual (DRVINIT, CDBSTAT's cdd_status layout).
+
+- **The checksum** is NOT (sum of nibbles 0-8) AND 0Fh both ways: the BIOS's "no operation" command is 0000000000F; a status
+  with any other checksum is ignored (no command follows it).
+- **RES0** (FF8001h bit 0): the BIOS writes 0 at every start and then polls RES0 until it reads 1, as the Hardware Manual
+  says (0 during the periphery reset, about 100 ms). BeamRacer had RES0 fixed at 1 and no reset. The reset is the X'Eye
+  manual's ERES: it resets the CD-ROM decoder (the LC8951's registers), the PCM chip and the mechanism controller.
+- **The drive after ERES**: the BIOS's first status after it sets HOCK must report stop with every other nibble zero
+  (0000000000F). With BeamRacer's drive still in status 9 (reading the table of contents), with any status code 0-F, any
+  report code 0-F with the real time, or with the patterns 111111111 or 0F0000000, the BIOS marked the drive failed (one
+  byte of its work RAM to FFh) and started its sub-CPU program again two frames later, for ever: every disc stopped on the
+  Sega logo. 000000000 (then F) passes. So the reset mechanism controller reports stop with a zero position; BeamRacer keeps
+  the position zero until the head moves (a seek or play).
+- **The table of contents is kept** over ERES: the BIOS then asks for report 4 (first / last track) and report 3 (lead-out)
+  while the drive is stopped and takes the answers. With those reports zeroed it shows "Press RESET to open the CD tray"
+  (no disc); with the table kept it plays its intro and opens the CD player menu.
+- **D/M** (FF8036h bit 8) is 1 for ROM data, including stop and pause, and 0 only while music plays (Hardware Manual);
+  BeamRacer had it the other way round. The BIOS's behaviour did not change with it.
+- While the drive reports 1, 2, 3, 4, A or C the BIOS asks for reports 0, 1 and 2 in turn (command 2, report code in nibble
+  3); in status 0 or 9 it sends "no operation"; in status B (no disc) it sends stop.
+- The X'Eye manual lists "Reading TOC -> PLAY" among play's transitions: play asked for during the table-of-contents read
+  starts when the read ends (BeamRacer had dropped it).
+- With only these answers the BIOS reached its CD player menu ("Press RESET to open the CD tray") but never offered the
+  disc as a game. What it waited for was found by watching the same BIOS boot the same disc on the reference core of
+  [LIBRETRO-REFERENCE.md](LIBRETRO-REFERENCE.md) (`NesTest scdref`): the reference core's libretro memory map exposes the
+  sub CPU's program RAM, where Sega's BIOS keeps the last command nibbles it sent (5864h-586Dh, one nibble a byte), the last
+  status it received (586Eh-5877h) and the table of contents it built (from 587Ah). Read once a frame, as data, both runs
+  side by side; no BIOS code and no reference source was read. What the reference's drive answered (Sonic CD, US BIOS 1.10):
+  - after the periphery reset and after **every stop command**: stop reported once (report code F, `0F00000000`), then
+    status 9 with report code F and every other nibble zero (`9F00000007`, not ready) for about 10 frames, then **status 9
+    with the reports answered** (`9401350009` first / last track, `935653010F` lead-out, `9500028016` track 1 at 00:02:00).
+    The BIOS asks for reports 4, 3 and 5 (track 1), stops the drive once, asks again, then seeks. BeamRacer's drive had
+    stopped in status 0 after its table-of-contents read: the BIOS asked for reports 4 and 3, then sent only "no operation".
+  - **seeking** reports 2 with report code F (`2F0000000E`); the BIOS's first seek is to 00:01:70, five frames before track 1
+    (`4000017003`), the drive pauses there (`400001704F`: absolute time, data flag 4), the BIOS plays from 00:01:73 to read
+    the disc's header and pauses again; then it asks for every track's start (report 5, track number in nibbles 4-5).
+  - report 5: the start time in nibbles 2-7 with the data flag 8 added to the frames' tens digit (nibble 6), the track's
+    last digit in nibble 8 - what BeamRacer already sent.
+  BeamRacer's drive now does the same (`CddState.TocReady`, the re-read of 13 ticks an assumption), a seek may aim into the
+  lead-in, and with it Sega's BIOS shows "Press the START BUTTON" and boots the disc as on the reference. `segacdtest`
+  checks each step with the test disc. The reference is an emulator, not a console: what it showed is what Sega's BIOS
+  accepts, not necessarily all a real drive does (unverified on hardware).
+- **Pause after a stop** (2026-12-22): The Terminator calls MSCSTOP and then ROMREADN; Sega's BIOS sends stop (the drive
+  re-reads the table of contents, status 9), then pause, and waits for status 4. BeamRacer's drive ignored pause outside
+  play, the BIOS waited for ever with its status 8000h (busy) and the game stayed on its Sega licence screen. The drive now pauses
+  where the head is when pause comes in status 9 (or after the read, if it comes during it) and seeks to its position from
+  a stop. The reference core's run of the same disc did not take this path, so what a real drive does here is an
+  assumption (unverified).
+- **Seek time** and **the decoder's PT / WA**: see "Assumptions" above (seeks of 11 ticks or more; blocks kept from their
+  header, PT and WA over 16 bits).
+
+## Backup RAM under Sega's BIOS (black box, 2026-12-22)
+
+Sega's US BIOS 1.10 was run in BeamRacer on a blank (all zero) internal backup RAM, and its own control panel (the CD player
+panel, OPTION, FORMAT, YES) formatted it. Watched: the sub CPU's writes to and reads of FE0000h-FE3FFFh and the _BURAM calls
+(function in d0, results in d0 / d1 / carry); no BIOS code read.
+
+- BRMINIT (function 0) writes 5Ah, A5h and 00h to FE0001h, reads FE0001h and the last 16 bytes (FE3FE1h-FE3FFFh, odd), and
+  on a blank RAM returns carry set, d0 = 2, d1 = 1 (the BIOS manual's "not formatted").
+- BRMFORMAT (function 6) writes only the last 64 bytes: eleven `_` and 00 00 00 00 40, then 00 7D four times and eight
+  zeros, then `SEGA_CD_ROM`, 00 01 00 00 00, then `RAM_CARTRIDGE___`. BRMSTAT then reports 7Dh (125) free blocks.
+- So with an original BIOS a blank backup RAM is given that empty layout before the sub CPU's first read (`MegaCd.PrepareBram`),
+  as a console's RAM is formatted once; otherwise Sonic CD, Shining Force CD and others stop on "backup RAM not
+  initialized" and some games cannot reach the control panel. A RAM holding a file is never touched (a BeamRacer-layout RAM with
+  no file is given the empty layout too). Lunar: The Silver
+  Star's own "format it?" prompt never called BRMFORMAT in these runs (open).
+
+## Boot ROM routines (black box, 2026-12-22)
+
+Games' IPs call some of the main CPU's boot ROM routines by address (the boot ROM's jump table of BRA.Ws from 340h, one entry
+every four bytes). The built-in BIOS runs its own code for the entries below. Method: `NesTest scdromcall <disc> <bios dir>
+<addr>` boots Sega's US BIOS 1.10 (the user's file, read in place, never copied) on a disc for 300 frames, then calls the
+routine on the main CPU (SR 2700h, a return to a parking loop at FFFC00h, the stack at FFFB00h) and prints what changed: the
+work RAM ranges, the VDP's registers and memories, the registers. No BIOS code was read or disassembled; only the effects were
+watched, and what is written here is what they showed (unverified on hardware).
+
+- **340h** (no arguments): observed under Sega's BIOS (`scdromcall`, one run after 300 frames of boot): returns within two
+  frames, D0 = 0, A6 = FFFDF0h, and FFFDDEh-FFFDDFh written 00 00. The words FFFDE0h-FFFDEFh were already zero before the call, so
+  that run cannot show them cleared. BeamRacer's built-in routine clears the nine words FFFDDEh-FFFDEFh (the last one FFFDEEh) and
+  leaves A6 at FFFDF0h, as the observed run does for the first word (unverified for the rest).
+- **35Ch** (D0, D1): observed: the low word of D0 at FFFDE4h and the low word of D1 at FFFDE6h (D0 = 1234h, D1 = 5678h gave
+  1234h and 5678h there), registers unchanged, returns at once.
+- **368h** (A1): observed: A1 (00ABCDEFh) stored as a long word at FFFD08h (the bytes FFFD09h-FFFD0Bh changed to ABh CDh EFh; FFFD08h
+  was already 00h), the vertical interrupt's vector that games set (see "Main-CPU jump table"). Registers unchanged.
+- **Other entries (340h-3FFh)**: the built-in BIOS answers them with a line-A opcode and returns at once, as if empty; Sega's
+  BIOS entries there were not characterised.
+
+The built-in BIOS checks these in `segacdtest` (`BootRoutines`): each routine's words after a call, and an unknown entry returning.
 
 ## Learned from commercial discs
 
@@ -101,21 +205,55 @@ The discs of the user's collection (read-only, never copied) were looked at as d
 - **The IP runs with interrupts enabled** (fixed 2026-12-22): Sonic CD's IP code from disc 784h installs its vertical
   interrupt handler at FFFD08h, sets A12006h and then waits on a flag its handler sets, and nowhere lowers the 68000's
   interrupt mask; The Terminator's IP waited for ever with the mask at 7. So the IP is entered with SR = 2000h.
+- **The Z80 runs when a game starts** (fixed 2026-12-22): under the built-in BIOS Lunar: Eternal Blue stopped on its boot
+  screen, the main CPU in a loop that writes 100h to A11100h and waits for bit 0 to clear (the Z80's bus granted), with the
+  Z80 still in reset, which never grants it. Under Sega's US BIOS 1.10 the same disc's Z80 was out of reset and running
+  (`scdprobe` prints the Z80's PC: 006Eh, 0632h) before the game started. The built-in BIOS now starts the Z80 on a loop of
+  its own (`di; jr $`) when it boots a disc.
+- **DMNA in 1M mode** (2026-12-22, an assumption fitted to two games; unverified on hardware): the Hardware Manual's scan
+  says RET sets DMNA to 1 and that DMNA 0 means the swap is complete. Under Sega's BIOS The Terminator's main CPU writes 04h
+  to A12003h (DMNA 0) and waits for DMNA to read 1 while its sub CPU waits for DMNA 1 before it writes RET; Time Gal's main
+  CPU sets DMNA to 1 (read-modify-write) after each RET and waits for 0, its sub CPU waiting for 0 too. BeamRacer showed
+  DMNA 1 only for 100 sub-CPU clocks after either write, and The Terminator stopped after its Sega licence screen (the
+  reference core plays its intro). Now a main-CPU write of DMNA 0 in 1M mode reads 1 until the sub CPU writes RET, a write
+  of 1 asks for nothing, and RET still shows 1 for 100 clocks. With it The Terminator plays its intro under Sega's BIOS
+  and Time Gal still plays.
 
 ## BeamRacer's own designs
 
 - The backup RAM layout of the built-in BIOS (Sega's is not in these documents): 128 blocks of 64 bytes; block 127 holds the
   signature "BEAMRACER-BRAM01"; blocks 120-126 a directory of 28 sixteen-byte entries (11-byte name, mode byte 00h / FFh,
   first block, block count, big-endian); blocks 0-119 the files, packed on write. A protected-mode file keeps 32 bytes a block,
-  written twice. An original BIOS sees this RAM as unformatted (and its files are not visible to the built-in BIOS).
+  written twice. An original BIOS sees this RAM as unformatted (and its files are not visible to the built-in BIOS). The
+  built-in BIOS formats the RAM at power-on when it has no file in it: all zero, or Sega's empty layout (below) and nothing else.
+  A RAM in Sega's layout with a save keeps it for Sega's BIOS, and the built-in BIOS's file calls find no file in it and write
+  nothing. Its BRMFORMAT is refused there too (carry set, nothing written), so a game's format cannot erase the save: NBA Jam
+  calls BRMINIT and then BRMFORMAT at its boot, and AH-3 Thunderstrike formats after Start and A (`scdprobe --calls` under the
+  built-in BIOS, Sega's empty layout with a save byte in it). Under the built-in BIOS those formats are refused, so the games
+  cannot save there; what Sega's BIOS makes of the same format was not watched (open). Under Sega's BIOS a RAM with no file is
+  given Sega's empty layout (all zero, or BeamRacer's layout with no file in it), so the two directions switch with an empty
+  RAM. A save file whose layout changes on a host write keeps the file it replaces as `.bak` (`SaveLayoutGuard`).
 - The boot screen: BeamRacer's text on a plain background with two stripes; no Sega logo or other trademark art.
 - The disc identity (`CdImage.Identity`): "BRCD", the table of contents, the first 16 data sectors, CRC32s of 32 raw sectors.
+
+## Baseline triage (2026-12-22)
+
+The regression baseline `tools/NesTest/baselines/segacd-set.json` (built-in BIOS, the diff harness's scripted input: Start for six
+frames at 120, 300 and 480, then Right held from frame 600 with A for six frames every 48 frames) is the place where a Sega CD
+picture's hash is checked at frames 600, 1800 and 3000.
+
+- **Fatal Fury Special** (`crc 0c505af0`): the entry's 1800 and 3000 pictures are now identical (`66c0d61e`). Rendered with that
+  input on the built-in BIOS, both frames show the game's LEVEL SELECT menu (Beginner, Easy, Normal, Hard, Expert, MVS, Options)
+  with the cursor on Beginner, static: the script's Right and A presses do not move it. So the game is idle on its menu from
+  frame 1800 on, and the picture hash does not change. The earlier entry (1800 and 3000 different) came from an earlier build;
+  whether that difference was an animation or a defect is not established (unverified).
 
 ## Tests
 
 `NesTest segacdtest` builds a disc (a cue sheet with a mode 1 track and an audio track, BeamRacer's own 68000 programs
 assembled by `tools/NesTest/Asm68k.cs`) and checks the boot, CDCREAD / CDCTRN, the decoder's Word RAM DMA, the graphics ASIC,
 PCM, backup RAM, CD-DA, Word RAM's hand-over, states and determinism. `NesTest mediatest` checks the cue / iso / chd reader.
-The user's collection of 14 CHD discs and Sega's BIOS files (used in place, never copied) are swept by `NesTest compat <dir>
---recursive` (`--mcdbios <dir>` for the originals) into `docs/site/data/compat/segacd.json`, with the baseline
+The user's collection of 62 Sega CD discs (CHD and cue sheets) and Sega's BIOS files (used in place, never copied) are swept by `NesTest compat <dir>
+--recursive` (`--mcdbios <dir>` for the originals) into `docs/site/data/compat/segacd.json` (built-in BIOS) and
+`segacd-bios.json` (the originals), with the baseline
 `tools/NesTest/baselines/segacd-set.json`; `NesTest scdprobe <disc>` shows where one stops.

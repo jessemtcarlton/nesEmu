@@ -564,9 +564,12 @@ public sealed unsafe partial class EmulatorHost
         var c = CartCore!;
         try
         {
+            _cartLayout.Loaded(NesCore.Sync.SaveLayoutGuard.NoFile);
             if (c.HasBattery && _saveFile != null && File.Exists(_saveFile))
             {
-                c.LoadBatteryRam(File.ReadAllBytes(_saveFile));
+                var save = File.ReadAllBytes(_saveFile);
+                c.LoadBatteryRam(save);
+                if (c.System == ConsoleSystem.SegaCd) _cartLayout.Loaded((int)MegaCd.LayoutOf(save));
                 if (c is GameBoy gb)
                 {
                     long saved = gb.BatterySavedUnixTime, now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
@@ -588,7 +591,8 @@ public sealed unsafe partial class EmulatorHost
         SaveSlotBBattery();
         if (!c.HasBattery || _saveFile == null || c.GetBatteryRam() is not { } data) return;
         Directory.CreateDirectory(_saveDir);
-        NesCore.Sync.SaveSync.WriteAtomic(_saveFile, data);
+        if (c.System == ConsoleSystem.SegaCd) _cartLayout.Write(_saveFile, data, (int)MegaCd.LayoutOf(data));
+        else NesCore.Sync.SaveSync.WriteAtomic(_saveFile, data);
         _lastSaved = (byte[]?)c.BatteryRam?.Clone();
     }
 
