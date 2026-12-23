@@ -499,6 +499,11 @@ static partial class Program
         Console.WriteLine($"selftest: library {dir}: {lib.RowCount} rows shown, window + index ready in {sw.Elapsed.TotalMilliseconds:0} ms");
         Pump(200);
         shot(lib, "library");
+        // one system filter: the Systems button and its tiles, no system drop-down beside the search box
+        var systemNames = Enum.GetValues<NesCore.Systems.ConsoleSystem>().Select(s => NesCore.Systems.ConsoleSystems.Name(s)).Append("All systems").ToHashSet();
+        var systemCombos = AllControls(lib).OfType<ComboBox>().Where(c => c.Items.Cast<object>().Any(i => systemNames.Contains(c.GetItemText(i) ?? ""))).ToList();
+        if (systemCombos.Count > 0) { Console.Error.WriteLine("selftest: library: FAIL a system drop-down besides the Systems button"); return 15; }
+        Console.WriteLine($"selftest: library system filter: \"{lib.SystemsButtonText}\" (no system drop-down)");
         foreach (var q in new[] { "z", "ze", "zel", "zelda" }) { lib.SetSearch(q); Pump(40); }
         lib.SelectView("*all");
         Pump(200);
@@ -998,6 +1003,7 @@ static partial class Program
             using var bmp = new Bitmap(f.Width, f.Height, PixelFormat.Format32bppArgb);
             f.DrawToBitmap(bmp, new Rectangle(0, 0, f.Width, f.Height));
             bmp.Save(Path.Combine(outDir, name + ".png"), ImageFormat.Png);
+            AuditShot(f, name);
         }
         Shot(form, "main");
         // a drop-down menu as drawn by the theme's renderer (opened, captured, closed again)
@@ -1060,6 +1066,8 @@ static partial class Program
         if (FmTownsSelfTest(form, host, outDir, Shot) is int townsFail and > 0) return townsFail; // Program.FmTowns.cs
         if (SensorSelfTest(form, host, outDir) is int sensorFail and > 0) return sensorFail; // Program.GameBoySensors.cs
         if (CloseGameSelfTest(form, host, rom, outDir, Shot) is int closeFail and > 0) return closeFail; // Program.CloseGame.cs
+        if (UiScreensSelfTest(form, host, Shot) is int uiFail and > 0) return uiFail; // Program.Theme.cs
+        if (_auditFails > 0) { Console.Error.WriteLine($"selftest: theme audit: {_auditFails} problem(s) in the windows shot (see above)"); return 60; }
         Console.WriteLine($"selftest ok: frames={host.FramesRun} out={outDir}");
         form.Close();
         return 0;

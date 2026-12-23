@@ -114,7 +114,7 @@ public sealed partial class MainForm
         vr?.Dispose();
     }
 
-    void ShowVrSettings()
+    internal void ShowVrSettings()
     {
         using var f = new Form
         {

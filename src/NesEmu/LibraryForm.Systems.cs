@@ -7,7 +7,8 @@ namespace NesEmu;
 
 // The library's Systems view: a tile per system with games in the library folder (plugin platforms included; NesCore.Library.LibrarySystems),
 // each with its picture (NesCore.Systems.SystemIcons, no maker's logos) and the number of games. Choosing one filters the list to that
-// system. Reached from the "Systems" button at the top of the views (Ctrl+1) and where Close game lands when the library holds more
+// system: it is the library's only system filter (there is no system drop-down beside the search box), and the button at the start
+// of the views names the system shown. Reached from that button (Ctrl+1) and where Close game lands when the library holds more
 // than one system. Keyboard: arrows or Tab move between tiles, Enter or Space chooses, Esc goes back to the list.
 public sealed partial class LibraryForm
 {
@@ -27,11 +28,19 @@ public sealed partial class LibraryForm
     /// <summary>The tiles of the Systems view (selftest).</summary>
     internal IReadOnlyList<SystemTile> SystemTiles => _tiles;
 
-    /// <summary>The "Systems" button at the start of the view tabs, and the tiles for the library's games.</summary>
+    /// <summary>The mapper filter applies to NES games only: shown while the NES is the system filtered.</summary>
+    internal bool MapperShown => L.System == (int)ConsoleSystem.Nes;
+
+    /// <summary>The system button's text: the system shown (or all of them) and how many systems the library holds.</summary>
+    internal string SystemsButtonText => "▦ " + (L.System >= 0 ? ConsoleSystems.Name((ConsoleSystem)L.System) : "All systems") + "  " + _tiles.Count + " ▾";
+
+    /// <summary>The system button at the start of the view tabs, and the tiles for the library's games.</summary>
     void AddSystemsButton(List<RomEntry> all)
     {
         _tiles = LibrarySystems.Tiles(all.Select(e => e.System));
-        var b = new ToolStripButton("▦ Systems  " + _tiles.Count) { Tag = SystemsViewId, Padding = new Padding(4, 1, 4, 1), ToolTipText = "Ctrl+1: a tile per system", Checked = _systemsPanel.Visible };
+        // a remembered system the folder has no games for any more (or a plugin platform not loaded this run): show all
+        if (IndexLoaded && L.System >= 0 && _tiles.Count > 0 && !_tiles.Any(t => (int)t.System == L.System)) { L.System = -1; _mapper.Visible = false; }
+        var b = new ToolStripButton(SystemsButtonText) { Tag = SystemsViewId, Padding = new Padding(4, 1, 4, 1), ToolTipText = "Ctrl+1: choose the system (a tile per system)", Checked = _systemsPanel.Visible };
         b.Click += (_, _) => ShowSystems();
         _views.Items.Add(b);
         _views.Items.Add(new ToolStripSeparator());
@@ -78,9 +87,8 @@ public sealed partial class LibraryForm
     internal void ChooseSystem(ConsoleSystem? system)
     {
         L.System = system is { } s ? (int)s : -1;
-        _syncing = true;
-        _system.SelectedIndex = Math.Max(0, Array.FindIndex(SystemChoices, c => c.Value == L.System));
-        _syncing = false;
+        _mapper.Visible = MapperShown;
+        foreach (var b in _views.Items.OfType<ToolStripButton>()) if ((string)b.Tag! == SystemsViewId) b.Text = SystemsButtonText;
         HideSystems();
         Refilter();
     }
@@ -99,29 +107,33 @@ public sealed partial class LibraryForm
             {
                 Tag = t.System, Image = TileImage(t.System), ImageAlign = ContentAlignment.TopCenter, TextAlign = ContentAlignment.BottomCenter,
                 Text = t.Name + "\n" + t.Games + (t.Games == 1 ? " game" : " games") + FirmwareTileLine(t.System), Size = new Size(px + this.Px(64), px + this.Px(72)),
-                Margin = new Padding(this.Px(8)), FlatStyle = FlatStyle.Flat, BackColor = Theme.Night, ForeColor = Theme.Ink,
-                Font = new Font("Segoe UI", 9.5f), Padding = new Padding(this.Px(6)),
+                Margin = new Padding(this.Px(8)), Padding = new Padding(this.Px(6)),
             };
-            tile.FlatAppearance.BorderColor = Theme.Rim;
-            tile.FlatAppearance.BorderSize = 1;
-            // the focused tile in the beam colour: the keyboard's place is always visible
-            tile.GotFocus += (_, _) => { tile.FlatAppearance.BorderColor = Theme.Cyan; tile.FlatAppearance.BorderSize = 3; };
-            tile.LostFocus += (_, _) => { tile.FlatAppearance.BorderColor = Theme.Rim; tile.FlatAppearance.BorderSize = 1; };
             var sys = t.System;
             tile.Click += (_, _) => ChooseSystem(sys);
-            _systemsPanel.Controls.Add(tile);
+            AddTile(tile, (int)sys == L.System);
         }
         var all = new Button
         {
             Text = "All systems\n" + _tiles.Sum(t => t.Games) + " games", Size = new Size(px + this.Px(64), this.Px(56)), Margin = new Padding(this.Px(8)),
-            FlatStyle = FlatStyle.Flat, BackColor = Theme.Night, ForeColor = Theme.Dim, Font = new Font("Segoe UI", 9.5f), Tag = (ConsoleSystem)255,
+            Tag = (ConsoleSystem)255,
         };
-        all.FlatAppearance.BorderColor = Theme.Rim;
-        all.GotFocus += (_, _) => { all.FlatAppearance.BorderColor = Theme.Cyan; all.FlatAppearance.BorderSize = 3; };
-        all.LostFocus += (_, _) => { all.FlatAppearance.BorderColor = Theme.Rim; all.FlatAppearance.BorderSize = 1; };
         all.Click += (_, _) => ChooseSystem(null);
-        _systemsPanel.Controls.Add(all);
+        AddTile(all, L.System < 0);
         _systemsPanel.ResumeLayout();
+    }
+
+    /// <summary>
+    /// A tile, themed like every button (Theme.Controls.cs), with a thicker outline while it has the focus so the keyboard's place
+    /// shows from across the room; the system now filtered has the "on" fill.
+    /// </summary>
+    void AddTile(Button tile, bool current)
+    {
+        tile.Font = Theme.Font(FontRole.Semi, 9.5f);
+        _systemsPanel.Controls.Add(tile); // themed here (ControlAdded)
+        if (current) tile.BackColor = Theme.C(NesCore.Branding.ControlTokens.FillOn);
+        tile.GotFocus += (_, _) => tile.FlatAppearance.BorderSize = 3;
+        tile.LostFocus += (_, _) => tile.FlatAppearance.BorderSize = 1;
     }
 
     /// <summary>A system's picture at <see cref="TileScale"/> times its size, nearest neighbour (made once per window).</summary>

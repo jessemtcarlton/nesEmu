@@ -163,6 +163,8 @@ static partial class Program
             l.ChooseSystem(l.SystemTiles.Count > 1 ? l.SystemTiles[1].System : null);
             Pump(100);
             Check(!l.SystemsShown && l.RowCount == 1, $"a tile filters the list to its system ({l.RowCount} rows)");
+            Check(l.SystemsButtonText.Contains(NesCore.Systems.ConsoleSystems.Name(l.SystemTiles[1].System), StringComparison.Ordinal) && !l.MapperShown,
+                $"the Systems button names the system shown and the mapper filter is hidden for it: \"{l.SystemsButtonText}\"");
             // the BIOS / firmware section: the scan found the file, it is no game, and it shows only for its system
             t.Restart();
             while (!l.FirmwareScanned && t.Elapsed.TotalSeconds < 20) Pump(20);
@@ -174,6 +176,7 @@ static partial class Program
             shot(l, "library-firmware");
             l.ChooseSystem(ConsoleSystem.Nes);
             Pump(100);
+            Check(l.MapperShown && l.SystemsButtonText.Contains("NES", StringComparison.Ordinal), "the mapper filter shows for NES games: " + l.SystemsButtonText);
             Check(l.FirmwareLines.Count == 0, "no BIOS / firmware section for a system without firmware found");
             Check(!MainForm.LibraryChoiceEnabled("gba") && form.LibraryChoiceCount >= 5, $"From library in each BIOS menu ({form.LibraryChoiceCount}), greyed out without the platform's firmware");
             l.ChooseSystem(null);

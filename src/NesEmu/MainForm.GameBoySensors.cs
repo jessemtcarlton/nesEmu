@@ -166,7 +166,7 @@ public sealed partial class MainForm
     }
 
     /// <summary>The tilt controls dialog: four keys, the stick, the mouse key and how far a full tilt goes.</summary>
-    void ShowTiltControls()
+    internal void ShowTiltControls()
     {
         using var f = new Form
         {

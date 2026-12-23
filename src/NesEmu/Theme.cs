@@ -120,6 +120,10 @@ static partial class Theme
         if (f.IsHandleCreated) DarkTitleBar(f.Handle);
         f.HandleCreated += (_, _) => DarkTitleBar(f.Handle);
         Walk(f);
+        // labels onto their controls' centre lines once the controls have their final (DPI-scaled) sizes (Theme.Controls.cs)
+        f.Load += (_, _) => AlignRows(f);
+        f.DpiChanged += (_, _) => f.BeginInvoke(() => { if (!f.IsDisposed) AlignRows(f); });
+        f.Shown += (_, _) => ShownHook?.Invoke(f);
     }
 
     /// <summary>Themes one control and its children (and children added later).</summary>
@@ -131,7 +135,19 @@ static partial class Theme
         root.ControlAdded += OnControlAdded;
     }
 
-    static void OnControlAdded(object? sender, ControlEventArgs e) { if (e.Control != null) Walk(e.Control); }
+    static void OnControlAdded(object? sender, ControlEventArgs e)
+    {
+        if (e.Control == null) return;
+        Walk(e.Control);
+        // added to a window already on screen (a page built on demand): align its rows too
+        if (sender is Control parent && parent.FindForm() is { IsHandleCreated: true, Visible: true } f && !_alignPending.Contains(f))
+        {
+            _alignPending.Add(f);
+            f.BeginInvoke(() => { _alignPending.Remove(f); if (!f.IsDisposed) AlignRows(f); });
+        }
+    }
+
+    static readonly HashSet<Form> _alignPending = new();
 
     /// <summary>Text colours the forms set for meaning, mapped to the theme: red-ish = warning amber, green = success.</summary>
     public static Color MapText(Color c)
@@ -148,6 +164,9 @@ static partial class Theme
     {
         // only the standard controls: custom-drawn ones (game picture, hex view, piano roll, editors) draw themselves
         if (c is Form || c.GetType().Namespace != "System.Windows.Forms") return;
+        if (_themed.TryGetValue(c, out _)) return; // once per control: the walk runs again when it moves to another parent
+        _themed.Add(c, Themed);
+        UnifyFont(c);
         switch (c)
         {
             case MenuStrip or StatusStrip or ToolStrip:
@@ -165,17 +184,32 @@ static partial class Theme
                 b.BackColor = Raised;
                 b.ForeColor = Ink;
                 b.UseVisualStyleBackColor = false;
+                AttachButton(b); // focus and disabled outlines (Theme.Controls.cs)
                 break;
-            case TextBoxBase or ListBox or NumericUpDown or DomainUpDown:
+            case TextBoxBase or ListBox:
                 c.BackColor = Raised;
                 c.ForeColor = Ink;
-                if (c is TextBox tb) tb.BorderStyle = BorderStyle.FixedSingle;
+                switch (c)
+                {
+                    case TextBox tb: tb.BorderStyle = BorderStyle.FixedSingle; break;
+                    case RichTextBox rtb when rtb.BorderStyle != BorderStyle.None: rtb.BorderStyle = BorderStyle.FixedSingle; break;
+                    case ListBox lb when lb.BorderStyle != BorderStyle.None: lb.BorderStyle = BorderStyle.FixedSingle; break;
+                }
                 DarkControlTheme(c, "DarkMode_Explorer"); // dark scroll bars
+                if (c is not (TextBoxBase { BorderStyle: BorderStyle.None } or ListBox { BorderStyle: BorderStyle.None }) && c.Parent is not UpDownBase)
+                    EdgePainter.Attach(c);
+                break;
+            case UpDownBase ud:
+                ud.BackColor = Raised;
+                ud.ForeColor = Ink;
+                DarkControlTheme(c, "DarkMode_Explorer");
+                AttachUpDown(ud);
                 break;
             case ComboBox cb:
                 cb.BackColor = Raised;
                 cb.ForeColor = Ink;
-                DarkControlTheme(c, "DarkMode_CFD"); // dark edit box and drop-down button
+                DarkControlTheme(c, "DarkMode_CFD"); // the open list's dark scroll bar; the control itself is drawn by AttachCombo
+                AttachCombo(cb);
                 break;
             case ListView lv:
                 lv.BackColor = Void;
@@ -223,15 +257,18 @@ static partial class Theme
             case ButtonBase { } bb when bb is CheckBox { Appearance: Appearance.Button } or RadioButton { Appearance: Appearance.Button }:
                 // a toggle button: themed like a button, cyan-tinted while on
                 bb.FlatStyle = FlatStyle.Flat;
-                bb.FlatAppearance.BorderColor = Rim;
-                bb.FlatAppearance.CheckedBackColor = C(Brand.Mix(Brand.Raised, Brand.Cyan, 0.35f));
+                bb.FlatAppearance.BorderColor = Edge;
+                bb.FlatAppearance.CheckedBackColor = C(NesCore.Branding.ControlTokens.FillOn);
                 bb.FlatAppearance.MouseOverBackColor = Hover;
+                bb.FlatAppearance.MouseDownBackColor = Rim;
                 bb.BackColor = Raised;
                 bb.ForeColor = Ink;
+                AttachButton(bb);
                 break;
             case CheckBox or RadioButton:
                 c.ForeColor = MapText(c.ForeColor);
                 c.BackColor = Color.Transparent;
+                AttachCheck((ButtonBase)c); // the theme's box and tick (Theme.Controls.cs)
                 break;
             case GroupBox gb:
                 gb.ForeColor = Dim;
@@ -251,6 +288,7 @@ static partial class Theme
                     || c.BackColor == Color.Transparent || c is TabPage or TrackBar)
                     c.BackColor = c is PictureBox ? c.BackColor : Night;
                 c.ForeColor = Ink;
+                if (c is TrackBar track) AttachTrackBar(track);
                 break;
             case TabControl tc when tc.DrawMode == TabDrawMode.Normal:
                 // tabs drawn as the theme's section tabs: Dim names, the open one in Ink on Raised with a cyan underline;
@@ -376,12 +414,26 @@ static partial class Theme
             if (m.Msg is not (WmPaint or WmPrint or WmPrintClient) || _tc.TabCount == 0 || _tc.Alignment != TabAlignment.Top) return;
             // on screen: the control's own surface; printed (DrawToBitmap, PrintWindow): the device context the caller passed
             using var g = m.Msg == WmPaint ? _tc.CreateGraphics() : Graphics.FromHdc(m.WParam);
-            var last = _tc.GetTabRect(_tc.TabCount - 1);
             int stripBottom = _tc.DisplayRectangle.Top;
             using var night = new SolidBrush(Night);
-            // right of the last tab, and the band between the tabs and the page (the page border Windows draws light)
-            g.FillRectangle(night, last.Right, 0, Math.Max(0, _tc.Width - last.Right), stripBottom);
-            g.FillRectangle(night, 0, last.Bottom, _tc.Width, Math.Max(0, stripBottom - last.Bottom));
+            // the whole strip, then every tab again: Windows draws light 3-D edges around the tabs (and the open one larger)
+            // that the owner-drawn insides don't cover, so the tabs looked unlike every other tab strip in the app
+            g.FillRectangle(night, 0, 0, _tc.Width, stripBottom);
+            for (int i = 0; i < _tc.TabCount; i++)
+            {
+                var r = _tc.GetTabRect(i);
+                bool on = i == _tc.SelectedIndex;
+                if (on) r = Rectangle.FromLTRB(r.Left, Math.Max(0, r.Top - 2), r.Right, stripBottom);
+                using (var b = new SolidBrush(on ? Raised : Night)) g.FillRectangle(b, r);
+                if (on)
+                {
+                    using var cyan = new SolidBrush(Cyan);
+                    int h = Math.Max(2, _tc.LogicalToDeviceUnits(2));
+                    g.FillRectangle(cyan, r.Left, r.Bottom - h, r.Width, h);
+                }
+                TextRenderer.DrawText(g, _tc.TabPages[i].Text, _tc.Font, r, on ? Ink : Dim,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
+            }
             var page = _tc.DisplayRectangle;
             using var rim = new Pen(Rim);
             g.DrawRectangle(rim, page.Left - 1, page.Top - 1, page.Width + 1, page.Height + 1);

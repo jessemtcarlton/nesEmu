@@ -17,10 +17,11 @@ public sealed partial class LibraryForm : Form
     readonly Settings _settings;
     LibrarySettings L => _settings.Library;
 
-    readonly TextBox _search = new() { PlaceholderText = "Search titles  (Ctrl+F)", Width = 340, Font = new Font("Segoe UI", 11f), Margin = new Padding(0, 0, 10, 0) };
-    readonly ComboBox _system = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 130, Margin = new Padding(0, 4, 8, 0) };
-    readonly ComboBox _region = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 120, Margin = new Padding(0, 4, 8, 0) };
-    readonly ComboBox _mapper = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 170, Margin = new Padding(0, 4, 8, 0) };
+    // one row: search, then the filters the system buttons don't cover (region; mapper for NES games). The system is chosen
+    // with the Systems button and its tiles only (LibraryForm.Systems.cs): a second system drop-down here said the same thing twice.
+    readonly TextBox _search = new() { PlaceholderText = "Search titles  (Ctrl+F)", Width = 340, Margin = new Padding(0, 0, 8, 0) };
+    readonly ComboBox _region = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 120, Margin = new Padding(0, 0, 8, 0) };
+    readonly ComboBox _mapper = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 170, Margin = new Padding(0, 0, 8, 0) };
     readonly ToolStrip _views = new() { GripStyle = ToolStripGripStyle.Hidden, Padding = new Padding(6, 2, 6, 2), RenderMode = ToolStripRenderMode.System, Dock = DockStyle.Top, LayoutStyle = ToolStripLayoutStyle.Flow, AutoSize = true };
     readonly ListView _list = new()
     {
@@ -43,24 +44,6 @@ public sealed partial class LibraryForm : Form
     };
     static readonly string[] Headers = { "★", "Title", "Version / tags", "System", "Category", "Region", "✓", "Mapper", "Last played" };
     static readonly LibrarySort?[] HeaderSort = { null, LibrarySort.Title, LibrarySort.Title, null, null, LibrarySort.Region, null, LibrarySort.Mapper, LibrarySort.LastPlayed };
-    /// <summary>The system filter's choices: all, then each console (ConsoleSystem values), then the plugin platforms (by their
-    /// values this run: L.System of a plugin platform is not kept across a change of plugins, it falls back to "All systems").</summary>
-    static readonly (int Value, string Label)[] BuiltInChoices =
-    {
-        (-1, "All systems"), ((int)ConsoleSystem.Nes, "NES"), ((int)ConsoleSystem.GameBoy, "Game Boy"), ((int)ConsoleSystem.GameBoyColor, "Game Boy Color"),
-        ((int)ConsoleSystem.SuperNes, "Super NES"), ((int)ConsoleSystem.GameBoyAdvance, "Game Boy Advance"),
-        ((int)ConsoleSystem.Sg1000, "SG-1000"), ((int)ConsoleSystem.MasterSystem, "Master System"), ((int)ConsoleSystem.GameGear, "Game Gear"),
-        ((int)ConsoleSystem.VirtualBoy, "Virtual Boy"), ((int)ConsoleSystem.PokemonMini, "Pokémon Mini"),
-        ((int)ConsoleSystem.GameAndWatch, "Game & Watch"),
-        ((int)ConsoleSystem.MegaDrive, "Mega Drive / Genesis"),
-        ((int)ConsoleSystem.Sega32X, "32X"),
-        ((int)ConsoleSystem.SegaCd, "Sega CD / Mega-CD"),
-        ((int)ConsoleSystem.PcEngine, "PC Engine / TurboGrafx-16"),
-        ((int)ConsoleSystem.SuperGrafx, "SuperGrafx"),
-        ((int)ConsoleSystem.Vic20, "VIC-20"), ((int)ConsoleSystem.Commodore64, "Commodore 64"),
-        ((int)ConsoleSystem.Msx, "MSX"), ((int)ConsoleSystem.Msx2, "MSX2"), ((int)ConsoleSystem.FmTowns, "FM Towns"), ((int)ConsoleSystem.Atari8Bit, "Atari 8-bit"),
-    };
-    static readonly (int Value, string Label)[] SystemChoices = [.. BuiltInChoices, .. Platforms.Plugins.Select(p => ((int)p.System, p.Name))];
 
     RomIndex? _index;
     List<RomEntry> _rows = new();
@@ -134,7 +117,6 @@ public sealed partial class LibraryForm : Form
         Controls.Add(_views);
         var bar = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Padding = new Padding(8, 7, 8, 4), WrapContents = false };
         bar.Controls.Add(_search);
-        bar.Controls.Add(_system);
         bar.Controls.Add(_region);
         bar.Controls.Add(_mapper);
         Controls.Add(bar);
@@ -146,9 +128,7 @@ public sealed partial class LibraryForm : Form
         Controls.Add(strip);
         BuildFolderMenu();
 
-        foreach (var (_, label) in SystemChoices) _system.Items.Add(label);
-        _system.SelectedIndex = Math.Max(0, Array.FindIndex(SystemChoices, c => c.Value == L.System));
-        _system.SelectedIndexChanged += (_, _) => { if (!_syncing) { L.System = SystemChoices[Math.Max(0, _system.SelectedIndex)].Value; Refilter(); } };
+        _mapper.Visible = MapperShown;
         foreach (var r in RegionChoices) _region.Items.Add(RomIndex.RegionLabel(r));
         _region.SelectedIndex = Math.Max(0, Array.IndexOf(RegionChoices, (RegionGroup)L.Region));
         _region.SelectedIndexChanged += (_, _) => { if (!_syncing) { L.Region = (int)RegionChoices[Math.Max(0, _region.SelectedIndex)]; Refilter(); } };
@@ -470,7 +450,7 @@ public sealed partial class LibraryForm : Form
                 FavouritesOnly = L.View == "*fav",
                 PlayedOnly = L.View == "*recent",
                 Regions = (RegionGroup)L.Region,
-                Mapper = L.Mapper >= 0 ? L.Mapper : null,
+                Mapper = MapperShown && L.Mapper >= 0 ? L.Mapper : null, // kept while another system is shown, applied with NES again
                 System = L.System >= 0 ? (ConsoleSystem)L.System : null,
                 Sort = L.View == "*recent" ? LibrarySort.LastPlayed : (LibrarySort)L.Sort,
                 Descending = L.View != "*recent" && L.Descending,
@@ -495,7 +475,7 @@ public sealed partial class LibraryForm : Form
     {
         if (_index == null) return;
         string src = _index.FromIndex ? "index.csv" : "folder scan";
-        string filt = (L.System >= 0 ? " · " + ConsoleSystems.Name((ConsoleSystem)L.System) : "") + (L.Region != 0 ? " · " + RomIndex.RegionLabel((RegionGroup)L.Region) : "") + (L.Mapper >= 0 ? " · mapper " + L.Mapper : "");
+        string filt = (L.System >= 0 ? " · " + ConsoleSystems.Name((ConsoleSystem)L.System) : "") + (L.Region != 0 ? " · " + RomIndex.RegionLabel((RegionGroup)L.Region) : "") + (MapperShown && L.Mapper >= 0 ? " · mapper " + L.Mapper : "");
         _status.Text = $"{_rows.Count} shown{filt}   ·   {_index.Entries.Count} in library ({src}, " +
                        (_scanStatus.Length > 0 ? _scanStatus + ")" : $"loaded in {_index.LoadMs:0} ms)") +
                        (_patched.Count > 0 ? $" + {_patched.Count} patched" : "") + $"   ·   {State.Favourites.Count + _settings.PatchedGames.Count(g => g.Favourite)} favourites";

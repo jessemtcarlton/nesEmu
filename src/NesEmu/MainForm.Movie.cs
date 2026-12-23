@@ -145,7 +145,7 @@ public sealed partial class MainForm
         return m;
     }
 
-    void ShowNetplayDialog(bool host)
+    internal void ShowNetplayDialog(bool host)
     {
         if (host && !Host.IsLoaded) { MessageBox.Show(this, "Load a ROM first.", "BeamRacer"); return; }
         bool canSend = host && _settings.NetplayRomSending && !Host.EphemeralGame;
