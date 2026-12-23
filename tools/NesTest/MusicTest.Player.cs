@@ -241,6 +241,29 @@ static partial class MusicTest
         Check("the next track of the same file opens nothing: no path to prefetch, the engine is kept", noNext && same.Index == 1 && sameOpens == 1,
             $"(next path null {noNext}, index {same.Index}, opened {sameOpens} times)");
 
+        // a music state (MusicConsole.LoadState) of a track whose file is not open is refused, with no file read under the lock; the state
+        // of the open track restores its position (the seek is planned, not read here)
+        string list2 = WriteFile("states.m3u", System.Text.Encoding.UTF8.GetBytes($"{Path.GetFileName(nsf)}::NSF,1\n{Path.GetFileName(nsf2)}::NSF,1\n"));
+        var console = new MusicCore.MusicConsole();
+        console.Load(list2);
+        console.Player.Start(0);
+        byte[] State(int index, int track, int ms)
+        {
+            var b = new byte[16];
+            "BRMU"u8.CopyTo(b);
+            System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(b.AsSpan(4), index);
+            System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(b.AsSpan(8), track);
+            System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(b.AsSpan(12), ms);
+            return b;
+        }
+        string refusal = "";
+        try { console.LoadState(State(1, console.Player.Entries[1].Track, 2000)); }
+        catch (InvalidDataException e) { refusal = e.Message; }
+        Check("a state of a track whose file is not open is refused (opened off the lock first)", refusal.Contains("not open yet", StringComparison.Ordinal) && console.Player.Index == 0,
+            $"(message \"{refusal}\", index {console.Player.Index})");
+        console.LoadState(State(0, console.Player.Entries[0].Track, 2000));
+        Check("a state of the open track restores its position", Math.Abs(console.Player.ElapsedMs - 2000) < 1 && console.Player.Index == 0, $"(elapsed {console.Player.ElapsedMs:0} ms)");
+
         SnapshotStress(nsf);
     }
 
