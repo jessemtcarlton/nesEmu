@@ -262,6 +262,9 @@ adb logcat -d -s BeamRacerMenu > menu.txt
 NesTest menuaudit menu.txt -v
 ```
 
+`-S` is needed for a cold start: it stops a running app first, so the intent starts a new one. Without it, a running app takes the
+intent in its new-intent handler, and the dump runs there too, once a game is loaded.
+
 `menuaudit` fails when a running system's menu shows a section or row that names another system only. Several dumps can be
 put in one file; it lists each system's sections with `-v`. (The activity's name comes from `adb shell cmd package
 resolve-activity --brief io.github.jessemtcarlton.beamracer`.) On the branch that added it, 25 games of 22 systems on the

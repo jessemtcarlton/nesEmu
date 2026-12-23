@@ -99,8 +99,10 @@ static partial class FrontendTest
         var st = new AnaglyphGameState();
         st.Loaded(0x8B9D3E9C);
         Check("anaglyph state: the US Rad Racer is a listed Detect game", st.Game is { Mode: AnaglyphGameMode.Detect } && st.Detecting(AnaglyphMode.Auto));
-        for (int i = 0; i < 60; i++) st.Feed(true, true);
+        int switchedOn = 0;
+        for (int i = 0; i < 60; i++) if (st.Feed(true, true)) switchedOn++;
         Check("anaglyph state: the detector is on, the picture seen and the Cardboard view splits it", st.Active && st.Seen(AnaglyphMode.Auto) && st.Shown(AnaglyphMode.Auto));
+        Check("anaglyph state: over 60 red / blue pictures Feed reports the switch-on once", switchedOn == 1, $"{switchedOn} times");
         st.Loaded(0x12345678);
         Check("anaglyph state: a new game's load clears the detector that was on", !st.Active && st.Game == null);
         Check("anaglyph state: an unlisted game shows no 3-D picture, button or hint under Auto",
@@ -114,6 +116,7 @@ static partial class FrontendTest
         st.Loaded(0x654F4E90);
         Check("anaglyph state: the European Rad Racer is a listed Detect game", st.Game is { Mode: AnaglyphGameMode.Detect });
         st.Loaded(0xE6A477B2);
+        Check("anaglyph state: a listed Split game is not shown by Auto before its first picture is fed (the start over)", !st.Shown(AnaglyphMode.Auto));
         st.Feed(false, false);
         Check("anaglyph state: a listed Split game is shown by Auto without a detector", st.Shown(AnaglyphMode.Auto) && !st.Seen(AnaglyphMode.Auto));
         st.Loaded(null); // a disc, an NSF: no entry
@@ -124,12 +127,18 @@ static partial class FrontendTest
     /// <summary>anaglyphprobe: see the class summary.</summary>
     public static int AnaglyphProbe(string[] a)
     {
-        if (a.Length < 2) { Console.WriteLine("usage: anaglyphprobe <nes rom> [--out dir] [--select f,f,...] [--frames N] [--trace from,to]"); return 2; }
+        if (a.Length < 2) { Console.WriteLine("usage: anaglyphprobe <nes rom> [--out dir] [--select f,f,...] [--frames N] [--trace from,to] [--every N [--phase P]]"); return 2; }
         string rom = a[1];
         int oi = Array.IndexOf(a, "--out"), si = Array.IndexOf(a, "--select"), fi = Array.IndexOf(a, "--frames");
         string? outDir = oi >= 0 && oi + 1 < a.Length ? a[oi + 1] : null;
         var selects = si >= 0 && si + 1 < a.Length ? a[si + 1].Split(',').Select(int.Parse).ToHashSet() : [];
         int frames = fi >= 0 && fi + 1 < a.Length ? int.Parse(a[fi + 1], System.Globalization.CultureInfo.InvariantCulture) : 60 * 90;
+        // --every N --phase P: the detector is fed only every Nth frame (frames f with f % N == P), as the Android host does
+        // when it presents fewer frames than it emulates (frame skip, speeds above 100%)
+        int ei = Array.IndexOf(a, "--every"), pi = Array.IndexOf(a, "--phase");
+        int every = ei >= 0 && ei + 1 < a.Length ? int.Parse(a[ei + 1], System.Globalization.CultureInfo.InvariantCulture) : 1;
+        int phase = pi >= 0 && pi + 1 < a.Length ? int.Parse(a[pi + 1], System.Globalization.CultureInfo.InvariantCulture) : 0;
+        if (every < 1 || phase < 0 || phase >= every) { Console.WriteLine("anaglyphprobe: --every N needs N >= 1 and 0 <= --phase < N"); return 2; }
         // --trace a,b: every frame from a to b printed (and saved with --out), to see a game's 3-D mode frame by frame
         int ti = Array.IndexOf(a, "--trace");
         var trace = ti >= 0 && ti + 1 < a.Length ? a[ti + 1].Split(',').Select(int.Parse).ToArray() : [-1, -1];
@@ -139,6 +148,7 @@ static partial class FrontendTest
         nes.LoadCartridge(cart);
         var game = AnaglyphGames.Find(cart.Crc); // the Auto list: only these games' pictures are split by Auto
         Console.WriteLine($"{Path.GetFileName(rom)}: crc {cart.Crc:X8}, Auto list: {(game == null ? "not listed" : game.Title + " (" + game.Mode + ")")}");
+        Console.WriteLine($"every {every}, phase {phase}");
         var det = new AnaglyphDetector();
         int looked = 0, active = 0, split = 0;
         for (int f = 0; f < frames; f++)
@@ -147,7 +157,8 @@ static partial class FrontendTest
             nes.RunFrame();
             var px = nes.Ppu.FrameBuffer;
             bool looks = Anaglyph.Looks(px, 256, 240);
-            bool on = det.Feed(px, 256, 240);
+            bool fed = f % every == phase;
+            bool on = fed ? det.Feed(looks) : det.Active;
             bool auto = AnaglyphGames.AutoSplits(game, on);
             if (looks) looked++;
             if (on) active++;
@@ -157,7 +168,7 @@ static partial class FrontendTest
             if (f % 60 == 59 || traced)
             {
                 var (rd, bl, ot, tot) = Anaglyph.Census(px, 256, 240);
-                Console.WriteLine($"frame {f + 1,5}: red {rd * 100.0 / tot,5:0.0}%  blue {bl * 100.0 / tot,5:0.0}%  other {ot * 100.0 / tot,5:0.0}%  looks {(looks ? "yes" : "no ")}  detector {(on ? "ON" : "off")}  auto {(auto ? "SPLIT" : "off")}");
+                Console.WriteLine($"frame {f + 1,5}: red {rd * 100.0 / tot,5:0.0}%  blue {bl * 100.0 / tot,5:0.0}%  other {ot * 100.0 / tot,5:0.0}%  looks {(looks ? "yes" : "no ")}  fed {(fed ? "yes" : "no ")}  detector {(on ? "ON" : "off")}  auto {(auto ? "SPLIT" : "off")}");
             }
             if (outDir != null && f % 600 == 599) PngWriter.Save(Path.Combine(outDir, $"f{f + 1:D5}.png"), px, 256, 240);
         }

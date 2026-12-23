@@ -101,7 +101,7 @@ public partial class MainActivity
                 catch (Exception ex) { Toast.MakeText(this, "The save was not copied: " + ex.Message, ToastLength.Long)!.Show(); }
             })!
             .SetNegativeButton("Don't copy", (_, _) => { })!.Create()!;
-        dlg.DismissEvent += (_, _) => { _saveCopyDialog = null; GameDialogClosed(); }; // MainActivity.AutoStates.cs
+        dlg.DismissEvent += (_, _) => { if (_saveCopyDialog != dlg) return; _saveCopyDialog = null; GameDialogClosed(); }; // MainActivity.AutoStates.cs, a replaced dialog's late close ignored
         _saveCopyDialog = dlg;
         dlg.Show();
         return true;

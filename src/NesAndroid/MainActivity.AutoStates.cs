@@ -105,7 +105,15 @@ public partial class MainActivity
             .SetPositiveButton("Resume", (_, _) => LoadAutoState(0))!
             .SetNegativeButton("Start over", (_, _) => { })!
             .Create()!;
-        dlg.DismissEvent += (_, _) => { _resumeDialog = null; if (!IsFinishing) ApplyMenuPause(); GameDialogClosed(); };
+        // A dialog replaced by a newer offer closes late (Dismiss posts its close): only its own close counts, or it would clear the
+        // new dialog and open a waiting Cardboard entry over it.
+        dlg.DismissEvent += (_, _) =>
+        {
+            if (_resumeDialog != dlg) return;
+            _resumeDialog = null;
+            if (!IsFinishing) ApplyMenuPause();
+            GameDialogClosed();
+        };
         _resumeDialog = dlg;
         dlg.Show();
         UiUtil.StyleDialog(this, dlg);

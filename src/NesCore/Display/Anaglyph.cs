@@ -13,7 +13,8 @@ public enum AnaglyphMode
 
 /// <summary>
 /// Red / blue 3-D pictures. Some games draw their own 3-D mode for paper glasses: the left eye's picture in red, the right eye's
-/// in blue (or cyan), both in the one frame (the US Rad Racer's and The 3-D Battles of WorldRunner's 3-D modes). The
+/// in blue (or cyan), both in one frame (The 3-D Battles of WorldRunner's 3-D mode), or on alternate frames (Rad Racer's: a red frame, then a blue or
+/// green one, every frame). The
 /// glasses' red filter passes the red picture to the left eye and the blue one the rest to the right eye. <see cref="Split"/>
 /// does the same for a two-eye view: the left eye gets the red channel, the right eye the stronger of green and blue, each as
 /// grey. Parts drawn in neither colour (white, grey, purple) reach both eyes, as through the glasses.
