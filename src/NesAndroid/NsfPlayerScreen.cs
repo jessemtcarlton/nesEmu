@@ -91,8 +91,7 @@ public sealed class NsfPlayerScreen : LinearLayout
         var transport = new LinearLayout(c) { Orientation = Orientation.Horizontal };
         Button Btn(string text, Action a, float weight)
         {
-            var b = new Button(c) { Text = text, Focusable = true };
-            b.SetAllCaps(false);
+            var b = UiUtil.StyleBtn(c, new Button(c) { Text = text, Focusable = true });
             b.Click += (_, _) => a();
             transport.AddView(b, new LayoutParams(0, ViewGroup.LayoutParams.WrapContent, weight));
             return b;
@@ -104,7 +103,7 @@ public sealed class NsfPlayerScreen : LinearLayout
         AddView(transport, new LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent) { TopMargin = P(4) });
 
         var extra = new LinearLayout(c) { Orientation = Orientation.Horizontal };
-        _repeat = new Button(c); _repeat.SetAllCaps(false);
+        _repeat = UiUtil.StyleBtn(c, new Button(c));
         _repeat.Click += (_, _) =>
         {
             var r = (NsfRepeat)(((int)_host.NsfRepeatMode + 1) % 3);
@@ -112,9 +111,9 @@ public sealed class NsfPlayerScreen : LinearLayout
             RepeatChanged?.Invoke(r);
             _repeat.Text = RepeatNames[(int)r];
         };
-        _export = new Button(c) { Text = "Export WAV…" }; _export.SetAllCaps(false);
+        _export = UiUtil.StyleBtn(c, new Button(c) { Text = "Export WAV…" });
         _export.Click += (_, _) => ExportRequested?.Invoke();
-        _ab = new Button(c) { Text = "A–B" }; _ab.SetAllCaps(false);
+        _ab = UiUtil.StyleBtn(c, new Button(c) { Text = "A–B" });
         _ab.Click += (_, _) =>
         {
             _host.NsfDoQuiet(p =>
@@ -125,7 +124,7 @@ public sealed class NsfPlayerScreen : LinearLayout
             });
             Refresh();
         };
-        _exportClip = new Button(c) { Text = "Export clip…", Enabled = false }; _exportClip.SetAllCaps(false);
+        _exportClip = UiUtil.StyleBtn(c, new Button(c) { Text = "Export clip…", Enabled = false });
         _exportClip.Click += (_, _) => { if (_host.Nsf is { Looping: true } lp) ExportClipRequested?.Invoke(lp.LoopA!.Value, lp.LoopB!.Value); };
         extra.AddView(_repeat, new LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1f));
         extra.AddView(_ab, new LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 0.8f));
@@ -177,6 +176,7 @@ public sealed class NsfPlayerScreen : LinearLayout
     void AddSwitch(string name, int apuBit, NsfChips chip)
     {
         var box = new CheckBox(Context) { Text = name, Checked = true };
+        UiUtil.StyleCheck(Context, box); // the control tokens (NesCore.Branding.ControlTokens)
         box.SetTextColor(Color.White);
         box.CheckedChange += (_, _) =>
         {

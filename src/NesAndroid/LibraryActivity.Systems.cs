@@ -7,8 +7,9 @@ namespace NesAndroid;
 
 // The library's Systems view, as in the desktop app (LibraryForm.Systems.cs): a tile per system with games in the library folders
 // (plugin platforms included; NesCore.Library.LibrarySystems), each with its picture (NesCore.Systems.SystemIcons, no maker's
-// logos) and the number of games. A tile filters the shelf to its system. Opened by the "Systems" button at the top and by Close
-// game (ExtraSystems) when the library holds more than one system. On a TV every tile takes the focus ring; Back returns to the shelf.
+// logos) and the number of games. A tile filters the shelf to its system. It is where Close game lands (ExtraSystems) when the
+// library holds more than one system: "pick a system". The library's filter is the row of system chips (LibraryActivity.cs), so
+// there is no Systems button in the bar. On a TV every tile takes the focus ring; Back returns to the shelf.
 public partial class LibraryActivity
 {
     /// <summary>Intent extra: open on the Systems view when the library holds games of more than one system (Close game).</summary>
@@ -16,7 +17,6 @@ public partial class LibraryActivity
 
     ScrollView _systemsView = null!;
     GridLayout _systemsGrid = null!;
-    Button _systemsBtn = null!;
     bool _systemsPending;
     readonly Dictionary<ConsoleSystem, Bitmap> _systemBitmaps = new();
 
@@ -44,11 +44,10 @@ public partial class LibraryActivity
 
     SystemEntry SystemEntryOf(LibEntry e) => new(SystemOf(e), IsFirmware(e));
 
-    /// <summary>After the folders' games changed: the button's count, and the view opened for Close game once two systems are known.</summary>
-    void UpdateSystemsButton()
+    /// <summary>After the folders' games changed: the view opened for Close game once two systems are known, or its tiles updated.</summary>
+    void UpdateSystemsView()
     {
         var tiles = SystemTiles();
-        _systemsBtn.Text = "Systems " + tiles.Count;
         if (_systemsPending && LibrarySystems.OpenSystemsAfterClose(tiles)) { _systemsPending = false; ShowSystems(); }
         else if (_systemsView.Visibility == ViewStates.Visible) BuildSystemTiles(tiles, false);
     }

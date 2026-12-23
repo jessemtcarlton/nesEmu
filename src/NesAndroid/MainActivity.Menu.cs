@@ -740,6 +740,7 @@ public partial class MainActivity
         sw.Background = ChipBg(UiUtil.Bg, transparent: true);
         sw.SetPadding(_mp8, _mp8, _mp8, _mp8);
         sw.SwitchPadding = _mp8 * 2;
+        sw.SetMinHeight(UiUtil.Target(this)); sw.SetMinimumHeight(UiUtil.Target(this)); // a 48 dp touch target
         sw.Click += (_, _) => { set(sw.Checked); RefreshPanel(); };
         _panelRefresh.Add(() => { bool v = get(); if (sw.Checked != v) sw.Checked = v; });
         BindEnabled(sw, enabled);
@@ -753,14 +754,15 @@ public partial class MainActivity
         var l = UiUtil.Label(this, 14);
         l.Text = label;
         var sp = new Spinner(this, SpinnerMode.Dropdown) { Adapter = new DropAdapter(this, names), Focusable = true };
+        UiUtil.StyleSpinner(this, sp); // the control tokens (NesCore.Branding.ControlTokens)
         sp.Background = ChipBg(UiUtil.Panel);
         sp.SetPopupBackgroundDrawable(UiUtil.Card(this));
         sp.SetPadding(_mp8, _mp4, _mp8, _mp4);
         sp.ItemSelected += (_, e) => { if (e.Position != get()) { set(e.Position); RefreshPanel(); } };
         _panelRefresh.Add(() => { int v = get(); if (v >= 0 && v < names.Length && sp.SelectedItemPosition != v) sp.SetSelection(v, false); });
         BindEnabled(sp, enabled);
-        row.AddView(l, new LinearLayout.LayoutParams(0, -2, 1f));
-        row.AddView(sp, new LinearLayout.LayoutParams(0, -2, 2f));
+        row.AddView(l, new LinearLayout.LayoutParams(0, -2, 1f) { Gravity = GravityFlags.CenterVertical, RightMargin = UiUtil.Px(this, NesCore.Branding.ControlTokens.AndroidGap) });
+        row.AddView(sp, new LinearLayout.LayoutParams(0, -2, 2f) { Gravity = GravityFlags.CenterVertical });
         AddPanelView(row, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _mp8 });
     }
 

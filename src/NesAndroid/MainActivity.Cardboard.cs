@@ -292,6 +292,7 @@ public partial class MainActivity
             var l = new TextView(this) { Text = label };
             row.AddView(l, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1));
             var e = new EditText(this) { Text = value.ToString(format, CultureInfo.InvariantCulture), InputType = Android.Text.InputTypes.ClassNumber | Android.Text.InputTypes.NumberFlagDecimal | Android.Text.InputTypes.NumberFlagSigned };
+            UiUtil.StyleInput(this, e); // the control tokens (NesCore.Branding.ControlTokens)
             row.AddView(e, new LinearLayout.LayoutParams((int)(110 * d), ViewGroup.LayoutParams.WrapContent));
             list.AddView(row);
             return e;
@@ -303,6 +304,7 @@ public partial class MainActivity
         var k2 = Field("Lens distortion k2", p.K2, "0.000");
         var size = Field("Picture size (%)", Store.GetInt(PrefCardboardSize, 40) * 2.5, "0");
         var align = new Spinner(this);
+        UiUtil.StyleSpinner(this, align); // the control tokens (NesCore.Branding.ControlTokens)
         align.Adapter = new ArrayAdapter<string>(this, Android.Resource.Layout.SimpleSpinnerDropDownItem, new[] { "Lenses at the bottom (tray)", "Lenses centred", "Lenses at the top" });
         align.SetSelection((int)p.Alignment);
         list.AddView(align);

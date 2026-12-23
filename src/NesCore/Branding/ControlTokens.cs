@@ -33,7 +33,7 @@ public static class ControlTokens
     /// <summary>Space between rows on Android (dp).</summary>
     public const int AndroidRowGap = 6;
     /// <summary>Text size of controls on Android (sp; TV adds its own scale).</summary>
-    public const float AndroidTextSp = 15f;
+    public const float AndroidTextSp = 14f;
 
     /// <summary>Outline width of every control, and of the focus ring (px at 96 DPI / dp).</summary>
     public const int Border = 1, FocusBorder = 2;

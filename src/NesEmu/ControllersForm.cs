@@ -26,8 +26,8 @@ public sealed class ControllersForm : Form
     bool _loading;
 
     // players tab
-    readonly ComboBox _port1 = Combo(60, 18, 240), _port2 = Combo(370, 18, 240), _exp = Combo(130, 46, 300);
-    readonly CheckBox _four = new() { Left = 626, Top = 19, Width = 150, Text = "Four Score (4 players)" };
+    readonly ComboBox _port1 = Combo(60, 18, 236), _port2 = Combo(366, 18, 226), _exp = Combo(130, 46, 300);
+    readonly CheckBox _four = new() { Left = 604, Top = 19, AutoSize = true, Text = "Four Score (4 players)" };
     readonly CheckBox _auto = new() { Left = 450, Top = 47, Width = 320, Text = "Auto-select devices from the ROM" };
     readonly ComboBox[] _kb = new ComboBox[4], _pad = new ComboBox[4];
     readonly Button[] _detect = new Button[4];
@@ -154,7 +154,7 @@ public sealed class ControllersForm : Form
             _kb[p] = Combo(80, y, 120);
             _kb[p].Items.AddRange(new object[] { "None", "Keyboard 1", "Keyboard 2" });
             _kb[p].SelectedIndexChanged += (_, _) => { if (_loading) return; _map.Player[pl].Keyboard = _kb[pl].SelectedIndex; Changed(); };
-            _pad[p] = Combo(210, y, 270);
+            _pad[p] = Combo(210, y, 250);
             _pad[p].SelectedIndexChanged += (_, _) =>
             {
                 if (_loading || _pad[pl].SelectedItem is not DevItem it) return;
@@ -162,7 +162,7 @@ public sealed class ControllersForm : Form
                 _map.Player[pl].ControllerName = it.Name;
                 Changed();
             };
-            _detect[p] = new Button { Text = "Press a button...", Left = 486, Top = y - 1, Width = 102, Height = 25 };
+            _detect[p] = new Button { Text = "Press a button...", Left = 466, Top = y - 1, Width = 122, Height = 25 }; // one line in the theme's wider font
             _detect[p].Click += (_, _) => StartDetect(pl);
             _now[p] = new Label { Left = 594, Top = y + 3, Width = 178, Height = 18, AutoEllipsis = true };
             players.Controls.AddRange(new Control[] { _kb[p], _pad[p], _detect[p], _now[p] });

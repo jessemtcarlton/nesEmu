@@ -125,6 +125,7 @@ public class DisplayActivity : Activity
         var scanLabel = UiUtil.Mono(this, 13);
         scanLabel.SetPadding(0, _p8, 0, 0);
         var seek = new SeekBar(this) { Max = 100 };
+        UiUtil.StyleSeek(this, seek); // the control tokens (NesCore.Branding.ControlTokens)
         seek.ProgressChanged += (_, e) => { if (e.FromUser) { _o.ScanlineStrength = e.Progress; Changed(); } };
         _refresh.Add(() => { scanLabel.Text = "Scanline darkness: " + _o.ScanlineStrength + "%"; if (seek.Progress != _o.ScanlineStrength) seek.Progress = _o.ScanlineStrength; });
         list.AddView(scanLabel);
@@ -189,6 +190,7 @@ public class DisplayActivity : Activity
         var label = UiUtil.Mono(this, 13);
         label.SetPadding(0, _p8, 0, 0);
         var bar = new SeekBar(this) { Max = 100 };
+        UiUtil.StyleSeek(this, bar); // the control tokens (NesCore.Branding.ControlTokens)
         bar.ProgressChanged += (_, e) => { if (e.FromUser) { set(e.Progress); Changed(); } };
         _refresh.Add(() => { label.Text = name + ": " + get() + "%"; if (bar.Progress != get()) bar.Progress = get(); });
         l.AddView(label);

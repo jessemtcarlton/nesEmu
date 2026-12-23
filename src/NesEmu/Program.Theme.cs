@@ -122,7 +122,25 @@ static partial class Program
             pending = null;
             f.BeginInvoke(() => { Pump(100); shot(f, name); shots++; f.Close(); });
         };
-        void Modal(string name, Action open) { pending = name; open(); Pump(50); if (pending != null) { Console.Error.WriteLine("selftest: ui screens: FAIL " + name + " did not show"); _auditFails++; pending = null; } }
+        void Modal(string name, Action open)
+        {
+            pending = name;
+            // a dialog that never calls Theme.Apply never reaches the hook: shot as it is, counted as a failure and closed
+            using var watchdog = new System.Windows.Forms.Timer { Interval = 4000 };
+            watchdog.Tick += (_, _) =>
+            {
+                watchdog.Stop();
+                if (pending == null) return;
+                pending = null;
+                Console.Error.WriteLine("selftest: theme audit: FAIL " + name + ": the window is not themed (Theme.Apply never ran)");
+                _auditFails++;
+                if (Form.ActiveForm is { } stuck && stuck != form) { shot(stuck, name + "-unthemed"); stuck.Close(); }
+            };
+            watchdog.Start();
+            open();
+            Pump(50);
+            if (pending != null) { Console.Error.WriteLine("selftest: ui screens: FAIL " + name + " did not show"); _auditFails++; pending = null; }
+        }
         void Modeless(Form f, string name)
         {
             f.StartPosition = FormStartPosition.Manual;

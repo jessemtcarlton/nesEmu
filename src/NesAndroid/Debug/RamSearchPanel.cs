@@ -70,6 +70,7 @@ public sealed class RamSearchPanel : DebugPanel
         EditText Edit(string hint, int ems)
         {
             var e = new EditText(c) { Hint = hint, Typeface = Typeface.Monospace };
+            UiUtil.StyleInput(c, e, mono: true); // the control tokens (NesCore.Branding.ControlTokens)
             e.SetTextColor(UiUtil.Fg); e.SetHintTextColor(UiUtil.Dim);
             e.SetSingleLine(true); e.SetMinEms(ems);
             return e;
@@ -77,11 +78,13 @@ public sealed class RamSearchPanel : DebugPanel
         CheckBox Check(string t)
         {
             var cb = new CheckBox(c) { Text = t };
+            UiUtil.StyleCheck(c, cb); // the control tokens (NesCore.Branding.ControlTokens)
             cb.SetTextColor(UiUtil.Fg);
             return cb;
         }
 
         _kind = new Spinner(c);
+        UiUtil.StyleSpinner(c, _kind); // the control tokens (NesCore.Branding.ControlTokens)
         _v1 = Edit("value", 4); _v2 = Edit("max", 4);
         _v1.InputType = InputTypes.ClassText | InputTypes.TextFlagNoSuggestions;
         _v2.InputType = InputTypes.ClassText | InputTypes.TextFlagNoSuggestions;
@@ -97,6 +100,7 @@ public sealed class RamSearchPanel : DebugPanel
             row2.AddView(b, new LinearLayout.LayoutParams(0, -2, 1f) { RightMargin = p4 });
 
         _size = new Spinner(c);
+        UiUtil.StyleSpinner(c, _size); // the control tokens (NesCore.Branding.ControlTokens)
         _size.Adapter = new ArrayAdapter<string>(c, Android.Resource.Layout.SimpleSpinnerItem, Sizes.Select(s => s.Label).ToArray());
         _signed = Check("Signed"); _bcd = Check("BCD"); _hex = Check("Hex"); _prg = Check("PRG-RAM");
         var row3 = new LinearLayout(c) { Orientation = Android.Widget.Orientation.Horizontal };
@@ -265,13 +269,16 @@ public sealed class RamSearchPanel : DebugPanel
         var box = new LinearLayout(_ctx) { Orientation = Android.Widget.Orientation.Vertical };
         box.SetPadding((int)(16 * d), (int)(8 * d), (int)(16 * d), 0);
         var val = new EditText(_ctx) { Hint = $"New value ({e.Format})", Typeface = Typeface.Monospace };
+        UiUtil.StyleInput(_ctx, val, mono: true); // the control tokens (NesCore.Branding.ControlTokens)
         val.SetSingleLine(true);
         long cur; lock (_host.EmuLock) cur = WatchList.Read(_host.Core, e);
         val.Text = e.Format.Format(cur, e.Hex);
         var desc = new EditText(_ctx) { Hint = "Description" };
+        UiUtil.StyleInput(_ctx, desc); // the control tokens (NesCore.Branding.ControlTokens)
         desc.SetSingleLine(true); desc.Text = e.Description;
         var hex = new CheckBox(_ctx) { Text = "Show as hex", Checked = e.Hex };
-        var cheat = new Button(_ctx) { Text = "Add to cheat list" };
+        UiUtil.StyleCheck(_ctx, hex); // the control tokens (NesCore.Branding.ControlTokens)
+        var cheat = UiUtil.StyleBtn(_ctx, new Button(_ctx) { Text = "Add to cheat list" });
         cheat.Click += (_, _) =>
         {
             int n;
@@ -388,6 +395,7 @@ public sealed class RamSearchPanel : DebugPanel
             if (position >= _p._watchValues.Count) return row;
             var (e, v) = _p._watchValues[position];
             var cb = new CheckBox(ctx) { Checked = e.Frozen, Focusable = false, FocusableInTouchMode = false };
+            UiUtil.StyleCheck(ctx, cb); // the control tokens (NesCore.Branding.ControlTokens)
             cb.Click += (_, _) =>
             {
                 lock (_p._host.EmuLock) _p._host.Nes.Watch.SetFrozen(_p._host.Core, e, cb.Checked);

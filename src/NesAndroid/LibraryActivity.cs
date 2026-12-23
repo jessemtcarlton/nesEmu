@@ -109,25 +109,18 @@ public partial class LibraryActivity : Activity
         var add = UiUtil.Btn(this, "+ Add folder…");
         UiUtil.Select(this, add, true); // the main way in: cyan
         add.Click += (_, _) => AddFolder();
-        _systemsBtn = UiUtil.Btn(this, "Systems");
-        _systemsBtn.Click += (_, _) => { if (!HideSystems()) ShowSystems(); }; // a tile per system (LibraryActivity.Systems.cs)
         var close = UiUtil.Btn(this, "Close");
         close.Click += (_, _) => Finish();
         _artBtn = UiUtil.Btn(this, "Box art");
         _artBtn.Click += (_, _) => MainActivity.SetBoxArt(this, !BoxArtPref, OnBoxArtChanged);
-        bar.AddView(_systemsBtn, new LinearLayout.LayoutParams(-2, -2) { RightMargin = p8 });
         bar.AddView(open, new LinearLayout.LayoutParams(-2, -2) { RightMargin = p8 });
         bar.AddView(add, new LinearLayout.LayoutParams(-2, -2) { RightMargin = p8 });
         bar.AddView(_artBtn, new LinearLayout.LayoutParams(-2, -2) { RightMargin = p8 });
         bar.AddView(close);
         root.AddView(bar);
 
-        _search = new EditText(this) { Hint = "Search the shelf", Typeface = UiUtil.Body(this), TextSize = 15 };
+        _search = UiUtil.StyleInput(this, new EditText(this) { Hint = "Search the shelf" });
         _search.SetSingleLine(true);
-        _search.SetTextColor(UiUtil.Fg);
-        _search.SetHintTextColor(UiUtil.Dim);
-        _search.Background = UiUtil.Chip(this, UiUtil.Panel);
-        _search.SetPadding(p8 * 2, p8 + p8 / 2, p8, p8 + p8 / 2);
         _search.ImeOptions = ImeAction.Search;
         _search.TextChanged += (_, _) => Rebuild();
         _search.EditorAction += (_, e) =>
@@ -139,11 +132,11 @@ public partial class LibraryActivity : Activity
         // the search box and the order (one button that steps A-Z > Recent > Most played)
         var searchRow = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
         searchRow.SetGravity(GravityFlags.CenterVertical);
-        searchRow.AddView(_search, new LinearLayout.LayoutParams(0, -2, 1f) { RightMargin = p8 });
+        searchRow.AddView(_search, UiUtil.RowParams(this, 1f));
         _sortBtn = UiUtil.Btn(this, "");
         _sortBtn.Click += (_, _) => { _sort = (ShelfSort)(((int)_sort + 1) % 3); UpdateSortButton(); Rebuild(); };
         UpdateSortButton();
-        searchRow.AddView(_sortBtn, new LinearLayout.LayoutParams(-2, -2));
+        searchRow.AddView(_sortBtn, UiUtil.RowParams(this, last: true));
         root.AddView(searchRow, new LinearLayout.LayoutParams(-1, -2) { BottomMargin = p8 / 2 });
 
         // category + region chips (only when a folder with an index.csv is loaded)
@@ -159,7 +152,8 @@ public partial class LibraryActivity : Activity
         _chips = chips;
         _chips.Visibility = ViewStates.Gone;
         root.AddView(chips);
-        // system chips (NES / Game Boy / Game Boy Color), for indexed and scanned folders alike
+        // system chips: the library's one system filter (a chip per system with games, and All), for indexed and scanned folders
+        // alike. The tile grid (LibraryActivity.Systems.cs) is only where Close game lands; it is not a second filter in the bar.
         _systemRow = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
         var sysScroll = new HorizontalScrollView(this) { HorizontalScrollBarEnabled = false };
         sysScroll.AddView(_systemRow);
@@ -196,7 +190,7 @@ public partial class LibraryActivity : Activity
         _list.NextFocusUpId = _search.Id;
         _list.Id = View.GenerateViewId();
         _letters.NextFocusLeftId = _list.Id;
-        foreach (var v in new View[] { _systemsBtn, open, add, _artBtn, close }) v.NextFocusDownId = _search.Id;
+        foreach (var v in new View[] { open, add, _artBtn, close }) v.NextFocusDownId = _search.Id;
         SetContentView(frame);
         Tv.Setup(this); // focus ring; on a TV landscape and overscan margins
     }
@@ -341,21 +335,7 @@ public partial class LibraryActivity : Activity
     }
 
     // ------------------------------------------------------------ chips (category / region)
-    TextView Chip(string text, bool on, Action click)
-    {
-        float d = Resources!.DisplayMetrics!.Density;
-        var t = UiUtil.Label(this, 13);
-        t.Typeface = UiUtil.Semi(this);
-        t.Text = text.ToUpperInvariant();
-        t.LetterSpacing = 0.04f;
-        t.SetPadding((int)(14 * d), (int)(8 * d), (int)(14 * d), (int)(8 * d));
-        UiUtil.Select(this, t, on);
-        t.Focusable = true;
-        t.Clickable = true;
-        t.Click += (_, _) => click();
-        t.LayoutParameters = new LinearLayout.LayoutParams(-2, -2) { RightMargin = (int)(6 * d) };
-        return t;
-    }
+    TextView Chip(string text, bool on, Action click) => UiUtil.FilterChip(this, text, on, click);
 
     /// <summary>The console a library entry is for: its library entry's (indexed and scanned folders read it from the file, zips
     /// included), else by its file name (a recent zip opened from outside the folders counts as NES).</summary>
@@ -364,7 +344,7 @@ public partial class LibraryActivity : Activity
     /// <summary>The system chips: only when the library has games of more than one system (or a filter is set).</summary>
     void BuildSystemChips()
     {
-        UpdateSystemsButton(); // LibraryActivity.Systems.cs
+        UpdateSystemsView(); // LibraryActivity.Systems.cs
         _systemRow.RemoveAllViews();
         // the same tiles as the Systems view (LibrarySystems: firmware files are not games, the PC Engine CD has its own chip)
         var tiles = SystemTiles();
@@ -648,6 +628,7 @@ public partial class LibraryActivity : Activity
     void RenamePatched(PatchRecord p)
     {
         var edit = new EditText(this) { Text = p.Name };
+        UiUtil.StyleInput(this, edit); // the control tokens (NesCore.Branding.ControlTokens)
         edit.SetSingleLine(true);
         edit.SelectAll();
         float d = Resources!.DisplayMetrics!.Density;

@@ -91,18 +91,114 @@ public static class UiUtil
         return t;
     }
 
-    /// <summary>A cut-corner button (raised fill, cyan focus ring, lighter when pressed).</summary>
-    public static Button Btn(Context c, string text)
+    // ------------------------------------------------------------ control tokens (NesCore.Branding.ControlTokens)
+    /// <summary>Density-independent pixels to pixels.</summary>
+    public static int Px(Context c, float dp) => (int)Math.Round(dp * Dp(c));
+
+    /// <summary>The smallest touch target (48 dp): every button, chip, input, check box and slider is at least this high.</summary>
+    public static int Target(Context c) => Px(c, ControlTokens.AndroidTarget);
+
+    /// <summary>Layout parameters of a control in a row: wrap or a weight, centred on the row's line, the token gap after it.</summary>
+    public static LinearLayout.LayoutParams RowParams(Context c, float weight = 0, bool last = false) =>
+        new(weight > 0 ? 0 : -2, -2, weight) { Gravity = Android.Views.GravityFlags.CenterVertical, RightMargin = last ? 0 : Px(c, ControlTokens.AndroidGap) };
+
+    /// <summary>A cut-corner button (raised fill, Edge outline, cyan focus ring, lighter when pressed), at least 48 dp high.</summary>
+    public static Button Btn(Context c, string text) => StyleBtn(c, new Button(c) { Text = text });
+
+    /// <summary>Gives a button made elsewhere the look of <see cref="Btn"/> (the control tokens).</summary>
+    public static T StyleBtn<T>(Context c, T b) where T : Button
     {
-        var b = new Button(c) { Text = text, Typeface = Semi(c) };
+        b.Typeface = Semi(c);
+        b.TextSize = ControlTokens.AndroidTextSp;
         b.SetAllCaps(false);
         b.SetTextColor(Fg);
         b.Background = Chip(c, Panel);
         b.StateListAnimator = null; // no Material lift shadow: it is drawn as a rounded rectangle under the cut shape
-        b.SetMinWidth(0); b.SetMinimumWidth(0); b.SetMinHeight(0); b.SetMinimumHeight(0);
-        float d = c.Resources!.DisplayMetrics!.Density;
-        b.SetPadding((int)(12 * d), (int)(8 * d), (int)(12 * d), (int)(8 * d));
+        b.SetMinWidth(0); b.SetMinimumWidth(Target(c));
+        b.SetMinHeight(Target(c)); b.SetMinimumHeight(Target(c)); // a touch target, also on screens that set no height
+        b.SetPadding(Px(c, ControlTokens.AndroidPadX), Px(c, 8), Px(c, ControlTokens.AndroidPadX), Px(c, 8));
+        b.Gravity = Android.Views.GravityFlags.Center;
         return b;
+    }
+
+    /// <summary>
+    /// A filter chip (category, region, system): Semi caps, cyan when chosen. 48 dp of touch target with a slimmer visible
+    /// shape (the background is inset top and bottom), so a row of chips stays compact on a phone.
+    /// </summary>
+    public static TextView FilterChip(Context c, string text, bool on, Action click)
+    {
+        var t = Label(c, ControlTokens.AndroidTextSp - 1);
+        t.Typeface = Semi(c);
+        t.Text = text.ToUpperInvariant();
+        t.LetterSpacing = 0.04f;
+        t.Gravity = Android.Views.GravityFlags.Center;
+        t.SetMinHeight(Target(c)); t.SetMinimumHeight(Target(c));
+        t.SetPadding(Px(c, ControlTokens.AndroidPadX), Px(c, 4), Px(c, ControlTokens.AndroidPadX), Px(c, 4));
+        SetChipState(c, t, on);
+        t.Focusable = true;
+        t.Clickable = true;
+        t.Click += (_, _) => click();
+        t.LayoutParameters = new LinearLayout.LayoutParams(-2, -2) { RightMargin = Px(c, 6) };
+        return t;
+    }
+
+    /// <summary>A filter chip's chosen / not chosen look (the inset shape of <see cref="FilterChip"/>).</summary>
+    public static void SetChipState(Context c, TextView v, bool on)
+    {
+        int inset = Px(c, 5);
+        v.Background = new InsetDrawable(Chip(c, on ? Accent : Panel), 0, inset, 0, inset);
+        v.SetTextColor(on ? Bg : Fg);
+    }
+
+    /// <summary>
+    /// A text box in the theme: Chakra Petch at the controls' size, Ink text and Dim hint on the raised fill with the Edge outline
+    /// (cyan ring with the focus), one row high (48 dp, text centred) unless it is a multi-line text area.
+    /// </summary>
+    public static T StyleInput<T>(Context c, T e, bool multiLine = false, bool mono = false) where T : EditText
+    {
+        e.Typeface = mono ? MonoFace(c) : Body(c);
+        e.TextSize = ControlTokens.AndroidTextSp;
+        e.SetTextColor(Fg);
+        e.SetHintTextColor(Dim);
+        e.Background = Chip(c, Panel);
+        e.SetMinHeight(Target(c)); e.SetMinimumHeight(Target(c));
+        int px = Px(c, ControlTokens.AndroidPadX), py = Px(c, multiLine ? 10 : 6);
+        e.SetPadding(px, py, px, py);
+        if (!multiLine) e.Gravity = Android.Views.GravityFlags.CenterVertical | Android.Views.GravityFlags.Start;
+        return e;
+    }
+
+    /// <summary>A slider in the theme: cyan progress and thumb on an Edge track, 48 dp of touch height.</summary>
+    public static SeekBar StyleSeek(Context c, SeekBar s)
+    {
+        s.ProgressTintList = Android.Content.Res.ColorStateList.ValueOf(Accent);
+        s.ThumbTintList = Android.Content.Res.ColorStateList.ValueOf(Accent);
+        s.ProgressBackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(Col(ControlTokens.Edge));
+        s.SetMinimumHeight(Target(c));
+        return s;
+    }
+
+    /// <summary>A check box (or switch) in the theme: Chakra Petch, Ink text, cyan mark, 48 dp high.</summary>
+    public static T StyleCheck<T>(Context c, T b) where T : CompoundButton
+    {
+        b.Typeface = Body(c);
+        b.TextSize = ControlTokens.AndroidTextSp;
+        b.SetTextColor(Fg);
+        b.ButtonTintList = new Android.Content.Res.ColorStateList(
+            new[] { new[] { Android.Resource.Attribute.StateChecked }, Array.Empty<int>() },
+            new[] { Accent.ToArgb(), Col(ControlTokens.Edge).ToArgb() });
+        b.SetMinHeight(Target(c)); b.SetMinimumHeight(Target(c));
+        return b;
+    }
+
+    /// <summary>A drop-down (spinner) in the theme: the raised cut shape with the Edge outline, 48 dp high.</summary>
+    public static Spinner StyleSpinner(Context c, Spinner s)
+    {
+        s.Background = Chip(c, Panel);
+        s.SetMinimumHeight(Target(c));
+        s.SetPadding(Px(c, ControlTokens.AndroidPadX - 4), 0, Px(c, 8), 0);
+        s.SetPopupBackgroundDrawable(new CutDrawable(Theme.Raised, ControlTokens.Edge, Dp(c), Theme.Cut * Dp(c)));
+        return s;
     }
 
     /// <summary>The primary action: beam gradient with dark text. Use once per screen.</summary>
@@ -129,7 +225,8 @@ public static class UiUtil
     {
         float d = Dp(c), cut = Theme.Cut * d;
         int idle = transparent ? 0 : fill.ToArgb();
-        uint rim = transparent || !outline ? 0u : (fill.ToArgb() == Panel.ToArgb() ? Theme.Rim : 0u);
+        // a control's outline: Edge (3:1 on the background and panels: WCAG 1.4.11); Rim was too faint to show where a button is
+        uint rim = transparent || !outline ? 0u : (fill.ToArgb() == Panel.ToArgb() ? ControlTokens.Edge : 0u);
         var s = new StateListDrawable();
         uint focusFill = (uint)(transparent ? Panel.ToArgb() : idle);
         s.AddState(new[] { Android.Resource.Attribute.StateFocused }, Focused(new CutDrawable(focusFill, Theme.Cyan, 2.5f * d, cut), focusFill, false, d, cut));

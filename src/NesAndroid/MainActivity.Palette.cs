@@ -96,6 +96,7 @@ public partial class MainActivity
         {
             labels[slot] = new TextView(this);
             var sb = new SeekBar(this) { Max = max, Progress = value };
+            UiUtil.StyleSeek(this, sb); // the control tokens (NesCore.Branding.ControlTokens)
             sb.ProgressChanged += (_, e) => { if (e.FromUser) { set(e.Progress); Update(); } };
             layout.AddView(labels[slot]);
             layout.AddView(sb);

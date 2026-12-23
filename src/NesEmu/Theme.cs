@@ -58,6 +58,9 @@ static partial class Theme
     /// Loads the embedded fonts once: into a PrivateFontCollection for GDI+ (Graphics.DrawString) and with
     /// AddFontMemResourceEx for GDI (TextRenderer, which most WinForms controls use), so both renderers find them by name.
     /// </summary>
+    /// <summary>How many bundled font files GDI+ and GDI both accepted (selftest: 0 means every text falls back to Segoe UI).</summary>
+    public static string BundledFontsLoaded { get { Collection(); return $"{Collection().Families.Length} families, {_gdiFonts.Count} for GDI"; } }
+
     static PrivateFontCollection Collection()
     {
         if (_collection != null) return _collection;

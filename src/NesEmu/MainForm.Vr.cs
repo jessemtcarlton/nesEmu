@@ -159,6 +159,8 @@ public sealed partial class MainForm
         f.Controls.Add(t);
         f.AcceptButton = ok;
         f.CancelButton = cancel;
+        Theme.Apply(f); // it was the one dialog left in Windows' light look
+        f.AutoScale96();
         if (f.ShowDialog(this) != DialogResult.OK) return;
         _settings.VrScreenWidth = (double)width.Value;
         _settings.VrDistance = (double)dist.Value;

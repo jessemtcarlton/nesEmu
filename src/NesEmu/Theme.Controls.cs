@@ -156,11 +156,16 @@ static partial class Theme
         {
             cb.DrawMode = DrawMode.OwnerDrawFixed;
             cb.DrawItem += DrawComboItem;
+            bool fitting = false;
             void Fit()
             {
-                if (!cb.IsHandleCreated || cb.IsDisposed) return;
+                // a new item height recreates the control's window (HandleCreated again): once, not in a loop
+                if (fitting || !cb.IsHandleCreated || cb.IsDisposed) return;
                 int d = InputHeight(cb) - cb.Height;
-                if (d != 0) cb.ItemHeight = Math.Max(8, cb.ItemHeight + d);
+                if (d == 0) return;
+                fitting = true;
+                try { cb.ItemHeight = Math.Max(8, cb.ItemHeight + d); }
+                finally { fitting = false; }
             }
             cb.HandleCreated += (_, _) => Fit();
             cb.FontChanged += (_, _) => Fit();
@@ -326,11 +331,14 @@ static partial class Theme
     /// </summary>
     static void AttachTrackBar(TrackBar tb)
     {
+        if (tb.Orientation == Orientation.Horizontal)
+        {
+            tb.AutoSize = false;
+            tb.TickStyle = TickStyle.None; // before the window exists: a new tick style recreates it
+        }
         void Fit()
         {
             if (tb.IsDisposed || tb.Orientation != Orientation.Horizontal) return;
-            tb.AutoSize = false;
-            tb.TickStyle = TickStyle.None;
             int h = InputHeight(tb);
             if (tb.Height != h) tb.Height = h;
         }
@@ -479,14 +487,15 @@ static partial class Theme
     static bool IsLineLabel(Control c) => (c is Label || c is CheckBox { Appearance: Appearance.Normal } || c is RadioButton { Appearance: Appearance.Normal })
         && !(c.Text ?? "").Contains('\n') && c.Height <= c.Font.Height * 2 + c.LogicalToDeviceUnits(4);
 
-    /// <summary>The field in the same row as a label (vertical overlap), nearest to it across: the one it names.</summary>
+    /// <summary>The field in the same row as a label (the label's centre line within the field's height), nearest to it across:
+    /// the one it names. A column heading above a row only touches it, so it is left where it is.</summary>
     static Control? FieldFor(Control label, IEnumerable<Control> fields)
     {
         Control? best = null;
-        int bestGap = label.LogicalToDeviceUnits(240);
+        int bestGap = label.LogicalToDeviceUnits(240), mid = label.Top + label.Height / 2;
         foreach (var f in fields)
         {
-            if (f == label || f.Top >= label.Bottom || label.Top >= f.Bottom) continue;
+            if (f == label || mid < f.Top || mid >= f.Bottom) continue;
             int gap = f.Left >= label.Left ? f.Left - label.Right : label.Left - f.Right;
             if (gap < -label.LogicalToDeviceUnits(2) || gap >= bestGap) continue;
             best = f; bestGap = gap;
