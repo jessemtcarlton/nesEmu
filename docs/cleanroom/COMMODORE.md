@@ -69,6 +69,10 @@ byte was read. The built-in KERNAL has a stub at each:
 | C64 EA24h, VIC-20 EAB2h | Menagerie (VIC-20) | F3h / F4h = D800h / 9400h + (D1h / D2h AND 3FFh) |
 | VIC-20 E5C3h | Tomarc the Barbarian | the VIC registers to fixed defaults (9002h 16h, 9005h C0h, whatever HIBASE holds); CINT moves the screen to HIBASE afterwards |
 | VIC-20 E518h (CINT) | most cartridges | the VIC and the editor; VIA 2's interrupts left off |
+| C64 EA7Eh | BadLands, Cyberball (their IRQ handlers end JMP EA7Eh) | reads DC0Dh (acknowledging CIA 1), then the registers back and RTI; the handler is not entered again before the next timer underflow |
+| C64 FE2Dh | Ninja Remix | MEMTOP's setting half: X / Y into 0283h / 0284h whatever the carry, X and Y kept |
+| FFD2h (CHROUT), both machines | Trashman (VIC-20) | output to the screen returns with I clear (P 30h after SEI for printable and control characters alike); GETIN leaves I alone (36h) |
+| FFCFh (CHRIN), both machines | VICMon (VIC-20, called from its BRK entry) | the call that takes a line from the keyboard returns with I clear even when called with I set (30h); the calls that hand out the rest of the line leave I as it was (74h) |
 
 Other behaviour taken from the originals as black boxes: the reset enters a "CBM80" / "A0CBM" cartridge with the chips as
 the reset line left them (processor port DDR 0, CIA 1's timers stopped and masked); the C64's keyboard scan keeps the highest
@@ -80,7 +84,16 @@ power-on colours are the guides' (C64 light blue on blue, text light blue 0Eh; V
 
 - Cartridges that run their own BASIC program through the original BASIC ROM's internals (C64 Tenpins: E453h, E3BFh, then the
   interpreter at A7AEh) and programs that checksum the ROMs (VIC-20 Predator sums A000h-C0FEh, the first page of BASIC included)
-  need the original ROMs.
+  need the original ROMs. Seen the same way on the VIC-20: VIC Graph, Titan and Space Snake call BASIC's set-up at E45Bh / E3A4h /
+  E404h and then run code inside the BASIC ROM (C434h, C644h, CB47h ...); Space Ric-O-Shay builds a jump address from KERNAL ROM
+  bytes (FF87h, FF55h, FD11h, FFAFh); Trashman, once past its title, copies KERNAL ROM bytes into 0000h-0007h (unverified that
+  this is what still stops it).
+- VIC-20 I/O decoding at 9200h-93FFh (open): the core selects VIA 1 / VIA 2 by A4 / A5 anywhere in 9100h-93FFh. Defender's
+  starfield plots random stars through ($80),Y and some land at 92xxh / 93xxh; with the timing of the built-in KERNAL one of
+  them writes VIA 1's ACR (93BBh = 53h, latching port A) and DDRA, and the game then reads its joystick as all pressed and
+  stays on the title. With the original KERNAL the same code writes 13 such addresses but misses those registers. Whether the
+  VIAs answer above 91FFh on the real machine is not settled by the sources used here (the schematic's decoding is to be
+  checked); the core is unchanged until it is.
 - Built-in BASIC: no REL files; floating point is .NET double rounded to
   the 5-byte format on store, so the last digit of some results differs from the original ROM's.
 - Built-in KERNAL: the serial bus routines (TALK / LISTEN / ACPTR / CIOUT) talk to the virtual drive directly, not over the

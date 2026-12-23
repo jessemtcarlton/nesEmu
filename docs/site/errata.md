@@ -125,12 +125,15 @@ sources in `docs/cleanroom/FMTOWNS.md`).
   - CINT called before RAMTAS (HIBASE 0 from the power-on RAM) clears the screen bottom row first at HIBASE as it is at each
     row, so the clear overwrites HIBASE at 0288h and moves to 2000h before it reaches the stack (Galaxian, Battlezone, Tapper);
   - C64 cartridges start at FCEFh (Miner 2049er), call E518h, E5A0h, EA87h and F6BCh, hook the IRQ to EA34h and copy the vector
-    table at FD30h; VIC-20 cartridges call E5C3h and EAB2h.
+    table at FD30h; VIC-20 cartridges call E5C3h and EAB2h;
+  - CHROUT to the screen, and the CHRIN that reads a line from the keyboard, return with interrupts enabled even when called
+    with them off (Trashman, VICMon); the guides' entries for CHROUT and CHRIN say nothing about the I flag.
 - **Evidence**: `NesTest cbmtest` (each entry against the original's observed result) and the C64 / VIC-20 compat sweeps
   (`docs/site/data/compat/c64.json`, `vic20.json`).
 - **Proposed correction**: add to the autostart passage: "The cartridge is entered before IOINIT, RAMTAS, RESTOR and CINT: the
   I/O chips are as the reset left them and the RAM variables are not set. A cartridge that calls CINT first finds HIBASE
-  (0288h) holding whatever the RAM powered up with."
+  (0288h) holding whatever the RAM powered up with." And to CHROUT and CHRIN: "Output to the screen, and input of a line from
+  the keyboard, enable interrupts."
 - **In BeamRacer**: `src/CommodoreCore/CbmFirmware.cs` (`ResetRoutine`, `BuildRom`), `CbmFirmware.Editor.cs` (`ClearScreen`,
   `KeyTables`, `StopKey`); clean-room note in `docs/cleanroom/COMMODORE.md`.
 - **Confidence**: confirmed for the reset state and the CINT clear (several cartridges, black-box runs agree); likely for each
