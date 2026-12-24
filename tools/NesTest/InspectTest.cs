@@ -419,13 +419,12 @@ static class InspectTest
         nes.RunFrame();
         var mem = ((IConsoleCore)nes).Memory;
         var oam = mem.First(m => m.Name == "oam");
-        var cpu = mem.First(m => m.Name == "cpu");
         oam.Poke(0, 20); oam.Poke(1, 1); oam.Poke(2, 0); oam.Poke(3, 30); // sprite 0: y 20, tile 1, x 30
-        cpu.Poke(0x2000, 0x00); // PPUCTRL: 8x8 sprites
+        nes.Ppu.WriteRegister(0x2000, 0x00); // PPUCTRL: 8x8 sprites (the CPU poke path leaves $2000-$5FFF alone)
         ISpriteInspector s = nes;
         s.GetSprite(0, out var info);
         Check(info.Height == 8, "nes: sprite 0 is 8 rows tall at the first call");
-        cpu.Poke(0x2000, 0x20); // 8x16 sprites now
+        nes.Ppu.WriteRegister(0x2000, 0x20); // 8x16 sprites now
         SpriteSizeSwitchRender(s, "nes");
     }
 
