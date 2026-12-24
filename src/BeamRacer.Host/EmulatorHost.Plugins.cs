@@ -9,6 +9,9 @@ namespace NesEmu;
 // where it must not stops its game with a message (StopFaultedPlugin) and the app carries on.
 public sealed partial class EmulatorHost
 {
+    /// <summary>A plugin fault recorded under EmuLock (its game is already stopped): the notice <see cref="RaiseFaultNotice"/> raises
+    /// once the lock is let go. Null when there is none.</summary>
+    string? _faultNotice;
     readonly Dictionary<ConsoleSystem, PluginConsoleCore> _pluginCores = new();
     /// <summary>The settings and BIOS the running plugin game was loaded with (a movie render's copy of the console uses them).</summary>
     ISettingsView? _pluginView;
@@ -62,13 +65,17 @@ public sealed partial class EmulatorHost
     public void ApplyPluginSettings(PlatformEntry platform)
     {
         ArgumentNullException.ThrowIfNull(platform);
-        lock (EmuLock)
+        try
         {
-            if (_core is not PluginConsoleCore pc || pc.Platform != platform || !pc.IsLoaded) return;
-            var view = PluginSettingsFor(platform, RomPath != null ? RomName : null);
-            try { pc.SettingsChanged(view); }
-            catch (PluginFaultException e) { Error?.Invoke(e.Message); }
+            lock (EmuLock)
+            {
+                if (_core is not PluginConsoleCore pc || pc.Platform != platform || !pc.IsLoaded) return;
+                var view = PluginSettingsFor(platform, RomPath != null ? RomName : null);
+                try { pc.SettingsChanged(view); }
+                catch (PluginFaultException e) { StopFaultedPluginLocked(e.Message); } // its game stops, as on any other fault
+            }
         }
+        finally { RaiseFaultNotice(); } // outside EmuLock: the notice is raised after the lock is let go
     }
 
     /// <summary>Runs one of the running plugin platform's menu commands. Returns why it was refused, or null.</summary>
@@ -93,19 +100,35 @@ public sealed partial class EmulatorHost
     /// the message is shown, the app carries on. Call on the emulation thread or under EmuLock.</summary>
     void StopFaultedPlugin(string message)
     {
-        lock (EmuLock)
-        {
-            if (_core is not PluginConsoleCore) return;
-            Paused = true;
-            StopMovieLocked();
-            LeaveCartCore();
-            RomPath = null; PatchPath = null; EphemeralName = null; PatchStatus = null;
-            _pluginView = null; _pluginBios = null;
-            lock (FrontLock) Array.Clear(Front);
-        }
+        lock (EmuLock) StopFaultedPluginLocked(message);
+        RaiseFaultNotice();
+    }
+
+    /// <summary>The plugin's game is stopped at once (under EmuLock, so nothing runs it again or replaces a newer game by mistake); its
+    /// notice waits for <see cref="RaiseFaultNotice"/>, which the caller runs after it lets the lock go.</summary>
+    void StopFaultedPluginLocked(string message)
+    {
+        if (_core is not PluginConsoleCore) return;
+        Paused = true;
+        StopMovieLocked();
+        LeaveCartCore();
+        RomPath = null; PatchPath = null; EphemeralName = null; PatchStatus = null;
+        _pluginView = null; _pluginBios = null;
+        lock (FrontLock) Array.Clear(Front);
+        _faultNotice = message + " The game was stopped.";
+    }
+
+    /// <summary>Announces a plugin fault recorded under EmuLock: the audio and the achievements session let go, the notice raised.
+    /// Does nothing while EmuLock is held (the outer call raises it), so every entry point can call it when it is done.</summary>
+    void RaiseFaultNotice()
+    {
+        if (Monitor.IsEntered(EmuLock)) return;
+        string? notice;
+        lock (EmuLock) { notice = _faultNotice; _faultNotice = null; }
+        if (notice == null) return;
         ClearAudio();
         Achievements?.UnloadGame();
-        Error?.Invoke(message + " The game was stopped.");
+        Error?.Invoke(notice);
     }
 
     /// <summary>A copy of the running plugin game's console for a movie render (disposed by the caller).</summary>

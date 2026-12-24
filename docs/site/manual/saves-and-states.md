@@ -14,6 +14,13 @@ BeamRacer keeps two kinds of save:
   also writes it when the game is closed, another game opens, or the app exits.
 - File: `saves\<game>.sav` in the data folder (`.srm` for Super NES games; plugin platforms may use their own extension).
   A changed Famicom Disk System disk is kept as `<game>.fds.sav`; the original `.fds` file is never written.
+- A Sega CD save file can be in the built-in BIOS's layout or Sega's. When a save changes from one layout to the other, the
+  file as it was is kept beside it: `<game>.sav.sega.bak` for Sega's layout, `<game>.sav.beamracer.bak` for the built-in one.
+  There is one copy per layout, and a change back never replaces the copy of the other layout. An earlier version kept one `<game>.sav.bak` for every layout; this version neither reads nor changes it, so keep it or delete it by hand.
+- If a save cannot be written (a file locked by another program, a full disk, a backup that cannot be copied), the app shows
+  one notice for each file that fails, and keeps trying every few seconds while it runs. Closing a game, opening another or quitting
+  writes what is pending at once. The save is written once the write works.
+  See [Troubleshooting](troubleshooting.md#a-save-could-not-be-written).
 - A patched game (ROM + patch chosen in the menu or library) has its own battery save, under the patched game's name.
 - **File > Battery Save > Export…** writes the current game's save to a file of your choice; **Import…** loads a `.sav`
   or `.srm` file into it. Import checks the size ("the size must match"), asks before overwriting and resets the game.

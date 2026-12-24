@@ -214,7 +214,9 @@ static class SegaCdTest
             failed += IsoBoot(dir, verbose);
             failed += Units(verbose);
             failed += OriginalBiosBackupRam(dir, verbose);
+            failed += CheckedBiosNames(dir, verbose);
             failed += SaveLayouts(dir, verbose);
+            failed += SegaCdHostTest.Run(dir, verbose);
             failed += BootRoutines(dir, verbose);
         }
         finally
@@ -225,6 +227,55 @@ static class SegaCdTest
         return failed == 0 ? 0 : 1;
     }
 
+
+    /// <summary>A file named as a region's original by another tool (us_scd1_9210.bin) beside the disc is used only when its bytes are a
+    /// known Sega CD BIOS. A 128 KB file of zeros under that name is not found, so it cannot stand in for a verified original (its CRC
+    /// would go into save states and netplay as the BIOS id).</summary>
+    static int CheckedBiosNames(string dir, bool verbose)
+    {
+        int failed = 0;
+        void Check(bool ok, string what)
+        {
+            if (!ok) failed++;
+            if (!ok || verbose) Console.WriteLine($"  {(ok ? "ok  " : "FAIL")} {what}");
+        }
+        string folder = Path.Combine(dir, "checked-bios");
+        if (Directory.Exists(folder)) Directory.Delete(folder, true);
+        Directory.CreateDirectory(folder);
+        string disc = Path.Combine(folder, "BRTEST.iso");
+        // no other copy may stand in for the test's files: the host's folders and any override are set aside
+        var savedOverride = McdBiosFile.Override;
+        var savedDirs = McdBiosFile.SearchDirs.ToArray();
+        McdBiosFile.Override = null;
+        McdBiosFile.SearchDirs.Clear();
+        NesCore.Firmware.FirmwareKnown? known = null;
+        try
+        {
+            var zeros = new byte[McdBios.Size];
+            uint zerosCrc = NesCore.RomPatcher.Crc32(zeros);
+            foreach (var name in McdBios.CheckedNames) File.WriteAllBytes(Path.Combine(folder, name), zeros);
+            Check(McdBiosFile.FindFile(disc, MdRegion.Usa) == null && McdBiosFile.FindFile(disc, MdRegion.Europe) == null && McdBiosFile.FindFile(disc, MdRegion.Japan) == null,
+                "a 128 KB file of zeros named as a region's BIOS beside the disc is not found");
+            Check(McdBiosFile.Find(disc, MdRegion.Usa)?.Id != zerosCrc, "the built-in or library BIOS is used instead of that file");
+
+            // a file of the same size that the catalog knows (registered here as a synthetic image, removed in finally) is found under the name
+            var good = new byte[McdBios.Size];
+            for (int i = 0; i < good.Length; i++) good[i] = (byte)(i * 7 + 3);
+            uint goodCrc = NesCore.RomPatcher.Crc32(good);
+            known = new NesCore.Firmware.FirmwareKnown("segacd", "bios", "U", "us_scd1_9210.bin", McdBios.Size, goodCrc, "5eed0000000000000000000000000000000000a1");
+            NesCore.Firmware.FirmwareCatalog.Register(known);
+            File.WriteAllBytes(Path.Combine(folder, "us_scd1_9210.bin"), good);
+            Check(McdBiosFile.FindFile(disc, MdRegion.Usa)?.Id == goodCrc, "a file of a catalogued Sega CD BIOS under a checked name beside the disc is found");
+        }
+        finally
+        {
+            if (known != null) NesCore.Firmware.FirmwareCatalog.Unregister(known);
+            McdBiosFile.Override = savedOverride;
+            McdBiosFile.SearchDirs.Clear();
+            McdBiosFile.SearchDirs.AddRange(savedDirs);
+        }
+        return failed;
+    }
 
     /// <summary>With a boot ROM other than the built-in one, a blank backup RAM shows Sega's empty layout to the sub CPU's first
     /// read (what Sega's BIOS writes when it formats); RAM holding anything is left alone. The ROM here is a synthetic stand-in
@@ -378,8 +429,8 @@ static class SegaCdTest
     }
 
     /// <summary>The layouts a Sega CD save can be in (<see cref="MegaCd.LayoutOf"/>), and the host's rule for keeping a save when a write
-    /// changes its layout (<see cref="NesCore.Sync.SaveLayoutGuard"/>): a copy as .bak once for each change, none for a new file or a
-    /// write in the same layout.</summary>
+    /// changes its layout (<see cref="NesCore.Sync.SaveLayoutGuard"/>): a copy as that layout's .bak (one per layout), none for a new
+    /// file or a write in the same layout.</summary>
     static int SaveLayouts(string dir, bool verbose)
     {
         int failed = 0;
@@ -411,31 +462,35 @@ static class SegaCdTest
         odd[7] = 1;
         Check(MegaCd.LayoutOf(odd) == MegaCd.BramLayout.Other, "data with no layout's signature is another layout");
 
-        string path = Path.Combine(dir, "layouts.sav"), bak = path + ".bak";
-        File.Delete(path);
-        File.Delete(bak);
-        var guard = new NesCore.Sync.SaveLayoutGuard();
+        // one backup per layout: a save in layout B that replaces A keeps A's copy as <save>.<A>.bak; the change back to A
+        // keeps B's copy as <save>.<B>.bak and leaves A's copy alone (A -> B -> A must not replace the only copy of A)
+        string path = Path.Combine(dir, "layouts.sav"), beamBak = path + ".beamracer.bak", segaBak = path + ".sega.bak";
+        foreach (var f in new[] { path, beamBak, segaBak }) File.Delete(f);
+        var guard = MegaCd.NewLayoutGuard();
         int L(byte[] b) => (int)MegaCd.LayoutOf(b);
-        guard.Loaded(NesCore.Sync.SaveLayoutGuard.NoFile);
+        // a file that is missing fails its check (it does not end the run)
+        static bool Same(string p, byte[] want) => File.Exists(p) && File.ReadAllBytes(p).AsSpan().SequenceEqual(want);
+        Check(guard.BackupPath(path, L(Beam(1))) == beamBak && guard.BackupPath(path, L(Sega(1))) == segaBak,
+            "a layout's backup is named for the layout: <save>.beamracer.bak, <save>.sega.bak");
         guard.Write(path, Beam(1), L(Beam(1)));
-        Check(!File.Exists(bak), "a new save keeps no copy");
-        guard.Loaded(L(Beam(1)));
+        Check(!File.Exists(beamBak) && !File.Exists(segaBak), "a new save keeps no copy");
         guard.Write(path, Beam(2), L(Beam(2)));
-        Check(!File.Exists(bak) && File.ReadAllBytes(path).AsSpan().SequenceEqual(Beam(2)), "a write in the same layout keeps no copy");
+        Check(!File.Exists(beamBak) && !File.Exists(segaBak) && Same(path, Beam(2)), "a write in the same layout keeps no copy");
         guard.Write(path, Sega(3), L(Sega(3)));
-        Check(File.Exists(bak) && File.ReadAllBytes(bak).AsSpan().SequenceEqual(Beam(2)) && File.ReadAllBytes(path).AsSpan().SequenceEqual(Sega(3)),
-            "a write in another layout keeps the file it replaces as .bak");
-        File.WriteAllBytes(bak, [0x7E]);
-        guard.Write(path, Sega(4), L(Sega(4)));
-        Check(File.ReadAllBytes(bak).AsSpan().SequenceEqual(new byte[] { 0x7E }), "later writes in that layout keep the copy made for that change");
+        Check(Same(beamBak, Beam(2)) && !File.Exists(segaBak) && Same(path, Sega(3)),
+            "a write in another layout keeps the file it replaces as that layout's .bak");
         guard.Write(path, Beam(5), L(Beam(5)));
-        Check(File.ReadAllBytes(bak).AsSpan().SequenceEqual(Sega(4)) && File.ReadAllBytes(path).AsSpan().SequenceEqual(Beam(5)),
-            "a change back keeps the file of the last layout as .bak");
-        guard.Loaded(L(Sega(4)));
+        Check(Same(segaBak, Sega(3)) && Same(path, Beam(5)), "a change back keeps the file of the layout it leaves as that layout's .bak");
+        Check(Same(beamBak, Beam(2)), "A -> B -> A: the first copy of layout A is still there after the change back (the only copy of it)");
         guard.Write(path, Sega(6), L(Sega(6)));
-        Check(File.ReadAllBytes(bak).AsSpan().SequenceEqual(Sega(4)), "a file loaded in its own layout is not copied at the next write");
-        File.Delete(path);
-        File.Delete(bak);
+        Check(Same(beamBak, Beam(5)) && Same(segaBak, Sega(3)),
+            "B -> A -> B: layout B's copy is replaced by the newer B file; layout A's copy is untouched by the other layout");
+        guard.Write(path, Sega(7), L(Sega(7)));
+        Check(Same(segaBak, Sega(3)), "a write in the same layout keeps the copies of the other layouts");
+        guard.Write(path, Beam(8), L(Beam(8)));
+        Check(Same(segaBak, Sega(7)) && Same(beamBak, Beam(5)),
+            "the copy is of the layout the file on disk has (read at the write), the other layout's copy is kept");
+        foreach (var f in new[] { path, beamBak, segaBak }) File.Delete(f);
         return failed;
     }
 

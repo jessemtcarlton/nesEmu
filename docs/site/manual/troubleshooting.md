@@ -119,6 +119,19 @@ See [Saves and states](saves-and-states.md#states-across-versions).
 See [Netplay](netplay.md#what-is-refused). The most common: the host has not forwarded UDP port 7845 on its router, or the
 two apps are different versions ("Protocol version mismatch").
 
+## A save could not be written
+
+The app says "Could not write <file>: <reason>" once, then keeps trying every few seconds while it runs. The usual causes:
+
+- another program has the file open without sharing it (a sync tool, an antivirus scan, another emulator, a Windows Explorer
+  preview); close it, and the next try writes the save;
+- a Sega CD save's backup (`<game>.sav.sega.bak` or `<game>.sav.beamracer.bak`) is locked: the save is not written until the
+  backup can be copied, so the save file keeps its old contents for then;
+- the disk is full or read-only.
+
+The app does not give up on the save while it runs. If you close the app while the save still cannot be written, the save
+from that last try is lost, so keep a copy of the file (**File > Battery Save > Export…**) if the game matters.
+
 ## Where are my files?
 
 `%APPDATA%\BeamRacer` (or `UserData` next to `BeamRacer.exe` in portable mode). See

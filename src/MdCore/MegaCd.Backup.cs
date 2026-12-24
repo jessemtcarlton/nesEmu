@@ -319,4 +319,9 @@ public sealed partial class MegaCd
         if (bram[^16..].SequenceEqual("RAM_CARTRIDGE___"u8)) return BramLayout.Sega;
         return BramLayout.Other;
     }
+
+    /// <summary>The guard for a Sega CD save file hosts write: its backups are named for the layouts (<c>.sega.bak</c>,
+    /// <c>.beamracer.bak</c>), one per layout.</summary>
+    public static NesCore.Sync.SaveLayoutGuard NewLayoutGuard() =>
+        new(l => ((BramLayout)l).ToString().ToLowerInvariant(), save => (int)LayoutOf(save));
 }

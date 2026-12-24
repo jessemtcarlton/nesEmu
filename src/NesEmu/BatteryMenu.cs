@@ -42,7 +42,11 @@ public static class BatteryMenu
             host.ImportBattery(data);
             status("Imported battery save");
         }
-        catch (Exception ex) { MessageBox.Show(owner, "Import failed:\n\n" + ex.Message, "BeamRacer", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+        catch (Exception ex)
+        {
+            // a plugin fault has stopped the game and the Error event has already shown it: no second box for it
+            if (host.IsLoaded) MessageBox.Show(owner, "Import failed:\n\n" + ex.Message, "BeamRacer", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
     }
 
     static void OpenFolder(Action<string> status)
