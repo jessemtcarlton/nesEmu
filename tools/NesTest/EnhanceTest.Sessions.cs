@@ -38,15 +38,15 @@ static partial class EnhanceTest
         var locks = new object[players];
         var ses = new NetplaySession[players];
         for (int i = 0; i < players; i++) { cores[i] = SpinningGameBoy(); locks[i] = new object(); }
-        ((IEnhancedCore)cores[0]).Enhancements = hostSet; // the joiner keeps Off until it joins
-        // hardcore: the session blocks the overclock for every peer when one of them is in hardcore mode
-        if (hardcore) foreach (var c in cores) ((IEnhancedCore)c).OverclockBlocked = true;
+        // the host's set goes on after its warm-up, so no overclock runs before the session (the hardcore check counts it)
         var expect = hardcore ? hostSet.Shared with { Overclock = 0 } : hostSet.Shared;
         for (int i = 0; i < 61; i++) { cores[0].ApplyInput(PadScript(i, 0)); cores[0].RunFrame(); }
+        ((IEnhancedCore)cores[0]).Enhancements = hostSet;
         Func<double> clock = () => net.Now;
         ses[0] = NetplaySession.CreateHost(new SimTransport(net, 0), cores[0], locks[0],
             new NetplayOptions { Delay = 1, MaxRollback = 8, Players = players, PlayerName = "H", ClockMs = clock, ManualService = true });
-        ses[1] = NetplaySession.CreateJoin(new SimTransport(net, 1), 0, cores[1], locks[1], new NetplayOptions { PlayerName = "C", ClockMs = clock, ManualService = true });
+        // the hardcore joiner makes the session block the overclock for every peer (EnhancementGate, each frame below)
+        ses[1] = NetplaySession.CreateJoin(new SimTransport(net, 1), 0, cores[1], locks[1], new NetplayOptions { PlayerName = "C", ClockMs = clock, ManualService = true, Hardcore = hardcore });
         for (int t = 0; t < 40000 && !ses.All(s => s.IsRunning || s.Closed); t++) { net.Now += 1; foreach (var s in ses) s.Service(); }
         if (!ses.All(s => s.IsRunning))
         {
@@ -71,6 +71,7 @@ static partial class EnhanceTest
             if (st == NetStep.Closed) { Check(false, $"session set: peer {i} closed: {ses[i].CloseReason}"); foreach (var s in ses) s.Dispose(); return; }
             if (st == NetStep.Stall) { next[i] += 1; continue; }
             sample[i]++;
+            EnhancementGate.BeforeFrames(cores[i], EnhancementSet.Empty, decided: true, hardcore: ses[i].AnyHardcore);
             cores[i].ApplyInput(merged); cores[i].RunFrame(); ses[i].EndFrame();
             cores[i].ReadSamples(drain);
             frames[i]++;
@@ -130,14 +131,35 @@ static partial class EnhanceTest
         Check(replayDiff < 0, "movie set: a replay with the movie's set matches the recorded state hashes on every frame");
         int offDiff = ReplayDiff(loaded, hashes, forceOff: true, n);
         Check(offDiff >= 0, $"movie set: a replay with the overclock forced off differs from the recording{(offDiff >= 0 ? $" (from frame {offDiff})" : "")}");
+
+        // a block-less movie (no enhancement block: the format before the sets, or one recorded with everything off) plays
+        // with everything off, whatever the core was set to before it
+        var plain = SpinningGameBoy();
+        ((IEnhancedCore)plain).Enhancements = Enhancements.Off;
+        var recPlain = new MovieSession();
+        var mp = recPlain.StartRecording(plain, fromPowerOn: true, author: "enhancetest");
+        var plainHashes = new uint[n];
+        for (int k = 0; k < n; k++)
+        {
+            plain.ApplyInput(recPlain.Process(PadScript(k, 0)));
+            plain.RunFrame();
+            recPlain.AfterFrame(plain);
+            plainHashes[k] = plain.StateHash();
+        }
+        recPlain.Stop(plain);
+        var blockless = Movie.FromBytes(mp.ToBytes());
+        Check(blockless.Enhancements.Shared.IsOff, "block-less movie: it stores no set");
+        int plainDiff = ReplayDiff(blockless, plainHashes, forceOff: false, n, start: new Enhancements(true, 100, false));
+        Check(plainDiff < 0, $"block-less movie: a core set to sprites and overclock 100 plays it with its set off, same state hashes{(plainDiff >= 0 ? $" (differs from frame {plainDiff})" : "")}");
     }
 
     /// <summary>The first frame whose state hash differs from <paramref name="hashes"/> when <paramref name="movie"/> plays back (-1: none).
     /// <paramref name="forceOff"/> takes the overclock away after the movie has set its own.</summary>
-    static int ReplayDiff(Movie movie, uint[] hashes, bool forceOff, int n)
+    static int ReplayDiff(Movie movie, uint[] hashes, bool forceOff, int n, Enhancements? start = null)
     {
         var play = SpinningGameBoy();
         var ps = new MovieSession();
+        if (start is { } s) ((IEnhancedCore)play).Enhancements = s; // the core's own set before the movie takes over
         ps.StartPlayback(play, movie);
         if (forceOff) ((IEnhancedCore)play).Enhancements = Enhancements.Off;
         for (int k = 0; k < n; k++)
@@ -263,17 +285,18 @@ static partial class EnhanceTest
         }
         var run = Make();
         for (int f = 0; f < Enhancements.SettleFrames + 20; f++) ((IConsoleCore)run).RunFrame(); // past the start-up settle: the overclock runs
+        run.Write(0xD40E, 0); // NMIEN off: the jammed frame's hold is the only one (needed, not defensive: the check fails without it)
         run.Cpu.Jammed = true;
         ((IConsoleCore)run).RunFrame();
         var ms = new MemoryStream();
         ((IConsoleCore)run).SaveStateRaw(ms);
         var snap = ms.ToArray();
-        run.Cpu.Jammed = false;
+        run.Reset(); // the Reset key leaves the jam
         ((IConsoleCore)run).RunFrame();
         uint continuous = ((IConsoleCore)run).StateHash();
         var back = Make();
         ((IConsoleCore)back).LoadStateRaw(snap);
-        back.Cpu.Jammed = false;
+        back.Reset();
         ((IConsoleCore)back).RunFrame();
         uint loaded = ((IConsoleCore)back).StateHash();
         Check(continuous == loaded && run.OverclockCycles > 0,

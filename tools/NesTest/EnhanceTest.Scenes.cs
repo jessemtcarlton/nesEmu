@@ -13,15 +13,16 @@ static partial class EnhanceTest
 {
     /// <summary>One sprite scene: the chip, how to build it, the sprites past its line limit, the pixels each one adds (-1: not
     /// counted exactly), and the chip's flags (null: the chip has none that are readable).</summary>
-    sealed record SpriteScene(string Name, Func<IConsoleCore> Make, Action<IConsoleCore> Build, Func<IConsoleCore, uint>? Flags, int Extra, int PixelsEach);
+    sealed record SpriteScene(string Name, Func<IConsoleCore> Make, Action<IConsoleCore> Build, Func<IConsoleCore, ulong>? Flags, int Extra, int PixelsEach);
 
     /// <summary>What one run of a scene shows: after every frame, the state hash, the chip's flags and the picture's hash, and the
     /// last picture; the flags' OR over the run (the scene must reach the limit, so some flag must show).</summary>
     sealed class SpriteRun
     {
-        public uint[] States = [], Flags = [], Pictures = [];
+        public uint[] States = [], Pictures = [];
+        public ulong[] Flags = [];
         public uint[] Last = [];
-        public uint FlagsOr;
+        public ulong FlagsOr;
     }
 
     const int SceneFrames = 3;
@@ -33,7 +34,7 @@ static partial class EnhanceTest
         // a warm-up first (a BIOS clears the video memory when it starts), the same in both runs
         for (int w = 0; w < (core is MsxCore.Msx ? 120 : 4); w++) { core.ApplyInput(default); core.RunFrame(); while (core.ReadSamples(Drain) > 0) { } }
         sc.Build(core);
-        var run = new SpriteRun { States = new uint[SceneFrames], Flags = new uint[SceneFrames], Pictures = new uint[SceneFrames] };
+        var run = new SpriteRun { States = new uint[SceneFrames], Flags = new ulong[SceneFrames], Pictures = new uint[SceneFrames] };
         for (int f = 0; f < SceneFrames; f++)
         {
             core.ApplyInput(default);
@@ -69,7 +70,7 @@ static partial class EnhanceTest
         }
     }
 
-    static string Describe(uint[] off, uint[] on)
+    static string Describe(ulong[] off, ulong[] on)
     {
         for (int i = 0; i < off.Length; i++) if (off[i] != on[i]) return $"frame {i}: off {off[i]:X2} on {on[i]:X2}";
         return "same";
@@ -98,6 +99,8 @@ static partial class EnhanceTest
         yield return MsxScene();
         yield return MsxScene(overlap: true);
         yield return MsxGraphic3Scene();
+        yield return MsxGraphic3Scene(overlap: true);
+        yield return MsxGraphic3Scene(collide: true);
     }
 
     // ---------------------------------------------------------------- Sega 8-bit (the VDP's ports as the CPU writes them)
@@ -194,7 +197,7 @@ static partial class EnhanceTest
         return md;
     }
 
-    static uint MdFlags(IConsoleCore core) => ((MdCore.Md)core).Vdp.ReadStatus(0) & 0x60u;
+    static ulong MdFlags(IConsoleCore core) => ((MdCore.Md)core).Vdp.ReadStatus(0) & 0x60u;
 
     static void MdBuild(IConsoleCore core, bool overlap)
     {
@@ -324,7 +327,8 @@ static partial class EnhanceTest
 
     /// <summary>Super NES: 18 sprites of 16 x 16 on a line: 36 tiles, past the chip's 34 (and 18 sprites, under the range's 32). The
     /// chip stops at its 34th tile, so the last sprite's tiles are the enhancement's. That sprite is in a second palette (red), so
-    /// its pixels show; the time-over flag is STAT77's, the range-over flag stays clear.</summary>
+    /// its pixels show. The other 110 sprites sit off the screen, so the time-over flag (0x80, STAT77) is the only one set and the
+    /// range-over flag (0x40) stays clear.</summary>
     static SpriteScene SnesTimeOverScene() => new("Super NES: 18 16 x 16 sprites on a line (36 tiles, 34 a line)",
         SnesScene().Make,
         core =>
@@ -345,6 +349,7 @@ static partial class EnhanceTest
                 ppu.Oam[i * 4 + 3] = (byte)(0x30 | (i == 0 ? 2 : 0));              // priority 3; sprite 0 in palette 1
                 ppu.Oam[0x200 + (i >> 2)] |= (byte)(2 << ((i & 3) * 2));           // large (16 x 16)
             }
+            for (int i = 18; i < 128; i++) ppu.Oam[i * 4 + 1] = 0xF0;              // the rest off the screen: not on the line
         },
         core => (uint)((SnesCore.Snes)core).Read(0x00213E) & 0xC0u, -1, -1);
 
@@ -404,11 +409,32 @@ static partial class EnhanceTest
             }
             vram[6 * 4] = 0xD0;
         },
-        core => ((MsxCore.Msx)core).Vdp.ReadStatus(0) & 0x60u, overlap ? 0 : 2, 64);
+        MsxFlags, overlap ? 0 : 2, 64);
+
+    /// <summary>The chip's flags, whole: S#0 (F, the fifth or ninth sprite flag, the collision flag and the sprite number in bits 0 to 4),
+    /// then S#3, S#4, S#6 and S#5 through R15 (R15 back to 0 after). S#5 comes last: reading it clears the collision coordinates.</summary>
+    static ulong MsxFlags(IConsoleCore core)
+    {
+        var vdp = ((MsxCore.Msx)core).Vdp;
+        ulong v = vdp.ReadStatus(0);
+        int shift = 8;
+        foreach (byte r in new byte[] { 3, 4, 6, 5 })
+        {
+            vdp.WriteControl(r, 0); vdp.WriteControl(0x8F, 0);
+            v |= (ulong)vdp.ReadStatus(0) << shift;
+            shift += 8;
+        }
+        vdp.WriteControl(0x00, 0); vdp.WriteControl(0x8F, 0);
+        return v;
+    }
 
     /// <summary>MSX2 (V9938), graphic 3 (the sprite mode of graphics 3 to 7): 10 sprites on a line (8 a line). The colour comes from
-    /// the colour table (16 bytes a sprite), the ninth sprite flag shows the chip's limit.</summary>
-    static SpriteScene MsxGraphic3Scene() => new("MSX2 (V9938), graphic 3 (sprite mode 2): 10 sprites on a line (8 a line)",
+    /// the colour table (16 bytes a sprite), the ninth sprite flag shows the chip's limit. <paramref name="overlap"/>: the ninth sprite
+    /// sits over the first, so it must neither collide nor be drawn over it (the count of new pixels is not fixed: only that some are
+    /// drawn); <paramref name="collide"/>: the chip's own sprites 0 and 1 overlap, so the collision coordinates are not zero.</summary>
+    static SpriteScene MsxGraphic3Scene(bool overlap = false, bool collide = false) => new(overlap ? "MSX2 (V9938), graphic 3: a ninth sprite over the first (it neither collides nor sets the coordinates)"
+        : collide ? "MSX2 (V9938), graphic 3: the chip's own sprites 0 and 1 collide (the coordinates are not zero), 2 extra sprites drawn"
+        : "MSX2 (V9938), graphic 3 (sprite mode 2): 10 sprites on a line (8 a line)",
         () => MsxTest.Machine(MsxModel.Msx2),
         core =>
         {
@@ -425,11 +451,14 @@ static partial class EnhanceTest
             for (int i = 0; i < 10; i++)
             {
                 vram[i * 4] = 39;                       // Y: the top at line 40
-                vram[i * 4 + 1] = (byte)(8 + i * 16);   // X
+                int x = 8 + i * 16;
+                if (collide && i == 1) x = 12;          // over sprite 0
+                if (overlap && i == 8) x = 8;           // over sprite 0
+                vram[i * 4 + 1] = (byte)x;              // X
                 vram[i * 4 + 2] = 1;                    // pattern 1
                 for (int row = 0; row < 8; row++) vram[0x1FE00 + i * 16 + row] = 0x0F; // colour 15, no colour-table bits
             }
             vram[10 * 4] = 216; // the end of the list
         },
-        core => ((MsxCore.Msx)core).Vdp.ReadStatus(0) & 0x60u, 2, 64);
+        MsxFlags, overlap ? -1 : 2, overlap ? -1 : 64);
 }

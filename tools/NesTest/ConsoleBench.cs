@@ -57,7 +57,8 @@ static class ConsoleBench
             long allocated = GC.GetAllocatedBytesForCurrentThread() - alloc0;
             double allocPerFrame = allocated / (double)frames;
             long steady = GC.GetAllocatedBytesForCurrentThread() - steadyFrom;
-            double steadyPerFrame = steady / (double)steadyFrames;
+            // the gate covers the last steadyFrames measured frames, or all of them when the run is shorter
+            double steadyPerFrame = steady / (double)Math.Min(frames, steadyFrames);
             if (steady > 0) bad++;
             uint pic = 2166136261;
             for (int i = 0; i < core.FrameWidth * core.FrameHeight; i++) pic = (pic ^ core.FrameBuffer[i]) * 16777619;

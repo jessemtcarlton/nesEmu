@@ -135,6 +135,7 @@ colours** in [Display](display.md)).
 
 - Netplay: every player runs the host's sprite-limit and overclock settings (they travel with the game when a player joins),
   so the games stay in step; the items are greyed out during a session. Colour correction is each player's own.
+  A session with a player in RetroAchievements hardcore mode runs no overclock on any peer.
 - Movies record the sprite-limit and overclock settings, and play them back the same; colour correction is not recorded.
   A movie stores what the console ran: a recording made in RetroAchievements hardcore mode has no overclock, since none ran.
   The sprite-limit and overclock items are greyed out while a movie records or plays (the movie sets them; the desktop,
