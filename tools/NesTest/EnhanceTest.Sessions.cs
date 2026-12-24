@@ -55,7 +55,8 @@ static partial class EnhanceTest
             return;
         }
         var joinerSet = ((IEnhancedCore)cores[1]).Enhancements;
-        Check(joinerSet == expect, $"session set{(hardcore ? " (hardcore)" : "")}: the joiner took the host's sprite limit and overclock ({joinerSet.ToText()})");
+        // the handshake carries the host's stored set; a hardcore session blocks the overclock at run time (checked below)
+        Check(joinerSet == hostSet.Shared, $"session set{(hardcore ? " (hardcore)" : "")}: the joiner took the host's sprite limit and overclock ({joinerSet.ToText()})");
         byte[] start = cores[0].SaveState();
         long desync = -1;
         foreach (var s in ses) s.Desync += f => desync = f;
