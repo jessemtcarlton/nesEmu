@@ -4,7 +4,7 @@
 
 ## Desktop
 
-**Tools > Lua Script Window...** (Ctrl+L) opens a window with a toolbar, a path box, the editor and the console. The divider
+**Tools > Lua Script Window…** (Ctrl+L) opens a window with a toolbar, a path box, the editor and the console. The divider
 between editor and console can be dragged.
 
 When the window opens, the most recent script that still exists is shown in the editor but not started (if it is the
@@ -25,9 +25,9 @@ end
 | button | key | what it does |
 |---|---|---|
 | New | Ctrl+N | A new untitled script with the starting text (asks about unsaved changes first) |
-| Open... | Ctrl+O | Pick a `.lua` file: it is loaded into the editor **and started** |
+| Open… | Ctrl+O | Pick a `.lua` file: it is loaded into the editor **and started** |
 | Save | Ctrl+S | Save; an untitled script asks for a name |
-| Save As... | Ctrl+Shift+S | Save under a new name |
+| Save As… | Ctrl+Shift+S | Save under a new name |
 | Save & Run | F5 | Saves the script if it has a file and changes, then (re)starts it. An **untitled** script runs straight from the editor without being saved (the console shows `--- untitled.lua (not saved) ---`) |
 | Stop | Shift+F5 | Stops the script |
 | Restart | | Reads the file from disk again (when the editor has no unsaved changes) and restarts it |
@@ -75,7 +75,7 @@ console. It keeps the last 2000 lines. The script's start (`--- name.lua ---`), 
 
 ## Android
 
-**Menu > Game > Lua script...** shows the console and the buttons **Load...**, **Restart**, **Stop**, **Edit script** and
+**Menu > Game > Lua script…** shows the console and the buttons **Load…**, **Restart**, **Stop**, **Edit script** and
 **New script**.
 
 **Edit script** opens the loaded script (or a new one when none was loaded) in a full-screen editor: a monospace text field

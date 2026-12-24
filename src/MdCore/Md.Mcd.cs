@@ -13,6 +13,7 @@ public sealed partial class Md
     const int McdSlice = MdVdp.LineClocks / 4;
 
     /// <summary>The Sega CD, when a disc is loaded.</summary>
+    [field: StateNullable] // DetachMcd takes it away (a Mega CD unit closed in the middle of a session)
     public MegaCd? Mcd { get; private set; }
 
     /// <summary>The boot ROM for the next disc (null = by <see cref="McdBiosFile.Mode"/>).</summary>

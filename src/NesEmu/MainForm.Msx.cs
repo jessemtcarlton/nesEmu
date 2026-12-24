@@ -44,9 +44,9 @@ public sealed partial class MainForm
         var fromLibrary = (ToolStripMenuItem)fw.DropDownItems[^1];
         fw.DropDownOpening += (_, _) => MarkLibraryChoice(fromLibrary, "msx"); // MainForm.Firmware.cs
         fw.DropDownItems.Add(new ToolStripSeparator());
-        fw.DropDownItems.Add(new ToolStripMenuItem("Set &main ROM (32 KB)...", null, (_, _) => PickMsxRom(0)));
-        fw.DropDownItems.Add(new ToolStripMenuItem("Set MSX2 &SUB-ROM (16 KB)...", null, (_, _) => PickMsxRom(1)));
-        fw.DropDownItems.Add(new ToolStripMenuItem("Set &disk ROM (16 KB)...", null, (_, _) => PickMsxRom(2)));
+        fw.DropDownItems.Add(new ToolStripMenuItem("Set &main ROM (32 KB)…", null, (_, _) => PickMsxRom(0)));
+        fw.DropDownItems.Add(new ToolStripMenuItem("Set MSX2 &SUB-ROM (16 KB)…", null, (_, _) => PickMsxRom(1)));
+        fw.DropDownItems.Add(new ToolStripMenuItem("Set &disk ROM (16 KB)…", null, (_, _) => PickMsxRom(2)));
         fw.DropDownItems.Add(new ToolStripMenuItem("&Forget the original ROMs", null, (_, _) =>
         {
             _settings.MsxMainRom = _settings.MsxSubRom = _settings.MsxDiskRom = "";

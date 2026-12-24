@@ -362,5 +362,20 @@ public sealed partial class GbPpu
 
     internal bool StateIsConsistent() =>
         _line is >= 0 and < Lines && _dot is >= 0 and < DotsPerLine && _objCount is >= 0 and <= 10 && _bgCount is >= 0 and <= 8
-        && _bgHead is >= 0 and < 8 && _objHead is >= 0 and < 8 && _x is >= 0 and <= Width && _lcdHead is >= 0 and < 8 && _lcdCount is >= 0 and <= 8;
+        && _bgHead is >= 0 and < 8 && _objHead is >= 0 and < 8 && _x is >= 0 and <= Width && _lcdHead is >= 0 and < 8 && _lcdCount is >= 0 and <= 8
+        // indices read from the state: an object's OAM index is used to address OAM (40 entries), the stalled slot to pick one of
+        // the 10 selected objects, and a queued pixel's X to address the line (a bad one would fail the next frame)
+        && _stallObj is >= -1 and < 10 && OamIndexesAreValid() && LcdXAreValid();
+
+    bool OamIndexesAreValid()
+    {
+        for (int i = 0; i < _objIndex.Length; i++) if (_objIndex[i] >= 40) return false;
+        return true;
+    }
+
+    bool LcdXAreValid()
+    {
+        for (int i = 0; i < _lcdX.Length; i++) if (_lcdX[i] >= Width) return false; // LcdDot writes _back[line * Width + x]
+        return true;
+    }
 }

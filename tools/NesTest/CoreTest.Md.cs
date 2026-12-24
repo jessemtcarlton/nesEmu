@@ -31,6 +31,7 @@ static partial class CoreTest
                 && probe.Input.Ports[0].Buttons.Count == 12,
                 $"{sys}: system, {probe.FrameRate:F4} fps, {probe.FrameWidth}x{probe.FrameHeight}, {probe.AudioChannels} channels, {probe.Input.Ports.Count} ports of {probe.Input.Ports[0].Buttons.Count} buttons, flags at byte 11");
             GbDeterminism(make, sys);
+            StateFileMutations(make, sys, 40);
             GbRewind(make, sys);
             GbRunAhead(make, sys);
             GbNetplay(make, sys);

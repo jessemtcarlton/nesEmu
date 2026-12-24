@@ -161,7 +161,7 @@ public sealed class BindingDiagramControl : Control
             var textRect = new Rectangle(nameRect.Right + pad, box.Y, box.Right - nameRect.Right - 2 * pad, box.Height);
             const TextFormatFlags f = TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis;
             TextRenderer.DrawText(g, c.Name, Font, nameRect, held ? Theme.Cyan : Theme.Dim, f);
-            TextRenderer.DrawText(g, capturing ? "Press..." : _short[i], Font, textRect, Theme.Ink, f);
+            TextRenderer.DrawText(g, capturing ? "Press…" : _short[i], Font, textRect, Theme.Ink, f);
         }
     }
 

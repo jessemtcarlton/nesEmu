@@ -110,7 +110,7 @@ public sealed partial class MainForm
         view.DropDownItems.Add(filter);
         view.DropDownItems.Add(rotation);
         view.DropDownItems.Add(tvFrame);
-        view.DropDownItems.Add(new ToolStripMenuItem("&Display settings (overscan, scanlines, Game Boy colours)...", null, (_, _) => ShowDisplayDialog()));
+        view.DropDownItems.Add(new ToolStripMenuItem("&Display settings (overscan, scanlines, Game Boy colours)…", null, (_, _) => ShowDisplayDialog()));
         _fullscreenItem.Click += (_, _) => ToggleFullscreen();
         view.DropDownItems.Add(_fullscreenItem);
         var rend = new ToolStripMenuItem("&Renderer");

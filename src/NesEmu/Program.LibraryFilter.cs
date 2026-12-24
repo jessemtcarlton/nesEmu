@@ -1,0 +1,157 @@
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using NesCore.Firmware;
+using NesCore.Systems;
+
+namespace NesEmu;
+
+// Selftest of the library's system filter on a folder of its own (the selftest ROM, a Game Boy test ROM from testroms and a
+// synthetic GBA BIOS): the remembered system survives a folder without it and a scan's partial batch, a firmware-only system has
+// its tile, the keys (Enter on the System button, Ctrl+1 to Ctrl+9) do what the manual says, and rebuilding the tiles leaks no
+// window. Runs in --ui-only too.
+static partial class Program
+{
+    [DllImport("user32.dll")] static extern int GetGuiResources(nint process, int flags);
+
+    static int LibraryFilterSelfTest(MainForm form, EmulatorHost host, string rom, string outDir)
+    {
+        string gb = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(rom))!, "..", "gb", "acid2", "dmg-acid2.gb"));
+        if (!File.Exists(gb)) { Console.WriteLine("selftest: library filter skipped (no testroms/gb/acid2/dmg-acid2.gb)"); return 0; }
+        int fail = 0;
+        void Check(bool ok, string what) { if (!ok) { fail++; Console.Error.WriteLine("selftest: library filter: FAIL " + what); } }
+        string dir = Path.Combine(Path.GetFullPath(outDir), "library-filter"), nesOnly = Path.Combine(Path.GetFullPath(outDir), "library-filter-nes");
+        Directory.CreateDirectory(dir);
+        Directory.CreateDirectory(nesOnly);
+        File.Copy(rom, Path.Combine(dir, Path.GetFileName(rom)), true);
+        File.Copy(rom, Path.Combine(nesOnly, Path.GetFileName(rom)), true);
+        File.Copy(gb, Path.Combine(dir, Path.GetFileName(gb)), true);
+        // a synthetic GBA BIOS (random bytes, its hashes registered for this test only): the GBA has firmware but no games here
+        var fwData = new byte[16384];
+        new Random(11).NextBytes(fwData);
+        Directory.CreateDirectory(Path.Combine(dir, "BIOS"));
+        File.WriteAllBytes(Path.Combine(dir, "BIOS", "selftest-gba.bin"), fwData);
+        var fwKnown = new FirmwareKnown("gba", "bios", "TEST", "selftest-gba.bin", fwData.Length, NesCore.RomPatcher.Crc32(fwData),
+            Convert.ToHexStringLower(System.Security.Cryptography.SHA1.HashData(fwData)));
+        FirmwareCatalog.Register(fwKnown);
+        var keepFw = FirmwareIndex.Current;
+        var lib = form.AppSettings.Library;
+        string? folder = lib.Folder;
+        int system = lib.System;
+        string view = lib.View;
+        string tree = Path.Combine(Path.GetFullPath(outDir), "library-filter-tree");
+        foreach (var (sub, file) in new[] { ("Nintendo - NES", rom), ("NES hacks", rom), ("Nintendo - Game Boy", gb) })
+        {
+            Directory.CreateDirectory(Path.Combine(tree, sub));
+            File.Copy(file, Path.Combine(tree, sub, Path.GetFileName(file)), true);
+        }
+        LibraryForm Open(string path)
+        {
+            lib.Folder = path;
+            var l = form.ShowLibrary();
+            var t = Stopwatch.StartNew();
+            while (!(l.IndexLoaded && l.FirmwareScanned && l.SystemTiles.Count(x => x.Games > 0) == (path == nesOnly ? 1 : 2)) && t.Elapsed.TotalSeconds < 20) Pump(20);
+            Pump(100);
+            return l;
+        }
+        try
+        {
+            lib.System = (int)ConsoleSystem.GameBoy;
+            // a folder without the remembered system: all shown, the setting kept
+            var l = Open(nesOnly);
+            Check(l.SystemsButtonText == "System: All" && l.SavedSystem == (int)ConsoleSystem.GameBoy,
+                $"a folder without the remembered system shows all and keeps it: \"{l.SystemsButtonText}\", saved {l.SavedSystem}");
+            l.Close(); Pump(100);
+            // back to a folder with it: filtered again
+            l = Open(dir);
+            Check(l.SystemsButtonText == "System: Game Boy" && l.RowCount == 1, $"the remembered system filters again when its games are back: \"{l.SystemsButtonText}\", {l.RowCount} rows");
+            // a scan's first batch without it: all shown, the setting kept; the whole folder: filtered again
+            l.TestShowBatch(e => e.System == ConsoleSystem.Nes);
+            Check(l.SystemsButtonText == "System: All" && l.SavedSystem == (int)ConsoleSystem.GameBoy, $"a partial batch keeps the remembered system: \"{l.SystemsButtonText}\", saved {l.SavedSystem}");
+            l.TestShowFull();
+            Check(l.SystemsButtonText == "System: Game Boy" && l.RowCount == 1, $"the whole folder filters again: \"{l.SystemsButtonText}\", {l.RowCount} rows");
+
+            // a firmware-only system: a tile with 0 games and its BIOS line, and choosing it shows its BIOS / firmware section
+            Check(l.SystemTiles.Any(x => x.System == ConsoleSystem.GameBoyAdvance && x.Games == 0), "a tile for the GBA (BIOS only): " + string.Join(", ", l.SystemTiles));
+            l.ShowSystems(); Pump(50);
+            string? tile = l.TileText(ConsoleSystem.GameBoyAdvance);
+            Check(tile != null && tile.Contains("0 games", StringComparison.Ordinal) && tile.Contains("BIOS \u2713", StringComparison.Ordinal), "the GBA tile says 0 games and BIOS \u2713: " + tile?.Replace('\n', '/'));
+            l.ChooseSystem(ConsoleSystem.GameBoyAdvance); Pump(50);
+            Check(l.RowCount == 0 && l.FirmwareLines.Any(x => x.Contains("TEST", StringComparison.Ordinal)), "the GBA shows its BIOS / firmware section: " + string.Join(" / ", l.FirmwareLines));
+
+            // rebuilding the tiles leaves none behind: the window count stays flat over 20 rounds
+            l.ChooseSystem(null); Pump(50);
+            l.ShowSystems(); l.ChooseSystem(null); Pump(50);
+            int user0 = GetGuiResources(Process.GetCurrentProcess().Handle, 1); // GR_USEROBJECTS
+            for (int i = 0; i < 20; i++) { l.ShowSystems(); Pump(5); l.ChooseSystem(null); Pump(5); }
+            int user1 = GetGuiResources(Process.GetCurrentProcess().Handle, 1);
+            Check(user1 - user0 <= 4 && l.TileControls == l.SystemTiles.Count + 1, $"20 rebuilds of the tiles: USER objects {user0} -> {user1}, {l.TileControls} tile controls for {l.SystemTiles.Count + 1} tiles");
+
+            // Ctrl+1 opens the tiles, Ctrl+2 to Ctrl+9 the views in order (Favourites, Recent, All, ...)
+            Check(l.TestKey(Keys.Control | Keys.D1) && l.SystemsShown, "Ctrl+1 shows the Systems view");
+            Check(l.TestKey(Keys.Control | Keys.D2) && !l.SystemsShown && l.ViewShown == "*fav", "Ctrl+2 shows Favourites: " + l.ViewShown);
+            Check(l.TestKey(Keys.Control | Keys.D4) && l.ViewShown == "*all", "Ctrl+4 shows All: " + l.ViewShown);
+
+            // Enter on the focused System button opens the tiles; it does not play the selected game
+            string? romBefore = host.RomPath;
+            l.TestFocus(l.SystemButton); Pump(20);
+            bool handled = l.TestKey(Keys.Enter);
+            Pump(200);
+            Check(handled && !l.IsDisposed && l.SystemsShown && host.RomPath == romBefore,
+                $"Enter on the System button opens the tiles, no game started (shown {(!l.IsDisposed && l.SystemsShown)}, rom {host.RomPath})");
+            if (!l.IsDisposed) l.Close();
+            Pump(100);
+
+            // a folder per system: no folder buttons and no Category column (the system filter says it); a system with two folders
+            // shows them, counted within it; a folder view of one system is kept, not forgotten, while another system is shown
+            lib.System = -1;
+            l = Open(tree);
+            Check(l.FolderViewIds.Count == 0 && !l.CategoryShown, "a folder per system, all shown: no folder buttons: " + string.Join(", ", l.FolderViewIds));
+            l.ChooseSystem(ConsoleSystem.Nes); Pump(50);
+            Check(l.FolderViewIds.Count == 2 && l.CategoryShown && l.RowCount == 2, $"NES in two folders: their buttons and the Category column: {string.Join(", ", l.FolderViewIds)}, {l.RowCount} rows");
+            l.SelectView("NES hacks"); Pump(50);
+            Check(l.RowCount == 1 && l.ViewShown == "NES hacks", $"a folder button filters: {l.ViewShown}, {l.RowCount} rows");
+            l.ChooseSystem(ConsoleSystem.GameBoy); Pump(50);
+            Check(l.FolderViewIds.Count == 0 && l.ViewShown == "*all" && l.RowCount == 1 && lib.View == "NES hacks",
+                $"Game Boy in one folder: no folder buttons, All shown, the NES folder view kept: {l.ViewShown}, {l.RowCount} rows, saved {lib.View}");
+            l.ChooseSystem(ConsoleSystem.Nes); Pump(50);
+            Check(l.ViewShown == "NES hacks" && l.RowCount == 1, $"back to NES: its folder view again: {l.ViewShown}, {l.RowCount} rows");
+            l.Close(); Pump(100);
+            Console.WriteLine($"selftest: library filter: remembered system, firmware-only tile, keys, tile rebuilds, folder buttons: {fail} failures");
+        }
+        finally
+        {
+            lib.Folder = folder;
+            lib.System = system;
+            lib.View = view;
+            FirmwareCatalog.Unregister(fwKnown);
+            FirmwareIndex.Current = keepFw;
+        }
+        return fail == 0 ? 0 : 16;
+    }
+}
+
+static partial class Program
+{
+    /// <summary>
+    /// A synthetic window: a text box and an auto-sized button on one line, placed by hand (no layout panel). After the theme it
+    /// must pass the audit: the button takes the text box's height and line (it stops sizing itself, or its own size wins back).
+    /// </summary>
+    static int ThemeRowSelfTest()
+    {
+        using var f = new Form { ClientSize = new Size(420, 80), StartPosition = FormStartPosition.Manual, Location = new Point(-2000, -2000), ShowInTaskbar = false };
+        var box = new TextBox { Location = new Point(12, 20), Width = 200 };
+        var btn = new Button { Text = "Add", AutoSize = true, Location = new Point(220, 18) };
+        f.Controls.Add(box);
+        f.Controls.Add(btn);
+        Theme.Apply(f);
+        f.Show();
+        Pump(50);
+        Theme.AlignRows(f);
+        Pump(20);
+        var issues = Theme.Audit(f);
+        foreach (var i in issues) Console.Error.WriteLine("selftest: theme row: FAIL " + i);
+        Console.WriteLine($"selftest: theme row (text box + auto-sized button): button {btn.Height} px, box {box.Height} px, {issues.Count} audit problems");
+        f.Close();
+        return issues.Count == 0 && btn.Height == Math.Max(box.Height, btn.Height) ? 0 : 17;
+    }
+}

@@ -59,8 +59,8 @@ public sealed partial class MainForm
         menu.DropDownOpening += (_, _) =>
         {
             foreach (var (m, it) in models) it.Checked = m == Host.GbModelSetting;
-            dmgBoot.Text = "Original Game Boy boot ROM" + BootName(_settings.GameBoyBootRom) + "...";
-            cgbBoot.Text = "Original Game Boy Color boot ROM" + BootName(_settings.GameBoyColorBootRom) + "...";
+            dmgBoot.Text = "Original Game Boy boot ROM" + BootName(_settings.GameBoyBootRom) + "…";
+            cgbBoot.Text = "Original Game Boy Color boot ROM" + BootName(_settings.GameBoyColorBootRom) + "…";
             bool noFiles = _settings.GameBoyBootRom.Length == 0 && _settings.GameBoyColorBootRom.Length == 0;
             noBoot.Checked = noFiles && !_settings.GameBoyBootIntro;
             intro.Checked = noFiles && _settings.GameBoyBootIntro;

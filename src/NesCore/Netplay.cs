@@ -308,7 +308,7 @@ public sealed partial class NetplaySession : IDisposable
         s.MaxRollback = Math.Clamp(opt.MaxRollback, 0, MaxRollbackLimit);
         s._game = HostGame(core, emuLock, opt);
         s._phase = Phase.Lobby;
-        s.Say($"Waiting for {s.PlayerCount - 1} player{(s.PlayerCount > 2 ? "s" : "")}... (game is on hold)");
+        s.Say($"Waiting for {s.PlayerCount - 1} player{(s.PlayerCount > 2 ? "s" : "")}… (game is on hold)");
         return s;
     }
 
@@ -332,7 +332,7 @@ public sealed partial class NetplaySession : IDisposable
                 w.Write(new byte[Math.Max(0, JoinMinBytes - (int)w.BaseStream.Length)]); // padding: the host's answer is never much larger than this
             }));
         s.AnyHardcore = opt.Hardcore;
-        s.Say("Connecting...");
+        s.Say("Connecting…");
         return s;
     }
 
@@ -454,7 +454,7 @@ public sealed partial class NetplaySession : IDisposable
                 }));
             InitLogs();
             _phase = Phase.Transfer;
-            Say("Sending the game state...");
+            Say("Sending the game state…");
         }
         else if (_phase == Phase.Transfer)
         {
@@ -517,7 +517,7 @@ public sealed partial class NetplaySession : IDisposable
                 InitLogs();
                 SendReliable(peer, new[] { MReady });
                 _phase = Phase.WaitStart;
-                Say("Synchronized, waiting for the other players...");
+                Say("Synchronized, waiting for the other players…");
                 break;
             }
             case MReady when Role == NetplayRole.Host: peer.Ready = true; break;
@@ -695,13 +695,13 @@ public sealed partial class NetplaySession : IDisposable
             string why = NetplayText.Clean(Encoding.UTF8.GetString(d, 4, Math.Min(d.Length - 4, 600)), NetplayText.MaxLine);
             if (why.Length == 0) why = "no reason given";
             if (Role == NetplayRole.Client) Close(why, false);
-            else if (_phase == Phase.Lobby) { DropPeer(peer); Say((peer.Name.Length > 0 ? peer.Name : "A player") + " left: " + why + " - waiting for players..."); } // a joiner without the game, or one who declined it
+            else if (_phase == Phase.Lobby) { DropPeer(peer); Say((peer.Name.Length > 0 ? peer.Name : "A player") + " left: " + why + " - waiting for players…"); } // a joiner without the game, or one who declined it
             return;
         }
         if (d[3] == PBye)
         {
             if (peer == null) return;
-            if (Role == NetplayRole.Host && _phase == Phase.Lobby) { DropPeer(peer); Say((peer.Name.Length > 0 ? peer.Name : "A player") + " left - waiting for players..."); return; }
+            if (Role == NetplayRole.Host && _phase == Phase.Lobby) { DropPeer(peer); Say((peer.Name.Length > 0 ? peer.Name : "A player") + " left - waiting for players…"); return; }
             Close(Role == NetplayRole.Host ? $"{(peer.Name.Length > 0 ? peer.Name : "A player")} disconnected" : "The host ended the game", false);
             return;
         }
@@ -729,7 +729,7 @@ public sealed partial class NetplaySession : IDisposable
             if (_peers.ContainsKey(peer.Ep))
             {
                 DropPeer(peer);
-                Say($"Turned away {(peer.Name.Length > 0 ? peer.Name : "a player")} (malformed message: {e.GetType().Name}) - waiting for players...");
+                Say($"Turned away {(peer.Name.Length > 0 ? peer.Name : "a player")} (malformed message: {e.GetType().Name}) - waiting for players…");
             }
         }
         catch (Exception e) when (e is IndexOutOfRangeException or ArgumentException or IOException or FormatException or InvalidDataException or OverflowException or DecoderFallbackException) { } // malformed: ignore
@@ -864,7 +864,7 @@ public sealed partial class NetplaySession : IDisposable
                 { Close("No answer from the host - check the address and that the host's UDP port is forwarded", false); break; }
                 if (silent > _opt.PeerTimeoutSeconds)
                 {
-                    if (Role == NetplayRole.Host && _phase == Phase.Lobby) { DropPeer(p); Say("A player timed out - waiting for players..."); continue; }
+                    if (Role == NetplayRole.Host && _phase == Phase.Lobby) { DropPeer(p); Say("A player timed out - waiting for players…"); continue; }
                     Close(Role == NetplayRole.Host ? $"{(p.Name.Length > 0 ? p.Name : "A player")} is not responding" : "The host is not responding", false);
                     break;
                 }

@@ -3,7 +3,7 @@
 [Manual contents](index.md)
 
 Picture settings are in the **View** menu and the **Display settings** dialog (desktop), and in ☰ > **Display &
-palette** and the **Display...** screen (Android). The full lists of choices are in [Settings](settings.md#display-settings).
+palette** and the **Display…** screen (Android). The full lists of choices are in [Settings](settings.md#display-settings).
 
 ## Window size and scaling
 
@@ -47,8 +47,8 @@ and CRT filters.
 ## Palettes (NES)
 
 **View > Palette**: Default (2C02), NTSC composite (generated), RGB 2C03/2C05, RGB 2C04-0001 to RGB 2C04-0004 (the Vs.
-System's scrambled RGB palettes), Greyscale, Classic green, a custom palette after **Load .pal file...** (a `.pal` file of 192 bytes, 64 colours with
-emphasis approximated, or 1536 bytes, 512 colours with exact emphasis), and **NTSC adjust...** (Hue, Saturation, Brightness, Contrast, Gamma).
+System's scrambled RGB palettes), Greyscale, Classic green, a custom palette after **Load .pal file…** (a `.pal` file of 192 bytes, 64 colours with
+emphasis approximated, or 1536 bytes, 512 colours with exact emphasis), and **NTSC adjust…** (Hue, Saturation, Brightness, Contrast, Gamma).
 
 **Game Boy colours** (Display settings): Greyscale or Classic green (the original screen), for original Game Boy games.
 Game Boy Color games use their own colours.
@@ -127,11 +127,11 @@ HD packs replace a game's graphics (and optionally its music) with high-resoluti
 Mesen format (`hires.txt` plus PNGs).
 
 - Put a pack in `HdPacks\<ROM file name>\` or `HdPacks\<ROM file name>.zip`, next to `BeamRacer.exe`, in the data folder,
-  or next to the ROM; or choose one per game with **View > HD pack > Load HD pack for this game...**.
+  or next to the ROM; or choose one per game with **View > HD pack > Load HD pack for this game…**.
 - **View > HD pack > Use HD pack** turns packs on or off (on by default). **Forget chosen pack (use the HdPacks folder)**
   goes back to the folder search. **Open HdPacks folder** opens the data folder's `HdPacks`.
 - The menu shows "No HD pack active" or the active pack, its scale and how long the last frame took.
-- Android: ☰ > **Display & palette** > **Use HD pack** and **Load HD pack (zip)...**.
+- Android: ☰ > **Display & palette** > **Use HD pack** and **Load HD pack (zip)…**.
 - HD packs are not recorded in "As displayed" video recordings.
 
 ## On-screen display
