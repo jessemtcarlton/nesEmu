@@ -39,6 +39,7 @@ sealed class MusicPlayerView : UserControl
     readonly Button _save = new() { Text = "Save list…", AutoSize = true };
     readonly Button _export = new() { Text = "Export WAV…", AutoSize = true };
     readonly System.Windows.Forms.Timer _timer = new() { Interval = 100 };
+    readonly ToolTip _tips = new();
     bool _syncing, _seeking;
     int _shownIndex = -2, _shownCount = -1;
     CancellationTokenSource? _exportCts;
@@ -52,6 +53,20 @@ sealed class MusicPlayerView : UserControl
         var head = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, Padding = new Padding(10, 8, 10, 4) };
         head.Controls.AddRange(new Control[] { _title, _artist, _info });
 
+        _tips.SetToolTip(_prev, "Play the previous track in the list.");
+        _tips.SetToolTip(_play, "Pause or resume the music.");
+        _tips.SetToolTip(_next, "Play the next track in the list.");
+        _tips.SetToolTip(_shuffle, "Play the tracks in a random order.");
+        _tips.SetToolTip(_repeat, "At the end of the list: play it once, repeat the list or repeat the track.");
+        _tips.SetToolTip(_seek, "Jump to a point in the track.");
+        _tips.SetToolTip(_add, "Add music files to the list.");
+        _tips.SetToolTip(_remove, "Take the selected track out of the list (the file stays).");
+        _tips.SetToolTip(_up, "Move the selected track up the list.");
+        _tips.SetToolTip(_down, "Move the selected track down the list.");
+        _tips.SetToolTip(_edit, "Change the selected track's title, length, loop, fade and loop count.");
+        _tips.SetToolTip(_open, "Load a playlist (.m3u).");
+        _tips.SetToolTip(_save, "Save the list as a playlist (.m3u).");
+        _tips.SetToolTip(_export, "Write the track that is playing to a WAV file. Cancel stops it and leaves no file.");
         _list.Columns.Add("#", 36, HorizontalAlignment.Right);
         _list.Columns.Add("Title", 300);
         _list.Columns.Add("File", 200);

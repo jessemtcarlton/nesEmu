@@ -46,6 +46,14 @@ static partial class Program
         Check(form.PressCmdKeyForTest(Keys.Control | Keys.F) && form.StatusText.Contains("disabled in RetroAchievements hardcore mode", StringComparison.Ordinal),
             "Ctrl+F with hardcore mode on is refused with the menu's message: \"" + form.StatusText + "\"");
 
+        // the Lua and debugger shortcuts are refused by the item they belong to, named as the menu names them
+        form.StatusTextClearForTest();
+        Check(form.PressCmdKeyForTest(Keys.Control | Keys.L) && form.StatusText.Contains("Lua Script Window is disabled in RetroAchievements hardcore mode", StringComparison.Ordinal),
+            "Ctrl+L with hardcore mode on is refused by the Lua window's name: \"" + form.StatusText + "\"");
+        form.StatusTextClearForTest();
+        Check(form.PressCmdKeyForTest(Keys.Control | Keys.D) && form.StatusText.Contains("Debugger is disabled in RetroAchievements hardcore mode", StringComparison.Ordinal),
+            "Ctrl+D with hardcore mode on is refused by the debugger's name: \"" + form.StatusText + "\"");
+
         // the slow-motion toggle says why it is refused, and the speed stays
         int speed = host.SpeedPercent;
         form.ToggleSlowMoForTest();

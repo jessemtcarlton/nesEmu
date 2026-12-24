@@ -13,6 +13,7 @@ namespace NesEmu;
 // than one system. Keyboard: arrows or Tab move between tiles, Enter or Space chooses, Esc goes back to the list.
 public sealed partial class LibraryForm
 {
+    readonly ToolTip _systemTip = new();
     const string SystemsViewId = "*systems";
     const int TileScale = 3;
 
@@ -67,7 +68,7 @@ public sealed partial class LibraryForm
     {
         Theme.AttachDropButton(_systemBtn);
         _systemBtn.Click += (_, _) => { if (_systemsPanel.Visible) HideSystems(); else ShowSystems(); };
-        new ToolTip().SetToolTip(_systemBtn, "Ctrl+1: choose the system (a tile per system)");
+        _systemTip.SetToolTip(_systemBtn, "Choose a system (Ctrl+1).");
         UpdateSystemButton();
     }
 
@@ -143,7 +144,7 @@ public sealed partial class LibraryForm
         // disposing removes a tile from the collection, so take the first each time (a foreach skips every other one)
         while (_systemsPanel.Controls.Count > 0) _systemsPanel.Controls[0].Dispose();
         if (_tiles.Count == 0)
-            _systemsPanel.Controls.Add(new Label { AutoSize = true, ForeColor = Theme.Dim, Text = "No games in the library folder yet: choose one at the bottom right." });
+            _systemsPanel.Controls.Add(new Label { AutoSize = true, ForeColor = Theme.Dim, Text = "No games yet: choose a library folder at the bottom right." });
         int px = this.Px(SystemIcons.Size * TileScale);
         var size = new Size(px + this.Px(64), px + this.Px(90));
         // All systems first, the size of the others; the system shown says so in words, not by its fill alone
