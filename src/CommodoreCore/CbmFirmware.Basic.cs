@@ -68,8 +68,13 @@ public sealed partial class CbmFirmware
         NewProgram();
     }
 
-    // documented BASIC vectors (error, main): their values are informational here
-    void BasicVectors() { PokeWord(0x0300, 0xE38B); PokeWord(0x0302, 0xA483); }
+    // the documented BASIC vectors (error, main) as the ROM BASIC of each machine sets them (C64 E38Bh and A483h; VIC-20 C43Ah and C483h):
+    // the built-in BASIC runs no code through them, so they are the values a program reads back, not a dispatch
+    void BasicVectors()
+    {
+        if (_kind == CbmKind.Vic20) { PokeWord(0x0300, 0xC43A); PokeWord(0x0302, 0xC483); }
+        else { PokeWord(0x0300, 0xE38B); PokeWord(0x0302, 0xA483); }
+    }
 
     void BasicBanner()
     {

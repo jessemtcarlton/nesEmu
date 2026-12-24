@@ -106,9 +106,12 @@ and memory map): A is the zero-page address of the start-address pointer, X and 
 C1h-C2h and AEh-AFh, and the SAVE vector at 0332h. The stub stores the end address, reads the start pointer through zero page at A,
 and jumps to the vector. The equality with the originals was found afterwards, by comparison, and was not used to write the stub:
 the 16 bytes at E008h are compared with the original KERNAL's SAVE stub at F5DDh (C64, R1-R3) and F675h (VIC-20, 901486-06/-07) by
-`NesTest cbmtest --roms` (FirmwareOnOriginals). The IRQ entry (C64 FF48h, VIC-20 FF72h, 19 bytes) is compared the same way. The jump table
-FFC0h-FFD5h (22 bytes) is equal to the originals': each entry is JMP (vector) through the RAM vectors 031Ah-0332h, so the
-targets are the vectors the firmware sets, not ROM addresses (the same bytes on the C64 and the VIC-20).
+`NesTest cbmtest --roms` (FirmwareOnOriginals). The built-in stub is also tested on its own: a cartridge hooks 0332h to RAM, calls FFD8h, and the hook is reached with C1h/C2h at the start address and AEh/AFh at the end address (SaveStubHook). The IRQ entry (C64 FF48h, VIC-20 FF72h, 19 bytes) is compared the same way: equal to the originals' on both. It was written from the
+interrupt description in the Programmer's Reference Guides listed under Firmware: KERNAL in the table above (the IRQ vector at 0314h and
+the registers it saves); the exact passage is not cited here (unverified). The jump table FFC0h-FFD5h (22 bytes) covers seven JMP (vector)
+entries through 031Ah-0327h (FFC0h-FFD2h) and the opcode of LOAD's JMP at FFD5h, whose address bytes are not in the range; the 22 bytes are
+equal to the originals' on both machines. The entries jump through the RAM vectors, so the targets are the vectors the firmware sets, not
+ROM addresses.
 
 Checkers (C64) is not started by the built-in firmware: after calling E453h and E3BFh it puts SYS32962 in the keyboard buffer
 and returns with RTS from the code the reset jumped to, onto whatever the power-on stack holds; the original reaches BASIC's

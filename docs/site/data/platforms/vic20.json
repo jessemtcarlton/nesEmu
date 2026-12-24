@@ -57,7 +57,7 @@
       "suite": "Commodore machines: boot, BASIC, keyboard, loading, autostart, states, original ROMs",
       "command": "NesTest cbmtest --roms <dir>",
       "result": "all passed",
-      "source": "cbmtest run on branch cbm-compat2-r3 (built-in, and with --roms; 123 and 201 checks)"
+      "source": "cbmtest run on branch cbm-compat2-r3 (built-in, and with --roms; 131 and 212 checks)"
     },
     {
       "suite": "Core contract: state, rewind, run-ahead, movies",
@@ -234,25 +234,20 @@
         "W&T Parallel-Interface (World) (Program)"
       ]
     },
-{
+    {
       "title": "BASIC extension cartridges need the original BASIC",
-      "detail": "ExBASIC Level II, Hires Toolkit and VicTool hook BASIC's own vectors at 0300h-030Bh, which the built-in BASIC does not dispatch through, so the hook proves nothing: the sweep reports them as unsupported (hooks BASIC's vectors, which the built-in BASIC does not use). Buti Toolkit and Super Expander leave TXTTAB and MEMSIZ at 0000h: a failure (basic-error: no line can be stored), not a utility. With the original ROMs the vectors at 0300h-0333h are dispatched, and a changed one counts when it points outside the firmware.",
+      "detail": "ExBASIC Level II hooks BASIC's own vectors at 0300h-030Bh, which the built-in BASIC does not dispatch through, so the hook proves nothing: the sweep reports it as unsupported (hooks BASIC's vectors, which the built-in BASIC does not use). Buti Toolkit and Super Expander leave TXTTAB and MEMSIZ at 0000h: a failure (basic-error: no line can be stored), not a utility. Hires Toolkit and VicTool were unsupported in the round-4 sweep only because the built-in's VIC-20 BASIC vectors held the C64's values (E38Bh, A483h); with the VIC-20's own (C43Ah, C483h) they do not hook BASIC's vectors and are basic-ready. With the original ROMs the vectors at 0300h-0333h are dispatched, and a changed one counts when it points outside the firmware (unverified for these cartridges).",
       "source": "tools/NesTest/CompatTest.Cbm.cs (TookOver)",
       "games": [
         "Buti Toolkit (World) (Program)",
         "ExBASIC Level II (World) (Program)",
-        "Hires Toolkit (World) (SYS 45056) (Program)",
-        "Super Expander (World) (Program)",
-        "VicTool (World) (SYS 45056) (Program)"
+        "Super Expander (World) (Program)"
       ]
     },
     {
       "title": "Utilities (counted apart from ok)",
-      "detail": "BASIC extensions and toolkits that come up at READY. count as utility, apart from ok, only when the cartridge visibly took over: a line of readable text (three letters or digits) on the start screen the bare machine's has not (a single character does not count), or a vector the built-in firmware dispatches (0314h-0333h) now pointing outside its ROMs, with BASIC's pointers sound (TXTTAB and MEMSIZ not 0000h, TXTTAB below MEMSIZ). The picture is judged first (blank or frozen is not a utility). Those that change nothing stay basic-ready. BASIC 4.0 is a utility through its BRK vector (0316h), which points into its cartridge; its DIRECTORY gives ?SYNTAX ERROR on the built-in BASIC, which needs the original BASIC (not traced).",
-      "source": "tools/NesTest/CompatTest.Cbm.cs",
-      "games": [
-        "BASIC 4.0 (World) (Program)"
-      ]
+      "detail": "BASIC extensions and toolkits that come up at READY. count as utility, apart from ok, only when the cartridge visibly took over: a line of readable text (three letters or digits) on the start screen the bare machine's has not (a single character does not count), or a dispatched vector now pointing outside the firmware (below 8000h, or A000h-BFFFh, the cartridge window), with BASIC's pointers sound (TXTTAB and MEMSIZ not 0000h, TXTTAB below MEMSIZ). On the built-in, a hook of BASIC's vectors (0300h-030Bh) or of the KERNAL I/O vectors (031Ah-0333h) is unsupported, because the built-in BASIC does not call them. The picture is judged first (blank or frozen is not a utility). Those that change nothing stay basic-ready. BASIC 4.0 (World) was a utility in the round-4 sweep through its BRK vector (0316h); it is basic-ready in this sweep, and the reason for that is not traced (unverified). Its DIRECTORY gives ?SYNTAX ERROR on the built-in BASIC (not traced).",
+      "source": "tools/NesTest/CompatTest.Cbm.cs"
     },
     {
       "title": "Firmware zips in the set",

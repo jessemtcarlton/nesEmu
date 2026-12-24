@@ -13,10 +13,9 @@ Swept 2026-12-24 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Status | Titles | Share |
 |---|---|---|
 | ok | 209 | 72.8% |
-| flagged | 58 | 20.2% |
+| flagged | 61 | 21.3% |
 | fails | 16 | 5.6% |
-| unsupported | 3 | 1.0% |
-| utility (comes up at its own READY.: not a game, not counted as ok) | 1 | 0.3% |
+| unsupported | 1 | 0.3% |
 | total | 287 | |
 
 ### Not ok
@@ -45,14 +44,13 @@ Swept 2026-12-24 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | VIC 20 Micromon (World) (v1.2) (Program) | fails | blank | never more than one colour; known issue: Blank screens and CPU jams |
 | VIC Stat (World) (Program) | fails | basic-error | ?SYNTAX  ERROR IN 2; known issue: Back at READY or a BASIC error |
 | ExBASIC Level II (World) (Program) | unsupported | unsupported | hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC); known issue: BASIC extension cartridges need the original BASIC |
-| Hires Toolkit (World) (SYS 45056) (Program) | unsupported | unsupported | hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC); known issue: BASIC extension cartridges need the original BASIC |
-| VicTool (World) (SYS 45056) (Program) | unsupported | unsupported | hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC); known issue: BASIC extension cartridges need the original BASIC |
 | Amazing Maze (World) | flagged | basic-ready | 3581 BYTES FREE; known issue: Back at READY or a BASIC error |
 | Amazing Maze (World) (Alt) | flagged | basic-ready | 3581 BYTES FREE; known issue: Back at READY or a BASIC error |
 | Amidar (Europe) | flagged | frozen | picture unchanged since frame 1; known issue: Other frozen pictures |
 | Amok! (World) | flagged | frozen | picture unchanged since frame 4; known issue: Title screens waiting for a key |
 | Assam (World) (SYS 700) (Program) | flagged | basic-ready | *** ASSEMBLING ***; known issue: Back at READY or a BASIC error |
 | Bank Robber (World) | flagged | frozen | picture unchanged since frame 122; known issue: Title screens waiting for a key |
+| BASIC 4.0 (World) (Program) | flagged | basic-ready | 3581 BYTES FREE |
 | BASIC V5 (World) (Program) | flagged | frozen | picture unchanged since frame 0; known issue: Other frozen pictures |
 | Cassette Turbo (World) (Program) | flagged | frozen | picture unchanged since frame 0; known issue: Other frozen pictures |
 | Combasic (World) (SYS 45056) (Program) | flagged | basic-ready | SYS45056; known issue: Back at READY or a BASIC error |
@@ -66,6 +64,7 @@ Swept 2026-12-24 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Face Maker (World) (Alt) | flagged | frozen | picture unchanged since frame 497; known issue: Title screens waiting for a key |
 | Handy Toolkit (Netherlands) (Program) | flagged | frozen | picture unchanged since frame 0; known issue: Other frozen pictures |
 | HesWriter (World) (v1.1) (Program) | flagged | basic-ready | RROR IN 190; known issue: Back at READY or a BASIC error |
+| Hires Toolkit (World) (SYS 45056) (Program) | flagged | basic-ready | SYS45056 |
 | Jelly Monsters (Japan, USA) | flagged | frozen | picture unchanged since frame 3; known issue: Title screens waiting for a key |
 | Medieval Joust (World) | flagged | frozen | picture unchanged since frame 7; known issue: Title screens waiting for a key |
 | Medieval Joust (World) (Alt) | flagged | frozen | picture unchanged since frame 7; known issue: Title screens waiting for a key |
@@ -101,11 +100,11 @@ Swept 2026-12-24 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | VIC Super Slot (Japan, USA) | flagged | frozen | picture unchanged since frame 1; known issue: Title screens waiting for a key |
 | VIC Super Slot (Japan, USA) (Alt) | flagged | frozen | picture unchanged since frame 1; known issue: Title screens waiting for a key |
 | Victerm 40 (World) (Program) | flagged | frozen | picture unchanged since frame 8; known issue: Title screens waiting for a key |
+| VicTool (World) (SYS 45056) (Program) | flagged | basic-ready | SYS45056 |
 | W&T Parallel-Interface (World) (Program) | flagged | basic-ready | 3581 BYTES FREE; known issue: Back at READY or a BASIC error |
 | Wordcraft 20 (World) (Alt 2) (Program) | flagged | frozen | picture unchanged since frame 4; known issue: Other frozen pictures |
 | Wordcraft 20 (World) (Alt) (Program) | flagged | frozen | picture unchanged since frame 4; known issue: Other frozen pictures |
 | Wordcraft 20 (World) (Program) | flagged | frozen | picture unchanged since frame 4; known issue: Other frozen pictures |
-| BASIC 4.0 (World) (Program) | utility | utility | READY. from a BASIC extension or utility that took over: the vector at 0316h; known issue: Utilities (counted apart from ok) |
 
 ### All titles (287)
 
@@ -138,7 +137,7 @@ Swept 2026-12-24 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Avenger (Japan, USA) | ok | ok |  |
 | Bandits (Japan, USA) | ok | ok |  |
 | Bank Robber (World) | flagged | frozen | picture unchanged since frame 122; known issue: Title screens waiting for a key |
-| BASIC 4.0 (World) (Program) | utility | utility | READY. from a BASIC extension or utility that took over: the vector at 0316h; known issue: Utilities (counted apart from ok) |
+| BASIC 4.0 (World) (Program) | flagged | basic-ready | 3581 BYTES FREE |
 | BASIC V5 (World) (Program) | flagged | frozen | picture unchanged since frame 0; known issue: Other frozen pictures |
 | Battlezone (Japan, USA) | ok | ok |  |
 | Black Hole (Europe) | ok | ok |  |
@@ -210,7 +209,7 @@ Swept 2026-12-24 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | HesMon (World) (v1.1) (Alt) (Program) | fails | jam | CPU jammed at frame 2 PC=$4202; known issue: Blank screens and CPU jams |
 | HesMon (World) (v1.1) (Program) | fails | jam | CPU jammed at frame 2 PC=$4202; known issue: Blank screens and CPU jams |
 | HesWriter (World) (v1.1) (Program) | flagged | basic-ready | RROR IN 190; known issue: Back at READY or a BASIC error |
-| Hires Toolkit (World) (SYS 45056) (Program) | unsupported | unsupported | hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC); known issue: BASIC extension cartridges need the original BASIC |
+| Hires Toolkit (World) (SYS 45056) (Program) | flagged | basic-ready | SYS45056 |
 | Home Babysitter (World) | ok | ok |  |
 | Household Finance (World) (Program) | ok | ok |  |
 | IFR (Flight Simulator) (World) | ok | ok |  |
@@ -383,7 +382,7 @@ Swept 2026-12-24 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | VICMon (World) (SYS 45056) (Program) | ok | ok |  |
 | VICMon 2 (World) (SYS 24576) (Program) | ok | ok |  |
 | Victerm 40 (World) (Program) | flagged | frozen | picture unchanged since frame 8; known issue: Title screens waiting for a key |
-| VicTool (World) (SYS 45056) (Program) | unsupported | unsupported | hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC); known issue: BASIC extension cartridges need the original BASIC |
+| VicTool (World) (SYS 45056) (Program) | flagged | basic-ready | SYS45056 |
 | Video Vermin (World) | ok | ok |  |
 | Videomania (Europe) | ok | ok |  |
 | Videomania (Japan, USA) | ok | ok |  |

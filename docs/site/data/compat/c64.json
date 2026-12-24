@@ -1253,9 +1253,9 @@
     },
     {
       "title": "Simons' BASIC (USA, Europe) (Program)",
-      "status": "utility",
-      "check": "utility",
-      "reason": "READY. from a BASIC extension or utility that took over: the vector at 0316h"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC)"
     },
     {
       "title": "Solar Fox (USA, Europe)",

@@ -64,7 +64,7 @@
       "suite": "Commodore machines: boot, BASIC, keyboard, loading, autostart, states, original ROMs",
       "command": "NesTest cbmtest --roms <dir>",
       "result": "all passed",
-      "source": "cbmtest run on branch cbm-compat2-r3 (built-in, and with --roms; 123 and 201 checks)"
+      "source": "cbmtest run on branch cbm-compat2-r3 (built-in, and with --roms; 131 and 212 checks)"
     },
     {
       "suite": "Core contract: state, rewind, run-ahead, movies",
@@ -138,9 +138,10 @@
     },
     {
       "title": "Unsupported cartridge types",
-      "detail": "Freezers and other types outside the list (Final Cartridge III 3, Final Cartridge 13, Magic Formel 14, Warp Speed 16, Super Snapshot 5 20, The Expert, ...) run as plain ROMs. The sweep reports a cartridge of one of these types as unsupported, not ok, at READY. whatever its start screen or vectors show (the type is checked first).",
+      "detail": "Freezers and other types outside the list (Final Cartridge III 3, Final Cartridge 13, Magic Formel 14, Warp Speed 16, Super Snapshot 5 20, The Expert, ...) run as plain ROMs. The sweep reports a cartridge of one of these types as unsupported, not ok, at READY. whatever its start screen or vectors show (the type is checked first). Action Replay Professional (Europe) (v3) is a raw dump of a type-1 freezer: it is frozen on the originals too, and the built-in reads it as a plain ROM, where its BASIC pointers are 0000h (its status is fails, basic-error). The type-1 identification is from the dump's contents (unverified).",
       "source": "src/CommodoreCore/C64Cartridge.cs, tools/NesTest/CompatTest.Cbm.cs",
       "games": [
+        "Action Replay Professional (Europe) (v3) (Program)",
         "Action Replay Professional (Europe) (v6.0) (Program)",
         "Action Replay Professional (USA) (v5.0) (Program)",
         "Nordic Power Action Cartridge (USA, Europe) (v7.2) (Program)",
@@ -169,10 +170,12 @@
     },
     {
       "title": "Programs that need the original ROMs",
-      "detail": "These call Commodore's BASIC or KERNAL internals the built-in firmware does not have. Tenpins calls BASIC's set-up (E453h, E3BFh) and runs its own BASIC program through the interpreter at A7AEh. HES Mon 64 calls BASIC at A67Ah and AAD7h, where the built-in firmware has nothing: the BRK there enters the monitor's own break handler again until the stack wraps and the CPU jams (with the original ROMs it shows HESMON 2.0 and its register line). Checkers puts \"SYS32962\" in the keyboard buffer and returns onto the power-on stack, which the original's start-up leaves usable and the built-in's does not: it sits at READY. All of them start with the original ROMs.",
+      "detail": "These call Commodore's BASIC or KERNAL internals the built-in firmware does not have. Tenpins calls BASIC's set-up (E453h, E3BFh) and runs its own BASIC program through the interpreter at A7AEh. HES Mon 64 calls BASIC at A67Ah and AAD7h, where the built-in firmware has nothing: the BRK there enters the monitor's own break handler again until the stack wraps and the CPU jams (with the original ROMs it shows HESMON 2.0 and its register line). Checkers puts \"SYS32962\" in the keyboard buffer and returns onto the power-on stack, which the original's start-up leaves usable and the built-in's does not: it sits at READY. All of them start with the original ROMs. 128er Quickload (USA, Europe) and Hypra-Disk-Modul II (Germany) point the LOAD vector (0328h) at E1EDh, inside the original KERNAL, which is not a routine of the built-in firmware: on the built-in they are basic-ready, not utilities, and they need the original KERNAL (with the original ROMs they were not run: unverified).",
       "source": "docs/cleanroom/COMMODORE.md; compat sweep of the C64 set on branch cbm-compat2 (built-in firmware), traces with NesTest cbmprobe",
       "games": [
+        "128er Quickload (USA, Europe) (Program)",
         "Checkers (USA, Europe)",
+        "Hypra-Disk-Modul II (Germany) (Program)",
         "HES Mon 64 (USA, Europe) (Program)",
         "HES Mon 64 (USA, Europe) (Proto) (Program)",
         "Tenpins (USA, Europe)"
@@ -180,18 +183,16 @@
     },
     {
       "title": "Utilities (counted apart from ok)",
-      "detail": "BASIC extensions, fast loaders, languages, monitors and freezers that come up at READY. count as utility, apart from ok, only when the cartridge visibly took over: a line of readable text (three letters or digits) on the start screen the bare machine's has not, or a vector the built-in firmware dispatches (0314h-0333h) now pointing outside its ROMs (into RAM or the cartridge's window), with BASIC's pointers sound (TXTTAB and MEMSIZ not 0000h, TXTTAB below MEMSIZ). BASIC's memory top alone does not count. The picture is judged first (blank or frozen is not a utility). Those that change nothing, or that move a vector into the built-in KERNAL (128er Quickload, Hypra-Disk-Modul II), are basic-ready; a type the core does not emulate is unsupported before any of this.",
-      "source": "tools/NesTest/CompatTest.Cbm.cs",
-      "games": [
-        "Simons' BASIC (USA, Europe) (Program)"
-      ]
+      "detail": "BASIC extensions, fast loaders, languages, monitors and freezers that come up at READY. count as utility, apart from ok, only when the cartridge visibly took over: a line of readable text (three letters or digits) on the start screen the bare machine's has not, or a dispatched vector now pointing outside the firmware (below A000h, C000h-CFFFh, DE00h-DFFFh with a cartridge, or A000h-BFFFh where the cartridge maps its ROMH). The built-in firmware dispatches the IRQ, BRK and NMI vectors (0314h-0319h). BASIC's pointers must be sound (TXTTAB and MEMSIZ not 0000h, TXTTAB below MEMSIZ). On the built-in, a hook of BASIC's vectors (0300h-030Bh) or of the KERNAL I/O vectors (031Ah-0333h) is unsupported, because the built-in BASIC does not call them. The picture is judged first (blank or frozen is not a utility). Those that change nothing, or that move a vector into the built-in KERNAL, stay basic-ready; a type the core does not emulate is unsupported before any of this. With the original ROMs the vectors at 0300h-0333h are dispatched; the rule is tested that way, but the real cartridges are not each run with the original ROMs (unverified).",
+      "source": "tools/NesTest/CompatTest.Cbm.cs"
     },
-{
+    {
       "title": "BASIC extension cartridges need the original BASIC",
-      "detail": "ExBASIC Level II hooks BASIC's own vectors at 0300h-030Bh, which the built-in BASIC does not dispatch through and runs its own code for, so the hook proves nothing: the sweep reports it as unsupported (hooks BASIC's vectors, which the built-in BASIC does not use). Super Expander 64 leaves TXTTAB and MEMSIZ at 0000h: a failure (basic-error: no line can be stored), not a utility. With the original ROMs the vectors at 0300h-0333h are dispatched, and a changed one counts when it points outside the firmware. Simons' BASIC is a utility through its BRK vector (0316h), which points into its cartridge; its FRAC result on the built-in BASIC is reported wrong and not yet traced.",
+      "detail": "ExBASIC Level II and Simons' BASIC hook BASIC's own vectors at 0300h-030Bh, which the built-in BASIC does not dispatch through, so the hook proves nothing: the sweep reports them as unsupported (hooks BASIC's vectors, which the built-in BASIC does not use). Super Expander 64 leaves TXTTAB and MEMSIZ at 0000h: a failure (basic-error: no line can be stored), not a utility. With the original BASIC these are not yet judged (unverified). Simons' BASIC's FRAC result on the built-in BASIC is reported wrong and not yet traced.",
       "source": "tools/NesTest/CompatTest.Cbm.cs (TookOver)",
       "games": [
         "ExBASIC Level II (USA, Europe) (v64.1) (Program)",
+        "Simons' BASIC (USA, Europe) (Program)",
         "Super Expander 64 (USA, Europe) (Program)"
       ]
     },
@@ -241,7 +242,6 @@
       "source": "compat sweep of the C64 set on branch cbm-compat2 (built-in firmware), traces with NesTest cbmprobe",
       "games": [
         "64MON (USA, Europe) (v1.03) (Program)",
-        "Action Replay Professional (Europe) (v3) (Program)",
         "C64-FORTH (USA, Europe) (Program)",
         "COMAL 80 (USA, Europe) (Program)",
         "Calc Result - The Spread Sheet - Advanced (USA, Europe) (Program)",
