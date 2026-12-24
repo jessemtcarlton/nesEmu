@@ -15,7 +15,7 @@ static partial class CompatTest
     /// disks: LOAD and RUN) the harness types RUN once more and judges a second full run from there, as a user would; it never
     /// types for a cartridge, which the app starts by its own autostart alone. "utility" is READY. from a BASIC extension, freezer
     /// or other utility (a freezer / utility .crt type or a "(Program)" utility title) that shows it took over: its start screen
-    /// differs from the bare machine's, or it moved the top of BASIC or changed a BASIC / KERNAL vector. A cartridge of a hardware
+    /// differs from the bare machine's, or it changed a vector the firmware runs (see TookOver). BASIC with broken pointers is a failure. A cartridge of a hardware
     /// type the core does not emulate (it runs as a plain ROM) is "unsupported", whatever it changed. "jam" is a CPU stopped on a jam opcode.</summary>
     static Result RunCbm(string rom, int frames, double seconds, string? shots, Stopwatch sw)
     {
@@ -52,7 +52,8 @@ static partial class CompatTest
         Run(m, p, 0, frames, both: true, ref status, ref detail, "");
         string screen = CbmTest.Screen(m);
         bool atReady = status == "ok" && ReadyLast(screen) && !screen.Contains("  ERROR", StringComparison.Ordinal);
-        string? took = atReady && IsUtility(rom, m) ? TookOver(m, content, originals, screen) : null;
+        var tk = atReady && IsUtility(rom, m) ? TookOver(m, content, originals, screen) : default;
+        string? took = tk.Took;
         bool utility = took != null;
         if (atReady && typed && !utility)
         {
@@ -78,6 +79,17 @@ static partial class CompatTest
             // a freezer or utility type this core does not emulate runs as a plain ROM: it cannot have taken over, whatever it changed
             status = "unsupported";
             detail = $"cartridge type {cart.Hardware} runs as a plain ROM: the bare machine's READY.";
+        }
+        else if (atReady && tk.Broken != null)
+        {
+            // the pointers are broken before anything is judged: no line can be stored, so the READY. is not a utility at work
+            status = "basic-error";
+            detail = tk.Broken;
+        }
+        else if (atReady && tk.Unsupported != null)
+        {
+            status = "unsupported";
+            detail = tk.Unsupported;
         }
         else if (atReady && utility && Finish(rom, sysName, hw, m.ContentCrc, 0, "ok", "", m.FrameBuffer, m.FrameWidth, m.FrameHeight, p, frames, null, sw).Status == "ok")
         {
@@ -146,29 +158,50 @@ static partial class CompatTest
         "Programmer's Aid", "64MON", "VicTool", "Cassette Turbo", "VC Extra",
     ];
 
-    /// <summary>Whether the machine shows a utility took over: a readable line above the first READY. that is not on the bare machine's start
+    /// <summary>What <see cref="TookOver"/> found: a takeover (Took: the start screen or a dispatched vector moved, and BASIC is sound), a
+    /// change the built-in firmware cannot run (Unsupported: its only change is a hook of BASIC's vectors at 0300h-030Bh, which the
+    /// built-in BASIC never dispatches through), or pointers that leave BASIC unable to store a line (Broken, a failure).</summary>
+    internal readonly record struct Takeover(string? Took = null, string? Unsupported = null, string? Broken = null);
+
+    /// <summary>Whether the machine shows that a utility took over, judged by what the built-in firmware (or the original ROMs, when
+    /// <paramref name="originals"/> is set) actually runs: a readable line above the first READY. that is not on the bare machine's start
     /// screen (blank lines, what the stick types and lines without readable text aside, so a screen scrolled by the stick still matches),
-    /// or MEMSIZ (37h-38h) differs from the bare machine's after the same start and is above the start of BASIC (TXTTAB, 2Bh-2Ch), or a
-    /// BASIC / KERNAL vector (0300h-0333h) differs.
+    /// or a vector the firmware dispatches through (0314h-0333h on the built-in, 0300h-0333h with the original ROMs) that now points outside
+    /// the firmware's ROMs (into RAM or a cartridge's window). BASIC's pointers must be sound first: TXTTAB and MEMSIZ not 0000h and TXTTAB
+    /// below MEMSIZ, or no line can be stored, which is a failure, never a utility. A vector change that only hooks 0300h-030Bh on the
+    /// built-in is unsupported (the built-in BASIC does not use those vectors). MEMSIZ alone is not a takeover: nothing the firmware runs
+    /// shows it.
     /// The bare machine is the same model, region, firmware and (VIC-20) memory expansion with nothing loaded; for a C64
     /// cartridge, with the same cartridge plugged in but its CBM80 signature cleared (<see cref="Inert"/>), so the KERNAL starts
     /// BASIC with the cartridge's ROM where it is (BASIC's free memory ends below it).</summary>
-    /// <returns>What differs (null: nothing).</returns>
-    internal static string? TookOver(CbmMachine m, CbmContent content, CbmRoms? originals, string screen)
+    internal static Takeover TookOver(CbmMachine m, CbmContent content, CbmRoms? originals, string screen)
     {
         var (banner, ram) = Bare(m, content, originals);
-        if (Banner(screen).FirstOrDefault(l => !Typed(l) && Readable(l) && !banner.Contains(l)) is { } own) return $"its start screen (\"{own}\")";
+        int txt = m.Ram[0x2B] | m.Ram[0x2C] << 8, mem = m.Ram[0x37] | m.Ram[0x38] << 8;
+        if (txt == 0 || mem == 0 || txt >= mem)
+            return new(Broken: $"BASIC's pointers broken: no line can be stored (TXTTAB {txt:X4}h, MEMSIZ {mem:X4}h)");
+        if (Banner(screen).FirstOrDefault(l => !Typed(l) && Readable(l) && !banner.Contains(l)) is { } own)
+            return new(Took: $"its start screen (\"{own}\")");
         var now = Fingerprint(m);
-        for (int i = 0; i < now.Length; i++)
+        bool dispatchFrom0300 = originals != null;
+        bool basicHook = false;
+        for (int a = 0x0300; a <= 0x0332; a += 2)
         {
-            if (now[i] == ram[i]) continue;
-            if (i >= 2) return $"the vector at {0x0300 + i - 2:X4}h";
-            // MEMSIZ is the top of BASIC's memory: a value at or below the start of BASIC's text (TXTTAB, 2Bh-2Ch) is not a top
-            // that anything took over (a cartridge that leaves it at 0000h, as some tool cartridges do)
-            if (m.Ram[0x37] + (m.Ram[0x38] << 8) > m.Ram[0x2B] + (m.Ram[0x2C] << 8)) return $"MEMSIZ {now[1]:X2}{now[0]:X2}h";
+            int off = 2 + a - 0x0300;
+            if (now[off] == ram[off] && now[off + 1] == ram[off + 1]) continue;
+            if (!dispatchFrom0300 && a < 0x0314) { basicHook |= a < 0x030C && OutsideFirmware(m, now[off] | now[off + 1] << 8); continue; } // 030Ch-0313h are not dispatched by the built-in either
+            if (OutsideFirmware(m, now[off] | now[off + 1] << 8)) return new(Took: $"the vector at {a:X4}h");
         }
-        return null;
+        if (basicHook) return new(Unsupported: "hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC)");
+        return default;
     }
+
+    /// <summary>Whether a vector's new value points outside the firmware's ROMs: into RAM, or into a cartridge's window (C64 8000h-BFFFh
+    /// with a cartridge; VIC-20 below 8000h, which is RAM and the 2000h, 4000h and 6000h cartridge windows, and A000h-BFFFh). The KERNAL, BASIC (C64 A000h-BFFFh without a cartridge, VIC-20 C000h-FFFFh)
+    /// and the I/O and character ROM are the firmware's.</summary>
+    static bool OutsideFirmware(CbmMachine m, int v) => m is C64 c
+        ? v < 0xA000 || v < 0xC000 && c.Cart != null
+        : v < 0x8000 || v is >= 0xA000 and < 0xC000;
 
     // a line of the start screen counts only when it holds text a reader can read: three letters or digits (screen codes from 40h up
     // show as "#" in CbmTest.Screen, and a stray character is not a start screen)

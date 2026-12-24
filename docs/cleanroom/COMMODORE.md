@@ -1,8 +1,10 @@
 # Commodore VIC-20 and Commodore 64: sources
 
 The Commodore core (`src/CommodoreCore`) is written from public documentation only. No emulator's source code was read (VICE,
-Frodo, Hoxs64, CCS64, MAME, Denise, micro64 or any other), and no Commodore ROM was disassembled or read: the user's original
-KERNAL, BASIC, character and drive ROMs are run as black boxes when the user selects them. BeamRacer's own firmware is an
+Frodo, Hoxs64, CCS64, MAME, Denise, micro64 or any other), and no Commodore ROM was disassembled, and no ROM code or data is copied into BeamRacer: the user's original
+KERNAL, BASIC, character and drive ROMs are run as black boxes when the user selects them. Where a test compares a built-in
+routine with an original one, the CPU reads the original's bytes from the running machine into RAM for the comparison only
+(`NesTest cbmtest --roms`); the bytes are never written into code, data files or docs, and the comparison's results are recorded. BeamRacer's own firmware is an
 independent implementation of the documented KERNAL entry points, BASIC V2's documented language and token table and the
 documented memory map, with a character set drawn for BeamRacer.
 
@@ -53,8 +55,8 @@ is the `IBiosCore` identity in states and netplay (built-in = 0).
 **Entries behind the jump table.** Cartridges call routines inside the KERNAL that the guides do not list, and expect the
 original's side effects. Each was found from a cartridge's own code (its JSR / JMP targets and the vectors it stores, seen with
 `NesTest cbmprobe --trace`) and its effect taken from the original KERNAL run as a black box on a small test cartridge: the
-registers and RAM after the call (`cbmprobe --original <dir> --at <pc>` dumps 0000h-03FFh when the program gets back). No ROM
-byte was read. The built-in KERNAL has a stub at each:
+registers and RAM after the call (`cbmprobe --original <dir> --at <pc>` dumps 0000h-03FFh when the program gets back).
+Nothing of the ROM was copied: the stubs are written from the calls and the effects seen as black boxes. The built-in KERNAL has a stub at each:
 
 | Address | Called by | Effect observed with the original |
 |---|---|---|
@@ -95,15 +97,18 @@ Commodore 02h). cbmtest names them (KnownTableDiffs), and fails on any other dif
 Why the tables are as they are: each key's code is the originals' black-box code (above, and the keyboard charts for the unshifted
 and shifted codes), placed at the documented table addresses (C64-wiki memory map); the modifier entries are the SHFLAG bits the
 documentation gives (01h SHIFT, 02h C=, 04h CTRL). That the original's CTRL table holds FFh for those keys is an observed difference;
-what the original's 64 Doctor does with the modifier entries of that table is unverified. The comparison reads the original's bytes
-through the CPU, not from the ROM file, and no table was made from them.
+what the original's 64 Doctor does with the modifier entries of that table is unverified. The original's bytes were read through the CPU
+for the comparison only (black box); the tables were not made from them.
 
 **SAVE stub (E008h).** The built-in KERNAL's SAVE entry (FFD8h) jumps to E008h, which holds STX AEh / STY AFh / TAX / LDA 00,X /
-STA C1h / LDA 01,X / STA C2h / JMP (0332h). It is written from the documented SAVE contract (the C64 Programmer's Reference Guide
+STA C1h / LDA 01,X / STA C2h / JMP (0332h). It was written from the documented SAVE contract (the C64 Programmer's Reference Guide
 and memory map): A is the zero-page address of the start-address pointer, X and Y the end address (+1), the start and end kept at
 C1h-C2h and AEh-AFh, and the SAVE vector at 0332h. The stub stores the end address, reads the start pointer through zero page at A,
-and jumps to the vector. Its bytes were not compared with the original's (that would read ROM bytes), so it is justified by the
-contract alone; what else the original's SAVE does on the way is unverified.
+and jumps to the vector. The equality with the originals was found afterwards, by comparison, and was not used to write the stub:
+the 16 bytes at E008h are compared with the original KERNAL's SAVE stub at F5DDh (C64, R1-R3) and F675h (VIC-20, 901486-06/-07) by
+`NesTest cbmtest --roms` (FirmwareOnOriginals). The IRQ entry (C64 FF48h, VIC-20 FF72h, 19 bytes) is compared the same way. The jump table
+FFC0h-FFD5h (22 bytes) is equal to the originals': each entry is JMP (vector) through the RAM vectors 031Ah-0332h, so the
+targets are the vectors the firmware sets, not ROM addresses (the same bytes on the C64 and the VIC-20).
 
 Checkers (C64) is not started by the built-in firmware: after calling E453h and E3BFh it puts SYS32962 in the keyboard buffer
 and returns with RTS from the code the reset jumped to, onto whatever the power-on stack holds; the original reaches BASIC's

@@ -53,6 +53,8 @@ static class CompatJson
         "PCE" => ("pce", "PC Engine / TurboGrafx-16"),
         "SGX" => ("sgx", "SuperGrafx"),
         "SCD" => ("segacd", "Sega CD / Mega-CD"),
+        "C64" => ("c64", "Commodore 64 (cartridges)"),
+        "VIC20" => ("vic20", "Commodore VIC-20"),
         _ => (system.ToLowerInvariant(), system),
     };
 
@@ -96,7 +98,11 @@ static class CompatJson
                 name = "Sega CD / Mega-CD (the user's BIOS files: bios_CD_U/E/J.bin)";
                 setTool = tool + ", --mcdbios (the user's BIOS files)";
             }
-            Write(Path.Combine(dir, id + ".json"), id, name, setTool, "NesTest compat --json", null,
+            // the Commodore sweeps name the firmware they judged: the built-in, or the original ROMs when NES_CBM_ROMS is set
+            string source = sys.Key is "C64" or "VIC20"
+                ? "NesTest compat --json, " + (Environment.GetEnvironmentVariable("NES_CBM_ROMS") is { Length: > 0 } ? "the original ROMs" : "built-in firmware")
+                : "NesTest compat --json";
+            Write(Path.Combine(dir, id + ".json"), id, name, setTool, source, null,
                 sys.Select(r => new Entry(Path.GetFileNameWithoutExtension(r.Rom), r.Status, r.Detail)));
         }
     }

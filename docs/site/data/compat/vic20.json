@@ -1,9 +1,9 @@
 {
   "set": "vic20",
-  "name": "VIC20",
+  "name": "Commodore VIC-20",
   "date": "2026-12-24",
   "tool": "NesTest compat, 60 s per game, scripted input",
-  "source": "NesTest compat --json",
+  "source": "NesTest compat --json, built-in firmware",
   "games": [
     {
       "title": "A.E. (World)",
@@ -151,7 +151,7 @@
       "title": "BASIC 4.0 (World) (Program)",
       "status": "utility",
       "check": "utility",
-      "reason": "READY. from a BASIC extension or utility that took over: the vector at 0300h"
+      "reason": "READY. from a BASIC extension or utility that took over: the vector at 0316h"
     },
     {
       "title": "BASIC V5 (World) (Program)",
@@ -186,9 +186,9 @@
     },
     {
       "title": "Buti Toolkit (World) (Program)",
-      "status": "utility",
-      "check": "utility",
-      "reason": "READY. from a BASIC extension or utility that took over: the vector at 0300h"
+      "status": "fails",
+      "check": "basic-error",
+      "reason": "BASIC's pointers broken: no line can be stored (TXTTAB 0000h, MEMSIZ 0000h)"
     },
     {
       "title": "Cannonball Blitz (Japan, USA)",
@@ -413,9 +413,9 @@
     },
     {
       "title": "ExBASIC Level II (World) (Program)",
-      "status": "utility",
-      "check": "utility",
-      "reason": "READY. from a BASIC extension or utility that took over: MEMSIZ 1DB0h"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC)"
     },
     {
       "title": "Face Maker (World)",
@@ -531,9 +531,9 @@
     },
     {
       "title": "Hires Toolkit (World) (SYS 45056) (Program)",
-      "status": "utility",
-      "check": "utility",
-      "reason": "READY. from a BASIC extension or utility that took over: the vector at 0300h"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC)"
     },
     {
       "title": "Home Babysitter (World)",
@@ -1182,9 +1182,9 @@
     },
     {
       "title": "Super Expander (World) (Program)",
-      "status": "utility",
-      "check": "utility",
-      "reason": "READY. from a BASIC extension or utility that took over: the vector at 0300h"
+      "status": "fails",
+      "check": "basic-error",
+      "reason": "BASIC's pointers broken: no line can be stored (TXTTAB 0000h, MEMSIZ 0000h)"
     },
     {
       "title": "Super Smash (Europe)",
@@ -1440,9 +1440,9 @@
     },
     {
       "title": "VicTool (World) (SYS 45056) (Program)",
-      "status": "utility",
-      "check": "utility",
-      "reason": "READY. from a BASIC extension or utility that took over: the vector at 0300h"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC)"
     },
     {
       "title": "Video Vermin (World)",

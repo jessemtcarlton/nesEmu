@@ -1,15 +1,14 @@
 {
   "set": "c64",
-  "name": "C64",
+  "name": "Commodore 64 (cartridges)",
   "date": "2026-12-24",
   "tool": "NesTest compat, 60 s per game, scripted input",
-  "source": "NesTest compat --json",
+  "source": "NesTest compat --json, built-in firmware",
   "games": [
     {
       "title": "128er Quickload (USA, Europe) (Program)",
-      "status": "utility",
-      "check": "utility",
-      "reason": "READY. from a BASIC extension or utility that took over: the vector at 0328h"
+      "status": "flagged",
+      "check": "basic-ready"
     },
     {
       "title": "256K-EPROM-System (Germany) (v5) (Program)",
@@ -35,8 +34,9 @@
     },
     {
       "title": "Action Replay Professional (Europe) (v3) (Program)",
-      "status": "flagged",
-      "check": "basic-ready"
+      "status": "fails",
+      "check": "basic-error",
+      "reason": "BASIC's pointers broken: no line can be stored (TXTTAB 0000h, MEMSIZ 0000h)"
     },
     {
       "title": "Action Replay Professional (Europe) (v4.2) (Program)",
@@ -463,9 +463,9 @@
     },
     {
       "title": "ExBASIC Level II (USA, Europe) (v64.1) (Program)",
-      "status": "utility",
-      "check": "utility",
-      "reason": "READY. from a BASIC extension or utility that took over: the vector at 0300h"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC)"
     },
     {
       "title": "Expert, The (USA, Europe) (Program)",
@@ -654,9 +654,8 @@
     },
     {
       "title": "Hypra-Disk-Modul II (Germany) (Program)",
-      "status": "utility",
-      "check": "utility",
-      "reason": "READY. from a BASIC extension or utility that took over: the vector at 0328h"
+      "status": "flagged",
+      "check": "basic-ready"
     },
     {
       "title": "IEEE-488 (USA, Europe) (Program)",
@@ -1256,7 +1255,7 @@
       "title": "Simons' BASIC (USA, Europe) (Program)",
       "status": "utility",
       "check": "utility",
-      "reason": "READY. from a BASIC extension or utility that took over: the vector at 0300h"
+      "reason": "READY. from a BASIC extension or utility that took over: the vector at 0316h"
     },
     {
       "title": "Solar Fox (USA, Europe)",
@@ -1363,9 +1362,9 @@
     },
     {
       "title": "Super Expander 64 (USA, Europe) (Program)",
-      "status": "utility",
-      "check": "utility",
-      "reason": "READY. from a BASIC extension or utility that took over: the vector at 0300h"
+      "status": "fails",
+      "check": "basic-error",
+      "reason": "BASIC's pointers broken: no line can be stored (TXTTAB 0000h, MEMSIZ 0000h)"
     },
     {
       "title": "Super Explode 5 (USA, Europe) (Program)",

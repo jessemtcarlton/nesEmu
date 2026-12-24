@@ -6,17 +6,17 @@
 
 Titles are the No-Intro names of the files in the set that was swept. No game data is stored here. See [compatibility statuses](../index.md#compatibility-statuses) for what each status means.
 
-## VIC20
+## Commodore VIC-20
 
-Swept 2026-12-24 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
+Swept 2026-12-24 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json, built-in firmware.
 
 | Status | Titles | Share |
 |---|---|---|
 | ok | 209 | 72.8% |
 | flagged | 58 | 20.2% |
-| fails | 14 | 4.9% |
-| unsupported | 0 | 0.0% |
-| utility (comes up at its own READY.: not a game, not counted as ok) | 6 | 2.1% |
+| fails | 16 | 5.6% |
+| unsupported | 3 | 1.0% |
+| utility (comes up at its own READY.: not a game, not counted as ok) | 1 | 0.3% |
 | total | 287 | |
 
 ### Not ok
@@ -28,6 +28,7 @@ Swept 2026-12-24 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | [BIOS] Commodore VIC-20 (Europe) | firmware | firmware | firmware dump (KERNAL, BASIC or drive ROM), not a program; known issue: Firmware zips in the set |
 | [BIOS] Commodore VIC-20 (Sweden) | firmware | firmware | firmware dump (KERNAL, BASIC or drive ROM), not a program; known issue: Firmware zips in the set |
 | [BIOS] Commodore VIC-20 (USA) | firmware | firmware | firmware dump (KERNAL, BASIC or drive ROM), not a program; known issue: Firmware zips in the set |
+| Buti Toolkit (World) (Program) | fails | basic-error | BASIC's pointers broken: no line can be stored (TXTTAB 0000h, MEMSIZ 0000h); known issue: BASIC extension cartridges need the original BASIC |
 | Computer War (World) | fails | blank | never more than one colour; known issue: Blank screens and CPU jams |
 | E.T. - The Extra Terrestrial (Europe) | fails | blank | never more than one colour; known issue: Blank screens and CPU jams |
 | Flipper 1.0 (Japan, USA) | fails | blank | never more than one colour; known issue: Blank screens and CPU jams |
@@ -40,8 +41,12 @@ Swept 2026-12-24 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Robot Panic (World) | fails | basic-error | ?SYNTAX  ERROR#,###£##; known issue: Back at READY or a BASIC error |
 | Robot Panic (World) (Alt) | fails | basic-error | ?SYNTAX  ERROR#,###£##; known issue: Back at READY or a BASIC error |
 | Scram 20 (World) | fails | blank | never more than one colour; known issue: Blank screens and CPU jams |
+| Super Expander (World) (Program) | fails | basic-error | BASIC's pointers broken: no line can be stored (TXTTAB 0000h, MEMSIZ 0000h); known issue: BASIC extension cartridges need the original BASIC |
 | VIC 20 Micromon (World) (v1.2) (Program) | fails | blank | never more than one colour; known issue: Blank screens and CPU jams |
 | VIC Stat (World) (Program) | fails | basic-error | ?SYNTAX  ERROR IN 2; known issue: Back at READY or a BASIC error |
+| ExBASIC Level II (World) (Program) | unsupported | unsupported | hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC); known issue: BASIC extension cartridges need the original BASIC |
+| Hires Toolkit (World) (SYS 45056) (Program) | unsupported | unsupported | hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC); known issue: BASIC extension cartridges need the original BASIC |
+| VicTool (World) (SYS 45056) (Program) | unsupported | unsupported | hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC); known issue: BASIC extension cartridges need the original BASIC |
 | Amazing Maze (World) | flagged | basic-ready | 3581 BYTES FREE; known issue: Back at READY or a BASIC error |
 | Amazing Maze (World) (Alt) | flagged | basic-ready | 3581 BYTES FREE; known issue: Back at READY or a BASIC error |
 | Amidar (Europe) | flagged | frozen | picture unchanged since frame 1; known issue: Other frozen pictures |
@@ -100,12 +105,7 @@ Swept 2026-12-24 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Wordcraft 20 (World) (Alt 2) (Program) | flagged | frozen | picture unchanged since frame 4; known issue: Other frozen pictures |
 | Wordcraft 20 (World) (Alt) (Program) | flagged | frozen | picture unchanged since frame 4; known issue: Other frozen pictures |
 | Wordcraft 20 (World) (Program) | flagged | frozen | picture unchanged since frame 4; known issue: Other frozen pictures |
-| BASIC 4.0 (World) (Program) | utility | utility | READY. from a BASIC extension or utility that took over: the vector at 0300h; known issue: Utilities (counted apart from ok) |
-| Buti Toolkit (World) (Program) | utility | utility | READY. from a BASIC extension or utility that took over: the vector at 0300h; known issue: Utilities (counted apart from ok) |
-| ExBASIC Level II (World) (Program) | utility | utility | READY. from a BASIC extension or utility that took over: MEMSIZ 1DB0h; known issue: Utilities (counted apart from ok) |
-| Hires Toolkit (World) (SYS 45056) (Program) | utility | utility | READY. from a BASIC extension or utility that took over: the vector at 0300h; known issue: Utilities (counted apart from ok) |
-| Super Expander (World) (Program) | utility | utility | READY. from a BASIC extension or utility that took over: the vector at 0300h; known issue: Utilities (counted apart from ok) |
-| VicTool (World) (SYS 45056) (Program) | utility | utility | READY. from a BASIC extension or utility that took over: the vector at 0300h; known issue: Utilities (counted apart from ok) |
+| BASIC 4.0 (World) (Program) | utility | utility | READY. from a BASIC extension or utility that took over: the vector at 0316h; known issue: Utilities (counted apart from ok) |
 
 ### All titles (287)
 
@@ -138,14 +138,14 @@ Swept 2026-12-24 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Avenger (Japan, USA) | ok | ok |  |
 | Bandits (Japan, USA) | ok | ok |  |
 | Bank Robber (World) | flagged | frozen | picture unchanged since frame 122; known issue: Title screens waiting for a key |
-| BASIC 4.0 (World) (Program) | utility | utility | READY. from a BASIC extension or utility that took over: the vector at 0300h; known issue: Utilities (counted apart from ok) |
+| BASIC 4.0 (World) (Program) | utility | utility | READY. from a BASIC extension or utility that took over: the vector at 0316h; known issue: Utilities (counted apart from ok) |
 | BASIC V5 (World) (Program) | flagged | frozen | picture unchanged since frame 0; known issue: Other frozen pictures |
 | Battlezone (Japan, USA) | ok | ok |  |
 | Black Hole (Europe) | ok | ok |  |
 | Black Hole (Japan, USA) | ok | ok |  |
 | Buck Rogers - Planet of Zoom (World) | ok | ok |  |
 | Bug Crusher (World) | ok | ok |  |
-| Buti Toolkit (World) (Program) | utility | utility | READY. from a BASIC extension or utility that took over: the vector at 0300h; known issue: Utilities (counted apart from ok) |
+| Buti Toolkit (World) (Program) | fails | basic-error | BASIC's pointers broken: no line can be stored (TXTTAB 0000h, MEMSIZ 0000h); known issue: BASIC extension cartridges need the original BASIC |
 | Cannonball Blitz (Japan, USA) | ok | ok |  |
 | Capture the Flag (Japan, USA) | ok | ok |  |
 | Capture the Flag (Japan, USA) (Alt) | ok | ok |  |
@@ -188,7 +188,7 @@ Swept 2026-12-24 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Droids (World) | ok | ok |  |
 | E.T. - The Extra Terrestrial (Europe) | fails | blank | never more than one colour; known issue: Blank screens and CPU jams |
 | E.T. - The Extra Terrestrial (Europe) (Alt) | ok | ok | one colour for the last 184 frames (a fade) |
-| ExBASIC Level II (World) (Program) | utility | utility | READY. from a BASIC extension or utility that took over: MEMSIZ 1DB0h; known issue: Utilities (counted apart from ok) |
+| ExBASIC Level II (World) (Program) | unsupported | unsupported | hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC); known issue: BASIC extension cartridges need the original BASIC |
 | Face Maker (World) | flagged | frozen | picture unchanged since frame 497; known issue: Title screens waiting for a key |
 | Face Maker (World) (Alt) | flagged | frozen | picture unchanged since frame 497; known issue: Title screens waiting for a key |
 | Fast Eddie (Japan, USA) | ok | ok |  |
@@ -210,7 +210,7 @@ Swept 2026-12-24 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | HesMon (World) (v1.1) (Alt) (Program) | fails | jam | CPU jammed at frame 2 PC=$4202; known issue: Blank screens and CPU jams |
 | HesMon (World) (v1.1) (Program) | fails | jam | CPU jammed at frame 2 PC=$4202; known issue: Blank screens and CPU jams |
 | HesWriter (World) (v1.1) (Program) | flagged | basic-ready | RROR IN 190; known issue: Back at READY or a BASIC error |
-| Hires Toolkit (World) (SYS 45056) (Program) | utility | utility | READY. from a BASIC extension or utility that took over: the vector at 0300h; known issue: Utilities (counted apart from ok) |
+| Hires Toolkit (World) (SYS 45056) (Program) | unsupported | unsupported | hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC); known issue: BASIC extension cartridges need the original BASIC |
 | Home Babysitter (World) | ok | ok |  |
 | Household Finance (World) (Program) | ok | ok |  |
 | IFR (Flight Simulator) (World) | ok | ok |  |
@@ -336,7 +336,7 @@ Swept 2026-12-24 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Submarine Commander (World) | flagged | blank-end | one colour since frame 2; known issue: Blank screens and CPU jams |
 | Super Amok (Japan, USA) | ok | ok |  |
 | Super Amok (Japan, USA) (Alt) | ok | ok |  |
-| Super Expander (World) (Program) | utility | utility | READY. from a BASIC extension or utility that took over: the vector at 0300h; known issue: Utilities (counted apart from ok) |
+| Super Expander (World) (Program) | fails | basic-error | BASIC's pointers broken: no line can be stored (TXTTAB 0000h, MEMSIZ 0000h); known issue: BASIC extension cartridges need the original BASIC |
 | Super Smash (Europe) | ok | ok |  |
 | Super Smash (Japan, USA) | ok | ok |  |
 | Super Smash (Japan, USA) (Alt) | ok | ok |  |
@@ -383,7 +383,7 @@ Swept 2026-12-24 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | VICMon (World) (SYS 45056) (Program) | ok | ok |  |
 | VICMon 2 (World) (SYS 24576) (Program) | ok | ok |  |
 | Victerm 40 (World) (Program) | flagged | frozen | picture unchanged since frame 8; known issue: Title screens waiting for a key |
-| VicTool (World) (SYS 45056) (Program) | utility | utility | READY. from a BASIC extension or utility that took over: the vector at 0300h; known issue: Utilities (counted apart from ok) |
+| VicTool (World) (SYS 45056) (Program) | unsupported | unsupported | hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC); known issue: BASIC extension cartridges need the original BASIC |
 | Video Vermin (World) | ok | ok |  |
 | Videomania (Europe) | ok | ok |  |
 | Videomania (Japan, USA) | ok | ok |  |
