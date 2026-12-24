@@ -61,7 +61,7 @@ static partial class Program
 
         if ((npHost != null || npJoin != null) && rom != null) return NetplaySmoke(form, host, rom, npHost, npJoin, npFrames, outDir ?? ".");
         if (pacingSecs > 0 && rom != null) return PacingTest(form, host, rom, pacingSecs);
-        if (selfTest != null) return SelfTest(form, host, selfTest, outDir ?? ".", lua, hdPack, gbRom);
+        if (selfTest != null) { int rc = SelfTest(form, host, selfTest, outDir ?? ".", lua, hdPack, gbRom); return rc == 0 && SelfTestFatal > 0 ? 34 : rc; }
 
         if (Settings.LoadError is string settingsError)
             form.Shown += (_, _) => MessageBox.Show(form, settingsError, "BeamRacer settings", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -149,13 +149,29 @@ static partial class Program
         return fail == 0 ? 0 : 1;
     }
 
-    /// <summary>Set during --selftest: errors are recorded and printed instead of shown in a message box.</summary>
+    /// <summary>Set for the whole of --selftest: no dialog ever opens in a run (it would wait for a user the run does not have).</summary>
+    internal static bool SelfTestMode;
+    /// <summary>Failures a selftest run hit outside its checks (an error on the UI or emulation thread). The run ends non-zero.</summary>
+    internal static int SelfTestFatal;
+    /// <summary>Set during a pass that records its unexpected errors (see the passes' finally blocks).</summary>
     static List<Exception>? _selftestErrors;
 
     static void ShowFatal(Exception ex)
     {
-        if (_selftestErrors != null) { _selftestErrors.Add(ex); Console.Error.WriteLine("selftest: unexpected error: " + ex); return; }
+        if (SelfTestMode)
+        {
+            _selftestErrors?.Add(ex);
+            ReportSelfTestFailure("unexpected error: " + ex.GetType().Name + ": " + ex.Message + "\n" + ex.StackTrace);
+            return;
+        }
         MessageBox.Show("Unexpected error:\n\n" + ex.Message, "BeamRacer", MessageBoxButtons.OK, MessageBoxIcon.Error);
+    }
+
+    /// <summary>A selftest failure reported from any thread: printed, counted, and the run exits non-zero.</summary>
+    internal static void ReportSelfTestFailure(string what)
+    {
+        Console.Error.WriteLine("selftest: FAIL " + what);
+        System.Threading.Interlocked.Increment(ref SelfTestFatal);
     }
 
     static void Pump(int ms)
@@ -950,7 +966,8 @@ static partial class Program
     static int SelfTest(MainForm form, EmulatorHost host, string rom, string outDir, string? lua = null, string? hdPack = null, string? gbRom = null)
     {
         Directory.CreateDirectory(outDir);
-        new Thread(() => { Thread.Sleep(240000); Console.Error.WriteLine("selftest: hard timeout"); Environment.Exit(3); }) { IsBackground = true }.Start();
+        SelfTestMode = true;
+        new Thread(() => { Thread.Sleep(240000); Console.Error.WriteLine("selftest: FAIL hard timeout"); Environment.Exit(3); }) { IsBackground = true }.Start();
         // no auto states in the user's save folder and no "Resume?" question, except in the Close game pass (Program.CloseGame.cs)
         form.AppSettings.AutoStateOnClose = host.AutoStateOnClose = false;
         form.ResumeAnswer = () => false;

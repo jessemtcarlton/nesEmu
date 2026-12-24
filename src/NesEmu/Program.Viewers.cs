@@ -11,6 +11,19 @@ static partial class Program
 {
     static int ViewersSelfTest(MainForm form, EmulatorHost host, string? nesRom, string? gbRom, Action<Form, string> shot)
     {
+        // an unexpected error during the pass (a UI or emulation thread exception) fails it, whatever the checks said
+        _selftestErrors = new();
+        try
+        {
+            int rc = ViewersSelfTestPass(form, host, nesRom, gbRom, shot);
+            if (rc == 0 && _selftestErrors.Count > 0) { Console.Error.WriteLine($"selftest: viewers: FAIL no unexpected errors ({_selftestErrors.Count} raised)"); return 32; }
+            return rc;
+        }
+        finally { _selftestErrors = null; }
+    }
+
+    static int ViewersSelfTestPass(MainForm form, EmulatorHost host, string? nesRom, string? gbRom, Action<Form, string> shot)
+    {
         int fail = 0;
         void Check(bool ok, string what) { if (!ok) { fail++; Console.Error.WriteLine("selftest: viewers: FAIL " + what); } }
         gbRom ??= FindUp(Path.Combine("testroms", "gb", "acid2", "dmg-acid2.gb"));
@@ -73,13 +86,14 @@ static partial class Program
         var v = new MemoryViewerForm(host);
         v.ShowSpacesForTest(new[] { big });
         v.Show(); Pump(50);
-        v.SafeRefresh(); // the first refresh may allocate the window's buffers; the second is the one measured
+        v.SafeRefresh(); // the first refresh may allocate the window's buffers
         long before = GC.GetAllocatedBytesForCurrentThread();
-        var sw = System.Diagnostics.Stopwatch.StartNew();
-        v.SafeRefresh();
-        double ms = sw.Elapsed.TotalMilliseconds;
+        var times = new double[5];
+        for (int t = 0; t < times.Length; t++) { var sw = System.Diagnostics.Stopwatch.StartNew(); v.SafeRefresh(); times[t] = sw.Elapsed.TotalMilliseconds; }
         long alloc = GC.GetAllocatedBytesForCurrentThread() - before;
-        check(ms < 2.0 && alloc < 1 << 20, $"a Memory viewer refresh over a 256 MB space holds EmuLock {ms:0.00} ms and allocates {alloc:N0} bytes (want < 2 ms, < 1 MB)");
+        Array.Sort(times);
+        double ms = times[2];
+        check(ms < 2.0 && alloc < 1 << 20, $"a Memory viewer refresh over a 256 MB space takes {ms:0.00} ms (median of 5 SafeRefresh calls, the lock's wait included) and allocates {alloc:N0} bytes (want < 2 ms, < 1 MB)");
         v.Close(); Pump(20);
     }
 

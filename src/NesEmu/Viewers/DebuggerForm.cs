@@ -118,8 +118,8 @@ public sealed class DebuggerForm : ViewerForm
 
         // breakpoint list + add controls
         var bpPanel = new Panel { Dock = DockStyle.Fill };
-        // 430 logical px in all; the breakpoint columns must fit at 144 DPI, so the wide ones take the room the short ones free
-        _list.Columns.Add("Type", 90); _list.Columns.Add("Address", 140); _list.Columns.Add("Mode", 45); _list.Columns.Add("Condition / log", 110); _list.Columns.Add("Hits", 45);
+        // 430 logical px in all; the breakpoint columns must fit at 144 DPI, so Condition takes the room Address gives up
+        _list.Columns.Add("Type", 90); _list.Columns.Add("Address", 120); _list.Columns.Add("Mode", 45); _list.Columns.Add("Condition / log", 130); _list.Columns.Add("Hits", 45);
         _list.ItemChecked += (_, e) => { if (_updating) return; ApplyListChecks(); };
         var addBar = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 76, Padding = new Padding(2) };
         addBar.Controls.Add(_addAddr);
