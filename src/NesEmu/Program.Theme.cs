@@ -160,6 +160,7 @@ static partial class Program
             Modal("netplay-join", () => form.ShowNetplayDialog(false));
             Modal("vr-settings", form.ShowVrSettings);
             Modal("tilt-controls", form.ShowTiltControls);
+            Modal("about", () => { using var a = new AboutForm(); a.ShowDialog(form); });
             Modal("prompt", () => Viewers.PromptDialog.Ask(form, "Rename", ("Name", "Selftest game"), ("Note", "")));
             Modeless(new LicencesForm(), "about-licences");
             var ntsc = new NtscAdjustForm(new Settings { NoSave = true });

@@ -59,8 +59,11 @@ they are not opened again. The status line shows the scan's progress.
   each counted within that system; with all systems shown, folder tabs show only when a folder mixes systems (a flat
   "Games" folder). A folder tab you chose is kept while another system is shown, and comes back with its system.
   Ctrl+2 to Ctrl+9 select the first eight views.
-- **Columns**: ★, Title, Version / tags, System, Category, Region, ✓ (verified dump), Mapper, Last played. Click a
-  header to sort. The Category column shows with the folder tabs, and the Mapper column with the mapper filter.
+- **Columns**: ★ (favourite), Title, Version / tags, System, Category, Region, ✓ (verified: the file matches a known good
+  dump in the DAT, a [!] dump), Mapper, Last played. Point at a header for what its column is; click a header to sort. A
+  column never gets narrower than its header (double-clicking a divider sizes the column to its cells, but not below its
+  header). The Category column shows with the folder tabs, and the Mapper column with the mapper filter.
+- The right-click menu's descriptions show in the status line while the pointer is on an item.
 
 The right-hand pane shows a picture (box art when enabled, otherwise "No screenshot") and details: title, system,
 category, region, mapper, CRC32 without header, size, when it was last played and the file name. For a patched game it

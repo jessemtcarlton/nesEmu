@@ -21,8 +21,8 @@ public sealed class ControllersForm : Form
 
     readonly TabControl _tabs = new() { Left = 8, Top = 8, Width = 804, Height = 782 };
     readonly System.Windows.Forms.Timer _timer = new() { Interval = 16 };
-    readonly Label _status = new() { Left = 8, Top = 788, Width = 620, Height = 40 }; // two lines: the hint wraps instead of being cut
-    readonly Label _conflicts = new() { Left = 8, Top = 830, Width = 620, Height = 34, ForeColor = Theme.Amber, AutoEllipsis = true };
+    readonly Label _status = new() { Left = 8, Top = 796, Width = 620, Height = 40 }; // two lines: the hint wraps instead of being cut
+    readonly Label _conflicts = new() { Left = 8, Top = 838, Width = 620, Height = 34, ForeColor = Theme.Amber, AutoEllipsis = true };
     bool _loading;
 
     // players tab
@@ -101,15 +101,15 @@ public sealed class ControllersForm : Form
         MaximizeBox = MinimizeBox = false;
         ShowInTaskbar = false;
         StartPosition = FormStartPosition.CenterParent;
-        ClientSize = new Size(820, 866);
+        ClientSize = new Size(820, 876); // the hint starts below the tabs (it overlapped their frame)
         KeyPreview = true;
 
         _tabs.TabPages.Add(BuildPlayersTab());
         _tabs.TabPages.Add(BuildButtonsTab());
         _tabs.TabPages.Add(BuildHotkeysTab());
         if (keyboard != null) _tabs.TabPages.Add(BuildKeyboardTab(keyboard, keyboardBindings, console));
-        var ok = new Button { Text = "OK", Left = 646, Top = 830, Width = 80, Height = 28, DialogResult = DialogResult.OK };
-        var cancel = new Button { Text = "Cancel", Left = 732, Top = 830, Width = 80, Height = 28, DialogResult = DialogResult.Cancel };
+        var ok = new Button { Text = "OK", Left = 646, Top = 840, Width = 80, Height = 28, DialogResult = DialogResult.OK };
+        var cancel = new Button { Text = "Cancel", Left = 732, Top = 840, Width = 80, Height = 28, DialogResult = DialogResult.Cancel };
         Controls.AddRange(new Control[] { _tabs, _status, _conflicts, ok, cancel });
         AcceptButton = ok; CancelButton = cancel;
 
