@@ -34,6 +34,7 @@ public sealed partial class EmulatorHost
     /// cartridge's address; <paramref name="path"/> null with <paramref name="ephemeralName"/>: a game received over netplay).</summary>
     void InstallCbm(ConsoleSystem system, byte[] file, string name, string? path, string? patchPath, byte[]? patch, string? ephemeralName)
     {
+        lock (EmuLock) SaveBattery(); // the running game's disk changes are staged first: the overlay read below sees them
         var content = CbmContent.Open(file, path ?? name, patch, siblings: path != null); // no siblings for a game with no file here
         bool pal = CbmPalSetting ?? CbmContent.IsPalName(name);
         var kind = system == ConsoleSystem.Vic20 ? CbmKind.Vic20 : CbmKind.C64;
@@ -43,7 +44,7 @@ public sealed partial class EmulatorHost
         ConfigureCbm(m);
         // one message for what this load reports: the status line shows one text, so the notices are joined, not overwritten
         var notices = new List<string>();
-        if (content.Media != null && path != null) notices.AddRange(MediaOverlay.LoadAll(Path.Combine(Settings.SaveDir, RomNameFor(path, patchPath)), content.Media));
+        if (content.Media != null && path != null) notices.AddRange(MediaOverlay.LoadAll(Path.Combine(Settings.SaveDir, RomNameFor(path, patchPath)), content.Media, read: _saves.Read));
         InstallCartCore(m, () => content.LoadInto(m), content.Image, path, patchPath, ephemeralName, null);
         notices.AddRange(content.Problems); // a zip cut by its limits: the user is told what was left out
         if (notices.Count > 0) Notice?.Invoke(string.Join(" ", notices));
@@ -89,8 +90,6 @@ public sealed partial class EmulatorHost
     {
         if (_core is not IMediaCore { Media: { } bay } || RomPath == null) return;
         (_core as CbmMachine)?.FlushMedia();
-        try { MediaOverlay.SaveModified(Path.Combine(Settings.SaveDir, RomName), bay.Set); }
-        catch (IOException) { }
-        catch (UnauthorizedAccessException) { }
+        foreach (var (path, data) in MediaOverlay.TakeModified(Path.Combine(Settings.SaveDir, RomName), bay.Set)) _saves.Stage(path, data);
     }
 }

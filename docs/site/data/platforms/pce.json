@@ -35,7 +35,9 @@
     { "title": "Region switch", "detail": "Any game runs as a PC Engine or a TurboGrafx-16 (Auto by the file name's region tag), so region-locked HuCards start (Pce.TurboGrafxOverride)." },
     { "title": "Odd images load", "detail": "Copier headers and bit-reversed TurboGrafx-16 dumps are fixed on load (PceCartridge.cs)." },
     { "title": "Five-player netplay", "detail": "The multitap's five pads travel over netplay and in movies (protocol 20)." },
-    { "title": "Backup RAM for every HuCard", "detail": "A Tennokoe Bank / backup booster is always plugged in; its 2 KB is saved like a battery save." }
+    { "title": "Backup RAM for every HuCard", "detail": "A Tennokoe Bank / backup booster is always plugged in; its 2 KB is saved like a battery save." },
+    { "title": "Remove sprite limit (optional)", "detail": "Draws every sprite past the 16 a line on both VDCs; the overflow flag stays the chip's (Vdc.cs). Off by default." },
+    { "title": "CPU overclock (optional)", "detail": "Extra HuC6280 time after the last display line, +25/50/100% (Pce.Enhance.cs). Off by default." }
   ],
   "knownIssues": [
     { "title": "No CD-ROM²", "detail": "No CD unit, ADPCM, CD-DA, Arcade Card or System Card; CD images are not opened.", "source": "src/PceCore/PceCd.cs" },

@@ -84,6 +84,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         _tv.Ready += () => _redraw = true; // a TV frame finished in the background: show it, also while paused (EmulatorHost.TvFrame.cs)
         _input = input;
         _saveDir = saveDir;
+        _saves = new NesCore.Sync.StagedSaves(m => Notice?.Invoke(m));
         _core = Nes;
         Lua = new NesCore.Scripting.LuaHost(Nes, new LuaEnv(this));
     }
@@ -118,6 +119,8 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         StopVsync();
         DisconnectNetplay();
         lock (EmuLock) { StopMovieLocked(); SaveBattery(); AttachHdPackLocked(null); }
+        _saves.Flush(all: true);
+        RaiseFaultNotice();
         ReleaseAudio();
     }
 
@@ -147,6 +150,8 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     public string SaveFileFor(string saveBase, NesCore.Systems.ConsoleSystem system = NesCore.Systems.ConsoleSystem.Nes) =>
         System.IO.Path.Combine(_saveDir, saveBase + NesCore.Systems.RomFiles.BatteryExtension(system));
 
+    /// <summary>Stages the running game's battery save (and disk, overlays): the writes happen in <see cref="NesCore.Sync.StagedSaves.Flush"/>,
+    /// after EmuLock is let go. Call under EmuLock.</summary>
     void SaveBattery()
     {
         try
@@ -155,14 +160,18 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             SaveDisk();
             var cart = Nes.Cart;
             if (cart == null || !cart.HasBattery || _saveFile == null) return;
-            Directory.CreateDirectory(_saveDir);
-            NesCore.Sync.SaveSync.WriteAtomic(_saveFile, cart.Mapper.SaveRam); // atomic: the save sync may read it from another thread
-            _lastSaved = (byte[])cart.Mapper.SaveRam.Clone();
+            var ram = (byte[])cart.Mapper.SaveRam.Clone(); // the file's bytes: the emulation keeps running on SaveRam
+            _saves.Stage(_saveFile, ram);
+            _lastSaved = ram;
         }
-        catch { }
+        catch (PluginFaultException ex)
+        {
+            // a plugin's save RAM failed: its game stops, as on any other fault, instead of the failure reaching the emulation thread or the UI
+            StopFaultedPluginLocked(ex.Message); // EmulatorHost.Plugins.cs (the notice waits for RaiseFaultNotice, after the lock)
+        }
     }
 
-    public void SaveBatteryLocked() { lock (EmuLock) SaveBattery(); }
+    public void SaveBatteryLocked() { lock (EmuLock) SaveBattery(); _saves.Flush(all: true); RaiseFaultNotice(); }
 
     /// <summary>Loads a ROM image, optionally with an explicit IPS / UPS / BPS patch (a separate game identity, see <see cref="SaveBase"/>).
     /// Throws on failure, including a patch that does not fit the ROM (InvalidDataException); the running game is untouched then.
@@ -174,6 +183,12 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     public void LoadRom(byte[] data, string displayName, byte[]? patch = null, string? patchName = null, string? ephemeralName = null, GbCore.GbModel? gbModel = null, string? identityName = null)
     {
         NesCore.Systems.RomFiles.RefuseMusicPlaylist(data, displayName); // Android has no folder for a playlist's files
+        try { LoadRomFile(data, displayName, patch, patchName, ephemeralName, gbModel, identityName); }
+        finally { RaiseFaultNotice(); } // a save fault the load's pre-save recorded is raised even when the load throws
+    }
+
+    void LoadRomFile(byte[] data, string displayName, byte[]? patch, string? patchName, string? ephemeralName, GbCore.GbModel? gbModel, string? identityName)
+    {
         var system = NesCore.Systems.RomFiles.Detect(data, displayName);
         if (DiscSource != null && NesCore.Systems.RomFiles.IsCdName(displayName)) system = DiscSystem(); // the disc says (EmulatorHost.FmTowns.cs)
         if (system != NesCore.Systems.ConsoleSystem.Nes) { LoadCartridgeGame(system, data, displayName, patch, patchName, ephemeralName, gbModel, identityName); lock (EmuLock) AnaglyphLoaded(null); return; } // EmulatorHost.System.cs
@@ -214,9 +229,8 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             LoadWatch();
             try
             {
-                if (cart.HasBattery && _saveFile != null && File.Exists(_saveFile))
+                if (cart.HasBattery && _saveFile != null && _saves.Read(_saveFile) is { } sav) // as staged, if a write is pending
                 {
-                    var sav = File.ReadAllBytes(_saveFile);
                     Array.Copy(sav, cart.Mapper.SaveRam, Math.Min(sav.Length, cart.Mapper.SaveRam.Length));
                 }
             }
@@ -227,6 +241,8 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             new Span<uint>(_pix, W * H).Clear();
             _redraw = true;
         }
+        _saves.Flush(all: true); // the battery save staged above, written outside EmuLock
+        RaiseFaultNotice();
         AchievementsRomLoaded(ephemeralName == null ? cart.Image : null); // a game from a netplay host is not looked up anywhere
     }
 
@@ -588,6 +604,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                 _slowArmed = false;
                 if (_alertShown && !AlertLit) _redraw = true; // paused on a frame with the slowdown mark: take it off once it expires
                 if (_redraw && !LifecyclePaused) { _redraw = false; Present(); }
+                _saves.Flush(); // saves staged by a pause or a close are written while idle too
                 Thread.Sleep(16);
                 next = sw.ElapsedTicks; fpsStart = next; fpsCount = 0;
                 continue;

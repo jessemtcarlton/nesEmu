@@ -50,6 +50,9 @@ public sealed class MediaImage
     public bool ReadOnly { get; init; }
     /// <summary>Blocks were written since the overlay was last saved (<see cref="MediaOverlay"/> clears it).</summary>
     public bool Modified { get; set; }
+    /// <summary>The image's saved overlay could not be read this session (a locked file, not damage): no overlay is written for it, so
+    /// the file is never replaced by the original's blocks. A new open of the game starts with it clear.</summary>
+    public bool OverlayHeld { get; set; }
     /// <summary>The image differs from the original.</summary>
     public bool Changed => _dirtyCount > 0;
 

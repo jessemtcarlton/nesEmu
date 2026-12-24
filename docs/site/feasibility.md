@@ -143,8 +143,14 @@ What the table shows (measured, unless marked):
   difference without a repeat (unverified).
 - **Tiered JIT.** Marking the big decoder switches `[MethodImpl(MethodImplOptions.AggressiveOptimization)]` roughly doubled
   the interpreters: decoding one instruction fell from 38 to 52 ns to 16 ns. Tiered compilation had not produced fully
-  optimised code for those methods within the benchmark's warm-up. Whether BeamRacer's own large interpreter switches gain
-  the same was not tested (unverified).
+  optimised code for those methods within the benchmark's warm-up. BeamRacer's own cores do not gain: with the attribute on
+  the instruction dispatch of the Z80, 68000, SH-2, HuC6280, SM83, 65816, SPC700, ARM7 (ARM and THUMB) and the NES's 6502,
+  `NesTest consolebench` (14 games, 3 alternating runs each, desktop, December 2026) was 4 to 22% slower a frame in the
+  steady state for 12 of the 14 games (median), and the first 120 frames after start-up were within the runs' noise (-18 to
+  +9%); the NES (`NesTest frames`) did not change beyond its noise. The attribute takes a method out of tiered compilation's
+  profile-guided tier, which the cores reach within a second of play; the feasibility kernels measured too briefly to get
+  there. On Android the attribute would also keep those methods out of the ReadyToRun image, so they would be compiled at
+  start-up (.NET's documented behaviour; not measured on a device). The cores do not use it.
 
 ## Scheduler
 

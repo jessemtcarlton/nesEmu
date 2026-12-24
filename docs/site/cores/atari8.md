@@ -76,6 +76,13 @@ control characters, insert / delete, the record on Return), S: (graphics 0-15 wi
 vertical blank keeps the shadows, the clock, the five timers and key repeat. There is no BASIC; the original OS and BASIC
 can be set (unverified).
 
+Optional enhancement, off by default ([manual](../manual/enhancements.md)): **Overclock CPU** (`Atari8.Enhance.cs`,
+`AnticMachine.RunHeldTime`). At the start of line 248 (before the VBI) the 6502 runs on for 25, 50 or 100% of a frame's
+cycles while time stands still: bus cycles do not tick ANTIC, GTIA or POKEY, and neither ANTIC's DMA nor WSYNC stalls the
+CPU. It ends at a WSYNC write, a pending NMI or a jammed CPU; not in the first 180 frames; refused in hardcore mode. There is
+no sprite-limit option: GTIA draws its four players and four missiles on every line, so there is no per-line limit to lift.
+The 5200 shares `AnticMachine` but has no enhancement (it is a plugin platform, outside the hosts' enhancement settings).
+
 ## 7800
 
 `Atari7800` (`A7800/Atari7800.cs`) counts master clocks: 4 per CPU cycle, 6 for TIA / RIOT accesses. MARIA (`Maria.cs`) does its

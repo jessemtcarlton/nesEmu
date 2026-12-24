@@ -40,7 +40,9 @@
     { "title": "Saves that just work", "detail": "Battery RAM for any Sega or Codemasters game is written only once the game uses it; 8 KB saves from other emulators are accepted; EEPROM baseball games are recognised by their driver code, so patched and translated copies keep saving." },
     { "title": "Mapper auto-detection", "detail": "Korean and MSX mappers are recognised by the game's first bank write." },
     { "title": "Repeatable power-on", "detail": "Fixed Z80 register values, so movies and netplay replay exactly." },
-    { "title": "3-D glasses without the glasses", "detail": "A game that drives the 3-D glasses shows both eyes at once (anaglyph, side by side, cross-eye) instead of flickering, or in true 3-D in a VR headset (desktop) or a Cardboard viewer (Android); off by default, and only while the game alternates the eyes (Sms.Glasses.cs)." }
+    { "title": "3-D glasses without the glasses", "detail": "A game that drives the 3-D glasses shows both eyes at once (anaglyph, side by side, cross-eye) instead of flickering, or in true 3-D in a VR headset (desktop) or a Cardboard viewer (Android); off by default, and only while the game alternates the eyes (Sms.Glasses.cs)." },
+    { "title": "Remove sprite limit (optional)", "detail": "Draws every sprite of a line past the 8 (SG-1000: 4); collision and overflow flags stay the chip's (SmsVdp.Render.cs). Off by default." },
+    { "title": "CPU overclock (optional)", "detail": "Extra Z80 time before vertical blank, +25/50/100% (Sms.Enhance.cs); not in hardcore, not in the first 3 s after power-on. Off by default." }
   ],
   "knownIssues": [
     { "title": "Line renderer", "detail": "Mid-line register, scroll or palette changes show from the next line.", "source": "src/SmsCore/SmsVdp.Render.cs" },

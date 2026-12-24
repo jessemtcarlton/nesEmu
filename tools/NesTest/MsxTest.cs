@@ -66,8 +66,6 @@ static partial class MsxTest
         Check(File.ReadAllBytes(path).AsSpan().SequenceEqual(rom), "fixtures: msx/hello.rom is the test cartridge");
     }
 
-    /// <summary>A 16 KB cartridge at 4000h: SCREEN 1 (INIT32), "HELLO MSX" through CHPUT, then a loop that stores GTSTCK(0) at
-    /// C000h, GTTRIG(0) at C001h and echoes keys (CHSNS / CHGET / CHPUT).</summary>
     /// <summary>Sixteen 720 KB disks written all over (incompressible) in the MSX's disk drive media: the state holds them all, and a load
     /// into a new machine brings each back as saved. The console's own part of a state is about 8 MB, so this passes only when the disks
     /// count toward the state's limit.</summary>
@@ -92,6 +90,8 @@ static partial class MsxTest
             $"{n}: {count} disks of 720 KB written all over load back as saved ({file.Length >> 20} MB compressed, {got})");
     }
 
+    /// <summary>A 16 KB cartridge at 4000h: SCREEN 1 (INIT32), "HELLO MSX" through CHPUT, then a loop that stores GTSTCK(0) at
+    /// C000h, GTTRIG(0) at C001h and echoes keys (CHSNS / CHGET / CHPUT).</summary>
     internal static byte[] TestCartridge()
     {
         var r = new byte[0x4000];

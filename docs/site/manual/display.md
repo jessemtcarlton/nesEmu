@@ -92,6 +92,9 @@ and **8 on all sides**. Many NES games draw garbage at the edges that a TV hid.
 - **View > Emulate OAM corruption (hardware-accurate sprite glitches)**: reproduces a real-console sprite glitch a few
   games show.
 
+The other consoles' sprite limit and the Game Boy Color and Game Boy Advance colour correction are in each system's menu:
+see [Enhancements](enhancements.md).
+
 ## Renderer and sync (desktop)
 
 **View > Renderer**:

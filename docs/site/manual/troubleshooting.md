@@ -111,6 +111,9 @@ running.
 | "Save state is from another build" | states of systems other than the NES do not carry across BeamRacer versions; use the game's own save |
 | "This Sega CD save state was made by an earlier build (the drive and decoder changed); it cannot be loaded" | a Sega CD state made before this build does not load, auto states included. The game's battery save is kept, so its saves still load |
 | "Loading save states is disabled in RetroAchievements hardcore mode" | turn off hardcore to load states |
+| "Save state does not match this machine: the 1541 drive is on here ..." (VIC-20 or C64) | this machine runs the original firmware with a 1541 drive ROM, and the state was made without the drive: set the Firmware setting to the one the state was made with |
+| "Save state does not match this machine: the 1541 drive is off here ..." (VIC-20 or C64) | the state was made with the 1541 drive, and this machine runs the built-in firmware or has no 1541 drive ROM: set the Firmware setting to the one the state was made with, and import the 1541 drive ROM (Firmware, Set 1541 drive ROM on the desktop; Import 1541 drive ROM on Android) if none is set |
+| "This save state was made with ..., which was not found here. To use it, set those ROMs in the Firmware setting ..." (Commodore) | the state needs the original KERNAL, BASIC and character ROMs, which are not set here: set them (Firmware, Set C64 ROMs or Set VIC-20 ROMs on the desktop; Import C64 ROM set or Import VIC-20 ROM set on Android) |
 
 See [Saves and states](saves-and-states.md#states-across-versions).
 
@@ -118,6 +121,19 @@ See [Saves and states](saves-and-states.md#states-across-versions).
 
 See [Netplay](netplay.md#what-is-refused). The most common: the host has not forwarded UDP port 7845 on its router, or the
 two apps are different versions ("Protocol version mismatch").
+
+## A save could not be written
+
+The app says "Could not write <file>: <reason>" once, then keeps trying every few seconds while it runs. The usual causes:
+
+- another program has the file open without sharing it (a sync tool, an antivirus scan, another emulator, a Windows Explorer
+  preview); close it, and the next try writes the save;
+- a Sega CD save's backup (`<game>.sav.sega.bak` or `<game>.sav.beamracer.bak`) is locked: the save is not written until the
+  backup can be copied, so the save file keeps its old contents for then;
+- the disk is full or read-only.
+
+The app does not give up on the save while it runs. If you close the app while the save still cannot be written, the save
+from that last try is lost, so keep a copy of the file (**File > Battery Save > Export…**) if the game matters.
 
 ## Where are my files?
 

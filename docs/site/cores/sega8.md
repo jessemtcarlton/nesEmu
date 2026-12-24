@@ -301,5 +301,7 @@ Test ROMs and data are fetched by `scripts/fetch-sms-testroms.sh`.
 - **Light Phaser by mouse or touch**, using the hosts' Zapper aiming (`SegaInput.FromNesPads`).
 - **Platform services** through `IConsoleCore`: save states, rewind, run-ahead, rollback netplay, movies, RAM search,
   RetroAchievements memory maps (Master System 11, Game Gear 15, SG-1000 33) (`Sms.Core.cs`).
-- Not present: there is no sprite-limit removal option; the 8- and 4-sprite limits are always enforced
-  (`EvaluateMode4Sprites`, `EvaluateTmsSprites`).
+- **Optional enhancements** ([manual](../manual/enhancements.md)), off by default: "Remove sprite limit" draws the sprites
+  past the 8 (TMS modes: 4) of a line while the overflow, fifth-sprite and collision flags follow the chip's limit
+  (`EvaluateMode4Sprites`, `EvaluateTmsSprites`, `SmsVdp.NoSpriteLimit`); "Overclock CPU" gives the Z80 held extra time
+  before vertical blank (`Sms.Enhance.cs`).

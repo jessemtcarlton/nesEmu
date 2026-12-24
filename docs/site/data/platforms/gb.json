@@ -15,6 +15,7 @@
     { "name": "Cartridges: ROM only, MBC1 (+multicart), MBC2, MBC3 + clock (+MBC30), MBC5 + rumble, HuC1", "status": "done" },
     { "name": "Game Boy Camera, MBC7 tilt", "status": "done", "notes": "webcam / picture file / test pattern; tilt from keys, stick, mouse, phone or PlayStation pad motion" },
     { "name": "HuC3, TAMA5, MBC6, MMM01 cartridges", "status": "not supported", "notes": "the game stops with a message naming the cartridge type" },
+    { "name": "Debug views: sprites, both VRAM tile banks, background and window maps, palettes, sound channels with history and a debug mute, memory", "status": "partial", "notes": "the desktop Pattern, Nametable, Audio and Memory viewers work on the Game Boy (Debug menu); the mute is refused in hardcore mode and during netplay; the per-layer hide and the Android screens are not yet" },
     { "name": "Super Game Boy (borders, palettes, packets)", "status": "not supported" },
     { "name": "DMG0, Pocket (MGB), CGB0, GBA-mode (AGB) models", "status": "not supported" },
     { "name": "Link cable, printer, infrared partner", "status": "not supported" }
@@ -25,6 +26,13 @@
     "original": "Optional: a 256-byte DMG or 2304-byte CGB boot ROM can be chosen per model; with the boot intro on and none chosen, a verified one found in the library runs instead (the game's model first). None is included."
   },
   "tests": [
+    {
+      "suite": "inspecttest: viewer interfaces (reads leave state and picture unchanged, fixed DMG and Color scenes exact, acid2 sprites decode, sound mute and history, host mute rules, zero allocation without viewers)",
+      "command": "NesTest inspecttest",
+      "result": "inspecttest: all checks passed",
+      "source": "tools/NesTest/InspectTest.cs, run on branch debug-viewers"
+    },
+    { "suite": "Desktop selftest: the memory, pattern, nametable and audio viewers open on the Game Boy and on the NES, with screenshots", "command": "BeamRacer.exe --selftest testroms/other/nestest.nes --out <folder>", "result": "selftest: viewers pass ok", "source": "src/NesEmu/Program.Viewers.cs, run on branch debug-viewers" },
     { "suite": "gbtest: blargg, Mooneye (acceptance, emulator-only, misc), dmg/cgb-acid2, Mealybug DMG and CGB C, states, MBCs, sensors", "command": "NesTest gbtest", "result": "55 failures (not itemised in the repo)", "source": "commit 3ec274f message" },
     { "suite": "Built-in boot programs against 8 header cases", "command": "NesTest gbboot", "result": "match apart from documented differences", "source": "commit 3ec274f message" },
     { "suite": "Regression baselines (RAM + picture hashes at frames 600/1800/3000)", "command": "NesTest baseline check tools/NesTest/baselines/gb-library.json (and gbc-library.json)", "result": "1051 GB + 928 GBC entries", "source": "tools/NesTest/baselines" }
@@ -38,7 +46,10 @@
     { "title": "Stereo sound at the host's rate", "detail": "The APU's left/right mix is played as stereo (GbApu.Output.cs)." },
     { "title": "Deterministic real-time clock", "detail": "MBC3's clock runs on emulated time, is saved with the battery RAM and is moved on by the time the game was closed (Mbcs/Mbc3.cs)." },
     { "title": "Camera and tilt from today's hardware", "detail": "A webcam, a picture file or a test pattern feeds the Game Boy Camera; keys, a stick, the mouse, a phone's motion sensor or a PlayStation pad's motion sensor tilt MBC7 games. Tilt is part of the input frame, so movies and netplay carry it." },
-    { "title": "Fresh saves format correctly", "detail": "New cartridge RAM starts as 0xFF so games format their save (Mbcs/Mbc.cs)." }
+    { "title": "Fresh saves format correctly", "detail": "New cartridge RAM starts as 0xFF so games format their save (Mbcs/Mbc.cs)." },
+    { "title": "Remove sprite limit (optional)", "detail": "Draws every object past the 10 a line, in the model's priority order (GbPpu.Render.cs). Off by default." },
+    { "title": "CPU overclock (optional)", "detail": "Extra CPU time at the last line's HBlank with timers, PPU and sound held (GameBoy.Enhance.cs); it ends at an OAM DMA. Off by default." },
+    { "title": "Colour correction (optional)", "detail": "Game Boy Color colours mapped to the Color's screen with the Pan Docs formula (LcdColours.Gbc). Off by default." }
   ],
   "knownIssues": [
     { "title": "No Super Game Boy", "detail": "The header's SGB flag is parsed but unused: no borders, palettes or packets.", "source": "src/GbCore/GbCartridgeHeader.cs" },
@@ -46,7 +57,6 @@
     { "title": "No compatibility palette table", "detail": "Monochrome games on the Game Boy Color all get palette ID 0 instead of the per-title palette the console's boot ROM picks.", "source": "src/GbCore/GbCompatPalettes.cs" },
     { "title": "Only DMG-ABC and CGB C/E behaviour", "detail": "DMG0, Pocket, CGB0 and AGB differences are not modelled.", "source": "tools/NesTest/GbTest.cs" },
     { "title": "No link partner", "detail": "The serial port shifts in 1s; infrared never sees light; no printer.", "source": "src/GbCore/GbSerial.cs" },
-    { "title": "No colour correction", "detail": "CGB RGB555 is widened to 8 bits as is, so colours look more saturated than on the LCD.", "source": "src/GbCore/GbPpu.Render.cs" },
     { "title": "Rumble not felt", "detail": "MBC5 rumble is exposed by the core but the apps do not use it.", "source": "src/GbCore/GameBoy.cs" },
     { "title": "DMG wave RAM starts at zero", "detail": "The power-on pattern of wave RAM is not modelled.", "source": "src/GbCore/GbApu.cs" },
     { "title": "Camera sensor registers simplified", "detail": "Gain, offset and Vref have no effect; the picture is written at the end of the capture.", "source": "docs/cleanroom/GBSENSORS.md" },

@@ -1,4 +1,5 @@
 using NesCore;
+using NesCore.Inspect;
 
 namespace NesEmu;
 
@@ -155,6 +156,7 @@ public sealed partial class EmulatorHost
             IsFastForwarding = false; FastForwardLocked = false;
             Paused = false;
             Netplay = ses;
+            DebugMutes.ClearIfRestricted(_core, Hardcore, true); // a netplay session starts with no debug mute (DebugMutes.cs)
             lock (FrontLock) CopyCoreFrame();
         }
         ClearAudio();

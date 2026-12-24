@@ -21,18 +21,15 @@ public sealed partial class GbaPpu
     [NonState] readonly byte[] _winMask = new byte[240];
     [NonState] readonly int[] _order = new int[4];
 
-    /// <summary>15-bit BGR to 0xAARRGGBB.</summary>
-    static readonly uint[] Rgb = BuildRgb();
+    /// <summary>15-bit BGR to 0xAARRGGBB: the plain widening, or the LCD's colours with <see cref="ColourCorrection"/>.</summary>
+    [NonState] uint[] _rgb = NesCore.Display.LcdColours.Widened;
 
-    static uint[] BuildRgb()
+    /// <summary>Enhancement (a host setting, not console state): the colours as the GBA's LCD shows them
+    /// (<see cref="NesCore.Display.LcdColours.Gba"/>).</summary>
+    public bool ColourCorrection
     {
-        var t = new uint[0x8000];
-        for (int c = 0; c < 0x8000; c++)
-        {
-            int r = c & 31, g = c >> 5 & 31, b = c >> 10 & 31;
-            t[c] = 0xFF000000u | (uint)((r << 3 | r >> 2) << 16 | (g << 3 | g >> 2) << 8 | (b << 3 | b >> 2));
-        }
-        return t;
+        get => !ReferenceEquals(_rgb, NesCore.Display.LcdColours.Widened);
+        set => _rgb = value ? NesCore.Display.LcdColours.Gba : NesCore.Display.LcdColours.Widened;
     }
 
     ushort Pal(int index) => (ushort)((Palette[index * 2] | Palette[index * 2 + 1] << 8) & 0x7FFF);
@@ -174,6 +171,10 @@ public sealed partial class GbaPpu
     static readonly byte[] ObjW = [8, 16, 32, 64, 16, 32, 32, 64, 8, 8, 16, 32];
     static readonly byte[] ObjH = [8, 16, 32, 64, 8, 8, 16, 32, 16, 32, 32, 64];
 
+    /// <summary>Enhancement (a host setting, not console state): draw every sprite of a line, past the OBJ rendering time a line
+    /// has (1210 cycles, 954 with H-blank interval free). The GBA has no flag for it, so nothing a game can see changes.</summary>
+    [NonState] public bool NoSpriteLimit;
+
     void RenderSprites(int line)
     {
         int budget = (_dispcnt & 0x20) != 0 ? 954 : 1210;
@@ -198,7 +199,7 @@ public sealed partial class GbaPpu
             int dy = (line - y) & 0xFF;
             if (dy >= bh) continue;
             budget -= affine ? 10 + bw * 2 : bw;
-            if (budget < 0) break;
+            if (budget < 0 && !NoSpriteLimit) break;
             int x = a1 & 0x1FF;
             if (x >= 240) x -= 512;
             if (x + bw <= 0) continue;
@@ -300,6 +301,7 @@ public sealed partial class GbaPpu
         int effect = _bldcnt >> 6 & 3;
         int first = _bldcnt & 0x3F, second = _bldcnt >> 8 & 0x3F;
         int eva = Math.Min(16, _bldalpha & 0x1F), evb = Math.Min(16, _bldalpha >> 8 & 0x1F), evy = Math.Min(16, _bldy & 0x1F);
+        var rgb = _rgb;
         for (int x = 0; x < 240; x++)
         {
             int mask = _winMask[x];
@@ -337,7 +339,7 @@ public sealed partial class GbaPpu
                     else if (effect == 3) outc = Darken(c1, evy);
                 }
             }
-            dst[x] = Rgb[outc];
+            dst[x] = rgb[outc];
         }
     }
 

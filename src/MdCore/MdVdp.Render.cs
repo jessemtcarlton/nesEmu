@@ -16,7 +16,12 @@ public sealed partial class MdVdp
     // a line's layers: bit 6 the tile's priority (kept on transparent pixels for shadow / highlight), bits 5-0 the colour,
     // bits 3-0 zero for a transparent pixel
     [NonState] readonly byte[] _lineA = new byte[336], _lineB = new byte[336], _lineS = new byte[336];
-    [NonState] readonly int[] _lineSprites = new int[20];
+    [NonState] readonly int[] _lineSprites = new int[80];
+
+    /// <summary>Enhancement (a host setting, not console state): draw every sprite of a line, past the chip's 20 sprites / 320
+    /// dots (H32: 16 / 256). The overflow and collision flags, the X = 0 masking and the next line's "ran out of dots" state still
+    /// come from what the chip would draw; only the picture changes.</summary>
+    [NonState] public bool NoSpriteLimit;
     bool _prevLineDotOverflow;
 
     /// <summary>Intensity steps of a colour channel (0-14): shadow = n, normal = 2n, highlight = 7 + n, on a linear scale.</summary>
@@ -208,7 +213,7 @@ public sealed partial class MdVdp
         int maxSprites = H40 ? 80 : 64, perLine = H40 ? 20 : 16, dotLimit = H40 ? 320 : 256;
         int tileH = im2 ? 16 : 8, origin = im2 ? 256 : 128, ymask = im2 ? 0x3FF : 0x1FF;
         int sat = SpriteTable;
-        int count = 0, idx = 0;
+        int count = 0, idx = 0, hwCount = -1;
         for (int n = 0; n < maxSprites; n++)
         {
             int c = idx * 4;
@@ -216,16 +221,27 @@ public sealed partial class MdVdp
             int h = ((SatCache[c + 2] & 3) + 1) * tileH;
             if (lineY >= sy && lineY < sy + h)
             {
-                if (count == perLine) { _spriteOverflow = true; break; }
+                if (count == perLine && hwCount < 0)
+                {
+                    _spriteOverflow = true;
+                    hwCount = perLine; // the chip stops here; with NoSpriteLimit the rest are drawn too
+                    if (!NoSpriteLimit) break;
+                }
                 _lineSprites[count++] = idx;
             }
             idx = SatCache[c + 3] & 0x7F;
             if (idx == 0 || idx >= maxSprites) break;
         }
+        if (hwCount < 0) hwCount = count;
+        bool noLimit = NoSpriteLimit && !LimitMeant(sat, hwCount, count > hwCount, perLine, dotLimit, width);
         int dots = 0;
         bool masked = false, seen = false, dotOverflow = false;
-        for (int k = 0; k < count && !dotOverflow; k++)
+        // hw: this sprite cell is one the chip draws (within its sprite and dot limits); the rest only with NoSpriteLimit
+        bool hw = true;
+        for (int k = 0; k < count; k++)
         {
+            if (k >= hwCount) hw = false;
+            if (!hw && !noLimit) break;
             int s = _lineSprites[k];
             int c = s * 4;
             int e = (sat + s * 8) & 0xFFFF;
@@ -233,8 +249,12 @@ public sealed partial class MdVdp
             int x = (Vram[(e + 6) & 0xFFFF] << 8 | Vram[(e + 7) & 0xFFFF]) & 0x1FF;
             int size = SatCache[c + 2];
             int wCells = ((size >> 2) & 3) + 1, hCells = (size & 3) + 1;
-            if (x == 0) { if (seen || _prevLineDotOverflow) masked = true; }
-            else seen = true;
+            if (hw)
+            {
+                if (x == 0) { if (seen || _prevLineDotOverflow) masked = true; }
+                else seen = true;
+            }
+            else if (x == 0 && seen) masked = true; // a masking sprite past the limit still hides the ones after it
             int sy = ((SatCache[c] << 8 | SatCache[c + 1]) & ymask) - origin;
             int r = lineY - sy;
             if ((attr & 0x1000) != 0) r = hCells * tileH - 1 - r;
@@ -242,8 +262,17 @@ public sealed partial class MdVdp
             int pri = (attr >> 9) & 0x40, pal = (attr >> 9) & 0x30;
             for (int cx = 0; cx < wCells; cx++)
             {
-                dots += 8;
-                if (dots > dotLimit) { dotOverflow = true; _spriteOverflow = true; break; }
+                if (hw)
+                {
+                    dots += 8;
+                    if (dots > dotLimit)
+                    {
+                        dotOverflow = true;
+                        _spriteOverflow = true;
+                        hw = false;
+                        if (!noLimit) break;
+                    }
+                }
                 if (masked) continue;
                 int col = hf ? wCells - 1 - cx : cx;
                 int tile = (attr & 0x7FF) + col * hCells + r / tileH;
@@ -256,11 +285,33 @@ public sealed partial class MdVdp
                     if ((uint)dx >= (uint)width) continue;
                     int n = (int)(bits >> (hf ? i * 4 : 28 - i * 4)) & 0xF;
                     if (n == 0) continue;
-                    if ((_lineS[dx] & 0x0F) != 0) { _collision = true; continue; }
+                    if ((_lineS[dx] & 0x0F) != 0) { if (hw) _collision = true; continue; }
                     _lineS[dx] = (byte)(pri | pal | n);
                 }
             }
         }
         _prevLineDotOverflow = dotOverflow;
+    }
+
+    /// <summary>With NoSpriteLimit: whether this line's limit is one the game reaches on purpose, so the chip's cut is kept on
+    /// it. Games hide part of a sprite by filling lines with sprites placed off the screen (Sonic the Hedgehog's title screen
+    /// puts ten 32-dot sprites left of the picture on the lines below the emblem, using up the 320 dots so Sonic's lower half
+    /// is not drawn). The rule: the line is cut (too many sprites or dots) and at least half the sprites or dots the chip takes
+    /// before the cut lie wholly off the picture. Sprites leaving the screen in play are rarely half a full line's
+    /// budget.</summary>
+    bool LimitMeant(int sat, int hwCount, bool countCut, int perLine, int dotLimit, int width)
+    {
+        int off = 0, offDots = 0, dots = 0;
+        for (int k = 0; k < hwCount; k++)
+        {
+            int s = _lineSprites[k];
+            int e = (sat + s * 8) & 0xFFFF;
+            int x = ((Vram[(e + 6) & 0xFFFF] << 8 | Vram[(e + 7) & 0xFFFF]) & 0x1FF) - 128;
+            int w = (((SatCache[s * 4 + 2] >> 2) & 3) + 1) * 8;
+            dots += w;
+            if (x + w <= 0 || x >= width) { off++; offDots += w; }
+        }
+        if (!countCut && dots <= dotLimit) return false;
+        return 2 * off >= perLine || 2 * offDots >= dotLimit;
     }
 }

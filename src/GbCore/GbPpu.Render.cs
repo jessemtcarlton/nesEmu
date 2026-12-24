@@ -1,4 +1,5 @@
 using NesCore;
+using NesCore.Display;
 
 namespace GbCore;
 
@@ -226,6 +227,66 @@ public sealed partial class GbPpu
         }
     }
 
+    // ---------------------------------------------------------------- objects past the limit (enhancement)
+
+    /// <summary>Enhancement (a host setting, not console state): draw every object of a line, past the 10 the OAM scan keeps.
+    /// The extra objects take no time in mode 3 (its length, the STAT interrupt timing and everything the CPU can see stay the
+    /// hardware's) and show only where none of the line's 10 has a pixel; among themselves the priority rules of the mode
+    /// hold (CGB: OAM order; DMG: lowest X, then OAM order).</summary>
+    [NonState] public bool NoSpriteLimit;
+    [NonState] readonly byte[] _exIndex = new byte[30], _exX = new byte[30], _exLo = new byte[30], _exHi = new byte[30], _exEntry = new byte[30];
+    [NonState] int _exCount;
+
+    /// <summary>An object of this line past the first 10 (mode 2): its pattern row is read at once (nothing the CPU sees).</summary>
+    void ScanExtraObject(int i)
+    {
+        int y = Oam[i * 4];
+        bool tall = (Lcdc & 4) != 0;
+        int h = tall ? 16 : 8;
+        int row = _line + 16 - y;
+        if (row < 0 || row >= h || _exCount >= _exIndex.Length) return;
+        int tile = Oam[i * 4 + 2], attr = Oam[i * 4 + 3];
+        if ((attr & 0x40) != 0) row = h - 1 - row;
+        if (tall) tile &= 0xFE;
+        int addr = tile * 16 + row * 2 + (_gb.CgbMode && (attr & 0x08) != 0 ? 0x2000 : 0);
+        byte lo = Vram[addr], hi = Vram[addr + 1];
+        if ((attr & 0x20) != 0) { lo = Reverse(lo); hi = Reverse(hi); }
+        int pal = _gb.CgbMode ? attr & 7 : attr >> 4 & 1;
+        int e = _exCount++;
+        _exIndex[e] = (byte)i;
+        _exX[e] = Oam[i * 4 + 1];
+        _exLo[e] = lo; _exHi[e] = hi;
+        _exEntry[e] = (byte)(pal << 2 | (attr & 0x80));
+    }
+
+    static byte Reverse(byte b)
+    {
+        b = (byte)((b & 0xF0) >> 4 | (b & 0x0F) << 4);
+        b = (byte)((b & 0xCC) >> 2 | (b & 0x33) << 2);
+        return (byte)((b & 0xAA) >> 1 | (b & 0x55) << 1);
+    }
+
+    /// <summary>The extra objects' pixel at screen <paramref name="x"/> as an object FIFO entry (colour 0: none).</summary>
+    byte ExtraPixel(int x)
+    {
+        bool byIndex = _gb.CgbMode && (Opri & 1) == 0;
+        int bestX = 256;
+        byte best = 0;
+        for (int e = 0; e < _exCount; e++)
+        {
+            int ox = _exX[e];
+            int j = x + 8 - ox;
+            if ((uint)j >= 8 || ox >= bestX) continue;
+            int b = 7 - j;
+            int color = (_exHi[e] >> b & 1) << 1 | (_exLo[e] >> b & 1);
+            if (color == 0) continue;
+            best = (byte)(color | _exEntry[e]);
+            if (byIndex) break;
+            bestX = ox;
+        }
+        return best;
+    }
+
     // ---------------------------------------------------------------- output
 
     void PopPixel()
@@ -253,7 +314,9 @@ public sealed partial class GbPpu
         while (_lcdCount > 0 && _lcdDue[_lcdHead] == 0)
         {
             int k = _lcdHead;
-            _back[_line * Width + _lcdX[k]] = Mix(_lcdBg[k], _lcdOb[k]);
+            byte ob = _lcdOb[k];
+            if (_exCount > 0 && (ob & 3) == 0) ob = ExtraPixel(_lcdX[k]);
+            _back[_line * Width + _lcdX[k]] = Mix(_lcdBg[k], ob);
             _lcdHead = (_lcdHead + 1) & 7;
             _lcdCount--;
         }
@@ -300,14 +363,23 @@ public sealed partial class GbPpu
         return _gb.IsCgbHardware ? Color(BgPalette, 0, bgShade) : DmgShades[bgShade];
     }
 
-    /// <summary>RGB555 colour <paramref name="index"/> of palette <paramref name="pal"/> as ARGB (5 bits widened to 8 by
-    /// repeating the top bits).</summary>
-    static uint Color(byte[] ram, int pal, int index)
+    /// <summary>RGB555 colour <paramref name="index"/> of palette <paramref name="pal"/> as ARGB: 5 bits widened to 8 by
+    /// repeating the top bits, or with <see cref="ColourCorrection"/> the colour the Color's LCD shows.</summary>
+    uint Color(byte[] ram, int pal, int index)
     {
         int o = pal * 8 + index * 2;
-        int c = ram[o] | ram[o + 1] << 8;
-        int r = c & 31, g = c >> 5 & 31, b = c >> 10 & 31;
-        return 0xFF000000u | (uint)(r << 3 | r >> 2) << 16 | (uint)(g << 3 | g >> 2) << 8 | (uint)(b << 3 | b >> 2);
+        return _rgb[(ram[o] | ram[o + 1] << 8) & 0x7FFF];
+    }
+
+    /// <summary>15-bit colour to ARGB (<see cref="Color"/>).</summary>
+    [NonState] uint[] _rgb = LcdColours.Widened;
+
+    /// <summary>Enhancement (a host setting, not console state): Game Boy Color colours as its LCD shows them
+    /// (<see cref="LcdColours.Gbc"/>). DMG shades are not changed (they are a palette of their own, <see cref="DmgShades"/>).</summary>
+    public bool ColourCorrection
+    {
+        get => !ReferenceEquals(_rgb, LcdColours.Widened);
+        set => _rgb = value ? LcdColours.Gbc : LcdColours.Widened;
     }
 
     uint Blank => _gb.IsCgbHardware ? White : DmgShades[0];

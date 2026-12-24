@@ -51,6 +51,7 @@ public partial class MainActivity
         Row(dmg, cgb);
         Row(PanelButton("Forget the original boot ROMs", ClearBootRoms, () => _host.GbBootRomDmg != null || _host.GbBootRomCgb != null));
         Caption(() => "Optional: a console's own boot ROM runs instead of the choice above for its games.");
+        EnhancementRows(NesCore.Systems.EnhancementFamily.GameBoy); // MainActivity.Enhancements.cs
         BuildSensorRows(); // camera and tilt (MainActivity.GameBoySensors.cs)
     }
 

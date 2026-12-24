@@ -116,6 +116,7 @@ public sealed partial class GameBoy
             GbModel.Cgb => true,
             _ => header.SupportsCgb,
         };
+        ApplyEnhancements(); // GameBoy.Enhance.cs
         PowerOn();
     }
 
@@ -149,11 +150,15 @@ public sealed partial class GameBoy
         if (Cart == null) throw new InvalidOperationException("No cartridge loaded");
         Ppu.FrameReady = false;
         _joypadPolled = false;
-        while (true)
+        if (_enhancements.Overclock > 0 && !OverclockBlocked && FrameCount >= NesCore.Systems.Enhancements.SettleFrames) RunFrameWithExtraTime(); // GameBoy.Enhance.cs
+        else
         {
-            Cpu.Step();
-            if (Ppu.FrameReady) { _dotsSinceFrame = 0; break; }
-            if (_dotsSinceFrame >= DotsPerFrame) { _dotsSinceFrame -= DotsPerFrame; break; }
+            while (true)
+            {
+                Cpu.Step();
+                if (Ppu.FrameReady) { _dotsSinceFrame = 0; break; }
+                if (_dotsSinceFrame >= DotsPerFrame) { _dotsSinceFrame -= DotsPerFrame; break; }
+            }
         }
         _lagFrame = !_joypadPolled;
         FrameCount++;
@@ -164,6 +169,7 @@ public sealed partial class GameBoy
     /// <summary>One M-cycle of everything but the CPU.</summary>
     void Tick()
     {
+        if (_holdLeft > 0) { _holdLeft--; return; } // overclock: time stands still (GameBoy.Enhance.cs)
         CycleCount++;
         StepOamDma();
         Timer.Tick();

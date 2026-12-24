@@ -105,6 +105,7 @@ public sealed partial class Snes : ICpuBus
         Pal = RegionOverride ?? cart.Pal;
         _romCrc = Crc32(rom);
         if (_sram.Length > 0) Array.Fill(_sram, (byte)0xFF);
+        ApplyEnhancements(); // Snes.Enhance.cs
         PowerOn();
     }
 
@@ -163,6 +164,7 @@ public sealed partial class Snes : ICpuBus
             StepHook?.Invoke();
             Cpu.Step();
             if (_mdmaPending != 0) RunGpDma();
+            if (_holdArmed) RunExtraTime(); // overclock (Snes.Enhance.cs)
         }
         CatchUpApu();
     }
@@ -191,6 +193,7 @@ public sealed partial class Snes : ICpuBus
 
     void Tick(int n)
     {
+        if (_holdLeft > 0) { _holdLeft -= n; return; } // overclock: time stands still (Snes.Enhance.cs)
         int from = _h;
         _h += n;
         _clock += n;
@@ -245,6 +248,7 @@ public sealed partial class Snes : ICpuBus
                 }
                 case 3:
                     if (_v < VblankStartLine) HdmaLine();
+                    if (_v == VblankStartLine - 1) ArmExtraTime(); // overclock (Snes.Enhance.cs)
                     break;
                 default:
                     _h -= _lineLength;

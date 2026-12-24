@@ -282,6 +282,10 @@ Test ROMs are fetched by `scripts/fetch-snes-testroms.sh` into `testroms/snes`. 
 
 ## Improvements on the original hardware
 
+- **Optional enhancements** ([manual](../manual/enhancements.md)), off by default: "Remove sprite limit" draws sprites past
+  32 in range and 34 tiles while the range-over and time-over flags follow the chip (`SnesPpu.RenderObj`); "Overclock CPU"
+  gives the 65816 held extra time after the last visible line's HDMA (`Snes.Enhance.cs`). A high-resolution Mode 7 is not
+  offered: the renderer draws each line once at the console's resolution and the frame buffer is the console's picture.
 - **No firmware files at all:** the IPL boot ROM and the DSP-1, DSP-2 and ST010 programs are replaced, and the Cx4 data
   ROM is rebuilt (`SnesApu.BootRom`, `SnesDsp1`, `SnesDsp2`, `SnesSt010`, `SnesCx4.DataRom`).
 - **Region override:** `Snes.RegionOverride` runs a game as NTSC or PAL regardless of its country code (Auto / NTSC / PAL in

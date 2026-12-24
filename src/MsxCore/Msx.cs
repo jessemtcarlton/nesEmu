@@ -279,6 +279,7 @@ public sealed partial class Msx : IZ80Bus
         for (int line = 0; line < total; line++)
         {
             Line = line;
+            if (line == Vdp.ActiveLines) RunExtraTime(); // overclock, before the frame flag (Msx.Enhance.cs)
             Vdp.StartLine(line, _lineStart);
             long end = _lineStart + CyclesPerLine;
             while (Cpu.Cycles < end) StepCpu();

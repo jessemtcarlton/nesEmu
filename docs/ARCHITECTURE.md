@@ -169,6 +169,11 @@ take the same path: their pictures (up to 420 dots wide with the full border) ar
 narrowed into the front buffer like the Mega Drive's. The GBA is
 shown 240x160 with square pixels (3:2) in the wide handheld frame by default (a 4:3 television's glass would letterbox it).
 
+**Debug viewers.** Sprites, tiles, background layers, palettes and sound channels reach a console through the optional
+interfaces in `NesCore.Inspect` (`ISpriteInspector`, `ITileInspector`, `ILayerInspector`, `IPaletteInspector`, `ISoundInspector`;
+memory regions are the `Memory` list above). They are read-only, leave the state alone and cost nothing while no viewer is open.
+The NES, Game Boy and Game Boy Color implement them; the Super NES does not yet. The rules and the status per system are in docs/DEBUG.md.
+
 **Input per console.** The NES, Game Boy and GBA share the D-pad, A, B, Select and Start bindings; the Super NES adds X, Y, L and
 R (desktop `NesButton.SnesA..R`, Android `GameAction.SnesA..R`) and the GBA uses L and R. Defaults: keyboard A / B / X / Y / L / R on X / Z / S / A / Q / W
 (X and Y on the NES's turbo keys: no console reads both, so the conflict check skips such pairs), pads by position (the Super NES's

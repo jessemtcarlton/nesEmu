@@ -152,6 +152,7 @@ unverified until someone runs it), **shared** (works through the shared host wit
 | Fast forward (hold and toggle), slow motion, speed | built |
 | Rewind (hold the key) | built (the rewind itself is shared host code) |
 | Run-ahead, reduce slowdown, 50 Hz at 60 Hz | shared (settings apply; only "50 Hz at 60 Hz" is in the menu) |
+| Enhancements of the other consoles (sprite limit, overclock, colour correction; docs/site/manual/enhancements.md) | built (Emulation > *system*: enhancements, one submenu per family, shown for its systems; the same `Settings.Enhancements` as the Windows app; the host applies them, `EnhancementGate`) |
 | Vsync-locked pacing | no (timer pacing: no compositor clock) |
 
 ### Everything else
