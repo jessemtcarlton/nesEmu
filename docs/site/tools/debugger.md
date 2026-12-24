@@ -3,14 +3,15 @@
 [Tool tutorials](index.md) - [Documentation index](../index.md) - [User manual](../manual/index.md) - [Lua manual](../lua/index.md)
 
 A 6502 debugger with breakpoints, read/write watchpoints, conditions, hit counts, logpoints, symbols, a trace log and a
-code/data logger, plus memory, pattern-table, nametable, status and audio viewers.
+code/data logger, plus the status viewer and the viewers that also work on other systems: see [Viewers](viewers.md).
 
 Code: `src/NesCore/Debugger.cs`, `src/NesCore/DebugExpr.cs` (expressions), `src/NesCore/Symbols.cs`, `src/NesCore/Cdl.cs`,
 `src/NesEmu/Viewers/*.cs`, `src/NesAndroid/Debug/*.cs`.
 
 ## Which systems
 
-**NES only** (Famicom Disk System games included). The desktop **Debug** menu is hidden while another system runs, and the
+The **debugger**, the **code/data logger** and the **CPU / PPU status** are **NES only** (Famicom Disk System games included).
+The memory, pattern, nametable and audio viewers also work for the Game Boy and Game Boy Color: see [Viewers](viewers.md). The
 Android "Debug" section of the menu appears only for NES games. The other cores have no debugger window in the app yet.
 
 ## Opening the tools (desktop)
@@ -24,6 +25,8 @@ Android "Debug" section of the menu appears only for NES games. The other cores 
 | Nametable (Background) Viewer | Nametable Viewer | no |
 | CPU / PPU Status | CPU / PPU Status | no |
 | Audio Viewer | Audio Viewer | no |
+
+Which systems each viewer offers: [Viewers](viewers.md).
 
 The debugger and the code/data logger are not available during netplay ("Not available during netplay").
 
@@ -138,21 +141,25 @@ instructions. Logging runs through the debugger loop, so rewind is suspended mea
 
 ## Memory Viewer
 
-**Region** CPU bus ($0000-$FFFF) - CPU RAM (2KB) - PRG RAM - PPU bus ($0000-$3FFF) - Palette RAM (32) - OAM (256) - CHR
-(cartridge) - PRG ROM (cartridge). **Go to ($)** and **Go**. Click a byte and type hex digits to edit it ("Click a byte, then
+**Region** lists the memory spaces the running console has: `cpu` (CPU bus $0000-$FFFF), `ram` (CPU RAM, 2 KB), `save` (PRG RAM
+at $6000), `vram` (PPU bus $0000-$3FFF), `oam`, `palette` (32), `achievements` (the RetroAchievements map), `prg` (PRG ROM) and
+`chr` (CHR, writable only for CHR RAM). **Go to ($)** and **Go**. Click a byte and type hex digits to edit it ("Click a byte, then
 type hex digits to edit"); PRG ROM is read-only, CHR is writable only for CHR RAM. Edits are blocked in hardcore mode. RAM
 search's **Show in memory viewer** opens this window.
 
 ## PPU and other viewers
 
 - **Pattern Tables & Sprites**: both pattern tables with a **Palette** choice (Background 0-3, Sprite 0-3), palette RAM
-  (hover for `Palette RAM $3Fxx = $yy`), the 64 OAM sprites, a sprite table and the sprite layer (256x240). Hover or click a
-  sprite for its X, Y, tile and attributes.
+  (hover for the palette's name, the colour and the raw value), the 64 OAM sprites, a sprite table and the sprite layer
+  (256x240). Hover or click a sprite for its X, Y, tile and attributes. The sprite table's Pal column shows the sprite
+  palette as the core numbers it (4-7 on the NES).
 - **Nametable Viewer**: the four nametables with **Zoom**, **Tile grid**, **Attribute grid** and **Scroll viewport** (on);
   hover for the tile address; the footer shows the mirroring and the background pattern table.
 - **CPU / PPU Status**: registers and flags, cycles, IRQ and NMI lines, scanline / dot / frame, PPUCTRL, PPUMASK, PPUSTATUS
   decoded.
-- **Audio Viewer**: one row per sound channel with **Mute** and **Solo** tick boxes *(the exact channel list and display are not described here)*.
+- **Audio Viewer**: one row per sound channel (the NES's five, plus the expansion row, which reads zero on a board without
+  expansion audio) and the master mix, each with a trigger-aligned waveform, **Mute** and **Solo** tick boxes. Muting is for the
+  host's output only and is refused in hardcore mode and during netplay. Closing the viewer clears the mutes and the history.
 
 ## From RAM search to the debugger
 

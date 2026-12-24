@@ -200,7 +200,7 @@ public class DebugActivity : Activity
             bool loaded = _host.IsLoaded && (_host.NesActive || panel is RamSearchPanel); // NES panels: not for a Game Boy game
             panel.Loaded = loaded;
             if (loaded)
-                lock (_host.EmuLock) panel.Capture(_host.Nes); // between frames: the emulation thread holds EmuLock while running a frame
+                lock (_host.EmuLock) { panel.MutesRestricted = _host.Hardcore || _host.NetplayActive; panel.Capture(_host.Nes); } // between frames: the emulation thread holds EmuLock while running a frame
             panel.Render();
         }
         catch { }

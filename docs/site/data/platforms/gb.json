@@ -15,6 +15,7 @@
     { "name": "Cartridges: ROM only, MBC1 (+multicart), MBC2, MBC3 + clock (+MBC30), MBC5 + rumble, HuC1", "status": "done" },
     { "name": "Game Boy Camera, MBC7 tilt", "status": "done", "notes": "webcam / picture file / test pattern; tilt from keys, stick, mouse, phone or PlayStation pad motion" },
     { "name": "HuC3, TAMA5, MBC6, MMM01 cartridges", "status": "not supported", "notes": "the game stops with a message naming the cartridge type" },
+    { "name": "Debug views: sprites, both VRAM tile banks, background and window maps, palettes, sound channels with history and a debug mute, memory", "status": "partial", "notes": "the desktop Pattern, Nametable, Audio and Memory viewers work on the Game Boy (Debug menu); the mute is refused in hardcore mode and during netplay; the per-layer hide and the Android screens are not yet" },
     { "name": "Super Game Boy (borders, palettes, packets)", "status": "not supported" },
     { "name": "DMG0, Pocket (MGB), CGB0, GBA-mode (AGB) models", "status": "not supported" },
     { "name": "Link cable, printer, infrared partner", "status": "not supported" }
@@ -25,6 +26,13 @@
     "original": "Optional: a 256-byte DMG or 2304-byte CGB boot ROM can be chosen per model; with the boot intro on and none chosen, a verified one found in the library runs instead (the game's model first). None is included."
   },
   "tests": [
+    {
+      "suite": "inspecttest: viewer interfaces (reads leave state and picture unchanged, fixed DMG and Color scenes exact, acid2 sprites decode, sound mute and history, host mute rules, zero allocation without viewers)",
+      "command": "NesTest inspecttest",
+      "result": "inspecttest: all checks passed",
+      "source": "tools/NesTest/InspectTest.cs, run on branch debug-viewers"
+    },
+    { "suite": "Desktop selftest: the memory, pattern, nametable and audio viewers open on the Game Boy and on the NES, with screenshots", "command": "BeamRacer.exe --selftest testroms/other/nestest.nes --out <folder>", "result": "selftest: viewers pass ok", "source": "src/NesEmu/Program.Viewers.cs, run on branch debug-viewers" },
     { "suite": "gbtest: blargg, Mooneye (acceptance, emulator-only, misc), dmg/cgb-acid2, Mealybug DMG and CGB C, states, MBCs, sensors", "command": "NesTest gbtest", "result": "55 failures (not itemised in the repo)", "source": "commit 3ec274f message" },
     { "suite": "Built-in boot programs against 8 header cases", "command": "NesTest gbboot", "result": "match apart from documented differences", "source": "commit 3ec274f message" },
     { "suite": "Regression baselines (RAM + picture hashes at frames 600/1800/3000)", "command": "NesTest baseline check tools/NesTest/baselines/gb-library.json (and gbc-library.json)", "result": "1051 GB + 928 GBC entries", "source": "tools/NesTest/baselines" }

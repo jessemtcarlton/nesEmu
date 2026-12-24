@@ -50,6 +50,11 @@ public sealed partial class MainForm
         }
     }
 
+    /// <summary>Selftest: whether a menu item whose caption starts with <paramref name="captionPrefix"/> (mnemonics included, as in the code)
+    /// is offered for the running system.</summary>
+    internal bool SystemItemOffered(string captionPrefix) =>
+        _systemItems.Any(t => t.Item.Available && t.Item.Text != null && t.Item.Text.StartsWith(captionPrefix, StringComparison.Ordinal));
+
     /// <summary>Tagged menu items offered that belong to another system than the running one (selftest: always 0).</summary>
     internal int OtherSystemItemsAvailable => _systemItems.Count(t => t.Item.Available && !t.Shows(ScopeSystem));
 
