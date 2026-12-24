@@ -383,6 +383,13 @@ static class InspectTest
         }
     }
 
+    /// <summary>True when the call returns false (refused) rather than doing the work or throwing.</summary>
+    static bool Refuses(Func<bool> call)
+    {
+        try { return !call(); }
+        catch (Exception) { return false; }
+    }
+
     static void Refuses(string what, Action act)
     {
         try { act(); Check(false, $"{what} is refused"); }
@@ -584,7 +591,7 @@ static class InspectTest
         var snd = (ISoundInspector)core;
         if (core is Nes nes) nes.LoadCartridge(Cartridge.Load(nes, Path.Combine(_root, "testroms", "other", "nestest.nes")));
         int count = ((ISoundInspector)core).SoundChannelCount;
-        Check(!DebugMutes.TrySetMuted(core, count, true, hardcore: false, netplay: false) && !DebugMutes.TrySetMuted(core, -1, true, hardcore: false, netplay: false),
+        Check(Refuses(() => DebugMutes.TrySetMuted(core, count, true, hardcore: false, netplay: false)) && Refuses(() => DebugMutes.TrySetMuted(core, -1, true, hardcore: false, netplay: false)),
             $"{name}: a channel the core does not have ({count} channels) is refused, and a negative one");
         bool plain = DebugMutes.TrySetMuted(core, 0, true, hardcore: false, netplay: false);
         Check(plain && snd.SoundChannelMuted(0), $"{name}: a channel can be muted with neither hardcore mode nor netplay");
