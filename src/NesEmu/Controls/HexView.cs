@@ -42,6 +42,12 @@ public sealed class HexView : Control
     public int ByteCount => _size;
     public byte ValueAt(int i) => InWindow(i) ? _data[i - _base] : (byte)0;
 
+    // test seams: read the bytes held, the fade and the view without a refresh of their own
+    internal bool HeldForTest(int off, out byte v) { v = InWindow(off) ? _data[off - _base] : (byte)0; return InWindow(off); }
+    internal int FadeForTest(int off) => InWindow(off) ? _fade[off - _base] : -1;
+    internal void ScrollToForTest(int off) => _vs.Value = Math.Clamp(off / Cols, _vs.Minimum, _vs.Maximum);
+    internal void TypeForTest(char c) => OnKeyPress(new KeyPressEventArgs(c));
+
     bool InWindow(int off) => off >= _base && off < _base + _len;
 
     /// <summary>Offset of the first visible row.</summary>
@@ -55,7 +61,10 @@ public sealed class HexView : Control
     /// </summary>
     public void WantedWindow(int total, out int start, out int length)
     {
-        int vis = VisibleByteCount, first = FirstVisibleOffset;
+        // the top row is clamped the way UpdateScroll clamps it, since the owner may have swapped in a smaller region
+        int rows = (total + Cols - 1) / Cols;
+        int top = Math.Min(_vs.Value, Math.Max(0, rows - VisibleRows));
+        int vis = VisibleByteCount, first = top * Cols;
         start = Math.Max(0, first - vis) / Cols * Cols;
         int end = Math.Min(total, first + 2 * vis);
         length = Math.Max(0, end - start);
@@ -272,10 +281,12 @@ public sealed class HexView : Control
     protected override void OnKeyPress(KeyPressEventArgs e)
     {
         base.OnKeyPress(e);
-        if (ReadOnly || _selected < 0 || !InWindow(_selected)) return;
+        if (ReadOnly || _selected < 0) return;
         int d = Uri.IsHexDigit(e.KeyChar) ? Convert.ToInt32(e.KeyChar.ToString(), 16) : -1;
         if (d < 0) return;
         e.Handled = true;
+        // the selection can sit outside the bytes held (the view was scrolled away): bring it back first, then edit
+        if (!InWindow(_selected)) { EnsureVisible(_selected); if (!InWindow(_selected)) return; }
         byte cur = _data[_selected - _base];
         byte nv = _digits == 0 ? (byte)d : (byte)((cur << 4) | d);
         _data[_selected - _base] = nv;

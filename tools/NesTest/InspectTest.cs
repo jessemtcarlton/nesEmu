@@ -592,8 +592,6 @@ static class InspectTest
         Check(bytes == 0, $"nes: 300 frames with no viewer open allocate nothing ({bytes} bytes)");
     }
 
-    /// <summary>A debug mute is refused in hardcore mode and during netplay, both clear the mutes that are set, and unmuting always
-    /// works (the host's rules, run on the real core).</summary>
     /// <summary>The Android panel's request rule: a refused tap clears the boxes, the notice comes once per restricted period, and lifting the restriction applies nothing left over.</summary>
     static void MuteRequestRefusals()
     {
@@ -612,6 +610,8 @@ static class InspectTest
         Check(n4 && r.Solo == 0, "after the restriction lifted, a new refusal notices again");
     }
 
+    /// <summary>A debug mute is refused in hardcore mode and during netplay, both clear the mutes that are set, and unmuting always
+    /// works (the host's rules, run on the real core).</summary>
     static void HardcoreAndNetplayMutes(IConsoleCore core, string name)
     {
         var snd = (ISoundInspector)core;

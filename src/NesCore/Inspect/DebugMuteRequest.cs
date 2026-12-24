@@ -19,6 +19,8 @@ public sealed class DebugMuteRequest
     /// The mask to give the core for the current boxes under the given restriction. <paramref name="notify"/> is set on the first
     /// refused request of a restricted period (the caller shows the notice on its own thread).
     /// </summary>
+    // Called on the emulation thread under EmuLock (Capture) while the UI thread writes Mute and Solo without a lock. A tap that
+    // lands between the two is seen on the next call; a tap refused now is cleared before the core gets it, so no outcome is wrong.
     public int Applied(bool restricted, out bool notify)
     {
         bool allowed = DebugMutes.MayMute(restricted, false);

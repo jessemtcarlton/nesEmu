@@ -90,7 +90,9 @@ public sealed class MemoryViewerForm : ViewerForm
             : $"{r.Name}  |  Address ${r.BaseAddress + s:X4}  Value ${_hex.ValueAt(s):X2} ({_hex.ValueAt(s)})" + (r.CanWrite ? "" : "  [read-only]");
     }
 
-    internal void ShowSpacesForTest(IReadOnlyList<MemorySpace> spaces) { _testSpaces = spaces; _spaces = Array.Empty<MemorySpace>(); UpdateSpaces(); }
+    internal void ShowSpacesForTest(IReadOnlyList<MemorySpace> spaces) { _testSpaces = spaces; _spaces = Array.Empty<MemorySpace>(); UpdateSpaces(); SafeRefresh(); }
+    internal HexView HexForTest => _hex;
+    internal void SelectRegionForTest(int i) => _combo.SelectedIndex = i;
 
     protected override void RefreshView()
     {

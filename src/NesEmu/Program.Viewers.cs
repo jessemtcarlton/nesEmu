@@ -1,3 +1,4 @@
+using NesEmu.Controls;
 using NesEmu.Viewers;
 using NesCore.Systems;
 using NesCore.Inspect;
@@ -24,6 +25,7 @@ static partial class Program
             foreach (var item in NesViewerItems) Check(form.SystemItemOffered(item), $"the NES offers {item.Replace("&", "")}");
             ViewerRefreshHoldsLock(host, Check);
             LargeSpaceRefresh(host, Check);
+            WindowAcrossScroll(host, Check);
             fail += OpenEachViewer("nes", new (string, Func<ViewerForm>)[]
             {
                 ("memory", () => form.ShowMemory()), ("pattern", () => form.ShowPatterns()),
@@ -79,6 +81,94 @@ static partial class Program
         long alloc = GC.GetAllocatedBytesForCurrentThread() - before;
         check(ms < 2.0 && alloc < 1 << 20, $"a Memory viewer refresh over a 256 MB space holds EmuLock {ms:0.00} ms and allocates {alloc:N0} bytes (want < 2 ms, < 1 MB)");
         v.Close(); Pump(20);
+    }
+
+    /// <summary>The Memory viewer's window holds the bytes on screen through scrolling and region changes: scrolled to the end of a
+    /// 256 MB space and then a smaller one (with no pump between), a list swap while scrolled past the new end, steps across the
+    /// window edges both ways, the change fade, and a typed digit whose byte is off screen.</summary>
+    static void WindowAcrossScroll(EmulatorHost host, Action<bool, string> check)
+    {
+        static byte Pat(int a) => (byte)(a ^ (a >> 8) ^ (a >> 16) ^ 0x5A);
+        const int bigSize = 256 << 20;
+        var big = new MemorySpace("Synthetic 256 MB", MemoryKind.Other, bigSize, a => Pat(a));
+        var smallArr = new byte[0x2000];
+        for (int i = 0; i < smallArr.Length; i++) smallArr[i] = Pat(i);
+        var small = MemorySpace.OfArray("Small", MemoryKind.Other, smallArr);
+        var ramArr = new byte[0x4000];
+        for (int i = 0; i < ramArr.Length; i++) ramArr[i] = Pat(i);
+        var ram = MemorySpace.OfArray("Ram", MemoryKind.Other, ramArr);
+
+        // the on-screen rows that are not held, or hold a byte other than the space's
+        static int Mismatches(HexView h, MemorySpace s)
+        {
+            int bad = 0, first = h.FirstVisibleOffset, last = Math.Min(h.ByteCount, first + h.VisibleByteCount);
+            for (int off = first; off < last; off++)
+                if (!h.HeldForTest(off, out byte b) || b != s.Peek(off)) bad++;
+            return bad;
+        }
+
+        var v = new MemoryViewerForm(host);
+        v.ShowSpacesForTest(new[] { big, small });
+        v.Show(); Pump(50);
+        var hex = v.HexForTest;
+        hex.GoTo(bigSize - 16);
+        int m = Mismatches(hex, big);
+        check(m == 0, $"scrolled to the end of 256 MB, every row on screen is held and right ({m} not)");
+        // the median of five timed refreshes: one slow refresh on a busy machine is not a slow refresh
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        var times = new double[5];
+        for (int t = 0; t < times.Length; t++) { var sw = System.Diagnostics.Stopwatch.StartNew(); v.SafeRefresh(); times[t] = sw.Elapsed.TotalMilliseconds; }
+        long alloc = GC.GetAllocatedBytesForCurrentThread() - before;
+        Array.Sort(times);
+        double ms = times[2];
+        check(ms < 2.0 && alloc < 1 << 20, $"a refresh at the end of 256 MB holds EmuLock {ms:0.00} ms (median of 5) and allocates {alloc:N0} bytes (want < 2 ms, < 1 MB)");
+        v.SelectRegionForTest(1);
+        m = Mismatches(hex, small);
+        check(m == 0, $"switching to the smaller space while scrolled past its end holds every row on screen, with no pump ({m} not)");
+        v.Close(); Pump(20);
+
+        var w = new MemoryViewerForm(host);
+        w.ShowSpacesForTest(new[] { big });
+        w.Show(); Pump(50);
+        var wh = w.HexForTest;
+        wh.GoTo(bigSize - 16);
+        w.ShowSpacesForTest(new[] { small });
+        m = Mismatches(wh, small);
+        check(m == 0, $"a list swap to a smaller space, while scrolled past its end, holds every row on screen ({m} not)");
+        w.Close(); Pump(20);
+
+        var s = new MemoryViewerForm(host);
+        s.ShowSpacesForTest(new[] { big });
+        s.Show(); Pump(50);
+        var sh = s.HexForTest;
+        int badSteps = 0, steps = 0;
+        for (int off = 0; off < 0x40000; off += 0x2F0, steps++) { sh.GoTo(off); if (Mismatches(sh, big) > 0) badSteps++; }
+        for (int off = 0x40000; off >= 0; off -= 0x2F0, steps++) { sh.GoTo(off); if (Mismatches(sh, big) > 0) badSteps++; }
+        check(badSteps == 0, $"stepping the view {steps} times across the window edges, down and up, holds the rows on screen ({badSteps} steps wrong)");
+        s.Close(); Pump(20);
+
+        var f = new MemoryViewerForm(host);
+        f.ShowSpacesForTest(new[] { ram });
+        f.Show(); Pump(50);
+        var fh = f.HexForTest;
+        fh.GoTo(0x1000);
+        ramArr[0x1005] = (byte)~ramArr[0x1005];
+        f.SafeRefresh();
+        check(fh.FadeForTest(0x1005) == 255, $"a byte changed under the viewer shows the change at full fade ({fh.FadeForTest(0x1005)})");
+        fh.ScrollToForTest(fh.FirstVisibleOffset + fh.VisibleByteCount / 2);
+        f.SafeRefresh();
+        check(fh.FadeForTest(0x1005) == 215, $"after the window moves half a screen the change is at fade 215 ({fh.FadeForTest(0x1005)})");
+        try
+        {
+            fh.GoTo(0x1400);
+            fh.TypeForTest('a'); fh.TypeForTest('b');
+            check(ramArr[0x1400] == 0xAB, $"two typed digits at offset 1400 write AB there ({ramArr[0x1400]:X2})");
+            fh.ScrollToForTest(0x3000);   // the selection (1401) is now off the bytes held
+            fh.TypeForTest('c'); fh.TypeForTest('d');
+            check(ramArr[0x1401] == 0xCD, $"a digit typed while the selection is off screen is brought back and written ({ramArr[0x1401]:X2})");
+        }
+        catch (Exception ex) { check(false, "typing into the Memory viewer's window threw " + ex.GetType().Name); }
+        f.Close(); Pump(20);
     }
 
     static void ViewerRefreshHoldsLock(EmulatorHost host, Action<bool, string> check)
@@ -142,7 +232,7 @@ static partial class Program
         v.SetMuteForTest(1, true); Pump(200);
         check(CoreMuteMask(host, nes) == 0x02, $"muting channel 1 leaves mask 0x02 on the core (mask {CoreMuteMask(host, nes):X2})");
         lock (host.EmuLock) NesCore.Inspect.DebugMutes.ClearIfRestricted(nes, hardcore: true, netplay: false);
-        Pump(200);
+        for (int i = 0; i < 40 && v.AnyMuteTicked; i++) Pump(50); // the viewer unticks on its next refresh, which a fixed pump can miss
         check(!v.AnyMuteTicked, "a restriction that clears the core's mutes unticks the Mute boxes");
         check(CoreMuteMask(host, nes) == 0, $"the restriction leaves the core with no mute (mask {CoreMuteMask(host, nes):X2})");
         v.SetMuteForTest(2, true); Pump(200);
