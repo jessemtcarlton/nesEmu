@@ -182,6 +182,12 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     /// (either of the two set) uses no HD pack: the host's image must stay exactly as it is.</summary>
     public void LoadRom(byte[] data, string displayName, byte[]? patch = null, string? patchName = null, string? ephemeralName = null, GbCore.GbModel? gbModel = null, string? identityName = null)
     {
+        try { LoadRomFile(data, displayName, patch, patchName, ephemeralName, gbModel, identityName); }
+        finally { RaiseFaultNotice(); } // a save fault the load's pre-save recorded is raised even when the load throws
+    }
+
+    void LoadRomFile(byte[] data, string displayName, byte[]? patch, string? patchName, string? ephemeralName, GbCore.GbModel? gbModel, string? identityName)
+    {
         var system = NesCore.Systems.RomFiles.Detect(data, displayName);
         if (DiscSource != null && NesCore.Systems.RomFiles.IsCdName(displayName)) system = DiscSystem(); // the disc says (EmulatorHost.FmTowns.cs)
         if (system != NesCore.Systems.ConsoleSystem.Nes) { LoadCartridgeGame(system, data, displayName, patch, patchName, ephemeralName, gbModel, identityName); lock (EmuLock) AnaglyphLoaded(null); return; } // EmulatorHost.System.cs

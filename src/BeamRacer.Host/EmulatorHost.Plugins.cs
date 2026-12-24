@@ -65,13 +65,17 @@ public sealed partial class EmulatorHost
     public void ApplyPluginSettings(PlatformEntry platform)
     {
         ArgumentNullException.ThrowIfNull(platform);
-        lock (EmuLock)
+        try
         {
-            if (_core is not PluginConsoleCore pc || pc.Platform != platform || !pc.IsLoaded) return;
-            var view = PluginSettingsFor(platform, RomPath != null ? RomName : null);
-            try { pc.SettingsChanged(view); }
-            catch (PluginFaultException e) { Error?.Invoke(e.Message); }
+            lock (EmuLock)
+            {
+                if (_core is not PluginConsoleCore pc || pc.Platform != platform || !pc.IsLoaded) return;
+                var view = PluginSettingsFor(platform, RomPath != null ? RomName : null);
+                try { pc.SettingsChanged(view); }
+                catch (PluginFaultException e) { StopFaultedPluginLocked(e.Message); } // its game stops, as on any other fault
+            }
         }
+        finally { RaiseFaultNotice(); } // outside EmuLock: the notice is raised after the lock is let go
     }
 
     /// <summary>Runs one of the running plugin platform's menu commands. Returns why it was refused, or null.</summary>

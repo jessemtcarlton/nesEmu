@@ -199,6 +199,12 @@ public sealed partial class EmulatorHost : IDisposable
     /// dialog's Game &amp; Watch filter: its .bin dumps carry no header).</summary>
     public void LoadRom(string path, string? patchPath = null, ConsoleSystem? asSystem = null)
     {
+        try { LoadRomFile(path, patchPath, asSystem); }
+        finally { RaiseFaultNotice(); } // a save fault the load's pre-save recorded is raised even when the load throws
+    }
+
+    void LoadRomFile(string path, string? patchPath, ConsoleSystem? asSystem)
+    {
         var system = asSystem ?? RomFiles.Detect(path);
         if (Platforms.Find(system) is { IsBuiltIn: false } plugin) { LoadPluginGame(plugin, path, patchPath); return; } // EmulatorHost.Plugins.cs
         if (system != ConsoleSystem.Nes) { LoadCartridgeGame(system, path, patchPath); return; } // EmulatorHost.System.cs

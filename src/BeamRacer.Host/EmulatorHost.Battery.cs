@@ -69,41 +69,57 @@ public sealed partial class EmulatorHost
     public byte[]? GetBatteryBytes()
     {
         byte[]? bytes = null;
-        lock (EmuLock)
+        try
         {
-            if (HasBattery)
+            lock (EmuLock)
             {
-                SaveBattery();
-                try { bytes = CartCore is { } k ? k.GetBatteryRam() : (byte[])Nes.Cart!.Mapper.SaveRam.Clone(); }
-                catch (PluginFaultException ex) { StopFaultedPluginLocked(ex.Message); } // the plugin's game stops; no bytes
+                if (HasBattery)
+                {
+                    // read first: a plugin whose save RAM fails here is stopped, and the stop has no game left to save
+                    try { bytes = CartCore is { } k ? k.GetBatteryRam() : (byte[])Nes.Cart!.Mapper.SaveRam.Clone(); }
+                    catch (PluginFaultException ex) { StopFaultedPluginLocked(ex.Message); } // the plugin's game stops; no bytes
+                    if (bytes != null) SaveBattery();
+                }
             }
         }
-        _saves.Flush(all: true);
-        RaiseFaultNotice();
+        finally
+        {
+            _saves.Flush(all: true);
+            RaiseFaultNotice();
+        }
         return bytes;
     }
 
-    /// <summary>Replaces the battery RAM, persists it and resets the game. Throws if the size does not match.</summary>
+    /// <summary>Replaces the battery RAM, persists it and resets the game. Throws if the size does not match, or with the plugin's
+    /// fault message when the running game's save RAM failed (the game is stopped then).</summary>
     public void ImportBattery(byte[] data)
     {
-        lock (EmuLock)
+        try
         {
-            try { ImportBatteryLocked(data); }
-            catch (PluginFaultException ex) { StopFaultedPluginLocked(ex.Message); } // a plugin's save RAM failed: its game stops
+            lock (EmuLock)
+            {
+                try { ImportBatteryLocked(data); }
+                catch (PluginFaultException ex) { StopFaultedPluginLocked(ex.Message); throw new InvalidOperationException(ex.Message, ex); }
+            }
         }
-        _saves.Flush(all: true);
-        ClearAudio();
-        RaiseFaultNotice();
+        finally
+        {
+            _saves.Flush(all: true);
+            ClearAudio();
+            RaiseFaultNotice(); // also after a throw: the fault's notice must reach the user whatever the import reports
+        }
     }
 
     void ImportBatteryLocked(byte[] data)
     {
-        if (!HasBattery) throw new InvalidOperationException("The current game has no battery save.");
+        // HasBattery stops a plugin whose save RAM fails and leaves the notice pending: that, not "no battery save", is the reason
+        if (!HasBattery) throw new InvalidOperationException(_faultNotice ?? "The current game has no battery save.");
         if (CartCore is { } k)
         {
             CartridgeSaves.CheckImport(k, data.Length);
             k.LoadBatteryRam(data);
             SaveBattery();
+            if (_faultNotice != null) throw new InvalidOperationException(_faultNotice); // SaveBattery stopped the game: nothing to reset
             k.Reset();
             ResetRewind();
             return;

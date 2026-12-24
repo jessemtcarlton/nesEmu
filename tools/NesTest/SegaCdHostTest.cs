@@ -314,7 +314,8 @@ static class SegaCdHostTest
             Platforms.Register(new SaveFaultPlatform(), new PluginInfo("SaveFault", "1.0", "segacdtest"), "test");
             host = new EmulatorHost(new MediaHostileTest.HeadlessPlatform());
             var errors = new List<string>();
-            host.Error += errors.Add;
+            var underLock = new List<string>(); // the notices are raised outside EmuLock: a handler that finds the lock held is a failure
+            host.Error += m => { errors.Add(m); if (System.Threading.Monitor.IsEntered(host.EmuLock)) underLock.Add(m); };
             host.LoadRom(game);
             Check(host.HasBattery && host.IsLoaded, "the plugin game loads with a save RAM");
 
@@ -339,6 +340,57 @@ static class SegaCdHostTest
                 $"GetBatteryBytes of a game whose save RAM fails gives no bytes and stops the game ({bytesThrown ?? "no exception"})");
             errors.Clear();
 
+            // a save file that cannot be written: no bytes, and the game is stopped (the export's own fault, not the save RAM's)
+            SaveFaultCore.FailSave = false;
+            host.LoadRom(game);
+            SaveFaultCore.FailExport = true;
+            string? exportThrown = null;
+            byte[]? exported = null;
+            try { exported = host.GetBatteryBytes(); }
+            catch (PluginFaultException e) { exportThrown = e.Message; }
+            Check(exportThrown == null && exported == null && !host.IsLoaded && errors.Exists(m => m.Contains("was stopped", StringComparison.Ordinal)),
+                $"GetBatteryBytes of a game whose save file cannot be written gives no bytes and stops the game ({exportThrown ?? "no exception"})");
+            SaveFaultCore.FailExport = false;
+            errors.Clear();
+
+            // importing into a game whose save RAM fails: the import throws the plugin's fault (not "no battery save"), the game is
+            // stopped, and the notice is raised by that call
+            SaveFaultCore.FailSave = false;
+            host.LoadRom(game);
+            SaveFaultCore.FailSave = true;
+            string? importThrown = null;
+            try { host.ImportBattery(new byte[16]); }
+            catch (Exception e) { importThrown = e.Message; }
+            Check(importThrown != null && !importThrown.Contains("no battery save", StringComparison.OrdinalIgnoreCase) && !host.IsLoaded
+                && errors.Exists(m => m.Contains("was stopped", StringComparison.Ordinal)),
+                $"importing a save into a game whose save RAM fails throws the fault, stops the game and raises its notice ({importThrown ?? "no exception"})");
+            errors.Clear();
+
+            // the plugin's reset fails during the import: the fault is caught where the import is, the game stops, and the call throws it
+            SaveFaultCore.FailSave = false;
+            host.LoadRom(game);
+            SaveFaultCore.FailReset = true;
+            string? resetThrown = null;
+            try { host.ImportBattery(new byte[16]); }
+            catch (Exception e) { resetThrown = e.Message; }
+            SaveFaultCore.FailReset = false;
+            Check(resetThrown != null && !host.IsLoaded && errors.Exists(m => m.Contains("was stopped", StringComparison.Ordinal)),
+                $"an import whose reset fails stops the game and throws the fault ({resetThrown ?? "no exception"})");
+            errors.Clear();
+
+            // a load that fails after the running game's save RAM failed: the load throws, and that call still raises the notice
+            SaveFaultCore.FailSave = false;
+            host.LoadRom(game);
+            SaveFaultCore.FailSave = true;
+            string tiny = Path.Combine(root, "tiny.gba");
+            File.WriteAllBytes(tiny, new byte[16]);
+            string? loadThrown = null;
+            try { host.LoadRom(tiny); }
+            catch (Exception e) { loadThrown = e.Message; }
+            Check(loadThrown != null && !host.IsLoaded && errors.Exists(m => m.Contains("was stopped", StringComparison.Ordinal)),
+                $"a load that throws after the running game's save RAM failed raises the notice ({loadThrown ?? "no exception"})");
+            errors.Clear();
+
             // closing a game whose save RAM fails
             SaveFaultCore.FailSave = false;
             host.LoadRom(game);
@@ -349,12 +401,15 @@ static class SegaCdHostTest
             Check(thrown == null, $"closing a game whose save RAM fails does not throw ({thrown ?? "no exception"})");
             Check(!host.IsLoaded && errors.Exists(m => m.Contains("was stopped", StringComparison.Ordinal) && m.Contains("save RAM", StringComparison.Ordinal)),
                 $"the game is stopped with a message naming the failure ({string.Join(" | ", errors)})");
+            Check(underLock.Count == 0, $"no notice is raised under EmuLock ({string.Join(" | ", underLock)})");
             host.Dispose();
             disposed = true;
         }
         finally
         {
             SaveFaultCore.FailSave = false;
+            SaveFaultCore.FailExport = false;
+            SaveFaultCore.FailReset = false;
             if (!disposed) host?.Dispose();
             Settings.TestDir = oldTestDir;
             Platforms.ResetPlugins();
@@ -376,7 +431,7 @@ static class SegaCdHostTest
     /// <summary>A game with a 16-byte save RAM whose save RAM throws while <see cref="FailSave"/> is set (the plugin's own fault).</summary>
     sealed class SaveFaultCore : IPlatformCore
     {
-        public static bool FailSave;
+        public static bool FailSave, FailExport, FailReset;
         readonly uint[] _video = new uint[64 * 64];
         readonly byte[] _ram = new byte[16];
         public void Load(LoadRequest request)
@@ -394,12 +449,13 @@ static class SegaCdHostTest
         public void SetInput(ReadOnlySpan<byte> frame) { }
         public bool LagFrame => false;
         public void RunFrame() { }
-        public void Reset() { }
+        public void Reset() { if (FailReset) throw new InvalidOperationException("the reset failed (test)"); }
         public void PowerOn() { }
         public int StateVersion => 1;
         public void SaveState(Stream output) => output.WriteByte(0);
         public void LoadState(ReadOnlySpan<byte> data, int version) { }
         public byte[]? SaveRam => FailSave ? throw new InvalidOperationException("the save RAM is lost (test)") : _ram;
+        public byte[]? ExportSave() => FailExport ? throw new InvalidOperationException("the save file cannot be written (test)") : (byte[])_ram.Clone();
         public IReadOnlyList<MemoryRegion> Memory => [];
         public void Dispose() { }
     }
