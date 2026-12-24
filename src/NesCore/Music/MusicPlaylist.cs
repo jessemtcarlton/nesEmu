@@ -231,6 +231,19 @@ public static class MusicPlaylist
         return sb.ToString();
     }
 
+    /// <summary>The title a saved playlist gives (its "# @TITLE" line), or null when it has none. A list rewritten by an app keeps it.</summary>
+    public static string? TitleOf(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        const string tag = "# @TITLE ";
+        foreach (var raw in text.Split('\n'))
+        {
+            string line = raw.TrimEnd('\r').Trim();
+            if (line.StartsWith(tag, StringComparison.Ordinal)) return line[tag.Length..].Trim();
+        }
+        return null;
+    }
+
     /// <summary>The name a list saved in <paramref name="dir"/> writes for a music file: its path relative to the folder, which
     /// must hold it (a list names only files inside its folder). Throws <see cref="InvalidDataException"/> otherwise.</summary>
     public static string RelativeName(string dir, string file)
@@ -249,8 +262,17 @@ public static class MusicPlaylist
     public static void Save(string path, IEnumerable<MusicEntry> entries, string? title = null)
     {
         ArgumentNullException.ThrowIfNull(path);
+        Sync.SaveSync.WriteAtomic(path, new UTF8Encoding(false).GetBytes(Text(path, entries, title)));
+    }
+
+    /// <summary>The text a playlist saved at <paramref name="listPath"/> holds: each entry with a file (its <see cref="MusicEntry.Path"/>) is
+    /// written by its name relative to the list's folder, and an entry without one (a missing file, kept as it was read) by the name the
+    /// list gave it. Throws <see cref="InvalidDataException"/> for a file outside the folder.</summary>
+    public static string Text(string listPath, IEnumerable<MusicEntry> entries, string? title = null)
+    {
+        ArgumentNullException.ThrowIfNull(listPath);
         ArgumentNullException.ThrowIfNull(entries);
-        string dir = Path.GetDirectoryName(Path.GetFullPath(path)) ?? ".";
+        string dir = Path.GetDirectoryName(Path.GetFullPath(listPath)) ?? ".";
         var copies = new List<MusicEntry>();
         foreach (var e in entries)
         {
@@ -258,7 +280,25 @@ public static class MusicPlaylist
             if (c.Path.Length > 0) c.Name = RelativeName(dir, c.Path);
             copies.Add(c);
         }
-        Sync.SaveSync.WriteAtomic(path, new UTF8Encoding(false).GetBytes(Format(copies, title)));
+        return Format(copies, title);
+    }
+
+    /// <summary>Checks the names of the entries a playlist read without a folder (<see cref="Parse"/> with a null folder) and finds each
+    /// file with <paramref name="find"/>: a name that is not a relative path inside the folder, not a music file, or not found is kept
+    /// with its <see cref="MusicEntry.Error"/> (shown as missing, skipped when played); a found one gets the path <paramref name="find"/>
+    /// returned. Entries that already have an error are left as they are.</summary>
+    public static void Bind(IEnumerable<MusicEntry> entries, Func<string, string?> find)
+    {
+        ArgumentNullException.ThrowIfNull(entries);
+        ArgumentNullException.ThrowIfNull(find);
+        foreach (var e in entries)
+        {
+            if (e.Error != null) continue;
+            if (!PathRules.IsRelativeName(e.Name)) e.Error = $"The playlist names {e.Name}, which is not a file in its folder.";
+            else if (!MusicFormats.IsMusicName(e.Name)) e.Error = $"The playlist names {e.Name}, which is not a music file.";
+            else if (find(e.Name) is { Length: > 0 } path) e.Path = path;
+            else e.Error = $"The playlist names {e.Name}, which was not found next to it.";
+        }
     }
 
     /// <summary>Adds an entry at the end of the playlist <paramref name="listPath"/> (created when missing) and saves it. The music

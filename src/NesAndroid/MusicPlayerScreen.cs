@@ -19,9 +19,16 @@ public sealed class MusicPlayerScreen : LinearLayout
     readonly SeekBar _seek;
     readonly ListView _list;
     readonly Button _prev, _play, _next, _repeat, _shuffle;
+    readonly Button _up, _down, _remove, _rename, _addTo, _saveList, _openList;
+    readonly TextView _editInfo;
     readonly Action _tick;
     int _shown = -2, _count = -1;
+    int _sel = -1; // the row the list edits act on (long-press a track); -1: the playing track
     bool _ticking, _dragging;
+
+    /// <summary>The file part of the list's editing (MainActivity.Playlists.cs): add the playing track to a playlist file, save the list as a
+    /// playlist file, open a playlist.</summary>
+    public Action? AddToPlaylistRequested, SaveListRequested, OpenListRequested;
 
     public MusicPlayerScreen(Context c, EmulatorHost host) : base(c)
     {
@@ -48,7 +55,9 @@ public sealed class MusicPlayerScreen : LinearLayout
 
         _list = new ListView(c) { ChoiceMode = ChoiceMode.Single };
         _list.ItemClick += (_, e) => _host.MusicPlay(e.Position);
+        _list.ItemLongClick += (_, e) => { _sel = e.Position; Refresh(); };
         AddView(_list, new LayoutParams(ViewGroup.LayoutParams.MatchParent, 0, 1f) { TopMargin = P(8) });
+        _editInfo = Text(12, Color.Rgb(0x90, 0x90, 0x98));
 
         var posRow = new LinearLayout(c) { Orientation = Orientation.Horizontal };
         _time = new TextView(c) { TextSize = 15, Typeface = Typeface.Monospace };
@@ -85,6 +94,50 @@ public sealed class MusicPlayerScreen : LinearLayout
         _shuffle = Btn(extra, "Shuffle: off", () => { _host.WithMusic(p => p.Shuffle = !p.Shuffle); Refresh(); }, 1);
         _repeat = Btn(extra, RepeatNames[0], () => { _host.WithMusic(p => p.Repeat = (NsfRepeat)(((int)p.Repeat + 1) % 3)); Refresh(); }, 1);
         AddView(extra, new LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent));
+
+        // the list's editing: the selected row (long-press; else the playing track) moves, goes, is renamed; the file part is the app's
+        var edit = new LinearLayout(c) { Orientation = Orientation.Horizontal };
+        _up = Btn(edit, "Up", () => EditList((p, i) => { if (i > 0) { p.Move(i, i - 1); _sel = i - 1; } }), 1);
+        _down = Btn(edit, "Down", () => EditList((p, i) => { if (i < p.Entries.Count - 1) { p.Move(i, i + 1); _sel = i + 1; } }), 1);
+        _remove = Btn(edit, "Remove", () => EditList((p, i) => { p.RemoveAt(i); _sel = -1; }), 1);
+        _rename = Btn(edit, "Rename", RenameSelected, 1);
+        AddView(edit, new LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent) { TopMargin = P(4) });
+        var files = new LinearLayout(c) { Orientation = Orientation.Horizontal };
+        _addTo = Btn(files, "Add to playlist", () => AddToPlaylistRequested?.Invoke(), 1);
+        _saveList = Btn(files, "Save list", () => SaveListRequested?.Invoke(), 1);
+        _openList = Btn(files, "Open list", () => OpenListRequested?.Invoke(), 1);
+        AddView(files, new LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent));
+    }
+
+    /// <summary>The row an edit acts on: the selected one, else the playing track (under the emulation lock: the caller holds it).</summary>
+    int Selected(MusicPlayer p) => _sel >= 0 && _sel < p.Entries.Count ? _sel : p.Index;
+
+    /// <summary>Changes the list at the selected row (under the emulation lock), then shows the list again.</summary>
+    void EditList(Action<MusicPlayer, int> change)
+    {
+        _host.WithMusic(p =>
+        {
+            int i = Selected(p);
+            if (i >= 0 && i < p.Entries.Count) { change(p, i); p.Modified = true; }
+        });
+        Bind();
+    }
+
+    /// <summary>Asks for a new title of the selected track (an empty one is the file's own title).</summary>
+    void RenameSelected()
+    {
+        string? title = null;
+        lock (_host.EmuLock)
+        {
+            var p = _host.Music.Player;
+            int i = Selected(p);
+            if (i >= 0 && i < p.Entries.Count) title = p.TitleOf(p.Entries[i]);
+        }
+        if (title == null) { Toast.MakeText(Context!, "Choose a track first (long-press it).", ToastLength.Short)!.Show(); return; }
+        var box = new EditText(Context!) { Text = title };
+        new AlertDialog.Builder(Context!)!.SetTitle("Rename track")!.SetView(box)!
+            .SetPositiveButton("OK", (_, _) => { string t = box.Text ?? ""; EditList((p, i) => p.Rename(i, t)); })!
+            .SetNegativeButton("Cancel", (_, _) => { })!.Show();
     }
 
     /// <summary>Shows the music player's list (after a load).</summary>
@@ -118,14 +171,22 @@ public sealed class MusicPlayerScreen : LinearLayout
         MusicSnapshot s;
         bool playing;
         List<string>? rows = null;
+        string edit;
         var p = _host.Music.Player;
         lock (_host.EmuLock)
         {
             s = p.Snapshot();
             playing = _host.MusicPlaying;
-            if (s.Count != _count)
-                rows = p.Entries.Select((e, i) => $"{i + 1}. {p.TitleOf(e)}" + (e.LengthMs >= 0 ? "  " + MusicPlaylist.FormatTime(e.LengthMs) : "")).ToList();
+            // the rows again when the list changed, and when the track did (a track that failed to play marks its row missing)
+            if (s.Count != _count || s.Index != _shown)
+                rows = p.Entries.Select((e, i) => $"{i + 1}. {p.TitleOf(e)}" + (e.LengthMs >= 0 ? "  " + MusicPlaylist.FormatTime(e.LengthMs) : "")
+                    + (e.Error != null ? "  (missing)" : "")).ToList();
+            int sel = Selected(p);
+            edit = sel >= 0 && sel < p.Entries.Count
+                ? (_sel >= 0 ? "Selected: " : "Track: ") + $"{sel + 1}. {p.TitleOf(p.Entries[sel])}" + (p.Entries[sel].Error != null ? " (missing)" : "")
+                : "";
         }
+        _editInfo.Text = edit.Length > 0 ? edit : "Long-press a track to choose it for Up, Down, Remove and Rename.";
         if (rows != null)
         {
             _list.Adapter = new ArrayAdapter<string>(Context!, Android.Resource.Layout.SimpleListItemActivated1, rows);

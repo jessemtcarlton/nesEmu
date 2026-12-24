@@ -130,6 +130,26 @@ public sealed class MusicPlayer
         Modified = true;
     }
 
+    /// <summary>Sets an entry's title in the list (empty: the file's own title). A line break becomes a space (a playlist line holds one
+    /// entry), and the title is clipped like a title read from a list.</summary>
+    public void Rename(int i, string title)
+    {
+        ArgumentNullException.ThrowIfNull(title);
+        if (i < 0 || i >= Entries.Count) return;
+        string t = title.Replace('\r', ' ').Replace('\n', ' ').Trim();
+        Entries[i].Title = t.Length > MusicLimits.MaxTextChars ? t[..MusicLimits.MaxTextChars] : t;
+        Modified = true;
+    }
+
+    /// <summary>The tracks of the playing file, as entries of that file (its play order), for adding one of them to a list: none when no
+    /// file is playing. Reads no file: the playing engine answers (a held seek's engine counts).</summary>
+    public List<MusicEntry> CurrentFileTracks()
+    {
+        if (Current is not { } e || Playing is not { } engine || !string.Equals(_enginePath, e.Path, StringComparison.OrdinalIgnoreCase)) return [];
+        string code = MusicFormats.CodeOfName(e.Path);
+        return engine.PlayOrder.Select(t => new MusicEntry { Path = e.Path, Name = e.Name, Format = code, Track = t }).ToList();
+    }
+
     /// <summary>The tracks of a music file as entries (its own play order), with the file's titles.</summary>
     public List<MusicEntry> TracksOf(string path)
     {
@@ -467,9 +487,10 @@ public sealed class MusicPlayer
             if (engine == prev)
             {
                 // the playing engine took the failed start, so it cannot play on: its file reopens (a seek job on a worker, off the lock)
-                // at the position it was at, and the track goes on
+                // at the position it was at, and the track goes on. A list that ran out stays stopped: its last track is not restarted
+                // by a state that names a damaged track of the same file (Seek would clear Stopped)
                 _engine = null;
-                Seek(at);
+                if (!Stopped) Seek(at);
             }
             else { _engine = prev; _enginePath = prevPath; }
             return false;

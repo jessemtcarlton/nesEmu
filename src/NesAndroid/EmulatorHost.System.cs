@@ -185,7 +185,7 @@ public sealed unsafe partial class EmulatorHost
     /// Throws on failure (a Super NES game that needs an enhancement chip: <see cref="SnesUnsupportedChipException"/>; a GBA game in
     /// "Original BIOS only" mode without one: <see cref="GbaBiosMissingException"/>); the running game is untouched then.</summary>
     void LoadCartridgeGame(ConsoleSystem system, byte[] data, string displayName, byte[]? patch, string? patchName, string? ephemeralName,
-        GbModel? gbModel, string? identityName)
+        GbModel? gbModel, string? identityName, MusicPlayer? list = null)
     {
         // the VIC-20 and the C64 open programs, cartridges, disks and tapes their own way (CbmContent: a zip's several files)
         // no siblings: on Android a game is a document, and its display name is not a file in this folder (a netplay game never is)
@@ -211,7 +211,7 @@ public sealed unsafe partial class EmulatorHost
         {
             case ConsoleSystem.Music:
                 core = Music;
-                load = () => Music.LoadData(data, displayName);
+                load = list != null ? () => Music.Use(list) : () => Music.LoadData(data, displayName); // a playlist of the library: its list built by MusicLists
                 break;
             case ConsoleSystem.SuperNes:
             {
