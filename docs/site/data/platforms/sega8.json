@@ -34,6 +34,7 @@
   ],
   "compat": ["sg1000", "sms", "gg"],
   "improvements": [
+    { "title": "VGM logs and KSS rips in the music player", "detail": "VGM / VGZ logs of the SN76489 (with Game Gear stereo) and YM2413, and Sega KSS rips, play on this core's chips (src/MusicCore/VgmEngine.cs, KssEngine.cs; manual: music-player.md)." },
     { "title": "Direct boot", "detail": "No BIOS, logo or header check (Sms.Reset)." },
     { "title": "Region, PAL and FM overrides", "detail": "Any game on a Japanese or export, NTSC or PAL console; the FM unit for every Japanese Master System game, on by default, without the add-on." },
     { "title": "Saves that just work", "detail": "Battery RAM for any Sega or Codemasters game is written only once the game uses it; 8 KB saves from other emulators are accepted; EEPROM baseball games are recognised by their driver code, so patched and translated copies keep saving." },

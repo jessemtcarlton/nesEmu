@@ -113,6 +113,7 @@
     "atari8bit"
   ],
   "improvements": [
+    { "title": "SAP music rips in the music player", "detail": "SAP rips (.sap, types B and C, mono and stereo) play on the 6502 and this core's POKEY; also POKEY logs in VGM files (src/MusicCore/SapEngine.cs; manual: music-player.md)." },
     {
       "title": "Optional overclock (400/800/XL/XE)",
       "detail": "Off by default: \"Overclock CPU\" gives the 6502 +25/50/100% of a frame held at the start of line 248, before the VBI, with ANTIC DMA and WSYNC suspended; ends at a WSYNC write or a pending NMI; not in the first 3 s, refused in hardcore, carried by netplay and movies (AnticMachine.RunHeldTime, Atari8.Enhance.cs). No sprite-limit option: the player-missile graphics have no per-line limit."

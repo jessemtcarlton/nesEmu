@@ -90,6 +90,7 @@
     "msx2"
   ],
   "improvements": [
+    { "title": "KSS music rips in the music player", "detail": "KSS rips (.kss) play on the Z80 with the AY-3-8910, SCC and FM-PAC (MSX-AUDIO not played); also AY-3-8910 and SCC logs in VGM files (src/MusicCore/KssEngine.cs; manual: music-player.md)." },
     {
       "title": "Runs without MSX ROMs",
       "detail": "The built-in BIOS starts cartridges, machine-code tapes and disk programs; the MSX2's SUB-ROM is built in too."

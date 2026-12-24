@@ -196,14 +196,23 @@ public sealed unsafe partial class EmulatorHost
         var disc = system == ConsoleSystem.SegaCd ? PrepareDiscs(displayName)
             : system == ConsoleSystem.FmTowns && RomFiles.IsCdName(displayName) ? PrepareTownsDisc(out townsDisc) // EmulatorHost.FmTowns.cs
             : default((byte[] Identity, Action Load)?);
+        bool music = system == ConsoleSystem.Music; // a music rip: the music player (EmulatorHost.Music.cs)
         var msx = RomFiles.IsMsx(system) ? MsxCore.MsxContent.Open(data, displayName, patch, siblings: false) : null; // cartridges, tapes, disk sets
         var a8 = system == ConsoleSystem.Atari8Bit ? AtariCore.Atari8Content.Open(data, displayName, patch, siblings: false) : null; // the Atari computers likewise
-        var file = cbm != null || msx != null || a8 != null || disc != null ? null : RomImage.Read(data, displayName, RomFiles.Extensions(system), patch, patchName, system == ConsoleSystem.SuperNes);
-        var image = disc?.Identity ?? cbm?.Image ?? msx?.Image ?? a8?.Image ?? file!.Image;
+        var file = cbm != null || msx != null || a8 != null || disc != null || music ? null : RomImage.Read(data, displayName, RomFiles.Extensions(system), patch, patchName, system == ConsoleSystem.SuperNes);
+        var image = disc?.Identity ?? cbm?.Image ?? msx?.Image ?? a8?.Image ?? file?.Image ?? data;
+        // a zip cut by its limits (a disk count or the byte budget): the user is told what was left out
+        if (cbm != null) foreach (var problem in cbm.Problems) Notice?.Invoke(problem);
+        if (msx != null) foreach (var problem in msx.Problems) Notice?.Invoke(problem);
+        if (a8 != null) foreach (var problem in a8.Problems) Notice?.Invoke(problem);
         ICartridgeCore core;
         Action load;
         switch (system)
         {
+            case ConsoleSystem.Music:
+                core = Music;
+                load = () => Music.LoadData(data, displayName);
+                break;
             case ConsoleSystem.SuperNes:
             {
                 var pal = SnesRegionSetting;

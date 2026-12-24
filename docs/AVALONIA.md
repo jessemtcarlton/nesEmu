@@ -105,6 +105,7 @@ unverified until someone runs it), **shared** (works through the shared host wit
 | Exit auto state ("on close") | built |
 | Multi-disc, FDS sides, Sega CD / FM Towns media menus | FDS "next side" hotkey only; no media menus |
 | NSF player view | no (NSF files play through the host; the player view is missing) |
+| Music player view (GBS, VGM, SPC, SID, HES, KSS, SAP, GSF, playlists), Add to playlist | no (the shared host opens and plays them: `EmulatorHost.Music.cs`; the Windows app's `MusicPlayerView` has no Avalonia counterpart yet, so there is no list, transport or editing) |
 
 ### Picture
 

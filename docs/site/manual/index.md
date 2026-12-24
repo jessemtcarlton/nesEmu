@@ -59,6 +59,7 @@ Using the app
 - [Netplay](netplay.md): hosting, joining, rollback, input delay, game matching, patches, session speed
 - [Recording](recording.md): video recording, screenshots, rendering a movie to video
 - [NSF player](nsf-player.md): NES music files
+- [Music player](music-player.md): the other systems' music rips (GBS, VGM, SPC, SID, HES, KSS, SAP, GSF) and playlists
 - [Troubleshooting](troubleshooting.md): the red slowdown mark, pacing, audio crackle, controllers, BIOS and unsupported-cartridge messages
 
 Elsewhere on this site

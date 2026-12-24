@@ -338,6 +338,7 @@ public static class RomFiles
     /// damaged zip (NES then, whose loader reports the problem).</summary>
     public static ConsoleSystem Detect(string path)
     {
+        if (IsMusicPlayerFile(path)) return ConsoleSystem.Music;
         if (IsCdName(path)) return DetectCdFile(path);
         var s = SystemOfName(path);
         if (s is { } msx && IsMsx(msx) && CommodoreFolder(path) is { } cbm) return cbm; // a Commodore cartridge named .rom
@@ -384,6 +385,12 @@ public static class RomFiles
         catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException) { return ConsoleSystem.Nes; }
     }
 
+    /// <summary>A file the music player opens: a rip of a format other than NSF (single NSF files play on the NES core's NSF
+    /// player), or an .m3u playlist of music files (Music.MusicPlaylist.IsMusicPlaylist; disc lists stay with their console).</summary>
+    public static bool IsMusicPlayerFile(string path) =>
+        Music.MusicFormats.IsPlayerName(path)
+        || (Path.GetExtension(path).Equals(".m3u", StringComparison.OrdinalIgnoreCase) && Music.MusicPlaylist.IsMusicPlaylist(path));
+
     static ConsoleSystem? CommodoreFolder(string path)
     {
         string dir = Path.GetFileName(Path.GetDirectoryName(path) ?? "");
@@ -393,10 +400,31 @@ public static class RomFiles
         return null;
     }
 
-    /// <summary>The system of an image already in memory (a zip is looked into); <paramref name="fileName"/> gives the extension.</summary>
+    /// <summary>The message for a music playlist opened where its files cannot be read (Android: a document has no folder next to it).
+    /// Remove with the Android playlists job (EmulatorHost.cs LoadRom goes through <see cref="Detect(byte[], string)"/>).</summary>
+    public static string PlaylistsDesktopOnly(string playlistName) =>
+        $"Playlists open in the desktop app only: {playlistName} names music files next to it, which this app cannot reach.";
+
+    /// <summary>A music playlist: a .m3u whose lines name music files (its lines name files in its folder).</summary>
+    public static bool IsMusicPlaylist(byte[] data, string fileName) =>
+        data.Length <= Music.MusicLimits.MaxPlaylistBytes && Path.GetExtension(fileName).Equals(".m3u", StringComparison.OrdinalIgnoreCase)
+        && Music.MusicPlaylist.IsMusicText(Music.MusicPlaylist.Decode(data));
+
+    /// <summary>The Android load path's refusal of a music playlist (a document has no folder for the files its lines name). Only
+    /// that path calls it; the system of a playlist is <see cref="ConsoleSystem.Music"/>. Remove with the Android playlists job.</summary>
+    public static void RefuseMusicPlaylist(byte[] data, string fileName)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        if (IsMusicPlaylist(data, fileName)) throw new InvalidDataException(PlaylistsDesktopOnly(Path.GetFileName(fileName)));
+    }
+
+    /// <summary>The system of an image already in memory (a zip is looked into); <paramref name="fileName"/> gives the extension.
+    /// A music playlist is <see cref="ConsoleSystem.Music"/> (no libretro core plays it: CoreFactory.SystemOf gives null).</summary>
     public static ConsoleSystem Detect(byte[] data, string fileName)
     {
         ArgumentNullException.ThrowIfNull(data);
+        if (Music.MusicFormats.IsPlayerName(fileName)) return ConsoleSystem.Music;
+        if (IsMusicPlaylist(data, fileName)) return ConsoleSystem.Music;
         if (IsZip(data))
         {
             try { return DetectZip(new MemoryStream(data, false)); }

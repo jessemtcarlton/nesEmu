@@ -829,28 +829,8 @@ static partial class Program
         void Check(bool ok, string what) { if (!ok) { fail++; Console.Error.WriteLine("selftest: NSF player: FAIL " + what); } }
         try
         {
-            // init: pulse 1 + VRC6 pulse/saw with a song-dependent pitch; play: no-op
-            byte[] init =
-            {
-                0x0A, 0x0A, 0x0A, 0x69, 0x40, 0x85, 0x00,       // ASL x3; ADC #$40; STA $00
-                0xA9, 0xBF, 0x8D, 0x00, 0x40, 0xA5, 0x00, 0x8D, 0x02, 0x40, 0xA9, 0x08, 0x8D, 0x03, 0x40, // pulse 1
-                0xA9, 0x2F, 0x8D, 0x00, 0x90, 0xA5, 0x00, 0x8D, 0x01, 0x90, 0xA9, 0x81, 0x8D, 0x02, 0x90, // VRC6 pulse 1
-                0xA9, 0x18, 0x8D, 0x00, 0xB0, 0xA9, 0x80, 0x8D, 0x01, 0xB0, 0xA9, 0x82, 0x8D, 0x02, 0xB0, // VRC6 saw
-                0x60,
-            };
-            var data = new byte[0x200];
-            init.CopyTo(data, 0);
-            data[0x100] = 0x60;
-            var ms = new MemoryStream();
-            ms.Write("NSFE"u8);
-            ms.Write(NesCore.Nsf.NsfFile.Chunk("INFO", new byte[] { 0x00, 0x80, 0x00, 0x80, 0x00, 0x81, 0x00, (byte)NesCore.Nsf.NsfChips.Vrc6, 3, 0 }));
-            ms.Write(NesCore.Nsf.NsfFile.Chunk("DATA", data));
-            ms.Write(NesCore.Nsf.NsfFile.Chunk("auth", "Selftest Tune\0NesEmu\02026 public domain\0selftest\0"u8));
-            ms.Write(NesCore.Nsf.NsfFile.Chunk("tlbl", "Low\0Middle\0High\0"u8));
-            ms.Write(NesCore.Nsf.NsfFile.Chunk("time", BitConverter.GetBytes(3000).Concat(BitConverter.GetBytes(-1)).ToArray()));
-            ms.Write(NesCore.Nsf.NsfFile.Chunk("NEND", ReadOnlySpan<byte>.Empty));
             string path = Path.Combine(outDir, "selftest.nsfe");
-            File.WriteAllBytes(path, ms.ToArray());
+            File.WriteAllBytes(path, SelftestNsfe());
 
             host.SpeedPercent = 100;
             Check(form.OpenRom(path), "open the NSFe");
@@ -1088,6 +1068,7 @@ static partial class Program
         if (FamilyBasicSelfTest(form, host, rom, outDir) is int fbFail and > 0) return fbFail; // Program.FamilyBasic.cs
         if (CommodoreSelfTest(form, host, outDir) is int cbmFail and > 0) return cbmFail; // Program.Commodore.cs
         if (NsfPlayerTest(form, host, rom, outDir, Shot) is int nsfFail and > 0) return nsfFail;
+        if (MusicPlayerTest(form, host, rom, outDir, Shot) is int musicFail and > 0) return musicFail; // Program.Music.cs
         if (LuaEditorTest(form, host, outDir) is int luaFail and > 0) return luaFail;
         if (ThemeListTest(outDir) is int themeFail and > 0) return themeFail; // Program.Theme.cs
         if (AchievementsWindowTest(outDir) is int raFail and > 0) return raFail; // Program.Achievements.cs

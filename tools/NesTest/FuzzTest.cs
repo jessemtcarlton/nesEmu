@@ -425,6 +425,16 @@ static class FuzzTest
         new("netplay", () => new List<byte[]> { Array.Empty<byte>() }, NetplayFuzz.Run, 1),
         new("netplaylobby", () => new List<byte[]> { Array.Empty<byte>() }, NetplayLobbyFuzz.Run, 1), // FuzzTest.NetplayLobby.cs
         new("gbrom", GbRomFuzz.Corpus, GbRomFuzz.Run, 1),
+        // the music player (FuzzTest.Music.cs): each engine's rips and the playlists
+        new("music-vgm", MusicFuzz.VgmCorpus, MusicFuzz.Vgm, 1),
+        new("music-gbs", MusicFuzz.GbsCorpus, MusicFuzz.Gbs, 1),
+        new("music-spc", MusicFuzz.SpcCorpus, MusicFuzz.Spc, 1),
+        new("music-gsf", MusicFuzz.GsfCorpus, MusicFuzz.Gsf, 1),
+        new("music-hes", MusicFuzz.HesCorpus, MusicFuzz.Hes, 1),
+        new("music-kss", MusicFuzz.KssCorpus, MusicFuzz.Kss, 1),
+        new("music-sid", MusicFuzz.SidCorpus, MusicFuzz.Sid, 1),
+        new("music-sap", MusicFuzz.SapCorpus, MusicFuzz.Sap, 1),
+        new("music-m3u", MusicFuzz.PlaylistCorpus, MusicFuzz.Playlist, 1),
     };
 
     /// <summary>State file → its 20-byte header + the decompressed body.</summary>

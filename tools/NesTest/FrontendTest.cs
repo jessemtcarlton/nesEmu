@@ -172,6 +172,25 @@ static partial class FrontendTest
         Eq("content: a 32X header in a .bin", NesCore.Systems.RomFiles.Detect(marsImg, "game.bin"), NesCore.Systems.ConsoleSystem.Sega32X);
         Eq("content: a 32X header in an .md", NesCore.Systems.RomFiles.Detect(marsImg, "game.md"), NesCore.Systems.ConsoleSystem.Sega32X);
         Check("content: a .bin without a Mega Drive header is not a Mega Drive game", NesCore.Systems.RomFiles.Detect(new byte[0x10000], "game.bin") != NesCore.Systems.ConsoleSystem.MegaDrive);
+        // a music playlist is the Music system (no libretro core plays it), and the Android load path refuses it with the desktop message;
+        // a playlist of disk images is not music and is refused by neither
+        byte[] musicBytes = System.Text.Encoding.UTF8.GetBytes("a.nsf::NSF,1\nb.kss\n");
+        Eq("a music playlist is the Music system", NesCore.Systems.RomFiles.Detect(musicBytes, "list.m3u"), NesCore.Systems.ConsoleSystem.Music);
+        Check("a music playlist has no libretro core (CoreFactory.SystemOf is null)", BeamRacer.Libretro.CoreFactory.SystemOf(musicBytes, "list.m3u") == null);
+        string musicList = "";
+        try { NesCore.Systems.RomFiles.RefuseMusicPlaylist(musicBytes, "list.m3u"); }
+        catch (InvalidDataException e) { musicList = e.Message; }
+        Check("Android refuses a music playlist: the desktop app only", musicList.StartsWith("Playlists open in the desktop app only", StringComparison.Ordinal) && musicList.Contains("list.m3u", StringComparison.Ordinal), musicList);
+        bool diskList = false;
+        byte[] diskBytes = System.Text.Encoding.UTF8.GetBytes("disk1.d64\ndisk2.d64\n");
+        try { NesCore.Systems.RomFiles.RefuseMusicPlaylist(diskBytes, "set.m3u"); }
+        catch (InvalidDataException) { diskList = true; }
+        Check("a playlist of disk images is not refused as a music playlist", !diskList && NesCore.Systems.RomFiles.Detect(diskBytes, "set.m3u") != NesCore.Systems.ConsoleSystem.Music);
+        // S5: Android lists no music playlist (its documents have no files beside the list); a rip and a disc list are listed
+        Check("Android does not list a music playlist, but lists a rip and a disc playlist",
+            !NesCore.Library.RomIndex.OpensOnAndroid(new NesCore.Library.RomEntry { File = "list.m3u", System = NesCore.Systems.ConsoleSystem.Music })
+            && NesCore.Library.RomIndex.OpensOnAndroid(new NesCore.Library.RomEntry { File = "a.spc", System = NesCore.Systems.ConsoleSystem.SuperNes })
+            && NesCore.Library.RomIndex.OpensOnAndroid(new NesCore.Library.RomEntry { File = "set.m3u", System = NesCore.Systems.ConsoleSystem.Nes }));
         var swapped = new byte[mdImg.Length];
         for (int i = 0; i < swapped.Length; i += 2) { swapped[i] = mdImg[i + 1]; swapped[i + 1] = mdImg[i]; }
         Eq("content: a byte-swapped image in a .bin", NesCore.Systems.RomFiles.Detect(swapped, "game.bin"), NesCore.Systems.ConsoleSystem.MegaDrive);

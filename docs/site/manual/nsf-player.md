@@ -41,4 +41,7 @@ music keeps playing in the background, with "NSF music player controls" in a med
 - Rewind, run-ahead, Reduce slowdown and Run 50 Hz games at 60 Hz do not apply to NSF playback.
 - Video recording is refused ("The NSF player has no picture to record"); use **Export WAV…** instead.
 
-Next: [Troubleshooting](troubleshooting.md)
+Playlists, and the other systems' music formats, are in the [music player](music-player.md). **Add to playlist...** (right of the seek bar) adds the
+playing track to a playlist (a new one or an existing `.m3u`) for it.
+
+Next: [Music player](music-player.md)

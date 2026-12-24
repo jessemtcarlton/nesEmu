@@ -28,6 +28,14 @@ public sealed partial class Gba
         Apu.Bias = 0x200;
     }
 
+    /// <summary>Starts a multiboot program (one that runs from EWRAM at 02000000h, as the BIOS leaves a program received over the
+    /// link cable): copies <paramref name="image"/> into EWRAM and starts there. For the music player's GSF rips.</summary>
+    internal void StartInEwram(ReadOnlySpan<byte> image)
+    {
+        image[..Math.Min(image.Length, _ewram.Length)].CopyTo(_ewram);
+        StartAt(0x02000000);
+    }
+
     void StartAt(uint entry)
     {
         var c = Cpu;

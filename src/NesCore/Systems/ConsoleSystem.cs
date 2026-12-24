@@ -47,6 +47,9 @@ public enum ConsoleSystem : byte
     Msx = 40,
     /// <summary>MSX2 home computers (the MSX core with the V9938, the SUB-ROM, the memory mapper and the clock).</summary>
     Msx2 = 41,
+    /// <summary>The music player for game music rips other than NSF (GBS, VGM, SPC, SID, HES, KSS, SAP, GSF) and music playlists
+    /// (<c>MusicCore.MusicConsole</c>); NSF files keep running on the NES core.</summary>
+    Music = 250,
     /// <summary>Headless test cores (NesTest coretest). Never seen by a user.</summary>
     Test = 255,
 }

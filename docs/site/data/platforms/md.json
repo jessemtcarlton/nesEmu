@@ -40,6 +40,7 @@
   ],
   "compat": ["md", "32x", "segacd", "segacd-bios"],
   "improvements": [
+    { "title": "VGM logs in the music player", "detail": "VGM / VGZ logs of the YM2612 (with its DAC and the DAC streams) and the SN76489 play on this core's chips, with GD3 tags (src/MusicCore/VgmEngine.cs; manual: music-player.md)." },
     { "title": "No TMSS screen", "detail": "Games boot straight in (Md.Version in Md.Io.cs)." },
     { "title": "Region-free", "detail": "Auto region from the header, plus a forced-region setting (MdRegion.cs)." },
     { "title": "32X without Sega's ROMs", "detail": "The built-in boot ROMs do no security check." },
