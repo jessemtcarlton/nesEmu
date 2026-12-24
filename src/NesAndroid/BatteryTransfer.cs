@@ -136,7 +136,9 @@ public static class BatteryTransfer
                 bool reload = false;
                 foreach (var (name, data) in entries)
                 {
-                    File.WriteAllBytes(System.IO.Path.Combine(host.SaveDir, name), data);
+                    string path = System.IO.Path.Combine(host.SaveDir, name);
+                    host.DiscardStaged(path); // a save staged for this file is older than the import: it must not be written over it
+                    File.WriteAllBytes(path, data);
                     if (string.Equals(name, cur, StringComparison.OrdinalIgnoreCase)) reload = true;
                 }
                 bool reloaded = reload && host.ReloadBatteryFromDisk();

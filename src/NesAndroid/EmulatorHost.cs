@@ -153,13 +153,21 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     /// after EmuLock is let go. Call under EmuLock.</summary>
     void SaveBattery()
     {
-        if (!NesActive) { SaveCartBattery(); return; }
-        SaveDisk();
-        var cart = Nes.Cart;
-        if (cart == null || !cart.HasBattery || _saveFile == null) return;
-        var ram = (byte[])cart.Mapper.SaveRam.Clone(); // the file's bytes: the emulation keeps running on SaveRam
-        _saves.Stage(_saveFile, ram);
-        _lastSaved = ram;
+        try
+        {
+            if (!NesActive) { SaveCartBattery(); return; }
+            SaveDisk();
+            var cart = Nes.Cart;
+            if (cart == null || !cart.HasBattery || _saveFile == null) return;
+            var ram = (byte[])cart.Mapper.SaveRam.Clone(); // the file's bytes: the emulation keeps running on SaveRam
+            _saves.Stage(_saveFile, ram);
+            _lastSaved = ram;
+        }
+        catch (PluginFaultException ex)
+        {
+            // a plugin's save RAM failed: its game stops, as on any other fault, instead of the failure reaching the emulation thread or the UI
+            StopFaultedPlugin(ex.Message); // EmulatorHost.Plugins.cs
+        }
     }
 
     public void SaveBatteryLocked() { lock (EmuLock) SaveBattery(); _saves.Flush(all: true); }

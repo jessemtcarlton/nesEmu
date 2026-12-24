@@ -34,6 +34,7 @@ public sealed partial class EmulatorHost
     /// null with <paramref name="ephemeralName"/>: a game received over netplay).</summary>
     void InstallMsx(ConsoleSystem system, byte[] file, string name, string? path, string? patchPath, byte[]? patch, string? ephemeralName, bool bySystem = false)
     {
+        lock (EmuLock) SaveBattery(); // the running game's disk changes are staged first: the overlay reads below see them
         var content = MsxContent.Open(file, path ?? name, patch, siblings: path != null); // no siblings for a game with no file here
         var m = NewMsx(system, name, bySystem);
         // one message for what this load reports: the status line shows one text, so the notices are joined, not overwritten

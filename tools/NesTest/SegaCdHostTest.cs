@@ -1,4 +1,7 @@
+using BeamRacer.Sdk;
 using MdCore;
+using NesCore.Media;
+using NesCore.Systems;
 using NesEmu;
 
 // The desktop host's battery saves end to end (run from segacdtest, under its work folder): an EmulatorHost on a headless platform
@@ -215,6 +218,155 @@ static class SegaCdHostTest
         finally
         {
             if (!disposed) host?.Dispose();
+            Settings.TestDir = oldTestDir;
+        }
+        failed += DiskReopen(dir, verbose);
+        failed += PluginSaveFault(dir, verbose);
+        return failed;
+    }
+
+    /// <summary>A plugin platform whose save RAM throws (a plugin fault) stops its game when the save is written on close: the fault
+    /// reaches neither the caller nor the emulation thread, the game is stopped and the host reports it.</summary>
+    static int PluginSaveFault(string dir, bool verbose)
+    {
+        int failed = 0;
+        void Check(bool ok, string what)
+        {
+            if (!ok) failed++;
+            if (!ok || verbose) Console.WriteLine($"  {(ok ? "ok  " : "FAIL")} {what}");
+        }
+        string root = Path.Combine(dir, "pluginsave");
+        if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+        Directory.CreateDirectory(root);
+        string game = Path.Combine(root, "faulty.savefault");
+        File.WriteAllBytes(game, "#!save"u8.ToArray());
+        string? oldTestDir = Settings.TestDir;
+        EmulatorHost? host = null;
+        bool disposed = false;
+        try
+        {
+            Settings.TestDir = root;
+            Platforms.Register(new SaveFaultPlatform(), new PluginInfo("SaveFault", "1.0", "segacdtest"), "test");
+            host = new EmulatorHost(new MediaHostileTest.HeadlessPlatform());
+            var errors = new List<string>();
+            host.Error += errors.Add;
+            host.LoadRom(game);
+            Check(host.HasBattery && host.IsLoaded, "the plugin game loads with a save RAM");
+            SaveFaultCore.FailSave = true;
+            string? thrown = null;
+            try { host.CloseGame(); }
+            catch (PluginFaultException e) { thrown = e.Message; }
+            Check(thrown == null, $"closing a game whose save RAM fails does not throw ({thrown ?? "no exception"})");
+            Check(!host.IsLoaded && errors.Exists(m => m.Contains("was stopped", StringComparison.Ordinal) && m.Contains("save RAM", StringComparison.Ordinal)),
+                $"the game is stopped with a message naming the failure ({string.Join(" | ", errors)})");
+            host.Dispose();
+            disposed = true;
+        }
+        finally
+        {
+            SaveFaultCore.FailSave = false;
+            if (!disposed) host?.Dispose();
+            Settings.TestDir = oldTestDir;
+            Platforms.ResetPlugins();
+        }
+        return failed;
+    }
+
+    sealed class SaveFaultPlatform : IPlatform
+    {
+        public PlatformInfo Info { get; } = new()
+        {
+            Id = "test.savefault", Name = "Save fault", Extensions = [".savefault"],
+            Input = new InputLayoutSpec([new PortSpec("Pad", 0, 1, [new ButtonSpec("A", StandardButton.A)])]),
+        };
+        public ProbeResult Probe(ReadOnlySpan<byte> head, string fileName, long fileSize) => ProbeResult.No;
+        public IPlatformCore CreateCore() => new SaveFaultCore();
+    }
+
+    /// <summary>A game with a 16-byte save RAM whose save RAM throws while <see cref="FailSave"/> is set (the plugin's own fault).</summary>
+    sealed class SaveFaultCore : IPlatformCore
+    {
+        public static bool FailSave;
+        readonly uint[] _video = new uint[64 * 64];
+        readonly byte[] _ram = new byte[16];
+        public void Load(LoadRequest request)
+        {
+            if (!request.Image.AsSpan().StartsWith("#!"u8)) throw new PlatformContentException("not a save fault game");
+        }
+        public double FrameRate => 60;
+        public string RegionName => "";
+        public int VideoWidth => 64;
+        public int VideoHeight => 64;
+        public uint[] VideoBuffer => _video;
+        public int AudioSampleRate => 48000;
+        public int AudioChannels => 1;
+        public int ReadAudio(Span<float> dest) => 0;
+        public void SetInput(ReadOnlySpan<byte> frame) { }
+        public bool LagFrame => false;
+        public void RunFrame() { }
+        public void Reset() { }
+        public void PowerOn() { }
+        public int StateVersion => 1;
+        public void SaveState(Stream output) => output.WriteByte(0);
+        public void LoadState(ReadOnlySpan<byte> data, int version) { }
+        public byte[]? SaveRam => FailSave ? throw new InvalidOperationException("the save RAM is lost (test)") : _ram;
+        public IReadOnlyList<MemoryRegion> Memory => [];
+        public void Dispose() { }
+    }
+
+    /// <summary>Opening a Commodore disk game again, without closing the running one: the running game's disk changes are staged before
+    /// the saved overlays are read, so the reopened disk has them (the staged write is not on the disk yet). With the overlay file locked
+    /// by another program, the changes are still there; closing writes them, and opening after that reads them from the file.</summary>
+    static int DiskReopen(string dir, bool verbose)
+    {
+        int failed = 0;
+        void Check(bool ok, string what)
+        {
+            if (!ok) failed++;
+            if (!ok || verbose) Console.WriteLine($"  {(ok ? "ok  " : "FAIL")} {what}");
+        }
+        string root = Path.Combine(dir, "diskreopen");
+        if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+        string roms = Path.Combine(root, "roms");
+        Directory.CreateDirectory(roms);
+        string disk = Path.Combine(roms, "BLANK.d64");
+        File.WriteAllBytes(disk, new byte[174848]); // an empty 1541 image: the machine's own changes are the only data on it
+        string? oldTestDir = Settings.TestDir;
+        EmulatorHost? host = null;
+        try
+        {
+            Settings.TestDir = root;
+            Directory.CreateDirectory(Settings.SaveDir);
+            const int at = 0x1234, at2 = 0x1235;
+            byte Byte(int offset) => ((IMediaCore)host!.Cbm!).Media!.Set.Images[0].Data[offset];
+
+            host = new EmulatorHost(new MediaHostileTest.HeadlessPlatform());
+            host.LoadRom(disk);
+            string ovl = MediaOverlay.PathFor(Path.Combine(Settings.SaveDir, host.RomName), ((IMediaCore)host.Cbm!).Media!.Set.Images[0]);
+            ((IMediaCore)host.Cbm!).Media!.Set.Images[0].Write(at, 0x5A);
+            host.LoadRom(disk); // the same file again, no close: the change is still there
+            Check(Byte(at) == 0x5A, "a disk reopened without closing the game has the running game's change");
+
+            host.CloseGame();
+            Check(File.Exists(ovl), "closing the game writes the disk's overlay");
+            host.LoadRom(disk);
+            Check(Byte(at) == 0x5A, "a disk opened after a close has the change from its overlay file");
+
+            ((IMediaCore)host.Cbm!).Media!.Set.Images[0].Write(at2, 0x6B);
+            using (var locked = new FileStream(ovl, FileMode.Open, FileAccess.Read, FileShare.None))
+            {
+                host.LoadRom(disk); // the overlay is locked: its staged changes are read as staged
+                Check(Byte(at) == 0x5A && Byte(at2) == 0x6B, "a reopen with the overlay file locked has both the saved and the running game's changes");
+            }
+            host.CloseGame();
+            host.LoadRom(disk);
+            Check(Byte(at) == 0x5A && Byte(at2) == 0x6B, "after the locked overlay is released and the game closed, the changes are in the file");
+            host.Dispose();
+            host = null;
+        }
+        finally
+        {
+            host?.Dispose();
             Settings.TestDir = oldTestDir;
         }
         return failed;

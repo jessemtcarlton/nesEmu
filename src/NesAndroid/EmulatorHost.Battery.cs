@@ -40,8 +40,16 @@ public sealed unsafe partial class EmulatorHost
         long now = Environment.TickCount64;
         if (now < _batteryDue) return; // the common frame: no lock, no allocation
         _batteryDue = now + BatteryFlushMs;
-        lock (EmuLock) StageBatteryIfChanged();
+        try { lock (EmuLock) StageBatteryIfChanged(); }
+        catch (PluginFaultException ex) { StopFaultedPlugin(ex.Message); } // a plugin's save RAM failed: its game stops (EmulatorHost.Plugins.cs)
         _saves.Flush();
+    }
+
+    /// <summary>Drops the staged save of <paramref name="path"/> before a file is imported over it: a save staged before the import is
+    /// not its newer data (the bulk import in BatteryTransfer).</summary>
+    public void DiscardStaged(string path)
+    {
+        lock (EmuLock) _saves.Discard(path);
     }
 
     /// <summary>Stages the save when the RAM changed since it was last staged or loaded (EmuLock).</summary>

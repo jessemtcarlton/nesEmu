@@ -26,6 +26,7 @@ public sealed partial class EmulatorHost
 
     void InstallA8(byte[] file, string name, string? path, string? patchPath, byte[]? patch, string? ephemeralName)
     {
+        lock (EmuLock) SaveBattery(); // the running game's disk changes are staged first: the overlay read below sees them
         // no siblings when the game has no file here (received over netplay): its name must not be looked up in the folder
         var content = Atari8Content.Open(file, path ?? name, patch, siblings: path != null);
         var m = NewA8(A8ModelSetting, A8PalSetting ?? Atari8Content.IsPalName(name));

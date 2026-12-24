@@ -42,6 +42,11 @@ public sealed class McdBios
         ["bios_CD_E.bin", "mega-cd_bios_eu.bin", "megacd_eu.bin", "eu_mcd1_9210.bin"],
     ];
 
+    /// <summary>The names of the originals as other tools name them (in <see cref="FileNames"/>). A file under one of these is used only
+    /// when its bytes are a known Sega CD BIOS (<see cref="NesCore.Firmware.FirmwareCatalog"/>): a wrong 128 KB file with such a name
+    /// must not stand in for a verified original, or its CRC would go into save states and netplay as the BIOS.</summary>
+    public static readonly string[] CheckedNames = ["jp_mcd1_9112.bin", "us_scd1_9210.bin", "eu_mcd1_9210.bin"];
+
     internal void PowerOn(MegaCd cd) { if (Hle) cd.HlePowerOn(); else cd.HleDetach(); }
     internal void Attach(MegaCd cd) { if (Hle) cd.HleAttach(); else cd.HleDetach(); }
     internal void DiscChanged(MegaCd cd) { if (Hle) cd.HleDiscChanged(); }
@@ -108,7 +113,9 @@ public static class McdBiosFile
                     {
                         var p = Path.Combine(dir, name);
                         if (!File.Exists(p) || new FileInfo(p).Length != McdBios.Size) continue;
-                        return McdBios.FromFile(File.ReadAllBytes(p));
+                        var rom = File.ReadAllBytes(p);
+                        if (McdBios.CheckedNames.Contains(name, StringComparer.OrdinalIgnoreCase) && !IsKnownBios(rom)) continue;
+                        return McdBios.FromFile(rom);
                     }
                     catch (IOException) { }
                     catch (UnauthorizedAccessException) { }
@@ -116,6 +123,10 @@ public static class McdBiosFile
                     catch (InvalidDataException) { }
         return null;
     }
+
+    /// <summary>True when the bytes are one of the catalogued Sega CD BIOS images (by size and CRC32, as the library scan checks them).</summary>
+    static bool IsKnownBios(byte[] rom) =>
+        NesCore.Firmware.FirmwareCatalog.Match(rom.Length, NesCore.RomPatcher.Crc32(rom)).Exists(k => k.Platform == "segacd" && k.Role == "bios");
 
     /// <summary>The boot ROM to run a disc with under <see cref="Mode"/>. Throws <see cref="McdBiosMissingException"/> in
     /// Original mode without a file.</summary>

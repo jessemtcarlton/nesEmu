@@ -36,7 +36,8 @@ public sealed partial class EmulatorHost
         long now = Environment.TickCount64;
         if (now < _batteryDue) return; // the common frame: no lock, no allocation
         _batteryDue = now + BatteryFlushMs;
-        lock (EmuLock) StageBatteryIfChanged();
+        try { lock (EmuLock) StageBatteryIfChanged(); }
+        catch (PluginFaultException ex) { StopFaultedPlugin(ex.Message); } // a plugin's save RAM failed: its game stops (EmulatorHost.Plugins.cs)
         _saves.Flush();
     }
 

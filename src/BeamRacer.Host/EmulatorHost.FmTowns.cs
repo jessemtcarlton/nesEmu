@@ -50,6 +50,7 @@ public sealed partial class EmulatorHost
 
     void InstallTowns(string path, string? ephemeralName)
     {
+        lock (EmuLock) SaveBattery(); // the running game's disk changes are staged first: the overlay read below sees them
         var t = new FmTowns();
         ConfigureTowns(t);
         var media = FmTowns.OpenMedia(path);

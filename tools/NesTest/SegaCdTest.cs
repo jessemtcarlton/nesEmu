@@ -214,6 +214,7 @@ static class SegaCdTest
             failed += IsoBoot(dir, verbose);
             failed += Units(verbose);
             failed += OriginalBiosBackupRam(dir, verbose);
+            failed += CheckedBiosNames(dir, verbose);
             failed += SaveLayouts(dir, verbose);
             failed += SegaCdHostTest.Run(dir, verbose);
             failed += BootRoutines(dir, verbose);
@@ -226,6 +227,30 @@ static class SegaCdTest
         return failed == 0 ? 0 : 1;
     }
 
+
+    /// <summary>A file named as a region's original by another tool (us_scd1_9210.bin) beside the disc is used only when its bytes are a
+    /// known Sega CD BIOS. A 128 KB file of zeros under that name is not found, so it cannot stand in for a verified original (its CRC
+    /// would go into save states and netplay as the BIOS id).</summary>
+    static int CheckedBiosNames(string dir, bool verbose)
+    {
+        int failed = 0;
+        void Check(bool ok, string what)
+        {
+            if (!ok) failed++;
+            if (!ok || verbose) Console.WriteLine($"  {(ok ? "ok  " : "FAIL")} {what}");
+        }
+        string folder = Path.Combine(dir, "checked-bios");
+        if (Directory.Exists(folder)) Directory.Delete(folder, true);
+        Directory.CreateDirectory(folder);
+        string disc = Path.Combine(folder, "BRTEST.iso");
+        var zeros = new byte[McdBios.Size];
+        uint zerosCrc = NesCore.RomPatcher.Crc32(zeros);
+        foreach (var name in McdBios.CheckedNames) File.WriteAllBytes(Path.Combine(folder, name), zeros);
+        Check(McdBiosFile.FindFile(disc, MdRegion.Usa) == null && McdBiosFile.FindFile(disc, MdRegion.Europe) == null && McdBiosFile.FindFile(disc, MdRegion.Japan) == null,
+            "a 128 KB file of zeros named as a region's BIOS beside the disc is not found");
+        Check(McdBiosFile.Find(disc, MdRegion.Usa)?.Id != zerosCrc, "the built-in or library BIOS is used instead of that file");
+        return failed;
+    }
 
     /// <summary>With a boot ROM other than the built-in one, a blank backup RAM shows Sega's empty layout to the sub CPU's first
     /// read (what Sega's BIOS writes when it formats); RAM holding anything is left alone. The ROM here is a synthetic stand-in

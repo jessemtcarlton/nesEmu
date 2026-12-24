@@ -67,6 +67,7 @@ static class MediaHostileTest
         BayState();
         Overlays(work);
         OverlayRenameRefused(work);
+        OverlayHeldWhenUnreadable(work);
         ReceivedGame(work);
         ReceivedNetplayGames(work);
         return _fail;
@@ -627,6 +628,31 @@ static class MediaHostileTest
         string? why2 = Refuse(() => refused = MediaOverlay.LoadAll(saveBase2, new MediaSet([second]), (_, _) => throw new UnauthorizedAccessException("access denied (test)")));
         Check(why2 == null && refused is { Count: 1 } && refused[0].Contains("could not be used", StringComparison.Ordinal) && !refused[0].Contains("kept as", StringComparison.Ordinal) && File.Exists(ovl2),
             $"overlay: a rename refused for a permission is reported and the file stays ({why2 ?? string.Join(" | ", refused ?? [])})");
+    }
+
+    /// <summary>An overlay that cannot be read (a file locked by another program) is not damage: it is left as it is, and this session writes
+    /// no overlay for that image, so the original's blocks never replace the saved changes. (The read is a test seam that throws the
+    /// IOException a sharing violation gives.)</summary>
+    static void OverlayHeldWhenUnreadable(string work)
+    {
+        string dir = Path.Combine(work, "ovl-held");
+        Directory.CreateDirectory(dir);
+        string saveBase = Path.Combine(dir, "Game");
+        var img = new MediaImage("Disk", "Disk.d64", new byte[1000]);
+        string ovl = MediaOverlay.PathFor(saveBase, img);
+        byte[] saved = [1, 2, 3, 4];
+        File.WriteAllBytes(ovl, saved);
+        var set = new MediaSet([img]);
+        var problems = MediaOverlay.LoadAll(saveBase, set, read: _ => throw new IOException("the file is locked by another program (test)"));
+        Check(problems.Count == 1 && problems[0].Contains("could not be read", StringComparison.Ordinal) && img.OverlayHeld && !img.Modified,
+            $"overlay: a read that fails is reported and holds the image's overlay ({(problems.Count > 0 ? problems[0] : "none")})");
+        Check(File.Exists(ovl) && File.ReadAllBytes(ovl).AsSpan().SequenceEqual(saved) && !File.Exists(ovl + ".bad"),
+            "overlay: a locked overlay is left as it is, not set aside as damaged");
+        img.Write(300, 7);
+        MediaOverlay.SaveModified(saveBase, set);
+        var writes = MediaOverlay.TakeModified(saveBase, set);
+        Check(writes.Count == 0 && File.ReadAllBytes(ovl).AsSpan().SequenceEqual(saved),
+            $"overlay: a held image writes nothing, so the locked file is not replaced by the original ({writes.Count} writes)");
     }
 
     /// <summary>A game received over netplay (no file here) is loaded as the sent image alone: its set has one image holding the sent
