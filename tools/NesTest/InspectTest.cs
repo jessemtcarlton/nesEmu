@@ -66,6 +66,8 @@ static class InspectTest
         SyntheticPalettes(cgb);
         SoundMute(dmg);
         ZeroAllocationWithoutViewers(dmg);
+        NesSoundMute();
+        NesZeroAllocationWithoutViewers();
 
         Console.WriteLine(_fail == 0 ? "inspecttest: all checks passed" : $"inspecttest: {_fail} check(s) FAILED");
         return _fail == 0 ? 0 : 1;
@@ -408,5 +410,52 @@ static class InspectTest
             Check(same,
                 $"nes {e.Rom}: viewer images match main (pattern tables {pt0p0:X8} {pt1p0:X8} {pt0p4:X8} {pt1p4:X8}, sprites {sprites:X8}, background {background:X8}, palette {palette:X8})");
         }
+    }
+
+    /// <summary>The NES mute: pulse 1 is written over the CPU bus of nestest.nes (which plays no sound of its own), heard, then muted.</summary>
+    static void NesSoundMute()
+    {
+        var nes = new Nes();
+        nes.LoadCartridge(Cartridge.Load(nes, Path.Combine(_root, "testroms", "other", "nestest.nes")));
+        for (int f = 0; f < 30; f++) nes.RunFrame();
+        ISoundInspector snd = nes;
+        var bus = ((IConsoleCore)nes).Memory.First(m => m.Name == "cpu");
+        bus.Write(0x4015, 0x01); bus.Write(0x4000, 0xBF); bus.Write(0x4002, 0xFD); bus.Write(0x4003, 0x00);
+        var buf = new float[4096];
+        double Rms(int frames)
+        {
+            double sum = 0; int n = 0;
+            for (int f = 0; f < frames; f++)
+            {
+                nes.RunFrame();
+                int got = ((IConsoleCore)nes).ReadSamples(buf);
+                for (int i = 0; i < got; i++) { sum += buf[i] * buf[i]; n++; }
+            }
+            return n == 0 ? 0 : Math.Sqrt(sum / n);
+        }
+        Rms(10);
+        double loud = Rms(20);
+        bool playing = snd.SoundChannelLevel(0) > 0 && snd.SoundChannelState(0).StartsWith("on,", StringComparison.Ordinal);
+        byte[] stateOn = nes.SaveState();
+        snd.SetSoundChannelMuted(0, true);
+        byte[] stateMuted = nes.SaveState();
+        Rms(60);
+        double silent = Rms(20);
+        Check(playing && loud > 0.01, $"nes: pulse 1 sounds ({loud:F3} RMS) and its state reads \"on\"");
+        Check(snd.SoundChannelMuted(0) && silent < loud / 100, $"nes: muting pulse 1 silences the host's samples ({silent:E1} RMS against {loud:F3})");
+        Check(stateOn.AsSpan().SequenceEqual(stateMuted), "nes: the mute is not part of the save state");
+        snd.SetSoundChannelMuted(0, false);
+    }
+
+    /// <summary>The NES frame with no viewer open allocates nothing either.</summary>
+    static void NesZeroAllocationWithoutViewers()
+    {
+        var nes = new Nes();
+        nes.LoadCartridge(Cartridge.Load(nes, Path.Combine(_root, "testroms", "other", "nestest.nes")));
+        for (int f = 0; f < 30; f++) nes.RunFrame();
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        for (int f = 0; f < 300; f++) nes.RunFrame();
+        long bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+        Check(bytes == 0, $"nes: 300 frames with no viewer open allocate nothing ({bytes} bytes)");
     }
 }
