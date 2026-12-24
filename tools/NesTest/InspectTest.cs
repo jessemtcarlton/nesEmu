@@ -1,4 +1,5 @@
 using GbCore;
+using NesCore;
 using NesCore.Inspect;
 using NesCore.Systems;
 
@@ -57,6 +58,7 @@ static class InspectTest
         var sceneCgbGb = Scene(sceneCgb, GbModel.Cgb);
         PeekHasNoEffects(sceneDmgGb, "scene (DMG)");
         PeekHasNoEffects(sceneCgbGb, "scene (CGB)");
+        NesViewersMatchMain();
         ScenePictureMatches(sceneDmgGb, "scene (DMG)");
         ScenePictureMatches(sceneCgbGb, "scene (CGB)");
 
@@ -91,58 +93,62 @@ static class InspectTest
         return gb;
     }
 
-    /// <summary>Every memory space and every viewer read, one at a time: the save state and the picture are compared before and
-    /// after each one. (A single toggle that happens an even number of times in a loop would cancel out, so each read is checked alone.)</summary>
-    static void PeekHasNoEffects(GameBoy gb, string name)
+    /// <summary>Every memory space and every viewer read of the core, one at a time: the save state and the picture are compared
+    /// before and after each one. (A toggle that runs an even number of times in a loop would cancel out, so each read is alone.)</summary>
+    static void PeekHasNoEffects(IConsoleCore core, string name)
     {
-        ISpriteInspector s = gb; ITileInspector t = gb; ILayerInspector l = gb; IPaletteInspector p = gb; ISoundInspector c = gb;
         var sink = new byte[0x10000];
         var sprite = new uint[128];
         var sheet = new uint[128 * 192];
-        var map = new uint[256 * 256];
+        var map = new uint[512 * 480];
         var reads = new List<(string What, Action Read)>();
-        foreach (var space in gb.Memory) { var m = space; reads.Add(($"memory {m.Name}", () => m.PeekBlock(0, sink))); }
-        for (int i = 0; i < s.SpriteCount; i++)
-        {
-            int k = i;
-            reads.Add(($"sprite {k}", () => { s.GetSprite(k, out var info); s.RenderSprite(k, sprite.AsSpan(0, info.Width * info.Height)); }));
-        }
-        for (int i = 0; i < t.TileSheetCount; i++)
-            for (int pal = 0; pal < p.PaletteCount; pal++)
+        foreach (var space in core.Memory) { var m = space; reads.Add(($"memory {m.Name}", () => m.PeekBlock(0, sink))); }
+        if (core is ISpriteInspector s)
+            for (int i = 0; i < s.SpriteCount; i++)
             {
-                int sh = i, pa = pal;
-                reads.Add(($"tile sheet {sh} palette {pa}", () => { t.GetTileSheet(sh, out var info); t.RenderTileSheet(sh, pa, sheet.AsSpan(0, info.Columns * 8 * info.Rows * 8)); }));
+                int k = i;
+                reads.Add(($"sprite {k}", () => { s.GetSprite(k, out var info); s.RenderSprite(k, sprite.AsSpan(0, info.Width * info.Height)); }));
             }
-        for (int i = 0; i < l.LayerCount; i++)
-        {
-            int k = i;
-            reads.Add(($"layer {k}", () => { l.GetLayer(k, out _); l.RenderLayer(k, map); }));
-        }
-        for (int i = 0; i < p.PaletteCount; i++)
-            for (int k = 0; k < p.ColorsPerPalette; k++)
+        if (core is ITileInspector t && core is IPaletteInspector pc)
+            for (int i = 0; i < t.TileSheetCount; i++)
+                for (int pal = 0; pal < pc.PaletteCount; pal++)
+                {
+                    int sh = i, pa = pal;
+                    reads.Add(($"tile sheet {sh} palette {pa}", () => { t.GetTileSheet(sh, out var info); t.RenderTileSheet(sh, pa, sheet.AsSpan(0, info.Columns * 8 * info.Rows * 8)); }));
+                }
+        if (core is ILayerInspector l)
+            for (int i = 0; i < l.LayerCount; i++)
             {
-                int pa = i, ci = k;
-                reads.Add(($"palette {pa} entry {ci}", () => { _ = p.PaletteColor(pa, ci); _ = p.PaletteRawValue(pa, ci); }));
+                int k = i;
+                reads.Add(($"layer {k}", () => { l.GetLayer(k, out _); l.RenderLayer(k, map.AsSpan()); }));
             }
-        for (int i = 0; i < c.SoundChannelCount; i++)
-        {
-            int k = i;
-            reads.Add(($"channel {k}", () => { _ = c.SoundChannelName(k); _ = c.SoundChannelState(k); _ = c.SoundChannelLevel(k); _ = c.SoundChannelMuted(k); }));
-        }
+        if (core is IPaletteInspector p)
+            for (int i = 0; i < p.PaletteCount; i++)
+                for (int k = 0; k < p.ColorsPerPalette; k++)
+                {
+                    int pa = i, ci = k;
+                    reads.Add(($"palette {pa} entry {ci}", () => { _ = p.PaletteColor(pa, ci); _ = p.PaletteRawValue(pa, ci); }));
+                }
+        if (core is ISoundInspector c)
+            for (int i = 0; i < c.SoundChannelCount; i++)
+            {
+                int k = i;
+                reads.Add(($"channel {k}", () => { _ = c.SoundChannelName(k); _ = c.SoundChannelState(k); _ = c.SoundChannelLevel(k); _ = c.SoundChannelMuted(k); }));
+            }
 
         int changed = 0;
         string first = "";
         foreach (var (what, read) in reads)
         {
-            byte[] stateBefore = gb.SaveState();
-            var pictureBefore = (uint[])gb.FrameBuffer.Clone();
+            byte[] stateBefore = core.SaveState();
+            var pictureBefore = (uint[])core.FrameBuffer.Clone();
             read();
-            if (!gb.SaveState().AsSpan().SequenceEqual(stateBefore) || !gb.FrameBuffer.AsSpan().SequenceEqual(pictureBefore))
+            if (!core.SaveState().AsSpan().SequenceEqual(stateBefore) || !core.FrameBuffer.AsSpan().SequenceEqual(pictureBefore))
             {
                 if (changed++ == 0) first = what;
             }
         }
-        Check(changed == 0,
+        Check(changed == 0 && reads.Count > 0,
             $"{name}: each of {reads.Count} reads of the memory spaces and viewers leaves the save state and the picture unchanged"
             + (changed == 0 ? "" : $" ({changed} changed their state, first: {first})"));
     }
@@ -324,5 +330,83 @@ static class InspectTest
         for (int f = 0; f < 300; f++) gb.RunFrame();
         long bytes = GC.GetAllocatedBytesForCurrentThread() - before;
         Check(bytes == 0, $"game boy: 300 frames with no viewer open allocate nothing ({bytes} bytes)");
+    }
+
+    /// <summary>FNV-1a over the bytes of each pixel, the same hash the probe on main printed for the reference values.</summary>
+    static uint Hash(ReadOnlySpan<uint> px)
+    {
+        uint h = 2166136261;
+        foreach (uint v in px)
+        {
+            h = (h ^ (v & 0xFF)) * 16777619;
+            h = (h ^ (v >> 8 & 0xFF)) * 16777619;
+            h = (h ^ (v >> 16 & 0xFF)) * 16777619;
+            h = (h ^ (v >> 24)) * 16777619;
+        }
+        return h;
+    }
+
+    /// <summary>The NES viewer images, read through the interfaces, hash the same as the viewers' own code on main (the hashes were
+    /// printed by that code, copied verbatim, after 600 frames of each ROM). The NES must stay exactly as capable.</summary>
+    static void NesViewersMatchMain()
+    {
+        // BladeBuster.nes and Duelito.nes in testroms/other; main's values: pattern tables (palette 0 and 4), sprite layer,
+        // background, palette strip.
+        var expected = new (string Rom, uint Pt0Pal0, uint Pt1Pal0, uint Pt0Pal4, uint Pt1Pal4, uint Sprites, uint Background, uint Palette)[]
+        {
+            ("BladeBuster.nes", 0x90B30A6B, 0x0B181DAB, 0xBDD44D43, 0x7BAD66AB, 0xFF4DC384, 0xEA8EDD15, 0x64278D6A),
+            ("Duelito.nes",     0xEE8D83BD, 0x68DF1DC5, 0x896B7D08, 0x68DF1DC5, 0x327785FD, 0xE3D8D9B1, 0x42CE3D10),
+        };
+        foreach (var e in expected)
+        {
+            var nes = new Nes();
+            nes.LoadCartridge(Cartridge.Load(nes, Path.Combine(_root, "testroms", "other", e.Rom)));
+            for (int f = 0; f < 600; f++) nes.RunFrame();
+            PeekHasNoEffects(nes, "nes " + e.Rom);
+
+            ITileInspector t = nes;
+            ISpriteInspector s = nes;
+            ILayerInspector l = nes;
+            IPaletteInspector p = nes;
+            var pt = new uint[128 * 128];
+            t.RenderTileSheet(0, 0, pt); uint pt0p0 = Hash(pt);
+            t.RenderTileSheet(1, 0, pt); uint pt1p0 = Hash(pt);
+            t.RenderTileSheet(0, 4, pt); uint pt0p4 = Hash(pt);
+            t.RenderTileSheet(1, 4, pt); uint pt1p4 = Hash(pt);
+
+            // sprite layer over the checker, drawn from the last sprite to the first
+            var layer = new uint[256 * 240];
+            for (int y = 0; y < 240; y++)
+                for (int x = 0; x < 256; x++)
+                    layer[y * 256 + x] = ((x >> 3) + (y >> 3) & 1) == 0 ? 0xFF303038u : 0xFF282830u;
+            var sprite = new uint[8 * 16];
+            for (int i = 63; i >= 0; i--)
+            {
+                s.GetSprite(i, out var info);
+                s.RenderSprite(i, sprite.AsSpan(0, info.Width * info.Height));
+                for (int row = 0; row < info.Height; row++)
+                    for (int c = 0; c < info.Width; c++)
+                    {
+                        int px = info.X + c, py = info.Y + row;
+                        uint v = sprite[row * info.Width + c];
+                        if (v != 0 && px >= 0 && px < 256 && py >= 0 && py < 240) layer[py * 256 + px] = v;
+                    }
+            }
+            uint sprites = Hash(layer);
+
+            var map = new uint[512 * 480];
+            l.GetLayer(0, out _);
+            l.RenderLayer(0, map);
+            uint background = Hash(map);
+
+            var strip = new uint[32];
+            for (int i = 0; i < 32; i++) strip[i] = p.PaletteColor(i / 4, i % 4);
+            uint palette = Hash(strip);
+
+            bool same = pt0p0 == e.Pt0Pal0 && pt1p0 == e.Pt1Pal0 && pt0p4 == e.Pt0Pal4 && pt1p4 == e.Pt1Pal4
+                && sprites == e.Sprites && background == e.Background && palette == e.Palette;
+            Check(same,
+                $"nes {e.Rom}: viewer images match main (pattern tables {pt0p0:X8} {pt1p0:X8} {pt0p4:X8} {pt1p4:X8}, sprites {sprites:X8}, background {background:X8}, palette {palette:X8})");
+        }
     }
 }

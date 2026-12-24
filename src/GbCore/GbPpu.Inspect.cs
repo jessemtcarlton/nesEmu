@@ -63,6 +63,8 @@ public sealed partial class GbPpu
         {
             X = Oam[o + 1] - 8,
             Y = Oam[o] - 16,
+            RawX = Oam[o + 1],
+            RawY = Oam[o],
             Width = 8,
             Height = (Lcdc & 4) != 0 ? 16 : 8,
             Tile = Oam[o + 2],

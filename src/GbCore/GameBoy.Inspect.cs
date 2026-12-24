@@ -111,7 +111,11 @@ public sealed partial class GameBoy : ISpriteInspector, ITileInspector, ILayerIn
 
     int ISoundInspector.SoundChannelCount => Channels;
 
-    int ISoundInspector.SoundChannelMaxLevel => 15;
+    int ISoundInspector.SoundChannelMaxLevel(int channel)
+    {
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(channel, Channels);
+        return 15;
+    }
 
     string ISoundInspector.SoundChannelName(int channel)
     {

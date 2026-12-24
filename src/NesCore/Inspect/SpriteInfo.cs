@@ -8,6 +8,10 @@ public struct SpriteInfo
     public int X;
     /// <summary>Top edge on screen.</summary>
     public int Y;
+    /// <summary>The X byte as the entry stores it (the Game Boy stores X + 8; the NES stores X).</summary>
+    public int RawX;
+    /// <summary>The Y byte as the entry stores it (the Game Boy stores Y + 16; the NES stores its top line minus one).</summary>
+    public int RawY;
     /// <summary>Image width in pixels.</summary>
     public int Width;
     /// <summary>Image height in pixels (8 or 16 on the Game Boy).</summary>
