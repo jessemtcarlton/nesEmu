@@ -1003,11 +1003,9 @@ static class CbmTest
         // READY.: not a utility at work, and not ok
         // the start code sets the machine up as the KERNAL's reset would and starts BASIC (JMP (A000h)); a utility would also move the
         // LOAD vector (0330h), as a fast loader does
-        // memsiz0: the cartridge leaves the top of BASIC's memory at 0000h (below the start of BASIC's text); blank: the display is
-        // turned off before BASIC starts, so its READY. is in screen RAM only
-        byte[] Toolkit(bool hook, bool memsiz0 = false, bool blank = false, byte[]? write = null) => Autostart8K([0x20, 0x84, 0xFF, 0x20, 0x87, 0xFF, 0x20, 0x8A, 0xFF, 0x20, 0x81, 0xFF,
+        // blank: the display is turned off before BASIC starts, so its READY. is in screen RAM only; write: bytes placed before the start
+        byte[] Toolkit(bool hook, bool blank = false, byte[]? write = null) => Autostart8K([0x20, 0x84, 0xFF, 0x20, 0x87, 0xFF, 0x20, 0x8A, 0xFF, 0x20, 0x81, 0xFF,
             .. hook ? new byte[] { 0xA9, 0x34, 0x8D, 0x30, 0x03 } : [0xEA, 0xEA, 0xEA, 0xEA, 0xEA],
-            .. memsiz0 ? new byte[] { 0xA9, 0x00, 0x85, 0x37, 0x85, 0x38 } : [],
             .. blank ? new byte[] { 0xA9, 0x0B, 0x8D, 0x11, 0xD0 } : [], .. write ?? [], 0x58, 0x6C, 0x00, 0xA0]);
         var r = Judge(CbmKind.C64, Crt(3, Toolkit(false), "FINAL CARTRIDGE III"), "fc3.crt", "Final Cartridge III, The (Test) (Program).crt", 20);
         Check(r.Status == "unsupported" && CompatJson.Map(r.Status) != "ok", $"compat: a Final Cartridge III left on the bare READY. is unsupported, not ok ({r.Status}: {r.Detail})");
@@ -1021,7 +1019,11 @@ static class CbmTest
         r = Judge(CbmKind.C64, Crt(1, Toolkit(true), "ACTION REPLAY"), "ar1.crt", "Action Replay Pro v5.0 (Test).crt", 20);
         Check(r.Status == "unsupported", $"compat: a type-1 cartridge (not emulated) that moved a vector is unsupported, not a utility ({r.Status}: {r.Detail})");
         // a loader (type 10, emulated) that sets MEMSIZ to 0000h, below the start of BASIC's text: a change the judgement does not count
-        r = Judge(CbmKind.C64, Crt(10, Toolkit(false, memsiz0: true), "FASTLOAD"), "fl10.crt", "Test Fast Loader (Program).crt", 20);
+        // a loader that starts BASIC in parts (E453h, E3BFh, E422h, the parts States and Capitals calls), sets MEMSIZ to 0000h and goes to
+        // BASIC's main loop (E39Dh): the cold start would set MEMSIZ again, so the 0000h is the cartridge's
+        byte[] memsiz0 = Autostart8K([0x20, 0x84, 0xFF, 0x20, 0x87, 0xFF, 0x20, 0x8A, 0xFF, 0x20, 0x81, 0xFF, 0x20, 0x53, 0xE4, 0x20, 0xBF, 0xE3, 0x20, 0x22, 0xE4,
+            0xA9, 0x00, 0x85, 0x37, 0x85, 0x38, 0x4C, 0x9D, 0xE3]);
+        r = Judge(CbmKind.C64, Crt(10, memsiz0, "FASTLOAD"), "fl10.crt", "Test Fast Loader (Program).crt", 20);
         Check(r.Status == "basic-ready", $"compat: a utility that leaves MEMSIZ at 0000h (below BASIC's text) is basic-ready, not a utility ({r.Status}: {r.Detail})");
         // a utility whose READY. is on a blanked display: the picture is judged first, so it is blank, not a utility
         r = Judge(CbmKind.C64, Crt(10, Toolkit(true, blank: true), "FASTLOAD"), "fl10b.crt", "Test Fast Loader (Program).crt", 20);
