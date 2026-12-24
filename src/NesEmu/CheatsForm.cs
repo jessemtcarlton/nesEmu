@@ -9,6 +9,9 @@ public sealed class CheatsForm : Form
     readonly ListView _list = new() { View = View.Details, CheckBoxes = true, FullRowSelect = true, MultiSelect = false, Dock = DockStyle.Fill, HideSelection = false };
     readonly TextBox _code = new() { Width = 150, PlaceholderText = "SXIOPO / 8123:AD / 0075=09" };
     readonly TextBox _desc = new() { Width = 200, PlaceholderText = "Description (optional)" };
+    /// <summary>The tip of the code box (selftest: the dialog's tooltips are there).</summary>
+    internal string? CodeTip => _tips.GetToolTip(_code);
+    readonly ToolTip _tips = new() { InitialDelay = 400, AutoPopDelay = 15000 }; // the dialog's one tooltip
     readonly Label _error = new() { AutoSize = true, ForeColor = Theme.Amber, Text = "" };
     bool _loading;
 
@@ -47,6 +50,15 @@ public sealed class CheatsForm : Form
         _desc.KeyDown += (_, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; AddCheat(); } };
 
         var row = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, Padding = new Padding(6) };
+        // one tooltip for the dialog, disposed with it
+        Disposed += (_, _) => _tips.Dispose();
+        _tips.SetToolTip(_code, "Game Genie (6 or 8 letters); ROM AAAA:VV or AAAA?CC:VV at $8000-$FFFF; RAM AAAA=VV at $0000-$1FFF or $6000-$7FFF.");
+        _tips.SetToolTip(_desc, "An optional name for the code.");
+        _tips.SetToolTip(add, "Add the code to the list for this game.");
+        _tips.SetToolTip(remove, "Remove the selected code from the list.");
+        _tips.SetToolTip(import, "Add the codes from a RetroArch .cht file.");
+        _tips.SetToolTip(paste, "Paste a list of codes, one per line.");
+        _tips.SetToolTip(browse, "Open the cheat database to add codes.");
         row.Controls.AddRange(new Control[] { new Label { Text = "Code", AutoSize = true, Margin = new Padding(0, 6, 0, 0) }, _code, _desc, add, remove });
         // Close on its own row at the right, away from Remove
         var closeRow = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(6, 0, 6, 6) };
@@ -66,7 +78,7 @@ public sealed class CheatsForm : Form
         _list.KeyDown += (_, e) => { if (e.KeyCode == Keys.Delete) RemoveSelected(); };
         Refill();
 
-        if (!host.IsLoaded) { _code.Enabled = _desc.Enabled = add.Enabled = remove.Enabled = import.Enabled = paste.Enabled = browse.Enabled = false; _error.Text = "Load a ROM first."; }
+        if (!host.IsLoaded) { _code.Enabled = _desc.Enabled = add.Enabled = remove.Enabled = import.Enabled = paste.Enabled = browse.Enabled = false; _error.Text = "Open a game first."; }
         Theme.Apply(this);
         this.AutoScale96();
     }
@@ -153,7 +165,7 @@ public sealed class CheatsForm : Form
 public sealed class CheatPasteForm : Form
 {
     readonly TextBox _text = new() { Multiline = true, ScrollBars = ScrollBars.Both, AcceptsReturn = true, AcceptsTab = true, WordWrap = false, Dock = DockStyle.Fill, Font = new Font(FontFamily.GenericMonospace, 9f) };
-    readonly Label _info = new() { AutoSize = true, Margin = new Padding(0, 6, 12, 0), Text = "Paste codes: one per line, description before or after (Game Genie, AAAA:VV, AAAA=VV, PAR 00AAAAVV)." };
+    readonly Label _info = new() { AutoSize = true, Margin = new Padding(0, 6, 12, 0), Text = "Paste codes: one per line, description before or after (Game Genie, AAAA:VV, AAAA?CC:VV, AAAA=VV, PAR 00AAAAVV)." };
     public CheatImportResult? Result { get; private set; }
 
     public CheatPasteForm()

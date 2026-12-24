@@ -129,6 +129,15 @@ sealed class NtscAdjustForm : Form
         reset.Click += (_, _) => { _hue.Value = 0; _sat.Value = 100; _bri.Value = 0; _con.Value = 100; _gam.Value = 100; };
         var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, Location = new Point(240, 318) };
         var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, Location = new Point(325, 318) };
+        // one tooltip for the dialog, disposed with it
+        var tips = new ToolTip { InitialDelay = 400, AutoPopDelay = 15000 };
+        Disposed += (_, _) => tips.Dispose();
+        tips.SetToolTip(_hue, "Turns every colour around the colour wheel, in degrees.");
+        tips.SetToolTip(_sat, "How vivid the colours are.");
+        tips.SetToolTip(_bri, "The overall brightness.");
+        tips.SetToolTip(_con, "The difference between light and dark.");
+        tips.SetToolTip(_gam, "Mid-tone brightness.");
+        tips.SetToolTip(reset, "Set every slider back to its default.");
         Controls.AddRange(new Control[] { reset, ok, cancel });
         AcceptButton = ok; CancelButton = cancel;
         ok.Click += (_, _) => { _s.NtscHue = Cur.Hue; _s.NtscSaturation = Cur.Saturation; _s.NtscBrightness = Cur.Brightness; _s.NtscContrast = Cur.Contrast; _s.NtscGamma = Cur.Gamma; };

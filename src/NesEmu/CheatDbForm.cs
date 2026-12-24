@@ -10,7 +10,7 @@ public sealed class CheatDbForm : Form
 {
     readonly TextBox _search = new() { Dock = DockStyle.Top, PlaceholderText = "Search all games…" };
     readonly ListBox _games = new() { Dock = DockStyle.Fill, IntegralHeight = false, HorizontalScrollbar = true };
-    readonly ListView _cheats = new() { View = View.Details, CheckBoxes = true, FullRowSelect = true, Dock = DockStyle.Fill, HideSelection = false };
+    readonly ListView _cheats = new() { View = View.Details, CheckBoxes = true, FullRowSelect = true, Dock = DockStyle.Fill, HideSelection = false, ShowItemToolTips = true };
     readonly Label _status = new() { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true };
     readonly List<CheatDatabase.MatchResult> _matches;
     bool _filling;

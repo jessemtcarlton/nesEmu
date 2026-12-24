@@ -197,6 +197,9 @@ static partial class Program
                 top.HideDropDown();
             }
             Check(reasonedFound >= 4, $"the reasoned items are in the menus: {reasonedFound} found");
+            // a sample of the dialogs' controls has a tooltip: the dialogs are built, never shown
+            using (var dd = new DisplayDialog(new NesCore.Display.DisplayOptions(), _ => { })) Check(!string.IsNullOrEmpty(dd.AspectTip), "the Display settings aspect ratio has a tooltip");
+            using (var cf = new CheatsForm(form.Host)) Check(!string.IsNullOrEmpty(cf.CodeTip), "the cheats code box has a tooltip");
             // hardcore mode turns off the items it lists: disabled, with the reason in their labels, while it is on; the enabled
             // state and labels they had come back when it is off (the menu's own rules are not changed by it)
             var before = form.HardcoreMarks().Select(m => (m.Item, m.Enabled, m.Text)).ToList();

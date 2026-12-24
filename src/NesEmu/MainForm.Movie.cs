@@ -201,12 +201,24 @@ public sealed partial class MainForm
         var turnAway = new Button { Left = 12, Top = y + 52, Width = 200, Text = "Turn away waiting players", Visible = host, Enabled = false };
         NetplaySession? lobby = null;
         turnAway.Click += (_, _) => lobby?.TurnAwayWaiting();
+        // one tooltip for the dialog, disposed with it
+        var tips = new ToolTip { InitialDelay = 400, AutoPopDelay = 15000 };
+        f.Disposed += (_, _) => tips.Dispose();
+        tips.SetToolTip(addr, "The host's IP address, optionally with a port (host:port).");
+        tips.SetToolTip(port, "The port players connect to (default 7845).");
+        tips.SetToolTip(players, "3 or more need a game that supports a Four Score or multitap.");
+        tips.SetToolTip(mode, "Rollback hides lag by re-running frames; delay-based waits for every player's input.");
+        tips.SetToolTip(delay, "Frames of delay before your input counts. Auto picks it from the ping.");
+        tips.SetToolTip(speed, "Every player runs at this speed (50-300%); below 100% is off in hardcore mode.");
+        tips.SetToolTip(share, "Offer the game to players who lack it; you confirm each time that you may share it.");
+        tips.SetToolTip(turnAway, "Free the places of players who joined but are not ready.");
+        tips.SetToolTip(go, host ? "Start the session and wait for players." : "Connect to the host.");
         f.Controls.AddRange(new Control[] { info, addr, addrLbl, port, portLbl, players, playersLbl, mode, modeLbl, delay, delayLbl, speed, speedLbl, share, status, go, cancel, turnAway });
         f.AcceptButton = go; f.CancelButton = cancel;
         Theme.Apply(f);
         f.AutoScale96();
         info.Text = host
-            ? "Your IP addresses (LAN): " + (NetplayAddress.LocalAddresses() is { Count: > 0 } l ? string.Join(", ", l) : "unknown") + "\nFor internet play forward the UDP port on your router and give your public IP to the other players. Everybody needs the same ROM file. You are player 1."
+            ? "Your IP addresses (LAN): " + (NetplayAddress.LocalAddresses() is { Count: > 0 } l ? string.Join(", ", l) : "unknown") + "\nFor internet play forward the UDP port on your router and give your public IP to the other players. Players need the same game (any dump); with sending on, you can offer it to them. You are player 1."
             : "Enter the host's IP address (optionally host:port). The host's game is looked for in your library and recent files (any dump of it: header or zip do not matter) and loaded; a patch the host plays with is sent to you. Your controller 1 becomes the player number the host gives you (2-4).";
         CancellationTokenSource? cts = null;
         bool busy = false;

@@ -183,12 +183,13 @@ public sealed partial class MainForm
             grid.Controls.Add(new Label { Text = keys[i].Item1, AutoSize = true, Anchor = AnchorStyles.Left });
             var b = new Button { Anchor = AnchorStyles.Left | AnchorStyles.Right };
             ShowBind(b, picked[i]);
-            b.Click += (_, _) => { b.Text = "Press a key or mouse button… (Esc: none)"; b.Tag = "wait"; };
+            b.Click += (_, _) => { b.Text = "Press a key or mouse button… (Esc cancels, Backspace clears)"; b.Tag = "wait"; };
             b.KeyDown += (_, e) =>
             {
                 if (b.Tag is not "wait") return;
                 e.Handled = e.SuppressKeyPress = true;
-                picked[row] = e.KeyCode == Keys.Escape ? default : Bind.Key((int)e.KeyCode);
+                // Esc cancels (the binding stays), Backspace clears, as in Controllers
+                if (e.KeyCode != Keys.Escape) picked[row] = e.KeyCode == Keys.Back ? default : Bind.Key((int)e.KeyCode);
                 ShowBind(b, picked[row]); b.Tag = null;
             };
             b.PreviewKeyDown += (_, e) => { if (b.Tag is "wait") e.IsInputKey = true; };
@@ -217,6 +218,16 @@ public sealed partial class MainForm
         var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, Width = 90 };
         var bar = new FlowLayoutPanel { Dock = DockStyle.Bottom, FlowDirection = FlowDirection.RightToLeft, Height = 44, Padding = new Padding(8) };
         bar.Controls.Add(cancel); bar.Controls.Add(ok);
+        // one tooltip for the dialog, disposed with it
+        var tips = new ToolTip { InitialDelay = 400, AutoPopDelay = 15000 };
+        f.Disposed += (_, _) => tips.Dispose();
+        var binds = grid.Controls.OfType<Button>().ToArray();
+        for (int i = 0; i < binds.Length; i++)
+            tips.SetToolTip(binds[i], i == 4 ? "The mouse tilts only while this button is held, not the left button. Esc cancels, Backspace clears."
+                : "Click, then press a key or button. Esc cancels, Backspace clears.");
+        tips.SetToolTip(stick, "The stick that tilts the cartridge; None: keys and the mouse only.");
+        tips.SetToolTip(maxG, "How strong a full key press or stick push tilts (0.1-2.0 g).");
+        tips.SetToolTip(px, "How far the mouse moves for a full tilt (20-2000 px).");
         f.Controls.Add(grid);
         f.Controls.Add(bar);
         f.AcceptButton = ok; f.CancelButton = cancel;
