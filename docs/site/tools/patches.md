@@ -29,7 +29,7 @@ BPS or UPS when the patch author offers them, and check which ROM revision (and,
 
 When a game loads, the first of these that exists is used:
 
-1. **A patch you chose**: File > Patch > Apply patch..., dropping a patch file on the window, the library's Apply patch...,
+1. **A patch you chose**: File > Patch > Apply patch…, dropping a patch file on the window, the library's Apply patch…,
    or (Android) Menu > Game > Patch (IPS / UPS / BPS) > Apply patch…. If it does not fit the ROM, loading stops with the error.
 2. **A patch inside the zip**: a zip holding the ROM and an `.ips`, `.ups` or `.bps` file. The first patch entry in the zip is
    used.
@@ -55,7 +55,7 @@ it asks first ("... restarts the game. Unsaved progress is lost (battery saves a
 
 Desktop File > Patch menu:
 
-- **Apply patch...** (no game loaded: **Open ROM with patch...**, which asks for the ROM, then the patch),
+- **Apply patch…** (no game loaded: **Open ROM with patch…**, which asks for the ROM, then the patch),
 - **Remove patch (<file>)**,
 - **Remembered patches of this ROM:** one entry per patched game, to switch between them ("(patch missing)" when the file is
   gone),
@@ -87,7 +87,7 @@ Netplay uses the same steps to rebuild the host's patched image on the joiner's 
    `MyGame.bps`.
 2. Open `MyGame.nes`. The status bar shows "Patched with MyGame.bps".
 3. Rename the patch to something else and open the ROM again: it runs unpatched.
-4. Instead, use File > Patch > Apply patch... and choose the patch: the game restarts as a patched game with its own saves and
+4. Instead, use File > Patch > Apply patch… and choose the patch: the game restarts as a patched game with its own saves and
    appears in the library and recent files under its own name.
 5. File > Patch > Remove patch (MyGame.bps) goes back to the plain ROM.
 

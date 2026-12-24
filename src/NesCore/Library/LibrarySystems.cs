@@ -1,3 +1,4 @@
+using NesCore.Firmware;
 using NesCore.Systems;
 
 namespace NesCore.Library;
@@ -19,6 +20,28 @@ public readonly record struct SystemChip(ConsoleSystem? System, string Name, int
 /// </summary>
 public static class LibrarySystems
 {
+    /// <summary>
+    /// The folder (category) views worth a button next to Favourites / Recent / All, with their game counts, in the given order. A
+    /// library kept one folder per system (a No-Intro or Redump tree) would otherwise show every system twice, once in the system
+    /// filter and once as a folder. So with a system chosen, its folders show only when it has more than one (the Famicom Disk
+    /// System's FDS and QD sets, a hacks folder); with all systems shown, folders show only when one of them mixes systems (a
+    /// flat "Games" folder), since then the system filter does not say what the folders do. Counts are of the games shown.
+    /// </summary>
+    public static List<(string Category, int Games)> FolderViews(IEnumerable<(ConsoleSystem System, string Category)> games,
+        IEnumerable<string> order, ConsoleSystem? shown)
+    {
+        ArgumentNullException.ThrowIfNull(games);
+        ArgumentNullException.ThrowIfNull(order);
+        var all = games.ToList();
+        var systemsOf = all.GroupBy(g => g.Category).ToDictionary(g => g.Key, g => g.Select(x => x.System).Distinct().Count());
+        var inView = shown is { } s ? all.Where(g => g.System == s).ToList() : all;
+        var counts = inView.GroupBy(g => g.Category).ToDictionary(g => g.Key, g => g.Count());
+        bool show = shown != null ? counts.Count > 1 : systemsOf.Values.Any(n => n > 1);
+        if (!show) return new();
+        var names = order.Concat(counts.Keys).Distinct().Where(counts.ContainsKey);
+        return names.Select(c => (c, counts[c])).ToList();
+    }
+
     /// <summary>The tiles for the systems of a library's entries (firmware files left out).</summary>
     public static List<SystemTile> Tiles(IEnumerable<SystemEntry> entries)
     {
@@ -37,6 +60,35 @@ public static class LibrarySystems
             if (counts.Remove(e.System, out int n)) tiles.Add(new SystemTile(e.System, e.Name, n));
         foreach (var (s, n) in counts.OrderBy(kv => (int)kv.Key)) tiles.Add(new SystemTile(s, ConsoleSystems.Name(s), n)); // not in the registry (the PC Engine CD)
         return tiles;
+    }
+
+    /// <summary>
+    /// The tiles plus a tile with 0 games for each system whose BIOS / firmware the library holds but none of its games, in its
+    /// place: the system's BIOS / firmware section is reached by choosing it (it is hidden only for a system without firmware found).
+    /// </summary>
+    public static List<SystemTile> WithFirmware(IReadOnlyList<SystemTile> tiles, IEnumerable<ConsoleSystem> firmwareSystems)
+    {
+        ArgumentNullException.ThrowIfNull(tiles);
+        ArgumentNullException.ThrowIfNull(firmwareSystems);
+        var list = tiles.ToList();
+        bool added = false;
+        foreach (var s in firmwareSystems)
+            if (list.TrueForAll(t => t.System != s)) { list.Add(new SystemTile(s, NameOf(s), 0)); added = true; }
+        return added ? list.OrderBy(t => Rank(t.System)).ToList() : list;
+    }
+
+    /// <summary>The systems with some of their BIOS / firmware in the library (what <see cref="WithFirmware"/> adds tiles for).</summary>
+    public static List<ConsoleSystem> FirmwareSystems(FirmwareIndex index)
+    {
+        ArgumentNullException.ThrowIfNull(index);
+        return FirmwareCatalog.Platforms.SelectMany(p => p.Systems).Distinct().Where(s => FirmwareReport.Summary(s, index) != null).ToList();
+    }
+
+    /// <summary>A system's name as its tile shows it: the registry's, else its own.</summary>
+    static string NameOf(ConsoleSystem s)
+    {
+        foreach (var e in Platforms.All) if (e.System == s) return e.Name;
+        return ConsoleSystems.Name(s);
     }
 
     /// <summary>The system row: All systems first (with every game), then the tiles' systems in their order. A chosen system
@@ -63,10 +115,11 @@ public static class LibrarySystems
         return 1000 + (int)s;
     }
 
-    /// <summary>Where Close game takes the user: the Systems view when the library holds games of more than one system.</summary>
+    /// <summary>Where Close game takes the user: the Systems view when the library holds games of more than one system (a
+    /// firmware-only tile is no system's games).</summary>
     public static bool OpenSystemsAfterClose(IReadOnlyCollection<SystemTile> tiles)
     {
         ArgumentNullException.ThrowIfNull(tiles);
-        return tiles.Count > 1;
+        return tiles.Count(t => t.Games > 0) > 1;
     }
 }

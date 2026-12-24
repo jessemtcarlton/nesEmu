@@ -43,7 +43,7 @@ public sealed class PatternViewerForm : ViewerForm
         Add(new Label { Text = "Pattern table $1000", AutoSize = true }, 280, 4);
         Add(_pt1, 280, 30);
 
-        Add(new Label { Text = "Palette:", AutoSize = true }, 560, 8);
+        Add(new Label { Text = "Palette", AutoSize = true }, 560, 8);
         for (int i = 0; i < 8; i++) _palCombo.Items.Add(i < 4 ? $"Background {i}" : $"Sprite {i - 4}");
         _palCombo.SelectedIndex = 0;
         Add(_palCombo, 650, 4);

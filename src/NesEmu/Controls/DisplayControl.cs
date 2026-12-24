@@ -130,7 +130,7 @@ public sealed unsafe partial class DisplayControl : Control
         if (!_host.IsLoaded)
         {
             using var f = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-            g.DrawString(Message.Length > 0 ? Message : "No ROM loaded.\nUse File > Open ROM... or drag a game file (.nes, .gb, .gbc, .sfc, .gba, .zip) here.",
+            g.DrawString(Message.Length > 0 ? Message : "No ROM loaded.\nUse File > Open ROM… or drag a game file (.nes, .gb, .gbc, .sfc, .gba, .zip) here.",
                 ViewFont(), Brushes.Gainsboro, ClientRectangle, f);
             return;
         }

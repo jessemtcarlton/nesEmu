@@ -8,7 +8,7 @@ namespace NesEmu;
 /// <summary>
 /// Game library browser (File > Library..., Ctrl+Shift+O): the configured folder's index.csv (or a scan of it), with instant search,
 /// system / category / region / mapper filters, favourites and play history, and a screenshot preview. Keyboard: type to search, Up/Down
-/// move the selection while typing, Enter plays, Ctrl+D favourite, Ctrl+1..9 views, Esc clears the search / closes. The Systems view
+/// move the selection while typing, Enter plays, Ctrl+D favourite, Ctrl+1 the Systems view, Ctrl+2..9 views, Esc clears the search / closes. The Systems view
 /// (LibraryForm.Systems.cs) shows a tile per system.
 /// </summary>
 public sealed partial class LibraryForm : Form
@@ -17,10 +17,11 @@ public sealed partial class LibraryForm : Form
     readonly Settings _settings;
     LibrarySettings L => _settings.Library;
 
-    readonly TextBox _search = new() { PlaceholderText = "Search titles  (Ctrl+F)", Width = 340, Font = new Font("Segoe UI", 11f), Margin = new Padding(0, 0, 10, 0) };
-    readonly ComboBox _system = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 130, Margin = new Padding(0, 4, 8, 0) };
-    readonly ComboBox _region = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 120, Margin = new Padding(0, 4, 8, 0) };
-    readonly ComboBox _mapper = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 170, Margin = new Padding(0, 4, 8, 0) };
+    // one row: search, the System button (its tiles are the only system filter: LibraryForm.Systems.cs), region, and mapper for
+    // NES games
+    readonly TextBox _search = new() { PlaceholderText = "Search titles  (Ctrl+F)", Width = 340, Margin = new Padding(0, 0, 8, 0) };
+    readonly ComboBox _region = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 120, Margin = new Padding(0, 0, 8, 0) };
+    readonly ComboBox _mapper = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 170, Margin = new Padding(0, 0, 8, 0) };
     readonly ToolStrip _views = new() { GripStyle = ToolStripGripStyle.Hidden, Padding = new Padding(6, 2, 6, 2), RenderMode = ToolStripRenderMode.System, Dock = DockStyle.Top, LayoutStyle = ToolStripLayoutStyle.Flow, AutoSize = true };
     readonly ListView _list = new()
     {
@@ -43,25 +44,6 @@ public sealed partial class LibraryForm : Form
     };
     static readonly string[] Headers = { "★", "Title", "Version / tags", "System", "Category", "Region", "✓", "Mapper", "Last played" };
     static readonly LibrarySort?[] HeaderSort = { null, LibrarySort.Title, LibrarySort.Title, null, null, LibrarySort.Region, null, LibrarySort.Mapper, LibrarySort.LastPlayed };
-    /// <summary>The system filter's choices: all, then each console (ConsoleSystem values), then the plugin platforms (by their
-    /// values this run: L.System of a plugin platform is not kept across a change of plugins, it falls back to "All systems").</summary>
-    static readonly (int Value, string Label)[] BuiltInChoices =
-    {
-        (-1, "All systems"), ((int)ConsoleSystem.Nes, "NES"), ((int)ConsoleSystem.GameBoy, "Game Boy"), ((int)ConsoleSystem.GameBoyColor, "Game Boy Color"),
-        ((int)ConsoleSystem.SuperNes, "Super NES"), ((int)ConsoleSystem.GameBoyAdvance, "Game Boy Advance"),
-        ((int)ConsoleSystem.Sg1000, "SG-1000"), ((int)ConsoleSystem.MasterSystem, "Master System"), ((int)ConsoleSystem.GameGear, "Game Gear"),
-        ((int)ConsoleSystem.VirtualBoy, "Virtual Boy"), ((int)ConsoleSystem.PokemonMini, "Pokémon Mini"),
-        ((int)ConsoleSystem.GameAndWatch, "Game & Watch"),
-        ((int)ConsoleSystem.MegaDrive, "Mega Drive / Genesis"),
-        ((int)ConsoleSystem.Sega32X, "32X"),
-        ((int)ConsoleSystem.SegaCd, "Sega CD / Mega-CD"),
-        ((int)ConsoleSystem.PcEngine, "PC Engine / TurboGrafx-16"),
-        ((int)ConsoleSystem.SuperGrafx, "SuperGrafx"),
-        ((int)ConsoleSystem.Vic20, "VIC-20"), ((int)ConsoleSystem.Commodore64, "Commodore 64"),
-        ((int)ConsoleSystem.Msx, "MSX"), ((int)ConsoleSystem.Msx2, "MSX2"), ((int)ConsoleSystem.FmTowns, "FM Towns"), ((int)ConsoleSystem.Atari8Bit, "Atari 8-bit"),
-        ((int)ConsoleSystem.Music, "Music (rips and playlists)"),
-    };
-    static readonly (int Value, string Label)[] SystemChoices = [.. BuiltInChoices, .. Platforms.Plugins.Select(p => ((int)p.System, p.Name))];
 
     RomIndex? _index;
     List<RomEntry> _rows = new();
@@ -135,7 +117,7 @@ public sealed partial class LibraryForm : Form
         Controls.Add(_views);
         var bar = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Padding = new Padding(8, 7, 8, 4), WrapContents = false };
         bar.Controls.Add(_search);
-        bar.Controls.Add(_system);
+        bar.Controls.Add(_systemBtn);
         bar.Controls.Add(_region);
         bar.Controls.Add(_mapper);
         Controls.Add(bar);
@@ -147,9 +129,7 @@ public sealed partial class LibraryForm : Form
         Controls.Add(strip);
         BuildFolderMenu();
 
-        foreach (var (_, label) in SystemChoices) _system.Items.Add(label);
-        _system.SelectedIndex = Math.Max(0, Array.FindIndex(SystemChoices, c => c.Value == L.System));
-        _system.SelectedIndexChanged += (_, _) => { if (!_syncing) { L.System = SystemChoices[Math.Max(0, _system.SelectedIndex)].Value; Refilter(); } };
+        MakeSystemButton(); // LibraryForm.Systems.cs
         foreach (var r in RegionChoices) _region.Items.Add(RomIndex.RegionLabel(r));
         _region.SelectedIndex = Math.Max(0, Array.IndexOf(RegionChoices, (RegionGroup)L.Region));
         _region.SelectedIndexChanged += (_, _) => { if (!_syncing) { L.Region = (int)RegionChoices[Math.Max(0, _region.SelectedIndex)]; Refilter(); } };
@@ -176,13 +156,20 @@ public sealed partial class LibraryForm : Form
 
     // fixed columns scale with the DPI; the title column takes the rest
     static readonly int[] ColWidths = { 26, 0, 170, 100, 110, 70, 28, 112, 118 };
+    /// <summary>The Mapper column: shown with the mapper filter only (NES games).</summary>
+    const int MapperColumn = 7;
+
+    /// <summary>The Category column: shown with the folder buttons only.</summary>
+    const int CategoryColumn = 4;
+    static string Favourites(int n) => n == 1 ? "1 favourite" : n + " favourites";
+
     void SizeColumns()
     {
         if (!_list.IsHandleCreated) return;
         float k = _list.DeviceDpi / 96f;
         int rest = _list.ClientSize.Width - SystemInformation.VerticalScrollBarWidth;
         for (int i = 0; i < ColWidths.Length; i++)
-            if (i != 1) { int w = (int)(ColWidths[i] * k); if (_list.Columns[i].Width != w) _list.Columns[i].Width = w; rest -= w; }
+            if (i != 1) { int w = (i == MapperColumn && !MapperShown) || (i == CategoryColumn && !CategoryShown) ? 0 : (int)(ColWidths[i] * k); if (_list.Columns[i].Width != w) _list.Columns[i].Width = w; rest -= w; }
         int tw = Math.Max((int)(200 * k), rest);
         if (_list.Columns[1].Width != tw) _list.Columns[1].Width = tw;
     }
@@ -429,27 +416,44 @@ public sealed partial class LibraryForm : Form
         AddSystemsButton(all); // LibraryForm.Systems.cs
         var cats = _index?.Categories ?? new List<string>();
         foreach (var c in _patched.Select(e => e.Category).Distinct()) if (!cats.Contains(c)) cats.Add(c);
-        var counts = all.GroupBy(e => e.Category).ToDictionary(g => g.Key, g => g.Count());
-        var ids = SpecialViews.Select(v => v.id).Concat(cats).ToList();
-        if (!ids.Contains(L.View)) L.View = cats.Contains("Games") ? "Games" : "*all";
+        // folder buttons only where they say more than the system filter (a one-folder-per-system tree would list every system twice)
+        var shown = ShownSystem >= 0 ? (ConsoleSystem?)ShownSystem : null;
+        var folders = LibrarySystems.FolderViews(all.Select(e => (e.System, e.Category)), cats, shown);
+        _folderIds = folders.Select(f => f.Category).ToList();
+        int inView = shown is { } s ? all.Count(e => e.System == s) : all.Count;
+        var ids = SpecialViews.Select(v => v.id).Concat(_folderIds).ToList();
         int n = 1; // Ctrl+1 is the Systems view
         foreach (var id in ids)
         {
             string label = SpecialViews.FirstOrDefault(v => v.id == id).label ?? RomIndex.CategoryLabel(id);
-            if (id == "*all" && all.Count > 0) label += "  " + all.Count;
-            else if (counts.TryGetValue(id, out var c)) label += "  " + c;
-            var b = new ToolStripButton(label) { Tag = id, Checked = id == L.View, Padding = new Padding(4, 1, 4, 1), ToolTipText = ++n <= 9 ? "Ctrl+" + n : null };
+            if (id == "*all" && inView > 0) label += "  " + inView;
+            else if (folders.FirstOrDefault(f => f.Category == id) is { Games: > 0 } f) label += "  " + f.Games;
+            var b = new ToolStripButton(label) { Tag = id, Checked = id == ShownView, Padding = new Padding(4, 1, 4, 1), ToolTipText = ++n <= 9 ? "Ctrl+" + n : null };
             b.Click += (_, _) => SelectView((string)b.Tag!);
             _views.Items.Add(b);
-            if (id == "*all") _views.Items.Add(new ToolStripSeparator());
+            if (id == "*all" && _folderIds.Count > 0) _views.Items.Add(new ToolStripSeparator());
         }
+        SizeColumns(); // the Category column shows with the folder buttons
     }
+
+    List<string> _folderIds = new();
+
+    /// <summary>The view shown: the remembered one while it has a button, else All (a folder view of another system is kept, not
+    /// forgotten: choosing that system again brings it back).</summary>
+    string ShownView => L.View.StartsWith('*') || _folderIds.Contains(L.View) ? L.View : "*all";
+
+    /// <summary>Whether the Category column says anything: only with the folder buttons (each folder is a system set otherwise).</summary>
+    internal bool CategoryShown => _folderIds.Count > 0;
+
+    /// <summary>The folder buttons now in the view row (selftest).</summary>
+    internal IReadOnlyList<string> FolderViewIds => _folderIds;
 
     /// <summary>Selects a view: a category name or "*all" / "*fav" / "*recent".</summary>
     public void SelectView(string id)
     {
         if (id == SystemsViewId) { ShowSystems(); return; } // LibraryForm.Systems.cs
         L.View = id;
+        HideSystems(); // a view (Ctrl+2 to Ctrl+9 too) shows the list, not the tiles
         foreach (var b in _views.Items.OfType<ToolStripButton>()) b.Checked = (string)b.Tag! == id;
         Refilter();
     }
@@ -467,14 +471,14 @@ public sealed partial class LibraryForm : Form
             var q = new LibraryQuery
             {
                 Text = _search.Text,
-                Category = L.View.StartsWith('*') ? null : L.View,
-                FavouritesOnly = L.View == "*fav",
-                PlayedOnly = L.View == "*recent",
+                Category = ShownView.StartsWith('*') ? null : ShownView,
+                FavouritesOnly = ShownView == "*fav",
+                PlayedOnly = ShownView == "*recent",
                 Regions = (RegionGroup)L.Region,
-                Mapper = L.Mapper >= 0 ? L.Mapper : null,
-                System = L.System >= 0 ? (ConsoleSystem)L.System : null,
-                Sort = L.View == "*recent" ? LibrarySort.LastPlayed : (LibrarySort)L.Sort,
-                Descending = L.View != "*recent" && L.Descending,
+                Mapper = MapperShown && L.Mapper >= 0 ? L.Mapper : null, // kept while another system is shown, applied with NES again
+                System = ShownSystem >= 0 ? (ConsoleSystem)ShownSystem : null,
+                Sort = ShownView == "*recent" ? LibrarySort.LastPlayed : (LibrarySort)L.Sort,
+                Descending = ShownView != "*recent" && L.Descending,
             };
             _rows = (_index ?? EmptyIndex).Query(q, State, _patched);
         }
@@ -496,16 +500,16 @@ public sealed partial class LibraryForm : Form
     {
         if (_index == null) return;
         string src = _index.FromIndex ? "index.csv" : "folder scan";
-        string filt = (L.System >= 0 ? " · " + ConsoleSystems.Name((ConsoleSystem)L.System) : "") + (L.Region != 0 ? " · " + RomIndex.RegionLabel((RegionGroup)L.Region) : "") + (L.Mapper >= 0 ? " · mapper " + L.Mapper : "");
+        string filt = (ShownSystem >= 0 ? " · " + ConsoleSystems.Name((ConsoleSystem)ShownSystem) : "") + (L.Region != 0 ? " · " + RomIndex.RegionLabel((RegionGroup)L.Region) : "") + (MapperShown && L.Mapper >= 0 ? " · mapper " + L.Mapper : "");
         _status.Text = $"{_rows.Count} shown{filt}   ·   {_index.Entries.Count} in library ({src}, " +
                        (_scanStatus.Length > 0 ? _scanStatus + ")" : $"loaded in {_index.LoadMs:0} ms)") +
-                       (_patched.Count > 0 ? $" + {_patched.Count} patched" : "") + $"   ·   {State.Favourites.Count + _settings.PatchedGames.Count(g => g.Favourite)} favourites";
+                       (_patched.Count > 0 ? $" + {_patched.Count} patched" : "") + $"   ·   {Favourites(State.Favourites.Count + _settings.PatchedGames.Count(g => g.Favourite))}";
     }
 
     void UpdateHeaders()
     {
-        var sort = L.View == "*recent" ? LibrarySort.LastPlayed : (LibrarySort)L.Sort;
-        bool desc = L.View != "*recent" && L.Descending;
+        var sort = ShownView == "*recent" ? LibrarySort.LastPlayed : (LibrarySort)L.Sort;
+        bool desc = ShownView != "*recent" && L.Descending;
         int[] cols = sort switch { LibrarySort.Region => new[] { 5 }, LibrarySort.Mapper => new[] { 7 }, LibrarySort.LastPlayed => new[] { 8 }, _ => new[] { 1 } };
         for (int i = 0; i < Headers.Length; i++)
         {
@@ -517,7 +521,7 @@ public sealed partial class LibraryForm : Form
     void SortBy(int column)
     {
         if (HeaderSort[column] is not LibrarySort s) return;
-        if (L.View == "*recent") return;
+        if (ShownView == "*recent") return;
         if ((LibrarySort)L.Sort == s) L.Descending = !L.Descending;
         else { L.Sort = (int)s; L.Descending = false; }
         Refilter();
@@ -614,6 +618,7 @@ public sealed partial class LibraryForm : Form
                 return true;
             case Keys.Enter:
                 if (_region.DroppedDown || _mapper.DroppedDown) break;
+                if (ActiveControl is IButtonControl focused) { focused.PerformClick(); return true; } // a focused button (System) does its own job, not Play
                 OpenSelected(); return true;
             case Keys.Control | Keys.D:
                 ToggleFavourite(); return true;
@@ -627,7 +632,8 @@ public sealed partial class LibraryForm : Form
         {
             var ids = _views.Items.OfType<ToolStripButton>().Select(b => (string)b.Tag!).ToList();
             int n = (keyData & Keys.KeyCode) - Keys.D1;
-            if (n < ids.Count) SelectView(ids[n]);
+            if (n == 0) ShowSystems(); // Ctrl+1: the System button's tiles; Ctrl+2 to Ctrl+9 the views
+            else if (n - 1 < ids.Count) SelectView(ids[n - 1]);
             return true;
         }
         return base.ProcessCmdKey(ref msg, keyData);
@@ -667,7 +673,7 @@ public sealed partial class LibraryForm : Form
         if (SelectedEntry is not RomEntry e) return;
         State.ToggleFavourite(e);
         _settings.Save();
-        if (L.View == "*fav") Refilter(); else { _list.Invalidate(); UpdateStatus(); }
+        if (ShownView == "*fav") Refilter(); else { _list.Invalidate(); UpdateStatus(); }
     }
 
     bool BuildContextMenu()
@@ -686,7 +692,7 @@ public sealed partial class LibraryForm : Form
         _menu.Items.Add(new ToolStripSeparator());
         if (e.Patched is { } pg)
         {
-            _menu.Items.Add(new ToolStripMenuItem("Re&name...", null, (_, _) => RenamePatched(pg)) { ShortcutKeyDisplayString = "F2" });
+            _menu.Items.Add(new ToolStripMenuItem("Re&name…", null, (_, _) => RenamePatched(pg)) { ShortcutKeyDisplayString = "F2" });
             _menu.Items.Add(new ToolStripMenuItem("Remove from &library", null, (_, _) => ForgetPatched(pg))
                 { ToolTipText = "Forgets this ROM + patch combination. The ROM, the patch and the saves stay on disk." });
             _menu.Items.Add(new ToolStripMenuItem("Show &patch file in Explorer", null, (_, _) => { if (File.Exists(pg.Patch)) StartExplorer("/select,\"" + pg.Patch + "\""); }) { Enabled = File.Exists(pg.Patch) });
@@ -694,7 +700,7 @@ public sealed partial class LibraryForm : Form
             _menu.Items.Add(new ToolStripMenuItem("&Copy paths", null, (_, _) => Clipboard.SetText(pg.Rom + Environment.NewLine + pg.Patch)));
             return true;
         }
-        _menu.Items.Add(new ToolStripMenuItem("&Apply patch...", null, (_, _) => ApplyPatchTo(e))
+        _menu.Items.Add(new ToolStripMenuItem("&Apply patch…", null, (_, _) => ApplyPatchTo(e))
             { ToolTipText = "Play this ROM with an IPS / UPS / BPS patch; the combination is remembered as its own library entry with its own saves" });
         _menu.Items.Add(new ToolStripSeparator());
         _menu.Items.Add(new ToolStripMenuItem("Open containing &folder", null, (_, _) => { if (e.FullPath != null) StartExplorer("/select,\"" + e.FullPath + "\""); }));
@@ -828,6 +834,40 @@ public sealed partial class LibraryForm : Form
 
     // ------------------------------------------------------------------ selftest
     /// <summary>Test hook (BeamRacer --selftest): sets the search text as if typed.</summary>
+    /// <summary>Selftest: a key through the window's own key handling (what ProcessCmdKey does with it); true when handled.</summary>
+    internal bool TestKey(Keys key)
+    {
+        var m = Message.Create(Handle, 0x0100, (nint)(key & Keys.KeyCode), 0); // WM_KEYDOWN
+        return ProcessCmdKey(ref m, key);
+    }
+
+    /// <summary>Selftest: focuses a control of the window (the System button).</summary>
+    internal void TestFocus(Control c) { Activate(); ActiveControl = c; }
+
+    /// <summary>The view shown ("*fav", "*all", a category) (selftest).</summary>
+    internal string ViewShown => ShownView;
+
+    /// <summary>Selftest: shows a part of the folder's games the way a scan's batch does (the tiles, views and filter from them).</summary>
+    internal void TestShowBatch(Func<RomEntry, bool> keep)
+    {
+        if (_index == null) return;
+        var part = new RomIndex { Root = _index.Root };
+        part.Entries.AddRange(_index.Entries.Where(keep));
+        _full ??= _index;
+        _index = part;
+        _patchedDirty = true; BuildViews(); BuildMapperChoices(); Refilter();
+    }
+
+    /// <summary>Selftest: back to the whole folder after <see cref="TestShowBatch"/>.</summary>
+    internal void TestShowFull()
+    {
+        if (_full == null) return;
+        _index = _full; _full = null;
+        _patchedDirty = true; BuildViews(); BuildMapperChoices(); Refilter();
+    }
+
+    RomIndex? _full;
+
     /// <summary>Selftest: selects the first row and posts Enter or a double-click to the list itself (real window messages,
     /// nothing goes to other applications).</summary>
     internal void TestActivateFirst(bool doubleClick)

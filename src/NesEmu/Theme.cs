@@ -58,25 +58,48 @@ static partial class Theme
     /// Loads the embedded fonts once: into a PrivateFontCollection for GDI+ (Graphics.DrawString) and with
     /// AddFontMemResourceEx for GDI (TextRenderer, which most WinForms controls use), so both renderers find them by name.
     /// </summary>
+    /// <summary>How many bundled font files GDI+ and GDI both accepted (selftest: 0 means every text falls back to Segoe UI).</summary>
+    public static string BundledFontsLoaded => $"{Collection().Families.Length} families ({string.Join(", ", Collection().Families.Select(f => f.Name))}), {_gdiFonts.Count} for GDI";
+
     static PrivateFontCollection Collection()
     {
         if (_collection != null) return _collection;
-        var pfc = new PrivateFontCollection();
+        var files = new List<byte[]>();
         foreach (var file in Brand.FontFiles)
         {
             using var s = typeof(Theme).Assembly.GetManifestResourceStream("BeamRacer.Fonts." + file);
             if (s == null) continue;
             var data = new byte[s.Length];
             s.ReadExactly(data);
-            // the collection reads the font from this memory for as long as it lives (the whole run): never freed
-            IntPtr mem = Marshal.AllocCoTaskMem(data.Length);
-            Marshal.Copy(data, 0, mem, data.Length);
-            pfc.AddMemoryFont(mem, data.Length);
+            files.Add(data);
+        }
+        // GDI (TextRenderer, which most WinForms controls use): once, from memory that stays for the whole run
+        foreach (var data in files)
+        {
             uint count = 0;
-            IntPtr h = AddFontMemResourceEx(mem, (uint)data.Length, IntPtr.Zero, ref count);
+            IntPtr h = AddFontMemResourceEx(Keep(data), (uint)data.Length, IntPtr.Zero, ref count);
             if (h != IntPtr.Zero) _gdiFonts.Add(h);
         }
-        return _collection = pfc;
+        // GDI+: now and then a collection came back with one family of the four (the selftest then drew every window in
+        // Segoe UI, unverified why): built again, a few times at most, until it holds every family
+        static bool Complete(PrivateFontCollection p) => Enum.GetValues<FontRole>().All(r => p.Families.Any(f => f.Name == Face(r).family));
+        PrivateFontCollection? pfc = null;
+        for (int attempt = 0; attempt < 4; attempt++)
+        {
+            pfc?.Dispose();
+            pfc = new PrivateFontCollection();
+            foreach (var data in files) pfc.AddMemoryFont(Keep(data), data.Length); // the collection reads this memory for as long as it lives
+            if (Complete(pfc)) break;
+        }
+        return _collection = pfc!;
+    }
+
+    /// <summary>A copy of a font file in memory that is never freed (fonts are read from it for the whole run).</summary>
+    static IntPtr Keep(byte[] data)
+    {
+        IntPtr mem = Marshal.AllocCoTaskMem(data.Length);
+        Marshal.Copy(data, 0, mem, data.Length);
+        return mem;
     }
 
     static (string family, FontStyle style) Face(FontRole role) => role switch
@@ -120,6 +143,11 @@ static partial class Theme
         if (f.IsHandleCreated) DarkTitleBar(f.Handle);
         f.HandleCreated += (_, _) => DarkTitleBar(f.Handle);
         Walk(f);
+        // labels onto their controls' centre lines once the controls have their final (DPI-scaled) sizes (Theme.Controls.cs)
+        f.Load += (_, _) => AlignRows(f);
+        f.DpiChanged += (_, _) => f.BeginInvoke(() => { if (!f.IsDisposed) AlignRows(f); });
+        // and again once shown: flows and tables have laid out their lines by then (a wrapping flow is aligned line by line)
+        f.Shown += (_, _) => { AlignRows(f); ShownHook?.Invoke(f); };
     }
 
     /// <summary>Themes one control and its children (and children added later).</summary>
@@ -131,7 +159,17 @@ static partial class Theme
         root.ControlAdded += OnControlAdded;
     }
 
-    static void OnControlAdded(object? sender, ControlEventArgs e) { if (e.Control != null) Walk(e.Control); }
+    static void OnControlAdded(object? sender, ControlEventArgs e)
+    {
+        if (e.Control == null) return;
+        Walk(e.Control);
+        // added to a window already on screen (a page built on demand): align its rows too
+        if (sender is Control parent && parent.FindForm() is { IsHandleCreated: true, Visible: true } f && _alignPending.TryAdd(f, f))
+            f.BeginInvoke(() => { _alignPending.Remove(f); if (!f.IsDisposed) AlignRows(f); });
+    }
+
+    // weak: a window closed before its queued alignment ran (the message is dropped with it) is not kept alive here
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Form, object> _alignPending = new();
 
     /// <summary>Text colours the forms set for meaning, mapped to the theme: red-ish = warning amber, green = success.</summary>
     public static Color MapText(Color c)
@@ -148,6 +186,11 @@ static partial class Theme
     {
         // only the standard controls: custom-drawn ones (game picture, hex view, piano roll, editors) draw themselves
         if (c is Form || c.GetType().Namespace != "System.Windows.Forms") return;
+        if (_themed.TryGetValue(c, out _)) return; // once per control: the walk runs again when it moves to another parent
+        _themed.Add(c, Themed);
+        UnifyFont(c);
+        // a scrolling panel's scroll bars dark like the lists' (Windows draws them light)
+        if (c is Panel { AutoScroll: true } or FlowLayoutPanel { AutoScroll: true } or TableLayoutPanel { AutoScroll: true }) DarkControlTheme(c, "DarkMode_Explorer");
         switch (c)
         {
             case MenuStrip or StatusStrip or ToolStrip:
@@ -165,17 +208,35 @@ static partial class Theme
                 b.BackColor = Raised;
                 b.ForeColor = Ink;
                 b.UseVisualStyleBackColor = false;
+                AttachButton(b); // focus and disabled outlines (Theme.Controls.cs)
                 break;
-            case TextBoxBase or ListBox or NumericUpDown or DomainUpDown:
+            case TextBoxBase or ListBox:
                 c.BackColor = Raised;
                 c.ForeColor = Ink;
-                if (c is TextBox tb) tb.BorderStyle = BorderStyle.FixedSingle;
+                switch (c)
+                {
+                    case TextBox tb: tb.BorderStyle = BorderStyle.FixedSingle; if (tb.Parent is not UpDownBase) AttachTextInset(tb); break;
+                    case RichTextBox rtb when rtb.BorderStyle != BorderStyle.None: rtb.BorderStyle = BorderStyle.FixedSingle; break;
+                    case ListBox lb when lb.BorderStyle != BorderStyle.None: lb.BorderStyle = BorderStyle.FixedSingle; OwnListBox(lb); break;
+                    case ListBox lb: OwnListBox(lb); break;
+                }
                 DarkControlTheme(c, "DarkMode_Explorer"); // dark scroll bars
+                if (c is not (TextBoxBase { BorderStyle: BorderStyle.None } or ListBox { BorderStyle: BorderStyle.None }) && c.Parent is not UpDownBase)
+                    EdgePainter.Attach(c);
+                break;
+            case UpDownBase ud:
+                ud.BackColor = Raised;
+                ud.ForeColor = Ink;
+                DarkControlTheme(c, "DarkMode_Explorer");
+                AttachUpDown(ud);
+                AttachTextInset(ud);
                 break;
             case ComboBox cb:
                 cb.BackColor = Raised;
                 cb.ForeColor = Ink;
-                DarkControlTheme(c, "DarkMode_CFD"); // dark edit box and drop-down button
+                DarkControlTheme(c, "DarkMode_CFD"); // the open list's dark scroll bar; the control itself is drawn by AttachCombo
+                AttachCombo(cb);
+                AttachTextInset(cb);
                 break;
             case ListView lv:
                 lv.BackColor = Void;
@@ -207,6 +268,10 @@ static partial class Theme
             case DataGridView g:
                 g.BackgroundColor = Void;
                 g.GridColor = Rim;
+                // single lines in Rim: the 3-D borders are drawn in the system's light colours
+                if (g.CellBorderStyle != DataGridViewCellBorderStyle.None) g.CellBorderStyle = DataGridViewCellBorderStyle.Single;
+                g.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
+                g.RowHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
                 g.BorderStyle = BorderStyle.None;
                 g.EnableHeadersVisualStyles = false;
                 g.DefaultCellStyle.BackColor = Void;
@@ -223,15 +288,18 @@ static partial class Theme
             case ButtonBase { } bb when bb is CheckBox { Appearance: Appearance.Button } or RadioButton { Appearance: Appearance.Button }:
                 // a toggle button: themed like a button, cyan-tinted while on
                 bb.FlatStyle = FlatStyle.Flat;
-                bb.FlatAppearance.BorderColor = Rim;
-                bb.FlatAppearance.CheckedBackColor = C(Brand.Mix(Brand.Raised, Brand.Cyan, 0.35f));
+                bb.FlatAppearance.BorderColor = Edge;
+                bb.FlatAppearance.CheckedBackColor = C(NesCore.Branding.ControlTokens.FillOn);
                 bb.FlatAppearance.MouseOverBackColor = Hover;
+                bb.FlatAppearance.MouseDownBackColor = Rim;
                 bb.BackColor = Raised;
                 bb.ForeColor = Ink;
+                AttachButton(bb);
                 break;
             case CheckBox or RadioButton:
                 c.ForeColor = MapText(c.ForeColor);
                 c.BackColor = Color.Transparent;
+                AttachCheck((ButtonBase)c); // the theme's box and tick (Theme.Controls.cs)
                 break;
             case GroupBox gb:
                 gb.ForeColor = Dim;
@@ -251,11 +319,14 @@ static partial class Theme
                     || c.BackColor == Color.Transparent || c is TabPage or TrackBar)
                     c.BackColor = c is PictureBox ? c.BackColor : Night;
                 c.ForeColor = Ink;
+                if (c is TrackBar track) AttachTrackBar(track);
                 break;
             case TabControl tc when tc.DrawMode == TabDrawMode.Normal:
                 // tabs drawn as the theme's section tabs: Dim names, the open one in Ink on Raised with a cyan underline;
                 // the strip beside the tabs (which Windows paints white) is painted Night
                 tc.DrawMode = TabDrawMode.OwnerDrawFixed;
+                // the tokens' padding around a tab's name (Windows' default is tight at the bundled font)
+                tc.Padding = new Point(tc.LogicalToDeviceUnits(NesCore.Branding.ControlTokens.DesktopPadX + 4), tc.LogicalToDeviceUnits(4));
                 tc.DrawItem += DrawTab;
                 TabStripPainter.Attach(tc);
                 break;
@@ -288,7 +359,30 @@ static partial class Theme
     }
 
     /// <summary>Rows are drawn by <see cref="DrawRow"/> (small icons included); lists with check boxes keep the list's own drawing.</summary>
-    static bool OwnRows(ListView lv) => !lv.CheckBoxes && lv.StateImageList == null;
+    static bool OwnRows(ListView lv) => lv.StateImageList == null;
+
+    /// <summary>A list box's rows drawn in the theme: the chosen row on the "on" fill with a cyan mark (Windows draws it in its
+    /// blue). Check box lists keep Windows' drawing (they can't be owner-drawn).</summary>
+    static void OwnListBox(ListBox lb)
+    {
+        if (lb is CheckedListBox || lb.DrawMode != DrawMode.Normal) return;
+        lb.DrawMode = DrawMode.OwnerDrawFixed;
+        lb.ItemHeight = Math.Max(lb.ItemHeight, TextRenderer.MeasureText("Ag", lb.Font).Height + lb.LogicalToDeviceUnits(2));
+        lb.DrawItem += (_, e) =>
+        {
+            if (e.Index < 0 || e.Index >= lb.Items.Count) return;
+            bool sel = (e.State & DrawItemState.Selected) != 0;
+            using (var b = new SolidBrush(sel ? C(NesCore.Branding.ControlTokens.FillOn) : lb.BackColor)) e.Graphics.FillRectangle(b, e.Bounds);
+            if (sel)
+            {
+                using var mark = new SolidBrush(lb.Focused ? Cyan : Dim);
+                e.Graphics.FillRectangle(mark, e.Bounds.Left, e.Bounds.Top, Math.Max(2, lb.LogicalToDeviceUnits(3)), e.Bounds.Height);
+            }
+            var r = Rectangle.FromLTRB(e.Bounds.Left + lb.LogicalToDeviceUnits(6), e.Bounds.Top, e.Bounds.Right - 2, e.Bounds.Bottom);
+            TextRenderer.DrawText(e.Graphics, lb.GetItemText(lb.Items[e.Index]), lb.Font, r, lb.Enabled ? Ink : Muted,
+                TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
+        };
+    }
 
     /// <summary>
     /// Column widths are written in 96-DPI units throughout the app; Windows does not scale a list's columns with the form, so
@@ -338,6 +432,13 @@ static partial class Theme
             _ => TextFormatFlags.Left,
         };
         int pad = lv.LogicalToDeviceUnits(e.ColumnIndex == 0 ? 6 : 4);
+        if (e.ColumnIndex == 0 && lv.CheckBoxes)
+        {
+            // the row's check box in the theme (Edge box on the fill, Cyan with a Void tick when ticked), where Windows puts its own
+            int bs = lv.LogicalToDeviceUnits(13), bx = e.Bounds.Left + lv.LogicalToDeviceUnits(3), by = e.Bounds.Top + (e.Bounds.Height - bs) / 2;
+            DrawCheckMark(g, new Rectangle(bx, by, bs, bs), e.Item.Checked, lv.Enabled);
+            pad = lv.LogicalToDeviceUnits(3) + bs + lv.LogicalToDeviceUnits(6);
+        }
         if (e.ColumnIndex == 0 && lv.SmallImageList is { } icons)
         {
             // the row's icon (e.g. an achievement badge), centred in its slot; the slot stays empty until the image arrives
@@ -376,12 +477,26 @@ static partial class Theme
             if (m.Msg is not (WmPaint or WmPrint or WmPrintClient) || _tc.TabCount == 0 || _tc.Alignment != TabAlignment.Top) return;
             // on screen: the control's own surface; printed (DrawToBitmap, PrintWindow): the device context the caller passed
             using var g = m.Msg == WmPaint ? _tc.CreateGraphics() : Graphics.FromHdc(m.WParam);
-            var last = _tc.GetTabRect(_tc.TabCount - 1);
             int stripBottom = _tc.DisplayRectangle.Top;
             using var night = new SolidBrush(Night);
-            // right of the last tab, and the band between the tabs and the page (the page border Windows draws light)
-            g.FillRectangle(night, last.Right, 0, Math.Max(0, _tc.Width - last.Right), stripBottom);
-            g.FillRectangle(night, 0, last.Bottom, _tc.Width, Math.Max(0, stripBottom - last.Bottom));
+            // the whole strip, then every tab again: Windows draws light 3-D edges around the tabs (and the open one larger)
+            // that the owner-drawn insides don't cover, so the tabs looked unlike every other tab strip in the app
+            g.FillRectangle(night, 0, 0, _tc.Width, stripBottom);
+            for (int i = 0; i < _tc.TabCount; i++)
+            {
+                var r = _tc.GetTabRect(i);
+                bool on = i == _tc.SelectedIndex;
+                if (on) r = Rectangle.FromLTRB(r.Left, Math.Max(0, r.Top - 2), r.Right, stripBottom);
+                using (var b = new SolidBrush(on ? Raised : Night)) g.FillRectangle(b, r);
+                if (on)
+                {
+                    using var cyan = new SolidBrush(Cyan);
+                    int h = Math.Max(2, _tc.LogicalToDeviceUnits(2));
+                    g.FillRectangle(cyan, r.Left, r.Bottom - h, r.Width, h);
+                }
+                TextRenderer.DrawText(g, _tc.TabPages[i].Text, _tc.Font, r, on ? Ink : Dim,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
+            }
             var page = _tc.DisplayRectangle;
             using var rim = new Pen(Rim);
             g.DrawRectangle(rim, page.Left - 1, page.Top - 1, page.Width + 1, page.Height + 1);

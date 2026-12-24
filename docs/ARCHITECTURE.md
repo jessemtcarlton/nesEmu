@@ -35,11 +35,14 @@ One theme source serves both apps: `src/NesCore/Branding/Theme.cs` holds the pal
 Cyan for anything interactive, the Magenta-Orange-Amber-Hot beam gradient for decoration, Amber for warnings, Green for
 success), the shape constants (cut corners, slant) and the font file names; the fonts and their OFL licences are in
 `src/NesCore/Branding/Fonts`. **Red is reserved for the slowdown mark** and is not used for anything else.
+`src/NesCore/Branding/ControlTokens.cs` holds the one look of every standard control in both apps: heights (a one-line
+control is a text box's height on the desktop, 48 dp touch targets on Android), gaps, border and focus ring, and the colour
+of each state (rest, hover, pressed, on, disabled, focus); `frontendtest` checks every state against WCAG AA.
 
 | Platform | Where the theme is applied |
 |---|---|
-| Desktop | `src/NesEmu/Theme.cs` maps the palette to WinForms (fonts embedded and loaded with `PrivateFontCollection`, dark title bar, a per-control-type `Theme.Apply(form)` walk called before `AutoScale96`); `BeamToolStripRenderer.cs` draws every menu, drop-down and the status bar (set once as `ToolStripManager.Renderer`). Hex views and the piano roll stay light on purpose. |
-| Android | `src/NesAndroid/UiUtil.cs` (colours, fonts from assets, cut-corner `CutDrawable`, chips, the gradient primary button, switches, dialogs, `BeamLine`, `PanelRim`); `Resources/values/styles.xml` gives every activity the dark `BeamRacer` theme; the slide-out "Pit stop" menu is `MainActivity.Menu.cs`, the gamepad `TouchControlsView.cs`. |
+| Desktop | `src/NesEmu/Theme.cs` maps the palette to WinForms (fonts embedded and loaded with `PrivateFontCollection`, dark title bar, a per-control-type `Theme.Apply(form)` walk called before `AutoScale96`); `Theme.Controls.cs` applies the control tokens (drop-downs, text box outlines, up-downs, sliders, check boxes and radio buttons drawn in the theme; tabs repainted whole) and `AlignRows`, which centres every label on the control beside it when a form loads; the selftest's `Theme.Audit` fails on any standard control the walk missed or left without the theme's drawing, a drop-down not as high as a text box, or a label off the centre of its control. `BeamToolStripRenderer.cs` draws every menu, drop-down and the status bar (set once as `ToolStripManager.Renderer`). Hex views and the piano roll stay light on purpose. |
+| Android | `src/NesAndroid/UiUtil.cs` (colours, fonts from assets, cut-corner `CutDrawable`, chips, the gradient primary button, switches, dialogs, `BeamLine`, `PanelRim`; the control tokens through `Btn` / `StyleBtn`, `FilterChip`, `StyleInput`, `StyleSeek`, `StyleCheck`, `StyleSpinner` and `RowParams`, at least 48 dp each); `Resources/values/styles.xml` gives every activity the dark `BeamRacer` theme; the slide-out "Pit stop" menu is `MainActivity.Menu.cs`, the gamepad `TouchControlsView.cs`. |
 | Art | `tools/branding/make_brand.py` copies the same hex values and draws the icons, launcher layers and store art. |
 
 ## Layers inside NesCore

@@ -409,6 +409,10 @@ public sealed unsafe partial class EmulatorHost
             _hdValid = false;
             _redraw = true;
         }
+        // a zip cut by its limits (a disk count or the byte budget): the user is told what was left out, once the core has loaded
+        if (cbm != null) foreach (var problem in cbm.Problems) Notice?.Invoke(problem);
+        if (msx != null) foreach (var problem in msx.Problems) Notice?.Invoke(problem);
+        if (a8 != null) foreach (var problem in a8.Problems) Notice?.Invoke(problem);
         if (Gba.Cart?.Notice is { } n && GbaActive) Error?.Invoke(n); // hardware the core does not emulate (tilt, solar sensor, rumble...)
         AchievementsRomLoaded(ephemeralName == null ? image : null);
     }

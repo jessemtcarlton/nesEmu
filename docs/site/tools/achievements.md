@@ -9,11 +9,11 @@ hardcore changes, from the code: `src/NesCore/Achievements/AchievementSession.cs
 
 ## Getting started
 
-Desktop: Tools > RetroAchievements > Log in... (the dialog "RetroAchievements login" asks for **Username:** and the password;
+Desktop: Tools > RetroAchievements > Log in… (the dialog "RetroAchievements login" asks for **Username** and the password;
 only the API token the server returns is kept). Then load a game. The menu then reads "RetroAchievements: <user>" and offers
-Switch user..., Your profile on RetroAchievements.org, Game page on RetroAchievements.org, **Hardcore mode**, Unlock sound,
+Switch user…, Your profile on RetroAchievements.org, Game page on RetroAchievements.org, **Hardcore mode**, Unlock sound,
 Notifications (Windows notifications / In the game window / Both, and Remove Windows notification registration) and
-Achievements & leaderboards....
+Achievements & leaderboards….
 
 Android: Menu > RetroAchievements: **Log in…**, Switch user…, **Achievements…**, Profile (web), Game page (web) and the
 **Hardcore mode** switch.

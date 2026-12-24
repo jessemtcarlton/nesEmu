@@ -23,7 +23,7 @@ public sealed partial class MainForm : Form
     readonly ToolStripMenuItem _autoDevices = new("Auto-select devices from ROM") { CheckOnClick = true };
     readonly ToolStripMenuItem _ffToggle = new("Toggle fast forward");
     // items whose shortcut text follows the hotkey bindings (RefreshInputTexts)
-    readonly ToolStripMenuItem _saveItem = new("&Save State"), _loadItem = new("&Load State"), _resetItem = new("&Reset"), _powerItem = new("Power &Cycle"),
+    readonly ToolStripMenuItem _saveItem = new("&Save state"), _loadItem = new("&Load state"), _resetItem = new("&Reset"), _powerItem = new("Power &cycle"),
         _slowItem = new("Toggle slow motion"), _ffHoldItem = new("") { Enabled = false }, _rewindItem = new("") { CheckOnClick = true },
         _turboMenu = new(""), _micItem = new("") { Enabled = false };
     InputMap _inputMap = InputMap.Defaults();
@@ -144,11 +144,11 @@ public sealed partial class MainForm : Form
     void BuildMenu()
     {
         var file = new ToolStripMenuItem("&File");
-        var open = new ToolStripMenuItem("&Open ROM...", null, (_, _) => OpenDialog()) { ShortcutKeys = Keys.Control | Keys.O };
+        var open = new ToolStripMenuItem("&Open ROM…", null, (_, _) => OpenDialog()) { ShortcutKeys = Keys.Control | Keys.O };
         file.DropDownItems.Add(open);
         file.DropDownItems.Add(_patchMenu);
         RebuildPatchMenu();
-        file.DropDownItems.Add(new ToolStripMenuItem("&Library...", null, (_, _) => ShowLibrary()) { ShortcutKeys = Keys.Control | Keys.Shift | Keys.O });
+        file.DropDownItems.Add(new ToolStripMenuItem("&Library…", null, (_, _) => ShowLibrary()) { ShortcutKeys = Keys.Control | Keys.Shift | Keys.O });
         file.DropDownItems.Add(_recent);
         BuildCloseGameItems(file, file.DropDownItems.Count); // Close game, Auto states (MainForm.CloseGame.cs)
         file.DropDownItems.Add(new ToolStripSeparator());
@@ -294,15 +294,15 @@ public sealed partial class MainForm : Form
         var tools = new ToolStripMenuItem("&Tools");
         tools.DropDownItems.Add(BuildAchievementsMenu());
         tools.DropDownItems.Add(new ToolStripSeparator());
-        tools.DropDownItems.Add(NesOnly(new ToolStripMenuItem("&Cheats...", null, (_, _) => { if (HardcoreBlocked("Cheats")) return; using var f = new CheatsForm(Host); f.ShowDialog(this); })));
-        tools.DropDownItems.Add(new ToolStripMenuItem("&RAM Search...", null, (_, _) => { if (!HardcoreBlocked("RAM search")) ShowRamSearch(); }) { ShortcutKeys = Keys.Control | Keys.F });
-        tools.DropDownItems.Add(NesOnly(new ToolStripMenuItem("&Lua Script Window...", null, (_, _) => { if (!HardcoreBlocked("Lua scripting")) ShowLua(); }) { ShortcutKeys = Keys.Control | Keys.L }));
-        _tasItem = new ToolStripMenuItem("&TAS Editor...", null, (_, _) => { if (!HardcoreBlocked("The TAS editor")) ShowTasEditor(); });
+        tools.DropDownItems.Add(NesOnly(new ToolStripMenuItem("&Cheats…", null, (_, _) => { if (HardcoreBlocked("Cheats")) return; using var f = new CheatsForm(Host); f.ShowDialog(this); })));
+        tools.DropDownItems.Add(new ToolStripMenuItem("&RAM Search…", null, (_, _) => { if (!HardcoreBlocked("RAM search")) ShowRamSearch(); }) { ShortcutKeys = Keys.Control | Keys.F });
+        tools.DropDownItems.Add(NesOnly(new ToolStripMenuItem("&Lua Script Window…", null, (_, _) => { if (!HardcoreBlocked("Lua scripting")) ShowLua(); }) { ShortcutKeys = Keys.Control | Keys.L }));
+        _tasItem = new ToolStripMenuItem("&TAS Editor…", null, (_, _) => { if (!HardcoreBlocked("The TAS editor")) ShowTasEditor(); });
         tools.DropDownItems.Add(NesOnly(_tasItem));
 
         var dbg = new ToolStripMenuItem("&Debug");
-        dbg.DropDownItems.Add(new ToolStripMenuItem("&Debugger...", null, (_, _) => { if (!HardcoreBlocked("The debugger")) ShowDebugger(); }) { ShortcutKeys = Keys.Control | Keys.D });
-        dbg.DropDownItems.Add(new ToolStripMenuItem("&Code/Data Logger...", null, (_, _) => { if (!HardcoreBlocked("The code/data logger")) ShowCdl(); }));
+        dbg.DropDownItems.Add(new ToolStripMenuItem("&Debugger…", null, (_, _) => { if (!HardcoreBlocked("The debugger")) ShowDebugger(); }) { ShortcutKeys = Keys.Control | Keys.D });
+        dbg.DropDownItems.Add(new ToolStripMenuItem("&Code/Data Logger…", null, (_, _) => { if (!HardcoreBlocked("The code/data logger")) ShowCdl(); }));
         dbg.DropDownItems.Add(new ToolStripSeparator());
         dbg.DropDownItems.Add(new ToolStripMenuItem("&Memory Viewer", null, (_, _) => { if (!HardcoreBlocked("The memory viewer")) ShowMemory(); }));
         dbg.DropDownItems.Add(new ToolStripMenuItem("&Pattern Tables && Sprites", null, (_, _) => ShowPatterns()));
@@ -311,7 +311,7 @@ public sealed partial class MainForm : Form
         dbg.DropDownItems.Add(new ToolStripMenuItem("&Audio Viewer", null, (_, _) => ShowAudio()));
 
         var input = new ToolStripMenuItem("&Input");
-        input.DropDownItems.Add(new ToolStripMenuItem("&Controllers, buttons && hotkeys...", null, (_, _) => ShowControllers()));
+        input.DropDownItems.Add(new ToolStripMenuItem("&Controllers, buttons && hotkeys…", null, (_, _) => ShowControllers()));
         input.DropDownItems.Add(new ToolStripSeparator());
         var devNames = new[] { "Controller", "Zapper (mouse: left = shoot, right = shoot off-screen)", "Arkanoid paddle (mouse X, left click = button)", "Power Pad side A (keys 1-4 / Q-R / A-F)", "Power Pad side B (keys 1-4 / Q-R / A-F)" };
         for (int port = 0; port < 2; port++)
@@ -371,8 +371,8 @@ public sealed partial class MainForm : Form
         BuildDiskMenu(disk);
         disk.DropDownOpening += (_, _) => BuildDiskMenu(disk);
         var help = new ToolStripMenuItem("&Help");
-        help.DropDownItems.Add(new ToolStripMenuItem("&Licences...", null, (_, _) => { using var f = new LicencesForm(); f.ShowDialog(this); }));
-        help.DropDownItems.Add(new ToolStripMenuItem("&Plugins...", null, (_, _) => ShowPlugins())); // MainForm.Plugins.cs
+        help.DropDownItems.Add(new ToolStripMenuItem("&Licences…", null, (_, _) => { using var f = new LicencesForm(); f.ShowDialog(this); }));
+        help.DropDownItems.Add(new ToolStripMenuItem("&Plugins…", null, (_, _) => ShowPlugins())); // MainForm.Plugins.cs
         BuildKeyboardMenu(input); // MainForm.Keyboard.cs
         _menu.Items.AddRange(new ToolStripItem[] { file, emu, NesOnly(disk), _mediaMenu, view, input, tools, BuildNetplayMenu(), NesOnly(dbg), help });
         RefreshInputTexts();
@@ -721,7 +721,7 @@ public sealed partial class MainForm : Form
             bios.DropDownItems.Add(it);
         }
         bios.DropDownItems.Add(new ToolStripSeparator());
-        bios.DropDownItems.Add(new ToolStripMenuItem("&Set disksys.rom...", null, (_, _) => LocateBios(false)));
+        bios.DropDownItems.Add(new ToolStripMenuItem("&Set disksys.rom…", null, (_, _) => LocateBios(false)));
         disk.DropDownItems.Add(bios);
     }
 
@@ -748,8 +748,8 @@ public sealed partial class MainForm : Form
         UpdateRecLabel(); // MainForm.Video.cs
         CheckGlassesSize(); // MainForm.Vr.cs
         FeedVrDisplay();
-        if (Host.IsRewinding) _statusLabel.Text = "Rewinding...";
-        else if (_statusLabel.Text == "Rewinding...") _statusLabel.Text = "";
+        if (Host.IsRewinding) _statusLabel.Text = "Rewinding…";
+        else if (_statusLabel.Text == "Rewinding…") _statusLabel.Text = "";
     }
 
     // ------------------------------------------------------------------ debug windows

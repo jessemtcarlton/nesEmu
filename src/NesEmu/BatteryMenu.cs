@@ -8,8 +8,8 @@ public static class BatteryMenu
     public static ToolStripMenuItem Build(Form owner, EmulatorHost host, Action<string> status)
     {
         var root = new ToolStripMenuItem("&Battery Save");
-        var export = new ToolStripMenuItem("&Export...", null, (_, _) => Export(owner, host, status));
-        var import = new ToolStripMenuItem("&Import...", null, (_, _) => Import(owner, host, status));
+        var export = new ToolStripMenuItem("&Export…", null, (_, _) => Export(owner, host, status));
+        var import = new ToolStripMenuItem("&Import…", null, (_, _) => Import(owner, host, status));
         var open = new ToolStripMenuItem("&Open saves folder", null, (_, _) => OpenFolder(status));
         root.DropDownItems.AddRange(new ToolStripItem[] { export, import, new ToolStripSeparator(), open });
         root.DropDownOpening += (_, _) => export.Enabled = import.Enabled = host.HasBattery;

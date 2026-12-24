@@ -70,7 +70,7 @@ public sealed class KeyboardBindingControl : Control
             if (k.Shifted != null) g.DrawString(k.Shifted, small, dim, r.X + 2, r.Y + 1);
             g.DrawString(k.Label, legend, ink, r.X + 2, r.Y + (k.Shifted != null ? small.Height : 1));
             var hosts = _bindings.For(k);
-            string bound = k == _waiting ? "press..." : hosts.Length == 0 ? "-" : string.Join(" ", hosts.Select(HidKeys.Name));
+            string bound = k == _waiting ? "press…" : hosts.Length == 0 ? "-" : string.Join(" ", hosts.Select(HidKeys.Name));
             var sz = g.MeasureString(bound, small);
             g.DrawString(bound, small, k == _waiting ? cyan : hosts.Length == 0 ? dim : cyan, r.X + 2, r.Bottom - sz.Height - 1);
         }

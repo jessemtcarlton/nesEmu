@@ -28,12 +28,12 @@ public partial class MainActivity
         scroll.AddView(_luaConsole);
         var row = new LinearLayout(this) { Orientation = Orientation.Horizontal };
         row.SetPadding((int)(12 * d), (int)(4 * d), (int)(12 * d), 0);
-        var edit = new Button(this) { Text = "Edit script" };
+        var edit = UiUtil.Btn(this, "Edit script");
         edit.Click += (_, _) => { _luaDialog?.Dismiss(); OpenLuaEditor(); };
-        var newer = new Button(this) { Text = "New script" };
+        var newer = UiUtil.Btn(this, "New script");
         newer.Click += (_, _) => { _luaDialog?.Dismiss(); ShowLuaEditor(null, "untitled.lua", NewLuaScript); };
-        row.AddView(edit);
-        row.AddView(newer);
+        row.AddView(edit, UiUtil.RowParams(this));
+        row.AddView(newer, UiUtil.RowParams(this, last: true));
         var box = new LinearLayout(this) { Orientation = Orientation.Vertical };
         box.AddView(row);
         box.AddView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent));
@@ -176,7 +176,7 @@ public partial class MainActivity
         root.SetBackgroundColor(UiUtil.Surface);
         var bar = new LinearLayout(this) { Orientation = Orientation.Horizontal };
         bar.SetPadding((int)(4 * d), (int)(4 * d), (int)(4 * d), 0);
-        Button Btn(string text, Action a) { var b = new Button(this) { Text = text }; b.SetAllCaps(false); b.Click += (_, _) => a(); bar.AddView(b); return b; }
+        Button Btn(string text, Action a) { var b = UiUtil.Btn(this, text); b.Click += (_, _) => a(); bar.AddView(b, UiUtil.RowParams(this)); return b; }
         Btn("Save", () => SaveLuaEditor(run: false));
         Btn("Save & run", () => SaveLuaEditor(run: true));
         Btn("Stop", () => _host.StopLuaScript());
@@ -195,6 +195,7 @@ public partial class MainActivity
             Typeface = UiUtil.MonoFace(this), TextSize = 13f, Gravity = GravityFlags.Top | GravityFlags.Start,
             InputType = InputTypes.ClassText | InputTypes.TextFlagMultiLine | InputTypes.TextFlagNoSuggestions,
         };
+        UiUtil.StyleInput(this, _luaText, multiLine: true, mono: true); // the control tokens (NesCore.Branding.ControlTokens)
         _luaText.SetHorizontallyScrolling(true);
         _luaText.SetTextColor(UiUtil.Fg);
         _luaText.SetBackgroundColor(UiUtil.Bg);

@@ -81,4 +81,98 @@ static partial class Program
         f.Close();
         return fail == 0 ? 0 : 41;
     }
+
+    /// <summary>Problems the theme audit found in the windows shot so far (each printed as it is found).</summary>
+    static int _auditFails;
+
+    /// <summary>Every control of a window, nested ones included.</summary>
+    static IEnumerable<Control> AllControls(Control root)
+    {
+        foreach (Control c in root.Controls)
+        {
+            yield return c;
+            foreach (var k in AllControls(c)) yield return k;
+        }
+    }
+
+    /// <summary>
+    /// Theme audit of a window just shot (Theme.Audit): every standard control themed, drop-downs as high as text boxes, labels on
+    /// the centre line of the control beside them. Each problem is printed and counted; the selftest fails at its end if any.
+    /// </summary>
+    static void AuditShot(Form f, string name)
+    {
+        var issues = Theme.Audit(f);
+        foreach (var i in issues) Console.Error.WriteLine($"selftest: theme audit: FAIL {name}: {i}");
+        _auditFails += issues.Count;
+    }
+
+    /// <summary>
+    /// The windows the other passes don't open, shot and audited (Theme.Audit): netplay host / join and statistics, the
+    /// licences (about), NTSC palette adjust, cheat list paste, a prompt, VR settings, tilt controls and the RetroAchievements
+    /// login. Modal dialogs are captured and closed by Theme.ShownHook as soon as they show (nothing is applied).
+    /// </summary>
+    static int UiScreensSelfTest(MainForm form, EmulatorHost host, Action<Form, string> shot)
+    {
+        int before = _auditFails, shots = 0;
+        string? pending = null;
+        Theme.ShownHook = f =>
+        {
+            if (pending == null) return;
+            var name = pending;
+            pending = null;
+            f.BeginInvoke(() => { Pump(100); shot(f, name); shots++; f.Close(); });
+        };
+        void Modal(string name, Action open)
+        {
+            pending = name;
+            // a dialog that never calls Theme.Apply never reaches the hook: shot as it is, counted as a failure and closed
+            using var watchdog = new System.Windows.Forms.Timer { Interval = 4000 };
+            watchdog.Tick += (_, _) =>
+            {
+                watchdog.Stop();
+                if (pending == null) return;
+                pending = null;
+                Console.Error.WriteLine("selftest: theme audit: FAIL " + name + ": the window is not themed (Theme.Apply never ran)");
+                _auditFails++;
+                if (Form.ActiveForm is { } stuck && stuck != form) { shot(stuck, name + "-unthemed"); stuck.Close(); }
+            };
+            watchdog.Start();
+            open();
+            Pump(50);
+            if (pending != null) { Console.Error.WriteLine("selftest: ui screens: FAIL " + name + " did not show"); _auditFails++; pending = null; }
+        }
+        void Modeless(Form f, string name)
+        {
+            f.StartPosition = FormStartPosition.Manual;
+            f.Location = new Point(-30000, -30000);
+            f.ShowInTaskbar = false;
+            f.Show(form);
+            Pump(150);
+            shot(f, name);
+            shots++;
+            f.Close();
+            f.Dispose();
+        }
+        try
+        {
+            if (!host.IsLoaded && _systemGames.FirstOrDefault().Path is string nes) OpenAndRun(form, host, nes, 5);
+            if (host.IsLoaded) Modal("netplay-host", () => form.ShowNetplayDialog(true));
+            Modal("netplay-join", () => form.ShowNetplayDialog(false));
+            Modal("vr-settings", form.ShowVrSettings);
+            Modal("tilt-controls", form.ShowTiltControls);
+            Modal("prompt", () => Viewers.PromptDialog.Ask(form, "Rename", ("Name", "Selftest game"), ("Note", "")));
+            Modeless(new LicencesForm(), "about-licences");
+            var ntsc = new NtscAdjustForm(new Settings { NoSave = true });
+            var keepNtsc = ntsc.Original;
+            Modeless(ntsc, "ntsc-adjust");
+            NesCore.Palettes.NtscSettings = keepNtsc;
+            NesCore.Palettes.Select(form.AppSettings.PaletteId);
+            Modeless(new CheatPasteForm(), "cheat-paste");
+            using (var session = new NesCore.Achievements.AchievementSession(new NesCore.Achievements.RaApi("https://ra.selftest.invalid/dorequest.php", MainForm.RaUserAgent(), new FakeRaHandler()), null))
+                Modeless(new RaLoginForm(session, "selftest"), "ra-login");
+        }
+        finally { Theme.ShownHook = null; }
+        Console.WriteLine($"selftest: ui screens: {shots} windows shot, {_auditFails - before} theme problems");
+        return 0;
+    }
 }

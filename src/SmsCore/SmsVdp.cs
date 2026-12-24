@@ -47,6 +47,12 @@ public sealed partial class SmsVdp
     int _lineCounter;
     int _vScrollLatch;
 
+    /// <summary>True when the port and counter fields hold values the renderer and the ports can index with (a state file can
+    /// hold any value in them).</summary>
+    public bool IsConsistent() =>
+        (uint)_addr < 0x4000 && (uint)_code <= 3 && _fifthSprite is >= 0 and <= 63 && _lineCounter is >= 0 and <= 255
+        && _vScrollLatch is >= 0 and <= 255;
+
     /// <summary>Line now running (0 = first line of the picture).</summary>
     public int Line;
 
