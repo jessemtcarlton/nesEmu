@@ -190,7 +190,7 @@ static partial class FrontendTest
         // rules are checked when it opens, MusicTest "Lists"); a rip is listed under its console and Music, a disc playlist under its console
         Check("the library lists a music playlist under Music, a rip under its console and Music, and a disc playlist under its console only",
             NesCore.Library.RomIndex.ShowsUnder(new NesCore.Library.RomEntry { File = "list.m3u", System = NesCore.Systems.ConsoleSystem.Music }, NesCore.Systems.ConsoleSystem.Music)
-            && NesCore.Library.RomIndex.ShowsUnder(new NesCore.Library.RomEntry { File = "a.spc", System = NesCore.Systems.ConsoleSystem.SuperNes }, NesCore.Systems.ConsoleSystem.Music)
+            && NesCore.Library.RomIndex.ShowsUnder(new NesCore.Library.RomEntry { File = "a.spc", System = NesCore.Systems.ConsoleSystem.SuperNes, IsMusic = true }, NesCore.Systems.ConsoleSystem.Music)
             && NesCore.Library.RomIndex.ShowsUnder(new NesCore.Library.RomEntry { File = "set.m3u", System = NesCore.Systems.ConsoleSystem.Nes }, NesCore.Systems.ConsoleSystem.Nes));
         var swapped = new byte[mdImg.Length];
         for (int i = 0; i < swapped.Length; i += 2) { swapped[i] = mdImg[i + 1]; swapped[i + 1] = mdImg[i]; }

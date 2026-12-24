@@ -98,24 +98,32 @@ public partial class MainActivity
     void AddTrackToPlaylist()
     {
         var trees = LibraryTrees().ToList();
-        MusicEntry? track;
         var tracks = new List<MusicEntry>();
         var titles = new List<string>();
+        MusicEntry? track = null;
+        string? refusal = null; // decided under the emulation lock, toasted after it (no UI call under the lock)
         lock (_host.EmuLock)
         {
             var p = _host.Music.Player;
             var cur = p.Current;
-            if (cur == null) { Toast.MakeText(this, "Nothing is playing.", ToastLength.Short)!.Show(); return; }
             // the folder the track goes to: the list's own (its entry's path is the folder and the entry's name), or (a music file opened from
             // the library) the folder of its document
-            string? root = cur.Path.StartsWith("/library/", StringComparison.Ordinal) && cur.Path.EndsWith(cur.Name, StringComparison.Ordinal)
+            string? root = cur != null && cur.Path.StartsWith("/library/", StringComparison.Ordinal) && cur.Path.EndsWith(cur.Name, StringComparison.Ordinal)
                 ? cur.Path[..(cur.Path.Length - cur.Name.Length)] : null;
-            if (root == null && _gameDoc != null) root = MusicLists.FolderOf(_gameDoc, trees)?.Root;
-            if (root == null) { Toast.MakeText(this, "Open the music from a library folder to add it to a playlist.", ToastLength.Long)!.Show(); return; }
-            foreach (var t in p.CurrentFileTracks()) { tracks.Add(new MusicEntry { Path = root + cur.Name, Name = cur.Name, Format = t.Format, Track = t.Track }); titles.Add(p.TitleOf(t)); }
-            if (tracks.Count == 0) { Toast.MakeText(this, "Nothing is playing.", ToastLength.Short)!.Show(); return; }
-            track = tracks.FirstOrDefault(x => x.Track == (p.Current?.Track ?? -1)) ?? tracks[0];
+            if (cur == null) refusal = "Nothing is playing.";
+            else
+            {
+                if (root == null && _gameDoc != null) root = MusicLists.FolderOf(_gameDoc, trees)?.Root;
+                if (root == null) refusal = "Open the music from a library folder to add it to a playlist.";
+                else
+                {
+                    foreach (var t in p.CurrentFileTracks()) { tracks.Add(new MusicEntry { Path = root + cur.Name, Name = cur.Name, Format = t.Format, Track = t.Track }); titles.Add(p.TitleOf(t)); }
+                    if (tracks.Count == 0) refusal = "Nothing is playing.";
+                    else track = tracks.FirstOrDefault(x => x.Track == (p.Current?.Track ?? -1)) ?? tracks[0];
+                }
+            }
         }
+        if (refusal != null || track == null) { Toast.MakeText(this, refusal ?? "Nothing is playing.", ToastLength.Long)!.Show(); return; }
         if (tracks.Count > 1)
         {
             new AlertDialog.Builder(this)!.SetTitle("Add which track?")!
