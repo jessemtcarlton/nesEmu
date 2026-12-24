@@ -14,8 +14,12 @@ public sealed class MemoryViewerForm : ViewerForm
     readonly HexView _hex = new() { Dock = DockStyle.Fill };
     readonly ToolStripStatusLabel _status = new();
     IReadOnlyList<MemorySpace> _spaces = Array.Empty<MemorySpace>();
-    byte[] _buf = new byte[0x10000];
+    byte[] _buf = Array.Empty<byte>();
     int _lastRegion = -1;
+    bool _updatingSpaces;
+
+    /// <summary>Set by the selftest to show a fixed list of spaces (a large one has no bytes behind it to copy).</summary>
+    IReadOnlyList<MemorySpace>? _testSpaces;
 
     public MemoryViewerForm(EmulatorHost host) : base(host, "Memory Viewer")
     {
@@ -35,7 +39,8 @@ public sealed class MemoryViewerForm : ViewerForm
         Controls.Add(top);
         Controls.Add(ss);
 
-        _combo.SelectedIndexChanged += (_, _) => { _lastRegion = -1; SafeRefresh(); };
+        _combo.SelectedIndexChanged += (_, _) => { if (_updatingSpaces) return; _lastRegion = -1; SafeRefresh(); };
+        _hex.WindowMissing += () => SafeRefresh();
         void DoGo()
         {
             if (_combo.SelectedIndex >= 0 && int.TryParse(_goto.Text.Trim().TrimStart('$'), System.Globalization.NumberStyles.HexNumber, null, out int a))
@@ -63,13 +68,16 @@ public sealed class MemoryViewerForm : ViewerForm
     /// <summary>The spaces the core lists; the list is rebuilt when the core replaces it (a cartridge is loaded or removed).</summary>
     void UpdateSpaces()
     {
-        var now = Core.Memory;
+        var now = _testSpaces ?? Core.Memory;
         if (ReferenceEquals(now, _spaces)) return;
         int keep = _combo.SelectedIndex;
         _spaces = now;
         _combo.Items.Clear();
         foreach (var s in _spaces) _combo.Items.Add($"{s.Name} ({s.Size:N0} bytes)");
-        _combo.SelectedIndex = keep < _spaces.Count ? Math.Max(0, keep) : 0;
+        // this runs inside RefreshView, which copies the new selection itself: the change handler must not refresh again
+        _updatingSpaces = true;
+        try { _combo.SelectedIndex = keep < _spaces.Count ? Math.Max(0, keep) : 0; }
+        finally { _updatingSpaces = false; }
         _lastRegion = -1;
     }
 
@@ -82,6 +90,8 @@ public sealed class MemoryViewerForm : ViewerForm
             : $"{r.Name}  |  Address ${r.BaseAddress + s:X4}  Value ${_hex.ValueAt(s):X2} ({_hex.ValueAt(s)})" + (r.CanWrite ? "" : "  [read-only]");
     }
 
+    internal void ShowSpacesForTest(IReadOnlyList<MemorySpace> spaces) { _testSpaces = spaces; _spaces = Array.Empty<MemorySpace>(); UpdateSpaces(); }
+
     protected override void RefreshView()
     {
         UpdateSpaces();
@@ -91,11 +101,14 @@ public sealed class MemoryViewerForm : ViewerForm
         bool changed = ri != _lastRegion;
         _lastRegion = ri;
         int size = r.Size;
-        if (_buf.Length < size) _buf = new byte[size];
-        r.PeekBlock(0, _buf.AsSpan(0, size));
+        // only the window the view shows (plus a screen either side) is peeked, never the whole region: a 256 MB space
+        // would otherwise hold the lock for a full copy on every refresh
+        _hex.WantedWindow(size, out int start, out int length);
+        if (_buf.Length < length) _buf = new byte[length];
+        r.PeekBlock(start, _buf.AsSpan(0, length));
         _hex.BaseAddress = r.BaseAddress;
         _hex.ReadOnly = !r.CanWrite;
-        _hex.SetData(_buf, size, !changed);
+        _hex.SetWindow(_buf, start, length, size, !changed);
         UpdateStatus();
     }
 }

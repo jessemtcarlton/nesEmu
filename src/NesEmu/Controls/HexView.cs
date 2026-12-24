@@ -7,10 +7,11 @@ public sealed class HexView : Control
 {
     const int Cols = 16;
     readonly VScrollBar _vs = new() { Dock = DockStyle.Right };
+    // Only a window of the region is held: _data[k] is the byte at offset _base + k, for k < _len. _size is the whole region.
     byte[] _data = Array.Empty<byte>();
-    byte[] _prev = Array.Empty<byte>();
     byte[] _fade = Array.Empty<byte>();
-    int _size;
+    int _base, _len, _size;
+    bool _quiet;
     int _selected = -1;
     int _digits;
     int _charW, _rowH;
@@ -20,6 +21,8 @@ public sealed class HexView : Control
     /// <summary>Called when the user types a byte value (offset, value).</summary>
     public event Action<int, byte>? ByteEdited;
     public event Action? SelectionChanged;
+    /// <summary>Raised when the view scrolls past the bytes held; the owner copies the window again (see <see cref="WantedWindow"/>).</summary>
+    public event Action? WindowMissing;
 
     public HexView()
     {
@@ -29,59 +32,94 @@ public sealed class HexView : Control
         Font = new Font("Consolas", 10f);
         Measure();
         Controls.Add(_vs);
-        _vs.Scroll += (_, _) => Invalidate();
-        _vs.ValueChanged += (_, _) => Invalidate();
+        _vs.Scroll += (_, _) => { Invalidate(); CheckWindow(); };
+        _vs.ValueChanged += (_, _) => { Invalidate(); CheckWindow(); };
     }
 
     [System.ComponentModel.Browsable(false), System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     public int Selected => _selected;
     [System.ComponentModel.Browsable(false), System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     public int ByteCount => _size;
-    public byte ValueAt(int i) => i >= 0 && i < _size ? _data[i] : (byte)0;
+    public byte ValueAt(int i) => InWindow(i) ? _data[i - _base] : (byte)0;
 
-    /// <summary>Replaces the viewed region contents; fills the change-highlight state.</summary>
-    public void SetData(byte[] data, int size, bool keepHistory)
+    bool InWindow(int off) => off >= _base && off < _base + _len;
+
+    /// <summary>Offset of the first visible row.</summary>
+    public int FirstVisibleOffset => _vs.Value * Cols;
+    /// <summary>Bytes the view paints (the visible rows plus the partly visible one).</summary>
+    public int VisibleByteCount => (VisibleRows + 1) * Cols;
+
+    /// <summary>
+    /// The window to copy for a region of <paramref name="total"/> bytes: the rows on screen with one screen of margin
+    /// on each side, Cols-aligned at its start. Peeking only this keeps a refresh cheap whatever the region's size.
+    /// </summary>
+    public void WantedWindow(int total, out int start, out int length)
     {
-        if (_data.Length != size || !keepHistory)
-        {
-            _data = new byte[size]; _prev = new byte[size]; _fade = new byte[size];
-            Array.Copy(data, _data, size);
-            Array.Copy(data, _prev, size);
-            _selected = _selected >= size ? -1 : _selected;
-        }
-        else
-        {
-            bool dirty = false;
-            for (int i = 0; i < size; i++)
-            {
-                if (data[i] != _data[i]) { _fade[i] = 255; dirty = true; }
-                else if (_fade[i] > 0) { _fade[i] = (byte)Math.Max(0, _fade[i] - 40); dirty = true; }
-                _data[i] = data[i];
-            }
-            _size = size;
-            UpdateScroll();
-            if (dirty) Invalidate(); // nothing changed: skip the repaint
-            return;
-        }
-        _size = size;
-        UpdateScroll();
-        Invalidate();
+        int vis = VisibleByteCount, first = FirstVisibleOffset;
+        start = Math.Max(0, first - vis) / Cols * Cols;
+        int end = Math.Min(total, first + 2 * vis);
+        length = Math.Max(0, end - start);
     }
+
+    /// <summary>
+    /// Replaces the bytes in view: <paramref name="data"/>[0] is the byte at offset <paramref name="start"/> of a region of
+    /// <paramref name="total"/> bytes. The change highlight carries over for bytes the previous window also held, when the
+    /// region is the same and <paramref name="keepHistory"/> is set.
+    /// </summary>
+    public void SetWindow(byte[] data, int start, int length, int total, bool keepHistory)
+    {
+        bool keep = keepHistory && total == _size;
+        var nd = new byte[length];
+        var nf = new byte[length];
+        bool dirty = !keep;
+        for (int k = 0; k < length; k++)
+        {
+            int abs = start + k;
+            byte v = data[k];
+            nd[k] = v;
+            if (keep && InWindow(abs))
+            {
+                int old = abs - _base;
+                if (v != _data[old]) { nf[k] = 255; dirty = true; }
+                else if (_fade[old] > 0) { nf[k] = (byte)Math.Max(0, _fade[old] - 40); dirty = true; }
+            }
+        }
+        _data = nd; _fade = nf; _base = start; _len = length; _size = total;
+        if (!keep) _selected = _selected >= total ? -1 : _selected;
+        UpdateScroll();
+        if (dirty) Invalidate(); // nothing changed: skip the repaint
+    }
+
+    /// <summary>Replaces a whole region held in full (a region that fits in the view's window).</summary>
+    public void SetData(byte[] data, int size, bool keepHistory) => SetWindow(data, 0, size, size, keepHistory);
 
     void UpdateScroll()
     {
         int rows = (_size + Cols - 1) / Cols;
         int visible = VisibleRows;
-        _vs.Minimum = 0;
-        _vs.LargeChange = Math.Max(1, visible);
-        _vs.Maximum = Math.Max(0, rows - 1);
-        _vs.Enabled = rows > visible;
-        if (_vs.Value > Math.Max(0, rows - visible)) _vs.Value = Math.Max(0, rows - visible);
+        _quiet = true;
+        try
+        {
+            _vs.Minimum = 0;
+            _vs.LargeChange = Math.Max(1, visible);
+            _vs.Maximum = Math.Max(0, rows - 1);
+            _vs.Enabled = rows > visible;
+            if (_vs.Value > Math.Max(0, rows - visible)) _vs.Value = Math.Max(0, rows - visible);
+        }
+        finally { _quiet = false; }
+    }
+
+    /// <summary>Asks the owner for the bytes now on screen when they are not all held (after a scroll, a key, a resize).</summary>
+    void CheckWindow()
+    {
+        if (_quiet || _size == 0) return;
+        int first = FirstVisibleOffset, last = Math.Min(_size, first + VisibleByteCount);
+        if (first < _base || last > _base + _len) WindowMissing?.Invoke();
     }
 
     int VisibleRows => Math.Max(1, (ClientSize.Height - _rowH) / _rowH);
 
-    protected override void OnResize(EventArgs e) { base.OnResize(e); UpdateScroll(); }
+    protected override void OnResize(EventArgs e) { base.OnResize(e); UpdateScroll(); CheckWindow(); }
 
     public void GoTo(int offset)
     {
@@ -133,15 +171,16 @@ public sealed class HexView : Control
             int rowIdx = top + r;
             int off = rowIdx * Cols;
             if (off >= _size) break;
+            if (!InWindow(off)) continue; // not copied yet: a WindowMissing refresh is on its way
             int y = _rowH + r * _rowH;
             string addr = (BaseAddress + off).ToString(AddrDigits == 6 ? "X6" : "X4", CultureInfo.InvariantCulture);
             TextRenderer.DrawText(g, addr, Font, new Point(0, y), Color.Navy, flags);
-            int n = Math.Min(Cols, _size - off);
+            int n = Math.Min(Math.Min(Cols, _size - off), _base + _len - off);
             // backgrounds first (change fade, selection), then text in runs of equal color: one DrawText per run
             // instead of two per byte keeps a full repaint cheap enough for every frame
             for (int c = 0; c < n; c++)
             {
-                int i = off + c, x = HexX + c * 3 * _charW, f = _fade[i];
+                int i = off + c, x = HexX + c * 3 * _charW, f = _fade[i - _base];
                 if (f > 0) { _fadeBrush.Color = Color.FromArgb(f, 255, 90, 90); g.FillRectangle(_fadeBrush, x - 2, y, _charW * 2 + 4, _rowH); }
                 if (i == _selected) { g.FillRectangle(_selBrush, x - 2, y, _charW * 2 + 4, _rowH); g.FillRectangle(_selBrush, AsciiX + c * _charW, y, _charW, _rowH); }
             }
@@ -155,7 +194,7 @@ public sealed class HexView : Control
                     int start = c;
                     while (c < n && CellColor(off + c, pass) == col)
                     {
-                        byte v = _data[off + c];
+                        byte v = _data[off + c - _base];
                         if (pass == 0) { _sb.Append(Hex[v >> 4]).Append(Hex[v & 15]); if (c + 1 < n) _sb.Append(' '); }
                         else _sb.Append(v >= 0x20 && v < 0x7F ? (char)v : '.');
                         c++;
@@ -170,7 +209,7 @@ public sealed class HexView : Control
     const string Hex = "0123456789ABCDEF";
     readonly System.Text.StringBuilder _sb = new(64);
     readonly SolidBrush _fadeBrush = new(Color.Red), _selBrush = new(Color.FromArgb(0, 120, 215));
-    Color CellColor(int i, int pass) => i == _selected ? Color.White : pass == 1 ? Color.Black : _data[i] == 0 ? Color.Gray : Color.Black;
+    Color CellColor(int i, int pass) => i == _selected ? Color.White : pass == 1 ? Color.Black : _data[i - _base] == 0 ? Color.Gray : Color.Black;
 
     int HitTest(Point p)
     {
@@ -233,13 +272,13 @@ public sealed class HexView : Control
     protected override void OnKeyPress(KeyPressEventArgs e)
     {
         base.OnKeyPress(e);
-        if (ReadOnly || _selected < 0) return;
+        if (ReadOnly || _selected < 0 || !InWindow(_selected)) return;
         int d = Uri.IsHexDigit(e.KeyChar) ? Convert.ToInt32(e.KeyChar.ToString(), 16) : -1;
         if (d < 0) return;
         e.Handled = true;
-        byte cur = _data[_selected];
+        byte cur = _data[_selected - _base];
         byte nv = _digits == 0 ? (byte)d : (byte)((cur << 4) | d);
-        _data[_selected] = nv;
+        _data[_selected - _base] = nv;
         ByteEdited?.Invoke(_selected, nv);
         if (++_digits >= 2)
         {

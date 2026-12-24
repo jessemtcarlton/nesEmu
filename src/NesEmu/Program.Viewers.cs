@@ -23,6 +23,7 @@ static partial class Program
             Check(form.OtherSystemItemsAvailable == 0, "no other system's menu item is offered on the NES");
             foreach (var item in NesViewerItems) Check(form.SystemItemOffered(item), $"the NES offers {item.Replace("&", "")}");
             ViewerRefreshHoldsLock(host, Check);
+            LargeSpaceRefresh(host, Check);
             fail += OpenEachViewer("nes", new (string, Func<ViewerForm>)[]
             {
                 ("memory", () => form.ShowMemory()), ("pattern", () => form.ShowPatterns()),
@@ -59,6 +60,24 @@ static partial class Program
         public bool Held;
         public LockProbe(EmulatorHost host) : base(host, "Lock probe") { }
         protected override void RefreshView() { Calls++; Held = System.Threading.Monitor.IsEntered(Host.EmuLock); }
+    }
+
+    /// <summary>A Memory viewer over a 256 MB space refreshes within the lock's budget: only the rows on screen are copied.</summary>
+    static void LargeSpaceRefresh(EmulatorHost host, Action<bool, string> check)
+    {
+        const int size = 256 << 20;
+        var big = new MemorySpace("Synthetic 256 MB", MemoryKind.Other, size, a => (byte)a);
+        var v = new MemoryViewerForm(host);
+        v.ShowSpacesForTest(new[] { big });
+        v.Show(); Pump(50);
+        v.SafeRefresh(); // the first refresh may allocate the window's buffers; the second is the one measured
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        v.SafeRefresh();
+        double ms = sw.Elapsed.TotalMilliseconds;
+        long alloc = GC.GetAllocatedBytesForCurrentThread() - before;
+        check(ms < 2.0 && alloc < 1 << 20, $"a Memory viewer refresh over a 256 MB space holds EmuLock {ms:0.00} ms and allocates {alloc:N0} bytes (want < 2 ms, < 1 MB)");
+        v.Close(); Pump(20);
     }
 
     static void ViewerRefreshHoldsLock(EmulatorHost host, Action<bool, string> check)
