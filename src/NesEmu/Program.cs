@@ -813,7 +813,8 @@ static partial class Program
         void Check(bool ok, string what) { if (!ok) { fail++; Console.Error.WriteLine("selftest: NSF player: FAIL " + what); } }
         try
         {
-            File.WriteAllBytes(Path.Combine(outDir, "selftest.nsfe"), SelftestNsfe());
+            string path = Path.Combine(outDir, "selftest.nsfe");
+            File.WriteAllBytes(path, SelftestNsfe());
 
             host.SpeedPercent = 100;
             Check(form.OpenRom(path), "open the NSFe");
