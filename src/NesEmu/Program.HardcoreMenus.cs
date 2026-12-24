@@ -34,6 +34,7 @@ static partial class Program
         // every item the hardcore rules turn off is named here: the menus marked in MainForm*.cs, and their shortcut
         string[] named = { "Toggle slow motion", "Play from start", "Play (.nesmov", "TAS Editor", "Cheats", "RAM Search",
             "Lua Script Window", "Debugger", "Code/Data Logger", "Memory Viewer" };
+        form.HardcoreForTest = true; // the host state the marks follow: the menu openings and the loads below refresh them from it
         form.ApplyHardcoreMarks(true);
         var marks = form.HardcoreMarks().ToList();
         foreach (var n in named)
@@ -57,6 +58,8 @@ static partial class Program
         if (movie != null)
         {
             movie.ShowDropDown();
+            var stop = movie.DropDownItems.OfType<ToolStripMenuItem>().FirstOrDefault(m => Plain(m.Text).StartsWith("Stop", StringComparison.Ordinal));
+            if (stop != null && !host.Movies.Active) Check(!stop.Enabled && Plain(stop.Text).Contains("no movie is playing or recording", StringComparison.Ordinal), "Stop says why it is off when no movie plays or records");
             movie.HideDropDown();
             var play = form.HardcoreMarks().FirstOrDefault(m => Plain(m.Text).Contains("Play from start", StringComparison.Ordinal));
             Check(play.Item != null && !play.Item.Enabled, "Play from start stays off when the Movie menu opens in hardcore mode");
@@ -66,6 +69,9 @@ static partial class Program
         Check(form.OpenRom(gbRom), "the Game Boy test ROM opens over the NES game");
         Pump(150);
         Check(host.GbActive, "the Game Boy game runs for the pass");
+        Check(form.HardcoreMarksAreOn, "hardcore mode's marks stay on after the Game Boy game loads");
+        Check(form.HardcoreMarks().Where(m => form.SystemRuleShows(m.Item)).All(m => !m.Enabled && m.Text.EndsWith(HardcoreRules.MenuSuffix, StringComparison.Ordinal)),
+            "after the Game Boy game loads, every shown marked item is off with its reason: " + string.Join(", ", form.HardcoreMarks().Where(m => form.SystemRuleShows(m.Item) && m.Enabled).Select(m => Plain(m.Text))));
         Check(form.HiddenItemsEnabled == 0, $"no hidden item is enabled with the Game Boy game and hardcore mode on: {form.HiddenEnabledNames}");
         form.ApplyHardcoreMarks(false);
         Check(form.HiddenItemsEnabled == 0, $"no hidden item is enabled after hardcore mode is turned off: {form.HiddenEnabledNames}");
@@ -75,6 +81,7 @@ static partial class Program
         Check(form.HiddenItemsEnabled == 0, "no hidden item is enabled with hardcore mode on on the Game Boy: " + form.HiddenEnabledNames);
         form.ApplyHardcoreMarks(false);
         Check(form.HardcoreMarks().All(m => !m.Text.EndsWith(HardcoreRules.MenuSuffix, StringComparison.Ordinal)), "the labels come back when hardcore mode is off");
+        form.HardcoreForTest = null;
         if (fail == 0) Console.WriteLine($"selftest: hardcore menus: {named.Length} named items, Ctrl+F and slow motion refused, nothing hidden enabled, 0 failures");
         return fail > 0 ? 41 : 0;
     }

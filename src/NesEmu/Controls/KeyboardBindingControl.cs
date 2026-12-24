@@ -6,14 +6,15 @@ namespace NesEmu;
 
 /// <summary>
 /// The controller setup's drawing of an emulated keyboard (from the core's <see cref="InputKeyboard"/>): every key with its legend
-/// and, below it, the PC keys bound to it. Click a key, then press the PC key for it (Esc cancels, Delete while waiting clears
-/// the key); right-click a key to go back to its default. The host keys are by position (<see cref="HidKeys"/>).
+/// and, below it, the PC keys bound to it. Click a key, then press the PC key for it (Esc cancels; every PC key binds, Delete
+/// included); right-click a key for Clear or Default. The host keys are by position (<see cref="HidKeys"/>).
 /// </summary>
 public sealed class KeyboardBindingControl : Control
 {
     readonly InputKeyboard _kb;
     KeyboardBindings _bindings;
-    KeyboardKey? _waiting, _hover;
+    KeyboardKey? _waiting, _hover, _menuKey;
+    readonly ContextMenuStrip _menu = new();
 
     public KeyboardBindingControl(InputKeyboard keyboard, KeyboardBindings bindings)
     {
@@ -21,6 +22,8 @@ public sealed class KeyboardBindingControl : Control
         _bindings = (bindings ?? KeyboardBindings.Defaults).Clone();
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.Selectable, true);
         BackColor = Theme.Void;
+        _menu.Items.Add(new ToolStripMenuItem("Clear (no PC key)", null, (_, _) => { if (_menuKey is { } k) ClearKey(k); }));
+        _menu.Items.Add(new ToolStripMenuItem("Default", null, (_, _) => { if (_menuKey is { } k) DefaultKey(k); }));
     }
 
     /// <summary>The bindings as edited.</summary>
@@ -92,16 +95,39 @@ public sealed class KeyboardBindingControl : Control
         if (k == null) { _waiting = null; Invalidate(); return; }
         if (e.Button == MouseButtons.Right)
         {
-            _bindings.Set(k, k.DefaultHosts);
             _waiting = null;
-            Status?.Invoke($"{k.Label}: back to {string.Join(" / ", _bindings.For(k).Select(HidKeys.Name))}");
+            _menuKey = k;
+            _menu.Show(this, e.Location);
+            Invalidate();
+            return;
         }
-        else
-        {
-            _waiting = k;
-            Status?.Invoke($"Press the PC key for {k.Label} (Esc cancels, Delete leaves it without a key)");
-        }
+        Wait(k);
+    }
+
+    /// <summary>Waits for the PC key for a key (Esc cancels).</summary>
+    internal void Wait(KeyboardKey k)
+    {
+        _waiting = k;
+        Status?.Invoke($"Press the PC key for {k.Label} (Esc cancels)");
         Invalidate();
+    }
+
+    /// <summary>The key has no PC key (right-click, Clear).</summary>
+    internal void ClearKey(KeyboardKey k)
+    {
+        _bindings.Set(k, []);
+        _waiting = null;
+        Invalidate();
+        Status?.Invoke($"{k.Label}: no PC key");
+    }
+
+    /// <summary>The key goes back to its default PC key (right-click, Default).</summary>
+    internal void DefaultKey(KeyboardKey k)
+    {
+        _bindings.Set(k, k.DefaultHosts);
+        _waiting = null;
+        Invalidate();
+        Status?.Invoke($"{k.Label}: back to {string.Join(" / ", _bindings.For(k).Select(HidKeys.Name))}");
     }
 
     protected override bool IsInputKey(Keys keyData) => _waiting != null || base.IsInputKey(keyData);
@@ -113,7 +139,6 @@ public sealed class KeyboardBindingControl : Control
         var k = _waiting;
         int vk = (int)(keyData & Keys.KeyCode);
         if (vk == (int)Keys.Escape) { _waiting = null; Invalidate(); Status?.Invoke("Cancelled"); return true; }
-        if (vk == (int)Keys.Delete) { _bindings.Set(k, []); _waiting = null; Invalidate(); Status?.Invoke($"{k.Label}: no PC key"); return true; }
         int hid = vk switch
         {
             0x10 => HidKeyboard.Down(HidKeys.RightShift) ? HidKeys.RightShift : HidKeys.LeftShift,

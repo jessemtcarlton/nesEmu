@@ -344,7 +344,7 @@ public sealed partial class MainForm : Form
         dbg.DropDownItems.Add(NesOnly(new ToolStripSeparator())); // NES-only items above: no leading separator elsewhere
         // the viewers that work on any system: each shows when the running core implements the interfaces it reads (NesCore.Inspect)
         dbg.DropDownItems.Add(ForSystemsWhere(memory, r => r == null || Host.Core != null));
-        dbg.DropDownItems.Add(ForSystemsWhere(new ToolStripMenuItem("&Pattern Tables && Sprites", null, (_, _) => ShowPatterns()) { ToolTipText = "Tiles, palettes and the 64 sprites." }, r => r == null || Host.Core is NesCore.Inspect.ISpriteInspector and NesCore.Inspect.ITileInspector and NesCore.Inspect.IPaletteInspector));
+        dbg.DropDownItems.Add(ForSystemsWhere(new ToolStripMenuItem("&Pattern Tables && Sprites", null, (_, _) => ShowPatterns()) { ToolTipText = "Tiles, palettes and sprites." }, r => r == null || Host.Core is NesCore.Inspect.ISpriteInspector and NesCore.Inspect.ITileInspector and NesCore.Inspect.IPaletteInspector));
         dbg.DropDownItems.Add(ForSystemsWhere(new ToolStripMenuItem("&Nametable (Background) Viewer", null, (_, _) => ShowNametables()) { ToolTipText = "The background maps and the scroll position." }, r => r == null || Host.Core is NesCore.Inspect.ILayerInspector));
         dbg.DropDownItems.Add(NesOnly(new ToolStripMenuItem("CPU / PPU &Status", null, (_, _) => ShowStatus()) { ToolTipText = "CPU registers and PPU state, updated live." }));
         dbg.DropDownItems.Add(ForSystemsWhere(new ToolStripMenuItem("&Audio Viewer", null, (_, _) => ShowAudio()) { ToolTipText = "Each sound channel's wave; mute or solo channels." }, r => r == null || Host.Core is NesCore.Inspect.ISoundInspector));

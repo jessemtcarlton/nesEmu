@@ -156,13 +156,18 @@ public sealed partial class MainForm
         foreach (var it in items) _hardcoreItems.TryAdd(it, null);
     }
 
-    void RefreshHardcoreMarks() => ApplyHardcoreMarks(Host.Hardcore);
+    void RefreshHardcoreMarks() => ApplyHardcoreMarks(HardcoreHostOn);
 
     bool _hardcoreMarksOn;
 
     /// <summary>Hardcore mode is on: the host's state, which the marks mirror (refreshed on every menu opening and RetroAchievements
     /// update). Either one refuses the features it turns off.</summary>
-    bool HardcoreRulesOn => Host.Hardcore || _hardcoreMarksOn;
+    bool HardcoreRulesOn => HardcoreHostOn || _hardcoreMarksOn;
+
+    /// <summary>The host's hardcore state (the selftest sets it to drive the marks without a RetroAchievements login).</summary>
+    internal bool? HardcoreForTest;
+    bool HardcoreHostOn => HardcoreForTest ?? Host.Hardcore;
+    internal bool HardcoreMarksAreOn => _hardcoreMarksOn;
 
     // selftest hooks: the shortcut and menu paths as the user reaches them
     internal bool PressCmdKeyForTest(Keys key) { var m = Message.Create(IntPtr.Zero, 0x100, IntPtr.Zero, IntPtr.Zero); return ProcessCmdKey(ref m, key); }
@@ -173,17 +178,14 @@ public sealed partial class MainForm
     /// <summary>True when the item is marked and the marks are on (its Enabled is then false).</summary>
     bool HardcoreMarkedOn(ToolStripMenuItem it) => _hardcoreMarksOn && _hardcoreItems.ContainsKey(it);
 
-    /// <summary>Shortcuts of marked items that hardcore mode disables (Ctrl+F, Ctrl+L, Ctrl+D): refused with the same message as the menu.</summary>
+    /// <summary>A shortcut of a marked item that this system's menus show is refused with the item's name while hardcore mode is on.</summary>
     bool HardcoreShortcutRefused(Keys keyData)
     {
-        string? what = keyData switch
-        {
-            Keys.Control | Keys.F => "RAM search",
-            Keys.Control | Keys.L => "Lua scripting",
-            Keys.Control | Keys.D => "The debugger",
-            _ => null,
-        };
-        return what != null && HardcoreBlocked(what);
+        var item = _hardcoreItems.Keys.FirstOrDefault(it => it.ShortcutKeys == keyData && SystemRuleShows(it));
+        if (item == null) return false;
+        string text = item.Text ?? "";
+        if (text.EndsWith(HardcoreRules.MenuSuffix, StringComparison.Ordinal)) text = text[..^HardcoreRules.MenuSuffix.Length];
+        return HardcoreBlocked(text.Replace("&", "", StringComparison.Ordinal).Replace("…", "", StringComparison.Ordinal));
     }
 
     /// <summary>Disables or enables the marked items, with or without the reason in their labels (also the selftest's way in).</summary>

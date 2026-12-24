@@ -1,3 +1,4 @@
+using NesCore.Achievements;
 using NesCore;
 using System.Globalization;
 
@@ -62,12 +63,15 @@ public sealed partial class MainForm
         m.DropDownOpening += (_, _) =>
         {
             _movieStop.Enabled = Host.Movies.Active;
+            _movieStop.Text = "&Stop" + (Host.Movies.Active ? "" : " - no movie is playing or recording");
             string noMovie = Host.Movies.Active ? " - stop the movie first" : Host.Movies.Movie == null ? " - no movie recorded yet" : "";
             _movieExport.Enabled = Host.Movies.Movie != null && !Host.Movies.Active;
             _movieExport.Text = "&Export last movie as FCEUX .fm2…" + (_movieExport.Enabled ? "" : noMovie);
             exportBk2.Enabled = Host.Tas != null || (Host.Movies.Movie != null && !Host.Movies.Active);
             exportBk2.Text = "Export last movie as &BizHawk .bk2…" + (exportBk2.Enabled ? "" : noMovie);
-            _moviePlayStart.Enabled = (Host.Tas != null || Host.Movies.Movie != null) && !HardcoreRulesOn;
+            bool hasMovie = Host.Tas != null || Host.Movies.Movie != null;
+            _moviePlayStart.Enabled = hasMovie && !HardcoreRulesOn;
+            _moviePlayStart.Text = "Play from s&tart" + (HardcoreRulesOn ? HardcoreRules.MenuSuffix : hasMovie ? "" : " - no movie recorded yet");
             _movieReadOnly.Checked = Host.Movies.ReadOnly;
         };
         return m;
@@ -154,26 +158,30 @@ public sealed partial class MainForm
         return m;
     }
 
-    /// <summary>The height of the netplay dialog's intro: room for the lines of LAN, router and player text (the selftest measures it).</summary>
-    internal const int NetplayIntroHeight = 130;
+    /// <summary>The netplay dialog's intro label, sized to its text in the theme's font (the selftest checks the box is tall enough).</summary>
+    internal static Label NetplayInfoLabel(bool host, int top)
+    {
+        var info = new Label { Left = 12, Top = top, Width = 416, Font = Theme.UiFont, Text = NetplayIntro(host) };
+        info.Height = info.GetPreferredSize(new Size(info.Width, 0)).Height + 4;
+        return info;
+    }
 
     /// <summary>The intro of the netplay dialog: the host's addresses and what players need, or what a joiner enters.</summary>
     internal static string NetplayIntro(bool host) => host
-        ? "Your IP addresses (LAN): " + (NetplayAddress.LocalAddresses() is { Count: > 0 } l ? string.Join(", ", l) : "unknown") + "\nFor internet play, forward the UDP port on your router and give your public IP to the players. They need the same game (any dump). You are player 1."
-        : "Enter the host's IP (host:port optional). Any dump of the host's game works, from your library or recent files. Controller 1 becomes the player number the host gives you (2-4).";
+        ? "Your IP addresses (LAN): " + (NetplayAddress.LocalAddresses() is { Count: > 0 } l ? string.Join(", ", l) : "unknown") + "\nFor internet play, forward the UDP port on your router and give your public IP to the players. They need the same game (any dump). Sending the game can be offered to players who lack it. You are player 1."
+        : "Enter the host's IP (host:port optional). Any dump of the host's game works, from your library or recent files. The host's patch, if it plays with one, is sent to you. Controller 1 becomes the player number the host gives you (2-4).";
 
     internal void ShowNetplayDialog(bool host)
     {
         if (host && !Host.IsLoaded) { MessageBox.Show(this, "Load a ROM first.", "BeamRacer"); return; }
         bool canSend = host && _settings.NetplayRomSending && !Host.EphemeralGame;
+        var info = NetplayInfoLabel(host, 10); // the rows below move down with the text
         var f = new Form
         {
             Text = host ? "Host netplay game" : "Join netplay game", FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false,
-            StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(440, host ? (canSend ? 444 : 394) : 314), ShowInTaskbar = false,
+            StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(440, info.Bottom + 6 + (host ? (canSend ? 298 : 248) : 168)), ShowInTaskbar = false,
         };
-        int y = 10;
-        var info = new Label { Left = 12, Top = y, Width = 416, Height = NetplayIntroHeight }; // the rows below move down with it
-        y += NetplayIntroHeight + 6;
+        int y = info.Bottom + 6;
         var addrLbl = new Label { Left = 12, Top = y + 3, Width = 110, Text = "Host address", Visible = !host };
         var addr = new TextBox { Left = 130, Top = y, Width = 200, Text = _lastNetplayAddress, Visible = !host };
         var portLbl = new Label { Left = 12, Top = y + 3, Width = 110, Text = "UDP port", Visible = host };
@@ -201,7 +209,7 @@ public sealed partial class MainForm
         // sending the game: off by default, confirmed per session (MainForm.NetplayGame.cs; Netplay > Allow sending games hides it)
         var share = new CheckBox { Left = 12, Top = y + 30, Width = 416, Height = 44, Visible = canSend, Checked = false,
             Text = "Send the game to players who don't have it. I have the right to share this file (e.g. homebrew or my own work)." };
-        y = host ? y + (canSend ? 84 : 34) : 176;
+        y = host ? y + (canSend ? 84 : 34) : y + 30;
         var status = new Label { Left = 12, Top = y, Width = 416, Height = host ? 46 : 86, ForeColor = Theme.Cyan }; // a joiner's messages name the game it needs
         if (!host) y += 40;
         var go = new Button { Left = 252, Top = y + 52, Width = 85, Text = host ? "Start" : "Connect" };
@@ -226,7 +234,6 @@ public sealed partial class MainForm
         f.AcceptButton = go; f.CancelButton = cancel;
         Theme.Apply(f);
         f.AutoScale96();
-        info.Text = NetplayIntro(host);
         CancellationTokenSource? cts = null;
         bool busy = false;
         cancel.Click += (_, _) => { cts?.Cancel(); };

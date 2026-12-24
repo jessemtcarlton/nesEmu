@@ -2,6 +2,16 @@ using CommodoreCore;
 
 namespace NesEmu;
 
+// The descriptions of the Commodore settings: each ends with the same sentence, and the selftest checks the length.
+static class CommodoreTips
+{
+    internal const string Video = "Auto: PAL (50 Hz) in Europe, NTSC (60 Hz) elsewhere. Changing it restarts a running game.";
+    internal const string Firmware = "BeamRacer's own KERNAL and BASIC, or your originals. Changing it restarts a running game.";
+    internal const string Sid = "C64 sound chip: the original 6581 or the later 8580. Changing it restarts a running game.";
+    internal const string Memory = "VIC-20 RAM expansion. Auto: what the program needs. Changing it restarts a running game.";
+    internal const string Border = "How much of the border around the picture shows. Changing it restarts a running game.";
+}
+
 // Emulation > Commodore: the VIC-20's and the C64's settings (video standard, firmware and the user's original ROMs, the C64's
 // SID and joystick port, the VIC-20's memory expansion, the border).
 public sealed partial class MainForm
@@ -24,11 +34,11 @@ public sealed partial class MainForm
             parent.DropDownItems.Add(it);
         }
 
-        var video = Sub("&Video standard", "Auto = PAL (50 Hz) in Europe, NTSC (60 Hz) elsewhere. Changing it restarts.");
+        var video = Sub("&Video standard", CommodoreTips.Video);
         foreach (var (key, text) in new[] { ("auto", "&Auto (by the file name)"), ("ntsc", "&NTSC (60 Hz)"), ("pal", "&PAL (50 Hz)") })
             Choice(video, text, () => _settings.CbmVideo == key, () => _settings.CbmVideo = key);
 
-        var fw = Sub("&Firmware", "BeamRacer's own KERNAL and BASIC, or your Commodore originals. Changing it restarts.");
+        var fw = Sub("&Firmware", CommodoreTips.Firmware);
         foreach (var (key, text) in new[] { ("auto", "&Automatic (the originals if set, else built-in)"), ("builtin", "&Built-in (BeamRacer's own)"), ("original", "&Original ROMs only") })
             Choice(fw, text, () => _settings.CbmFirmware == key, () => _settings.CbmFirmware = key);
         fw.DropDownItems.Add(new ToolStripSeparator());
@@ -41,15 +51,15 @@ public sealed partial class MainForm
             CommodoreSettingChanged(true);
         }));
 
-        var sid = Sub("C64 &SID", "C64 sound chip: the first 6581 (original) or the later 8580. Changing it restarts.");
+        var sid = Sub("C64 &SID", CommodoreTips.Sid);
         Choice(sid, "&6581 (original)", () => _settings.C64Sid != "8580", () => _settings.C64Sid = "6581");
         Choice(sid, "&8580 (later C64s)", () => _settings.C64Sid == "8580", () => _settings.C64Sid = "8580");
 
-        var mem = Sub("VIC-20 &memory", "VIC-20 RAM expansion. Auto: what the program or cartridge needs. Changing it restarts.");
+        var mem = Sub("VIC-20 &memory", CommodoreTips.Memory);
         foreach (var (key, text) in new[] { ("auto", "&Auto"), ("none", "&None (5 KB)"), ("3k", "&3 KB"), ("8k", "&8 KB"), ("16k", "&16 KB"), ("24k", "&24 KB"), ("32k", "3&2 KB (with BLK5)") })
             Choice(mem, text, () => _settings.Vic20Memory == key, () => _settings.Vic20Memory = key);
 
-        var border = Sub("&Border", "How much of the border around the picture shows. Changing it restarts a running game.");
+        var border = Sub("&Border", CommodoreTips.Border);
         foreach (var (key, text) in new[] { (0, "&Normal (as a TV showed it)"), (1, "&Full"), (2, "N&one (the picture only)") })
             Choice(border, text, () => _settings.CbmBorder == key, () => _settings.CbmBorder = key);
 

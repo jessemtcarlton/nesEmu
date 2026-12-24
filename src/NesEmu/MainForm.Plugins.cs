@@ -1,5 +1,6 @@
 using System.Text;
 using BeamRacer.Sdk;
+using NesCore.Achievements;
 using NesCore.Systems;
 
 namespace NesEmu;
@@ -33,8 +34,8 @@ public sealed partial class MainForm
                 foreach (var c in running.Platform.Commands)
                 {
                     var command = c;
-                    var it = new ToolStripMenuItem(running.Platform.Text(command.Label, System.Globalization.CultureInfo.CurrentUICulture.Name), null,
-                        (_, _) => RunPlatformCommand(command)) { ToolTipText = command.Help.Length > 0 ? command.Help : null };
+                    var it = PlatformCommandItem(command, running.Platform.Text(command.Label, System.Globalization.CultureInfo.CurrentUICulture.Name),
+                        HardcoreRulesOn, () => RunPlatformCommand(command));
                     if (ParseShortcut(command.Shortcut) is { } keys) it.ShortcutKeyDisplayString = new KeysConverter().ConvertToInvariantString(keys); // run by HandlePlatformShortcut
                     menu.DropDownItems.Add(it);
                 }
@@ -65,6 +66,18 @@ public sealed partial class MainForm
         foreach (var c in running.Platform.Commands)
             if (ParseShortcut(c.Shortcut) == keyData) { RunPlatformCommand(c); return true; }
         return false;
+    }
+
+    /// <summary>A platform command's menu item. A command that changes the emulation is greyed out, with the hardcore suffix, while
+    /// hardcore mode is on (the host refuses it too: EmulatorHost.RunPluginCommand).</summary>
+    internal static ToolStripMenuItem PlatformCommandItem(PlatformCommand command, string text, bool hardcoreOn, Action run)
+    {
+        bool refused = command.ChangesEmulation && hardcoreOn;
+        return new ToolStripMenuItem(refused ? text + HardcoreRules.MenuSuffix : text, null, (_, _) => run())
+        {
+            Enabled = !refused,
+            ToolTipText = command.Help.Length > 0 ? command.Help : null,
+        };
     }
 
     void RunPlatformCommand(PlatformCommand command)

@@ -164,10 +164,11 @@ public sealed partial class MainForm
         Host.PadMotion.Gain = t.MaxG;
     }
 
-    /// <summary>The tilt controls dialog: four keys, the stick, the mouse key and how far a full tilt goes.</summary>
     /// <summary>The text of a binding button waiting for its key (the selftest measures it against the button's column).</summary>
-    internal const string TiltWaitText = "Press a key or mouse…"; // Esc cancels and Delete clears: the tip says so
-    internal const int TiltWaitWidth = 230;
+    internal const string TiltWaitText = "Press a key or mouse button…"; // Esc cancels and Delete clears: the tip says so
+    /// <summary>The dialog's width and the label column; the binding buttons get what is left (TiltBindColumn).</summary>
+    internal const int TiltDialogWidth = 500, TiltLabelColumn = 190, TiltGridPadding = 12;
+    internal static int TiltBindColumn => TiltDialogWidth - 2 * TiltGridPadding - TiltLabelColumn;
 
     /// <summary>What a key does to a waiting binding: Esc cancels (null, the binding stays), Delete clears, any other key binds.</summary>
     internal static Bind? TiltPick(Keys key) => key switch
@@ -177,15 +178,16 @@ public sealed partial class MainForm
         _ => Bind.Key((int)key),
     };
 
+    /// <summary>The tilt controls dialog: four keys, the stick, the mouse key and how far a full tilt goes.</summary>
     internal void ShowTiltControls()
     {
         using var f = new Form
         {
             Text = "Tilt controls", FormBorderStyle = FormBorderStyle.FixedDialog, StartPosition = FormStartPosition.CenterParent,
-            MinimizeBox = false, MaximizeBox = false, ShowInTaskbar = false, ClientSize = new Size(430, 330),
+            MinimizeBox = false, MaximizeBox = false, ShowInTaskbar = false, ClientSize = new Size(TiltDialogWidth, 330),
         };
-        var grid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, Padding = new Padding(12), AutoSize = true };
-        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 190));
+        var grid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, Padding = new Padding(TiltGridPadding), AutoSize = true };
+        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, TiltLabelColumn));
         grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         var keys = new[] { ("Tilt up (top edge down)", Sensors.TiltUp), ("Tilt down", Sensors.TiltDown), ("Tilt left", Sensors.TiltLeft), ("Tilt right", Sensors.TiltRight), ("Mouse tilts while held", Sensors.TiltMouseHold) };
         var picked = keys.Select(k => Bind.Parse(k.Item2)).ToArray();
@@ -193,7 +195,7 @@ public sealed partial class MainForm
         {
             int row = i;
             grid.Controls.Add(new Label { Text = keys[i].Item1, AutoSize = true, Anchor = AnchorStyles.Left });
-            var b = new Button { Anchor = AnchorStyles.Left | AnchorStyles.Right, MinimumSize = new Size(TiltWaitWidth, 0) };
+            var b = new Button { Anchor = AnchorStyles.Left | AnchorStyles.Right };
             ShowBind(b, picked[i]);
             b.Click += (_, _) => { b.Text = TiltWaitText; b.Tag = "wait"; };
             b.KeyDown += (_, e) =>

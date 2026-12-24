@@ -7,7 +7,16 @@ namespace NesEmu;
 public sealed partial class EmulatorHost
 {
     RewindBuffer? _rewind;
-    bool _wasRewinding;
+    bool _wasRewinding, _rewindRefusalSaid;
+
+    /// <summary>Hardcore mode refuses the rewind hold: the first held frame says so once (true), not on every frame it is held.</summary>
+    public static bool RewindRefusalNotice(bool held, bool hardcore, ref bool said)
+    {
+        if (!(held && hardcore)) { said = false; return false; }
+        if (said) return false;
+        said = true;
+        return true;
+    }
 
     /// <summary>Master switch (persisted in Settings). When off nothing is captured.</summary>
     public volatile bool RewindEnabled = true;
@@ -34,7 +43,9 @@ public sealed partial class EmulatorHost
     /// <summary>If rewind is held, steps back one frame and returns true (caller must skip normal emulation).</summary>
     bool RewindTick()
     {
-        bool want = RewindEnabled && _rewind != null && !Paused && _input.RewindHeld && !Hardcore;
+        bool held = RewindEnabled && !Paused && _input.RewindHeld;
+        if (RewindRefusalNotice(held, Hardcore, ref _rewindRefusalSaid)) HardcoreBlocks("Rewind");
+        bool want = held && _rewind != null && !Hardcore;
         if (want)
         {
             bool stepped = _rewind!.StepBack(_core, keepAudio: true);   // false = at oldest snapshot: just keep showing it
