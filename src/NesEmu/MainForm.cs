@@ -436,6 +436,9 @@ public sealed partial class MainForm : Form
     // the fields that share the status line: a menu description that fits takes the line and hides them (MenuHints)
     bool[]? _otherFieldsShown;
 
+    /// <summary>A menu description holds the status line: the other fields are hidden until it goes.</summary>
+    bool HintHoldsStatusLine => _otherFieldsShown != null;
+
     void SetOtherStatusFields(bool shown)
     {
         ToolStripItem[] fields = { _kbLabel, _recLabel, _infoLabel, _patchLabel, _slotLabel };

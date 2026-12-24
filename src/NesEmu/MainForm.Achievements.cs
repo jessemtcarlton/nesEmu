@@ -42,7 +42,7 @@ public sealed partial class MainForm
         _raGamePage.Click += (_, _) => AchievementsForm.OpenLink(RaLinks.Game(Host.Achievements?.GameId ?? 0));
         ra.DropDownItems.Add(_raGamePage);
         ra.DropDownItems.Add(new ToolStripSeparator());
-        _raHardcore.ToolTipText = "Unlocks count as hardcore; the features it turns off are listed in the manual.";
+        _raHardcore.ToolTipText = "Unlocks count as hardcore. It turns off loading states, rewind, cheats and the debugger.";
         _raHardcore.Click += (_, _) => RaToggleHardcore();
         ra.DropDownItems.Add(_raHardcore);
         _raSound.Checked = _settings.RaSound;

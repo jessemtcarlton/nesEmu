@@ -9,7 +9,7 @@ public static class HardcoreRules
 {
     /// <summary>The features hardcore mode turns off, as a list that follows "no" or "off in hardcore mode".</summary>
     public const string Off = "save-state loading, rewind, slow motion, frame advance, cheats, movie playback, Lua, RAM search, " +
-        "the TAS editor, the debugger, the memory viewer, the code/data logger, overclock and reduce slowdown";
+        "the TAS editor, the debugger, the memory viewer, the code/data logger, overclock, reduce slowdown and plugin commands that change the game";
 
     /// <summary>The caption under the hardcore switch and the start of its confirmation.</summary>
     public const string Caption = "Hardcore: no " + Off + ". Turning it on restarts the game.";

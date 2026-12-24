@@ -74,12 +74,12 @@ The desktop messages appear in the status bar ("... is disabled in RetroAchievem
 overlay shows "Hardcore mode: <feature> is disabled in hardcore mode".
 
 The one caption, shared by the desktop confirmation and Android's switch (`HardcoreRules.Caption` in `NesCore`):
-"Hardcore: no save-state loading, rewind, slow motion, frame advance, cheats, movie playback, Lua, RAM search, the TAS editor,
-the debugger, the memory viewer, the code/data logger, overclock and reduce slowdown. Turning it on restarts the game."
+"Hardcore: no save-state loading, rewind, slow motion, frame advance, cheats, movie playback, Lua, RAM search, the TAS editor, the debugger, the memory viewer, the code/data logger, overclock, reduce slowdown and plugin commands that change the game. Turning it on restarts the game."
 
 On the desktop the menu items that hardcore turns off are greyed out while it is on, with " - off in hardcore mode" added to
 their labels (Tools, Debug, File > Load state, Emulation > Frame advance, Frame rewind, Rewind and the speeds below 100%,
-Movie > Play and the TAS editor, Emulation > Speed > Reduce slowdown). Their menu description says the rest.
+Movie > Play, Play from start and the TAS editor, Emulation > Speed > Toggle slow motion and Reduce slowdown). Ctrl+F, Ctrl+L and
+Ctrl+D are refused with the same message. Their menu description says the rest.
 
 ## Also true in softcore
 

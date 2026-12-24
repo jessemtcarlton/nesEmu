@@ -355,7 +355,7 @@ public partial class MainActivity
             Caption(() => _host.Nes.InputConfig.FourScore ? "Four Score is plugged into both ports (4 controllers)." : "");
             Choice("Expansion port", new[] { "None", "Famicom 4-player", "Arkanoid (FC)", "Family BASIC" }, () => (int)_host.Nes.InputConfig.Expansion, i => SetExpansion((ExpansionDevice)i), perRow: 2);
             Toggle("Four Score (4 players)", () => _host.Nes.InputConfig.FourScore, SetFourScore);
-            Toggle("Choose devices by the game", () => _autoDev, SetAutoDevices, help: "On: when a game loads, its database entry picks the devices (Zapper, paddle, Four Score). Off: your own choice.");
+            Toggle("Choose devices by the game", () => _autoDev, SetAutoDevices, help: "On: the game's header or name picks the devices (Zapper, paddle, Four Score). Off: your own choice.");
             BuildFamilyBasicRows(); // MainActivity.FamilyBasic.cs
             Label("Touch controls");
         }

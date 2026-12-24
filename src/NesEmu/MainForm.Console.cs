@@ -10,7 +10,7 @@ public sealed partial class MainForm
     {
         if (text.Length <= 90) return text;
         int cut = text.LastIndexOf(", ", 80, StringComparison.Ordinal);
-        return (cut > 0 ? text[..cut] : text[..77]) + ", ...";
+        return (cut > 0 ? text[..cut] : text[..77]) + "…";
     }
 
     /// <summary>

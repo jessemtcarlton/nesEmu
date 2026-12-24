@@ -74,7 +74,7 @@ static class MenuHints
         if (text.Length == 0) return;
         string line = text.Replace("\r", "", StringComparison.Ordinal).Replace('\n', ' ');
         var s = h.Status;
-        if (s.Shown() && TextRenderer.MeasureText(line, s.Font()).Width <= s.Room())
+        if (s.Shown() && TextRenderer.MeasureText(line, s.Font()).Width <= (RoomForTest ?? s.Room()))
         {
             h.Side.Hide(it.Owner!);
             h.Saved = s.Get();
@@ -105,6 +105,9 @@ static class MenuHints
         h.Saved = null;
         if (h.OthersHidden) { h.OthersHidden = false; h.Status.OtherFields?.Invoke(true); }
     }
+
+    /// <summary>Forces the room the line has, so the selftest can take the line branch and the beside branch (null: the real room).</summary>
+    internal static int? RoomForTest;
 
     /// <summary>Hovers an item as the pointer would (selftest).</summary>
     internal static void TestHover(ToolStripItem it, bool leave)

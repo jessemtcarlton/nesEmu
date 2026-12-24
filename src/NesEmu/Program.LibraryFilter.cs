@@ -170,6 +170,17 @@ static partial class Program
                 else Check(form.StatusFieldsVisible().SequenceEqual(shownBefore), "a description beside the menu leaves the status line's fields alone");
                 MenuHints.TestHover(tipped, leave: true);
                 Check(form.StatusText == textBefore, "leaving it puts the status line back");
+                // both branches, whatever the real room is: a line that fits takes the line, one that does not goes beside the menu
+                MenuHints.RoomForTest = int.MaxValue;
+                MenuHints.TestHover(tipped, leave: false);
+                Check(MenuHints.ShownInLine(tipped) == true && form.StatusText == MenuHints.HintOf(tipped), $"a description with room takes the status line: \"{form.StatusText}\"");
+                MenuHints.TestHover(tipped, leave: true);
+                MenuHints.RoomForTest = 0;
+                MenuHints.TestHover(tipped, leave: false);
+                Check(MenuHints.ShownInLine(tipped) == false && form.StatusFieldsVisible().SequenceEqual(shownBefore), "a description with no room goes beside the menu and leaves the status line alone");
+                MenuHints.TestHover(tipped, leave: true);
+                MenuHints.RoomForTest = null;
+                Check(form.StatusFieldsVisible().SequenceEqual(shownBefore) && form.StatusText == textBefore, "after both branches the status line is as it was");
                 Check(form.StatusFieldsVisible().SequenceEqual(shownBefore), "leaving it shows the status line's fields again");
                 top.HideDropDown();
             }

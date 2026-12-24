@@ -78,7 +78,7 @@ public sealed partial class MainForm
             bool runs = !(Host.IsLoaded && Host.Core is IEnhancedCore ec && EnhancementSet.FamilyOf(Host.Core.System) == family
                 && (ec.Offered & EnhancementKinds.Overclock) == 0);
             oc.Enabled = !netplay && !hardcore && !movie && runs;
-            oc.Text = "&Overclock CPU (reduce slowdown)" + (movie ? " - not while a movie plays or records" : hardcore ? " - off in hardcore mode" : !runs ? " - not for this game's system"
+            oc.Text = "&Overclock CPU (reduce slowdown)" + (movie ? " - not while a movie plays or records" : netplay ? " - not in netplay" : hardcore ? " - off in hardcore mode" : !runs ? " - not for this game's system"
                 : e.Overclock > 0 ? $": +{e.Overclock}%" : "");
             if (colour != null) colour.Checked = e.ColourCorrection;
         };

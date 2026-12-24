@@ -169,6 +169,14 @@ public sealed partial class MainForm
     internal const string TiltWaitText = "Press a key or mouse…"; // Esc cancels and Delete clears: the tip says so
     internal const int TiltWaitWidth = 230;
 
+    /// <summary>What a key does to a waiting binding: Esc cancels (null, the binding stays), Delete clears, any other key binds.</summary>
+    internal static Bind? TiltPick(Keys key) => key switch
+    {
+        Keys.Escape => null,
+        Keys.Delete => default(Bind),
+        _ => Bind.Key((int)key),
+    };
+
     internal void ShowTiltControls()
     {
         using var f = new Form
@@ -193,7 +201,7 @@ public sealed partial class MainForm
                 if (b.Tag is not "wait") return;
                 e.Handled = e.SuppressKeyPress = true;
                 // Esc cancels (the binding stays), Delete clears, as in Controllers
-                if (e.KeyCode != Keys.Escape) picked[row] = e.KeyCode == Keys.Delete ? default : Bind.Key((int)e.KeyCode);
+                if (TiltPick(e.KeyCode) is { } bound) picked[row] = bound;
                 ShowBind(b, picked[row]); b.Tag = null;
             };
             b.PreviewKeyDown += (_, e) => { if (b.Tag is "wait") e.IsInputKey = true; };

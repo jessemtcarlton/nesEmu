@@ -21,7 +21,11 @@ static partial class Program
             int h = TextRenderer.MeasureText(MainForm.NetplayIntro(host), Theme.UiFont, new Size(410, int.MaxValue), TextFormatFlags.WordBreak).Height;
             Check(h <= MainForm.NetplayIntroHeight, $"the netplay {(host ? "host" : "join")} intro fits its box ({h} of {MainForm.NetplayIntroHeight} px)");
         }
-        if (fail == 0) Console.WriteLine("selftest: labels: reset, Tilt and netplay texts fit their widths in every state, 0 failures");
+        // the Tilt wait keys: Esc cancels and keeps the binding, Delete clears it, any other key binds itself
+        Check(MainForm.TiltPick(Keys.Escape) == null, "Esc cancels a Tilt binding");
+        Check(MainForm.TiltPick(Keys.Delete) is { } cleared && cleared == default(Bind), "Delete clears a Tilt binding");
+        Check(MainForm.TiltPick(Keys.A) is { } keyA && keyA == Bind.Key((int)Keys.A), "a key binds a Tilt binding");
+        if (fail == 0) Console.WriteLine("selftest: labels: reset, Tilt and netplay texts fit their widths in every state, Tilt keys as the tip says, 0 failures");
         return fail > 0 ? 42 : 0;
     }
 }

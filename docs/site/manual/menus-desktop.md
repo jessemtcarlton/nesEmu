@@ -248,7 +248,7 @@ A change restarts a running disc. The Sega CD uses the Mega Drive's region and p
 - **Border**: Normal (as a TV showed it), Full, None (the picture only).
 - **Joystick in port 1 (C64)**: most C64 games read port 2; turn this on for the few that read port 1.
 
-Every item except the joystick port power-cycles a running game.
+Every item except the joystick port restarts a running game.
 
 ### Emulation > MSX / MSX2
 

@@ -14,7 +14,8 @@ public sealed partial class MainForm
         item.Enabled = usable || item.Checked; // a chosen source stays selectable, so the menu shows what is set
         var p = FirmwareCatalog.Platform(platform);
         // the reason is in the label: a disabled item shows no tooltip (MenuHints)
-        SetReason(item, item.Enabled ? null
+        // a chosen source that is not usable stays selectable, and its label says why it is not usable
+        SetReason(item, usable ? null
             : p != null && idx.Missing(p) is { Count: > 0 } missing && idx.For(platform).Count > 0
                 ? "incomplete set, missing " + string.Join(", ", missing.Select(m => m.Name))
                 : "no copy in the library folders (File > Library scans them)");

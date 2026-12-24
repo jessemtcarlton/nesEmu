@@ -57,8 +57,7 @@ CD, MSX / MSX2 for both MSX models). With no game loaded, everything is shown, s
 ## RetroAchievements
 
 **Log in…** / **Log out**, **Switch user…**, **Achievements…**, **Profile (web)**, **Game page (web)**, **Hardcore
-mode**. Caption: "Hardcore: no save-state loading, rewind, cheats, slow motion, frame advance, movie playback, Lua writes or
-debug tools. Turning it on restarts the game." See [RetroAchievements](achievements.md).
+mode**. Caption: "Hardcore: no save-state loading, rewind, slow motion, frame advance, cheats, movie playback, Lua, RAM search, the TAS editor, the debugger, the memory viewer, the code/data logger, overclock, reduce slowdown and plugin commands that change the game. Turning it on restarts the game." See [RetroAchievements](achievements.md).
 
 ## Save / load state
 
