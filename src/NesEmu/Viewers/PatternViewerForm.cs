@@ -36,6 +36,8 @@ public sealed class PatternViewerForm : ViewerForm
     uint[] _spriteBuf = new uint[8 * 16];
     uint[] _argb = Array.Empty<uint>();
     int[] _raw = Array.Empty<int>();
+    string[] _palNames = Array.Empty<string>(); // the core's palette names, copied under EmuLock
+    int _perPal = 4;
     int _cellH = 9, _gridRows = 8;
     int _selPalette;
     int _hoverSprite = -1, _selSprite = -1;
@@ -62,7 +64,9 @@ public sealed class PatternViewerForm : ViewerForm
         Add(_pt1, 280, 30);
 
         Add(new Label { Text = "Palette", AutoSize = true }, 560, 8);
-        for (int i = 0; i < _pal.PaletteCount; i++) _palCombo.Items.Add(_pal.PaletteName(i));
+        _palNames = PaletteNames();
+        _perPal = _pal.ColorsPerPalette;
+        foreach (var n in _palNames) _palCombo.Items.Add(n);
         _palCombo.SelectedIndex = 0;
         Add(_palCombo, 650, 4);
         Add(new Label { Text = "Palette RAM (click a row group to select)", AutoSize = true }, 560, 40);
@@ -73,9 +77,9 @@ public sealed class PatternViewerForm : ViewerForm
         Add(_grid, 8, 366);
         Add(_spriteInfo, 8, 316);
         Add(new Label { Text = "Sprite table", AutoSize = true }, 250, 344);
-        foreach (var (name, w) in new[] { ("#", 32), ("X", 36), ("Y", 36), ("Tile", 42), ("Pal", 72), ("Pri", 58), ("H", 36), ("V", 36) })
+        foreach (var (name, w) in new[] { ("#", 32), ("X", 30), ("Y", 30), ("Tile", 36), ("Pal", 56), ("Pri", 44), ("H", 30), ("V", 26) })
             _list.Columns.Add(name, w);
-        DpiUi.ScaleColumns(_list);
+        // the column widths are 96-DPI values: Theme.Apply (at the end of the constructor) scales them once, so no second pass here
         Add(_list, 250, 366);
         Add(new Label { Text = "Sprite layer", AutoSize = true }, 560, 344);
         Add(_layer, 560, 366);
@@ -87,8 +91,9 @@ public sealed class PatternViewerForm : ViewerForm
 
         _palCombo.SelectedIndexChanged += (_, _) => { _selPalette = _palCombo.SelectedIndex; SafeRefresh(); };
         _strip.PaletteClicked += p => { _palCombo.SelectedIndex = p; };
-        _strip.SwatchHover += i => _info.Text = i < 0 ? "" : $"{_pal.PaletteName(i / _pal.ColorsPerPalette)} colour {i % _pal.ColorsPerPalette}: ${_raw[i]:X2}";
-        _strip.Group = _pal.ColorsPerPalette;
+        // the hover reads only what the refresh copied (names, raw values): no core call on the UI thread outside the lock
+        _strip.SwatchHover += i => _info.Text = i < 0 ? "" : $"{_palNames[i / _perPal]} colour {i % _perPal}: ${_raw[i]:X2}";
+        _strip.Group = _perPal;
         _pt0.PixelHover += (x, y) => TileHover(0, x, y);
         _pt1.PixelHover += (x, y) => TileHover(1, x, y);
         _grid.PixelHover += (x, y) => { _hoverSprite = x < 0 ? -1 : SpriteAt(x, y); UpdateSpriteInfo(); _grid.Invalidate(); _layer.Invalidate(); };
@@ -163,7 +168,18 @@ public sealed class PatternViewerForm : ViewerForm
 
     /// <summary>The core's name for a sprite's palette ("Sprite 1", "OBP0", "Object 3"); the number when the core has no such palette.</summary>
     string PaletteLabel(int palette) =>
-        palette >= 0 && palette < _pal.PaletteCount ? _pal.PaletteName(palette) : palette.ToString(CultureInfo.InvariantCulture);
+        palette >= 0 && palette < _palNames.Length ? _palNames[palette] : palette.ToString(CultureInfo.InvariantCulture);
+
+    /// <summary>The core's palette names, read under EmuLock (the names do not change while the system runs).</summary>
+    string[] PaletteNames()
+    {
+        lock (Host.EmuLock)
+        {
+            var names = new string[_pal.PaletteCount];
+            for (int i = 0; i < names.Length; i++) names[i] = _pal.PaletteName(i);
+            return names;
+        }
+    }
 
     /// <summary>The viewer's copies of what the core shows: sprites, sheets, palette entries (no core state is read by the UI thread after this).</summary>
     protected override void RefreshView()
@@ -174,6 +190,8 @@ public sealed class PatternViewerForm : ViewerForm
             _sprites = new SpriteInfo[n];
             _list.VirtualListSize = n;
         }
+        if (_palNames.Length != _pal.PaletteCount) _palNames = PaletteNames();
+        _perPal = _pal.ColorsPerPalette;
         int maxW = 8, maxH = 8;
         for (int i = 0; i < n; i++)
         {

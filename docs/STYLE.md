@@ -81,7 +81,8 @@ Rules:
 
 - **`EmuLock` guards the console.** Anything that reads or writes `Nes`, its chips or its mapper from outside the emulation
   thread takes it. Keep the time inside short (no file or network I/O, no UI calls, no `Invoke`), since the emulation thread
-  waits on it every frame.
+  waits on it every frame. The one exception is a debug viewer's refresh (`ViewerForm.SafeRefresh`): it runs under the lock
+  and may set control properties (text, checked state, sizes, `Invalidate`), but never paints, never `Invoke`s and never does I/O.
 - **`FrontLock` guards the finished picture** (`Front`, overlays). Copy in or out with `Buffer.BlockCopy` and let go.
 - Lock order: `EmuLock` before `FrontLock`, never the other way round. Never wait for the UI thread (`Invoke`) while holding
   either lock: `BeginInvoke` only.

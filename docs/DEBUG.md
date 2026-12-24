@@ -24,8 +24,8 @@ Images are 0xAARRGGBB, row-major, and sized by the info struct the viewer asked 
   and the picture as they were. No read side effects, no open-bus updates, no timers, no register writes. The Game Boy's
   `Memory` peeks are the ones that go through the same decoding as the bus without the effects. `NesTest inspecttest` compares
   the full save state before and after every read.
-- **Read between frames, under the emulation lock.** A shared viewer polls at most 10 to 30 times a second from the UI thread.
-  Its whole refresh (`ViewerForm.SafeRefresh`) runs inside `lock (EmuLock)`, so no frame changes a size or a buffer between two
+- **Read between frames, under the emulation lock.** A shared viewer refreshes once per presented frame (when a frame arrives;
+  every 200 ms when none does, paused or stopped), never more than 10 to 30 times a second. Its whole refresh (`ViewerForm.SafeRefresh`) runs inside `lock (EmuLock)`, so no frame changes a size or a buffer between two
   reads (a sprite that changes size after `GetSprite` still renders into the span it was sized for: `RenderSprite` fills at most
   `dest.Length` pixels). The viewer copies into buffers it owns and keeps them: a refresh allocates nothing (the NES background
   render keeps its scratch on the PPU, `[NonState]`; the palette strip reuses its arrays while the palette size holds).

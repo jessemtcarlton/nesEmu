@@ -1,6 +1,7 @@
 using Android.Content;
 using Android.Graphics;
 using Android.Views;
+using Android.Widget;
 using NesCore;
 
 namespace NesAndroid.Debug;
@@ -144,7 +145,7 @@ public sealed class AudioPanel : DebugPanel
     readonly AudioTap _tap = new();
     string _text = "";
     int _mute, _solo, _appliedMask;
-    bool _maskDirty = true, _lastAllowed = true;
+    bool _maskDirty = true, _lastAllowed = true, _refused;
 
     public AudioPanel(Context c)
     {
@@ -177,6 +178,17 @@ public sealed class AudioPanel : DebugPanel
         if (apu.Tap != _tap) apu.Tap = _tap;
         // the mutes go through the shared rules: refused while hardcore or netplay applies, and cleared then
         bool allowed = NesCore.Inspect.DebugMutes.MayMute(MutesRestricted, false);
+        if (allowed) _refused = false;
+        else if (!_refused && (_mute != 0 || _solo != 0))
+        {
+            // a refused tap: the boxes go back to the core's state, and the user is told once (Capture runs off the UI thread)
+            _refused = true;
+            _root.Post(() =>
+            {
+                _mute = 0; _solo = 0; _maskDirty = true; _root.Invalidate();
+                Toast.MakeText(_root.Context, "Sound channel mutes are disabled in hardcore mode and during netplay", ToastLength.Short)!.Show();
+            });
+        }
         if (_maskDirty || allowed != _lastAllowed)
         {
             _lastAllowed = allowed;

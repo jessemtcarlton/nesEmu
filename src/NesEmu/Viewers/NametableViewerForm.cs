@@ -93,7 +93,7 @@ public sealed class NametableViewerForm : ViewerForm
     void OnHover(int x, int y)
     {
         if (x < 0) { _info.Text = ""; return; }
-        _info.Text = _layers.DescribeMapPosition(Math.Max(0, _layer.SelectedIndex), x, y);
+        lock (Host.EmuLock) _info.Text = _layers.DescribeMapPosition(Math.Max(0, _layer.SelectedIndex), x, y);
     }
 
     protected override void RefreshView()

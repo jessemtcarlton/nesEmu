@@ -76,7 +76,6 @@ static class InspectTest
         SpriteSizeSwitchGb(dmgAcid);
         SpriteSizeSwitchNes();
         NesPaletteSpaceBase();
-        if (DebugMuteHostTest.Run(a) != 0) _fail++;
         Console.WriteLine(_fail == 0 ? "inspecttest: all checks passed" : $"inspecttest: {_fail} check(s) FAILED");
         return _fail == 0 ? 0 : 1;
     }
@@ -352,7 +351,6 @@ static class InspectTest
         Check(bytes == 0, $"game boy: 300 frames with no viewer open allocate nothing ({bytes} bytes)");
     }
 
-    /// <summary>FNV-1a over the bytes of each pixel, the same hash the probe on main printed for the reference values.</summary>
     /// <summary>S7: an index below zero or past the end is refused (ArgumentOutOfRangeException) by every index argument.</summary>
     static void RefusesBadIndexes(IConsoleCore core, string name)
     {
@@ -443,6 +441,7 @@ static class InspectTest
         catch (Exception e) { Check(false, $"{name}: a sprite that grew to 8x16 after GetSprite renders into the 8x8 span ({e.GetType().Name})"); }
     }
 
+    /// <summary>FNV-1a over the bytes of each pixel, the same hash the probe on main printed for the reference values.</summary>
     static uint Hash(ReadOnlySpan<uint> px)
     {
         uint h = 2166136261;
@@ -584,6 +583,9 @@ static class InspectTest
     {
         var snd = (ISoundInspector)core;
         if (core is Nes nes) nes.LoadCartridge(Cartridge.Load(nes, Path.Combine(_root, "testroms", "other", "nestest.nes")));
+        int count = ((ISoundInspector)core).SoundChannelCount;
+        Check(!DebugMutes.TrySetMuted(core, count, true, hardcore: false, netplay: false) && !DebugMutes.TrySetMuted(core, -1, true, hardcore: false, netplay: false),
+            $"{name}: a channel the core does not have ({count} channels) is refused, and a negative one");
         bool plain = DebugMutes.TrySetMuted(core, 0, true, hardcore: false, netplay: false);
         Check(plain && snd.SoundChannelMuted(0), $"{name}: a channel can be muted with neither hardcore mode nor netplay");
         int cleared = DebugMutes.ClearIfRestricted(core, hardcore: true, netplay: false);

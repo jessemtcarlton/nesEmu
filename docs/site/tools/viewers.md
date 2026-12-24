@@ -39,4 +39,4 @@ NES and on the Game Boy and saves a screenshot of each. Super NES, Game Boy Adva
 - A viewer closes when the system it opened on stops running.
 - Viewers cost nothing while they are closed: a frame with no viewer open allocates nothing.
 
-Code: `src/NesEmu/Viewers/` (desktop), `src/NesCore/Inspect/` (the interfaces), `src/BeamRacer.Host/DebugMutes.cs` (the mute rules).
+Code: `src/NesEmu/Viewers/` (desktop), `src/NesCore/Inspect/` (the interfaces), `src/NesCore/Inspect/DebugMutes.cs` (the mute rules).

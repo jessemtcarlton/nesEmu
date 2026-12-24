@@ -22,6 +22,7 @@ static partial class Program
             Check(host.RunningSystem == ConsoleSystem.Nes, "the NES viewers run on the NES");
             Check(form.OtherSystemItemsAvailable == 0, "no other system's menu item is offered on the NES");
             foreach (var item in NesViewerItems) Check(form.SystemItemOffered(item), $"the NES offers {item.Replace("&", "")}");
+            ViewerRefreshHoldsLock(host, Check);
             fail += OpenEachViewer("nes", new (string, Func<ViewerForm>)[]
             {
                 ("memory", () => form.ShowMemory()), ("pattern", () => form.ShowPatterns()),
@@ -46,8 +47,27 @@ static partial class Program
             }, shot, Check);
         }
         if (nesRom != null && File.Exists(nesRom) && gbRom != null && File.Exists(gbRom)) AudioMutesAcrossSystems(form, host, nesRom, gbRom, Check);
+        if (nesRom != null && File.Exists(nesRom)) SoloDoesNotTickMutes(form, host, nesRom, Check);
         Console.WriteLine($"selftest: viewers pass {(fail == 0 ? "ok" : "FAILED")}");
         return fail == 0 ? 0 : 32;
+    }
+
+    /// <summary>A viewer whose refresh records whether EmuLock is held: the core is read only under it (ViewerForm.SafeRefresh).</summary>
+    sealed class LockProbe : ViewerForm
+    {
+        public int Calls;
+        public bool Held;
+        public LockProbe(EmulatorHost host) : base(host, "Lock probe") { }
+        protected override void RefreshView() { Calls++; Held = System.Threading.Monitor.IsEntered(Host.EmuLock); }
+    }
+
+    static void ViewerRefreshHoldsLock(EmulatorHost host, Action<bool, string> check)
+    {
+        var p = new LockProbe(host);
+        p.Show(); Pump(50);
+        p.SafeRefresh();
+        check(p.Calls > 0 && p.Held, $"a viewer's refresh runs under EmuLock ({p.Calls} refreshes, lock held: {p.Held})");
+        p.Close(); Pump(20);
     }
 
     // the NES's Debug menu items for its viewers (the captions as the menu has them)
@@ -74,6 +94,29 @@ static partial class Program
         form.OpenRom(nesRom); Pump(300);
         check(gbView.IsDisposed || !gbView.Visible, "the Game Boy audio viewer closes when a NES game opens");
         check(!ChannelMuted(host, gb, 0), "closing the Game Boy audio viewer leaves no mute on the Game Boy");
+    }
+
+    /// <summary>Solo on channel 0 mutes the others; the boxes stay as the user set them (no Mute box is ticked from the core), and
+    /// unticking Solo leaves the core with no mute.</summary>
+    static void SoloDoesNotTickMutes(MainForm form, EmulatorHost host, string nesRom, Action<bool, string> check)
+    {
+        form.OpenRom(nesRom); Pump(200);
+        var nes = host.Nes;
+        var v = form.ShowAudio(); Pump(150);
+        v.SetSoloForTest(0, true); Pump(200);
+        check(CoreMuteMask(host, nes) == 0x3E, $"solo on channel 0 leaves the other five channels muted on the core (mask {CoreMuteMask(host, nes):X2})");
+        check(!v.AnyMuteTicked, "solo on channel 0 ticks no Mute box");
+        v.SetSoloForTest(0, false); Pump(200);
+        check(CoreMuteMask(host, nes) == 0, $"unticking Solo leaves the core with no mute (mask {CoreMuteMask(host, nes):X2})");
+        check(!v.AnyMuteTicked && !v.AnySoloTicked, "after unticking Solo no Mute or Solo box is ticked");
+        v.Close(); Pump(20);
+    }
+
+    static int CoreMuteMask(EmulatorHost host, IConsoleCore core)
+    {
+        int m = 0;
+        lock (host.EmuLock) for (int c = 0; c < ((ISoundInspector)core).SoundChannelCount; c++) if (((ISoundInspector)core).SoundChannelMuted(c)) m |= 1 << c;
+        return m;
     }
 
     static bool ChannelMuted(EmulatorHost host, IConsoleCore core, int channel)

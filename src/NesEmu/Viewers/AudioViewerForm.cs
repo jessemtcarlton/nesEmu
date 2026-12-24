@@ -50,6 +50,7 @@ public sealed class AudioViewerForm : ViewerForm
         BorderStyle = BorderStyle.None, BackColor = Color.White, WordWrap = false, ScrollBars = ScrollBars.Both,
     };
     bool _updating;
+    int _asked; // the mute mask the boxes last asked the core for
     readonly System.Diagnostics.Stopwatch _textClock = System.Diagnostics.Stopwatch.StartNew();
 
     public AudioViewerForm(EmulatorHost host) : base(host, "Audio Viewer")
@@ -104,6 +105,12 @@ public sealed class AudioViewerForm : ViewerForm
         this.AutoScale96();
     }
 
+    // selftest: the boxes as a user sets them
+    internal void SetSoloForTest(int channel, bool on) => _solo[channel].Checked = on;
+    internal void SetMuteForTest(int channel, bool on) => _mute[channel].Checked = on;
+    internal bool AnyMuteTicked { get { for (int i = 0; i < _channels; i++) if (_mute[i].Checked) return true; return false; } }
+    internal bool AnySoloTicked { get { for (int i = 0; i < _channels; i++) if (_solo[i].Checked) return true; return false; } }
+
     void Changed(int idx, bool mute)
     {
         if (_updating) return;
@@ -114,36 +121,42 @@ public sealed class AudioViewerForm : ViewerForm
         for (int i = 0; i < _channels; i++) { if (_solo[i].Checked) solo |= 1 << i; if (_mute[i].Checked) m |= 1 << i; }
         _updating = false;
         int mask = solo != 0 ? (~solo & ((1 << _channels) - 1)) : m;
-        // one host call per click: a refused mute is reported once, and RefreshView shows what the core really has
+        // the mask asked for is kept: the boxes are the request, and RefreshView unticks them when the core does not match
+        _asked = mask;
+        // one host call per click: a refused mute is reported once
         Host.SetDebugSoundMutes((IConsoleCore)_snd, mask);
     }
 
     protected override void RefreshView()
     {
-        // the core is read under EmuLock; the controls are updated after it is released
+        // the core is read under EmuLock (the refresh as a whole runs there, see ViewerForm.SafeRefresh)
         bool textDue = !(_textClock.ElapsedMilliseconds < 250 && _text.TextLength > 0); // the register text: 4 updates/s
         string? s = null;
-        lock (Host.EmuLock)
+        int coreMask = 0;
+        for (int r = 0; r < _rows; r++)
         {
-            for (int r = 0; r < _rows; r++)
-            {
-                // the master mix is channel SoundChannelCount for the history
-                int got = _snd.SoundChannelHistory(r, _raw);
-                if (got == AudioTap.Size) AudioTap.Trigger(_raw, _scopes[r].Data, Window);
-                else Array.Clear(_scopes[r].Data);
-            }
-            for (int i = 0; i < _channels; i++) _scopes[i].Dim = _snd.SoundChannelMuted(i);
-            if (textDue) s = _snd.SoundDescription();
+            // the master mix is channel SoundChannelCount for the history
+            int got = _snd.SoundChannelHistory(r, _raw);
+            if (got == AudioTap.Size) AudioTap.Trigger(_raw, _scopes[r].Data, Window);
+            else Array.Clear(_scopes[r].Data);
         }
         for (int i = 0; i < _channels; i++)
         {
-            _scopes[i].Invalidate();
-            // the boxes show the core's mutes: a refused mute or solo leaves them unticked, not lying
-            if (_mute[i].Checked != _scopes[i].Dim && !_updating)
-            {
-                _updating = true; _mute[i].Checked = _scopes[i].Dim; _updating = false;
-            }
+            bool muted = _snd.SoundChannelMuted(i);
+            _scopes[i].Dim = muted;
+            if (muted) coreMask |= 1 << i;
         }
+        if (textDue) s = _snd.SoundDescription();
+        // the boxes are the request: when the core does not hold what was asked (a refused mute, or hardcore or netplay cleared
+        // it), every box is unticked and the core's mask becomes the request. A box is never ticked from the core.
+        if (coreMask != _asked)
+        {
+            _asked = coreMask;
+            _updating = true;
+            for (int i = 0; i < _channels; i++) { _mute[i].Checked = false; _solo[i].Checked = false; }
+            _updating = false;
+        }
+        for (int i = 0; i < _channels; i++) _scopes[i].Invalidate();
         _scopes[_channels].Invalidate();
         if (!textDue) return;
         _textClock.Restart();
