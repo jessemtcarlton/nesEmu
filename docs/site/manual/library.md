@@ -52,10 +52,15 @@ they are not opened again. The status line shows the scan's progress.
 - **Region filter** ("All regions") next to the search box, and the **mapper filter** ("All mappers") while the NES is the
   system shown, or the folder holds NES games only (only NES games have mappers; the mapper chosen is kept and applies again
   when you come back to the NES). The Mapper column shows with the mapper filter.
-- **Views** (the row of tabs): ★ Favourites, Recent, All (with its count), then each category with its count.
+- **Views** (the row of tabs): ★ Favourites, Recent, All (with the number of games of the system shown), then folder
+  tabs where they say more than the system filter. A library kept one folder per system (a No-Intro or Redump tree, such
+  as "Nintendo - Game Boy" and "Sega - Mega Drive - Genesis") shows no folder tabs: the system filter already does that.
+  With a system chosen, its folders show as tabs when it has more than one (the NES with its cartridge, FDS and QD sets),
+  each counted within that system; with all systems shown, folder tabs show only when a folder mixes systems (a flat
+  "Games" folder). A folder tab you chose is kept while another system is shown, and comes back with its system.
   Ctrl+2 to Ctrl+9 select the first eight views.
 - **Columns**: ★, Title, Version / tags, System, Category, Region, ✓ (verified dump), Mapper, Last played. Click a
-  header to sort.
+  header to sort. The Category column shows with the folder tabs, and the Mapper column with the mapper filter.
 
 The right-hand pane shows a picture (box art when enabled, otherwise "No screenshot") and details: title, system,
 category, region, mapper, CRC32 without header, size, when it was last played and the file name. For a patched game it
@@ -119,7 +124,9 @@ Open it with ☰ > **Game** > **Library…**.
 - **Open ROM…** opens a single file; **Close** goes back to the game.
 - **Search the shelf** filters by title. The system chips under it filter by system: **All systems N** and one chip per
   system that has games, each with its number of games (the chosen one stays chosen the next time). These chips are the
-  library's only system filter; there is no Systems button in the bar. The filter applies to Favourites and Recently played too: a recent game counts under the system
+  library's only system filter; there is no Systems button in the bar. Folder chips (**All folders N** and one per folder)
+  show under them only where they say more than the system chips, by the same rule as the desktop's folder tabs: a
+  system's own folders when it has more than one, or every folder when one mixes systems. The filter applies to Favourites and Recently played too: a recent game counts under the system
   it ran as, even when it was opened from outside the folders.
 - **Order** (next to the search box) steps through **Order: A–Z** (by title, "The Legend of Zelda" under L), **Order:
   recent** (the games played last first) and **Order: most played** (the games played most often first); the rest follow in

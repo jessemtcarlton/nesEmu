@@ -139,8 +139,9 @@ and how much they may hold, in one place:
 
 - **Zips.** The images of one zip share a byte budget (`ZipBudget`, 256 MiB: `ZipLimits.MaxZipBytes`) and a count (16 images:
   `ZipLimits.MaxZipImages`). An entry that does not fit stops the reading there; the images before it stay, and the set's
-  `Problems` says how many were read (the apps show it). A damaged entry (bad deflate data, a size or CRC its header does not
-  match, more data than the header claims) is an `InvalidDataException`, never a cut. Each entry is also capped at one image (64 MiB).
+  `Problems` says how many were read (the apps show it). A damaged entry (bad deflate data or a CRC that does not match; an entry
+  holding more than its header says fails its CRC) is an `InvalidDataException`, never a cut. An entry holding less than its header
+  claims is read as it is (.NET stops at the data) and is accepted. Each entry is also capped at one image (64 MiB).
   The cores' zips (MSX, Commodore, Atari 8-bit) read through the same budget.
 - **Copy on write.** `MediaImage` keeps the original file's bytes and makes its working copy (`Data`) at the first write. Until then
   `Data` is the original's array; after a write it is the working copy, so a holder of the array from before the write reads the

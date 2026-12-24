@@ -38,12 +38,18 @@ static partial class Program
         string? folder = lib.Folder;
         int system = lib.System;
         string view = lib.View;
+        string tree = Path.Combine(Path.GetFullPath(outDir), "library-filter-tree");
+        foreach (var (sub, file) in new[] { ("Nintendo - NES", rom), ("NES hacks", rom), ("Nintendo - Game Boy", gb) })
+        {
+            Directory.CreateDirectory(Path.Combine(tree, sub));
+            File.Copy(file, Path.Combine(tree, sub, Path.GetFileName(file)), true);
+        }
         LibraryForm Open(string path)
         {
             lib.Folder = path;
             var l = form.ShowLibrary();
             var t = Stopwatch.StartNew();
-            while (!(l.IndexLoaded && l.FirmwareScanned && l.SystemTiles.Count(x => x.Games > 0) == (path == dir ? 2 : 1)) && t.Elapsed.TotalSeconds < 20) Pump(20);
+            while (!(l.IndexLoaded && l.FirmwareScanned && l.SystemTiles.Count(x => x.Games > 0) == (path == nesOnly ? 1 : 2)) && t.Elapsed.TotalSeconds < 20) Pump(20);
             Pump(100);
             return l;
         }
@@ -94,7 +100,23 @@ static partial class Program
                 $"Enter on the System button opens the tiles, no game started (shown {(!l.IsDisposed && l.SystemsShown)}, rom {host.RomPath})");
             if (!l.IsDisposed) l.Close();
             Pump(100);
-            Console.WriteLine($"selftest: library filter: remembered system, firmware-only tile, keys, tile rebuilds: {fail} failures");
+
+            // a folder per system: no folder buttons and no Category column (the system filter says it); a system with two folders
+            // shows them, counted within it; a folder view of one system is kept, not forgotten, while another system is shown
+            lib.System = -1;
+            l = Open(tree);
+            Check(l.FolderViewIds.Count == 0 && !l.CategoryShown, "a folder per system, all shown: no folder buttons: " + string.Join(", ", l.FolderViewIds));
+            l.ChooseSystem(ConsoleSystem.Nes); Pump(50);
+            Check(l.FolderViewIds.Count == 2 && l.CategoryShown && l.RowCount == 2, $"NES in two folders: their buttons and the Category column: {string.Join(", ", l.FolderViewIds)}, {l.RowCount} rows");
+            l.SelectView("NES hacks"); Pump(50);
+            Check(l.RowCount == 1 && l.ViewShown == "NES hacks", $"a folder button filters: {l.ViewShown}, {l.RowCount} rows");
+            l.ChooseSystem(ConsoleSystem.GameBoy); Pump(50);
+            Check(l.FolderViewIds.Count == 0 && l.ViewShown == "*all" && l.RowCount == 1 && lib.View == "NES hacks",
+                $"Game Boy in one folder: no folder buttons, All shown, the NES folder view kept: {l.ViewShown}, {l.RowCount} rows, saved {lib.View}");
+            l.ChooseSystem(ConsoleSystem.Nes); Pump(50);
+            Check(l.ViewShown == "NES hacks" && l.RowCount == 1, $"back to NES: its folder view again: {l.ViewShown}, {l.RowCount} rows");
+            l.Close(); Pump(100);
+            Console.WriteLine($"selftest: library filter: remembered system, firmware-only tile, keys, tile rebuilds, folder buttons: {fail} failures");
         }
         finally
         {

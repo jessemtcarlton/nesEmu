@@ -119,7 +119,7 @@ public sealed partial class LibraryForm
         _list.Visible = true;
         _systemsPanel.Visible = false;
         UpdateFirmwareBox();
-        foreach (var b in _views.Items.OfType<ToolStripButton>()) b.Checked = (string)b.Tag! == L.View;
+        foreach (var b in _views.Items.OfType<ToolStripButton>()) b.Checked = (string)b.Tag! == ShownView;
         _list.Focus();
     }
 
@@ -129,6 +129,7 @@ public sealed partial class LibraryForm
         L.System = system is { } s ? (int)s : -1;
         UpdateSystemButton();
         HideSystems();
+        BuildViews(); // the folder buttons and their counts follow the system
         Refilter();
     }
 

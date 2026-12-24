@@ -118,6 +118,18 @@ public sealed class MediaBay
         foreach (var img in Set.Images) img.WriteState(w);
     }
 
+    /// <summary>The most a state's media can take: every block of every image changed (its index and its bytes), and the slot table.
+    /// A console's state limit is its own state plus this, so a save never writes what its load would refuse.</summary>
+    public long MaxStateBytes
+    {
+        get
+        {
+            long n = 16L + 16L * Slots.Count;
+            foreach (var img in Set.Images) n += 12 + img.Data.Length + 4L * ((img.Data.Length + MediaImage.BlockSize - 1) / MediaImage.BlockSize);
+            return n;
+        }
+    }
+
     /// <summary>Reads a bay saved by <see cref="WriteState"/>: checked completely first (the same images, by CRC and in order; an
     /// image the set lacks is named in the message), then applied. Throws <see cref="InvalidDataException"/> without changing
     /// anything when it does not fit.</summary>
