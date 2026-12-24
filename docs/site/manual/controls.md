@@ -125,7 +125,7 @@ hidden, you choose which of the two drives a player.
 - **Keyboard** tab: click a key, then press the PC key for it. Esc cancels; Delete leaves it without a key.
 - Controller names follow the pad: PlayStation pads show Cross, Circle, Square, Triangle, L1, R1, Options, Create /
   Share, PS, the touchpad click and (DualSense) the mute button.
-- **Reset keyboard to defaults**, **Reset controller to defaults**, **Stick deadzone** (percent).
+- **Reset keyboard 1** (**Reset keyboard: none** with no profile), **Reset controller to defaults**, **Stick deadzone** (percent).
 
 ### Hotkeys
 

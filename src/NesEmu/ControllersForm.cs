@@ -60,7 +60,7 @@ public sealed class ControllersForm : Form
     int RowAction(int row) { var r = InputMap.RowsFor(ShownConsole); return row < r.Count ? (int)r[row] : -1; }
     readonly Label[] _colHead = new Label[4];
     readonly NumericUpDown _threshold = new() { Left = 670, Top = 638, Width = 56, Minimum = 5, Maximum = 95 };
-    readonly Button _resetKb = new() { Left = 120, Top = 636, Width = 220, Height = 26 }, _resetPad = new() { Left = 350, Top = 636, Width = 200, Height = 26, Text = "Reset controller to defaults" };
+    readonly Button _resetKb = new() { Left = 120, Top = 636, Width = ResetKeyboardWidth, Height = 26 }, _resetPad = new() { Left = 350, Top = 636, Width = 200, Height = 26, Text = "Reset controller to defaults" };
     /// <summary>The console's controller with each button's binding (Controls/BindingDiagramControl.cs); click a button to rebind it.</summary>
     readonly BindingDiagramControl _diagram = new() { Left = 10, Top = 428, Width = BindingDiagramControl.DesignWidth, Height = BindingDiagramControl.DesignHeight };
     int _capDiagram = -1; // the row being rebound from the diagram (a key goes to the keyboard profile, a button to the controller)
@@ -85,6 +85,11 @@ public sealed class ControllersForm : Form
     /// <summary>The emulated keyboard's bindings as edited (null when the running system has no keyboard).</summary>
     public KeyboardBindings? KeyboardBindings => _kbControl?.Bindings;
     KeyboardBindingControl? _kbControl;
+
+    /// <summary>The widths of the two reset buttons and their texts (the selftest measures both states of each text).</summary>
+    internal const int ResetKeyboardWidth = 220, ResetComputerKeyboardWidth = 240;
+    internal static string ResetKeyboardText(int k) => k > 0 ? $"Reset keyboard {k}" : "Reset keyboard: none";
+    internal const string ResetComputerKeyboardText = "Reset computer keyboard";
 
     public ControllersForm(Input input, InputMap map, InputConfig config, bool autoDevices, ConsoleSystem console = ConsoleSystem.Nes,
         InputKeyboard? keyboard = null, KeyboardBindings? keyboardBindings = null)
@@ -336,7 +341,7 @@ public sealed class ControllersForm : Form
         _kbInfo.Text = (k > 0 ? $"Keyboard profile {k} (shared)" : "No keyboard") + (pl.Controller.Length > 0 ? "" : "; no controller");
         _kbTip.SetToolTip(_kbInfo, (k > 0 ? $"Keyboard profile {k}: shared by every player that uses it" : "This player uses no keyboard: choose a profile on the Players tab") +
                        (pl.Controller.Length > 0 ? "" : "; no controller"));
-        _resetKb.Text = k > 0 ? $"Reset keyboard {k} to defaults" : "Reset keyboard to defaults (no keyboard profile)";
+        _resetKb.Text = ResetKeyboardText(k);
         _resetKb.Enabled = k > 0;
         var family = PlayerFamily(p);
         RefreshDiagram(p, k, family);
@@ -566,7 +571,7 @@ public sealed class ControllersForm : Form
         _kbControl = new KeyboardBindingControl(keyboard, bindings ?? NesCore.KeyboardBindings.Defaults) { Left = 10, Top = 60, Width = 770, Height = 560 };
         _kbControl.Status += t => { _status.ForeColor = Theme.Ink; _status.Text = t; };
         _kbTip.SetToolTip(_kbControl, "Click, then press the PC key for it. Esc cancels; Delete leaves it without a key.");
-        var reset = new Button { Text = "Reset computer keyboard", Left = 10, Top = 630, Width = 140, Height = 28 };
+        var reset = new Button { Text = ResetComputerKeyboardText, Left = 10, Top = 630, Width = ResetComputerKeyboardWidth, Height = 28 };
         _kbTip.SetToolTip(reset, "Put every key of the computer keyboard back to its default.");
         reset.Click += (_, _) => _kbControl.ResetAll();
         page.Controls.AddRange(new Control[] { help, _kbControl, reset });

@@ -313,8 +313,11 @@ public partial class MainActivity
             _panelRefresh.Add(() => bios.Text = _host.HasBios ? "Set disksys.rom… (set)" : "Set disksys.rom…");
             Row(bios);
         }
-        if (_host.NesActive && _host.Nes.Vs != null)
-            Row(PanelButton("Insert coin (Vs.)", InsertVsCoin), PanelButton("Vs. System DIP switches…", Leave(ShowDipDialog)));
+        if (_host.NesActive)
+        {
+            if (_host.Nes.Vs != null)
+                Row(PanelButton("Insert coin (Vs.)", InsertVsCoin), PanelButton("Vs. System DIP switches…", Leave(ShowDipDialog)));
+        }
         Label("Battery saves");
         Row(PanelButton("Export battery save…", Leave(() => BatteryTransfer.Start(this, _host, BatteryTransfer.ReqExportOne)), () => _host.HasBattery),
             PanelButton("Import battery save…", Leave(() => BatteryTransfer.Start(this, _host, BatteryTransfer.ReqImportOne)), () => _host.HasBattery));
@@ -373,7 +376,7 @@ public partial class MainActivity
         if (Shows(MenuScope.NesPicture))
         {
             Label("NES picture and palette");
-            Toggle("Remove sprite &limit (less flicker)", () => _host.RemoveSpriteLimit, SetRemoveSpriteLimit, help: "Draws every sprite past the console's limit: less flicker. Only the picture changes.");
+            Toggle("Remove sprite limit (less flicker)", () => _host.RemoveSpriteLimit, SetRemoveSpriteLimit, help: "Draws every sprite past the console's limit: less flicker. Only the picture changes.");
             Toggle("Emulate OAM corruption (accurate sprite glitches)", () => _host.EmulateOamCorruption, SetOamCorruption);
             Toggle("Use HD pack", () => _host.UseHdPacks, SetHdPacks);
             Row(PanelButton("Load HD pack (zip)…", Leave(PickHdPack), () => _host.IsLoaded && _host.NesActive));

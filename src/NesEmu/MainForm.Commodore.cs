@@ -24,13 +24,11 @@ public sealed partial class MainForm
             parent.DropDownItems.Add(it);
         }
 
-        var video = Sub("&Video standard", "Auto = PAL (50 Hz) for European releases, NTSC (60 Hz) for the others.\nChanging it power-cycles a running game.");
+        var video = Sub("&Video standard", "Auto = PAL (50 Hz) in Europe, NTSC (60 Hz) elsewhere. Changing it restarts.");
         foreach (var (key, text) in new[] { ("auto", "&Auto (by the file name)"), ("ntsc", "&NTSC (60 Hz)"), ("pal", "&PAL (50 Hz)") })
             Choice(video, text, () => _settings.CbmVideo == key, () => _settings.CbmVideo = key);
 
-        var fw = Sub("&Firmware", "BeamRacer's own KERNAL and BASIC, or Commodore's originals from your own files (KERNAL, BASIC, character ROM).\n"
-            + "The originals run every program; the built-in firmware loads and runs programs, cartridges, tapes and disks, but disk fast\n"
-            + "loaders need the originals with a 1541 drive ROM. Changing it power-cycles a running game.");
+        var fw = Sub("&Firmware", "BeamRacer's own KERNAL and BASIC, or your Commodore originals. Changing it restarts.");
         foreach (var (key, text) in new[] { ("auto", "&Automatic (the originals if set, else built-in)"), ("builtin", "&Built-in (BeamRacer's own)"), ("original", "&Original ROMs only") })
             Choice(fw, text, () => _settings.CbmFirmware == key, () => _settings.CbmFirmware = key);
         fw.DropDownItems.Add(new ToolStripSeparator());
@@ -43,15 +41,15 @@ public sealed partial class MainForm
             CommodoreSettingChanged(true);
         }));
 
-        var sid = Sub("C64 &SID", "The C64's sound chip: the first 6581 (its filter and its distortion) or the later 8580.\nChanging it power-cycles a running C64 game.");
+        var sid = Sub("C64 &SID", "C64 sound chip: the first 6581 (original) or the later 8580. Changing it restarts.");
         Choice(sid, "&6581 (original)", () => _settings.C64Sid != "8580", () => _settings.C64Sid = "6581");
         Choice(sid, "&8580 (later C64s)", () => _settings.C64Sid == "8580", () => _settings.C64Sid = "8580");
 
-        var mem = Sub("VIC-20 &memory", "The VIC-20's RAM expansion. Auto = the one the program or cartridge needs.\nChanging it power-cycles a running VIC-20 game.");
+        var mem = Sub("VIC-20 &memory", "VIC-20 RAM expansion. Auto: what the program or cartridge needs. Changing it restarts.");
         foreach (var (key, text) in new[] { ("auto", "&Auto"), ("none", "&None (5 KB)"), ("3k", "&3 KB"), ("8k", "&8 KB"), ("16k", "&16 KB"), ("24k", "&24 KB"), ("32k", "3&2 KB (with BLK5)") })
             Choice(mem, text, () => _settings.Vic20Memory == key, () => _settings.Vic20Memory = key);
 
-        var border = Sub("&Border", "How much of the border around the picture shows. Changing it power-cycles a running game.");
+        var border = Sub("&Border", "How much of the border around the picture shows. Changing it restarts a running game.");
         foreach (var (key, text) in new[] { (0, "&Normal (as a TV showed it)"), (1, "&Full"), (2, "N&one (the picture only)") })
             Choice(border, text, () => _settings.CbmBorder == key, () => _settings.CbmBorder = key);
 

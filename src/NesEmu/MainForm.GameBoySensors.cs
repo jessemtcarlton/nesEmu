@@ -165,6 +165,10 @@ public sealed partial class MainForm
     }
 
     /// <summary>The tilt controls dialog: four keys, the stick, the mouse key and how far a full tilt goes.</summary>
+    /// <summary>The text of a binding button waiting for its key (the selftest measures it against the button's column).</summary>
+    internal const string TiltWaitText = "Press a key or mouse…"; // Esc cancels and Delete clears: the tip says so
+    internal const int TiltWaitWidth = 230;
+
     internal void ShowTiltControls()
     {
         using var f = new Form
@@ -181,9 +185,9 @@ public sealed partial class MainForm
         {
             int row = i;
             grid.Controls.Add(new Label { Text = keys[i].Item1, AutoSize = true, Anchor = AnchorStyles.Left });
-            var b = new Button { Anchor = AnchorStyles.Left | AnchorStyles.Right };
+            var b = new Button { Anchor = AnchorStyles.Left | AnchorStyles.Right, MinimumSize = new Size(TiltWaitWidth, 0) };
             ShowBind(b, picked[i]);
-            b.Click += (_, _) => { b.Text = "Press a key or mouse button… (Esc cancels, Delete clears)"; b.Tag = "wait"; };
+            b.Click += (_, _) => { b.Text = TiltWaitText; b.Tag = "wait"; };
             b.KeyDown += (_, e) =>
             {
                 if (b.Tag is not "wait") return;

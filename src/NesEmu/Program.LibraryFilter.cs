@@ -20,11 +20,6 @@ static partial class Program
         if (!File.Exists(gb)) { Console.WriteLine("selftest: library filter skipped (no testroms/gb/acid2/dmg-acid2.gb)"); return 0; }
         int fail = 0;
         void Check(bool ok, string what) { if (!ok) { fail++; Console.Error.WriteLine("selftest: library filter: FAIL " + what); } }
-        var CommodoreLong = new (string Name, string Starts)[]
-        {
-            ("C64 SID", "The C64's sound chip"), ("VIC-20 memory", "The VIC-20's RAM expansion"),
-            ("Firmware", "BeamRacer's own KERNAL"), ("Video standard", "Auto = PAL (50 Hz) for European releases"),
-        };
         static void OpenSubmenus(ToolStripItem parent)
         {
             if (parent is not ToolStripDropDownItem d) return;
@@ -153,8 +148,6 @@ static partial class Program
                     string tip = it.ToolTipText ?? "";
                     if (tip.Length == 0 || Path.IsPathRooted(tip)) continue;
                     described++;
-                    // the Commodore menus are the Commodore branch's (not in this change): their long descriptions are named here
-                    if (CommodoreLong.Any(c => (it.Text ?? "").Replace("&", "") == c.Name && tip.StartsWith(c.Starts, StringComparison.Ordinal))) { Console.WriteLine($"selftest: library filter: \"{it.Text}\" is a Commodore description left for its branch ({tip.Length} characters)"); continue; }
                     Check(tip.Length <= 90 && !tip.Contains('\n'), $"\"{it.Text}\" has a description of at most 90 characters, no line breaks: {tip.Length} characters: {tip}");
                     if (tipped == null && it.Enabled && it.Visible && it.OwnerItem == top) tipped = it;
                 }

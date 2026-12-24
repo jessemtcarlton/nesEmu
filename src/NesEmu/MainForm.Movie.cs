@@ -154,6 +154,14 @@ public sealed partial class MainForm
         return m;
     }
 
+    /// <summary>The height of the netplay dialog's intro: room for the lines of LAN, router and player text (the selftest measures it).</summary>
+    internal const int NetplayIntroHeight = 130;
+
+    /// <summary>The intro of the netplay dialog: the host's addresses and what players need, or what a joiner enters.</summary>
+    internal static string NetplayIntro(bool host) => host
+        ? "Your IP addresses (LAN): " + (NetplayAddress.LocalAddresses() is { Count: > 0 } l ? string.Join(", ", l) : "unknown") + "\nFor internet play, forward the UDP port on your router and give your public IP to the players. They need the same game (any dump). You are player 1."
+        : "Enter the host's IP (host:port optional). Any dump of the host's game works, from your library or recent files. Controller 1 becomes the player number the host gives you (2-4).";
+
     internal void ShowNetplayDialog(bool host)
     {
         if (host && !Host.IsLoaded) { MessageBox.Show(this, "Load a ROM first.", "BeamRacer"); return; }
@@ -161,11 +169,11 @@ public sealed partial class MainForm
         var f = new Form
         {
             Text = host ? "Host netplay game" : "Join netplay game", FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false,
-            StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(440, host ? (canSend ? 380 : 330) : 250), ShowInTaskbar = false,
+            StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(440, host ? (canSend ? 444 : 394) : 314), ShowInTaskbar = false,
         };
         int y = 10;
-        var info = new Label { Left = 12, Top = y, Width = 416, Height = 66 };
-        y += 72;
+        var info = new Label { Left = 12, Top = y, Width = 416, Height = NetplayIntroHeight }; // the rows below move down with it
+        y += NetplayIntroHeight + 6;
         var addrLbl = new Label { Left = 12, Top = y + 3, Width = 110, Text = "Host address", Visible = !host };
         var addr = new TextBox { Left = 130, Top = y, Width = 200, Text = _lastNetplayAddress, Visible = !host };
         var portLbl = new Label { Left = 12, Top = y + 3, Width = 110, Text = "UDP port", Visible = host };
@@ -193,7 +201,7 @@ public sealed partial class MainForm
         // sending the game: off by default, confirmed per session (MainForm.NetplayGame.cs; Netplay > Allow sending games hides it)
         var share = new CheckBox { Left = 12, Top = y + 30, Width = 416, Height = 44, Visible = canSend, Checked = false,
             Text = "Send the game to players who don't have it. I have the right to share this file (e.g. homebrew or my own work)." };
-        y = host ? y + (canSend ? 84 : 34) : 112;
+        y = host ? y + (canSend ? 84 : 34) : 176;
         var status = new Label { Left = 12, Top = y, Width = 416, Height = host ? 46 : 86, ForeColor = Theme.Cyan }; // a joiner's messages name the game it needs
         if (!host) y += 40;
         var go = new Button { Left = 252, Top = y + 52, Width = 85, Text = host ? "Start" : "Connect" };
@@ -218,9 +226,7 @@ public sealed partial class MainForm
         f.AcceptButton = go; f.CancelButton = cancel;
         Theme.Apply(f);
         f.AutoScale96();
-        info.Text = host
-            ? "Your IP addresses (LAN): " + (NetplayAddress.LocalAddresses() is { Count: > 0 } l ? string.Join(", ", l) : "unknown") + "\nFor internet play forward the UDP port on your router and give your public IP to the other players. Players need the same game (any dump); with sending on, you can offer it to them. You are player 1."
-            : "Enter the host's IP address (optionally host:port). The host's game is looked for in your library and recent files (any dump of it: header or zip do not matter) and loaded; a patch the host plays with is sent to you. Your controller 1 becomes the player number the host gives you (2-4).";
+        info.Text = NetplayIntro(host);
         CancellationTokenSource? cts = null;
         bool busy = false;
         cancel.Click += (_, _) => { cts?.Cancel(); };
