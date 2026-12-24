@@ -106,7 +106,7 @@ static class AppMenus
             Click = () => c.Set(x => x.ShowSlowdownIndicator = !x.ShowSlowdownIndicator, (h, x) => h.ShowSlowdownIndicator = x.ShowSlowdownIndicator) });
 
         var help = new MenuNode { Text = "_Help" };
-        help.Items.Add(new MenuNode { Text = "_About BeamRacer", Click = () => c.Ui.Status($"BeamRacer cross-platform preview {typeof(AppMenus).Assembly.GetName().Version} on {Environment.OSVersion.Platform}, {s.Host.AudioInfo}") });
+        help.Items.Add(new MenuNode { Text = "_About BeamRacer", Click = () => c.Ui.Status($"{NesCore.BuildInfo.Line}, cross-platform preview on {Environment.OSVersion.Platform}, {s.Host.AudioInfo}") });
         return [file, emu, view, help];
     }
 

@@ -497,7 +497,16 @@ static partial class Theme
                 TextRenderer.DrawText(g, _tc.TabPages[i].Text, _tc.Font, r, on ? Ink : Dim,
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
             }
+            // the frame Windows draws round the page (light 3-D edges between the page and the control's edge): painted the
+            // window's colour, with one Rim line round the page, so it matches the app's other panels
             var page = _tc.DisplayRectangle;
+            using (var under = new SolidBrush(_tc.Parent?.BackColor ?? Night))
+            {
+                g.FillRectangle(under, 0, stripBottom, page.Left, _tc.Height - stripBottom);
+                g.FillRectangle(under, page.Right, stripBottom, _tc.Width - page.Right, _tc.Height - stripBottom);
+                g.FillRectangle(under, page.Left, page.Bottom, page.Width, _tc.Height - page.Bottom);
+                g.FillRectangle(under, page.Left, stripBottom, page.Width, Math.Max(0, page.Top - stripBottom));
+            }
             using var rim = new Pen(Rim);
             g.DrawRectangle(rim, page.Left - 1, page.Top - 1, page.Width + 1, page.Height + 1);
         }
