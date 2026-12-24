@@ -483,8 +483,9 @@ item is tagged with the systems it belongs to (`ForSystems` in the code); a fami
 | Input > Keyboard capture, Type characters, Paste text, Stop typing | systems with a keyboard |
 | the items below | NES only |
 
-When a game of another system than the NES runs, the NES-only windows (memory, pattern, nametable, status and audio
-viewers, the debugger, the code/data logger, the Lua window, the TAS editor) close. The RAM Search window stays open.
+When a game of another system starts, the Debugger, the code/data logger and the CPU / PPU status windows close at once. The
+viewers (memory, pattern, nametable and audio) close at their next refresh if the new system does not offer them, and the
+audio viewer unmutes its channels when it closes. The RAM Search window stays open.
 NES only:
 
 - the **Disk** menu, and the Debug items for the debugger, the code/data logger and the CPU / PPU status

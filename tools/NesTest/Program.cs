@@ -175,6 +175,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "nsfprobe" => NsfTest.Probe(args),
     "gbtest" => GbTest.Run(args),
     "inspecttest" => InspectTest.Run(args),
+    "debugmutetest" => DebugMuteHostTest.Run(args),
     "gbboot" => GbBootTest.Run(args),
     "sneschips" => SnesChipTest.Run(args),
     "gbframes" => GbTest.Frames(args),

@@ -24,18 +24,28 @@ Images are 0xAARRGGBB, row-major, and sized by the info struct the viewer asked 
   and the picture as they were. No read side effects, no open-bus updates, no timers, no register writes. The Game Boy's
   `Memory` peeks are the ones that go through the same decoding as the bus without the effects. `NesTest inspecttest` compares
   the full save state before and after every read.
-- **Read between frames, under the emulation lock.** The viewer polls at most 10 to 30 times a second from the UI thread inside
-  `lock (EmuLock)`, copying into buffers the viewer owns. Renders allocate nothing themselves; the viewer keeps its buffers.
+- **Read between frames, under the emulation lock.** A shared viewer polls at most 10 to 30 times a second from the UI thread.
+  Its whole refresh (`ViewerForm.SafeRefresh`) runs inside `lock (EmuLock)`, so no frame changes a size or a buffer between two
+  reads (a sprite that changes size after `GetSprite` still renders into the span it was sized for: `RenderSprite` fills at most
+  `dest.Length` pixels). The viewer copies into buffers it owns and keeps them: a refresh allocates nothing (the NES background
+  render keeps its scratch on the PPU, `[NonState]`; the palette strip reuses its arrays while the palette size holds).
+- **Index arguments are checked.** A negative index, or one past the count, throws `ArgumentOutOfRangeException` on every
+  interface method (`inspecttest` checks both cores).
 - **No cost when no viewer is open.** The cores do no inspection work on the frame path. `inspecttest` runs 300 frames with no
   viewer and checks that they allocate nothing.
 - **What is shown is the state now.** A layer or sprite image is the console's current memory, not a record of the frame. A
   game that changes scroll, palettes or tiles inside a frame (dmg-acid2 changes its horizontal scroll on many scanlines) shows
   its end-of-frame state in the layer view. Viewers say so where it matters.
 - **Mute is debug only.** `SetSoundChannelMuted` leaves a channel out of the mix the host plays. It changes no state, is not in
-  a save state or a movie. `BeamRacer.Host`'s `DebugMutes` and `EmulatorHost.SetDebugSoundMute` are the only way a viewer sets one:
-  a mute is refused while RetroAchievements hardcore mode or a netplay session applies, a netplay session starts with every mute
-  cleared, and while hardcore mode is on every mute is cleared after each frame. Unmuting always works. The mute and the
+  a save state or a movie. `NesCore.Inspect.DebugMutes` holds the rules and is the only way a viewer sets one (through `EmulatorHost.SetDebugSoundMutes`
+  on the desktop, and through the same rules in the Android debug screen's audio panel). A mute is refused while RetroAchievements
+  hardcore mode or a netplay session applies (one notice per refused click), a netplay session starts with every mute cleared,
+  and while hardcore mode is on every mute is cleared after each frame. A mute only ever applies to the core that is running: a
+  viewer closing on another core unmutes its own core. Unmuting always works. The mute and the
   waveform history are `[NonState]` fields (a state load leaves them alone).
+- **Writes are a viewer's, in their own space.** The NES's `vram` space is read-only, as it is on the main build; palette RAM and,
+  where the cartridge's CHR is RAM, CHR have their own writable spaces. A region with a console address says so (the NES palette
+  at `$3F00`); the viewers show the address.
 - **Layer hide** (planned, per layer) follows the same rule: it changes only what is drawn into the picture, never timing or
   state, and is off in hardcore mode and netplay.
 - **Indices** are the core's own: a palette index is the viewer's list of `IPaletteInspector` palettes (the same index a tile

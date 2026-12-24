@@ -1,5 +1,6 @@
 using NesEmu.Viewers;
 using NesCore.Systems;
+using NesCore.Inspect;
 
 namespace NesEmu;
 
@@ -20,6 +21,7 @@ static partial class Program
             Pump(200);
             Check(host.RunningSystem == ConsoleSystem.Nes, "the NES viewers run on the NES");
             Check(form.OtherSystemItemsAvailable == 0, "no other system's menu item is offered on the NES");
+            foreach (var item in NesViewerItems) Check(form.SystemItemOffered(item), $"the NES offers {item.Replace("&", "")}");
             fail += OpenEachViewer("nes", new (string, Func<ViewerForm>)[]
             {
                 ("memory", () => form.ShowMemory()), ("pattern", () => form.ShowPatterns()),
@@ -33,14 +35,50 @@ static partial class Program
             Pump(200);
             Check(host.RunningSystem == ConsoleSystem.GameBoy, "the Game Boy viewers run on the Game Boy");
             Check(form.OtherSystemItemsAvailable == 0, "no NES-only item (debugger, status, logger) is offered on the Game Boy");
+            foreach (var item in new[] { "&Memory Viewer", "&Pattern Tables", "&Nametable (Background) Viewer", "&Audio Viewer" })
+                Check(form.SystemItemOffered(item), $"the Game Boy offers {item.Replace("&", "")}");
+            foreach (var item in new[] { "&Debugger", "&Code/Data Logger", "CPU / PPU &Status" })
+                Check(!form.SystemItemOffered(item), $"the Game Boy does not offer {item.Replace("&", "")}");
             fail += OpenEachViewer("gb", new (string, Func<ViewerForm>)[]
             {
                 ("memory", () => form.ShowMemory()), ("sprites-and-palettes", () => form.ShowPatterns()),
                 ("layers", () => form.ShowNametables()), ("sound", () => form.ShowAudio()),
             }, shot, Check);
         }
+        if (nesRom != null && File.Exists(nesRom) && gbRom != null && File.Exists(gbRom)) AudioMutesAcrossSystems(form, host, nesRom, gbRom, Check);
         Console.WriteLine($"selftest: viewers pass {(fail == 0 ? "ok" : "FAILED")}");
         return fail == 0 ? 0 : 32;
+    }
+
+    // the NES's Debug menu items for its viewers (the captions as the menu has them)
+    static readonly string[] NesViewerItems =
+    {
+        "&Memory Viewer", "&Pattern Tables", "&Nametable (Background) Viewer", "&Audio Viewer", "&Debugger", "&Code/Data Logger", "CPU / PPU &Status",
+    };
+
+    /// <summary>A viewer open when the system changes closes, and takes its own core's mutes off with it: the NES audio viewer's mute
+    /// on the NES, the Game Boy's on the Game Boy (the mute is never left on a core that is not running).</summary>
+    static void AudioMutesAcrossSystems(MainForm form, EmulatorHost host, string nesRom, string gbRom, Action<bool, string> check)
+    {
+        form.OpenRom(nesRom); Pump(200);
+        var nes = host.Nes;
+        var nesView = form.ShowAudio(); Pump(150);
+        host.SetDebugSoundMutes(nes, 1);
+        form.OpenRom(gbRom); Pump(300);
+        check(nesView.IsDisposed || !nesView.Visible, "the NES audio viewer closes when a Game Boy game opens");
+        check(!ChannelMuted(host, nes, 0), "closing the NES audio viewer leaves no mute on the NES (host.Nes.Apu.MuteMask is 0)");
+
+        IConsoleCore gb = host.Core;
+        var gbView = form.ShowAudio(); Pump(150);
+        host.SetDebugSoundMutes(gb, 1);
+        form.OpenRom(nesRom); Pump(300);
+        check(gbView.IsDisposed || !gbView.Visible, "the Game Boy audio viewer closes when a NES game opens");
+        check(!ChannelMuted(host, gb, 0), "closing the Game Boy audio viewer leaves no mute on the Game Boy");
+    }
+
+    static bool ChannelMuted(EmulatorHost host, IConsoleCore core, int channel)
+    {
+        lock (host.EmuLock) return ((ISoundInspector)core).SoundChannelMuted(channel);
     }
 
     static int OpenEachViewer(string system, (string Name, Func<ViewerForm> Open)[] viewers, Action<Form, string> shot, Action<bool, string> check)

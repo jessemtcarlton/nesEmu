@@ -11,9 +11,9 @@ namespace NesCore;
 public sealed partial class Ppu
 {
     // the background viewer's scratch, kept between refreshes (a refresh allocates nothing)
-    readonly byte[] _bgChr = new byte[0x1000];
-    readonly byte[][] _bgNt = { new byte[0x400], new byte[0x400], new byte[0x400], new byte[0x400] };
-    readonly uint[] _bgPal = new uint[16];
+    [NonState] readonly byte[] _bgChr = new byte[0x1000];
+    [NonState] readonly byte[][] _bgNt = { new byte[0x400], new byte[0x400], new byte[0x400], new byte[0x400] };
+    [NonState] readonly uint[] _bgPal = new uint[16];
 
     /// <summary>Palette RAM entry <paramref name="index"/> (0-31, as stored) as 0xAARRGGBB.</summary>
     internal uint StoredColor(int index) => Colorize(PaletteRam[index] & 0x3F) | 0xFF000000u;

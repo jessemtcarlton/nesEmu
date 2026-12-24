@@ -1,4 +1,3 @@
-using NesEmu;
 using GbCore;
 using NesCore;
 using NesCore.Inspect;
@@ -72,6 +71,11 @@ static class InspectTest
         HardcoreAndNetplayMutes(dmg, "game boy");
         HardcoreAndNetplayMutes(new Nes(), "nes");
 
+        RefusesBadIndexes(dmg, "game boy");
+        RefusesBadIndexes(LoadedNes(), "nes");
+        SpriteSizeSwitchGb(dmgAcid);
+        SpriteSizeSwitchNes();
+        if (DebugMuteHostTest.Run(a) != 0) _fail++;
         Console.WriteLine(_fail == 0 ? "inspecttest: all checks passed" : $"inspecttest: {_fail} check(s) FAILED");
         return _fail == 0 ? 0 : 1;
     }
@@ -348,6 +352,90 @@ static class InspectTest
     }
 
     /// <summary>FNV-1a over the bytes of each pixel, the same hash the probe on main printed for the reference values.</summary>
+    /// <summary>S7: an index below zero or past the end is refused (ArgumentOutOfRangeException) by every index argument.</summary>
+    static void RefusesBadIndexes(IConsoleCore core, string name)
+    {
+        if (core is ISpriteInspector sp)
+        {
+            Refuses($"{name}: sprite -1", () => sp.GetSprite(-1, out _));
+            Refuses($"{name}: sprite -1 render", () => sp.RenderSprite(-1, new uint[64]));
+        }
+        if (core is ITileInspector ti)
+        {
+            Refuses($"{name}: tile sheet -1", () => ti.GetTileSheet(-1, out _));
+            Refuses($"{name}: tile sheet -1 render", () => ti.RenderTileSheet(-1, 0, new uint[64]));
+        }
+        if (core is ILayerInspector li)
+        {
+            Refuses($"{name}: layer -1", () => li.GetLayer(-1, out _));
+            Refuses($"{name}: layer -1 render", () => li.RenderLayer(-1, new uint[64]));
+        }
+        if (core is IPaletteInspector pi)
+        {
+            Refuses($"{name}: palette -1", () => pi.PaletteName(-1));
+            Refuses($"{name}: colour -1", () => pi.PaletteColor(0, -1));
+            Refuses($"{name}: raw colour of palette -1", () => pi.PaletteRawValue(-1, 0));
+        }
+        if (core is ISoundInspector si)
+        {
+            Refuses($"{name}: channel -1 mute", () => si.SoundChannelMuted(-1));
+            Refuses($"{name}: channel -1 name", () => si.SoundChannelName(-1));
+            Refuses($"{name}: channel -1 history", () => si.SoundChannelHistory(-1, new float[16]));
+        }
+    }
+
+    static void Refuses(string what, Action act)
+    {
+        try { act(); Check(false, $"{what} is refused"); }
+        catch (ArgumentOutOfRangeException) { Check(true, $"{what} is refused"); }
+        catch (Exception e) { Check(false, $"{what} is refused ({e.GetType().Name})"); }
+    }
+
+    static Nes LoadedNes()
+    {
+        var nes = new Nes();
+        nes.LoadCartridge(Cartridge.Load(nes, Path.Combine(_root, "testroms", "other", "nestest.nes")));
+        return nes;
+    }
+
+    /// <summary>S7/M2: the sprite is sized 8x8 by GetSprite, the LCD's sprite size then changes to 8x16 (dmg-acid2 runs both), and
+    /// RenderSprite into the 8x8 span the viewer sized from the first call draws what fits and throws nothing.</summary>
+    static void SpriteSizeSwitchGb(string acidRom)
+    {
+        var gb = Boot(acidRom, GbModel.Dmg);
+        for (int f = 0; f < 2; f++) gb.RunFrame();
+        gb.Ppu.Oam[0] = 26; gb.Ppu.Oam[1] = 28; gb.Ppu.Oam[2] = 1; gb.Ppu.Oam[3] = 0;
+        gb.Ppu.Lcdc = 0x93; // 8x8 sprites
+        ISpriteInspector s = gb;
+        s.GetSprite(0, out var info);
+        Check(info.Height == 8, "game boy: sprite 0 is 8 rows tall at the first call");
+        gb.Ppu.Lcdc = 0x97; // 8x16 sprites now
+        SpriteSizeSwitchRender(s, "game boy");
+    }
+
+    static void SpriteSizeSwitchNes()
+    {
+        var nes = LoadedNes();
+        nes.RunFrame();
+        var mem = ((IConsoleCore)nes).Memory;
+        var oam = mem.First(m => m.Name == "oam");
+        var cpu = mem.First(m => m.Name == "cpu");
+        oam.Poke(0, 20); oam.Poke(1, 1); oam.Poke(2, 0); oam.Poke(3, 30); // sprite 0: y 20, tile 1, x 30
+        cpu.Poke(0x2000, 0x00); // PPUCTRL: 8x8 sprites
+        ISpriteInspector s = nes;
+        s.GetSprite(0, out var info);
+        Check(info.Height == 8, "nes: sprite 0 is 8 rows tall at the first call");
+        cpu.Poke(0x2000, 0x20); // 8x16 sprites now
+        SpriteSizeSwitchRender(s, "nes");
+    }
+
+    static void SpriteSizeSwitchRender(ISpriteInspector s, string name)
+    {
+        var px = new uint[64]; // the 8x8 span
+        try { s.RenderSprite(0, px); Check(true, $"{name}: a sprite that grew to 8x16 after GetSprite renders into the 8x8 span"); }
+        catch (Exception e) { Check(false, $"{name}: a sprite that grew to 8x16 after GetSprite renders into the 8x8 span ({e.GetType().Name})"); }
+    }
+
     static uint Hash(ReadOnlySpan<uint> px)
     {
         uint h = 2166136261;
