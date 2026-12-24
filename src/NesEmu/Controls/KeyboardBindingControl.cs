@@ -6,7 +6,7 @@ namespace NesEmu;
 
 /// <summary>
 /// The controller setup's drawing of an emulated keyboard (from the core's <see cref="InputKeyboard"/>): every key with its legend
-/// and, below it, the PC keys bound to it. Click a key, then press the PC key for it (Esc cancels, Backspace while waiting clears
+/// and, below it, the PC keys bound to it. Click a key, then press the PC key for it (Esc cancels, Delete while waiting clears
 /// the key); right-click a key to go back to its default. The host keys are by position (<see cref="HidKeys"/>).
 /// </summary>
 public sealed class KeyboardBindingControl : Control
@@ -99,7 +99,7 @@ public sealed class KeyboardBindingControl : Control
         else
         {
             _waiting = k;
-            Status?.Invoke($"Press the PC key for {k.Label} (Esc cancels, Backspace leaves it without a key)");
+            Status?.Invoke($"Press the PC key for {k.Label} (Esc cancels, Delete leaves it without a key)");
         }
         Invalidate();
     }
@@ -113,7 +113,7 @@ public sealed class KeyboardBindingControl : Control
         var k = _waiting;
         int vk = (int)(keyData & Keys.KeyCode);
         if (vk == (int)Keys.Escape) { _waiting = null; Invalidate(); Status?.Invoke("Cancelled"); return true; }
-        if (vk == (int)Keys.Back) { _bindings.Set(k, []); _waiting = null; Invalidate(); Status?.Invoke($"{k.Label}: no PC key"); return true; }
+        if (vk == (int)Keys.Delete) { _bindings.Set(k, []); _waiting = null; Invalidate(); Status?.Invoke($"{k.Label}: no PC key"); return true; }
         int hid = vk switch
         {
             0x10 => HidKeyboard.Down(HidKeys.RightShift) ? HidKeys.RightShift : HidKeys.LeftShift,

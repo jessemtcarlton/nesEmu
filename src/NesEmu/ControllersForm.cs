@@ -565,7 +565,7 @@ public sealed class ControllersForm : Form
         };
         _kbControl = new KeyboardBindingControl(keyboard, bindings ?? NesCore.KeyboardBindings.Defaults) { Left = 10, Top = 60, Width = 770, Height = 560 };
         _kbControl.Status += t => { _status.ForeColor = Theme.Ink; _status.Text = t; };
-        _kbTip.SetToolTip(_kbControl, "Click, then press the PC key for it. Esc cancels; Backspace leaves it without a key.");
+        _kbTip.SetToolTip(_kbControl, "Click, then press the PC key for it. Esc cancels; Delete leaves it without a key.");
         var reset = new Button { Text = "Reset computer keyboard", Left = 10, Top = 630, Width = 140, Height = 28 };
         _kbTip.SetToolTip(reset, "Put every key of the computer keyboard back to its default.");
         reset.Click += (_, _) => _kbControl.ResetAll();
