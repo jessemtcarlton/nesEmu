@@ -61,10 +61,24 @@ public sealed partial class Nes : IConsoleCore, IBiosCore
             if (save > 0)
                 list.Add(new MemorySpace("save", MemoryKind.SaveRam, save, a => a < Mapper.SaveRam.Length ? Mapper.SaveRam[a] : (byte)0,
                     (a, v) => { if (a < Mapper.SaveRam.Length) Mapper.SaveRam[a] = v; }, baseAddress: 0x6000, searchable: true));
-            list.Add(new MemorySpace("vram", MemoryKind.VideoRam, 0x4000, a => Ppu.PeekVram((ushort)a)));
+            list.Add(new MemorySpace("vram", MemoryKind.VideoRam, 0x4000, a => Ppu.PeekVram((ushort)a), (a, v) =>
+            {
+                // the PPU bus writes the viewers allow: palette RAM, and CHR where the cartridge's CHR is RAM
+                if (a >= 0x3F00) Ppu.PaletteRam[Ppu.PaletteIndex((ushort)a)] = v;
+                else if (a < 0x2000 && Cart is { ChrIsRam: true } c) c.Mapper.ChrWrite((ushort)a, v);
+            }));
             list.Add(new MemorySpace("oam", MemoryKind.Oam, Ppu.Oam.Length, a => Ppu.Oam[a], (a, v) => Ppu.Oam[a] = v));
             list.Add(new MemorySpace("palette", MemoryKind.Palette, Ppu.PaletteRam.Length, a => Ppu.PaletteRam[a], (a, v) => Ppu.PaletteRam[a] = v));
             list.Add(new MemorySpace("achievements", MemoryKind.Achievements, (int)RaNesMemory.Size, a => RaNesMemory.Read(this, (uint)a)));
+            // the cartridge's PRG and CHR, for the memory viewer (appended, so the earlier indexes stay as they were)
+            if (Cart != null)
+            {
+                list.Add(new MemorySpace("prg", MemoryKind.Other, Cart.Prg.Length, a => Cart.Prg[a]));
+                if (Cart.Chr.Length > 0)
+                    list.Add(Cart.ChrIsRam
+                        ? new MemorySpace("chr", MemoryKind.Other, Cart.Chr.Length, a => Cart.Chr[a], (a, v) => Cart.Chr[a] = v)
+                        : new MemorySpace("chr", MemoryKind.Other, Cart.Chr.Length, a => Cart.Chr[a]));
+            }
             _memoryFor = Cart;
             return _memory = list.ToArray();
         }

@@ -16,4 +16,8 @@ public interface ILayerInspector
     /// row-major, 0xAARRGGBB, colours as the console would show them (a transparent colour in the map is drawn as its palette's
     /// colour 0). <paramref name="dest"/> must hold MapWidth x MapHeight pixels.</summary>
     void RenderLayer(int layer, Span<uint> dest);
+
+    /// <summary>A line for the viewer's hover: what the map cell at (<paramref name="x"/>, <paramref name="y"/>) of layer
+    /// <paramref name="layer"/> holds (tile, attribute, address). Reads only; called from the UI thread under the emulator lock.</summary>
+    string DescribeMapPosition(int layer, int x, int y);
 }

@@ -21,4 +21,8 @@ public struct LayerInfo
     /// <summary>Screen position of the window's top-left corner (as the console computes it).</summary>
     public int WindowX;
     public int WindowY;
+    /// <summary>Side of a block sharing one attribute entry in pixels (the NES: 32), or 0 when the layer has none.</summary>
+    public int AttributeBlock;
+    /// <summary>One line the viewer shows under the map (the NES: mirroring and the background pattern table); may be empty.</summary>
+    public string Note;
 }

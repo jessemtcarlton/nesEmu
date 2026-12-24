@@ -59,6 +59,7 @@ public sealed partial class GameBoy : ISpriteInspector, ITileInspector, ILayerIn
         if (layer == 0)
         {
             info.Name = (Ppu.Lcdc & 8) != 0 ? "Background ($9C00)" : "Background ($9800)";
+            info.Note = $"LCDC ${Ppu.Lcdc:X2}   tile data {((Ppu.Lcdc & 0x10) != 0 ? "$8000" : "$8800")}";
             info.ScrollX = Ppu.Scx;
             info.ScrollY = Ppu.Scy;
             info.Enabled = CgbMode || (Ppu.Lcdc & 1) != 0;
@@ -67,6 +68,7 @@ public sealed partial class GameBoy : ISpriteInspector, ITileInspector, ILayerIn
         else
         {
             info.Name = (Ppu.Lcdc & 0x40) != 0 ? "Window ($9C00)" : "Window ($9800)";
+            info.Note = $"LCDC ${Ppu.Lcdc:X2}";
             info.Enabled = windowOn;
             info.WindowEnabled = windowOn;
         }
@@ -145,5 +147,34 @@ public sealed partial class GameBoy : ISpriteInspector, ITileInspector, ILayerIn
     {
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(channel, Channels);
         Apu.MuteMask = muted ? Apu.MuteMask | 1 << channel : Apu.MuteMask & ~(1 << channel);
+    }
+
+    string ILayerInspector.DescribeMapPosition(int layer, int x, int y)
+    {
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(layer, 2);
+        if ((uint)x >= 256 || (uint)y >= 256) return "";
+        int map = layer == 0 ? ((Ppu.Lcdc & 8) != 0 ? 0x1C00 : 0x1800) : ((Ppu.Lcdc & 0x40) != 0 ? 0x1C00 : 0x1800);
+        int tx = x / 8, ty = y / 8;
+        int at = map + ty * 32 + tx;
+        int tile = Ppu.Vram[at];
+        string attr = CgbMode ? $"   attributes ${Ppu.Vram[0x2000 + at]:X2}" : "";
+        return $"map ${0x8000 + at:X4}  tile ({tx},{ty})  tile index ${tile:X2}{attr}";
+    }
+
+    void ISoundInspector.SetSoundHistory(bool on) => Apu.SetHistory(on);
+
+    int ISoundInspector.SoundChannelHistory(int channel, Span<float> dest)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(channel);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(channel, ((ISoundInspector)this).SoundChannelCount);
+        return Apu.CopyHistory(channel, dest);
+    }
+
+    string ISoundInspector.SoundDescription()
+    {
+        var sb = new System.Text.StringBuilder();
+        for (int c = 0; c < Channels; c++)
+            sb.Append(((ISoundInspector)this).SoundChannelName(c)).Append(": ").Append(((ISoundInspector)this).SoundChannelState(c)).Append("\r\n");
+        return sb.ToString();
     }
 }

@@ -297,14 +297,15 @@ public sealed partial class MainForm : Form
         tools.DropDownItems.Add(NesOnly(_tasItem));
 
         var dbg = new ToolStripMenuItem("&Debug");
-        dbg.DropDownItems.Add(new ToolStripMenuItem("&Debugger…", null, (_, _) => { if (!HardcoreBlocked("The debugger")) ShowDebugger(); }) { ShortcutKeys = Keys.Control | Keys.D });
-        dbg.DropDownItems.Add(new ToolStripMenuItem("&Code/Data Logger…", null, (_, _) => { if (!HardcoreBlocked("The code/data logger")) ShowCdl(); }));
+        dbg.DropDownItems.Add(NesOnly(new ToolStripMenuItem("&Debugger…", null, (_, _) => { if (!HardcoreBlocked("The debugger")) ShowDebugger(); }) { ShortcutKeys = Keys.Control | Keys.D }));
+        dbg.DropDownItems.Add(NesOnly(new ToolStripMenuItem("&Code/Data Logger…", null, (_, _) => { if (!HardcoreBlocked("The code/data logger")) ShowCdl(); })));
         dbg.DropDownItems.Add(new ToolStripSeparator());
-        dbg.DropDownItems.Add(new ToolStripMenuItem("&Memory Viewer", null, (_, _) => { if (!HardcoreBlocked("The memory viewer")) ShowMemory(); }));
-        dbg.DropDownItems.Add(new ToolStripMenuItem("&Pattern Tables && Sprites", null, (_, _) => ShowPatterns()));
-        dbg.DropDownItems.Add(new ToolStripMenuItem("&Nametable (Background) Viewer", null, (_, _) => ShowNametables()));
-        dbg.DropDownItems.Add(new ToolStripMenuItem("CPU / PPU &Status", null, (_, _) => ShowStatus()));
-        dbg.DropDownItems.Add(new ToolStripMenuItem("&Audio Viewer", null, (_, _) => ShowAudio()));
+        // the viewers that work on any system: each shows when the running core implements the interfaces it reads (NesCore.Inspect)
+        dbg.DropDownItems.Add(ForSystemsWhere(new ToolStripMenuItem("&Memory Viewer", null, (_, _) => { if (!HardcoreBlocked("The memory viewer")) ShowMemory(); }), r => r == null || Host.Core != null));
+        dbg.DropDownItems.Add(ForSystemsWhere(new ToolStripMenuItem("&Pattern Tables && Sprites", null, (_, _) => ShowPatterns()), r => r == null || Host.Core is NesCore.Inspect.ISpriteInspector and NesCore.Inspect.ITileInspector and NesCore.Inspect.IPaletteInspector));
+        dbg.DropDownItems.Add(ForSystemsWhere(new ToolStripMenuItem("&Nametable (Background) Viewer", null, (_, _) => ShowNametables()), r => r == null || Host.Core is NesCore.Inspect.ILayerInspector));
+        dbg.DropDownItems.Add(NesOnly(new ToolStripMenuItem("CPU / PPU &Status", null, (_, _) => ShowStatus())));
+        dbg.DropDownItems.Add(ForSystemsWhere(new ToolStripMenuItem("&Audio Viewer", null, (_, _) => ShowAudio()), r => r == null || Host.Core is NesCore.Inspect.ISoundInspector));
 
         var input = new ToolStripMenuItem("&Input");
         input.DropDownItems.Add(new ToolStripMenuItem("&Controllers, buttons && hotkeys…", null, (_, _) => ShowControllers()));
@@ -370,7 +371,7 @@ public sealed partial class MainForm : Form
         help.DropDownItems.Add(new ToolStripMenuItem("&Licences…", null, (_, _) => { using var f = new LicencesForm(); f.ShowDialog(this); }));
         help.DropDownItems.Add(new ToolStripMenuItem("&Plugins…", null, (_, _) => ShowPlugins())); // MainForm.Plugins.cs
         BuildKeyboardMenu(input); // MainForm.Keyboard.cs
-        _menu.Items.AddRange(new ToolStripItem[] { file, emu, NesOnly(disk), _mediaMenu, view, input, tools, BuildNetplayMenu(), NesOnly(dbg), help });
+        _menu.Items.AddRange(new ToolStripItem[] { file, emu, NesOnly(disk), _mediaMenu, view, input, tools, BuildNetplayMenu(), dbg, help });
         RefreshInputTexts();
     }
 

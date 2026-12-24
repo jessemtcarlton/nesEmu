@@ -27,6 +27,32 @@ public sealed partial class GbApu
     /// <summary>Drop all output (fast-forward, headless tests).</summary>
     [NonState] public bool DiscardOutput;
 
+    // Waveform history for the audio viewer (off by default: no cost on the sample path beyond one flag test). Each channel's
+    // analog value and the master are averaged over the output sample, as the samples are; the master is index 4.
+    [NonState] bool _histOn;
+    [NonState] float[][]? _hist;
+    [NonState] int _histPos;
+    [NonState] readonly double[] _histAcc = new double[5];
+    internal const int HistorySize = 2048;
+
+    internal void SetHistory(bool on)
+    {
+        _histOn = on;
+        if (!on) return;
+        _hist ??= new float[5][];
+        for (int c = 0; c < 5; c++) _hist[c] ??= new float[HistorySize];
+        Array.Clear(_histAcc);
+    }
+
+    internal int CopyHistory(int channel, Span<float> dest)
+    {
+        if (!_histOn || _hist == null || dest.Length == 0) return 0;
+        int n = Math.Min(dest.Length, HistorySize);
+        var ring = _hist[channel];
+        for (int i = 0; i < n; i++) dest[i] = ring[(_histPos - n + i + HistorySize) & (HistorySize - 1)];
+        return n;
+    }
+
     void Mix(int dots)
     {
         if (DiscardOutput) return;
@@ -50,9 +76,19 @@ public sealed partial class GbApu
         _accL += l * dots;
         _accR += r * dots;
         _accDots += dots;
+        if (_histOn)
+        {
+            for (int c = 0; c < 4; c++) _histAcc[c] += (_power && _dac[c] ? 1.0 - _out[c] / 7.5 : 0.0) * dots;
+            _histAcc[4] += (l + r) * 0.5 * dots;
+        }
         _sampleClock += (long)dots * SampleRate;
         if (_sampleClock < BaseClock) return;
         _sampleClock -= BaseClock;
+        if (_histOn)
+        {
+            for (int c = 0; c < 5; c++) { _hist![c][_histPos] = (float)(_histAcc[c] / _accDots); _histAcc[c] = 0; }
+            _histPos = (_histPos + 1) & (HistorySize - 1);
+        }
         double inL = _accL / _accDots, inR = _accR / _accDots;
         _accL = _accR = 0; _accDots = 0;
         // high-pass per Pan Docs "Obscure Behavior": the capacitor charges toward the input

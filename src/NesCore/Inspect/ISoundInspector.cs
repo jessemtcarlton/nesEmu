@@ -28,4 +28,17 @@ public interface ISoundInspector
 
     /// <summary>Mutes or unmutes a channel. Changes only the output the host plays, never the emulated state or the picture.</summary>
     void SetSoundChannelMuted(int channel, bool muted);
+
+    /// <summary>Turns the core's waveform history on or off (the audio viewer's scopes). On: the core keeps the recent output of each
+    /// channel and of the master mix; off (the default) it keeps nothing and the history reads as empty. Not part of any state.</summary>
+    void SetSoundHistory(bool on);
+
+    /// <summary>Copies the most recent output of channel <paramref name="channel"/>, oldest first, into <paramref name="dest"/> as
+    /// -1 to 1 (the channel's own scale; 0 is the middle of the scope). Channel <see cref="SoundChannelCount"/> is the master mix,
+    /// which has no mute. Returns how many values were written: 0 while the history is off.</summary>
+    int SoundChannelHistory(int channel, Span<float> dest);
+
+    /// <summary>The text the audio viewer shows under the channels: the registers and state of the sound hardware (lines ending
+    /// in "\r\n" for the desktop).</summary>
+    string SoundDescription();
 }

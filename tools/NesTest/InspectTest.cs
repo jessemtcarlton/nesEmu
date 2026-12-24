@@ -309,9 +309,18 @@ static class InspectTest
             }
             return n == 0 ? 0 : Math.Sqrt(sum / n);
         }
+        snd.SetSoundHistory(true);
         Rms(10);
         double loud = Rms(20);
         bool playing = snd.SoundChannelLevel(0) > 0 && snd.SoundChannelState(0).StartsWith("on,", StringComparison.Ordinal);
+        var hist = new float[2048];
+        int histCount = snd.SoundChannelHistory(0, hist);
+        float histPeak = hist.Max(Math.Abs);
+        snd.SetSoundHistory(false);
+        bool histOffEmpty = snd.SoundChannelHistory(0, hist) == 0;
+        snd.SetSoundHistory(true);
+        Check(histCount == 2048 && histPeak > 0.5f && histOffEmpty,
+            $"game boy: pulse 1 history holds {histCount} signed values (peak {histPeak:F2}), empty once the history is off");
         byte[] stateOn = gb.SaveState();
         snd.SetSoundChannelMuted(0, true);
         byte[] stateMuted = gb.SaveState();
@@ -321,6 +330,7 @@ static class InspectTest
         Check(snd.SoundChannelMuted(0) && silent < loud / 100, $"game boy: muting pulse 1 silences the host's samples ({silent:E1} RMS against {loud:F3})");
         Check(stateOn.AsSpan().SequenceEqual(stateMuted), "game boy: the mute is not part of the save state");
         snd.SetSoundChannelMuted(0, false);
+        snd.SetSoundHistory(false);
         gb.Apu.DiscardOutput = true;
     }
 
@@ -433,9 +443,19 @@ static class InspectTest
             }
             return n == 0 ? 0 : Math.Sqrt(sum / n);
         }
+        snd.SetSoundHistory(true);
         Rms(10);
         double loud = Rms(20);
         bool playing = snd.SoundChannelLevel(0) > 0 && snd.SoundChannelState(0).StartsWith("on,", StringComparison.Ordinal);
+        var hist = new float[2048];
+        int histCount = snd.SoundChannelHistory(0, hist);
+        float histPeak = hist.Max(Math.Abs);
+        int masterCount = snd.SoundChannelHistory(snd.SoundChannelCount, hist);
+        snd.SetSoundHistory(false);
+        bool histOffEmpty = snd.SoundChannelHistory(0, hist) == 0;
+        snd.SetSoundHistory(true);
+        Check(histCount == 2048 && histPeak > 0.1f && masterCount == 2048 && histOffEmpty,
+            $"nes: pulse 1 history holds {histCount} signed values (peak {histPeak:F2}), the master mix too, empty once the history is off");
         byte[] stateOn = nes.SaveState();
         snd.SetSoundChannelMuted(0, true);
         byte[] stateMuted = nes.SaveState();
@@ -445,6 +465,7 @@ static class InspectTest
         Check(snd.SoundChannelMuted(0) && silent < loud / 100, $"nes: muting pulse 1 silences the host's samples ({silent:E1} RMS against {loud:F3})");
         Check(stateOn.AsSpan().SequenceEqual(stateMuted), "nes: the mute is not part of the save state");
         snd.SetSoundChannelMuted(0, false);
+        snd.SetSoundHistory(false);
     }
 
     /// <summary>The NES frame with no viewer open allocates nothing either.</summary>

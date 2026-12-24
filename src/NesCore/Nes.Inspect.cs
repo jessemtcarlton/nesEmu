@@ -66,7 +66,25 @@ public sealed partial class Nes : ISpriteInspector, ITileInspector, ILayerInspec
             ViewWidth = 256,
             ViewHeight = 240,
             Enabled = (Ppu.Mask & 0x08) != 0,
+            AttributeBlock = 32,
+            Note = !IsLoaded ? "" : "Mirroring: " + Mapper.Mirroring + "   BG pattern table: $" + ((Ppu.Ctrl & 0x10) != 0 ? "1000" : "0000"),
         };
+    }
+
+    string ILayerInspector.DescribeMapPosition(int layer, int x, int y)
+    {
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(layer, 1);
+        if (!IsLoaded || x < 0 || y < 0 || x >= 512 || y >= 480) return "";
+        int ntIdx = (y / 240 >= 1 ? 2 : 0) + (x / 256 >= 1 ? 1 : 0);
+        int tx = (x % 256) / 8, ty = (y % 240) / 8;
+        int nt = 0x2000 + ntIdx * 0x400;
+        int addr = nt + ty * 32 + tx;
+        int tile = Ppu.PeekVram((ushort)addr);
+        int attrAddr = nt + 0x3C0 + (ty / 4) * 8 + tx / 4;
+        int attr = Ppu.PeekVram((ushort)attrAddr);
+        int pal = (attr >> (((ty & 2) << 1) | (tx & 2))) & 3;
+        return $"Nametable {ntIdx} (${nt:X4})  tile ({tx},{ty})  address ${addr:X4}\r\n" +
+               $"tile index ${tile:X2}  attribute ${attr:X2} @ ${attrAddr:X4}  BG palette {pal}";
     }
 
     void ILayerInspector.RenderLayer(int layer, Span<uint> dest)
@@ -105,7 +123,9 @@ public sealed partial class Nes : ISpriteInspector, ITileInspector, ILayerInspec
 
     // ---------------------------------------------------------------- sound
 
-    int ISoundInspector.SoundChannelCount => Apu.HasExpansionChannel ? 6 : 5;
+    /// <summary>Six channels (the expansion one reads zero on a board without expansion audio); the master mix is channel 6 for the
+    /// history only.</summary>
+    int ISoundInspector.SoundChannelCount => 6;
 
     int ISoundInspector.SoundChannelMaxLevel(int channel)
     {
@@ -127,6 +147,7 @@ public sealed partial class Nes : ISpriteInspector, ITileInspector, ILayerInspec
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(channel, ((ISoundInspector)this).SoundChannelCount);
         var c = Apu.GetChannelInfo()[channel];
         string pitch = c.Hz > 0 ? $"{c.Hz.ToString("0.0", CultureInfo.InvariantCulture)} Hz {c.Note}".TrimEnd() : "no pitch";
+        if (channel == 5 && !Apu.HasExpansionChannel) return "no expansion audio on this board";
         return $"{(c.Active ? "on" : "off")}, {pitch}, volume {c.Volume}, {c.Detail}";
     }
 
@@ -150,4 +171,32 @@ public sealed partial class Nes : ISpriteInspector, ITileInspector, ILayerInspec
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(channel, ((ISoundInspector)this).SoundChannelCount);
         Apu.MuteMask = muted ? Apu.MuteMask | 1 << channel : Apu.MuteMask & ~(1 << channel);
     }
+
+    // ---------------------------------------------------------------- history
+
+    AudioTap? _history;
+    float[]? _historyRaw;
+
+    void ISoundInspector.SetSoundHistory(bool on)
+    {
+        _history ??= on ? new AudioTap() : null;
+        Apu.Tap = on ? _history : null;
+    }
+
+    int ISoundInspector.SoundChannelHistory(int channel, Span<float> dest)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(channel);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(channel, ((ISoundInspector)this).SoundChannelCount);
+        if (_history == null || Apu.Tap != _history || dest.Length == 0) return 0;
+        _historyRaw ??= new float[AudioTap.Size];
+        // the tap is one ring per channel, master last; a channel's full scale is its half-range
+        int tapChannel = channel == 6 ? AudioTap.Master : channel;
+        _history.Copy(tapChannel, _historyRaw);
+        float half = AudioTap.FullScale[tapChannel] / 2f;
+        int n = Math.Min(dest.Length, AudioTap.Size);
+        for (int i = 0; i < n; i++) dest[i] = _historyRaw[AudioTap.Size - n + i] / half;
+        return n;
+    }
+
+    string ISoundInspector.SoundDescription() => IsLoaded ? Apu.DescribeText().Replace("\n", "\r\n") : "No ROM loaded.";
 }
