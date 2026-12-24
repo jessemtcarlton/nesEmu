@@ -75,6 +75,7 @@ static class InspectTest
         RefusesBadIndexes(LoadedNes(), "nes");
         SpriteSizeSwitchGb(dmgAcid);
         SpriteSizeSwitchNes();
+        NesPaletteSpaceBase();
         if (DebugMuteHostTest.Run(a) != 0) _fail++;
         Console.WriteLine(_fail == 0 ? "inspecttest: all checks passed" : $"inspecttest: {_fail} check(s) FAILED");
         return _fail == 0 ? 0 : 1;
@@ -426,6 +427,13 @@ static class InspectTest
         Check(info.Height == 8, "nes: sprite 0 is 8 rows tall at the first call");
         nes.Ppu.WriteRegister(0x2000, 0x20); // 8x16 sprites now
         SpriteSizeSwitchRender(s, "nes");
+    }
+
+    /// <summary>S4: the NES palette space is addressed as the PPU addresses it ($3F00), so the viewers' address labels are right.</summary>
+    static void NesPaletteSpaceBase()
+    {
+        var pal = ((IConsoleCore)LoadedNes()).Memory.First(m => m.Name == "palette");
+        Check(pal.BaseAddress == 0x3F00, $"nes: the palette space starts at $3F00 (it starts at ${pal.BaseAddress:X4})");
     }
 
     static void SpriteSizeSwitchRender(ISpriteInspector s, string name)
