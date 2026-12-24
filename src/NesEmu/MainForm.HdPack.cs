@@ -34,7 +34,7 @@ public sealed partial class MainForm
             {
                 var dir = Path.Combine(Settings.DataDir, "HdPacks");
                 Directory.CreateDirectory(dir);
-                System.Diagnostics.Process.Start("explorer.exe", dir);
+                ShellOpen.Folder(dir);
             }
             catch { }
         });

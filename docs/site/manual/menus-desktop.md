@@ -448,10 +448,14 @@ A viewer is listed only for a running system that offers it (with no game loaded
 
 ## Help
 
+A menu item's description shows in the status line at the bottom of the window while the pointer is on it (beside the
+menu in full screen), so it never covers the items under it.
+
 | Item | What it does |
 |---|---|
 | Licences… | BeamRacer's MIT licence and the third-party notices |
 | Plugins… | the Plugins window: loaded plugins (Name, Version, Author, Platforms, State), the built-in platforms, **Switch off** / **Switch on** (applies at the next start), **Open plugins folder** |
+| About BeamRacer… | the version, build and commit: **BeamRacer 1.0.587** is build 587, the 587th commit of the repository, and the commit (such as c30bed5) is the exact source it was built from (-modified when built with uncommitted changes); **Copy** puts "BeamRacer 1.0.587 (build 587, commit c30bed5)" on the clipboard for a bug report, **View commit** opens it on GitHub |
 
 ## Items that hide per system
 

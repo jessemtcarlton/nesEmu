@@ -22,7 +22,7 @@ public sealed partial class MainForm
         file.DropDownItems.Add(_videoOptions);
         file.DropDownItems.Add(new ToolStripMenuItem("Open videos folder", null, (_, _) =>
         {
-            try { var d = VideoDir(); Directory.CreateDirectory(d); System.Diagnostics.Process.Start("explorer.exe", d); } catch { } // cosmetic: nothing to report
+            ShellOpen.Folder(VideoDir(), create: true);
         }));
         file.DropDownItems.Add(new ToolStripSeparator());
         file.DropDownOpening += (_, _) => RefreshVideoUi();
