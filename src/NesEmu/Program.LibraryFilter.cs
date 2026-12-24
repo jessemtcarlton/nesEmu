@@ -169,7 +169,7 @@ static partial class Program
                 }
                 else Check(form.StatusFieldsVisible().SequenceEqual(shownBefore), "a description beside the menu leaves the status line's fields alone");
                 MenuHints.TestHover(tipped, leave: true);
-                Check(form.StatusText == textBefore, "leaving it puts the status line back");
+                Check(form.StatusText == textBefore, $"leaving it puts the status line back (before \"{textBefore}\", after \"{form.StatusText}\")");
                 // both branches, whatever the real room is: a line that fits takes the line, one that does not goes beside the menu
                 MenuHints.RoomForTest = int.MaxValue;
                 MenuHints.TestHover(tipped, leave: false);

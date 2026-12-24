@@ -70,6 +70,7 @@ static partial class Program
         Pump(150);
         Check(host.GbActive, "the Game Boy game runs for the pass");
         Check(form.HardcoreMarksAreOn, "hardcore mode's marks stay on after the Game Boy game loads");
+        form.ApplySystemScopeForTest(); // the system rule as applied on the load, with no menu refresh after it
         Check(form.HardcoreMarks().Where(m => form.SystemRuleShows(m.Item)).All(m => !m.Enabled && m.Text.EndsWith(HardcoreRules.MenuSuffix, StringComparison.Ordinal)),
             "after the Game Boy game loads, every shown marked item is off with its reason: " + string.Join(", ", form.HardcoreMarks().Where(m => form.SystemRuleShows(m.Item) && m.Enabled).Select(m => Plain(m.Text))));
         Check(form.HiddenItemsEnabled == 0, $"no hidden item is enabled with the Game Boy game and hardcore mode on: {form.HiddenEnabledNames}");

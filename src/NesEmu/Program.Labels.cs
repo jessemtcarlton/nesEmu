@@ -31,7 +31,7 @@ static partial class Program
         Check(MainForm.TiltPick(Keys.Delete) is { } cleared && cleared == default(Bind), "Delete clears a Tilt binding");
         Check(MainForm.TiltPick(Keys.A) is { } tiltA && tiltA == Bind.Key((int)Keys.A), "a key binds a Tilt binding");
         // the computer keyboard tab: every PC key binds (Delete too), Esc cancels, Clear and Default are the right-click items
-        var keyboard = new InputKeyboard("Selftest", 0, [new KeyboardKey("A", "A", 0, 0, 0) { Host = HidKeys.A }, new KeyboardKey("Del", "Del", 1, 1, 0) { Host = HidKeys.Delete }]);
+        var keyboard = new InputKeyboard("Selftest", 0, [new KeyboardKey("A", "A", 0, 0, 0) { Host = HidKeys.A }, new KeyboardKey("Del", "Del", 1, 1, 0) { Host = HidKeys.Enter }]); // the default is not Delete, so binding Delete changes it
         var pad = new KeyboardBindingControl(keyboard, KeyboardBindings.Defaults);
         var keyA = keyboard.Keys[0]; var keyDel = keyboard.Keys[1];
         pad.Wait(keyDel);
