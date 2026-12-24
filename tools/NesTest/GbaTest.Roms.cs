@@ -116,6 +116,11 @@ static partial class GbaTest
         uint mirrored = g.Read16(0x08301100, false), mirrored8 = g.Read8(0x08300100, false);
         C(open == (0x301100u >> 1 & 0xFFFF) && mirrored == 0x5A && mirrored8 == 0x5A,
             $"past the ROM's end: open bus {open:X4} on an ordinary cartridge, the ROM's mirror {mirrored:X4} on a Classic NES Series one");
+        // the memory viewer and the BIOS read through PeekByte: the same bytes as the CPU on the Classic NES Series, the open bus elsewhere
+        var plain = new Gba(); plain.Load(mirror);
+        byte peeked = g.PeekByte(0x08300100), peekedOpen = plain.PeekByte(0x08300100);
+        C(peeked == 0x5A && peeked == mirrored8 && peekedOpen == 0x80,
+            $"PeekByte past the ROM's end: the mirror {peeked:X2} on a Classic NES Series cartridge (the CPU reads {mirrored8:X2}), open bus {peekedOpen:X2} on an ordinary one");
 
         // learnt from access: a plain write makes SRAM, the flash command sequence makes flash
         g = new Gba(); g.Load(SyntheticRom());

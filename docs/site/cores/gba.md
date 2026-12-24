@@ -90,7 +90,12 @@ times are in cycles for a 16-bit (32-bit) access.
 - **Open bus** (`Gba.OpenBus`). In ARM state it is the last fetched opcode. In THUMB state the value depends on the PC's region:
   BIOS and OAM combine two halfwords of the fetched word, IWRAM combines the previous and last fetch, and other regions repeat
   the last halfword. While a DMA runs, open bus is the last value the DMA moved (`_dmaLatch`).
-- **ROM past its end** reads the halfword address, because the address lines double as data lines (`RomRead16`).
+- **ROM past its end** reads the halfword address, because the address lines double as data lines (`RomRead16`), except on
+  the Classic NES Series and Famicom Mini (game code starting with F, a power-of-two ROM): their 8 Mbit mask ROM ignores the
+  upper address lines, so the ROM repeats through the pak area (`GbaCartridge.Mirrored`, applied in `RomRead16` and
+  `PeekByte`, so the memory viewer and the BIOS see what the CPU sees). Classic NES Series - Metroid needs it: it takes the pad
+  only when a ROM byte equals the one 3 MB above it. The board is from the gbhwdb database (MR27V810F), not from GBATEK, which
+  lists cartridges as not mirrored (errata entry drafted in `docs/site/errata.md`).
 - **EEPROM addressing.** ROMs of 16 MiB or less answer the EEPROM anywhere in 0D000000-0DFFFFFF. Larger ones answer only in the
   top 256 bytes (`GbaCartridge.IsEepromAddress`).
 - **I/O register model** (`src/GbaCore/Gba.Io.cs`). Every 8/16/32-bit access becomes halfword accesses with a byte mask. Those

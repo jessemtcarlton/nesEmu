@@ -173,6 +173,7 @@ static partial class MsxTest
         B(0x21, 0x34, 0x12, 0x11, 0x00, 0xC1, 0x01, 0x10, 0x00, 0x3E, 0x55, 0xCD, 0x59, 0x00); Store(0xE008); // LDIRMV 1234h -> C100h, 16
         B(0x21, 0x00, 0x13, 0x11, 0x77, 0x66, 0x01, 0x10, 0x00, 0x3E, 0xAA, 0xCD, 0x56, 0x00); Store(0xE010); // FILVRM 1300h, 16 x AAh
         B(0x21, 0x00, 0x13, 0xCD, 0x53, 0x00); Store(0xE018);                                                 // SETWRT 1300h
+        B(0x21, 0x00, 0x13, 0xCD, 0x50, 0x00); Store(0xE020);                                                 // SETRD 1300h
         B(0x18, 0xFE);
         c.CopyTo(r, 0x10);
         foreach (var model in new[] { MsxModel.Msx1, MsxModel.Msx2 })
@@ -186,6 +187,9 @@ static partial class MsxTest
                 $"{N(model)}: LDIRMV returns DE past the destination, BC and A 0 (HL {W(0xE008):X4} DE {W(0xE00A):X4} BC {W(0xE00C):X4})");
             Check(W(0xE010) == 0x1300 && W(0xE014) == 0 && m.Peek(0xE017) == 0xAA, $"{N(model)}: FILVRM returns BC 0, A and HL kept");
             Check(m.Peek(0xE01F) == 0x53, $"{N(model)}: SETWRT returns A = the address's high bits | 40h ({m.Peek(0xE01F):X2})");
+            Check(m.Peek(0xE027) == 0x13, $"{N(model)}: SETRD returns A = the address's high bits ({m.Peek(0xE027):X2})");
+            Check(m.Peek(0xE006) == 0x44 && m.Peek(0xE00E) == 0x44 && m.Peek(0xE016) == 0x44,
+                $"{N(model)}: the block routines leave F = 44h (Z and P/V) ({m.Peek(0xE006):X2} {m.Peek(0xE00E):X2} {m.Peek(0xE016):X2})");
             Check(m.Vdp.Vram[0x1300] == 0xAA && m.Peek(0xC100) == m.Peek(0xC000), $"{N(model)}: the copies and the fill reached their places");
         }
     }

@@ -436,6 +436,8 @@ public sealed partial class Gba
             {
                 if (Cart == null) return 0;
                 uint off = a & 0x1FFFFFF;
+                // the same bytes the CPU reads (RomRead16): the Classic NES Series mirror is the cartridge's, not the CPU's
+                if (Cart.Mirrored) off &= (uint)Cart.Rom.Length - 1;
                 return off < (uint)Cart.Rom.Length ? Cart.Rom[off] : (byte)((off >> 1) >> (int)((off & 1) * 8));
             }
             case 0x0E: case 0x0F: return Save.Peek(a & 0xFFFF);

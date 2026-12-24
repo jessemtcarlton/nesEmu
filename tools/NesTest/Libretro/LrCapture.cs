@@ -158,7 +158,7 @@ static class LrCapture
     /// "Titan (World)" at 50 Hz).</summary>
     static string NtscName(string name)
     {
-        string n = System.Text.RegularExpressions.Regex.Replace(name, @", ?(Europe|PAL)|(Europe|PAL), ?|\((Europe|PAL)\)", "");
+        string n = System.Text.RegularExpressions.Regex.Replace(name, @", ?(Europe|PAL)|(Europe|PAL), ?|\s?\((Europe|PAL)\)", "");
         if (!System.Text.RegularExpressions.Regex.IsMatch(n, "USA|Japan|NTSC")) n = Path.GetFileNameWithoutExtension(n) + " (USA)" + Path.GetExtension(n);
         return n;
     }

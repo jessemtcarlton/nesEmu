@@ -395,8 +395,11 @@ public sealed partial class MdVdp
         _ => H40 ? (blank ? 102 : 9) : (blank ? 83 : 8),
     };
 
-    /// <summary>Master clocks per unit the DMA moves: a 68000 transfer to VRAM moves a word in two byte slots (205 bytes a line
-    /// in the H40 blank is 102 words: the "bytes per frame" of the public bandwidth tables), to CRAM / VSRAM a word per slot.</summary>
+    /// <summary>Master clocks per unit the DMA moves: a 68000 transfer to VRAM moves a word in two byte slots, in the picture and
+    /// in the blank alike (205 bytes a line in the H40 blank is 102.5 words, the public bandwidth table's bytes), to CRAM / VSRAM a
+    /// word per slot. The clocks are whole: a VRAM word costs 33 of the blank's 33.4 clocks, so the line moves 103 words, not
+    /// 102.5; a CRAM word costs 16 of 16.7, so 213 words, not 205. The division rounds down and is kept, since the baselines are
+    /// recorded with it.</summary>
     long DmaCost(bool blank) => _dmaMode == 1 && (_dmaCode & 0x0F) == 0x1 ? 2L * LineClocks / DmaPerLine(blank) : LineClocks / DmaPerLine(blank);
 
     /// <summary>Runs the DMA up to master clock <paramref name="until"/> (it never passes the current line's end; <see cref="Md"/>
