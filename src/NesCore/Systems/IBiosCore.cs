@@ -65,8 +65,8 @@ public static class BiosIds
             ConsoleSystem.SuperNes => "To use it, set that BIOS in the Super NES menu or put it next to the game.",
             ConsoleSystem.Sega32X => "To use it, put those three 32X BIOS files in the BIOS folder (32X menu) or next to the game.",
             ConsoleSystem.SegaCd => "To use it, put that Sega CD BIOS file in the BIOS folder (Sega CD menu) or next to the disc.",
-            ConsoleSystem.Commodore64 => "To use it, set those ROMs in the Firmware menu (Set C64 ROMs) or put them next to the game.",
-            ConsoleSystem.Vic20 => "To use it, set those ROMs in the Firmware menu (Set VIC-20 ROMs) or put them next to the game.",
+            ConsoleSystem.Commodore64 => "To use it, set those ROMs in the Firmware setting (desktop: Firmware, Set C64 ROMs; Android: Import C64 ROM set) or put them next to the game.",
+            ConsoleSystem.Vic20 => "To use it, set those ROMs in the Firmware setting (desktop: Firmware, Set VIC-20 ROMs; Android: Import VIC-20 ROM set) or put them next to the game.",
             _ => Platforms.Find(system)?.Info?.Bios is { Count: > 0 } pb
                 ? $"To use it, choose that {pb[0].FileName} in Emulation > Platform settings > {ConsoleSystems.Name(system)}, or put it next to the game."
                 : "To use it, set that disksys.rom as the FDS BIOS or put it next to the game.",
