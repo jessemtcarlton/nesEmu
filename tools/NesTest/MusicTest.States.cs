@@ -90,6 +90,22 @@ static partial class MusicTest
             && Math.Abs(m2.ElapsedMs - 540_000) < 200 && Peak(buf3) > 0.01f,
             $"(seek running {running3}, message \"{err3}\", still on a {stillOnA}, opened b {bTries} times, elapsed {m2.ElapsedMs:0} ms, peak {Peak(buf3):0.000})");
 
+        // a start of another file whose open fails keeps the playing engine: the start goes on to the playing file, which is not opened again
+        int aOpens5 = 0;
+        var m3 = new MusicPlayer(path =>
+        {
+            if (path == "b.ramp") throw new InvalidDataException("b.ramp is damaged.");
+            Interlocked.Increment(ref aOpens5);
+            return new RampEngine();
+        }) { SampleRate = 48000 };
+        m3.Entries.Add(new MusicEntry { Path = "a.ramp", Name = "a.ramp", Track = 0, LengthMs = 600_000, FadeMs = 0 });
+        m3.Entries.Add(new MusicEntry { Path = "b.ramp", Name = "b.ramp", Track = 0, LengthMs = 600_000, FadeMs = 0 });
+        m3.Start(0);
+        m3.Start(1);
+        Check("a start whose file fails to open keeps the playing engine: the start falls back to the playing file, opened once",
+            m3.Index == 0 && m3.Engine != null && aOpens5 == 1 && m3.Entries[1].Error != null,
+            $"(index {m3.Index}, engine {m3.Engine != null}, a opened {aOpens5} times, b error \"{m3.Entries[1].Error}\")");
+
         // S4: a step refuses the entry its file belongs to (not the step's target) when the file fails to open in its last try
         var s4 = new MusicPlayer(path => path == "stuck.ramp" ? throw new IOException("The file is in use by another program.") : new RampEngine()) { SampleRate = 48000 };
         s4.Entries.Add(new MusicEntry { Path = "ok.ramp", Name = "ok.ramp", Track = 0, LengthMs = 300, FadeMs = 0 });
