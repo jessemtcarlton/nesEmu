@@ -338,6 +338,7 @@ static partial class MusicTest
             return MusicEngines.Open(path);
         }) { SampleRate = 48000 };
         second.Entries.AddRange(MusicPlaylist.Load(restartList));
+        second.ListPath = System.IO.Path.GetFullPath(restartList); // what MusicConsole.Load does: the fresh session has the list
         var restarted = new MusicCore.MusicConsole();
         restarted.Use(second);
         second.Start(0);

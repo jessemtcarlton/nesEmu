@@ -129,7 +129,7 @@ static partial class MusicTest
         m6.Start(5);
         m6.Seek(540_000);
         bool running6 = m6.SeekProgress < 1;
-        string err6 = LoadRefusal(c6, State20(4, 4, 0, "a.ramp"), new object());
+        string err6 = LoadRefusal(c6, State20(4, 4, 0, System.IO.Path.GetFullPath("a.ramp")), new object());
         bool keptB = m6.Index == 5 && m6.Engine != null && m6.Entries[5].Error == null;
         DrainSeek(m6);
         var buf6 = new float[4096 * 2];
@@ -180,7 +180,7 @@ static partial class MusicTest
         c10.Use(m10);
         string err10 = LoadRefusal(c10, saved9, new object());
         Check("a state saved under one case of a file's path loads under another, in the 20-byte form keyed by the file's CRC",
-            saved9.Length == 20 && System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(saved9.AsSpan(16)) == NesCore.Cartridge.Crc32Of(System.Text.Encoding.UTF8.GetBytes("SONG.RAMP"))
+            saved9.Length == 20 && System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(saved9.AsSpan(16)) == NesCore.Cartridge.Crc32Of(System.Text.Encoding.UTF8.GetBytes(System.IO.Path.GetFullPath("Dir/Song.ramp").ToUpperInvariant()))
             && err10.Length == 0 && m10.Index == 0,
             $"(length {saved9.Length}, message \"{err10}\", index {m10.Index})");
 
@@ -192,7 +192,7 @@ static partial class MusicTest
         var c11 = new MusicCore.MusicConsole();
         c11.Use(m11);
         m11.Start(1);
-        string err11 = LoadRefusal(c11, State20(0, 4, 0, "a.ramp"), new object());
+        string err11 = LoadRefusal(c11, State20(0, 4, 0, System.IO.Path.GetFullPath("a.ramp")), new object());
         Check("a whole-file state for a track the file lacks is refused before the file expands; the playing file keeps its place",
             err11.Contains("a.ramp has 2 tracks", StringComparison.Ordinal) && m11.Index == 1 && m11.Entries.Count == 2 && m11.Entries[0].Track == -1
             && m11.Engine is RampEngine && m11.Entries[1].Error == null,
@@ -211,7 +211,7 @@ static partial class MusicTest
             if (withSeek) mm.Seek(540_000);
             bool seekRunning = !withSeek || mm.SeekProgress < 1;
             int entries = mm.Entries.Count;
-            string msgM = LoadRefusal(cm, State20(0, 4, 0, "bad.ramp"), new object());
+            string msgM = LoadRefusal(cm, State20(0, 4, 0, System.IO.Path.GetFullPath("bad.ramp")), new object());
             bool keptBm = mm.Index == 1 && mm.Engine is RampEngine && mm.Entries[1].Error == null;
             DrainSeek(mm);
             var bufM = new float[4096 * 2];

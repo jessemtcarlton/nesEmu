@@ -462,7 +462,7 @@ public sealed class MusicPlayer
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             if (wantTrack < 0) e.Error = ex.Message;
-            LastRefusal = ex.Message;
+            LastRefusal = $"{name}: {ex.Message}";
             if (engine == prev) { _engine = null; _enginePath = null; }
             else { _engine = prev; _enginePath = prevPath; }
             return false;
