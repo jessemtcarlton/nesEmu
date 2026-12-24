@@ -2,6 +2,7 @@ using BeamRacer.Sdk;
 using MdCore;
 using NesCore.Media;
 using NesCore.Systems;
+using NesCore.NetplayContent;
 using NesEmu;
 
 // The desktop host's battery saves end to end (run from segacdtest, under its work folder): an EmulatorHost on a headless platform
@@ -391,6 +392,41 @@ static class SegaCdHostTest
                 $"a load that throws after the running game's save RAM failed raises the notice ({loadThrown ?? "no exception"})");
             errors.Clear();
 
+            // a netplay game that fails to load after the running game's save RAM failed: the load throws, and that call raises the notice
+            SaveFaultCore.FailSave = false;
+            host.LoadRom(game);
+            SaveFaultCore.FailSave = true;
+            string? netThrown = null;
+            try { host.LoadNetplayGame(new NetplayGameLoad { Offer = new NetplayGameOffer { System = ConsoleSystem.GameBoyAdvance, FileName = "tiny.gba" }, Image = new byte[16], Received = true }, null); }
+            catch (Exception e) { netThrown = e.Message; }
+            Check(netThrown != null && !host.IsLoaded && errors.Exists(m => m.Contains("was stopped", StringComparison.Ordinal)),
+                $"a netplay load that throws after the running game's save RAM failed raises the notice ({netThrown ?? "no exception"})");
+            errors.Clear();
+
+            // an import whose save file cannot be written: the import throws the fault, its message ending with the stop
+            SaveFaultCore.FailSave = false;
+            host.LoadRom(game);
+            SaveFaultCore.FailExport = true;
+            string? stopMessage = null;
+            try { host.ImportBattery(new byte[16]); }
+            catch (Exception e) { stopMessage = e.Message; }
+            SaveFaultCore.FailExport = false;
+            Check(stopMessage != null && stopMessage.EndsWith("The game was stopped.", StringComparison.Ordinal),
+                $"an import whose save file cannot be written throws a message ending with the stop ({stopMessage ?? "no exception"})");
+            errors.Clear();
+
+            // a settings change that fails stops the game without throwing (the notice is raised after the lock, see underLock below)
+            SaveFaultCore.FailSave = false;
+            host.LoadRom(game);
+            SaveFaultCore.FailSettings = true;
+            string? settingsThrown = null;
+            try { host.ApplyPluginSettings(Platforms.Find("test.savefault")!); }
+            catch (Exception e) { settingsThrown = e.Message; }
+            SaveFaultCore.FailSettings = false;
+            Check(settingsThrown == null && !host.IsLoaded && errors.Exists(m => m.Contains("was stopped", StringComparison.Ordinal)),
+                $"a settings change whose plugin fails stops the game without throwing ({settingsThrown ?? "no exception"})");
+            errors.Clear();
+
             // closing a game whose save RAM fails
             SaveFaultCore.FailSave = false;
             host.LoadRom(game);
@@ -410,6 +446,7 @@ static class SegaCdHostTest
             SaveFaultCore.FailSave = false;
             SaveFaultCore.FailExport = false;
             SaveFaultCore.FailReset = false;
+            SaveFaultCore.FailSettings = false;
             if (!disposed) host?.Dispose();
             Settings.TestDir = oldTestDir;
             Platforms.ResetPlugins();
@@ -431,7 +468,7 @@ static class SegaCdHostTest
     /// <summary>A game with a 16-byte save RAM whose save RAM throws while <see cref="FailSave"/> is set (the plugin's own fault).</summary>
     sealed class SaveFaultCore : IPlatformCore
     {
-        public static bool FailSave, FailExport, FailReset;
+        public static bool FailSave, FailExport, FailReset, FailSettings;
         readonly uint[] _video = new uint[64 * 64];
         readonly byte[] _ram = new byte[16];
         public void Load(LoadRequest request)
@@ -450,6 +487,7 @@ static class SegaCdHostTest
         public bool LagFrame => false;
         public void RunFrame() { }
         public void Reset() { if (FailReset) throw new InvalidOperationException("the reset failed (test)"); }
+        public void SettingsChanged(ISettingsView settings) { if (FailSettings) throw new InvalidOperationException("the settings failed (test)"); }
         public void PowerOn() { }
         public int StateVersion => 1;
         public void SaveState(Stream output) => output.WriteByte(0);

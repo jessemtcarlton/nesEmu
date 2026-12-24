@@ -142,6 +142,10 @@ public static class BatteryTransfer
                     if (string.Equals(name, cur, StringComparison.OrdinalIgnoreCase))
                     {
                         try { if (host.ImportRunningSave(data)) { reloaded = true; continue; } }
+                        catch (InvalidOperationException) when (!host.IsLoaded)
+                        {
+                            // the running game's save RAM failed and the game was stopped: the file is written all the same
+                        }
                         catch (Exception ex) when (ex is InvalidDataException or InvalidOperationException)
                         {
                             // the file does not fit the running game (or its save RAM failed): that file is skipped, the others still import
