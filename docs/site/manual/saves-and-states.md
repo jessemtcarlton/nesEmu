@@ -88,8 +88,10 @@ Besides the ten slots, BeamRacer keeps automatic states of each game, in files o
 
 They are ordinary states: the same format, versioned the same way, with the same thumbnail, written through a temporary
 file that then replaces the old one, so a failed write keeps the previous state. None is written in RetroAchievements
-hardcore, as a netplay guest, while a movie plays, for NES music (NSF) or a game kept in memory only; Close game then says
-why ("No auto state: ...").
+hardcore, as a netplay guest, while a movie plays, for an NSF file (it plays in the NSF player, which keeps no states) or a
+game kept in memory only; Close game then says why ("No auto state: ..."). A music file in the music player has them like
+any other game: its auto states keep the track and the position, and Resume loads them (a playlist's state names the entry
+and the track, so it also resumes after the app restarts).
 
 ## Close game
 

@@ -67,7 +67,7 @@ public sealed partial class EmulatorHost
     internal string? LuaRewind(int seconds)
     {
         if (Hardcore) return "disabled in RetroAchievements hardcore mode";
-        if (NesDebugger != null || Movies.Active || Tas != null || Netplay != null || Nsf != null)
+        if (NesDebugger != null || Movies.Active || Tas != null || Netplay != null || MusicMode)
             return "not available while the debugger is attached, a movie or the TAS editor is active, or during netplay";
         if (!RewindEnabled || _rewind == null || _rewind.Count < 2) return "no rewind history (turn rewind on in the settings)";
         _rewind.RewindSeconds(_core, seconds);

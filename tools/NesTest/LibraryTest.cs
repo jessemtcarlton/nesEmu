@@ -35,6 +35,7 @@ static partial class LibraryTest
         FallbackScan();
         ZipProbe();
         Firmware(); // LibraryTest.Firmware.cs
+        MusicListing(); // LibraryTest.Music.cs
         CloseGameUnits();
         Shelf(); // LibraryTest.Shelf.cs
         if (File.Exists(Path.Combine(real, RomIndex.IndexFileName))) Real(real);

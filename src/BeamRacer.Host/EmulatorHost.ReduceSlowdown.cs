@@ -18,7 +18,7 @@ public sealed partial class EmulatorHost
     /// RetroAchievements hardcore mode or the NSF player.</summary>
     void BlockExtraTime()
     {
-        Nes.BlockExtraTimeFor(Netplay != null, Movies, Tas != null, Hardcore, Nsf != null);
+        Nes.BlockExtraTimeFor(Netplay != null, Movies, Tas != null, Hardcore, MusicMode);
         // the other cores' enhancements: the user's per-system settings, unless netplay or a movie decides them; no overclock in
         // hardcore mode (NesCore.Systems.EnhancementGate)
         var np = Netplay;
