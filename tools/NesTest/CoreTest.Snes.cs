@@ -29,6 +29,7 @@ static partial class CoreTest
             && probe.Input.Ports[0].Buttons.Count == 12 && probe.Input.Ports[0].Buttons[3] == "Start" && probe.Input.FlagsOffset == 11,
             $"{sys}: system, {probe.FrameRate:F4} fps, 256x224, stereo, two 12-button ports, flags at byte 11");
         GbDeterminism(make, sys);
+        StateFileMutations(make, sys, 40);
         GbRewind(make, sys);
         GbRunAhead(make, sys);
         GbNetplay(make, sys);

@@ -32,6 +32,11 @@ sealed class MainWindow : Window, IAppUi
         _session = session;
         _startupGame = startupGame;
         _commands = new AppCommands(session, this);
+        // the host's notices (a zip cut by its limits, a movie saved, hardware the core does not emulate) go to the status line,
+        // as the Windows app shows them; Status posts to the UI thread, so the emulation thread may raise them
+        session.Host.Notice += Status;
+        session.Host.Error += Status;
+        Closed += (_, _) => { session.Host.Notice -= Status; session.Host.Error -= Status; }; // the host outlives this window
         _view = new GameView(session);
         Title = "BeamRacer (cross-platform preview)";
         Width = 800;

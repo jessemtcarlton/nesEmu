@@ -25,9 +25,9 @@ public sealed partial class VirtualDrive
     // channels: 0 closed, 1 read, 2 write, 3 direct-access buffer; data, length, position; write channels keep the file's name, type and "@" flag
     const byte Closed = 0, Reading = 1, Writing = 2, Buffer = 3;
     readonly byte[] _mode = new byte[16];
-    readonly byte[]?[] _data = new byte[16][];
+    [StateNullable] readonly byte[]?[] _data = new byte[16][]; // an item is null while its channel is closed
     readonly int[] _length = new int[16], _position = new int[16];
-    readonly byte[]?[] _fileName = new byte[16][];
+    [StateNullable] readonly byte[]?[] _fileName = new byte[16][];
     readonly byte[] _fileType = new byte[16];
     readonly bool[] _replace = new bool[16];
 
