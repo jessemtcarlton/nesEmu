@@ -24,7 +24,6 @@ public sealed class CheatsForm : Form
         _list.Columns.Add("Code", 110);
         _list.Columns.Add("Decoded", 230);
         _list.Columns.Add("Description", 280);
-        DpiUi.ScaleColumns(_list);
         _list.ItemChecked += (_, e) =>
         {
             if (_loading || e.Item?.Tag is not Cheat c) return;

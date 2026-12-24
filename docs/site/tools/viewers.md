@@ -31,7 +31,7 @@ NES and on the Game Boy and saves a screenshot of each. Super NES, Game Boy Adva
 - **Audio Viewer**: each channel's waveform (the last 512 values, triggered on a rising edge), its state, and **Mute** and
   **Solo**. The master mix is the last row. Muting changes only what the host plays: it is not stored in a save state or a movie,
   and it is refused, with a message, in RetroAchievements hardcore mode and during netplay. Hardcore mode or a netplay session
-  clears every mute that is set.
+  clears every mute that is set. The boxes are the request: a tick is sent to the core at once. When the core's mutes differ from the last request (a restriction cleared them), every Mute and Solo box is unticked to match; a box is never ticked to show the core's state alone.
 
 ## Rules that hold for every system
 

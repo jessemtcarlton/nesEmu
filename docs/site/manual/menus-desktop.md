@@ -483,8 +483,8 @@ item is tagged with the systems it belongs to (`ForSystems` in the code); a fami
 | Input > Keyboard capture, Type characters, Paste text, Stop typing | systems with a keyboard |
 | the items below | NES only |
 
-When a game of another system starts, the Debugger, the code/data logger and the CPU / PPU status windows close at once. The
-the shared viewers (memory, pattern, nametable and audio) close at their next refresh on any change of system, and the
+When a game of another system starts, the Debugger, the code/data logger and the CPU / PPU status windows close at once.
+The shared viewers (memory, pattern, nametable and audio) close at their next refresh on any change of system, and the
 audio viewer unmutes its channels when it closes. The RAM Search window stays open.
 NES only:
 

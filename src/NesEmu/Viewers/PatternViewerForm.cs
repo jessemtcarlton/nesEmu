@@ -49,7 +49,8 @@ public sealed class PatternViewerForm : ViewerForm
         _spr = (ISpriteInspector)host.Core;
         _til = (ITileInspector)host.Core;
         _pal = (IPaletteInspector)host.Core;
-        int entries = _pal.PaletteCount * _pal.ColorsPerPalette;
+        int entries;
+        lock (host.EmuLock) entries = _pal.PaletteCount * _pal.ColorsPerPalette;
         _argb = new uint[entries];
         _raw = new int[entries];
         _strip = new PaletteStrip { Size = new Size(StripCols * StripCell + 1, ((entries + StripCols - 1) / StripCols) * StripCell + 1) };
@@ -65,7 +66,7 @@ public sealed class PatternViewerForm : ViewerForm
 
         Add(new Label { Text = "Palette", AutoSize = true }, 560, 8);
         _palNames = PaletteNames();
-        _perPal = _pal.ColorsPerPalette;
+        lock (host.EmuLock) _perPal = _pal.ColorsPerPalette;
         foreach (var n in _palNames) _palCombo.Items.Add(n);
         _palCombo.SelectedIndex = 0;
         Add(_palCombo, 650, 4);
@@ -84,7 +85,7 @@ public sealed class PatternViewerForm : ViewerForm
         Add(new Label { Text = "Sprite layer", AutoSize = true }, 560, 344);
         Add(_layer, 560, 366);
 
-        _list.Size = new Size(300, 8 * 9 * 3 + 40);
+        _list.Size = new Size(304, 8 * 9 * 3 + 40); // the columns add to 284: the list must hold them with its scrollbar
         _layer.Left = 560;
         _layer.Top = 366;
         _layer.Zoom = 2;

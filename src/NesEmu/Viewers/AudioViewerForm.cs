@@ -56,7 +56,7 @@ public sealed class AudioViewerForm : ViewerForm
     public AudioViewerForm(EmulatorHost host) : base(host, "Audio Viewer")
     {
         _snd = (ISoundInspector)host.Core;
-        _channels = _snd.SoundChannelCount;
+        lock (host.EmuLock) _channels = _snd.SoundChannelCount;
         _rows = _channels + 1; // the master mix is the last row
         _mute = new CheckBox[_channels];
         _solo = new CheckBox[_channels];
@@ -69,7 +69,8 @@ public sealed class AudioViewerForm : ViewerForm
         for (int i = 0; i < _rows; i++)
         {
             table.RowStyles.Add(new RowStyle(SizeType.Percent, 100f / _rows));
-            string name = i < _channels ? _snd.SoundChannelName(i) : "Master";
+            string name;
+            lock (host.EmuLock) name = i < _channels ? _snd.SoundChannelName(i) : "Master";
             table.Controls.Add(new Label { Text = name, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, Font = new Font("Segoe UI", 9f, FontStyle.Bold) }, 0, i);
             var sc = new Scope { Index = i, Dock = DockStyle.Fill, Margin = new Padding(2) };
             _scopes[i] = sc;

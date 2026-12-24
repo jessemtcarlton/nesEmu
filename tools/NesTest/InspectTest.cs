@@ -22,14 +22,21 @@ static class InspectTest
         if (!ok) _fail++;
     }
 
+    /// <summary>A scene fixture under --root when the root has it (the test ROMs live there), else in the current folder.</summary>
+    static string Fixture(string name)
+    {
+        string inRoot = Path.Combine(_root, "tools", "NesTest", "fixtures", "gb", name);
+        return File.Exists(inRoot) ? inRoot : Path.Combine("tools", "NesTest", "fixtures", "gb", name);
+    }
+
     public static int Run(string[] a)
     {
         for (int i = 0; i < a.Length; i++)
             if (a[i] == "--root" && i + 1 < a.Length) _root = a[++i];
         string acid = Path.Combine(_root, "testroms", "gb", "acid2");
         string dmgAcid = Path.Combine(acid, "dmg-acid2.gb"), cgbAcid = Path.Combine(acid, "cgb-acid2.gbc");
-        string sceneDmg = Path.Combine("tools", "NesTest", "fixtures", "gb", "inspect-scene.s");
-        string sceneCgb = Path.Combine("tools", "NesTest", "fixtures", "gb", "inspect-scene-cgb.s");
+        string sceneDmg = Fixture("inspect-scene.s");
+        string sceneCgb = Fixture("inspect-scene-cgb.s");
         if (!File.Exists(dmgAcid) || !File.Exists(cgbAcid))
         {
             Console.WriteLine($"FAIL  missing acid2 test ROMs under {acid} (scripts/fetch-gb-testroms.sh)");

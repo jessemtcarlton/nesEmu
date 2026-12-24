@@ -30,7 +30,7 @@ public sealed class NametableViewerForm : ViewerForm
         var top = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 40, Padding = new Padding(4, 6, 0, 0), WrapContents = false };
         _zoom.Items.AddRange(new object[] { "1x", "2x" });
         _zoom.SelectedIndex = 0;
-        for (int i = 0; i < _layers.LayerCount; i++) _layer.Items.Add(LayerName(i));
+        lock (host.EmuLock) for (int i = 0; i < _layers.LayerCount; i++) _layer.Items.Add(LayerName(i));
         _layer.SelectedIndex = 0;
         top.Controls.Add(new Label { Text = "Zoom", AutoSize = true, Margin = new Padding(3, 6, 3, 0) });
         top.Controls.Add(_zoom);
@@ -93,7 +93,9 @@ public sealed class NametableViewerForm : ViewerForm
     void OnHover(int x, int y)
     {
         if (x < 0) { _info.Text = ""; return; }
-        lock (Host.EmuLock) _info.Text = _layers.DescribeMapPosition(Math.Max(0, _layer.SelectedIndex), x, y);
+        string text;
+        lock (Host.EmuLock) text = _layers.DescribeMapPosition(Math.Max(0, _layer.SelectedIndex), x, y);
+        _info.Text = text; // the label is set after the lock is let go: the core is read under it only
     }
 
     protected override void RefreshView()

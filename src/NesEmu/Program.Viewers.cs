@@ -49,6 +49,7 @@ static partial class Program
         }
         if (nesRom != null && File.Exists(nesRom) && gbRom != null && File.Exists(gbRom)) AudioMutesAcrossSystems(form, host, nesRom, gbRom, Check);
         if (nesRom != null && File.Exists(nesRom)) SoloDoesNotTickMutes(form, host, nesRom, Check);
+        if (nesRom != null && File.Exists(nesRom)) RestrictionUnticksMutes(form, host, nesRom, Check);
         Console.WriteLine($"selftest: viewers pass {(fail == 0 ? "ok" : "FAILED")}");
         return fail == 0 ? 0 : 32;
     }
@@ -128,6 +129,24 @@ static partial class Program
         v.SetSoloForTest(0, false); Pump(200);
         check(CoreMuteMask(host, nes) == 0, $"unticking Solo leaves the core with no mute (mask {CoreMuteMask(host, nes):X2})");
         check(!v.AnyMuteTicked && !v.AnySoloTicked, "after unticking Solo no Mute or Solo box is ticked");
+        v.Close(); Pump(20);
+    }
+
+    /// <summary>A restriction that clears the core's mutes unticks the Audio viewer's Mute boxes (the boxes are the request, the core is not
+    /// read back into them when they differ); a later tick is applied again.</summary>
+    static void RestrictionUnticksMutes(MainForm form, EmulatorHost host, string nesRom, Action<bool, string> check)
+    {
+        form.OpenRom(nesRom); Pump(200);
+        var nes = host.Nes;
+        var v = form.ShowAudio(); Pump(150);
+        v.SetMuteForTest(1, true); Pump(200);
+        check(CoreMuteMask(host, nes) == 0x02, $"muting channel 1 leaves mask 0x02 on the core (mask {CoreMuteMask(host, nes):X2})");
+        lock (host.EmuLock) NesCore.Inspect.DebugMutes.ClearIfRestricted(nes, hardcore: true, netplay: false);
+        Pump(200);
+        check(!v.AnyMuteTicked, "a restriction that clears the core's mutes unticks the Mute boxes");
+        check(CoreMuteMask(host, nes) == 0, $"the restriction leaves the core with no mute (mask {CoreMuteMask(host, nes):X2})");
+        v.SetMuteForTest(2, true); Pump(200);
+        check(CoreMuteMask(host, nes) == 0x04, $"a tick after the restriction is applied to the core (mask {CoreMuteMask(host, nes):X2}, want 04)");
         v.Close(); Pump(20);
     }
 
