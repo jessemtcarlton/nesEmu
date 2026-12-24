@@ -392,8 +392,7 @@ public partial class LibraryActivity : Activity
         if (_indexed.Count == 0) { _chips.Visibility = ViewStates.Gone; return; }
         _chips.Visibility = ViewStates.Visible;
         // folder chips only where they say more than the system chips (a one-folder-per-system tree would list every system twice)
-        // a music rip counts under Music (not its console's folder): a Music folder of several consoles is one folder of one system
-        var games = _indexed.Values.SelectMany(f => f.Games).Select(g => (RomIndex.FolderSystemOf(g.Rom!), g.Rom!.Category)).ToList();
+        var games = _indexed.Values.SelectMany(f => f.Games).Select(g => g.Rom!); // the folder rule: LibrarySystems.FolderViews
         var folders = LibrarySystems.FolderViews(games, RomIndex.KnownCategories, _system);
         if (_category.Length > 0 && !folders.Any(f => f.Category == _category)) _category = "";
         _catScroll.Visibility = folders.Count > 0 ? ViewStates.Visible : ViewStates.Gone;

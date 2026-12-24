@@ -175,7 +175,7 @@ static partial class MusicTest
         m9.Start(0);
         byte[] saved9 = c9.SaveState();
         var m10 = new MusicPlayer(_ => new RampEngine()) { SampleRate = 48000 };
-        m10.Entries.Add(new MusicEntry { Path = "other/SONG.RAMP", Name = "SONG.RAMP", Track = 0, LengthMs = 600_000, FadeMs = 0 });
+        m10.Entries.Add(new MusicEntry { Path = "DIR/SONG.RAMP", Name = "SONG.RAMP", Track = 0, LengthMs = 600_000, FadeMs = 0 });
         var c10 = new MusicCore.MusicConsole();
         c10.Use(m10);
         string err10 = LoadRefusal(c10, saved9, new object());
@@ -195,8 +195,55 @@ static partial class MusicTest
         string err11 = LoadRefusal(c11, State20(0, 4, 0, "a.ramp"), new object());
         Check("a whole-file state for a track the file lacks is refused before the file expands; the playing file keeps its place",
             err11.Contains("a.ramp has 2 tracks", StringComparison.Ordinal) && m11.Index == 1 && m11.Entries.Count == 2 && m11.Entries[0].Track == -1
-            && m11.Engine != null && m11.Entries[1].Error == null,
+            && m11.Engine is RampEngine && m11.Entries[1].Error == null,
             $"(message \"{err11}\", index {m11.Index}, entries {m11.Entries.Count}, first track {m11.Entries[0].Track})");
+
+        // M1: a state for a track whose start fails (a damaged track) is refused with its message: the playing file keeps its engine, its place and
+        // its seek, and the list keeps its entries (nothing expands or moves before the track starts)
+        foreach (bool withSeek in new[] { false, true })
+        {
+            var mm = new MusicPlayer(path => path == "bad.ramp" ? new StartFailEngine(5, 4) : new RampEngine()) { SampleRate = 48000 };
+            mm.Entries.Add(new MusicEntry { Path = "bad.ramp", Name = "bad.ramp", Track = -1, LengthMs = 600_000, FadeMs = 0 });
+            mm.Entries.Add(new MusicEntry { Path = "b.ramp", Name = "b.ramp", Track = 0, LengthMs = 600_000, FadeMs = 0 });
+            var cm = new MusicCore.MusicConsole();
+            cm.Use(mm);
+            mm.Start(1);
+            if (withSeek) mm.Seek(540_000);
+            bool seekRunning = !withSeek || mm.SeekProgress < 1;
+            int entries = mm.Entries.Count;
+            string msgM = LoadRefusal(cm, State20(0, 4, 0, "bad.ramp"), new object());
+            bool keptBm = mm.Index == 1 && mm.Engine is RampEngine && mm.Entries[1].Error == null;
+            DrainSeek(mm);
+            var bufM = new float[4096 * 2];
+            mm.Render(bufM);
+            string label = withSeek ? "with a seek running" : "with no seek";
+            Check($"a state for a track whose start fails is refused with its message, {label}: b keeps its engine, its place and its seek, and the list is unchanged",
+                seekRunning && msgM.Contains("bad.ramp", StringComparison.Ordinal) && msgM.Contains("damaged", StringComparison.Ordinal) && keptBm
+                && mm.Entries.Count == entries && (!withSeek || Math.Abs(mm.ElapsedMs - 540_000) < 200) && Peak(bufM) > 0.01f,
+                $"(seek running {seekRunning}, message \"{msgM}\", kept b {keptBm}, entries {mm.Entries.Count} of {entries}, elapsed {mm.ElapsedMs:0} ms, peak {Peak(bufM):0.000})");
+        }
+
+        // M4: with no list, a state is keyed by the file's full path: a same-named file in another folder is not its state (slots are named by their file)
+        var mSong = new MusicPlayer(_ => new RampEngine()) { SampleRate = 48000 };
+        mSong.Entries.Add(new MusicEntry { Path = "C:/x/Song.ramp", Name = "Song.ramp", Track = 0, LengthMs = 600_000, FadeMs = 0 });
+        var cSong = new MusicCore.MusicConsole();
+        cSong.Use(mSong);
+        mSong.Start(0);
+        byte[] songState = cSong.SaveState();
+        var mOther = new MusicPlayer(_ => new RampEngine()) { SampleRate = 48000 };
+        mOther.Entries.Add(new MusicEntry { Path = "D:/other/Song.ramp", Name = "Song.ramp", Track = 0, LengthMs = 600_000, FadeMs = 0 });
+        var cOther = new MusicCore.MusicConsole();
+        cOther.Use(mOther);
+        string errOther = LoadRefusal(cOther, songState, new object());
+        Check("a state of C:\\x\\Song.ramp is refused for D:\\other\\Song.ramp (same name, no list): the key is the full path",
+            errOther.Contains("not in this playlist", StringComparison.Ordinal),
+            $"(message \"{errOther}\", index {mOther.Index})");
+
+        // S1: a state of the round-6 form (the CRC of the full path, which a list-based key does not name) still loads
+        byte[] roundSixState = State20(0, 0, 0, System.IO.Path.GetFullPath("C:/x/Song.ramp"));
+        string errSix = LoadRefusal(ListConsole("C:/x/list.m3u", "C:/x/Song.ramp", out var sixPlayer), roundSixState, new object());
+        Check("a state of the round-6 form (the CRC of the full path) loads in a list: it still finds its file",
+            errSix.Length == 0 && sixPlayer.Index == 0, $"(message \"{errSix}\", index {sixPlayer.Index})");
 
         // S1: the key is the file's path under the list's folder: a moved list, or the same folder on a UNC share and on a drive, keeps its states;
         // a file outside the list's folder is keyed by its full path, so a same-named file elsewhere is not its state
@@ -234,6 +281,23 @@ static partial class MusicTest
         State16(index, track, ms).AsSpan(0, 16).CopyTo(b);
         System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(b.AsSpan(16), NesCore.Cartridge.Crc32Of(System.Text.Encoding.UTF8.GetBytes(fileName.ToUpperInvariant())));
         return b;
+    }
+
+    /// <summary>An engine whose track <paramref name="bad"/> fails to start (a damaged track): the other tracks play as RAMP tones.</summary>
+    sealed class StartFailEngine(int tracks, int bad) : IMusicEngine
+    {
+        readonly RampEngine _ramp = new();
+        public MusicTags Tags { get; } = new() { Format = "RAMP" };
+        public int TrackCount => tracks;
+        public int DefaultTrack => 0;
+        public IReadOnlyList<int> PlayOrder { get; } = Enumerable.Range(0, tracks).ToArray();
+        public MusicTrackInfo Track(int track) => new("Ramp", 600_000, 0);
+        public void Start(int track, int sampleRate)
+        {
+            if (track == bad) throw new InvalidDataException("track " + (track + 1) + " is damaged.");
+            _ramp.Start(track, sampleRate);
+        }
+        public void Render(Span<float> stereo) => _ramp.Render(stereo);
     }
 
     /// <summary>An engine of a file with a given number of tracks (the RAMP tone on each).</summary>

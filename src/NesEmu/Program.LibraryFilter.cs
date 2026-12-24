@@ -156,18 +156,46 @@ static partial class Program
             l.Close(); Pump(100);
             // a library with a music folder (the selftest's NSF in a Music folder, the NES game in its own): the Music tile counts the NSF, and no
             // folder button repeats a system (each folder holds one system, which the system filter already says)
-            // written here, not read from the NSF pass's output: a fresh --out folder checks it too. The folder holds two consoles (an NSF and an SPC)
-            string musicTree = Path.Combine(Path.GetFullPath(outDir), "library-music");
-            if (Directory.Exists(musicTree)) Directory.Delete(musicTree, true);
+            // written here, not read from the NSF pass's output: a fresh --out folder checks it too. Two layouts: a Music folder of two consoles beside
+            // the NES folder (the NSF and the SPC), and the NSF in its console's folder beside the game
+            string musicTree = Path.Combine(Path.GetFullPath(outDir), "library-music"), beside = Path.Combine(Path.GetFullPath(outDir), "library-beside");
+            foreach (string old in new[] { musicTree, beside }) if (Directory.Exists(old)) Directory.Delete(old, true);
             Directory.CreateDirectory(Path.Combine(musicTree, "Music"));
             Directory.CreateDirectory(Path.Combine(musicTree, "Nintendo - NES"));
             File.WriteAllBytes(Path.Combine(musicTree, "Music", "selftest.nsfe"), SelftestNsfe());
             File.WriteAllBytes(Path.Combine(musicTree, "Music", "selftest.spc"), SelftestSpc());
             File.Copy(rom, Path.Combine(musicTree, "Nintendo - NES", Path.GetFileName(rom)), true);
+            Directory.CreateDirectory(Path.Combine(beside, "Nintendo - NES"));
+            File.WriteAllBytes(Path.Combine(beside, "Nintendo - NES", "selftest.nsfe"), SelftestNsfe());
+            File.Copy(rom, Path.Combine(beside, "Nintendo - NES", Path.GetFileName(rom)), true);
             lib.System = -1;
             l = Open(musicTree);
-            Check(l.SystemTiles.Any(x => x.System == ConsoleSystem.Music && x.Games == 2), "a music folder of two consoles gets a Music tile with both rips: " + string.Join(", ", l.SystemTiles.Select(x => x.System + " " + x.Games)));
-            Check(l.FolderViewIds.Count == 0, "a music folder and a NES folder repeat no system as a folder button: " + string.Join(", ", l.FolderViewIds));
+            Check(l.SystemTiles.Any(x => x.System == ConsoleSystem.Music && x.Games == 2), "a music folder gets a Music tile with both rips: " + string.Join(", ", l.SystemTiles.Select(x => x.System + " " + x.Games)));
+            Check(l.FolderViewIds.Count == 0, "a music folder of two consoles and a NES folder repeat no system as a folder button: " + string.Join(", ", l.FolderViewIds));
+            // All systems counts each game once: the NES game, the NSF and the SPC (3), not the tiles' sum (5)
+            l.ShowSystems(); // the tiles are built when the Systems view opens
+            Check(l.AllSystemsTileText.Contains("\n3 games", StringComparison.Ordinal), "All systems counts each game once: " + l.AllSystemsTileText.Replace("\n", " / "));
+            l.Close(); Pump(100);
+            // with Music chosen, the All view counts the games under Music (the two rips) as its rows do
+            lib.System = (int)ConsoleSystem.Music;
+            l = Open(musicTree);
+            Check(l.ViewLabel("*all").EndsWith("  2", StringComparison.Ordinal) && l.RowCount == 2, $"All with Music chosen counts and shows its 2 rips: \"{l.ViewLabel("*all")}\", {l.RowCount} rows");
+            l.Close(); Pump(100);
+            // the NSF in its console's folder beside the game: no folder buttons, with All and with NES chosen (both rows and the All count)
+            lib.System = -1;
+            l = Open(beside);
+            Check(l.FolderViewIds.Count == 0, "a NSF beside its console's game: no folder buttons: " + string.Join(", ", l.FolderViewIds));
+            l.Close(); Pump(100);
+            lib.System = (int)ConsoleSystem.Nes;
+            l = Open(beside);
+            Check(l.FolderViewIds.Count == 0 && l.ViewLabel("*all").EndsWith("  2", StringComparison.Ordinal) && l.RowCount == 2,
+                $"NES chosen beside its NSF: no folder buttons, All counts and shows its 2 rows: \"{l.ViewLabel("*all")}\", {l.RowCount} rows, {string.Join(", ", l.FolderViewIds)}");
+            l.Close(); Pump(100);
+            // with NES chosen in the music tree: each folder button counts the NES games in it (the NSF in Music, the game in its folder)
+            lib.System = (int)ConsoleSystem.Nes;
+            l = Open(musicTree);
+            Check(l.ViewLabel("Music").EndsWith("  1", StringComparison.Ordinal) && l.ViewLabel("Nintendo - NES").EndsWith("  1", StringComparison.Ordinal),
+                $"folder buttons with NES chosen count their NES rows: \"{l.ViewLabel("Music")}\", \"{l.ViewLabel("Nintendo - NES")}\"");
             l.Close(); Pump(100);
             Console.WriteLine($"selftest: library filter: remembered system, firmware-only tile, keys, tile rebuilds, folder buttons, music tile, headers, menu hints: {fail} failures");
         }

@@ -434,50 +434,57 @@ public sealed class MusicPlayer
             return false;
         }
         if (engine == null) return false; // deferred: the file is in _deferredPath, nothing read here
-        // what the file holds decides the start before the playing track changes: a refused start leaves the player as it was
+        // what the file holds decides the start before anything changes: a refused start leaves the player as it was
         string name = Path.GetFileName(e.Path);
+        int startTrack = e.Track, pick = 0, inserted = 0;
+        List<MusicEntry>? tracks = null;
         if (e.Track < 0)
         {
             var order = engine.PlayOrder;
             if (order.Count == 0) return Refuse(e, $"{name} holds no tracks.", prev, prevPath, fileLevel: true);
             if (wantTrack >= 0 && !order.Contains(wantTrack))
                 return Refuse(e, $"{name} has {Tracks(order.Count)}; the state asks for track {wantTrack + 1}.", prev, prevPath, fileLevel: false);
+            // the file's tracks take the entry's place (as many as fit under the cap); the one that plays is the state's track, else a single
+            // file's default track, else the list's first
+            string code = MusicFormats.CodeOfName(e.Path);
+            tracks = order.Select(t => new MusicEntry { Path = e.Path, Name = e.Name, Format = code, Track = t }).ToList();
+            inserted = Math.Min(tracks.Count, MusicLimits.MaxPlaylistEntries - (Entries.Count - 1));
+            pick = wantTrack >= 0 ? tracks.FindIndex(t => t.Track == wantTrack) : ListPath == null ? tracks.FindIndex(t => t.Track == engine.DefaultTrack) : 0;
+            if (pick < 0 || pick >= inserted) pick = 0;
+            startTrack = tracks[pick].Track;
         }
         else if (e.Track >= engine.TrackCount)
             return Refuse(e, $"{name} has {Tracks(engine.TrackCount)}; {(wantTrack >= 0 ? "the state" : "the list")} asks for track {e.Track + 1}.", prev, prevPath, fileLevel: wantTrack < 0);
-        // the file is open and holds the track: the track changes now, and a seek under way (its engine is the playing one) is for the track before
+        // the track starts before the player changes: an engine's slip on a damaged track (its Start or Track) ends this start with its message,
+        // and the playing engine is put back as it was (a start of the same file drops it: that file is damaged)
+        MusicTrackInfo info;
+        try { engine.Start(startTrack, SampleRate); info = engine.Track(startTrack); }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            if (wantTrack < 0) e.Error = ex.Message;
+            LastRefusal = ex.Message;
+            if (engine == prev) { _engine = null; _enginePath = null; }
+            else { _engine = prev; _enginePath = prevPath; }
+            return false;
+        }
+        // the start is good: the track changes now, and a seek under way (its engine is the playing one) is for the track before
         Interlocked.Increment(ref _epoch);
         _seekJob = null; _seekTo = -1;
-        if (e.Track < 0)
+        if (tracks != null)
         {
-            // a whole file: its tracks take the entry's place
-            string code = MusicFormats.CodeOfName(e.Path);
-            var tracks = engine.PlayOrder.Select(t => new MusicEntry { Path = e.Path, Name = e.Name, Format = code, Track = t }).ToList();
-            // the entry becomes the tracks that fit under the cap (not all of them: Index moves by what was inserted); the shuffle
-            // keeps its order, with the tracks' positions put where the entry was
+            // the entry becomes the tracks that fit under the cap (Index moves by what was inserted); the shuffle keeps its order, with the
+            // tracks' positions put where the entry was
             int oldCount = Entries.Count;
             Entries.RemoveAt(index);
-            int inserted = Math.Min(tracks.Count, MusicLimits.MaxPlaylistEntries - Entries.Count);
             Entries.InsertRange(index, tracks.Take(inserted));
             if (Index > index) Index += inserted - 1;
             if (_shuffleOn)
             {
                 if (_shuffle.Length == oldCount) SpreadShuffle(index, inserted); else Reshuffle();
             }
-            e = Entries[index];
-            int first = tracks.FindIndex(t => t.Track == engine.DefaultTrack);
-            if (first > 0 && ListPath == null) { index += first; e = Entries[index]; } // a single file opens at its start track
+            index += pick;
         }
-        // an engine's slip on a damaged file (its Start or Track) ends this entry with its message, not the playlist
-        MusicTrackInfo info;
-        try { engine.Start(e.Track, SampleRate); info = engine.Track(e.Track); }
-        catch (Exception ex) when (ex is not OutOfMemoryException)
-        {
-            e.Error = ex.Message;
-            LastRefusal = ex.Message;
-            _engine = null; _enginePath = null;
-            return false;
-        }
+        e = Entries[index];
         Index = index;
         int baseMs = e.LengthMs >= 0 ? e.LengthMs : info.LengthMs >= 0 ? info.LengthMs : DefaultLengthMs;
         _unknownLength = e.LengthMs < 0 && info.LengthMs < 0;

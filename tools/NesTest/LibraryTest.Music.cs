@@ -61,8 +61,7 @@ static partial class LibraryTest
                 && RomFiles.Detect(Path.Combine(dir, "discs.m3u")) != ConsoleSystem.Music);
             Check("music: RomFiles.Detect of a rip is Music (its console is the library's)", RomFiles.Detect(Path.Combine(dir, "c.vgz")) == ConsoleSystem.Music);
             // M2: a Music folder of rips of three consoles is one folder of one system: its folder tabs do not repeat each console
-            var musicFolder = idx.Entries.Where(e => e.IsMusic).Select(e => (RomIndex.FolderSystemOf(e), e.Category)).ToList();
-            var tabs = LibrarySystems.FolderViews(musicFolder, RomIndex.KnownCategories, null);
+            var tabs = LibrarySystems.FolderViews(idx.Entries.Where(e => e.IsMusic), RomIndex.KnownCategories, null);
             var perConsole = idx.Entries.Where(e => e.IsMusic).Select(e => (e.System, e.Category)).ToList();
             Check("music: rips of three consoles in one Music folder give no folder tabs (one folder of one system)", tabs.Count == 0 && LibrarySystems.FolderViews(perConsole, RomIndex.KnownCategories, null).Count > 0,
                 $"(tabs {tabs.Count}, per-console tabs {LibrarySystems.FolderViews(perConsole, RomIndex.KnownCategories, null).Count})");
@@ -71,6 +70,30 @@ static partial class LibraryTest
             int allGames = LibrarySystems.Chips(tiles, null, idx.Entries.Count)[0].Games;
             Check("music: All systems counts each game once (a music rip is under two tiles)", allGames == idx.Entries.Count && tiles.Sum(t => t.Games) > idx.Entries.Count,
                 $"(all {allGames}, entries {idx.Entries.Count}, tile sum {tiles.Sum(t => t.Games)})");
+            // the folder rule in both layouts (synthetic entries in the desktop's and Android's categories): a NES folder holding its NSF is one
+            // system (no folder buttons); a Music folder of several consoles is one system; with NES chosen, a folder's button counts its NES rows
+            var nesFolder = new[]
+            {
+                new RomEntry { File = "Nintendo - NES/game.nes", System = ConsoleSystem.Nes, Category = "Nintendo - NES" },
+                new RomEntry { File = "Nintendo - NES/song.nsf", System = ConsoleSystem.Nes, IsMusic = true, Category = "Nintendo - NES" },
+            };
+            var musicFolder3 = new[]
+            {
+                new RomEntry { File = "Music/a.spc", System = ConsoleSystem.SuperNes, IsMusic = true, Category = "Music" },
+                new RomEntry { File = "Music/b.vgz", System = ConsoleSystem.MegaDrive, IsMusic = true, Category = "Music" },
+                new RomEntry { File = "Music/c.vgz", System = ConsoleSystem.MasterSystem, IsMusic = true, Category = "Music" },
+            };
+            var hacks = new RomEntry { File = "NES hacks/h.nes", System = ConsoleSystem.Nes, Category = "NES hacks" };
+            Check("folder rule: a NES folder with its NSF is one system: no folder buttons", LibrarySystems.FolderViews(nesFolder, RomIndex.KnownCategories, null).Count == 0);
+            Check("folder rule: a Music folder of three consoles is one system: no folder buttons", LibrarySystems.FolderViews(musicFolder3, RomIndex.KnownCategories, null).Count == 0);
+            var withNes = LibrarySystems.FolderViews(nesFolder.Append(hacks), RomIndex.KnownCategories, ConsoleSystem.Nes);
+            Check("folder rule: with NES chosen, a folder's count is its rows under NES (the NSF counts in its folder), as ShowsUnder says",
+                withNes.Contains(("Nintendo - NES", 2)) && withNes.Contains(("NES hacks", 1))
+                && nesFolder.Append(hacks).Count(e => RomIndex.ShowsUnder(e, ConsoleSystem.Nes) && e.Category == "Nintendo - NES") == 2,
+                $"({string.Join(", ", withNes)})");
+            var withMusic = LibrarySystems.FolderViews(nesFolder.Concat(musicFolder3), RomIndex.KnownCategories, ConsoleSystem.Music);
+            Check("folder rule: with Music chosen, the Music folder counts its rips and the NES folder its NSF", withMusic.Contains(("Music", 3)) && withMusic.Contains(("Nintendo - NES", 1)),
+                $"({string.Join(", ", withMusic)})");
         }
         finally
         {

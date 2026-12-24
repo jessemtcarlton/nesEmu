@@ -170,22 +170,28 @@ public sealed class MusicConsole : ICartridgeCore
         BinaryPrimitives.WriteInt32LittleEndian(b.AsSpan(4), Player.Index);
         BinaryPrimitives.WriteInt32LittleEndian(b.AsSpan(8), Player.Current?.Track ?? -1);
         BinaryPrimitives.WriteInt32LittleEndian(b.AsSpan(12), (int)Player.ElapsedMs);
-        BinaryPrimitives.WriteUInt32LittleEndian(b.AsSpan(16), Player.Current is { } c ? KeyCrc(c.Path) : 0);
+        BinaryPrimitives.WriteUInt32LittleEndian(b.AsSpan(16), Player.Current is { } c ? KeyCrcOf(KeyOf(c.Path, KeyFolder())) : 0);
         return b;
     }
 
-    /// <summary>The CRC of an entry's file key (<see cref="KeyOf"/>), case-insensitively: the same file under another case still finds its state.</summary>
-    uint KeyCrc(string path) => Cartridge.Crc32Of(global::System.Text.Encoding.UTF8.GetBytes(KeyOf(path).ToUpperInvariant()));
+    /// <summary>The CRC of a file key, case-insensitively: the same file under another case still finds its state.</summary>
+    static uint KeyCrcOf(string key) => Cartridge.Crc32Of(global::System.Text.Encoding.UTF8.GetBytes(key.ToUpperInvariant()));
+
+    /// <summary>The folder the list's file keys are relative to, worked out once per lookup. Empty with no list: the keys are full paths.</summary>
+    string KeyFolder() => Player.ListPath is { } listPath && Path.GetDirectoryName(Path.GetFullPath(listPath)) is { Length: > 0 } d
+        ? d.TrimEnd('\\', '/') + Path.DirectorySeparatorChar : "";
 
     /// <summary>A file's key in a state: its path relative to the list's folder, so a list moved (or on a UNC share instead of a drive) keeps its
-    /// states; its file name for a single file (no list); its full path when it lies outside the list's folder.</summary>
-    string KeyOf(string path)
+    /// states; its full path with no list, and when it lies outside the list's folder. A bare file name would let two same-named files in other
+    /// folders (their slots are named by their file) share a state.</summary>
+    static string KeyOf(string path, string folder)
     {
-        if (Player.ListPath is not { } listPath) return Path.GetFileName(path);
         string full = Path.GetFullPath(path);
-        string folder = Path.GetDirectoryName(Path.GetFullPath(listPath)) is { } d ? d.TrimEnd('\\', '/') + Path.DirectorySeparatorChar : "";
         return folder.Length > 0 && full.StartsWith(folder, StringComparison.OrdinalIgnoreCase) ? full[folder.Length..] : full;
     }
+
+    /// <summary>Whether an entry is the file a state names: its key, or (a state of the round-6 form) its full path.</summary>
+    static bool IsStateFile(MusicEntry x, uint crc, string folder) => KeyCrcOf(KeyOf(x.Path, folder)) == crc || KeyCrcOf(Path.GetFullPath(x.Path)) == crc;
 
     /// <summary>Reads a state's header: the playlist entry, its track, the time in the track (ms) and the path CRC (null in the 16-byte form).
     /// False when it is not a music state.</summary>
@@ -204,7 +210,7 @@ public sealed class MusicConsole : ICartridgeCore
     /// <summary>The file a music state needs open before it loads: the file of its entry, when that entry is not playing and its file is not
     /// open (nor handed over). Null when the state needs no file (its track plays already) or the state is not one this list holds
     /// (<see cref="LoadState"/> refuses it). A whole-file entry (a plain line, not played yet) needs its file the same way. It reads nothing
-    /// and is O(1): the host calls it under its lock, then opens the file with <see cref="MusicPlayer.OpenAhead"/> outside the lock and loads
+    /// and reads no file (its cost is the list's entries, O(entries)): the host calls it under its lock, then opens the file with <see cref="MusicPlayer.OpenAhead"/> outside the lock and loads
     /// the state again.</summary>
     public (MusicPlayer Player, string Path)? StateFileToOpen(byte[] data)
     {
@@ -223,9 +229,10 @@ public sealed class MusicConsole : ICartridgeCore
         var list = Player.Entries;
         if (pathCrc is not { } crc)
             return index >= 0 && index < list.Count && (list[index].Track < 0 || list[index].Track == track) ? index : null;
-        if (index >= 0 && index < list.Count && KeyCrc(list[index].Path) == crc && (list[index].Track < 0 || list[index].Track == track)) return index;
-        int at = list.FindIndex(x => x.Track == track && KeyCrc(x.Path) == crc);
-        if (at < 0) at = list.FindIndex(x => x.Track < 0 && KeyCrc(x.Path) == crc);
+        string folder = KeyFolder(); // once per lookup: the list's folder is not worked out per entry
+        if (index >= 0 && index < list.Count && IsStateFile(list[index], crc, folder) && (list[index].Track < 0 || list[index].Track == track)) return index;
+        int at = list.FindIndex(x => x.Track == track && IsStateFile(x, crc, folder));
+        if (at < 0) at = list.FindIndex(x => x.Track < 0 && IsStateFile(x, crc, folder));
         return at >= 0 ? at : null;
     }
 

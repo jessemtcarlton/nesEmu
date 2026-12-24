@@ -29,6 +29,8 @@ public sealed partial class LibraryForm
     internal bool SystemsShown => _systemsPanel.Visible;
     /// <summary>The tiles of the Systems view (selftest).</summary>
     internal IReadOnlyList<SystemTile> SystemTiles => _tiles;
+    /// <summary>The text of the All systems tile (its games, each once).</summary>
+    internal string AllSystemsTileText => _systemsPanel.Controls.OfType<Button>().FirstOrDefault(b => b.Tag is ConsoleSystem c && (byte)c == 255)?.Text ?? "";
 
     /// <summary>The mapper filter applies to NES games only: shown while the NES is the system filtered, or while every game in
     /// the library is an NES game.</summary>

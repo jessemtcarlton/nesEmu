@@ -27,19 +27,41 @@ public static class LibrarySystems
     /// System's FDS and QD sets, a hacks folder); with all systems shown, folders show only when one of them mixes systems (a
     /// flat "Games" folder), since then the system filter does not say what the folders do. Counts are of the games shown.
     /// </summary>
-    public static List<(string Category, int Games)> FolderViews(IEnumerable<(ConsoleSystem System, string Category)> games,
-        IEnumerable<string> order, ConsoleSystem? shown)
+    /// <summary>The folder buttons of a view (the categories of the games shown, with their counts). A folder's systems are its games' consoles;
+    /// its music rips count as Music only where the folder holds no games of its own, so a folder of NES games with an NSF is one system, and a
+    /// folder of music rips of several consoles is one system (Music). With a system chosen, the games shown are those under it
+    /// (<see cref="RomIndex.ShowsUnder"/>). The buttons appear only when they say more than the system filter.</summary>
+    public static List<(string Category, int Games)> FolderViews(IEnumerable<RomEntry> games, IEnumerable<string> order, ConsoleSystem? shown)
     {
         ArgumentNullException.ThrowIfNull(games);
+        return FolderViewsOf(games.Select(e => (e.System, e.Category, e.IsMusic)), order, shown);
+    }
+
+    /// <summary>The folder buttons for (system, folder) pairs: every game counts as a game (not a music rip).</summary>
+    public static List<(string Category, int Games)> FolderViews(IEnumerable<(ConsoleSystem System, string Category)> games, IEnumerable<string> order, ConsoleSystem? shown)
+    {
+        ArgumentNullException.ThrowIfNull(games);
+        return FolderViewsOf(games.Select(g => (g.System, g.Category, false)), order, shown);
+    }
+
+    static List<(string Category, int Games)> FolderViewsOf(IEnumerable<(ConsoleSystem System, string Category, bool Music)> games, IEnumerable<string> order, ConsoleSystem? shown)
+    {
         ArgumentNullException.ThrowIfNull(order);
         var all = games.ToList();
-        var systemsOf = all.GroupBy(g => g.Category).ToDictionary(g => g.Key, g => g.Select(x => x.System).Distinct().Count());
-        var inView = shown is { } s ? all.Where(g => g.System == s).ToList() : all;
+        var systemsOf = all.GroupBy(g => g.Category).ToDictionary(g => g.Key, g => SystemsOfFolder(g.ToList()));
+        var inView = shown is { } s ? all.Where(g => g.System == s || (s == ConsoleSystem.Music && g.Music)).ToList() : all;
         var counts = inView.GroupBy(g => g.Category).ToDictionary(g => g.Key, g => g.Count());
         bool show = shown != null ? counts.Count > 1 : systemsOf.Values.Any(n => n > 1);
         if (!show) return new();
         var names = order.Concat(counts.Keys).Distinct().Where(counts.ContainsKey);
         return names.Select(c => (c, counts[c])).ToList();
+    }
+
+    /// <summary>A folder's number of systems: its games' consoles; a folder of music rips alone is one system (Music).</summary>
+    static int SystemsOfFolder(List<(ConsoleSystem System, string Category, bool Music)> rows)
+    {
+        int games = rows.Where(g => !g.Music).Select(g => g.System).Distinct().Count();
+        return games > 0 ? games : 1;
     }
 
     /// <summary>The tiles for the systems of a library's entries (firmware files left out).</summary>

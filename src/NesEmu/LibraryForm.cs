@@ -425,8 +425,7 @@ public sealed partial class LibraryForm : Form
         foreach (var c in _patched.Select(e => e.Category).Distinct()) if (!cats.Contains(c)) cats.Add(c);
         // folder buttons only where they say more than the system filter (a one-folder-per-system tree would list every system twice)
         var shown = ShownSystem >= 0 ? (ConsoleSystem?)ShownSystem : null;
-        // a music rip counts under Music (not its console's folder): a Music folder of several consoles is one folder of one system
-        var folders = LibrarySystems.FolderViews(all.Select(e => (RomIndex.FolderSystemOf(e), e.Category)), cats, shown);
+        var folders = LibrarySystems.FolderViews(all, cats, shown); // the folder rule: LibrarySystems.FolderViews
         _folderIds = folders.Select(f => f.Category).ToList();
         int inView = shown is { } s ? all.Count(e => RomIndex.ShowsUnder(e, s)) : all.Count;
         var ids = SpecialViews.Select(v => v.id).Concat(_folderIds).ToList();
@@ -857,6 +856,8 @@ public sealed partial class LibraryForm : Form
 
     /// <summary>The view shown ("*fav", "*all", a category) (selftest).</summary>
     internal string ViewShown => ShownView;
+    /// <summary>A view's button text (its name and, for All and the folders, the count the view shows).</summary>
+    internal string ViewLabel(string id) => _views.Items.OfType<ToolStripButton>().FirstOrDefault(b => (string?)b.Tag == id)?.Text ?? "";
 
     /// <summary>Selftest: shows a part of the folder's games the way a scan's batch does (the tiles, views and filter from them).</summary>
     internal void TestShowBatch(Func<RomEntry, bool> keep)
