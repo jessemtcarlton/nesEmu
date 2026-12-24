@@ -129,7 +129,8 @@ public sealed partial class EmulatorHost : IDisposable
         catch (PluginFaultException ex)
         {
             // a plugin's save RAM failed: its game stops, as on any other fault, instead of the failure reaching the emulation thread or the UI
-            StopFaultedPlugin(ex.Message); // EmulatorHost.Plugins.cs
+            // (under EmuLock here: the notice waits for RaiseFaultNotice, which the caller runs after the lock)
+            StopFaultedPluginLocked(ex.Message); // EmulatorHost.Plugins.cs
         }
     }
 
@@ -251,6 +252,7 @@ public sealed partial class EmulatorHost : IDisposable
             Interlocked.Exchange(ref FramesRun, 0);
         }
         _saves.Flush(all: true); // the battery save staged above, written outside EmuLock (EmulatorHost.Battery.cs)
+        RaiseFaultNotice();
         ClearAudio();
         if (ephemeralName == null) AchievementsRomLoaded(); // a game received over netplay is not looked up anywhere
         else Achievements?.UnloadGame();
@@ -447,6 +449,7 @@ public sealed partial class EmulatorHost : IDisposable
         StopPresentThread();
         DisconnectNetplay();
         lock (EmuLock) { StopMovieLocked(); SaveBattery(); AttachHdPackLocked(null); }
+        RaiseFaultNotice();
         _saves.Flush(all: true);
         if (stopped) { StopPmRumble(); DisposePluginCores(); }
         if (stopped) _audio?.Dispose();

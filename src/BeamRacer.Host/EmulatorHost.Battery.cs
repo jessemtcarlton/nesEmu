@@ -14,7 +14,20 @@ public sealed partial class EmulatorHost
     /// <summary>The save files staged under EmuLock and not yet written (see <see cref="StagedSaves"/>).</summary>
     readonly StagedSaves _saves; // set in the constructor: its notice is the host's Notice event
 
-    public bool HasBattery => CartCore is { } k ? k.HasBattery : Nes.Cart is { HasBattery: true };
+    public bool HasBattery
+    {
+        get
+        {
+            try { return CartCore is { } k ? k.HasBattery : Nes.Cart is { HasBattery: true }; }
+            catch (PluginFaultException ex)
+            {
+                // a plugin's save RAM failed while it was asked: its game stops (the caller may hold EmuLock: the notice waits for it)
+                lock (EmuLock) StopFaultedPluginLocked(ex.Message);
+                RaiseFaultNotice();
+                return false;
+            }
+        }
+    }
     /// <summary>Size in bytes of the current cartridge's battery RAM (0 if none).</summary>
     public int BatterySize => CartCore is { } k ? (k.HasBattery ? k.BatteryRam?.Length ?? 0 : 0) : Nes.Cart is { HasBattery: true } c ? c.Mapper.SaveRam.Length : 0;
     /// <summary>The running game's battery save file (.srm for the Super NES, .sav for the rest), or null.</summary>
@@ -30,7 +43,7 @@ public sealed partial class EmulatorHost
 
     /// <summary>Called from the emulation thread every frame, outside EmuLock: writes what is staged, and stages the battery RAM
     /// when it changed (checked every few seconds).</summary>
-    void BatteryTick()
+    internal void BatteryTick()
     {
         _saves.Flush(); // what the frame staged (FDS disk writes) and the retries that are due: no lock unless a write is due
         long now = Environment.TickCount64;
@@ -39,6 +52,7 @@ public sealed partial class EmulatorHost
         try { lock (EmuLock) StageBatteryIfChanged(); }
         catch (PluginFaultException ex) { StopFaultedPlugin(ex.Message); } // a plugin's save RAM failed: its game stops (EmulatorHost.Plugins.cs)
         _saves.Flush();
+        RaiseFaultNotice(); // a fault StageBatteryIfChanged recorded under the lock
     }
 
     /// <summary>Stages the battery RAM when it changed since it was last staged or loaded (EmuLock).</summary>
@@ -54,23 +68,32 @@ public sealed partial class EmulatorHost
     /// <summary>Flushes and returns a copy of the current battery RAM (null if the game has none).</summary>
     public byte[]? GetBatteryBytes()
     {
-        byte[]? bytes;
+        byte[]? bytes = null;
         lock (EmuLock)
         {
-            if (!HasBattery) return null;
-            SaveBattery();
-            bytes = CartCore is { } k ? k.GetBatteryRam() : (byte[])Nes.Cart!.Mapper.SaveRam.Clone();
+            if (HasBattery)
+            {
+                SaveBattery();
+                try { bytes = CartCore is { } k ? k.GetBatteryRam() : (byte[])Nes.Cart!.Mapper.SaveRam.Clone(); }
+                catch (PluginFaultException ex) { StopFaultedPluginLocked(ex.Message); } // the plugin's game stops; no bytes
+            }
         }
         _saves.Flush(all: true);
+        RaiseFaultNotice();
         return bytes;
     }
 
     /// <summary>Replaces the battery RAM, persists it and resets the game. Throws if the size does not match.</summary>
     public void ImportBattery(byte[] data)
     {
-        lock (EmuLock) ImportBatteryLocked(data);
+        lock (EmuLock)
+        {
+            try { ImportBatteryLocked(data); }
+            catch (PluginFaultException ex) { StopFaultedPluginLocked(ex.Message); } // a plugin's save RAM failed: its game stops
+        }
         _saves.Flush(all: true);
         ClearAudio();
+        RaiseFaultNotice();
     }
 
     void ImportBatteryLocked(byte[] data)

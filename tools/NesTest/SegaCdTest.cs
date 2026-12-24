@@ -243,12 +243,37 @@ static class SegaCdTest
         if (Directory.Exists(folder)) Directory.Delete(folder, true);
         Directory.CreateDirectory(folder);
         string disc = Path.Combine(folder, "BRTEST.iso");
-        var zeros = new byte[McdBios.Size];
-        uint zerosCrc = NesCore.RomPatcher.Crc32(zeros);
-        foreach (var name in McdBios.CheckedNames) File.WriteAllBytes(Path.Combine(folder, name), zeros);
-        Check(McdBiosFile.FindFile(disc, MdRegion.Usa) == null && McdBiosFile.FindFile(disc, MdRegion.Europe) == null && McdBiosFile.FindFile(disc, MdRegion.Japan) == null,
-            "a 128 KB file of zeros named as a region's BIOS beside the disc is not found");
-        Check(McdBiosFile.Find(disc, MdRegion.Usa)?.Id != zerosCrc, "the built-in or library BIOS is used instead of that file");
+        // no other copy may stand in for the test's files: the host's folders and any override are set aside
+        var savedOverride = McdBiosFile.Override;
+        var savedDirs = McdBiosFile.SearchDirs.ToArray();
+        McdBiosFile.Override = null;
+        McdBiosFile.SearchDirs.Clear();
+        NesCore.Firmware.FirmwareKnown? known = null;
+        try
+        {
+            var zeros = new byte[McdBios.Size];
+            uint zerosCrc = NesCore.RomPatcher.Crc32(zeros);
+            foreach (var name in McdBios.CheckedNames) File.WriteAllBytes(Path.Combine(folder, name), zeros);
+            Check(McdBiosFile.FindFile(disc, MdRegion.Usa) == null && McdBiosFile.FindFile(disc, MdRegion.Europe) == null && McdBiosFile.FindFile(disc, MdRegion.Japan) == null,
+                "a 128 KB file of zeros named as a region's BIOS beside the disc is not found");
+            Check(McdBiosFile.Find(disc, MdRegion.Usa)?.Id != zerosCrc, "the built-in or library BIOS is used instead of that file");
+
+            // a file of the same size that the catalog knows (registered here as a synthetic image, removed in finally) is found under the name
+            var good = new byte[McdBios.Size];
+            for (int i = 0; i < good.Length; i++) good[i] = (byte)(i * 7 + 3);
+            uint goodCrc = NesCore.RomPatcher.Crc32(good);
+            known = new NesCore.Firmware.FirmwareKnown("segacd", "bios", "U", "us_scd1_9210.bin", McdBios.Size, goodCrc, "5eed0000000000000000000000000000000000a1");
+            NesCore.Firmware.FirmwareCatalog.Register(known);
+            File.WriteAllBytes(Path.Combine(folder, "us_scd1_9210.bin"), good);
+            Check(McdBiosFile.FindFile(disc, MdRegion.Usa)?.Id == goodCrc, "a file of a catalogued Sega CD BIOS under a checked name beside the disc is found");
+        }
+        finally
+        {
+            if (known != null) NesCore.Firmware.FirmwareCatalog.Unregister(known);
+            McdBiosFile.Override = savedOverride;
+            McdBiosFile.SearchDirs.Clear();
+            McdBiosFile.SearchDirs.AddRange(savedDirs);
+        }
         return failed;
     }
 

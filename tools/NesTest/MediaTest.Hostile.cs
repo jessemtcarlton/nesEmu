@@ -653,6 +653,14 @@ static class MediaHostileTest
         var writes = MediaOverlay.TakeModified(saveBase, set);
         Check(writes.Count == 0 && File.ReadAllBytes(ovl).AsSpan().SequenceEqual(saved),
             $"overlay: a held image writes nothing, so the locked file is not replaced by the original ({writes.Count} writes)");
+
+        // a read refused for a permission (UnauthorizedAccessException) is not damage either: held the same way, the file stays
+        var refused = new MediaImage("Disk", "Disk.d64", new byte[1000]);
+        List<string>? refusedProblems = null;
+        string? why = Refuse(() => refusedProblems = MediaOverlay.LoadAll(saveBase, new MediaSet([refused]), read: _ => throw new UnauthorizedAccessException("access denied (test)")));
+        Check(why == null && refusedProblems is { Count: 1 } && refusedProblems[0].Contains("could not be read", StringComparison.Ordinal) && refused.OverlayHeld
+            && !File.Exists(ovl + ".bad") && File.ReadAllBytes(ovl).AsSpan().SequenceEqual(saved),
+            $"overlay: a read refused for a permission is held too, not set aside ({why ?? string.Join(" | ", refusedProblems ?? [])})");
     }
 
     /// <summary>A game received over netplay (no file here) is loaded as the sent image alone: its set has one image holding the sent

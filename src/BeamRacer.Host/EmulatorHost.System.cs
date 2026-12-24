@@ -484,6 +484,7 @@ public sealed partial class EmulatorHost
             Interlocked.Exchange(ref FramesRun, 0);
         }
         _saves.Flush(all: true); // the battery save staged above, written outside EmuLock
+        RaiseFaultNotice();
         ClearAudio();
         if (ephemeralName == null) AchievementsRomLoaded();
         else Achievements?.UnloadGame();

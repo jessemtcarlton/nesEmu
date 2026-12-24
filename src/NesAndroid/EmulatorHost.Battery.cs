@@ -18,7 +18,20 @@ public sealed unsafe partial class EmulatorHost
     readonly NesCore.Sync.SaveLayoutGuard _cartLayout = MegaCd.NewLayoutGuard();
 
     public string SaveDir => _saveDir;
-    public bool HasBattery => CartCore is { } k ? k.HasBattery : Nes.Cart is { HasBattery: true };
+    public bool HasBattery
+    {
+        get
+        {
+            try { return CartCore is { } k ? k.HasBattery : Nes.Cart is { HasBattery: true }; }
+            catch (PluginFaultException ex)
+            {
+                // a plugin's save RAM failed while it was asked: its game stops (the caller may hold EmuLock: the notice waits for it)
+                lock (EmuLock) StopFaultedPluginLocked(ex.Message);
+                RaiseFaultNotice();
+                return false;
+            }
+        }
+    }
     /// <summary>Size in bytes of the current cartridge's battery RAM (0 if none).</summary>
     public int BatterySize => CartCore is { } k ? (k.HasBattery ? k.BatteryRam?.Length ?? 0 : 0) : Nes.Cart is { HasBattery: true } c ? c.Mapper.SaveRam.Length : 0;
     public string? BatteryFile => _saveFile;
@@ -43,6 +56,7 @@ public sealed unsafe partial class EmulatorHost
         try { lock (EmuLock) StageBatteryIfChanged(); }
         catch (PluginFaultException ex) { StopFaultedPlugin(ex.Message); } // a plugin's save RAM failed: its game stops (EmulatorHost.Plugins.cs)
         _saves.Flush();
+        RaiseFaultNotice(); // a fault StageBatteryIfChanged recorded under the lock
     }
 
     /// <summary>Drops the staged save of <paramref name="path"/> before a file is imported over it: a save staged before the import is
@@ -66,23 +80,74 @@ public sealed unsafe partial class EmulatorHost
     /// <summary>Flushes and returns a copy of the current battery RAM (null if the game has none).</summary>
     public byte[]? GetBatteryBytes()
     {
-        byte[]? bytes;
+        byte[]? bytes = null;
         lock (EmuLock)
         {
-            if (!HasBattery) return null;
-            SaveBattery();
-            // as in the save file (the Game Boy's with its cartridge clock)
-            bytes = CartCore is { } k ? k.GetBatteryRam() : (byte[])Nes.Cart!.Mapper.SaveRam.Clone();
+            if (HasBattery)
+            {
+                SaveBattery();
+                try
+                {
+                    // as in the save file (the Game Boy's with its cartridge clock)
+                    bytes = CartCore is { } k ? k.GetBatteryRam() : (byte[])Nes.Cart!.Mapper.SaveRam.Clone();
+                }
+                catch (PluginFaultException ex) { StopFaultedPluginLocked(ex.Message); } // the plugin's game stops; no bytes
+            }
         }
         _saves.Flush(all: true);
+        RaiseFaultNotice();
         return bytes;
     }
 
     /// <summary>Replaces the battery RAM, persists it and resets the game. Throws if the size does not match.</summary>
     public void ImportBattery(byte[] data)
     {
-        lock (EmuLock) ImportBatteryLocked(data);
+        lock (EmuLock)
+        {
+            try { ImportBatteryLocked(data); }
+            catch (PluginFaultException ex) { StopFaultedPluginLocked(ex.Message); } // a plugin's save RAM failed: its game stops
+        }
         _saves.Flush(all: true);
+        RaiseFaultNotice();
+    }
+
+    /// <summary>Replaces the running game's save with an imported file's bytes (the bulk import, for the file of the game that is running).
+    /// The bytes are staged and loaded into RAM under one EmuLock, so neither a write in flight nor the periodic check can put the old RAM
+    /// back over the import. Throws, and changes nothing, when the size does not match. False when the game has no battery save here.</summary>
+    public bool ImportRunningSave(byte[] data)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        bool loaded = false;
+        lock (EmuLock)
+        {
+            if (_saveFile == null) return false;
+            if (CartCore is { } k)
+            {
+                if (!k.HasBattery) return false;
+                CartridgeSaves.CheckImport(k, data.Length);
+                _saves.Stage(_saveFile, data);
+                k.LoadBatteryRam(data);
+                SnapshotBattery();
+                k.Reset();
+                ResetRewind();
+                loaded = true;
+            }
+            else
+            {
+                var cart = Nes.Cart;
+                if (cart == null || !cart.HasBattery) return false;
+                var ram = cart.Mapper.SaveRam;
+                if (data.Length != ram.Length) throw new InvalidDataException($"Size mismatch: file is {data.Length} bytes, this game needs {ram.Length}.");
+                _saves.Stage(_saveFile, data);
+                Array.Copy(data, ram, ram.Length);
+                SnapshotBattery();
+                Nes.Reset();
+                ResetRewind();
+                loaded = true;
+            }
+        }
+        _saves.Flush(all: true);
+        return loaded;
     }
 
     void ImportBatteryLocked(byte[] data)

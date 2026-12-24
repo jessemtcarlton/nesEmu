@@ -38,7 +38,7 @@ public static class MediaOverlay
                 img.ApplyOverlay(bytes);
                 img.Modified = false;
             }
-            catch (Exception e) when (e is InvalidDataException or EndOfStreamException or IOException)
+            catch (Exception e) when (e is InvalidDataException or EndOfStreamException or IOException or UnauthorizedAccessException)
             {
                 // a damaged file is set aside, not left for the next save to overwrite: the user's earlier changes stay on disk
                 // (a cut-short file is an EndOfStreamException, which is an IOException too: damage, not a failed read)

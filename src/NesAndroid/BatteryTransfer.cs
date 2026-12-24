@@ -133,15 +133,15 @@ public static class BatteryTransfer
             {
                 Directory.CreateDirectory(host.SaveDir);
                 string? cur = host.BatteryFile == null ? null : System.IO.Path.GetFileName(host.BatteryFile);
-                bool reload = false;
+                bool reloaded = false;
                 foreach (var (name, data) in entries)
                 {
+                    // the running game's save: staged and loaded into RAM under one lock (nothing of the old RAM is written after it)
+                    if (string.Equals(name, cur, StringComparison.OrdinalIgnoreCase) && host.ImportRunningSave(data)) { reloaded = true; continue; }
                     string path = System.IO.Path.Combine(host.SaveDir, name);
                     host.DiscardStaged(path); // a save staged for this file is older than the import: it must not be written over it
                     File.WriteAllBytes(path, data);
-                    if (string.Equals(name, cur, StringComparison.OrdinalIgnoreCase)) reload = true;
                 }
-                bool reloaded = reload && host.ReloadBatteryFromDisk();
                 Toast.MakeText(a, "Imported " + entries.Count + " save file(s)" + (reloaded ? "; game reset" : ""), ToastLength.Long)!.Show();
             }
             catch (Exception ex) { Toast.MakeText(a, "Import failed: " + ex.Message, ToastLength.Long)!.Show(); }

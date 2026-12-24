@@ -401,6 +401,7 @@ public sealed unsafe partial class EmulatorHost
             _redraw = true;
         }
         _saves.Flush(all: true); // the battery save staged under EmuLock above, written outside it
+        RaiseFaultNotice();
         // a zip cut by its limits (a disk count or the byte budget): the user is told what was left out, once the core has loaded
         if (cbm != null) foreach (var problem in cbm.Problems) Notice?.Invoke(problem);
         if (msx != null) foreach (var problem in msx.Problems) Notice?.Invoke(problem);

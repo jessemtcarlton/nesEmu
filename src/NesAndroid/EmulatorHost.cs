@@ -120,6 +120,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         DisconnectNetplay();
         lock (EmuLock) { StopMovieLocked(); SaveBattery(); AttachHdPackLocked(null); }
         _saves.Flush(all: true);
+        RaiseFaultNotice();
         ReleaseAudio();
     }
 
@@ -166,11 +167,11 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         catch (PluginFaultException ex)
         {
             // a plugin's save RAM failed: its game stops, as on any other fault, instead of the failure reaching the emulation thread or the UI
-            StopFaultedPlugin(ex.Message); // EmulatorHost.Plugins.cs
+            StopFaultedPluginLocked(ex.Message); // EmulatorHost.Plugins.cs (the notice waits for RaiseFaultNotice, after the lock)
         }
     }
 
-    public void SaveBatteryLocked() { lock (EmuLock) SaveBattery(); _saves.Flush(all: true); }
+    public void SaveBatteryLocked() { lock (EmuLock) SaveBattery(); _saves.Flush(all: true); RaiseFaultNotice(); }
 
     /// <summary>Loads a ROM image, optionally with an explicit IPS / UPS / BPS patch (a separate game identity, see <see cref="SaveBase"/>).
     /// Throws on failure, including a patch that does not fit the ROM (InvalidDataException); the running game is untouched then.
@@ -234,6 +235,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             _redraw = true;
         }
         _saves.Flush(all: true); // the battery save staged above, written outside EmuLock
+        RaiseFaultNotice();
         AchievementsRomLoaded(ephemeralName == null ? cart.Image : null); // a game from a netplay host is not looked up anywhere
     }
 

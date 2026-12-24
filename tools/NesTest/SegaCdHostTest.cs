@@ -221,7 +221,72 @@ static class SegaCdHostTest
             Settings.TestDir = oldTestDir;
         }
         failed += DiskReopen(dir, verbose);
+        failed += OtherDiskReopen(dir, verbose);
         failed += PluginSaveFault(dir, verbose);
+        return failed;
+    }
+
+    /// <summary>The same reopen for the other disk machines, each on its own check: an Atari 8-bit .atr, an MSX .dsk and an FM Towns
+    /// .xdf. A change to the disk is written, the same file is opened again without closing, and the change is there. Removing the lock
+    /// before the overlay read in one installer fails that machine's check only.</summary>
+    static int OtherDiskReopen(string dir, bool verbose)
+    {
+        int failed = 0;
+        void Check(bool ok, string what)
+        {
+            if (!ok) failed++;
+            if (!ok || verbose) Console.WriteLine($"  {(ok ? "ok  " : "FAIL")} {what}");
+        }
+        string root = Path.Combine(dir, "otherreopen");
+        if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+        string roms = Path.Combine(root, "roms");
+        Directory.CreateDirectory(roms);
+        var atr = new byte[16 + 720 * 128]; // an empty single-density .atr: the header (0x0296 magic, paragraphs, sector size), no sectors written
+        atr[0] = 0x96; atr[1] = 0x02;
+        int para = 720 * 128 / 16;
+        atr[2] = (byte)para; atr[3] = (byte)(para >> 8); atr[4] = 128;
+        string atrPath = Path.Combine(roms, "BLANK8.atr");
+        string dskPath = Path.Combine(roms, "BLANKM.dsk");
+        string xdfPath = Path.Combine(roms, "BLANKT.xdf");
+        File.WriteAllBytes(atrPath, atr);
+        File.WriteAllBytes(dskPath, new byte[737280]);   // an empty 720 KB MSX disk
+        File.WriteAllBytes(xdfPath, new byte[1261568]);  // an empty 2HD FM Towns floppy (raw)
+        string? oldTestDir = Settings.TestDir;
+        EmulatorHost? host = null;
+        try
+        {
+            Settings.TestDir = root;
+            Directory.CreateDirectory(Settings.SaveDir);
+            host = new EmulatorHost(new MediaHostileTest.HeadlessPlatform());
+            // FM Towns needs its original ROMs to load: empty ones of the right sizes stand in (the game is not run)
+            host.TownsRomsFor = () => new FmTownsCore.TownsRoms(new byte[FmTownsCore.TownsRoms.SystemSize], new byte[FmTownsCore.TownsRoms.DosSize],
+                new byte[FmTownsCore.TownsRoms.FontSize]);
+            const int at = 0x400;
+            var machines = new (string Name, string Path, Func<EmulatorHost, MediaImage?> Image)[]
+            {
+                ("Atari 8-bit", atrPath, h => ((IMediaCore?)h.A8)?.Media?.Set.Images[0]),
+                ("MSX", dskPath, h => ((IMediaCore?)h.Msx)?.Media?.Set.Images[0]),
+                ("FM Towns", xdfPath, h => ((IMediaCore?)h.Towns)?.Media?.Set.Images[0]),
+            };
+            foreach (var m in machines)
+            {
+                host.LoadRom(m.Path);
+                var img = m.Image(host);
+                Check(img != null && img.Length > at, $"{m.Name}: the disk loads with its media");
+                if (img == null) continue;
+                img.Write(at, 0x5A);
+                host.LoadRom(m.Path); // the same file again, no close
+                var again = m.Image(host);
+                Check(again != null && again.Data[at] == 0x5A, $"{m.Name}: a disk reopened without closing the game has the running game's change");
+            }
+            host.Dispose();
+            host = null;
+        }
+        finally
+        {
+            host?.Dispose();
+            Settings.TestDir = oldTestDir;
+        }
         return failed;
     }
 
@@ -252,6 +317,31 @@ static class SegaCdHostTest
             host.Error += errors.Add;
             host.LoadRom(game);
             Check(host.HasBattery && host.IsLoaded, "the plugin game loads with a save RAM");
+
+            // the periodic save check: the fault stops the game and its notice is raised; nothing is thrown out of the tick
+            SaveFaultCore.FailSave = true;
+            string? tickThrown = null;
+            try { host.BatteryTick(); }
+            catch (PluginFaultException e) { tickThrown = e.Message; }
+            Check(tickThrown == null && !host.IsLoaded && errors.Exists(m => m.Contains("was stopped", StringComparison.Ordinal)),
+                $"the periodic save check stops a game whose save RAM fails, without throwing ({tickThrown ?? "no exception"})");
+            errors.Clear();
+
+            // the save read for a game whose save RAM fails: no bytes, and the game is stopped
+            SaveFaultCore.FailSave = false;
+            host.LoadRom(game);
+            SaveFaultCore.FailSave = true;
+            string? bytesThrown = null;
+            byte[]? bytes = null;
+            try { bytes = host.GetBatteryBytes(); }
+            catch (PluginFaultException e) { bytesThrown = e.Message; }
+            Check(bytesThrown == null && bytes == null && !host.IsLoaded && errors.Exists(m => m.Contains("was stopped", StringComparison.Ordinal)),
+                $"GetBatteryBytes of a game whose save RAM fails gives no bytes and stops the game ({bytesThrown ?? "no exception"})");
+            errors.Clear();
+
+            // closing a game whose save RAM fails
+            SaveFaultCore.FailSave = false;
+            host.LoadRom(game);
             SaveFaultCore.FailSave = true;
             string? thrown = null;
             try { host.CloseGame(); }
