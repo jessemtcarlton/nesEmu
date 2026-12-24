@@ -1,5 +1,6 @@
 using System.Text;
 using Android.Content;
+using MusicCore;
 using NesCore.Music;
 
 namespace NesAndroid;

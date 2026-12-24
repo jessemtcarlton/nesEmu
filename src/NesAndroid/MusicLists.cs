@@ -1,7 +1,6 @@
 using Android.Content;
 using Android.Provider;
 using NesCore;
-using NesCore.Music;
 
 namespace NesAndroid;
 
