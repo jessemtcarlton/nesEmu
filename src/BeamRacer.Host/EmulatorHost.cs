@@ -242,7 +242,7 @@ public sealed partial class EmulatorHost : IDisposable
             Paused = false;
             Interlocked.Exchange(ref FramesRun, 0);
         }
-        _saves.Flush(); // the battery save staged above, written outside EmuLock (EmulatorHost.Battery.cs)
+        _saves.Flush(all: true); // the battery save staged above, written outside EmuLock (EmulatorHost.Battery.cs)
         ClearAudio();
         if (ephemeralName == null) AchievementsRomLoaded(); // a game received over netplay is not looked up anywhere
         else Achievements?.UnloadGame();
@@ -275,6 +275,7 @@ public sealed partial class EmulatorHost : IDisposable
                 _audio?.Pump();
                 _speedAudio.ResetMeasure();
                 IdlePacing(); // GPU view: redraw after a resize / option change while paused
+                _saves.Flush(); // saves staged by a close or a game swap are written while idle too
                 Thread.Sleep(5);
                 next = sw.ElapsedTicks; fpsStart = next; fpsCount = 0;
                 continue;
@@ -438,7 +439,7 @@ public sealed partial class EmulatorHost : IDisposable
         StopPresentThread();
         DisconnectNetplay();
         lock (EmuLock) { StopMovieLocked(); SaveBattery(); AttachHdPackLocked(null); }
-        _saves.Flush();
+        _saves.Flush(all: true);
         if (stopped) { StopPmRumble(); DisposePluginCores(); }
         if (stopped) _audio?.Dispose();
         if (_timerPeriod) { _timerPeriod = false; _ = timeEndPeriod(1); }

@@ -11,7 +11,7 @@ public sealed unsafe partial class EmulatorHost
 {
     const long BatteryFlushMs = 5000;
     byte[]? _lastSaved;      // snapshot of SaveRam as last staged or loaded (EmuLock)
-    long _batteryCheck;
+    long _batteryDue;        // Environment.TickCount64 before which the RAM is not checked again
     /// <summary>The save files staged under EmuLock and not yet written (see <see cref="StagedSaves"/>).</summary>
     readonly StagedSaves _saves; // set in the constructor: its notice is the host's Notice event
     /// <summary>The layout of the Sega CD save on disk (EmuLock): a write in another layout keeps the old file as its layout's backup.</summary>
@@ -36,10 +36,10 @@ public sealed unsafe partial class EmulatorHost
     /// changed (checked every few seconds).</summary>
     void BatteryTick()
     {
-        _saves.Flush(); // FDS disk writes staged during the frame (FdsTick)
+        _saves.Flush(); // what the frame staged (FDS disk writes) and the retries that are due: no lock unless a write is due
         long now = Environment.TickCount64;
-        if (now - _batteryCheck < BatteryFlushMs) return;
-        _batteryCheck = now;
+        if (now < _batteryDue) return; // the common frame: no lock, no allocation
+        _batteryDue = now + BatteryFlushMs;
         lock (EmuLock) StageBatteryIfChanged();
         _saves.Flush();
     }
@@ -66,7 +66,7 @@ public sealed unsafe partial class EmulatorHost
             // as in the save file (the Game Boy's with its cartridge clock)
             bytes = CartCore is { } k ? k.GetBatteryRam() : (byte[])Nes.Cart!.Mapper.SaveRam.Clone();
         }
-        _saves.Flush();
+        _saves.Flush(all: true);
         return bytes;
     }
 
@@ -74,7 +74,7 @@ public sealed unsafe partial class EmulatorHost
     public void ImportBattery(byte[] data)
     {
         lock (EmuLock) ImportBatteryLocked(data);
-        _saves.Flush();
+        _saves.Flush(all: true);
     }
 
     void ImportBatteryLocked(byte[] data)
@@ -104,16 +104,19 @@ public sealed unsafe partial class EmulatorHost
         {
             if (CartCore is { } k)
             {
-                if (!k.HasBattery || _saveFile == null || _saves.Read(_saveFile) is not { } save) return false;
+                if (!k.HasBattery || _saveFile == null) return false;
+                _saves.Discard(_saveFile); // the file was imported: a save staged before the import is not its newer data
+                if (_saves.Read(_saveFile) is not { } save) return false;
                 k.LoadBatteryRam(save);
-                _cartLayout.Loaded(_saveFile, k.System == ConsoleSystem.SegaCd ? (int)MegaCd.LayoutOf(save) : NesCore.Sync.SaveLayoutGuard.NoFile);
                 SnapshotBattery();
                 k.Reset();
                 ResetRewind();
                 return true;
             }
             var cart = Nes.Cart;
-            if (cart == null || !cart.HasBattery || _saveFile == null || _saves.Read(_saveFile) is not { } sav) return false;
+            if (cart == null || !cart.HasBattery || _saveFile == null) return false;
+            _saves.Discard(_saveFile);
+            if (_saves.Read(_saveFile) is not { } sav) return false;
             if (sav.Length != cart.Mapper.SaveRam.Length) return false;
             Array.Copy(sav, cart.Mapper.SaveRam, sav.Length);
             SnapshotBattery();

@@ -3,7 +3,8 @@ using MdCore;
 
 // compatjsontest [--dir <folder>] [--verbose]
 //   The compat sweep's documentation data (CompatJson.cs). A collection folder holding a Sega CD disc, the BIOS files (bios_CD_U.bin
-//   at the top, bios_CD_E.bin in a "BIOS Files" folder) is swept with --recursive into segacd.json alone: the BIOS files are not run
+//   at the top, bios_CD_E.bin in a "BIOS Files" folder, and two more files firmware-like: us_scd1_9210.bin beside the disc and an
+//   unknown name in the folder) is swept with --recursive into segacd.json alone: the BIOS files are not run
 //   as Mega Drive games (which would replace md.json). A run that found fewer than half the titles a file holds does not replace the
 //   file unless --replace is given. The sweep is in-process (CompatTest.Run) on a disc of SegaCdTestDisc, under --dir (default: the
 //   temp folder). Nothing outside that folder is written.
@@ -39,8 +40,10 @@ static class CompatJsonTest
             Directory.Delete(work, recursive: true);
             var bios = new byte[McdBios.Size];
             File.WriteAllBytes(Path.Combine(input, "bios_CD_U.bin"), bios);
+            File.WriteAllBytes(Path.Combine(input, "us_scd1_9210.bin"), bios); // a boot ROM under a name the finder knows, beside the disc: not a game
             Directory.CreateDirectory(Path.Combine(input, "BIOS Files"));
             File.WriteAllBytes(Path.Combine(input, "BIOS Files", "bios_CD_E.bin"), bios);
+            File.WriteAllBytes(Path.Combine(input, "BIOS Files", "unknown_firmware.bin"), bios); // in a BIOS folder: not a game, whatever its name
 
             // the sweep with the BIOS files beside the disc, recursively
             int code = CompatTest.Run(["compat", input, "--recursive", "--frames", "60", "--jobs", "1", "--json", output]);

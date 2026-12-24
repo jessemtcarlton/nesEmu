@@ -119,7 +119,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         StopVsync();
         DisconnectNetplay();
         lock (EmuLock) { StopMovieLocked(); SaveBattery(); AttachHdPackLocked(null); }
-        _saves.Flush();
+        _saves.Flush(all: true);
         ReleaseAudio();
     }
 
@@ -162,7 +162,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         _lastSaved = ram;
     }
 
-    public void SaveBatteryLocked() { lock (EmuLock) SaveBattery(); _saves.Flush(); }
+    public void SaveBatteryLocked() { lock (EmuLock) SaveBattery(); _saves.Flush(all: true); }
 
     /// <summary>Loads a ROM image, optionally with an explicit IPS / UPS / BPS patch (a separate game identity, see <see cref="SaveBase"/>).
     /// Throws on failure, including a patch that does not fit the ROM (InvalidDataException); the running game is untouched then.
@@ -225,7 +225,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             new Span<uint>(_pix, W * H).Clear();
             _redraw = true;
         }
-        _saves.Flush(); // the battery save staged above, written outside EmuLock
+        _saves.Flush(all: true); // the battery save staged above, written outside EmuLock
         AchievementsRomLoaded(ephemeralName == null ? cart.Image : null); // a game from a netplay host is not looked up anywhere
     }
 
@@ -574,6 +574,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                 _slowArmed = false;
                 if (_alertShown && !AlertLit) _redraw = true; // paused on a frame with the slowdown mark: take it off once it expires
                 if (_redraw && !LifecyclePaused) { _redraw = false; Present(); }
+                _saves.Flush(); // saves staged by a pause or a close are written while idle too
                 Thread.Sleep(16);
                 next = sw.ElapsedTicks; fpsStart = next; fpsCount = 0;
                 continue;

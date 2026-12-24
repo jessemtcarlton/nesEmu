@@ -122,7 +122,7 @@ public sealed unsafe partial class EmulatorHost
             _hdValid = false;
             _redraw = true;
         }
-        _saves.Flush(); // the battery save and disk staged above, written outside EmuLock
+        _saves.Flush(all: true); // the battery save and disk staged above, written outside EmuLock
         _input.ReleaseLocks();
         AutoSave.Restart();
         return note;

@@ -22,15 +22,22 @@ public static class MediaOverlay
     /// <summary>Applies the saved overlays of a set's images (missing ones are fine; a damaged or mismatched one is skipped and
     /// reported in the returned list of messages).</summary>
     /// <param name="rename">Renames a damaged file aside (<see cref="File.Move(string, string)"/> when null); a test passes one that refuses.</param>
-    public static List<string> LoadAll(string saveBase, MediaSet set, Action<string, string>? rename = null)
+    /// <param name="read">Reads an overlay file (the host passes its staged saves, so a write pending in the same lock is read as staged); null: the file.</param>
+    public static List<string> LoadAll(string saveBase, MediaSet set, Action<string, string>? rename = null, Func<string, byte[]?>? read = null)
     {
         ArgumentNullException.ThrowIfNull(set);
         var problems = new List<string>();
         foreach (var img in set.Images)
         {
             string p = PathFor(saveBase, img);
-            if (!File.Exists(p)) continue;
-            try { img.ApplyOverlay(File.ReadAllBytes(p)); img.Modified = false; }
+            if (read == null && !File.Exists(p)) continue;
+            try
+            {
+                var bytes = read != null ? read(p) : File.ReadAllBytes(p);
+                if (bytes == null) continue;
+                img.ApplyOverlay(bytes);
+                img.Modified = false;
+            }
             catch (Exception e) when (e is InvalidDataException or EndOfStreamException or IOException)
             {
                 // a damaged file is set aside, not left for the next save to overwrite: the user's earlier changes stay on disk

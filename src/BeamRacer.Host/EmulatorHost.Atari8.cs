@@ -31,7 +31,7 @@ public sealed partial class EmulatorHost
         var m = NewA8(A8ModelSetting, A8PalSetting ?? Atari8Content.IsPalName(name));
         // one message for what this load reports: the status line shows one text, so the notices are joined, not overwritten
         var notices = new List<string>();
-        if (content.Media != null && path != null) notices.AddRange(MediaOverlay.LoadAll(Path.Combine(Settings.SaveDir, RomNameFor(path, patchPath)), content.Media));
+        if (content.Media != null && path != null) notices.AddRange(MediaOverlay.LoadAll(Path.Combine(Settings.SaveDir, RomNameFor(path, patchPath)), content.Media, read: _saves.Read));
         InstallCartCore(m, () => content.LoadInto(m), content.Image, path, patchPath, ephemeralName, null);
         notices.AddRange(content.Problems); // a zip cut by its limits: the user is told what was left out
         if (notices.Count > 0) Notice?.Invoke(string.Join(" ", notices));

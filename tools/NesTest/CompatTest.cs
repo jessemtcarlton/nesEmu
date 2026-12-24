@@ -27,7 +27,7 @@ static partial class CompatTest
         double Coverage, int LastChange, int Frames, long Samples, long Nan, long Clips, float Peak, double Secs);
 
     /// <summary>A cue sheet's FILE line: the track file's name (quoted or not), then its type.</summary>
-    static readonly System.Text.RegularExpressions.Regex CueFileLine = new(@"^\s*FILE\s+""?([^""]+?)""?\s+\w+", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+    static readonly System.Text.RegularExpressions.Regex CueFileLine = new(@"^\s*FILE\s+""?([^""]+?)""?\s+\S+\s*$", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
     /// <summary>Statuses in report order (worst first).</summary>
     static readonly string[] Order = ["loadfail", "unsupported", "exception", "jam", "lock", "hang", "basic-error", "blank", "blank-end", "frozen", "audio-nan", "audio-clip", "ok"];
@@ -78,7 +78,7 @@ static partial class CompatTest
                 foreach (var line in File.ReadLines(cue))
                     if (CueFileLine.Match(line) is { Success: true } m) tracks.Add(Path.GetFullPath(Path.Combine(Path.GetDirectoryName(cue)!, m.Groups[1].Value)));
             }
-            catch (IOException) { } // an unreadable sheet is swept as it is: it fails there, with its reason
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // an unreadable sheet is swept as it is: it fails there, with its reason
         roms.RemoveAll(r => tracks.Contains(Path.GetFullPath(r)));
         roms.Sort(StringComparer.OrdinalIgnoreCase);
         if (shots != null) Directory.CreateDirectory(shots);

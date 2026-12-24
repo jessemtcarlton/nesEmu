@@ -37,9 +37,9 @@ public sealed class McdBios
     /// region first.</summary>
     public static readonly string[][] FileNames =
     [
-        ["bios_CD_J.bin", "mega-cd_bios_jp.bin", "megacd_jp.bin"],
-        ["bios_CD_U.bin", "segacd_bios_us.bin", "segacd_us.bin"],
-        ["bios_CD_E.bin", "mega-cd_bios_eu.bin", "megacd_eu.bin"],
+        ["bios_CD_J.bin", "mega-cd_bios_jp.bin", "megacd_jp.bin", "jp_mcd1_9112.bin"],
+        ["bios_CD_U.bin", "segacd_bios_us.bin", "segacd_us.bin", "us_scd1_9210.bin"],
+        ["bios_CD_E.bin", "mega-cd_bios_eu.bin", "megacd_eu.bin", "eu_mcd1_9210.bin"],
     ];
 
     internal void PowerOn(MegaCd cd) { if (Hle) cd.HlePowerOn(); else cd.HleDetach(); }

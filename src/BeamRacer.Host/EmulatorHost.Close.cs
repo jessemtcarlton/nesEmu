@@ -143,7 +143,7 @@ public sealed partial class EmulatorHost
             Paused = false;
             Interlocked.Exchange(ref FramesRun, 0);
         }
-        _saves.Flush(); // the battery save and disk staged above, written outside EmuLock, before the game is let go
+        _saves.Flush(all: true); // the battery save and disk staged above, written outside EmuLock, before the game is let go
         ClearAudio();
         AutoSave.Restart();
         return note;

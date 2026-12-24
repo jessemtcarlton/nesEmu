@@ -483,7 +483,7 @@ public sealed partial class EmulatorHost
             Paused = false;
             Interlocked.Exchange(ref FramesRun, 0);
         }
-        _saves.Flush(); // the battery save staged above, written outside EmuLock
+        _saves.Flush(all: true); // the battery save staged above, written outside EmuLock
         ClearAudio();
         if (ephemeralName == null) AchievementsRomLoaded();
         else Achievements?.UnloadGame();
@@ -521,11 +521,9 @@ public sealed partial class EmulatorHost
         try
         {
             var p = SavePathFor(RomName, c.System);
-            _cartLayout.Loaded(p, NesCore.Sync.SaveLayoutGuard.NoFile);
             if (c.HasBattery && RomPath != null && _saves.Read(p) is { } save) // as staged, if a write is pending (the same lock)
             {
                 c.LoadBatteryRam(save);
-                if (c.System == ConsoleSystem.SegaCd) _cartLayout.Loaded(p, (int)MegaCd.LayoutOf(save));
                 if (c is GameBoy gb)
                 {
                     long saved = gb.BatterySavedUnixTime, now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();

@@ -10,7 +10,7 @@ public sealed partial class EmulatorHost
 {
     const long BatteryFlushMs = 5000;
     byte[]? _lastSaved;      // snapshot of SaveRam as last staged or loaded (EmuLock)
-    long _batteryCheck;
+    long _batteryDue;        // Environment.TickCount64 before which the RAM is not checked again
     /// <summary>The save files staged under EmuLock and not yet written (see <see cref="StagedSaves"/>).</summary>
     readonly StagedSaves _saves; // set in the constructor: its notice is the host's Notice event
 
@@ -32,10 +32,10 @@ public sealed partial class EmulatorHost
     /// when it changed (checked every few seconds).</summary>
     void BatteryTick()
     {
-        _saves.Flush(); // FDS disk writes staged during the frame (FdsTick)
+        _saves.Flush(); // what the frame staged (FDS disk writes) and the retries that are due: no lock unless a write is due
         long now = Environment.TickCount64;
-        if (now - _batteryCheck < BatteryFlushMs) return;
-        _batteryCheck = now;
+        if (now < _batteryDue) return; // the common frame: no lock, no allocation
+        _batteryDue = now + BatteryFlushMs;
         lock (EmuLock) StageBatteryIfChanged();
         _saves.Flush();
     }
@@ -60,7 +60,7 @@ public sealed partial class EmulatorHost
             SaveBattery();
             bytes = CartCore is { } k ? k.GetBatteryRam() : (byte[])Nes.Cart!.Mapper.SaveRam.Clone();
         }
-        _saves.Flush();
+        _saves.Flush(all: true);
         return bytes;
     }
 
@@ -68,7 +68,7 @@ public sealed partial class EmulatorHost
     public void ImportBattery(byte[] data)
     {
         lock (EmuLock) ImportBatteryLocked(data);
-        _saves.Flush();
+        _saves.Flush(all: true);
         ClearAudio();
     }
 
