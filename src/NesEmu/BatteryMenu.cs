@@ -1,4 +1,3 @@
-using System.Diagnostics;
 
 namespace NesEmu;
 
@@ -51,7 +50,7 @@ public static class BatteryMenu
         try
         {
             Directory.CreateDirectory(Settings.SaveDir);
-            Process.Start(new ProcessStartInfo("explorer.exe", "\"" + Settings.SaveDir + "\"") { UseShellExecute = true });
+            ShellOpen.Folder(Settings.SaveDir, create: true);
         }
         catch (Exception ex) { status("Cannot open folder: " + ex.Message); }
     }

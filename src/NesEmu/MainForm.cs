@@ -78,6 +78,7 @@ public sealed partial class MainForm : Form
         InitAchievements();
         Controls.Add(_menu);
         InitStatusBar();
+        MenuHints.Attach(_menu, () => _statusBar.Visible, () => _statusLabel.Text ?? "", t => _statusLabel.Text = t); // descriptions in the status line, not over the menu
         MainMenuStrip = _menu;
         _menu.Dock = DockStyle.Top;
         _display.BringToFront();
@@ -373,6 +374,8 @@ public sealed partial class MainForm : Form
         var help = new ToolStripMenuItem("&Help");
         help.DropDownItems.Add(new ToolStripMenuItem("&Licences…", null, (_, _) => { using var f = new LicencesForm(); f.ShowDialog(this); }));
         help.DropDownItems.Add(new ToolStripMenuItem("&Plugins…", null, (_, _) => ShowPlugins())); // MainForm.Plugins.cs
+        help.DropDownItems.Add(new ToolStripSeparator());
+        help.DropDownItems.Add(new ToolStripMenuItem("&About BeamRacer…", null, (_, _) => { using var f = new AboutForm(); f.ShowDialog(this); }));
         BuildKeyboardMenu(input); // MainForm.Keyboard.cs
         _menu.Items.AddRange(new ToolStripItem[] { file, emu, NesOnly(disk), _mediaMenu, view, input, tools, BuildNetplayMenu(), NesOnly(dbg), help });
         RefreshInputTexts();
@@ -384,6 +387,9 @@ public sealed partial class MainForm : Form
     readonly StatusStrip _statusBar = new();
     readonly ToolStripStatusLabel _statusLabel = new() { Spring = true, TextAlign = ContentAlignment.MiddleLeft };
     readonly ToolStripStatusLabel _slotLabel = new();
+
+    /// <summary>The status line's text (selftest).</summary>
+    internal string StatusText => _statusLabel.Text ?? "";
 
     void InitStatusBar()
     {

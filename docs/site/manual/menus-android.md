@@ -245,6 +245,10 @@ in the library (downloads covers)**. See [Saves and states](saves-and-states.md#
 
 ## About
 
+**About BeamRacer…**: the version, build and commit (BeamRacer 1.0.587 is build 587, the 587th commit of the
+repository; the commit, such as c30bed5, is the exact source it was built from). **Copy** puts the line on the clipboard for
+a bug report; **View commit** opens the commit on GitHub. The app's version code on the device is the same build number.
+
 **Licences…**
 
 ## Checking the menu

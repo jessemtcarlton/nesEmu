@@ -76,6 +76,7 @@ public sealed partial class LibraryForm : Form
         // list (fill)
         foreach (var (h, i) in Headers.Select((h, i) => (h, i)))
             _list.Columns.Add(h, 50, i is 0 or 6 ? HorizontalAlignment.Center : HorizontalAlignment.Left);
+        InitHeader(); // LibraryForm.Header.cs: header tooltips and minimum widths
         _list.HandleCreated += (_, _) => SizeColumns();
         _list.Resize += (_, _) => SizeColumns();
         _list.DpiChangedAfterParent += (_, _) => SizeColumns();
@@ -94,6 +95,7 @@ public sealed partial class LibraryForm : Form
         _list.ShowItemToolTips = true;
         _list.HandleCreated += (_, _) => { try { _ = SetWindowTheme(_list.Handle, "Explorer", null); } catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { /* cosmetic only */ } };
         _menu.Opening += (_, e) => { if (!BuildContextMenu()) e.Cancel = true; };
+        MenuHints.Attach(_menu, () => true, () => _status.Text ?? "", t => _status.Text = t); // the right-click menu's descriptions in the status line
         Controls.Add(_list);
         Controls.Add(_systemsPanel); // in the list's place while the Systems view shows (LibraryForm.Systems.cs)
         Controls.Add(_firmwareBox); // above the list: the filtered system's BIOS files (LibraryForm.Firmware.cs)
@@ -165,13 +167,18 @@ public sealed partial class LibraryForm : Form
 
     void SizeColumns()
     {
-        if (!_list.IsHandleCreated) return;
+        if (!_list.IsHandleCreated || _list.Columns.Count < ColWidths.Length) return;
         float k = _list.DeviceDpi / 96f;
         int rest = _list.ClientSize.Width - SystemInformation.VerticalScrollBarWidth;
-        for (int i = 0; i < ColWidths.Length; i++)
-            if (i != 1) { int w = (i == MapperColumn && !MapperShown) || (i == CategoryColumn && !CategoryShown) ? 0 : (int)(ColWidths[i] * k); if (_list.Columns[i].Width != w) _list.Columns[i].Width = w; rest -= w; }
-        int tw = Math.Max((int)(200 * k), rest);
-        if (_list.Columns[1].Width != tw) _list.Columns[1].Width = tw;
+        _sizingColumns = true;
+        try
+        {
+            for (int i = 0; i < ColWidths.Length; i++)
+                if (i != 1) { int w = ColumnHidden(i) ? 0 : Math.Max((int)(ColWidths[i] * k), MinColumnWidth(i)); if (_list.Columns[i].Width != w) _list.Columns[i].Width = w; rest -= w; }
+            int tw = Math.Max(Math.Max((int)(200 * k), MinColumnWidth(1)), rest);
+            if (_list.Columns[1].Width != tw) _list.Columns[1].Width = tw;
+        }
+        finally { _sizingColumns = false; }
     }
 
     [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)]
@@ -516,6 +523,7 @@ public sealed partial class LibraryForm : Form
             string t = Headers[i] + (cols.Contains(i) ? (desc ? "  ▼" : "  ▲") : "");
             if (_list.Columns[i].Text != t) _list.Columns[i].Text = t;
         }
+        SizeColumns(); // a sort arrow needs room in its header
     }
 
     void SortBy(int column)
@@ -743,7 +751,9 @@ public sealed partial class LibraryForm : Form
 
     static void StartExplorer(string args)
     {
-        try { System.Diagnostics.Process.Start("explorer.exe", args); } catch { }
+        bool select = args.StartsWith("/select,", StringComparison.Ordinal);
+        string path = (select ? args["/select,".Length..] : args).Trim('"');
+        if (select) ShellOpen.ShowFile(path); else ShellOpen.Folder(path);
     }
 
     /// <summary>Records a successful ROM load in the play history (CRC key, so it matches library entries, plus the path key).</summary>

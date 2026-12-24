@@ -39,11 +39,43 @@ static partial class FrontendTest
         Check("contrast: black on white is 21:1", Math.Abs(NesCore.Branding.Theme.Contrast(0xFF000000, 0xFFFFFFFF) - 21) < 0.01);
     }
 
+    /// <summary>The About version is stamped from git: the build number is the commit count and the commit the short hash of
+    /// HEAD (checked against git when it can be asked; a build outside a git checkout says build 0, commit unknown).</summary>
+    static void BuildStamp()
+    {
+        string v = NesCore.BuildInfo.Version, c = NesCore.BuildInfo.Commit;
+        Check("about: the version is 1.0.<build>", System.Text.RegularExpressions.Regex.IsMatch(v, @"^1\.0\.\d+$"), v);
+        Check("about: the line names the version, build and commit", NesCore.BuildInfo.Line == $"BeamRacer {v} (build {NesCore.BuildInfo.Build}, commit {c})", NesCore.BuildInfo.Line);
+        string? Git(string a)
+        {
+            try
+            {
+                using var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("git", a) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, WorkingDirectory = Environment.CurrentDirectory });
+                if (p == null) return null;
+                string o = p.StandardOutput.ReadToEnd().Trim();
+                p.WaitForExit(10000);
+                return p.ExitCode == 0 && o.Length > 0 ? o : null;
+            }
+            catch (System.ComponentModel.Win32Exception) { return null; }
+        }
+        // the test build is stamped like the apps (NesCore's assembly): its build number is the commit count of the commit it names
+        // (asked of that commit, not HEAD, so a build made before a later commit still checks)
+        string hash = c.Replace("-modified", "", StringComparison.Ordinal);
+        if (NesCore.BuildInfo.HasCommit && Git($"rev-list --count {hash}") is { } count)
+        {
+            Check("about: the build number is the git commit count of the stamped commit", NesCore.BuildInfo.Build.ToString(System.Globalization.CultureInfo.InvariantCulture) == count, $"{NesCore.BuildInfo.Build} vs {count}");
+            Check("about: the stamped commit is a short hash git knows", Git($"rev-parse --short=7 {hash}") == hash, hash);
+            Check("about: the commit link names the hash", NesCore.BuildInfo.CommitUrl?.EndsWith("/commit/" + hash, StringComparison.Ordinal) == true, NesCore.BuildInfo.CommitUrl ?? "(none)");
+        }
+        else Console.WriteLine("frontendtest: about: no git here; build " + NesCore.BuildInfo.Build + ", commit " + c);
+    }
+
     public static int Run(string[] args)
     {
         string tmp = Path.Combine(Path.GetTempPath(), "nesfrontend_" + Environment.ProcessId);
         try
         {
+            BuildStamp();
             Contrast();
             Thumbnails(tmp);
             Sync(tmp);

@@ -101,6 +101,44 @@ static partial class Program
             if (!l.IsDisposed) l.Close();
             Pump(100);
 
+            // the column headers: each says what its column is, none shrinks to "…" (also after a double-click on its divider, which
+            // sizes it to its cells), and a column hidden with its filter stays hidden
+            l = Open(dir);
+            for (int c = 0; c < 9; c++)
+            {
+                Check(LibraryForm.HeaderTip(c).Length > 10, "column " + c + " has a tooltip");
+                if (l.ColumnHidden(c)) { Check(l.TestAutoSizeColumn(c) == 0, "hidden column " + c + " stays hidden after a divider double-click"); continue; }
+                Check(l.ColumnWidth(c) >= l.MinColumnWidth(c), $"column {c} fits its header: {l.ColumnWidth(c)} px, needs {l.MinColumnWidth(c)}");
+                int w = l.TestAutoSizeColumn(c); Pump(10);
+                Check(l.ColumnWidth(c) >= l.MinColumnWidth(c), $"column {c} fits its header after a divider double-click: {l.ColumnWidth(c)} px (sized {w}), needs {l.MinColumnWidth(c)}");
+            }
+            // Explorer is only ever given a path that exists, quoted so a trailing backslash cannot escape the quote
+            Check(ShellOpen.ExplorerTarget("", false) == null && ShellOpen.ExplorerTarget(null, true) == null, "an empty path opens nothing");
+            Check(ShellOpen.ExplorerTarget(@"\\", false) == null && ShellOpen.ExplorerTarget(@"\\", true) == null, "a bare \\\\ opens nothing");
+            string drive = Path.GetPathRoot(dir)!;
+            Check(ShellOpen.ExplorerTarget(drive, false) == "\"" + drive + ".\"", "a drive root is quoted without escaping: " + ShellOpen.ExplorerTarget(drive, false));
+            Check(ShellOpen.ExplorerTarget(dir + Path.DirectorySeparatorChar, false) == "\"" + Path.GetFullPath(dir).TrimEnd('\\') + "\"", "a folder loses its trailing backslash");
+            Check(ShellOpen.ExplorerTarget(Path.Combine(dir, "missing folder"), false) == null, "a missing folder opens nothing");
+            string zipPath = Path.Combine(dir, "set.zip");
+            File.WriteAllBytes(zipPath, new byte[] { 0x50, 0x4B, 5, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 });
+            Check(ShellOpen.ExplorerTarget(Path.Combine(zipPath, "Game (USA).nes"), true) == "/select,\"" + Path.GetFullPath(zipPath) + "\"", "a game in a zip selects the zip");
+            File.Delete(zipPath);
+
+            // the menus' descriptions show in the status line, not as tooltips over the menu
+            var menu = form.MainMenuStrip!;
+            Check(!menu.ShowItemToolTips, "the menu bar shows no tooltips over its items");
+            ToolStripMenuItem? tipped = null;
+            foreach (var top in menu.Items.OfType<ToolStripMenuItem>())
+            {
+                top.ShowDropDown(); Pump(20);
+                Check(!top.DropDown.ShowItemToolTips, top.Text + " menu shows no tooltips over its items");
+                tipped ??= top.DropDownItems.OfType<ToolStripMenuItem>().FirstOrDefault(i => !string.IsNullOrEmpty(i.ToolTipText) && i.Visible);
+                if (tipped == null) top.HideDropDown();
+                else { MenuHints.TestHover(tipped, leave: false); Check(form.StatusText == MenuHints.HintOf(tipped), $"hovering \"{tipped.Text}\" shows its description in the status line: \"{form.StatusText}\""); MenuHints.TestHover(tipped, leave: true); Check(form.StatusText != MenuHints.HintOf(tipped), "leaving it puts the status line back"); top.HideDropDown(); break; }
+            }
+            Check(tipped != null, "a menu item with a description was found");
+            l.Close(); Pump(100);
+
             // a folder per system: no folder buttons and no Category column (the system filter says it); a system with two folders
             // shows them, counted within it; a folder view of one system is kept, not forgotten, while another system is shown
             lib.System = -1;
@@ -131,7 +169,7 @@ static partial class Program
                 Check(l.FolderViewIds.Count == 0, "a music folder and a NES folder repeat no system as a folder button: " + string.Join(", ", l.FolderViewIds));
                 l.Close(); Pump(100);
             }
-            Console.WriteLine($"selftest: library filter: remembered system, firmware-only tile, keys, tile rebuilds, folder buttons, music tile: {fail} failures");
+            Console.WriteLine($"selftest: library filter: remembered system, firmware-only tile, keys, tile rebuilds, folder buttons, music tile, headers, menu hints: {fail} failures");
         }
         finally
         {

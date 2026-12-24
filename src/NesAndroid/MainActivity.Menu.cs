@@ -467,6 +467,7 @@ public partial class MainActivity
 
         // ---- About
         Section(MenuScope.About);
+        Row(PanelButton("About BeamRacer…", ShowAbout));
         Row(PanelButton("Licences…", ShowLicences));
 
         _skipRows = false;
@@ -480,6 +481,24 @@ public partial class MainActivity
         ? "Mono mixes a stereo system's left and right to the middle, for one speaker."
         : _host.Core.AudioChannels == 2 ? "This system's sound is stereo. Mono mixes left and right to the middle, for one speaker."
         : "This system's sound is mono: both choices sound the same.";
+
+    /// <summary>About > About BeamRacer: the version, build number (the git commit count) and commit (<see cref="NesCore.BuildInfo"/>).</summary>
+    void ShowAbout()
+    {
+        var b = new AlertDialog.Builder(this).SetTitle("About BeamRacer")!.SetMessage(NesCore.BuildInfo.AboutText("Android app"))!
+            .SetPositiveButton("OK", (_, _) => { })!
+            .SetNeutralButton("Copy", (_, _) =>
+            {
+                if (GetSystemService(ClipboardService) is Android.Content.ClipboardManager cm) cm.PrimaryClip = ClipData.NewPlainText("BeamRacer", NesCore.BuildInfo.Line);
+            })!;
+        if (NesCore.BuildInfo.CommitUrl is { } url)
+            b.SetNegativeButton("View commit", (_, _) =>
+            {
+                try { StartActivity(new Intent(Intent.ActionView, Android.Net.Uri.Parse(url))); }
+                catch (ActivityNotFoundException) { }
+            });
+        b.Show();
+    }
 
     /// <summary>About > Licences: BeamRacer's MIT licence and the third-party notices, in a scrolling dialog.</summary>
     void ShowLicences()
