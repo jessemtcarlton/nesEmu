@@ -38,6 +38,7 @@ public sealed partial class GbApu
             {
                 if (!_dac[c]) continue;
                 anyDac = true;
+                if ((MuteMask >> c & 1) != 0) continue;
                 double analog = 1.0 - _out[c] / 7.5;
                 if ((_nr51 >> (4 + c) & 1) != 0) l += analog;
                 if ((_nr51 >> c & 1) != 0) r += analog;

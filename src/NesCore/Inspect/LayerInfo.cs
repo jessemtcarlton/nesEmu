@@ -1,0 +1,24 @@
+namespace NesCore.Inspect;
+
+/// <summary>A background layer's map size, where the console shows it and the window over it.</summary>
+public struct LayerInfo
+{
+    /// <summary>Name for the viewer.</summary>
+    public string Name;
+    /// <summary>Width and height of the whole map image in pixels.</summary>
+    public int MapWidth;
+    public int MapHeight;
+    /// <summary>Top-left of the visible screen inside the map (scroll registers).</summary>
+    public int ScrollX;
+    public int ScrollY;
+    /// <summary>Size of the visible screen in pixels.</summary>
+    public int ViewWidth;
+    public int ViewHeight;
+    /// <summary>The console draws this layer now (false when its enable bit is clear).</summary>
+    public bool Enabled;
+    /// <summary>A window is drawn over this layer (for a window layer: this layer is the window).</summary>
+    public bool WindowEnabled;
+    /// <summary>Screen position of the window's top-left corner (as the console computes it).</summary>
+    public int WindowX;
+    public int WindowY;
+}
