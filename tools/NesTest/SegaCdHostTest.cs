@@ -30,7 +30,7 @@ static class SegaCdHostTest
         stage.Stage(one, [1]);
         stage.Stage(one, [2, 2]);
         stage.Flush();
-        Check(File.ReadAllBytes(one).AsSpan().SequenceEqual(new byte[] { 2, 2 }) && !stage.Pending,
+        Check(Same(one, new byte[] { 2, 2 }) && !stage.Pending,
             "staging twice before a flush writes the latest data only");
         Directory.CreateDirectory(two);                  // a folder where the file goes: the write fails
         stage.Stage(two, [3]);
@@ -39,7 +39,7 @@ static class SegaCdHostTest
         Directory.Delete(two);
         stage.Stage(two, [4]);                           // newer data replaces the failed one, and is due at once
         stage.Flush();
-        Check(!stage.Pending && File.ReadAllBytes(two).AsSpan().SequenceEqual(new byte[] { 4 }) && stagedNotes.Count == 1,
+        Check(!stage.Pending && Same(two, new byte[] { 4 }) && stagedNotes.Count == 1,
             "newer data staged after a failure is written at once, and the failure stays reported only once");
 
         // a read sees what is staged before it is written: a load that follows a save in the same lock reads the save
@@ -60,14 +60,14 @@ static class SegaCdHostTest
         Check(stage.Pending, "a failed write waits for its retry interval");
         Directory.Delete(due);
         stage.Flush(all: true);
-        Check(!stage.Pending && File.Exists(due) && File.ReadAllBytes(due).AsSpan().SequenceEqual(new byte[] { 13 }),
+        Check(!stage.Pending && File.Exists(due) && Same(due, new byte[] { 13 }),
             "Flush(all: true) writes a failed save before its retry interval, once the obstacle is gone");
 
         // a discarded save is not written (its file was replaced from outside: an import)
         stage.Stage(two, [12]);
         stage.Discard(two);
         stage.Flush();
-        Check(!stage.Pending && File.ReadAllBytes(two).AsSpan().SequenceEqual(new byte[] { 4 }),
+        Check(!stage.Pending && Same(two, new byte[] { 4 }),
             "a discarded save is not written: the file keeps what it had");
 
         // the notice is per file: another file's first failure is reported, and a file that keeps failing is not reported again
@@ -85,7 +85,7 @@ static class SegaCdHostTest
         Directory.Delete(b1);
         Directory.Delete(b2);
         stage.Flush(all: true);
-        Check(!stage.Pending && File.ReadAllBytes(b1).AsSpan().SequenceEqual(new byte[] { 2 }) && File.ReadAllBytes(b2).AsSpan().SequenceEqual(new byte[] { 1 }),
+        Check(!stage.Pending && Same(b1, new byte[] { 2 }) && Same(b2, new byte[] { 1 }),
             "both files are written once the obstacles are gone, the latest data for each");
 
         // a write that fails with something other than an I/O error is kept and reported too, and does not reach the host
@@ -101,7 +101,7 @@ static class SegaCdHostTest
         Check(stage.Pending && stagedNotes.Count == oddNotices + 1 && !File.Exists(odd),
             "a write that fails with another exception is kept and reported, and does not reach the host");
         stage.Flush(all: true);
-        Check(!stage.Pending && File.ReadAllBytes(odd).AsSpan().SequenceEqual(new byte[] { 14 }), "the kept save is written by the next flush");
+        Check(!stage.Pending && Same(odd, new byte[] { 14 }), "the kept save is written by the next flush");
 
         // a newer save staged while an older one is being written is not overwritten by the older one's failure
         string race = Path.Combine(staged, "race.sav");
@@ -114,7 +114,7 @@ static class SegaCdHostTest
         };
         stage.Flush(all: true);
         stage.Flush(all: true);
-        Check(File.ReadAllBytes(race).AsSpan().SequenceEqual(new byte[] { 9 }) && !stage.Pending,
+        Check(Same(race, new byte[] { 9 }) && !stage.Pending,
             "a newer save staged during a failing write is written, the older one is not written over it");
 
         string root = Path.Combine(dir, "hostsaves");
@@ -151,14 +151,14 @@ static class SegaCdHostTest
 
             // Sega's layout replaced by BeamRacer's: the old file is kept as the Sega layout's backup
             host.ImportBattery(beam1);
-            Check(File.Exists(segaBak) && File.ReadAllBytes(segaBak).AsSpan().SequenceEqual(sega),
+            Check(File.Exists(segaBak) && Same(segaBak, sega),
                 "importing a BeamRacer-layout save keeps the Sega-layout file it replaces as <save>.sega.bak (equal to the old file)");
             Check(MegaCd.LayoutOf(File.ReadAllBytes(sav)) == MegaCd.BramLayout.BeamRacer && !File.Exists(beamBak),
                 "the save is now in BeamRacer's layout, and no BeamRacer-layout backup was needed");
 
             // back to Sega's layout: the BeamRacer copy is kept, the Sega copy stays
             host.ImportBattery(sega2);
-            Check(File.ReadAllBytes(beamBak).AsSpan().SequenceEqual(beam1) && File.ReadAllBytes(segaBak).AsSpan().SequenceEqual(sega),
+            Check(Same(beamBak, beam1) && Same(segaBak, sega),
                 "the change back to Sega's layout keeps BeamRacer's copy as <save>.beamracer.bak and Sega's copy stays");
 
             // a backup that cannot be written: the write stops, the save stays, the notice comes once, the retry writes it
@@ -167,13 +167,13 @@ static class SegaCdHostTest
             {
                 host.ImportBattery(sega5); // BeamRacer -> Sega: the BeamRacer file is copied to the locked backup
                 host.ImportBattery(sega6); // the same again: no second notice
-                Check(MegaCd.LayoutOf(File.ReadAllBytes(sav)) == MegaCd.BramLayout.BeamRacer && File.ReadAllBytes(sav).AsSpan().SequenceEqual(beam4),
+                Check(MegaCd.LayoutOf(File.ReadAllBytes(sav)) == MegaCd.BramLayout.BeamRacer && Same(sav, beam4),
                     "a locked backup stops the write: the save on disk is still the one before it");
             }
             int reports = notes.Count(n => n.StartsWith("Could not write BRTEST.sav", StringComparison.Ordinal));
             Check(reports == 1, $"a locked backup is reported once, not on every retry ({reports} notices)");
             host.GetBatteryBytes(); // the flush: the lock is gone, the write is tried again and goes through
-            Check(MegaCd.LayoutOf(File.ReadAllBytes(sav)) == MegaCd.BramLayout.Sega && File.ReadAllBytes(beamBak).AsSpan().SequenceEqual(beam4),
+            Check(MegaCd.LayoutOf(File.ReadAllBytes(sav)) == MegaCd.BramLayout.Sega && Same(beamBak, beam4),
                 "the write is retried once the backup can be written: the latest save is on disk, and the BeamRacer copy holds the file it replaced");
 
             // a load that follows a save not written yet reads the save as staged, and the copy the write makes is of the file
@@ -189,7 +189,7 @@ static class SegaCdHostTest
             Check(ramAsStaged is { } r && r.AsSpan().SequenceEqual(beam7),
                 "a game reopened over a pending save loads the save as staged");
             host.GetBatteryBytes(); // the lock is gone: the write goes through, copying the Sega file it replaces
-            Check(File.ReadAllBytes(segaBak).AsSpan().SequenceEqual(onDisk) && File.ReadAllBytes(sav).AsSpan().SequenceEqual(beam7),
+            Check(Same(segaBak, onDisk) && Same(sav, beam7),
                 "the save written after a reopen keeps the Sega file on disk as <save>.sega.bak (not the layout the reopen read)");
 
             // a cartridge that is not a Sega CD keeps no backup
@@ -209,7 +209,7 @@ static class SegaCdHostTest
                 host.ImportBattery(sega8); // BeamRacer -> Sega: the copy of beam7 fails (locked): the save stays staged
             host.Dispose();
             disposed = true;
-            Check(File.ReadAllBytes(sav).AsSpan().SequenceEqual(sega8) && File.ReadAllBytes(beamBak).AsSpan().SequenceEqual(beam7),
+            Check(Same(sav, sega8) && Same(beamBak, beam7),
                 "Dispose writes the pending save, and keeps the BeamRacer file it replaced as <save>.beamracer.bak");
         }
         finally
@@ -219,6 +219,9 @@ static class SegaCdHostTest
         }
         return failed;
     }
+
+    /// <summary>The file at <paramref name="p"/> holds <paramref name="want"/> (false when it is missing: a failed check, not an exception).</summary>
+    static bool Same(string p, byte[] want) => File.Exists(p) && File.ReadAllBytes(p).AsSpan().SequenceEqual(want);
 
     /// <summary>An 8 KB backup RAM in BeamRacer's layout (its signature in block 127) or Sega's (the string the BIOS looks for in the
     /// last 16 bytes); <paramref name="mark"/> is a byte nothing else depends on, so two saves of one layout differ.</summary>
