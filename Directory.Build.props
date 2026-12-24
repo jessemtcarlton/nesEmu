@@ -8,4 +8,41 @@
          missing-comment warnings (CS1591) are turned off in .editorconfig -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
+  <!-- The build number is the git commit count and the commit is stamped into the build, so an app's About matches a commit
+       (BeamRacer 1.0.587, commit c30bed5 = the 587th commit on main). Applies to the shared code and the apps; the SDK and
+       plugin cores keep their own API versions. Without git (a source download) the build is 0 and the commit "unknown". -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'NesCore' Or '$(MSBuildProjectName)' == 'NesEmu' Or '$(MSBuildProjectName)' == 'NesAndroid' Or '$(MSBuildProjectName)' == 'BeamRacer.Avalonia' Or '$(MSBuildProjectName)' == 'BeamRacer.Libretro' Or '$(MSBuildProjectName)' == 'BeamRacer.Host'">
+    <BeamRacerStamp>true</BeamRacerStamp>
+    <BeamRacerVersionPrefix>1.0</BeamRacerVersionPrefix>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+  <Target Name="BeamRacerStampVersion" BeforeTargets="PrepareForBuild;GetAssemblyVersion;GenerateAssemblyInfo" Condition="'$(BeamRacerStamp)' == 'true' And '$(BeamRacerBuild)' == ''">
+    <Exec Command="git rev-list --count HEAD" WorkingDirectory="$(MSBuildThisFileDirectory)" ConsoleToMSBuild="true" StandardOutputImportance="low" IgnoreExitCode="true" ContinueOnError="true">
+      <Output TaskParameter="ConsoleOutput" PropertyName="_BrCount" />
+      <Output TaskParameter="ExitCode" PropertyName="_BrCountExit" />
+    </Exec>
+    <Exec Command="git rev-parse --short=7 HEAD" WorkingDirectory="$(MSBuildThisFileDirectory)" ConsoleToMSBuild="true" StandardOutputImportance="low" IgnoreExitCode="true" ContinueOnError="true">
+      <Output TaskParameter="ConsoleOutput" PropertyName="_BrCommit" />
+      <Output TaskParameter="ExitCode" PropertyName="_BrCommitExit" />
+    </Exec>
+    <Exec Command="git status --porcelain --untracked-files=no" WorkingDirectory="$(MSBuildThisFileDirectory)" ConsoleToMSBuild="true" StandardOutputImportance="low" IgnoreExitCode="true" ContinueOnError="true">
+      <Output TaskParameter="ConsoleOutput" PropertyName="_BrDirty" />
+    </Exec>
+    <PropertyGroup>
+      <BeamRacerBuild Condition="'$(_BrCountExit)' == '0' And '$(_BrCount)' != ''">$(_BrCount.Trim())</BeamRacerBuild>
+      <BeamRacerBuild Condition="'$(BeamRacerBuild)' == ''">0</BeamRacerBuild>
+      <BeamRacerCommit Condition="'$(_BrCommitExit)' == '0' And '$(_BrCommit)' != ''">$(_BrCommit.Trim())</BeamRacerCommit>
+      <BeamRacerCommit Condition="'$(BeamRacerCommit)' == ''">unknown</BeamRacerCommit>
+      <BeamRacerDirty Condition="'$(_BrDirty)' != ''">-modified</BeamRacerDirty>
+      <Version>$(BeamRacerVersionPrefix).$(BeamRacerBuild)</Version>
+      <FileVersion>$(BeamRacerVersionPrefix).$(BeamRacerBuild).0</FileVersion>
+      <AssemblyVersion>$(BeamRacerVersionPrefix).0.0</AssemblyVersion>
+      <InformationalVersion>$(BeamRacerVersionPrefix).$(BeamRacerBuild)+$(BeamRacerCommit)$(BeamRacerDirty)</InformationalVersion>
+      <ApplicationVersion Condition="'$(MSBuildProjectName)' == 'NesAndroid'">$(BeamRacerBuild)</ApplicationVersion>
+      <ApplicationDisplayVersion Condition="'$(MSBuildProjectName)' == 'NesAndroid'">$(BeamRacerVersionPrefix).$(BeamRacerBuild)</ApplicationDisplayVersion>
+      <!-- the Android SDK copies these at evaluation, before any target runs -->
+      <_AndroidVersionCode Condition="'$(MSBuildProjectName)' == 'NesAndroid'">$(BeamRacerBuild)</_AndroidVersionCode>
+      <_AndroidVersionName Condition="'$(MSBuildProjectName)' == 'NesAndroid'">$(BeamRacerVersionPrefix).$(BeamRacerBuild)</_AndroidVersionName>
+    </PropertyGroup>
+  </Target>
 </Project>

@@ -162,7 +162,7 @@ public sealed partial class MainForm
         file.DropDownItems.Add(_shotFItem);
         file.DropDownItems.Add(new ToolStripMenuItem("Open screenshots folder", null, (_, _) =>
         {
-            try { Directory.CreateDirectory(Settings.ScreenshotDir); System.Diagnostics.Process.Start("explorer.exe", Settings.ScreenshotDir); } catch { }
+            ShellOpen.Folder(Settings.ScreenshotDir, create: true);
         }));
         file.DropDownItems.Add(new ToolStripSeparator());
     }
