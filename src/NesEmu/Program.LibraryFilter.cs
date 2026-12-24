@@ -211,8 +211,8 @@ static partial class Program
             Check(on.Any(m => m.Text.Contains("Lua Script Window", StringComparison.Ordinal)) && on.Any(m => m.Text.Contains("RAM Search", StringComparison.Ordinal))
                 && on.Any(m => m.Text.Contains("Code/Data Logger", StringComparison.Ordinal)), "the Lua window, RAM search and the code/data logger are among them");
             form.ApplyHardcoreMarks(false);
-            Check(before.All(b => b.Item.Enabled == b.Enabled && b.Item.Text == b.Text) && form.HardcoreMarks().All(m => !m.Text.EndsWith(HardcoreRules.MenuSuffix, StringComparison.Ordinal))
-                , "turning hardcore mode off gives the items back their labels and enabled state");
+            Check(before.All(b => b.Item.Enabled == (b.Enabled && form.SystemRuleShows(b.Item)) && b.Item.Text == b.Text) && form.HardcoreMarks().All(m => !m.Text.EndsWith(HardcoreRules.MenuSuffix, StringComparison.Ordinal))
+                , "turning hardcore mode off gives the items back their labels, and enables only the shown ones: " + string.Join("; ", before.Where(b => b.Item.Enabled != b.Enabled || b.Item.Text != b.Text).Select(b => $"{b.Text} was {b.Enabled}, is {b.Item.Enabled}, visible {b.Item.Visible}")));
             l.Close(); Pump(100);
 
             // a folder per system: no folder buttons and no Category column (the system filter says it); a system with two folders

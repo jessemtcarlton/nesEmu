@@ -243,6 +243,7 @@ public sealed partial class MainForm : Form
         speed.DropDownItems.Add(pitch);
         speed.DropDownItems.Add(BuildPal60Item(speed)); // MainForm.Pal60.cs
         _slowItem.Click += (_, _) => ToggleSlowMo();
+        MarkHardcoreOff(_slowItem);
         speed.DropDownItems.Add(_slowItem);
         speed.DropDownItems.Add(new ToolStripSeparator());
         speed.DropDownItems.Add(NesOnly(BuildReduceSlowdownMenu()));
@@ -499,8 +500,10 @@ public sealed partial class MainForm : Form
     /// <summary>Backslash: toggles between normal speed and the last chosen slow-motion speed (50% by default).</summary>
     void ToggleSlowMo()
     {
-        if (Host.SpeedPercent is > 0 and < 100) SetSpeed(100); else SetSpeed(_slowMoPct);
-        _statusLabel.Text = Host.SpeedPercent == 100 ? "Normal speed" : "Speed " + Host.SpeedPercent + "%";
+        if (Host.SpeedPercent is > 0 and < 100) { SetSpeed(100); _statusLabel.Text = "Normal speed"; return; }
+        if (HardcoreBlocked("Slow motion")) return; // says so in the status line; the refusal stays there
+        SetSpeed(_slowMoPct);
+        _statusLabel.Text = "Speed " + Host.SpeedPercent + "%";
     }
 
     void ToggleFastForward()
@@ -567,6 +570,7 @@ public sealed partial class MainForm : Form
         if (HandleDisplayKey(keyData)) return true;
         if (msg.Msg is 0x100 or 0x104 && HandleHotkeyKey(keyData)) return true; // WM_KEYDOWN / WM_SYSKEYDOWN
         if (msg.Msg is 0x100 or 0x104 && HandlePlatformShortcut(keyData)) return true; // a plugin platform's command (MainForm.Plugins.cs)
+        if (msg.Msg is 0x100 or 0x104 && HardcoreShortcutRefused(keyData)) return true; // the menu item is off: say why, as its menu does
         return base.ProcessCmdKey(ref msg, keyData);
     }
 

@@ -1,0 +1,81 @@
+using NesCore.Achievements;
+
+namespace NesEmu;
+
+static partial class Program
+{
+    /// <summary>
+    /// The selftest's hardcore menu pass (before the Game Boy pass, with the NES game loaded): hardcore mode is switched on
+    /// through the marks, the menu items it turns off are named, and their state is checked with a NES game, a Game Boy game
+    /// and back. Ctrl+F is refused with the menu's own message, and the Movie menu's opening does not enable what hardcore
+    /// turns off. Skipped when the Game Boy test ROM is missing.
+    /// </summary>
+    static int HardcoreMenusSelfTest(MainForm form, EmulatorHost host, string nesRom, string? gbRom)
+    {
+        gbRom ??= FindUp(Path.Combine("testroms", "gb", "acid2", "dmg-acid2.gb"));
+        if (gbRom == null || !File.Exists(gbRom)) { Console.WriteLine("selftest: hardcore menus pass skipped (dmg-acid2.gb not found)"); return 0; }
+        int fail = 0;
+        void Check(bool ok, string what) { if (!ok) { fail++; Console.Error.WriteLine("selftest: hardcore menus: FAIL " + what); } }
+        static string Plain(string? t) => (t ?? "").Replace("&", "", StringComparison.Ordinal);
+        static ToolStripMenuItem? FindMenu(ToolStripItemCollection items, string name)
+        {
+            foreach (ToolStripItem it in items)
+            {
+                if (it is ToolStripMenuItem mi && Plain(mi.Text) == name) return mi;
+                if (it is ToolStripDropDownItem d && FindMenu(d.DropDownItems, name) is { } found) return found;
+            }
+            return null;
+        }
+
+        if (!form.OpenRom(nesRom)) { Console.Error.WriteLine("selftest: hardcore menus: could not open " + nesRom); return 40; }
+        Pump(150);
+        Check(host.NesActive, "the NES game runs for the pass");
+
+        // every item the hardcore rules turn off is named here: the menus marked in MainForm*.cs, and their shortcut
+        string[] named = { "Toggle slow motion", "Play from start", "Play (.nesmov", "TAS Editor", "Cheats", "RAM Search",
+            "Lua Script Window", "Debugger", "Code/Data Logger", "Memory Viewer" };
+        form.ApplyHardcoreMarks(true);
+        var marks = form.HardcoreMarks().ToList();
+        foreach (var n in named)
+            Check(marks.Any(m => Plain(m.Text).Contains(n, StringComparison.Ordinal)), $"\"{n}\" is one of the items hardcore mode turns off");
+        Check(marks.Count >= named.Length, $"hardcore mode marks {marks.Count} items");
+
+        // a shortcut of a turned-off item is refused with the menu's message, not passed on
+        form.StatusTextClearForTest();
+        Check(form.PressCmdKeyForTest(Keys.Control | Keys.F) && form.StatusText.Contains("disabled in RetroAchievements hardcore mode", StringComparison.Ordinal),
+            "Ctrl+F with hardcore mode on is refused with the menu's message: \"" + form.StatusText + "\"");
+
+        // the slow-motion toggle says why it is refused, and the speed stays
+        int speed = host.SpeedPercent;
+        form.ToggleSlowMoForTest();
+        Check(host.SpeedPercent == speed && form.StatusText.Contains("disabled in RetroAchievements hardcore mode", StringComparison.Ordinal),
+            "slow motion is refused with its reason in the status line: \"" + form.StatusText + "\"");
+
+        // opening the Movie menu does not enable Play from start while hardcore mode is on
+        var movie = FindMenu(form.MenuRootsForTest, "Movie");
+        Check(movie != null, "the Movie menu exists");
+        if (movie != null)
+        {
+            movie.ShowDropDown();
+            movie.HideDropDown();
+            var play = form.HardcoreMarks().FirstOrDefault(m => Plain(m.Text).Contains("Play from start", StringComparison.Ordinal));
+            Check(play.Item != null && !play.Item.Enabled, "Play from start stays off when the Movie menu opens in hardcore mode");
+        }
+
+        // with the NES game's marks on, the Game Boy game loads: nothing hidden is enabled, and a shown item that is off says why
+        Check(form.OpenRom(gbRom), "the Game Boy test ROM opens over the NES game");
+        Pump(150);
+        Check(host.GbActive, "the Game Boy game runs for the pass");
+        Check(form.HiddenItemsEnabled == 0, $"no hidden item is enabled with the Game Boy game and hardcore mode on: {form.HiddenEnabledNames}");
+        form.ApplyHardcoreMarks(false);
+        Check(form.HiddenItemsEnabled == 0, $"no hidden item is enabled after hardcore mode is turned off: {form.HiddenEnabledNames}");
+        form.ApplyHardcoreMarks(true);
+        Check(form.HardcoreMarks().Where(m => m.Item.Visible && !m.Enabled).All(m => m.Text.EndsWith(HardcoreRules.MenuSuffix, StringComparison.Ordinal)),
+            "with hardcore mode on, every shown item that is off has the reason in its label");
+        Check(form.HiddenItemsEnabled == 0, "no hidden item is enabled with hardcore mode on on the Game Boy: " + form.HiddenEnabledNames);
+        form.ApplyHardcoreMarks(false);
+        Check(form.HardcoreMarks().All(m => !m.Text.EndsWith(HardcoreRules.MenuSuffix, StringComparison.Ordinal)), "the labels come back when hardcore mode is off");
+        if (fail == 0) Console.WriteLine($"selftest: hardcore menus: {named.Length} named items, Ctrl+F and slow motion refused, nothing hidden enabled, 0 failures");
+        return fail > 0 ? 41 : 0;
+    }
+}

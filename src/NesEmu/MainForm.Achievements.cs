@@ -158,9 +158,38 @@ public sealed partial class MainForm
 
     void RefreshHardcoreMarks() => ApplyHardcoreMarks(Host.Hardcore);
 
+    bool _hardcoreMarksOn;
+
+    /// <summary>Hardcore mode is on: the host's state, which the marks mirror (refreshed on every menu opening and RetroAchievements
+    /// update). Either one refuses the features it turns off.</summary>
+    bool HardcoreRulesOn => Host.Hardcore || _hardcoreMarksOn;
+
+    // selftest hooks: the shortcut and menu paths as the user reaches them
+    internal bool PressCmdKeyForTest(Keys key) { var m = Message.Create(IntPtr.Zero, 0x100, IntPtr.Zero, IntPtr.Zero); return ProcessCmdKey(ref m, key); }
+    internal void ToggleSlowMoForTest() => ToggleSlowMo();
+    internal void StatusTextClearForTest() => _statusLabel.Text = "";
+    internal ToolStripItemCollection MenuRootsForTest => _menu.Items;
+
+    /// <summary>True when the item is marked and the marks are on (its Enabled is then false).</summary>
+    bool HardcoreMarkedOn(ToolStripMenuItem it) => _hardcoreMarksOn && _hardcoreItems.ContainsKey(it);
+
+    /// <summary>Shortcuts of marked items that hardcore mode disables (Ctrl+F, Ctrl+L, Ctrl+D): refused with the same message as the menu.</summary>
+    bool HardcoreShortcutRefused(Keys keyData)
+    {
+        string? what = keyData switch
+        {
+            Keys.Control | Keys.F => "RAM search",
+            Keys.Control | Keys.L => "Lua scripting",
+            Keys.Control | Keys.D => "The debugger",
+            _ => null,
+        };
+        return what != null && HardcoreBlocked(what);
+    }
+
     /// <summary>Disables or enables the marked items, with or without the reason in their labels (also the selftest's way in).</summary>
     internal void ApplyHardcoreMarks(bool on)
     {
+        _hardcoreMarksOn = on;
         foreach (var it in _hardcoreItems.Keys.ToList())
         {
             bool? was = _hardcoreItems[it];
@@ -169,13 +198,13 @@ public sealed partial class MainForm
             string label = text.EndsWith(HardcoreRules.MenuSuffix, StringComparison.Ordinal) ? text[..^HardcoreRules.MenuSuffix.Length] : text;
             if (on)
             {
-                _hardcoreItems[it] = was ?? it.Enabled;
+                _hardcoreItems[it] = was ?? (SystemRuleShows(it) ? it.Enabled : true); // a hidden item's Enabled is the system rule's false
                 it.Enabled = false;
                 it.Text = label + HardcoreRules.MenuSuffix;
             }
             else if (was is { } wasEnabled)
             {
-                it.Enabled = wasEnabled;
+                it.Enabled = wasEnabled && SystemRuleShows(it); // a hidden item stays off (its shortcut would still fire)
                 it.Text = label;
                 _hardcoreItems[it] = null;
             }
@@ -335,7 +364,7 @@ public sealed partial class MainForm
     /// <summary>Tool windows RetroAchievements hardcore mode forbids: refuse with a status message.</summary>
     bool HardcoreBlocked(string what)
     {
-        if (!Host.Hardcore) return false;
+        if (!HardcoreRulesOn) return false;
         _statusLabel.Text = what + " is disabled in RetroAchievements hardcore mode";
         return true;
     }

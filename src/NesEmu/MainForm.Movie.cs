@@ -44,6 +44,7 @@ public sealed partial class MainForm
         MarkHardcoreOff(play);
         m.DropDownItems.Add(play);
         _moviePlayStart = new ToolStripMenuItem("Play from s&tart", null, (_, _) => RunTasHotkey(Hotkey.PlayMovieFromStart));
+        MarkHardcoreOff(_moviePlayStart);
         m.DropDownItems.Add(_moviePlayStart);
         _movieStop = new ToolStripMenuItem("&Stop", null, (_, _) => { Host.StopMovie(); _display.Invalidate(); });
         m.DropDownItems.Add(_movieStop);
@@ -66,7 +67,7 @@ public sealed partial class MainForm
             _movieExport.Text = "&Export last movie as FCEUX .fm2…" + (_movieExport.Enabled ? "" : noMovie);
             exportBk2.Enabled = Host.Tas != null || (Host.Movies.Movie != null && !Host.Movies.Active);
             exportBk2.Text = "Export last movie as &BizHawk .bk2…" + (exportBk2.Enabled ? "" : noMovie);
-            _moviePlayStart.Enabled = Host.Tas != null || Host.Movies.Movie != null;
+            _moviePlayStart.Enabled = (Host.Tas != null || Host.Movies.Movie != null) && !HardcoreRulesOn;
             _movieReadOnly.Checked = Host.Movies.ReadOnly;
         };
         return m;
