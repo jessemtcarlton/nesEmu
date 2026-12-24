@@ -37,6 +37,9 @@ static partial class EnhanceTest
 {
     static int _fail;
 
+    /// <summary>Per game: how many frames' pictures differ with the sprite limit removed (printed at the end of a run).</summary>
+    static readonly List<string> NoLimitRows = [];
+
     static void Check(bool ok, string what)
     {
         Console.WriteLine((ok ? "  ok   " : "  FAIL ") + what);
@@ -73,10 +76,13 @@ static partial class EnhanceTest
             else extra.Add(a[i]);
         }
         _fail = 0;
+        NoLimitRows.Clear();
         Console.WriteLine("enhancetest: settings and file forms");
         Forms();
         SessionChecks();
         SpriteScenes();
+        OverclockStarts();
+        MsxOverclock();
         Console.WriteLine("enhancetest: games");
         foreach (var (folder, name) in Games)
         {
@@ -85,6 +91,8 @@ static partial class EnhanceTest
             Game(path, frames);
         }
         foreach (var path in extra) Game(path, frames);
+        Console.WriteLine($"enhancetest: frames whose picture differs with no sprite limit ({frames} frames a game)");
+        foreach (var row in NoLimitRows) Console.WriteLine("  " + row);
         Console.WriteLine(_fail == 0 ? "enhancetest: all passed" : $"enhancetest: {_fail} FAILED");
         return _fail == 0 ? 0 : 1;
     }
@@ -296,17 +304,13 @@ static partial class EnhanceTest
             int pics = 0;
             for (int f = 0; f < frames; f++) if (off.Pictures[f] != spr.Pictures[f]) pics++;
             Check(d < 0, $"    no sprite limit: the emulated state equals the real console's on every frame{(d >= 0 ? $" (differs from frame {d})" : "")}; {pics} frames look different");
+            NoLimitRows.Add($"{probe.SystemName()}: {name}: {pics} of {frames} frames differ");
         }
         var blocked = Play(path, frames, new Enhancements(false, 100, false), blocked: true);
         int bd = FirstDiff(off.States, blocked.States);
         Check(bd < 0, $"    overclock blocked (hardcore): equals off{(bd >= 0 ? $" (differs from frame {bd})" : "")}");
         var oc = Play(path, frames, new Enhancements(false, 100, false));
-        long given = oc.Core switch
-        {
-            SmsCore.Sms s => s.OverclockCycles, MdCore.Md m => m.OverclockCycles, PceCore.Pce p => p.OverclockCycles,
-            GbCore.GameBoy g => g.OverclockCycles, SnesCore.Snes s => s.OverclockClocks, GbaCore.Gba g => g.OverclockCycles,
-            MsxCore.Msx m => m.OverclockCycles, AtariCore.Atari8 m => m.OverclockCycles, _ => 0,
-        };
+        long given = GivenBy(oc.Core);
         if ((offered & EnhancementKinds.Overclock) == 0)
         {
             Check(given == 0 && FirstDiff(off.States, oc.States) < 0, "    overclock not offered here: the setting changes nothing");

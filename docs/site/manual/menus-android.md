@@ -175,7 +175,7 @@ restart a running game; none can change during netplay.
 
 **Model** (400 / 800, 800XL, 130XE), **Video standard** (Auto, NTSC (60 Hz), PAL (50 Hz)), **Operating system** (Auto, Built-in, From library),
 **Import Atari OS / BASIC ROMs (zip or file)…**. Each restarts a running game; none can change during netplay. Then
-**Overclock CPU (reduce slowdown)** (Off, +25%, +50%, +100%; greyed out in hardcore mode and while a movie records or plays), which applies at once, with a
+**Overclock CPU (reduce slowdown)** (Off, +25%, +50%, +100%; greyed out in hardcore mode, during netplay and while a movie records or plays), which applies at once, with a
 caption. See [Enhancements](enhancements.md).
 ## MSX / MSX2
 

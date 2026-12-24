@@ -12,8 +12,11 @@ using NesCore.Systems;
 static partial class EnhanceTest
 {
     /// <summary>One sprite scene: the chip, how to build it, the sprites past its line limit, the pixels each one adds (-1: not
-    /// counted exactly), and the chip's flags (null: the chip has none that are readable).</summary>
-    sealed record SpriteScene(string Name, Func<IConsoleCore> Make, Action<IConsoleCore> Build, Func<IConsoleCore, ulong>? Flags, int Extra, int PixelsEach);
+    /// counted exactly), and the chip's flags (null: the chip has none that are readable). <paramref name="ExpectFlagsOr"/>: the
+    /// flags the option-off run must show over the whole scene (null: not checked). <paramref name="SamePicture"/>: the last
+    /// picture must equal the option-off run's (a scene whose sprites past the limit must not be drawn).</summary>
+    sealed record SpriteScene(string Name, Func<IConsoleCore> Make, Action<IConsoleCore> Build, Func<IConsoleCore, ulong>? Flags, int Extra, int PixelsEach,
+        ulong? ExpectFlagsOr = null, bool SamePicture = false);
 
     /// <summary>What one run of a scene shows: after every frame, the state hash, the chip's flags and the picture's hash, and the
     /// last picture; the flags' OR over the run (the scene must reach the limit, so some flag must show).</summary>
@@ -68,6 +71,14 @@ static partial class EnhanceTest
             bool flags = off.Flags.SequenceEqual(on.Flags) && off.FlagsOr != 0;
             Check(flags, $"    {sc.Name}: the chip's flags equal the option-off run's on every frame (flags {off.FlagsOr:X2}{(off.Flags.SequenceEqual(on.Flags) ? "" : ", " + Describe(off.Flags, on.Flags))})");
         }
+        if (sc.ExpectFlagsOr is ulong expected)
+            Check(off.FlagsOr == expected, $"    {sc.Name}: the chip's flags over the run are {expected:X2} (off: {off.FlagsOr:X2})");
+        if (sc.SamePicture)
+        {
+            int px = 0;
+            for (int i = 0; i < off.Last.Length && i < on.Last.Length; i++) if (off.Last[i] != on.Last[i]) px++;
+            Check(px == 0 && off.Last.Length == on.Last.Length, $"    {sc.Name}: the last picture equals the option-off run's ({px} pixels differ)");
+        }
     }
 
     static string Describe(ulong[] off, ulong[] on)
@@ -90,6 +101,7 @@ static partial class EnhanceTest
         yield return SgTmsScene(overlap: true);
         yield return MdScene(overlap: false);
         yield return MdScene(overlap: true);
+        yield return MdLimitMeantScene();
         yield return PceScene();
         yield return PceScene(overlap: true);
         yield return GameBoyScene();
@@ -198,6 +210,36 @@ static partial class EnhanceTest
     }
 
     static ulong MdFlags(IConsoleCore core) => ((MdCore.Md)core).Vdp.ReadStatus(0) & 0x60u;
+
+    /// <summary>Mega Drive: ten 32-dot sprites left of the picture (off the screen, four cells each), then an opaque one-cell sprite on
+    /// the same lines. The line has 320 dots: the chip's rule (MdVdp.LimitMeant) finds that the game cuts the line on purpose (the
+    /// sprites it can see are off the screen), so the sprite past the dot limit is not drawn with the option on either. The picture
+    /// must equal the option-off run's; <see cref="MdScene"/> is the case where the extra sprites are drawn.</summary>
+    static SpriteScene MdLimitMeantScene() => new("Mega Drive: ten 32-dot sprites off the left edge, then an opaque sprite on the picture (the dot limit cuts it on purpose)",
+        MdMachine, MdLimitMeantBuild, MdFlags, 0, 0, SamePicture: true);
+
+    static void MdLimitMeantBuild(IConsoleCore core)
+    {
+        var v = ((MdCore.Md)core).Vdp;
+        MdWrite(v, 0x8004);             // register 0: no interrupts
+        MdWrite(v, 0x8144);             // display on, mode 5
+        MdWrite(v, 0x8C81);             // H40, no interlace
+        MdWrite(v, 0x8F02);             // auto-increment 2
+        MdWrite(v, 0x857C);             // SAT at 0xF800
+        MdCram(v, 1, 0x0EEE);           // palette 0, colour 1: white
+        var cell = new ushort[16];
+        Array.Fill(cell, (ushort)0x1111); // tile 1: colour 1 everywhere
+        MdVram(v, 32, cell);
+        const int n = 11;
+        for (int i = 0; i < n; i++)
+        {
+            bool offscreen = i < 10;
+            int screenX = offscreen ? -64 : 100;    // the 32-dot ones end at -33: off the picture's left edge
+            int size = offscreen ? 0x0C00 : 0;      // word 1: width 4 cells (bits 11-10 = 3), height 1; the link is below
+            int link = i + 1 < n ? i + 1 : 0;
+            MdVram(v, 0xF800 + i * 8, (ushort)(128 + 40), (ushort)(size | link), 1, (ushort)(128 + screenX));
+        }
+    }
 
     static void MdBuild(IConsoleCore core, bool overlap)
     {
@@ -351,7 +393,7 @@ static partial class EnhanceTest
             }
             for (int i = 18; i < 128; i++) ppu.Oam[i * 4 + 1] = 0xF0;              // the rest off the screen: not on the line
         },
-        core => (uint)((SnesCore.Snes)core).Read(0x00213E) & 0xC0u, -1, -1);
+        core => (uint)((SnesCore.Snes)core).Read(0x00213E) & 0xC0u, -1, -1, ExpectFlagsOr: 0x80u);
 
     // ---------------------------------------------------------------- Game Boy Advance
 
