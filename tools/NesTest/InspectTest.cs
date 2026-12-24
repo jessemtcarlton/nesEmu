@@ -70,6 +70,7 @@ static class InspectTest
         NesZeroAllocationWithoutViewers();
         HardcoreAndNetplayMutes(dmg, "game boy");
         HardcoreAndNetplayMutes(new Nes(), "nes");
+        MuteRequestRefusals();
 
         RefusesBadIndexes(dmg, "game boy");
         RefusesBadIndexes(LoadedNes(), "nes");
@@ -586,6 +587,24 @@ static class InspectTest
 
     /// <summary>A debug mute is refused in hardcore mode and during netplay, both clear the mutes that are set, and unmuting always
     /// works (the host's rules, run on the real core).</summary>
+    /// <summary>The Android panel's request rule: a refused tap clears the boxes, the notice comes once per restricted period, and lifting the restriction applies nothing left over.</summary>
+    static void MuteRequestRefusals()
+    {
+        var r = new DebugMuteRequest();
+        r.Mute = 0x01;
+        int a = r.Applied(restricted: false, out bool n1);
+        Check(a == 0x01 && !n1 && r.Mute == 0x01, "an allowed mute is applied and is kept");
+        int b = r.Applied(restricted: true, out bool n2);
+        Check(b == 0 && n2 && r.Mute == 0 && r.Solo == 0, "a refused mute applies nothing, clears the boxes, and gives the notice");
+        r.Mute = 0x02;
+        int c = r.Applied(restricted: true, out bool n3);
+        Check(c == 0 && !n3 && r.Mute == 0, "a second refused tap in the same period clears again and gives no second notice");
+        Check(r.Applied(restricted: false, out _) == 0, "lifting the restriction after refused taps applies mask 0");
+        r.Solo = 0x04;
+        r.Applied(restricted: true, out bool n4);
+        Check(n4 && r.Solo == 0, "after the restriction lifted, a new refusal notices again");
+    }
+
     static void HardcoreAndNetplayMutes(IConsoleCore core, string name)
     {
         var snd = (ISoundInspector)core;

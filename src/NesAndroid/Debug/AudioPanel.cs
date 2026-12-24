@@ -55,7 +55,7 @@ public sealed class AudioPanel : DebugPanel
         {
             if (keyCode is not (Keycode.DpadCenter or Keycode.Enter)) return base.OnKeyLongPress(keyCode, e);
             _longPressed = true;
-            _p._solo ^= 1 << _cursor;
+            _p._req.Solo ^= 1 << _cursor;
             _p._maskDirty = true;
             Invalidate();
             return true;
@@ -64,7 +64,7 @@ public sealed class AudioPanel : DebugPanel
         public override bool OnKeyUp(Keycode keyCode, KeyEvent? e)
         {
             if (keyCode is not (Keycode.DpadCenter or Keycode.Enter)) return base.OnKeyUp(keyCode, e);
-            if (!_longPressed && e?.IsCanceled != true) { _p._mute ^= 1 << _cursor; _p._maskDirty = true; Invalidate(); }
+            if (!_longPressed && e?.IsCanceled != true) { _p._req.Mute ^= 1 << _cursor; _p._maskDirty = true; Invalidate(); }
             _longPressed = false;
             return true;
         }
@@ -91,7 +91,7 @@ public sealed class AudioPanel : DebugPanel
                     if (i == 0) _path.MoveTo(x, y); else _path.LineTo(x, y);
                 }
                 canvas.DrawPath(_path, _line);
-                string label = AudioTap.Names[r] + (r < Rows - 1 && (_p._solo & (1 << r)) != 0 ? " [solo]" : silenced ? " [muted]" : "");
+                string label = AudioTap.Names[r] + (r < Rows - 1 && (_p._req.Solo & (1 << r)) != 0 ? " [solo]" : silenced ? " [muted]" : "");
                 _text.Color = UiUtil.Dim;
                 canvas.DrawText(label, 6, top + _text.TextSize + 2, _text);
                 if (r == _cursor && IsFocused && !IsInTouchMode)
@@ -124,8 +124,8 @@ public sealed class AudioPanel : DebugPanel
                     int row = (int)(_downY / (Height / (float)Rows));
                     if (row >= 0 && row < Rows - 1)
                     {
-                        if (e.EventTime - _downT >= 500) _p._solo ^= 1 << row; // long press: solo
-                        else _p._mute ^= 1 << row;
+                        if (e.EventTime - _downT >= 500) _p._req.Solo ^= 1 << row; // long press: solo
+                        else _p._req.Mute ^= 1 << row;
                         _p._maskDirty = true;
                         Invalidate();
                     }
@@ -143,8 +143,9 @@ public sealed class AudioPanel : DebugPanel
     readonly float[] _raw = new float[AudioTap.Size];
     readonly AudioTap _tap = new();
     string _text = "";
-    int _mute, _solo, _appliedMask;
-    bool _maskDirty = true, _lastAllowed = true, _refused;
+    readonly NesCore.Inspect.DebugMuteRequest _req = new();
+    int _appliedMask;
+    bool _maskDirty = true, _lastAllowed = true;
 
     public AudioPanel(Context c)
     {
@@ -175,23 +176,19 @@ public sealed class AudioPanel : DebugPanel
     {
         var apu = nes.Apu;
         if (apu.Tap != _tap) apu.Tap = _tap;
-        // the mutes go through the shared rules: refused while hardcore or netplay applies, and cleared then
-        bool allowed = NesCore.Inspect.DebugMutes.MayMute(MutesRestricted, false);
-        if (allowed) _refused = false;
-        else if (!_refused && (_mute != 0 || _solo != 0))
-        {
-            // a refused tap: the boxes go back to the core's state, and the user is told once (Capture runs off the UI thread)
-            _refused = true;
+        // the request goes through the shared rules: refused while hardcore or netplay applies, and cleared then
+        int mask = _req.Applied(MutesRestricted, out bool notify);
+        if (notify)
             _root.Post(() =>
             {
-                _mute = 0; _solo = 0; _maskDirty = true; _root.Invalidate();
+                _maskDirty = true; _root.Invalidate();
                 Toast.MakeText(_root.Context, "Sound channel mutes are disabled in hardcore mode and during netplay", ToastLength.Short)!.Show();
             });
-        }
+        bool allowed = NesCore.Inspect.DebugMutes.MayMute(MutesRestricted, false);
         if (_maskDirty || allowed != _lastAllowed)
         {
             _lastAllowed = allowed;
-            _appliedMask = !allowed ? 0 : _solo != 0 ? ~_solo & 0x3F : _mute & 0x3F;
+            _appliedMask = mask;
             apu.MuteMask = _appliedMask;
             _maskDirty = false;
         }
