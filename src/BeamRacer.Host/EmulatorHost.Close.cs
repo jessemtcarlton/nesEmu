@@ -143,6 +143,8 @@ public sealed partial class EmulatorHost
             Paused = false;
             Interlocked.Exchange(ref FramesRun, 0);
         }
+        _saves.Flush(all: true); // the battery save and disk staged above, written outside EmuLock, before the game is let go
+        RaiseFaultNotice(); // a plugin fault the save recorded (EmulatorHost.Plugins.cs)
         ClearAudio();
         AutoSave.Restart();
         return note;

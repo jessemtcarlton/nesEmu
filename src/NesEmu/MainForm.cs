@@ -23,7 +23,7 @@ public sealed partial class MainForm : Form
     readonly ToolStripMenuItem _autoDevices = new("Auto-select devices from ROM") { CheckOnClick = true };
     readonly ToolStripMenuItem _ffToggle = new("Toggle fast forward");
     // items whose shortcut text follows the hotkey bindings (RefreshInputTexts)
-    readonly ToolStripMenuItem _saveItem = new("&Save State"), _loadItem = new("&Load State"), _resetItem = new("&Reset"), _powerItem = new("Power &Cycle"),
+    readonly ToolStripMenuItem _saveItem = new("&Save state"), _loadItem = new("&Load state"), _resetItem = new("&Reset"), _powerItem = new("Power &cycle"),
         _slowItem = new("Toggle slow motion"), _ffHoldItem = new("") { Enabled = false }, _rewindItem = new("") { CheckOnClick = true },
         _turboMenu = new(""), _micItem = new("") { Enabled = false };
     InputMap _inputMap = InputMap.Defaults();
@@ -74,6 +74,7 @@ public sealed partial class MainForm : Form
         InitAchievements();
         Controls.Add(_menu);
         InitStatusBar();
+        MenuHints.Attach(_menu, () => _statusBar.Visible, () => _statusLabel.Text ?? "", t => _statusLabel.Text = t); // descriptions in the status line, not over the menu
         MainMenuStrip = _menu;
         _menu.Dock = DockStyle.Top;
         _display.BringToFront();
@@ -90,7 +91,12 @@ public sealed partial class MainForm : Form
 
         host.FrameReady += OnFrameReady;
         InitMovieNetplayUi();
-        host.Error += msg => BeginInvokeSafe(() => { UpdatePauseText(); MessageBox.Show(this, msg, "BeamRacer", MessageBoxButtons.OK, MessageBoxIcon.Error); });
+        host.Error += msg => BeginInvokeSafe(() =>
+        {
+            UpdatePauseText();
+            if (Program.SelfTestMode) { Program.ReportSelfTestFailure("host error: " + msg); return; } // a selftest run never waits on a dialog
+            MessageBox.Show(this, msg, "BeamRacer", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        });
 
         DragEnter += (_, e) => { if (e.Data?.GetDataPresent(DataFormats.FileDrop) == true) e.Effect = DragDropEffects.Copy; };
         DragDrop += (_, e) =>
@@ -140,11 +146,11 @@ public sealed partial class MainForm : Form
     void BuildMenu()
     {
         var file = new ToolStripMenuItem("&File");
-        var open = new ToolStripMenuItem("&Open ROM...", null, (_, _) => OpenDialog()) { ShortcutKeys = Keys.Control | Keys.O };
+        var open = new ToolStripMenuItem("&Open ROM…", null, (_, _) => OpenDialog()) { ShortcutKeys = Keys.Control | Keys.O };
         file.DropDownItems.Add(open);
         file.DropDownItems.Add(_patchMenu);
         RebuildPatchMenu();
-        file.DropDownItems.Add(new ToolStripMenuItem("&Library...", null, (_, _) => ShowLibrary()) { ShortcutKeys = Keys.Control | Keys.Shift | Keys.O });
+        file.DropDownItems.Add(new ToolStripMenuItem("&Library…", null, (_, _) => ShowLibrary()) { ShortcutKeys = Keys.Control | Keys.Shift | Keys.O });
         file.DropDownItems.Add(_recent);
         BuildCloseGameItems(file, file.DropDownItems.Count); // Close game, Auto states (MainForm.CloseGame.cs)
         file.DropDownItems.Add(new ToolStripSeparator());
@@ -237,6 +243,7 @@ public sealed partial class MainForm : Form
         emu.DropDownItems.Add(BuildSoundMenu());
         var vsDip = PaletteUi.BuildVsItem(this, () => Host.Nes.Vs);
         emu.DropDownItems.Add(NesOnly(BuildConsoleMenu()));
+        LoadEnhancementSettings(); // the other consoles' enhancements, before their menus (MainForm.Enhancements.cs)
         // each system's settings: only the running system's while a game is loaded, all of them without one (MainForm.SystemMenus.cs)
         emu.DropDownItems.Add(NesOnly(vsDip));
         emu.DropDownItems.Add(ForSystems(BuildGameBoyMenu(), NesCore.Systems.SystemScope.GameBoy)); // MainForm.GameBoy.cs
@@ -290,24 +297,25 @@ public sealed partial class MainForm : Form
         var tools = new ToolStripMenuItem("&Tools");
         tools.DropDownItems.Add(BuildAchievementsMenu());
         tools.DropDownItems.Add(new ToolStripSeparator());
-        tools.DropDownItems.Add(NesOnly(new ToolStripMenuItem("&Cheats...", null, (_, _) => { if (HardcoreBlocked("Cheats")) return; using var f = new CheatsForm(Host); f.ShowDialog(this); })));
-        tools.DropDownItems.Add(new ToolStripMenuItem("&RAM Search...", null, (_, _) => { if (!HardcoreBlocked("RAM search")) ShowRamSearch(); }) { ShortcutKeys = Keys.Control | Keys.F });
-        tools.DropDownItems.Add(NesOnly(new ToolStripMenuItem("&Lua Script Window...", null, (_, _) => { if (!HardcoreBlocked("Lua scripting")) ShowLua(); }) { ShortcutKeys = Keys.Control | Keys.L }));
-        _tasItem = new ToolStripMenuItem("&TAS Editor...", null, (_, _) => { if (!HardcoreBlocked("The TAS editor")) ShowTasEditor(); });
+        tools.DropDownItems.Add(NesOnly(new ToolStripMenuItem("&Cheats…", null, (_, _) => { if (HardcoreBlocked("Cheats")) return; using var f = new CheatsForm(Host); f.ShowDialog(this); })));
+        tools.DropDownItems.Add(new ToolStripMenuItem("&RAM Search…", null, (_, _) => { if (!HardcoreBlocked("RAM search")) ShowRamSearch(); }) { ShortcutKeys = Keys.Control | Keys.F });
+        tools.DropDownItems.Add(NesOnly(new ToolStripMenuItem("&Lua Script Window…", null, (_, _) => { if (!HardcoreBlocked("Lua scripting")) ShowLua(); }) { ShortcutKeys = Keys.Control | Keys.L }));
+        _tasItem = new ToolStripMenuItem("&TAS Editor…", null, (_, _) => { if (!HardcoreBlocked("The TAS editor")) ShowTasEditor(); });
         tools.DropDownItems.Add(NesOnly(_tasItem));
 
         var dbg = new ToolStripMenuItem("&Debug");
-        dbg.DropDownItems.Add(new ToolStripMenuItem("&Debugger...", null, (_, _) => { if (!HardcoreBlocked("The debugger")) ShowDebugger(); }) { ShortcutKeys = Keys.Control | Keys.D });
-        dbg.DropDownItems.Add(new ToolStripMenuItem("&Code/Data Logger...", null, (_, _) => { if (!HardcoreBlocked("The code/data logger")) ShowCdl(); }));
-        dbg.DropDownItems.Add(new ToolStripSeparator());
-        dbg.DropDownItems.Add(new ToolStripMenuItem("&Memory Viewer", null, (_, _) => { if (!HardcoreBlocked("The memory viewer")) ShowMemory(); }));
-        dbg.DropDownItems.Add(new ToolStripMenuItem("&Pattern Tables && Sprites", null, (_, _) => ShowPatterns()));
-        dbg.DropDownItems.Add(new ToolStripMenuItem("&Nametable (Background) Viewer", null, (_, _) => ShowNametables()));
-        dbg.DropDownItems.Add(new ToolStripMenuItem("CPU / PPU &Status", null, (_, _) => ShowStatus()));
-        dbg.DropDownItems.Add(new ToolStripMenuItem("&Audio Viewer", null, (_, _) => ShowAudio()));
+        dbg.DropDownItems.Add(NesOnly(new ToolStripMenuItem("&Debugger…", null, (_, _) => { if (!HardcoreBlocked("The debugger")) ShowDebugger(); }) { ShortcutKeys = Keys.Control | Keys.D }));
+        dbg.DropDownItems.Add(NesOnly(new ToolStripMenuItem("&Code/Data Logger…", null, (_, _) => { if (!HardcoreBlocked("The code/data logger")) ShowCdl(); })));
+        dbg.DropDownItems.Add(NesOnly(new ToolStripSeparator())); // NES-only items above: no leading separator elsewhere
+        // the viewers that work on any system: each shows when the running core implements the interfaces it reads (NesCore.Inspect)
+        dbg.DropDownItems.Add(ForSystemsWhere(new ToolStripMenuItem("&Memory Viewer", null, (_, _) => { if (!HardcoreBlocked("The memory viewer")) ShowMemory(); }), r => r == null || Host.Core != null));
+        dbg.DropDownItems.Add(ForSystemsWhere(new ToolStripMenuItem("&Pattern Tables && Sprites", null, (_, _) => ShowPatterns()), r => r == null || Host.Core is NesCore.Inspect.ISpriteInspector and NesCore.Inspect.ITileInspector and NesCore.Inspect.IPaletteInspector));
+        dbg.DropDownItems.Add(ForSystemsWhere(new ToolStripMenuItem("&Nametable (Background) Viewer", null, (_, _) => ShowNametables()), r => r == null || Host.Core is NesCore.Inspect.ILayerInspector));
+        dbg.DropDownItems.Add(NesOnly(new ToolStripMenuItem("CPU / PPU &Status", null, (_, _) => ShowStatus())));
+        dbg.DropDownItems.Add(ForSystemsWhere(new ToolStripMenuItem("&Audio Viewer", null, (_, _) => ShowAudio()), r => r == null || Host.Core is NesCore.Inspect.ISoundInspector));
 
         var input = new ToolStripMenuItem("&Input");
-        input.DropDownItems.Add(new ToolStripMenuItem("&Controllers, buttons && hotkeys...", null, (_, _) => ShowControllers()));
+        input.DropDownItems.Add(new ToolStripMenuItem("&Controllers, buttons && hotkeys…", null, (_, _) => ShowControllers()));
         input.DropDownItems.Add(new ToolStripSeparator());
         var devNames = new[] { "Controller", "Zapper (mouse: left = shoot, right = shoot off-screen)", "Arkanoid paddle (mouse X, left click = button)", "Power Pad side A (keys 1-4 / Q-R / A-F)", "Power Pad side B (keys 1-4 / Q-R / A-F)" };
         for (int port = 0; port < 2; port++)
@@ -367,10 +375,12 @@ public sealed partial class MainForm : Form
         BuildDiskMenu(disk);
         disk.DropDownOpening += (_, _) => BuildDiskMenu(disk);
         var help = new ToolStripMenuItem("&Help");
-        help.DropDownItems.Add(new ToolStripMenuItem("&Licences...", null, (_, _) => { using var f = new LicencesForm(); f.ShowDialog(this); }));
-        help.DropDownItems.Add(new ToolStripMenuItem("&Plugins...", null, (_, _) => ShowPlugins())); // MainForm.Plugins.cs
+        help.DropDownItems.Add(new ToolStripMenuItem("&Licences…", null, (_, _) => { using var f = new LicencesForm(); f.ShowDialog(this); }));
+        help.DropDownItems.Add(new ToolStripMenuItem("&Plugins…", null, (_, _) => ShowPlugins())); // MainForm.Plugins.cs
+        help.DropDownItems.Add(new ToolStripSeparator());
+        help.DropDownItems.Add(new ToolStripMenuItem("&About BeamRacer…", null, (_, _) => { using var f = new AboutForm(); f.ShowDialog(this); }));
         BuildKeyboardMenu(input); // MainForm.Keyboard.cs
-        _menu.Items.AddRange(new ToolStripItem[] { file, emu, NesOnly(disk), _mediaMenu, view, input, tools, BuildNetplayMenu(), NesOnly(dbg), help });
+        _menu.Items.AddRange(new ToolStripItem[] { file, emu, NesOnly(disk), _mediaMenu, view, input, tools, BuildNetplayMenu(), dbg, help });
         RefreshInputTexts();
     }
 
@@ -380,6 +390,9 @@ public sealed partial class MainForm : Form
     readonly StatusStrip _statusBar = new();
     readonly ToolStripStatusLabel _statusLabel = new() { Spring = true, TextAlign = ContentAlignment.MiddleLeft };
     readonly ToolStripStatusLabel _slotLabel = new();
+
+    /// <summary>The status line's text (selftest).</summary>
+    internal string StatusText => _statusLabel.Text ?? "";
 
     void InitStatusBar()
     {
@@ -711,7 +724,7 @@ public sealed partial class MainForm : Form
             bios.DropDownItems.Add(it);
         }
         bios.DropDownItems.Add(new ToolStripSeparator());
-        bios.DropDownItems.Add(new ToolStripMenuItem("&Set disksys.rom...", null, (_, _) => LocateBios(false)));
+        bios.DropDownItems.Add(new ToolStripMenuItem("&Set disksys.rom…", null, (_, _) => LocateBios(false)));
         disk.DropDownItems.Add(bios);
     }
 
@@ -738,8 +751,8 @@ public sealed partial class MainForm : Form
         UpdateRecLabel(); // MainForm.Video.cs
         CheckGlassesSize(); // MainForm.Vr.cs
         FeedVrDisplay();
-        if (Host.IsRewinding) _statusLabel.Text = "Rewinding...";
-        else if (_statusLabel.Text == "Rewinding...") _statusLabel.Text = "";
+        if (Host.IsRewinding) _statusLabel.Text = "Rewinding…";
+        else if (_statusLabel.Text == "Rewinding…") _statusLabel.Text = "";
     }
 
     // ------------------------------------------------------------------ debug windows

@@ -7,8 +7,9 @@ namespace NesAndroid;
 
 // The library's Systems view, as in the desktop app (LibraryForm.Systems.cs): a tile per system with games in the library folders
 // (plugin platforms included; NesCore.Library.LibrarySystems), each with its picture (NesCore.Systems.SystemIcons, no maker's
-// logos) and the number of games. A tile filters the shelf to its system. Opened by the "Systems" button at the top and by Close
-// game (ExtraSystems) when the library holds more than one system. On a TV every tile takes the focus ring; Back returns to the shelf.
+// logos) and the number of games. A tile filters the shelf to its system. It is where Close game lands (ExtraSystems) when the
+// library holds more than one system: "pick a system". The library's filter is the row of system chips (LibraryActivity.cs), so
+// there is no Systems button in the bar. On a TV every tile takes the focus ring; Back returns to the shelf.
 public partial class LibraryActivity
 {
     /// <summary>Intent extra: open on the Systems view when the library holds games of more than one system (Close game).</summary>
@@ -16,7 +17,6 @@ public partial class LibraryActivity
 
     ScrollView _systemsView = null!;
     GridLayout _systemsGrid = null!;
-    Button _systemsBtn = null!;
     bool _systemsPending;
     readonly Dictionary<ConsoleSystem, Bitmap> _systemBitmaps = new();
 
@@ -30,20 +30,25 @@ public partial class LibraryActivity
         return _systemsView;
     }
 
-    /// <summary>The tiles for the games found so far.</summary>
-    List<SystemTile> SystemTiles()
+    /// <summary>The tiles for the games found so far (the system row's chips come from the same entries: LibrarySystems.Chips).</summary>
+    /// <summary>The tiles (and chips): a system with only its BIOS in the folders gets one with 0 games, so its section is reachable.</summary>
+    List<SystemTile> SystemTiles() => LibrarySystems.WithFirmware(LibrarySystems.Tiles(SystemEntries()), LibrarySystems.FirmwareSystems(NesCore.Firmware.FirmwareIndex.Current));
+
+    /// <summary>Every library file found so far, as the system views count it: its system, and whether it is firmware.</summary>
+    List<SystemEntry> SystemEntries()
     {
-        var all = new List<ConsoleSystem>();
-        foreach (var f in _indexed.Values) foreach (var g in f.Games) all.Add(SystemOf(g));
-        foreach (var sc in _scans.Values) if (sc != null) foreach (var g in sc) if (!IsFirmware(g)) all.Add(SystemOf(g));
-        return LibrarySystems.Tiles(all);
+        var all = new List<SystemEntry>();
+        foreach (var f in _indexed.Values) foreach (var g in f.Games) all.Add(SystemEntryOf(g));
+        foreach (var sc in _scans.Values) if (sc != null) foreach (var g in sc) all.Add(SystemEntryOf(g));
+        return all;
     }
 
-    /// <summary>After the folders' games changed: the button's count, and the view opened for Close game once two systems are known.</summary>
-    void UpdateSystemsButton()
+    SystemEntry SystemEntryOf(LibEntry e) => new(SystemOf(e), IsFirmware(e));
+
+    /// <summary>After the folders' games changed: the view opened for Close game once two systems are known, or its tiles updated.</summary>
+    void UpdateSystemsView()
     {
         var tiles = SystemTiles();
-        _systemsBtn.Text = "Systems " + tiles.Count;
         if (_systemsPending && LibrarySystems.OpenSystemsAfterClose(tiles)) { _systemsPending = false; ShowSystems(); }
         else if (_systemsView.Visibility == ViewStates.Visible) BuildSystemTiles(tiles, false);
     }
@@ -52,7 +57,7 @@ public partial class LibraryActivity
     {
         BuildSystemTiles(SystemTiles(), true);
         _systemsView.Visibility = ViewStates.Visible;
-        _list.Visibility = ViewStates.Gone;
+        _shelf.Visibility = ViewStates.Gone;
         _firmwareView.Visibility = ViewStates.Gone;
         _empty.Visibility = ViewStates.Gone;
     }
@@ -62,7 +67,7 @@ public partial class LibraryActivity
     {
         if (_systemsView.Visibility != ViewStates.Visible) return false;
         _systemsView.Visibility = ViewStates.Gone;
-        _list.Visibility = ViewStates.Visible;
+        _shelf.Visibility = ViewStates.Visible;
         Rebuild();
         _list.RequestFocus();
         return true;
@@ -99,7 +104,7 @@ public partial class LibraryActivity
             count.Text = t.Games + (t.Games == 1 ? " game" : " games") + (all ? "" : FirmwareTileLine(t.System) is { Length: > 0 } fw ? "\n" + fw : "");
             tile.AddView(count, new LinearLayout.LayoutParams(-2, -2));
             var sys = t.System;
-            tile.Click += (_, _) => { _system = all ? null : sys; HideSystems(); };
+            tile.Click += (_, _) => { _system = all ? null : sys; BuildChips(); HideSystems(); };
             var lp = new GridLayout.LayoutParams { Width = cell, Height = ViewGroup.LayoutParams.WrapContent };
             lp.SetMargins((int)(6 * d), (int)(6 * d), (int)(6 * d), (int)(6 * d));
             _systemsGrid.AddView(tile, lp);
@@ -131,6 +136,10 @@ public partial class LibraryActivity
     {
         if (e is { KeyCode: Keycode.Back, Action: KeyEventActions.Up } && _systemsView.Visibility == ViewStates.Visible) { HideSystems(); return true; }
         if (e is { KeyCode: Keycode.Back, Action: KeyEventActions.Down } && _systemsView.Visibility == ViewStates.Visible) return true;
+        // a pad's Y or the Menu key on a game: its details (as a long press)
+        if (e is { KeyCode: Keycode.ButtonY or Keycode.Menu, Action: KeyEventActions.Up } && _list.HasFocus && _list.SelectedItemPosition is int pos
+            && pos >= 0 && pos < _rows.Count && _rows[pos].Entry != null) { OnLong(_rows[pos]); return true; }
+        if (e is { KeyCode: Keycode.ButtonY or Keycode.Menu, Action: KeyEventActions.Down } && _list.HasFocus) return true;
         return base.DispatchKeyEvent(e);
     }
 }

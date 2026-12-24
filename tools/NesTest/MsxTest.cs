@@ -1,4 +1,5 @@
 using MsxCore;
+using NesCore.Media;
 using NesCore.Systems;
 
 /// <summary>
@@ -23,6 +24,9 @@ static partial class MsxTest
             Boot(model, shots);
             Typing(model);
             States(model);
+            BiosRefusals(model);
+            BrotliBomb(model);
+            LargeDisks(model);
         }
         Psg();
         Mappers();
@@ -62,6 +66,30 @@ static partial class MsxTest
             Console.WriteLine("wrote " + path);
         }
         Check(File.ReadAllBytes(path).AsSpan().SequenceEqual(rom), "fixtures: msx/hello.rom is the test cartridge");
+    }
+
+    /// <summary>Sixteen 720 KB disks written all over (incompressible) in the MSX's disk drive media: the state holds them all, and a load
+    /// into a new machine brings each back as saved. The console's own part of a state is about 8 MB, so this passes only when the disks
+    /// count toward the state's limit.</summary>
+    static void LargeDisks(MsxModel model)
+    {
+        string n = model == MsxModel.Msx1 ? "MSX1" : "MSX2";
+        const int count = 16, size = 720 * 1024;
+        var imgs = RandomDisks.Empty(count, size, ".dsk");
+        var src = new Msx(model, MsxRegion.Europe, false) { SampleRate = 44100 };
+        src.Load("test.rom", TestCartridge(), new MediaSet(imgs));
+        RandomDisks.Fill(new Random(count + size), imgs);
+        byte[] file;
+        try { file = src.SaveState(); }
+        catch (Exception e) { Check(false, $"{n}: {count} disks of 720 KB written all over are saved ({e.GetType().Name}: {e.Message})"); return; }
+        var dsts = RandomDisks.Empty(count, size, ".dsk");
+        var dst = new Msx(model, MsxRegion.Europe, false) { SampleRate = 44100 };
+        dst.Load("test.rom", TestCartridge(), new MediaSet(dsts));
+        string got;
+        try { dst.LoadState(file); got = "loaded"; }
+        catch (Exception e) { got = e.GetType().Name + ": " + e.Message; }
+        Check(got == "loaded" && RandomDisks.Same(dsts, imgs),
+            $"{n}: {count} disks of 720 KB written all over load back as saved ({file.Length >> 20} MB compressed, {got})");
     }
 
     /// <summary>A 16 KB cartridge at 4000h: SCREEN 1 (INIT32), "HELLO MSX" through CHPUT, then a loop that stores GTSTCK(0) at
@@ -234,6 +262,50 @@ static partial class MsxTest
         Frames(m, 3, _ => pad);
         Check(m.Peek(0xC000) == 3, $"{N(model)}: GTSTCK reads pad 1's right as direction 3 ({m.Peek(0xC000)})");
         Check(m.Peek(0xC001) == 0xFF, $"{N(model)}: GTTRIG(0) reads the space bar ({m.Peek(0xC001):X2})");
+    }
+
+    /// <summary>A refused state that names the other firmware leaves the firmware in use alone (the switch is made only after the
+    /// load has gone through): the machine on its originals stays on them, and a good state from the built-in firmware switches.</summary>
+    static void BiosRefusals(MsxModel model)
+    {
+        var fromBuiltIn = Machine(model);
+        Frames(fromBuiltIn, 20);
+        byte[] good = fromBuiltIn.SaveState();
+        var on = new Msx(model, MsxRegion.Europe, false) { SampleRate = 44100, FirmwareChoice = MsxFirmwareChoice.Original };
+        on.SetOriginals(new MsxRoms(Enumerable.Repeat((byte)0xEA, 0x8000).ToArray(), null, null)); // a stand-in: never the real ROM
+        on.Load("test.rom", TestCartridge());
+        Frames(on, 20);
+        uint? want = on.BiosId;
+        string got;
+        try { on.LoadState(good[..^16]); got = "loaded"; } // cut short in its body: refused after the switch would have been made
+        catch (InvalidDataException) { got = "refused"; }
+        catch (Exception e) { got = "threw " + e.GetType().Name; }
+        Check(got == "refused" && on.BiosId == want && want != BiosIds.BuiltIn,
+            $"{N(model)}: a refused state naming the built-in firmware leaves the originals in use ({got}, BiosId {on.BiosId:X8} before {want:X8})");
+        try { on.LoadState(good); Check(on.BiosId == BiosIds.BuiltIn, $"{N(model)}: a good state from the built-in firmware loads and switches to it"); }
+        catch (Exception e) { Check(false, $"{N(model)}: a good state from the built-in firmware loads ({e.GetType().Name}: {e.Message})"); }
+    }
+
+    /// <summary>A state whose Brotli body inflates to 64 MB is refused with a bounded allocation (the body is read up to the cap).</summary>
+    static void BrotliBomb(MsxModel model)
+    {
+        var m = Machine(model);
+        byte[] file = m.SaveState();
+        using var bomb = new MemoryStream();
+        bomb.Write(file, 0, 24);
+        using (var z = new System.IO.Compression.BrotliStream(bomb, System.IO.Compression.CompressionLevel.Fastest, true))
+        {
+            var zeros = new byte[1 << 20];
+            for (int i = 0; i < 64; i++) z.Write(zeros);
+        }
+        byte[] evil = bomb.ToArray();
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        string got;
+        try { m.LoadState(evil); got = "loaded"; }
+        catch (InvalidDataException) { got = "refused"; }
+        catch (Exception e) { got = "threw " + e.GetType().Name; }
+        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        Check(got == "refused" && allocated < 64L << 20, $"{N(model)}: a 64 MB Brotli bomb in a {evil.Length >> 10} KB state is refused ({got}, {allocated >> 20} MB allocated)");
     }
 
     static void States(MsxModel model)

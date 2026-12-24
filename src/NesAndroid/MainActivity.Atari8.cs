@@ -23,7 +23,7 @@ public partial class MainActivity
 
     void BuildAtari8Rows()
     {
-        SectionFor("Atari 400 / 800 / XL / XE", NesCore.Systems.SystemScope.Atari8);
+        Section(MenuScope.Atari8);
         Choice("Model", new[] { "400 / 800", "800XL", "130XE" }, () => (int)_host.A8ModelSetting,
             i => { Store.Edit()!.PutInt(PrefA8Model, i)!.Apply(); A8Changed(); }, () => !_host.NetplayActive);
         Choice("Video standard", new[] { "Auto", "NTSC (60 Hz)", "PAL (50 Hz)" },
@@ -35,6 +35,7 @@ public partial class MainActivity
         _panelRefresh.Add(() => b.Text = "Import Atari OS / BASIC ROMs (zip or file)" + (File.Exists(A8RomPath) ? " (set)" : "") + "…");
         Row(b);
         Caption(() => "Auto: your imported OS and BASIC when there, else the ones the library found, else BeamRacer's own OS, which boots disks, tapes, programs and cartridges (no BASIC). Changes restart a running game.");
+        EnhancementRows(NesCore.Systems.EnhancementFamily.Atari8); // MainActivity.Enhancements.cs
     }
 
     void A8Changed()

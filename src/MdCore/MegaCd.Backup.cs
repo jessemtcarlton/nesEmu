@@ -59,6 +59,48 @@ public sealed partial class MegaCd
         BramSignature.CopyTo(_bram, (BramBlocks - 1) * BramBlock);
     }
 
+    // ---------------------------------------------------------------- Sega's layout (an original BIOS)
+
+    /// <summary>The last 64 bytes of an empty internal backup RAM in Sega's layout, as Sega's BIOS (US 1.10) wrote them when its own
+    /// control panel formatted the RAM (OPTION, FORMAT, YES; run as a black box, docs/cleanroom/SEGACD.md): a format writes
+    /// nothing else. Its BRMINIT reads the last 16 bytes ("RAM_CARTRIDGE___") to tell a formatted RAM.</summary>
+    static readonly byte[] SegaBramEmpty =
+    [
+        0x5F, 0x5F, 0x5F, 0x5F, 0x5F, 0x5F, 0x5F, 0x5F, 0x5F, 0x5F, 0x5F, 0x00, 0x00, 0x00, 0x00, 0x40,
+        0x00, 0x7D, 0x00, 0x7D, 0x00, 0x7D, 0x00, 0x7D, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        .. "SEGA_CD_ROM"u8, 0x00, 0x01, 0x00, 0x00, 0x00,
+        .. "RAM_CARTRIDGE___"u8,
+    ];
+
+    /// <summary>Whether the sub CPU has looked at the backup RAM since power-on (<see cref="PrepareBram"/> done).</summary>
+    bool _bramPrepared;
+
+    /// <summary>The internal backup RAM holds nothing (all zero): a new save.</summary>
+    bool BramBlank() => !_bram.AsSpan().ContainsAnyExcept((byte)0);
+
+    /// <summary>The RAM holds nothing but Sega's empty layout (the last 64 bytes as <see cref="SegaBramEmpty"/>, zeros before
+    /// them): what a format writes and nothing else.</summary>
+    bool BramSegaEmpty()
+    {
+        int tail = _bram.Length - SegaBramEmpty.Length;
+        return _bram.AsSpan(0, tail).IndexOfAnyExcept((byte)0) < 0 && _bram.AsSpan(tail).SequenceEqual(SegaBramEmpty);
+    }
+
+    /// <summary>The RAM is in BeamRacer's layout with no file in it (a format, or the files deleted).</summary>
+    bool BramFormattedEmpty() => BramFormatted() && BramFiles() == 0;
+
+    /// <summary>With an original BIOS, a RAM with no file in it (all zero, or BeamRacer's layout with no file) gets Sega's empty
+    /// layout when the sub CPU first reads it, as a console's RAM is formatted once (games otherwise stop on "backup RAM not
+    /// formatted" and some cannot reach the BIOS's control panel). A RAM holding a file is left as it is. Done at the first
+    /// read, not at power-on, so a save loaded after power-on is seen first.</summary>
+    void PrepareBram()
+    {
+        _bramPrepared = true;
+        if (_bios.Hle || !(BramBlank() || BramFormattedEmpty())) return;
+        Array.Clear(_bram);
+        SegaBramEmpty.CopyTo(_bram, _bram.Length - SegaBramEmpty.Length);
+    }
+
     int EntryAt(int i) => BramDirFirst * BramBlock + i * 16;
     bool EntryUsed(int i) => _bram[EntryAt(i)] != 0;
     int EntryStart(int i) => _bram[EntryAt(i) + 12] << 8 | _bram[EntryAt(i) + 13];
@@ -132,6 +174,14 @@ public sealed partial class MegaCd
         int fn = (int)(D(0) & 0xFFFF);
         uint a0 = Sub.A[0], a1 = Sub.A[1];
         Carry(false);
+        // in Sega's layout (an original BIOS's RAM, with its saves) a file call finds nothing and writes nothing
+        if (fn is 2 or 3 or 4 or 5 or 7 or 8 && !BramFormatted())
+        {
+            // BRMVERIFY reports no file as d0 0, as it does below for a name it cannot find
+            if (fn == 8) SetDw(0, 0);
+            Carry(true);
+            return;
+        }
         void Display()
         {
             var s = "BEAMRACERRAM"u8;
@@ -205,7 +255,10 @@ public sealed partial class MegaCd
                     Array.Clear(_bram, EntryAt(i), 16);
                     break;
                 }
-            case 6: BramFormat(); break; // BRMFORMAT
+            case 6: // BRMFORMAT: a RAM in Sega's layout with anything in it holds an original BIOS's saves; this format would erase them
+                if (!BramFormatted() && !(BramBlank() || BramSegaEmpty())) { Carry(true); break; }
+                BramFormat();
+                break;
             case 7: // BRMDIR
                 {
                     var template = ReadName(a0);
@@ -249,4 +302,26 @@ public sealed partial class MegaCd
             if (EntryUsed(i)) list.Add(Encoding.ASCII.GetString(_bram, EntryAt(i), 11).TrimEnd('\0', ' '));
         return list;
     }
+
+    /// <summary>The layouts a save's internal backup RAM can be in (<see cref="LayoutOf"/>).</summary>
+    public enum BramLayout { Blank, BeamRacer, Sega, Other }
+
+    /// <summary>The layout of a save file's internal 8 KB: all zero, BeamRacer's (its signature in block 127), Sega's (the last 16
+    /// bytes "RAM_CARTRIDGE___", the string BRMINIT looks for), or neither. The host compares the layout of a save it read with
+    /// the one it is about to write (<see cref="NesCore.Sync.SaveLayoutGuard"/>).</summary>
+    public static BramLayout LayoutOf(ReadOnlySpan<byte> save)
+    {
+        const int size = BramBlocks * BramBlock;
+        if (save.Length < size) return BramLayout.Other;
+        var bram = save[..size];
+        if (!bram.ContainsAnyExcept((byte)0)) return BramLayout.Blank;
+        if (bram.Slice((BramBlocks - 1) * BramBlock, BramSignature.Length).SequenceEqual(BramSignature)) return BramLayout.BeamRacer;
+        if (bram[^16..].SequenceEqual("RAM_CARTRIDGE___"u8)) return BramLayout.Sega;
+        return BramLayout.Other;
+    }
+
+    /// <summary>The guard for a Sega CD save file hosts write: its backups are named for the layouts (<c>.sega.bak</c>,
+    /// <c>.beamracer.bak</c>), one per layout.</summary>
+    public static NesCore.Sync.SaveLayoutGuard NewLayoutGuard() =>
+        new(l => ((BramLayout)l).ToString().ToLowerInvariant(), save => (int)LayoutOf(save));
 }

@@ -316,6 +316,9 @@ Not emulated:
 
 ## Improvements on the original hardware
 
+- **Optional enhancements** ([manual](../manual/enhancements.md)), off by default: "Remove sprite limit" ignores the line's
+  sprite cycle budget (`GbaPpu.Render.cs`); "Overclock CPU" gives the ARM7 extra time after the last visible line
+  (`Gba.Enhance.cs`); "Colour correction" (`LcdColours.Gba`, BeamRacer's own model, unverified against measurements).
 - **No BIOS needed, and faster boot.** The built-in clean-room BIOS skips the logo intro and starts the game at once
   (`Gba.Bios.cs` `Boot`). The user's original BIOS can be used optionally (`GbaBiosFile`).
 - **Automatic save type.** The save type comes from the library ID string. Without one, it is detected from the first access, or

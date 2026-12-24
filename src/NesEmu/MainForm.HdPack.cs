@@ -18,7 +18,7 @@ public sealed partial class MainForm
             _statusLabel.Text = Host.HdPackStatus ?? "";
             _display.Invalidate();
         };
-        var load = new ToolStripMenuItem("&Load HD pack for this game...", null, (_, _) => ChooseHdPack());
+        var load = new ToolStripMenuItem("&Load HD pack for this game…", null, (_, _) => ChooseHdPack());
         var forget = new ToolStripMenuItem("&Forget chosen pack (use the HdPacks folder)", null, (_, _) =>
         {
             if (Host.RomPath == null) return;
@@ -34,7 +34,7 @@ public sealed partial class MainForm
             {
                 var dir = Path.Combine(Settings.DataDir, "HdPacks");
                 Directory.CreateDirectory(dir);
-                System.Diagnostics.Process.Start("explorer.exe", dir);
+                ShellOpen.Folder(dir);
             }
             catch { }
         });

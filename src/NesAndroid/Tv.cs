@@ -19,8 +19,11 @@ public static class Tv
     public static bool Is(Context c)
     {
         if (_is is { } v) return v;
+        // the UI mode type from the configuration, not UiModeManager: on some Android versions UiModeManager.CurrentModeType asks the
+        // context for its display id, and an activity's context passed to AttachBaseContext has none yet (it threw at startup)
         int mode = 0;
-        if (c.GetSystemService(Context.UiModeService) is UiModeManager ui) mode = (int)ui.CurrentModeType;
+        try { mode = (int)(c.Resources?.Configuration?.UiMode ?? 0) & (int)Android.Content.Res.UiMode.TypeMask; }
+        catch (Java.Lang.Exception) { }
         bool leanback = c.PackageManager?.HasSystemFeature(PackageManager.FeatureLeanback) == true;
         _is = TvMode.IsTv(mode, leanback);
         return _is.Value;
@@ -75,7 +78,7 @@ public static class Tv
         }
         string what = i.Action switch
         {
-            Intent.ActionOpenDocumentTree => "This device has no folder picker. Games still open one at a time with \"Open file…\" or from a file manager (\"Open with\" BeamRacer).",
+            Intent.ActionOpenDocumentTree => "This device has no folder picker. Games still open one at a time with \"Open ROM…\" or from a file manager (\"Open with\" BeamRacer).",
             Intent.ActionCreateDocument => "This device has no file picker to save with. Install a file manager app, then try again.",
             _ => "This device has no file picker. Install a file manager app, then try again.",
         };

@@ -16,7 +16,9 @@ static class PromptDialog
         for (int i = 0; i < fields.Length; i++)
         {
             f.Controls.Add(new Label { Text = fields[i].Label, Left = 10, Top = 18 + i * 30, Width = 130, AutoEllipsis = true });
-            boxes[i] = new TextBox { Left = 145, Top = 14 + i * 30, Width = 285, Text = fields[i].Value, Font = new Font("Consolas", 9.5f) };
+            boxes[i] = new TextBox { Left = 145, Top = 14 + i * 30, Width = 285, Text = fields[i].Value };
+            // codes and addresses in the monospaced font; a name in the UI font like every other text box
+            if (!fields[i].Label.Contains("name", StringComparison.OrdinalIgnoreCase)) boxes[i].Font = new Font("Consolas", 9.5f);
             f.Controls.Add(boxes[i]);
         }
         var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, Left = 270, Top = 16 + fields.Length * 30 + 6, Width = 75 };

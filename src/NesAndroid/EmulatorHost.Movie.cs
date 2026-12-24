@@ -168,7 +168,7 @@ static class NetplayStarter
         try
         {
             var (host, p) = NetplayAddress.Parse(address);
-            status($"Connecting to {host}:{p}...");
+            status($"Connecting to {host}:{p}…");
             var ep = await Task.Run(() => NetplayAddress.Resolve(host, p), ct);
             t = new UdpTransport(0, ep.AddressFamily);
             var tr = t;

@@ -185,6 +185,7 @@ public sealed unsafe class RetroCore : IDisposable
             Frontend.Log(3, $"{fileName}: {e.Message}");
             return false;
         }
+        CoreFactory.ApplyEnhancements(core, fam.Id, Option);
         try { Current = new RetroCore(core); }
         catch { (core as IDisposable)?.Dispose(); throw; }
         Current.Describe();

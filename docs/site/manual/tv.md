@@ -32,14 +32,14 @@ launcher feature as optional, so the same APK still installs on phones and table
 
 ## Getting games onto the TV
 
-Games are opened the same way as on a phone: **Open ROM...** or a folder in the [library](library.md) (**+ Add
-folder...**). Both use Android's file picker, and most Google TV and Android TV devices come without it (the Google TV
+Games are opened the same way as on a phone: **Open ROM…** or a folder in the [library](library.md) (**+ Add
+folder…**). Both use Android's file picker, and most Google TV and Android TV devices come without it (the Google TV
 emulator image has none, and only a stub that says "You don't have an app that can do this"). BeamRacer checks first:
 
-- **Open ROM...** (and the other "open a file" buttons: patches, BIOS files, palettes, Lua scripts, ...) falls back to a
+- **Open ROM…** (and the other "open a file" buttons: patches, BIOS files, palettes, Lua scripts, ...) falls back to a
   file manager app that offers files to other apps, when one is installed. With none, it says "This device has no file
   picker. Install a file manager app, then try again."
-- **+ Add folder...** needs the folder picker, which has no stand-in: without it the library says so, and games open one
+- **+ Add folder…** needs the folder picker, which has no stand-in: without it the library says so, and games open one
   at a time.
 - **Open with**: in a file manager on the TV, open a game file (`.nes`, `.zip`, `.gb`, ...) and choose BeamRacer (it is
   offered for files the file manager calls a ROM, a zip or plain binary data; which ones depends on the file manager). The
@@ -55,19 +55,21 @@ grant lasting access (unverified per file manager); opening it again from the fi
 | Remote key | With a game running | In menus and screens |
 |---|---|---|
 | D-pad | Player 1's d-pad (see **TV remote** below) | moves the focus |
-| OK (centre) | Player 1's A | presses the focused control; held: the long-press action (library: favourite / remove / patch) |
+| OK (centre) | Player 1's A | presses the focused control; held: the long-press action (library: the game's details, with Play in Cardboard, favourite and patch) |
 | Play / Pause | Player 1's Start | - |
 | Back | opens the in-game menu ("Pit stop") | closes the menu, the dialog or the screen |
 | Back, held for 0.7 seconds or longer | asks "Quit BeamRacer?" (**Keep playing** is focused) | - |
 | Menu (on remotes that have it) | opens the menu | closes the menu |
 
 - The menu's Game section has **Close game** (back to the library, on its Systems view when the folders hold more than
-  one system) and, on a TV, **Quit BeamRacer...** below it. Both save the game as "On close" first when **Save a state
+  one system) and, on a TV, **Quit BeamRacer…** below it. Both save the game as "On close" first when **Save a state
   when the game closes** is on ([Auto states](saves-and-states.md#auto-states)); the quit question then says so.
 - When a game with an "On close" state opens and **Resume when a game opens** is Ask, "Resume where you left off?" asks
   with **Resume** focused: OK resumes, Back or **Start over** runs the game from power on.
 - The library's **Systems** view is a grid of tiles the remote moves through; OK chooses, Back returns to the shelf.
-- With no game loaded the app starts in the library, with the focus on the first game (or on **Open file...** when the
+- The library's **A–Z picker** sits right of the shelf: Right reaches it, Up / Down move the letter (the shelf jumps along),
+  Left returns to the shelf. In the menu panel, each section's band takes the focus too: OK folds or opens the section.
+- With no game loaded the app starts in the library, with the focus on the first game (or on **Open ROM…** when the
   shelf is empty). Back from there shows the game screen with the focus on **Open ROM**; Back again leaves the app.
 - While NES music (an NSF file) plays, the D-pad moves through the player's buttons and track list; on the position bar,
   left / right seek 5 seconds.
@@ -86,7 +88,7 @@ picks it up as player 1 when you press a button (see [Controls](controls.md#andr
 
 ## Settings for TVs
 
-In ☰ > Input > **Controllers / remap...** > **Players**:
+In ☰ > Input > **Controllers / remap…** > **Players**:
 
 - **On-screen controls**: on a TV the default is **Never show**. Choose **Hide when a controller is used** or **Always
   show** to bring them back (for a TV with a touch screen).
@@ -98,7 +100,7 @@ In ☰ > Input > **Controllers / remap...** > **Players**:
 - The app runs in landscape only on a TV.
 - Menus, settings screens and the overlays (the menu panel, FPS, messages, the NSF player) keep a margin of 48 by 27 dp from
   the screen's edges, clear of TV overscan. The game picture itself is not shrunk: it fills the screen as set in
-  **Display...** (aspect, scaling, frames).
+  **Display…** (aspect, scaling, frames).
 - Text in the app's own screens is 15% larger than on a phone, for reading from the sofa.
 
 ## Not on TVs

@@ -54,6 +54,9 @@ public sealed class Settings
     public bool StereoAudio { get; set; } = true;
     /// <summary>"Run 50 Hz games at 60 Hz": PAL / Dendy consoles paced at the NTSC rate (NesCore.Pacing.HostRate). Off by default.</summary>
     public bool Pal60 { get; set; }
+    /// <summary>Enhancements per system family (NesCore.Systems.EnhancementSet.Key -> Enhancements.ToText: "sprites oc=50 colour").
+    /// Missing families are off (the real console).</summary>
+    public Dictionary<string, string> Enhancements { get; set; } = new();
     /// <summary>Frameskip 0-9, -1 = auto.</summary>
     public int FrameSkip { get; set; }
     /// <summary>Run-ahead frames 0-4 (input-lag reduction). Default 1: nearly every NES game polls input at least one frame

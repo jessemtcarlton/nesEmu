@@ -8,7 +8,7 @@ namespace NesEmu;
 /// </summary>
 public sealed class CheatDbForm : Form
 {
-    readonly TextBox _search = new() { Dock = DockStyle.Top, PlaceholderText = "Search all games..." };
+    readonly TextBox _search = new() { Dock = DockStyle.Top, PlaceholderText = "Search all games…" };
     readonly ListBox _games = new() { Dock = DockStyle.Fill, IntegralHeight = false, HorizontalScrollbar = true };
     readonly ListView _cheats = new() { View = View.Details, CheckBoxes = true, FullRowSelect = true, Dock = DockStyle.Fill, HideSelection = false };
     readonly Label _status = new() { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true };
@@ -28,7 +28,6 @@ public sealed class CheatDbForm : Form
 
         _cheats.Columns.Add("Cheat", 380);
         _cheats.Columns.Add("Code", 200);
-        DpiUi.ScaleColumns(_cheats);
 
         var left = new Panel { Dock = DockStyle.Left, Width = 280, Padding = new Padding(6, 6, 3, 6) };
         left.Controls.Add(_games);
@@ -37,9 +36,9 @@ public sealed class CheatDbForm : Form
         var right = new Panel { Dock = DockStyle.Fill, Padding = new Padding(3, 6, 6, 6) };
         right.Controls.Add(_cheats);
 
-        var add = new Button { Text = "Add checked", AutoSize = true, DialogResult = DialogResult.OK };
-        var all = new Button { Text = "Check all", AutoSize = true };
-        var none = new Button { Text = "Check none", AutoSize = true };
+        var add = new Button { Text = "Add ticked", AutoSize = true, DialogResult = DialogResult.OK };
+        var all = new Button { Text = "Tick all", AutoSize = true };
+        var none = new Button { Text = "Untick all", AutoSize = true };
         var close = new Button { Text = "Cancel", AutoSize = true, DialogResult = DialogResult.Cancel };
         all.Click += (_, _) => SetAll(true);
         none.Click += (_, _) => SetAll(false);

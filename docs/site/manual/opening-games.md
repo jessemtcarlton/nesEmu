@@ -6,9 +6,9 @@
 
 Desktop:
 
-- **File > Open ROM...** (Ctrl+O). The dialog's first filter, "Games", lists every type below; the others list one
+- **File > Open ROM…** (Ctrl+O). The dialog's first filter, "Games", lists every type below; the others list one
   system each, then "NSF music" and "All files".
-- **File > Library...** (Ctrl+Shift+O): see [The library](library.md).
+- **File > Library…** (Ctrl+Shift+O): see [The library](library.md).
 - **File > Recent ROMs**: the last games you opened, numbered 1 to 9 for the keyboard. A game whose file is gone is
   shown with " (missing)" and greyed out. **Clear list** at the bottom empties the list. A patched game is listed under
   its own name, with the patch in its tooltip.
@@ -17,9 +17,9 @@ Desktop:
 
 Android:
 
-- ☰ > **Game** > **Open ROM...**, or the **Open ROM** button shown while no game is loaded. Files are picked with the
+- ☰ > **Game** > **Open ROM…**, or the **Open ROM** button shown while no game is loaded. Files are picked with the
   Android file picker.
-- ☰ > **Game** > **Library...**: folders you added, recently played games and patched games. See [The library](library.md).
+- ☰ > **Game** > **Library…**: folders you added, recently played games and patched games. See [The library](library.md).
 - The last game is opened again when the app starts.
 
 ## File types per system
@@ -84,6 +84,23 @@ A `.zip` opens like the file inside it:
 - The library lists a zip under the system of the first game inside it. Zips holding nothing BeamRacer runs (another
   system's game, a zip of zips, a damaged zip) are not listed.
 
+## Playlists (.m3u) and disk sets
+
+Desktop: an `.m3u` file lists a game's disks, tapes or CDs in play order, one per line (lines starting with `#` are
+comments). Open the list; its disks go into the Media menu.
+
+- **A line is a file name in the list's own folder**, or a relative path inside that folder (`Disk 1.d64`, or
+  `disks\Disk 2.d64`). **Absolute paths (`C:\Games\Disk 1.d64`) no longer work**: a list written with them stops opening
+  with a message that names the line. Move the disks next to the list and write their names.
+- Also refused: a `..` part, a network path, a folder, a link or a junction on the way to the file, and a file of another
+  kind than the game's (a disk in a tape list). A refused line refuses the whole list; the message names it.
+- A CD (`.cue`, `.chd`, `.iso`) in a list is read where it is, so its size does not matter.
+- A zip of disks gives at most 16 disks, and their images hold at most 256 MB together. The rest are not read, and the
+  message says how many were read ("Only the first 16 of the 40 images in ... were read").
+- Disk changes are kept next to the saves, per game, as `<game>.<image CRC>.ovl`. A damaged one is not loaded: it is renamed
+  `<game>.<image CRC>.ovl.bad` (then `.2.bad`, `.3.bad`, ...), the game starts from the original disk, and the message says
+  where the file was kept. The next save writes a new `.ovl` and leaves the kept file alone, so earlier changes stay on disk.
+
 ## Patches
 
 BeamRacer applies IPS, UPS and BPS patches (translations, fixes, hacks). There are three ways a patch is applied:
@@ -93,9 +110,9 @@ BeamRacer applies IPS, UPS and BPS patches (translations, fixes, hacks). There a
    unpatched and the status bar says "Patch not applied: ...". An automatic patch is part of the ROM: it does not make a
    separate "patched game". On Android, ROMs are opened through the system picker, which gives the app no path to look
    next to (unverified whether same-name patches are found there; a patch inside a zip is).
-2. **Chosen explicitly** (desktop): **File > Patch > Open ROM with patch...** (no game running: choose the ROM, then the
-   patch) or **File > Patch > Apply patch...** (restarts the running game with the patch). On Android: ☰ > **Game** >
-   **Apply patch...**, and in the library a long-press on a game offers **Apply patch...**.
+2. **Chosen explicitly** (desktop): **File > Patch > Open ROM with patch…** (no game running: choose the ROM, then the
+   patch) or **File > Patch > Apply patch…** (restarts the running game with the patch). On Android: ☰ > **Game** >
+   **Apply patch…**, and in the library a long-press on a game offers **Apply patch…**.
 3. **By drag and drop** (desktop): drop a ROM and a patch together to open the ROM patched; drop a patch alone to apply it
    to the running game (with no game running, BeamRacer asks for the ROM).
 

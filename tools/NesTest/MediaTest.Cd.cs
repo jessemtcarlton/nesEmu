@@ -38,6 +38,7 @@ static class MediaCdTest
             Refusals(dir);
             Helpers();
             _fail += MediaChdTest.Run(dir);
+            _fail += MediaHostileTest.Run(dir);
         }
         finally { try { Directory.Delete(dir, true); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
         return _fail;

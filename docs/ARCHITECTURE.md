@@ -34,11 +34,14 @@ One theme source serves both apps: `src/NesCore/Branding/Theme.cs` holds the pal
 Cyan for anything interactive, the Magenta-Orange-Amber-Hot beam gradient for decoration, Amber for warnings, Green for
 success), the shape constants (cut corners, slant) and the font file names; the fonts and their OFL licences are in
 `src/NesCore/Branding/Fonts`. **Red is reserved for the slowdown mark** and is not used for anything else.
+`src/NesCore/Branding/ControlTokens.cs` holds the one look of every standard control in both apps: heights (a one-line
+control is a text box's height on the desktop, 48 dp touch targets on Android), gaps, border and focus ring, and the colour
+of each state (rest, hover, pressed, on, disabled, focus); `frontendtest` checks every state against WCAG AA.
 
 | Platform | Where the theme is applied |
 |---|---|
-| Desktop | `src/NesEmu/Theme.cs` maps the palette to WinForms (fonts embedded and loaded with `PrivateFontCollection`, dark title bar, a per-control-type `Theme.Apply(form)` walk called before `AutoScale96`); `BeamToolStripRenderer.cs` draws every menu, drop-down and the status bar (set once as `ToolStripManager.Renderer`). Hex views and the piano roll stay light on purpose. |
-| Android | `src/NesAndroid/UiUtil.cs` (colours, fonts from assets, cut-corner `CutDrawable`, chips, the gradient primary button, switches, dialogs, `BeamLine`, `PanelRim`); `Resources/values/styles.xml` gives every activity the dark `BeamRacer` theme; the slide-out "Pit stop" menu is `MainActivity.Menu.cs`, the gamepad `TouchControlsView.cs`. |
+| Desktop | `src/NesEmu/Theme.cs` maps the palette to WinForms (fonts embedded and loaded with `PrivateFontCollection`, dark title bar, a per-control-type `Theme.Apply(form)` walk called before `AutoScale96`); `Theme.Controls.cs` applies the control tokens (drop-downs, text box outlines, up-downs, sliders, check boxes and radio buttons drawn in the theme; tabs repainted whole) and `AlignRows`, which centres every label on the control beside it when a form loads; the selftest's `Theme.Audit` fails on any standard control the walk missed or left without the theme's drawing, a drop-down not as high as a text box, or a label off the centre of its control. `BeamToolStripRenderer.cs` draws every menu, drop-down and the status bar (set once as `ToolStripManager.Renderer`). Hex views and the piano roll stay light on purpose. |
+| Android | `src/NesAndroid/UiUtil.cs` (colours, fonts from assets, cut-corner `CutDrawable`, chips, the gradient primary button, switches, dialogs, `BeamLine`, `PanelRim`; the control tokens through `Btn` / `StyleBtn`, `FilterChip`, `StyleInput`, `StyleSeek`, `StyleCheck`, `StyleSpinner` and `RowParams`, at least 48 dp each); `Resources/values/styles.xml` gives every activity the dark `BeamRacer` theme; the slide-out "Pit stop" menu is `MainActivity.Menu.cs`, the gamepad `TouchControlsView.cs`. |
 | Art | `tools/branding/make_brand.py` copies the same hex values and draws the icons, launcher layers and store art. |
 
 ## Layers inside NesCore
@@ -164,6 +167,11 @@ crop horizontally by `HdW / 256`, vertically by the HD scale; 480 lines for doub
 take the same path: their pictures (up to 420 dots wide with the full border) are cropped to at most 240 lines by the machine and
 narrowed into the front buffer like the Mega Drive's. The GBA is
 shown 240x160 with square pixels (3:2) in the wide handheld frame by default (a 4:3 television's glass would letterbox it).
+
+**Debug viewers.** Sprites, tiles, background layers, palettes and sound channels reach a console through the optional
+interfaces in `NesCore.Inspect` (`ISpriteInspector`, `ITileInspector`, `ILayerInspector`, `IPaletteInspector`, `ISoundInspector`;
+memory regions are the `Memory` list above). They are read-only, leave the state alone and cost nothing while no viewer is open.
+The NES, Game Boy and Game Boy Color implement them; the Super NES does not yet. The rules and the status per system are in docs/DEBUG.md.
 
 **Input per console.** The NES, Game Boy and GBA share the D-pad, A, B, Select and Start bindings; the Super NES adds X, Y, L and
 R (desktop `NesButton.SnesA..R`, Android `GameAction.SnesA..R`) and the GBA uses L and R. Defaults: keyboard A / B / X / Y / L / R on X / Z / S / A / Q / W
@@ -351,8 +359,13 @@ in `NesCore/Systems/SystemScope.cs` (`SystemScope.MegaDrive` = Mega Drive, 32X a
   `ApplySystemScope()` runs on every system change (`UpdateSystemUi`). The selftest checks in every system pass that no other
   system's item is visible or enabled and none of its own is hidden (`Program.CloseGame.cs`, `SystemMenusScoped`): a new system's
   pass gets the check by calling `SystemMenusScoped(form, host, out var why)`.
-- Android (`MainActivity.Menu.cs`): start the system's section with `SectionFor("MSX", SystemScope.X)` instead of `Section(...)`;
-  its rows are left out while another system's game runs. `ShowsFor(...)` answers the same question for a single row.
+- Android (`MainActivity.Menu.cs`): every section of the in-game menu is declared in `src/NesAndroid/MenuScope.cs` with the
+  systems it is for (`MenuScope.Msx = S("MSX / MSX2", SystemScope.Msx)`), and is started with `Section(MenuScope.Msx)`: its
+  band and rows are left out while another system's game runs. A system's rows inside a shared section are declared there too
+  (`MenuScope.NesPicture`) and guarded with `if (Shows(MenuScope.NesPicture))`. androidinputtest compiles MenuScope.cs and
+  checks that no section or row names another system than the ones it shows for and that no `Section("...")` is typed in
+  place; `NesTest menuaudit <logcat dump>` checks what the app really showed (the `menu_dump` test hook,
+  [Android menu](site/manual/menus-android.md#checking-the-menu)).
 
 ### Close game and auto states
 

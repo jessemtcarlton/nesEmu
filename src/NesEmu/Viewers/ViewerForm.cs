@@ -16,6 +16,8 @@ public abstract class ViewerForm : Form
 {
     protected readonly EmulatorHost Host;
     protected Nes Nes => Host.Nes;
+    /// <summary>The running core, for the viewers that work on any system (the interfaces in NesCore.Inspect).</summary>
+    protected NesCore.Systems.IConsoleCore Core => Host.Core;
     readonly System.Windows.Forms.Timer _timer = new();
 
     // ---- shared frame-driven scheduler (UI thread state, except the two flags) ----
@@ -24,9 +26,12 @@ public abstract class ViewerForm : Form
     static bool _idleHooked;
     static readonly bool Trace = Environment.GetEnvironmentVariable("NES_TRACE_VIEW") == "1";
 
+    readonly NesCore.Systems.ConsoleSystem _system;
+
     protected ViewerForm(EmulatorHost host, string title)
     {
         Host = host;
+        _system = host.RunningSystem;
         Text = title;
         Font = new Font("Segoe UI", 9f);
         StartPosition = FormStartPosition.Manual;
@@ -72,14 +77,21 @@ public abstract class ViewerForm : Form
     {
         _lastRefresh = Environment.TickCount64;
         if (IsDisposed || !Visible && !Created) return;
+        // a viewer belongs to the system it opened on: another system's core would make its reads meaningless (checked first,
+        // so a minimized viewer on a closed system is closed too)
+        if (Host.RunningSystem != _system) { Close(); return; }
         if (WindowState == FormWindowState.Minimized) return;
         long t0 = Trace ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
-        try { RefreshView(); }
-        catch (Exception) { /* racy reads of live emulator state may fail transiently */ }
+        // every core read of a viewer runs under EmuLock, so the emulation thread never changes a size or a buffer between two reads
+        try { lock (Host.EmuLock) RefreshView(); }
+        catch (Exception) { RefreshFailures++; /* racy reads of live emulator state may fail transiently; the selftest counts them */ }
         if (Trace) { Update(); Console.Error.WriteLine("T " + GetType().Name + " " + System.Diagnostics.Stopwatch.GetElapsedTime(t0).TotalMilliseconds.ToString("0.00", CultureInfo.InvariantCulture) + " " + Environment.TickCount64); }
     }
 
     protected abstract void RefreshView();
+
+    /// <summary>Refreshes that threw (a racy read of live state can; the selftest expects none while the viewer is open).</summary>
+    public int RefreshFailures { get; private set; }
 
     long _lastRefresh;
 

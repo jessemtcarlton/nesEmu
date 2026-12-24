@@ -53,7 +53,7 @@ Domain names are not case sensitive.
 | `memory.getmemorydomainlist()` -> table | The domain names, indexed from 0. |
 
 Errors: `memory.read_u8: unknown memory domain 'X'`, `memory.write_u8: memory domain 'PRG ROM' is read-only`. The FCEUX
-names on `memory` (`readbyte`, `readword`, `readbyterange` (from 1)...) always use the CPU bus; see the
+names on `memory` (`readbyte`, `readword`, `readbyterange` (from 1)…) always use the CPU bus; see the
 [reference](reference.md#memory). `memory.register` is FCEUX 2.0's name for `memory.registerwrite`.
 
 ## event

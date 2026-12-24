@@ -13,8 +13,8 @@ There is no separate "options" window: every setting is reachable from the menus
 
 ### Display settings
 
-**View > Display settings (overscan, scanlines, Game Boy colours)...** (also **View > On-screen display > Input display
-look > Display settings...**). Changes show live; **Cancel** puts back what was there.
+**View > Display settings (overscan, scanlines, Game Boy colours)…** (also **View > On-screen display > Input display
+look > Display settings…**). Changes show live; **Cancel** puts back what was there.
 
 ![The Display settings dialog: aspect ratio, filter, integer scaling, rotation, CRT mounting, TV frame, glass, handheld frame and shell, overscan crop with presets, scanline darkness, CRT glow, CRT mask strength and type, Game Boy colours and the input display's look](../img/manual/display-settings.png)
 
@@ -43,48 +43,48 @@ look > Display settings...**). Changes show live; **Cancel** puts back what was 
 
 ### Controllers, buttons & hotkeys
 
-**Input > Controllers, buttons & hotkeys...**. Three tabs: **Players**, **Buttons**, **Hotkeys**. Fully described in
+**Input > Controllers, buttons & hotkeys…**. Three tabs: **Players**, **Buttons**, **Hotkeys**. Fully described in
 [Controls](controls.md#the-controllers-dialog) and [Hotkeys](hotkeys.md).
 
 ### NTSC adjust
 
-**View > Palette > NTSC adjust...** (NES). Sliders for **Hue**, **Saturation**, **Brightness**, **Contrast** and
+**View > Palette > NTSC adjust…** (NES). Sliders for **Hue**, **Saturation**, **Brightness**, **Contrast** and
 **Gamma** of the generated NTSC palette and the NTSC composite filter.
 
 ### Tilt controls
 
-**Emulation > Game Boy > Tilt controls...**: the keys for tilting, the controller stick, "Full tilt (g)" and "Mouse
+**Emulation > Game Boy > Tilt controls…**: the keys for tilting, the controller stick, "Full tilt (g)" and "Mouse
 travel for full tilt (px)". See [Controls](controls.md#tilt-and-camera).
 
 ### Vs. System DIP switches
 
-**Emulation > Vs. System DIP switches...** (Vs. System games only). The window title reminds you of the coin keys: "Vs. DIP
+**Emulation > Vs. System DIP switches…** (Vs. System games only). The window title reminds you of the coin keys: "Vs. DIP
 switches (F2/F3 = coin 1/2, F4 = service)". Eight numbered check boxes, 1 to 8, are the cabinet's DIP switches;
 **OK** applies them.
 
 ### Video options and Render movie to video
 
-**File > Video options** (menu items) and **File > Render movie to video...** (a dialog with the same picture, size,
+**File > Video options** (menu items) and **File > Render movie to video…** (a dialog with the same picture, size,
 quality and sound choices). See [Recording](recording.md).
 
 ### RetroAchievements login
 
-**Tools > RetroAchievements > Log in...**: the "RetroAchievements login" dialog, with Username and Password. "Your password
+**Tools > RetroAchievements > Log in…**: the "RetroAchievements login" dialog, with Username and Password. "Your password
 is sent once to retroachievements.org to get a login token; only the token is saved." See
 [RetroAchievements](achievements.md).
 
 ### Netplay host and join
 
-**Netplay > Host game...** and **Netplay > Join game...**. See [Netplay](netplay.md).
+**Netplay > Host game…** and **Netplay > Join game…**. See [Netplay](netplay.md).
 
 ### Plugin platform settings
 
-**Emulation > Platforms > <platform> settings...**: a window built from the settings the plugin declares (check boxes,
+**Emulation > Platforms > <platform> settings…**: a window built from the settings the plugin declares (check boxes,
 lists, numbers). See the [SDK guide](../sdk.md).
 
 ### Plugins
 
-**Help > Plugins...**: switch plugins on or off (applies at the next start), open the plugins folder.
+**Help > Plugins…**: switch plugins on or off (applies at the next start), open the plugins folder.
 
 ### Library
 
@@ -112,7 +112,7 @@ See [Auto states](saves-and-states.md#auto-states).
 
 ### Android display screen
 
-☰ > **Display & palette** > **Display... (aspect, filter, renderer)**. Changes apply at once. **Reset to defaults**,
+☰ > **Display & palette** > **Display… (aspect, filter, renderer)**. Changes apply at once. **Reset to defaults**,
 **Done**.
 
 | Row | Choices |
@@ -138,16 +138,16 @@ See [Auto states](saves-and-states.md#auto-states).
 
 ### Android controller setup
 
-☰ > **Input** > **Controllers / remap...**: tabs **Players**, **Buttons**, **Hotkeys**. See
+☰ > **Input** > **Controllers / remap…**: tabs **Players**, **Buttons**, **Hotkeys**. See
 [Controls](controls.md#android-controller-setup).
 
 ### Android netplay screen
 
-☰ > **Movie & netplay** > **Netplay...**. See [Netplay](netplay.md).
+☰ > **Movie & netplay** > **Netplay…**. See [Netplay](netplay.md).
 
 ### Other Android dialogs
 
-**NTSC adjust...**, **Vs. DIP switches...**, the RetroAchievements login, **Cheats...**, **RAM search...**, **Lua
-script...** and **Debugger / viewers...** open their own screens from the menu.
+**NTSC adjust…**, **Vs. DIP switches…**, the RetroAchievements login, **Cheats…**, **RAM search…**, **Lua
+script…** and **Debugger / viewers…** open their own screens from the menu.
 
 Next: [Controls](controls.md)

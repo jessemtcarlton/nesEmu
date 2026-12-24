@@ -10,6 +10,9 @@ static partial class Program
     {
         ApplicationConfiguration.Initialize();
         ToolStripManager.Renderer = Theme.Renderer; // every menu, context menu, tool bar and status bar (Night Drive theme)
+        // the bundled fonts before the first window: one selftest run drew every window in Segoe UI when they were first loaded
+        // while the main window was being built (unverified why); loading them here first has not shown it since
+        _ = Theme.UiFont;
         // no blocking full garbage collections while a game runs (background GC only): a long pause would cost frames
         System.Runtime.GCSettings.LatencyMode = System.Runtime.GCLatencyMode.SustainedLowLatency;
         Application.ThreadException += (_, e) => ShowFatal(e.Exception);
@@ -36,6 +39,7 @@ static partial class Program
             else if (args[i] == "--sync" && i + 1 < args.Length) sync = args[++i];
             else if (args[i] == "--hdr" && i + 1 < args.Length) hdr = args[++i];
             else if (args[i] == "--approve-plugins") approvePlugins = true; // test runs: load every plugin found without asking
+            else if (args[i] == "--ui-only") _uiOnly = true; // selftest: only the windows and dialogs (shots and theme audit), no cores or GPU
             else if (!args[i].StartsWith("--", StringComparison.Ordinal)) rom ??= args[i];
         }
 
@@ -57,7 +61,7 @@ static partial class Program
 
         if ((npHost != null || npJoin != null) && rom != null) return NetplaySmoke(form, host, rom, npHost, npJoin, npFrames, outDir ?? ".");
         if (pacingSecs > 0 && rom != null) return PacingTest(form, host, rom, pacingSecs);
-        if (selfTest != null) return SelfTest(form, host, selfTest, outDir ?? ".", lua, hdPack, gbRom);
+        if (selfTest != null) { int rc = SelfTest(form, host, selfTest, outDir ?? ".", lua, hdPack, gbRom); return rc == 0 && SelfTestFatal > 0 ? 34 : rc; }
 
         if (Settings.LoadError is string settingsError)
             form.Shown += (_, _) => MessageBox.Show(form, settingsError, "BeamRacer settings", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -145,13 +149,29 @@ static partial class Program
         return fail == 0 ? 0 : 1;
     }
 
-    /// <summary>Set during --selftest: errors are recorded and printed instead of shown in a message box.</summary>
+    /// <summary>Set for the whole of --selftest: no dialog ever opens in a run (it would wait for a user the run does not have).</summary>
+    internal static bool SelfTestMode;
+    /// <summary>Failures a selftest run hit outside its checks (an error on the UI or emulation thread). The run ends non-zero.</summary>
+    internal static int SelfTestFatal;
+    /// <summary>Set during a pass that records its unexpected errors (see the passes' finally blocks).</summary>
     static List<Exception>? _selftestErrors;
 
     static void ShowFatal(Exception ex)
     {
-        if (_selftestErrors != null) { _selftestErrors.Add(ex); Console.Error.WriteLine("selftest: unexpected error: " + ex); return; }
+        if (SelfTestMode)
+        {
+            _selftestErrors?.Add(ex);
+            ReportSelfTestFailure("unexpected error: " + ex.GetType().Name + ": " + ex.Message + "\n" + ex.StackTrace);
+            return;
+        }
         MessageBox.Show("Unexpected error:\n\n" + ex.Message, "BeamRacer", MessageBoxButtons.OK, MessageBoxIcon.Error);
+    }
+
+    /// <summary>A selftest failure reported from any thread: printed, counted, and the run exits non-zero.</summary>
+    internal static void ReportSelfTestFailure(string what)
+    {
+        Console.Error.WriteLine("selftest: FAIL " + what);
+        System.Threading.Interlocked.Increment(ref SelfTestFatal);
     }
 
     static void Pump(int ms)
@@ -499,6 +519,15 @@ static partial class Program
         Console.WriteLine($"selftest: library {dir}: {lib.RowCount} rows shown, window + index ready in {sw.Elapsed.TotalMilliseconds:0} ms");
         Pump(200);
         shot(lib, "library");
+        // one system filter: the Systems button and its tiles, no system drop-down beside the search box
+        var systemNames = Enum.GetValues<NesCore.Systems.ConsoleSystem>().Select(s => NesCore.Systems.ConsoleSystems.Name(s)).Append("All systems").ToHashSet();
+        var systemCombos = AllControls(lib).OfType<ComboBox>().Where(c => c.Items.Cast<object>().Any(i => systemNames.Contains(c.GetItemText(i) ?? ""))).ToList();
+        if (systemCombos.Count > 0) { Console.Error.WriteLine("selftest: library: FAIL a system drop-down besides the Systems button"); return 15; }
+        // the System button: in the search bar, between the search box and the region filter
+        var sb = lib.SystemButton;
+        if (sb.Parent is not { } bar || bar.Controls.GetChildIndex(sb) != 1 || bar.Controls[0] is not TextBox || bar.Controls[2] is not ComboBox || !sb.Text.StartsWith("System: ", StringComparison.Ordinal))
+        { Console.Error.WriteLine($"selftest: library: FAIL the System button is not between the search box and Region (\"{sb.Text}\")"); return 15; }
+        Console.WriteLine($"selftest: library system filter: \"{lib.SystemsButtonText}\" (no system drop-down)");
         foreach (var q in new[] { "z", "ze", "zel", "zelda" }) { lib.SetSearch(q); Pump(40); }
         lib.SelectView("*all");
         Pump(200);
@@ -931,10 +960,14 @@ static partial class Program
         finally { _selftestErrors = null; }
     }
 
+    /// <summary>--ui-only: the selftest runs only its windows and dialogs (shots and theme audit).</summary>
+    static bool _uiOnly;
+
     static int SelfTest(MainForm form, EmulatorHost host, string rom, string outDir, string? lua = null, string? hdPack = null, string? gbRom = null)
     {
         Directory.CreateDirectory(outDir);
-        new Thread(() => { Thread.Sleep(240000); Console.Error.WriteLine("selftest: hard timeout"); Environment.Exit(3); }) { IsBackground = true }.Start();
+        SelfTestMode = true;
+        new Thread(() => { Thread.Sleep(240000); Console.Error.WriteLine("selftest: FAIL hard timeout"); Environment.Exit(3); }) { IsBackground = true }.Start();
         // no auto states in the user's save folder and no "Resume?" question, except in the Close game pass (Program.CloseGame.cs)
         form.AppSettings.AutoStateOnClose = host.AutoStateOnClose = false;
         form.ResumeAnswer = () => false;
@@ -943,6 +976,7 @@ static partial class Program
         NesCore.Firmware.FirmwareIndex.Current = new NesCore.Firmware.FirmwareIndex();
         LibraryForm.FirmwareFileOverride = Path.Combine(Path.GetFullPath(outDir), "firmware.json");
         form.Show();
+        Console.WriteLine($"selftest: UI font {Theme.UiFont.Name} {Theme.UiFont.SizeInPoints} pt (bundled fonts: {Theme.BundledFontsLoaded})");
         host.SpeedPercent = 0;
         Pump(100);
         try { host.LoadRom(rom); }
@@ -950,7 +984,7 @@ static partial class Program
 
         if (lua != null) host.RunLuaScript(lua);
         { long f0 = Interlocked.Read(ref host.FramesRun); var t0 = System.Diagnostics.Stopwatch.StartNew(); while (Interlocked.Read(ref host.FramesRun) < f0 + 30 && t0.Elapsed.TotalSeconds < 10) Pump(20); }
-        if (GpuShots(form, outDir) is int gpuFail and > 0) return gpuFail;
+        if (!_uiOnly && GpuShots(form, outDir) is int gpuFail and > 0) return gpuFail;
         if (hdPack != null && HdPackSelfTest(form, host, hdPack, outDir) is int hdFail and > 0) return hdFail;
         form.ShowMemory(); form.ShowPatterns(); form.ShowNametables(); form.ShowStatus(); form.ShowAudio(); form.ShowDebugger(); form.ShowCdl(); var ramForm = form.ShowRamSearch();
         lock (host.EmuLock) host.Nes.Debugger!.StartCdl();
@@ -998,6 +1032,7 @@ static partial class Program
             using var bmp = new Bitmap(f.Width, f.Height, PixelFormat.Format32bppArgb);
             f.DrawToBitmap(bmp, new Rectangle(0, 0, f.Width, f.Height));
             bmp.Save(Path.Combine(outDir, name + ".png"), ImageFormat.Png);
+            AuditShot(f, name);
         }
         Shot(form, "main");
         // a drop-down menu as drawn by the theme's renderer (opened, captured, closed again)
@@ -1033,8 +1068,23 @@ static partial class Program
         if (idFail > 0) return 50;
         if (TasShots(form, host, Shot) is int tasFail and > 0) return tasFail;
         if (LibraryShots(form, host, rom, Shot) is int libFail and > 0) return libFail;
+        if (LibraryFilterSelfTest(form, host, rom, outDir) is int filterFail and > 0) return filterFail; // Program.LibraryFilter.cs
+        if (ThemeRowSelfTest() is int rowFail and > 0) return rowFail; // Program.LibraryFilter.cs
         if (PatchedGameTest(form, host, rom, Shot) is int patchFail and > 0) return patchFail;
         if (ControllersTest(form, host, Shot) is int ctlFail and > 0) return ctlFail;
+        if (_uiOnly)
+        {
+            // --ui-only: the windows and dialogs, shot and audited, without the cores' passes
+            if (NsfPlayerTest(form, host, rom, outDir, Shot) is int nsfUiFail and > 0) return nsfUiFail;
+            if (LuaEditorTest(form, host, outDir) is int luaUiFail and > 0) return luaUiFail;
+            if (ThemeListTest(outDir) is int themeUiFail and > 0) return themeUiFail;
+            if (AchievementsWindowTest(outDir) is int raUiFail and > 0) return raUiFail;
+            if (UiScreensSelfTest(form, host, Shot) is int uiOnlyFail and > 0) return uiOnlyFail;
+            if (_auditFails > 0) { Console.Error.WriteLine($"selftest: theme audit: {_auditFails} problem(s) in the windows shot (see above)"); return 60; }
+            Console.WriteLine($"selftest ok (windows only): out={outDir}");
+            form.Close();
+            return 0;
+        }
         if (FamilyBasicSelfTest(form, host, rom, outDir) is int fbFail and > 0) return fbFail; // Program.FamilyBasic.cs
         if (CommodoreSelfTest(form, host, outDir) is int cbmFail and > 0) return cbmFail; // Program.Commodore.cs
         if (NsfPlayerTest(form, host, rom, outDir, Shot) is int nsfFail and > 0) return nsfFail;
@@ -1044,6 +1094,7 @@ static partial class Program
         if (ToastTest() is int toastFail and > 0) return toastFail;
         if (VideoSelfTest(form, host, outDir) is int videoFail and > 0) return videoFail; // Program.Video.cs
         if (GameBoySelfTest(form, host, outDir, gbRom, Shot) is int gbFail and > 0) return gbFail; // Program.GameBoy.cs
+        if (ViewersSelfTest(form, host, rom, gbRom, Shot) is int viewersFail and > 0) return viewersFail; // Program.Viewers.cs
         if (SuperNesSelfTest(form, host, outDir, Shot) is int snesFail and > 0) return snesFail; // Program.Consoles.cs
         if (GbaSelfTest(form, host, outDir, Shot) is int gbaFail and > 0) return gbaFail;
         if (SegaSelfTest(form, host, outDir, Shot) is int segaFail and > 0) return segaFail; // Program.Sega.cs
@@ -1060,6 +1111,8 @@ static partial class Program
         if (FmTownsSelfTest(form, host, outDir, Shot) is int townsFail and > 0) return townsFail; // Program.FmTowns.cs
         if (SensorSelfTest(form, host, outDir) is int sensorFail and > 0) return sensorFail; // Program.GameBoySensors.cs
         if (CloseGameSelfTest(form, host, rom, outDir, Shot) is int closeFail and > 0) return closeFail; // Program.CloseGame.cs
+        if (UiScreensSelfTest(form, host, Shot) is int uiFail and > 0) return uiFail; // Program.Theme.cs
+        if (_auditFails > 0) { Console.Error.WriteLine($"selftest: theme audit: {_auditFails} problem(s) in the windows shot (see above)"); return 60; }
         Console.WriteLine($"selftest ok: frames={host.FramesRun} out={outDir}");
         form.Close();
         return 0;

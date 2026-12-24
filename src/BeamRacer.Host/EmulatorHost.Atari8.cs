@@ -26,10 +26,16 @@ public sealed partial class EmulatorHost
 
     void InstallA8(byte[] file, string name, string? path, string? patchPath, byte[]? patch, string? ephemeralName)
     {
-        var content = Atari8Content.Open(file, path ?? name, patch);
+        lock (EmuLock) SaveBattery(); // the running game's disk changes are staged first: the overlay read below sees them
+        // no siblings when the game has no file here (received over netplay): its name must not be looked up in the folder
+        var content = Atari8Content.Open(file, path ?? name, patch, siblings: path != null);
         var m = NewA8(A8ModelSetting, A8PalSetting ?? Atari8Content.IsPalName(name));
-        if (content.Media != null && path != null) MediaOverlay.LoadAll(Path.Combine(Settings.SaveDir, RomNameFor(path, patchPath)), content.Media);
+        // one message for what this load reports: the status line shows one text, so the notices are joined, not overwritten
+        var notices = new List<string>();
+        if (content.Media != null && path != null) notices.AddRange(MediaOverlay.LoadAll(Path.Combine(Settings.SaveDir, RomNameFor(path, patchPath)), content.Media, read: _saves.Read));
         InstallCartCore(m, () => content.LoadInto(m), content.Image, path, patchPath, ephemeralName, null);
+        notices.AddRange(content.Problems); // a zip cut by its limits: the user is told what was left out
+        if (notices.Count > 0) Notice?.Invoke(string.Join(" ", notices));
     }
 
     Atari8 NewA8(Atari8Model model, bool pal)

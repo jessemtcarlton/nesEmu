@@ -1,6 +1,8 @@
 using System.IO.Compression;
 using System.Text;
+using MdCore;
 using NesCore;
+using NesCore.Media;
 
 // statecompat                  : the save-state format across builds, on a small generated ROM: states written by earlier
 //                                builds (fixtures/States, made with the cores of those commits), changed layouts, damaged files.
@@ -165,8 +167,61 @@ static class StateCompatTest
         }
         Check("300 damaged states: refused cleanly or loaded", odd == 0, $"({loaded} loaded, {300 - loaded - odd} refused, {odd} wrong)");
 
+        SegaCdStates(FixtureDir());
+
         Console.WriteLine($"statecompat: {_pass} passed, {_fail} failed");
         return _fail == 0 ? 0 : 1;
+    }
+
+    /// <summary>A Sega CD state from the build before the drive, decoder and 1M-mode swap changes (fixtures/States/segacd, made
+    /// mid-read, with the test disc, by that build's NesTest) is refused with a message and the console is left as it was; a
+    /// state of this build loads and runs on the same frames.</summary>
+    static void SegaCdStates(string fixtures)
+    {
+        string dir = Path.Combine(fixtures, "segacd");
+        if (!Directory.Exists(dir))
+        {
+            Check("Sega CD fixtures found", false, dir);
+            return;
+        }
+        var files = Directory.GetFiles(dir, "*.ss");
+        Check("Sega CD fixtures found", files.Length > 0, dir);
+        string work = Path.Combine(Path.GetTempPath(), "brstatecompat-" + Environment.ProcessId);
+        Directory.CreateDirectory(work);
+        try
+        {
+            SegaCdTestDisc.WriteDisc(work);
+            string cue = Path.Combine(work, "BRTEST.cue");
+            foreach (var f in files)
+            {
+                using var disc = CdImage.Open(cue);
+                var md = new Md { DiscardOutput = true, SampleRate = 48000, McdBiosOverride = McdBios.BuiltIn };
+                md.LoadDisc(disc, cue);
+                for (int i = 0; i < 200; i++) md.RunFrame();
+                var before = md.SaveState();
+                string? err = Error(() => md.LoadState(File.ReadAllBytes(f)));
+                Check("Sega CD state of an earlier build is refused, game unchanged: " + Path.GetFileNameWithoutExtension(f),
+                    err != null && err.Contains("earlier build") && md.SaveState().AsSpan().SequenceEqual(before), $"({err ?? "loaded"})");
+                md.CloseDiscs();
+            }
+            using (var disc = CdImage.Open(cue))
+            {
+                var a = new Md { DiscardOutput = true, SampleRate = 48000, McdBiosOverride = McdBios.BuiltIn };
+                a.LoadDisc(disc, cue);
+                for (int i = 0; i < 200; i++) a.RunFrame();
+                var st = a.SaveState();
+                var b = new Md { DiscardOutput = true, SampleRate = 48000, McdBiosOverride = McdBios.BuiltIn };
+                b.LoadDisc(CdImage.Open(cue), cue);
+                b.LoadState(st);
+                for (int i = 0; i < 30; i++) { a.RunFrame(); b.RunFrame(); }
+                Check("Sega CD: a state of this build runs on the same frames", a.StateHash() == b.StateHash());
+                a.CloseDiscs(); b.CloseDiscs();
+            }
+        }
+        finally
+        {
+            try { Directory.Delete(work, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        }
     }
 
     /// <summary>Changes the type of one field in the layout table (and the length of the string, so the table is rebuilt around it).</summary>

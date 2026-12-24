@@ -57,10 +57,12 @@ public class CheatsActivity : Activity
         root.AddView(_status);
 
         _code = new EditText(this) { Hint = "Code, e.g. SXIOPO" };
+        UiUtil.StyleInput(this, _code); // the control tokens (NesCore.Branding.ControlTokens)
         _code.SetSingleLine(true);
         _code.SetTextColor(UiUtil.Fg); _code.SetHintTextColor(UiUtil.Dim);
         _code.InputType = InputTypes.ClassText | InputTypes.TextFlagCapCharacters | InputTypes.TextFlagNoSuggestions;
         _desc = new EditText(this) { Hint = "Description (optional)" };
+        UiUtil.StyleInput(this, _desc); // the control tokens (NesCore.Branding.ControlTokens)
         _desc.SetSingleLine(true);
         _desc.SetTextColor(UiUtil.Fg); _desc.SetHintTextColor(UiUtil.Dim);
         root.AddView(_code, new LinearLayout.LayoutParams(-1, -2));
@@ -101,6 +103,7 @@ public class CheatsActivity : Activity
         foreach (var c in _host.CheatSnapshot())
         {
             var cb = new CheckBox(this) { Checked = c.Enabled };
+            UiUtil.StyleCheck(this, cb); // the control tokens (NesCore.Branding.ControlTokens)
             cb.SetTextColor(UiUtil.Fg);
             cb.SetTextSize(Android.Util.ComplexUnitType.Sp, 14);
             cb.Typeface = Typeface.Monospace;
@@ -187,6 +190,7 @@ public class CheatsActivity : Activity
     void PasteDialog()
     {
         var et = new EditText(this) { Hint = "Paste codes: one per line, description before or after (Game Genie, AAAA:VV, AAAA=VV, PAR 00AAAAVV)" };
+        UiUtil.StyleInput(this, et, multiLine: true); // the control tokens (NesCore.Branding.ControlTokens)
         et.SetMinLines(6);
         et.Gravity = GravityFlags.Top | GravityFlags.Start;
         et.InputType = InputTypes.ClassText | InputTypes.TextFlagMultiLine | InputTypes.TextFlagNoSuggestions;
@@ -230,13 +234,13 @@ public class CheatsActivity : Activity
         new AlertDialog.Builder(this)!
             .SetTitle(game.Name + " (" + cheats.Count + ")")!
             .SetMultiChoiceItems(labels, chosen, (_, e) => chosen[e.Which] = e.IsChecked)!
-            .SetPositiveButton("Add checked", (_, _) =>
+            .SetPositiveButton("Add ticked", (_, _) =>
             {
                 var r = new CheatImportResult();
                 for (int i = 0; i < cheats.Count; i++) if (chosen[i]) r.Cheats.Add(cheats[i]);
                 AddImported(r, "Cheat database");
             })!
-            .SetNeutralButton("Other game...", (_, _) => PickGame())!
+            .SetNeutralButton("Other game…", (_, _) => PickGame())!
             .SetNegativeButton("Cancel", (_, _) => { })!
             .Show();
     }
@@ -248,6 +252,7 @@ public class CheatsActivity : Activity
         var box = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Vertical };
         box.SetPadding((int)(12 * d), (int)(8 * d), (int)(12 * d), 0);
         var search = new EditText(this) { Hint = "Search all games" };
+        UiUtil.StyleInput(this, search); // the control tokens (NesCore.Branding.ControlTokens)
         search.SetSingleLine(true);
         var list = new ListView(this);
         box.AddView(search, new LinearLayout.LayoutParams(-1, -2));

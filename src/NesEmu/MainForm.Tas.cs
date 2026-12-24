@@ -100,7 +100,7 @@ public sealed partial class MainForm
             Item(players, "Player &" + (i + 1), o => (o.Players & bit) != 0, o => o with { Players = (o.Players ^ bit) == 0 ? o.Players : o.Players ^ bit }); // at least one stays on
         }
         m.DropDownItems.AddRange(new ToolStripItem[] { corner, size, opacity, players, new ToolStripSeparator(),
-            new ToolStripMenuItem("Display &settings...", null, (_, _) => ShowDisplayDialog()) });
+            new ToolStripMenuItem("Display &settings…", null, (_, _) => ShowDisplayDialog()) });
         void Refresh() { var o = _settings.InputDisplay; foreach (var (it, on) in checks) it.Checked = on(o); }
         m.DropDownOpening += (_, _) => Refresh();
         foreach (var sub in new[] { corner, size, opacity, players }) sub.DropDownOpening += (_, _) => Refresh();

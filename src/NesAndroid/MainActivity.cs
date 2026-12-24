@@ -17,6 +17,8 @@ public sealed class GameLayout : FrameLayout
     public View OpenButton = null!;
     public View FpsText = null!;
     public View InfoText = null!;
+    /// <summary>The 3-D button left of the menu button (MainActivity.Cardboard.cs): shown while the game can show in 3-D.</summary>
+    public View? VrButton;
     /// <summary>The REC indicator (MainActivity.Video.cs), under the menu button.</summary>
     public View? RecText;
     /// <summary>Optional pause / frame-advance bar (MainActivity.Tas.cs), top centre.</summary>
@@ -129,6 +131,11 @@ public sealed class GameLayout : FrameLayout
         int bt = top + pad + OverscanY;
         left += OverscanX; right += OverscanX; // the overlays only: the picture was placed above
         MenuButton.Layout(w - right - MenuButton.MeasuredWidth - pad, bt, w - right - pad, bt + MenuButton.MeasuredHeight);
+        if (VrButton != null)
+        {
+            int vr = w - right - MenuButton.MeasuredWidth - 2 * pad, vy = bt + (MenuButton.MeasuredHeight - VrButton.MeasuredHeight) / 2;
+            VrButton.Layout(vr - VrButton.MeasuredWidth, vy, vr, vy + VrButton.MeasuredHeight);
+        }
         if (RecText != null) { int ry = bt + MenuButton.MeasuredHeight + pad; RecText.Layout(w - right - pad - RecText.MeasuredWidth, ry, w - right - pad, ry + RecText.MeasuredHeight); }
         FpsText.Layout(left + pad, bt, left + pad + FpsText.MeasuredWidth, bt + FpsText.MeasuredHeight);
         int iy = bt + FpsText.MeasuredHeight + pad;
@@ -150,6 +157,7 @@ public sealed class GameLayout : FrameLayout
         SetMeasuredDimension(w, h);
         int wrap = MeasureSpec.MakeMeasureSpec(0, MeasureSpecMode.Unspecified);
         MenuButton.Measure(wrap, wrap);
+        VrButton?.Measure(wrap, wrap);
         OpenButton.Measure(wrap, wrap);
         FpsText.Measure(wrap, wrap);
         InfoText.Measure(wrap, wrap);
@@ -287,7 +295,7 @@ public partial class MainActivity : Activity
         GamepadInput.PadUsed = GamepadUsed;
         ApplyTouchMode();
 
-        _openButton = new Button(this) { Text = "Open ROM" };
+        _openButton = UiUtil.StyleBtn(this, new Button(this) { Text = "Open ROM…" });
         _openButton.Click += (_, _) => OpenRomPicker();
 
         _fpsText = new TextView(this) { Typeface = UiUtil.MonoFace(this), TextSize = 11 }; // small: the timing lines under it fit a phone held upright
@@ -310,6 +318,7 @@ public partial class MainActivity : Activity
         CreateKeyboardOverlay(root); // MainActivity.Keyboard.cs: above the touch controls
         root.AddView(_infoText); // after the SurfaceView: a view drawn before it is erased by its punch-through (the overlay was invisible)
         root.AddView(menu);
+        CreateVrButton(root); // MainActivity.Cardboard.cs: next to the menu button
         root.AddView(_openButton);
         CreateTasBar(root); // MainActivity.Tas.cs
         InitNsf(root);
@@ -325,6 +334,7 @@ public partial class MainActivity : Activity
         MigrateOldPatches();
         LoadAutoStatePrefs(); // MainActivity.AutoStates.cs
         if (!OpenFromIntent(Intent)) LoadLastRom();
+        MenuDumpFromIntent(Intent); // a test hook: logs the menu's rows for the scoping audit (MainActivity.Cardboard.cs)
         UpdateNsfView();
         if (!_host.IsLoaded) StartActivityForResult(new Intent(this, typeof(LibraryActivity)), RequestLibrary);
     }
@@ -726,10 +736,12 @@ public partial class MainActivity : Activity
         {
             if (data.GetBooleanExtra(LibraryActivity.ExtraPick, false)) { OpenRomPicker(); return; }
             var patch = data.GetStringExtra(LibraryActivity.ExtraPatch);
+            bool cardboard = data.GetBooleanExtra(LibraryActivity.ExtraCardboard, false); // the library's "Play in Cardboard"
             if (data.Data != null)
             {
-                if (patch != null) OpenPatched(data.Data, Android.Net.Uri.Parse(patch)!);
-                else LoadRomFromUri(data.Data);
+                // entered once the screen is back, and after the resume / save copy dialogs of the load (MainActivity.AutoStates.cs)
+                if (patch != null) { if (OpenPatched(data.Data, Android.Net.Uri.Parse(patch)!) && cardboard) EnterCardboardWhenDialogsClose(); }
+                else if (LoadRomFromUri(data.Data) && cardboard) EnterCardboardWhenDialogsClose();
             }
             return;
         }
@@ -799,6 +811,7 @@ public partial class MainActivity : Activity
     {
         base.OnNewIntent(intent);
         if (OpenFromIntent(intent)) Intent = intent;
+        MenuDumpFromIntent(intent); // any intent with the test hook, not only one that opens a game (a warm start: am start without -S)
     }
 
     /// <summary>Every picker this screen opens goes through <see cref="Tv.Picker"/> (TVs often have none).</summary>
@@ -812,7 +825,7 @@ public partial class MainActivity : Activity
         var s = Store.GetString(PrefUri, null);
         if (string.IsNullOrEmpty(s)) return;
         var p = Store.GetString(PrefPatch, null); // the last game was a patched one: reopen it patched
-        try { LoadRomFromUri(Android.Net.Uri.Parse(s)!, quiet: true, patchUri: string.IsNullOrEmpty(p) ? null : Android.Net.Uri.Parse(p)); } catch { }
+        try { LoadRomFromUri(Android.Net.Uri.Parse(s)!, quiet: true, patchUri: string.IsNullOrEmpty(p) ? null : Android.Net.Uri.Parse(p), resume: true); } catch { }
     }
 
     string DisplayName(Android.Net.Uri uri) => PatchStore.DisplayName(this, uri, "rom.nes");
@@ -828,9 +841,10 @@ public partial class MainActivity : Activity
     /// <summary>
     /// Loads a ROM, unpatched or with <paramref name="patchUri"/> (a patched game: its own identity, saves and library entry, remembered
     /// on success). Opening a ROM never applies a patch by itself. A patch that does not fit (or cannot be read) is reported and the
-    /// running game keeps running unchanged. Remembers the game for the next start.
+    /// running game keeps running unchanged. Remembers the game for the next start. <paramref name="resume"/>: the game the last
+    /// start resumed (not a play: the "Most played" count is left as it is).
     /// </summary>
-    bool LoadRomFromUri(Android.Net.Uri uri, bool quiet = false, Android.Net.Uri? patchUri = null)
+    bool LoadRomFromUri(Android.Net.Uri uri, bool quiet = false, Android.Net.Uri? patchUri = null, bool resume = false)
     {
         try
         {
@@ -872,10 +886,15 @@ public partial class MainActivity : Activity
             }
             string key = NesCore.Library.RomIndex.KeyForRom(disc ? _host.GameImage ?? bytes : bytes); // a disc: by its identity
             _romUri = uri; _patchUri = patchUri; _romKey = key;
-            if (patchUri != null) PatchStore.Touch(this, uri.ToString()!, patchUri.ToString()!, name, patchName!, key);
+            var count = NesCore.Library.PlayCount.ForLoad(patched: patchUri != null, resumed: resume); // a resumed game is no play
+            if (patchUri != null)
+            {
+                PatchStore.Touch(this, uri.ToString()!, patchUri.ToString()!, name, patchName!, key);
+                if (count.Patched) LibraryStore.CountPatchedPlay(this, uri.ToString()!, patchUri.ToString()!);
+            }
             else
             {
-                LibraryStore.Touch(this, uri.ToString()!, name, key);
+                LibraryStore.Touch(this, uri.ToString()!, name, key, _host.RunningSystem, count: count.Plain);
                 PatchStore.AdoptRom(this, uri.ToString()!, name, key);
             }
             var ed = Store.Edit()!.PutString(PrefUri, uri.ToString())!;
@@ -891,6 +910,7 @@ public partial class MainActivity : Activity
             ApplyPreferredDisplayMode(); // 50 / 60 Hz to suit the game's region (MainActivity.Tas.cs)
             SyncInBackground(null); // the previous game's battery save was flushed by the load
             UpdateNsfView();
+            GameStarted3D(); // the 3-D button and hint (MainActivity.Cardboard.cs)
             OfferResume(); // "Resume where you left off" (MainActivity.AutoStates.cs)
             return true;
         }

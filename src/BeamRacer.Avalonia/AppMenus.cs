@@ -19,9 +19,9 @@ static class AppMenus
         bool Loaded() => host.IsLoaded;
 
         var file = new MenuNode { Text = "_File" };
-        file.Items.Add(new MenuNode { Text = "_Open game...", Click = () => c.Ui.OpenGameDialog() });
-        file.Items.Add(new MenuNode { Text = "Open an Atari computer _cartridge (.rom / .bin)...", Click = () => c.Ui.OpenGameDialog(ConsoleSystem.Atari8Bit) });
-        file.Items.Add(new MenuNode { Text = "_Library...", Click = c.Ui.ShowLibrary });
+        file.Items.Add(new MenuNode { Text = "_Open game…", Click = () => c.Ui.OpenGameDialog() });
+        file.Items.Add(new MenuNode { Text = "Open an Atari computer _cartridge (.rom / .bin)…", Click = () => c.Ui.OpenGameDialog(ConsoleSystem.Atari8Bit) });
+        file.Items.Add(new MenuNode { Text = "_Library…", Click = c.Ui.ShowLibrary });
         file.Items.Add(new MenuNode { Text = "_Close game", Click = c.CloseGame, Enabled = Loaded, Shortcut = () => Key(Hotkey.CloseGame) });
         file.Items.Add(MenuNode.Separator());
         file.Items.Add(new MenuNode { Text = "_Save state", Click = c.SaveState, Enabled = Loaded, Shortcut = () => Key(Hotkey.SaveState) });
@@ -75,6 +75,15 @@ static class AppMenus
         emu.Items.Add(Toggle(c, "MSX: FM-PAC sound", SystemScope.Msx, x => x.MsxFm, (x, v) => x.MsxFm = v, (h, x) => h.MsxFmSetting = x.MsxFm));
         emu.Items.Add(Toggle(c, "MSX: mouse", SystemScope.Msx, x => x.MsxMouse, (x, v) => x.MsxMouse = v, (h, x) => h.MsxMouseSetting = x.MsxMouse));
         emu.Items.Add(Atari8Menu(c));
+        emu.Items.Add(MenuNode.Separator());
+        foreach (var (family, name, systems) in new (EnhancementFamily, string, ConsoleSystem[])[]
+                 {
+                     (EnhancementFamily.Sega8, "Master System / Game Gear", SystemScope.Sega8), (EnhancementFamily.MegaDrive, "Mega Drive", SystemScope.MegaDrive),
+                     (EnhancementFamily.PcEngine, "PC Engine", SystemScope.PcEngine), (EnhancementFamily.GameBoy, "Game Boy", SystemScope.GameBoy),
+                     (EnhancementFamily.SuperNes, "Super NES", SystemScope.SuperNes), (EnhancementFamily.GameBoyAdvance, "Game Boy Advance", SystemScope.GameBoyAdvance),
+                     (EnhancementFamily.Msx, "MSX", SystemScope.Msx), (EnhancementFamily.Atari8, "Atari computers", SystemScope.Atari8),
+                 })
+            emu.Items.Add(EnhancementMenu(c, family, name, systems));
 
         var view = new MenuNode { Text = "_View" };
         var filter = new MenuNode { Text = "_Filter" };
@@ -106,7 +115,7 @@ static class AppMenus
             Click = () => c.Set(x => x.ShowSlowdownIndicator = !x.ShowSlowdownIndicator, (h, x) => h.ShowSlowdownIndicator = x.ShowSlowdownIndicator) });
 
         var help = new MenuNode { Text = "_Help" };
-        help.Items.Add(new MenuNode { Text = "_About BeamRacer", Click = () => c.Ui.Status($"BeamRacer cross-platform preview {typeof(AppMenus).Assembly.GetName().Version} on {Environment.OSVersion.Platform}, {s.Host.AudioInfo}") });
+        help.Items.Add(new MenuNode { Text = "_About BeamRacer", Click = () => c.Ui.Status($"{NesCore.BuildInfo.Line}, cross-platform preview on {Environment.OSVersion.Platform}, {s.Host.AudioInfo}") });
         return [file, emu, view, help];
     }
 
@@ -130,6 +139,37 @@ static class AppMenus
         menu.Items.Add(Sub("_Video standard", [("auto", "_Auto (by the file name)"), ("ntsc", "_NTSC (60 Hz)"), ("pal", "_PAL (50 Hz)")], () => s.A8Video, (x, v) => x.A8Video = v));
         menu.Items.Add(Sub("_Operating system", [("auto", "_Automatic (your originals if set, else the library's, else built-in)"), ("builtin", "_Built-in (BeamRacer's own)"),
             ("library", "From the _library (the ROMs the library scan found)")], () => s.A8Firmware, (x, v) => x.A8Firmware = v));
+        return menu;
+    }
+
+    /// <summary>Emulation &gt; "&lt;system&gt;: enhancements": the family's sprite limit, overclock and colour correction, as the Windows
+    /// app's MainForm.Enhancements.cs (the same settings, Settings.Enhancements; the host applies them, EnhancementGate).</summary>
+    static MenuNode EnhancementMenu(AppCommands c, EnhancementFamily family, string name, ConsoleSystem[] systems)
+    {
+        var host = c.Session.Host;
+        var offered = EnhancementSet.OfferedBy(family);
+        Enhancements Now() => host.EnhancementSettings[family];
+        void Change(Enhancements e) => c.Set(x =>
+        {
+            string text = e.ToText();
+            if (text.Length == 0) x.Enhancements.Remove(EnhancementSet.Key(family));
+            else x.Enhancements[EnhancementSet.Key(family)] = text;
+        }, (h, _) => h.EnhancementSettings = h.EnhancementSettings.With(family, e));
+        var menu = new MenuNode { Text = name + ": enhancements", Systems = systems };
+        if ((offered & EnhancementKinds.NoSpriteLimit) != 0)
+            menu.Items.Add(new MenuNode { Text = "Remove sprite _limit (less flicker)", Systems = systems, Checked = () => Now().NoSpriteLimit,
+                Enabled = () => !host.NetplayActive && !host.Movies.Active, Click = () => Change(Now() with { NoSpriteLimit = !Now().NoSpriteLimit }) });
+        var oc = new MenuNode { Text = "_Overclock CPU (reduce slowdown; off in hardcore mode)", Systems = systems };
+        foreach (int p in Enhancements.OverclockSteps)
+        {
+            int percent = p;
+            oc.Items.Add(new MenuNode { Text = percent == 0 ? "Off (the real console)" : $"+{percent}% CPU time", Systems = systems, Checked = () => Now().Overclock == percent,
+                Enabled = () => !host.NetplayActive && !host.Movies.Active && !host.Hardcore, Click = () => Change(Now() with { Overclock = percent }) });
+        }
+        menu.Items.Add(oc);
+        if ((offered & EnhancementKinds.ColourCorrection) != 0)
+            menu.Items.Add(new MenuNode { Text = "_Colour correction (LCD colours)", Systems = systems, Checked = () => Now().ColourCorrection,
+                Click = () => Change(Now() with { ColourCorrection = !Now().ColourCorrection }) });
         return menu;
     }
 

@@ -1,4 +1,3 @@
-using System.Diagnostics;
 
 namespace NesEmu;
 
@@ -8,8 +7,8 @@ public static class BatteryMenu
     public static ToolStripMenuItem Build(Form owner, EmulatorHost host, Action<string> status)
     {
         var root = new ToolStripMenuItem("&Battery Save");
-        var export = new ToolStripMenuItem("&Export...", null, (_, _) => Export(owner, host, status));
-        var import = new ToolStripMenuItem("&Import...", null, (_, _) => Import(owner, host, status));
+        var export = new ToolStripMenuItem("&Export…", null, (_, _) => Export(owner, host, status));
+        var import = new ToolStripMenuItem("&Import…", null, (_, _) => Import(owner, host, status));
         var open = new ToolStripMenuItem("&Open saves folder", null, (_, _) => OpenFolder(status));
         root.DropDownItems.AddRange(new ToolStripItem[] { export, import, new ToolStripSeparator(), open });
         root.DropDownOpening += (_, _) => export.Enabled = import.Enabled = host.HasBattery;
@@ -43,7 +42,11 @@ public static class BatteryMenu
             host.ImportBattery(data);
             status("Imported battery save");
         }
-        catch (Exception ex) { MessageBox.Show(owner, "Import failed:\n\n" + ex.Message, "BeamRacer", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+        catch (Exception ex)
+        {
+            // a plugin fault has stopped the game and the Error event has already shown it: no second box for it
+            if (host.IsLoaded) MessageBox.Show(owner, "Import failed:\n\n" + ex.Message, "BeamRacer", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
     }
 
     static void OpenFolder(Action<string> status)
@@ -51,7 +54,7 @@ public static class BatteryMenu
         try
         {
             Directory.CreateDirectory(Settings.SaveDir);
-            Process.Start(new ProcessStartInfo("explorer.exe", "\"" + Settings.SaveDir + "\"") { UseShellExecute = true });
+            ShellOpen.Folder(Settings.SaveDir, create: true);
         }
         catch (Exception ex) { status("Cannot open folder: " + ex.Message); }
     }

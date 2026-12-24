@@ -1,4 +1,6 @@
+using System.Buffers.Binary;
 using AtariCore;
+using NesCore.Media;
 using NesCore.Systems;
 
 /// <summary>The Atari 400/800/XL/XE: the test programs hello8 (a binary load file using CIO, SETVBV and the shadows) and boot8
@@ -97,6 +99,71 @@ static partial class CoreTest
         for (int k = 0; k < frames; k++) { c.ApplyInput(f); c.RunFrame(); }
     }
 
+    /// <summary>A refused state that names the other operating system leaves it alone (the switch is made only after the load has
+    /// gone through), a good one switches, and a state with a brotli body that inflates to 64 MB is refused with a bounded allocation.</summary>
+    static void Atari8Firmware()
+    {
+        const string sys = "Atari 8-bit";
+        byte[] xex = Hello8();
+        var fromBuiltIn = MakeAtari8(xex, "hello8.xex");
+        Run8(fromBuiltIn, 20);
+        byte[] good = fromBuiltIn.SaveState();
+        var on = new Atari8(Atari8Model.Xl) { SampleRate = 48000, PreferOriginal = true };
+        on.SetOriginals(Enumerable.Repeat((byte)0xEA, 0x4000).ToArray(), null); // a stand-in: never the real OS
+        on.Load("hello8.xex", xex);
+        Run8(on, 20);
+        uint? want = on.BiosId;
+        string got;
+        try { on.LoadState(good[..^16]); got = "loaded"; } // cut short in its body: refused after the switch would have been made
+        catch (InvalidDataException) { got = "refused"; }
+        catch (Exception e) { got = "threw " + e.GetType().Name; }
+        Check(got == "refused" && on.BiosId == want && want != BiosIds.BuiltIn,
+            $"{sys}: a refused state naming the built-in operating system leaves the original in use ({got}, BiosId {on.BiosId:X8} before {want:X8})");
+        try { on.LoadState(good); Check(on.BiosId == BiosIds.BuiltIn, $"{sys}: a good state from the built-in operating system loads and switches to it"); }
+        catch (Exception e) { Check(false, $"{sys}: a good state from the built-in operating system loads ({e.GetType().Name}: {e.Message})"); }
+
+        using var bomb = new MemoryStream();
+        bomb.Write(good, 0, 28);
+        using (var z = new System.IO.Compression.BrotliStream(bomb, System.IO.Compression.CompressionLevel.Fastest, true))
+        {
+            var zeros = new byte[1 << 20];
+            for (int i = 0; i < 64; i++) z.Write(zeros);
+        }
+        byte[] evil = bomb.ToArray();
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        try { on.LoadState(evil); got = "loaded"; }
+        catch (InvalidDataException) { got = "refused"; }
+        catch (Exception e) { got = "threw " + e.GetType().Name; }
+        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        Check(got == "refused" && allocated < 64L << 20, $"{sys}: a 64 MB Brotli bomb in a {evil.Length >> 10} KB state is refused ({got}, {allocated >> 20} MB allocated)");
+    }
+
+    /// <summary>A disk the program has written all over (a 12 MB .atr, every block changed) is saved and loaded back: the state's limit is
+    /// the console's own state plus the disk's overlay at worst, so the load takes what the save wrote, and the disk comes back as it was.</summary>
+    static void Atari8LargeDisk()
+    {
+        const string sys = "Atari 8-bit";
+        var atr = new byte[16 + (12 << 20)];
+        atr[0] = 0x96; atr[1] = 0x02; atr[4] = 0x80; atr[6] = 0x0C; // an .atr header: 0xC0000 paragraphs (12 MB), 128-byte sectors
+        var src = MakeAtari8(atr, "big.atr");
+        var img = src.Media!.Set.Images[0];
+        var pattern = new byte[MediaImage.BlockSize];
+        for (int off = 0; off < img.Length; off += MediaImage.BlockSize)
+        {
+            Array.Fill(pattern, (byte)(off >> 8));
+            img.Write(off, pattern.AsSpan(0, Math.Min(MediaImage.BlockSize, img.Length - off))); // the last block may be shorter
+        }
+        byte[] file;
+        try { file = src.SaveState(); }
+        catch (Exception e) { Check(false, $"{sys}: a state of a 12 MB disk written all over is saved ({e.GetType().Name}: {e.Message})"); return; }
+        var dst = MakeAtari8(atr, "big.atr");
+        string got;
+        try { dst.LoadState(file); got = "loaded"; }
+        catch (Exception e) { got = e.GetType().Name + ": " + e.Message; }
+        bool same = got == "loaded" && dst.Media!.Set.Images[0].Data.AsSpan().SequenceEqual(img.Data);
+        Check(same, $"{sys}: a state of a 12 MB disk written all over loads and the disk comes back as saved ({file.Length >> 10} KB compressed, {got})");
+    }
+
     static void Atari8Core()
     {
         const string sys = "Atari 8-bit";
@@ -157,6 +224,41 @@ static partial class CoreTest
         Check(dx.Ram[0x681] == 1 && dx.Ram[0x680] == 1, $"{sys}: the same disk as an .atx boots (status {dx.Ram[0x680]})");
         var t = new AtxDiskProbe(atx);
         Check(t.Missing5 && t.Has4, $"{sys}: an .atx sector the track lacks reads as record not found (10h)");
+        // two copies of sector 2 on track 0 at the same place: the first in the track's list is the copy the head reads (the copies'
+        // bytes differ, so the choice shows; a read that takes the last of equals gives sector 3's bytes instead)
+        var tie = Boot8Atx(atr);
+        const int recT0 = 48, entry1 = recT0 + 40 + 1 * 8, entry2 = recT0 + 40 + 2 * 8; // the list: 40 bytes in, 8 a sector
+        const int entry3 = recT0 + 40 + 3 * 8;
+        tie[entry2] = 2;                                  // the third entry becomes a second copy of sector 2 ...
+        Array.Copy(tie, entry3 + 4, tie, entry2 + 4, 4);  // ... with sector 4's bytes (the boot disk's sectors 2 and 3 are alike)
+        tie[entry2 + 2] = tie[entry1 + 2]; tie[entry2 + 3] = tie[entry1 + 3]; // ... at the first copy's position
+        var tieDisk = AtariDisk.Open(new NesCore.Media.MediaImage("tie", "tie.atx", tie))!;
+        var tieBuf = new byte[128];
+        var tieRead = tieDisk.Read(2, tieBuf, 0);
+        Check(tieRead.Ok && tieBuf.AsSpan().SequenceEqual(atr.AsSpan(16 + 128, 128)),
+            $"{sys}: of two copies of a sector at the same place, the first in the track's list is read");
+        // a sector offset of FFFFFFC0h (-64 in 32 bits) is a record not found, not an exception out of RunFrame; a bounded
+        // mutation loop over the track image (random 32-bit fields, anywhere) reads every sector without a throw
+        var evil = Boot8Atx(atr);
+        BinaryPrimitives.WriteUInt32LittleEndian(evil.AsSpan(112 + 4), 0xFFFFFFC0u);
+        bool evilThrew = false;
+        try { Run8(MakeAtari8(evil, "evil.atx"), 300); } catch (ArgumentOutOfRangeException) { evilThrew = true; }
+        var evilDisk = AtariDisk.Open(new NesCore.Media.MediaImage("e", "e.atx", evil))!;
+        Check(!evilThrew && !evilDisk.Read(4, new byte[128], 0).Ok, $"{sys}: an .atx sector offset of FFFFFFC0h is record not found");
+        var rng = new Random(0x0A7C);
+        int mutantFailures = 0;
+        for (int k = 0; k < 300; k++)
+        {
+            var mut = (byte[])atx.Clone();
+            for (int j = rng.Next(1, 5); j > 0; j--)
+                BinaryPrimitives.WriteUInt32LittleEndian(mut.AsSpan(rng.Next(48, mut.Length - 4)), rng.Next(3) switch { 0 => 0xFFFFFFC0u, 1 => 0x80000000u, _ => (uint)rng.Next() });
+            var md = AtariDisk.Open(new NesCore.Media.MediaImage("m", "m.atx", mut));
+            if (md == null) continue;
+            var buf = new byte[256];
+            try { for (int s = 1; s <= md.SectorCount; s++) md.Read(s, buf.AsSpan(0, md.SizeOf(s)), k * 1000L); }
+            catch (Exception ex) when (ex is ArgumentException or IndexOutOfRangeException or OverflowException) { mutantFailures++; }
+        }
+        Check(mutantFailures == 0, $"{sys}: 300 mutated .atx track images read every sector without an exception ({mutantFailures} threw)");
         // the 130XE's banks and the 800's model boot the disk too
         var xe = MakeAtari8(atr, "boot8.atr", Atari8Model.Xe);
         Run8(xe, 300);

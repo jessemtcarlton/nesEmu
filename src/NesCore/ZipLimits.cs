@@ -12,6 +12,10 @@ public static class ZipLimits
     public const int MaxRomBytes = 64 << 20;
     /// <summary>Largest text file (movie input log, header) taken from a zip.</summary>
     public const int MaxTextBytes = 256 << 20;
+    /// <summary>The most bytes a zip's images hold together when a game's set is read (see <see cref="ZipBudget"/>).</summary>
+    public const long MaxZipBytes = 256L << 20;
+    /// <summary>The most images a zip's set takes (the disks of a multi-disk game, a few tens at most).</summary>
+    public const int MaxZipImages = 16;
 
     /// <summary>Reads a whole entry; throws <see cref="InvalidDataException"/> when it holds more than <paramref name="max"/> bytes.</summary>
     public static byte[] ReadAll(ZipArchiveEntry e, int max)

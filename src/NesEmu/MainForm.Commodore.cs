@@ -34,9 +34,9 @@ public sealed partial class MainForm
         foreach (var (key, text) in new[] { ("auto", "&Automatic (the originals if set, else built-in)"), ("builtin", "&Built-in (BeamRacer's own)"), ("original", "&Original ROMs only") })
             Choice(fw, text, () => _settings.CbmFirmware == key, () => _settings.CbmFirmware = key);
         fw.DropDownItems.Add(new ToolStripSeparator());
-        fw.DropDownItems.Add(new ToolStripMenuItem("Set &VIC-20 ROMs (zip or folder)...", null, (_, _) => PickCbmRoms(CbmKind.Vic20)));
-        fw.DropDownItems.Add(new ToolStripMenuItem("Set &C64 ROMs (zip or folder)...", null, (_, _) => PickCbmRoms(CbmKind.C64)));
-        fw.DropDownItems.Add(new ToolStripMenuItem("Set &1541 drive ROM (zip or file)...", null, (_, _) => PickDriveRom()));
+        fw.DropDownItems.Add(new ToolStripMenuItem("Set &VIC-20 ROMs (zip or folder)…", null, (_, _) => PickCbmRoms(CbmKind.Vic20)));
+        fw.DropDownItems.Add(new ToolStripMenuItem("Set &C64 ROMs (zip or folder)…", null, (_, _) => PickCbmRoms(CbmKind.C64)));
+        fw.DropDownItems.Add(new ToolStripMenuItem("Set &1541 drive ROM (zip or file)…", null, (_, _) => PickDriveRom()));
         fw.DropDownItems.Add(new ToolStripMenuItem("&Forget the original ROMs", null, (_, _) =>
         {
             _settings.CbmVic20Roms = _settings.CbmC64Roms = _settings.Cbm1541Rom = "";

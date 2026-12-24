@@ -188,15 +188,16 @@ public sealed unsafe partial class EmulatorHost
         GbModel? gbModel, string? identityName)
     {
         // the VIC-20 and the C64 open programs, cartridges, disks and tapes their own way (CbmContent: a zip's several files)
-        var cbm = RomFiles.IsCommodore(system) ? CbmContent.Open(data, displayName, patch) : null;
+        // no siblings: on Android a game is a document, and its display name is not a file in this folder (a netplay game never is)
+        var cbm = RomFiles.IsCommodore(system) ? CbmContent.Open(data, displayName, patch, siblings: false) : null;
         if (system == ConsoleSystem.PcEngineCd) throw new InvalidDataException("PC Engine CD-ROM discs are not emulated yet.");
         // a Sega CD disc is read in place (EmulatorHost.SegaCd.cs): its "image" is the disc's identity
         FmTowns? townsDisc = null;
         var disc = system == ConsoleSystem.SegaCd ? PrepareDiscs(displayName)
             : system == ConsoleSystem.FmTowns && RomFiles.IsCdName(displayName) ? PrepareTownsDisc(out townsDisc) // EmulatorHost.FmTowns.cs
             : default((byte[] Identity, Action Load)?);
-        var msx = RomFiles.IsMsx(system) ? MsxCore.MsxContent.Open(data, displayName, patch) : null; // cartridges, tapes, disk sets
-        var a8 = system == ConsoleSystem.Atari8Bit ? AtariCore.Atari8Content.Open(data, displayName, patch) : null; // the Atari computers likewise
+        var msx = RomFiles.IsMsx(system) ? MsxCore.MsxContent.Open(data, displayName, patch, siblings: false) : null; // cartridges, tapes, disk sets
+        var a8 = system == ConsoleSystem.Atari8Bit ? AtariCore.Atari8Content.Open(data, displayName, patch, siblings: false) : null; // the Atari computers likewise
         var file = cbm != null || msx != null || a8 != null || disc != null ? null : RomImage.Read(data, displayName, RomFiles.Extensions(system), patch, patchName, system == ConsoleSystem.SuperNes);
         var image = disc?.Identity ?? cbm?.Image ?? msx?.Image ?? a8?.Image ?? file!.Image;
         ICartridgeCore core;
@@ -265,7 +266,7 @@ public sealed unsafe partial class EmulatorHost
                 core = m;
                 load = () =>
                 {
-                    if (cbm!.Media != null && saveBase != null) NesCore.Media.MediaOverlay.LoadAll(System.IO.Path.Combine(_saveDir, saveBase), cbm.Media);
+                    if (cbm!.Media != null && saveBase != null) foreach (var problem in NesCore.Media.MediaOverlay.LoadAll(System.IO.Path.Combine(_saveDir, saveBase), cbm.Media, read: _saves.Read)) Notice?.Invoke(problem);
                     cbm.LoadInto(m);
                 };
                 break;
@@ -283,7 +284,7 @@ public sealed unsafe partial class EmulatorHost
                 core = t;
                 load = () =>
                 {
-                    if (saveBase != null) NesCore.Media.MediaOverlay.LoadAll(System.IO.Path.Combine(_saveDir, saveBase), set);
+                    if (saveBase != null) foreach (var problem in NesCore.Media.MediaOverlay.LoadAll(System.IO.Path.Combine(_saveDir, saveBase), set, read: _saves.Read)) Notice?.Invoke(problem);
                     t.Load(displayName, set);
                 };
                 break;
@@ -295,7 +296,7 @@ public sealed unsafe partial class EmulatorHost
                 core = m;
                 load = () =>
                 {
-                    if (a8!.Media != null && saveBase != null) NesCore.Media.MediaOverlay.LoadAll(System.IO.Path.Combine(_saveDir, saveBase), a8.Media);
+                    if (a8!.Media != null && saveBase != null) foreach (var problem in NesCore.Media.MediaOverlay.LoadAll(System.IO.Path.Combine(_saveDir, saveBase), a8.Media, read: _saves.Read)) Notice?.Invoke(problem);
                     a8.LoadInto(m);
                 };
                 break;
@@ -310,7 +311,7 @@ public sealed unsafe partial class EmulatorHost
                 {
                     if (msx!.Media == null && MsxCore.Msx.DiskExtensions.Contains(System.IO.Path.GetExtension(msx.FileName).ToLowerInvariant()))
                         msx.Media = new NesCore.Media.MediaSet([new NesCore.Media.MediaImage(System.IO.Path.GetFileNameWithoutExtension(msx.FileName), msx.FileName, msx.Data)]);
-                    if (msx.Media != null && saveBase != null) NesCore.Media.MediaOverlay.LoadAll(System.IO.Path.Combine(_saveDir, saveBase), msx.Media);
+                    if (msx.Media != null && saveBase != null) foreach (var problem in NesCore.Media.MediaOverlay.LoadAll(System.IO.Path.Combine(_saveDir, saveBase), msx.Media, read: _saves.Read)) Notice?.Invoke(problem);
                     msx.LoadInto(m);
                 };
                 break;
@@ -399,6 +400,12 @@ public sealed unsafe partial class EmulatorHost
             _hdValid = false;
             _redraw = true;
         }
+        _saves.Flush(all: true); // the battery save staged under EmuLock above, written outside it
+        RaiseFaultNotice();
+        // a zip cut by its limits (a disk count or the byte budget): the user is told what was left out, once the core has loaded
+        if (cbm != null) foreach (var problem in cbm.Problems) Notice?.Invoke(problem);
+        if (msx != null) foreach (var problem in msx.Problems) Notice?.Invoke(problem);
+        if (a8 != null) foreach (var problem in a8.Problems) Notice?.Invoke(problem);
         if (Gba.Cart?.Notice is { } n && GbaActive) Error?.Invoke(n); // hardware the core does not emulate (tilt, solar sensor, rumble...)
         AchievementsRomLoaded(ephemeralName == null ? image : null);
     }
@@ -559,9 +566,9 @@ public sealed unsafe partial class EmulatorHost
         var c = CartCore!;
         try
         {
-            if (c.HasBattery && _saveFile != null && File.Exists(_saveFile))
+            if (c.HasBattery && _saveFile != null && _saves.Read(_saveFile) is { } save) // as staged, if a write is pending (the same lock)
             {
-                c.LoadBatteryRam(File.ReadAllBytes(_saveFile));
+                c.LoadBatteryRam(save);
                 if (c is GameBoy gb)
                 {
                     long saved = gb.BatterySavedUnixTime, now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
@@ -582,8 +589,9 @@ public sealed unsafe partial class EmulatorHost
         SaveCbmMedia();
         SaveSlotBBattery();
         if (!c.HasBattery || _saveFile == null || c.GetBatteryRam() is not { } data) return;
-        Directory.CreateDirectory(_saveDir);
-        NesCore.Sync.SaveSync.WriteAtomic(_saveFile, data);
+        var copy = (byte[])data.Clone(); // staged: the write happens outside EmuLock, from this copy
+        if (c.System == ConsoleSystem.SegaCd) _saves.Stage(_saveFile, copy, _cartLayout, (int)MegaCd.LayoutOf(copy));
+        else _saves.Stage(_saveFile, copy);
         _lastSaved = (byte[]?)c.BatteryRam?.Clone();
     }
 

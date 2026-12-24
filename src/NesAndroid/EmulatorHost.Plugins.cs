@@ -11,6 +11,9 @@ namespace NesAndroid;
 // arrive as the NES pad's, and ForCore puts them on the plugin's buttons by role.
 public sealed unsafe partial class EmulatorHost
 {
+    /// <summary>A plugin fault recorded under EmuLock (its game is already stopped): the notice <see cref="RaiseFaultNotice"/> raises once
+    /// the lock is let go. Null when there is none.</summary>
+    string? _faultNotice;
     static bool _pluginsRegistered;
     static readonly object PluginLock = new();
     readonly Dictionary<ConsoleSystem, PluginConsoleCore> _pluginCores = new();
@@ -128,17 +131,31 @@ public sealed unsafe partial class EmulatorHost
     /// <summary>The running plugin failed: its game stops with a message; the app carries on.</summary>
     void StopFaultedPlugin(string message)
     {
-        lock (EmuLock)
-        {
-            if (_core is not PluginConsoleCore) return;
-            UserPaused = true;
-            StopMovieLocked();
-            LeaveCartCore();
-            _lastRom = null; RomName = null; SaveBase = null; _saveFile = null;
-            new Span<uint>(_pix, W * H).Clear();
-            _redraw = true;
-        }
-        Error?.Invoke(message + " The game was stopped.");
+        lock (EmuLock) StopFaultedPluginLocked(message);
+        RaiseFaultNotice();
+    }
+
+    /// <summary>The plugin's game is stopped at once (under EmuLock); its notice waits for <see cref="RaiseFaultNotice"/>, which the
+    /// caller runs after it lets the lock go.</summary>
+    void StopFaultedPluginLocked(string message)
+    {
+        if (_core is not PluginConsoleCore) return;
+        UserPaused = true;
+        StopMovieLocked();
+        LeaveCartCore();
+        _lastRom = null; RomName = null; SaveBase = null; _saveFile = null;
+        new Span<uint>(_pix, W * H).Clear();
+        _redraw = true;
+        _faultNotice = message + " The game was stopped.";
+    }
+
+    /// <summary>Announces a plugin fault recorded under EmuLock. Does nothing while EmuLock is held (the outer call raises it).</summary>
+    void RaiseFaultNotice()
+    {
+        if (Monitor.IsEntered(EmuLock)) return;
+        string? notice;
+        lock (EmuLock) { notice = _faultNotice; _faultNotice = null; }
+        if (notice != null) Error?.Invoke(notice);
     }
 
     /// <summary>What the app offers a plugin compiled into it.</summary>

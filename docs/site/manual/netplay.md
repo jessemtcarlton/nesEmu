@@ -15,7 +15,7 @@ one yet.
 
 ## Hosting (desktop)
 
-Load the game, then **Netplay > Host game...** ("Host netplay game"):
+Load the game, then **Netplay > Host game…** ("Host netplay game"):
 
 | Field | Choices |
 |---|---|
@@ -34,14 +34,14 @@ when all players are ready.
 
 ## Joining (desktop)
 
-**Netplay > Join game...** ("Join netplay game"): **Host address:** "Enter the host's IP address (optionally host:port).
+**Netplay > Join game…** ("Join netplay game"): **Host address** "Enter the host's IP address (optionally host:port).
 The host's game is looked for in your library and recent files (any dump of it: header or zip do not matter) and loaded;
 a patch the host plays with is sent to you. Your controller 1 becomes the player number the host gives you (2-4)." Then
 **Connect**. You do not need to load the game first.
 
 ## Android
 
-☰ > **Movie & netplay** > **Netplay...** opens "Netplay (rollback, 2-5 players)": **Host** / **Join**, the address
+☰ > **Movie & netplay** > **Netplay…** opens "Netplay (rollback, 2-5 players)": **Host** / **Join**, the address
 ("Host address, e.g. 192.168.1.20:7845"), **Input delay**, **Netcode**, **Players**, **Speed**, **Turn away waiting
 players** and **Disconnect**. Android hosts cannot offer to send the game, and the store build cannot receive one (see
 [Installing](installing.md#installing-the-apk)).
@@ -53,7 +53,7 @@ revision.
 
 - The joiner's recent files and library folder are searched for any equivalent dump (another header, no header, zipped).
 - The joiner's copy is rebuilt to match the host's exactly, and checked (CRC and SHA-256) before the session starts.
-- Names: with **Netplay > Game names from No-Intro DATs...** ("A folder of No-Intro .dat files: netplay names games by
+- Names: with **Netplay > Game names from No-Intro DATs…** ("A folder of No-Intro .dat files: netplay names games by
   them (title, region, revision). Read only.") games are named from the DATs; otherwise from the file name.
 - Without a match the joiner is told what is needed, for example: You need "Title" (Region) (Revision) for the NES to
   join this game, with the host's file name.
@@ -89,7 +89,7 @@ SHA-256, and "Only accept games you may play, for example homebrew the host made
 - **Input delay**: Auto (from ping) keeps rollbacks to about 3 frames; 0 to 8 frames by hand. More delay means fewer
   rollbacks but more lag.
 
-**Netplay > Statistics...** shows: Player, Playing with, Input delay, Netcode, Session speed, Rollback now, Rollbacks,
+**Netplay > Statistics…** shows: Player, Playing with, Input delay, Netcode, Session speed, Rollback now, Rollbacks,
 Rollback cost, ping and frame advantage.
 
 ## Session speed
@@ -106,7 +106,7 @@ Local speed, fast-forward, slow motion and rewind are off during netplay.
 - Speeds below 100% when a player is in RetroAchievements hardcore: "Speeds below 100% are not allowed in
   RetroAchievements hardcore mode".
 - A different protocol version: "Protocol version mismatch (host X, you Y)". Both players need the same netplay protocol
-  (this version uses protocol 28).
+  (this version uses protocol 29).
 - A plugin platform the joiner does not have, or one without netplay support.
 - During netplay: save states, movies, the TAS editor, the debugger and code/data logger, frame advance, rewind, local
   speed changes ("Not available during netplay").

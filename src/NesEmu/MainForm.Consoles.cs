@@ -34,6 +34,7 @@ public sealed partial class MainForm
         menu.DropDownItems.Add(new ToolStripSeparator());
         menu.DropDownItems.Add(BuildAddOnBiosMenu());
         menu.DropDownItems.Add(BuildSlotBMenu());
+        AddEnhancementItems(menu, NesCore.Systems.EnhancementFamily.SuperNes); // MainForm.Enhancements.cs
         return menu;
     }
 
@@ -65,8 +66,8 @@ public sealed partial class MainForm
             bios.DropDownItems.Add(it);
         }
         bios.DropDownItems.Add(new ToolStripSeparator());
-        bios.DropDownItems.Add(new ToolStripMenuItem("Set the &Sufami Turbo BIOS...", null, (_, _) => LocateAddOnBios(SnesCore.SnesAddOn.SufamiTurbo, false)));
-        bios.DropDownItems.Add(new ToolStripMenuItem("Set the BS-&X BIOS...", null, (_, _) => LocateAddOnBios(SnesCore.SnesAddOn.Satellaview, false)));
+        bios.DropDownItems.Add(new ToolStripMenuItem("Set the &Sufami Turbo BIOS…", null, (_, _) => LocateAddOnBios(SnesCore.SnesAddOn.SufamiTurbo, false)));
+        bios.DropDownItems.Add(new ToolStripMenuItem("Set the BS-&X BIOS…", null, (_, _) => LocateAddOnBios(SnesCore.SnesAddOn.Satellaview, false)));
         bios.DropDownOpening += (_, _) => { foreach (var (m, it) in choices) { it.Checked = m == SnesCore.SnesAddOnBios.Mode; if (m == SnesCore.SnesAddOnBiosMode.Library) MarkLibraryChoice(it, "snes-addon"); } };
         return bios;
     }
@@ -84,7 +85,7 @@ public sealed partial class MainForm
         var empty = new ToolStripMenuItem("&Empty slot B", null, (_, _) => SetSlotB(null));
         slot.DropDownItems.Add(current);
         slot.DropDownItems.Add(new ToolStripSeparator());
-        slot.DropDownItems.Add(new ToolStripMenuItem("&Choose a game...", null, (_, _) =>
+        slot.DropDownItems.Add(new ToolStripMenuItem("&Choose a game…", null, (_, _) =>
         {
             using var dlg = new OpenFileDialog { Title = "Sufami Turbo game for slot B", Filter = "Sufami Turbo (*.st;*.zip)|*.st;*.zip|All files (*.*)|*.*" };
             if (dlg.ShowDialog(this) == DialogResult.OK) SetSlotB(dlg.FileName);
@@ -191,6 +192,7 @@ public sealed partial class MainForm
             fm.Checked = _settings.SmsFm;
             phaser.Checked = _settings.SmsPhaser;
         };
+        AddEnhancementItems(menu, NesCore.Systems.EnhancementFamily.Sega8); // MainForm.Enhancements.cs
         return menu;
     }
 
@@ -285,7 +287,7 @@ public sealed partial class MainForm
             bios.DropDownItems.Add(it);
         }
         bios.DropDownItems.Add(new ToolStripSeparator());
-        bios.DropDownItems.Add(new ToolStripMenuItem("&Set the BIOS file (bios.min)...", null, (_, _) => LocatePmBios(false)));
+        bios.DropDownItems.Add(new ToolStripMenuItem("&Set the BIOS file (bios.min)…", null, (_, _) => LocatePmBios(false)));
         bios.DropDownOpening += (_, _) => { foreach (var (m, it) in choices) { it.Checked = m == PmCore.PmBios.Mode; if (m == PmCore.PmBiosMode.Library) MarkLibraryChoice(it, "pm"); } };
         menu.DropDownItems.Add(bios);
         var rumble = new ToolStripMenuItem("&Rumble on the controller")
@@ -387,6 +389,7 @@ public sealed partial class MainForm
             lowPass.Checked = _settings.MdLowPass;
             ladder.Checked = _settings.MdLadder;
         };
+        AddEnhancementItems(menu, NesCore.Systems.EnhancementFamily.MegaDrive); // MainForm.Enhancements.cs
         return menu;
     }
 
@@ -448,6 +451,7 @@ public sealed partial class MainForm
             tap.Checked = _settings.PceMultitap;
             six.Checked = _settings.PceSixButton;
         };
+        AddEnhancementItems(menu, NesCore.Systems.EnhancementFamily.PcEngine); // MainForm.Enhancements.cs
         return menu;
     }
 
@@ -483,9 +487,10 @@ public sealed partial class MainForm
             bios.DropDownItems.Add(it);
         }
         bios.DropDownItems.Add(new ToolStripSeparator());
-        bios.DropDownItems.Add(new ToolStripMenuItem("&Set gba_bios.bin...", null, (_, _) => LocateGbaBios(false)));
+        bios.DropDownItems.Add(new ToolStripMenuItem("&Set gba_bios.bin…", null, (_, _) => LocateGbaBios(false)));
         bios.DropDownOpening += (_, _) => { foreach (var (m, it) in choices) { it.Checked = m == GbaBiosFile.Mode; if (m == GbaBiosMode.Library) MarkLibraryChoice(it, "gba"); } };
         menu.DropDownItems.Add(bios);
+        AddEnhancementItems(menu, NesCore.Systems.EnhancementFamily.GameBoyAdvance); // MainForm.Enhancements.cs
         return menu;
     }
 
@@ -508,7 +513,7 @@ public sealed partial class MainForm
             bios.DropDownItems.Add(it);
         }
         bios.DropDownItems.Add(new ToolStripSeparator());
-        bios.DropDownItems.Add(new ToolStripMenuItem("&Set the 32X BIOS files...", null, (_, _) => LocateMarsBios(false)));
+        bios.DropDownItems.Add(new ToolStripMenuItem("&Set the 32X BIOS files…", null, (_, _) => LocateMarsBios(false)));
         bios.DropDownOpening += (_, _) => { foreach (var (m, it) in choices) { it.Checked = m == MdCore.MarsBiosFile.Mode; if (m == MdCore.MarsBiosMode.Library) MarkLibraryChoice(it, "32x"); } };
         menu.DropDownItems.Add(bios);
         return menu;

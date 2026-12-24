@@ -118,6 +118,18 @@ public sealed class MediaBay
         foreach (var img in Set.Images) img.WriteState(w);
     }
 
+    /// <summary>The most a state's media can take: every block of every image changed (its index and its bytes), and the slot table.
+    /// A console's state limit is its own state plus this, so a save never writes what its load would refuse.</summary>
+    public long MaxStateBytes
+    {
+        get
+        {
+            long n = 16L + 16L * Slots.Count;
+            foreach (var img in Set.Images) n += 12 + img.Data.Length + 4L * ((img.Data.Length + MediaImage.BlockSize - 1) / MediaImage.BlockSize);
+            return n;
+        }
+    }
+
     /// <summary>Reads a bay saved by <see cref="WriteState"/>: checked completely first (the same images, by CRC and in order; an
     /// image the set lacks is named in the message), then applied. Throws <see cref="InvalidDataException"/> without changing
     /// anything when it does not fit.</summary>
@@ -125,7 +137,9 @@ public sealed class MediaBay
     {
         ArgumentNullException.ThrowIfNull(r);
         long start = r.BaseStream.Position;
-        Read(r, false);
+        // a state cut short is a damaged state, the same refusal as any other (the documented one)
+        try { Read(r, false); }
+        catch (EndOfStreamException) { throw new InvalidDataException("The saved state's media is cut short."); }
         r.BaseStream.Position = start;
         Read(r, true);
     }
@@ -142,6 +156,8 @@ public sealed class MediaBay
         for (int s = 0; s < slots; s++)
         {
             int i = m[s].Index;
+            // -1 is an empty slot; anything below it is a damaged state (it would index the set)
+            if (i < -1) throw new InvalidDataException($"Bad media state (the {Slots[s].Name} image index {i})");
             if (i >= Set.Count || (i >= 0 && Set[i].Crc != m[s].Crc)) throw new InvalidDataException($"The saved state's {Slots[s].Name} held an image (CRC {m[s].Crc:X8}) that is not in this game's set");
             if (i >= 0 && m[s].Side >= Set[i].Sides) throw new InvalidDataException("Bad media state (side)");
         }

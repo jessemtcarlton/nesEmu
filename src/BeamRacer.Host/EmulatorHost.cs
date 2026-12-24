@@ -80,6 +80,7 @@ public sealed partial class EmulatorHost : IDisposable
     {
         ArgumentNullException.ThrowIfNull(platform);
         _platform = platform;
+        _saves = new NesCore.Sync.StagedSaves(m => Notice?.Invoke(m));
         _input = new Input(platform);
         Webcam = platform.CreateCamera(PocketCameraSize.Width, PocketCameraSize.Height);
         _core = Nes; _speedAudio = new SpeedAudio(Nes.Apu.SampleRate); Lua = new NesCore.Scripting.LuaHost(Nes, new LuaEnv(this));
@@ -111,6 +112,8 @@ public sealed partial class EmulatorHost : IDisposable
     /// <summary>Battery save file of a game identity (<see cref="RomName"/>).</summary>
     public static string SavePathFor(string romName) => Path.Combine(Settings.SaveDir, romName + ".sav");
 
+    /// <summary>Stages the running game's battery save (and disk, overlays): the writes happen in <see cref="NesCore.Sync.StagedSaves.Flush"/>,
+    /// after EmuLock is let go. Call under EmuLock.</summary>
     void SaveBattery()
     {
         try
@@ -119,11 +122,16 @@ public sealed partial class EmulatorHost : IDisposable
             SaveDisk();
             var cart = Nes.Cart;
             if (cart == null || !cart.HasBattery || RomPath == null) return;
-            Directory.CreateDirectory(Settings.SaveDir);
-            NesCore.Sync.SaveSync.WriteAtomic(SavePathFor(RomName), cart.Mapper.SaveRam); // atomic: the save sync may read it from another thread
-            _lastSaved = (byte[])cart.Mapper.SaveRam.Clone();
+            var ram = (byte[])cart.Mapper.SaveRam.Clone(); // the file's bytes: the emulation keeps running on SaveRam
+            _saves.Stage(SavePathFor(RomName), ram);
+            _lastSaved = ram;
         }
-        catch { }
+        catch (PluginFaultException ex)
+        {
+            // a plugin's save RAM failed: its game stops, as on any other fault, instead of the failure reaching the emulation thread or the UI
+            // (under EmuLock here: the notice waits for RaiseFaultNotice, which the caller runs after the lock)
+            StopFaultedPluginLocked(ex.Message); // EmulatorHost.Plugins.cs
+        }
     }
 
     string? StatePath(int slot) => RomPath == null ? null : Path.Combine(Settings.SaveDir, RomName + ".ss" + slot);
@@ -191,6 +199,12 @@ public sealed partial class EmulatorHost : IDisposable
     /// dialog's Game &amp; Watch filter: its .bin dumps carry no header).</summary>
     public void LoadRom(string path, string? patchPath = null, ConsoleSystem? asSystem = null)
     {
+        try { LoadRomFile(path, patchPath, asSystem); }
+        finally { RaiseFaultNotice(); } // a save fault the load's pre-save recorded is raised even when the load throws
+    }
+
+    void LoadRomFile(string path, string? patchPath, ConsoleSystem? asSystem)
+    {
         var system = asSystem ?? RomFiles.Detect(path);
         if (Platforms.Find(system) is { IsBuiltIn: false } plugin) { LoadPluginGame(plugin, path, patchPath); return; } // EmulatorHost.Plugins.cs
         if (system != ConsoleSystem.Nes) { LoadCartridgeGame(system, path, patchPath); return; } // EmulatorHost.System.cs
@@ -232,9 +246,8 @@ public sealed partial class EmulatorHost : IDisposable
             FdsAfterLoad(cart);
             try
             {
-                if (cart.HasBattery && path != null && File.Exists(SavePathFor(RomName)))
+                if (cart.HasBattery && path != null && _saves.Read(SavePathFor(RomName)) is { } data) // as staged, if a write is pending
                 {
-                    var data = File.ReadAllBytes(SavePathFor(RomName));
                     Array.Copy(data, cart.Mapper.SaveRam, Math.Min(data.Length, cart.Mapper.SaveRam.Length));
                 }
             }
@@ -244,6 +257,8 @@ public sealed partial class EmulatorHost : IDisposable
             Paused = false;
             Interlocked.Exchange(ref FramesRun, 0);
         }
+        _saves.Flush(all: true); // the battery save staged above, written outside EmuLock (EmulatorHost.Battery.cs)
+        RaiseFaultNotice();
         ClearAudio();
         if (ephemeralName == null) AchievementsRomLoaded(); // a game received over netplay is not looked up anywhere
         else Achievements?.UnloadGame();
@@ -276,6 +291,7 @@ public sealed partial class EmulatorHost : IDisposable
                 _audio?.Pump();
                 _speedAudio.ResetMeasure();
                 IdlePacing(); // GPU view: redraw after a resize / option change while paused
+                _saves.Flush(); // saves staged by a close or a game swap are written while idle too
                 Thread.Sleep(5);
                 next = sw.ElapsedTicks; fpsStart = next; fpsCount = 0;
                 continue;
@@ -323,6 +339,7 @@ public sealed partial class EmulatorHost : IDisposable
                             Lua.AfterFrame();
                             // RetroAchievements: real frames only (run-ahead's speculative frames were rolled back above)
                             AchievementsFrame(tas != null || Movies.Mode == MovieMode.Playing);
+                            EnforceDebugMutes(); // EmulatorHost.DebugMutes.cs: hardcore or netplay clears the viewers' mutes
                             if (Nsf != null) { Nsf.Update(); if (Nsf.Stopped) Paused = true; } // NSF player: fade, end of track, auto-advance
                         }
                         if (frameDone && np == null) AutoSaveTick(); // periodic autosave (EmulatorHost.Close.cs)
@@ -439,6 +456,8 @@ public sealed partial class EmulatorHost : IDisposable
         StopPresentThread();
         DisconnectNetplay();
         lock (EmuLock) { StopMovieLocked(); SaveBattery(); AttachHdPackLocked(null); }
+        RaiseFaultNotice();
+        _saves.Flush(all: true);
         if (stopped) { StopPmRumble(); DisposePluginCores(); }
         if (stopped) _audio?.Dispose();
         if (_timerPeriod) { _timerPeriod = false; _ = timeEndPeriod(1); }

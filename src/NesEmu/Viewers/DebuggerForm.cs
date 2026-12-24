@@ -24,7 +24,7 @@ public sealed class DebuggerForm : ViewerForm
     int _logVersion = -1;
     readonly TextBox _addAddr = new() { Width = 90, Font = new Font("Consolas", 10f), PlaceholderText = "addr[-addr]" };
     readonly CheckBox _wr = new() { Text = "R", AutoSize = true }, _ww = new() { Text = "W", AutoSize = true, Checked = true };
-    readonly ToolStripButton _traceBtn = new("Trace...") { CheckOnClick = false };
+    readonly ToolStripButton _traceBtn = new("Trace…") { CheckOnClick = false };
     int _lastStop = -1;
     bool _lastBroken, _updating;
     string _listKey = "";
@@ -67,12 +67,12 @@ public sealed class DebuggerForm : ViewerForm
         tb.Items.Add(_traceBtn);
         tb.Items.Add(new ToolStripSeparator());
         var symMenu = new ToolStripDropDownButton("Symbols");
-        symMenu.DropDownItems.Add("Load symbol file (.dbg .nl .mlb .labels)...", null, (_, _) => LoadSymbolFile());
+        symMenu.DropDownItems.Add("Load symbol file (.dbg .nl .mlb .labels)…", null, (_, _) => LoadSymbolFile());
         symMenu.DropDownItems.Add("Reload symbol files next to the ROM", null, (_, _) => Do(() => { _dbg.Symbols.Clear(); if (Host.RomPath != null) _dbg.Symbols.LoadForRom(Host.RomPath); }));
         symMenu.DropDownItems.Add("Save user labels", null, (_, _) => SaveLabels());
         symMenu.DropDownItems.Add("Clear all symbols", null, (_, _) => Do(() => _dbg.Symbols.Clear()));
         tb.Items.Add(symMenu);
-        B("CDL...", "Code/Data Logger window", () => (Owner as MainForm)?.ShowCdl());
+        B("CDL…", "Code/Data Logger window", () => (Owner as MainForm)?.ShowCdl());
 
         // ---- goto bar (above disassembly)
         var gb = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 36, Padding = new Padding(2, 2, 0, 0) };
@@ -118,8 +118,8 @@ public sealed class DebuggerForm : ViewerForm
 
         // breakpoint list + add controls
         var bpPanel = new Panel { Dock = DockStyle.Fill };
-        _list.Columns.Add("Type", 70); _list.Columns.Add("Address", 120); _list.Columns.Add("Mode", 40); _list.Columns.Add("Condition / log", 150); _list.Columns.Add("Hits", 50);
-        DpiUi.ScaleColumns(_list);
+        // 430 logical px in all; the breakpoint columns must fit at 144 DPI, so Condition takes the room Address gives up
+        _list.Columns.Add("Type", 90); _list.Columns.Add("Address", 120); _list.Columns.Add("Mode", 45); _list.Columns.Add("Condition / log", 130); _list.Columns.Add("Hits", 45);
         _list.ItemChecked += (_, e) => { if (_updating) return; ApplyListChecks(); };
         var addBar = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 76, Padding = new Padding(2) };
         addBar.Controls.Add(_addAddr);
@@ -132,7 +132,7 @@ public sealed class DebuggerForm : ViewerForm
         _addAddr.PlaceholderText = "addr[-addr] or label";
         del.Click += (_, _) => RemoveSelected();
         var listMenu = new ContextMenuStrip();
-        listMenu.Items.Add("Properties (condition, hit count, logpoint)...", null, (_, _) => { if (_list.SelectedItems.Count > 0 && _list.SelectedItems[0].Tag is BreakItem bi) EditBreakItem(bi); });
+        listMenu.Items.Add("Properties (condition, hit count, logpoint)…", null, (_, _) => { if (_list.SelectedItems.Count > 0 && _list.SelectedItems[0].Tag is BreakItem bi) EditBreakItem(bi); });
         listMenu.Items.Add("Reset hit counts", null, (_, _) => Do(_dbg.ResetHitCounts));
         listMenu.Items.Add("Remove", null, (_, _) => RemoveSelected());
         _list.ContextMenuStrip = listMenu;
@@ -207,11 +207,11 @@ public sealed class DebuggerForm : ViewerForm
         var m = new ContextMenuStrip();
         ushort Sel() => _view.Selected >= 0 ? (ushort)_view.Selected : Nes.Cpu.PC;
         m.Items.Add("Toggle breakpoint (F9)", null, (_, _) => { var a = Sel(); Do(() => _dbg.ToggleBreakpoint(a)); });
-        m.Items.Add("Breakpoint properties (condition / hit count / logpoint)...", null, (_, _) => { var a = Sel(); EditBreakItem(_dbg.FindBreakpoint(a) ?? AddBp(a)); });
+        m.Items.Add("Breakpoint properties (condition / hit count / logpoint)…", null, (_, _) => { var a = Sel(); EditBreakItem(_dbg.FindBreakpoint(a) ?? AddBp(a)); });
         m.Items.Add("Run to here (F4)", null, (_, _) => RunToCursor());
         m.Items.Add("Set PC here", null, (_, _) => { var a = Sel(); if (_dbg.Broken) { Do(() => Nes.Cpu.PC = a); _lastStop = -1; } });
         m.Items.Add(new ToolStripSeparator());
-        m.Items.Add("Add / edit label...", null, (_, _) => EditLabel(Sel()));
+        m.Items.Add("Add / edit label…", null, (_, _) => EditLabel(Sel()));
         m.Items.Add("Remove label", null, (_, _) => { var a = Sel(); Do(() => _dbg.Symbols.Remove(a)); SaveLabels(); });
         m.Items.Add(new ToolStripSeparator());
         m.Items.Add("Copy address", null, (_, _) => Clipboard.SetText("$" + Sel().ToString("X4", CultureInfo.InvariantCulture)));
@@ -437,7 +437,7 @@ public sealed class DebuggerForm : ViewerForm
             _logBox.Text = string.Join("\r\n", ll.Skip(Math.Max(0, ll.Length - 200)));
             _logBox.SelectionStart = _logBox.TextLength; _logBox.ScrollToCaret();
         }
-        _traceBtn.Text = _dbg.Tracing ? "Stop Trace" : "Trace...";
+        _traceBtn.Text = _dbg.Tracing ? "Stop Trace" : "Trace…";
         var srcLine = _view.Selected >= 0 ? _dbg.Symbols.SourceLine((ushort)_view.Selected) : null;
         string src = srcLine != null ? $"   [{Path.GetFileName(srcLine.Value.File)}:{srcLine.Value.Line}]" : "";
         string st = !nes.IsLoaded ? "No ROM loaded"

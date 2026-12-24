@@ -60,6 +60,11 @@ States are written by reflection over the live object graph (`SaveState.cs`), wi
   rebuilt from saved fields when it's needed (`Nes.AfterStateLoad` is the place for whole-console fix-ups).
 - Load is validated **before** the running game is touched, and nothing loaded from a state is used as an unchecked index:
   states come from files and netplay peers, so treat them as untrusted input (see "Untrusted input" below).
+- A state may not **empty** a class or array field the console has (the next frame would fail on it), nor an **item** of an
+  array field: the walker refuses it. A field that is really null in normal use (an optional chip, a disc that can be ejected)
+  is marked `[StateNullable]`. On an array of arrays, `[StateNullable]` lets its **items** be empty too: a drive channel with no file
+  open, a closed channel's buffer. An array of objects never has an empty item: a state that empties one is refused, whatever the attribute says. An emptied array item is kept for the undo of a load, so a refused state puts it back. A
+  console's post-load check (`StateIsConsistent`) is passed to the load, so a refused state is undone by the same transaction.
 - `NesTest statetest`, `statecompat` (states of earlier builds) and `rewindtest` must pass after any change to emulated state.
 
 ## Threads and locks
@@ -76,7 +81,9 @@ Rules:
 
 - **`EmuLock` guards the console.** Anything that reads or writes `Nes`, its chips or its mapper from outside the emulation
   thread takes it. Keep the time inside short (no file or network I/O, no UI calls, no `Invoke`), since the emulation thread
-  waits on it every frame.
+  waits on it every frame. A debug viewer's refresh (`ViewerForm.SafeRefresh`) also runs under the lock: it copies only what it shows, so a
+  refresh stays well under a millisecond, and it may set control properties (text, checked state, sizes, `Invalidate`). Handlers
+  those setters raise run under the lock too and follow the same rule: they never paint, never `Invoke` and never do I/O.
 - **`FrontLock` guards the finished picture** (`Front`, overlays). Copy in or out with `Buffer.BlockCopy` and let go.
 - Lock order: `EmuLock` before `FrontLock`, never the other way round. Never wait for the UI thread (`Invoke`) while holding
   either lock: `BeginInvoke` only.
