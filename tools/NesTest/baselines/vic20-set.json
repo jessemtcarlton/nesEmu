@@ -16,9 +16,9 @@
     "set:Commodore - VIC-20/Adventureland Adventure (World) (SYS 32592).zip": {
       "system": "VIC20",
       "crc": "47c59df4",
-      "600": "428f0114:3a54684d",
-      "1800": "41236f40:4b83c08d",
-      "3000": "c753defc:4b83c08d"
+      "600": "69c6ce18:3a54684d",
+      "1800": "99f54efc:4b83c08d",
+      "3000": "2f1869c0:4b83c08d"
     },
     "set:Commodore - VIC-20/Aggressor (Europe).zip": {
       "system": "VIC20",
@@ -65,16 +65,16 @@
     "set:Commodore - VIC-20/Amazing Maze (World) (Alt).zip": {
       "system": "VIC20",
       "crc": "d77c00f7",
-      "600": "93d54757:ba526073",
-      "1800": "779a538b:ba526073",
-      "3000": "cc72bdcc:ba526073"
+      "600": "87241133:afc75ecd",
+      "1800": "8db85e83:afc75ecd",
+      "3000": "aed0868c:afc75ecd"
     },
     "set:Commodore - VIC-20/Amazing Maze (World).zip": {
       "system": "VIC20",
       "crc": "e50e9e0d",
-      "600": "93d54757:ba526073",
-      "1800": "779a538b:ba526073",
-      "3000": "cc72bdcc:ba526073"
+      "600": "87241133:afc75ecd",
+      "1800": "8db85e83:afc75ecd",
+      "3000": "aed0868c:afc75ecd"
     },
     "set:Commodore - VIC-20/Amidar (Europe).zip": {
       "system": "VIC20",
@@ -121,9 +121,9 @@
     "set:Commodore - VIC-20/Arcadia (Europe).zip": {
       "system": "VIC20",
       "crc": "9eac9fab",
-      "600": "dc4b91ad:e2207400",
-      "1800": "1e0a610c:0a640a50",
-      "3000": "edc1e7a4:405f3cfb"
+      "600": "b55da9a1:886b4cdb",
+      "1800": "11477de1:6b97b6e9",
+      "3000": "a6add7a9:8756e1d9"
     },
     "set:Commodore - VIC-20/Artillery Duel (Japan, USA).zip": {
       "system": "VIC20",
@@ -184,16 +184,16 @@
     "set:Commodore - VIC-20/BASIC 4.0 (World) (Program).zip": {
       "system": "VIC20",
       "crc": "3438e66a",
-      "600": "5ab82432:3a54684d",
-      "1800": "64c09240:3a54684d",
-      "3000": "86aead48:3a54684d"
+      "600": "ecf5690a:a3d7339c",
+      "1800": "00cc7fde:a3d7339c",
+      "3000": "19762c55:a3d7339c"
     },
     "set:Commodore - VIC-20/BASIC V5 (World) (Program).zip": {
       "system": "VIC20",
       "crc": "995b9a2f",
-      "600": "d734b575:6a426e7d",
-      "1800": "d734b575:6a426e7d",
-      "3000": "d734b575:6a426e7d"
+      "600": "046f7572:bb18fa1e",
+      "1800": "046f7572:bb18fa1e",
+      "3000": "046f7572:bb18fa1e"
     },
     "set:Commodore - VIC-20/Bandits (Japan, USA).zip": {
       "system": "VIC20",
@@ -240,16 +240,16 @@
     "set:Commodore - VIC-20/Bug Crusher (World).zip": {
       "system": "VIC20",
       "crc": "cfc4446e",
-      "600": "6e5443a7:0911027b",
-      "1800": "22d18814:280d1059",
-      "3000": "1b008c0d:4f7c7f99"
+      "600": "13cc6ff2:0911027b",
+      "1800": "3b82800a:280d1059",
+      "3000": "9b9709db:4f7c7f99"
     },
     "set:Commodore - VIC-20/Buti Toolkit (World) (Program).zip": {
       "system": "VIC20",
       "crc": "cb38dae6",
-      "600": "65557da1:073fb37a",
-      "1800": "797f05d5:073fb37a",
-      "3000": "8bdeb1f2:073fb37a"
+      "600": "207e5169:073fb37a",
+      "1800": "86fa1d4d:073fb37a",
+      "3000": "e19860fa:073fb37a"
     },
     "set:Commodore - VIC-20/Cannonball Blitz (Japan, USA).zip": {
       "system": "VIC20",
@@ -275,9 +275,9 @@
     "set:Commodore - VIC-20/Cassette Turbo (World) (Program).zip": {
       "system": "VIC20",
       "crc": "f241e75b",
-      "600": "bb73770e:3a54684d",
-      "1800": "9669a27a:3a54684d",
-      "3000": "19ef4b51:3a54684d"
+      "600": "1c6a15de:3a54684d",
+      "1800": "3276fc8b:3a54684d",
+      "3000": "796c8c52:3a54684d"
     },
     "set:Commodore - VIC-20/Catch-a-Snatch (Europe).zip": {
       "system": "VIC20",
@@ -366,9 +366,9 @@
     "set:Commodore - VIC-20/Commodore Artist (Japan, USA) (Program).zip": {
       "system": "VIC20",
       "crc": "90b0c9bc",
-      "600": "1248ac8e:12d02f95",
-      "1800": "b80ab0ec:12d02f95",
-      "3000": "1bf70a2b:12d02f95"
+      "600": "831a3b6a:12d02f95",
+      "1800": "1125e384:12d02f95",
+      "3000": "7a0e9deb:12d02f95"
     },
     "set:Commodore - VIC-20/Computer War (World).zip": {
       "system": "VIC20",
@@ -380,9 +380,9 @@
     "set:Commodore - VIC-20/Congo Bongo (Japan, USA).zip": {
       "system": "VIC20",
       "crc": "c8471c13",
-      "600": "be749472:da206a0b",
-      "1800": "38296f00:da206a0b",
-      "3000": "0cb6c399:da206a0b"
+      "600": "51396ee3:da206a0b",
+      "1800": "1aea9141:da206a0b",
+      "3000": "a7e279c4:da206a0b"
     },
     "set:Commodore - VIC-20/Cosmic Cruncher (World) (Alt 2).zip": {
       "system": "VIC20",
@@ -415,9 +415,9 @@
     "set:Commodore - VIC-20/Count Adventure, The (World) (SYS 32592).zip": {
       "system": "VIC20",
       "crc": "05acb7ab",
-      "600": "124727c1:3a54684d",
-      "1800": "f368aa89:3a54684d",
-      "3000": "ab1fead1:4b83c08d"
+      "600": "c1072935:3a54684d",
+      "1800": "e87d335d:3a54684d",
+      "3000": "4c698145:4b83c08d"
     },
     "set:Commodore - VIC-20/Creepy Corridors (Japan, USA).zip": {
       "system": "VIC20",
@@ -444,15 +444,15 @@
       "system": "VIC20",
       "crc": "d6c393ab",
       "600": "f2375fd1:68e73c22",
-      "1800": "f0703112:5bdb4b7f",
-      "3000": "fbe97ffb:03d0fd5d"
+      "1800": "fd155bce:106b9ede",
+      "3000": "6f509214:30ea2f82"
     },
     "set:Commodore - VIC-20/Dancing Bear, The (Japan, USA).zip": {
       "system": "VIC20",
       "crc": "afd7bdfb",
-      "600": "076e691e:6321e237",
-      "1800": "ebae18c8:f57e60c4",
-      "3000": "a5742610:e69122d0"
+      "600": "bf4a2e1c:6321e237",
+      "1800": "e4c7e1cb:f57e60c4",
+      "3000": "a578210b:e69122d0"
     },
     "set:Commodore - VIC-20/Deadly Duck (Europe).zip": {
       "system": "VIC20",
@@ -464,9 +464,9 @@
     "set:Commodore - VIC-20/Deadly Skies (Europe).zip": {
       "system": "VIC20",
       "crc": "6ea53c70",
-      "600": "37ebf7e2:9f8eabc7",
-      "1800": "b8fcb3e1:7c84ce17",
-      "3000": "3c0d9f21:1ceba12a"
+      "600": "6e1eaa6a:8b130dd7",
+      "1800": "02ddbc3c:d61a0bbe",
+      "3000": "31ed970f:743ced44"
     },
     "set:Commodore - VIC-20/Defender (World) (v1.1).zip": {
       "system": "VIC20",
@@ -527,9 +527,9 @@
     "set:Commodore - VIC-20/Droids (World).zip": {
       "system": "VIC20",
       "crc": "42bf39be",
-      "600": "c42a4f6a:9d0ec123",
-      "1800": "173f2596:58a1f6cb",
-      "3000": "6cd01481:30559b38"
+      "600": "7ee72312:9d0ec123",
+      "1800": "dc162a87:58a1f6cb",
+      "3000": "877efe78:30559b38"
     },
     "set:Commodore - VIC-20/E.T. - The Extra Terrestrial (Europe) (Alt).zip": {
       "system": "VIC20",
@@ -548,9 +548,9 @@
     "set:Commodore - VIC-20/ExBASIC Level II (World) (Program).zip": {
       "system": "VIC20",
       "crc": "3f3a0e1b",
-      "600": "40acd693:073fb37a",
-      "1800": "ff5ec0cb:073fb37a",
-      "3000": "fa9a3038:073fb37a"
+      "600": "ec254aad:073fb37a",
+      "1800": "7c33a31d:073fb37a",
+      "3000": "54a7f032:073fb37a"
     },
     "set:Commodore - VIC-20/Face Maker (World) (Alt).zip": {
       "system": "VIC20",
@@ -625,16 +625,16 @@
     "set:Commodore - VIC-20/Garden Wars (Japan, USA) (Alt).zip": {
       "system": "VIC20",
       "crc": "d31239fe",
-      "600": "503904ad:a81ecdd4",
-      "1800": "b9aa44e5:d01e359f",
-      "3000": "5e577e07:0ac3040c"
+      "600": "8e7c4094:a81ecdd4",
+      "1800": "67541b8a:f4762755",
+      "3000": "63ecc5a8:cc0e5598"
     },
     "set:Commodore - VIC-20/Garden Wars (Japan, USA).zip": {
       "system": "VIC20",
       "crc": "e5117308",
-      "600": "c94e0983:a81ecdd4",
-      "1800": "e913f683:d01e359f",
-      "3000": "7cd97d89:0ac3040c"
+      "600": "69f503e6:a81ecdd4",
+      "1800": "a58296f8:f4762755",
+      "3000": "6fb45406:cc0e5598"
     },
     "set:Commodore - VIC-20/Ghost Manor (Japan, USA).zip": {
       "system": "VIC20",
@@ -646,16 +646,16 @@
     "set:Commodore - VIC-20/Gold Fever (World).zip": {
       "system": "VIC20",
       "crc": "90c65375",
-      "600": "b4541a32:8ee602f6",
-      "1800": "7ef14ae8:5e1dbbfe",
-      "3000": "7af05b43:9591097a"
+      "600": "8369a1e3:8ee602f6",
+      "1800": "95bffa1b:40d47d42",
+      "3000": "f9f86351:50d165ae"
     },
     "set:Commodore - VIC-20/Gorf (Japan, USA).zip": {
       "system": "VIC20",
       "crc": "3f06ac97",
-      "600": "9bc8b0b1:ff8efa5d",
-      "1800": "c26bcec6:371181de",
-      "3000": "b90eb365:f80f059f"
+      "600": "80c61f93:ff8efa5d",
+      "1800": "9f1d6c47:41d6fbe7",
+      "3000": "37858f68:d9bb72b8"
     },
     "set:Commodore - VIC-20/Gridrunner (Europe).zip": {
       "system": "VIC20",
@@ -681,23 +681,23 @@
     "set:Commodore - VIC-20/HesMon (World) (v1.1) (Alt) (Program).zip": {
       "system": "VIC20",
       "crc": "de4937f5",
-      "600": "10e42c14:ce9e3587",
-      "1800": "10e42c14:ce9e3587",
-      "3000": "10e42c14:ce9e3587"
+      "600": "aee21b97:ce9e3587",
+      "1800": "aee21b97:ce9e3587",
+      "3000": "aee21b97:ce9e3587"
     },
     "set:Commodore - VIC-20/HesMon (World) (v1.1) (Program).zip": {
       "system": "VIC20",
       "crc": "e6c5b849",
-      "600": "10e42c14:ce9e3587",
-      "1800": "10e42c14:ce9e3587",
-      "3000": "10e42c14:ce9e3587"
+      "600": "aee21b97:ce9e3587",
+      "1800": "aee21b97:ce9e3587",
+      "3000": "aee21b97:ce9e3587"
     },
     "set:Commodore - VIC-20/HesWriter (World) (v1.1) (Program).zip": {
       "system": "VIC20",
       "crc": "d60a9372",
-      "600": "5971ae9b:073fb37a",
-      "1800": "b71972c3:073fb37a",
-      "3000": "ee7cf554:073fb37a"
+      "600": "3017276d:b5b1234e",
+      "1800": "4823ab29:b5b1234e",
+      "3000": "05c882ea:b5b1234e"
     },
     "set:Commodore - VIC-20/Hires Toolkit (World) (SYS 45056) (Program).zip": {
       "system": "VIC20",
@@ -717,22 +717,22 @@
       "system": "VIC20",
       "crc": "a2a3dc00",
       "600": "1ecece06:76851bc7",
-      "1800": "09b100ec:33bd095f",
-      "3000": "8d01df08:3d12077f"
+      "1800": "c008a20a:33bd095f",
+      "3000": "2497c1b6:3d12077f"
     },
     "set:Commodore - VIC-20/IFR (Flight Simulator) (World) (Alt).zip": {
       "system": "VIC20",
       "crc": "9770700a",
-      "600": "761552d9:bbf6e084",
-      "1800": "cb8f70dd:bbf6e084",
-      "3000": "fc617caa:bbf6e084"
+      "600": "34bb9603:73ef5b5a",
+      "1800": "bc409b45:73ef5b5a",
+      "3000": "bffee89e:73ef5b5a"
     },
     "set:Commodore - VIC-20/IFR (Flight Simulator) (World).zip": {
       "system": "VIC20",
       "crc": "fb97bd96",
-      "600": "761552d9:bbf6e084",
-      "1800": "cb8f70dd:bbf6e084",
-      "3000": "fc617caa:bbf6e084"
+      "600": "34bb9603:73ef5b5a",
+      "1800": "bc409b45:73ef5b5a",
+      "3000": "bffee89e:73ef5b5a"
     },
     "set:Commodore - VIC-20/In the Chips (Japan, USA).zip": {
       "system": "VIC20",
@@ -800,9 +800,9 @@
     "set:Commodore - VIC-20/Kindercomp (World).zip": {
       "system": "VIC20",
       "crc": "c34d6ac4",
-      "600": "72daea8d:82135d58",
-      "1800": "a700e755:82135d58",
-      "3000": "ac12f69a:82135d58"
+      "600": "1c91892a:c9303a01",
+      "1800": "113e5661:342b7ddb",
+      "3000": "da8b7c2b:1e7d5595"
     },
     "set:Commodore - VIC-20/Lazer Zone (World).zip": {
       "system": "VIC20",
@@ -863,23 +863,23 @@
     "set:Commodore - VIC-20/Menagerie (World) (Alt 2).zip": {
       "system": "VIC20",
       "crc": "3f47da5d",
-      "600": "e7278e26:37d184a2",
-      "1800": "5e1a5fd4:576c9a6e",
-      "3000": "f2d3800a:3362a2bf"
+      "600": "d41c97a8:37d184a2",
+      "1800": "a9709a22:576c9a6e",
+      "3000": "813e4e83:3362a2bf"
     },
     "set:Commodore - VIC-20/Menagerie (World) (Alt).zip": {
       "system": "VIC20",
       "crc": "95c40cdf",
-      "600": "e7278e26:37d184a2",
-      "1800": "5e1a5fd4:576c9a6e",
-      "3000": "f2d3800a:3362a2bf"
+      "600": "d41c97a8:37d184a2",
+      "1800": "a9709a22:576c9a6e",
+      "3000": "813e4e83:3362a2bf"
     },
     "set:Commodore - VIC-20/Menagerie (World).zip": {
       "system": "VIC20",
       "crc": "a3c74629",
-      "600": "e7278e26:37d184a2",
-      "1800": "5e1a5fd4:576c9a6e",
-      "3000": "f2d3800a:3362a2bf"
+      "600": "d41c97a8:37d184a2",
+      "1800": "a9709a22:576c9a6e",
+      "3000": "813e4e83:3362a2bf"
     },
     "set:Commodore - VIC-20/Meteor Run (Europe).zip": {
       "system": "VIC20",
@@ -912,9 +912,9 @@
     "set:Commodore - VIC-20/Mission Impossible Adventure (World) (SYS 32592).zip": {
       "system": "VIC20",
       "crc": "e385353a",
-      "600": "c79f60bc:3a54684d",
-      "1800": "18142000:3a54684d",
-      "3000": "24095e84:4b83c08d"
+      "600": "c91fbb10:3a54684d",
+      "1800": "2541e8ec:3a54684d",
+      "3000": "b966d2b8:4b83c08d"
     },
     "set:Commodore - VIC-20/Mole Attack (Japan, USA) (Alt).zip": {
       "system": "VIC20",
@@ -1031,9 +1031,9 @@
     "set:Commodore - VIC-20/Omega Race (Japan, USA).zip": {
       "system": "VIC20",
       "crc": "59581bf3",
-      "600": "9056bd4b:eeb1f6c0",
-      "1800": "7633cb4a:709b340e",
-      "3000": "cce63049:2c4a6d01"
+      "600": "f2538ea2:eeb1f6c0",
+      "1800": "b7048f39:709b340e",
+      "3000": "4f09a07a:2c4a6d01"
     },
     "set:Commodore - VIC-20/Outworld (Europe).zip": {
       "system": "VIC20",
@@ -1074,8 +1074,8 @@
       "system": "VIC20",
       "crc": "276857e9",
       "600": "34e1457e:13a74e67",
-      "1800": "09b100ec:33bd095f",
-      "3000": "8d01df08:3d12077f"
+      "1800": "c008a20a:33bd095f",
+      "3000": "2497c1b6:3d12077f"
     },
     "set:Commodore - VIC-20/Pharaoh's Curse (World) (Alt).zip": {
       "system": "VIC20",
@@ -1115,9 +1115,9 @@
     "set:Commodore - VIC-20/Pirate's Cove Adventure (World) (SYS 32592).zip": {
       "system": "VIC20",
       "crc": "27cfafa3",
-      "600": "c102bac7:3a54684d",
-      "1800": "c5cbd3cf:4b83c08d",
-      "3000": "21cd5a07:4b83c08d"
+      "600": "c348dce3:3a54684d",
+      "1800": "1828e76b:4b83c08d",
+      "3000": "5bbcd223:4b83c08d"
     },
     "set:Commodore - VIC-20/Poker (Japan, USA) (Alt).zip": {
       "system": "VIC20",
@@ -1304,16 +1304,16 @@
     "set:Commodore - VIC-20/Sargon II Chess (Japan, USA) (Alt).zip": {
       "system": "VIC20",
       "crc": "f7a9f922",
-      "600": "6ffabfa1:5ae21771",
-      "1800": "3e36c26f:5ae21771",
-      "3000": "7c10fae6:5ae21771"
+      "600": "03aad615:5ae21771",
+      "1800": "b166874d:5ae21771",
+      "3000": "03cf3e4a:5ae21771"
     },
     "set:Commodore - VIC-20/Sargon II Chess (Japan, USA).zip": {
       "system": "VIC20",
       "crc": "cd1ca8ec",
-      "600": "6ffabfa1:5ae21771",
-      "1800": "3e36c26f:5ae21771",
-      "3000": "7c10fae6:5ae21771"
+      "600": "03aad615:5ae21771",
+      "1800": "b166874d:5ae21771",
+      "3000": "03cf3e4a:5ae21771"
     },
     "set:Commodore - VIC-20/Satellite Patrol (Japan, USA).zip": {
       "system": "VIC20",
@@ -1360,9 +1360,9 @@
     "set:Commodore - VIC-20/Screen Master (World) (Program).zip": {
       "system": "VIC20",
       "crc": "1b61cd52",
-      "600": "21ab3ea3:073fb37a",
-      "1800": "64cb7147:073fb37a",
-      "3000": "13a6dc4c:073fb37a"
+      "600": "751c0865:073fb37a",
+      "1800": "33bcb699:073fb37a",
+      "3000": "84ebafb6:073fb37a"
     },
     "set:Commodore - VIC-20/Sea Wolf (Japan, USA).zip": {
       "system": "VIC20",
@@ -1444,9 +1444,9 @@
     "set:Commodore - VIC-20/Space Snake (Netherlands).zip": {
       "system": "VIC20",
       "crc": "a52ef578",
-      "600": "27f4aa30:7e996970",
-      "1800": "73ca13d6:7e996970",
-      "3000": "e364d3ac:7e996970"
+      "600": "4e383717:7e996970",
+      "1800": "16f254c9:7e996970",
+      "3000": "5c5e85cb:7e996970"
     },
     "set:Commodore - VIC-20/Speed Math & Bingo Math (Japan, USA) (Alt).zip": {
       "system": "VIC20",
@@ -1556,9 +1556,9 @@
     "set:Commodore - VIC-20/Sub Chase (Europe).zip": {
       "system": "VIC20",
       "crc": "585a901f",
-      "600": "750b2334:526533a1",
-      "1800": "d6c5ea3a:424aed1a",
-      "3000": "841ddfe0:a38a729b"
+      "600": "d400e62c:526533a1",
+      "1800": "d213501a:366945ac",
+      "3000": "dd35a62a:266fb1f6"
     },
     "set:Commodore - VIC-20/Submarine Commander (World).zip": {
       "system": "VIC20",
@@ -1584,9 +1584,9 @@
     "set:Commodore - VIC-20/Super Expander (World) (Program).zip": {
       "system": "VIC20",
       "crc": "c576ba40",
-      "600": "5b564777:073fb37a",
-      "1800": "d071b70f:073fb37a",
-      "3000": "b93587a4:073fb37a"
+      "600": "67c547bf:073fb37a",
+      "1800": "572a288b:073fb37a",
+      "3000": "dd99747c:073fb37a"
     },
     "set:Commodore - VIC-20/Super Smash (Europe).zip": {
       "system": "VIC20",
@@ -1647,9 +1647,9 @@
     "set:Commodore - VIC-20/Titan (World).zip": {
       "system": "VIC20",
       "crc": "b2625ec5",
-      "600": "289db19c:48e87c83",
-      "1800": "498564a8:d3fd4545",
-      "3000": "e665b519:d3fd4545"
+      "600": "b03f0830:48e87c83",
+      "1800": "df7b6887:d3fd4545",
+      "3000": "97ef2e9a:d3fd4545"
     },
     "set:Commodore - VIC-20/Tomarc the Barbarian (World).zip": {
       "system": "VIC20",
@@ -1689,23 +1689,23 @@
     "set:Commodore - VIC-20/Turtle Graphics (World) (Alt 2) (Program).zip": {
       "system": "VIC20",
       "crc": "8e25f1d3",
-      "600": "5971ae9b:073fb37a",
-      "1800": "b71972c3:073fb37a",
-      "3000": "ee7cf554:073fb37a"
+      "600": "a4b934de:ca4371d1",
+      "1800": "3abd022a:ca4371d1",
+      "3000": "993d6e90:ca4371d1"
     },
     "set:Commodore - VIC-20/Turtle Graphics (World) (Alt) (Program).zip": {
       "system": "VIC20",
       "crc": "c7bf4db9",
-      "600": "5971ae9b:073fb37a",
-      "1800": "b71972c3:073fb37a",
-      "3000": "ee7cf554:073fb37a"
+      "600": "fb0a8c9c:ca4371d1",
+      "1800": "5b988348:ca4371d1",
+      "3000": "13d35926:ca4371d1"
     },
     "set:Commodore - VIC-20/Turtle Graphics (World) (Program).zip": {
       "system": "VIC20",
       "crc": "b0fc4418",
-      "600": "5971ae9b:073fb37a",
-      "1800": "b71972c3:073fb37a",
-      "3000": "ee7cf554:073fb37a"
+      "600": "1d0060c0:ca4371d1",
+      "1800": "90570834:ca4371d1",
+      "3000": "369dbd1a:ca4371d1"
     },
     "set:Commodore - VIC-20/Tutankham (World).zip": {
       "system": "VIC20",
@@ -1731,44 +1731,44 @@
     "set:Commodore - VIC-20/VC Extra (World) (Program).zip": {
       "system": "VIC20",
       "crc": "74f0ab30",
-      "600": "bb73770e:3a54684d",
-      "1800": "9669a27a:3a54684d",
-      "3000": "19ef4b51:3a54684d"
+      "600": "1c6a15de:3a54684d",
+      "1800": "3276fc8b:3a54684d",
+      "3000": "796c8c52:3a54684d"
     },
     "set:Commodore - VIC-20/VC Song-Cartridge - Inventio-Pac (Germany) (Program) [b].zip": {
       "system": "VIC20",
       "crc": "b6f449cf",
-      "600": "ac06eedc:7e996970",
-      "1800": "e7fde77e:7e996970",
-      "3000": "247c7554:7e996970"
+      "600": "ba4484f4:b29fb7f3",
+      "1800": "2686ec3a:b29fb7f3",
+      "3000": "f41d5cc0:b29fb7f3"
     },
     "set:Commodore - VIC-20/VC Song-Cartridge - The Mad Boogy (Germany) (Alt) (Program).zip": {
       "system": "VIC20",
       "crc": "a1aef256",
-      "600": "158fd41c:7e996970",
-      "1800": "226a77be:7e996970",
-      "3000": "b0521b14:7e996970"
+      "600": "2adf1cb4:b29fb7f3",
+      "1800": "034f28fa:b29fb7f3",
+      "3000": "6a6a5a00:b29fb7f3"
     },
     "set:Commodore - VIC-20/VC Song-Cartridge - The Mad Boogy (Germany) (Program).zip": {
       "system": "VIC20",
       "crc": "98730bfb",
-      "600": "158fd41c:7e996970",
-      "1800": "226a77be:7e996970",
-      "3000": "b0521b14:7e996970"
+      "600": "2adf1cb4:b29fb7f3",
+      "1800": "034f28fa:b29fb7f3",
+      "3000": "6a6a5a00:b29fb7f3"
     },
     "set:Commodore - VIC-20/VC Song-Cartridge - The Synthe-Song (Germany) (Program).zip": {
       "system": "VIC20",
       "crc": "73000cb0",
-      "600": "158fd41c:7e996970",
-      "1800": "226a77be:7e996970",
-      "3000": "b0521b14:7e996970"
+      "600": "2adf1cb4:b29fb7f3",
+      "1800": "034f28fa:b29fb7f3",
+      "3000": "6a6a5a00:b29fb7f3"
     },
     "set:Commodore - VIC-20/VC-20 Diagnostic (Europe) (Program).zip": {
       "system": "VIC20",
       "crc": "bead85aa",
-      "600": "b446bc3e:9498446b",
-      "1800": "f83051b1:9498446b",
-      "3000": "e64d10c9:9498446b"
+      "600": "315e1811:9498446b",
+      "1800": "37daef45:9498446b",
+      "3000": "2715c91a:9498446b"
     },
     "set:Commodore - VIC-20/VIC 20 Micromon (World) (v1.2) (Program).zip": {
       "system": "VIC20",
@@ -1787,30 +1787,30 @@
     "set:Commodore - VIC-20/VIC Debug 98 (World) (SYS 40960) (Program).zip": {
       "system": "VIC20",
       "crc": "8f760726",
-      "600": "f221d057:8ebc21b6",
-      "1800": "cfa343c3:8ebc21b6",
-      "3000": "c50524a0:8ebc21b6"
+      "600": "22c94b20:65adf686",
+      "1800": "6819c610:65adf686",
+      "3000": "7128644f:65adf686"
     },
     "set:Commodore - VIC-20/VIC Forth (World) (v1.0) (Program).zip": {
       "system": "VIC20",
       "crc": "9008d71d",
-      "600": "64920835:61f39f2c",
-      "1800": "705f7979:61f39f2c",
-      "3000": "58fd3286:61f39f2c"
+      "600": "60c231a0:61f39f2c",
+      "1800": "61a23104:61f39f2c",
+      "3000": "ccfc7c47:61f39f2c"
     },
     "set:Commodore - VIC-20/VIC Forth (World) (v1.1) (Program).zip": {
       "system": "VIC20",
       "crc": "e4b00103",
-      "600": "d09fb454:0138e481",
-      "1800": "6c487ef8:0138e481",
-      "3000": "65eaa31f:0138e481"
+      "600": "2a5a94e1:0138e481",
+      "1800": "3a894885:0138e481",
+      "3000": "c0c7af1e:0138e481"
     },
     "set:Commodore - VIC-20/VIC Graph (World) (Program).zip": {
       "system": "VIC20",
       "crc": "b0e6262a",
-      "600": "cce2affe:3a54684d",
-      "1800": "a39e3f93:3a54684d",
-      "3000": "642a6506:3a54684d"
+      "600": "4d7a6d3f:3a54684d",
+      "1800": "c915e4a0:3a54684d",
+      "3000": "d83b4733:3a54684d"
     },
     "set:Commodore - VIC-20/VIC Music Composer, The (Japan, USA) (Alt) (Program).zip": {
       "system": "VIC20",
@@ -1857,9 +1857,9 @@
     "set:Commodore - VIC-20/VIC Stat (World) (Program).zip": {
       "system": "VIC20",
       "crc": "a66c4bc1",
-      "600": "e3c6da1f:073fb37a",
-      "1800": "1649fcf7:073fb37a",
-      "3000": "2db21270:073fb37a"
+      "600": "ba35f487:074c3abb",
+      "1800": "f7e2128f:074c3abb",
+      "3000": "65760b9c:074c3abb"
     },
     "set:Commodore - VIC-20/VIC Super Lander (Japan, USA).zip": {
       "system": "VIC20",
@@ -1885,23 +1885,23 @@
     "set:Commodore - VIC-20/VICMon (World) (SYS 24576) (Program).zip": {
       "system": "VIC20",
       "crc": "c771e5c1",
-      "600": "d8d7104f:35453cb1",
-      "1800": "4e538a63:35453cb1",
-      "3000": "00810788:35453cb1"
+      "600": "a3da0c2c:35453cb1",
+      "1800": "c139c7ec:35453cb1",
+      "3000": "73a92ebf:35453cb1"
     },
     "set:Commodore - VIC-20/VICMon (World) (SYS 45056) (Program).zip": {
       "system": "VIC20",
       "crc": "fb067147",
-      "600": "bd16f5ff:96edec1a",
-      "1800": "5d9386eb:96edec1a",
-      "3000": "16be5510:96edec1a"
+      "600": "932520fc:96edec1a",
+      "1800": "f6bfdabc:96edec1a",
+      "3000": "41d2014f:96edec1a"
     },
     "set:Commodore - VIC-20/VICMon 2 (World) (SYS 24576) (Program).zip": {
       "system": "VIC20",
       "crc": "a063da26",
-      "600": "6c87b60b:35453cb1",
-      "1800": "ac6e8d57:35453cb1",
-      "3000": "32c2d4b4:35453cb1"
+      "600": "046f1a90:35453cb1",
+      "1800": "9bffb950:35453cb1",
+      "3000": "c9cb831b:35453cb1"
     },
     "set:Commodore - VIC-20/VicTool (World) (SYS 45056) (Program).zip": {
       "system": "VIC20",
@@ -1913,9 +1913,9 @@
     "set:Commodore - VIC-20/Victerm 40 (World) (Program).zip": {
       "system": "VIC20",
       "crc": "3acd824e",
-      "600": "1f21e1e5:a241510d",
-      "1800": "7d1d0506:a241510d",
-      "3000": "49f85a20:a241510d"
+      "600": "b48b3738:a241510d",
+      "1800": "cd9ebae7:a241510d",
+      "3000": "7eff2a15:a241510d"
     },
     "set:Commodore - VIC-20/Video Vermin (World).zip": {
       "system": "VIC20",
@@ -1941,30 +1941,30 @@
     "set:Commodore - VIC-20/Visible Solar System, The (World) (Alt 2).zip": {
       "system": "VIC20",
       "crc": "0a9b0456",
-      "600": "e59928dc:d1f244e9",
-      "1800": "abe08cee:8b04bbf9",
-      "3000": "b7ec73b2:e406da7b"
+      "600": "490108bf:d1f244e9",
+      "1800": "ab067d68:8b04bbf9",
+      "3000": "1bb94d0a:e406da7b"
     },
     "set:Commodore - VIC-20/Visible Solar System, The (World) (Alt).zip": {
       "system": "VIC20",
       "crc": "ee5d7a91",
-      "600": "e59928dc:d1f244e9",
-      "1800": "abe08cee:8b04bbf9",
-      "3000": "b7ec73b2:e406da7b"
+      "600": "490108bf:d1f244e9",
+      "1800": "ab067d68:8b04bbf9",
+      "3000": "1bb94d0a:e406da7b"
     },
     "set:Commodore - VIC-20/Visible Solar System, The (World).zip": {
       "system": "VIC20",
       "crc": "c4967f23",
-      "600": "e59928dc:d1f244e9",
-      "1800": "abe08cee:8b04bbf9",
-      "3000": "b7ec73b2:e406da7b"
+      "600": "490108bf:d1f244e9",
+      "1800": "ab067d68:8b04bbf9",
+      "3000": "1bb94d0a:e406da7b"
     },
     "set:Commodore - VIC-20/Voodoo Castle Adventure (World) (SYS 32592).zip": {
       "system": "VIC20",
       "crc": "56ac6dbf",
-      "600": "31c56254:3a54684d",
-      "1800": "443e47b8:3a54684d",
-      "3000": "5d203844:4b83c08d"
+      "600": "133ccb60:3a54684d",
+      "1800": "e104baec:3a54684d",
+      "3000": "b0d19490:4b83c08d"
     },
     "set:Commodore - VIC-20/W&T Parallel-Interface (World) (Program).zip": {
       "system": "VIC20",
