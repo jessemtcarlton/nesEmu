@@ -37,4 +37,14 @@ public sealed class ZipBudget(long total)
         Remaining -= data.Length;
         return data;
     }
+
+    /// <summary>Takes the bytes of an image that is not in a zip (a playlist's plain file, sized before it is read); false, and
+    /// <see cref="Full"/> set, when they do not fit what is left.</summary>
+    public bool Take(long bytes)
+    {
+        if (Full) return false;
+        if (bytes > Remaining) { Full = true; return false; }
+        Remaining -= bytes;
+        return true;
+    }
 }

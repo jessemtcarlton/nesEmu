@@ -84,10 +84,15 @@ public sealed class C64 : CbmMachine, IMos6502Bus, IVicIIBus
         return false;
     }
 
-    protected override void PowerOnChips()
+    protected override void SelectRoms()
     {
         if (UseBuiltIn) { _kernal = BuiltIn.Kernal; _basic = BuiltIn.Basic; _chargen = CbmFont.Rom; }
         else { _kernal = Originals!.Kernal; _basic = Originals.Basic; _chargen = Originals.Chargen; }
+    }
+
+    protected override void PowerOnChips()
+    {
+        SelectRoms();
         Array.Clear(ColorRam);
         PortDdr = 0; PortData = 0;
         _sidPending = 0;
@@ -112,6 +117,8 @@ public sealed class C64 : CbmMachine, IMos6502Bus, IVicIIBus
         Drive8.Reset();
         Tape.Motor = false;
     }
+
+    protected override bool HasTrueDrive => TrueDrive != null;
 
     protected override void DiskChanged()
     {

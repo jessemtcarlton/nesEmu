@@ -297,6 +297,9 @@ public sealed class FmTowns : ICartridgeCore, IBiosCore, IMediaCore
     const int PageBytes = 4096;
     const uint StateMagic = 0x4E575446; // "FTWN"
     const int StateVersion = 2;
+    const int FixedState = 16 << 20; // the console's own state (6 MB of RAM and the rest); the media's overlays are added to it
+    /// <summary>The most a state body may inflate to: the console's own state and the media's overlays at worst. A Brotli bomb is small and is refused here.</summary>
+    int StateLimit => (int)global::System.Math.Min(int.MaxValue / 2, FixedState + _media.MaxStateBytes);
 
     /// <summary>Appends the paged memories to a snapshot: per memory its page count, a bitmap of the non-zero pages and those
     /// pages; then the section's length (an int at the very end, so a load finds where the snapshot stops).</summary>
@@ -404,6 +407,7 @@ public sealed class FmTowns : ICartridgeCore, IBiosCore, IMediaCore
         _stateBody ??= new MemoryStream();
         _stateBody.SetLength(0);
         SaveStateRaw(_stateBody);
+        if (_stateBody.Length > StateLimit) throw new InvalidOperationException("The state is larger than it can be loaded: the media are larger than a state allows");
         using var ms = new MemoryStream();
         Span<byte> head = stackalloc byte[20];
         BinaryPrimitives.WriteUInt32LittleEndian(head, StateMagic);
@@ -427,17 +431,11 @@ public sealed class FmTowns : ICartridgeCore, IBiosCore, IMediaCore
         if (BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(12)) != StateSnapshot.LayoutSignature(this, Excluded)) throw new InvalidDataException("Save state is from another build");
         uint bios = BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(16));
         if (bios != (BiosId ?? 0)) throw new InvalidDataException($"This state was made with {BiosIds.Describe(System, bios)}, which is not available here");
-        using var raw = new MemoryStream();
-        try
-        {
-            using var br = new global::System.IO.Compression.BrotliStream(new MemoryStream(data, 20, data.Length - 20), global::System.IO.Compression.CompressionMode.Decompress);
-            br.CopyTo(raw);
-        }
-        catch (Exception e) when (e is IOException or InvalidOperationException) { throw new InvalidDataException("Damaged save state", e); }
+        byte[] raw = StateSnapshot.InflateBody(data, 20, StateLimit);
         var undo = new MemoryStream();
         SaveStateRaw(undo);
-        try { LoadStateRaw(raw.ToArray()); }
-        catch (Exception e) when (e is InvalidDataException or EndOfStreamException or IndexOutOfRangeException or ArgumentException)
+        try { LoadStateRaw(raw); }
+        catch (Exception e) // any failure of the reader (also OOM, NullReference) restores the undo copy first
         {
             LoadStateRaw(undo.ToArray());
             throw e as InvalidDataException ?? new InvalidDataException("Bad save state", e);

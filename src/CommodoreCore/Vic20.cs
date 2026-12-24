@@ -178,10 +178,15 @@ public sealed partial class Vic20 : CbmMachine, IMos6502Bus, IVicBus
 
     static byte[] Filled() { var b = new byte[0x2000]; Array.Fill(b, (byte)0xFF); return b; }
 
-    protected override void PowerOnChips()
+    protected override void SelectRoms()
     {
         if (UseBuiltIn) { _kernal = BuiltIn.Kernal; _basic = BuiltIn.Basic; _chargen = CbmFont.Rom; }
         else { _kernal = Originals!.Kernal; _basic = Originals.Basic; _chargen = Originals.Chargen; }
+    }
+
+    protected override void PowerOnChips()
+    {
+        SelectRoms();
         Expansion = MemoryOverride ?? _autoMemory;
         // a cartridge in a block takes it from the RAM
         for (int b = 1; b < 6; b++) if (_rom[b] != null) Expansion &= ~BlockFlag(b);
@@ -205,6 +210,8 @@ public sealed partial class Vic20 : CbmMachine, IMos6502Bus, IVicBus
         Drive8.Reset();
         Tape.Motor = false;
     }
+
+    protected override bool HasTrueDrive => TrueDrive != null;
 
     protected override void DiskChanged()
     {
