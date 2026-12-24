@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using NesCore.Achievements;
 using NesCore.Firmware;
 using NesCore.Systems;
 
@@ -173,6 +174,19 @@ static partial class Program
                 Check(form.StatusFieldsVisible().SequenceEqual(shownBefore), "leaving it shows the status line's fields again");
                 top.HideDropDown();
             }
+            // hardcore mode turns off the items it lists: disabled, with the reason in their labels, while it is on; the enabled
+            // state and labels they had come back when it is off (the menu's own rules are not changed by it)
+            var before = form.HardcoreMarks().Select(m => (m.Item, m.Enabled, m.Text)).ToList();
+            int marked = before.Count;
+            form.ApplyHardcoreMarks(true);
+            var on = form.HardcoreMarks().ToList();
+            Check(marked >= 15 && on.All(m => !m.Enabled && m.Text.EndsWith(HardcoreRules.MenuSuffix, StringComparison.Ordinal)),
+                $"hardcore mode disables its {marked} marked items with the reason in their labels: {on.Count(m => !m.Enabled)} disabled");
+            Check(on.Any(m => m.Text.Contains("Lua Script Window", StringComparison.Ordinal)) && on.Any(m => m.Text.Contains("RAM Search", StringComparison.Ordinal))
+                && on.Any(m => m.Text.Contains("Code/Data Logger", StringComparison.Ordinal)), "the Lua window, RAM search and the code/data logger are among them");
+            form.ApplyHardcoreMarks(false);
+            Check(before.All(b => b.Item.Enabled == b.Enabled && b.Item.Text == b.Text) && form.HardcoreMarks().All(m => !m.Text.EndsWith(HardcoreRules.MenuSuffix, StringComparison.Ordinal))
+                , "turning hardcore mode off gives the items back their labels and enabled state");
             l.Close(); Pump(100);
 
             // a folder per system: no folder buttons and no Category column (the system filter says it); a system with two folders

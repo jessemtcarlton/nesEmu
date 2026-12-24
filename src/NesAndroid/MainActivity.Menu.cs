@@ -330,7 +330,7 @@ public partial class MainActivity
         Row(PanelButton("Profile (web)", () => RaAccount.Open(this, _host.Achievements?.ProfileUrl), () => _host.Achievements?.IsLoggedIn == true),
             PanelButton("Game page (web)", () => RaAccount.Open(this, RaLinks.Game(_host.Achievements?.GameId ?? 0)), () => (_host.Achievements?.GameId ?? 0) != 0));
         Toggle("Hardcore mode", () => _host.Achievements?.HardcoreEnabled == true, SetRaHardcore);
-        Caption(() => "Hardcore: no save-state loading, rewind, cheats, slow motion, frame advance, movie playback, Lua writes or debug tools. Turning it on restarts the game.");
+        Caption(() => HardcoreRules.Caption);
 
         // ---- Save / load state
         Section(MenuScope.States);

@@ -40,7 +40,9 @@ public sealed partial class MainForm
         var m = new ToolStripMenuItem("&Movie");
         m.DropDownItems.Add(new ToolStripMenuItem("Record from &power on…", null, (_, _) => RecordMovie(true)));
         m.DropDownItems.Add(new ToolStripMenuItem("Record from &now…", null, (_, _) => RecordMovie(false)));
-        m.DropDownItems.Add(new ToolStripMenuItem("&Play (.nesmov / FCEUX .fm2 / BizHawk .bk2)…", null, (_, _) => PlayMovie()));
+        var play = new ToolStripMenuItem("&Play (.nesmov / FCEUX .fm2 / BizHawk .bk2)…", null, (_, _) => PlayMovie());
+        MarkHardcoreOff(play);
+        m.DropDownItems.Add(play);
         _moviePlayStart = new ToolStripMenuItem("Play from s&tart", null, (_, _) => RunTasHotkey(Hotkey.PlayMovieFromStart));
         m.DropDownItems.Add(_moviePlayStart);
         _movieStop = new ToolStripMenuItem("&Stop", null, (_, _) => { Host.StopMovie(); _display.Invalidate(); });
@@ -53,7 +55,9 @@ public sealed partial class MainForm
         var exportBk2 = new ToolStripMenuItem("Export last movie as &BizHawk .bk2…", null, (_, _) => ExportBk2());
         m.DropDownItems.Add(exportBk2);
         m.DropDownItems.Add(new ToolStripSeparator());
-        m.DropDownItems.Add(NesOnly(new ToolStripMenuItem("&TAS Editor…", null, (_, _) => { if (!HardcoreBlocked("The TAS editor")) ShowTasEditor(); })));
+        var tasFromMovie = new ToolStripMenuItem("&TAS Editor…", null, (_, _) => { if (!HardcoreBlocked("The TAS editor")) ShowTasEditor(); });
+        MarkHardcoreOff(tasFromMovie);
+        m.DropDownItems.Add(NesOnly(tasFromMovie));
         m.DropDownOpening += (_, _) =>
         {
             _movieStop.Enabled = Host.Movies.Active;

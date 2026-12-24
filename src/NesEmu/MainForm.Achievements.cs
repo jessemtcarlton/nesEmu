@@ -42,7 +42,7 @@ public sealed partial class MainForm
         _raGamePage.Click += (_, _) => AchievementsForm.OpenLink(RaLinks.Game(Host.Achievements?.GameId ?? 0));
         ra.DropDownItems.Add(_raGamePage);
         ra.DropDownItems.Add(new ToolStripSeparator());
-        _raHardcore.ToolTipText = "Unlocks count as hardcore; save-state loading, rewind, cheats and tools are off.";
+        _raHardcore.ToolTipText = "Unlocks count as hardcore; the features it turns off are listed in the manual.";
         _raHardcore.Click += (_, _) => RaToggleHardcore();
         ra.DropDownItems.Add(_raHardcore);
         _raSound.Checked = _settings.RaSound;
@@ -139,7 +139,47 @@ public sealed partial class MainForm
         _raGamePage.Visible = (s?.GameId ?? 0) != 0;
         _raHardcore.Checked = _settings.RaHardcore;
         for (int i = 0; i < _raNotifyItems.Length; i++) _raNotifyItems[i].Checked = _settings.RaNotify == i;
+        RefreshHardcoreMarks();
     }
+
+    // The items hardcore mode turns off: disabled while it is on, with the reason in the label, and enabled again when it is off
+    // (the enabled state they had is kept). Keyed by item; the value is the state before hardcore disabled it, or null.
+    readonly Dictionary<ToolStripMenuItem, bool?> _hardcoreItems = new();
+
+    void MarkHardcoreOff(params ToolStripMenuItem[] items)
+    {
+        foreach (var it in items) _hardcoreItems.TryAdd(it, null);
+    }
+
+    void RefreshHardcoreMarks() => ApplyHardcoreMarks(Host.Hardcore);
+
+    /// <summary>Disables or enables the marked items, with or without the reason in their labels (also the selftest's way in).</summary>
+    internal void ApplyHardcoreMarks(bool on)
+    {
+        foreach (var it in _hardcoreItems.Keys.ToList())
+        {
+            bool? was = _hardcoreItems[it];
+            // the label is read from the item each time (the Rewind item's label changes with its hotkey)
+            string text = it.Text ?? "";
+            string label = text.EndsWith(HardcoreRules.MenuSuffix, StringComparison.Ordinal) ? text[..^HardcoreRules.MenuSuffix.Length] : text;
+            if (on)
+            {
+                _hardcoreItems[it] = was ?? it.Enabled;
+                it.Enabled = false;
+                it.Text = label + HardcoreRules.MenuSuffix;
+            }
+            else if (was is { } wasEnabled)
+            {
+                it.Enabled = wasEnabled;
+                it.Text = label;
+                _hardcoreItems[it] = null;
+            }
+        }
+    }
+
+    /// <summary>The marked items and their state (selftest): each item, its label, and whether it is enabled.</summary>
+    internal IEnumerable<(ToolStripMenuItem Item, string Text, bool Enabled)> HardcoreMarks() =>
+        _hardcoreItems.Keys.Select(it => (it, it.Text ?? "", it.Enabled));
 
     void RaLogout()
     {
@@ -172,7 +212,7 @@ public sealed partial class MainForm
         if (s == null) return;
         bool on = !_settings.RaHardcore;
         if (on && Host.IsLoaded && s.GameId != 0 && MessageBox.Show(this,
-                "Turning on hardcore mode restarts the game (power cycle). Unsaved progress is lost.\n\nContinue?",
+                HardcoreRules.Caption + " Unsaved progress is lost.\n\nContinue?",
                 "RetroAchievements", MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK)
             return;
         if (on)

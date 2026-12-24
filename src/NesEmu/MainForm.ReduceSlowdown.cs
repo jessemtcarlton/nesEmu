@@ -11,6 +11,7 @@ public sealed partial class MainForm
         {
             ToolTipText = "More CPU time per frame: NES games slow down less. Off in hardcore mode, netplay, movies.",
         };
+        MarkHardcoreOff(menu);
         var choices = new[]
         {
             (SlowdownReduction.Off, "Off (real NES)"),

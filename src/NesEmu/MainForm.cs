@@ -85,6 +85,7 @@ public sealed partial class MainForm : Form
             OtherFields = SetOtherStatusFields,
         }); // descriptions in the status line, not over the menu
         MainMenuStrip = _menu;
+        foreach (ToolStripMenuItem top in _menu.Items) top.DropDownOpening += (_, _) => RefreshHardcoreMarks(); // a menu opens with the right labels
         _menu.Dock = DockStyle.Top;
         _display.BringToFront();
         Theme.Apply(this);
@@ -162,6 +163,7 @@ public sealed partial class MainForm : Form
         _loadItem.Click += (_, _) => DoLoadState();
         file.DropDownItems.Add(_saveItem);
         file.DropDownItems.Add(_loadItem);
+        MarkHardcoreOff(_loadItem);
         file.DropDownItems.Add(_autoMenu);
         var slotMenu = new ToolStripMenuItem("S&tate Slot");
         for (int i = 0; i < 10; i++)
@@ -192,8 +194,10 @@ public sealed partial class MainForm : Form
         emu.DropDownItems.Add(_powerItem);
         _frameAdvance.Click += (_, _) => FrameAdvancePressed(true);
         emu.DropDownItems.Add(_frameAdvance);
+        MarkHardcoreOff(_frameAdvance);
         _frameRewindItem = new ToolStripMenuItem("Frame re&wind (step back one frame)", null, (_, _) => FrameRewindPressed(true));
         emu.DropDownItems.Add(_frameRewindItem);
+        MarkHardcoreOff(_frameRewindItem);
         emu.DropDownItems.Add(new ToolStripSeparator());
         var speed = new ToolStripMenuItem("&Speed");
         foreach (var (pct, name) in new[] { (25, "25% (slow motion)"), (50, "50% (slow motion)"), (75, "75% (slow motion)"), (100, "100%"), (200, "200%"), (0, "Unlimited") })
@@ -202,6 +206,7 @@ public sealed partial class MainForm : Form
             int p = pct;
             it.Click += (_, _) => SetSpeed(p);
             _speedItems[pct] = it;
+            if (pct is 25 or 50 or 75) MarkHardcoreOff(it); // below 100%: hardcore mode refuses it (SetSpeed)
             speed.DropDownItems.Add(it);
         }
         speed.DropDownItems.Add(new ToolStripSeparator());
@@ -243,6 +248,7 @@ public sealed partial class MainForm : Form
         _rewindItem.Checked = _settings.RewindEnabled;
         Host.RewindEnabled = _settings.RewindEnabled;
         _rewindItem.Click += (_, _) => { Host.RewindEnabled = _settings.RewindEnabled = _rewindItem.Checked; };
+        MarkHardcoreOff(_rewindItem);
         emu.DropDownItems.Add(_rewindItem);
         emu.DropDownItems.Add(BuildSoundMenu());
         var vsDip = PaletteUi.BuildVsItem(this, () => Host.Nes.Vs);
@@ -301,17 +307,25 @@ public sealed partial class MainForm : Form
         var tools = new ToolStripMenuItem("&Tools");
         tools.DropDownItems.Add(BuildAchievementsMenu());
         tools.DropDownItems.Add(new ToolStripSeparator());
-        tools.DropDownItems.Add(NesOnly(new ToolStripMenuItem("&Cheats…", null, (_, _) => { if (HardcoreBlocked("Cheats")) return; using var f = new CheatsForm(Host); f.ShowDialog(this); })));
-        tools.DropDownItems.Add(new ToolStripMenuItem("&RAM Search…", null, (_, _) => { if (!HardcoreBlocked("RAM search")) ShowRamSearch(); }) { ShortcutKeys = Keys.Control | Keys.F });
-        tools.DropDownItems.Add(NesOnly(new ToolStripMenuItem("&Lua Script Window…", null, (_, _) => { if (!HardcoreBlocked("Lua scripting")) ShowLua(); }) { ShortcutKeys = Keys.Control | Keys.L }));
+        var cheats = new ToolStripMenuItem("&Cheats…", null, (_, _) => { if (HardcoreBlocked("Cheats")) return; using var f = new CheatsForm(Host); f.ShowDialog(this); });
+        var ram = new ToolStripMenuItem("&RAM Search…", null, (_, _) => { if (!HardcoreBlocked("RAM search")) ShowRamSearch(); }) { ShortcutKeys = Keys.Control | Keys.F };
+        var lua = new ToolStripMenuItem("&Lua Script Window…", null, (_, _) => { if (!HardcoreBlocked("Lua scripting")) ShowLua(); }) { ShortcutKeys = Keys.Control | Keys.L };
         _tasItem = new ToolStripMenuItem("&TAS Editor…", null, (_, _) => { if (!HardcoreBlocked("The TAS editor")) ShowTasEditor(); });
+        MarkHardcoreOff(cheats, ram, lua, _tasItem);
+        tools.DropDownItems.Add(NesOnly(cheats));
+        tools.DropDownItems.Add(ram);
+        tools.DropDownItems.Add(NesOnly(lua));
         tools.DropDownItems.Add(NesOnly(_tasItem));
 
         var dbg = new ToolStripMenuItem("&Debug");
-        dbg.DropDownItems.Add(new ToolStripMenuItem("&Debugger…", null, (_, _) => { if (!HardcoreBlocked("The debugger")) ShowDebugger(); }) { ShortcutKeys = Keys.Control | Keys.D });
-        dbg.DropDownItems.Add(new ToolStripMenuItem("&Code/Data Logger…", null, (_, _) => { if (!HardcoreBlocked("The code/data logger")) ShowCdl(); }));
+        var debugger = new ToolStripMenuItem("&Debugger…", null, (_, _) => { if (!HardcoreBlocked("The debugger")) ShowDebugger(); }) { ShortcutKeys = Keys.Control | Keys.D };
+        var cdl = new ToolStripMenuItem("&Code/Data Logger…", null, (_, _) => { if (!HardcoreBlocked("The code/data logger")) ShowCdl(); });
+        var memory = new ToolStripMenuItem("&Memory Viewer", null, (_, _) => { if (!HardcoreBlocked("The memory viewer")) ShowMemory(); });
+        MarkHardcoreOff(debugger, cdl, memory);
+        dbg.DropDownItems.Add(debugger);
+        dbg.DropDownItems.Add(cdl);
         dbg.DropDownItems.Add(new ToolStripSeparator());
-        dbg.DropDownItems.Add(new ToolStripMenuItem("&Memory Viewer", null, (_, _) => { if (!HardcoreBlocked("The memory viewer")) ShowMemory(); }));
+        dbg.DropDownItems.Add(memory);
         dbg.DropDownItems.Add(new ToolStripMenuItem("&Pattern Tables && Sprites", null, (_, _) => ShowPatterns()));
         dbg.DropDownItems.Add(new ToolStripMenuItem("&Nametable (Background) Viewer", null, (_, _) => ShowNametables()));
         dbg.DropDownItems.Add(new ToolStripMenuItem("CPU / PPU &Status", null, (_, _) => ShowStatus()));
