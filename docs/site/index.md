@@ -26,8 +26,8 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 6 partial, 1 in progress, 2 queued |
 | Core and CPU projects | 18 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 241,566 in 1,295 files |
-| Test commands | 139 `NesTest` commands (`tools/NesTest/Program.cs`) |
+| Source lines (non-blank C# and assembly) | 243,696 in 1,304 files |
+| Test commands | 140 `NesTest` commands (`tools/NesTest/Program.cs`) |
 | Games checked by sweeps | 8,382 titles in 26 sets, 7,567 ok (90.3%) |
 
 ## Platforms
@@ -36,21 +36,21 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 
 | Platform | Status | Coverage | vs reference cores | Firmware | Code lines | Known issues | Pages |
 |---|---|---|---|---|---|---|---|
-| [NES / Famicom](#nes--famicom) | done | NES / Famicom (No-Intro, headered): 1262 of 1392 ok, 123 flagged, 2026-12-19 | 20 match, 0 close of 20 | None for cartridges; FDS built-in, original optional | 13,307 | 10 | [core](cores/nes.md), [compat](compat/nes.md) |
-| [Game Boy / Game Boy Color](#game-boy--game-boy-color) | done | Game Boy (No-Intro): 1047 of 1051 ok, 1 flagged, 2026-12-19<br>Game Boy Color (No-Intro): 916 of 928 ok, 4 flagged, 2026-12-19 | gb: 14 match, 5 close of 20; gbc: 0 match, 6 close of 20 | Built-in; original optional | 4,742 | 10 | [core](cores/gb.md), [compat](compat/gb.md) |
-| [Super NES / Super Famicom](#super-nes--super-famicom) | done | Super NES / Super Famicom (No-Intro): 263 of 300 ok, 25 flagged (sample 300 titles spread evenly over the set), 2026-12-19<br>Satellaview (branch nintendo-odd, not merged): 177 of 212 ok, 5 flagged, 2026-12-20 | 7 match, 10 close of 20 | Built-in; none needed | 5,827 | 13 | [core](cores/snes.md), [compat](compat/snes.md) |
-| [Game Boy Advance](#game-boy-advance) | done | not yet swept | 0 match, 17 close of 20 | Built-in; original optional | 4,747 | 12 | [core](cores/gba.md), [compat](compat/gba.md) |
-| [SG-1000 / Master System / Game Gear](#sg-1000--master-system--game-gear) | done | SG-1000 (No-Intro): 73 of 73 ok, 2026-12-20<br>Master System / Mark III (No-Intro): 347 of 348 ok, 2026-12-20<br>Game Gear (No-Intro): 353 of 354 ok, 2026-12-20 | sg1000: 3 match, 17 close of 20; sms: 18 match, 2 close of 20; gg: 20 match, 0 close of 20 | None needed | 3,032 | 10 | [core](cores/sega8.md), [compat](compat/sega8.md) |
-| [Mega Drive / Genesis / 32X / Sega CD](#mega-drive--genesis--32x--sega-cd) | done | Mega Drive / Genesis (No-Intro): 923 of 932 ok, 6 flagged, 2026-12-20<br>32X (No-Intro): 34 of 34 ok, 2026-12-20<br>Sega CD / Mega-CD: 14 of 62 ok, 48 flagged, 2026-12-23<br>Sega CD / Mega-CD (the user's BIOS files: bios_CD_U/E/J.bin): 51 of 62 ok, 11 flagged, 2026-12-23 | md: 9 match, 10 close of 20; 32x: 0 match, 7 close of 20; segacd: 0 match, 0 close of 6 | None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional | 12,152 | 14 | [core](cores/md.md), [compat](compat/md.md) |
+| [NES / Famicom](#nes--famicom) | done | NES / Famicom (No-Intro, headered): 1262 of 1392 ok, 123 flagged, 2026-12-19 | 20 match, 0 close of 20 | None for cartridges; FDS built-in, original optional | 13,627 | 10 | [core](cores/nes.md), [compat](compat/nes.md) |
+| [Game Boy / Game Boy Color](#game-boy--game-boy-color) | done | Game Boy (No-Intro): 1047 of 1051 ok, 1 flagged, 2026-12-19<br>Game Boy Color (No-Intro): 916 of 928 ok, 4 flagged, 2026-12-19 | gb: 14 match, 5 close of 20; gbc: 0 match, 6 close of 20 | Built-in; original optional | 4,820 | 10 | [core](cores/gb.md), [compat](compat/gb.md) |
+| [Super NES / Super Famicom](#super-nes--super-famicom) | done | Super NES / Super Famicom (No-Intro): 263 of 300 ok, 25 flagged (sample 300 titles spread evenly over the set), 2026-12-19<br>Satellaview (branch nintendo-odd, not merged): 177 of 212 ok, 5 flagged, 2026-12-20 | 7 match, 10 close of 20 | Built-in; none needed | 5,826 | 13 | [core](cores/snes.md), [compat](compat/snes.md) |
+| [Game Boy Advance](#game-boy-advance) | done | not yet swept | 0 match, 17 close of 20 | Built-in; original optional | 4,746 | 12 | [core](cores/gba.md), [compat](compat/gba.md) |
+| [SG-1000 / Master System / Game Gear](#sg-1000--master-system--game-gear) | done | SG-1000 (No-Intro): 73 of 73 ok, 2026-12-20<br>Master System / Mark III (No-Intro): 347 of 348 ok, 2026-12-20<br>Game Gear (No-Intro): 353 of 354 ok, 2026-12-20 | sg1000: 3 match, 17 close of 20; sms: 18 match, 2 close of 20; gg: 20 match, 0 close of 20 | None needed | 3,040 | 10 | [core](cores/sega8.md), [compat](compat/sega8.md) |
+| [Mega Drive / Genesis / 32X / Sega CD](#mega-drive--genesis--32x--sega-cd) | done | Mega Drive / Genesis (No-Intro): 923 of 932 ok, 6 flagged, 2026-12-20<br>32X (No-Intro): 34 of 34 ok, 2026-12-20<br>Sega CD / Mega-CD: 14 of 62 ok, 48 flagged, 2026-12-23<br>Sega CD / Mega-CD (the user's BIOS files: bios_CD_U/E/J.bin): 51 of 62 ok, 11 flagged, 2026-12-23 | md: 9 match, 10 close of 20; 32x: 0 match, 7 close of 20; segacd: 0 match, 0 close of 6 | None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional | 12,155 | 14 | [core](cores/md.md), [compat](compat/md.md) |
 | [Virtual Boy](#virtual-boy) | done | Virtual Boy (branch nintendo-odd, not merged): 22 of 22 ok, 2026-12-20 | 4 match, 16 close of 20 | - | - | 0 | [compat](compat/vb.md) |
 | [Pokémon Mini](#pokémon-mini) | done | not yet swept | 0 match, 9 close of 16 | - | - | 0 | [compat](compat/pokemini.md) |
 | [Game & Watch](#game--watch) | partial | not yet swept | - | - | - | 0 | [compat](compat/gameandwatch.md) |
-| [PC Engine / TurboGrafx-16](#pc-engine--turbografx-16) | partial | PC Engine / TurboGrafx-16: 290 of 297 ok, 6 flagged, 2026-12-21<br>SuperGrafx: 5 of 5 ok, 2026-12-21 | pce: 16 match, 1 close of 20; sgx: 3 match, 2 close of 5 | None for HuCards | 2,463 | 4 | [core](cores/pce.md), [compat](compat/pce.md) |
-| [Commodore 64](#commodore-64) | partial | Commodore 64 (cartridges): 172 of 327 ok, 114 flagged, 2026-12-21<br>Commodore 64 (Tapes): 124 of 154 ok, 4 flagged (sample 154 of 1684 (every 11th, firmware zips left out)), 2026-12-21<br>Commodore 64 (PP, Preservation Project .nib disks): 79 of 152 ok, 56 flagged (sample 152 of 1665 (every 11th, firmware zips left out)), 2026-12-21 | 0 match, 4 close of 20 | Built-in, original optional | 9,740 | 10 | [core](cores/c64.md), [compat](compat/c64.md) |
-| [Commodore VIC-20](#commodore-vic-20) | partial | Commodore VIC-20: 190 of 292 ok, 84 flagged, 2026-12-21 | 0 match, 0 close of 20 | Built-in, original optional | 9,740 | 8 | [core](cores/vic20.md), [compat](compat/vic20.md) |
-| [MSX / MSX2](#msx--msx2) | partial | MSX: 436 of 545 ok, 109 flagged, 2026-12-22<br>MSX2: 121 of 149 ok, 28 flagged, 2026-12-22 | msx: 0 match, 3 close of 20; msx2: 0 match, 2 close of 20 | Built-in, original optional | 8,618 | 5 | [core](cores/msx.md), [compat](compat/msx.md) |
-| [Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx](#atari-2600--5200--7800--8-bit-computers--lynx) | in progress | Atari 2600: 470 of 482 ok, 8 flagged, 2026-12-21<br>Atari 5200: 67 of 71 ok, 3 flagged, 2026-12-22<br>Atari 7800: 55 of 59 ok, 3 flagged, 2026-12-21<br>Atari Lynx: 73 of 74 ok, 1 flagged, 2026-12-21<br>Atari 400/800/XL/XE: 3 of 5 ok, 2026-12-22 | a2600: 0 match, 6 close of 20; a5200: 0 match, 5 close of 20; a7800: 0 match, 2 close of 20; lynx: 0 match, 9 close of 20 | None for the 2600; built-in firmware for the 5200, 7800, the Lynx and the 400/800/XL/XE (OS only, no BASIC), originals optional | 9,066 | 13 | [core](cores/atari8.md), [compat](compat/atari8.md) |
-| [FM Towns](#fm-towns) | partial | not yet swept | - | Original only (for now) | 7,322 | 5 | [core](cores/fmtowns.md), [compat](compat/fmtowns.md) |
+| [PC Engine / TurboGrafx-16](#pc-engine--turbografx-16) | partial | PC Engine / TurboGrafx-16: 290 of 297 ok, 6 flagged, 2026-12-21<br>SuperGrafx: 5 of 5 ok, 2026-12-21 | pce: 16 match, 1 close of 20; sgx: 3 match, 2 close of 5 | None for HuCards | 2,461 | 4 | [core](cores/pce.md), [compat](compat/pce.md) |
+| [Commodore 64](#commodore-64) | partial | Commodore 64 (cartridges): 172 of 327 ok, 114 flagged, 2026-12-21<br>Commodore 64 (Tapes): 124 of 154 ok, 4 flagged (sample 154 of 1684 (every 11th, firmware zips left out)), 2026-12-21<br>Commodore 64 (PP, Preservation Project .nib disks): 79 of 152 ok, 56 flagged (sample 152 of 1665 (every 11th, firmware zips left out)), 2026-12-21 | 0 match, 4 close of 20 | Built-in, original optional | 9,759 | 10 | [core](cores/c64.md), [compat](compat/c64.md) |
+| [Commodore VIC-20](#commodore-vic-20) | partial | Commodore VIC-20: 190 of 292 ok, 84 flagged, 2026-12-21 | 0 match, 0 close of 20 | Built-in, original optional | 9,759 | 8 | [core](cores/vic20.md), [compat](compat/vic20.md) |
+| [MSX / MSX2](#msx--msx2) | partial | MSX: 436 of 545 ok, 109 flagged, 2026-12-22<br>MSX2: 121 of 149 ok, 28 flagged, 2026-12-22 | msx: 0 match, 3 close of 20; msx2: 0 match, 2 close of 20 | Built-in, original optional | 8,636 | 5 | [core](cores/msx.md), [compat](compat/msx.md) |
+| [Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx](#atari-2600--5200--7800--8-bit-computers--lynx) | in progress | Atari 2600: 470 of 482 ok, 8 flagged, 2026-12-21<br>Atari 5200: 67 of 71 ok, 3 flagged, 2026-12-22<br>Atari 7800: 55 of 59 ok, 3 flagged, 2026-12-21<br>Atari Lynx: 73 of 74 ok, 1 flagged, 2026-12-21<br>Atari 400/800/XL/XE: 3 of 5 ok, 2026-12-22 | a2600: 0 match, 6 close of 20; a5200: 0 match, 5 close of 20; a7800: 0 match, 2 close of 20; lynx: 0 match, 9 close of 20 | None for the 2600; built-in firmware for the 5200, 7800, the Lynx and the 400/800/XL/XE (OS only, no BASIC), originals optional | 9,069 | 13 | [core](cores/atari8.md), [compat](compat/atari8.md) |
+| [FM Towns](#fm-towns) | partial | not yet swept | - | Original only (for now) | 7,320 | 5 | [core](cores/fmtowns.md), [compat](compat/fmtowns.md) |
 | [Atari Jaguar](#atari-jaguar) | queued | - | - | - | - | 0 | - |
 | [Atari ST](#atari-st) | queued | - | - | - | - | 0 | - |
 
@@ -67,6 +67,7 @@ Nintendo. Status: **done**. Cycle-exact 2A03: every CPU bus access is one cycle 
 | PAL NES | done |  |
 | Dendy (UMC famiclone timing) | done | never chosen automatically, only suggested |
 | Famicom Disk System | done | the $4023 sound gate is missing |
+| Debug viewers: 64 sprites, both pattern tables with a palette choice, the four nametables with scroll, palette RAM, the 2A03 channels with the expansion row, master history and a debug mute, memory with the PRG and CHR regions | partial | the desktop Pattern, Nametable, Audio and Memory viewers read the NES through the shared interfaces (the picture matches main's viewers); the debugger, status and code/data logger are NES only; the per-layer hide and the Android screens are not yet |
 | Vs. System | partial | coins and DIP switches; no DIP database, no dual-system boards |
 | PlayChoice-10 | partial | the NES side only; no Z80 menu |
 | NSF / NSFe / NSF2 player | done | every expansion chip except VT02 |
@@ -90,7 +91,7 @@ Nintendo. Status: **done**. One SM83 core with a dot-based PPU (pixel FIFO), ste
 | Cartridges: ROM only, MBC1 (+multicart), MBC2, MBC3 + clock (+MBC30), MBC5 + rumble, HuC1 | done |  |
 | Game Boy Camera, MBC7 tilt | done | webcam / picture file / test pattern; tilt from keys, stick, mouse, phone or PlayStation pad motion |
 | HuC3, TAMA5, MBC6, MMM01 cartridges | not supported | the game stops with a message naming the cartridge type |
-| Debug views: sprites, both VRAM tile banks, background and window maps, palettes, sound channels with a debug mute | partial | the core interfaces (NesCore.Inspect) are done and tested; the viewer windows and the per-layer hide are not built yet |
+| Debug views: sprites, both VRAM tile banks, background and window maps, palettes, sound channels with history and a debug mute, memory | partial | the desktop Pattern, Nametable, Audio and Memory viewers work on the Game Boy (Debug menu); the mute is refused in hardcore mode and during netplay; the per-layer hide and the Android screens are not yet |
 | Super Game Boy (borders, palettes, packets) | not supported |  |
 | DMG0, Pocket (MGB), CGB0, GBA-mode (AGB) models | not supported |  |
 | Link cable, printer, infrared partner | not supported |  |
@@ -346,6 +347,8 @@ As stated in the repository (the source column says where); `docsite` does not r
 
 | Platform | Suite | Command | Result | Source |
 |---|---|---|---|---|
+| NES / Famicom | inspecttest: NES viewer images equal main's viewer output for two ROMs, every memory space and viewer read leaves the state unchanged, the sound mute and history, the host's mute rules, zero allocation without viewers | `NesTest inspecttest` | inspecttest: all checks passed | tools/NesTest/InspectTest.cs, run on branch debug-viewers |
+| NES / Famicom | Desktop selftest: the viewers open on the NES and on the Game Boy, with screenshots | `BeamRacer.exe --selftest testroms/other/nestest.nes --out <folder>` | selftest: viewers pass ok | src/NesEmu/Program.Viewers.cs, run on branch debug-viewers |
 | NES / Famicom | Machine-checkable test ROMs (blargg, kevtris and newer suites) | `NesTest testsuite` | 375 / 375, no known failures | README, docs/cleanroom/BASELINE.md |
 | NES / Famicom | AccuracyCoin | `NesTest accuracycoin` | 147 / 147 | docs/cleanroom/BASELINE.md |
 | NES / Famicom | Scoreboard against MesenCE and the TASVideos table | `NesTest scoreboard` | 386 pass, 0 fail, 130 manual | docs/accuracy/scoreboard.md |
@@ -353,7 +356,8 @@ As stated in the repository (the source column says where); `docsite` does not r
 | NES / Famicom | Mapper unit checks | `NesTest mappertest` | 1312 passed | docs/cleanroom/BASELINE.md |
 | NES / Famicom | Differential run against MesenCE 2.2.1 (3000 frames) | `NesTest diff` | 519 of 642 games identical | docs/accuracy/mesen-diff.md |
 | NES / Famicom | Regression baselines | `NesTest baseline check tools/NesTest/baselines/nes-set.json (testroms.json, library.json)` | 1392 + 290 + 300 entries | tools/NesTest/baselines |
-| Game Boy / Game Boy Color | inspecttest: viewer interfaces (reads leave state and picture unchanged, fixed DMG and Color scenes exact, acid2 sprites decode, sound mute, zero allocation without viewers) | `NesTest inspecttest` | inspecttest: all checks passed | tools/NesTest/InspectTest.cs, run on branch debug-viewers |
+| Game Boy / Game Boy Color | inspecttest: viewer interfaces (reads leave state and picture unchanged, fixed DMG and Color scenes exact, acid2 sprites decode, sound mute and history, host mute rules, zero allocation without viewers) | `NesTest inspecttest` | inspecttest: all checks passed | tools/NesTest/InspectTest.cs, run on branch debug-viewers |
+| Game Boy / Game Boy Color | Desktop selftest: the memory, pattern, nametable and audio viewers open on the Game Boy and on the NES, with screenshots | `BeamRacer.exe --selftest testroms/other/nestest.nes --out <folder>` | selftest: viewers pass ok | src/NesEmu/Program.Viewers.cs, run on branch debug-viewers |
 | Game Boy / Game Boy Color | gbtest: blargg, Mooneye (acceptance, emulator-only, misc), dmg/cgb-acid2, Mealybug DMG and CGB C, states, MBCs, sensors | `NesTest gbtest` | 55 failures (not itemised in the repo) | commit 3ec274f message |
 | Game Boy / Game Boy Color | Built-in boot programs against 8 header cases | `NesTest gbboot` | match apart from documented differences | commit 3ec274f message |
 | Game Boy / Game Boy Color | Regression baselines (RAM + picture hashes at frames 600/1800/3000) | `NesTest baseline check tools/NesTest/baselines/gb-library.json (and gbc-library.json)` | 1051 GB + 928 GBC entries | tools/NesTest/baselines |
@@ -413,37 +417,37 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 
 | Project | Files | Lines |
 |---|---|---|
-| `src/AtariCore` | 51 | 8,303 |
-| `src/BeamRacer.Avalonia` | 20 | 1,668 |
-| `src/BeamRacer.Host` | 58 | 6,896 |
+| `src/AtariCore` | 51 | 8,306 |
+| `src/BeamRacer.Avalonia` | 20 | 1,673 |
+| `src/BeamRacer.Host` | 60 | 6,969 |
 | `src/BeamRacer.Libretro` | 23 | 1,431 |
 | `src/BeamRacer.Sdk` | 42 | 788 |
-| `src/CommodoreCore` | 45 | 8,977 |
-| `src/FmTownsCore` | 16 | 3,421 |
-| `src/GbCore` | 37 | 4,742 |
-| `src/GbaCore` | 21 | 4,747 |
-| `src/GwCore` | 12 | 1,225 |
+| `src/CommodoreCore` | 45 | 8,996 |
+| `src/FmTownsCore` | 16 | 3,419 |
+| `src/GbCore` | 37 | 4,820 |
+| `src/GbaCore` | 21 | 4,746 |
+| `src/GwCore` | 12 | 1,224 |
 | `src/M68kCore` | 7 | 1,679 |
-| `src/MdCore` | 33 | 7,195 |
+| `src/MdCore` | 33 | 7,198 |
 | `src/Mos6502Core` | 6 | 763 |
-| `src/MsxCore` | 30 | 5,586 |
+| `src/MsxCore` | 30 | 5,596 |
 | `src/NesAndroid` | 113 | 20,279 |
-| `src/NesCore` | 306 | 53,325 |
-| `src/NesEmu` | 121 | 24,129 |
-| `src/PceCore` | 16 | 2,463 |
-| `src/PmCore` | 23 | 2,502 |
+| `src/NesCore` | 309 | 53,898 |
+| `src/NesEmu` | 122 | 24,195 |
+| `src/PceCore` | 16 | 2,461 |
+| `src/PmCore` | 23 | 2,501 |
 | `src/Sh2Core` | 5 | 1,251 |
-| `src/SmsCore` | 15 | 2,209 |
-| `src/SnesCore` | 26 | 5,827 |
-| `src/VbCore` | 14 | 2,200 |
+| `src/SmsCore` | 15 | 2,217 |
+| `src/SnesCore` | 26 | 5,826 |
+| `src/VbCore` | 14 | 2,199 |
 | `src/X86Core` | 13 | 3,901 |
 | `src/Z80Core` | 5 | 823 |
 | `samples/SamplePlatform` | 5 | 584 |
 | `tools/Feasibility` | 3 | 470 |
 | `tools/FeasibilityAndroid` | 1 | 61 |
 | `tools/FeasibilityKernels` | 30 | 5,005 |
-| `tools/NesTest` | 198 | 59,116 |
-| total | 1,295 | 241,566 |
+| `tools/NesTest` | 201 | 60,417 |
+| total | 1,304 | 243,696 |
 
 ## Compatibility statuses
 

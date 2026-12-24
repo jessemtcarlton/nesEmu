@@ -293,7 +293,8 @@ locations (desktop Emulation > Game Boy, Android Menu > Game Boy).
 - **Save states, rewind, run-ahead, rollback netplay, movies, RAM search and RetroAchievements** through `IConsoleCore`
   (`GameBoy.Core.cs`), with a lag-frame flag for movies (`LagFrame`: the frame never read P1).
 - **Debug views through the shared interfaces.** Sprites (OAM), both VRAM tile banks, the background and window maps, colour RAM
-  or the DMG palettes, and the four sound channels with a debug mute (`GameBoy.Inspect.cs`, `GbPpu.Inspect.cs`,
-  `GbApu.Inspect.cs`; see docs/DEBUG.md). The viewer windows are not built yet.
+  or the DMG palettes, the four sound channels with their waveform history and a debug mute, and the memory spaces
+  (`GameBoy.Inspect.cs`, `GbPpu.Inspect.cs`, `GbApu.Inspect.cs`; see docs/DEBUG.md). The desktop Pattern, Nametable, Audio and
+  Memory viewers show them ([Viewers](../tools/viewers.md)).
 - **Safer battery RAM default.** Fresh cartridge RAM holds 0xFF so games format their save instead of trusting an all-zero
   one (`Mbcs/Mbc.cs`).

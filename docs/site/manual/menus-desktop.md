@@ -8,7 +8,7 @@ access-key markers. Shortcuts shown in the menus follow your bindings; the defau
 (the Game Boy menu, "NES only" items, ...) hide while another system's game runs and all show with no game loaded (see
 [Items that hide per system](#items-that-hide-per-system)).
 
-The menu bar: **File, Emulation, Disk** (NES only), **View, Input, Tools, Netplay, Debug** (NES only), **Help**.
+The menu bar: **File, Emulation, Disk** (NES only), **View, Input, Tools, Netplay, Debug**, **Help**.
 
 In fullscreen the menu bar is hidden until the mouse touches the top edge of the screen.
 
@@ -431,17 +431,20 @@ See [RetroAchievements](achievements.md).
 
 See [Netplay](netplay.md).
 
-## Debug (NES only)
+## Debug
 
-| Item | Shortcut | Notes |
-|---|---|---|
-| Debugger… | Ctrl+D | blocked in hardcore and during netplay |
-| Code/Data Logger… | | blocked in hardcore and during netplay |
-| Memory Viewer | | blocked in hardcore |
-| Pattern Tables & Sprites | | |
-| Nametable (Background) Viewer | | |
-| CPU / PPU Status | | |
-| Audio Viewer | | |
+| Item | Shortcut | Systems | Notes |
+|---|---|---|---|
+| Debugger… | Ctrl+D | NES | blocked in hardcore and during netplay |
+| Code/Data Logger… | | NES | blocked in hardcore and during netplay |
+| Memory Viewer | | every core that lists its memory | blocked in hardcore |
+| Pattern Tables & Sprites | | NES, Game Boy, Game Boy Color | the tiles, the palettes and the sprites; the Game Boy's second VRAM bank too |
+| Nametable (Background) Viewer | | NES, Game Boy, Game Boy Color | the NES's four nametables; the Game Boy's background and window (a Layer box) |
+| CPU / PPU Status | | NES | |
+| Audio Viewer | | NES, Game Boy, Game Boy Color | one row per channel, with Mute and Solo; muting is refused in hardcore mode and during netplay |
+
+A viewer is listed only for a running system that offers it (with no game loaded, all of them are listed). See
+[Debugger and viewers](../tools/debugger.md).
 
 ## Help
 
@@ -480,7 +483,7 @@ When a game of another system than the NES runs, the NES-only windows (memory, p
 viewers, the debugger, the code/data logger, the Lua window, the TAS editor) close. The RAM Search window stays open.
 NES only:
 
-- the **Disk** and **Debug** menus
+- the **Disk** menu, and the Debug items for the debugger, the code/data logger and the CPU / PPU status
 - Emulation > Speed > **Reduce slowdown**
 - Emulation > **Console revision**
 - View > **Palette**, **Remove sprite limit (reduce flicker)**, **Emulate OAM corruption (hardware-accurate sprite glitches)**, **HD pack**

@@ -102,6 +102,7 @@ writes RAM and cartridge RAM only. `IConsoleCore.Memory` (`Nes.Core.cs`) exposes
 
 ## CPU
 
+- **Debug views through the shared interfaces.** Sprites (OAM, 64), both pattern tables with a palette choice, the four nametables with the scroll, palette RAM, the 2A03 channels with the expansion row and the mapper's expansion audio, and the memory spaces (cpu, ram, save, vram, oam, palette, prg, chr). Looking never changes the console; the mute and the waveform history are debug only (refused in hardcore mode and netplay). See [Viewers](../tools/viewers.md) and `docs/DEBUG.md`.
 - **Style.** One `switch` on the opcode in `Cpu.Step`. A 256-entry addressing-mode table (`BuildModes`) gives each opcode
   its mode, and `GetAddr` makes the mode's bus accesses, dummy reads included. Read-modify-write instructions do the dummy
   write of the original value (`Rmw`). Each bus access is a full cycle, so timing follows from the access pattern.

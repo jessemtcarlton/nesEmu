@@ -12,9 +12,9 @@ it has; a viewer asks `core is ISpriteInspector` and leaves the console out of i
 | `IConsoleCore.Memory` (existing `MemorySpace`) | Memory regions: name, kind, size, base address; `Peek` / `PeekBlock` without side effects; `Poke` where the space allows it | the list the Lua, RAM search and achievements code already use |
 | `ISpriteInspector` | The sprite table as it is now: position, size, tile, palette, bank, priority, flips; each entry rendered | `SpriteCount`, `GetSprite(i, out SpriteInfo)`, `RenderSprite(i, Span<uint>)` |
 | `ITileInspector` | Tile sheets (for example both VRAM banks), rendered with a chosen palette | `TileSheetCount`, `GetTileSheet(i, out TileSheetInfo)`, `RenderTileSheet(i, palette, Span<uint>)` |
-| `ILayerInspector` | Background layers: whole-map image, scroll, visible screen, window | `LayerCount`, `GetLayer(i, out LayerInfo)`, `RenderLayer(i, Span<uint>)` |
+| `ILayerInspector` | Background layers: whole-map image, scroll, visible screen, window, attribute block and a note; the text for a map cell under the pointer | `LayerCount`, `GetLayer(i, out LayerInfo)`, `RenderLayer(i, Span<uint>)`, `DescribeMapPosition(i, x, y)` |
 | `IPaletteInspector` | Palettes as RGB, with the raw stored value | `PaletteCount`, `ColorsPerPalette`, `PaletteName`, `PaletteColor`, `PaletteRawValue` |
-| `ISoundInspector` | Sound channels: name, state in words, current digital level, debug mute | `SoundChannelCount`, `SoundChannelMaxLevel`, `SoundChannelName`, `SoundChannelState`, `SoundChannelLevel`, `SoundChannelMuted`, `SetSoundChannelMuted` |
+| `ISoundInspector` | Sound channels: name, state in words, current level (per channel maximum), debug mute, waveform history (off until a viewer asks), the register text | `SoundChannelCount`, `SoundChannelMaxLevel(ch)`, `SoundChannelName`, `SoundChannelState`, `SoundChannelLevel`, `SoundChannelMuted`, `SetSoundChannelMuted`, `SetSoundHistory`, `SoundChannelHistory`, `SoundDescription` |
 
 Images are 0xAARRGGBB, row-major, and sized by the info struct the viewer asked for first. A transparent sprite pixel is 0.
 
@@ -32,8 +32,10 @@ Images are 0xAARRGGBB, row-major, and sized by the info struct the viewer asked 
   game that changes scroll, palettes or tiles inside a frame (dmg-acid2 changes its horizontal scroll on many scanlines) shows
   its end-of-frame state in the layer view. Viewers say so where it matters.
 - **Mute is debug only.** `SetSoundChannelMuted` leaves a channel out of the mix the host plays. It changes no state, is not in
-  a save state or a movie, and hosts clear every mute when a netplay session starts and in hardcore mode (RetroAchievements). A
-  viewer that offers the mute disables it there.
+  a save state or a movie. `BeamRacer.Host`'s `DebugMutes` and `EmulatorHost.SetDebugSoundMute` are the only way a viewer sets one:
+  a mute is refused while RetroAchievements hardcore mode or a netplay session applies, a netplay session starts with every mute
+  cleared, and while hardcore mode is on every mute is cleared after each frame. Unmuting always works. The mute and the
+  waveform history are `[NonState]` fields (a state load leaves them alone).
 - **Layer hide** (planned, per layer) follows the same rule: it changes only what is drawn into the picture, never timing or
   state, and is off in hardcore mode and netplay.
 - **Indices** are the core's own: a palette index is the viewer's list of `IPaletteInspector` palettes (the same index a tile
@@ -43,14 +45,18 @@ Images are 0xAARRGGBB, row-major, and sized by the info struct the viewer asked 
 
 | System | Sprites | Tiles | Layers | Palettes | Sound + mute | Memory |
 |---|---|---|---|---|---|---|
-| Game Boy, Game Boy Color | done | done (both banks) | done (background and window; no per-layer hide yet) | done (colour RAM, or BGP/OBP0/OBP1) | done (4 channels) | existing spaces (cpu, wram, hram, save, vram, oam) |
-| NES | not yet | not yet | not yet | not yet | not yet | existing |
+| Game Boy, Game Boy Color | done | done (both banks) | done (background and window; no per-layer hide yet) | done (colour RAM, or BGP/OBP0/OBP1) | done (4 channels, history, mute) | existing spaces (cpu, wram, hram, save, vram, oam) |
+| NES | done (64 sprites) | done (both pattern tables, palette choice) | done (four nametables, scroll; no per-layer hide yet) | done (8 palettes, palette RAM) | done (2A03 channels, expansion row, master, history, mute) | existing spaces, plus prg and chr (cartridge) |
 | Super NES, GBA and the rest | not yet | | | | | existing where the core has them |
 
-The viewers themselves (desktop and Android) still read the NES directly; porting them to these interfaces is the next step.
+The desktop Pattern, Nametable, Audio and Memory viewers read only these interfaces, so they work for every core that has them
+(the Debug menu shows each one only for a running core that offers it). The NES's debugger, status and code/data logger stay
+NES only, and the Android Debug screens still read the NES directly (the next phase).
 
 ## Tests
 
-`NesTest inspecttest [--root <folder with testroms/>]` (run from the repository root, or pass `--root`): the Game Boy checks
-above, the two fixed scenes in `tools/NesTest/fixtures/gb/inspect-scene.s` (DMG) and `inspect-scene-cgb.s` (Color), whose
+`NesTest inspecttest [--root <folder with testroms/>]` (run from the repository root, or pass `--root`): the NES checks (the
+per-read side-effect check on both NES test ROMs, the viewer images against the hashes main's viewer code gave for two ROMs,
+the mute, the history and the allocation check on nestest), the host's hardcore and netplay mute rules on both cores, the Game Boy
+checks above, the two fixed scenes in `tools/NesTest/fixtures/gb/inspect-scene.s` (DMG) and `inspect-scene-cgb.s` (Color), whose
 background, window and sprite pixels must equal their picture exactly, and dmg-acid2 / cgb-acid2 sprite decoding.
