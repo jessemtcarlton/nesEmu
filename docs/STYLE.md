@@ -131,6 +131,35 @@ platform (file naming, parsing, what happens after a state load, the per-frame b
 hosts run the same code. If you change one host's copy of something, change the other or move it to `NesCore`. See the
 drift list in ARCHITECTURE.md.
 
+## Descriptions, tooltips and callouts
+
+- **Where.** A menu item's description is its `ToolTipText`. `MenuHints` shows it in the status line, and beside the menu when
+  it is too wide for the line; it is never a tooltip over the menu. A dialog gets one `ToolTip`, made with the form and disposed
+  with it, and every control in it that needs a tip gets one. On Android a setting's help goes in the `help` argument of
+  Toggle, Choice, Dropdown or Stepper (a long-press tooltip where the system has one, and the spoken description). Anything a
+  first-time user must know goes in a visible caption under the row.
+- **What.** Say what the control does, then its limit. Don't repeat the label. No "This option...", "Allows you to...", "Lets
+  you...". Present tense, plain words, the user's words: "game", not "ROM", except in file actions such as Open ROM.
+- **Length.** A menu description is one sentence of at most 90 characters, with no line break (the selftest checks this). A
+  dialog tip is at most two sentences and 150 characters. A callout is one line of at most 120 characters. Detail goes in the
+  manual, not the tip.
+- **Form.** Sentences start with a capital and end with a full stop, short ones too. A key goes in brackets at the end, before
+  the full stop: "Step over a call (F10)." Use the bound key when it can be rebound. Menu paths use " > " and the item's label
+  without "&" or "...": "Input > Controllers, buttons & hotkeys > Hotkeys".
+- **Limits, in these words at the end:** "Off in hardcore mode.", "Off in netplay.", "Off while a movie plays or records.",
+  joined as "Off in hardcore mode and netplay." "Changing it restarts a running game." "Applies at the next start of the game."
+  "Needs the original BIOS." Ranges go in brackets: "(5-95%)", "(0.3-20 m)".
+- **Disabled because.** A disabled control always says why, because the desktop shows no tooltip on a disabled control. In a
+  menu, the reason goes in the label after a spaced hyphen, in lower case: "Overclock CPU (reduce slowdown) - off in hardcore
+  mode", "Host game... - open a game first", "Vs. System DIP switches... - Vs. System games only". In a dialog, the reason goes
+  in a callout beside the control. On Android it goes in a `Caption` under the row. Don't leave a control enabled only to refuse
+  it after a click.
+- **One name.** A thing has one label everywhere: menus, dialogs, Android, messages and the manual. Write "fast-forward",
+  "hardcore mode", "keyboard profile 1", "Open a game first.", "restarts". When you rename, search the manual (`docs/site`),
+  the selftest strings and the other app.
+- **Shared text.** A description both apps show (the hardcore rules, the enhancement limits) lives once in NesCore, and both
+  apps read it.
+
 ## Tests
 
 - **Every feature has a `NesTest` command** (`tools/NesTest/Program.cs` lists them) that checks it headless, with a nonzero
