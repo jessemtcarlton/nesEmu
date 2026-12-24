@@ -110,7 +110,7 @@ public sealed partial class MainForm
         view.DropDownItems.Add(filter);
         view.DropDownItems.Add(rotation);
         view.DropDownItems.Add(tvFrame);
-        view.DropDownItems.Add(new ToolStripMenuItem("&Display settings (overscan, scanlines, Game Boy colours)...", null, (_, _) => ShowDisplayDialog()));
+        view.DropDownItems.Add(new ToolStripMenuItem("&Display settings (overscan, scanlines, Game Boy colours)…", null, (_, _) => ShowDisplayDialog()));
         _fullscreenItem.Click += (_, _) => ToggleFullscreen();
         view.DropDownItems.Add(_fullscreenItem);
         var rend = new ToolStripMenuItem("&Renderer");
@@ -162,7 +162,7 @@ public sealed partial class MainForm
         file.DropDownItems.Add(_shotFItem);
         file.DropDownItems.Add(new ToolStripMenuItem("Open screenshots folder", null, (_, _) =>
         {
-            try { Directory.CreateDirectory(Settings.ScreenshotDir); System.Diagnostics.Process.Start("explorer.exe", Settings.ScreenshotDir); } catch { }
+            ShellOpen.Folder(Settings.ScreenshotDir, create: true);
         }));
         file.DropDownItems.Add(new ToolStripSeparator());
     }

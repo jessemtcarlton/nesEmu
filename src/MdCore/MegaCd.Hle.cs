@@ -67,6 +67,18 @@ public sealed partial class MegaCd
         W(MainBoot + 4, 0xA000);                        // the boot (C#)
         W(MainBoot + 6, 0x4ED0);                        // jmp (a0)
         W(MainRte, 0x4E73);
+        // Boot ROM routines games' IPs call by address (a jump table of BRA.Ws from 340h), done as Sega's BIOS was seen to do
+        // them run as a black box (NesTest scdromcall; docs/cleanroom/SEGACD.md, "Boot ROM routines")
+        // the entries not known yet: a line-A opcode BeamRacer's debug hook sees (scdprobe lists them), then RTS
+        for (int e = 0x340; e < 0x400; e += 4) { W(e, 0xA0FE); W(e + 2, 0x4E75); }
+        void Routine(int entry, int at, params ushort[] code)
+        {
+            W(entry, 0x6000); W(entry + 2, at - (entry + 2));
+            for (int i = 0; i < code.Length; i++) W(at + i * 2, code[i]);
+        }
+        Routine(0x340, 0x1000, 0x7000, 0x4DF8, 0xFDDE, 0x3CC0, 0x3CC0, 0x3CC0, 0x3CC0, 0x3CC0, 0x3CC0, 0x3CC0, 0x3CC0, 0x3CC0, 0x4E75);
+        Routine(0x35C, 0x1080, 0x31C0, 0xFDE4, 0x31C1, 0xFDE6, 0x4E75);
+        Routine(0x368, 0x10C0, 0x21C9, 0xFD08, 0x4E75);
         // the default vertical interrupt: the sub CPU's level 2, as a game's own handler does
         W(MainVint, 0x13FC); W(MainVint + 2, 0x0001); L(MainVint + 4, 0x00A12000); W(MainVint + 8, 0x4E73);
         return rom;
@@ -98,7 +110,9 @@ public sealed partial class MegaCd
         HleClearQueue();
         _cdcOn = _stalled = _rereadSector = _readPrepared = false;
         _ledMode = 0; _lastHeader = 0; _hleStatusLow = 0;
-        if (!BramFormatted()) BramFormat();
+        // a RAM with no file in it (all zero, or Sega's empty layout) gets BeamRacer's layout; one holding a save in Sega's
+        // layout is left as it is for Sega's BIOS
+        if (!BramFormatted() && (BramBlank() || BramSegaEmpty())) BramFormat();
     }
 
     void HleClearQueue()
@@ -125,7 +139,7 @@ public sealed partial class MegaCd
         {
             _stalled = true;
             _rereadSector = true;
-            _wa = (ushort)((_wa - CdImage.RawSectorSize) & (CdcBufferSize - 1));
+            _wa = (ushort)(_wa - CdImage.RawSectorSize);
             DrivePause();
             return;
         }
@@ -138,8 +152,13 @@ public sealed partial class MegaCd
 
     // ---------------------------------------------------------------- the main CPU's boot
 
+    /// <summary>Debug hook: a game called a boot ROM routine the built-in BIOS does not know yet (its address; it returns at
+    /// once).</summary>
+    [NonState] public Action<uint>? UnknownRomCall;
+
     LineAResult MainLineA(ushort op, uint pc)
     {
+        if (op == 0xA0FE && pc is >= 0x340 and < 0x400 && _bios.Hle) { UnknownRomCall?.Invoke(pc); return LineAResult.Done; }
         if (pc >= 0x20000 || op != 0xA000 || !_bios.Hle) return LineAResult.Exception;
         var cpu = _md.Cpu;
         if (_hlePhase == 0)
@@ -221,10 +240,13 @@ public sealed partial class MegaCd
         // Word RAM to the main CPU in 2M mode, the drive paused at the start
         _mode1M = false; _ret = true; _dmna = false;
         _cddLba = 0;
-        if (_cddState == CddState.Stopped) _cddState = CddState.Paused;
+        if (_cddState is CddState.Stopped or CddState.TocReady) _cddState = CddState.Paused;
         _subRunning = true;
         _subBusReq = false;
         Sub.Reset();
+        // the Z80 out of reset, running a loop (di; jr $): Sega's BIOS leaves it running its own program, and games request its
+        // bus and wait for the grant (Lunar: Eternal Blue; docs/cleanroom/SEGACD.md)
+        _md.StartZ80([0xF3, 0x18, 0xFE]);
         // the security block the IP starts with: its size by the console's region (the disc's own block for that region)
         uint security = _md.Japanese ? 0x156u : _md.Pal ? 0x56Eu : 0x584u;
         return ipSize > (int)security ? 0xFF0000 + security : 0xFF0000;
@@ -459,7 +481,7 @@ public sealed partial class MegaCd
             case 0x0A: DriveOpen(); break; // DRVOPEN
             case 0x10: // DRVINIT
                 DriveClose();
-                if (_cddState == CddState.Stopped && disc != null && (Read8(a0) & 0x80) != 0) PlayTrack(disc, disc.Tracks[0].Number, false, false);
+                if (_cddState is CddState.Stopped or CddState.TocReady && disc != null && (Read8(a0) & 0x80) != 0) PlayTrack(disc, disc.Tracks[0].Number, false, false);
                 break;
             case 0x11: if (disc != null) PlayTrack(disc, Read16(a0), false, false); break; // MSCPLAY
             case 0x12: if (disc != null) PlayTrack(disc, Read16(a0), true, false); break; // MSCPLAY1

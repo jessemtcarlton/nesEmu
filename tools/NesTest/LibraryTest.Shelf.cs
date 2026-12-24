@@ -82,6 +82,24 @@ static partial class LibraryTest
             && kept.Any(c => c.System == ConsoleSystem.SegaCd && c.Games == 0));
         var none = new List<SystemEntry> { new(ConsoleSystem.Nes, true) };
         Eq("chips: a firmware-only library has no games", LibrarySystems.Chips(LibrarySystems.Tiles(none), null).Single().Games, 0);
+        // folder views: a one-folder-per-system tree adds no folder buttons; a system's own folders show when it has more than one
+        (ConsoleSystem, string)[] tree = [(ConsoleSystem.GameBoy, "Nintendo - Game Boy"), (ConsoleSystem.GameBoy, "Nintendo - Game Boy"),
+            (ConsoleSystem.Nes, "FDS"), (ConsoleSystem.Nes, "QD"), (ConsoleSystem.Nes, "QD"), (ConsoleSystem.Nes, "NES")];
+        string[] treeOrder = ["NES", "Nintendo - Game Boy", "FDS", "QD"];
+        string Views(IEnumerable<(ConsoleSystem, string)> g, ConsoleSystem? s) => string.Join(",", LibrarySystems.FolderViews(g, treeOrder, s).Select(v => v.Category + ":" + v.Games));
+        Eq("folder views: one folder per system, all systems shown: none (the system filter says it)", Views(tree, null), "");
+        Eq("folder views: a system with one folder: none", Views(tree, ConsoleSystem.GameBoy), "");
+        Eq("folder views: a system with two folders: both, counted within it", Views(tree, ConsoleSystem.Nes), "NES:1,FDS:1,QD:2");
+        (ConsoleSystem, string)[] flat = [(ConsoleSystem.Nes, "Games"), (ConsoleSystem.GameBoy, "Games"), (ConsoleSystem.Nes, "Hacks")];
+        Eq("folder views: a folder mixing systems shows the folders, all systems shown", Views(flat, null), "Games:2,Hacks:1");
+        Eq("folder views: counted within the chosen system", Views(flat, ConsoleSystem.Nes), "Games:1,Hacks:1");
+        Eq("folder views: a chosen system in one mixed folder: none", Views(flat, ConsoleSystem.GameBoy), "");
+        // a system with only its BIOS / firmware in the library gets a tile (and chip) with 0 games, in its place, so its section is reachable
+        var fwTiles = LibrarySystems.WithFirmware(tiles, [ConsoleSystem.GameBoyColor, ConsoleSystem.Nes]);
+        Eq("firmware tiles: a 0-game tile for a firmware-only system, in its place", string.Join(",", fwTiles.Select(t => t.System + ":" + t.Games)),
+            "Nes:1,GameBoy:2,GameBoyColor:0,PcEngine:1,PcEngineCd:1");
+        Check("firmware tiles: Close game counts systems with games only", !LibrarySystems.OpenSystemsAfterClose(LibrarySystems.WithFirmware(tiles.Take(1).ToList(), [ConsoleSystem.GameBoy])));
+        Check("firmware tiles: their chips", LibrarySystems.Chips(fwTiles, null).Any(c => c.System == ConsoleSystem.GameBoyColor && c.Games == 0));
 
         // what a load counts (MainActivity.LoadRomFromUri): a resumed game moves to the top but is no play, the patched and the plain counted apart
         Eq("count: a plain game opened is counted", PlayCount.ForLoad(patched: false, resumed: false), new PlayCount.Load(Plain: true, Patched: false));

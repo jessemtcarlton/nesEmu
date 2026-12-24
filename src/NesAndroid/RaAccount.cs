@@ -56,8 +56,10 @@ static class RaAccount
         var box = new LinearLayout(a) { Orientation = Android.Widget.Orientation.Vertical };
         box.SetPadding((int)(20 * d), (int)(8 * d), (int)(20 * d), 0);
         var user = new EditText(a) { Hint = "Username", Text = s.IsLoggedIn ? "" : StoredUser(a) };
+        UiUtil.StyleInput(a, user); // the control tokens (NesCore.Branding.ControlTokens)
         user.SetSingleLine(true);
         var pass = new EditText(a) { Hint = "Password", InputType = InputTypes.ClassText | InputTypes.TextVariationPassword };
+        UiUtil.StyleInput(a, pass); // the control tokens (NesCore.Branding.ControlTokens)
         pass.SetSingleLine(true);
         var note = new TextView(a) { Text = "The password is sent once to retroachievements.org to get a login token; only the token is saved.", TextSize = 12 };
         box.AddView(user); box.AddView(pass); box.AddView(note);

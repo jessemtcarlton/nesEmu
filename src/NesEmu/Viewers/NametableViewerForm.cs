@@ -27,7 +27,7 @@ public sealed class NametableViewerForm : ViewerForm
         var top = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 40, Padding = new Padding(4, 6, 0, 0), WrapContents = false };
         _zoom.Items.AddRange(new object[] { "1x", "2x" });
         _zoom.SelectedIndex = 0;
-        top.Controls.Add(new Label { Text = "Zoom:", AutoSize = true, Margin = new Padding(3, 6, 3, 0) });
+        top.Controls.Add(new Label { Text = "Zoom", AutoSize = true, Margin = new Padding(3, 6, 3, 0) });
         top.Controls.Add(_zoom);
         top.Controls.Add(_tileGrid);
         top.Controls.Add(_attrGrid);

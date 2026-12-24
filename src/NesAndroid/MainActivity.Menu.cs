@@ -126,7 +126,8 @@ public partial class MainActivity
 
         // section tabs (jump to a section; the one in view gets the beam underline and is scrolled into view)
         _panelNav = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
-        _navScroll = new HorizontalScrollView(this) { HorizontalScrollBarEnabled = false };
+        _navScroll = new HorizontalScrollView(this) { HorizontalScrollBarEnabled = false, HorizontalFadingEdgeEnabled = true };
+        _navScroll.SetFadingEdgeLength((int)(24 * _md)); // the strip goes on past the screen: its edges fade
         _navScroll.AddView(_panelNav);
         panel.AddView(_navScroll, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _mp4 });
         var hair = new View(this);
@@ -466,6 +467,7 @@ public partial class MainActivity
 
         // ---- About
         Section(MenuScope.About);
+        Row(PanelButton("About BeamRacer…", ShowAbout));
         Row(PanelButton("Licences…", ShowLicences));
 
         _skipRows = false;
@@ -479,6 +481,24 @@ public partial class MainActivity
         ? "Mono mixes a stereo system's left and right to the middle, for one speaker."
         : _host.Core.AudioChannels == 2 ? "This system's sound is stereo. Mono mixes left and right to the middle, for one speaker."
         : "This system's sound is mono: both choices sound the same.";
+
+    /// <summary>About > About BeamRacer: the version, build number (the git commit count) and commit (<see cref="NesCore.BuildInfo"/>).</summary>
+    void ShowAbout()
+    {
+        var b = new AlertDialog.Builder(this).SetTitle("About BeamRacer")!.SetMessage(NesCore.BuildInfo.AboutText("Android app"))!
+            .SetPositiveButton("OK", (_, _) => { })!
+            .SetNeutralButton("Copy", (_, _) =>
+            {
+                if (GetSystemService(ClipboardService) is Android.Content.ClipboardManager cm) cm.PrimaryClip = ClipData.NewPlainText("BeamRacer", NesCore.BuildInfo.Line);
+            })!;
+        if (NesCore.BuildInfo.CommitUrl is { } url)
+            b.SetNegativeButton("View commit", (_, _) =>
+            {
+                try { StartActivity(new Intent(Intent.ActionView, Android.Net.Uri.Parse(url))); }
+                catch (ActivityNotFoundException) { }
+            });
+        b.Show();
+    }
 
     /// <summary>About > Licences: BeamRacer's MIT licence and the third-party notices, in a scrolling dialog.</summary>
     void ShowLicences()
@@ -658,7 +678,7 @@ public partial class MainActivity
         band.AddView(chev, new LinearLayout.LayoutParams(-2, -2));
         if (sticky)
         {
-            chev.Text = "▲";
+            chev.Text = "▴"; // the small triangle, the size of the fold chevrons (▾ ▸)
             band.Click += (_, _) => { if (_stickyFor >= 0 && _stickyFor < _sections.Count) _panelScroll.SmoothScrollTo(0, _sections[_stickyFor].header.Top); };
             return band;
         }
@@ -740,6 +760,7 @@ public partial class MainActivity
         sw.Background = ChipBg(UiUtil.Bg, transparent: true);
         sw.SetPadding(_mp8, _mp8, _mp8, _mp8);
         sw.SwitchPadding = _mp8 * 2;
+        sw.SetMinHeight(UiUtil.Target(this)); sw.SetMinimumHeight(UiUtil.Target(this)); // a 48 dp touch target
         sw.Click += (_, _) => { set(sw.Checked); RefreshPanel(); };
         _panelRefresh.Add(() => { bool v = get(); if (sw.Checked != v) sw.Checked = v; });
         BindEnabled(sw, enabled);
@@ -753,14 +774,15 @@ public partial class MainActivity
         var l = UiUtil.Label(this, 14);
         l.Text = label;
         var sp = new Spinner(this, SpinnerMode.Dropdown) { Adapter = new DropAdapter(this, names), Focusable = true };
+        UiUtil.StyleSpinner(this, sp); // the control tokens (NesCore.Branding.ControlTokens)
         sp.Background = ChipBg(UiUtil.Panel);
         sp.SetPopupBackgroundDrawable(UiUtil.Card(this));
         sp.SetPadding(_mp8, _mp4, _mp8, _mp4);
         sp.ItemSelected += (_, e) => { if (e.Position != get()) { set(e.Position); RefreshPanel(); } };
         _panelRefresh.Add(() => { int v = get(); if (v >= 0 && v < names.Length && sp.SelectedItemPosition != v) sp.SetSelection(v, false); });
         BindEnabled(sp, enabled);
-        row.AddView(l, new LinearLayout.LayoutParams(0, -2, 1f));
-        row.AddView(sp, new LinearLayout.LayoutParams(0, -2, 2f));
+        row.AddView(l, new LinearLayout.LayoutParams(0, -2, 1f) { Gravity = GravityFlags.CenterVertical, RightMargin = UiUtil.Px(this, NesCore.Branding.ControlTokens.AndroidGap) });
+        row.AddView(sp, new LinearLayout.LayoutParams(0, -2, 2f) { Gravity = GravityFlags.CenterVertical });
         AddPanelView(row, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _mp8 });
     }
 

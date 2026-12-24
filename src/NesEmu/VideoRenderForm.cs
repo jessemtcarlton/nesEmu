@@ -40,7 +40,7 @@ sealed class VideoRenderForm : Form
         Controls.Add(_text);
         Controls.Add(_cancel);
         CancelButton = _cancel;
-        _cancel.Click += (_, _) => { _cts.Cancel(); _cancel.Enabled = false; _cancel.Text = "Cancelling..."; };
+        _cancel.Click += (_, _) => { _cts.Cancel(); _cancel.Enabled = false; _cancel.Text = "Cancelling…"; };
         FormClosing += (_, e) => { if (!_finished) { e.Cancel = true; _cts.Cancel(); } }; // closes once the worker has let go of the file
         _timer.Tick += (_, _) => Tick();
         Shown += (_, _) =>

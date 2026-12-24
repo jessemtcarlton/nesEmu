@@ -213,6 +213,9 @@ static class SegaCdTest
 
             failed += IsoBoot(dir, verbose);
             failed += Units(verbose);
+            failed += OriginalBiosBackupRam(dir, verbose);
+            failed += SaveLayouts(dir, verbose);
+            failed += BootRoutines(dir, verbose);
         }
         finally
         {
@@ -220,6 +223,312 @@ static class SegaCdTest
         }
         Console.WriteLine($"segacdtest: {failed} failed, {sw.Elapsed.TotalSeconds:F0} s");
         return failed == 0 ? 0 : 1;
+    }
+
+
+    /// <summary>With a boot ROM other than the built-in one, a blank backup RAM shows Sega's empty layout to the sub CPU's first
+    /// read (what Sega's BIOS writes when it formats); RAM holding anything is left alone. The ROM here is a synthetic stand-in
+    /// (a loop), not Sega's.</summary>
+    static int OriginalBiosBackupRam(string dir, bool verbose)
+    {
+        int failed = 0;
+        void Check(bool ok, string what)
+        {
+            if (!ok) failed++;
+            if (!ok || verbose) Console.WriteLine($"  {(ok ? "ok  " : "FAIL")} {what}");
+        }
+        var rom = new byte[McdBios.Size];
+        rom[0] = 0x00; rom[1] = 0xFF; rom[2] = 0xFF; rom[3] = 0x00; // SP
+        rom[7] = 0x08;                                             // PC 8: bra *
+        rom[8] = 0x60; rom[9] = 0xFE;
+        var bios = McdBios.FromFile(rom);
+        foreach (bool blank in new[] { true, false })
+        {
+            using var disc = CdImage.Open(Path.Combine(dir, "BRTEST.iso"));
+            var md = new Md { DiscardOutput = true, McdBiosOverride = bios };
+            md.LoadDisc(disc, "BRTEST.iso");
+            var cd = md.Mcd!;
+            if (!blank) cd.BackupRam[5] = 0x42;
+            md.RunFrame();
+            var tail = new byte[16];
+            for (int i = 0; i < 16; i++) tail[i] = cd.Read8((uint)(0xFE3FE1 + i * 2));
+            string s = System.Text.Encoding.ASCII.GetString(tail);
+            if (blank)
+                Check(s == "RAM_CARTRIDGE___" && cd.BackupRam[0x1FE0] == (byte)'S' && cd.BackupRam[0x1FD1] == 0x7D && cd.BackupRam[0] == 0,
+                    $"an original BIOS finds a blank backup RAM in Sega's empty layout ({s.Replace('\0', '.')})");
+            else
+                Check(tail.All(b => b == 0) && cd.BackupRam[5] == 0x42, "backup RAM holding data is left as it is");
+            md.CloseDiscs();
+        }
+        // Sega's layout with a save in it: the empty tail and a data byte (LoadDisc has written BeamRacer's signature, so the RAM
+        // is cleared first). The built-in BIOS's power-on leaves it byte for byte, and so do the test program's BRMWRITE and
+        // BRMVERIFY, which find no file in it.
+        {
+            using var disc = CdImage.Open(Path.Combine(dir, "BRTEST.iso"));
+            var md = new Md { DiscardOutput = true, McdBiosOverride = McdBios.BuiltIn };
+            md.LoadDisc(disc, "BRTEST.iso");
+            var cd = md.Mcd!;
+            Array.Clear(cd.BackupRam);
+            SegaTail.CopyTo(cd.BackupRam.AsSpan(0x1FC0));
+            cd.BackupRam[5] = 0x42;
+            var before = cd.BackupRam.ToArray();
+            md.PowerOn();
+            md.RunFrame();
+            Check(cd.BackupRam.AsSpan().SequenceEqual(before), "the built-in BIOS leaves a backup RAM in Sega's layout as it is (power-on)");
+            md.CloseDiscs();
+        }
+        {
+            using var disc = CdImage.Open(Path.Combine(dir, "BRTEST.iso"));
+            var md = new Md { DiscardOutput = true, McdBiosOverride = McdBios.BuiltIn };
+            md.LoadDisc(disc, "BRTEST.iso");
+            var cd = md.Mcd!;
+            Array.Clear(cd.BackupRam);
+            SegaTail.CopyTo(cd.BackupRam.AsSpan(0x1FC0));
+            cd.BackupRam[5] = 0x42;
+            var before = cd.BackupRam.ToArray();
+            for (int f = 0; f < 900 && md.Mcd!.Read16(0xFF8020) != 0x600D; f++) md.RunFrame();
+            Check(cd.Read16(0xFF8020) == 0x600D && cd.BackupRam.AsSpan().SequenceEqual(before),
+                "the test program's BRMWRITE and BRMVERIFY leave a backup RAM in Sega's layout byte for byte as it is");
+            md.CloseDiscs();
+        }
+        // a RAM with no file in it goes to the BIOS that comes next: BeamRacer's layout under built-in BIOS, Sega's empty layout
+        // under an original one (both directions); a RAM with a file in it is left for the BIOS that wrote it
+        {
+            using var disc = CdImage.Open(Path.Combine(dir, "BRTEST.iso"));
+            var md = new Md { DiscardOutput = true, McdBiosOverride = McdBios.BuiltIn };
+            md.LoadDisc(disc, "BRTEST.iso");
+            var cd = md.Mcd!;
+            Array.Clear(cd.BackupRam);
+            SegaTail.CopyTo(cd.BackupRam.AsSpan(0x1FC0));
+            md.PowerOn();
+            Check(System.Text.Encoding.ASCII.GetString(cd.BackupRam, 0x1FC0, 16) == "BEAMRACER-BRAM01" && cd.BackupRam.AsSpan(0, 0x1FC0).IndexOfAnyExcept((byte)0) < 0,
+                "an empty RAM in Sega's layout is formatted for the built-in BIOS at power-on");
+            md.CloseDiscs();
+        }
+        {
+            // an empty BeamRacer-layout RAM under an original BIOS: given Sega's empty layout at the first read
+            using var disc = CdImage.Open(Path.Combine(dir, "BRTEST.iso"));
+            var md = new Md { DiscardOutput = true, McdBiosOverride = bios };
+            md.LoadDisc(disc, "BRTEST.iso");
+            var cd = md.Mcd!;
+            Array.Clear(cd.BackupRam);
+            System.Text.Encoding.ASCII.GetBytes("BEAMRACER-BRAM01").CopyTo(cd.BackupRam, 0x1FC0);
+            _ = cd.Read8(0xFE0001);
+            Check(cd.BackupRam.AsSpan(0, 0x1FC0).IndexOfAnyExcept((byte)0) < 0 && cd.BackupRam.AsSpan(0x1FC0).SequenceEqual(SegaTail),
+                "an empty BeamRacer-layout RAM is given Sega's empty layout under an original BIOS");
+            md.CloseDiscs();
+            // a BeamRacer-layout RAM with a file in it (a directory entry in use) is left as it is under an original BIOS
+            using var disc2 = CdImage.Open(Path.Combine(dir, "BRTEST.iso"));
+            var md2 = new Md { DiscardOutput = true, McdBiosOverride = bios };
+            md2.LoadDisc(disc2, "BRTEST.iso");
+            var cd2 = md2.Mcd!;
+            Array.Clear(cd2.BackupRam);
+            System.Text.Encoding.ASCII.GetBytes("BEAMRACER-BRAM01").CopyTo(cd2.BackupRam, 0x1FC0);
+            cd2.BackupRam[120 * 64] = (byte)'A';
+            var kept = cd2.BackupRam.ToArray();
+            _ = cd2.Read8(0xFE0001);
+            Check(cd2.BackupRam.AsSpan().SequenceEqual(kept), "a BeamRacer-layout RAM holding a file is left as it is under an original BIOS");
+            md2.CloseDiscs();
+        }
+        // BRMFORMAT (function 6) under the built-in BIOS: a RAM in Sega's layout with a save is refused (carry set, nothing
+        // written), so a game's own format cannot erase what an original BIOS saved; a blank RAM and Sega's empty layout still
+        // format. BRMVERIFY (function 8) in that RAM finds no file: d0 0, carry set.
+        {
+            using var disc = CdImage.Open(Path.Combine(dir, "BRTEST.iso"));
+            var md = new Md { DiscardOutput = true, McdBiosOverride = McdBios.BuiltIn };
+            md.LoadDisc(disc, "BRTEST.iso");
+            var cd = md.Mcd!;
+            Array.Clear(cd.BackupRam);
+            SegaTail.CopyTo(cd.BackupRam.AsSpan(0x1FC0));
+            cd.BackupRam[5] = 0x42;
+            var before = cd.BackupRam.ToArray();
+            var (returned, carry, _) = CallBuram(md, 6);
+            Check(returned && carry && cd.BackupRam.AsSpan().SequenceEqual(before),
+                "BRMFORMAT under the built-in BIOS refuses a Sega-layout RAM holding a save: carry set, RAM byte for byte unchanged");
+            var (verifyReturned, verifyCarry, verifyD0) = CallBuram(md, 8);
+            Check(verifyReturned && verifyCarry && (verifyD0 & 0xFFFF) == 0 && cd.BackupRam.AsSpan().SequenceEqual(before),
+                $"BRMVERIFY in that RAM finds no file: d0 0, carry set ({verifyD0:X8})");
+            md.CloseDiscs();
+        }
+        {
+            using var disc = CdImage.Open(Path.Combine(dir, "BRTEST.iso"));
+            var md = new Md { DiscardOutput = true, McdBiosOverride = McdBios.BuiltIn };
+            md.LoadDisc(disc, "BRTEST.iso");
+            var cd = md.Mcd!;
+            Array.Clear(cd.BackupRam);
+            var (returned, carry, _) = CallBuram(md, 6);
+            Check(returned && !carry && System.Text.Encoding.ASCII.GetString(cd.BackupRam, 0x1FC0, 16) == "BEAMRACER-BRAM01",
+                "BRMFORMAT formats a blank backup RAM under the built-in BIOS");
+            md.CloseDiscs();
+        }
+        {
+            using var disc = CdImage.Open(Path.Combine(dir, "BRTEST.iso"));
+            var md = new Md { DiscardOutput = true, McdBiosOverride = McdBios.BuiltIn };
+            md.LoadDisc(disc, "BRTEST.iso");
+            var cd = md.Mcd!;
+            Array.Clear(cd.BackupRam);
+            SegaTail.CopyTo(cd.BackupRam.AsSpan(0x1FC0));
+            var (returned, carry, _) = CallBuram(md, 6);
+            Check(returned && !carry && System.Text.Encoding.ASCII.GetString(cd.BackupRam, 0x1FC0, 16) == "BEAMRACER-BRAM01"
+                && cd.BackupRam.AsSpan(0, 0x1FC0).IndexOfAnyExcept((byte)0) < 0,
+                "BRMFORMAT formats Sega's empty layout under the built-in BIOS (nothing else in the RAM)");
+            md.CloseDiscs();
+        }
+        return failed;
+    }
+
+    /// <summary>The layouts a Sega CD save can be in (<see cref="MegaCd.LayoutOf"/>), and the host's rule for keeping a save when a write
+    /// changes its layout (<see cref="NesCore.Sync.SaveLayoutGuard"/>): a copy as .bak once for each change, none for a new file or a
+    /// write in the same layout.</summary>
+    static int SaveLayouts(string dir, bool verbose)
+    {
+        int failed = 0;
+        void Check(bool ok, string what)
+        {
+            if (!ok) failed++;
+            if (!ok || verbose) Console.WriteLine($"  {(ok ? "ok  " : "FAIL")} {what}");
+        }
+        byte[] Beam(byte mark)
+        {
+            var b = new byte[0x2000];
+            "BEAMRACER-BRAM01"u8.CopyTo(b.AsSpan(0x1FC0));
+            b[5] = mark;
+            return b;
+        }
+        byte[] Sega(byte mark)
+        {
+            var b = new byte[0x2000];
+            SegaTail.CopyTo(b.AsSpan(0x1FC0));
+            b[5] = mark;
+            return b;
+        }
+        Check(MegaCd.LayoutOf(new byte[0x2000]) == MegaCd.BramLayout.Blank, "a zero RAM is blank");
+        Check(MegaCd.LayoutOf(Beam(1)) == MegaCd.BramLayout.BeamRacer, "BeamRacer's signature in block 127 is BeamRacer's layout");
+        Check(MegaCd.LayoutOf(Sega(1)) == MegaCd.BramLayout.Sega, "Sega's empty tail is Sega's layout, with or without a save");
+        Check(MegaCd.LayoutOf(new byte[0x1000]) == MegaCd.BramLayout.Other && MegaCd.LayoutOf([1]) == MegaCd.BramLayout.Other,
+            "a short file is neither layout");
+        var odd = new byte[0x2000];
+        odd[7] = 1;
+        Check(MegaCd.LayoutOf(odd) == MegaCd.BramLayout.Other, "data with no layout's signature is another layout");
+
+        string path = Path.Combine(dir, "layouts.sav"), bak = path + ".bak";
+        File.Delete(path);
+        File.Delete(bak);
+        var guard = new NesCore.Sync.SaveLayoutGuard();
+        int L(byte[] b) => (int)MegaCd.LayoutOf(b);
+        guard.Loaded(NesCore.Sync.SaveLayoutGuard.NoFile);
+        guard.Write(path, Beam(1), L(Beam(1)));
+        Check(!File.Exists(bak), "a new save keeps no copy");
+        guard.Loaded(L(Beam(1)));
+        guard.Write(path, Beam(2), L(Beam(2)));
+        Check(!File.Exists(bak) && File.ReadAllBytes(path).AsSpan().SequenceEqual(Beam(2)), "a write in the same layout keeps no copy");
+        guard.Write(path, Sega(3), L(Sega(3)));
+        Check(File.Exists(bak) && File.ReadAllBytes(bak).AsSpan().SequenceEqual(Beam(2)) && File.ReadAllBytes(path).AsSpan().SequenceEqual(Sega(3)),
+            "a write in another layout keeps the file it replaces as .bak");
+        File.WriteAllBytes(bak, [0x7E]);
+        guard.Write(path, Sega(4), L(Sega(4)));
+        Check(File.ReadAllBytes(bak).AsSpan().SequenceEqual(new byte[] { 0x7E }), "later writes in that layout keep the copy made for that change");
+        guard.Write(path, Beam(5), L(Beam(5)));
+        Check(File.ReadAllBytes(bak).AsSpan().SequenceEqual(Sega(4)) && File.ReadAllBytes(path).AsSpan().SequenceEqual(Beam(5)),
+            "a change back keeps the file of the last layout as .bak");
+        guard.Loaded(L(Sega(4)));
+        guard.Write(path, Sega(6), L(Sega(6)));
+        Check(File.ReadAllBytes(bak).AsSpan().SequenceEqual(Sega(4)), "a file loaded in its own layout is not copied at the next write");
+        File.Delete(path);
+        File.Delete(bak);
+        return failed;
+    }
+
+    /// <summary>Calls a _BURAM function as a game does: the sub CPU's entry at 5F16h with d0 = the function, run until the RTS
+    /// returns to a parking loop in program RAM. Returns whether it returned, the carry and d0.</summary>
+    static (bool returned, bool carry, uint d0) CallBuram(Md md, uint fn)
+    {
+        var cd = md.Mcd!;
+        // the sub CPU runs nothing until its program has booted: let the test program finish first (it leaves the RAM as it is)
+        for (int f = 0; f < 900 && cd.Read16(0xFF8020) != 0x600D; f++) md.RunFrame();
+        const uint park = 0x7FE00, stack = 0x7FF00;
+        cd.ProgramRam[park] = 0x60; cd.ProgramRam[park + 1] = 0xFE;                             // bra *
+        cd.ProgramRam[stack] = 0x00; cd.ProgramRam[stack + 1] = 0x07;                           // the return address,
+        cd.ProgramRam[stack + 2] = 0xFE; cd.ProgramRam[stack + 3] = 0x00;                       // a long word: 7FE00h
+        var cpu = cd.Sub;
+        cpu.D[0] = fn; cpu.A[0] = 0; cpu.A[1] = 0; cpu.A[7] = stack;
+        cpu.SetSR(0x2700); cpu.PC = 0x5F16; cpu.Refill(); cpu.Stopped = false;
+        for (int f = 0; f < 5 && cpu.PC != park; f++) md.RunFrame();
+        return (cpu.PC == park, (cpu.SR & 1) != 0, cpu.D[0]);
+    }
+
+    /// <summary>Sega's empty layout (the last 64 bytes of the internal RAM as Sega's BIOS formats it; the same bytes as
+    /// MegaCd's SegaBramEmpty, written out here).</summary>
+    static readonly byte[] SegaTail =
+    [
+        0x5F, 0x5F, 0x5F, 0x5F, 0x5F, 0x5F, 0x5F, 0x5F, 0x5F, 0x5F, 0x5F, 0x00, 0x00, 0x00, 0x00, 0x40,
+        0x00, 0x7D, 0x00, 0x7D, 0x00, 0x7D, 0x00, 0x7D, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        .. "SEGA_CD_ROM"u8.ToArray(), 0x00, 0x01, 0x00, 0x00, 0x00,
+        .. "RAM_CARTRIDGE___"u8.ToArray(),
+    ];
+    /// <summary>What the built-in BIOS does after a boot, each check removable on its own: the Z80 runs and grants its bus when
+    /// a game asks (Lunar: Eternal Blue, MegaCd.Hle.cs StartZ80); in 1M mode a RET shows DMNA 1 at once and DMNA 0 once the sub
+    /// CPU has run on (Time Gal, MegaCd.cs WriteMemoryMode / SwapClocks); the boot ROM's routines at 340h, 35Ch and 368h, called
+    /// as a game's IP calls them, leave the RAM and the registers docs/cleanroom/SEGACD.md (Boot ROM routines) describes.</summary>
+    static int BootRoutines(string dir, bool verbose)
+    {
+        int failed = 0;
+        void Check(bool ok, string what)
+        {
+            if (!ok) failed++;
+            if (!ok || verbose) Console.WriteLine($"  {(ok ? "ok  " : "FAIL")} {what}");
+        }
+        using var disc = CdImage.Open(Path.Combine(dir, "BRTEST.iso"));
+        var md = new Md { DiscardOutput = true, McdBiosOverride = McdBios.BuiltIn };
+        md.LoadDisc(disc, "BRTEST.iso");
+        var cd = md.Mcd!;
+        for (int f = 0; f < 900 && cd.Read16(0xFF8020) != 0x600D; f++) md.RunFrame();
+        Check(cd.Read16(0xFF8020) == 0x600D, "the test program finished before the BIOS checks");
+
+        // the Z80: running after the boot, its bus granted when the 68000 requests it (A11100h bit 8 reads 0)
+        md.Write16(0xA11100, 0x0100);
+        Check((md.Read16(0xA11100) & 0x0100) == 0, "the built-in BIOS starts the Z80: its bus is granted when a game requests it");
+        md.Write16(0xA11100, 0);
+
+        // 1M mode: the sub CPU's RET (FF8003h, 1M and RET) shows DMNA 1 at once and 0 once the sub CPU has run on
+        cd.Write16(0xFF8002, 0x0005);
+        Check((md.Read16(0xA12002) & 2) != 0, "1M mode: DMNA reads 1 right after the sub CPU writes RET");
+        md.RunFrame();
+        Check((md.Read16(0xA12002) & 2) == 0, "1M mode: DMNA reads 0 a little later, after the swap");
+
+        // the boot ROM's routines, called as a game's IP calls them (a return to a parking loop at FFFC00h, SR 2700h)
+        const uint park = 0xFFFC00, stack = 0xFFFB00;
+        md.Write16(park, 0x60FE); // bra *
+        md.Write16(stack, 0x00FF); md.Write16(stack + 2, 0xFC00); // the return address
+        uint Call(uint addr, uint d0, uint d1, uint a1, int frames = 5)
+        {
+            var cpu = md.Cpu;
+            cpu.D[0] = d0; cpu.D[1] = d1; cpu.A[1] = a1; cpu.A[7] = stack;
+            cpu.SetSR(0x2700); cpu.PC = addr; cpu.Refill();
+            for (int f = 0; f < frames && cpu.PC != park; f++) md.RunFrame();
+            return cpu.PC == park ? 1u : 0u;
+        }
+        uint Long(uint a) => (uint)(md.Read16(a) << 16 | md.Read16(a + 2));
+        for (uint a = 0xFFFDDE; a <= 0xFFFDF0; a += 2) md.Write16(a, 0xAAAA);
+        md.Write16(0xFFFD08, 0x0000); md.Write16(0xFFFD0A, 0x0000);
+        // 340h: nine words from FFFDDEh are cleared (A6 ends after them)
+        uint returned = Call(0x340, 0x1234, 0x5678, 0);
+        bool cleared = true;
+        for (uint a = 0xFFFDDE; a <= 0xFFFDEE; a += 2) cleared &= md.Read16(a) == 0;
+        Check(returned == 1 && cleared && md.Read16(0xFFFDF0) == 0xAAAA, "boot ROM 340h clears FFFDDE-FFFDEF (nine words, FFFDF0 kept)");
+        Check((md.Cpu.A[6] & 0xFFFFFF) == 0xFFFDF0, $"boot ROM 340h leaves A6 at FFFDF0h ({md.Cpu.A[6]:X8})");
+        // 35Ch: D0 to FFFDE4h and D1 to FFFDE6h (words)
+        returned = Call(0x35C, 0x1234, 0x5678, 0);
+        Check(returned == 1 && md.Read16(0xFFFDE4) == 0x1234 && md.Read16(0xFFFDE6) == 0x5678,
+            $"boot ROM 35Ch stores D0 at FFFDE4h and D1 at FFFDE6h ({md.Read16(0xFFFDE4):X4} {md.Read16(0xFFFDE6):X4})");
+        // 368h: A1 (a long) to FFFD08h, the V interrupt's vector
+        returned = Call(0x368, 0, 0, 0x00ABCDEF);
+        Check(returned == 1 && Long(0xFFFD08) == 0x00ABCDEF, $"boot ROM 368h stores A1 at FFFD08h ({Long(0xFFFD08):X8})");
+        // an entry not known returns at once (its line-A opcode is answered and the RTS follows)
+        returned = Call(0x344, 0, 0, 0, 1);
+        Check(returned == 1, "an unknown boot ROM entry (344h) returns at once");
+        md.CloseDiscs();
+        return failed;
     }
 
     /// <summary>The .iso of the same data track boots the same way.</summary>
@@ -271,6 +580,19 @@ static class SegaCdTest
             md.Write8(0x200000 + 9 * 256 + 5, 0x77);
             uint cellAddr = 0x220000 + (uint)((1 * 32 + 1) * 32 + 1 * 4 + 1);
             Check(md.Read8(cellAddr) == 0x77, $"the cell image view ({md.Read8(cellAddr):X2})");
+            // 1M DMNA: the main CPU's write of 0 asks for a swap (reads 1 until the sub CPU writes RET); a write of 1 asks for
+            // nothing (The Terminator and Time Gal under Sega's BIOS; docs/cleanroom/SEGACD.md)
+            for (int f = 0; f < 2; f++) md.RunFrame();
+            md.Write8(0xA12003, 0x04);
+            for (int f = 0; f < 2; f++) md.RunFrame();
+            Check((md.Read8(0xA12003) & 2) != 0 && (cd.Read8(0xFF8003) & 2) != 0, "1M: DMNA = 0 written by the main CPU reads 1 until RET");
+            cd.Write8(0xFF8003, 0x05);
+            md.RunFrame();
+            Check((md.Read8(0xA12003) & 2) == 0, "1M: the sub CPU's RET ends the swap (DMNA 0)");
+            md.Write8(0xA12003, 0x07);
+            md.RunFrame();
+            Check((md.Read8(0xA12003) & 2) == 0, "1M: DMNA = 1 written by the main CPU asks for nothing");
+            cd.Write8(0xFF8003, 0x04);
             // the font generator
             cd.Write16(0xFF804C, 0x0021);
             cd.Write16(0xFF804E, 0xA000);
@@ -285,6 +607,113 @@ static class SegaCdTest
             Check(cd.DriveState == CddState.Seeking, $"the CDD seek command (state {cd.DriveState})");
             for (int f = 0; f < 10; f++) md.RunFrame();
             Check(cd.Read16(0xFF8038) >> 8 == 0x4 || cd.Read16(0xFF8038) >> 8 == 0x2, $"the status nibbles report the pause ({cd.Read16(0xFF8038):X4})");
+
+            // what Sega's BIOS showed (docs/cleanroom/SEGACD.md, "The CDD under Sega's BIOS")
+            string Status()
+            {
+                var n = new char[10];
+                for (int i = 0; i < 10; i += 2)
+                {
+                    ushort w = cd.Read16((uint)(0xFF8038 + i));
+                    n[i] = "0123456789ABCDEF"[w >> 8 & 15]; n[i + 1] = "0123456789ABCDEF"[w & 15];
+                }
+                return new string(n);
+            }
+            void Command(params byte[] nib)
+            {
+                var c = new byte[9];
+                nib.CopyTo(c, 0);
+                int s = 0;
+                foreach (byte b in c) s += b;
+                for (int i = 0; i < 9; i += 2) cd.Write16((uint)(0xFF8042 + i), (ushort)(c[i] << 8 | (i + 1 < 9 ? c[i + 1] : ~s & 0xF)));
+            }
+            Check((cd.Read16(0xFF8036) & 0x100) != 0, $"D/M reads 1 (ROM data) while the drive pauses ({cd.Read16(0xFF8036):X4})");
+            // RES0: writing 0 resets the periphery; RES0 reads 0 for about 100 ms, then 1
+            Check((cd.Read16(0xFF8000) & 1) == 1, "RES0 reads 1 when the periphery is running");
+            cd.Write16(0xFF8036, 0x0000); // HOCK off: Sega's BIOS turns it on after the reset
+            cd.Write8(0xFF8001, 0x00);
+            Check((cd.Read16(0xFF8000) & 1) == 0, "RES0 reads 0 right after a periphery reset");
+            for (int f = 0; f < 4; f++) md.RunFrame();
+            Check((cd.Read16(0xFF8000) & 1) == 0, "RES0 still reads 0 after 4 frames (about 67 ms)");
+            for (int f = 0; f < 4; f++) md.RunFrame();
+            Check((cd.Read16(0xFF8000) & 1) == 1, "RES0 reads 1 again after 8 frames (about 133 ms)");
+            // the reset mechanism controller: stopped, its first status all zero (checksum F), the table of contents kept
+            Check(cd.DriveState == CddState.Stopped && Status() == "000000000F", $"after a periphery reset the drive reports stop with zero position ({Status()})");
+            Check((cd.Read16(0xFF8036) & 0x100) != 0, "D/M reads 1 (ROM data) while the drive is stopped");
+            // once that stop has been reported (HOCK on) the drive reads the table of contents again: status 9, report F
+            // (not ready), then 9 with the reports answered (what Sega's BIOS waits for before it reads the disc)
+            cd.Write16(0xFF8036, 0x0004);
+            for (int f = 0; f < 3; f++) md.RunFrame();
+            Check(cd.DriveState == CddState.ReadingToc && Status() == "9F00000007", $"after the reset's stop the drive reads the table of contents ({cd.DriveState}, {Status()})");
+            for (int f = 0; f < 20; f++) md.RunFrame();
+            Check(cd.DriveState == CddState.TocReady, $"then it waits with the table of contents read ({cd.DriveState})");
+            Command(0x2, 0, 0, 0x4);
+            for (int f = 0; f < 2; f++) md.RunFrame();
+            Check(Status().StartsWith("940101", StringComparison.Ordinal), $"the first / last track report after a reset ({Status()})");
+            Command(0x2, 0, 0, 0x5, 0, 1);
+            for (int f = 0; f < 2; f++) md.RunFrame();
+            Check(Status() == "9500028016", $"track 1's start, 00:02:00 with the data flag in the frames' tens digit ({Status()})");
+            Command(0x2, 0, 0, 0x0);
+            for (int f = 0; f < 2; f++) md.RunFrame();
+            Check(Status() == "9000000006", $"the absolute time stays zero until the head moves ({Status()})");
+            // a seek may aim before the track (Sega's BIOS seeks to 00:01:70, 5 frames before LBA 0); seeking reports F
+            Command(0x4, 0, 0, 0, 0, 1, 7, 0);
+            for (int f = 0; f < 2; f++) md.RunFrame();
+            Check(cd.DriveState == CddState.Seeking && Status() == "2F0000000E", $"seeking: status 2, report F ({cd.DriveState}, {Status()})");
+            for (int f = 0; f < 150 && cd.DriveState != CddState.Paused; f++) md.RunFrame();
+            for (int f = 0; f < 2; f++) md.RunFrame();
+            Check(cd.DriveLba == -5 && Status() == "400001704F", $"paused at 00:01:70, track 1's pregap, data ({cd.DriveLba}, {Status()})");
+            // the stop command: stop reported once (report F), then the table of contents is read again
+            Command(0x1);
+            for (int f = 0; f < 3; f++) md.RunFrame();
+            Check(cd.DriveState == CddState.ReadingToc, $"after a stop the table of contents is read again ({cd.DriveState})");
+            for (int f = 0; f < 20; f++) md.RunFrame();
+            Check(cd.DriveState == CddState.TocReady, $"and the drive waits in status 9 ({cd.DriveState})");
+            // pause after a stop (Sega's BIOS: MSCSTOP, then a read sends stop, then pause, and waits for status 4)
+            Command(0x6);
+            for (int f = 0; f < 2; f++) md.RunFrame();
+            Check(cd.DriveState == CddState.Paused && Status()[0] == '4', $"pause after a stop pauses the drive ({cd.DriveState}, {Status()})");
+            // a short seek takes about 9 frames (status 2), as Sega's BIOS saw on the reference core
+            Command(0x4, 0, 0, 0, 0, 5);
+            int seekFrames = 0;
+            for (md.RunFrame(); cd.DriveState == CddState.Seeking && seekFrames < 100; seekFrames++) md.RunFrame();
+            Check(seekFrames is >= 8 and <= 11, $"a short seek takes 8-11 frames ({seekFrames})");
+            // the decoder keeps each block from its header at WA, PT = WA, WA on by 2352, both counting past 3FFFh (Sega's BIOS
+            // on the reference core kept PTs 4980h, 52B0h ... after it set WA to 0)
+            void CdcWrite(int reg, byte v) { cd.Write8(0xFF8005, (byte)reg); cd.Write8(0xFF8007, v); }
+            int CdcRead(int reg) { cd.Write8(0xFF8005, (byte)reg); return cd.Read16(0xFF8006) & 0xFF; }
+            CdcWrite(8, 0x00); CdcWrite(9, 0x3E); // WA = 3E00h
+            CdcWrite(10, 0x84); // CTRL0: DECEN, WRRQ
+            Command(0x3, 0, 0, 0, 0, 2, 0, 5);
+            for (int f = 0; f < 40; f++) md.RunFrame();
+            int pt = CdcRead(8) | CdcRead(9) << 8, wa = CdcRead(10) | CdcRead(11) << 8;
+            Check(cd.DriveState == CddState.Playing && pt > 0x4000 && wa == pt + 2352,
+                $"the decoder's PT and WA count past 3FFFh, WA 2352 past PT (PT {pt:X4}, WA {wa:X4})");
+            int head = CdcRead(4) << 24 | CdcRead(5) << 16 | CdcRead(6) << 8 | CdcRead(7);
+            CdcWrite(10, 0x00);
+            // a host transfer of 4 bytes from DAC = PT to the sub CPU's host data register
+            cd.Write8(0xFF8004, 3);
+            CdcWrite(1, 0x02); // IFCTRL: DOUTEN
+            CdcWrite(2, 3); CdcWrite(3, 0); CdcWrite(4, (byte)pt); CdcWrite(5, (byte)(pt >> 8)); CdcWrite(6, 0); // DBC, DAC, DTTRG
+            int got = cd.Read16(0xFF8008) << 16 | cd.Read16(0xFF8008);
+            Check(got == head, $"the block at PT starts with the header ({got:X8}, HEAD {head:X8})");
+            // a bad status checksum is not what the drive sends: the nibble is NOT (sum of the first nine)
+            Command(0x4, 0, 0, 0, 0, 2);
+            for (int f = 0; f < 150 && cd.DriveState != CddState.Paused; f++) md.RunFrame();
+            for (int f = 0; f < 2; f++) md.RunFrame();
+            string st = Status();
+            int stSum = 0;
+            for (int i = 0; i < 9; i++) stSum += Convert.ToInt32(st[i..(i + 1)], 16);
+            Check(st[0] == '4' && Convert.ToInt32(st[9..], 16) == (~stSum & 0xF), $"the pause after a seek, with the checksum NOT sum ({st})");
+            // play asked for during a table-of-contents read starts once the read ends (JVC X'Eye manual: "Reading TOC -> PLAY")
+            Command(0xD);
+            for (int f = 0; f < 5; f++) md.RunFrame();
+            Command(0xC);
+            for (int f = 0; f < 2; f++) md.RunFrame();
+            Check(cd.DriveState == CddState.ReadingToc, $"closing the tray reads the table of contents ({cd.DriveState})");
+            Command(0x7);
+            for (int f = 0; f < 150 && cd.DriveState is CddState.ReadingToc or CddState.Seeking; f++) md.RunFrame();
+            Check(cd.DriveState == CddState.Playing, $"play during the table-of-contents read plays when it ends ({cd.DriveState})");
         }
         finally
         {

@@ -116,6 +116,8 @@ public abstract partial class CbmMachine : ICartridgeCore, IBiosCore, IMediaCore
     protected abstract void RunUntilFrame();
     /// <summary>Power-on of the chips (RAM pattern, registers) for the current content.</summary>
     protected abstract void PowerOnChips();
+    /// <summary>Points the ROM fields at the firmware UseBuiltIn names (power-on and every UseBios).</summary>
+    protected abstract void SelectRoms();
     protected abstract void ResetChips();
     /// <summary>Applies the machine's own part of a frame (joysticks to ports, paddles).</summary>
     protected virtual void ApplyMachineInput(in InputFrame frame) { }
@@ -254,6 +256,8 @@ public abstract partial class CbmMachine : ICartridgeCore, IBiosCore, IMediaCore
     public virtual void FlushMedia() { }
 
     /// <summary>The disk in drive 8 changed (the drive re-reads it).</summary>
+    // a machine with a true 1541 (the originals and a drive ROM) says so: its state holds the drive, so the setting is named on a refusal
+    protected virtual bool HasTrueDrive => false;
     protected virtual void DiskChanged() { }
 
     // ------------------------------------------------------------------ the firmware host's file access
@@ -478,11 +482,13 @@ public abstract partial class CbmMachine : ICartridgeCore, IBiosCore, IMediaCore
         Tape.Insert(img != null && TapImage.IsTap(img.Data) ? new TapImage(img.Data) : null, pos);
         Tape.Remaining = rem;
         Tape.Motor = motor;
-        DiskChanged();
     }
 
     const uint StateMagic = 0x4D424D43; // "CMBM"
     const int StateVersion = 1;
+    const int FixedState = 8 << 20; // the console's own state (a few hundred KB); the media's overlays are added to it
+    /// <summary>The most a state body may inflate to: the console's own state and the media's overlays at worst. A Brotli bomb is small and is refused here.</summary>
+    int StateLimit => (int)global::System.Math.Min(int.MaxValue / 2, FixedState + _media.MaxStateBytes);
 
     public byte[] SaveState()
     {
@@ -490,6 +496,7 @@ public abstract partial class CbmMachine : ICartridgeCore, IBiosCore, IMediaCore
         _stateBody ??= new MemoryStream();
         _stateBody.SetLength(0);
         SaveStateRaw(_stateBody);
+        if (_stateBody.Length > StateLimit) throw new InvalidOperationException("The state is larger than it can be loaded: the media are larger than a state allows");
         using var ms = new MemoryStream();
         Span<byte> head = stackalloc byte[24];
         BinaryPrimitives.WriteUInt32LittleEndian(head, StateMagic);
@@ -511,25 +518,24 @@ public abstract partial class CbmMachine : ICartridgeCore, IBiosCore, IMediaCore
         if (data.Length < 24 || BinaryPrimitives.ReadUInt32LittleEndian(data) != StateMagic) throw new InvalidDataException("Not a Commodore save state");
         if (BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(4)) != StateVersion) throw new InvalidDataException("Unsupported save state version");
         if (BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(8)) != _contentCrc) throw new InvalidDataException("Save state is for another game");
-        if (BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(12)) != StateSnapshot.LayoutSignature(this, Excluded)) throw new InvalidDataException("Save state is from another build");
+        if (BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(12)) != StateSnapshot.LayoutSignature(this, Excluded))
+            throw new InvalidDataException(HasTrueDrive
+                ? "Save state does not match this machine: the 1541 drive is on here (Firmware menu, Set 1541 drive ROM), or the state is from another build"
+                : "Save state does not match this machine: the 1541 drive is off here (Firmware menu, Set 1541 drive ROM), or the state is from another build");
         if (BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(16)) != (int)System) throw new InvalidDataException("Save state is for another machine");
+        // the firmware it was made with is checked here and switched to after the load has gone through: a refused state leaves it alone
         uint bios = BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(20));
-        if (bios != (BiosId ?? 0) && !UseBios(bios)) throw new InvalidDataException($"This state was made with {BiosIds.Describe(System, bios)}, which is not available here");
-        using var raw = new MemoryStream();
-        try
-        {
-            using var br = new global::System.IO.Compression.BrotliStream(new MemoryStream(data, 24, data.Length - 24), global::System.IO.Compression.CompressionMode.Decompress);
-            br.CopyTo(raw);
-        }
-        catch (Exception e) when (e is IOException or InvalidOperationException) { throw new InvalidDataException("Damaged save state", e); }
+        if (bios != (BiosId ?? 0) && !CanUseBios(bios)) throw new InvalidDataException($"This state was made with {BiosIds.Describe(System, bios)}, which is not available here");
+        byte[] raw = StateSnapshot.InflateBody(data, 24, StateLimit);
         var undo = new MemoryStream();
         SaveStateRaw(undo);
-        try { LoadStateRaw(raw.ToArray()); }
-        catch (Exception e) when (e is InvalidDataException or EndOfStreamException or IndexOutOfRangeException or ArgumentException)
+        try { LoadStateRaw(raw); }
+        catch (Exception e) // any failure of the reader (also OOM, NullReference) restores the undo copy first
         {
             LoadStateRaw(undo.ToArray());
             throw e as InvalidDataException ?? new InvalidDataException("Bad save state", e);
         }
+        if (bios != (BiosId ?? 0)) UseBios(bios);
         ClearAudio();
     }
 
@@ -553,11 +559,15 @@ public abstract partial class CbmMachine : ICartridgeCore, IBiosCore, IMediaCore
 
     public uint? BiosId => UseBuiltIn ? BiosIds.BuiltIn : Originals?.Id;
 
+    /// <summary>The firmware <paramref name="id"/> is here to switch to (the built-in one, or the user's originals).</summary>
+    public bool CanUseBios(uint id) => id == BiosIds.BuiltIn || Originals != null && Originals.Id == id;
+
     public bool UseBios(uint id)
     {
-        if (id == BiosIds.BuiltIn) { UseBuiltIn = true; return true; }
-        if (Originals != null && Originals.Id == id) { UseBuiltIn = false; return true; }
-        return false;
+        if (!CanUseBios(id)) return false;
+        UseBuiltIn = id == BiosIds.BuiltIn;
+        SelectRoms(); // the KERNAL the CPU traps over and the ROM the bus reads come from the same firmware
+        return true;
     }
 
     // ------------------------------------------------------------------ memory spaces

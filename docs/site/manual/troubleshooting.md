@@ -59,7 +59,7 @@ If it lights often:
 
 ## Controller not detected
 
-- Open **Input > Controllers, buttons & hotkeys... > Players** (Android: ☰ > Input > **Controllers / remap...**) and press
+- Open **Input > Controllers, buttons & hotkeys… > Players** (Android: ☰ > Input > **Controllers / remap…**) and press
   buttons: the device's row lights up in the device list. If no row lights, Windows (or Android) does not see the
   controller: reconnect it, check its batteries or pairing.
 - Check which device drives each player. "Any unassigned controller" takes the first free one; a player set to a specific
@@ -82,10 +82,10 @@ use BeamRacer's own BIOS, or point it at your file. See [Firmware](firmware.md).
 
 | Message | Fix |
 |---|---|
-| "BeamRacer - FDS BIOS required" | Disk > FDS BIOS > Set disksys.rom..., or put `disksys.rom` next to `BeamRacer.exe` or the game |
-| "BeamRacer - Game Boy Advance BIOS required" | Emulation > Game Boy Advance > BIOS > Set gba_bios.bin... (Android: Game Boy Advance > Import gba_bios.bin...) |
-| "BeamRacer - 32X BIOS required" | Emulation > 32X > BIOS > Set the 32X BIOS files... (all three files) |
-| a plugin's "... needs ... (file): choose it in ... or put it next to the game." | the platform's settings (Emulation > Platforms > ... settings...) |
+| "BeamRacer - FDS BIOS required" | Disk > FDS BIOS > Set disksys.rom…, or put `disksys.rom` next to `BeamRacer.exe` or the game |
+| "BeamRacer - Game Boy Advance BIOS required" | Emulation > Game Boy Advance > BIOS > Set gba_bios.bin… (Android: Game Boy Advance > Import gba_bios.bin…) |
+| "BeamRacer - 32X BIOS required" | Emulation > 32X > BIOS > Set the 32X BIOS files… (all three files) |
+| a plugin's "... needs ... (file): choose it in ... or put it next to the game." | the platform's settings (Emulation > Platforms > ... settings…) |
 | a state refused because of the BIOS | the state was made with another BIOS; install that BIOS file, or use a state made with yours |
 
 ## Games that cannot run
@@ -109,6 +109,7 @@ running.
 | "Save state is for another game" / "This save state belongs to a different ROM" | the state was made with another game or ROM version |
 | "This save state was made by a newer version of the emulator" | update BeamRacer |
 | "Save state is from another build" | states of systems other than the NES do not carry across BeamRacer versions; use the game's own save |
+| "This Sega CD save state was made by an earlier build (the drive and decoder changed); it cannot be loaded" | a Sega CD state made before this build does not load, auto states included. The game's battery save is kept, so its saves still load |
 | "Loading save states is disabled in RetroAchievements hardcore mode" | turn off hardcore to load states |
 
 See [Saves and states](saves-and-states.md#states-across-versions).

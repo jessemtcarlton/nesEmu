@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using MdCore;
 
 /// <summary>
 /// The documentation site's compatibility data (docs/site/data/compat/&lt;set&gt;.json): one file per game set, the status of every
@@ -87,7 +88,15 @@ static class CompatJson
         foreach (var sys in results.GroupBy(r => r.System))
         {
             var (id, name) = SetOf(sys.Key);
-            Write(Path.Combine(dir, id + ".json"), id, name, tool, "NesTest compat --json", null,
+            string setTool = tool;
+            // a Sega CD sweep with the user's BIOS files is its own set: segacd-bios beside the built-in BIOS's segacd
+            if (sys.Key == "SCD" && McdBiosFile.Mode == McdBiosMode.Original)
+            {
+                id = "segacd-bios";
+                name = "Sega CD / Mega-CD (the user's BIOS files: bios_CD_U/E/J.bin)";
+                setTool = tool + ", --mcdbios (the user's BIOS files)";
+            }
+            Write(Path.Combine(dir, id + ".json"), id, name, setTool, "NesTest compat --json", null,
                 sys.Select(r => new Entry(Path.GetFileNameWithoutExtension(r.Rom), r.Status, r.Detail)));
         }
     }

@@ -9,7 +9,7 @@ public sealed partial class MainForm
 {
     readonly System.Windows.Forms.Timer _raTimer = new() { Interval = 100 };
     readonly ToolStripMenuItem _raMenu = new("Retro&Achievements"), _raUser = new("Not logged in") { Enabled = false };
-    readonly ToolStripMenuItem _raLogin = new("&Log in..."), _raSwitch = new("&Switch user..."), _raProfile = new("Your &profile on RetroAchievements.org");
+    readonly ToolStripMenuItem _raLogin = new("&Log in…"), _raSwitch = new("&Switch user…"), _raProfile = new("Your &profile on RetroAchievements.org");
     readonly ToolStripMenuItem _raGamePage = new("&Game page on RetroAchievements.org");
     readonly ToolStripMenuItem _raHardcore = new("&Hardcore mode"), _raSound = new("Unlock &sound") { CheckOnClick = true };
     readonly ToolStripMenuItem[] _raNotifyItems =
@@ -67,7 +67,7 @@ public sealed partial class MainForm
         notify.DropDownOpening += (_, _) => _raUnregister.Enabled = SafeIsRegistered();
         ra.DropDownItems.Add(notify);
         ra.DropDownItems.Add(new ToolStripSeparator());
-        ra.DropDownItems.Add(new ToolStripMenuItem("&Achievements && leaderboards...", null, (_, _) => ShowAchievements()));
+        ra.DropDownItems.Add(new ToolStripMenuItem("&Achievements && leaderboards…", null, (_, _) => ShowAchievements()));
         ra.DropDownOpening += (_, _) => RaUpdateMenu();
         return ra;
     }
@@ -138,7 +138,7 @@ public sealed partial class MainForm
         bool on = s?.IsLoggedIn == true;
         _raMenu.Text = on ? "Retro&Achievements: " + s!.User!.Replace("&", "&&", StringComparison.Ordinal) : "Retro&Achievements";
         _raUser.Text = on ? "Logged in as " + RaUserLine(s).Replace("&", "&&", StringComparison.Ordinal) : "Not logged in";
-        _raLogin.Text = on ? "&Log out" : "&Log in...";
+        _raLogin.Text = on ? "&Log out" : "&Log in…";
         _raSwitch.Visible = _raProfile.Visible = on;
         _raGamePage.Visible = (s?.GameId ?? 0) != 0;
         _raHardcore.Checked = _settings.RaHardcore;
@@ -317,8 +317,8 @@ sealed class RaLoginForm : Form
         _user.Text = user;
         var cancel = new Button { Text = "Cancel", AutoSize = true, DialogResult = DialogResult.Cancel };
         var t = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Padding = new Padding(10), Dock = DockStyle.Fill };
-        t.Controls.Add(new Label { Text = "Username:", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0); t.Controls.Add(_user, 1, 0);
-        t.Controls.Add(new Label { Text = "Password:", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 1); t.Controls.Add(_pass, 1, 1);
+        t.Controls.Add(new Label { Text = "Username", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0); t.Controls.Add(_user, 1, 0);
+        t.Controls.Add(new Label { Text = "Password", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 1); t.Controls.Add(_pass, 1, 1);
         var note = new Label { AutoSize = true, MaximumSize = new Size(360, 0), Text = "Your password is sent once to retroachievements.org to get a login token; only the token is saved." };
         t.Controls.Add(note, 0, 2); t.SetColumnSpan(note, 2);
         t.Controls.Add(_status, 0, 3); t.SetColumnSpan(_status, 2);
@@ -333,7 +333,7 @@ sealed class RaLoginForm : Form
         {
             if (_user.Text.Trim().Length == 0 || _pass.Text.Length == 0) { _status.Text = "Enter your username and password."; return; }
             _ok.Enabled = false;
-            _status.Text = "Logging in...";
+            _status.Text = "Logging in…";
             try
             {
                 await session.LoginAsync(_user.Text.Trim(), _pass.Text);
@@ -365,7 +365,7 @@ sealed class AchievementsForm : Form
     readonly Label _game = new() { AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, 2, 0, 4), ForeColor = Theme.Dim };
     readonly LinkLabel _profileLink = new() { Text = "Profile", AutoSize = true, Margin = new Padding(0, 6, 8, 0) };
     readonly LinkLabel _gameLink = new() { Text = "Game page", AutoSize = true, Anchor = AnchorStyles.Right, Margin = new Padding(0, 2, 0, 0) };
-    readonly Button _switch = new() { Text = "Switch user...", AutoSize = true }, _logInOut = new() { Text = "Log out", AutoSize = true };
+    readonly Button _switch = new() { Text = "Switch user…", AutoSize = true }, _logInOut = new() { Text = "Log out", AutoSize = true };
     readonly Label _hint = new() { Dock = DockStyle.Bottom, AutoSize = false, Height = 22, Padding = new Padding(6, 0, 6, 0), TextAlign = ContentAlignment.MiddleLeft, ForeColor = Theme.Dim,
         Text = "Double-click an achievement or leaderboard (or right-click it) to open its page on RetroAchievements.org." };
     readonly ContextMenuStrip _menu = new();
@@ -484,7 +484,7 @@ sealed class AchievementsForm : Form
             : $"{_session.GameTitle} - {unlocked} of {list.Count} unlocked ({pts} of {total} points) - {(_session.HardcoreEnabled ? "HARDCORE" : "softcore")}" +
               (_session.PendingSubmissions > 0 ? $" - {_session.PendingSubmissions} waiting to be sent" : "");
         _profileLink.Visible = _switch.Visible = on;
-        _logInOut.Text = on ? "Log out" : "Log in...";
+        _logInOut.Text = on ? "Log out" : "Log in…";
         _gameLink.Visible = _session.GameId != 0;
         LoadAvatar();
 

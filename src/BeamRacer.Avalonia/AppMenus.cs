@@ -19,9 +19,9 @@ static class AppMenus
         bool Loaded() => host.IsLoaded;
 
         var file = new MenuNode { Text = "_File" };
-        file.Items.Add(new MenuNode { Text = "_Open game...", Click = () => c.Ui.OpenGameDialog() });
-        file.Items.Add(new MenuNode { Text = "Open an Atari computer _cartridge (.rom / .bin)...", Click = () => c.Ui.OpenGameDialog(ConsoleSystem.Atari8Bit) });
-        file.Items.Add(new MenuNode { Text = "_Library...", Click = c.Ui.ShowLibrary });
+        file.Items.Add(new MenuNode { Text = "_Open game…", Click = () => c.Ui.OpenGameDialog() });
+        file.Items.Add(new MenuNode { Text = "Open an Atari computer _cartridge (.rom / .bin)…", Click = () => c.Ui.OpenGameDialog(ConsoleSystem.Atari8Bit) });
+        file.Items.Add(new MenuNode { Text = "_Library…", Click = c.Ui.ShowLibrary });
         file.Items.Add(new MenuNode { Text = "_Close game", Click = c.CloseGame, Enabled = Loaded, Shortcut = () => Key(Hotkey.CloseGame) });
         file.Items.Add(MenuNode.Separator());
         file.Items.Add(new MenuNode { Text = "_Save state", Click = c.SaveState, Enabled = Loaded, Shortcut = () => Key(Hotkey.SaveState) });
@@ -106,7 +106,7 @@ static class AppMenus
             Click = () => c.Set(x => x.ShowSlowdownIndicator = !x.ShowSlowdownIndicator, (h, x) => h.ShowSlowdownIndicator = x.ShowSlowdownIndicator) });
 
         var help = new MenuNode { Text = "_Help" };
-        help.Items.Add(new MenuNode { Text = "_About BeamRacer", Click = () => c.Ui.Status($"BeamRacer cross-platform preview {typeof(AppMenus).Assembly.GetName().Version} on {Environment.OSVersion.Platform}, {s.Host.AudioInfo}") });
+        help.Items.Add(new MenuNode { Text = "_About BeamRacer", Click = () => c.Ui.Status($"{NesCore.BuildInfo.Line}, cross-platform preview on {Environment.OSVersion.Platform}, {s.Host.AudioInfo}") });
         return [file, emu, view, help];
     }
 

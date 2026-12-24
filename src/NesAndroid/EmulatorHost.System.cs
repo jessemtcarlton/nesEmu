@@ -200,10 +200,6 @@ public sealed unsafe partial class EmulatorHost
         var a8 = system == ConsoleSystem.Atari8Bit ? AtariCore.Atari8Content.Open(data, displayName, patch, siblings: false) : null; // the Atari computers likewise
         var file = cbm != null || msx != null || a8 != null || disc != null ? null : RomImage.Read(data, displayName, RomFiles.Extensions(system), patch, patchName, system == ConsoleSystem.SuperNes);
         var image = disc?.Identity ?? cbm?.Image ?? msx?.Image ?? a8?.Image ?? file!.Image;
-        // a zip cut by its limits (a disk count or the byte budget): the user is told what was left out
-        if (cbm != null) foreach (var problem in cbm.Problems) Notice?.Invoke(problem);
-        if (msx != null) foreach (var problem in msx.Problems) Notice?.Invoke(problem);
-        if (a8 != null) foreach (var problem in a8.Problems) Notice?.Invoke(problem);
         ICartridgeCore core;
         Action load;
         switch (system)
@@ -404,6 +400,10 @@ public sealed unsafe partial class EmulatorHost
             _hdValid = false;
             _redraw = true;
         }
+        // a zip cut by its limits (a disk count or the byte budget): the user is told what was left out, once the core has loaded
+        if (cbm != null) foreach (var problem in cbm.Problems) Notice?.Invoke(problem);
+        if (msx != null) foreach (var problem in msx.Problems) Notice?.Invoke(problem);
+        if (a8 != null) foreach (var problem in a8.Problems) Notice?.Invoke(problem);
         if (Gba.Cart?.Notice is { } n && GbaActive) Error?.Invoke(n); // hardware the core does not emulate (tilt, solar sensor, rumble...)
         AchievementsRomLoaded(ephemeralName == null ? image : null);
     }
@@ -564,9 +564,12 @@ public sealed unsafe partial class EmulatorHost
         var c = CartCore!;
         try
         {
+            _cartLayout.Loaded(NesCore.Sync.SaveLayoutGuard.NoFile);
             if (c.HasBattery && _saveFile != null && File.Exists(_saveFile))
             {
-                c.LoadBatteryRam(File.ReadAllBytes(_saveFile));
+                var save = File.ReadAllBytes(_saveFile);
+                c.LoadBatteryRam(save);
+                if (c.System == ConsoleSystem.SegaCd) _cartLayout.Loaded((int)MegaCd.LayoutOf(save));
                 if (c is GameBoy gb)
                 {
                     long saved = gb.BatterySavedUnixTime, now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
@@ -588,7 +591,8 @@ public sealed unsafe partial class EmulatorHost
         SaveSlotBBattery();
         if (!c.HasBattery || _saveFile == null || c.GetBatteryRam() is not { } data) return;
         Directory.CreateDirectory(_saveDir);
-        NesCore.Sync.SaveSync.WriteAtomic(_saveFile, data);
+        if (c.System == ConsoleSystem.SegaCd) _cartLayout.Write(_saveFile, data, (int)MegaCd.LayoutOf(data));
+        else NesCore.Sync.SaveSync.WriteAtomic(_saveFile, data);
         _lastSaved = (byte[]?)c.BatteryRam?.Clone();
     }
 

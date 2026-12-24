@@ -50,9 +50,9 @@ public sealed class LuaForm : Form
         tools.Items.AddRange(new ToolStripItem[]
         {
             Btn("New", "New script (Ctrl+N)", NewFile),
-            Btn("Open...", "Open a script and run it (Ctrl+O)", Browse),
+            Btn("Open…", "Open a script and run it (Ctrl+O)", Browse),
             Btn("Save", "Save (Ctrl+S)", () => Save()),
-            Btn("Save As...", "Save under a new name (Ctrl+Shift+S)", () => SaveAs()),
+            Btn("Save as…", "Save under a new name (Ctrl+Shift+S)", () => SaveAs()),
             new ToolStripSeparator(),
             Btn("▶ Save && Run", "Save the script and (re)start it (F5); an untitled script runs without saving", SaveAndRun),
             Btn("■ Stop", "Stop the script (Shift+F5)", () => { _host.StopLuaScript(); UpdateStatus(); }),
@@ -62,7 +62,7 @@ public sealed class LuaForm : Form
             _auto, _shot, _status, _caret,
         });
 
-        var browse = new Button { Text = "...", AutoSize = true, Dock = DockStyle.Right };
+        var browse = new Button { Text = "Browse…", AutoSize = true, Dock = DockStyle.Right };
         browse.Click += (_, _) => Browse();
         var top = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, ColumnCount = 2, Padding = new Padding(6, 4, 6, 4) };
         top.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));

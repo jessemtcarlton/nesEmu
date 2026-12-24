@@ -59,6 +59,7 @@ public partial class LibraryActivity : Activity
     TextView _empty = null!;
     EditText _search = null!;
     LinearLayout _catRow = null!, _regionRow = null!, _systemRow = null!;
+    View _catScroll = null!; // the folder chips' scroller: gone with them
     View _chips = null!, _systems = null!;
     /// <summary>System filter (null = all), shown when the library holds games of more than one system.</summary>
     ConsoleSystem? _system;
@@ -104,30 +105,26 @@ public partial class LibraryActivity : Activity
 
         var bar = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
         bar.SetPadding(0, p8, 0, p8);
-        var open = _openBtn = UiUtil.Btn(this, "Open file…");
+        var open = _openBtn = UiUtil.Btn(this, "Open ROM…");
         open.Click += (_, _) => { var i = new Intent(); i.PutExtra(ExtraPick, true); SetResult(Result.Ok, i); Finish(); };
-        var add = UiUtil.Btn(this, "+ Add folder…");
-        UiUtil.Select(this, add, true); // the main way in: cyan
+        var add = UiUtil.PrimaryBtn(this, "+ Add folder…"); // the main way in: the beam gradient (cyan means chosen)
         add.Click += (_, _) => AddFolder();
-        _systemsBtn = UiUtil.Btn(this, "Systems");
-        _systemsBtn.Click += (_, _) => { if (!HideSystems()) ShowSystems(); }; // a tile per system (LibraryActivity.Systems.cs)
         var close = UiUtil.Btn(this, "Close");
         close.Click += (_, _) => Finish();
         _artBtn = UiUtil.Btn(this, "Box art");
         _artBtn.Click += (_, _) => MainActivity.SetBoxArt(this, !BoxArtPref, OnBoxArtChanged);
-        bar.AddView(_systemsBtn, new LinearLayout.LayoutParams(-2, -2) { RightMargin = p8 });
         bar.AddView(open, new LinearLayout.LayoutParams(-2, -2) { RightMargin = p8 });
         bar.AddView(add, new LinearLayout.LayoutParams(-2, -2) { RightMargin = p8 });
         bar.AddView(_artBtn, new LinearLayout.LayoutParams(-2, -2) { RightMargin = p8 });
         bar.AddView(close);
-        root.AddView(bar);
+        // one line of buttons of one height: on a narrow screen the bar scrolls sideways instead of wrapping its last button
+        foreach (var b in new[] { open, add, _artBtn, close }) b.SetSingleLine(true);
+        var barScroll = Scroller();
+        barScroll.AddView(bar);
+        root.AddView(barScroll);
 
-        _search = new EditText(this) { Hint = "Search the shelf", Typeface = UiUtil.Body(this), TextSize = 15 };
+        _search = UiUtil.StyleInput(this, new EditText(this) { Hint = "Search the shelf" });
         _search.SetSingleLine(true);
-        _search.SetTextColor(UiUtil.Fg);
-        _search.SetHintTextColor(UiUtil.Dim);
-        _search.Background = UiUtil.Chip(this, UiUtil.Panel);
-        _search.SetPadding(p8 * 2, p8 + p8 / 2, p8, p8 + p8 / 2);
         _search.ImeOptions = ImeAction.Search;
         _search.TextChanged += (_, _) => Rebuild();
         _search.EditorAction += (_, e) =>
@@ -139,11 +136,14 @@ public partial class LibraryActivity : Activity
         // the search box and the order (one button that steps A-Z > Recent > Most played)
         var searchRow = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
         searchRow.SetGravity(GravityFlags.CenterVertical);
-        searchRow.AddView(_search, new LinearLayout.LayoutParams(0, -2, 1f) { RightMargin = p8 });
+        searchRow.AddView(_search, UiUtil.RowParams(this, 1f));
         _sortBtn = UiUtil.Btn(this, "");
+        // as wide as its longest text, so the search box beside it keeps its width when the order changes
+        _sortBtn.SetMinWidth((int)Math.Ceiling(new[] { "Order: recent", "Order: most played", "Order: A–Z" }.Max(t => _sortBtn.Paint!.MeasureText(t)))
+            + _sortBtn.PaddingLeft + _sortBtn.PaddingRight);
         _sortBtn.Click += (_, _) => { _sort = (ShelfSort)(((int)_sort + 1) % 3); UpdateSortButton(); Rebuild(); };
         UpdateSortButton();
-        searchRow.AddView(_sortBtn, new LinearLayout.LayoutParams(-2, -2));
+        searchRow.AddView(_sortBtn, UiUtil.RowParams(this, last: true));
         root.AddView(searchRow, new LinearLayout.LayoutParams(-1, -2) { BottomMargin = p8 / 2 });
 
         // category + region chips (only when a folder with an index.csv is loaded)
@@ -152,24 +152,27 @@ public partial class LibraryActivity : Activity
         _regionRow = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
         foreach (var row in new[] { _catRow, _regionRow })
         {
-            var hs = new HorizontalScrollView(this) { HorizontalScrollBarEnabled = false };
+            var hs = Scroller();
             hs.AddView(row);
             chips.AddView(hs, new LinearLayout.LayoutParams(-1, -2) { BottomMargin = p8 / 2 });
+            if (row == _catRow) _catScroll = hs;
         }
         _chips = chips;
         _chips.Visibility = ViewStates.Gone;
         root.AddView(chips);
-        // system chips (NES / Game Boy / Game Boy Color), for indexed and scanned folders alike
+        // system chips: the library's one system filter (a chip per system with games, and All), for indexed and scanned folders
+        // alike. The tile grid (LibraryActivity.Systems.cs) is only where Close game lands; it is not a second filter in the bar.
         _systemRow = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
-        var sysScroll = new HorizontalScrollView(this) { HorizontalScrollBarEnabled = false };
+        var sysScroll = Scroller();
         sysScroll.AddView(_systemRow);
         _systems = sysScroll;
         _systems.Visibility = ViewStates.Gone;
-        root.AddView(sysScroll, new LinearLayout.LayoutParams(-1, -2) { BottomMargin = p8 / 2 });
+        // the system row first, above the category and region chips: the widest choice before the narrower ones
+        root.AddView(sysScroll, root.IndexOfChild(chips), new LinearLayout.LayoutParams(-1, -2) { BottomMargin = p8 / 2 });
 
         _empty = UiUtil.Label(this, 14);
         _empty.SetTextColor(UiUtil.Dim);
-        _empty.Text = "Empty garage.\nAdd a folder of your own game backups (\"Add folder…\") and they line up here, or open a single file with \"Open file…\".\n\nCopy your Definitive folder to the phone and add it here: its index.csv gives titles, categories (Games, Translations, Homebrew, …) and regions.";
+        _empty.Text = "Empty garage.\nAdd a folder of your own game backups (\"Add folder…\") and they line up here, or open a single file with \"Open ROM…\".\n\nCopy your Definitive folder to the phone and add it here: its index.csv gives titles, categories (Games, Translations, Homebrew, …) and regions.";
         _empty.SetPadding(0, p8 * 2, 0, 0);
         root.AddView(_empty);
 
@@ -196,7 +199,7 @@ public partial class LibraryActivity : Activity
         _list.NextFocusUpId = _search.Id;
         _list.Id = View.GenerateViewId();
         _letters.NextFocusLeftId = _list.Id;
-        foreach (var v in new View[] { _systemsBtn, open, add, _artBtn, close }) v.NextFocusDownId = _search.Id;
+        foreach (var v in new View[] { open, add, _artBtn, close }) v.NextFocusDownId = _search.Id;
         SetContentView(frame);
         Tv.Setup(this); // focus ring; on a TV landscape and overscan margins
     }
@@ -341,20 +344,14 @@ public partial class LibraryActivity : Activity
     }
 
     // ------------------------------------------------------------ chips (category / region)
-    TextView Chip(string text, bool on, Action click)
+    TextView Chip(string text, bool on, Action click) => UiUtil.FilterChip(this, text, on, click);
+
+    /// <summary>A sideways-scrolling row with faded edges (24 dp), so a row that goes on past the screen shows that it does.</summary>
+    HorizontalScrollView Scroller()
     {
-        float d = Resources!.DisplayMetrics!.Density;
-        var t = UiUtil.Label(this, 13);
-        t.Typeface = UiUtil.Semi(this);
-        t.Text = text.ToUpperInvariant();
-        t.LetterSpacing = 0.04f;
-        t.SetPadding((int)(14 * d), (int)(8 * d), (int)(14 * d), (int)(8 * d));
-        UiUtil.Select(this, t, on);
-        t.Focusable = true;
-        t.Clickable = true;
-        t.Click += (_, _) => click();
-        t.LayoutParameters = new LinearLayout.LayoutParams(-2, -2) { RightMargin = (int)(6 * d) };
-        return t;
+        var hs = new HorizontalScrollView(this) { HorizontalScrollBarEnabled = false, HorizontalFadingEdgeEnabled = true };
+        hs.SetFadingEdgeLength(UiUtil.Px(this, 24));
+        return hs;
     }
 
     /// <summary>The console a library entry is for: its library entry's (indexed and scanned folders read it from the file, zips
@@ -364,7 +361,7 @@ public partial class LibraryActivity : Activity
     /// <summary>The system chips: only when the library has games of more than one system (or a filter is set).</summary>
     void BuildSystemChips()
     {
-        UpdateSystemsButton(); // LibraryActivity.Systems.cs
+        UpdateSystemsView(); // LibraryActivity.Systems.cs
         _systemRow.RemoveAllViews();
         // the same tiles as the Systems view (LibrarySystems: firmware files are not games, the PC Engine CD has its own chip)
         var tiles = SystemTiles();
@@ -373,7 +370,7 @@ public partial class LibraryActivity : Activity
         foreach (var c in LibrarySystems.Chips(tiles, _system))
         {
             var sys = c.System; // null: All systems
-            _systemRow.AddView(Chip(c.System == null ? "All systems " + c.Games : c.Name + " " + c.Games, _system == sys, () => { _system = sys; Rebuild(); }));
+            _systemRow.AddView(Chip(c.System == null ? "All systems " + c.Games : c.Name + " " + c.Games, _system == sys, () => { _system = sys; BuildChips(); Rebuild(); }));
         }
     }
 
@@ -383,16 +380,17 @@ public partial class LibraryActivity : Activity
         _regionRow.RemoveAllViews();
         if (_indexed.Count == 0) { _chips.Visibility = ViewStates.Gone; return; }
         _chips.Visibility = ViewStates.Visible;
-        var counts = new Dictionary<string, int>();
-        foreach (var f in _indexed.Values)
-            foreach (var g in f.Games) counts[g.Rom!.Category] = counts.GetValueOrDefault(g.Rom.Category) + 1;
-        var cats = RomIndex.KnownCategories.Where(counts.ContainsKey).Concat(counts.Keys.Except(RomIndex.KnownCategories).OrderBy(c => c)).ToList();
-        if (_category.Length > 0 && !cats.Contains(_category)) _category = "";
-        _catRow.AddView(Chip("All " + counts.Values.Sum(), _category.Length == 0, () => { _category = ""; BuildChips(); Rebuild(); }));
-        foreach (var c in cats)
+        // folder chips only where they say more than the system chips (a one-folder-per-system tree would list every system twice)
+        var games = _indexed.Values.SelectMany(f => f.Games).Select(g => (g.Rom!.System, g.Rom.Category)).ToList();
+        var folders = LibrarySystems.FolderViews(games, RomIndex.KnownCategories, _system);
+        if (_category.Length > 0 && !folders.Any(f => f.Category == _category)) _category = "";
+        _catScroll.Visibility = folders.Count > 0 ? ViewStates.Visible : ViewStates.Gone;
+        if (folders.Count > 0)
+            _catRow.AddView(Chip("All folders " + folders.Sum(f => f.Games), _category.Length == 0, () => { _category = ""; BuildChips(); Rebuild(); }));
+        foreach (var (c, n) in folders)
         {
             string cat = c;
-            _catRow.AddView(Chip(RomIndex.CategoryLabel(c) + " " + counts[c], _category == c, () => { _category = cat; BuildChips(); Rebuild(); }));
+            _catRow.AddView(Chip(RomIndex.CategoryLabel(c) + " " + n, _category == c, () => { _category = cat; BuildChips(); Rebuild(); }));
         }
         foreach (var r in new[] { RegionGroup.None, RegionGroup.Usa, RegionGroup.Europe, RegionGroup.Japan, RegionGroup.World, RegionGroup.Other })
         {
@@ -515,7 +513,7 @@ public partial class LibraryActivity : Activity
             }
             else _rows.Add(new Row { Header = name + " - scanning…", FolderUri = uri });
         }
-        // patched games whose ROM is not in a folder (opened with "Open file…"), or found by a search that hid their base ROM
+        // patched games whose ROM is not in a folder (opened with "Open ROM…"), or found by a search that hid their base ROM
         var rest = patchedRows.Where(pe => !placed.Contains(pe) && Match(pe) &&
                                            (words.Length > 0 || pe.Patch!.Game.Rom.Length == 0 || !baseByUri.ContainsKey(pe.Patch.Game.Rom))).ToList();
         if (rest.Count > 0)
@@ -648,6 +646,7 @@ public partial class LibraryActivity : Activity
     void RenamePatched(PatchRecord p)
     {
         var edit = new EditText(this) { Text = p.Name };
+        UiUtil.StyleInput(this, edit); // the control tokens (NesCore.Branding.ControlTokens)
         edit.SetSingleLine(true);
         edit.SelectAll();
         float d = Resources!.DisplayMetrics!.Density;
