@@ -166,3 +166,9 @@ None for HuCards. The CD-ROM² System Card (and a built-in replacement for it) i
 - The VDC / VCE access penalty is one cycle for every access; other wait states are not modelled.
 - The 384 KB layout and the raster compare timing were inferred from games, not documents.
 - Some titles in the sets still stop (see the compatibility pages).
+
+## Enhancements
+
+Optional, off by default ([manual](../manual/enhancements.md)): "Remove sprite limit" draws the sprites past the 16 a line on
+each VDC while the overflow flag follows the chip (`Vdc.FetchSprites`, `Vdc.NoSpriteLimit`); "Overclock CPU" gives the
+HuC6280 extra time after the last display line (`Pce.Enhance.cs`).

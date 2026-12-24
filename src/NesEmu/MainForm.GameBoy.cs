@@ -65,6 +65,7 @@ public sealed partial class MainForm
             noBoot.Checked = noFiles && !_settings.GameBoyBootIntro;
             intro.Checked = noFiles && _settings.GameBoyBootIntro;
         };
+        AddEnhancementItems(menu, NesCore.Systems.EnhancementFamily.GameBoy); // MainForm.Enhancements.cs
         return menu;
     }
 

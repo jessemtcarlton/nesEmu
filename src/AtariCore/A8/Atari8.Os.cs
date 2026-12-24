@@ -491,7 +491,7 @@ public sealed partial class Atari8
             case 0x53: // status: drive status, controller status (inverted), format timeout, unused
             {
                 byte s0 = (byte)(0x10 | (d.SectorSize == 256 ? 0x20 : 0) | (!d.Writable || _media.WriteProtected(SlotDisk) ? 0x08 : 0));
-                byte[] st = [s0, 0xFF, 0xE0, 0x00];
+                ReadOnlySpan<byte> st = [s0, 0xFF, 0xE0, 0x00]; // a span: no array per call (consolebench counts allocations)
                 for (int i = 0; i < 4; i++) WriteBus((buf + i) & 0xFFFF, st[i]);
                 return (1, SectorCycles(4));
             }

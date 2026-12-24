@@ -31,7 +31,10 @@
     { "title": "No BIOS file needed, instant boot", "detail": "The built-in BIOS starts the game directly (Gba.Bios.cs Boot)." },
     { "title": "Automatic save type", "detail": "From the ID string, the first access or a .sav file's size (GbaSave.cs)." },
     { "title": "Clock that replays", "detail": "The RTC starts from the host clock and is kept in states, so netplay and replays see the same time (GbaGpio.cs)." },
-    { "title": "Clean sound output", "detail": "Resampled to the host rate with a DC-removing high-pass (GbaApu.Output.cs)." }
+    { "title": "Clean sound output", "detail": "Resampled to the host rate with a DC-removing high-pass (GbaApu.Output.cs)." },
+    { "title": "Remove sprite limit (optional)", "detail": "Draws every sprite past the line's sprite cycle budget (GbaPpu.Render.cs). Off by default." },
+    { "title": "CPU overclock (optional)", "detail": "Extra ARM7 time after the last visible line (Gba.Enhance.cs). Off by default." },
+    { "title": "Colour correction (optional)", "detail": "GBA colours darkened and mixed like the unlit screen (LcdColours.Gba: BeamRacer's own model, unverified against measurements). Off by default." }
   ],
   "knownIssues": [
     { "title": "Classic NES Series - Metroid: stays on the title screen", "detail": "In the libretro comparison (docs/site/data/compare/gba.json) the game stays on its title screen through the Start presses at frames 600 and 1200; in mGBA the same input starts the game. The Classic NES Series games are known to depend on fine timing; cause not yet found.", "source": "docs/site/data/compare/gba.json" },

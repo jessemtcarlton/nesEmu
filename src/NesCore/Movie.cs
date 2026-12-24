@@ -18,7 +18,8 @@ namespace NesCore;
 /// whose id is in a "platform" block, UTF-8), "bios" (u32 <see cref="IBiosCore.BiosId"/>; only for
 /// games that run on a BIOS: FDS disks, the GBA), "tail" (the frames' bytes after the first 12, <see cref="PortInput.Tail"/>: a
 /// computer's keyboard; u8 compression 1, u32 raw size, then the 20 bytes of every frame column-wise, Brotli; written only
-/// when a frame uses them, so a movie of a console is the same file as before keyboards existed).
+/// when a frame uses them, so a movie of a console is the same file as before keyboards existed), "enhance" (the core's
+/// <see cref="Enhancements"/> the movie was recorded with, <see cref="Enhancements.Write"/>; only when one was on).
 /// Version 1 files load unchanged. A movie of another system stores that system's <see cref="InputFrame"/> bytes in the same
 /// 12-byte records (<see cref="Frames"/> holds them as <see cref="PortInput"/> values, converted losslessly with
 /// <see cref="PortInput.FromFrame"/>); the NES-only header fields (region, input devices, revisions) are left at their defaults.
@@ -49,6 +50,9 @@ public sealed partial class Movie
     /// was stored). A power-on playback switches to it, or is refused when it is not available here.</summary>
     public uint? Bios;
     public uint Rerecords;
+    /// <summary>The enhancements (sprite limit, overclock) the movie was recorded with, applied during playback; off when the
+    /// file has no "enhance" block.</summary>
+    public Enhancements Enhancements;
     public string Author = "", Description = "";
     public readonly List<PortInput> Frames = new();
     /// <summary>Lag flag per frame (true = the game did not read the controllers in that frame); may be shorter than
@@ -81,7 +85,7 @@ public sealed partial class Movie
         using (var w = new BinaryWriter(ms, Encoding.UTF8, true))
         {
             bool v2 = Lag.Count > 0 || Markers.Count > 0 || Branches.Count > 0 || CpuRevision != CpuRevision.Auto || PpuRevision != PpuRevision.Auto
-                || System != ConsoleSystem.Nes || Pictures.Count > 0 || Bios != null || HasTail();
+                || System != ConsoleSystem.Nes || Pictures.Count > 0 || Bios != null || HasTail() || !Enhancements.Shared.IsOff;
             w.Write(Encoding.ASCII.GetBytes("NMOV"));
             w.Write((ushort)(v2 ? Version2 : Version));
             w.Write(RomCrc);
@@ -126,6 +130,12 @@ public sealed partial class Movie
         if (Platforms.IsPlugin(System)) blocks.Add(("platform", Encoding.UTF8.GetBytes(Platforms.IdOf(System)))); // a plugin platform, by its id
         if (PicturesBlock() is { } pictures) blocks.Add(("pictures", pictures));
         if (Bios is { } bios) blocks.Add(("bios", BitConverter.GetBytes(bios)));
+        if (!Enhancements.Shared.IsOff)
+        {
+            var m = new MemoryStream();
+            using (var mw = new BinaryWriter(m, Encoding.UTF8, true)) Enhancements.Write(mw);
+            blocks.Add(("enhance", m.ToArray()));
+        }
         if (HasTail()) blocks.Add(("tail", TailBlock()));
         if (Markers.Count > 0)
         {
@@ -193,6 +203,9 @@ public sealed partial class Movie
                     break;
                 case "bios":
                     if (len >= 4) Bios = br.ReadUInt32();
+                    break;
+                case "enhance":
+                    if (len >= 2) Enhancements = Enhancements.Read(br);
                     break;
                 case "tail":
                     ReadTail(data);
@@ -505,6 +518,12 @@ public sealed class MovieSession
         Stop(core);
         var m = new Movie { RomCrc = core.ContentCrc, System = core.System, Author = author, Description = description, Bios = (core as IBiosCore)?.BiosId };
         if (core is Nes nes) { m.Region = nes.Region; m.CpuRevision = nes.CpuRevision; m.PpuRevision = nes.PpuRevision; m.InputConfig = nes.InputConfig; }
+        if (core is IEnhancedCore ec)
+        {
+            // what runs, and what the core is then held to: a hardcore switch that ends mid-recording must not unblock the overclock
+            m.Enhancements = Enhancements.Applied(ec);
+            ec.Enhancements = m.Enhancements with { ColourCorrection = ec.Enhancements.ColourCorrection };
+        }
         if (fromPowerOn) core.PowerOn(); else m.StartState = core.SaveState();
         Begin(core, m, MovieMode.Recording);
         return m;
@@ -539,6 +558,8 @@ public sealed class MovieSession
             }
         }
         catch { if (nes != null) nes.InputConfig = cfg!.Value; throw; }
+        // the movie's enhancements (the user's colour choice stays); the hosts put their own back when it ends (EnhancementGate)
+        if (core is IEnhancedCore ec) ec.Enhancements = m.Enhancements.Shared with { ColourCorrection = ec.Enhancements.ColourCorrection };
         ReadOnly = readOnly;
         Begin(core, m, MovieMode.Playing, cfg);
     }

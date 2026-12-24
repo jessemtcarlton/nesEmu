@@ -105,7 +105,9 @@
     {
       "title": "Movies, netplay, rewind and run-ahead with the keyboard",
       "detail": "Keys travel in the 32-byte input frame."
-    }
+    },
+    { "title": "Remove sprite limit (optional)", "detail": "Draws every sprite past the 4 a line (MSX2 sprite mode 2: 8); the fifth-sprite and collision flags stay the chip's (V9938.Sprites.cs). Off by default." },
+    { "title": "CPU overclock (optional)", "detail": "Extra Z80 time after the last display line (Msx.Enhance.cs). Off by default." }
   ],
   "knownIssues": [
     {

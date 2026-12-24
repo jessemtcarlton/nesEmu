@@ -75,6 +75,9 @@ Games whose logic runs at 30 frames a second by design cannot be helped. It is t
 editor, RetroAchievements hardcore, the NSF player and the debugger. The fixed amounts cost CPU (and battery) on every
 frame; Adaptive only while a game slows down.
 
+The other consoles have the same kind of help as **Overclock CPU (reduce slowdown)** in their own menus: see
+[Enhancements](enhancements.md#overclock-cpu-reduce-slowdown).
+
 ## Run 50 Hz games at 60 Hz
 
 Runs 50 Hz games (PAL and Dendy NES games, any game on a PAL or Dendy console revision or region, and other systems' PAL

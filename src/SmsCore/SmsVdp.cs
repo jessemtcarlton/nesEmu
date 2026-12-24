@@ -98,7 +98,8 @@ public sealed partial class SmsVdp
     bool M1 => (Regs[1] & 0x10) != 0;
     bool M2 => (Regs[0] & 0x02) != 0;
     bool M3 => (Regs[1] & 0x08) != 0;
-    bool DisplayOn => (Regs[1] & 0x40) != 0;
+    /// <summary>The display is on (register 1 bit 6).</summary>
+    public bool DisplayOn => (Regs[1] & 0x40) != 0;
 
     /// <summary>Lines of picture the current mode makes: 192, or 224 / 240 in mode 4 with M2 set and M1 / M3 (second VDP
     /// revision and the Game Gear; 240 only on a PAL console).</summary>

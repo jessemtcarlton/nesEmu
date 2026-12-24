@@ -127,6 +127,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "chtdbtest" => CheatDbTool.Test(args),
     "ramsearchtest" => RamSearchTest.Run(args),
     "spritetest" => SpriteLimitTest.Run(args),
+    "enhancetest" => EnhanceTest.Run(args),
     "patchtest" => PatchTest.Run(args),
     "filterbench" => FilterTest.Bench(args),
     "filtershots" => FilterTest.Shots(args),

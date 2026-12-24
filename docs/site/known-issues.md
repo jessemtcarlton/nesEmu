@@ -25,7 +25,6 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **No compatibility palette table.** Monochrome games on the Game Boy Color all get palette ID 0 instead of the per-title palette the console's boot ROM picks. (`src/GbCore/GbCompatPalettes.cs`)
 - **Only DMG-ABC and CGB C/E behaviour.** DMG0, Pocket, CGB0 and AGB differences are not modelled. (`tools/NesTest/GbTest.cs`)
 - **No link partner.** The serial port shifts in 1s; infrared never sees light; no printer. (`src/GbCore/GbSerial.cs`)
-- **No colour correction.** CGB RGB555 is widened to 8 bits as is, so colours look more saturated than on the LCD. (`src/GbCore/GbPpu.Render.cs`)
 - **Rumble not felt.** MBC5 rumble is exposed by the core but the apps do not use it. (`src/GbCore/GameBoy.cs`)
 - **DMG wave RAM starts at zero.** The power-on pattern of wave RAM is not modelled. (`src/GbCore/GbApu.cs`)
 - **Camera sensor registers simplified.** Gain, offset and Vref have no effect; the picture is written at the end of the capture. (`docs/cleanroom/GBSENSORS.md`)

@@ -69,6 +69,7 @@ public sealed partial class MainForm
             fm.Checked = _settings.MsxFm;
             mouse.Checked = _settings.MsxMouse;
         };
+        AddEnhancementItems(menu, NesCore.Systems.EnhancementFamily.Msx); // MainForm.Enhancements.cs
         return menu;
     }
 

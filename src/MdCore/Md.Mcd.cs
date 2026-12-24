@@ -62,6 +62,7 @@ public sealed partial class Md
         SetupSave();
         Array.Clear(FrameBuffer);
         (FrameWidth, FrameHeight) = (320, 224);
+        ApplyEnhancements(); // Md.Enhance.cs
         PowerOn();
     }
 
