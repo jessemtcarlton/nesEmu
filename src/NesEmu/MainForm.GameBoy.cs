@@ -110,7 +110,7 @@ public sealed partial class MainForm
         ApplySystemScope(); // MainForm.SystemMenus.cs: only the running system's menus while a game is loaded
         if (!nes)
         {
-            foreach (var v in OpenViewers.Where(v => v != _ramSearch).ToList()) v.Close(); // PPU, APU, memory viewers and the debugger read the NES
+            foreach (var v in OpenViewers.Where(v => v is Viewers.DebuggerForm or Viewers.StatusForm or Viewers.CdlForm).ToList()) v.Close(); // the NES's own debugger, status and logger (the shared viewers close with their system)
             if (_luaForm is { IsDisposed: false }) _luaForm.Close();
             if (_tas is { IsDisposed: false }) _tas.Close();
         }

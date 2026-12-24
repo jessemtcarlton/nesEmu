@@ -28,7 +28,6 @@ public sealed class CheatDbForm : Form
 
         _cheats.Columns.Add("Cheat", 380);
         _cheats.Columns.Add("Code", 200);
-        DpiUi.ScaleColumns(_cheats);
 
         var left = new Panel { Dock = DockStyle.Left, Width = 280, Padding = new Padding(6, 6, 3, 6) };
         left.Controls.Add(_games);
