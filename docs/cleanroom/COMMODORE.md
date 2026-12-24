@@ -63,7 +63,7 @@ byte was read. The built-in KERNAL has a stub at each:
 | C64 FF81h / FF5Bh (CINT) | Galaxian and most cartridges | as E518h, then CIA 1's timer A started with its interrupt enabled; with HIBASE 0 (power-on RAM, no RAMTAS yet) the screen is cleared bottom row first, each row at HIBASE as it is then: 0280h-03E7h is cleared, HIBASE becomes 20h on the way and the rows above land at 2000h, so zero page and the stack survive |
 | C64 EA31h / EA34h | Kindercomp (0314h = EA34h) | the IRQ routine is JSR UDTIM first; EA34h is the rest (the clock does not advance) |
 | C64 EA87h, F6BCh | 64 Doctor | the keyboard scan (C5h / CBh, the buffer) and the STOP key update (91h) |
-| C64 EB81h, EBC2h, EC03h, EC78h | 64 Doctor (EB81h) | the keyboard decode tables: PETSCII by key number (C64-wiki memory map for the places; the bytes are BeamRacer's own decoding, the codes the keyboard gives, below; the modifier keys' entries unverified) |
+| C64 EB81h, EBC2h, EC03h, EC78h | 64 Doctor (EB81h) | the keyboard decode tables: PETSCII by key number (C64-wiki memory map for the places; the bytes are BeamRacer's own decoding, the codes the keyboard gives, below). Compared with the originals' bytes: EB81h, EBC2h and EC03h equal; EC78h differs at its four modifier entries (see the paragraph after the key codes) |
 | C64 E5A0h | Fun Play / Power Play menus | the VIC-II registers alone (D011 1Bh, D016 C8h, D018 15h, D020 / D021 light blue / blue); HIBASE, CIAs and screen untouched |
 | C64 FD30h | Action Replay cartridges (copy it to 0314h) | RESTOR's table of the RAM vectors 0314h-0333h (C64-wiki memory map for the place) |
 | C64 EA24h, VIC-20 EAB2h | Menagerie (VIC-20) | F3h / F4h = D800h / 9400h + (D1h / D2h AND 3FFh) |
@@ -83,6 +83,28 @@ punctuation, and a graphic on + - @ £ *; CTRL gives the colours and RVS on the 
 letters and on : @ £ ; = up-arrow (1Bh 00h 1Ch 1Dh 1Fh 1Eh), left-arrow 06h on both, and nothing on the other keys (on the
 VIC-20 the letters too, but R, 12h). Two modifiers together: CTRL wins over SHIFT and C=; SHIFT and C= together give the
 plain codes.
+
+**Recorded comparison of the keyboard tables** (`NesTest cbmtest --roms <dir>`, run on the original ROM set). The codes that
+cbmtest holds as constants (KeyCodesOriginal: one code per key bit, for each modifier, on both machines) are the originals' black-box
+codes; with the originals run, the built-in gives the same code for every key that makes one, with each modifier and the
+combinations. The four tables were compared byte for byte as well: a test cartridge's copy, run on the CPU of each firmware, reads
+EB81h, EBC2h, EC03h and EC78h (65 bytes each, the modifier entries and the FFh fill included) into RAM at C000h. EB81h, EBC2h and
+EC03h are equal to the original's in all 65 entries. EC78h (the CTRL table) is equal in 61 of 65: the four that differ are the
+modifier keys, where the original has FFh (no code) and the built-in has its SHFLAG bit (LeftShift and RightShift 01h, CTRL 04h,
+Commodore 02h). cbmtest names them (KnownTableDiffs), and fails on any other difference or when one of them agrees.
+Why the tables are as they are: each key's code is the originals' black-box code (above, and the keyboard charts for the unshifted
+and shifted codes), placed at the documented table addresses (C64-wiki memory map); the modifier entries are the SHFLAG bits the
+documentation gives (01h SHIFT, 02h C=, 04h CTRL). That the original's CTRL table holds FFh for those keys is an observed difference;
+what the original's 64 Doctor does with the modifier entries of that table is unverified. The comparison reads the original's bytes
+through the CPU, not from the ROM file, and no table was made from them.
+
+**SAVE stub (E008h).** The built-in KERNAL's SAVE entry (FFD8h) jumps to E008h, which holds STX AEh / STY AFh / TAX / LDA 00,X /
+STA C1h / LDA 01,X / STA C2h / JMP (0332h). It is written from the documented SAVE contract (the C64 Programmer's Reference Guide
+and memory map): A is the zero-page address of the start-address pointer, X and Y the end address (+1), the start and end kept at
+C1h-C2h and AEh-AFh, and the SAVE vector at 0332h. The stub stores the end address, reads the start pointer through zero page at A,
+and jumps to the vector. Its bytes were not compared with the original's (that would read ROM bytes), so it is justified by the
+contract alone; what else the original's SAVE does on the way is unverified.
+
 Checkers (C64) is not started by the built-in firmware: after calling E453h and E3BFh it puts SYS32962 in the keyboard buffer
 and returns with RTS from the code the reset jumped to, onto whatever the power-on stack holds; the original reaches BASIC's
 main loop from there.

@@ -216,7 +216,10 @@ public sealed partial class CbmFirmware
             ? [(0xE453, Trap.BasicVectors), (0xE3BF, Trap.BasicRam), (0xE422, Trap.BasicBanner), (0xE39D, Trap.BasicMainLoop)]
             : [(0xE45B, Trap.BasicVectors), (0xE3A4, Trap.BasicRam), (0xE404, Trap.BasicBanner), (0xE39D, Trap.BasicMainLoop)];
         foreach (var (at, t) in basic) Stub(at, t);
-        // LOAD: STX C3 / STY C4 / JMP (0330); SAVE: STX AE / STY AF / TAX / LDA 00,X / STA C1 / LDA 01,X / STA C2 / JMP (0332)
+        // LOAD: STX C3 / STY C4 / JMP (0330). SAVE (E008h): the documented contract is A = zero-page address of the start-address pointer
+        // (C1h / C2h), X / Y = end address (AEh / AFh); the stub stores X / Y there, reads the start pointer from zero page at A and
+        // jumps to the SAVE vector at 0332h. Written from that contract, not from the original's bytes (not compared: no ROM bytes read)
+        // STX AE / STY AF / TAX / LDA 00,X / STA C1 / LDA 01,X / STA C2 / JMP (0332)
         Put(0xFFD5, 0x4C, 0x00, 0xE0);
         Put(0xFFD8, 0x4C, 0x08, 0xE0);
         Put(0xE000, 0x86, 0xC3, 0x84, 0xC4, 0x6C, 0x30, 0x03);

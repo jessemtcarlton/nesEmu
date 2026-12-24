@@ -16,7 +16,7 @@ static partial class CompatTest
     /// types for a cartridge, which the app starts by its own autostart alone. "utility" is READY. from a BASIC extension, freezer
     /// or other utility (a freezer / utility .crt type or a "(Program)" utility title) that shows it took over: its start screen
     /// differs from the bare machine's, or it moved the top of BASIC or changed a BASIC / KERNAL vector. A cartridge of a hardware
-    /// type the core runs as a plain ROM that shows no such change is "unsupported". "jam" is a CPU stopped on a jam opcode.</summary>
+    /// type the core does not emulate (it runs as a plain ROM) is "unsupported", whatever it changed. "jam" is a CPU stopped on a jam opcode.</summary>
     static Result RunCbm(string rom, int frames, double seconds, string? shots, Stopwatch sw)
     {
         CbmMachine m;
@@ -73,17 +73,19 @@ static partial class CompatTest
             status = "basic-error";
             detail = screen.Split('\n').FirstOrDefault(l => l.Contains("ERROR", StringComparison.Ordinal))?.Trim() ?? "";
         }
-        else if (atReady && utility)
-        {
-            status = "utility";
-            detail = "READY. from a BASIC extension or utility that took over: " + took;
-        }
         else if (atReady && m is C64 { Cart: { } cart } && !C64Cartridge.Emulates(cart.Hardware))
         {
+            // a freezer or utility type this core does not emulate runs as a plain ROM: it cannot have taken over, whatever it changed
             status = "unsupported";
             detail = $"cartridge type {cart.Hardware} runs as a plain ROM: the bare machine's READY.";
         }
-        else if (atReady)
+        else if (atReady && utility && Finish(rom, sysName, hw, m.ContentCrc, 0, "ok", "", m.FrameBuffer, m.FrameWidth, m.FrameHeight, p, frames, null, sw).Status == "ok")
+        {
+            // the picture is judged first: a READY. over a blank or frozen picture stays "ok" here, and Finish gives it that status
+            status = "utility";
+            detail = "READY. from a BASIC extension or utility that took over: " + took;
+        }
+        else if (atReady && !utility)
         {
             // back at READY with nothing else on top: the program ended, broke off or never took over the machine
             status = "basic-ready";
@@ -144,8 +146,10 @@ static partial class CompatTest
         "Programmer's Aid", "64MON", "VicTool", "Cassette Turbo", "VC Extra",
     ];
 
-    /// <summary>Whether the machine shows a utility took over: a line above the first READY. that is not on the bare machine's start screen
-    /// (blank lines and what the stick types aside, so a screen scrolled by the stick still matches), or MEMSIZ (37h-38h) or a BASIC / KERNAL vector (0300h-0333h) differs from the bare machine's after the same start.
+    /// <summary>Whether the machine shows a utility took over: a readable line above the first READY. that is not on the bare machine's start
+    /// screen (blank lines, what the stick types and lines without readable text aside, so a screen scrolled by the stick still matches),
+    /// or MEMSIZ (37h-38h) differs from the bare machine's after the same start and is above the start of BASIC (TXTTAB, 2Bh-2Ch), or a
+    /// BASIC / KERNAL vector (0300h-0333h) differs.
     /// The bare machine is the same model, region, firmware and (VIC-20) memory expansion with nothing loaded; for a C64
     /// cartridge, with the same cartridge plugged in but its CBM80 signature cleared (<see cref="Inert"/>), so the KERNAL starts
     /// BASIC with the cartridge's ROM where it is (BASIC's free memory ends below it).</summary>
@@ -153,12 +157,22 @@ static partial class CompatTest
     internal static string? TookOver(CbmMachine m, CbmContent content, CbmRoms? originals, string screen)
     {
         var (banner, ram) = Bare(m, content, originals);
-        if (Banner(screen).FirstOrDefault(l => !Typed(l) && !banner.Contains(l)) is { } own) return $"its start screen (\"{own}\")";
+        if (Banner(screen).FirstOrDefault(l => !Typed(l) && Readable(l) && !banner.Contains(l)) is { } own) return $"its start screen (\"{own}\")";
         var now = Fingerprint(m);
         for (int i = 0; i < now.Length; i++)
-            if (now[i] != ram[i]) return i < 2 ? $"MEMSIZ {now[1]:X2}{now[0]:X2}h" : $"the vector at {0x0300 + i - 2:X4}h";
+        {
+            if (now[i] == ram[i]) continue;
+            if (i >= 2) return $"the vector at {0x0300 + i - 2:X4}h";
+            // MEMSIZ is the top of BASIC's memory: a value at or below the start of BASIC's text (TXTTAB, 2Bh-2Ch) is not a top
+            // that anything took over (a cartridge that leaves it at 0000h, as some tool cartridges do)
+            if (m.Ram[0x37] + (m.Ram[0x38] << 8) > m.Ram[0x2B] + (m.Ram[0x2C] << 8)) return $"MEMSIZ {now[1]:X2}{now[0]:X2}h";
+        }
         return null;
     }
+
+    // a line of the start screen counts only when it holds text a reader can read: three letters or digits (screen codes from 40h up
+    // show as "#" in CbmTest.Screen, and a stray character is not a start screen)
+    static bool Readable(string line) => line.Count(c => char.IsLetterOrDigit(c)) >= 3;
 
     static readonly ConcurrentDictionary<string, (string[] Banner, byte[] Ram)> _bare = new();
 

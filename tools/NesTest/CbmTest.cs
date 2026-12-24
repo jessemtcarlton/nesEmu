@@ -70,6 +70,7 @@ static class CbmTest
             Originals(roms, shots);
             HarnessOriginals(roms);
             KeysOnOriginals(roms);
+            KeyTablesOnOriginals(roms);
             _fwC64 = CbmRomFiles.Read(Path.Combine(roms, @"Commodore - 64\[BIOS] Commodore 64 (USA, Europe) (R3).zip"), CbmKind.C64, null);
             _fwVic = CbmRomFiles.Read(Path.Combine(roms, @"Commodore - VIC-20\[BIOS] Commodore VIC-20 (USA).zip"), CbmKind.Vic20, null);
             if (_fwC64 != null && _fwVic != null)
@@ -1002,8 +1003,12 @@ static class CbmTest
         // READY.: not a utility at work, and not ok
         // the start code sets the machine up as the KERNAL's reset would and starts BASIC (JMP (A000h)); a utility would also move the
         // LOAD vector (0330h), as a fast loader does
-        byte[] Toolkit(bool hook) => Autostart8K([0x20, 0x84, 0xFF, 0x20, 0x87, 0xFF, 0x20, 0x8A, 0xFF, 0x20, 0x81, 0xFF,
-            .. hook ? new byte[] { 0xA9, 0x34, 0x8D, 0x30, 0x03 } : [0xEA, 0xEA, 0xEA, 0xEA, 0xEA], 0x58, 0x6C, 0x00, 0xA0]);
+        // memsiz0: the cartridge leaves the top of BASIC's memory at 0000h (below the start of BASIC's text); blank: the display is
+        // turned off before BASIC starts, so its READY. is in screen RAM only
+        byte[] Toolkit(bool hook, bool memsiz0 = false, bool blank = false, byte[]? write = null) => Autostart8K([0x20, 0x84, 0xFF, 0x20, 0x87, 0xFF, 0x20, 0x8A, 0xFF, 0x20, 0x81, 0xFF,
+            .. hook ? new byte[] { 0xA9, 0x34, 0x8D, 0x30, 0x03 } : [0xEA, 0xEA, 0xEA, 0xEA, 0xEA],
+            .. memsiz0 ? new byte[] { 0xA9, 0x00, 0x85, 0x37, 0x85, 0x38 } : [],
+            .. blank ? new byte[] { 0xA9, 0x0B, 0x8D, 0x11, 0xD0 } : [], .. write ?? [], 0x58, 0x6C, 0x00, 0xA0]);
         var r = Judge(CbmKind.C64, Crt(3, Toolkit(false), "FINAL CARTRIDGE III"), "fc3.crt", "Final Cartridge III, The (Test) (Program).crt", 20);
         Check(r.Status == "unsupported" && CompatJson.Map(r.Status) != "ok", $"compat: a Final Cartridge III left on the bare READY. is unsupported, not ok ({r.Status}: {r.Detail})");
         // a utility cartridge that took over (the LOAD vector moved); the same cartridge without the vector is the bare READY.
@@ -1011,6 +1016,23 @@ static class CbmTest
         Check(r.Status == "utility" && CompatJson.Map(r.Status) == "utility", $"compat: a utility cartridge that moved a KERNAL vector is a utility, counted apart from ok ({r.Status}: {r.Detail})");
         r = Judge(CbmKind.C64, Toolkit(false), "toolkit0.bin", "Test Toolkit (Program).bin", 20);
         Check(r.Status == "basic-ready", $"compat: a utility cartridge that changed nothing is basic-ready ({r.Status}: {r.Detail})");
+        // an Action Replay (type 1) that moved the LOAD vector is unsupported: the core runs that type as a plain ROM, so it cannot have
+        // taken over, and the utility test is not made
+        r = Judge(CbmKind.C64, Crt(1, Toolkit(true), "ACTION REPLAY"), "ar1.crt", "Action Replay Pro v5.0 (Test).crt", 20);
+        Check(r.Status == "unsupported", $"compat: a type-1 cartridge (not emulated) that moved a vector is unsupported, not a utility ({r.Status}: {r.Detail})");
+        // a loader (type 10, emulated) that sets MEMSIZ to 0000h, below the start of BASIC's text: a change the judgement does not count
+        r = Judge(CbmKind.C64, Crt(10, Toolkit(false, memsiz0: true), "FASTLOAD"), "fl10.crt", "Test Fast Loader (Program).crt", 20);
+        Check(r.Status == "basic-ready", $"compat: a utility that leaves MEMSIZ at 0000h (below BASIC's text) is basic-ready, not a utility ({r.Status}: {r.Detail})");
+        // a utility whose READY. is on a blanked display: the picture is judged first, so it is blank, not a utility
+        r = Judge(CbmKind.C64, Crt(10, Toolkit(true, blank: true), "FASTLOAD"), "fl10b.crt", "Test Fast Loader (Program).crt", 20);
+        Check(r.Status == "blank" || r.Status == "blank-end", $"compat: a utility over a blanked display is blank, not a utility ({r.Status}: {r.Detail})");
+        // a cartridge that blanks the screen and loops: no READY., a picture that is one colour
+        byte[] loop = Autostart8K([0x20, 0x84, 0xFF, 0x20, 0x87, 0xFF, 0x20, 0x8A, 0xFF, 0x20, 0x81, 0xFF, 0xA9, 0x0B, 0x8D, 0x11, 0xD0, 0x4C, 0x1A, 0x80]);
+        r = Judge(CbmKind.C64, Crt(0, loop, "BLANK LOOP"), "loop.crt", "Blank Loop (Test).crt", 20);
+        Check(r.Status is "blank" or "blank-end" or "frozen", $"compat: a cartridge that blanks the screen and loops is blank or frozen ({r.Status}: {r.Detail})");
+        // a loader whose start screen has one stray character (screen code 34h, the "4" of VIC-20 BASIC 4.0) above READY.: not a start screen
+        r = Judge(CbmKind.C64, Crt(10, Toolkit(false, write: [0xA9, 0x34, 0x8D, 0x00, 0x04]), "STRAY"), "stray.crt", "Test Stray (Program).crt", 20);
+        Check(r.Status == "basic-ready", $"compat: a stray character on the start screen is not a utility's start screen ({r.Status}: {r.Detail})");
         // the harness types RUN only for what the app starts by typing: programs, tapes and disks, never cartridges
         Check(!CompatTest.TypedByApp(CbmContent.Open(new byte[0x2000], "game.crt", siblings: false)) && !CompatTest.TypedByApp(CbmContent.Open(new byte[0x2000], "game.bin", siblings: false))
             && CompatTest.TypedByApp(CbmContent.Open([1, 8, 0, 0], "game.prg", siblings: false)) && CompatTest.TypedByApp(CbmContent.Open(CbmDisk.Blank("X", "XX"), "game.d64", siblings: false)),
@@ -1026,6 +1048,13 @@ static class CbmTest
                 (30, [0x89, 0x20, .. "30"u8])); // GOTO 30
             r = Judge(kind, prg, "still.prg", "Still (Test).prg", 20);
             Check(r.Status == "frozen", $"compat: {kind}: a picture that stops after the harness's RUN is frozen ({r.Status}: {r.Detail})");
+        }
+        // the built-in's C= and CTRL codes and keyboard tables against what the originals gave (cbmtest --roms records them: KeysOnOriginals,
+        // KeyTablesOnOriginals)
+        foreach (var (kind, modifier, codes) in KeyCodesOriginal)
+        {
+            string line = KeyCodesLine(kind, KeyCodes(kind, null, modifier));
+            Check(line == codes, $"{(kind == CbmKind.C64 ? "C64" : "VIC-20")}: the built-in's codes {(modifier.Length > 0 ? "with " + modifier : "alone")} are the originals' ({(line == codes ? "as recorded" : line)})");
         }
     }
 
@@ -1074,6 +1103,31 @@ static class CbmTest
 
     // the codes the keyboard scan puts in the buffer for every key with C= or CTRL held, on the original and the built-in firmware
     // (black box: a BASIC loop runs while each key is held for three frames, and the buffer at 0277h is read, never the ROM)
+    // the C64's keyboard decode tables, byte for byte: the built-in's (KeyTables) against the originals' as the CPU reads them (the
+    // copy in KeyTablesRead). The entries that differ are the known ones, by table offset (EB81h + 41h x table + key number, or FFh
+    // fill), and are named in docs/cleanroom/COMMODORE.md; a difference that is not listed here fails, and so does a listed one that
+    // agrees
+    static readonly int[] KnownTableDiffs = [210, 247, 253, 256]; // the CTRL table (EC78h) at LeftShift, RightShift, Ctrl and Commodore: FFh in the original
+
+    static void KeyTablesOnOriginals(string root)
+    {
+        var roms = CbmRomFiles.Read(Path.Combine(root, @"Commodore - 64\[BIOS] Commodore 64 (USA, Europe) (R3).zip"), CbmKind.C64, null);
+        if (roms == null) { Console.WriteLine("SKIP  C64 keyboard tables: no ROM set"); return; }
+        var orig = KeyTablesRead(roms);
+        var built = KeyTablesRead(null);
+        var kb = Empty(CbmKind.C64).Input.Keyboard!;
+        int[] bases = [0xEB81, 0xEBC2, 0xEC03, 0xEC78];
+        var diff = Enumerable.Range(0, orig.Length).Where(i => orig[i] != built[i]).ToList();
+        foreach (int i in diff)
+        {
+            int k = i % 65;
+            string name = k < 64 ? kb.ByBit(k)?.Name ?? "no key" : "FFh fill";
+            Console.WriteLine($"      {bases[i / 65] + k:X4}h {name}: built {built[i]:X2}, original {orig[i]:X2}");
+        }
+        var same = Enumerable.Range(0, 4).Select(t => Enumerable.Range(0, 65).Count(k => orig[t * 65 + k] == built[t * 65 + k])).ToArray();
+        Check(diff.SequenceEqual(KnownTableDiffs), $"C64: the keyboard tables EB81h, EBC2h, EC03h, EC78h equal the original's byte for byte except the known entries ({diff.Count} differ; the same per table: {string.Join(", ", same)} of 65)");
+    }
+
     static void KeysOnOriginals(string root)
     {
         foreach (var (kind, zip) in new[] { (CbmKind.C64, @"Commodore - 64\[BIOS] Commodore 64 (USA, Europe) (R3).zip"), (CbmKind.Vic20, @"Commodore - VIC-20\[BIOS] Commodore VIC-20 (USA).zip") })
@@ -1088,6 +1142,9 @@ static class CbmTest
                 var diff = orig.Keys.Where(k => orig[k] != ours[k]).ToList();
                 Check(diff.Count == 0, $"{n}: the keys {(modifier.Length > 0 ? "with " + modifier : "alone")} give the original's codes ({orig.Count - diff.Count} of {orig.Count} the same" +
                     (diff.Count > 0 ? "; " + string.Join(", ", diff.Select(k => $"{k} {Code(orig[k])} / ours {Code(ours[k])}")) : "") + ")");
+                // the originals' codes are the recorded ones (KeyCodesOriginal), which plain cbmtest holds the built-in to
+                string line = KeyCodesLine(kind, orig), recorded = KeyCodesOriginal.FirstOrDefault(r => r.Kind == kind && r.Modifier == modifier).Codes;
+                Check(line == recorded, $"{n}: the originals' codes {(modifier.Length > 0 ? "with " + modifier : "alone")} are the recorded ones" + (line == recorded ? "" : $" (now {line})"));
             }
         }
         // joystick 1 on the C64's keyboard lines: each direction and fire held alone, the code the scan buffers
@@ -1113,6 +1170,58 @@ static class CbmTest
         }
         static string Code(int c) => c < 0 ? "none" : c.ToString("X2", System.Globalization.CultureInfo.InvariantCulture);
     }
+
+    // the originals' codes with C= and CTRL, by key bit 0-63 (ByBit): two hex digits per key, "--" for no key or no code. What
+    // cbmtest --roms gives on the originals (KeysOnOriginals); plain cbmtest holds the built-in to them (Harness)
+    static readonly (CbmKind Kind, string Modifier, string Codes)[] KeyCodesOriginal =
+    [
+        (CbmKind.C64, "Commodore", "948D9D8C898A8B9196B3B097ADAEB1--98B2AC99BCBBA3BD9AB7A59BBFB4B8BE29A2B530A7A1B9AAA6AFB6DC3E5BA43CA8DF5D93--3DDE3F815F--95A0--AB--"),
+        (CbmKind.C64, "Ctrl", "----------------1C17019F1A1305--9C12041E030614181F19079E0208151612090A920D0B0F0E--100C----1B00--1C--1D----1F1E--9006--05----11--"),
+        (CbmKind.C64, "LeftShift", "948D9D8C898A8B9123D7C124DAD3C5--25D2C426C3C6D4D827D9C728C2C8D5D629C9CA30CDCBCFCEDBD0CCDD3E5BBA3CA9C05D93--3DDE3F215F--22A0--D1--"),
+        (CbmKind.C64, "", "140D1D8885868711335741345A5345--3552443643465458375947384248555639494A304D4B4F4E2B504C2D2E3A402C5C2A3B13--3D5E2F315F--3220--51--"),
+        (CbmKind.C64, "LeftShift+Ctrl", "----------------1C17019F1A1305--9C12041E030614181F19079E0208151612090A920D0B0F0E--100C----1B00--1C--1D----1F1E--9006--05----11--"),
+        (CbmKind.C64, "Commodore+Ctrl", "----------------1C17019F1A1305--9C12041E030614181F19079E0208151612090A920D0B0F0E--100C----1B00--1C--1D----1F1E--9006--05----11--"),
+        (CbmKind.C64, "LeftShift+Commodore", "140D1D8885868711335741345A5345--3552443643465458375947384248555639494A304D4B4F4E2B504C2D2E3A402C5C2A3B13--3D5E2F315F--3220--51--"),
+        (CbmKind.Vic20, "Commodore", "2123252729A6A8945FB3B2B7A2AFDF8D--B0ACA5B5B65D9D----BDBEAA3C3F91A0ADBCBFA73E--89--AEBBB4A15B3D8AABB1A3B8B9A4DE8B2224262830DC938C"),
+        (CbmKind.Vic20, "Ctrl", "901C9C1F12------06--12------------------------------------------------------------------------------------------059F1E9E92------"),
+        (CbmKind.Vic20, "LeftShift", "2123252729DBA9945FD7D2D9C9D0C08D--C1C4C7CACC5D9D----D8D6CE3C3F91A0DAC3C2CD3E--89--D3C6C8CB5B3D8AD1C5D4D5CFBADE8B2224262830DD938C"),
+        (CbmKind.Vic20, "", "31333537392B5C145F57525949502A0D--4144474A4C3B1D----58564E2C2F11205A43424D2E--85--5346484B3A3D86514554554F405E8732343638302D1388"),
+        (CbmKind.Vic20, "LeftShift+Ctrl", "901C9C1F12------06--12------------------------------------------------------------------------------------------059F1E9E92------"),
+        (CbmKind.Vic20, "Commodore+Ctrl", "901C9C1F12------06--12------------------------------------------------------------------------------------------059F1E9E92------"),
+        (CbmKind.Vic20, "LeftShift+Commodore", "31333537392B5C145F57525949502A0D--4144474A4C3B1D----58564E2C2F11205A43424D2E--85--5346484B3A3D86514554554F405E8732343638302D1388"),
+    ];
+
+    static string KeyCodesLine(CbmKind kind, Dictionary<string, int> codes)
+    {
+        var kb = Empty(kind).Input.Keyboard!;
+        var sb = new StringBuilder();
+        for (int n = 0; n < 64; n++)
+        {
+            var k = kb.ByBit(n);
+            sb.Append(k != null && codes.TryGetValue(k.Name, out int c) && c >= 0 ? c.ToString("X2", System.Globalization.CultureInfo.InvariantCulture) : "--");
+        }
+        return sb.ToString();
+    }
+
+    // the C64's keyboard decode tables (EB81h, EBC2h, EC03h, EC78h, 65 bytes each) as the firmware in the machine holds them: a
+    // cartridge copies them to C000h upward and jumps to itself. Run on the built-in and on the originals (black box: the CPU reads them)
+    static byte[] KeyTablesRead(CbmRoms? roms)
+    {
+        var code = new List<byte>();
+        int dst = 0xC000;
+        foreach (int at in new[] { 0xEB81, 0xEBC2, 0xEC03, 0xEC78 })
+            for (int k = 0; k < 65; k++, dst++)
+                code.AddRange([0xAD, (byte)(at + k), (byte)((at + k) >> 8), 0x8D, (byte)dst, (byte)(dst >> 8)]); // LDA at+k / STA dst
+        int here = 0x8009 + code.Count;
+        code.AddRange([0x4C, (byte)here, (byte)(here >> 8)]); // JMP here
+        var m = new C64(false) { SampleRate = 44100 };
+        m.FirmwareChoice = roms != null ? CbmFirmwareChoice.Original : CbmFirmwareChoice.BuiltIn;
+        m.SetOriginals(roms);
+        m.Load("tables.crt", Crt(0, Autostart8K([.. code]), "KEY TABLES"));
+        Frames(m, 5);
+        return m.Ram.AsSpan(0xC000, 4 * 65).ToArray();
+    }
+
 
     static Dictionary<string, int> ComboCodes(CbmRoms? roms, string[] combos)
     {

@@ -355,8 +355,9 @@ public sealed partial class CbmFirmware
 
     /// <summary>The C64's keyboard decode tables at their documented places (C64-wiki memory map: EB81h unshifted, EBC2h shifted,
     /// EC03h Commodore, EC78h control), 64 PETSCII codes by key number and FFh after them, made from the editor's own decoding.
-    /// 64 Doctor reads the key under C5h / CBh through EB81h. The modifier keys hold their SHFLAG bit and keys without a code FFh
-    /// (unverified: the original's bytes for those were not checked).</summary>
+    /// 64 Doctor reads the key under C5h / CBh through EB81h. The modifier keys hold their SHFLAG bit (01h, 02h, 04h) and keys without
+    /// a code FFh. cbmtest --roms (KeyTablesOnOriginals) compares the four tables with the originals' bytes, read by the CPU on the
+    /// original KERNAL; docs/cleanroom/COMMODORE.md records the result.</summary>
     void KeyTables()
     {
         var kb = CbmKeyboard.C64;
