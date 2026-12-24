@@ -156,19 +156,19 @@ static partial class Program
             l.Close(); Pump(100);
             // a library with a music folder (the selftest's NSF in a Music folder, the NES game in its own): the Music tile counts the NSF, and no
             // folder button repeats a system (each folder holds one system, which the system filter already says)
-            string musicTree = Path.Combine(Path.GetFullPath(outDir), "library-music"), nsfFile = Path.Combine(Path.GetFullPath(outDir), "selftest.nsfe");
-            if (File.Exists(nsfFile))
-            {
-                Directory.CreateDirectory(Path.Combine(musicTree, "Music"));
-                Directory.CreateDirectory(Path.Combine(musicTree, "Nintendo - NES"));
-                File.Copy(nsfFile, Path.Combine(musicTree, "Music", "selftest.nsfe"), true);
-                File.Copy(rom, Path.Combine(musicTree, "Nintendo - NES", Path.GetFileName(rom)), true);
-                lib.System = -1;
-                l = Open(musicTree);
-                Check(l.SystemTiles.Any(x => x.System == ConsoleSystem.Music && x.Games > 0), "a music folder gets a Music tile: " + string.Join(", ", l.SystemTiles.Select(x => x.System + " " + x.Games)));
-                Check(l.FolderViewIds.Count == 0, "a music folder and a NES folder repeat no system as a folder button: " + string.Join(", ", l.FolderViewIds));
-                l.Close(); Pump(100);
-            }
+            // written here, not read from the NSF pass's output: a fresh --out folder checks it too. The folder holds two consoles (an NSF and an SPC)
+            string musicTree = Path.Combine(Path.GetFullPath(outDir), "library-music");
+            if (Directory.Exists(musicTree)) Directory.Delete(musicTree, true);
+            Directory.CreateDirectory(Path.Combine(musicTree, "Music"));
+            Directory.CreateDirectory(Path.Combine(musicTree, "Nintendo - NES"));
+            File.WriteAllBytes(Path.Combine(musicTree, "Music", "selftest.nsfe"), SelftestNsfe());
+            File.WriteAllBytes(Path.Combine(musicTree, "Music", "selftest.spc"), SelftestSpc());
+            File.Copy(rom, Path.Combine(musicTree, "Nintendo - NES", Path.GetFileName(rom)), true);
+            lib.System = -1;
+            l = Open(musicTree);
+            Check(l.SystemTiles.Any(x => x.System == ConsoleSystem.Music && x.Games == 2), "a music folder of two consoles gets a Music tile with both rips: " + string.Join(", ", l.SystemTiles.Select(x => x.System + " " + x.Games)));
+            Check(l.FolderViewIds.Count == 0, "a music folder and a NES folder repeat no system as a folder button: " + string.Join(", ", l.FolderViewIds));
+            l.Close(); Pump(100);
             Console.WriteLine($"selftest: library filter: remembered system, firmware-only tile, keys, tile rebuilds, folder buttons, music tile, headers, menu hints: {fail} failures");
         }
         finally
@@ -207,4 +207,42 @@ static partial class Program
         f.Close();
         return issues.Count == 0 && btn.Height == Math.Max(box.Height, btn.Height) ? 0 : 17;
     }
+
+    /// <summary>The selftest's NSFe: a tune with a VRC6 and a pulse channel, its init and play code, the title and the times. The NSF pass and the
+    /// library's music folder both write it.</summary>
+    internal static byte[] SelftestNsfe()
+    {
+    // init: pulse 1 + VRC6 pulse/saw with a song-dependent pitch; play: no-op
+    byte[] init =
+    {
+        0x0A, 0x0A, 0x0A, 0x69, 0x40, 0x85, 0x00,       // ASL x3; ADC #$40; STA $00
+        0xA9, 0xBF, 0x8D, 0x00, 0x40, 0xA5, 0x00, 0x8D, 0x02, 0x40, 0xA9, 0x08, 0x8D, 0x03, 0x40, // pulse 1
+        0xA9, 0x2F, 0x8D, 0x00, 0x90, 0xA5, 0x00, 0x8D, 0x01, 0x90, 0xA9, 0x81, 0x8D, 0x02, 0x90, // VRC6 pulse 1
+        0xA9, 0x18, 0x8D, 0x00, 0xB0, 0xA9, 0x80, 0x8D, 0x01, 0xB0, 0xA9, 0x82, 0x8D, 0x02, 0xB0, // VRC6 saw
+        0x60,
+    };
+    var data = new byte[0x200];
+    init.CopyTo(data, 0);
+    data[0x100] = 0x60;
+    var ms = new MemoryStream();
+    ms.Write("NSFE"u8);
+    ms.Write(NesCore.Nsf.NsfFile.Chunk("INFO", new byte[] { 0x00, 0x80, 0x00, 0x80, 0x00, 0x81, 0x00, (byte)NesCore.Nsf.NsfChips.Vrc6, 3, 0 }));
+    ms.Write(NesCore.Nsf.NsfFile.Chunk("DATA", data));
+    ms.Write(NesCore.Nsf.NsfFile.Chunk("auth", "Selftest Tune\0NesEmu\02026 public domain\0selftest\0"u8));
+    ms.Write(NesCore.Nsf.NsfFile.Chunk("tlbl", "Low\0Middle\0High\0"u8));
+    ms.Write(NesCore.Nsf.NsfFile.Chunk("time", BitConverter.GetBytes(3000).Concat(BitConverter.GetBytes(-1)).ToArray()));
+    ms.Write(NesCore.Nsf.NsfFile.Chunk("NEND", ReadOnlySpan<byte>.Empty));
+    return ms.ToArray();
+    }
+
+    /// <summary>A minimal SPC700 snapshot (the Super NES sound file, a second console): its header, an ID666-less tag byte, and the 64 KB of RAM,
+    /// DSP registers and IPL bytes all zero (silent). The library's music folder holds it beside the NSFe, so the folder holds two consoles.</summary>
+    internal static byte[] SelftestSpc()
+    {
+        var d = new byte[0x10200];
+        "SNES-SPC700 Sound File Data v0.30"u8.CopyTo(d);
+        d[0x21] = 26; d[0x22] = 26; d[0x23] = 27; // no ID666 tag
+        return d;
+    }
+
 }

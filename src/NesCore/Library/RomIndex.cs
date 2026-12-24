@@ -783,6 +783,18 @@ public sealed class RomIndex
     }
 
     // ------------------------------------------------------------------ query
+    /// <summary>The system a library entry's folder tab is for: a music rip (or list) is Music, whatever console its chips name, so a Music folder of
+    /// several consoles is one folder of one system.</summary>
+    public static Systems.ConsoleSystem FolderSystemOf(RomEntry e) => e.IsMusic ? Systems.ConsoleSystem.Music : e.System;
+
+    /// <summary>Whether a library entry opens on Android. A music playlist (a .m3u of music) names files beside it: the desktop app reads them,
+    /// Android's documents have no such siblings, so Android does not list it.</summary>
+    public static bool OpensOnAndroid(RomEntry e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        return !(e.System == Systems.ConsoleSystem.Music && e.File.EndsWith(".m3u", StringComparison.OrdinalIgnoreCase));
+    }
+
     /// <summary>True when the entry is listed under <paramref name="system"/>: its own console, and every music file and playlist
     /// under <see cref="Systems.ConsoleSystem.Music"/> (the "Music" filter).</summary>
     public static bool ShowsUnder(RomEntry e, Systems.ConsoleSystem system)

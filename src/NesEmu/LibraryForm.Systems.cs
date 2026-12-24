@@ -22,6 +22,7 @@ public sealed partial class LibraryForm
     };
     readonly Dictionary<ConsoleSystem, Bitmap> _tileImages = new();
     List<SystemTile> _tiles = new();
+    int _allGames; // the games, each once (the All systems tile's count)
     bool _systemsPending;
 
     /// <summary>The Systems view is showing (selftest).</summary>
@@ -83,6 +84,7 @@ public sealed partial class LibraryForm
     {
         // a system with only its BIOS in the folder gets a tile too (0 games), so its BIOS / firmware section can be reached
         _tiles = LibrarySystems.WithFirmware(LibrarySystems.Tiles(all.SelectMany(RomIndex.TileSystems)), LibrarySystems.FirmwareSystems(FirmwareIndex.Current));
+        _allGames = all.Count; // each game once: a music rip is in two tiles, but it is one game
         UpdateSystemButton();
         if (_systemsPanel.Visible) BuildTiles();
         if (_systemsPending && IndexLoaded)
@@ -145,7 +147,7 @@ public sealed partial class LibraryForm
         // All systems first, the size of the others; the system shown says so in words, not by its fill alone
         var all = new Button
         {
-            Text = "All systems\n" + _tiles.Sum(t => t.Games) + " games" + (ShownSystem < 0 ? "\n✓ shown" : ""), Size = size, Margin = new Padding(this.Px(8)),
+            Text = "All systems\n" + _allGames + " games" + (ShownSystem < 0 ? "\n✓ shown" : ""), Size = size, Margin = new Padding(this.Px(8)),
             Padding = new Padding(this.Px(6)), Tag = (ConsoleSystem)255,
         };
         all.Click += (_, _) => ChooseSystem(null);

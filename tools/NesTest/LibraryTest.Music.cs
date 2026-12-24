@@ -60,6 +60,17 @@ static partial class LibraryTest
             Check("music: RomFiles.Detect: the music list is Music, the disc list is not", RomFiles.Detect(Path.Combine(dir, "music.m3u")) == ConsoleSystem.Music
                 && RomFiles.Detect(Path.Combine(dir, "discs.m3u")) != ConsoleSystem.Music);
             Check("music: RomFiles.Detect of a rip is Music (its console is the library's)", RomFiles.Detect(Path.Combine(dir, "c.vgz")) == ConsoleSystem.Music);
+            // M2: a Music folder of rips of three consoles is one folder of one system: its folder tabs do not repeat each console
+            var musicFolder = idx.Entries.Where(e => e.IsMusic).Select(e => (RomIndex.FolderSystemOf(e), e.Category)).ToList();
+            var tabs = LibrarySystems.FolderViews(musicFolder, RomIndex.KnownCategories, null);
+            var perConsole = idx.Entries.Where(e => e.IsMusic).Select(e => (e.System, e.Category)).ToList();
+            Check("music: rips of three consoles in one Music folder give no folder tabs (one folder of one system)", tabs.Count == 0 && LibrarySystems.FolderViews(perConsole, RomIndex.KnownCategories, null).Count > 0,
+                $"(tabs {tabs.Count}, per-console tabs {LibrarySystems.FolderViews(perConsole, RomIndex.KnownCategories, null).Count})");
+            // S4: All systems counts each game once: a music rip is in its console's tile and in Music's, and is one game
+            var tiles = LibrarySystems.Tiles(idx.Entries.SelectMany(RomIndex.TileSystems));
+            int allGames = LibrarySystems.Chips(tiles, null, idx.Entries.Count)[0].Games;
+            Check("music: All systems counts each game once (a music rip is under two tiles)", allGames == idx.Entries.Count && tiles.Sum(t => t.Games) > idx.Entries.Count,
+                $"(all {allGames}, entries {idx.Entries.Count}, tile sum {tiles.Sum(t => t.Games)})");
         }
         finally
         {

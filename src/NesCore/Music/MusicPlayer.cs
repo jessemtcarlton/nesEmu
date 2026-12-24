@@ -382,6 +382,22 @@ public sealed class MusicPlayer
 
     // ------------------------------------------------------------------ playing
 
+    /// <summary>The reason the last start of an entry was refused (its file's problem, or the track the entry asks for is not in the file); null
+    /// when none. A state load names it.</summary>
+    public string? LastRefusal { get; private set; }
+
+    /// <summary>Starts entry <paramref name="index"/> alone: no move to the next entry when it cannot play (a state's track is refused, not
+    /// replaced by another). <paramref name="wantTrack"/> (a whole file's track, or -1) is checked against the file before the file's tracks
+    /// replace the entry. False when refused (<see cref="LastRefusal"/>) or deferred (<see cref="DeferOpens"/>); the player is then as it was.</summary>
+    public bool StartEntry(int index, int wantTrack = -1)
+    {
+        _deferredPath = null;
+        LastRefusal = null;
+        if (index < 0 || index >= Entries.Count) { LastRefusal = "The state's entry is not in the list."; return false; }
+        if (Entries[index].Error is { } error) { LastRefusal = error; return false; }
+        return TryStart(index, wantTrack);
+    }
+
     /// <summary>Starts entry <paramref name="index"/>. An entry for a whole file is replaced by its tracks first. An entry that
     /// cannot play gets its <see cref="MusicEntry.Error"/> and the next playable one starts instead; false when none can.</summary>
     public bool Start(int index)
@@ -401,21 +417,35 @@ public sealed class MusicPlayer
         return false;
     }
 
-    bool TryStart(int index)
+    bool TryStart(int index, int wantTrack = -1)
     {
         var e = Entries[index];
         TakeBackFinished(); // a finished forward seek keeps its engine when the track changes to another file (the same file restarts on it)
+        IMusicEngine? prev = _engine;
+        string? prevPath = _enginePath;
         IMusicEngine? engine;
         try { engine = EngineFor(e.Path); }
         catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException or NotSupportedException)
         {
             // the playing engine stays when another file fails: only the engine of this file is dropped
             e.Error = ex.Message;
+            LastRefusal = ex.Message;
             if (_enginePath != null && string.Equals(_enginePath, e.Path, StringComparison.OrdinalIgnoreCase)) { _engine = null; _enginePath = null; }
             return false;
         }
         if (engine == null) return false; // deferred: the file is in _deferredPath, nothing read here
-        // the file is open: the track changes now, and a seek under way (its engine is the playing one) is for the track before
+        // what the file holds decides the start before the playing track changes: a refused start leaves the player as it was
+        string name = Path.GetFileName(e.Path);
+        if (e.Track < 0)
+        {
+            var order = engine.PlayOrder;
+            if (order.Count == 0) return Refuse(e, $"{name} holds no tracks.", prev, prevPath, fileLevel: true);
+            if (wantTrack >= 0 && !order.Contains(wantTrack))
+                return Refuse(e, $"{name} has {Tracks(order.Count)}; the state asks for track {wantTrack + 1}.", prev, prevPath, fileLevel: false);
+        }
+        else if (e.Track >= engine.TrackCount)
+            return Refuse(e, $"{name} has {Tracks(engine.TrackCount)}; {(wantTrack >= 0 ? "the state" : "the list")} asks for track {e.Track + 1}.", prev, prevPath, fileLevel: wantTrack < 0);
+        // the file is open and holds the track: the track changes now, and a seek under way (its engine is the playing one) is for the track before
         Interlocked.Increment(ref _epoch);
         _seekJob = null; _seekTo = -1;
         if (e.Track < 0)
@@ -423,7 +453,6 @@ public sealed class MusicPlayer
             // a whole file: its tracks take the entry's place
             string code = MusicFormats.CodeOfName(e.Path);
             var tracks = engine.PlayOrder.Select(t => new MusicEntry { Path = e.Path, Name = e.Name, Format = code, Track = t }).ToList();
-            if (tracks.Count == 0) { e.Error = "The file holds no tracks."; return false; }
             // the entry becomes the tracks that fit under the cap (not all of them: Index moves by what was inserted); the shuffle
             // keeps its order, with the tracks' positions put where the entry was
             int oldCount = Entries.Count;
@@ -439,13 +468,13 @@ public sealed class MusicPlayer
             int first = tracks.FindIndex(t => t.Track == engine.DefaultTrack);
             if (first > 0 && ListPath == null) { index += first; e = Entries[index]; } // a single file opens at its start track
         }
-        if (e.Track >= engine.TrackCount) { e.Error = $"The file has {engine.TrackCount} track{(engine.TrackCount == 1 ? "" : "s")}; the list asks for track {e.Track + 1}."; return false; }
         // an engine's slip on a damaged file (its Start or Track) ends this entry with its message, not the playlist
         MusicTrackInfo info;
         try { engine.Start(e.Track, SampleRate); info = engine.Track(e.Track); }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             e.Error = ex.Message;
+            LastRefusal = ex.Message;
             _engine = null; _enginePath = null;
             return false;
         }
@@ -460,6 +489,18 @@ public sealed class MusicPlayer
         TrackFinished = Stopped = false;
         TrackChanged?.Invoke();
         return true;
+    }
+
+    static string Tracks(int n) => $"{n} track{(n == 1 ? "" : "s")}";
+
+    /// <summary>A refused start: the engine it opened is not played, so the playing engine is put back as it was. A file-level problem is kept
+    /// on the entry (its later starts refuse with it too); <see cref="LastRefusal"/> is the reason for this start.</summary>
+    bool Refuse(MusicEntry e, string message, IMusicEngine? prev, string? prevPath, bool fileLevel)
+    {
+        _engine = prev; _enginePath = prevPath;
+        LastRefusal = message;
+        if (fileLevel) e.Error = message;
+        return false;
     }
 
     /// <summary>The entry after <paramref name="index"/> in play order (shuffled or not); -1 at the end when not wrapping.</summary>

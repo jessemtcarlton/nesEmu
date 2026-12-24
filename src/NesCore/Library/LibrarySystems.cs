@@ -93,7 +93,7 @@ public static class LibrarySystems
 
     /// <summary>The system row: All systems first (with every game), then the tiles' systems in their order. A chosen system
     /// that has no games now stays in the row with 0 (a filter stays visible until it is cleared).</summary>
-    public static List<SystemChip> Chips(IReadOnlyList<SystemTile> tiles, ConsoleSystem? chosen)
+    public static List<SystemChip> Chips(IReadOnlyList<SystemTile> tiles, ConsoleSystem? chosen, int? allGames = null)
     {
         ArgumentNullException.ThrowIfNull(tiles);
         var list = tiles.ToList();
@@ -102,7 +102,8 @@ public static class LibrarySystems
             list.Add(new SystemTile(c, ConsoleSystems.Name(c), 0));
             list = list.OrderBy(t => Rank(t.System)).ToList();
         }
-        var chips = new List<SystemChip>(list.Count + 1) { new(null, "All systems", list.Sum(t => t.Games)) };
+        // the games each once (allGames): a music rip is in its console's tile and in Music's, but it is one game
+        var chips = new List<SystemChip>(list.Count + 1) { new(null, "All systems", allGames ?? list.Sum(t => t.Games)) };
         foreach (var t in list) chips.Add(new SystemChip(t.System, t.Name, t.Games));
         return chips;
     }

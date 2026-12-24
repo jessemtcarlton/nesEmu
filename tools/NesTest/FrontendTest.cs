@@ -186,6 +186,11 @@ static partial class FrontendTest
         try { NesCore.Systems.RomFiles.RefuseMusicPlaylist(diskBytes, "set.m3u"); }
         catch (InvalidDataException) { diskList = true; }
         Check("a playlist of disk images is not refused as a music playlist", !diskList && NesCore.Systems.RomFiles.Detect(diskBytes, "set.m3u") != NesCore.Systems.ConsoleSystem.Music);
+        // S5: Android lists no music playlist (its documents have no files beside the list); a rip and a disc list are listed
+        Check("Android does not list a music playlist, but lists a rip and a disc playlist",
+            !NesCore.Library.RomIndex.OpensOnAndroid(new NesCore.Library.RomEntry { File = "list.m3u", System = NesCore.Systems.ConsoleSystem.Music })
+            && NesCore.Library.RomIndex.OpensOnAndroid(new NesCore.Library.RomEntry { File = "a.spc", System = NesCore.Systems.ConsoleSystem.SuperNes })
+            && NesCore.Library.RomIndex.OpensOnAndroid(new NesCore.Library.RomEntry { File = "set.m3u", System = NesCore.Systems.ConsoleSystem.Nes }));
         var swapped = new byte[mdImg.Length];
         for (int i = 0; i < swapped.Length; i += 2) { swapped[i] = mdImg[i + 1]; swapped[i + 1] = mdImg[i]; }
         Eq("content: a byte-swapped image in a .bin", NesCore.Systems.RomFiles.Detect(swapped, "game.bin"), NesCore.Systems.ConsoleSystem.MegaDrive);

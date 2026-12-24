@@ -170,12 +170,22 @@ public sealed class MusicConsole : ICartridgeCore
         BinaryPrimitives.WriteInt32LittleEndian(b.AsSpan(4), Player.Index);
         BinaryPrimitives.WriteInt32LittleEndian(b.AsSpan(8), Player.Current?.Track ?? -1);
         BinaryPrimitives.WriteInt32LittleEndian(b.AsSpan(12), (int)Player.ElapsedMs);
-        BinaryPrimitives.WriteUInt32LittleEndian(b.AsSpan(16), Player.Current is { } c ? PathCrc(c.Path) : 0);
+        BinaryPrimitives.WriteUInt32LittleEndian(b.AsSpan(16), Player.Current is { } c ? KeyCrc(c.Path) : 0);
         return b;
     }
 
-    /// <summary>The CRC of a file's path (case-insensitive, as the lists compare them).</summary>
-    static uint PathCrc(string path) => Cartridge.Crc32Of(global::System.Text.Encoding.UTF8.GetBytes(path.ToUpperInvariant()));
+    /// <summary>The CRC of an entry's file key (<see cref="KeyOf"/>), case-insensitively: the same file under another case still finds its state.</summary>
+    uint KeyCrc(string path) => Cartridge.Crc32Of(global::System.Text.Encoding.UTF8.GetBytes(KeyOf(path).ToUpperInvariant()));
+
+    /// <summary>A file's key in a state: its path relative to the list's folder, so a list moved (or on a UNC share instead of a drive) keeps its
+    /// states; its file name for a single file (no list); its full path when it lies outside the list's folder.</summary>
+    string KeyOf(string path)
+    {
+        if (Player.ListPath is not { } listPath) return Path.GetFileName(path);
+        string full = Path.GetFullPath(path);
+        string folder = Path.GetDirectoryName(Path.GetFullPath(listPath)) is { } d ? d.TrimEnd('\\', '/') + Path.DirectorySeparatorChar : "";
+        return folder.Length > 0 && full.StartsWith(folder, StringComparison.OrdinalIgnoreCase) ? full[folder.Length..] : full;
+    }
 
     /// <summary>Reads a state's header: the playlist entry, its track, the time in the track (ms) and the path CRC (null in the 16-byte form).
     /// False when it is not a music state.</summary>
@@ -213,21 +223,24 @@ public sealed class MusicConsole : ICartridgeCore
         var list = Player.Entries;
         if (pathCrc is not { } crc)
             return index >= 0 && index < list.Count && (list[index].Track < 0 || list[index].Track == track) ? index : null;
-        if (index >= 0 && index < list.Count && PathCrc(list[index].Path) == crc && (list[index].Track < 0 || list[index].Track == track)) return index;
-        int at = list.FindIndex(x => x.Track == track && PathCrc(x.Path) == crc);
-        if (at < 0) at = list.FindIndex(x => x.Track < 0 && PathCrc(x.Path) == crc);
+        if (index >= 0 && index < list.Count && KeyCrc(list[index].Path) == crc && (list[index].Track < 0 || list[index].Track == track)) return index;
+        int at = list.FindIndex(x => x.Track == track && KeyCrc(x.Path) == crc);
+        if (at < 0) at = list.FindIndex(x => x.Track < 0 && KeyCrc(x.Path) == crc);
         return at >= 0 ? at : null;
     }
 
-    /// <summary>Starts an entry with no file read under the caller's lock: when the file is not open, the start stops with the file in
-    /// <see cref="MusicPlayer.TakeDeferredPath"/> and the state is refused with its message (the host opens the file and loads again).</summary>
-    void StartDeferred(int i)
+    /// <summary>Starts exactly this entry (no move to the next one) with no file read under the caller's lock: when the file is not open, the
+    /// start stops with the file in <see cref="MusicPlayer.TakeDeferredPath"/> and the state is refused with its message (the host opens the
+    /// file and loads again); a refusal by the file (its track count, the wanted track) is refused with the player as it was.</summary>
+    void StartDeferred(int i, int wantTrack = -1)
     {
         Player.DeferOpens = true;
-        try { Player.Start(i); }
+        bool started;
+        try { started = Player.StartEntry(i, wantTrack); }
         finally { Player.DeferOpens = false; }
         if (Player.TakeDeferredPath() is { } need)
             throw new InvalidDataException($"The state's track is not open yet: {Path.GetFileName(need)} opens off the emulation lock. Open it first, then load the state.");
+        if (!started) throw new InvalidDataException(Player.LastRefusal ?? "The state's track cannot be played.");
     }
 
     public void LoadState(byte[] data)
@@ -244,10 +257,10 @@ public sealed class MusicConsole : ICartridgeCore
         int at = found;
         if (whole || Player.Index != found)
         {
-            StartDeferred(found);
+            // a whole-file entry is checked for the state's track first (before it expands or the player moves), then expands into its tracks
+            StartDeferred(found, track);
             if (whole)
             {
-                // a whole-file entry expands into its tracks when it starts: the state's track is one of them
                 at = Player.Entries.FindIndex(found, x => x.Track == track && string.Equals(x.Path, path, StringComparison.OrdinalIgnoreCase));
                 if (at < 0) throw new InvalidDataException("The state's track cannot be played.");
             }

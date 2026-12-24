@@ -425,9 +425,10 @@ public sealed partial class LibraryForm : Form
         foreach (var c in _patched.Select(e => e.Category).Distinct()) if (!cats.Contains(c)) cats.Add(c);
         // folder buttons only where they say more than the system filter (a one-folder-per-system tree would list every system twice)
         var shown = ShownSystem >= 0 ? (ConsoleSystem?)ShownSystem : null;
-        var folders = LibrarySystems.FolderViews(all.Select(e => (e.System, e.Category)), cats, shown);
+        // a music rip counts under Music (not its console's folder): a Music folder of several consoles is one folder of one system
+        var folders = LibrarySystems.FolderViews(all.Select(e => (RomIndex.FolderSystemOf(e), e.Category)), cats, shown);
         _folderIds = folders.Select(f => f.Category).ToList();
-        int inView = shown is { } s ? all.Count(e => e.System == s) : all.Count;
+        int inView = shown is { } s ? all.Count(e => RomIndex.ShowsUnder(e, s)) : all.Count;
         var ids = SpecialViews.Select(v => v.id).Concat(_folderIds).ToList();
         int n = 1; // Ctrl+1 is the Systems view
         foreach (var id in ids)

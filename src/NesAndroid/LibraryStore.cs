@@ -505,6 +505,7 @@ public static class LibraryStore
         foreach (var e in res.Index.Entries)
         {
             if (ct.IsCancellationRequested) return null;
+            if (!NesCore.Library.RomIndex.OpensOnAndroid(e)) continue; // a music playlist: the desktop app only
             int slash = e.File.LastIndexOf('/');
             var dir = Dir(slash < 0 ? "" : e.File[..slash]);
             string name = e.File[(slash + 1)..];

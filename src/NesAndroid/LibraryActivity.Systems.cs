@@ -43,6 +43,15 @@ public partial class LibraryActivity
         return all;
     }
 
+    /// <summary>The games the library holds, each once: a music rip counts under its console and under Music in the tiles, but it is one game.</summary>
+    int GameCount()
+    {
+        int n = 0;
+        foreach (var f in _indexed.Values) foreach (var g in f.Games) if (!IsFirmware(g)) n++;
+        foreach (var sc in _scans.Values) if (sc != null) foreach (var g in sc) if (!IsFirmware(g)) n++;
+        return n;
+    }
+
     /// <summary>One entry per system the library file counts under (a music rip: its console and Music), firmware marked.</summary>
     void AddEntries(List<SystemEntry> all, LibEntry e)
     {
@@ -86,7 +95,7 @@ public partial class LibraryActivity
         _systemsGrid.ColumnCount = Math.Clamp(widthDp / 150, 2, 8);
         int icon = (int)(SystemIcons.Size * 3 * d), cell = icon + (int)(32 * d);
         View? first = null;
-        foreach (var t in tiles.Append(new SystemTile((ConsoleSystem)255, "All systems", tiles.Sum(x => x.Games))))
+        foreach (var t in tiles.Append(new SystemTile((ConsoleSystem)255, "All systems", GameCount())))
         {
             bool all = (byte)t.System == 255;
             var tile = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Vertical, Focusable = true, Clickable = true };
