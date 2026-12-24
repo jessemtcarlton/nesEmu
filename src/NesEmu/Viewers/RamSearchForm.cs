@@ -61,8 +61,12 @@ public sealed class RamSearchForm : ViewerForm
     bool _updatingGrid;
 
 
+    readonly ToolTip _tips = new();
+
     public RamSearchForm(EmulatorHost host) : base(host, "RAM Search")
     {
+        _tips.SetToolTip(_undo, "Back to the previous result.");
+        _tips.SetToolTip(_reset, "Forget the search.");
         ClientSize = new Size(860, 640);
         MinimumSize = new Size(760, 480);
 

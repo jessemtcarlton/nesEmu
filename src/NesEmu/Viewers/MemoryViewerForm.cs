@@ -21,13 +21,17 @@ public sealed class MemoryViewerForm : ViewerForm
     /// <summary>Set by the selftest to show a fixed list of spaces (a large one has no bytes behind it to copy).</summary>
     IReadOnlyList<MemorySpace>? _testSpaces;
 
+    readonly ToolTip _tips = new();
+
     public MemoryViewerForm(EmulatorHost host) : base(host, "Memory Viewer")
     {
         Size = new Size(940, 660);
         var top = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 42, Padding = new Padding(4, 6, 0, 0) };
         top.Controls.Add(new Label { Text = "Region", AutoSize = true, Margin = new Padding(3, 6, 3, 0) });
         top.Controls.Add(_combo);
-        top.Controls.Add(new Label { Text = "Go to ($)", AutoSize = true, Margin = new Padding(12, 6, 3, 0) });
+        var goTo = new Label { Text = "Go to $", AutoSize = true, Margin = new Padding(12, 6, 3, 0) };
+        _tips.SetToolTip(goTo, "A hex address.");
+        top.Controls.Add(goTo);
         top.Controls.Add(_goto);
         var go = new Button { Text = "Go", Width = 40 };
         top.Controls.Add(go);

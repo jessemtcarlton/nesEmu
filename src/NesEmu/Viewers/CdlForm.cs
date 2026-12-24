@@ -18,6 +18,8 @@ public sealed class CdlForm : ViewerForm
     int _statTick;
     string _statText = "";
 
+    readonly ToolTip _tips = new();
+
     public CdlForm(EmulatorHost host) : base(host, "Code/Data Logger")
     {
         ClientSize = new Size(780, 520);
@@ -25,6 +27,7 @@ public sealed class CdlForm : ViewerForm
 
         var bar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 38, Padding = new Padding(4, 4, 0, 0) };
         var reset = new Button { Text = "Reset", AutoSize = true };
+        _tips.SetToolTip(reset, "Forget what was logged so far.");
         var save = new Button { Text = "Save…", AutoSize = true };
         var load = new Button { Text = "Load…", AutoSize = true };
         bar.Controls.AddRange(new Control[] { _toggle, reset, save, load });

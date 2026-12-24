@@ -31,8 +31,13 @@ public sealed class DebuggerForm : ViewerForm
 
     static TextBox Reg() => new() { Width = 52, Font = new Font("Consolas", 10f), MaxLength = 4, CharacterCasing = CharacterCasing.Upper };
 
+    readonly ToolTip _tips = new();
+
     public DebuggerForm(EmulatorHost host) : base(host, "Debugger")
     {
+        _tips.SetToolTip(_wr, "Stop on reads.");
+        _tips.SetToolTip(_ww, "Stop on writes.");
+        _traceBtn.ToolTipText = "Write every instruction to a log file.";
         ClientSize = new Size(1080, 740);
         KeyPreview = true;
         _dbg = DebuggerHub.Acquire(host);
@@ -124,7 +129,9 @@ public sealed class DebuggerForm : ViewerForm
         var addBar = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 76, Padding = new Padding(2) };
         addBar.Controls.Add(_addAddr);
         var addBp = new Button { Text = "+BP", AutoSize = true };
+        _tips.SetToolTip(addBp, "Stop when this address runs.");
         var addW = new Button { Text = "+Watch", AutoSize = true };
+        _tips.SetToolTip(addW, "Stop when this address range is read or written (R / W).");
         var del = new Button { Text = "Remove", AutoSize = true };
         addBar.Controls.AddRange(new Control[] { addBp, addW, _wr, _ww, del });
         addBp.Click += (_, _) => { if (ParseRange(_addAddr.Text, out var s, out _)) Do(() => _dbg.AddBreakpoint(s)); };
