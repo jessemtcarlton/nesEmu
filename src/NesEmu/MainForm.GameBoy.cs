@@ -21,8 +21,7 @@ public sealed partial class MainForm
 
         var menu = new ToolStripMenuItem("&Game Boy")
         {
-            ToolTipText = "The console Game Boy and Game Boy Color games run on. Auto = the Game Boy Color for games made for it, the original\n"
-                + "Game Boy for the rest. Changing it power-cycles a running Game Boy game.",
+            ToolTipText = "Auto: Game Boy Color for games made for it, else the original. Changing it power-cycles.",
         };
         var models = new List<(GbModel, ToolStripMenuItem)>();
         foreach (var (m, name) in new[] { (GbModel.Auto, "&Auto (Game Boy Color for Color games)"), (GbModel.Dmg, "Game &Boy"), (GbModel.Cgb, "Game Boy &Color") })
@@ -48,8 +47,7 @@ public sealed partial class MainForm
         var noBoot = new ToolStripMenuItem("Start games &without a boot ROM", null, (_, _) => NoFiles(false));
         var intro = new ToolStripMenuItem("Start games with BeamRacer's own boot &intro", null, (_, _) => NoFiles(true))
         {
-            ToolTipText = "A short start-up of BeamRacer's own before each game (no original boot ROM needed). An original boot ROM,\n"
-                + "when one is chosen below, runs instead for its console.",
+            ToolTipText = "A short BeamRacer start-up before each game; a boot ROM chosen below runs instead.",
         };
         menu.DropDownItems.Add(noBoot);
         menu.DropDownItems.Add(intro);

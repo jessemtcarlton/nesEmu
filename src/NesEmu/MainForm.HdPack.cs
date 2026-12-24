@@ -9,7 +9,7 @@ public sealed partial class MainForm
         Host.SetHdPacks(_settings.UseHdPacks);
         var menu = new ToolStripMenuItem("&HD pack");
         var use = new ToolStripMenuItem("&Use HD pack") { CheckOnClick = true, Checked = _settings.UseHdPacks,
-            ToolTipText = "Mesen-format HD packs: HdPacks\\<ROM file name>\\hires.txt (or HdPacks\\<ROM file name>.zip) next to BeamRacer.exe, in the settings folder or next to the ROM" };
+            ToolTipText = "HD packs in HdPacks\\<ROM name>\\ beside BeamRacer.exe, the settings folder or the ROM."};
         use.Click += (_, _) =>
         {
             _settings.UseHdPacks = use.Checked;

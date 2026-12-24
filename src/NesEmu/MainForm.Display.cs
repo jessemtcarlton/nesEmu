@@ -102,8 +102,7 @@ public sealed partial class MainForm
             rotation.DropDownItems.Add(it);
         }
         rotation.DropDownItems.Add(new ToolStripSeparator());
-        _verticalTubeItem.ToolTipText = "Scanlines and CRT filters: the emulated CRT is mounted on its side, as in a vertical arcade cabinet.\n" +
-                                        "With the picture turned 90\u00b0 too, a vertical game gets one scanline per line it draws, as on the real monitor.";
+        _verticalTubeItem.ToolTipText = "Scanlines run down the screen, as on a vertical arcade monitor.";
         _verticalTubeItem.Click += (_, _) => UpdateDisplay(o => o.Tube = o.Tube == TubeOrientation.Vertical ? TubeOrientation.Horizontal : TubeOrientation.Vertical);
         rotation.DropDownItems.Add(_verticalTubeItem);
         view.DropDownItems.Add(aspect);

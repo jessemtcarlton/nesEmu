@@ -34,7 +34,7 @@ public sealed partial class MainForm
         ra.DropDownItems.Add(_raUser);
         _raLogin.Click += (_, _) => { if (Host.Achievements?.IsLoggedIn == true) RaLogout(); else RaLogin(); };
         ra.DropDownItems.Add(_raLogin);
-        _raSwitch.ToolTipText = "Log out and log in as someone else. Unlocks still waiting to be sent stay with the user who earned them.";
+        _raSwitch.ToolTipText = "Log out and log in as someone else; unsent unlocks stay with the user who earned them.";
         _raSwitch.Click += (_, _) => { RaLogout(); RaLogin(); };
         ra.DropDownItems.Add(_raSwitch);
         _raProfile.Click += (_, _) => AchievementsForm.OpenLink(Host.Achievements?.ProfileUrl);
@@ -42,8 +42,7 @@ public sealed partial class MainForm
         _raGamePage.Click += (_, _) => AchievementsForm.OpenLink(RaLinks.Game(Host.Achievements?.GameId ?? 0));
         ra.DropDownItems.Add(_raGamePage);
         ra.DropDownItems.Add(new ToolStripSeparator());
-        _raHardcore.ToolTipText = "Hardcore: unlocks count for the hardcore leaderboards. Save-state loading, rewind, cheats, slow motion, frame advance,\n" +
-                                  "movie playback, the TAS editor, Lua memory writes, the debugger and memory tools are disabled. Turning it on restarts the game.";
+        _raHardcore.ToolTipText = "Unlocks count as hardcore; save-state loading, rewind, cheats and tools are off.";
         _raHardcore.Click += (_, _) => RaToggleHardcore();
         ra.DropDownItems.Add(_raHardcore);
         _raSound.Checked = _settings.RaSound;
@@ -56,12 +55,9 @@ public sealed partial class MainForm
             _raNotifyItems[i].Click += (_, _) => RaSetNotify(mode);
             notify.DropDownItems.Add(_raNotifyItems[i]);
         }
-        _raNotifyItems[0].ToolTipText = "Unlocks, mastery, leaderboard entries and the game summary as Windows notifications (with the badge).\n" +
-                                        "Progress and leaderboard attempts stay in the game window. While a full-screen game or Do not disturb\n" +
-                                        "holds Windows notifications back, the popup is shown in the game window too.";
+        _raNotifyItems[0].ToolTipText = "Unlocks as Windows notifications; progress stays in the game window.";
         notify.DropDownItems.Add(new ToolStripSeparator());
-        _raUnregister.ToolTipText = "Deletes HKCU\\Software\\Classes\\AppUserModelId\\" + WindowsToasts.AppId + " (the only thing Windows notifications write)\n" +
-                                    "and clears BeamRacer's notifications; popups then show in the game window.";
+        _raUnregister.ToolTipText = "Remove what Windows notifications registered; popups then show in the game window.";
         _raUnregister.Click += (_, _) => RaRemoveToastRegistration();
         notify.DropDownItems.Add(_raUnregister);
         notify.DropDownOpening += (_, _) => _raUnregister.Enabled = SafeIsRegistered();

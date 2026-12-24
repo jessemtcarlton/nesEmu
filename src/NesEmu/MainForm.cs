@@ -74,7 +74,16 @@ public sealed partial class MainForm : Form
         InitAchievements();
         Controls.Add(_menu);
         InitStatusBar();
-        MenuHints.Attach(_menu, () => _statusBar.Visible, () => _statusLabel.Text ?? "", t => _statusLabel.Text = t); // descriptions in the status line, not over the menu
+        MenuHints.Attach(_menu, new MenuHints.StatusLine
+        {
+            Shown = () => _statusBar.Visible,
+            Get = () => _statusLabel.Text ?? "",
+            Set = t => _statusLabel.Text = t,
+            Font = () => _statusLabel.Font,
+            // the label takes the bar's width once the fields beside it are hidden, less its padding and a margin
+            Room = () => _statusBar.ClientSize.Width - _statusLabel.Padding.Horizontal - 16,
+            OtherFields = SetOtherStatusFields,
+        }); // descriptions in the status line, not over the menu
         MainMenuStrip = _menu;
         _menu.Dock = DockStyle.Top;
         _display.BringToFront();
@@ -388,6 +397,9 @@ public sealed partial class MainForm : Form
     /// <summary>The status line's text (selftest).</summary>
     internal string StatusText => _statusLabel.Text ?? "";
 
+    /// <summary>Whether each field beside the status line is shown (selftest): keyboard, recording, info, patch, slot.</summary>
+    internal bool[] StatusFieldsVisible() => new[] { _kbLabel.Visible, _recLabel.Visible, _infoLabel.Visible, _patchLabel.Visible, _slotLabel.Visible };
+
     void InitStatusBar()
     {
         _statusBar.Items.AddRange(new ToolStripItem[] { _statusLabel, _kbLabel, _recLabel, _infoLabel, _patchLabel, _slotLabel }); // _kbLabel: MainForm.Keyboard.cs
@@ -398,6 +410,24 @@ public sealed partial class MainForm : Form
         _slotLabel.ForeColor = Theme.Dim;
         Controls.Add(_statusBar);
         UpdateSlotUi();
+    }
+
+    // the fields that share the status line: a menu description that fits takes the line and hides them (MenuHints)
+    bool[]? _otherFieldsShown;
+
+    void SetOtherStatusFields(bool shown)
+    {
+        ToolStripItem[] fields = { _kbLabel, _recLabel, _infoLabel, _patchLabel, _slotLabel };
+        if (!shown)
+        {
+            _otherFieldsShown = fields.Select(f => f.Visible).ToArray();
+            foreach (var f in fields) f.Visible = false;
+        }
+        else if (_otherFieldsShown is { } saved)
+        {
+            for (int i = 0; i < fields.Length; i++) fields[i].Visible = saved[i];
+            _otherFieldsShown = null;
+        }
     }
 
     void UpdateSlotUi()

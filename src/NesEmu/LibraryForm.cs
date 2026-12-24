@@ -95,7 +95,14 @@ public sealed partial class LibraryForm : Form
         _list.ShowItemToolTips = true;
         _list.HandleCreated += (_, _) => { try { _ = SetWindowTheme(_list.Handle, "Explorer", null); } catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { /* cosmetic only */ } };
         _menu.Opening += (_, e) => { if (!BuildContextMenu()) e.Cancel = true; };
-        MenuHints.Attach(_menu, () => true, () => _status.Text ?? "", t => _status.Text = t); // the right-click menu's descriptions in the status line
+        MenuHints.Attach(_menu, new MenuHints.StatusLine
+        {
+            Shown = () => true,
+            Get = () => _status.Text ?? "",
+            Set = t => _status.Text = t,
+            Font = () => _status.Font,
+            Room = () => (_status.Owner?.ClientSize.Width ?? 0) - _status.Padding.Horizontal - 16,
+        }); // the right-click menu's descriptions in the status line
         Controls.Add(_list);
         Controls.Add(_systemsPanel); // in the list's place while the Systems view shows (LibraryForm.Systems.cs)
         Controls.Add(_firmwareBox); // above the list: the filtered system's BIOS files (LibraryForm.Firmware.cs)
@@ -709,7 +716,7 @@ public sealed partial class LibraryForm : Form
             return true;
         }
         _menu.Items.Add(new ToolStripMenuItem("&Apply patch…", null, (_, _) => ApplyPatchTo(e))
-            { ToolTipText = "Play this ROM with an IPS / UPS / BPS patch; the combination is remembered as its own library entry with its own saves" });
+            { ToolTipText = "Play this game with an IPS, UPS or BPS patch; it keeps its own saves."});
         _menu.Items.Add(new ToolStripSeparator());
         _menu.Items.Add(new ToolStripMenuItem("Open containing &folder", null, (_, _) => { if (e.FullPath != null) StartExplorer("/select,\"" + e.FullPath + "\""); }));
         _menu.Items.Add(new ToolStripMenuItem("&Copy path", null, (_, _) => { if (e.FullPath != null) Clipboard.SetText(e.FullPath); }));

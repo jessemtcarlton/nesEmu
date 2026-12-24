@@ -19,6 +19,12 @@ static partial class Program
         if (!File.Exists(gb)) { Console.WriteLine("selftest: library filter skipped (no testroms/gb/acid2/dmg-acid2.gb)"); return 0; }
         int fail = 0;
         void Check(bool ok, string what) { if (!ok) { fail++; Console.Error.WriteLine("selftest: library filter: FAIL " + what); } }
+        var CommodoreLong = new (string Name, string Starts)[]
+        {
+            ("C64 SID", "The C64's sound chip"), ("VIC-20 memory", "The VIC-20's RAM expansion"),
+            ("Firmware", "BeamRacer's own KERNAL"), ("Video standard", "Auto = PAL (50 Hz) for European releases"),
+        };
+        static IEnumerable<ToolStripMenuItem> MenuItemsUnder(ToolStripItem parent) => parent is ToolStripDropDownItem d ? d.DropDownItems.OfType<ToolStripMenuItem>().SelectMany(i => new[] { i }.Concat(MenuItemsUnder(i))) : Enumerable.Empty<ToolStripMenuItem>();
         string dir = Path.Combine(Path.GetFullPath(outDir), "library-filter"), nesOnly = Path.Combine(Path.GetFullPath(outDir), "library-filter-nes");
         Directory.CreateDirectory(dir);
         Directory.CreateDirectory(nesOnly);
@@ -124,19 +130,49 @@ static partial class Program
             Check(ShellOpen.ExplorerTarget(Path.Combine(zipPath, "Game (USA).nes"), true) == "/select,\"" + Path.GetFullPath(zipPath) + "\"", "a game in a zip selects the zip");
             File.Delete(zipPath);
 
-            // the menus' descriptions show in the status line, not as tooltips over the menu
+            // the menus' descriptions show in the status line, not as tooltips over the menu; one that fits the line hides the
+            // other fields of the line and gives them back when the pointer leaves (beside the menu when it does not fit)
             var menu = form.MainMenuStrip!;
             Check(!menu.ShowItemToolTips, "the menu bar shows no tooltips over its items");
+            // every description is one sentence of at most 90 characters, no line breaks; a path (Recent ROMs, patches) is data
+            int described = 0;
             ToolStripMenuItem? tipped = null;
             foreach (var top in menu.Items.OfType<ToolStripMenuItem>())
             {
                 top.ShowDropDown(); Pump(20);
                 Check(!top.DropDown.ShowItemToolTips, top.Text + " menu shows no tooltips over its items");
-                tipped ??= top.DropDownItems.OfType<ToolStripMenuItem>().FirstOrDefault(i => !string.IsNullOrEmpty(i.ToolTipText) && i.Visible);
+                foreach (var it in MenuItemsUnder(top))
+                {
+                    string tip = it.ToolTipText ?? "";
+                    if (tip.Length == 0 || Path.IsPathRooted(tip)) continue;
+                    described++;
+                    // the Commodore menus are the Commodore branch's (not in this change): their long descriptions are named here
+                    if (CommodoreLong.Any(c => (it.Text ?? "").Replace("&", "") == c.Name && tip.StartsWith(c.Starts, StringComparison.Ordinal))) { Console.WriteLine($"selftest: library filter: \"{it.Text}\" is a Commodore description left for its branch ({tip.Length} characters)"); continue; }
+                    Check(tip.Length <= 90 && !tip.Contains('\n'), $"\"{it.Text}\" has a description of at most 90 characters, no line breaks: {tip.Length} characters: {tip}");
+                    if (tipped == null && it.Enabled && it.Visible && it.OwnerItem == top) tipped = it;
+                }
                 if (tipped == null) top.HideDropDown();
-                else { MenuHints.TestHover(tipped, leave: false); Check(form.StatusText == MenuHints.HintOf(tipped), $"hovering \"{tipped.Text}\" shows its description in the status line: \"{form.StatusText}\""); MenuHints.TestHover(tipped, leave: true); Check(form.StatusText != MenuHints.HintOf(tipped), "leaving it puts the status line back"); top.HideDropDown(); break; }
             }
+            Check(described >= 40, $"the menus carry their descriptions: {described} found");
             Check(tipped != null, "a menu item with a description was found");
+            if (tipped != null)
+            {
+                var top = (ToolStripMenuItem)tipped.OwnerItem!;
+                top.ShowDropDown(); Pump(20);
+                var shownBefore = form.StatusFieldsVisible(); string textBefore = form.StatusText;
+                MenuHints.TestHover(tipped, leave: false);
+                bool inLine = MenuHints.ShownInLine(tipped) == true;
+                if (inLine)
+                {
+                    Check(form.StatusText == MenuHints.HintOf(tipped), $"hovering \"{tipped.Text}\" shows its description in the status line: \"{form.StatusText}\"");
+                    Check(form.StatusFieldsVisible().All(v => !v), "a description in the status line hides the other fields of the line");
+                }
+                else Check(form.StatusFieldsVisible().SequenceEqual(shownBefore), "a description beside the menu leaves the status line's fields alone");
+                MenuHints.TestHover(tipped, leave: true);
+                Check(form.StatusText == textBefore, "leaving it puts the status line back");
+                Check(form.StatusFieldsVisible().SequenceEqual(shownBefore), "leaving it shows the status line's fields again");
+                top.HideDropDown();
+            }
             l.Close(); Pump(100);
 
             // a folder per system: no folder buttons and no Category column (the system filter says it); a system with two folders

@@ -24,20 +24,19 @@ public sealed partial class MainForm
             parent.DropDownItems.Add(it);
         }
 
-        var machine = Sub("&Machine", "Auto = MSX2 for games in an MSX2 folder or named .mx2, MSX for the others (an MSX2 runs MSX games too).\nChanging it power-cycles a running game.");
+        var machine = Sub("&Machine", "Auto: MSX2 for MSX2 folders and .mx2 games, else MSX. Changing it power-cycles the game.");
         foreach (var (key, text) in new[] { ("auto", "&Auto (by the file)"), ("msx1", "&MSX"), ("msx2", "MSX&2") })
             Choice(machine, text, () => _settings.MsxMachine == key, () => _settings.MsxMachine = key);
 
-        var region = Sub("&Region", "The keyboard layout and character set: Japanese (JIS) or international.\nAuto = by the file name (Japan unless it names Europe or the USA). Changing it power-cycles a running game.");
+        var region = Sub("&Region", "Keyboard layout: Japanese (JIS) or international. Auto goes by the file name.");
         foreach (var (key, text) in new[] { ("auto", "&Auto (by the file name)"), ("japan", "&Japan"), ("europe", "&Europe"), ("usa", "&USA") })
             Choice(region, text, () => _settings.MsxRegion == key, () => _settings.MsxRegion = key);
 
-        var video = Sub("&Video", "Auto = 50 Hz for European machines, 60 Hz for the others. Changing it power-cycles a running game.");
+        var video = Sub("&Video", "Auto: 50 Hz for European machines, 60 Hz for others. Changing it power-cycles the game.");
         foreach (var (key, text) in new[] { ("auto", "&Auto (by the region)"), ("60", "&60 Hz"), ("50", "&50 Hz") })
             Choice(video, text, () => _settings.MsxVideo == key, () => _settings.MsxVideo = key);
 
-        var fw = Sub("&BIOS", "BeamRacer's own BIOS (no BASIC: cartridges, machine-code tapes and disk programs start), or your own original\n"
-            + "MSX ROMs (main ROM 32 KB, MSX2 SUB-ROM 16 KB, disk ROM 16 KB). Changing it power-cycles a running game.");
+        var fw = Sub("&BIOS", "BeamRacer's own BIOS (no BASIC), or your original MSX ROMs. Changing it power-cycles.");
         foreach (var (key, text) in new[] { ("auto", "&Automatic (the originals if set, else built-in)"), ("builtin", "&Built-in (BeamRacer's own)"), ("original", "&Original ROMs only"),
                                             ("library", "From &library (the ROMs found in the library folders)") })
             Choice(fw, text, () => _settings.MsxFirmware == key, () => _settings.MsxFirmware = key);
@@ -55,11 +54,11 @@ public sealed partial class MainForm
 
         var fm = new ToolStripMenuItem("&FM unit (MSX-MUSIC)", null, (_, _) => { _settings.MsxFm = !_settings.MsxFm; MsxSettingChanged(); })
         {
-            ToolTipText = "The YM2413 FM sound cartridge many later games play their music on. Changing it power-cycles a running game.",
+            ToolTipText = "YM2413 FM cartridge: many later games play their music on it. Changing it power-cycles.",
         };
         var mouse = new ToolStripMenuItem("M&ouse in port 1 (MSX2)", null, (_, _) => { _settings.MsxMouse = !_settings.MsxMouse; MsxSettingChanged(); })
         {
-            ToolTipText = "A mouse in joystick port 1 instead of a joystick, worked by the host mouse while the keyboard is captured.\nChanging it power-cycles a running game.",
+            ToolTipText = "A mouse in joystick port 1, driven by the host mouse while the keyboard is captured.",
         };
         menu.DropDownItems.Add(fm);
         menu.DropDownItems.Add(mouse);

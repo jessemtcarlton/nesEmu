@@ -9,7 +9,7 @@ namespace NesEmu;
 // stick and mouse that tilt MBC7 cartridges.
 public sealed partial class MainForm
 {
-    readonly ToolStripStatusLabel _cameraLabel = new("Camera in use") { Visible = false, ToolTipText = "A camera game is using the webcam. Pictures stay in the game's save memory; nothing is uploaded or saved elsewhere." };
+    readonly ToolStripStatusLabel _cameraLabel = new("Camera in use") { Visible = false, ToolTipText = "A camera game is using the webcam. Pictures stay in the game's save memory."};
     readonly System.Windows.Forms.Timer _cameraTimer = new() { Interval = 500 };
 
     GbSensorSettings Sensors => _settings.GameBoySensors;
@@ -32,8 +32,7 @@ public sealed partial class MainForm
 
         var camera = new ToolStripMenuItem("Ca&mera")
         {
-            ToolTipText = "What the Game Boy Camera sees. The webcam is only switched on while a camera game takes pictures.\n"
-                + "During netplay every player's game sees the test pattern; movies keep the pictures they were recorded with.",
+            ToolTipText = "What the Game Boy Camera sees; the webcam is on only while a camera game takes pictures.",
         };
         var useWebcam = new ToolStripMenuItem("&Webcam", null, (_, _) => SetCameraSource("camera"));
         var useImage = new ToolStripMenuItem("&Picture file…", null, (_, _) => PickCameraImage());
@@ -68,12 +67,12 @@ public sealed partial class MainForm
         };
         var tilt = new ToolStripMenuItem("&Tilt controls…", null, (_, _) => ShowTiltControls())
         {
-            ToolTipText = "Keys, a controller stick or the mouse tilt Kirby Tilt 'n' Tumble and other tilt cartridges.",
+            ToolTipText = "Keys, a stick or the mouse tilt Kirby Tilt 'n' Tumble and other tilt cartridges.",
         };
         var motion = new ToolStripMenuItem("Tilt with the controller's &motion sensor")
         {
             Checked = Sensors.TiltControllerMotion,
-            ToolTipText = "A PlayStation controller (DualSense, DualShock 4) driving player 1 tilts the cartridge as you tilt it.",
+            ToolTipText = "A PlayStation pad driving player 1 tilts the cartridge as you tilt it.",
         };
         motion.Click += (_, _) =>
         {

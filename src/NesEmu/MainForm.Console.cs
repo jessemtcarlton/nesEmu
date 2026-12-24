@@ -5,6 +5,14 @@ namespace NesEmu;
 
 public sealed partial class MainForm
 {
+    /// <summary>A revision's description cut at a comma to fit a menu description (the full list is in the manual).</summary>
+    static string FitTip(string text)
+    {
+        if (text.Length <= 90) return text;
+        int cut = text.LastIndexOf(", ", 80, StringComparison.Ordinal);
+        return (cut > 0 ? text[..cut] : text[..77]) + ", ...";
+    }
+
     /// <summary>
     /// Emulation &gt; Console: CPU and PPU revision (radio lists with what each one changes as the tooltip), the region used with
     /// Auto revisions, and "use the game's suggested revisions". A change re-inserts the game (power cycle on the new console).
@@ -18,9 +26,7 @@ public sealed partial class MainForm
 
         var menu = new ToolStripMenuItem("&Console revision")
         {
-            ToolTipText = "Which chips the emulated console has. Auto = the default console (2A03G / 2C02G, or 2A07 / 2C07 timing for PAL games).\n"
-                + "Choosing a chip that only exists in one region (2A07 / 2C07 = PAL, UA6527P / UA6538 = Dendy, others NTSC) also sets the timing.\n"
-                + "Changing it power-cycles the game.",
+            ToolTipText = "Auto: the usual chips for the region. Changing it power-cycles the game.",
         };
         var info = new ToolStripMenuItem("") { Enabled = false };
         menu.DropDownItems.Add(info);
@@ -40,7 +46,7 @@ public sealed partial class MainForm
             var it = new ToolStripMenuItem(ConsoleRevisions.Name(rev), null, (_, _) =>
             {
                 Host.CpuRevisionSetting = rev; _settings.CpuRevision = ConsoleRevisions.Key(rev); Changed();
-            }) { ToolTipText = ConsoleRevisions.Describe(rev) };
+            }) { ToolTipText = FitTip(ConsoleRevisions.Describe(rev)) };
             cpuItems.Add((rev, it));
             cpu.DropDownItems.Add(it);
             if (rev == CpuRevision.Auto || rev == CpuRevision.Rp2A03H) cpu.DropDownItems.Add(new ToolStripSeparator());
@@ -55,7 +61,7 @@ public sealed partial class MainForm
             var it = new ToolStripMenuItem(ConsoleRevisions.Name(rev), null, (_, _) =>
             {
                 Host.PpuRevisionSetting = rev; _settings.PpuRevision = ConsoleRevisions.Key(rev); Changed();
-            }) { ToolTipText = ConsoleRevisions.Describe(rev) };
+            }) { ToolTipText = FitTip(ConsoleRevisions.Describe(rev)) };
             ppuItems.Add((rev, it));
             ppu.DropDownItems.Add(it);
             if (rev is PpuRevision.Auto or PpuRevision.Rp2C02H or PpuRevision.Rc2C05_99) ppu.DropDownItems.Add(new ToolStripSeparator());
@@ -79,7 +85,7 @@ public sealed partial class MainForm
         var suggested = new ToolStripMenuItem("Use the game's &suggested revisions")
         {
             CheckOnClick = true, Checked = _settings.UseSuggestedRevisions,
-            ToolTipText = "With CPU and PPU on Auto: Vs. System games get the RGB PPU their header names (2C05 games check its ID), Dendy-only games the Dendy chips.",
+            ToolTipText = "With CPU and PPU on Auto: Vs. System and Dendy-only games get the chips they need.",
         };
         suggested.Click += (_, _) => { Host.UseSuggestedRevisions = _settings.UseSuggestedRevisions = suggested.Checked; Changed(); };
         menu.DropDownItems.Add(suggested);
