@@ -28,6 +28,7 @@
   ],
   "compat": ["gba"],
   "improvements": [
+    { "title": "GSF music rips in the music player", "detail": "GSF and miniGSF rips (PSF container, _lib libraries in the file's folder) play on this core, multiboot programs too (src/MusicCore/GsfEngine.cs; manual: music-player.md)." },
     { "title": "No BIOS file needed, instant boot", "detail": "The built-in BIOS starts the game directly (Gba.Bios.cs Boot)." },
     { "title": "Automatic save type", "detail": "From the ID string, the first access or a .sav file's size (GbaSave.cs)." },
     { "title": "Clock that replays", "detail": "The RTC starts from the host clock and is kept in states, so netplay and replays see the same time (GbaGpio.cs)." },

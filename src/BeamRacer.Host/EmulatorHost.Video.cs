@@ -43,7 +43,7 @@ public sealed partial class EmulatorHost
         {
             if (!_core.IsLoaded) throw new InvalidOperationException("No game loaded");
             if (_video != null) throw new InvalidOperationException("A recording is already running");
-            if (Nsf != null) throw new InvalidOperationException("The NSF player has no picture to record");
+            if (MusicMode) throw new InvalidOperationException("The music player has no picture to record");
             fps = VideoTiming.ExactFrameRate(_core);
             rate = _core.SampleRate;
             channels = _core.AudioChannels; // the console's own sound: stereo for the Game Boy, Super NES and GBA, whatever the Mono setting
@@ -153,7 +153,7 @@ public sealed partial class EmulatorHost
         lock (EmuLock)
         {
             if (!_core.IsLoaded) throw new InvalidOperationException("No game loaded");
-            if (Nsf != null) throw new InvalidOperationException("Movies of the NSF player cannot be rendered");
+            if (MusicMode) throw new InvalidOperationException("Movies of the music player cannot be rendered");
             rom = RomPath; patch = PatchPath; running = _core.System; model = Gb.RequestedModel; image = _gameImage; gbaBios = _gbaBios; pmBios = _pmBios;
             spriteLimit = Nes.Ppu.RemoveSpriteLimit; oam = Nes.Ppu.EmulateOamCorruption; snesPal = Snes.IsPal;
             smsPal = Sms.Pal; smsJapan = Sms.Japanese; smsFm = Sms.FmUnit;

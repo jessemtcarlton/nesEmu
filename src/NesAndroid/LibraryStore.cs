@@ -45,7 +45,8 @@ public static class LibraryStore
     public const int MaxRecent = 50;
     const string FileName = "library.json"; // historical name used in the backup rules; the content is plain text lines
     static readonly object Gate = new();
-    static readonly string[] RomExt = { ".nes", ".zip", ".fds", ".unf", ".unif", ".nsf", ".nsfe", ".gb", ".gbc", ".sfc", ".smc", ".swc", ".fig", ".st", ".bs", ".gba", ".agb", ".sms", ".mk3", ".gg", ".sg", ".sc", ".md", ".gen", ".smd", ".bin", ".32x", ".vb", ".vboy", ".min", ".pce", ".sgx" };
+    static readonly string[] RomExt = { ".nes", ".zip", ".fds", ".unf", ".unif", ".nsf", ".nsfe", ".gb", ".gbc", ".sfc", ".smc", ".swc", ".fig", ".st", ".bs", ".gba", ".agb", ".sms", ".mk3", ".gg", ".sg", ".sc", ".md", ".gen", ".smd", ".bin", ".32x", ".vb", ".vboy", ".min", ".pce", ".sgx",
+        ".gbs", ".vgm", ".vgz", ".spc", ".sid", ".hes", ".kss", ".sap", ".gsf", ".minigsf" }; // music rips: the music player
     static readonly string[] ImgExt = { ".png", ".jpg", ".jpeg" };
 
     public static bool IsRom(string name) => RomExt.Contains(System.IO.Path.GetExtension(name).ToLowerInvariant());
@@ -504,6 +505,7 @@ public static class LibraryStore
         foreach (var e in res.Index.Entries)
         {
             if (ct.IsCancellationRequested) return null;
+            if (!NesCore.Library.RomIndex.OpensOnAndroid(e)) continue; // a music playlist: the desktop app only
             int slash = e.File.LastIndexOf('/');
             var dir = Dir(slash < 0 ? "" : e.File[..slash]);
             string name = e.File[(slash + 1)..];

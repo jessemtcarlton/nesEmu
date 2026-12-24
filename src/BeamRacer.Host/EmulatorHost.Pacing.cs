@@ -108,17 +108,17 @@ public sealed partial class EmulatorHost
     /// <summary>The PAL-at-60-Hz choice in effect: the session's in netplay (the host's), else <see cref="Pal60"/>.</summary>
     bool Pal60Option => HostRate.Pal60Option(Pal60, Netplay);
     /// <summary>The option changes the running game's pacing now (a 50 Hz console, not the NSF player; in netplay the host's choice).</summary>
-    public bool Pal60Active => _core.IsLoaded && HostRate.Pal60Applies(Pal60Option, _core.FrameRate, Nsf != null);
+    public bool Pal60Active => _core.IsLoaded && HostRate.Pal60Applies(Pal60Option, _core.FrameRate, MusicMode);
     /// <summary>The paced rate for the FPS / status lines: "netplay 150%" (the session speed), "PAL at 60 Hz", or empty.</summary>
     public string RateText => Netplay is { } np ? np.SpeedText : Pal60Active ? "PAL at 60 Hz" : "";
     /// <summary>The console's own frame rate (emulated time).</summary>
     double ConsoleFps => _core.FrameRate;
     /// <summary>Frames per second at 100% speed in real time: the console's rate, or the NTSC rate for a 50 Hz game paced at 60 Hz.</summary>
-    double GameFps => HostRate.PacedFps(Pal60Option, _core.FrameRate, Nsf != null);
+    double GameFps => HostRate.PacedFps(Pal60Option, _core.FrameRate, MusicMode);
     /// <summary>Paced frame rate at 100% (pacing test / status).</summary>
     public double PacedFps => GameFps;
     /// <summary>Time-stretch tempo of the APU's samples at a speed percent (speed / 100, x1.2018 for a 50 Hz game paced at 60 Hz).</summary>
-    double AudioTempo(int speed) => HostRate.AudioTempo(speed, Pal60Option, _core.FrameRate, Nsf != null);
+    double AudioTempo(int speed) => HostRate.AudioTempo(speed, Pal60Option, _core.FrameRate, MusicMode);
 
     /// <summary>Top of each loop iteration: lock to vblank or not for the coming frame.</summary>
     void ChoosePacing(int speed, bool ff, bool netplay, bool step, long now)
@@ -128,7 +128,7 @@ public sealed partial class EmulatorHost
         UpdateAutoVrr(p, now);
         // netplay: the session speed (e.g. 200% on a 120 Hz display) may lock too, when it is a whole-number fit
         bool eligible = p is { Active: true, CanWaitVBlank: true } && EffectiveSync == SyncMode.Display && (speed == 100 || netplay) && !ff && !step
-                        && !IsRewinding && FrameSkip <= 0 && now >= _vsyncBadUntil && Nsf == null;
+                        && !IsRewinding && FrameSkip <= 0 && now >= _vsyncBadUntil && !MusicMode;
         if (p != null && p.RefreshHz > 0) _pacer.Vsync.Nominal = p.RefreshHz;
         _lockFps = GameFps * (netplay ? speed / 100.0 : 1);
         _pacer.Update(eligible, _lockFps);

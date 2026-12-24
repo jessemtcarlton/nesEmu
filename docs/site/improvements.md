@@ -21,6 +21,7 @@ More in [What the app does](app.md).
 
 ## NES / Famicom
 
+- **NSF tracks in playlists.** The NSF player's Add to playlist... writes the track to an extended .m3u playlist; the music player plays NSF tracks mixed with the other systems' rips, and NES APU logs in VGM files (src/NesCore/Music/NsfEngine.cs, src/NesCore/Music; manual: music-player.md).
 - **Sprite limit removal.** Up to 64 sprites a line are drawn while the overflow flag still behaves as with 8 (Ppu.RemoveSpriteLimit).
 - **Reduce slowdown.** Adaptive or fixed extra CPU time once a frame, with the PPU, APU and mapper held, so music, frame rate and raster effects are unchanged (Nes.Slowdown.cs).
 - **Run 50 Hz games at 60 Hz.** PAL and Dendy games at the NTSC frame rate with pitch-kept music (Pacing/HostRate.cs).
@@ -32,6 +33,7 @@ More in [What the app does](app.md).
 
 ## Game Boy / Game Boy Color
 
+- **GBS music rips in the music player.** Game Boy and Game Boy Color music rips (.gbs) play on this core with a small driver: timer or frame rate, double speed; also Game Boy logs in VGM files (src/MusicCore/GbsEngine.cs, VgmEngine.cs; manual: music-player.md).
 - **No boot ROM needed.** Direct start or BeamRacer's own intro; no logo check or checksum lock-up (GameBoy.Boot.cs, GbBootRoms.cs).
 - **Model choice.** Auto / Game Boy / Game Boy Color: monochrome games on the Color, dual-mode games on the original.
 - **Palettes for the original Game Boy.** Greyscale by default, or classic green.
@@ -45,6 +47,7 @@ More in [What the app does](app.md).
 
 ## Super NES / Super Famicom
 
+- **SPC music rips in the music player.** SPC snapshots (.spc, ID666 tags, length and fade) play on this core's SPC700 and S-DSP (src/MusicCore/SpcEngine.cs; manual: music-player.md).
 - **No firmware files.** Sound boot program, DSP-1, DSP-2 and ST010 programs replaced; Cx4 data ROM rebuilt.
 - **Region override.** Run any game as NTSC or PAL (Snes.RegionOverride).
 - **Deterministic DSP-1 trigonometry.** The sine table is built with + - * / only, so it is identical on every machine for netplay and replays (SnesDsp1.cs).
@@ -54,6 +57,7 @@ More in [What the app does](app.md).
 
 ## Game Boy Advance
 
+- **GSF music rips in the music player.** GSF and miniGSF rips (PSF container, _lib libraries in the file's folder) play on this core, multiboot programs too (src/MusicCore/GsfEngine.cs; manual: music-player.md).
 - **No BIOS file needed, instant boot.** The built-in BIOS starts the game directly (Gba.Bios.cs Boot).
 - **Automatic save type.** From the ID string, the first access or a .sav file's size (GbaSave.cs).
 - **Clock that replays.** The RTC starts from the host clock and is kept in states, so netplay and replays see the same time (GbaGpio.cs).
@@ -64,6 +68,7 @@ More in [What the app does](app.md).
 
 ## SG-1000 / Master System / Game Gear
 
+- **VGM logs and KSS rips in the music player.** VGM / VGZ logs of the SN76489 (with Game Gear stereo) and YM2413, and Sega KSS rips, play on this core's chips (src/MusicCore/VgmEngine.cs, KssEngine.cs; manual: music-player.md).
 - **Direct boot.** No BIOS, logo or header check (Sms.Reset).
 - **Region, PAL and FM overrides.** Any game on a Japanese or export, NTSC or PAL console; the FM unit for every Japanese Master System game, on by default, without the add-on.
 - **Saves that just work.** Battery RAM for any Sega or Codemasters game is written only once the game uses it; 8 KB saves from other emulators are accepted; EEPROM baseball games are recognised by their driver code, so patched and translated copies keep saving.
@@ -75,6 +80,7 @@ More in [What the app does](app.md).
 
 ## Mega Drive / Genesis / 32X / Sega CD
 
+- **VGM logs in the music player.** VGM / VGZ logs of the YM2612 (with its DAC and the DAC streams) and the SN76489 play on this core's chips, with GD3 tags (src/MusicCore/VgmEngine.cs; manual: music-player.md).
 - **No TMSS screen.** Games boot straight in (Md.Version in Md.Io.cs).
 - **Region-free.** Auto region from the header, plus a forced-region setting (MdRegion.cs).
 - **32X without Sega's ROMs.** The built-in boot ROMs do no security check.
@@ -87,6 +93,7 @@ More in [What the app does](app.md).
 
 ## PC Engine / TurboGrafx-16
 
+- **HES music rips in the music player.** HES rips (.hes) play on this core's HuC6280 and PSG, with the timer and the VDC's vertical-blank interrupt; also HuC6280 logs in VGM files (src/MusicCore/HesEngine.cs; manual: music-player.md).
 - **Region switch.** Any game runs as a PC Engine or a TurboGrafx-16 (Auto by the file name's region tag), so region-locked HuCards start (Pce.TurboGrafxOverride).
 - **Odd images load.** Copier headers and bit-reversed TurboGrafx-16 dumps are fixed on load (PceCartridge.cs).
 - **Five-player netplay.** The multitap's five pads travel over netplay and in movies (protocol 20).
@@ -96,6 +103,7 @@ More in [What the app does](app.md).
 
 ## Commodore 64
 
+- **SID tunes in the music player.** PSID and RSID tunes (.sid) play on this core's 6510 and SID in a small C64 of the player's own: subtunes, 6581 / 8580, PAL / NTSC, up to three SIDs (src/MusicCore/SidEngine.cs; manual: music-player.md).
 - **Runs without Commodore's ROMs.** The built-in KERNAL and BASIC load and run cartridges, programs, tapes and disks.
 - **Disks are never written.** Writes go to a per-game overlay with the saves; Revert throws it away.
 - **Paste text.** The clipboard is typed on the emulated keyboard at a rate the firmware reads.
@@ -110,6 +118,7 @@ More in [What the app does](app.md).
 
 ## MSX / MSX2
 
+- **KSS music rips in the music player.** KSS rips (.kss) play on the Z80 with the AY-3-8910, SCC and FM-PAC (MSX-AUDIO not played); also AY-3-8910 and SCC logs in VGM files (src/MusicCore/KssEngine.cs; manual: music-player.md).
 - **Runs without MSX ROMs.** The built-in BIOS starts cartridges, machine-code tapes and disk programs; the MSX2's SUB-ROM is built in too.
 - **Mapper detection learns from the game.** When the program's stores do not settle the MegaROM board, its first telling bank write does, and the state keeps the answer.
 - **Disks are never written.** Writes go to a per-game overlay with the saves.
@@ -119,6 +128,7 @@ More in [What the app does](app.md).
 
 ## Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx
 
+- **SAP music rips in the music player.** SAP rips (.sap, types B and C, mono and stereo) play on the 6502 and this core's POKEY; also POKEY logs in VGM files (src/MusicCore/SapEngine.cs; manual: music-player.md).
 - **Optional overclock (400/800/XL/XE).** Off by default: "Overclock CPU" gives the 6502 +25/50/100% of a frame held at the start of line 248, before the VBI, with ANTIC DMA and WSYNC suspended; ends at a WSYNC write or a pending NMI; not in the first 3 s, refused in hardcore, carried by netplay and movies (AnticMachine.RunHeldTime, Atari8.Enhance.cs). No sprite-limit option: the player-missile graphics have no per-line limit.
 - **No BIOS needed.** The 7800 and the Lynx start without their boot ROMs, with no cartridge signature check and no encryption: homebrew and hacks that were never signed run.
 - **5200 without its BIOS.** The 5200 starts cartridges at once with BeamRacer's firmware (no title screen wait); the original is optional.

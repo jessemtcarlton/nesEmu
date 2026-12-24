@@ -356,7 +356,18 @@ public partial class LibraryActivity : Activity
 
     /// <summary>The console a library entry is for: its library entry's (indexed and scanned folders read it from the file, zips
     /// included), else by its file name (a recent zip opened from outside the folders counts as NES).</summary>
-    static ConsoleSystem SystemOf(LibEntry e) => e.Rom?.System ?? e.RanAs ?? RomFiles.SystemOfName(e.Name) ?? ConsoleSystem.Nes;
+    static ConsoleSystem SystemOf(LibEntry e) => e.Rom?.System ?? e.RanAs ?? RomFiles.SystemOfName(e.Name) ?? NesCore.Music.MusicFormats.SystemOfName(e.Name) ?? ConsoleSystem.Nes;
+
+    /// <summary>A music rip: listed under its console and under "Music" too.</summary>
+    static bool IsMusic(LibEntry e) => e.Rom?.IsMusic ?? NesCore.Music.MusicFormats.IsMusicName(e.Name);
+
+    /// <summary>The systems an entry counts under (its own, and "Music" for a music rip).</summary>
+    static IEnumerable<ConsoleSystem> SystemsOf(LibEntry e)
+    {
+        var s = SystemOf(e);
+        yield return s;
+        if (s != ConsoleSystem.Music && IsMusic(e)) yield return ConsoleSystem.Music;
+    }
 
     /// <summary>The system chips: only when the library has games of more than one system (or a filter is set).</summary>
     void BuildSystemChips()
@@ -367,7 +378,7 @@ public partial class LibraryActivity : Activity
         var tiles = SystemTiles();
         if (tiles.Count < 2 && _system == null) { _systems.Visibility = ViewStates.Gone; return; }
         _systems.Visibility = ViewStates.Visible;
-        foreach (var c in LibrarySystems.Chips(tiles, _system))
+        foreach (var c in LibrarySystems.Chips(tiles, _system, GameCount()))
         {
             var sys = c.System; // null: All systems
             _systemRow.AddView(Chip(c.System == null ? "All systems " + c.Games : c.Name + " " + c.Games, _system == sys, () => { _system = sys; BuildChips(); Rebuild(); }));
@@ -381,7 +392,7 @@ public partial class LibraryActivity : Activity
         if (_indexed.Count == 0) { _chips.Visibility = ViewStates.Gone; return; }
         _chips.Visibility = ViewStates.Visible;
         // folder chips only where they say more than the system chips (a one-folder-per-system tree would list every system twice)
-        var games = _indexed.Values.SelectMany(f => f.Games).Select(g => (g.Rom!.System, g.Rom.Category)).ToList();
+        var games = _indexed.Values.SelectMany(f => f.Games).Select(g => g.Rom!); // the folder rule: LibrarySystems.FolderViews
         var folders = LibrarySystems.FolderViews(games, RomIndex.KnownCategories, _system);
         if (_category.Length > 0 && !folders.Any(f => f.Category == _category)) _category = "";
         _catScroll.Visibility = folders.Count > 0 ? ViewStates.Visible : ViewStates.Gone;
@@ -447,7 +458,7 @@ public partial class LibraryActivity : Activity
         var words = RomIndex.SearchWords(_search.Text ?? "");
         BuildSystemChips();
         UpdateFirmwareView();
-        bool Match(LibEntry e) => !IsFirmware(e) && (_system == null || SystemOf(e) == _system) &&
+        bool Match(LibEntry e) => !IsFirmware(e) && (_system == null || SystemsOf(e).Contains(_system.Value)) &&
             (e.Patch != null ? MatchPatched(e, words) : words.Length == 0 || (e.Rom != null ? RomIndex.Matches(e.Rom, words) : RomIndex.MatchesText(e.Name, words)));
 
         // patched games: built against the base ROMs found in the folders

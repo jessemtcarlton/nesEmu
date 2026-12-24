@@ -32,6 +32,7 @@ The system is chosen from the file name, and for a zip from the names of its ent
 | NES / Famicom | `.nes`, `.unf`, `.unif` | iNES, NES 2.0 and UNIF images |
 | Famicom Disk System | `.fds`, `.qd` | `.fds` with or without the 16-byte header, any number of sides; `.qd` disk images |
 | NES music | `.nsf`, `.nsfe` | opens the [NSF player](nsf-player.md) instead of a game |
+| Music rips of other systems, playlists | `.gbs`, `.vgm`, `.vgz`, `.spc`, `.sid`, `.hes`, `.kss`, `.sap`, `.gsf`, `.minigsf`, `.m3u` | open the [music player](music-player.md); an `.m3u` opens there when its lines name music files (a list of disc images opens its discs) |
 | Game Boy | `.gb` | also Super Game Boy enhanced games (they run as Game Boy games) |
 | Game Boy Color | `.gbc` | |
 | Super NES / Super Famicom | `.sfc`, `.smc`, `.swc`, `.fig` | a 512-byte copier header is removed automatically |

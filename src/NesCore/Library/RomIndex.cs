@@ -37,6 +37,9 @@ public sealed class RomEntry
     public string Game = "";
     /// <summary>The console the file is for (by its extension; a zip by the file inside when headers are read, else NES).</summary>
     public Systems.ConsoleSystem System = Systems.ConsoleSystem.Nes;
+    /// <summary>A music file (a rip, listed under its console) or a music playlist (listed under <see cref="Systems.ConsoleSystem.Music"/>):
+    /// the "Music" filter shows them all (<see cref="RomIndex.ShowsUnder"/>).</summary>
+    public bool IsMusic;
     /// <summary>"NES", "Game Boy", "Game Boy Color".</summary>
     public string SystemLabel => Systems.ConsoleSystems.Name(System);
 
@@ -122,7 +125,8 @@ public sealed class LibraryState
 public sealed class RomIndex
 {
     public const string IndexFileName = "index.csv";
-    public static readonly string[] RomExtensions = { ".nes", ".unf", ".unif", ".fds", ".zip", ".nsf", ".nsfe", ".gb", ".gbc", ".sfc", ".smc", ".swc", ".fig", ".st", ".bs", ".gba", ".agb", ".sms", ".mk3", ".gg", ".sg", ".sc", ".md", ".gen", ".smd", ".bin", ".32x", ".vb", ".vboy", ".min", ".pce", ".sgx", ".cue", ".iso", ".rom", ".mx1", ".mx2", ".cas", ".dsk", ".chd" };
+    public static readonly string[] RomExtensions = { ".nes", ".unf", ".unif", ".fds", ".zip", ".nsf", ".nsfe", ".gb", ".gbc", ".sfc", ".smc", ".swc", ".fig", ".st", ".bs", ".gba", ".agb", ".sms", ".mk3", ".gg", ".sg", ".sc", ".md", ".gen", ".smd", ".bin", ".32x", ".vb", ".vboy", ".min", ".pce", ".sgx", ".cue", ".iso", ".rom", ".mx1", ".mx2", ".cas", ".dsk", ".chd",
+        ".gbs", ".vgm", ".vgz", ".spc", ".sid", ".hes", ".kss", ".sap", ".gsf", ".minigsf", ".m3u" };
     /// <summary>Known categories in display order (others found in a folder are appended).</summary>
     public static readonly string[] KnownCategories = { "Games", "_Translations", "_Homebrew", "_Asia Unlicensed", "_Arcade", "_Prototypes" };
 
@@ -317,7 +321,7 @@ public sealed class RomIndex
         {
             var f = files[i];
             if (cache == null)
-                Done(i, IsUnknownBin(top + f.rel) ? null
+                Done(i, IsUnknownBin(top + f.rel) || (IsM3u(f.rel) && !Music.MusicPlaylist.IsMusicPlaylist(f.full)) ? null
                     : Make(f, Systems.RomFiles.SystemOfName(f.rel) == null && Systems.RomFiles.InGameAndWatchFolder(top + f.rel) ? new(Systems.ConsoleSystem.GameAndWatch, -1) : null));
             else if (cache.TryGet(f.rel, f.size, f.mod, out var hit))
             {
@@ -475,13 +479,16 @@ public sealed class RomIndex
         : probe.System is { } s && Systems.RomFiles.IsMsx(s) ? new(Systems.RomFiles.RefineMsx(relPath), -1) // an MSX1 file in the MSX2 folder
         : probe;
 
+    static bool IsM3u(string name) => name.EndsWith(".m3u", StringComparison.OrdinalIgnoreCase);
+
     /// <summary>A .bin whose name alone says nothing (outside the Game &amp; Watch folder): not listed by a name-only scan.</summary>
     static bool IsUnknownBin(string relPath) =>
         relPath.EndsWith(".bin", StringComparison.OrdinalIgnoreCase) && !Systems.RomFiles.InGameAndWatchFolder(relPath);
 
     /// <summary>The system a file's name and folders say (NES when nothing does).</summary>
     static Systems.ConsoleSystem NameSystem(string relPath) =>
-        Systems.RomFiles.SystemOfName(relPath) ?? (Systems.RomFiles.InGameAndWatchFolder(relPath) ? Systems.ConsoleSystem.GameAndWatch : Systems.ConsoleSystem.Nes);
+        Systems.RomFiles.SystemOfName(relPath) ?? Music.MusicFormats.SystemOfName(relPath)
+        ?? (relPath.EndsWith(".m3u", StringComparison.OrdinalIgnoreCase) ? Systems.ConsoleSystem.Music : (Systems.ConsoleSystem?)null) ?? (Systems.RomFiles.InGameAndWatchFolder(relPath) ? Systems.ConsoleSystem.GameAndWatch : Systems.ConsoleSystem.Nes);
 
     /// <summary>
     /// The entry of a scanned file at <paramref name="relPath"/> ('/' separated, relative to the scanned folder): category from the
@@ -499,6 +506,7 @@ public sealed class RomIndex
         e.Verified = name.Contains("[!]", StringComparison.Ordinal);
         e.System = probe?.System ?? NameSystem(relPath);
         if (probe is { } p && p.System == Systems.ConsoleSystem.Nes) e.Mapper = p.Mapper;
+        e.IsMusic = Music.MusicFormats.IsMusicName(name) || e.System == Systems.ConsoleSystem.Music;
         return e;
     }
 
@@ -775,6 +783,30 @@ public sealed class RomIndex
     }
 
     // ------------------------------------------------------------------ query
+    /// <summary>Whether a library entry opens on Android. A music playlist (a .m3u of music) names files beside it: the desktop app reads them,
+    /// Android's documents have no such siblings, so Android does not list it.</summary>
+    public static bool OpensOnAndroid(RomEntry e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        return !(e.System == Systems.ConsoleSystem.Music && e.File.EndsWith(".m3u", StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>True when the entry is listed under <paramref name="system"/>: its own console, and every music file and playlist
+    /// under <see cref="Systems.ConsoleSystem.Music"/> (the "Music" filter).</summary>
+    public static bool ShowsUnder(RomEntry e, Systems.ConsoleSystem system)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        return e.System == system || (system == Systems.ConsoleSystem.Music && e.IsMusic);
+    }
+
+    /// <summary>The systems an entry counts under in the system tiles: its own, and "Music" for a music file.</summary>
+    public static IEnumerable<Systems.ConsoleSystem> TileSystems(RomEntry e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        yield return e.System;
+        if (e.IsMusic && e.System != Systems.ConsoleSystem.Music) yield return Systems.ConsoleSystem.Music;
+    }
+
     /// <summary>Filters and sorts the entries. <paramref name="state"/> supplies favourites / play history (may be null);
     /// <paramref name="extra"/> entries (e.g. <see cref="PatchedGame.Entries"/>) are filtered and sorted along with the index's own.</summary>
     public List<RomEntry> Query(LibraryQuery q, LibraryState? state = null, IReadOnlyCollection<RomEntry>? extra = null)
@@ -786,7 +818,7 @@ public sealed class RomIndex
             if (q.Category != null && !string.Equals(e.Category, q.Category, StringComparison.OrdinalIgnoreCase)) continue;
             if (q.Regions != RegionGroup.None && (e.Regions & q.Regions) == 0) continue;
             if (q.Mapper is int m && e.Mapper != m) continue;
-            if (q.System is { } sys && e.System != sys) continue;
+            if (q.System is { } sys && !ShowsUnder(e, sys)) continue;
             if (q.FavouritesOnly && (state == null || !state.IsFavourite(e))) continue;
             if (q.PlayedOnly && (state == null || state.LastPlayed(e) == 0)) continue;
             if (words.Length > 0 && !Matches(e, words)) continue;

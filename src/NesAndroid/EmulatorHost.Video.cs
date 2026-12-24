@@ -37,7 +37,7 @@ public sealed partial class EmulatorHost
         {
             if (!_core.IsLoaded) throw new InvalidOperationException("No game loaded");
             if (_video != null) throw new InvalidOperationException("A recording is already running");
-            if (Nsf != null) throw new InvalidOperationException("The NSF player has no picture to record");
+            if (MusicMode) throw new InvalidOperationException("The music player has no picture to record");
             fps = VideoTiming.ExactFrameRate(_core);
             rate = _core.SampleRate;
             channels = _core.AudioChannels; // the console's own sound: stereo for the Game Boy, Super NES and GBA, whatever the Mono setting
