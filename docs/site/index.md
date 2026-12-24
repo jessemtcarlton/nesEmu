@@ -26,8 +26,8 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 6 partial, 1 in progress, 2 queued |
 | Core and CPU projects | 18 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 240,595 in 1,281 files |
-| Test commands | 138 `NesTest` commands (`tools/NesTest/Program.cs`) |
+| Source lines (non-blank C# and assembly) | 241,566 in 1,295 files |
+| Test commands | 139 `NesTest` commands (`tools/NesTest/Program.cs`) |
 | Games checked by sweeps | 8,382 titles in 26 sets, 7,567 ok (90.3%) |
 
 ## Platforms
@@ -37,7 +37,7 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 | Platform | Status | Coverage | vs reference cores | Firmware | Code lines | Known issues | Pages |
 |---|---|---|---|---|---|---|---|
 | [NES / Famicom](#nes--famicom) | done | NES / Famicom (No-Intro, headered): 1262 of 1392 ok, 123 flagged, 2026-12-19 | 20 match, 0 close of 20 | None for cartridges; FDS built-in, original optional | 13,307 | 10 | [core](cores/nes.md), [compat](compat/nes.md) |
-| [Game Boy / Game Boy Color](#game-boy--game-boy-color) | done | Game Boy (No-Intro): 1047 of 1051 ok, 1 flagged, 2026-12-19<br>Game Boy Color (No-Intro): 916 of 928 ok, 4 flagged, 2026-12-19 | gb: 14 match, 5 close of 20; gbc: 0 match, 6 close of 20 | Built-in; original optional | 4,478 | 10 | [core](cores/gb.md), [compat](compat/gb.md) |
+| [Game Boy / Game Boy Color](#game-boy--game-boy-color) | done | Game Boy (No-Intro): 1047 of 1051 ok, 1 flagged, 2026-12-19<br>Game Boy Color (No-Intro): 916 of 928 ok, 4 flagged, 2026-12-19 | gb: 14 match, 5 close of 20; gbc: 0 match, 6 close of 20 | Built-in; original optional | 4,742 | 10 | [core](cores/gb.md), [compat](compat/gb.md) |
 | [Super NES / Super Famicom](#super-nes--super-famicom) | done | Super NES / Super Famicom (No-Intro): 263 of 300 ok, 25 flagged (sample 300 titles spread evenly over the set), 2026-12-19<br>Satellaview (branch nintendo-odd, not merged): 177 of 212 ok, 5 flagged, 2026-12-20 | 7 match, 10 close of 20 | Built-in; none needed | 5,827 | 13 | [core](cores/snes.md), [compat](compat/snes.md) |
 | [Game Boy Advance](#game-boy-advance) | done | not yet swept | 0 match, 17 close of 20 | Built-in; original optional | 4,747 | 12 | [core](cores/gba.md), [compat](compat/gba.md) |
 | [SG-1000 / Master System / Game Gear](#sg-1000--master-system--game-gear) | done | SG-1000 (No-Intro): 73 of 73 ok, 2026-12-20<br>Master System / Mark III (No-Intro): 347 of 348 ok, 2026-12-20<br>Game Gear (No-Intro): 353 of 354 ok, 2026-12-20 | sg1000: 3 match, 17 close of 20; sms: 18 match, 2 close of 20; gg: 20 match, 0 close of 20 | None needed | 3,032 | 10 | [core](cores/sega8.md), [compat](compat/sega8.md) |
@@ -90,6 +90,7 @@ Nintendo. Status: **done**. One SM83 core with a dot-based PPU (pixel FIFO), ste
 | Cartridges: ROM only, MBC1 (+multicart), MBC2, MBC3 + clock (+MBC30), MBC5 + rumble, HuC1 | done |  |
 | Game Boy Camera, MBC7 tilt | done | webcam / picture file / test pattern; tilt from keys, stick, mouse, phone or PlayStation pad motion |
 | HuC3, TAMA5, MBC6, MMM01 cartridges | not supported | the game stops with a message naming the cartridge type |
+| Debug views: sprites, both VRAM tile banks, background and window maps, palettes, sound channels with a debug mute | partial | the core interfaces (NesCore.Inspect) are done and tested; the viewer windows and the per-layer hide are not built yet |
 | Super Game Boy (borders, palettes, packets) | not supported |  |
 | DMG0, Pocket (MGB), CGB0, GBA-mode (AGB) models | not supported |  |
 | Link cable, printer, infrared partner | not supported |  |
@@ -352,6 +353,7 @@ As stated in the repository (the source column says where); `docsite` does not r
 | NES / Famicom | Mapper unit checks | `NesTest mappertest` | 1312 passed | docs/cleanroom/BASELINE.md |
 | NES / Famicom | Differential run against MesenCE 2.2.1 (3000 frames) | `NesTest diff` | 519 of 642 games identical | docs/accuracy/mesen-diff.md |
 | NES / Famicom | Regression baselines | `NesTest baseline check tools/NesTest/baselines/nes-set.json (testroms.json, library.json)` | 1392 + 290 + 300 entries | tools/NesTest/baselines |
+| Game Boy / Game Boy Color | inspecttest: viewer interfaces (reads leave state and picture unchanged, fixed DMG and Color scenes exact, acid2 sprites decode, sound mute, zero allocation without viewers) | `NesTest inspecttest` | inspecttest: all checks passed | tools/NesTest/InspectTest.cs, run on branch debug-viewers |
 | Game Boy / Game Boy Color | gbtest: blargg, Mooneye (acceptance, emulator-only, misc), dmg/cgb-acid2, Mealybug DMG and CGB C, states, MBCs, sensors | `NesTest gbtest` | 55 failures (not itemised in the repo) | commit 3ec274f message |
 | Game Boy / Game Boy Color | Built-in boot programs against 8 header cases | `NesTest gbboot` | match apart from documented differences | commit 3ec274f message |
 | Game Boy / Game Boy Color | Regression baselines (RAM + picture hashes at frames 600/1800/3000) | `NesTest baseline check tools/NesTest/baselines/gb-library.json (and gbc-library.json)` | 1051 GB + 928 GBC entries | tools/NesTest/baselines |
@@ -418,7 +420,7 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/BeamRacer.Sdk` | 42 | 788 |
 | `src/CommodoreCore` | 45 | 8,977 |
 | `src/FmTownsCore` | 16 | 3,421 |
-| `src/GbCore` | 34 | 4,478 |
+| `src/GbCore` | 37 | 4,742 |
 | `src/GbaCore` | 21 | 4,747 |
 | `src/GwCore` | 12 | 1,225 |
 | `src/M68kCore` | 7 | 1,679 |
@@ -426,7 +428,7 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/Mos6502Core` | 6 | 763 |
 | `src/MsxCore` | 30 | 5,586 |
 | `src/NesAndroid` | 113 | 20,279 |
-| `src/NesCore` | 298 | 53,173 |
+| `src/NesCore` | 306 | 53,325 |
 | `src/NesEmu` | 121 | 24,129 |
 | `src/PceCore` | 16 | 2,463 |
 | `src/PmCore` | 23 | 2,502 |
@@ -440,8 +442,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `tools/Feasibility` | 3 | 470 |
 | `tools/FeasibilityAndroid` | 1 | 61 |
 | `tools/FeasibilityKernels` | 30 | 5,005 |
-| `tools/NesTest` | 195 | 58,561 |
-| total | 1,281 | 240,595 |
+| `tools/NesTest` | 198 | 59,116 |
+| total | 1,295 | 241,566 |
 
 ## Compatibility statuses
 
