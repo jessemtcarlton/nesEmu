@@ -204,6 +204,21 @@ static class MdTest
         long vramWait = FifoWait(0x4000), cramWait = FifoWait(0xC000);
         Report($"FIFO during the picture: a VRAM word takes two slots, a CRAM word one (CPU waits {vramWait} / {cramWait} clocks)",
             cramWait > 0 && vramWait == 2 * cramWait, ref failed);
+        // the same during a 68000 transfer: a line of H40 (18 slots of 190 clocks) moves nine words to VRAM and eighteen to CRAM
+        int DmaLine(ushort code)
+        {
+            long at = (start += 1_000_000);
+            v.WriteControl(0x8174, at); v.WriteControl(0x8C81, at); v.WriteControl(0x8F02, at); // display, DMA enable, mode 5, H40, +2
+            v.WriteControl(0x9340, at); v.WriteControl(0x9400, at); // 64 words
+            v.WriteControl(0x9500, at); v.WriteControl(0x9600, at); v.WriteControl(0x9700, at); // from 0000h, transfer from the bus
+            v.Line = 100; v.LineStart = at;
+            v.WriteControl(code, at); v.WriteControl(0x0080, at);
+            v.RunDma(at + MdVdp.LineClocks);
+            return 64 - (v.Regs[19] | v.Regs[20] << 8);
+        }
+        int dmaVram = DmaLine(0x4000), dmaCram = DmaLine(0xC000);
+        Report($"68000 DMA during the picture: a VRAM word takes two slots, a CRAM word one (a line moves {dmaVram} / {dmaCram} words)",
+            dmaCram == 18 && dmaVram == 9, ref failed);
 
         // EEPROM: write 3 bytes at 05h, read them back
         var e = new MdEeprom();
