@@ -30,14 +30,16 @@ public partial class MainActivity
         Enhancements Now() => _host.EnhancementSettings[family];
         if ((offered & EnhancementKinds.NoSpriteLimit) != 0)
         {
-            Toggle("Remove sprite &limit (less flicker)", () => Now().NoSpriteLimit, v => SetEnhancements(family, Now() with { NoSpriteLimit = v }), () => !_host.NetplayActive && !_host.Movies.Active);
+            Toggle("Remove sprite &limit (less flicker)", () => Now().NoSpriteLimit, v => SetEnhancements(family, Now() with { NoSpriteLimit = v }), () => !_host.NetplayActive && !_host.Movies.Active,
+                help: "Draws every sprite past the console's limit: less flicker. Only the picture changes.");
             Caption(() => _host.NetplayActive || _host.Movies.Active ? "Off in netplay and movies." : "");
         }
         var names = Enhancements.OverclockSteps.Select(p => p == 0 ? "Off" : "+" + p + "%").ToArray();
         Choice("Overclock CPU (reduce slowdown)", names, () => Array.IndexOf(Enhancements.OverclockSteps, Now().Overclock),
             i => SetEnhancements(family, Now() with { Overclock = Enhancements.OverclockSteps[Math.Clamp(i, 0, Enhancements.OverclockSteps.Length - 1)] }),
             () => !_host.NetplayActive && !_host.Movies.Active && !_host.Hardcore && !(_host.IsLoaded && _host.Core is IEnhancedCore ec
-                && EnhancementSet.FamilyOf(_host.Core.System) == family && (ec.Offered & EnhancementKinds.Overclock) == 0));
+                && EnhancementSet.FamilyOf(_host.Core.System) == family && (ec.Offered & EnhancementKinds.Overclock) == 0),
+            help: "Extra CPU time each frame: games slow down less. A few misbehave. Off in hardcore mode.");
         if ((offered & EnhancementKinds.ColourCorrection) != 0)
             Toggle("Colour correction (LCD colours)", () => Now().ColourCorrection, v => SetEnhancements(family, Now() with { ColourCorrection = v }));
         Caption(() => ((offered & EnhancementKinds.NoSpriteLimit) != 0

@@ -352,7 +352,7 @@ public partial class MainActivity
             Caption(() => _host.Nes.InputConfig.FourScore ? "Four Score is plugged into both ports (4 controllers)." : "");
             Choice("Expansion port", new[] { "None", "Famicom 4-player", "Arkanoid (FC)", "Family BASIC" }, () => (int)_host.Nes.InputConfig.Expansion, i => SetExpansion((ExpansionDevice)i), perRow: 2);
             Toggle("Four Score (4 players)", () => _host.Nes.InputConfig.FourScore, SetFourScore);
-            Toggle("Choose devices by the game", () => _autoDev, SetAutoDevices);
+            Toggle("Choose devices by the game", () => _autoDev, SetAutoDevices, help: "On: when a game loads, its database entry picks the devices (Zapper, paddle, Four Score). Off: your own choice.");
             BuildFamilyBasicRows(); // MainActivity.FamilyBasic.cs
             Label("Touch controls");
         }
@@ -373,7 +373,7 @@ public partial class MainActivity
         if (Shows(MenuScope.NesPicture))
         {
             Label("NES picture and palette");
-            Toggle("Remove sprite &limit (less flicker)", () => _host.RemoveSpriteLimit, SetRemoveSpriteLimit);
+            Toggle("Remove sprite &limit (less flicker)", () => _host.RemoveSpriteLimit, SetRemoveSpriteLimit, help: "Draws every sprite past the console's limit: less flicker. Only the picture changes.");
             Toggle("Emulate OAM corruption (accurate sprite glitches)", () => _host.EmulateOamCorruption, SetOamCorruption);
             Toggle("Use HD pack", () => _host.UseHdPacks, SetHdPacks);
             Row(PanelButton("Load HD pack (zip)…", Leave(PickHdPack), () => _host.IsLoaded && _host.NesActive));
@@ -415,7 +415,8 @@ public partial class MainActivity
         Section(MenuScope.Speed);
         int[] speeds = { 25, 50, 75, 100, 125, 150, 200, 300 };
         Choice("Game speed", Array.ConvertAll(speeds, v => v + "%"), () => Array.IndexOf(speeds, _host.SpeedPercent),
-            i => { if (speeds[i] < 100 && HardcoreBlocked("Slow motion")) return; SetGameSpeed(speeds[i]); }, () => !_host.NetplayActive, perRow: 4);
+            i => { if (speeds[i] < 100 && HardcoreBlocked("Slow motion")) return; SetGameSpeed(speeds[i]); }, () => !_host.NetplayActive, perRow: 4,
+            help: "Below 100% is off in hardcore mode.");
         int[] ffs = { 200, 300, 400, 0 };
         Choice("Fast-forward speed (hold)", new[] { "2x", "3x", "4x", "Max" }, () => Array.IndexOf(ffs, _host.FastForwardPercent), i => SetFastForward(ffs[i]), () => !_host.NetplayActive);
         // netplay: one speed for every player, chosen by the host (NetplaySession.RequestSpeed: the same frame everywhere)
@@ -701,14 +702,25 @@ public partial class MainActivity
         _panelList.Post(MarkSection);
     }
 
-    void Label(string text)
+    TextView Label(string text, string? help = null)
     {
         var t = UiUtil.Label(this, 13);
         t.Typeface = UiUtil.Semi(this);
         t.Text = text;
         t.SetTextColor(UiUtil.Dim);
         t.SetPadding(0, _mp8 + _mp4, 0, 0);
+        SetHelp(t, help, text);
         AddPanelView(t);
+        return t;
+    }
+
+    /// <summary>A setting's help line: its spoken description, and a long-press tooltip where the system shows one
+    /// (Android 8.0, API 26, and up; the app runs from Android 7.0, so the tooltip is skipped below it).</summary>
+    static void SetHelp(View v, string? help, string spoken)
+    {
+        if (string.IsNullOrEmpty(help)) return;
+        v.ContentDescription = spoken + ". " + help;
+        if (OperatingSystem.IsAndroidVersionAtLeast(26)) v.TooltipText = help;
     }
 
     void Caption(Func<string> text)
@@ -721,9 +733,9 @@ public partial class MainActivity
     }
 
     /// <summary>Segmented buttons: all values visible, the current one highlighted. get() may return -1 (none matches).</summary>
-    void Choice(string label, string[] names, Func<int> get, Action<int> set, Func<bool>? enabled = null, int perRow = 0)
+    void Choice(string label, string[] names, Func<int> get, Action<int> set, Func<bool>? enabled = null, int perRow = 0, string? help = null)
     {
-        Label(label);
+        Label(label, help);
         if (perRow <= 0) perRow = names.Length;
         var btns = new Button[names.Length];
         LinearLayout? row = null;
@@ -756,9 +768,10 @@ public partial class MainActivity
         });
     }
 
-    void Toggle(string text, Func<bool> get, Action<bool> set, Func<bool>? enabled = null)
+    void Toggle(string text, Func<bool> get, Action<bool> set, Func<bool>? enabled = null, string? help = null)
     {
         var sw = new Switch(this) { Text = text, TextSize = 14, Focusable = true };
+        SetHelp(sw, help, text);
         UiUtil.StyleSwitch(this, sw); // cut track, slanted thumb, cyan when on
         sw.Background = ChipBg(UiUtil.Bg, transparent: true);
         sw.SetPadding(_mp8, _mp8, _mp8, _mp8);
@@ -770,13 +783,15 @@ public partial class MainActivity
         AddPanelView(sw, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _mp4 });
     }
 
-    void Dropdown(string label, string[] names, Func<int> get, Action<int> set, Func<bool>? enabled = null)
+    void Dropdown(string label, string[] names, Func<int> get, Action<int> set, Func<bool>? enabled = null, string? help = null)
     {
         var row = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
         row.SetGravity(GravityFlags.CenterVertical);
         var l = UiUtil.Label(this, 14);
         l.Text = label;
+        SetHelp(l, help, label);
         var sp = new Spinner(this, SpinnerMode.Dropdown) { Adapter = new DropAdapter(this, names), Focusable = true };
+        SetHelp(sp, help, label);
         UiUtil.StyleSpinner(this, sp); // the control tokens (NesCore.Branding.ControlTokens)
         sp.Background = ChipBg(UiUtil.Panel);
         sp.SetPopupBackgroundDrawable(UiUtil.Card(this));
@@ -789,12 +804,13 @@ public partial class MainActivity
         AddPanelView(row, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _mp8 });
     }
 
-    void Stepper(string label, Func<string> value, Action minus, Action plus)
+    void Stepper(string label, Func<string> value, Action minus, Action plus, string? help = null)
     {
         var row = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
         row.SetGravity(GravityFlags.CenterVertical);
         var l = UiUtil.Label(this, 14);
         l.Text = label;
+        SetHelp(l, help, label);
         var v = UiUtil.Mono(this, 14);
         v.Gravity = GravityFlags.Center;
         _panelRefresh.Add(() => v.Text = value());
