@@ -1,9 +1,9 @@
 {
   "set": "vic20",
-  "name": "Commodore VIC-20",
-  "date": "2026-12-23",
+  "name": "VIC20",
+  "date": "2026-12-24",
   "tool": "NesTest compat, 60 s per game, scripted input",
-  "source": "NesTest compat over the No-Intro VIC-20 set, built-in firmware (branch cbm-compat2)",
+  "source": "NesTest compat --json",
   "games": [
     {
       "title": "A.E. (World)",
@@ -151,7 +151,7 @@
       "title": "BASIC 4.0 (World) (Program)",
       "status": "utility",
       "check": "utility",
-      "reason": "READY. from a BASIC extension or utility that took over: its start screen (\"4\")"
+      "reason": "READY. from a BASIC extension or utility that took over: the vector at 0300h"
     },
     {
       "title": "BASIC V5 (World) (Program)",
@@ -188,7 +188,7 @@
       "title": "Buti Toolkit (World) (Program)",
       "status": "utility",
       "check": "utility",
-      "reason": "READY. from a BASIC extension or utility that took over: MEMSIZ 0000h"
+      "reason": "READY. from a BASIC extension or utility that took over: the vector at 0300h"
     },
     {
       "title": "Cannonball Blitz (Japan, USA)",
@@ -876,9 +876,9 @@
     },
     {
       "title": "Programmer's Aid Cartridge (World) (SYS 28681) (Program)",
-      "status": "utility",
-      "check": "utility",
-      "reason": "READY. from a BASIC extension or utility that took over: its start screen (\"#### @@@@@###$(@@@@@##\")"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "SYS28681"
     },
     {
       "title": "Protector (World)",
@@ -1184,7 +1184,7 @@
       "title": "Super Expander (World) (Program)",
       "status": "utility",
       "check": "utility",
-      "reason": "READY. from a BASIC extension or utility that took over: MEMSIZ 0000h"
+      "reason": "READY. from a BASIC extension or utility that took over: the vector at 0300h"
     },
     {
       "title": "Super Smash (Europe)",

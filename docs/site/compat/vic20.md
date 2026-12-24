@@ -6,17 +6,17 @@
 
 Titles are the No-Intro names of the files in the set that was swept. No game data is stored here. See [compatibility statuses](../index.md#compatibility-statuses) for what each status means.
 
-## Commodore VIC-20
+## VIC20
 
-Swept 2026-12-23 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat over the No-Intro VIC-20 set, built-in firmware (branch cbm-compat2).
+Swept 2026-12-24 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
 
 | Status | Titles | Share |
 |---|---|---|
 | ok | 209 | 72.8% |
-| flagged | 57 | 19.9% |
+| flagged | 58 | 20.2% |
 | fails | 14 | 4.9% |
 | unsupported | 0 | 0.0% |
-| utility (comes up at its own READY.: not a game, not counted as ok) | 7 | 2.4% |
+| utility (comes up at its own READY.: not a game, not counted as ok) | 6 | 2.1% |
 | total | 287 | |
 
 ### Not ok
@@ -66,6 +66,7 @@ Swept 2026-12-23 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Medieval Joust (World) (Alt) | flagged | frozen | picture unchanged since frame 7; known issue: Title screens waiting for a key |
 | Mine Madness (Japan, USA) | flagged | frozen | picture unchanged since frame 488; known issue: Other frozen pictures |
 | Monster Maze (World) | flagged | frozen | picture unchanged since frame 1; known issue: Title screens waiting for a key |
+| Programmer's Aid Cartridge (World) (SYS 28681) (Program) | flagged | basic-ready | SYS28681 |
 | Protector (World) | flagged | blank-end | one colour since frame 2714; known issue: Blank screens and CPU jams |
 | Sargon II Chess (Japan, USA) | flagged | frozen | picture unchanged since frame 2; known issue: Title screens waiting for a key |
 | Sargon II Chess (Japan, USA) (Alt) | flagged | frozen | picture unchanged since frame 2; known issue: Title screens waiting for a key |
@@ -99,12 +100,11 @@ Swept 2026-12-23 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Wordcraft 20 (World) (Alt 2) (Program) | flagged | frozen | picture unchanged since frame 4; known issue: Other frozen pictures |
 | Wordcraft 20 (World) (Alt) (Program) | flagged | frozen | picture unchanged since frame 4; known issue: Other frozen pictures |
 | Wordcraft 20 (World) (Program) | flagged | frozen | picture unchanged since frame 4; known issue: Other frozen pictures |
-| BASIC 4.0 (World) (Program) | utility | utility | READY. from a BASIC extension or utility that took over: its start screen ("4"); known issue: Utilities (counted apart from ok) |
-| Buti Toolkit (World) (Program) | utility | utility | READY. from a BASIC extension or utility that took over: MEMSIZ 0000h; known issue: Utilities (counted apart from ok) |
+| BASIC 4.0 (World) (Program) | utility | utility | READY. from a BASIC extension or utility that took over: the vector at 0300h; known issue: Utilities (counted apart from ok) |
+| Buti Toolkit (World) (Program) | utility | utility | READY. from a BASIC extension or utility that took over: the vector at 0300h; known issue: Utilities (counted apart from ok) |
 | ExBASIC Level II (World) (Program) | utility | utility | READY. from a BASIC extension or utility that took over: MEMSIZ 1DB0h; known issue: Utilities (counted apart from ok) |
 | Hires Toolkit (World) (SYS 45056) (Program) | utility | utility | READY. from a BASIC extension or utility that took over: the vector at 0300h; known issue: Utilities (counted apart from ok) |
-| Programmer's Aid Cartridge (World) (SYS 28681) (Program) | utility | utility | READY. from a BASIC extension or utility that took over: its start screen ("#### @@@@@###$(@@@@@##"); known issue: Utilities (counted apart from ok) |
-| Super Expander (World) (Program) | utility | utility | READY. from a BASIC extension or utility that took over: MEMSIZ 0000h; known issue: Utilities (counted apart from ok) |
+| Super Expander (World) (Program) | utility | utility | READY. from a BASIC extension or utility that took over: the vector at 0300h; known issue: Utilities (counted apart from ok) |
 | VicTool (World) (SYS 45056) (Program) | utility | utility | READY. from a BASIC extension or utility that took over: the vector at 0300h; known issue: Utilities (counted apart from ok) |
 
 ### All titles (287)
@@ -138,14 +138,14 @@ Swept 2026-12-23 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Avenger (Japan, USA) | ok | ok |  |
 | Bandits (Japan, USA) | ok | ok |  |
 | Bank Robber (World) | flagged | frozen | picture unchanged since frame 122; known issue: Title screens waiting for a key |
-| BASIC 4.0 (World) (Program) | utility | utility | READY. from a BASIC extension or utility that took over: its start screen ("4"); known issue: Utilities (counted apart from ok) |
+| BASIC 4.0 (World) (Program) | utility | utility | READY. from a BASIC extension or utility that took over: the vector at 0300h; known issue: Utilities (counted apart from ok) |
 | BASIC V5 (World) (Program) | flagged | frozen | picture unchanged since frame 0; known issue: Other frozen pictures |
 | Battlezone (Japan, USA) | ok | ok |  |
 | Black Hole (Europe) | ok | ok |  |
 | Black Hole (Japan, USA) | ok | ok |  |
 | Buck Rogers - Planet of Zoom (World) | ok | ok |  |
 | Bug Crusher (World) | ok | ok |  |
-| Buti Toolkit (World) (Program) | utility | utility | READY. from a BASIC extension or utility that took over: MEMSIZ 0000h; known issue: Utilities (counted apart from ok) |
+| Buti Toolkit (World) (Program) | utility | utility | READY. from a BASIC extension or utility that took over: the vector at 0300h; known issue: Utilities (counted apart from ok) |
 | Cannonball Blitz (Japan, USA) | ok | ok |  |
 | Capture the Flag (Japan, USA) | ok | ok |  |
 | Capture the Flag (Japan, USA) (Alt) | ok | ok |  |
@@ -277,7 +277,7 @@ Swept 2026-12-23 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Predator (Europe) | fails | jam | CPU jammed at frame 9 PC=$FFA4; known issue: Programs that need the original ROMs |
 | Predator (Japan, USA) | fails | jam | CPU jammed at frame 12 PC=$FFA4; known issue: Programs that need the original ROMs |
 | Princess and Frog (Japan, USA) | ok | ok |  |
-| Programmer's Aid Cartridge (World) (SYS 28681) (Program) | utility | utility | READY. from a BASIC extension or utility that took over: its start screen ("#### @@@@@###$(@@@@@##"); known issue: Utilities (counted apart from ok) |
+| Programmer's Aid Cartridge (World) (SYS 28681) (Program) | flagged | basic-ready | SYS28681 |
 | Protector (World) | flagged | blank-end | one colour since frame 2714; known issue: Blank screens and CPU jams |
 | Q-bert (Japan, USA) | ok | ok |  |
 | Quackers (Europe) | ok | ok |  |
@@ -336,7 +336,7 @@ Swept 2026-12-23 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Submarine Commander (World) | flagged | blank-end | one colour since frame 2; known issue: Blank screens and CPU jams |
 | Super Amok (Japan, USA) | ok | ok |  |
 | Super Amok (Japan, USA) (Alt) | ok | ok |  |
-| Super Expander (World) (Program) | utility | utility | READY. from a BASIC extension or utility that took over: MEMSIZ 0000h; known issue: Utilities (counted apart from ok) |
+| Super Expander (World) (Program) | utility | utility | READY. from a BASIC extension or utility that took over: the vector at 0300h; known issue: Utilities (counted apart from ok) |
 | Super Smash (Europe) | ok | ok |  |
 | Super Smash (Japan, USA) | ok | ok |  |
 | Super Smash (Japan, USA) (Alt) | ok | ok |  |

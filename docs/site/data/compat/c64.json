@@ -1,9 +1,9 @@
 {
   "set": "c64",
-  "name": "Commodore 64 (cartridges)",
-  "date": "2026-12-23",
+  "name": "C64",
+  "date": "2026-12-24",
   "tool": "NesTest compat, 60 s per game, scripted input",
-  "source": "NesTest compat over the No-Intro C64 set, built-in firmware (branch cbm-compat2)",
+  "source": "NesTest compat --json",
   "games": [
     {
       "title": "128er Quickload (USA, Europe) (Program)",
@@ -46,15 +46,15 @@
     },
     {
       "title": "Action Replay Professional (Europe) (v6.0) (Program)",
-      "status": "utility",
-      "check": "utility",
-      "reason": "READY. from a BASIC extension or utility that took over: MEMSIZ 8000h"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "cartridge type 1 runs as a plain ROM: the bare machine's READY."
     },
     {
       "title": "Action Replay Professional (USA) (v5.0) (Program)",
-      "status": "utility",
-      "check": "utility",
-      "reason": "READY. from a BASIC extension or utility that took over: MEMSIZ 8000h"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "cartridge type 1 runs as a plain ROM: the bare machine's READY."
     },
     {
       "title": "Activision Decathlon, The (USA, Europe)",
@@ -950,9 +950,9 @@
     },
     {
       "title": "Nordic Power Action Cartridge (USA, Europe) (v7.2) (Program)",
-      "status": "utility",
-      "check": "utility",
-      "reason": "READY. from a BASIC extension or utility that took over: its start screen (\"########@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\")"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "cartridge type 9 runs as a plain ROM: the bare machine's READY."
     },
     {
       "title": "Nova Blast (USA, Europe)",
@@ -1071,9 +1071,9 @@
     },
     {
       "title": "Power Cartridge (USA, Europe) (Program)",
-      "status": "utility",
-      "check": "utility",
-      "reason": "READY. from a BASIC extension or utility that took over: the vector at 0302h"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "cartridge type 2 runs as a plain ROM: the bare machine's READY."
     },
     {
       "title": "Princess and the Frog (USA, Europe)",
@@ -1365,7 +1365,7 @@
       "title": "Super Expander 64 (USA, Europe) (Program)",
       "status": "utility",
       "check": "utility",
-      "reason": "READY. from a BASIC extension or utility that took over: MEMSIZ 0000h"
+      "reason": "READY. from a BASIC extension or utility that took over: the vector at 0300h"
     },
     {
       "title": "Super Explode 5 (USA, Europe) (Program)",

@@ -64,7 +64,7 @@
       "suite": "Commodore machines: boot, BASIC, keyboard, loading, autostart, states, original ROMs",
       "command": "NesTest cbmtest --roms <dir>",
       "result": "all passed",
-      "source": "cbmtest run on branch cbm-compat2 (built-in, and with --roms)"
+      "source": "cbmtest run on branch cbm-compat2-r3 (built-in, and with --roms; 120 and 194 checks)"
     },
     {
       "suite": "Core contract: state, rewind, run-ahead, movies",
@@ -93,7 +93,7 @@
     {
       "suite": "Regression baselines",
       "command": "NesTest baseline check tools/NesTest/baselines/c64-set.json (c64-tapes.json) --roms <dir>",
-      "result": "327 + 154 entries",
+      "result": "c64-set 327 same, c64-tapes 154 same, 0 changed",
       "source": "tools/NesTest/baselines"
     }
   ],
@@ -138,9 +138,13 @@
     },
     {
       "title": "Unsupported cartridge types",
-      "detail": "Freezers and other types outside the list (Final Cartridge III 3, Final Cartridge 13, Magic Formel 14, Warp Speed 16, Super Snapshot 5 20, The Expert, ...) run as plain ROMs. The sweep reports one of these left on the bare machine's READY. as unsupported, not ok: its start screen and BASIC's pointers and vectors are the same as with the cartridge's start signature cleared.",
+      "detail": "Freezers and other types outside the list (Final Cartridge III 3, Final Cartridge 13, Magic Formel 14, Warp Speed 16, Super Snapshot 5 20, The Expert, ...) run as plain ROMs. The sweep reports a cartridge of one of these types as unsupported, not ok, at READY. whatever its start screen or vectors show (the type is checked first).",
       "source": "src/CommodoreCore/C64Cartridge.cs, tools/NesTest/CompatTest.Cbm.cs",
       "games": [
+        "Action Replay Professional (Europe) (v6.0) (Program)",
+        "Action Replay Professional (USA) (v5.0) (Program)",
+        "Nordic Power Action Cartridge (USA, Europe) (v7.2) (Program)",
+        "Power Cartridge (USA, Europe) (Program)",
         "Final Cartridge III, The (USA, Europe) (Dec 88) (Program)",
         "Final Cartridge III, The (USA, Europe) (May 88) (Program)",
         "Final Cartridge III, The (USA, Europe) (Nov 87) (Program)",
@@ -176,16 +180,12 @@
     },
     {
       "title": "Utilities (counted apart from ok)",
-      "detail": "BASIC extensions, fast loaders, languages, monitors and freezers that come up at READY. count as utility, apart from ok, only when the cartridge visibly took over: its start screen has a line the bare machine's has not, or BASIC's memory top (37h/38h) or a vector at 0300h-0333h differs from the same machine with the cartridge's start signature cleared. Those that change nothing are basic-ready (C64-FORTH, COMAL 80, 64MON, Speedsaver Combi), and a type the core maps as a plain ROM unsupported.",
+      "detail": "BASIC extensions, fast loaders, languages, monitors and freezers that come up at READY. count as utility, apart from ok, only when the cartridge visibly took over: its start screen has a line of readable text (three letters or digits) the bare machine's has not, or BASIC's memory top (37h/38h, above the start of BASIC at 2Bh/2Ch) or a vector at 0300h-0333h differs from the same machine with the cartridge's start signature cleared. The picture is judged first (blank or frozen is not a utility). Those that change nothing are basic-ready (C64-FORTH, COMAL 80, 64MON, Speedsaver Combi); a type the core does not emulate is unsupported before any of this.",
       "source": "tools/NesTest/CompatTest.Cbm.cs",
       "games": [
         "128er Quickload (USA, Europe) (Program)",
-        "Action Replay Professional (Europe) (v6.0) (Program)",
-        "Action Replay Professional (USA) (v5.0) (Program)",
         "ExBASIC Level II (USA, Europe) (v64.1) (Program)",
         "Hypra-Disk-Modul II (Germany) (Program)",
-        "Nordic Power Action Cartridge (USA, Europe) (v7.2) (Program)",
-        "Power Cartridge (USA, Europe) (Program)",
         "Simons' BASIC (USA, Europe) (Program)",
         "Super Expander 64 (USA, Europe) (Program)"
       ]

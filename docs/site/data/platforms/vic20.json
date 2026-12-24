@@ -57,7 +57,7 @@
       "suite": "Commodore machines: boot, BASIC, keyboard, loading, autostart, states, original ROMs",
       "command": "NesTest cbmtest --roms <dir>",
       "result": "all passed",
-      "source": "cbmtest run on branch cbm-compat2 (built-in, and with --roms)"
+      "source": "cbmtest run on branch cbm-compat2-r3 (built-in, and with --roms; 120 and 194 checks)"
     },
     {
       "suite": "Core contract: state, rewind, run-ahead, movies",
@@ -80,7 +80,7 @@
     {
       "suite": "Regression baselines",
       "command": "NesTest baseline check tools/NesTest/baselines/vic20-set.json --roms <dir>",
-      "result": "292 entries",
+      "result": "292 same, 0 changed",
       "source": "tools/NesTest/baselines"
     }
   ],
@@ -236,14 +236,13 @@
     },
     {
       "title": "Utilities (counted apart from ok)",
-      "detail": "BASIC extensions and toolkits that come up at READY. count as utility, apart from ok, only when the cartridge visibly took over: a line on the start screen the bare machine's has not (BASIC 4.0 prints a \"4\" above the built-in banner), or BASIC's memory top or a vector at 0300h-0333h moved. Those that change nothing stay basic-ready.",
+      "detail": "BASIC extensions and toolkits that come up at READY. count as utility, apart from ok, only when the cartridge visibly took over: a line of readable text (three letters or digits) on the start screen the bare machine's has not (a single character does not count: BASIC 4.0's \"4\" no longer does), or BASIC's memory top above the start of BASIC (2Bh-2Ch) or a vector at 0300h-0333h moved. The picture is judged first (blank or frozen is not a utility). Those that change nothing stay basic-ready.",
       "source": "tools/NesTest/CompatTest.Cbm.cs",
       "games": [
         "BASIC 4.0 (World) (Program)",
         "Buti Toolkit (World) (Program)",
         "ExBASIC Level II (World) (Program)",
         "Hires Toolkit (World) (SYS 45056) (Program)",
-        "Programmer's Aid Cartridge (World) (SYS 28681) (Program)",
         "Super Expander (World) (Program)",
         "VicTool (World) (SYS 45056) (Program)"
       ]
