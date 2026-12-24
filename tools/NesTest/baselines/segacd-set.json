@@ -16,16 +16,16 @@
     "set:cylums-sega-cd-rom-collection/Cylum's Sega CD ROM Collection (02-19-2021)/Dragon's Lair.chd": {
       "system": "SCD",
       "crc": "4d28a01f",
-      "600": "4d23c269:d50d7dc5",
-      "1800": "9af1ad9c:d50d7dc5",
-      "3000": "04cf32da:d50d7dc5"
+      "600": "a55a7d47:d50d7dc5",
+      "1800": "390a4186:d50d7dc5",
+      "3000": "38f9f048:d50d7dc5"
     },
     "set:cylums-sega-cd-rom-collection/Cylum's Sega CD ROM Collection (02-19-2021)/Fatal Fury Special.chd": {
       "system": "SCD",
       "crc": "0c505af0",
-      "600": "f9876a18:0dad7ea6",
-      "1800": "66c0d61e:0dad7ea6",
-      "3000": "66c0d61e:0dad7ea6"
+      "600": "5e973357:0dad7ea6",
+      "1800": "4fbba431:0dad7ea6",
+      "3000": "4fbba431:0dad7ea6"
     },
     "set:cylums-sega-cd-rom-collection/Cylum's Sega CD ROM Collection (02-19-2021)/Lunar - Eternal Blue.chd": {
       "system": "SCD",
@@ -39,7 +39,7 @@
       "crc": "b775ecf6",
       "600": "506545ee:b88eb294",
       "1800": "89dac724:b88eb294",
-      "3000": "506545ee:b88eb294"
+      "3000": "f75b161c:b88eb294"
     },
     "set:cylums-sega-cd-rom-collection/Cylum's Sega CD ROM Collection (02-19-2021)/Pitfall - The Mayan Adventure.chd": {
       "system": "SCD",
@@ -51,9 +51,9 @@
     "set:cylums-sega-cd-rom-collection/Cylum's Sega CD ROM Collection (02-19-2021)/Prize Fighter (Disc 2).chd": {
       "system": "SCD",
       "crc": "b0d7b350",
-      "600": "5be31005:44aa1dc5",
-      "1800": "44ca83be:44aa1dc5",
-      "3000": "13806c73:44aa1dc5"
+      "600": "bb9433ac:44aa1dc5",
+      "1800": "b08af253:44aa1dc5",
+      "3000": "26e66deb:44aa1dc5"
     },
     "set:cylums-sega-cd-rom-collection/Cylum's Sega CD ROM Collection (02-19-2021)/Shining Force CD.chd": {
       "system": "SCD",
@@ -65,16 +65,16 @@
     "set:cylums-sega-cd-rom-collection/Cylum's Sega CD ROM Collection (02-19-2021)/Sonic the Hedgehog CD.chd": {
       "system": "SCD",
       "crc": "54977927",
-      "600": "f9c1e090:36475793",
-      "1800": "712b9f21:9998d047",
-      "3000": "011291a4:b71705d9"
+      "600": "3ed67fd2:8f405597",
+      "1800": "2e6b2cf6:cd48b381",
+      "3000": "1331ac36:94f9ba05"
     },
     "set:cylums-sega-cd-rom-collection/Cylum's Sega CD ROM Collection (02-19-2021)/Terminator, The.chd": {
       "system": "SCD",
       "crc": "19bf8b38",
-      "600": "6647ccef:83f25cc7",
-      "1800": "69321913:83f25cc7",
-      "3000": "6647ccef:83f25cc7"
+      "600": "aa72cf50:83f25cc7",
+      "1800": "154140aa:83f25cc7",
+      "3000": "189094bc:83f25cc7"
     },
     "set:cylums-sega-cd-rom-collection/Cylum's Sega CD ROM Collection (02-19-2021)/Time Gal.chd": {
       "system": "SCD",
