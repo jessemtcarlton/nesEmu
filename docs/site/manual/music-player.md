@@ -114,8 +114,9 @@ programs are refused. The Commodore 64 core itself (File > Open ROM... a `.prg`)
 Music files are read only up to 32 MB (a VGZ or a GSF program inflates to at most 32 MB), playlists up to 1 MB and 10000
 entries, 256 tracks a file, 2 hours a track. A damaged file is refused with a message and does not stop the rest of a list.
 A file that cannot be read (a read error, a file in use) is not kept as refused: starting it again tries it again. A list entry
-that cannot play is shown with its reason and skipped. A saved position (the state) of a track whose file is not open yet opens that
-file first, off the playing thread, and then plays at the saved position, so it also works after the app restarts; a state whose file
-cannot be read is refused with a message.
+that cannot play is shown with its reason and skipped. A saved position (the state) names its file by its path, so it finds the track after the app restarts, even when the playlist's
+lines have since expanded into tracks. A track whose file is not open yet opens that file first, off the playing thread, and then
+plays at the saved position. A state whose file cannot be opened (missing, moved, changed or in use) is refused with that file's name
+and the reason, and the track that is playing keeps playing.
 
 Next: [Troubleshooting](troubleshooting.md)

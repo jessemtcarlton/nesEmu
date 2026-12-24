@@ -160,24 +160,34 @@ public sealed class MusicConsole : ICartridgeCore
     // ---------------------------------------------------------------- states: the position in the list
     static ReadOnlySpan<byte> Magic => "BRMU"u8;
 
+    /// <summary>A state: 16 bytes (the entry's index, its track, the time in the track in ms) and, from this version, 20 bytes with the CRC of the
+    /// entry's file path, so a state finds its file in a list that was built differently (after a restart, the indices of an expanded
+    /// whole-file entry mean other tracks).</summary>
     public byte[] SaveState()
     {
-        var b = new byte[16];
+        var b = new byte[20];
         Magic.CopyTo(b);
         BinaryPrimitives.WriteInt32LittleEndian(b.AsSpan(4), Player.Index);
         BinaryPrimitives.WriteInt32LittleEndian(b.AsSpan(8), Player.Current?.Track ?? -1);
         BinaryPrimitives.WriteInt32LittleEndian(b.AsSpan(12), (int)Player.ElapsedMs);
+        BinaryPrimitives.WriteUInt32LittleEndian(b.AsSpan(16), Player.Current is { } c ? PathCrc(c.Path) : 0);
         return b;
     }
 
-    /// <summary>Reads a state's header: the playlist entry, its track and the time in the track (ms). False when it is not a music state.</summary>
-    static bool ReadState(ReadOnlySpan<byte> data, out int index, out int track, out int ms)
+    /// <summary>The CRC of a file's path (case-insensitive, as the lists compare them).</summary>
+    static uint PathCrc(string path) => Cartridge.Crc32Of(global::System.Text.Encoding.UTF8.GetBytes(path.ToUpperInvariant()));
+
+    /// <summary>Reads a state's header: the playlist entry, its track, the time in the track (ms) and the path CRC (null in the 16-byte form).
+    /// False when it is not a music state.</summary>
+    static bool ReadState(ReadOnlySpan<byte> data, out int index, out int track, out int ms, out uint? pathCrc)
     {
         index = track = ms = 0;
-        if (data.Length != 16 || !data[..4].SequenceEqual(Magic)) return false;
+        pathCrc = null;
+        if (data.Length is not (16 or 20) || !data[..4].SequenceEqual(Magic)) return false;
         index = BinaryPrimitives.ReadInt32LittleEndian(data[4..]);
         track = BinaryPrimitives.ReadInt32LittleEndian(data[8..]);
         ms = BinaryPrimitives.ReadInt32LittleEndian(data[12..]);
+        if (data.Length == 20) pathCrc = BinaryPrimitives.ReadUInt32LittleEndian(data[16..]);
         return true;
     }
 
@@ -189,15 +199,25 @@ public sealed class MusicConsole : ICartridgeCore
     public (MusicPlayer Player, string Path)? StateFileToOpen(byte[] data)
     {
         ArgumentNullException.ThrowIfNull(data);
-        if (!ReadState(data, out int index, out int track, out int ms) || !Fits(index, track, ms)) return null;
-        if (Player.Index == index) return null;
-        return Player.PathToOpen(index) is { } path ? (Player, path) : null;
+        if (!ReadState(data, out int index, out int track, out int ms, out uint? crc) || EntryOf(index, track, ms, crc) is not { } at) return null;
+        if (Player.Index == at) return null;
+        return Player.PathToOpen(at) is { } path ? (Player, path) : null;
     }
 
-    /// <summary>Whether a state's entry, track and time fit this list: the entry is in it, and its track is the state's, or the entry is a
-    /// whole file (a plain line) that the state's track is one of.</summary>
-    bool Fits(int index, int track, int ms) =>
-        index >= 0 && index < Player.Entries.Count && track >= 0 && ms >= 0 && (Player.Entries[index].Track < 0 || Player.Entries[index].Track == track);
+    /// <summary>The entry a state names in this list, or null when the list does not hold it. With the path CRC: the entry at the state's index when
+    /// it is that file (its track, or a whole file), else the entry of that file and track, else the whole-file entry of that file. Without it
+    /// (the 16-byte form): the entry at the index, when its track is the state's or it is a whole file.</summary>
+    int? EntryOf(int index, int track, int ms, uint? pathCrc)
+    {
+        if (track < 0 || ms < 0) return null;
+        var list = Player.Entries;
+        if (pathCrc is not { } crc)
+            return index >= 0 && index < list.Count && (list[index].Track < 0 || list[index].Track == track) ? index : null;
+        if (index >= 0 && index < list.Count && PathCrc(list[index].Path) == crc && (list[index].Track < 0 || list[index].Track == track)) return index;
+        int at = list.FindIndex(x => x.Track == track && PathCrc(x.Path) == crc);
+        if (at < 0) at = list.FindIndex(x => x.Track < 0 && PathCrc(x.Path) == crc);
+        return at >= 0 ? at : null;
+    }
 
     /// <summary>Starts an entry with no file read under the caller's lock: when the file is not open, the start stops with the file in
     /// <see cref="MusicPlayer.TakeDeferredPath"/> and the state is refused with its message (the host opens the file and loads again).</summary>
@@ -213,19 +233,22 @@ public sealed class MusicConsole : ICartridgeCore
     public void LoadState(byte[] data)
     {
         ArgumentNullException.ThrowIfNull(data);
-        if (!ReadState(data, out int index, out int track, out int ms)) throw new InvalidDataException("Not a music player state.");
-        if (!Fits(index, track, ms)) throw new InvalidDataException("The state is of another playlist.");
-        var entry = Player.Entries[index];
+        if (!ReadState(data, out int index, out int track, out int ms, out uint? crc)) throw new InvalidDataException("Not a music player state.");
+        if (EntryOf(index, track, ms, crc) is not { } found)
+            throw new InvalidDataException(crc == null ? "The state is of another playlist." : "The state's file is not in this playlist.");
+        // refused before the player is touched: a file that failed to open says why (the state's file, not the one playing)
+        if (Player.FailureOf(found) is { } reason) throw new InvalidDataException(reason);
+        var entry = Player.Entries[found];
         string path = entry.Path;
         bool whole = entry.Track < 0;
-        int at = index;
-        if (whole || Player.Index != index)
+        int at = found;
+        if (whole || Player.Index != found)
         {
-            StartDeferred(index);
+            StartDeferred(found);
             if (whole)
             {
                 // a whole-file entry expands into its tracks when it starts: the state's track is one of them
-                at = Player.Entries.FindIndex(index, x => x.Track == track && string.Equals(x.Path, path, StringComparison.OrdinalIgnoreCase));
+                at = Player.Entries.FindIndex(found, x => x.Track == track && string.Equals(x.Path, path, StringComparison.OrdinalIgnoreCase));
                 if (at < 0) throw new InvalidDataException("The state's track cannot be played.");
             }
             if (Player.Index != at)

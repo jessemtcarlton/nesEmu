@@ -178,12 +178,33 @@ public sealed class MusicPlayer
         var e = Entries[index];
         e.Error = null;
         lock (_prefetchLock)
+        {
             if (_prefetchFailed is { } f && string.Equals(f.Path, e.Path, StringComparison.OrdinalIgnoreCase)) _prefetchFailed = null;
+            if (_readFailure is { } r && string.Equals(r.Path, e.Path, StringComparison.OrdinalIgnoreCase)) _readFailure = null;
+        }
+    }
+
+    /// <summary>Why entry <paramref name="index"/> cannot be started now, from what is recorded (no file is read): its own error, or the last
+    /// failure to open its file, named by the file. Null when nothing is recorded: the entry may be tried.</summary>
+    public string? FailureOf(int index)
+    {
+        if (index < 0 || index >= Entries.Count) return null;
+        var e = Entries[index];
+        if (e.Error != null) return e.Error;
+        lock (_prefetchLock)
+        {
+            if (_prefetchFailed is { } f && string.Equals(f.Path, e.Path, StringComparison.OrdinalIgnoreCase))
+                return $"{Path.GetFileName(e.Path)} cannot be opened: {f.Message}";
+            if (_readFailure is { } r && string.Equals(r.Path, e.Path, StringComparison.OrdinalIgnoreCase))
+                return $"{Path.GetFileName(e.Path)} cannot be read: {r.Message}";
+        }
+        return null;
     }
 
     readonly object _prefetchLock = new();
     (string Path, IMusicEngine Engine)? _prefetched;
     (string Path, string Message)? _prefetchFailed; // the last open that failed: its start refuses the entry with the message
+    (string Path, string Message)? _readFailure; // the last read that failed: for messages only (a state names the file); the next start reads it again
 
     /// <summary>The file the next track plays (null: none comes next). A host opens it on another thread and hands it over with
     /// <see cref="Prefetch"/>, so the switch into the track does no file reads under the emulation lock.</summary>
@@ -216,6 +237,7 @@ public sealed class MusicPlayer
     /// without reading it again). Reads no file: a host calls it under its lock, then calls <see cref="OpenAhead"/> outside it.</summary>
     public string? PathToOpen(int index)
     {
+        TakeBackFinished(); // a finished forward seek's engine is held here, not a file to open
         if (index < 0 || index >= Entries.Count) return null;
         var e = Entries[index];
         if (e.Error != null) return null;
@@ -241,7 +263,11 @@ public sealed class MusicPlayer
             lock (_prefetchLock) _prefetchFailed = (path, ex.Message);
             return;
         }
-        catch (Exception ex) when (ex is not OutOfMemoryException) { return; }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            lock (_prefetchLock) _readFailure = (path, ex.Message);
+            return;
+        }
         Prefetch(path, engine);
     }
 
@@ -251,7 +277,11 @@ public sealed class MusicPlayer
     {
         ArgumentNullException.ThrowIfNull(path);
         ArgumentNullException.ThrowIfNull(engine);
-        lock (_prefetchLock) _prefetched = (path, engine);
+        lock (_prefetchLock)
+        {
+            _prefetched = (path, engine);
+            if (_readFailure is { } r && string.Equals(r.Path, path, StringComparison.OrdinalIgnoreCase)) _readFailure = null;
+        }
     }
 
     /// <summary>Starts entry <paramref name="index"/> when its file is open (or handed over). Nothing is read here: when the file is not open,
@@ -302,7 +332,14 @@ public sealed class MusicPlayer
                     finally { p.DeferOpens = false; }
                     path = p.TakeDeferredPath();
                 }
-                if (path != null && attempt >= 4) { p.RefuseUnopened(target(p), path); path = null; } // the last try refuses the entry
+                if (path != null && attempt >= 4) // the last try refuses the entry the file belongs to
+                {
+                    int at = target(p);
+                    if (at < 0 || at >= p.Entries.Count || !string.Equals(p.Entries[at].Path, path, StringComparison.OrdinalIgnoreCase))
+                        at = p.Entries.FindIndex(x => string.Equals(x.Path, path, StringComparison.OrdinalIgnoreCase));
+                    if (at >= 0) p.RefuseUnopened(at, path);
+                    path = null;
+                }
             });
             if (path == null || player == null) return;
             string file = path;
@@ -368,17 +405,19 @@ public sealed class MusicPlayer
     {
         var e = Entries[index];
         TakeBackFinished(); // a finished forward seek keeps its engine when the track changes to another file (the same file restarts on it)
-        Interlocked.Increment(ref _epoch); // the playing track changes: a seek under way is for the track before
-        _seekJob = null; _seekTo = -1;
         IMusicEngine? engine;
         try { engine = EngineFor(e.Path); }
         catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException or NotSupportedException)
         {
+            // the playing engine stays when another file fails: only the engine of this file is dropped
             e.Error = ex.Message;
-            _engine = null; _enginePath = null;
+            if (_enginePath != null && string.Equals(_enginePath, e.Path, StringComparison.OrdinalIgnoreCase)) { _engine = null; _enginePath = null; }
             return false;
         }
         if (engine == null) return false; // deferred: the file is in _deferredPath, nothing read here
+        // the file is open: the track changes now, and a seek under way (its engine is the playing one) is for the track before
+        Interlocked.Increment(ref _epoch);
+        _seekJob = null; _seekTo = -1;
         if (e.Track < 0)
         {
             // a whole file: its tracks take the entry's place

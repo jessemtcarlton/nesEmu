@@ -64,6 +64,29 @@ static class MediaMusicStateTest
                 "music state: a plain-line list saved at b 7 s loads in a new host, and b plays at 7 s",
                 $"(track {Path.GetFileName(now)}, elapsed {h2.Music.Player.ElapsedMs:0} ms, error \"{loadError}\")");
 
+            // M1: a plain-line list whose played file expanded: the state of c's track 2 loads c, found by its file, after a restart with the same list
+            foreach (string n in new[] { "c", "d", "e", "f" }) File.WriteAllBytes(Path.Combine(work, n + ".nsf"), MusicTest.TestNsf());
+            string six = Path.Combine(work, "six.m3u");
+            File.WriteAllText(six, "a.nsf\nb.nsf\nc.nsf\nd.nsf\ne.nsf\nf.nsf\n", Encoding.UTF8);
+            var m1 = new EmulatorHost(new MediaHostileTest.HeadlessPlatform());
+            m1.LoadRom(six);
+            m1.WithMusic(p => p.Start(BIndex(p)));
+            m1.WithMusic(p => p.Start(p.Entries.FindIndex(e => e.Path.EndsWith("c.nsf", StringComparison.OrdinalIgnoreCase))));
+            m1.WithMusic(p => p.Start(p.Entries.FindIndex(e => e.Path.EndsWith("c.nsf", StringComparison.OrdinalIgnoreCase) && e.Track == 1)));
+            m1.WithMusic(p => p.Seek(4000));
+            Drain(m1);
+            m1.SaveState(3);
+            var m1b = new EmulatorHost(new MediaHostileTest.HeadlessPlatform());
+            m1b.LoadRom(six);
+            string m1Error = "";
+            try { m1b.LoadState(3); } catch (Exception e) { m1Error = e.Message; }
+            Drain(m1b);
+            var cur = m1b.Music.Player.Current;
+            Check(m1Error.Length == 0 && cur != null && cur.Path.EndsWith("c.nsf", StringComparison.OrdinalIgnoreCase) && cur.Track == 1
+                && Math.Abs(m1b.Music.Player.ElapsedMs - 4000) < 1,
+                "music state: the state of c's track 2 loads c's track 2 at 4 s after a restart, found by its file",
+                $"(track {(cur == null ? "none" : Path.GetFileName(cur.Path) + " " + cur.Track)}, elapsed {m1b.Music.Player.ElapsedMs:0} ms, error \"{m1Error}\")");
+
             // an empty slot is refused as before; a NES state round-trips in the same host
             string empty = "";
             try { h2.LoadState(9); } catch (Exception e) { empty = e.Message; }
