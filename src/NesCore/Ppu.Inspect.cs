@@ -10,6 +10,11 @@ namespace NesCore;
 /// </summary>
 public sealed partial class Ppu
 {
+    // the background viewer's scratch, kept between refreshes (a refresh allocates nothing)
+    readonly byte[] _bgChr = new byte[0x1000];
+    readonly byte[][] _bgNt = { new byte[0x400], new byte[0x400], new byte[0x400], new byte[0x400] };
+    readonly uint[] _bgPal = new uint[16];
+
     /// <summary>Palette RAM entry <paramref name="index"/> (0-31, as stored) as 0xAARRGGBB.</summary>
     internal uint StoredColor(int index) => Colorize(PaletteRam[index] & 0x3F) | 0xFF000000u;
 
@@ -67,7 +72,8 @@ public sealed partial class Ppu
         SpriteEntry(i, out var s);
         int t = Oam[i * 4 + 1], h = s.Height;
         int spBase = (Ctrl & 8) != 0 ? 0x1000 : 0;
-        for (int row = 0; row < h; row++)
+        int rows = Math.Min(h, dest.Length / 8); // a span smaller than the sprite gets the rows that fit
+        for (int row = 0; row < rows; row++)
         {
             int sr = s.FlipY ? h - 1 - row : row;
             int addr = h == 16 ? ((t & 1) * 0x1000) + ((t & 0xFE) + (sr >> 3)) * 16 + (sr & 7) : spBase + t * 16 + sr;
@@ -86,15 +92,12 @@ public sealed partial class Ppu
     internal void RenderBackground(Span<uint> px)
     {
         int bgBase = (Ctrl & 0x10) != 0 ? 0x1000 : 0;
-        var chr = new byte[0x1000];
+        var chr = _bgChr;
         for (int a = 0; a < 0x1000; a++) chr[a] = PeekVram((ushort)(bgBase + a));
-        var nt = new byte[4][];
+        var nt = _bgNt;
         for (int n = 0; n < 4; n++)
-        {
-            nt[n] = new byte[0x400];
             for (int a = 0; a < 0x400; a++) nt[n][a] = PeekVram((ushort)(0x2000 + n * 0x400 + a));
-        }
-        var bgPal = new uint[16];
+        var bgPal = _bgPal;
         for (int i = 0; i < 16; i++) bgPal[i] = RenderColor(i >> 2, i & 3);
         for (int n = 0; n < 4; n++)
         {

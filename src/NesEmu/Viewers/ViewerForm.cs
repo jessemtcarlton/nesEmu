@@ -77,11 +77,13 @@ public abstract class ViewerForm : Form
     {
         _lastRefresh = Environment.TickCount64;
         if (IsDisposed || !Visible && !Created) return;
-        if (WindowState == FormWindowState.Minimized) return;
-        // a viewer belongs to the system it opened on: another system's core would make its reads meaningless
+        // a viewer belongs to the system it opened on: another system's core would make its reads meaningless (checked first,
+        // so a minimized viewer on a closed system is closed too)
         if (Host.RunningSystem != _system) { Close(); return; }
+        if (WindowState == FormWindowState.Minimized) return;
         long t0 = Trace ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
-        try { RefreshView(); }
+        // every core read of a viewer runs under EmuLock, so the emulation thread never changes a size or a buffer between two reads
+        try { lock (Host.EmuLock) RefreshView(); }
         catch (Exception) { RefreshFailures++; /* racy reads of live emulator state may fail transiently; the selftest counts them */ }
         if (Trace) { Update(); Console.Error.WriteLine("T " + GetType().Name + " " + System.Diagnostics.Stopwatch.GetElapsedTime(t0).TotalMilliseconds.ToString("0.00", CultureInfo.InvariantCulture) + " " + Environment.TickCount64); }
     }

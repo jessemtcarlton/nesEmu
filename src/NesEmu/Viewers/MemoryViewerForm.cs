@@ -53,7 +53,8 @@ public sealed class MemoryViewerForm : ViewerForm
             if (_combo.SelectedIndex < 0) return;
             var r = _spaces[_combo.SelectedIndex];
             if (!r.CanWrite) return;
-            try { lock (Host.EmuLock) r.Poke(off, v); } catch { }
+            // hardcore refuses an edit (and says so) before any byte changes; the check and the poke share the lock
+            try { lock (Host.EmuLock) { if (Host.HardcoreBlocks("Memory editing")) return; r.Poke(off, v); } } catch { }
         };
         Theme.Apply(this, keepFont: true);
         this.AutoScale96();

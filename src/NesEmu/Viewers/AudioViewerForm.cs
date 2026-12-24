@@ -1,5 +1,6 @@
 using NesCore;
 using NesCore.Inspect;
+using NesCore.Systems;
 
 namespace NesEmu.Viewers;
 
@@ -90,10 +91,14 @@ public sealed class AudioViewerForm : ViewerForm
         Controls.Add(split);
 
         lock (Host.EmuLock) _snd.SetSoundHistory(true);
+        // the viewer's own core, whichever core runs by now: unmuting is always allowed and no other core is touched
         FormClosed += (_, _) =>
         {
-            for (int c = 0; c < _channels; c++) Host.SetDebugSoundMute(c, false);
-            lock (Host.EmuLock) _snd.SetSoundHistory(false);
+            lock (Host.EmuLock)
+            {
+                for (int c = 0; c < _channels; c++) _snd.SetSoundChannelMuted(c, false);
+                _snd.SetSoundHistory(false);
+            }
         };
         Theme.Apply(this, keepFont: true);
         this.AutoScale96();
@@ -109,26 +114,40 @@ public sealed class AudioViewerForm : ViewerForm
         for (int i = 0; i < _channels; i++) { if (_solo[i].Checked) solo |= 1 << i; if (_mute[i].Checked) m |= 1 << i; }
         _updating = false;
         int mask = solo != 0 ? (~solo & ((1 << _channels) - 1)) : m;
-        // the host refuses a mute in hardcore mode or during netplay (and says so); the scope shows what the core has
-        for (int c = 0; c < _channels; c++) Host.SetDebugSoundMute(c, (mask >> c & 1) != 0);
-        for (int i = 0; i < _channels; i++) { _scopes[i].Dim = _snd.SoundChannelMuted(i); _scopes[i].Invalidate(); }
+        // one host call per click: a refused mute is reported once, and RefreshView shows what the core really has
+        Host.SetDebugSoundMutes((IConsoleCore)_snd, mask);
     }
 
     protected override void RefreshView()
     {
-        for (int r = 0; r < _rows; r++)
+        // the core is read under EmuLock; the controls are updated after it is released
+        bool textDue = !(_textClock.ElapsedMilliseconds < 250 && _text.TextLength > 0); // the register text: 4 updates/s
+        string? s = null;
+        lock (Host.EmuLock)
         {
-            // the master mix is channel SoundChannelCount for the history
-            int got = _snd.SoundChannelHistory(r, _raw);
-            if (got == AudioTap.Size) AudioTap.Trigger(_raw, _scopes[r].Data, Window);
-            else Array.Clear(_scopes[r].Data);
-            _scopes[r].Invalidate();
+            for (int r = 0; r < _rows; r++)
+            {
+                // the master mix is channel SoundChannelCount for the history
+                int got = _snd.SoundChannelHistory(r, _raw);
+                if (got == AudioTap.Size) AudioTap.Trigger(_raw, _scopes[r].Data, Window);
+                else Array.Clear(_scopes[r].Data);
+            }
+            for (int i = 0; i < _channels; i++) _scopes[i].Dim = _snd.SoundChannelMuted(i);
+            if (textDue) s = _snd.SoundDescription();
         }
-        // the register text is for reading, not watching: 4 updates/s keeps it legible and cheap
-        if (_textClock.ElapsedMilliseconds < 250 && _text.TextLength > 0) return;
+        for (int i = 0; i < _channels; i++)
+        {
+            _scopes[i].Invalidate();
+            // the boxes show the core's mutes: a refused mute or solo leaves them unticked, not lying
+            if (_mute[i].Checked != _scopes[i].Dim && !_updating)
+            {
+                _updating = true; _mute[i].Checked = _scopes[i].Dim; _updating = false;
+            }
+        }
+        _scopes[_channels].Invalidate();
+        if (!textDue) return;
         _textClock.Restart();
-        string s = _snd.SoundDescription();
-        if (_text.Text != s)
+        if (s != null && _text.Text != s)
         {
             int sel = _text.SelectionStart;
             _text.Text = s;

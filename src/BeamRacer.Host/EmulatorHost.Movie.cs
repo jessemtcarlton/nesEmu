@@ -1,4 +1,5 @@
 using NesCore;
+using NesCore.Inspect;
 
 namespace NesEmu;
 

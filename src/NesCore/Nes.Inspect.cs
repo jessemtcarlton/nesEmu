@@ -27,7 +27,7 @@ public sealed partial class Nes : ISpriteInspector, ITileInspector, ILayerInspec
     {
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, NesSprites);
-        if (!IsLoaded) { Ppu.SpriteEntry(index, out var s); dest[..(8 * s.Height)].Clear(); return; }
+        if (!IsLoaded) { Ppu.SpriteEntry(index, out var s); dest[..Math.Min(dest.Length, 8 * s.Height)].Clear(); return; }
         Ppu.RenderSpriteEntry(index, dest);
     }
 
@@ -37,13 +37,16 @@ public sealed partial class Nes : ISpriteInspector, ITileInspector, ILayerInspec
 
     void ITileInspector.GetTileSheet(int sheet, out TileSheetInfo info)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(sheet);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(sheet, 2);
-        info = new TileSheetInfo { Name = sheet == 0 ? "Pattern table $0000" : "Pattern table $1000", Columns = 16, Rows = 16, BitsPerPixel = 2 };
+        info = new TileSheetInfo { Name = sheet == 0 ? "Pattern table $0000" : "Pattern table $1000", Columns = 16, Rows = 16, BitsPerPixel = 2, BaseAddress = sheet * 0x1000, BytesPerTile = 16 };
     }
 
     void ITileInspector.RenderTileSheet(int sheet, int palette, Span<uint> dest)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(sheet);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(sheet, 2);
+        ArgumentOutOfRangeException.ThrowIfNegative(palette);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(palette, 8);
         if (!IsLoaded) { dest[..(128 * 128)].Clear(); return; }
         Ppu.RenderPatternTable(sheet, palette, dest);
@@ -55,6 +58,7 @@ public sealed partial class Nes : ISpriteInspector, ITileInspector, ILayerInspec
 
     void ILayerInspector.GetLayer(int layer, out LayerInfo info)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(layer);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(layer, 1);
         info = new LayerInfo
         {
@@ -73,6 +77,7 @@ public sealed partial class Nes : ISpriteInspector, ITileInspector, ILayerInspec
 
     string ILayerInspector.DescribeMapPosition(int layer, int x, int y)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(layer);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(layer, 1);
         if (!IsLoaded || x < 0 || y < 0 || x >= 512 || y >= 480) return "";
         int ntIdx = (y / 240 >= 1 ? 2 : 0) + (x / 256 >= 1 ? 1 : 0);
@@ -89,6 +94,7 @@ public sealed partial class Nes : ISpriteInspector, ITileInspector, ILayerInspec
 
     void ILayerInspector.RenderLayer(int layer, Span<uint> dest)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(layer);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(layer, 1);
         if (!IsLoaded) { dest[..(512 * 480)].Clear(); return; }
         Ppu.RenderBackground(dest);
@@ -109,14 +115,18 @@ public sealed partial class Nes : ISpriteInspector, ITileInspector, ILayerInspec
 
     uint IPaletteInspector.PaletteColor(int palette, int index)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(palette);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(palette, 8);
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, 4);
         return Ppu.StoredColor(palette * 4 + index);
     }
 
     int IPaletteInspector.PaletteRawValue(int palette, int index)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(palette);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(palette, 8);
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, 4);
         return Ppu.PaletteRam[palette * 4 + index];
     }
@@ -190,12 +200,12 @@ public sealed partial class Nes : ISpriteInspector, ITileInspector, ILayerInspec
         ArgumentOutOfRangeException.ThrowIfGreaterThan(channel, ((ISoundInspector)this).SoundChannelCount);
         if (_history == null || Apu.Tap != _history || dest.Length == 0) return 0;
         _historyRaw ??= new float[AudioTap.Size];
-        // the tap is one ring per channel, master last; a channel's full scale is its half-range
+        // the tap is one ring per channel, master last; the output runs 0..FullScale, so half of it is the middle of the scope
         int tapChannel = channel == 6 ? AudioTap.Master : channel;
         _history.Copy(tapChannel, _historyRaw);
         float half = AudioTap.FullScale[tapChannel] / 2f;
         int n = Math.Min(dest.Length, AudioTap.Size);
-        for (int i = 0; i < n; i++) dest[i] = _historyRaw[AudioTap.Size - n + i] / half;
+        for (int i = 0; i < n; i++) dest[i] = Math.Clamp(_historyRaw[AudioTap.Size - n + i] / half - 1f, -1f, 1f);
         return n;
     }
 

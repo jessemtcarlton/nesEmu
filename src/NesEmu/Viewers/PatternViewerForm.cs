@@ -73,7 +73,7 @@ public sealed class PatternViewerForm : ViewerForm
         Add(_grid, 8, 366);
         Add(_spriteInfo, 8, 316);
         Add(new Label { Text = "Sprite table", AutoSize = true }, 250, 344);
-        foreach (var (name, w) in new[] { ("#", 32), ("X", 36), ("Y", 36), ("Tile", 42), ("Pal", 34), ("Pri", 42), ("H", 28), ("V", 28) })
+        foreach (var (name, w) in new[] { ("#", 32), ("X", 36), ("Y", 36), ("Tile", 42), ("Pal", 72), ("Pri", 58), ("H", 36), ("V", 36) })
             _list.Columns.Add(name, w);
         DpiUi.ScaleColumns(_list);
         Add(_list, 250, 366);
@@ -112,7 +112,7 @@ public sealed class PatternViewerForm : ViewerForm
             var s = _sprites[i];
             e.Item = new ListViewItem(new[]
             {
-                i.ToString("D2", CultureInfo.InvariantCulture), $"{s.RawX:X2}", $"{s.RawY:X2}", $"{s.Tile:X2}", s.Palette.ToString(CultureInfo.InvariantCulture),
+                i.ToString("D2", CultureInfo.InvariantCulture), $"{s.RawX:X2}", $"{s.RawY:X2}", $"{s.Tile:X2}", PaletteLabel(s.Palette),
                 s.BehindBackground ? "back" : "front", s.FlipX ? "H" : "", s.FlipY ? "V" : "",
             });
         };
@@ -158,8 +158,12 @@ public sealed class PatternViewerForm : ViewerForm
         if (x < 0 || sheet >= _sheets.Length) { _info.Text = ""; return; }
         var info = _sheets[sheet];
         int tile = (y / 8) * info.Columns + x / 8;
-        _info.Text = $"{info.Name}  tile ${tile:X2}";
+        _info.Text = $"{info.Name}  tile ${tile:X2}  address ${info.BaseAddress + tile * info.BytesPerTile:X4}";
     }
+
+    /// <summary>The core's name for a sprite's palette ("Sprite 1", "OBP0", "Object 3"); the number when the core has no such palette.</summary>
+    string PaletteLabel(int palette) =>
+        palette >= 0 && palette < _pal.PaletteCount ? _pal.PaletteName(palette) : palette.ToString(CultureInfo.InvariantCulture);
 
     /// <summary>The viewer's copies of what the core shows: sprites, sheets, palette entries (no core state is read by the UI thread after this).</summary>
     protected override void RefreshView()
@@ -279,9 +283,10 @@ public sealed class PatternViewerForm : ViewerForm
         }
         public void Update(uint[] argb, int[] raw, int sel)
         {
-            _argb = new int[argb.Length];
+            // the buffers are kept while the palette's size holds: a refresh allocates nothing
+            if (_argb.Length != argb.Length) { _argb = new int[argb.Length]; _raw = new int[raw.Length]; }
             for (int i = 0; i < argb.Length; i++) _argb[i] = unchecked((int)argb[i]);
-            _raw = (int[])raw.Clone();
+            raw.AsSpan().CopyTo(_raw);
             _sel = sel;
             Invalidate();
         }

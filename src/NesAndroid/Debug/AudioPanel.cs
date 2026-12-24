@@ -144,7 +144,7 @@ public sealed class AudioPanel : DebugPanel
     readonly AudioTap _tap = new();
     string _text = "";
     int _mute, _solo, _appliedMask;
-    bool _maskDirty = true;
+    bool _maskDirty = true, _lastAllowed = true;
 
     public AudioPanel(Context c)
     {
@@ -175,9 +175,12 @@ public sealed class AudioPanel : DebugPanel
     {
         var apu = nes.Apu;
         if (apu.Tap != _tap) apu.Tap = _tap;
-        if (_maskDirty)
+        // the mutes go through the shared rules: refused while hardcore or netplay applies, and cleared then
+        bool allowed = NesCore.Inspect.DebugMutes.MayMute(MutesRestricted, false);
+        if (_maskDirty || allowed != _lastAllowed)
         {
-            _appliedMask = _solo != 0 ? ~_solo & 0x3F : _mute & 0x3F;
+            _lastAllowed = allowed;
+            _appliedMask = !allowed ? 0 : _solo != 0 ? ~_solo & 0x3F : _mute & 0x3F;
             apu.MuteMask = _appliedMask;
             _maskDirty = false;
         }

@@ -35,12 +35,14 @@ public sealed partial class GameBoy : ISpriteInspector, ITileInspector, ILayerIn
 
     void ITileInspector.GetTileSheet(int sheet, out TileSheetInfo info)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(sheet);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(sheet, CgbMode ? 2 : 1);
-        info = new TileSheetInfo { Name = sheet == 0 ? "VRAM bank 0 ($8000-$97FF)" : "VRAM bank 1 ($8000-$97FF)", Columns = 16, Rows = 24, BitsPerPixel = 2 };
+        info = new TileSheetInfo { Name = sheet == 0 ? "VRAM bank 0 ($8000-$97FF)" : "VRAM bank 1 ($8000-$97FF)", Columns = 16, Rows = 24, BitsPerPixel = 2, BaseAddress = 0x8000, BytesPerTile = 16 };
     }
 
     void ITileInspector.RenderTileSheet(int sheet, int palette, Span<uint> dest)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(sheet);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(sheet, CgbMode ? 2 : 1);
         ArgumentOutOfRangeException.ThrowIfNegative(palette);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(palette, GbPpu.InspectPaletteCount(CgbMode));
@@ -53,6 +55,7 @@ public sealed partial class GameBoy : ISpriteInspector, ITileInspector, ILayerIn
 
     void ILayerInspector.GetLayer(int layer, out LayerInfo info)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(layer);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(layer, 2);
         bool windowOn = (Ppu.Lcdc & 0x20) != 0 && (CgbMode || (Ppu.Lcdc & 1) != 0);
         info = new LayerInfo { MapWidth = 256, MapHeight = 256, ViewWidth = 160, ViewHeight = 144, WindowX = Ppu.Wx - 7, WindowY = Ppu.Wy };
@@ -76,6 +79,7 @@ public sealed partial class GameBoy : ISpriteInspector, ITileInspector, ILayerIn
 
     void ILayerInspector.RenderLayer(int layer, Span<uint> dest)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(layer);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(layer, 2);
         int map = layer == 0 ? ((Ppu.Lcdc & 8) != 0 ? 0x1C00 : 0x1800) : ((Ppu.Lcdc & 0x40) != 0 ? 0x1C00 : 0x1800);
         Ppu.InspectMap(map, CgbMode, _cgbHardware, dest);
@@ -97,14 +101,18 @@ public sealed partial class GameBoy : ISpriteInspector, ITileInspector, ILayerIn
 
     uint IPaletteInspector.PaletteColor(int palette, int index)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(palette);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(palette, GbPpu.InspectPaletteCount(CgbMode));
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, 4);
         return Ppu.InspectColor(CgbMode, _cgbHardware, palette, index);
     }
 
     int IPaletteInspector.PaletteRawValue(int palette, int index)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(palette);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(palette, GbPpu.InspectPaletteCount(CgbMode));
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, 4);
         return Ppu.InspectRaw(CgbMode, palette, index);
     }
@@ -115,42 +123,49 @@ public sealed partial class GameBoy : ISpriteInspector, ITileInspector, ILayerIn
 
     int ISoundInspector.SoundChannelMaxLevel(int channel)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(channel);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(channel, Channels);
         return 15;
     }
 
     string ISoundInspector.SoundChannelName(int channel)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(channel);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(channel, Channels);
         return channel switch { 0 => "Pulse 1", 1 => "Pulse 2", 2 => "Wave", _ => "Noise" };
     }
 
     string ISoundInspector.SoundChannelState(int channel)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(channel);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(channel, Channels);
         return Apu.ChannelState(channel);
     }
 
     int ISoundInspector.SoundChannelLevel(int channel)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(channel);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(channel, Channels);
         return Apu.ChannelLevel(channel);
     }
 
     bool ISoundInspector.SoundChannelMuted(int channel)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(channel);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(channel, Channels);
         return (Apu.MuteMask >> channel & 1) != 0;
     }
 
     void ISoundInspector.SetSoundChannelMuted(int channel, bool muted)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(channel);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(channel, Channels);
         Apu.MuteMask = muted ? Apu.MuteMask | 1 << channel : Apu.MuteMask & ~(1 << channel);
     }
 
     string ILayerInspector.DescribeMapPosition(int layer, int x, int y)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(layer);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(layer, 2);
         if ((uint)x >= 256 || (uint)y >= 256) return "";
         int map = layer == 0 ? ((Ppu.Lcdc & 8) != 0 ? 0x1C00 : 0x1800) : ((Ppu.Lcdc & 0x40) != 0 ? 0x1C00 : 0x1800);

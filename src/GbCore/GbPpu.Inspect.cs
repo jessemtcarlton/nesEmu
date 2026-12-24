@@ -83,7 +83,8 @@ public sealed partial class GbPpu
         int tile = s.Tile;
         if (s.Height == 16) tile &= 0xFE; // a tall sprite's two tiles: the even one is the top
         int bankBase = s.Bank * 0x2000;
-        for (int r = 0; r < s.Height; r++)
+        int rows = Math.Min(s.Height, dest.Length / 8); // a span smaller than the sprite gets the rows that fit
+        for (int r = 0; r < rows; r++)
         {
             int src = s.FlipY ? s.Height - 1 - r : r;
             int at = bankBase + (tile + (src >> 3)) * 16 + (src & 7) * 2;
