@@ -231,6 +231,7 @@ public sealed class PatternViewerForm : ViewerForm
     {
         int w = info.Columns * 8, h = info.Rows * 8;
         if (view.ImgW != w || view.ImgH != h) view.SetImageSize(w, h);
+        view.Zoom = h * 2 > 256 ? 1 : 2; // a 16-row sheet at 2x (the NES's pattern tables); taller sheets (the Game Boy's 24 rows) at 1x to keep the layout
     }
 
     /// <summary>The viewer's int buffer as the uint pixels the core writes (same size, same bits).</summary>

@@ -174,8 +174,9 @@ public sealed partial class Nes : ISpriteInspector, ITileInspector, ILayerInspec
 
     // ---------------------------------------------------------------- history
 
-    AudioTap? _history;
-    float[]? _historyRaw;
+    // the viewer's waveform tap and its scratch copy: debug-only, never in a save state
+    [NonState] AudioTap? _history;
+    [NonState] float[]? _historyRaw;
 
     void ISoundInspector.SetSoundHistory(bool on)
     {

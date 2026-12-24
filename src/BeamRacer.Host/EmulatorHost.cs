@@ -323,6 +323,7 @@ public sealed partial class EmulatorHost : IDisposable
                             Lua.AfterFrame();
                             // RetroAchievements: real frames only (run-ahead's speculative frames were rolled back above)
                             AchievementsFrame(tas != null || Movies.Mode == MovieMode.Playing);
+                            EnforceDebugMutes(); // EmulatorHost.DebugMutes.cs: hardcore or netplay clears the viewers' mutes
                             if (Nsf != null) { Nsf.Update(); if (Nsf.Stopped) Paused = true; } // NSF player: fade, end of track, auto-advance
                         }
                         if (frameDone && np == null) AutoSaveTick(); // periodic autosave (EmulatorHost.Close.cs)

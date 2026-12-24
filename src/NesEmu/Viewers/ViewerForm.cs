@@ -82,11 +82,14 @@ public abstract class ViewerForm : Form
         if (Host.RunningSystem != _system) { Close(); return; }
         long t0 = Trace ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
         try { RefreshView(); }
-        catch (Exception) { /* racy reads of live emulator state may fail transiently */ }
+        catch (Exception) { RefreshFailures++; /* racy reads of live emulator state may fail transiently; the selftest counts them */ }
         if (Trace) { Update(); Console.Error.WriteLine("T " + GetType().Name + " " + System.Diagnostics.Stopwatch.GetElapsedTime(t0).TotalMilliseconds.ToString("0.00", CultureInfo.InvariantCulture) + " " + Environment.TickCount64); }
     }
 
     protected abstract void RefreshView();
+
+    /// <summary>Refreshes that threw (a racy read of live state can; the selftest expects none while the viewer is open).</summary>
+    public int RefreshFailures { get; private set; }
 
     long _lastRefresh;
 

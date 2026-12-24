@@ -92,11 +92,8 @@ public sealed class AudioViewerForm : ViewerForm
         lock (Host.EmuLock) _snd.SetSoundHistory(true);
         FormClosed += (_, _) =>
         {
-            lock (Host.EmuLock)
-            {
-                _snd.SetSoundHistory(false);
-                for (int c = 0; c < _channels; c++) _snd.SetSoundChannelMuted(c, false);
-            }
+            for (int c = 0; c < _channels; c++) Host.SetDebugSoundMute(c, false);
+            lock (Host.EmuLock) _snd.SetSoundHistory(false);
         };
         Theme.Apply(this, keepFont: true);
         this.AutoScale96();
@@ -112,9 +109,9 @@ public sealed class AudioViewerForm : ViewerForm
         for (int i = 0; i < _channels; i++) { if (_solo[i].Checked) solo |= 1 << i; if (_mute[i].Checked) m |= 1 << i; }
         _updating = false;
         int mask = solo != 0 ? (~solo & ((1 << _channels) - 1)) : m;
-        lock (Host.EmuLock)
-            for (int c = 0; c < _channels; c++) _snd.SetSoundChannelMuted(c, (mask >> c & 1) != 0);
-        for (int i = 0; i < _channels; i++) { _scopes[i].Dim = (mask & (1 << i)) != 0; _scopes[i].Invalidate(); }
+        // the host refuses a mute in hardcore mode or during netplay (and says so); the scope shows what the core has
+        for (int c = 0; c < _channels; c++) Host.SetDebugSoundMute(c, (mask >> c & 1) != 0);
+        for (int i = 0; i < _channels; i++) { _scopes[i].Dim = _snd.SoundChannelMuted(i); _scopes[i].Invalidate(); }
     }
 
     protected override void RefreshView()

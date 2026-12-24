@@ -1,3 +1,4 @@
+using NesEmu;
 using GbCore;
 using NesCore;
 using NesCore.Inspect;
@@ -68,6 +69,8 @@ static class InspectTest
         ZeroAllocationWithoutViewers(dmg);
         NesSoundMute();
         NesZeroAllocationWithoutViewers();
+        HardcoreAndNetplayMutes(dmg, "game boy");
+        HardcoreAndNetplayMutes(new Nes(), "nes");
 
         Console.WriteLine(_fail == 0 ? "inspecttest: all checks passed" : $"inspecttest: {_fail} check(s) FAILED");
         return _fail == 0 ? 0 : 1;
@@ -478,5 +481,30 @@ static class InspectTest
         for (int f = 0; f < 300; f++) nes.RunFrame();
         long bytes = GC.GetAllocatedBytesForCurrentThread() - before;
         Check(bytes == 0, $"nes: 300 frames with no viewer open allocate nothing ({bytes} bytes)");
+    }
+
+    /// <summary>A debug mute is refused in hardcore mode and during netplay, both clear the mutes that are set, and unmuting always
+    /// works (the host's rules, run on the real core).</summary>
+    static void HardcoreAndNetplayMutes(IConsoleCore core, string name)
+    {
+        var snd = (ISoundInspector)core;
+        if (core is Nes nes) nes.LoadCartridge(Cartridge.Load(nes, Path.Combine(_root, "testroms", "other", "nestest.nes")));
+        bool plain = DebugMutes.TrySetMuted(core, 0, true, hardcore: false, netplay: false);
+        Check(plain && snd.SoundChannelMuted(0), $"{name}: a channel can be muted with neither hardcore mode nor netplay");
+        int cleared = DebugMutes.ClearIfRestricted(core, hardcore: true, netplay: false);
+        Check(cleared == 1 && !snd.SoundChannelMuted(0), $"{name}: hardcore mode clears the mutes that are set ({cleared} cleared)");
+
+        DebugMutes.TrySetMuted(core, 1, true, hardcore: false, netplay: false);
+        bool refusedHardcore = !DebugMutes.TrySetMuted(core, 0, true, hardcore: true, netplay: false);
+        Check(refusedHardcore && !snd.SoundChannelMuted(0) && snd.SoundChannelMuted(1), $"{name}: a mute is refused in hardcore mode");
+        bool unmuteInHardcore = DebugMutes.TrySetMuted(core, 1, false, hardcore: true, netplay: false);
+        Check(unmuteInHardcore && !snd.SoundChannelMuted(1), $"{name}: unmuting still works in hardcore mode");
+
+        DebugMutes.TrySetMuted(core, 2, true, hardcore: false, netplay: false);
+        int netCleared = DebugMutes.ClearIfRestricted(core, hardcore: false, netplay: true);
+        bool refusedNetplay = !DebugMutes.TrySetMuted(core, 0, true, hardcore: false, netplay: true);
+        Check(netCleared == 1 && !snd.SoundChannelMuted(2) && refusedNetplay && !snd.SoundChannelMuted(0),
+            $"{name}: a netplay session clears the mutes and refuses new ones");
+        Check(DebugMutes.ClearIfRestricted(core, hardcore: false, netplay: false) == 0, $"{name}: with neither applying nothing is cleared");
     }
 }
