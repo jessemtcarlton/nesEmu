@@ -8,8 +8,9 @@ using NesCore.Systems;
 
 /// <summary>
 /// Compatibility sweep over a ROM library (NES, Game Boy / Color, SG-1000, Master System, Game Gear, Mega Drive, PC Engine / SuperGrafx; the system comes from the file or the zip's entry):
-///   NesTest compat &lt;dir-or-rom&gt;... [--seconds S | --frames N] [--jobs N] [--shots dir] [--csv out.csv] [--md out.md] [--json dir] [--recursive]
+///   NesTest compat &lt;dir-or-rom&gt;... [--seconds S | --frames N] [--jobs N] [--shots dir] [--csv out.csv] [--md out.md] [--json dir] [--replace] [--recursive]
 /// Sega CD discs (.cue, .chd) run with the built-in BIOS, or with --mcdbios &lt;dir&gt; the user's originals from that folder.
+/// The Sega CD boot ROMs (bios_CD_U/E/J.bin, McdBios.FileNames) and the folders named BIOS / BIOS Files are not games and are not run.
 /// Each ROM runs headless for S emulated seconds (default 60; --frames sets a frame count instead) with a scripted "press Start /
 /// A now and then, then walk right" input, in parallel (at most --jobs workers, NES_TEST_THREADS caps it). Game Boy games run on
 /// the model their header asks for (Auto). Statuses, worst first:
@@ -25,12 +26,15 @@ static partial class CompatTest
     internal sealed record Result(string Rom, string System, string Hw, uint Crc, int Mapper, string Status, string Detail, int Colors,
         double Coverage, int LastChange, int Frames, long Samples, long Nan, long Clips, float Peak, double Secs);
 
+    /// <summary>A cue sheet's FILE line: the track file's name (quoted or not), then its type.</summary>
+    static readonly System.Text.RegularExpressions.Regex CueFileLine = new(@"^\s*FILE\s+""?([^""]+?)""?\s+\S+\s*$", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
     /// <summary>Statuses in report order (worst first).</summary>
     static readonly string[] Order = ["loadfail", "unsupported", "exception", "jam", "lock", "hang", "basic-error", "blank", "blank-end", "frozen", "audio-nan", "audio-clip", "ok"];
 
     public static int Run(string[] a)
     {
-        int frames = 0; double seconds = 60; string? shots = null, csv = null, md = null, json = null; bool recursive = false; int jobs = Limits.MaxThreads;
+        int frames = 0; double seconds = 60; string? shots = null, csv = null, md = null, json = null; bool recursive = false, replace = false; int jobs = Limits.MaxThreads;
         var inputs = new List<string>();
         SetMcdBios("builtin");
         for (int i = 1; i < a.Length; i++)
@@ -45,6 +49,7 @@ static partial class CompatTest
                 case "--json": json = a[++i]; break;
                 case "--jobs": jobs = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); break;
                 case "--recursive": recursive = true; break;
+                case "--replace": replace = true; break;
                 case "--mcdbios": SetMcdBios(a[++i]); break;
                 default:
                     if (a[i].StartsWith('@')) inputs.AddRange(File.ReadAllLines(a[i][1..]).Where(l => l.Length > 0)); // @list.txt = one ROM path per line
@@ -57,12 +62,24 @@ static partial class CompatTest
         foreach (var p in inputs)
         {
             if (File.Exists(p)) { roms.Add(p); continue; }
-            foreach (var f in Directory.EnumerateFiles(p, "*", recursive ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly))
+            foreach (var f in FilesOf(p, recursive))
             {
                 var ext = Path.GetExtension(f).ToLowerInvariant();
                 if (ext is ".cue" or ".chd" or ".nes" or ".zip" or ".fds" or ".unf" or ".gb" or ".gbc" or ".sms" or ".gg" or ".sg" or ".sc" or ".mk3" or ".md" or ".gen" or ".smd" or ".bin" or ".32x" or ".pce" or ".sgx" || Platforms.PluginExtensions.Contains(ext)) roms.Add(f);
             }
         }
+        // a BIOS file is a .bin that would run as a Mega Drive game: it is firmware, and it is not swept (it would replace md.json)
+        roms.RemoveAll(IsBiosFile);
+        // the track files a cue sheet names are the sheet's disc, not games of their own (a Sega CD .bin would run as Mega Drive)
+        var tracks = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var cue in roms.Where(r => Path.GetExtension(r).Equals(".cue", StringComparison.OrdinalIgnoreCase)))
+            try
+            {
+                foreach (var line in File.ReadLines(cue))
+                    if (CueFileLine.Match(line) is { Success: true } m) tracks.Add(Path.GetFullPath(Path.Combine(Path.GetDirectoryName(cue)!, m.Groups[1].Value)));
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // an unreadable sheet is swept as it is: it fails there, with its reason
+        roms.RemoveAll(r => tracks.Contains(Path.GetFullPath(r)));
         roms.Sort(StringComparer.OrdinalIgnoreCase);
         if (shots != null) Directory.CreateDirectory(shots);
         Console.WriteLine($"compat: {roms.Count} ROMs, {(frames > 0 ? frames + " frames" : seconds + " s")} each, {Limits.Jobs(jobs)} workers");
@@ -88,7 +105,8 @@ static partial class CompatTest
             File.WriteAllText(csv, sb.ToString());
         }
         if (md != null) File.WriteAllText(md, Markdown(list, sw.Elapsed));
-        if (json != null) CompatJson.WriteSystems(json, list, FormattableString.Invariant($"NesTest compat, {(frames > 0 ? frames + " frames" : seconds + " s")} per game, scripted input"));
+        bool jsonWritten = true;
+        if (json != null) jsonWritten = CompatJson.WriteSystems(json, list, FormattableString.Invariant($"NesTest compat, {(frames > 0 ? frames + " frames" : seconds + " s")} per game, scripted input"), replace);
         Console.WriteLine();
         foreach (var sys in list.GroupBy(r => r.System).OrderBy(g => g.Key))
         {
@@ -100,7 +118,30 @@ static partial class CompatTest
         if (unsup.Count > 0)
             Console.WriteLine("unsupported: " + string.Join(", ", unsup.Select(g => $"{g.Key.System} {(g.Key.System == "NES" ? g.Key.Mapper.ToString() : "0x" + g.Key.Mapper.ToString("X2"))} (x{g.Count()})")));
         Console.WriteLine($"compat: {list.Count} ROMs in {sw.Elapsed.TotalMinutes:F1} min");
-        return 0;
+        return jsonWritten ? 0 : 1;
+    }
+
+    /// <summary>The files of a folder, and with <paramref name="recursive"/> those of its subfolders, except the BIOS folders: a Sega CD
+    /// collection keeps the boot ROMs in one.</summary>
+    static IEnumerable<string> FilesOf(string dir, bool recursive)
+    {
+        foreach (var f in Directory.EnumerateFiles(dir)) yield return f;
+        if (!recursive) yield break;
+        foreach (var sub in Directory.EnumerateDirectories(dir))
+            if (!IsBiosFolder(sub))
+                foreach (var f in FilesOf(sub, true)) yield return f;
+    }
+
+    /// <summary>A Sega CD boot ROM by the names the finder looks for (bios_CD_U.bin and the others, <see cref="MdCore.McdBios.FileNames"/>).</summary>
+    internal static bool IsBiosFile(string path) =>
+        MdCore.McdBios.FileNames.Any(names => names.Contains(Path.GetFileName(path), StringComparer.OrdinalIgnoreCase));
+
+    /// <summary>A folder of firmware, not games: named BIOS or BIOS Files (in any case, with spaces, _ or - ignored), or named for a boot ROM.</summary>
+    static bool IsBiosFolder(string dir)
+    {
+        string name = Path.GetFileName(dir);
+        string key = name.Replace(" ", "").Replace("_", "").Replace("-", "").ToLowerInvariant();
+        return key is "bios" or "biosfiles" || IsBiosFile(name);
     }
 
     static string Markdown(List<Result> list, TimeSpan took)
