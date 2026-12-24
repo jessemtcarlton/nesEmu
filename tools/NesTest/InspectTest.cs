@@ -91,39 +91,60 @@ static class InspectTest
         return gb;
     }
 
-    /// <summary>Every byte of every address space, every sprite, tile sheet, layer, palette and channel read through the viewer
-    /// interfaces: the full save state and the picture are the same afterwards.</summary>
+    /// <summary>Every memory space and every viewer read, one at a time: the save state and the picture are compared before and
+    /// after each one. (A single toggle that happens an even number of times in a loop would cancel out, so each read is checked alone.)</summary>
     static void PeekHasNoEffects(GameBoy gb, string name)
     {
-        byte[] stateBefore = gb.SaveState();
-        var pictureBefore = (uint[])gb.FrameBuffer.Clone();
-        uint hashBefore = gb.StateHash();
-
-        var sink = new byte[0x10000];
-        foreach (var space in gb.Memory) space.PeekBlock(0, sink);
-        ReadEverything(gb);
-
-        byte[] stateAfter = gb.SaveState();
-        Check(stateBefore.AsSpan().SequenceEqual(stateAfter) && gb.StateHash() == hashBefore && gb.FrameBuffer.AsSpan().SequenceEqual(pictureBefore),
-            $"{name}: reading every memory space and every viewer image leaves the save state and the picture unchanged");
-    }
-
-    static void ReadEverything(GameBoy gb)
-    {
         ISpriteInspector s = gb; ITileInspector t = gb; ILayerInspector l = gb; IPaletteInspector p = gb; ISoundInspector c = gb;
+        var sink = new byte[0x10000];
         var sprite = new uint[128];
-        for (int i = 0; i < s.SpriteCount; i++) { s.GetSprite(i, out var info); s.RenderSprite(i, sprite.AsSpan(0, info.Width * info.Height)); }
         var sheet = new uint[128 * 192];
-        for (int i = 0; i < t.TileSheetCount; i++)
-        {
-            t.GetTileSheet(i, out var sh);
-            for (int pal = 0; pal < p.PaletteCount; pal++) t.RenderTileSheet(i, pal, sheet.AsSpan(0, sh.Columns * 8 * sh.Rows * 8));
-        }
         var map = new uint[256 * 256];
-        for (int i = 0; i < l.LayerCount; i++) { l.GetLayer(i, out _); l.RenderLayer(i, map); }
+        var reads = new List<(string What, Action Read)>();
+        foreach (var space in gb.Memory) { var m = space; reads.Add(($"memory {m.Name}", () => m.PeekBlock(0, sink))); }
+        for (int i = 0; i < s.SpriteCount; i++)
+        {
+            int k = i;
+            reads.Add(($"sprite {k}", () => { s.GetSprite(k, out var info); s.RenderSprite(k, sprite.AsSpan(0, info.Width * info.Height)); }));
+        }
+        for (int i = 0; i < t.TileSheetCount; i++)
+            for (int pal = 0; pal < p.PaletteCount; pal++)
+            {
+                int sh = i, pa = pal;
+                reads.Add(($"tile sheet {sh} palette {pa}", () => { t.GetTileSheet(sh, out var info); t.RenderTileSheet(sh, pa, sheet.AsSpan(0, info.Columns * 8 * info.Rows * 8)); }));
+            }
+        for (int i = 0; i < l.LayerCount; i++)
+        {
+            int k = i;
+            reads.Add(($"layer {k}", () => { l.GetLayer(k, out _); l.RenderLayer(k, map); }));
+        }
         for (int i = 0; i < p.PaletteCount; i++)
-            for (int k = 0; k < p.ColorsPerPalette; k++) { _ = p.PaletteColor(i, k); _ = p.PaletteRawValue(i, k); }
-        for (int i = 0; i < c.SoundChannelCount; i++) { _ = c.SoundChannelName(i); _ = c.SoundChannelState(i); _ = c.SoundChannelLevel(i); _ = c.SoundChannelMuted(i); }
+            for (int k = 0; k < p.ColorsPerPalette; k++)
+            {
+                int pa = i, ci = k;
+                reads.Add(($"palette {pa} entry {ci}", () => { _ = p.PaletteColor(pa, ci); _ = p.PaletteRawValue(pa, ci); }));
+            }
+        for (int i = 0; i < c.SoundChannelCount; i++)
+        {
+            int k = i;
+            reads.Add(($"channel {k}", () => { _ = c.SoundChannelName(k); _ = c.SoundChannelState(k); _ = c.SoundChannelLevel(k); _ = c.SoundChannelMuted(k); }));
+        }
+
+        int changed = 0;
+        string first = "";
+        foreach (var (what, read) in reads)
+        {
+            byte[] stateBefore = gb.SaveState();
+            var pictureBefore = (uint[])gb.FrameBuffer.Clone();
+            read();
+            if (!gb.SaveState().AsSpan().SequenceEqual(stateBefore) || !gb.FrameBuffer.AsSpan().SequenceEqual(pictureBefore))
+            {
+                if (changed++ == 0) first = what;
+            }
+        }
+        Check(changed == 0,
+            $"{name}: each of {reads.Count} reads of the memory spaces and viewers leaves the save state and the picture unchanged"
+            + (changed == 0 ? "" : $" ({changed} changed their state, first: {first})"));
     }
 
     /// <summary>The fixed scene's picture: the background map where no window or sprite is drawn, the window where it is, and the
