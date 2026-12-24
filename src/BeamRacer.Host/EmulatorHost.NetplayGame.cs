@@ -49,6 +49,12 @@ public sealed partial class EmulatorHost
     /// none. Returns the core that runs it. Throws like <see cref="LoadRom"/>.</summary>
     public IConsoleCore LoadNetplayGame(NetplayGameLoad load, string? keptPatchPath)
     {
+        try { return LoadNetplayGameFile(load, keptPatchPath); }
+        finally { RaiseFaultNotice(); } // as LoadRom: a fault notice the pre-saves recorded is raised even when the load throws
+    }
+
+    IConsoleCore LoadNetplayGameFile(NetplayGameLoad load, string? keptPatchPath)
+    {
         ArgumentNullException.ThrowIfNull(load);
         var o = load.Offer;
         bool again = load.Base == null && !load.Received; // the game running now, again (on the host's model)

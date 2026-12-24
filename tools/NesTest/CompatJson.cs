@@ -52,7 +52,7 @@ static class CompatJson
         "A8" => ("atari8bit", "Atari 400/800/XL/XE"),
         "PCE" => ("pce", "PC Engine / TurboGrafx-16"),
         "SGX" => ("sgx", "SuperGrafx"),
-        "SCD" => ("segacd", "Sega CD / Mega-CD"),
+        "SCD" => ("segacd", "Sega CD / Mega-CD (built-in BIOS)"),
         "C64" => ("c64", "Commodore 64 (cartridges)"),
         "VIC20" => ("vic20", "Commodore VIC-20"),
         _ => (system.ToLowerInvariant(), system),
@@ -84,27 +84,50 @@ static class CompatJson
         Console.WriteLine($"compat data: {path} ({list.Count} titles)");
     }
 
-    /// <summary>`compat --json &lt;dir&gt;`: one file per system found in the run.</summary>
-    public static void WriteSystems(string dir, IEnumerable<CompatTest.Result> results, string tool)
+    /// <summary>`compat --json &lt;dir&gt;`: one file per system found in the run. A file that holds more than twice the titles the run
+    /// found is not replaced unless <paramref name="replace"/> is set: a partial run must not erase a whole set. Returns false when
+    /// a file was refused.</summary>
+    public static bool WriteSystems(string dir, IEnumerable<CompatTest.Result> results, string tool, bool replace = false)
     {
+        bool allWritten = true;
         foreach (var sys in results.GroupBy(r => r.System))
         {
             var (id, name) = SetOf(sys.Key);
             string setTool = tool;
-            // a Sega CD sweep with the user's BIOS files is its own set: segacd-bios beside the built-in BIOS's segacd
-            if (sys.Key == "SCD" && McdBiosFile.Mode == McdBiosMode.Original)
+            if (sys.Key == "SCD")
             {
-                id = "segacd-bios";
-                name = "Sega CD / Mega-CD (the user's BIOS files: bios_CD_U/E/J.bin)";
-                setTool = tool + ", --mcdbios (the user's BIOS files)";
+                // a Sega CD sweep with the user's BIOS files is its own set: segacd-bios beside the built-in BIOS's segacd
+                if (McdBiosFile.Mode == McdBiosMode.Original)
+                {
+                    id = "segacd-bios";
+                    name = "Sega CD / Mega-CD (the user's BIOS files: bios_CD_U/E/J.bin)";
+                    setTool = tool + ", --mcdbios (the user's BIOS files)";
+                }
+                else setTool = tool + ", built-in BIOS";
+            }
+            string file = Path.Combine(dir, id + ".json");
+            var games = sys.Select(r => new Entry(Path.GetFileNameWithoutExtension(r.Rom), r.Status, r.Detail)).ToList();
+            int held = TitlesHeld(file);
+            if (!replace && held > 0 && games.Count * 2 < held)
+            {
+                Console.WriteLine($"compat data: {file} not written: this run found {games.Count} titles and the file holds {held}; pass --replace to replace it");
+                allWritten = false;
+                continue;
             }
             // the Commodore sweeps name the firmware they judged: the built-in, or the original ROMs when NES_CBM_ROMS is set
             string source = sys.Key is "C64" or "VIC20"
                 ? "NesTest compat --json, " + (Environment.GetEnvironmentVariable("NES_CBM_ROMS") is { Length: > 0 } ? "the original ROMs" : "built-in firmware")
                 : "NesTest compat --json";
-            Write(Path.Combine(dir, id + ".json"), id, name, setTool, source, null,
-                sys.Select(r => new Entry(Path.GetFileNameWithoutExtension(r.Rom), r.Status, r.Detail)));
+            Write(file, id, name, setTool, source, null, games);
         }
+        return allWritten;
+    }
+
+    /// <summary>The number of titles a compat file holds (0 when there is no such file or it does not read).</summary>
+    static int TitlesHeld(string file)
+    {
+        try { return File.Exists(file) && JsonNode.Parse(File.ReadAllText(file)) is JsonObject obj && obj["games"] is JsonArray games ? games.Count : 0; }
+        catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException) { return 0; }
     }
 
     /// <summary>

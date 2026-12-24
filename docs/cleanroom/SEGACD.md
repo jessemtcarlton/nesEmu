@@ -253,7 +253,9 @@ picture's hash is checked at frames 600, 1800 and 3000.
 `NesTest segacdtest` builds a disc (a cue sheet with a mode 1 track and an audio track, BeamRacer's own 68000 programs
 assembled by `tools/NesTest/Asm68k.cs`) and checks the boot, CDCREAD / CDCTRN, the decoder's Word RAM DMA, the graphics ASIC,
 PCM, backup RAM, CD-DA, Word RAM's hand-over, states and determinism. `NesTest mediatest` checks the cue / iso / chd reader.
-The user's collection of 62 Sega CD discs (CHD and cue sheets) and Sega's BIOS files (used in place, never copied) are swept by `NesTest compat <dir>
---recursive` (`--mcdbios <dir>` for the originals) into `docs/site/data/compat/segacd.json` (built-in BIOS) and
-`segacd-bios.json` (the originals), with the baseline
+The user's collection of 62 Sega CD discs (CHD and cue sheets) and Sega's BIOS files (used in place, never copied) are swept with
+`NesTest compat <dir> --recursive --json docs/site/data/compat` (built-in BIOS, into `segacd.json`), and with the same command plus
+`--mcdbios <bios-dir>` for the originals (into `segacd-bios.json`). The BIOS files (bios_CD_U/E/J.bin, and a folder named BIOS or
+BIOS Files) are not run as games, so they cannot replace `md.json`; a run that finds fewer than half the titles a file holds is
+refused unless `--replace` is given. The baseline
 `tools/NesTest/baselines/segacd-set.json`; `NesTest scdprobe <disc>` shows where one stops.

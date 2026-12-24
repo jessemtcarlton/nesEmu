@@ -56,9 +56,8 @@ public sealed partial class EmulatorHost
         try
         {
             var p = SavePathFor(_slotBName, ConsoleSystem.SuperNes);
-            if (File.Exists(p))
+            if (_saves.Read(p) is { } data) // as staged, if a write is pending (the same lock)
             {
-                var data = File.ReadAllBytes(p);
                 data.AsSpan(0, Math.Min(data.Length, ram.Length)).CopyTo(ram);
             }
         }
@@ -72,9 +71,9 @@ public sealed partial class EmulatorHost
     {
         if (!SnesActive || Snes.SecondBattery is not { } ram || _slotBName == null || EphemeralName != null) return;
         if (_slotBSaved != null && ram.AsSpan().SequenceEqual(_slotBSaved)) return;
-        Directory.CreateDirectory(Settings.SaveDir);
-        NesCore.Sync.SaveSync.WriteAtomic(SavePathFor(_slotBName, ConsoleSystem.SuperNes), ram);
-        _slotBSaved = (byte[])ram.Clone();
+        var copy = (byte[])ram.Clone();
+        _saves.Stage(SavePathFor(_slotBName, ConsoleSystem.SuperNes), copy);
+        _slotBSaved = copy;
     }
 
     /// <summary>Slot B's SRAM changed since it was saved.</summary>
