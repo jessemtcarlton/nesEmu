@@ -58,7 +58,8 @@ static class DebugMuteHostTest
         try
         {
             int notices = 0;
-            host.Notice += _ => notices++;
+            // count the mute notices only: hardcore mode also announces other things (a restarted game)
+            host.Notice += text => { if (text.Contains("mutes", StringComparison.Ordinal)) notices++; };
             host.InitAchievements(ses);
             host.LoadRom(rom);
             host.Start();
@@ -89,7 +90,13 @@ static class DebugMuteHostTest
             hostA.Start(); hostB.Start();
             Check(hostB.SetDebugSoundMutes(hostB.Core, 1) && Muted(hostB), "netplay: a mute is set before the session");
             var hosting = hostA.StartNetplayHostAsync(port, 2, 0, 2, "A", _ => { }, cts.Token);
-            hostB.StartNetplayJoinAsync($"127.0.0.1:{port}", "B", _ => { }, cts.Token).Wait(cts.Token);
+            // the host binds its port in the background: give it a moment, and try the join again if the first one finds nobody
+            Thread.Sleep(1000);
+            for (int attempt = 1; ; attempt++)
+            {
+                try { hostB.StartNetplayJoinAsync($"127.0.0.1:{port}", "B", _ => { }, cts.Token).Wait(cts.Token); break; }
+                catch (AggregateException) when (attempt < 3 && !cts.IsCancellationRequested) { Thread.Sleep(1000); }
+            }
             Check(hostB.NetplayActive, "netplay: the second host joined");
             Check(!Muted(hostB), "netplay: the session start clears the mute that was set before it");
             Check(!hostB.SetDebugSoundMutes(hostB.Core, 2), "netplay: a mute is refused during a session");
