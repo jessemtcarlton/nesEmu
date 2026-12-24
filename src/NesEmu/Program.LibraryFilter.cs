@@ -116,7 +116,22 @@ static partial class Program
             l.ChooseSystem(ConsoleSystem.Nes); Pump(50);
             Check(l.ViewShown == "NES hacks" && l.RowCount == 1, $"back to NES: its folder view again: {l.ViewShown}, {l.RowCount} rows");
             l.Close(); Pump(100);
-            Console.WriteLine($"selftest: library filter: remembered system, firmware-only tile, keys, tile rebuilds, folder buttons: {fail} failures");
+            // a library with a music folder (the selftest's NSF in a Music folder, the NES game in its own): the Music tile counts the NSF, and no
+            // folder button repeats a system (each folder holds one system, which the system filter already says)
+            string musicTree = Path.Combine(Path.GetFullPath(outDir), "library-music"), nsfFile = Path.Combine(Path.GetFullPath(outDir), "selftest.nsfe");
+            if (File.Exists(nsfFile))
+            {
+                Directory.CreateDirectory(Path.Combine(musicTree, "Music"));
+                Directory.CreateDirectory(Path.Combine(musicTree, "Nintendo - NES"));
+                File.Copy(nsfFile, Path.Combine(musicTree, "Music", "selftest.nsfe"), true);
+                File.Copy(rom, Path.Combine(musicTree, "Nintendo - NES", Path.GetFileName(rom)), true);
+                lib.System = -1;
+                l = Open(musicTree);
+                Check(l.SystemTiles.Any(x => x.System == ConsoleSystem.Music && x.Games > 0), "a music folder gets a Music tile: " + string.Join(", ", l.SystemTiles.Select(x => x.System + " " + x.Games)));
+                Check(l.FolderViewIds.Count == 0, "a music folder and a NES folder repeat no system as a folder button: " + string.Join(", ", l.FolderViewIds));
+                l.Close(); Pump(100);
+            }
+            Console.WriteLine($"selftest: library filter: remembered system, firmware-only tile, keys, tile rebuilds, folder buttons, music tile: {fail} failures");
         }
         finally
         {
