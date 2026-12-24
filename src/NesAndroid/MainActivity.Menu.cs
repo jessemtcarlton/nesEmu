@@ -314,7 +314,7 @@ public partial class MainActivity
             Row(bios);
         }
         if (_host.NesActive && _host.Nes.Vs != null)
-            Row(PanelButton("Insert coin (Vs.)", InsertVsCoin), PanelButton("Vs. DIP switches…", Leave(ShowDipDialog)));
+            Row(PanelButton("Insert coin (Vs.)", InsertVsCoin), PanelButton("Vs. System DIP switches…", Leave(ShowDipDialog)));
         Label("Battery saves");
         Row(PanelButton("Export battery save…", Leave(() => BatteryTransfer.Start(this, _host, BatteryTransfer.ReqExportOne)), () => _host.HasBattery),
             PanelButton("Import battery save…", Leave(() => BatteryTransfer.Start(this, _host, BatteryTransfer.ReqImportOne)), () => _host.HasBattery));
@@ -352,7 +352,7 @@ public partial class MainActivity
             Caption(() => _host.Nes.InputConfig.FourScore ? "Four Score is plugged into both ports (4 controllers)." : "");
             Choice("Expansion port", new[] { "None", "Famicom 4-player", "Arkanoid (FC)", "Family BASIC" }, () => (int)_host.Nes.InputConfig.Expansion, i => SetExpansion((ExpansionDevice)i), perRow: 2);
             Toggle("Four Score (4 players)", () => _host.Nes.InputConfig.FourScore, SetFourScore);
-            Toggle("Auto-select devices from ROM", () => _autoDev, SetAutoDevices);
+            Toggle("Choose devices by the game", () => _autoDev, SetAutoDevices);
             BuildFamilyBasicRows(); // MainActivity.FamilyBasic.cs
             Label("Touch controls");
         }
@@ -373,7 +373,7 @@ public partial class MainActivity
         if (Shows(MenuScope.NesPicture))
         {
             Label("NES picture and palette");
-            Toggle("Remove sprite limit (less flicker)", () => _host.RemoveSpriteLimit, SetRemoveSpriteLimit);
+            Toggle("Remove sprite &limit (less flicker)", () => _host.RemoveSpriteLimit, SetRemoveSpriteLimit);
             Toggle("Emulate OAM corruption (accurate sprite glitches)", () => _host.EmulateOamCorruption, SetOamCorruption);
             Toggle("Use HD pack", () => _host.UseHdPacks, SetHdPacks);
             Row(PanelButton("Load HD pack (zip)…", Leave(PickHdPack), () => _host.IsLoaded && _host.NesActive));
@@ -394,7 +394,7 @@ public partial class MainActivity
         BuildMsxRows(); // MSX and MSX2 (MainActivity.Msx.cs)
         BuildTownsRows(); // MainActivity.FmTowns.cs
 
-        // ---- NES console revision (chips of the emulated console; a change power-cycles the game)
+        // ---- NES console revision (chips of the emulated console; a change restarts the game)
         Section(MenuScope.ConsoleRevision);
         Caption(() => _host.ConsoleSummary());
         var cpuRevs = ConsoleRevisions.AllCpu;

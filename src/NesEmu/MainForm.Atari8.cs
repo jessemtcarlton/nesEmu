@@ -23,11 +23,11 @@ public sealed partial class MainForm
             parent.DropDownItems.Add(it);
         }
 
-        var model = Sub("&Model", "400 / 800 (48 KB), 800XL (64 KB) or 130XE (128 KB). Changing it power-cycles the game.");
+        var model = Sub("&Model", "400 / 800 (48 KB), 800XL (64 KB) or 130XE (128 KB). Changing it restarts the game.");
         foreach (var (key, text) in new[] { ("800", "&400 / 800"), ("xl", "&800XL"), ("xe", "&130XE") })
             Choice(model, text, () => _settings.A8Model == key, () => _settings.A8Model = key);
 
-        var video = Sub("&Video standard", "Auto: PAL (50 Hz) in Europe, else NTSC (60 Hz). Changing it power-cycles the game.");
+        var video = Sub("&Video standard", "Auto: PAL (50 Hz) in Europe, else NTSC (60 Hz). Changing it restarts the game.");
         foreach (var (key, text) in new[] { ("auto", "&Auto (by the file name)"), ("ntsc", "&NTSC (60 Hz)"), ("pal", "&PAL (50 Hz)") })
             Choice(video, text, () => _settings.A8Video == key, () => _settings.A8Video = key);
 

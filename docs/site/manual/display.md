@@ -87,7 +87,7 @@ and **8 on all sides**. Many NES games draw garbage at the edges that a TV hid.
 
 ## NES picture options
 
-- **View > Remove sprite limit (reduce flicker)**: draws all sprites on a line instead of the hardware's 8, removing
+- **View > Remove sprite limit (less flicker)**: draws all sprites on a line instead of the hardware's 8, removing
   flicker in many games (and some intended effects).
 - **View > Emulate OAM corruption (hardware-accurate sprite glitches)**: reproduces a real-console sprite glitch a few
   games show.

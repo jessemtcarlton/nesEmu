@@ -13,7 +13,7 @@ public sealed partial class MainForm
         Host.SnesRegionSetting = ParseSnesRegion(_settings.SnesRegion);
         var menu = new ToolStripMenuItem("&Super NES")
         {
-            ToolTipText = "Auto: the cartridge's own (PAL games at 50 Hz). Changing it power-cycles a running game.",
+            ToolTipText = "Auto: the cartridge's own (PAL games at 50 Hz). Changing it restarts a running game.",
         };
         var items = new List<(string Key, ToolStripMenuItem Item)>();
         foreach (var (key, name) in new[] { ("auto", "&Auto (the cartridge's region)"), ("ntsc", "&NTSC (60 Hz)"), ("pal", "&PAL (50 Hz)") })
@@ -139,11 +139,11 @@ public sealed partial class MainForm
         var menu = new ToolStripMenuItem("&Master System / Game Gear");
         var video = new ToolStripMenuItem("&Video standard")
         {
-            ToolTipText = "Auto: PAL (50 Hz) in Europe, else NTSC (60 Hz). Changing it power-cycles the game.",
+            ToolTipText = "Auto: PAL (50 Hz) in Europe, else NTSC (60 Hz). Changing it restarts the game.",
         };
         var region = new ToolStripMenuItem("&Console region")
         {
-            ToolTipText = "Japanese or export; Auto: by the game's header and file name. Changing it power-cycles.",
+            ToolTipText = "Japanese or export; Auto: by the game's header and file name. Changing it restarts.",
         };
         var items = new List<(Func<bool> Is, ToolStripMenuItem Item)>();
         void Choice(ToolStripMenuItem parent, string text, Func<bool> isSet, Action set)
@@ -166,7 +166,7 @@ public sealed partial class MainForm
         menu.DropDownItems.Add(region);
         var fm = new ToolStripMenuItem("&FM sound unit", null, (_, _) => { _settings.SmsFm = !_settings.SmsFm; SegaSettingChanged(); })
         {
-            ToolTipText = "FM sound unit for Japanese Master Systems. Changing it power-cycles the game.",
+            ToolTipText = "FM sound unit for Japanese Master Systems. Changing it restarts the game.",
         };
         menu.DropDownItems.Add(fm);
         var phaser = new ToolStripMenuItem("&Light Phaser on port 1 (mouse)", null, (_, _) =>
@@ -347,7 +347,7 @@ public sealed partial class MainForm
         var menu = new ToolStripMenuItem("Mega &Drive / Genesis");
         var region = new ToolStripMenuItem("&Console")
         {
-            ToolTipText = "Auto: the region the game allows, file name first. Changing it power-cycles the game.",
+            ToolTipText = "Auto: the region the game allows, file name first. Changing it restarts the game.",
         };
         var items = new List<(string Key, ToolStripMenuItem Item)>();
         foreach (var (key, name) in new[] { ("auto", "&Auto (by the game)"), ("usa", "&USA (Genesis, 60 Hz)"), ("japan", "&Japan (60 Hz)"), ("europe", "&Europe (50 Hz)") })
@@ -360,7 +360,7 @@ public sealed partial class MainForm
         menu.DropDownItems.Add(region);
         var six = new ToolStripMenuItem("&Six-button pads", null, (_, _) => { _settings.MdSixButton = !_settings.MdSixButton; MegaDriveSettingChanged(true); })
         {
-            ToolTipText = "Off: three-button pads, for games that misread six-button ones. Changing it power-cycles.",
+            ToolTipText = "Off: three-button pads, for games that misread six-button ones. Changing it restarts.",
         };
         var lowPass = new ToolStripMenuItem("&Low-pass filter (Model 1 sound)", null, (_, _) => { _settings.MdLowPass = !_settings.MdLowPass; MegaDriveSettingChanged(false); })
         {
@@ -414,7 +414,7 @@ public sealed partial class MainForm
         var menu = new ToolStripMenuItem("&PC Engine / TurboGrafx-16");
         var region = new ToolStripMenuItem("&Console")
         {
-            ToolTipText = "Auto: Japanese games on a PC Engine, others on a TurboGrafx-16. Changing it power-cycles.",
+            ToolTipText = "Auto: Japanese games on a PC Engine, others on a TurboGrafx-16. Changing it restarts.",
         };
         var items = new List<(string Key, ToolStripMenuItem Item)>();
         foreach (var (key, name) in new[] { ("auto", "&Auto (by the game)"), ("pce", "&PC Engine (Japan)"), ("tg16", "&TurboGrafx-16 (USA)") })
@@ -427,7 +427,7 @@ public sealed partial class MainForm
         menu.DropDownItems.Add(region);
         var tap = new ToolStripMenuItem("&Multitap (5 players)", null, (_, _) => { _settings.PceMultitap = !_settings.PceMultitap; PcEngineSettingChanged(); })
         {
-            ToolTipText = "TurboTap / MultiTap with five pads; players 2-5 need it. Changing it power-cycles.",
+            ToolTipText = "TurboTap / MultiTap with five pads; players 2-5 need it. Changing it restarts the game.",
         };
         var six = new ToolStripMenuItem("&Six-button pads", null, (_, _) => { _settings.PceSixButton = !_settings.PceSixButton; PcEngineSettingChanged(); })
         {

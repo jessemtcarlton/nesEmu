@@ -182,7 +182,7 @@ PlayStation or Nintendo), setup uses that family's button names; with a mix, gen
 | Famicom microphone | Famicom | hold M (player 2's mic) | the MIC touch button (☰ > Input > Microphone button) |
 | Light Phaser | Master System | Emulation > Master System / Game Gear > Light Phaser on port 1 (mouse): aim with the mouse, left click fires, right click fires off-screen | not offered |
 
-With **Auto-select devices from ROM** on (the default), NES games that need a Zapper, paddle, Power Pad or Four Score
+With **Choose devices by the game** on (the default), NES games that need a Zapper, paddle, Power Pad or Four Score
 get it when they load. While a Power Pad is plugged in, the digit keys and Q-R / A-F go to the mat, not to hotkeys.
 
 ## Computer keyboards

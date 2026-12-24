@@ -26,7 +26,7 @@ public sealed partial class MainForm
 
         var menu = new ToolStripMenuItem("&Console revision")
         {
-            ToolTipText = "Auto: the usual chips for the region. Changing it power-cycles the game.",
+            ToolTipText = "Auto: the usual chips for the region. Changing it restarts the game.",
         };
         var info = new ToolStripMenuItem("") { Enabled = false };
         menu.DropDownItems.Add(info);

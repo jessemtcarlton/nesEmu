@@ -130,8 +130,8 @@ them with no game loaded ([Items that hide per system](#items-that-hide-per-syst
 | 25% (slow motion), 50% (slow motion), 75% (slow motion), 100%, 200%, Unlimited | radio; slow motion is refused in RetroAchievements hardcore |
 | Fast-forward speed | 2x, 3x, 4x, 8x, Unlimited (default Unlimited) |
 | Frameskip | Auto, 0 ... 9 (default 0) |
-| Toggle fast forward | ` (backtick) or Shift+Tab |
-| Hold Tab = fast forward | label showing the hold key ("Fast forward (hold): not bound" when unbound) |
+| Toggle fast-forward | ` (backtick) or Shift+Tab |
+| Hold Tab = fast-forward | label showing the hold key ("Fast-forward (hold): no hotkey" when unbound) |
 | Pitch-corrected audio at non-1x speed | on by default. "On: fast-forward / slow motion keep the original pitch (time-stretched). Off: muted." |
 | Run 50 Hz games at 60 Hz | off by default; during netplay a guest sees "(netplay: set by the host)" and cannot change it |
 | Toggle slow motion | \\ (backslash): between 100% and the last slow-motion speed (50% at first) |
@@ -150,7 +150,7 @@ See [Speed](speed.md).
 - **Use the game's suggested revisions**: with CPU and PPU on Auto, Vs. System games get the RGB PPU their header names and
   Dendy-only games the Dendy chips. Off by default.
 
-A change power-cycles the game. A chip that exists in one region only also sets the timing.
+A change restarts the game. A chip that exists in one region only also sets the timing.
 
 Each console's menu below ends with its enhancements (off by default): **Remove sprite limit (less flicker)**, **Overclock
 CPU (reduce slowdown)** (Off (the real console), +25% CPU time, +50% CPU time, +100% CPU time) and, for the Game Boy and the
@@ -188,7 +188,7 @@ Every BIOS menu's **From library** item is greyed out, with a tooltip saying why
 - **Light Phaser on port 1 (mouse)**: Master System light gun games; aim with the mouse, left click fires, right click
   fires off-screen.
 
-Changing the video standard, region or FM unit power-cycles a running game.
+Changing the video standard, region or FM unit restarts a running game.
 
 ### Emulation > Virtual Boy > Display
 
@@ -211,7 +211,7 @@ game); the window changes shape when it starts or stops. Recordings, movies and 
 - **Low-pass filter (Model 1 sound)** (on by default).
 - **Ladder effect (Model 1 FM)** (on by default).
 
-Console and pads power-cycle a running game; the two sound options apply at once. The 32X uses these settings too.
+Console and pads restart a running game; the two sound options apply at once. The 32X uses these settings too.
 
 ### Emulation > PC Engine / TurboGrafx-16
 
@@ -220,7 +220,7 @@ Console and pads power-cycle a running game; the two sound options apply at once
 - **Multitap (5 players)** (on by default): players 2-5 answer only with it.
 - **Six-button pads** (off by default): Avenue Pad 6 pads (buttons III-VI). Off: two-button pads, which every game reads.
 
-Each change power-cycles a running game. The SuperGrafx uses these settings too.
+Each change restarts a running game. The SuperGrafx uses these settings too.
 
 ### Emulation > 32X > BIOS
 
@@ -261,7 +261,7 @@ Every item except the joystick port power-cycles a running game.
 - **FM unit (MSX-MUSIC)**: the YM2413 sound cartridge (on by default).
 - **Mouse in port 1 (MSX2)**: a mouse instead of joystick 1, moved by the PC mouse while the keyboard is captured.
 
-Every item power-cycles a running MSX game.
+Every item restarts a running MSX game.
 
 ### Emulation > FM Towns
 
@@ -280,7 +280,7 @@ Every item power-cycles a running MSX game.
 - **Overclock CPU (reduce slowdown)**: Off (the real computer), +25%, +50%, +100% CPU time; greyed out in hardcore mode and
   during netplay and while a movie records or plays. Applies at once. See [Enhancements](enhancements.md).
 
-Every other item power-cycles a running game.
+Every other item restarts a running game.
 
 ### Emulation > Platforms
 
@@ -328,7 +328,7 @@ The FDS BIOS choice applies from the next disk game loaded.
 | Fullscreen | F11, Alt+Enter | Esc also leaves fullscreen |
 | Renderer | | submenu, below |
 | Palette | | NES only, below |
-| Remove sprite limit (reduce flicker) | | NES only |
+| Remove sprite limit (less flicker) | | NES only |
 | Emulate OAM corruption (hardware-accurate sprite glitches) | | NES only |
 | HD pack | | NES only, below |
 | VR headset | | starts or ends the VR view ([VR and Cardboard](vr.md)) |
@@ -387,7 +387,7 @@ status line ("No HD pack active" or "Active: <name> (<n>x, last frame <ms> ms)")
 | Port 1, Port 2 | NES only: Controller, Zapper (mouse: left = shoot, right = shoot off-screen), Arkanoid paddle (mouse X, left click = button), Power Pad side A (keys 1-4 / Q-R / A-F), Power Pad side B (keys 1-4 / Q-R / A-F) |
 | Expansion port (Famicom) | NES only: None, Famicom 4-player adapter (players 3/4), Arkanoid paddle (Famicom) |
 | Four Score (4 players, NES) | NES only |
-| Auto-select devices from ROM | NES only; on by default |
+| Choose devices by the game | NES only; on by default |
 | Turbo rate (player 1: turbo A = S; turbo B = A) | 30, 20, 15, 10 presses / second (default 15). The caption names player 1's turbo bindings |
 | Autofire / autohold (TAS) | Autohold (held every frame) and Autofire (pressed every other frame), each with Player 1 ... (A, B, Select, Start, Up, Down, Left, Right); Autofire on odd frames (instead of even); Clear all |
 | Microphone: hold M (Famicom player 2 mic) | NES only: label naming the microphone key |
@@ -494,10 +494,10 @@ NES only:
 - the **Disk** and **Debug** menus
 - Emulation > Speed > **Reduce slowdown**
 - Emulation > **Console revision**
-- View > **Palette**, **Remove sprite limit (reduce flicker)**, **Emulate OAM corruption (hardware-accurate sprite glitches)**, **HD pack**
+- View > **Palette**, **Remove sprite limit (less flicker)**, **Emulate OAM corruption (hardware-accurate sprite glitches)**, **HD pack**
 - Tools > **Cheats…**, **Lua Script Window…**, **TAS Editor…**
 - File > Movie > **TAS Editor…**
-- Input > **Port 1**, **Port 2**, **Expansion port (Famicom)**, **Four Score (4 players, NES)**, **Auto-select devices from ROM**,
+- Input > **Port 1**, **Port 2**, **Expansion port (Famicom)**, **Four Score (4 players, NES)**, **Choose devices by the game**,
   **Microphone**, the Family BASIC keyboard mode and **Tape**
 - Emulation > **Vs. System DIP switches…** (greyed out unless a Vs. System game runs)
 

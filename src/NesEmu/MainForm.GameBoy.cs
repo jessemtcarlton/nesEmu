@@ -21,7 +21,7 @@ public sealed partial class MainForm
 
         var menu = new ToolStripMenuItem("&Game Boy")
         {
-            ToolTipText = "Auto: Game Boy Color for games made for it, else the original. Changing it power-cycles.",
+            ToolTipText = "Auto: Game Boy Color for games made for it, else the original. Changing it restarts.",
         };
         var models = new List<(GbModel, ToolStripMenuItem)>();
         foreach (var (m, name) in new[] { (GbModel.Auto, "&Auto (Game Boy Color for Color games)"), (GbModel.Dmg, "Game &Boy"), (GbModel.Cgb, "Game Boy &Color") })

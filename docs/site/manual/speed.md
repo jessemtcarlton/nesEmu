@@ -21,7 +21,7 @@ Rewind, fast-forward, slow motion, frame advance, run-ahead and the two NES-era 
 ## Fast-forward
 
 - Hold **Tab** (desktop), hold the fast-forward touch button or **R1** (Android).
-- Toggle: **`** (backtick) or **Shift+Tab** (desktop, "Toggle fast forward"); **Fast forward (toggle)** on Android
+- Toggle: **`** (backtick) or **Shift+Tab** (desktop, "Toggle fast-forward"); **Fast-forward (toggle)** on Android
   (unbound by default).
 - Speed: **Emulation > Speed > Fast-forward speed**: 2x, 3x, 4x, 8x, Unlimited (default Unlimited). Android: ☰ > **Speed &
   audio** > **Fast-forward speed (hold)**: 2x, 3x, 4x, Max.

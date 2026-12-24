@@ -28,7 +28,7 @@ public sealed class ControllersForm : Form
     // players tab
     readonly ComboBox _port1 = Combo(100, 18, 220), _port2 = Combo(384, 18, 210), _exp = Combo(100, 46, 300); // Port 1 and Expansion share a left edge
     readonly CheckBox _four = new() { Left = 604, Top = 19, AutoSize = true, Text = "Four Score (4 players)" };
-    readonly CheckBox _auto = new() { Left = 450, Top = 47, Width = 320, Text = "Auto-select devices from the ROM" };
+    readonly CheckBox _auto = new() { Left = 450, Top = 47, Width = 320, Text = "Choose devices by the game" };
     readonly ComboBox[] _kb = new ComboBox[4], _pad = new ComboBox[4];
     readonly Button[] _detect = new Button[4];
     readonly Label[] _now = new Label[4];

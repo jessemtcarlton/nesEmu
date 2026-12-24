@@ -522,7 +522,7 @@ sealed class AchievementsForm : Form
         _user.Text = on ? MainForm.RaUserLine(_session) : "Not logged in";
         _game.Text = !on ? "Log in to see this game's achievements and to earn them."
             : _session.GameTitle.Length == 0 ? (_session.RomHash.Length > 0 ? "No achievements for this ROM (hash " + _session.RomHash + ")" : "No game loaded")
-            : $"{_session.GameTitle} - {unlocked} of {list.Count} unlocked ({pts} of {total} points) - {(_session.HardcoreEnabled ? "HARDCORE" : "softcore")}" +
+            : $"{_session.GameTitle} - {unlocked} of {list.Count} unlocked ({pts} of {total} points) - {(_session.HardcoreEnabled ? "hardcore" : "softcore")}" +
               (_session.PendingSubmissions > 0 ? $" - {_session.PendingSubmissions} waiting to be sent" : "");
         _profileLink.Visible = _switch.Visible = on;
         _logInOut.Text = on ? "Log out" : "Log in…";

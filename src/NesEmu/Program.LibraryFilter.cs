@@ -182,7 +182,7 @@ static partial class Program
             }
             // a greyed-out item says why in its label (the battery export, Host game, the Vs. System DIP switches, the sprite limit):
             // the label has a reason exactly when the item is disabled. Submenus are opened first: their rules run on opening.
-            var reasoned = new[] { "DIP switches", "Export last movie", "Host game", "Export…", "Import…", "Remove Windows notification registration", "Remove sprite limit" };
+            var reasoned = new[] { "DIP switches", "Export last movie", "Host game", "Export…", "Import…", "Remove Windows notification registration", "Remove sprite &limit" };
             int reasonedFound = 0;
             foreach (var top in menu.Items.OfType<ToolStripMenuItem>())
             {

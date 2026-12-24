@@ -24,7 +24,7 @@ public sealed partial class MainForm
             parent.DropDownItems.Add(it);
         }
 
-        var machine = Sub("&Machine", "Auto: MSX2 for MSX2 folders and .mx2 games, else MSX. Changing it power-cycles the game.");
+        var machine = Sub("&Machine", "Auto: MSX2 for MSX2 folders and .mx2 games, else MSX. Changing it restarts the game.");
         foreach (var (key, text) in new[] { ("auto", "&Auto (by the file)"), ("msx1", "&MSX"), ("msx2", "MSX&2") })
             Choice(machine, text, () => _settings.MsxMachine == key, () => _settings.MsxMachine = key);
 
@@ -32,11 +32,11 @@ public sealed partial class MainForm
         foreach (var (key, text) in new[] { ("auto", "&Auto (by the file name)"), ("japan", "&Japan"), ("europe", "&Europe"), ("usa", "&USA") })
             Choice(region, text, () => _settings.MsxRegion == key, () => _settings.MsxRegion = key);
 
-        var video = Sub("&Video", "Auto: 50 Hz for European machines, 60 Hz for others. Changing it power-cycles the game.");
+        var video = Sub("&Video", "Auto: 50 Hz for European machines, 60 Hz for others. Changing it restarts the game.");
         foreach (var (key, text) in new[] { ("auto", "&Auto (by the region)"), ("60", "&60 Hz"), ("50", "&50 Hz") })
             Choice(video, text, () => _settings.MsxVideo == key, () => _settings.MsxVideo = key);
 
-        var fw = Sub("&BIOS", "BeamRacer's own BIOS (no BASIC), or your original MSX ROMs. Changing it power-cycles.");
+        var fw = Sub("&BIOS", "BeamRacer's own BIOS (no BASIC), or your original MSX ROMs. Changing it restarts the game.");
         foreach (var (key, text) in new[] { ("auto", "&Automatic (the originals if set, else built-in)"), ("builtin", "&Built-in (BeamRacer's own)"), ("original", "&Original ROMs only"),
                                             ("library", "From &library (the ROMs found in the library folders)") })
             Choice(fw, text, () => _settings.MsxFirmware == key, () => _settings.MsxFirmware = key);
@@ -54,7 +54,7 @@ public sealed partial class MainForm
 
         var fm = new ToolStripMenuItem("&FM unit (MSX-MUSIC)", null, (_, _) => { _settings.MsxFm = !_settings.MsxFm; MsxSettingChanged(); })
         {
-            ToolTipText = "YM2413 FM cartridge: many later games play their music on it. Changing it power-cycles.",
+            ToolTipText = "YM2413 FM cartridge: many later games play their music on it. Changing it restarts.",
         };
         var mouse = new ToolStripMenuItem("M&ouse in port 1 (MSX2)", null, (_, _) => { _settings.MsxMouse = !_settings.MsxMouse; MsxSettingChanged(); })
         {

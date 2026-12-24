@@ -70,7 +70,7 @@ static class PaletteUi
         {
             var v = vs();
             if (v == null) return;
-            using var dlg = new Form { Text = "Vs. DIP switches (F2/F3 = coin 1/2, F4 = service)", FormBorderStyle = FormBorderStyle.FixedDialog, StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(420, 90), MaximizeBox = false, MinimizeBox = false };
+            using var dlg = new Form { Text = "Vs. System DIP switches (F2/F3 = coin 1/2, F4 = service)", FormBorderStyle = FormBorderStyle.FixedDialog, StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(420, 90), MaximizeBox = false, MinimizeBox = false };
             var boxes = new CheckBox[8];
             for (int i = 0; i < 8; i++)
             {

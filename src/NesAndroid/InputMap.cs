@@ -341,7 +341,7 @@ public sealed class InputSettings
     public static readonly string[] HotkeyIds = { "menu", "ff", "fftoggle", "rewind", "pause", "save", "load", "nextslot", "prevslot", "screenshot", "reset", "coin", "mic", "video" };
     public static readonly string[] HotkeyNames =
     {
-        "Open menu", "Fast forward (hold)", "Fast forward (toggle)", "Rewind (hold)", "Pause / resume", "Save state", "Load state",
+        "Open menu", "Fast-forward (hold)", "Fast-forward (toggle)", "Rewind (hold)", "Pause / resume", "Save state", "Load state",
         "Next state slot", "Previous state slot", "Screenshot", "Reset", "Insert coin (Vs.)", "Microphone (hold)",
         "Record video (start / stop)",
     };

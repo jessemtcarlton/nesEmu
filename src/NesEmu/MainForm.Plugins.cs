@@ -84,7 +84,7 @@ public sealed partial class MainForm
         if (Host.PluginCore is not { IsLoaded: true } running || running.Platform != platform) return;
         if (f.Changed.Any(d => d.Apply == SettingApply.Immediately)) Host.ApplyPluginSettings(platform);
         if (f.Changed.Any(d => d.Apply == SettingApply.NextLoad)
-            && MessageBox.Show(this, "Some of the changed settings apply when the game starts. Power-cycle the game now?", platform.Name,
+            && MessageBox.Show(this, "Some of the changed settings apply when the game starts. Restart the game now?", platform.Name,
                 MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes
             && Host.ApplyConsoleSettings())
             UpdateSystemUi();

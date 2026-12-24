@@ -20,8 +20,8 @@ public sealed partial class MainForm : Form
     readonly Dictionary<int, ToolStripMenuItem>[] _portItems = { new(), new() };
     readonly Dictionary<int, ToolStripMenuItem> _expItems = new(), _turboItems = new();
     readonly ToolStripMenuItem _fourScore = new("Four Score (4 players, NES)") { CheckOnClick = true };
-    readonly ToolStripMenuItem _autoDevices = new("Auto-select devices from ROM") { CheckOnClick = true };
-    readonly ToolStripMenuItem _ffToggle = new("Toggle fast forward");
+    readonly ToolStripMenuItem _autoDevices = new("Choose devices by the game") { CheckOnClick = true };
+    readonly ToolStripMenuItem _ffToggle = new("Toggle fast-forward");
     // items whose shortcut text follows the hotkey bindings (RefreshInputTexts)
     readonly ToolStripMenuItem _saveItem = new("&Save state"), _loadItem = new("&Load state"), _resetItem = new("&Reset"), _powerItem = new("Power &cycle"),
         _slowItem = new("Toggle slow motion"), _ffHoldItem = new("") { Enabled = false }, _rewindItem = new("") { CheckOnClick = true },
@@ -293,7 +293,7 @@ public sealed partial class MainForm : Form
         view.DropDownItems.Add(BuildOsdMenu());
         BuildDisplayMenu(view);
         view.DropDownItems.Add(NesOnly(PaletteUi.BuildMenu(this, _settings)));
-        var noLimit = new ToolStripMenuItem("Remove &sprite limit (reduce flicker)") { CheckOnClick = true, Checked = _settings.RemoveSpriteLimit };
+        var noLimit = new ToolStripMenuItem("Remove sprite &limit (less flicker)") { CheckOnClick = true, Checked = _settings.RemoveSpriteLimit };
         Host.RemoveSpriteLimit = _settings.RemoveSpriteLimit;
         noLimit.Click += (_, _) => { Host.RemoveSpriteLimit = _settings.RemoveSpriteLimit = noLimit.Checked; };
         view.DropDownItems.Add(NesOnly(noLimit));
@@ -501,7 +501,7 @@ public sealed partial class MainForm : Form
     {
         Host.FastForwardLocked = !Host.FastForwardLocked;
         UpdateSpeedChecks();
-        _statusLabel.Text = Host.FastForwardLocked ? "Fast forward on" : "Fast forward off";
+        _statusLabel.Text = Host.FastForwardLocked ? "Fast-forward on" : "Fast-forward off";
     }
 
     InputConfig _manualConfig;
