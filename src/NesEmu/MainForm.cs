@@ -272,7 +272,7 @@ public sealed partial class MainForm : Form
         emu.DropDownItems.Add(ForSystems(BuildTownsMenu(), NesCore.Systems.ConsoleSystem.FmTowns)); // MainForm.FmTowns.cs
         emu.DropDownItems.Add(ForSystems(BuildAtari8Menu(), NesCore.Systems.SystemScope.Atari8)); // MainForm.Atari8.cs
         emu.DropDownItems.Add(ForSystemsWhere(BuildPlatformsMenu(), r => r == null ? NesCore.Systems.Platforms.Plugins.Count > 0 : NesCore.Systems.Platforms.IsPlugin(r.Value))); // plugin platforms (MainForm.Plugins.cs)
-        emu.DropDownOpening += (_, _) => { vsDip.Enabled = Host.Nes.Vs != null; UpdatePauseText(); };
+        emu.DropDownOpening += (_, _) => { vsDip.Enabled = Host.Nes.Vs != null; vsDip.Text = "Vs. System &DIP switches…" + (vsDip.Enabled ? "" : " - Vs. System games only"); UpdatePauseText(); };
 
         var view = new ToolStripMenuItem("&View");
         var scale = new ToolStripMenuItem("&Scale");

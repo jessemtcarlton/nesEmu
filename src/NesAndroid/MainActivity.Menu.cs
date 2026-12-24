@@ -286,11 +286,12 @@ public partial class MainActivity
         var pause = PanelButton("Pause", TogglePause, () => _host.IsLoaded, primary: true);
         _panelRefresh.Add(() => pause.Text = _host.UserPaused ? "Resume ▶" : "Pause");
         Row(PanelButton("Reset", () => _host.Reset(), () => _host.IsLoaded), pause, PanelButton("Screenshot", TakeScreenshot, () => _host.IsLoaded));
-        var ramSearch = PanelButton("RAM search…", () => { if (!HardcoreBlocked("RAM search")) Leave(OpenRamSearch)(); }, () => _host.IsLoaded);
+        var ramSearch = PanelButton("RAM search…", () => { if (!HardcoreBlocked("RAM search")) Leave(OpenRamSearch)(); }, () => _host.IsLoaded && !_host.Hardcore);
         if (Shows(MenuScope.NesTools))
-            Row(PanelButton("Cheats…", () => { if (!HardcoreBlocked("Cheats")) Leave(OpenCheats)(); }, () => _host.IsLoaded),
-                ramSearch, PanelButton("Lua script…", () => { if (!HardcoreBlocked("Lua scripting")) Leave(ShowLuaDialog)(); }));
+            Row(PanelButton("Cheats…", () => { if (!HardcoreBlocked("Cheats")) Leave(OpenCheats)(); }, () => _host.IsLoaded && !_host.Hardcore),
+                ramSearch, PanelButton("Lua script…", () => { if (!HardcoreBlocked("Lua scripting")) Leave(ShowLuaDialog)(); }, () => !_host.Hardcore));
         else Row(ramSearch);
+        Caption(() => _host.Hardcore ? "Off in hardcore mode." : "");
         BuildPatchRows();
         if (_host.IsFds)
         {
@@ -448,6 +449,7 @@ public partial class MainActivity
         var stop = PanelButton("Stop", () => _host.StopMovie(), () => _host.Movies.Active);
         _panelRefresh.Add(() => stop.Text = _host.Movies.Active ? "Stop (" + _host.Movies.Describe() + ")" : "Stop");
         Row(PanelButton(Shows(MenuScope.Fm2Export) ? "Play (.nesmov / .fm2)…" : "Play movie…", Leave(PickMovieOpen), () => CanMovie() && !_host.Hardcore), stop);
+        Caption(() => _host.Hardcore ? "Off in hardcore mode." : "");
         Toggle("Read-only playback", () => _movieReadOnly, SetMovieReadOnly);
         if (Shows(MenuScope.Fm2Export)) Row(PanelButton("Export last movie as .fm2 (NES)…", Leave(PickFm2Save), () => _host.Movies.Movie != null && !_host.Movies.Active));
         var net = PanelButton("Netplay…", Leave(OpenNetplay));
@@ -463,7 +465,8 @@ public partial class MainActivity
 
         // ---- NES debugger
         Section(MenuScope.Debug);
-        Row(PanelButton("Debugger / viewers…", () => { if (!HardcoreBlocked("The debugger")) Leave(OpenDebug)(); }));
+        Row(PanelButton("Debugger / viewers…", () => { if (!HardcoreBlocked("The debugger")) Leave(OpenDebug)(); }, () => !_host.Hardcore));
+        Caption(() => _host.Hardcore ? "Off in hardcore mode." : "");
 
         // ---- About
         Section(MenuScope.About);

@@ -29,7 +29,10 @@ public partial class MainActivity
         var offered = EnhancementSet.OfferedBy(family);
         Enhancements Now() => _host.EnhancementSettings[family];
         if ((offered & EnhancementKinds.NoSpriteLimit) != 0)
+        {
             Toggle("Remove sprite limit (less flicker)", () => Now().NoSpriteLimit, v => SetEnhancements(family, Now() with { NoSpriteLimit = v }), () => !_host.NetplayActive && !_host.Movies.Active);
+            Caption(() => _host.NetplayActive || _host.Movies.Active ? "Off in netplay and movies." : "");
+        }
         var names = Enhancements.OverclockSteps.Select(p => p == 0 ? "Off" : "+" + p + "%").ToArray();
         Choice("Overclock CPU (reduce slowdown)", names, () => Array.IndexOf(Enhancements.OverclockSteps, Now().Overclock),
             i => SetEnhancements(family, Now() with { Overclock = Enhancements.OverclockSteps[Math.Clamp(i, 0, Enhancements.OverclockSteps.Length - 1)] }),

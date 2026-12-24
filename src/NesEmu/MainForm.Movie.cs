@@ -61,8 +61,11 @@ public sealed partial class MainForm
         m.DropDownOpening += (_, _) =>
         {
             _movieStop.Enabled = Host.Movies.Active;
+            string noMovie = Host.Movies.Active ? " - stop the movie first" : Host.Movies.Movie == null ? " - no movie recorded yet" : "";
             _movieExport.Enabled = Host.Movies.Movie != null && !Host.Movies.Active;
+            _movieExport.Text = "&Export last movie as FCEUX .fm2…" + (_movieExport.Enabled ? "" : noMovie);
             exportBk2.Enabled = Host.Tas != null || (Host.Movies.Movie != null && !Host.Movies.Active);
+            exportBk2.Text = "Export last movie as &BizHawk .bk2…" + (exportBk2.Enabled ? "" : noMovie);
             _moviePlayStart.Enabled = Host.Tas != null || Host.Movies.Movie != null;
             _movieReadOnly.Checked = Host.Movies.ReadOnly;
         };
@@ -143,6 +146,7 @@ public sealed partial class MainForm
         {
             bool on = Host.NetplayActive;
             _npHost.Enabled = !on && Host.IsLoaded;
+            _npHost.Text = "&Host game…" + (on ? " - a session is running" : Host.IsLoaded ? "" : " - open a game first");
             _npJoin.Enabled = !on; // the host's game is found in the library (or sent by the host)
             _npDisconnect.Enabled = on;
         };

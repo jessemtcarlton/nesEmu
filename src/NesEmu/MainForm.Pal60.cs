@@ -57,6 +57,7 @@ public sealed partial class MainForm
             {
                 it.Checked = np != null && np.SpeedPercent == p;
                 it.Enabled = np is { Role: NetplayRole.Host } && !(np.AnyHardcore && p < 100);
+                it.Text = p + "%" + (it.Enabled ? "" : np is null ? " - not in netplay" : np.Role != NetplayRole.Host ? " - only the host can change it" : " - off in hardcore mode");
             }
         };
         return menu;

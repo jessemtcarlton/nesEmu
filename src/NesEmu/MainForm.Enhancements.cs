@@ -67,7 +67,12 @@ public sealed partial class MainForm
         {
             var e = Now();
             bool netplay = Host.NetplayActive, hardcore = Host.Hardcore, movie = Host.Movies.Active; // a movie sets the overclock and the sprite limit
-            if (sprites != null) { sprites.Checked = e.NoSpriteLimit; sprites.Enabled = !netplay && !movie; }
+            if (sprites != null)
+            {
+                sprites.Checked = e.NoSpriteLimit;
+                sprites.Enabled = !netplay && !movie;
+                sprites.Text = "Remove sprite &limit (less flicker)" + (sprites.Enabled ? "" : " - off in netplay and movies");
+            }
             foreach (var (p, it) in ocItems) it.Checked = p == e.Overclock;
             // the running game's core may not take it (the 32X and the Sega CD: their work is not the 68000's)
             bool runs = !(Host.IsLoaded && Host.Core is IEnhancedCore ec && EnhancementSet.FamilyOf(Host.Core.System) == family

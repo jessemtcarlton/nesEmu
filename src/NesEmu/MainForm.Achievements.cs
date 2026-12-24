@@ -60,7 +60,12 @@ public sealed partial class MainForm
         _raUnregister.ToolTipText = "Remove what Windows notifications registered; popups then show in the game window.";
         _raUnregister.Click += (_, _) => RaRemoveToastRegistration();
         notify.DropDownItems.Add(_raUnregister);
-        notify.DropDownOpening += (_, _) => _raUnregister.Enabled = SafeIsRegistered();
+        notify.DropDownOpening += (_, _) =>
+        {
+            bool registered = SafeIsRegistered();
+            _raUnregister.Enabled = registered;
+            _raUnregister.Text = "&Remove Windows notification registration" + (registered ? "" : " - nothing registered");
+        };
         ra.DropDownItems.Add(notify);
         ra.DropDownItems.Add(new ToolStripSeparator());
         ra.DropDownItems.Add(new ToolStripMenuItem("&Achievements && leaderboards…", null, (_, _) => ShowAchievements()));

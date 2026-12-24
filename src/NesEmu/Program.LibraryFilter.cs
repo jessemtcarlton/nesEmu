@@ -25,6 +25,12 @@ static partial class Program
             ("C64 SID", "The C64's sound chip"), ("VIC-20 memory", "The VIC-20's RAM expansion"),
             ("Firmware", "BeamRacer's own KERNAL"), ("Video standard", "Auto = PAL (50 Hz) for European releases"),
         };
+        static void OpenSubmenus(ToolStripItem parent)
+        {
+            if (parent is not ToolStripDropDownItem d) return;
+            if (d is ToolStripMenuItem { DropDownItems.Count: > 0 } m) m.ShowDropDown();
+            foreach (ToolStripItem c in d.DropDownItems) OpenSubmenus(c);
+        }
         static IEnumerable<ToolStripMenuItem> MenuItemsUnder(ToolStripItem parent) => parent is ToolStripDropDownItem d ? d.DropDownItems.OfType<ToolStripMenuItem>().SelectMany(i => new[] { i }.Concat(MenuItemsUnder(i))) : Enumerable.Empty<ToolStripMenuItem>();
         string dir = Path.Combine(Path.GetFullPath(outDir), "library-filter"), nesOnly = Path.Combine(Path.GetFullPath(outDir), "library-filter-nes");
         Directory.CreateDirectory(dir);
@@ -174,6 +180,23 @@ static partial class Program
                 Check(form.StatusFieldsVisible().SequenceEqual(shownBefore), "leaving it shows the status line's fields again");
                 top.HideDropDown();
             }
+            // a greyed-out item says why in its label (the battery export, Host game, the Vs. System DIP switches, the sprite limit):
+            // the label has a reason exactly when the item is disabled. Submenus are opened first: their rules run on opening.
+            var reasoned = new[] { "DIP switches", "Export last movie", "Host game", "Export…", "Import…", "Remove Windows notification registration", "Remove sprite limit" };
+            int reasonedFound = 0;
+            foreach (var top in menu.Items.OfType<ToolStripMenuItem>())
+            {
+                OpenSubmenus(top);
+                foreach (var it in MenuItemsUnder(top))
+                {
+                    string label = it.Text ?? "";
+                    if (!reasoned.Any(r => label.Contains(r, StringComparison.Ordinal))) continue;
+                    reasonedFound++;
+                    Check(it.Enabled != label.Contains(" - ", StringComparison.Ordinal), $"\"{label}\" says why it is greyed out, and only then: enabled {it.Enabled}");
+                }
+                top.HideDropDown();
+            }
+            Check(reasonedFound >= 4, $"the reasoned items are in the menus: {reasonedFound} found");
             // hardcore mode turns off the items it lists: disabled, with the reason in their labels, while it is on; the enabled
             // state and labels they had come back when it is off (the menu's own rules are not changed by it)
             var before = form.HardcoreMarks().Select(m => (m.Item, m.Enabled, m.Text)).ToList();
