@@ -86,7 +86,7 @@ static partial class LibraryTest
         (ConsoleSystem, string)[] tree = [(ConsoleSystem.GameBoy, "Nintendo - Game Boy"), (ConsoleSystem.GameBoy, "Nintendo - Game Boy"),
             (ConsoleSystem.Nes, "FDS"), (ConsoleSystem.Nes, "QD"), (ConsoleSystem.Nes, "QD"), (ConsoleSystem.Nes, "NES")];
         string[] treeOrder = ["NES", "Nintendo - Game Boy", "FDS", "QD"];
-        string Views(IEnumerable<(ConsoleSystem, string)> g, ConsoleSystem? s) => string.Join(",", LibrarySystems.FolderViews(g, treeOrder, s).Select(v => v.Category + ":" + v.Games));
+        string Views(IEnumerable<(ConsoleSystem, string)> g, ConsoleSystem? s) => string.Join(",", LibrarySystems.FolderViews(g.Select(x => new RomEntry { System = x.Item1, Category = x.Item2 }), treeOrder, s).Select(v => v.Category + ":" + v.Games));
         Eq("folder views: one folder per system, all systems shown: none (the system filter says it)", Views(tree, null), "");
         Eq("folder views: a system with one folder: none", Views(tree, ConsoleSystem.GameBoy), "");
         Eq("folder views: a system with two folders: both, counted within it", Views(tree, ConsoleSystem.Nes), "NES:1,FDS:1,QD:2");

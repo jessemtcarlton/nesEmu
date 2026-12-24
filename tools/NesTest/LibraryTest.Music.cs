@@ -62,7 +62,7 @@ static partial class LibraryTest
             Check("music: RomFiles.Detect of a rip is Music (its console is the library's)", RomFiles.Detect(Path.Combine(dir, "c.vgz")) == ConsoleSystem.Music);
             // M2: a Music folder of rips of three consoles is one folder of one system: its folder tabs do not repeat each console
             var tabs = LibrarySystems.FolderViews(idx.Entries.Where(e => e.IsMusic), RomIndex.KnownCategories, null);
-            var perConsole = idx.Entries.Where(e => e.IsMusic).Select(e => (e.System, e.Category)).ToList();
+            var perConsole = idx.Entries.Where(e => e.IsMusic).Select(e => new RomEntry { System = e.System, Category = e.Category }).ToList(); // every game, not a music rip
             Check("music: rips of three consoles in one Music folder give no folder tabs (one folder of one system)", tabs.Count == 0 && LibrarySystems.FolderViews(perConsole, RomIndex.KnownCategories, null).Count > 0,
                 $"(tabs {tabs.Count}, per-console tabs {LibrarySystems.FolderViews(perConsole, RomIndex.KnownCategories, null).Count})");
             // S4: All systems counts each game once: a music rip is in its console's tile and in Music's, and is one game

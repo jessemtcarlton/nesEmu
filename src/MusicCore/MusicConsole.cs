@@ -255,7 +255,7 @@ public sealed class MusicConsole : ICartridgeCore
         ArgumentNullException.ThrowIfNull(data);
         if (!ReadState(data, out int index, out int track, out int ms, out uint? crc)) throw new InvalidDataException("Not a music player state.");
         if (EntryOf(index, track, ms, crc) is not { } found)
-            throw new InvalidDataException(crc == null ? "The state is of another playlist." : "The state's file is not in this playlist.");
+            throw new InvalidDataException(crc == null ? "The state is of another playlist." : Player.ListPath == null ? "The state is of another file." : "The state's file is not in this playlist.");
         // refused before the player is touched: a file that failed to open says why (the state's file, not the one playing)
         if (Player.FailureOf(found) is { } reason) throw new InvalidDataException(reason);
         var entry = Player.Entries[found];

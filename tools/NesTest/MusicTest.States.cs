@@ -223,6 +223,44 @@ static partial class MusicTest
                 $"(seek running {seekRunning}, message \"{msgM}\", kept b {keptBm}, entries {mm.Entries.Count} of {entries}, elapsed {mm.ElapsedMs:0} ms, peak {Peak(bufM):0.000})");
         }
 
+        // the playing file's own damaged track: the state's track fails to start on the engine that plays; the start drops that engine, so its
+        // file reopens at the position it was at (a seek job on a worker) and the track goes on; the refusal names the file
+        foreach (bool withSeek in new[] { false, true })
+        {
+            var pp = new MusicPlayer(path => path == "bad.ramp" ? new StartFailEngine(5, 4) : new RampEngine()) { SampleRate = 48000 };
+            pp.Entries.Add(new MusicEntry { Path = "bad.ramp", Name = "bad.ramp", Track = -1, LengthMs = 600_000, FadeMs = 0 });
+            pp.Entries.Add(new MusicEntry { Path = "b.ramp", Name = "b.ramp", Track = 0, LengthMs = 600_000, FadeMs = 0 });
+            var cp = new MusicCore.MusicConsole();
+            cp.Use(pp);
+            pp.Start(0); // bad.ramp expands: its track 1 plays
+            pp.Seek(30_000);
+            DrainSeek(pp);
+            if (withSeek) pp.Seek(540_000);
+            bool seekRunning = !withSeek || pp.SeekPending;
+            double at = pp.ElapsedMs;
+            int count = pp.Entries.Count;
+            string msgP = LoadRefusal(cp, State20(0, 4, 0, System.IO.Path.GetFullPath("bad.ramp")), new object());
+            DrainSeek(pp);
+            var bufP = new float[4096 * 2];
+            pp.Render(bufP);
+            string labelP = withSeek ? "with a seek running" : "with no seek";
+            Check($"a state for a damaged track of the file that plays is refused with the file's name, {labelP}: the track goes on at its place",
+                seekRunning && msgP.Contains("bad.ramp", StringComparison.Ordinal) && msgP.Contains("damaged", StringComparison.Ordinal)
+                && pp.Index == 0 && pp.Engine != null && pp.Entries.Count == count && Math.Abs(pp.ElapsedMs - at) < 200 && Peak(bufP) > 0.01f,
+                $"(seek running {seekRunning}, message \"{msgP}\", index {pp.Index}, engine {pp.Engine != null}, entries {pp.Entries.Count} of {count}, elapsed {pp.ElapsedMs:0} ms of {at:0}, peak {Peak(bufP):0.000})");
+        }
+
+        // with no playlist, a state of another file says so (not that its file is missing from a list)
+        {
+            var pn = new MusicPlayer(_ => new RampEngine()) { SampleRate = 48000 };
+            pn.Entries.Add(new MusicEntry { Path = System.IO.Path.GetFullPath("D:/other/Song.ramp"), Name = "Song.ramp", Track = 0, LengthMs = 600_000, FadeMs = 0 });
+            var cn = new MusicCore.MusicConsole();
+            cn.Use(pn);
+            pn.Start(0);
+            string mn = LoadRefusal(cn, State20(0, 0, 0, System.IO.Path.GetFullPath("C:/x/Song.ramp")), new object());
+            Check("a state of another file, with no playlist, says that it is of another file", mn == "The state is of another file.", $"(message \"{mn}\")");
+        }
+
         // M4: with no list, a state is keyed by the file's full path: a same-named file in another folder is not its state (slots are named by their file)
         var mSong = new MusicPlayer(_ => new RampEngine()) { SampleRate = 48000 };
         mSong.Entries.Add(new MusicEntry { Path = "C:/x/Song.ramp", Name = "Song.ramp", Track = 0, LengthMs = 600_000, FadeMs = 0 });
@@ -236,7 +274,7 @@ static partial class MusicTest
         cOther.Use(mOther);
         string errOther = LoadRefusal(cOther, songState, new object());
         Check("a state of C:\\x\\Song.ramp is refused for D:\\other\\Song.ramp (same name, no list): the key is the full path",
-            errOther.Contains("not in this playlist", StringComparison.Ordinal),
+            errOther == "The state is of another file.", // with no playlist, the state names its file as another
             $"(message \"{errOther}\", index {mOther.Index})");
 
         // S1: a state of the round-6 form (the CRC of the full path, which a list-based key does not name) still loads

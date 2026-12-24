@@ -457,13 +457,20 @@ public sealed class MusicPlayer
             return Refuse(e, $"{name} has {Tracks(engine.TrackCount)}; {(wantTrack >= 0 ? "the state" : "the list")} asks for track {e.Track + 1}.", prev, prevPath, fileLevel: wantTrack < 0);
         // the track starts before the player changes: an engine's slip on a damaged track (its Start or Track) ends this start with its message,
         // and the playing engine is put back as it was (a start of the same file drops it: that file is damaged)
+        double at = ElapsedMs; // where the playing track is: a failed start on its engine reopens the file here
         MusicTrackInfo info;
         try { engine.Start(startTrack, SampleRate); info = engine.Track(startTrack); }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             if (wantTrack < 0) e.Error = ex.Message;
             LastRefusal = $"{name}: {ex.Message}";
-            if (engine == prev) { _engine = null; _enginePath = null; }
+            if (engine == prev)
+            {
+                // the playing engine took the failed start, so it cannot play on: its file reopens (a seek job on a worker, off the lock)
+                // at the position it was at, and the track goes on
+                _engine = null;
+                Seek(at);
+            }
             else { _engine = prev; _enginePath = prevPath; }
             return false;
         }
