@@ -351,10 +351,10 @@ static class GwArtTest
 
     /// <summary>The synthetic unit's package: a grey 40 x 20 background (taller than wide would also do), a red 4 x 4 dot, a bar,
     /// glyphs 0-9 each of its own colour, a blue frame corner and a pressed button.</summary>
-    static byte[] TestPackage(bool withBackground = true, bool brokenDot = false)
+    static byte[] TestPackage(bool withBackground = true, bool brokenDot = false, int backWidth = 40)
     {
         var files = new List<(string, byte[])>();
-        if (withBackground) files.Add(("im_background.rle", MakeRle(40, 20, Solid(40, 20, BackColour))));
+        if (withBackground) files.Add(("im_background.rle", MakeRle(backWidth, 20, Solid(backWidth, 20, BackColour))));
         var dot = MakeRle(4, 4, Solid(4, 4, DotColour));
         if (brokenDot) dot = dot[..10];
         files.Add(("im_dot.rle", dot));
@@ -381,6 +381,47 @@ static class GwArtTest
     /// past 32 Mpx, before the memory goes.</summary>
     static void SizeCapChecks()
     {
+        {
+            // a header of 65535 x 65535: refused by Decode, with the size in the message (not counted against the total first)
+            var files = new List<(string, byte[])> { ("im_background.rle", MakeRle(40, 20, Solid(40, 20, BackColour))), ("im_huge.rle", EmptyRle(4, 4)) };
+            var huge = files[1].Item2;
+            huge[0] = huge[1] = huge[2] = huge[3] = 0xFF;
+            var pkg = MgwArchive.Parse(TestBzip2.Compress(MakeTar(files)));
+            var m = GwArtMap.Parse("mgw h.mgw\nbackground im_background.rle\nrom 1\nseg 5 im_huge.rle 0 0\n", "huge", GwInputLayout.Buttons);
+            string? message = null;
+            try { GwArtwork.Build(m, pkg, "huge"); }
+            catch (InvalidDataException e) { message = e.Message; }
+            Check($"caps: a 65535 x 65535 header is refused naming its size ({message})", message != null && message.Contains("65535 x 65535", StringComparison.Ordinal));
+        }
+        // layers are sized by the background's scale: many items of a small picture must not keep unbounded memory (a narrow
+        // background makes no HD layers, so its packages stay small; a wide one runs into MaxLayerPixels)
+        foreach (var (backW, picW, items, digits, refused) in new[] { (1, 1, 200, false, false), (1, 1, 40, true, false), (300, 256, 200, false, true) })
+        {
+            var files = new List<(string, byte[])> { ("im_background.rle", EmptyRle(backW, 240)) };   // transparent: small in the package, resampled all the same
+            var map = new StringBuilder("mgw l.mgw\nbackground im_background.rle\nrom 1\n");
+            if (digits)
+            {
+                for (int d = 0; d < 10; d++) files.Add(($"im_n_{d}.rle", EmptyRle(picW, 240)));
+                for (int i = 0; i < items; i++) map.Append("digit 0,1,2,3,4,5,6 im_n_#.rle 0 0\n");
+            }
+            else
+            {
+                files.Add(("im_p.rle", EmptyRle(picW, 240)));
+                for (int i = 0; i < items; i++) map.Append("seg 5 im_p.rle 0 0\n");
+            }
+            var pkg = MgwArchive.Parse(TestBzip2.Compress(MakeTar(files)));
+            var m = GwArtMap.Parse(map.ToString(), "layers", GwInputLayout.Buttons);
+            GC.Collect();
+            long before = GC.GetTotalAllocatedBytes(precise: true);
+            GwArtwork? built = null;
+            bool wasRefused = false;
+            try { built = GwArtwork.Build(m, pkg, "layers"); }
+            catch (InvalidDataException) { wasRefused = true; }
+            long used = GC.GetTotalAllocatedBytes(precise: true) - before;
+            string what = $"{items} {(digits ? "digits" : "items")} of a {picW} x 240 picture on a {backW} x 240 background";
+            Check($"caps: {what} is {(refused ? "refused" : "built")} ({(wasRefused ? "refused" : $"{built!.LayerPixels} layer pixels")}, {used >> 20} MB allocated, under 64 MB)",
+                wasRefused == refused && used < (64L << 20) && (built == null || built.LayerPixels <= GwArtwork.MaxLayerPixels));
+        }
         Throws<InvalidDataException>("caps: a 4096 x 4096 picture (16 Mpx) is refused", () => RlePicture.Decode(EmptyRle(4096, 4096)));
         Check("caps: a 2048 x 2048 picture (4 Mpx) decodes", RlePicture.Decode(EmptyRle(2048, 2048)).Pixels.Length == 2048 * 2048);
         foreach (int side in new[] { 4096, 2048 })
@@ -424,7 +465,16 @@ static class GwArtTest
         levels[5] = 8;
         art.Compose(levels, 8, 0, low, hd);
         Check($"compose: segment 5 lit for the whole frame shows the dot ({At(low, 40, 12, 6, 1, 1):X8})", At(low, 40, 12, 6, 1, 1) == DotColour);
-        Check($"compose: and in the HD picture ({At(hd, 768, 12, 6, 768 / 40.0, 3):X8})", At(hd, 768, 12, 6, 768 / 40.0, 3) == DotColour);
+        Check("compose: a picture 256 wide or narrower has no HD picture", !art.HasHd);
+        {
+            // a background wider than 256: the HD picture is drawn too
+            var wide = GwArtwork.Build(TestMap(), MgwArchive.Parse(TestPackage(backWidth: 300)), "wide");
+            var wl = new uint[wide.Width * wide.Height];
+            var wh = new uint[GwArtwork.HdWidth * wide.HdHeight];
+            wide.Compose(levels, 8, 0, wl, wh);
+            Check($"compose: a 300-wide picture has an HD picture, the dot in it ({At(wh, 768, 12, 6, 768 / 300.0, 3):X8})",
+                wide.HasHd && wide.Width == 300 && At(wh, 768, 12, 6, 768 / 300.0, 3) == DotColour && At(wl, 300, 12, 6, 1, 1) == DotColour);
+        }
         Check("compose: off the dot stays background", At(low, 40, 25, 15, 1, 1) == BackColour);
         levels[5] = 4;
         art.Compose(levels, 8, 0, low, hd);
@@ -515,7 +565,7 @@ static class GwArtTest
         for (int i = 0; i < 3; i++) gw.RunFrame();
         Check($"fallback: with artwork for this ROM the picture is the artwork's ({gw.FrameWidth} x {gw.FrameHeight})",
             gw.FrameWidth == art.Width && gw.FrameHeight == art.Height && gw.FrameBuffer.Length == art.Width * art.Height);
-        Check("fallback: a picture 256 wide or narrower has no HD picture (shown as it is)", art.Width <= Gw.NarrowArtwork && g.ArtworkHd == null);
+        Check("fallback: a picture 256 wide or narrower has no HD picture (shown as it is)", art.Width <= GwArtwork.NarrowArtwork && !art.HasHd && g.ArtworkHd == null);
         // every segment is lit: the dot (segment 5) shows; the digit's a..g all lit = 8
         Check($"fallback: the core's lit segment 5 shows the dot ({gw.FrameBuffer[(6 * art.Width) + 12]:X8})", gw.FrameBuffer[(6 * art.Width) + 12] == DotColour);
         var state = g.SaveState();
@@ -607,7 +657,8 @@ static class GwArtTest
             Console.WriteLine($"{map.Source,-28} {Path.GetFileNameWithoutExtension(zip),-26} {"yes",-5} {lit.Count,4} {lit.Count - unmapped.Count,6} "
                 + (unmapped.Count == 0 ? "-" : string.Join(" ", unmapped.Select(i => i + "=" + gw.SegmentName(i))))
                 + (dead.Count == 0 ? "" : "  (mapped, not lit by the script: " + string.Join(" ", dead) + ")")
-                + (art.Missing.Count == 0 ? "" : "  missing pictures: " + string.Join(" ", art.Missing)));
+                + (art.Missing.Count == 0 ? "" : "  missing pictures: " + string.Join(" ", art.Missing))
+                + FormattableString.Invariant($"  layers {art.LayerPixels / 1e6:F2} Mpx"));
         }
         Console.WriteLine(bad == 0 ? "mgw: ok" : $"mgw: {bad} map(s) failed");
         return bad;

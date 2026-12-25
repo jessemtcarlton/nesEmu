@@ -49,9 +49,10 @@ public sealed class GwArtwork
         (0x7F, 8), (0x6F, 9), (0x67, 9),
     ];
 
-    GwArtwork(GwArtMap map, string source, int w, int h, uint[] backLow, uint[] backHd, Element[] elements, List<string> missing)
+    GwArtwork(GwArtMap map, string source, int w, int h, uint[] backLow, uint[] backHd, Element[] elements, List<string> missing, long layerPixels)
     {
         Map = map; Source = source; Width = w; Height = h; _backLow = backLow; _backHd = backHd; _elements = elements; _missing = missing;
+        LayerPixels = layerPixels;
     }
 
     /// <summary>The console picture's size for a background of <paramref name="w"/> x <paramref name="h"/>: its aspect, at most
@@ -66,10 +67,20 @@ public sealed class GwArtwork
 
     /// <summary>Most pixels one <see cref="Build"/> decodes in all (32 Mpx: a real map's pictures add up to about 1 Mpx).</summary>
     public const long MaxDecodedPixels = 32L * 1024 * 1024;
+    /// <summary>Most pixels the resampled layers one <see cref="Build"/> keeps may have in all (8 Mpx): each layer is sized by the
+    /// background's scale, not by the picture's bytes, so a tiny package of many items could otherwise keep gigabytes.</summary>
+    public const long MaxLayerPixels = 8L * 1024 * 1024;
+    /// <summary>The widest console picture shown as it is (the front buffer's 256 pixels): no HD picture is made for it.</summary>
+    public const int NarrowArtwork = 256;
+
+    /// <summary>The pixels of the layers kept (the backgrounds and every element's resampled pictures).</summary>
+    public long LayerPixels { get; }
+    /// <summary>Whether an HD picture is drawn (the console picture is wider than <see cref="NarrowArtwork"/>).</summary>
+    public bool HasHd => _backHd.Length > 0;
 
     /// <summary>Builds the artwork of <paramref name="map"/> from the package <paramref name="mgw"/>. Throws
-    /// <see cref="InvalidDataException"/> when the background is missing, a picture is damaged or too big, or the pictures
-    /// together exceed <see cref="MaxDecodedPixels"/>.</summary>
+    /// <see cref="InvalidDataException"/> when the background is missing, a picture is damaged or too big, the pictures
+    /// together exceed <see cref="MaxDecodedPixels"/> or the layers kept <see cref="MaxLayerPixels"/>.</summary>
     public static GwArtwork Build(GwArtMap map, MgwArchive mgw, string source)
     {
         ArgumentNullException.ThrowIfNull(map);
@@ -82,7 +93,9 @@ public sealed class GwArtwork
             var bytes = mgw.Get(name);
             if (bytes == null) return null;
             // the size from the header, checked before the pixels are allocated (Decode checks the header itself)
-            long size = bytes.Length >= 4 ? (long)BinaryPrimitives.ReadUInt16BigEndian(bytes) * BinaryPrimitives.ReadUInt16BigEndian(bytes.AsSpan(2)) : 0;
+            // (a size past MaxSide is left to Decode, which refuses it with a message naming the size)
+            int pw = bytes.Length >= 4 ? BinaryPrimitives.ReadUInt16BigEndian(bytes) : 0, ph = bytes.Length >= 4 ? BinaryPrimitives.ReadUInt16BigEndian(bytes.AsSpan(2)) : 0;
+            long size = pw <= RlePicture.MaxSide && ph <= RlePicture.MaxSide ? (long)pw * ph : 0;
             if (decoded + size > MaxDecodedPixels) throw new InvalidDataException($"The package's pictures are too big together (over {MaxDecodedPixels / (1024 * 1024)} Mpx).");
             decoded += size;
             return RlePicture.Decode(bytes);
@@ -92,8 +105,10 @@ public sealed class GwArtwork
         int hdH = h * HdScale;
         double lx = w / (double)back.Width, ly = h / (double)back.Height;
         double hx = HdWidth / (double)back.Width, hy = hdH / (double)back.Height;
-        var backLow = Flatten(Resample(back, 0, 0, lx, ly, w, h, true), w, h);
-        var backHd = Flatten(Resample(back, 0, 0, hx, hy, HdWidth, hdH, true), HdWidth, hdH);
+        long kept = 0;   // the layer pixels kept, counted by Resample before it allocates
+        bool withHd = w > NarrowArtwork;   // a narrow picture is shown as it is: no HD layers
+        var backLow = Flatten(Resample(back, 0, 0, lx, ly, w, h, true, ref kept), w, h);
+        var backHd = withHd ? Flatten(Resample(back, 0, 0, hx, hy, HdWidth, hdH, true, ref kept), HdWidth, hdH) : [];
         var missing = new List<string>();
         var elements = new List<Element>();
         foreach (var item in map.Items)
@@ -106,12 +121,12 @@ public sealed class GwArtwork
                 string name = item.Kind == GwArtMap.ItemKind.Digit ? item.Picture.Replace("#", g.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal) : item.Picture;
                 var p = Picture(name);
                 if (p == null) { missing.Add(name); continue; }
-                low[g] = Resample(p, item.X, item.Y, lx, ly, w, h, false);
-                hd[g] = Resample(p, item.X, item.Y, hx, hy, HdWidth, hdH, false);
+                low[g] = Resample(p, item.X, item.Y, lx, ly, w, h, false, ref kept);
+                if (withHd) hd[g] = Resample(p, item.X, item.Y, hx, hy, HdWidth, hdH, false, ref kept);
             }
             elements.Add(new Element(item, low, hd));
         }
-        return new GwArtwork(map, source, w, h, backLow, backHd, [.. elements], missing);
+        return new GwArtwork(map, source, w, h, backLow, backHd, [.. elements], missing, kept);
     }
 
     /// <summary>Finds and builds the artwork for the program ROM with CRC32 <paramref name="crc"/>: each built-in map for it in
@@ -153,7 +168,7 @@ public sealed class GwArtwork
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(max);
         _backLow.CopyTo(low);
-        bool withHd = hd.Length >= _backHd.Length;
+        bool withHd = HasHd && hd.Length >= _backHd.Length;
         if (withHd) _backHd.CopyTo(hd);
         foreach (var e in _elements)
         {
@@ -245,7 +260,7 @@ public sealed class GwArtwork
     /// interpolates when enlarging and averages when reducing. Colours are weighted by coverage; outside the picture is
     /// transparent, or the edge repeated when <paramref name="clamp"/> (the background).
     /// </summary>
-    static Layer Resample(RlePicture p, double ox, double oy, double sx, double sy, int tw, int th, bool clamp)
+    static Layer Resample(RlePicture p, double ox, double oy, double sx, double sy, int tw, int th, bool clamp, ref long kept)
     {
         double rx = Math.Max(1, 1 / sx), ry = Math.Max(1, 1 / sy);
         int x0 = clamp ? 0 : Math.Max(0, (int)Math.Floor(((ox - rx) * sx) - 1));
@@ -253,6 +268,8 @@ public sealed class GwArtwork
         int y0 = clamp ? 0 : Math.Max(0, (int)Math.Floor(((oy - ry) * sy) - 1));
         int y1 = clamp ? th : Math.Min(th, (int)Math.Ceiling(((oy + p.Height + ry) * sy) + 1));
         int w = Math.Max(0, x1 - x0), h = Math.Max(0, y1 - y0);
+        if (kept + ((long)w * h) > MaxLayerPixels) throw new InvalidDataException($"The map's pictures are too big together once scaled (over {MaxLayerPixels / (1024 * 1024)} Mpx).");
+        kept += (long)w * h;
         var cols = Taps(x0, w, ox, sx, rx, p.Width, clamp);
         var rows = Taps(y0, h, oy, sy, ry, p.Height, clamp);
         var px = new uint[w * h];
