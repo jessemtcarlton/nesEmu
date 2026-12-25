@@ -336,8 +336,9 @@ public sealed partial class SnesSuperFx
                             }
                             else
                             {
-                                // (fullsnes: FMULT with Dreg=R4 leaves R4 unchanged, unverified)
-                                if (_dreg != 4) SetReg(_dreg, high);
+                                // Dreg = R4 is written too: fullsnes says it "reportedly" stays unchanged, but the public
+                                // GSUFMULT test program expects the product there (docs/site/errata.md)
+                                SetReg(_dreg, high);
                                 Spend(MulClocks(4, 8));
                             }
                             break;

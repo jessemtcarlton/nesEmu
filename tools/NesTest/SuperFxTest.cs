@@ -263,6 +263,9 @@ static partial class SuperFxTest
             Eq("MULT #4 (ALT2)", g.GetRegister(0), 20);
             g = Exec([0xF6, 0x00, 0x40, 0xF0, 0x00, 0x40, 0x9F]);
             Eq("FMULT: 4000h * 4000h >> 16 = 1000h", g.GetRegister(0), 0x1000);
+            // IWT R4,#FFFFh; IWT R6,#4000h; IWT R0,#4000h; TO R4 FMULT: R4 gets the product (the GSUFMULT test program)
+            g = Exec([0xF4, 0xFF, 0xFF, 0xF6, 0x00, 0x40, 0xF0, 0x00, 0x40, 0x14, 0x9F]);
+            Eq("FMULT with Dreg = R4 writes R4 (1000h)", g.GetRegister(4), 0x1000);
             g = Exec([0xF6, 0x02, 0x00, 0xF0, 0xFF, 0xFF, 0x3D, 0x9F]);
             Eq("LMULT: -1 * 2 leaves the low word in R4", g.GetRegister(4), 0xFFFE);
             Eq("LMULT: the high word in Rd", g.GetRegister(0), 0xFFFF);
