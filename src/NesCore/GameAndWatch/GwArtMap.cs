@@ -89,7 +89,12 @@ public sealed class GwArtMap
             switch (f[0])
             {
                 case "title": m.Title = Rest(); break;
-                case "mgw": m.Mgw = Rest(); break;
+                case "mgw":
+                    m.Mgw = Rest();
+                    // the name is looked up in folders (beside the game, the artwork folder): a file name only, never a path
+                    if (m.Mgw.IndexOfAny(['/', '\\', ':']) >= 0 || m.Mgw.Contains("..", StringComparison.Ordinal))
+                        throw Bad("the mgw name must be a plain file name");
+                    break;
                 case "background": m.Background = f.Length == 2 ? f[1] : throw Bad("background takes one picture name"); break;
                 case "rom":
                     for (int i = 1; i < f.Length; i++)
@@ -141,13 +146,15 @@ public sealed class GwArtMap
     // ---------------------------------------------------------------- the maps that come with the app
 
     const string ResourcePrefix = "NesCore.GwArt.";
-    static GwArtMap[]? _builtIn;
+    sealed record BuiltInMaps(string[] Buttons, GwArtMap[] Maps);
+    static BuiltInMaps? _builtIn;
 
-    /// <summary>The maps built into the app (NesCore's Resources\GwArt), parsed once. <paramref name="buttons"/> as in
-    /// <see cref="Parse"/>.</summary>
+    /// <summary>The maps built into the app (NesCore's Resources\GwArt), parsed once per list of button names.
+    /// <paramref name="buttons"/> as in <see cref="Parse"/>.</summary>
     public static IReadOnlyList<GwArtMap> BuiltIn(IReadOnlyList<string> buttons)
     {
-        if (_builtIn != null) return _builtIn;
+        ArgumentNullException.ThrowIfNull(buttons);
+        if (_builtIn is { } cached && cached.Buttons.SequenceEqual(buttons, StringComparer.Ordinal)) return cached.Maps;
         var asm = typeof(GwArtMap).Assembly;
         var list = new List<GwArtMap>();
         foreach (string name in asm.GetManifestResourceNames().Where(n => n.StartsWith(ResourcePrefix, StringComparison.Ordinal)).Order(StringComparer.Ordinal))
@@ -157,7 +164,10 @@ public sealed class GwArtMap
             using var r = new StreamReader(s);
             list.Add(Parse(r.ReadToEnd(), name[ResourcePrefix.Length..], buttons));
         }
-        return _builtIn = [.. list];
+        var maps = new GwArtMap[list.Count];   // its own array, even when empty: the cache entry is this list's
+        list.CopyTo(maps);
+        _builtIn = new BuiltInMaps([.. buttons], maps);
+        return maps;
     }
 
     /// <summary>The built-in maps for the program ROM with CRC32 <paramref name="crc"/>, in the order to try them.</summary>

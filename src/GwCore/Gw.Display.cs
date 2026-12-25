@@ -45,17 +45,21 @@ public sealed partial class Gw
     /// <summary>Height of the picture: the artwork's console picture, else the grid's.</summary>
     public int PictureHeight => _artwork?.Height ?? FrameHeight;
 
-    /// <summary>With artwork: the same frame at <see cref="GwArtwork.HdWidth"/> x (<see cref="PictureHeight"/> *
-    /// <see cref="GwArtwork.HdScale"/>), for the renderers' HD picture over the squeezed front (FrontFrame.SqueezeWide's layout);
-    /// null without.</summary>
-    public uint[]? ArtworkHd => _artwork != null ? _hd : null;
+    /// <summary>With artwork wider than <see cref="NarrowArtwork"/>: the same frame at <see cref="GwArtwork.HdWidth"/> x
+    /// (<see cref="PictureHeight"/> * <see cref="GwArtwork.HdScale"/>), for the renderers' HD picture over the squeezed front
+    /// (FrontFrame.SqueezeWide's layout); null without artwork or for a narrower one (the apps show that picture as it is and
+    /// never read an HD picture, so it is not composed).</summary>
+    public uint[]? ArtworkHd => _artwork != null && _hd.Length > 0 ? _hd : null;
+
+    /// <summary>The widest artwork picture shown as it is, without an HD picture (the front buffer's 256 pixels).</summary>
+    public const int NarrowArtwork = 256;
 
     /// <summary>Uses <paramref name="artwork"/> (null = the grid) for the picture from now on; the picture is drawn again.</summary>
     void UseArtwork(GwArtwork? artwork)
     {
         _artwork = artwork;
         _picture = artwork == null ? [] : new uint[artwork.Width * artwork.Height];
-        _hd = artwork == null ? [] : new uint[GwArtwork.HdWidth * artwork.HdHeight];
+        _hd = artwork == null || artwork.Width <= NarrowArtwork ? [] : new uint[GwArtwork.HdWidth * artwork.HdHeight];
         _drawn = false;
     }
 

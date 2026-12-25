@@ -7,6 +7,8 @@ using NesCore.Media;
 // statecompat                  : the save-state format across builds, on a small generated ROM: states written by earlier
 //                                builds (fixtures/States, made with the cores of those commits), changed layouts, damaged files.
 // statecompat --makerom <file> : writes that ROM (to make fixtures with another build).
+// statecompat --makegwrom <file> : writes the Game & Watch fixtures' program (fixtures/States/gameandwatch: a state of it at
+//                                frame 100, made by an earlier build's GwCore).
 // statecompat --check <dir> <rom>... : states made by earlier builds from real ROMs: <dir>/<build>/rom<n>.ss at frame 600, with
 //                                the RAM (.ram) and picture (.fb) that build had 60 frames later.
 static class StateCompatTest
@@ -91,6 +93,7 @@ static class StateCompatTest
     public static int Run(string[] a)
     {
         if (a.Length > 2 && a[1] == "--makerom") { File.WriteAllBytes(a[2], MakeRom()); return 0; }
+        if (a.Length > 2 && a[1] == "--makegwrom") { File.WriteAllBytes(a[2], MakeGwRom()); return 0; }
         if (a.Length > 3 && a[1] == "--check") return CheckReal(a[2], a[3..]);
         _fail = _pass = 0;
 
@@ -168,6 +171,7 @@ static class StateCompatTest
         Check("300 damaged states: refused cleanly or loaded", odd == 0, $"({loaded} loaded, {300 - loaded - odd} refused, {odd} wrong)");
 
         SegaCdStates(FixtureDir());
+        GwStates(FixtureDir());
 
         Console.WriteLine($"statecompat: {_pass} passed, {_fail} failed");
         return _fail == 0 ? 0 : 1;
@@ -221,6 +225,47 @@ static class StateCompatTest
         finally
         {
             try { Directory.Delete(work, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        }
+    }
+
+    /// <summary>A small SM510 program: lights every segment of both display files, then counts in Acc forever (Sharp's SM510
+    /// encodings along the page counter's steps; no LB, whose reading changed).</summary>
+    public static byte[] MakeGwRom()
+    {
+        var rom = new byte[GwCore.Gw.Sm510RomSize];
+        const int page = (3 * 16) + 7;
+        int pl = 0;
+        void B(params int[] bytes) { foreach (int v in bytes) { rom[(page * 64) + pl] = (byte)v; pl = GwCore.GwCpu.NextStep(pl); } }
+        foreach (int file in new[] { 0x60, 0x70 })
+        {
+            B(0x5F, file);
+            int fill = pl;
+            B(0x2F, 0x14, 0x80 | fill);   // LAX F, EXCI (skips at F), T back
+        }
+        int loop = pl;
+        B(0x31, 0x80 | loop, 0x80 | loop);   // ADX 1, T back (and once more after the carry's skip)
+        return rom;
+    }
+
+    /// <summary>Game &amp; Watch states made by earlier builds (fixtures/States/gameandwatch/&lt;commit&gt;.ss, the program above at
+    /// frame 100) load, and run on as this build's own run from power on.</summary>
+    static void GwStates(string fixtures)
+    {
+        string dir = Path.Combine(fixtures, "gameandwatch");
+        var files = Directory.Exists(dir) ? Directory.GetFiles(dir, "*.ss") : [];
+        Check("Game & Watch fixtures found", files.Length > 0, dir);
+        var rom = MakeGwRom();
+        var own = new GwCore.Gw { DiscardAudio = true };
+        own.Load(rom);
+        for (int i = 0; i < 130; i++) own.RunFrame();
+        foreach (var f in files)
+        {
+            var gw = new GwCore.Gw { DiscardAudio = true };
+            gw.Load(rom);
+            string? err = Error(() => gw.LoadState(File.ReadAllBytes(f)));
+            for (int i = 0; err == null && i < 30; i++) gw.RunFrame();
+            Check("Game & Watch state of an earlier build loads and runs on as here: " + Path.GetFileNameWithoutExtension(f),
+                err == null && gw.StateHash() == own.StateHash(), $"({err ?? "loaded"})");
         }
     }
 

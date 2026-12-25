@@ -86,11 +86,12 @@ them from your file each time the game starts and keeps them in memory only.
 No game has a map yet: every Game & Watch game shows the grid for now. Each map names the `.mgw` file it needs; this page
 will list them as they are added.
 
-Put the `.mgw` file, with its name unchanged, in one of these places (searched in this order):
+Put the `.mgw` file, with its name unchanged, in one of these places (searched in this order; in each, its
+`Nintendo - Game & Watch` subfolder is searched right after the folder itself):
 
 - the folder set in **Emulation > Game & Watch > Artwork folder** (Windows app and Avalonia app);
 - the game's own folder;
-- the library folder, or its `Nintendo - Game & Watch` folder.
+- the library folder.
 
 On Android the file is opened through the library: put it beside the game in a library folder, at the top of a library
 folder, or in its `Nintendo - Game & Watch` folder. The libretro core looks beside the game, then in the frontend's system

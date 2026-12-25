@@ -1,3 +1,5 @@
+using System.Buffers.Binary;
+
 namespace NesCore.GameAndWatch;
 
 /// <summary>
@@ -62,18 +64,28 @@ public sealed class GwArtwork
         return (Math.Max(1, pw), ph);
     }
 
+    /// <summary>Most pixels one <see cref="Build"/> decodes in all (32 Mpx: a real map's pictures add up to about 1 Mpx).</summary>
+    public const long MaxDecodedPixels = 32L * 1024 * 1024;
+
     /// <summary>Builds the artwork of <paramref name="map"/> from the package <paramref name="mgw"/>. Throws
-    /// <see cref="InvalidDataException"/> when the background is missing or a picture is damaged.</summary>
+    /// <see cref="InvalidDataException"/> when the background is missing, a picture is damaged or too big, or the pictures
+    /// together exceed <see cref="MaxDecodedPixels"/>.</summary>
     public static GwArtwork Build(GwArtMap map, MgwArchive mgw, string source)
     {
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(mgw);
-        var cache = new Dictionary<string, RlePicture?>(StringComparer.OrdinalIgnoreCase);
+        // each picture is decoded when needed and dropped once resampled, so at most one is held at a time; the total decoded is
+        // capped so a package of many huge (empty) pictures cannot take the memory
+        long decoded = 0;
         RlePicture? Picture(string name)
         {
-            if (cache.TryGetValue(name, out var p)) return p;
             var bytes = mgw.Get(name);
-            return cache[name] = bytes == null ? null : RlePicture.Decode(bytes);
+            if (bytes == null) return null;
+            // the size from the header, checked before the pixels are allocated (Decode checks the header itself)
+            long size = bytes.Length >= 4 ? (long)BinaryPrimitives.ReadUInt16BigEndian(bytes) * BinaryPrimitives.ReadUInt16BigEndian(bytes.AsSpan(2)) : 0;
+            if (decoded + size > MaxDecodedPixels) throw new InvalidDataException($"The package's pictures are too big together (over {MaxDecodedPixels / (1024 * 1024)} Mpx).");
+            decoded += size;
+            return RlePicture.Decode(bytes);
         }
         var back = Picture(map.Background) ?? throw new InvalidDataException($"The package has no {map.Background}.");
         var (w, h) = PictureSize(back.Width, back.Height);

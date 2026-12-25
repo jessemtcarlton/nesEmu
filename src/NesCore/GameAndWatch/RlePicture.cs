@@ -14,6 +14,9 @@ public sealed class RlePicture
 {
     /// <summary>Largest width or height taken (the biggest background of 59 packages is 1,073 x 580).</summary>
     public const int MaxSide = 4096;
+    /// <summary>Most pixels a picture may have (4 Mpx; the biggest of 59 packages has about 0.6 Mpx): a picture is decoded into
+    /// width x height words whatever its size in the package, and a few bytes can claim 4096 x 4096 empty rows.</summary>
+    public const int MaxPixels = 4 * 1024 * 1024;
 
     /// <summary>Width in pixels.</summary>
     public int Width { get; }
@@ -47,6 +50,7 @@ public sealed class RlePicture
         int h = BinaryPrimitives.ReadUInt16BigEndian(d[2..]);
         long opaque = BinaryPrimitives.ReadUInt32BigEndian(d[4..]);
         if (w is < 1 or > MaxSide || h is < 1 or > MaxSide) throw new InvalidDataException($"Bad picture size {w} x {h}.");
+        if ((long)w * h > MaxPixels) throw new InvalidDataException($"The picture is too big ({w} x {h}).");
         if (opaque > (long)w * h) throw new InvalidDataException("The picture claims more pixels than it has.");
         long table = 8 + (4L * h);
         if (table > d.Length) throw new InvalidDataException("The picture's row table is truncated.");

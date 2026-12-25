@@ -3,8 +3,8 @@ namespace GwCore;
 /// <summary>
 /// Which input line of the chip each <see cref="GwInputLayout"/> button closes. A line is a key-matrix position (strobe * 4 + K
 /// line, see <see cref="GwCpu.KeyMatrix"/>), <see cref="LineBa"/> or <see cref="LineBeta"/>. No public document says how a
-/// unit's buttons are wired (the SM-5A data sheet's LCD game example puts Left on R3 / K1, Right on R3 / K4 and the game and
-/// clock keys on R4), so every table here was found by pressing each line on the running game program and watching what it
+/// unit's buttons are wired (an SM-5A LCD game example putting Left on R3 / K1, Right on R3 / K4 and the game and clock keys
+/// on R4 was noted from the 1986 data book, page not recorded: unverified), so every table here was found by pressing each line on the running game program and watching what it
 /// did (inferred by trying, GWCORE.md): the line that switches the display to the clock is "Time"; of the two that start a game
 /// with sound, the one whose game steps faster at the start is "Game B", the other "Game A"; the lines whose presses move a
 /// figure that stays moved are the movement keys. Which of a pair is left and which right is a guess (no segment map yet).
@@ -21,11 +21,14 @@ public static class GwKeyMap
     // button order: Left, Right, Up, Down, Game A, Game B, Time, Alarm, Action
     // SM510: movement on S1 K1-K4, Time / Game B / Game A / Alarm on S2 K1-K4 (Lifeboat, Squish, Tropical Fish, Turtle Bridge)
     static readonly byte[] Sm510Default = [0x00, 0x01, 0x02, 0x03, 0x06, 0x05, 0x04, 0x07, LineBa];
-    // Donkey Kong, Green House: movement on S2, controls on S3; Donkey Kong's jump on S1 K4
-    static readonly byte[] Sm510ControlsOnS3 = [0x04, 0x05, 0x06, 0x07, 0x0A, 0x09, 0x08, 0x0B, 0x03];
+    // Donkey Kong: movement on S2, controls on S3, the jump on S1 K4 (a press makes the figure rise and come back)
+    static readonly byte[] Sm510DonkeyKong = [0x04, 0x05, 0x06, 0x07, 0x0A, 0x09, 0x08, 0x0B, 0x03];
+    // Green House: movement on S2, controls on S3, Action on BA (a BA press changes the picture; S1 K4 does nothing)
+    static readonly byte[] Sm510GreenHouse = [0x04, 0x05, 0x06, 0x07, 0x0A, 0x09, 0x08, 0x0B, LineBa];
     static readonly byte[] Sm510OilPanic = [0x00, 0x03, 0x01, 0x02, 0x06, 0x05, 0x04, 0x07, LineBa];       // moves on S1 K1 / K4
     static readonly byte[] Sm510RainShower = [0x02, 0x03, 0x00, 0x01, 0x06, 0x05, 0x04, 0x07, LineBa];     // moves on S1 K3 / K4
-    // SM-5A: movement on R3, Time / Game B / Game A / Alarm on R4 K1-K4 (Mickey Mouse ~ Egg: four positions on K1-K4)
+    // SM-5A: movement on R3, Time / Game B / Game A / Alarm on R4 K1-K4 (Mickey Mouse ~ Egg: four positions on K1-K4).
+    // Chef, Octopus, Parachute have no Action line: beta (Action before) is Left on Octopus and Parachute, and does nothing on Chef.
     static readonly byte[] Sm5aDefault = [0x00, 0x03, 0x01, 0x02, 0x06, 0x05, 0x04, 0x07, LineBeta];
     static readonly byte[] Sm5aChef = [0x02, 0x03, 0x00, 0x01, 0x06, 0x05, 0x04, 0x07, None];                // moves on R3 K3 / K4
     static readonly byte[] Sm5aBetaLeft = [LineBeta, 0x03, 0x01, 0x02, 0x06, 0x05, 0x04, 0x07, None];       // beta and R3 K4
@@ -33,7 +36,8 @@ public static class GwKeyMap
     /// <summary>The lines of the 9 buttons for the game with ROM CRC <paramref name="crc"/> on <paramref name="chip"/>.</summary>
     public static ReadOnlySpan<byte> For(GwChip chip, uint crc) => crc switch
     {
-        0x5180CBF8 or 0x4DF12B4D => Sm510ControlsOnS3,   // Donkey Kong (multi screen), Green House
+        0x5180CBF8 => Sm510DonkeyKong,                   // Donkey Kong (multi screen)
+        0x4DF12B4D => Sm510GreenHouse,                   // Green House
         0x31C288C9 => Sm510OilPanic,                     // Oil Panic
         0x51A2C5C4 => Sm510RainShower,                   // Rain Shower
         0x2806AB39 => Sm5aChef,                          // Chef

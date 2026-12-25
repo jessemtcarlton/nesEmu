@@ -256,7 +256,7 @@ public static class CoreFactory
                 // BeamRacer has a map for the game; else the segment grid (NesCore.GameAndWatch.GwArtwork)
                 var image = Image().Image;
                 string? dir = path == null ? null : Path.GetDirectoryName(path);
-                var art = NesCore.GameAndWatch.GwArtwork.Find(Cartridge.Crc32Of(image), GwCore.GwInputLayout.Buttons, name =>
+                var art = NesCore.GameAndWatch.GwArtwork.Find(NesCore.Cartridge.Crc32Of(image), GwCore.GwInputLayout.Buttons, name =>
                 {
                     string? beside = dir == null ? null : Path.Combine(dir, name);
                     if (beside != null && File.Exists(beside)) return (File.OpenRead(beside), beside);

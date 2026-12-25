@@ -324,6 +324,11 @@ static class GwArtTest
             ("mgw a.mgw\nbackground b.rle\nrom 1\nsprite 1 x.rle 1 1", "an unknown item"),
             ("background b.rle\nrom 1", "no mgw line"),
             ("mgw a.mgw\nrom 1", "no background line"),
+            ("mgw ../a.mgw\nbackground b.rle\nrom 1", "an mgw name going up a folder"),
+            ("mgw sub/a.mgw\nbackground b.rle\nrom 1", "an mgw name with a slash"),
+            ("mgw sub\\a.mgw\nbackground b.rle\nrom 1", "an mgw name with a backslash"),
+            ("mgw C:a.mgw\nbackground b.rle\nrom 1", "an mgw name with a drive"),
+            ("mgw a..mgw\nbackground b.rle\nrom 1", "an mgw name with '..'"),
             ("mgw a.mgw\nbackground b.rle", "no rom line"),
         })
             Throws<FormatException>("map: refused, " + why, () => GwArtMap.Parse(text, "bad", GwInputLayout.Buttons));
@@ -335,6 +340,8 @@ static class GwArtTest
         var builtIn = GwArtMap.BuiltIn(GwInputLayout.Buttons);
         // none ships yet (see docs/cleanroom/GWARTWORK.md); any that is added must parse and name its ROMs and items
         Check($"map: the {builtIn.Count} built-in maps parse, each with items", builtIn.All(b => b.Items.Count > 0 && b.Roms.Count > 0));
+        Check("map: the built-in maps are parsed once per button list", ReferenceEquals(GwArtMap.BuiltIn(GwInputLayout.Buttons), builtIn)
+            && !ReferenceEquals(GwArtMap.BuiltIn([.. GwInputLayout.Buttons, "Extra"]), builtIn) && ReferenceEquals(GwArtMap.BuiltIn([.. GwInputLayout.Buttons]), GwArtMap.BuiltIn(GwInputLayout.Buttons)));
         Console.WriteLine(_fails == before ? $"map: ok ({builtIn.Count} built-in: {string.Join(", ", builtIn.Select(b => b.Title))})" : "map: FAILED");
     }
 
@@ -357,6 +364,44 @@ static class GwArtTest
         files.Add(("btn_game_a_down.rle", MakeRle(4, 4, Solid(4, 4, 0xFFFFFF00))));
         files.Add(("main.bs", new byte[100]));
         return TestBzip2.Compress(MakeTar(files));
+    }
+
+    /// <summary>An .rle picture of <paramref name="w"/> x <paramref name="h"/> that is all transparent: every row points at one
+    /// empty row, so it takes 8 + 4h + 4 bytes whatever its size.</summary>
+    static byte[] EmptyRle(int w, int h)
+    {
+        var d = new byte[8 + (4 * h) + 4];
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt16BigEndian(d, (ushort)w);
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt16BigEndian(d.AsSpan(2), (ushort)h);
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt16BigEndian(d.AsSpan(8 + (4 * h)), 1);
+        return d;
+    }
+
+    /// <summary>Pictures that are small in the package but huge decoded: one is refused past 4 Mpx, a map's pictures together
+    /// past 32 Mpx, before the memory goes.</summary>
+    static void SizeCapChecks()
+    {
+        Throws<InvalidDataException>("caps: a 4096 x 4096 picture (16 Mpx) is refused", () => RlePicture.Decode(EmptyRle(4096, 4096)));
+        Check("caps: a 2048 x 2048 picture (4 Mpx) decodes", RlePicture.Decode(EmptyRle(2048, 2048)).Pixels.Length == 2048 * 2048);
+        foreach (int side in new[] { 4096, 2048 })
+        {
+            const int Count = 40;
+            var files = new List<(string, byte[])> { ("im_background.rle", MakeRle(40, 20, Solid(40, 20, BackColour))) };
+            var map = new System.Text.StringBuilder("mgw big.mgw\nbackground im_background.rle\nrom 1\n");
+            for (int i = 0; i < Count; i++)
+            {
+                files.Add(($"im_big_{i}.rle", EmptyRle(side, side)));
+                map.Append(CultureInfo.InvariantCulture, $"seg 5 im_big_{i}.rle 0 0\n");
+            }
+            var pkg = MgwArchive.Parse(TestBzip2.Compress(MakeTar(files)));
+            var m = GwArtMap.Parse(map.ToString(), "big", GwInputLayout.Buttons);
+            GC.Collect();
+            long before = GC.GetTotalAllocatedBytes(precise: true);
+            Throws<InvalidDataException>($"caps: a map naming {Count} pictures of {side} x {side} is refused", () => GwArtwork.Build(m, pkg, "big"));
+            long used = GC.GetTotalAllocatedBytes(precise: true) - before;
+            long cap = (GwArtwork.MaxDecodedPixels * 4) + (16L << 20);   // the decoded pixels' cap, and 16 MB for the rest
+            Check($"caps: refusing it allocated {used >> 20} MB (under {cap >> 20} MB)", used < cap);
+        }
     }
 
     static void ComposeChecks()
@@ -398,6 +443,14 @@ static class GwArtTest
         levels[4] = 8; levels[5] = 8; // + e, f = 8
         art.Compose(levels, 8, 0, low, hd);
         Check("compose: all seven show 8", At(low, 40, 21.5, 10.5, 1, 1) == Exact(0xFF000000u | (8 * 0x18) << 8 | 0x10));
+        // a digit's segments on for half the frame count as lit (the glyph shows, half dark); less than half do not
+        Array.Clear(levels);
+        foreach (int s in new[] { 1, 2 }) levels[s] = 4;
+        art.Compose(levels, 8, 0, low, hd);
+        Check($"compose: a digit lit for half the frame shows its glyph ({At(low, 40, 21.5, 10.5, 1, 1):X8})", At(low, 40, 21.5, 10.5, 1, 1) != BackColour);
+        foreach (int s in new[] { 1, 2 }) levels[s] = 3;
+        art.Compose(levels, 8, 0, low, hd);
+        Check("compose: a digit lit for less than half the frame draws nothing", At(low, 40, 21.5, 10.5, 1, 1) == BackColour);
         Array.Clear(levels);
         levels[6] = 8; // g alone: a minus, no glyph
         art.Compose(levels, 8, 0, low, hd);
@@ -411,6 +464,7 @@ static class GwArtTest
         Check("compose: a picture the package lacks is listed and skipped", noDot.Missing.SequenceEqual(["im_gone.rle"]));
         Throws<InvalidDataException>("compose: a package without the background is refused", () => GwArtwork.Build(TestMap(), MgwArchive.Parse(TestPackage(withBackground: false)), "t"));
         Throws<InvalidDataException>("compose: a damaged picture is refused", () => GwArtwork.Build(TestMap(), MgwArchive.Parse(TestPackage(brokenDot: true)), "t"));
+        SizeCapChecks();
         // no allocation per frame
         levels[5] = 8;
         art.Compose(levels, 8, 0, low, hd);
@@ -460,13 +514,26 @@ static class GwArtTest
         g.Load(rom, art);
         for (int i = 0; i < 3; i++) gw.RunFrame();
         Check($"fallback: with artwork for this ROM the picture is the artwork's ({gw.FrameWidth} x {gw.FrameHeight})",
-            gw.FrameWidth == art.Width && gw.FrameHeight == art.Height && gw.FrameBuffer.Length == art.Width * art.Height && g.ArtworkHd?.Length == GwArtwork.HdWidth * art.HdHeight);
+            gw.FrameWidth == art.Width && gw.FrameHeight == art.Height && gw.FrameBuffer.Length == art.Width * art.Height);
+        Check("fallback: a picture 256 wide or narrower has no HD picture (shown as it is)", art.Width <= Gw.NarrowArtwork && g.ArtworkHd == null);
         // every segment is lit: the dot (segment 5) shows; the digit's a..g all lit = 8
         Check($"fallback: the core's lit segment 5 shows the dot ({gw.FrameBuffer[(6 * art.Width) + 12]:X8})", gw.FrameBuffer[(6 * art.Width) + 12] == DotColour);
         var state = g.SaveState();
         g.LoadState(state);
         gw.RunFrame();
         Check("fallback: a state save and load keeps the artwork", g.Artwork == art && gw.FrameBuffer[(6 * art.Width) + 12] == DotColour);
+        // the core skips drawing while nothing changed: a button change alone, and segments going dark, must still be drawn
+        g.Buttons = GwInputLayout.GameA;
+        gw.RunFrame();
+        Check($"fallback: a held button with no segment change is drawn ({gw.FrameBuffer[(18 * art.Width) + 38]:X8})", gw.FrameBuffer[(18 * art.Width) + 38] == Exact(0xFFFFFF00));
+        g.Buttons = 0;
+        gw.RunFrame();
+        Check("fallback: and its release", gw.FrameBuffer[(18 * art.Width) + 38] == BackColour);
+        g.Cpu.Bp = 0;   // the LCD off: every level 0 from the next frame
+        gw.RunFrame();
+        gw.RunFrame();
+        Check($"fallback: segments going dark are drawn: the background at the dot ({gw.FrameBuffer[(6 * art.Width) + 12]:X8})", gw.FrameBuffer[(6 * art.Width) + 12] == BackColour);
+        g.Cpu.Bp = 1;
         var other = GwArtwork.Build(TestMap(), MgwArchive.Parse(TestPackage()), "t"); // map for 0BADF00D, not this ROM
         g.Load(rom, other);
         gw.RunFrame();
@@ -528,7 +595,11 @@ static class GwArtTest
                 var lv = gw.SegmentLevels;
                 for (int i = 0; i < lv.Length; i++) if (lv[i] * 2 >= Gw.LcdSamplesPerFrame) ever[i] = true;   // on for half a frame or more, as --segments
                 if (shots != null && f % 500 == 250)
-                    NesCore.Display.PngWriter.Save(Path.Combine(shots, $"{map.Source}-{f:D5}.png"), gw.ArtworkHd!, GwArtwork.HdWidth, art.HdHeight);
+                {
+                    string png = Path.Combine(shots, $"{map.Source}-{f:D5}.png");
+                    if (gw.ArtworkHd is { } hdPicture) NesCore.Display.PngWriter.Save(png, hdPicture, GwArtwork.HdWidth, art.HdHeight);
+                    else NesCore.Display.PngWriter.Save(png, gw.FrameBuffer, art.Width, art.Height);
+                }
             }
             var lit = Enumerable.Range(0, ever.Length).Where(i => ever[i]).ToList();
             var unmapped = lit.Where(i => !mapped.Contains(i)).ToList();

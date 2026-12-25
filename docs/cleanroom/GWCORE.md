@@ -89,7 +89,8 @@ game program, like reading a cartridge's own code) and are this project's conclu
   (b, a, g, c on lines 1-4) and CN = 0 the H2 half (m', f, e, d). (The core's first split, CN = 0: b, a, f, g, was its own
   guess.)
 - **Button wiring** (`GwKeyMap`, all inferred by trying): which matrix position each button of a unit closes is not public
-  (the SM-5A sheet's LCD game example puts Left on R3 / K1, Right on R3 / K4, the clock and game keys on R4). Each position
+  (an SM-5A LCD game example with Left on R3 / K1, Right on R3 / K4 and the clock and game keys on R4 was noted from the 1986
+  data book, but its page was not recorded: unverified). Each position
   was pressed on the running game program, after the LB corrections above:
   - the line that switches to the clock is Time (SM510 S2 K1, Donkey Kong and Green House S3 K1, SM-5A R4 K1);
   - two lines start a game with sound (K2, K3 of that strobe). The K2 game steps faster at the start (Mickey Mouse ~ Egg
@@ -99,7 +100,12 @@ game program, like reading a cartridge's own code) and are this project's conclu
   - movement: the lines whose presses move a figure that stays moved. SM510: S1 K1 / K2 (Lifeboat, Squish, Tropical Fish,
     Turtle Bridge), S1 K1 / K4 (Oil Panic), S1 K3 / K4 (Rain Shower), S2 (Donkey Kong, Green House; Donkey Kong's S1 K4
     also changes the picture and is taken as its jump). SM-5A: R3 K1 / K4 (Mickey Mouse ~ Egg, whose four positions answer
-    K1-K4), R3 K3 / K4 (Chef), beta and R3 K4 (Octopus, Parachute). Which of a pair is left and which is right is a guess.
+    K1-K4), R3 K3 / K4 (Chef), beta and R3 K4 (Octopus, Parachute). Which of a pair is left and which is right is a guess;
+  - Action: Donkey Kong's S1 K4 (a press makes the figure rise and come back: its jump); Green House's BA (a BA press
+    changes the picture, S1 K4 does nothing); the other SM510 games keep BA. Chef, Octopus and Parachute have none: beta,
+    their Action line before, is Left on Octopus and Parachute and does nothing on Chef; Mickey Mouse ~ Egg keeps beta.
+  - Old movies and input recordings of these games replay the other mode or other moves, since Game A / Game B and some
+    movement lines moved.
 - **SM510 BP after ACL**: the book gives the display condition (BP = 1 and BC = 0) but not BP's value after ACL. Donkey
   Kong, Lifeboat and Tropical Fish never run ATBP, and the other SM510 games only ever write 1, so the core leaves BP = 1
   after ACL.

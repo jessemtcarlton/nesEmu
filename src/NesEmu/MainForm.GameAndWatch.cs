@@ -25,7 +25,9 @@ public sealed partial class MainForm
             clear.Enabled = _settings.GwArtworkFolder.Length > 0;
             clear.Text = clear.Enabled ? "&Clear the artwork folder" : "&Clear the artwork folder - no folder set";
             status.Text = _settings.GwArtworkFolder.Length > 0 ? "Folder: " + _settings.GwArtworkFolder : "Folder: not set";
-            if (Host.GwActive && Host.GwArtworkStatus.Length > 0) status.Text += " - " + Host.GwArtworkStatus.TrimEnd('.').ToLowerInvariant();
+            // only the first letter lowered: the rest names the .mgw file as it is on disk
+            string st = Host.GwArtworkStatus.TrimEnd('.');
+            if (Host.GwActive && st.Length > 0) status.Text += " - " + char.ToLowerInvariant(st[0]) + st[1..];
         };
         return menu;
     }
