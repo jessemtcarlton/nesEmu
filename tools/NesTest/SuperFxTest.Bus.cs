@@ -186,26 +186,33 @@ static partial class SuperFxTest
             check("at 10.7 MHz the GSU's clock is at most half the master clocks of the first frame", slow.SuperFx.Clock > 0 && slow.SuperFx.Clock < master / 2,
                 $"{slow.SuperFx.Clock} of {master / 2}");
 
-            // the first frame end with pixels waiting in the cache
-            var a = RunCart(plots, frames: 1, scmr: 0x19);
+            // 128 rows of 256 PLOTs, each pixel plotted once in its row's colour (FROM R2; COLOR), then the same GETB, store and
+            // STOP: a pixel lost from the cache at the save is never drawn again, so the bitmaps differ
+            var rows = new byte[0x41];
+            new byte[] { 0xFE, 0x40, 0x81, 0xF3, 0x80, 0x00, 0xFC, 0x00, 0x01, 0xA1, 0x00, 0x2F, 0x1D, 0xB2, 0x4E, 0x4C, 0x3C, 0x01,
+                0xD2, 0xE3, 0x08, 0xF0, 0x01, 0xEF, 0x3E, 0xF0, 0x10, 0x7F, 0x00, 0x01 }.CopyTo(rows, 0);
+            rows[0x40] = 0x42;
+            // a frame's end with pixels waiting in the cache
+            var a = RunCart(rows, frames: 1, scmr: 0x19);
             int frames = 1;
             while (PixFlags(a.SuperFx!) == 0 && frames < 4) { a.RunFrame(); frames++; }
             check("the program is still running with a part-filled pixel cache row at a frame's end", a.SuperFx!.Running && PixFlags(a.SuperFx) != 0,
-                $"running {a.SuperFx.Running} flags {PixFlags(a.SuperFx):X2} after {frames} frames");
+                $"running {a.SuperFx.Running} flags {PixFlags(a.SuperFx):X2} after {frames} frames, R1 {a.SuperFx.GetRegister(1):X4} R2 {a.SuperFx.GetRegister(2):X4} R3 {a.SuperFx.GetRegister(3):X4} R15 {a.SuperFx.GetRegister(15):X4}");
             byte[] state = a.SaveState();
             var b = new Snes();
-            b.Load(Cart(plots, scmr: 0x19));
+            b.Load(Cart(rows, scmr: 0x19));
             b.LoadState(state);
             check("a state loaded mid-program has the same GSU registers and clock", Same(a.SuperFx, b.SuperFx!), "");
             for (int f = 0; f < 10; f++) { a.RunFrame(); b.RunFrame(); }
             check("both consoles finish the program the same way (registers, clock, RAM, work RAM)", Same(a.SuperFx, b.SuperFx!) && a.StateHash() == b.StateHash() && !a.SuperFx.Running,
                 $"running {a.SuperFx.Running} hash {a.StateHash():X8} {b.StateHash():X8}");
-            check("the pixels in the cache at the save reach RAM the same way on both (the bitmap is equal)", a.GetBatteryRam()!.AsSpan(0, 0x7F00).SequenceEqual(b.GetBatteryRam()!.AsSpan(0, 0x7F00)), "");
+            check("the pixels in the cache at the save reach RAM the same way on both (the bitmap is equal and drawn)", a.GetBatteryRam()!.AsSpan(0, 0x7F00).SequenceEqual(b.GetBatteryRam()!.AsSpan(0, 0x7F00)) && a.GetBatteryRam()!.AsSpan(0, 0x4000).ContainsAnyExcept((byte)0),
+                $"first difference at {a.GetBatteryRam()!.AsSpan(0, 0x7F00).CommonPrefixLength(b.GetBatteryRam()!.AsSpan(0, 0x7F00)):X4}");
             check("the program's store landed after the state round trip", b.GetBatteryRam()![0x7F10] == 0x42, "");
             var ms = new MemoryStream();
             a.SaveStateRaw(ms);
             var c = new Snes();
-            c.Load(Cart(plots, scmr: 0x19));
+            c.Load(Cart(rows, scmr: 0x19));
             c.LoadStateRaw(ms.ToArray());
             check("the raw state (rewind, run-ahead, netplay) round-trips the chip", Same(a.SuperFx, c.SuperFx!), "");
         }
