@@ -190,7 +190,7 @@ unverified). A line fill is charged two clocks; the timing of a fill during exec
 ROM and RAM: ROM at 00-3F is LoROM (the 0000-7FFF half mirrors 8000-FFFF, as the GSU memory map says), at 40-5F HiROM,
 and the image wraps when the address is past its end (a mirror, unverified for the chips' real wiring). RAM is bank 70h or 71h
 (RAMBR), 64 KB each, wrapped to the RAM's size. A word at an odd address reads the aligned word with its bytes swapped
-(fullsnes "GSU MOV Opcodes"); the tests check the swap on load and on store, and that the two agree.
+(fullsnes "GSU MOV Opcodes"); the tests check the swap on a load (LDW at 11h) and on a store (STW at 21h).
 
 ROM buffer: a write to R14 starts a load of [ROMBR:R14] that takes 3 clocks at 10.7 MHz and 5 at 21.4 MHz (CLSR bit 0,
 fullsnes "Uncached ROM/RAM-Read-Timings" and "ROM Read-Data Cache"); a GETx that comes earlier waits for it. The tests check
