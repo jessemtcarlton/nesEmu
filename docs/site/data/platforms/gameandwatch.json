@@ -25,7 +25,24 @@
       "notes": "no per-game map ships yet; games show the segment grid"
     }
   ],
-  "tests": [],
+  "tests": [
+    {
+      "suite": "Artwork: bzip2, .rle, .mgw (and hostile ones), maps, compositing, fallback, on synthetic data",
+      "command": "NesTest gwarttest",
+      "result": "81 / 81",
+      "passed": 81,
+      "total": 81,
+      "source": "gwarttest run on branch gw-artwork"
+    },
+    {
+      "suite": "Program ROM sweep (No-Intro Game & Watch set, 12 dumps)",
+      "command": "NesTest gwtest --part games --roms <dir>",
+      "result": "12 / 12 run and draw",
+      "passed": 12,
+      "total": 12,
+      "source": "gwtest run on branch gw-artwork"
+    }
+  ],
   "compat": [],
   "knownIssues": [
     {

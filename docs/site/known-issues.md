@@ -102,6 +102,10 @@ Every known gap, per platform, with where it is documented in the code or the cl
 ## Virtual Boy
 
 
+## Game & Watch
+
+- **No artwork maps yet.** Maps are worked out by running each game on the core. Mickey Mouse ~ Egg (SM-5A) never lights a segment for Mickey and its H2 outputs change on every sample while a key is held; Turtle Bridge (SM510) shows the clock but no button starts a game. Until the core plays them as the unit does, every game shows the segment grid. (`docs/cleanroom/GWARTWORK.md`)
+
 ## PC Engine / TurboGrafx-16
 
 - **No CD-ROM².** No CD unit, ADPCM, CD-DA, Arcade Card or System Card; CD images are not opened. (`src/PceCore/PceCd.cs`)
