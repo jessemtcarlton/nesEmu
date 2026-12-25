@@ -53,6 +53,7 @@ static partial class SnesMsuTest
             Guard("DeflateCap", () => DeflateCap(dir));
             Guard("DamagedTrack", () => DamagedTrack(dir));
             Guard("HostChecks", () => HostChecks(dir));
+        }
         finally
         {
             try { Directory.Delete(dir, recursive: true); } catch (IOException) { } // best effort: the temp folder of this run
