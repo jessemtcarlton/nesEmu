@@ -234,26 +234,39 @@ public sealed partial class Vic20 : CbmMachine, IMos6502Bus, IVicBus
     {
         // VIA 2: keyboard columns out (port B), rows in (port A); timer 1 free running for the 60 Hz interrupt
         Write(0x9122, 0xFF); Write(0x9123, 0x00); Write(0x9120, 0xFF);
-        int t = _pal ? 0x4829 : 0x4295; // a 60 Hz interrupt at either clock
-        Write(0x912E, 0x7F); Write(0x912B, 0x40);
-        Write(0x9124, (byte)t); Write(0x9125, (byte)(t >> 8));
-        Write(0x912E, 0xC0);
+        StartIrqTimer();
         // serial clock and data released (CA2 / CB2 high outputs)
         Write(0x912C, 0xDE);
         // VIA 1: joystick and serial inputs, ATN out (bit 7); CA2 the cassette motor off (high)
         Write(0x9113, 0x80); Write(0x9111, 0x00); Write(0x911E, 0x7F); Write(0x911C, 0xFE);
         Write(0x911E, 0x82); // the RESTORE key's NMI (CA1)
-        // the VIC: screen origin, 22 x 23 characters, the screen page and characters (ROM at 8000h), our colours
+        InitVideo();
+    }
+
+    public override void StartIrqTimer()
+    {
+        int t = _pal ? 0x4829 : 0x4295; // a 60 Hz interrupt at either clock
+        Write(0x912E, 0x7F); Write(0x912B, 0x40);
+        Write(0x9124, (byte)t); Write(0x9125, (byte)(t >> 8));
+        Write(0x912E, 0xC0);
+    }
+
+    public override void InitVideo()
+    {
+        // the VIC: screen origin, 22 x 23 characters, the screen at HIBASE (0288h; the original CINT, run as a black box with
+        // HIBASE 0, sets 9002h to 16h) and characters (ROM at 8000h), our colours
         var (x, y) = Vic.DefaultScreenOrigin;
         _ = x; _ = y;
-        var (_, _, page) = Memory;
+        byte page = Ram[0x0288];
         Write(0x9000, (byte)(_pal ? 0x0C : 0x05));
         Write(0x9001, (byte)(_pal ? 0x26 : 0x19));
         Write(0x9002, (byte)(0x16 | (page == 0x1E ? 0x80 : 0x00) | 0)); // 22 columns, bit 7 = screen address bit 9
         Write(0x9003, 0x2E); // 23 rows, 8x8 characters
         Write(0x9005, (byte)(page == 0x1E ? 0xF0 : 0xC0));
         Write(0x900E, 0x00);
-        Write(0x900F, 0x0E); // black background, blue border... (bits 7-4 background, bit 3 normal, bits 2-0 border)
+        // the documented power-on colours: white background, cyan border (bits 7-4 background, bit 3 normal, bits 2-0 border); the
+        // Scott Adams adventures print in black and blue on it
+        Write(0x900F, 0x1B);
     }
 
     // ------------------------------------------------------------------ memory

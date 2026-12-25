@@ -211,6 +211,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "segacdtest" => SegaCdTest.Run(args),
     "compatjsontest" => CompatJsonTest.Run(args),
     "cbmtest" => CbmTest.Run(args),
+    "cbmprobe" => CbmTest.Probe(args),
     "msxtest" => MsxTest.Run(args),
     "msxshot" => MsxTest.ShotCmd(args),
     "cbmshot" => CbmTest.ShotCmd(args),
