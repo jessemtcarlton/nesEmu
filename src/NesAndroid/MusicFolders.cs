@@ -38,8 +38,10 @@ public static class MusicFolders
         int slash = docId.LastIndexOf('/');
         if (slash < 0)
         {
-            // no folder part: only a file directly in a volume's root ("primary:list.m3u") has one, the root; any other id is opaque
-            if (!treeId.EndsWith(':') || docId.Length <= prefix.Length) { refusal = NotInLibrary; return null; }
+            // no folder part: only a file directly in a volume's root ("primary:list.m3u") has one, the root. Its id carries the file's name with
+            // an extension; an opaque id ("msf:123") carries none, so its name, and the file, cannot be told: refused
+            string name = docId[prefix.Length..];
+            if (!treeId.EndsWith(':') || name.Length == 0 || !name.Contains('.', StringComparison.Ordinal)) { refusal = NotInLibrary; return null; }
             return new Folder(treeId, "");
         }
         // the document's own folder ("primary:Music" for "primary:Music/list.m3u" in the tree "primary:Music": the tree itself, rel "")

@@ -1,4 +1,5 @@
 using NesAndroid;
+using NesCore.Nsf;
 using NesCore.Music;
 
 static partial class MusicTest
@@ -161,6 +162,11 @@ static partial class MusicTest
         var bare = MusicFolders.FolderOf("1234-ABCD:Music", "123", true, out _);
         Check("the library folder itself, and opaque ids (msf:123, 123) that are not below it, have no folder: refused",
             tree == null && opaque == null && opaqueRefusal == MusicFolders.NotInLibrary && bare == null);
+        // an opaque id under a volume's root ("msf:123": no file name, no extension) is refused; a file named in the root ("primary:list.m3u") is not
+        var msfRoot = MusicFolders.FolderOf("msf:", "msf:123", true, out string? msfRefusal);
+        var namedRoot = MusicFolders.FolderOf("msf:", "msf:list.m3u", true, out _);
+        Check("an opaque id in a volume's root ('msf:123') has no folder and is refused; a file named in the root ('msf:list.m3u') is in it",
+            msfRoot == null && msfRefusal == MusicFolders.NotInLibrary && namedRoot != null && namedRoot.DirId == "msf:" && namedRoot.Rel == "");
         Check("a Save list in its own folder is saved there, and one in a sibling folder (Music2) or the parent is not",
             MusicFolders.SameFolder("/library/x/Music/list.m3u", "/library/x/Music/")
             && !MusicFolders.SameFolder("/library/x/Music2/list.m3u", "/library/x/Music/")
@@ -184,6 +190,45 @@ static partial class MusicTest
         Check("a file that cannot be opened when its entry plays refuses that entry; the list goes on and nothing escapes Render",
             escaped == null && lf.Entries[2].Error != null && lf.Entries[2].Error!.Contains("gone", StringComparison.Ordinal) && !lf.Stopped && lf.Index >= 0,
             $"(escaped {escaped?.GetType().Name ?? "none"}, error \"{lf.Entries[2].Error}\", stopped {lf.Stopped}, index {lf.Index})");
+    }
+
+
+    /// <summary>A refused entry moves on as a track that ends does (MusicPlayer.Start): with Repeat list the list wraps to its first playable
+    /// entry; with Repeat off or track it moves to the next entry and does not pass the list's end. At the end of the list (Repeat off or
+    /// track) the list stops on the refused entry, which keeps its error, as if it had run out.</summary>
+    static void StartEndChecks()
+    {
+        static IMusicEngine Engine(string path) => path == "bad.ramp" ? new StartFailEngine(1, 0) : new RampEngine();
+        static MusicPlayer Make(NsfRepeat repeat, params string[] names)
+        {
+            var pl = new MusicPlayer(Engine) { SampleRate = 48000, Repeat = repeat };
+            foreach (var n in names) pl.Entries.Add(new MusicEntry { Path = n, Name = n, Track = 0, LengthMs = 1000, FadeMs = 0 });
+            return pl;
+        }
+
+        var off = Make(NsfRepeat.Off, "a.ramp", "bad.ramp");
+        bool offOk = off.Start(1);
+        Check("a refused last entry with Repeat off stops the list on that entry, which keeps its error: no wrap to the first track",
+            !offOk && off.Stopped && off.Index == 1 && off.Entries[1].Error != null && off.Entries[0].Error == null,
+            $"(started {offOk}, stopped {off.Stopped}, index {off.Index})");
+
+        var all = Make(NsfRepeat.All, "a.ramp", "bad.ramp");
+        bool allOk = all.Start(1);
+        Check("a refused last entry with Repeat list wraps to the first playable entry, which plays",
+            allOk && !all.Stopped && all.Index == 0 && all.Entries[1].Error != null,
+            $"(started {allOk}, stopped {all.Stopped}, index {all.Index})");
+
+        var oneMid = Make(NsfRepeat.One, "bad.ramp", "a.ramp");
+        bool oneMidOk = oneMid.Start(0);
+        Check("a refused track with Repeat track moves to the next entry, which plays",
+            oneMidOk && !oneMid.Stopped && oneMid.Index == 1 && oneMid.Entries[0].Error != null,
+            $"(started {oneMidOk}, stopped {oneMid.Stopped}, index {oneMid.Index})");
+
+        var oneLast = Make(NsfRepeat.One, "a.ramp", "bad.ramp");
+        bool oneLastOk = oneLast.Start(1);
+        Check("a refused last entry with Repeat track stops the list on it, with no wrap past the end",
+            !oneLastOk && oneLast.Stopped && oneLast.Index == 1 && oneLast.Entries[1].Error != null,
+            $"(started {oneLastOk}, stopped {oneLast.Stopped}, index {oneLast.Index})");
     }
 
     static bool Refuses(Action a)

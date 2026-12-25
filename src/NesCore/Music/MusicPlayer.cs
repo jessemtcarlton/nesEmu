@@ -429,8 +429,11 @@ public sealed class MusicPlayer
             var e = Entries[index];
             if (e.Error == null && TryStart(index)) return true;
             if (_deferredPath != null) return false; // the file this entry needs opens off the lock first (RunStepAsync): not an error
-            index = NextIndex(index, wrap: true);
-            if (index < 0) break;
+            // a refused entry moves on to the next one, as a track that ends does: a list that repeats wraps to its first entry; otherwise the
+            // list stops at its end, on the refused entry (with its error), as if it had run out
+            int next = NextIndex(index, wrap: Repeat == NsfRepeat.All);
+            if (next < 0) { Index = index; Stopped = true; return false; }
+            index = next;
         }
         Index = -1;
         Stopped = true;
