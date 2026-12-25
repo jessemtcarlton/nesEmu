@@ -91,6 +91,7 @@ public sealed partial class Snes : ICpuBus
     public void Load(byte[] rom)
     {
         ArgumentNullException.ThrowIfNull(rom);
+        _superFx = null;
         if (LoadAddOn(rom)) return;
         var cart = SnesCartridge.Parse(rom);
         Board = null;
@@ -101,9 +102,11 @@ public sealed partial class Snes : ICpuBus
             SnesChip.Cx4 => new SnesCx4(cart),
             SnesChip.Dsp2 => new SnesDsp2(),
             SnesChip.St010 => new SnesSt010(cart),
+            SnesChip.SuperFx => new SnesSuperFx(cart, this),
             SnesChip.Sa1 => new SnesSa1(this, cart),
             _ => null,
         };
+        _superFx = Coprocessor as SnesSuperFx;
         _sram = cart.Sram;
         Pal = RegionOverride ?? cart.Pal;
         _romCrc = Crc32(rom);
@@ -169,6 +172,7 @@ public sealed partial class Snes : ICpuBus
             StepHook?.Invoke();
             Cpu.Step();
             if (_mdmaPending != 0) RunGpDma();
+            if (_superFx != null) CatchUpSuperFx(); // per instruction, so a STOP's IRQ is seen in time (Snes.SuperFx.cs)
             if (_sa1 != null) RunSa1();
             if (_holdArmed) RunExtraTime(); // overclock (Snes.Enhance.cs)
         }
@@ -249,10 +253,14 @@ public sealed partial class Snes : ICpuBus
                     if (_v == 0) HdmaInit();
                     break;
                 case 1:
-                    // DRAM refresh: the CPU is held for 40 clocks
+                {
+                    // DRAM refresh: the CPU is held for 40 clocks; the H/V timer keeps counting, so an HTIME in them still fires
+                    int from = _h;
                     _h += 40;
                     _clock += 40;
+                    if ((_nmitimen & 0x30) != 0) CheckIrq(from, _h);
                     break;
+                }
                 case 2:
                 {
                     int visible = Ppu.Overscan ? 239 : 224;
@@ -392,7 +400,10 @@ public sealed partial class Snes : ICpuBus
             if (a < 0x2000) return _wram[a];
             if (a < 0x2100) return _mdr;
             if (a < 0x2200) return ReadB(a & 0xFF);
-            if (a < 0x4000) return _sa1 != null ? _sa1.Read((int)addr, _mdr) : _mdr; // the SA-1's ports and I-RAM
+            // the SA-1's ports and I-RAM (its map marks 0000-5FFF PageNone, so it is asked first), else the Super FX's window
+            if (a < 0x4000)
+                return _sa1 != null ? _sa1.Read((int)addr, _mdr)
+                    : a >= 0x3000 && Coprocessor != null && Cart!.KindAt(addr) == SnesCartridge.PageChip ? Coprocessor.Read(Cart.ChipRegisterAt(addr), _mdr) : _mdr;
             if (a < 0x4400) return ReadIo(a);
             if (a < 0x6000) return Board != null ? Board.ReadLow(addr, _mdr) : _mdr;
         }
@@ -411,7 +422,12 @@ public sealed partial class Snes : ICpuBus
             if (a < 0x2000) { _wram[a] = v; return; }
             if (a < 0x2100) return;
             if (a < 0x2200) { WriteB(a & 0xFF, v); return; }
-            if (a < 0x4000) { _sa1?.Write((int)addr, v); return; }
+            if (a < 0x4000)
+            {
+                if (_sa1 != null) _sa1.Write((int)addr, v);
+                else if (a >= 0x3000 && Coprocessor != null && Cart!.KindAt(addr) == SnesCartridge.PageChip) Coprocessor.Write(Cart.ChipRegisterAt(addr), v); // the Super FX's window
+                return;
+            }
             if (a < 0x4400) { WriteIo(a, v); return; }
             if (a < 0x6000) { Board?.WriteLow(addr, v); return; }
         }
@@ -491,6 +507,9 @@ public sealed partial class Snes : ICpuBus
                 byte v = (byte)((_irqFlag ? 0x80 : 0) | (_mdr & 0x7F));
                 _irqFlag = false;
                 Cpu.IrqLine = false;
+                // a pending Super FX IRQ keeps the line up (Snes.SuperFx.cs); this matters only in the overclock's extra time
+                // (Snes.Enhance.cs), where no per-step catch-up restores the line before the next instruction
+                SuperFxIrqChanged();
                 return v;
             }
             case 0x4212:
@@ -528,7 +547,7 @@ public sealed partial class Snes : ICpuBus
             case 0x4200:
                 if ((v & 0x80) != 0 && (_nmitimen & 0x80) == 0 && _nmiFlag) Cpu.NmiPending = true;
                 _nmitimen = v;
-                if ((v & 0x30) == 0) { _irqFlag = false; Cpu.IrqLine = false; }
+                if ((v & 0x30) == 0) { _irqFlag = false; Cpu.IrqLine = false; SuperFxIrqChanged(); } // as at 4211h
                 break;
             case 0x4201:
                 if ((Wrio & 0x80) != 0 && (v & 0x80) == 0) Ppu.LatchCounters();
@@ -563,5 +582,6 @@ public sealed partial class Snes : ICpuBus
 
     internal bool StateIsConsistent() =>
         _h >= 0 && _h < 1400 && _v >= 0 && _v < 314 && _evStage is >= 0 and <= 4 && _wramAddr is >= 0 and < 0x20000
-        && Ppu.StateIsConsistent() && Apu.StateIsConsistent() && (_sa1 == null || _sa1.StateIsConsistent());
+        && Ppu.StateIsConsistent() && Apu.StateIsConsistent() && (_superFx == null || _superFx.StateIsConsistent(_clock))
+        && (_sa1 == null || _sa1.StateIsConsistent());
 }

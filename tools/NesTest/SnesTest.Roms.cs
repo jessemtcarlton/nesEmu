@@ -2,8 +2,10 @@ using System.Diagnostics;
 using System.IO.Compression;
 using SnesCore;
 
-// snesrun <rom|zip> [--frames N] [--start] [--png out.png]    boot a game headless, print frame hashes, the picture size and the speed
-// snessweep <dir> [--count N] [--seconds S] [--dat <file>] [--jobs N]    library smoke test (boots / black / crash / unsupported)
+// snesrun <rom|zip> [--frames N] [--start] [--png out.png] [--trace N] [--gsutrace N [--gsufirst F]]    boot a game headless, print frame
+//   hashes, the picture size and the speed; --gsutrace keeps the Super FX's last N steps (or, with --gsufirst, its first N from frame F)
+// snessweep <dir> [--count N] [--seconds S] [--dat <file>] [--jobs N] [--json <file> [--set <id> --name <text>]] [--list <file>]
+//   library smoke test (boots / black / crash / unsupported); --list sweeps only the zips named in the file (one per line)
 static partial class SnesTest
 {
     /// <summary>Reads a .sfc/.smc, or the first one inside a .zip.</summary>
@@ -199,7 +201,8 @@ static partial class SnesTest
         bool start = false;
         int startUntil = int.MaxValue;
         string? png = null;
-        int portLog = 0, trace = 0, sa1Trace = 0;
+        int portLog = 0, trace = 0, sa1Trace = 0, gsuTrace = 0, gsuFirst = -1;
+        int frameNow = 0;
         uint stopAt = uint.MaxValue, countPc = uint.MaxValue;
         int watchBw = -1, watchShown = 0;
         long hits = 0;
@@ -215,6 +218,8 @@ static partial class SnesTest
             else if (a[i] == "--watch-bw") watchBw = Convert.ToInt32(a[++i], 16);
             else if (a[i] == "--sa1trace") sa1Trace = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
             else if (a[i] == "--ports") portLog = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
+            else if (a[i] == "--gsutrace") gsuTrace = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
+            else if (a[i] == "--gsufirst") gsuFirst = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
         }
         var s = new Snes();
         s.Apu.DiscardOutput = true;
@@ -259,6 +264,17 @@ static partial class SnesTest
                 Watch("SA-1", at);
                 sa1Ring[sa1Steps++ % sa1Ring.Length] = $"{at:X6} {s.PeekBus((int)at):X2} {s.PeekBus((int)at + 1):X2} {s.PeekBus((int)at + 2):X2} {s.PeekBus((int)at + 3):X2}  A={cpu.A:X4} X={cpu.X:X4} Y={cpu.Y:X4} S={cpu.S:X4} D={cpu.D:X4} DB={cpu.DBR:X2} P={cpu.P:X2}{(cpu.E ? " E" : "")}";
             };
+        var gsuRing = new string[Math.Max(gsuTrace, 1)];
+        long gsuSteps = 0;
+        if (gsuTrace > 0 && s.SuperFx is { } gsu)
+            gsu.StepHook = (pbr, pc) =>
+            {
+                if (gsuFirst >= 0 && (frameNow < gsuFirst || gsuSteps >= gsuRing.Length)) return;
+                var sb = new System.Text.StringBuilder();
+                sb.Append(System.Globalization.CultureInfo.InvariantCulture, $"{pbr:X2}:{pc:X4} {s.PeekBus(pbr << 16 | pc):X2} SFR {gsu.Sfr:X4}");
+                for (int r = 0; r < 16; r++) sb.Append(System.Globalization.CultureInfo.InvariantCulture, $" {gsu.GetRegister(r):X4}");
+                gsuRing[gsuSteps++ % gsuRing.Length] = sb.ToString();
+            };
         if (portLog > 0)
         {
             string last = "";
@@ -277,9 +293,10 @@ static partial class SnesTest
         var sw = Stopwatch.StartNew();
         for (int f = 1; f <= frames; f++)
         {
+            frameNow = f;
             if (start) s.SetButtons(0, (ushort)(f > startUntil ? 0 : f % 120 is >= 100 and < 106 ? 0x0008 : f % 120 is >= 60 and < 66 ? 0x0100 : 0));
             s.RunFrame();
-            if (f % 60 == 0) Console.WriteLine($"  frame {f}: hits {hits} {s.FrameWidth}x{s.FrameHeight} hash {FrameHash(s):X8} colours {DistinctColors(s, 256)} PC {s.Cpu.PBR:X2}:{s.Cpu.PC:X4} SPC {s.Apu.Smp.PC:X4}");
+            if (f % 60 == 0) Console.WriteLine($"  frame {f}: hits {hits} {s.FrameWidth}x{s.FrameHeight} hash {FrameHash(s):X8} colours {DistinctColors(s, 256)} PC {s.Cpu.PBR:X2}:{s.Cpu.PC:X4} SPC {s.Apu.Smp.PC:X4}{(s.SuperFx is { } fx ? $" GSU {(fx.Running ? "run" : "stop")} {fx.ReadPort(0x3034, 0):X2}:{fx.GetRegister(15):X4} SFR {fx.Sfr:X4} clock {fx.Clock}" : "")}");
         }
         Console.WriteLine($"{frames} frames in {sw.Elapsed.TotalSeconds:F2} s = {frames / sw.Elapsed.TotalSeconds:F0} fps headless");
         if (trace > 0)
@@ -298,6 +315,8 @@ static partial class SnesTest
             Console.WriteLine("  SA-1:");
             for (long k = Math.Max(0, sa1Steps - sa1Ring.Length); k < sa1Steps; k++) Console.WriteLine("  " + sa1Ring[k % sa1Ring.Length]);
         }
+        if (gsuTrace > 0)
+            for (long k = Math.Max(0, gsuSteps - gsuRing.Length); k < gsuSteps; k++) Console.WriteLine("  gsu " + gsuRing[k % gsuRing.Length]);
         uint pc = (uint)s.Cpu.PBR << 16 | s.Cpu.PC;
         Console.Write($"A={s.Cpu.A:X4} X={s.Cpu.X:X4} Y={s.Cpu.Y:X4} S={s.Cpu.S:X4} D={s.Cpu.D:X4} DBR={s.Cpu.DBR:X2} P={s.Cpu.P:X2} E={s.Cpu.E} bytes at PC-16:");
         for (int i = -16; i < 16; i++) Console.Write($" {s.PeekBus((int)(pc + i)):X2}");
@@ -310,22 +329,30 @@ static partial class SnesTest
         return 0;
     }
 
+    /// <summary>The chip's name as the documents write it, for a set's title (the SnesChip name otherwise).</summary>
+    static string ChipLabel(string chip) => chip switch { "Sa1" => "SA-1", "SuperFx" => "Super FX", "Cx4" => "Cx4", "Dsp" => "DSP-1", _ => chip };
+
     /// <summary>snessweep: boots a spread of a library's games and sorts them into boots / black screen / crash / unsupported.</summary>
     public static int Sweep(string[] a)
     {
-        if (a.Length < 2) { Console.WriteLine("usage: snessweep <dir> [--count N] [--seconds S] [--dat file] [--jobs N] [--json file] [--chip name --set id]"); return 2; }
+        if (a.Length < 2) { Console.WriteLine("usage: snessweep <dir> [--count N] [--seconds S] [--dat file] [--jobs N] [--json file [--set id --name text]] [--list file] [--chip name]"); return 2; }
         int count = 100, seconds = 30, jobs = Limits.MaxThreads;
-        string? dat = null, json = null, chip = null, set = null;
+        string? dat = null, json = null, list = null;
+        string set = "snes", setName = "Super NES / Super Famicom";
+        string? chip = null;
+        bool nameGiven = false;
         for (int i = 2; i < a.Length; i++)
         {
             if (a[i] == "--count") count = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
             else if (a[i] == "--seconds") seconds = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
             else if (a[i] == "--dat") dat = a[++i];
             else if (a[i] == "--json") json = a[++i];
+            else if (a[i] == "--list") list = a[++i];
+            else if (a[i] == "--set") set = a[++i];
+            else if (a[i] == "--name") { setName = a[++i]; nameGiven = true; }
             else if (a[i] == "--jobs") jobs = Math.Min(Limits.MaxThreads, int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture));
             // --chip: every game of the folder whose header asks for that chip (SnesChip name, e.g. Sa1), written as its own --set
             else if (a[i] == "--chip") chip = a[++i];
-            else if (a[i] == "--set") set = a[++i];
         }
         var names = new Dictionary<uint, string>();
         if (dat != null)
@@ -339,6 +366,12 @@ static partial class SnesTest
             }
         }
         var all = Directory.GetFiles(a[1], "*.zip").Order(StringComparer.OrdinalIgnoreCase).ToArray();
+        if (list != null)
+        {
+            var wanted = File.ReadAllLines(list).Select(l => l.Trim()).Where(l => l.Length > 0).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            all = [.. all.Where(f => wanted.Contains(Path.GetFileName(f)))];
+            count = Math.Min(count, all.Length);
+        }
         if (chip != null) all = all.Where(f => SnesChipTest.ChipOf(f) == chip).ToArray();
         var pick = new List<string>();
         if (chip != null) pick.AddRange(all);
@@ -394,8 +427,9 @@ static partial class SnesTest
         if (json != null)
         {
             // the documentation site's compat data (CompatJson.cs); a sample of the folder unless --count covers it all
-            CompatJson.Write(json, set ?? "snes", chip == null ? "Super NES / Super Famicom" : $"Super NES / Super Famicom, {chip} games",
-                $"NesTest snessweep{(chip == null ? "" : $" --chip {chip}")}, {seconds} s per game, scripted input", "NesTest snessweep --json",
+            string tool = $"NesTest snessweep{(chip == null ? "" : $" --chip {chip}")}, {seconds} s per game, scripted input";
+            if (chip != null && !nameGiven) setName = $"Super NES / Super Famicom, {ChipLabel(chip)} games";
+            CompatJson.Write(json, set, setName, tool, "NesTest snessweep --json",
                 pick.Count < all.Length ? $"{pick.Count} of {all.Length}" : null,
                 results.Select(r => r.Split('\t')).Select(p => new CompatJson.Entry(p[1], p[0], p.Length > 2 ? p[2] : "")));
         }

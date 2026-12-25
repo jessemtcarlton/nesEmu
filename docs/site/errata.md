@@ -196,6 +196,24 @@ sources in `docs/cleanroom/FMTOWNS.md`).
 
 ---
 
+## Super FX: FMULT with Dreg = R4 writes R4
+
+- **Document**: fullsnes (nocash, problemkaputt.de/fullsnes.htm), "GSU Multiply Opcodes".
+- **Says**: "Do not use FMULT with Dreg=R4 (this will reportedly leave R4 unchanged)."
+- **Shown**: the public Super FX test program GSUFMULT (PeterLemon's GSU tests, `testroms/snes/peterlemon/CHIP/GSU/GSUTest/
+  FMULT/GSUFMULT.sfc`) runs FMULT into each of R0-R15 and checks the result and flags; its R4 row expects the product's
+  high word in R4, like every other register. With R4 left unchanged that row shows FAIL; with R4 written, all rows pass.
+- **Evidence**: `NesTest sneschips trace testroms/snes/peterlemon/CHIP/GSU/GSUTest/FMULT/GSUFMULT.sfc 300 --count 0 --idle
+  --pngs 300 --png <dir>/fmult.png` and look at the picture; `NesTest gsutest` ("FMULT with Dreg = R4 writes R4").
+- **Proposed correction**: "FMULT with Dreg=R4 stores the result in R4 like any other register (a test program agrees); the
+  report that R4 stays unchanged is not confirmed."
+- **In BeamRacer**: `src/SnesCore/SnesSuperFx.Ops.cs` (the FMULT / LMULT case); clean-room note in `docs/cleanroom/SNESCHIPS.md`.
+- **Confidence**: open. One test program shows it, and whether its expected values were taken from a console is not known;
+  no game is known to use FMULT into R4.
+- **Status**: drafted (2026-12-25).
+
+---
+
 ## SA-1: details the documents leave open
 
 Settled by what games need (details in `docs/cleanroom/SNESCHIPS.md`, SA-1 section).

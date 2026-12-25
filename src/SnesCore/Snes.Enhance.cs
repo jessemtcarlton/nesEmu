@@ -9,8 +9,8 @@ namespace SnesCore;
 // a frame while time stands still for everything else: its cycles do not advance the master clock (Tick), so the PPU's counters,
 // HDMA, the IRQ timer, auto joypad, the SPC700 and DSP and the cartridge's chips see the same moment throughout. A game whose main
 // loop overran the frame finishes its work before the NMI and slows down less. The hold ends early when the CPU waits (WAI) or
-// stops (STP). Only while the picture is not force-blanked. Coprocessor games whose slowdown is in the coprocessor (SA-1, Super
-// FX: not emulated here) would not gain from it.
+// stops (STP). Only while the picture is not force-blanked. Games whose slowdown is in the coprocessor (SA-1, Super FX) gain
+// little: the chip runs on the master clock, which the hold stands still, so it gets no extra time.
 public sealed partial class Snes : IEnhancedCore
 {
     [NonState] Enhancements _enhancements;

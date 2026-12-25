@@ -365,6 +365,38 @@ Swept 2026-12-19 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Zenkoku Juudan Ultra Shinri Game (Japan) | ok | boots | 256x224 colours 47 lively 52/60 HiRom |
 | Zico Soccer (Japan) | ok | boots | 256x224 colours 37 lively 45/60 LoRom |
 
+## Super NES Super FX games (No-Intro)
+
+Swept 2026-12-25 with NesTest snessweep, 60 s per game, scripted input. Source: NesTest snessweep --json.
+
+| Status | Titles | Share |
+|---|---|---|
+| ok | 8 | 88.9% |
+| flagged | 1 | 11.1% |
+| fails | 0 | 0.0% |
+| unsupported | 0 | 0.0% |
+| total | 9 | |
+
+### Not ok
+
+| Title | Status | Check | Notes |
+|---|---|---|---|
+| Doom (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 74/120 LoRom; known issue: Doom blank at the sweep's end |
+
+### All titles (9)
+
+| Title | Status | Check | Notes |
+|---|---|---|---|
+| Dirt Racer (Europe) (En,Fr,De) | ok | boots | 256x224 colours 64 lively 112/120 LoRom |
+| Dirt Trax FX (USA) | ok | boots | 256x224 colours 64 lively 113/120 LoRom |
+| Doom (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 74/120 LoRom; known issue: Doom blank at the sweep's end |
+| Star Fox (USA) (Rev 2) | ok | boots | 256x224 colours 57 lively 90/120 LoRom |
+| Star Fox 2 (USA, Europe) (Classic Mini, Switch Online) | ok | boots | 256x224 colours 64 lively 98/120 LoRom |
+| Stunt Race FX (USA) (Rev 1) | ok | boots | 256x224 colours 64 lively 108/120 LoRom |
+| Super Mario World 2 - Yoshi's Island (USA) (Rev 1) | ok | boots | 256x224 colours 58 lively 106/120 LoRom |
+| Vortex (USA) (En,Es) | ok | boots | 256x224 colours 53 lively 98/120 LoRom |
+| Winter Gold (Europe) | ok | boots | 256x224 colours 34 lively 107/120 LoRom; known issue: Winter Gold events not seen |
+
 ## Satellaview (branch nintendo-odd, not merged)
 
 Swept 2026-12-20 with NesTest addontest (branch nintendo-odd). Source: set sweep on branch nintendo-odd, imported; blank = no picture, static = unchanged picture.

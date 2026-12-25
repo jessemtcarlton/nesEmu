@@ -240,6 +240,7 @@ public sealed partial class Snes : ICartridgeCore
         uint addr = (uint)address & 0xFFFFFF;
         uint bank = addr >> 16;
         int a = (int)(addr & 0xFFFF);
+        if (Coprocessor is SnesSuperFx fx && Cart.KindAt(addr) == SnesCartridge.PageChip) return fx.Peek(Cart.ChipRegisterAt(addr), _mdr);
         if ((bank & 0x40) == 0)
         {
             if (a < 0x2000) return _wram[a];

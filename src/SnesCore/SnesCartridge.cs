@@ -7,7 +7,7 @@ public enum SnesMapping : byte { LoRom, HiRom, ExHiRom }
 
 /// <summary>Enhancement chips found in cartridges. <see cref="None"/>, <see cref="Dsp"/> (the DSP-1, by BeamRacer's own
 /// high-level replacement of its firmware, <see cref="SnesDsp1"/>), <see cref="Cx4"/> (<see cref="SnesCx4"/>) and
-/// <see cref="Sa1"/> (<see cref="SnesSa1"/>) run; the rest are reported.</summary>
+/// <see cref="SuperFx"/> (<see cref="SnesSuperFx"/>) and <see cref="Sa1"/> (<see cref="SnesSa1"/>) run; the rest are reported.</summary>
 public enum SnesChip : byte
 {
     None, Dsp, SuperFx, Obc1, Sa1, Sdd1, Srtc, Spc7110, St010, St018, Cx4, SuperGameBoy, Satellaview, SufamiTurbo, Other,
@@ -26,7 +26,7 @@ public sealed class SnesUnsupportedChipException(SnesChip chip, string message) 
 /// header locations, the battery RAM, and the memory map built from them (fullsnes "Cartridge ROM Header", "LoROM / HiROM
 /// Mapping"). The map is a table of 4 KiB pages over the whole 24-bit space.
 /// </summary>
-public sealed class SnesCartridge
+public sealed partial class SnesCartridge
 {
     /// <summary>Page kinds of the cartridge map (<see cref="PageChip"/>: the enhancement chip's registers).</summary>
     public const byte PageNone = 0, PageRom = 1, PageSram = 2, PageChip = 3;
@@ -121,6 +121,7 @@ public sealed class SnesCartridge
         int sram = (chipset & 0x0F) is 0x01 or 0x02 || hasCoprocessor ? ramKb * 1024 : 0;
         bool st010 = (chipset & 0xF0) == 0xF0 && rom[best - 1] == 0x01 && !TitleAt(rom, best).Contains("MORITA", StringComparison.Ordinal);
         if (st010) { sram = 0x1000; battery = true; } // the ST010's own 4 KiB battery-backed RAM
+        if (DetectChip(rom, best) == SnesChip.SuperFx) sram = SuperFxRamSize(rom, best); // SnesCartridge.SuperFx.cs
         var cart = new SnesCartridge(rom, bestMap, best, sram, battery);
         var chip = cart.Title.StartsWith("ADD-ON BASE CASSETE", StringComparison.Ordinal) ? SnesChip.SufamiTurbo : DetectChip(rom, best);
         if (chip == SnesChip.Dsp && OtherDsp(cart.Title) == "DSP-2")
@@ -132,11 +133,12 @@ public sealed class SnesCartridge
             throw new SnesUnsupportedChipException(chip, $"\"{cart.Title}\" needs the {other} math coprocessor, which this Super NES core does not emulate yet");
         if (chip == SnesChip.St010 && !st010)
             throw new SnesUnsupportedChipException(chip, $"\"{cart.Title}\" needs the ST011 coprocessor, which this Super NES core does not emulate");
-        if (chip is not (SnesChip.None or SnesChip.Dsp or SnesChip.Cx4 or SnesChip.St010 or SnesChip.Sa1))
+        if (chip is not (SnesChip.None or SnesChip.Dsp or SnesChip.Cx4 or SnesChip.St010 or SnesChip.SuperFx or SnesChip.Sa1))
             throw new SnesUnsupportedChipException(chip, $"\"{cart.Title}\" needs the {ChipName(chip)}, which this Super NES core does not emulate yet");
         if (chip == SnesChip.Dsp) cart.MapDsp();
         else if (chip == SnesChip.Cx4) cart.MapCx4();
         else if (chip == SnesChip.St010) cart.MapSt010();
+        else if (chip == SnesChip.SuperFx) cart.MapSuperFx();
         else if (chip == SnesChip.Sa1) cart.MapSa1();
         return cart;
     }
