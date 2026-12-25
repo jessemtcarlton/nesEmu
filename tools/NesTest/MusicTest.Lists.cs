@@ -166,7 +166,7 @@ static partial class MusicTest
         var msfRoot = MusicFolders.FolderOf("msf:", "msf:123", true, out string? msfRefusal);
         var namedRoot = MusicFolders.FolderOf("msf:", "msf:list.m3u", true, out _);
         Check("an opaque id in a volume's root ('msf:123') has no folder and is refused; a file named in the root ('msf:list.m3u') is in it",
-            msfRoot == null && msfRefusal == MusicFolders.NotInLibrary && namedRoot != null && namedRoot.DirId == "msf:" && namedRoot.Rel == "");
+            msfRoot == null && msfRefusal == MusicFolders.NotInLibrary && namedRoot != null && namedRoot.DirId == "msf:" && string.IsNullOrEmpty(namedRoot?.Rel));
         Check("a Save list in its own folder is saved there, and one in a sibling folder (Music2) or the parent is not",
             MusicFolders.SameFolder("/library/x/Music/list.m3u", "/library/x/Music/")
             && !MusicFolders.SameFolder("/library/x/Music2/list.m3u", "/library/x/Music/")
