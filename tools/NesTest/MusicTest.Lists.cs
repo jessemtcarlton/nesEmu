@@ -317,7 +317,7 @@ static partial class MusicTest
         string under = MusicPlaylist.AppendText(Fill(room - 10), listPath, track);
         string over = "";
         bool overRefused = false;
-        try { over = MusicPlaylist.AppendText(Fill(room - 9), listPath, track); }
+        try { over = MusicPlaylist.AppendText(Fill(room + 1), listPath, track); } // one byte past the cap
         catch (InvalidDataException) { overRefused = true; }
         Check("a playlist whose result is 10 bytes under MaxPlaylistBytes is written; one a byte past it is refused as full",
             Encoding.UTF8.GetByteCount(under) == MusicLimits.MaxPlaylistBytes - 10 && overRefused && over.Length == 0,
