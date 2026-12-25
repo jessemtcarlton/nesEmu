@@ -42,7 +42,8 @@ seg 17 im_para_x3y5b.rle 240 158
 seg 27 im_para_x3y6.rle 240 188
 seg 18 im_para_x3y7.rle 222 204
 
-# the boat: x2 at the start (it catches lane x2), x3 one beta press away (catches lane x3), x1 one alpha press away
+# the boat: x2 at the start (it catches lane x2), x3 one Left (beta) press away (catches lane x3), x1 one Right (alpha)
+# press away (GwKeyMap gives Parachute alpha as Right)
 seg 56 im_boat_x1.rle 352 240
 seg 47 im_boat_x2.rle 282 236
 seg 63 im_boat_x3.rle 206 242

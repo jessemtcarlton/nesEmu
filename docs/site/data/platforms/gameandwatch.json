@@ -81,11 +81,6 @@
       "source": "docs/cleanroom/GWARTWORK.md"
     },
     {
-      "title": "Parachute's boat cannot move right",
-      "detail": "The boat moves right on the alpha line, which no button closes; the Right button (R3 / K4) lights the alarm figures instead. Left moves the boat to the left end and no button brings it back.",
-      "source": "docs/cleanroom/GWARTWORK.md"
-    },
-    {
       "title": "Button wiring inferred by trying",
       "detail": "No public document says which matrix line each button closes. Game A / Game B are told apart by which game steps faster at the start (Game B taken as the faster one), and which of a movement pair is left and which right is a guess. On Mickey Mouse ~ Egg and Parachute the score digits, the misses and the clock were checked segment by segment while making their maps; on the other games they have not been (unverified).",
       "source": "docs/cleanroom/GWCORE.md"

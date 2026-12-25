@@ -52,13 +52,14 @@ picture whose name fits it. The digits are found from the clock's minute digit c
 decoder's lines to the glass differently. The places of the pictures are BeamRacer's own judgement against the
 background's printed scenery (the pictures carry no position), not a measured layout of the unit (unverified).
 
-Two findings from the black-box runs, both in the core or its button table, not in the maps (details in GWARTWORK.md):
+Two findings from the black-box runs, in the core or its button table, not in the maps (details in GWARTWORK.md):
 
 - **Mickey Mouse ~ Egg** never scores a catch: with Mickey at any of his four places, every egg that reaches the end of a
   ramp breaks. So which ramp of a side each key reaches is not shown by the game; the map draws Up and Right reaching the
   upper ramps (a guess).
-- **Parachute's** boat moves right on the alpha line, which no button closes: the Right button (R3 / K4) lights the alarm
-  figures instead. Left (beta) moves the boat to the left end, and no button brings it back.
+- **Parachute's** boat moves right on the alpha line, which no button closed: the Right button was R3 / K4, which lights
+  the alarm figures. Right is now alpha (fixed): Left (beta) and Right walk the boat to either end and back, checked by
+  `NesTest gwtest --roms <dir>` ("boat: Parachute's boat goes both ways").
 
 Two earlier findings that stopped this work were core bugs, both in LB (load BL from the instruction), now corrected
 (details and evidence in [`GWCORE.md`](../../cleanroom/GWCORE.md), proposed corrections in the [errata](../errata.md)):
