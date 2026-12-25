@@ -55,7 +55,7 @@ is the `IBiosCore` identity in states and netplay (built-in = 0).
 **Entries behind the jump table.** Cartridges call routines inside the KERNAL that the guides do not list, and expect the
 original's side effects. Each was found from a cartridge's own code (its JSR / JMP targets and the vectors it stores, seen with
 `NesTest cbmprobe --trace`) and its effect taken from the original KERNAL run as a black box on a small test cartridge: the
-registers and RAM after the call (`cbmprobe --original <dir> --at <pc>` dumps 0000h-03FFh when the program gets back; with the original ROMs its 0300h-033Fh rows are not printed, and the bytes and A, X and Y are blank for an instruction inside a firmware ROM, since they are the ROM's own data).
+registers and RAM after the call (`cbmprobe --original <dir> --at <pc>` dumps 0000h-03FFh when the program gets back; with the original ROMs the RAM dump is not printed at all (its rows would be the ROM's own data), and the bytes and A, X and Y are blank for an instruction inside a firmware ROM, since they are the ROM's own data).
 Nothing of the ROM was copied: the stubs are written from the calls and the effects seen as black boxes. The built-in KERNAL has a stub at each:
 
 | Address | Called by | Effect observed with the original |

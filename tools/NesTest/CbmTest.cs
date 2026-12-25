@@ -75,11 +75,14 @@ static partial class CbmTest
         }
         Harness();
         HarnessVectors();
+        GuardUnitTests();
         // the output of the run with the original ROMs (the guard below) is captured as it is printed
         var printed = new StringBuilder();
         var stdout = Console.Out;
+        var stderr = Console.Error;
         var romImages = roms != null ? OriginalImages(roms) : [];
         if (roms != null) Console.SetOut(new TeeWriter(stdout, printed));
+        if (roms != null) Console.SetError(new TeeWriter(stderr, printed));
         if (roms != null)
         {
             Originals(roms, shots);
@@ -102,6 +105,7 @@ static partial class CbmTest
         if (roms != null)
         {
             Console.SetOut(stdout);
+            Console.SetError(stderr);
             GuardPrintedRom(printed.ToString(), romImages);
         }
         Console.WriteLine(_fail == 0 ? "cbmtest: all passed" : $"cbmtest: {_fail} FAILED");
@@ -122,28 +126,68 @@ static partial class CbmTest
         return list;
     }
 
-    /// <summary>The output of the run with the original ROMs holds no run of four or more bytes that a ROM image holds. A failure gives the
-    /// image offset and the run length, never the bytes; a run of one repeated byte (00 00 00 00) is not a dump and is not counted.</summary>
-    static void GuardPrintedRom(string text, List<byte[]> images)
+    /// <summary>Whether the text holds no window of four bytes that a ROM image holds. The windows are slid over every hex run, spaced or
+    /// contiguous and in either case, so a short run inside a longer one or a row is found. hits counts the windows found; first gives the
+    /// image offset and length of the first, never the bytes. A run of one repeated byte is not counted.</summary>
+    static bool RomClean(string text, List<byte[]> images, out int hits, out string first)
     {
-        int hits = 0; string first = "";
-        var runs = new List<byte[]>();
-        foreach (Match t in Regex.Matches(text, @"(?<![0-9A-F])[0-9A-F]{2}(?: [0-9A-F]{2}){3,}(?![0-9A-F])"))
-            runs.Add(t.Value.Split(' ').Select(x => Convert.ToByte(x, 16)).ToArray());
-        foreach (Match t in Regex.Matches(text, @"(?<![0-9A-F])(?:[0-9A-F]{2}){4,}(?![0-9A-F])"))
-            runs.Add(Convert.FromHexString(t.Value));
-        foreach (var run in runs)
+        hits = 0; first = "";
+        foreach (Match t in Regex.Matches(text, @"(?<![0-9A-Fa-f])(?:[0-9A-Fa-f]{2} ?)*[0-9A-Fa-f]{2}(?![0-9A-Fa-f])"))
         {
-            if (run.Distinct().Count() == 1) continue;
-            foreach (var img in images)
+            string digits = t.Value.Replace(" ", "");
+            if (digits.Length < 8) continue;
+            byte[] run = Convert.FromHexString(digits);
+            for (int i = 0; i + 4 <= run.Length; i++)
             {
-                int at = img.AsSpan().IndexOf(run);
-                if (at < 0) continue;
-                if (hits++ == 0) first = $"ROM image offset {at}, length {run.Length}";
-                break;
+                var window = run.AsSpan(i, 4).ToArray();
+                if (window.Distinct().Count() == 1) continue;
+                foreach (var img in images)
+                {
+                    int at = img.AsSpan().IndexOf(window);
+                    if (at < 0) continue;
+                    if (hits++ == 0) first = $"ROM image offset {at}, length 4";
+                    break;
+                }
             }
         }
-        Check(hits == 0, $"the output printed with the original ROMs holds {hits} run(s) of four or more bytes from a ROM image{(hits > 0 ? " (first: " + first + "; bytes not shown)" : "")}");
+        return hits == 0;
+    }
+
+    static void GuardPrintedRom(string text, List<byte[]> images) =>
+        Check(RomClean(text, images, out int hits, out string first), $"the output printed with the original ROMs holds {hits} window(s) of four bytes from a ROM image{(hits > 0 ? " (first: " + first + "; bytes not shown)" : "")}");
+
+    /// <summary>The guard on synthetic data: a seeded random image stands in for a ROM. A run inside a longer run, inside a row, in lowercase
+    /// or contiguous must fail; a row of other bytes must pass.</summary>
+    static void GuardUnitTests()
+    {
+        var rnd = new Random(7);
+        var image = new byte[256];
+        rnd.NextBytes(image);
+        var images = new List<byte[]> { image };
+        var row = new byte[32];
+        rnd.NextBytes(row);
+        Array.Copy(image, 40, row, 10, 4);
+        string Spaced(byte[] b) => string.Join(" ", b.Select(x => x.ToString("X2")));
+        string Lower(byte[] b) => string.Concat(b.Select(x => x.ToString("x2")));
+        string Contig(byte[] b) => string.Concat(b.Select(x => x.ToString("X2")));
+        var clean = new byte[32];
+        new Random(99).NextBytes(clean);
+        Check(!RomClean("  0100: " + Spaced(image[40..44]), images, out _, out _), "guard: a spaced four-byte run of an image fails");
+        Check(!RomClean("  0100: " + Spaced(row), images, out _, out _), "guard: a four-byte run inside a 32-byte spaced row fails");
+        Check(!RomClean("  0100: " + Lower(row), images, out _, out _), "guard: a four-byte run inside a lowercase row fails");
+        Check(!RomClean("  0100: " + Contig(row), images, out _, out _), "guard: a four-byte run inside a 64-digit contiguous row fails");
+        Check(RomClean("  0100: " + Spaced(clean), images, out _, out _), "guard: a row of other bytes passes");
+    }
+
+    /// <summary>Runs a machine the way the judge does, for a number of frames, and returns it (to read what the program left in RAM).</summary>
+    static CbmMachine RunJudged(CbmKind kind, byte[] data, string file, int frames)
+    {
+        var content = CbmContent.Open(data, file, siblings: false);
+        CbmMachine m = kind == CbmKind.C64 ? new C64(false) : new Vic20();
+        m.FirmwareChoice = CbmFirmwareChoice.BuiltIn;
+        content.LoadInto(m);
+        Frames(m, frames);
+        return m;
     }
 
     /// <summary>A machine with nothing loaded but its firmware: an empty program (BASIC's READY).</summary>
@@ -411,9 +455,9 @@ static partial class CbmTest
         return 0;
     }
 
-    /// <summary>One row of the --at dump: 32 bytes of RAM, or with the original ROMs a note in place of the firmware's copies at 0300h and 0320h.</summary>
+    /// <summary>One row of the --at dump: 32 bytes of RAM, or with the original ROMs a note in place of the row (the original firmware's data is not printed).</summary>
     internal static string AtRow(bool original, byte[] ram, int r) =>
-        original && r is 0x300 or 0x320 ? $"  {r:X4}: (the original firmware's copies are not printed)" : $"  {r:X4}: {Convert.ToHexString(ram, r, 32)}";
+        original ? $"  {r:X4}: (not printed with the original ROMs)" : $"  {r:X4}: {Convert.ToHexString(ram, r, 32)}";
 
     /// <summary>The probe on a loaded machine, to <paramref name="o"/>; <paramref name="original"/>: it runs the original ROMs.</summary>
     internal static void Probe(CbmMachine m, int frames, int trace, int at, bool original, TextWriter o)
@@ -1097,7 +1141,9 @@ static partial class CbmTest
         }
         var r = Judge(CbmKind.C64, Crt(3, Toolkit(false), "FINAL CARTRIDGE III"), "fc3.crt", "Final Cartridge III, The (Test) (Program).crt", 20);
         Check(r.Status == "unsupported" && CompatJson.Map(r.Status) != "ok", $"compat: a Final Cartridge III left on the bare READY. is unsupported, not ok ({r.Status}: {r.Detail})");
-        // a utility cartridge that took over (the NMI vector, 0318h, moved into its own window); the same cartridge without the vector is the bare READY.\n        // An IRQ vector into the window with a real handler is a utility too (HarnessVectors). An earlier freeze with one was the type-10 Epyx ROM\n        // switched off at IRQ time, not the IRQ.
+        // a utility cartridge that took over (the NMI vector, 0318h, moved into its own window); the same cartridge without the vector is the bare READY.
+        // An IRQ vector into the window with a real handler is a utility too (HarnessVectors). An earlier freeze with one was the type-10 Epyx ROM
+        // switched off at IRQ time, not the IRQ.
         r = Judge(CbmKind.C64, Toolkit(true), "toolkit.bin", "Test Toolkit (Program).bin", 20);
         Check(r.Status == "utility" && CompatJson.Map(r.Status) == "utility", $"compat: a utility cartridge that moved the NMI vector (0318h) into its window is a utility, counted apart from ok ({r.Status}: {r.Detail})");
         r = Judge(CbmKind.C64, Crt(0, Toolkit(true), "FASTLOAD"), "pos10.crt", "Test Toolkit (Program).crt", 20);
@@ -1164,7 +1210,10 @@ static partial class CbmTest
     {
         // a loader that sets the vector at 'at' to 'to' (low byte first, as LDA / STA)
         byte[] Vec(int at, int to) => [0xA9, (byte)to, 0x8D, (byte)at, (byte)(at >> 8), 0xA9, (byte)(to >> 8), 0x8D, (byte)(at + 1), (byte)((at + 1) >> 8)];
-        // a type-0 cartridge (not type 10: its Epyx ROM switches off 512 cycles after the last ROML or I/O1 read, and the built-in KERNAL's\n        // traps take no cycles, so type 10 worked here only because of that; the originals' RAMTAS outlasts it): the KERNAL's reset set-up,\n        // the writes, then BASIC's cold start (JMP (A000h)), as the Toolkit cases start. The names carry a utility family ("Toolkit"), which\n        // is how a type-0 cartridge is judged a utility (IsUtility)
+        // a type-0 cartridge (not type 10: its Epyx ROM switches off 512 cycles after the last ROML or I/O1 read, and the built-in KERNAL's
+        // traps take no cycles, so type 10 worked here only because of that; the originals' RAMTAS outlasts it): the KERNAL's reset set-up,
+        // the writes, then BASIC's cold start (JMP (A000h)), as the Toolkit cases start. The names carry a utility family ("Toolkit"), which
+        // is how a type-0 cartridge is judged a utility (IsUtility)
         byte[] Loader(params byte[][] writes) => Autostart8K([0x20, 0x84, 0xFF, 0x20, 0x87, 0xFF, 0x20, 0x8A, 0xFF, 0x20, 0x81, 0xFF, .. writes.SelectMany(w => w), 0x58, 0x6C, 0x00, 0xA0]);
 
         // a hook of BASIC's vectors (0308h, 0316h) into the cartridge's window: the built-in BASIC does not call 0308h, so it is unsupported on the built-in
@@ -1214,11 +1263,9 @@ static partial class CbmTest
                 .. writes.SelectMany(w => w), .. cli ? new byte[] { 0x58 } : [], 0x4C, 0x9D, 0xE3]).CopyTo(img, 0);
             return img;
         }
-        // the cartridge sets the IRQ vector to DE00h (its I/O window, outside the firmware with a cartridge) and masks the CIA and VIC
-        // interrupts first, so the IRQ is never taken (taken, it jams the CPU on the open bus): the vector alone is judged
-        // the cartridge masks the CIA and VIC interrupts (taken, the IRQ into DE00h jams the CPU; masked, the cursor does not blink, so the
-        // picture changes by INC 0400h instead), sets BASIC's pointers and the two vectors the built-in cold start sets (0300h, 0302h, so they
-        // are not hooks), then sets the IRQ vector, prints READY. and spins
+        // the cartridge sets the IRQ vector to DE00h (its I/O window, outside the firmware with a cartridge). It masks the CIA and VIC
+        // interrupts first (an IRQ taken into DE00h jams the CPU), sets BASIC's pointers and the two vectors the built-in cold start sets
+        // (0300h and 0302h, so they are not hooks), then the IRQ vector, prints READY. and spins on INC 0400h (the masked cursor does not blink)
         var io8 = new List<byte> { 0x20, 0x84, 0xFF, 0x20, 0x87, 0xFF, 0x20, 0x8A, 0xFF, 0x20, 0x81, 0xFF, 0xA9, 0x7F, 0x8D, 0x0D, 0xDC, 0xA9, 0x00, 0x8D, 0x1A, 0xD0 };
         io8.AddRange([0xA9, 0x00, 0x85, 0x2B, 0xA9, 0x08, 0x85, 0x2C, 0xA9, 0x00, 0x85, 0x37, 0xA9, 0xA0, 0x85, 0x38]);
         io8.AddRange(Vec(0x0300, 0xE38B));
@@ -1232,7 +1279,8 @@ static partial class CbmTest
         r = Judge(CbmKind.C64, Crt(0, Autostart8K(io8.ToArray()), "IO8"), "io8.crt", "Test Toolkit (Program).crt", 20);
         Check(r.Status == "utility", $"compat: an 8K type-0 cartridge that sets the IRQ vector to DE00h (its I/O window, outside the firmware with a cartridge) is a utility ({r.Status}: {r.Detail})");
         // the same vector with no cartridge: DE00h is the chips' own I/O, not outside the firmware, so the program is not a utility
-        byte[] noCart = [0x01, 0x08, 0x0B, 0x08, 0x0A, 0x00, 0x9E, 0x32, 0x30, 0x36, 0x31, 0x00, 0x00, 0x00, 0xA9, 0x00, 0x8D, 0x14, 0x03, 0xA9, 0xDE, 0x8D, 0x15, 0x03, 0x60];
+        // (the interrupts masked, so the program reaches READY. and only the vector decides)
+        byte[] noCart = [0x01, 0x08, 0x0B, 0x08, 0x0A, 0x00, 0x9E, 0x32, 0x30, 0x36, 0x31, 0x00, 0x00, 0x00, 0xA9, 0x7F, 0x8D, 0x0D, 0xDC, 0xA9, 0x00, 0x8D, 0x1A, 0xD0, 0xA9, 0x00, 0x8D, 0x14, 0x03, 0xA9, 0xDE, 0x8D, 0x15, 0x03, 0x60];
         r = Judge(CbmKind.C64, noCart, "io.prg", "Test Toolkit (Program).prg", 20);
         Check(r.Status != "utility", $"compat: the same vector with no cartridge is not a utility ({r.Status}: {r.Detail})");
         // a 16K type-0 image with GAME active as well as EXROM: its ROMH is at A000h, so a vector there is outside the firmware
@@ -1258,11 +1306,12 @@ static partial class CbmTest
         // the same vector in an 8K cartridge: A000h-BFFFh is then BASIC's ROM, not outside the firmware, so not a utility
         r = Judge(CbmKind.C64, Crt(0, Parts(0x2000, false, Vec(0x0318, 0xA100)), "ROMH8"), "romh8.crt", "Test Toolkit (Program).crt", 20);
         Check(r.Status != "utility", $"compat: an 8K cartridge that sets the NMI vector to A100h (BASIC's ROM, no ROMH) is not a utility ({r.Status}: {r.Detail})");
-        // S3: an IRQ vector into the window with a real handler: INC D020 (the border), then the built-in IRQ main at EA31h, which returns
+        // S3: an IRQ vector into the window with a real handler: INC C100h (a RAM counter), then the built-in IRQ main at EA31h, which returns
         var irq8 = Parts(0x2000, true, Vec(0x0314, 0x8100));
-        irq8[0x100] = 0xEE; irq8[0x101] = 0x20; irq8[0x102] = 0xD0; irq8[0x103] = 0x4C; irq8[0x104] = 0x31; irq8[0x105] = 0xEA;
+        irq8[0x100] = 0xEE; irq8[0x101] = 0x00; irq8[0x102] = 0xC1; irq8[0x103] = 0x4C; irq8[0x104] = 0x31; irq8[0x105] = 0xEA;
         r = Judge(CbmKind.C64, Crt(0, irq8, "IRQ8"), "irq8.crt", "Test Toolkit (Program).crt", 20);
-        Check(r.Status == "utility", $"compat: a type-0 cartridge whose IRQ vector (0314h) runs its own handler in its window (INC D020; JMP EA31h) is a utility ({r.Status}: {r.Detail})");
+        Check(r.Status == "utility", $"compat: a type-0 cartridge whose IRQ vector (0314h) runs its own handler in its window (INC C100h; JMP EA31h) is a utility ({r.Status}: {r.Detail})");
+        Check(RunJudged(CbmKind.C64, Crt(0, irq8, "IRQ8"), "irq8.crt", 60).Ram[0xC100] > 0, "compat: the IRQ handler in the cartridge ran (its counter at C100h is counted)");
 
         // the VIC-20 cartridge at A000h with its own start (the set-up, then the writes, CLI, and the main loop at C474h)
         byte[] VicCart(params byte[][] writes)
@@ -1276,9 +1325,10 @@ static partial class CbmTest
         }
         // S3, the VIC-20: an IRQ vector (0314h) into A800h with its own handler: INC 900Fh (the border), then the built-in IRQ main at EABFh
         var vicIrq = VicCart(Vec(0x0314, 0xA800));
-        vicIrq[0x800] = 0xEE; vicIrq[0x801] = 0x0F; vicIrq[0x802] = 0x90; vicIrq[0x803] = 0x4C; vicIrq[0x804] = 0xBF; vicIrq[0x805] = 0xEA;
+        vicIrq[0x800] = 0xEE; vicIrq[0x801] = 0x00; vicIrq[0x802] = 0x11; vicIrq[0x803] = 0x4C; vicIrq[0x804] = 0xBF; vicIrq[0x805] = 0xEA;
         r = Judge(CbmKind.Vic20, vicIrq, "vicirq.a0", "Test Toolkit (Program).a0", 20);
-        Check(r.Status == "utility", $"VIC-20: an IRQ vector (0314h) into its cartridge with its own handler (INC 900Fh; JMP EABFh) is a utility ({r.Status}: {r.Detail})");
+        Check(RunJudged(CbmKind.Vic20, vicIrq, "vicirq.a0", 60).Ram[0x1100] > 0, "VIC-20: the IRQ handler in the cartridge ran (its counter at 1100h is counted)");
+        Check(r.Status == "utility", $"VIC-20: an IRQ vector (0314h) into its cartridge with its own handler (INC 1100h; JMP EABFh) is a utility ({r.Status}: {r.Detail})");
         // BASIC's vectors on the VIC-20: a hook of 0304h into the cartridge is unsupported (the built-in BASIC does not dispatch through it);
         // so is 0308h with 0316h; 0316h alone is the BRK vector, which the built-in dispatches, so it is a utility
         r = Judge(CbmKind.Vic20, VicCart(Vec(0x0304, 0xA800)), "vic304.a0", "Test Toolkit (Program).a0", 20);
@@ -1369,12 +1419,30 @@ static partial class CbmTest
             ram[0x300] = 0x5A; ram[0x320] = 0xA5;
             string orig300 = CbmTest.AtRow(true, ram, 0x300), orig320 = CbmTest.AtRow(true, ram, 0x320), origZero = CbmTest.AtRow(true, ram, 0x000);
             string built300 = CbmTest.AtRow(false, ram, 0x300);
-            Check(orig300.Contains("not printed", StringComparison.Ordinal) && orig320.Contains("not printed", StringComparison.Ordinal)
-                && !System.Text.RegularExpressions.Regex.IsMatch(orig300 + orig320, ": [0-9A-F]{2}"), "cbmprobe --at: the original firmware's 0300h-033Fh rows are not printed");
-            Check(built300.StartsWith("  0300: 5A", StringComparison.Ordinal) && origZero.StartsWith("  0000: 00000000", StringComparison.Ordinal),
-                "cbmprobe --at: the built-in's 0300h row is printed, and the original's 0000h row (no firmware copy) is printed");
+            Check(orig300.Contains("not printed", StringComparison.Ordinal) && orig320.Contains("not printed", StringComparison.Ordinal) && origZero.Contains("not printed", StringComparison.Ordinal)
+                && !System.Text.RegularExpressions.Regex.IsMatch(orig300 + orig320 + origZero, ": [0-9A-F]{2}"), "cbmprobe --at: with the original ROMs no RAM row is printed");
+            Check(built300.StartsWith("  0300: 5A", StringComparison.Ordinal) && CbmTest.AtRow(false, ram, 0x000).StartsWith("  0000: 00000000", StringComparison.Ordinal),
+                "cbmprobe --at: the built-in's rows are printed (0300h holds its bytes, 0000h its zeros)");
         }
 
+        // the guard on the probe's output with the original ROMs, both machines: the --at dump has the original's RAM rows left out, and
+        // nothing printed holds a run of four ROM bytes
+        {
+            var images = OriginalImages(root);
+            var vicSet = CbmRomFiles.Read(Path.Combine(root, @"Commodore - VIC-20\[BIOS] Commodore VIC-20 (USA).zip"), CbmKind.Vic20, null);
+            var p64 = new StringWriter();
+            Probe(Empty(CbmKind.C64, originals: c64), 300, 0, 0xFFD2, true, p64);
+            Check(p64.ToString().Contains("at $FFD2:", StringComparison.Ordinal) && RomClean(p64.ToString(), images, out _, out _),
+                "cbmprobe --at (original ROMs, C64): the dump is printed and holds no run of four ROM bytes");
+            if (vicSet != null)
+            {
+                var pv = new StringWriter();
+                Probe(Empty(CbmKind.Vic20, originals: vicSet), 300, 0, 0xFF72, true, pv);
+                Check(pv.ToString().Contains("at $FF72:", StringComparison.Ordinal) && RomClean(pv.ToString(), images, out _, out _),
+                    "cbmprobe --at (original ROMs, VIC-20): the dump is printed and holds no run of four ROM bytes");
+            }
+            else Console.WriteLine("SKIP  cbmprobe --at (VIC-20): the VIC-20 ROM set is missing");
+        }
         // the compat judgement on the original ROMs: the Final Cartridge III (a type the core runs as a plain ROM) left at the
         // original's READY. (the stick on port 1 typing under it) is not ok; Checkers, which the app starts without typing, is
         // judged on what its own autostart does
