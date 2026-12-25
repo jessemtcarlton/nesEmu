@@ -7,7 +7,8 @@ namespace GwCore;
 /// on R4 was noted from the 1986 data book, page not recorded: unverified), so every table here was found by pressing each line on the running game program and watching what it
 /// did (inferred by trying, GWCORE.md): the line that switches the display to the clock is "Time"; of the two that start a game
 /// with sound, the one whose game steps faster at the start is "Game B", the other "Game A"; the lines whose presses move a
-/// figure that stays moved are the movement keys. Which of a pair is left and which right is a guess (no segment map yet).
+/// figure that stays moved are the movement keys. Which of a pair is left and which right is a guess, except where a
+/// game's artwork map shows it (Mickey Mouse ~ Egg, Parachute).
 /// </summary>
 public static class GwKeyMap
 {
@@ -28,10 +29,13 @@ public static class GwKeyMap
     static readonly byte[] Sm510OilPanic = [0x00, 0x03, 0x01, 0x02, 0x06, 0x05, 0x04, 0x07, LineBa];       // moves on S1 K1 / K4
     static readonly byte[] Sm510RainShower = [0x02, 0x03, 0x00, 0x01, 0x06, 0x05, 0x04, 0x07, LineBa];     // moves on S1 K3 / K4
     // SM-5A: movement on R3, Time / Game B / Game A / Alarm on R4 K1-K4 (Mickey Mouse ~ Egg: four positions on K1-K4).
-    // Chef, Octopus, Parachute have no Action line: beta (Action before) is Left on Octopus and Parachute, and does nothing on Chef.
+    // Chef, Octopus, Parachute have no Action line: beta (Action before) is Left on Octopus and Parachute, and does nothing on Chef;
+    // Parachute's Right is alpha (the boat goes back across with it), Octopus keeps R3 K4 (not checked against a map).
     static readonly byte[] Sm5aDefault = [0x00, 0x03, 0x01, 0x02, 0x06, 0x05, 0x04, 0x07, LineBeta];
     static readonly byte[] Sm5aChef = [0x02, 0x03, 0x00, 0x01, 0x06, 0x05, 0x04, 0x07, None];                // moves on R3 K3 / K4
     static readonly byte[] Sm5aBetaLeft = [LineBeta, 0x03, 0x01, 0x02, 0x06, 0x05, 0x04, 0x07, None];       // beta and R3 K4
+    // Parachute: beta moves the boat one way and alpha the other; R3 K4 lights the alarm figures instead (GWARTWORK.md)
+    static readonly byte[] Sm5aParachute = [LineBeta, LineBa, 0x01, 0x02, 0x06, 0x05, 0x04, 0x07, None];
 
     /// <summary>The lines of the 9 buttons for the game with ROM CRC <paramref name="crc"/> on <paramref name="chip"/>.</summary>
     public static ReadOnlySpan<byte> For(GwChip chip, uint crc) => crc switch
@@ -41,7 +45,8 @@ public static class GwKeyMap
         0x31C288C9 => Sm510OilPanic,                     // Oil Panic
         0x51A2C5C4 => Sm510RainShower,                   // Rain Shower
         0x2806AB39 => Sm5aChef,                          // Chef
-        0xBD27781D or 0x392B545E => Sm5aBetaLeft,        // Octopus, Parachute
+        0xBD27781D => Sm5aBetaLeft,                      // Octopus
+        0x392B545E => Sm5aParachute,                     // Parachute
         _ => chip == GwChip.Sm510 ? Sm510Default : Sm5aDefault,
     };
 
