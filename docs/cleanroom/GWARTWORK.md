@@ -141,7 +141,26 @@ instruction table); the Mickey map's Up / Right at the upper ramps stays a guess
 ## Not mapped yet
 
 Donkey Kong and Lifeboat (SM510, Multi Screen: backgrounds of 606 x 748 and 974 x 532, taller than the 240-line wide
-picture) have packages in the user's folder but no map yet. Chef, Green House, Octopus, Oil Panic,
+picture) have packages in the user's folder but no map yet. Two things stop them:
+
+- Outputs that light only in the lamp test after ACL. Every lamp-lit output must be mapped for `gwarttest --mgw` to pass,
+  and Lifeboat has 14 of them (0, 1, 12, 41, 42, 57, 58, 64, 67, 78, 79, 100, 108, 123) besides two lit all the time in play
+  and in the clock (81, 99) and one in the alarm's ringing (127), with no picture left for any of them. Turtle Bridge's five
+  are drawn on its one spare picture (a guess); for Lifeboat that would mean drawing pictures where nothing is shown.
+- Donkey Kong's background is taller than wide: at 240 lines its console picture is 194 pixels wide, 256 or narrower, so
+  no HD picture is made (`GwArtwork.NarrowArtwork`) and its two LCDs would be about 90 pixels wide each.
+
+What Lifeboat's black-box runs showed so far (the clock's demo and scripted play, `gwarttest --segments`; unverified):
+the digits of column n (n = 3, 4, 5: hours, minute tens, minute units) are a = H1 bn, b = H2 bn, c = H4 bn, d = H3 an,
+e = H4 an, f = H1 an, g = H2 an; the hours' leading 1 is 50, AM 17, PM 16, the colon 34; Game A 82, Game B 31. The boat's
+six places, left to right as the demo walks it: 71, 72, 89, 92, 77, 95; the four passengers at each place, in the order
+they board: 86 104 85 83, 121 105 88 87, 106 122 73 107, 76 124 109 125, 126 110 93 94, 128 112 80 96; the four falls,
+columns 2-5: 22 6 55 39, 23 7 56 40, 26 10 59 43, 11 27 44 60; the man in the water drifting, places 2-6: 90 74 25 9 15;
+the shark, six steps: 66 24 8 91 75 97; ashore, left 84 116 49 and right 113 129 48; the two smokes, five steps each:
+120 38 54 5 21 and 111 45 61 13 28; the two pairs taking turns on the left and right (114 / 130, 115 / 33); the miss
+marks 30, 14, 29; the alarm 62, 47, 63 (set), with 46 and 127 taking turns with 47 and 63 while it rings. In play (not in
+the demo) Right and Left (S1 K2, S1 K1) step the boat through three states only, each lighting two places at once (71 and
+92, 72 and 77, 89 and 95); whether the unit does this or the core is wrong is not known. Chef, Green House, Octopus, Oil Panic,
 Rain Shower, Squish and Tropical Fish have no package there.
 
 ## Earlier: why no map shipped at first

@@ -41,9 +41,10 @@ segment output) pair, a different shape per common, dark grey on a light grey-gr
 |---|---|---|---|
 | Mickey Mouse ~ Egg | SM-5A | Mickey Mouse (Nintendo, Wide Screen) | all 72 |
 | Parachute | SM-5A | Parachute (Nintendo, Wide Screen) | all 72 |
+| Turtle Bridge | SM510 | Turtle Bridge (Nintendo, Wide Screen) | 129 of 132 (24, 57, 58 never lit) |
 
-The other games show the segment grid. Turtle Bridge, Donkey Kong and Lifeboat, whose packages are in the user's folder,
-are not mapped yet; Chef, Green House, Octopus, Oil Panic, Rain Shower, Squish and Tropical Fish have no package there.
+The other games show the segment grid. Donkey Kong and Lifeboat, whose packages are in the user's folder, are not
+mapped yet; Chef, Green House, Octopus, Oil Panic, Rain Shower, Squish and Tropical Fish have no package there.
 
 Each map was worked out black-box by running the game's program on this core and watching which segment outputs follow
 the player, the falling objects, the misses, the score and the clock (`NesTest gwarttest --segments`, see
@@ -52,7 +53,7 @@ picture whose name fits it. The digits are found from the clock's minute digit c
 decoder's lines to the glass differently. The places of the pictures are BeamRacer's own judgement against the
 background's printed scenery (the pictures carry no position), not a measured layout of the unit (unverified).
 
-Two findings from the black-box runs, in the core or its button table, not in the maps (details in GWARTWORK.md):
+Findings from the black-box runs, in the core or its button table, not in the maps (details in GWARTWORK.md):
 
 - **Mickey Mouse ~ Egg** never scores a catch: with Mickey at any of his four places, every egg that reaches the end of a
   ramp breaks. So which ramp of a side each key reaches is not shown by the game; the map draws Up and Right reaching the
@@ -60,6 +61,10 @@ Two findings from the black-box runs, in the core or its button table, not in th
 - **Parachute's** boat moves right on the alpha line, which no button closed: the Right button was R3 / K4, which lights
   the alarm figures. Right is now alpha (fixed): Left (beta) and Right walk the boat to either end and back, checked by
   `NesTest gwtest --roms <dir>` ("boat: Parachute's boat goes both ways").
+- **Turtle Bridge's** Left button was S1 K1, which walks the hero right like K2 and K3; S1 K4 walks him left. Left is
+  now S1 K4 (fixed), checked by `gwtest --roms` ("walk: Turtle Bridge's hero goes both ways"). Five outputs (1, 34, 36,
+  41, 55) light only in the lamp test and are drawn as the package's fifth alarm picture (a guess); the right-hand
+  tourist, on two bs outputs, blinks every 4 seconds in play and in the clock (unverified against a unit).
 
 Two earlier findings that stopped this work were core bugs, both in LB (load BL from the instruction), now corrected
 (details and evidence in [`GWCORE.md`](../../cleanroom/GWCORE.md), proposed corrections in the [errata](../errata.md)):
@@ -78,19 +83,24 @@ then shows the grid. Artwork 256 pixels wide or narrower is shown as it is, with
 
 - `NesTest gwtest`: instruction checks on tiny fake ROMs (LB's words on both chips, the SM-5A decoder halves, the button
   tables), the set's sweep, states and rewind. With `--roms <dir>`, each game is also played: Time, then Game A must start it
-  (sound, a changing picture), and Left and Right must each change the picture against a run without them.
+  (sound, a changing picture), and Left and Right must each change the picture against a run without them; Parachute's
+  boat and Turtle Bridge's hero must be walked both ways with the unit's buttons.
 - `NesTest gwarttest`: the bzip2 decoder (a stream made by Python's `bz2` and the test's own encoder; truncated, damaged and
   oversized data refused), .rle pictures and .mgw archives made by the test (and hostile ones), maps, compositing (lit,
   half-lit, digits, buttons, no allocation per frame), and the fallback to the grid. Each built-in map is checked against
   the core's segment table for its dump's chip (every output mapped, or listed by the test as not wired), its CRC against
   the dump's, and its picture names against a package made of exactly those names. `--mgw <dir> --roms <dir>` checks the
   built-in maps against the user's files: per game, the segments a scripted run lights (the lamp test, then play) must all
-  be mapped.
+  be mapped; with `--shots <dir>` it also saves pictures of the scripted run and of the clock at 10:58.
 
 ## Known gaps
 
-- Two games have a map (see "Mapped games"); the others show the segment grid.
+- Three games have a map (see "Mapped games"); the others show the segment grid.
 - Mickey Mouse ~ Egg never scores a catch on the core (see "Mapped games").
+- Lifeboat's boat lights two of its six places at once in play, stepping through three states; the clock's demo walks
+  one boat through all six (unverified whether the unit does this; GWARTWORK.md).
+- Donkey Kong's tall background would give a 194-pixel-wide console picture and no HD picture (artwork 256 pixels wide or
+  narrower is shown as it is), so its map waits for a layout for tall units.
 - The button wiring is inferred by trying (no public document gives it): which of Game A / Game B is which rests on the
   K2 game stepping faster, and which of a movement pair is left is a guess.
 - Element places are judged by eye (unverified against a real unit).
