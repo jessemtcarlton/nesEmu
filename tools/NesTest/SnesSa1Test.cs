@@ -1,11 +1,11 @@
 using SnesCore;
 
 /// <summary>
-/// The SA-1's unit checks (<see cref="SnesSa1Math"/>, <see cref="SnesSa1BitReader"/>) on values built here, against the fullsnes
-/// register descriptions and pseudo-code. No cartridge bytes are used. The chip's ports and bus are not wired yet, so these
-/// call the units directly; the wired checks come with the chip's steps.
+/// The SA-1's checks: the unit checks (<see cref="SnesSa1Math"/>, <see cref="SnesSa1BitReader"/>) on values built here, against
+/// the fullsnes register descriptions and pseudo-code, and the wired chip (<see cref="SnesSa1"/>, SnesSa1Test.Wired.cs) on
+/// synthetic cartridges the test builds (no commercial ROM bytes).
 /// </summary>
-static class SnesSa1Test
+static partial class SnesSa1Test
 {
     static int _pass, _fail;
 
@@ -20,6 +20,7 @@ static class SnesSa1Test
     {
         Arithmetic();
         BitReader();
+        Wired(); // SnesSa1Test.Wired.cs
         Console.WriteLine($"sa1test: {_pass} passed, {_fail} failed");
         return _fail == 0 ? 0 : 1;
     }

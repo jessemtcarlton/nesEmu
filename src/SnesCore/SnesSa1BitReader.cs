@@ -20,6 +20,14 @@ public sealed class SnesSa1BitReader
     /// <summary>Data read mode (2258h bit 7): true = auto-increment; false = fixed (the program advances the position).</summary>
     public bool AutoIncrement => _autoIncrement;
 
+    /// <summary>The reset: the registers' reset values are not documented (fullsnes: N/A); 16 bits, fixed mode, position 0.</summary>
+    public void Reset()
+    {
+        _length = 16;
+        _autoIncrement = false;
+        _bitPosition = 0;
+    }
+
     /// <summary>Writes VBD (2258h): bits 0-3 are the data length (1-15 bits, 0 = 16 bits), bit 7 the data read mode.</summary>
     public void WriteControl(byte value)
     {

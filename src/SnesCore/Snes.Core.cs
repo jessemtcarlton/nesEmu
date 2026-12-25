@@ -180,6 +180,12 @@ public sealed partial class Snes : ICartridgeCore
         B(s.A); B(s.X); B(s.Y); B(s.SP); B(s.Psw); W(s.PC); W(Apu.Cycles);
         A(_wram); A(_sram); A(Ppu.Vram); A(Ppu.Oam); A(Ppu.Cgram); A(Apu.Ram); A(Apu.Dsp.Regs);
         B(Ppu.Inidisp); B(Ppu.Bgmode); B(Ppu.Tm); B(Ppu.Ts);
+        if (_sa1 != null)
+        {
+            var sc = _sa1.Cpu;
+            W(sc.A); W(sc.X); W(sc.Y); W(sc.S); W(sc.D); W(sc.PC); B(sc.DBR); B(sc.PBR); B(sc.P); W(_sa1.Clock);
+            A(_sa1.IRam);
+        }
         return h;
     }
 
@@ -203,7 +209,7 @@ public sealed partial class Snes : ICartridgeCore
 
     /// <summary>Super NES address spaces: "bus" (the CPU's 24-bit space, peeked without side effects for RAM and ROM),
     /// "wram" (128 KiB at $7E0000, searchable), "sram" (cartridge RAM, searchable), "vram", "cgram", "oam", "aram" (the
-    /// sound module's 64 KiB) and "achievements" (the RetroAchievements Super NES map: work RAM at 0, cartridge RAM at $20000).</summary>
+    /// sound module's 64 KiB), "iram" (the SA-1's 2 KiB, searchable, on SA-1 cartridges) and "achievements" (the RetroAchievements Super NES map: work RAM at 0, cartridge RAM at $20000).</summary>
     public IReadOnlyList<MemorySpace> Memory
     {
         get
@@ -219,6 +225,7 @@ public sealed partial class Snes : ICartridgeCore
             list.Add(MemorySpace.OfArray("cgram", MemoryKind.Palette, Ppu.Cgram));
             list.Add(MemorySpace.OfArray("oam", MemoryKind.Oam, Ppu.Oam));
             list.Add(MemorySpace.OfArray("aram", MemoryKind.Other, Apu.Ram));
+            if (_sa1 != null) list.Add(MemorySpace.OfArray("iram", MemoryKind.Other, _sa1.IRam, 0x3000, searchable: true));
             list.Add(new MemorySpace("achievements", MemoryKind.Achievements, 0x20000 + _sram.Length,
                 a => a < 0x20000 ? _wram[a] : _sram[a - 0x20000], (a, v) => { if (a < 0x20000) _wram[a] = v; else _sram[a - 0x20000] = v; }));
             _memoryFor = Cart;
@@ -236,10 +243,10 @@ public sealed partial class Snes : ICartridgeCore
         if ((bank & 0x40) == 0)
         {
             if (a < 0x2000) return _wram[a];
-            if (a < 0x6000) return _mdr;
+            if (a < 0x6000) return _sa1 != null ? _sa1.Peek(addr, _mdr) : _mdr;
         }
         else if ((bank & 0xFE) == 0x7E) return _wram[(int)(addr & 0x1FFFF)];
-        return Board != null ? Board.Peek(addr, _mdr) : Cart.Read(addr, _mdr);
+        return Board != null ? Board.Peek(addr, _mdr) : _sa1 != null ? _sa1.Peek(addr, _mdr) : Cart.Read(addr, _mdr);
     }
 
     /// <summary>Changes RAM at a CPU address (work RAM and cartridge RAM only).</summary>
@@ -252,6 +259,7 @@ public sealed partial class Snes : ICartridgeCore
         if ((bank & 0x40) == 0 && a < 0x2000) _wram[a] = value;
         else if ((bank & 0xFE) == 0x7E) _wram[(int)(addr & 0x1FFFF)] = value;
         else if (Board != null) Board.Poke(addr, value);
+        else if (_sa1 != null) _sa1.Poke(addr, value);
         else if (Cart.KindAt(addr) == SnesCartridge.PageSram) Cart.Write(addr, value);
     }
 }

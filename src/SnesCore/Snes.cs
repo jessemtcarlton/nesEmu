@@ -25,6 +25,8 @@ public sealed partial class Snes : ICpuBus
     [NonState] public SnesCartridge? Cart;
     /// <summary>The cartridge's enhancement chip (null for none); its state is saved with the console's.</summary>
     public SnesCoprocessor? Coprocessor;
+    /// <summary><see cref="Coprocessor"/> when it is the SA-1, which runs beside the CPU (set at power on).</summary>
+    [NonState] SnesSa1? _sa1;
     public readonly Cpu65816 Cpu;
     public readonly SnesPpu Ppu;
     public readonly SnesApu Apu;
@@ -99,6 +101,7 @@ public sealed partial class Snes : ICpuBus
             SnesChip.Cx4 => new SnesCx4(cart),
             SnesChip.Dsp2 => new SnesDsp2(),
             SnesChip.St010 => new SnesSt010(cart),
+            SnesChip.Sa1 => new SnesSa1(this, cart),
             _ => null,
         };
         _sram = cart.Sram;
@@ -131,6 +134,8 @@ public sealed partial class Snes : ICpuBus
         // the 65C816 forces S into page 1 at reset and leaves the low byte as it was; at power on it is taken as $FF (some games
         // never set S, and a low value would put their stack into the direct page they clear)
         Cpu.S = 0x01FF;
+        _sa1 = Coprocessor as SnesSa1;
+        _sa1?.PowerOn();
         Reset();
     }
 
@@ -164,6 +169,7 @@ public sealed partial class Snes : ICpuBus
             StepHook?.Invoke();
             Cpu.Step();
             if (_mdmaPending != 0) RunGpDma();
+            if (_sa1 != null) RunSa1();
             if (_holdArmed) RunExtraTime(); // overclock (Snes.Enhance.cs)
         }
         CatchUpApu();
@@ -184,6 +190,17 @@ public sealed partial class Snes : ICpuBus
     public ushort GetButtons(int port) => (uint)port < 2 ? _pad[port] : (ushort)0;
 
     // ---------------------------------------------------------------- time
+
+    /// <summary>The master clock (the SA-1 runs up to it).</summary>
+    internal long Clock => _clock;
+
+    /// <summary>After each CPU instruction: the SA-1 runs up to the CPU's time, and its IRQ joins the IRQ timer's on the CPU's
+    /// line (both are levels; the CPU samples the line before its next instruction).</summary>
+    void RunSa1()
+    {
+        _sa1!.RunTo(_clock);
+        Cpu.IrqLine = _irqFlag || _sa1.SnesIrq;
+    }
 
     void CatchUpApu()
     {
@@ -375,7 +392,7 @@ public sealed partial class Snes : ICpuBus
             if (a < 0x2000) return _wram[a];
             if (a < 0x2100) return _mdr;
             if (a < 0x2200) return ReadB(a & 0xFF);
-            if (a < 0x4000) return _mdr;
+            if (a < 0x4000) return _sa1 != null ? _sa1.Read((int)addr, _mdr) : _mdr; // the SA-1's ports and I-RAM
             if (a < 0x4400) return ReadIo(a);
             if (a < 0x6000) return Board != null ? Board.ReadLow(addr, _mdr) : _mdr;
         }
@@ -394,7 +411,7 @@ public sealed partial class Snes : ICpuBus
             if (a < 0x2000) { _wram[a] = v; return; }
             if (a < 0x2100) return;
             if (a < 0x2200) { WriteB(a & 0xFF, v); return; }
-            if (a < 0x4000) return;
+            if (a < 0x4000) { _sa1?.Write((int)addr, v); return; }
             if (a < 0x4400) { WriteIo(a, v); return; }
             if (a < 0x6000) { Board?.WriteLow(addr, v); return; }
         }
@@ -536,7 +553,7 @@ public sealed partial class Snes : ICpuBus
             case 0x420A: _vtime = (ushort)((_vtime & 0xFF) | (v & 1) << 8); break;
             case 0x420B: _mdmaPending = v; break;
             case 0x420C: _hdmaen = v; break;
-            case 0x420D: _memsel = v; break;
+            case 0x420D: _memsel = _sa1 != null ? (byte)0 : v; break; // SA-1 boards run the CPU at 2.68 MHz only (Development Manual book II 1-2-3)
             case >= 0x4300 and < 0x4380:
                 if ((a & 0xF) <= 0xB) _dma[a & 0x7F] = v;
                 else if ((a & 0xF) == 0xF) _dma[(a & 0x70) | 0xB] = v;
@@ -546,5 +563,5 @@ public sealed partial class Snes : ICpuBus
 
     internal bool StateIsConsistent() =>
         _h >= 0 && _h < 1400 && _v >= 0 && _v < 314 && _evStage is >= 0 and <= 4 && _wramAddr is >= 0 and < 0x20000
-        && Ppu.StateIsConsistent() && Apu.StateIsConsistent();
+        && Ppu.StateIsConsistent() && Apu.StateIsConsistent() && (_sa1 == null || _sa1.StateIsConsistent());
 }

@@ -6,8 +6,8 @@ namespace SnesCore;
 public enum SnesMapping : byte { LoRom, HiRom, ExHiRom }
 
 /// <summary>Enhancement chips found in cartridges. <see cref="None"/>, <see cref="Dsp"/> (the DSP-1, by BeamRacer's own
-/// high-level replacement of its firmware, <see cref="SnesDsp1"/>) and <see cref="Cx4"/> (<see cref="SnesCx4"/>) run; the rest
-/// are reported.</summary>
+/// high-level replacement of its firmware, <see cref="SnesDsp1"/>), <see cref="Cx4"/> (<see cref="SnesCx4"/>) and
+/// <see cref="Sa1"/> (<see cref="SnesSa1"/>) run; the rest are reported.</summary>
 public enum SnesChip : byte
 {
     None, Dsp, SuperFx, Obc1, Sa1, Sdd1, Srtc, Spc7110, St010, St018, Cx4, SuperGameBoy, Satellaview, SufamiTurbo, Other,
@@ -132,11 +132,12 @@ public sealed class SnesCartridge
             throw new SnesUnsupportedChipException(chip, $"\"{cart.Title}\" needs the {other} math coprocessor, which this Super NES core does not emulate yet");
         if (chip == SnesChip.St010 && !st010)
             throw new SnesUnsupportedChipException(chip, $"\"{cart.Title}\" needs the ST011 coprocessor, which this Super NES core does not emulate");
-        if (chip is not (SnesChip.None or SnesChip.Dsp or SnesChip.Cx4 or SnesChip.St010))
+        if (chip is not (SnesChip.None or SnesChip.Dsp or SnesChip.Cx4 or SnesChip.St010 or SnesChip.Sa1))
             throw new SnesUnsupportedChipException(chip, $"\"{cart.Title}\" needs the {ChipName(chip)}, which this Super NES core does not emulate yet");
         if (chip == SnesChip.Dsp) cart.MapDsp();
         else if (chip == SnesChip.Cx4) cart.MapCx4();
         else if (chip == SnesChip.St010) cart.MapSt010();
+        else if (chip == SnesChip.Sa1) cart.MapSa1();
         return cart;
     }
 
@@ -207,6 +208,19 @@ public sealed class SnesCartridge
         Chip = SnesChip.Cx4;
         SetPages(0x00, 0x3F, 0x6000, 0x8000, PageChip, (_, a) => a - 0x6000);
         SetPages(0x80, 0xBF, 0x6000, 0x8000, PageChip, (_, a) => a - 0x6000);
+    }
+
+    /// <summary>The SA-1 (<see cref="SnesSa1"/>) answers all cartridge space itself, because its Super MMC banks and BW-RAM window
+    /// move at run time (fullsnes "SA-1 Memory Control"): 6000-FFFF of banks 00-3F / 80-BF, banks 40-4F (BW-RAM) and C0-FF
+    /// (ROM) are its pages, with the register number = the 24-bit address. The rest of the cartridge space is open bus.</summary>
+    void MapSa1()
+    {
+        Chip = SnesChip.Sa1;
+        SetPages(0x00, 0xFF, 0x0000, 0x10000, PageNone, (_, _) => 0);
+        SetPages(0x00, 0x3F, 0x6000, 0x10000, PageChip, (b, a) => b << 16 | a);
+        SetPages(0x80, 0xBF, 0x6000, 0x10000, PageChip, (b, a) => b << 16 | a);
+        SetPages(0x40, 0x4F, 0x0000, 0x10000, PageChip, (b, a) => b << 16 | a);
+        SetPages(0xC0, 0xFF, 0x0000, 0x10000, PageChip, (b, a) => b << 16 | a);
     }
 
     /// <summary>For a <see cref="PageChip"/> address: the chip's register number (the page's base, as the chip's mapping sets it,
@@ -372,7 +386,7 @@ public sealed class SnesCartridge
 
     /// <summary>A ROM offset folded into the image: sizes that are not a power of two mirror their last part (a 10 Mbit
     /// image is 8 Mbit + 2 Mbit, the 2 Mbit repeated; fullsnes "ROM Size / Checksum Notes").</summary>
-    int RomOffset(int off)
+    internal int RomOffset(int off)
     {
         off &= _romMask;
         if (off < Rom.Length) return off;

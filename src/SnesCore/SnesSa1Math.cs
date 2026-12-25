@@ -22,6 +22,15 @@ public sealed class SnesSa1Math
     long _mr;
     bool _overflow;
 
+    /// <summary>The reset: MCNT = 0 (fullsnes); the parameters, the sum and the result start at zero here.</summary>
+    public void Reset()
+    {
+        _mode = 0;
+        _a = _b = 0;
+        _sum = _mr = 0;
+        _overflow = false;
+    }
+
     /// <summary>Writes MCNT (2250h). Bit 1 set resets the cumulative sum to zero (fullsnes), and with it the overflow flag.</summary>
     public void WriteControl(byte value)
     {
