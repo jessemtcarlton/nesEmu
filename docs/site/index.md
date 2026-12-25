@@ -26,9 +26,9 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 6 partial, 1 in progress, 2 queued |
 | Core and CPU projects | 19 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 262,141 in 1,398 files |
-| Test commands | 146 `NesTest` commands (`tools/NesTest/Program.cs`) |
-| Games checked by sweeps | 8,391 titles in 27 sets, 7,585 ok (90.4%) |
+| Source lines (non-blank C# and assembly) | 263,783 in 1,398 files |
+| Test commands | 147 `NesTest` commands (`tools/NesTest/Program.cs`) |
+| Games checked by sweeps | 8,363 titles in 27 sets, 7,636 ok (91.3%) |
 
 ## Platforms
 
@@ -44,10 +44,10 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 | [Mega Drive / Genesis / 32X / Sega CD](#mega-drive--genesis--32x--sega-cd) | done | Mega Drive / Genesis (No-Intro): 923 of 932 ok, 6 flagged, 2026-12-20<br>32X (No-Intro): 34 of 34 ok, 2026-12-20<br>Sega CD / Mega-CD: 14 of 62 ok, 48 flagged, 2026-12-23<br>Sega CD / Mega-CD (the user's BIOS files: bios_CD_U/E/J.bin): 51 of 62 ok, 11 flagged, 2026-12-23 | md: 14 match, 6 close of 20; 32x: 0 match, 9 close of 20; segacd: 0 match, 0 close of 6 | None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional | 12,280 | 14 | [core](cores/md.md), [compat](compat/md.md) |
 | [Virtual Boy](#virtual-boy) | done | Virtual Boy (branch nintendo-odd, not merged): 22 of 22 ok, 2026-12-20 | 4 match, 16 close of 20 | - | - | 0 | [compat](compat/vb.md) |
 | [Pokémon Mini](#pokémon-mini) | done | not yet swept | 0 match, 9 close of 16 | - | - | 0 | [compat](compat/pokemini.md) |
-| [Game & Watch](#game--watch) | partial | not yet swept | - | - | 2,196 | 3 | [core](cores/gameandwatch.md), [compat](compat/gameandwatch.md) |
+| [Game & Watch](#game--watch) | partial | not yet swept | - | - | 2,210 | 3 | [core](cores/gameandwatch.md), [compat](compat/gameandwatch.md) |
 | [PC Engine / TurboGrafx-16](#pc-engine--turbografx-16) | partial | PC Engine / TurboGrafx-16: 290 of 297 ok, 6 flagged, 2026-12-21<br>SuperGrafx: 5 of 5 ok, 2026-12-21 | pce: 16 match, 1 close of 20; sgx: 3 match, 2 close of 5 | None for HuCards | 2,537 | 4 | [core](cores/pce.md), [compat](compat/pce.md) |
-| [Commodore 64](#commodore-64) | partial | Commodore 64 (cartridges): 172 of 327 ok, 114 flagged, 2026-12-21<br>Commodore 64 (Tapes): 124 of 154 ok, 4 flagged (sample 154 of 1684 (every 11th, firmware zips left out)), 2026-12-21<br>Commodore 64 (PP, Preservation Project .nib disks): 79 of 152 ok, 56 flagged (sample 152 of 1665 (every 11th, firmware zips left out)), 2026-12-21 | 0 match, 5 close of 20 | Built-in, original optional | 9,759 | 10 | [core](cores/c64.md), [compat](compat/c64.md) |
-| [Commodore VIC-20](#commodore-vic-20) | partial | Commodore VIC-20: 190 of 292 ok, 84 flagged, 2026-12-21 | 0 match, 0 close of 20 | Built-in, original optional | 9,759 | 9 | [core](cores/vic20.md), [compat](compat/vic20.md) |
+| [Commodore 64](#commodore-64) | partial | Commodore 64 (cartridges): 204 of 304 ok, 66 flagged, 2026-12-24<br>Commodore 64 (Tapes): 124 of 154 ok, 4 flagged (sample 154 of 1684 (every 11th, firmware zips left out)), 2026-12-21<br>Commodore 64 (PP, Preservation Project .nib disks): 79 of 152 ok, 56 flagged (sample 152 of 1665 (every 11th, firmware zips left out)), 2026-12-21 | 0 match, 5 close of 20 | Built-in, original optional | 10,036 | 15 | [core](cores/c64.md), [compat](compat/c64.md) |
+| [Commodore VIC-20](#commodore-vic-20) | partial | Commodore VIC-20: 209 of 287 ok, 58 flagged, 2026-12-24 | 0 match, 0 close of 20 | Built-in, original optional | 10,036 | 13 | [core](cores/vic20.md), [compat](compat/vic20.md) |
 | [MSX / MSX2](#msx--msx2) | partial | MSX: 445 of 545 ok, 100 flagged, 2026-12-22<br>MSX2: 122 of 149 ok, 27 flagged, 2026-12-22 | msx: 0 match, 4 close of 20; msx2: 0 match, 5 close of 20 | Built-in, original optional | 8,799 | 4 | [core](cores/msx.md), [compat](compat/msx.md) |
 | [Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx](#atari-2600--5200--7800--8-bit-computers--lynx) | in progress | Atari 2600: 470 of 482 ok, 8 flagged, 2026-12-21<br>Atari 5200: 67 of 71 ok, 3 flagged, 2026-12-22<br>Atari 7800: 55 of 59 ok, 3 flagged, 2026-12-21<br>Atari Lynx: 73 of 74 ok, 1 flagged, 2026-12-21<br>Atari 400/800/XL/XE: 3 of 5 ok, 2026-12-22 | a2600: 0 match, 6 close of 20; a5200: 0 match, 5 close of 20; a7800: 0 match, 2 close of 20; lynx: 0 match, 9 close of 20 | None for the 2600; built-in firmware for the 5200, 7800, the Lynx and the 400/800/XL/XE (OS only, no BASIC), originals optional | 9,156 | 14 | [core](cores/atari8.md), [compat](compat/atari8.md) |
 | [FM Towns](#fm-towns) | partial | not yet swept | - | Original only (for now) | 7,320 | 5 | [core](cores/fmtowns.md), [compat](compat/fmtowns.md) |
@@ -384,7 +384,7 @@ As stated in the repository (the source column says where); `docsite` does not r
 | Mega Drive / Genesis / 32X / Sega CD | CD images: cue / bin / iso / chd, gaps, subchannel Q, identity | `NesTest mediatest` | all passed (the CD layer's checks in MediaTest.Cd.cs, the CHD reader's in MediaTest.Chd.cs) | tools/NesTest/MediaTest.Cd.cs, tools/NesTest/MediaTest.Chd.cs |
 | Mega Drive / Genesis / 32X / Sega CD | CHD files: every hunk's CRC-16, the data and overall SHA-1 | `NesTest chdverify <dir>` | 18 / 18 discs of the user's collection (14 Sega CD, 4 FM Towns), 35 MB/s | docs/cleanroom/CHD.md |
 | Mega Drive / Genesis / 32X / Sega CD | Regression baselines | `NesTest baseline check tools/NesTest/baselines/md-set.json (32x-set.json, segacd-set.json)` | 933 + 34 + 11 entries | tools/NesTest/baselines |
-| Game & Watch | Artwork: bzip2, .rle, .mgw (and hostile ones), size caps, maps, compositing, the core's redraw skip, fallback, on synthetic data | `NesTest gwarttest` | 99 / 99 | gwarttest run on branch gw-core-play |
+| Game & Watch | Artwork: bzip2, .rle, .mgw (and hostile ones), size caps, maps, compositing, the core's redraw skip, fallback, on synthetic data | `NesTest gwarttest` | 104 / 104 | gwarttest run on branch gw-core-play |
 | Game & Watch | Program ROM sweep (No-Intro Game & Watch set, 12 dumps) | `NesTest gwtest --part games --roms <dir>` | 12 / 12 run and draw | gwtest run on branch gw-core-play |
 | Game & Watch | Playing each dump: Time, then Game A starts it (sound, a changing picture); Left and Right each change the picture | `NesTest gwtest --part games --roms <dir>` | 12 / 12 start and move | gwtest run on branch gw-core-play |
 | Game & Watch | Instruction checks on fake ROMs (both chips, LB words, decoder halves, button tables) | `NesTest gwtest --part cpu` | 69 / 69 | gwtest run on branch gw-core-play |
@@ -392,17 +392,17 @@ As stated in the repository (the source column says where); `docsite` does not r
 | PC Engine / TurboGrafx-16 | HuC6280 instructions, cartridge layouts, pads, states, test card | `NesTest pcetest --part ops / --part units` | 0 failed | tools/NesTest/PceTest.cs |
 | PC Engine / TurboGrafx-16 | Core checks: state round trip, determinism, rewind, run-ahead, 5-player netplay and movies, damaged states | `NesTest coretest` | all passed | tools/NesTest/CoreTest.Pce.cs |
 | PC Engine / TurboGrafx-16 | Regression baselines | `NesTest baseline check tools/NesTest/baselines/pce-set.json (sgx-set.json)` | 297 + 5 entries | tools/NesTest/baselines |
-| Commodore 64 | Commodore machines: boot, BASIC, keyboard, loading, autostart, states, original ROMs | `NesTest cbmtest --roms <dir>` | all passed | cbmtest run on branch commodore after the merge of main |
+| Commodore 64 | Commodore machines: boot, BASIC, keyboard, loading, autostart, states, original ROMs | `NesTest cbmtest --roms <dir>` | all passed | cbmtest run on branch cbm-compat2-r3 (built-in, and with --roms; 166 and 252 checks) |
 | Commodore 64 | Core contract: state, rewind, run-ahead, movies | `NesTest coretest` | all passed | coretest run on branch commodore |
 | Commodore 64 | VIC-II alone | `NesTest viciitest` | all passed | tools/NesTest/VicIITest.cs |
 | Commodore 64 | SID alone | `NesTest sidtest` | all passed | tools/NesTest/SidTest.cs |
 | Commodore 64 | Disks, GCR and the 1541 | `NesTest cbmdisktest` | all passed | tools/NesTest/CbmDiskTest.cs |
-| Commodore 64 | Regression baselines | `NesTest baseline check tools/NesTest/baselines/c64-set.json (c64-tapes.json) --roms <dir>` | 327 + 154 entries | tools/NesTest/baselines |
-| Commodore VIC-20 | Commodore machines: boot, BASIC, keyboard, loading, autostart, states, original ROMs | `NesTest cbmtest --roms <dir>` | all passed | cbmtest run on branch commodore after the merge of main |
+| Commodore 64 | Regression baselines | `NesTest baseline check tools/NesTest/baselines/c64-set.json (c64-tapes.json) --roms <dir>` | c64-set 327 same, c64-tapes 154 same, 0 changed | tools/NesTest/baselines |
+| Commodore VIC-20 | Commodore machines: boot, BASIC, keyboard, loading, autostart, states, original ROMs | `NesTest cbmtest --roms <dir>` | all passed | cbmtest run on branch cbm-compat2-r3 (built-in, and with --roms; 166 and 252 checks) |
 | Commodore VIC-20 | Core contract: state, rewind, run-ahead, movies | `NesTest coretest` | all passed | coretest run on branch commodore |
 | Commodore VIC-20 | Disks, GCR and the 1541 | `NesTest cbmdisktest` | all passed | tools/NesTest/CbmDiskTest.cs |
 | Commodore VIC-20 | VIC 6560 / 6561 alone | `NesTest vic6560test` | all passed | tools/NesTest/Vic6560Test.cs |
-| Commodore VIC-20 | Regression baselines | `NesTest baseline check tools/NesTest/baselines/vic20-set.json --roms <dir>` | 292 entries | tools/NesTest/baselines |
+| Commodore VIC-20 | Regression baselines | `NesTest baseline check tools/NesTest/baselines/vic20-set.json --roms <dir>` | 292 same, 0 changed | tools/NesTest/baselines |
 | MSX / MSX2 | MSX machine, BIOS, PSG, mappers, V9938 ports / interrupts / commands / sprites, tape | `NesTest msxtest` | all passed | tools/NesTest/MsxTest.cs, MsxTest.Chips.cs |
 | MSX / MSX2 | Core contract: determinism, rewind, run-ahead, netplay, movies, RAM search, achievements map | `NesTest coretest` | all passed | tools/NesTest/CoreTest.Msx.cs |
 | MSX / MSX2 | Regression baselines | `NesTest baseline check tools/NesTest/baselines/msx-set.json (msx2-set.json) --roms <dir>` | 545 + 149 entries | tools/NesTest/baselines |
@@ -432,18 +432,18 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/BeamRacer.Host` | 61 | 7,187 |
 | `src/BeamRacer.Libretro` | 23 | 1,464 |
 | `src/BeamRacer.Sdk` | 42 | 788 |
-| `src/CommodoreCore` | 45 | 8,996 |
+| `src/CommodoreCore` | 45 | 9,273 |
 | `src/FmTownsCore` | 16 | 3,419 |
 | `src/GbCore` | 38 | 4,980 |
 | `src/GbaCore` | 22 | 4,833 |
-| `src/GwCore` | 12 | 1,296 |
+| `src/GwCore` | 12 | 1,294 |
 | `src/M68kCore` | 7 | 1,679 |
 | `src/MdCore` | 34 | 7,323 |
 | `src/Mos6502Core` | 6 | 763 |
 | `src/MsxCore` | 31 | 5,694 |
 | `src/MusicCore` | 10 | 2,170 |
 | `src/NesAndroid` | 121 | 21,411 |
-| `src/NesCore` | 333 | 57,150 |
+| `src/NesCore` | 333 | 57,166 |
 | `src/NesEmu` | 132 | 26,284 |
 | `src/PceCore` | 17 | 2,537 |
 | `src/PmCore` | 23 | 2,501 |
@@ -457,8 +457,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `tools/Feasibility` | 3 | 470 |
 | `tools/FeasibilityAndroid` | 1 | 61 |
 | `tools/FeasibilityKernels` | 30 | 5,005 |
-| `tools/NesTest` | 227 | 67,796 |
-| total | 1,398 | 262,141 |
+| `tools/NesTest` | 227 | 69,147 |
+| total | 1,398 | 263,783 |
 
 ## Compatibility statuses
 
