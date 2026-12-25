@@ -149,9 +149,9 @@
     },
     {
       "title": "BASIC 4.0 (World) (Program)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "3581 BYTES FREE"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC)"
     },
     {
       "title": "BASIC V5 (World) (Program)",
@@ -531,9 +531,9 @@
     },
     {
       "title": "Hires Toolkit (World) (SYS 45056) (Program)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "SYS45056"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC)"
     },
     {
       "title": "Home Babysitter (World)",
@@ -1440,9 +1440,9 @@
     },
     {
       "title": "VicTool (World) (SYS 45056) (Program)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "SYS45056"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC)"
     },
     {
       "title": "Video Vermin (World)",
