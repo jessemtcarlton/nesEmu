@@ -28,6 +28,7 @@ public sealed unsafe partial class EmulatorHost
         lock (EmuLock)
         {
             if (!_core.IsLoaded || GameImage is not { } image) return null;
+            if (SnesActive && Snes.Msu != null) throw new NetplayException(Snes.MsuMedia!.NetplayRefusal); // EmulatorHost.SnesMsu.cs
             var last = _lastRom;
             return NetplayHostGame.Create(_core.System, _core.ContentCrc, image, last?.Data, last?.Name ?? RomName ?? "game.nes", last?.Patch, last?.PatchName);
         }
@@ -39,6 +40,7 @@ public sealed unsafe partial class EmulatorHost
     public IConsoleCore LoadNetplayGame(NetplayGameLoad load, string? identityName, string? romUri, string? keptPatchName, string? keptPatchUri)
     {
         ArgumentNullException.ThrowIfNull(load);
+        MsuMedia = null; // a netplay game runs without its MSU-1 files (EmulatorHost.SnesMsu.cs)
         var o = load.Offer;
         GbModel? model = RomFiles.IsGameBoy(o.System) ? o.System == ConsoleSystem.GameBoyColor ? GbModel.Cgb : GbModel.Dmg : null;
         if (load.Ephemeral)

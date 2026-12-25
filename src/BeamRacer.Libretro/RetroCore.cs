@@ -240,6 +240,9 @@ public sealed unsafe class RetroCore : IDisposable
 #if LR_MD
         if (_core is MdCore.Md md) md.CloseDiscs(); // a Sega CD game's track files
 #endif
+#if LR_SNES
+        if (_core is SnesCore.Snes snes) snes.CloseMsu(); // a Super NES game's MSU-1 files (closed on unload, as the Sega CD tracks are)
+#endif
         (_core as IDisposable)?.Dispose();
     }
 

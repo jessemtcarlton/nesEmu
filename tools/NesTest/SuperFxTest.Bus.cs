@@ -215,6 +215,40 @@ static partial class SuperFxTest
             c.Load(Cart(rows, scmr: 0x19));
             c.LoadStateRaw(ms.ToArray());
             check("the raw state (rewind, run-ahead, netplay) round-trips the chip", Same(a.SuperFx, c.SuperFx!), "");
+
+            // the MSU-1 chip beside the Super FX game: its section follows the GSU state. A state saved with the chip loads with it and
+            // the two consoles finish the program alike; a state saved without the chip loads into a game with the files at the chip's
+            // power-on state (no section in the state)
+            var files = () => new SnesMsuMedia("gsu", f => f == "gsu.msu" ? new MemoryStream(new byte[16]) : null);
+            var withChip = new Snes { MsuMedia = files() };
+            withChip.Apu.DiscardOutput = true;
+            withChip.Load(Cart(rows, scmr: 0x19));
+            for (int f = 0; f < 2; f++) withChip.RunFrame();
+            withChip.Msu!.Write(4, 1); withChip.Msu.Write(5, 0);
+            withChip.Msu.Write(7, 0x01);
+            byte[] msuState = withChip.SaveState();
+            var back = new Snes { MsuMedia = files() };
+            back.Apu.DiscardOutput = true;
+            back.Load(Cart(rows, scmr: 0x19));
+            back.LoadState(msuState);
+            check("a Super FX state saved with the MSU-1 files loads with the chip (the chip's track select and play come back)",
+                back.Msu != null && back.Msu.SelectedTrack == withChip.Msu.SelectedTrack && back.Msu.PlayBit == withChip.Msu.PlayBit && Same(withChip.SuperFx!, back.SuperFx!),
+                $"chip {back.Msu != null}");
+            for (int f = 0; f < 10; f++) { withChip.RunFrame(); back.RunFrame(); }
+            check("the Super FX state with the chip: both consoles then have the same state", withChip.StateHash() == back.StateHash(),
+                $"hash {withChip.StateHash():X8} {back.StateHash():X8}");
+
+            var bare = RunCart(rows, frames: 1, scmr: 0x19);
+            byte[] bareState = bare.SaveState();
+            var into = new Snes { MsuMedia = files() };
+            into.Apu.DiscardOutput = true;
+            into.Load(Cart(rows, scmr: 0x19));
+            string? bareErr = null;
+            try { into.LoadState(bareState); }
+            catch (Exception e) { bareErr = e.GetType().Name + ": " + e.Message; }
+            check("a Super FX state saved without the files loads into a game with them (the chip at power-on, the GSU as saved)",
+                bareErr == null && into.Msu != null && !into.Msu.PlayBit && into.Msu.SelectedTrack == 0 && Same(bare.SuperFx!, into.SuperFx!),
+                bareErr ?? "loaded");
         }
 
         // ---- a state with Super FX fields out of range is refused, and the console keeps its own ----

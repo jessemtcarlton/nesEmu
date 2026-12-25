@@ -90,10 +90,12 @@ public sealed partial class Snes : ICpuBus
     {
         ArgumentNullException.ThrowIfNull(rom);
         _superFx = null;
-        if (LoadAddOn(rom)) return;
+        if (LoadAddOn(rom)) { ClearMsu(); return; }
         var cart = SnesCartridge.Parse(rom);
+        var chip = OpenMsuChip(); // before the cartridge changes: a failed open leaves the previous game as it was
         Board = null;
         Cart = cart;
+        AttachMsu(chip);
         Coprocessor = cart.Chip switch
         {
             SnesChip.Dsp => new SnesDsp1(),
@@ -146,6 +148,7 @@ public sealed partial class Snes : ICpuBus
         _nmiFlag = _irqFlag = false; InVblank = false; _wramAddr = 0;
         _joyLatch = false; Array.Clear(_joy); Array.Clear(_shift); _autoJoyStart = _autoJoyEnd = 0; _frameDone = false;
         _mdmaPending = 0;
+        Msu?.Reset();
         Array.Clear(_dma); Array.Fill(_dma, (byte)0xFF);
         Array.Clear(_hdmaDo); Array.Clear(_hdmaDone);
         Ppu.Reset();
@@ -381,7 +384,7 @@ public sealed partial class Snes : ICpuBus
         if ((bank & 0x40) == 0)
         {
             if (a < 0x2000) return _wram[a];
-            if (a < 0x2100) return _mdr;
+            if (a < 0x2100) return a < 0x2000 + SnesMsu1.RegisterCount && Msu != null ? Msu.Read(a - 0x2000) : _mdr;
             if (a < 0x2200) return ReadB(a & 0xFF);
             if (a < 0x3000) return _mdr;
             if (a < 0x4000) return Coprocessor != null && Cart!.KindAt(addr) == SnesCartridge.PageChip ? Coprocessor.Read(Cart.ChipRegisterAt(addr), _mdr) : _mdr; // the Super FX's window
@@ -401,7 +404,11 @@ public sealed partial class Snes : ICpuBus
         if ((bank & 0x40) == 0)
         {
             if (a < 0x2000) { _wram[a] = v; return; }
-            if (a < 0x2100) return;
+            if (a < 0x2100)
+            {
+                if (a < 0x2000 + SnesMsu1.RegisterCount) Msu?.Write(a - 0x2000, v);
+                return;
+            }
             if (a < 0x2200) { WriteB(a & 0xFF, v); return; }
             if (a < 0x4000)
             {
@@ -562,5 +569,6 @@ public sealed partial class Snes : ICpuBus
 
     internal bool StateIsConsistent() =>
         _h >= 0 && _h < 1400 && _v >= 0 && _v < 314 && _evStage is >= 0 and <= 4 && _wramAddr is >= 0 and < 0x20000
-        && Ppu.StateIsConsistent() && Apu.StateIsConsistent() && (_superFx == null || _superFx.StateIsConsistent(_clock));
+        && Ppu.StateIsConsistent() && Apu.StateIsConsistent() && (_superFx == null || _superFx.StateIsConsistent(_clock))
+        && (Msu?.StateIsConsistent() ?? true);
 }

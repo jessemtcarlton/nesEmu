@@ -108,6 +108,9 @@ Local speed, fast-forward, slow motion and rewind are off during netplay.
 - A different protocol version: "Protocol version mismatch (host X, you Y)". Both players need the same netplay protocol
   (this version uses protocol 29).
 - A plugin platform the joiner does not have, or one without netplay support.
+- A Super NES game with MSU-1 files beside it, on the host's side: "This Super NES game plays MSU-1 files beside it (...). Netplay
+  can't check that both players have the same files, so this game can't be hosted." A joiner plays such a game without its
+  files (see Opening games).
 - During netplay: save states, movies, the TAS editor, the debugger and code/data logger, frame advance, rewind, local
   speed changes ("Not available during netplay").
 - Other messages: "The host turned you away", "The host ended the game", "... is not responding".

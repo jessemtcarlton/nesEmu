@@ -105,6 +105,8 @@ game runs, and a libretro core cannot tell when the frontend is in RetroAchievem
 - The Game Boy's real-time clock is not exposed as `RETRO_MEMORY_RTC`.
 - Options apply when a game is loaded, not while it runs.
 - Commodore and MSX disks and tapes run from the file given; a second disk of a set (disk control) is not offered.
+- Super NES MSU-1 files (`Game.msu`, `Game-n.pcm`) beside the game are read as in the desktop app. A frontend's own netplay can't
+  refuse a game with those files, so both players must have the same files (the desktop and Android apps refuse such a host).
 - Sega CD discs are opened from their file (a .cue or .ccd with its track files, an .iso or a .chd): the core asks the frontend
   for the path (`cue\|ccd\|iso\|chd` need the full path). A CHD that needs a parent CHD is not read.
 - The Sega CD core in a libretro frontend has no RAM cartridge option yet.

@@ -219,10 +219,13 @@ public sealed unsafe partial class EmulatorHost
                 var pal = SnesRegionSetting;
                 var (bios, slotB, slotBSave) = SnesAddOnFor(image, ephemeralName == null); // Sufami Turbo / Satellaview (EmulatorHost.SnesAddOn.cs)
                 core = Snes;
+                var msu = MsuMedia; // the activity's files for this game (null for a netplay game: EmulatorHost.SnesMsu.cs)
                 load = () =>
                 {
                     Snes.RegionOverride = pal; Snes.AddOnBios = bios; Snes.SufamiSlotB = slotB;
+                    Snes.MsuMedia = msu;
                     Snes.Load(image);
+                    if (msu?.Refusal is { } refusal) Notice?.Invoke(refusal); // an MSU-1 file too big to read (SnesCore/SnesMsuMedia.cs)
                     _slotBSave = slotB == null ? null : slotBSave;
                 };
                 break;
@@ -436,6 +439,7 @@ public sealed unsafe partial class EmulatorHost
         AttachKeyboard();
         _gameImage = null; _lastSaved = null;
         Md.CloseDiscs(); // a Sega CD game's files
+        Snes.CloseMsu(); // a Super NES game's MSU-1 files (SnesCore/SnesMsuMedia.cs)
         _hdValid = false;
         ApplyDisplay(UserDisplay);
     }
