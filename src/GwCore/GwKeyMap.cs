@@ -3,9 +3,11 @@ namespace GwCore;
 /// <summary>
 /// Which input line of the chip each <see cref="GwInputLayout"/> button closes. A line is a key-matrix position (strobe * 4 + K
 /// line, see <see cref="GwCpu.KeyMatrix"/>), <see cref="LineBa"/> or <see cref="LineBeta"/>. No public document says how a
-/// unit's buttons are wired, so the positions were found by pressing each one on the running game program and watching what it
-/// did (GWCORE.md): the line that starts a game with sound became "Game A" / "Game B", the one that switches the display to
-/// the clock "Time". The movement buttons' direction names are a guess (the first four lines of the other strobe).
+/// unit's buttons are wired (the SM-5A data sheet's LCD game example puts Left on R3 / K1, Right on R3 / K4 and the game and
+/// clock keys on R4), so every table here was found by pressing each line on the running game program and watching what it
+/// did (inferred by trying, GWCORE.md): the line that switches the display to the clock is "Time"; of the two that start a game
+/// with sound, the one whose game steps faster at the start is "Game B", the other "Game A"; the lines whose presses move a
+/// figure that stays moved are the movement keys. Which of a pair is left and which right is a guess (no segment map yet).
 /// </summary>
 public static class GwKeyMap
 {
@@ -17,24 +19,27 @@ public static class GwKeyMap
     public const byte None = 0xFF;
 
     // button order: Left, Right, Up, Down, Game A, Game B, Time, Alarm, Action
-    static readonly byte[] Sm510Default = [0x00, 0x01, 0x02, 0x03, 0x05, 0x06, 0x04, 0x07, LineBa];   // S1 movement, S2 controls
-    static readonly byte[] Sm510ControlsOnS3 = [0x00, 0x01, 0x02, 0x03, 0x09, 0x0A, 0x08, 0x0B, LineBa];
-    static readonly byte[] Sm5aDefault = [0x00, 0x01, 0x02, 0x03, 0x05, 0x06, 0x04, 0x07, LineBeta];  // R3 movement, R4 controls
-    static readonly byte[] Sm5aOctopus = [0x00, 0x01, 0x02, 0x03, 0x07, 0x06, 0x04, 0x05, LineBeta];
+    // SM510: movement on S1 K1-K4, Time / Game B / Game A / Alarm on S2 K1-K4 (Lifeboat, Squish, Tropical Fish, Turtle Bridge)
+    static readonly byte[] Sm510Default = [0x00, 0x01, 0x02, 0x03, 0x06, 0x05, 0x04, 0x07, LineBa];
+    // Donkey Kong, Green House: movement on S2, controls on S3; Donkey Kong's jump on S1 K4
+    static readonly byte[] Sm510ControlsOnS3 = [0x04, 0x05, 0x06, 0x07, 0x0A, 0x09, 0x08, 0x0B, 0x03];
+    static readonly byte[] Sm510OilPanic = [0x00, 0x03, 0x01, 0x02, 0x06, 0x05, 0x04, 0x07, LineBa];       // moves on S1 K1 / K4
+    static readonly byte[] Sm510RainShower = [0x02, 0x03, 0x00, 0x01, 0x06, 0x05, 0x04, 0x07, LineBa];     // moves on S1 K3 / K4
+    // SM-5A: movement on R3, Time / Game B / Game A / Alarm on R4 K1-K4 (Mickey Mouse ~ Egg: four positions on K1-K4)
+    static readonly byte[] Sm5aDefault = [0x00, 0x03, 0x01, 0x02, 0x06, 0x05, 0x04, 0x07, LineBeta];
+    static readonly byte[] Sm5aChef = [0x02, 0x03, 0x00, 0x01, 0x06, 0x05, 0x04, 0x07, None];                // moves on R3 K3 / K4
+    static readonly byte[] Sm5aBetaLeft = [LineBeta, 0x03, 0x01, 0x02, 0x06, 0x05, 0x04, 0x07, None];       // beta and R3 K4
 
     /// <summary>The lines of the 9 buttons for the game with ROM CRC <paramref name="crc"/> on <paramref name="chip"/>.</summary>
     public static ReadOnlySpan<byte> For(GwChip chip, uint crc) => crc switch
     {
-        0x5180CBF8 or 0x4DF12B4D => Sm510ControlsOnS3,   // Donkey Kong (multi screen), Green House: controls strobed by S3
-        0xBD27781D => Sm5aOctopus,                       // Octopus: the game starts from K4
+        0x5180CBF8 or 0x4DF12B4D => Sm510ControlsOnS3,   // Donkey Kong (multi screen), Green House
+        0x31C288C9 => Sm510OilPanic,                     // Oil Panic
+        0x51A2C5C4 => Sm510RainShower,                   // Rain Shower
+        0x2806AB39 => Sm5aChef,                          // Chef
+        0xBD27781D or 0x392B545E => Sm5aBetaLeft,        // Octopus, Parachute
         _ => chip == GwChip.Sm510 ? Sm510Default : Sm5aDefault,
     };
-
-    /// <summary>The K lines that must read 1 at the first key read after ACL for the game with ROM CRC <paramref name="crc"/>.
-    /// Parachute's program reads K once right after ACL and, if no line is 1, stays in a loop that lights every segment and never
-    /// reads the keys again; with any line at 1 it goes on to the clock and the games. Why the unit's K lines read 1 at that
-    /// moment is not documented (a key held through ACL has the same effect), so the core sets K1 for that one read.</summary>
-    public static int AclKeys(uint crc) => crc == 0x392B545E ? 1 : 0;
 
     /// <summary>Sets the chip's inputs from the button mask <paramref name="buttons"/> (<see cref="GwInputLayout"/> bits).</summary>
     public static void Apply(GwCpu cpu, ReadOnlySpan<byte> lines, uint buttons)

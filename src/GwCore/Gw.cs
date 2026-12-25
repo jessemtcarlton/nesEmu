@@ -75,7 +75,6 @@ public sealed partial class Gw
     public void PowerOn()
     {
         Cpu.PowerOn();
-        Cpu.AclKeys = GwKeyMap.AclKeys(_romCrc);
         FrameCount = 0;
         _overrun = 0;
         Array.Clear(_segmentLevel);
@@ -85,7 +84,6 @@ public sealed partial class Gw
     public void Reset()
     {
         Cpu.Reset();
-        Cpu.AclKeys = GwKeyMap.AclKeys(_romCrc);
         _overrun = 0;
     }
 
