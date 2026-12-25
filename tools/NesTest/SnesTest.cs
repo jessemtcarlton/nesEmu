@@ -51,7 +51,7 @@ static partial class SnesTest
         if (part is null or "joypad") failed += RunJoypadTiming();
         if (part == "games" || (part == null && roms != null))
         {
-            if (roms == null) Console.WriteLine("  --part games needs --roms <Super NES folder>");
+            if (roms == null) { Console.WriteLine("  FAIL --part games needs --roms <Super NES folder>"); failed++; }
             else failed += RunGameChecks(roms);
         }
         Console.WriteLine($"snestest: {failed} failed, {sw.Elapsed.TotalSeconds:F0} s");
