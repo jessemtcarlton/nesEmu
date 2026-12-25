@@ -53,7 +53,7 @@ static partial class Program
             Check(tip.EndsWith(" Changing it restarts a running game.", StringComparison.Ordinal) && tip.Length <= 90, $"a Commodore description ends with the restart sentence and is at most 90 characters: \"{tip}\"");
         // Play from start's label: its reason with no movie, the hardcore suffix in hardcore mode, nothing else
         Check(MainForm.PlayFromStartSuffix(false, false) == " - no movie recorded yet", "Play from start says why it is off with no movie");
-        Check(MainForm.PlayFromStartSuffix(true, false) == "", "Play from start says nothing with a movie and hardcore mode off");
+        Check(MainForm.PlayFromStartSuffix(true, false).Length == 0, "Play from start says nothing with a movie and hardcore mode off");
         Check(MainForm.PlayFromStartSuffix(false, true) == NesCore.Achievements.HardcoreRules.MenuSuffix, "Play from start says the hardcore reason in hardcore mode");
         // holding rewind in hardcore mode says so once per hold, not on each frame
         bool said = false;
