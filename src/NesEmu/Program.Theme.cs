@@ -107,6 +107,40 @@ static partial class Program
     }
 
     /// <summary>
+    /// The shown window's layout (selftest): every visible control lies inside the window's client area, and a netplay intro
+    /// leaves less than about one line of blank under its text. Counted as theme problems; nothing is changed.
+    /// </summary>
+    static void BoundsAudit(Form f, string name)
+    {
+        int bad = 0;
+        void Walk(Control c)
+        {
+            foreach (Control k in c.Controls)
+            {
+                if (!k.Visible || k.Width == 0 || k.Height == 0) continue;
+                var r = f.RectangleToClient(k.RectangleToScreen(new Rectangle(Point.Empty, k.Size)));
+                if (!f.ClientRectangle.Contains(r))
+                {
+                    bad++;
+                    Console.Error.WriteLine($"selftest: ui screens: FAIL {name}: {k.GetType().Name} \"{k.Text}\" lies outside the window ({r} in {f.ClientSize})");
+                }
+                Walk(k);
+            }
+        }
+        Walk(f);
+        if (f.Controls.Find("netplayIntro", true).FirstOrDefault() is Label info)
+        {
+            int gap = info.Height - info.GetPreferredSize(new Size(info.Width, 0)).Height;
+            if (gap >= info.Font.Height)
+            {
+                bad++;
+                Console.Error.WriteLine($"selftest: ui screens: FAIL {name}: {gap} px of blank under the intro text (more than a line)");
+            }
+        }
+        _auditFails += bad;
+    }
+
+    /// <summary>
     /// The windows the other passes don't open, shot and audited (Theme.Audit): netplay host / join and statistics, the
     /// licences (about), NTSC palette adjust, cheat list paste, a prompt, VR settings, tilt controls and the RetroAchievements
     /// login. Modal dialogs are captured and closed by Theme.ShownHook as soon as they show (nothing is applied).
@@ -120,7 +154,7 @@ static partial class Program
             if (pending == null) return;
             var name = pending;
             pending = null;
-            f.BeginInvoke(() => { Pump(100); shot(f, name); shots++; f.Close(); });
+            f.BeginInvoke(() => { Pump(100); BoundsAudit(f, name); shot(f, name); shots++; f.Close(); });
         };
         void Modal(string name, Action open)
         {

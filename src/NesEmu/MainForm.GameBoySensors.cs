@@ -165,7 +165,8 @@ public sealed partial class MainForm
     }
 
     /// <summary>The text of a binding button waiting for its key (the selftest measures it against the button's column).</summary>
-    internal const string TiltWaitText = "Press a key or mouse button…"; // Esc cancels and Delete clears: the tip says so
+    internal const string TiltWaitText = "Press a key or mouse button…";
+    internal const string TiltKeyWaitText = "Press a key…"; // rows 0-3 take keys only // Esc cancels and Delete clears: the tip says so
     /// <summary>The dialog's width and the label column; the binding buttons get what is left (TiltBindColumn).</summary>
     internal const int TiltDialogWidth = 500, TiltLabelColumn = 190, TiltGridPadding = 12;
     internal static int TiltBindColumn => TiltDialogWidth - 2 * TiltGridPadding - TiltLabelColumn;
@@ -197,7 +198,7 @@ public sealed partial class MainForm
             grid.Controls.Add(new Label { Text = keys[i].Item1, AutoSize = true, Anchor = AnchorStyles.Left });
             var b = new Button { Anchor = AnchorStyles.Left | AnchorStyles.Right };
             ShowBind(b, picked[i]);
-            b.Click += (_, _) => { b.Text = TiltWaitText; b.Tag = "wait"; };
+            b.Click += (_, _) => { b.Text = row == 4 ? TiltWaitText : TiltKeyWaitText; b.Tag = "wait"; };
             b.KeyDown += (_, e) =>
             {
                 if (b.Tag is not "wait") return;
@@ -238,7 +239,7 @@ public sealed partial class MainForm
         var binds = grid.Controls.OfType<Button>().ToArray();
         for (int i = 0; i < binds.Length; i++)
             tips.SetToolTip(binds[i], i == 4 ? "The mouse tilts only while this button is held, not the left button. Esc cancels, Delete clears."
-                : "Click, then press a key or button. Esc cancels, Delete clears.");
+                : "Click, then press a key. Esc cancels, Delete clears.");
         tips.SetToolTip(stick, "The stick that tilts the cartridge; None: keys and the mouse only.");
         tips.SetToolTip(maxG, "How strong a full key press or stick push tilts (0.1-2.0 g).");
         tips.SetToolTip(px, "How far the mouse moves for a full tilt (20-2000 px).");

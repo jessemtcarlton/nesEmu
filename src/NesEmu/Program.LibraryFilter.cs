@@ -139,6 +139,7 @@ static partial class Program
             // every description is one sentence of at most 90 characters, no line breaks; a path (Recent ROMs, patches) is data
             int described = 0;
             ToolStripMenuItem? tipped = null;
+            MenuHints.TestDriving = true; // a real pointer over an open menu would show a description: the hints are driven below
             foreach (var top in menu.Items.OfType<ToolStripMenuItem>())
             {
                 top.ShowDropDown(); Pump(20);
@@ -159,6 +160,8 @@ static partial class Program
             {
                 var top = (ToolStripMenuItem)tipped.OwnerItem!;
                 top.ShowDropDown(); Pump(20);
+                MenuHints.TestHover(tipped, leave: false); // a pointer already over the item, as a real one would be
+                MenuHints.TestHover(tipped, leave: true); // so no hint of that hover is on the line when it is read
                 var shownBefore = form.StatusFieldsVisible(); string textBefore = form.StatusText;
                 MenuHints.TestHover(tipped, leave: false);
                 bool inLine = MenuHints.ShownInLine(tipped) == true;
@@ -184,6 +187,7 @@ static partial class Program
                 Check(form.StatusFieldsVisible().SequenceEqual(shownBefore), "leaving it shows the status line's fields again");
                 top.HideDropDown();
             }
+            MenuHints.TestDriving = false;
             // a greyed-out item says why in its label (the battery export, Host game, the Vs. System DIP switches, the sprite limit):
             // the label has a reason exactly when the item is disabled. Submenus are opened first: their rules run on opening.
             var reasoned = new[] { "DIP switches", "Export last movie", "Host game", "Export…", "Import…", "Remove Windows notification registration", "Remove sprite &limit" };

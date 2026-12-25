@@ -158,12 +158,25 @@ public sealed partial class MainForm
         return m;
     }
 
-    /// <summary>The netplay dialog's intro label, sized to its text in the theme's font (the selftest checks the box is tall enough).</summary>
+    /// <summary>The netplay dialog's intro label. Its height is set once the dialog is themed and scaled (FitNetplayIntro).</summary>
     internal static Label NetplayInfoLabel(bool host, int top)
     {
-        var info = new Label { Left = 12, Top = top, Width = 416, Font = Theme.UiFont, Text = NetplayIntro(host) };
-        info.Height = info.GetPreferredSize(new Size(info.Width, 0)).Height + 4;
-        return info;
+        // no font of its own: it takes the dialog's (themed, scaled) font, so the height is measured in that font
+        return new Label { Name = "netplayIntro", Left = 12, Top = top, Width = 416, Height = 40, Text = NetplayIntro(host) };
+    }
+
+    /// <summary>Sizes the intro to its text in the dialog's font, after the dialog is themed and scaled, and moves the rows below
+    /// it and the dialog's height by the difference.</summary>
+    internal static void FitNetplayIntro(Form f)
+    {
+        if (f.Controls.Find("netplayIntro", false).FirstOrDefault() is not Label info) return;
+        int oldBottom = info.Bottom;
+        int want = info.GetPreferredSize(new Size(info.Width, 0)).Height + 4;
+        int delta = want - info.Height;
+        if (delta == 0) return;
+        info.Height = want;
+        foreach (Control c in f.Controls) if (c != info && c.Top >= oldBottom) c.Top += delta;
+        f.ClientSize = new Size(f.ClientSize.Width, f.ClientSize.Height + delta);
     }
 
     /// <summary>The intro of the netplay dialog: the host's addresses and what players need, or what a joiner enters.</summary>
@@ -186,6 +199,7 @@ public sealed partial class MainForm
         var addr = new TextBox { Left = 130, Top = y, Width = 200, Text = _lastNetplayAddress, Visible = !host };
         var portLbl = new Label { Left = 12, Top = y + 3, Width = 110, Text = "UDP port", Visible = host };
         var port = new NumericUpDown { Left = 130, Top = y, Width = 80, Minimum = 1, Maximum = 65535, Value = NetplaySession.DefaultPort, Visible = host };
+        int addrRowY = y; // a joiner's status and buttons sit under this row
         y += 30;
         var playersLbl = new Label { Left = 12, Top = y + 3, Width = 110, Text = "Players", Visible = host };
         var players = new ComboBox { Left = 130, Top = y, Width = 200, DropDownStyle = ComboBoxStyle.DropDownList, Visible = host };
@@ -209,7 +223,7 @@ public sealed partial class MainForm
         // sending the game: off by default, confirmed per session (MainForm.NetplayGame.cs; Netplay > Allow sending games hides it)
         var share = new CheckBox { Left = 12, Top = y + 30, Width = 416, Height = 44, Visible = canSend, Checked = false,
             Text = "Send the game to players who don't have it. I have the right to share this file (e.g. homebrew or my own work)." };
-        y = host ? y + (canSend ? 84 : 34) : y + 30;
+        y = host ? y + (canSend ? 84 : 34) : addrRowY + 30;
         var status = new Label { Left = 12, Top = y, Width = 416, Height = host ? 46 : 86, ForeColor = Theme.Cyan }; // a joiner's messages name the game it needs
         if (!host) y += 40;
         var go = new Button { Left = 252, Top = y + 52, Width = 85, Text = host ? "Start" : "Connect" };
@@ -234,6 +248,7 @@ public sealed partial class MainForm
         f.AcceptButton = go; f.CancelButton = cancel;
         Theme.Apply(f);
         f.AutoScale96();
+        FitNetplayIntro(f); // measured in the themed, scaled font
         CancellationTokenSource? cts = null;
         bool busy = false;
         cancel.Click += (_, _) => { cts?.Cancel(); };

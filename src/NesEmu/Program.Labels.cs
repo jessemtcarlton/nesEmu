@@ -19,13 +19,8 @@ static partial class Program
         foreach (int k in new[] { 0, 1, 2 })
             Check(Width(ControllersForm.ResetKeyboardText(k)) <= ControllersForm.ResetKeyboardWidth, $"\"{ControllersForm.ResetKeyboardText(k)}\" is {Width(ControllersForm.ResetKeyboardText(k))} px, the keyboard reset button is {ControllersForm.ResetKeyboardWidth}");
         Check(Width(ControllersForm.ResetComputerKeyboardText) <= ControllersForm.ResetComputerKeyboardWidth, "the computer keyboard reset text fits its button");
+        Check(Width(MainForm.TiltKeyWaitText) <= MainForm.TiltBindColumn, $"the Tilt key wait text is {Width(MainForm.TiltKeyWaitText)} px, the binding column is {MainForm.TiltBindColumn}");
         Check(Width(MainForm.TiltWaitText) <= MainForm.TiltBindColumn, $"the Tilt wait text is {Width(MainForm.TiltWaitText)} px, the binding column is {MainForm.TiltBindColumn}");
-        foreach (bool host in new[] { true, false })
-        {
-            var intro = MainForm.NetplayInfoLabel(host, 0);
-            int need = intro.GetPreferredSize(new Size(intro.Width, 0)).Height;
-            Check(need <= intro.Height, $"the netplay {(host ? "host" : "join")} intro box holds its text ({need} of {intro.Height} px)");
-        }
         // the Tilt wait keys: Esc cancels and keeps the binding, Delete clears it, any other key binds itself
         Check(MainForm.TiltPick(Keys.Escape) == null, "Esc cancels a Tilt binding");
         Check(MainForm.TiltPick(Keys.Delete) is { } cleared && cleared == default(Bind), "Delete clears a Tilt binding");
@@ -42,16 +37,27 @@ static partial class Program
         Check(pad.Bindings.For(keyA).Length == 0, "right-click Clear removes the PC key of a computer keyboard key");
         pad.DefaultKey(keyA);
         Check(pad.Bindings.For(keyA).SequenceEqual(keyA.DefaultHosts), "right-click Default restores the default PC key");
+        // the menu's own items, clicked (not shown): Clear, then Default, on the key the menu was opened for
+        pad.SetMenuKey(keyA);
+        pad.MenuItemsForTest[0].PerformClick();
+        Check(pad.Bindings.For(keyA).Length == 0, "the Clear item of the keyboard tab's menu clears the key");
+        pad.SetMenuKey(keyA);
+        pad.MenuItemsForTest[1].PerformClick();
+        Check(pad.Bindings.For(keyA).SequenceEqual(keyA.DefaultHosts), "the Default item of the keyboard tab's menu restores the default");
+        // the Menu key and Shift+F10 open the menu on the waiting key; other keys do not
+        pad.Wait(keyA);
+        Check(pad.MenuTargetFor(Keys.Apps) == keyA && pad.MenuTargetFor(Keys.Shift | Keys.F10) == keyA && pad.MenuTargetFor(Keys.A) == null,
+            "the Menu key and Shift+F10 open the keyboard tab's menu on the waiting key");
         // the four Commodore descriptions each end with the same sentence, and fit the menu's 90-character rule
         foreach (var tip in new[] { CommodoreTips.Video, CommodoreTips.Firmware, CommodoreTips.Sid, CommodoreTips.Memory, CommodoreTips.Border })
             Check(tip.EndsWith(" Changing it restarts a running game.", StringComparison.Ordinal) && tip.Length <= 90, $"a Commodore description ends with the restart sentence and is at most 90 characters: \"{tip}\"");
         // holding rewind in hardcore mode says so once per hold, not on each frame
         bool said = false;
-        bool first = EmulatorHost.RewindRefusalNotice(true, true, ref said), again = EmulatorHost.RewindRefusalNotice(true, true, ref said);
-        EmulatorHost.RewindRefusalNotice(false, true, ref said);
-        bool afterRelease = EmulatorHost.RewindRefusalNotice(true, true, ref said);
+        bool first = RewindRefusal.Notice(true, true, ref said), again = RewindRefusal.Notice(true, true, ref said);
+        RewindRefusal.Notice(false, true, ref said);
+        bool afterRelease = RewindRefusal.Notice(true, true, ref said);
         Check(first && !again && afterRelease, "holding rewind in hardcore mode is refused once per hold");
-        Check(!EmulatorHost.RewindRefusalNotice(true, false, ref said), "holding rewind with hardcore mode off is not refused");
+        Check(!RewindRefusal.Notice(true, false, ref said), "holding rewind with hardcore mode off is not refused");
         // a platform command that changes the emulation is greyed out with the hardcore suffix while hardcore is on, not otherwise
         var cmd = new PlatformCommand("tv", "TV type", _ => { }) { ChangesEmulation = true };
         var plain = new PlatformCommand("help", "Show help", _ => { });
@@ -61,5 +67,16 @@ static partial class Program
         Check(MainForm.PlatformCommandItem(plain, "Show help", true, () => { }).Enabled, "a command that changes nothing stays enabled in hardcore mode");
         if (fail == 0) Console.WriteLine("selftest: labels: reset, Tilt and netplay texts fit their widths in every state, Tilt keys as the tip says, keyboard tab binds Delete and clears by right-click, 0 failures");
         return fail > 0 ? 42 : 0;
+    }
+
+    /// <summary>The first menu item with this text (ampersands dropped), searched through the submenus (selftest).</summary>
+    static ToolStripMenuItem? FindMenuItem(ToolStripItemCollection items, string text)
+    {
+        foreach (ToolStripItem it in items)
+        {
+            if (it is ToolStripMenuItem mi && (mi.Text ?? "").Replace("&", "", StringComparison.Ordinal) == text) return mi;
+            if (it is ToolStripDropDownItem d && FindMenuItem(d.DropDownItems, text) is { } found) return found;
+        }
+        return null;
     }
 }

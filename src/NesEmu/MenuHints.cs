@@ -52,8 +52,8 @@ static class MenuHints
     {
         if (Hooked.TryGetValue(it, out _)) return;
         Hooked.Add(it, h);
-        it.MouseEnter += (_, _) => Show(it, h);
-        it.MouseLeave += (_, _) => { if (h.Item == it) Clear(h); };
+        it.MouseEnter += (_, _) => { if (!TestDriving) Show(it, h); };
+        it.MouseLeave += (_, _) => { if (h.Item == it && !TestDriving) Clear(h); };
         if (it is ToolStripDropDownItem d)
         {
             d.DropDown.ShowItemToolTips = false;
@@ -105,6 +105,9 @@ static class MenuHints
         h.Saved = null;
         if (h.OthersHidden) { h.OthersHidden = false; h.Status.OtherFields?.Invoke(true); }
     }
+
+    /// <summary>True while the selftest opens menus and drives the hints itself: a real pointer over an open menu then shows none.</summary>
+    internal static bool TestDriving;
 
     /// <summary>Forces the room the line has, so the selftest can take the line branch and the beside branch (null: the real room).</summary>
     internal static int? RoomForTest;

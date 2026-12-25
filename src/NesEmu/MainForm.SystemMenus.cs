@@ -39,9 +39,6 @@ public sealed partial class MainForm
     ConsoleSystem? ScopeSystem => Host.IsLoaded ? Host.RunningSystem : null;
 
     /// <summary>Shows the tagged items of the running system (all of them with no game loaded) and hides the rest.</summary>
-    /// <summary>The system rule and the marks as one apply (selftest: the state right after a load, before any refresh).</summary>
-    internal void ApplySystemScopeForTest() => ApplySystemScope();
-
     void ApplySystemScope()
     {
         var running = ScopeSystem;
@@ -53,6 +50,9 @@ public sealed partial class MainForm
             it.Enabled = on && !(it is ToolStripMenuItem mi && HardcoreMarkedOn(mi));
         }
     }
+
+    /// <summary>The system rule and the marks as one apply (selftest: the state right after a load, before any refresh).</summary>
+    internal void ApplySystemScopeForTest() => ApplySystemScope();
 
     /// <summary>Whether the system rule offers a tagged item (true for an item no rule tags). Visible does not reflect it for every
     /// item, so the rule is asked: the hardcore marks restore their state with it.</summary>

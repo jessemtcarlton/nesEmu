@@ -566,11 +566,11 @@ public sealed class ControllersForm : Form
         {
             Left = 10, Top = 10, Width = 770, Height = 44,
             Text = $"The {ConsoleSystems.Name(console)} keyboard: each key shows the PC keys that press it (by position on the PC keyboard). Click a key and press "
-                + "the PC key for it; right-click clears a key or goes back to its default. Keys bound to pads or hotkeys only reach the machine while the keyboard is captured (Scroll Lock).",
+                + "the PC key for it; right-click (or the Menu key, Shift+F10) clears a key or goes back to its default. Keys bound to pads or hotkeys only reach the machine while the keyboard is captured (Scroll Lock).",
         };
         _kbControl = new KeyboardBindingControl(keyboard, bindings ?? NesCore.KeyboardBindings.Defaults) { Left = 10, Top = 60, Width = 770, Height = 560 };
         _kbControl.Status += t => { _status.ForeColor = Theme.Ink; _status.Text = t; };
-        _kbTip.SetToolTip(_kbControl, "Click, then press the PC key for it. Esc cancels. Right-click clears a key or resets it.");
+        _kbTip.SetToolTip(_kbControl, "Click, then press the PC key for it. Esc cancels. Right-click, or the Menu key, clears a key or resets it.");
         var reset = new Button { Text = ResetComputerKeyboardText, Left = 10, Top = 630, Width = ResetComputerKeyboardWidth, Height = 28 };
         _kbTip.SetToolTip(reset, "Put every key of the computer keyboard back to its default.");
         reset.Click += (_, _) => _kbControl.ResetAll();

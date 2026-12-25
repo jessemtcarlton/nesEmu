@@ -78,6 +78,10 @@ static partial class Program
         Pump(150);
         Check(host.GbActive, "the Game Boy game runs for the pass");
         Check(form.HardcoreMarksAreOn, "hardcore mode's marks stay on after the Game Boy game loads");
+        // Lua is not on the Game Boy: its shortcut is not refused and the status line is left alone
+        form.StatusTextClearForTest();
+        bool luaOnGb = form.PressCmdKeyForTest(Keys.Control | Keys.L);
+        Check(!luaOnGb && form.StatusText.Length == 0, $"Ctrl+L on a Game Boy game in hardcore mode is not refused and leaves the status line alone: \"{form.StatusText}\"");
         form.ApplySystemScopeForTest(); // the system rule as applied on the load, with no menu refresh after it
         Check(form.HardcoreMarks().Where(m => form.SystemRuleShows(m.Item)).All(m => !m.Enabled && m.Text.EndsWith(HardcoreRules.MenuSuffix, StringComparison.Ordinal)),
             "after the Game Boy game loads, every shown marked item is off with its reason: " + string.Join(", ", form.HardcoreMarks().Where(m => form.SystemRuleShows(m.Item) && m.Enabled).Select(m => Plain(m.Text))));
@@ -91,6 +95,35 @@ static partial class Program
         form.ApplyHardcoreMarks(false);
         Check(form.HardcoreMarks().All(m => !m.Text.EndsWith(HardcoreRules.MenuSuffix, StringComparison.Ordinal)), "the labels come back when hardcore mode is off");
         form.HardcoreForTest = null;
+        // no movie: Play from start says why it is off (hardcore mode off, so the reason is the label)
+        if (movie != null && host.Tas == null && host.Movies.Movie == null)
+        {
+            movie.ShowDropDown();
+            var playNow = form.HardcoreMarks().FirstOrDefault(m => Plain(m.Text).Contains("Play from start", StringComparison.Ordinal));
+            Check(playNow.Item != null && !playNow.Item.Enabled && Plain(playNow.Item.Text).Contains("no movie recorded yet", StringComparison.Ordinal),
+                "Play from start says why it is off when no movie is recorded: \"" + playNow.Text + "\"");
+            movie.HideDropDown();
+        }
+
+        // a rewind hold in hardcore mode is refused once: the first held frame says so, the rest of the hold does not, a new hold does
+        int rewindNotices = 0;
+        void CountNotice(string s) { if (s.Contains("Rewind", StringComparison.Ordinal)) System.Threading.Interlocked.Increment(ref rewindNotices); }
+        host.Notice += CountNotice;
+        host.HardcoreForTest = true;
+        host.RewindHeldForTest = true;
+        Pump(600);
+        int firstHold = System.Threading.Volatile.Read(ref rewindNotices);
+        host.RewindHeldForTest = false;
+        Pump(200);
+        host.RewindHeldForTest = true;
+        Pump(600);
+        host.RewindHeldForTest = false;
+        host.HardcoreForTest = null;
+        host.Notice -= CountNotice;
+        int total = System.Threading.Volatile.Read(ref rewindNotices);
+        Check(firstHold == 1, $"holding rewind in hardcore mode gives one notice: {firstHold}");
+        Check(total == 2, $"releasing and holding rewind again gives one more notice: {total}");
+
         if (fail == 0) Console.WriteLine($"selftest: hardcore menus: {named.Length} named items, Ctrl+F and slow motion refused, nothing hidden enabled, 0 failures");
         return fail > 0 ? 41 : 0;
     }

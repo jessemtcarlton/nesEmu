@@ -53,12 +53,13 @@ sealed class MusicPlayerView : UserControl
         var head = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, Padding = new Padding(10, 8, 10, 4) };
         head.Controls.AddRange(new Control[] { _title, _artist, _info });
 
-        _tips.SetToolTip(_prev, "Play the previous track in the list.");
-        _tips.SetToolTip(_play, "Pause or resume the music.");
-        _tips.SetToolTip(_next, "Play the next track in the list.");
+        _tips.SetToolTip(_prev, "Go back to the previous track, or to the start of this one after 3 s.");
+        _tips.SetToolTip(_play, "Pause or resume; after the end, play the list from the start.");
+        Disposed += (_, _) => _tips.Dispose();
+        _tips.SetToolTip(_next, "Play the next track (in shuffle order when Shuffle is on).");
         _tips.SetToolTip(_shuffle, "Play the tracks in a random order.");
-        _tips.SetToolTip(_repeat, "At the end of the list: play it once, repeat the list or repeat the track.");
-        _tips.SetToolTip(_seek, "Jump to a point in the track.");
+        _tips.SetToolTip(_repeat, "Play the list once, repeat the list, or repeat the playing track without end.");
+        _tips.SetToolTip(_seek, "Jump to a point in the track. Does nothing on a track of unknown length.");
         _tips.SetToolTip(_add, "Add music files to the list.");
         _tips.SetToolTip(_remove, "Take the selected track out of the list (the file stays).");
         _tips.SetToolTip(_up, "Move the selected track up the list.");

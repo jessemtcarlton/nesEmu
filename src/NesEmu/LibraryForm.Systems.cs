@@ -13,7 +13,6 @@ namespace NesEmu;
 // than one system. Keyboard: arrows or Tab move between tiles, Enter or Space chooses, Esc goes back to the list.
 public sealed partial class LibraryForm
 {
-    readonly ToolTip _systemTip = new();
     const string SystemsViewId = "*systems";
     const int TileScale = 3;
 
@@ -68,7 +67,7 @@ public sealed partial class LibraryForm
     {
         Theme.AttachDropButton(_systemBtn);
         _systemBtn.Click += (_, _) => { if (_systemsPanel.Visible) HideSystems(); else ShowSystems(); };
-        _systemTip.SetToolTip(_systemBtn, "Choose a system (Ctrl+1).");
+        _headerTip.SetToolTip(_systemBtn, "Choose a system (Ctrl+1).");
         UpdateSystemButton();
     }
 

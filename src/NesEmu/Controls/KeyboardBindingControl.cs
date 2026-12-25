@@ -95,13 +95,36 @@ public sealed class KeyboardBindingControl : Control
         if (k == null) { _waiting = null; Invalidate(); return; }
         if (e.Button == MouseButtons.Right)
         {
-            _waiting = null;
-            _menuKey = k;
-            _menu.Show(this, e.Location);
-            Invalidate();
+            ShowKeyMenu(k, e.Location);
             return;
         }
         Wait(k);
+    }
+
+    /// <summary>The Clear and Default menu for a key, at a point of this control (right-click, the Menu key, Shift+F10).</summary>
+    internal void ShowKeyMenu(KeyboardKey k, Point at)
+    {
+        SetMenuKey(k);
+        _menu.Show(this, at);
+    }
+
+    /// <summary>The key the menu acts on (selftest: the items are clicked without showing the menu).</summary>
+    internal void SetMenuKey(KeyboardKey k)
+    {
+        _waiting = null;
+        _menuKey = k;
+        Invalidate();
+    }
+
+    /// <summary>The menu's items, Clear then Default (selftest).</summary>
+    internal ToolStripItemCollection MenuItemsForTest => _menu.Items;
+
+    /// <summary>The key a menu key (the Menu key or Shift+F10) opens the menu for: the waiting key, else the hovered one; null when
+    /// the key is not a menu key or no key is under the pointer or waiting.</summary>
+    internal KeyboardKey? MenuTargetFor(Keys keyData)
+    {
+        bool menuKey = (keyData & Keys.KeyCode) == Keys.Apps || ((keyData & Keys.KeyCode) == Keys.F10 && (keyData & Keys.Shift) != 0);
+        return menuKey ? _waiting ?? _hover : null;
     }
 
     /// <summary>Waits for the PC key for a key (Esc cancels).</summary>
@@ -159,8 +182,20 @@ public sealed class KeyboardBindingControl : Control
     protected override void OnKeyDown(KeyEventArgs e)
     {
         ArgumentNullException.ThrowIfNull(e);
+        if (MenuTargetFor(e.KeyData) is { } target)
+        {
+            ShowKeyMenu(target, new Point(Math.Max(0, (int)KeyRect(target).Right - 8), (int)KeyRect(target).Bottom - 4));
+            e.Handled = e.SuppressKeyPress = true;
+            return;
+        }
         if (TakeKey(e.KeyData)) { e.Handled = e.SuppressKeyPress = true; return; }
         base.OnKeyDown(e);
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) _menu.Dispose();
+        base.Dispose(disposing);
     }
 
     protected override void OnMouseLeave(EventArgs e) { _hover = null; Invalidate(); base.OnMouseLeave(e); }
