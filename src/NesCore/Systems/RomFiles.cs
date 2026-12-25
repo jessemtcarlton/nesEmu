@@ -400,22 +400,22 @@ public static class RomFiles
         return null;
     }
 
-    /// <summary>The message for a music playlist opened where its files cannot be read (Android: a document has no folder next to it).
-    /// Remove with the Android playlists job (EmulatorHost.cs LoadRom goes through <see cref="Detect(byte[], string)"/>).</summary>
-    public static string PlaylistsDesktopOnly(string playlistName) =>
-        $"Playlists open in the desktop app only: {playlistName} names music files next to it, which this app cannot reach.";
+    /// <summary>The message for a music playlist that a load path gets without its folder (the Android load path, which opens a playlist from
+    /// its library folder: the playlist's files are that folder's). The shown text says what the user does.</summary>
+    public static string PlaylistOpensFromFolder(string playlistName) =>
+        $"{playlistName} names music files in its own folder. Open it from that library folder: its files are read from there.";
 
     /// <summary>A music playlist: a .m3u whose lines name music files (its lines name files in its folder).</summary>
     public static bool IsMusicPlaylist(byte[] data, string fileName) =>
         data.Length <= Music.MusicLimits.MaxPlaylistBytes && Path.GetExtension(fileName).Equals(".m3u", StringComparison.OrdinalIgnoreCase)
         && Music.MusicPlaylist.IsMusicText(Music.MusicPlaylist.Decode(data));
 
-    /// <summary>The Android load path's refusal of a music playlist (a document has no folder for the files its lines name). Only
-    /// that path calls it; the system of a playlist is <see cref="ConsoleSystem.Music"/>. Remove with the Android playlists job.</summary>
+    /// <summary>Refuses a music playlist on a load path that has no folder for its files (a plain document load on Android): the playlist is
+    /// opened from its library folder instead. Only that path calls it; the system of a playlist is <see cref="ConsoleSystem.Music"/>.</summary>
     public static void RefuseMusicPlaylist(byte[] data, string fileName)
     {
         ArgumentNullException.ThrowIfNull(data);
-        if (IsMusicPlaylist(data, fileName)) throw new InvalidDataException(PlaylistsDesktopOnly(Path.GetFileName(fileName)));
+        if (IsMusicPlaylist(data, fileName)) throw new InvalidDataException(PlaylistOpensFromFolder(Path.GetFileName(fileName)));
     }
 
     /// <summary>The system of an image already in memory (a zip is looked into); <paramref name="fileName"/> gives the extension.

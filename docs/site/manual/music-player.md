@@ -25,7 +25,7 @@ library). The picture area becomes the player.
 
 The library lists music files under their system (an SPC under Super NES, a VGM under the console its chips belong to), and
 all of them together under the **Music** filter (desktop: the system list; Android: the system chips and tiles). Playlists are
-listed under Music as their own entries (desktop).
+listed under Music as their own entries (desktop and Android).
 
 ## Desktop controls
 
@@ -58,11 +58,38 @@ other formats.
 
 ## Android controls
 
-- The screen shows the playing track's tags, the track list (tap to play), the position with a seek bar, previous /
-  play-pause / next, **Shuffle** and **Repeat**.
-- Android opens one music file at a time (all its tracks). Playlists open in the desktop app only: a playlist names files next
-  to it, and a document picked on Android does not give the app its folder. A GSF that names `_lib` libraries needs the desktop
-  app for the same reason (the libraries are read from its folder).
+Not verified on a device yet: the Android playlist behaviour below is compiled and checked by its shared rules (NesTest
+musictest), not run on a phone (unverified).
+
+- The screen shows the playing track's tags, the track list (tap to play; a track whose file cannot be found or read is marked
+  "(missing or refused)" and skipped), the position with a seek bar, previous / play-pause / next, **Shuffle** and **Repeat**
+  (unverified). Previous and next wrap around the list and skip the entries that cannot play, whatever Repeat is (only the end
+  of a playing list, with Repeat off, stops the list); from the last entry next goes to the first playable one.
+- Long-press a track to select it (the caption under the list says which one). **Up**, **Down**, **Remove** and **Rename**
+  act on the selected track, or on the playing one when none is selected. Rename sets the track's title (empty: the file's
+  own title), and changes the track that was chosen when its dialog opened. The list changes in memory until it is saved
+  (unverified).
+- **Add to playlist** adds the playing track to a playlist file: a new one, or an existing one, which is written in place. A
+  rip with several tracks asks which track to add. The music must come from a library folder: a music file or playlist from
+  outside every library folder is refused with a message to open it from the library. An existing file that is not a music
+  playlist (a disk-set list, or any file that is not an .m3u of music) is refused and left as it was. A new file whose write
+  is refused is removed again (unverified).
+- **Save list** saves the list in the folder its files are in (the picker must show that folder, or the save is refused) and
+  its name must end in `.m3u`. A list keeps its title. A list of more than 100 entries, or whose text would pass 1 MB (1,048,576
+  bytes), is refused as full. Adding a track keeps the list's text exactly (its comments and any line it cannot read) and adds
+  the track's line at the end. A new file whose save is refused is removed again (unverified).
+- **Open list** opens a playlist: a `.m3u` from the library, or one picked as a file (Open ROM...). Its files are the files of
+  the library folder the playlist is in, so that folder must be in the library (add it first); a playlist outside every
+  library folder is refused. A playlist of disc images (a disk set) opens on the desktop app only. A list of more than 100
+  entries shows a message while its files are found (unverified).
+- Saving and adding use the system's document picker (the Storage Access Framework), as the WAV export and the battery saves
+  do: the rips sit in folders the app reaches only through the picker, and the app's own folder cannot hold them beside a list.
+- A file that cannot be opened when its entry plays (deleted, moved, or its access ended) refuses that entry with its message,
+  and the list goes on (unverified).
+- The ContentCrc is not set when a list is loaded: a known gap (its effect is unverified).
+- Android opens one music file at a time (all its tracks) from the library or a file pick. A music file picked outside a
+  library folder plays, but its tracks cannot be added to a playlist. A GSF that names `_lib` libraries needs the desktop app
+  (the libraries are read from its folder).
 - Background playback with the media notification is for NSF files only for now; other formats pause when the app leaves the
   screen.
 
@@ -100,6 +127,13 @@ or missing line is shown in the list with its reason and skipped when playing. *
 are outside its folder (save the list in the music's folder). A GSF's `_lib` files follow the same rules (with `.gsflib`,
 `.gsf` or `.minigsf` names), at most four libraries deep.
 
+On Android the list's folder is the library folder that holds the list (unverified on a device). A name is looked up among the
+documents of that folder, by the folder's document id and the name: a library folder is a tree whose id is `volume:path`
+(`primary:Music`), or a whole volume (`primary:`), and a file below it has an id `volume:path/name`. A file whose storage gives
+no such id (an opaque id), or a file that is not a document of the storage (a `file://` or another app's uri, such as one from
+"Open with"), has no folder that can be read, so it is refused and must be opened from the library. Folders that share a name's
+start (`Music` and `Music2`) are told apart. The same name rules apply, and a missing file is shown and skipped as on the desktop.
+
 ## SID tunes
 
 The music player runs SID tunes in a small C64 of its own: the 6510, 64 KB of RAM, the SID(s), CIA 1's timer A, the
@@ -114,9 +148,12 @@ programs are refused. The Commodore 64 core itself (File > Open ROM... a `.prg`)
 Music files are read only up to 32 MB (a VGZ or a GSF program inflates to at most 32 MB), playlists up to 1 MB and 10000
 entries, 256 tracks a file, 2 hours a track. A damaged file is refused with a message and does not stop the rest of a list.
 A file that cannot be read (a read error, a file in use) is not kept as refused: starting it again tries it again. A list entry
-that cannot play is shown with its reason and skipped. A saved position (the state) names its file by its path under the playlist's folder (with no playlist, its full path; a file in
-a playlist's folder, its path under that folder, or its full path when it lies outside it; on Android, which has no folder for a file it opens, the document's
-name; upper and lower case are the same), so it finds the track after the app restarts, even when
+that cannot play is shown with its reason and skipped: the next entry plays, as after a track that ends. With Repeat list the
+list wraps to its first playable entry; with Repeat off or track the playing list does not pass its end, so a refused last entry
+stops the list on that entry, with its reason shown (as when a list runs out). A stopped list plays nothing and has no length:
+a seek on it does nothing. A saved position (the state) names its file by its path under the playlist's folder (with no playlist, its full path; a file in
+a playlist's folder, its path under that folder, or its full path when it lies outside it; on Android, a music file opened alone (it has no folder) the document's
+name, and a playlist's files their path under the list's library folder; upper and lower case are the same), so it finds the track after the app restarts, even when
 the playlist's lines have since expanded into tracks, and after the list and its files are moved together. A track whose file is not open yet opens that file first, off the playing thread, and then
 plays at the saved position. A state whose file cannot be opened (missing, moved, changed or in use) is refused with that file's name
 and the reason; a state for a track the file no longer has is refused the same way, with the file's track count. The track that is

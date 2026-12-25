@@ -194,6 +194,13 @@ Shown while a computer or a Sega CD disc runs (the Sega CD: only its CD drive, w
 [Computer keyboards](controls.md#computer-keyboards)), then one row per drive with its images, next disk, eject, write protect
 and revert.
 
+## Music player
+
+The music player is not in this menu: it replaces the picture while a music rip or a playlist plays, and its controls are on the
+player's screen (the track list, the transport, Shuffle and Repeat, the list's **Up**, **Down**, **Remove**, **Rename**, **Add to
+playlist**, **Save list** and **Open list** buttons). See [Music player](music-player.md#android-controls). The playlist buttons and
+their refusals are compiled and checked by their shared rules, not yet run on a device (unverified).
+
 ## NES console revision
 
 **CPU** and **PPU** (the same lists as on the desktop, see [Desktop menus](menus-desktop.md#emulation--console-revision-nes-only)),

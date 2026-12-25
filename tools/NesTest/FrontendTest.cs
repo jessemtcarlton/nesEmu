@@ -180,17 +180,18 @@ static partial class FrontendTest
         string musicList = "";
         try { NesCore.Systems.RomFiles.RefuseMusicPlaylist(musicBytes, "list.m3u"); }
         catch (InvalidDataException e) { musicList = e.Message; }
-        Check("Android refuses a music playlist: the desktop app only", musicList.StartsWith("Playlists open in the desktop app only", StringComparison.Ordinal) && musicList.Contains("list.m3u", StringComparison.Ordinal), musicList);
+        Check("Android refuses a music playlist on a load without its folder, and says to open it from its library folder", musicList.Contains("list.m3u", StringComparison.Ordinal) && musicList.Contains("Open it from that library folder", StringComparison.Ordinal), musicList);
         bool diskList = false;
         byte[] diskBytes = System.Text.Encoding.UTF8.GetBytes("disk1.d64\ndisk2.d64\n");
         try { NesCore.Systems.RomFiles.RefuseMusicPlaylist(diskBytes, "set.m3u"); }
         catch (InvalidDataException) { diskList = true; }
         Check("a playlist of disk images is not refused as a music playlist", !diskList && NesCore.Systems.RomFiles.Detect(diskBytes, "set.m3u") != NesCore.Systems.ConsoleSystem.Music);
-        // S5: Android lists no music playlist (its documents have no files beside the list); a rip and a disc list are listed
-        Check("Android does not list a music playlist, but lists a rip and a disc playlist",
-            !NesCore.Library.RomIndex.OpensOnAndroid(new NesCore.Library.RomEntry { File = "list.m3u", System = NesCore.Systems.ConsoleSystem.Music })
-            && NesCore.Library.RomIndex.OpensOnAndroid(new NesCore.Library.RomEntry { File = "a.spc", System = NesCore.Systems.ConsoleSystem.SuperNes })
-            && NesCore.Library.RomIndex.OpensOnAndroid(new NesCore.Library.RomEntry { File = "set.m3u", System = NesCore.Systems.ConsoleSystem.Nes }));
+        // S5: the Android library lists a music playlist under Music (it opens from the library folder its files are in: the playlist
+        // rules are checked when it opens, MusicTest "Lists"); a rip is listed under its console and Music, a disc playlist under its console
+        Check("the library lists a music playlist under Music, a rip under its console and Music, and a disc playlist under its console only",
+            NesCore.Library.RomIndex.ShowsUnder(new NesCore.Library.RomEntry { File = "list.m3u", System = NesCore.Systems.ConsoleSystem.Music }, NesCore.Systems.ConsoleSystem.Music)
+            && NesCore.Library.RomIndex.ShowsUnder(new NesCore.Library.RomEntry { File = "a.spc", System = NesCore.Systems.ConsoleSystem.SuperNes, IsMusic = true }, NesCore.Systems.ConsoleSystem.Music)
+            && NesCore.Library.RomIndex.ShowsUnder(new NesCore.Library.RomEntry { File = "set.m3u", System = NesCore.Systems.ConsoleSystem.Nes }, NesCore.Systems.ConsoleSystem.Nes));
         var swapped = new byte[mdImg.Length];
         for (int i = 0; i < swapped.Length; i += 2) { swapped[i] = mdImg[i + 1]; swapped[i + 1] = mdImg[i]; }
         Eq("content: a byte-swapped image in a .bin", NesCore.Systems.RomFiles.Detect(swapped, "game.bin"), NesCore.Systems.ConsoleSystem.MegaDrive);

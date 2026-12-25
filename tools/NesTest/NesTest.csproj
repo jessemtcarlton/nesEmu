@@ -28,5 +28,6 @@
     <Compile Include="..\..\src\NesAndroid\TouchLatch.cs" Link="NesAndroid\TouchLatch.cs" />
     <Compile Include="..\..\src\NesAndroid\TvMode.cs" Link="NesAndroid\TvMode.cs" />
     <Compile Include="..\..\src\NesAndroid\MenuScope.cs" Link="NesAndroid\MenuScope.cs" />
+    <Compile Include="..\..\src\NesAndroid\MusicFolders.cs" Link="NesAndroid\MusicFolders.cs" />
   </ItemGroup>
 </Project>
