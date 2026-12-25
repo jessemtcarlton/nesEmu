@@ -186,9 +186,9 @@ static partial class MusicTest
         var buf = new float[4096 * 2];
         try { for (int i = 0; i < 2000 && !lf.Stopped; i++) lf.Render(buf); }
         catch (Exception ex) { escaped = ex; }
-        // the list goes on past the refusal (the start moves to the next playable entry, as a refused entry always does): still playing, not stopped
-        Check("a file that cannot be opened when its entry plays refuses that entry; the list goes on and nothing escapes Render",
-            escaped == null && lf.Entries[2].Error != null && lf.Entries[2].Error!.Contains("gone", StringComparison.Ordinal) && !lf.Stopped && lf.Index >= 0,
+        // the list played its other entry, then stopped on the refused last entry (Repeat off: a refusal at the end does not wrap, as a track's end does not)
+        Check("a file that cannot be opened when its entry plays refuses that entry; the list plays on to it and stops there, nothing escapes Render",
+            escaped == null && lf.Entries[2].Error != null && lf.Entries[2].Error!.Contains("gone", StringComparison.Ordinal) && lf.Stopped && lf.Index == 2,
             $"(escaped {escaped?.GetType().Name ?? "none"}, error \"{lf.Entries[2].Error}\", stopped {lf.Stopped}, index {lf.Index})");
     }
 

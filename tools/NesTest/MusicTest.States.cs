@@ -97,7 +97,7 @@ static partial class MusicTest
             if (path == "b.ramp") throw new InvalidDataException("b.ramp is damaged.");
             Interlocked.Increment(ref aOpens5);
             return new RampEngine();
-        }) { SampleRate = 48000 };
+        }) { SampleRate = 48000, Repeat = NesCore.Nsf.NsfRepeat.All }; // a refused last entry wraps to the playing file only when the list repeats
         m3.Entries.Add(new MusicEntry { Path = "a.ramp", Name = "a.ramp", Track = 0, LengthMs = 600_000, FadeMs = 0 });
         m3.Entries.Add(new MusicEntry { Path = "b.ramp", Name = "b.ramp", Track = 0, LengthMs = 600_000, FadeMs = 0 });
         m3.Start(0);
