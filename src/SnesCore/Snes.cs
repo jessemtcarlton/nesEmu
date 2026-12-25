@@ -342,7 +342,7 @@ public sealed partial class Snes : ICpuBus
 
     void AutoJoypad()
     {
-        _autoJoyStart = _clock + 520;
+        _autoJoyStart = AutoJoypadStart(_clock - _h);
         _autoJoyEnd = _autoJoyStart + 4224;
         for (int p = 0; p < 2; p++)
         {
@@ -351,6 +351,27 @@ public sealed partial class Snes : ICpuBus
         }
         _joy[2] = _joy[3] = 0;
         _joyPolled = true;
+    }
+
+    /// <summary>Master clocks from reset to the first auto-joypad read: H=74.5 of line 225 (fullsnes "Automatic Reading").</summary>
+    const long AutoJoypadFirst = 225 * 1364 + 298;
+
+    /// <summary>
+    /// Where the auto-joypad read of the vblank line that started at <paramref name="lineStart"/> begins. fullsnes ("SNES
+    /// Controllers I/O Ports - Automatic Reading"): the read "begins between H=32.5 and H=95.5 of the first V-Blank scanline ...
+    /// Specifically, it begins at H=74.5 on the first frame, and thereafter some multiple of 256 cycles after the start of the
+    /// previous read that falls within the observed range." The reads are kept on that 256-clock grid from the first one, taking
+    /// the first grid point at or after H=32.5 (130 clocks). A frame is 357368 clocks (248 mod 256), so the start moves 8 clocks
+    /// earlier each frame and jumps back by 256 at the low end. (It used to start 520 clocks, H=130, into the line: past the range,
+    /// so a game that waits for the read in its NMI handler lost 150-220 clocks a frame; Aero the Acro-Bat's Iguana logo counts
+    /// frames with one counter in the NMI handler and one in its main loop, and the lost time put the end of a decompression on
+    /// the wrong side of an NMI, so its countdown stepped over zero and the logo stayed for good.)
+    /// </summary>
+    static long AutoJoypadStart(long lineStart)
+    {
+        long earliest = lineStart + 130;
+        if (earliest <= AutoJoypadFirst) return AutoJoypadFirst;
+        return AutoJoypadFirst + (earliest - AutoJoypadFirst + 255) / 256 * 256;
     }
 
     static ushort Reverse16(ushort v)
