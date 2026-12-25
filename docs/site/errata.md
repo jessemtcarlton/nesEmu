@@ -122,18 +122,22 @@ sources in `docs/cleanroom/FMTOWNS.md`).
   below the title is drawn as on the console. The values were seen by running the original MSX1 BIOS image (supplied by the
   user, never bundled) in BeamRacer as a black box and storing the registers after each call: LDIRVM returns HL = the VRAM
   address (DE in), DE = the source address + BC, BC = 0, A = 0, F = 44h; LDIRMV returns HL as it was, DE = the destination
-  + BC, BC = 0, A = 0; FILVRM returns BC = 0 with HL and A kept; SETWRT returns A = (H & 3Fh) | 40h and SETRD A = H & 3Fh (the
+  + BC, BC = 0, A = 0, F = 44h; FILVRM returns BC = 0 with HL and A kept, F = 43h on the MSX2 and F as it was on the MSX1
+  (checked from 00h and from FFh before the call, since LDIRMV had just left 44h and hid the case); SETWRT returns A = (H & 3Fh) | 40h and SETRD A = H & 3Fh (the
   byte they sent to the VDP's address port last).
 - **Evidence**: `NesTest lrcompare capture --side ours --rom "Moai no Hibou (Japan).zip" --frames 400 --out <dir>` with the
   built-in BIOS before and after the change, and the same game under `beamracer_msx_bios=original` and in blueMSX (the
   comparison's reference); `NesTest msxtest` ("LDIRVM returns HL = the VRAM address ...") checks the values on a synthetic
   cartridge.
 - **Proposed correction**: LDIRVM: "On return HL = the VRAM address given in DE, DE = the source address + BC, BC = 0, A = 0."
-  LDIRMV: "On return DE = the destination + BC, BC = 0, A = 0; HL unchanged." FILVRM: "On return BC = 0; A and HL unchanged."
+  LDIRMV: "On return DE = the destination + BC, BC = 0, A = 0, F = 44h; HL unchanged." FILVRM: "On return BC = 0, A and HL
+  unchanged; F = 43h on the MSX2 (Z set, P/V clear), F unchanged on the MSX1."
 - **In BeamRacer**: `src/MsxCore/MsxBios.Vdp.cs` (`Ldirvm`, `Ldirmv`, `Filvrm`, `Setrd`, `Setwrt`); clean-room note in
   `docs/cleanroom/MSX.md`.
 - **Confidence**: likely for LDIRVM (one game depends on it, the original BIOS agrees); the other routines' values are what
-  the original MSX1 BIOS gives, not yet needed by a game. Whether MSX2 BIOS versions return the same is open.
+  the original MSX1 BIOS gives, not yet needed by a game. The MSX2 question is answered by black-box runs of three ROM sets (the
+  MSX1 BIOS A317E6B4; the MSX2 main ROM with SUB-ROM CE4C43DD; the Japanese MSX2 with SUB-ROM 72E67D23): the same registers
+  after these routines as the MSX1 BIOS, except FILVRM's F (43h against the MSX1's unchanged F).
 - **Status**: drafted (2026-12-22).
 
 ## MSX BIOS: the screen-mode routines keep the VDP's interrupt enable
@@ -181,7 +185,7 @@ sources in `docs/cleanroom/FMTOWNS.md`).
 - **Proposed correction**: add to the mirroring list: "Exception: the Famicom Mini / Classic NES Series cartridges (game code
   Fxxx) use an 8 Mbit (or 32 Mbit) ROM whose upper address lines are not decoded, so the ROM repeats through 08000000h-
   09FFFFFFh (and the wait-state mirrors); at least Classic NES Series - Metroid checks this."
-- **In BeamRacer**: `src/GbaCore/GbaCartridge.cs` (`Mirrored`), `src/GbaCore/Gba.Bus.cs` (`RomRead16`); clean-room note in
+- **In BeamRacer**: `src/GbaCore/GbaCartridge.cs` (`Mirrored`), `src/GbaCore/Gba.Bus.cs` (`RomRead16`, and `PeekByte`, which the memory viewer and the BIOS read through); clean-room note in
   `docs/cleanroom/GBACORE.md`.
 - **Confidence**: likely (one game shown to depend on it, the ROM chip agrees; whether every cartridge of the series repeats,
   and the 32 Mbit Famicom Disk System titles' period, are not checked).

@@ -36,6 +36,7 @@ static partial class MsxTest
         Tape();
         VramRoutineRegisters();
         ScreenModeR1();
+        VramRoutineFlags();
         Fixture();
         Console.WriteLine(_fail == 0 ? "msxtest: all passed" : $"msxtest: {_fail} FAILED");
         return _fail == 0 ? 0 : 1;
@@ -188,9 +189,45 @@ static partial class MsxTest
             Check(W(0xE010) == 0x1300 && W(0xE014) == 0 && m.Peek(0xE017) == 0xAA, $"{N(model)}: FILVRM returns BC 0, A and HL kept");
             Check(m.Peek(0xE01F) == 0x53, $"{N(model)}: SETWRT returns A = the address's high bits | 40h ({m.Peek(0xE01F):X2})");
             Check(m.Peek(0xE027) == 0x13, $"{N(model)}: SETRD returns A = the address's high bits ({m.Peek(0xE027):X2})");
-            Check(m.Peek(0xE006) == 0x44 && m.Peek(0xE00E) == 0x44 && m.Peek(0xE016) == 0x44,
-                $"{N(model)}: the block routines leave F = 44h (Z and P/V) ({m.Peek(0xE006):X2} {m.Peek(0xE00E):X2} {m.Peek(0xE016):X2})");
+            Check(m.Peek(0xE006) == 0x44 && m.Peek(0xE00E) == 0x44,
+                $"{N(model)}: LDIRVM and LDIRMV leave F = 44h (Z and P/V) ({m.Peek(0xE006):X2} {m.Peek(0xE00E):X2}; FILVRM: VramRoutineFlags)");
             Check(m.Vdp.Vram[0x1300] == 0xAA && m.Peek(0xC100) == m.Peek(0xC000), $"{N(model)}: the copies and the fill reached their places");
+        }
+    }
+
+    /// <summary>The flags after the VRAM block routines, with the flags they start from set to 00h and to FFh (POP AF): LDIRVM and
+    /// LDIRMV leave 44h on both models; FILVRM leaves 43h on the MSX2 and the starting flags on the MSX1 (the original BIOS, black
+    /// box). Starting from one value alone hid the FILVRM case, since LDIRMV had just left 44h.</summary>
+    static void VramRoutineFlags()
+    {
+        var r = new byte[0x4000];
+        r[0] = (byte)'A'; r[1] = (byte)'B'; r[2] = 0x10; r[3] = 0x40;
+        var c = new List<byte>();
+        void B(params int[] b) { foreach (int x in b) c.Add((byte)x); }
+        // stores HL, DE, BC, AF (L H E D C B F A) at an address
+        void Store(int at) { B(0x22, at & 255, at >> 8, 0xED, 0x53, (at + 2) & 255, (at + 2) >> 8, 0xED, 0x43, (at + 4) & 255, (at + 4) >> 8, 0xF5, 0xE1, 0x22, (at + 6) & 255, (at + 6) >> 8); }
+        void SetF(int f) => B(0x21, f, 0x00, 0xE5, 0xF1); // LD HL,f / PUSH HL / POP AF: F = f
+        B(0xF3, 0x31, 0x00, 0xF0);                  // DI / LD SP,F000h
+        int at = 0xE100;
+        foreach (int f in new[] { 0x00, 0xFF })
+        {
+            SetF(f); B(0x21, 0x00, 0xC0, 0x11, 0x34, 0x12, 0x01, 0x10, 0x00, 0x3E, 0x55, 0xCD, 0x5C, 0x00); Store(at); at += 8;
+            SetF(f); B(0x21, 0x34, 0x12, 0x11, 0x00, 0xC1, 0x01, 0x10, 0x00, 0x3E, 0x55, 0xCD, 0x59, 0x00); Store(at); at += 8;
+            SetF(f); B(0x21, 0x00, 0x13, 0x11, 0x77, 0x66, 0x01, 0x10, 0x00, 0x3E, 0xAA, 0xCD, 0x56, 0x00); Store(at); at += 8;
+        }
+        B(0x18, 0xFE);
+        c.CopyTo(r, 0x10);
+        foreach (var model in new[] { MsxModel.Msx1, MsxModel.Msx2 })
+        {
+            var m = Machine(model, r, "flags.rom");
+            Frames(m, 120);
+            // six results: LDIRVM, LDIRMV, FILVRM from 00h, then from FFh; each stored at E100h + 8 n, F at +6
+            int F(int n) => m.Peek((ushort)(0xE100 + 8 * n + 6));
+            bool msx2 = model == MsxModel.Msx2;
+            Check(F(0) == 0x44 && F(1) == 0x44 && F(3) == 0x44 && F(4) == 0x44,
+                $"{N(model)}: LDIRVM and LDIRMV leave F = 44h whatever F was ({F(0):X2} {F(1):X2} {F(3):X2} {F(4):X2})");
+            Check(F(2) == (msx2 ? 0x43 : 0x00) && F(5) == (msx2 ? 0x43 : 0xFF),
+                $"{N(model)}: FILVRM leaves F = {(msx2 ? "43h" : "as it was")} ({F(2):X2} from 00h, {F(5):X2} from FFh)");
         }
     }
 

@@ -79,20 +79,25 @@ public sealed partial class MsxBios
     void Setrd() { VramAddress(Cpu.HL & VramMask, false); Cpu.A = (byte)((Cpu.HL >> 8) & 0x3F); VdpEi(); }
     void Setwrt() { VramAddress(Cpu.HL & VramMask, true); Cpu.A = (byte)((Cpu.HL >> 8) & 0x3F | 0x40); VdpEi(); }
 
-    /// <summary>FILVRM (0056h): BC bytes of A from HL. Leaves BC 0 and the zero flag set (the loop's end), A and HL as they
-    /// were.</summary>
+    /// <summary>FILVRM (0056h): BC bytes of A from HL. Leaves BC 0, A and HL as they were. F: the MSX2's SUB-ROM leaves 43h
+    /// (Z set, P/V clear); the MSX1 BIOS leaves F as it was (black box, MSX1 BIOS A317E6B4 against the same registers).</summary>
     void Filvrm()
     {
         int n = Cpu.BC;
         VramFill(Cpu.HL & VramMask, n, Cpu.A);
         Cpu.BC = 0;
-        Cpu.F = CopyDoneFlags;
+        if (Msx2) Cpu.F = FillDoneFlagsMsx2;
         VdpEi();
         Cost(40 + n * 24);
     }
 
-    /// <summary>The flags the block routines leave (Z and P/V: the count tested as zero), as the original BIOS leaves them.</summary>
+    /// <summary>The flags LDIRVM and LDIRMV leave on both models (Z and P/V: the count tested as zero), as the original BIOS leaves
+    /// them (black box, the same registers in and out, MSX1 BIOS A317E6B4, MSX2 main + SUB-ROM CE4C43DD and Japanese MSX2 + SUB-ROM
+    /// 72E67D23). FILVRM leaves 43h on the MSX2 and F as it was on the MSX1.</summary>
     const byte CopyDoneFlags = 0x44;
+
+    /// <summary>FILVRM's flags on the MSX2 (Z set, P/V clear); see <see cref="Filvrm"/>.</summary>
+    const byte FillDoneFlagsMsx2 = 0x43;
 
     /// <summary>LDIRMV (0059h): BC bytes from VRAM HL to RAM DE.</summary>
     void Ldirmv()

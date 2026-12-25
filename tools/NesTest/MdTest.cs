@@ -206,8 +206,9 @@ static class MdTest
             cramWait > 0 && vramWait == 2 * cramWait && vsramWait == cramWait, ref failed);
         // the same during a 68000 transfer: a line of H40 (18 slots of 190 clocks) moves nine words to VRAM and eighteen to CRAM.
         // In the blank (the vertical blank, or the display off) the table's 205 slots a line apply, and a VRAM word takes two of
-        // them too (the bytes table: 205 bytes a line is 102.5 words). Clocks are whole: a VRAM slot is 2 x 3420 / 205 = 33.4
-        // clocks, cut to 33, and a CRAM slot 3420 / 205 = 16.7, cut to 16, so a blank line moves 103 and 213 words
+        // them too (unverified: the table read as bytes gives 205 bytes = 102.5 words). Clocks are whole: a VRAM word (two slots)
+        // costs 2 x 3420 / 205 = 33.4 clocks, cut to 33, and a CRAM word 3420 / 205 = 16.7, cut to 16, so a blank line moves
+        // 103 and 213 words
         int DmaLine(ushort code, int line, ushort display)
         {
             long at = (start += 1_000_000);

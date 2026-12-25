@@ -385,9 +385,9 @@ public sealed partial class MdVdp
         _code &= 0x1F;
     }
 
-    /// <summary>Access slots a line for the DMA, during the picture and during the blank (MacDonald's DMA bandwidth table, in
-    /// bytes): a fill writes a byte per slot, a copy a byte per two; a transfer from the 68000 takes a slot per word for CRAM and
-    /// VSRAM and two per word for VRAM (written a byte at a time; see <see cref="DmaCost"/>).</summary>
+    /// <summary>Access slots a line for the DMA, during the picture and during the blank (MacDonald's DMA bandwidth table, read as
+    /// bytes: unverified, nothing in the repository shows the table's units): a fill writes a byte per slot, a copy a byte per two;
+    /// a transfer from the 68000 takes a slot per word for CRAM and VSRAM and two per word for VRAM (see <see cref="DmaCost"/>).</summary>
     int DmaPerLine(bool blank) => _dmaMode switch
     {
         1 => H40 ? (blank ? 205 : 18) : (blank ? 167 : 16),
@@ -395,11 +395,11 @@ public sealed partial class MdVdp
         _ => H40 ? (blank ? 102 : 9) : (blank ? 83 : 8),
     };
 
-    /// <summary>Master clocks per unit the DMA moves: a 68000 transfer to VRAM moves a word in two byte slots, in the picture and
-    /// in the blank alike (205 bytes a line in the H40 blank is 102.5 words, the public bandwidth table's bytes), to CRAM / VSRAM a
-    /// word per slot. The clocks are whole: a VRAM word costs 33 of the blank's 33.4 clocks, so the line moves 103 words, not
-    /// 102.5; a CRAM word costs 16 of 16.7, so 213 words, not 205. The division rounds down and is kept, since the baselines are
-    /// recorded with it.</summary>
+    /// <summary>Master clocks per unit the DMA moves. A 68000 transfer to VRAM moves a word in two slots, in the picture and in the
+    /// blank (unverified: the blank doubling rests on the table read as bytes, see <see cref="DmaPerLine"/>); to CRAM / VSRAM a word
+    /// takes one. Decision: whole master clocks. A VRAM word costs 33 of the blank's 33.4 clocks, so a blank line moves 103 VRAM
+    /// words, not the table's 102.5; a CRAM word costs 16 of 16.7, so 213 CRAM words, not 205. Exact per-unit timing from
+    /// <c>LineStart</c> is a follow-up.</summary>
     long DmaCost(bool blank) => _dmaMode == 1 && (_dmaCode & 0x0F) == 0x1 ? 2L * LineClocks / DmaPerLine(blank) : LineClocks / DmaPerLine(blank);
 
     /// <summary>Runs the DMA up to master clock <paramref name="until"/> (it never passes the current line's end; <see cref="Md"/>
