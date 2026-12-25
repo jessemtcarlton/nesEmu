@@ -190,6 +190,9 @@ static class GwArtTest
         Throws<InvalidDataException>("rle: truncated rows", () => RlePicture.Decode(good.AsSpan(0, good.Length - 3)));
         var wide = (byte[])good.Clone(); BinaryPrimitives.WriteUInt16BigEndian(wide, 3);
         Throws<InvalidDataException>("rle: a row wider than the picture", () => RlePicture.Decode(wide));
+        // transparent rows of 8 in a picture said to be 7 wide: no pixel count or offset is off, only the row's width
+        var clear = MakeRle(8, 3, new uint[24]); BinaryPrimitives.WriteUInt16BigEndian(clear, 7);
+        Throws<InvalidDataException>("rle: a transparent run past the picture's width", () => RlePicture.Decode(clear));
         var huge = (byte[])good.Clone(); BinaryPrimitives.WriteUInt16BigEndian(huge, 0xFFFF); BinaryPrimitives.WriteUInt16BigEndian(huge.AsSpan(2), 0xFFFF);
         Throws<InvalidDataException>("rle: a 65535 x 65535 size claim", () => RlePicture.Decode(huge));
         var zero = (byte[])good.Clone(); BinaryPrimitives.WriteUInt16BigEndian(zero, 0);
