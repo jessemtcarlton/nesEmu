@@ -444,8 +444,10 @@ public sealed class MusicPlayer
         IMusicEngine? prev = _engine;
         string? prevPath = _enginePath;
         IMusicEngine? engine;
+        // any failure to open the file refuses the entry with its message, as a seek job's open does (a host's file layer throws its own
+        // types: a document that is gone, a revoked permission, a missing key): the list goes on, and nothing escapes Render
         try { engine = EngineFor(e.Path); }
-        catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException or NotSupportedException)
+        catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             // the playing engine stays when another file fails: only the engine of this file is dropped
             e.Error = ex.Message;

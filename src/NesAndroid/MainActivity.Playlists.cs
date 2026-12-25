@@ -1,5 +1,6 @@
 using System.Text;
 using Android.Content;
+using Android.Provider;
 using MusicCore;
 using NesCore.Music;
 
@@ -31,23 +32,28 @@ public partial class MainActivity
             string? problem = null;
             try
             {
-                var folder = MusicLists.FolderOf(uri, trees) ?? throw new InvalidDataException(
-                    "A playlist names the files in its own folder. Add the folder it is in to the library, then open the playlist from there.");
+                var folder = MusicLists.FolderOf(this, uri, trees, out var refusal) ?? throw new InvalidDataException(refusal!);
+                string listName = MusicLists.NameOf(this, uri) ?? "playlist.m3u";
                 byte[] bytes = MusicLists.Read(resolver, uri.ToString()!, MusicLimits.MaxPlaylistBytes);
+                if (!NesCore.Systems.RomFiles.IsMusicPlaylist(bytes, listName))
+                    throw new InvalidDataException("A playlist of disc images (a disk set) opens on the desktop app only. Open its discs from the library.");
                 var entries = MusicPlaylist.Parse(MusicPlaylist.Decode(bytes), null);
+                if (entries.Count > 100) RunOnUiThread(() => { if (!_destroyed) Toast.MakeText(this, "Finding the files of the playlist…", ToastLength.Short)!.Show(); });
+                var listing = new MusicLists.FolderListing(resolver, folder);
                 var files = new Dictionary<string, (string Uri, string Name)>(StringComparer.Ordinal); // written here, read by the player after this
                 MusicPlaylist.Bind(entries, n =>
                 {
-                    if (MusicLists.Find(resolver, folder, n) is not { } hit) return null;
+                    if (listing.Find(n) is not { } hit) return null;
                     files[hit.Path] = (hit.Uri, n);
                     return hit.Path;
                 });
                 if (!entries.Any(e => e.Error == null)) throw new InvalidDataException(entries.Select(e => e.Error).FirstOrDefault() ?? "The playlist lists no music.");
-                string listName = MusicLists.NameOf(uri) ?? "playlist.m3u";
                 var list = new MusicPlayer(p =>
                 {
-                    var (u, n) = files[p];
-                    return MusicEngines.Open(MusicLists.Read(resolver, u, MusicLimits.MaxFileBytes), n, libraries: false);
+                    // a file that cannot be read now (deleted, moved, its access ended) refuses its entry: the list goes on
+                    if (!files.TryGetValue(p, out var f)) throw new InvalidDataException($"{Path.GetFileName(p)} was not found.");
+                    try { return MusicEngines.Open(MusicLists.Read(resolver, f.Uri, MusicLimits.MaxFileBytes), f.Name, libraries: false); }
+                    catch (Java.Lang.Exception ex) { throw new IOException($"{f.Name} cannot be read ({ex.Message}).", ex); }
                 })
                 { ListPath = folder.Root + listName };
                 list.Entries.AddRange(entries);
@@ -113,8 +119,8 @@ public partial class MainActivity
             if (cur == null) refusal = "Nothing is playing.";
             else
             {
-                if (root == null && _gameDoc != null) root = MusicLists.FolderOf(_gameDoc, trees)?.Root;
-                if (root == null) refusal = "Open the music from a library folder to add it to a playlist.";
+                if (root == null && _gameDoc != null) root = MusicLists.FolderOf(this, _gameDoc, trees, out _)?.Root;
+                if (root == null) refusal = MusicFolders.NotInLibrary;
                 else
                 {
                     foreach (var t in p.CurrentFileTracks()) { tracks.Add(new MusicEntry { Path = root + cur.Name, Name = cur.Name, Format = t.Format, Track = t.Track }); titles.Add(p.TitleOf(t)); }
@@ -173,60 +179,64 @@ public partial class MainActivity
         if (doc == null) return true;
         var trees = LibraryTrees().ToList();
         var resolver = ContentResolver!;
+        // a document the app created (the save, a new list) is removed again when its write is refused; a picked one is never removed
+        bool created = requestCode is RequestSaveList or RequestNewList;
         if (requestCode == RequestSaveList)
         {
             // a copy of the list, taken here, is written by the worker
             List<MusicEntry> copy; string listPath = "";
             lock (_host.EmuLock) { copy = _host.Music.Player.Entries.Select(e => e.Clone()).ToList(); listPath = _host.Music.Player.ListPath ?? ""; }
             string? title = _listTitle;
-            FileWork(() => SaveListTo(resolver, doc, trees, listPath, copy, title));
+            FileWork(() => SaveListTo(this, resolver, doc, trees, listPath, copy, title), created ? doc : null);
         }
         else if (track != null)
         {
             bool existing = requestCode == RequestAddList;
-            FileWork(() => AddTrackTo(resolver, doc, trees, track, existing));
+            FileWork(() => AddTrackTo(this, resolver, doc, trees, track, existing), created ? doc : null);
         }
+        else if (created) FileWork(() => throw new InvalidDataException("Nothing was added."), doc); // a new file with no track to add is removed
         return true;
     }
 
     /// <summary>Writes the list into the picked document: only in the folder its files are in (names are kept relative to it).</summary>
-    static string SaveListTo(ContentResolver resolver, Android.Net.Uri doc, IEnumerable<string> trees, string listPath, List<MusicEntry> entries, string? title)
+    static string SaveListTo(Context context, ContentResolver resolver, Android.Net.Uri doc, IEnumerable<string> trees, string listPath, List<MusicEntry> entries, string? title)
     {
-        var folder = MusicLists.FolderOf(doc, trees) ?? throw new InvalidDataException("Save the list in a library folder: its files are read from there.");
-        string listFolder = listPath[..(listPath.LastIndexOf('/') + 1)];
-        if (listFolder != folder.Root) throw new InvalidDataException("Save the list in the folder its files are in (the same folder as the music).");
-        string newPath = folder.Root + (MusicLists.NameOf(doc) ?? "Playlist.m3u");
+        var folder = MusicLists.FolderOf(context, doc, trees, out var refusal) ?? throw new InvalidDataException(refusal!);
+        if (!MusicFolders.SameFolder(listPath, folder.Root))
+            throw new InvalidDataException("Save the list in the folder its files are in (the same folder as the music).");
+        string name = MusicLists.NameOf(context, doc) ?? "Playlist.m3u";
+        if (!name.EndsWith(".m3u", StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("Name the playlist with .m3u at its end.");
+        string newPath = folder.Root + name;
         MusicLists.Write(resolver, doc, new UTF8Encoding(false).GetBytes(MusicPlaylist.Text(newPath, entries, title)));
-        return "Saved " + Path.GetFileName(newPath);
+        return "Saved " + name;
     }
 
-    /// <summary>Adds a track to the picked playlist file: a new file holds it alone; an existing one keeps its lines and title.</summary>
-    static string AddTrackTo(ContentResolver resolver, Android.Net.Uri doc, IEnumerable<string> trees, MusicEntry track, bool existing)
+    /// <summary>Adds a track to the picked playlist file: a new file holds it alone; an existing one keeps its lines and title. The shared rule
+    /// (MusicPlaylist.AppendText) refuses a file that is not a music playlist before anything is written.</summary>
+    static string AddTrackTo(Context context, ContentResolver resolver, Android.Net.Uri doc, IEnumerable<string> trees, MusicEntry track, bool existing)
     {
-        var folder = MusicLists.FolderOf(doc, trees) ?? throw new InvalidDataException("A playlist file must be in a library folder: its files are read from there.");
-        string listPath = folder.Root + (MusicLists.NameOf(doc) ?? "Playlist.m3u");
-        var entries = new List<MusicEntry>();
-        string? title = null;
-        if (existing)
-        {
-            string text = MusicPlaylist.Decode(MusicLists.Read(resolver, doc.ToString()!, MusicLimits.MaxPlaylistBytes));
-            entries = MusicPlaylist.Parse(text, null);
-            title = MusicPlaylist.TitleOf(text);
-        }
-        if (entries.Count >= MusicLimits.MaxPlaylistEntries) throw new InvalidDataException("The playlist is full.");
-        entries.Add(track);
-        MusicLists.Write(resolver, doc, new UTF8Encoding(false).GetBytes(MusicPlaylist.Text(listPath, entries, title)));
-        return $"Added {Path.GetFileName(track.Path)} to {Path.GetFileName(listPath)}";
+        var folder = MusicLists.FolderOf(context, doc, trees, out var refusal) ?? throw new InvalidDataException(refusal!);
+        string name = MusicLists.NameOf(context, doc) ?? "Playlist.m3u";
+        string text = existing ? MusicPlaylist.Decode(MusicLists.Read(resolver, doc.ToString()!, MusicLimits.MaxPlaylistBytes)) : "";
+        string next = MusicPlaylist.AppendText(text, folder.Root + name, track);
+        MusicLists.Write(resolver, doc, new UTF8Encoding(false).GetBytes(next));
+        return $"Added {Path.GetFileName(track.Path)} to {name}";
     }
 
-    /// <summary>Runs file work on a worker and toasts its message (or its refusal) on the UI thread.</summary>
-    void FileWork(Func<string> work)
+    /// <summary>Runs file work on a worker and toasts its message (or its refusal) on the UI thread. A document the app created
+    /// (<paramref name="created"/>) is removed when the work is refused, so a refused save leaves no empty file behind.</summary>
+    void FileWork(Func<string> work, Android.Net.Uri? created)
     {
+        var resolver = ContentResolver!;
         var t = new Thread(() =>
         {
             string msg;
             try { msg = work(); }
-            catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException or Java.Lang.Exception) { msg = ex.Message; }
+            catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException or Java.Lang.Exception)
+            {
+                msg = ex.Message;
+                if (created != null) { try { DocumentsContract.DeleteDocument(resolver, created); } catch (Java.Lang.Exception) { } }
+            }
             RunOnUiThread(() => { if (!_destroyed) Toast.MakeText(this, msg, ToastLength.Long)!.Show(); });
         }) { IsBackground = true, Name = "Playlist file" };
         t.Start();

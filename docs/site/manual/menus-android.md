@@ -199,7 +199,8 @@ and revert.
 
 The music player is not in this menu: it replaces the picture while a music rip or a playlist plays, and its controls are on the
 player's screen (the track list, the transport, Shuffle and Repeat, the list's **Up**, **Down**, **Remove**, **Rename**, **Add to
-playlist**, **Save list** and **Open list** buttons). See [Music player](music-player.md#android-controls).
+playlist**, **Save list** and **Open list** buttons). See [Music player](music-player.md#android-controls). The playlist buttons and
+their refusals are compiled and checked by their shared rules, not yet run on a device (unverified).
 
 ## NES console revision
 

@@ -63,6 +63,7 @@ static partial class MusicTest
             PlayerChecks();
             StateChecks();
             ListChecks();
+            FileChecks();
             Formats();
             Hostile();
         }

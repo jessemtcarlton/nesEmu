@@ -125,18 +125,31 @@ public sealed class MusicPlayerScreen : LinearLayout
     /// <summary>Asks for a new title of the selected track (an empty one is the file's own title).</summary>
     void RenameSelected()
     {
+        // the track is the one chosen when the dialog opens: a list that changes while it is open does not rename another track
+        MusicEntry? entry = null;
         string? title = null;
         lock (_host.EmuLock)
         {
             var p = _host.Music.Player;
             int i = SelectedRow(p);
-            if (i >= 0 && i < p.Entries.Count) title = p.TitleOf(p.Entries[i]);
+            if (i >= 0 && i < p.Entries.Count) { entry = p.Entries[i]; title = p.TitleOf(entry); }
         }
-        if (title == null) { Toast.MakeText(Context!, "Choose a track first (long-press it).", ToastLength.Short)!.Show(); return; }
+        if (entry == null || title == null) { Toast.MakeText(Context!, "Choose a track first (long-press it).", ToastLength.Short)!.Show(); return; }
         var box = new EditText(Context!) { Text = title };
         new AlertDialog.Builder(Context!)!.SetTitle("Rename track")!.SetView(box)!
-            .SetPositiveButton("OK", (_, _) => { string t = box.Text ?? ""; EditList((p, i) => p.Rename(i, t)); })!
+            .SetPositiveButton("OK", (_, _) => RenameEntry(entry, box.Text ?? ""))!
             .SetNegativeButton("Cancel", (_, _) => { })!.Show();
+    }
+
+    /// <summary>Renames the track that was chosen (its place in the list may have moved; a track no longer in the list is not renamed).</summary>
+    void RenameEntry(MusicEntry entry, string title)
+    {
+        _host.WithMusic(p =>
+        {
+            int i = p.Entries.FindIndex(x => ReferenceEquals(x, entry));
+            if (i >= 0) { p.Rename(i, title); p.Modified = true; }
+        });
+        Bind();
     }
 
     /// <summary>Shows the music player's list (after a load).</summary>
@@ -179,10 +192,10 @@ public sealed class MusicPlayerScreen : LinearLayout
             // the rows again when the list changed, and when the track did (a track that failed to play marks its row missing)
             if (s.Count != _count || s.Index != _shown)
                 rows = p.Entries.Select((e, i) => $"{i + 1}. {p.TitleOf(e)}" + (e.LengthMs >= 0 ? "  " + MusicPlaylist.FormatTime(e.LengthMs) : "")
-                    + (e.Error != null ? "  (missing)" : "")).ToList();
+                    + (e.Error != null ? "  (missing or refused)" : "")).ToList();
             int sel = SelectedRow(p);
             edit = sel >= 0 && sel < p.Entries.Count
-                ? (_sel >= 0 ? "Selected: " : "Track: ") + $"{sel + 1}. {p.TitleOf(p.Entries[sel])}" + (p.Entries[sel].Error != null ? " (missing)" : "")
+                ? (_sel >= 0 ? "Selected: " : "Track: ") + $"{sel + 1}. {p.TitleOf(p.Entries[sel])}" + (p.Entries[sel].Error != null ? " (missing or refused)" : "")
                 : "";
         }
         _editInfo.Text = edit.Length > 0 ? edit : "Long-press a track to choose it for Up, Down, Remove and Rename.";

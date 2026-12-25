@@ -58,20 +58,32 @@ other formats.
 
 ## Android controls
 
-- The screen shows the playing track's tags, the track list (tap to play; a track whose file is not found is marked
-  "(missing)" and skipped), the position with a seek bar, previous / play-pause / next, **Shuffle** and **Repeat**.
+Not verified on a device yet: the Android playlist behaviour below is compiled and checked by its shared rules (NesTest
+musictest), not run on a phone (unverified).
+
+- The screen shows the playing track's tags, the track list (tap to play; a track whose file cannot be found or read is marked
+  "(missing or refused)" and skipped), the position with a seek bar, previous / play-pause / next, **Shuffle** and **Repeat**
+  (unverified).
 - Long-press a track to select it (the caption under the list says which one). **Up**, **Down**, **Remove** and **Rename**
   act on the selected track, or on the playing one when none is selected. Rename sets the track's title (empty: the file's
-  own title). The list changes in memory until it is saved.
+  own title), and changes the track that was chosen when its dialog opened. The list changes in memory until it is saved
+  (unverified).
 - **Add to playlist** adds the playing track to a playlist file: a new one, or an existing one, which is written in place. A
-  rip with several tracks asks which track to add. The music must come from a library folder.
-- **Save list** saves the list as a playlist file in the folder its files are in (the picker must show that folder, or the
-  save is refused). A list keeps its title.
+  rip with several tracks asks which track to add. The music must come from a library folder: a music file or playlist from
+  outside every library folder is refused with a message to open it from the library. An existing file that is not a music
+  playlist (a disk-set list, or any file that is not an .m3u of music) is refused and left as it was. A new file whose write
+  is refused is removed again (unverified).
+- **Save list** saves the list in the folder its files are in (the picker must show that folder, or the save is refused) and
+  its name must end in `.m3u`. A list keeps its title. A new file whose save is refused is removed again (unverified).
 - **Open list** opens a playlist: a `.m3u` from the library, or one picked as a file (Open ROM...). Its files are the files of
   the library folder the playlist is in, so that folder must be in the library (add it first); a playlist outside every
-  library folder is refused.
+  library folder is refused. A playlist of disc images (a disk set) opens on the desktop app only. A list of more than 100
+  entries shows a message while its files are found (unverified).
 - Saving and adding use the system's document picker (the Storage Access Framework), as the WAV export and the battery saves
   do: the rips sit in folders the app reaches only through the picker, and the app's own folder cannot hold them beside a list.
+- A file that cannot be opened when its entry plays (deleted, moved, or its access ended) refuses that entry with its message,
+  and the list goes on (unverified).
+- The ContentCrc is not set when a list is loaded: a known gap (its effect is unverified).
 - Android opens one music file at a time (all its tracks) from the library or a file pick. A music file picked outside a
   library folder plays, but its tracks cannot be added to a playlist. A GSF that names `_lib` libraries needs the desktop app
   (the libraries are read from its folder).
@@ -112,9 +124,12 @@ or missing line is shown in the list with its reason and skipped when playing. *
 are outside its folder (save the list in the music's folder). A GSF's `_lib` files follow the same rules (with `.gsflib`,
 `.gsf` or `.minigsf` names), at most four libraries deep.
 
-On Android the list's folder is the library folder that holds the list. A name is looked up among the documents of that folder,
-by the folder's document id and the name (a storage provider that gives its documents ids without folders cannot be searched:
-its files show as missing). The same name rules apply, and a missing file is shown and skipped as on the desktop.
+On Android the list's folder is the library folder that holds the list (unverified on a device). A name is looked up among the
+documents of that folder, by the folder's document id and the name: a library folder is a tree whose id is `volume:path`
+(`primary:Music`), or a whole volume (`primary:`), and a file below it has an id `volume:path/name`. A file whose storage gives
+no such id (an opaque id), or a file that is not a document of the storage (a `file://` or another app's uri, such as one from
+"Open with"), has no folder that can be read, so it is refused and must be opened from the library. Folders that share a name's
+start (`Music` and `Music2`) are told apart. The same name rules apply, and a missing file is shown and skipped as on the desktop.
 
 ## SID tunes
 

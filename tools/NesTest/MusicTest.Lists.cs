@@ -1,3 +1,4 @@
+using NesAndroid;
 using NesCore.Music;
 
 static partial class MusicTest
@@ -94,5 +95,100 @@ static partial class MusicTest
         Check("the playing file's tracks are listed as entries of that file, and none before a file plays",
             noneBefore && tracks.Count == 3 && tracks.Select(t => t.Track).SequenceEqual(new[] { 0, 1, 2 }) && tracks.All(t => t.Path == "multi.ramp"),
             $"(before {noneBefore}, tracks {tracks.Count})");
+    }
+
+    /// <summary>The Android list rules that need no device: the shared rule for adding a track (AppendText), the folder of a document from its
+    /// storage ids (MusicFolders, linked from src/NesAndroid), the Save list refusal of another folder, a name written with "\", and a file
+    /// that cannot be opened when its entry plays (it is refused and the list goes on).</summary>
+    static void FileChecks()
+    {
+        const string root = "/library/tree/";
+        string listPath = root + "list.m3u";
+        var track = new MusicEntry { Path = root + "sub/b.spc", Name = "sub/b.spc", Format = "SPC", Track = -1 };
+
+        // AppendText: a track is added to a playlist, or to an empty text; a file that is not a music playlist is refused before anything is written
+        string added = MusicPlaylist.AppendText("", listPath, track);
+        var addedBack = MusicPlaylist.Parse(added, null);
+        Check("adding a track to an empty text writes a playlist with that track by its name in the folder",
+            addedBack.Count == 1 && addedBack[0].Name == "sub/b.spc" && added.StartsWith("# BeamRacer playlist", StringComparison.Ordinal));
+        string kept = MusicPlaylist.AppendText("# BeamRacer playlist\n# @TITLE Mine\na.nsf::NSF,2,Second\n", listPath, track);
+        var keptBack = MusicPlaylist.Parse(kept, null);
+        Check("adding a track to a playlist keeps its lines and its # @TITLE, and the track is the last line",
+            keptBack.Count == 2 && keptBack[0].Name == "a.nsf" && keptBack[0].Track == 1 && keptBack[1].Name == "sub/b.spc"
+            && MusicPlaylist.TitleOf(kept) == "Mine");
+        bool binaryRefused = Refuses(() => MusicPlaylist.AppendText("NES\u001a\0\u0001binary", listPath, track));
+        bool diskSetRefused = Refuses(() => MusicPlaylist.AppendText("game.nes\nother.nes\n", listPath, track));
+        bool notM3uRefused = Refuses(() => MusicPlaylist.AppendText("", root + "list.txt", track));
+        bool outsideRefused = Refuses(() => MusicPlaylist.AppendText("", listPath, new MusicEntry { Path = "/elsewhere/x.spc", Name = "x.spc", Track = -1 }));
+        bool fullRefused = Refuses(() => MusicPlaylist.AppendText(string.Concat(Enumerable.Repeat("a.nsf\n", MusicLimits.MaxPlaylistEntries)), listPath, track));
+        Check("adding a track to a file that is not a music playlist, a disk-set list, a file that is not .m3u, a track outside the folder or a full list is refused",
+            binaryRefused && diskSetRefused && notM3uRefused && outsideRefused && fullRefused,
+            $"(binary {binaryRefused}, disk set {diskSetRefused}, not m3u {notM3uRefused}, outside {outsideRefused}, full {fullRefused})");
+
+        // a name written with "\" is the file the finder is asked for with "/"
+        var backslash = MusicPlaylist.Parse("sub\\b.spc\n", null);
+        string? asked = null;
+        MusicPlaylist.Bind(backslash, n => { asked = n; return root + "sub/b.spc"; });
+        Check("a name written with a backslash is asked of the finder with forward slashes, and binds to its file",
+            asked == "sub/b.spc" && backslash[0].Path == root + "sub/b.spc" && backslash[0].Error == null, $"(asked \"{asked}\")");
+
+        // a text's names are written relative to its folder from the file's path (the name the list read is not used)
+        var renamed = new MusicEntry { Path = root + "sub/b.spc", Name = "b.spc", Format = "SPC", Track = -1 };
+        var back = MusicPlaylist.Parse(MusicPlaylist.Text(listPath, [renamed], null), null);
+        Check("a track whose name is only its file name is written with its folder (sub/b.spc) and reads back with it",
+            back.Count == 1 && back[0].Name == "sub/b.spc", $"(written as \"{(back.Count > 0 ? back[0].Name : "")}\")");
+
+        // the folder of a document, from the storage ids (MusicFolders, the Android side's pure rule)
+        var nested = MusicFolders.FolderOf("primary:Music", "primary:Music/sub/list.m3u", true, out _);
+        Check("a document in a subfolder of a library folder has that subfolder as its folder, with its path below the tree",
+            nested != null && nested.DirId == "primary:Music/sub" && nested.Rel == "sub/", $"({nested})");
+        var direct = MusicFolders.FolderOf("primary:Music", "primary:Music/list.m3u", true, out _);
+        Check("a document directly in the library folder has the library folder as its folder",
+            direct != null && direct.DirId == "primary:Music" && string.IsNullOrEmpty(direct?.Rel), $"({direct})");
+        var sibling = MusicFolders.FolderOf("primary:Music", "primary:Music2/list.m3u", true, out string? siblingRefusal);
+        Check("a document of a folder whose name starts with the library folder's (Music2 for Music) is not in the library folder",
+            sibling == null && siblingRefusal == MusicFolders.NotInLibrary);
+        var volumeSub = MusicFolders.FolderOf("primary:", "primary:Music/list.m3u", true, out _);
+        var volumeRoot = MusicFolders.FolderOf("primary:", "primary:list.m3u", true, out _);
+        Check("a volume's root tree ('primary:') holds its folders and the files in its root (the rip's folder is found, not refused)",
+            volumeSub != null && volumeSub.DirId == "primary:Music" && volumeSub.Rel == "Music/" && volumeRoot != null && volumeRoot.DirId == "primary:" && string.IsNullOrEmpty(volumeRoot.Rel),
+            $"(sub {volumeSub}, root {volumeRoot})");
+        var notDoc = MusicFolders.FolderOf("primary:Music", "primary:Music/list.m3u", false, out string? notDocRefusal);
+        Check("a uri that is not a document of the storage (a file:// or another app's uri) has no folder: refused with the message to open from the library",
+            notDoc == null && notDocRefusal == MusicFolders.NotInLibrary);
+        var tree = MusicFolders.FolderOf("primary:Music", "primary:Music", true, out _);
+        var opaque = MusicFolders.FolderOf("1234-ABCD:Music", "msf:123", true, out string? opaqueRefusal);
+        var bare = MusicFolders.FolderOf("1234-ABCD:Music", "123", true, out _);
+        Check("the library folder itself, and opaque ids (msf:123, 123) that are not below it, have no folder: refused",
+            tree == null && opaque == null && opaqueRefusal == MusicFolders.NotInLibrary && bare == null);
+        Check("a Save list in its own folder is saved there, and one in a sibling folder (Music2) or the parent is not",
+            MusicFolders.SameFolder("/library/x/Music/list.m3u", "/library/x/Music/")
+            && !MusicFolders.SameFolder("/library/x/Music2/list.m3u", "/library/x/Music/")
+            && !MusicFolders.SameFolder("/library/x/list.m3u", "/library/x/Music/"));
+
+        // a file that cannot be opened when its entry plays: refused with its message, and the list goes on to its next entry (no exception escapes Render)
+        var opens = new Dictionary<string, int>(StringComparer.Ordinal);
+        var lf = new MusicPlayer(p =>
+        {
+            opens[p] = opens.GetValueOrDefault(p) + 1;
+            if (p == "b.ramp" && opens[p] == 2) throw new KeyNotFoundException("b.ramp is gone");
+            return new RampEngine();
+        }) { SampleRate = 48000 };
+        foreach (var n in new[] { "b.ramp", "a.ramp", "b.ramp" }) lf.Entries.Add(new MusicEntry { Path = n, Name = n, Track = 0, LengthMs = 1000, FadeMs = 0 });
+        Exception? escaped = null;
+        lf.Start(0);
+        var buf = new float[4096 * 2];
+        try { for (int i = 0; i < 2000 && !lf.Stopped; i++) lf.Render(buf); }
+        catch (Exception ex) { escaped = ex; }
+        // the list goes on past the refusal (the start moves to the next playable entry, as a refused entry always does): still playing, not stopped
+        Check("a file that cannot be opened when its entry plays refuses that entry; the list goes on and nothing escapes Render",
+            escaped == null && lf.Entries[2].Error != null && lf.Entries[2].Error!.Contains("gone", StringComparison.Ordinal) && !lf.Stopped && lf.Index >= 0,
+            $"(escaped {escaped?.GetType().Name ?? "none"}, error \"{lf.Entries[2].Error}\", stopped {lf.Stopped}, index {lf.Index})");
+    }
+
+    static bool Refuses(Action a)
+    {
+        try { a(); return false; }
+        catch (InvalidDataException) { return true; }
     }
 }
