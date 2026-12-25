@@ -94,7 +94,7 @@ public sealed partial class SnesSuperFx
             else
             {
                 _r[r] = v;
-                if (r == 14) _romReadyAt = _clock + RomLatency;
+                if (r == 14) LoadRomBuffer(); // (unverified: fullsnes leaves open whether a Super NES write prefetches)
             }
             return;
         }
@@ -108,7 +108,6 @@ public sealed partial class SnesSuperFx
                 {
                     _cbr = 0;
                     InvalidateCache();
-                    _cacheBank = _pbr;
                 }
                 break;
 

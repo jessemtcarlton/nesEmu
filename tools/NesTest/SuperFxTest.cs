@@ -6,7 +6,7 @@ using SnesCore;
 //   CACHE, the SNES's writes to 3100-32FF), the ROM buffer's wait (CLSR), RAM words and bytes (odd addresses, RAMBR, LM / SM /
 //   LMS), the multiplies (and their CFGR clocks), and STOP raising the IRQ. Written from fullsnes's "SNES Cart GSU-n" chapters
 //   (docs/cleanroom/SNESCHIPS.md). Exit code 1 on a failure.
-static class SuperFxTest
+static partial class SuperFxTest
 {
     public static int Run(string[] a)
     {
@@ -184,6 +184,48 @@ static class SuperFxTest
             Eq("the same read waits 5 clocks at 21.4 MHz (CLSR bit 0)", g.Clock, 9);
         }
 
+        // ---- the ROM buffer is fetched when R14 changes, not when ROMBR does (fullsnes "ROM-Read-Data Cache") ----
+        {
+            var rom = new byte[0x10000];
+            rom[0x000C] = 0x5A; // bank 0, 800Ch
+            rom[0x800C] = 0xA5; // bank 1, 800Ch
+            // IWT R14,#800Ch; IBT R0,#1; ROMB; TO R1 GETB; INC R14; DEC R14; TO R2 GETB; STOP
+            byte[] prog = [0xFE, 0x0C, 0x80, 0xA0, 0x01, 0x3F, 0xDF, 0x11, 0xEF, 0xDE, 0xEE, 0x12, 0xEF, 0x00, 0x01];
+            prog.CopyTo(rom, 0x100);
+            var g = new SnesSuperFx(4);
+            g.Attach(rom, new byte[0x8000]);
+            g.WritePort(0x303A, 0x18);
+            g.WritePort(0x301E, 0x00); g.WritePort(0x301F, 0x81);
+            g.Run(2000);
+            Eq("GETB after ROMB alone still reads the old bank's byte (bank 0: 5Ah)", g.GetRegister(1), 0x5A);
+            Eq("INC / DEC of R14 refetch from the new bank (bank 1: A5h)", g.GetRegister(2), 0xA5);
+        }
+
+        // ---- the code cache has no bank: lines loaded at CBR serve any PBR (fullsnes "Code-Cache Loading Notes") ----
+        {
+            var rom = new byte[0x10000]; // bank 1's 0000-01FF (a mirror of its 8000h) is STOPs: from ROM, R0 would stay 0
+            var g = new SnesSuperFx(4);
+            g.Attach(rom, new byte[0x8000]);
+            g.WritePort(0x303A, 0x18);
+            byte[] code = [0xD0, 0xD0, 0x00, 0x01]; // INC R0; INC R0; STOP
+            for (int i = 0; i < 16; i++) g.WritePort(0x3100 + i, i < code.Length ? code[i] : (byte)0x01);
+            g.WritePort(0x3034, 0x01);
+            g.WritePort(0x301E, 0); g.WritePort(0x301F, 0);
+            g.Run(1000);
+            Check("PBR 01h at 0000h runs the cache lines the Super NES wrote (R0 = 2)", g.GetRegister(0) == 2 && !g.Running, Describe(g));
+        }
+
+        // ---- GETBH / GETBL: the other byte comes from Rs (manual book II 9.36, 9.37) ----
+        {
+            var code = new byte[0x20];
+            byte[] prog = [0xF2, 0xBD, 0x4A, 0xB2, 0x16, 0x3D, 0xEF, 0xB2, 0x17, 0x3E, 0xEF];
+            prog.CopyTo(code, 0);
+            code[0x1F] = 0x75;
+            var g = Exec(code, setup: s => { s.WritePort(0x301C, 0x1F); s.WritePort(0x301D, 0x80); });
+            Eq("GETBH with Sreg R2 = 4ABDh, Dreg R6 and the byte 75h gives 75BDh", g.GetRegister(6), 0x75BD);
+            Eq("GETBL with Sreg R2 = 4ABDh, Dreg R7 and the byte 75h gives 4A75h", g.GetRegister(7), 0x4A75);
+        }
+
         // ---- RAM: words, bytes, odd addresses, RAMBR, LM / SM / LMS ----
         {
             var ram = new byte[0x20000];
@@ -350,6 +392,8 @@ static class SuperFxTest
             }
             Check("RPIX waits for the pixel cache's RAM write (8 bpp waits longer than 2 bpp)", Wait(0x1B) > Wait(0x18), $"8 bpp {Wait(0x1B)} 2 bpp {Wait(0x18)}");
         }
+
+        BusChecks(Check, Eq); // SuperFxTest.Bus.cs
 
         Console.WriteLine($"gsutest: {failed} of {total} failed");
         return failed == 0 ? 0 : 1;

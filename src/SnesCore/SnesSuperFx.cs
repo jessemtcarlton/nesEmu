@@ -3,8 +3,9 @@ namespace SnesCore;
 /// <summary>
 /// The Super FX (GSU-1 and GSU-2): the RISC coprocessor that runs a game's own program from the cartridge's ROM and RAM
 /// (Star Fox, Yoshi's Island). This file holds the chip's registers, flags, caches, ROM and RAM access and clock; the
-/// instruction set is in <c>SnesSuperFx.Ops.cs</c> and the Super NES side of its register window in
-/// <c>SnesSuperFx.Ports.cs</c>. Written from the public documentation listed in docs/cleanroom/SNESCHIPS.md (fullsnes, the
+/// instruction set is in <c>SnesSuperFx.Ops.cs</c>, the Super NES side of its register window in <c>SnesSuperFx.Ports.cs</c>,
+/// the pixel cache and PLOT in <c>SnesSuperFx.Pixels.cs</c>, and the cartridge bus (RON / RAN, the schedule) in
+/// <c>SnesSuperFx.Bus.cs</c>. Written from the public documentation listed in docs/cleanroom/SNESCHIPS.md (fullsnes, the
 /// "SNES Cart GSU-n" chapters); the clocks are the documented counts, and what is not documented is marked there.
 /// Clocks are GSU clocks (10.7 MHz or 21.4 MHz, CLSR bit 0).
 /// </summary>
@@ -43,9 +44,9 @@ public sealed partial class SnesSuperFx
     bool _jumpPending, _jumpIsLong;
     ushort _jumpTarget;
     byte _jumpBank;
-    /// <summary>The bank the code cache was filled from; the cache is not used after PBR changes without a CACHE or LJMP.</summary>
-    byte _cacheBank;
     long _clock, _romReadyAt;
+    /// <summary>The ROM buffer: the byte at [ROMBR:R14] fetched when R14 last changed (fullsnes "ROM-Read-Data Cache").</summary>
+    byte _romBuffer;
     /// <summary>The last RAM address used by a load or store (bank bit and address), for SBK.</summary>
     uint _lastRamAddr;
     /// <summary>The 512-byte code cache (also the RAM at PBR:0000-01FF) and whether each 16-byte line holds code.</summary>
@@ -83,17 +84,18 @@ public sealed partial class SnesSuperFx
         _ram = ram;
     }
 
-    /// <summary>Power-on state: registers and flags zero, the cache empty, GO clear.</summary>
-    public void Reset()
+    /// <summary>Power-on state (and the console's reset line): registers and flags zero, the cache empty, GO clear.</summary>
+    public override void Reset()
     {
+        _masterSynced = _masterOwed = 0;
         Array.Clear(_r);
         _sfr = 0;
         _pbr = 0; _romb = 0; _ramb = 0; _cfgr = 0; _clsr = 0; _latch = 0;
         _cbr = 0;
         _sreg = _dreg = 0;
         _jumpPending = _jumpIsLong = false;
-        _jumpTarget = 0; _jumpBank = 0; _cacheBank = 0;
-        _clock = 0; _romReadyAt = 0; _lastRamAddr = 0;
+        _jumpTarget = 0; _jumpBank = 0;
+        _clock = 0; _romReadyAt = 0; _romBuffer = 0; _lastRamAddr = 0;
         Array.Clear(_cache);
         Array.Clear(_cacheValid);
         _colr = _por = _scbr = _scmr = _bramr = 0;
@@ -103,15 +105,48 @@ public sealed partial class SnesSuperFx
     }
 
     /// <summary>Runs the program for at least <paramref name="clocks"/> GSU clocks, or until GO is cleared (an instruction is
-    /// never split, so the run can end a few clocks late).</summary>
-    public void Run(int clocks)
+    /// never split, so the run can end a few clocks late); returns the clocks that passed. A GSU that needs a bus the Super NES
+    /// holds waits out the rest of the run (SnesSuperFx.Bus.cs).</summary>
+    public long Run(long clocks)
     {
-        long end = _clock + clocks;
-        while (Running && _clock < end) Step();
+        long start = _clock, end = _clock + clocks;
+        // SCMR only changes between runs (a Super NES write), so the bus check is needed only when a bus is the Super NES's
+        bool owned = RomOwned && RamOwned;
+        while (Running && _clock < end)
+        {
+            if (!owned && BusBlocked())
+            {
+                _clock = end;
+                break;
+            }
+            Step();
+        }
+        return _clock - start;
     }
+
+    /// <summary>Runs the chip up to the console's master clock <paramref name="master"/>: one GSU clock per master clock at
+    /// 21.4 MHz, one per two at 10.7 MHz, the remainder carried to the next call. A stopped chip owes nothing.</summary>
+    internal void RunTo(long master)
+    {
+        long delta = master - _masterSynced;
+        _masterSynced = master;
+        if (!Running)
+        {
+            _masterOwed = 0;
+            return;
+        }
+        if (delta > 0) _masterOwed += delta;
+        int shift = FastClock ? 0 : 1;
+        long clocks = _masterOwed >> shift;
+        if (clocks > 0) _masterOwed -= Run(clocks) << shift;
+    }
+
+    /// <summary>Diagnostics: called before every opcode byte is fetched when set (PBR, R15).</summary>
+    [NesCore.NonState] public Action<int, int>? StepHook;
 
     void Step()
     {
+        StepHook?.Invoke(_pbr, _r[15]);
         int op = NextByte();
         if (op >= 0x05 && op <= 0x0F)
         {
@@ -188,15 +223,15 @@ public sealed partial class SnesSuperFx
         _pbr = _jumpBank;
         _cbr = (ushort)(_jumpTarget & 0xFFF0);
         InvalidateCache();
-        _cacheBank = _pbr;
     }
 
-    /// <summary>A code byte at <paramref name="pc"/> of PBR: the cache RAM at 0000-01FF, the code cache for the 512 bytes at CBR,
-    /// or ROM / RAM (uncached, slower). A miss in the cache loads its whole 16-byte line.</summary>
+    /// <summary>A code byte at <paramref name="pc"/> of PBR: from the code cache when <paramref name="pc"/> is in the 512 bytes at
+    /// CBR, else from ROM / RAM (uncached, slower). A miss in the cache loads its whole 16-byte line. The cache has no bank: a
+    /// change of PBR keeps the lines (fullsnes "Code-Cache Loading Notes": one must clear the cache by writing GO = 0 when PBR
+    /// changed), and with CBR = 0 the lines the Super NES wrote at 3100-32FF are the code at PBR:0000-01FF.</summary>
     byte CodeByte(ushort pc)
     {
-        if (pc < 0x200) return _cache[pc];
-        if ((ushort)(pc - _cbr) < 0x200 && _cacheBank == _pbr)
+        if ((ushort)(pc - _cbr) < 0x200)
         {
             int line = (pc >> 4) & 31;
             if (!_cacheValid[line])
@@ -289,12 +324,20 @@ public sealed partial class SnesSuperFx
         RamWrite(bank, a, value);
     }
 
-    /// <summary>A read of ROM at [ROMBR:R14] (the GETx opcodes): waits until the ROM buffer has loaded R14 (fullsnes "ROM
-    /// Read-Data Cache"). The clock is advanced to the load's end when the read comes too early.</summary>
+    /// <summary>A read of the ROM buffer (the GETx opcodes): waits until the buffer has loaded (fullsnes "ROM-Read-Data
+    /// Cache"). The clock is advanced to the load's end when the read comes too early.</summary>
     byte RomData()
     {
         if (_clock < _romReadyAt) _clock = _romReadyAt;
-        return RomByte(_romb, _r[14]);
+        return _romBuffer;
+    }
+
+    /// <summary>R14 changed: the ROM buffer fetches [ROMBR:R14]. A later change of ROMBR does not refetch, so a GETx after ROMB
+    /// alone still reads the old bank (fullsnes "ROM-Read-Data Cache").</summary>
+    void LoadRomBuffer()
+    {
+        _romReadyAt = _clock + RomLatency;
+        _romBuffer = RomByte(_romb, _r[14]);
     }
 
     void Spend(int clocks) => _clock += clocks;
@@ -313,7 +356,7 @@ public sealed partial class SnesSuperFx
             return;
         }
         _r[n] = value;
-        if (n == 14) _romReadyAt = _clock + RomLatency;
+        if (n == 14) LoadRomBuffer();
     }
 
     bool Flag(ushort f) => (_sfr & f) != 0;

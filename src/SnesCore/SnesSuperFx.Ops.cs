@@ -95,7 +95,6 @@ public sealed partial class SnesSuperFx
                     case 0x2: // CACHE: CBR = R15 AND FFF0h; every line empty (fullsnes "Code-Cache Loading Notes")
                         _cbr = (ushort)(_r[15] & 0xFFF0);
                         InvalidateCache();
-                        _cacheBank = _pbr;
                         Spend(1);
                         break;
                     case 0x3: // LSR
@@ -404,6 +403,7 @@ public sealed partial class SnesSuperFx
                 {
                     ushort r = (ushort)(_r[n] + 1);
                     _r[n] = r;
+                    if (n == 14) LoadRomBuffer();
                     SetZs(r);
                     Spend(1);
                     break;
@@ -419,18 +419,19 @@ public sealed partial class SnesSuperFx
                 {
                     ushort r = (ushort)(_r[n] - 1);
                     _r[n] = r;
+                    if (n == 14) LoadRomBuffer();
                     SetZs(r);
                     Spend(1);
                     break;
                 }
                 {
-                    // GETB, GETBH, GETBL, GETBS: a ROM byte into Rd
+                    // GETB, GETBH, GETBL, GETBS: a ROM byte into Rd; GETBH and GETBL take the other byte from Rs (SNES
+                    // Development Manual book II 9.36 and 9.37: Sreg R2 = 4ABDh and the byte 75h give 75BDh and 4A75h)
                     byte v = RomData();
-                    ushort d = _r[_dreg];
                     ushort r = alt switch
                     {
-                        1 => (ushort)((d & 0x00FF) | (v << 8)),
-                        2 => (ushort)((d & 0xFF00) | v),
+                        1 => (ushort)((src & 0x00FF) | (v << 8)),
+                        2 => (ushort)((src & 0xFF00) | v),
                         3 => (ushort)(sbyte)v,
                         _ => v,
                     };
