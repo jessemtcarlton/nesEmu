@@ -213,7 +213,7 @@ sources in `docs/cleanroom/FMTOWNS.md`).
     Mouse ~ Egg's and Chef's display loops shift exactly 9 columns into the 9-bit W' starting from word 9 or 10, and 11-17
     columns starting from word 1 or 2, which loses Mickey's figure.
   - Repeat: `NesTest gwtest --part games --roms "<folder of the dumps>"` (every game starts from Game A and moves on Left /
-    Right), and `NesTest gwarttest --segments "<game>.zip" --hold "Game A@300-320"` to watch the segments.
+    Right), and `NesTest gwarttest --segments "<game>.zip" --hold GameA@300-320` to watch the segments.
 - **Proposed correction**: SM510 LB x: "BL3, BL2 <- x(I3) OR x(I2)" (the symbol being inclusive OR). SM-5A: "LB x: BL3 <-
   x(I3) OR x(I2), BL2 <- 0, BL1, BL0 <- x(I3, I2), BM1, BM0 <- x(I1, I0)" (unverified against Sharp's own SM-5A manual).
 - **In BeamRacer**: `src/GwCore/GwCpu.Sm510.cs` and `src/GwCore/GwCpu.Sm5a.cs` (`LbWord`); clean-room note in
