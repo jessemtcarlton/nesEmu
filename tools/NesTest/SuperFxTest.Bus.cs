@@ -136,6 +136,8 @@ static partial class SuperFxTest
                 0x64, 0x10, 0x64, 0x05,             // STZ $10; STZ $05
                 0xA9, 0x00, 0x8D, 0x1E, 0x30,       // R15 low
                 0x58,                               // CLI
+                0x2C, 0x12, 0x42, 0x50, 0xFB,       // BIT $4212; BVC: wait for an H-blank
+                0x2C, 0x12, 0x42, 0x70, 0xFB,       // BIT $4212; BVS: wait for its end, so the GSU starts early in a line
                 0xA9, 0x81, 0x8D, 0x1F, 0x30,       // R15 high: the GSU starts at 8100
                 0xE6, 0x10, 0x80, 0xFC,             // INC $10; BRA the INC
             ];
@@ -146,7 +148,7 @@ static partial class SuperFxTest
             s.Apu.DiscardOutput = true;
             s.Load(rom);
             for (int f = 0; f < 3; f++) s.RunFrame();
-            check("STOP's IRQ reaches the CPU within 2 instructions of its counting loop", s.PeekBus(5) <= 2 && !s.SuperFx!.Running, $"count {s.PeekBus(5)}");
+            check("STOP's IRQ reaches the CPU within 2 rounds of its counting loop", s.PeekBus(5) <= 2 && !s.SuperFx!.Running, $"count {s.PeekBus(5)}");
 
             // an H/V IRQ whose dot falls in the DRAM refresh (HTIME 8Ch: dot 574 of 536-575) still fires (Vortex sets it)
             byte[] timer =
