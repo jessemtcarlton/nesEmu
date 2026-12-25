@@ -160,7 +160,7 @@ run; the timing is coarse (below) and is the next step.
   document that fullsnes cites but does not reproduce ("XXX pg 62..66 timings"). Those pages are not read yet.
 - Second sitting (2026-12-25): the rest of the same fullsnes chapter (the character conversion, the DMA transfers, the timer and
   the timing notes), and the **SNES Development Manual, book II, section 1 (the SA-1)**, the public scan on archive.org
-  (SNESDevManual, read as its OCR text): chapter 2 (the system and the memory speeds, page 1-2-3), chapter 3 (the memory maps
+  (https://archive.org/details/SNESDevManual, the text layer of book II, read 2026-12-25): chapter 2 (the system and the memory speeds, page 1-2-3), chapter 3 (the memory maps
   and the backup-data protection), chapter 4 (every register, with initial values), chapter 5 (control: reset, interrupts,
   messages, vectors), chapter 6 (character conversion types 1 and 2, the step lists), chapter 8 (the variable-length bit
   reader), chapter 9 (normal DMA, its priority and its transfer times, table 1-9-3) and the timing pages (1-5-5).
@@ -192,7 +192,7 @@ No emulator source was read.
   console runs it to its own time after each CPU instruction and before each console access to the ports, I-RAM or BW-RAM, so
   the two CPUs are at most one SA-1 instruction apart (the stated granularity). Bus cycles: 2 master clocks for I-RAM, ports and
   internal cycles, 4 for BW-RAM, ROM 2, or 4 while the console's CPU runs its program from ROM (manual 1-2-3). The console's CPU
-  is fixed at 2.68 MHz (manual 3.3.6.1: no high-speed mode), so MEMSEL is ignored. Checked: loops counted per frame in I-RAM
+  is fixed at 2.68 MHz (manual 3.3.6.1, page 1-3-3: no high-speed mode), so MEMSEL is ignored. Checked: loops counted per frame in I-RAM
   (16245 against 16244 computed), in ROM with the console on ROM (11168 / 11168) and in BW-RAM (11912 / 11912).
 - **Control and interrupts** (manual chapter 5): CCNT's reset bit (initial 20h) holds the SA-1 CPU, clearing it starts it at
   CRV; wait and stop bits; messages both ways (SCNT / CCNT low nibbles, read in SFR / CFR); IRQs both ways and the SA-1's NMI;
@@ -206,10 +206,15 @@ No emulator source was read.
   bit-planed characters of 2, 4 or 8 bits, width 1-32 characters from CDMA; the chip flags CHDMA and the console ends with CDMA
   bit 7) and type 2 (the SA-1 writes eight pixels a row to BRF 2240h-224Fh; every row goes to I-RAM at DDA, two buffers in
   turn). Checked against a planar conversion computed by the test.
-- **Bit reader start**: **inferred:** VDA is a CPU address in a ROM area, taken through the Super MMC like the DMA source.
-  fullsnes guesses a plain ROM offset ("probably originated at 000000h"); Jumpin' Derby writes D73F7Ch and D73A3Ch, which are
-  HiROM bank addresses past the end of a plain offset. How checked: `sneschips trace --sa1` port log; a sa1test check reads
-  C1:0010 with CXB 1 as ROM 110010h. (unverified on hardware)
+- **Bit reader start**: what a game shows is only that the start must land inside the ROM. Jumpin' Derby (2 MiB ROM) writes
+  DXB = 81h at its first frame and every VDA in bank D7 (D73F7Ch, D73A3Ch). The first wiring read VDA as an unfolded offset,
+  past the end of the ROM, and the reader returned zeros (menus on white, the lower half of the screen empty). Now the start is
+  folded into the ROM: through the Super MMC, D7:3F7C with DXB 81h is ROM 173F7Ch, and fullsnes's plain offset ("probably
+  originated at 000000h") folded into 2 MiB is 173F7Ch too, so the game does not tell the two apart. The only other game of the
+  set that writes VDA, Mini Yonku Shining Scorpion, writes 00:0000 (offset 0 either way). **Untested choice:** VDA is taken
+  as a CPU address through the Super MMC, like the DMA source (unverified). How checked: `sneschips trace --sa1` port logs of
+  the 34 games; sa1test reads D7:3F7C on a 2 MiB cartridge with DXB 81h as ROM 173F7Ch, and a second check (C1:0010 with CXB 1
+  reads ROM 110010h) pins the untested choice.
 - **Saves**: BW-RAM is the battery RAM when the chipset says battery (35h), written to the .srm file. Save states carry the
   SA-1 CPU, I-RAM, ports, timer and DMA state through the state walker (the layout signature follows the fields); checked: a
   second console loaded from a state runs on alike for 60 frames, and the raw state (rewind, run-ahead, netplay) replays alike.
@@ -236,6 +241,9 @@ No emulator source was read.
 - The bit reader: the manual's chapter 8 example counts bits from the word boundary of the start address, the fullsnes
   pseudo-code keeps a cumulative bit position from the start. The fullsnes model is kept; Jumpin' Derby, which uses the reader,
   runs its menus with it.
+- RetroAchievements' Super NES memory map: whether it maps the SA-1's I-RAM into the achievements space was not checked
+  (no access to the rcheevos memory-map documentation in this sitting), so the "achievements" space keeps work RAM and
+  cartridge RAM only (unverified).
 
 ### What the first step builds
 

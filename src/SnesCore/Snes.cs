@@ -572,7 +572,7 @@ public sealed partial class Snes : ICpuBus
             case 0x420A: _vtime = (ushort)((_vtime & 0xFF) | (v & 1) << 8); break;
             case 0x420B: _mdmaPending = v; break;
             case 0x420C: _hdmaen = v; break;
-            case 0x420D: _memsel = _sa1 != null ? (byte)0 : v; break; // SA-1 boards run the CPU at 2.68 MHz only (Development Manual book II 1-2-3)
+            case 0x420D: _memsel = _sa1 != null ? (byte)0 : v; break; // SA-1 boards have no 3.58 MHz mode (Development Manual book II 3.3.6.1, page 1-3-3)
             case >= 0x4300 and < 0x4380:
                 if ((a & 0xF) <= 0xB) _dma[a & 0x7F] = v;
                 else if ((a & 0xF) == 0xF) _dma[(a & 0x70) | 0xB] = v;

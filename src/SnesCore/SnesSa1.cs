@@ -119,11 +119,14 @@ public sealed partial class SnesSa1 : SnesCoprocessor, ICpuBus
     /// <summary>The console's side is about to touch the SA-1: bring the SA-1 up to the console's time first.</summary>
     void CatchUp() => RunTo(_snes.Clock);
 
-    /// <summary>The checks a loaded state must pass (indexes are masked where they are used; this keeps the clocks sane).</summary>
+    /// <summary>The checks a loaded state must pass: the clocks sane, and the bit reader's position not negative (its window is
+    /// read at the position as an index). The other state values used as indexes are masked where they are used (I-RAM, BW-RAM,
+    /// BRF, the MMC registers) or range-checked (ROM offsets).</summary>
     internal bool StateIsConsistent()
     {
         long now = _snes.Clock;
-        return _clock >= now - (1L << 20) && _clock <= now + (1L << 20) && _timerBase <= _clock && _clock - _timerBase < 1L << 50;
+        return _clock >= now - (1L << 20) && _clock <= now + (1L << 20) && _timerBase <= _clock && _clock - _timerBase < 1L << 50
+            && _bits.BitPosition >= 0;
     }
 
     // ---------------------------------------------------------------- ROM through the Super MMC

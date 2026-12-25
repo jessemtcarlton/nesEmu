@@ -42,8 +42,9 @@ public sealed class SnesSa1BitReader
     /// fixed mode).</summary>
     public void Advance() => _bitPosition += ((_length - 1) & 0x0F) + 1;
 
-    /// <summary>The 16-bit window at the current position (2306h-2307h read it). A ROM offset past the end of the ROM reads as
-    /// zero; fullsnes does not say what the chip returns there (unverified).</summary>
+    /// <summary>The 16-bit window at the current position (230Ch-230Dh read it). A ROM offset past the end of the ROM reads as
+    /// zero; fullsnes does not say what the chip returns there (unverified). A negative position (only from a damaged state, which
+    /// the chip's state check refuses) reads as zero too.</summary>
     public ushort Window(byte[] rom)
     {
         ArgumentNullException.ThrowIfNull(rom);
@@ -52,7 +53,7 @@ public sealed class SnesSa1BitReader
         for (int i = 0; i < 4; i++)
         {
             long at = offset + i;
-            uint b = at < rom.Length ? rom[at] : 0u;
+            uint b = at >= 0 && at < rom.Length ? rom[at] : 0u;
             dword |= b << (8 * i);
         }
         return (ushort)(dword >> (int)(_bitPosition & 15));

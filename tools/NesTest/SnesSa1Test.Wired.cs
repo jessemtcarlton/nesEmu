@@ -10,9 +10,9 @@ static partial class SnesSa1Test
 
     /// <summary>A 4 MiB SA-1 cartridge (map mode 23h, chipset 35h: ROM, RAM, battery, coprocessor; 32 KiB BW-RAM). The console's
     /// program starts at 00:8000 (offset 0); the SA-1's programs go at 00:9000 (offset 1000h) and its handlers at 9100h / 9200h.</summary>
-    static byte[] Sa1Rom()
+    static byte[] Sa1Rom(int size = 0x400000)
     {
-        var rom = new byte[0x400000];
+        var rom = new byte[size];
         int h = 0x7FC0;
         const string title = "SA1 TEST";
         for (int i = 0; i < 21; i++) rom[h + i] = (byte)(i < title.Length ? title[i] : ' ');
@@ -20,7 +20,7 @@ static partial class SnesSa1Test
         rom[h + 0x1C] = 0xFF; rom[h + 0x1D] = 0xFF;
         rom[h + 0x3C] = 0x00; rom[h + 0x3D] = 0x80; // reset 8000
         rom[h + 0x2E] = 0x00; rom[h + 0x2F] = 0x88; // native IRQ 8800
-        for (int b = 0; b < 4; b++) rom[b * 0x100000 + MarkerOffset] = (byte)(0xB0 + b);
+        for (int b = 0; b * 0x100000 < size; b++) rom[b * 0x100000 + MarkerOffset] = (byte)(0xB0 + b);
         Put(rom, 0, 0x78, 0x80, 0xFE); // sei; bra * (the console runs from ROM)
         return rom;
     }
@@ -78,6 +78,8 @@ static partial class SnesSa1Test
         WiredDma();
         WiredCharConversion();
         WiredStates();
+        WiredConsoleSide();
+        WiredStateChecks();
     }
 
     static void WiredMap()
@@ -345,7 +347,18 @@ static partial class SnesSa1Test
         bus.Write(0x2258, 0x00);
         bus.Write(0x2259, 0x10); bus.Write(0x225A, 0x00); bus.Write(0x225B, 0xC1);
         int hi = bus.Read(0x230C) | bus.Read(0x230D) << 8;
-        Check(hi == 0xBEEF, $"VDA is a CPU address through the Super MMC: C1:0010 with CXB 1 reads ROM 110010h ({hi:X4})");
+        Check(hi == 0xBEEF, $"VDA through the Super MMC (pins the untested choice): C1:0010 with CXB 1 reads ROM 110010h ({hi:X4})");
+
+        // Jumpin' Derby's case: a 2 MiB cartridge, DXB 81h, VDA D7:3F7C; the start must land inside the ROM (173F7Ch, which the
+        // plain offset folded into 2 MiB gives too), not read zeros past the end
+        var small = Sa1Rom(0x200000);
+        Put(small, 0x173F7C, 0x21, 0x43);
+        var (_, chip2, bus2) = Boot(small);
+        chip2.Write(0x2221, 0x81);
+        bus2.Write(0x2258, 0x00);
+        bus2.Write(0x2259, 0x7C); bus2.Write(0x225A, 0x3F); bus2.Write(0x225B, 0xD7);
+        int jd = bus2.Read(0x230C) | bus2.Read(0x230D) << 8;
+        Check(jd == 0x4321, $"VDA D7:3F7C on a 2 MiB cartridge with DXB 81h reads ROM 173F7Ch ({jd:X4})");
     }
 
     static void WiredDma()
@@ -471,5 +484,109 @@ static partial class SnesSa1Test
         s.LoadStateRaw(snapshot);
         for (int i = 0; i < 30; i++) s.RunFrame();
         Check(s.StateHash() == first, "the raw state (rewind, run-ahead, netplay) replays the SA-1 alike");
+    }
+
+    /// <summary>A console program at 00:8000: a short wait (the SA-1 is counting by then), one general DMA of 256 bytes on channel
+    /// 0 between the fixed address <paramref name="chipAddress"/> in the SA-1's space and work RAM 7E:2000 (through $2180), then,
+    /// after a DMA into the chip, a long read of that address stored at 7E:0100.</summary>
+    static byte[] ConsoleDma(bool intoChip, uint chipAddress)
+    {
+        var p = new List<byte> { 0x78, 0xA2, 0x00, 0xCA, 0xD0, 0xFD }; // sei; ldx #0; dex; bne
+        void Sta(int port, int v) => p.AddRange(Set(port, v));
+        Sta(0x2181, 0x00); Sta(0x2182, 0x20); Sta(0x2183, 0x00);
+        Sta(0x4300, intoChip ? 0x88 : 0x08); // fixed A-bus address; B to A when into the chip
+        Sta(0x4301, 0x80);
+        Sta(0x4302, (int)(chipAddress & 0xFF)); Sta(0x4303, (int)(chipAddress >> 8 & 0xFF)); Sta(0x4304, (int)(chipAddress >> 16));
+        Sta(0x4305, 0x00); Sta(0x4306, 0x01);
+        Sta(0x420B, 0x01);
+        if (intoChip) p.AddRange([0xAF, (byte)chipAddress, (byte)(chipAddress >> 8), (byte)(chipAddress >> 16), 0x8F, 0x00, 0x01, 0x7E]);
+        p.AddRange([0x80, 0xFE]);
+        return [.. p];
+    }
+
+    /// <summary>The console's DMA against an SA-1 counting loop (I-RAM 0 or BW-RAM 0): the 256 bytes read (DMA from the chip) or,
+    /// after 256 bytes of work RAM were written into the counter's low byte, how far the count got past the last byte written.</summary>
+    static (byte[] Read, int Left) DmaAgainstCount(bool bwram, bool intoChip)
+    {
+        var rom = Sa1Rom();
+        byte[] loop = bwram ? [.. Preamble, .. Set(0x2227, 0x80), 0xC2, 0x20, 0xEE, 0x00, 0x60, 0x80, 0xFB] : [.. Preamble, .. CountLoop];
+        Put(rom, 0x1000, loop);
+        Put(rom, 0, ConsoleDma(intoChip, bwram ? 0x400000u : 0x003000u));
+        var (s, chip, _) = Boot(rom);
+        Start(chip, 0x9000);
+        s.RunFrame();
+        var read = new byte[256];
+        for (int i = 0; i < 256; i++) read[i] = s.PeekBus(0x7E2000 + i);
+        return (read, (s.PeekBus(0x7E0100) - s.PeekBus(0x7E20FF)) & 0xFF);
+    }
+
+    static void WiredConsoleSide()
+    {
+        // each console access to the chip first brings the SA-1 up to the console's time (SnesSa1.CatchUp); a DMA runs between
+        // two instructions, so without it the SA-1 stands still for the whole transfer
+        var (iramRead, _) = DmaAgainstCount(bwram: false, intoChip: false);
+        int spread = (iramRead[255] - iramRead[0]) & 0xFF;
+        Check(spread > 40, $"the console's reads of I-RAM catch the SA-1 up: a 256-byte DMA of the SA-1's I-RAM counter sees it climb by {spread}");
+        var (bwRead, _) = DmaAgainstCount(bwram: true, intoChip: false);
+        spread = (bwRead[255] - bwRead[0]) & 0xFF;
+        Check(spread > 30, $"the console's reads of BW-RAM (bank 40) catch the SA-1 up: the counter climbs by {spread} during the DMA");
+        var (_, iramLeft) = DmaAgainstCount(bwram: false, intoChip: true);
+        Check(iramLeft < 20, $"the console's writes to I-RAM catch the SA-1 up: right after a 256-byte DMA into the counter it is {iramLeft} past the last byte written (about 90 if the SA-1 ran only after the DMA)");
+        var (_, bwLeft) = DmaAgainstCount(bwram: true, intoChip: true);
+        Check(bwLeft < 20, $"the console's writes to BW-RAM (bank 40) catch the SA-1 up: right after a 256-byte DMA into the counter it is {bwLeft} past the last byte written");
+
+        // MEMSEL: SA-1 boards have no 3.58 MHz mode (manual 3.3.6.1), so a loop from bank 80 runs alike after $420D = 1
+        int Loops(bool fast)
+        {
+            var rom = Sa1Rom();
+            Put(rom, 0, 0x78, 0x5C, 0x10, 0x80, 0x80); // sei; jml 80:8010 (ROM 200010h, EXB = 2)
+            Put(rom, 0x200010, [.. Set(0x420D, fast ? 1 : 0), 0x18, 0xFB, 0xC2, 0x20, 0xE6, 0x00, 0x80, 0xFC]); // clc; xce; rep #20h; inc $00; bra
+            var (s, _, _) = Boot(rom);
+            s.RunFrame();
+            int a = s.PeekBus(0x7E0000) | s.PeekBus(0x7E0001) << 8;
+            s.RunFrame();
+            return ((s.PeekBus(0x7E0000) | s.PeekBus(0x7E0001) << 8) - a) & 0xFFFF;
+        }
+        int slow = Loops(false), fast = Loops(true);
+        Check(slow > 1000 && slow == fast, $"MEMSEL is ignored on an SA-1 board: a loop in bank 80 runs {fast} times a frame after $420D = 1, {slow} without");
+
+        // the "iram" memory space (debugger, RAM search, cheats)
+        var (s2, chip2, _) = Boot(Sa1Rom());
+        var iram = s2.Memory.FirstOrDefault(m => m.Name == "iram");
+        iram?.Poke(5, 0x99);
+        Check(iram != null && iram.Size == 0x800 && iram.Searchable && iram.BaseAddress == 0x3000 && chip2.IRam[5] == 0x99,
+            "the memory space \"iram\": 2 KiB, searchable, at 3000h, and a poke shows in the chip's I-RAM");
+    }
+
+    static T Field<T>(object o, string name) =>
+        (T)o.GetType().GetField(name, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(o)!;
+
+    static void SetField(object o, string name, object value) =>
+        o.GetType().GetField(name, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.SetValue(o, value);
+
+    static void WiredStateChecks()
+    {
+        // the SA-1's clock is part of the desync hash (netplay, replays)
+        var (s, chip, bus) = Boot(Sa1Rom());
+        s.RunFrame();
+        uint h = s.StateHash();
+        SetField(chip, "_clock", chip.Clock + 2);
+        Check(s.StateHash() != h, "StateHash covers the SA-1's clock");
+
+        // a damaged state with a negative bit-reader position: refused on load, and the window read does not throw
+        var bits = Field<SnesSa1BitReader>(chip, "_bits");
+        SetField(bits, "_bitPosition", -64L);
+        bool readOk;
+        try { _ = bus.Read(0x230C); readOk = true; }
+        catch (IndexOutOfRangeException) { readOk = false; }
+        var state = s.SaveState();
+        var (b, chipB, busB) = Boot(Sa1Rom());
+        b.RunFrame();
+        uint hb = b.StateHash();
+        bool refused;
+        try { b.LoadState(state); refused = false; }
+        catch (InvalidDataException) { refused = true; }
+        Check(readOk && refused && b.StateHash() == hb && chipB.Cpu != null && busB.Read(0x230C) == busB.Read(0x230C),
+            $"a state with the bit reader at position -64 is refused and the console unchanged; the window reads without throwing (read {readOk}, refused {refused})");
     }
 }

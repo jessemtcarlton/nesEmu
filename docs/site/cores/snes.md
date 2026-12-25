@@ -226,7 +226,7 @@ small `SnesCoprocessor` base (`Read`, `Write`, `Reset`).
 instruction and before every console access to the SA-1's ports, I-RAM or BW-RAM (`SnesSa1.RunTo`), so the two CPUs are at
 most one SA-1 instruction apart. An SA-1 bus cycle is 2 master clocks (I-RAM, ports, internal cycles, ROM), 4 for BW-RAM,
 and 4 for ROM while the console's CPU also runs from ROM (manual page 1-2-3). The console's CPU stays at 2.68 MHz on SA-1
-boards (MEMSEL ignored). A normal DMA copies at once and flags its end after the documented transfer time. Not modelled: the
+boards (MEMSEL ignored; manual 3.3.6.1). A normal DMA copies at once and flags its end after the documented transfer time. Not modelled: the
 manual's finer waits, the holds when both CPUs access BW-RAM or I-RAM together, the arithmetic unit's execution time.
 
 ## Firmware

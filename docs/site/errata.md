@@ -214,25 +214,42 @@ sources in `docs/cleanroom/FMTOWNS.md`).
 
 ---
 
-## SA-1: details the documents leave open
+## SA-1: either write enable opens the BW-RAM protected area to both CPUs
 
-Settled by what games need (details in `docs/cleanroom/SNESCHIPS.md`, SA-1 section).
+- **Document**: SNES Development Manual, book II, section 1, 4.1.22 SBWE and 4.1.23 CBWE (https://archive.org/details/SNESDevManual);
+  fullsnes (nocash), "SA-1 Memory Control", 2226h-2228h.
+- **Says**: SWEN (2226h bit 7) "cancels BW-RAM write protection from Super NES CPU" and CWEN (2227h bit 7) "from SA-1 CPU",
+  which reads as one bit per CPU; fullsnes asks whether the protection can be disabled "via ports 2226h/2227h?".
+- **Shown**: Kirby's Dream Land 3 (USA) sets SBWE = 80h, CBWE = 00h and BWPA = 02h (the first 1 KiB protected), then has the
+  SA-1 write BW-RAM 0014h, the flag the console's loop at C1:0914 waits for. With one bit per CPU the write is lost and the game
+  stays on a white screen; with either bit opening the area to both CPUs the intro runs.
+- **Evidence**: `NesTest snesrun "Kirby's Dream Land 3 (USA).zip" --frames 1200 --watch-bw 14` (the byte changes only with the
+  second reading) and `--png <file>` at frame 1200 (the intro's panels); `NesTest sa1test` ("either write enable opens the
+  protected area to both CPUs").
+- **Proposed correction**: add to 4.1.22-4.1.23: "The protected area is writable by both CPUs while either SWEN or CWEN is 1."
+- **In BeamRacer**: `src/SnesCore/SnesSa1.cs` (`BwOpen`); clean-room note in `docs/cleanroom/SNESCHIPS.md`.
+- **Confidence**: likely (one game, no contradiction).
+- **Status**: drafted (2026-12-25).
 
-- **BW-RAM write protection (SBWE / CBWE)**: the SNES Development Manual, book II, 4.1.22-4.1.23, says SWEN (2226h bit 7)
-  "cancels BW-RAM write protection from Super NES CPU" and CWEN (2227h bit 7) "from SA-1 CPU"; fullsnes asks whether the
-  protection can be disabled "via ports 2226h/2227h?". Kirby's Dream Land 3 (USA) sets SBWE = 80h, CBWE = 00h and BWPA = 02h
-  (the first 1 KiB protected) and then has the SA-1 write BW-RAM 0014h, the flag the console's loop at C1:0914 waits for. If
-  each bit opens the area only to its own CPU, the write is lost and the game stays on a white screen; if either bit opens it
-  to both CPUs, the intro runs. Evidence: `NesTest snesrun "Kirby's Dream Land 3 (USA).zip" --frames 1200 --watch-bw 14`
-  (the byte changes only with the second reading) and `--png` at frame 1200 (the intro's panels). Proposed addition to
-  4.1.22-4.1.23: "The protected area is writable by both CPUs while either SWEN or CWEN is 1." In BeamRacer:
-  `src/SnesCore/SnesSa1.cs` (`BwOpen`). Confidence: likely (one game, no contradiction). Status: drafted (2026-12-25).
-- **Bit reader start address (VDA)**: fullsnes, "SA-1 Variable-Length Bit Processing", gives VDA as a 24-bit address that
-  "probably originated at 000000h" (a plain ROM offset). Jumpin' Derby (Japan, 2 MiB ROM, DXB left at 2) writes VDA = D73F7Ch
-  and D73A3Ch, HiROM bank addresses. Taken as plain offsets they read ROM 173F7Ch (repeated past 2 MiB) and the menus are drawn
-  on white with the lower half of the screen empty; read through the Super MMC (bank D7 through DXB: 273F7Ch, repeated to
-  073F7Ch) the menus and the horse pictures draw. Evidence: `NesTest sneschips trace "Jumpin' Derby (Japan).zip" 0 --sa1
-  --count 3000 --span 900` (the port log) and `NesTest sneschips sweep <dir> <out> --chip Sa1 --pngs 900`. Proposed
-  correction: "VDA is a CPU address in the ROM areas (00-3F, 80-BF:8000-FFFF, C0-FF), mapped by the Super MMC registers like
-  the DMA source address." In BeamRacer: `src/SnesCore/SnesSa1.Io.cs` (`BitReaderStart`). Confidence: likely (one game).
-  Status: drafted (2026-12-25).
+---
+
+## SA-1: the bit reader's start address (VDA) must wrap into the ROM
+
+- **Document**: fullsnes (nocash), "SA-1 Variable-Length Bit Processing", 2259h-225Bh.
+- **Says**: VDA is a 24-bit address that "probably originated at 000000h" (a plain ROM offset); nothing on addresses past the
+  end of the ROM.
+- **Shown**: Jumpin' Derby (Japan, 2 MiB ROM) writes DXB = 81h at its first frame and every VDA in bank D7 (D73F7Ch, D73A3Ch).
+  Read as an unfolded offset the start is past the end of the ROM and the reader returns zeros: the menus draw on white with
+  the lower half of the screen empty. Folded into the ROM the menus and the horse pictures draw. Taken through the Super MMC,
+  D7:3F7C with DXB 81h is ROM 173F7Ch, the same as the plain offset folded into 2 MiB, so the game does not tell which of the
+  two the chip does (unverified). The only other game of the set that writes VDA (Mini Yonku Shining Scorpion, 00:0000) reads
+  offset 0 under either.
+- **Evidence**: `NesTest sneschips trace "Jumpin' Derby (Japan).zip" 0 --sa1 --count 3000 --span 900` (the port log: 2221h = 81h
+  at frame 1, VDA writes in bank D7) and `NesTest sneschips sweep <dir> <out> --chip Sa1 --pngs 900`; `NesTest sa1test` ("VDA
+  D7:3F7C on a 2 MiB cartridge with DXB 81h reads ROM 173F7Ch").
+- **Proposed correction**: "VDA's start wraps into the ROM (Jumpin' Derby writes addresses in bank D7 on a 2 MiB ROM). Whether
+  it is a plain offset or a CPU address mapped by the Super MMC is not known."
+- **In BeamRacer**: `src/SnesCore/SnesSa1.Io.cs` (`BitReaderStart`: folded, through the Super MMC as an untested choice);
+  clean-room note in `docs/cleanroom/SNESCHIPS.md`.
+- **Confidence**: open (one game, and it does not decide the mapping).
+- **Status**: drafted (2026-12-25).

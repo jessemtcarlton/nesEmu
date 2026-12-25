@@ -253,8 +253,11 @@ public sealed partial class SnesSa1
         }
     }
 
-    /// <summary>The bit reader's start: VDA is a CPU address in a ROM area, taken through the Super MMC like the DMA's SDA (fullsnes
-    /// guesses a plain ROM offset; Jumpin' Derby writes D73F7Ch and D73A3Ch, HiROM addresses), then read on linearly in the ROM.</summary>
+    /// <summary>The bit reader's start, folded into the ROM, then read on linearly. What games show: the start must land inside the
+    /// ROM (Jumpin' Derby, 2 MiB, writes VDA D73F7Ch and D73A3Ch with DXB = 81h; read as an unfolded offset it was past the end and
+    /// read zeros). How VDA maps is an untested choice (unverified): it is taken as a CPU address through the Super MMC, like the
+    /// DMA's SDA; fullsnes guesses a plain ROM offset ("probably originated at 000000h"). For that game both give ROM 173F7Ch, and
+    /// the only other game of the set that writes VDA (Mini Yonku Shining Scorpion, 00:0000) reads offset 0 under either.</summary>
     uint BitReaderStart(uint vda)
     {
         uint bank = vda >> 16 & 0xFF;
