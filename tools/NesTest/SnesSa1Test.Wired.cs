@@ -359,6 +359,10 @@ static partial class SnesSa1Test
         bus2.Write(0x2259, 0x7C); bus2.Write(0x225A, 0x3F); bus2.Write(0x225B, 0xD7);
         int jd = bus2.Read(0x230C) | bus2.Read(0x230D) << 8;
         Check(jd == 0x4321, $"VDA D7:3F7C on a 2 MiB cartridge with DXB 81h reads ROM 173F7Ch ({jd:X4})");
+        chip2.Write(0x2221, 0x87);
+        bus2.Write(0x225B, 0xD7);
+        jd = bus2.Read(0x230C) | bus2.Read(0x230D) << 8;
+        Check(jd == 0x4321, $"VDA beyond the ROM folds into it (pins the fold choice, unverified on hardware): D7:3F7C with DXB 87h, 773F7Ch, reads 173F7Ch ({jd:X4})");
     }
 
     static void WiredDma()
@@ -572,6 +576,19 @@ static partial class SnesSa1Test
         uint h = s.StateHash();
         SetField(chip, "_clock", chip.Clock + 2);
         Check(s.StateHash() != h, "StateHash covers the SA-1's clock");
+        h = s.StateHash();
+        chip.IRam[0x700] ^= 0xFF;
+        Check(s.StateHash() != h, "StateHash covers the SA-1's I-RAM");
+        h = s.StateHash();
+        chip.Cpu.E = !chip.Cpu.E;
+        Check(s.StateHash() != h, "StateHash covers the SA-1 CPU's emulation flag");
+        chip.Cpu.E = !chip.Cpu.E;
+
+        // the debugger's and cheats' bus view: peek and poke reach I-RAM and BW-RAM without side effects
+        s.PokeBus(0x003005, 0x5A);
+        Check(chip.IRam[5] == 0x5A && s.PeekBus(0x003005) == 0x5A, $"PokeBus / PeekBus reach I-RAM at 00:3005 ({chip.IRam[5]:X2}, {s.PeekBus(0x003005):X2})");
+        s.PokeBus(0x400010, 0xA7);
+        Check(s.Cart!.Sram[0x10] == 0xA7 && s.PeekBus(0x400010) == 0xA7, $"PokeBus / PeekBus reach BW-RAM at 40:0010 ({s.Cart.Sram[0x10]:X2}, {s.PeekBus(0x400010):X2})");
 
         // a damaged state with a negative bit-reader position: refused on load, and the window read does not throw
         var bits = Field<SnesSa1BitReader>(chip, "_bits");

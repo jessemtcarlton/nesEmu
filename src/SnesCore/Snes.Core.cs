@@ -183,7 +183,7 @@ public sealed partial class Snes : ICartridgeCore
         if (_sa1 != null)
         {
             var sc = _sa1.Cpu;
-            W(sc.A); W(sc.X); W(sc.Y); W(sc.S); W(sc.D); W(sc.PC); B(sc.DBR); B(sc.PBR); B(sc.P); W(_sa1.Clock);
+            W(sc.A); W(sc.X); W(sc.Y); W(sc.S); W(sc.D); W(sc.PC); B(sc.DBR); B(sc.PBR); B(sc.P); B(sc.E ? (byte)1 : (byte)0); W(_sa1.Clock);
             A(_sa1.IRam);
         }
         return h;

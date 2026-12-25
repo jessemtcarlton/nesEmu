@@ -400,7 +400,7 @@ public sealed partial class Snes : ICpuBus
             if (a < 0x2000) return _wram[a];
             if (a < 0x2100) return _mdr;
             if (a < 0x2200) return ReadB(a & 0xFF);
-            // the SA-1's ports and I-RAM (its map marks 0000-5FFF PageNone, so it is asked first), else the Super FX's window
+            // the SA-1 answers 2200-3FFF (its map has no chip pages there); otherwise the Super FX's window at 3000-3FFF
             if (a < 0x4000)
                 return _sa1 != null ? _sa1.Read((int)addr, _mdr)
                     : a >= 0x3000 && Coprocessor != null && Cart!.KindAt(addr) == SnesCartridge.PageChip ? Coprocessor.Read(Cart.ChipRegisterAt(addr), _mdr) : _mdr;
