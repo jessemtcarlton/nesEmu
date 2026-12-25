@@ -50,15 +50,14 @@ CD, MSX / MSX2 for both MSX models). With no game loaded, everything is shown, s
 - **FDS disk** (Famicom Disk System games): Eject, Disk 1A, Disk 1B, ...
 - **FDS BIOS** (NES only): Auto, Built-in, Original only, Library; **Set disksys.rom…** (reads "Set disksys.rom… (set)" once a
   file is installed).
-- **Insert coin (Vs.)**, **Vs. DIP switches…** (Vs. System games)
+- **Insert coin (Vs.)**, **Vs. System DIP switches…** (Vs. System games)
 - **Battery saves**: **Export battery save…**, **Import battery save…** (games with a battery), **Export all saves
   (.zip)…**, **Import all saves (.zip)…**
 
 ## RetroAchievements
 
 **Log in…** / **Log out**, **Switch user…**, **Achievements…**, **Profile (web)**, **Game page (web)**, **Hardcore
-mode**. Caption: "Hardcore: no save-state loading, rewind, cheats, slow motion, frame advance, movie playback, Lua writes or
-debug tools. Turning it on restarts the game." See [RetroAchievements](achievements.md).
+mode**. Caption: "Hardcore: no save-state loading, rewind, slow motion, frame advance, cheats, movie playback, Lua, RAM search, the TAS editor, the debugger, the memory viewer, the code/data logger, overclock, reduce slowdown and plugin commands that change the game. Turning it on restarts the game." See [RetroAchievements](achievements.md).
 
 ## Save / load state
 
@@ -78,7 +77,7 @@ default), **Resume when a game opens** (Ask, Always, Never) and **Autosave every
 - **NES ports** (NES only): **Port 1**, **Port 2**: Controller, Zapper (tap to shoot), Arkanoid paddle (drag, tap), Power Pad side A,
   Power Pad side B.
 - **Expansion port** (NES only): None, Famicom 4-player, Arkanoid (FC).
-- **Four Score (4 players)** (NES only), **Auto-select devices from ROM** (NES only).
+- **Four Score (4 players)** (NES only), **Choose devices by the game** (NES only).
 - **Turbo rate** (a − / + stepper, "N / s").
 - **Touch d-pad**: 8-way (diagonals), 4-way.
 - **Show turbo buttons**, **Microphone button (Famicom)** (NES only).
@@ -199,7 +198,7 @@ and revert.
 
 **CPU** and **PPU** (the same lists as on the desktop, see [Desktop menus](menus-desktop.md#emulation--console-revision-nes-only)),
 **Region (with Auto revisions)** (Auto, NTSC, PAL, Dendy), **Use the game's suggested revisions (Vs. System, Dendy)**. A
-change power-cycles the game.
+change restarts the game.
 
 ## Speed & audio
 

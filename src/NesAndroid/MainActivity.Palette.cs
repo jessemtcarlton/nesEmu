@@ -117,7 +117,7 @@ public partial class MainActivity
         if (vs == null) return;
         var names = Enumerable.Range(1, 8).Select(i => "DIP " + i).ToArray();
         var state = Enumerable.Range(0, 8).Select(i => (vs.Dip & (1 << i)) != 0).ToArray();
-        new AlertDialog.Builder(this)!.SetTitle("Vs. DIP switches")!
+        new AlertDialog.Builder(this)!.SetTitle("Vs. System DIP switches")!
             .SetMultiChoiceItems(names, state, (_, e) => state[e.Which] = e.IsChecked)!
             .SetPositiveButton("OK", (_, _) =>
             {

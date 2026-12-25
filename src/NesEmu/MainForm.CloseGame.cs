@@ -46,7 +46,7 @@ public sealed partial class MainForm
         {
             Host.AutoStateOnClose = _settings.AutoStateOnClose = !_settings.AutoStateOnClose; _settings.Save();
         })
-        { Checked = _settings.AutoStateOnClose, ToolTipText = "Close game, opening another game and quitting write \"Auto (on close)\", kept apart from the ten slots." };
+        { Checked = _settings.AutoStateOnClose, ToolTipText = "Closing, opening another game or quitting saves an \"Auto (on close)\" state."};
         _autoMenu.DropDownItems.Add(onClose);
         var resume = new ToolStripMenuItem("&Resume when a game opens");
         foreach (var (key, name) in new[] { ("ask", "&Ask"), ("always", "A&lways"), ("never", "&Never") })

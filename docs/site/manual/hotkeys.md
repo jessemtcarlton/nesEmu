@@ -15,9 +15,9 @@ binding next to their items.
 
 | Hotkey (as named in the dialog) | Default | Notes |
 |---|---|---|
-| Fast forward (hold) | Tab | speed from Emulation > Speed > Fast-forward speed |
+| Fast-forward (hold) | Tab | speed from Emulation > Speed > Fast-forward speed |
 | Rewind (hold) | Backspace | when Emulation > Rewind is on; refused in hardcore |
-| Toggle fast forward | ` (backtick), Shift+Tab | |
+| Toggle fast-forward | ` (backtick), Shift+Tab | |
 | Toggle slow motion | \\ (backslash) | refused in hardcore |
 | Pause / resume | P | |
 | Frame advance | F6 | pauses first; hold to repeat; refused in hardcore |
@@ -164,8 +164,8 @@ complete".
 | Hotkey | Default |
 |---|---|
 | Open menu | Mode (the controller's Home / PS / Xbox button), or L3 + R3 (both sticks pressed in) |
-| Fast forward (hold) | R1 |
-| Fast forward (toggle) | (none) |
+| Fast-forward (hold) | R1 |
+| Fast-forward (toggle) | (none) |
 | Rewind (hold) | L1 |
 | Pause / resume | (none) |
 | Save state | (none) |

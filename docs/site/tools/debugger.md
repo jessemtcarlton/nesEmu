@@ -143,7 +143,7 @@ instructions. Logging runs through the debugger loop, so rewind is suspended mea
 
 **Region** lists the memory spaces the running console has: `cpu` (CPU bus $0000-$FFFF), `ram` (CPU RAM, 2 KB), `save` (PRG RAM
 at $6000), `vram` (PPU bus $0000-$3FFF), `oam`, `palette` (32), `achievements` (the RetroAchievements map), `prg` (PRG ROM) and
-`chr` (CHR, writable only for CHR RAM). **Go to ($)** and **Go**. Click a byte and type hex digits to edit it ("Click a byte, then
+`chr` (CHR, writable only for CHR RAM). **Go to $** and **Go**. Click a byte and type hex digits to edit it ("Click a byte, then
 type hex digits to edit"); PRG ROM is read-only, CHR is writable only for CHR RAM. Edits are blocked in hardcore mode. RAM
 search's **Show in memory viewer** opens this window.
 

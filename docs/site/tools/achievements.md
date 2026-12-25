@@ -39,8 +39,8 @@ Hardcore is **active** only when all of these hold (`AchievementSession.Hardcore
 
 So a game without an achievement set, or playing while logged out, runs without restrictions even with the setting on.
 
-Turning hardcore **on** while such a game runs restarts it (power cycle) after a confirmation ("Turning on hardcore mode
-restarts the game (power cycle). Unsaved progress is lost."). On the desktop it also closes the Debugger, Code/Data Logger, RAM
+Turning hardcore **on** while such a game runs restarts it after a confirmation that starts with the caption quoted below,
+then "Unsaved progress is lost." On the desktop it also closes the Debugger, Code/Data Logger, RAM
 Search, Memory Viewer, TAS Editor and Lua windows, stops a running Lua script and a movie, and puts slow motion back to 100%.
 The notice "Hardcore mode: the game was restarted" follows. The window title gets "[RetroAchievements hardcore]".
 
@@ -66,16 +66,20 @@ The notice "Hardcore mode: the game was restarted" follows. The window title get
 | Movie playback | blocked | blocked | "Movie playback is disabled in ..." |
 | TAS editor | blocked | (no TAS editor) | "The TAS editor is disabled in ..." |
 | Reduce slowdown | turned off | turned off | - |
+| Overclock CPU | turned off | turned off | "Overclock CPU - off in hardcore mode" (the menu label) |
 | Netplay below 100% | the host cannot pick it; a hardcore guest is refused by a slower session | same | "Speeds below 100% are not allowed in RetroAchievements hardcore mode" |
 | Plugin commands that change the emulation | blocked | *(unverified on Android)* | "<command> is disabled in RetroAchievements hardcore mode" |
 
 The desktop messages appear in the status bar ("... is disabled in RetroAchievements hardcore mode"), and the achievement
 overlay shows "Hardcore mode: <feature> is disabled in hardcore mode".
 
-The menu tooltip sums it up: "Hardcore: unlocks count for the hardcore leaderboards. Save-state loading, rewind, cheats, slow
-motion, frame advance, movie playback, the TAS editor, Lua memory writes, the debugger and memory tools are disabled. Turning
-it on restarts the game." Android's caption: "Hardcore: no save-state loading, rewind, cheats, slow motion, frame advance, movie
-playback, Lua writes or debug tools. Turning it on restarts the game."
+The one caption, shared by the desktop confirmation and Android's switch (`HardcoreRules.Caption` in `NesCore`):
+"Hardcore: no save-state loading, rewind, slow motion, frame advance, cheats, movie playback, Lua, RAM search, the TAS editor, the debugger, the memory viewer, the code/data logger, overclock, reduce slowdown and plugin commands that change the game. Turning it on restarts the game."
+
+On the desktop the menu items that hardcore turns off are greyed out while it is on, with " - off in hardcore mode" added to
+their labels (Tools, Debug, File > Load state, Emulation > Frame advance, Frame rewind, Rewind and the speeds below 100%,
+Movie > Play, Play from start and the TAS editor, Emulation > Speed > Toggle slow motion and Reduce slowdown). Ctrl+F, Ctrl+L and
+Ctrl+D are refused with the same message. Their menu description says the rest.
 
 ## Also true in softcore
 

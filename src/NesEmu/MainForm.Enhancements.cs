@@ -36,17 +36,13 @@ public sealed partial class MainForm
         {
             sprites = new ToolStripMenuItem("Remove sprite &limit (less flicker)", null, (_, _) => SetEnhancements(family, Now() with { NoSpriteLimit = !Now().NoSpriteLimit }))
             {
-                ToolTipText = $"Draws every sprite of a line, past the console's {EnhancementSet.SpriteLimitText(family)}: less flicker and fewer\n"
-                    + "vanishing sprites. Games run exactly as on the console (its overflow and collision flags are unchanged); only the picture changes.\n"
-                    + "Games that use the limit to hide sprites on purpose keep it. In netplay every player sees the host's choice.",
+                ToolTipText = "Draws every sprite past the console's limit: less flicker. Only the picture changes.",
             };
             menu.DropDownItems.Add(sprites);
         }
         var oc = new ToolStripMenuItem("&Overclock CPU (reduce slowdown)")
         {
-            ToolTipText = "Gives the main CPU extra time each frame, after the picture is drawn, so games slow down less than on the console.\n"
-                + "Video and sound keep their timing. Off is the real console; a few games may misbehave with it.\n"
-                + "Not available in RetroAchievements hardcore mode. In netplay every player runs the host's choice; movies record it.",
+            ToolTipText = "Extra CPU time each frame: games slow down less. A few misbehave. Off in hardcore mode.",
         };
         var ocItems = new List<(int Percent, ToolStripMenuItem Item)>();
         foreach (int p in Enhancements.OverclockSteps)
@@ -62,8 +58,8 @@ public sealed partial class MainForm
             colour = new ToolStripMenuItem("&Colour correction (LCD colours)", null, (_, _) => SetEnhancements(family, Now() with { ColourCorrection = !Now().ColourCorrection }))
             {
                 ToolTipText = family == EnhancementFamily.GameBoy
-                    ? "Game Boy Color games in the colours of the Color's screen (softer, less saturated) instead of the raw values."
-                    : "Game Boy Advance games in the colours of the GBA's unlit screen (darker mid tones, softer) instead of the raw values.",
+                    ? "Game Boy Color games in the colours of its screen: softer, less saturated."
+                    : "Game Boy Advance games in its unlit screen's colours: darker mid tones, softer.",
             };
             menu.DropDownItems.Add(colour);
         }
@@ -71,13 +67,18 @@ public sealed partial class MainForm
         {
             var e = Now();
             bool netplay = Host.NetplayActive, hardcore = Host.Hardcore, movie = Host.Movies.Active; // a movie sets the overclock and the sprite limit
-            if (sprites != null) { sprites.Checked = e.NoSpriteLimit; sprites.Enabled = !netplay && !movie; }
+            if (sprites != null)
+            {
+                sprites.Checked = e.NoSpriteLimit;
+                sprites.Enabled = !netplay && !movie;
+                sprites.Text = "Remove sprite &limit (less flicker)" + (sprites.Enabled ? "" : " - off in netplay and movies");
+            }
             foreach (var (p, it) in ocItems) it.Checked = p == e.Overclock;
             // the running game's core may not take it (the 32X and the Sega CD: their work is not the 68000's)
             bool runs = !(Host.IsLoaded && Host.Core is IEnhancedCore ec && EnhancementSet.FamilyOf(Host.Core.System) == family
                 && (ec.Offered & EnhancementKinds.Overclock) == 0);
             oc.Enabled = !netplay && !hardcore && !movie && runs;
-            oc.Text = "&Overclock CPU (reduce slowdown)" + (movie ? " - not while a movie plays or records" : hardcore ? " - off in hardcore mode" : !runs ? " - not for this game's system"
+            oc.Text = "&Overclock CPU (reduce slowdown)" + (movie ? " - not while a movie plays or records" : netplay ? " - not in netplay" : hardcore ? " - off in hardcore mode" : !runs ? " - not for this game's system"
                 : e.Overclock > 0 ? $": +{e.Overclock}%" : "");
             if (colour != null) colour.Checked = e.ColourCorrection;
         };

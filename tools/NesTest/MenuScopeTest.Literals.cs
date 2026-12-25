@@ -29,7 +29,7 @@ static partial class MenuScopeTest
     static readonly Regex ShowsStatement = new(@"^if\s*\(\s*Shows\(\s*MenuScope\.(\w+)\s*\)\s*\)\s*[^{\s]", RegexOptions.Compiled);
     /// <summary>The run-time guards (<c>if (_host.X)</c>) that only one system's game can satisfy: the host property, the systems.
     /// Each is a fact about the emulator (an FDS disk is a Famicom Disk System game), listed here so the check can see it.</summary>
-    static readonly Dictionary<string, ConsoleSystem[]> HostGuards = new() { ["IsFds"] = [ConsoleSystem.Nes] };
+    static readonly Dictionary<string, ConsoleSystem[]> HostGuards = new() { ["IsFds"] = [ConsoleSystem.Nes], ["NesActive"] = [ConsoleSystem.Nes] };
     static readonly Regex HostHeader = new(@"if\s*\(\s*_host\.(\w+)\s*\)$", RegexOptions.Compiled);
     static readonly Regex TernaryBefore = new(@"Shows\(\s*MenuScope\.(\w+)\s*\)\s*\?\s*$", RegexOptions.Compiled);
     static readonly Regex MethodHeader = new(@"^(?!(if|for|foreach|while|switch|using|lock|catch|else|do|return|new)\b)[\w<>\[\],.?\s]*\b(\w+)\s*\([^;{}]*\)$", RegexOptions.Compiled);
@@ -117,6 +117,25 @@ static partial class MenuScopeTest
             foreach (var st in statements)
                 if (st.Start <= lit.Pos && lit.Pos < st.End) lit.Blocks.Add(st);
         return found;
+    }
+
+    /// <summary>Android has no accelerator marker, so a desktop-style "&amp;x" in a label literal would show the ampersand on screen.
+    /// Checks every MainActivity*.cs string literal (not a comment) for an '&amp;' followed by a letter; "Save &amp; run" and "&amp;&amp;" are
+    /// real text and are not counted.</summary>
+    static void CheckNoBareAmpersand(string dir, Action<string, bool> check)
+    {
+        var accelerator = new Regex("\"(?:[^\"\\\n]|\\.)*(?<!&)&(?=[A-Za-z])(?:[^\"\\\n]|\\.)*\"", RegexOptions.Compiled);
+        foreach (var file in Directory.GetFiles(dir, "MainActivity*.cs").OrderBy(f => f, StringComparer.Ordinal))
+        {
+            var lines = File.ReadAllLines(file);
+            for (int i = 0; i < lines.Length; i++)
+            {
+                if (lines[i].TrimStart().StartsWith("//", StringComparison.Ordinal)) continue;
+                foreach (Match m in accelerator.Matches(lines[i]))
+                    check($"{Path.GetFileName(file)}:{i + 1} label literal {m.Value} has a desktop accelerator '&' (Android shows it)", false);
+            }
+        }
+        check("the Android labels have no desktop accelerator '&'", true);
     }
 
     /// <summary>Checks every MainActivity*.cs literal that names a system inside a menu builder (see the class summary).</summary>

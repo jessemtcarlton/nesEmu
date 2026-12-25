@@ -38,7 +38,7 @@ The FDS, GBA, Super NES add-ons (Sufami Turbo, Satellaview), Pokémon Mini, 32X 
 | From library | From library (the copy found in the library folders) | Library | only a copy the library scan found ([BIOS files in the library](#bios-files-in-the-library)); the game does not start without it |
 
 Automatic also uses a copy found in the library when no file of yours is found, before the built-in one. **From library** is
-greyed out on the desktop (with a tooltip saying why) while the library holds no usable copy; on Android choosing it then
+greyed out on the desktop (its label says why) while the library holds no usable copy; on Android choosing it then
 shows a note and keeps the old choice.
 
 Where the settings are:

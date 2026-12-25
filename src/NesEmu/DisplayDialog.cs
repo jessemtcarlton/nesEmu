@@ -12,6 +12,10 @@ public sealed class DisplayDialog : Form
     readonly ComboBox _aspect = new() { DropDownStyle = ComboBoxStyle.DropDownList };
     readonly ComboBox _filter = new() { DropDownStyle = ComboBoxStyle.DropDownList };
     readonly ComboBox _gbPalette = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+    // one tooltip for the dialog: made with it, disposed with it
+    readonly ToolTip _tips = new() { InitialDelay = 400, AutoPopDelay = 15000 };
+    /// <summary>The tip of the aspect ratio drop-down (selftest: the dialog's tooltips are there).</summary>
+    internal string? AspectTip => _tips.GetToolTip(_aspect);
     readonly CheckBox _integer = new() { Text = "Integer scaling (largest whole multiple, black bars)", AutoSize = true };
     readonly ComboBox _tvFrame = new() { DropDownStyle = ComboBoxStyle.DropDownList };
     readonly ComboBox _rotation = new() { DropDownStyle = ComboBoxStyle.DropDownList };
@@ -121,6 +125,23 @@ public sealed class DisplayDialog : Form
             Row("Input display opacity", op);
         }
 
+        Disposed += (_, _) => _tips.Dispose();
+        _tips.SetToolTip(_aspect, "8:7: the NES's own pixel shape. 4:3: fill a TV-shaped picture.");
+        _tips.SetToolTip(_filter, "How pixels are drawn; the same choice as View > Filter.");
+        _tips.SetToolTip(_tube, "Scanlines and CRT filters only: the tube on its side, for vertical arcade games.");
+        _tips.SetToolTip(_tvFrame, "A TV around the picture; works with any filter.");
+        _tips.SetToolTip(_glass, "Reflections and the LCD grid over the picture. Off: pure pixels.");
+        _tips.SetToolTip(_handheld, "Which handheld frames Game Boy, Color and Advance games.");
+        _tips.SetToolTip(_shell, "Pocket and wide handhelds only.");
+        _tips.SetToolTip(_backlight, "Pocket and wide handhelds: a lit screen. The brick and tiny handhelds are never lit.");
+        foreach (var edge in new[] { _top, _bottom, _left, _right }) _tips.SetToolTip(edge, "Hide this edge of the picture, where many games draw garbage (pixels).");
+        _tips.SetToolTip(_scan, "Scanlines and CRT filters only.");
+        _tips.SetToolTip(_bloom, "CRT filter only.");
+        _tips.SetToolTip(_mask, "CRT filter only.");
+        _tips.SetToolTip(_maskType, "CRT filter only. Auto follows the TV frame's era.");
+        _tips.SetToolTip(_gbPalette, "Original Game Boy games: grey or the green of its screen.");
+        if (_applyInput != null)
+            foreach (var c in new Control[] { _idMode, _idCorner, _idSize, _idOpacity }) _tips.SetToolTip(c, "Shown when View > On-screen display > Input display is on.");
         var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, AutoSize = true };
         var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, AutoSize = true };
         var buttons = new FlowLayoutPanel { FlowDirection = FlowDirection.RightToLeft, Dock = DockStyle.Fill, AutoSize = true };

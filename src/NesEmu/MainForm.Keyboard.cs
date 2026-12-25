@@ -13,8 +13,8 @@ public sealed partial class MainForm
     const uint ImeDefault = 0x10;
 
     readonly ToolStripStatusLabel _kbLabel = new("KEYBOARD") { Visible = false, ForeColor = Theme.Cyan, ToolTipText = "Keyboard capture: every key goes to the emulated machine. Scroll Lock (Input > Keyboard capture) gives the keys back." };
-    readonly ToolStripMenuItem _kbCapture = new("Keyboard &capture") { CheckOnClick = true, ToolTipText = "Every PC key goes to the emulated computer's keyboard (by position), none drives a pad or a hotkey.\nWithout capture only keys that are bound to nothing reach it." };
-    readonly ToolStripMenuItem _kbSymbolic = new("&Type characters (symbolic keyboard)") { CheckOnClick = true, ToolTipText = "While capturing: the characters you type are typed on the machine with its own keys (\" is Shift+2 on a C64),\ninstead of the key in the same place. Arrows, function keys and Return stay positional." };
+    readonly ToolStripMenuItem _kbCapture = new("Keyboard &capture") { CheckOnClick = true, ToolTipText = "Every key goes to the emulated computer, by position, not to pads or hotkeys."};
+    readonly ToolStripMenuItem _kbSymbolic = new("&Type characters (symbolic keyboard)") { CheckOnClick = true, ToolTipText = "Type characters as written (\" is Shift+2 on a C64) instead of by key position."};
     readonly ToolStripMenuItem _kbPaste = new("&Paste text into the machine");
     readonly ToolStripMenuItem _kbStop = new("&Stop typing");
     readonly ToolStripMenuItem _mediaMenu = new("&Media") { Visible = false };

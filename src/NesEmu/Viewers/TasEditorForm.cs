@@ -33,8 +33,14 @@ public sealed class TasEditorForm : ViewerForm
     public TasEditor? Editor => Host.Tas;
     public string? ProjectPath => _path;
 
+    readonly ToolTip _tips = new();
+
     public TasEditorForm(EmulatorHost host, Settings settings, Func<bool>? onClose = null) : base(host, "TAS Editor")
     {
+        Disposed += (_, _) => _tips.Dispose(); // the window's one ToolTip
+        _tips.SetToolTip(_record, "On: buttons you press are written at the cursor; off: the input log only plays.");
+        _tips.SetToolTip(_follow, "Keep the playing frame in view.");
+        _tips.SetToolTip(_play, "Play or pause.");
         _settings = settings;
         _closeTas = onClose;
         _roll = new PianoRoll(host) { Dock = DockStyle.Fill };
@@ -100,9 +106,12 @@ public sealed class TasEditorForm : ViewerForm
         // toolbar: transport, seek, recording
         var bar = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, WrapContents = true, Padding = new Padding(4, 2, 4, 2) };
         var back = new Button { Text = "◀ Frame", AutoSize = true };
+        _tips.SetToolTip(back, "One frame back.");
         var fwd = new Button { Text = "Frame ▶", AutoSize = true };
         var start = new Button { Text = "|◀ Start", AutoSize = true };
+        _tips.SetToolTip(start, "Go to frame 0.");
         var go = new Button { Text = "Seek", AutoSize = true };
+        _tips.SetToolTip(go, "Go to the frame typed beside it.");
         back.Click += (_, _) => { var t = Host.FrameRewind(); if (t.Length > 0) _status.Text = t; };
         fwd.Click += (_, _) => { Host.Paused = true; Host.StepFrame(); };
         start.Click += (_, _) => { Host.Paused = true; Host.TasSeek(0); };

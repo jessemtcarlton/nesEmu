@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using NesCore.Achievements;
 using NesCore.Firmware;
 using NesCore.Systems;
 
@@ -19,6 +20,13 @@ static partial class Program
         if (!File.Exists(gb)) { Console.WriteLine("selftest: library filter skipped (no testroms/gb/acid2/dmg-acid2.gb)"); return 0; }
         int fail = 0;
         void Check(bool ok, string what) { if (!ok) { fail++; Console.Error.WriteLine("selftest: library filter: FAIL " + what); } }
+        static void OpenSubmenus(ToolStripItem parent)
+        {
+            if (parent is not ToolStripDropDownItem d) return;
+            if (d is ToolStripMenuItem { DropDownItems.Count: > 0 } m) m.ShowDropDown();
+            foreach (ToolStripItem c in d.DropDownItems) OpenSubmenus(c);
+        }
+        static IEnumerable<ToolStripMenuItem> MenuItemsUnder(ToolStripItem parent) => parent is ToolStripDropDownItem d ? d.DropDownItems.OfType<ToolStripMenuItem>().SelectMany(i => new[] { i }.Concat(MenuItemsUnder(i))) : Enumerable.Empty<ToolStripMenuItem>();
         string dir = Path.Combine(Path.GetFullPath(outDir), "library-filter"), nesOnly = Path.Combine(Path.GetFullPath(outDir), "library-filter-nes");
         Directory.CreateDirectory(dir);
         Directory.CreateDirectory(nesOnly);
@@ -124,19 +132,95 @@ static partial class Program
             Check(ShellOpen.ExplorerTarget(Path.Combine(zipPath, "Game (USA).nes"), true) == "/select,\"" + Path.GetFullPath(zipPath) + "\"", "a game in a zip selects the zip");
             File.Delete(zipPath);
 
-            // the menus' descriptions show in the status line, not as tooltips over the menu
+            // the menus' descriptions show in the status line, not as tooltips over the menu; one that fits the line hides the
+            // other fields of the line and gives them back when the pointer leaves (beside the menu when it does not fit)
             var menu = form.MainMenuStrip!;
             Check(!menu.ShowItemToolTips, "the menu bar shows no tooltips over its items");
+            // every description is one sentence of at most 90 characters, no line breaks; a path (Recent ROMs, patches) is data
+            int described = 0;
             ToolStripMenuItem? tipped = null;
+            MenuHints.TestDriving = true; // a real pointer over an open menu would show a description: the hints are driven below
             foreach (var top in menu.Items.OfType<ToolStripMenuItem>())
             {
                 top.ShowDropDown(); Pump(20);
                 Check(!top.DropDown.ShowItemToolTips, top.Text + " menu shows no tooltips over its items");
-                tipped ??= top.DropDownItems.OfType<ToolStripMenuItem>().FirstOrDefault(i => !string.IsNullOrEmpty(i.ToolTipText) && i.Visible);
+                foreach (var it in MenuItemsUnder(top))
+                {
+                    string tip = it.ToolTipText ?? "";
+                    if (tip.Length == 0 || Path.IsPathRooted(tip)) continue;
+                    described++;
+                    Check(tip.Length <= 90 && !tip.Contains('\n'), $"\"{it.Text}\" has a description of at most 90 characters, no line breaks: {tip.Length} characters: {tip}");
+                    if (tipped == null && it.Enabled && it.Visible && it.OwnerItem == top) tipped = it;
+                }
                 if (tipped == null) top.HideDropDown();
-                else { MenuHints.TestHover(tipped, leave: false); Check(form.StatusText == MenuHints.HintOf(tipped), $"hovering \"{tipped.Text}\" shows its description in the status line: \"{form.StatusText}\""); MenuHints.TestHover(tipped, leave: true); Check(form.StatusText != MenuHints.HintOf(tipped), "leaving it puts the status line back"); top.HideDropDown(); break; }
             }
+            Check(described >= 40, $"the menus carry their descriptions: {described} found");
             Check(tipped != null, "a menu item with a description was found");
+            if (tipped != null)
+            {
+                var top = (ToolStripMenuItem)tipped.OwnerItem!;
+                top.ShowDropDown(); Pump(20);
+                MenuHints.TestHover(tipped, leave: false); // a pointer already over the item, as a real one would be
+                MenuHints.TestHover(tipped, leave: true); // so no hint of that hover is on the line when it is read
+                var shownBefore = form.StatusFieldsVisible(); string textBefore = form.StatusText;
+                MenuHints.TestHover(tipped, leave: false);
+                bool inLine = MenuHints.ShownInLine(tipped) == true;
+                if (inLine)
+                {
+                    Check(form.StatusText == MenuHints.HintOf(tipped), $"hovering \"{tipped.Text}\" shows its description in the status line: \"{form.StatusText}\"");
+                    Check(form.StatusFieldsVisible().All(v => !v), "a description in the status line hides the other fields of the line");
+                }
+                else Check(form.StatusFieldsVisible().SequenceEqual(shownBefore), "a description beside the menu leaves the status line's fields alone");
+                MenuHints.TestHover(tipped, leave: true);
+                Check(form.StatusText == textBefore, $"leaving it puts the status line back (before \"{textBefore}\", after \"{form.StatusText}\")");
+                // both branches, whatever the real room is: a line that fits takes the line, one that does not goes beside the menu
+                MenuHints.RoomForTest = int.MaxValue;
+                MenuHints.TestHover(tipped, leave: false);
+                Check(MenuHints.ShownInLine(tipped) == true && form.StatusText == MenuHints.HintOf(tipped), $"a description with room takes the status line: \"{form.StatusText}\"");
+                MenuHints.TestHover(tipped, leave: true);
+                MenuHints.RoomForTest = 0;
+                MenuHints.TestHover(tipped, leave: false);
+                Check(MenuHints.ShownInLine(tipped) == false && form.StatusFieldsVisible().SequenceEqual(shownBefore), "a description with no room goes beside the menu and leaves the status line alone");
+                MenuHints.TestHover(tipped, leave: true);
+                MenuHints.RoomForTest = null;
+                Check(form.StatusFieldsVisible().SequenceEqual(shownBefore) && form.StatusText == textBefore, "after both branches the status line is as it was");
+                Check(form.StatusFieldsVisible().SequenceEqual(shownBefore), "leaving it shows the status line's fields again");
+                top.HideDropDown();
+            }
+            MenuHints.TestDriving = false;
+            // a greyed-out item says why in its label (the battery export, Host game, the Vs. System DIP switches, the sprite limit):
+            // the label has a reason exactly when the item is disabled. Submenus are opened first: their rules run on opening.
+            var reasoned = new[] { "DIP switches", "Export last movie", "Host game", "Export…", "Import…", "Remove Windows notification registration", "Remove sprite &limit" };
+            int reasonedFound = 0;
+            foreach (var top in menu.Items.OfType<ToolStripMenuItem>())
+            {
+                OpenSubmenus(top);
+                foreach (var it in MenuItemsUnder(top))
+                {
+                    string label = it.Text ?? "";
+                    if (!reasoned.Any(r => label.Contains(r, StringComparison.Ordinal))) continue;
+                    reasonedFound++;
+                    Check(it.Enabled != label.Contains(" - ", StringComparison.Ordinal), $"\"{label}\" says why it is greyed out, and only then: enabled {it.Enabled}");
+                }
+                top.HideDropDown();
+            }
+            Check(reasonedFound >= 4, $"the reasoned items are in the menus: {reasonedFound} found");
+            // a sample of the dialogs' controls has a tooltip: the dialogs are built, never shown
+            using (var dd = new DisplayDialog(new NesCore.Display.DisplayOptions(), _ => { })) Check(!string.IsNullOrEmpty(dd.AspectTip), "the Display settings aspect ratio has a tooltip");
+            using (var cf = new CheatsForm(form.Host)) Check(!string.IsNullOrEmpty(cf.CodeTip), "the cheats code box has a tooltip");
+            // hardcore mode turns off the items it lists: disabled, with the reason in their labels, while it is on; the enabled
+            // state and labels they had come back when it is off (the menu's own rules are not changed by it)
+            var before = form.HardcoreMarks().Select(m => (m.Item, m.Enabled, m.Text)).ToList();
+            int marked = before.Count;
+            form.ApplyHardcoreMarks(true);
+            var on = form.HardcoreMarks().ToList();
+            Check(marked >= 15 && on.All(m => !m.Enabled && m.Text.EndsWith(HardcoreRules.MenuSuffix, StringComparison.Ordinal)),
+                $"hardcore mode disables its {marked} marked items with the reason in their labels: {on.Count(m => !m.Enabled)} disabled");
+            Check(on.Any(m => m.Text.Contains("Lua Script Window", StringComparison.Ordinal)) && on.Any(m => m.Text.Contains("RAM Search", StringComparison.Ordinal))
+                && on.Any(m => m.Text.Contains("Code/Data Logger", StringComparison.Ordinal)), "the Lua window, RAM search and the code/data logger are among them");
+            form.ApplyHardcoreMarks(false);
+            Check(before.All(b => b.Item.Enabled == (b.Enabled && form.SystemRuleShows(b.Item)) && b.Item.Text == b.Text) && form.HardcoreMarks().All(m => !m.Text.EndsWith(HardcoreRules.MenuSuffix, StringComparison.Ordinal))
+                , "turning hardcore mode off gives the items back their labels, and enables only the shown ones: " + string.Join("; ", before.Where(b => b.Item.Enabled != b.Enabled || b.Item.Text != b.Text).Select(b => $"{b.Text} was {b.Enabled}, is {b.Item.Enabled}, visible {b.Item.Visible}")));
             l.Close(); Pump(100);
 
             // a folder per system: no folder buttons and no Category column (the system filter says it); a system with two folders

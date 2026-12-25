@@ -13,8 +13,7 @@ public sealed partial class MainForm
         Host.SnesRegionSetting = ParseSnesRegion(_settings.SnesRegion);
         var menu = new ToolStripMenuItem("&Super NES")
         {
-            ToolTipText = "The video standard Super NES games run on. Auto = the one the cartridge was made for (PAL games at 50 Hz).\n"
-                + "Changing it power-cycles a running Super NES game.",
+            ToolTipText = "Auto: the cartridge's own (PAL games at 50 Hz). Changing it restarts a running game.",
         };
         var items = new List<(string Key, ToolStripMenuItem Item)>();
         foreach (var (key, name) in new[] { ("auto", "&Auto (the cartridge's region)"), ("ntsc", "&NTSC (60 Hz)"), ("pal", "&PAL (50 Hz)") })
@@ -43,9 +42,7 @@ public sealed partial class MainForm
     {
         var bios = new ToolStripMenuItem("Sufami Turbo / Satellaview &BIOS")
         {
-            ToolTipText = "The BIOS cartridge Sufami Turbo (.st) and Satellaview (.bs) games run through.\n"
-                + "Built-in: BeamRacer's own, which starts the game at once. Original: your copy of the cartridge (the Satellaview's\n"
-                + "town and the Sufami Turbo's text font need it). Changing it restarts a running Sufami Turbo or Satellaview game.",
+            ToolTipText = "Built-in starts at once; the original is needed for the Satellaview town and Sufami font.",
         };
         var choices = new List<(SnesCore.SnesAddOnBiosMode Mode, ToolStripMenuItem Item)>();
         foreach (var (text, mode) in new[] {
@@ -78,8 +75,7 @@ public sealed partial class MainForm
         Host.SufamiSlotBPath = _settings.SufamiSlotB.Length > 0 ? _settings.SufamiSlotB : null;
         var slot = new ToolStripMenuItem("Sufami Turbo slot &B")
         {
-            ToolTipText = "A second Sufami Turbo game in slot B, for games that link with another (SD Gundam Generation, SD Ultra Battle,\n"
-                + "Poi Poi Ninja). Slot A is the game you open. Not used in netplay. Changing it restarts a running Sufami Turbo game.",
+            ToolTipText = "A second Sufami Turbo game, for games that link (SD Gundam Generation). Off in netplay.",
         };
         var current = new ToolStripMenuItem("(empty)") { Enabled = false };
         var empty = new ToolStripMenuItem("&Empty slot B", null, (_, _) => SetSlotB(null));
@@ -143,13 +139,11 @@ public sealed partial class MainForm
         var menu = new ToolStripMenuItem("&Master System / Game Gear");
         var video = new ToolStripMenuItem("&Video standard")
         {
-            ToolTipText = "Auto = PAL (50 Hz) for European releases, NTSC (60 Hz) for the others. The Game Gear always runs at 60 Hz.\n"
-                + "Changing it power-cycles a running game.",
+            ToolTipText = "Auto: PAL (50 Hz) in Europe, else NTSC (60 Hz). Changing it restarts the game.",
         };
         var region = new ToolStripMenuItem("&Console region")
         {
-            ToolTipText = "Japanese consoles (Mark III, Japanese Master System) or export ones. Some games show other text or music by region.\n"
-                + "Auto = by the game's header and file name. Changing it power-cycles a running game.",
+            ToolTipText = "Japanese or export; Auto: by the game's header and file name. Changing it restarts.",
         };
         var items = new List<(Func<bool> Is, ToolStripMenuItem Item)>();
         void Choice(ToolStripMenuItem parent, string text, Func<bool> isSet, Action set)
@@ -172,7 +166,7 @@ public sealed partial class MainForm
         menu.DropDownItems.Add(region);
         var fm = new ToolStripMenuItem("&FM sound unit", null, (_, _) => { _settings.SmsFm = !_settings.SmsFm; SegaSettingChanged(); })
         {
-            ToolTipText = "The FM sound unit of Japanese Master Systems: games that support it play FM music. Changing it power-cycles a running game.",
+            ToolTipText = "FM sound unit for Japanese Master Systems. Changing it restarts the game.",
         };
         menu.DropDownItems.Add(fm);
         var phaser = new ToolStripMenuItem("&Light Phaser on port 1 (mouse)", null, (_, _) =>
@@ -183,7 +177,7 @@ public sealed partial class MainForm
             RefreshPointerDevice();
         })
         {
-            ToolTipText = "Master System light gun games: aim with the mouse, left click fires, right click fires off-screen.",
+            ToolTipText = "Light gun games: the mouse aims; left click fires, right click fires off-screen.",
         };
         menu.DropDownItems.Add(phaser);
         menu.DropDownOpening += (_, _) =>
@@ -245,8 +239,7 @@ public sealed partial class MainForm
         var menu = new ToolStripMenuItem("&Virtual Boy");
         var display = new ToolStripMenuItem("&Display")
         {
-            ToolTipText = "The Virtual Boy shows each eye its own picture. Anaglyph mixes them for red / cyan glasses; the side-by-side\n"
-                + "modes show both pictures (twice as wide) for parallel or crossed-eye viewing.",
+            ToolTipText = "Anaglyph: red / cyan glasses. Side-by-side: twice-wide pictures for parallel viewing.",
         };
         var items = new List<(NesCore.Display.StereoView Mode, ToolStripMenuItem Item)>();
         foreach (var (mode, key, name) in VbModes)
@@ -292,7 +285,7 @@ public sealed partial class MainForm
         menu.DropDownItems.Add(bios);
         var rumble = new ToolStripMenuItem("&Rumble on the controller")
         {
-            ToolTipText = "Games with a rumble motor shake player 1's controller (Xbox-compatible and PlayStation controllers).",
+            ToolTipText = "Rumble-motor games shake player 1's controller (Xbox-compatible and PlayStation).",
         };
         rumble.Click += (_, _) =>
         {
@@ -354,8 +347,7 @@ public sealed partial class MainForm
         var menu = new ToolStripMenuItem("Mega &Drive / Genesis");
         var region = new ToolStripMenuItem("&Console")
         {
-            ToolTipText = "Which console the game finds itself on. Auto = the one the game's header allows, preferring the region in\n"
-                + "its file name, then USA, Japan, Europe (so region-locked games start). Europe runs at 50 Hz. Changing it power-cycles a running game.",
+            ToolTipText = "Auto: the region the game allows, file name first. Changing it restarts the game.",
         };
         var items = new List<(string Key, ToolStripMenuItem Item)>();
         foreach (var (key, name) in new[] { ("auto", "&Auto (by the game)"), ("usa", "&USA (Genesis, 60 Hz)"), ("japan", "&Japan (60 Hz)"), ("europe", "&Europe (50 Hz)") })
@@ -368,15 +360,15 @@ public sealed partial class MainForm
         menu.DropDownItems.Add(region);
         var six = new ToolStripMenuItem("&Six-button pads", null, (_, _) => { _settings.MdSixButton = !_settings.MdSixButton; MegaDriveSettingChanged(true); })
         {
-            ToolTipText = "Off: three-button pads, for the few older games that misread a six-button pad. Changing it power-cycles a running game.",
+            ToolTipText = "Off: three-button pads, for games that misread six-button ones. Changing it restarts.",
         };
         var lowPass = new ToolStripMenuItem("&Low-pass filter (Model 1 sound)", null, (_, _) => { _settings.MdLowPass = !_settings.MdLowPass; MegaDriveSettingChanged(false); })
         {
-            ToolTipText = "The first model's output filter: a softer sound, as the console played it. Off: the chips' full range.",
+            ToolTipText = "The first model's output filter: softer sound, as the console played it. Off: full range.",
         };
         var ladder = new ToolStripMenuItem("&Ladder effect (Model 1 FM)", null, (_, _) => { _settings.MdLadder = !_settings.MdLadder; MegaDriveSettingChanged(false); })
         {
-            ToolTipText = "The first model's FM output distortion near silence, which quiet notes in some soundtracks rely on.",
+            ToolTipText = "The first model's FM distortion near silence, which some soundtracks' quiet notes rely on.",
         };
         menu.DropDownItems.Add(six);
         menu.DropDownItems.Add(new ToolStripSeparator());
@@ -422,8 +414,7 @@ public sealed partial class MainForm
         var menu = new ToolStripMenuItem("&PC Engine / TurboGrafx-16");
         var region = new ToolStripMenuItem("&Console")
         {
-            ToolTipText = "Which console the game finds itself on. Auto = a \"(Japan)\" game on a PC Engine, others on a TurboGrafx-16\n"
-                + "(a few games refuse the other one). Changing it power-cycles a running game.",
+            ToolTipText = "Auto: Japanese games on a PC Engine, others on a TurboGrafx-16. Changing it restarts.",
         };
         var items = new List<(string Key, ToolStripMenuItem Item)>();
         foreach (var (key, name) in new[] { ("auto", "&Auto (by the game)"), ("pce", "&PC Engine (Japan)"), ("tg16", "&TurboGrafx-16 (USA)") })
@@ -436,12 +427,11 @@ public sealed partial class MainForm
         menu.DropDownItems.Add(region);
         var tap = new ToolStripMenuItem("&Multitap (5 players)", null, (_, _) => { _settings.PceMultitap = !_settings.PceMultitap; PcEngineSettingChanged(); })
         {
-            ToolTipText = "A TurboTap / MultiTap with five pads (players 2-5 answer only with it). Changing it power-cycles a running game.",
+            ToolTipText = "TurboTap / MultiTap with five pads; players 2-5 need it. Changing it restarts the game.",
         };
         var six = new ToolStripMenuItem("&Six-button pads", null, (_, _) => { _settings.PceSixButton = !_settings.PceSixButton; PcEngineSettingChanged(); })
         {
-            ToolTipText = "Avenue Pad 6 pads (buttons III-VI, for the games that use them). Off: two-button pads, which every game reads.\n"
-                + "Changing it power-cycles a running game.",
+            ToolTipText = "Avenue Pad 6 pads (buttons III-VI) for the games that use them. Off: two-button pads.",
         };
         menu.DropDownItems.Add(tap);
         menu.DropDownItems.Add(six);

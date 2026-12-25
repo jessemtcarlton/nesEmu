@@ -44,7 +44,7 @@ public sealed partial class MainForm
         m.Clear();
         bool loaded = Host.IsLoaded && Host.RomPath != null;
         m.Add(new ToolStripMenuItem(loaded ? "&Apply patch…" : "Open ROM with &patch…", null, (_, _) => ApplyPatchDialog())
-            { ToolTipText = loaded ? "Restart the current game with an IPS / UPS / BPS patch (remembered as its own game, with its own saves)" : "Choose a ROM, then the patch" });
+            { ToolTipText = loaded ? "Play this game with an IPS, UPS or BPS patch; it keeps its own saves." : "Choose the game, then the patch." });
         m.Add(new ToolStripMenuItem("&Remove patch" + (Host.PatchPath != null ? " (" + Path.GetFileName(Host.PatchPath).Replace("&", "&&") + ")" : ""), null, (_, _) => RemovePatch())
             { Enabled = loaded && Host.PatchPath != null });
         if (loaded)

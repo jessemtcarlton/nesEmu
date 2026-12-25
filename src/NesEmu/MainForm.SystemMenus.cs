@@ -46,9 +46,23 @@ public sealed partial class MainForm
         {
             bool on = shows(running);
             it.Visible = on;
-            it.Enabled = on;
+            // the hardcore marks are part of the same rule: a marked item is off while hardcore mode is on, and a hidden one is never enabled
+            it.Enabled = on && !(it is ToolStripMenuItem mi && HardcoreMarkedOn(mi));
         }
     }
+
+    /// <summary>The system rule and the marks as one apply (selftest: the state right after a load, before any refresh).</summary>
+    internal void ApplySystemScopeForTest() => ApplySystemScope();
+
+    /// <summary>Whether the system rule offers a tagged item (true for an item no rule tags). Visible does not reflect it for every
+    /// item, so the rule is asked: the hardcore marks restore their state with it.</summary>
+    internal bool SystemRuleShows(ToolStripItem it) => _systemItems.Where(t => t.Item == it).All(t => t.Shows(ScopeSystem));
+
+    /// <summary>Selftest: the number of tagged items the system rule hides that are enabled (must be 0: a hidden item's shortcut still fires).</summary>
+    internal int HiddenItemsEnabled => _systemItems.Count(t => !t.Shows(ScopeSystem) && t.Item.Enabled);
+
+    /// <summary>The texts of those items (selftest messages).</summary>
+    internal string HiddenEnabledNames => string.Join("; ", _systemItems.Where(t => !t.Shows(ScopeSystem) && t.Item.Enabled).Select(t => t.Item.Text));
 
     /// <summary>Selftest: whether a menu item whose caption starts with <paramref name="captionPrefix"/> (mnemonics included, as in the code)
     /// is offered for the running system.</summary>

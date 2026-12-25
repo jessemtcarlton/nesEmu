@@ -107,6 +107,55 @@ static partial class Program
     }
 
     /// <summary>
+    /// The shown window's layout (selftest): every visible control lies inside its parent's client area (the window's for the top
+    /// level), tab pages included, not only the one shown; and a netplay intro is neither cut off nor leaves about a line of blank
+    /// under its text. Counted as theme problems; nothing is changed.
+    /// </summary>
+    static void BoundsAudit(Form f, string name)
+    {
+        int bad = 0;
+        void Walk(Control c)
+        {
+            // a scrolling panel's rows lie past its visible area by design: they are walked, not measured against it
+            bool scrolls = c is ScrollableControl { AutoScroll: true };
+            foreach (Control k in c.Controls)
+            {
+                if (k is TabPage || !k.Visible || k.Width == 0 || k.Height == 0) continue; // the pages are walked below
+                var r = new Rectangle(k.Location, k.Size);
+                if (!scrolls && !c.ClientRectangle.Contains(r))
+                {
+                    bad++;
+                    Console.Error.WriteLine($"selftest: ui screens: FAIL {name}: {k.GetType().Name} \"{k.Text}\" lies outside {(c == f ? "the window" : "its " + c.GetType().Name)} ({r} in {c.ClientSize})");
+                }
+                Walk(k);
+            }
+            // a page's controls read as hidden until the page is selected, so each page is selected while it is walked
+            if (c is TabControl tabs)
+            {
+                var shown = tabs.SelectedTab;
+                foreach (TabPage page in tabs.TabPages) { tabs.SelectedTab = page; Walk(page); }
+                tabs.SelectedTab = shown;
+            }
+        }
+        Walk(f);
+        if (f.Controls.Find("netplayIntro", true).FirstOrDefault() is Label info)
+        {
+            int need = info.GetPreferredSize(new Size(info.Width, 0)).Height, gap = info.Height - need;
+            if (gap < 0)
+            {
+                bad++;
+                Console.Error.WriteLine($"selftest: ui screens: FAIL {name}: intro text cut off: needs {need} px, has {info.Height}");
+            }
+            else if (gap >= info.Font.Height)
+            {
+                bad++;
+                Console.Error.WriteLine($"selftest: ui screens: FAIL {name}: {gap} px of blank under the intro text (more than a line)");
+            }
+        }
+        _auditFails += bad;
+    }
+
+    /// <summary>
     /// The windows the other passes don't open, shot and audited (Theme.Audit): netplay host / join and statistics, the
     /// licences (about), NTSC palette adjust, cheat list paste, a prompt, VR settings, tilt controls and the RetroAchievements
     /// login. Modal dialogs are captured and closed by Theme.ShownHook as soon as they show (nothing is applied).
@@ -120,7 +169,7 @@ static partial class Program
             if (pending == null) return;
             var name = pending;
             pending = null;
-            f.BeginInvoke(() => { Pump(100); shot(f, name); shots++; f.Close(); });
+            f.BeginInvoke(() => { Pump(100); BoundsAudit(f, name); shot(f, name); shots++; f.Close(); });
         };
         void Modal(string name, Action open)
         {
@@ -160,6 +209,7 @@ static partial class Program
             Modal("netplay-join", () => form.ShowNetplayDialog(false));
             Modal("vr-settings", form.ShowVrSettings);
             Modal("tilt-controls", form.ShowTiltControls);
+            if (host.IsLoaded) Modal("controllers", () => form.ShowControllers()); // four tab pages: the hidden ones are audited too
             Modal("about", () => { using var a = new AboutForm(); a.ShowDialog(form); });
             Modal("prompt", () => Viewers.PromptDialog.Ask(form, "Rename", ("Name", "Selftest game"), ("Note", "")));
             Modeless(new LicencesForm(), "about-licences");
