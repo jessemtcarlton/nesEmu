@@ -63,7 +63,8 @@ musictest), not run on a phone (unverified).
 
 - The screen shows the playing track's tags, the track list (tap to play; a track whose file cannot be found or read is marked
   "(missing or refused)" and skipped), the position with a seek bar, previous / play-pause / next, **Shuffle** and **Repeat**
-  (unverified).
+  (unverified). Previous and next wrap around the list and skip the entries that cannot play, whatever Repeat is (only the end
+  of a playing list, with Repeat off, stops the list); from the last entry next goes to the first playable one.
 - Long-press a track to select it (the caption under the list says which one). **Up**, **Down**, **Remove** and **Rename**
   act on the selected track, or on the playing one when none is selected. Rename sets the track's title (empty: the file's
   own title), and changes the track that was chosen when its dialog opened. The list changes in memory until it is saved
@@ -74,7 +75,9 @@ musictest), not run on a phone (unverified).
   playlist (a disk-set list, or any file that is not an .m3u of music) is refused and left as it was. A new file whose write
   is refused is removed again (unverified).
 - **Save list** saves the list in the folder its files are in (the picker must show that folder, or the save is refused) and
-  its name must end in `.m3u`. A list keeps its title. A new file whose save is refused is removed again (unverified).
+  its name must end in `.m3u`. A list keeps its title. A list of more than 100 entries, or whose text would pass 1 MB (1,048,576
+  bytes), is refused as full. Adding a track keeps the list's text exactly (its comments and any line it cannot read) and adds
+  the track's line at the end. A new file whose save is refused is removed again (unverified).
 - **Open list** opens a playlist: a `.m3u` from the library, or one picked as a file (Open ROM...). Its files are the files of
   the library folder the playlist is in, so that folder must be in the library (add it first); a playlist outside every
   library folder is refused. A playlist of disc images (a disk set) opens on the desktop app only. A list of more than 100
@@ -146,8 +149,9 @@ Music files are read only up to 32 MB (a VGZ or a GSF program inflates to at mos
 entries, 256 tracks a file, 2 hours a track. A damaged file is refused with a message and does not stop the rest of a list.
 A file that cannot be read (a read error, a file in use) is not kept as refused: starting it again tries it again. A list entry
 that cannot play is shown with its reason and skipped: the next entry plays, as after a track that ends. With Repeat list the
-list wraps to its first playable entry; with Repeat off or track it does not pass its end, so a refused last entry stops the list
-on that entry, with its reason shown (as when a list runs out). A saved position (the state) names its file by its path under the playlist's folder (with no playlist, its full path; a file in
+list wraps to its first playable entry; with Repeat off or track the playing list does not pass its end, so a refused last entry
+stops the list on that entry, with its reason shown (as when a list runs out). A stopped list plays nothing and has no length:
+a seek on it does nothing. A saved position (the state) names its file by its path under the playlist's folder (with no playlist, its full path; a file in
 a playlist's folder, its path under that folder, or its full path when it lies outside it; on Android, a music file opened alone (it has no folder) the document's
 name, and a playlist's files their path under the list's library folder; upper and lower case are the same), so it finds the track after the app restarts, even when
 the playlist's lines have since expanded into tracks, and after the list and its files are moved together. A track whose file is not open yet opens that file first, off the playing thread, and then
