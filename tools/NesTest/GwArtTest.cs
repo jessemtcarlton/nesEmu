@@ -104,6 +104,8 @@ static class GwArtTest
         var crc = TestBzip2.Compress("hello hello hello"u8.ToArray());
         crc[10] ^= 1; // the block CRC field (bytes 10-13)
         Throws<InvalidDataException>("bzip2: a wrong block CRC is refused", () => Bzip2.Decompress(crc, 1 << 20));
+        // the stream CRC agrees with the wrong block CRC here: only the check of the block's own data can refuse it
+        Throws<InvalidDataException>("bzip2: a block whose data does not match its CRC is refused", () => Bzip2.Decompress(TestBzip2.Compress("hello hello hello"u8.ToArray(), 0x00010000), 1 << 20));
         Throws<InvalidDataException>("bzip2: not bzip2 data is refused", () => Bzip2.Decompress("BZx9 not at all"u8, 1 << 20));
         Throws<InvalidDataException>("bzip2: an empty input is refused", () => Bzip2.Decompress([], 1 << 20));
         var rnd2 = new Random(7);
@@ -588,7 +590,8 @@ static class GwArtTest
 /// compact.</summary>
 static class TestBzip2
 {
-    public static byte[] Compress(byte[] data)
+    /// <param name="crcXor">Changed into the block CRC and the stream CRC alike, so only the block's own check can see it.</param>
+    public static byte[] Compress(byte[] data, uint crcXor = 0)
     {
         // the 4-byte run stage
         var rle = new List<byte>();
@@ -648,7 +651,7 @@ static class TestBzip2
         while ((1 << len) < alpha) len++;
         var w = new BitWriter();
         foreach (char ch in "BZh1") w.Put(8, ch);
-        uint crc = Crc(data);
+        uint crc = Crc(data) ^ crcXor;
         w.Put(24, 0x314159); w.Put(24, 0x265359);
         w.Put(32, (int)crc);
         w.Put(1, 0);
