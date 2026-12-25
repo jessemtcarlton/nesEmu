@@ -350,6 +350,10 @@ static class GwTest
             Check("Rain Shower moves on S1 K3 / K4", Line(GwChip.Sm510, RainShower, GwInputLayout.Left) == 0x02 && Line(GwChip.Sm510, RainShower, GwInputLayout.Right) == 0x03);
             Check("Donkey Kong: Game A on S3 K3, movement on S2",
                 Line(GwChip.Sm510, DonkeyKong, GwInputLayout.GameA) == 0x0A && Line(GwChip.Sm510, DonkeyKong, GwInputLayout.Left) == 0x04);
+            Check("Donkey Kong jumps on S1 K4, Green House's Action is BA",
+                Line(GwChip.Sm510, DonkeyKong, GwInputLayout.Action) == 0x03 && Line(GwChip.Sm510, 0x4DF12B4D, GwInputLayout.Action) == GwKeyMap.LineBa);
+            Check("Chef, Octopus, Parachute have no Action line", Line(GwChip.Sm5a, Chef, GwInputLayout.Action) == GwKeyMap.None
+                && Line(GwChip.Sm5a, Octopus, GwInputLayout.Action) == GwKeyMap.None && Line(GwChip.Sm5a, Parachute, GwInputLayout.Action) == GwKeyMap.None);
             Check("SM-5A: Time, Game B, Game A on R4 K1-K3, Left / Right on R3 K1 / K4",
                 Line(GwChip.Sm5a, Mickey, GwInputLayout.Time) == 0x04 && Line(GwChip.Sm5a, Mickey, GwInputLayout.GameB) == 0x05
                 && Line(GwChip.Sm5a, Mickey, GwInputLayout.GameA) == 0x06 && Line(GwChip.Sm5a, Mickey, GwInputLayout.Left) == 0x00
