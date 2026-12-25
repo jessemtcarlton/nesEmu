@@ -29,7 +29,9 @@ games, and 12 program ROM dumps (No-Intro style zips).
 
 The reader (`MgwArchive.cs`) caps the package at 32 MB, the archive after bzip2 at 64 MB, a file at 16 MB and the count at
 4,096 files; it refuses a name with a control character or a path separator, a size field that is not octal, and an entry that
-runs past the end.
+runs past the end. A picture is decoded into width x height words whatever its size in the package, so a picture over 4 Mpx
+(`RlePicture.MaxPixels`; the biggest real one has about 0.6 Mpx) and a map whose pictures add up to more than 32 Mpx
+(`GwArtwork.MaxDecodedPixels`) are refused before their pixels are allocated, and each picture is dropped once resampled.
 
 ## The .rle picture
 

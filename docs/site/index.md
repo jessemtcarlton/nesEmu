@@ -26,8 +26,8 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 6 partial, 1 in progress, 2 queued |
 | Core and CPU projects | 19 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 260,005 in 1,388 files |
-| Test commands | 145 `NesTest` commands (`tools/NesTest/Program.cs`) |
+| Source lines (non-blank C# and assembly) | 262,141 in 1,398 files |
+| Test commands | 146 `NesTest` commands (`tools/NesTest/Program.cs`) |
 | Games checked by sweeps | 8,391 titles in 27 sets, 7,585 ok (90.4%) |
 
 ## Platforms
@@ -44,7 +44,7 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 | [Mega Drive / Genesis / 32X / Sega CD](#mega-drive--genesis--32x--sega-cd) | done | Mega Drive / Genesis (No-Intro): 923 of 932 ok, 6 flagged, 2026-12-20<br>32X (No-Intro): 34 of 34 ok, 2026-12-20<br>Sega CD / Mega-CD: 14 of 62 ok, 48 flagged, 2026-12-23<br>Sega CD / Mega-CD (the user's BIOS files: bios_CD_U/E/J.bin): 51 of 62 ok, 11 flagged, 2026-12-23 | md: 14 match, 6 close of 20; 32x: 0 match, 9 close of 20; segacd: 0 match, 0 close of 6 | None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional | 12,280 | 14 | [core](cores/md.md), [compat](compat/md.md) |
 | [Virtual Boy](#virtual-boy) | done | Virtual Boy (branch nintendo-odd, not merged): 22 of 22 ok, 2026-12-20 | 4 match, 16 close of 20 | - | - | 0 | [compat](compat/vb.md) |
 | [Pokémon Mini](#pokémon-mini) | done | not yet swept | 0 match, 9 close of 16 | - | - | 0 | [compat](compat/pokemini.md) |
-| [Game & Watch](#game--watch) | partial | not yet swept | - | - | - | 0 | [compat](compat/gameandwatch.md) |
+| [Game & Watch](#game--watch) | partial | not yet swept | - | - | 2,196 | 3 | [core](cores/gameandwatch.md), [compat](compat/gameandwatch.md) |
 | [PC Engine / TurboGrafx-16](#pc-engine--turbografx-16) | partial | PC Engine / TurboGrafx-16: 290 of 297 ok, 6 flagged, 2026-12-21<br>SuperGrafx: 5 of 5 ok, 2026-12-21 | pce: 16 match, 1 close of 20; sgx: 3 match, 2 close of 5 | None for HuCards | 2,537 | 4 | [core](cores/pce.md), [compat](compat/pce.md) |
 | [Commodore 64](#commodore-64) | partial | Commodore 64 (cartridges): 172 of 327 ok, 114 flagged, 2026-12-21<br>Commodore 64 (Tapes): 124 of 154 ok, 4 flagged (sample 154 of 1684 (every 11th, firmware zips left out)), 2026-12-21<br>Commodore 64 (PP, Preservation Project .nib disks): 79 of 152 ok, 56 flagged (sample 152 of 1665 (every 11th, firmware zips left out)), 2026-12-21 | 0 match, 5 close of 20 | Built-in, original optional | 9,759 | 10 | [core](cores/c64.md), [compat](compat/c64.md) |
 | [Commodore VIC-20](#commodore-vic-20) | partial | Commodore VIC-20: 190 of 292 ok, 84 flagged, 2026-12-21 | 0 match, 0 close of 20 | Built-in, original optional | 9,759 | 9 | [core](cores/vic20.md), [compat](compat/vic20.md) |
@@ -210,13 +210,14 @@ Nintendo. Status: **done**. Clean-room S1C88 CPU, PRC, timers, sound, EEPROM and
 
 ### Game & Watch
 
-Nintendo. Status: **partial**. Sharp SM510 / SM-5A MCUs from the data books, shown as a generic LCD segment grid (no per-game artwork); in both apps with content and folder detection and pad mapping.
+Nintendo. Status: **partial**. Sharp SM510 / SM-5A MCUs from the data books, shown as a generic LCD segment grid; the unit's artwork from the user's own .mgw files is read, decoded and composited for games with a map (none mapped yet); in both apps with content and folder detection and pad mapping.
 
 | Variant | Status | Notes |
 |---|---|---|
-| Game & Watch (SM510 / SM-5A) | partial |  |
+| Game & Watch (SM510 / SM-5A) | partial | LB corrected on both chips (the SM510 table's circled plus read as OR; the SM-5A's words 0, 9, 10, 11) and the SM-5A decoder halves from the SM500 book's Fig. 4; button wiring per game inferred by trying |
+| Artwork from .mgw files (reader, .rle decoder, compositor, both apps and libretro) | partial | no per-game map ships yet; games show the segment grid |
 
-[compatibility](compat/gameandwatch.md)
+[how the core is built](cores/gameandwatch.md) · [compatibility](compat/gameandwatch.md) · [GWCORE clean-room notes](../cleanroom/GWCORE.md) · [GWARTWORK clean-room notes](../cleanroom/GWARTWORK.md) · [known issues](known-issues.md#game--watch)
 
 ### PC Engine / TurboGrafx-16
 
@@ -383,6 +384,10 @@ As stated in the repository (the source column says where); `docsite` does not r
 | Mega Drive / Genesis / 32X / Sega CD | CD images: cue / bin / iso / chd, gaps, subchannel Q, identity | `NesTest mediatest` | all passed (the CD layer's checks in MediaTest.Cd.cs, the CHD reader's in MediaTest.Chd.cs) | tools/NesTest/MediaTest.Cd.cs, tools/NesTest/MediaTest.Chd.cs |
 | Mega Drive / Genesis / 32X / Sega CD | CHD files: every hunk's CRC-16, the data and overall SHA-1 | `NesTest chdverify <dir>` | 18 / 18 discs of the user's collection (14 Sega CD, 4 FM Towns), 35 MB/s | docs/cleanroom/CHD.md |
 | Mega Drive / Genesis / 32X / Sega CD | Regression baselines | `NesTest baseline check tools/NesTest/baselines/md-set.json (32x-set.json, segacd-set.json)` | 933 + 34 + 11 entries | tools/NesTest/baselines |
+| Game & Watch | Artwork: bzip2, .rle, .mgw (and hostile ones), size caps, maps, compositing, the core's redraw skip, fallback, on synthetic data | `NesTest gwarttest` | 99 / 99 | gwarttest run on branch gw-core-play |
+| Game & Watch | Program ROM sweep (No-Intro Game & Watch set, 12 dumps) | `NesTest gwtest --part games --roms <dir>` | 12 / 12 run and draw | gwtest run on branch gw-core-play |
+| Game & Watch | Playing each dump: Time, then Game A starts it (sound, a changing picture); Left and Right each change the picture | `NesTest gwtest --part games --roms <dir>` | 12 / 12 start and move | gwtest run on branch gw-core-play |
+| Game & Watch | Instruction checks on fake ROMs (both chips, LB words, decoder halves, button tables) | `NesTest gwtest --part cpu` | 69 / 69 | gwtest run on branch gw-core-play |
 | PC Engine / TurboGrafx-16 | SingleStepTests 65x02 (65C02 opcodes the HuC6280 shares) | `NesTest pcetest --part cpu` | 418,000 / 418,000 | NesTest pcetest run on branch pcengine |
 | PC Engine / TurboGrafx-16 | HuC6280 instructions, cartridge layouts, pads, states, test card | `NesTest pcetest --part ops / --part units` | 0 failed | tools/NesTest/PceTest.cs |
 | PC Engine / TurboGrafx-16 | Core checks: state round trip, determinism, rewind, run-ahead, 5-player netplay and movies, damaged states | `NesTest coretest` | all passed | tools/NesTest/CoreTest.Pce.cs |
@@ -423,23 +428,23 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | Project | Files | Lines |
 |---|---|---|
 | `src/AtariCore` | 52 | 8,393 |
-| `src/BeamRacer.Avalonia` | 20 | 1,716 |
-| `src/BeamRacer.Host` | 60 | 7,120 |
-| `src/BeamRacer.Libretro` | 23 | 1,454 |
+| `src/BeamRacer.Avalonia` | 20 | 1,742 |
+| `src/BeamRacer.Host` | 61 | 7,187 |
+| `src/BeamRacer.Libretro` | 23 | 1,464 |
 | `src/BeamRacer.Sdk` | 42 | 788 |
 | `src/CommodoreCore` | 45 | 8,996 |
 | `src/FmTownsCore` | 16 | 3,419 |
 | `src/GbCore` | 38 | 4,980 |
 | `src/GbaCore` | 22 | 4,833 |
-| `src/GwCore` | 12 | 1,224 |
+| `src/GwCore` | 12 | 1,296 |
 | `src/M68kCore` | 7 | 1,679 |
 | `src/MdCore` | 34 | 7,323 |
 | `src/Mos6502Core` | 6 | 763 |
 | `src/MsxCore` | 31 | 5,694 |
 | `src/MusicCore` | 10 | 2,170 |
-| `src/NesAndroid` | 119 | 21,325 |
-| `src/NesCore` | 328 | 56,250 |
-| `src/NesEmu` | 131 | 26,236 |
+| `src/NesAndroid` | 121 | 21,411 |
+| `src/NesCore` | 333 | 57,150 |
+| `src/NesEmu` | 132 | 26,284 |
 | `src/PceCore` | 17 | 2,537 |
 | `src/PmCore` | 23 | 2,501 |
 | `src/Sh2Core` | 5 | 1,251 |
@@ -452,8 +457,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `tools/Feasibility` | 3 | 470 |
 | `tools/FeasibilityAndroid` | 1 | 61 |
 | `tools/FeasibilityKernels` | 30 | 5,005 |
-| `tools/NesTest` | 226 | 66,869 |
-| total | 1,388 | 260,005 |
+| `tools/NesTest` | 227 | 67,796 |
+| total | 1,398 | 262,141 |
 
 ## Compatibility statuses
 
