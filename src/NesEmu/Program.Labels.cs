@@ -21,6 +21,13 @@ static partial class Program
         Check(Width(ControllersForm.ResetComputerKeyboardText) <= ControllersForm.ResetComputerKeyboardWidth, "the computer keyboard reset text fits its button");
         Check(Width(MainForm.TiltKeyWaitText) <= MainForm.TiltBindColumn, $"the Tilt key wait text is {Width(MainForm.TiltKeyWaitText)} px, the binding column is {MainForm.TiltBindColumn}");
         Check(Width(MainForm.TiltWaitText) <= MainForm.TiltBindColumn, $"the Tilt wait text is {Width(MainForm.TiltWaitText)} px, the binding column is {MainForm.TiltBindColumn}");
+        // each Tilt row: rows 0-3 wait for a key and have the key tip; row 4 waits for a key or a mouse button and has the mouse tip
+        for (int row = 0; row < 5; row++)
+        {
+            bool mouse = row == 4;
+            Check(MainForm.TiltWaitTextFor(row) == (mouse ? MainForm.TiltWaitText : MainForm.TiltKeyWaitText), $"Tilt row {row} shows the wait text for {(mouse ? "a key or mouse button" : "a key")}");
+            Check(MainForm.TiltTipFor(row) == (mouse ? MainForm.TiltMouseTip : MainForm.TiltKeyTip), $"Tilt row {row} has the tip for {(mouse ? "the mouse key" : "a key")}");
+        }
         // the Tilt wait keys: Esc cancels and keeps the binding, Delete clears it, any other key binds itself
         Check(MainForm.TiltPick(Keys.Escape) == null, "Esc cancels a Tilt binding");
         Check(MainForm.TiltPick(Keys.Delete) is { } cleared && cleared == default(Bind), "Delete clears a Tilt binding");
@@ -44,10 +51,16 @@ static partial class Program
         pad.SetMenuKey(keyA);
         pad.MenuItemsForTest[1].PerformClick();
         Check(pad.Bindings.For(keyA).SequenceEqual(keyA.DefaultHosts), "the Default item of the keyboard tab's menu restores the default");
-        // the Menu key and Shift+F10 open the menu on the waiting key; other keys do not
+        // while a key waits, every PC key binds, the Menu key and Shift+F10 included; with none waiting they open the menu for the hovered key
+        pad.SetHoverForTest(keyA);
         pad.Wait(keyA);
+        Check(pad.MenuTargetFor(Keys.Apps) == null && pad.MenuTargetFor(Keys.Shift | Keys.F10) == null, "while a key waits, the Menu key and Shift+F10 do not open the menu");
+        Check(pad.TakeKey(Keys.Apps) && pad.Bindings.For(keyA).SequenceEqual(new[] { HidKeys.Application }), "while a key waits, the Menu key binds it");
+        pad.Wait(keyA);
+        Check(pad.TakeKey(Keys.Shift | Keys.F10) && pad.Bindings.For(keyA).SequenceEqual(new[] { HidKeys.F10 }), "while a key waits, Shift+F10 binds F10");
         Check(pad.MenuTargetFor(Keys.Apps) == keyA && pad.MenuTargetFor(Keys.Shift | Keys.F10) == keyA && pad.MenuTargetFor(Keys.A) == null,
-            "the Menu key and Shift+F10 open the keyboard tab's menu on the waiting key");
+            "the Menu key and Shift+F10 open the keyboard tab's menu on the hovered key");
+        pad.SetHoverForTest(null);
         // the four Commodore descriptions each end with the same sentence, and fit the menu's 90-character rule
         foreach (var tip in new[] { CommodoreTips.Video, CommodoreTips.Firmware, CommodoreTips.Sid, CommodoreTips.Memory, CommodoreTips.Border })
             Check(tip.EndsWith(" Changing it restarts a running game.", StringComparison.Ordinal) && tip.Length <= 90, $"a Commodore description ends with the restart sentence and is at most 90 characters: \"{tip}\"");
@@ -69,7 +82,7 @@ static partial class Program
         Check(!onItem.Enabled && onItem.Text == "TV type" + NesCore.Achievements.HardcoreRules.MenuSuffix, "a platform command that changes the emulation is greyed out in hardcore mode, with the suffix");
         Check(MainForm.PlatformCommandItem(cmd, "TV type", false, () => { }).Enabled, "the same command is enabled with hardcore off");
         Check(MainForm.PlatformCommandItem(plain, "Show help", true, () => { }).Enabled, "a command that changes nothing stays enabled in hardcore mode");
-        if (fail == 0) Console.WriteLine("selftest: labels: reset, Tilt and netplay texts fit their widths in every state, Tilt keys as the tip says, keyboard tab binds Delete and clears by right-click, 0 failures");
+        if (fail == 0) Console.WriteLine("selftest: labels: reset and Tilt texts fit their widths in every state, Tilt rows as their tips say, the keyboard tab's menu clears and defaults a key, 0 failures");
         return fail > 0 ? 42 : 0;
     }
 

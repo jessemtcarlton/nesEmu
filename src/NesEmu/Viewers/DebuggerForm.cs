@@ -35,8 +35,10 @@ public sealed class DebuggerForm : ViewerForm
 
     public DebuggerForm(EmulatorHost host) : base(host, "Debugger")
     {
-        _tips.SetToolTip(_wr, "Stop on reads.");
-        _tips.SetToolTip(_ww, "Stop on writes.");
+        Disposed += (_, _) => _tips.Dispose(); // the window's one ToolTip
+        _tips.SetToolTip(_wr, "A watch added with +Watch stops on reads.");
+        _tips.SetToolTip(_ww, "A watch added with +Watch stops on writes.");
+        _tips.SetToolTip(_goto, "A label, or a hex address (with or without $). The disassembly shows it.");
         _traceBtn.ToolTipText = "Write every instruction to a log file.";
         ClientSize = new Size(1080, 740);
         KeyPreview = true;

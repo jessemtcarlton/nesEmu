@@ -25,6 +25,7 @@ public sealed class MemoryViewerForm : ViewerForm
 
     public MemoryViewerForm(EmulatorHost host) : base(host, "Memory Viewer")
     {
+        Disposed += (_, _) => _tips.Dispose(); // the window's one ToolTip
         Size = new Size(940, 660);
         var top = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 42, Padding = new Padding(4, 6, 0, 0) };
         top.Controls.Add(new Label { Text = "Region", AutoSize = true, Margin = new Padding(3, 6, 3, 0) });

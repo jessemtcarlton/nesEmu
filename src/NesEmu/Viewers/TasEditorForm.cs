@@ -37,6 +37,7 @@ public sealed class TasEditorForm : ViewerForm
 
     public TasEditorForm(EmulatorHost host, Settings settings, Func<bool>? onClose = null) : base(host, "TAS Editor")
     {
+        Disposed += (_, _) => _tips.Dispose(); // the window's one ToolTip
         _tips.SetToolTip(_record, "On: buttons you press are written at the cursor; off: the input log only plays.");
         _tips.SetToolTip(_follow, "Keep the playing frame in view.");
         _tips.SetToolTip(_play, "Play or pause.");

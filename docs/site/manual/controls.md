@@ -122,7 +122,7 @@ hidden, you choose which of the two drives a player.
 - A drawing of the controller: click a button on it, or a binding in the table, then press the key or controller button.
   "Esc cancels, Delete clears." Each row has keyboard and controller columns.
 - Keyboard columns edit the player's keyboard profile, shared by every player that uses it.
-- **Keyboard** tab: click a key, then press the PC key for it. Esc cancels; every PC key binds, Delete included. Right-click a key (or press the Menu key or Shift+F10 on the key you point at or are setting) for **Clear** (no PC key) or **Default**.
+- **Keyboard** tab: click a key, then press the PC key for it. Esc cancels; every PC key binds, Delete and the Menu key included. Right-click a key for **Clear** (no PC key) or **Default**. With no key waiting, the Menu key or Shift+F10 does the same for the key under the pointer.
 - Controller names follow the pad: PlayStation pads show Cross, Circle, Square, Triangle, L1, R1, Options, Create /
   Share, PS, the touchpad click and (DualSense) the mute button.
 - **Reset keyboard 1** (**Reset keyboard: none** with no profile), **Reset controller to defaults**, **Stick deadzone** (percent).

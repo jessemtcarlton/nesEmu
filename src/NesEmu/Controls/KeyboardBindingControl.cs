@@ -7,7 +7,7 @@ namespace NesEmu;
 /// <summary>
 /// The controller setup's drawing of an emulated keyboard (from the core's <see cref="InputKeyboard"/>): every key with its legend
 /// and, below it, the PC keys bound to it. Click a key, then press the PC key for it (Esc cancels; every PC key binds, Delete
-/// included); right-click a key for Clear or Default. The host keys are by position (<see cref="HidKeys"/>).
+/// included); right-click a key, or press the Menu key or Shift+F10 over it when no key waits, for Clear or Default. The host keys are by position (<see cref="HidKeys"/>).
 /// </summary>
 public sealed class KeyboardBindingControl : Control
 {
@@ -119,13 +119,16 @@ public sealed class KeyboardBindingControl : Control
     /// <summary>The menu's items, Clear then Default (selftest).</summary>
     internal ToolStripItemCollection MenuItemsForTest => _menu.Items;
 
-    /// <summary>The key a menu key (the Menu key or Shift+F10) opens the menu for: the waiting key, else the hovered one; null when
-    /// the key is not a menu key or no key is under the pointer or waiting.</summary>
+    /// <summary>The key a menu key (the Menu key or Shift+F10) opens the menu for: the hovered key, and only while no key waits (a
+    /// waiting key takes every PC key, the menu keys included). Null for any other key or when no key is under the pointer.</summary>
     internal KeyboardKey? MenuTargetFor(Keys keyData)
     {
         bool menuKey = (keyData & Keys.KeyCode) == Keys.Apps || ((keyData & Keys.KeyCode) == Keys.F10 && (keyData & Keys.Shift) != 0);
-        return menuKey ? _waiting ?? _hover : null;
+        return menuKey && _waiting == null ? _hover : null;
     }
+
+    /// <summary>The hovered key, as the pointer would set it (selftest: the menu keys act on it).</summary>
+    internal void SetHoverForTest(KeyboardKey? k) => _hover = k;
 
     /// <summary>Waits for the PC key for a key (Esc cancels).</summary>
     internal void Wait(KeyboardKey k)

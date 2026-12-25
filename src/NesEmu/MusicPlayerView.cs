@@ -47,6 +47,7 @@ sealed class MusicPlayerView : UserControl
     public MusicPlayerView(EmulatorHost host, Action togglePause, Action<string> status)
     {
         _host = host; _togglePause = togglePause; _status = status;
+        Disposed += (_, _) => _tips.Dispose(); // the field's one ToolTip goes with the view
         Font = Theme.UiFont;
         BackColor = Theme.Night;
         ForeColor = Theme.Ink;
@@ -55,7 +56,6 @@ sealed class MusicPlayerView : UserControl
 
         _tips.SetToolTip(_prev, "Go back to the previous track, or to the start of this one after 3 s.");
         _tips.SetToolTip(_play, "Pause or resume; after the end, play the list from the start.");
-        Disposed += (_, _) => _tips.Dispose();
         _tips.SetToolTip(_next, "Play the next track (in shuffle order when Shuffle is on).");
         _tips.SetToolTip(_shuffle, "Play the tracks in a random order.");
         _tips.SetToolTip(_repeat, "Play the list once, repeat the list, or repeat the playing track without end.");

@@ -118,6 +118,8 @@ public sealed partial class MainForm
             StartPosition = FormStartPosition.CenterParent, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ShowInTaskbar = false,
         };
         var t = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Padding = new Padding(10), Dock = DockStyle.Fill };
+        var tips = new ToolTip { InitialDelay = 400, AutoPopDelay = 15000 }; // one for the dialog, disposed with it
+        f.Disposed += (_, _) => tips.Dispose();
         NumericUpDown Num(string label, double value, double min, double max, string tip)
         {
             var n = new NumericUpDown
@@ -126,7 +128,7 @@ public sealed partial class MainForm
                 Value = (decimal)Math.Clamp(value, min, max),
             };
             var l = new Label { Text = label, AutoSize = true, Anchor = AnchorStyles.Left };
-            new ToolTip().SetToolTip(l, tip);
+            tips.SetToolTip(l, tip);
             t.Controls.Add(l);
             t.Controls.Add(n);
             return n;

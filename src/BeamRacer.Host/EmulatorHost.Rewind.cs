@@ -10,7 +10,7 @@ public sealed partial class EmulatorHost
     bool _wasRewinding, _rewindRefusalSaid;
 
     /// <summary>Test seam: the selftest holds rewind without a key (null: the input's state).</summary>
-    public bool? RewindHeldForTest;
+    internal bool? RewindHeldForTest;
 
     /// <summary>Master switch (persisted in Settings). When off nothing is captured.</summary>
     public volatile bool RewindEnabled = true;

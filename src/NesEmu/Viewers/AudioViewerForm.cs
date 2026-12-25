@@ -57,6 +57,7 @@ public sealed class AudioViewerForm : ViewerForm
 
     public AudioViewerForm(EmulatorHost host) : base(host, "Audio Viewer")
     {
+        Disposed += (_, _) => _tips.Dispose(); // the window's one ToolTip
         _snd = (ISoundInspector)host.Core;
         lock (host.EmuLock) _channels = _snd.SoundChannelCount;
         _rows = _channels + 1; // the master mix is the last row

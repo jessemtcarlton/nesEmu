@@ -107,8 +107,9 @@ static partial class Program
     }
 
     /// <summary>
-    /// The shown window's layout (selftest): every visible control lies inside the window's client area, and a netplay intro
-    /// leaves less than about one line of blank under its text. Counted as theme problems; nothing is changed.
+    /// The shown window's layout (selftest): every visible control lies inside its parent's client area (the window's for the top
+    /// level), tab pages included, not only the one shown; and a netplay intro is neither cut off nor leaves about a line of blank
+    /// under its text. Counted as theme problems; nothing is changed.
     /// </summary>
     static void BoundsAudit(Form f, string name)
     {
@@ -117,21 +118,27 @@ static partial class Program
         {
             foreach (Control k in c.Controls)
             {
-                if (!k.Visible || k.Width == 0 || k.Height == 0) continue;
-                var r = f.RectangleToClient(k.RectangleToScreen(new Rectangle(Point.Empty, k.Size)));
-                if (!f.ClientRectangle.Contains(r))
+                if (k is TabPage || !k.Visible || k.Width == 0 || k.Height == 0) continue; // the pages are walked below
+                var r = new Rectangle(k.Location, k.Size);
+                if (!c.ClientRectangle.Contains(r))
                 {
                     bad++;
-                    Console.Error.WriteLine($"selftest: ui screens: FAIL {name}: {k.GetType().Name} \"{k.Text}\" lies outside the window ({r} in {f.ClientSize})");
+                    Console.Error.WriteLine($"selftest: ui screens: FAIL {name}: {k.GetType().Name} \"{k.Text}\" lies outside {(c == f ? "the window" : "its " + c.GetType().Name)} ({r} in {c.ClientSize})");
                 }
                 Walk(k);
             }
+            if (c is TabControl tabs) foreach (TabPage page in tabs.TabPages) Walk(page);
         }
         Walk(f);
         if (f.Controls.Find("netplayIntro", true).FirstOrDefault() is Label info)
         {
-            int gap = info.Height - info.GetPreferredSize(new Size(info.Width, 0)).Height;
-            if (gap >= info.Font.Height)
+            int need = info.GetPreferredSize(new Size(info.Width, 0)).Height, gap = info.Height - need;
+            if (gap < 0)
+            {
+                bad++;
+                Console.Error.WriteLine($"selftest: ui screens: FAIL {name}: intro text cut off: needs {need} px, has {info.Height}");
+            }
+            else if (gap >= info.Font.Height)
             {
                 bad++;
                 Console.Error.WriteLine($"selftest: ui screens: FAIL {name}: {gap} px of blank under the intro text (more than a line)");

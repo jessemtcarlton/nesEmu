@@ -22,6 +22,7 @@ public sealed class CdlForm : ViewerForm
 
     public CdlForm(EmulatorHost host) : base(host, "Code/Data Logger")
     {
+        Disposed += (_, _) => _tips.Dispose(); // the window's one ToolTip
         ClientSize = new Size(780, 520);
         _dbg = DebuggerHub.Acquire(host);
 
