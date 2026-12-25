@@ -16,7 +16,7 @@
     { "name": "Cx4 (Mega Man X2, X3)", "status": "done" },
     { "name": "ST010 (F1 ROC II)", "status": "partial", "notes": "command 05 (computer cars) does nothing" },
     { "name": "Super FX, SA-1, S-DD1, SPC7110, DSP-3, DSP-4, ST011, ST018, OBC1, S-RTC, Super Game Boy", "status": "not supported", "notes": "refused with a message naming the chip" },
-    { "name": "MSU-1 (data file and PCM tracks beside the game, or in its zip)", "status": "done", "notes": "register map and file formats from the published MSU-1 specification (unverified against the text in this run); busy times and the volume curve are estimates; netplay refuses a host game with the files, a joiner plays without them" },
+    { "name": "MSU-1 (data file and PCM tracks beside the game, or in its zip)", "status": "done", "notes": "register map and file formats from \"Programming the MSU1\" (byuu, working draft rev 2, 2012: helmet.kafuka.org/msu1.htm; the page's text was not re-read in this run); busy times, the data read while busy, the volume ramp and the 32-bit wrap are estimates (unverified); netplay refuses a host game with the files, a joiner plays without them; a deflated file over 8 MB is refused" },
     { "name": "Sufami Turbo (slot A and B), Satellaview (memory packs booted directly)", "status": "done", "notes": "clean-room BIOS replacements; Sufami Turbo 12/13 on the built-in BIOS, Satellaview 177/212" },
     { "name": "Debug viewers (sprites, tiles, BG layers, palettes, sound channels, memory regions)", "status": "queued", "notes": "not built yet: the core does not implement the shared viewer interfaces (docs/DEBUG.md); phase 2 of the debug-viewer work" },
     { "name": "Multitap, mouse, Super Scope", "status": "not supported", "notes": "two standard pads" }
@@ -58,8 +58,8 @@
     { "title": "Cx4 timing", "detail": "Chip timing is not modelled; Mega Man X3's boss fights were not reached by the test script.", "source": "docs/cleanroom/SNESCHIPS.md" },
     { "title": "Unsupported chips", "detail": "Super FX, SA-1, S-DD1, SPC7110, DSP-3/4, ST011/018, OBC1, S-RTC games are refused.", "source": "src/SnesCore/SnesCartridge.cs" },
     { "title": "Input devices", "detail": "No multitap, mouse or Super Scope.", "source": "src/SnesCore/Snes.Core.cs" },
-    { "title": "MSU-1 netplay", "detail": "A host whose game has MSU-1 files is refused; a joiner plays its copy without them (the netplay offer can't check the files yet).", "source": "src/BeamRacer.Host/EmulatorHost.NetplayGame.cs" },
-    { "title": "MSU-1 deflated zips", "detail": "A deflated MSU-1 entry in a zip is inflated again on each backward seek (slow for a big file); stored entries are read in place.", "source": "src/NesCore/Media/ZipEntryStream.cs" },
-    { "title": "MSU-1 timing and volume", "detail": "The busy times (3 ms seek, 10 ms track open) and the linear volume curve are estimates, not checked against the specification text.", "source": "src/SnesCore/SnesMsu1.cs" }
+    { "title": "MSU-1 netplay", "detail": "A host whose game has MSU-1 files is refused; a joiner plays the host's game without its own files (the netplay offer can't check the files yet).", "source": "src/BeamRacer.Host/EmulatorHost.NetplayGame.cs" },
+    { "title": "MSU-1 deflated zips", "detail": "A deflated MSU-1 file over 8 MB in a zip is refused (its track reads as missing); a deflated file under that is inflated again on each loop back to its start; stored entries are read in place.", "source": "src/NesCore/Media/ZipEntryStream.cs" },
+    { "title": "MSU-1 timing and volume", "detail": "The busy times (3 ms seek, 10 ms track open), the data read while busy, the 32-bit wrap and the 5 ms volume ramp are estimates, not stated by the page.", "source": "src/SnesCore/SnesMsu1.cs" }
   ]
 }
