@@ -45,18 +45,22 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **DSP-2 command 0D.** No public description; done as nearest-pixel scaling. (`docs/cleanroom/SNESCHIPS.md`)
 - **ST010 computer cars.** Command 05 does nothing, so the computer cars do not race. (`src/SnesCore/SnesSt010.cs`)
 - **Cx4 timing.** Chip timing is not modelled; Mega Man X3's boss fights were not reached by the test script. (`docs/cleanroom/SNESCHIPS.md`)
+- **SA-1 timing.** Coarse: the two CPUs run at most one SA-1 instruction apart; the manual's finer waits, simultaneous-access holds and the arithmetic unit's execution time are not modelled; a normal DMA copies at once. (`src/SnesCore/SnesSa1.cs`)
+- **SA-1 open details.** Behaviours the documents leave open are inferred from games (BW-RAM protection opened by either write enable), chosen without a test (the bit reader's start address taken through the Super MMC, unverified) or marked unverified. (`docs/cleanroom/SNESCHIPS.md`)
+- **SA-1 sweep: Power Rangers Zeo.** Flagged blank by the 30 s sweep: the picture was between screens; at 45 and 60 s the race is drawn. Whether the lower half of its race screen, the road without karts, is right was not checked (unverified). (`docs/site/data/compat/snes-sa1.json`)
 - **Super FX timing details.** The RAM write buffer is not modelled (a store costs its table figure); the secondary pixel cache is modelled by its write's end time only; the plane byte clock is inferred. (`docs/cleanroom/SNESCHIPS.md`)
 - **GP DMA on an HDMA channel.** A general-purpose DMA started on a channel that HDMA also uses runs in full (fullsnes: do not do this). PeterLemon's Super FX bitmap demos do it on their INIDISP channel and come out nearly black; skipping such channels makes them right. Unsettled. (`docs/cleanroom/SNESCHIPS.md`)
 - **Doom blank at the sweep's end.** Not a fault seen in play: the sweep's Start and A presses open the menu and choose Restart Level, and the 60 s mark falls in the reload's black screen (pictures every 60 frames show game, menu, black, game). (`docs/cleanroom/SNESCHIPS.md`)
 - **Winter Gold events not seen.** The title, menu and 3D attract demos run; the test input did not start an event, so the events are unverified. (`docs/cleanroom/SNESCHIPS.md`)
-- **Unsupported chips.** SA-1, S-DD1, SPC7110, DSP-3/4, ST011/018, OBC1, S-RTC games are refused. (`src/SnesCore/SnesCartridge.cs`)
+- **Unsupported chips.** S-DD1, SPC7110, DSP-3/4, ST011/018, OBC1, S-RTC games are refused. (`src/SnesCore/SnesCartridge.cs`)
 - **Input devices.** No multitap, mouse or Super Scope. (`src/SnesCore/Snes.Core.cs`)
 - **MSU-1 netplay.** A host whose game has MSU-1 files is refused; a joiner plays the host's game without its own files (the netplay offer can't check the files yet). (`src/BeamRacer.Host/EmulatorHost.NetplayGame.cs`)
 - **MSU-1 deflated zips.** A deflated MSU-1 file over 8 MB in a zip is refused (its track reads as missing); a deflated file under that is inflated once, when it opens, into memory; stored entries are read in place. (`src/NesCore/Media/ZipEntryStream.cs`)
 - **MSU-1 timing and volume.** The busy times (3 ms seek, 10 ms track open), the data read while busy, the 32-bit wrap and the 5 ms volume ramp are estimates, not stated by the page. (`src/SnesCore/SnesMsu1.cs`)
-- **Sweep, Super NES / Super Famicom (No-Intro).** 2 fail, 10 unsupported, 25 flagged of 300 (2026-12-19): [list](compat/snes.md).
-- **Sweep, Super NES Super FX games (No-Intro).** 0 fail, 0 unsupported, 1 flagged of 9 (2026-12-25): [list](compat/snes.md).
+- **Sweep, Super NES / Super Famicom (No-Intro).** 3 fail, 0 unsupported, 27 flagged of 300 (2026-12-25): [list](compat/snes.md).
 - **Sweep, Satellaview (branch nintendo-odd, not merged).** 30 fail, 0 unsupported, 5 flagged of 212 (2026-12-20): [list](compat/snes.md).
+- **Sweep, Super NES Super FX games (No-Intro).** 0 fail, 0 unsupported, 1 flagged of 9 (2026-12-25): [list](compat/snes.md).
+- **Sweep, Super NES / Super Famicom, SA-1 games.** 0 fail, 0 unsupported, 1 flagged of 34 (2026-12-25): [list](compat/snes.md).
 
 ## Game Boy Advance
 

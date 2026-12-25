@@ -1,9 +1,9 @@
 {
   "set": "snes",
   "name": "Super NES / Super Famicom (No-Intro)",
-  "date": "2026-12-19",
+  "date": "2026-12-25",
   "tool": "NesTest snessweep, 30 s per game, scripted input",
-  "source": "earlier NesTest snessweep run, imported; it predates the DSP-1, Cx4, DSP-2 and ST010 support of 2026-12-20, so chip games marked unsupported may run now",
+  "source": "NesTest snessweep --json",
   "games": [
     {
       "title": "'96 Zenkoku Koukou Soccer Senshuken (Japan)",
@@ -19,9 +19,9 @@
     },
     {
       "title": "Ace o Nerae! (Japan)",
-      "status": "unsupported",
-      "check": "unsupported",
-      "reason": "\"       !\" needs the DSP-1/2/3/4 math coprocessor, which this Super NES core does not emulate yet"
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 28/60 HiRom"
     },
     {
       "title": "Addams Family Values (USA) (En,Fr,De)",
@@ -319,9 +319,9 @@
     },
     {
       "title": "Dragon Ball Z - Hyper Dimension (Japan)",
-      "status": "unsupported",
-      "check": "unsupported",
-      "reason": "\"DRAGON BALL Z HD\" needs the SA-1 coprocessor, which this Super NES core does not emulate yet"
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 29 lively 46/60 LoRom"
     },
     {
       "title": "Dragon Ball Z - Super Saiya Densetsu (Japan) (Rev 1)",
@@ -619,9 +619,9 @@
     },
     {
       "title": "Itoi Shigesato no Bass Tsuri No. 1 (Japan)",
-      "status": "unsupported",
-      "check": "unsupported",
-      "reason": "\"Bass Fishing No.1\" needs the SA-1 coprocessor, which this Super NES core does not emulate yet"
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 46/60 LoRom"
     },
     {
       "title": "J.League Soccer - Prime Goal (Japan) (Rev 1)",
@@ -1033,9 +1033,9 @@
     },
     {
       "title": "Pachi-Slot Monogatari - PAL Kougyou Special (Japan)",
-      "status": "unsupported",
-      "check": "unsupported",
-      "reason": "\"PACHISURO PALUSUPE\" needs the SA-1 coprocessor, which this Super NES core does not emulate yet"
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 42/60 LoRom"
     },
     {
       "title": "Pachinko Monogatari 2 - Nagoya Shachihoko no Teiou (Japan)",
@@ -1069,9 +1069,9 @@
     },
     {
       "title": "PGA Tour 96 (USA) (Rev 1)",
-      "status": "unsupported",
-      "check": "unsupported",
-      "reason": "\"PGA TOUR 96\" needs the SA-1 coprocessor, which this Super NES core does not emulate yet"
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 15 lively 50/60 LoRom"
     },
     {
       "title": "Picross NP Vol. 2 (Japan) (Rev 1) (NP)",
@@ -1111,9 +1111,9 @@
     },
     {
       "title": "Power Rangers Zeo - Battle Racers (USA)",
-      "status": "unsupported",
-      "check": "unsupported",
-      "reason": "\"POWER RANGERS 4\" needs the SA-1 coprocessor, which this Super NES core does not emulate yet"
+      "status": "flagged",
+      "check": "boots (blank at the end)",
+      "reason": "256x224 colours 1 lively 48/60 LoRom"
     },
     {
       "title": "Prince of Persia (USA)",
@@ -1195,9 +1195,9 @@
     },
     {
       "title": "Saikousoku Shikou Shougi Mahjong (Japan)",
-      "status": "unsupported",
-      "check": "unsupported",
-      "reason": "\"SHOUGI MARJONG\" needs the SA-1 coprocessor, which this Super NES core does not emulate yet"
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 30 lively 51/60 LoRom"
     },
     {
       "title": "Sangokushi Eiketsuden (Japan) (Rev 1)",
@@ -1303,9 +1303,9 @@
     },
     {
       "title": "Soukou Kihei Votoms - The Battling Road (Japan)",
-      "status": "unsupported",
-      "check": "unsupported",
-      "reason": "\"\" needs the DSP-1/2/3/4 math coprocessor, which this Super NES core does not emulate yet"
+      "status": "flagged",
+      "check": "boots (blank at the end)",
+      "reason": "256x224 colours 1 lively 28/60 HiRom"
     },
     {
       "title": "Space Football - One on One (USA)",
@@ -1351,9 +1351,9 @@
     },
     {
       "title": "Sufami Turbo (Japan)",
-      "status": "unsupported",
-      "check": "unsupported",
-      "reason": "\"ADD-ON BASE CASSETE\" needs the Sufami Turbo adapter, which this Super NES core does not emulate yet"
+      "status": "fails",
+      "check": "not loaded",
+      "reason": "This is the Sufami Turbo BIOS itself: open a Sufami Turbo game (.st) instead"
     },
     {
       "title": "Supapoon DX (Japan)",
@@ -1573,9 +1573,9 @@
     },
     {
       "title": "Takemiya Masaki Kudan no Igo Taishou (Japan)",
-      "status": "unsupported",
-      "check": "unsupported",
-      "reason": "\"\" needs the SA-1 coprocessor, which this Super NES core does not emulate yet"
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 58 lively 45/60 LoRom"
     },
     {
       "title": "Tecmo Secret of the Stars (USA)",
@@ -1805,6 +1805,5 @@
       "check": "boots",
       "reason": "256x224 colours 37 lively 45/60 LoRom"
     }
-  ],
-  "sample": "300 titles spread evenly over the set"
+  ]
 }

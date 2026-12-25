@@ -1,8 +1,8 @@
 # Super NES / Super Famicom core
 
 The Super NES core emulates the NTSC and PAL Super NES (Super Famicom) with standard cartridges in the LoROM, HiROM and
-ExHiROM layouts, and five cartridge enhancement chips: DSP-1, DSP-2, Cx4, ST010 and the Super FX (GSU-1 / GSU-2), with the
-board RAM they come with. The
+ExHiROM layouts, and six cartridge enhancement chips: DSP-1, DSP-2, Cx4, ST010, the Super FX (GSU-1 / GSU-2) and the SA-1,
+with the board RAM they come with. The
 console class is `SnesCore.Snes` (`src/SnesCore/Snes.cs`, `Snes.Dma.cs`, and the `IConsoleCore` adapter in
 `Snes.Core.cs`); the project is `src/SnesCore`. Every part was written from public hardware documentation and test-ROM
 sources; the clean-room record is [SNESCORE.md](../../cleanroom/SNESCORE.md) for the console and
@@ -206,7 +206,7 @@ load; exposed as `.srm` through `BatteryRam` / `GetBatteryRam` / `LoadBatteryRam
 | ST011 | Hayazashi Nidan Morita Shougi | Refused | Detected by "MORITA" in the title |
 | ST018 | Hayazashi Nidan Morita Shougi 2 | Refused | Sub-type $02 |
 | Super FX (GSU-1, GSU-2) | Star Fox, Star Fox 2, Yoshi's Island, Stunt Race FX, Doom, Vortex, Dirt Trax FX, Dirt Racer, Winter Gold | Runs | Low-level: the GSU's instruction set runs the game's own program (`SnesSuperFx*.cs`); pixel caches, RON / RAN bus ownership with the dummy vector bytes, STOP's IRQ, battery RAM; caught up to the master clock after every CPU step (`Snes.SuperFx.cs`). Chipset 13h-15h / 1Ah; a ROM over 1 MB is a GSU-2 |
-| SA-1 | | Refused | Map mode $x3 or chipset $3x |
+| SA-1 | Super Mario RPG, Kirby Super Star, Kirby's Dream Land 3 and 31 more | Runs | Low-level: a second 65C816 (the same `Cpu65816`) at 10.74 MHz on the chip's own map, with Super MMC banks, BW-RAM and its bitmap views, I-RAM, interrupts and messages both ways, the H/V timer, normal DMA, character conversion types 1 and 2, the arithmetic unit and the bit reader (`SnesSa1*.cs`). Map mode $x3 with chipset $3x |
 | S-DD1 | | Refused | |
 | SPC7110 | | Refused | |
 | OBC1 | | Refused | |
@@ -215,13 +215,20 @@ load; exposed as `.srm` through `BatteryRam` / `GetBatteryRam` / `LoadBatteryRam
 | Satellaview | | Refused | Other chipset $Ex |
 | Sufami Turbo | | Refused | Title "ADD-ON BASE CASSETE" (commit `afdf33e`) |
 
-A refused game throws `SnesUnsupportedChipException` from `Snes.Load` with a message such as `"<title>" needs the SA-1
-coprocessor, which this Super NES core does not emulate yet` (`SnesCartridge.ChipName`); the apps show it instead
+A refused game throws `SnesUnsupportedChipException` from `Snes.Load` with a message such as `"<title>" needs the S-DD1
+decompression chip, which this Super NES core does not emulate yet` (`SnesCartridge.ChipName`); the apps show it instead
 of a black screen. Sufami Turbo and Satellaview support is being developed on another branch and is **not** part of this
 core yet; on this branch both are only detected and refused.
 
 Chips are reached through the cartridge map's chip pages (`SnesCartridge.PageChip`, `ChipRegisterAt`) and implement the
 small `SnesCoprocessor` base (`Read`, `Write`, `Reset`).
+
+**SA-1 timing (coarse):** the SA-1 keeps its own master-clock count. The console runs it up to its own time after every CPU
+instruction and before every console access to the SA-1's ports, I-RAM or BW-RAM (`SnesSa1.RunTo`), so the two CPUs are at
+most one SA-1 instruction apart. An SA-1 bus cycle is 2 master clocks (I-RAM, ports, internal cycles, ROM), 4 for BW-RAM,
+and 4 for ROM while the console's CPU also runs from ROM (manual page 1-2-3). The console's CPU stays at 2.68 MHz on SA-1
+boards (MEMSEL ignored; manual 3.3.6.1). A normal DMA copies at once and flags its end after the documented transfer time. Not modelled: the
+manual's finer waits, the holds when both CPUs access BW-RAM or I-RAM together, the arithmetic unit's execution time.
 
 ## MSU-1 add-on
 
@@ -287,6 +294,7 @@ choice, nothing firmware-related travels with save states.
   MiB body, and values out of range (`StateIsConsistent`: H, V, event stage, WRAM pointer, OAM address, DSP divider);
   a refused state restores the console from an undo snapshot.
 - The Cx4 data ROM is rebuilt, not saved; the chip's RAM, ports and registers are saved.
+- The SA-1's CPU, I-RAM, ports, timer, DMA and character conversion state are saved; BW-RAM is the save RAM, also saved.
 - The Super FX's registers, flags, ROM buffer, code cache with its line bits, pixel caches and clock are saved; its RAM is
   the cartridge RAM, saved with it.
 - `StateHash` (FNV-1a over both CPUs, clocks, all RAMs and key PPU registers) is used for desync checks.
@@ -309,7 +317,8 @@ choice, nothing firmware-related travels with save states.
 | `NesTest coretest` (`CoreTest.Snes.cs`) | Rewind, run-ahead with exact audio, rollback netplay, movies with a power cycle, RAM search, achievements map | All pass (commit `0769a3c`) |
 | `NesTest gsutest` | Super FX: instructions, caches, PLOT / RPIX and the bitplane bytes, the header, bus ownership, STOP's IRQ through the console, CLSR, a save state mid-program (synthetic programs only) | 163 / 163 |
 | `NesTest sneschips` | Chip command checks (DSP-1 protocol and commands, DSP-2, ST010, Cx4 programs and data ROM) | 50 DSP-1 checks at the time of `c31ea93`; later commits add DSP-2, Cx4, ST010 checks |
-| `NesTest sneschips sweep` | Boots every chip game of a set for 60 s | 16 DSP-1 games load and run (SNESCHIPS.md) |
+| `NesTest sneschips sweep` | Boots every chip game of a set for 60 s (`--chip`, `--pngs N`) | 16 DSP-1 games load and run (SNESCHIPS.md); 34 SA-1 games run, pictures checked by eye |
+| `NesTest sa1test` | The SA-1 on synthetic cartridges built by the test: map, protection, vectors, CPU speeds, interrupts, timer, math, bit reader, DMA, character conversion, save states | 105 checks pass |
 | `NesTest sneschips trace --script` | Logs chip commands and mode 7 registers with scripted input | Used for Mario Kart, Pilotwings, Mega Man X3, F1 ROC II (SNESCHIPS.md) |
 | `NesTest snesrun <rom>` / `snessweep` | Boot one game headless / sort a library into boots, black screen, crash, unsupported | (no stored figure) |
 
@@ -333,10 +342,12 @@ Test ROMs are fetched by `scripts/fetch-snes-testroms.sh` into `testroms/snes`. 
 - DSP-2 command 0D (row scaling) has no public description and is done as nearest-pixel scaling (SNESCHIPS.md).
 - ST010 command 05 does nothing, so computer cars do not race in F1 ROC II (SNESCHIPS.md, `SnesSt010.cs`).
 - Cx4: the chip's timing is not modelled; Mega Man X3's boss fights were not reached by the test script (SNESCHIPS.md).
+- SA-1: the timing is coarse (above); behaviours the documents leave open are recorded in SNESCHIPS.md, one of them settled by
+  a game (BW-RAM write protection) and one left open (the bit reader's start address; [errata](../errata.md)).
 - Super FX: the RAM write buffer is not modelled (a store costs its table figure), the secondary pixel cache is modelled by
   its write's end time only, and the plane byte clock is inferred (SNESCHIPS.md). Winter Gold's events were not reached by the
   test input.
-- Unsupported chips listed above (SA-1, S-DD1, SPC7110, OBC1, S-RTC, DSP-3/4, ST011/018, Super Game Boy,
+- Unsupported chips listed above (S-DD1, SPC7110, OBC1, S-RTC, DSP-3/4, ST011/018, Super Game Boy,
   Satellaview, Sufami Turbo).
 - Only two standard pads: no multitap, mouse or Super Scope (`Snes.Core.cs`).
 
