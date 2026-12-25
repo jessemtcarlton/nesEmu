@@ -26,7 +26,7 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 6 partial, 1 in progress, 2 queued |
 | Core and CPU projects | 19 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 256,625 in 1,375 files |
+| Source lines (non-blank C# and assembly) | 256,672 in 1,375 files |
 | Test commands | 144 `NesTest` commands (`tools/NesTest/Program.cs`) |
 | Games checked by sweeps | 8,382 titles in 26 sets, 7,567 ok (90.3%) |
 
@@ -435,7 +435,7 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/MusicCore` | 10 | 2,170 |
 | `src/NesAndroid` | 116 | 20,771 |
 | `src/NesCore` | 328 | 56,145 |
-| `src/NesEmu` | 131 | 26,173 |
+| `src/NesEmu` | 131 | 26,220 |
 | `src/PceCore` | 17 | 2,537 |
 | `src/PmCore` | 23 | 2,501 |
 | `src/Sh2Core` | 5 | 1,251 |
@@ -449,7 +449,7 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `tools/FeasibilityAndroid` | 1 | 61 |
 | `tools/FeasibilityKernels` | 30 | 5,005 |
 | `tools/NesTest` | 223 | 65,517 |
-| total | 1,375 | 256,625 |
+| total | 1,375 | 256,672 |
 
 ## Compatibility statuses
 
