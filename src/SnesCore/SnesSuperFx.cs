@@ -53,8 +53,6 @@ public sealed partial class SnesSuperFx
     readonly bool[] _cacheValid = new bool[32];
     [NesCore.NonState] byte[]? _rom;
     [NesCore.NonState] byte[]? _ram;
-    /// <summary>Pixel instructions executed before they are implemented (PLOT, RPIX): a count, checked by the tests.</summary>
-    long _pixelStubs;
 
     /// <summary>A chip with its version code register (VCR at 303Bh: 4 on the GSU-2 boards, see fullsnes).</summary>
     public SnesSuperFx(byte version)
@@ -71,9 +69,6 @@ public sealed partial class SnesSuperFx
 
     /// <summary>The IRQ line to the Super NES is raised (set by STOP, cleared when the SNES reads SFR).</summary>
     public bool IrqRaised => (_sfr & FlagIrq) != 0;
-
-    /// <summary>Pixel instructions (PLOT, RPIX) executed so far; stays 0 once they are implemented.</summary>
-    public long PixelStubs => _pixelStubs;
 
     /// <summary>Register <paramref name="n"/> (R0-R15).</summary>
     public ushort GetRegister(int n) => _r[n & 15];
@@ -101,6 +96,10 @@ public sealed partial class SnesSuperFx
         _clock = 0; _romReadyAt = 0; _lastRamAddr = 0;
         Array.Clear(_cache);
         Array.Clear(_cacheValid);
+        _colr = _por = _scbr = _scmr = _bramr = 0;
+        Array.Clear(_pix);
+        _pixFlags = 0; _pixX = _pixY = 0; _pixBusyUntil = 0;
+        _jumpApplied = false;
     }
 
     /// <summary>Runs the program for at least <paramref name="clocks"/> GSU clocks, or until GO is cleared (an instruction is
@@ -163,10 +162,14 @@ public sealed partial class SnesSuperFx
     {
         ushort pc = _r[15];
         byte v = CodeByte(pc);
+        _jumpApplied = _jumpPending;
         if (_jumpPending) ApplyJump();
         else _r[15] = (ushort)(pc + 1);
         return v;
     }
+
+    /// <summary>The last code byte read was a jump's delay byte (the jump was applied as it was read): STOP's R15 rule.</summary>
+    bool _jumpApplied;
 
     void JumpTo(ushort target, bool isLong, byte bank)
     {

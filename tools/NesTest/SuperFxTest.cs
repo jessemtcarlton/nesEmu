@@ -234,11 +234,121 @@ static class SuperFxTest
         // ---- STOP, IRQ and the SNES side of the window ----
         {
             var g = Exec([0x00]);
-            Check("STOP clears GO, raises IRQ and leaves R15 two bytes on", !g.Running && g.IrqRaised && g.GetRegister(15) == 0x8002, Describe(g));
+            Check("STOP clears GO, raises IRQ and leaves R15 at its address + 1 (manual book II 5.2.1)", !g.Running && g.IrqRaised && g.GetRegister(15) == 0x8001, Describe(g));
             Check("reading SFR's high byte gives IRQ and clears it", (g.ReadPort(0x3031, 0) & 0x80) != 0 && !g.IrqRaised, "");
 
             g = Exec([0xD0, 0xD0, 0x00]);
             Eq("R0 reads back through 3000 (low) and 3001 (high)", g.ReadPort(0x3000, 0) | g.ReadPort(0x3001, 0) << 8, g.GetRegister(0));
+        }
+
+        // ---- pixels: PLOT, RPIX, COLOR, GETC, CMODE, the pixel cache, the screen layouts (SnesSuperFx.Pixels.cs) ----
+        {
+            // SCMR: bits 0-1 the depth (0 = 2, 1 = 4, 3 = 8 bpp), bits 2 and 5 the height, 18h = RON and RAN
+            byte[] Plots(int n) => Enumerable.Repeat((byte)0x4C, n).ToArray();
+            byte[] Prog(params byte[][] parts) => parts.SelectMany(p => p).ToArray();
+            byte[] Color(int c) => [0xA0, (byte)c, 0x4E];        // IBT R0,#c; COLOR
+            byte[] Cmode(int m) => [0xA0, (byte)m, 0x3D, 0x4E];  // IBT R0,#m; CMODE
+            byte[] Rpix = [0x3D, 0x4C];
+
+            var ram = new byte[0x20000];
+            var g = Exec(Prog(Color(5), Plots(8)), ram: ram, setup: s => s.WritePort(0x303A, 0x19));
+            Check("PLOT 4 bpp: a full row of colour 5 goes to RAM as planes 0-3 (FF 00 at +0/+1, FF 00 at +10h/+11h)",
+                ram[0] == 0xFF && ram[1] == 0x00 && ram[0x10] == 0xFF && ram[0x11] == 0x00, Hex(ram, 0, 2) + " " + Hex(ram, 0x10, 2));
+            Eq("PLOT moves R1 on by one per pixel", g.GetRegister(1), 8);
+
+            ram = new byte[0x20000];
+            Exec(Prog(Color(0xA5), Plots(8)), ram: ram, setup: s => s.WritePort(0x303A, 0x1B));
+            Check("PLOT 8 bpp: colour A5h in the eight plane bytes (pairs at +0, +10h, +20h, +30h)",
+                Hex(ram, 0, 2) + Hex(ram, 0x10, 2) + Hex(ram, 0x20, 2) + Hex(ram, 0x30, 2) == "FF00FF0000FF00FF",
+                Hex(ram, 0, 2) + Hex(ram, 0x10, 2) + Hex(ram, 0x20, 2) + Hex(ram, 0x30, 2));
+
+            ram = new byte[0x20000];
+            Exec(Prog(Color(2), Plots(8)), ram: ram, setup: s => s.WritePort(0x303A, 0x18));
+            Check("PLOT 2 bpp: colour 2 sets plane 1 only", ram[0] == 0x00 && ram[1] == 0xFF && ram[0x10] == 0, Hex(ram, 0, 2));
+
+            // one pixel stays in the primary cache until a PLOT in another row or RPIX
+            ram = new byte[0x20000];
+            ram[0] = 0x81;
+            Exec(Prog([0xA1, 0x03], Color(1), Plots(1)), ram: ram, setup: s => s.WritePort(0x303A, 0x18));
+            Eq("a lone PLOT stays in the pixel cache (RAM unchanged)", ram[0], 0x81);
+            ram = new byte[0x20000];
+            ram[0] = 0x81;
+            g = Exec(Prog([0xA1, 0x03], Color(1), Plots(1), [0xA1, 0x03], Rpix), ram: ram, setup: s => s.WritePort(0x303A, 0x18));
+            Eq("RPIX flushes the cache; the row is merged with RAM's other pixels (81h | 10h)", ram[0], 0x91);
+            Eq("RPIX reads the pixel back (colour 1 at x = 3)", g.GetRegister(0), 1);
+            ram = new byte[0x20000];
+            Exec(Prog(Color(1), Plots(1), [0xA1, 0x08], Plots(1)), ram: ram, setup: s => s.WritePort(0x303A, 0x18));
+            Check("a PLOT in the next character flushes the previous row and keeps its own", ram[0] == 0x80 && ram[0x100] == 0, $"{ram[0]:X2} {ram[0x100]:X2}");
+            ram = new byte[0x20000];
+            Exec(Prog(Color(1), Plots(1), [0xA1, 0x00, 0xA2, 0x01], Plots(1)), ram: ram, setup: s => s.WritePort(0x303A, 0x18));
+            Check("a PLOT on the next line flushes the previous row", ram[0] == 0x80 && ram[2] == 0, $"{ram[0]:X2} {ram[2]:X2}");
+
+            // character layouts: the address of the pixel at (8, 0), (0, 8), (128, 0) and (0, 3)
+            int At(int scmr, int x, int y, int por = 0, int scbr = 0)
+            {
+                var r = new byte[0x20000];
+                Exec(Prog(Cmode(por), Color(1), [0xA1, (byte)x, 0xA2, (byte)y], Plots(1), Rpix), ram: r,
+                    setup: s => { s.WritePort(0x303A, (byte)scmr); s.WritePort(0x3038, (byte)scbr); });
+                return Array.FindIndex(r, b => b != 0);
+            }
+            Eq("128 lines: (8, 0) is character 10h (2 bpp: 100h)", At(0x18, 8, 0), 0x100);
+            Eq("160 lines (HT0): (8, 0) is character 14h", At(0x1C, 8, 0), 0x140);
+            Eq("192 lines (HT1): (8, 0) is character 18h", At(0x38, 8, 0), 0x180);
+            Eq("OBJ mode (HT0 + HT1): (8, 0) is character 1", At(0x3C, 8, 0), 0x10);
+            Eq("OBJ mode: (0, 8) is character 10h", At(0x3C, 0, 8), 0x100);
+            Eq("OBJ mode: (128, 0) is character 100h", At(0x3C, 128, 0), 0x1000);
+            Eq("OBJ mode: (0, 128) is character 200h", At(0x3C, 0, 128), 0x2000);
+            Eq("POR bit 4 forces OBJ mode over a 128-line SCMR", At(0x18, 8, 0, por: 0x10), 0x10);
+            Eq("line 3 of a character is 2 x 3 bytes in", At(0x18, 0, 3), 6);
+            Eq("16-colour characters are 32 bytes: (8, 0) in 128 lines at 200h", At(0x19, 8, 0), 0x200);
+            Eq("SCBR adds 400h per step", At(0x18, 0, 0, scbr: 3), 0xC00);
+
+            // CMODE: transparency, dither, high nibble, freeze-high
+            ram = new byte[0x20000];
+            ram[0] = 0x55;
+            g = Exec(Prog(Color(0), Plots(1), [0xA1, 0x00], Rpix), ram: ram, setup: s => s.WritePort(0x303A, 0x18));
+            Eq("colour 0 is not plotted without POR bit 0 (RAM keeps 55h)", ram[0], 0x55);
+            g = Exec(Prog(Color(0), Plots(1)), setup: s => s.WritePort(0x303A, 0x18));
+            Eq("a transparent PLOT still moves R1 on", g.GetRegister(1), 1);
+            ram = new byte[0x20000];
+            ram[0] = 0xFF;
+            Exec(Prog(Cmode(1), Color(0), Plots(1), [0xA1, 0x00], Rpix), ram: ram, setup: s => s.WritePort(0x303A, 0x18));
+            Eq("POR bit 0 plots colour 0 (bit 7 of FFh cleared)", ram[0], 0x7F);
+
+            ram = new byte[0x20000];
+            Exec(Prog(Cmode(2), Color(0x31), Plots(2), Rpix), ram: ram, setup: s => s.WritePort(0x303A, 0x19));
+            Check("dither: (0,0) takes COLR's low nibble (1), (1,0) its high nibble (3)",
+                ram[0] == 0xC0 && ram[1] == 0x40, Hex(ram, 0, 2));
+            ram = new byte[0x20000];
+            Exec(Prog(Cmode(2), Color(0x31), Plots(2), Rpix), ram: ram, setup: s => s.WritePort(0x303A, 0x1B));
+            Check("dither is ignored in 8 bpp (both pixels 31h)", ram[0] == 0xC0 && ram[0x10] == 0x00 && ram[0x20] == 0xC0 && ram[0x21] == 0xC0, Hex(ram, 0, 2) + Hex(ram, 0x20, 2));
+            ram = new byte[0x20000];
+            Exec(Prog(Cmode(2), Color(0x01), Plots(2), Rpix), ram: ram, setup: s => s.WritePort(0x303A, 0x19));
+            Eq("dither with a high nibble of 0 leaves (1,0) transparent", ram[0], 0x80);
+
+            g = Exec(Prog(Cmode(4), Color(0xA0)));
+            Eq("high nibble (POR bit 2): COLOR A0h stores AAh", g.ColorRegister, 0xAA);
+            g = Exec(Prog(Color(0x50), Cmode(8), Color(0x3C)));
+            Eq("freeze-high (POR bit 3): COLOR 3Ch after 50h keeps the 5 (5Ch)", g.ColorRegister, 0x5C);
+            ram = new byte[0x20000];
+            Exec(Prog(Color(0x50), Cmode(8), Plots(1), [0xA1, 0x00], Rpix), ram: ram, setup: s => s.WritePort(0x303A, 0x1B));
+            Check("8 bpp with freeze-high: colour 50h counts as transparent (low nibble 0)", ram.All(b => b == 0), Hex(ram, 0, 2));
+            g = Exec(Prog(Cmode(0x1F)));
+            Eq("CMODE keeps Rs's low 5 bits", g.PlotOptions, 0x1F);
+
+            var getc = new byte[0x20];
+            getc[0] = 0xDF; getc[0x1F] = 0x96;
+            g = Exec(getc, setup: s => { s.WritePort(0x301C, 0x1F); s.WritePort(0x301D, 0x80); });
+            Eq("GETC loads COLR from [ROMBR:R14]", g.ColorRegister, 0x96);
+
+            // RPIX waits for the row being written: 8 planes take longer than 2, the difference is the wait
+            long Wait(int scmr)
+            {
+                var a = Exec(Prog(Color(1), Plots(8)), setup: s => s.WritePort(0x303A, (byte)scmr));
+                var b = Exec(Prog(Color(1), Plots(8), Rpix), setup: s => s.WritePort(0x303A, (byte)scmr));
+                return b.Clock - a.Clock;
+            }
+            Check("RPIX waits for the pixel cache's RAM write (8 bpp waits longer than 2 bpp)", Wait(0x1B) > Wait(0x18), $"8 bpp {Wait(0x1B)} 2 bpp {Wait(0x18)}");
         }
 
         Console.WriteLine($"gsutest: {failed} of {total} failed");
@@ -253,6 +363,7 @@ static class SuperFxTest
         Array.Copy(code, rom, Math.Min(code.Length, rom.Length));
         var g = new SnesSuperFx(4);
         g.Attach(rom, ram ?? new byte[0x20000]);
+        g.WritePort(0x303A, 0x18); // RON and RAN: the GSU has the ROM and RAM buses, as a game sets them before a start
         setup?.Invoke(g);
         g.WritePort(0x301E, 0x00);
         g.WritePort(0x301F, 0x80);
@@ -266,6 +377,8 @@ static class SuperFxTest
         ushort bit = flag switch { "Z" => SnesSuperFx.FlagZ, "C" => SnesSuperFx.FlagCy, "S" => SnesSuperFx.FlagS, _ => SnesSuperFx.FlagOv };
         return (g.Sfr & bit) != 0;
     }
+
+    static string Hex(byte[] b, int at, int n) => Convert.ToHexString(b, at, n);
 
     static string Describe(SnesSuperFx g) =>
         $"R0 {g.GetRegister(0):X4} R2 {g.GetRegister(2):X4} SFR {g.Sfr:X4} running {g.Running}";

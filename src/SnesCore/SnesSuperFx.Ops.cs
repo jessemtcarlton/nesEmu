@@ -83,10 +83,12 @@ public sealed partial class SnesSuperFx
             case 0x0:
                 switch (n)
                 {
-                    case 0x0: // STOP: GO cleared, IRQ raised, R15 two bytes on (fullsnes "GSU Special Opcodes")
+                    case 0x0:
+                        // STOP: GO cleared, IRQ raised. R15 is the STOP's address + 1, or the jump target + 1 when the STOP is
+                        // a jump's delay byte (SNES Development Manual book II 5.2.1, the table of R15 after STOP)
                         _sfr &= unchecked((ushort)~FlagGo);
                         _sfr |= FlagIrq;
-                        _r[15] = (ushort)(_r[15] + 1);
+                        if (_jumpApplied) _r[15] = (ushort)(_r[15] + 1);
                         Spend(1);
                         break;
                     case 0x1: Spend(1); break; // NOP
@@ -153,9 +155,19 @@ public sealed partial class SnesSuperFx
                 }
                 switch (n)
                 {
-                    case 0xC: // PLOT, RPIX: pixel instructions, step 2 of the core
-                        _pixelStubs++;
-                        Spend(1);
+                    case 0xC: // PLOT; RPIX with ALT1 (SnesSuperFx.Pixels.cs)
+                        if (alt == 1)
+                        {
+                            ushort r = ReadPixel();
+                            SetZs(r);
+                            SetReg(_dreg, r);
+                            Spend(20); // the manual's least figure from the cache, the cache waits on top
+                        }
+                        else
+                        {
+                            Plot();
+                            Spend(1);
+                        }
                         break;
                     case 0xD: // SWAP
                         {
@@ -165,10 +177,17 @@ public sealed partial class SnesSuperFx
                             Spend(1);
                             break;
                         }
-                    case 0xE: // COLOR (COLR = Rs low byte), CMODE (POR = Rs low 5 bits)
-                        _pixelStubs++; // COLOR and CMODE: the colour and plot registers, step 2
-                        if (alt == 1) Spend(2);
-                        else Spend(1);
+                    case 0xE: // COLOR (COLR from Rs, through POR), CMODE with ALT1 (POR = Rs low 5 bits)
+                        if (alt == 1)
+                        {
+                            _por = (byte)(src & 0x1F);
+                            Spend(2);
+                        }
+                        else
+                        {
+                            SetColor(src);
+                            Spend(1);
+                        }
                         break;
                     default: // NOT
                         {
@@ -392,7 +411,7 @@ public sealed partial class SnesSuperFx
                 // GETC (ROM byte to COLR), RAMB and ROMB with ALT2 / ALT3
                 if (alt == 2) { _ramb = src & 1; Spend(2); }
                 else if (alt == 3) { _romb = (byte)src; Spend(2); }
-                else { RomData(); _pixelStubs++; Spend(1); } // GETC loads COLR: step 2
+                else { SetColor(RomData()); Spend(1); } // GETC: COLR from the ROM buffer, through POR
                 break;
 
             case 0xE:
