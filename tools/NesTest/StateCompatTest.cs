@@ -3,10 +3,14 @@ using System.Text;
 using MdCore;
 using NesCore;
 using NesCore.Media;
+using SnesCore;
 
 // statecompat                  : the save-state format across builds, on a small generated ROM: states written by earlier
-//                                builds (fixtures/States, made with the cores of those commits), changed layouts, damaged files.
+//                                builds (fixtures/States, made with the cores of those commits; fixtures/States/cbm: C64 and
+//                                VIC-20 states, see CbmStatePrg), changed layouts, damaged files.
 // statecompat --makerom <file> : writes that ROM (to make fixtures with another build).
+// statecompat --makegwrom <file> : writes the Game & Watch fixtures' program (fixtures/States/gameandwatch: a state of it at
+//                                frame 100, made by an earlier build's GwCore).
 // statecompat --check <dir> <rom>... : states made by earlier builds from real ROMs: <dir>/<build>/rom<n>.ss at frame 600, with
 //                                the RAM (.ram) and picture (.fb) that build had 60 frames later.
 static class StateCompatTest
@@ -91,6 +95,7 @@ static class StateCompatTest
     public static int Run(string[] a)
     {
         if (a.Length > 2 && a[1] == "--makerom") { File.WriteAllBytes(a[2], MakeRom()); return 0; }
+        if (a.Length > 2 && a[1] == "--makegwrom") { File.WriteAllBytes(a[2], MakeGwRom()); return 0; }
         if (a.Length > 3 && a[1] == "--check") return CheckReal(a[2], a[3..]);
         _fail = _pass = 0;
 
@@ -118,6 +123,30 @@ static class StateCompatTest
             while (Count(y) != Count(x)) y.RunFrame();
             Check("state of build " + Path.GetFileNameWithoutExtension(f), c > 500 && Count(x) == c + 60 && SamePicture(x, y) && x.Ram.AsSpan(0, 0x100).SequenceEqual(y.Ram.AsSpan(0, 0x100)),
                 $"(frame counter {c} -> {Count(x)})");
+        }
+
+        // C64 and VIC-20 states of earlier builds (fixtures/States/cbm/<build>-c64.ss / -vic20.ss, written by those builds'
+        // CommodoreCore with the built-in firmware: CbmStatePrg put in memory and RUN, saved at frame 300): they load into a machine
+        // with the same program, and the BASIC loop runs on through this build's firmware (the stub addresses in the state's RAM
+        // vectors and stack still lead to the same routines): the jiffy clock goes on, the loop copies it and prints
+        var cbm = Path.Combine(dir, "cbm");
+        var cbmFiles = Directory.Exists(cbm) ? Directory.GetFiles(cbm, "*.ss") : [];
+        Check("C64 / VIC-20 fixtures found", cbmFiles.Length >= 2, cbm);
+        foreach (var f in cbmFiles)
+        {
+            bool c64 = f.EndsWith("-c64.ss", StringComparison.Ordinal);
+            CommodoreCore.CbmMachine cm = c64 ? new CommodoreCore.C64(false) : new CommodoreCore.Vic20(false);
+            cm.SampleRate = 44100;
+            cm.FirmwareChoice = CommodoreCore.CbmFirmwareChoice.BuiltIn;
+            cm.Load("statecompat.prg", CbmStatePrg(c64 ? 0x0801 : 0x1001));
+            string? err = Error(() => cm.LoadState(File.ReadAllBytes(f)));
+            if (err != null) { Check("state of build " + Path.GetFileNameWithoutExtension(f), false, err); continue; }
+            int j0 = cm.Ram[162];
+            var buf = new float[8192];
+            for (int i = 0; i < 60; i++) { cm.RunFrame(); while (cm.ReadSamples(buf) > 0) { } }
+            int j1 = cm.Ram[162], ran = (j1 - j0 + 256) % 256, behind = (j1 - cm.Ram[830] + 256) % 256;
+            Check("state of build " + Path.GetFileNameWithoutExtension(f), !cm.Cpu.Jammed && ran is >= 55 and <= 65 && behind <= 3 && CbmTest.Screen(cm).Contains("XXXX", StringComparison.Ordinal),
+                $"(jiffy {j0} -> {j1}, 830 = {cm.Ram[830]}, PC ${cm.Cpu.PC:X4})");
         }
 
         // another layout: a field this build does not know, and one the state does not have
@@ -168,9 +197,19 @@ static class StateCompatTest
         Check("300 damaged states: refused cleanly or loaded", odd == 0, $"({loaded} loaded, {300 - loaded - odd} refused, {odd} wrong)");
 
         SegaCdStates(FixtureDir());
+        SnesStates(FixtureDir());
+        GwStates(FixtureDir());
 
         Console.WriteLine($"statecompat: {_pass} passed, {_fail} failed");
         return _fail == 0 ? 0 : 1;
+    }
+
+    /// <summary>The C64 / VIC-20 fixtures' program at its start of BASIC: 10 POKE 830,PEEK(162):PRINT "X";:GOTO 10.</summary>
+    internal static byte[] CbmStatePrg(int start)
+    {
+        byte[] code = [0x97, 0x20, .. "830"u8, 0x2C, 0xC2, 0x28, .. "162"u8, 0x29, 0x3A, 0x99, 0x20, 0x22, 0x58, 0x22, 0x3B, 0x3A, 0x89, 0x20, .. "10"u8];
+        int next = start + 4 + code.Length + 1;
+        return [(byte)start, (byte)(start >> 8), (byte)next, (byte)(next >> 8), 10, 0, .. code, 0, 0, 0];
     }
 
     /// <summary>A Sega CD state from the build before the drive, decoder and 1M-mode swap changes (fixtures/States/segacd, made
@@ -221,6 +260,100 @@ static class StateCompatTest
         finally
         {
             try { Directory.Delete(work, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        }
+    }
+
+    /// <summary>A Super NES state from a build before the MSU-1 chip (fixtures/States/snes: rom.sfc, the state at frame 600 as <c>&lt;build&gt;.ss</c>,
+    /// and the StateHash that build had 60 frames after it in <c>&lt;build&gt;.txt</c>). It loads and runs on the same frames; into a game
+    /// with MSU-1 files it loads too, with the chip at its power-on state (the state has no chip section).</summary>
+    static void SnesStates(string fixtures)
+    {
+        string dir = Path.Combine(fixtures, "snes");
+        if (!Directory.Exists(dir))
+        {
+            Check("Super NES fixtures found", false, dir);
+            return;
+        }
+        byte[] rom = File.ReadAllBytes(Path.Combine(dir, "rom.sfc"));
+        var files = Directory.GetFiles(dir, "*.ss");
+        Check("Super NES fixtures found", files.Length > 0, dir);
+        foreach (var f in files)
+        {
+            string name = Path.GetFileNameWithoutExtension(f);
+            string want = File.ReadAllText(Path.Combine(dir, name + ".txt")).Trim();
+            var x = new Snes();
+            x.Load(rom);
+            string? err = Error(() => x.LoadState(File.ReadAllBytes(f)));
+            for (int i = 0; i < 60; i++) x.RunFrame();
+            string hash = "0x" + x.StateHash().ToString("X8");
+            Check("Super NES state of build " + name + " loads and runs on the same frames", err == null && x.Msu == null && hash == want, $"({err ?? hash}, build had {want})");
+
+            string work = Path.Combine(Path.GetTempPath(), "brsnesfix-" + Environment.ProcessId);
+            Directory.CreateDirectory(work);
+            try
+            {
+                File.WriteAllBytes(Path.Combine(work, "fix.sfc"), rom);
+                File.WriteAllBytes(Path.Combine(work, "fix.msu"), new byte[16]);
+                var track = new byte[8 + 2000 * 4]; // a track of 2000 silent frames: it plays before the load
+                "MSU1"u8.CopyTo(track);
+                File.WriteAllBytes(Path.Combine(work, "fix-1.pcm"), track);
+                var y = new Snes { MsuMedia = SnesMsuMedia.ForFile(Path.Combine(work, "fix.sfc")) };
+                y.Load(rom);
+                y.Msu!.Write(4, 1); y.Msu.Write(5, 0);
+                for (int i = 0; i < 4; i++) y.RunFrame();
+                y.Msu.Write(7, 0x01);
+                bool playing = y.Msu.PlayBit && y.Msu.TrackOpen && y.Msu.SelectedTrack == 1;
+                Check("Super NES state of build " + name + ": track 1 plays before the load (the state must reset it)", playing);
+                string? err2 = Error(() => y.LoadState(File.ReadAllBytes(f)));
+                Check("Super NES state of build " + name + " loads into a game with MSU-1 files (the chip reset: no play, track 0)",
+                    err2 == null && y.Msu != null && !y.Msu.PlayBit && y.Msu.SelectedTrack == 0, $"({err2 ?? "loaded"})");
+                y.CloseMsu();
+            }
+            finally
+            {
+                try { Directory.Delete(work, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            }
+        }
+    }
+
+    /// <summary>A small SM510 program: lights every segment of both display files, then counts in Acc forever (Sharp's SM510
+    /// encodings along the page counter's steps; no LB, whose reading changed).</summary>
+    public static byte[] MakeGwRom()
+    {
+        var rom = new byte[GwCore.Gw.Sm510RomSize];
+        const int page = (3 * 16) + 7;
+        int pl = 0;
+        void B(params int[] bytes) { foreach (int v in bytes) { rom[(page * 64) + pl] = (byte)v; pl = GwCore.GwCpu.NextStep(pl); } }
+        foreach (int file in new[] { 0x60, 0x70 })
+        {
+            B(0x5F, file);
+            int fill = pl;
+            B(0x2F, 0x14, 0x80 | fill);   // LAX F, EXCI (skips at F), T back
+        }
+        int loop = pl;
+        B(0x31, 0x80 | loop, 0x80 | loop);   // ADX 1, T back (and once more after the carry's skip)
+        return rom;
+    }
+
+    /// <summary>Game &amp; Watch states made by earlier builds (fixtures/States/gameandwatch/&lt;commit&gt;.ss, the program above at
+    /// frame 100) load, and run on as this build's own run from power on.</summary>
+    static void GwStates(string fixtures)
+    {
+        string dir = Path.Combine(fixtures, "gameandwatch");
+        var files = Directory.Exists(dir) ? Directory.GetFiles(dir, "*.ss") : [];
+        Check("Game & Watch fixtures found", files.Length > 0, dir);
+        var rom = MakeGwRom();
+        var own = new GwCore.Gw { DiscardAudio = true };
+        own.Load(rom);
+        for (int i = 0; i < 130; i++) own.RunFrame();
+        foreach (var f in files)
+        {
+            var gw = new GwCore.Gw { DiscardAudio = true };
+            gw.Load(rom);
+            string? err = Error(() => gw.LoadState(File.ReadAllBytes(f)));
+            for (int i = 0; err == null && i < 30; i++) gw.RunFrame();
+            Check("Game & Watch state of an earlier build loads and runs on as here: " + Path.GetFileNameWithoutExtension(f),
+                err == null && gw.StateHash() == own.StateHash(), $"({err ?? "loaded"})");
         }
     }
 

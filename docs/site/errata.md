@@ -109,6 +109,39 @@ sources in `docs/cleanroom/FMTOWNS.md`).
   only some) is not settled by these games (open).
 - **Status**: drafted (2026-12-22).
 
+---
+
+## Commodore 64 / VIC-20 KERNAL: what cartridges need beyond the jump table
+
+- **Document**: Commodore 64 Programmer's Reference Guide and VIC-20 Programmer's Reference Guide, chapter 5 ("Using the KERNAL"):
+  the jump table FF81h-FFF3h and the cartridge autostart ("CBM80" at 8004h, "A0CBM" at A004h).
+- **Says**: programs should use the jump table; nothing about the state the reset leaves for a cartridge, about CINT before
+  RAMTAS, or about the routines behind the table.
+- **Shown**: cartridges call routines behind the table and rely on the original's side effects. Seen from the cartridges' own
+  code (`NesTest cbmprobe --trace`) and from small test cartridges run on Commodore's KERNAL as a black box
+  (`cbmprobe --original <dir> --at <pc>`, which dumps RAM when the call returns). The full list with each effect is in
+  `docs/cleanroom/COMMODORE.md` ("Entries behind the jump table"). The ones most games depend on:
+  - the reset enters the cartridge with the chips as the reset line left them (CIA timers stopped, the processor port's DDR 0);
+  - CINT called before RAMTAS (HIBASE 0 from the power-on RAM) clears the screen bottom row first at HIBASE as it is at each
+    row, so the clear overwrites HIBASE at 0288h and moves to 2000h before it reaches the stack (Galaxian, Battlezone, Tapper);
+  - C64 cartridges start at FCEFh (Miner 2049er), call E518h, E5A0h, EA87h and F6BCh, hook the IRQ to EA34h and copy the vector
+    table at FD30h; VIC-20 cartridges call E5C3h and EAB2h;
+  - CHROUT to the screen, and the CHRIN that reads a line from the keyboard, return with interrupts enabled even when called
+    with them off (Trashman, VICMon); the guides' entries for CHROUT and CHRIN say nothing about the I flag;
+  - cartridges that hold a BASIC program call BASIC's cold start in parts (C64 E453h, E3BFh, E422h, then E39Dh; VIC-20 E45Bh,
+    E3A4h, E404h, then C474h: States and Capitals Tutorial, Kindercomp).
+- **Evidence**: `NesTest cbmtest --roms <dir>` runs the same test cartridges on the user's original ROMs and on the built-in
+  firmware and checks both against the recorded values (the lines marked "(original ROMs)"; anyone with the [BIOS] zips can
+  repeat it); the C64 / VIC-20 compat sweeps (`docs/site/data/compat/c64.json`, `vic20.json`).
+- **Proposed correction**: add to the autostart passage: "The cartridge is entered before IOINIT, RAMTAS, RESTOR and CINT: the
+  I/O chips are as the reset left them and the RAM variables are not set. A cartridge that calls CINT first finds HIBASE
+  (0288h) holding whatever the RAM powered up with." And to CHROUT and CHRIN: "Output to the screen, and input of a line from
+  the keyboard, enable interrupts."
+- **In BeamRacer**: `src/CommodoreCore/CbmFirmware.cs` (`ResetRoutine`, `BuildRom`), `CbmFirmware.Editor.cs` (`ClearScreen`,
+  `KeyTables`, `StopKey`); clean-room note in `docs/cleanroom/COMMODORE.md`.
+- **Confidence**: confirmed for the reset state and the CINT clear (several cartridges, black-box runs agree); likely for each
+  internal entry (one or two cartridges each).
+- **Status**: drafted (2026-12-23); not offered anywhere.
 ## MSX BIOS: the registers LDIRVM and the other VRAM routines return
 
 - **Document**: Grauw's "MSX BIOS calls" list (map.grauw.nl/resources/msxbios.php), the entries LDIRVM (005Ch), LDIRMV
@@ -252,4 +285,31 @@ sources in `docs/cleanroom/FMTOWNS.md`).
 - **In BeamRacer**: `src/SnesCore/SnesSa1.Io.cs` (`BitReaderStart`: folded, through the Super MMC as an untested choice);
   clean-room note in `docs/cleanroom/SNESCHIPS.md`.
 - **Confidence**: open (one game, and it does not decide the mapping).
+- **Status**: drafted (2026-12-25).
+
+---
+
+## Sharp SM510 / SM-5A: LB's circled plus is OR, and the SM-5A's LB words
+
+- **Document**: Sharp, 1990 Microcomputers Data Book, SM510 instruction set (book page 157), LB x (40h-4Fh); the same book's
+  SM500 instruction set (book pages 126-127), LB, which the SM-5A (1986 MOS Semiconductor Data Book, no instruction table)
+  shares.
+- **Says**: SM510: "BL3, BL2 <- x(I3) (+) x(I2); BL1, BL0 <- x(I3, I2); BM1, BM0 <- x(I1, I0)", with a circled plus, which
+  reads as exclusive OR. SM500: "BL <- x(I3, I2)" only.
+- **Shown**: on the SM510, BL3 and BL2 take I3 OR I2: LB 4Ch-4Fh load word F, not word 3. On the SM-5A (13-word files), LB
+  loads words 0, 9, 10, 11: BL3 = I3 OR I2, BL2 = 0, BL1, BL0 = I3, I2.
+- **Evidence**:
+  - Turtle Bridge's ACL routine clears file 7 from word F down with LBL, then the other files with the same loop started by
+    LB 4Eh. Read as XOR it clears 4 words of each file, the display file included; read as OR, whole files. With XOR,
+    Turtle Bridge, Oil Panic and Rain Shower never start a game; with OR they do, and the other five SM510 games still play.
+  - In the four SM-5A games, LBL never addresses words 0, 9, 10 or 11 of files 0-3 and addresses every other word. Mickey
+    Mouse ~ Egg's and Chef's display loops shift exactly 9 columns into the 9-bit W' starting from word 9 or 10, and 11-17
+    columns starting from word 1 or 2, which loses Mickey's figure.
+  - Repeat: `NesTest gwtest --part games --roms "<folder of the dumps>"` (every game starts from Game A and moves on Left /
+    Right), and `NesTest gwarttest --segments "<game>.zip" --hold GameA@300-320` to watch the segments.
+- **Proposed correction**: SM510 LB x: "BL3, BL2 <- x(I3) OR x(I2)" (the symbol being inclusive OR). SM-5A: "LB x: BL3 <-
+  x(I3) OR x(I2), BL2 <- 0, BL1, BL0 <- x(I3, I2), BM1, BM0 <- x(I1, I0)" (unverified against Sharp's own SM-5A manual).
+- **In BeamRacer**: `src/GwCore/GwCpu.Sm510.cs` and `src/GwCore/GwCpu.Sm5a.cs` (`LbWord`); clean-room note in
+  `docs/cleanroom/GWCORE.md`.
+- **Confidence**: likely. Eight SM510 and four SM-5A programs agree and none contradicts, but no Sharp document confirms it.
 - **Status**: drafted (2026-12-25).

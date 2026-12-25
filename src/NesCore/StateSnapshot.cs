@@ -20,13 +20,15 @@ public static class StateSnapshot
     /// <summary>Reads a snapshot made by <see cref="Save"/> back into <paramref name="root"/>. A truncated or foreign snapshot
     /// throws (<see cref="EndOfStreamException"/>, <see cref="InvalidDataException"/>) and may leave the graph half loaded: callers
     /// keep an undo snapshot. <paramref name="isValid"/> checks the values once the walk is done; false refuses the state
-    /// (InvalidDataException) and the walker keeps the undo data, so the caller's undo load restores the console.</summary>
-    public static void Load(object root, ReadOnlyMemory<byte> data, IEnumerable<Array> excludedArrays, Func<bool>? isValid = null)
+    /// (InvalidDataException) and the walker keeps the undo data, so the caller's undo load restores the console. Returns the number
+    /// of bytes the snapshot took: what follows it in <paramref name="data"/> belongs to the caller (a console's own sections).</summary>
+    public static int Load(object root, ReadOnlyMemory<byte> data, IEnumerable<Array> excludedArrays, Func<bool>? isValid = null)
     {
         var seg = System.Runtime.InteropServices.MemoryMarshal.TryGetArray(data, out var arr)
             ? new MemoryStream(arr.Array!, arr.Offset, arr.Count, false) : new MemoryStream(data.ToArray());
-        using var br = new BinaryReader(seg);
-        new StateSerializer(br, excludedArrays).RunLoad(root, isValid);
+        using (var br = new BinaryReader(seg, System.Text.Encoding.UTF8, true))
+            new StateSerializer(br, excludedArrays).RunLoad(root, isValid);
+        return (int)seg.Position;
     }
 
     /// <summary>

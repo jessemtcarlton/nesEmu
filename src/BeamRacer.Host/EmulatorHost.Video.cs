@@ -115,6 +115,7 @@ public sealed partial class EmulatorHost
         ArgumentNullException.ThrowIfNull(movie);
         IConsoleCore core = MakeRenderCore(movie);
         using var owned = core as PluginConsoleCore; // a plugin platform's copy is the render's own (the built-in cores hold nothing to free)
+        using var msuRelease = core is SnesCore.Snes snesRender ? new SnesRenderRelease(snesRender) : null; // the render's MSU-1 files
         var (w, h) = (core.FrameWidth, core.FrameHeight);
         if (core.System == ConsoleSystem.SuperNes || RomFiles.HasWidePicture(core.System) || (core is PluginConsoleCore && (w > Ppu.Width || h > Ppu.Height)))
             (w, h) = (Ppu.Width, h > Ppu.Height ? h / 2 : h); // hi-res / 320-wide frames: at 256
@@ -140,8 +141,14 @@ public sealed partial class EmulatorHost
         catch (UnauthorizedAccessException) { }
     }
 
+    /// <summary>Closes a render's MSU-1 files when the render is done (the render's core is its own, not the game on screen).</summary>
+    sealed class SnesRenderRelease(SnesCore.Snes snes) : IDisposable
+    {
+        public void Dispose() => snes.CloseMsu();
+    }
+
     /// <summary>A new core with the running game loaded (from its file), for <see cref="RenderMovie"/>.</summary>
-    IConsoleCore MakeRenderCore(Movie movie)
+    internal IConsoleCore MakeRenderCore(Movie movie)
     {
         string? rom, patch;
         ConsoleSystem running;
@@ -175,9 +182,18 @@ public sealed partial class EmulatorHost
             switch (running)
             {
                 case ConsoleSystem.SuperNes:
-                    var s = new SnesCore.Snes { SampleRate = 48000, RegionOverride = snesPal };
+                {
+                    // the game's MSU-1 files, as live playback has them: the render must have the chip exactly when the movie did
+                    var s = new SnesCore.Snes { SampleRate = 48000, RegionOverride = snesPal, MsuMedia = rom == null ? null : SnesCore.SnesMsuMedia.ForPath(rom) };
                     s.Load(image);
+                    if ((s.Msu != null) != movie.MsuChip)
+                    {
+                        s.CloseMsu();
+                        throw new InvalidDataException("This movie was recorded " + (movie.MsuChip ? "with" : "without") + " the game's MSU-1 files, and the files beside the game now differ: " +
+                                                       "the render would not match the movie.");
+                    }
                     return s;
+                }
                 case ConsoleSystem.GameBoyAdvance:
                     var a = new GbaCore.Gba { SampleRate = 48000 };
                     a.Load(image, gbaBios);

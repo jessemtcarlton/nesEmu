@@ -219,10 +219,13 @@ public sealed unsafe partial class EmulatorHost
                 var pal = SnesRegionSetting;
                 var (bios, slotB, slotBSave) = SnesAddOnFor(image, ephemeralName == null); // Sufami Turbo / Satellaview (EmulatorHost.SnesAddOn.cs)
                 core = Snes;
+                var msu = MsuMedia; // the activity's files for this game (null for a netplay game: EmulatorHost.SnesMsu.cs)
                 load = () =>
                 {
                     Snes.RegionOverride = pal; Snes.AddOnBios = bios; Snes.SufamiSlotB = slotB;
+                    Snes.MsuMedia = msu;
                     Snes.Load(image);
+                    if (msu?.Refusal is { } refusal) Notice?.Invoke(refusal); // an MSU-1 file too big to read (SnesCore/SnesMsuMedia.cs)
                     _slotBSave = slotB == null ? null : slotBSave;
                 };
                 break;
@@ -359,9 +362,12 @@ public sealed unsafe partial class EmulatorHost
                 break;
             }
             case ConsoleSystem.GameAndWatch:
+            {
+                var art = FindGwArtwork(image); // the unit's artwork from the user's .mgw (EmulatorHost.GameAndWatch.cs)
                 core = Gw; // no BIOS, no battery
-                load = () => Gw.Load(image);
+                load = () => Gw.Load(image, art);
                 break;
+            }
             case var _ when Platforms.Find(system) is { IsBuiltIn: false } plugin: // a plugin platform built into the APK (EmulatorHost.Plugins.cs)
                 (core, load) = PluginLoad(plugin, image, displayName, identityName);
                 break;
@@ -416,6 +422,7 @@ public sealed unsafe partial class EmulatorHost
         if (cbm != null) foreach (var problem in cbm.Problems) Notice?.Invoke(problem);
         if (msx != null) foreach (var problem in msx.Problems) Notice?.Invoke(problem);
         if (a8 != null) foreach (var problem in a8.Problems) Notice?.Invoke(problem);
+        if (GwActive && GwArtworkMapped) Notice?.Invoke(GwArtworkStatus); // artwork shown, or why not (a game without a map: no word)
         if (Gba.Cart?.Notice is { } n && GbaActive) Error?.Invoke(n); // hardware the core does not emulate (tilt, solar sensor, rumble...)
         AchievementsRomLoaded(ephemeralName == null ? image : null);
     }
@@ -436,6 +443,7 @@ public sealed unsafe partial class EmulatorHost
         AttachKeyboard();
         _gameImage = null; _lastSaved = null;
         Md.CloseDiscs(); // a Sega CD game's files
+        Snes.CloseMsu(); // a Super NES game's MSU-1 files (SnesCore/SnesMsuMedia.cs)
         _hdValid = false;
         ApplyDisplay(UserDisplay);
     }
@@ -488,8 +496,11 @@ public sealed unsafe partial class EmulatorHost
     {
         const int Hw = FrontFrame.MaxWideWidth, Hh = Ppu.Height * FrontFrame.WideScale, N = Hw * Hh;
         if (_hdTmp.Length != N) _hdTmp = new uint[N];
-        int lh = FrontFrame.SqueezeWide(src, w, h, _snesLow, _hdTmp);
+        // a Game & Watch unit's artwork brings its own HD picture, resampled from the full-size pictures (GwArtwork)
+        var artHd = GwActive ? Gw.ArtworkHd : null;
+        int lh = FrontFrame.SqueezeWide(src, w, h, _snesLow, artHd != null ? default : _hdTmp);
         if (lh == 0) return;
+        if (artHd != null) artHd.AsSpan(0, Math.Min(artHd.Length, N)).CopyTo(_hdTmp);
         // the mode changed (one eye or two side by side): the display's stretch follows the picture's width
         if (Math.Abs(Display.SourceStretch - w / (double)Ppu.Width) > 1e-9 || Display.SourceHeight != h) ApplyDisplay(UserDisplay);
         uint* d = _pix;

@@ -49,6 +49,9 @@ public sealed partial class Movie
     /// <summary>The BIOS the movie was recorded with (<see cref="IBiosCore.BiosId"/>), or null (a cartridge, or a movie from before it
     /// was stored). A power-on playback switches to it, or is refused when it is not available here.</summary>
     public uint? Bios;
+    /// <summary>The recording had the Super NES MSU-1 chip (its files beside the game). Stored in an "msu1" extension block only when
+    /// set, so other movies keep their layout. Playback warns when the game's files differ; a render refuses a mismatch.</summary>
+    public bool MsuChip;
     public uint Rerecords;
     /// <summary>The enhancements (sprite limit, overclock) the movie was recorded with, applied during playback; off when the
     /// file has no "enhance" block.</summary>
@@ -85,7 +88,7 @@ public sealed partial class Movie
         using (var w = new BinaryWriter(ms, Encoding.UTF8, true))
         {
             bool v2 = Lag.Count > 0 || Markers.Count > 0 || Branches.Count > 0 || CpuRevision != CpuRevision.Auto || PpuRevision != PpuRevision.Auto
-                || System != ConsoleSystem.Nes || Pictures.Count > 0 || Bios != null || HasTail() || !Enhancements.Shared.IsOff;
+                || System != ConsoleSystem.Nes || Pictures.Count > 0 || Bios != null || HasTail() || !Enhancements.Shared.IsOff || MsuChip;
             w.Write(Encoding.ASCII.GetBytes("NMOV"));
             w.Write((ushort)(v2 ? Version2 : Version));
             w.Write(RomCrc);
@@ -130,6 +133,7 @@ public sealed partial class Movie
         if (Platforms.IsPlugin(System)) blocks.Add(("platform", Encoding.UTF8.GetBytes(Platforms.IdOf(System)))); // a plugin platform, by its id
         if (PicturesBlock() is { } pictures) blocks.Add(("pictures", pictures));
         if (Bios is { } bios) blocks.Add(("bios", BitConverter.GetBytes(bios)));
+        if (MsuChip) blocks.Add(("msu1", new byte[] { 1 }));
         if (!Enhancements.Shared.IsOff)
         {
             var m = new MemoryStream();
@@ -203,6 +207,9 @@ public sealed partial class Movie
                     break;
                 case "bios":
                     if (len >= 4) Bios = br.ReadUInt32();
+                    break;
+                case "msu1":
+                    MsuChip = len >= 1 && data[0] == 1;
                     break;
                 case "enhance":
                     if (len >= 2) Enhancements = Enhancements.Read(br);

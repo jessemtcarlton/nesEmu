@@ -17,7 +17,8 @@ using NesCore.Systems;
 ///   loadfail (bad file), unsupported (mapper / cartridge type not emulated), exception, jam (NES CPU jam opcode), lock (Game Boy
 ///   undefined opcode), hang (Game Boy HALT with no interrupt enabled, or STOP that never wakes, for the last 5 s), blank (one
 ///   colour on every sampled frame), blank-end (one colour for the last 10 s or more; shorter is a fade and passes), frozen (picture unchanged from the 10 s mark to the end
-///   although the script kept pressing buttons), audio-nan (NaN or infinite samples), audio-clip (over 1% of samples clipped), ok.
+///   although the script kept pressing buttons), audio-nan (NaN or infinite samples), audio-clip (over 1% of samples clipped), ok; for the Commodore
+///   machines also basic-error, basic-ready and utility (CompatTest.Cbm.cs).
 /// With --shots, writes a PNG of the final frame per ROM. --csv writes one row per ROM, --md a summary with the titles per status, --json the documentation site's
 /// compatibility data, one file per system (docs/site/data/compat, see CompatJson.cs).
 /// </summary>
@@ -30,7 +31,7 @@ static partial class CompatTest
     static readonly System.Text.RegularExpressions.Regex CueFileLine = new(@"^\s*FILE\s+""?([^""]+?)""?\s+\S+\s*$", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
     /// <summary>Statuses in report order (worst first).</summary>
-    static readonly string[] Order = ["loadfail", "unsupported", "exception", "jam", "lock", "hang", "basic-error", "blank", "blank-end", "frozen", "audio-nan", "audio-clip", "ok"];
+    static readonly string[] Order = ["loadfail", "unsupported", "exception", "jam", "lock", "hang", "basic-error", "blank", "blank-end", "frozen", "audio-nan", "audio-clip", "ok", "utility", "firmware"];
 
     public static int Run(string[] a)
     {
@@ -244,6 +245,9 @@ static partial class CompatTest
         if (RomFiles.IsSega8(sys)) return RunSms(rom, sys, frames, seconds, shots, sw);
         if (RomFiles.IsMegaDriveFamily(sys)) return RunMd(rom, frames, seconds, shots, sw);
         if (RomFiles.IsPcEngineFamily(sys)) return RunPce(rom, frames, seconds, shots, sw);
+        // a "[BIOS]" zip of the Commodore sets is a KERNAL, BASIC or drive ROM: firmware for the machines, not a program to run
+        if (RomFiles.IsCommodore(sys) && Path.GetFileName(rom).StartsWith("[BIOS]", StringComparison.Ordinal))
+            return new Result(rom, sys == ConsoleSystem.Vic20 ? "VIC20" : "C64", "", 0, -1, "firmware", "firmware dump (KERNAL, BASIC or drive ROM), not a program", 0, 0, 0, 0, 0, 0, 0, 0, sw.Elapsed.TotalSeconds);
         if (RomFiles.IsCommodore(sys)) return RunCbm(rom, frames, seconds, shots, sw);
         if (sys == ConsoleSystem.Atari8Bit) return RunA8(rom, frames, seconds, shots, sw);
         if (RomFiles.IsMsx(sys)) return RunMsx(rom, frames, seconds, shots, sw);

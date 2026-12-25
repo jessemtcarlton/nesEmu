@@ -1,0 +1,79 @@
+# Game & Watch core
+
+The Game & Watch is `GwCore.Gw` (`src/GwCore`): one Sharp SM510 or SM-5A 4-bit LCD microcontroller, its segment LCD, the key
+matrix and the piezo buzzer. Sources: [`docs/cleanroom/GWCORE.md`](../../cleanroom/GWCORE.md) (the chips, from Sharp's data
+books) and [`docs/cleanroom/GWARTWORK.md`](../../cleanroom/GWARTWORK.md) (the artwork from the user's .mgw files).
+
+## At a glance
+
+| Part | Class | Notes |
+|---|---|---|
+| CPU | `GwCpu` (`GwCpu.Sm510.cs`, `GwCpu.Sm5a.cs`) | SM510 (4,096-byte dumps) or SM-5A (1,856-byte dumps), chosen by the ROM's size; 61 us instruction cycle from the 32.768 kHz crystal |
+| LCD | `Gw.Display.cs` | the segment outputs sampled 8 times a frame; a segment's darkness is the share of the frame it was driven (SM510: 132 outputs, SM-5A: 72) |
+| Picture | `Gw.Display.cs`, `NesCore.GameAndWatch.GwArtwork` | the unit's artwork when BeamRacer has a map for the game and finds its .mgw file; else a generic grid of every segment output (288 x 152) |
+| Keys | `GwKeyMap` | which matrix line each button closes, per game, found by pressing each on the running game (inferred by trying; which of a movement pair is left is a guess) |
+| Sound | `GwBuzzer` | R1 / R2 (SM510) or R1 (SM-5A) levels into a 1-bit buzzer stream |
+| Frame | `Gw.cs` | 64 frames a second (the SM510 book's LCD frame frequency) |
+
+## The picture
+
+**With artwork.** The user's `.mgw` file (a package of another simulator project: pictures of the real unit) is read when the
+game starts, through the folders described in the manual ([Opening games](../manual/opening-games.md#game--watch-artwork-mgw)).
+BeamRacer's map for the game (`src/NesCore/Resources/GwArt/*.gwart`, its own data, see `GwArtMap.cs`) names the background
+and, for each element picture, its place and the segment outputs that light it; a 7-segment digit is drawn as the glyph its
+lit segments a-g show. Every picture is decoded (`RlePicture.cs`) and resampled once, to two sizes:
+
+- the console picture: the background's aspect at 240 lines (a Wide Screen unit's 654 x 396 photo: 396 x 240), which the
+  recorder, screenshots, thumbnails and the libretro core use;
+- the HD picture: 768 x 720 (three lines per picture line), which the renderers draw over the squeezed front, as for the
+  Virtual Boy's wide picture (`FrontFrame.SqueezeWide`'s layout).
+
+A frame copies the background and blends each lit element over it by the share of the frame its segments were on. Nothing
+is drawn again while no segment and no button changes. No picture is stored by BeamRacer: the pictures stay in memory while
+the game runs.
+
+**Without.** Games without a map, or whose .mgw is not found or cannot be read, show the generic grid: one cell per (common,
+segment output) pair, a different shape per common, dark grey on a light grey-green.
+
+### Mapped games
+
+None yet. The maps are worked out black-box by running each game's program on this core and watching which segment outputs
+follow the player, the falling objects, the misses and the score (`NesTest gwarttest --segments`, see
+[`GWARTWORK.md`](../../cleanroom/GWARTWORK.md#why-no-map-ships-yet)). Two findings that stopped that work were core bugs,
+both in LB (load BL from the instruction), now corrected (details and evidence in
+[`GWCORE.md`](../../cleanroom/GWCORE.md), proposed corrections in the [errata](../errata.md)):
+
+- **Mickey Mouse ~ Egg** (SM-5A) never lit Mickey: LB loaded words 0-3 instead of 0, 9, 10, 11, so the display routine
+  shifted more columns into the 9-bit W' than it holds. The SM-5A's segment decoder halves now follow the SM500 book's Fig. 4.
+- **Turtle Bridge**, **Oil Panic** and **Rain Shower** (SM510) never started a game: the data book's circled plus in LB was
+  read as XOR; read as OR, the ACL routine clears whole files and the games start.
+
+With both, all 12 dumps start from Game A and move on Left and Right (`NesTest gwtest --part games --roms <dir>`).
+
+The places of elements, once maps exist, are BeamRacer's own judgement against the background's printed scenery (the
+pictures carry no position), not a measured layout of the unit (unverified).
+
+## Formats
+
+The .mgw package (bzip2, then a tar-like archive whose checksums are not valid) and the .rle picture (run-length RGB565
+with transparent runs) are described in [`GWARTWORK.md`](../../cleanroom/GWARTWORK.md), with how each was checked. The
+reader caps sizes (a picture at 4 Mpx, a map's pictures at 32 Mpx in all, the scaled layers it keeps at 8 Mpx) and refuses damaged data with a message; the game
+then shows the grid. Artwork 256 pixels wide or narrower is shown as it is, without an HD picture (none is built).
+
+## Tests
+
+- `NesTest gwtest`: instruction checks on tiny fake ROMs (LB's words on both chips, the SM-5A decoder halves, the button
+  tables), the set's sweep, states and rewind. With `--roms <dir>`, each game is also played: Time, then Game A must start it
+  (sound, a changing picture), and Left and Right must each change the picture against a run without them.
+- `NesTest gwarttest`: the bzip2 decoder (a stream made by Python's `bz2` and the test's own encoder; truncated, damaged and
+  oversized data refused), .rle pictures and .mgw archives made by the test (and hostile ones), maps, compositing (lit,
+  half-lit, digits, buttons, no allocation per frame), and the fallback to the grid. `--mgw <dir> --roms <dir>` checks the
+  built-in maps against the user's files: per game, how many of the segments a scripted run lights are mapped.
+
+## Known gaps
+
+- No game has a map yet (see "Mapped games"): every game shows the segment grid until its map is added.
+- The button wiring is inferred by trying (no public document gives it): which of Game A / Game B is which rests on the
+  K2 game stepping faster, and which of a movement pair is left is a guess.
+- Element places are judged by eye (unverified against a real unit).
+- The .mgw's scripts and sounds are not used: the sound is the core's buzzer.

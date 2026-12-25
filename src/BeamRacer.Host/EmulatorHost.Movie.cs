@@ -33,6 +33,7 @@ public sealed partial class EmulatorHost
             StopMovieLocked();
             Tas?.Stop(Nes); Tas = null;
             Movies.StartRecording(_core, fromPowerOn, author);
+            if (Movies.Movie is { } recording) recording.MsuChip = SnesActive && Snes.Msu != null;
             MoviePath = path;
             ResetRewind();
             Paused = false;
@@ -50,6 +51,9 @@ public sealed partial class EmulatorHost
             StopMovieLocked();
             Tas?.Stop(Nes); Tas = null;
             Movies.StartPlayback(_core, movie, readOnly);
+            if (SnesActive && movie.MsuChip != (Snes.Msu != null))
+                Notice?.Invoke(movie.MsuChip ? "This movie was recorded with the game's MSU-1 files, which are not beside the game: the music will differ."
+                                             : "This game has MSU-1 files beside it; the movie was recorded without them: the music will differ.");
             MoviePath = path;
             ResetRewind();
             Paused = false;

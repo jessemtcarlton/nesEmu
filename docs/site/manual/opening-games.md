@@ -50,6 +50,7 @@ The system is chosen from the file name, and for a zip from the names of its ent
 | Atari 400/800/XL/XE | `.atr`, `.atx`, `.xex`, `.cas`, `.car`, `.rom`, `.bin` | disks (`.atx` track images keep their copy protection), binary load files, tapes, cartridges (`.car` with its header; a raw `.rom` / `.bin` of 8 or 16 KB, or 32-128 KB XEGS, when the Atari filter of the Open dialog is used or the file is in a folder named "Atari - 8-bit Family"). A "disk" holding a cartridge dump opens as the cartridge |
 | MSX, MSX2 | `.rom`, `.mx1`, `.mx2`, `.cas`, `.dsk` | cartridges (`.mx1` / `.mx2` name the machine; a `.rom` is an MSX2 one in a folder whose path names "MSX2"), tapes (`.cas`) and disks (`.dsk`, MSX2 unless the folder names the MSX; a zip of several disks is one set). The mapper of a large cartridge is found from the game's own bank writes |
 | FM Towns | `.cue`, `.ccd`, `.iso`, `.chd`, `.d88`, `.d77`, `.hdm`, `.xdf` | CD images (a `.cue` with `.bin` tracks, a CloneCD `.ccd` with its `.img`, an `.iso`, a `.chd`) and floppy images; the game's floppies in the same folder with the same title (a user disk) go into the floppy drives. Writes to a floppy go to an overlay file beside the saves, never into the image. A disc opens on the FM Towns by its boot sector ("IPL4"), or for a disc without one by its folder ("Fujitsu - FM Towns", or a folder with "FM Towns" in its name). On Android, open a CD from the library folder that holds its track files (one disc, no swaps). The original ROMs are needed (see [Firmware](firmware.md)) |
+| Game & Watch | `.bin`, `.zip` | program ROM dumps (1,856 bytes: SM-5A; 4,096 bytes: SM510), recognised by their size and page layout or a "Nintendo - Game & Watch" folder. Mapped games show the unit's artwork from your `.mgw` file, see "Game & Watch artwork" below |
 | Plugin platforms | each plugin's own | added to the Open dialog's "Games" filter and as a filter of their own |
 | Any of the above | `.zip` | see below |
 
@@ -75,6 +76,33 @@ Source: `NesCore.Systems.RomFiles` and the Open dialog filter in `src/NesEmu/Mai
 - The console's region comes from the disc header and the file name like a Mega Drive cartridge's (the Mega Drive's region
   setting applies), and picks which original BIOS is used when you have several.
 
+## Game & Watch artwork (.mgw)
+
+A Game & Watch game normally shows a grid of its LCD segments. For games BeamRacer has an artwork map for, it shows the
+real unit instead (the case, the printed scenery and the LCD figures) when it finds that game's `.mgw` file: a package of
+pictures of the unit made by another Game & Watch simulator project. BeamRacer does not come with any pictures: it reads
+them from your file each time the game starts and keeps them in memory only.
+
+No game has a map yet: every Game & Watch game shows the grid for now. Each map names the `.mgw` file it needs; this page
+will list them as they are added.
+
+Put the `.mgw` file, with its name unchanged, in one of these places (searched in this order; in each, its
+`Nintendo - Game & Watch` subfolder is searched right after the folder itself):
+
+- the folder set in **Emulation > Game & Watch > Artwork folder** (Windows app and Avalonia app);
+- the game's own folder;
+- the library folder.
+
+On Android the file is opened through the library: put it beside the game in a library folder, at the top of a library
+folder, or in its `Nintendo - Game & Watch` folder. The libretro core looks beside the game, then in the frontend's system
+folder.
+
+When a mapped game starts, the status line (a message on Android) says where the artwork came from, or which file was
+not found; the game then shows the segment grid. A file that cannot be read (damaged, or not a package) is reported the
+same way. Games without a map always show the grid.
+
+Source: `NesCore.GameAndWatch.GwArtwork` and the maps in `src/NesCore/Resources/GwArt`.
+
 ## Zip files
 
 A `.zip` opens like the file inside it:
@@ -84,6 +112,25 @@ A `.zip` opens like the file inside it:
 - If the zip also holds an `.ips`, `.ups` or `.bps` file, the first one is applied automatically (see below).
 - The library lists a zip under the system of the first game inside it. Zips holding nothing BeamRacer runs (another
   system's game, a zip of zips, a damaged zip) are not listed.
+
+## Super NES MSU-1 files
+
+Some Super NES games use the MSU-1 add-on: their music and sound come from files beside the game, not from the console's
+sound chip. Put the files in the game's folder with the game's name (without its extension):
+
+- **`Game.msu`**: the data file the game reads while it runs.
+- **`Game-1.pcm`, `Game-2.pcm`, ...**: the tracks (44.1 kHz, 16-bit stereo, with a loop point in each file's header).
+
+A game with a `.msu` file beside it runs with the add-on, and a game without one runs as it always did. The files are read
+where they are, as the game asks for them: a track is open only while it plays, and the files are never copied. A track
+that is missing plays as silence. In a zip, put the `.msu` and `.pcm` files in the same folder of the zip as the game. Store
+the tracks uncompressed in the zip: a compressed (deflated) file over 8 MB is refused, so its track is missing, and the app says why
+when the game opens (a compressed track is unpacked once, into memory, so the cap is the size it may take). The library lists the game once, and the files themselves are not listed as
+games. A save state made with the files loads only with the files beside the game; without them it says so and is not loaded. On Android, open the game from the library
+folder (as with discs): the picker does not list the folder, so a game opened from it runs without its files.
+
+Netplay: a host whose game uses the files is refused ("... can't be hosted"), since the two players could then hear different
+music. A joiner whose own copy has the files plays it without them, which keeps both sides the same.
 
 ## Playlists (.m3u) and disk sets
 

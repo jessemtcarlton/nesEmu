@@ -57,7 +57,7 @@
       "suite": "Commodore machines: boot, BASIC, keyboard, loading, autostart, states, original ROMs",
       "command": "NesTest cbmtest --roms <dir>",
       "result": "all passed",
-      "source": "cbmtest run on branch commodore after the merge of main"
+      "source": "cbmtest run on branch cbm-compat2-r3 (built-in, and with --roms; 166 and 252 checks)"
     },
     {
       "suite": "Core contract: state, rewind, run-ahead, movies",
@@ -80,7 +80,7 @@
     {
       "suite": "Regression baselines",
       "command": "NesTest baseline check tools/NesTest/baselines/vic20-set.json --roms <dir>",
-      "result": "292 entries",
+      "result": "292 same, 0 changed",
       "source": "tools/NesTest/baselines"
     }
   ],
@@ -127,6 +127,29 @@
       "source": "docs/cleanroom/COMMODORE.md"
     },
     {
+      "title": "Programs that need the original ROMs",
+      "detail": "These run code inside Commodore's BASIC ROM after calling its set-up (E45Bh, E3A4h, E404h), call the original KERNAL's internal routines, or read or checksum ROM bytes (Predator sums A000h-C0FEh; Space Ric-O-Shay builds a jump address from KERNAL bytes; Trashman, once past its title, copies KERNAL bytes into 0000h-0007h, unverified that this is what still stops it). They need the original ROMs (Emulation > Commodore > Firmware).",
+      "source": "compat sweep of the VIC-20 set on branch cbm-compat2 (built-in firmware), traces with NesTest cbmprobe; docs/cleanroom/COMMODORE.md",
+      "games": [
+        "Predator (Europe)",
+        "Predator (Japan, USA)",
+        "Space Ric-O-Shay (Japan, USA) [b]",
+        "Space Snake (Netherlands)",
+        "Tank Atak (Europe)",
+        "Titan (World)",
+        "Trashman (World)",
+        "VIC Graph (World) (Program)"
+      ]
+    },
+    {
+      "title": "Defender's stars and the I/O decoding",
+      "detail": "Defender's starfield writes random stars through a pointer that sometimes lands on 92xxh / 93xxh; the core answers there with VIA 1 and VIA 2 (A4 / A5 selected anywhere in 9100h-93FFh), one write sets VIA 1's ACR and DDRA, and the joystick then reads as all pressed. Whether the VIAs answer above 91FFh on the machine is open (to be checked against the schematic); the core is unchanged until it is.",
+      "source": "docs/cleanroom/COMMODORE.md",
+      "games": [
+        "Defender (World) (v1.1)"
+      ]
+    },
+    {
       "title": "Title screens waiting for a key",
       "detail": "The sweep's scripted input presses SPACE, RETURN and fire only; these stop at a title or menu asking for F1, Y / N or a number (seen on the contact sheet), so they count as frozen without being broken.",
       "source": "sweep contact sheet, tools/NesTest/CompatTest.Cbm.cs",
@@ -135,15 +158,11 @@
         "Bank Robber (World)",
         "Commodore Artist (Japan, USA) (Program)",
         "Congo Bongo (Japan, USA)",
-        "Defender (World) (v1.1)",
         "Dig Dug (Japan, USA)",
         "Dot Gobbler (Japan, USA)",
         "Dot Gobbler (Japan, USA) (Alt)",
-        "E.T. - The Extra Terrestrial (Europe)",
-        "E.T. - The Extra Terrestrial (Europe) (Alt)",
         "Face Maker (World)",
         "Face Maker (World) (Alt)",
-        "Flipper 1.0 (Japan, USA)",
         "Jelly Monsters (Japan, USA)",
         "Medieval Joust (World)",
         "Medieval Joust (World) (Alt)",
@@ -152,81 +171,64 @@
         "Sargon II Chess (Japan, USA) (Alt)",
         "VC-20 Diagnostic (Europe) (Program)",
         "VIC Color Test (Germany) (Program)",
-        "VIC Music Composer, The (Japan, USA) (Program)",
         "VIC Music Composer, The (Japan, USA) (Alt) (Program)",
+        "VIC Music Composer, The (Japan, USA) (Program)",
         "VIC Super Slot (Japan, USA)",
         "VIC Super Slot (Japan, USA) (Alt)",
-        "VICMon (World) (SYS 24576) (Program)",
-        "VICMon (World) (SYS 45056) (Program)",
-        "VICMon 2 (World) (SYS 24576) (Program)",
         "Victerm 40 (World) (Program)"
       ]
     },
     {
-      "title": "Black screen with the built-in firmware",
-      "detail": "These stay on a blank screen with BeamRacer's KERNAL: the Scott Adams adventure cartridges started with SYS 32592, several 16 KB cartridges and the BASIC extensions and monitors that patch the original BASIC ROM. Cause not yet found for the games (unverified whether the original ROMs run them).",
-      "source": "sweep contact sheet",
+      "title": "Other frozen pictures",
+      "detail": "The picture stops changing for a reason not yet traced: BASIC extensions and toolkits that patch the original BASIC, Wordcraft 20, and a few games (Robot Panic ends in BASIC with the original KERNAL too; Threshold loops in its own key scan).",
+      "source": "compat sweep of the VIC-20 set on branch cbm-compat2 (built-in firmware), traces with NesTest cbmprobe",
       "games": [
-        "Adventureland Adventure (World) (SYS 32592)",
-        "Count Adventure, The (World) (SYS 32592)",
-        "Mission Impossible Adventure (World) (SYS 32592)",
-        "Pirate's Cove Adventure (World) (SYS 32592)",
-        "Voodoo Castle Adventure (World) (SYS 32592)",
-        "Miner 2049'er (Europe)",
-        "Miner 2049'er (Europe) (Alt)",
-        "Moon Patrol (Japan, USA)",
-        "Ms. Pac-Man (Japan, USA)",
-        "Catch-a-Snatch (Europe)",
-        "Space Ric-O-Shay (Japan, USA) [b]",
-        "Tomarc the Barbarian (World)",
-        "Trashman (World)",
-        "BASIC 4.0 (World) (Program)",
+        "Amidar (Europe)",
+        "BASIC V5 (World) (Program)",
         "Cassette Turbo (World) (Program)",
         "Handy Toolkit (Netherlands) (Program)",
+        "Mine Madness (Japan, USA)",
+        "Threshold (Japan, USA)",
+        "Turtle Graphics (World) (Alt 2) (Program)",
+        "Turtle Graphics (World) (Alt) (Program)",
+        "Turtle Graphics (World) (Program)",
         "VC Extra (World) (Program)",
-        "VIC Graph (World) (Program)",
+        "Wordcraft 20 (World) (Alt 2) (Program)",
+        "Wordcraft 20 (World) (Alt) (Program)",
+        "Wordcraft 20 (World) (Program)"
+      ]
+    },
+    {
+      "title": "Blank screens and CPU jams",
+      "detail": "Blank from the start or at the end, or a jam opcode: HesMon also fails with the original ROMs (it jams at 4202h with BeamRacer's KERNAL); the rest are not yet traced (unverified).",
+      "source": "compat sweep of the VIC-20 set on branch cbm-compat2 (built-in firmware), traces with NesTest cbmprobe",
+      "games": [
+        "Computer War (World)",
+        "E.T. - The Extra Terrestrial (Europe)",
+        "Flipper 1.0 (Japan, USA)",
+        "HesMon (World) (v1.1) (Alt) (Program)",
+        "HesMon (World) (v1.1) (Program)",
+        "PET Loader (Europe) (Program)",
+        "Protector (World)",
+        "Quick Brown Fox (World) (SYS 32692) (Program)",
+        "Scram 20 (World)",
+        "Submarine Commander (World)",
         "VIC 20 Micromon (World) (v1.2) (Program)"
       ]
     },
     {
-      "title": "CPU jams",
-      "detail": "Stop on a jam opcode early: a ROM placed at the wrong address or a KERNAL entry the built-in firmware lacks (unverified which).",
-      "source": "sweep",
+      "title": "Back at READY or a BASIC error",
+      "detail": "For a program left at READY the sweep types RUN, as the app's autostart does, and judges a fresh 60 s; a cartridge gets nothing typed. These stay at READY or stop with a BASIC error (?SYNTAX ERROR from BASIC text the built-in interpreter does not take; causes not yet traced). Utilities count apart (Utilities, below) only when they visibly took over.",
+      "source": "compat sweep of the VIC-20 set on branch cbm-compat2 (built-in firmware), traces with NesTest cbmprobe; tools/NesTest/CompatTest.Cbm.cs",
       "games": [
-        "HesMon (World) (v1.1) (Program)",
-        "HesMon (World) (v1.1) (Alt) (Program)",
-        "Menagerie (World)",
-        "Menagerie (World) (Alt)",
-        "Menagerie (World) (Alt 2)",
-        "PET Loader (Europe) (Program)",
-        "Predator (Europe)",
-        "Predator (Japan, USA)",
-        "Quick Brown Fox (World) (SYS 32692) (Program)",
-        "Scram 20 (World)"
-      ]
-    },
-    {
-      "title": "Back at READY",
-      "detail": "BASIC extensions, toolkits and the music cartridges start and return to READY, which the sweep flags (basic-ready); several patch the original BASIC and need the original ROMs (unverified which). A few games also end at READY with the built-in firmware (Amazing Maze, Space Snake, Titan, Tutankham, Kindercomp; cause not yet found).",
-      "source": "sweep (tools/NesTest/CompatTest.Cbm.cs)",
-      "games": [
-        "Amazing Maze (World) (Alt)",
         "Amazing Maze (World)",
+        "Amazing Maze (World) (Alt)",
         "Assam (World) (SYS 700) (Program)",
-        "Buti Toolkit (World) (Program)",
         "Combasic (World) (SYS 45056) (Program)",
-        "ExBASIC Level II (World) (Program)",
         "HesWriter (World) (v1.1) (Program)",
-        "Hires Toolkit (World) (SYS 45056) (Program)",
-        "Kindercomp (World)",
-        "Programmer's Aid Cartridge (World) (SYS 28681) (Program)",
+        "Robot Panic (World)",
+        "Robot Panic (World) (Alt)",
         "Screen Master (World) (Program)",
-        "Space Snake (Netherlands)",
-        "Super Expander (World) (Program)",
-        "Titan (World)",
-        "Turtle Graphics (World) (Alt 2) (Program)",
-        "Turtle Graphics (World) (Alt) (Program)",
-        "Turtle Graphics (World) (Program)",
         "Tutankham (World)",
         "VC Song-Cartridge - Inventio-Pac (Germany) (Program) [b]",
         "VC Song-Cartridge - The Mad Boogy (Germany) (Alt) (Program)",
@@ -234,9 +236,26 @@
         "VC Song-Cartridge - The Synthe-Song (Germany) (Program)",
         "VIC Rabbit (World) (Program) [b]",
         "VIC Stat (World) (Program)",
-        "VicTool (World) (SYS 45056) (Program)",
         "W&T Parallel-Interface (World) (Program)"
       ]
+    },
+    {
+      "title": "BASIC extension cartridges need the original BASIC",
+      "detail": "ExBASIC Level II hooks BASIC's own vectors at 0300h-030Bh, which the built-in BASIC does not dispatch through, so the sweep reports it as unsupported. Buti Toolkit and Super Expander leave TXTTAB and MEMSIZ at 0000h: a failure (basic-error: no line can be stored), not a utility. Hires Toolkit, VicTool and BASIC 4.0 are unsupported on the built-in because they hook BASIC's vectors at 0300h-030Bh (traced by the round-6 coordinator with cbmprobe; unverified on the originals): BASIC 4.0 copies 34 bytes from A05Bh into 0300h-0333h (0304h to A4EAh, 0306h to A593h, 0308h to A6ABh, 0316h to AE53h); Hires Toolkit sets 0300h to B131h, 0304h to B0EAh and 0308h to B775h; VicTool sets 0300h to B269h, 0304h to B0EAh and 0308h to B76Dh, and its ERROR, CRUNCH and GONE vectors wedge. The round-4 explanation (the built-in's C64 vector values) was wrong and is withdrawn.",
+      "source": "tools/NesTest/CompatTest.Cbm.cs (TookOver)",
+      "games": [
+        "Buti Toolkit (World) (Program)",
+        "ExBASIC Level II (World) (Program)",
+        "Super Expander (World) (Program)",
+        "BASIC 4.0 (World) (Program)",
+        "Hires Toolkit (World) (SYS 45056) (Program)",
+        "VicTool (World) (SYS 45056) (Program)"
+      ]
+    },
+    {
+      "title": "Utilities (counted apart from ok)",
+      "detail": "BASIC extensions and toolkits that come up at READY. count as utility, apart from ok, only when the cartridge visibly took over: a line of readable text (three letters or digits) on the start screen the bare machine's has not (a single character does not count), or a dispatched vector now pointing outside the firmware (below 8000h, or A000h-BFFFh, the cartridge window), with BASIC's pointers sound (TXTTAB and MEMSIZ not 0000h, TXTTAB below MEMSIZ). On the built-in, a hook of BASIC's vectors (0300h-030Bh) or of the KERNAL I/O vectors (031Ah-0333h) is unsupported, because the built-in BASIC does not call them. The picture is judged first (blank or frozen is not a utility). Those that change nothing stay basic-ready. BASIC 4.0 (World) was a utility in the round-4 sweep, through its BRK vector (0316h); on the clean build it is unsupported on the built-in, because it hooks BASIC's vectors at 0300h-030Bh (see BASIC extension cartridges). Its DIRECTORY gives ?SYNTAX ERROR on the built-in BASIC (not traced).",
+      "source": "tools/NesTest/CompatTest.Cbm.cs"
     },
     {
       "title": "Firmware zips in the set",

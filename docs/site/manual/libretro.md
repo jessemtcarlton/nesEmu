@@ -22,7 +22,7 @@ These cores are experimental. They are not published as downloads yet: build the
 | `beamracer_pce_libretro.dll` | PC Engine / TurboGrafx-16, SuperGrafx (HuCards) | pce, sgx | - |
 | `beamracer_vb_libretro.dll` | Virtual Boy | vb, vboy | - |
 | `beamracer_pm_libretro.dll` | Pokémon Mini | min | `bios.min` |
-| `beamracer_gw_libretro.dll` | Game & Watch (program dumps) | bin | - |
+| `beamracer_gw_libretro.dll` | Game & Watch (program dumps) | bin | - (optional: a mapped game's `.mgw` beside the game or in the system folder gives the unit's artwork, see [Opening games](opening-games.md#game--watch-artwork-mgw)) |
 | `beamracer_cbm_libretro.dll` | Commodore 64, VIC-20 | prg, crt, d64, g64, t64, tap, p00, 20, 40, 60, a0, b0 | - (BeamRacer's own KERNAL and BASIC) |
 | `beamracer_msx_libretro.dll` | MSX, MSX2 | rom, mx1, mx2, cas, dsk | `MSX.ROM`; `MSX2.ROM` and `MSX2EXT.ROM`; `DISK.ROM` |
 | `beamracer_atari_libretro.dll` | Atari 2600, 7800, 5200, Lynx | a26, a78, a52, lnx, lyx | `5200.rom`, `lynxboot.img` |
@@ -105,6 +105,8 @@ game runs, and a libretro core cannot tell when the frontend is in RetroAchievem
 - The Game Boy's real-time clock is not exposed as `RETRO_MEMORY_RTC`.
 - Options apply when a game is loaded, not while it runs.
 - Commodore and MSX disks and tapes run from the file given; a second disk of a set (disk control) is not offered.
+- Super NES MSU-1 files (`Game.msu`, `Game-n.pcm`) beside the game are read as in the desktop app. A frontend's own netplay can't
+  refuse a game with those files, so both players must have the same files (the desktop and Android apps refuse such a host).
 - Sega CD discs are opened from their file (a .cue or .ccd with its track files, an .iso or a .chd): the core asks the frontend
   for the path (`cue\|ccd\|iso\|chd` need the full path). A CHD that needs a parent CHD is not read.
 - The Sega CD core in a libretro frontend has no RAM cartridge option yet.

@@ -26,17 +26,22 @@ unexpanded or 3 KB machine has its screen at 1E00h, an 8 KB or larger one at 100
 ## Keyboard
 
 The 64-key matrix on VIA 2: columns are port B (9120h), rows are port A (9121h), as in the Programmer's Reference Guide. Plus
-RESTORE on VIA 1's CA1 (NMI). The firmware's key number is `(key & 7) * 8 + (key >> 3)`.
+RESTORE on VIA 1's CA1 (NMI). The firmware's key number in CBh is drive line (port B bit) * 8 + sense line (port A bit), as
+the original KERNAL gives it (A = 11h).
 
 ## Firmware
 
 The built-in KERNAL uses the VIC-20's entry addresses. Its jump table starts at FF8Ah: CINT, IOINIT and RAMTAS (FF81h-FF87h)
 exist only on the C64. The routines that cartridges call behind the table have their documented addresses (RAMTAS FD8Dh,
-RESTOR FD52h, IOINIT FDF9h, CINT E518h, clear screen E55Fh). Disk programs load relocated (`LOAD"*",8`) at the start of
-BASIC.
+RESTOR FD52h, IOINIT FDF9h, CINT E518h, clear screen E55Fh), plus the VIC set-up at E5C3h and the colour pointer at EAB2h,
+whose effects were taken from the original KERNAL run as a black box (see the clean-room notes). The power-on screen is the
+documented white with a cyan border and blue text. Disk programs load relocated (`LOAD"*",8`) at the start of BASIC.
 
 ## Known gaps
 
 - The 6560's interlace bit, open bus at 9100h-910Fh and light-pen timing beyond the latch are not modelled.
 - Keyboard ghosting is not modelled.
-- Some 16 KB cartridges whose dump layout does not match the split rule above start to a black screen (see the compat page).
+- Programs that run code inside the original BASIC ROM, call the original KERNAL's internal routines or read ROM bytes need the
+  original ROMs (VIC Graph, Titan, Space Snake, Predator, Space Ric-O-Shay; see the clean-room notes).
+- Whether the VIAs answer at 9200h-93FFh is open: the core selects them anywhere in 9100h-93FFh, and Defender's random stars then
+  hit VIA 1 (see the clean-room notes).

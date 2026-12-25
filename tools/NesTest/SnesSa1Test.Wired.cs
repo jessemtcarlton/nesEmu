@@ -80,6 +80,7 @@ static partial class SnesSa1Test
         WiredStates();
         WiredConsoleSide();
         WiredStateChecks();
+        WiredMsu();
     }
 
     static void WiredMap()
@@ -605,5 +606,46 @@ static partial class SnesSa1Test
         catch (InvalidDataException) { refused = true; }
         Check(readOk && refused && b.StateHash() == hb && chipB.Cpu != null && busB.Read(0x230C) == busB.Read(0x230C),
             $"a state with the bit reader at position -64 is refused and the console unchanged; the window reads without throwing (read {readOk}, refused {refused})");
+    }
+
+    /// <summary>An SA-1 cartridge with MSU-1 files: the console reaches the MSU-1 at 2000-2007 and the SA-1 at 2200-3FFF, and its
+    /// state round-trips with the MSU-1 section and without it.</summary>
+    static void WiredMsu()
+    {
+        var rom = Sa1Rom();
+        // sei; lda $2002; sta $7E0100; lda $3005; sta $7E0101; bra *
+        Put(rom, 0, 0x78, 0xAD, 0x02, 0x20, 0x8F, 0x00, 0x01, 0x7E, 0xAD, 0x05, 0x30, 0x8F, 0x01, 0x01, 0x7E, 0x80, 0xFE);
+        static SnesMsuMedia Media() => new("sa1msu", file => file == "sa1msu.msu" ? new MemoryStream(new byte[16]) : null);
+        Snes Make(bool msu)
+        {
+            var s = new Snes { MsuMedia = msu ? Media() : null };
+            s.Apu.DiscardOutput = true;
+            s.Load(rom);
+            ((SnesSa1)s.Coprocessor!).IRam[5] = 0x6C;
+            s.RunFrame();
+            return s;
+        }
+        static string? Error(Action a) { try { a(); return null; } catch (InvalidDataException e) { return e.Message; } }
+
+        var with = Make(true);
+        Check(with.Msu != null && with.PeekBus(0x7E0100) == (byte)'S' && with.PeekBus(0x7E0101) == 0x6C,
+            $"on an SA-1 cartridge the console reads the MSU-1 ID at 2002 and I-RAM at 3005 ({with.PeekBus(0x7E0100):X2}, {with.PeekBus(0x7E0101):X2})");
+        byte[] good = with.SaveState();
+        with.RunFrame();
+        string? err = Error(() => with.LoadState(good));
+        Check(err == null && with.SaveState().AsSpan().SequenceEqual(good), $"an SA-1 state with the MSU-1 section round-trips ({err ?? "loaded"})");
+
+        var plain = Make(false);
+        byte[] bare = plain.SaveState();
+        plain.RunFrame();
+        err = Error(() => plain.LoadState(bare));
+        Check(err == null && plain.SaveState().AsSpan().SequenceEqual(bare), $"an SA-1 state without the MSU-1 section round-trips ({err ?? "loaded"})");
+        uint hash = plain.StateHash();
+        err = Error(() => plain.LoadState(good));
+        Check(err != null && plain.StateHash() == hash, $"an SA-1 state with the MSU-1 section is refused without the files, the console unchanged ({err})");
+        var other = Make(true);
+        err = Error(() => other.LoadState(bare));
+        Check(err == null && other.Msu != null && ((SnesSa1)other.Coprocessor!).IRam.AsSpan().SequenceEqual(((SnesSa1)plain.Coprocessor!).IRam),
+            $"an SA-1 state without the section loads into the game with the files, the chip at power-on ({err ?? "loaded"})");
     }
 }

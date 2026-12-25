@@ -162,7 +162,9 @@ public static class CoreFactory
             case "snes":
             {
                 var snes = new SnesCore.Snes { RegionOverride = option("beamracer_snes_region") switch { "ntsc" => false, "pal" => true, _ => null } };
+                snes.MsuMedia = path == null ? null : SnesCore.SnesMsuMedia.ForPath(path); // the MSU-1 files beside a game given by its path
                 snes.Load(Image().Image);
+                if (snes.MsuMedia?.Refusal is { } refusal) Frontend.Log(2, refusal); // an MSU-1 file too big to read: the frontend's log
                 return Ready(snes);
             }
 #endif
@@ -252,8 +254,18 @@ public static class CoreFactory
 #if LR_GW
             case "gw":
             {
+                // the unit's artwork from the user's .mgw package (beside the game, else in the system directory), when
+                // BeamRacer has a map for the game; else the segment grid (NesCore.GameAndWatch.GwArtwork)
+                var image = Image().Image;
+                string? dir = path == null ? null : Path.GetDirectoryName(path);
+                var art = NesCore.GameAndWatch.GwArtwork.Find(NesCore.Cartridge.Crc32Of(image), GwCore.GwInputLayout.Buttons, name =>
+                {
+                    string? beside = dir == null ? null : Path.Combine(dir, name);
+                    if (beside != null && File.Exists(beside)) return (File.OpenRead(beside), beside);
+                    return firmware(name) is { } bytes ? (new MemoryStream(bytes), name) : null;
+                }, out _);
                 var gw = new GwCore.Gw();
-                gw.Load(Image().Image);
+                gw.Load(image, art);
                 return Ready(gw);
             }
 #endif

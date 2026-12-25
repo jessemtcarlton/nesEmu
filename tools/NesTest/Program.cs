@@ -25,6 +25,7 @@ using NesCore;
 //   NesTest gbtest [--root <dir with testroms/>] [--only <text>] [--verbose]   (Game Boy core: test ROMs in testroms/gb, states, determinism)
 //   NesTest gbboot [build | shot <dir>] [--verbose] [--original <dmg.bin> <cgb.bin>]   (built-in Game Boy boot programs, GbBootTest.cs)
 //   NesTest sneschips [sweep <dir> <outdir> [--seconds S]]   (Super NES enhancement-chip replacements, SnesChipTest.cs)
+//   NesTest msutest   (the Super NES MSU-1 add-on on synthetic files: registers, tracks, loop, volume, mixing, zip, save states; SnesMsuTest.cs)
 //   NesTest gbframes <rom> [frames] [--model dmg|cgb]; gbshot <rom> <frames> <out.png>   (Game Boy speed, screenshot)
 //   NesTest gbsensortest [--verbose]; gbsensorshot <rom|zip> <script> <outdir> [--model dmg|cgb] [--picture png]   (Game Boy Camera / MBC7 tilt, GbSensorTest.cs)
 //   NesTest scoreboard [--root <dir with testroms/>] [--mesen <Mesen.exe>] [--out md]   (docs/accuracy/scoreboard.md, see Scoreboard.cs)
@@ -39,6 +40,7 @@ using NesCore;
 //   NesTest vrtest [--part stereo|cardboard|qr|xr|layout] [--vb <rom|zip>] [--shots dir]   (3-D glasses, stereo views, Cardboard, QR reader, OpenXR session, VrTest.cs)
 //   NesTest pmtest [--part cpu|games|state] [--roms dir] [--shots dir] [--frames n] [--jobs n]   (Pokémon Mini core)
 //   NesTest gwtest [--part cpu|games|state] [--roms dir] [--shots dir] [--frames n]   (Game & Watch core)
+//   NesTest gwarttest [--part bzip2|rle|mgw|map|compose|fallback] [--mgw dir] [--roms dir] [--shots dir] [--frames n] [--map draft.gwart]...; gwarttest --segments <rom|zip> [--hold <button>@<from>-<to>]... [--levels]   (Game & Watch artwork from .mgw packages, GwArtTest.cs)
 //   NesTest mos6502test [--root <dir with testroms/>] [--set 6502|synertek65c02|wdc65c02|rockwell65c02] [--only <file>] [--part ss|dormann] [--max N] [--verbose]   (6502 family: SingleStepTests 65x02, Dormann functional / decimal)
 //   NesTest ym2612test   (Mega Drive FM chip alone: pitch, scale, DAC, timers, busy, release, spam, state, speed)
 //   NesTest m68ktest [--root <dir with testroms/>] [--only <file>] [--max N] [--jobs N] [--show N] [--verbose]   (68000: SingleStepTests 680x0 JSON)
@@ -189,6 +191,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "gsutest" => SuperFxTest.Run(args),
     "sa1test" => SnesSa1Test.Run(args),
     "addontest" => SnesAddOnTest.Run(args),
+    "msutest" => SnesMsuTest.Run(args),
     "gbatest" => GbaTest.Run(args),
     "z80test" => Z80Test.Run(args),
     "mos6502test" => Mos6502Test.Run(args),
@@ -211,6 +214,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "segacdtest" => SegaCdTest.Run(args),
     "compatjsontest" => CompatJsonTest.Run(args),
     "cbmtest" => CbmTest.Run(args),
+    "cbmprobe" => CbmTest.Probe(args),
     "msxtest" => MsxTest.Run(args),
     "msxshot" => MsxTest.ShotCmd(args),
     "cbmshot" => CbmTest.ShotCmd(args),
@@ -225,6 +229,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "vbshot" => VbTest.Shot(args),
     "pmtest" => PmTest.Run(args),
     "gwtest" => GwTest.Run(args),
+    "gwarttest" => GwArtTest.Run(args),
     "consolebench" => ConsoleBench.Run(args),
     "snesrun" => SnesTest.Boot(args),
     "snessweep" => SnesTest.Sweep(args),

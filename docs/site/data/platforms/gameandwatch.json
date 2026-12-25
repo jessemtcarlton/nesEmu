@@ -4,12 +4,78 @@
   "name": "Game & Watch",
   "maker": "Nintendo",
   "status": "partial",
-  "summary": "Sharp SM510 / SM-5A MCUs from the data books, shown as a generic LCD segment grid (no per-game artwork); in both apps with content and folder detection and pad mapping.",
+  "summary": "Sharp SM510 / SM-5A MCUs from the data books, shown as a generic LCD segment grid; the unit's artwork from the user's own .mgw files is read, decoded and composited for games with a map (none mapped yet); in both apps with content and folder detection and pad mapping.",
+  "core": "cores/gameandwatch.md",
+  "cleanroom": [
+    "../cleanroom/GWCORE.md",
+    "../cleanroom/GWARTWORK.md"
+  ],
+  "code": [
+    "src/GwCore",
+    "src/NesCore/GameAndWatch"
+  ],
   "variants": [
     {
       "name": "Game & Watch (SM510 / SM-5A)",
-      "status": "partial"
+      "status": "partial",
+      "notes": "LB corrected on both chips (the SM510 table's circled plus read as OR; the SM-5A's words 0, 9, 10, 11) and the SM-5A decoder halves from the SM500 book's Fig. 4; button wiring per game inferred by trying"
+    },
+    {
+      "name": "Artwork from .mgw files (reader, .rle decoder, compositor, both apps and libretro)",
+      "status": "partial",
+      "notes": "no per-game map ships yet; games show the segment grid"
     }
   ],
-  "compat": []
+  "tests": [
+    {
+      "suite": "Artwork: bzip2, .rle, .mgw (and hostile ones), size caps, maps, compositing, the core's redraw skip, fallback, on synthetic data",
+      "command": "NesTest gwarttest",
+      "result": "104 / 104",
+      "passed": 104,
+      "total": 104,
+      "source": "gwarttest run on branch gw-core-play"
+    },
+    {
+      "suite": "Program ROM sweep (No-Intro Game & Watch set, 12 dumps)",
+      "command": "NesTest gwtest --part games --roms <dir>",
+      "result": "12 / 12 run and draw",
+      "passed": 12,
+      "total": 12,
+      "source": "gwtest run on branch gw-core-play"
+    },
+    {
+      "suite": "Playing each dump: Time, then Game A starts it (sound, a changing picture); Left and Right each change the picture",
+      "command": "NesTest gwtest --part games --roms <dir>",
+      "result": "12 / 12 start and move",
+      "passed": 12,
+      "total": 12,
+      "source": "gwtest run on branch gw-core-play"
+    },
+    {
+      "suite": "Instruction checks on fake ROMs (both chips, LB words, decoder halves, button tables)",
+      "command": "NesTest gwtest --part cpu",
+      "result": "69 / 69",
+      "passed": 69,
+      "total": 69,
+      "source": "gwtest run on branch gw-core-play"
+    }
+  ],
+  "compat": [],
+  "knownIssues": [
+    {
+      "title": "No artwork maps yet",
+      "detail": "Maps are worked out by running each game on the core. The two core bugs that stopped that work (Mickey Mouse ~ Egg never lighting Mickey, Turtle Bridge never starting a game) are fixed; until maps are added, every game shows the segment grid.",
+      "source": "docs/cleanroom/GWARTWORK.md"
+    },
+    {
+      "title": "Button wiring inferred by trying",
+      "detail": "No public document says which matrix line each button closes. Game A / Game B are told apart by which game steps faster at the start (Game B taken as the faster one), and which of a movement pair is left and which right is a guess. Whether the score digits count and the misses show has not been checked segment by segment: no segment is named yet (unverified).",
+      "source": "docs/cleanroom/GWCORE.md"
+    },
+    {
+      "title": "Old Game & Watch movies replay other moves",
+      "detail": "Game A and Game B swapped lines (Game B is now K2, Game A K3), and several games' movement and Action lines moved (Green House's Action is BA, Donkey Kong's S1 K4; Chef, Octopus and Parachute have no Action, beta being Left on Octopus and Parachute). Movies and input recordings made before start the other mode or press other lines. Save states are unaffected (same layout).",
+      "source": "docs/cleanroom/GWCORE.md"
+    }
+  ]
 }

@@ -182,7 +182,8 @@ starting 520 clocks into vblank), the auto-joypad registers $4218-$421F and the 
   Notes").
 - **Resampling** (`SnesApu.Output`): each 32 kHz DSP sample produces as many host samples as fall before it, linearly
   interpolated between the previous and current DSP sample, into a 16384-frame ring. `snestest` checks that one second
-  gives 44100 / 48000 samples at those rates.
+  gives 44100 / 48000 samples at those rates. The MSU-1 track (when the game has one) is mixed into the same output
+  (`SnesMsu1.Mix`, see the MSU-1 section).
 
 ## Cartridges and enhancement chips
 
@@ -217,7 +218,7 @@ load; exposed as `.srm` through `BatteryRam` / `GetBatteryRam` / `LoadBatteryRam
 A refused game throws `SnesUnsupportedChipException` from `Snes.Load` with a message such as `"<title>" needs the S-DD1
 decompression chip, which this Super NES core does not emulate yet` (`SnesCartridge.ChipName`); the apps show it instead
 of a black screen. Sufami Turbo and Satellaview support is being developed on another branch and is **not** part of this
-core yet; on this branch both are only detected and refused. MSU-1 is not present.
+core yet; on this branch both are only detected and refused.
 
 Chips are reached through the cartridge map's chip pages (`SnesCartridge.PageChip`, `ChipRegisterAt`) and implement the
 small `SnesCoprocessor` base (`Read`, `Write`, `Reset`).
@@ -228,6 +229,49 @@ most one SA-1 instruction apart. An SA-1 bus cycle is 2 master clocks (I-RAM, po
 and 4 for ROM while the console's CPU also runs from ROM (manual page 1-2-3). The console's CPU stays at 2.68 MHz on SA-1
 boards (MEMSEL ignored; manual 3.3.6.1). A normal DMA copies at once and flags its end after the documented transfer time. Not modelled: the
 manual's finer waits, the holds when both CPUs access BW-RAM or I-RAM together, the arithmetic unit's execution time.
+
+## MSU-1 add-on
+
+The MSU-1 is the cartridge add-on that plays CD-quality music and sound from files beside the game. It is a chip of its
+own, not a cartridge board: `SnesMsu1` (`SnesMsu1.cs`, `SnesMsu1.Track.cs`) answers the registers at $2000-$2007 in banks
+00-3F and 80-BF (the bus, `Snes.cs`), and `Snes.Msu1.cs` attaches it to the game. The clean-room record is in
+[SNESCORE.md](../../cleanroom/SNESCORE.md), "MSU-1".
+
+- **Files.** The game's data file `<game>.msu` and its tracks `<game>-<n>.pcm` are read from the game's folder, or from
+  the zip the game is in (the same folder of the zip). `SnesMsuMedia` (`SnesMsuMedia.cs`) is the host's opener; the
+  desktop, Android and libretro hosts give it the files beside the game. Without a `.msu` the chip is not there and the
+  game sees open bus at $2000 (as on a plain cartridge). A deflated file over 8 MiB is refused (see Tracks).
+- **Registers.** $2000 status (data busy, audio busy, repeat, playing, error, revision 1), $2001 data port (the byte at the
+  data pointer, which moves on), $2002-$2007 the ID "S-MSU1". Writes: $2000-$2003 the data seek address (the seek starts with
+  the $2003 write), $2004-$2005 the track (selected by the $2005 write), $2006 volume, $2007 control (bit 0 play, bit 1 repeat;
+  writes are ignored while the audio-busy bit is set). A data read while the data-busy bit is set has no effect and returns 0
+  (unverified); the address wraps at 32 bits (unverified). A track select stops the playing track.
+- **Timing.** The chip advances once per 32 kHz sound sample, from the sound module. A data seek keeps the data-busy bit for
+  3 ms and a track select keeps the audio-busy bit for 10 ms while the track opens; both are estimates (unverified). A
+  track is opened when its busy time ends; a missing or unreadable track sets the error bit and plays silence.
+- **Tracks.** Opened only when selected and read in 16 KB windows as the sound needs them, never all at once. A track
+  loops at its loop point, or stops at its end when it does not repeat; a loop point at or past the end loops from the start.
+  A deflated file over 8 MiB uncompressed is refused at load (the host shows the reason, and the track reads as missing). A deflated
+  file under that is inflated once when it opens, into memory, so a loop back or a rewind is a seek in that copy; the zip should still
+  store the tracks uncompressed, which are read in place with no cap. The playback position is kept on an unwrapped time
+  line, so a host sample just before a loop is read from the end of the track.
+- **Mixing.** Each host sample of `SnesApu.Output` adds the track at the host sample's moment (linear interpolation of the
+  44.1 kHz frames), scaled by the volume register: linear, 255 full and 127 half, as the page says. A change of volume is
+  reached over 5 ms so it does not click (unverified). A sum above 0.9 of full scale bends smoothly towards 1 instead of
+  clipping (unverified). It goes into the same ring as the S-DSP sound, so there is no new audio thread.
+- **Save states.** The chip's registers and playback position are a section after the console's own snapshot, written only for
+  a game with the chip, so the console's layout is unchanged and states of games without the chip load as before. A loaded
+  state reopens the track it had at the saved sample, so rewind, run-ahead and states work with the track playing. A state with
+  the section, loaded into a game whose files are not beside it, is refused with the reason (the console is left as it was); a
+  state without the section, loaded into a game with the chip, leaves the chip at its power-on state.
+- **Netplay.** Netplay can't check that both players have the same files, so a host whose game has them is refused
+  ("... can't be hosted", naming the files). A joiner plays the host's game without its own files, so its chip is absent and
+  its state follows the host's. (The libretro front end's own netplay can't refuse a game with the files; that is not checked
+  here.)
+- **Not done.** The later revisions' resume bit is ignored. A deflated file over the cap is refused at load: the host shows the
+  reason as a notice (libretro logs it), and the track reads as missing. The playback does not allocate per sample; a loop or a
+  rewind allocates a few hundred bytes (the state walk's own packing), not zero. The Android picker can't list the folder, so the
+  files are not found there.
 
 ## Firmware
 
@@ -255,6 +299,11 @@ choice, nothing firmware-related travels with save states.
   the cartridge RAM, saved with it.
 - `StateHash` (FNV-1a over both CPUs, clocks, all RAMs and key PPU registers) is used for desync checks.
 - The audio resampler position is saved; the old `_accN` field is kept always zero so the layout does not change.
+- The MSU-1 chip's registers and playback position are a section after the console's own body: the magic `MSS1`, the chip's layout
+  signature, the length, then the chip's fields. It is written only for a game with the chip, and read only when it is present, so a
+  state without it loads as before, and a state of a game with the files loads only with them. The chip is not part of the console's
+  layout signature. The files are not saved. A section is checked before the chip changes; a wrong magic, signature, length or a walk that
+  does not use exactly its length is refused with the console unchanged.
 
 ## Testing
 
@@ -264,6 +313,7 @@ choice, nothing firmware-related travels with save states.
 | `NesTest snestest --part spc` | SingleStepTests SPC700 (SLEEP / STOP skipped) | All pass (commit `8c6462a`) |
 | `NesTest snestest --part roms` | gilyon cputest-basic / cputest-full / spctest; krom CPU tests; krom picture ROMs shown after 2 s | gilyon all "Success", krom CPU 30/30 (commit `d6013bf`) |
 | `NesTest snestest --part state` | Sample counts at 44100 / 48000 Hz, determinism of two consoles, raw and file save-state round trips, damaged state refused | (no stored figure) |
+| `NesTest msutest` (`SnesMsuTest*.cs`) | MSU-1 on synthetic files, written by the test: ID, data port (busy reads, the 32-bit wrap), track select (busy bits, stop), control writes while busy, loop, stop and repeat change, loop past the end, missing track, linear and ramped volume, the level and loop click after resampling, the soft limit, zip entries (stored and deflated, read in any order), the 8 MiB deflate cap and its notice at the host, a damaged deflated track through `RunFrame`, an opener that refuses access (no throw out of the frame), a 6 MB noise-like deflated track to its end and its repeat and rewind steps, the bus at $2000, save states (into a new console, into a game without the files, the state hash, the section's magic, signature, length and trailing bytes refused with the console unchanged), a reset returns the chip to its power-on state, the library, the netplay refusal, the joiner, the movie render against live play, the movie flag, closing the game, the libretro unload closing the files | 92 of 92 checks pass (two runs, this build); `NesTest statewalk snes` passes (a raw load allocates 376 B, as on main) |
 | `NesTest coretest` (`CoreTest.Snes.cs`) | Rewind, run-ahead with exact audio, rollback netplay, movies with a power cycle, RAM search, achievements map | All pass (commit `0769a3c`) |
 | `NesTest gsutest` | Super FX: instructions, caches, PLOT / RPIX and the bitplane bytes, the header, bus ownership, STOP's IRQ through the console, CLSR, a save state mid-program (synthetic programs only) | 163 / 163 |
 | `NesTest sneschips` | Chip command checks (DSP-1 protocol and commands, DSP-2, ST010, Cx4 programs and data ROM) | 50 DSP-1 checks at the time of `c31ea93`; later commits add DSP-2, Cx4, ST010 checks |
@@ -272,8 +322,8 @@ choice, nothing firmware-related travels with save states.
 | `NesTest sneschips trace --script` | Logs chip commands and mode 7 registers with scripted input | Used for Mario Kart, Pilotwings, Mega Man X3, F1 ROC II (SNESCHIPS.md) |
 | `NesTest snesrun <rom>` / `snessweep` | Boot one game headless / sort a library into boots, black screen, crash, unsupported | (no stored figure) |
 
-Test ROMs are fetched by `scripts/fetch-snes-testroms.sh` into `testroms/snes`. No Super NES baseline file exists in
-`tools/NesTest/baselines`.
+Test ROMs are fetched by `scripts/fetch-snes-testroms.sh` into `testroms/snes`. The Satellaview and Sufami Turbo sets have baseline files
+(`bs-set.json`, `st-set.json`); none covers the Super NES library.
 
 ## Accuracy notes and known gaps
 

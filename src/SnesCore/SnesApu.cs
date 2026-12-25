@@ -63,6 +63,8 @@ public sealed class SnesApu : ISpcBus
     [NonState] public int SampleRate = 48000;
     /// <summary>Drop all output (speculative frames, headless tests).</summary>
     [NonState] public bool DiscardOutput;
+    /// <summary>The MSU-1 chip of the game (its track is mixed into the output; null for a game without one).</summary>
+    [NonState] public SnesMsu1? Msu;
 
     public SnesApu()
     {
@@ -105,6 +107,7 @@ public sealed class SnesApu : ISpcBus
         {
             _dspDiv = 0;
             Dsp.Sample();
+            Msu?.Advance();
             Output(Dsp.OutL, Dsp.OutR);
         }
     }
@@ -187,6 +190,7 @@ public sealed class SnesApu : ISpcBus
             _resample -= 32000;
             double frac = 1.0 - (double)_resample / rate; // where this host sample falls between the previous DSP sample and this one
             float fl = (float)((_accL + (l - _accL) * frac) / 32768.0), fr = (float)((_accR + (r - _accR) * frac) / 32768.0);
+            Msu?.Mix(frac, ref fl, ref fr);
             lock (_lock)
             {
                 int tail = (_ringHead + _ringCount) % RingFrames;

@@ -12,6 +12,9 @@ namespace CommodoreCore;
 /// </summary>
 public sealed class C64Cartridge
 {
+    /// <summary>The .crt hardware types whose banking and lines are emulated (the list above); others run as plain ROMs.</summary>
+    public static bool Emulates(int hardware) => hardware is 0 or 4 or 5 or 7 or 8 or 10 or 11 or 15 or 17 or 18 or 19 or 21 or 32;
+
     [NonState] public readonly int Hardware;
     [NonState] readonly byte[][] _roml, _romh; // by bank; empty arrays where a bank has no chip
     [NonState] public readonly string Name;
@@ -67,6 +70,28 @@ public sealed class C64Cartridge
         ms.Write(chip);
         ms.Write(data, 0, size);
         return new C64Cartridge(new CrtFile(ms.ToArray()));
+    }
+
+    /// <summary>The CBM80 signature at a cartridge's bytes 4-8 (the autostart check the KERNAL makes at $8004).</summary>
+    static readonly byte[] Cbm80 = [0xC3, 0xC2, 0xCD, 0x38, 0x30];
+
+    /// <summary>The ROM image of a raw .bin cartridge dump, or null when the bytes are not one. 8 KB or 16 KB at 8000h is one; so is the
+    /// same with a two-byte load address ($8000, as a .prg would carry) in front, which some dumps keep, when the CBM80 signature
+    /// follows it; a 4 KB image with the signature is shown twice in the 8 KB window at 8000h (the chip's missing address line mirrors
+    /// it). Any other size is refused: a dump's bank switching is not in its bytes.</summary>
+    public static byte[]? RawImage(ReadOnlySpan<byte> data)
+    {
+        if (data.Length is 0x2000 or 0x4000) return data.ToArray();
+        if (data.Length is 0x2002 or 0x4002 && data[0] == 0x00 && data[1] == 0x80 && data.Slice(2 + 4, Cbm80.Length).SequenceEqual(Cbm80))
+            return data[2..].ToArray();
+        if (data.Length == 0x1000 && data.Slice(4, Cbm80.Length).SequenceEqual(Cbm80))
+        {
+            var image = new byte[0x2000];
+            data.CopyTo(image);
+            data.CopyTo(image.AsSpan(0x1000));
+            return image;
+        }
+        return null;
     }
 
     public bool Ultimax => Game && !Exrom;
