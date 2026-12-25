@@ -7,13 +7,14 @@ using NesCore.GameAndWatch;
 using NesCore.Systems;
 
 // gwarttest [--part bzip2|rle|mgw|map|builtin|compose|fallback] [--mgw <dir>] [--roms <dir>] [--shots <dir>] [--frames n] [--map <draft.gwart>]...
-// gwarttest --segments <rom|zip> [--hold <button>@<from>-<to>]... [--frames n] [--levels]
+// gwarttest --segments <rom|zip> [--hold <button>@<from>-<to>]... [--line <hex>@<from>-<to>]... [--frames n] [--levels]
 //   Game & Watch artwork from the user's .mgw packages (NesCore.GameAndWatch): the bzip2 decoder (a reference stream and the
 //   test's own encoder), .rle pictures, .mgw archives and hostile ones, maps, compositing and the fallback to the segment grid,
 //   all on synthetic data made here; the built-in maps against the core's segment table and a package made from their own
 //   names (builtin). --mgw: the opt-in check of the built-in maps on the user's files and ROMs (per game: lit
 //   segments, how many are mapped, the unmapped ones; PNGs with --shots; --map adds draft maps). --segments: which segments light, frame by frame,
-//   under held buttons (the black-box tool the maps are worked out with; --levels prints every level).
+//   under held buttons (the black-box tool the maps are worked out with; --levels prints every level; --line holds a raw input
+//   line, strobe * 4 + K or 80 = BA / alpha, 81 = beta, in place of Action, to find what a line the button tables leave out does).
 static class GwArtTest
 {
     static int _fails, _checks;
@@ -36,6 +37,7 @@ static class GwArtTest
         string? part = null, mgw = null, roms = null, shots = null, segments = null;
         int frames = 3000;
         var holds = new List<string>();
+        var lines = new List<string>();
         bool levels = false;
         var extraMaps = new List<string>();
         for (int i = 1; i < a.Length; i++)
@@ -48,12 +50,13 @@ static class GwArtTest
                 case "--shots": shots = a[++i]; break;
                 case "--segments": segments = a[++i]; break;
                 case "--hold": holds.Add(a[++i]); break;
+                case "--line": lines.Add(a[++i]); break;
                 case "--levels": levels = true; break;
                 case "--map": extraMaps.Add(a[++i]); break;
                 case "--frames": frames = int.Parse(a[++i], CultureInfo.InvariantCulture); break;
             }
         }
-        if (segments != null) return Segments(segments, holds, frames, levels);
+        if (segments != null) return Segments(segments, holds, lines, frames, levels);
         if (part is null or "bzip2") Bzip2Checks();
         if (part is null or "rle") RleChecks();
         if (part is null or "mgw") MgwChecks();
@@ -355,6 +358,7 @@ static class GwArtTest
     static readonly (uint Crc, string Title, int RomSize, int[] NotWired)[] MappedDumps =
     [
         (0xCB820C32, "Mickey Mouse ~ Egg", Gw.Sm5aRomSize, []),
+        (0x392B545E, "Parachute", Gw.Sm5aRomSize, []),
     ];
 
     /// <summary>Each built-in map: its CRC is a known dump's, every segment output the core has for that chip is mapped (or
@@ -730,7 +734,7 @@ static class GwArtTest
     /// <summary>Runs a game and prints each frame where the set of lit segments changes (+n lit, -n off; lit = on for at least
     /// half the frame),
     /// under the held buttons ("Left@200-210", names as <see cref="GwInputLayout.Buttons"/> without spaces).</summary>
-    static int Segments(string path, List<string> holds, int frames, bool raw)
+    static int Segments(string path, List<string> holds, List<string> lines, int frames, bool raw)
     {
         var gw = new Gw { DiscardAudio = true };
         gw.Load(GwTest.ReadRom(path));
@@ -743,11 +747,32 @@ static class GwArtTest
             if (bit < 0 || dash < 0) { Console.WriteLine("bad --hold " + h); return 1; }
             spans.Add((1 << bit, int.Parse(h[(at + 1)..dash], CultureInfo.InvariantCulture), int.Parse(h[(dash + 1)..], CultureInfo.InvariantCulture)));
         }
+        var raws = new List<(int Line, int From, int To)>();
+        foreach (string h in lines)
+        {
+            int at = h.IndexOf('@', StringComparison.Ordinal), dash = at < 0 ? -1 : h.IndexOf('-', at + 1);
+            if (dash < 0 || !int.TryParse(h[..at], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out int line) || line is > 31 and not (GwKeyMap.LineBa or GwKeyMap.LineBeta))
+            { Console.WriteLine("bad --line " + h); return 1; }
+            raws.Add((line, int.Parse(h[(at + 1)..dash], CultureInfo.InvariantCulture), int.Parse(h[(dash + 1)..], CultureInfo.InvariantCulture)));
+        }
+        if (raws.Count > 0)
+        {
+            // the core applies its button table every frame: the raw line takes the Action button's place in a copy of it
+            if (raws.Any(r => r.Line != raws[0].Line)) { Console.WriteLine("--line: one line per run"); return 1; }
+            var table = typeof(Gw).GetField("_keyLines", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            if (table?.GetValue(gw) is not byte[] keyLines || keyLines.Length < 9) { Console.WriteLine("--line: the core's button table is not found"); return 1; }
+            var copy = (byte[])keyLines.Clone();
+            copy[8] = (byte)raws[0].Line;
+            table.SetValue(gw, copy);
+        }
         var was = new bool[132];
         for (int f = 0; f < frames; f++)
         {
             uint b = 0;
             foreach (var (bit, from, to) in spans) if (f >= from && f < to) b |= (uint)bit;
+            gw.Buttons = b;
+            foreach (var (_, from, to) in raws)
+                if (f >= from && f < to) b |= GwInputLayout.Action;
             gw.Buttons = b;
             gw.RunFrame();
             var lv = gw.SegmentLevels;

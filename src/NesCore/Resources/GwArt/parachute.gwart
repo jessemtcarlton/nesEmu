@@ -1,0 +1,92 @@
+# Parachute (SM-5A), drawn with the user's "Parachute (Nintendo, Wide Screen).mgw".
+# BeamRacer's own data (docs/cleanroom/GWARTWORK.md): which picture of the package each of the core's 72 segment outputs
+# lights, and where. Roles worked out black-box with `NesTest gwarttest --segments` on the core: the lamp test, the clock
+# (12 hours: AM to PM, 12:59 to 1:00, every minute digit), the alarm display, Game A / Game B, the boat moved to each place
+# (the beta line one way, the alpha line the other), parachutists caught (the score counting up) or missed (the splash, the
+# swimmer and the shark), the miss marks, and the clock's demo (the third lane, and a parachutist swinging in the palm).
+# The digits' wiring differs from Mickey Mouse's: a = line 2 / H2, b = line 1 / H2, c = line 4 / H2, d = line 4 / H1,
+# e = line 3 / H1, f = line 2 / H1, g = line 3 / H2 of their column (found from the minute digit counting 0-9).
+# Positions are judged by eye against the background's printed scenery (unverified against a real unit): the helicopter at
+# the top right, three lanes of parachutists falling from it (x1 nearest), the boat on the water, the palm on the left
+# where lane x3's parachutist swings.
+title Parachute
+rom 392B545E
+mgw Parachute (Nintendo, Wide Screen).mgw
+background im_background.rle
+
+# the helicopter; its rotor runs through three outputs, two lit at a time, drawn with the package's two rotor pictures
+# (which picture each output stands for is not shown by the game: unverified)
+seg 26 im_heli_0.rle 420 112
+seg 7 im_heli_1.rle 420 106
+seg 35,71 im_heli_2.rle 434 106
+
+# parachutists, top first: lane x1 (seven steps, seen in the clock's demo), x2 (six), x3 (five, and the swing in the palm)
+seg 16 im_para_x1y1.rle 392 128
+seg 25 im_para_x1y2.rle 386 140
+seg 34 im_para_x1y3.rle 384 150
+seg 6 im_para_x1y4.rle 382 163
+seg 30 im_para_x1y5.rle 378 176
+seg 2 im_para_x1y6.rle 374 190
+seg 11 im_para_x1y7.rle 366 204
+seg 43 im_para_x2y2.rle 345 140
+seg 52 im_para_x2y3.rle 336 152
+seg 61 im_para_x2y4.rle 326 160
+seg 70 im_para_x2y5.rle 316 175
+seg 66 im_para_x2y6.rle 306 190
+seg 38 im_para_x2y7.rle 296 204
+seg 62 im_para_x3y3.rle 300 150
+seg 53 im_para_x3y4.rle 282 158
+seg 44 im_para_x3y5.rle 262 172
+seg 8 im_para_x3y5a.rle 236 160
+seg 17 im_para_x3y5b.rle 240 158
+seg 27 im_para_x3y6.rle 240 188
+seg 18 im_para_x3y7.rle 222 204
+
+# the boat: x2 at the start (it catches lane x2), x3 one beta press away (catches lane x3), x1 one alpha press away
+seg 56 im_boat_x1.rle 352 240
+seg 47 im_boat_x2.rle 282 236
+seg 63 im_boat_x3.rle 206 242
+
+# a miss: lane x3's splash, then the swimmer (from lane x2's splash on) with the shark's fin behind, and its jaws at the end
+seg 64 im_drown_1.rle 225 255
+seg 46 im_drown_2.rle 290 255
+seg 65 im_drown_3.rle 330 255
+seg 1 im_drown_4.rle 370 258
+seg 19 im_drown_5.rle 400 258
+seg 0 im_drown_6.rle 430 252
+seg 55 im_shark_2.rle 260 262
+seg 37 im_shark_3.rle 300 262
+seg 29 im_shark_4.rle 340 260
+seg 10 im_shark_5.rle 380 260
+seg 28 im_shark_6.rle 410 255
+
+# score and clock: the hours' leading 1, then three digits; colon, AM, PM, Game A / Game B
+seg 3 im_number_1.rle 270 106
+digit 49,40,67,31,22,13,58 im_number_#.rle 280 106
+digit 50,41,68,32,23,14,59 im_number_#.rle 305 106
+digit 51,42,69,33,24,15,60 im_number_#.rle 323 106
+seg 4 im_panel_time_colon.rle 298 112
+seg 48 im_panel_time_am.rle 245 106
+seg 12 im_panel_time_pm.rle 245 120
+seg 20 im_panel_game_a.rle 255 137
+seg 9 im_panel_game_b.rle 300 137
+
+# miss marks, first to third (the MISS label is drawn with the first: no output of its own lights only after a miss)
+seg 54 im_panel_miss_0.rle 345 106
+seg 54 im_panel_miss_1.rle 345 121
+seg 45 im_panel_miss_2.rle 345 121
+seg 36 im_panel_miss_3.rle 345 121
+
+# the alarm display: 21 and 39 lit while it shows (the monkey on the palm), 5 on and off with each Alarm press (alarm set);
+# 57 lights with them when the R3 / K4 line is pressed (its role is not shown: unverified)
+seg 21 im_panel_alarm_0.rle 178 150
+seg 39 im_panel_alarm_1.rle 210 160
+seg 5 im_panel_alarm_2.rle 222 140
+seg 57 im_panel_alarm_3.rle 200 140
+
+# the unit's buttons, drawn pressed while held
+button Left btn_left_down.rle 48 252
+button Right btn_right_down.rle 555 249
+button GameA btn_game_a_down.rle 557 43
+button GameB btn_game_b_down.rle 557 88
+button Time btn_time_down.rle 558 132
