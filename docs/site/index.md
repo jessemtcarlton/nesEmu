@@ -26,8 +26,8 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 6 partial, 1 in progress, 2 queued |
 | Core and CPU projects | 19 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 256,061 in 1,371 files |
-| Test commands | 144 `NesTest` commands (`tools/NesTest/Program.cs`) |
+| Source lines (non-blank C# and assembly) | 257,114 in 1,380 files |
+| Test commands | 145 `NesTest` commands (`tools/NesTest/Program.cs`) |
 | Games checked by sweeps | 8,382 titles in 26 sets, 7,577 ok (90.4%) |
 
 ## Platforms
@@ -38,7 +38,7 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 |---|---|---|---|---|---|---|---|
 | [NES / Famicom](#nes--famicom) | done | NES / Famicom (No-Intro, headered): 1262 of 1392 ok, 123 flagged, 2026-12-19 | 20 match, 0 close of 20 | None for cartridges; FDS built-in, original optional | 13,634 | 10 | [core](cores/nes.md), [compat](compat/nes.md) |
 | [Game Boy / Game Boy Color](#game-boy--game-boy-color) | done | Game Boy (No-Intro): 1047 of 1051 ok, 1 flagged, 2026-12-19<br>Game Boy Color (No-Intro): 916 of 928 ok, 4 flagged, 2026-12-19 | gb: 14 match, 5 close of 20; gbc: 0 match, 6 close of 20 | Built-in; original optional | 4,980 | 9 | [core](cores/gb.md), [compat](compat/gb.md) |
-| [Super NES / Super Famicom](#super-nes--super-famicom) | done | Super NES / Super Famicom (No-Intro): 263 of 300 ok, 25 flagged (sample 300 titles spread evenly over the set), 2026-12-19<br>Satellaview (branch nintendo-odd, not merged): 177 of 212 ok, 5 flagged, 2026-12-20 | 7 match, 10 close of 20 | Built-in; none needed | 5,907 | 13 | [core](cores/snes.md), [compat](compat/snes.md) |
+| [Super NES / Super Famicom](#super-nes--super-famicom) | done | Super NES / Super Famicom (No-Intro): 263 of 300 ok, 25 flagged (sample 300 titles spread evenly over the set), 2026-12-19<br>Satellaview (branch nintendo-odd, not merged): 177 of 212 ok, 5 flagged, 2026-12-20 | 7 match, 10 close of 20 | Built-in; none needed | 6,360 | 16 | [core](cores/snes.md), [compat](compat/snes.md) |
 | [Game Boy Advance](#game-boy-advance) | done | not yet swept | 10 match, 8 close of 20 | Built-in; original optional | 4,833 | 11 | [core](cores/gba.md), [compat](compat/gba.md) |
 | [SG-1000 / Master System / Game Gear](#sg-1000--master-system--game-gear) | done | SG-1000 (No-Intro): 73 of 73 ok, 2026-12-20<br>Master System / Mark III (No-Intro): 347 of 348 ok, 2026-12-20<br>Game Gear (No-Intro): 353 of 354 ok, 2026-12-20 | sg1000: 3 match, 17 close of 20; sms: 18 match, 2 close of 20; gg: 20 match, 0 close of 20 | None needed | 3,105 | 10 | [core](cores/sega8.md), [compat](compat/sega8.md) |
 | [Mega Drive / Genesis / 32X / Sega CD](#mega-drive--genesis--32x--sega-cd) | done | Mega Drive / Genesis (No-Intro): 923 of 932 ok, 6 flagged, 2026-12-20<br>32X (No-Intro): 34 of 34 ok, 2026-12-20<br>Sega CD / Mega-CD: 14 of 62 ok, 48 flagged, 2026-12-23<br>Sega CD / Mega-CD (the user's BIOS files: bios_CD_U/E/J.bin): 51 of 62 ok, 11 flagged, 2026-12-23 | md: 14 match, 6 close of 20; 32x: 0 match, 9 close of 20; segacd: 0 match, 0 close of 6 | None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional | 12,280 | 14 | [core](cores/md.md), [compat](compat/md.md) |
@@ -102,7 +102,7 @@ Firmware: Games start directly in the documented post-boot state, or through Bea
 
 ### Super NES / Super Famicom
 
-Nintendo. Status: **done**. 65C816 counted in master clocks with per-address memory speeds, a scanline PPU, the SPC700 and S-DSP caught up by clock ratio, and high-level replacements for the DSP-1, DSP-2, Cx4 and ST010 chips.
+Nintendo. Status: **done**. 65C816 counted in master clocks with per-address memory speeds, a scanline PPU, the SPC700 and S-DSP caught up by clock ratio, high-level replacements for the DSP-1, DSP-2, Cx4 and ST010 chips, and the MSU-1 add-on (music from files beside the game).
 
 | Variant | Status | Notes |
 |---|---|---|
@@ -113,6 +113,7 @@ Nintendo. Status: **done**. 65C816 counted in master clocks with per-address mem
 | Cx4 (Mega Man X2, X3) | done |  |
 | ST010 (F1 ROC II) | partial | command 05 (computer cars) does nothing |
 | Super FX, SA-1, S-DD1, SPC7110, DSP-3, DSP-4, ST011, ST018, OBC1, S-RTC, Super Game Boy | not supported | refused with a message naming the chip |
+| MSU-1 (data file and PCM tracks beside the game, or in its zip) | done | register map and file formats from the published MSU-1 specification (unverified against the text in this run); busy times and the volume curve are estimates; netplay refuses a host game with the files, a joiner plays without them |
 | Sufami Turbo (slot A and B), Satellaview (memory packs booted directly) | done | clean-room BIOS replacements; Sufami Turbo 12/13 on the built-in BIOS, Satellaview 177/212 |
 | Debug viewers (sprites, tiles, BG layers, palettes, sound channels, memory regions) | queued | not built yet: the core does not implement the shared viewer interfaces (docs/DEBUG.md); phase 2 of the debug-viewer work |
 | Multitap, mouse, Super Scope | not supported | two standard pads |
@@ -365,6 +366,7 @@ As stated in the repository (the source column says where); `docsite` does not r
 | Super NES / Super Famicom | SingleStepTests 65816 | `NesTest snestest --part cpu` | 5,080,136 / 5,080,400 (the rest: emulation-mode (dp,X) page wrap, following a hardware note) | commit 8c6462a |
 | Super NES / Super Famicom | SingleStepTests SPC700 | `NesTest snestest --part spc` | all pass | commit 8c6462a |
 | Super NES / Super Famicom | gilyon cputest-basic/full, spctest; krom CPU tests | `NesTest snestest --part roms` | all Success; krom 30/30 | commit d6013bf |
+| Super NES / Super Famicom | MSU-1 (synthetic files written by the test) | `NesTest msutest` | 38 of 38 checks pass (two runs) | this change |
 | Super NES / Super Famicom | Enhancement chips | `NesTest sneschips` | 50 DSP-1 checks (c31ea93), plus DSP-2, Cx4 and ST010 checks | commit messages |
 | Game Boy Advance | SingleStepTests ARM7TDMI (about 2.25 million cases) | `NesTest gbatest --part cpu` | 14288 differ, all in the multiply carry flag | docs/cleanroom/GBACORE.md |
 | Game Boy Advance | jsmolka (13), FuzzARM (5), ARMWrestler, BIOS A/B, saves, states | `NesTest gbatest` | no totals recorded; jsmolka's bios test passes on the built-in BIOS | docs/cleanroom/GBACORE.md |
@@ -420,8 +422,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 |---|---|---|
 | `src/AtariCore` | 52 | 8,393 |
 | `src/BeamRacer.Avalonia` | 20 | 1,716 |
-| `src/BeamRacer.Host` | 60 | 7,114 |
-| `src/BeamRacer.Libretro` | 23 | 1,454 |
+| `src/BeamRacer.Host` | 61 | 7,125 |
+| `src/BeamRacer.Libretro` | 23 | 1,455 |
 | `src/BeamRacer.Sdk` | 42 | 788 |
 | `src/CommodoreCore` | 45 | 8,996 |
 | `src/FmTownsCore` | 16 | 3,419 |
@@ -433,14 +435,14 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/Mos6502Core` | 6 | 763 |
 | `src/MsxCore` | 31 | 5,694 |
 | `src/MusicCore` | 10 | 2,170 |
-| `src/NesAndroid` | 116 | 20,742 |
-| `src/NesCore` | 326 | 56,113 |
+| `src/NesAndroid` | 118 | 20,781 |
+| `src/NesCore` | 327 | 56,299 |
 | `src/NesEmu` | 129 | 25,431 |
 | `src/PceCore` | 17 | 2,537 |
 | `src/PmCore` | 23 | 2,501 |
 | `src/Sh2Core` | 5 | 1,251 |
 | `src/SmsCore` | 16 | 2,282 |
-| `src/SnesCore` | 27 | 5,907 |
+| `src/SnesCore` | 31 | 6,360 |
 | `src/VbCore` | 14 | 2,199 |
 | `src/X86Core` | 13 | 3,901 |
 | `src/Z80Core` | 5 | 823 |
@@ -448,8 +450,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `tools/Feasibility` | 3 | 470 |
 | `tools/FeasibilityAndroid` | 1 | 61 |
 | `tools/FeasibilityKernels` | 30 | 5,005 |
-| `tools/NesTest` | 223 | 65,708 |
-| total | 1,371 | 256,061 |
+| `tools/NesTest` | 224 | 66,071 |
+| total | 1,380 | 257,114 |
 
 ## Compatibility statuses
 
