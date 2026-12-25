@@ -106,7 +106,7 @@ public sealed partial class SnesSuperFx
     }
 
     /// <summary>The game RAM offset of the bitplane-0 byte of the row at (x, y): the character number from the height mode
-    /// (columns of 16h, 14h or 18h characters, or the OBJ layout of four 128 x 128 quarters), times the character's size, plus
+    /// (columns of 10h, 14h or 18h characters, or the OBJ layout of four 128 x 128 quarters), times the character's size, plus
     /// SCBR x 400h and (Y AND 7) x 2 (fullsnes "Tile Number", manual 8.1.5).</summary>
     long RowAddress(int x, int y)
     {

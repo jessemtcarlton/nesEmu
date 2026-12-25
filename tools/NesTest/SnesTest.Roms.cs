@@ -4,7 +4,8 @@ using SnesCore;
 
 // snesrun <rom|zip> [--frames N] [--start] [--png out.png] [--trace N] [--gsutrace N [--gsufirst F]]    boot a game headless, print frame
 //   hashes, the picture size and the speed; --gsutrace keeps the Super FX's last N steps (or, with --gsufirst, its first N from frame F)
-// snessweep <dir> [--count N] [--seconds S] [--dat <file>] [--jobs N]    library smoke test (boots / black / crash / unsupported)
+// snessweep <dir> [--count N] [--seconds S] [--dat <file>] [--jobs N] [--json <file> [--set <id> --name <text>]] [--list <file>]
+//   library smoke test (boots / black / crash / unsupported); --list sweeps only the zips named in the file (one per line)
 static partial class SnesTest
 {
     /// <summary>Reads a .sfc/.smc, or the first one inside a .zip.</summary>
@@ -291,15 +292,19 @@ static partial class SnesTest
     /// <summary>snessweep: boots a spread of a library's games and sorts them into boots / black screen / crash / unsupported.</summary>
     public static int Sweep(string[] a)
     {
-        if (a.Length < 2) { Console.WriteLine("usage: snessweep <dir> [--count N] [--seconds S] [--dat file] [--jobs N] [--json file]"); return 2; }
+        if (a.Length < 2) { Console.WriteLine("usage: snessweep <dir> [--count N] [--seconds S] [--dat file] [--jobs N] [--json file [--set id --name text]] [--list file]"); return 2; }
         int count = 100, seconds = 30, jobs = Limits.MaxThreads;
-        string? dat = null, json = null;
+        string? dat = null, json = null, list = null;
+        string set = "snes", setName = "Super NES / Super Famicom";
         for (int i = 2; i < a.Length; i++)
         {
             if (a[i] == "--count") count = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
             else if (a[i] == "--seconds") seconds = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
             else if (a[i] == "--dat") dat = a[++i];
             else if (a[i] == "--json") json = a[++i];
+            else if (a[i] == "--list") list = a[++i];
+            else if (a[i] == "--set") set = a[++i];
+            else if (a[i] == "--name") setName = a[++i];
             else if (a[i] == "--jobs") jobs = Math.Min(Limits.MaxThreads, int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture));
         }
         var names = new Dictionary<uint, string>();
@@ -314,6 +319,12 @@ static partial class SnesTest
             }
         }
         var all = Directory.GetFiles(a[1], "*.zip").Order(StringComparer.OrdinalIgnoreCase).ToArray();
+        if (list != null)
+        {
+            var wanted = File.ReadAllLines(list).Select(l => l.Trim()).Where(l => l.Length > 0).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            all = [.. all.Where(f => wanted.Contains(Path.GetFileName(f)))];
+            count = Math.Min(count, all.Length);
+        }
         var pick = new List<string>();
         for (int i = 0; i < count && all.Length > 0; i++) pick.Add(all[(int)((long)i * all.Length / count)]);
         var results = new string[pick.Count];
@@ -367,7 +378,7 @@ static partial class SnesTest
         if (json != null)
         {
             // the documentation site's compat data (CompatJson.cs); a sample of the folder unless --count covers it all
-            CompatJson.Write(json, "snes", "Super NES / Super Famicom", $"NesTest snessweep, {seconds} s per game, scripted input", "NesTest snessweep --json",
+            CompatJson.Write(json, set, setName, $"NesTest snessweep, {seconds} s per game, scripted input", "NesTest snessweep --json",
                 pick.Count < all.Length ? $"{pick.Count} of {all.Length}" : null,
                 results.Select(r => r.Split('\t')).Select(p => new CompatJson.Entry(p[1], p[0], p.Length > 2 ? p[2] : "")));
         }

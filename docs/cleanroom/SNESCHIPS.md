@@ -142,91 +142,154 @@ step (every command's parameter and result counts as described). F1 ROC II: the 
 run with scripted input; the road turns and scales with the car (commands 07 and 08). Races against computer cars were not
 tried; they need the undocumented command 05.
 
-## Super FX, GSU-1 and GSU-2 (`src/SnesCore/SnesSuperFx.cs`, `.Ops.cs`, `.Ports.cs`)
+## Super FX, GSU-1 and GSU-2 (`src/SnesCore/SnesSuperFx*.cs`, `Snes.SuperFx.cs`, `SnesCartridge.SuperFx.cs`)
 
-Status: step 1 of 4 (the chip itself). The chip is not yet connected to a cartridge, so the games that need it are still
-refused; the bus sharing (RON / RAN), the pixel instructions (PLOT, RPIX, COLOR, GETC, CMODE), the scheduler against the
-main CPU, the save states and the sweeps are the later steps (see the core's plan in `docs/site/cores/snes.md`).
-
-The GSU is a RISC processor of Argonaut / Nintendo's design that runs the game's own program from the cartridge's ROM or RAM.
-BeamRacer runs that program (low-level emulation: the instruction set, not a routine), so no firmware is needed; the chip
-has no data ROM of its own.
+Status: supported. The chip runs the cartridge's own GSU program (low-level emulation of the instruction set), so no
+firmware is needed; the chip has no data ROM of its own. Built in four steps on the `snes-superfx` branch: the chip itself
+(step 1), the pixel instructions and the pixel cache (step 2), the cartridge wiring (step 3) and the schedule and save
+states (step 4).
 
 ### Documents used
 
-- **fullsnes** (nocash), the plain-text "SNES Cart GSU-n" chapters: the GSU's memory map and its two buses (the "GSU
-  Busses" paragraph), the I/O map (R0-R15 at 3000-301F, SFR 3030, PBR 3034, ROMBR 3036, CFGR 3037, SCBR 3038, CLSR 3039,
-  SCMR 303A, VCR 303B, RAMBR 303C, CBR 303E), the general I/O port notes (the LATCH rule for R0-R15, the GO bit set by the
-  write to 301F), the flag bits of SFR, the ROM and RAM bank registers, the "Uncached ROM/RAM-Read-Timings" paragraph, the
-  opcode tables (MOV, ALU, shifts, byte operations, multiplies, jumps, prefixes, pseudo opcodes, the "Undoc opcodes" note
-  and the book2 errata it lists: BGE / BLT, MOVES operands and LJMP operands are as the errata correct them), the code
-  cache, the pixel cache and the other caches. Read from a plain-text copy of fullsnes on the test machine (a copy the
-  repository does not contain; the version of that copy is not recorded in the file).
-- No other document was read for step 1. No emulator source was read, and no GSU program or game ROM was disassembled or
-  run to find a behaviour.
+- **fullsnes** (nocash), <https://problemkaputt.de/fullsnes.htm>, the plain-text "SNES Cart GSU-n" chapters, from a copy
+  fetched on 2026-12-24: the GSU's memory map and its two buses ("GSU Busses"), the I/O map with its mirrors (R0-R15 at
+  3000-301F, SFR 3030, BRAMR 3033, PBR 3034, ROMBR 3036, CFGR 3037, SCBR 3038, CLSR 3039, SCMR 303A, VCR 303B, RAMBR 303C,
+  CBR 303E, the cache at 3100-32FF), the general I/O port notes (the LATCH rule for R0-R15, the GO bit set by the write to
+  301F), the flag bits of SFR, the "Uncached ROM/RAM-Read-Timings" paragraph, the opcode tables (and the book II errata it
+  lists: BGE / BLT, MOVES operands and LJMP operands are as the errata correct them), the code cache ("Code-Cache Loading
+  Notes"), the ROM-read and RAM-write caches ("Other Caches"), the bitmap ports, "Tile Number" and "Pixel-Cache".
+- **SNES Development Manual, book II** (Nintendo), the Super FX chapters, public on archive.org (item `SNESDevManual`, the
+  text layer of book II): 5.2.1 (R15 after STOP), 5.2.2 (a forced stop clears the cache and CBR), 5.4.1 and 5.4.2 (the
+  ROM / RAM ownership by RON / RAN, the Super NES's reads of the dummy vector bytes, table 2-5-2; the IRQ flag in SFR bit 15
+  and its clear by the read), 6.1.2 (code in the cache runs without the buses), 8.1 (the plot and pixel caches, the character
+  address), 9.28 (CMODE), 9.36 and 9.37 (GETBH, GETBL) and the cycle counts of the PLOT, RPIX and CMODE pages.
+- No emulator source was read. Commercial games were run (never disassembled for a behaviour) to find where the emulation
+  failed; each finding below names the document passage that settled it.
 
-### How faithful (step 1)
+### How faithful
 
 Instruction set: every opcode in the fullsnes tables is decoded with its ALT1 / ALT2 / ALT3 variant (3Dh, 3Eh, 3Fh), and an
 ALT prefix on an opcode without that variant is ignored, with ALT3 falling back to ALT1 and then to the plain opcode, as the
 "Ignored Prefixes" paragraph says. The TO, WITH and FROM prefixes choose Dreg and Sreg (R0 when none), WITH sets the B flag
 so that 1n and Bn become MOVE and MOVES, and every other opcode resets the prefixes, the jumps included. Flags follow the
-column of each table: V, S, CY, Z (the last four letters of the flag string). LSR clears S; LOB and HIB take S from bit 7;
-SEX, SWAP, NOT, ASR, ROL, ROR and DIV2 set S and Z from their result. (The tests check each group; see below.)
+column of each table: V, S, CY, Z. LSR clears S; LOB and HIB take S from bit 7; SEX, SWAP, NOT, ASR, ROL, ROR and DIV2 set S
+and Z from their result. GETBH and GETBL keep the other byte of Sreg (manual 9.36 and 9.37: Sreg R2 = 4ABDh and the byte 75h
+give 75BDh and 4A75h); step 1 took it from Dreg, which hung Yoshi's Island in its decompressor.
 
 Jumps: a branch, JMP, LOOP or a write to R15 by any opcode takes effect after the next opcode byte, which is still read from
 the address after the jump ("Jump Notes", the first case). That byte is one whole opcode; if it has operands they come from
-the jump target (the third case). The tests check a one-byte delay opcode (INC, a NOP) after BRA, BNE, BEQ, LOOP and JMP;
-the multi-byte delay case is implemented as the notes say but is not checked by a test (unverified on hardware).
-Prefixes stay pending across the branches (the "Bxx" row of the prefix table), and are reset by the opcode after them.
+the jump target (the third case; implemented as the notes say, not checked by a test, unverified on hardware).
 
-Code cache: 512 bytes at CBR, 32 lines of 16 bytes, filled a whole line at a time on a miss while the chip runs there
-(the "Cache Area" and "Code-Cache Loading Notes" paragraphs). CACHE sets CBR to R15 AND FFF0h and empties every line; LJMP
-does the same and changes PBR; the SNES's write of GO = 0 sets CBR to 0 and empties the cache. A SNES write to the last byte
-of a 16-byte line at 3xxFh marks the line as holding code. The 512 bytes are the PBR:0000-01FF region too, which is read as
-the cache RAM whatever the line state (fullsnes: "PBR:0000-01FF Code-Cache"; whether the valid bits apply there is
-unverified). A line fill is charged two clocks; the timing of a fill during execution is not documented (unverified).
+STOP clears GO, raises the IRQ and leaves R15 at the STOP's address plus 1, or at the jump target plus 1 when the STOP was a
+jump's delay byte (manual 5.2.1; fullsnes only notes "R15 after STOP ... yes, it is"). The IRQ flag is SFR bit 15 and a read
+of 3031h (SFR's high byte) clears it (manual 5.4.2); a read of 3030h does not. CFGR bit 7 masks the IRQ to the Super NES;
+the flag is still set. A Super NES write that leaves GO clear sets CBR to 0 and empties the cache (manual 5.2.2).
 
-ROM and RAM: ROM at 00-3F is LoROM (the 0000-7FFF half mirrors 8000-FFFF, as the GSU memory map says), at 40-5F HiROM,
-and the image wraps when the address is past its end (a mirror, unverified for the chips' real wiring). RAM is bank 70h or 71h
-(RAMBR), 64 KB each, wrapped to the RAM's size. A word at an odd address reads the aligned word with its bytes swapped
-(fullsnes "GSU MOV Opcodes"); the tests check the swap on a load (LDW at 11h) and on a store (STW at 21h).
+Code cache: 512 bytes at CBR, 32 lines of 16 bytes, filled a whole line at a time on a miss while the chip runs there.
+CACHE sets CBR to R15 AND FFF0h and empties every line; LJMP does the same and changes PBR. A Super NES write to the last
+byte of a line (3xxFh) marks the line as holding code. The cache has no bank: a change of PBR keeps the lines, and with
+CBR = 0 the lines are the code at PBR:0000-01FF in any bank (fullsnes "Code-Cache Loading Notes" says one must clear the
+cache by writing GO = 0 after a change of PBR, which only makes sense if the lines do not follow the bank). Step 1 tied the
+lines to the bank they were loaded from; Star Fox runs its main loop from lines loaded under another PBR and stayed on a
+black screen until that was dropped. A line fill is charged two clocks; the timing of a fill during execution is not
+documented (unverified).
 
-ROM buffer: a write to R14 starts a load of [ROMBR:R14] that takes 3 clocks at 10.7 MHz and 5 at 21.4 MHz (CLSR bit 0,
-fullsnes "Uncached ROM/RAM-Read-Timings" and "ROM Read-Data Cache"); a GETx that comes earlier waits for it. The tests check
-the wait's clock count at both speeds (7 and 9 clocks for the same program). The RAM write buffer is not modelled: a store
-costs the first figure of its table (1 or 2 clocks), so the stalls fullsnes describes for a second store or an opcode fetch
-from RAM are missing (unverified). An opcode fetch outside the cache costs two clocks more than the table's figure (the
-"3 cycles per byte" of the fetch note, unverified as a whole).
+ROM and RAM: ROM at 00-3F is LoROM (0000-7FFF mirrors 8000-FFFF, the GSU memory map), at 40-5F HiROM, and the image wraps
+when the address is past its end (unverified for the real wiring). RAM is bank 70h or 71h (RAMBR), wrapped to its size. A
+word at an odd address reads the aligned word with its bytes swapped (fullsnes "GSU MOV Opcodes").
 
-Multiplies: MULT, UMULT, FMULT and LMULT with their operands as the tables give (low bytes for MULT and UMULT; the 16 x 16
-signed product for FMULT and LMULT, R6 as the multiplier, the high word in Rd and the low word in R4 for LMULT, and LMULT
-with Dreg = R4 leaves the high word there). CFGR bit 5 (MS0) selects the fast clocks, the first figure of each pair in the
-table (an inference: the table gives two figures and the register selects the speed; unverified). The tests check the
-products and the one-clock difference that MS0 makes. Not documented, chosen here (unverified on hardware): FMULT and LMULT set
-CY from bit 15 of the low word, and FMULT with Dreg = R4 leaves R4 unchanged (fullsnes says "reportedly"). MERGE's flags are
-taken as the table gives them, including its Z (set when the masked result is nonzero, the table's own wording).
+ROM buffer: the byte at [ROMBR:R14] is fetched when R14 changes (any opcode that writes R14, INC and DEC included), and the
+GETx opcodes read that byte; a change of ROMBR alone does not refetch, so a GETx after ROMB still gets the old bank's byte
+(fullsnes "ROM-Read-Data Cache": "following GETxx will receive [OldROMBR:R14]"). The fetch takes 3 clocks at 10.7 MHz and 5 at
+21.4 MHz; a GETx that comes earlier waits. Step 1 read ROM at GETx time with the current ROMBR; Doom sets R14 before ROMB and
+drew its wall textures from the wrong bank until the buffer was fetched at the R14 write. Whether a Super NES write of R14
+(301Ch-301Dh) also fetches is not documented (fullsnes asks); it does here (unverified). The RAM write buffer is not
+modelled: a store costs the first figure of its table (unverified). An opcode fetch outside the cache costs two clocks
+more than the table's figure (unverified).
 
-STOP clears GO, raises the IRQ and leaves R15 at the STOP's address plus 2 (fullsnes, "page 121: R15 after STOP (yes it is)").
-Reading either byte of SFR clears the IRQ (fullsnes says "reset on read" without naming the byte; unverified). The SNES's
-write to SFR changes bits 1-5 only; a write that leaves GO clear also sets CBR to 0 and empties the cache.
+Multiplies: MULT, UMULT, FMULT and LMULT as the tables give; CFGR bit 5 (MS0) selects the fast figures (an inference,
+unverified). Chosen here (unverified on hardware): FMULT and LMULT set CY from bit 15 of the low word, and FMULT with
+Dreg = R4 leaves R4 unchanged. MERGE's flags as the table gives them.
 
-Not done in step 1: PLOT, RPIX, COLOR, GETC and CMODE (each counts in `SnesSuperFx.PixelStubs` and does nothing else; no check
-program uses them, so the counter stays at zero in the tests); SCBR, SCMR and BRAMR are not stored; the mirrors of the full I/O map (the
-"Full I/O Map with Mirrors") are not answered; the ROM and RAM buses are not shared with the SNES (RON, RAN and the
-bus waits) and the Super NES does not read the ROM through the GSU; the VCR value is given by the caller (fullsnes lists
-4 for the GSU-2 and does not give the GSU-1's, unverified).
+Pixels (step 2): COLOR and GETC set COLR through POR: bit 2 puts the high nibble in the low nibble, bit 3 freezes the high
+nibble (manual 9.28). PLOT writes the pixel at (R1, R2) (their low bytes) and increments R1. Dither (POR bit 1, 2 and 4 bpp
+only) uses COLR's high nibble where bit 0 of X and Y differ; transparency (POR bit 0 clear) skips colour 0, tested on the
+plotted colour's 2, 4 or 8 bits, and on the low 4 bits in 8 bpp with freeze-high (manual 9.28). POR bit 4 is OBJ mode.
+The pixels go to RAM as Super NES character data: character address = SCBR x 400h + character number x (bpp x 8) +
+(Y AND 7) x 2, with the planes in pairs at +0, +10h, +20h, +30h (+1 for the odd plane; manual 8.1.5); the character number
+is X / 8 x 10h, 14h or 18h + Y / 8 for the 128, 160 and 192 line heights (SCMR HT0 / HT1), and the four 128 x 128 quarters of
+the OBJ layout (fullsnes "Tile Number"). SCMR MD = 2 ("reserved") is taken as 4 bpp (unverified).
+
+Pixel cache (manual 8.1.3): the primary cache holds one 8-pixel row of one character. A PLOT in another row or character, or
+the eighth pixel of the row, moves it to the secondary cache, which writes it to RAM; a row with pixels missing is merged
+with the RAM's bytes (a read and a write of each plane). The secondary cache is modelled by the end time of its RAM write
+only: the bytes land at once, and the next row waits for that time. A plane byte costs the ROM read figure (3 or 5 clocks;
+inferred from PLOT's worst case of 48 clocks in 8 bpp, unverified). RPIX flushes both caches, waits for them, and reads the
+pixel from RAM, never from the cache (manual's caution); it is charged 20 clocks plus the waits (the manual gives 20 to 74).
+RPIX sets S and Z from the 16-bit result, so S is always clear (unverified: fullsnes asks whether it ever is set). CMODE
+stores POR (2 clocks).
+
+The cartridge (step 3): chipset 13h, 14h, 15h or 1Ah in the header at 7FD6h is a Super FX; the ROM image over 1 MB is a
+GSU-2 (VCR 4) and the others a GSU-1 (VCR 1; fullsnes gives 4 for the GSU-2 and not the GSU-1's value, unverified). The RAM
+size is 1 KB << FFBDh when the extended header is present (FFDAh = 33h, FFBDh 1-7), else 32 KB (Star Fox has no extended
+header; unverified for other boards). Chipsets 15h and 1Ah have a battery, so the RAM is saved as the .srm. The Super NES
+sees the registers at 3000-34FF of banks 00-3F and 80-BF (the mirrors of the full I/O map: 3020-302F mirror 3030-303F,
+3040-30FF and 3300-34FF mirror 3000-303F; 3500 and up is open bus; write-only and unused registers read 00h), the RAM at
+6000-7FFF (its first 8 KB) and at 70-71, and the ROM at 00-3F (LoROM) and 40-5F (HiROM), mirrored at 80-DF. BRAMR (3033h) is
+stored; the battery RAM is not write-protected by it (unverified).
+
+Bus ownership (manual 5.4.1 and table 2-5-2): while GO is set and SCMR's RON bit gives the ROM to the GSU, the Super NES reads
+the dummy bytes by the address's low 4 bits (4 gives 04h, A 08h, E 0Ch, odd 01h, others 00h: the vectors point at 0104h,
+0108h and 010Ch in work RAM, where the games put their handlers); while GO and RAN are set, its RAM reads give open bus and
+its writes are lost (unverified: the manual says only that the Super NES must not use it). When the GSU needs a bus it does
+not hold (an opcode fetch outside the cache, a GETx, a load or store, a pixel cache write), it waits until the Super NES
+gives it back; code in the cache runs without either bus (manual 6.1.2).
+
+The schedule (step 4): the GSU's clock is the master clock at 21.4 MHz (CLSR bit 0) and half of it at 10.7 MHz. The chip is
+caught up after every CPU step (an instruction, a DMA, an idle cycle of WAI) and before every Super NES access to its window,
+ROM or RAM while it runs, so STOP's IRQ reaches the CPU before its next instruction. Catching up only at the window was
+tried first and is wrong for a 16-bit poll of SFR, whose high byte would clear an IRQ raised by its low byte's catch-up. The
+run is one loop over whole opcodes with no allocation; it ends at the first opcode past the target, so the chip can be up to
+one opcode ahead of the CPU (a few clocks). Every register, flag, buffer, the code cache with its line bits and the pixel
+caches are plain fields of the chip, saved and loaded in place by the state walker, so save states, rewind, run-ahead and
+netplay carry them; the link to the console and the diagnostics hook are `[NonState]`.
+
+A core bug found by Vortex (not a Super FX behaviour): the H/V timer IRQ was checked on the CPU's clock steps only, so an
+HTIME whose position falls in the 40 master clocks of the DRAM refresh (HTIME 83h-8Ch) never fired. The refresh now checks the timer
+too (`Snes.RunEvents`). Vortex sets HTIME 8Ch and waited on a black screen.
+
+### Games
+
+Run headless with `NesTest snesrun` and `sneschips trace --pngs` (pictures every 300 frames, looked at by hand; the default
+input presses Start and A now and then):
+
+- Star Fox (USA) (Rev 2): title, controls, the map, the launch sequence and the first stage in 3D.
+- Star Fox 2 (USA, Europe): title, the map, the pilot select (the hangar picture shows noise in one frame), the 3D fight.
+- Super Mario World 2 - Yoshi's Island (USA) (Rev 1): logo, file menu, the intro story, the first level.
+- Stunt Race FX (USA) (Rev 1): title, car select, the race in 3D, the retire menu.
+- Doom (USA): title, the first level in 3D with its textures, the menu. The sweep flags it "blank at the end": its input
+  opens the menu and picks Restart Level, and the 60 s mark falls in the reload's black screen (pictures every 60 frames).
+- Vortex (USA) (En,Es): logos, title, the training level in 3D, the map.
+- Dirt Trax FX (USA): title, menus, the race in 3D.
+- Dirt Racer (Europe): title, name entry, the race in 3D.
+- Winter Gold (Europe): title, the menu and the 3D attract demos; the scripted input did not start an event (the menu did not
+  take A at the frames tried), so the events themselves were not seen.
+- FX2 Tour (`fx2-tour-v2.sfc`, a homebrew Super FX demo made with ppu.toys): every slide seen draws (the 3D title, the 32-object swarm, the
+  dungeon crawl).
 
 ### Checks
 
-`NesTest gsutest` (78 checks, `tools/NesTest/SuperFxTest.cs`): the ALU and flags of each group (ADD and ADC with the carry
-and overflow, SUB, SBC, CMP, AND, BIC, OR, XOR, the immediate forms, INC, DEC, NOT, SWAP, LSR, ROL, ROR, ASR, DIV2, SEX,
-LOB, HIB, MERGE, IBT and the MOVE and MOVES of the WITH prefix, TO and FROM), the ALT prefixes (an ignored prefix runs the plain
-opcode; ALT3 falling back to ALT1), the branches with their delay byte (BRA, BNE, BEQ), LOOP, LINK, JMP and LJMP (with the bank
-change), the code cache (CACHE and CBR, the SNES's reads of the cache, the write of GO = 0, code run from the cache RAM),
-the ROM buffer's wait at 10.7 and 21.4 MHz, RAM words and bytes with odd addresses, RAMBR, LM, SM, LMS and STW, the
-multiplies and the CFGR clock difference, and STOP with the IRQ and its read. Every program is built by the test in its
-own 32 KB image; no commercial ROM byte is used.
+`NesTest gsutest` (162 checks, `tools/NesTest/SuperFxTest.cs` and `SuperFxTest.Bus.cs`): the ALU and flags of each group,
+the ALT prefixes, the branches with their delay byte, LOOP, LINK, JMP and LJMP, the code cache (CACHE and CBR, the cache with
+no bank, the Super NES's reads and writes of the cache, the write of GO = 0), the ROM buffer (its wait at both clocks, the old
+bank after ROMB, the refetch on INC / DEC R14), RAM words and bytes with odd addresses, RAMBR, the multiplies, STOP with
+R15, the IRQ and its read, GETBH and GETBL; PLOT in 2, 4 and 8 bpp with the plane bytes, the heights and OBJ mode, dither,
+transparency, the high-nibble and freeze-high options, the pixel cache's flush rules and merge, RPIX and its wait; the
+header (chipsets, RAM size, battery, GSU-1 / GSU-2), the bus ownership (the dummy bytes, open bus and lost writes, the GSU's
+waits for a bus, code from the cache without the buses), the window's mirrors, STOP's IRQ through the console (and masked
+by CFGR) within two rounds of a counting loop, the H/V IRQ in the refresh, the battery RAM, CLSR's clock ratio, and a save
+state in the middle of a program (the registers, the ROM buffer and the RAM after five more frames, the raw state too).
+Every program is built by the test in its own image; no commercial ROM byte is used.
 
 ## Refused: DSP-3, DSP-4, ST011, ST018
 

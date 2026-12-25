@@ -4,7 +4,7 @@
   "name": "Super NES / Super Famicom",
   "maker": "Nintendo",
   "status": "done",
-  "summary": "65C816 counted in master clocks with per-address memory speeds, a scanline PPU, the SPC700 and S-DSP caught up by clock ratio, and high-level replacements for the DSP-1, DSP-2, Cx4 and ST010 chips.",
+  "summary": "65C816 counted in master clocks with per-address memory speeds, a scanline PPU, the SPC700 and S-DSP caught up by clock ratio, high-level replacements for the DSP-1, DSP-2 and ST010 chips, and the Cx4 and Super FX running the games' own programs.",
   "core": "cores/snes.md",
   "cleanroom": ["../cleanroom/SNESCORE.md", "../cleanroom/SNESCHIPS.md"],
   "code": ["src/SnesCore"],
@@ -15,7 +15,7 @@
     { "name": "DSP-2 (Dungeon Master)", "status": "done" },
     { "name": "Cx4 (Mega Man X2, X3)", "status": "done" },
     { "name": "ST010 (F1 ROC II)", "status": "partial", "notes": "command 05 (computer cars) does nothing" },
-    { "name": "Super FX (GSU-1, GSU-2): Star Fox, Yoshi's Island and the others", "status": "in progress", "notes": "step 1 of 4: the GSU core (instructions, caches, ROM and RAM buffers, clocks) is checked on synthetic programs; not connected to a cartridge yet, so these games are still refused" },
+    { "name": "Super FX (GSU-1, GSU-2): Star Fox, Star Fox 2, Yoshi's Island, Stunt Race FX, Doom, Vortex, Dirt Trax FX, Dirt Racer, Winter Gold", "status": "done", "notes": "the GSU runs the games' own programs: instructions, code / ROM / pixel caches, PLOT and RPIX, RON / RAN bus ownership, STOP's IRQ, battery RAM, save states; all nine games reach 3D play (Winter Gold: its 3D attract demos; its events were not reached by the test input)" },
     { "name": "SA-1, S-DD1, SPC7110, DSP-3, DSP-4, ST011, ST018, OBC1, S-RTC, Super Game Boy", "status": "not supported", "notes": "refused with a message naming the chip" },
     { "name": "Sufami Turbo (slot A and B), Satellaview (memory packs booted directly)", "status": "done", "notes": "clean-room BIOS replacements; Sufami Turbo 12/13 on the built-in BIOS, Satellaview 177/212" },
     { "name": "Debug viewers (sprites, tiles, BG layers, palettes, sound channels, memory regions)", "status": "queued", "notes": "not built yet: the core does not implement the shared viewer interfaces (docs/DEBUG.md); phase 2 of the debug-viewer work" },
@@ -30,9 +30,10 @@
     { "suite": "SingleStepTests 65816", "command": "NesTest snestest --part cpu", "result": "5,080,136 / 5,080,400 (the rest: emulation-mode (dp,X) page wrap, following a hardware note)", "passed": 5080136, "total": 5080400, "source": "commit 8c6462a" },
     { "suite": "SingleStepTests SPC700", "command": "NesTest snestest --part spc", "result": "all pass", "source": "commit 8c6462a" },
     { "suite": "gilyon cputest-basic/full, spctest; krom CPU tests", "command": "NesTest snestest --part roms", "result": "all Success; krom 30/30", "passed": 30, "total": 30, "source": "commit d6013bf" },
-    { "suite": "Enhancement chips", "command": "NesTest sneschips", "result": "50 DSP-1 checks (c31ea93), plus DSP-2, Cx4 and ST010 checks", "source": "commit messages" }
+    { "suite": "Enhancement chips", "command": "NesTest sneschips", "result": "50 DSP-1 checks (c31ea93), plus DSP-2, Cx4 and ST010 checks", "source": "commit messages" },
+    { "suite": "Super FX", "command": "NesTest gsutest", "result": "162 / 162 (synthetic GSU and 65C816 programs)", "passed": 162, "total": 162, "source": "branch snes-superfx" }
   ],
-  "compat": ["snes", "bs"],
+  "compat": ["snes", "snes-superfx", "bs"],
   "improvements": [
     { "title": "SPC music rips in the music player", "detail": "SPC snapshots (.spc, ID666 tags, length and fade) play on this core's SPC700 and S-DSP (src/MusicCore/SpcEngine.cs; manual: music-player.md)." },
     { "title": "No firmware files", "detail": "Sound boot program, DSP-1, DSP-2 and ST010 programs replaced; Cx4 data ROM rebuilt." },
@@ -54,7 +55,10 @@
     { "title": "DSP-2 command 0D", "detail": "No public description; done as nearest-pixel scaling.", "source": "docs/cleanroom/SNESCHIPS.md" },
     { "title": "ST010 computer cars", "detail": "Command 05 does nothing, so the computer cars do not race.", "source": "src/SnesCore/SnesSt010.cs" },
     { "title": "Cx4 timing", "detail": "Chip timing is not modelled; Mega Man X3's boss fights were not reached by the test script.", "source": "docs/cleanroom/SNESCHIPS.md" },
-    { "title": "Unsupported chips", "detail": "Super FX, SA-1, S-DD1, SPC7110, DSP-3/4, ST011/018, OBC1, S-RTC games are refused.", "source": "src/SnesCore/SnesCartridge.cs" },
+    { "title": "Super FX timing details", "detail": "The RAM write buffer is not modelled (a store costs its table figure); the secondary pixel cache is modelled by its write's end time only; the plane byte clock is inferred.", "source": "docs/cleanroom/SNESCHIPS.md" },
+    { "title": "Doom blank at the sweep's end", "detail": "Not a fault seen in play: the sweep's Start and A presses open the menu and choose Restart Level, and the 60 s mark falls in the reload's black screen (pictures every 60 frames show game, menu, black, game).", "source": "docs/cleanroom/SNESCHIPS.md", "games": ["Doom (USA)"] },
+    { "title": "Winter Gold events not seen", "detail": "The title, menu and 3D attract demos run; the test input did not start an event, so the events are unverified.", "source": "docs/cleanroom/SNESCHIPS.md", "games": ["Winter Gold (Europe)"] },
+    { "title": "Unsupported chips", "detail": "SA-1, S-DD1, SPC7110, DSP-3/4, ST011/018, OBC1, S-RTC games are refused.", "source": "src/SnesCore/SnesCartridge.cs" },
     { "title": "Input devices", "detail": "No multitap, mouse or Super Scope.", "source": "src/SnesCore/Snes.Core.cs" }
   ]
 }
