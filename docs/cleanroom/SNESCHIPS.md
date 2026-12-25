@@ -208,8 +208,10 @@ modelled: a store costs the first figure of its table (unverified). An opcode fe
 more than the table's figure (unverified).
 
 Multiplies: MULT, UMULT, FMULT and LMULT as the tables give; CFGR bit 5 (MS0) selects the fast figures (an inference,
-unverified). Chosen here (unverified on hardware): FMULT and LMULT set CY from bit 15 of the low word, and FMULT with
-Dreg = R4 leaves R4 unchanged. MERGE's flags as the table gives them.
+unverified). Chosen here (unverified on hardware): FMULT and LMULT set CY from bit 15 of the low word. FMULT with Dreg = R4
+writes R4 like any other register: fullsnes says it "reportedly" leaves R4 unchanged, which step 1 followed, but the public
+GSUFMULT test program expects the product in R4 (an erratum entry, docs/site/errata.md). MERGE's flags as the table gives
+them.
 
 Pixels (step 2): COLOR and GETC set COLR through POR: bit 2 puts the high nibble in the low nibble, bit 3 freezes the high
 nibble (manual 9.28). PLOT writes the pixel at (R1, R2) (their low bytes) and increments R1. Dither (POR bit 1, 2 and 4 bpp
@@ -277,12 +279,29 @@ input presses Start and A now and then):
 - FX2 Tour (`fx2-tour-v2.sfc`, a homebrew Super FX demo made with ppu.toys): every slide seen draws (the 3D title, the 32-object swarm, the
   dungeon crawl).
 
+### Test programs
+
+PeterLemon's public Super FX test programs (`testroms/snes/peterlemon/CHIP/GSU`, fetched by
+`scripts/fetch-snes-testroms.sh`), run with `NesTest sneschips trace <rom> 300 --count 0 --idle --pngs 300 --png <file>` and
+looked at:
+
+- **GSUTest** (31 programs, one per instruction group: ADC, ADD, AND, ASR, BIC, CACHEINJECT, CMP, DEC, DIV2, FMULT, HIB, IBT,
+  INC, IWT, LMULT, LOB, LSR, MERGE, MOVE, MOVES, MULT, NOT, OR, ROL, ROR, SBC, SEX, SUB, SWAP, UMULT, XOR): every row PASS
+  (the FMULT R4 row after the change above).
+- **2BPP, 4BPP and 8BPP FillPoly, PlotLine and PlotPixel** at 256 x 128, 160 and 192 (27 programs): the GSU draws each
+  shape where it belongs, but 26 of the 27 pictures come out nearly black. Each program enables HDMA on channel 1 to
+  write INIDISP (brightness) from a table, and every frame also starts a general-purpose DMA with MDMAEN = 03h, which
+  includes channel 1; fullsnes says only "Do not use channels for GP-DMA which are activated as H-DMA". The core runs that
+  GP DMA (65535 bytes of the table into INIDISP, from the power-on byte counter), which dims the screen. With the GP DMA
+  skipping HDMA-enabled channels (tried, not kept: it is a question for the console core, not the Super FX), all 27 show a
+  blue screen with a white diamond, line or pixel. Which is right on a console is open.
+
 ### Checks
 
-`NesTest gsutest` (162 checks, `tools/NesTest/SuperFxTest.cs` and `SuperFxTest.Bus.cs`): the ALU and flags of each group,
+`NesTest gsutest` (163 checks, `tools/NesTest/SuperFxTest.cs` and `SuperFxTest.Bus.cs`): the ALU and flags of each group,
 the ALT prefixes, the branches with their delay byte, LOOP, LINK, JMP and LJMP, the code cache (CACHE and CBR, the cache with
 no bank, the Super NES's reads and writes of the cache, the write of GO = 0), the ROM buffer (its wait at both clocks, the old
-bank after ROMB, the refetch on INC / DEC R14), RAM words and bytes with odd addresses, RAMBR, the multiplies, STOP with
+bank after ROMB, the refetch on INC / DEC R14), RAM words and bytes with odd addresses, RAMBR, the multiplies (FMULT into R4 too), STOP with
 R15, the IRQ and its read, GETBH and GETBL; PLOT in 2, 4 and 8 bpp with the plane bytes, the heights and OBJ mode, dither,
 transparency, the high-nibble and freeze-high options, the pixel cache's flush rules and merge, RPIX and its wait; the
 header (chipsets, RAM size, battery, GSU-1 / GSU-2), the bus ownership (the dummy bytes, open bus and lost writes, the GSU's

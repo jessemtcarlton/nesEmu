@@ -46,6 +46,7 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **ST010 computer cars.** Command 05 does nothing, so the computer cars do not race. (`src/SnesCore/SnesSt010.cs`)
 - **Cx4 timing.** Chip timing is not modelled; Mega Man X3's boss fights were not reached by the test script. (`docs/cleanroom/SNESCHIPS.md`)
 - **Super FX timing details.** The RAM write buffer is not modelled (a store costs its table figure); the secondary pixel cache is modelled by its write's end time only; the plane byte clock is inferred. (`docs/cleanroom/SNESCHIPS.md`)
+- **GP DMA on an HDMA channel.** A general-purpose DMA started on a channel that HDMA also uses runs in full (fullsnes: do not do this). PeterLemon's Super FX bitmap demos do it on their INIDISP channel and come out nearly black; skipping such channels makes them right. Unsettled. (`docs/cleanroom/SNESCHIPS.md`)
 - **Doom blank at the sweep's end.** Not a fault seen in play: the sweep's Start and A presses open the menu and choose Restart Level, and the 60 s mark falls in the reload's black screen (pictures every 60 frames show game, menu, black, game). (`docs/cleanroom/SNESCHIPS.md`)
 - **Winter Gold events not seen.** The title, menu and 3D attract demos run; the test input did not start an event, so the events are unverified. (`docs/cleanroom/SNESCHIPS.md`)
 - **Unsupported chips.** SA-1, S-DD1, SPC7110, DSP-3/4, ST011/018, OBC1, S-RTC games are refused. (`src/SnesCore/SnesCartridge.cs`)
