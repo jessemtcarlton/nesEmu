@@ -19,7 +19,6 @@ public sealed class MusicPlayerScreen : LinearLayout
     readonly SeekBar _seek;
     readonly ListView _list;
     readonly Button _prev, _play, _next, _repeat, _shuffle;
-    readonly Button _up, _down, _remove, _rename, _addTo, _saveList, _openList;
     readonly TextView _editInfo;
     readonly Action _tick;
     int _shown = -2, _count = -1;
@@ -97,27 +96,27 @@ public sealed class MusicPlayerScreen : LinearLayout
 
         // the list's editing: the selected row (long-press; else the playing track) moves, goes, is renamed; the file part is the app's
         var edit = new LinearLayout(c) { Orientation = Orientation.Horizontal };
-        _up = Btn(edit, "Up", () => EditList((p, i) => { if (i > 0) { p.Move(i, i - 1); _sel = i - 1; } }), 1);
-        _down = Btn(edit, "Down", () => EditList((p, i) => { if (i < p.Entries.Count - 1) { p.Move(i, i + 1); _sel = i + 1; } }), 1);
-        _remove = Btn(edit, "Remove", () => EditList((p, i) => { p.RemoveAt(i); _sel = -1; }), 1);
-        _rename = Btn(edit, "Rename", RenameSelected, 1);
+        Btn(edit, "Up", () => EditList((p, i) => { if (i > 0) { p.Move(i, i - 1); _sel = i - 1; } }), 1);
+        Btn(edit, "Down", () => EditList((p, i) => { if (i < p.Entries.Count - 1) { p.Move(i, i + 1); _sel = i + 1; } }), 1);
+        Btn(edit, "Remove", () => EditList((p, i) => { p.RemoveAt(i); _sel = -1; }), 1);
+        Btn(edit, "Rename", RenameSelected, 1);
         AddView(edit, new LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent) { TopMargin = P(4) });
         var files = new LinearLayout(c) { Orientation = Orientation.Horizontal };
-        _addTo = Btn(files, "Add to playlist", () => AddToPlaylistRequested?.Invoke(), 1);
-        _saveList = Btn(files, "Save list", () => SaveListRequested?.Invoke(), 1);
-        _openList = Btn(files, "Open list", () => OpenListRequested?.Invoke(), 1);
+        Btn(files, "Add to playlist", () => AddToPlaylistRequested?.Invoke(), 1);
+        Btn(files, "Save list", () => SaveListRequested?.Invoke(), 1);
+        Btn(files, "Open list", () => OpenListRequested?.Invoke(), 1);
         AddView(files, new LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent));
     }
 
     /// <summary>The row an edit acts on: the selected one, else the playing track (under the emulation lock: the caller holds it).</summary>
-    int Selected(MusicPlayer p) => _sel >= 0 && _sel < p.Entries.Count ? _sel : p.Index;
+    int SelectedRow(MusicPlayer p) => _sel >= 0 && _sel < p.Entries.Count ? _sel : p.Index;
 
     /// <summary>Changes the list at the selected row (under the emulation lock), then shows the list again.</summary>
     void EditList(Action<MusicPlayer, int> change)
     {
         _host.WithMusic(p =>
         {
-            int i = Selected(p);
+            int i = SelectedRow(p);
             if (i >= 0 && i < p.Entries.Count) { change(p, i); p.Modified = true; }
         });
         Bind();
@@ -130,7 +129,7 @@ public sealed class MusicPlayerScreen : LinearLayout
         lock (_host.EmuLock)
         {
             var p = _host.Music.Player;
-            int i = Selected(p);
+            int i = SelectedRow(p);
             if (i >= 0 && i < p.Entries.Count) title = p.TitleOf(p.Entries[i]);
         }
         if (title == null) { Toast.MakeText(Context!, "Choose a track first (long-press it).", ToastLength.Short)!.Show(); return; }
@@ -181,7 +180,7 @@ public sealed class MusicPlayerScreen : LinearLayout
             if (s.Count != _count || s.Index != _shown)
                 rows = p.Entries.Select((e, i) => $"{i + 1}. {p.TitleOf(e)}" + (e.LengthMs >= 0 ? "  " + MusicPlaylist.FormatTime(e.LengthMs) : "")
                     + (e.Error != null ? "  (missing)" : "")).ToList();
-            int sel = Selected(p);
+            int sel = SelectedRow(p);
             edit = sel >= 0 && sel < p.Entries.Count
                 ? (_sel >= 0 ? "Selected: " : "Track: ") + $"{sel + 1}. {p.TitleOf(p.Entries[sel])}" + (p.Entries[sel].Error != null ? " (missing)" : "")
                 : "";

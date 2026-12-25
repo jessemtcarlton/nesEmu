@@ -22,7 +22,7 @@ public partial class MainActivity
 
     /// <summary>Opens a playlist: its files are the documents of the library folder it is in. The list is read on a worker; the music starts on
     /// the UI thread, with its first playable entry started off the emulation lock.</summary>
-    void OpenPlaylist(Android.Net.Uri uri, string name)
+    void OpenPlaylist(Android.Net.Uri uri)
     {
         var resolver = ContentResolver!;
         var trees = LibraryTrees().ToList();

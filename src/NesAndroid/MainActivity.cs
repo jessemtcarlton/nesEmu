@@ -850,7 +850,7 @@ public partial class MainActivity : Activity
         try
         {
             string name = DisplayName(uri);
-            if (name.EndsWith(".m3u", StringComparison.OrdinalIgnoreCase)) { OpenPlaylist(uri, name); return true; } // its files are its library folder's (MainActivity.Playlists.cs)
+            if (name.EndsWith(".m3u", StringComparison.OrdinalIgnoreCase)) { OpenPlaylist(uri); return true; } // its files are its library folder's (MainActivity.Playlists.cs)
             bool disc = NesCore.Systems.RomFiles.IsCdName(name);
             if (disc) PrepareDiscSource(uri, name); // a Sega CD disc is read in place (MainActivity.SegaCd.cs)
             else _host.DiscSource = null;

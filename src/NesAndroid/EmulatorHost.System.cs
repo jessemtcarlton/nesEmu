@@ -8,6 +8,7 @@ using Java.Nio;
 using MdCore;
 using NesCore;
 using NesCore.Display;
+using NesCore.Music;
 using NesCore.Systems;
 using PceCore;
 using SmsCore;

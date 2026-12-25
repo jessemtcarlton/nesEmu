@@ -65,7 +65,10 @@ shared): no rooted, network or colon names, no `..` or empty parts, the extensio
 and not reached through one (every folder on the way is checked: a junction or a directory symbolic link in the middle is
 refused, which the last-part check alone missed), and the caller's size cap if it has one. `MusicPlaylist.ResolveFile` passes
 the music extensions and `MusicLimits.MaxFileBytes`; the disk lists' `MediaSet.PlaylistFile` calls the same helper with its slot's
-extensions plus `.zip` and no size cap (a CD is read in place). There is one copy of these rules, in `PathRules`: the helper's
+extensions plus `.zip` and no size cap (a CD is read in place). On Android a list finds its names in its library folder (the
+documents, through their ids): `PathRules.IsRelativeName` checks the text first and `MusicPlaylist.Bind` finds each file, so a name
+that breaks the rules or is not there is kept as a missing entry. `MusicPlaylist.Text` writes a list back for the desktop and the
+Android app alike. There is one copy of these rules, in `PathRules`: the helper's
 message says "which is not a {what}", so the caller passes what the file has to be ("NES image", or the slot's extensions). `NesTest musictest`
 mutates each format's synthetic rip and playlists (bounded, with an allocation budget of 8 MB) and checks that a steady
 `Render` call allocates nothing after warm-up; its junction tests make and remove their own links.

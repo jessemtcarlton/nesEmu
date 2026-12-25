@@ -46,7 +46,7 @@ public static class MusicLists
             if (string.IsNullOrEmpty(treeId) || !docId.StartsWith(treeId + "/", StringComparison.Ordinal)) continue;
             string dirId = docId[..docId.LastIndexOf('/')];
             string rel = dirId.Length > treeId.Length ? dirId[(treeId.Length + 1)..] + "/" : "";
-            return new MusicFolder { Tree = tree, DirId = dirId, Root = "/library/" + Cartridge.Crc32Of(global::System.Text.Encoding.UTF8.GetBytes(treeStr)).ToString("x8") + "/" + rel };
+            return new MusicFolder { Tree = tree, DirId = dirId, Root = "/library/" + Cartridge.Crc32Of(global::System.Text.Encoding.UTF8.GetBytes(treeStr)).ToString("x8", global::System.Globalization.CultureInfo.InvariantCulture) + "/" + rel };
         }
         return null;
     }
