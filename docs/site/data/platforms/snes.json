@@ -15,7 +15,8 @@
     { "name": "DSP-2 (Dungeon Master)", "status": "done" },
     { "name": "Cx4 (Mega Man X2, X3)", "status": "done" },
     { "name": "ST010 (F1 ROC II)", "status": "partial", "notes": "command 05 (computer cars) does nothing" },
-    { "name": "Super FX, SA-1, S-DD1, SPC7110, DSP-3, DSP-4, ST011, ST018, OBC1, S-RTC, Super Game Boy", "status": "not supported", "notes": "refused with a message naming the chip" },
+    { "name": "Super FX (GSU-1, GSU-2): Star Fox, Yoshi's Island and the others", "status": "in progress", "notes": "step 1 of 4: the GSU core (instructions, caches, ROM and RAM buffers, clocks) is checked on synthetic programs; not connected to a cartridge yet, so these games are still refused" },
+    { "name": "SA-1, S-DD1, SPC7110, DSP-3, DSP-4, ST011, ST018, OBC1, S-RTC, Super Game Boy", "status": "not supported", "notes": "refused with a message naming the chip" },
     { "name": "Sufami Turbo (slot A and B), Satellaview (memory packs booted directly)", "status": "done", "notes": "clean-room BIOS replacements; Sufami Turbo 12/13 on the built-in BIOS, Satellaview 177/212" },
     { "name": "Debug viewers (sprites, tiles, BG layers, palettes, sound channels, memory regions)", "status": "queued", "notes": "not built yet: the core does not implement the shared viewer interfaces (docs/DEBUG.md); phase 2 of the debug-viewer work" },
     { "name": "Multitap, mouse, Super Scope", "status": "not supported", "notes": "two standard pads" }

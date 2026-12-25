@@ -142,6 +142,92 @@ step (every command's parameter and result counts as described). F1 ROC II: the 
 run with scripted input; the road turns and scales with the car (commands 07 and 08). Races against computer cars were not
 tried; they need the undocumented command 05.
 
+## Super FX, GSU-1 and GSU-2 (`src/SnesCore/SnesSuperFx.cs`, `.Ops.cs`, `.Ports.cs`)
+
+Status: step 1 of 4 (the chip itself). The chip is not yet connected to a cartridge, so the games that need it are still
+refused; the bus sharing (RON / RAN), the pixel instructions (PLOT, RPIX, COLOR, GETC, CMODE), the scheduler against the
+main CPU, the save states and the sweeps are the later steps (see the core's plan in `docs/site/cores/snes.md`).
+
+The GSU is a RISC processor of Argonaut / Nintendo's design that runs the game's own program from the cartridge's ROM or RAM.
+BeamRacer runs that program (low-level emulation: the instruction set, not a routine), so no firmware is needed; the chip
+has no data ROM of its own.
+
+### Documents used
+
+- **fullsnes** (nocash), the plain-text "SNES Cart GSU-n" chapters: the GSU's memory map and its two buses (the "GSU
+  Busses" paragraph), the I/O map (R0-R15 at 3000-301F, SFR 3030, PBR 3034, ROMBR 3036, CFGR 3037, SCBR 3038, CLSR 3039,
+  SCMR 303A, VCR 303B, RAMBR 303C, CBR 303E), the general I/O port notes (the LATCH rule for R0-R15, the GO bit set by the
+  write to 301F), the flag bits of SFR, the ROM and RAM bank registers, the "Uncached ROM/RAM-Read-Timings" paragraph, the
+  opcode tables (MOV, ALU, shifts, byte operations, multiplies, jumps, prefixes, pseudo opcodes, the "Undoc opcodes" note
+  and the book2 errata it lists: BGE / BLT, MOVES operands and LJMP operands are as the errata correct them), the code
+  cache, the pixel cache and the other caches. Read from a plain-text copy of fullsnes on the test machine (a copy the
+  repository does not contain; the version of that copy is not recorded in the file).
+- No other document was read for step 1. No emulator source was read, and no GSU program or game ROM was disassembled or
+  run to find a behaviour.
+
+### How faithful (step 1)
+
+Instruction set: every opcode in the fullsnes tables is decoded with its ALT1 / ALT2 / ALT3 variant (3Dh, 3Eh, 3Fh), and an
+ALT prefix on an opcode without that variant is ignored, with ALT3 falling back to ALT1 and then to the plain opcode, as the
+"Ignored Prefixes" paragraph says. The TO, WITH and FROM prefixes choose Dreg and Sreg (R0 when none), WITH sets the B flag
+so that 1n and Bn become MOVE and MOVES, and every other opcode resets the prefixes, the jumps included. Flags follow the
+column of each table: V, S, CY, Z (the last four letters of the flag string). LSR clears S; LOB and HIB take S from bit 7;
+SEX, SWAP, NOT, ASR, ROL, ROR and DIV2 set S and Z from their result. (The tests check each group; see below.)
+
+Jumps: a branch, JMP, LOOP or a write to R15 by any opcode takes effect after the next opcode byte, which is still read from
+the address after the jump ("Jump Notes", the first case). That byte is one whole opcode; if it has operands they come from
+the jump target (the third case). The tests check a one-byte delay opcode (INC, a NOP) after BRA, BNE, BEQ, LOOP and JMP;
+the multi-byte delay case is implemented as the notes say but is not checked by a test (unverified on hardware).
+Prefixes stay pending across the branches (the "Bxx" row of the prefix table), and are reset by the opcode after them.
+
+Code cache: 512 bytes at CBR, 32 lines of 16 bytes, filled a whole line at a time on a miss while the chip runs there
+(the "Cache Area" and "Code-Cache Loading Notes" paragraphs). CACHE sets CBR to R15 AND FFF0h and empties every line; LJMP
+does the same and changes PBR; the SNES's write of GO = 0 sets CBR to 0 and empties the cache. A SNES write to the last byte
+of a 16-byte line at 3xxFh marks the line as holding code. The 512 bytes are the PBR:0000-01FF region too, which is read as
+the cache RAM whatever the line state (fullsnes: "PBR:0000-01FF Code-Cache"; whether the valid bits apply there is
+unverified). A line fill is charged two clocks; the timing of a fill during execution is not documented (unverified).
+
+ROM and RAM: ROM at 00-3F is LoROM (the 0000-7FFF half mirrors 8000-FFFF, as the GSU memory map says), at 40-5F HiROM,
+and the image wraps when the address is past its end (a mirror, unverified for the chips' real wiring). RAM is bank 70h or 71h
+(RAMBR), 64 KB each, wrapped to the RAM's size. A word at an odd address reads the aligned word with its bytes swapped
+(fullsnes "GSU MOV Opcodes"); the tests check the swap on load and on store, and that the two agree.
+
+ROM buffer: a write to R14 starts a load of [ROMBR:R14] that takes 3 clocks at 10.7 MHz and 5 at 21.4 MHz (CLSR bit 0,
+fullsnes "Uncached ROM/RAM-Read-Timings" and "ROM Read-Data Cache"); a GETx that comes earlier waits for it. The tests check
+the wait's clock count at both speeds (7 and 9 clocks for the same program). The RAM write buffer is not modelled: a store
+costs the first figure of its table (1 or 2 clocks), so the stalls fullsnes describes for a second store or an opcode fetch
+from RAM are missing (unverified). An opcode fetch outside the cache costs two clocks more than the table's figure (the
+"3 cycles per byte" of the fetch note, unverified as a whole).
+
+Multiplies: MULT, UMULT, FMULT and LMULT with their operands as the tables give (low bytes for MULT and UMULT; the 16 x 16
+signed product for FMULT and LMULT, R6 as the multiplier, the high word in Rd and the low word in R4 for LMULT, and LMULT
+with Dreg = R4 leaves the high word there). CFGR bit 5 (MS0) selects the fast clocks, the first figure of each pair in the
+table (an inference: the table gives two figures and the register selects the speed; unverified). The tests check the
+products and the one-clock difference that MS0 makes. Not documented, chosen here (unverified on hardware): FMULT and LMULT set
+CY from bit 15 of the low word, and FMULT with Dreg = R4 leaves R4 unchanged (fullsnes says "reportedly"). MERGE's flags are
+taken as the table gives them, including its Z (set when the masked result is nonzero, the table's own wording).
+
+STOP clears GO, raises the IRQ and leaves R15 at the STOP's address plus 2 (fullsnes, "page 121: R15 after STOP (yes it is)").
+Reading either byte of SFR clears the IRQ (fullsnes says "reset on read" without naming the byte; unverified). The SNES's
+write to SFR changes bits 1-5 only; a write that leaves GO clear also sets CBR to 0 and empties the cache.
+
+Not done in step 1: PLOT, RPIX, COLOR, GETC and CMODE (each counts in `SnesSuperFx.PixelStubs` and does nothing else; no check
+program uses them, so the counter stays at zero in the tests); SCBR, SCMR and BRAMR are not stored; the mirrors of the full I/O map (the
+"Full I/O Map with Mirrors") are not answered; the ROM and RAM buses are not shared with the SNES (RON, RAN and the
+bus waits) and the Super NES does not read the ROM through the GSU; the VCR value is given by the caller (fullsnes lists
+4 for the GSU-2 and does not give the GSU-1's, unverified).
+
+### Checks
+
+`NesTest gsutest` (78 checks, `tools/NesTest/SuperFxTest.cs`): the ALU and flags of each group (ADD and ADC with the carry
+and overflow, SUB, SBC, CMP, AND, BIC, OR, XOR, the immediate forms, INC, DEC, NOT, SWAP, LSR, ROL, ROR, ASR, DIV2, SEX,
+LOB, HIB, MERGE, IBT and the MOVE and MOVES of the WITH prefix, TO and FROM), the ALT prefixes (an ignored prefix runs the plain
+opcode; ALT3 falling back to ALT1), the branches with their delay byte (BRA, BNE, BEQ), LOOP, LINK, JMP and LJMP (with the bank
+change), the code cache (CACHE and CBR, the SNES's reads of the cache, the write of GO = 0, code run from the cache RAM),
+the ROM buffer's wait at 10.7 and 21.4 MHz, RAM words and bytes with odd addresses, RAMBR, LM, SM, LMS and STW, the
+multiplies and the CFGR clock difference, and STOP with the IRQ and its read. Every program is built by the test in its
+own 32 KB image; no commercial ROM byte is used.
+
 ## Refused: DSP-3, DSP-4, ST011, ST018
 
 - **DSP-3** (SD Gundam GX): the public page describes six of its commands, but command 1E (path finding) has no description,
@@ -155,5 +241,5 @@ tried; they need the undocumented command 05.
 
 ## Not replaced yet
 
-- **Super FX, SA-1, S-DD1, SPC7110, OBC-1, S-RTC, Satellaview, Sufami Turbo**: separate processors or mappers, not firmware;
+- **SA-1, S-DD1, SPC7110, OBC-1, S-RTC, Satellaview, Sufami Turbo**: separate processors or mappers, not firmware;
   refused as before.
