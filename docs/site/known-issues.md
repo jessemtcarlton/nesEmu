@@ -104,7 +104,8 @@ Every known gap, per platform, with where it is documented in the code or the cl
 
 ## Game & Watch
 
-- **No artwork maps yet.** Maps are worked out by running each game on the core. Mickey Mouse ~ Egg (SM-5A) never lights a segment for Mickey and its H2 outputs change on every sample while a key is held; Turtle Bridge (SM510) shows the clock but no button starts a game. Until the core plays them as the unit does, every game shows the segment grid. (`docs/cleanroom/GWARTWORK.md`)
+- **No artwork maps yet.** Maps are worked out by running each game on the core. The two core bugs that stopped that work (Mickey Mouse ~ Egg never lighting Mickey, Turtle Bridge never starting a game) are fixed; until maps are added, every game shows the segment grid. (`docs/cleanroom/GWARTWORK.md`)
+- **Button wiring inferred by trying.** No public document says which matrix line each button closes. Game A / Game B are told apart by which game steps faster at the start (Game B taken as the faster one), and which of a movement pair is left and which right is a guess. Whether the score digits count and the misses show has not been checked segment by segment: no segment is named yet (unverified). (`docs/cleanroom/GWCORE.md`)
 
 ## PC Engine / TurboGrafx-16
 

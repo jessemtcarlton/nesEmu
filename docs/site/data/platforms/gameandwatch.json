@@ -17,7 +17,8 @@
   "variants": [
     {
       "name": "Game & Watch (SM510 / SM-5A)",
-      "status": "partial"
+      "status": "partial",
+      "notes": "LB corrected on both chips (the SM510 table's circled plus read as OR; the SM-5A's words 0, 9, 10, 11) and the SM-5A decoder halves from the SM500 book's Fig. 4; button wiring per game inferred by trying"
     },
     {
       "name": "Artwork from .mgw files (reader, .rle decoder, compositor, both apps and libretro)",
@@ -40,15 +41,36 @@
       "result": "12 / 12 run and draw",
       "passed": 12,
       "total": 12,
-      "source": "gwtest run on branch gw-artwork"
+      "source": "gwtest run on branch gw-core-play"
+    },
+    {
+      "suite": "Playing each dump: Time, then Game A starts it (sound, a changing picture); Left and Right each change the picture",
+      "command": "NesTest gwtest --part games --roms <dir>",
+      "result": "12 / 12 start and move",
+      "passed": 12,
+      "total": 12,
+      "source": "gwtest run on branch gw-core-play"
+    },
+    {
+      "suite": "Instruction checks on fake ROMs (both chips, LB words, decoder halves, button tables)",
+      "command": "NesTest gwtest --part cpu",
+      "result": "67 / 67",
+      "passed": 67,
+      "total": 67,
+      "source": "gwtest run on branch gw-core-play"
     }
   ],
   "compat": [],
   "knownIssues": [
     {
       "title": "No artwork maps yet",
-      "detail": "Maps are worked out by running each game on the core. Mickey Mouse ~ Egg (SM-5A) never lights a segment for Mickey and its H2 outputs change on every sample while a key is held; Turtle Bridge (SM510) shows the clock but no button starts a game. Until the core plays them as the unit does, every game shows the segment grid.",
+      "detail": "Maps are worked out by running each game on the core. The two core bugs that stopped that work (Mickey Mouse ~ Egg never lighting Mickey, Turtle Bridge never starting a game) are fixed; until maps are added, every game shows the segment grid.",
       "source": "docs/cleanroom/GWARTWORK.md"
+    },
+    {
+      "title": "Button wiring inferred by trying",
+      "detail": "No public document says which matrix line each button closes. Game A / Game B are told apart by which game steps faster at the start (Game B taken as the faster one), and which of a movement pair is left and which right is a guess. Whether the score digits count and the misses show has not been checked segment by segment: no segment is named yet (unverified).",
+      "source": "docs/cleanroom/GWCORE.md"
     }
   ]
 }
