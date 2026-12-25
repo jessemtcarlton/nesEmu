@@ -235,14 +235,14 @@ public sealed partial class SnesPpu
         int y = v;
         if (mosaicSize > 1) y = v - (v - 1) % mosaicSize;
         bool opt = mode is 2 or 4 or 6 && bg < 2;
-        int baseH = hires ? Hofs[bg] * 2 : Hofs[bg];
+        int baseH = (Hofs[bg] & 0x3FF) * (hires ? 2 : 1);
         int fine = baseH & 7;
         int wordsPerTile = bpp * 4;
         for (int c = 0; ; c++)
         {
             int x0 = c * 8 - fine;
             if (x0 >= width) break;
-            int hs = Hofs[bg], vs = Vofs[bg];
+            int hs = Hofs[bg] & 0x3FF, vs = Vofs[bg];
             if (opt && c > 0) ApplyOffsetPerTile(bg, c, mode, ref hs, ref vs);
             int xs = hires ? hs * 2 : hs;
             int xx = (xs & ~7) + c * 8; // BG-space x of the column's first pixel (OPT keeps the fine scroll)
@@ -295,7 +295,7 @@ public sealed partial class SnesPpu
         int sc = BgSc[2];
         int mapBase = (sc & 0xFC) << 8;
         bool w64 = (sc & 1) != 0;
-        int tx = ((Hofs[2] >> 3) + c - 1) & (w64 ? 63 : 31);
+        int tx = (((Hofs[2] & 0x3FF) >> 3) + c - 1) & (w64 ? 63 : 31);
         int ty = (Vofs[2] >> 3) & 31;
         int addr = mapBase + (ty << 5) + (tx & 31) + (tx >= 32 ? 0x400 : 0);
         ushort bit = (ushort)(bg == 0 ? 0x2000 : 0x4000);
