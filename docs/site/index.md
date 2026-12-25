@@ -26,7 +26,7 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 6 partial, 1 in progress, 2 queued |
 | Core and CPU projects | 19 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 265,901 in 1,409 files |
+| Source lines (non-blank C# and assembly) | 265,939 in 1,409 files |
 | Test commands | 148 `NesTest` commands (`tools/NesTest/Program.cs`) |
 | Games checked by sweeps | 8,363 titles in 27 sets, 7,636 ok (91.3%) |
 
@@ -44,7 +44,7 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 | [Mega Drive / Genesis / 32X / Sega CD](#mega-drive--genesis--32x--sega-cd) | done | Mega Drive / Genesis (No-Intro): 923 of 932 ok, 6 flagged, 2026-12-20<br>32X (No-Intro): 34 of 34 ok, 2026-12-20<br>Sega CD / Mega-CD: 14 of 62 ok, 48 flagged, 2026-12-23<br>Sega CD / Mega-CD (the user's BIOS files: bios_CD_U/E/J.bin): 51 of 62 ok, 11 flagged, 2026-12-23 | md: 14 match, 6 close of 20; 32x: 0 match, 9 close of 20; segacd: 0 match, 0 close of 6 | None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional | 12,280 | 14 | [core](cores/md.md), [compat](compat/md.md) |
 | [Virtual Boy](#virtual-boy) | done | Virtual Boy (branch nintendo-odd, not merged): 22 of 22 ok, 2026-12-20 | 4 match, 16 close of 20 | - | - | 0 | [compat](compat/vb.md) |
 | [Pokémon Mini](#pokémon-mini) | done | not yet swept | 0 match, 9 close of 16 | - | - | 0 | [compat](compat/pokemini.md) |
-| [Game & Watch](#game--watch) | partial | not yet swept | - | - | 2,210 | 5 | [core](cores/gameandwatch.md), [compat](compat/gameandwatch.md) |
+| [Game & Watch](#game--watch) | partial | not yet swept | - | - | 2,214 | 4 | [core](cores/gameandwatch.md), [compat](compat/gameandwatch.md) |
 | [PC Engine / TurboGrafx-16](#pc-engine--turbografx-16) | partial | PC Engine / TurboGrafx-16: 290 of 297 ok, 6 flagged, 2026-12-21<br>SuperGrafx: 5 of 5 ok, 2026-12-21 | pce: 16 match, 1 close of 20; sgx: 3 match, 2 close of 5 | None for HuCards | 2,537 | 4 | [core](cores/pce.md), [compat](compat/pce.md) |
 | [Commodore 64](#commodore-64) | partial | Commodore 64 (cartridges): 204 of 304 ok, 66 flagged, 2026-12-24<br>Commodore 64 (Tapes): 124 of 154 ok, 4 flagged (sample 154 of 1684 (every 11th, firmware zips left out)), 2026-12-21<br>Commodore 64 (PP, Preservation Project .nib disks): 79 of 152 ok, 56 flagged (sample 152 of 1665 (every 11th, firmware zips left out)), 2026-12-21 | 0 match, 5 close of 20 | Built-in, original optional | 10,036 | 15 | [core](cores/c64.md), [compat](compat/c64.md) |
 | [Commodore VIC-20](#commodore-vic-20) | partial | Commodore VIC-20: 209 of 287 ok, 58 flagged, 2026-12-24 | 0 match, 0 close of 20 | Built-in, original optional | 10,036 | 13 | [core](cores/vic20.md), [compat](compat/vic20.md) |
@@ -439,7 +439,7 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/FmTownsCore` | 16 | 3,419 |
 | `src/GbCore` | 38 | 4,980 |
 | `src/GbaCore` | 22 | 4,833 |
-| `src/GwCore` | 12 | 1,294 |
+| `src/GwCore` | 12 | 1,298 |
 | `src/M68kCore` | 7 | 1,679 |
 | `src/MdCore` | 34 | 7,323 |
 | `src/Mos6502Core` | 6 | 763 |
@@ -460,8 +460,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `tools/Feasibility` | 3 | 470 |
 | `tools/FeasibilityAndroid` | 1 | 61 |
 | `tools/FeasibilityKernels` | 30 | 5,005 |
-| `tools/NesTest` | 231 | 70,337 |
-| total | 1,409 | 265,901 |
+| `tools/NesTest` | 231 | 70,371 |
+| total | 1,409 | 265,939 |
 
 ## Compatibility statuses
 
