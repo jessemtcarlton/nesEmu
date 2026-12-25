@@ -25,9 +25,9 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 | | |
 |---|---|
 | Platforms | 8 done, 6 partial, 1 in progress, 2 queued |
-| Core and CPU projects | 18 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 249,446 in 1,337 files |
-| Test commands | 143 `NesTest` commands (`tools/NesTest/Program.cs`) |
+| Core and CPU projects | 19 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
+| Source lines (non-blank C# and assembly) | 256,456 in 1,374 files |
+| Test commands | 144 `NesTest` commands (`tools/NesTest/Program.cs`) |
 | Games checked by sweeps | 8,382 titles in 26 sets, 7,567 ok (90.3%) |
 
 ## Platforms
@@ -37,9 +37,9 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 | Platform | Status | Coverage | vs reference cores | Firmware | Code lines | Known issues | Pages |
 |---|---|---|---|---|---|---|---|
 | [NES / Famicom](#nes--famicom) | done | NES / Famicom (No-Intro, headered): 1262 of 1392 ok, 123 flagged, 2026-12-19 | 20 match, 0 close of 20 | None for cartridges; FDS built-in, original optional | 13,634 | 10 | [core](cores/nes.md), [compat](compat/nes.md) |
-| [Game Boy / Game Boy Color](#game-boy--game-boy-color) | done | Game Boy (No-Intro): 1047 of 1051 ok, 1 flagged, 2026-12-19<br>Game Boy Color (No-Intro): 916 of 928 ok, 4 flagged, 2026-12-19 | gb: 14 match, 5 close of 20; gbc: 0 match, 6 close of 20 | Built-in; original optional | 4,978 | 9 | [core](cores/gb.md), [compat](compat/gb.md) |
+| [Game Boy / Game Boy Color](#game-boy--game-boy-color) | done | Game Boy (No-Intro): 1047 of 1051 ok, 1 flagged, 2026-12-19<br>Game Boy Color (No-Intro): 916 of 928 ok, 4 flagged, 2026-12-19 | gb: 14 match, 5 close of 20; gbc: 0 match, 6 close of 20 | Built-in; original optional | 4,980 | 9 | [core](cores/gb.md), [compat](compat/gb.md) |
 | [Super NES / Super Famicom](#super-nes--super-famicom) | done | Super NES / Super Famicom (No-Intro): 263 of 300 ok, 25 flagged (sample 300 titles spread evenly over the set), 2026-12-19<br>Satellaview (branch nintendo-odd, not merged): 177 of 212 ok, 5 flagged, 2026-12-20 | 7 match, 10 close of 20 | Built-in; none needed | 5,907 | 13 | [core](cores/snes.md), [compat](compat/snes.md) |
-| [Game Boy Advance](#game-boy-advance) | done | not yet swept | 0 match, 17 close of 20 | Built-in; original optional | 4,814 | 12 | [core](cores/gba.md), [compat](compat/gba.md) |
+| [Game Boy Advance](#game-boy-advance) | done | not yet swept | 0 match, 17 close of 20 | Built-in; original optional | 4,823 | 12 | [core](cores/gba.md), [compat](compat/gba.md) |
 | [SG-1000 / Master System / Game Gear](#sg-1000--master-system--game-gear) | done | SG-1000 (No-Intro): 73 of 73 ok, 2026-12-20<br>Master System / Mark III (No-Intro): 347 of 348 ok, 2026-12-20<br>Game Gear (No-Intro): 353 of 354 ok, 2026-12-20 | sg1000: 3 match, 17 close of 20; sms: 18 match, 2 close of 20; gg: 20 match, 0 close of 20 | None needed | 3,105 | 10 | [core](cores/sega8.md), [compat](compat/sega8.md) |
 | [Mega Drive / Genesis / 32X / Sega CD](#mega-drive--genesis--32x--sega-cd) | done | Mega Drive / Genesis (No-Intro): 923 of 932 ok, 6 flagged, 2026-12-20<br>32X (No-Intro): 34 of 34 ok, 2026-12-20<br>Sega CD / Mega-CD: 14 of 62 ok, 48 flagged, 2026-12-23<br>Sega CD / Mega-CD (the user's BIOS files: bios_CD_U/E/J.bin): 51 of 62 ok, 11 flagged, 2026-12-23 | md: 9 match, 10 close of 20; 32x: 0 match, 7 close of 20; segacd: 0 match, 0 close of 6 | None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional | 12,273 | 14 | [core](cores/md.md), [compat](compat/md.md) |
 | [Virtual Boy](#virtual-boy) | done | Virtual Boy (branch nintendo-odd, not merged): 22 of 22 ok, 2026-12-20 | 4 match, 16 close of 20 | - | - | 0 | [compat](compat/vb.md) |
@@ -420,21 +420,22 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 |---|---|---|
 | `src/AtariCore` | 52 | 8,393 |
 | `src/BeamRacer.Avalonia` | 20 | 1,716 |
-| `src/BeamRacer.Host` | 59 | 7,057 |
+| `src/BeamRacer.Host` | 60 | 7,124 |
 | `src/BeamRacer.Libretro` | 23 | 1,454 |
 | `src/BeamRacer.Sdk` | 42 | 788 |
 | `src/CommodoreCore` | 45 | 8,996 |
 | `src/FmTownsCore` | 16 | 3,419 |
-| `src/GbCore` | 38 | 4,978 |
-| `src/GbaCore` | 22 | 4,814 |
+| `src/GbCore` | 38 | 4,980 |
+| `src/GbaCore` | 22 | 4,823 |
 | `src/GwCore` | 12 | 1,224 |
 | `src/M68kCore` | 7 | 1,679 |
 | `src/MdCore` | 34 | 7,316 |
 | `src/Mos6502Core` | 6 | 763 |
 | `src/MsxCore` | 31 | 5,657 |
-| `src/NesAndroid` | 114 | 20,532 |
-| `src/NesCore` | 319 | 54,527 |
-| `src/NesEmu` | 129 | 25,420 |
+| `src/MusicCore` | 10 | 2,170 |
+| `src/NesAndroid` | 116 | 20,769 |
+| `src/NesCore` | 327 | 56,129 |
+| `src/NesEmu` | 131 | 26,018 |
 | `src/PceCore` | 17 | 2,537 |
 | `src/PmCore` | 23 | 2,501 |
 | `src/Sh2Core` | 5 | 1,251 |
@@ -447,8 +448,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `tools/Feasibility` | 3 | 470 |
 | `tools/FeasibilityAndroid` | 1 | 61 |
 | `tools/FeasibilityKernels` | 30 | 5,005 |
-| `tools/NesTest` | 209 | 63,192 |
-| total | 1,337 | 249,446 |
+| `tools/NesTest` | 223 | 65,517 |
+| total | 1,374 | 256,456 |
 
 ## Compatibility statuses
 
