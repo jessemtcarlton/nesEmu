@@ -15,6 +15,13 @@ static partial class SnesMsuTest
 {
     static int _failed, _passed;
 
+    /// <summary>Runs one group of checks; an exception in it is a failed check (the others still run).</summary>
+    static void Guard(string group, Action checks)
+    {
+        try { checks(); }
+        catch (Exception e) { Check(false, $"{group}: an exception: {e.GetType().Name}: {e.Message}"); }
+    }
+
     static void Check(bool ok, string what)
     {
         Console.WriteLine($"{(ok ? "ok  " : "FAIL")} {what}");
@@ -29,24 +36,23 @@ static partial class SnesMsuTest
         try
         {
             var media = WriteFiles(dir);
-            Identity(media);
-            DataPort(media);
-            TrackPlayback(media);
-            MissingTrack(media);
-            Volume(media);
-            SoftLimit(media);
-            Resampling(media);
-            ZipFiles(dir);
-            Console_(media);
-            Library(dir, media);
-            Protocol(media);
-            LoopGuard(dir);
-            ZipPairs(dir);
-            BigDeflatedTrack(dir);
-            DeflateCap(dir);
-            DamagedTrack(dir);
-            HostChecks(dir);
-        }
+            Guard("Identity", () => Identity(media));
+            Guard("DataPort", () => DataPort(media));
+            Guard("TrackPlayback", () => TrackPlayback(media));
+            Guard("MissingTrack", () => MissingTrack(media));
+            Guard("Volume", () => Volume(media));
+            Guard("SoftLimit", () => SoftLimit(media));
+            Guard("Resampling", () => Resampling(media));
+            Guard("ZipFiles", () => ZipFiles(dir));
+            Guard("Console_", () => Console_(media));
+            Guard("Library", () => Library(dir, media));
+            Guard("Protocol", () => Protocol(media));
+            Guard("LoopGuard", () => LoopGuard(dir));
+            Guard("ZipPairs", () => ZipPairs(dir));
+            Guard("BigDeflatedTrack", () => BigDeflatedTrack(dir));
+            Guard("DeflateCap", () => DeflateCap(dir));
+            Guard("DamagedTrack", () => DamagedTrack(dir));
+            Guard("HostChecks", () => HostChecks(dir));
         finally
         {
             try { Directory.Delete(dir, recursive: true); } catch (IOException) { } // best effort: the temp folder of this run
