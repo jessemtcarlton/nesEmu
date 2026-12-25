@@ -30,18 +30,18 @@
     {
       "suite": "Artwork: bzip2, .rle, .mgw (and hostile ones), size caps, maps, the built-in maps against the core's segment table and their dumps' CRCs, compositing, the core's redraw skip, fallback, on synthetic data",
       "command": "NesTest gwarttest",
-      "result": "122 / 122",
-      "passed": 122,
-      "total": 122,
-      "source": "gwarttest run on branch gw-maps"
+      "result": "130 / 130",
+      "passed": 130,
+      "total": 130,
+      "source": "gwarttest run on branch gw-maps-2"
     },
     {
       "suite": "Built-in maps on the user's packages and dumps: each builds, and every output the lamp test and a scripted game light is mapped",
       "command": "NesTest gwarttest --mgw <dir>",
-      "result": "2 / 2 maps (Mickey Mouse ~ Egg 72 / 72 lit outputs, Parachute 71 / 71)",
-      "passed": 2,
-      "total": 2,
-      "source": "gwarttest --mgw run on branch gw-maps"
+      "result": "3 / 3 maps (Mickey Mouse ~ Egg 72 / 72 lit outputs, Parachute 71 / 71, Turtle Bridge 119 / 119)",
+      "passed": 3,
+      "total": 3,
+      "source": "gwarttest --mgw run on branch gw-maps-2"
     },
     {
       "suite": "Program ROM sweep (No-Intro Game & Watch set, 12 dumps)",
@@ -49,23 +49,23 @@
       "result": "12 / 12 run and draw",
       "passed": 12,
       "total": 12,
-      "source": "gwtest run on branch gw-maps"
+      "source": "gwtest run on branch gw-maps-2"
     },
     {
-      "suite": "Playing each dump: Time, then Game A starts it (sound, a changing picture); Left and Right each change the picture",
+      "suite": "Playing each dump: Time, then Game A starts it (sound, a changing picture); Left and Right each change the picture; Parachute's boat and Turtle Bridge's hero walked both ways",
       "command": "NesTest gwtest --part games --roms <dir>",
-      "result": "12 / 12 start and move",
-      "passed": 12,
-      "total": 12,
-      "source": "gwtest run on branch gw-maps"
+      "result": "12 / 12 start and move, 2 / 2 walks",
+      "passed": 14,
+      "total": 14,
+      "source": "gwtest run on branch gw-maps-2"
     },
     {
       "suite": "Instruction checks on fake ROMs (both chips, LB words, decoder halves, button tables)",
       "command": "NesTest gwtest --part cpu",
-      "result": "69 / 69",
-      "passed": 69,
-      "total": 69,
-      "source": "gwtest run on branch gw-maps"
+      "result": "70 / 70",
+      "passed": 70,
+      "total": 70,
+      "source": "gwtest run on branch gw-maps-2"
     }
   ],
   "compat": [],
