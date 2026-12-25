@@ -3,6 +3,8 @@ using System.IO.Compression;
 using GwCore;
 
 // gwtest [--part cpu|games|state] [--roms dir] [--shots dir] [--frames n]
+//   With --roms given, the games part also plays each game: Time, then Game A must start it (sound, a changing picture), and
+//   Left and Right must each change the picture against a run without them (the player figure moving).
 //   The Game & Watch core: instruction checks on tiny fake ROMs (expectations from Sharp's SM510 and SM500 / SM-5A data book
 //   tables), a sweep of the set (read in place from the zips; per game: segments ever lit, picture changes, sound, a PNG of the
 //   last frame), determinism, save state and raw state round trips and a rewind-style replay.
@@ -13,13 +15,14 @@ static class GwTest
     public static int Run(string[] a)
     {
         string? part = null, roms = null, shots = null;
+        bool romsGiven = false;
         int frames = 3000;
         for (int i = 1; i < a.Length; i++)
         {
             switch (a[i])
             {
                 case "--part": part = a[++i]; break;
-                case "--roms": roms = a[++i]; break;
+                case "--roms": roms = a[++i]; romsGiven = true; break;
                 case "--shots": shots = a[++i]; break;
                 case "--frames": frames = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); break;
             }
@@ -29,6 +32,7 @@ static class GwTest
         if (part is null or "cpu") fails += CpuChecks();
         if (part is null or "state") fails += StateChecks(roms);
         if (part is null or "games") fails += Sweep(roms, shots, frames);
+        if ((part is null or "games") && romsGiven) fails += PlayChecks(roms);
         Console.WriteLine(fails == 0 ? "gwtest: all passed" : $"gwtest: {fails} failure(s)");
         return fails == 0 ? 0 : 1;
     }
@@ -156,14 +160,16 @@ static class GwTest
             Steps(gw, 3);
             Check("EXCD 1 at BL 0: stores, BL = F, BM 2 -> 3, skips", gw.Cpu.Ram[0x20] == 7 && gw.Cpu.Bl == 15 && gw.Cpu.Bm == 3 && gw.Cpu.Skip);
         }
-        {   // LB: BL3, BL2 = I3 xor I2
-            var gw = Boot(new Asm(4096).At(Acl510).B(0x4E, 0x49, 0x40));
+        {   // LB: BL3, BL2 = I3 or I2 (the data book's circled plus read as OR, GWCORE.md)
+            var gw = Boot(new Asm(4096).At(Acl510).B(0x4E, 0x49, 0x40, 0x46));
             Steps(gw, 1);
-            Check("LB 4Eh: BL = 3, BM = 2", gw.Cpu.Bl == 3 && gw.Cpu.Bm == 2);
+            Check("LB 4Eh: BL = 0Fh, BM = 2", gw.Cpu.Bl == 0xF && gw.Cpu.Bm == 2);
             Steps(gw, 1);
             Check("LB 49h: BL = 0Eh, BM = 1", gw.Cpu.Bl == 0xE && gw.Cpu.Bm == 1);
             Steps(gw, 1);
             Check("LB 40h: BL = 0, BM = 0", gw.Cpu.Bl == 0 && gw.Cpu.Bm == 0);
+            Steps(gw, 1);
+            Check("LB 46h: BL = 0Dh, BM = 2", gw.Cpu.Bl == 0xD && gw.Cpu.Bm == 2);
         }
         {   // SBM for one step only
             var gw = Boot(new Asm(4096).At(Acl510).B(0x5F, 0x03, 0x26, 0x02, 0x10, 0x27, 0x10));
@@ -291,11 +297,27 @@ static class GwTest
             Check("RTN returns after the TRS", gw.Cpu.Acc == 4 && gw.Cpu.Pm == 3 && !gw.Cpu.InSubroutine);
         }
         {   // LBL with 3 BM bits, INCB skipping at 7, LB
-            var gw = Boot(new Asm(Gw.Sm5aRomSize).At(Acl5a).B(0x5F, 0x47, 0x64, 0x67, 0x4B));
+            var gw = Boot(new Asm(Gw.Sm5aRomSize).At(Acl5a).B(0x5F, 0x47, 0x64, 0x67, 0x4B, 0x40, 0x4D, 0x46));
             Steps(gw, 2);
             Check("LBL 47h: file 4; INCB at 7 skips", gw.Cpu.Bm == 4 && gw.Cpu.Bl == 8 && gw.Cpu.Skip);
             Steps(gw, 2);
-            Check("LB 4Bh: BL = 2, BM = 3", gw.Cpu.Bl == 2 && gw.Cpu.Bm == 3 && !gw.Cpu.Carry);
+            // LB reaches words 0, 9, 10, 11 (BL3 = I3 or I2): the words the games' display loops start from (GWCORE.md)
+            Check("LB 4Bh: BL = 0Ah, BM = 3", gw.Cpu.Bl == 0xA && gw.Cpu.Bm == 3 && !gw.Cpu.Carry);
+            Steps(gw, 1);
+            Check("LB 40h: BL = 0, BM = 0", gw.Cpu.Bl == 0 && gw.Cpu.Bm == 0);
+            Steps(gw, 1);
+            Check("LB 4Dh: BL = 0Bh, BM = 1", gw.Cpu.Bl == 0xB && gw.Cpu.Bm == 1);
+            Steps(gw, 1);
+            Check("LB 46h: BL = 9, BM = 2", gw.Cpu.Bl == 9 && gw.Cpu.Bm == 2);
+        }
+        {   // DTW: the segment decoder's halves as the SM500 book's Fig. 4 wires them (CN = 1: b, a, g, c; CN = 0: m', f, e, d)
+            var gw = Boot(new Asm(Gw.Sm5aRomSize).At(Acl5a).B(0x22, 0x60, 0x5D, 0x60, 0x69, 0x5D));
+            Steps(gw, 3);
+            Check("DTW of 2 with CN = 1: b, a, g on lines 1-3, c off",
+                gw.Cpu.Wb[0] == 0x100 && gw.Cpu.Wb[1] == 0x100 && gw.Cpu.Wb[2] == 0x100 && gw.Cpu.Wb[3] == 0);
+            Steps(gw, 3);
+            Check("DTW of 2 with CN = 0 and m' set: m', e, d on lines 1, 3, 4, f off",
+                gw.Cpu.Wb[0] == 0x180 && gw.Cpu.Wb[1] == 0x080 && gw.Cpu.Wb[2] == 0x180 && gw.Cpu.Wb[3] == 0x100);
         }
         {   // WS / WR shift W', TW copies to W
             var gw = Boot(new Asm(Gw.Sm5aRomSize).At(Acl5a).B(0x25, 0x63, 0x22, 0x62, 0x5C));
@@ -313,6 +335,32 @@ static class GwTest
             Check("DTA reads the divider's last four stages", gw.Cpu.Acc == ((gw.Cpu.Divider >> 11) & 15));
             Steps(gw, 1);
             Check("GEND stops the clock", gw.Cpu.Halted);
+        }
+
+        // ---- the button wiring (GwKeyMap: inferred by trying each line on the games, GWCORE.md); CRCs of the dumps
+        {
+            static int Line(GwChip chip, uint crc, uint button) => GwKeyMap.For(chip, crc)[System.Numerics.BitOperations.TrailingZeroCount(button)];
+            const uint TurtleBridge = 0x284E7224, OilPanic = 0x31C288C9, RainShower = 0x51A2C5C4, DonkeyKong = 0x5180CBF8;
+            const uint Mickey = 0xCB820C32, Chef = 0x2806AB39, Octopus = 0xBD27781D, Parachute = 0x392B545E;
+            Check("SM510: Time, Game B, Game A on S2 K1-K3",
+                Line(GwChip.Sm510, TurtleBridge, GwInputLayout.Time) == 0x04 && Line(GwChip.Sm510, TurtleBridge, GwInputLayout.GameB) == 0x05
+                && Line(GwChip.Sm510, TurtleBridge, GwInputLayout.GameA) == 0x06);
+            Check("SM510: Left, Right on S1 K1, K2", Line(GwChip.Sm510, TurtleBridge, GwInputLayout.Left) == 0x00 && Line(GwChip.Sm510, TurtleBridge, GwInputLayout.Right) == 0x01);
+            Check("Oil Panic moves on S1 K1 / K4", Line(GwChip.Sm510, OilPanic, GwInputLayout.Left) == 0x00 && Line(GwChip.Sm510, OilPanic, GwInputLayout.Right) == 0x03);
+            Check("Rain Shower moves on S1 K3 / K4", Line(GwChip.Sm510, RainShower, GwInputLayout.Left) == 0x02 && Line(GwChip.Sm510, RainShower, GwInputLayout.Right) == 0x03);
+            Check("Donkey Kong: Game A on S3 K3, movement on S2",
+                Line(GwChip.Sm510, DonkeyKong, GwInputLayout.GameA) == 0x0A && Line(GwChip.Sm510, DonkeyKong, GwInputLayout.Left) == 0x04);
+            Check("SM-5A: Time, Game B, Game A on R4 K1-K3, Left / Right on R3 K1 / K4",
+                Line(GwChip.Sm5a, Mickey, GwInputLayout.Time) == 0x04 && Line(GwChip.Sm5a, Mickey, GwInputLayout.GameB) == 0x05
+                && Line(GwChip.Sm5a, Mickey, GwInputLayout.GameA) == 0x06 && Line(GwChip.Sm5a, Mickey, GwInputLayout.Left) == 0x00
+                && Line(GwChip.Sm5a, Mickey, GwInputLayout.Right) == 0x03);
+            Check("Chef moves on R3 K3 / K4", Line(GwChip.Sm5a, Chef, GwInputLayout.Left) == 0x02 && Line(GwChip.Sm5a, Chef, GwInputLayout.Right) == 0x03);
+            Check("Octopus, Parachute move on beta / R3 K4",
+                Line(GwChip.Sm5a, Octopus, GwInputLayout.Left) == GwKeyMap.LineBeta && Line(GwChip.Sm5a, Parachute, GwInputLayout.Left) == GwKeyMap.LineBeta
+                && Line(GwChip.Sm5a, Octopus, GwInputLayout.Right) == 0x03);
+            var gw = Boot(new Asm(4096).At(Acl510).B(0x00));
+            GwKeyMap.Apply(gw.Cpu, GwKeyMap.For(GwChip.Sm510, TurtleBridge), GwInputLayout.GameA | GwInputLayout.Left);
+            Check("Apply: Game A and Left close S2 K3 and S1 K1", gw.Cpu.KeyMatrix == ((1u << 6) | 1u) && !gw.Cpu.KeyBa);
         }
         Console.WriteLine(fails == 0 ? $"cpu: {checks} checks ok" : $"cpu: {fails} of {checks} failed");
         return fails;
@@ -461,6 +509,90 @@ static class GwTest
         {
             return new(name, gw.Chip.ToString(), "exception", 0, pictures.Count, sound, sw.ElapsedMilliseconds, ex.GetType().Name + ": " + ex.Message);
         }
+    }
+
+    // ---------------------------------------------------------------- playing the games (opt-in, --roms)
+
+    const int PressTime = 100, PressGame = 300, StartLook = 490;
+    // a game takes moves only in some phases (a figure mid-jump, a maze wall in the way): each move is tried at these frames
+    static readonly int[] MoveAt = [400, 480, 560];
+
+    /// <summary>Plays <paramref name="rom"/> with Time at frame 100, Game A at 300 and the given presses (12 frames each); returns
+    /// the segments lit for at least half of frames <paramref name="look"/> to look + 15, and the game's start: sound and picture
+    /// changes in frames 300-490.</summary>
+    static (HashSet<int> Lit, bool Sound, int Changes) Play(byte[] rom, int look, params (uint Button, int At)[] presses)
+    {
+        int lookEnd = look + 15;
+        var gw = new Gw { SampleRate = 48000 };
+        gw.Load(rom);
+        var audio = new float[8192];
+        var count = new int[132];
+        bool sound = false;
+        int changes = 0;
+        uint lastPicture = 0;
+        for (int f = 0; f <= Math.Max(lookEnd, StartLook); f++)
+        {
+            uint b = 0;
+            if (f is >= PressTime and < PressTime + 20) b |= GwInputLayout.Time;
+            if (f is >= PressGame and < PressGame + 20) b |= GwInputLayout.GameA;
+            foreach (var (button, at) in presses) if (f >= at && f < at + 12) b |= button;
+            gw.Buttons = b;
+            gw.RunFrame();
+            int n = gw.ReadSamples(audio);
+            if (f >= PressGame && f < StartLook) for (int i = 0; i < n && !sound; i++) if (Math.Abs(audio[i]) > 0.01f) sound = true;
+            var lv = gw.SegmentLevels;
+            uint h = 2166136261;
+            for (int i = 0; i < lv.Length; i++)
+            {
+                bool on = lv[i] * 2 >= Gw.LcdSamplesPerFrame;
+                if (on && f >= look && f <= lookEnd) count[i]++;
+                h = (h ^ (on ? 1u : 0u) ^ (uint)i) * 16777619;
+            }
+            if (f > PressGame && f < StartLook && h != lastPicture) changes++;
+            lastPicture = h;
+        }
+        var lit = new HashSet<int>();
+        for (int i = 0; i < count.Length; i++) if (count[i] * 2 >= lookEnd - look + 1) lit.Add(i);
+        return (lit, sound, changes);
+    }
+
+    static int PlayChecks(string dir)
+    {
+        if (!Directory.Exists(dir)) { Console.WriteLine($"play: {dir} not found, skipped"); return 0; }
+        int bad = 0;
+        foreach (string path in Directory.EnumerateFiles(dir, "*.zip").OrderBy(p => p, StringComparer.Ordinal))
+        {
+            using var slot = Limits.Slot();
+            string name = Path.GetFileNameWithoutExtension(path);
+            byte[] rom;
+            try { rom = ReadRom(path); }
+            catch (InvalidDataException) { continue; }
+            var none = Play(rom, StartLook);
+            var left = Play(rom, MoveAt[0] + 90, (GwInputLayout.Left, MoveAt[0]));
+            var right = Play(rom, MoveAt[0] + 90, (GwInputLayout.Right, MoveAt[0]));
+            // the button against no press, or (a figure at one end does not move that way) after the other button
+            bool Moves(uint button, uint other)
+            {
+                foreach (int at in MoveAt)
+                {
+                    if (!Play(rom, at + 90, (button, at)).Lit.SetEquals(Play(rom, at + 90).Lit)) return true;
+                    if (!Play(rom, at + 90, (other, at), (button, at + 45)).Lit.SetEquals(Play(rom, at + 90, (other, at)).Lit)) return true;
+                }
+                return false;
+            }
+            bool leftMoves = Moves(GwInputLayout.Left, GwInputLayout.Right), rightMoves = Moves(GwInputLayout.Right, GwInputLayout.Left);
+            var still = Play(rom, MoveAt[0] + 90);
+            left = (left.Lit.Except(still.Lit).ToHashSet(), left.Sound, left.Changes);
+            right = (right.Lit.Except(still.Lit).ToHashSet(), right.Sound, right.Changes);
+            bool started = none.Sound && none.Changes >= 5;
+            bool ok = started && leftMoves && rightMoves;
+            if (!ok) bad++;
+            Console.WriteLine($"  {name,-30} {(ok ? "ok" : "FAIL")}: Game A {(started ? "starts" : "does not start")} ({none.Changes} picture changes, sound {(none.Sound ? "yes" : "no")}), "
+                + $"{none.Lit.Count} lit; Left {(leftMoves ? "moves" : "does nothing")} ({left.Lit.Count} new at frame {MoveAt[0] + 90}), "
+                + $"Right {(rightMoves ? "moves" : "does nothing")} ({right.Lit.Count} new)");
+        }
+        Console.WriteLine(bad == 0 ? "play: all games start and move" : $"play: {bad} game(s) failed");
+        return bad;
     }
 
     static uint[] Scale2(uint[] src)

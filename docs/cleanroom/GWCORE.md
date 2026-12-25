@@ -51,27 +51,61 @@ game program, like reading a cartridge's own code) and are this project's conclu
   bit 1 into bit 5) puts every page's filler bytes in one run and makes the two-byte instructions' operands sensible, by a
   wide margin over all others, on both chips.
 - **ATPL** keeps PL5, PL4 of the ATPL's own address (the "LAX v; RTN" value tables only line up that way).
-- **The SM510's LB** follows the table literally (BL3 = BL2 = I3 XOR I2, BM2 unchanged); TF1 / TF4 test the divider's last
-  and fourth-from-last stages (the SM500 book's f1..f4 numbering, where DTA puts f1..f4 into Acc3..Acc0).
+- **The SM510's LB**: the table prints BL3, BL2 <- x(I3) (+) x(I2) with a circled plus. Read as XOR (the core's first
+  reading), LB 4Ch-4Fh load word 3; read as OR, word F (BM1, BM0 <- I1, I0 and BM2 unchanged either way). The core uses OR,
+  so LB reaches words 0, D, E, F. Evidence, from the games' code:
+  - Turtle Bridge's ACL routine clears file 7 with LBL 7F and a "LAX 0, EXCD, T back" loop that runs down to word 0, then
+    clears the other files with the same loop started by LB 4Eh (and EXC's BM changes). With XOR it clears words 0-3 of
+    each file only, display file 6 included, while file 7 is cleared whole; with OR every file is cleared whole.
+  - With XOR, Turtle Bridge, Oil Panic and Rain Shower never start a game: Game A and Game B do nothing (no sound, the
+    lit set stays among the same segments). Turtle Bridge's game code is gated on a word (file 1, word C) that only the
+    unreached code writes. With OR, all three start from Game A / Game B with sound, their figures move, and the five
+    other SM510 games (whose loops start at words 0, D or E, where both readings agree) still play.
+  - The SM-5A's LB (below) needs the same OR to reach its display words.
+  The circled plus is therefore taken as inclusive OR here (a correction proposal is in `docs/site/errata.md`).
+  TF1 / TF4 test the divider's last and fourth-from-last stages (the SM500 book's f1..f4 numbering, where DTA puts f1..f4
+  into Acc3..Acc0).
 - **The SM510's buzzer**: the games toggle R1 and R2 themselves, a few cycles apart, at audio rate; the core outputs their sum
   (Fig. 6: both outputs = full volume) rather than a 4 kHz carrier.
 - **The SM-5A** (no instruction table published): the SM500's table is used, with the subroutine call (TRS without SSR)
   landing in field 1, page 0 (the games' RAM-clear routine is only there), 02h as SBM (it always comes right before a memory
   instruction, and the RAM has a fifth file), 6Bh as ROT, INCB / EXCI skipping at BL = 7 tested before the step (as DECB
   must, for the RAM clear to reach word 0), LBL loading three BM bits (operands 40h-4Ch address the fifth file), keys
-  strobed by R3 / R4 being 0 (every KTA runs with R = 1011b or 0111b). The segment decoder's split of a digit over the two
-  commons could not be read from the book's figure; the split used (CN picks b, a, f, g or c, d, e, m') is this core's own.
-- **Button wiring**: which matrix position each button of a unit closes is not public. Each position was pressed on the
-  running game: the one that starts a game with sound is called Game A / Game B, the one that shows the clock Time
-  (`GwKeyMap`). Direction names of the movement keys are a guess.
+  strobed by R3 / R4 being 0 (every KTA runs with R = 1011b or 0111b).
+- **The SM-5A's LB**: the SM500 table gives only BL <- x(I3, I2), which for the SM-5A's 13-word files (words 0-12) would
+  load words 0-3. The core loads BL3 = I3 OR I2, BL2 = 0, BL1, BL0 = I3, I2: words 0, 9, 10, 11 (the SM510's OR rule cut to
+  13 words). Evidence:
+  - In all four SM-5A programs, LBL operands address every word of files 0-3 except 0, 9, 10 and 11: those are the words
+    left to LB.
+  - The display routines of Mickey Mouse ~ Egg (LB 45h) and Chef (LB 49h) step BL and shift one column into W' per step.
+    Starting from word 9 or 10 they shift exactly W's 9 columns; starting from word 1 or 2 they shift 11-17 columns into a
+    9-bit register, so the first columns (Mickey's figure among them) are pushed out before TW:
+    the reported symptom (Mickey never lit, every H2 output changing while a direction is held).
+  - With the old reading no key gave sound in Mickey; with this one the games start, and Parachute no longer needs a key
+    "held" through ACL (below).
+- **The SM-5A segment decoder's split**: the SM500 book's Fig. 4 shows one digit over output lines O1-O4 of a column and
+  both commons: line 1 is b on H1 and the point on H2, line 2 a / f, line 3 g / e, line 4 c / d. The games' display routine
+  runs COMCN, fills W' and copies it to W (shown on H1), then COMCN again and fills W' (H2), so CN = 1 gives the H1 half
+  (b, a, g, c on lines 1-4) and CN = 0 the H2 half (m', f, e, d). (The core's first split, CN = 0: b, a, f, g, was its own
+  guess.)
+- **Button wiring** (`GwKeyMap`, all inferred by trying): which matrix position each button of a unit closes is not public
+  (the SM-5A sheet's LCD game example puts Left on R3 / K1, Right on R3 / K4, the clock and game keys on R4). Each position
+  was pressed on the running game program, after the LB corrections above:
+  - the line that switches to the clock is Time (SM510 S2 K1, Donkey Kong and Green House S3 K1, SM-5A R4 K1);
+  - two lines start a game with sound (K2, K3 of that strobe). The K2 game steps faster at the start (Mickey Mouse ~ Egg
+    every 23 frames against 30, Octopus 12 against 14, Green House 47 against 99), so K2 is taken as Game B and K3 as
+    Game A (Game B being the faster game; unverified against a unit). K4 shows a still clock-like picture and is taken as
+    Alarm;
+  - movement: the lines whose presses move a figure that stays moved. SM510: S1 K1 / K2 (Lifeboat, Squish, Tropical Fish,
+    Turtle Bridge), S1 K1 / K4 (Oil Panic), S1 K3 / K4 (Rain Shower), S2 (Donkey Kong, Green House; Donkey Kong's S1 K4
+    also changes the picture and is taken as its jump). SM-5A: R3 K1 / K4 (Mickey Mouse ~ Egg, whose four positions answer
+    K1-K4), R3 K3 / K4 (Chef), beta and R3 K4 (Octopus, Parachute). Which of a pair is left and which is right is a guess.
 - **SM510 BP after ACL**: the book gives the display condition (BP = 1 and BC = 0) but not BP's value after ACL. Donkey
   Kong, Lifeboat and Tropical Fish never run ATBP, and the other SM510 games only ever write 1, so the core leaves BP = 1
   after ACL.
-- **Parachute after ACL**: its program reads K once right after ACL (R = 1011b). If every line reads 0, it stays in a
-  loop that lights every segment and never reads the keys again. If any line reads 1, it goes on to the clock and the
-  games, and they answer the keys. The other units' programs have no such read. Why the real unit's lines read 1 at that
-  moment is not documented. A key held through ACL has the same effect, so `GwKeyMap.AclKeys` sets K1 for that one read
-  (`GwCpu.AclKeys`, which KTA clears).
+- **Parachute after ACL**: with the SM-5A's old LB reading, Parachute stayed in its all-segments loop unless K read 1 at
+  its first key read, and the core set K1 for that read. With the LB correction it goes on to the clock and the games with
+  no key, so the workaround is gone (`GwCpu.AclKeys` stays, always 0, so saved states keep their layout).
 
 ## The picture
 
@@ -92,5 +126,5 @@ the format, the maps and why none ships yet are in [GWARTWORK.md](GWARTWORK.md).
 | `GwCpu.Sm5a.cs` | 1990 data book SM500 table, 1986 data book SM-5A sheet, the inferences above |
 | `Gw.Display.cs` | this project's own generic grid |
 | `GwBuzzer.cs`, `Gw.cs` | SM510 buzzer text and Fig. 6; this project's `IConsoleCore` (docs/ARCHITECTURE.md) |
-| `GwKeyMap.cs` | the key-press observations above |
+| `GwKeyMap.cs` | the key-press observations above (inferred by trying) |
 | `Gw.Core.cs` | this project's `IConsoleCore` (docs/ARCHITECTURE.md), as VbCore |

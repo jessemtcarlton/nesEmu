@@ -11,7 +11,7 @@ books) and [`docs/cleanroom/GWARTWORK.md`](../../cleanroom/GWARTWORK.md) (the ar
 | CPU | `GwCpu` (`GwCpu.Sm510.cs`, `GwCpu.Sm5a.cs`) | SM510 (4,096-byte dumps) or SM-5A (1,856-byte dumps), chosen by the ROM's size; 61 us instruction cycle from the 32.768 kHz crystal |
 | LCD | `Gw.Display.cs` | the segment outputs sampled 8 times a frame; a segment's darkness is the share of the frame it was driven (SM510: 132 outputs, SM-5A: 72) |
 | Picture | `Gw.Display.cs`, `NesCore.GameAndWatch.GwArtwork` | the unit's artwork when BeamRacer has a map for the game and finds its .mgw file; else a generic grid of every segment output (288 x 152) |
-| Keys | `GwKeyMap` | which matrix line each button closes, found by pressing each on the running game |
+| Keys | `GwKeyMap` | which matrix line each button closes, per game, found by pressing each on the running game (inferred by trying; which of a movement pair is left is a guess) |
 | Sound | `GwBuzzer` | R1 / R2 (SM510) or R1 (SM-5A) levels into a 1-bit buzzer stream |
 | Frame | `Gw.cs` | 64 frames a second (the SM510 book's LCD frame frequency) |
 
@@ -38,12 +38,17 @@ segment output) pair, a different shape per common, dark grey on a light grey-gr
 ### Mapped games
 
 None yet. The maps are worked out black-box by running each game's program on this core and watching which segment outputs
-follow the player, the falling objects, the misses and the score, and that needs the core to play the game as the unit does.
-In this sitting (`NesTest gwarttest --segments`, see [`GWARTWORK.md`](../../cleanroom/GWARTWORK.md#why-no-map-ships-yet)):
+follow the player, the falling objects, the misses and the score (`NesTest gwarttest --segments`, see
+[`GWARTWORK.md`](../../cleanroom/GWARTWORK.md#why-no-map-ships-yet)). Two findings that stopped that work were core bugs,
+both in LB (load BL from the instruction), now corrected (details and evidence in
+[`GWCORE.md`](../../cleanroom/GWCORE.md), proposed corrections in the [errata](../errata.md)):
 
-- **Mickey Mouse ~ Egg** (SM-5A): the eggs roll and the score digit shows, but no segment for Mickey himself is ever lit,
-  and while a movement key is held the H2 outputs (the W' shift register) change on every sample instead of holding a picture.
-- **Turtle Bridge** (SM510): after ACL the lamp test and the clock run, but no button starts a game.
+- **Mickey Mouse ~ Egg** (SM-5A) never lit Mickey: LB loaded words 0-3 instead of 0, 9, 10, 11, so the display routine
+  shifted more columns into the 9-bit W' than it holds. The SM-5A's segment decoder halves now follow the SM500 book's Fig. 4.
+- **Turtle Bridge**, **Oil Panic** and **Rain Shower** (SM510) never started a game: the data book's circled plus in LB was
+  read as XOR; read as OR, the ACL routine clears whole files and the games start.
+
+With both, all 12 dumps start from Game A and move on Left and Right (`NesTest gwtest --part games --roms <dir>`).
 
 The places of elements, once maps exist, are BeamRacer's own judgement against the background's printed scenery (the
 pictures carry no position), not a measured layout of the unit (unverified).
@@ -56,7 +61,9 @@ reader caps sizes and refuses damaged data with a message; the game then shows t
 
 ## Tests
 
-- `NesTest gwtest`: instruction checks on tiny fake ROMs, the set's sweep, states and rewind.
+- `NesTest gwtest`: instruction checks on tiny fake ROMs (LB's words on both chips, the SM-5A decoder halves, the button
+  tables), the set's sweep, states and rewind. With `--roms <dir>`, each game is also played: Time, then Game A must start it
+  (sound, a changing picture), and Left and Right must each change the picture against a run without them.
 - `NesTest gwarttest`: the bzip2 decoder (a stream made by Python's `bz2` and the test's own encoder; truncated, damaged and
   oversized data refused), .rle pictures and .mgw archives made by the test (and hostile ones), maps, compositing (lit,
   half-lit, digits, buttons, no allocation per frame), and the fallback to the grid. `--mgw <dir> --roms <dir>` checks the
@@ -65,5 +72,7 @@ reader caps sizes and refuses damaged data with a message; the game then shows t
 ## Known gaps
 
 - No game has a map yet (see "Mapped games"): every game shows the segment grid until its map is added.
+- The button wiring is inferred by trying (no public document gives it): which of Game A / Game B is which rests on the
+  K2 game stepping faster, and which of a movement pair is left is a guess.
 - Element places are judged by eye (unverified against a real unit).
 - The .mgw's scripts and sounds are not used: the sound is the core's buzzer.
