@@ -133,7 +133,7 @@ public sealed partial class MainForm
         if (_recLabel.Text != t) _recLabel.Text = t;
         _recLabel.ToolTipText = Host.VideoPath + (v.DroppedFrames > 0 ? "\nFrames were dropped: the encoder could not keep up (try a smaller size or Raw pixels)" : "");
         _recLabel.ForeColor = v.DroppedFrames > 0 ? Theme.Amber : Theme.Magenta;
-        _recLabel.Visible = true;
+        _recLabel.Visible = !HintHoldsStatusLine; // a menu description that holds the status line hides the REC field too (MenuHints)
     }
 
     // ------------------------------------------------------------------ movie to video

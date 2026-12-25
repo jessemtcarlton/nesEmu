@@ -7,7 +7,10 @@ namespace NesEmu;
 public sealed partial class EmulatorHost
 {
     RewindBuffer? _rewind;
-    bool _wasRewinding;
+    bool _wasRewinding, _rewindRefusalSaid;
+
+    /// <summary>Test seam: the selftest holds rewind without a key (null: the input's state).</summary>
+    internal bool? RewindHeldForTest;
 
     /// <summary>Master switch (persisted in Settings). When off nothing is captured.</summary>
     public volatile bool RewindEnabled = true;
@@ -34,7 +37,9 @@ public sealed partial class EmulatorHost
     /// <summary>If rewind is held, steps back one frame and returns true (caller must skip normal emulation).</summary>
     bool RewindTick()
     {
-        bool want = RewindEnabled && _rewind != null && !Paused && _input.RewindHeld && !Hardcore;
+        bool held = RewindEnabled && !Paused && (RewindHeldForTest ?? _input.RewindHeld);
+        if (RewindRefusal.Notice(held, Hardcore, ref _rewindRefusalSaid)) HardcoreBlocks("Rewind");
+        bool want = held && _rewind != null && !Hardcore;
         if (want)
         {
             bool stepped = _rewind!.StepBack(_core, keepAudio: true);   // false = at oldest snapshot: just keep showing it

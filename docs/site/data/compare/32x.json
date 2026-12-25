@@ -2,20 +2,20 @@
   "set": "32x",
   "name": "32X",
   "date": "2026-12-22",
-  "tool": "NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±10 frames",
+  "tool": "NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±60 frames",
   "reference": "PicoDrive 2.05-dbdec26",
   "sample": 20,
   "titles": [
     {
       "title": "After Burner Complete (Japan, USA) (En)",
       "status": "diverges",
-      "ssim": 0.801,
-      "videoOffset": 3,
-      "videoDivergence": 35,
-      "ram": 0.8456,
+      "ssim": 0.7957,
+      "videoOffset": 2,
+      "videoDivergence": 36,
+      "ram": 0.9198,
       "ramIdentical": 0,
       "ramDivergence": -1,
-      "audio": 0.9387
+      "audio": 0.9323
     },
     {
       "title": "Amazing Spider-Man, The - Web of Fire (USA)",
@@ -31,125 +31,125 @@
     {
       "title": "Blackthorne (USA)",
       "status": "close",
-      "ssim": 0.9116,
-      "videoOffset": 0,
-      "videoDivergence": 189,
+      "ssim": 0.9128,
+      "videoOffset": -3,
+      "videoDivergence": 192,
       "ram": 0.9967,
       "ramIdentical": 0,
       "ramDivergence": -1,
-      "audio": 0.8125
+      "audio": 0.8479
     },
     {
       "title": "Cosmic Carnage (Japan, USA) (En)",
       "status": "close",
-      "ssim": 0.9348,
+      "ssim": 0.9363,
       "videoOffset": 0,
       "videoDivergence": 58,
-      "ram": 0.9241,
+      "ram": 0.9239,
       "ramIdentical": 0,
       "ramDivergence": -1,
-      "audio": 0.8278
+      "audio": 0.8205
     },
     {
       "title": "Darxide (Europe) (En,Fr,De,Es)",
       "status": "diverges",
-      "ssim": 0.6196,
-      "videoOffset": 5,
+      "ssim": 0.6541,
+      "videoOffset": 22,
       "videoDivergence": 30,
       "ram": 0.9849,
       "ramIdentical": 1,
       "ramDivergence": 2,
-      "audio": 0.9807
+      "audio": 0.9225
     },
     {
       "title": "FIFA Soccer 96 (Europe) (En,Fr,De,Es,It,Sv)",
       "status": "diverges",
-      "ssim": 0.7671,
-      "videoOffset": 0,
-      "videoDivergence": 147,
-      "ram": 0.9776,
-      "ramIdentical": 86,
+      "ssim": 0.7683,
+      "videoOffset": 1,
+      "videoDivergence": 146,
+      "ram": 0.977,
+      "ramIdentical": 84,
       "ramDivergence": 8,
-      "audio": 0.8388
+      "audio": 0.8372
     },
     {
       "title": "Knuckles' Chaotix (Japan, USA) (En)",
       "status": "diverges",
-      "ssim": 0.7511,
-      "videoOffset": 3,
-      "videoDivergence": 30,
-      "ram": 0.8812,
+      "ssim": 0.7575,
+      "videoOffset": -22,
+      "videoDivergence": 37,
+      "ram": 0.8813,
       "ramIdentical": 1,
       "ramDivergence": 2,
-      "audio": 0.8422,
-      "verdict": "unknown",
-      "note": "title: searchlight beams shown by BeamRacer, stars by PicoDrive"
+      "audio": 0.861,
+      "verdict": "boot",
+      "note": "the same intro city with searchlight beams on both sides (lrcompare --idle); BeamRacer runs about 22-58 frames later, so the frames compared are at different points of the fade and the beams' sweep"
     },
     {
       "title": "Kolibri (USA, Europe)",
-      "status": "diverges",
-      "ssim": 0.8496,
-      "videoOffset": -10,
-      "videoDivergence": 37,
-      "ram": 0.9892,
-      "ramIdentical": 1,
-      "ramDivergence": 14,
-      "audio": 0.8077
+      "status": "close",
+      "ssim": 0.9503,
+      "videoOffset": -43,
+      "videoDivergence": 70,
+      "ram": 0.9961,
+      "ramIdentical": 9,
+      "ramDivergence": 37,
+      "audio": 0.9069
     },
     {
       "title": "Mortal Kombat II (Japan, USA) (En)",
       "status": "close",
-      "ssim": 0.9519,
-      "videoOffset": 0,
-      "videoDivergence": 184,
-      "ram": 0.8455,
+      "ssim": 0.9529,
+      "videoOffset": 1,
+      "videoDivergence": 183,
+      "ram": 0.8456,
       "ramIdentical": 0,
       "ramDivergence": -1,
-      "audio": 0.8925
+      "audio": 0.8892
     },
     {
       "title": "NBA Jam - Tournament Edition (World)",
       "status": "diverges",
-      "ssim": 0.7922,
-      "videoOffset": -8,
-      "videoDivergence": 325,
-      "ram": 0.987,
-      "ramIdentical": 2,
-      "ramDivergence": 2,
-      "audio": 0.9171
+      "ssim": 0.8432,
+      "videoOffset": -41,
+      "videoDivergence": 358,
+      "ram": 0.9941,
+      "ramIdentical": 15,
+      "ramDivergence": 46,
+      "audio": 0.9165
     },
     {
       "title": "Pitfall - The Mayan Adventure (USA)",
       "status": "close",
-      "ssim": 0.8768,
-      "videoOffset": 6,
-      "videoDivergence": 232,
-      "ram": 0.9825,
-      "ramIdentical": 2,
-      "ramDivergence": 2,
-      "audio": 0.8007
+      "ssim": 0.8756,
+      "videoOffset": 5,
+      "videoDivergence": 233,
+      "ram": 0.9845,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.7992
     },
     {
       "title": "Primal Rage (USA, Europe)",
       "status": "close",
-      "ssim": 0.9244,
-      "videoOffset": 0,
-      "videoDivergence": 187,
-      "ram": 0.988,
+      "ssim": 0.9235,
+      "videoOffset": 1,
+      "videoDivergence": 186,
+      "ram": 0.9877,
       "ramIdentical": 2,
       "ramDivergence": 2,
-      "audio": 0.88
+      "audio": 0.8694
     },
     {
       "title": "Sangokushi IV (Japan)",
-      "status": "diverges",
-      "ssim": 0.8421,
-      "videoOffset": -10,
-      "videoDivergence": 43,
-      "ram": 0.9861,
-      "ramIdentical": 0,
-      "ramDivergence": -1,
-      "audio": 0.9818
+      "status": "close",
+      "ssim": 0.861,
+      "videoOffset": -42,
+      "videoDivergence": 75,
+      "ram": 0.9931,
+      "ramIdentical": 3,
+      "ramDivergence": 52,
+      "audio": 0.8909
     },
     {
       "title": "Star Trek - Starfleet Academy - Starship Bridge Simulator (USA)",
@@ -165,76 +165,76 @@
     {
       "title": "Star Wars Arcade (USA)",
       "status": "diverges",
-      "ssim": 0.8057,
-      "videoOffset": 3,
-      "videoDivergence": 30,
-      "ram": 0.9698,
-      "ramIdentical": 1,
-      "ramDivergence": 14,
-      "audio": 0.9356
+      "ssim": 0.8219,
+      "videoOffset": -28,
+      "videoDivergence": 50,
+      "ram": 0.9802,
+      "ramIdentical": 3,
+      "ramDivergence": 32,
+      "audio": 0.8863
     },
     {
       "title": "T-MEK (USA, Europe)",
       "status": "diverges",
-      "ssim": 0.5433,
-      "videoOffset": -10,
-      "videoDivergence": 30,
+      "ssim": 0.5776,
+      "videoOffset": -33,
+      "videoDivergence": 39,
       "ram": 0.9796,
       "ramIdentical": 0,
       "ramDivergence": -1,
-      "audio": 0.6971
+      "audio": 0.9005
     },
     {
       "title": "Toughman Contest (USA, Europe)",
       "status": "close",
-      "ssim": 0.9265,
+      "ssim": 0.9306,
       "videoOffset": 1,
       "videoDivergence": 151,
-      "ram": 0.9466,
-      "ramIdentical": 28,
-      "ramDivergence": 1,
-      "audio": 0.7772
+      "ram": 0.9379,
+      "ramIdentical": 29,
+      "ramDivergence": 2,
+      "audio": 0.7776
     },
     {
       "title": "Virtua Fighter (Japan, USA) (En)",
       "status": "diverges",
-      "ssim": 0.4985,
-      "videoOffset": -10,
-      "videoDivergence": 30,
-      "ram": 0.9622,
-      "ramIdentical": 1,
-      "ramDivergence": 14,
-      "audio": 0.5547,
-      "verdict": "unknown",
-      "note": "no HUD over the fight in BeamRacer's attract mode at frame 1799; a different attract fight"
+      "ssim": 0.5769,
+      "videoOffset": -45,
+      "videoDivergence": 57,
+      "ram": 0.9709,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.5563,
+      "verdict": "boot",
+      "note": "PicoDrive took the Start at frame 600 into a game (its HUD); BeamRacer, about 45 frames later from its boot, was still before the title and stays in attract mode. With no input (--idle) both show attract fights without a HUD"
     },
     {
       "title": "WWF WrestleMania - The Arcade Game (USA)",
       "status": "diverges",
-      "ssim": 0.4213,
-      "videoOffset": -10,
-      "videoDivergence": 257,
-      "ram": 0.6874,
+      "ssim": 0.3766,
+      "videoOffset": -16,
+      "videoDivergence": 263,
+      "ram": 0.6915,
       "ramIdentical": 0,
       "ramDivergence": -1,
-      "audio": 0.563,
+      "audio": 0.5613,
       "verdict": "unknown",
       "note": "PicoDrive has taken the menu input into a match; BeamRacer is on the title select"
     },
     {
       "title": "World Series Baseball Starring Deion Sanders (USA)",
       "status": "close",
-      "ssim": 0.9385,
-      "videoOffset": 1,
+      "ssim": 0.9383,
+      "videoOffset": 0,
       "videoDivergence": 30,
-      "ram": 0.925,
+      "ram": 0.9251,
       "ramIdentical": 0,
       "ramDivergence": -1,
-      "audio": 0.9169
+      "audio": 0.9088
     }
   ],
   "triage": [
-    "PicoDrive is the only 32X reference; several offsets reach the ±10-frame edge (start-up timing differs by more), so most differences are not yet triaged.",
-    "Two to look at: in Virtua Fighter the attract mode's HUD (from the Mega Drive VDP) is missing in BeamRacer at frame 1799, and in Knuckles' Chaotix the title's searchlight beams and stars differ. Both concern how the Mega Drive and 32X pictures are layered; whose behaviour it is is unknown."
+    "PicoDrive is the only 32X reference and starts the games 20-60 frames sooner than BeamRacer's built-in boot program, which sums the cartridge first (as the 32X boot is documented to); offsets are searched within ±60 frames, and a scripted press often lands on different screens.",
+    "The two earlier questions about layering are answered: Virtua Fighter's missing HUD was PicoDrive in a game and BeamRacer in attract mode (with --idle both show the attract fight without a HUD), and Knuckles' Chaotix's beams and stars are the same intro at different moments. No composition difference was found."
   ]
 }

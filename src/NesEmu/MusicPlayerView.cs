@@ -39,6 +39,7 @@ sealed class MusicPlayerView : UserControl
     readonly Button _save = new() { Text = "Save list…", AutoSize = true };
     readonly Button _export = new() { Text = "Export WAV…", AutoSize = true };
     readonly System.Windows.Forms.Timer _timer = new() { Interval = 100 };
+    readonly ToolTip _tips = new();
     bool _syncing, _seeking;
     int _shownIndex = -2, _shownCount = -1;
     CancellationTokenSource? _exportCts;
@@ -46,12 +47,27 @@ sealed class MusicPlayerView : UserControl
     public MusicPlayerView(EmulatorHost host, Action togglePause, Action<string> status)
     {
         _host = host; _togglePause = togglePause; _status = status;
+        Disposed += (_, _) => _tips.Dispose(); // the field's one ToolTip goes with the view
         Font = Theme.UiFont;
         BackColor = Theme.Night;
         ForeColor = Theme.Ink;
         var head = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, Padding = new Padding(10, 8, 10, 4) };
         head.Controls.AddRange(new Control[] { _title, _artist, _info });
 
+        _tips.SetToolTip(_prev, "Go back to the previous track, or to the start of this one after 3 s.");
+        _tips.SetToolTip(_play, "Pause or resume; after the end, play the list from the start.");
+        _tips.SetToolTip(_next, "Play the next track (in shuffle order when Shuffle is on).");
+        _tips.SetToolTip(_shuffle, "Play the tracks in a random order.");
+        _tips.SetToolTip(_repeat, "Play the list once, repeat the list, or repeat the playing track without end.");
+        _tips.SetToolTip(_seek, "Jump to a point in the track. Does nothing on a track of unknown length.");
+        _tips.SetToolTip(_add, "Add music files to the list.");
+        _tips.SetToolTip(_remove, "Take the selected track out of the list (the file stays).");
+        _tips.SetToolTip(_up, "Move the selected track up the list.");
+        _tips.SetToolTip(_down, "Move the selected track down the list.");
+        _tips.SetToolTip(_edit, "Change the selected track's title, length, loop, fade and loop count.");
+        _tips.SetToolTip(_open, "Load a playlist (.m3u).");
+        _tips.SetToolTip(_save, "Save the list as a playlist (.m3u).");
+        _tips.SetToolTip(_export, "Write the track that is playing to a WAV file. Cancel stops it and leaves no file.");
         _list.Columns.Add("#", 36, HorizontalAlignment.Right);
         _list.Columns.Add("Title", 300);
         _list.Columns.Add("File", 200);

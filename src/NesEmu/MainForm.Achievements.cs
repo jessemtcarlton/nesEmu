@@ -34,7 +34,7 @@ public sealed partial class MainForm
         ra.DropDownItems.Add(_raUser);
         _raLogin.Click += (_, _) => { if (Host.Achievements?.IsLoggedIn == true) RaLogout(); else RaLogin(); };
         ra.DropDownItems.Add(_raLogin);
-        _raSwitch.ToolTipText = "Log out and log in as someone else. Unlocks still waiting to be sent stay with the user who earned them.";
+        _raSwitch.ToolTipText = "Log out and log in as someone else; unsent unlocks stay with the user who earned them.";
         _raSwitch.Click += (_, _) => { RaLogout(); RaLogin(); };
         ra.DropDownItems.Add(_raSwitch);
         _raProfile.Click += (_, _) => AchievementsForm.OpenLink(Host.Achievements?.ProfileUrl);
@@ -42,8 +42,7 @@ public sealed partial class MainForm
         _raGamePage.Click += (_, _) => AchievementsForm.OpenLink(RaLinks.Game(Host.Achievements?.GameId ?? 0));
         ra.DropDownItems.Add(_raGamePage);
         ra.DropDownItems.Add(new ToolStripSeparator());
-        _raHardcore.ToolTipText = "Hardcore: unlocks count for the hardcore leaderboards. Save-state loading, rewind, cheats, slow motion, frame advance,\n" +
-                                  "movie playback, the TAS editor, Lua memory writes, the debugger and memory tools are disabled. Turning it on restarts the game.";
+        _raHardcore.ToolTipText = "Unlocks count as hardcore. It turns off loading states, rewind, cheats and the debugger.";
         _raHardcore.Click += (_, _) => RaToggleHardcore();
         ra.DropDownItems.Add(_raHardcore);
         _raSound.Checked = _settings.RaSound;
@@ -56,15 +55,17 @@ public sealed partial class MainForm
             _raNotifyItems[i].Click += (_, _) => RaSetNotify(mode);
             notify.DropDownItems.Add(_raNotifyItems[i]);
         }
-        _raNotifyItems[0].ToolTipText = "Unlocks, mastery, leaderboard entries and the game summary as Windows notifications (with the badge).\n" +
-                                        "Progress and leaderboard attempts stay in the game window. While a full-screen game or Do not disturb\n" +
-                                        "holds Windows notifications back, the popup is shown in the game window too.";
+        _raNotifyItems[0].ToolTipText = "Unlocks as Windows notifications; progress stays in the game window.";
         notify.DropDownItems.Add(new ToolStripSeparator());
-        _raUnregister.ToolTipText = "Deletes HKCU\\Software\\Classes\\AppUserModelId\\" + WindowsToasts.AppId + " (the only thing Windows notifications write)\n" +
-                                    "and clears BeamRacer's notifications; popups then show in the game window.";
+        _raUnregister.ToolTipText = "Remove what Windows notifications registered; popups then show in the game window.";
         _raUnregister.Click += (_, _) => RaRemoveToastRegistration();
         notify.DropDownItems.Add(_raUnregister);
-        notify.DropDownOpening += (_, _) => _raUnregister.Enabled = SafeIsRegistered();
+        notify.DropDownOpening += (_, _) =>
+        {
+            bool registered = SafeIsRegistered();
+            _raUnregister.Enabled = registered;
+            _raUnregister.Text = "&Remove Windows notification registration" + (registered ? "" : " - nothing registered");
+        };
         ra.DropDownItems.Add(notify);
         ra.DropDownItems.Add(new ToolStripSeparator());
         ra.DropDownItems.Add(new ToolStripMenuItem("&Achievements && leaderboards…", null, (_, _) => ShowAchievements()));
@@ -143,7 +144,78 @@ public sealed partial class MainForm
         _raGamePage.Visible = (s?.GameId ?? 0) != 0;
         _raHardcore.Checked = _settings.RaHardcore;
         for (int i = 0; i < _raNotifyItems.Length; i++) _raNotifyItems[i].Checked = _settings.RaNotify == i;
+        RefreshHardcoreMarks();
     }
+
+    // The items hardcore mode turns off: disabled while it is on, with the reason in the label, and enabled again when it is off
+    // (the enabled state they had is kept). Keyed by item; the value is the state before hardcore disabled it, or null.
+    readonly Dictionary<ToolStripMenuItem, bool?> _hardcoreItems = new();
+
+    void MarkHardcoreOff(params ToolStripMenuItem[] items)
+    {
+        foreach (var it in items) _hardcoreItems.TryAdd(it, null);
+    }
+
+    void RefreshHardcoreMarks() => ApplyHardcoreMarks(HardcoreHostOn);
+
+    bool _hardcoreMarksOn;
+
+    /// <summary>Hardcore mode is on: the host's state, which the marks mirror (refreshed on every menu opening and RetroAchievements
+    /// update). Either one refuses the features it turns off.</summary>
+    bool HardcoreRulesOn => HardcoreHostOn || _hardcoreMarksOn;
+
+    /// <summary>The host's hardcore state (the selftest sets it to drive the marks without a RetroAchievements login).</summary>
+    internal bool? HardcoreForTest;
+    bool HardcoreHostOn => HardcoreForTest ?? Host.Hardcore;
+    internal bool HardcoreMarksAreOn => _hardcoreMarksOn;
+
+    // selftest hooks: the shortcut and menu paths as the user reaches them
+    internal bool PressCmdKeyForTest(Keys key) { var m = Message.Create(IntPtr.Zero, 0x100, IntPtr.Zero, IntPtr.Zero); return ProcessCmdKey(ref m, key); }
+    internal void ToggleSlowMoForTest() => ToggleSlowMo();
+    internal void StatusTextClearForTest() => _statusLabel.Text = "";
+    internal ToolStripItemCollection MenuRootsForTest => _menu.Items;
+
+    /// <summary>True when the item is marked and the marks are on (its Enabled is then false).</summary>
+    bool HardcoreMarkedOn(ToolStripMenuItem it) => _hardcoreMarksOn && _hardcoreItems.ContainsKey(it);
+
+    /// <summary>A shortcut of a marked item that this system's menus show is refused with the item's name while hardcore mode is on.</summary>
+    bool HardcoreShortcutRefused(Keys keyData)
+    {
+        var item = _hardcoreItems.Keys.FirstOrDefault(it => it.ShortcutKeys == keyData && SystemRuleShows(it));
+        if (item == null) return false;
+        string text = item.Text ?? "";
+        if (text.EndsWith(HardcoreRules.MenuSuffix, StringComparison.Ordinal)) text = text[..^HardcoreRules.MenuSuffix.Length];
+        return HardcoreBlocked(text.Replace("&", "", StringComparison.Ordinal).Replace("…", "", StringComparison.Ordinal));
+    }
+
+    /// <summary>Disables or enables the marked items, with or without the reason in their labels (also the selftest's way in).</summary>
+    internal void ApplyHardcoreMarks(bool on)
+    {
+        _hardcoreMarksOn = on;
+        foreach (var it in _hardcoreItems.Keys.ToList())
+        {
+            bool? was = _hardcoreItems[it];
+            // the label is read from the item each time (the Rewind item's label changes with its hotkey)
+            string text = it.Text ?? "";
+            string label = text.EndsWith(HardcoreRules.MenuSuffix, StringComparison.Ordinal) ? text[..^HardcoreRules.MenuSuffix.Length] : text;
+            if (on)
+            {
+                _hardcoreItems[it] = was ?? (SystemRuleShows(it) ? it.Enabled : true); // a hidden item's Enabled is the system rule's false
+                it.Enabled = false;
+                it.Text = label + HardcoreRules.MenuSuffix;
+            }
+            else if (was is { } wasEnabled)
+            {
+                it.Enabled = wasEnabled && SystemRuleShows(it); // a hidden item stays off (its shortcut would still fire)
+                it.Text = label;
+                _hardcoreItems[it] = null;
+            }
+        }
+    }
+
+    /// <summary>The marked items and their state (selftest): each item, its label, and whether it is enabled.</summary>
+    internal IEnumerable<(ToolStripMenuItem Item, string Text, bool Enabled)> HardcoreMarks() =>
+        _hardcoreItems.Keys.Select(it => (it, it.Text ?? "", it.Enabled));
 
     void RaLogout()
     {
@@ -176,7 +248,7 @@ public sealed partial class MainForm
         if (s == null) return;
         bool on = !_settings.RaHardcore;
         if (on && Host.IsLoaded && s.GameId != 0 && MessageBox.Show(this,
-                "Turning on hardcore mode restarts the game (power cycle). Unsaved progress is lost.\n\nContinue?",
+                HardcoreRules.Caption + " Unsaved progress is lost.\n\nContinue?",
                 "RetroAchievements", MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK)
             return;
         if (on)
@@ -294,7 +366,7 @@ public sealed partial class MainForm
     /// <summary>Tool windows RetroAchievements hardcore mode forbids: refuse with a status message.</summary>
     bool HardcoreBlocked(string what)
     {
-        if (!Host.Hardcore) return false;
+        if (!HardcoreRulesOn) return false;
         _statusLabel.Text = what + " is disabled in RetroAchievements hardcore mode";
         return true;
     }
@@ -481,7 +553,7 @@ sealed class AchievementsForm : Form
         _user.Text = on ? MainForm.RaUserLine(_session) : "Not logged in";
         _game.Text = !on ? "Log in to see this game's achievements and to earn them."
             : _session.GameTitle.Length == 0 ? (_session.RomHash.Length > 0 ? "No achievements for this ROM (hash " + _session.RomHash + ")" : "No game loaded")
-            : $"{_session.GameTitle} - {unlocked} of {list.Count} unlocked ({pts} of {total} points) - {(_session.HardcoreEnabled ? "HARDCORE" : "softcore")}" +
+            : $"{_session.GameTitle} - {unlocked} of {list.Count} unlocked ({pts} of {total} points) - {(_session.HardcoreEnabled ? "hardcore" : "softcore")}" +
               (_session.PendingSubmissions > 0 ? $" - {_session.PendingSubmissions} waiting to be sent" : "");
         _profileLink.Visible = _switch.Visible = on;
         _logInOut.Text = on ? "Log out" : "Log in…";

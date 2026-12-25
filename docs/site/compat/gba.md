@@ -20,33 +20,35 @@ Run 2026-12-22 with NesTest lrcompare, 1800 frames per game from power-on, compa
 
 Findings:
 
-- Pictures and sound are near identical for most titles (picture 0.94-1.00, sound 0.95-1.00); the RAM compared is IWRAM against mGBA's SYSTEM_RAM and drifts while the pictures stay the same (unknown which area mGBA exposes there).
+- Pictures and sound are near identical for most titles (picture 0.94-1.00, sound mostly 0.94-1.00; Final Fight One 0.56). The RAM compared is mGBA's SYSTEM_RAM, which is the first 32 KB of EWRAM (it was compared with IWRAM before this pass); it now agrees at 0.92-1.00.
+- Classic NES Series - Metroid stayed on its title through Start: the series' cartridges repeat their ROM through the game pak area and the game checks it before it takes the pad (fixed; docs/site/errata.md). All twelve Classic NES Series titles now match mGBA (NesTest lrcompare run --system gba --game "Classic NES Series").
 
 | Result | Titles |
 |---|---|
-| close | 17 |
-| diverges | 3 |
+| match | 10 |
+| close | 8 |
+| diverges | 2 |
 
 | Title | Result | Picture | Frame offset | RAM | Sound | Verdict | Note |
 |---|---|---|---|---|---|---|---|
-| 007 - Everything or Nothing (USA, Europe) (En,Fr,De) | close | 0.943 | 0 | 0.477 | 0.997 |  |  |
-| Avatar - The Last Airbender (USA) | close | 0.918 | -3 | 0.609 | 0.999 |  |  |
-| Digimon Racing (USA) (En,Fr,De,Es,It) | close | 0.991 | 1 | 0.528 | 0.988 |  |  |
-| Final Fight One (USA) | close | 0.979 | 0 | 0.811 | 0.559 |  |  |
-| GT Advance - Championship Racing (USA, Europe) | close | 0.978 | 0 | 0.546 | 0.997 |  |  |
-| Ice Age 2 - The Meltdown (USA) | close | 0.987 | 2 | 0.397 | 0.992 |  |  |
-| Kingdom Hearts - Chain of Memories (USA) | close | 1 | 0 | 0.665 | 0.998 |  |  |
-| Looney Tunes Double Pack (USA) | close | 1 | 0 | 0.695 | 0.96 |  |  |
-| Megaman - Battle Network 5 - Team Protoman (USA) | close | 0.998 | 0 | 0.273 | 0.952 |  |  |
-| Ms. Pac-Man - Maze Madness (USA) | close | 0.997 | 1 | 0.245 | 1 |  |  |
-| Pac-Man Collection (USA) | close | 0.957 | -3 | 0.055 | 0.994 |  |  |
-| Punch King - Arcade Boxing (USA) | close | 0.995 | 0 | 0.675 | 0.998 |  |  |
-| SD Gundam G Generation Advance (Japan) | close | 0.971 | 1 | 0.511 | 0.989 |  |  |
-| Sonic Pinball Party (USA) (En,Ja,Fr,De,Es,It) | close | 0.95 | 3 | 0.65 | 0.952 |  |  |
-| Super Robot Taisen - Original Generation 2 (USA) | close | 0.998 | 0 | 0.741 | 0.94 |  |  |
-| Tony Hawk's American Sk8land (USA) | close | 0.997 | 0 | 0.262 | 0.995 |  |  |
-| WarioWare - Twisted! (USA, Australia) | close | 0.998 | 0 | 0.294 | 0.984 |  |  |
-| Boktai - The Sun Is in Your Hand (USA) | diverges | 0.671 | 0 | 0.609 | 0.942 | boot | BeamRacer's cartridge clock starts unset, so the game asks for the time; mGBA's clock is set |
-| Classic NES Series - Metroid (USA, Europe) | diverges | 0.589 | -1 | 0.003 | 0.711 | ours | stays on the title screen through the Start presses; mGBA starts the game (known issue) |
-| Ed, Edd n Eddy - Jawbreakers! (USA) (Rev 1) | diverges | 0.728 | -3 | 0.618 | 0.893 | boot | the same screen with the scrolling background a few pixels apart |
+| Classic NES Series - Metroid (USA, Europe) | match | 0.996 | 1 | 1 | 0.987 |  |  |
+| Digimon Racing (USA) (En,Fr,De,Es,It) | match | 0.991 | 1 | 0.952 | 0.988 |  |  |
+| GT Advance - Championship Racing (USA, Europe) | match | 0.978 | 0 | 1 | 0.997 |  |  |
+| Kingdom Hearts - Chain of Memories (USA) | match | 1 | 0 | 1 | 0.998 |  |  |
+| Looney Tunes Double Pack (USA) | match | 1 | 0 | 1 | 0.96 |  |  |
+| Ms. Pac-Man - Maze Madness (USA) | match | 0.997 | 1 | 0.999 | 1 |  |  |
+| Punch King - Arcade Boxing (USA) | match | 0.995 | 0 | 1 | 0.998 |  |  |
+| Super Robot Taisen - Original Generation 2 (USA) | match | 0.998 | 0 | 0.999 | 0.94 |  |  |
+| Tony Hawk's American Sk8land (USA) | match | 0.997 | 0 | 0.998 | 0.995 |  |  |
+| WarioWare - Twisted! (USA, Australia) | match | 0.998 | 0 | 0.989 | 0.984 |  |  |
+| 007 - Everything or Nothing (USA, Europe) (En,Fr,De) | close | 0.943 | 0 | 0.967 | 0.997 |  |  |
+| Avatar - The Last Airbender (USA) | close | 0.918 | -3 | 0.988 | 0.999 |  |  |
+| Final Fight One (USA) | close | 0.979 | 0 | 1 | 0.559 |  |  |
+| Ice Age 2 - The Meltdown (USA) | close | 0.987 | 2 | 0.934 | 0.992 |  |  |
+| Megaman - Battle Network 5 - Team Protoman (USA) | close | 0.998 | 0 | 0.94 | 0.952 |  |  |
+| Pac-Man Collection (USA) | close | 0.957 | -3 | 1 | 0.994 |  |  |
+| SD Gundam G Generation Advance (Japan) | close | 0.971 | 1 | 0.925 | 0.989 |  |  |
+| Sonic Pinball Party (USA) (En,Ja,Fr,De,Es,It) | close | 0.95 | 3 | 0.999 | 0.952 |  |  |
+| Boktai - The Sun Is in Your Hand (USA) | diverges | 0.671 | 0 | 0.973 | 0.942 | boot | BeamRacer's cartridge clock starts unset, so the game asks for the time; mGBA's clock is set |
+| Ed, Edd n Eddy - Jawbreakers! (USA) (Rev 1) | diverges | 0.728 | -3 | 0.995 | 0.893 | boot | the same screen with the scrolling background a few pixels apart |
 

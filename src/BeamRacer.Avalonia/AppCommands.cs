@@ -85,7 +85,7 @@ sealed class AppCommands(AppSession session, IAppUi ui)
     public void ToggleFastForward()
     {
         Host.FastForwardLocked = !Host.FastForwardLocked;
-        ui.Status(Host.FastForwardLocked ? "Fast forward on" : "Fast forward off");
+        ui.Status(Host.FastForwardLocked ? "Fast-forward on" : "Fast-forward off");
     }
 
     public void ToggleSlowMotion() => SetSpeed(Host.SpeedPercent is > 0 and < 100 ? 100 : SlowMotionPercent);

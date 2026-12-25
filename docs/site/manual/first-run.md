@@ -49,7 +49,7 @@ default), the Library window opens at start. On a first run there is no folder y
 | Pitch-corrected audio at non-1x speed | on |
 | Sound | Stereo |
 | Fast-forward speed | Unlimited |
-| Auto-select devices from ROM | on |
+| Choose devices by the game | on |
 | Turbo rate | 15 presses / second |
 | FDS BIOS, GBA BIOS, 32X BIOS | Automatic (your file if found, else BeamRacer's built-in one) |
 

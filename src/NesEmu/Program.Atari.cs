@@ -45,6 +45,22 @@ static partial class Program
                 host.LoadState(9);
                 Check(host.FrameCounter == saved, $"{name}: load state restores the frame");
                 if (platform.Commands.Count > 0) Check(host.RunPluginCommand(platform.Commands[0]) == null, $"{name}: the console switch command runs");
+                // the Platforms menu built with hardcore mode on: a command that changes the game is greyed out with the suffix
+                if (platform.Commands.Any(c => c.ChangesEmulation))
+                {
+                    form.HardcoreForTest = true;
+                    var platformsMenu = FindMenuItem(form.MenuRootsForTest, "Platforms");
+                    platformsMenu?.ShowDropDown();
+                    foreach (var cmd in platform.Commands.Where(c => c.ChangesEmulation))
+                    {
+                        string label = platform.Text(cmd.Label, System.Globalization.CultureInfo.CurrentUICulture.Name);
+                        var item = platformsMenu?.DropDownItems.OfType<ToolStripMenuItem>().FirstOrDefault(m => (m.Text ?? "").Contains(label, StringComparison.Ordinal));
+                        Check(item is { Enabled: false } && (item.Text ?? "").EndsWith(NesCore.Achievements.HardcoreRules.MenuSuffix, StringComparison.Ordinal),
+                            $"{name}: \"{label}\" changes the game and is greyed out with its reason in hardcore mode, from the Platforms menu");
+                    }
+                    platformsMenu?.HideDropDown();
+                    form.HardcoreForTest = null;
+                }
                 Check(_selftestErrors.Count == 0, $"{name}: no errors");
             }
             finally { form.TestAnswer = null; _selftestErrors = null; host.Paused = true; }

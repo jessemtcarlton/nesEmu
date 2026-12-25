@@ -113,6 +113,7 @@ static partial class MenuScopeTest
             Check("MenuScope.Rows lists every row", declared.Values.Where(i => !i.IsSection).All(MenuScope.Rows.Contains));
             // the menu builders' literals that name a system sit under that system's block (MenuScopeTest.Literals.cs)
             CheckLiterals(dir, (what, ok) => Check(what, ok));
+            CheckNoBareAmpersand(dir, (what, ok) => Check(what, ok));
         }
         Console.WriteLine(fail == 0 ? "menu scope: all passed" : $"menu scope: {fail} FAILED");
         return fail;

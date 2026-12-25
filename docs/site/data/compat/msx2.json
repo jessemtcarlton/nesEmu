@@ -51,9 +51,9 @@
     },
     {
       "title": "Arctic - Active Rail Playing (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 689"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 196 frames (a fade)"
     },
     {
       "title": "Arkanoid II - Revenge of Doh (Japan)",
@@ -148,9 +148,9 @@
     },
     {
       "title": "Dragon Slayer Jr. - Romancia (Japan)",
-      "status": "ok",
-      "check": "ok",
-      "reason": "one colour for the last 30 frames (a fade)"
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 1212"
     },
     {
       "title": "Druid (Japan)",
@@ -186,8 +186,7 @@
     {
       "title": "F-15 Strike Eagle (Japan)",
       "status": "ok",
-      "check": "ok",
-      "reason": "one colour for the last 482 frames (a fade)"
+      "check": "ok"
     },
     {
       "title": "Famicle Parodic (Japan)",
@@ -272,14 +271,13 @@
     {
       "title": "Hacker (Japan)",
       "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 10"
+      "check": "frozen",
+      "reason": "picture unchanged since frame 49"
     },
     {
       "title": "Hai no Majutsushi (Japan)",
-      "status": "flagged",
-      "check": "no-start",
-      "reason": "There is no BASIC interpreter built i"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Hal Note (Japan)",
@@ -509,7 +507,7 @@
       "title": "Penguin-kun Wars 2 (Japan)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 52"
+      "reason": "one colour since frame 45"
     },
     {
       "title": "Predator (Japan)",

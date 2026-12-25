@@ -107,6 +107,11 @@
   ],
   "knownIssues": [
     {
+      "title": "Built-in firmware's start-up colours",
+      "detail": "The built-in firmware starts with a black screen and a blue border (register 36879 = 0Eh); Commodore's KERNAL with a white screen and a cyan border (36879 = 27, the Programmer's Reference Guide's default). Games that keep the start-up colours (Amok!) look different from a VIC-20 on the built-in firmware; the original KERNAL shows them as on the console. Seen in the libretro comparison (docs/site/data/compare/vic20.json).",
+      "source": "src/CommodoreCore/Vic20.cs"
+    },
+    {
       "title": "Built-in firmware limits",
       "detail": "Fast loaders and programs that drive the serial bus need the original KERNAL and a 1541 drive ROM; no REL files; floats rounded to the 5-byte format.",
       "source": "docs/cleanroom/COMMODORE.md"

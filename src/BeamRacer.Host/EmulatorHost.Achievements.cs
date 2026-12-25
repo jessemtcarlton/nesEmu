@@ -27,8 +27,11 @@ public sealed partial class EmulatorHost
         };
     }
 
+    /// <summary>Test seam: the selftest sets it to drive the hardcore rules without a RetroAchievements login (null: the session's state).</summary>
+    internal bool? HardcoreForTest;
+
     /// <summary>True while RetroAchievements hardcore rules apply (see <see cref="AchievementSession.HardcoreActive"/>).</summary>
-    public bool Hardcore => Achievements?.HardcoreActive == true;
+    public bool Hardcore => HardcoreForTest ?? (Achievements?.HardcoreActive == true);
 
     /// <summary>Returns true (and tells the user) when <paramref name="feature"/> is blocked by hardcore mode.</summary>
     public bool HardcoreBlocks(string feature)

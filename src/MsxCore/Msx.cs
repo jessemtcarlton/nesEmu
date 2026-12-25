@@ -267,7 +267,13 @@ public sealed partial class Msx : IZ80Bus
                 }
                 var fw = _pageFw[pc >> 14];
                 if (fw == null || !fw.RunTrap(pc)) break;
-                if (Cpu.PC == pc) break;
+                if (Cpu.PC == pc)
+                {
+                    // the routine is done and the RET in its stub comes next: an interrupt it enabled waits for that RET, as
+                    // after the original's EI / RET (taken at the stub, it would come back to the stub and run the routine twice)
+                    Cpu.EiDelay = true;
+                    break;
+                }
             }
         }
         Cpu.Step();

@@ -17,8 +17,7 @@ public sealed partial class MainForm
         var checks = new List<(Func<bool> Is, ToolStripMenuItem Item)>();
         var fw = new ToolStripMenuItem("&Firmware")
         {
-            ToolTipText = "The FM Towns runs Fujitsu's ROMs from your own files (a folder or zip with fmt_sys.rom, fmt_dos.rom, fmt_fnt.rom\n"
-                + "and optionally fmt_dic.rom) or the ones the library found in its folders. BeamRacer has no boot ROM of its own for it yet. Changing it power-cycles a running game.",
+            ToolTipText = "Fujitsu's ROMs from your files or the library. BeamRacer has no boot ROM of its own yet.",
         };
         menu.DropDownItems.Add(fw);
         foreach (var (key, text) in new[] { ("auto", "&Automatic (your ROMs, else the library's)"), ("original", "&Original ROMs only"), ("library", "From the &library") })
@@ -32,8 +31,7 @@ public sealed partial class MainForm
         fw.DropDownItems.Add(new ToolStripMenuItem("&Forget the ROMs", null, (_, _) => { _settings.TownsRoms = ""; TownsSettingChanged(true); }));
         var mouse = new ToolStripMenuItem("&Mouse in pad port 2", null, (_, _) => { _settings.TownsMouse = !_settings.TownsMouse; TownsSettingChanged(false); })
         {
-            ToolTipText = "Plugs the Towns mouse into the second pad port. It moves with your mouse while the keyboard is captured\n"
-                + "(the keyboard-capture key, Scroll Lock by default): the pointer is then held in the picture.",
+            ToolTipText = "The Towns mouse in pad port 2: it follows your mouse while the keyboard is captured.",
         };
         menu.DropDownItems.Add(mouse);
         menu.DropDownOpening += (_, _) =>
