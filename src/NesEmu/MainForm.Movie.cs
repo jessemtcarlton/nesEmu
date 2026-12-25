@@ -71,7 +71,7 @@ public sealed partial class MainForm
             exportBk2.Text = "Export last movie as &BizHawk .bk2…" + (exportBk2.Enabled ? "" : noMovie);
             bool hasMovie = Host.Tas != null || Host.Movies.Movie != null;
             _moviePlayStart.Enabled = hasMovie && !HardcoreRulesOn;
-            _moviePlayStart.Text = "Play from s&tart" + (HardcoreRulesOn ? HardcoreRules.MenuSuffix : hasMovie ? "" : " - no movie recorded yet");
+            _moviePlayStart.Text = "Play from s&tart" + PlayFromStartSuffix(hasMovie, HardcoreRulesOn);
             _movieReadOnly.Checked = Host.Movies.ReadOnly;
         };
         return m;
@@ -157,6 +157,9 @@ public sealed partial class MainForm
         };
         return m;
     }
+
+    /// <summary>The suffix of Play from start's label: the hardcore suffix while hardcore mode is on, else the reason when no movie is recorded.</summary>
+    internal static string PlayFromStartSuffix(bool hasMovie, bool hardcore) => hardcore ? HardcoreRules.MenuSuffix : hasMovie ? "" : " - no movie recorded yet";
 
     /// <summary>The netplay dialog's intro label. Its height is set once the dialog is themed and scaled (FitNetplayIntro).</summary>
     internal static Label NetplayInfoLabel(bool host, int top)
