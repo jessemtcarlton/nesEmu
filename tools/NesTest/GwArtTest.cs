@@ -6,11 +6,12 @@ using NesCore;
 using NesCore.GameAndWatch;
 using NesCore.Systems;
 
-// gwarttest [--part bzip2|rle|mgw|map|compose|fallback] [--mgw <dir>] [--roms <dir>] [--shots <dir>] [--frames n] [--map <draft.gwart>]...
+// gwarttest [--part bzip2|rle|mgw|map|builtin|compose|fallback] [--mgw <dir>] [--roms <dir>] [--shots <dir>] [--frames n] [--map <draft.gwart>]...
 // gwarttest --segments <rom|zip> [--hold <button>@<from>-<to>]... [--frames n] [--levels]
 //   Game & Watch artwork from the user's .mgw packages (NesCore.GameAndWatch): the bzip2 decoder (a reference stream and the
 //   test's own encoder), .rle pictures, .mgw archives and hostile ones, maps, compositing and the fallback to the segment grid,
-//   all on synthetic data made here. --mgw: the opt-in check of the built-in maps on the user's files and ROMs (per game: lit
+//   all on synthetic data made here; the built-in maps against the core's segment table and a package made from their own
+//   names (builtin). --mgw: the opt-in check of the built-in maps on the user's files and ROMs (per game: lit
 //   segments, how many are mapped, the unmapped ones; PNGs with --shots; --map adds draft maps). --segments: which segments light, frame by frame,
 //   under held buttons (the black-box tool the maps are worked out with; --levels prints every level).
 static class GwArtTest
@@ -57,6 +58,7 @@ static class GwArtTest
         if (part is null or "rle") RleChecks();
         if (part is null or "mgw") MgwChecks();
         if (part is null or "map") MapChecks();
+        if (part is null or "builtin") BuiltInChecks();
         if (part is null or "compose") ComposeChecks();
         if (part is null or "fallback") FallbackChecks();
         Console.WriteLine(_fails == 0 ? $"gwarttest: {_checks} checks ok" : $"gwarttest: {_fails} of {_checks} checks failed");
@@ -338,11 +340,68 @@ static class GwArtTest
         }
         catch (FormatException e) { Check($"map: the message names the line ({e.Message})", e.Message.Contains("line 5", StringComparison.Ordinal)); }
         var builtIn = GwArtMap.BuiltIn(GwInputLayout.Buttons);
-        // none ships yet (see docs/cleanroom/GWARTWORK.md); any that is added must parse and name its ROMs and items
+        // every map that ships must parse and name its ROMs and items (BuiltInChecks checks each against its dump)
         Check($"map: the {builtIn.Count} built-in maps parse, each with items", builtIn.All(b => b.Items.Count > 0 && b.Roms.Count > 0));
         Check("map: the built-in maps are parsed once per button list", ReferenceEquals(GwArtMap.BuiltIn(GwInputLayout.Buttons), builtIn)
             && !ReferenceEquals(GwArtMap.BuiltIn([.. GwInputLayout.Buttons, "Extra"]), builtIn) && ReferenceEquals(GwArtMap.BuiltIn([.. GwInputLayout.Buttons]), GwArtMap.BuiltIn(GwInputLayout.Buttons)));
         Console.WriteLine(_fails == before ? $"map: ok ({builtIn.Count} built-in: {string.Join(", ", builtIn.Select(b => b.Title))})" : "map: FAILED");
+    }
+
+    // ---------------------------------------------------------------- the built-in maps
+
+    /// <summary>The program ROMs the built-in maps are for: each dump's CRC32 (No-Intro), its size (the chip) and the segment
+    /// outputs its game never drives (not wired on the unit: lit neither by the lamp test after ACL nor in play, found with
+    /// <c>--segments</c>; GWARTWORK.md). Every other output of the chip must be mapped.</summary>
+    static readonly (uint Crc, string Title, int RomSize, int[] NotWired)[] MappedDumps =
+    [
+        (0xCB820C32, "Mickey Mouse ~ Egg", Gw.Sm5aRomSize, []),
+    ];
+
+    /// <summary>Each built-in map: its CRC is a known dump's, every segment output the core has for that chip is mapped (or
+    /// listed as not wired), and every picture it names is found in a package made of exactly those names.</summary>
+    static void BuiltInChecks()
+    {
+        int before = _fails;
+        var maps = GwArtMap.BuiltIn(GwInputLayout.Buttons);
+        foreach (var (crc, title, _, _) in MappedDumps)
+            Check($"builtin: {title} ({crc:X8}) has a map", maps.Any(m => m.Roms.Contains(crc)));
+        foreach (var map in maps)
+        {
+            string name = map.Source;
+            var dumps = MappedDumps.Where(d => map.Roms.Contains(d.Crc)).ToList();
+            Check($"builtin {name}: every ROM CRC it names is a known dump ({string.Join(" ", map.Roms.Select(c => c.ToString("X8", CultureInfo.InvariantCulture)))})",
+                dumps.Count == map.Roms.Count && dumps.Count > 0);
+            foreach (var (crc, title, romSize, notWired) in dumps)
+            {
+                // the core's segment table for the dump's chip: an output past it can never light, every one below it can
+                var gw = new Gw { DiscardAudio = true };
+                gw.Load(new byte[romSize]);
+                int outputs = gw.SegmentLevels.Length;
+                var mapped = map.MappedSegments.ToHashSet();
+                var unmapped = Enumerable.Range(0, outputs).Where(s => !mapped.Contains(s) && !notWired.Contains(s)).ToList();
+                Check($"builtin {name}: all {outputs} segment outputs of {title} are mapped or not wired"
+                    + (unmapped.Count == 0 ? "" : " (unmapped: " + string.Join(" ", unmapped.Select(s => s + "=" + gw.SegmentName(s))) + ")"), unmapped.Count == 0);
+                var beyond = mapped.Where(s => s >= outputs).Order().ToList();
+                Check($"builtin {name}: no segment past the chip's {outputs}" + (beyond.Count == 0 ? "" : $" ({string.Join(" ", beyond)})"), beyond.Count == 0);
+                var both = notWired.Where(mapped.Contains).ToList();
+                Check($"builtin {name}: no segment both mapped and not wired" + (both.Count == 0 ? "" : $" ({string.Join(" ", both)})"), both.Count == 0);
+            }
+            // a package holding exactly the pictures the map names (each glyph of a digit): the map must find all of them
+            var names = new SortedSet<string>(StringComparer.OrdinalIgnoreCase) { map.Background };
+            foreach (var item in map.Items)
+            {
+                if (item.Kind == GwArtMap.ItemKind.Digit)
+                    for (int d = 0; d < 10; d++) names.Add(item.Picture.Replace("#", d.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal));
+                else names.Add(item.Picture);
+            }
+            int backW = Math.Max(8, map.Items.Select(i => i.X + 8).DefaultIfEmpty(0).Max()), backH = Math.Max(8, map.Items.Select(i => i.Y + 8).DefaultIfEmpty(0).Max());
+            var files = names.Select(n => (n, string.Equals(n, map.Background, StringComparison.OrdinalIgnoreCase) ? EmptyRle(backW, backH) : MakeRle(2, 2, Solid(2, 2, DotColour)))).ToList();
+            var art = GwArtwork.Build(map, MgwArchive.ParseArchive(MakeTar(files)), "synthetic");
+            Check($"builtin {name}: the {names.Count} pictures it names are all found ({(art.Missing.Count == 0 ? "none missing" : string.Join(" ", art.Missing))})", art.Missing.Count == 0);
+            Check($"builtin {name}: every item is placed on the background (no negative position)", map.Items.All(i => i.X >= 0 && i.Y >= 0));
+            Check($"builtin {name}: names its title, package and items", map.Title.Length > 0 && map.Mgw.EndsWith(".mgw", StringComparison.OrdinalIgnoreCase) && map.Items.Count > 0);
+        }
+        Console.WriteLine(_fails == before ? $"builtin: ok ({maps.Count} map(s): {string.Join(", ", maps.Select(m => $"{m.Title} {m.MappedSegments.Count()} segments"))})" : "builtin: FAILED");
     }
 
     // ---------------------------------------------------------------- compositing
@@ -653,6 +712,8 @@ static class GwArtTest
             }
             var lit = Enumerable.Range(0, ever.Length).Where(i => ever[i]).ToList();
             var unmapped = lit.Where(i => !mapped.Contains(i)).ToList();
+            // every segment the game lights (the lamp test after ACL, then the scripted play) must be mapped
+            if (unmapped.Count > 0) bad++;
             var dead = mapped.Where(i => i < ever.Length && !ever[i]).Order().ToList();
             Console.WriteLine($"{map.Source,-28} {Path.GetFileNameWithoutExtension(zip),-26} {"yes",-5} {lit.Count,4} {lit.Count - unmapped.Count,6} "
                 + (unmapped.Count == 0 ? "-" : string.Join(" ", unmapped.Select(i => i + "=" + gw.SegmentName(i))))
@@ -660,7 +721,7 @@ static class GwArtTest
                 + (art.Missing.Count == 0 ? "" : "  missing pictures: " + string.Join(" ", art.Missing))
                 + FormattableString.Invariant($"  layers {art.LayerPixels / 1e6:F2} Mpx"));
         }
-        Console.WriteLine(bad == 0 ? "mgw: ok" : $"mgw: {bad} map(s) failed");
+        Console.WriteLine(bad == 0 ? "mgw: ok" : $"mgw: {bad} map(s) failed (unbuildable, or a lit segment unmapped)");
         return bad;
     }
 
