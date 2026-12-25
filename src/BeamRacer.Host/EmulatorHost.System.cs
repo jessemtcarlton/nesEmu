@@ -372,6 +372,7 @@ public sealed partial class EmulatorHost
             Snes.RegionOverride = pal; Snes.AddOnBios = bios; Snes.SufamiSlotB = slotB;
             Snes.MsuMedia = netplay || path == null ? null : SnesMsuMedia.ForPath(path); // the MSU-1 files beside the game (SnesCore/SnesMsuMedia.cs)
             Snes.Load(image);
+            if (Snes.MsuMedia?.Refusal is { } refusal) Notice?.Invoke(refusal); // an MSU-1 file too big to read (SnesCore/SnesMsuMedia.cs)
             _slotBName = slotB == null ? null : slotBName;
         }, image, path, patchPath, ephemeralName, patchStatus);
     }

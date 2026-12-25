@@ -168,7 +168,7 @@ public sealed partial class SnesMsu1 : IDisposable
     {
         ClosePcm();
         _seek = 0; _dataPointer = 0; _dataBusy = 0; _audioBusy = 0;
-        _trackLow = 0; _volume = 0; _track = 0; // the page does not state the power-on volume: 0 (silent) is unverified
+        _trackLow = 0; _volume = 0; _track = 0; _level = 0; // the level ramps from silence, as it does after power-on // the page does not state the power-on volume: 0 (silent) is unverified
         _play = _repeat = _error = _trackOpen = _openPending = false;
         _playFixed = 0;
     }

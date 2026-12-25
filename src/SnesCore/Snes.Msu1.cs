@@ -79,6 +79,9 @@ public sealed partial class Snes
         ApplyMsuSection(body.Slice(used));
     }
 
+    /// <summary>The chip's own check of a loaded state, made once: a delegate made per load would allocate on every rewind frame.</summary>
+    [NonState] Func<bool>? _msuValid;
+
     void ApplyMsuSection(ReadOnlyMemory<byte> rest)
     {
         if (rest.Length == 0)
@@ -89,7 +92,14 @@ public sealed partial class Snes
             return;
         }
         if (Msu == null) throw new InvalidDataException(MsuFilesMissing);
-        var chip = Msu;
+        LoadMsuSection(Msu, rest);
+    }
+
+    /// <summary>Restores the chip's part of a state. Its header is checked before the chip changes; a part whose walk does not use
+    /// exactly its length is damaged (the undo of the caller restores the console). A separate method: a closure over the chip in
+    /// <see cref="ApplyMsuSection"/> would be allocated on every load, the game without files included.</summary>
+    void LoadMsuSection(SnesMsu1 chip, ReadOnlyMemory<byte> rest)
+    {
         ReadOnlySpan<byte> head = rest.Span;
         if (rest.Length < 12 || BinaryPrimitives.ReadUInt32LittleEndian(head) != MsuSectionMagic)
             throw new InvalidDataException("Damaged save state (the MSU-1 part)");
@@ -97,7 +107,9 @@ public sealed partial class Snes
             throw new InvalidDataException("Save state is from another build (its MSU-1 part)");
         int length = BinaryPrimitives.ReadInt32LittleEndian(head.Slice(8));
         if (length != rest.Length - 12) throw new InvalidDataException("Damaged save state (the MSU-1 part)");
-        StateSnapshot.Load(chip, rest.Slice(12), Array.Empty<Array>(), () => chip.StateIsConsistent());
+        _msuValid ??= () => Msu != null && Msu.StateIsConsistent();
+        int used = StateSnapshot.Load(chip, rest.Slice(12), Array.Empty<Array>(), _msuValid);
+        if (used != length) throw new InvalidDataException("Damaged save state (the MSU-1 part)");
         Apu.Msu = chip;
         chip.AfterStateLoad();
     }

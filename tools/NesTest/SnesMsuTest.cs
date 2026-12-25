@@ -53,6 +53,11 @@ static partial class SnesMsuTest
             Guard("DeflateCap", () => DeflateCap(dir));
             Guard("DamagedTrack", () => DamagedTrack(dir));
             Guard("HostChecks", () => HostChecks(dir));
+            Guard("StateSection", () => StateSection(media));
+            Guard("OpenerErrors", OpenerErrors);
+            Guard("ResetLevel", () => ResetLevel(media));
+            Guard("RefusalNotice", () => RefusalNotice(dir));
+            Guard("LibretroUnload", () => LibretroUnload(dir));
         }
         finally
         {

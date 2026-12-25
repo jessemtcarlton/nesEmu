@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO.Compression;
 using System.Text;
+using NesCore;
 using NesCore.Media;
 using SnesCore;
 
@@ -92,8 +93,10 @@ static partial class SnesMsuTest
         {
             z.CreateEntry("big.sfc", CompressionLevel.NoCompression).Open().Dispose();
             using (var s = z.CreateEntry("big.msu", CompressionLevel.NoCompression).Open()) s.Write(new byte[16]);
-            using (var s = z.CreateEntry("big-1.pcm", CompressionLevel.Optimal).Open()) s.Write(PcmBytes(frames, 0, 9000, 50));
-            using (var s = z.CreateEntry("big-2.pcm", CompressionLevel.NoCompression).Open()) s.Write(PcmBytes(frames, 0, 9000, 50));
+            using (var s = z.CreateEntry("big-1.pcm", CompressionLevel.Optimal).Open()) s.Write(NoisePcmBytes(frames, 0, 1));
+            using (var s = z.CreateEntry("big-2.pcm", CompressionLevel.NoCompression).Open()) s.Write(NoisePcmBytes(frames, 0, 2));
+            // a repeating track whose loop point is 2000 frames before its end: a repeat is reached after about 34 s
+            using (var s = z.CreateEntry("big-3.pcm", CompressionLevel.Optimal).Open()) s.Write(NoisePcmBytes(frames, frames - 2000, 3));
         }
         var media = SnesMsuMedia.ForZip(zip) ?? throw new InvalidOperationException("no Super NES ROM in the zip");
         var (secDeflated, allocDeflated, playedDeflated) = PlayAll(media, 1);
@@ -107,6 +110,88 @@ static partial class SnesMsuTest
         // not zero: the worst second allocates a few KB (measured: the stored copy's own worst second is about 0.6 KB; the rest is
         // not traced here, and it is not per sample: the mixing itself allocates nothing). The bound is 8 KB a second.
         Check(allocDeflated <= 8192, $"big deflated track: the worst second allocates at most 8 KB ({allocDeflated} bytes; the stored copy {allocStored})");
+        LoopAndRewind(media);
+    }
+
+    /// <summary>A deflated track is inflated once, when it opens: a repeat loop and a rewind (a state saved earlier in the same track,
+    /// loaded back) are then seeks in memory. Each step is timed like a second of sound; the steps must cost about the same as the
+    /// first second, and allocate no more than the bound.</summary>
+    static void LoopAndRewind(SnesMsuMedia media)
+    {
+        var rep = Chip(media);
+        Select(rep, 3);
+        rep.Write(7, 0x03); // play and repeat
+        var loopSecs = new List<double>();
+        long loopAlloc = 0;
+        for (int sec = 0; sec < 36; sec++) // past the end of the 34 s track: the loop back runs inside this
+        {
+            var (s, a) = PlayOne(rep);
+            if (sec >= 2) loopAlloc = Math.Max(loopAlloc, a);
+            loopSecs.Add(s);
+        }
+        Check(rep.PlayBit && rep.TrackOpen && (rep.StatusByte & 0x08) == 0, "big deflated track: a repeat plays on past the end of the track (still playing, no error)");
+        rep.Dispose();
+
+        var rw = Chip(media);
+        Select(rw, 3);
+        rw.Write(7, 0x03);
+        for (int sec = 0; sec < 30; sec++) PlayOne(rw);
+        var mark = new MemoryStream();
+        StateSnapshot.Save(rw, mark, Array.Empty<Array>());
+        byte[] saved = mark.ToArray();
+        for (int sec = 0; sec < 3; sec++) PlayOne(rw);
+        var rewindSecs = new List<double>();
+        long rewindAlloc = 0;
+        for (int k = 0; k < 4; k++)
+        {
+            long a0 = GC.GetAllocatedBytesForCurrentThread();
+            var sw = Stopwatch.StartNew();
+            StateSnapshot.Load(rw, saved, Array.Empty<Array>(), null);
+            rw.AfterStateLoad();
+            PlayOne(rw);
+            rewindSecs.Add(sw.Elapsed.TotalSeconds);
+            rewindAlloc = Math.Max(rewindAlloc, GC.GetAllocatedBytesForCurrentThread() - a0);
+        }
+        rw.Dispose();
+
+        double loopFirst = loopSecs[1], loopWorst = loopSecs.Skip(2).Max();
+        Console.WriteLine($"      big track, repeat and rewind: loop worst {loopWorst * 1000:F1} ms (first second {loopFirst * 1000:F1} ms), " +
+                          $"allocated worst {loopAlloc} B; rewind worst {rewindSecs.Max() * 1000:F1} ms, allocated worst {rewindAlloc} B");
+        Check(loopWorst <= 2 * loopFirst + 0.002, $"big deflated track: the repeat step costs about a second of play ({loopWorst * 1000:F1} ms, first {loopFirst * 1000:F1} ms)");
+        Check(loopAlloc <= 8192, $"big deflated track: a repeat allocates at most 8 KB a second ({loopAlloc} bytes)");
+        Check(rewindSecs.Max() <= 2 * rewindSecs[0] + 0.002 && rewindAlloc <= 8192,
+            $"big deflated track: a rewind to a state in the same track is a seek, not an open ({rewindSecs.Max() * 1000:F1} ms worst, {rewindAlloc} B)");
+    }
+
+    /// <summary>Plays one second of a chip (advance and mix at both host sample phases); the time and the bytes allocated.</summary>
+    static (double Seconds, long Alloc) PlayOne(SnesMsu1 m)
+    {
+        long a0 = GC.GetAllocatedBytesForCurrentThread();
+        var sw = Stopwatch.StartNew();
+        for (int i = 0; i < SnesMsu1.DspRate; i++)
+        {
+            m.Advance();
+            float l = 0, r = 0;
+            m.Mix(0.5, ref l, ref r);
+            m.Mix(1.0, ref l, ref r);
+        }
+        return (sw.Elapsed.TotalSeconds, GC.GetAllocatedBytesForCurrentThread() - a0);
+    }
+
+    /// <summary>Noise-like stereo PCM (an xorshift sequence, not a tone): its deflate is nearly as large as the file, so the deflated copy
+    /// is not a trivially small one to inflate.</summary>
+    static byte[] NoisePcmBytes(int frames, int loop, uint seed)
+    {
+        var bytes = new byte[8 + frames * 4];
+        "MSU1"u8.CopyTo(bytes);
+        BitConverter.TryWriteBytes(bytes.AsSpan(4), loop);
+        uint x = seed * 2654435761u + 1;
+        for (int i = 8; i < bytes.Length; i += 2)
+        {
+            x ^= x << 13; x ^= x >> 17; x ^= x << 5;
+            bytes[i] = (byte)x; bytes[i + 1] = (byte)(x >> 8);
+        }
+        return bytes;
     }
 
     /// <summary>Plays one track of the media to its end; the time and allocation of each second of sound.</summary>

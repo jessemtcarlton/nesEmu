@@ -40,7 +40,9 @@ public sealed class SnesMsuMedia
         return new SnesMsuMedia(Path.GetFileNameWithoutExtension(full), file =>
         {
             string p = Path.Combine(dir, file);
-            return File.Exists(p) ? new FileStream(p, FileMode.Open, FileAccess.Read, FileShare.ReadWrite) : null;
+            if (!File.Exists(p)) return null;
+            try { return new FileStream(p, FileMode.Open, FileAccess.Read, FileShare.ReadWrite); }
+            catch (UnauthorizedAccessException) { return null; } // a file the user may not read plays as missing (the chip's error bit)
         });
     }
 
@@ -80,8 +82,31 @@ public sealed class SnesMsuMedia
         string baseName = Path.GetFileNameWithoutExtension(game);
         SnesMsuMedia? media = null;
         media = new SnesMsuMedia(baseName, file => OpenInZip(openZip, folder + file, file, m => media!.Refusal ??= m));
+        // the game's MSU-1 files are checked now, not when the chip asks for them: a refusal reaches the host's notice at load
+        foreach (string file in MsuFilesIn(openZip, folder, baseName))
+            OpenInZip(openZip, folder + file, file, m => media!.Refusal ??= m)?.Dispose();
         return media;
     }
+
+    /// <summary>The MSU-1 file names beside the game in its zip folder (the data file and the numbered tracks), from the central directory.</summary>
+    static List<string> MsuFilesIn(Func<Stream> openZip, string folder, string baseName)
+    {
+        var files = new List<string>();
+        using var zip = new ZipArchive(openZip(), ZipArchiveMode.Read);
+        foreach (var entry in zip.Entries)
+        {
+            if (!entry.FullName.StartsWith(folder, StringComparison.Ordinal)) continue;
+            string file = entry.FullName[folder.Length..];
+            if (file.Contains('/')) continue;
+            if (file == baseName + ".msu" || IsTrackName(file, baseName)) files.Add(file);
+        }
+        return files;
+    }
+
+    /// <summary>"&lt;base&gt;-&lt;digits&gt;.pcm": the name of a numbered track.</summary>
+    static bool IsTrackName(string file, string baseName) =>
+        file.Length > baseName.Length + 5 && file.StartsWith(baseName + "-", StringComparison.Ordinal)
+        && file.EndsWith(".pcm", StringComparison.Ordinal) && file[(baseName.Length + 1)..^4].All(char.IsAsciiDigit);
 
     /// <summary>Opens a file of a zip. A deflated entry over <see cref="SnesMsu1.MaxDeflatedSize"/> is refused (null, and <paramref name="refuse"/>
     /// gets the reason): each seek back in it inflates it again from the start, so it would stall the emulator.</summary>

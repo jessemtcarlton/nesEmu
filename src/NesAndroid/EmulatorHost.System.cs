@@ -225,6 +225,7 @@ public sealed unsafe partial class EmulatorHost
                     Snes.RegionOverride = pal; Snes.AddOnBios = bios; Snes.SufamiSlotB = slotB;
                     Snes.MsuMedia = msu;
                     Snes.Load(image);
+                    if (msu?.Refusal is { } refusal) Notice?.Invoke(refusal); // an MSU-1 file too big to read (SnesCore/SnesMsuMedia.cs)
                     _slotBSave = slotB == null ? null : slotBSave;
                 };
                 break;

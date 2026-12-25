@@ -25,7 +25,16 @@ public partial class MainActivity
         return new SnesMsuMedia(baseName, file =>
         {
             var u = siblings.FirstOrDefault(s => string.Equals(s.Name, file, StringComparison.OrdinalIgnoreCase)).Uri;
-            return u == null ? null : OpenSeekable(u);
+            return u == null ? null : TryOpenSeekable(u);
         });
+    }
+
+    /// <summary>A file beside the game as a stream, or null when the system refuses it: the chip then plays it as missing. A Java
+    /// exception from the content resolver must not come out of the emulator's frame (SnesMsu1 reads through this opener).</summary>
+    Stream? TryOpenSeekable(Android.Net.Uri u)
+    {
+        try { return OpenSeekable(u); }
+        catch (Java.Lang.SecurityException) { return null; }
+        catch (Java.IO.IOException) { return null; }
     }
 }

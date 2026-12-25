@@ -76,8 +76,13 @@ MSU-1 description below and nothing else. No emulator source was read, and no ga
 
 **Document used.** "Programming the MSU1", https://helmet.kafuka.org/msu1.htm, "Working draft, revision 2 — May 25, 2012",
 which credits byuu as the MSU1's designer and cites http://byuu.org/msu1/. Read: the page's content is recorded here from the
-round-2 brief, which quotes it; this agent did not open the page in this session, so the wording below is the brief's and has
-not been compared with the page text again. (unverified: the wording and the revision date are as the brief gives them.)
+round-2 brief, which quotes it. This agent did not open the page. A reviewer (Proof, round 2) read the page and found that the
+stated list below matches it; the wording and the revision date are as the brief gives them (unverified).
+
+**Where the chip differs from the page (deliberate):** the page describes a cartridge: its game's database entry (gamename.xml)
+declares the chip, and the files sit in a folder (program.rom, msu1.rom, track-#.pcm). This core does neither: the chip is on
+whenever a "<game>.msu" file is beside the game (or in its zip folder), and the folder layout is not read. The chip's tracks are the
+"<game>-<n>.pcm" files, as the page's file naming gives them.
 
 **Stated by the page (as the brief quotes it):**
 
@@ -111,14 +116,15 @@ not been compared with the page text again. (unverified: the wording and the rev
   come from, and the test tracks written here are signed; the page's wording may refer only to the header (unverified).
 - Volume: the gain is reached over 5 ms (a ramp, so a change does not click) and mixed linearly; the sum of the chip and the
   S-DSP is bent smoothly above 0.9 of full scale rather than clipped (unverified: a sound-quality choice, not a rule of the format).
-- No resume bit (the page states none); the chip ignores bit 2.
-- A track select stops the playing track, as the page says; a repeat change keeps the place on the track (the position is taken
-  before the setting changes).
+- No resume bit (the page states none); the chip ignores bit 2 (unverified).
+- A track select stops the playing track, as the page says; a repeat change keeps the place on the track (unverified: the position
+  is taken before the setting changes).
 - A loop point at or past the track's end loops from the start of the track (unverified).
 - A missing, unreadable or damaged track (a deflated entry that breaks off) sets the error bit and plays silence; the play bit still
-  shows as set.
-- Deflated tracks over 8 MiB uncompressed are refused: a loop or a seek back inflates a deflated entry from its first byte, so the
-  cost grows with the file; the zip should store the tracks uncompressed. The number is a choice (8 MiB, about 47 s of audio).
+  shows as set (unverified: a choice; the page does not say what a missing track does to the play bit).
+- A deflated track is inflated once, when it opens, into memory; a loop or a rewind inside it is then a seek in that copy. Deflated
+  tracks over 8 MiB uncompressed are refused (the copy's size is the cap; the number is a choice, about 47 s of audio), and the zip
+  should store the tracks uncompressed: a stored track is read in place, with no cap (unverified: a design choice).
 - Netplay: the chip's files are not checked against the peer's (the netplay offer has no field for them), so a host with them
   refuses to host the game, and a joiner's copy runs without them. A design decision, not a property of the format.
 

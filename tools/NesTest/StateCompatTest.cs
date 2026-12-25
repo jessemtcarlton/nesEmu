@@ -257,11 +257,18 @@ static class StateCompatTest
             {
                 File.WriteAllBytes(Path.Combine(work, "fix.sfc"), rom);
                 File.WriteAllBytes(Path.Combine(work, "fix.msu"), new byte[16]);
-                File.WriteAllBytes(Path.Combine(work, "fix-1.pcm"), [(byte)'M', (byte)'S', (byte)'U', (byte)'1', 0, 0, 0, 0, 0, 0, 0, 0]);
+                var track = new byte[8 + 2000 * 4]; // a track of 2000 silent frames: it plays before the load
+                "MSU1"u8.CopyTo(track);
+                File.WriteAllBytes(Path.Combine(work, "fix-1.pcm"), track);
                 var y = new Snes { MsuMedia = SnesMsuMedia.ForFile(Path.Combine(work, "fix.sfc")) };
                 y.Load(rom);
+                y.Msu!.Write(4, 1); y.Msu.Write(5, 0);
+                for (int i = 0; i < 4; i++) y.RunFrame();
+                y.Msu.Write(7, 0x01);
+                bool playing = y.Msu.PlayBit && y.Msu.TrackOpen && y.Msu.SelectedTrack == 1;
+                Check("Super NES state of build " + name + ": track 1 plays before the load (the state must reset it)", playing);
                 string? err2 = Error(() => y.LoadState(File.ReadAllBytes(f)));
-                Check("Super NES state of build " + name + " loads into a game with MSU-1 files (the chip at power on)",
+                Check("Super NES state of build " + name + " loads into a game with MSU-1 files (the chip reset: no play, track 0)",
                     err2 == null && y.Msu != null && !y.Msu.PlayBit && y.Msu.SelectedTrack == 0, $"({err2 ?? "loaded"})");
                 y.CloseMsu();
             }

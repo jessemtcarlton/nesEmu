@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Globalization;
 using NesCore;
+using NesCore.Media;
 
 namespace SnesCore;
 
@@ -16,10 +17,11 @@ public sealed partial class SnesMsu1
     /// <summary>The track rate: 44.1 kHz, 16-bit stereo.</summary>
     public const int PcmRate = 44100;
 
-    /// <summary>The "MSU1" signature and the 32-bit loop point (in samples) that open a .pcm file.</summary>
-    /// <summary>The window is 4096 frames (16 KB): a deflated track is inflated in reads of that size, and each read allocates a little
-    /// inside System.IO.Compression, so fewer, larger reads keep the playback's allocation low.</summary>
-    const int PcmHeader = 8, PcmWindowFrames = 4096;
+    /// <summary>The header of a .pcm file: the "MSU1" signature and the 32-bit loop point (in samples).</summary>
+    const int PcmHeader = 8;
+
+    /// <summary>The window is 4096 frames (16 KB): the reads of a track are of that size, so the playback's copies stay few.</summary>
+    const int PcmWindowFrames = 4096;
 
     [NonState] Stream? _pcm;
     [NonState] int _pcmTrack = -1;
@@ -27,8 +29,8 @@ public sealed partial class SnesMsu1
     [NonState] readonly byte[] _pcmWin = new byte[PcmWindowFrames * 4];
     [NonState] long _pcmWinStart = -1;
     [NonState] int _pcmWinCount;
-    /// <summary>Above this a deflated file is refused (a seek back inflates it again from its first byte, so a loop back costs time in
-    /// proportion to the file): 8 MiB, about 47 s of 44.1 kHz stereo. Stored files have no limit.</summary>
+    /// <summary>Above this a deflated file is refused: it is inflated once, when it opens, into one array of this size at most (8 MiB,
+    /// about 47 s of 44.1 kHz stereo). Stored files have no limit and are read in place.</summary>
     public const long MaxDeflatedSize = 8 << 20;
 
     /// <summary>The file name of the selected track: "&lt;base&gt;-&lt;n&gt;.pcm".</summary>
@@ -45,6 +47,7 @@ public sealed partial class SnesMsu1
         {
             _pcm = _media.Open(TrackFile());
             if (_pcm == null) { _error = true; return; }
+            if (_pcm is ZipEntryStream { Deflated: true } deflated) _pcm = InflateOnce(deflated);
             Span<byte> head = stackalloc byte[PcmHeader];
             _pcm.Position = 0;
             if (_pcm.ReadAtLeast(head, PcmHeader, throwOnEndOfStream: false) < PcmHeader || !head[..4].SequenceEqual("MSU1"u8))
@@ -59,10 +62,26 @@ public sealed partial class SnesMsu1
             if (_loop >= _frames) _loop = 0; // a loop point past the end: the track loops from its start
             _trackOpen = true;
         }
-        catch (Exception e) when (e is IOException or InvalidDataException or NotSupportedException)
+        catch (Exception e) when (e is IOException or InvalidDataException or NotSupportedException or UnauthorizedAccessException)
         {
             _error = true;
             ClosePcm();
+        }
+    }
+
+    /// <summary>A deflated track is read from memory after this: a loop back or a rewind then costs a copy, not an inflate of the file from
+    /// its first byte (15-18 ms a step before). The array is the track's size, at most <see cref="MaxDeflatedSize"/>, and only the open
+    /// track holds one.</summary>
+    static MemoryStream InflateOnce(Stream deflated)
+    {
+        using (deflated)
+        {
+            long length = deflated.Length;
+            if (length > MaxDeflatedSize) throw new InvalidDataException("A deflated track is larger than the cap.");
+            var bytes = new byte[length];
+            if (deflated.ReadAtLeast(bytes, bytes.Length, throwOnEndOfStream: false) < bytes.Length)
+                throw new InvalidDataException("A deflated track ends before its length.");
+            return new MemoryStream(bytes, writable: false);
         }
     }
 
@@ -141,7 +160,7 @@ public sealed partial class SnesMsu1
 
     /// <summary>Adds the track's sound to one host sample. <paramref name="frac"/> is where the host sample falls between the last
     /// two sound-module samples (1 = at the latest one); the track is interpolated linearly at that moment and scaled by the
-    /// volume register (0-255, linear: the curve is not verified, see the cleanroom file).</summary>
+    /// volume register's ramped level: linear, as the page's "linear scale" says (the curve's shape beyond that is not verified: see the cleanroom file).</summary>
     public void Mix(double frac, ref float left, ref float right)
     {
         if (!Audible) return;
