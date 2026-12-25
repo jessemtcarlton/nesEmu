@@ -178,7 +178,8 @@ starting 520 clocks into vblank), the auto-joypad registers $4218-$421F and the 
   Notes").
 - **Resampling** (`SnesApu.Output`): each 32 kHz DSP sample produces as many host samples as fall before it, linearly
   interpolated between the previous and current DSP sample, into a 16384-frame ring. `snestest` checks that one second
-  gives 44100 / 48000 samples at those rates.
+  gives 44100 / 48000 samples at those rates. The MSU-1 track (when the game has one) is mixed into the same output
+  (`SnesMsu1.Mix`, see the MSU-1 section).
 
 ## Cartridges and enhancement chips
 
@@ -213,10 +214,42 @@ load; exposed as `.srm` through `BatteryRam` / `GetBatteryRam` / `LoadBatteryRam
 A refused game throws `SnesUnsupportedChipException` from `Snes.Load` with a message such as `"<title>" needs the Super
 FX (GSU) coprocessor, which this Super NES core does not emulate yet` (`SnesCartridge.ChipName`); the apps show it instead
 of a black screen. Sufami Turbo and Satellaview support is being developed on another branch and is **not** part of this
-core yet; on this branch both are only detected and refused. MSU-1 is not present.
+core yet; on this branch both are only detected and refused.
 
 Chips are reached through the cartridge map's chip pages (`SnesCartridge.PageChip`, `ChipRegisterAt`) and implement the
 small `SnesCoprocessor` base (`Read`, `Write`, `Reset`).
+
+## MSU-1 add-on
+
+The MSU-1 is the cartridge add-on that plays CD-quality music and sound from files beside the game. It is a chip of its
+own, not a cartridge board: `SnesMsu1` (`SnesMsu1.cs`, `SnesMsu1.Track.cs`) answers the registers at $2000-$2007 in banks
+00-3F and 80-BF (the bus, `Snes.cs`), and `Snes.Msu1.cs` attaches it to the game. The clean-room record is in
+[SNESCORE.md](../../cleanroom/SNESCORE.md), "MSU-1".
+
+- **Files.** The game's data file `<game>.msu` and its tracks `<game>-<n>.pcm` are read from the game's folder, or from
+  the zip the game is in (the same folder of the zip). `SnesMsuMedia` (`SnesMsuMedia.cs`) is the host's opener; the
+  desktop, Android and libretro hosts give it the files beside the game. Without a `.msu` the chip is not there and the
+  game sees open bus at $2000 (as on a plain cartridge).
+- **Registers.** $2000 status (data busy, audio busy, repeat, playing, error, revision 1), $2001 data port (the byte at the
+  data pointer, which moves on), $2002-$2007 the ID "S-MSU1". Writes: $2000-$2003 the data seek address (the seek starts with
+  the $2003 write), $2004-$2005 the track (selected by the $2005 write), $2006 volume, $2007 control (bit 0 play, bit 1 repeat).
+- **Timing.** The chip advances once per 32 kHz sound sample, from the sound module. A data seek keeps the data-busy bit for
+  3 ms and a track select keeps the audio-busy bit for 10 ms while the track opens; both are estimates (unverified). A
+  track is opened when its busy time ends; a missing or unreadable track sets the error bit and plays silence.
+- **Tracks.** Opened only when selected and read in 4 KiB windows as the sound needs them, never all at once. A track
+  loops at its loop point, or stops at its end when it does not repeat. The playback position is kept on an unwrapped time
+  line, so a host sample just before a loop is read from the end of the track.
+- **Mixing.** Each host sample of `SnesApu.Output` adds the track at the host sample's moment (linear interpolation of the
+  44.1 kHz frames), scaled by the volume register, linear from 0 to 255 (unverified curve). It goes into the same ring as the
+  S-DSP sound, so there is no new audio thread and no allocation per sample.
+- **Save states.** The register side (seek pointer, track, volume, control, busy counters, playback position) is part of the
+  state. A loaded state reopens the track it had at the saved sample, so rewind, run-ahead and states work with the track
+  playing. The files are not in the state: a state from a game whose files are missing loads, with the error bit set.
+- **Netplay.** Netplay can't check that both players have the same files, so a host whose game has them is refused
+  ("... can't be hosted", naming the files) and a joiner plays its own copy without them.
+- **Not done.** The later revisions' resume bit is ignored; the exact data-read value while busy is not modelled; a deflated
+  entry in a zip is inflated again for each backward seek (a stored entry is read in place, as the user's zip is); the
+  Android picker can't list the folder, so the files are not found there.
 
 ## Firmware
 
@@ -241,6 +274,7 @@ choice, nothing firmware-related travels with save states.
 - The Cx4 data ROM is rebuilt, not saved; the chip's RAM, ports and registers are saved.
 - `StateHash` (FNV-1a over both CPUs, clocks, all RAMs and key PPU registers) is used for desync checks.
 - The audio resampler position is saved; the old `_accN` field is kept always zero so the layout does not change.
+- The MSU-1 chip's registers and playback position are saved as `Snes.Msu` (the files are not; see the MSU-1 section).
 
 ## Testing
 
@@ -250,6 +284,7 @@ choice, nothing firmware-related travels with save states.
 | `NesTest snestest --part spc` | SingleStepTests SPC700 (SLEEP / STOP skipped) | All pass (commit `8c6462a`) |
 | `NesTest snestest --part roms` | gilyon cputest-basic / cputest-full / spctest; krom CPU tests; krom picture ROMs shown after 2 s | gilyon all "Success", krom CPU 30/30 (commit `d6013bf`) |
 | `NesTest snestest --part state` | Sample counts at 44100 / 48000 Hz, determinism of two consoles, raw and file save-state round trips, damaged state refused | (no stored figure) |
+| `NesTest msutest` (`SnesMsuTest.cs`) | MSU-1 on synthetic files: ID, data port and seek, track select and busy bits, loop and stop, missing track, volume, the level and loop click after resampling, zip entries, the bus at $2000, a state loaded into a new console plays the same sound | (the run's own count; see the report) |
 | `NesTest coretest` (`CoreTest.Snes.cs`) | Rewind, run-ahead with exact audio, rollback netplay, movies with a power cycle, RAM search, achievements map | All pass (commit `0769a3c`) |
 | `NesTest sneschips` | Chip command checks (DSP-1 protocol and commands, DSP-2, ST010, Cx4 programs and data ROM) | 50 DSP-1 checks at the time of `c31ea93`; later commits add DSP-2, Cx4, ST010 checks |
 | `NesTest sneschips sweep` | Boots every chip game of a set for 60 s | 16 DSP-1 games load and run (SNESCHIPS.md) |

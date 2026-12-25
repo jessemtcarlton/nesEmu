@@ -85,6 +85,23 @@ A `.zip` opens like the file inside it:
 - The library lists a zip under the system of the first game inside it. Zips holding nothing BeamRacer runs (another
   system's game, a zip of zips, a damaged zip) are not listed.
 
+## Super NES MSU-1 files
+
+Some Super NES games use the MSU-1 add-on: their music and sound come from files beside the game, not from the console's
+sound chip. Put the files in the game's folder with the game's name (without its extension):
+
+- **`Game.msu`**: the data file the game reads while it runs.
+- **`Game-1.pcm`, `Game-2.pcm`, ...**: the tracks (44.1 kHz, 16-bit stereo, with a loop point in each file's header).
+
+A game with a `.msu` file beside it runs with the add-on, and a game without one runs as it always did. The files are read
+where they are, as the game asks for them: a track is open only while it plays, and the files are never copied. A track
+that is missing plays as silence. In a zip, put the `.msu` and `.pcm` files in the same folder of the zip as the game. The
+library lists the game once, and the files themselves are not listed as games. On Android, open the game from the library
+folder (as with discs): the picker does not list the folder, so a game opened from it runs without its files.
+
+Netplay: a host whose game uses the files is refused ("... can't be hosted"), since the two players could then hear different
+music. A joiner whose own copy has the files plays it without them, which keeps both sides the same.
+
 ## Playlists (.m3u) and disk sets
 
 Desktop: an `.m3u` file lists a game's disks, tapes or CDs in play order, one per line (lines starting with `#` are

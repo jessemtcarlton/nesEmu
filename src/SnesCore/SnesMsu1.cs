@@ -38,8 +38,8 @@ public sealed partial class SnesMsu1 : IDisposable
     byte _trackLow, _volume;
     ushort _track;
     bool _play, _repeat, _error, _trackOpen, _openPending;
-    /// <summary>The playback position: 44.1 kHz frames times <see cref="DspRate"/>, so it advances by <see cref="PcmRate"/> every
-    /// 32 kHz sample without rounding.</summary>
+    /// <summary>The playback position on the track's own time line (not wrapped at the loop: see <see cref="MapUnits"/>): a frame is
+    /// <see cref="DspRate"/> units, and each 32 kHz sample adds <see cref="PcmRate"/>, so it never rounds.</summary>
     long _playFixed;
 
     /// <summary>The MSU-1 chip for a game whose data file is in <paramref name="media"/>, or null when there is no "&lt;base&gt;.msu"
@@ -99,7 +99,9 @@ public sealed partial class SnesMsu1 : IDisposable
                 break;
             case 7:
                 // bit 0 plays, bit 1 repeats; clearing bit 0 pauses at the current position. (The resume bit of later
-                // revisions is not implemented: its exact rule is not in the copy of the specification used.)
+                // revisions is not implemented: its exact rule is not in the copy of the specification used.) The position
+                // is taken on the track before the repeat setting changes, so a track that has looped keeps its place.
+                _playFixed = MapUnits(_playFixed);
                 _play = (v & 1) != 0;
                 _repeat = (v & 2) != 0;
                 break;
@@ -141,13 +143,7 @@ public sealed partial class SnesMsu1 : IDisposable
         if (!_play || !_trackOpen) return;
         _playFixed += PcmRate;
         long end = _frames * DspRate;
-        if (_playFixed < end) return;
-        if (_repeat)
-        {
-            long span = (_frames - _loop) * DspRate; // at least one frame: the loop point is inside the track
-            _playFixed = _loop * DspRate + (_playFixed - end) % span;
-        }
-        else
+        if (!_repeat && _playFixed >= end)
         {
             _playFixed = end;
             _play = false;
@@ -187,9 +183,8 @@ public sealed partial class SnesMsu1 : IDisposable
     /// <summary>The status register as the game reads it at $2000.</summary>
     public byte StatusByte => Status();
 
-    /// <summary>The playback position: a track frame is <see cref="DspRate"/> units, and each sound sample adds
-    /// <see cref="PcmRate"/> units (so the frame index is this value divided by <see cref="DspRate"/>).</summary>
-    public long PlayPosition => _playFixed;
+    /// <summary>The playback position in track units (a frame is <see cref="DspRate"/> units; see the field), after the loop.</summary>
+    public long PlayPosition => MapUnits(_playFixed);
 
     /// <summary>The data pointer (the address the next $2001 read returns).</summary>
     public long DataPointer => _dataPointer;

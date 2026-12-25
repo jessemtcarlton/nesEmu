@@ -69,7 +69,9 @@ static class SnesMsuTest
 
     /// <summary>A .pcm: "MSU1", the loop point, then <paramref name="frames"/> stereo frames of a sine with the given period in frames
     /// (the right channel is a quieter copy, so a channel mix-up shows).</summary>
-    static void WritePcm(string path, int frames, int loop, short amplitude, int period)
+    static void WritePcm(string path, int frames, int loop, short amplitude, int period) => File.WriteAllBytes(path, PcmBytes(frames, loop, amplitude, period));
+
+    static byte[] PcmBytes(int frames, int loop, short amplitude, int period)
     {
         var bytes = new byte[8 + frames * 4];
         "MSU1"u8.CopyTo(bytes);
@@ -81,7 +83,7 @@ static class SnesMsuTest
             BitConverter.TryWriteBytes(bytes.AsSpan(8 + i * 4), l);
             BitConverter.TryWriteBytes(bytes.AsSpan(10 + i * 4), r);
         }
-        File.WriteAllBytes(path, bytes);
+        return bytes;
     }
 
     /// <summary>Advances the chip by <paramref name="samples"/> sound samples.</summary>
@@ -243,14 +245,7 @@ static class SnesMsuTest
         {
             z.CreateEntry("pack.sfc", CompressionLevel.NoCompression).Open().Dispose();
             using (var s = z.CreateEntry("pack.msu", CompressionLevel.NoCompression).Open()) s.Write(msu);
-            using (var s = z.CreateEntry("pack-1.pcm", CompressionLevel.Optimal).Open())
-            {
-                string tmp = Path.Combine(dir, "pack-1.tmp");
-                WritePcm(tmp, 1000, 0, 9000, 50);
-                using var src = File.OpenRead(tmp);
-                src.CopyTo(s);
-                File.Delete(tmp);
-            }
+            using (var s = z.CreateEntry("pack-1.pcm", CompressionLevel.Optimal).Open()) s.Write(PcmBytes(1000, 0, 9000, 50));
         }
         var media = SnesMsuMedia.ForZip(zip) ?? throw new InvalidOperationException("the zip holds no Super NES ROM");
         var m = Chip(media); // (the .sfc entry is empty: the game is named by the zip's file name)
@@ -282,21 +277,25 @@ static class SnesMsuTest
         prog.RunFrame(); prog.RunFrame();
         Check(prog.PeekBus(0x000100) == (byte)'S' && prog.PeekBus(0x000101) == 0x01,
             $"bus: $2002 reads the ID and $2000 the status through the CPU (${prog.PeekBus(0x100):X2}, ${prog.PeekBus(0x101):X2})");
-        // a state taken mid-track, loaded back: the track reopens at the saved sample and plays the same sound again
+        // a state taken mid-track, loaded into a fresh console (the track is not open there): the track reopens at the saved
+        // sample and plays the same sound again
         snes.Msu!.Write(4, 1); snes.Msu.Write(5, 0);
-        snes.Msu.Write(7, 0x03);
+        snes.Msu.Write(6, 255); snes.Msu.Write(7, 0x03);
         for (int i = 0; i < 30; i++) snes.RunFrame();
         snes.ReadSamples(new float[1 << 16]);
         byte[] state = snes.SaveState();
         long saved = snes.Msu.PlayPosition;
         for (int i = 0; i < 10; i++) snes.RunFrame();
         float[] first = Drain(snes);
-        snes.LoadState(state);
-        Check(snes.Msu!.TrackOpen && snes.Msu.PlayPosition == saved, $"state: loading reopens the track at the saved sample ({snes.Msu.PlayPosition} = {saved})");
-        for (int i = 0; i < 10; i++) snes.RunFrame();
-        float[] second = Drain(snes);
+        var replay = new Snes { MsuMedia = media };
+        replay.Load(rom);
+        replay.LoadState(state);
+        Check(replay.Msu!.TrackOpen && replay.Msu.PlayPosition == saved, $"state: loading into a new console reopens the track at the saved sample ({replay.Msu.PlayPosition} = {saved})");
+        for (int i = 0; i < 10; i++) replay.RunFrame();
+        float[] second = Drain(replay);
         Check(first.Length > 0 && first.AsSpan().SequenceEqual(second), $"state: the sound after a load equals the sound of the first run ({first.Length} floats)");
         Check(first.Any(v => v != 0), "state: the sound is not silent (the track is mixed)");
+        replay.Msu.Dispose();
         // a state from a game without MSU-1 files is refused by the chip's absence, not by a crash
         var plain = new Snes();
         plain.Load(rom);

@@ -196,7 +196,7 @@ static partial class SnesTest
     {
         if (a.Length < 2) { Console.WriteLine("usage: snesrun <rom|zip> [--frames N] [--start]"); return 2; }
         int frames = 600;
-        bool start = false;
+        bool start = false, msu = false;
         string? png = null;
         int portLog = 0, trace = 0;
         uint stopAt = uint.MaxValue, countPc = uint.MaxValue;
@@ -205,14 +205,15 @@ static partial class SnesTest
         {
             if (a[i] == "--frames") frames = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
             else if (a[i] == "--start") start = true;
+            else if (a[i] == "--msu") msu = true; // the MSU-1 files beside the game are used, and the sound is kept (counts and levels printed)
             else if (a[i] == "--png") png = a[++i];
             else if (a[i] == "--count-pc") countPc = Convert.ToUInt32(a[++i], 16);
             else if (a[i] == "--stop-at") stopAt = Convert.ToUInt32(a[++i], 16);
             else if (a[i] == "--trace") trace = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
             else if (a[i] == "--ports") portLog = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
         }
-        var s = new Snes();
-        s.Apu.DiscardOutput = true;
+        var s = new Snes { MsuMedia = msu ? SnesMsuMedia.ForPath(a[1]) : null };
+        s.Apu.DiscardOutput = !msu;
         Console.WriteLine(SnesCartridge.DescribeHeaders(LoadRomFile(a[1])));
         try { s.Load(LoadRomFile(a[1])); }
         catch (Exception e) when (e is InvalidDataException or NotSupportedException) { Console.WriteLine($"not loaded: {e.Message}"); return 1; }
@@ -249,10 +250,23 @@ static partial class SnesTest
         }
         Console.WriteLine($"{c.Title} | {c.Mapping} header {c.HeaderOffset:X} | {c.Rom.Length / 1024} KiB ROM, {c.Sram.Length / 1024} KiB RAM{(c.HasBattery ? " battery" : "")} | {(c.FastRom ? "FastROM" : "SlowROM")} | {s.RegionName} {s.FrameRate:F4} Hz");
         var sw = Stopwatch.StartNew();
+        var audio = new float[1 << 16];
+        long audioSamples = 0, audioNonZero = 0;
+        double audioPeak = 0, audioSquares = 0;
         for (int f = 1; f <= frames; f++)
         {
             if (start) s.SetButtons(0, (ushort)(f % 120 is >= 100 and < 106 ? 0x0008 : f % 120 is >= 60 and < 66 ? 0x0100 : 0));
             s.RunFrame();
+            if (msu)
+                for (int n = s.ReadSamples(audio); n > 0; n = s.ReadSamples(audio))
+                    for (int k = 0; k < n; k++)
+                    {
+                        double v = audio[k];
+                        audioSamples++;
+                        if (v != 0) audioNonZero++;
+                        audioPeak = Math.Max(audioPeak, Math.Abs(v));
+                        audioSquares += v * v;
+                    }
             if (f % 60 == 0) Console.WriteLine($"  frame {f}: hits {hits} {s.FrameWidth}x{s.FrameHeight} hash {FrameHash(s):X8} colours {DistinctColors(s, 256)} PC {s.Cpu.PBR:X2}:{s.Cpu.PC:X4} SPC {s.Apu.Smp.PC:X4}");
         }
         Console.WriteLine($"{frames} frames in {sw.Elapsed.TotalSeconds:F2} s = {frames / sw.Elapsed.TotalSeconds:F0} fps headless");
@@ -266,6 +280,7 @@ static partial class SnesTest
         for (int i = 0; i < 0x100; i++) Console.Write($"{(i % 32 == 0 ? "\n  " : " ")}{s.PeekBus(s.Cpu.D + i):X2}");
         Console.WriteLine();
         Console.WriteLine($"APU ports out {s.Apu.PortOut[0]:X2} {s.Apu.PortOut[1]:X2} {s.Apu.PortOut[2]:X2} {s.Apu.PortOut[3]:X2} in {s.Apu.PortIn[0]:X2} {s.Apu.PortIn[1]:X2} {s.Apu.PortIn[2]:X2} {s.Apu.PortIn[3]:X2}");
+        if (msu) MsuReport(s, audioSamples, audioNonZero, audioPeak, audioSquares);
         if (png != null) PaletteTest.WritePng(s.FrameBuffer, s.FrameWidth, s.FrameHeight, png);
         return 0;
     }
@@ -355,5 +370,17 @@ static partial class SnesTest
         }
         Console.WriteLine($"{pick.Count} games, {totalFrames} frames in {sw.Elapsed.TotalSeconds:F0} s ({totalFrames / sw.Elapsed.TotalSeconds:F0} fps over {jobs} threads)");
         return 0;
+    }
+
+    /// <summary>snesrun --msu: the MSU-1 register counts and the sound's levels (counts only, never the game's data).</summary>
+    static void MsuReport(Snes s, long samples, long nonZero, double peak, double squares)
+    {
+        if (s.Msu is not { } m) { Console.WriteLine("MSU-1: no chip (no .msu beside the game, or no files given)"); return; }
+        var r = m.ReadCount; var w = m.WriteCount;
+        Console.WriteLine($"MSU-1: chip attached; reads: status {r[0]}, data {r[1]}, ID {r[2] + r[3] + r[4] + r[5] + r[6] + r[7]}; writes: seek {w[0] + w[1] + w[2] + w[3]}, track {w[4] + w[5]}, volume {w[6]}, control {w[7]}");
+        Console.WriteLine($"MSU-1: last track {m.SelectedTrack}, open {m.TrackOpen}, play bit {m.PlayBit}, error bit {(m.StatusByte & 0x08) != 0}");
+        Console.WriteLine(samples == 0
+            ? "audio: no samples"
+            : $"audio: {samples} samples, {nonZero} non-zero ({100.0 * nonZero / samples:F1}%), peak {peak:F4}, RMS {Math.Sqrt(squares / samples):F4} (full scale 1)");
     }
 }

@@ -4,7 +4,7 @@
   "name": "Super NES / Super Famicom",
   "maker": "Nintendo",
   "status": "done",
-  "summary": "65C816 counted in master clocks with per-address memory speeds, a scanline PPU, the SPC700 and S-DSP caught up by clock ratio, and high-level replacements for the DSP-1, DSP-2, Cx4 and ST010 chips.",
+  "summary": "65C816 counted in master clocks with per-address memory speeds, a scanline PPU, the SPC700 and S-DSP caught up by clock ratio, high-level replacements for the DSP-1, DSP-2, Cx4 and ST010 chips, and the MSU-1 add-on (music from files beside the game).",
   "core": "cores/snes.md",
   "cleanroom": ["../cleanroom/SNESCORE.md", "../cleanroom/SNESCHIPS.md"],
   "code": ["src/SnesCore"],
@@ -16,6 +16,7 @@
     { "name": "Cx4 (Mega Man X2, X3)", "status": "done" },
     { "name": "ST010 (F1 ROC II)", "status": "partial", "notes": "command 05 (computer cars) does nothing" },
     { "name": "Super FX, SA-1, S-DD1, SPC7110, DSP-3, DSP-4, ST011, ST018, OBC1, S-RTC, Super Game Boy", "status": "not supported", "notes": "refused with a message naming the chip" },
+    { "name": "MSU-1 (data file and PCM tracks beside the game, or in its zip)", "status": "done", "notes": "register map and file formats from the published MSU-1 specification (unverified against the text in this run); busy times and the volume curve are estimates; netplay refuses a host game with the files, a joiner plays without them" },
     { "name": "Sufami Turbo (slot A and B), Satellaview (memory packs booted directly)", "status": "done", "notes": "clean-room BIOS replacements; Sufami Turbo 12/13 on the built-in BIOS, Satellaview 177/212" },
     { "name": "Debug viewers (sprites, tiles, BG layers, palettes, sound channels, memory regions)", "status": "queued", "notes": "not built yet: the core does not implement the shared viewer interfaces (docs/DEBUG.md); phase 2 of the debug-viewer work" },
     { "name": "Multitap, mouse, Super Scope", "status": "not supported", "notes": "two standard pads" }
@@ -29,6 +30,7 @@
     { "suite": "SingleStepTests 65816", "command": "NesTest snestest --part cpu", "result": "5,080,136 / 5,080,400 (the rest: emulation-mode (dp,X) page wrap, following a hardware note)", "passed": 5080136, "total": 5080400, "source": "commit 8c6462a" },
     { "suite": "SingleStepTests SPC700", "command": "NesTest snestest --part spc", "result": "all pass", "source": "commit 8c6462a" },
     { "suite": "gilyon cputest-basic/full, spctest; krom CPU tests", "command": "NesTest snestest --part roms", "result": "all Success; krom 30/30", "passed": 30, "total": 30, "source": "commit d6013bf" },
+    { "suite": "MSU-1 (synthetic files written by the test)", "command": "NesTest msutest", "result": "MSU_RESULT", "source": "this change" },
     { "suite": "Enhancement chips", "command": "NesTest sneschips", "result": "50 DSP-1 checks (c31ea93), plus DSP-2, Cx4 and ST010 checks", "source": "commit messages" }
   ],
   "compat": ["snes", "bs"],
@@ -36,6 +38,7 @@
     { "title": "SPC music rips in the music player", "detail": "SPC snapshots (.spc, ID666 tags, length and fade) play on this core's SPC700 and S-DSP (src/MusicCore/SpcEngine.cs; manual: music-player.md)." },
     { "title": "No firmware files", "detail": "Sound boot program, DSP-1, DSP-2 and ST010 programs replaced; Cx4 data ROM rebuilt." },
     { "title": "Region override", "detail": "Run any game as NTSC or PAL (Snes.RegionOverride)." },
+    { "title": "MSU-1 music", "detail": "The MSU-1 data file and PCM tracks beside a game (or in its zip) play mixed with the S-DSP; save states keep the track position (src/SnesCore/SnesMsu1.cs; manual: opening-games.md)." },
     { "title": "Deterministic DSP-1 trigonometry", "detail": "The sine table is built with + - * / only, so it is identical on every machine for netplay and replays (SnesDsp1.cs)." },
     { "title": "Mixed hi-res frames kept whole", "detail": "Frames that mix 256- and 512-dot lines are output 512 wide with normal lines doubled (Snes.ComposeFrame)." },
     { "title": "Remove sprite limit (optional)", "detail": "Draws every sprite past the 32 in range and 34 tiles a line; the range-over and time-over flags stay the chip's (SnesPpu.Render.cs). Off by default." },
@@ -54,6 +57,9 @@
     { "title": "ST010 computer cars", "detail": "Command 05 does nothing, so the computer cars do not race.", "source": "src/SnesCore/SnesSt010.cs" },
     { "title": "Cx4 timing", "detail": "Chip timing is not modelled; Mega Man X3's boss fights were not reached by the test script.", "source": "docs/cleanroom/SNESCHIPS.md" },
     { "title": "Unsupported chips", "detail": "Super FX, SA-1, S-DD1, SPC7110, DSP-3/4, ST011/018, OBC1, S-RTC games are refused.", "source": "src/SnesCore/SnesCartridge.cs" },
-    { "title": "Input devices", "detail": "No multitap, mouse or Super Scope.", "source": "src/SnesCore/Snes.Core.cs" }
+    { "title": "Input devices", "detail": "No multitap, mouse or Super Scope.", "source": "src/SnesCore/Snes.Core.cs" },
+    { "title": "MSU-1 netplay", "detail": "A host whose game has MSU-1 files is refused; a joiner plays its copy without them (the netplay offer can't check the files yet).", "source": "src/BeamRacer.Host/EmulatorHost.NetplayGame.cs" },
+    { "title": "MSU-1 deflated zips", "detail": "A deflated MSU-1 entry in a zip is inflated again on each backward seek (slow for a big file); stored entries are read in place.", "source": "src/NesCore/Media/ZipEntryStream.cs" },
+    { "title": "MSU-1 timing and volume", "detail": "The busy times (3 ms seek, 10 ms track open) and the linear volume curve are estimates, not checked against the specification text.", "source": "src/SnesCore/SnesMsu1.cs" }
   ]
 }

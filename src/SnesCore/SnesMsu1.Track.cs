@@ -107,15 +107,27 @@ public sealed partial class SnesMsu1
         _pcmWinCount = got / 4;
     }
 
+    /// <summary>Where on the track a point of the playback time line lies: before the end it is the point itself; past the end a
+    /// repeating track starts again at its loop point (the overshoot carried over), and a track that does not repeat stays at its end.
+    /// The time line itself is not wrapped, so a host sample that falls just before a loop is read from the end of the track.</summary>
+    long MapUnits(long units)
+    {
+        long end = _frames * DspRate;
+        if (units < end || _frames <= 0) return units;
+        if (!_repeat) return end;
+        long span = (_frames - _loop) * DspRate; // at least one frame: the loop point is inside the track
+        return _loop * DspRate + (units - end) % span;
+    }
+
     /// <summary>Adds the track's sound to one host sample. <paramref name="frac"/> is where the host sample falls between the last
     /// two sound-module samples (1 = at the latest one); the track is interpolated linearly at that moment and scaled by the
     /// volume register (0-255, linear: the curve is not verified, see the cleanroom file).</summary>
     public void Mix(double frac, ref float left, ref float right)
     {
         if (!Audible) return;
-        double units = _playFixed - (1.0 - frac) * PcmRate;
-        if (units < 0) return;
-        double pos = units / DspRate;
+        double time = _playFixed - (1.0 - frac) * PcmRate; // the host sample's time on the playback time line
+        if (time < 0) return;
+        double pos = MapUnits((long)time) / (double)DspRate;
         long i = (long)pos;
         if (i >= _frames) return;
         double t = pos - i;
