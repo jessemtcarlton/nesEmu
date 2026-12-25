@@ -10,7 +10,8 @@ static partial class Program
     /// The selftest's Super NES pass: public test ROMs from testroms/snes (found from the working folder; skipped when missing)
     /// opened through the main window. A low-resolution picture (a photo drawn with HDMA colour changes), the NES-only menus hidden,
     /// GPU filters, a save state and frame rewind, a zipped copy with a copier header plus an IPS patch, a pseudo hi-res (512-wide)
-    /// and an interlaced (448 / 478-high) picture through the HD path, and a Super FX game refused with a message naming the chip.
+    /// and an interlaced (448 / 478-high) picture through the HD path, a Super FX test program running on the chip, and an SA-1
+    /// header refused with a message naming the chip.
     /// </summary>
     static int SuperNesSelfTest(MainForm form, EmulatorHost host, string outDir, Action<Form, string> shot)
     {
@@ -95,14 +96,30 @@ static partial class Program
                 shot(form, "snes-interlace");
             }
 
-            // a game with an enhancement chip the core lacks: refused, the running game stays
+            // a Super FX test program (testroms: PeterLemon's GSUADD): the chip is attached and runs the program
             var gsu = Rom(Path.Combine("CHIP", "GSU", "GSUTest", "ADD", "GSUADD.sfc"));
-            if (gsu != null)
+            if (gsu != null && OpenAndRun(form, host, gsu, 120))
             {
+                var fx = host.Snes.SuperFx;
+                Check(host.SnesActive && fx != null, "a Super FX game opens with the chip attached");
+                Check(fx != null && fx.Clock > 0, $"the Super FX ran its program (clock {fx?.Clock})");
+                shot(form, "snes-superfx");
+            }
+
+            // a game with an enhancement chip the core lacks: refused, the running game stays. The cartridge is a header only
+            // (an SA-1 chipset byte, no game bytes), written next to the pictures.
+            {
+                var sa1Rom = new byte[0x8000];
+                System.Text.Encoding.ASCII.GetBytes("SELFTEST SA-1        ").CopyTo(sa1Rom, 0x7FC0);
+                sa1Rom[0x7FD5] = 0x23; sa1Rom[0x7FD6] = 0x35; sa1Rom[0x7FD7] = 0x08; sa1Rom[0x7FD9] = 0x01;
+                sa1Rom[0x7FDE] = 0xFF; sa1Rom[0x7FDF] = 0xFF; sa1Rom[0x7FFC] = 0x00; sa1Rom[0x7FFD] = 0x80;
+                string sa1 = Path.Combine(outDir, "selftest-sa1.sfc");
+                File.WriteAllBytes(sa1, sa1Rom);
                 string keep = host.RomName;
-                Check(!form.OpenRom(gsu) && host.RomName == keep && host.SnesActive, "a Super FX game is refused and the running game stays");
-                try { _ = SnesCore.SnesCartridge.Parse(File.ReadAllBytes(gsu)); Check(false, "Super FX detected"); }
-                catch (SnesCore.SnesUnsupportedChipException ex) { Check(ex.Message.Contains("Super FX", StringComparison.Ordinal), "the message names the chip: " + ex.Message); }
+                Check(!form.OpenRom(sa1) && host.RomName == keep && host.SnesActive, "an SA-1 game is refused and the running game stays");
+                try { _ = SnesCore.SnesCartridge.Parse(sa1Rom); Check(false, "SA-1 detected"); }
+                catch (SnesCore.SnesUnsupportedChipException ex) { Check(ex.Message.Contains("SA-1", StringComparison.Ordinal), "the message names the chip: " + ex.Message); }
+                File.Delete(sa1);
             }
             Check(_selftestErrors.Count == 0, "no errors");
         }
