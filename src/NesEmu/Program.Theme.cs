@@ -201,6 +201,7 @@ static partial class Program
             Modal("netplay-join", () => form.ShowNetplayDialog(false));
             Modal("vr-settings", form.ShowVrSettings);
             Modal("tilt-controls", form.ShowTiltControls);
+            if (host.IsLoaded) Modal("controllers", () => form.ShowControllers()); // four tab pages: the hidden ones are audited too
             Modal("about", () => { using var a = new AboutForm(); a.ShowDialog(form); });
             Modal("prompt", () => Viewers.PromptDialog.Ask(form, "Rename", ("Name", "Selftest game"), ("Note", "")));
             Modeless(new LicencesForm(), "about-licences");
