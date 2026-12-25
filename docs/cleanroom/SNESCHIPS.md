@@ -171,8 +171,9 @@ No emulator source was read.
 
 - **Detection** (`SnesCartridge.DetectChip`): map mode x3h with chipset 3xh. Checked: the synthetic cartridge (map 23h,
   chipset 35h) loads as SA-1; Contra III (map 53h, chipset 00h) is not an SA-1 cartridge (a check builds the same header).
-  The first sweep took any map mode x3h for SA-1, which loaded Contra III on the chip; it still ran, since its program never
-  touched the ports.
+  The refusal before the chip took map mode x3h or chipset 3xh for SA-1, so Contra III was refused as an SA-1 game; it now
+  loads as a plain LoROM cartridge (a baseline of 46 games recorded before the change shows it moving from refused to running,
+  three SA-1 games moving from refused to running too, and the 42 others unchanged).
 - **Map, both CPUs** (manual chapter 3, fullsnes memory maps): Super MMC banks (CXB-FXB: the LoROM 00-1F/20-3F/80-9F/A0-BF
   areas and the HiROM C0-FF banks; bit 7 maps the register's 1 MiB block in the LoROM area, otherwise the area keeps block
   0-3), BW-RAM in 40-4F and the 6000-7FFF windows (BMAPS / BMAP), the SA-1's bitmap view in 60-6F and in its window with

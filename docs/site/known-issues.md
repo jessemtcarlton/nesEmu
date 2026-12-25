@@ -45,10 +45,14 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **DSP-2 command 0D.** No public description; done as nearest-pixel scaling. (`docs/cleanroom/SNESCHIPS.md`)
 - **ST010 computer cars.** Command 05 does nothing, so the computer cars do not race. (`src/SnesCore/SnesSt010.cs`)
 - **Cx4 timing.** Chip timing is not modelled; Mega Man X3's boss fights were not reached by the test script. (`docs/cleanroom/SNESCHIPS.md`)
-- **Unsupported chips.** Super FX, SA-1, S-DD1, SPC7110, DSP-3/4, ST011/018, OBC1, S-RTC games are refused. (`src/SnesCore/SnesCartridge.cs`)
+- **SA-1 timing.** Coarse: the two CPUs run at most one SA-1 instruction apart; the manual's finer waits, simultaneous-access holds and the arithmetic unit's execution time are not modelled; a normal DMA copies at once. (`src/SnesCore/SnesSa1.cs`)
+- **SA-1 open details.** Behaviours the documents leave open are inferred (BW-RAM protection opened by either write enable, the bit reader's start address through the Super MMC) or marked unverified. (`docs/cleanroom/SNESCHIPS.md`)
+- **SA-1 sweep: Power Rangers Zeo.** Flagged blank by the 30 s sweep: the picture was between screens; at 45 and 60 s the race is drawn. Whether the lower half of its race screen, the road without karts, is right was not checked (unverified). (`docs/site/data/compat/snes-sa1.json`)
+- **Unsupported chips.** Super FX, S-DD1, SPC7110, DSP-3/4, ST011/018, OBC1, S-RTC games are refused. (`src/SnesCore/SnesCartridge.cs`)
 - **Input devices.** No multitap, mouse or Super Scope. (`src/SnesCore/Snes.Core.cs`)
 - **Sweep, Super NES / Super Famicom (No-Intro).** 2 fail, 10 unsupported, 25 flagged of 300 (2026-12-19): [list](compat/snes.md).
 - **Sweep, Satellaview (branch nintendo-odd, not merged).** 30 fail, 0 unsupported, 5 flagged of 212 (2026-12-20): [list](compat/snes.md).
+- **Sweep, Super NES / Super Famicom, Sa1 games.** 0 fail, 0 unsupported, 1 flagged of 34 (2026-12-25): [list](compat/snes.md).
 
 ## Game Boy Advance
 

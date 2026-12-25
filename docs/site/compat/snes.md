@@ -29,7 +29,7 @@ Swept 2026-12-19 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Itoi Shigesato no Bass Tsuri No. 1 (Japan) | unsupported | unsupported | "Bass Fishing No.1" needs the SA-1 coprocessor, which this Super NES core does not emulate yet |
 | Pachi-Slot Monogatari - PAL Kougyou Special (Japan) | unsupported | unsupported | "PACHISURO PALUSUPE" needs the SA-1 coprocessor, which this Super NES core does not emulate yet |
 | PGA Tour 96 (USA) (Rev 1) | unsupported | unsupported | "PGA TOUR 96" needs the SA-1 coprocessor, which this Super NES core does not emulate yet |
-| Power Rangers Zeo - Battle Racers (USA) | unsupported | unsupported | "POWER RANGERS 4" needs the SA-1 coprocessor, which this Super NES core does not emulate yet |
+| Power Rangers Zeo - Battle Racers (USA) | unsupported | unsupported | "POWER RANGERS 4" needs the SA-1 coprocessor, which this Super NES core does not emulate yet; known issue: SA-1 sweep: Power Rangers Zeo |
 | Saikousoku Shikou Shougi Mahjong (Japan) | unsupported | unsupported | "SHOUGI MARJONG" needs the SA-1 coprocessor, which this Super NES core does not emulate yet |
 | Soukou Kihei Votoms - The Battling Road (Japan) | unsupported | unsupported | "" needs the DSP-1/2/3/4 math coprocessor, which this Super NES core does not emulate yet |
 | Sufami Turbo (Japan) | unsupported | unsupported | "ADD-ON BASE CASSETE" needs the Sufami Turbo adapter, which this Super NES core does not emulate yet |
@@ -248,7 +248,7 @@ Swept 2026-12-19 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Plok (USA) | ok | boots | 256x224 colours 46 lively 44/60 LoRom |
 | Popeye - Ijiwaru Majo Sea Hag no Maki (Japan) | ok | boots | 256x224 colours 63 lively 51/60 LoRom |
 | Power Instinct (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 23/60 HiRom |
-| Power Rangers Zeo - Battle Racers (USA) | unsupported | unsupported | "POWER RANGERS 4" needs the SA-1 coprocessor, which this Super NES core does not emulate yet |
+| Power Rangers Zeo - Battle Racers (USA) | unsupported | unsupported | "POWER RANGERS 4" needs the SA-1 coprocessor, which this Super NES core does not emulate yet; known issue: SA-1 sweep: Power Rangers Zeo |
 | Prince of Persia (USA) | ok | boots | 256x224 colours 42 lively 48/60 LoRom |
 | Pro Mahjong Kiwame II (Japan) (Rev 1) | ok | boots | 256x224 colours 43 lively 43/60 LoRom |
 | Pro Yakyuu Star (Japan) | ok | boots | 256x239 colours 24 lively 45/60 LoRom |
@@ -633,6 +633,63 @@ Swept 2026-12-20 with NesTest addontest (branch nintendo-odd). Source: set sweep
 | Zelda no Densetsu - Kamigami no Triforce (Japan) (11-30) | ok | ok |  |
 | Zelda no Densetsu - Kamigami no Triforce (Japan) (5-21) | ok | ok |  |
 | Zootto Mahjong! - Preview Ban (Japan) | ok | ok |  |
+
+## Super NES / Super Famicom, Sa1 games
+
+Swept 2026-12-25 with NesTest snessweep --chip Sa1, 30 s per game, scripted input. Source: NesTest snessweep --json.
+
+| Status | Titles | Share |
+|---|---|---|
+| ok | 33 | 97.1% |
+| flagged | 1 | 2.9% |
+| fails | 0 | 0.0% |
+| unsupported | 0 | 0.0% |
+| total | 34 | |
+
+### Not ok
+
+| Title | Status | Check | Notes |
+|---|---|---|---|
+| Power Rangers Zeo - Battle Racers (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 48/60 LoRom; known issue: SA-1 sweep: Power Rangers Zeo |
+
+### All titles (34)
+
+| Title | Status | Check | Notes |
+|---|---|---|---|
+| Asahi Shinbun Rensai - Katou Hifumi Kudan Shougi - Shingiryuu (Japan) | ok | boots | 256x224 colours 19 lively 47/60 LoRom |
+| Daisenryaku Expert WWII - War in Europe (Japan) | ok | boots | 256x224 colours 59 lively 38/60 LoRom |
+| Derby Jockey 2 (Japan) (Rev 1) | ok | boots | 256x224 colours 22 lively 40/60 LoRom |
+| Dragon Ball Z - Hyper Dimension (Japan) | ok | boots | 256x224 colours 29 lively 46/60 LoRom |
+| Habu Meijin no Omoshiro Shougi (Japan) | ok | boots | 256x224 colours 33 lively 51/60 LoRom |
+| Itoi Shigesato no Bass Tsuri No. 1 (Japan) | ok | boots | 256x224 colours 64 lively 46/60 LoRom |
+| J.League '96 Dream Stadium (Japan) | ok | boots | 256x224 colours 50 lively 30/60 LoRom |
+| Jikkyou Oshaberi Parodius (Japan) | ok | boots | 256x224 colours 56 lively 39/60 LoRom |
+| Jumpin' Derby (Japan) | ok | boots | 256x224 colours 54 lively 56/60 LoRom |
+| Kakinoki Shougi (Japan) | ok | boots | 256x224 colours 20 lively 43/60 LoRom |
+| Kirby Super Star (USA) | ok | boots | 256x224 colours 64 lively 41/60 LoRom |
+| Kirby's Dream Land 3 (USA) | ok | boots | 256x224 colours 64 lively 43/60 LoRom |
+| Marvelous - Mouhitotsu no Takara-jima (Japan) | ok | boots | 512x224 colours 36 lively 47/60 LoRom |
+| Masters New - Harukanaru Augusta 3 (Japan) (Rev 1) | ok | boots | 256x224 colours 64 lively 55/60 LoRom |
+| Mini Yonku Shining Scorpion - Let's & Go!! (Japan) | ok | boots | 256x224 colours 56 lively 40/60 LoRom |
+| Pachi-Slot Monogatari - PAL Kougyou Special (Japan) | ok | boots | 256x224 colours 64 lively 42/60 LoRom |
+| Pebble Beach no Hatou New - Tournament Edition (Japan) | ok | boots | 256x224 colours 64 lively 55/60 LoRom |
+| PGA European Tour (USA) | ok | boots | 256x224 colours 13 lively 50/60 LoRom |
+| PGA Tour 96 (USA) (Rev 1) | ok | boots | 256x224 colours 15 lively 50/60 LoRom |
+| Power Rangers Zeo - Battle Racers (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 48/60 LoRom; known issue: SA-1 sweep: Power Rangers Zeo |
+| Pro Kishi Jinsei Simulation - Shougi no Hanamichi (Japan) | ok | boots | 256x224 colours 48 lively 39/60 LoRom |
+| Rin Kaihou Kudan no Igo Taidou (Japan) | ok | boots | 256x224 colours 61 lively 40/60 LoRom |
+| Saikousoku Shikou Shougi Mahjong (Japan) | ok | boots | 256x224 colours 30 lively 51/60 LoRom |
+| SD F-1 Grand Prix (Japan) | ok | boots | 256x224 colours 57 lively 44/60 LoRom |
+| SD Gundam G Next (Japan) | ok | boots | 256x224 colours 14 lively 51/60 LoRom |
+| Shin Shougi Club (Japan) | ok | boots | 256x224 colours 22 lively 44/60 LoRom |
+| Shougi Saikyou (Japan) | ok | boots | 512x224 colours 41 lively 50/60 LoRom |
+| Shougi Saikyou II - Jissen Taikyoku Hen (Japan) | ok | boots | 256x224 colours 59 lively 44/60 LoRom |
+| Super Bomberman - Panic Bomber W (Japan) | ok | boots | 256x224 colours 38 lively 44/60 LoRom |
+| Super Mario RPG - Legend of the Seven Stars (USA) | ok | boots | 256x224 colours 64 lively 48/60 LoRom |
+| Super Robot Taisen Gaiden - Masoukishin - The Lord of Elemental (Japan) | ok | boots | 256x224 colours 64 lively 36/60 LoRom |
+| Super Shougi 3 - Kitaihei (Japan) | ok | boots | 256x224 colours 30 lively 49/60 LoRom |
+| Taikyoku Igo - Idaten (Japan) | ok | boots | 256x224 colours 29 lively 36/60 LoRom |
+| Takemiya Masaki Kudan no Igo Taishou (Japan) | ok | boots | 256x224 colours 58 lively 45/60 LoRom |
 
 ## Compared with reference libretro cores
 

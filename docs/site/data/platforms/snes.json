@@ -57,6 +57,7 @@
     { "title": "Cx4 timing", "detail": "Chip timing is not modelled; Mega Man X3's boss fights were not reached by the test script.", "source": "docs/cleanroom/SNESCHIPS.md" },
     { "title": "SA-1 timing", "detail": "Coarse: the two CPUs run at most one SA-1 instruction apart; the manual's finer waits, simultaneous-access holds and the arithmetic unit's execution time are not modelled; a normal DMA copies at once.", "source": "src/SnesCore/SnesSa1.cs" },
     { "title": "SA-1 open details", "detail": "Behaviours the documents leave open are inferred (BW-RAM protection opened by either write enable, the bit reader's start address through the Super MMC) or marked unverified.", "source": "docs/cleanroom/SNESCHIPS.md" },
+    { "title": "SA-1 sweep: Power Rangers Zeo", "detail": "Flagged blank by the 30 s sweep: the picture was between screens; at 45 and 60 s the race is drawn. Whether the lower half of its race screen, the road without karts, is right was not checked (unverified).", "source": "docs/site/data/compat/snes-sa1.json", "games": ["Power Rangers Zeo - Battle Racers (USA)"] },
     { "title": "Unsupported chips", "detail": "Super FX, S-DD1, SPC7110, DSP-3/4, ST011/018, OBC1, S-RTC games are refused.", "source": "src/SnesCore/SnesCartridge.cs" },
     { "title": "Input devices", "detail": "No multitap, mouse or Super Scope.", "source": "src/SnesCore/Snes.Core.cs" }
   ]
