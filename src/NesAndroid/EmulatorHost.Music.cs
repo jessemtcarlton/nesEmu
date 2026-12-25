@@ -1,11 +1,12 @@
 using MusicCore;
+using NesCore.Systems;
 using NesCore.Music;
 
 namespace NesAndroid;
 
 // The music player for every rip format but NSF (NSF files stay on the NES core's NSF player, EmulatorHost.Nsf.cs): the
-// MusicConsole core (src/MusicCore), loaded from the document's bytes. Playlists (.m3u) name files next to them, which a document
-// picked on Android does not give access to: they open in the desktop app only (docs/site/manual/music-player.md).
+// MusicConsole core (src/MusicCore), loaded from the document's bytes. A playlist (.m3u) names files in its own library folder: it
+// opens with that folder's documents as its files (MusicLists.cs, MainActivity.Playlists.cs; docs/site/manual/music-player.md).
 public sealed partial class EmulatorHost
 {
     /// <summary>The music player core (GBS, VGM / VGZ, SPC, SID, HES, KSS, SAP, GSF).</summary>
@@ -39,6 +40,20 @@ public sealed partial class EmulatorHost
 
     /// <summary>Plays entry <paramref name="index"/> of the music player's list.</summary>
     public void MusicPlay(int index) { _ = MusicPlayer.RunStepAsync(WithMusic, _ => index, p => p.Start(index)); UserPaused = false; NsfStateChanged?.Invoke(); }
+
+    /// <summary>Opens a playlist of the library: <paramref name="list"/> (its files read through their documents, MusicLists.cs) becomes the
+    /// music player's list, and its first playable entry starts off the emulation lock. Throws as a load does: the running game is untouched
+    /// then. <paramref name="text"/> is the playlist's own text (the game's image, as for any other document).</summary>
+    public void OpenMusicList(byte[] text, string displayName, MusicPlayer list)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(list);
+        try { LoadCartridgeGame(ConsoleSystem.Music, text, displayName, null, null, null, null, null, list); }
+        finally { RaiseFaultNotice(); }
+        UserPaused = false;
+        _ = MusicPlayer.RunStepAsync(WithMusic, _ => 0, p => p.Start(0));
+        NsfStateChanged?.Invoke();
+    }
 
     /// <summary>Music is playing (the background playback service keeps it going).</summary>
     public bool MusicPlaying => MusicActive && !UserPaused && !MusicStopped;

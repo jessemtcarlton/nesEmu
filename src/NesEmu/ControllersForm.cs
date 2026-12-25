@@ -28,7 +28,7 @@ public sealed class ControllersForm : Form
     // players tab
     readonly ComboBox _port1 = Combo(100, 18, 220), _port2 = Combo(384, 18, 210), _exp = Combo(100, 46, 300); // Port 1 and Expansion share a left edge
     readonly CheckBox _four = new() { Left = 604, Top = 19, AutoSize = true, Text = "Four Score (4 players)" };
-    readonly CheckBox _auto = new() { Left = 450, Top = 47, Width = 320, Text = "Auto-select devices from the ROM" };
+    readonly CheckBox _auto = new() { Left = 450, Top = 47, Width = 320, Text = "Choose devices by the game" };
     readonly ComboBox[] _kb = new ComboBox[4], _pad = new ComboBox[4];
     readonly Button[] _detect = new Button[4];
     readonly Label[] _now = new Label[4];
@@ -60,7 +60,7 @@ public sealed class ControllersForm : Form
     int RowAction(int row) { var r = InputMap.RowsFor(ShownConsole); return row < r.Count ? (int)r[row] : -1; }
     readonly Label[] _colHead = new Label[4];
     readonly NumericUpDown _threshold = new() { Left = 670, Top = 638, Width = 56, Minimum = 5, Maximum = 95 };
-    readonly Button _resetKb = new() { Left = 120, Top = 636, Width = 220, Height = 26 }, _resetPad = new() { Left = 350, Top = 636, Width = 200, Height = 26, Text = "Reset controller to defaults" };
+    readonly Button _resetKb = new() { Left = 120, Top = 636, Width = ResetKeyboardWidth, Height = 26 }, _resetPad = new() { Left = 350, Top = 636, Width = 200, Height = 26, Text = "Reset controller to defaults" };
     /// <summary>The console's controller with each button's binding (Controls/BindingDiagramControl.cs); click a button to rebind it.</summary>
     readonly BindingDiagramControl _diagram = new() { Left = 10, Top = 428, Width = BindingDiagramControl.DesignWidth, Height = BindingDiagramControl.DesignHeight };
     int _capDiagram = -1; // the row being rebound from the diagram (a key goes to the keyboard profile, a button to the controller)
@@ -85,6 +85,11 @@ public sealed class ControllersForm : Form
     /// <summary>The emulated keyboard's bindings as edited (null when the running system has no keyboard).</summary>
     public KeyboardBindings? KeyboardBindings => _kbControl?.Bindings;
     KeyboardBindingControl? _kbControl;
+
+    /// <summary>The widths of the two reset buttons and their texts (the selftest measures both states of each text).</summary>
+    internal const int ResetKeyboardWidth = 220, ResetComputerKeyboardWidth = 240;
+    internal static string ResetKeyboardText(int k) => k > 0 ? $"Reset keyboard {k}" : "Reset keyboard: none";
+    internal const string ResetComputerKeyboardText = "Reset computer keyboard";
 
     public ControllersForm(Input input, InputMap map, InputConfig config, bool autoDevices, ConsoleSystem console = ConsoleSystem.Nes,
         InputKeyboard? keyboard = null, KeyboardBindings? keyboardBindings = null)
@@ -113,6 +118,11 @@ public sealed class ControllersForm : Form
         Controls.AddRange(new Control[] { _tabs, _status, _conflicts, ok, cancel });
         AcceptButton = ok; CancelButton = cancel;
 
+        Disposed += (_, _) => _kbTip.Dispose(); // the form's one tooltip, made with the form
+        _kbTip.SetToolTip(_port1, "The device plugged into this port.");
+        _kbTip.SetToolTip(_port2, "The device plugged into this port.");
+        _kbTip.SetToolTip(_exp, "Famicom-only devices for the expansion port.");
+        _kbTip.SetToolTip(_four, "NES 4-player adapter in both ports; needs a game that supports it.");
         Theme.Apply(this);
         // laid out in pixels for Segoe UI 9 pt at 96 dpi; scaled to the actual font / dpi like designer-made forms
         AutoScaleDimensions = new SizeF(7F, 15F);
@@ -147,15 +157,19 @@ public sealed class ControllersForm : Form
         var players = new GroupBox { Text = "Players: which device drives each player", Left = 8, Top = 86, Width = 780, Height = 184 };
         players.Controls.Add(new Label { Text = "Keyboard", Left = 80, Top = 18, Width = 120 });
         players.Controls.Add(new Label { Text = "Controller", Left = 210, Top = 18, Width = 200 });
-        players.Controls.Add(new Label { Text = "Now driven by", Left = 594, Top = 18, Width = 170 });
+        var nowDriven = new Label { Text = "Now driven by", Left = 594, Top = 18, Width = 170 };
+        _kbTip.SetToolTip(nowDriven, "The device this player answers to right now.");
+        players.Controls.Add(nowDriven);
         for (int p = 0; p < 4; p++)
         {
             int pl = p, y = 38 + p * 28;
             players.Controls.Add(new Label { Text = "Player " + (p + 1), Left = 10, Top = y + 3, Width = 66 });
             _kb[p] = Combo(80, y, 120);
             _kb[p].Items.AddRange(new object[] { "None", "Keyboard 1", "Keyboard 2" });
+            _kbTip.SetToolTip(_kb[p], "The key set this player uses. Profiles 1 and 2 can be shared by players.");
             _kb[p].SelectedIndexChanged += (_, _) => { if (_loading) return; _map.Player[pl].Keyboard = _kb[pl].SelectedIndex; Changed(); };
             _pad[p] = Combo(210, y, 250);
+            _kbTip.SetToolTip(_pad[p], "Any unassigned controller: the next free one. Pick one to keep it on this player.");
             _pad[p].SelectedIndexChanged += (_, _) =>
             {
                 if (_loading || _pad[pl].SelectedItem is not DevItem it) return;
@@ -164,6 +178,7 @@ public sealed class ControllersForm : Form
                 Changed();
             };
             _detect[p] = new Button { Text = "Press a button…", Left = 466, Top = y - 1, Width = 122, Height = 25 }; // one line in the theme's wider font
+            _kbTip.SetToolTip(_detect[p], "Then press a button on the controller this player should use. Esc cancels.");
             _detect[p].Click += (_, _) => StartDetect(pl);
             _now[p] = new Label { Left = 594, Top = y + 3, Width = 178, Height = 18, AutoEllipsis = true };
             players.Controls.AddRange(new Control[] { _kb[p], _pad[p], _detect[p], _now[p] });
@@ -180,6 +195,7 @@ public sealed class ControllersForm : Form
         _devList.Columns.Add("Drives", 110);
         _devList.Columns.Add("Pressed", 300);
         var identify = new Button { Text = "Identify (rumble)", Left = 10, Top = 357, Width = 130, Height = 26 };
+        _kbTip.SetToolTip(identify, "Make the selected controller rumble (Xbox-compatible and PlayStation only).");
         identify.Click += (_, _) =>
         {
             if (_devList.SelectedItems.Count == 0 || _devList.SelectedItems[0].Tag is not PadDevice d) { _status.Text = "Select a controller in the list first."; return; }
@@ -271,6 +287,7 @@ public sealed class ControllersForm : Form
             {
                 int row = b, col = c;
                 var btn = new Button { Left = 120 + c * 150, Top = y, Width = 146, Height = 25, AutoEllipsis = true, UseVisualStyleBackColor = true };
+                _kbTip.SetToolTip(btn, "Click, then press the key or button for this action.");
                 btn.Click += (_, _) => { if (RowAction(row) >= 0) StartCapture(btn, ButtonTarget(RowAction(row), col)); };
                 _bindBtn[b, c] = btn;
                 page.Controls.Add(btn);
@@ -290,6 +307,7 @@ public sealed class ControllersForm : Form
         _threshold.ValueChanged += (_, _) => { if (!_loading) { _map.StickThreshold = (int)Math.Round((double)_threshold.Value * 327.67); Changed(); } };
         _diagram.ButtonActivated += StartDiagramCapture;
         page.Controls.Add(_diagram);
+        _kbTip.SetToolTip(_threshold, "How far a stick must move before it counts (5-95%).");
         page.Controls.AddRange(new Control[] { _resetKb, _resetPad, new Label { Text = "Stick deadzone", Left = 566, Top = 641, Width = 100 }, _threshold, new Label { Text = "%", Left = 730, Top = 641, Width = 20 } });
         page.Controls.Add(new Label
         {
@@ -323,7 +341,7 @@ public sealed class ControllersForm : Form
         _kbInfo.Text = (k > 0 ? $"Keyboard profile {k} (shared)" : "No keyboard") + (pl.Controller.Length > 0 ? "" : "; no controller");
         _kbTip.SetToolTip(_kbInfo, (k > 0 ? $"Keyboard profile {k}: shared by every player that uses it" : "This player uses no keyboard: choose a profile on the Players tab") +
                        (pl.Controller.Length > 0 ? "" : "; no controller"));
-        _resetKb.Text = k > 0 ? $"Reset keyboard {k} to defaults" : "Reset keyboard to defaults";
+        _resetKb.Text = ResetKeyboardText(k);
         _resetKb.Enabled = k > 0;
         var family = PlayerFamily(p);
         RefreshDiagram(p, k, family);
@@ -373,6 +391,7 @@ public sealed class ControllersForm : Form
             {
                 int row = h, slot = s;
                 var btn = new Button { Left = 250 + s * 230, Top = y, Width = 224, Height = 27, AutoEllipsis = true, UseVisualStyleBackColor = true };
+                _kbTip.SetToolTip(btn, "Click, then press the key or button for this action.");
                 btn.Click += (_, _) => StartCapture(btn, new BindTarget(BindTarget.HotkeyTable, row, slot));
                 _hotBtn[h, s] = btn;
                 panel.Controls.Add(btn);
@@ -547,11 +566,13 @@ public sealed class ControllersForm : Form
         {
             Left = 10, Top = 10, Width = 770, Height = 44,
             Text = $"The {ConsoleSystems.Name(console)} keyboard: each key shows the PC keys that press it (by position on the PC keyboard). Click a key and press "
-                + "the PC key for it; right-click goes back to the default. Keys bound to pads or hotkeys only reach the machine while the keyboard is captured (Scroll Lock).",
+                + "the PC key for it; right-click (or, with no key waiting, the Menu key or Shift+F10) clears a key or goes back to its default. Keys bound to pads or hotkeys only reach the machine while the keyboard is captured (Scroll Lock).",
         };
         _kbControl = new KeyboardBindingControl(keyboard, bindings ?? NesCore.KeyboardBindings.Defaults) { Left = 10, Top = 60, Width = 770, Height = 560 };
         _kbControl.Status += t => { _status.ForeColor = Theme.Ink; _status.Text = t; };
-        var reset = new Button { Text = "Reset keyboard", Left = 10, Top = 630, Width = 140, Height = 28 };
+        _kbTip.SetToolTip(_kbControl, "Click, then press the PC key for it; every key binds, Menu key included. Esc cancels. Right-click a key, or press the Menu key over it while no key waits, to clear it or reset it.");
+        var reset = new Button { Text = ResetComputerKeyboardText, Left = 10, Top = 630, Width = ResetComputerKeyboardWidth, Height = 28 };
+        _kbTip.SetToolTip(reset, "Put every key of the computer keyboard back to its default.");
         reset.Click += (_, _) => _kbControl.ResetAll();
         page.Controls.AddRange(new Control[] { help, _kbControl, reset });
         return page;

@@ -53,8 +53,11 @@ public sealed class AudioViewerForm : ViewerForm
     int _asked; // the mute mask the boxes last asked the core for
     readonly System.Diagnostics.Stopwatch _textClock = System.Diagnostics.Stopwatch.StartNew();
 
+    readonly ToolTip _tips = new();
+
     public AudioViewerForm(EmulatorHost host) : base(host, "Audio Viewer")
     {
+        Disposed += (_, _) => _tips.Dispose(); // the window's one ToolTip
         _snd = (ISoundInspector)host.Core;
         lock (host.EmuLock) _channels = _snd.SoundChannelCount;
         _rows = _channels + 1; // the master mix is the last row
@@ -81,6 +84,8 @@ public sealed class AudioViewerForm : ViewerForm
                 int idx = i;
                 _mute[i] = new CheckBox { Text = "Mute", AutoSize = true, Margin = new Padding(0) };
                 _solo[i] = new CheckBox { Text = "Solo", AutoSize = true, Margin = new Padding(0) };
+                _tips.SetToolTip(_mute[i], "Mute and Solo change the sound you hear until this window closes.");
+                _tips.SetToolTip(_solo[i], "Mute and Solo change the sound you hear until this window closes.");
                 _mute[i].CheckedChanged += (_, _) => Changed(idx, true);
                 _solo[i].CheckedChanged += (_, _) => Changed(idx, false);
                 flow.Controls.Add(_mute[i]); flow.Controls.Add(_solo[i]);

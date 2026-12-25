@@ -24,9 +24,7 @@ public static class PathRules
         ArgumentNullException.ThrowIfNull(extensions);
         ArgumentNullException.ThrowIfNull(what);
         string rel = name.Replace('\\', '/');
-        bool inside = rel.Length > 0 && !rel.StartsWith('/') && !rel.Contains(':', StringComparison.Ordinal) && !Path.IsPathRooted(name)
-            && rel.Split('/').All(part => part.Length > 0 && part != "..");
-        if (!inside) throw new InvalidDataException($"The playlist names {name}, which is not a file in its folder.");
+        if (!IsRelativeName(name)) throw new InvalidDataException($"The playlist names {name}, which is not a file in its folder.");
         string folder = Path.TrimEndingDirectorySeparator(Path.GetFullPath(dir));
         string root = folder + Path.DirectorySeparatorChar;
         string full = Path.GetFullPath(Path.Combine(root, rel));
@@ -48,6 +46,17 @@ public static class PathRules
             throw new InvalidDataException($"The playlist names {name}, which is not a plain file.");
         if (maxBytes is long cap && fi.Length > cap) throw new InvalidDataException($"{fi.Name} is too large ({fi.Length >> 20} MB).");
         return full;
+    }
+
+    /// <summary>True when a name is a bare name or a relative path that stays inside its folder: no drive, no rooted or network path, no
+    /// colon, no ".." or empty part ("\" is a separator too). Only the text is checked: no folder is opened. The Android app uses it
+    /// before it resolves a name in a library folder (<c>MusicPlaylist.Bind</c>).</summary>
+    public static bool IsRelativeName(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        string rel = name.Replace('\\', '/');
+        return rel.Length > 0 && !rel.StartsWith('/') && !rel.Contains(':', StringComparison.Ordinal) && !Path.IsPathRooted(name)
+            && rel.Split('/').All(part => part.Length > 0 && part != "..");
     }
 
     /// <summary>True when a folder on the way is a reparse point (a junction, a directory symbolic link, a mount point).</summary>

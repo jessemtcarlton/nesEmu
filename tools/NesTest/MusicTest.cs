@@ -62,6 +62,12 @@ static partial class MusicTest
             NsfPlaylists();
             PlayerChecks();
             StateChecks();
+            ListChecks();
+            FileChecks();
+            StartEndChecks();
+            StepChecks();
+            AppendChecks();
+            FolderHelperChecks();
             Formats();
             Hostile();
         }

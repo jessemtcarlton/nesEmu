@@ -728,6 +728,7 @@ public partial class MainActivity : Activity
         if (HandleCameraPictureResult(requestCode, resultCode, data)) return;
         if (HandleMovieResult(requestCode, resultCode, data)) return;
         if (HandleLuaResult(requestCode, resultCode, data)) return;
+        if (HandleMusicListResult(requestCode, resultCode, data)) return; // MainActivity.Playlists.cs
         if (BatteryTransfer.HandleResult(this, _host, requestCode, resultCode, data)) return;
         if (HandleSyncResult(requestCode, resultCode, data)) return;
         if (HandleNsfResult(requestCode, resultCode, data)) return;
@@ -849,6 +850,7 @@ public partial class MainActivity : Activity
         try
         {
             string name = DisplayName(uri);
+            if (name.EndsWith(".m3u", StringComparison.OrdinalIgnoreCase)) { OpenPlaylist(uri); return true; } // its files are its library folder's (MainActivity.Playlists.cs)
             bool disc = NesCore.Systems.RomFiles.IsCdName(name);
             if (disc) PrepareDiscSource(uri, name); // a Sega CD disc is read in place (MainActivity.SegaCd.cs)
             else _host.DiscSource = null;
@@ -865,6 +867,7 @@ public partial class MainActivity : Activity
                 }
             }
             SyncBeforeLoad(EmulatorHost.SaveBaseFor(name, patch != null ? patchName ?? "patch" : null)); // newest saves of this game (MainActivity.Sync.cs)
+            _gameDoc = uri; // the music's folder, for adding a track to a playlist (MainActivity.Playlists.cs)
             try { _host.MsuMedia = disc ? null : SnesMsuMediaFor(uri, name); _host.LoadRom(bytes, name, patch, patchName); }
             catch (NesCore.FdsBiosMissingException)
             {
@@ -949,7 +952,7 @@ public partial class MainActivity : Activity
             case HotkeyAction.Pause: if (_host.IsLoaded) TogglePause(); break;
             case HotkeyAction.FastForwardToggle:
                 _input.FastForwardLatched = !_input.FastForwardLatched;
-                Toast.MakeText(this, _input.FastForwardLatched ? "Fast forward on" : "Fast forward off", ToastLength.Short)!.Show();
+                Toast.MakeText(this, _input.FastForwardLatched ? "Fast-forward on" : "Fast-forward off", ToastLength.Short)!.Show();
                 break;
             case HotkeyAction.SaveState: if (_host.IsLoaded && !_host.NetplayActive) DoState(_stateSlot, save: true); break;
             case HotkeyAction.LoadState: if (_host.IsLoaded && !_host.NetplayActive) DoState(_stateSlot, save: false); break;

@@ -70,7 +70,7 @@ static class PaletteUi
         {
             var v = vs();
             if (v == null) return;
-            using var dlg = new Form { Text = "Vs. DIP switches (F2/F3 = coin 1/2, F4 = service)", FormBorderStyle = FormBorderStyle.FixedDialog, StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(420, 90), MaximizeBox = false, MinimizeBox = false };
+            using var dlg = new Form { Text = "Vs. System DIP switches (F2/F3 = coin 1/2, F4 = service)", FormBorderStyle = FormBorderStyle.FixedDialog, StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(420, 90), MaximizeBox = false, MinimizeBox = false };
             var boxes = new CheckBox[8];
             for (int i = 0; i < 8; i++)
             {
@@ -129,6 +129,15 @@ sealed class NtscAdjustForm : Form
         reset.Click += (_, _) => { _hue.Value = 0; _sat.Value = 100; _bri.Value = 0; _con.Value = 100; _gam.Value = 100; };
         var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, Location = new Point(240, 318) };
         var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, Location = new Point(325, 318) };
+        // one tooltip for the dialog, disposed with it
+        var tips = new ToolTip { InitialDelay = 400, AutoPopDelay = 15000 };
+        Disposed += (_, _) => tips.Dispose();
+        tips.SetToolTip(_hue, "Turns every colour around the colour wheel, in degrees.");
+        tips.SetToolTip(_sat, "How vivid the colours are.");
+        tips.SetToolTip(_bri, "The overall brightness.");
+        tips.SetToolTip(_con, "The difference between light and dark.");
+        tips.SetToolTip(_gam, "Mid-tone brightness.");
+        tips.SetToolTip(reset, "Set every slider back to its default.");
         Controls.AddRange(new Control[] { reset, ok, cancel });
         AcceptButton = ok; CancelButton = cancel;
         ok.Click += (_, _) => { _s.NtscHue = Cur.Hue; _s.NtscSaturation = Cur.Saturation; _s.NtscBrightness = Cur.Brightness; _s.NtscContrast = Cur.Contrast; _s.NtscGamma = Cur.Gamma; };

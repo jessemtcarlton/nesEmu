@@ -9,7 +9,7 @@ namespace NesEmu;
 // stick and mouse that tilt MBC7 cartridges.
 public sealed partial class MainForm
 {
-    readonly ToolStripStatusLabel _cameraLabel = new("Camera in use") { Visible = false, ToolTipText = "A camera game is using the webcam. Pictures stay in the game's save memory; nothing is uploaded or saved elsewhere." };
+    readonly ToolStripStatusLabel _cameraLabel = new("Camera in use") { Visible = false, ToolTipText = "A camera game is using the webcam. Pictures stay in the game's save memory."};
     readonly System.Windows.Forms.Timer _cameraTimer = new() { Interval = 500 };
 
     GbSensorSettings Sensors => _settings.GameBoySensors;
@@ -32,8 +32,7 @@ public sealed partial class MainForm
 
         var camera = new ToolStripMenuItem("Ca&mera")
         {
-            ToolTipText = "What the Game Boy Camera sees. The webcam is only switched on while a camera game takes pictures.\n"
-                + "During netplay every player's game sees the test pattern; movies keep the pictures they were recorded with.",
+            ToolTipText = "What the Game Boy Camera sees; the webcam is on only while a camera game takes pictures.",
         };
         var useWebcam = new ToolStripMenuItem("&Webcam", null, (_, _) => SetCameraSource("camera"));
         var useImage = new ToolStripMenuItem("&Picture file…", null, (_, _) => PickCameraImage());
@@ -68,12 +67,12 @@ public sealed partial class MainForm
         };
         var tilt = new ToolStripMenuItem("&Tilt controls…", null, (_, _) => ShowTiltControls())
         {
-            ToolTipText = "Keys, a controller stick or the mouse tilt Kirby Tilt 'n' Tumble and other tilt cartridges.",
+            ToolTipText = "Keys, a stick or the mouse tilt Kirby Tilt 'n' Tumble and other tilt cartridges.",
         };
         var motion = new ToolStripMenuItem("Tilt with the controller's &motion sensor")
         {
             Checked = Sensors.TiltControllerMotion,
-            ToolTipText = "A PlayStation controller (DualSense, DualShock 4) driving player 1 tilts the cartridge as you tilt it.",
+            ToolTipText = "A PlayStation pad driving player 1 tilts the cartridge as you tilt it.",
         };
         motion.Click += (_, _) =>
         {
@@ -165,16 +164,37 @@ public sealed partial class MainForm
         Host.PadMotion.Gain = t.MaxG;
     }
 
+    /// <summary>The text of a binding button waiting for its key (the selftest measures it against the button's column).</summary>
+    internal const string TiltWaitText = "Press a key or mouse button…";
+    internal const string TiltKeyWaitText = "Press a key…"; // rows 0-3 take keys only; their tip says Esc and Delete
+    internal const string TiltKeyTip = "Click, then press a key. Esc cancels, Delete clears.";
+    internal const string TiltMouseTip = "The mouse tilts only while this button is held, not the left button. Esc cancels, Delete clears.";
+    /// <summary>The wait text of row <paramref name="row"/> of the Tilt dialog (row 4, the mouse key, also takes mouse buttons).</summary>
+    internal static string TiltWaitTextFor(int row) => row == 4 ? TiltWaitText : TiltKeyWaitText;
+    /// <summary>The tip of row <paramref name="row"/>: the mouse key's says what the mouse does.</summary>
+    internal static string TiltTipFor(int row) => row == 4 ? TiltMouseTip : TiltKeyTip;
+    /// <summary>The dialog's width and the label column; the binding buttons get what is left (TiltBindColumn).</summary>
+    internal const int TiltDialogWidth = 500, TiltLabelColumn = 190, TiltGridPadding = 12;
+    internal static int TiltBindColumn => TiltDialogWidth - 2 * TiltGridPadding - TiltLabelColumn;
+
+    /// <summary>What a key does to a waiting binding: Esc cancels (null, the binding stays), Delete clears, any other key binds.</summary>
+    internal static Bind? TiltPick(Keys key) => key switch
+    {
+        Keys.Escape => null,
+        Keys.Delete => default(Bind),
+        _ => Bind.Key((int)key),
+    };
+
     /// <summary>The tilt controls dialog: four keys, the stick, the mouse key and how far a full tilt goes.</summary>
     internal void ShowTiltControls()
     {
         using var f = new Form
         {
             Text = "Tilt controls", FormBorderStyle = FormBorderStyle.FixedDialog, StartPosition = FormStartPosition.CenterParent,
-            MinimizeBox = false, MaximizeBox = false, ShowInTaskbar = false, ClientSize = new Size(430, 330),
+            MinimizeBox = false, MaximizeBox = false, ShowInTaskbar = false, ClientSize = new Size(TiltDialogWidth, 330),
         };
-        var grid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, Padding = new Padding(12), AutoSize = true };
-        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 190));
+        var grid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, Padding = new Padding(TiltGridPadding), AutoSize = true };
+        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, TiltLabelColumn));
         grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         var keys = new[] { ("Tilt up (top edge down)", Sensors.TiltUp), ("Tilt down", Sensors.TiltDown), ("Tilt left", Sensors.TiltLeft), ("Tilt right", Sensors.TiltRight), ("Mouse tilts while held", Sensors.TiltMouseHold) };
         var picked = keys.Select(k => Bind.Parse(k.Item2)).ToArray();
@@ -184,12 +204,13 @@ public sealed partial class MainForm
             grid.Controls.Add(new Label { Text = keys[i].Item1, AutoSize = true, Anchor = AnchorStyles.Left });
             var b = new Button { Anchor = AnchorStyles.Left | AnchorStyles.Right };
             ShowBind(b, picked[i]);
-            b.Click += (_, _) => { b.Text = "Press a key or mouse button… (Esc: none)"; b.Tag = "wait"; };
+            b.Click += (_, _) => { b.Text = TiltWaitTextFor(row); b.Tag = "wait"; };
             b.KeyDown += (_, e) =>
             {
                 if (b.Tag is not "wait") return;
                 e.Handled = e.SuppressKeyPress = true;
-                picked[row] = e.KeyCode == Keys.Escape ? default : Bind.Key((int)e.KeyCode);
+                // Esc cancels (the binding stays), Delete clears, as in Controllers
+                if (TiltPick(e.KeyCode) is { } bound) picked[row] = bound;
                 ShowBind(b, picked[row]); b.Tag = null;
             };
             b.PreviewKeyDown += (_, e) => { if (b.Tag is "wait") e.IsInputKey = true; };
@@ -218,6 +239,15 @@ public sealed partial class MainForm
         var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, Width = 90 };
         var bar = new FlowLayoutPanel { Dock = DockStyle.Bottom, FlowDirection = FlowDirection.RightToLeft, Height = 44, Padding = new Padding(8) };
         bar.Controls.Add(cancel); bar.Controls.Add(ok);
+        // one tooltip for the dialog, disposed with it
+        var tips = new ToolTip { InitialDelay = 400, AutoPopDelay = 15000 };
+        f.Disposed += (_, _) => tips.Dispose();
+        var binds = grid.Controls.OfType<Button>().ToArray();
+        for (int i = 0; i < binds.Length; i++)
+            tips.SetToolTip(binds[i], TiltTipFor(i));
+        tips.SetToolTip(stick, "The stick that tilts the cartridge; None: keys and the mouse only.");
+        tips.SetToolTip(maxG, "How strong a full key press or stick push tilts (0.1-2.0 g).");
+        tips.SetToolTip(px, "How far the mouse moves for a full tilt (20-2000 px).");
         f.Controls.Add(grid);
         f.Controls.Add(bar);
         f.AcceptButton = ok; f.CancelButton = cancel;
