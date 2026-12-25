@@ -198,11 +198,14 @@ public sealed partial class EmulatorHost
         if (w > Ppu.Width)
         {
             // the Virtual Boy's 384 / 768-pixel lines: squeezed into Front (the scanline and CRT filters draw that, one scanline
-            // per console line) and exact at 3x in the HD picture, which the renderers draw over the same area
+            // per console line) and exact at 3x in the HD picture, which the renderers draw over the same area; a Game & Watch
+            // unit's artwork brings its own HD picture, resampled from the full-size pictures (GwArtwork)
             const int Hw = FrontFrame.MaxWideWidth, Hh = Ppu.Height * FrontFrame.WideScale;
             if (HdFront.Length != Hw * Hh) HdFront = new uint[Hw * Hh];
             var front = System.Runtime.InteropServices.MemoryMarshal.Cast<int, uint>(Front.AsSpan());
-            FrontFrame.SqueezeWide(c.FrameBuffer, w, h, front, HdFront);
+            var artHd = ReferenceEquals(c, Gw) ? Gw.ArtworkHd : null;
+            FrontFrame.SqueezeWide(c.FrameBuffer, w, h, front, artHd != null ? default : HdFront);
+            if (artHd != null) artHd.AsSpan(0, Math.Min(artHd.Length, HdFront.Length)).CopyTo(HdFront);
             HdW = Hw; HdH = Hh; HdScale = FrontFrame.WideScale; HdValid = true; HdIsConsolePicture = true;
             return;
         }
@@ -403,9 +406,14 @@ public sealed partial class EmulatorHost
         lock (EmuLock) _pmBios = bios;
     }
 
-    /// <summary>Starts a Game &amp; Watch program (no BIOS, no battery: the unit forgets everything when its batteries come out).</summary>
-    void InstallGw(byte[] image, string? path, string? patchPath, string? ephemeralName, string? patchStatus) =>
-        InstallCartCore(Gw, () => Gw.Load(image), image, path, patchPath, ephemeralName, patchStatus);
+    /// <summary>Starts a Game &amp; Watch program (no BIOS, no battery: the unit forgets everything when its batteries come out), with
+    /// the unit's artwork when its .mgw package is found (EmulatorHost.GameAndWatch.cs).</summary>
+    void InstallGw(byte[] image, string? path, string? patchPath, string? ephemeralName, string? patchStatus)
+    {
+        var art = FindGwArtwork(image, path);
+        InstallCartCore(Gw, () => Gw.Load(image, art), image, path, patchPath, ephemeralName, patchStatus);
+        if (GwArtworkMapped) Notice?.Invoke(GwArtworkStatus); // a game without a map shows the grid without a word
+    }
 
     /// <summary>Starts a Mega Drive game. <paramref name="regionName"/>: the file name the region rules read when the header allows
     /// several regions. The image is kept as the 68000 sees it (an .smd dump de-interleaved): what RetroAchievements hashes.</summary>

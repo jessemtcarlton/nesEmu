@@ -110,6 +110,12 @@ Every known gap, per platform, with where it is documented in the code or the cl
 ## Virtual Boy
 
 
+## Game & Watch
+
+- **No artwork maps yet.** Maps are worked out by running each game on the core. The two core bugs that stopped that work (Mickey Mouse ~ Egg never lighting Mickey, Turtle Bridge never starting a game) are fixed; until maps are added, every game shows the segment grid. (`docs/cleanroom/GWARTWORK.md`)
+- **Button wiring inferred by trying.** No public document says which matrix line each button closes. Game A / Game B are told apart by which game steps faster at the start (Game B taken as the faster one), and which of a movement pair is left and which right is a guess. Whether the score digits count and the misses show has not been checked segment by segment: no segment is named yet (unverified). (`docs/cleanroom/GWCORE.md`)
+- **Old Game & Watch movies replay other moves.** Game A and Game B swapped lines (Game B is now K2, Game A K3), and several games' movement and Action lines moved (Green House's Action is BA, Donkey Kong's S1 K4; Chef, Octopus and Parachute have no Action, beta being Left on Octopus and Parachute). Movies and input recordings made before start the other mode or press other lines. Save states are unaffected (same layout). (`docs/cleanroom/GWCORE.md`)
+
 ## PC Engine / TurboGrafx-16
 
 - **No CD-ROM².** No CD unit, ADPCM, CD-DA, Arcade Card or System Card; CD images are not opened. (`src/PceCore/PceCd.cs`)

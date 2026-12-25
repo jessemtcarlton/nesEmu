@@ -71,6 +71,8 @@ static class AppMenus
         emu.Items.Add(Toggle(c, "PC Engine: six-button pad", SystemScope.PcEngine, x => x.PceSixButton, (x, v) => x.PceSixButton = v, (h, x) => h.PceSixButtonSetting = x.PceSixButton));
         emu.Items.Add(Toggle(c, "PC Engine: multitap", SystemScope.PcEngine, x => x.PceMultitap, (x, v) => x.PceMultitap = v, (h, x) => h.PceMultitapSetting = x.PceMultitap));
         emu.Items.Add(Toggle(c, "Pokémon Mini: rumble", SystemScope.PokemonMini, x => x.PmRumble, (x, v) => x.PmRumble = v, (h, x) => h.PmRumbleSetting = x.PmRumble));
+        emu.Items.Add(new MenuNode { Text = "Game & Watch: _artwork folder…", Systems = SystemScope.GameAndWatch, Click = () => c.Ui.ChooseGwArtworkFolder() });
+        emu.Items.Add(new MenuNode { Text = "Game & Watch: clear the artwork folder", Systems = SystemScope.GameAndWatch, Enabled = () => c.Session.Settings.GwArtworkFolder.Length > 0, Click = () => c.SetGwArtworkFolder("") });
         emu.Items.Add(Toggle(c, "C64: swap joysticks", [ConsoleSystem.Commodore64], x => x.C64SwapJoysticks, (x, v) => x.C64SwapJoysticks = v, (h, x) => h.C64SwapJoysticksSetting = x.C64SwapJoysticks));
         emu.Items.Add(Toggle(c, "MSX: FM-PAC sound", SystemScope.Msx, x => x.MsxFm, (x, v) => x.MsxFm = v, (h, x) => h.MsxFmSetting = x.MsxFm));
         emu.Items.Add(Toggle(c, "MSX: mouse", SystemScope.Msx, x => x.MsxMouse, (x, v) => x.MsxMouse = v, (h, x) => h.MsxMouseSetting = x.MsxMouse));

@@ -244,3 +244,30 @@ sources in `docs/cleanroom/FMTOWNS.md`).
 - **Confidence**: open. One test program shows it, and whether its expected values were taken from a console is not known;
   no game is known to use FMULT into R4.
 - **Status**: drafted (2026-12-25).
+
+---
+
+## Sharp SM510 / SM-5A: LB's circled plus is OR, and the SM-5A's LB words
+
+- **Document**: Sharp, 1990 Microcomputers Data Book, SM510 instruction set (book page 157), LB x (40h-4Fh); the same book's
+  SM500 instruction set (book pages 126-127), LB, which the SM-5A (1986 MOS Semiconductor Data Book, no instruction table)
+  shares.
+- **Says**: SM510: "BL3, BL2 <- x(I3) (+) x(I2); BL1, BL0 <- x(I3, I2); BM1, BM0 <- x(I1, I0)", with a circled plus, which
+  reads as exclusive OR. SM500: "BL <- x(I3, I2)" only.
+- **Shown**: on the SM510, BL3 and BL2 take I3 OR I2: LB 4Ch-4Fh load word F, not word 3. On the SM-5A (13-word files), LB
+  loads words 0, 9, 10, 11: BL3 = I3 OR I2, BL2 = 0, BL1, BL0 = I3, I2.
+- **Evidence**:
+  - Turtle Bridge's ACL routine clears file 7 from word F down with LBL, then the other files with the same loop started by
+    LB 4Eh. Read as XOR it clears 4 words of each file, the display file included; read as OR, whole files. With XOR,
+    Turtle Bridge, Oil Panic and Rain Shower never start a game; with OR they do, and the other five SM510 games still play.
+  - In the four SM-5A games, LBL never addresses words 0, 9, 10 or 11 of files 0-3 and addresses every other word. Mickey
+    Mouse ~ Egg's and Chef's display loops shift exactly 9 columns into the 9-bit W' starting from word 9 or 10, and 11-17
+    columns starting from word 1 or 2, which loses Mickey's figure.
+  - Repeat: `NesTest gwtest --part games --roms "<folder of the dumps>"` (every game starts from Game A and moves on Left /
+    Right), and `NesTest gwarttest --segments "<game>.zip" --hold GameA@300-320` to watch the segments.
+- **Proposed correction**: SM510 LB x: "BL3, BL2 <- x(I3) OR x(I2)" (the symbol being inclusive OR). SM-5A: "LB x: BL3 <-
+  x(I3) OR x(I2), BL2 <- 0, BL1, BL0 <- x(I3, I2), BM1, BM0 <- x(I1, I0)" (unverified against Sharp's own SM-5A manual).
+- **In BeamRacer**: `src/GwCore/GwCpu.Sm510.cs` and `src/GwCore/GwCpu.Sm5a.cs` (`LbWord`); clean-room note in
+  `docs/cleanroom/GWCORE.md`.
+- **Confidence**: likely. Eight SM510 and four SM-5A programs agree and none contradicts, but no Sharp document confirms it.
+- **Status**: drafted (2026-12-25).

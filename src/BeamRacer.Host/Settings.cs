@@ -167,6 +167,9 @@ public sealed class Settings
     public int PmBios { get; set; }
     /// <summary>The Pokémon Mini's rumble motor runs player 1's controller's motors.</summary>
     public bool PmRumble { get; set; } = true;
+    /// <summary>Emulation &gt; Game &amp; Watch &gt; Artwork folder: searched first for a game's .mgw package (empty: only the game's
+    /// folder and the library).</summary>
+    public string GwArtworkFolder { get; set; } = "";
     /// <summary>The Mega Drive's region: "auto" (by the header and file name), "japan", "usa" or "europe" (PAL).</summary>
     public string MdRegion { get; set; } = "auto";
     /// <summary>Commodore (Emulation &gt; Commodore): video standard (auto / ntsc / pal), firmware (auto / builtin / original), the

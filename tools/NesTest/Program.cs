@@ -40,6 +40,7 @@ using NesCore;
 //   NesTest vrtest [--part stereo|cardboard|qr|xr|layout] [--vb <rom|zip>] [--shots dir]   (3-D glasses, stereo views, Cardboard, QR reader, OpenXR session, VrTest.cs)
 //   NesTest pmtest [--part cpu|games|state] [--roms dir] [--shots dir] [--frames n] [--jobs n]   (Pokémon Mini core)
 //   NesTest gwtest [--part cpu|games|state] [--roms dir] [--shots dir] [--frames n]   (Game & Watch core)
+//   NesTest gwarttest [--part bzip2|rle|mgw|map|compose|fallback] [--mgw dir] [--roms dir] [--shots dir] [--frames n] [--map draft.gwart]...; gwarttest --segments <rom|zip> [--hold <button>@<from>-<to>]... [--levels]   (Game & Watch artwork from .mgw packages, GwArtTest.cs)
 //   NesTest mos6502test [--root <dir with testroms/>] [--set 6502|synertek65c02|wdc65c02|rockwell65c02] [--only <file>] [--part ss|dormann] [--max N] [--verbose]   (6502 family: SingleStepTests 65x02, Dormann functional / decimal)
 //   NesTest ym2612test   (Mega Drive FM chip alone: pitch, scale, DAC, timers, busy, release, spam, state, speed)
 //   NesTest m68ktest [--root <dir with testroms/>] [--only <file>] [--max N] [--jobs N] [--show N] [--verbose]   (68000: SingleStepTests 680x0 JSON)
@@ -227,6 +228,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "vbshot" => VbTest.Shot(args),
     "pmtest" => PmTest.Run(args),
     "gwtest" => GwTest.Run(args),
+    "gwarttest" => GwArtTest.Run(args),
     "consolebench" => ConsoleBench.Run(args),
     "snesrun" => SnesTest.Boot(args),
     "snessweep" => SnesTest.Sweep(args),
