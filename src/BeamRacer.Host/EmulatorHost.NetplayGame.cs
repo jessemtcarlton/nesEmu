@@ -28,6 +28,7 @@ public sealed partial class EmulatorHost
         {
             image = GameImage ?? throw new NetplayException("Load a ROM first");
             crc = _core.ContentCrc; system = _core.System;
+            if (SnesActive && Snes.Msu != null) throw new NetplayException(Snes.MsuMedia!.NetplayRefusal); // EmulatorHost.SnesMsu.cs
         }
         byte[]? file = null, patchBytes = null;
         try
@@ -76,7 +77,7 @@ public sealed partial class EmulatorHost
         }
         if (o.System == ConsoleSystem.SuperNes)
         {
-            InstallSnes(load.Image, null, path, patchPath, eph, null); // the video standard comes with the host's state
+            InstallSnes(load.Image, null, path, patchPath, eph, null, netplay: true); // the video standard comes with the host's state; no MSU-1 files (SnesMsu.cs)
             return Snes;
         }
         if (o.System == ConsoleSystem.GameBoyAdvance)

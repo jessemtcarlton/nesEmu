@@ -100,6 +100,7 @@ public sealed partial class Snes : ICartridgeCore
         if (Cart == null) throw new InvalidOperationException("No cartridge loaded");
         StateSnapshot.Load(this, data, Excluded);
         Board?.AfterStateLoad();
+        Msu?.AfterStateLoad();
         if (!keepAudio) Apu.ClearAudio();
     }
 
@@ -155,11 +156,13 @@ public sealed partial class Snes : ICartridgeCore
         {
             StateSnapshot.Load(this, raw.ToArray(), Excluded, StateIsConsistent);
             AddOnStateLoaded();
+            Msu?.AfterStateLoad();
         }
         catch (Exception e) // any failure of the reader (also OOM, NullReference) restores the undo copy first
         {
             StateSnapshot.Load(this, undo.ToArray(), Excluded);
             Board?.AfterStateLoad();
+            Msu?.AfterStateLoad();
             throw e as InvalidDataException ?? new InvalidDataException("Bad save state", e);
         }
         Apu.ClearAudio();
@@ -179,6 +182,7 @@ public sealed partial class Snes : ICartridgeCore
         var s = Apu.Smp;
         B(s.A); B(s.X); B(s.Y); B(s.SP); B(s.Psw); W(s.PC); W(Apu.Cycles);
         A(_wram); A(_sram); A(Ppu.Vram); A(Ppu.Oam); A(Ppu.Cgram); A(Apu.Ram); A(Apu.Dsp.Regs);
+        if (Msu != null) W(Msu.HashKey);
         B(Ppu.Inidisp); B(Ppu.Bgmode); B(Ppu.Tm); B(Ppu.Ts);
         return h;
     }

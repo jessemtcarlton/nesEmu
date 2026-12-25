@@ -218,9 +218,11 @@ public sealed unsafe partial class EmulatorHost
                 var pal = SnesRegionSetting;
                 var (bios, slotB, slotBSave) = SnesAddOnFor(image, ephemeralName == null); // Sufami Turbo / Satellaview (EmulatorHost.SnesAddOn.cs)
                 core = Snes;
+                var msu = MsuMedia; // the activity's files for this game (null for a netplay game: EmulatorHost.SnesMsu.cs)
                 load = () =>
                 {
                     Snes.RegionOverride = pal; Snes.AddOnBios = bios; Snes.SufamiSlotB = slotB;
+                    Snes.MsuMedia = msu;
                     Snes.Load(image);
                     _slotBSave = slotB == null ? null : slotBSave;
                 };

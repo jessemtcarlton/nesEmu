@@ -865,7 +865,7 @@ public partial class MainActivity : Activity
                 }
             }
             SyncBeforeLoad(EmulatorHost.SaveBaseFor(name, patch != null ? patchName ?? "patch" : null)); // newest saves of this game (MainActivity.Sync.cs)
-            try { _host.LoadRom(bytes, name, patch, patchName); }
+            try { _host.MsuMedia = disc ? null : SnesMsuMediaFor(uri, name); _host.LoadRom(bytes, name, patch, patchName); }
             catch (NesCore.FdsBiosMissingException)
             {
                 if (quiet) return false;
@@ -884,6 +884,7 @@ public partial class MainActivity : Activity
                                         (_host.IsLoaded ? "\n\nThe current game keeps running unchanged." : ""));
                 return false;
             }
+            finally { _host.MsuMedia = null; }
             string key = NesCore.Library.RomIndex.KeyForRom(disc ? _host.GameImage ?? bytes : bytes); // a disc: by its identity
             _romUri = uri; _patchUri = patchUri; _romKey = key;
             var count = NesCore.Library.PlayCount.ForLoad(patched: patchUri != null, resumed: resume); // a resumed game is no play

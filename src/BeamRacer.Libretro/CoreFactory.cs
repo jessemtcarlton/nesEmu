@@ -162,6 +162,7 @@ public static class CoreFactory
             case "snes":
             {
                 var snes = new SnesCore.Snes { RegionOverride = option("beamracer_snes_region") switch { "ntsc" => false, "pal" => true, _ => null } };
+                snes.MsuMedia = path == null ? null : SnesCore.SnesMsuMedia.ForPath(path); // the MSU-1 files beside a game given by its path
                 snes.Load(Image().Image);
                 return Ready(snes);
             }
