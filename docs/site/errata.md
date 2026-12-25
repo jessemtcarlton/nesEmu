@@ -119,19 +119,22 @@ sources in `docs/cleanroom/FMTOWNS.md`).
   CALL LDIRVM / LD BC,800h / ADD HL,BC / EX DE,HL`: it expects HL to come back holding the VRAM address it passed in DE, so
   that adding 800h steps to the next third of the pattern table, and DE to come back past the source. With the registers left
   as they were the later copies go to wrapped addresses and the screen is garbled from the first frames; with the values
-  below the title is drawn as on the console. The values were seen by running the original MSX1 BIOS image (supplied by the
-  user, never bundled) in BeamRacer as a black box and storing the registers after each call: LDIRVM returns HL = the VRAM
+  below the title is drawn as on the console. The values were seen by running original BIOS images (supplied by the user,
+  never bundled) in BeamRacer as black boxes and storing the registers after each call: the MSX1 BIOS A317E6B4, and the MSX2
+  main ROM with SUB-ROM CE4C43DD and the Japanese MSX2 with SUB-ROM 72E67D23. On all three: LDIRVM returns HL = the VRAM
   address (DE in), DE = the source address + BC, BC = 0, A = 0, F = 44h; LDIRMV returns HL as it was, DE = the destination
-  + BC, BC = 0, A = 0, F = 44h; FILVRM returns BC = 0 with HL and A kept, F = 43h on the MSX2 and F as it was on the MSX1
-  (checked from 00h and from FFh before the call, since LDIRMV had just left 44h and hid the case); SETWRT returns A = (H & 3Fh) | 40h and SETRD A = H & 3Fh (the
-  byte they sent to the VDP's address port last).
+  + BC, BC = 0, A = 0, F = 44h; FILVRM returns BC = 0 with HL and A kept; SETWRT returns A = (H & 3Fh) | 40h and SETRD A = H & 3Fh (the
+  byte they sent to the VDP's address port last). FILVRM's F differs by model: on the MSX1 BIOS it is left as it was, on both
+  MSX2 sets it is 43h (checked from 00h and from FFh before the call, since an earlier LDIRMV leaving 44h had hidden the case).
 - **Evidence**: `NesTest lrcompare capture --side ours --rom "Moai no Hibou (Japan).zip" --frames 400 --out <dir>` with the
   built-in BIOS before and after the change, and the same game under `beamracer_msx_bios=original` and in blueMSX (the
   comparison's reference); `NesTest msxtest` ("LDIRVM returns HL = the VRAM address ...") checks the values on a synthetic
-  cartridge.
-- **Proposed correction**: LDIRVM: "On return HL = the VRAM address given in DE, DE = the source address + BC, BC = 0, A = 0."
+  cartridge, and its `VramRoutineFlags` sequence (F set to 00h, then FFh, before each routine; registers stored after) is
+  how the original BIOS images were run: the same cartridge with the MSX firmware set to Original and the user's ROMs (CRCs
+  above).
+- **Proposed correction**: LDIRVM: "On return HL = the VRAM address given in DE, DE = the source address + BC, BC = 0, A = 0, F = 44h."
   LDIRMV: "On return DE = the destination + BC, BC = 0, A = 0, F = 44h; HL unchanged." FILVRM: "On return BC = 0, A and HL
-  unchanged; F = 43h on the MSX2 (Z set, P/V clear), F unchanged on the MSX1."
+  unchanged; F = 43h on the MSX2 (Z, N and C set; P/V clear), F unchanged on the MSX1."
 - **In BeamRacer**: `src/MsxCore/MsxBios.Vdp.cs` (`Ldirvm`, `Ldirmv`, `Filvrm`, `Setrd`, `Setwrt`); clean-room note in
   `docs/cleanroom/MSX.md`.
 - **Confidence**: likely for LDIRVM (one game depends on it, the original BIOS agrees); the other routines' values are what

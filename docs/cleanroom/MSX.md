@@ -65,6 +65,11 @@ interrupt enable and the sprite bits, the MSX1's INIxxx turn the display on as w
 mode | sprite bits (seen the same way; Jyan Friend turns the VDP interrupt off around SETGRP); INIT is called the way CALSLT calls, so a cartridge whose INIT lies in
 page 0 starts there (Sparkie, Crazy Train), with a plain cartridge shown again in page 0.
 
+The msx-set re-record that came with FILVRM's MSX1 flags (9 titles, RAM hashes only) changes no game's path: run in lockstep
+against the old 44h for 3000 frames, no bus read differs in any of the 9; the first differing write is a saved copy of F, pushed by
+the built-in BIOS's interrupt handler (8 titles) or by the game's own PUSH AF (Formation Z), so a stale stack byte enters the
+RAM hash.
+
 **Unverified details** (marked in the code): the line interrupt's place in the line and its use of R23; sprites following R23;
 GRAPHIC 5's sprite colour split; GRAPHIC 7's fixed sprite colours; the command unit costs of LINE, SRCH, PSET and POINT; the
 R14 carry in the character modes; NX = 0 meaning the full width; the WD2793 register layout; the PSG's volume curve.
