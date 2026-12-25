@@ -87,7 +87,7 @@
     },
     {
       "title": "Old Game & Watch movies replay other moves",
-      "detail": "Game A and Game B swapped lines (Game B is now K2, Game A K3), and several games' movement and Action lines moved (Green House's Action is BA, Donkey Kong's S1 K4; Chef, Octopus and Parachute have no Action, beta being Left on Octopus and Parachute). Movies and input recordings made before start the other mode or press other lines. Save states are unaffected (same layout).",
+      "detail": "Game A and Game B swapped lines (Game B is now K2, Game A K3), and several games' movement and Action lines moved (Green House's Action is BA, Donkey Kong's S1 K4; Chef, Octopus and Parachute have no Action, beta being Left on Octopus and Parachute; later Parachute's Right moved from R3 / K4 to alpha). Movies and input recordings made before start the other mode or press other lines. Save states are unaffected (same layout).",
       "source": "docs/cleanroom/GWCORE.md"
     }
   ]

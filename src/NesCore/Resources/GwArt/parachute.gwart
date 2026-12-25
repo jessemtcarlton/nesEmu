@@ -62,7 +62,7 @@ seg 10 im_shark_5.rle 380 260
 seg 28 im_shark_6.rle 410 255
 
 # score and clock: the hours' leading 1, then three digits; colon, AM, PM, Game A / Game B
-seg 3 im_number_1.rle 270 106
+seg 3 im_number_1.rle 262 106
 digit 49,40,67,31,22,13,58 im_number_#.rle 280 106
 digit 50,41,68,32,23,14,59 im_number_#.rle 305 106
 digit 51,42,69,33,24,15,60 im_number_#.rle 323 106

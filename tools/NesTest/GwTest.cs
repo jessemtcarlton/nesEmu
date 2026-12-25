@@ -572,6 +572,13 @@ static class GwTest
             byte[] rom;
             try { rom = ReadRom(path); }
             catch (InvalidDataException) { continue; }
+            // a game with an artwork map names its alarm display's outputs: lighting those is not a move (Parachute's Right on
+            // R3 K4 once lit only them)
+            uint crc = Cartridge.Crc32Of(rom);
+            var alarm = NesCore.GameAndWatch.GwArtMap.BuiltIn(GwInputLayout.Buttons).Where(m => m.Roms.Contains(crc))
+                .SelectMany(m => m.Items).Where(i => i.Picture.Contains("_alarm", StringComparison.OrdinalIgnoreCase))
+                .SelectMany(i => i.Segments).ToHashSet();
+            bool Same(HashSet<int> a, HashSet<int> b) => a.Except(alarm).ToHashSet().SetEquals(b.Except(alarm));
             var none = Play(rom, StartLook);
             var left = Play(rom, MoveAt[0] + 90, (GwInputLayout.Left, MoveAt[0]));
             var right = Play(rom, MoveAt[0] + 90, (GwInputLayout.Right, MoveAt[0]));
@@ -580,8 +587,8 @@ static class GwTest
             {
                 foreach (int at in MoveAt)
                 {
-                    if (!Play(rom, at + 90, (button, at)).Lit.SetEquals(Play(rom, at + 90).Lit)) return true;
-                    if (!Play(rom, at + 90, (other, at), (button, at + 45)).Lit.SetEquals(Play(rom, at + 90, (other, at)).Lit)) return true;
+                    if (!Same(Play(rom, at + 90, (button, at)).Lit, Play(rom, at + 90).Lit)) return true;
+                    if (!Same(Play(rom, at + 90, (other, at), (button, at + 45)).Lit, Play(rom, at + 90, (other, at)).Lit)) return true;
                 }
                 return false;
             }

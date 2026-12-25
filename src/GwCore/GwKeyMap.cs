@@ -7,7 +7,8 @@ namespace GwCore;
 /// on R4 was noted from the 1986 data book, page not recorded: unverified), so every table here was found by pressing each line on the running game program and watching what it
 /// did (inferred by trying, GWCORE.md): the line that switches the display to the clock is "Time"; of the two that start a game
 /// with sound, the one whose game steps faster at the start is "Game B", the other "Game A"; the lines whose presses move a
-/// figure that stays moved are the movement keys. Which of a pair is left and which right is a guess (no segment map yet).
+/// figure that stays moved are the movement keys. Which of a pair is left and which right is a guess, except where a
+/// game's artwork map shows it (Mickey Mouse ~ Egg, Parachute).
 /// </summary>
 public static class GwKeyMap
 {

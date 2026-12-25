@@ -66,7 +66,7 @@ static class GwArtTest
         if (part is null or "fallback") FallbackChecks();
         Console.WriteLine(_fails == 0 ? $"gwarttest: {_checks} checks ok" : $"gwarttest: {_fails} of {_checks} checks failed");
         int fails = _fails;
-        if (mgw != null) fails += RealCheck(mgw, roms ?? mgw, shots, frames, extraMaps);
+        if (mgw != null) fails += RealCheck(mgw, roms ?? mgw, roms != null, shots, frames, extraMaps);
         return fails == 0 ? 0 : 1;
     }
 
@@ -401,7 +401,7 @@ static class GwArtTest
             int backW = Math.Max(8, map.Items.Select(i => i.X + 8).DefaultIfEmpty(0).Max()), backH = Math.Max(8, map.Items.Select(i => i.Y + 8).DefaultIfEmpty(0).Max());
             var files = names.Select(n => (n, string.Equals(n, map.Background, StringComparison.OrdinalIgnoreCase) ? EmptyRle(backW, backH) : MakeRle(2, 2, Solid(2, 2, DotColour)))).ToList();
             var art = GwArtwork.Build(map, MgwArchive.ParseArchive(MakeTar(files)), "synthetic");
-            Check($"builtin {name}: the {names.Count} pictures it names are all found ({(art.Missing.Count == 0 ? "none missing" : string.Join(" ", art.Missing))})", art.Missing.Count == 0);
+            Check($"builtin {name}: its {names.Count} picture names, digits expanded to 0-9, build ({(art.Missing.Count == 0 ? "none missing" : string.Join(" ", art.Missing))})", art.Missing.Count == 0);
             Check($"builtin {name}: every item is placed on the background (no negative position)", map.Items.All(i => i.X >= 0 && i.Y >= 0));
             Check($"builtin {name}: names its title, package and items", map.Title.Length > 0 && map.Mgw.EndsWith(".mgw", StringComparison.OrdinalIgnoreCase) && map.Items.Count > 0);
         }
@@ -667,7 +667,7 @@ static class GwArtTest
 
     // ---------------------------------------------------------------- the user's files (opt-in)
 
-    static int RealCheck(string mgwDir, string romDir, string? shots, int frames, List<string> extraMaps)
+    static int RealCheck(string mgwDir, string romDir, bool romsGiven, string? shots, int frames, List<string> extraMaps)
     {
         if (!Directory.Exists(mgwDir)) { Console.WriteLine($"mgw: {mgwDir} not found"); return 1; }
         if (shots != null) Directory.CreateDirectory(shots);
@@ -687,7 +687,10 @@ static class GwArtTest
             string path = Path.Combine(mgwDir, map.Mgw);
             if (zip == null || !File.Exists(path))
             {
-                Console.WriteLine($"{map.Source,-28} {(zip == null ? "(no ROM)" : Path.GetFileNameWithoutExtension(zip)),-26} {(File.Exists(path) ? "yes" : "no"),-5}");
+                // with --roms the user's set is given: a map whose dump or package is not found there is not checked, a failure
+                if (romsGiven) bad++;
+                Console.WriteLine($"{map.Source,-28} {(zip == null ? "(no ROM)" : Path.GetFileNameWithoutExtension(zip)),-26} {(File.Exists(path) ? "yes" : "no"),-5}"
+                    + (romsGiven ? "  FAIL: not checked" : ""));
                 continue;
             }
             GwArtwork art;
@@ -707,7 +710,8 @@ static class GwArtTest
                 gw.RunFrame();
                 var lv = gw.SegmentLevels;
                 for (int i = 0; i < lv.Length; i++) if (lv[i] * 2 >= Gw.LcdSamplesPerFrame) ever[i] = true;   // on for half a frame or more, as --segments
-                if (shots != null && f % 500 == 250)
+                // the clock after power on (12:00, the hours' leading 1 lit) and moments of the scripted play
+                if (shots != null && (f == 60 || f % 500 == 250))
                 {
                     string png = Path.Combine(shots, $"{map.Source}-{f:D5}.png");
                     if (gw.ArtworkHd is { } hdPicture) NesCore.Display.PngWriter.Save(png, hdPicture, GwArtwork.HdWidth, art.HdHeight);
@@ -716,8 +720,9 @@ static class GwArtTest
             }
             var lit = Enumerable.Range(0, ever.Length).Where(i => ever[i]).ToList();
             var unmapped = lit.Where(i => !mapped.Contains(i)).ToList();
-            // every segment the game lights (the lamp test after ACL, then the scripted play) must be mapped
-            if (unmapped.Count > 0) bad++;
+            // every segment the game lights (the lamp test after ACL, then the scripted play) must be mapped, and every picture
+            // the map names must be in the package
+            if (unmapped.Count > 0 || art.Missing.Count > 0) bad++;
             var dead = mapped.Where(i => i < ever.Length && !ever[i]).Order().ToList();
             Console.WriteLine($"{map.Source,-28} {Path.GetFileNameWithoutExtension(zip),-26} {"yes",-5} {lit.Count,4} {lit.Count - unmapped.Count,6} "
                 + (unmapped.Count == 0 ? "-" : string.Join(" ", unmapped.Select(i => i + "=" + gw.SegmentName(i))))
@@ -725,7 +730,7 @@ static class GwArtTest
                 + (art.Missing.Count == 0 ? "" : "  missing pictures: " + string.Join(" ", art.Missing))
                 + FormattableString.Invariant($"  layers {art.LayerPixels / 1e6:F2} Mpx"));
         }
-        Console.WriteLine(bad == 0 ? "mgw: ok" : $"mgw: {bad} map(s) failed (unbuildable, or a lit segment unmapped)");
+        Console.WriteLine(bad == 0 ? "mgw: ok" : $"mgw: {bad} map(s) failed (unbuildable or not checked, a lit segment unmapped, or a picture missing)");
         return bad;
     }
 
@@ -770,7 +775,6 @@ static class GwArtTest
         {
             uint b = 0;
             foreach (var (bit, from, to) in spans) if (f >= from && f < to) b |= (uint)bit;
-            gw.Buttons = b;
             foreach (var (_, from, to) in raws)
                 if (f >= from && f < to) b |= GwInputLayout.Action;
             gw.Buttons = b;

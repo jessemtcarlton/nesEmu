@@ -90,8 +90,7 @@ then shows the grid. Artwork 256 pixels wide or narrower is shown as it is, with
 ## Known gaps
 
 - Two games have a map (see "Mapped games"); the others show the segment grid.
-- Mickey Mouse ~ Egg never scores a catch on the core, and Parachute's boat cannot be moved right with any button (see
-  "Mapped games").
+- Mickey Mouse ~ Egg never scores a catch on the core (see "Mapped games").
 - The button wiring is inferred by trying (no public document gives it): which of Game A / Game B is which rests on the
   K2 game stepping faster, and which of a movement pair is left is a guess.
 - Element places are judged by eye (unverified against a real unit).
