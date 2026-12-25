@@ -93,7 +93,7 @@ use BeamRacer's own BIOS, or point it at your file. See [Firmware](firmware.md).
 | Message | Meaning |
 |---|---|
 | "This ROM uses an unsupported mapper." | an NES cartridge board BeamRacer does not emulate. See the [NES compatibility page](../compat/nes.md). |
-| "This Super NES game cannot run in BeamRacer yet." ("BeamRacer - enhancement chip not supported") with "... needs the <chip>, which this Super NES core does not emulate yet" | the cartridge has an enhancement chip the core lacks. Supported: DSP-1, DSP-2, Cx4, ST010. Not supported: DSP-3, DSP-4, ST011, ST018, Super FX, SA-1, OBC1, S-DD1, S-RTC, SPC7110, and the Super Game Boy, Satellaview and Sufami Turbo adapters. See the [Super NES compatibility page](../compat/snes.md). |
+| "This Super NES game cannot run in BeamRacer yet." ("BeamRacer - enhancement chip not supported") with "... needs the <chip>, which this Super NES core does not emulate yet" | the cartridge has an enhancement chip the core lacks. Supported: DSP-1, DSP-2, Cx4, ST010, Super FX. Not supported: DSP-3, DSP-4, ST011, ST018, SA-1, OBC1, S-DD1, S-RTC, SPC7110, and the Super Game Boy, Satellaview and Sufami Turbo adapters. See the [Super NES compatibility page](../compat/snes.md). |
 | "This Game Boy Advance cartridge cannot run in BeamRacer." | for example the e-Reader: "The e-Reader needs its card scanner, which is not emulated". See the [GBA compatibility page](../compat/gba.md). |
 | "Could not load ..." | the file is damaged, not a game, or of a type BeamRacer does not run. |
 | "Patch not applied: ..." (status bar) | an automatic same-name or in-zip patch did not fit this ROM; the game runs unpatched. |
