@@ -23,6 +23,10 @@ public sealed class SnesMsuMedia
     /// <summary>Opens a file beside the game by its file name (for example "game-3.pcm"); null when it is not there.</summary>
     public Func<string, Stream?> Open { get; }
 
+    /// <summary>Why a file beside the game was not used (a deflated zip entry over <see cref="SnesMsu1.MaxDeflatedSize"/>), for the
+    /// first such file; null when every file was used. The chip reads it as a missing file.</summary>
+    public string? Refusal { get; private set; }
+
     /// <summary>What a host says when netplay is asked to host a game that uses these files (netplay can't check that both players
     /// have the same ones yet).</summary>
     public string NetplayRefusal =>
@@ -74,7 +78,24 @@ public sealed class SnesMsuMedia
         int slash = game.LastIndexOf('/');
         string folder = slash >= 0 ? game[..(slash + 1)] : "";
         string baseName = Path.GetFileNameWithoutExtension(game);
-        return new SnesMsuMedia(baseName, file => ZipEntryStream.Open(openZip, folder + file));
+        SnesMsuMedia? media = null;
+        media = new SnesMsuMedia(baseName, file => OpenInZip(openZip, folder + file, file, m => media!.Refusal ??= m));
+        return media;
+    }
+
+    /// <summary>Opens a file of a zip. A deflated entry over <see cref="SnesMsu1.MaxDeflatedSize"/> is refused (null, and <paramref name="refuse"/>
+    /// gets the reason): each seek back in it inflates it again from the start, so it would stall the emulator.</summary>
+    static Stream? OpenInZip(Func<Stream> openZip, string entry, string file, Action<string> refuse)
+    {
+        var s = ZipEntryStream.Open(openZip, entry);
+        if (s == null) return null;
+        if (s.Deflated && s.Length > SnesMsu1.MaxDeflatedSize)
+        {
+            s.Dispose();
+            refuse("\"" + file + "\" is a deflated zip entry larger than " + (SnesMsu1.MaxDeflatedSize >> 20) + " MB: store the tracks uncompressed in the zip (a loop back inflates a deflated file from its start).");
+            return null;
+        }
+        return s;
     }
 
     static readonly string[] RomExtensions = [".sfc", ".smc", ".swc", ".fig"];

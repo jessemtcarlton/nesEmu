@@ -92,15 +92,13 @@ public sealed partial class Snes : ICartridgeCore
     {
         ArgumentNullException.ThrowIfNull(body);
         if (Cart == null) throw new InvalidOperationException("No cartridge loaded");
-        StateSnapshot.Save(this, body, Excluded);
+        WriteBody(body);
     }
 
     public void LoadStateRaw(ReadOnlyMemory<byte> data, bool keepAudio = false)
     {
         if (Cart == null) throw new InvalidOperationException("No cartridge loaded");
-        StateSnapshot.Load(this, data, Excluded);
-        Board?.AfterStateLoad();
-        Msu?.AfterStateLoad();
+        ApplyBody(data, null);
         if (!keepAudio) Apu.ClearAudio();
     }
 
@@ -113,7 +111,7 @@ public sealed partial class Snes : ICartridgeCore
     {
         if (Cart == null) throw new InvalidOperationException("No cartridge loaded");
         _stateBody ??= new MemoryStream();
-        StateSnapshot.Save(this, _stateBody, Excluded);
+        WriteBody(_stateBody);
         using var ms = new MemoryStream();
         Span<byte> head = stackalloc byte[16];
         BinaryPrimitives.WriteUInt32LittleEndian(head, StateMagic);
@@ -151,18 +149,15 @@ public sealed partial class Snes : ICartridgeCore
         }
         catch (Exception e) when (e is IOException or InvalidOperationException) { throw new InvalidDataException("Damaged save state", e); }
         var undo = new MemoryStream();
-        StateSnapshot.Save(this, undo, Excluded);
+        WriteBody(undo);
         try
         {
-            StateSnapshot.Load(this, raw.ToArray(), Excluded, StateIsConsistent);
+            ApplyBody(raw.ToArray(), StateIsConsistent);
             AddOnStateLoaded();
-            Msu?.AfterStateLoad();
         }
         catch (Exception e) // any failure of the reader (also OOM, NullReference) restores the undo copy first
         {
-            StateSnapshot.Load(this, undo.ToArray(), Excluded);
-            Board?.AfterStateLoad();
-            Msu?.AfterStateLoad();
+            ApplyBody(undo.ToArray(), null);
             throw e as InvalidDataException ?? new InvalidDataException("Bad save state", e);
         }
         Apu.ClearAudio();

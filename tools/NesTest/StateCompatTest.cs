@@ -3,6 +3,7 @@ using System.Text;
 using MdCore;
 using NesCore;
 using NesCore.Media;
+using SnesCore;
 
 // statecompat                  : the save-state format across builds, on a small generated ROM: states written by earlier
 //                                builds (fixtures/States, made with the cores of those commits), changed layouts, damaged files.
@@ -168,6 +169,7 @@ static class StateCompatTest
         Check("300 damaged states: refused cleanly or loaded", odd == 0, $"({loaded} loaded, {300 - loaded - odd} refused, {odd} wrong)");
 
         SegaCdStates(FixtureDir());
+        SnesStates(FixtureDir());
 
         Console.WriteLine($"statecompat: {_pass} passed, {_fail} failed");
         return _fail == 0 ? 0 : 1;
@@ -221,6 +223,52 @@ static class StateCompatTest
         finally
         {
             try { Directory.Delete(work, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        }
+    }
+
+    /// <summary>A Super NES state from a build before the MSU-1 chip (fixtures/States/snes: rom.sfc, the state at frame 600 as <c>&lt;build&gt;.ss</c>,
+    /// and the StateHash that build had 60 frames after it in <c>&lt;build&gt;.txt</c>). It loads and runs on the same frames; into a game
+    /// with MSU-1 files it loads too, with the chip at its power-on state (the state has no chip section).</summary>
+    static void SnesStates(string fixtures)
+    {
+        string dir = Path.Combine(fixtures, "snes");
+        if (!Directory.Exists(dir))
+        {
+            Check("Super NES fixtures found", false, dir);
+            return;
+        }
+        byte[] rom = File.ReadAllBytes(Path.Combine(dir, "rom.sfc"));
+        var files = Directory.GetFiles(dir, "*.ss");
+        Check("Super NES fixtures found", files.Length > 0, dir);
+        foreach (var f in files)
+        {
+            string name = Path.GetFileNameWithoutExtension(f);
+            string want = File.ReadAllText(Path.Combine(dir, name + ".txt")).Trim();
+            var x = new Snes();
+            x.Load(rom);
+            string? err = Error(() => x.LoadState(File.ReadAllBytes(f)));
+            for (int i = 0; i < 60; i++) x.RunFrame();
+            string hash = "0x" + x.StateHash().ToString("X8");
+            Check("Super NES state of build " + name + " loads and runs on the same frames", err == null && x.Msu == null && hash == want, $"({err ?? hash}, build had {want})");
+
+            string work = Path.Combine(Path.GetTempPath(), "brsnesfix-" + Environment.ProcessId);
+            Directory.CreateDirectory(work);
+            try
+            {
+                File.WriteAllBytes(Path.Combine(work, "fix.sfc"), rom);
+                File.WriteAllBytes(Path.Combine(work, "fix.msu"), new byte[16]);
+                File.WriteAllBytes(Path.Combine(work, "fix-1.pcm"), [(byte)'M', (byte)'S', (byte)'U', (byte)'1', 0, 0, 0, 0, 0, 0, 0, 0]);
+                var y = new Snes { MsuMedia = SnesMsuMedia.ForFile(Path.Combine(work, "fix.sfc")) };
+                y.Load(rom);
+                string? err2 = Error(() => y.LoadState(File.ReadAllBytes(f)));
+                Check("Super NES state of build " + name + " loads into a game with MSU-1 files (the chip at power on)",
+                    err2 == null && y.Msu != null && !y.Msu.PlayBit && y.Msu.SelectedTrack == 0, $"({err2 ?? "loaded"})");
+                y.CloseMsu();
+            }
+            finally
+            {
+                try { Directory.Delete(work, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            }
         }
     }
 

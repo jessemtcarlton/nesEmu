@@ -370,7 +370,7 @@ public sealed partial class EmulatorHost
         InstallCartCore(Snes, () =>
         {
             Snes.RegionOverride = pal; Snes.AddOnBios = bios; Snes.SufamiSlotB = slotB;
-            Snes.MsuMedia = netplay || path == null ? null : SnesMsuMedia.ForPath(path); // the MSU-1 files beside the game (EmulatorHost.SnesMsu.cs)
+            Snes.MsuMedia = netplay || path == null ? null : SnesMsuMedia.ForPath(path); // the MSU-1 files beside the game (SnesCore/SnesMsuMedia.cs)
             Snes.Load(image);
             _slotBName = slotB == null ? null : slotBName;
         }, image, path, patchPath, ephemeralName, patchStatus);
@@ -510,6 +510,7 @@ public sealed partial class EmulatorHost
         AttachKeyboard();
         _gameImage = null; _cartSaved = null; _gbaBios = null; _pmBios = null;
         Md.CloseDiscs(); // a Sega CD game's files
+        Snes.CloseMsu(); // a Super NES game's MSU-1 files (SnesCore/SnesMsuMedia.cs)
         lock (FrontLock) HdValid = false;
     }
 

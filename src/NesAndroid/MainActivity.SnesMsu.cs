@@ -7,12 +7,17 @@ namespace NesAndroid;
 /// copied: the data file and the tracks are read as the game asks for them.</summary>
 public partial class MainActivity
 {
+    static readonly string[] SnesRomExtensions = [".sfc", ".smc", ".swc", ".fig"];
+
     /// <summary>The media for the game at <paramref name="uri"/> (<paramref name="name"/>: its file name); null for a document that
     /// can't be read at all.</summary>
     SnesMsuMedia? SnesMsuMediaFor(Android.Net.Uri uri, string name)
     {
-        if (string.Equals(Path.GetExtension(name), ".zip", StringComparison.OrdinalIgnoreCase))
+        string ext = Path.GetExtension(name);
+        if (string.Equals(ext, ".zip", StringComparison.OrdinalIgnoreCase))
             return SnesMsuMedia.ForZip(name, () => OpenSeekable(uri));
+        // only a Super NES ROM can have MSU-1 files beside it (no folder listing for the other systems' games)
+        if (!SnesRomExtensions.Contains(ext, StringComparer.OrdinalIgnoreCase)) return null;
         string baseName = Path.GetFileNameWithoutExtension(name);
         var siblings = SiblingDocuments(uri);
         // a document from the file picker can't list its folder: the game runs without its files

@@ -11,7 +11,7 @@ using SnesCore;
 //   (a zip with a stored and a deflated entry, read at random) and the console (the bus at $2000, a save state taken mid-track
 //   and loaded back plays the same sound again, the library ignores the MSU-1 files).
 //   The folder of the test is made under the temp path and removed at the end.
-static class SnesMsuTest
+static partial class SnesMsuTest
 {
     static int _failed, _passed;
 
@@ -34,10 +34,18 @@ static class SnesMsuTest
             TrackPlayback(media);
             MissingTrack(media);
             Volume(media);
+            SoftLimit(media);
             Resampling(media);
             ZipFiles(dir);
             Console_(media);
             Library(dir, media);
+            Protocol(media);
+            LoopGuard(dir);
+            ZipPairs(dir);
+            BigDeflatedTrack(dir);
+            DeflateCap(dir);
+            DamagedTrack(dir);
+            HostChecks(dir);
         }
         finally
         {
@@ -126,15 +134,22 @@ static class SnesMsuTest
         m.Write(3, 0x00);
         Check(m.DataPointer == 4090, "data seek: the pointer is the seek address");
         Check((m.StatusByte & 0x80) != 0, "data seek: the data-busy bit is set while the seek takes its time");
+        byte early = m.Read(1);
+        Check(early == 0 && m.DataPointer == 4090, "data port: a read while the data-busy bit is set has no effect (the value it returns is unverified: 0)");
+        Run32k(m, SnesMsu1.DataBusySamples);
+        Check((m.StatusByte & 0x80) == 0, "data seek: the busy bit clears after its time");
         bool ok = true;
         for (int i = 0; i < 12; i++) ok &= m.Read(1) == DataAt(4090 + i);
         Check(ok, "data port: 12 bytes across the 4 KiB window edge match the file");
         Check(m.DataPointer == 4102, "data port: each read moves the pointer on by one");
-        Run32k(m, SnesMsu1.DataBusySamples);
-        Check((m.StatusByte & 0x80) == 0, "data seek: the busy bit clears after its time");
         m.Write(0, 0x27); m.Write(1, 0x23); m.Write(2, 0); m.Write(3, 0); // 8999, the last byte of the file
+        Run32k(m, SnesMsu1.DataBusySamples);
         bool last = m.Read(1) == DataAt(DataBytes - 1);
         Check(last && m.Read(1) == 0 && m.Read(1) == 0, "data port: the last byte reads, then past the end of the file the port reads 0");
+        m.Write(0, 0xFF); m.Write(1, 0xFF); m.Write(2, 0xFF); m.Write(3, 0xFF);
+        Run32k(m, SnesMsu1.DataBusySamples);
+        m.Read(1);
+        Check(m.DataPointer == 0, "data port: the pointer wraps at 32 bits after $FFFFFFFF (unverified)");
         m.Dispose();
     }
 
@@ -179,19 +194,46 @@ static class SnesMsuTest
     static void Volume(SnesMsuMedia media)
     {
         var m = Chip(media);
-        Select(m, 1);
-        m.Write(7, 0x01);
-        Run32k(m, 50);
-        float full = Sample(m, 255), half = Sample(m, 128), off = Sample(m, 0);
+        Select(m, 2); // the sine, repeating
+        m.Write(7, 0x03);
+        // a change is reached over a few milliseconds: the first sound sample after the change is nearly silent, not full
+        m.Write(6, 255);
+        m.Advance();
+        float first = 0, firstR = 0;
+        m.Mix(1.0, ref first, ref firstR);
+        Check(Math.Abs(first) < 0.02, $"volume: a change is ramped, not stepped (the first sample after 255 is {first:F4}; full scale of the sine is 0.49)");
+        Run32k(m, 300);
+        double full = Rms(m, 2000);
+        m.Write(6, 128);
+        Run32k(m, 300);
+        double half = Rms(m, 2000);
+        m.Write(6, 0);
+        Run32k(m, 300);
+        double off = Rms(m, 2000);
         Check(off == 0, "volume 0: nothing is mixed");
-        Check(full != 0 && Math.Abs(half / full - 128.0 / 255.0) < 0.01, $"volume: 128 is {half / full:F3} of 255 (linear, 128/255 = {128.0 / 255:F3})");
+        Check(full != 0 && Math.Abs(half / full - 128.0 / 255.0) < 0.02, $"volume: 128 is {half / full:F3} of 255 (linear, 128/255 = {128.0 / 255:F3})");
         m.Dispose();
+    }
+
+    /// <summary>The RMS of the chip's left channel over <paramref name="samples"/> sound samples (advancing the chip).</summary>
+    static double Rms(SnesMsu1 m, int samples)
+    {
+        double sum = 0;
+        for (int i = 0; i < samples; i++)
+        {
+            m.Advance();
+            float l = 0, r = 0;
+            m.Mix(1.0, ref l, ref r);
+            sum += (double)l * l;
+        }
+        return Math.Sqrt(sum / samples);
     }
 
     /// <summary>The left sample of the chip at volume <paramref name="volume"/>, at the current position (the same position each time).</summary>
     static float Sample(SnesMsu1 m, byte volume)
     {
         m.Write(6, volume);
+        Run32k(m, 300); // the volume is reached over a few milliseconds
         float l = 0, r = 0;
         m.Mix(1.0, ref l, ref r);
         return l;
@@ -254,6 +296,7 @@ static class SnesMsuTest
         Check(id == "S-MSU1", "zip: the .msu entry beside the game is the data file (ID read)");
         bool data = true;
         m.Write(0, 100); m.Write(1, 0); m.Write(2, 0); m.Write(3, 0);
+        Run32k(m, SnesMsu1.DataBusySamples); // a read while the seek is busy has no effect
         for (int i = 0; i < 200; i++) data &= m.Read(1) == DataAt(100 + i);
         Check(data, "zip: a stored entry reads its bytes at a seek");
         Select(m, 1);
@@ -280,6 +323,7 @@ static class SnesMsuTest
         // a state taken mid-track, loaded into a fresh console (the track is not open there): the track reopens at the saved
         // sample and plays the same sound again
         snes.Msu!.Write(4, 1); snes.Msu.Write(5, 0);
+        for (int i = 0; i < 2; i++) snes.RunFrame(); // the track opens (the audio-busy bit ignores control writes until then)
         snes.Msu.Write(6, 255); snes.Msu.Write(7, 0x03);
         for (int i = 0; i < 30; i++) snes.RunFrame();
         snes.ReadSamples(new float[1 << 16]);
@@ -296,12 +340,41 @@ static class SnesMsuTest
         Check(first.Length > 0 && first.AsSpan().SequenceEqual(second), $"state: the sound after a load equals the sound of the first run ({first.Length} floats)");
         Check(first.Any(v => v != 0), "state: the sound is not silent (the track is mixed)");
         replay.Msu.Dispose();
-        // a state from a game without MSU-1 files is refused by the chip's absence, not by a crash
+        // the state is a section after the console's own snapshot: the chip's registers are in it, and a game without the
+        // chip's files refuses it with the reason, leaving the console as it was
+        var bare = new Snes();
+        bare.Load(rom);
+        byte[] bareBefore = bare.SaveState();
+        string? why = null;
+        try { bare.LoadState(state); }
+        catch (InvalidDataException e) { why = e.Message; }
+        Check(why != null && why.Contains("MSU-1 files") && bare.SaveState().AsSpan().SequenceEqual(bareBefore),
+            $"state with MSU-1 files, the files missing: refused with the reason, console unchanged ({why ?? "loaded"})");
+        // the register side changes the state hash: a chip with a different seek address hashes differently
+        var twin = new Snes { MsuMedia = media };
+        twin.Load(rom);
+        twin.LoadState(state);
+        var other = new Snes { MsuMedia = media };
+        other.Load(rom);
+        other.LoadState(state);
+        bool same = twin.StateHash() == other.StateHash();
+        twin.Msu!.Write(0, 0x11); // the seek address: a register the state keeps
+        Check(same && twin.StateHash() != other.StateHash(), "state hash: the chip's registers are part of it");
+        other.Msu!.Dispose();
+        // a game loaded without the files drops the previous game's chip (and its open files)
+        var dropped = new Snes { MsuMedia = media };
+        dropped.Load(rom);
+        dropped.MsuMedia = null;
+        dropped.Load(rom);
+        Check(dropped.Msu == null, "load: a game loaded without the files has no MSU-1 chip (the old one is dropped)");
+        // a plain game (no files) has no chip at all, and its state has no section
         var plain = new Snes();
         plain.Load(rom);
         Check(plain.Msu == null, "console: a game without the files has no MSU-1 chip");
         snes.Msu.Dispose();
         prog.Msu?.Dispose();
+        replay.Msu?.Dispose();
+        twin.Msu?.Dispose();
     }
 
     static float[] Drain(Snes snes)

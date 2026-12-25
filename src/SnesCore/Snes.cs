@@ -91,9 +91,10 @@ public sealed partial class Snes : ICpuBus
         ArgumentNullException.ThrowIfNull(rom);
         if (LoadAddOn(rom)) { ClearMsu(); return; }
         var cart = SnesCartridge.Parse(rom);
+        var chip = OpenMsuChip(); // before the cartridge changes: a failed open leaves the previous game as it was
         Board = null;
         Cart = cart;
-        AttachMsu();
+        AttachMsu(chip);
         Coprocessor = cart.Chip switch
         {
             SnesChip.Dsp => new SnesDsp1(),

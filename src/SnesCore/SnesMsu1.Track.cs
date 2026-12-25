@@ -5,7 +5,9 @@ using NesCore;
 namespace SnesCore;
 
 /// <summary>The PCM tracks: opened when selected (never all at once), read a window at a time, resampled to the sound module's
-/// host rate by <see cref="Mix"/>, which the sound module calls once per host sample.</summary>
+/// host rate by <see cref="Mix"/>, which the sound module calls once per host sample. The track's format and the loop point are
+/// the published "Programming the MSU1" page's (docs/cleanroom/SNESCORE.md); signed 16-bit samples are read where the page says
+/// "unsigned" (unverified: see the cleanroom file).</summary>
 public sealed partial class SnesMsu1
 {
     /// <summary>The sound module's sample rate (32 kHz): the rate of the position clock.</summary>
@@ -15,7 +17,9 @@ public sealed partial class SnesMsu1
     public const int PcmRate = 44100;
 
     /// <summary>The "MSU1" signature and the 32-bit loop point (in samples) that open a .pcm file.</summary>
-    const int PcmHeader = 8, PcmWindowFrames = 1024;
+    /// <summary>The window is 4096 frames (16 KB): a deflated track is inflated in reads of that size, and each read allocates a little
+    /// inside System.IO.Compression, so fewer, larger reads keep the playback's allocation low.</summary>
+    const int PcmHeader = 8, PcmWindowFrames = 4096;
 
     [NonState] Stream? _pcm;
     [NonState] int _pcmTrack = -1;
@@ -23,6 +27,9 @@ public sealed partial class SnesMsu1
     [NonState] readonly byte[] _pcmWin = new byte[PcmWindowFrames * 4];
     [NonState] long _pcmWinStart = -1;
     [NonState] int _pcmWinCount;
+    /// <summary>Above this a deflated file is refused (a seek back inflates it again from its first byte, so a loop back costs time in
+    /// proportion to the file): 8 MiB, about 47 s of 44.1 kHz stereo. Stored files have no limit.</summary>
+    public const long MaxDeflatedSize = 8 << 20;
 
     /// <summary>The file name of the selected track: "&lt;base&gt;-&lt;n&gt;.pcm".</summary>
     string TrackFile() => _media.BaseName + "-" + _track.ToString(CultureInfo.InvariantCulture) + ".pcm";
@@ -74,37 +81,50 @@ public sealed partial class SnesMsu1
     void FrameAt(long index, out int left, out int right)
     {
         if (index < _pcmWinStart || index >= _pcmWinStart + _pcmWinCount) FillPcmWindow(index);
-        if (_pcmWinCount == 0) { left = right = 0; return; }
+        if (_pcmWinCount == 0 || index < _pcmWinStart || index >= _pcmWinStart + _pcmWinCount) { left = right = 0; return; }
         int o = (int)(index - _pcmWinStart) * 4;
         left = (short)BinaryPrimitives.ReadUInt16LittleEndian(_pcmWin.AsSpan(o));
         right = (short)BinaryPrimitives.ReadUInt16LittleEndian(_pcmWin.AsSpan(o + 2));
     }
 
+    /// <summary>Refills the window for a request at <paramref name="index"/>. The window starts one frame before the request, so the
+    /// frame the next host sample needs (the one before a frame that just ran out) is kept, and the rest is read on from where the
+    /// stream stands. A deflated track is then read in one pass: only a jump back (a loop) inflates it again from the start.</summary>
     void FillPcmWindow(long index)
     {
-        _pcmWinCount = 0;
-        _pcmWinStart = index;
+        long from = Math.Max(0, index - 1);
+        long end = _pcmWinStart + _pcmWinCount;
+        int keep = 0;
+        if (_pcmWinCount > 0 && from >= _pcmWinStart && from < end)
+        {
+            keep = (int)(end - from);
+            Buffer.BlockCopy(_pcmWin, (int)(from - _pcmWinStart) * 4, _pcmWin, 0, keep * 4);
+        }
+        _pcmWinStart = from;
+        _pcmWinCount = keep;
         if (_pcm == null) return;
-        int want = (int)Math.Min(PcmWindowFrames, _frames - index) * 4;
-        int got = 0;
+        int want = (int)Math.Min((long)PcmWindowFrames, _frames - from) - keep;
+        if (want <= 0) return;
         try
         {
-            _pcm.Position = PcmHeader + index * 4;
-            while (got < want)
+            long at = PcmHeader + (from + keep) * 4;
+            if (_pcm.Position != at) _pcm.Position = at;
+            int bytes = want * 4, got = 0;
+            while (got < bytes)
             {
-                int n = _pcm.Read(_pcmWin, got, want - got);
+                int n = _pcm.Read(_pcmWin, keep * 4 + got, bytes - got);
                 if (n <= 0) break;
                 got += n;
             }
+            _pcmWinCount = keep + got / 4;
         }
-        catch (IOException)
+        catch (Exception e) when (e is IOException or InvalidDataException)
         {
-            // a track that stops being readable stops sounding (the error bit says so); nothing is thrown into the sound module
+            // a track that stops being readable (or a damaged deflated one) stops sounding; the error bit says so, and
+            // nothing is thrown into the sound module
             _error = true;
             ClosePcm();
-            return;
         }
-        _pcmWinCount = got / 4;
     }
 
     /// <summary>Where on the track a point of the playback time line lies: before the end it is the point itself; past the end a
@@ -135,8 +155,16 @@ public sealed partial class SnesMsu1
         long j = i + 1 < _frames ? i + 1 : _repeat ? _loop : i;
         FrameAt(j, out int l1, out int r1);
         if (!Audible) return; // a read that failed above closed the track
-        double gain = _volume / 255.0 / 32768.0;
-        left += (float)((l0 + (l1 - l0) * t) * gain);
-        right += (float)((r0 + (r1 - r0) * t) * gain);
+        double gain = _level / 32768.0;
+        left = Knee(left + (float)((l0 + (l1 - l0) * t) * gain));
+        right = Knee(right + (float)((r0 + (r1 - r0) * t) * gain));
+    }
+
+    /// <summary>Holds the summed sample under full scale: linear up to 0.9, then bending smoothly towards 1 (the S-DSP's own samples
+    /// are not changed below 0.9, so a quiet mix is untouched). The curve is an estimate (unverified).</summary>
+    static float Knee(float x)
+    {
+        float a = MathF.Abs(x);
+        return a <= 0.9f ? x : MathF.CopySign(0.9f + 0.1f * MathF.Tanh((a - 0.9f) / 0.1f), x);
     }
 }

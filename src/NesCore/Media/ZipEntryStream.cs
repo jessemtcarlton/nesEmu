@@ -5,11 +5,10 @@ using System.Text;
 namespace NesCore.Media;
 
 /// <summary>
-/// A file inside a .zip, opened for seeking and read a piece at a time (a cartridge's MSU-1 data file and its PCM tracks, which
-/// are megabytes long and read at random, are never loaded whole). A stored entry is read in place at its data offset, so a seek
-/// costs nothing. A deflated entry is inflated as it is read; a seek back starts the inflation again and a seek forward skips
-/// ahead, which is slow for a big entry (the Super NES MSU-1 media say so in their notes).
-/// Each window and each inflation opens the zip file again, so the archive is not held open between reads.
+/// A file inside a .zip, opened for seeking and read a piece at a time, so a big entry is never loaded whole. A stored entry is
+/// read in place at its data offset, so a seek costs nothing. A deflated entry is inflated as it is read: reading on is cheap,
+/// but a seek back starts the inflation again from the first byte and a seek forward inflates the bytes it skips, so a deflated
+/// entry should be read in order. Each stream opens the zip file for its own window, so the archive is not held open by a caller.
 /// </summary>
 public sealed class ZipEntryStream : Stream
 {
@@ -22,6 +21,10 @@ public sealed class ZipEntryStream : Stream
     Stream? _raw;          // stored: the zip file positioned in the entry; deflated: the compressed bytes
     DeflateStream? _inflate;
     long _pos;
+    byte[]? _skip;         // the buffer a forward seek of a deflated entry reads through (allocated once, not per seek)
+
+    /// <summary>The entry is deflated (inflated as it is read), not stored.</summary>
+    public bool Deflated => _deflate;
 
     ZipEntryStream(Func<Stream> openZip, long dataOffset, long compressedSize, long size, bool deflate)
     {
@@ -165,11 +168,12 @@ public sealed class ZipEntryStream : Stream
             _pos = target;
             return _pos;
         }
+        if (target == _pos) return _pos;
         if (target < _pos) Restart();
-        var skip = new byte[Math.Min(65536, (int)Math.Max(1, target - _pos))];
+        _skip ??= new byte[65536];
         while (_pos < target)
         {
-            int n = _inflate!.Read(skip, 0, (int)Math.Min(skip.Length, target - _pos));
+            int n = _inflate!.Read(_skip, 0, (int)Math.Min(_skip.Length, target - _pos));
             if (n <= 0) throw new IOException("The zip entry ends before the seek position");
             _pos += n;
         }

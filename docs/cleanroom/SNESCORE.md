@@ -69,53 +69,75 @@ hardware's constants (facts, not code); fullsnes is credited as the source.
 and `FrameHeight` is 224 or 239 (overscan), doubled when interlaced. Hosts should show the picture at 4:3 (the standard pixel
 aspect ratio of a 256-pixel line is 8:7).
 
-## MSU-1 (the add-on chip, `SnesMsu1*.cs`, `SnesMsuMedia.cs`)
+## MSU-1 (the add-on chip, `SnesMsu1*.cs`, `SnesMsuMedia.cs`, `ZipEntryStream.cs`)
 
 The MSU-1 chip is the cartridge add-on that plays a data file and CD-quality PCM tracks. It was written from the published
-MSU-1 specification of the format and nothing else. No emulator source was read, and no game's files were copied or printed.
+MSU-1 description below and nothing else. No emulator source was read, and no game's files were copied or printed.
 
-**Documents used.** The MSU-1 register description and PCM file format as published for the format (the SNES development
-wiki's MSU-1 page and the specification it links), used from the author's knowledge of their contents. This run had no way to
-re-read them, so every register detail below is marked (unverified) where it was not checked against the document text in this
-run. Nothing was checked against real hardware.
+**Document used.** "Programming the MSU1", https://helmet.kafuka.org/msu1.htm, "Working draft, revision 2 — May 25, 2012",
+which credits byuu as the MSU1's designer and cites http://byuu.org/msu1/. Read: the page's content is recorded here from the
+round-2 brief, which quotes it; this agent did not open the page in this session, so the wording below is the brief's and has
+not been compared with the page text again. (unverified: the wording and the revision date are as the brief gives them.)
 
-**From the specification (as used; unverified against the text):**
+**Stated by the page (as the brief quotes it):**
 
-- Registers, in banks 00-3F and 80-BF, $2000-$2007. Reads: $2000 is the status, $2001 the data port, $2002-$2007 the ID
-  "S-MSU1". Writes: $2000-$2003 the 32-bit data seek address (the seek starts with the $2003 write), $2004-$2005 the 16-bit
-  track number (the track is selected by the $2005 write), $2006 the volume, $2007 the control (bit 0 play, bit 1 repeat).
-- Status bits: 7 data busy, 6 audio busy, 5 repeat, 4 playing, 3 error (track missing), bits 0-2 the revision (1).
-- Data port: each read returns the byte at the pointer and moves the pointer on by one. (unverified: the value a read returns
-  while the data is busy.)
-- Track files: "<game>-<n>.pcm" beside the game, n the track number in decimal.
-- PCM file: the signature "MSU1", a 32-bit little-endian loop point in samples, then 44.1 kHz 16-bit stereo little-endian
-  frames. A track that loops returns to the loop point at its end.
+- Writes $2000-$2003: the 32-bit data seek address, $2000 the lowest byte. "Writing to $2003 will trigger the seek, setting the
+  'data busy' bit."
+- Read $2001: returns the next data byte and increments the address. Reads "have no effect if the 'data busy' bit is set".
+- Reads $2002-$2007 return "S-MSU1".
+- Writes $2004/$2005: the 16-bit track number. "Writing to $2005 will trigger the track change, setting the 'audio busy' bit ...
+  The currently playing track is stopped."
+- Status $2000: bit 7 data busy, bit 6 audio busy, bit 5 audio repeat, bit 4 audio playing, bit 3 track missing, bits 0-2 the
+  revision (1).
+- Volume $2006: a "linear scale": 0 silent, 127 50%, 255 100%.
+- Control $2007: bit 0 play, bit 1 repeat; the upper six bits are reserved and must be zero; writes are ignored while the audio
+  busy bit is set; play clear pauses.
+- Files: "<game>.msu" (the data file) and "<game>-<n>.pcm" (track n) beside the game.
+- .pcm: an 8-byte header, the signature "MSU1" then a 32-bit unsigned loop point in samples (4 bytes); then the samples, 44.1 kHz,
+  16-bit stereo, left channel first, little-endian. The page says "unsigned PCM" (see the chosen items).
+- The loop point is used when the repeat bit is set.
 
-**Chosen or inferred (not in the specification as far as the author knows; see the notes):**
+**Not stated by the page (chosen or inferred; each marked (unverified) in the code and here):**
 
-- Busy times: a data seek sets the data-busy bit for 3 ms (96 sound samples) and a track open sets the audio-busy bit for 10 ms
-  (320 sound samples). Estimates of a slow medium, not figures from the specification (unverified).
-- The volume register scales the track linearly: 255 is full, 0 is silent. The specification's curve was not checked
-  (unverified).
-- A track select rewinds the track to its start; clearing the play bit pauses at the current position; setting it again plays
-  from there (unverified: inferred from the register descriptions).
-- The resume bit of later revisions of the control register is not implemented (its exact rule was not in the copy of the text
-  the author had). The chip ignores bit 2.
-- A missing or unreadable track sets the error bit and plays silence; the play bit still shows as set, so the game can see that
-  it asked for a track that is not there.
-- The track is mixed into the output at the sound module's host rate by linear interpolation of the 44.1 kHz frames at the
-  moment of each host sample. The chip's clock is the sound module's 32 kHz sample count, so the position and the busy times
-  are part of the emulated state and a discarded (speculative) frame changes nothing.
+- Busy times: a data seek sets the data-busy bit for 3 ms (96 sound samples); a track select sets the audio-busy bit for 10 ms
+  (320 sound samples). Estimates of a slow medium (unverified).
+- Data reads while busy: the page says "no effect"; the value such a read returns is not stated, and the chip returns 0 and does not
+  move the pointer (unverified).
+- Behaviour at the end of a track that does not repeat: the play bit clears and the track stays at its end (unverified).
+- Power-on values: volume 0 (silent) and no track selected (unverified).
+- Reset button effect on the chip: the chip returns to its power-on state (unverified).
+- Pointer width: the address is 32 bits, so a read at $FFFFFFFF wraps to 0 (unverified).
+- Samples: signed 16-bit is read, where the page says "unsigned PCM". Sound PCM is signed in the WAV and CD formats the tracks
+  come from, and the test tracks written here are signed; the page's wording may refer only to the header (unverified).
+- Volume: the gain is reached over 5 ms (a ramp, so a change does not click) and mixed linearly; the sum of the chip and the
+  S-DSP is bent smoothly above 0.9 of full scale rather than clipped (unverified: a sound-quality choice, not a rule of the format).
+- No resume bit (the page states none); the chip ignores bit 2.
+- A track select stops the playing track, as the page says; a repeat change keeps the place on the track (the position is taken
+  before the setting changes).
+- A loop point at or past the track's end loops from the start of the track (unverified).
+- A missing, unreadable or damaged track (a deflated entry that breaks off) sets the error bit and plays silence; the play bit still
+  shows as set.
+- Deflated tracks over 8 MiB uncompressed are refused: a loop or a seek back inflates a deflated entry from its first byte, so the
+  cost grows with the file; the zip should store the tracks uncompressed. The number is a choice (8 MiB, about 47 s of audio).
 - Netplay: the chip's files are not checked against the peer's (the netplay offer has no field for them), so a host with them
-  refuses to host the game, and a joiner's copy runs without them. This is a design decision, not a property of the format.
+  refuses to host the game, and a joiner's copy runs without them. A design decision, not a property of the format.
 
-**How it was checked.** `NesTest msutest` runs the chip on synthetic files the test writes (never a game's): the ID and
-status; the data seek across the 4 KiB window edge and the end of the file; the track select's busy bit, the loop point
-arithmetic, the stop at the end and the stop by the play bit; the error bit and silence for a missing track; the linear volume
-scale; the level of a 441 Hz sine after resampling to 48 kHz (A / sqrt 2) and the absence of any step larger than the sine's
-steepest where the track wraps; a zip with a stored and a deflated entry; the bus at $2000 through the CPU; a save state taken
-mid-track and loaded back, playing the same sound again. The register map as a whole was not checked against a document
-text in this run (see above).
+**Save states.** The chip's registers and playback position are a section after the console's own snapshot, written only for a game
+with the chip. The console's layout signature is unchanged, so states of games without the chip (made before the chip existed)
+load as before. A state with the section loads only into a game that has the files; without them it is refused with the reason.
+A state without the section, loaded into a game with the chip, leaves the chip at its power-on state.
 
-**Open questions for the next reader:** the busy times, the volume curve, the resume bit and the value a data read returns
-while busy are the points to check against the specification text.
+**How it was checked.** `NesTest msutest` runs the chip on synthetic files the test writes (never a game's): the ID and status; the
+data seek across the window edge, the busy bit, the reads while busy, the end of the file and the 32-bit wrap; the track select
+and its busy bit; the stop by a track select and the control write ignored while busy; the loop point arithmetic, the stop at the
+end, a repeat change keeping the place, a loop point past the end; the error bit and silence for a missing track; the ramped and
+linear volume scale; the level of a 441 Hz sine after resampling to 48 kHz (A / sqrt 2) and no step larger than the sine's
+steepest where the track wraps; the soft limit; a zip with a stored and a deflated entry read in any order; a 6 MB deflated track
+played to its end (time per second and allocation), a deflated track over the cap refused, a damaged deflated track that breaks
+off mid-file (through `RunFrame`, no exception); the bus at $2000 through the CPU; a save state taken mid-track, loaded into a fresh
+console, and loaded into a game without the files (refused with the reason); the state hash with the chip's registers; a game loaded
+without the files drops the chip; the library; the host (the netplay refusal, the movie render against live play, the movie flag,
+closing the game frees the .msu). `statecompat` loads a SNES state written by the build before the chip (fixtures/States/snes).
+
+**Open questions for the next reader:** the busy times, the data read value while busy, the reset effect, the end-of-track rule, the
+32-bit wrap, the sample signedness and the volume curve are the points to check against the page text (and the byuu page it cites).

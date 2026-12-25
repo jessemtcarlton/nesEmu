@@ -438,6 +438,7 @@ public sealed unsafe partial class EmulatorHost
         AttachKeyboard();
         _gameImage = null; _lastSaved = null;
         Md.CloseDiscs(); // a Sega CD game's files
+        Snes.CloseMsu(); // a Super NES game's MSU-1 files (SnesCore/SnesMsuMedia.cs)
         _hdValid = false;
         ApplyDisplay(UserDisplay);
     }
