@@ -30,9 +30,9 @@
     {
       "suite": "Artwork: bzip2, .rle, .mgw (and hostile ones), size caps, maps, compositing, the core's redraw skip, fallback, on synthetic data",
       "command": "NesTest gwarttest",
-      "result": "99 / 99",
-      "passed": 99,
-      "total": 99,
+      "result": "104 / 104",
+      "passed": 104,
+      "total": 104,
       "source": "gwarttest run on branch gw-core-play"
     },
     {

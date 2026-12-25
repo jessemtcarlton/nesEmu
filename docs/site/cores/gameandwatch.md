@@ -57,8 +57,8 @@ pictures carry no position), not a measured layout of the unit (unverified).
 
 The .mgw package (bzip2, then a tar-like archive whose checksums are not valid) and the .rle picture (run-length RGB565
 with transparent runs) are described in [`GWARTWORK.md`](../../cleanroom/GWARTWORK.md), with how each was checked. The
-reader caps sizes (a picture at 4 Mpx, a map's pictures at 32 Mpx in all) and refuses damaged data with a message; the game
-then shows the grid. Artwork 256 pixels wide or narrower is shown as it is, without an HD picture.
+reader caps sizes (a picture at 4 Mpx, a map's pictures at 32 Mpx in all, the scaled layers it keeps at 8 Mpx) and refuses damaged data with a message; the game
+then shows the grid. Artwork 256 pixels wide or narrower is shown as it is, without an HD picture (none is built).
 
 ## Tests
 

@@ -31,7 +31,14 @@ The reader (`MgwArchive.cs`) caps the package at 32 MB, the archive after bzip2 
 4,096 files; it refuses a name with a control character or a path separator, a size field that is not octal, and an entry that
 runs past the end. A picture is decoded into width x height words whatever its size in the package, so a picture over 4 Mpx
 (`RlePicture.MaxPixels`; the biggest real one has about 0.6 Mpx) and a map whose pictures add up to more than 32 Mpx
-(`GwArtwork.MaxDecodedPixels`) are refused before their pixels are allocated, and each picture is dropped once resampled.
+(`GwArtwork.MaxDecodedPixels`) are refused before their pixels are allocated, and each picture is dropped once resampled. A
+header past 4096 a side is not counted against that total but left to the decoder, whose message names the size. The layers
+kept are sized by the background's scale, not by the pictures' bytes, so a package of a few hundred bytes (a 300 x 240
+background and 200 items of a 256 x 240 picture) once kept about 400 MB: `Resample` counts the layers' pixels before it
+allocates each, and a map whose layers would pass 8 Mpx (`GwArtwork.MaxLayerPixels`) is refused. A scratch map placing every one
+of the Mickey Mouse (Wide Screen) package's 90 element and button pictures mid-background keeps 0.87 Mpx (measured with
+`gwarttest --map`; the line reports each map's layer pixels), so real maps sit well under the cap. A console picture 256 pixels
+wide or narrower (`GwArtwork.NarrowArtwork`) is shown as it is, so no HD layers are made for it.
 
 ## The .rle picture
 
