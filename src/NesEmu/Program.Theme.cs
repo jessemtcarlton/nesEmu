@@ -116,18 +116,26 @@ static partial class Program
         int bad = 0;
         void Walk(Control c)
         {
+            // a scrolling panel's rows lie past its visible area by design: they are walked, not measured against it
+            bool scrolls = c is ScrollableControl { AutoScroll: true };
             foreach (Control k in c.Controls)
             {
                 if (k is TabPage || !k.Visible || k.Width == 0 || k.Height == 0) continue; // the pages are walked below
                 var r = new Rectangle(k.Location, k.Size);
-                if (!c.ClientRectangle.Contains(r))
+                if (!scrolls && !c.ClientRectangle.Contains(r))
                 {
                     bad++;
                     Console.Error.WriteLine($"selftest: ui screens: FAIL {name}: {k.GetType().Name} \"{k.Text}\" lies outside {(c == f ? "the window" : "its " + c.GetType().Name)} ({r} in {c.ClientSize})");
                 }
                 Walk(k);
             }
-            if (c is TabControl tabs) foreach (TabPage page in tabs.TabPages) Walk(page);
+            // a page's controls read as hidden until the page is selected, so each page is selected while it is walked
+            if (c is TabControl tabs)
+            {
+                var shown = tabs.SelectedTab;
+                foreach (TabPage page in tabs.TabPages) { tabs.SelectedTab = page; Walk(page); }
+                tabs.SelectedTab = shown;
+            }
         }
         Walk(f);
         if (f.Controls.Find("netplayIntro", true).FirstOrDefault() is Label info)
