@@ -182,7 +182,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     /// (either of the two set) uses no HD pack: the host's image must stay exactly as it is.</summary>
     public void LoadRom(byte[] data, string displayName, byte[]? patch = null, string? patchName = null, string? ephemeralName = null, GbCore.GbModel? gbModel = null, string? identityName = null)
     {
-        NesCore.Systems.RomFiles.RefuseMusicPlaylist(data, displayName); // Android has no folder for a playlist's files
+        NesCore.Systems.RomFiles.RefuseMusicPlaylist(data, displayName); // a playlist opens from its library folder (MainActivity.Playlists.cs), not by a plain load
         try { LoadRomFile(data, displayName, patch, patchName, ephemeralName, gbModel, identityName); }
         finally { RaiseFaultNotice(); } // a save fault the load's pre-save recorded is raised even when the load throws
     }

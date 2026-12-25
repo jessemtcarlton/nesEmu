@@ -130,6 +130,26 @@ public sealed class MusicPlayer
         Modified = true;
     }
 
+    /// <summary>Sets an entry's title in the list (empty: the file's own title). A line break becomes a space (a playlist line holds one
+    /// entry), and the title is clipped like a title read from a list.</summary>
+    public void Rename(int i, string title)
+    {
+        ArgumentNullException.ThrowIfNull(title);
+        if (i < 0 || i >= Entries.Count) return;
+        string t = title.Replace('\r', ' ').Replace('\n', ' ').Trim();
+        Entries[i].Title = t.Length > MusicLimits.MaxTextChars ? t[..MusicLimits.MaxTextChars] : t;
+        Modified = true;
+    }
+
+    /// <summary>The tracks of the playing file, as entries of that file (its play order), for adding one of them to a list: none when no
+    /// file is playing. Reads no file: the playing engine answers (a held seek's engine counts).</summary>
+    public List<MusicEntry> CurrentFileTracks()
+    {
+        if (Current is not { } e || Playing is not { } engine || !string.Equals(_enginePath, e.Path, StringComparison.OrdinalIgnoreCase)) return [];
+        string code = MusicFormats.CodeOfName(e.Path);
+        return engine.PlayOrder.Select(t => new MusicEntry { Path = e.Path, Name = e.Name, Format = code, Track = t }).ToList();
+    }
+
     /// <summary>The tracks of a music file as entries (its own play order), with the file's titles.</summary>
     public List<MusicEntry> TracksOf(string path)
     {
@@ -400,7 +420,13 @@ public sealed class MusicPlayer
 
     /// <summary>Starts entry <paramref name="index"/>. An entry for a whole file is replaced by its tracks first. An entry that
     /// cannot play gets its <see cref="MusicEntry.Error"/> and the next playable one starts instead; false when none can.</summary>
-    public bool Start(int index)
+    public bool Start(int index) => StartFrom(index, forward: true, wrap: Repeat == NsfRepeat.All);
+
+    /// <summary>Starts the entry at <paramref name="index"/> or, when it cannot play, the next one in the direction (<paramref name="forward"/>),
+    /// skipping the refused entries. A forward step wraps to the first entry only when <paramref name="wrap"/> (a list that repeats, and the
+    /// user's Next and Previous, which wrap around the list). Otherwise the list stops at its end on the refused entry, which keeps its
+    /// error, as if it had run out; the list's position and length then say nothing about the file that played before.</summary>
+    bool StartFrom(int index, bool forward, bool wrap)
     {
         _deferredPath = null;
         for (int tries = 0; tries <= Entries.Count && Entries.Count > 0; tries++)
@@ -409,12 +435,23 @@ public sealed class MusicPlayer
             var e = Entries[index];
             if (e.Error == null && TryStart(index)) return true;
             if (_deferredPath != null) return false; // the file this entry needs opens off the lock first (RunStepAsync): not an error
-            index = NextIndex(index, wrap: true);
-            if (index < 0) break;
+            int next = forward ? NextIndex(index, wrap) : PreviousIndex(index);
+            if (next < 0) { Index = index; Stopped = true; _playEnd = _fadeLen = _pos = 0; return false; }
+            index = next;
         }
         Index = -1;
         Stopped = true;
         return false;
+    }
+
+    /// <summary>The message of a file that cannot be opened. The kinds a file raises on purpose (damaged data, a read error, a denied
+    /// access, a format the engine does not support) give their message; any other exception is a bug or a host's own failure, so its type
+    /// is named with the file, and its stack goes to the debug output.</summary>
+    static string OpenMessage(string path, Exception ex)
+    {
+        if (ex is InvalidDataException or IOException or UnauthorizedAccessException or NotSupportedException) return ex.Message;
+        System.Diagnostics.Debug.WriteLine(ex);
+        return $"{Path.GetFileName(path)}: {ex.GetType().Name}: {ex.Message}";
     }
 
     bool TryStart(int index, int wantTrack = -1)
@@ -424,12 +461,14 @@ public sealed class MusicPlayer
         IMusicEngine? prev = _engine;
         string? prevPath = _enginePath;
         IMusicEngine? engine;
+        // any failure to open the file refuses the entry with its message, as a seek job's open does (a host's file layer throws its own
+        // types: a document that is gone, a revoked permission, a missing key): the list goes on, and nothing escapes Render
         try { engine = EngineFor(e.Path); }
-        catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException or NotSupportedException)
+        catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             // the playing engine stays when another file fails: only the engine of this file is dropped
-            e.Error = ex.Message;
-            LastRefusal = ex.Message;
+            e.Error = OpenMessage(e.Path, ex);
+            LastRefusal = e.Error;
             if (_enginePath != null && string.Equals(_enginePath, e.Path, StringComparison.OrdinalIgnoreCase)) { _engine = null; _enginePath = null; }
             return false;
         }
@@ -467,9 +506,10 @@ public sealed class MusicPlayer
             if (engine == prev)
             {
                 // the playing engine took the failed start, so it cannot play on: its file reopens (a seek job on a worker, off the lock)
-                // at the position it was at, and the track goes on
+                // at the position it was at, and the track goes on. A list that ran out stays stopped: its last track is not restarted
+                // by a state that names a damaged track of the same file (Seek would clear Stopped)
                 _engine = null;
-                Seek(at);
+                if (!Stopped) Seek(at);
             }
             else { _engine = prev; _enginePath = prevPath; }
             return false;
@@ -576,11 +616,11 @@ public sealed class MusicPlayer
     /// <summary>The entry <see cref="Previous"/> starts: the playing one again after 3 s (like most players).</summary>
     public int PreviousTarget => Index >= 0 && (ElapsedMs > 3000 || Entries.Count == 1) ? Index : PreviousIndex(Math.Max(Index, 0));
 
-    /// <summary>Next entry (wraps around).</summary>
-    public bool Next() => Start(NextTarget);
+    /// <summary>Next entry: wraps around the list, and skips the entries that cannot play.</summary>
+    public bool Next() => StartFrom(NextTarget, forward: true, wrap: true);
 
-    /// <summary>Previous entry; restarts the current one after 3 s (like most players).</summary>
-    public bool Previous() => Start(PreviousTarget);
+    /// <summary>Previous entry: wraps around the list and skips the entries that cannot play; restarts the current one after 3 s (like most players).</summary>
+    public bool Previous() => StartFrom(PreviousTarget, forward: false, wrap: true);
 
     /// <summary>Fills <paramref name="stereo"/> with the next samples: the track with its fade, then (playing on) the next track.</summary>
     public void Render(Span<float> stereo)
@@ -656,7 +696,8 @@ public sealed class MusicPlayer
     /// rendering. A track change discards a seek under way.</summary>
     public void Seek(double ms)
     {
-        if (_enginePath == null || Current is not { } e) return;
+        // a seek is of the file that plays: a list stopped on a refused entry keeps the engine of the file before it, which is not this entry's
+        if (_enginePath == null || Current is not { } e || e.Error != null || !string.Equals(_enginePath, e.Path, StringComparison.OrdinalIgnoreCase)) return;
         long target = (long)(Math.Clamp(ms, 0, Math.Max(0, TotalMs - 1)) * SampleRate / 1000);
         if (_seekJob is { Forward: true } held && held.Epoch == Volatile.Read(ref _epoch) && RaiseSeek(held, target))
         {

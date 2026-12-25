@@ -27,6 +27,9 @@ public partial class MainActivity
         root.PlayerView = _nsfScreen;
         root.AddView(_nsfScreen, root.IndexOfChild(_controls) + 1);
         _musicScreen = new MusicPlayerScreen(this, _host) { Visibility = ViewStates.Gone };
+        _musicScreen.AddToPlaylistRequested = AddTrackToPlaylist; // the list's file part (MainActivity.Playlists.cs)
+        _musicScreen.SaveListRequested = SaveMusicList;
+        _musicScreen.OpenListRequested = OpenRomPicker;
         root.AddView(_musicScreen, root.IndexOfChild(_controls) + 1);
     }
 

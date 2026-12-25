@@ -231,6 +231,19 @@ public static class MusicPlaylist
         return sb.ToString();
     }
 
+    /// <summary>The title a saved playlist gives (its "# @TITLE" line), or null when it has none. A list rewritten by an app keeps it.</summary>
+    public static string? TitleOf(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        const string tag = "# @TITLE ";
+        foreach (var raw in text.Split('\n'))
+        {
+            string line = raw.TrimEnd('\r').Trim();
+            if (line.StartsWith(tag, StringComparison.Ordinal)) return line[tag.Length..].Trim();
+        }
+        return null;
+    }
+
     /// <summary>The name a list saved in <paramref name="dir"/> writes for a music file: its path relative to the folder, which
     /// must hold it (a list names only files inside its folder). Throws <see cref="InvalidDataException"/> otherwise.</summary>
     public static string RelativeName(string dir, string file)
@@ -249,8 +262,17 @@ public static class MusicPlaylist
     public static void Save(string path, IEnumerable<MusicEntry> entries, string? title = null)
     {
         ArgumentNullException.ThrowIfNull(path);
+        Sync.SaveSync.WriteAtomic(path, new UTF8Encoding(false).GetBytes(Text(path, entries, title)));
+    }
+
+    /// <summary>The text a playlist saved at <paramref name="listPath"/> holds: each entry with a file (its <see cref="MusicEntry.Path"/>) is
+    /// written by its name relative to the list's folder, and an entry without one (a missing file, kept as it was read) by the name the
+    /// list gave it. Throws <see cref="InvalidDataException"/> for a file outside the folder.</summary>
+    public static string Text(string listPath, IEnumerable<MusicEntry> entries, string? title = null)
+    {
+        ArgumentNullException.ThrowIfNull(listPath);
         ArgumentNullException.ThrowIfNull(entries);
-        string dir = Path.GetDirectoryName(Path.GetFullPath(path)) ?? ".";
+        string dir = Path.GetDirectoryName(Path.GetFullPath(listPath)) ?? ".";
         var copies = new List<MusicEntry>();
         foreach (var e in entries)
         {
@@ -258,21 +280,70 @@ public static class MusicPlaylist
             if (c.Path.Length > 0) c.Name = RelativeName(dir, c.Path);
             copies.Add(c);
         }
-        Sync.SaveSync.WriteAtomic(path, new UTF8Encoding(false).GetBytes(Format(copies, title)));
+        return Format(copies, title);
+    }
+
+    /// <summary>Checks the names of the entries a playlist read without a folder (<see cref="Parse"/> with a null folder) and finds each
+    /// file with <paramref name="find"/>: a name that is not a relative path inside the folder, not a music file, or not found is kept
+    /// with its <see cref="MusicEntry.Error"/> (shown as missing, skipped when played); a found one gets the path <paramref name="find"/>
+    /// returned. Entries that already have an error are left as they are.</summary>
+    public static void Bind(IEnumerable<MusicEntry> entries, Func<string, string?> find)
+    {
+        ArgumentNullException.ThrowIfNull(entries);
+        ArgumentNullException.ThrowIfNull(find);
+        foreach (var e in entries)
+        {
+            if (e.Error != null) continue;
+            if (!PathRules.IsRelativeName(e.Name)) e.Error = $"The playlist names {e.Name}, which is not a file in its folder.";
+            else if (!MusicFormats.IsMusicName(e.Name)) e.Error = $"The playlist names {e.Name}, which is not a music file.";
+            else if (find(e.Name.Replace('\\', '/')) is { Length: > 0 } path) e.Path = path; // a name written with "\" is the same file
+            else e.Error = $"The playlist names {e.Name}, which was not found next to it.";
+        }
     }
 
     /// <summary>Adds an entry at the end of the playlist <paramref name="listPath"/> (created when missing) and saves it. The music
-    /// file must be in the list's folder or below it (<see cref="RelativeName"/>).</summary>
+    /// file must be in the list's folder or below it (<see cref="AppendText"/>).</summary>
     public static void Append(string listPath, MusicEntry entry)
     {
         ArgumentNullException.ThrowIfNull(listPath);
         ArgumentNullException.ThrowIfNull(entry);
+        string existing = "";
+        var fi = new FileInfo(listPath);
+        if (fi.Exists)
+        {
+            if (fi.Length > MusicLimits.MaxPlaylistBytes) throw new InvalidDataException($"{fi.Name} is too large for a playlist ({fi.Length >> 10} KB; at most {MusicLimits.MaxPlaylistBytes >> 10} KB).");
+            existing = Decode(File.ReadAllBytes(listPath));
+        }
+        Sync.SaveSync.WriteAtomic(listPath, new UTF8Encoding(false).GetBytes(AppendText(existing, listPath, entry)));
+    }
+
+    /// <summary>The text of the playlist <paramref name="listPath"/> with <paramref name="entry"/> added at its end, to be saved. The existing
+    /// text is kept exactly as it is (its comments, its title, and any line that does not parse: nothing a user wrote is rewritten); the
+    /// track is one line added after it (its name relative to the list's folder). A list that does not exist yet ("" as its text) gets the
+    /// header line and the track. The one rule for adding a track to a playlist, shared by the desktop and the Android app. Throws
+    /// <see cref="InvalidDataException"/> when the path is not an .m3u, when the text is neither empty nor a music playlist (disk images or
+    /// other bytes: a track is never added to a file that is not one), when the list is full (its entries, or its bytes past
+    /// <see cref="MusicLimits.MaxPlaylistBytes"/>), or when the entry's file is not in the list's folder or below it.</summary>
+    public static string AppendText(string existingText, string listPath, MusicEntry entry)
+    {
+        ArgumentNullException.ThrowIfNull(existingText);
+        ArgumentNullException.ThrowIfNull(listPath);
+        ArgumentNullException.ThrowIfNull(entry);
+        string name = Path.GetFileName(listPath);
+        if (!listPath.EndsWith(".m3u", StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException($"{name} is not a playlist: a playlist is an .m3u file.");
+        if (existingText.Length > 0 && !IsMusicText(existingText)) throw new InvalidDataException($"{name} is not a music playlist, so the track is not added to it.");
+        if (entry.Path.Length == 0) throw new InvalidDataException("The track has no file to add.");
         string dir = Path.GetDirectoryName(Path.GetFullPath(listPath)) ?? ".";
-        RelativeName(dir, entry.Path); // refuses a file outside the folder before anything is written
-        var list = File.Exists(listPath) ? Load(listPath) : [];
-        if (list.Count >= MusicLimits.MaxPlaylistEntries) throw new InvalidDataException("The playlist is full.");
-        list.Add(entry);
-        Save(listPath, list);
+        string relative = RelativeName(dir, entry.Path); // refuses a file outside the folder before anything is written
+        int count = existingText.Length == 0 ? 0 : Parse(existingText, null).Count;
+        if (count >= MusicLimits.MaxPlaylistEntries) throw new InvalidDataException("The playlist is full.");
+        var named = entry.Clone();
+        named.Name = relative;
+        string header = existingText.Length == 0 ? "# BeamRacer playlist\n" : "";
+        string gap = existingText.Length > 0 && !existingText.EndsWith('\n') ? "\n" : "";
+        string result = existingText + header + gap + FormatLine(named) + "\n";
+        if (Encoding.UTF8.GetByteCount(result) > MusicLimits.MaxPlaylistBytes) throw new InvalidDataException("The playlist is full.");
+        return result;
     }
 
     /// <summary>

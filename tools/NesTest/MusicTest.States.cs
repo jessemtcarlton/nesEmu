@@ -97,7 +97,7 @@ static partial class MusicTest
             if (path == "b.ramp") throw new InvalidDataException("b.ramp is damaged.");
             Interlocked.Increment(ref aOpens5);
             return new RampEngine();
-        }) { SampleRate = 48000 };
+        }) { SampleRate = 48000, Repeat = NesCore.Nsf.NsfRepeat.All }; // a refused last entry wraps to the playing file only when the list repeats
         m3.Entries.Add(new MusicEntry { Path = "a.ramp", Name = "a.ramp", Track = 0, LengthMs = 600_000, FadeMs = 0 });
         m3.Entries.Add(new MusicEntry { Path = "b.ramp", Name = "b.ramp", Track = 0, LengthMs = 600_000, FadeMs = 0 });
         m3.Start(0);
@@ -225,8 +225,10 @@ static partial class MusicTest
 
         // the playing file's own damaged track: the state's track fails to start on the engine that plays; the start drops that engine, so its
         // file reopens at the position it was at (a seek job on a worker) and the track goes on; the refusal names the file
-        foreach (bool withSeek in new[] { false, true })
+        // mode 0: no seek; 1: a seek running; 2: a seek finished but not taken (its result waits for the next Render, so the start meets a finished job)
+        foreach (int mode in new[] { 0, 1, 2 })
         {
+            bool withSeek = mode > 0;
             var pp = new MusicPlayer(path => path == "bad.ramp" ? new StartFailEngine(5, 4) : new RampEngine()) { SampleRate = 48000 };
             pp.Entries.Add(new MusicEntry { Path = "bad.ramp", Name = "bad.ramp", Track = -1, LengthMs = 600_000, FadeMs = 0 });
             pp.Entries.Add(new MusicEntry { Path = "b.ramp", Name = "b.ramp", Track = 0, LengthMs = 600_000, FadeMs = 0 });
@@ -236,6 +238,12 @@ static partial class MusicTest
             pp.Seek(30_000);
             DrainSeek(pp);
             if (withSeek) pp.Seek(540_000);
+            if (mode == 2)
+            {
+                var wf = System.Diagnostics.Stopwatch.StartNew();
+                while (pp.SeekProgress < 1 && wf.Elapsed.TotalSeconds < 60) Thread.Sleep(5);
+                Thread.Sleep(100); // the worker has finished; nothing has taken its result yet
+            }
             bool seekRunning = !withSeek || pp.SeekPending;
             double at = pp.ElapsedMs;
             int count = pp.Entries.Count;
@@ -243,11 +251,42 @@ static partial class MusicTest
             DrainSeek(pp);
             var bufP = new float[4096 * 2];
             pp.Render(bufP);
-            string labelP = withSeek ? "with a seek running" : "with no seek";
+            string labelP = mode switch { 0 => "with no seek", 1 => "with a seek running", _ => "with a finished seek not yet taken" };
             Check($"a state for a damaged track of the file that plays is refused with the file's name, {labelP}: the track goes on at its place",
                 seekRunning && msgP.Contains("bad.ramp", StringComparison.Ordinal) && msgP.Contains("damaged", StringComparison.Ordinal)
                 && pp.Index == 0 && pp.Engine != null && pp.Entries.Count == count && Math.Abs(pp.ElapsedMs - at) < 200 && Peak(bufP) > 0.01f,
                 $"(seek running {seekRunning}, message \"{msgP}\", index {pp.Index}, engine {pp.Engine != null}, entries {pp.Entries.Count} of {count}, elapsed {pp.ElapsedMs:0} ms of {at:0}, peak {Peak(bufP):0.000})");
+        }
+
+        // S2: a list that ran out (Stopped, its last entry still the playing one) is refused a damaged track of its file: the refusal does not
+        // restart the last track. A one-entry list refused by its own start (StartEntry, what a state's start calls for the entry it plays)...
+        {
+            var ps = new MusicPlayer(_ => new RestartFailEngine(1, 0)) { SampleRate = 48000 };
+            ps.Entries.Add(new MusicEntry { Path = "once.ramp", Name = "once.ramp", Track = 0, LengthMs = 1000, FadeMs = 0 });
+            ps.Start(0);
+            var bufS = new float[4096 * 2];
+            for (int i = 0; i < 200 && !ps.Stopped; i++) ps.Render(bufS);
+            bool ranOutS = ps.Stopped;
+            bool refusedS = !ps.StartEntry(0);
+            Check("a one-entry list that ran out stays stopped when its damaged track is started again: no seek is planned",
+                ranOutS && refusedS && ps.Stopped && !ps.SeekPending && ps.Index == 0,
+                $"(ran out {ranOutS}, refused {refusedS}, stopped {ps.Stopped}, seek pending {ps.SeekPending}, index {ps.Index})");
+        }
+        // ...and the state of a two-entry list (two tracks of one file, the first damaged on its second start) that ran out on its second track
+        {
+            var pl = new MusicPlayer(_ => new RestartFailEngine(2, 0)) { SampleRate = 48000 };
+            pl.Entries.Add(new MusicEntry { Path = "two.ramp", Name = "two.ramp", Track = 0, LengthMs = 1000, FadeMs = 0 });
+            pl.Entries.Add(new MusicEntry { Path = "two.ramp", Name = "two.ramp", Track = 1, LengthMs = 1000, FadeMs = 0 });
+            var cl = new MusicCore.MusicConsole();
+            cl.Use(pl);
+            pl.Start(0);
+            var bufL = new float[4096 * 2];
+            for (int i = 0; i < 400 && !pl.Stopped; i++) pl.Render(bufL);
+            bool ranOutL = pl.Stopped && pl.Index == 1;
+            string msgL = LoadRefusal(cl, State20(0, 0, 500, System.IO.Path.GetFullPath("two.ramp")), new object());
+            Check("a state of the damaged track of a list that ran out is refused and the list stays stopped on its last track",
+                ranOutL && msgL.Contains("damaged", StringComparison.Ordinal) && pl.Stopped && !pl.SeekPending && pl.Index == 1,
+                $"(ran out {ranOutL}, message \"{msgL}\", stopped {pl.Stopped}, seek pending {pl.SeekPending}, index {pl.Index})");
         }
 
         // with no playlist, a state of another file says so (not that its file is missing from a list)
@@ -333,6 +372,26 @@ static partial class MusicTest
         public void Start(int track, int sampleRate)
         {
             if (track == bad) throw new InvalidDataException("track " + (track + 1) + " is damaged.");
+            _ramp.Start(track, sampleRate);
+        }
+        public void Render(Span<float> stereo) => _ramp.Render(stereo);
+    }
+
+    /// <summary>An engine whose track <paramref name="bad"/> plays once and then fails to start again (a track that a second start damages):
+    /// the first start of every track is good.</summary>
+    sealed class RestartFailEngine(int tracks, int bad) : IMusicEngine
+    {
+        readonly RampEngine _ramp = new();
+        readonly HashSet<int> _started = [];
+        public MusicTags Tags { get; } = new() { Format = "RAMP" };
+        public int TrackCount => tracks;
+        public int DefaultTrack => 0;
+        public IReadOnlyList<int> PlayOrder { get; } = Enumerable.Range(0, tracks).ToArray();
+        public MusicTrackInfo Track(int track) => new("Ramp", 600_000, 0);
+        public void Start(int track, int sampleRate)
+        {
+            if (track == bad && !_started.Add(track)) throw new InvalidDataException("track " + (track + 1) + " is damaged.");
+            _started.Add(track);
             _ramp.Start(track, sampleRate);
         }
         public void Render(Span<float> stereo) => _ramp.Render(stereo);
