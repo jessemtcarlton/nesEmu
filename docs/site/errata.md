@@ -279,7 +279,8 @@ sources in `docs/cleanroom/FMTOWNS.md`).
   offset 0 under either.
 - **Evidence**: `NesTest sneschips trace "Jumpin' Derby (Japan).zip" 0 --sa1 --count 3000 --span 900` (the port log: 2221h = 81h
   at frame 1, VDA writes in bank D7) and `NesTest sneschips sweep <dir> <out> --chip Sa1 --pngs 900`; `NesTest sa1test` ("VDA
-  D7:3F7C on a 2 MiB cartridge with DXB 81h reads ROM 173F7Ch").
+  D7:3F7C on a 2 MiB cartridge with DXB 81h reads ROM 173F7Ch", and with DXB 87h, past the ROM, the same
+  bytes: the fold BeamRacer chose).
 - **Proposed correction**: "VDA's start wraps into the ROM (Jumpin' Derby writes addresses in bank D7 on a 2 MiB ROM). Whether
   it is a plain offset or a CPU address mapped by the Super MMC is not known."
 - **In BeamRacer**: `src/SnesCore/SnesSa1.Io.cs` (`BitReaderStart`: folded, through the Super MMC as an untested choice);
