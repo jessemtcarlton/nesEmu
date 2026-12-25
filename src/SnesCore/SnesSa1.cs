@@ -100,9 +100,13 @@ public sealed partial class SnesSa1 : SnesCoprocessor, ICpuBus
                 _clock = Math.Max(_clock, Math.Min(target, _eventAt));
                 continue;
             }
+            StepHook?.Invoke();
             Cpu.Step();
         }
     }
+
+    /// <summary>Diagnostics: called before every SA-1 CPU instruction when set.</summary>
+    [NonState] public Action? StepHook;
 
     /// <summary>The console's CPU fetches its program from cartridge ROM (banks 00-3F / 80-BF at 8000h and up, or C0-FF).</summary>
     bool SnesRunsFromRom()
@@ -155,12 +159,16 @@ public sealed partial class SnesSa1 : SnesCoprocessor, ICpuBus
 
     byte BwRead(int offset, byte openBus) => _bwram.Length == 0 ? openBus : _bwram[offset & _bwramMask];
 
-    /// <summary>A CPU write to BW-RAM: the protected area takes it only while that CPU's write enable (SBWE / CBWE bit 7) is set.</summary>
-    void BwWrite(int offset, byte value, byte enable)
+    /// <summary>The protected area is open while either write enable (SBWE or CBWE bit 7) is set, for both CPUs. Inferred from
+    /// Kirby's Dream Land 3, which sets only SBWE and then has the SA-1 write BW-RAM 0014h (see docs/cleanroom/SNESCHIPS.md).</summary>
+    bool BwOpen => ((_sbwe | _cbwe) & 0x80) != 0;
+
+    /// <summary>A CPU write to BW-RAM: the protected area takes it only while BW-RAM is open (<see cref="BwOpen"/>).</summary>
+    void BwWrite(int offset, byte value)
     {
         if (_bwram.Length == 0) return;
         offset &= _bwramMask;
-        if ((enable & 0x80) == 0 && offset < ProtectedSize) return;
+        if (!BwOpen && offset < ProtectedSize) return;
         _bwram[offset] = value;
     }
 
@@ -179,7 +187,7 @@ public sealed partial class SnesSa1 : SnesCoprocessor, ICpuBus
         if (_bwram.Length == 0) return;
         bool twoBit = (_bbf & 0x80) != 0;
         int offset = (twoBit ? pixel >> 2 : pixel >> 1) & _bwramMask;
-        if ((_cbwe & 0x80) == 0 && offset < ProtectedSize) return;
+        if (!BwOpen && offset < ProtectedSize) return;
         int shift = twoBit ? (pixel & 3) * 2 : (pixel & 1) * 4, mask = (twoBit ? 3 : 0x0F) << shift;
         _bwram[offset] = (byte)((_bwram[offset] & ~mask) | ((value << shift) & mask));
     }
@@ -223,7 +231,7 @@ public sealed partial class SnesSa1 : SnesCoprocessor, ICpuBus
         {
             if (a >= 0x8000) return;
             CatchUp();
-            if (a >= 0x6000) BwWrite((_bmaps & 0x1F) << 13 | (a & 0x1FFF), value, _sbwe);
+            if (a >= 0x6000) BwWrite((_bmaps & 0x1F) << 13 | (a & 0x1FFF), value);
             else if (a is >= 0x3000 and < 0x3800)
             {
                 if ((_siwp >> (a >> 8 & 7) & 1) != 0) _iram[a & 0x7FF] = value;
@@ -234,7 +242,7 @@ public sealed partial class SnesSa1 : SnesCoprocessor, ICpuBus
         if (bank is >= 0x40 and < 0x50)
         {
             CatchUp();
-            BwWrite((int)(bank & 0x0F) << 16 | a, value, _sbwe);
+            BwWrite((int)(bank & 0x0F) << 16 | a, value);
         }
     }
 
@@ -334,7 +342,7 @@ public sealed partial class SnesSa1 : SnesCoprocessor, ICpuBus
             {
                 _clock += CycleSlow;
                 if ((_bmap & 0x80) != 0) BitmapWrite((_bmap & 0x7F) << 13 | (a & 0x1FFF), value);
-                else BwWrite((_bmap & 0x1F) << 13 | (a & 0x1FFF), value, _cbwe);
+                else BwWrite((_bmap & 0x1F) << 13 | (a & 0x1FFF), value);
                 return;
             }
             _clock += CycleFast;
@@ -342,7 +350,7 @@ public sealed partial class SnesSa1 : SnesCoprocessor, ICpuBus
             return;
         }
         if (bank >= 0xC0) { _clock += RomCycle; return; }
-        if (bank < 0x50) { _clock += CycleSlow; BwWrite((int)(bank & 0x0F) << 16 | a, value, _cbwe); return; }
+        if (bank < 0x50) { _clock += CycleSlow; BwWrite((int)(bank & 0x0F) << 16 | a, value); return; }
         if (bank is >= 0x60 and < 0x70) { _clock += CycleSlow; BitmapWrite((int)(bank & 0x0F) << 16 | a, value); return; }
         _clock += CycleFast;
     }

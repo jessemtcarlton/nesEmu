@@ -1,3 +1,5 @@
+using NesCore;
+
 namespace SnesCore;
 
 // The SA-1's ports at 2200h-23FFh (fullsnes "SA-1 I/O Map", manual chapter 4): control, interrupts and messages both ways, the
@@ -155,9 +157,19 @@ public sealed partial class SnesSa1
         }
     }
 
+    /// <summary>Diagnostics: the ports' values as one line.</summary>
+    public string Describe() => string.Create(System.Globalization.CultureInfo.InvariantCulture,
+        $"CCNT {_ccnt:X2} SIE {_sie:X2} SFR {_sfrFlags:X2} SCNT {_scnt:X2} CIE {_cie:X2} CFR {_cfrFlags:X2} CRV {_crv:X4} CNV {_cnv:X4} CIV {_civ:X4} " +
+        $"TMC {_tmc:X2} H {_hcnt:X3} V {_vcnt:X3} MMC {_mmc[0]:X2} {_mmc[1]:X2} {_mmc[2]:X2} {_mmc[3]:X2} BMAPS {_bmaps:X2} BMAP {_bmap:X2} " +
+        $"SBWE {_sbwe:X2} CBWE {_cbwe:X2} BWPA {_bwpa:X2} SIWP {_siwp:X2} CIWP {_ciwp:X2} BBF {_bbf:X2} DCNT {_dcnt:X2} CDMA {_cdma:X2}");
+
+    /// <summary>Diagnostics: called for every port write (port, value, true when the SA-1 CPU wrote it) when set.</summary>
+    [NonState] public Action<int, byte, bool>? PortLog;
+
     /// <summary>A console write to 2200h-23FFh.</summary>
     void WriteSnesPort(int a, byte v)
     {
+        PortLog?.Invoke(a, v, false);
         switch (a)
         {
             case 0x2200: WriteCcnt(v); break;
@@ -197,6 +209,7 @@ public sealed partial class SnesSa1
     /// <summary>An SA-1 CPU write to 2200h-23FFh.</summary>
     void WriteSa1Port(int a, byte v)
     {
+        PortLog?.Invoke(a, v, true);
         switch (a)
         {
             case 0x2209:
@@ -240,6 +253,12 @@ public sealed partial class SnesSa1
         }
     }
 
-    /// <summary>The bit reader's start: VDA taken as a ROM offset (fullsnes: "probably originated at 000000h").</summary>
-    static uint BitReaderStart(uint vda) => vda;
+    /// <summary>The bit reader's start: VDA is a CPU address in a ROM area, taken through the Super MMC like the DMA's SDA (fullsnes
+    /// guesses a plain ROM offset; Jumpin' Derby writes D73F7Ch and D73A3Ch, HiROM addresses), then read on linearly in the ROM.</summary>
+    uint BitReaderStart(uint vda)
+    {
+        uint bank = vda >> 16 & 0xFF;
+        int a = (int)(vda & 0xFFFF);
+        return (uint)_cart.RomOffset((bank & 0xC0) == 0xC0 ? HiRomOffset(bank, a) : LoRomOffset(bank, a));
+    }
 }

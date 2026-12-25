@@ -97,6 +97,13 @@ static partial class SnesSa1Test
         chip.Write(0x2221, 0x86);
         Check(chip.Read(0x21F000, 0) == 0xB2, "DXB 86h: block 6 of a 4 MiB ROM mirrors block 2");
         Check(s.PeekBus(0xC0F000) == 0xB3, "the bus peek (debugger, RAM search) sees the mapped ROM");
+
+        // a map mode ending in 3 without an SA-1 chipset (Contra III's header: 53h, chipset 00h) is a plain cartridge
+        var plain = Sa1Rom();
+        plain[0x7FD5] = 0x53; plain[0x7FD6] = 0x00;
+        var p = new Snes();
+        p.Load(plain);
+        Check(p.Cart!.Chip == SnesChip.None && p.Coprocessor == null, "map mode 53h with chipset 00h is not an SA-1 cartridge");
     }
 
     static void WiredBwram()
@@ -122,6 +129,13 @@ static partial class SnesSa1Test
         bus.Write(0x2227, 0x80);
         bus.Write(0x400020, 0x33);
         Check(bus.Read(0x400020) == 0x33, "CBWE bit 7 lets the SA-1 write it");
+        chip.Write(0x400030, 0x44);
+        bus.Write(0x2227, 0x00);
+        chip.Write(0x2226, 0x80);
+        bus.Write(0x400040, 0x55);
+        Check(chip.Read(0x400030, 0) == 0x44 && bus.Read(0x400040) == 0x55,
+            "either write enable opens the protected area to both CPUs (CBWE alone: the console writes; SBWE alone: the SA-1 writes)");
+        chip.Write(0x2226, 0x00);
         Check(s.GetBatteryRam()![0x20] == 0x33 && s.HasBattery, "BW-RAM is the battery RAM (chipset 35h): the .srm file holds what the SA-1 wrote");
 
         // the bitmap view: 4-bit pixels two to a byte, the left pixel in the low nibble
@@ -308,7 +322,9 @@ static partial class SnesSa1Test
     {
         var rom = Sa1Rom();
         Put(rom, 0x2000, 0x34, 0x12, 0x78, 0x56, 0xBC, 0x9A);
-        var (_, _, bus) = Boot(rom);
+        Put(rom, 0x110010, 0xEF, 0xBE);
+        Put(rom, 0x010010, 0x0D, 0xF0);
+        var (_, chip, bus) = Boot(rom);
         bus.Write(0x2250, 0x00);
         bus.Write(0x2251, 0xFD); bus.Write(0x2252, 0xFF);
         bus.Write(0x2253, 0x07); bus.Write(0x2254, 0x00);
@@ -325,6 +341,11 @@ static partial class SnesSa1Test
         int a0 = bus.Read(0x230C) | bus.Read(0x230D) << 8;
         int a1 = bus.Read(0x230C) | bus.Read(0x230D) << 8;
         Check(a0 == 0x1234 && a1 == 0x7812, $"auto-increment (VBD 88h): each read of VDP moves on 8 bits ({a0:X4}, {a1:X4})");
+        chip.Write(0x2220, 0x01);
+        bus.Write(0x2258, 0x00);
+        bus.Write(0x2259, 0x10); bus.Write(0x225A, 0x00); bus.Write(0x225B, 0xC1);
+        int hi = bus.Read(0x230C) | bus.Read(0x230D) << 8;
+        Check(hi == 0xBEEF, $"VDA is a CPU address through the Super MMC: C1:0010 with CXB 1 reads ROM 110010h ({hi:X4})");
     }
 
     static void WiredDma()

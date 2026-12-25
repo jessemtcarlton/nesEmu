@@ -6,14 +6,16 @@ using SnesCore;
 //   Exit code 1 on a failure.
 // sneschips cx4rom <file>
 //   compares the Cx4 data ROM built from formulas (SnesCx4) with a dump of the chip's; prints only counts per table.
-// sneschips sweep <dir> <outdir> [--seconds S] [--jobs N]
-//   boots every game in a folder of zips that asks for an enhancement chip (header chipset byte), with Start / A presses, for S
-//   seconds (default 60); prints which load and writes a picture at the end of each (<outdir>/<name>.png).
+// sneschips sweep <dir> <outdir> [--seconds S] [--jobs N] [--chip name] [--pngs every]
+//   boots every game in a folder of zips that asks for an enhancement chip (header chipset byte; with --chip only that one, a
+//   SnesChip name such as Sa1), with Start / A presses, for S seconds (default 60); prints which load and writes a picture at
+//   the end of each (<outdir>/<name>.png), and with --pngs one every n frames too.
 // sneschips trace <rom> <frame> [--span frames] [--count N] [--png out.png] [--pngs every] [--idle] [--hold <buttons hex> <from>]
-//                 [--script frame:buttons,...] [--m7] [--raw] [--ops] [--statecheck]
+//                 [--script frame:buttons,...] [--m7] [--raw] [--ops] [--sa1] [--statecheck]
 //   runs a chip game with the sweep's input (or the script: buttons in hex, B=1 Y=2 Select=4 Start=8 Up=10 Down=20 Left=40
 //   Right=80 A=100 X=200 L=400 R=800, held from each frame on) to <frame>, then prints the next N (default 200) DSP-1 commands
-//   with their parameters and results (with --m7 the mode 7 registers per line, with --raw every DR / SR access, with --ops a count of the Cx4's instructions by kind); --statecheck saves a state at the end, loads it into a second
+//   with their parameters and results (with --m7 the mode 7 registers per line, with --raw every DR / SR access, with --ops a count of the Cx4's instructions by kind, with --sa1 the first N SA-1 port writes of either side, a count per port and
+//   where both CPUs are); --statecheck saves a state at the end, loads it into a second
 //   console and checks both run on alike; --pngs writes
 //   a picture every n frames.
 static class SnesChipTest
@@ -386,7 +388,24 @@ static class SnesChipTest
                     or 0x2E or 0x30 or 0x32 or 0x34 or 0x36 or 0x38 or 0x3A or 0x3C;
                 if (regForm && !known.Contains(op & 0xFF)) unknownSel[op & 0xFF] = unknownSel.GetValueOrDefault(op & 0xFF) + 1;
             };
+        var sa1Counts = new SortedDictionary<int, int>();
+        if (s.Coprocessor is SnesSa1 sa1 && a.Contains("--sa1"))
+        {
+            int shown = 0;
+            sa1.PortLog = (port, v, bySa1) =>
+            {
+                int key = port | (bySa1 ? 0x10000 : 0);
+                sa1Counts[key] = sa1Counts.GetValueOrDefault(key) + 1;
+                if (shown++ < count) Console.WriteLine($"f{f} {(bySa1 ? "SA-1" : "SNES")} {port:X4} = {v:X2}");
+            };
+        }
         for (int i = 0; i < span; i++) Frame();
+        if (s.Coprocessor is SnesSa1 sa1b && sa1b.PortLog != null)
+        {
+            sa1b.PortLog = null;
+            Console.WriteLine("port writes: " + string.Join(' ', sa1Counts.Select(p => $"{((p.Key & 0x10000) != 0 ? "c" : "s")}{p.Key & 0xFFFF:X4}:{p.Value}")));
+            Console.WriteLine($"SNES CPU {s.Cpu.PBR:X2}:{s.Cpu.PC:X4}{(s.Cpu.Waiting ? " (WAI)" : "")}, SA-1 CPU {sa1b.Cpu.PBR:X2}:{sa1b.Cpu.PC:X4}{(sa1b.Cpu.Waiting ? " (WAI)" : "")}{(sa1b.Cpu.Stopped ? " (STP)" : "")}");
+        }
         if (s.Coprocessor is SnesCx4 cx4b && cx4b.Trace != null)
         {
             cx4b.Trace = null;
@@ -449,11 +468,14 @@ static class SnesChipTest
     static int Sweep(string[] a)
     {
         string dir = a[2], outDir = a[3];
-        int seconds = 60, jobs = 1;
+        int seconds = 60, jobs = 1, pngEvery = 0;
+        string? only = null;
         for (int i = 4; i < a.Length; i++)
         {
             if (a[i] == "--seconds") seconds = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
             else if (a[i] == "--jobs") jobs = Math.Min(Limits.MaxThreads, int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture));
+            else if (a[i] == "--chip") only = a[++i];
+            else if (a[i] == "--pngs") pngEvery = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
         }
         Directory.CreateDirectory(outDir);
         var games = new List<(string Path, string Chip)>();
@@ -464,7 +486,7 @@ static class SnesChipTest
             catch (InvalidDataException) { continue; }
             if ((rom.Length & 0x3FF) == 0x200) rom = rom[0x200..];
             string? chip = ChipByte(rom);
-            if (chip != null) games.Add((f, chip));
+            if (chip != null && (only == null || chip == only)) games.Add((f, chip));
         }
         var results = new string[games.Count];
         Limits.ForEach(Enumerable.Range(0, games.Count), jobs, i =>
@@ -476,19 +498,31 @@ static class SnesChipTest
             try { s.Load(SnesTest.LoadRomFile(path)); }
             catch (SnesUnsupportedChipException e) { results[i] = $"refused\t{chip}\t{name}\t{e.Message}"; return; }
             catch (InvalidDataException e) { results[i] = $"not loaded\t{chip}\t{name}\t{e.Message}"; return; }
+            string png = Path.Combine(outDir, string.Concat(name.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c)) + ".png");
             for (int f = 1; f <= seconds * 60; f++)
             {
                 int ph = f % 120;
                 s.SetButtons(0, (ushort)(f > 180 && ph < 6 ? 0x0008 : f > 180 && ph is >= 60 and < 66 ? 0x0100 : 0));
                 s.RunFrame();
+                if (pngEvery > 0 && f % pngEvery == 0)
+                    PaletteTest.WritePng(s.FrameBuffer, s.FrameWidth, s.FrameHeight, png.Replace(".png", $"_{f:D5}.png", StringComparison.Ordinal));
             }
-            string png = Path.Combine(outDir, string.Concat(name.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c)) + ".png");
             PaletteTest.WritePng(s.FrameBuffer, s.FrameWidth, s.FrameHeight, png);
             results[i] = $"runs\t{chip}\t{name}\t{png}";
         });
         foreach (var r in results) Console.WriteLine(r);
         Console.WriteLine($"sneschips sweep: {results.Count(r => r.StartsWith("runs", StringComparison.Ordinal))} run, {results.Count(r => r.StartsWith("refused", StringComparison.Ordinal))} refused of {results.Length}");
         return 0;
+    }
+
+    /// <summary>The enhancement chip the header of a zipped ROM asks for, or null (none, or not a ROM).</summary>
+    internal static string? ChipOf(string zip)
+    {
+        byte[] rom;
+        try { rom = SnesTest.LoadRomFile(zip); }
+        catch (InvalidDataException) { return null; }
+        if ((rom.Length & 0x3FF) == 0x200) rom = rom[0x200..];
+        return ChipByte(rom);
     }
 
     /// <summary>The enhancement chip a ROM's header asks for (the chipset byte), or null for none.</summary>

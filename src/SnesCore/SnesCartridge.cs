@@ -245,7 +245,8 @@ public sealed class SnesCartridge
     public static SnesChip DetectChip(byte[] rom, int h)
     {
         byte mode = rom[h + 0x15], chipset = rom[h + 0x16];
-        if ((mode & 0x0F) == 0x03) return SnesChip.Sa1;
+        // map mode x3 with an SA-1 chipset (34h-36h): Contra III's header says mode 53h with no chip and is a plain LoROM game
+        if ((mode & 0x0F) == 0x03 && (chipset & 0xF0) == 0x30) return SnesChip.Sa1;
         if ((mode & 0x0F) == 0x02 && (chipset & 0xF0) == 0x40) return SnesChip.Sdd1;
         if ((mode & 0x0F) == 0x0A) return SnesChip.Spc7110;
         if ((chipset & 0x0F) < 3) return SnesChip.None;
