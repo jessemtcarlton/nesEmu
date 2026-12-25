@@ -34,6 +34,9 @@ public sealed partial class Snes : ICpuBus
     /// <summary>The picture of the last completed frame (rows of <see cref="FrameWidth"/>).</summary>
     [NonState] public readonly uint[] FrameBuffer = new uint[MaxWidth * MaxHeight];
     [NonState] public int FrameWidth = 256, FrameHeight = 224;
+    /// <summary>How much of <see cref="FrameBuffer"/> the last frames have written: a smaller frame clears the rest, so the buffer
+    /// past the picture holds nothing of an earlier, larger frame (a save state does not carry the picture).</summary>
+    [NonState] int _frameBufferUsed;
 
     internal bool Pal;
     // timing
@@ -321,6 +324,9 @@ public sealed partial class Snes : ICpuBus
                     FrameBuffer[d + x * 2 + 1] = c;
                 }
         }
+        int used = w * rows;
+        if (_frameBufferUsed > used) Array.Clear(FrameBuffer, used, _frameBufferUsed - used);
+        _frameBufferUsed = used;
     }
 
     void AutoJoypad()

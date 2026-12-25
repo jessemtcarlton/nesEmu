@@ -134,7 +134,8 @@ Per line: backgrounds (2/4/8 bpp, 8x8 or 16x16 tiles, offset-per-tile, mosaic, d
 sprites with the 32-sprite range limit and the 34-tile time limit, the two windows with their logic, main and sub screens,
 colour math (add / subtract, half, fixed colour, clip / prevent regions), pseudo hi-res and modes 5 / 6, and master
 brightness through a lookup table. Layer order follows the fullsnes BG priority chart (`BgZ`, with the mode 1 BG3
-priority bit).
+priority bit). A layer the mode does not have (BG4 outside mode 0, BG3 outside modes 0 and 1, BG2 in mode 6 and in mode 7
+without EXTBG) is transparent even when TM or TS enables it.
 
 | Address | Name | Status | Notes |
 |---|---|---|---|
@@ -290,6 +291,10 @@ choice, nothing firmware-related travels with save states.
 - The Super FX's registers, flags, ROM buffer, code cache with its line bits, pixel caches and clock are saved; its RAM is
   the cartridge RAM, saved with it.
 - `StateHash` (FNV-1a over both CPUs, clocks, all RAMs and key PPU registers) is used for desync checks.
+- The picture is not saved: each line is drawn from the saved registers and memory, never from what an earlier line left in
+  the renderer's buffers, and a frame smaller than the last clears the frame buffer past its end, so a console loaded from a
+  state shows the same frames as the one that saved it (from the first whole frame after the load). Yoshi's Island's state
+  check failed on both until they were fixed (docs/cleanroom/SNESCHIPS.md, Super FX).
 - The audio resampler position is saved; the old `_accN` field is kept always zero so the layout does not change.
 - The MSU-1 chip's registers and playback position are a section after the console's own body: the magic `MSS1`, the chip's layout
   signature, the length, then the chip's fields. It is written only for a game with the chip, and read only when it is present, so a
