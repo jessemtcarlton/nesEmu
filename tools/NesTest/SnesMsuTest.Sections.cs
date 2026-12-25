@@ -1,5 +1,4 @@
 using System.IO.Compression;
-using NesCore.Media;
 using NesCore;
 using NesEmu;
 using SnesCore;

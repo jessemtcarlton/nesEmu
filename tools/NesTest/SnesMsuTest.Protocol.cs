@@ -114,53 +114,69 @@ static partial class SnesMsuTest
     }
 
     /// <summary>A deflated track is inflated once, when it opens: a repeat loop and a rewind (a state saved earlier in the same track,
-    /// loaded back) are then seeks in memory. Each step is timed like a second of sound; the steps must cost about the same as the
-    /// first second, and allocate no more than the bound.</summary>
+    /// loaded back) are then seeks in memory. Each run is timed five times over and each step takes its least time: a one-off pause of
+    /// the machine is not the file's cost (the old inflate cost 15-18 ms a step, on top of about 4 ms of play). The loop second and the
+    /// rewind steps must cost at most twice the median second of play, plus 2 ms.</summary>
     static void LoopAndRewind(SnesMsuMedia media)
     {
-        var rep = Chip(media);
-        Select(rep, 3);
-        rep.Write(7, 0x03); // play and repeat
-        var loopSecs = new List<double>();
+        var loopMin = Enumerable.Repeat(double.MaxValue, 36).ToArray();
         long loopAlloc = 0;
-        for (int sec = 0; sec < 36; sec++) // past the end of the 34 s track: the loop back runs inside this
+        bool playedOn = true;
+        for (int run = 0; run < 5; run++)
         {
-            var (s, a) = PlayOne(rep);
-            if (sec >= 2) loopAlloc = Math.Max(loopAlloc, a);
-            loopSecs.Add(s);
+            var rep = Chip(media);
+            Select(rep, 3);
+            rep.Write(7, 0x03); // play and repeat
+            for (int sec = 0; sec < 36; sec++) // past the end of the 34 s track: the loop back runs inside this
+            {
+                var (s, a) = PlayOne(rep);
+                loopMin[sec] = Math.Min(loopMin[sec], s);
+                if (sec >= 2) loopAlloc = Math.Max(loopAlloc, a);
+            }
+            playedOn &= rep.PlayBit && rep.TrackOpen && (rep.StatusByte & 0x08) == 0;
+            rep.Dispose();
         }
-        Check(rep.PlayBit && rep.TrackOpen && (rep.StatusByte & 0x08) == 0, "big deflated track: a repeat plays on past the end of the track (still playing, no error)");
-        rep.Dispose();
+        Check(playedOn, "big deflated track: a repeat plays on past the end of the track (still playing, no error)");
 
-        var rw = Chip(media);
-        Select(rw, 3);
-        rw.Write(7, 0x03);
-        for (int sec = 0; sec < 30; sec++) PlayOne(rw);
-        var mark = new MemoryStream();
-        StateSnapshot.Save(rw, mark, Array.Empty<Array>());
-        byte[] saved = mark.ToArray();
-        for (int sec = 0; sec < 3; sec++) PlayOne(rw);
-        var rewindSecs = new List<double>();
+        var rewindMin = Enumerable.Repeat(double.MaxValue, 4).ToArray();
         long rewindAlloc = 0;
-        for (int k = 0; k < 4; k++)
+        for (int run = 0; run < 5; run++)
         {
-            long a0 = GC.GetAllocatedBytesForCurrentThread();
-            var sw = Stopwatch.StartNew();
-            StateSnapshot.Load(rw, saved, Array.Empty<Array>(), null);
-            rw.AfterStateLoad();
-            PlayOne(rw);
-            rewindSecs.Add(sw.Elapsed.TotalSeconds);
-            rewindAlloc = Math.Max(rewindAlloc, GC.GetAllocatedBytesForCurrentThread() - a0);
+            var rw = Chip(media);
+            Select(rw, 3);
+            rw.Write(7, 0x03);
+            for (int sec = 0; sec < 30; sec++) PlayOne(rw);
+            var mark = new MemoryStream();
+            StateSnapshot.Save(rw, mark, Array.Empty<Array>());
+            byte[] saved = mark.ToArray();
+            for (int sec = 0; sec < 3; sec++) PlayOne(rw);
+            for (int k = 0; k < 4; k++)
+            {
+                long a0 = GC.GetAllocatedBytesForCurrentThread();
+                var sw = Stopwatch.StartNew();
+                StateSnapshot.Load(rw, saved, Array.Empty<Array>(), null);
+                rw.AfterStateLoad();
+                PlayOne(rw);
+                rewindMin[k] = Math.Min(rewindMin[k], sw.Elapsed.TotalSeconds);
+                rewindAlloc = Math.Max(rewindAlloc, GC.GetAllocatedBytesForCurrentThread() - a0);
+            }
+            rw.Dispose();
         }
-        rw.Dispose();
 
-        double loopFirst = loopSecs[1], loopWorst = loopSecs.Skip(2).Max();
-        Console.WriteLine($"      big track, repeat and rewind: loop worst {loopWorst * 1000:F1} ms (first second {loopFirst * 1000:F1} ms), " +
-                          $"allocated worst {loopAlloc} B; rewind worst {rewindSecs.Max() * 1000:F1} ms, allocated worst {rewindAlloc} B");
-        Check(loopWorst <= 2 * loopFirst + 0.002, $"big deflated track: the repeat step costs about a second of play ({loopWorst * 1000:F1} ms, first {loopFirst * 1000:F1} ms)");
-        Check(loopAlloc <= 8192, $"big deflated track: a repeat allocates at most 8 KB a second ({loopAlloc} bytes)");
-        Check(rewindSecs.Max() <= 2 * rewindSecs[0] + 0.002 && rewindAlloc <= 8192,
-            $"big deflated track: a rewind to a state in the same track is a seek, not an open ({rewindSecs.Max() * 1000:F1} ms worst, {rewindAlloc} B)");
+        double normal = Median(loopMin.Skip(2).Take(28)); // seconds 2 to 29: before the loop
+        double loopWorst = Math.Max(loopMin[34], loopMin[35]); // the second that starts at the loop back, and the one after it
+        double rewindWorst = rewindMin.Max();
+        Console.WriteLine($"      big track, repeat and rewind: normal second {normal * 1000:F1} ms, loop second {loopWorst * 1000:F1} ms (least of 5 runs), " +
+                          $"rewind step {rewindWorst * 1000:F1} ms; allocated worst: repeat {loopAlloc} B, rewind {rewindAlloc} B");
+        Check(loopWorst <= 2 * normal + 0.002, $"big deflated track: the repeat's loop second costs about a normal second ({loopWorst * 1000:F1} ms, normal {normal * 1000:F1} ms)");
+        Check(rewindWorst <= 2 * normal + 0.002, $"big deflated track: a rewind to a state in the same track is a seek, not an open ({rewindWorst * 1000:F1} ms, normal {normal * 1000:F1} ms)");
+        Check(loopAlloc <= 8192 && rewindAlloc <= 8192, $"big deflated track: a repeat or a rewind allocates at most 8 KB a step (repeat {loopAlloc} B, rewind {rewindAlloc} B)");
+    }
+
+    static double Median(IEnumerable<double> values)
+    {
+        var sorted = values.OrderBy(v => v).ToArray();
+        return sorted[sorted.Length / 2];
     }
 
     /// <summary>Plays one second of a chip (advance and mix at both host sample phases); the time and the bytes allocated.</summary>
