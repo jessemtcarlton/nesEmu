@@ -531,7 +531,7 @@ static partial class SnesSa1Test
         spread = (bwRead[255] - bwRead[0]) & 0xFF;
         Check(spread > 30, $"the console's reads of BW-RAM (bank 40) catch the SA-1 up: the counter climbs by {spread} during the DMA");
         var (_, iramLeft) = DmaAgainstCount(bwram: false, intoChip: true);
-        Check(iramLeft < 20, $"the console's writes to I-RAM catch the SA-1 up: right after a 256-byte DMA into the counter it is {iramLeft} past the last byte written (about 90 if the SA-1 ran only after the DMA)");
+        Check(iramLeft < 20, $"the console's writes to I-RAM catch the SA-1 up: right after a 256-byte DMA into the counter it is {iramLeft} past the last byte written (about 70 if the SA-1 ran only after the DMA)");
         var (_, bwLeft) = DmaAgainstCount(bwram: true, intoChip: true);
         Check(bwLeft < 20, $"the console's writes to BW-RAM (bank 40) catch the SA-1 up: right after a 256-byte DMA into the counter it is {bwLeft} past the last byte written");
 

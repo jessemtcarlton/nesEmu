@@ -1,6 +1,6 @@
 {
   "set": "snes-sa1",
-  "name": "Super NES / Super Famicom, Sa1 games",
+  "name": "Super NES / Super Famicom, SA-1 games",
   "date": "2026-12-25",
   "tool": "NesTest snessweep --chip Sa1, 30 s per game, scripted input",
   "source": "NesTest snessweep --json",

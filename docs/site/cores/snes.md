@@ -268,7 +268,7 @@ choice, nothing firmware-related travels with save states.
 | `NesTest gsutest` | Super FX: instructions, caches, PLOT / RPIX and the bitplane bytes, the header, bus ownership, STOP's IRQ through the console, CLSR, a save state mid-program (synthetic programs only) | 163 / 163 |
 | `NesTest sneschips` | Chip command checks (DSP-1 protocol and commands, DSP-2, ST010, Cx4 programs and data ROM) | 50 DSP-1 checks at the time of `c31ea93`; later commits add DSP-2, Cx4, ST010 checks |
 | `NesTest sneschips sweep` | Boots every chip game of a set for 60 s (`--chip`, `--pngs N`) | 16 DSP-1 games load and run (SNESCHIPS.md); 34 SA-1 games run, pictures checked by eye |
-| `NesTest sa1test` | The SA-1 on synthetic cartridges built by the test: map, protection, vectors, CPU speeds, interrupts, timer, math, bit reader, DMA, character conversion, save states | 86 checks pass |
+| `NesTest sa1test` | The SA-1 on synthetic cartridges built by the test: map, protection, vectors, CPU speeds, interrupts, timer, math, bit reader, DMA, character conversion, save states | 95 checks pass |
 | `NesTest sneschips trace --script` | Logs chip commands and mode 7 registers with scripted input | Used for Mario Kart, Pilotwings, Mega Man X3, F1 ROC II (SNESCHIPS.md) |
 | `NesTest snesrun <rom>` / `snessweep` | Boot one game headless / sort a library into boots, black screen, crash, unsupported | (no stored figure) |
 

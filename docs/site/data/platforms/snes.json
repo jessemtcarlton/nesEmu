@@ -32,7 +32,7 @@
     { "suite": "SingleStepTests SPC700", "command": "NesTest snestest --part spc", "result": "all pass", "source": "commit 8c6462a" },
     { "suite": "gilyon cputest-basic/full, spctest; krom CPU tests", "command": "NesTest snestest --part roms", "result": "all Success; krom 30/30", "passed": 30, "total": 30, "source": "commit d6013bf" },
     { "suite": "Enhancement chips", "command": "NesTest sneschips", "result": "50 DSP-1 checks (c31ea93), plus DSP-2, Cx4 and ST010 checks", "source": "commit messages" },
-    { "suite": "SA-1 on synthetic cartridges", "command": "NesTest sa1test", "result": "86 / 86", "passed": 86, "total": 86, "source": "branch snes-sa1" },
+    { "suite": "SA-1 on synthetic cartridges", "command": "NesTest sa1test", "result": "95 / 95", "passed": 95, "total": 95, "source": "branch snes-sa1" },
     { "suite": "Super FX", "command": "NesTest gsutest", "result": "163 / 163 (synthetic GSU and 65C816 programs)", "passed": 163, "total": 163, "source": "branch snes-superfx" },
     { "suite": "PeterLemon GSUTest (31 instruction programs)", "command": "NesTest sneschips trace <rom> 300 --pngs 300", "result": "all rows PASS (pictures looked at)", "passed": 31, "total": 31, "source": "branch snes-superfx" },
     { "suite": "H/V timer IRQ inside the DRAM refresh", "command": "NesTest gsutest", "result": "an HTIME of 8Ch inside the refresh raises the IRQ (fixed on branch snes-superfx: HTIME 83h-8Ch always, up to about 8Fh, were lost before; Ring ni Kakero, HTIME 8Eh, changed in the baseline)", "source": "branch snes-superfx" }

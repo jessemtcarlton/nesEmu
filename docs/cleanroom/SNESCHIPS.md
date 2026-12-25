@@ -213,7 +213,7 @@ No emulator source was read.
   originated at 000000h") folded into 2 MiB is 173F7Ch too, so the game does not tell the two apart. The only other game of the
   set that writes VDA, Mini Yonku Shining Scorpion, writes 00:0000 (offset 0 either way). **Untested choice:** VDA is taken
   as a CPU address through the Super MMC, like the DMA source (unverified). How checked: `sneschips trace --sa1` port logs of
-  the 34 games; sa1test reads D7:3F7C on a 2 MiB cartridge with DXB 81h as ROM 173F7Ch, and a second check (C1:0010 with CXB 1
+  the 34 games (60 s each, no input); sa1test reads D7:3F7C on a 2 MiB cartridge with DXB 81h as ROM 173F7Ch, and a second check (C1:0010 with CXB 1
   reads ROM 110010h) pins the untested choice.
 - **Saves**: BW-RAM is the battery RAM when the chipset says battery (35h), written to the .srm file. Save states carry the
   SA-1 CPU, I-RAM, ports, timer and DMA state through the state walker (the layout signature follows the fields); checked: a
