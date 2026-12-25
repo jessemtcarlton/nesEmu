@@ -6,7 +6,8 @@ using SnesCore;
 //   hashes, the picture size and the speed; --gsutrace keeps the Super FX's last N steps (or, with --gsufirst, its first N from frame F);
 //   --sa1trace N the SA-1's last N steps; --watch-bw OFFSET who changes a BW-RAM byte; --start-until F presses Start / A up to frame F;
 //   --msu uses the MSU-1 files beside the game; --spctrace N the SPC700's last N instructions; --ports-from F logs the sound ports from frame F;
-//   --watch-bus ADDRESS who changes a byte of the bus (work RAM)
+//   --watch-bus ADDRESS who changes a byte of the bus (work RAM); --baseline-input plays the baseline's input script on pad 1;
+//   --png-at F,F,... writes the picture after those frames as <png name>-<F>.png
 // snessweep <dir> [--count N] [--seconds S] [--dat <file>] [--jobs N] [--json <file> [--set <id> --name <text>]] [--list <file>]
 //   [--chip <SnesChip name>]: library smoke test (boots / black / crash / unsupported); --list sweeps only the zips named in the file
 //   (one per line); --chip every game whose header asks for that chip
@@ -202,7 +203,8 @@ static partial class SnesTest
     {
         if (a.Length < 2) { Console.WriteLine("usage: snesrun <rom|zip> [--frames N] [--start]"); return 2; }
         int frames = 600;
-        bool start = false, msu = false;
+        bool start = false, msu = false, baselineInput = false;
+        var pngAt = new HashSet<int>();
         int startUntil = int.MaxValue;
         string? png = null;
         int portLog = 0, trace = 0, sa1Trace = 0, gsuTrace = 0, gsuFirst = -1, spcTrace = 0, portFrom = 0;
@@ -228,6 +230,8 @@ static partial class SnesTest
             else if (a[i] == "--gsutrace") gsuTrace = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
             else if (a[i] == "--gsufirst") gsuFirst = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
             else if (a[i] == "--spctrace") spcTrace = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
+            else if (a[i] == "--baseline-input") baselineInput = true;
+            else if (a[i] == "--png-at") pngAt.UnionWith(a[++i].Split(',').Select(x => int.Parse(x, System.Globalization.CultureInfo.InvariantCulture)));
             else if (a[i] == "--ports-from") portFrom = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
         }
         var s = new Snes { MsuMedia = msu ? SnesMsuMedia.ForPath(a[1]) : null };
@@ -328,7 +332,10 @@ static partial class SnesTest
         {
             frameNow = f;
             if (start) s.SetButtons(0, (ushort)(f > startUntil ? 0 : f % 120 is >= 100 and < 106 ? 0x0008 : f % 120 is >= 60 and < 66 ? 0x0100 : 0));
+            if (baselineInput) s.SetButtons(0, SnesAddOnTest.Script(f - 1));
             s.RunFrame();
+            if (png != null && pngAt.Contains(f))
+                PaletteTest.WritePng(s.FrameBuffer, s.FrameWidth, s.FrameHeight, Path.ChangeExtension(png, null) + $"-{f}.png");
             if (msu)
                 for (int n = s.ReadSamples(audio); n > 0; n = s.ReadSamples(audio))
                     for (int k = 0; k < n; k++)
