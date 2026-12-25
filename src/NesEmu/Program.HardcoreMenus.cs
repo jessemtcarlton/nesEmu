@@ -95,13 +95,15 @@ static partial class Program
         form.ApplyHardcoreMarks(false);
         Check(form.HardcoreMarks().All(m => !m.Text.EndsWith(HardcoreRules.MenuSuffix, StringComparison.Ordinal)), "the labels come back when hardcore mode is off");
         form.HardcoreForTest = null;
-        // no movie: Play from start says why it is off (hardcore mode off, so the reason is the label)
-        if (movie != null && host.Tas == null && host.Movies.Movie == null)
+        // Play from start (hardcore mode off): with no movie it is off and says why; with one it is on and says nothing
+        if (movie != null)
         {
+            bool anyMovie = host.Tas != null || host.Movies.Movie != null;
             movie.ShowDropDown();
             var playNow = form.HardcoreMarks().FirstOrDefault(m => Plain(m.Text).Contains("Play from start", StringComparison.Ordinal));
-            Check(playNow.Item != null && !playNow.Item.Enabled && Plain(playNow.Item.Text).Contains("no movie recorded yet", StringComparison.Ordinal),
-                "Play from start says why it is off when no movie is recorded: \"" + playNow.Text + "\"");
+            bool reasonShown = Plain(playNow.Text).Contains("no movie recorded yet", StringComparison.Ordinal);
+            Check(playNow.Item != null && (anyMovie ? playNow.Item.Enabled && !reasonShown : !playNow.Item.Enabled && reasonShown),
+                "Play from start is off with its reason when no movie is recorded, and on without one: \"" + playNow.Text + "\"");
             movie.HideDropDown();
         }
 
