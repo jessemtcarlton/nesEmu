@@ -40,7 +40,7 @@ public sealed partial class GwCpu
 
     /// <summary>The word LB loads: I3, I2 into BL1, BL0 and, unless both are 0, BL3 set (words 0, 9, 10, 11). The SM500 table
     /// gives only "BL &lt;- x (I3, I2)"; the SM-5A's 13-word files need the rest, read from the games (GWCORE.md): their display
-    /// loops start with LB and end at word 13 after exactly the 9 columns of the W registers, and in all four programs LBL never
+    /// loops start with LB and, from word 9 or 10, shift exactly the W registers' 9 columns; and in all four programs LBL never
     /// addresses words 0, 9, 10 or 11 of files 0-3 while it does address every other word.</summary>
     static int LbWord(int op)
     {
