@@ -147,7 +147,7 @@ See [Auto states](saves-and-states.md#auto-states).
 
 ### Other Android dialogs
 
-**NTSC adjust…**, **Vs. DIP switches…**, the RetroAchievements login, **Cheats…**, **RAM search…**, **Lua
+**NTSC adjust…**, **Vs. System DIP switches…**, the RetroAchievements login, **Cheats…**, **RAM search…**, **Lua
 script…** and **Debugger / viewers…** open their own screens from the menu.
 
 Next: [Controls](controls.md)

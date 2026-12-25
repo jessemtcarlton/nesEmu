@@ -14,9 +14,7 @@ public sealed partial class MainForm
         {
             CheckOnClick = true,
             Checked = _settings.Pal60,
-            ToolTipText = "PAL and Dendy games (and any game on a PAL or Dendy console) run at 60 frames per second instead of 50:\n"
-                + "about 20% faster, as smooth as an NTSC game on a 60 Hz display, with the music at its normal pitch.\n"
-                + "The emulation itself is unchanged. Speed and fast-forward apply on top (100% = 60 Hz). In netplay the host's choice counts.",
+            ToolTipText = "PAL and Dendy games run at 60 frames a second, 20% faster; the music keeps its pitch.",
         };
         Host.Pal60 = _settings.Pal60;
         it.Click += (_, _) =>
@@ -39,7 +37,7 @@ public sealed partial class MainForm
     /// same frame everywhere). Below 100% is refused when a player is in RetroAchievements hardcore mode.</summary>
     ToolStripMenuItem BuildSessionSpeedMenu()
     {
-        var menu = new ToolStripMenuItem("Session s&peed") { ToolTipText = "Every player runs the game at this speed (the music keeps its pitch). Only the host can change it." };
+        var menu = new ToolStripMenuItem("Session s&peed") { ToolTipText = "Every player runs at this speed (the music keeps its pitch). Only the host can change it."};
         var items = new List<(int, ToolStripMenuItem)>();
         foreach (int pct in new[] { 50 }.Concat(NetplaySession.SpeedPresets).Concat(new[] { 250, 300 }))
         {
@@ -59,6 +57,7 @@ public sealed partial class MainForm
             {
                 it.Checked = np != null && np.SpeedPercent == p;
                 it.Enabled = np is { Role: NetplayRole.Host } && !(np.AnyHardcore && p < 100);
+                it.Text = p + "%" + (it.Enabled ? "" : np is null ? " - not in netplay" : np.Role != NetplayRole.Host ? " - only the host can change it" : " - off in hardcore mode");
             }
         };
         return menu;

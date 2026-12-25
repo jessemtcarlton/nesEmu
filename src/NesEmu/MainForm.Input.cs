@@ -186,7 +186,7 @@ public sealed partial class MainForm
         _closeGameItem.ShortcutKeyDisplayString = T(Hotkey.CloseGame);
         for (int i = 0; i < 10; i++) _slotItems[i].ShortcutKeyDisplayString = T(Hotkey.Slot0 + i);
         string ff = T(Hotkey.FastForward), rw = T(Hotkey.Rewind), mic = T(Hotkey.Microphone);
-        _ffHoldItem.Text = ff.Length > 0 ? "Hold " + ff + " = fast forward" : "Fast forward (hold): not bound";
+        _ffHoldItem.Text = ff.Length > 0 ? "Hold " + ff + " = fast-forward" : "Fast-forward (hold): no hotkey";
         _rewindItem.Text = "Re&wind" + (rw.Length > 0 ? " (hold " + rw + ")" : " (hotkey not bound)");
         _micItem.Text = mic.Length > 0 ? "Microphone: hold " + mic + " (Famicom player 2 mic)" : "Microphone: not bound (Input > Controllers > Hotkeys)";
         _turboMenu.Text = "Turbo rate (player 1: turbo A = " + m.ButtonText(0, NesButton.TurboA) + "; turbo B = " + m.ButtonText(0, NesButton.TurboB) + ")";

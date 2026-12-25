@@ -122,9 +122,10 @@ hidden, you choose which of the two drives a player.
 - A drawing of the controller: click a button on it, or a binding in the table, then press the key or controller button.
   "Esc cancels, Delete clears." Each row has keyboard and controller columns.
 - Keyboard columns edit the player's keyboard profile, shared by every player that uses it.
+- **Keyboard** tab: click a key, then press the PC key for it. Esc cancels; every PC key binds, Delete and the Menu key included. Right-click a key for **Clear** (no PC key) or **Default**. With no key waiting, the Menu key or Shift+F10 does the same for the key under the pointer.
 - Controller names follow the pad: PlayStation pads show Cross, Circle, Square, Triangle, L1, R1, Options, Create /
   Share, PS, the touchpad click and (DualSense) the mute button.
-- **Reset keyboard to defaults**, **Reset controller to defaults**, **Stick deadzone** (percent).
+- **Reset keyboard 1** (**Reset keyboard: none** with no profile), **Reset controller to defaults**, **Stick deadzone** (percent).
 
 ### Hotkeys
 
@@ -182,7 +183,7 @@ PlayStation or Nintendo), setup uses that family's button names; with a mix, gen
 | Famicom microphone | Famicom | hold M (player 2's mic) | the MIC touch button (☰ > Input > Microphone button) |
 | Light Phaser | Master System | Emulation > Master System / Game Gear > Light Phaser on port 1 (mouse): aim with the mouse, left click fires, right click fires off-screen | not offered |
 
-With **Auto-select devices from ROM** on (the default), NES games that need a Zapper, paddle, Power Pad or Four Score
+With **Choose devices by the game** on (the default), NES games that need a Zapper, paddle, Power Pad or Four Score
 get it when they load. While a Power Pad is plugged in, the digit keys and Q-R / A-F go to the mat, not to hotkeys.
 
 ## Computer keyboards

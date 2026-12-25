@@ -55,6 +55,7 @@ public partial class MainActivity
         var load = PanelButton("Load", () => DoState(_stateSlot, save: false), () => CanUse() && _host.StateTime(_stateSlot) != null && !_host.Hardcore); // RetroAchievements hardcore: no state loads
         _panelRefresh.Add(() => { save.Text = "Save to slot " + _stateSlot; load.Text = "Load slot " + _stateSlot; });
         Row(save, load);
+        Caption(() => _host.Hardcore ? "Loading a state is off in hardcore mode." : "");
     }
 
     /// <summary>A slot tile: a cut card, outlined in cyan when it is the selected slot.</summary>

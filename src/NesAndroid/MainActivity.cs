@@ -948,7 +948,7 @@ public partial class MainActivity : Activity
             case HotkeyAction.Pause: if (_host.IsLoaded) TogglePause(); break;
             case HotkeyAction.FastForwardToggle:
                 _input.FastForwardLatched = !_input.FastForwardLatched;
-                Toast.MakeText(this, _input.FastForwardLatched ? "Fast forward on" : "Fast forward off", ToastLength.Short)!.Show();
+                Toast.MakeText(this, _input.FastForwardLatched ? "Fast-forward on" : "Fast-forward off", ToastLength.Short)!.Show();
                 break;
             case HotkeyAction.SaveState: if (_host.IsLoaded && !_host.NetplayActive) DoState(_stateSlot, save: true); break;
             case HotkeyAction.LoadState: if (_host.IsLoaded && !_host.NetplayActive) DoState(_stateSlot, save: false); break;

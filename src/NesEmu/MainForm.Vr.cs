@@ -22,9 +22,7 @@ public sealed partial class MainForm
         Host.SetGlassesView(ParseGlassesView(_settings.GlassesView));
         var menu = new ToolStripMenuItem("3-D &glasses")
         {
-            ToolTipText = "For games made for the Famicom 3D System or the Master System 3-D glasses (they show the left and right\n"
-                + "eye's pictures on alternate frames). Off shows them as they come; the other views show both eyes at once.\n"
-                + "Used only while a game drives the glasses (3D mode chosen in the game).",
+            ToolTipText = "Famicom 3D System and Master System 3-D games: how both eyes' pictures are shown.",
         };
         var items = new List<(string Key, ToolStripMenuItem Item)>();
         void Add(string key, string name)
@@ -61,9 +59,7 @@ public sealed partial class MainForm
         view.DropDownItems.Add(new ToolStripSeparator());
         _vrItem = new ToolStripMenuItem("&VR headset", null, (_, _) => ToggleVr())
         {
-            ToolTipText = "Shows the game on a big screen in a VR headset (OpenXR: SteamVR, Windows Mixed Reality, Oculus…).\n"
-                + "3-D games (Virtual Boy, 3-D glasses) show in true 3-D. Play with the gamepad or keyboard; a controller's\n"
-                + "menu button pauses.",
+            ToolTipText = "Play on a big screen in a VR headset (SteamVR, Windows Mixed Reality, Oculus).",
         };
         view.DropDownItems.Add(_vrItem);
         view.DropDownItems.Add(new ToolStripMenuItem("VR &settings…", null, (_, _) => ShowVrSettings()));
@@ -122,6 +118,8 @@ public sealed partial class MainForm
             StartPosition = FormStartPosition.CenterParent, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ShowInTaskbar = false,
         };
         var t = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Padding = new Padding(10), Dock = DockStyle.Fill };
+        var tips = new ToolTip { InitialDelay = 400, AutoPopDelay = 15000 }; // one for the dialog, disposed with it
+        f.Disposed += (_, _) => tips.Dispose();
         NumericUpDown Num(string label, double value, double min, double max, string tip)
         {
             var n = new NumericUpDown
@@ -130,7 +128,7 @@ public sealed partial class MainForm
                 Value = (decimal)Math.Clamp(value, min, max),
             };
             var l = new Label { Text = label, AutoSize = true, Anchor = AnchorStyles.Left };
-            new ToolTip().SetToolTip(l, tip);
+            tips.SetToolTip(l, tip);
             t.Controls.Add(l);
             t.Controls.Add(n);
             return n;

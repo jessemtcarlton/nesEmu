@@ -7,9 +7,7 @@ public sealed partial class MainForm
     {
         var menu = new ToolStripMenuItem("Run-&ahead")
         {
-            ToolTipText = "Cuts input lag: each displayed frame is emulated N frames ahead and rolled back (N+1 emulated frames per displayed frame).\n"
-                + "1 suits almost every game; 2+ can show glitches in games that react to input within a frame. Off in netplay, fast-forward and while debugging."
-        };
+            ToolTipText = "Cut input lag by N frames. Off in netplay, above 100% speed and in the debugger."};
         var items = new List<(int, ToolStripMenuItem)>();
         void Check() { foreach (var (n, it) in items) it.Checked = n == Host.RunAhead; }
         foreach (int frames in new[] { 0, 1, 2, 3, 4 })

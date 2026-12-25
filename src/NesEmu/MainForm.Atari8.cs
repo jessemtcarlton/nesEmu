@@ -23,16 +23,15 @@ public sealed partial class MainForm
             parent.DropDownItems.Add(it);
         }
 
-        var model = Sub("&Model", "The computer: the 800 (48 KB), the 800XL (64 KB) or the 130XE (128 KB, banked).\nChanging it power-cycles a running game.");
+        var model = Sub("&Model", "400 / 800 (48 KB), 800XL (64 KB) or 130XE (128 KB). Changing it restarts the game.");
         foreach (var (key, text) in new[] { ("800", "&400 / 800"), ("xl", "&800XL"), ("xe", "&130XE") })
             Choice(model, text, () => _settings.A8Model == key, () => _settings.A8Model = key);
 
-        var video = Sub("&Video standard", "Auto = PAL (50 Hz) for European releases, NTSC (60 Hz) for the others.\nChanging it power-cycles a running game.");
+        var video = Sub("&Video standard", "Auto: PAL (50 Hz) in Europe, else NTSC (60 Hz). Changing it restarts the game.");
         foreach (var (key, text) in new[] { ("auto", "&Auto (by the file name)"), ("ntsc", "&NTSC (60 Hz)"), ("pal", "&PAL (50 Hz)") })
             Choice(video, text, () => _settings.A8Video == key, () => _settings.A8Video = key);
 
-        var fw = Sub("&Operating system", "BeamRacer's own OS (boots disks, tapes, programs and cartridges; no BASIC) or Atari's original OS and BASIC\n"
-            + "from your own files. Programs that call undocumented OS routines need the original. Changing it power-cycles a running game.");
+        var fw = Sub("&Operating system", "BeamRacer's own OS (no BASIC), or Atari's original OS and BASIC from your files.");
         foreach (var (key, text) in new[] { ("auto", "&Automatic (your originals if set, else the library's, else built-in)"), ("builtin", "&Built-in (BeamRacer's own)"),
             ("library", "From the &library (the ROMs the library scan found)") })
             Choice(fw, text, () => _settings.A8Firmware == key, () => _settings.A8Firmware = key);

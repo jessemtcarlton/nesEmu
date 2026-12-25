@@ -11,7 +11,14 @@ public static class BatteryMenu
         var import = new ToolStripMenuItem("&Import…", null, (_, _) => Import(owner, host, status));
         var open = new ToolStripMenuItem("&Open saves folder", null, (_, _) => OpenFolder(status));
         root.DropDownItems.AddRange(new ToolStripItem[] { export, import, new ToolStripSeparator(), open });
-        root.DropDownOpening += (_, _) => export.Enabled = import.Enabled = host.HasBattery;
+        root.DropDownOpening += (_, _) =>
+        {
+            bool battery = host.HasBattery;
+            export.Enabled = import.Enabled = battery;
+            string why = battery ? "" : " - this game has no battery save";
+            export.Text = "&Export…" + why;
+            import.Text = "&Import…" + why;
+        };
         return root;
     }
 

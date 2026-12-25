@@ -146,7 +146,7 @@ running. More in [Troubleshooting](troubleshooting.md).
 
 ## After a game opens
 
-- Devices are chosen for the game when **Auto-select devices from ROM** is on (NES: Zapper, Arkanoid paddle, Four Score
+- Devices are chosen for the game when **Choose devices by the game** is on (NES: Zapper, Arkanoid paddle, Four Score
   and so on, from the header and a database of known games). The status bar says "Input devices: ...".
 - The window resizes for the system's picture (desktop).
 - Menus that do not apply hide (desktop) or are left out of the menu panel (Android).

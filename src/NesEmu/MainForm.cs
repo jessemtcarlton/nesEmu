@@ -20,8 +20,8 @@ public sealed partial class MainForm : Form
     readonly Dictionary<int, ToolStripMenuItem>[] _portItems = { new(), new() };
     readonly Dictionary<int, ToolStripMenuItem> _expItems = new(), _turboItems = new();
     readonly ToolStripMenuItem _fourScore = new("Four Score (4 players, NES)") { CheckOnClick = true };
-    readonly ToolStripMenuItem _autoDevices = new("Auto-select devices from ROM") { CheckOnClick = true };
-    readonly ToolStripMenuItem _ffToggle = new("Toggle fast forward");
+    readonly ToolStripMenuItem _autoDevices = new("Choose devices by the game") { CheckOnClick = true };
+    readonly ToolStripMenuItem _ffToggle = new("Toggle fast-forward");
     // items whose shortcut text follows the hotkey bindings (RefreshInputTexts)
     readonly ToolStripMenuItem _saveItem = new("&Save state"), _loadItem = new("&Load state"), _resetItem = new("&Reset"), _powerItem = new("Power &cycle"),
         _slowItem = new("Toggle slow motion"), _ffHoldItem = new("") { Enabled = false }, _rewindItem = new("") { CheckOnClick = true },
@@ -78,8 +78,18 @@ public sealed partial class MainForm : Form
         InitAchievements();
         Controls.Add(_menu);
         InitStatusBar();
-        MenuHints.Attach(_menu, () => _statusBar.Visible, () => _statusLabel.Text ?? "", t => _statusLabel.Text = t); // descriptions in the status line, not over the menu
+        MenuHints.Attach(_menu, new MenuHints.StatusLine
+        {
+            Shown = () => _statusBar.Visible,
+            Get = () => _statusLabel.Text ?? "",
+            Set = t => _statusLabel.Text = t,
+            Font = () => _statusLabel.Font,
+            // the label takes the bar's width once the fields beside it are hidden, less its padding and a margin
+            Room = () => _statusBar.ClientSize.Width - _statusLabel.Padding.Horizontal - 16,
+            OtherFields = SetOtherStatusFields,
+        }); // descriptions in the status line, not over the menu
         MainMenuStrip = _menu;
+        foreach (ToolStripMenuItem top in _menu.Items) top.DropDownOpening += (_, _) => RefreshHardcoreMarks(); // a menu opens with the right labels
         _menu.Dock = DockStyle.Top;
         _display.BringToFront();
         Theme.Apply(this);
@@ -162,6 +172,7 @@ public sealed partial class MainForm : Form
         _loadItem.Click += (_, _) => DoLoadState();
         file.DropDownItems.Add(_saveItem);
         file.DropDownItems.Add(_loadItem);
+        MarkHardcoreOff(_loadItem);
         file.DropDownItems.Add(_autoMenu);
         var slotMenu = new ToolStripMenuItem("S&tate Slot");
         for (int i = 0; i < 10; i++)
@@ -192,8 +203,10 @@ public sealed partial class MainForm : Form
         emu.DropDownItems.Add(_powerItem);
         _frameAdvance.Click += (_, _) => FrameAdvancePressed(true);
         emu.DropDownItems.Add(_frameAdvance);
+        MarkHardcoreOff(_frameAdvance);
         _frameRewindItem = new ToolStripMenuItem("Frame re&wind (step back one frame)", null, (_, _) => FrameRewindPressed(true));
         emu.DropDownItems.Add(_frameRewindItem);
+        MarkHardcoreOff(_frameRewindItem);
         emu.DropDownItems.Add(new ToolStripSeparator());
         var speed = new ToolStripMenuItem("&Speed");
         foreach (var (pct, name) in new[] { (25, "25% (slow motion)"), (50, "50% (slow motion)"), (75, "75% (slow motion)"), (100, "100%"), (200, "200%"), (0, "Unlimited") })
@@ -202,6 +215,7 @@ public sealed partial class MainForm : Form
             int p = pct;
             it.Click += (_, _) => SetSpeed(p);
             _speedItems[pct] = it;
+            if (pct is 25 or 50 or 75) MarkHardcoreOff(it); // below 100%: hardcore mode refuses it (SetSpeed)
             speed.DropDownItems.Add(it);
         }
         speed.DropDownItems.Add(new ToolStripSeparator());
@@ -233,6 +247,7 @@ public sealed partial class MainForm : Form
         speed.DropDownItems.Add(pitch);
         speed.DropDownItems.Add(BuildPal60Item(speed)); // MainForm.Pal60.cs
         _slowItem.Click += (_, _) => ToggleSlowMo();
+        MarkHardcoreOff(_slowItem);
         speed.DropDownItems.Add(_slowItem);
         speed.DropDownItems.Add(new ToolStripSeparator());
         speed.DropDownItems.Add(NesOnly(BuildReduceSlowdownMenu()));
@@ -243,6 +258,7 @@ public sealed partial class MainForm : Form
         _rewindItem.Checked = _settings.RewindEnabled;
         Host.RewindEnabled = _settings.RewindEnabled;
         _rewindItem.Click += (_, _) => { Host.RewindEnabled = _settings.RewindEnabled = _rewindItem.Checked; };
+        MarkHardcoreOff(_rewindItem);
         emu.DropDownItems.Add(_rewindItem);
         emu.DropDownItems.Add(BuildSoundMenu());
         var vsDip = PaletteUi.BuildVsItem(this, () => Host.Nes.Vs);
@@ -266,7 +282,7 @@ public sealed partial class MainForm : Form
         emu.DropDownItems.Add(ForSystems(BuildTownsMenu(), NesCore.Systems.ConsoleSystem.FmTowns)); // MainForm.FmTowns.cs
         emu.DropDownItems.Add(ForSystems(BuildAtari8Menu(), NesCore.Systems.SystemScope.Atari8)); // MainForm.Atari8.cs
         emu.DropDownItems.Add(ForSystemsWhere(BuildPlatformsMenu(), r => r == null ? NesCore.Systems.Platforms.Plugins.Count > 0 : NesCore.Systems.Platforms.IsPlugin(r.Value))); // plugin platforms (MainForm.Plugins.cs)
-        emu.DropDownOpening += (_, _) => { vsDip.Enabled = Host.Nes.Vs != null; UpdatePauseText(); };
+        emu.DropDownOpening += (_, _) => { vsDip.Enabled = Host.Nes.Vs != null; vsDip.Text = "Vs. System &DIP switches…" + (vsDip.Enabled ? "" : " - Vs. System games only"); UpdatePauseText(); };
 
         var view = new ToolStripMenuItem("&View");
         var scale = new ToolStripMenuItem("&Scale");
@@ -287,7 +303,7 @@ public sealed partial class MainForm : Form
         view.DropDownItems.Add(BuildOsdMenu());
         BuildDisplayMenu(view);
         view.DropDownItems.Add(NesOnly(PaletteUi.BuildMenu(this, _settings)));
-        var noLimit = new ToolStripMenuItem("Remove &sprite limit (reduce flicker)") { CheckOnClick = true, Checked = _settings.RemoveSpriteLimit };
+        var noLimit = new ToolStripMenuItem("Remove sprite &limit (less flicker)") { CheckOnClick = true, Checked = _settings.RemoveSpriteLimit };
         Host.RemoveSpriteLimit = _settings.RemoveSpriteLimit;
         noLimit.Click += (_, _) => { Host.RemoveSpriteLimit = _settings.RemoveSpriteLimit = noLimit.Checked; };
         view.DropDownItems.Add(NesOnly(noLimit));
@@ -301,22 +317,37 @@ public sealed partial class MainForm : Form
         var tools = new ToolStripMenuItem("&Tools");
         tools.DropDownItems.Add(BuildAchievementsMenu());
         tools.DropDownItems.Add(new ToolStripSeparator());
-        tools.DropDownItems.Add(NesOnly(new ToolStripMenuItem("&Cheats…", null, (_, _) => { if (HardcoreBlocked("Cheats")) return; using var f = new CheatsForm(Host); f.ShowDialog(this); })));
-        tools.DropDownItems.Add(new ToolStripMenuItem("&RAM Search…", null, (_, _) => { if (!HardcoreBlocked("RAM search")) ShowRamSearch(); }) { ShortcutKeys = Keys.Control | Keys.F });
-        tools.DropDownItems.Add(NesOnly(new ToolStripMenuItem("&Lua Script Window…", null, (_, _) => { if (!HardcoreBlocked("Lua scripting")) ShowLua(); }) { ShortcutKeys = Keys.Control | Keys.L }));
+        var cheats = new ToolStripMenuItem("&Cheats…", null, (_, _) => { if (HardcoreBlocked("Cheats")) return; using var f = new CheatsForm(Host); f.ShowDialog(this); });
+        cheats.ToolTipText = "Game Genie and RAM codes for this game.";
+        var ram = new ToolStripMenuItem("&RAM Search…", null, (_, _) => { if (!HardcoreBlocked("RAM search")) ShowRamSearch(); }) { ShortcutKeys = Keys.Control | Keys.F };
+        ram.ToolTipText = "Find the memory address of a value (lives, time).";
+        var lua = new ToolStripMenuItem("&Lua Script Window…", null, (_, _) => { if (!HardcoreBlocked("Lua scripting")) ShowLua(); }) { ShortcutKeys = Keys.Control | Keys.L };
+        lua.ToolTipText = "Write and run Lua scripts.";
         _tasItem = new ToolStripMenuItem("&TAS Editor…", null, (_, _) => { if (!HardcoreBlocked("The TAS editor")) ShowTasEditor(); });
+        _tasItem.ToolTipText = "Edit a movie frame by frame.";
+        MarkHardcoreOff(cheats, ram, lua, _tasItem);
+        tools.DropDownItems.Add(NesOnly(cheats));
+        tools.DropDownItems.Add(ram);
+        tools.DropDownItems.Add(NesOnly(lua));
         tools.DropDownItems.Add(NesOnly(_tasItem));
 
         var dbg = new ToolStripMenuItem("&Debug");
-        dbg.DropDownItems.Add(NesOnly(new ToolStripMenuItem("&Debugger…", null, (_, _) => { if (!HardcoreBlocked("The debugger")) ShowDebugger(); }) { ShortcutKeys = Keys.Control | Keys.D }));
-        dbg.DropDownItems.Add(NesOnly(new ToolStripMenuItem("&Code/Data Logger…", null, (_, _) => { if (!HardcoreBlocked("The code/data logger")) ShowCdl(); })));
+        var debugger = new ToolStripMenuItem("&Debugger…", null, (_, _) => { if (!HardcoreBlocked("The debugger")) ShowDebugger(); }) { ShortcutKeys = Keys.Control | Keys.D };
+        debugger.ToolTipText = "Step through the game's code; breakpoints and watches.";
+        var cdl = new ToolStripMenuItem("&Code/Data Logger…", null, (_, _) => { if (!HardcoreBlocked("The code/data logger")) ShowCdl(); });
+        cdl.ToolTipText = "Log which ROM bytes run as code and which are read as data.";
+        var memory = new ToolStripMenuItem("&Memory Viewer", null, (_, _) => { if (!HardcoreBlocked("The memory viewer")) ShowMemory(); });
+        memory.ToolTipText = "View and edit the console's memory.";
+        MarkHardcoreOff(debugger, cdl, memory);
+        dbg.DropDownItems.Add(NesOnly(debugger));
+        dbg.DropDownItems.Add(NesOnly(cdl));
         dbg.DropDownItems.Add(NesOnly(new ToolStripSeparator())); // NES-only items above: no leading separator elsewhere
         // the viewers that work on any system: each shows when the running core implements the interfaces it reads (NesCore.Inspect)
-        dbg.DropDownItems.Add(ForSystemsWhere(new ToolStripMenuItem("&Memory Viewer", null, (_, _) => { if (!HardcoreBlocked("The memory viewer")) ShowMemory(); }), r => r == null || Host.Core != null));
-        dbg.DropDownItems.Add(ForSystemsWhere(new ToolStripMenuItem("&Pattern Tables && Sprites", null, (_, _) => ShowPatterns()), r => r == null || Host.Core is NesCore.Inspect.ISpriteInspector and NesCore.Inspect.ITileInspector and NesCore.Inspect.IPaletteInspector));
-        dbg.DropDownItems.Add(ForSystemsWhere(new ToolStripMenuItem("&Nametable (Background) Viewer", null, (_, _) => ShowNametables()), r => r == null || Host.Core is NesCore.Inspect.ILayerInspector));
-        dbg.DropDownItems.Add(NesOnly(new ToolStripMenuItem("CPU / PPU &Status", null, (_, _) => ShowStatus())));
-        dbg.DropDownItems.Add(ForSystemsWhere(new ToolStripMenuItem("&Audio Viewer", null, (_, _) => ShowAudio()), r => r == null || Host.Core is NesCore.Inspect.ISoundInspector));
+        dbg.DropDownItems.Add(ForSystemsWhere(memory, r => r == null || Host.Core != null));
+        dbg.DropDownItems.Add(ForSystemsWhere(new ToolStripMenuItem("&Pattern Tables && Sprites", null, (_, _) => ShowPatterns()) { ToolTipText = "Tiles, palettes and sprites." }, r => r == null || Host.Core is NesCore.Inspect.ISpriteInspector and NesCore.Inspect.ITileInspector and NesCore.Inspect.IPaletteInspector));
+        dbg.DropDownItems.Add(ForSystemsWhere(new ToolStripMenuItem("&Nametable (Background) Viewer", null, (_, _) => ShowNametables()) { ToolTipText = "The background maps and the scroll position." }, r => r == null || Host.Core is NesCore.Inspect.ILayerInspector));
+        dbg.DropDownItems.Add(NesOnly(new ToolStripMenuItem("CPU / PPU &Status", null, (_, _) => ShowStatus()) { ToolTipText = "CPU registers and PPU state, updated live." }));
+        dbg.DropDownItems.Add(ForSystemsWhere(new ToolStripMenuItem("&Audio Viewer", null, (_, _) => ShowAudio()) { ToolTipText = "Each sound channel's wave; mute or solo channels." }, r => r == null || Host.Core is NesCore.Inspect.ISoundInspector));
 
         var input = new ToolStripMenuItem("&Input");
         input.DropDownItems.Add(new ToolStripMenuItem("&Controllers, buttons && hotkeys…", null, (_, _) => ShowControllers()));
@@ -398,6 +429,9 @@ public sealed partial class MainForm : Form
     /// <summary>The status line's text (selftest).</summary>
     internal string StatusText => _statusLabel.Text ?? "";
 
+    /// <summary>Whether each field beside the status line is shown (selftest): keyboard, recording, info, patch, slot.</summary>
+    internal bool[] StatusFieldsVisible() => new[] { _kbLabel.Visible, _recLabel.Visible, _infoLabel.Visible, _patchLabel.Visible, _slotLabel.Visible };
+
     void InitStatusBar()
     {
         _statusBar.Items.AddRange(new ToolStripItem[] { _statusLabel, _kbLabel, _recLabel, _infoLabel, _patchLabel, _slotLabel }); // _kbLabel: MainForm.Keyboard.cs
@@ -408,6 +442,27 @@ public sealed partial class MainForm : Form
         _slotLabel.ForeColor = Theme.Dim;
         Controls.Add(_statusBar);
         UpdateSlotUi();
+    }
+
+    // the fields that share the status line: a menu description that fits takes the line and hides them (MenuHints)
+    bool[]? _otherFieldsShown;
+
+    /// <summary>A menu description holds the status line: the other fields are hidden until it goes.</summary>
+    bool HintHoldsStatusLine => _otherFieldsShown != null;
+
+    void SetOtherStatusFields(bool shown)
+    {
+        ToolStripItem[] fields = { _kbLabel, _recLabel, _infoLabel, _patchLabel, _slotLabel };
+        if (!shown)
+        {
+            _otherFieldsShown = fields.Select(f => f.Visible).ToArray();
+            foreach (var f in fields) f.Visible = false;
+        }
+        else if (_otherFieldsShown is { } saved)
+        {
+            for (int i = 0; i < fields.Length; i++) fields[i].Visible = saved[i];
+            _otherFieldsShown = null;
+        }
     }
 
     void UpdateSlotUi()
@@ -459,15 +514,17 @@ public sealed partial class MainForm : Form
     /// <summary>Backslash: toggles between normal speed and the last chosen slow-motion speed (50% by default).</summary>
     void ToggleSlowMo()
     {
-        if (Host.SpeedPercent is > 0 and < 100) SetSpeed(100); else SetSpeed(_slowMoPct);
-        _statusLabel.Text = Host.SpeedPercent == 100 ? "Normal speed" : "Speed " + Host.SpeedPercent + "%";
+        if (Host.SpeedPercent is > 0 and < 100) { SetSpeed(100); _statusLabel.Text = "Normal speed"; return; }
+        if (HardcoreBlocked("Slow motion")) return; // says so in the status line; the refusal stays there
+        SetSpeed(_slowMoPct);
+        _statusLabel.Text = "Speed " + Host.SpeedPercent + "%";
     }
 
     void ToggleFastForward()
     {
         Host.FastForwardLocked = !Host.FastForwardLocked;
         UpdateSpeedChecks();
-        _statusLabel.Text = Host.FastForwardLocked ? "Fast forward on" : "Fast forward off";
+        _statusLabel.Text = Host.FastForwardLocked ? "Fast-forward on" : "Fast-forward off";
     }
 
     InputConfig _manualConfig;
@@ -527,6 +584,7 @@ public sealed partial class MainForm : Form
         if (HandleDisplayKey(keyData)) return true;
         if (msg.Msg is 0x100 or 0x104 && HandleHotkeyKey(keyData)) return true; // WM_KEYDOWN / WM_SYSKEYDOWN
         if (msg.Msg is 0x100 or 0x104 && HandlePlatformShortcut(keyData)) return true; // a plugin platform's command (MainForm.Plugins.cs)
+        if (msg.Msg is 0x100 or 0x104 && HardcoreShortcutRefused(keyData)) return true; // the menu item is off: say why, as its menu does
         return base.ProcessCmdKey(ref msg, keyData);
     }
 
