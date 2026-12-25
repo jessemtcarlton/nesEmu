@@ -180,7 +180,7 @@ static partial class FrontendTest
         string musicList = "";
         try { NesCore.Systems.RomFiles.RefuseMusicPlaylist(musicBytes, "list.m3u"); }
         catch (InvalidDataException e) { musicList = e.Message; }
-        Check("Android refuses a music playlist: the desktop app only", musicList.StartsWith("Playlists open in the desktop app only", StringComparison.Ordinal) && musicList.Contains("list.m3u", StringComparison.Ordinal), musicList);
+        Check("Android refuses a music playlist on a load without its folder, and says to open it from its library folder", musicList.Contains("list.m3u", StringComparison.Ordinal) && musicList.Contains("Open it from that library folder", StringComparison.Ordinal), musicList);
         bool diskList = false;
         byte[] diskBytes = System.Text.Encoding.UTF8.GetBytes("disk1.d64\ndisk2.d64\n");
         try { NesCore.Systems.RomFiles.RefuseMusicPlaylist(diskBytes, "set.m3u"); }
