@@ -193,3 +193,28 @@ sources in `docs/cleanroom/FMTOWNS.md`).
 - **Confidence**: likely (one game shown to depend on it, the ROM chip agrees; whether every cartridge of the series repeats,
   and the 32 Mbit Famicom Disk System titles' period, are not checked).
 - **Status**: drafted (2026-12-22).
+
+---
+
+## SA-1: details the documents leave open
+
+Settled by what games need (details in `docs/cleanroom/SNESCHIPS.md`, SA-1 section).
+
+- **BW-RAM write protection (SBWE / CBWE)**: the SNES Development Manual, book II, 4.1.22-4.1.23, says SWEN (2226h bit 7)
+  "cancels BW-RAM write protection from Super NES CPU" and CWEN (2227h bit 7) "from SA-1 CPU"; fullsnes asks whether the
+  protection can be disabled "via ports 2226h/2227h?". Kirby's Dream Land 3 (USA) sets SBWE = 80h, CBWE = 00h and BWPA = 02h
+  (the first 1 KiB protected) and then has the SA-1 write BW-RAM 0014h, the flag the console's loop at C1:0914 waits for. If
+  each bit opens the area only to its own CPU, the write is lost and the game stays on a white screen; if either bit opens it
+  to both CPUs, the intro runs. Evidence: `NesTest snesrun "Kirby's Dream Land 3 (USA).zip" --frames 1200 --watch-bw 14`
+  (the byte changes only with the second reading) and `--png` at frame 1200 (the intro's panels). Proposed addition to
+  4.1.22-4.1.23: "The protected area is writable by both CPUs while either SWEN or CWEN is 1." In BeamRacer:
+  `src/SnesCore/SnesSa1.cs` (`BwOpen`). Confidence: likely (one game, no contradiction). Status: drafted (2026-12-25).
+- **Bit reader start address (VDA)**: fullsnes, "SA-1 Variable-Length Bit Processing", gives VDA as a 24-bit address that
+  "probably originated at 000000h" (a plain ROM offset). Jumpin' Derby (Japan, 2 MiB ROM, DXB left at 2) writes VDA = D73F7Ch
+  and D73A3Ch, HiROM bank addresses. Taken as plain offsets they read ROM 173F7Ch (repeated past 2 MiB) and the menus are drawn
+  on white with the lower half of the screen empty; read through the Super MMC (bank D7 through DXB: 273F7Ch, repeated to
+  073F7Ch) the menus and the horse pictures draw. Evidence: `NesTest sneschips trace "Jumpin' Derby (Japan).zip" 0 --sa1
+  --count 3000 --span 900` (the port log) and `NesTest sneschips sweep <dir> <out> --chip Sa1 --pngs 900`. Proposed
+  correction: "VDA is a CPU address in the ROM areas (00-3F, 80-BF:8000-FFFF, C0-FF), mapped by the Super MMC registers like
+  the DMA source address." In BeamRacer: `src/SnesCore/SnesSa1.Io.cs` (`BitReaderStart`). Confidence: likely (one game).
+  Status: drafted (2026-12-25).

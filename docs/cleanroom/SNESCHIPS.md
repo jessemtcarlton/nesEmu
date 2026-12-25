@@ -142,11 +142,12 @@ step (every command's parameter and result counts as described). F1 ROC II: the 
 run with scripted input; the road turns and scales with the car (commands 07 and 08). Races against computer cars were not
 tried; they need the undocumented command 05.
 
-## SA-1 (in progress: `src/SnesCore/SnesSa1Math.cs`, `src/SnesCore/SnesSa1BitReader.cs`)
+## SA-1 (`src/SnesCore/SnesSa1.cs`, `SnesSa1.Io.cs`, `SnesSa1.Dma.cs`, `SnesSa1Math.cs`, `SnesSa1BitReader.cs`)
 
 The SA-1 is a second 65C816 at 10.74 MHz with its own memory controller, 2 KB of I-RAM, BW-RAM with bitmap views, DMA,
-an arithmetic unit and a variable-length bit reader. The chip is built in steps. This section records the first step: the
-arithmetic unit and the bit reader as units, not wired into the cartridge, so SA-1 games are still refused.
+an arithmetic unit and a variable-length bit reader. It was built in two sittings: first the arithmetic unit and the bit reader
+as units, then the chip on the cartridge (map, second CPU, ports, interrupts, timer, DMA, character conversion, saves). Games
+run; the timing is coarse (below) and is the next step.
 
 ### Documents used
 
@@ -157,10 +158,83 @@ arithmetic unit and the bit reader as units, not wired into the cartridge, so SA
   registers, with their reset values and notes.
 - The same chapter's notes that the timings and some arithmetic and bit-processing details are in pages of a Nintendo
   document that fullsnes cites but does not reproduce ("XXX pg 62..66 timings"). Those pages are not read yet.
-- Not read yet: the character conversion chapter (the register 2231h and the bit-plane conversion), the DMA details beyond the
-  register list, and the SA-1 timing chapter.
+- Second sitting (2026-12-25): the rest of the same fullsnes chapter (the character conversion, the DMA transfers, the timer and
+  the timing notes), and the **SNES Development Manual, book II, section 1 (the SA-1)**, the public scan on archive.org
+  (SNESDevManual, read as its OCR text): chapter 2 (the system and the memory speeds, page 1-2-3), chapter 3 (the memory maps
+  and the backup-data protection), chapter 4 (every register, with initial values), chapter 5 (control: reset, interrupts,
+  messages, vectors), chapter 6 (character conversion types 1 and 2, the step lists), chapter 8 (the variable-length bit
+  reader), chapter 9 (normal DMA, its priority and its transfer times, table 1-9-3) and the timing pages (1-5-5).
 
 No emulator source was read.
+
+### What the second sitting builds
+
+- **Detection** (`SnesCartridge.DetectChip`): map mode x3h with chipset 3xh. Checked: the synthetic cartridge (map 23h,
+  chipset 35h) loads as SA-1; Contra III (map 53h, chipset 00h) is not an SA-1 cartridge (a check builds the same header).
+  The first sweep took any map mode x3h for SA-1, which loaded Contra III on the chip; it still ran, since its program never
+  touched the ports.
+- **Map, both CPUs** (manual chapter 3, fullsnes memory maps): Super MMC banks (CXB-FXB: the LoROM 00-1F/20-3F/80-9F/A0-BF
+  areas and the HiROM C0-FF banks; bit 7 maps the register's 1 MiB block in the LoROM area, otherwise the area keeps block
+  0-3), BW-RAM in 40-4F and the 6000-7FFF windows (BMAPS / BMAP), the SA-1's bitmap view in 60-6F and in its window with
+  BMAP bit 7 (4-bit pixels two to a byte or 2-bit four to a byte, BBF bit 7, the left pixel in the low bits), I-RAM at
+  3000-37FF (and 0000-07FF for the SA-1), I-RAM write protection per 256-byte chunk (SIWP / CIWP), the console's NMI and IRQ
+  vectors replaced by SNV / SIV (SCNT bits 4 / 6), the SA-1's vectors CRV / CNV / CIV. Checked by sa1test with a synthetic
+  4 MiB cartridge whose blocks carry markers.
+- **BW-RAM write protection** (manual 4.1.22-4.1.24, fullsnes): BWPA protects 256 shl n bytes from the start of BW-RAM.
+  **Inferred:** the area is open to both CPUs while either SBWE or CBWE bit 7 is set. The manual says each bit "cancels BW-RAM
+  write protection from" its CPU, which reads as one bit per CPU; but Kirby's Dream Land 3 sets SBWE = 80h, CBWE = 00h,
+  BWPA = 02h and then has the SA-1 write BW-RAM 0014h (the flag the console waits for after the intro starts). With one bit per
+  CPU the write is lost and the game stays on a white screen; with either bit opening the area the intro runs. How checked:
+  `NesTest snesrun ... --watch-bw 14` showed the byte never changing, and the intro's pictures after the change. (unverified on
+  hardware)
+- **Second 65C816** (the existing `Cpu65816`, no copy, on the chip's own bus). Time: the SA-1 keeps a master-clock count; the
+  console runs it to its own time after each CPU instruction and before each console access to the ports, I-RAM or BW-RAM, so
+  the two CPUs are at most one SA-1 instruction apart (the stated granularity). Bus cycles: 2 master clocks for I-RAM, ports and
+  internal cycles, 4 for BW-RAM, ROM 2, or 4 while the console's CPU runs its program from ROM (manual 1-2-3). The console's CPU
+  is fixed at 2.68 MHz (manual 3.3.6.1: no high-speed mode), so MEMSEL is ignored. Checked: loops counted per frame in I-RAM
+  (16245 against 16244 computed), in ROM with the console on ROM (11168 / 11168) and in BW-RAM (11912 / 11912).
+- **Control and interrupts** (manual chapter 5): CCNT's reset bit (initial 20h) holds the SA-1 CPU, clearing it starts it at
+  CRV; wait and stop bits; messages both ways (SCNT / CCNT low nibbles, read in SFR / CFR); IRQs both ways and the SA-1's NMI;
+  flags set while masked, cleared by SIC / CIC; the SA-1's NMI an edge. Checked by sa1test programs that answer each other.
+- **H/V timer** (manual 4.1.14-4.1.15, fullsnes): HV mode with H 0-340 and V 0-261 / 311, linear mode with an 18-bit count;
+  the latch on reading H. Checked: HEN 2620 interrupts in 10 frames (262 lines), HEN+VEN 10, linear 1745 against 1745.
+- **Normal DMA** (manual chapter 9): ROM / BW-RAM / I-RAM to I-RAM / BW-RAM, started by the DDA write (2236h to I-RAM, 2237h
+  to BW-RAM), the completion flag after the transfer time (table 1-9-3: 2 master clocks a byte ROM to I-RAM, 4 the others);
+  with the priority bit the SA-1 CPU waits. Copied at once at the start (coarse).
+- **Character conversion** (manual chapter 6): type 1 (the console's DMA from bank 40-4F reads the packed bitmap at SDA as
+  bit-planed characters of 2, 4 or 8 bits, width 1-32 characters from CDMA; the chip flags CHDMA and the console ends with CDMA
+  bit 7) and type 2 (the SA-1 writes eight pixels a row to BRF 2240h-224Fh; every row goes to I-RAM at DDA, two buffers in
+  turn). Checked against a planar conversion computed by the test.
+- **Bit reader start**: **inferred:** VDA is a CPU address in a ROM area, taken through the Super MMC like the DMA source.
+  fullsnes guesses a plain ROM offset ("probably originated at 000000h"); Jumpin' Derby writes D73F7Ch and D73A3Ch, which are
+  HiROM bank addresses past the end of a plain offset. How checked: `sneschips trace --sa1` port log; a sa1test check reads
+  C1:0010 with CXB 1 as ROM 110010h. (unverified on hardware)
+- **Saves**: BW-RAM is the battery RAM when the chipset says battery (35h), written to the .srm file. Save states carry the
+  SA-1 CPU, I-RAM, ports, timer and DMA state through the state walker (the layout signature follows the fields); checked: a
+  second console loaded from a state runs on alike for 60 frames, and the raw state (rewind, run-ahead, netplay) replays alike.
+
+### Unverified in the second sitting (each marked in the code)
+
+- (unverified) Both sides answer every read port (2300h-230Eh): the documents name one reader for each.
+- (unverified) The timer with VEN alone matches V at H = 0.
+- (unverified) The SA-1's emulation-mode BRK takes CIV (the emulation IRQ vector is shared with BRK).
+- (unverified) The unused high bits of a bitmap-view read are 0.
+- (unverified) DTC = 0 moves nothing; SDA and DDA are not moved on by a DMA.
+- (unverified) CDMA's reserved bpp value 3 is taken as 2 bits.
+- (unverified) A DCNT write restarts a type 2 conversion from its first row and buffer.
+- (unverified) The bit reader's auto-increment moves on after the read of 230Dh (the high byte, the second of a 16-bit read).
+- (unverified) VC (230Eh) reads as open bus: its value is not known.
+- (unverified) DMA writes ignore the BW-RAM and I-RAM write protection.
+- (unverified) The timer counts 341 dots of 4 master clocks; the PPU's short line is not followed, so the timer can drift
+  against the picture by a few dots a frame.
+- Not modelled: the manual's finer wait rules (1-5-5), the console's DMA against the SA-1's priority, the holds when both CPUs
+  access BW-RAM or I-RAM in the same cycle, and the arithmetic unit's execution time (results are ready at once).
+
+### Documents disagree
+
+- The bit reader: the manual's chapter 8 example counts bits from the word boundary of the start address, the fullsnes
+  pseudo-code keeps a cumulative bit position from the start. The fullsnes model is kept; Jumpin' Derby, which uses the reader,
+  runs its menus with it.
 
 ### What the first step builds
 
@@ -212,5 +286,4 @@ No emulator source was read.
 ## Not replaced yet
 
 - **Super FX, S-DD1, SPC7110, OBC-1, S-RTC, Satellaview, Sufami Turbo**: separate processors or mappers, not firmware;
-  SA-1: in progress (see its section);
   refused as before.

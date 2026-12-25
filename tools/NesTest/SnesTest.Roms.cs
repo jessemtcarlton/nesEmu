@@ -197,6 +197,7 @@ static partial class SnesTest
         if (a.Length < 2) { Console.WriteLine("usage: snesrun <rom|zip> [--frames N] [--start]"); return 2; }
         int frames = 600;
         bool start = false;
+        int startUntil = int.MaxValue;
         string? png = null;
         int portLog = 0, trace = 0, sa1Trace = 0;
         uint stopAt = uint.MaxValue, countPc = uint.MaxValue;
@@ -206,6 +207,7 @@ static partial class SnesTest
         {
             if (a[i] == "--frames") frames = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
             else if (a[i] == "--start") start = true;
+            else if (a[i] == "--start-until") { start = true; startUntil = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); }
             else if (a[i] == "--png") png = a[++i];
             else if (a[i] == "--count-pc") countPc = Convert.ToUInt32(a[++i], 16);
             else if (a[i] == "--stop-at") stopAt = Convert.ToUInt32(a[++i], 16);
@@ -275,7 +277,7 @@ static partial class SnesTest
         var sw = Stopwatch.StartNew();
         for (int f = 1; f <= frames; f++)
         {
-            if (start) s.SetButtons(0, (ushort)(f % 120 is >= 100 and < 106 ? 0x0008 : f % 120 is >= 60 and < 66 ? 0x0100 : 0));
+            if (start) s.SetButtons(0, (ushort)(f > startUntil ? 0 : f % 120 is >= 100 and < 106 ? 0x0008 : f % 120 is >= 60 and < 66 ? 0x0100 : 0));
             s.RunFrame();
             if (f % 60 == 0) Console.WriteLine($"  frame {f}: hits {hits} {s.FrameWidth}x{s.FrameHeight} hash {FrameHash(s):X8} colours {DistinctColors(s, 256)} PC {s.Cpu.PBR:X2}:{s.Cpu.PC:X4} SPC {s.Apu.Smp.PC:X4}");
         }
