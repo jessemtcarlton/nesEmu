@@ -38,6 +38,16 @@ public sealed partial class GwCpu
 
     static bool TwoByteSm5a(int op) => op is 0x5E or 0x5F;
 
+    /// <summary>The word LB loads: I3, I2 into BL1, BL0 and, unless both are 0, BL3 set (words 0, 9, 10, 11). The SM500 table
+    /// gives only "BL &lt;- x (I3, I2)"; the SM-5A's 13-word files need the rest, read from the games (GWCORE.md): their display
+    /// loops start with LB and end at word 13 after exactly the 9 columns of the W registers, and in all four programs LBL never
+    /// addresses words 0, 9, 10 or 11 of files 0-3 while it does address every other word.</summary>
+    static int LbWord(int op)
+    {
+        int x = (op >> 2) & 3;
+        return x == 0 ? 0 : 8 | x;
+    }
+
     int StepSm5a()
     {
         int op = Fetch();
@@ -86,7 +96,7 @@ public sealed partial class GwCpu
                     Skip = s > 15 && op != 0x3A;
                     break;
                 }
-            case >= 0x40 and <= 0x4F: Bl = (op >> 2) & 3; Bm = op & 3; break;   // LB: BL <- I3, I2; BM <- I1, I0
+            case >= 0x40 and <= 0x4F: Bl = LbWord(op); Bm = op & 3; break;     // LB: BL <- word of I3, I2; BM <- I1, I0
             case 0x50: Skip = !KeyBa; InputRead = true; break;  // TA: skip if alpha = 1
             case 0x51: Skip = !KeyBeta; InputRead = true; break; // TB
             case 0x52: Skip = !Carry; break;                    // TC
@@ -194,8 +204,10 @@ public sealed partial class GwCpu
     }
 
     /// <summary>The segment decoder: the SM500 book's characters (0-9, A = minus, B = blank; C-F blank here) as 7 segments, of
-    /// which CN picks a half: CN = 0 gives b, a, f, g on lines 1-4, CN = 1 gives c, d, e and m'. The data book's figure shows
-    /// a digit wired over two commons and four lines but not legibly enough to read the order, so this split is this core's own.</summary>
+    /// which CN picks a half. The wiring is the SM500 book's Fig. 4 (a digit over output lines O1-O4 of one column): line 1 is
+    /// b on H1 and the point (m') on H2, line 2 a / f, line 3 g / e, line 4 c / d. CN = 1 gives the H1 half (b, a, g, c), CN = 0
+    /// the H2 half (m', f, e, d): the games' display routine complements CN, fills W' and copies it to W (H1), then
+    /// complements CN again and fills W' (H2), so W is always filled with CN = 1 (GWCORE.md).</summary>
     int Decoder()
     {
         // segments a..g as bits 0..6
@@ -206,8 +218,8 @@ public sealed partial class GwCpu
         };
         static int Bit(int v, int n) => (v >> n) & 1;
         return Cn
-            ? Bit(seg, 2) | (Bit(seg, 3) << 1) | (Bit(seg, 4) << 2) | ((MFlag ? 1 : 0) << 3)
-            : Bit(seg, 1) | (Bit(seg, 0) << 1) | (Bit(seg, 5) << 2) | (Bit(seg, 6) << 3);
+            ? Bit(seg, 1) | (Bit(seg, 0) << 1) | (Bit(seg, 6) << 2) | (Bit(seg, 2) << 3)
+            : (MFlag ? 1 : 0) | (Bit(seg, 5) << 1) | (Bit(seg, 4) << 2) | (Bit(seg, 3) << 3);
     }
 
     /// <summary>The SM-5A's 72 LCD segments now: W on common H1, W' on H2, lines O1-O4 x 9 columns (column 8 is the OS pin).
