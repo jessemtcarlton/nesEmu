@@ -11,7 +11,8 @@ using MdCore;
 /// `gbatest --part library --json &lt;file&gt;`) and by `docsite import` from older sweep outputs; read by `docsite`.
 /// Site statuses: ok, flagged (the automatic check saw something worth a look: a blank or frozen picture at the end, clipped
 /// audio; often a game waiting on a black screen), fails (did not load, crashed, hung, never showed a picture), unsupported
-/// (needs a mapper, chip or cartridge type that is not emulated; the app says so).
+/// (needs a mapper, chip or cartridge type that is not emulated; the app says so), utility (a computer's BASIC extension, freezer
+/// or other utility that took over and came up at its READY.: not a game, counted apart from ok).
 /// </summary>
 static class CompatJson
 {
@@ -23,7 +24,9 @@ static class CompatJson
     public static string Map(string check) => check.ToLowerInvariant() switch
     {
         "ok" or "boots" => "ok",
+        "utility" => "utility",
         "unsupported" => "unsupported",
+        "firmware" => "firmware",
         "blank-end" or "frozen" or "audio-nan" or "audio-clip" or "boots (blank at the end)" or "static" or "basic-ready" or "no-start" or "memo-pad" => "flagged",
         _ => "fails",
     };
@@ -50,6 +53,8 @@ static class CompatJson
         "PCE" => ("pce", "PC Engine / TurboGrafx-16"),
         "SGX" => ("sgx", "SuperGrafx"),
         "SCD" => ("segacd", "Sega CD / Mega-CD (built-in BIOS)"),
+        "C64" => ("c64", "Commodore 64 (cartridges)"),
+        "VIC20" => ("vic20", "Commodore VIC-20"),
         _ => (system.ToLowerInvariant(), system),
     };
 
@@ -109,7 +114,11 @@ static class CompatJson
                 allWritten = false;
                 continue;
             }
-            Write(file, id, name, setTool, "NesTest compat --json", null, games);
+            // the Commodore sweeps name the firmware they judged: the built-in, or the original ROMs when NES_CBM_ROMS is set
+            string source = sys.Key is "C64" or "VIC20"
+                ? "NesTest compat --json, " + (Environment.GetEnvironmentVariable("NES_CBM_ROMS") is { Length: > 0 } ? "the original ROMs" : "built-in firmware")
+                : "NesTest compat --json";
+            Write(file, id, name, setTool, source, null, games);
         }
         return allWritten;
     }

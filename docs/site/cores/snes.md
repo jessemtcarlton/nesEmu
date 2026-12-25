@@ -1,7 +1,8 @@
 # Super NES / Super Famicom core
 
 The Super NES core emulates the NTSC and PAL Super NES (Super Famicom) with standard cartridges in the LoROM, HiROM and
-ExHiROM layouts, and five cartridge enhancement chips: DSP-1, DSP-2, Cx4, ST010 (and the board RAM they come with). The
+ExHiROM layouts, and five cartridge enhancement chips: DSP-1, DSP-2, Cx4, ST010 and the Super FX (GSU-1 / GSU-2), with the
+board RAM they come with. The
 console class is `SnesCore.Snes` (`src/SnesCore/Snes.cs`, `Snes.Dma.cs`, and the `IConsoleCore` adapter in
 `Snes.Core.cs`); the project is `src/SnesCore`. Every part was written from public hardware documentation and test-ROM
 sources; the clean-room record is [SNESCORE.md](../../cleanroom/SNESCORE.md) for the console and
@@ -38,13 +39,16 @@ per-address memory speeds and FastROM give the exact instruction timing without 
 | H (clocks) | Event | Code |
 |---|---|---|
 | 24 | HDMA initialisation (line 0 only) | `HdmaInit` |
-| 536 | DRAM refresh: the CPU is held for 40 clocks | `RunEvents` case 1 |
+| 536 | DRAM refresh: the CPU is held for 40 clocks, and the H/V timer is checked across them | `RunEvents` case 1 |
 | 600 | The PPU draws the whole visible line from the register values at this moment | `SnesPpu.RenderLine` |
 | 1112 | HDMA transfers for the line (lines before vertical blank) | `HdmaLine` |
 | 1364 (1360 / 1368) | New line: V counter, vertical blank, frame end, sound catch-up | `NewLine` |
 
 **Interrupts.** `Tick` checks the H/V timer IRQ inside every advance (`CheckIrq`): the H position compared is
-`HTIME * 4 + 14` clocks, or 10 clocks in V-only mode. The IRQ is a level line on the CPU (`Cpu.IrqLine`) cleared by reading
+`HTIME * 4 + 14` clocks, or 10 clocks in V-only mode. The refresh's 40 clocks are checked too (`RunEvents` case 1): the refresh
+starts where the CPU access that crossed dot 536 ended (536 to about 547), so an HTIME of 83h-8Ch always falls in it and up
+to about 8Fh can, depending on that access. Before this was fixed (branch snes-superfx) such an IRQ was lost for the line;
+Ring ni Kakero (HTIME 8Eh) is the game in the Super NES baseline whose result changed with it. The IRQ is a level line on the CPU (`Cpu.IrqLine`) cleared by reading
 TIMEUP ($4211) or disabling the timer. NMI is raised at the start of vertical blank (line 225, or 240 with overscan) when
 enabled in NMITIMEN; enabling NMI while the vblank flag is still set raises it late, as on hardware. The CPU samples
 interrupt lines before each instruction (`Cpu65816.Step`).
@@ -201,7 +205,7 @@ load; exposed as `.srm` through `BatteryRam` / `GetBatteryRam` / `LoadBatteryRam
 | DSP-4 | Top Gear 3000 | Refused | Message names the DSP-4 (detected by title) |
 | ST011 | Hayazashi Nidan Morita Shougi | Refused | Detected by "MORITA" in the title |
 | ST018 | Hayazashi Nidan Morita Shougi 2 | Refused | Sub-type $02 |
-| Super FX (GSU) | Star Fox, Yoshi's Island, ... | Refused | |
+| Super FX (GSU-1, GSU-2) | Star Fox, Star Fox 2, Yoshi's Island, Stunt Race FX, Doom, Vortex, Dirt Trax FX, Dirt Racer, Winter Gold | Runs | Low-level: the GSU's instruction set runs the game's own program (`SnesSuperFx*.cs`); pixel caches, RON / RAN bus ownership with the dummy vector bytes, STOP's IRQ, battery RAM; caught up to the master clock after every CPU step (`Snes.SuperFx.cs`). Chipset 13h-15h / 1Ah; a ROM over 1 MB is a GSU-2 |
 | SA-1 | | Refused | Map mode $x3 or chipset $3x |
 | S-DD1 | | Refused | |
 | SPC7110 | | Refused | |
@@ -211,8 +215,8 @@ load; exposed as `.srm` through `BatteryRam` / `GetBatteryRam` / `LoadBatteryRam
 | Satellaview | | Refused | Other chipset $Ex |
 | Sufami Turbo | | Refused | Title "ADD-ON BASE CASSETE" (commit `afdf33e`) |
 
-A refused game throws `SnesUnsupportedChipException` from `Snes.Load` with a message such as `"<title>" needs the Super
-FX (GSU) coprocessor, which this Super NES core does not emulate yet` (`SnesCartridge.ChipName`); the apps show it instead
+A refused game throws `SnesUnsupportedChipException` from `Snes.Load` with a message such as `"<title>" needs the SA-1
+coprocessor, which this Super NES core does not emulate yet` (`SnesCartridge.ChipName`); the apps show it instead
 of a black screen. Sufami Turbo and Satellaview support is being developed on another branch and is **not** part of this
 core yet; on this branch both are only detected and refused.
 
@@ -283,6 +287,8 @@ choice, nothing firmware-related travels with save states.
   MiB body, and values out of range (`StateIsConsistent`: H, V, event stage, WRAM pointer, OAM address, DSP divider);
   a refused state restores the console from an undo snapshot.
 - The Cx4 data ROM is rebuilt, not saved; the chip's RAM, ports and registers are saved.
+- The Super FX's registers, flags, ROM buffer, code cache with its line bits, pixel caches and clock are saved; its RAM is
+  the cartridge RAM, saved with it.
 - `StateHash` (FNV-1a over both CPUs, clocks, all RAMs and key PPU registers) is used for desync checks.
 - The audio resampler position is saved; the old `_accN` field is kept always zero so the layout does not change.
 - The MSU-1 chip's registers and playback position are a section after the console's own body: the magic `MSS1`, the chip's layout
@@ -301,6 +307,7 @@ choice, nothing firmware-related travels with save states.
 | `NesTest snestest --part state` | Sample counts at 44100 / 48000 Hz, determinism of two consoles, raw and file save-state round trips, damaged state refused | (no stored figure) |
 | `NesTest msutest` (`SnesMsuTest*.cs`) | MSU-1 on synthetic files, written by the test: ID, data port (busy reads, the 32-bit wrap), track select (busy bits, stop), control writes while busy, loop, stop and repeat change, loop past the end, missing track, linear and ramped volume, the level and loop click after resampling, the soft limit, zip entries (stored and deflated, read in any order), the 8 MiB deflate cap and its notice at the host, a damaged deflated track through `RunFrame`, an opener that refuses access (no throw out of the frame), a 6 MB noise-like deflated track to its end and its repeat and rewind steps, the bus at $2000, save states (into a new console, into a game without the files, the state hash, the section's magic, signature, length and trailing bytes refused with the console unchanged), a reset returns the chip to its power-on state, the library, the netplay refusal, the joiner, the movie render against live play, the movie flag, closing the game, the libretro unload closing the files | 92 of 92 checks pass (two runs, this build); `NesTest statewalk snes` passes (a raw load allocates 376 B, as on main) |
 | `NesTest coretest` (`CoreTest.Snes.cs`) | Rewind, run-ahead with exact audio, rollback netplay, movies with a power cycle, RAM search, achievements map | All pass (commit `0769a3c`) |
+| `NesTest gsutest` | Super FX: instructions, caches, PLOT / RPIX and the bitplane bytes, the header, bus ownership, STOP's IRQ through the console, CLSR, a save state mid-program (synthetic programs only) | 163 / 163 |
 | `NesTest sneschips` | Chip command checks (DSP-1 protocol and commands, DSP-2, ST010, Cx4 programs and data ROM) | 50 DSP-1 checks at the time of `c31ea93`; later commits add DSP-2, Cx4, ST010 checks |
 | `NesTest sneschips sweep` | Boots every chip game of a set for 60 s | 16 DSP-1 games load and run (SNESCHIPS.md) |
 | `NesTest sneschips trace --script` | Logs chip commands and mode 7 registers with scripted input | Used for Mario Kart, Pilotwings, Mega Man X3, F1 ROC II (SNESCHIPS.md) |
@@ -326,7 +333,10 @@ Test ROMs are fetched by `scripts/fetch-snes-testroms.sh` into `testroms/snes`. 
 - DSP-2 command 0D (row scaling) has no public description and is done as nearest-pixel scaling (SNESCHIPS.md).
 - ST010 command 05 does nothing, so computer cars do not race in F1 ROC II (SNESCHIPS.md, `SnesSt010.cs`).
 - Cx4: the chip's timing is not modelled; Mega Man X3's boss fights were not reached by the test script (SNESCHIPS.md).
-- Unsupported chips listed above (Super FX, SA-1, S-DD1, SPC7110, OBC1, S-RTC, DSP-3/4, ST011/018, Super Game Boy,
+- Super FX: the RAM write buffer is not modelled (a store costs its table figure), the secondary pixel cache is modelled by
+  its write's end time only, and the plane byte clock is inferred (SNESCHIPS.md). Winter Gold's events were not reached by the
+  test input.
+- Unsupported chips listed above (SA-1, S-DD1, SPC7110, OBC1, S-RTC, DSP-3/4, ST011/018, Super Game Boy,
   Satellaview, Sufami Turbo).
 - Only two standard pads: no multitap, mouse or Super Scope (`Snes.Core.cs`).
 

@@ -1,9 +1,9 @@
 {
   "set": "c64",
   "name": "Commodore 64 (cartridges)",
-  "date": "2026-12-21",
+  "date": "2026-12-24",
   "tool": "NesTest compat, 60 s per game, scripted input",
-  "source": "NesTest compat over the No-Intro C64 set, built-in firmware",
+  "source": "NesTest compat --json, built-in firmware",
   "games": [
     {
       "title": "128er Quickload (USA, Europe) (Program)",
@@ -12,14 +12,13 @@
     },
     {
       "title": "256K-EPROM-System (Germany) (v5) (Program)",
-      "status": "flagged",
-      "check": "basic-ready"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "64 Doctor (USA, Europe) (Program)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 1"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "64MON (USA, Europe) (v1.03) (Program)",
@@ -35,8 +34,9 @@
     },
     {
       "title": "Action Replay Professional (Europe) (v3) (Program)",
-      "status": "flagged",
-      "check": "basic-ready"
+      "status": "fails",
+      "check": "basic-error",
+      "reason": "BASIC's pointers broken: no line can be stored (TXTTAB 0000h, MEMSIZ 0000h)"
     },
     {
       "title": "Action Replay Professional (Europe) (v4.2) (Program)",
@@ -46,15 +46,15 @@
     },
     {
       "title": "Action Replay Professional (Europe) (v6.0) (Program)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 2"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "cartridge type 1 runs as a plain ROM: the bare machine's READY."
     },
     {
       "title": "Action Replay Professional (USA) (v5.0) (Program)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 3"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "cartridge type 1 runs as a plain ROM: the bare machine's READY."
     },
     {
       "title": "Activision Decathlon, The (USA, Europe)",
@@ -64,12 +64,14 @@
     {
       "title": "Adventure 1 - The Mutant Spiders (USA, Europe)",
       "status": "flagged",
-      "check": "basic-ready"
+      "check": "frozen",
+      "reason": "picture unchanged since frame 17"
     },
     {
       "title": "Adventure 3 - The Fourth Sarcophagus (USA, Europe)",
       "status": "flagged",
-      "check": "basic-ready"
+      "check": "frozen",
+      "reason": "picture unchanged since frame 17"
     },
     {
       "title": "Adventure Creator (USA, Europe)",
@@ -133,9 +135,8 @@
     },
     {
       "title": "BadLands (USA, Europe)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 1"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Batman - The Movie (Europe)",
@@ -150,9 +151,8 @@
     },
     {
       "title": "Battlezone (USA, Europe)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 1"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "BC's Quest for Tires (USA, Europe)",
@@ -161,9 +161,8 @@
     },
     {
       "title": "Beamrider (USA, Europe)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 1"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Big Bird's Funhouse (USA, Europe)",
@@ -193,9 +192,8 @@
     },
     {
       "title": "Bridge 64 (USA, Europe)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 155"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Bubble Burst (USA, Europe)",
@@ -243,9 +241,8 @@
     },
     {
       "title": "Calc Result - The Spread Sheet - Easy (USA, Europe) (Program)",
-      "status": "fails",
-      "check": "loadfail",
-      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+      "status": "flagged",
+      "check": "basic-ready"
     },
     {
       "title": "Capture 2 (USA, Europe) (Program)",
@@ -255,9 +252,8 @@
     },
     {
       "title": "Castle Hassle (USA, Europe)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 1"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Centipede (USA, Europe)",
@@ -296,9 +292,8 @@
     },
     {
       "title": "Coccinelle cherche dessinateur (France)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 0"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Coco-Notes featuring... the Jazz Scats! (USA, Europe)",
@@ -323,15 +318,14 @@
     },
     {
       "title": "Congo Bongo (USA, Europe)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 530"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Conrad Disk Booster (Germany) (Program)",
       "status": "flagged",
-      "check": "basic-ready",
-      "reason": "$"
+      "check": "frozen",
+      "reason": "picture unchanged since frame 481"
     },
     {
       "title": "Cosmic Life (USA, Europe)",
@@ -351,19 +345,20 @@
     },
     {
       "title": "Cyberball (USA, Europe)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 4"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Dance Fantasy (USA, Europe)",
-      "status": "ok",
-      "check": "ok"
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 171"
     },
     {
       "title": "Dancing Feats (USA, Europe)",
-      "status": "ok",
-      "check": "ok"
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 396"
     },
     {
       "title": "Defender (USA, Europe)",
@@ -372,15 +367,14 @@
     },
     {
       "title": "Dela S-4-Modul (USA, Europe) (Program)",
-      "status": "fails",
-      "check": "jam",
-      "reason": "CPU jammed at frame 1 PC=$8025"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "30717 BYTES FREE"
     },
     {
       "title": "Delta Drawing (USA, Europe) (Program)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 1"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Designer's Pencil, The (USA, Europe) (Program)",
@@ -447,14 +441,15 @@
     },
     {
       "title": "Electronic Mailbox-64 (USA, Europe) (Program)",
-      "status": "ok",
-      "check": "ok",
-      "reason": "one colour for the last 18 frames (a fade)"
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 2043"
     },
     {
       "title": "Epyx Fast Load Cartridge (USA, Europe) (Program)",
-      "status": "flagged",
-      "check": "basic-ready"
+      "status": "fails",
+      "check": "basic-error",
+      "reason": "?OUT OF MEMORY  ERROR"
     },
     {
       "title": "Ernie's Magic Shapes (USA, Europe)",
@@ -468,8 +463,9 @@
     },
     {
       "title": "ExBASIC Level II (USA, Europe) (v64.1) (Program)",
-      "status": "flagged",
-      "check": "basic-ready"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC)"
     },
     {
       "title": "Expert, The (USA, Europe) (Program)",
@@ -495,39 +491,38 @@
     },
     {
       "title": "Fiendish Freddy's Big Top o' Fun + International Soccer + Flimbo's Quest + Klax (Europe) (C 64 Games System)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 0"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Final Cartridge III, The (USA, Europe) (Dec 88) (Program)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "38909 BYTES FREE"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "cartridge type 3 runs as a plain ROM: the bare machine's READY."
     },
     {
       "title": "Final Cartridge III, The (USA, Europe) (May 88) (Program)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "38909 BYTES FREE"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "cartridge type 3 runs as a plain ROM: the bare machine's READY."
     },
     {
       "title": "Final Cartridge III, The (USA, Europe) (Nov 87) (Program)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "38909 BYTES FREE"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "cartridge type 3 runs as a plain ROM: the bare machine's READY."
     },
     {
       "title": "Final Cartridge III, The (USA, Europe) (Sep 87) (Program)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "38909 BYTES FREE"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "cartridge type 3 runs as a plain ROM: the bare machine's READY."
     },
     {
       "title": "Final Cartridge, The (USA, Europe) (Program)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "38909 BYTES FREE"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "cartridge type 13 runs as a plain ROM: the bare machine's READY."
     },
     {
       "title": "Financial Advisor, The (USA, Europe) (Program)",
@@ -537,14 +532,14 @@
     },
     {
       "title": "Format- und Hardcopymodul (Germany) (Program)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 0"
+      "status": "fails",
+      "check": "jam",
+      "reason": "CPU jammed at frame 0 PC=$EB93"
     },
     {
       "title": "Fraction Fever (USA, Europe)",
-      "status": "flagged",
-      "check": "basic-ready"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Frog Master (USA, Europe)",
@@ -558,9 +553,8 @@
     },
     {
       "title": "Frogger + River Raid + Activision Decathlon, The + Beamrider (USA, Europe) (Arcade Classic Pak)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 2"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Frogger II - Threeedeep! (USA, Europe)",
@@ -569,15 +563,13 @@
     },
     {
       "title": "Galaxian (USA, Europe)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 1"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Galaxions + Munchman (USA, Europe)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 2"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Gateway to Apshai (USA, Europe)",
@@ -603,7 +595,7 @@
       "title": "Gridrunner (USA, Europe)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 22"
+      "reason": "picture unchanged since frame 3"
     },
     {
       "title": "Gridrunner II - Attack of the Mutant Camels (USA)",
@@ -629,22 +621,26 @@
     {
       "title": "Happy-Packer (Germany) (Program)",
       "status": "flagged",
-      "check": "basic-ready"
+      "check": "frozen",
+      "reason": "picture unchanged since frame 34"
     },
     {
       "title": "HES Mon 64 (USA, Europe) (Program)",
-      "status": "ok",
-      "check": "ok"
+      "status": "fails",
+      "check": "jam",
+      "reason": "CPU jammed at frame 25 PC=$DC06"
     },
     {
       "title": "HES Mon 64 (USA, Europe) (Proto) (Program)",
-      "status": "ok",
-      "check": "ok"
+      "status": "fails",
+      "check": "jam",
+      "reason": "CPU jammed at frame 25 PC=$DCE6"
     },
     {
       "title": "HES Writer 64 (USA, Europe) (Program)",
       "status": "flagged",
-      "check": "basic-ready"
+      "check": "basic-ready",
+      "reason": "30717 BYTES FREE"
     },
     {
       "title": "Hop Along Counting (USA, Europe)",
@@ -653,8 +649,8 @@
     },
     {
       "title": "Human Skeleton Tutorial (USA)",
-      "status": "flagged",
-      "check": "basic-ready"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Hypra-Disk-Modul II (Germany) (Program)",
@@ -663,9 +659,9 @@
     },
     {
       "title": "IEEE-488 (USA, Europe) (Program)",
-      "status": "fails",
-      "check": "loadfail",
-      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "30717 BYTES FREE"
     },
     {
       "title": "International Football (USA, Europe)",
@@ -679,9 +675,8 @@
     },
     {
       "title": "James Bond 007 (USA, Europe)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 1"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Jawbreaker (USA, Europe)",
@@ -696,21 +691,18 @@
     },
     {
       "title": "Jukebox (USA, Europe)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 198"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Jumpman Junior (USA, Europe)",
       "status": "ok",
-      "check": "ok",
-      "reason": "one colour for the last 8 frames (a fade)"
+      "check": "ok"
     },
     {
       "title": "Jungle Hunt (USA, Europe)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 1"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Jupiter Lander (World) (v02) (MAX)",
@@ -725,14 +717,12 @@
     {
       "title": "Kids on Keys (USA, Europe)",
       "status": "ok",
-      "check": "ok",
-      "reason": "one colour for the last 2 frames (a fade)"
+      "check": "ok"
     },
     {
       "title": "Kindercomp (USA, Europe)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 1"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Kung-Fu Master (USA, Europe)",
@@ -752,14 +742,14 @@
     },
     {
       "title": "Lazer Zone (USA, Europe)",
-      "status": "flagged",
-      "check": "basic-ready"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Leader Board - Pro Golf Simulator (USA, Europe)",
       "status": "flagged",
-      "check": "basic-ready",
-      "reason": "30717 BYTES FREE"
+      "check": "frozen",
+      "reason": "picture unchanged since frame 578"
     },
     {
       "title": "Learning with Leeper (USA, Europe)",
@@ -788,9 +778,8 @@
     },
     {
       "title": "Lunar Leeper (USA, Europe)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 1"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Magic Desk I - Type and File (USA, Europe) (CCS) (Program)",
@@ -804,15 +793,15 @@
     },
     {
       "title": "Magic Formel (USA, Europe) (v1.2) (Program)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "38909 BYTES FREE"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "cartridge type 14 runs as a plain ROM: the bare machine's READY."
     },
     {
       "title": "Magic Voice (USA, Europe) (Program)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 1"
+      "status": "fails",
+      "check": "jam",
+      "reason": "CPU jammed at frame 0 PC=$EB93"
     },
     {
       "title": "Mario's Brewery (USA, Europe)",
@@ -821,9 +810,8 @@
     },
     {
       "title": "MasterType (USA, Europe)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 495"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Math Mileage (USA, Europe)",
@@ -832,8 +820,9 @@
     },
     {
       "title": "MAX BASIC (Japan) (MAX)",
-      "status": "ok",
-      "check": "ok"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "2047 BASIC BYTES FREE"
     },
     {
       "title": "Maze Man (USA, Europe)",
@@ -842,9 +831,8 @@
     },
     {
       "title": "Maze Master (USA, Europe)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 23"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Memory Manor (USA, Europe)",
@@ -853,15 +841,13 @@
     },
     {
       "title": "MicroProse Soccer + Rick Dangerous + Stunt Car Racer (Europe) (Power Play)",
-      "status": "fails",
-      "check": "jam",
-      "reason": "CPU jammed at frame 1 PC=$0103"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Miner 2049er (USA, Europe)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 1"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "MINI BASIC I (Japan) (MAX)",
@@ -870,9 +856,8 @@
     },
     {
       "title": "Minnesota Fat's Pool Challenger (USA)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 21"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Mole Attack (Japan) (v01) (MAX)",
@@ -959,15 +944,14 @@
     },
     {
       "title": "Ninja Remix (USA, Europe)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 1"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Nordic Power Action Cartridge (USA, Europe) (v7.2) (Program)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 1"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "cartridge type 9 runs as a plain ROM: the bare machine's READY."
     },
     {
       "title": "Nova Blast (USA, Europe)",
@@ -1002,9 +986,8 @@
     },
     {
       "title": "Pac-Man (USA, Europe)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 264"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Pagefox (Finland) (Program)",
@@ -1016,7 +999,7 @@
       "title": "Paint Brush (USA, Europe)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 519"
+      "reason": "picture unchanged since frame 521"
     },
     {
       "title": "Pancho (France)",
@@ -1087,9 +1070,9 @@
     },
     {
       "title": "Power Cartridge (USA, Europe) (Program)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 1"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "cartridge type 2 runs as a plain ROM: the bare machine's READY."
     },
     {
       "title": "Princess and the Frog (USA, Europe)",
@@ -1098,14 +1081,15 @@
     },
     {
       "title": "Professional Skateboard Simulator + Fast Food + Pro Tennis Simulator (USA, Europe) (Fun Play)",
-      "status": "fails",
-      "check": "jam",
-      "reason": "CPU jammed at frame 1 PC=$0103"
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 109"
     },
     {
       "title": "PS-64 (Finland) (v2.00) (Program)",
-      "status": "ok",
-      "check": "ok"
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 0"
     },
     {
       "title": "Q-bert (USA, Europe)",
@@ -1176,9 +1160,9 @@
     },
     {
       "title": "REX-Ramfloppy (USA, Europe) (v4.0) (Program)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 3"
+      "status": "fails",
+      "check": "basic-error",
+      "reason": "?SYNTAX  ERROR#N###&#%#E#]<C##8#%#E##PE#"
     },
     {
       "title": "River Raid (USA, Europe)",
@@ -1218,9 +1202,8 @@
     },
     {
       "title": "Sammy Lightfoot (USA, Europe)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 1"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Satan (USA, Europe)",
@@ -1255,8 +1238,8 @@
     {
       "title": "Serpentine (USA, Europe)",
       "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 1"
+      "check": "frozen",
+      "reason": "picture unchanged since frame 2"
     },
     {
       "title": "Sesame Street - Letter-Go-Round (USA, Europe)",
@@ -1270,8 +1253,9 @@
     },
     {
       "title": "Simons' BASIC (USA, Europe) (Program)",
-      "status": "flagged",
-      "check": "basic-ready"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC)"
     },
     {
       "title": "Solar Fox (USA, Europe)",
@@ -1290,9 +1274,8 @@
     },
     {
       "title": "Space Gun (Europe)",
-      "status": "fails",
-      "check": "blank",
-      "reason": "never more than one colour"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Space Ric-O-Shay (USA, Europe)",
@@ -1354,12 +1337,13 @@
     {
       "title": "Stat 64 (USA, Europe) (Program)",
       "status": "flagged",
-      "check": "basic-ready"
+      "check": "basic-ready",
+      "reason": "30717 BYTES FREE"
     },
     {
       "title": "States and Capitals Tutorial (USA)",
-      "status": "flagged",
-      "check": "basic-ready"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Stix (USA, Europe)",
@@ -1378,14 +1362,15 @@
     },
     {
       "title": "Super Expander 64 (USA, Europe) (Program)",
-      "status": "flagged",
-      "check": "basic-ready"
+      "status": "fails",
+      "check": "basic-error",
+      "reason": "BASIC's pointers broken: no line can be stored (TXTTAB 0000h, MEMSIZ 0000h)"
     },
     {
       "title": "Super Explode 5 (USA, Europe) (Program)",
       "status": "fails",
-      "check": "loadfail",
-      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+      "check": "blank",
+      "reason": "never more than one colour"
     },
     {
       "title": "Super Sketch (USA, Europe)",
@@ -1399,15 +1384,15 @@
     },
     {
       "title": "Super Snapshot 5 (Europe) (Program)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "38909 BYTES FREE"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "cartridge type 20 runs as a plain ROM: the bare machine's READY."
     },
     {
       "title": "Super Snapshot 5 (USA) (Program)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "38909 BYTES FREE"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "cartridge type 20 runs as a plain ROM: the bare machine's READY."
     },
     {
       "title": "Super Zaxxon (USA, Europe)",
@@ -1416,14 +1401,14 @@
     },
     {
       "title": "Tank Wars (USA, Europe)",
-      "status": "ok",
-      "check": "ok"
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 162"
     },
     {
       "title": "Tapper (USA, Europe)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 2"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Teledata (Sweden) (Program)",
@@ -1446,14 +1431,12 @@
     {
       "title": "Tenpins (USA, Europe)",
       "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 1"
+      "check": "basic-ready"
     },
     {
       "title": "Tenpins + Meteor Runner + Vortex (USA, Europe) (Megafun)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 3"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Terminator 2 - Judgment Day + Modern Music Maker + Image System, The (Europe)",
@@ -1487,9 +1470,8 @@
     },
     {
       "title": "Toy Bizarre (USA, Europe)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 1"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Trashman (USA, Europe)",
@@ -1528,20 +1510,18 @@
     },
     {
       "title": "Utah Counties Tutorial (USA)",
-      "status": "flagged",
-      "check": "basic-ready"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "VIC-Text 64 (Sweden) (Program)",
-      "status": "fails",
-      "check": "jam",
-      "reason": "CPU jammed at frame 4 PC=$8133"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Videomate (USA, Europe) (Program)",
-      "status": "fails",
-      "check": "loadfail",
-      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+      "status": "flagged",
+      "check": "basic-ready"
     },
     {
       "title": "Viduzzles - Computerized Jigsaw Puzzles (USA, Europe)",
@@ -1556,9 +1536,8 @@
     },
     {
       "title": "Vindicators (USA, Europe)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 1"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Visible Solar System, The (USA, Europe) (MAX)",
@@ -1567,15 +1546,15 @@
     },
     {
       "title": "Warp Speed (USA, Europe) (v1) (Program)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "38909 BYTES FREE"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "cartridge type 16 runs as a plain ROM: the bare machine's READY."
     },
     {
       "title": "Warp Speed (USA, Europe) (v2.0) (Program)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "38909 BYTES FREE"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "cartridge type 16 runs as a plain ROM: the bare machine's READY."
     },
     {
       "title": "Webster - The Word Game (USA, Europe)",
@@ -1584,9 +1563,8 @@
     },
     {
       "title": "Wizard of Id's Wiztype, The (USA, Europe)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 44"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Wizard of Wor (Japan) (MAX)",
@@ -1630,141 +1608,141 @@
     },
     {
       "title": "[BIOS] Commodore 1541 (Japan, USA)",
-      "status": "fails",
-      "check": "loadfail",
-      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+      "status": "firmware",
+      "check": "firmware",
+      "reason": "firmware dump (KERNAL, BASIC or drive ROM), not a program"
     },
     {
       "title": "[BIOS] Commodore 1541 (World)",
-      "status": "fails",
-      "check": "loadfail",
-      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+      "status": "firmware",
+      "check": "firmware",
+      "reason": "firmware dump (KERNAL, BASIC or drive ROM), not a program"
     },
     {
       "title": "[BIOS] Commodore 1541 (World) (R1)",
-      "status": "fails",
-      "check": "loadfail",
-      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+      "status": "firmware",
+      "check": "firmware",
+      "reason": "firmware dump (KERNAL, BASIC or drive ROM), not a program"
     },
     {
       "title": "[BIOS] Commodore 1541 (World) (R2)",
-      "status": "fails",
-      "check": "loadfail",
-      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+      "status": "firmware",
+      "check": "firmware",
+      "reason": "firmware dump (KERNAL, BASIC or drive ROM), not a program"
     },
     {
       "title": "[BIOS] Commodore 1541-II (World)",
-      "status": "fails",
-      "check": "loadfail",
-      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+      "status": "firmware",
+      "check": "firmware",
+      "reason": "firmware dump (KERNAL, BASIC or drive ROM), not a program"
     },
     {
       "title": "[BIOS] Commodore 1541C (World)",
-      "status": "fails",
-      "check": "loadfail",
-      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+      "status": "firmware",
+      "check": "firmware",
+      "reason": "firmware dump (KERNAL, BASIC or drive ROM), not a program"
     },
     {
       "title": "[BIOS] Commodore 1541C (World) (R1)",
-      "status": "fails",
-      "check": "loadfail",
-      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+      "status": "firmware",
+      "check": "firmware",
+      "reason": "firmware dump (KERNAL, BASIC or drive ROM), not a program"
     },
     {
       "title": "[BIOS] Commodore 1570 (World)",
-      "status": "fails",
-      "check": "loadfail",
-      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+      "status": "firmware",
+      "check": "firmware",
+      "reason": "firmware dump (KERNAL, BASIC or drive ROM), not a program"
     },
     {
       "title": "[BIOS] Commodore 1571 (World)",
-      "status": "fails",
-      "check": "loadfail",
-      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+      "status": "firmware",
+      "check": "firmware",
+      "reason": "firmware dump (KERNAL, BASIC or drive ROM), not a program"
     },
     {
       "title": "[BIOS] Commodore 1571 (World) (R1)",
-      "status": "fails",
-      "check": "loadfail",
-      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+      "status": "firmware",
+      "check": "firmware",
+      "reason": "firmware dump (KERNAL, BASIC or drive ROM), not a program"
     },
     {
       "title": "[BIOS] Commodore 1571CR (World)",
-      "status": "fails",
-      "check": "loadfail",
-      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+      "status": "firmware",
+      "check": "firmware",
+      "reason": "firmware dump (KERNAL, BASIC or drive ROM), not a program"
     },
     {
       "title": "[BIOS] Commodore 1581 (World)",
-      "status": "fails",
-      "check": "loadfail",
-      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+      "status": "firmware",
+      "check": "firmware",
+      "reason": "firmware dump (KERNAL, BASIC or drive ROM), not a program"
     },
     {
       "title": "[BIOS] Commodore 1581 (World) (R1)",
-      "status": "fails",
-      "check": "loadfail",
-      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+      "status": "firmware",
+      "check": "firmware",
+      "reason": "firmware dump (KERNAL, BASIC or drive ROM), not a program"
     },
     {
       "title": "[BIOS] Commodore 64 (Sweden) (R2)",
-      "status": "fails",
-      "check": "loadfail",
-      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+      "status": "firmware",
+      "check": "firmware",
+      "reason": "firmware dump (KERNAL, BASIC or drive ROM), not a program"
     },
     {
       "title": "[BIOS] Commodore 64 (Sweden) (R3)",
-      "status": "fails",
-      "check": "loadfail",
-      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+      "status": "firmware",
+      "check": "firmware",
+      "reason": "firmware dump (KERNAL, BASIC or drive ROM), not a program"
     },
     {
       "title": "[BIOS] Commodore 64 (USA, Europe) (R1)",
-      "status": "fails",
-      "check": "loadfail",
-      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+      "status": "firmware",
+      "check": "firmware",
+      "reason": "firmware dump (KERNAL, BASIC or drive ROM), not a program"
     },
     {
       "title": "[BIOS] Commodore 64 (USA, Europe) (R2)",
-      "status": "fails",
-      "check": "loadfail",
-      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+      "status": "firmware",
+      "check": "firmware",
+      "reason": "firmware dump (KERNAL, BASIC or drive ROM), not a program"
     },
     {
       "title": "[BIOS] Commodore 64 (USA, Europe) (R3)",
-      "status": "fails",
-      "check": "loadfail",
-      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+      "status": "firmware",
+      "check": "firmware",
+      "reason": "firmware dump (KERNAL, BASIC or drive ROM), not a program"
     },
     {
       "title": "[BIOS] Commodore 64C (USA, Europe)",
-      "status": "fails",
-      "check": "loadfail",
-      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+      "status": "firmware",
+      "check": "firmware",
+      "reason": "firmware dump (KERNAL, BASIC or drive ROM), not a program"
     },
     {
       "title": "[BIOS] Commodore 64GS (Europe)",
-      "status": "fails",
-      "check": "loadfail",
-      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+      "status": "firmware",
+      "check": "firmware",
+      "reason": "firmware dump (KERNAL, BASIC or drive ROM), not a program"
     },
     {
       "title": "[BIOS] Commodore Educator 64 - CBM 4064 - PET 64 (USA, Europe)",
-      "status": "fails",
-      "check": "loadfail",
-      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+      "status": "firmware",
+      "check": "firmware",
+      "reason": "firmware dump (KERNAL, BASIC or drive ROM), not a program"
     },
     {
       "title": "[BIOS] Commodore SX-64 (USA, Europe)",
-      "status": "fails",
-      "check": "loadfail",
-      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+      "status": "firmware",
+      "check": "firmware",
+      "reason": "firmware dump (KERNAL, BASIC or drive ROM), not a program"
     },
     {
       "title": "[BIOS] Commodore VIP 64 (Sweden)",
-      "status": "fails",
-      "check": "loadfail",
-      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+      "status": "firmware",
+      "check": "firmware",
+      "reason": "firmware dump (KERNAL, BASIC or drive ROM), not a program"
     }
   ]
 }

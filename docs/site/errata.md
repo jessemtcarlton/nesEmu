@@ -109,6 +109,39 @@ sources in `docs/cleanroom/FMTOWNS.md`).
   only some) is not settled by these games (open).
 - **Status**: drafted (2026-12-22).
 
+---
+
+## Commodore 64 / VIC-20 KERNAL: what cartridges need beyond the jump table
+
+- **Document**: Commodore 64 Programmer's Reference Guide and VIC-20 Programmer's Reference Guide, chapter 5 ("Using the KERNAL"):
+  the jump table FF81h-FFF3h and the cartridge autostart ("CBM80" at 8004h, "A0CBM" at A004h).
+- **Says**: programs should use the jump table; nothing about the state the reset leaves for a cartridge, about CINT before
+  RAMTAS, or about the routines behind the table.
+- **Shown**: cartridges call routines behind the table and rely on the original's side effects. Seen from the cartridges' own
+  code (`NesTest cbmprobe --trace`) and from small test cartridges run on Commodore's KERNAL as a black box
+  (`cbmprobe --original <dir> --at <pc>`, which dumps RAM when the call returns). The full list with each effect is in
+  `docs/cleanroom/COMMODORE.md` ("Entries behind the jump table"). The ones most games depend on:
+  - the reset enters the cartridge with the chips as the reset line left them (CIA timers stopped, the processor port's DDR 0);
+  - CINT called before RAMTAS (HIBASE 0 from the power-on RAM) clears the screen bottom row first at HIBASE as it is at each
+    row, so the clear overwrites HIBASE at 0288h and moves to 2000h before it reaches the stack (Galaxian, Battlezone, Tapper);
+  - C64 cartridges start at FCEFh (Miner 2049er), call E518h, E5A0h, EA87h and F6BCh, hook the IRQ to EA34h and copy the vector
+    table at FD30h; VIC-20 cartridges call E5C3h and EAB2h;
+  - CHROUT to the screen, and the CHRIN that reads a line from the keyboard, return with interrupts enabled even when called
+    with them off (Trashman, VICMon); the guides' entries for CHROUT and CHRIN say nothing about the I flag;
+  - cartridges that hold a BASIC program call BASIC's cold start in parts (C64 E453h, E3BFh, E422h, then E39Dh; VIC-20 E45Bh,
+    E3A4h, E404h, then C474h: States and Capitals Tutorial, Kindercomp).
+- **Evidence**: `NesTest cbmtest --roms <dir>` runs the same test cartridges on the user's original ROMs and on the built-in
+  firmware and checks both against the recorded values (the lines marked "(original ROMs)"; anyone with the [BIOS] zips can
+  repeat it); the C64 / VIC-20 compat sweeps (`docs/site/data/compat/c64.json`, `vic20.json`).
+- **Proposed correction**: add to the autostart passage: "The cartridge is entered before IOINIT, RAMTAS, RESTOR and CINT: the
+  I/O chips are as the reset left them and the RAM variables are not set. A cartridge that calls CINT first finds HIBASE
+  (0288h) holding whatever the RAM powered up with." And to CHROUT and CHRIN: "Output to the screen, and input of a line from
+  the keyboard, enable interrupts."
+- **In BeamRacer**: `src/CommodoreCore/CbmFirmware.cs` (`ResetRoutine`, `BuildRom`), `CbmFirmware.Editor.cs` (`ClearScreen`,
+  `KeyTables`, `StopKey`); clean-room note in `docs/cleanroom/COMMODORE.md`.
+- **Confidence**: confirmed for the reset state and the CINT clear (several cartridges, black-box runs agree); likely for each
+  internal entry (one or two cartridges each).
+- **Status**: drafted (2026-12-23); not offered anywhere.
 ## MSX BIOS: the registers LDIRVM and the other VRAM routines return
 
 - **Document**: Grauw's "MSX BIOS calls" list (map.grauw.nl/resources/msxbios.php), the entries LDIRVM (005Ch), LDIRMV
@@ -193,3 +226,21 @@ sources in `docs/cleanroom/FMTOWNS.md`).
 - **Confidence**: likely (one game shown to depend on it, the ROM chip agrees; whether every cartridge of the series repeats,
   and the 32 Mbit Famicom Disk System titles' period, are not checked).
 - **Status**: drafted (2026-12-22).
+
+---
+
+## Super FX: FMULT with Dreg = R4 writes R4
+
+- **Document**: fullsnes (nocash, problemkaputt.de/fullsnes.htm), "GSU Multiply Opcodes".
+- **Says**: "Do not use FMULT with Dreg=R4 (this will reportedly leave R4 unchanged)."
+- **Shown**: the public Super FX test program GSUFMULT (PeterLemon's GSU tests, `testroms/snes/peterlemon/CHIP/GSU/GSUTest/
+  FMULT/GSUFMULT.sfc`) runs FMULT into each of R0-R15 and checks the result and flags; its R4 row expects the product's
+  high word in R4, like every other register. With R4 left unchanged that row shows FAIL; with R4 written, all rows pass.
+- **Evidence**: `NesTest sneschips trace testroms/snes/peterlemon/CHIP/GSU/GSUTest/FMULT/GSUFMULT.sfc 300 --count 0 --idle
+  --pngs 300 --png <dir>/fmult.png` and look at the picture; `NesTest gsutest` ("FMULT with Dreg = R4 writes R4").
+- **Proposed correction**: "FMULT with Dreg=R4 stores the result in R4 like any other register (a test program agrees); the
+  report that R4 stays unchanged is not confirmed."
+- **In BeamRacer**: `src/SnesCore/SnesSuperFx.Ops.cs` (the FMULT / LMULT case); clean-room note in `docs/cleanroom/SNESCHIPS.md`.
+- **Confidence**: open. One test program shows it, and whether its expected values were taken from a console is not known;
+  no game is known to use FMULT into R4.
+- **Status**: drafted (2026-12-25).

@@ -59,6 +59,11 @@ hardware's constants (facts, not code); fullsnes is credited as the source.
 
 - NTSC master clock 945/44 MHz = 21.477272 MHz; a frame is 262 lines of 1364 clocks, and every second non-interlaced frame
   has one 1360-clock line (line 240 of field 1), so frames average 357366 clocks: **60.0988 Hz**.
+- The DRAM refresh holds the CPU for 40 clocks from where the access that crossed dot 536 ended. The H/V timer is taken
+  to keep counting through it (the refresh stops the CPU, not the dot counters; inferred, unverified on hardware), so an
+  HTIME position inside it raises the IRQ at the refresh's end: HTIME 83h-8Ch always, up to about 8Fh depending on the
+  crossing access. Shown by the gsutest check "an HTIME inside the DRAM refresh raises the H/V IRQ once a frame"
+  (HTIME 8Ch) and by Ring ni Kakero (HTIME 8Eh), whose baseline result changed with the fix.
 - PAL master clock 21.28137 MHz; 312 lines of 1364 clocks = 425568 clocks: **50.0070 Hz**.
 - The sound module runs from its own 24.576 MHz crystal: the SPC700 at 1.024 MHz, one DSP sample per 32 SPC700 clocks
   (32000 Hz). The ratio to the master clock is 5632 / 118125 (NTSC) and 102400 / 2128137 (PAL).
