@@ -61,6 +61,10 @@ exported libretro cores use); the reference core's by its input descriptors (RET
 the RetroPad id whose description names our button (for example the Mega Drive's "C", the PC Engine's "I"). Where a core
 names nothing that matches, the same RetroPad id is used, and the report says so (`inputMap` in each game's JSON).
 For the computers, Start is also the Return key and Select the space bar.
+`lrcompare run --game "words|words"` reruns only the titles containing those words (with its own `--out`, so the set's
+summary stays), and `--idle` gives neither side any input, to compare attract modes that the scripted presses would leave
+(seen: with the script, PicoDrive took Virtua Fighter's Start at frame 600 and BeamRacer, whose boot is slower, did not, so
+"the HUD is missing" was a game against an attract demo; with `--idle` both show the attract fights without a HUD).
 
 ## What is compared
 
@@ -83,8 +87,18 @@ API hands back are read, once a frame; never the reference core's source, never 
 
 Each reference core is set (core options in `LrCompare.Systems`) to show what BeamRacer shows, where it has an option for it:
 PokeMini at 1x without its dot-matrix filter and without its 60 Hz mode (the Pokémon Mini's own rate is about 72 Hz); blueMSX
-with a 60 Hz VDP (its default machine is European, 50 Hz), its MSX or MSX2 machine and a fixed clock; VICE without drive sounds and BeamRacer's Commodore core in PAL,
-as VICE stays PAL for most games whatever its model option says (seen: 384x272 at 50.12 Hz with `vice_c64_model = C64 NTSC`); Atari800 as a 5200. Genesis Plus GX with the Master System FM unit off, and BeamRacer's too: its "auto" gives USA / European consoles the FM
+with a 60 Hz VDP (its default machine is European, 50 Hz), its MSX or MSX2 machine and a fixed clock; VICE without drive sounds, as an NTSC C64 (`vice_c64_model = C64 NTSC`) or VIC-20
+(`vice_vic20_model = VIC20 NTSC`), with BeamRacer's Commodore core in NTSC too: VICE takes PAL or NTSC from region words in the
+content's file name over its model option (seen: "(USA, Europe)" ran at 50.12 Hz, 384x272, "(USA)" at 59.83 Hz, 384x247), so
+the copy it loads is named without "Europe" / "PAL", and with "(USA)" added where no region is left ("Titan (World)" ran at
+50 Hz). VICE reads keys only through the keyboard callback
+(RETRO_ENVIRONMENT_SET_KEYBOARD_CALLBACK), which the host now calls on each key change (seen: Diamond Mine leaves "Press Return
+to Play" for "Get ready" after the scripted Return; before, it stayed on its title). blueMSX publishes its joystick as "Joy Up" ... and "1 / Coleco but.1" (trigger 1 = RetroPad A,
+id 8), "2 / ..." (trigger 2 = B, id 0); the host matches our Trigger A / B to them by name, and the keys (Return, Space)
+through the keyboard device it polls. Its start through its own BIOS (about 272 frames, the logo) is not shortened: it has no
+option for it. Atari800 as a 5200. mGBA's SYSTEM_RAM (32 KB) is the start of EWRAM, so the GBA RAM column compares it with
+our EWRAM's first 32 KB (before, it was matched by size with IWRAM). PicoDrive starts 32X games 30-45 frames before
+BeamRacer's built-in boot program (which sums the cartridge first), so the 32X offsets are searched within ±60 frames. Genesis Plus GX with the Master System FM unit off, and BeamRacer's too: its "auto" gives USA / European consoles the FM
 unit, which they never had (with it off, the two give the same notes; with it on, Penguin Land played different music), so the
 Master System comparison is of the PSG. SameBoy runs its own Game Boy Color boot ROM, with its animation, and has no option to
 skip it, so the Game Boy Color offsets are searched within ±240 frames (it

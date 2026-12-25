@@ -63,7 +63,7 @@
   "firmware": {
     "summary": "Built-in, original optional",
     "builtIn": "BeamRacer's own BIOS (the documented jump table with C# routines behind trap stubs, the work area, a real interrupt handler), MSX2 SUB-ROM, disk ROM and DOS (src/MsxCore/MsxBios*.cs, MsxDos.cs). No BASIC interpreter: cartridges, machine-code tapes and disk programs start; otherwise a start screen says so.",
-    "original": "The user's main ROM (32 KB), MSX2 SUB-ROM (16 KB) and disk ROM (16 KB) (Auto / Built-in / Original / From library: copies the library scan found by their hashes, an MSX2 main ROM first; Auto uses them when none of the user's is set); their CRC is the IBiosCore identity in states and netplay. Not tested here: no original ROM was available (unverified)."
+    "original": "The user's main ROM (32 KB), MSX2 SUB-ROM (16 KB) and disk ROM (16 KB) (Auto / Built-in / Original / From library: copies the library scan found by their hashes, an MSX2 main ROM first; Auto uses them when none of the user's is set); their CRC is the IBiosCore identity in states and netplay. Run here as black boxes for the VRAM routines' registers (MSX1 BIOS A317E6B4, MSX2 main + SUB-ROM CE4C43DD, Japanese MSX2 + SUB-ROM 72E67D23); games on the original ROMs are not tested here (unverified)."
   },
   "tests": [
     {
@@ -112,11 +112,6 @@
   ],
   "knownIssues": [
     {
-      "title": "Moai no Hibou: garbled screen",
-      "detail": "In the libretro comparison (NesTest lrcompare, docs/site/data/compare/msx.json) Moai no Hibou (Japan) shows striped garbage from the first frames and a garbled title screen on BeamRacer's built-in BIOS, where blueMSX shows the title and the game. Not yet tried with the original BIOS; cause not yet found.",
-      "source": "docs/site/data/compare/msx.json"
-    },
-    {
       "title": "BASIC cartridges need the original ROMs",
       "detail": "Cartridges that hold a BASIC program (their header's TEXT entry) cannot run on the built-in BIOS, which has no BASIC; the start screen says so.",
       "source": "src/MsxCore/MsxBios.cs",
@@ -161,15 +156,13 @@
     },
     {
       "title": "Games that end on the built-in start screen",
-      "detail": "No cartridge took over: R-Type and King Knight's boards, and a few others, are not started by the built-in BIOS (cause not yet found).",
+      "detail": "No cartridge took over: R-Type's board and a few others are not started by the built-in BIOS (cause not yet found).",
       "source": "compat sweeps on branch msx",
       "games": [
         "Chugaku Hisshu Eibunpo 1 (Japan)",
         "Daidasso (Japan)",
-        "Hai no Majutsushi (Japan)",
         "Harryfox MSX Special (Japan)",
         "Harryfox Yki No Maoh (Japan)",
-        "King Knight (Japan)",
         "R-Type (Japan)",
         "Tumego 120 (Japan)"
       ]
@@ -188,11 +181,9 @@
         "Aleste (Japan)",
         "Animal Land (Japan)",
         "Aoki Ookami to Shiroki Mejika - Genghis Khan (Japan)",
-        "Arctic - Active Rail Playing (Japan)",
         "Batten Tanuki no Daibouken (Japan) (v1.03)",
         "Beach-Head (Europe)",
         "Beam Rider (Japan)",
-        "Blockade Runner (Japan)",
         "Bomber King (Japan)",
         "Car Jamboree (Japan)",
         "Car-Race (Japan)",
@@ -207,11 +198,10 @@
         "Dam Busters, The (Japan)",
         "Dip Dip (Spain)",
         "Double Vision (Japan)",
+        "Dragon Slayer Jr. - Romancia (Japan)",
         "Eagle Fighter (Japan)",
         "Eidolon, The (Europe)",
         "Erika (Japan)",
-        "Exerion (Japan)",
-        "Exerion II - Zorni (Japan)",
         "Exoide-Z (Japan)",
         "Fandom Library #1 (Japan)",
         "Fandom Library #2 (Japan)",
@@ -220,7 +210,6 @@
         "Final Mahjong (Japan)",
         "Flappy - Limited 85 (Japan)",
         "Fleet Commander II - Koukon no Kaiiki (Japan)",
-        "Flight Simulator (Japan)",
         "Gall Force - Defense of Chaos (Japan)",
         "Game Master II (Japan)",
         "Garakuta (Japan)",
@@ -234,12 +223,12 @@
         "Janka (Japan)",
         "Jigsaw Set (Japan)",
         "Jissen - 4-nin Mahjong (Japan)",
+        "Jyan Friend (Japan)",
         "Karuizawa (Japan)",
+        "King Knight (Japan)",
         "Koronis Rift (Europe)",
-        "Kung Fu Taigun (Japan)",
         "Leonard (Spain)",
         "Lot Lot (Japan)",
-        "Mars II (Japan)",
         "Master Chess (Europe)",
         "Meikyuu Shinwa (Japan)",
         "Mil Caras (Spain)",
@@ -255,11 +244,8 @@
         "Robo Wres 2001 (Japan)",
         "Sangokushi (Japan)",
         "Sangokushi (Japan)",
-        "Scion (Japan)",
-        "Senjyo (Japan)",
         "Sewer Sam (Japan)",
         "Shiryou Sensen - War of the Dead (Japan)",
-        "Skooter (Japan)",
         "Space Manbow (Japan) (Wii U Virtual Console)",
         "Star Force (Japan)",
         "Star Trap (Japan)",
@@ -273,7 +259,6 @@
         "Tsurikichi Sanpei - Blue Marine Hen (Japan)",
         "Vaxol - Heavy Armed Storm Vehicle (Japan)",
         "Venus Fire (Japan)",
-        "Warp & Warp (Japan)",
         "Wing Man 2 (Japan)",
         "Wizardry (Japan)",
         "Zenji (Japan)"

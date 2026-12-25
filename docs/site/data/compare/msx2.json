@@ -2,7 +2,7 @@
   "set": "msx2",
   "name": "MSX2",
   "date": "2026-12-22",
-  "tool": "NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±300 frames",
+  "tool": "NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within \u00B1300 frames",
   "reference": "blueMSX git 75de53a",
   "sample": 20,
   "titles": [
@@ -15,29 +15,29 @@
       "ram": 0.977,
       "ramIdentical": 0,
       "ramDivergence": -1,
-      "audio": 0.6545
+      "audio": 0.6539
     },
     {
       "title": "Aoki Ookami to Shiroki Mejika - Genghis Khan (Japan)",
       "status": "diverges",
-      "ssim": 0.2262,
-      "videoOffset": 118,
+      "ssim": 0.2268,
+      "videoOffset": 92,
       "videoDivergence": 30,
       "ram": 0.841,
       "ramIdentical": 0,
       "ramDivergence": -1,
-      "audio": 0.1786
+      "audio": 0.2143
     },
     {
       "title": "Cockpit, The (Japan)",
-      "status": "diverges",
-      "ssim": 0.5087,
+      "status": "close",
+      "ssim": 0.9346,
       "videoOffset": 299,
       "videoDivergence": 101,
-      "ram": 0.9827,
+      "ram": 0.9853,
       "ramIdentical": 0,
       "ramDivergence": -1,
-      "audio": 0.3247
+      "audio": 0.6287
     },
     {
       "title": "Double Vision (Japan)",
@@ -52,36 +52,36 @@
     },
     {
       "title": "Dynamite Bowl (Japan)",
-      "status": "diverges",
-      "ssim": 0.5841,
-      "videoOffset": 283,
+      "status": "close",
+      "ssim": 0.9674,
+      "videoOffset": 284,
       "videoDivergence": 261,
-      "ram": 0.9853,
+      "ram": 0.986,
       "ramIdentical": 0,
       "ramDivergence": -1,
-      "audio": 0.1172
+      "audio": 0.1018
     },
     {
       "title": "Family Boxing - MSX Title Match (Japan)",
       "status": "diverges",
-      "ssim": 0.6434,
+      "ssim": 0.7945,
       "videoOffset": -6,
       "videoDivergence": 49,
-      "ram": 0.9769,
+      "ram": 0.9806,
       "ramIdentical": 0,
       "ramDivergence": -1,
-      "audio": 0.1671
+      "audio": 0.1344
     },
     {
       "title": "Ganbare Goemon! - Karakuri Douchuu (Japan) (Wii U Virtual Console)",
       "status": "diverges",
-      "ssim": 0.4408,
-      "videoOffset": 283,
+      "ssim": 0.4473,
+      "videoOffset": 279,
       "videoDivergence": 30,
-      "ram": 0.9805,
+      "ram": 0.9752,
       "ramIdentical": 0,
       "ramDivergence": -1,
-      "audio": 0.5869
+      "audio": 0.72
     },
     {
       "title": "Hal Note (Japan)",
@@ -97,35 +97,35 @@
     {
       "title": "Hole in One Special (Japan)",
       "status": "close",
-      "ssim": 0.8525,
+      "ssim": 0.9447,
       "videoOffset": 298,
       "videoDivergence": 91,
-      "ram": 0.9805,
+      "ram": 0.9828,
       "ramIdentical": 0,
       "ramDivergence": -1,
-      "audio": 0.0363
+      "audio": 0.0381
     },
     {
       "title": "Kempelen Chess (Japan)",
       "status": "diverges",
-      "ssim": 0.2856,
+      "ssim": 0.7197,
       "videoOffset": 298,
       "videoDivergence": 30,
-      "ram": 0.9761,
+      "ram": 0.9763,
       "ramIdentical": 0,
       "ramDivergence": -1,
-      "audio": 0.2221
+      "audio": 0.2801
     },
     {
       "title": "Lupin Sansei - Babylon no Ougon Densetsu (Japan)",
       "status": "diverges",
-      "ssim": 0.5991,
-      "videoOffset": 298,
-      "videoDivergence": 30,
-      "ram": 0.9823,
+      "ssim": 0.7013,
+      "videoOffset": -11,
+      "videoDivergence": 120,
+      "ram": 0.9828,
       "ramIdentical": 0,
       "ramDivergence": -1,
-      "audio": 0.2473
+      "audio": 0.1269
     },
     {
       "title": "Metal Gear 2 - Solid Snake (Japan)",
@@ -141,10 +141,10 @@
     {
       "title": "Nobunaga no Yabou - Sengoku Gunyuuden (Japan)",
       "status": "diverges",
-      "ssim": 0.841,
+      "ssim": 0.8437,
       "videoOffset": 283,
       "videoDivergence": 158,
-      "ram": 0.8747,
+      "ram": 0.8579,
       "ramIdentical": 0,
       "ramDivergence": -1,
       "audio": 0.24
@@ -152,13 +152,13 @@
     {
       "title": "Penguin-kun Wars 2 (Japan)",
       "status": "diverges",
-      "ssim": 0.1939,
-      "videoOffset": -30,
-      "videoDivergence": 33,
-      "ram": 0.9435,
+      "ssim": 0.1973,
+      "videoOffset": -23,
+      "videoDivergence": 30,
+      "ram": 0.9433,
       "ramIdentical": 0,
       "ramDivergence": -1,
-      "audio": 0.2414
+      "audio": 0.2069
     },
     {
       "title": "Rastan Saga (Japan)",
@@ -196,38 +196,38 @@
     {
       "title": "Taiyou no Shinden - Asteka II (Japan)",
       "status": "diverges",
-      "ssim": 0.2174,
-      "videoOffset": 81,
-      "videoDivergence": 30,
-      "ram": 0.9857,
+      "ssim": 0.1959,
+      "videoOffset": -300,
+      "videoDivergence": 300,
+      "ram": 0.9793,
       "ramIdentical": 0,
       "ramDivergence": -1,
-      "audio": 0.6786
+      "audio": 0.76
     },
     {
       "title": "Tsurikichi Sanpei - Tsuri Sennin Hen (Japan)",
-      "status": "diverges",
-      "ssim": 0.6946,
+      "status": "close",
+      "ssim": 0.9689,
       "videoOffset": 283,
       "videoDivergence": 30,
-      "ram": 0.9842,
+      "ram": 0.9864,
       "ramIdentical": 0,
       "ramDivergence": -1,
-      "audio": 0.406
+      "audio": 0.846
     },
     {
       "title": "Xevious - Fardraut Saga (Japan)",
       "status": "diverges",
-      "ssim": 0.4351,
-      "videoOffset": 295,
+      "ssim": 0.7213,
+      "videoOffset": 300,
       "videoDivergence": 59,
-      "ram": 0.9831,
+      "ram": 0.9839,
       "ramIdentical": 0,
       "ramDivergence": -1,
-      "audio": 0.3602
+      "audio": 0.7841
     }
   ],
   "triage": [
-    "As for the MSX: blueMSX's BIOS start takes about 272 frames more and the presses land at different moments; not triaged further."
+    "As for the MSX: blueMSX\u0027s BIOS start takes about 272 frames more and the presses land at different moments; its joystick is now matched by name. Not triaged further."
   ]
 }

@@ -52,7 +52,6 @@ Every known gap, per platform, with where it is documented in the code or the cl
 
 ## Game Boy Advance
 
-- **Classic NES Series - Metroid: stays on the title screen.** In the libretro comparison (docs/site/data/compare/gba.json) the game stays on its title screen through the Start presses at frames 600 and 1200; in mGBA the same input starts the game. The Classic NES Series games are known to depend on fine timing; cause not yet found. (`docs/site/data/compare/gba.json`)
 - **Line renderer.** Register changes in the middle of a line show from the next line. (`src/GbaCore/GbaPpu.cs`)
 - **Approximate prefetch buffer.** The cartridge prefetch is approximate; CPU/PPU VRAM contention is not modelled. (`src/GbaCore/Gba.Bus.cs`)
 - **DMA not interleaved.** A DMA runs to completion between instructions. (`docs/cleanroom/GBACORE.md`)
@@ -82,7 +81,7 @@ Every known gap, per platform, with where it is documented in the code or the cl
 
 ## Mega Drive / Genesis / 32X / Sega CD
 
-- **Paperboy: Start does not start the game.** In the libretro comparison Paperboy (USA, Europe) stays on its menu through the Start presses at frames 600 and 1200; in Genesis Plus GX the same input starts a game. Cause not yet found. (`docs/site/data/compare/md.json`)
+- **32X boot is slower than PicoDrive's.** BeamRacer's built-in 32X boot program sums the whole cartridge before the game starts (as the boot ROM's checksum step is documented to), which takes about 30-45 frames for a 3-4 MB game; PicoDrive starts the games that much sooner, so a press timed for its title screen comes too early for ours (Virtua Fighter's Start at frame 600). How long the original boot ROM takes on a console is not known here (no original ROMs to run). (`src/MdCore/MarsBoot/master.s`)
 - **Line-based VDP.** Changes made mid-line show from the next line. (`src/MdCore/MdVdp.Render.cs`)
 - **Missing VDP features.** No HV counter latch, external interrupt (light guns), 128 KB VRAM mode or mode 4. (`src/MdCore/MdVdp.cs`)
 - **No 68000 wait states.** None for ROM, RAM or I/O; no bus error; interrupt acknowledge takes a fixed time. (`src/MdCore/Md.cs`)
@@ -129,6 +128,7 @@ Every known gap, per platform, with where it is documented in the code or the cl
 
 ## Commodore VIC-20
 
+- **Built-in firmware's start-up colours.** The built-in firmware starts with a black screen and a blue border (register 36879 = 0Eh); Commodore's KERNAL with a white screen and a cyan border (36879 = 27, the Programmer's Reference Guide's default). Games that keep the start-up colours (Amok!) look different from a VIC-20 on the built-in firmware; the original KERNAL shows them as on the console. Seen in the libretro comparison (docs/site/data/compare/vic20.json). (`src/CommodoreCore/Vic20.cs`)
 - **Built-in firmware limits.** Fast loaders and programs that drive the serial bus need the original KERNAL and a 1541 drive ROM; no REL files; floats rounded to the 5-byte format. (`docs/cleanroom/COMMODORE.md`)
 - **Keyboard ghosting.** Three keys never make a fourth. (`src/CommodoreCore/CbmKeyboard.cs`)
 - **VIC details.** No interlace bit, no open bus at 9100h-910Fh, light pen only latched. (`docs/cleanroom/COMMODORE.md`)
@@ -141,16 +141,16 @@ Every known gap, per platform, with where it is documented in the code or the cl
 
 ## MSX / MSX2
 
-- **Moai no Hibou: garbled screen.** In the libretro comparison (NesTest lrcompare, docs/site/data/compare/msx.json) Moai no Hibou (Japan) shows striped garbage from the first frames and a garbled title screen on BeamRacer's built-in BIOS, where blueMSX shows the title and the game. Not yet tried with the original BIOS; cause not yet found. (`docs/site/data/compare/msx.json`)
 - **BASIC cartridges need the original ROMs.** Cartridges that hold a BASIC program (their header's TEXT entry) cannot run on the built-in BIOS, which has no BASIC; the start screen says so. (`src/MsxCore/MsxBios.cs`)
-- **Games that end on the built-in start screen.** No cartridge took over: R-Type and King Knight's boards, and a few others, are not started by the built-in BIOS (cause not yet found). (`compat sweeps on branch msx`)
+- **Games that end on the built-in start screen.** No cartridge took over: R-Type's board and a few others are not started by the built-in BIOS (cause not yet found). (`compat sweeps on branch msx`)
 - **Japanese text in the BIOS font.** The built-in font has no kana or graphic characters of the Japanese character set, so games that print Japanese through the BIOS show other glyphs. (`src/MsxCore/MsxFont.cs`)
 - **Blank or still pictures after 60 s.** Some wait in menus for keys the sweep's script does not press; others stop on a blank screen (causes not yet found: likely BIOS calls behaving differently from the originals, mapper guesses such as Aleste's and Fantasy Zone II's, and page-0 starters like Beam Rider; unverified). (`compat sweeps on branch msx`)
-- **Sweep, MSX.** 0 fail, 0 unsupported, 109 flagged of 545 (2026-12-22): [list](compat/msx.md).
-- **Sweep, MSX2.** 0 fail, 0 unsupported, 28 flagged of 149 (2026-12-22): [list](compat/msx.md).
+- **Sweep, MSX.** 0 fail, 0 unsupported, 100 flagged of 545 (2026-12-22): [list](compat/msx.md).
+- **Sweep, MSX2.** 0 fail, 0 unsupported, 27 flagged of 149 (2026-12-22): [list](compat/msx.md).
 
 ## Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx
 
+- **7800: Kung-Fu Master's play-field colours.** In the libretro comparison (docs/site/data/compare/a7800.json) the roof, walls and floor of Kung-Fu Master (USA) show the colours meant for the band above them (floor blue where ProSystem shows it yellow). Not the palette: the title screen's colours agree, and the palette's 25.7-degree hue step with hue 1 gold matches the public NTSC measurements. The game sets its colours from a chain of display-list-interrupt handlers, one step per interrupt, and a frame has 13 interrupts for 12 steps, so one interrupt must re-run a step; in BeamRacer that is the interrupt for the two-line zone at line 42, which comes while the step started at line 40 is still waiting on WSYNC, and from there every band gets its colours one step late (traced with a probe of the colour registers, the handler pointer at 48h and the interrupts). ProSystem's picture matches the chain one step further on. Starting the DMA seven CPU cycles into the line (as Eric Ball's 7800 wiki describes) moved the chain to another wrong alignment, so where in the line MARIA's DMA and the interrupt fall needs a better model; not yet fixed. (`src/AtariCore/A7800/Atari7800.cs`)
 - **Supercharger multiload and a few tapes.** Rabbit Transit stops at its second load; Dragonstomper and Frogger jam; Fireball shows nothing; Communist Mutants and Suicide Mission freeze. (`src/AtariCore/A2600/Cart2600.Ar.cs`)
 - **2600 schemes not built.** DPC+ (ARM cartridges), MegaBoy's F0 and the 3E+ / CDF families are not built. Tapper's switching is not recognised. (`src/AtariCore/A2600/Cart2600.cs`)
 - **No 7800 high score cartridge.** Games that save high scores to the cartridge do not keep them. (`src/AtariCore/A7800/Cart7800.cs`)

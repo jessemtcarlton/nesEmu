@@ -9,227 +9,226 @@
     {
       "title": "16t (Japan) (SegaNet)",
       "status": "close",
-      "ssim": 0.9414,
+      "ssim": 0.9583,
       "videoOffset": 1,
       "videoDivergence": 429,
-      "ram": 0.9925,
-      "ramIdentical": 4,
-      "ramDivergence": 1,
-      "audio": 0.8211
+      "ram": 0.9905,
+      "ramIdentical": 6,
+      "ramDivergence": 3,
+      "audio": 0.8106
     },
     {
       "title": "Asterix and the Great Rescue (USA)",
-      "status": "close",
-      "ssim": 0.966,
+      "status": "match",
+      "ssim": 0.9833,
       "videoOffset": 0,
-      "videoDivergence": 320,
-      "ram": 0.9932,
+      "videoDivergence": 965,
+      "ram": 0.9952,
       "ramIdentical": 12,
       "ramDivergence": 12,
-      "audio": 0.9864
+      "audio": 0.988
     },
     {
       "title": "Blockbuster World Video Game Championship II (USA)",
       "status": "close",
-      "ssim": 0.9502,
-      "videoOffset": 2,
-      "videoDivergence": 241,
-      "ram": 0.8734,
+      "ssim": 0.9947,
+      "videoOffset": 0,
+      "videoDivergence": 267,
+      "ram": 0.8757,
       "ramIdentical": 2,
       "ramDivergence": 2,
-      "audio": 0.9667
+      "audio": 0.9976
     },
     {
       "title": "Chester Cheetah - Wild Wild Quest (USA)",
-      "status": "close",
-      "ssim": 0.9614,
-      "videoOffset": 6,
-      "videoDivergence": 895,
-      "ram": 0.9918,
-      "ramIdentical": 96,
+      "status": "match",
+      "ssim": 0.9875,
+      "videoOffset": 2,
+      "videoDivergence": 899,
+      "ram": 0.9942,
+      "ramIdentical": 108,
       "ramDivergence": 76,
-      "audio": 0.856
+      "audio": 0.8756
     },
     {
       "title": "Deadly Moves (USA)",
       "status": "match",
-      "ssim": 0.9936,
+      "ssim": 0.9967,
       "videoOffset": 1,
-      "videoDivergence": 399,
-      "ram": 0.9933,
+      "videoDivergence": 638,
+      "ram": 0.9946,
       "ramIdentical": 6,
       "ramDivergence": 2,
-      "audio": 0.9625
+      "audio": 0.9621
     },
     {
       "title": "Eliminate Down (Japan)",
-      "status": "close",
-      "ssim": 0.9514,
-      "videoOffset": 1,
-      "videoDivergence": 318,
-      "ram": 0.9865,
-      "ramIdentical": 0,
-      "ramDivergence": -1,
-      "audio": 0.8874
+      "status": "match",
+      "ssim": 0.9719,
+      "videoOffset": 0,
+      "videoDivergence": 321,
+      "ram": 0.9876,
+      "ramIdentical": 2,
+      "ramDivergence": 2,
+      "audio": 0.9163
     },
     {
       "title": "Formula One (USA)",
       "status": "match",
-      "ssim": 0.9829,
-      "videoOffset": 4,
-      "videoDivergence": 358,
-      "ram": 0.9911,
+      "ssim": 0.9862,
+      "videoOffset": 1,
+      "videoDivergence": 364,
+      "ram": 0.9916,
       "ramIdentical": 6,
       "ramDivergence": 6,
-      "audio": 0.8996
+      "audio": 0.9837
     },
     {
       "title": "Hellfire (USA)",
       "status": "match",
-      "ssim": 0.988,
-      "videoOffset": 2,
-      "videoDivergence": 189,
+      "ssim": 0.9946,
+      "videoOffset": 0,
+      "videoDivergence": 193,
       "ram": 0.9631,
       "ramIdentical": 6,
       "ramDivergence": 6,
-      "audio": 0.8843
+      "audio": 0.903
     },
     {
       "title": "Joe Montana II - Sports Talk Football (World) (Rev A)",
       "status": "close",
-      "ssim": 0.9771,
-      "videoOffset": 3,
-      "videoDivergence": 299,
-      "ram": 0.8823,
+      "ssim": 0.9845,
+      "videoOffset": 2,
+      "videoDivergence": 301,
+      "ram": 0.8821,
       "ramIdentical": 5,
       "ramDivergence": 5,
-      "audio": 0.932
+      "audio": 0.8866
     },
     {
       "title": "Lion King, The (World)",
       "status": "match",
-      "ssim": 0.9811,
-      "videoOffset": 9,
-      "videoDivergence": 1192,
-      "ram": 0.9864,
-      "ramIdentical": 82,
+      "ssim": 0.992,
+      "videoOffset": 3,
+      "videoDivergence": 1198,
+      "ram": 0.9917,
+      "ramIdentical": 87,
       "ramDivergence": 71,
-      "audio": 0.88
+      "audio": 0.8947
     },
     {
       "title": "Micro Machines (USA) (Rev 1)",
       "status": "match",
-      "ssim": 0.9766,
+      "ssim": 0.9923,
       "videoOffset": 1,
-      "videoDivergence": 52,
-      "ram": 0.9908,
+      "videoDivergence": 56,
+      "ram": 0.9929,
       "ramIdentical": 2,
       "ramDivergence": 2,
-      "audio": 0.9592
+      "audio": 0.9728
     },
     {
       "title": "NewZealand Story, The (Japan)",
       "status": "match",
-      "ssim": 0.9929,
-      "videoOffset": 1,
-      "videoDivergence": 352,
-      "ram": 0.995,
+      "ssim": 0.9952,
+      "videoOffset": 0,
+      "videoDivergence": 353,
+      "ram": 0.9965,
       "ramIdentical": 41,
       "ramDivergence": 39,
-      "audio": 0.9331
+      "audio": 0.9618
     },
     {
       "title": "Paperboy (USA, Europe)",
-      "status": "diverges",
-      "ssim": 0.541,
+      "status": "match",
+      "ssim": 0.9942,
       "videoOffset": 0,
-      "videoDivergence": 38,
-      "ram": 0.9586,
+      "videoDivergence": 50,
+      "ram": 0.9593,
       "ramIdentical": 10,
       "ramDivergence": 10,
-      "audio": 0.5309,
-      "verdict": "ours",
-      "note": "BeamRacer stays on the menu through the Start presses; Genesis Plus GX starts a game (known issue)"
+      "audio": 0.9757
     },
     {
       "title": "Prince of Persia (USA)",
       "status": "match",
-      "ssim": 0.9937,
-      "videoOffset": 2,
-      "videoDivergence": 409,
-      "ram": 0.9693,
-      "ramIdentical": 5,
+      "ssim": 0.994,
+      "videoOffset": 0,
+      "videoDivergence": 399,
+      "ram": 0.9694,
+      "ramIdentical": 6,
       "ramDivergence": 2,
-      "audio": 0.9289
+      "audio": 0.9802
     },
     {
       "title": "Road Rash 3 (USA, Europe)",
       "status": "close",
-      "ssim": 0.9698,
-      "videoOffset": 3,
-      "videoDivergence": 225,
-      "ram": 0.955,
+      "ssim": 0.9866,
+      "videoOffset": 0,
+      "videoDivergence": 224,
+      "ram": 0.9128,
       "ramIdentical": 212,
       "ramDivergence": 2,
-      "audio": 0.9271
+      "audio": 0.9275
     },
     {
       "title": "Simpsons, The - Bart vs. the Space Mutants (USA, Europe) (Rev A)",
       "status": "close",
-      "ssim": 0.9892,
-      "videoOffset": 0,
+      "ssim": 0.9959,
+      "videoOffset": -1,
       "videoDivergence": 355,
-      "ram": 0.8957,
+      "ram": 0.8958,
       "ramIdentical": 2,
       "ramDivergence": 2,
-      "audio": 0.9883
+      "audio": 0.9572
     },
     {
       "title": "Street Fighter II' - Special Champion Edition (USA)",
       "status": "close",
-      "ssim": 0.995,
+      "ssim": 0.9972,
       "videoOffset": 0,
-      "videoDivergence": 1238,
-      "ram": 0.9114,
+      "videoDivergence": -1,
+      "ram": 0.9115,
       "ramIdentical": 224,
       "ramDivergence": 224,
-      "audio": 0.9463
+      "audio": 0.9465
     },
     {
       "title": "Tecmo Super Hockey (USA)",
       "status": "match",
-      "ssim": 0.97,
-      "videoOffset": 10,
-      "videoDivergence": 251,
-      "ram": 0.9898,
-      "ramIdentical": 0,
-      "ramDivergence": -1,
-      "audio": 0.9287
+      "ssim": 0.9944,
+      "videoOffset": 3,
+      "videoDivergence": 261,
+      "ram": 0.9948,
+      "ramIdentical": 4,
+      "ramDivergence": 4,
+      "audio": 0.9384
     },
     {
       "title": "Troy Aikman NFL Football (USA)",
       "status": "match",
-      "ssim": 0.9918,
+      "ssim": 0.9951,
       "videoOffset": 1,
-      "videoDivergence": 596,
-      "ram": 0.9947,
+      "videoDivergence": 1500,
+      "ram": 0.9957,
       "ramIdentical": 12,
       "ramDivergence": 12,
-      "audio": 0.9167
+      "audio": 0.9269
     },
     {
       "title": "Where in Time Is Carmen Sandiego (USA, Europe) (En,Fr,De,Es,It)",
-      "status": "close",
-      "ssim": 0.9661,
-      "videoOffset": 0,
+      "status": "match",
+      "ssim": 0.9782,
+      "videoOffset": 1,
       "videoDivergence": 103,
-      "ram": 0.9543,
+      "ram": 0.957,
       "ramIdentical": 96,
       "ramDivergence": 2,
-      "audio": 0.9795
+      "audio": 0.9516
     }
   ],
   "triage": [
-    "9 match, 10 close: the same screens, a few frames apart."
+    "14 match, 6 close: the same screens, a few frames apart.",
+    "Paperboy stayed on its menu through Start: a VRAM word took one access slot during the picture instead of two (fixed: the menu polls the pad every tenth frame and its loop ran fast)."
   ]
 }

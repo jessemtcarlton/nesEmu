@@ -1257,73 +1257,73 @@ Run 2026-12-22 with NesTest lrcompare, 1800 frames per game from power-on, compa
 
 Findings:
 
-- 9 match, 10 close: the same screens, a few frames apart.
+- 14 match, 6 close: the same screens, a few frames apart.
+- Paperboy stayed on its menu through Start: a VRAM word took one access slot during the picture instead of two (fixed: the menu polls the pad every tenth frame and its loop ran fast).
 
 | Result | Titles |
 |---|---|
-| match | 9 |
-| close | 10 |
-| diverges | 1 |
+| match | 14 |
+| close | 6 |
 
 | Title | Result | Picture | Frame offset | RAM | Sound | Verdict | Note |
 |---|---|---|---|---|---|---|---|
-| Deadly Moves (USA) | match | 0.994 | 1 | 0.993 | 0.963 |  |  |
-| Formula One (USA) | match | 0.983 | 4 | 0.991 | 0.9 |  |  |
-| Hellfire (USA) | match | 0.988 | 2 | 0.963 | 0.884 |  |  |
-| Lion King, The (World) | match | 0.981 | 9 | 0.986 | 0.88 |  |  |
-| Micro Machines (USA) (Rev 1) | match | 0.977 | 1 | 0.991 | 0.959 |  |  |
-| NewZealand Story, The (Japan) | match | 0.993 | 1 | 0.995 | 0.933 |  |  |
-| Prince of Persia (USA) | match | 0.994 | 2 | 0.969 | 0.929 |  |  |
-| Tecmo Super Hockey (USA) | match | 0.97 | 10 | 0.99 | 0.929 |  |  |
-| Troy Aikman NFL Football (USA) | match | 0.992 | 1 | 0.995 | 0.917 |  |  |
-| 16t (Japan) (SegaNet) | close | 0.941 | 1 | 0.993 | 0.821 |  |  |
-| Asterix and the Great Rescue (USA) | close | 0.966 | 0 | 0.993 | 0.986 |  |  |
-| Blockbuster World Video Game Championship II (USA) | close | 0.95 | 2 | 0.873 | 0.967 |  |  |
-| Chester Cheetah - Wild Wild Quest (USA) | close | 0.961 | 6 | 0.992 | 0.856 |  |  |
-| Eliminate Down (Japan) | close | 0.951 | 1 | 0.987 | 0.887 |  |  |
-| Joe Montana II - Sports Talk Football (World) (Rev A) | close | 0.977 | 3 | 0.882 | 0.932 |  |  |
-| Road Rash 3 (USA, Europe) | close | 0.97 | 3 | 0.955 | 0.927 |  |  |
-| Simpsons, The - Bart vs. the Space Mutants (USA, Europe) (Rev A) | close | 0.989 | 0 | 0.896 | 0.988 |  |  |
-| Street Fighter II' - Special Champion Edition (USA) | close | 0.995 | 0 | 0.911 | 0.946 |  |  |
-| Where in Time Is Carmen Sandiego (USA, Europe) (En,Fr,De,Es,It) | close | 0.966 | 0 | 0.954 | 0.98 |  |  |
-| Paperboy (USA, Europe) | diverges | 0.541 | 0 | 0.959 | 0.531 | ours | BeamRacer stays on the menu through the Start presses; Genesis Plus GX starts a game (known issue) |
+| Asterix and the Great Rescue (USA) | match | 0.983 | 0 | 0.995 | 0.988 |  |  |
+| Chester Cheetah - Wild Wild Quest (USA) | match | 0.988 | 2 | 0.994 | 0.876 |  |  |
+| Deadly Moves (USA) | match | 0.997 | 1 | 0.995 | 0.962 |  |  |
+| Eliminate Down (Japan) | match | 0.972 | 0 | 0.988 | 0.916 |  |  |
+| Formula One (USA) | match | 0.986 | 1 | 0.992 | 0.984 |  |  |
+| Hellfire (USA) | match | 0.995 | 0 | 0.963 | 0.903 |  |  |
+| Lion King, The (World) | match | 0.992 | 3 | 0.992 | 0.895 |  |  |
+| Micro Machines (USA) (Rev 1) | match | 0.992 | 1 | 0.993 | 0.973 |  |  |
+| NewZealand Story, The (Japan) | match | 0.995 | 0 | 0.997 | 0.962 |  |  |
+| Paperboy (USA, Europe) | match | 0.994 | 0 | 0.959 | 0.976 |  |  |
+| Prince of Persia (USA) | match | 0.994 | 0 | 0.969 | 0.98 |  |  |
+| Tecmo Super Hockey (USA) | match | 0.994 | 3 | 0.995 | 0.938 |  |  |
+| Troy Aikman NFL Football (USA) | match | 0.995 | 1 | 0.996 | 0.927 |  |  |
+| Where in Time Is Carmen Sandiego (USA, Europe) (En,Fr,De,Es,It) | match | 0.978 | 1 | 0.957 | 0.952 |  |  |
+| 16t (Japan) (SegaNet) | close | 0.958 | 1 | 0.991 | 0.811 |  |  |
+| Blockbuster World Video Game Championship II (USA) | close | 0.995 | 0 | 0.876 | 0.998 |  |  |
+| Joe Montana II - Sports Talk Football (World) (Rev A) | close | 0.985 | 2 | 0.882 | 0.887 |  |  |
+| Road Rash 3 (USA, Europe) | close | 0.987 | 0 | 0.913 | 0.928 |  |  |
+| Simpsons, The - Bart vs. the Space Mutants (USA, Europe) (Rev A) | close | 0.996 | -1 | 0.896 | 0.957 |  |  |
+| Street Fighter II' - Special Champion Edition (USA) | close | 0.997 | 0 | 0.912 | 0.947 |  |  |
 
 ### 32X against PicoDrive 2.05-dbdec26
 
-Run 2026-12-22 with NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±10 frames; 20 titles spread over the set.
+Run 2026-12-22 with NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±60 frames; 20 titles spread over the set.
 
 Findings:
 
-- PicoDrive is the only 32X reference; several offsets reach the ±10-frame edge (start-up timing differs by more), so most differences are not yet triaged.
-- Two to look at: in Virtua Fighter the attract mode's HUD (from the Mega Drive VDP) is missing in BeamRacer at frame 1799, and in Knuckles' Chaotix the title's searchlight beams and stars differ. Both concern how the Mega Drive and 32X pictures are layered; whose behaviour it is is unknown.
+- PicoDrive is the only 32X reference and starts the games 20-60 frames sooner than BeamRacer's built-in boot program, which sums the cartridge first (as the 32X boot is documented to); offsets are searched within ±60 frames, and a scripted press often lands on different screens.
+- The two earlier questions about layering are answered: Virtua Fighter's missing HUD was PicoDrive in a game and BeamRacer in attract mode (with --idle both show the attract fight without a HUD), and Knuckles' Chaotix's beams and stars are the same intro at different moments. No composition difference was found.
 
 | Result | Titles |
 |---|---|
-| close | 7 |
-| diverges | 13 |
+| close | 9 |
+| diverges | 11 |
 
 | Title | Result | Picture | Frame offset | RAM | Sound | Verdict | Note |
 |---|---|---|---|---|---|---|---|
-| Blackthorne (USA) | close | 0.912 | 0 | 0.997 | 0.813 |  |  |
-| Cosmic Carnage (Japan, USA) (En) | close | 0.935 | 0 | 0.924 | 0.828 |  |  |
-| Mortal Kombat II (Japan, USA) (En) | close | 0.952 | 0 | 0.846 | 0.893 |  |  |
-| Pitfall - The Mayan Adventure (USA) | close | 0.877 | 6 | 0.983 | 0.801 |  |  |
-| Primal Rage (USA, Europe) | close | 0.924 | 0 | 0.988 | 0.88 |  |  |
-| Toughman Contest (USA, Europe) | close | 0.927 | 1 | 0.947 | 0.777 |  |  |
-| World Series Baseball Starring Deion Sanders (USA) | close | 0.939 | 1 | 0.925 | 0.917 |  |  |
-| After Burner Complete (Japan, USA) (En) | diverges | 0.801 | 3 | 0.846 | 0.939 |  |  |
+| Blackthorne (USA) | close | 0.913 | -3 | 0.997 | 0.848 |  |  |
+| Cosmic Carnage (Japan, USA) (En) | close | 0.936 | 0 | 0.924 | 0.821 |  |  |
+| Kolibri (USA, Europe) | close | 0.95 | -43 | 0.996 | 0.907 |  |  |
+| Mortal Kombat II (Japan, USA) (En) | close | 0.953 | 1 | 0.846 | 0.889 |  |  |
+| Pitfall - The Mayan Adventure (USA) | close | 0.876 | 5 | 0.985 | 0.799 |  |  |
+| Primal Rage (USA, Europe) | close | 0.924 | 1 | 0.988 | 0.869 |  |  |
+| Sangokushi IV (Japan) | close | 0.861 | -42 | 0.993 | 0.891 |  |  |
+| Toughman Contest (USA, Europe) | close | 0.931 | 1 | 0.938 | 0.778 |  |  |
+| World Series Baseball Starring Deion Sanders (USA) | close | 0.938 | 0 | 0.925 | 0.909 |  |  |
+| After Burner Complete (Japan, USA) (En) | diverges | 0.796 | 2 | 0.92 | 0.932 |  |  |
 | Amazing Spider-Man, The - Web of Fire (USA) | diverges | 0.736 | 1 | 0.879 | 0.84 |  |  |
-| Darxide (Europe) (En,Fr,De,Es) | diverges | 0.62 | 5 | 0.985 | 0.981 |  |  |
-| FIFA Soccer 96 (Europe) (En,Fr,De,Es,It,Sv) | diverges | 0.767 | 0 | 0.978 | 0.839 |  |  |
-| Knuckles' Chaotix (Japan, USA) (En) | diverges | 0.751 | 3 | 0.881 | 0.842 | unknown | title: searchlight beams shown by BeamRacer, stars by PicoDrive |
-| Kolibri (USA, Europe) | diverges | 0.85 | -10 | 0.989 | 0.808 |  |  |
-| NBA Jam - Tournament Edition (World) | diverges | 0.792 | -8 | 0.987 | 0.917 |  |  |
-| Sangokushi IV (Japan) | diverges | 0.842 | -10 | 0.986 | 0.982 |  |  |
+| Darxide (Europe) (En,Fr,De,Es) | diverges | 0.654 | 22 | 0.985 | 0.923 |  |  |
+| FIFA Soccer 96 (Europe) (En,Fr,De,Es,It,Sv) | diverges | 0.768 | 1 | 0.977 | 0.837 |  |  |
+| Knuckles' Chaotix (Japan, USA) (En) | diverges | 0.758 | -22 | 0.881 | 0.861 | boot | the same intro city with searchlight beams on both sides (lrcompare --idle); BeamRacer runs about 22-58 frames later, so the frames compared are at different points of the fade and the beams' sweep |
+| NBA Jam - Tournament Edition (World) | diverges | 0.843 | -41 | 0.994 | 0.917 |  |  |
 | Star Trek - Starfleet Academy - Starship Bridge Simulator (USA) | diverges | 0.731 | 2 | 0.992 | 0.415 |  |  |
-| Star Wars Arcade (USA) | diverges | 0.806 | 3 | 0.97 | 0.936 |  |  |
-| T-MEK (USA, Europe) | diverges | 0.543 | -10 | 0.98 | 0.697 |  |  |
-| Virtua Fighter (Japan, USA) (En) | diverges | 0.499 | -10 | 0.962 | 0.555 | unknown | no HUD over the fight in BeamRacer's attract mode at frame 1799; a different attract fight |
-| WWF WrestleMania - The Arcade Game (USA) | diverges | 0.421 | -10 | 0.687 | 0.563 | unknown | PicoDrive has taken the menu input into a match; BeamRacer is on the title select |
+| Star Wars Arcade (USA) | diverges | 0.822 | -28 | 0.98 | 0.886 |  |  |
+| T-MEK (USA, Europe) | diverges | 0.578 | -33 | 0.98 | 0.901 |  |  |
+| Virtua Fighter (Japan, USA) (En) | diverges | 0.577 | -45 | 0.971 | 0.556 | boot | PicoDrive took the Start at frame 600 into a game (its HUD); BeamRacer, about 45 frames later from its boot, was still before the title and stays in attract mode. With no input (--idle) both show attract fights without a HUD |
+| WWF WrestleMania - The Arcade Game (USA) | diverges | 0.377 | -16 | 0.692 | 0.561 | unknown | PicoDrive has taken the menu input into a match; BeamRacer is on the title select |
 
 ### Sega CD against Genesis Plus GX v1.7.4 51348f6
 
