@@ -64,6 +64,23 @@ hardware's constants (facts, not code); fullsnes is credited as the source.
   HTIME position inside it raises the IRQ at the refresh's end: HTIME 83h-8Ch always, up to about 8Fh depending on the
   crossing access. Shown by the gsutest check "an HTIME inside the DRAM refresh raises the H/V IRQ once a frame"
   (HTIME 8Ch) and by Ring ni Kakero (HTIME 8Eh), whose baseline result changed with the fix.
+- The auto-joypad read starts where fullsnes ("SNES Controllers I/O Ports - Automatic Reading") puts it: "between H=32.5
+  and H=95.5 of the first V-Blank scanline ... at H=74.5 on the first frame, and thereafter some multiple of 256 cycles after
+  the start of the previous read that falls within the observed range", and lasts 4224 clocks. The core keeps the reads on
+  the 256-clock grid from the first (reset is H=0 of line 0, so the first read is 225 x 1364 + 298 clocks after it) and takes
+  the first grid point at or after H=32.5; an NTSC frame is 248 (or 244) clocks past a multiple of 256, so the start moves
+  8 or 12 clocks earlier a frame and wraps from H=32.5 to H=96.5. The range fullsnes gives is 252 clocks wide, 4 less than
+  the grid, so which grid point is taken at the low end is a choice (unverified). **What was wrong:** the read started 520
+  clocks (H=130) into line 225 every frame, past the range. Aero the Acro-Bat (USA) stayed on its Iguana logo for good: its
+  NMI handler waits for the read's end, and the logo's 16-bit countdown at $09 is decremented by both the NMI handler and
+  the main loop, which stops it only when its own decrement reaches zero. A decompression of about 109 frames runs between
+  the two; with 134-390 clocks lost in every NMI it ended 11 lines into frame 1453's vblank instead of 12 lines before it
+  (frame 1452), after the NMI rather than before, so the NMI's decrement reached zero and the main loop, seeing only odd
+  values from then on, never does. Found with `snesrun --watch-bus 7E0009` and `--stop-at 84A3E3 --stop-from 1345`; the
+  sound ports were idle (no SPC700 handshake was involved). The margin in this core is thin: with the read fixed at H=74.5
+  every frame (no grid) the game still hangs here, and the decompression now ends only 12 lines before the vblank (other
+  timing in the core could still move it; unverified on hardware). Checked by `snestest --part joypad` (the read's edges,
+  latched with $2137) and `snestest --roms <Super NES folder>` (Aero the Acro-Bat 1 and 2 go on past frame 1500).
 - PAL master clock 21.28137 MHz; 312 lines of 1364 clocks = 425568 clocks: **50.0070 Hz**.
 - The sound module runs from its own 24.576 MHz crystal: the SPC700 at 1.024 MHz, one DSP sample per 32 SPC700 clocks
   (32000 Hz). The ratio to the master clock is 5632 / 118125 (NTSC) and 102400 / 2128137 (PAL).

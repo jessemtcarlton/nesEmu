@@ -361,9 +361,9 @@ public sealed partial class Snes : ICpuBus
     /// Controllers I/O Ports - Automatic Reading"): the read "begins between H=32.5 and H=95.5 of the first V-Blank scanline ...
     /// Specifically, it begins at H=74.5 on the first frame, and thereafter some multiple of 256 cycles after the start of the
     /// previous read that falls within the observed range." The reads are kept on that 256-clock grid from the first one, taking
-    /// the first grid point at or after H=32.5 (130 clocks). A frame is 357368 clocks (248 mod 256), so the start moves 8 clocks
-    /// earlier each frame and jumps back by 256 at the low end. (It used to start 520 clocks, H=130, into the line: past the range,
-    /// so a game that waits for the read in its NMI handler lost 150-220 clocks a frame; Aero the Acro-Bat's Iguana logo counts
+    /// the first grid point at or after H=32.5 (130 clocks). An NTSC frame is 357368 clocks (248 mod 256; 357364 with the short line),
+    /// so the start moves 8 or 12 clocks earlier each frame and jumps back by 256 at the low end. (It used to start 520 clocks, H=130, into the line: past the range,
+    /// so a game that waits for the read in its NMI handler lost 134-390 clocks a frame; Aero the Acro-Bat's Iguana logo counts
     /// frames with one counter in the NMI handler and one in its main loop, and the lost time put the end of a decompression on
     /// the wrong side of an NMI, so its countdown stepped over zero and the logo stayed for good.)
     /// </summary>

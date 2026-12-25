@@ -48,7 +48,7 @@ static partial class SnesTest
     /// The auto-joypad read's window (fullsnes "SNES Controllers I/O Ports - Automatic Reading"): it begins between H=32.5 and
     /// H=95.5 of the first vblank line, at H=74.5 on the first frame and then on a 256-clock grid from there, and lasts 4224 master
     /// clocks. Aero the Acro-Bat's NMI handler waits for the read's end; with the read starting at H=130 (as it did), every frame
-    /// lost 150-220 clocks and the game stayed on the Iguana logo.
+    /// lost 134-390 clocks and the game stayed on the Iguana logo.
     /// </summary>
     static int RunJoypadTiming()
     {

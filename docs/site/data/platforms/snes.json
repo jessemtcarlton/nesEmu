@@ -37,6 +37,8 @@
     { "suite": "Super FX", "command": "NesTest gsutest", "result": "163 / 163 (synthetic GSU and 65C816 programs)", "passed": 163, "total": 163, "source": "branch snes-superfx" },
     { "suite": "PeterLemon GSUTest (31 instruction programs)", "command": "NesTest sneschips trace <rom> 300 --pngs 300", "result": "all rows PASS (pictures looked at)", "passed": 31, "total": 31, "source": "branch snes-superfx" },
     { "suite": "H/V timer IRQ inside the DRAM refresh", "command": "NesTest gsutest", "result": "an HTIME of 8Ch inside the refresh raises the IRQ (fixed on branch snes-superfx: HTIME 83h-8Ch always, up to about 8Fh, were lost before; Ring ni Kakero, HTIME 8Eh, changed in the baseline)", "source": "branch snes-superfx" },
+    { "suite": "Auto-joypad read timing (synthetic program, H/V counter latch)", "command": "NesTest snestest --part joypad", "result": "5 / 5: first read at H=74.5, starts within H=32.5-95.5 on a 256-clock grid, 4224 clocks long", "passed": 5, "total": 5, "source": "branch snes-aero-hang" },
+    { "suite": "Aero the Acro-Bat 1 and 2 past the Iguana logo (opt-in, the user's games)", "command": "NesTest snestest --roms <Super NES folder>", "result": "2 / 2 (Aero the Acro-Bat stayed on the Iguana logo before the auto-joypad fix)", "passed": 2, "total": 2, "source": "branch snes-aero-hang" },
     { "suite": "MSU-1 (synthetic files written by the test)", "command": "NesTest msutest", "result": "92 of 92 checks pass (two runs)", "passed": 92, "total": 92, "source": "this change" }
   ],
   "compat": ["snes", "bs", "snes-superfx", "snes-sa1"],
@@ -54,6 +56,7 @@
     { "title": "Scanline renderer", "detail": "Register changes in the middle of a line are not shown.", "source": "src/SnesCore/SnesPpu.Render.cs" },
     { "title": "Interlace fields", "detail": "BG/OBJ interlace is not drawn per field (reading of the code, unverified on a game).", "source": "src/SnesCore/SnesPpu.Render.cs" },
     { "title": "OAM/CGRAM writes during display", "detail": "Accepted; only VRAM is limited to blanking.", "source": "src/SnesCore/SnesPpu.cs" },
+    { "title": "Timing margins", "detail": "Aero the Acro-Bat leaves its Iguana logo only because a 109-frame decompression ends 12 lines before a vblank; with the auto-joypad read at a fixed H=74.5 it ended after it and the logo stayed. Other small timing errors in the core could move it back (unverified on hardware).", "source": "docs/cleanroom/SNESCORE.md", "games": ["Aero the Acro-Bat (USA)"] },
     { "title": "Instant multiply/divide", "detail": "Results are ready at once instead of after 8/16 cycles.", "source": "src/SnesCore/Snes.cs" },
     { "title": "DMA start", "detail": "General-purpose DMA starts after the instruction that wrote $420B, not on the write cycle.", "source": "src/SnesCore/Snes.cs" },
     { "title": "S-DSP per sample", "detail": "Emulated per sample, not per DSP cycle; the APU TEST register is ignored.", "source": "src/SnesCore/SnesDsp.cs" },

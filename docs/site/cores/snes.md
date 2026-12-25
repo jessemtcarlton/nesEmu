@@ -165,7 +165,11 @@ row is hi-res and doubles the pixels of the normal rows. Hosts show the picture 
 **CPU-side I/O** ($4200-$421F, `Snes.WriteIo` / `ReadIo`): NMITIMEN, WRIO (with the counter latch on bit 7 falling), the
 multiplier and divider (results available at once; divide by zero gives $FFFF and the dividend as remainder), HTIME /
 VTIME, MDMAEN / HDMAEN, MEMSEL, RDNMI, TIMEUP, HVBJOY (H-blank when H >= 1096 or < 4; auto-joypad busy for 4224 clocks
-starting 520 clocks into vblank), the auto-joypad registers $4218-$421F and the serial ports $4016 / $4017.
+from where the read starts), the auto-joypad registers $4218-$421F and the serial ports $4016 / $4017. The auto-joypad read
+starts as fullsnes gives it: at H=74.5 of line 225 on the first frame, then on a 256-clock grid from there, at the first grid
+point at or after H=32.5 (`Snes.AutoJoypadStart`; it moves 8 or 12 clocks earlier a frame through H=32.5-96.5). It used to
+start at H=130 every frame, past fullsnes' range, which kept Aero the Acro-Bat on the Iguana logo (SNESCORE.md, "Timing
+constants"). `NesTest snestest --part joypad` measures the read's edges with the H/V counter latch.
 
 ## Audio
 
@@ -313,6 +317,8 @@ choice, nothing firmware-related travels with save states.
 | `NesTest snestest --part spc` | SingleStepTests SPC700 (SLEEP / STOP skipped) | All pass (commit `8c6462a`) |
 | `NesTest snestest --part roms` | gilyon cputest-basic / cputest-full / spctest; krom CPU tests; krom picture ROMs shown after 2 s | gilyon all "Success", krom CPU 30/30 (commit `d6013bf`) |
 | `NesTest snestest --part state` | Sample counts at 44100 / 48000 Hz, determinism of two consoles, raw and file save-state round trips, damaged state refused | (no stored figure) |
+| `NesTest snestest --part joypad` (`SnesTest.Joypad.cs`) | The auto-joypad read's edges, latched with $2137 by a synthetic program over 64 frames: the first read at H=74.5 of line 225, every start between H=32.5 and H=95.5, the start moving frame to frame (the 256-clock grid), 4224 clocks long, ending in line 228 | 5 / 5 (branch `snes-aero-hang`) |
+| `NesTest snestest --roms <Super NES folder>` (opt-in) | Aero the Acro-Bat 1 and 2 go on past frame 1500 (at least 4 other pictures by frame 3000, Start and A pressed from frame 1800); only picture hashes are compared | 2 / 2 (branch `snes-aero-hang`; Aero the Acro-Bat failed before the fix) |
 | `NesTest msutest` (`SnesMsuTest*.cs`) | MSU-1 on synthetic files, written by the test: ID, data port (busy reads, the 32-bit wrap), track select (busy bits, stop), control writes while busy, loop, stop and repeat change, loop past the end, missing track, linear and ramped volume, the level and loop click after resampling, the soft limit, zip entries (stored and deflated, read in any order), the 8 MiB deflate cap and its notice at the host, a damaged deflated track through `RunFrame`, an opener that refuses access (no throw out of the frame), a 6 MB noise-like deflated track to its end and its repeat and rewind steps, the bus at $2000, save states (into a new console, into a game without the files, the state hash, the section's magic, signature, length and trailing bytes refused with the console unchanged), a reset returns the chip to its power-on state, the library, the netplay refusal, the joiner, the movie render against live play, the movie flag, closing the game, the libretro unload closing the files | 92 of 92 checks pass (two runs, this build); `NesTest statewalk snes` passes (a raw load allocates 376 B, as on main) |
 | `NesTest coretest` (`CoreTest.Snes.cs`) | Rewind, run-ahead with exact audio, rollback netplay, movies with a power cycle, RAM search, achievements map | All pass (commit `0769a3c`) |
 | `NesTest gsutest` | Super FX: instructions, caches, PLOT / RPIX and the bitplane bytes, the header, bus ownership, STOP's IRQ through the console, CLSR, a save state mid-program (synthetic programs only) | 163 / 163 |
@@ -320,7 +326,7 @@ choice, nothing firmware-related travels with save states.
 | `NesTest sneschips sweep` | Boots every chip game of a set for 60 s (`--chip`, `--pngs N`) | 16 DSP-1 games load and run (SNESCHIPS.md); 34 SA-1 games run, pictures checked by eye |
 | `NesTest sa1test` | The SA-1 on synthetic cartridges built by the test: map, protection, vectors, CPU speeds, interrupts, timer, math, bit reader, DMA, character conversion, save states | 105 checks pass |
 | `NesTest sneschips trace --script` | Logs chip commands and mode 7 registers with scripted input | Used for Mario Kart, Pilotwings, Mega Man X3, F1 ROC II (SNESCHIPS.md) |
-| `NesTest snesrun <rom>` / `snessweep` | Boot one game headless / sort a library into boots, black screen, crash, unsupported | (no stored figure) |
+| `NesTest snesrun <rom>` / `snessweep` | Boot one game headless / sort a library into boots, black screen, crash, unsupported. snesrun's diagnostics: `--trace N`, `--stop-at PC [--stop-from F]` (prints the line and clock reached), `--count-pc`, `--ports N [--ports-from F]`, `--spctrace N` (the SPC700's last N instructions and its last writes to $F0-$FF), `--watch-bw`, `--watch-bus ADDRESS` (the instruction that changed a byte of work RAM) | (no stored figure) |
 
 Test ROMs are fetched by `scripts/fetch-snes-testroms.sh` into `testroms/snes`. The Satellaview and Sufami Turbo sets have baseline files
 (`bs-set.json`, `st-set.json`); none covers the Super NES library.
