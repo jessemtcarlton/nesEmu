@@ -114,8 +114,9 @@ public partial class MainActivity
             var cur = p.Current;
             // the folder the track goes to: the list's own (its entry's path is the folder and the entry's name), or (a music file opened from
             // the library) the folder of its document
-            string? root = cur != null && cur.Path.StartsWith("/library/", StringComparison.Ordinal) && cur.Path.EndsWith(cur.Name, StringComparison.Ordinal)
-                ? cur.Path[..(cur.Path.Length - cur.Name.Length)] : null;
+            string rel = cur?.Name.Replace('\\', '/') ?? ""; // a name written with a backslash is the file's path with "/"
+            string? root = cur != null && cur.Path.StartsWith("/library/", StringComparison.Ordinal) && cur.Path.EndsWith(rel, StringComparison.Ordinal)
+                ? cur.Path[..(cur.Path.Length - rel.Length)] : null;
             if (cur == null) refusal = "Nothing is playing.";
             else
             {
@@ -123,7 +124,7 @@ public partial class MainActivity
                 if (root == null) refusal = MusicFolders.NotInLibrary;
                 else
                 {
-                    foreach (var t in p.CurrentFileTracks()) { tracks.Add(new MusicEntry { Path = root + cur.Name, Name = cur.Name, Format = t.Format, Track = t.Track }); titles.Add(p.TitleOf(t)); }
+                    foreach (var t in p.CurrentFileTracks()) { tracks.Add(new MusicEntry { Path = root + rel, Name = cur.Name, Format = t.Format, Track = t.Track }); titles.Add(p.TitleOf(t)); }
                     if (tracks.Count == 0) refusal = "Nothing is playing.";
                     else track = tracks.FirstOrDefault(x => x.Track == (p.Current?.Track ?? -1)) ?? tracks[0];
                 }

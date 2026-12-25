@@ -1,3 +1,4 @@
+using System.Text;
 using NesAndroid;
 using NesCore.Nsf;
 using NesCore.Music;
@@ -235,5 +236,118 @@ static partial class MusicTest
     {
         try { a(); return false; }
         catch (InvalidDataException) { return true; }
+    }
+
+    /// <summary>A list of files: the ones named "bad..." refuse their start (a damaged track), "nre..." throws a NullReferenceException on open (a
+    /// bug of an engine or a host), the others play as RAMP tones.</summary>
+    static MusicPlayer ListOf(NsfRepeat repeat, params string[] names)
+    {
+        var pl = new MusicPlayer(path => path.StartsWith("bad", StringComparison.Ordinal) ? new StartFailEngine(1, 0)
+            : path.StartsWith("nre", StringComparison.Ordinal) ? Slip() : new RampEngine())
+        { SampleRate = 48000, Repeat = repeat };
+        foreach (var n in names) pl.Entries.Add(new MusicEntry { Path = n, Name = n, Track = 0, LengthMs = 1000, FadeMs = 0 });
+        return pl;
+    }
+
+    static IMusicEngine Slip() { string? none = null; _ = none!.Length; return new RampEngine(); } // a real NullReferenceException, as a bug raises it
+    /// <summary>The user's steps and the stop at a refused end (MusicPlayer.StartFrom): Next and Previous wrap around the list and skip the entries
+    /// that cannot play; the stopped list has no length and no sound, so a seek on it plays nothing.</summary>
+    static void StepChecks()
+    {
+        var buf = new float[4096 * 2];
+
+        var stop = ListOf(NsfRepeat.Off, "a.ramp", "bad.ramp");
+        stop.Start(0);
+        for (int i = 0; i < 2000 && !stop.Stopped; i++) stop.Render(buf);
+        bool stoppedOnBad = stop.Stopped && stop.Index == 1;
+        stop.Seek(1000);
+        bool pendingAfterSeek = stop.SeekPending; // the guard plans no seek at all
+        DrainSeek(stop);
+        float stopPeak = 0;
+        for (int i = 0; i < 3; i++) { stop.Render(buf); stopPeak = Math.Max(stopPeak, Peak(buf)); }
+        Check("a list stopped on a refused entry keeps no engine of the file before it: a seek plays nothing and the list has no length",
+            stoppedOnBad && !pendingAfterSeek && !stop.SeekPending && stopPeak == 0 && stop.TotalMs == 0,
+            $"(stopped on bad {stoppedOnBad}, seek pending {stop.SeekPending}, peak {stopPeak}, total {stop.TotalMs} ms)");
+
+        var toBad = ListOf(NsfRepeat.Off, "a.ramp", "b.ramp", "bad.ramp");
+        toBad.Start(1);
+        bool nextWrapped = toBad.Next() && toBad.Index == 0 && !toBad.Stopped;
+        Check("Next from the second-last entry onto a refused last entry wraps to the first playable entry, which plays",
+            nextWrapped, $"(index {toBad.Index}, stopped {toBad.Stopped})");
+
+        var fromFirst = ListOf(NsfRepeat.Off, "a.ramp", "bad.ramp", "c.ramp");
+        fromFirst.Start(0);
+        bool prevWrapped = fromFirst.Previous() && fromFirst.Index == 2 && !fromFirst.Stopped;
+        Check("Previous from the first entry wraps to the last playable entry, which plays",
+            prevWrapped, $"(index {fromFirst.Index}, stopped {fromFirst.Stopped})");
+
+        var backOver = ListOf(NsfRepeat.Off, "a.ramp", "bad.ramp", "c.ramp");
+        backOver.Start(2);
+        bool skipped = backOver.Previous() && backOver.Index == 0 && !backOver.Stopped;
+        Check("Previous from the last entry onto a refused middle entry goes on backward to the first playable entry",
+            skipped, $"(index {backOver.Index}, stopped {backOver.Stopped})");
+
+        var nre = ListOf(NsfRepeat.Off, "a.ramp", "nre.ramp");
+        nre.Start(0);
+        bool refused = !nre.Start(1);
+        string nreError = nre.Entries[1].Error ?? "";
+        Check("a file whose open throws a bug's exception refuses its entry with the file's name and the type, and nothing escapes",
+            refused && nre.Stopped && nreError.Contains("nre.ramp", StringComparison.Ordinal) && nreError.Contains("NullReferenceException", StringComparison.Ordinal)
+            , $"(error \"{nreError}\")");
+    }
+
+    /// <summary>AppendText keeps the existing text exactly and adds one line; the byte cap refuses a result past MaxPlaylistBytes.</summary>
+    static void AppendChecks()
+    {
+        const string root = "/library/tree/";
+        string listPath = root + "list.m3u";
+        var track = new MusicEntry { Path = root + "sub/b.spc", Name = "sub/b.spc", Format = "SPC", Track = -1 };
+
+        string existing = "# a comment, kept as it is\n# @TITLE Kept\nbad line:: NOPE!\na.nsf::NSF,2,Second\nx" + new string('q', 5000) + ".nsf\n";
+        string kept = MusicPlaylist.AppendText(existing, listPath, track);
+        Check("adding a track keeps the existing text exactly (a comment, a title, a bad line and a 5000-character line) and adds one line after it",
+            kept == existing + "sub/b.spc\n", $"(length {kept.Length} vs {existing.Length + 10})");
+        string noEnd = MusicPlaylist.AppendText("a.nsf", listPath, track);
+        Check("a text without a final newline gets one before the track's line", noEnd == "a.nsf\nsub/b.spc\n", $"(\"{noEnd.Replace("\n", "\\n")}\")");
+
+        string probe = MusicPlaylist.AppendText("a.nsf\n", listPath, track);
+        int addBytes = Encoding.UTF8.GetByteCount(probe) - 6; // "a.nsf\n" is six bytes
+        string Fill(int bytes) => "a.nsf\n#" + new string('p', bytes - 8) + "\n"; // exactly that many bytes, with a music line
+        int room = MusicLimits.MaxPlaylistBytes - addBytes;
+        string under = MusicPlaylist.AppendText(Fill(room - 10), listPath, track);
+        string over = "";
+        bool overRefused = false;
+        try { over = MusicPlaylist.AppendText(Fill(room - 9), listPath, track); }
+        catch (InvalidDataException) { overRefused = true; }
+        Check("a playlist whose result is 10 bytes under MaxPlaylistBytes is written; one a byte past it is refused as full",
+            Encoding.UTF8.GetByteCount(under) == MusicLimits.MaxPlaylistBytes - 10 && overRefused && over.Length == 0,
+            $"(under {Encoding.UTF8.GetByteCount(under)} bytes, over refused {overRefused})");
+    }
+
+    /// <summary>The Android folder rules that need no device (MusicFolders): a child folder's id, a folder that cannot be listed has no names (its
+    /// lines are missing), a name matches its file ignoring case when it is the only one, and the library tree at the top holds a document.</summary>
+    static void FolderHelperChecks()
+    {
+        Check("a child folder of a volume's root is 'primary:Music'; a child of a folder is 'primary:Music/sub'",
+            MusicFolders.ChildDirId("primary:", "Music") == "primary:Music" && MusicFolders.ChildDirId("primary:Music", "sub") == "primary:Music/sub");
+        var none = MusicFolders.NamesOf(null);
+        Check("a folder that cannot be listed (missing, or the provider failed) has no children: a file in it is missing",
+            none.Count == 0 && MusicFolders.FindChild(none, "b.spc") == null);
+        var listed = MusicFolders.NamesOf(new[] { ("id1", "b.spc"), ("", "empty"), ("id2", "b.spc") });
+        Check("a listing keeps the first child of a name and drops rows with no id or no name",
+            listed.Count == 1 && listed["b.spc"] == "id1");
+        var names = MusicFolders.NamesOf(new[] { ("d1", "Sub.spc"), ("d2", "other.nsf") });
+        Check("a file name matches its child ignoring case when that is the only match; the exact name wins; two matches are none",
+            MusicFolders.FindChild(names, "sub.spc") == "d1" && MusicFolders.FindChild(names, "Sub.spc") == "d1" && MusicFolders.FindChild(names, "sub.nsf") == null);
+        var twins = MusicFolders.NamesOf(new[] { ("t1", "A.spc"), ("t2", "a.spc") });
+        Check("two children whose names differ only by case are ambiguous: a name that matches neither exactly is none",
+            MusicFolders.FindChild(twins, "A.SPC") == null && MusicFolders.FindChild(twins, "A.spc") == "t1");
+        var outer = MusicFolders.OutermostFolderOf(new[] { "primary:Music", "primary:" }, "primary:Music/sub/x.m3u", true);
+        var outerRev = MusicFolders.OutermostFolderOf(new[] { "primary:", "primary:Music" }, "primary:Music/sub/x.m3u", true);
+        Check("a document in two library trees (a volume and a folder in it) is in the outermost: the volume's root, whichever is listed first",
+            outer != null && outer.TreeId == "primary:" && outer.Folder.DirId == "primary:Music/sub" && outer.Folder.Rel == "Music/sub/"
+            && outerRev != null && outerRev.TreeId == "primary:", $"(outer {outer?.TreeId}, reversed {outerRev?.TreeId})");
+        Check("no library tree holds a document of another storage: no folder",
+            MusicFolders.OutermostFolderOf(new[] { "1234-ABCD:Music" }, "primary:Music/x.m3u", true) == null);
     }
 }

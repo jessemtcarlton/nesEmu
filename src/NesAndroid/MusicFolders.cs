@@ -58,4 +58,53 @@ public static class MusicFolders
         ArgumentNullException.ThrowIfNull(folderRoot);
         return string.Equals(listPath[..(listPath.LastIndexOf('/') + 1)], folderRoot, StringComparison.Ordinal);
     }
+
+    /// <summary>A folder of the library and the library tree it was found through (the outermost one that holds the document).</summary>
+    public sealed record Found(string TreeId, Folder Folder);
+
+    /// <summary>The folder of the document in the library tree that holds it at the top: the shortest tree id that matches (a volume's root
+    /// over a folder below it), so the same file has the same folder whichever tree the library lists first. Null when no tree holds it.</summary>
+    public static Found? OutermostFolderOf(IEnumerable<string> treeIds, string? docId, bool isDocument)
+    {
+        ArgumentNullException.ThrowIfNull(treeIds);
+        Found? best = null;
+        foreach (var treeId in treeIds)
+        {
+            var folder = FolderOf(treeId, docId, isDocument, out _);
+            if (folder != null && (best == null || treeId.Length < best.TreeId.Length)) best = new Found(treeId, folder);
+        }
+        return best;
+    }
+
+    /// <summary>The id of the child folder <paramref name="name"/> of the folder <paramref name="dirId"/>: a volume's root ("primary:") takes
+    /// the name with no "/" between.</summary>
+    public static string ChildDirId(string dirId, string name)
+    {
+        ArgumentNullException.ThrowIfNull(dirId);
+        ArgumentNullException.ThrowIfNull(name);
+        return dirId.EndsWith(':') ? dirId + name : dirId + "/" + name;
+    }
+
+    /// <summary>The children of a folder by name (name to document id; the first of two of the same name). Rows null: the folder's listing could
+    /// not be read (the folder is missing, or the provider failed), and the folder has no children: a line that names a file there is missing,
+    /// not a refused list.</summary>
+    public static Dictionary<string, string> NamesOf(IEnumerable<(string Id, string Name)>? rows)
+    {
+        var names = new Dictionary<string, string>(StringComparer.Ordinal);
+        if (rows == null) return names;
+        foreach (var (id, name) in rows)
+            if (id.Length > 0 && name.Length > 0) names.TryAdd(name, id);
+        return names;
+    }
+
+    /// <summary>The document id of the file <paramref name="file"/> among a folder's children: its exact name, else the one child whose name
+    /// matches it ignoring case (two such children: none, the name is ambiguous). Null when the folder holds no such file.</summary>
+    public static string? FindChild(IReadOnlyDictionary<string, string> names, string file)
+    {
+        ArgumentNullException.ThrowIfNull(names);
+        ArgumentNullException.ThrowIfNull(file);
+        if (names.TryGetValue(file, out var exact)) return exact;
+        var hits = names.Where(kv => string.Equals(kv.Key, file, StringComparison.OrdinalIgnoreCase)).ToList();
+        return hits.Count == 1 ? hits[0].Value : null;
+    }
 }

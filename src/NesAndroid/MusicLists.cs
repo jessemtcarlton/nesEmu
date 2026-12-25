@@ -39,21 +39,26 @@ public static class MusicLists
         ArgumentNullException.ThrowIfNull(libraryTrees);
         bool isDocument = DocumentsContract.IsDocumentUri(context, doc);
         string? docId = isDocument ? DocumentsContract.GetDocumentId(doc) : null;
+        var uriOf = new Dictionary<string, string>(StringComparer.Ordinal); // tree id -> tree uri, of the trees of the document's storage
         foreach (var treeStr in libraryTrees)
         {
             var tree = Android.Net.Uri.Parse(treeStr);
             if (tree == null || !string.Equals(tree.Authority, doc.Authority, StringComparison.Ordinal)) continue;
-            string? treeId = null;
+            string? treeId;
             try { treeId = DocumentsContract.GetTreeDocumentId(tree); }
             catch (Java.Lang.Exception) { continue; } // not a tree of the storage: no folder here
-            var folder = MusicFolders.FolderOf(treeId, docId, isDocument, out _);
-            if (folder == null) continue;
-            string root = "/library/" + Cartridge.Crc32Of(global::System.Text.Encoding.UTF8.GetBytes(treeStr)).ToString("x8", global::System.Globalization.CultureInfo.InvariantCulture) + "/" + folder.Rel;
-            refusal = null;
-            return new MusicFolder { Tree = tree, DirId = folder.DirId, Root = root };
+            if (!string.IsNullOrEmpty(treeId)) uriOf.TryAdd(treeId, treeStr);
         }
-        refusal = MusicFolders.NotInLibrary;
-        return null;
+        var found = MusicFolders.OutermostFolderOf(uriOf.Keys, docId, isDocument);
+        if (found == null)
+        {
+            refusal = MusicFolders.NotInLibrary;
+            return null;
+        }
+        string treeUri = uriOf[found.TreeId];
+        string root = "/library/" + Cartridge.Crc32Of(global::System.Text.Encoding.UTF8.GetBytes(treeUri)).ToString("x8", global::System.Globalization.CultureInfo.InvariantCulture) + "/" + found.Folder.Rel;
+        refusal = null;
+        return new MusicFolder { Tree = Android.Net.Uri.Parse(treeUri)!, DirId = found.Folder.DirId, Root = root };
     }
 
     /// <summary>The last part of a document's name (its id's last part, a path-like id), or null when the uri is not a document of the storage.</summary>
@@ -72,14 +77,14 @@ public static class MusicLists
         readonly Dictionary<string, Dictionary<string, string>> _children = new(StringComparer.Ordinal); // folder id -> name -> document id
 
         /// <summary>The file a list's name gives inside the folder: its path (under the folder's synthetic root) and its document uri; null
-        /// when the folder holds no file of that name (the entry shows as missing).</summary>
+        /// when the folder holds no file of that name (the entry shows as missing). A name is relative to the folder ("sub/b.spc").</summary>
         public (string Path, string Uri)? Find(string name)
         {
             ArgumentNullException.ThrowIfNull(name);
             int slash = name.LastIndexOf('/');
-            string dirId = slash < 0 ? folder.DirId : folder.DirId + "/" + name[..slash];
-            string file = name[(slash + 1)..];
-            if (!Children(dirId).TryGetValue(file, out var docId)) return null;
+            string dirId = slash < 0 ? folder.DirId : MusicFolders.ChildDirId(folder.DirId, name[..slash]);
+            string? docId = MusicFolders.FindChild(Children(dirId), name[(slash + 1)..]);
+            if (docId == null) return null;
             var uri = DocumentsContract.BuildDocumentUriUsingTree(folder.Tree, docId);
             if (uri == null) return null;
             return (folder.Root + name, uri.ToString()!);
@@ -88,18 +93,24 @@ public static class MusicLists
         Dictionary<string, string> Children(string dirId)
         {
             if (_children.TryGetValue(dirId, out var known)) return known;
-            var names = new Dictionary<string, string>(StringComparer.Ordinal);
-            string[] cols = { DocumentsContract.Document.ColumnDocumentId, DocumentsContract.Document.ColumnDisplayName };
-            var children = DocumentsContract.BuildChildDocumentsUriUsingTree(folder.Tree, dirId);
-            if (children != null)
+            // a folder that cannot be listed (missing, or the provider fails) has no children: its names are missing, not a refused list
+            List<(string Id, string Name)>? rows = null;
+            try
             {
-                using var cur = resolver.Query(children, cols, null, null, null);
-                while (cur != null && cur.MoveToNext())
+                string[] cols = { DocumentsContract.Document.ColumnDocumentId, DocumentsContract.Document.ColumnDisplayName };
+                var children = DocumentsContract.BuildChildDocumentsUriUsingTree(folder.Tree, dirId);
+                if (children != null)
                 {
-                    string id = cur.GetString(0) ?? "", name = cur.GetString(1) ?? "";
-                    if (id.Length > 0 && name.Length > 0) names.TryAdd(name, id);
+                    using var cur = resolver.Query(children, cols, null, null, null);
+                    if (cur != null)
+                    {
+                        rows = new List<(string Id, string Name)>();
+                        while (cur.MoveToNext()) rows.Add((cur.GetString(0) ?? "", cur.GetString(1) ?? ""));
+                    }
                 }
             }
+            catch (Java.Lang.Exception) { rows = null; }
+            var names = MusicFolders.NamesOf(rows);
             _children[dirId] = names;
             return names;
         }
