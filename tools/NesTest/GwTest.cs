@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO.Compression;
 using GwCore;
+using NesCore;
 
 // gwtest [--part cpu|games|state] [--roms dir] [--shots dir] [--frames n]
 //   With --roms given, the games part also plays each game: Time, then Game A must start it (sound, a changing picture), and
@@ -359,9 +360,9 @@ static class GwTest
                 && Line(GwChip.Sm5a, Mickey, GwInputLayout.GameA) == 0x06 && Line(GwChip.Sm5a, Mickey, GwInputLayout.Left) == 0x00
                 && Line(GwChip.Sm5a, Mickey, GwInputLayout.Right) == 0x03);
             Check("Chef moves on R3 K3 / K4", Line(GwChip.Sm5a, Chef, GwInputLayout.Left) == 0x02 && Line(GwChip.Sm5a, Chef, GwInputLayout.Right) == 0x03);
-            Check("Octopus, Parachute move on beta / R3 K4",
+            Check("Octopus moves on beta / R3 K4, Parachute on beta / alpha",
                 Line(GwChip.Sm5a, Octopus, GwInputLayout.Left) == GwKeyMap.LineBeta && Line(GwChip.Sm5a, Parachute, GwInputLayout.Left) == GwKeyMap.LineBeta
-                && Line(GwChip.Sm5a, Octopus, GwInputLayout.Right) == 0x03);
+                && Line(GwChip.Sm5a, Octopus, GwInputLayout.Right) == 0x03 && Line(GwChip.Sm5a, Parachute, GwInputLayout.Right) == GwKeyMap.LineBa);
             var gw = Boot(new Asm(4096).At(Acl510).B(0x00));
             GwKeyMap.Apply(gw.Cpu, GwKeyMap.For(GwChip.Sm510, TurtleBridge), GwInputLayout.GameA | GwInputLayout.Left);
             Check("Apply: Game A and Left close S2 K3 and S1 K1", gw.Cpu.KeyMatrix == ((1u << 6) | 1u) && !gw.Cpu.KeyBa);
@@ -596,7 +597,41 @@ static class GwTest
                 + $"Right {(rightMoves ? "moves" : "does nothing")} ({right.Lit.Count} new)");
         }
         Console.WriteLine(bad == 0 ? "play: all games start and move" : $"play: {bad} game(s) failed");
-        return bad;
+        return bad + BoatChecks(dir);
+    }
+
+    /// <summary>Parachute's boat (segments 47 in the middle, 56 and 63 at the ends; parachute.gwart) is walked to each end and
+    /// back with Left and Right: both buttons must move it, so it reaches every place.</summary>
+    static int BoatChecks(string dir)
+    {
+        string? path = Directory.EnumerateFiles(dir, "*.zip").FirstOrDefault(p =>
+        {
+            try { return Cartridge.Crc32Of(ReadRom(p)) == 0x392B545E; }
+            catch (InvalidDataException) { return false; }
+        });
+        if (path == null) { Console.WriteLine("boat: no Parachute dump, skipped"); return 0; }
+        var gw = new Gw();
+        gw.Load(ReadRom(path));
+        // a press moves the boat only in some phases of the game's step, so each move is pressed twice
+        (uint Button, int At)[] presses = [(GwInputLayout.GameA, 100), (GwInputLayout.Left, 200), (GwInputLayout.Left, 300),
+            (GwInputLayout.Right, 400), (GwInputLayout.Right, 500), (GwInputLayout.Right, 600), (GwInputLayout.Right, 700),
+            (GwInputLayout.Left, 800), (GwInputLayout.Left, 900)];
+        var seen = new List<int>();
+        for (int f = 0; f < 1000; f++)
+        {
+            uint b = 0;
+            foreach (var (button, at) in presses) if (f >= at && f < at + 10) b |= button;
+            gw.Buttons = b;
+            gw.RunFrame();
+            if (f < 110) continue;   // the power-on test lights everything
+            var lv = gw.SegmentLevels;
+            foreach (int s in (int[])[47, 56, 63])
+                if (lv[s] * 2 >= Gw.LcdSamplesPerFrame && (seen.Count == 0 || seen[^1] != s)) seen.Add(s);
+        }
+        // middle, Left to one end, Right back through the middle to the other end, Left back to the first end
+        bool ok = string.Join(",", seen) == "47,63,47,56,47,63";
+        Console.WriteLine(ok ? "boat: Parachute's boat goes both ways (47, 63, 47, 56, 47, 63)" : $"boat: FAIL, Parachute's boat went {string.Join(", ", seen)}");
+        return ok ? 0 : 1;
     }
 
     static uint[] Scale2(uint[] src)
