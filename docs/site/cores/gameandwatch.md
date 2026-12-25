@@ -37,21 +37,34 @@ segment output) pair, a different shape per common, dark grey on a light grey-gr
 
 ### Mapped games
 
-None yet. The maps are worked out black-box by running each game's program on this core and watching which segment outputs
-follow the player, the falling objects, the misses and the score (`NesTest gwarttest --segments`, see
-[`GWARTWORK.md`](../../cleanroom/GWARTWORK.md#why-no-map-ships-yet)). Two findings that stopped that work were core bugs,
-both in LB (load BL from the instruction), now corrected (details and evidence in
-[`GWCORE.md`](../../cleanroom/GWCORE.md), proposed corrections in the [errata](../errata.md)):
+| Game | Chip | `.mgw` | Segments mapped |
+|---|---|---|---|
+| Mickey Mouse ~ Egg | SM-5A | Mickey Mouse (Nintendo, Wide Screen) | all 72 |
+| Parachute | SM-5A | Parachute (Nintendo, Wide Screen) | all 72 |
 
-- **Mickey Mouse ~ Egg** (SM-5A) never lit Mickey: LB loaded words 0-3 instead of 0, 9, 10, 11, so the display routine
-  shifted more columns into the 9-bit W' than it holds. The SM-5A's segment decoder halves now follow the SM500 book's Fig. 4.
-- **Turtle Bridge**, **Oil Panic** and **Rain Shower** (SM510) never started a game: the data book's circled plus in LB was
-  read as XOR; read as OR, the ACL routine clears whole files and the games start.
+The other games show the segment grid. Turtle Bridge, Donkey Kong and Lifeboat, whose packages are in the user's folder,
+are not mapped yet; Chef, Green House, Octopus, Oil Panic, Rain Shower, Squish and Tropical Fish have no package there.
 
-With both, all 12 dumps start from Game A and move on Left and Right (`NesTest gwtest --part games --roms <dir>`).
+Each map was worked out black-box by running the game's program on this core and watching which segment outputs follow
+the player, the falling objects, the misses, the score and the clock (`NesTest gwarttest --segments`, see
+[`GWARTWORK.md`](../../cleanroom/GWARTWORK.md#the-maps)): every output got a role from what it does, then the package
+picture whose name fits it. The digits are found from the clock's minute digit counting 0 to 9: the two units wire the
+decoder's lines to the glass differently. The places of the pictures are BeamRacer's own judgement against the
+background's printed scenery (the pictures carry no position), not a measured layout of the unit (unverified).
 
-The places of elements, once maps exist, are BeamRacer's own judgement against the background's printed scenery (the
-pictures carry no position), not a measured layout of the unit (unverified).
+Two findings from the black-box runs, both in the core or its button table, not in the maps (details in GWARTWORK.md):
+
+- **Mickey Mouse ~ Egg** never scores a catch: with Mickey at any of his four places, every egg that reaches the end of a
+  ramp breaks. So which ramp of a side each key reaches is not shown by the game; the map draws Up and Right reaching the
+  upper ramps (a guess).
+- **Parachute's** boat moves right on the alpha line, which no button closes: the Right button (R3 / K4) lights the alarm
+  figures instead. Left (beta) moves the boat to the left end, and no button brings it back.
+
+Two earlier findings that stopped this work were core bugs, both in LB (load BL from the instruction), now corrected
+(details and evidence in [`GWCORE.md`](../../cleanroom/GWCORE.md), proposed corrections in the [errata](../errata.md)):
+Mickey Mouse ~ Egg never lit Mickey (LB loaded words 0-3 instead of 0, 9, 10, 11), and Turtle Bridge, Oil Panic and Rain
+Shower never started a game (the data book's circled plus in LB read as XOR). With both, all 12 dumps start from Game A
+and move on Left and Right (`NesTest gwtest --part games --roms <dir>`).
 
 ## Formats
 
@@ -67,12 +80,17 @@ then shows the grid. Artwork 256 pixels wide or narrower is shown as it is, with
   (sound, a changing picture), and Left and Right must each change the picture against a run without them.
 - `NesTest gwarttest`: the bzip2 decoder (a stream made by Python's `bz2` and the test's own encoder; truncated, damaged and
   oversized data refused), .rle pictures and .mgw archives made by the test (and hostile ones), maps, compositing (lit,
-  half-lit, digits, buttons, no allocation per frame), and the fallback to the grid. `--mgw <dir> --roms <dir>` checks the
-  built-in maps against the user's files: per game, how many of the segments a scripted run lights are mapped.
+  half-lit, digits, buttons, no allocation per frame), and the fallback to the grid. Each built-in map is checked against
+  the core's segment table for its dump's chip (every output mapped, or listed by the test as not wired), its CRC against
+  the dump's, and its picture names against a package made of exactly those names. `--mgw <dir> --roms <dir>` checks the
+  built-in maps against the user's files: per game, the segments a scripted run lights (the lamp test, then play) must all
+  be mapped.
 
 ## Known gaps
 
-- No game has a map yet (see "Mapped games"): every game shows the segment grid until its map is added.
+- Two games have a map (see "Mapped games"); the others show the segment grid.
+- Mickey Mouse ~ Egg never scores a catch on the core, and Parachute's boat cannot be moved right with any button (see
+  "Mapped games").
 - The button wiring is inferred by trying (no public document gives it): which of Game A / Game B is which rests on the
   K2 game stepping faster, and which of a movement pair is left is a guess.
 - Element places are judged by eye (unverified against a real unit).

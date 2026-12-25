@@ -1,7 +1,7 @@
 # Game & Watch artwork from .mgw packages: provenance
 
 `src/NesCore/GameAndWatch` (the bzip2 decoder, the .mgw reader, the .rle picture decoder, the artwork map format and the compositor),
-the maps in `src/NesCore/Resources/GwArt` (none yet, see the end) and the Game & Watch core's use of them were written without reading any emulator's or
+the maps in `src/NesCore/Resources/GwArt` (two so far, see the end) and the Game & Watch core's use of them were written without reading any emulator's or
 simulator's source code. In particular nothing of gw-libretro, of the project that made the .mgw packages, of MAME (its
 `hh_sm510` / `sm510` drivers, its layout or artwork files) or of any Game & Watch port was looked at. The package format was
 inferred from the user's own files by inspecting them and checking each guess against the decoded pictures; the maps were
@@ -86,26 +86,46 @@ all ten glyphs; the map names the seven segments a-g, and the compositor draws t
 A map (`src/NesCore/Resources/GwArt/*.gwart`, format in `GwArtMap.cs`) names the ROM CRC32s it is for, the .mgw file, the
 background, and per element its picture, its position and the core's segment numbers that light it.
 
-The segment numbers were found with `NesTest gwarttest --segments <rom> --hold <button>@<from>-<to>...`, which runs the game's
-program on BeamRacer's core and prints which segment outputs turn on and off frame by frame: the clock after power on (time
-digits, colon, AM / PM), Game A (the score digits, the game's figures), each movement button (which figure poses follow it), and
-letting objects fall (their positions in order, the miss figures and the miss counter). Each segment was then matched to the
-picture whose name and place fit what it did. `NesTest gwarttest --mgw <dir> --roms <dir>` reports per map how many of the
-segments the scripted run lights are mapped, and lists those that are not.
+The segment numbers were found with `NesTest gwarttest --segments <rom> --hold <button>@<from>-<to>... [--line <hex>@<from>-<to>]
+[--levels]`, which runs the game's program on BeamRacer's core and prints which segment outputs turn on and off frame by frame
+(with `--levels`, every output's share of every frame; `--line` presses a raw input line in place of a button, to find what a
+line the button table leaves out does). What was run for each mapped game:
 
-## Why no map ships yet
+- the lamp test after ACL (every wired output lit, or nearly: a few digit outputs stay dark in it);
+- the clock for 12 hours of game time (AM turning to PM at 12:00, the hours' leading 1 going out at 1:00, the minute digit
+  counting 0 to 9, which gives each digit's a-g wiring: the units wire the decoder's lines to the glass differently);
+- the alarm display (Alarm), an Alarm press there (the alarm set and cleared), and the alarm ringing at its time;
+- Game A and Game B (their labels), each movement key (which figure poses follow it), objects left to fall (their steps in
+  order, the miss figures, the miss marks), objects caught (the score counting), and the clock's demo (figures the game did
+  not show while playing).
 
-A map can only be worked out when the core plays the game as the unit does. The two games tried:
+Each output was then matched to the picture whose name fits what it did (`im_enemy_nw1`..`5` for an egg's five steps on one
+ramp, `im_miss_*` for the broken egg and the chick, `im_number_*` for the digits). `NesTest gwarttest --mgw <dir> --roms <dir>`
+builds each map from the user's package, plays a scripted run and fails when an output it lights is not mapped; without the
+user's files, `gwarttest` checks each map against the core's segment table for its dump's chip.
 
-| ROM | Package | What the core showed (`gwarttest --segments ... --levels`) |
+## What the maps show
+
+| ROM | Package | Outputs | Notes |
+|---|---|---|---|
+| Mickey Mouse ~ Egg (World), SM-5A | Mickey Mouse (Nintendo, Wide Screen) | all 72 mapped | Output 31 is lit only by the lamp test (taken as Minnie's second arm, unverified). The core never scores a catch: with Mickey at any of his four places, every egg reaching a ramp's end breaks, so which ramp of a side a key reaches is not shown; Up and Right are drawn at the upper ramps (a guess). The package's second bell picture has no output. |
+| Parachute (World), SM-5A | Parachute (Nintendo, Wide Screen) | all 72 mapped | The rotor runs through three outputs, two lit at a time, for the package's two rotor pictures (drawn: 7 one, 35 or 71 the other; unverified); the MISS label is drawn with the first miss mark (no output lights only after a miss). The boat moves left on beta and right on alpha, which no button closes (the Right button, R3 / K4, lights the alarm figures and output 57); lane x1 and the palm swing were seen only in the clock's demo. |
+
+Positions are judged by eye against the background's printed scenery (an egg on its printed ramp, a figure's feet on the
+grass, the boat on the water), by laying the decoded pictures over the background in the scratch folder; they are this
+project's judgement, not the unit's measured layout (unverified).
+
+## Not mapped yet
+
+Turtle Bridge (SM510), and Donkey Kong and Lifeboat (SM510, Multi Screen: backgrounds of 606 x 748 and 974 x 532, taller
+than the 240-line wide picture) have packages in the user's folder but no map yet. Chef, Green House, Octopus, Oil Panic,
+Rain Shower, Squish and Tropical Fish have no package there.
+
+## Earlier: why no map shipped at first
+
+The first two games tried showed core bugs, since fixed (GWCORE.md, LB on both chips):
+
+| ROM | Package | What the core showed then (`gwarttest --segments ... --levels`) |
 |---|---|---|
 | Mickey Mouse ~ Egg (World), SM-5A | Mickey Mouse (Nintendo, Wide Screen) | After ACL every segment is lit (the lamp test) until a key; Game A then starts a game: eggs advance one output at a time every 9-10 frames and one digit column (H1 / H2 O1-O3 of output 8) holds a 0. No output that could be Mickey (two of the package's six figure pictures must always be lit) is ever on, and while any movement key is held every H2 output changes from sample to sample (levels 1-3 of 8): the core puts the W' shift register on H2, and the program shifts it continually while a key is down. |
 | Turtle Bridge (World), SM510 | Turtle Bridge (Nintendo, Wide Screen) | The lamp test after ACL, then on a key the clock (four outputs change every 64 frames, three flicker at about 20 Hz). No button, pressed for 10 or 80 frames, at any time tried, starts a game: the set of lit outputs stays among the same 46. |
-
-Both point at the core (the SM-5A's display registers and the SM510 game's key or timer handling), not at the package or the
-maps, and fixing the core is outside this work. Mapping the elements of games the core does not play correctly would only
-record guesses, so no map is shipped; the reader, the decoder, the compositor and the hosts' search are in place and tested on
-synthetic data, and a map added under `src/NesCore/Resources/GwArt` is picked up with no other change. Other pairs in the
-user's folder: Parachute (SM-5A) and Donkey Kong and Lifeboat (SM510, Multi Screen: two backgrounds of 606 x 748 / 974 x 532,
-taller than the 240-line wide picture; not tried). Chef, Green House, Octopus, Oil Panic, Rain Shower, Squish and Tropical Fish
-have no package there.

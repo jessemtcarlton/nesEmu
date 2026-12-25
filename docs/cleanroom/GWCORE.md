@@ -121,7 +121,7 @@ dark grey on a light grey-green, darkness = the share of the frame the segment w
 book's LCD frame frequency.
 
 A game with an artwork map (`src/NesCore/Resources/GwArt`) shows the unit's own pictures from the user's .mgw file instead;
-the format, the maps and why none ships yet are in [GWARTWORK.md](GWARTWORK.md).
+the format, the maps (two so far) and how they were worked out are in [GWARTWORK.md](GWARTWORK.md).
 
 ## What each part is based on
 
