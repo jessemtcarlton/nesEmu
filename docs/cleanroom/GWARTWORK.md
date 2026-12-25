@@ -115,6 +115,28 @@ Positions are judged by eye against the background's printed scenery (an egg on 
 grass, the boat on the water), by laying the decoded pictures over the background in the scratch folder; they are this
 project's judgement, not the unit's measured layout (unverified).
 
+## Mickey Mouse ~ Egg's catch: what was ruled out (open)
+
+The core still never scores a catch. Black-box runs of the game's own program on the core (instruction traces, RAM watches,
+and forcing one RAM bit or one skip at a time; no other emulator or simulator was read) found:
+
+- The display RAM: file 1 / file 0 words 9, A, B, C, 8, 4 drive columns 0-4 and 8 of H1 / H2, bit n on line n + 1. Mickey's
+  arms are 0A.3 (output 64, Up), 1A.3 (28, Left), 0A.1 (46, Right), 1A.0 (1, Down); his bodies 0A.2 (55) and 1A.1 (10).
+  The four keys reach these correctly: the key routine (page 3) reads R3 with KTA, accepts one key at a time (1, 2, 4, 8),
+  keeps it in word 47h and redraws the arms from it.
+- Each ramp is a shift of its egg along its display bits; the egg leaving the last step sets bit 1 of word 3Ah. Nothing
+  the program runs in play reads Mickey's arm bits except the display loop, and the code that scores (it writes the score
+  digits 05h-07h and the catch flags in word 39h) is never reached: every conditional instruction that runs in play was
+  flipped, one at a time, for a whole game, and none led to a score.
+- One compare in play reads RAM the core places in a sixth file: 0Ah:39h-1Ch is LDA (word 17h), SBM, TAM with BM = 1, and
+  page 14h compares words 20h-22h with BM = 2 and SBM. Addressing every SBM step at the fifth file (the data sheet's 65
+  nibbles are five files) stops the eggs; doing it for BM = 1 alone stops them too. Treating 02h and 6Bh as the SM500
+  table's EXKSA / EXKFA (exchanges with the K registers; 1990 data book, book page 126) changes nothing.
+- Holding alpha or beta (Mickey's other inputs) does not score either; with alpha held from the game's start no egg breaks.
+
+So the cause is in an SM-5A instruction or addressing rule that the published tables do not give (the SM-5A sheet has no
+instruction table); the Mickey map's Up / Right at the upper ramps stays a guess until it is found.
+
 ## Not mapped yet
 
 Turtle Bridge (SM510), and Donkey Kong and Lifeboat (SM510, Multi Screen: backgrounds of 606 x 748 and 974 x 532, taller
