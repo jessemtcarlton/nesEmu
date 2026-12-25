@@ -6,13 +6,13 @@ using NesCore;
 using NesCore.GameAndWatch;
 using NesCore.Systems;
 
-// gwarttest [--part bzip2|rle|mgw|map|compose|fallback] [--mgw <dir>] [--roms <dir>] [--shots <dir>] [--frames n]
+// gwarttest [--part bzip2|rle|mgw|map|compose|fallback] [--mgw <dir>] [--roms <dir>] [--shots <dir>] [--frames n] [--map <draft.gwart>]...
 // gwarttest --segments <rom|zip> [--hold <button>@<from>-<to>]... [--frames n] [--levels]
 //   Game & Watch artwork from the user's .mgw packages (NesCore.GameAndWatch): the bzip2 decoder (a reference stream and the
 //   test's own encoder), .rle pictures, .mgw archives and hostile ones, maps, compositing and the fallback to the segment grid,
 //   all on synthetic data made here. --mgw: the opt-in check of the built-in maps on the user's files and ROMs (per game: lit
-//   segments, how many are mapped, the unmapped ones; PNGs with --shots). --segments: which segments light, frame by frame,
-//   under held buttons (the black-box tool the maps were worked out with).
+//   segments, how many are mapped, the unmapped ones; PNGs with --shots; --map adds draft maps). --segments: which segments light, frame by frame,
+//   under held buttons (the black-box tool the maps are worked out with; --levels prints every level).
 static class GwArtTest
 {
     static int _fails, _checks;
@@ -36,6 +36,7 @@ static class GwArtTest
         int frames = 3000;
         var holds = new List<string>();
         bool levels = false;
+        var extraMaps = new List<string>();
         for (int i = 1; i < a.Length; i++)
         {
             switch (a[i])
@@ -47,6 +48,7 @@ static class GwArtTest
                 case "--segments": segments = a[++i]; break;
                 case "--hold": holds.Add(a[++i]); break;
                 case "--levels": levels = true; break;
+                case "--map": extraMaps.Add(a[++i]); break;
                 case "--frames": frames = int.Parse(a[++i], CultureInfo.InvariantCulture); break;
             }
         }
@@ -59,7 +61,7 @@ static class GwArtTest
         if (part is null or "fallback") FallbackChecks();
         Console.WriteLine(_fails == 0 ? $"gwarttest: {_checks} checks ok" : $"gwarttest: {_fails} of {_checks} checks failed");
         int fails = _fails;
-        if (mgw != null) fails += RealCheck(mgw, roms ?? mgw, shots, frames);
+        if (mgw != null) fails += RealCheck(mgw, roms ?? mgw, shots, frames, extraMaps);
         return fails == 0 ? 0 : 1;
     }
 
@@ -480,7 +482,7 @@ static class GwArtTest
 
     // ---------------------------------------------------------------- the user's files (opt-in)
 
-    static int RealCheck(string mgwDir, string romDir, string? shots, int frames)
+    static int RealCheck(string mgwDir, string romDir, string? shots, int frames, List<string> extraMaps)
     {
         if (!Directory.Exists(mgwDir)) { Console.WriteLine($"mgw: {mgwDir} not found"); return 1; }
         if (shots != null) Directory.CreateDirectory(shots);
@@ -492,7 +494,9 @@ static class GwArtTest
         }
         int bad = 0;
         Console.WriteLine($"{"map",-28} {"rom",-26} {"mgw",-5} {"lit",4} {"mapped",6} {"unmapped (never lit while mapped: dead)",-40}");
-        foreach (var map in GwArtMap.BuiltIn(GwInputLayout.Buttons))
+        // --map adds draft maps (files being worked on) to the built-in ones
+        var maps = GwArtMap.BuiltIn(GwInputLayout.Buttons).Concat(extraMaps.Select(m => GwArtMap.Parse(File.ReadAllText(m), Path.GetFileNameWithoutExtension(m), GwInputLayout.Buttons)));
+        foreach (var map in maps)
         {
             string? zip = map.Roms.Select(c => roms.GetValueOrDefault(c)).FirstOrDefault(p => p != null);
             string path = Path.Combine(mgwDir, map.Mgw);
@@ -517,7 +521,7 @@ static class GwArtTest
                 gw.Buttons = GwTest.ScriptedInput(f);
                 gw.RunFrame();
                 var lv = gw.SegmentLevels;
-                for (int i = 0; i < lv.Length; i++) if (lv[i] > 0) ever[i] = true;
+                for (int i = 0; i < lv.Length; i++) if (lv[i] * 2 >= Gw.LcdSamplesPerFrame) ever[i] = true;   // on for half a frame or more, as --segments
                 if (shots != null && f % 500 == 250)
                     NesCore.Display.PngWriter.Save(Path.Combine(shots, $"{map.Source}-{f:D5}.png"), gw.ArtworkHd!, GwArtwork.HdWidth, art.HdHeight);
             }
