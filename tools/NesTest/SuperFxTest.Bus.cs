@@ -172,8 +172,11 @@ static partial class SuperFxTest
 
         // ---- the clock against the master clock, and a save state in the middle of a program ----
         {
-            // 65536 PLOTs in a loop (about three frames at 10.7 MHz), then a store and STOP
-            byte[] plots = [0xA0, 0x07, 0x4E, 0xFC, 0x00, 0x00, 0x2F, 0x1D, 0x4C, 0x3C, 0x01, 0xA0, 0x42, 0x3E, 0xF0, 0x10, 0x7F, 0x00, 0x01];
+            // R14 set first (the ROM buffer loads 42h from 8140h), 65536 PLOTs in a loop (about three frames at 10.7 MHz), then
+            // GETB from the buffer, a store of it and STOP: a state saved in the loop must carry the buffer
+            var plots = new byte[0x41];
+            new byte[] { 0xFE, 0x40, 0x81, 0xA0, 0x07, 0x4E, 0xFC, 0x00, 0x00, 0x2F, 0x1D, 0x4C, 0x3C, 0x01, 0xEF, 0x3E, 0xF0, 0x10, 0x7F, 0x00, 0x01 }.CopyTo(plots, 0);
+            plots[0x40] = 0x42;
             var slow = RunCart(plots, frames: 1, scmr: 0x19);
             var fast = RunCart(plots, frames: 1, scmr: 0x19, clsr: 1);
             double ratio = (double)fast.SuperFx!.Clock / slow.SuperFx!.Clock;
