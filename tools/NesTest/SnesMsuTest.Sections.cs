@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using NesCore.Media;
+using NesCore;
 using NesEmu;
 using SnesCore;
 
@@ -113,24 +114,26 @@ static partial class SnesMsuTest
         snes.CloseMsu();
     }
 
-    /// <summary>A chip that played loud and was reset starts its next track from silence: the level ramps from zero (the reset sets it).</summary>
+    /// <summary>A reset returns the chip to its power-on state, the sound level included: a chip that played loud and was reset saves the
+    /// same state as a new chip (the level is 0 at power-on, so the next track starts from silence).</summary>
     static void ResetLevel(SnesMsuMedia media)
     {
+        byte[] powerOn = SaveChip(Chip(media));
         var m = Chip(media);
         Select(m, 1);
         m.Write(6, 255);
         m.Write(7, 0x01);
         Run32k(m, SnesMsu1.DspRate); // a second at full volume: the level is at 1
         m.Reset();
-        Select(m, 1);
-        m.Write(6, 255);
-        m.Write(7, 0x01);
-        m.Advance();
-        float l = 0, r = 0;
-        m.Mix(1.0, ref l, ref r);
-        Check(Math.Abs(l) < 0.02f && Math.Abs(r) < 0.02f,
-            $"reset: the first sample after a reset is silence (level from 0), not the level of before ({l:F4}, {r:F4})");
+        Check(SaveChip(m).AsSpan().SequenceEqual(powerOn), "reset: after a loud track the chip's state is its power-on state (the level included)");
         m.Dispose();
+    }
+
+    static byte[] SaveChip(SnesMsu1 m)
+    {
+        var ms = new MemoryStream();
+        StateSnapshot.Save(m, ms, Array.Empty<Array>());
+        return ms.ToArray();
     }
 
     /// <summary>A zip whose track is deflated and over the cap: the host says why (the notice), the one place the user sees the refusal.</summary>
