@@ -64,7 +64,7 @@
       "suite": "Commodore machines: boot, BASIC, keyboard, loading, autostart, states, original ROMs",
       "command": "NesTest cbmtest --roms <dir>",
       "result": "all passed",
-      "source": "cbmtest run on branch cbm-compat2-r3 (built-in, and with --roms; 131 and 212 checks)"
+      "source": "cbmtest run on branch cbm-compat2-r3 (built-in, and with --roms; 166 and 252 checks)"
     },
     {
       "suite": "Core contract: state, rewind, run-ahead, movies",
@@ -139,10 +139,9 @@
     },
     {
       "title": "Unsupported cartridge types",
-      "detail": "Freezers and other types outside the list (Final Cartridge III 3, Final Cartridge 13, Magic Formel 14, Warp Speed 16, Super Snapshot 5 20, The Expert, ...) run as plain ROMs. The sweep reports a cartridge of one of these types as unsupported, not ok, at READY. whatever its start screen or vectors show (the type is checked first). Action Replay Professional (Europe) (v3) is a raw dump of a type-1 freezer: it is frozen on the originals too, and the built-in reads it as a plain ROM, where its BASIC pointers are 0000h (its status is fails, basic-error). The type-1 identification is from the dump's contents (unverified).",
+      "detail": "Freezers and other types outside the list (Final Cartridge III 3, Final Cartridge 13, Magic Formel 14, Warp Speed 16, Super Snapshot 5 20, The Expert, ...) run as plain ROMs. The sweep reports a cartridge of one of these types as unsupported, not ok, at READY. whatever its start screen or vectors show (the type is checked first).",
       "source": "src/CommodoreCore/C64Cartridge.cs, tools/NesTest/CompatTest.Cbm.cs",
       "games": [
-        "Action Replay Professional (Europe) (v3) (Program)",
         "Action Replay Professional (Europe) (v6.0) (Program)",
         "Action Replay Professional (USA) (v5.0) (Program)",
         "Nordic Power Action Cartridge (USA, Europe) (v7.2) (Program)",
@@ -170,8 +169,18 @@
       "source": "compat sweep of the PP set on branch commodore"
     },
     {
+      "title": "Action Replay Professional (Europe) (v3): a raw dump, not a cartridge image (fails)",
+      "detail": "The v3 file is a raw 16 KB dump (a .bin), not a .crt image. Loaded as such it is a type-0 cartridge: the built-in reads it as a plain ROM, and BASIC's pointers TXTTAB and MEMSIZ stay at 0000h, so READY. is a failure (basic-error: no line can be stored), not a utility. The type-1 freezer identity is from the dump's contents, and the freezer is frozen on the originals too (unverified: the originals were not run on this file in round 6).",
+      "source": "tools/NesTest/CompatTest.Cbm.cs (TookOver: broken pointers); docs/site/data/compat/c64.json"
+    },
+    {
+      "title": "Epyx-style fast loaders may behave differently on the built-in",
+      "detail": "The built-in KERNAL's traps take no cycles. The Epyx FastLoad ROM switches off 512 cycles after its last ROML or I/O1 read, and the originals' RAMTAS outlasts that, so a type-10 cartridge that works on the built-in may not work on the original KERNAL. The same timing hides an Epyx Fastload-style loader on the built-in: it may behave differently there (unverified: the originals were not run on the type-10 harness cartridges in this round).",
+      "source": "docs/cleanroom/COMMODORE.md; tools/NesTest/CbmTest.cs (HarnessVectors)"
+    },
+    {
       "title": "Programs that need the original ROMs",
-      "detail": "These call Commodore's BASIC or KERNAL internals the built-in firmware does not have. Tenpins calls BASIC's set-up (E453h, E3BFh) and runs its own BASIC program through the interpreter at A7AEh. HES Mon 64 calls BASIC at A67Ah and AAD7h, where the built-in firmware has nothing: the BRK there enters the monitor's own break handler again until the stack wraps and the CPU jams (with the original ROMs it shows HESMON 2.0 and its register line). Checkers puts \"SYS32962\" in the keyboard buffer and returns onto the power-on stack, which the original's start-up leaves usable and the built-in's does not: it sits at READY. All of them start with the original ROMs. 128er Quickload (USA, Europe) and Hypra-Disk-Modul II (Germany) point the LOAD vector (0328h) at E1EDh, inside the original KERNAL, which is not a routine of the built-in firmware: on the built-in they are basic-ready, not utilities, and they need the original KERNAL (with the original ROMs they were not run: unverified).",
+      "detail": "These call Commodore's BASIC or KERNAL internals the built-in firmware does not have. Tenpins calls BASIC's set-up (E453h, E3BFh) and runs its own BASIC program through the interpreter at A7AEh. HES Mon 64 calls BASIC at A67Ah and AAD7h, where the built-in firmware has nothing: the BRK there enters the monitor's own break handler again until the stack wraps and the CPU jams (with the original ROMs it shows HESMON 2.0 and its register line). Checkers puts \"SYS32962\" in the keyboard buffer and returns onto the power-on stack, which the original's start-up leaves usable and the built-in's does not: it sits at READY. All of them start with the original ROMs. 128er Quickload (USA, Europe) stores EDh to 0328h, the STOP vector, at C08Dh (its high byte is set by a routine it then calls, not traced), and makes no store to LOAD (0330h) in its first 150,000 instructions. Hypra-Disk-Modul II makes no absolute store to 0328h-0331h in its first 150,000 instructions (unverified: its hooks are not identified). On the built-in both are basic-ready, not utilities; the cause is not traced (unverified).",
       "source": "docs/cleanroom/COMMODORE.md; compat sweep of the C64 set on branch cbm-compat2 (built-in firmware), traces with NesTest cbmprobe",
       "games": [
         "128er Quickload (USA, Europe) (Program)",
