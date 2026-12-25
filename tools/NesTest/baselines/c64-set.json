@@ -1,5 +1,5 @@
 {
-  "comment": "NesTest baseline: per frame, FNV-1a of work RAM and of the picture (NES: CPU RAM and the 9-bit color indices at scanline 240 dot 0; Game Boy: WRAM+HRAM and the ARGB frame; Sega 8-bit: system RAM and the ARGB frame; Mega Drive and 32X: 68000 RAM and the ARGB picture, the 32X's layer included), DiffTest.DefaultInput on pad 1. Regenerate with `NesTest baseline record <this file>` after an intended behaviour change.",
+  "comment": "NesTest baseline: per frame, FNV-1a of work RAM and of the picture (NES: CPU RAM and the 9-bit color indices at scanline 240 dot 0; Game Boy: WRAM+HRAM and the ARGB frame; Sega 8-bit: system RAM and the ARGB frame; Mega Drive and 32X: 68000 RAM and the ARGB picture, the 32X's layer included; PC Engine and SuperGrafx: the work RAM (8 KB, 32 KB on the SuperGrafx) and the ARGB picture), DiffTest.DefaultInput on pad 1. Regenerate with `NesTest baseline record <this file>` after an intended behaviour change.",
   "frames": [
     600,
     1800,
@@ -9,65 +9,65 @@
     "set:Commodore - 64/128er Quickload (USA, Europe) (Program).zip": {
       "system": "C64",
       "crc": "5a9fe981",
-      "600": "9e2db237:09b1364b",
-      "1800": "5943b6f3:09b1364b",
-      "3000": "bdac50f9:09b1364b"
+      "600": "fbad1334:c8f04b75",
+      "1800": "fe84f2fb:8b2f4185",
+      "3000": "224e9dc6:6a2a230d"
     },
     "set:Commodore - 64/256K-EPROM-System (Germany) (v5) (Program).zip": {
       "system": "C64",
       "crc": "75401b26",
-      "600": "78c00d41:d1422b88",
-      "1800": "84745543:edd9d2c8",
-      "3000": "0250701d:edd9d2c8"
+      "600": "c3bbae6a:1aa8e915",
+      "1800": "7054c4f6:1aa8e915",
+      "3000": "2e3e2e0a:1aa8e915"
     },
     "set:Commodore - 64/64 Doctor (USA, Europe) (Program).zip": {
       "system": "C64",
       "crc": "be002f76",
-      "600": "5f0fd22f:171d1e61",
-      "1800": "6226599d:171d1e61",
-      "3000": "ce3caf85:171d1e61"
+      "600": "afa5eca7:226596d3",
+      "1800": "fe23cef6:2858a6fd",
+      "3000": "fe23cef6:2858a6fd"
     },
     "set:Commodore - 64/64MON (USA, Europe) (v1.03) (Program).zip": {
       "system": "C64",
       "crc": "d550f094",
-      "600": "30803830:dc9121eb",
-      "1800": "7eba0df4:dc9121eb",
-      "3000": "77709ff4:dc9121eb"
+      "600": "ea523bbd:08343185",
+      "1800": "fc44516e:8b903895",
+      "3000": "26cbaf3f:5bc38dbd"
     },
     "set:Commodore - 64/Action Cartridge Plus (Germany) (v6.0) (Program).zip": {
       "system": "C64",
       "crc": "b8f2b3b4",
-      "600": "daeb7f20:6737ba05",
-      "1800": "b6a25350:6737ba05",
-      "3000": "b6a25350:6737ba05"
+      "600": "671749fc:26853e2b",
+      "1800": "60588cff:26853e2b",
+      "3000": "fff3e46a:26853e2b"
     },
     "set:Commodore - 64/Action Replay Professional (Europe) (v3) (Program).zip": {
       "system": "C64",
       "crc": "bc06a876",
-      "600": "658f22a1:d746102f",
-      "1800": "89fe18b7:87ed5b2f",
-      "3000": "0dbd1582:87ed5b2f"
+      "600": "62484983:b3ebf1d9",
+      "1800": "8acdede6:7d802989",
+      "3000": "41abba92:34ba22f1"
     },
     "set:Commodore - 64/Action Replay Professional (Europe) (v4.2) (Program).zip": {
       "system": "C64",
       "crc": "55416f3a",
-      "600": "daeb7f20:6737ba05",
-      "1800": "b6a25350:6737ba05",
-      "3000": "b6a25350:6737ba05"
+      "600": "c7de5c57:07384ec5",
+      "1800": "7ba9ab40:07384ec5",
+      "3000": "5aa554dd:07384ec5"
     },
     "set:Commodore - 64/Action Replay Professional (Europe) (v6.0) (Program).zip": {
       "system": "C64",
       "crc": "56ee0efe",
-      "600": "cc688b83:6737ba05",
-      "1800": "c405e4bc:6737ba05",
-      "3000": "58f6b07c:6737ba05"
+      "600": "7fc5f4af:7189520b",
+      "1800": "8b4760c2:82a8fb5b",
+      "3000": "0efad781:60f0f7eb"
     },
     "set:Commodore - 64/Action Replay Professional (USA) (v5.0) (Program).zip": {
       "system": "C64",
       "crc": "042e05b4",
-      "600": "df486b87:171d1e61",
-      "1800": "f1887e0f:171d1e61",
-      "3000": "1a49c8ee:171d1e61"
+      "600": "9b431b28:d1799e4f",
+      "1800": "8284130b:9da4099f",
+      "3000": "c17b5b5e:12ce369f"
     },
     "set:Commodore - 64/Activision Decathlon, The (USA, Europe).zip": {
       "system": "C64",
@@ -79,44 +79,44 @@
     "set:Commodore - 64/Adventure 1 - The Mutant Spiders (USA, Europe).zip": {
       "system": "C64",
       "crc": "b0490a7d",
-      "600": "10684594:171d1e61",
-      "1800": "cf7be783:171d1e61",
-      "3000": "f41c23a2:171d1e61"
+      "600": "5fc0e3e7:9b2d4719",
+      "1800": "5182714b:9b2d4719",
+      "3000": "52dba256:9b2d4719"
     },
     "set:Commodore - 64/Adventure 3 - The Fourth Sarcophagus (USA, Europe).zip": {
       "system": "C64",
       "crc": "961e38fc",
-      "600": "4ff43d45:171d1e61",
-      "1800": "fe94a88e:171d1e61",
-      "3000": "c3f43d83:171d1e61"
+      "600": "c373701d:9b2d4719",
+      "1800": "a069ea21:9b2d4719",
+      "3000": "ef6b4860:9b2d4719"
     },
     "set:Commodore - 64/Adventure Creator (USA, Europe).zip": {
       "system": "C64",
       "crc": "502fc7f8",
-      "600": "837a39dd:398e17e6",
-      "1800": "182e1e4a:6c4b7781",
-      "3000": "3a2b3a00:6c4b7781"
+      "600": "11e26334:057f8236",
+      "1800": "6777fbc0:6c4b7781",
+      "3000": "05383852:6c4b7781"
     },
     "set:Commodore - 64/Aegean Voyage (USA, Europe).zip": {
       "system": "C64",
       "crc": "47d3d8cc",
-      "600": "e9b402d4:14cf827c",
-      "1800": "0b1ace8a:baa03abe",
-      "3000": "04b5a975:03952c15"
+      "600": "9f6e5691:14cf827c",
+      "1800": "983d5fdd:7b96a45a",
+      "3000": "983d5fdd:7b96a45a"
     },
     "set:Commodore - 64/After the War (USA, Europe).zip": {
       "system": "C64",
       "crc": "1469e917",
-      "600": "f14022ba:6644abdd",
-      "1800": "d0068f39:0c0e92b6",
-      "3000": "14f35baf:f7b3d92b"
+      "600": "94eb50ab:6644abdd",
+      "1800": "4b4facb0:0c0e92b6",
+      "3000": "6e4c3d56:f7b3d92b"
     },
     "set:Commodore - 64/Alf in the Color Caves (USA, Europe).zip": {
       "system": "C64",
       "crc": "cd22f373",
-      "600": "7400aa5b:6674f9dd",
-      "1800": "216038fd:36be8622",
-      "3000": "31ecc865:c32cfa5f"
+      "600": "a39d426e:6674f9dd",
+      "1800": "f470579c:36be8622",
+      "3000": "18c90a44:c32cfa5f"
     },
     "set:Commodore - 64/Alien Sidestep (USA, Europe).zip": {
       "system": "C64",
@@ -128,37 +128,37 @@
     "set:Commodore - 64/Alpha Build (USA, Europe).zip": {
       "system": "C64",
       "crc": "fc50720e",
-      "600": "6febb9cb:c492d6e7",
-      "1800": "9a50df89:07c2e22f",
-      "3000": "e50f01de:db65cd6b"
+      "600": "cb712aa4:86536231",
+      "1800": "f563433f:f57f2825",
+      "3000": "f1cbc0f1:a6aa580d"
     },
     "set:Commodore - 64/Alphabet Zoo (USA, Europe).zip": {
       "system": "C64",
       "crc": "185f2310",
-      "600": "9d16238e:72baeee1",
-      "1800": "7948c916:5ca6d0b5",
-      "3000": "0034de2c:1afc168b"
+      "600": "7407e8a1:72baeee1",
+      "1800": "d7f16ee9:334a00cd",
+      "3000": "186a1bee:6426aaf7"
     },
     "set:Commodore - 64/Arnie Armchair's Howzat Cricket Game (USA, Europe).zip": {
       "system": "C64",
       "crc": "0c74ad83",
-      "600": "d302e987:1a0744e0",
-      "1800": "2fe3c4d5:4d8699af",
-      "3000": "cfd8a05a:4d8699af"
+      "600": "c7fd0d30:1a0744e0",
+      "1800": "99991451:4d8699af",
+      "3000": "505d2a97:4d8699af"
     },
     "set:Commodore - 64/Astroblitz (USA, Europe).zip": {
       "system": "C64",
       "crc": "f10447a9",
-      "600": "fa735faf:a620a0c4",
-      "1800": "07a1f51b:9f7ebc76",
-      "3000": "3a81cdd1:cfdc6e3c"
+      "600": "65874946:a620a0c4",
+      "1800": "72f33f35:4d611a8a",
+      "3000": "247a6e7a:777c9522"
     },
     "set:Commodore - 64/Attack of the Mutant Camels (USA).zip": {
       "system": "C64",
       "crc": "808f8148",
-      "600": "e91ba584:e8067dc3",
-      "1800": "ee1d63bc:20b0752f",
-      "3000": "62073800:9ffde613"
+      "600": "c475a45e:7470aff1",
+      "1800": "166d09c0:a1c3eb77",
+      "3000": "2538bd28:dbf8a4aa"
     },
     "set:Commodore - 64/Avenger (Japan) (v02) (MAX).zip": {
       "system": "C64",
@@ -177,23 +177,23 @@
     "set:Commodore - 64/BC's Quest for Tires (USA, Europe).zip": {
       "system": "C64",
       "crc": "254edb67",
-      "600": "709b0ab6:42c7376a",
-      "1800": "709b0ab6:fec1f24e",
-      "3000": "709b0ab6:171d1e61"
+      "600": "2ea37b59:7d4627f2",
+      "1800": "7403af14:006cecc8",
+      "3000": "21ed7605:fb5de960"
     },
     "set:Commodore - 64/BadLands (USA, Europe).zip": {
       "system": "C64",
       "crc": "a898340c",
-      "600": "1f9fdd9b:171d1e61",
-      "1800": "1f9fdd9b:171d1e61",
-      "3000": "1f9fdd9b:171d1e61"
+      "600": "7839e222:35c12a65",
+      "1800": "2e69e775:c49307ad",
+      "3000": "cad18dad:c49307ad"
     },
     "set:Commodore - 64/Batman - The Movie (Europe).zip": {
       "system": "C64",
       "crc": "b8d0b9ce",
-      "600": "c554a377:1846834e",
-      "1800": "e2d4da5d:aceefdde",
-      "3000": "4372fef6:2e046bce"
+      "600": "ca9842d9:d19645ae",
+      "1800": "df37a1fa:aceefdde",
+      "3000": "cab0e28f:1846834e"
     },
     "set:Commodore - 64/Battle Command (Europe).zip": {
       "system": "C64",
@@ -205,44 +205,44 @@
     "set:Commodore - 64/Battlezone (USA, Europe).zip": {
       "system": "C64",
       "crc": "0f61409b",
-      "600": "c4467a20:7f718ce1",
-      "1800": "efb0dba2:7f718ce1",
-      "3000": "50f456be:7f718ce1"
+      "600": "803a987b:0cd86884",
+      "1800": "5fec849f:39205bcc",
+      "3000": "cc2ef924:7653cbab"
     },
     "set:Commodore - 64/Beamrider (USA, Europe).zip": {
       "system": "C64",
       "crc": "bb1685ce",
-      "600": "21120bf0:5ca6d0b5",
-      "1800": "21120bf0:5ca6d0b5",
-      "3000": "21120bf0:5ca6d0b5"
+      "600": "0064eaab:7131e737",
+      "1800": "e3487613:31573b77",
+      "3000": "7fa5eccf:b3827f31"
     },
     "set:Commodore - 64/Big Bird's Funhouse (USA, Europe).zip": {
       "system": "C64",
       "crc": "0ca54785",
-      "600": "36d112b5:bc460aa9",
-      "1800": "0c815060:045e200f",
-      "3000": "9bddf4c1:b7ac19c9"
+      "600": "3cfe0749:bc460aa9",
+      "1800": "58d42258:045e200f",
+      "3000": "9953d225:b7ac19c9"
     },
     "set:Commodore - 64/Big Bird's Special Delivery (USA, Europe).zip": {
       "system": "C64",
       "crc": "efb293d1",
-      "600": "30099531:e442b387",
-      "1800": "5ce242f1:6f321b98",
-      "3000": "f4c153fc:eaadacf2"
+      "600": "7edb5050:e442b387",
+      "1800": "8612026c:5b1300a1",
+      "3000": "8612026c:5b1300a1"
     },
     "set:Commodore - 64/Black Box (USA, Europe) (v2.0) (Program).zip": {
       "system": "C64",
       "crc": "c233227d",
-      "600": "3022792a:35128c61",
-      "1800": "78b18542:35128c61",
-      "3000": "d67daa3c:35128c61"
+      "600": "46eb1733:278ce865",
+      "1800": "46eb1733:278ce865",
+      "3000": "46eb1733:278ce865"
     },
     "set:Commodore - 64/Blueprint (USA, Europe).zip": {
       "system": "C64",
       "crc": "8467ca0f",
-      "600": "223ef894:7cec7ed8",
-      "1800": "29f50134:be79612a",
-      "3000": "7a1b4421:b8ce5f5b"
+      "600": "022acae5:7cec7ed8",
+      "1800": "2082ce01:be79612a",
+      "3000": "86e21474:b8ce5f5b"
     },
     "set:Commodore - 64/Bowling (Japan) (MAX).zip": {
       "system": "C64",
@@ -254,16 +254,16 @@
     "set:Commodore - 64/Bridge 64 (USA, Europe).zip": {
       "system": "C64",
       "crc": "e2729a5c",
-      "600": "d9eb527f:0c7da723",
-      "1800": "d9eb527f:0c7da723",
-      "3000": "d9eb527f:0c7da723"
+      "600": "9c3f9728:786bd223",
+      "1800": "90588fb9:09fdca8b",
+      "3000": "faa0d9e0:09fdca8b"
     },
     "set:Commodore - 64/Bubble Burst (USA, Europe).zip": {
       "system": "C64",
       "crc": "d73ce936",
-      "600": "efa30ae6:78e54499",
-      "1800": "0a6ac765:6659a861",
-      "3000": "29794d7b:68d1415e"
+      "600": "e421919b:78e54499",
+      "1800": "4a0950bb:3f922071",
+      "3000": "4a0950bb:3f922071"
     },
     "set:Commodore - 64/Buck Rogers - Planet of Zoom (USA, Europe).zip": {
       "system": "C64",
@@ -275,16 +275,16 @@
     "set:Commodore - 64/Bug Crusher (USA, Europe).zip": {
       "system": "C64",
       "crc": "2ccf3fe4",
-      "600": "7461c820:9bdd40de",
-      "1800": "7461c820:9bdd40de",
-      "3000": "7461c820:9bdd40de"
+      "600": "e28da0d0:6d0d02e7",
+      "1800": "315a6a71:6d0d02e7",
+      "3000": "0f06f1d9:6d0d02e7"
     },
     "set:Commodore - 64/C-64 Diagnostic (USA, Europe) (Rev 586220) (Program).zip": {
       "system": "C64",
       "crc": "e25e76fe",
-      "600": "ad9b39a2:f40deecd",
-      "1800": "b447d2f0:8a495e9d",
-      "3000": "8ae7be88:d767d1d9"
+      "600": "08168c31:f40deecd",
+      "1800": "e8249f54:8a495e9d",
+      "3000": "c03eec12:d767d1d9"
     },
     "set:Commodore - 64/C-64 Import Test Diag (USA, Europe) (Program).zip": {
       "system": "C64",
@@ -296,33 +296,37 @@
     "set:Commodore - 64/C64-FORTH (USA, Europe) (Program).zip": {
       "system": "C64",
       "crc": "e5d52591",
-      "600": "5ac56b35:ca9f0149",
-      "1800": "cb3a5c81:ca9f0149",
-      "3000": "9fbd7191:ca9f0149"
+      "600": "b38d6708:e3227179",
+      "1800": "03025fdb:51f47ba9",
+      "3000": "4d8ba8aa:33566091"
     },
     "set:Commodore - 64/COMAL 80 (USA, Europe) (Program).zip": {
       "system": "C64",
       "crc": "db7659bf",
-      "600": "a29cc80f:0bea4ecb",
-      "1800": "1c3637f3:0bea4ecb",
-      "3000": "bd4645fb:0bea4ecb"
+      "600": "6a15a9c2:d9949ccd",
+      "1800": "e0f75f9f:05dd6d5d",
+      "3000": "4a6024ac:57759385"
     },
     "set:Commodore - 64/Calc Result - The Spread Sheet - Advanced (USA, Europe) (Program).zip": {
       "system": "C64",
       "crc": "ed84c27b",
-      "600": "3169b26a:445fd6f1",
-      "1800": "fa4d7800:445fd6f1",
-      "3000": "6bb65827:445fd6f1"
+      "600": "3169b26a:f7589b50",
+      "1800": "fa4d7800:f7589b50",
+      "3000": "6bb65827:f7589b50"
     },
     "set:Commodore - 64/Calc Result - The Spread Sheet - Easy (USA, Europe) (Alt) (Program).zip": {
       "system": "C64",
       "crc": "927793ec",
-      "600": "c1e8f3b8:09b1364b",
-      "1800": "d4dce66c:09b1364b",
-      "3000": "4d6d7248:09b1364b"
+      "600": "3a5c77a7:c8f04b75",
+      "1800": "65db0210:8b2f4185",
+      "3000": "6a2716e5:332d702d"
     },
     "set:Commodore - 64/Calc Result - The Spread Sheet - Easy (USA, Europe) (Program).zip": {
-      "error": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+      "system": "C64",
+      "crc": "a977f2d4",
+      "600": "847e3ece:62d0ada1",
+      "1800": "6742ae49:eba97ed1",
+      "3000": "c3d7e2c2:e3762f99"
     },
     "set:Commodore - 64/Capture 2 (USA, Europe) (Program).zip": {
       "error": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
@@ -330,16 +334,16 @@
     "set:Commodore - 64/Castle Hassle (USA, Europe).zip": {
       "system": "C64",
       "crc": "ed637539",
-      "600": "400d3bde:5d16d861",
-      "1800": "400d3bde:5d16d861",
-      "3000": "400d3bde:5d16d861"
+      "600": "d582993a:23074ab0",
+      "1800": "fde241ea:35c7800e",
+      "3000": "d5018ba9:02945910"
     },
     "set:Commodore - 64/Centipede (USA, Europe).zip": {
       "system": "C64",
       "crc": "f9aefb62",
-      "600": "f150a2e9:fbe60bbf",
-      "1800": "c22e155b:53880a59",
-      "3000": "9990ff1a:4115031f"
+      "600": "34b576af:fbe60bbf",
+      "1800": "0b06a15a:53880a59",
+      "3000": "e70ff857:4115031f"
     },
     "set:Commodore - 64/Chase H.Q. II - Special Criminal Investigation (Europe).zip": {
       "system": "C64",
@@ -351,23 +355,23 @@
     "set:Commodore - 64/Checkers (USA, Europe).zip": {
       "system": "C64",
       "crc": "af96f5b7",
-      "600": "9e373a38:09b1364b",
-      "1800": "75db21f8:09b1364b",
-      "3000": "e9b5b178:09b1364b"
+      "600": "cd074ac3:c8f04b75",
+      "1800": "099beed8:8b2f4185",
+      "3000": "888bb2f1:332d702d"
     },
     "set:Commodore - 64/Choplifter! (USA, Europe).zip": {
       "system": "C64",
       "crc": "9c2643bf",
-      "600": "2e339394:285ff5c2",
-      "1800": "c36037ee:50c91a02",
-      "3000": "6e4f1a5f:f936317e"
+      "600": "1cd89183:799c4242",
+      "1800": "ef3d852a:d28ede02",
+      "3000": "a5112fbe:a6910cce"
     },
     "set:Commodore - 64/Close Encounters of the Worst Kind (USA, Europe).zip": {
       "system": "C64",
       "crc": "58aaf201",
-      "600": "14b66a55:6c3469e4",
-      "1800": "4d348c69:9e133ef8",
-      "3000": "9c727430:000a0418"
+      "600": "b634b6ea:4e856f28",
+      "1800": "f9e42030:a6299a70",
+      "3000": "b943610c:29441554"
     },
     "set:Commodore - 64/Clowns (Japan) (v01) (MAX).zip": {
       "system": "C64",
@@ -386,107 +390,107 @@
     "set:Commodore - 64/Coccinelle cherche dessinateur (France).zip": {
       "system": "C64",
       "crc": "4b0db110",
-      "600": "d075ab16:6737ba05",
-      "1800": "6aba6d85:6737ba05",
-      "3000": "ab97c413:6737ba05"
+      "600": "7577ab57:7bfebbf1",
+      "1800": "07fe5668:36214a55",
+      "3000": "78a560c3:b443ac87"
     },
     "set:Commodore - 64/Coco-Notes featuring... the Jazz Scats! (USA, Europe).zip": {
       "system": "C64",
       "crc": "1e1ec26f",
-      "600": "cac44e0b:41461f68",
-      "1800": "3ddab1fe:51db146d",
-      "3000": "9822d78b:51db146d"
+      "600": "9c70421a:41461f68",
+      "1800": "a12cc39b:51db146d",
+      "3000": "94c5190e:51db146d"
     },
     "set:Commodore - 64/Colossus Chess + Silicon Syborgs + International Football (USA, Europe) (Super Games).zip": {
       "system": "C64",
       "crc": "ce04e0ce",
-      "600": "e41fcc15:4001e90c",
-      "1800": "291e77bf:3f690841",
-      "3000": "2a330cb1:3b4265e9"
+      "600": "3649984f:4001e90c",
+      "1800": "86505c17:3f690841",
+      "3000": "57b3d45b:3b4265e9"
     },
     "set:Commodore - 64/Commodore 64 Diagnostic (USA, Europe) (Program).zip": {
       "system": "C64",
       "crc": "2c0aa0f2",
       "600": "72bf7e93:a7147a81",
-      "1800": "027f3acc:6d608f2d",
-      "3000": "1e08eccf:0d379b05"
+      "1800": "3f1a8821:6d608f2d",
+      "3000": "e08ab641:0d379b05"
     },
     "set:Commodore - 64/Congo Bongo (USA, Europe).zip": {
       "system": "C64",
       "crc": "37a8cd4b",
-      "600": "55132956:d69446a9",
-      "1800": "66bd23c0:d69446a9",
-      "3000": "6d4787e0:d69446a9"
+      "600": "82ca722b:d69446a9",
+      "1800": "b00506db:329e7a5c",
+      "3000": "d2534012:329e7a5c"
     },
     "set:Commodore - 64/Conrad Disk Booster (Germany) (Program).zip": {
       "system": "C64",
       "crc": "eb5171ae",
-      "600": "d4ce7865:e8b96d2d",
-      "1800": "81c144bb:bdca736d",
-      "3000": "9966054d:bdca736d"
+      "600": "f5244270:395bd785",
+      "1800": "8aadfe47:395bd785",
+      "3000": "84870d66:395bd785"
     },
     "set:Commodore - 64/Cosmic Life (USA, Europe).zip": {
       "system": "C64",
       "crc": "1a51e6ee",
-      "600": "11961dc4:7758cc63",
-      "1800": "3b741262:7212d582",
-      "3000": "24d56812:cac65f83"
+      "600": "2e28ba1d:e69336ef",
+      "1800": "023e4799:d104c18b",
+      "3000": "3f37a3c7:cae33633"
     },
     "set:Commodore - 64/Crisis Mountain (USA, Europe).zip": {
       "system": "C64",
       "crc": "af0a7526",
-      "600": "e95ff7a3:f63e3ae1",
-      "1800": "d8259d9c:f63e3ae1",
-      "3000": "cf636033:f63e3ae1"
+      "600": "d057bbd2:f63e3ae1",
+      "1800": "f22785ad:f63e3ae1",
+      "3000": "da503222:f63e3ae1"
     },
     "set:Commodore - 64/Crystal Castles (USA, Europe) (Proto).zip": {
       "system": "C64",
       "crc": "f3819376",
-      "600": "c24b431a:5ca6d0b5",
-      "1800": "bcd919c8:e830be12",
-      "3000": "2ebd9a16:e6c3e97e"
+      "600": "64e64974:5ca6d0b5",
+      "1800": "b412445d:b4a87a88",
+      "3000": "b6ca5278:f188eb32"
     },
     "set:Commodore - 64/Cyberball (USA, Europe).zip": {
       "system": "C64",
       "crc": "1862e4bd",
-      "600": "47c5f4c1:171d1e61",
-      "1800": "47c5f4c1:171d1e61",
-      "3000": "47c5f4c1:171d1e61"
+      "600": "fa59a1c2:7c6617ee",
+      "1800": "2d770c44:988d960d",
+      "3000": "07e50d71:529d1aef"
     },
     "set:Commodore - 64/Dance Fantasy (USA, Europe).zip": {
       "system": "C64",
       "crc": "5e3dc6f7",
-      "600": "5b213c7d:bb30d0b7",
-      "1800": "cf7c151a:47f697bf",
-      "3000": "08b36048:47f697bf"
+      "600": "db42efb1:bb30d0b7",
+      "1800": "07d3e482:bb30d0b7",
+      "3000": "fac14a0d:bb30d0b7"
     },
     "set:Commodore - 64/Dancing Feats (USA, Europe).zip": {
       "system": "C64",
       "crc": "a19206fc",
-      "600": "035bbeab:e06132ab",
-      "1800": "3a92c697:79edc286",
-      "3000": "568a5c97:79edc286"
+      "600": "4bcc0cd2:e06132ab",
+      "1800": "c821c06f:e06132ab",
+      "3000": "2c6e5c83:e06132ab"
     },
     "set:Commodore - 64/Defender (USA, Europe).zip": {
       "system": "C64",
       "crc": "e4f6e636",
-      "600": "c311fd59:54d5218c",
-      "1800": "a69fdd46:a36305e5",
-      "3000": "a69fdd46:a36305e5"
+      "600": "bea0d5e0:54d5218c",
+      "1800": "230a50a3:a36305e5",
+      "3000": "230a50a3:a36305e5"
     },
     "set:Commodore - 64/Dela S-4-Modul (USA, Europe) (Program).zip": {
       "system": "C64",
       "crc": "8ce482d4",
-      "600": "5f9cc85b:171d1e61",
-      "1800": "5f9cc85b:171d1e61",
-      "3000": "5f9cc85b:171d1e61"
+      "600": "55d932f1:552c92a9",
+      "1800": "2a4b9daa:93f1e42d",
+      "3000": "824e43ce:2fd12955"
     },
     "set:Commodore - 64/Delta Drawing (USA, Europe) (Program).zip": {
       "system": "C64",
       "crc": "167c05fb",
-      "600": "a6539ea7:171d1e61",
-      "1800": "99649db4:171d1e61",
-      "3000": "645ae0b5:171d1e61"
+      "600": "7b74d309:1b87eea7",
+      "1800": "58af3be8:1b87eea7",
+      "3000": "06b30248:1b87eea7"
     },
     "set:Commodore - 64/Designer's Pencil, The (USA, Europe) (Program).zip": {
       "system": "C64",
@@ -498,63 +502,63 @@
     "set:Commodore - 64/Diamond Mine (USA, Europe).zip": {
       "system": "C64",
       "crc": "6218c08e",
-      "600": "ddb7d6e7:6cbd3fbc",
-      "1800": "0a95b18c:fcea897c",
-      "3000": "c2edd4d0:54ec26f9"
+      "600": "e361f641:6cbd3fbc",
+      "1800": "446269cc:ccbc16c5",
+      "3000": "622ab396:7eb5c939"
     },
     "set:Commodore - 64/Diary 64 (USA, Europe) (Program).zip": {
       "system": "C64",
       "crc": "25c99a74",
-      "600": "ba63196e:171d1e61",
-      "1800": "aba5b969:171d1e61",
-      "3000": "a715f62b:171d1e61"
+      "600": "dcc6646c:c8f04b75",
+      "1800": "ace7bc1b:8b2f4185",
+      "3000": "6abcacc5:6a2a230d"
     },
     "set:Commodore - 64/Dig Dug (USA, Europe).zip": {
       "system": "C64",
       "crc": "efb363e9",
-      "600": "da411375:c2064bbd",
-      "1800": "a6563065:c2064bbd",
-      "3000": "a6563065:c2064bbd"
+      "600": "0fe1b544:c2064bbd",
+      "1800": "16739734:c2064bbd",
+      "3000": "16739734:c2064bbd"
     },
     "set:Commodore - 64/Doc'64 (USA, Europe) (v2.2) (Program).zip": {
       "system": "C64",
       "crc": "aaf66197",
-      "600": "13642884:b5d160c6",
-      "1800": "427305b0:b5d160c6",
-      "3000": "97b2481e:b5d160c6"
+      "600": "f415c84b:b5d160c6",
+      "1800": "b6968561:aeaf5a62",
+      "3000": "3abc8e34:37c03b18"
     },
     "set:Commodore - 64/Donkey Kong (USA, Europe).zip": {
       "system": "C64",
       "crc": "325ecfcc",
-      "600": "c8fb45e7:84adeaa3",
-      "1800": "ee4b6f24:84adeaa3",
-      "3000": "df3350f9:84adeaa3"
+      "600": "4b06550e:84adeaa3",
+      "1800": "0779b2e5:84adeaa3",
+      "3000": "f9188360:84adeaa3"
     },
     "set:Commodore - 64/Dot Gobbler (USA, Europe) (Alt).zip": {
       "system": "C64",
       "crc": "99072c64",
-      "600": "bd8db29a:4cd9e45a",
-      "1800": "6377d65d:2ecd5850",
-      "3000": "508028ac:56ae1c5a"
+      "600": "017eb8b8:5b160e78",
+      "1800": "b280f4fc:b3d6cfe0",
+      "3000": "b65e9366:8fac3844"
     },
     "set:Commodore - 64/Dot Gobbler (USA, Europe).zip": {
       "system": "C64",
       "crc": "d3007491",
-      "600": "000d661b:fcbaee71",
-      "1800": "2a13971e:af30e569",
-      "3000": "125cd876:48ce69d9"
+      "600": "9e88fe83:b11f9f69",
+      "1800": "a12ef93f:a319f4ad",
+      "3000": "042b50ff:1ac4dc35"
     },
     "set:Commodore - 64/Double Dragon (USA, Europe) (HES).zip": {
       "system": "C64",
       "crc": "077c86bd",
-      "600": "0bf5a1a9:323cd6c2",
-      "1800": "ab421be1:3c0fbe9f",
-      "3000": "58beb180:5d53cf8a"
+      "600": "166918f2:323cd6c2",
+      "1800": "0a46d9b9:3c0fbe9f",
+      "3000": "09f32e68:5d53cf8a"
     },
     "set:Commodore - 64/Double Dragon (USA, Europe) (Ocean).zip": {
       "system": "C64",
       "crc": "ee3e2cd7",
-      "600": "ddb45f46:fa0e62b1",
+      "600": "e80c1beb:fa0e62b1",
       "1800": "e45418d7:9aed62cd",
       "3000": "c9b9308c:2d7e9cec"
     },
@@ -568,30 +572,30 @@
     "set:Commodore - 64/Ducks Ahoy! (USA, Europe).zip": {
       "system": "C64",
       "crc": "51e079b5",
-      "600": "56fc03a7:2706009f",
-      "1800": "a19ae6cf:1dae9d9c",
-      "3000": "d399c370:432e754c"
+      "600": "7f1d651e:2706009f",
+      "1800": "77982d2a:1dae9d9c",
+      "3000": "00dcb9d5:432e754c"
     },
     "set:Commodore - 64/Electronic Mailbox-64 (USA, Europe) (Program).zip": {
       "system": "C64",
       "crc": "3be1ca96",
-      "600": "53d3a723:5ca6d0b5",
-      "1800": "bba8a992:c5c33a75",
-      "3000": "c7acfa25:c5c33a75"
+      "600": "0f788235:8121d334",
+      "1800": "dd1b5768:8121d334",
+      "3000": "11bdf3c7:5ca6d0b5"
     },
     "set:Commodore - 64/Epyx Fast Load Cartridge (USA, Europe) (Program).zip": {
       "system": "C64",
       "crc": "848282aa",
-      "600": "e289fffc:09b1364b",
-      "1800": "6f504070:09b1364b",
-      "3000": "627c9395:8c05a34b"
+      "600": "bc74da15:bd159a19",
+      "1800": "c89e831a:c2d1e249",
+      "3000": "120987dd:ae9970d1"
     },
     "set:Commodore - 64/Ernie's Magic Shapes (USA, Europe).zip": {
       "system": "C64",
       "crc": "0b6a0bef",
-      "600": "abea2ede:2770aee5",
-      "1800": "cff064c7:e02f1570",
-      "3000": "c0afc6f2:063c1a1a"
+      "600": "23374227:2770aee5",
+      "1800": "628fd973:e02f1570",
+      "3000": "d922c87c:bbcb2408"
     },
     "set:Commodore - 64/Espial (USA, Europe).zip": {
       "system": "C64",
@@ -603,16 +607,16 @@
     "set:Commodore - 64/ExBASIC Level II (USA, Europe) (v64.1) (Program).zip": {
       "system": "C64",
       "crc": "f61edcfe",
-      "600": "e4e0b5b2:09b1364b",
-      "1800": "1e5eeda2:09b1364b",
-      "3000": "3ee4397a:09b1364b"
+      "600": "985980b2:c8f04b75",
+      "1800": "97f5ca5d:8b2f4185",
+      "3000": "24e54a50:332d702d"
     },
     "set:Commodore - 64/Expert, The (USA, Europe) (Program).zip": {
       "system": "C64",
       "crc": "0068933c",
-      "600": "1758d858:6076e5a1",
-      "1800": "1758d858:6076e5a1",
-      "3000": "1758d858:6076e5a1"
+      "600": "dcad8ea8:42c6c521",
+      "1800": "dcad8ea8:42c6c521",
+      "3000": "dcad8ea8:42c6c521"
     },
     "set:Commodore - 64/Express Cartridge (USA, Europe) (Program).zip": {
       "error": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
@@ -620,86 +624,86 @@
     "set:Commodore - 64/Facemaker (USA, Europe).zip": {
       "system": "C64",
       "crc": "d53e8bda",
-      "600": "c14d6969:171d1e61",
-      "1800": "5244f5b4:171d1e61",
-      "3000": "4aa5725c:8ccbe6a1"
+      "600": "f5138073:2641e572",
+      "1800": "62067f47:801f935c",
+      "3000": "4589e262:801f935c"
     },
     "set:Commodore - 64/Falconian Invaders (USA, Europe).zip": {
       "system": "C64",
       "crc": "71b6d7e3",
-      "600": "6ed6b746:5e49b6ab",
-      "1800": "fe9b3b5b:ea0d58a5",
-      "3000": "c96f3b1a:e9a6caea"
+      "600": "71f8ed8d:55fe647c",
+      "1800": "04f67c30:a1cfe7b5",
+      "3000": "354db88a:3340b894"
     },
     "set:Commodore - 64/Fiendish Freddy's Big Top o' Fun + International Soccer + Flimbo's Quest + Klax (Europe) (C 64 Games System).zip": {
       "system": "C64",
       "crc": "beceb54c",
-      "600": "9c9da8e0:6737ba05",
-      "1800": "e6229b2f:6737ba05",
-      "3000": "f6c06380:6737ba05"
+      "600": "85dbe3cf:91b2059c",
+      "1800": "6d28b498:bdf7ccc5",
+      "3000": "3e402889:dc511689"
     },
     "set:Commodore - 64/Final Cartridge III, The (USA, Europe) (Dec 88) (Program).zip": {
       "system": "C64",
       "crc": "69734b98",
-      "600": "5ac56b35:ca9f0149",
-      "1800": "cb3a5c81:ca9f0149",
-      "3000": "9fbd7191:ca9f0149"
+      "600": "b38d6708:e3227179",
+      "1800": "03025fdb:51f47ba9",
+      "3000": "4d8ba8aa:33566091"
     },
     "set:Commodore - 64/Final Cartridge III, The (USA, Europe) (May 88) (Program).zip": {
       "system": "C64",
       "crc": "f6986145",
-      "600": "5ac56b35:ca9f0149",
-      "1800": "cb3a5c81:ca9f0149",
-      "3000": "9fbd7191:ca9f0149"
+      "600": "b38d6708:e3227179",
+      "1800": "03025fdb:51f47ba9",
+      "3000": "4d8ba8aa:33566091"
     },
     "set:Commodore - 64/Final Cartridge III, The (USA, Europe) (Nov 87) (Program).zip": {
       "system": "C64",
       "crc": "b96f2c80",
-      "600": "5ac56b35:ca9f0149",
-      "1800": "cb3a5c81:ca9f0149",
-      "3000": "9fbd7191:ca9f0149"
+      "600": "b38d6708:e3227179",
+      "1800": "03025fdb:51f47ba9",
+      "3000": "4d8ba8aa:33566091"
     },
     "set:Commodore - 64/Final Cartridge III, The (USA, Europe) (Sep 87) (Program).zip": {
       "system": "C64",
       "crc": "cc80b501",
-      "600": "5ac56b35:ca9f0149",
-      "1800": "cb3a5c81:ca9f0149",
-      "3000": "9fbd7191:ca9f0149"
+      "600": "b38d6708:e3227179",
+      "1800": "03025fdb:51f47ba9",
+      "3000": "4d8ba8aa:33566091"
     },
     "set:Commodore - 64/Final Cartridge, The (USA, Europe) (Program).zip": {
       "system": "C64",
       "crc": "1c365a50",
-      "600": "5ac56b35:ca9f0149",
-      "1800": "cb3a5c81:ca9f0149",
-      "3000": "9fbd7191:ca9f0149"
+      "600": "b38d6708:e3227179",
+      "1800": "03025fdb:51f47ba9",
+      "3000": "4d8ba8aa:33566091"
     },
     "set:Commodore - 64/Financial Advisor, The (USA, Europe) (Program).zip": {
       "system": "C64",
       "crc": "b4626bda",
-      "600": "33a71b6e:da62a28b",
-      "1800": "715b5e79:da62a28b",
-      "3000": "88f184d7:da62a28b"
+      "600": "43bfe2f7:ad36c9c6",
+      "1800": "fb68bf2e:dbf26c42",
+      "3000": "0e1956c6:2a6815a0"
     },
     "set:Commodore - 64/Format- und Hardcopymodul (Germany) (Program).zip": {
       "system": "C64",
       "crc": "52c27b4f",
-      "600": "20589a2b:6737ba05",
-      "1800": "20589a2b:6737ba05",
-      "3000": "20589a2b:6737ba05"
+      "600": "e8ec7429:7c4e1a85",
+      "1800": "e8ec7429:7c4e1a85",
+      "3000": "e8ec7429:7c4e1a85"
     },
     "set:Commodore - 64/Fraction Fever (USA, Europe).zip": {
       "system": "C64",
       "crc": "22fec00f",
-      "600": "010f1fb5:a3dc14a1",
-      "1800": "20811fd2:cc0f0e61",
-      "3000": "20811fd2:04e1c9a1"
+      "600": "aac5fc0c:bc23e485",
+      "1800": "01d20871:bc23e485",
+      "3000": "049c0ad8:fa7e779d"
     },
     "set:Commodore - 64/Frog Master (USA, Europe).zip": {
       "system": "C64",
       "crc": "f48f6b0f",
-      "600": "7b9bf016:64958b51",
-      "1800": "a68c88a1:1561d21d",
-      "3000": "47d0dedb:3f09d88c"
+      "600": "e95c5fc3:64958b51",
+      "1800": "befa360b:98354bd3",
+      "3000": "cd380a60:a482d042"
     },
     "set:Commodore - 64/Frogger (USA, Europe).zip": {
       "system": "C64",
@@ -711,9 +715,9 @@
     "set:Commodore - 64/Frogger + River Raid + Activision Decathlon, The + Beamrider (USA, Europe) (Arcade Classic Pak).zip": {
       "system": "C64",
       "crc": "fb321df1",
-      "600": "7f169062:763602e3",
-      "1800": "3bb8bbe4:763602e3",
-      "3000": "98f5c5d3:763602e3"
+      "600": "be4150e7:110f50e6",
+      "1800": "3068e81d:5f3cc9c9",
+      "3000": "fcd6fa3e:782acb59"
     },
     "set:Commodore - 64/Frogger II - Threeedeep! (USA, Europe).zip": {
       "system": "C64",
@@ -725,28 +729,28 @@
     "set:Commodore - 64/Galaxian (USA, Europe).zip": {
       "system": "C64",
       "crc": "e3a92d06",
-      "600": "7539fea5:35128c61",
-      "1800": "376cb007:35128c61",
-      "3000": "766dc3bb:35128c61"
+      "600": "4ed6228d:100f3ecd",
+      "1800": "829c042f:0592b6b7",
+      "3000": "97688223:7808cff5"
     },
     "set:Commodore - 64/Galaxions + Munchman (USA, Europe).zip": {
       "system": "C64",
       "crc": "d536f2b6",
-      "600": "9e191175:b4df4049",
-      "1800": "d84455b9:b4df4049",
-      "3000": "46101f66:b4df4049"
+      "600": "26516924:11192ff9",
+      "1800": "e86366a4:8fcf4fea",
+      "3000": "89ff0882:5f5dbbf7"
     },
     "set:Commodore - 64/Gateway to Apshai (USA, Europe).zip": {
       "system": "C64",
       "crc": "a2b964e4",
-      "600": "220d1055:7dcc686d",
-      "1800": "7de44eed:7dcc686d",
-      "3000": "7de44eed:7dcc686d"
+      "600": "ebac3c9b:7dcc686d",
+      "1800": "ae8d1eb1:7dcc686d",
+      "3000": "ae8d1eb1:7dcc686d"
     },
     "set:Commodore - 64/Ghostbusters (USA, Europe).zip": {
       "system": "C64",
       "crc": "55a2c9c7",
-      "600": "6f0ed6a9:a85b0276",
+      "600": "e3bfd83b:a85b0276",
       "1800": "bbf526d3:dac66f17",
       "3000": "73a6e523:95536e1d"
     },
@@ -760,30 +764,30 @@
     "set:Commodore - 64/Graf 64 (USA, Europe) (Program).zip": {
       "system": "C64",
       "crc": "2aa90a28",
-      "600": "b3d7df30:0cf28999",
-      "1800": "b3d7df30:512d09a1",
-      "3000": "9632beff:f0393f66"
+      "600": "60ead11c:b59dc73d",
+      "1800": "0e220e80:9b2d4719",
+      "3000": "49e4961b:d0cba7e1"
     },
     "set:Commodore - 64/Gridrunner (USA, Europe).zip": {
       "system": "C64",
       "crc": "4613dc2e",
-      "600": "eb1cae16:46740ba3",
-      "1800": "d22a81aa:46740ba3",
-      "3000": "d0a17ff1:46740ba3"
+      "600": "ccc483db:0529fec9",
+      "1800": "7177e126:0529fec9",
+      "3000": "abfb6acc:0529fec9"
     },
     "set:Commodore - 64/Gridrunner II - Attack of the Mutant Camels (USA).zip": {
       "system": "C64",
       "crc": "ab1336ff",
-      "600": "e91ba584:e8067dc3",
-      "1800": "ee1d63bc:20b0752f",
-      "3000": "62073800:9ffde613"
+      "600": "c475a45e:7470aff1",
+      "1800": "166d09c0:a1c3eb77",
+      "3000": "2538bd28:dbf8a4aa"
     },
     "set:Commodore - 64/Gyruss (USA, Europe).zip": {
       "system": "C64",
       "crc": "d5a4bbd6",
-      "600": "fae57ad6:20718ed5",
-      "1800": "427789bf:6f88960a",
-      "3000": "fc255def:171d1e61"
+      "600": "928fee39:96e97d40",
+      "1800": "6b3922f9:b101d8d1",
+      "3000": "78027fb9:3f283cd1"
     },
     "set:Commodore - 64/H.E.R.O. - Helicopter Emergency Rescue Operation (USA, Europe).zip": {
       "system": "C64",
@@ -795,23 +799,23 @@
     "set:Commodore - 64/HES Mon 64 (USA, Europe) (Program).zip": {
       "system": "C64",
       "crc": "82b1c134",
-      "600": "b5c1f70d:09b93cf9",
-      "1800": "1f09d53f:866e8879",
-      "3000": "56d7d0fe:327d1fa1"
+      "600": "59b9cdec:ad1be249",
+      "1800": "59b9cdec:ad1be249",
+      "3000": "59b9cdec:ad1be249"
     },
     "set:Commodore - 64/HES Mon 64 (USA, Europe) (Proto) (Program).zip": {
       "system": "C64",
       "crc": "b0ec1b6b",
-      "600": "b5c1f70d:b03a00b1",
-      "1800": "1f09d53f:f2687ab1",
-      "3000": "56d7d0fe:7bb36069"
+      "600": "5846d154:5ca6d0b5",
+      "1800": "5846d154:5ca6d0b5",
+      "3000": "5846d154:5ca6d0b5"
     },
     "set:Commodore - 64/HES Writer 64 (USA, Europe) (Program).zip": {
       "system": "C64",
       "crc": "7fac69b2",
-      "600": "af759144:171d1e61",
-      "1800": "86e3e3c3:171d1e61",
-      "3000": "66c26741:171d1e61"
+      "600": "fa05abc7:08343185",
+      "1800": "f1f56c38:8b903895",
+      "3000": "115495a1:5bc38dbd"
     },
     "set:Commodore - 64/Halftime Battlin' Bands featuring... the Jazz Scats! (USA, Europe).zip": {
       "system": "C64",
@@ -823,33 +827,37 @@
     "set:Commodore - 64/Happy-Packer (Germany) (Program).zip": {
       "system": "C64",
       "crc": "8e3e34e2",
-      "600": "fe9fbc2c:54db4854",
-      "1800": "f8b7290e:ad8b8114",
-      "3000": "f2997768:ad8b8114"
+      "600": "f5a23632:ea234705",
+      "1800": "f5a23632:ea234705",
+      "3000": "f5a23632:ea234705"
     },
     "set:Commodore - 64/Hop Along Counting (USA, Europe).zip": {
       "system": "C64",
       "crc": "4034f09f",
-      "600": "4d03a274:9a2e489e",
-      "1800": "9e42ce9d:822dcafa",
-      "3000": "30166d80:822dcafa"
+      "600": "08438c29:3ec90462",
+      "1800": "a17eb5c2:770ab5ba",
+      "3000": "fc948e14:770ab5ba"
     },
     "set:Commodore - 64/Human Skeleton Tutorial (USA).zip": {
       "system": "C64",
       "crc": "7b8f0d44",
-      "600": "f8ee16ca:171d1e61",
-      "1800": "b8496a75:171d1e61",
-      "3000": "c2da1247:171d1e61"
+      "600": "0dadbd29:7f808921",
+      "1800": "56f7e969:5a7078d1",
+      "3000": "fab1ee18:6570aba1"
     },
     "set:Commodore - 64/Hypra-Disk-Modul II (Germany) (Program).zip": {
       "system": "C64",
       "crc": "4843e4d8",
-      "600": "e51e3972:d746102f",
-      "1800": "5a8c363a:87ed5b2f",
-      "3000": "40e4d10d:87ed5b2f"
+      "600": "60af514b:b3ebf1d9",
+      "1800": "bbbcdb7a:7d802989",
+      "3000": "95d4fd08:34ba22f1"
     },
     "set:Commodore - 64/IEEE-488 (USA, Europe) (Program).zip": {
-      "error": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+      "system": "C64",
+      "crc": "e894e448",
+      "600": "86487608:08343185",
+      "1800": "0bb04217:8b903895",
+      "3000": "a6c0fd41:6321e09d"
     },
     "set:Commodore - 64/International Football (USA, Europe).zip": {
       "system": "C64",
@@ -861,23 +869,23 @@
     "set:Commodore - 64/Jack Attack (USA, Europe).zip": {
       "system": "C64",
       "crc": "121c4a0a",
-      "600": "6e459591:c6ce3056",
-      "1800": "dad11679:2291a222",
-      "3000": "dad11679:2291a222"
+      "600": "381cba5c:c6ce3056",
+      "1800": "8d678dec:2291a222",
+      "3000": "8d678dec:2291a222"
     },
     "set:Commodore - 64/James Bond 007 (USA, Europe).zip": {
       "system": "C64",
       "crc": "f71185e8",
-      "600": "8f72aea7:5ca6d0b5",
-      "1800": "8f72aea7:5ca6d0b5",
-      "3000": "8f72aea7:5ca6d0b5"
+      "600": "136adde9:383dd21c",
+      "1800": "fbb32419:64a1cb94",
+      "3000": "48886e49:cbe6dfdc"
     },
     "set:Commodore - 64/Jawbreaker (USA, Europe).zip": {
       "system": "C64",
       "crc": "910a9d74",
-      "600": "6bfebe1b:42c7376a",
-      "1800": "6bfebe1b:fec1f24e",
-      "3000": "6bfebe1b:171d1e61"
+      "600": "424d06f1:93c80864",
+      "1800": "637dcef5:c3c065aa",
+      "3000": "cf2779f6:29b1d17f"
     },
     "set:Commodore - 64/Juice! (USA, Europe).zip": {
       "system": "C64",
@@ -889,23 +897,23 @@
     "set:Commodore - 64/Jukebox (USA, Europe).zip": {
       "system": "C64",
       "crc": "7d44fba2",
-      "600": "540b84c8:4d662f3a",
-      "1800": "3583609c:4d662f3a",
-      "3000": "24cfc881:4d662f3a"
+      "600": "97aa62a1:4d662f3a",
+      "1800": "34c01026:373efc10",
+      "3000": "fd3ad48c:205123c0"
     },
     "set:Commodore - 64/Jumpman Junior (USA, Europe).zip": {
       "system": "C64",
       "crc": "53c7f4cf",
-      "600": "0acf1c4d:3f690841",
-      "1800": "9c49d100:3f690841",
-      "3000": "8bf1cf11:3f690841"
+      "600": "d3424b4f:3bfbb8b6",
+      "1800": "2f2e6496:6a21dfae",
+      "3000": "b7825425:ecf5f492"
     },
     "set:Commodore - 64/Jungle Hunt (USA, Europe).zip": {
       "system": "C64",
       "crc": "d7d2b1d1",
-      "600": "49b90b8f:5ca6d0b5",
-      "1800": "d62930b3:5ca6d0b5",
-      "3000": "f6d8d390:5ca6d0b5"
+      "600": "59e89d1b:9c16cb15",
+      "1800": "de891fe2:5ca6d0b5",
+      "3000": "218ddf0c:9c16cb15"
     },
     "set:Commodore - 64/Jupiter Lander (World) (v02) (MAX).zip": {
       "system": "C64",
@@ -924,44 +932,44 @@
     "set:Commodore - 64/Kids on Keys (USA, Europe).zip": {
       "system": "C64",
       "crc": "4506e0f7",
-      "600": "925ea95d:d9201279",
-      "1800": "136af51d:5ca6d0b5",
-      "3000": "331765dd:5ca6d0b5"
+      "600": "33076de1:99f15fb1",
+      "1800": "f08e9581:876df55d",
+      "3000": "ab7d7abe:876df55d"
     },
     "set:Commodore - 64/Kindercomp (USA, Europe).zip": {
       "system": "C64",
       "crc": "2c3ff33e",
-      "600": "d3fd21ac:171d1e61",
-      "1800": "daa55565:171d1e61",
-      "3000": "f42bb3b4:171d1e61"
+      "600": "21179677:c4b8b3d3",
+      "1800": "e9138b9f:b23bf735",
+      "3000": "ac109c6e:05fed81f"
     },
     "set:Commodore - 64/Kung-Fu Master (USA, Europe).zip": {
       "system": "C64",
       "crc": "bb51284e",
-      "600": "aeed2be5:ca2555e9",
-      "1800": "cc5711c1:ca2555e9",
-      "3000": "cc5711c1:ca2555e9"
+      "600": "129985a3:ca2555e9",
+      "1800": "5196c73f:ca2555e9",
+      "3000": "5196c73f:ca2555e9"
     },
     "set:Commodore - 64/Laser Cycles (USA, Europe).zip": {
       "system": "C64",
       "crc": "16a681cb",
-      "600": "2621c45d:edc44ac9",
-      "1800": "6056c0fc:53f147c1",
-      "3000": "93d437c6:bfebd519"
+      "600": "0e9bf83a:e9d39cba",
+      "1800": "4cb6ffda:b63613c1",
+      "3000": "b271d38a:543a033d"
     },
     "set:Commodore - 64/Lazarian (USA, Europe).zip": {
       "system": "C64",
       "crc": "97130687",
-      "600": "bc890bc7:46f8d404",
-      "1800": "18781a73:b440f571",
-      "3000": "90308eb3:87914845"
+      "600": "ce2f6d70:46f8d404",
+      "1800": "980bafe1:8838e841",
+      "3000": "951edfc9:59827a69"
     },
     "set:Commodore - 64/Lazer Zone (USA, Europe).zip": {
       "system": "C64",
       "crc": "eb462b4a",
-      "600": "6f0f00d1:171d1e61",
-      "1800": "2fa1608d:171d1e61",
-      "3000": "cf9df735:171d1e61"
+      "600": "f141d9c4:53e5069c",
+      "1800": "d9e9d753:97758c03",
+      "3000": "fbfc7dea:7ac3992f"
     },
     "set:Commodore - 64/LeMans (USA, Europe) (MAX).zip": {
       "system": "C64",
@@ -973,44 +981,44 @@
     "set:Commodore - 64/Leader Board - Pro Golf Simulator (USA, Europe).zip": {
       "system": "C64",
       "crc": "51cf1a85",
-      "600": "032de292:f2870211",
-      "1800": "a7eb1a16:5f278eeb",
-      "3000": "41a16302:dc9121eb"
+      "600": "0eb79267:f2870211",
+      "1800": "5604c0e0:f2870211",
+      "3000": "918a32b3:f2870211"
     },
     "set:Commodore - 64/Learning with Leeper (USA, Europe).zip": {
       "system": "C64",
       "crc": "1a47f824",
-      "600": "bb4162f2:fb951faf",
-      "1800": "1cc3db9a:28827968",
-      "3000": "2c05ccc3:bf0e53f2"
+      "600": "67b050d5:fb951faf",
+      "1800": "9c5ef427:28827968",
+      "3000": "89bd16cd:bf0e53f2"
     },
     "set:Commodore - 64/Linking Logic (USA, Europe).zip": {
       "system": "C64",
       "crc": "51b75bf0",
-      "600": "82d8db0e:a95e8241",
-      "1800": "9445188b:1a042b33",
-      "3000": "f76707f9:677bb933"
+      "600": "ef309043:df679751",
+      "1800": "3a10dd63:f0fa0643",
+      "3000": "f692f1a5:970f2443"
     },
     "set:Commodore - 64/Lode Runner (USA, Europe).zip": {
       "system": "C64",
       "crc": "13e1e63b",
-      "600": "79c4b919:81ba94ed",
-      "1800": "7bc07205:b9fef4a5",
-      "3000": "a94b5657:b9fef4a5"
+      "600": "1437b250:81ba94ed",
+      "1800": "8cc6ff01:46a8215d",
+      "3000": "8c96ec65:a54ce86d"
     },
     "set:Commodore - 64/Logic Levels (USA, Europe).zip": {
       "system": "C64",
       "crc": "4b8d4baf",
-      "600": "f15b1930:d0e6fa07",
-      "1800": "47fb65f5:4775534d",
-      "3000": "f0dca5c5:4775534d"
+      "600": "69c169a8:8bd2b407",
+      "1800": "c687e362:199fe87d",
+      "3000": "8b1cc472:199fe87d"
     },
     "set:Commodore - 64/Lunar Leeper (USA, Europe).zip": {
       "system": "C64",
       "crc": "d763bd3e",
-      "600": "a0538226:eba4f361",
-      "1800": "f63fe2c0:eba4f361",
-      "3000": "de873e3d:eba4f361"
+      "600": "8afb6deb:394d2705",
+      "1800": "b9b48579:cb8f43f7",
+      "3000": "e7f7fc57:02288ccb"
     },
     "set:Commodore - 64/MAX BASIC (Japan) (MAX).zip": {
       "system": "C64",
@@ -1029,93 +1037,93 @@
     "set:Commodore - 64/Magic Desk I - Type and File (USA, Europe) (CCS) (Program).zip": {
       "system": "C64",
       "crc": "fde73767",
-      "600": "4a3c5b39:171d1e61",
-      "1800": "3502a022:171d1e61",
-      "3000": "adf050cf:171d1e61"
+      "600": "06b974ae:c8f04b75",
+      "1800": "1b34685e:8b2f4185",
+      "3000": "06c262a0:332d702d"
     },
     "set:Commodore - 64/Magic Desk I - Type and File (USA, Europe) (VICE) (Program).zip": {
       "system": "C64",
       "crc": "036788ed",
-      "600": "4a3c5b39:171d1e61",
-      "1800": "3502a022:171d1e61",
-      "3000": "adf050cf:171d1e61"
+      "600": "06b974ae:c8f04b75",
+      "1800": "1b34685e:8b2f4185",
+      "3000": "06c262a0:332d702d"
     },
     "set:Commodore - 64/Magic Formel (USA, Europe) (v1.2) (Program).zip": {
       "system": "C64",
       "crc": "6598c9d1",
-      "600": "5ac56b35:ca9f0149",
-      "1800": "cb3a5c81:ca9f0149",
-      "3000": "9fbd7191:ca9f0149"
+      "600": "b38d6708:e3227179",
+      "1800": "03025fdb:51f47ba9",
+      "3000": "4d8ba8aa:33566091"
     },
     "set:Commodore - 64/Magic Voice (USA, Europe) (Program).zip": {
       "system": "C64",
       "crc": "c741fa77",
-      "600": "0b7f0e62:171d1e61",
-      "1800": "0b7f0e62:171d1e61",
-      "3000": "0b7f0e62:171d1e61"
+      "600": "dd14bb3c:9b2d4719",
+      "1800": "dd14bb3c:9b2d4719",
+      "3000": "dd14bb3c:9b2d4719"
     },
     "set:Commodore - 64/Mario's Brewery (USA, Europe).zip": {
       "system": "C64",
       "crc": "71e9f4f7",
-      "600": "b0dbc35a:5ca6d0b5",
-      "1800": "6030acd1:20d27e1d",
-      "3000": "299a1ab3:4fa92f75"
+      "600": "3659686c:e6b0bb05",
+      "1800": "d89dd0a9:32d4a95f",
+      "3000": "b58b4bb7:24eb87c4"
     },
     "set:Commodore - 64/MasterType (USA, Europe).zip": {
       "system": "C64",
       "crc": "9a53961f",
-      "600": "08f03974:3db5643a",
-      "1800": "2d268500:3db5643a",
-      "3000": "9528b359:3db5643a"
+      "600": "0ad1f17f:3db5643a",
+      "1800": "87d12d11:69e4a1b0",
+      "3000": "6c2aafb8:69e4a1b0"
     },
     "set:Commodore - 64/Math Mileage (USA, Europe).zip": {
       "system": "C64",
       "crc": "96cd7f72",
-      "600": "b8bc6017:72a44921",
-      "1800": "354cbf95:72a44921",
-      "3000": "c23330c8:f86567d1"
+      "600": "7178f592:72a44921",
+      "1800": "c843d500:72a44921",
+      "3000": "731045dd:f86567d1"
     },
     "set:Commodore - 64/Maze Man (USA, Europe).zip": {
       "system": "C64",
       "crc": "d7c23075",
-      "600": "086f80ef:1e077850",
-      "1800": "4480e02d:c9a1aaf0",
-      "3000": "2e6c3fb8:e527ef22"
+      "600": "7be527f1:1e077850",
+      "1800": "a649b4dc:08d1d54d",
+      "3000": "143447f1:c4f8c56a"
     },
     "set:Commodore - 64/Maze Master (USA, Europe).zip": {
       "system": "C64",
       "crc": "9ebe3620",
-      "600": "79010de5:dc17aada",
-      "1800": "9b2e6880:dc17aada",
-      "3000": "5f80a80a:dc17aada"
+      "600": "b95df1bd:da5d751a",
+      "1800": "702c397a:a41fabb7",
+      "3000": "4f8d7624:a41fabb7"
     },
     "set:Commodore - 64/Memory Manor (USA, Europe).zip": {
       "system": "C64",
       "crc": "fe7e501c",
-      "600": "1db0ee6e:13dbc361",
-      "1800": "d1b805a4:6bb73d71",
-      "3000": "7884e9f0:2e4041d5"
+      "600": "d63b4b50:193c265f",
+      "1800": "5c7e1085:641c6d91",
+      "3000": "b4d2e6a1:98a4e2c5"
     },
     "set:Commodore - 64/MicroProse Soccer + Rick Dangerous + Stunt Car Racer (Europe) (Power Play).zip": {
       "system": "C64",
       "crc": "96be8043",
-      "600": "2a28ac1f:6737ba05",
-      "1800": "2a28ac1f:6737ba05",
-      "3000": "2a28ac1f:6737ba05"
+      "600": "4a09b3bd:19fd6115",
+      "1800": "e22292ec:87c8f91e",
+      "3000": "df29d1a8:20674f6a"
     },
     "set:Commodore - 64/Miner 2049er (USA, Europe).zip": {
       "system": "C64",
       "crc": "785b37c8",
-      "600": "a0538226:eba4f361",
-      "1800": "f63fe2c0:eba4f361",
-      "3000": "de873e3d:eba4f361"
+      "600": "81444a9a:eb23fc3d",
+      "1800": "e8deefde:f9cf9f94",
+      "3000": "6eec30c4:eca97f3c"
     },
     "set:Commodore - 64/Minnesota Fat's Pool Challenger (USA).zip": {
       "system": "C64",
       "crc": "2bcd3c61",
-      "600": "a31c5d34:2a9efa41",
-      "1800": "09125c03:2a9efa41",
-      "3000": "9a3ea5fd:2a9efa41"
+      "600": "09a20121:92ad0052",
+      "1800": "b0d8f513:93f30efe",
+      "3000": "55cdfff5:e4d6e244"
     },
     "set:Commodore - 64/Mole Attack (Japan) (v01) (MAX).zip": {
       "system": "C64",
@@ -1134,65 +1142,65 @@
     "set:Commodore - 64/Moon Patrol (USA, Europe).zip": {
       "system": "C64",
       "crc": "9b07e706",
-      "600": "787116a6:7dcae479",
-      "1800": "60c24572:df31bce2",
-      "3000": "c46db5ad:8bb8f05e"
+      "600": "3eff349b:7dcae479",
+      "1800": "211e6fa1:d9a410a6",
+      "3000": "e818574d:3cc8b9e9"
     },
     "set:Commodore - 64/Moondust (USA, Europe).zip": {
       "system": "C64",
       "crc": "82b9587f",
-      "600": "ab0da8ed:9fea73b2",
-      "1800": "45f86eed:456ce641",
-      "3000": "293c9d8e:6f5279c2"
+      "600": "cd54bc6f:1000e8dd",
+      "1800": "8d7975e1:98d1bae2",
+      "3000": "bcf2ff91:2b0e20e8"
     },
     "set:Commodore - 64/Motor Mania (USA, Europe).zip": {
       "system": "C64",
       "crc": "dc43cf24",
-      "600": "509e7a64:590101e7",
-      "1800": "a961116c:140cf565",
-      "3000": "edc576d4:12354b1d"
+      "600": "d66ec58e:590101e7",
+      "1800": "23a64bab:140cf565",
+      "3000": "4a3d8c3b:12354b1d"
     },
     "set:Commodore - 64/Mountain King (USA, Europe).zip": {
       "system": "C64",
       "crc": "dc6aa143",
-      "600": "e3ebadf9:3fc46dc8",
-      "1800": "5a8b7569:694ccfc1",
-      "3000": "06019f96:8e0773df"
+      "600": "3ecd294c:3fc46dc8",
+      "1800": "727a43e8:694ccfc1",
+      "3000": "050f81af:8e0773df"
     },
     "set:Commodore - 64/Movie Musical Madness starring the Jazz Scats (USA, Europe).zip": {
       "system": "C64",
       "crc": "10192e17",
-      "600": "c59e54e8:5d678d45",
-      "1800": "51cbd72c:a50de0b7",
-      "3000": "fb6546ce:a50de0b7"
+      "600": "ae990551:5d678d45",
+      "1800": "56e1ae08:0364c1cc",
+      "3000": "ab38538c:0364c1cc"
     },
     "set:Commodore - 64/Mr. Cool (USA, Europe).zip": {
       "system": "C64",
       "crc": "52e9d37b",
-      "600": "b38037a1:42c7376a",
-      "1800": "b38037a1:fec1f24e",
-      "3000": "b38037a1:171d1e61"
+      "600": "7e4932f9:ee48ef8d",
+      "1800": "803bea7e:6ffce63d",
+      "3000": "c08193ea:a0fa593b"
     },
     "set:Commodore - 64/Mr. TNT (USA, Europe).zip": {
       "system": "C64",
       "crc": "bebcb664",
-      "600": "1775d083:f12b4227",
-      "1800": "2ecc4030:3b87f25a",
-      "3000": "51c3acee:c674758d"
+      "600": "5574ae42:f12b4227",
+      "1800": "76565eb5:3b87f25a",
+      "3000": "98248ac7:c674758d"
     },
     "set:Commodore - 64/Ms. Pac-Man (USA, Europe).zip": {
       "system": "C64",
       "crc": "9d87a042",
-      "600": "4d5efb33:eb88d83a",
-      "1800": "5e605d28:3fc0583a",
-      "3000": "2fc021ae:5c522bba"
+      "600": "1b79698a:eb88d83a",
+      "1800": "f3e7d1e9:3fc0583a",
+      "3000": "c398857f:5c522bba"
     },
     "set:Commodore - 64/Muistio 64 (Finland) (Program).zip": {
       "system": "C64",
       "crc": "6aff7777",
-      "600": "80c0a977:6737ba05",
-      "1800": "e23321d5:6737ba05",
-      "3000": "cd97fb6f:6737ba05"
+      "600": "329f058c:b3ebf1d9",
+      "1800": "cad42379:7d802989",
+      "3000": "cdf98f12:34ba22f1"
     },
     "set:Commodore - 64/Music Composer (World) (MAX).zip": {
       "system": "C64",
@@ -1211,9 +1219,9 @@
     "set:Commodore - 64/Myth (Europe).zip": {
       "system": "C64",
       "crc": "54e485a4",
-      "600": "f1991cf7:bdf7ccc5",
-      "1800": "56b35e45:bdf7ccc5",
-      "3000": "4139359f:bdf7ccc5"
+      "600": "92a7b800:bdf7ccc5",
+      "1800": "903b0283:bdf7ccc5",
+      "3000": "903b0283:bdf7ccc5"
     },
     "set:Commodore - 64/Narco Police (USA, Europe).zip": {
       "system": "C64",
@@ -1232,30 +1240,30 @@
     "set:Commodore - 64/Ninja Remix (USA, Europe).zip": {
       "system": "C64",
       "crc": "41288ef8",
-      "600": "5950e179:171d1e61",
-      "1800": "14c09841:171d1e61",
-      "3000": "71cac28f:171d1e61"
+      "600": "af796b49:3a19200d",
+      "1800": "15dd7de9:8e35cbef",
+      "3000": "7f5b7fdc:922f4913"
     },
     "set:Commodore - 64/Nordic Power Action Cartridge (USA, Europe) (v7.2) (Program).zip": {
       "system": "C64",
       "crc": "b6a803cf",
-      "600": "5545495d:171d1e61",
-      "1800": "30371556:171d1e61",
-      "3000": "b292453a:171d1e61"
+      "600": "a0f36b55:5ca6d0b5",
+      "1800": "a0f36b55:5ca6d0b5",
+      "3000": "a0f36b55:5ca6d0b5"
     },
     "set:Commodore - 64/Nova Blast (USA, Europe).zip": {
       "system": "C64",
       "crc": "cc72fd59",
-      "600": "e1b8a24b:50b70196",
-      "1800": "eeefd875:08272c87",
-      "3000": "a7eeb911:70e366ec"
+      "600": "26c7f0c6:50b70196",
+      "1800": "7cb55fca:92566aae",
+      "3000": "1ff44c09:99203981"
     },
     "set:Commodore - 64/Number Nabber, Shape Grabber (USA, Europe).zip": {
       "system": "C64",
       "crc": "686baf97",
-      "600": "62a11120:55f97af2",
-      "1800": "4f96c1d4:0d1f62c3",
-      "3000": "b66d91e1:ea5374a7"
+      "600": "43c01987:1db1a271",
+      "1800": "557eb935:b64bc60e",
+      "3000": "e85bfba2:b9afa2e6"
     },
     "set:Commodore - 64/Number Tumblers (USA, Europe).zip": {
       "system": "C64",
@@ -1281,23 +1289,23 @@
     "set:Commodore - 64/Omega Race (USA, Europe).zip": {
       "system": "C64",
       "crc": "c99597c7",
-      "600": "e14c5e10:47014440",
-      "1800": "b1837434:7f9d50d8",
-      "3000": "4ce554dd:ffd16d8b"
+      "600": "51c12b8d:da66c8e7",
+      "1800": "63688e15:7f9d50d8",
+      "3000": "e6884e1c:ffd16d8b"
     },
     "set:Commodore - 64/PS-64 (Finland) (v2.00) (Program).zip": {
       "system": "C64",
       "crc": "0640ecd2",
-      "600": "46443320:bf5e63eb",
-      "1800": "306da7fb:bf5e63eb",
-      "3000": "36cc9d8d:bf5e63eb"
+      "600": "607c07de:bd01437b",
+      "1800": "5620b2a5:bd01437b",
+      "3000": "7d37bfcf:bd01437b"
     },
     "set:Commodore - 64/Pac-Man (USA, Europe).zip": {
       "system": "C64",
       "crc": "a2855ae7",
-      "600": "ebb45af5:e66736db",
-      "1800": "30a76a7d:e66736db",
-      "3000": "4a8eef7d:e66736db"
+      "600": "a2240f4d:a37bc796",
+      "1800": "781e21b7:a37bc796",
+      "3000": "5e743b07:a37bc796"
     },
     "set:Commodore - 64/Pagefox (Finland) (Program).zip": {
       "error": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
@@ -1305,16 +1313,16 @@
     "set:Commodore - 64/Paint Brush (USA, Europe).zip": {
       "system": "C64",
       "crc": "71c621c6",
-      "600": "a26b2f62:77e2302f",
-      "1800": "a26b2f62:77e2302f",
-      "3000": "a26b2f62:77e2302f"
+      "600": "1de85d30:f62e6956",
+      "1800": "de6311f4:f62e6956",
+      "3000": "a666c4e1:f62e6956"
     },
     "set:Commodore - 64/Pancho (France).zip": {
       "system": "C64",
       "crc": "cb07fca6",
-      "600": "12ec71cb:a9378e61",
-      "1800": "2dd714ae:7be3d44b",
-      "3000": "be139914:a9378e61"
+      "600": "4581276a:a9378e61",
+      "1800": "a35b7b9e:0bc6542d",
+      "3000": "69abe831:a9378e61"
     },
     "set:Commodore - 64/Pang (Europe).zip": {
       "system": "C64",
@@ -1326,9 +1334,9 @@
     "set:Commodore - 64/Park Patrol (USA, Europe).zip": {
       "system": "C64",
       "crc": "325c9305",
-      "600": "42f3b974:09b1364b",
-      "1800": "a1201cf0:09b1364b",
-      "3000": "6d27675c:09b1364b"
+      "600": "fdfd0c2c:c8f04b75",
+      "1800": "29145e4b:8b2f4185",
+      "3000": "8e6b788e:332d702d"
     },
     "set:Commodore - 64/Pastfinder (USA, Europe).zip": {
       "system": "C64",
@@ -1340,9 +1348,9 @@
     "set:Commodore - 64/Peanut Butter Panic (USA, Europe).zip": {
       "system": "C64",
       "crc": "4d37b6e1",
-      "600": "08e4f8f9:32ae8da9",
-      "1800": "b0752e36:7c653208",
-      "3000": "938df9d9:6b40651d"
+      "600": "4549b648:32ae8da9",
+      "1800": "603c01dc:7c653208",
+      "3000": "35c7861d:6b40651d"
     },
     "set:Commodore - 64/Pinball Spectacular (World) (MAX).zip": {
       "system": "C64",
@@ -1354,16 +1362,16 @@
     "set:Commodore - 64/Pipes (USA, Europe).zip": {
       "system": "C64",
       "crc": "543adccc",
-      "600": "3ed4e75b:3b100fe5",
-      "1800": "44254f73:3b100fe5",
-      "3000": "44254f73:3b100fe5"
+      "600": "259af26e:3b100fe5",
+      "1800": "b08a92f6:3b100fe5",
+      "3000": "b08a92f6:3b100fe5"
     },
     "set:Commodore - 64/Pit, The (USA, Europe).zip": {
       "system": "C64",
       "crc": "18051680",
-      "600": "3b087b30:0b653a0e",
-      "1800": "3b087b30:0b653a0e",
-      "3000": "3b087b30:0b653a0e"
+      "600": "34aa37c2:0b653a0e",
+      "1800": "34aa37c2:0b653a0e",
+      "3000": "34aa37c2:0b653a0e"
     },
     "set:Commodore - 64/Pitfall II - Lost Caverns (USA, Europe).zip": {
       "system": "C64",
@@ -1382,16 +1390,16 @@
     "set:Commodore - 64/Pitstop (USA, Europe).zip": {
       "system": "C64",
       "crc": "d86ce20c",
-      "600": "96d63065:07fecc40",
-      "1800": "17580f7a:07fecc40",
-      "3000": "17580f7a:07fecc40"
+      "600": "b25a925a:4828a292",
+      "1800": "b540d911:5d8861a5",
+      "3000": "e530993b:906c8aad"
     },
     "set:Commodore - 64/Pole Position (USA, Europe).zip": {
       "system": "C64",
       "crc": "b5d9c502",
-      "600": "bbacc827:8eb27381",
-      "1800": "3d278315:d669157b",
-      "3000": "90e39430:f67ff183"
+      "600": "5a3ef47e:8eb27381",
+      "1800": "e8b728f4:d669157b",
+      "3000": "067aae75:f67ff183"
     },
     "set:Commodore - 64/Popeye (USA, Europe).zip": {
       "system": "C64",
@@ -1403,23 +1411,23 @@
     "set:Commodore - 64/Power Cartridge (USA, Europe) (Program).zip": {
       "system": "C64",
       "crc": "b9f74014",
-      "600": "393ce1d5:171d1e61",
-      "1800": "393ce1d5:171d1e61",
-      "3000": "393ce1d5:171d1e61"
+      "600": "9cb39a94:8502a5f5",
+      "1800": "0691e2db:8b2f4185",
+      "3000": "893f5bea:332d702d"
     },
     "set:Commodore - 64/Princess and the Frog (USA, Europe).zip": {
       "system": "C64",
       "crc": "d2324a36",
-      "600": "3ba3534a:a8c1b338",
-      "1800": "03d84b36:04b7043b",
-      "3000": "84ddf9e1:cb00463b"
+      "600": "3c56dea1:a8c1b338",
+      "1800": "54f8a67f:136927db",
+      "3000": "aebb21e4:1d7d3bdd"
     },
     "set:Commodore - 64/Professional Skateboard Simulator + Fast Food + Pro Tennis Simulator (USA, Europe) (Fun Play).zip": {
       "system": "C64",
       "crc": "13d082c1",
-      "600": "d5e232a8:171d1e61",
-      "1800": "d5e232a8:171d1e61",
-      "3000": "d5e232a8:171d1e61"
+      "600": "d8467542:eb81b295",
+      "1800": "d8467542:eb81b295",
+      "3000": "d8467542:eb81b295"
     },
     "set:Commodore - 64/Q-bert (USA, Europe).zip": {
       "system": "C64",
@@ -1431,16 +1439,16 @@
     "set:Commodore - 64/REX-Ramfloppy (USA, Europe) (v4.0) (Program).zip": {
       "system": "C64",
       "crc": "ed0c9c7d",
-      "600": "eb2c31e1:88bdef71",
-      "1800": "09e22f07:88bdef71",
-      "3000": "9f128fdd:88bdef71"
+      "600": "3d072a57:0e672219",
+      "1800": "796ddc3e:ecfb8265",
+      "3000": "ef74d96a:3622aa75"
     },
     "set:Commodore - 64/Rack 'em Up! (USA, Europe).zip": {
       "system": "C64",
       "crc": "7c299a2e",
-      "600": "e7a5347c:5a8bd3c7",
-      "1800": "86de8bf0:5a8bd3c7",
-      "3000": "d0984892:5a8bd3c7"
+      "600": "1d7d5df5:5a8bd3c7",
+      "1800": "bb8a3b67:5a8bd3c7",
+      "3000": "57137935:5a8bd3c7"
     },
     "set:Commodore - 64/Radar Rat Race (Japan) (v02) (Alt) (MAX).zip": {
       "system": "C64",
@@ -1459,72 +1467,72 @@
     "set:Commodore - 64/Ranch (USA, Europe).zip": {
       "system": "C64",
       "crc": "29424408",
-      "600": "58c245e7:426ab0de",
-      "1800": "81303d46:9e0fd35a",
-      "3000": "2840ab97:f1af9fd0"
+      "600": "80d8ce6e:187a9306",
+      "1800": "b0b66dff:dadad2da",
+      "3000": "c0a468f6:d642c548"
     },
     "set:Commodore - 64/Rechenlowe, Der - Fit in Addition und Subtraktion - 2.-3. Schuljahr (Germany).zip": {
       "system": "C64",
       "crc": "6b12d4e9",
-      "600": "0dda396f:d746102f",
-      "1800": "726689d1:87ed5b2f",
-      "3000": "c5eb07c3:87ed5b2f"
+      "600": "788ad47f:b3ebf1d9",
+      "1800": "e8f0b1a0:7d802989",
+      "3000": "9808192f:34ba22f1"
     },
     "set:Commodore - 64/Rechenlowe, Der - Fit in Addition und Subtraktion - 3.-4. Schuljahr (Germany).zip": {
       "system": "C64",
       "crc": "5604784f",
-      "600": "b7b8c215:d746102f",
-      "1800": "8c07a903:87ed5b2f",
-      "3000": "b54ab3c9:87ed5b2f"
+      "600": "d0af76f1:b3ebf1d9",
+      "1800": "8ee16202:7d802989",
+      "3000": "5b5fb435:34ba22f1"
     },
     "set:Commodore - 64/Rechenlowe, Der - Fit in Geometrie - 3.-4. Schuljahr (Germany).zip": {
       "system": "C64",
       "crc": "913afd77",
-      "600": "cbd7ed7e:d746102f",
-      "1800": "9ac2efb0:87ed5b2f",
-      "3000": "2128565a:87ed5b2f"
+      "600": "56af31f1:b3ebf1d9",
+      "1800": "986e6260:7d802989",
+      "3000": "9cd37be3:74d12851"
     },
     "set:Commodore - 64/Rechenlowe, Der - Fit in Mathematik - 1. Schuljahr (Germany).zip": {
       "system": "C64",
       "crc": "a211bbaa",
-      "600": "c100a834:d746102f",
-      "1800": "d9b47b5a:87ed5b2f",
-      "3000": "af4928c0:87ed5b2f"
+      "600": "21d253c3:b3ebf1d9",
+      "1800": "0cf50a32:7d802989",
+      "3000": "66e9eec1:74d12851"
     },
     "set:Commodore - 64/Rechenlowe, Der - Fit in Multiplikation und Division - 2.-3. Schuljahr (Germany).zip": {
       "system": "C64",
       "crc": "a8c2de66",
-      "600": "d7f4efc6:d746102f",
-      "1800": "ca044f6c:87ed5b2f",
-      "3000": "3e19288e:87ed5b2f"
+      "600": "e00b1978:b3ebf1d9",
+      "1800": "457c53f7:7d802989",
+      "3000": "bb55456c:34ba22f1"
     },
     "set:Commodore - 64/Rechenlowe, Der - Fit in Multiplikation und Division - 3.-4. Schuljahr (Germany).zip": {
       "system": "C64",
       "crc": "b9a144e7",
-      "600": "f18468b6:d746102f",
-      "1800": "10a47e48:87ed5b2f",
-      "3000": "b7632552:87ed5b2f"
+      "600": "2ce16249:b3ebf1d9",
+      "1800": "9ed1f92c:7d802989",
+      "3000": "12b3c917:74d12851"
     },
     "set:Commodore - 64/Rechtschreiblowe, Der - Fit in Rechtschreibung - 3.-4. Schuljahr (Germany).zip": {
       "system": "C64",
       "crc": "cb06a7dd",
-      "600": "756529f1:6df7afcf",
-      "1800": "4642d0a3:5f030acf",
-      "3000": "59a6ae1d:5f030acf"
+      "600": "eab672ac:3d86b791",
+      "1800": "7a218f37:ae0ee841",
+      "3000": "c0f18992:8a19d789"
     },
     "set:Commodore - 64/Retro Ball (USA, Europe).zip": {
       "system": "C64",
       "crc": "d8b4c487",
-      "600": "bcd58482:7aa5c634",
-      "1800": "a7d394bd:0e64114f",
-      "3000": "7e414fdd:0e64114f"
+      "600": "230c417f:e9979500",
+      "1800": "b25d89fd:7d0140fb",
+      "3000": "bf4cf53d:7d0140fb"
     },
     "set:Commodore - 64/River Raid (USA, Europe).zip": {
       "system": "C64",
       "crc": "4a268aab",
-      "600": "148e3e7d:7fb65f77",
-      "1800": "71f58db9:f50dcc3b",
-      "3000": "2ae1603b:3a5ecf1d"
+      "600": "660b272a:7fb65f77",
+      "1800": "2cf5b646:f50dcc3b",
+      "3000": "8392243c:0b4012c3"
     },
     "set:Commodore - 64/Road Race (Japan) (v02) (MAX).zip": {
       "system": "C64",
@@ -1543,58 +1551,58 @@
     "set:Commodore - 64/RoboCop 3 (Europe).zip": {
       "system": "C64",
       "crc": "6551ffc7",
-      "600": "edddc009:ce8bab66",
-      "1800": "c3ead902:485ad4db",
-      "3000": "4d032abd:b626e834"
+      "600": "40c24c52:386547fb",
+      "1800": "4e9f0c22:64bf1112",
+      "3000": "83cca9d2:61c64abb"
     },
     "set:Commodore - 64/Robotron - 2084 (USA, Europe).zip": {
       "system": "C64",
       "crc": "d853ad81",
-      "600": "67f6400b:00a34ced",
-      "1800": "f026481d:b0df5bf5",
-      "3000": "aeed9e58:5bc0d555"
+      "600": "d09ccfb6:a6b49b2d",
+      "1800": "0d11d131:28ca27b5",
+      "3000": "268f9985:998efad5"
     },
     "set:Commodore - 64/Rootin' Tootin' (USA, Europe).zip": {
       "system": "C64",
       "crc": "1045728a",
-      "600": "6fc3e09e:cab4b075",
-      "1800": "daf70f82:cab4b075",
-      "3000": "2accaa64:cab4b075"
+      "600": "25363e0a:cab4b075",
+      "1800": "3b883cba:cab4b075",
+      "3000": "f7246e34:cab4b075"
     },
     "set:Commodore - 64/Sales Cartridge (USA, Europe).zip": {
       "system": "C64",
       "crc": "d6f59e50",
       "600": "503a1b06:08fb0949",
-      "1800": "4615cf6a:253e184a",
-      "3000": "6c9e13e0:145811ee"
+      "1800": "72b8ca3c:253e184a",
+      "3000": "7223af0d:dc85e3d3"
     },
     "set:Commodore - 64/Sammy Lightfoot (USA, Europe).zip": {
       "system": "C64",
       "crc": "9318593f",
-      "600": "a0538226:eba4f361",
-      "1800": "f63fe2c0:eba4f361",
-      "3000": "de873e3d:eba4f361"
+      "600": "be817bed:11b60641",
+      "1800": "935ebd17:6b336611",
+      "3000": "4624e5fe:e70d6e97"
     },
     "set:Commodore - 64/Satan (USA, Europe).zip": {
       "system": "C64",
       "crc": "d1dcf786",
-      "600": "02a0d688:6fa4f43b",
-      "1800": "5f1ff877:8d870132",
-      "3000": "0fec1646:2152b9d7"
+      "600": "09976e8d:6fa4f43b",
+      "1800": "6da3add2:8d870132",
+      "3000": "25ba580b:2152b9d7"
     },
     "set:Commodore - 64/Save New York (USA, Europe).zip": {
       "system": "C64",
       "crc": "eb4abb78",
-      "600": "4bbdcaad:910e052a",
-      "1800": "dcc956ab:adcf539c",
-      "3000": "5679cca7:18739665"
+      "600": "701735f0:639078ef",
+      "1800": "59f50cb7:9e1538fa",
+      "3000": "0c551795:da4c4edf"
     },
     "set:Commodore - 64/Sea Speller (USA, Europe).zip": {
       "system": "C64",
       "crc": "b3653175",
-      "600": "28022553:d641c694",
-      "1800": "2c19dbc1:67a278a8",
-      "3000": "d4ca9945:67a278a8"
+      "600": "0721cfcd:3a6b77ca",
+      "1800": "4f919418:55b70374",
+      "3000": "2fc5bb87:e65acfb4"
     },
     "set:Commodore - 64/Sea Wolf (USA, Europe) (MAX).zip": {
       "system": "C64",
@@ -1606,30 +1614,30 @@
     "set:Commodore - 64/Seafox (USA, Europe).zip": {
       "system": "C64",
       "crc": "53da6527",
-      "600": "b5980905:d3235fa5",
-      "1800": "2d0b93e3:55d78aa7",
-      "3000": "27a661f4:d99d2a3b"
+      "600": "e2c2c1b7:0a2a11cd",
+      "1800": "2eb8f6eb:c271d2f7",
+      "3000": "559dc5c5:7923c34f"
     },
     "set:Commodore - 64/Seahorse Hide'n Seek (USA, Europe).zip": {
       "system": "C64",
       "crc": "b4b9dd54",
-      "600": "78189b9b:d0698f10",
-      "1800": "99f93fdc:83455911",
-      "3000": "6ef1d437:cfc8daae"
+      "600": "88f03b82:d0698f10",
+      "1800": "9afc9a95:10b71a10",
+      "3000": "97118d1a:bfa3c87d"
     },
     "set:Commodore - 64/Serpentine (USA, Europe).zip": {
       "system": "C64",
       "crc": "6cce06eb",
-      "600": "ac07bd03:5ca6d0b5",
-      "1800": "2b5f31a6:5ca6d0b5",
-      "3000": "d7d71fe6:5ca6d0b5"
+      "600": "5bbf4755:f2ed92b5",
+      "1800": "f7c1be6f:f2ed92b5",
+      "3000": "b71c470a:f2ed92b5"
     },
     "set:Commodore - 64/Sesame Street - Letter-Go-Round (USA, Europe).zip": {
       "system": "C64",
       "crc": "83e34e6c",
-      "600": "12fbc986:18ffe19f",
-      "1800": "7849e683:4c06b5c1",
-      "3000": "2768c636:1481227b"
+      "600": "bbf21642:18ffe19f",
+      "1800": "70fd0b63:4c06b5c1",
+      "3000": "ebfb3292:1481227b"
     },
     "set:Commodore - 64/Shadow of the Beast (Europe).zip": {
       "system": "C64",
@@ -1641,44 +1649,44 @@
     "set:Commodore - 64/Simons' BASIC (USA, Europe) (Program).zip": {
       "system": "C64",
       "crc": "c87f8844",
-      "600": "90976f7d:00ba6cd2",
-      "1800": "717895f3:00ba6cd2",
-      "3000": "fd1de397:00ba6cd2"
+      "600": "6d0b2976:00ba6cd2",
+      "1800": "c30b2851:7df5bade",
+      "3000": "3745e2aa:a0bc620c"
     },
     "set:Commodore - 64/Solar Fox (USA, Europe).zip": {
       "system": "C64",
       "crc": "a4e1f2cc",
-      "600": "2fadf43e:71fa2a3e",
-      "1800": "4fa672d8:dc7b8d47",
-      "3000": "8713286b:21c74777"
+      "600": "2d62976f:71fa2a3e",
+      "1800": "58f2a521:dc7b8d47",
+      "3000": "d1d005e0:21c74777"
     },
     "set:Commodore - 64/Song Maker (USA, Europe).zip": {
       "system": "C64",
       "crc": "7d08516f",
-      "600": "208c0f19:651e6fdf",
-      "1800": "6c07f214:88c836a7",
-      "3000": "07f02e45:88c836a7"
+      "600": "4aa20c0f:651e6fdf",
+      "1800": "1ed3092a:88c836a7",
+      "3000": "1fa96986:88c836a7"
     },
     "set:Commodore - 64/Space Action (USA, Europe).zip": {
       "system": "C64",
       "crc": "9a5435ce",
-      "600": "b3b89be9:7751f309",
-      "1800": "7ffe3d6f:030889a9",
-      "3000": "09abbfd6:480d5179"
+      "600": "dc6f6bdb:7751f309",
+      "1800": "38b084b3:030889a9",
+      "3000": "6db020e4:480d5179"
     },
     "set:Commodore - 64/Space Gun (Europe).zip": {
       "system": "C64",
       "crc": "963e3859",
-      "600": "d43b0839:bdf7ccc5",
-      "1800": "6b259feb:bdf7ccc5",
-      "3000": "74560b08:bdf7ccc5"
+      "600": "bb62aa95:b71b22a5",
+      "1800": "dae35469:bdf7ccc5",
+      "3000": "bb64ddcf:bbd1f4d7"
     },
     "set:Commodore - 64/Space Ric-O-Shay (USA, Europe).zip": {
       "system": "C64",
       "crc": "38016807",
-      "600": "cdaf5d34:94f9a607",
-      "1800": "24f32563:506faa63",
-      "3000": "c0f981b0:b42c99e5"
+      "600": "0e606ee2:3103a9db",
+      "1800": "e80fe397:665d2c3b",
+      "3000": "85ab22dc:af3005c1"
     },
     "set:Commodore - 64/Space Shuttle - A Journey into Space (USA, Europe).zip": {
       "system": "C64",
@@ -1704,79 +1712,79 @@
     "set:Commodore - 64/Speedsaver Combi (USA, Europe) (Program).zip": {
       "system": "C64",
       "crc": "0b2a7d46",
-      "600": "adf9bd58:dc9121eb",
-      "1800": "54369554:dc9121eb",
-      "3000": "bfbec524:dc9121eb"
+      "600": "fa8e3985:08343185",
+      "1800": "97c58efe:8b903895",
+      "3000": "af343bc7:5bc38dbd"
     },
     "set:Commodore - 64/Spitball (USA, Europe).zip": {
       "system": "C64",
       "crc": "fd200a52",
-      "600": "22dd3b72:18eaba27",
-      "1800": "4e0b3408:8e3935c8",
-      "3000": "9b3e21fa:b1e253f9"
+      "600": "44ab923b:18eaba27",
+      "1800": "13910ac2:9db51ef3",
+      "3000": "4e8d9187:1c32372c"
     },
     "set:Commodore - 64/Spy Hunter (USA, Europe).zip": {
       "system": "C64",
       "crc": "af3d67c8",
-      "600": "769eb22f:1b0f9943",
-      "1800": "98d003d9:8f649509",
-      "3000": "bd1351b3:cf4bf5d5"
+      "600": "0ab17ffa:1b0f9943",
+      "1800": "ef080e9f:8f649509",
+      "3000": "a912e5b3:cf4bf5d5"
     },
     "set:Commodore - 64/Star Post (USA, Europe).zip": {
       "system": "C64",
       "crc": "f9cfacfd",
-      "600": "a63cc8b5:ae20644d",
-      "1800": "5dc9dca5:4d28d2ee",
-      "3000": "d5c5ec5e:073fb845"
+      "600": "9be24edc:ae20644d",
+      "1800": "3024b904:4d28d2ee",
+      "3000": "e9f2f37f:073fb845"
     },
     "set:Commodore - 64/Star Ranger (USA, Europe).zip": {
       "system": "C64",
       "crc": "5e4ba52d",
-      "600": "03f0b797:60ac38e9",
-      "1800": "e7cdb105:8c28f331",
-      "3000": "d5529a74:2ceaca8d"
+      "600": "51adfe9a:60ac38e9",
+      "1800": "2b688ed8:8c28f331",
+      "3000": "62068d5d:2ceaca8d"
     },
     "set:Commodore - 64/Star Trek - Strategic Operations Simulator (USA, Europe).zip": {
       "system": "C64",
       "crc": "7dbe3728",
       "600": "5835afe7:70e7e801",
-      "1800": "26f7bb74:13d2f84d",
-      "3000": "6c707012:1baa0bf7"
+      "1800": "26f7bb74:0a14c41d",
+      "3000": "4fa7b41c:211d1d71"
     },
     "set:Commodore - 64/Star Wars - The Arcade Game (USA, Europe).zip": {
       "system": "C64",
       "crc": "ab1ef8b9",
-      "600": "9df9e642:a348c7cf",
-      "1800": "279a186a:f077b9c4",
-      "3000": "55d63a60:5be38b68"
+      "600": "7171beb0:a348c7cf",
+      "1800": "5831c2f1:6df2fb7f",
+      "3000": "d6eca124:9d9a8422"
     },
     "set:Commodore - 64/Stat 64 (USA, Europe) (Program).zip": {
       "system": "C64",
       "crc": "1040dcbe",
-      "600": "22864f64:171d1e61",
-      "1800": "72eb28bf:171d1e61",
-      "3000": "d5cb7859:171d1e61"
+      "600": "20712d6f:08343185",
+      "1800": "d9304758:8b903895",
+      "3000": "0cf8314d:5bc38dbd"
     },
     "set:Commodore - 64/States and Capitals Tutorial (USA).zip": {
       "system": "C64",
       "crc": "a6d18ee5",
-      "600": "f8ee16ca:171d1e61",
-      "1800": "b8496a75:171d1e61",
-      "3000": "c2da1247:171d1e61"
+      "600": "890b65b5:5628cff9",
+      "1800": "32de04f5:ec031be7",
+      "3000": "b7bb0ded:cdba2d87"
     },
     "set:Commodore - 64/Stix (USA, Europe).zip": {
       "system": "C64",
       "crc": "0b5eea1d",
-      "600": "ef958b55:a65a314b",
-      "1800": "a5ca9439:00475086",
-      "3000": "cfd53d2a:abd66660"
+      "600": "570d8957:e465f1a2",
+      "1800": "5350c35b:0f42f3e1",
+      "3000": "bba907ad:3b3badfb"
     },
     "set:Commodore - 64/Story Machine (USA, Europe).zip": {
       "system": "C64",
       "crc": "2724ab7e",
-      "600": "6d6f43d7:d19994c1",
-      "1800": "607ea7b9:4ff8b3c5",
-      "3000": "b2b692d5:f2a96709"
+      "600": "5c25618f:8a5189e4",
+      "1800": "c633ab03:99f0047d",
+      "3000": "e69fc038:99f0047d"
     },
     "set:Commodore - 64/Super Alien (Japan) (v01) (MAX).zip": {
       "system": "C64",
@@ -1788,40 +1796,44 @@
     "set:Commodore - 64/Super Expander 64 (USA, Europe) (Program).zip": {
       "system": "C64",
       "crc": "3ed61a8e",
-      "600": "c09f6ba3:09b1364b",
-      "1800": "7e5fd8d8:8c05a34b",
-      "3000": "702caf56:8c05a34b"
+      "600": "f8dd1cc9:c8f04b75",
+      "1800": "8a4c86b2:8b2f4185",
+      "3000": "94c8eab9:332d702d"
     },
     "set:Commodore - 64/Super Explode 5 (USA, Europe) (Program).zip": {
-      "error": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+      "system": "C64",
+      "crc": "7aa53acb",
+      "600": "cb77069b:5ca6d0b5",
+      "1800": "db937f6a:5ca6d0b5",
+      "3000": "5eb92599:5ca6d0b5"
     },
     "set:Commodore - 64/Super Sketch (USA, Europe).zip": {
       "system": "C64",
       "crc": "fc6383a8",
-      "600": "8dbf389f:f6573d4b",
-      "1800": "1e6e9c5c:e3698deb",
-      "3000": "1b300d1f:d9ae9bf1"
+      "600": "6b666ccf:2be3324b",
+      "1800": "dd1670a2:29ab7961",
+      "3000": "053c1405:d9ae9bf1"
     },
     "set:Commodore - 64/Super Smash (USA, Europe).zip": {
       "system": "C64",
       "crc": "6cbbd29f",
-      "600": "1f7a65bf:7605cf65",
-      "1800": "b7e13143:2ca51601",
-      "3000": "c81061dd:c4fb1853"
+      "600": "adc4796a:7605cf65",
+      "1800": "b010d58e:2ca51601",
+      "3000": "cdb7f38c:c4fb1853"
     },
     "set:Commodore - 64/Super Snapshot 5 (Europe) (Program).zip": {
       "system": "C64",
       "crc": "82e2e4a0",
-      "600": "d4209426:67dcdead",
-      "1800": "d6247b94:df0be7ad",
-      "3000": "ad727382:df0be7ad"
+      "600": "ac6bbf7b:fe801525",
+      "1800": "8ac9678e:2b16cd35",
+      "3000": "6bb5a9dd:49c2f6bd"
     },
     "set:Commodore - 64/Super Snapshot 5 (USA) (Program).zip": {
       "system": "C64",
       "crc": "5fb3e89c",
-      "600": "5ac56b35:ca9f0149",
-      "1800": "cb3a5c81:ca9f0149",
-      "3000": "9fbd7191:ca9f0149"
+      "600": "b38d6708:e3227179",
+      "1800": "03025fdb:51f47ba9",
+      "3000": "4d8ba8aa:33566091"
     },
     "set:Commodore - 64/Super Zaxxon (USA, Europe).zip": {
       "system": "C64",
@@ -1833,51 +1845,51 @@
     "set:Commodore - 64/Tank Wars (USA, Europe).zip": {
       "system": "C64",
       "crc": "298f8024",
-      "600": "88bf24f3:ce1d1103",
-      "1800": "78578336:02fc71af",
-      "3000": "c649376e:02fc71af"
+      "600": "5e3a2032:9517b58b",
+      "1800": "3d84c6d4:9517b58b",
+      "3000": "7cfb3fa5:9517b58b"
     },
     "set:Commodore - 64/Tapper (USA, Europe).zip": {
       "system": "C64",
       "crc": "8d4c9873",
-      "600": "4ad0dcba:35128c61",
-      "1800": "690c3e71:35128c61",
-      "3000": "54f84101:35128c61"
+      "600": "6e1a517f:46051a1d",
+      "1800": "005550ab:fd3afb07",
+      "3000": "04cc1a44:abc2c5c7"
     },
     "set:Commodore - 64/Teledata (Sweden) (Program).zip": {
       "system": "C64",
       "crc": "bfa76444",
-      "600": "b5039e2a:35e846da",
-      "1800": "2c2b0beb:35e846da",
-      "3000": "ed0ceb9a:35e846da"
+      "600": "c83f4969:35e846da",
+      "1800": "271e7f7b:35e846da",
+      "3000": "162d27c4:35e846da"
     },
     "set:Commodore - 64/Tennis (USA) (CCS).zip": {
       "system": "C64",
       "crc": "8b3a3235",
-      "600": "ebe90c52:68bfe5cf",
-      "1800": "89a3cc4d:68bfe5cf",
-      "3000": "bc8d4736:68bfe5cf"
+      "600": "20a7eef2:68bfe5cf",
+      "1800": "ccea9cff:68bfe5cf",
+      "3000": "ba7d0330:68bfe5cf"
     },
     "set:Commodore - 64/Tennis (USA) (VICE).zip": {
       "system": "C64",
       "crc": "75ba8dbf",
-      "600": "ebe90c52:68bfe5cf",
-      "1800": "89a3cc4d:68bfe5cf",
-      "3000": "bc8d4736:68bfe5cf"
+      "600": "20a7eef2:68bfe5cf",
+      "1800": "ccea9cff:68bfe5cf",
+      "3000": "ba7d0330:68bfe5cf"
     },
     "set:Commodore - 64/Tenpins (USA, Europe).zip": {
       "system": "C64",
       "crc": "5291b664",
-      "600": "8e5b1afb:171d1e61",
-      "1800": "d6a72f21:171d1e61",
-      "3000": "b7b35e39:171d1e61"
+      "600": "78ea81af:8502a5f5",
+      "1800": "c34af0d3:8b2f4185",
+      "3000": "25ec542a:332d702d"
     },
     "set:Commodore - 64/Tenpins + Meteor Runner + Vortex (USA, Europe) (Megafun).zip": {
       "system": "C64",
       "crc": "e370ed4e",
-      "600": "d9fb5b18:f712401e",
-      "1800": "a79e2d91:f712401e",
-      "3000": "14fa9abb:f712401e"
+      "600": "0a485ef3:f712401e",
+      "1800": "42b4d973:fadd654f",
+      "3000": "444d75f1:b629ec11"
     },
     "set:Commodore - 64/Terminator 2 - Judgment Day + Modern Music Maker + Image System, The (Europe).zip": {
       "system": "C64",
@@ -1896,23 +1908,23 @@
     "set:Commodore - 64/Timebound (USA, Europe).zip": {
       "system": "C64",
       "crc": "3dfca6e7",
-      "600": "0646ccdb:8bdc3993",
-      "1800": "060a3189:3e1420bd",
-      "3000": "73f8f705:a9f00d8d"
+      "600": "edaa6a22:8bdc3993",
+      "1800": "119f5845:3e1420bd",
+      "3000": "e5b0fdd9:b0f31ee7"
     },
     "set:Commodore - 64/Toki (Europe).zip": {
       "system": "C64",
       "crc": "c6b2cb39",
-      "600": "57f68031:3865bb97",
+      "600": "fe000833:3865bb97",
       "1800": "f5c7ff4d:545dc00a",
       "3000": "559a3583:dfbe5ab8"
     },
     "set:Commodore - 64/Tool-64, The (USA, Europe).zip": {
       "system": "C64",
       "crc": "af9368c0",
-      "600": "cf9a9442:5ca6d0b5",
-      "1800": "16516055:5ca6d0b5",
-      "3000": "65345d8f:5ca6d0b5"
+      "600": "f928c4a7:1a22d306",
+      "1800": "a3204f35:0d5d4ed2",
+      "3000": "4acf3715:a6eb2d00"
     },
     "set:Commodore - 64/Tooth Invaders (USA, Europe).zip": {
       "system": "C64",
@@ -1924,37 +1936,37 @@
     "set:Commodore - 64/Toy Bizarre (USA, Europe).zip": {
       "system": "C64",
       "crc": "294411f6",
-      "600": "5f0fd22f:d2482861",
-      "1800": "603b85e4:d2482861",
-      "3000": "ce3caf85:d2482861"
+      "600": "f30265cc:58d94efb",
+      "1800": "d60881f6:995653d7",
+      "3000": "1f257319:95fc5296"
     },
     "set:Commodore - 64/Trashman (USA, Europe).zip": {
       "system": "C64",
       "crc": "f03b154d",
-      "600": "0b30415b:2ac191db",
-      "1800": "8af98612:0d7d099b",
-      "3000": "f7a5dfcb:0d7d099b"
+      "600": "9960503d:2865817b",
+      "1800": "d578a48a:0d7d099b",
+      "3000": "d56c77fb:0d7d099b"
     },
     "set:Commodore - 64/Turbo Maze Man (USA, Europe).zip": {
       "system": "C64",
       "crc": "b2ad433e",
-      "600": "0a28f305:2ba5dfd8",
-      "1800": "15a605e2:fe6cad4e",
-      "3000": "b408c2ee:42cdce07"
+      "600": "9da182a8:451eb1d2",
+      "1800": "45bb0804:fbe617da",
+      "3000": "d83cf236:a1759857"
     },
     "set:Commodore - 64/Tyler's Dungeons (USA, Europe).zip": {
       "system": "C64",
       "crc": "aa7cb5fc",
-      "600": "522db862:2cdf7906",
-      "1800": "f833ffe5:a3506934",
-      "3000": "6d57bf73:fb09177d"
+      "600": "a83cace8:14d7ed4e",
+      "1800": "a3b7909a:fb47395c",
+      "3000": "4b2e1047:6b815920"
     },
     "set:Commodore - 64/Ultrex Quadro Maze (USA, Europe).zip": {
       "system": "C64",
       "crc": "86cb02e3",
-      "600": "3179c7d4:37833de4",
-      "1800": "a1af2aa0:d29d75c0",
-      "3000": "30694e46:80ee760a"
+      "600": "18f9e9e7:37833de4",
+      "1800": "974d7b7d:799828d5",
+      "3000": "b353d422:773d835f"
     },
     "set:Commodore - 64/Up & Add'Em (USA, Europe).zip": {
       "system": "C64",
@@ -1966,9 +1978,9 @@
     "set:Commodore - 64/Up for Grabs (USA, Europe).zip": {
       "system": "C64",
       "crc": "0354b59c",
-      "600": "3799af6c:cd9b8b72",
-      "1800": "8e58d8e4:3aee20ad",
-      "3000": "21eaf773:aa5d1491"
+      "600": "61c3f8fd:b0fa950d",
+      "1800": "975de9fb:999e312e",
+      "3000": "e04fbe77:6d8ebe9c"
     },
     "set:Commodore - 64/Up'n Down (USA, Europe).zip": {
       "system": "C64",
@@ -1980,40 +1992,44 @@
     "set:Commodore - 64/Utah Counties Tutorial (USA).zip": {
       "system": "C64",
       "crc": "04010756",
-      "600": "07b50b91:171d1e61",
-      "1800": "837d19b6:171d1e61",
-      "3000": "fdb195fc:171d1e61"
+      "600": "2a696283:38c6ffd7",
+      "1800": "d5b01ef6:52957809",
+      "3000": "c7aeca70:dd641719"
     },
     "set:Commodore - 64/VIC-Text 64 (Sweden) (Program).zip": {
       "system": "C64",
       "crc": "ffb40ae8",
-      "600": "e208172e:5aa316c5",
-      "1800": "e208172e:5aa316c5",
-      "3000": "e208172e:5aa316c5"
+      "600": "10fae7d3:63317096",
+      "1800": "04a5f588:ef79d45b",
+      "3000": "1d9cc213:9d55620a"
     },
     "set:Commodore - 64/Videomate (USA, Europe) (Program).zip": {
-      "error": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+      "system": "C64",
+      "crc": "bb587cc4",
+      "600": "66cc5587:c8f04b75",
+      "1800": "4b7f2c6f:8b2f4185",
+      "3000": "e2cfe74d:332d702d"
     },
     "set:Commodore - 64/Viduzzles - Computerized Jigsaw Puzzles (USA, Europe).zip": {
       "system": "C64",
       "crc": "cd2ca138",
-      "600": "e586ba8d:8f76b843",
-      "1800": "7728e5d2:a81a6793",
-      "3000": "151549d8:dac8161f"
+      "600": "4440c57a:8f76b843",
+      "1800": "ec6cc365:7254d1ad",
+      "3000": "c8d87ac7:ffec9ed9"
     },
     "set:Commodore - 64/Viking Raider (USA, Europe).zip": {
       "system": "C64",
       "crc": "f3489d8f",
-      "600": "b3454d13:c65e8979",
-      "1800": "d2ce0ceb:c65e8979",
-      "3000": "770a691b:c65e8979"
+      "600": "57f704ea:24c7b4c1",
+      "1800": "e30b6af5:3ecdab71",
+      "3000": "f6a16a28:7991bfb9"
     },
     "set:Commodore - 64/Vindicators (USA, Europe).zip": {
       "system": "C64",
       "crc": "2a02b1a1",
-      "600": "c1a6131f:171d1e61",
-      "1800": "c1a6131f:171d1e61",
-      "3000": "c1a6131f:171d1e61"
+      "600": "583239a3:91d234b5",
+      "1800": "14082343:04c1af6c",
+      "3000": "3a21d8ee:a993160c"
     },
     "set:Commodore - 64/Visible Solar System, The (USA, Europe) (MAX).zip": {
       "system": "C64",
@@ -2025,30 +2041,30 @@
     "set:Commodore - 64/Warp Speed (USA, Europe) (v1) (Program).zip": {
       "system": "C64",
       "crc": "64dc08b0",
-      "600": "5ac56b35:ca9f0149",
-      "1800": "cb3a5c81:ca9f0149",
-      "3000": "9fbd7191:ca9f0149"
+      "600": "b38d6708:e3227179",
+      "1800": "03025fdb:51f47ba9",
+      "3000": "4d8ba8aa:33566091"
     },
     "set:Commodore - 64/Warp Speed (USA, Europe) (v2.0) (Program).zip": {
       "system": "C64",
       "crc": "68cd1077",
-      "600": "5ac56b35:ca9f0149",
-      "1800": "cb3a5c81:ca9f0149",
-      "3000": "9fbd7191:ca9f0149"
+      "600": "b38d6708:e3227179",
+      "1800": "03025fdb:51f47ba9",
+      "3000": "4d8ba8aa:33566091"
     },
     "set:Commodore - 64/Webster - The Word Game (USA, Europe).zip": {
       "system": "C64",
       "crc": "572029ac",
-      "600": "57a2ff14:d1b48f71",
-      "1800": "77d21ac5:9d9e4963",
-      "3000": "825aab0e:9d9e4963"
+      "600": "b54e6ae1:d1b48f71",
+      "1800": "22411367:78c15c6d",
+      "3000": "d0a2437c:36342a2d"
     },
     "set:Commodore - 64/Wizard of Id's Wiztype, The (USA, Europe).zip": {
       "system": "C64",
       "crc": "5fe07c45",
-      "600": "a3cc9484:c6708fd6",
-      "1800": "5a036cb6:c6708fd6",
-      "3000": "7d9241e5:c6708fd6"
+      "600": "73738540:c6708fd6",
+      "1800": "e2959377:f226eed4",
+      "3000": "69a649b5:f226eed4"
     },
     "set:Commodore - 64/Wizard of Wor (Japan) (MAX).zip": {
       "system": "C64",
@@ -2067,23 +2083,23 @@
     "set:Commodore - 64/Wizard of Wor (USA, Europe).zip": {
       "system": "C64",
       "crc": "1a5996da",
-      "600": "6c1f5145:1b764b71",
-      "1800": "c591a029:adfae04a",
-      "3000": "4f1daed5:3711f541"
+      "600": "9c8b474f:1b764b71",
+      "1800": "73a1b0ec:a7c48ddd",
+      "3000": "0d99adce:780ea4d2"
     },
     "set:Commodore - 64/Wonder Boy (USA, Europe).zip": {
       "system": "C64",
       "crc": "83f069bb",
-      "600": "776365e3:88bdef71",
-      "1800": "a2d8cbc4:e4ea5087",
-      "3000": "c2879bff:e4ea5087"
+      "600": "bf85bd94:9a25cd61",
+      "1800": "81cf0631:e4ea5087",
+      "3000": "11f50c3a:e4ea5087"
     },
     "set:Commodore - 64/Write Now! 64 (USA, Europe) (Program).zip": {
       "system": "C64",
       "crc": "a77b156e",
-      "600": "cd93070c:2df3ccd7",
-      "1800": "2cc39b56:886f9f0f",
-      "3000": "2fa40602:886f9f0f"
+      "600": "0e0e85c7:2df3ccd7",
+      "1800": "140f9516:65ed0991",
+      "3000": "da61f22e:6e7e3fcd"
     },
     "set:Commodore - 64/Zaxxon (USA, Europe).zip": {
       "system": "C64",
@@ -2102,9 +2118,9 @@
     "set:Commodore - 64/Zone Ranger (USA, Europe).zip": {
       "system": "C64",
       "crc": "16a574f9",
-      "600": "f9e42570:8678d26a",
-      "1800": "6ee9078b:8ea0dbe9",
-      "3000": "559d7543:b9d35c22"
+      "600": "6d281af4:8678d26a",
+      "1800": "5268a62f:8ea0dbe9",
+      "3000": "6e6795cf:b9d35c22"
     },
     "set:Commodore - 64/[BIOS] Commodore 1541 (Japan, USA).zip": {
       "error": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"

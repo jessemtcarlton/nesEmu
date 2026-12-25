@@ -56,6 +56,8 @@ public abstract partial class CbmMachine : ICartridgeCore, IBiosCore, IMediaCore
     byte[] _autoType = [];
     int _autoPos, _autoWait;
     [NonState] public bool DiscardOutput;
+    /// <summary>A debugging hook run before every CPU instruction (NesTest cbmprobe's trace); null in normal use.</summary>
+    [NonState] public Action<CbmMachine>? BeforeInstruction;
 
     protected CbmMachine(CbmKind kind)
     {
@@ -106,6 +108,8 @@ public abstract partial class CbmMachine : ICartridgeCore, IBiosCore, IMediaCore
     public byte RamPeek(ushort address) => Ram[address];
     public virtual void RamPoke(ushort address, byte value) => Ram[address] = value;
     public abstract void InitIo();
+    public abstract void InitVideo();
+    public abstract void StartIrqTimer();
     /// <summary>The CPU-view read without side effects (debuggers, RAM search).</summary>
     public abstract byte Peek(ushort address);
     /// <summary>Runs the machine until the video chip finished a frame.</summary>
@@ -392,6 +396,7 @@ public abstract partial class CbmMachine : ICartridgeCore, IBiosCore, IMediaCore
             int guard = 0;
             while (KernalVisible(Cpu.PC) && BuiltIn.TryTrap(Cpu.PC) && ++guard < 8) { }
         }
+        BeforeInstruction?.Invoke(this);
         Cpu.Step();
     }
 

@@ -8,138 +8,119 @@ Titles are the No-Intro names of the files in the set that was swept. No game da
 
 ## Commodore VIC-20
 
-Swept 2026-12-21 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat over the No-Intro VIC-20 set, built-in firmware.
+Swept 2026-12-24 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json, built-in firmware.
 
 | Status | Titles | Share |
 |---|---|---|
-| ok | 190 | 65.1% |
-| flagged | 84 | 28.8% |
-| fails | 18 | 6.2% |
-| unsupported | 0 | 0.0% |
-| total | 292 | |
+| ok | 209 | 72.8% |
+| flagged | 58 | 20.2% |
+| fails | 16 | 5.6% |
+| unsupported | 4 | 1.4% |
+| total | 287 | |
 
 ### Not ok
 
 | Title | Status | Check | Notes |
 |---|---|---|---|
-| Computer War (World) | fails | blank | never more than one colour |
-| HesMon (World) (v1.1) (Alt) (Program) | fails | jam | CPU jammed at frame 2 PC=$4202; known issue: CPU jams |
-| HesMon (World) (v1.1) (Program) | fails | jam | CPU jammed at frame 2 PC=$4202; known issue: CPU jams |
-| IFR (Flight Simulator) (World) | fails | basic-error | ?SYNTAX  ERROR######## |
-| IFR (Flight Simulator) (World) (Alt) | fails | basic-error | ?SYNTAX  ERROR######## |
-| Menagerie (World) | fails | jam | CPU jammed at frame 0 PC=$B102; known issue: CPU jams |
-| Menagerie (World) (Alt 2) | fails | jam | CPU jammed at frame 0 PC=$B102; known issue: CPU jams |
-| Menagerie (World) (Alt) | fails | jam | CPU jammed at frame 0 PC=$B102; known issue: CPU jams |
-| PET Loader (Europe) (Program) | fails | jam | CPU jammed at frame 5 PC=$3201; known issue: CPU jams |
-| Predator (Europe) | fails | jam | CPU jammed at frame 9 PC=$FFA4; known issue: CPU jams |
-| Predator (Japan, USA) | fails | jam | CPU jammed at frame 12 PC=$FFA4; known issue: CPU jams |
-| Quick Brown Fox (World) (SYS 32692) (Program) | fails | jam | CPU jammed at frame 3 PC=$7FBA; known issue: CPU jams |
-| Scram 20 (World) | fails | jam | CPU jammed at frame 18 PC=$0103; known issue: CPU jams |
-| [BIOS] Commodore 1540 (World) | fails | loadfail | InvalidDataException: Not a program, tape, disk or cartridge this machine can use; known issue: Firmware zips in the set |
-| [BIOS] Commodore VIC-1001 (Japan) | fails | loadfail | InvalidDataException: Not a program, tape, disk or cartridge this machine can use; known issue: Firmware zips in the set |
-| [BIOS] Commodore VIC-20 (Europe) | fails | loadfail | InvalidDataException: Not a program, tape, disk or cartridge this machine can use; known issue: Firmware zips in the set |
-| [BIOS] Commodore VIC-20 (Sweden) | fails | loadfail | InvalidDataException: Not a program, tape, disk or cartridge this machine can use; known issue: Firmware zips in the set |
-| [BIOS] Commodore VIC-20 (USA) | fails | loadfail | InvalidDataException: Not a program, tape, disk or cartridge this machine can use; known issue: Firmware zips in the set |
-| Adventureland Adventure (World) (SYS 32592) | flagged | frozen | picture unchanged since frame 5; known issue: Black screen with the built-in firmware |
-| Amazing Maze (World) | flagged | basic-ready | known issue: Back at READY |
-| Amazing Maze (World) (Alt) | flagged | basic-ready | known issue: Back at READY |
-| Amidar (Europe) | flagged | frozen | picture unchanged since frame 1 |
+| [BIOS] Commodore 1540 (World) | firmware | firmware | firmware dump (KERNAL, BASIC or drive ROM), not a program; known issue: Firmware zips in the set |
+| [BIOS] Commodore VIC-1001 (Japan) | firmware | firmware | firmware dump (KERNAL, BASIC or drive ROM), not a program; known issue: Firmware zips in the set |
+| [BIOS] Commodore VIC-20 (Europe) | firmware | firmware | firmware dump (KERNAL, BASIC or drive ROM), not a program; known issue: Firmware zips in the set |
+| [BIOS] Commodore VIC-20 (Sweden) | firmware | firmware | firmware dump (KERNAL, BASIC or drive ROM), not a program; known issue: Firmware zips in the set |
+| [BIOS] Commodore VIC-20 (USA) | firmware | firmware | firmware dump (KERNAL, BASIC or drive ROM), not a program; known issue: Firmware zips in the set |
+| Buti Toolkit (World) (Program) | fails | basic-error | BASIC's pointers broken: no line can be stored (TXTTAB 0000h, MEMSIZ 0000h); known issue: BASIC extension cartridges need the original BASIC |
+| Computer War (World) | fails | blank | never more than one colour; known issue: Blank screens and CPU jams |
+| E.T. - The Extra Terrestrial (Europe) | fails | blank | never more than one colour; known issue: Blank screens and CPU jams |
+| Flipper 1.0 (Japan, USA) | fails | blank | never more than one colour; known issue: Blank screens and CPU jams |
+| HesMon (World) (v1.1) (Alt) (Program) | fails | jam | CPU jammed at frame 2 PC=$4202; known issue: Blank screens and CPU jams |
+| HesMon (World) (v1.1) (Program) | fails | jam | CPU jammed at frame 2 PC=$4202; known issue: Blank screens and CPU jams |
+| PET Loader (Europe) (Program) | fails | jam | CPU jammed at frame 5 PC=$3201; known issue: Blank screens and CPU jams |
+| Predator (Europe) | fails | jam | CPU jammed at frame 9 PC=$FFA4; known issue: Programs that need the original ROMs |
+| Predator (Japan, USA) | fails | jam | CPU jammed at frame 12 PC=$FFA4; known issue: Programs that need the original ROMs |
+| Quick Brown Fox (World) (SYS 32692) (Program) | fails | jam | CPU jammed at frame 3 PC=$7FBA; known issue: Blank screens and CPU jams |
+| Robot Panic (World) | fails | basic-error | ?SYNTAX  ERROR#,###£##; known issue: Back at READY or a BASIC error |
+| Robot Panic (World) (Alt) | fails | basic-error | ?SYNTAX  ERROR#,###£##; known issue: Back at READY or a BASIC error |
+| Scram 20 (World) | fails | blank | never more than one colour; known issue: Blank screens and CPU jams |
+| Super Expander (World) (Program) | fails | basic-error | BASIC's pointers broken: no line can be stored (TXTTAB 0000h, MEMSIZ 0000h); known issue: BASIC extension cartridges need the original BASIC |
+| VIC 20 Micromon (World) (v1.2) (Program) | fails | blank | never more than one colour; known issue: Blank screens and CPU jams |
+| VIC Stat (World) (Program) | fails | basic-error | ?SYNTAX  ERROR IN 2; known issue: Back at READY or a BASIC error |
+| BASIC 4.0 (World) (Program) | unsupported | unsupported | hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC); known issue: BASIC extension cartridges need the original BASIC |
+| ExBASIC Level II (World) (Program) | unsupported | unsupported | hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC); known issue: BASIC extension cartridges need the original BASIC |
+| Hires Toolkit (World) (SYS 45056) (Program) | unsupported | unsupported | hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC); known issue: BASIC extension cartridges need the original BASIC |
+| VicTool (World) (SYS 45056) (Program) | unsupported | unsupported | hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC); known issue: BASIC extension cartridges need the original BASIC |
+| Amazing Maze (World) | flagged | basic-ready | 3581 BYTES FREE; known issue: Back at READY or a BASIC error |
+| Amazing Maze (World) (Alt) | flagged | basic-ready | 3581 BYTES FREE; known issue: Back at READY or a BASIC error |
+| Amidar (Europe) | flagged | frozen | picture unchanged since frame 1; known issue: Other frozen pictures |
 | Amok! (World) | flagged | frozen | picture unchanged since frame 4; known issue: Title screens waiting for a key |
-| Assam (World) (SYS 700) (Program) | flagged | basic-ready | *** ASSEMBLING ***; known issue: Back at READY |
+| Assam (World) (SYS 700) (Program) | flagged | basic-ready | *** ASSEMBLING ***; known issue: Back at READY or a BASIC error |
 | Bank Robber (World) | flagged | frozen | picture unchanged since frame 122; known issue: Title screens waiting for a key |
-| BASIC 4.0 (World) (Program) | flagged | frozen | picture unchanged since frame 126; known issue: Black screen with the built-in firmware |
-| BASIC V5 (World) (Program) | flagged | frozen | picture unchanged since frame 0 |
-| Battlezone (Japan, USA) | flagged | blank-end | one colour since frame 6 |
-| Buti Toolkit (World) (Program) | flagged | basic-ready | known issue: Back at READY |
-| Cassette Turbo (World) (Program) | flagged | frozen | picture unchanged since frame 0; known issue: Black screen with the built-in firmware |
-| Catch-a-Snatch (Europe) | flagged | frozen | picture unchanged since frame 0; known issue: Black screen with the built-in firmware |
-| Combasic (World) (SYS 45056) (Program) | flagged | basic-ready | SYS45056; known issue: Back at READY |
+| BASIC V5 (World) (Program) | flagged | frozen | picture unchanged since frame 0; known issue: Other frozen pictures |
+| Cassette Turbo (World) (Program) | flagged | frozen | picture unchanged since frame 0; known issue: Other frozen pictures |
+| Combasic (World) (SYS 45056) (Program) | flagged | basic-ready | SYS45056; known issue: Back at READY or a BASIC error |
 | Commodore Artist (Japan, USA) (Program) | flagged | frozen | picture unchanged since frame 85; known issue: Title screens waiting for a key |
 | Congo Bongo (Japan, USA) | flagged | frozen | picture unchanged since frame 118; known issue: Title screens waiting for a key |
-| Count Adventure, The (World) (SYS 32592) | flagged | frozen | picture unchanged since frame 5; known issue: Black screen with the built-in firmware |
-| Defender (World) (v1.1) | flagged | frozen | picture unchanged since frame 11; known issue: Title screens waiting for a key |
+| Defender (World) (v1.1) | flagged | frozen | picture unchanged since frame 11; known issue: Defender's stars and the I/O decoding |
 | Dig Dug (Japan, USA) | flagged | frozen | picture unchanged since frame 6; known issue: Title screens waiting for a key |
 | Dot Gobbler (Japan, USA) | flagged | frozen | picture unchanged since frame 3; known issue: Title screens waiting for a key |
 | Dot Gobbler (Japan, USA) (Alt) | flagged | frozen | picture unchanged since frame 3; known issue: Title screens waiting for a key |
-| E.T. - The Extra Terrestrial (Europe) | flagged | frozen | picture unchanged since frame 2; known issue: Title screens waiting for a key |
-| E.T. - The Extra Terrestrial (Europe) (Alt) | flagged | frozen | picture unchanged since frame 360; known issue: Title screens waiting for a key |
-| ExBASIC Level II (World) (Program) | flagged | basic-ready | known issue: Back at READY |
 | Face Maker (World) | flagged | frozen | picture unchanged since frame 497; known issue: Title screens waiting for a key |
 | Face Maker (World) (Alt) | flagged | frozen | picture unchanged since frame 497; known issue: Title screens waiting for a key |
-| Flipper 1.0 (Japan, USA) | flagged | frozen | picture unchanged since frame 5; known issue: Title screens waiting for a key |
-| Handy Toolkit (Netherlands) (Program) | flagged | frozen | picture unchanged since frame 0; known issue: Black screen with the built-in firmware |
-| HesWriter (World) (v1.1) (Program) | flagged | basic-ready | known issue: Back at READY |
-| Hires Toolkit (World) (SYS 45056) (Program) | flagged | basic-ready | SYS45056; known issue: Back at READY |
+| Handy Toolkit (Netherlands) (Program) | flagged | frozen | picture unchanged since frame 0; known issue: Other frozen pictures |
+| HesWriter (World) (v1.1) (Program) | flagged | basic-ready | RROR IN 190; known issue: Back at READY or a BASIC error |
 | Jelly Monsters (Japan, USA) | flagged | frozen | picture unchanged since frame 3; known issue: Title screens waiting for a key |
-| K-Razy Antiks (Europe) | flagged | blank-end | one colour since frame 1 |
-| Kindercomp (World) | flagged | basic-ready | known issue: Back at READY |
 | Medieval Joust (World) | flagged | frozen | picture unchanged since frame 7; known issue: Title screens waiting for a key |
 | Medieval Joust (World) (Alt) | flagged | frozen | picture unchanged since frame 7; known issue: Title screens waiting for a key |
-| Mine Madness (Japan, USA) | flagged | frozen | picture unchanged since frame 488 |
-| Miner 2049'er (Europe) | flagged | frozen | picture unchanged since frame 0; known issue: Black screen with the built-in firmware |
-| Miner 2049'er (Europe) (Alt) | flagged | frozen | picture unchanged since frame 0; known issue: Black screen with the built-in firmware |
-| Mission Impossible Adventure (World) (SYS 32592) | flagged | frozen | picture unchanged since frame 4; known issue: Black screen with the built-in firmware |
+| Mine Madness (Japan, USA) | flagged | frozen | picture unchanged since frame 488; known issue: Other frozen pictures |
 | Monster Maze (World) | flagged | frozen | picture unchanged since frame 1; known issue: Title screens waiting for a key |
-| Moon Patrol (Japan, USA) | flagged | frozen | picture unchanged since frame 6; known issue: Black screen with the built-in firmware |
-| Ms. Pac-Man (Japan, USA) | flagged | frozen | picture unchanged since frame 6; known issue: Black screen with the built-in firmware |
-| Pirate's Cove Adventure (World) (SYS 32592) | flagged | frozen | picture unchanged since frame 5; known issue: Black screen with the built-in firmware |
-| Programmer's Aid Cartridge (World) (SYS 28681) (Program) | flagged | basic-ready | SYS28681; known issue: Back at READY |
-| Protector (World) | flagged | blank-end | one colour since frame 2714 |
+| Programmer's Aid Cartridge (World) (SYS 28681) (Program) | flagged | basic-ready | SYS28681 |
+| Protector (World) | flagged | blank-end | one colour since frame 2714; known issue: Blank screens and CPU jams |
 | Sargon II Chess (Japan, USA) | flagged | frozen | picture unchanged since frame 2; known issue: Title screens waiting for a key |
 | Sargon II Chess (Japan, USA) (Alt) | flagged | frozen | picture unchanged since frame 2; known issue: Title screens waiting for a key |
-| Screen Master (World) (Program) | flagged | basic-ready | known issue: Back at READY |
-| Space Ric-O-Shay (Japan, USA) [b] | flagged | frozen | picture unchanged since frame 0; known issue: Black screen with the built-in firmware |
-| Space Snake (Netherlands) | flagged | basic-ready | known issue: Back at READY |
-| Submarine Commander (World) | flagged | blank-end | one colour since frame 2 |
-| Super Expander (World) (Program) | flagged | basic-ready | known issue: Back at READY |
-| Titan (World) | flagged | basic-ready | known issue: Back at READY |
-| Tomarc the Barbarian (World) | flagged | frozen | picture unchanged since frame 0; known issue: Black screen with the built-in firmware |
-| Trashman (World) | flagged | frozen | picture unchanged since frame 2; known issue: Black screen with the built-in firmware |
-| Turtle Graphics (World) (Alt 2) (Program) | flagged | basic-ready | known issue: Back at READY |
-| Turtle Graphics (World) (Alt) (Program) | flagged | basic-ready | known issue: Back at READY |
-| Turtle Graphics (World) (Program) | flagged | basic-ready | known issue: Back at READY |
-| Tutankham (World) | flagged | basic-ready | known issue: Back at READY |
-| VC Extra (World) (Program) | flagged | frozen | picture unchanged since frame 0; known issue: Black screen with the built-in firmware |
-| VC Song-Cartridge - Inventio-Pac (Germany) (Program) [b] | flagged | basic-ready | known issue: Back at READY |
-| VC Song-Cartridge - The Mad Boogy (Germany) (Alt) (Program) | flagged | basic-ready | known issue: Back at READY |
-| VC Song-Cartridge - The Mad Boogy (Germany) (Program) | flagged | basic-ready | known issue: Back at READY |
-| VC Song-Cartridge - The Synthe-Song (Germany) (Program) | flagged | basic-ready | known issue: Back at READY |
+| Screen Master (World) (Program) | flagged | basic-ready | known issue: Back at READY or a BASIC error |
+| Space Ric-O-Shay (Japan, USA) [b] | flagged | frozen | picture unchanged since frame 0; known issue: Programs that need the original ROMs |
+| Space Snake (Netherlands) | flagged | basic-ready | known issue: Programs that need the original ROMs |
+| Submarine Commander (World) | flagged | blank-end | one colour since frame 2; known issue: Blank screens and CPU jams |
+| Tank Atak (Europe) | flagged | frozen | picture unchanged since frame 0; known issue: Programs that need the original ROMs |
+| Threshold (Japan, USA) | flagged | frozen | picture unchanged since frame 3; known issue: Other frozen pictures |
+| Titan (World) | flagged | basic-ready | known issue: Programs that need the original ROMs |
+| Trashman (World) | flagged | frozen | picture unchanged since frame 29; known issue: Programs that need the original ROMs |
+| Turtle Graphics (World) (Alt 2) (Program) | flagged | frozen | picture unchanged since frame 192; known issue: Other frozen pictures |
+| Turtle Graphics (World) (Alt) (Program) | flagged | frozen | picture unchanged since frame 192; known issue: Other frozen pictures |
+| Turtle Graphics (World) (Program) | flagged | frozen | picture unchanged since frame 192; known issue: Other frozen pictures |
+| Tutankham (World) | flagged | basic-ready | known issue: Back at READY or a BASIC error |
+| VC Extra (World) (Program) | flagged | frozen | picture unchanged since frame 0; known issue: Other frozen pictures |
+| VC Song-Cartridge - Inventio-Pac (Germany) (Program) [b] | flagged | basic-ready | 3581 BYTES FREE; known issue: Back at READY or a BASIC error |
+| VC Song-Cartridge - The Mad Boogy (Germany) (Alt) (Program) | flagged | basic-ready | 3581 BYTES FREE; known issue: Back at READY or a BASIC error |
+| VC Song-Cartridge - The Mad Boogy (Germany) (Program) | flagged | basic-ready | 3581 BYTES FREE; known issue: Back at READY or a BASIC error |
+| VC Song-Cartridge - The Synthe-Song (Germany) (Program) | flagged | basic-ready | 3581 BYTES FREE; known issue: Back at READY or a BASIC error |
 | VC-20 Diagnostic (Europe) (Program) | flagged | frozen | picture unchanged since frame 195; known issue: Title screens waiting for a key |
-| VIC 20 Micromon (World) (v1.2) (Program) | flagged | frozen | picture unchanged since frame 0; known issue: Black screen with the built-in firmware |
 | VIC Color Test (Germany) (Program) | flagged | frozen | picture unchanged since frame 1; known issue: Title screens waiting for a key |
-| VIC Graph (World) (Program) | flagged | frozen | picture unchanged since frame 0; known issue: Black screen with the built-in firmware |
+| VIC Graph (World) (Program) | flagged | frozen | picture unchanged since frame 1; known issue: Programs that need the original ROMs |
 | VIC Music Composer, The (Japan, USA) (Alt) (Program) | flagged | frozen | picture unchanged since frame 121; known issue: Title screens waiting for a key |
 | VIC Music Composer, The (Japan, USA) (Program) | flagged | frozen | picture unchanged since frame 121; known issue: Title screens waiting for a key |
-| VIC Rabbit (World) (Program) [b] | flagged | basic-ready | 3581 BYTES FREE; known issue: Back at READY |
-| VIC Stat (World) (Program) | flagged | basic-ready | known issue: Back at READY |
+| VIC Rabbit (World) (Program) [b] | flagged | basic-ready | 3581 BYTES FREE; known issue: Back at READY or a BASIC error |
 | VIC Super Slot (Japan, USA) | flagged | frozen | picture unchanged since frame 1; known issue: Title screens waiting for a key |
 | VIC Super Slot (Japan, USA) (Alt) | flagged | frozen | picture unchanged since frame 1; known issue: Title screens waiting for a key |
-| VICMon (World) (SYS 24576) (Program) | flagged | frozen | picture unchanged since frame 3; known issue: Title screens waiting for a key |
-| VICMon (World) (SYS 45056) (Program) | flagged | frozen | picture unchanged since frame 3; known issue: Title screens waiting for a key |
-| VICMon 2 (World) (SYS 24576) (Program) | flagged | frozen | picture unchanged since frame 3; known issue: Title screens waiting for a key |
 | Victerm 40 (World) (Program) | flagged | frozen | picture unchanged since frame 8; known issue: Title screens waiting for a key |
-| VicTool (World) (SYS 45056) (Program) | flagged | basic-ready | SYS45056; known issue: Back at READY |
-| Voodoo Castle Adventure (World) (SYS 32592) | flagged | frozen | picture unchanged since frame 5; known issue: Black screen with the built-in firmware |
-| W&T Parallel-Interface (World) (Program) | flagged | basic-ready | 3581 BYTES FREE; known issue: Back at READY |
-| Wordcraft 20 (World) (Alt 2) (Program) | flagged | frozen | picture unchanged since frame 4 |
-| Wordcraft 20 (World) (Alt) (Program) | flagged | frozen | picture unchanged since frame 4 |
-| Wordcraft 20 (World) (Program) | flagged | frozen | picture unchanged since frame 4 |
+| W&T Parallel-Interface (World) (Program) | flagged | basic-ready | 3581 BYTES FREE; known issue: Back at READY or a BASIC error |
+| Wordcraft 20 (World) (Alt 2) (Program) | flagged | frozen | picture unchanged since frame 4; known issue: Other frozen pictures |
+| Wordcraft 20 (World) (Alt) (Program) | flagged | frozen | picture unchanged since frame 4; known issue: Other frozen pictures |
+| Wordcraft 20 (World) (Program) | flagged | frozen | picture unchanged since frame 4; known issue: Other frozen pictures |
 
-### All titles (292)
+### All titles (287)
 
 | Title | Status | Check | Notes |
 |---|---|---|---|
 | A.E. (World) | ok | ok |  |
-| Adventureland Adventure (World) (SYS 32592) | flagged | frozen | picture unchanged since frame 5; known issue: Black screen with the built-in firmware |
+| Adventureland Adventure (World) (SYS 32592) | ok | ok |  |
 | Aggressor (Europe) | ok | ok |  |
 | Aggressor (Japan, USA) | ok | ok |  |
 | Alien (Japan, USA) | ok | ok |  |
 | Alien Blitz (Japan, USA) | ok | ok |  |
 | Alien Sidestep (Japan, USA) | ok | ok |  |
 | Alphabet Zoo (Japan, USA) | ok | ok |  |
-| Amazing Maze (World) | flagged | basic-ready | known issue: Back at READY |
-| Amazing Maze (World) (Alt) | flagged | basic-ready | known issue: Back at READY |
-| Amidar (Europe) | flagged | frozen | picture unchanged since frame 1 |
+| Amazing Maze (World) | flagged | basic-ready | 3581 BYTES FREE; known issue: Back at READY or a BASIC error |
+| Amazing Maze (World) (Alt) | flagged | basic-ready | 3581 BYTES FREE; known issue: Back at READY or a BASIC error |
+| Amidar (Europe) | flagged | frozen | picture unchanged since frame 1; known issue: Other frozen pictures |
 | Amok! (World) | flagged | frozen | picture unchanged since frame 4; known issue: Title screens waiting for a key |
 | Ape Escape (World) | ok | ok |  |
 | Ape Escape (World) (Alt) | ok | ok |  |
@@ -147,28 +128,28 @@ Swept 2026-12-21 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Arachnoid (World) | ok | ok |  |
 | Arcadia (Europe) | ok | ok |  |
 | Artillery Duel (Japan, USA) | ok | ok |  |
-| Assam (World) (SYS 700) (Program) | flagged | basic-ready | *** ASSEMBLING ***; known issue: Back at READY |
+| Assam (World) (SYS 700) (Program) | flagged | basic-ready | *** ASSEMBLING ***; known issue: Back at READY or a BASIC error |
 | Astroblitz (Europe) | ok | ok |  |
 | Astroblitz (Japan, USA) | ok | ok |  |
 | Atlantis (Europe) | ok | ok |  |
 | Atlantis (Japan, USA) | ok | ok |  |
-| Attack of the Mutant Camels (World) | ok | ok | one colour for the last 517 frames (a fade) |
+| Attack of the Mutant Camels (World) | ok | ok |  |
 | Avenger (Japan, USA) | ok | ok |  |
 | Bandits (Japan, USA) | ok | ok |  |
 | Bank Robber (World) | flagged | frozen | picture unchanged since frame 122; known issue: Title screens waiting for a key |
-| BASIC 4.0 (World) (Program) | flagged | frozen | picture unchanged since frame 126; known issue: Black screen with the built-in firmware |
-| BASIC V5 (World) (Program) | flagged | frozen | picture unchanged since frame 0 |
-| Battlezone (Japan, USA) | flagged | blank-end | one colour since frame 6 |
+| BASIC 4.0 (World) (Program) | unsupported | unsupported | hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC); known issue: BASIC extension cartridges need the original BASIC |
+| BASIC V5 (World) (Program) | flagged | frozen | picture unchanged since frame 0; known issue: Other frozen pictures |
+| Battlezone (Japan, USA) | ok | ok |  |
 | Black Hole (Europe) | ok | ok |  |
 | Black Hole (Japan, USA) | ok | ok |  |
 | Buck Rogers - Planet of Zoom (World) | ok | ok |  |
 | Bug Crusher (World) | ok | ok |  |
-| Buti Toolkit (World) (Program) | flagged | basic-ready | known issue: Back at READY |
+| Buti Toolkit (World) (Program) | fails | basic-error | BASIC's pointers broken: no line can be stored (TXTTAB 0000h, MEMSIZ 0000h); known issue: BASIC extension cartridges need the original BASIC |
 | Cannonball Blitz (Japan, USA) | ok | ok |  |
 | Capture the Flag (Japan, USA) | ok | ok |  |
 | Capture the Flag (Japan, USA) (Alt) | ok | ok |  |
-| Cassette Turbo (World) (Program) | flagged | frozen | picture unchanged since frame 0; known issue: Black screen with the built-in firmware |
-| Catch-a-Snatch (Europe) | flagged | frozen | picture unchanged since frame 0; known issue: Black screen with the built-in firmware |
+| Cassette Turbo (World) (Program) | flagged | frozen | picture unchanged since frame 0; known issue: Other frozen pictures |
+| Catch-a-Snatch (Europe) | ok | ok |  |
 | Cave-in (World) | ok | ok |  |
 | Cave-in (World) (Alt) | ok | ok |  |
 | Centipede (Japan, USA) | ok | ok |  |
@@ -179,15 +160,15 @@ Swept 2026-12-21 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Cloudburst (Europe) | ok | ok |  |
 | Clowns (Japan, USA) (Joystick) | ok | ok |  |
 | Clowns (Japan, USA) (Paddle) | ok | ok |  |
-| Combasic (World) (SYS 45056) (Program) | flagged | basic-ready | SYS45056; known issue: Back at READY |
+| Combasic (World) (SYS 45056) (Program) | flagged | basic-ready | SYS45056; known issue: Back at READY or a BASIC error |
 | Commodore Artist (Japan, USA) (Program) | flagged | frozen | picture unchanged since frame 85; known issue: Title screens waiting for a key |
-| Computer War (World) | fails | blank | never more than one colour |
+| Computer War (World) | fails | blank | never more than one colour; known issue: Blank screens and CPU jams |
 | Congo Bongo (Japan, USA) | flagged | frozen | picture unchanged since frame 118; known issue: Title screens waiting for a key |
 | Cosmic Cruncher (World) | ok | ok |  |
 | Cosmic Cruncher (World) (Alt 2) | ok | ok |  |
 | Cosmic Cruncher (World) (Alt) | ok | ok |  |
 | Cosmic Jailbreak (Japan, USA) | ok | ok |  |
-| Count Adventure, The (World) (SYS 32592) | flagged | frozen | picture unchanged since frame 5; known issue: Black screen with the built-in firmware |
+| Count Adventure, The (World) (SYS 32592) | ok | ok |  |
 | Creepy Corridors (Japan, USA) | ok | ok |  |
 | Crossfire (Europe) | ok | ok |  |
 | Crossfire (Japan, USA) | ok | ok |  |
@@ -195,7 +176,7 @@ Swept 2026-12-21 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Dancing Bear, The (Japan, USA) | ok | ok |  |
 | Deadly Duck (Europe) | ok | ok |  |
 | Deadly Skies (Europe) | ok | ok |  |
-| Defender (World) (v1.1) | flagged | frozen | picture unchanged since frame 11; known issue: Title screens waiting for a key |
+| Defender (World) (v1.1) | flagged | frozen | picture unchanged since frame 11; known issue: Defender's stars and the I/O decoding |
 | Demon Attack (Europe) | ok | ok |  |
 | Demon Attack (Japan, USA) | ok | ok |  |
 | Dig Dug (Japan, USA) | flagged | frozen | picture unchanged since frame 6; known issue: Title screens waiting for a key |
@@ -204,15 +185,15 @@ Swept 2026-12-21 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Dot Gobbler (Japan, USA) (Alt) | flagged | frozen | picture unchanged since frame 3; known issue: Title screens waiting for a key |
 | Dragonfire (World) | ok | ok |  |
 | Droids (World) | ok | ok |  |
-| E.T. - The Extra Terrestrial (Europe) | flagged | frozen | picture unchanged since frame 2; known issue: Title screens waiting for a key |
-| E.T. - The Extra Terrestrial (Europe) (Alt) | flagged | frozen | picture unchanged since frame 360; known issue: Title screens waiting for a key |
-| ExBASIC Level II (World) (Program) | flagged | basic-ready | known issue: Back at READY |
+| E.T. - The Extra Terrestrial (Europe) | fails | blank | never more than one colour; known issue: Blank screens and CPU jams |
+| E.T. - The Extra Terrestrial (Europe) (Alt) | ok | ok | one colour for the last 184 frames (a fade) |
+| ExBASIC Level II (World) (Program) | unsupported | unsupported | hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC); known issue: BASIC extension cartridges need the original BASIC |
 | Face Maker (World) | flagged | frozen | picture unchanged since frame 497; known issue: Title screens waiting for a key |
 | Face Maker (World) (Alt) | flagged | frozen | picture unchanged since frame 497; known issue: Title screens waiting for a key |
 | Fast Eddie (Japan, USA) | ok | ok |  |
 | Final Orbit + Bumper Bash (Japan, USA) | ok | ok |  |
 | Final Orbit + Bumper Bash (Japan, USA) (Alt) | ok | ok |  |
-| Flipper 1.0 (Japan, USA) | flagged | frozen | picture unchanged since frame 5; known issue: Title screens waiting for a key |
+| Flipper 1.0 (Japan, USA) | fails | blank | never more than one colour; known issue: Blank screens and CPU jams |
 | Fourth Encounter, The (World) | ok | ok |  |
 | Frogger (Japan, USA) | ok | ok |  |
 | Fun with Music (World) | ok | ok |  |
@@ -224,25 +205,25 @@ Swept 2026-12-21 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Gorf (Japan, USA) | ok | ok |  |
 | Gridrunner (Europe) | ok | ok |  |
 | Gridrunner (Japan, USA) | ok | ok |  |
-| Handy Toolkit (Netherlands) (Program) | flagged | frozen | picture unchanged since frame 0; known issue: Black screen with the built-in firmware |
-| HesMon (World) (v1.1) (Alt) (Program) | fails | jam | CPU jammed at frame 2 PC=$4202; known issue: CPU jams |
-| HesMon (World) (v1.1) (Program) | fails | jam | CPU jammed at frame 2 PC=$4202; known issue: CPU jams |
-| HesWriter (World) (v1.1) (Program) | flagged | basic-ready | known issue: Back at READY |
-| Hires Toolkit (World) (SYS 45056) (Program) | flagged | basic-ready | SYS45056; known issue: Back at READY |
+| Handy Toolkit (Netherlands) (Program) | flagged | frozen | picture unchanged since frame 0; known issue: Other frozen pictures |
+| HesMon (World) (v1.1) (Alt) (Program) | fails | jam | CPU jammed at frame 2 PC=$4202; known issue: Blank screens and CPU jams |
+| HesMon (World) (v1.1) (Program) | fails | jam | CPU jammed at frame 2 PC=$4202; known issue: Blank screens and CPU jams |
+| HesWriter (World) (v1.1) (Program) | flagged | basic-ready | RROR IN 190; known issue: Back at READY or a BASIC error |
+| Hires Toolkit (World) (SYS 45056) (Program) | unsupported | unsupported | hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC); known issue: BASIC extension cartridges need the original BASIC |
 | Home Babysitter (World) | ok | ok |  |
 | Household Finance (World) (Program) | ok | ok |  |
-| IFR (Flight Simulator) (World) | fails | basic-error | ?SYNTAX  ERROR######## |
-| IFR (Flight Simulator) (World) (Alt) | fails | basic-error | ?SYNTAX  ERROR######## |
+| IFR (Flight Simulator) (World) | ok | ok |  |
+| IFR (Flight Simulator) (World) (Alt) | ok | ok |  |
 | In the Chips (Japan, USA) | ok | ok |  |
 | Jawbreaker II (Europe) | ok | ok |  |
 | Jawbreaker II (Japan, USA) | ok | ok |  |
 | Jelly Monsters (Japan, USA) | flagged | frozen | picture unchanged since frame 3; known issue: Title screens waiting for a key |
 | Jungle Hunt (Japan, USA) | ok | ok |  |
 | Jupiter Lander (Japan, USA) | ok | ok |  |
-| K-Razy Antiks (Europe) | flagged | blank-end | one colour since frame 1 |
+| K-Razy Antiks (Europe) | ok | ok |  |
 | K-Star Patrol (Europe) | ok | ok |  |
 | Kids on Keys (World) | ok | ok |  |
-| Kindercomp (World) | flagged | basic-ready | known issue: Back at READY |
+| Kindercomp (World) | ok | ok |  |
 | Lazer Zone (World) | ok | ok |  |
 | Lode Runner (World) | ok | ok |  |
 | Lunar Leeper (Japan, USA) | ok | ok |  |
@@ -251,14 +232,14 @@ Swept 2026-12-21 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Maze (Japan, USA) (Alt) | ok | ok |  |
 | Medieval Joust (World) | flagged | frozen | picture unchanged since frame 7; known issue: Title screens waiting for a key |
 | Medieval Joust (World) (Alt) | flagged | frozen | picture unchanged since frame 7; known issue: Title screens waiting for a key |
-| Menagerie (World) | fails | jam | CPU jammed at frame 0 PC=$B102; known issue: CPU jams |
-| Menagerie (World) (Alt 2) | fails | jam | CPU jammed at frame 0 PC=$B102; known issue: CPU jams |
-| Menagerie (World) (Alt) | fails | jam | CPU jammed at frame 0 PC=$B102; known issue: CPU jams |
+| Menagerie (World) | ok | ok |  |
+| Menagerie (World) (Alt 2) | ok | ok |  |
+| Menagerie (World) (Alt) | ok | ok |  |
 | Meteor Run (Europe) | ok | ok |  |
-| Mine Madness (Japan, USA) | flagged | frozen | picture unchanged since frame 488 |
-| Miner 2049'er (Europe) | flagged | frozen | picture unchanged since frame 0; known issue: Black screen with the built-in firmware |
-| Miner 2049'er (Europe) (Alt) | flagged | frozen | picture unchanged since frame 0; known issue: Black screen with the built-in firmware |
-| Mission Impossible Adventure (World) (SYS 32592) | flagged | frozen | picture unchanged since frame 4; known issue: Black screen with the built-in firmware |
+| Mine Madness (Japan, USA) | flagged | frozen | picture unchanged since frame 488; known issue: Other frozen pictures |
+| Miner 2049'er (Europe) | ok | ok |  |
+| Miner 2049'er (Europe) (Alt) | ok | ok |  |
+| Mission Impossible Adventure (World) (SYS 32592) | ok | ok |  |
 | Mole Attack (Japan, USA) | ok | ok |  |
 | Mole Attack (Japan, USA) (Alt) | ok | ok |  |
 | Money Wars (Japan, USA) | ok | ok |  |
@@ -266,11 +247,11 @@ Swept 2026-12-21 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Money Wars (Japan, USA) (Alt 3) | ok | ok |  |
 | Money Wars (Japan, USA) (Alt) | ok | ok |  |
 | Monster Maze (World) | flagged | frozen | picture unchanged since frame 1; known issue: Title screens waiting for a key |
-| Moon Patrol (Japan, USA) | flagged | frozen | picture unchanged since frame 6; known issue: Black screen with the built-in firmware |
+| Moon Patrol (Japan, USA) | ok | ok |  |
 | Mosquito Infestation (Europe) | ok | ok |  |
 | Motocross Racer (Japan, USA) | ok | ok |  |
 | Mountain King (Japan, USA) | ok | ok |  |
-| Ms. Pac-Man (Japan, USA) | flagged | frozen | picture unchanged since frame 6; known issue: Black screen with the built-in firmware |
+| Ms. Pac-Man (Japan, USA) | ok | ok |  |
 | Mutant Herd (Europe) | ok | ok |  |
 | Mutant Herd (Europe) (Alt) | ok | ok |  |
 | Number Crunch (Japan, USA) | ok | ok |  |
@@ -281,26 +262,26 @@ Swept 2026-12-21 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Pac-Man (World) | ok | ok |  |
 | Pac-Man (World) (Alt) | ok | ok |  |
 | Personal Finance (World) (Program) | ok | ok |  |
-| PET Loader (Europe) (Program) | fails | jam | CPU jammed at frame 5 PC=$3201; known issue: CPU jams |
+| PET Loader (Europe) (Program) | fails | jam | CPU jammed at frame 5 PC=$3201; known issue: Blank screens and CPU jams |
 | Pharaoh's Curse (World) | ok | ok |  |
 | Pharaoh's Curse (World) (Alt) | ok | ok |  |
 | Pinball (Europe) | ok | ok |  |
 | Pinball Spectacular (Japan, USA) | ok | ok |  |
 | Pipes (Japan, USA) | ok | ok | one colour for the last 306 frames (a fade) |
-| Pirate's Cove Adventure (World) (SYS 32592) | flagged | frozen | picture unchanged since frame 5; known issue: Black screen with the built-in firmware |
+| Pirate's Cove Adventure (World) (SYS 32592) | ok | ok |  |
 | Poker (Japan, USA) | ok | ok |  |
 | Poker (Japan, USA) (Alt) | ok | ok |  |
 | Polaris (Japan, USA) | ok | ok |  |
 | Pole Position (Japan, USA) | ok | ok |  |
-| Predator (Europe) | fails | jam | CPU jammed at frame 9 PC=$FFA4; known issue: CPU jams |
-| Predator (Japan, USA) | fails | jam | CPU jammed at frame 12 PC=$FFA4; known issue: CPU jams |
+| Predator (Europe) | fails | jam | CPU jammed at frame 9 PC=$FFA4; known issue: Programs that need the original ROMs |
+| Predator (Japan, USA) | fails | jam | CPU jammed at frame 12 PC=$FFA4; known issue: Programs that need the original ROMs |
 | Princess and Frog (Japan, USA) | ok | ok |  |
-| Programmer's Aid Cartridge (World) (SYS 28681) (Program) | flagged | basic-ready | SYS28681; known issue: Back at READY |
-| Protector (World) | flagged | blank-end | one colour since frame 2714 |
+| Programmer's Aid Cartridge (World) (SYS 28681) (Program) | flagged | basic-ready | SYS28681 |
+| Protector (World) | flagged | blank-end | one colour since frame 2714; known issue: Blank screens and CPU jams |
 | Q-bert (Japan, USA) | ok | ok |  |
 | Quackers (Europe) | ok | ok |  |
 | Quackers (Europe) (Alt) | ok | ok |  |
-| Quick Brown Fox (World) (SYS 32692) (Program) | fails | jam | CPU jammed at frame 3 PC=$7FBA; known issue: CPU jams |
+| Quick Brown Fox (World) (SYS 32692) (Program) | fails | jam | CPU jammed at frame 3 PC=$7FBA; known issue: Blank screens and CPU jams |
 | Raid on Fort Knox (World) | ok | ok |  |
 | Raid on Fort Knox (World) (Alt) | ok | ok |  |
 | Rat Hotel (Japan, USA) | ok | ok |  |
@@ -312,8 +293,8 @@ Swept 2026-12-21 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Road Race (Japan, USA) (Alt 2) | ok | ok |  |
 | Road Race (Japan, USA) (Alt) | ok | ok |  |
 | Robin Hood (Japan, USA) | ok | ok |  |
-| Robot Panic (World) | ok | ok |  |
-| Robot Panic (World) (Alt) | ok | ok |  |
+| Robot Panic (World) | fails | basic-error | ?SYNTAX  ERROR#,###£##; known issue: Back at READY or a BASIC error |
+| Robot Panic (World) (Alt) | fails | basic-error | ?SYNTAX  ERROR#,###£##; known issue: Back at READY or a BASIC error |
 | Sargon II Chess (Japan, USA) | flagged | frozen | picture unchanged since frame 2; known issue: Title screens waiting for a key |
 | Sargon II Chess (Japan, USA) (Alt) | flagged | frozen | picture unchanged since frame 2; known issue: Title screens waiting for a key |
 | Satellite Patrol (Japan, USA) | ok | ok |  |
@@ -321,8 +302,8 @@ Swept 2026-12-21 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Satellites and Meteorites! (Japan, USA) | ok | ok |  |
 | Scorpion (Europe) | ok | ok |  |
 | Scorpion (Europe) (Alt) | ok | ok |  |
-| Scram 20 (World) | fails | jam | CPU jammed at frame 18 PC=$0103; known issue: CPU jams |
-| Screen Master (World) (Program) | flagged | basic-ready | known issue: Back at READY |
+| Scram 20 (World) | fails | blank | never more than one colour; known issue: Blank screens and CPU jams |
+| Screen Master (World) (Program) | flagged | basic-ready | known issue: Back at READY or a BASIC error |
 | Sea Wolf (Japan, USA) | ok | ok |  |
 | Seafox (Japan, USA) | ok | ok |  |
 | Serpentine (Europe) | ok | ok |  |
@@ -333,8 +314,8 @@ Swept 2026-12-21 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Skibbereen (Japan, USA) | ok | ok |  |
 | Skyblazer (Japan, USA) | ok | ok |  |
 | Snake Byte (Japan, USA) | ok | ok |  |
-| Space Ric-O-Shay (Japan, USA) [b] | flagged | frozen | picture unchanged since frame 0; known issue: Black screen with the built-in firmware |
-| Space Snake (Netherlands) | flagged | basic-ready | known issue: Back at READY |
+| Space Ric-O-Shay (Japan, USA) [b] | flagged | frozen | picture unchanged since frame 0; known issue: Programs that need the original ROMs |
+| Space Snake (Netherlands) | flagged | basic-ready | known issue: Programs that need the original ROMs |
 | Speed Math & Bingo Math (Japan, USA) | ok | ok |  |
 | Speed Math & Bingo Math (Japan, USA) (Alt) | ok | ok |  |
 | Spider City (Japan, USA) | ok | ok |  |
@@ -351,76 +332,76 @@ Swept 2026-12-21 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Story Machine (World) | ok | ok |  |
 | Story Machine (World) (Alt) | ok | ok |  |
 | Sub Chase (Europe) | ok | ok |  |
-| Submarine Commander (World) | flagged | blank-end | one colour since frame 2 |
+| Submarine Commander (World) | flagged | blank-end | one colour since frame 2; known issue: Blank screens and CPU jams |
 | Super Amok (Japan, USA) | ok | ok |  |
 | Super Amok (Japan, USA) (Alt) | ok | ok |  |
-| Super Expander (World) (Program) | flagged | basic-ready | known issue: Back at READY |
+| Super Expander (World) (Program) | fails | basic-error | BASIC's pointers broken: no line can be stored (TXTTAB 0000h, MEMSIZ 0000h); known issue: BASIC extension cartridges need the original BASIC |
 | Super Smash (Europe) | ok | ok |  |
 | Super Smash (Japan, USA) | ok | ok |  |
 | Super Smash (Japan, USA) (Alt) | ok | ok |  |
 | Synthesound (World) (Program) | ok | ok |  |
-| Tank Atak (Europe) | ok | ok |  |
+| Tank Atak (Europe) | flagged | frozen | picture unchanged since frame 0; known issue: Programs that need the original ROMs |
 | Terraguard (Europe) | ok | ok |  |
 | Terraguard (Japan, USA) | ok | ok |  |
-| Threshold (Japan, USA) | ok | ok |  |
-| Titan (World) | flagged | basic-ready | known issue: Back at READY |
-| Tomarc the Barbarian (World) | flagged | frozen | picture unchanged since frame 0; known issue: Black screen with the built-in firmware |
+| Threshold (Japan, USA) | flagged | frozen | picture unchanged since frame 3; known issue: Other frozen pictures |
+| Titan (World) | flagged | basic-ready | known issue: Programs that need the original ROMs |
+| Tomarc the Barbarian (World) | ok | ok |  |
 | Tooth Invaders (Japan, USA) | ok | ok |  |
 | Topper (Japan, USA) | ok | ok |  |
-| Trashman (World) | flagged | frozen | picture unchanged since frame 2; known issue: Black screen with the built-in firmware |
+| Trashman (World) | flagged | frozen | picture unchanged since frame 29; known issue: Programs that need the original ROMs |
 | Turmoil (Japan, USA) | ok | ok |  |
-| Turtle Graphics (World) (Alt 2) (Program) | flagged | basic-ready | known issue: Back at READY |
-| Turtle Graphics (World) (Alt) (Program) | flagged | basic-ready | known issue: Back at READY |
-| Turtle Graphics (World) (Program) | flagged | basic-ready | known issue: Back at READY |
-| Tutankham (World) | flagged | basic-ready | known issue: Back at READY |
+| Turtle Graphics (World) (Alt 2) (Program) | flagged | frozen | picture unchanged since frame 192; known issue: Other frozen pictures |
+| Turtle Graphics (World) (Alt) (Program) | flagged | frozen | picture unchanged since frame 192; known issue: Other frozen pictures |
+| Turtle Graphics (World) (Program) | flagged | frozen | picture unchanged since frame 192; known issue: Other frozen pictures |
+| Tutankham (World) | flagged | basic-ready | known issue: Back at READY or a BASIC error |
 | Type Attack (Japan, USA) | ok | ok |  |
 | Typo (Japan, USA) | ok | ok |  |
-| VC Extra (World) (Program) | flagged | frozen | picture unchanged since frame 0; known issue: Black screen with the built-in firmware |
-| VC Song-Cartridge - Inventio-Pac (Germany) (Program) [b] | flagged | basic-ready | known issue: Back at READY |
-| VC Song-Cartridge - The Mad Boogy (Germany) (Alt) (Program) | flagged | basic-ready | known issue: Back at READY |
-| VC Song-Cartridge - The Mad Boogy (Germany) (Program) | flagged | basic-ready | known issue: Back at READY |
-| VC Song-Cartridge - The Synthe-Song (Germany) (Program) | flagged | basic-ready | known issue: Back at READY |
+| VC Extra (World) (Program) | flagged | frozen | picture unchanged since frame 0; known issue: Other frozen pictures |
+| VC Song-Cartridge - Inventio-Pac (Germany) (Program) [b] | flagged | basic-ready | 3581 BYTES FREE; known issue: Back at READY or a BASIC error |
+| VC Song-Cartridge - The Mad Boogy (Germany) (Alt) (Program) | flagged | basic-ready | 3581 BYTES FREE; known issue: Back at READY or a BASIC error |
+| VC Song-Cartridge - The Mad Boogy (Germany) (Program) | flagged | basic-ready | 3581 BYTES FREE; known issue: Back at READY or a BASIC error |
+| VC Song-Cartridge - The Synthe-Song (Germany) (Program) | flagged | basic-ready | 3581 BYTES FREE; known issue: Back at READY or a BASIC error |
 | VC-20 Diagnostic (Europe) (Program) | flagged | frozen | picture unchanged since frame 195; known issue: Title screens waiting for a key |
-| VIC 20 Micromon (World) (v1.2) (Program) | flagged | frozen | picture unchanged since frame 0; known issue: Black screen with the built-in firmware |
+| VIC 20 Micromon (World) (v1.2) (Program) | fails | blank | never more than one colour; known issue: Blank screens and CPU jams |
 | VIC Color Test (Germany) (Program) | flagged | frozen | picture unchanged since frame 1; known issue: Title screens waiting for a key |
 | VIC Debug 98 (World) (SYS 40960) (Program) | ok | ok |  |
 | VIC Forth (World) (v1.0) (Program) | ok | ok |  |
 | VIC Forth (World) (v1.1) (Program) | ok | ok |  |
-| VIC Graph (World) (Program) | flagged | frozen | picture unchanged since frame 0; known issue: Black screen with the built-in firmware |
+| VIC Graph (World) (Program) | flagged | frozen | picture unchanged since frame 1; known issue: Programs that need the original ROMs |
 | VIC Music Composer, The (Japan, USA) (Alt) (Program) | flagged | frozen | picture unchanged since frame 121; known issue: Title screens waiting for a key |
 | VIC Music Composer, The (Japan, USA) (Program) | flagged | frozen | picture unchanged since frame 121; known issue: Title screens waiting for a key |
-| VIC Rabbit (World) (Program) [b] | flagged | basic-ready | 3581 BYTES FREE; known issue: Back at READY |
+| VIC Rabbit (World) (Program) [b] | flagged | basic-ready | 3581 BYTES FREE; known issue: Back at READY or a BASIC error |
 | VIC Radar Rat Race (Europe) | ok | ok |  |
 | VIC Radar Rat Race (Japan, USA) | ok | ok |  |
 | VIC Radar Rat Race (Japan, USA) (Alt) | ok | ok |  |
-| VIC Stat (World) (Program) | flagged | basic-ready | known issue: Back at READY |
+| VIC Stat (World) (Program) | fails | basic-error | ?SYNTAX  ERROR IN 2; known issue: Back at READY or a BASIC error |
 | VIC Super Lander (Japan, USA) | ok | ok |  |
 | VIC Super Slot (Japan, USA) | flagged | frozen | picture unchanged since frame 1; known issue: Title screens waiting for a key |
 | VIC Super Slot (Japan, USA) (Alt) | flagged | frozen | picture unchanged since frame 1; known issue: Title screens waiting for a key |
-| VICMon (World) (SYS 24576) (Program) | flagged | frozen | picture unchanged since frame 3; known issue: Title screens waiting for a key |
-| VICMon (World) (SYS 45056) (Program) | flagged | frozen | picture unchanged since frame 3; known issue: Title screens waiting for a key |
-| VICMon 2 (World) (SYS 24576) (Program) | flagged | frozen | picture unchanged since frame 3; known issue: Title screens waiting for a key |
+| VICMon (World) (SYS 24576) (Program) | ok | ok |  |
+| VICMon (World) (SYS 45056) (Program) | ok | ok |  |
+| VICMon 2 (World) (SYS 24576) (Program) | ok | ok |  |
 | Victerm 40 (World) (Program) | flagged | frozen | picture unchanged since frame 8; known issue: Title screens waiting for a key |
-| VicTool (World) (SYS 45056) (Program) | flagged | basic-ready | SYS45056; known issue: Back at READY |
+| VicTool (World) (SYS 45056) (Program) | unsupported | unsupported | hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC); known issue: BASIC extension cartridges need the original BASIC |
 | Video Vermin (World) | ok | ok |  |
 | Videomania (Europe) | ok | ok |  |
 | Videomania (Japan, USA) | ok | ok |  |
 | Visible Solar System, The (World) | ok | ok |  |
 | Visible Solar System, The (World) (Alt 2) | ok | ok |  |
 | Visible Solar System, The (World) (Alt) | ok | ok |  |
-| Voodoo Castle Adventure (World) (SYS 32592) | flagged | frozen | picture unchanged since frame 5; known issue: Black screen with the built-in firmware |
-| W&T Parallel-Interface (World) (Program) | flagged | basic-ready | 3581 BYTES FREE; known issue: Back at READY |
+| Voodoo Castle Adventure (World) (SYS 32592) | ok | ok |  |
+| W&T Parallel-Interface (World) (Program) | flagged | basic-ready | 3581 BYTES FREE; known issue: Back at READY or a BASIC error |
 | Wacky Waiters (Europe) (SYS 48896) | ok | ok |  |
-| Wordcraft 20 (World) (Alt 2) (Program) | flagged | frozen | picture unchanged since frame 4 |
-| Wordcraft 20 (World) (Alt) (Program) | flagged | frozen | picture unchanged since frame 4 |
-| Wordcraft 20 (World) (Program) | flagged | frozen | picture unchanged since frame 4 |
+| Wordcraft 20 (World) (Alt 2) (Program) | flagged | frozen | picture unchanged since frame 4; known issue: Other frozen pictures |
+| Wordcraft 20 (World) (Alt) (Program) | flagged | frozen | picture unchanged since frame 4; known issue: Other frozen pictures |
+| Wordcraft 20 (World) (Program) | flagged | frozen | picture unchanged since frame 4; known issue: Other frozen pictures |
 | World at War, A (World) | ok | ok |  |
 | Write Now! (World) (SYS 41000) (Program) | ok | ok |  |
-| [BIOS] Commodore 1540 (World) | fails | loadfail | InvalidDataException: Not a program, tape, disk or cartridge this machine can use; known issue: Firmware zips in the set |
-| [BIOS] Commodore VIC-1001 (Japan) | fails | loadfail | InvalidDataException: Not a program, tape, disk or cartridge this machine can use; known issue: Firmware zips in the set |
-| [BIOS] Commodore VIC-20 (Europe) | fails | loadfail | InvalidDataException: Not a program, tape, disk or cartridge this machine can use; known issue: Firmware zips in the set |
-| [BIOS] Commodore VIC-20 (Sweden) | fails | loadfail | InvalidDataException: Not a program, tape, disk or cartridge this machine can use; known issue: Firmware zips in the set |
-| [BIOS] Commodore VIC-20 (USA) | fails | loadfail | InvalidDataException: Not a program, tape, disk or cartridge this machine can use; known issue: Firmware zips in the set |
+| [BIOS] Commodore 1540 (World) | firmware | firmware | firmware dump (KERNAL, BASIC or drive ROM), not a program; known issue: Firmware zips in the set |
+| [BIOS] Commodore VIC-1001 (Japan) | firmware | firmware | firmware dump (KERNAL, BASIC or drive ROM), not a program; known issue: Firmware zips in the set |
+| [BIOS] Commodore VIC-20 (Europe) | firmware | firmware | firmware dump (KERNAL, BASIC or drive ROM), not a program; known issue: Firmware zips in the set |
+| [BIOS] Commodore VIC-20 (Sweden) | firmware | firmware | firmware dump (KERNAL, BASIC or drive ROM), not a program; known issue: Firmware zips in the set |
+| [BIOS] Commodore VIC-20 (USA) | firmware | firmware | firmware dump (KERNAL, BASIC or drive ROM), not a program; known issue: Firmware zips in the set |
 
 ## Compared with reference libretro cores
 
