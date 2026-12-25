@@ -186,6 +186,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "gbsensortest" => GbSensorTest.Run(args),
     "gbsensorshot" => GbSensorTest.Shot(args),
     "snestest" => SnesTest.Run(args),
+    "gsutest" => SuperFxTest.Run(args),
     "addontest" => SnesAddOnTest.Run(args),
     "gbatest" => GbaTest.Run(args),
     "z80test" => Z80Test.Run(args),
