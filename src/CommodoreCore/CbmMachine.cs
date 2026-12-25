@@ -520,8 +520,8 @@ public abstract partial class CbmMachine : ICartridgeCore, IBiosCore, IMediaCore
         if (BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(8)) != _contentCrc) throw new InvalidDataException("Save state is for another game");
         if (BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(12)) != StateSnapshot.LayoutSignature(this, Excluded))
             throw new InvalidDataException(HasTrueDrive
-                ? "Save state does not match this machine: the 1541 drive is on here (Firmware menu, Set 1541 drive ROM), or the state is from another build"
-                : "Save state does not match this machine: the 1541 drive is off here (Firmware menu, Set 1541 drive ROM), or the state is from another build");
+                ? "Save state does not match this machine: the 1541 drive is on here (the original firmware with a 1541 ROM runs it), and the state was made without one. Set the Firmware setting to the one the state was made with, or the state is from another build"
+                : "Save state does not match this machine: the 1541 drive is off here (the built-in firmware is in use, or no 1541 ROM is set), and the state was made with one. Set the Firmware setting to the one the state was made with, and import the 1541 drive ROM if none is set (desktop: Firmware, Set 1541 drive ROM; Android: Import 1541 drive ROM), or the state is from another build");
         if (BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(16)) != (int)System) throw new InvalidDataException("Save state is for another machine");
         // the firmware it was made with is checked here and switched to after the load has gone through: a refused state leaves it alone
         uint bios = BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(20));

@@ -92,6 +92,7 @@ public sealed partial class Pce : IHuC6280Bus
         _bramUsed = false;
         TurboGrafx = TurboGrafxOverride ?? (cart.WasBitReversed || IsExportName(regionName));
         _memory = null;
+        ApplyEnhancements(); // Pce.Enhance.cs
         PowerOn();
     }
 
@@ -266,6 +267,7 @@ public sealed partial class Pce : IHuC6280Bus
         RunCpu(renderAt);
         RenderLine(line);
         RunCpu(irqAt);
+        RunExtraTime(); // overclock, before the vertical blank interrupt (Pce.Enhance.cs)
         Vdc1.LineEvents();
         if (SuperGrafx) Vdc2.LineEvents();
         UpdateIrq();

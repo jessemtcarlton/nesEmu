@@ -34,7 +34,7 @@ static class AccuracyCoinTest
 
     public static int Run(string[] a)
     {
-        string rom = a[1];
+        string rom = a.Length > 1 ? a[1] : Path.Combine("testroms", "accuracycoin", "AccuracyCoin.nes"); // the documented command: from the repo root
         string? shot = null; int maxFrames = 60 * 120; bool quiet = false;
         for (int i = 2; i < a.Length; i++)
         {

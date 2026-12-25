@@ -86,3 +86,9 @@ and restores states, and unit-tests the PSG, the mappers (including detection), 
 commands (results and timing) and sprites, and the tape loader. `NesTest coretest` runs the core contract checks (determinism,
 rewind, run-ahead, rollback netplay, movies, RAM search, achievements map) on both machines. `NesTest msxshot <file> <png>` runs
 a game and saves its picture. The desktop selftest runs the test cartridge through the main window.
+
+## Enhancements
+
+Optional, off by default ([manual](../manual/enhancements.md)): "Remove sprite limit" draws the sprites past the 4 a line
+(sprite mode 2: 8) while the fifth-sprite and collision flags follow the chip (`V9938.Sprites.cs`, `TmsVdp`); "Overclock CPU"
+gives the Z80 extra time after the last display line (`Msx.Enhance.cs`).

@@ -41,6 +41,8 @@ public sealed partial class MainForm : Form
     AudioViewerForm? _audio;
     /// <summary>Player view shown instead of the game picture while an NSF is loaded (see <see cref="UpdateNsfView"/>).</summary>
     readonly NsfPlayerView _nsfView;
+    /// <summary>Player view shown while the music player runs (every other rip format and playlists).</summary>
+    readonly MusicPlayerView _musicView;
     DebuggerForm? _debugger;
     CdlForm? _cdl;
     RamSearchForm? _ramSearch;
@@ -69,6 +71,8 @@ public sealed partial class MainForm : Form
         host.NsfRepeatMode = (NesCore.Nsf.NsfRepeat)Math.Clamp(settings.NsfRepeat, 0, 2);
         _nsfView = new NsfPlayerView(host, TogglePause, () => ShowAudio(), t => _statusLabel.Text = t) { Dock = DockStyle.Fill, Visible = false };
         Controls.Add(_nsfView);
+        _musicView = new MusicPlayerView(host, TogglePause, t => _statusLabel.Text = t) { Dock = DockStyle.Fill, Visible = false };
+        Controls.Add(_musicView);
         BuildMenu();
         InitTas();
         InitAchievements();
@@ -91,7 +95,12 @@ public sealed partial class MainForm : Form
 
         host.FrameReady += OnFrameReady;
         InitMovieNetplayUi();
-        host.Error += msg => BeginInvokeSafe(() => { UpdatePauseText(); MessageBox.Show(this, msg, "BeamRacer", MessageBoxButtons.OK, MessageBoxIcon.Error); });
+        host.Error += msg => BeginInvokeSafe(() =>
+        {
+            UpdatePauseText();
+            if (Program.SelfTestMode) { Program.ReportSelfTestFailure("host error: " + msg); return; } // a selftest run never waits on a dialog
+            MessageBox.Show(this, msg, "BeamRacer", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        });
 
         DragEnter += (_, e) => { if (e.Data?.GetDataPresent(DataFormats.FileDrop) == true) e.Effect = DragDropEffects.Copy; };
         DragDrop += (_, e) =>
@@ -238,6 +247,7 @@ public sealed partial class MainForm : Form
         emu.DropDownItems.Add(BuildSoundMenu());
         var vsDip = PaletteUi.BuildVsItem(this, () => Host.Nes.Vs);
         emu.DropDownItems.Add(NesOnly(BuildConsoleMenu()));
+        LoadEnhancementSettings(); // the other consoles' enhancements, before their menus (MainForm.Enhancements.cs)
         // each system's settings: only the running system's while a game is loaded, all of them without one (MainForm.SystemMenus.cs)
         emu.DropDownItems.Add(NesOnly(vsDip));
         emu.DropDownItems.Add(ForSystems(BuildGameBoyMenu(), NesCore.Systems.SystemScope.GameBoy)); // MainForm.GameBoy.cs
@@ -298,14 +308,15 @@ public sealed partial class MainForm : Form
         tools.DropDownItems.Add(NesOnly(_tasItem));
 
         var dbg = new ToolStripMenuItem("&Debug");
-        dbg.DropDownItems.Add(new ToolStripMenuItem("&Debugger…", null, (_, _) => { if (!HardcoreBlocked("The debugger")) ShowDebugger(); }) { ShortcutKeys = Keys.Control | Keys.D });
-        dbg.DropDownItems.Add(new ToolStripMenuItem("&Code/Data Logger…", null, (_, _) => { if (!HardcoreBlocked("The code/data logger")) ShowCdl(); }));
-        dbg.DropDownItems.Add(new ToolStripSeparator());
-        dbg.DropDownItems.Add(new ToolStripMenuItem("&Memory Viewer", null, (_, _) => { if (!HardcoreBlocked("The memory viewer")) ShowMemory(); }));
-        dbg.DropDownItems.Add(new ToolStripMenuItem("&Pattern Tables && Sprites", null, (_, _) => ShowPatterns()));
-        dbg.DropDownItems.Add(new ToolStripMenuItem("&Nametable (Background) Viewer", null, (_, _) => ShowNametables()));
-        dbg.DropDownItems.Add(new ToolStripMenuItem("CPU / PPU &Status", null, (_, _) => ShowStatus()));
-        dbg.DropDownItems.Add(new ToolStripMenuItem("&Audio Viewer", null, (_, _) => ShowAudio()));
+        dbg.DropDownItems.Add(NesOnly(new ToolStripMenuItem("&Debugger…", null, (_, _) => { if (!HardcoreBlocked("The debugger")) ShowDebugger(); }) { ShortcutKeys = Keys.Control | Keys.D }));
+        dbg.DropDownItems.Add(NesOnly(new ToolStripMenuItem("&Code/Data Logger…", null, (_, _) => { if (!HardcoreBlocked("The code/data logger")) ShowCdl(); })));
+        dbg.DropDownItems.Add(NesOnly(new ToolStripSeparator())); // NES-only items above: no leading separator elsewhere
+        // the viewers that work on any system: each shows when the running core implements the interfaces it reads (NesCore.Inspect)
+        dbg.DropDownItems.Add(ForSystemsWhere(new ToolStripMenuItem("&Memory Viewer", null, (_, _) => { if (!HardcoreBlocked("The memory viewer")) ShowMemory(); }), r => r == null || Host.Core != null));
+        dbg.DropDownItems.Add(ForSystemsWhere(new ToolStripMenuItem("&Pattern Tables && Sprites", null, (_, _) => ShowPatterns()), r => r == null || Host.Core is NesCore.Inspect.ISpriteInspector and NesCore.Inspect.ITileInspector and NesCore.Inspect.IPaletteInspector));
+        dbg.DropDownItems.Add(ForSystemsWhere(new ToolStripMenuItem("&Nametable (Background) Viewer", null, (_, _) => ShowNametables()), r => r == null || Host.Core is NesCore.Inspect.ILayerInspector));
+        dbg.DropDownItems.Add(NesOnly(new ToolStripMenuItem("CPU / PPU &Status", null, (_, _) => ShowStatus())));
+        dbg.DropDownItems.Add(ForSystemsWhere(new ToolStripMenuItem("&Audio Viewer", null, (_, _) => ShowAudio()), r => r == null || Host.Core is NesCore.Inspect.ISoundInspector));
 
         var input = new ToolStripMenuItem("&Input");
         input.DropDownItems.Add(new ToolStripMenuItem("&Controllers, buttons && hotkeys…", null, (_, _) => ShowControllers()));
@@ -373,7 +384,7 @@ public sealed partial class MainForm : Form
         help.DropDownItems.Add(new ToolStripSeparator());
         help.DropDownItems.Add(new ToolStripMenuItem("&About BeamRacer…", null, (_, _) => { using var f = new AboutForm(); f.ShowDialog(this); }));
         BuildKeyboardMenu(input); // MainForm.Keyboard.cs
-        _menu.Items.AddRange(new ToolStripItem[] { file, emu, NesOnly(disk), _mediaMenu, view, input, tools, BuildNetplayMenu(), NesOnly(dbg), help });
+        _menu.Items.AddRange(new ToolStripItem[] { file, emu, NesOnly(disk), _mediaMenu, view, input, tools, BuildNetplayMenu(), dbg, help });
         RefreshInputTexts();
     }
 
@@ -553,7 +564,7 @@ public sealed partial class MainForm : Form
     // ------------------------------------------------------------------ ROMs
     void OpenDialog()
     {
-        using var dlg = new OpenFileDialog { Filter = WithPluginExtensions("Games (*.nes;*.unf;*.unif;*.fds;*.qd;*.nsf;*.nsfe;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.st;*.bs;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.md;*.gen;*.smd;*.bin;*.32x;*.cue;*.iso;*.chd;*.vb;*.vboy;*.min;*.pce;*.sgx;*.crt;*.prg;*.p00;*.t64;*.tap;*.d64;*.g64;*.nib;*.d71;*.d81;*.a0;*.b0;*.20;*.40;*.60;*.70;*.ccd;*.d88;*.d77;*.hdm;*.xdf;*.atr;*.atx;*.xex;*.cas;*.car;*.zip)|*.nes;*.unf;*.unif;*.fds;*.qd;*.nsf;*.nsfe;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.st;*.bs;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.md;*.gen;*.smd;*.bin;*.32x;*.cue;*.iso;*.chd;*.vb;*.vboy;*.min;*.pce;*.sgx;*.crt;*.prg;*.p00;*.t64;*.tap;*.d64;*.g64;*.nib;*.d71;*.d81;*.a0;*.b0;*.20;*.40;*.60;*.70;*.ccd;*.d88;*.d77;*.hdm;*.xdf;*.atr;*.atx;*.xex;*.cas;*.car;*.zip|NES / Famicom Disk System (*.nes;*.unf;*.unif;*.fds;*.qd)|*.nes;*.unf;*.unif;*.fds;*.qd|Game Boy / Game Boy Color (*.gb;*.gbc)|*.gb;*.gbc|Super NES, Sufami Turbo, Satellaview (*.sfc;*.smc;*.swc;*.fig;*.st;*.bs)|*.sfc;*.smc;*.swc;*.fig;*.st;*.bs|Game Boy Advance (*.gba;*.agb)|*.gba;*.agb|Master System / Game Gear / SG-1000 (*.sms;*.mk3;*.gg;*.sg;*.sc)|*.sms;*.mk3;*.gg;*.sg;*.sc|Mega Drive / Genesis (*.md;*.gen;*.smd;*.bin)|*.md;*.gen;*.smd;*.bin|32X (*.32x)|*.32x|Virtual Boy (*.vb;*.vboy)|*.vb;*.vboy|Pokémon Mini (*.min)|*.min|Game & Watch program (*.bin)|*.bin|PC Engine / TurboGrafx-16 / SuperGrafx (*.pce;*.sgx)|*.pce;*.sgx|Commodore VIC-20 / 64 (*.crt;*.prg;*.p00;*.t64;*.tap;*.d64;*.g64;*.nib;*.d71;*.d81;*.a0;*.b0;*.20;*.40;*.60;*.70)|*.crt;*.prg;*.p00;*.t64;*.tap;*.d64;*.g64;*.nib;*.d71;*.d81;*.a0;*.b0;*.20;*.40;*.60;*.70|Sega CD / Mega-CD (*.cue;*.iso;*.chd)|*.cue;*.iso;*.chd|FM Towns CD and floppy images (*.cue;*.ccd;*.iso;*.chd;*.d88;*.d77;*.hdm;*.xdf)|*.cue;*.ccd;*.iso;*.chd;*.d88;*.d77;*.hdm;*.xdf|Atari 400 / 800 / XL / XE (*.atr;*.atx;*.xex;*.cas;*.car;*.rom;*.bin)|*.atr;*.atx;*.xex;*.cas;*.car;*.rom;*.bin|NSF music (*.nsf;*.nsfe)|*.nsf;*.nsfe|All files (*.*)|*.*"), Title = "Open ROM" };
+        using var dlg = new OpenFileDialog { Filter = WithPluginExtensions("Games (*.nes;*.unf;*.unif;*.fds;*.qd;*.nsf;*.nsfe;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.st;*.bs;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.md;*.gen;*.smd;*.bin;*.32x;*.cue;*.iso;*.chd;*.vb;*.vboy;*.min;*.pce;*.sgx;*.crt;*.prg;*.p00;*.t64;*.tap;*.d64;*.g64;*.nib;*.d71;*.d81;*.a0;*.b0;*.20;*.40;*.60;*.70;*.ccd;*.d88;*.d77;*.hdm;*.xdf;*.atr;*.atx;*.xex;*.cas;*.car;*.gbs;*.vgm;*.vgz;*.spc;*.sid;*.hes;*.kss;*.sap;*.gsf;*.minigsf;*.zip)|*.nes;*.unf;*.unif;*.fds;*.qd;*.nsf;*.nsfe;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.st;*.bs;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.md;*.gen;*.smd;*.bin;*.32x;*.cue;*.iso;*.chd;*.vb;*.vboy;*.min;*.pce;*.sgx;*.crt;*.prg;*.p00;*.t64;*.tap;*.d64;*.g64;*.nib;*.d71;*.d81;*.a0;*.b0;*.20;*.40;*.60;*.70;*.ccd;*.d88;*.d77;*.hdm;*.xdf;*.atr;*.atx;*.xex;*.cas;*.car;*.gbs;*.vgm;*.vgz;*.spc;*.sid;*.hes;*.kss;*.sap;*.gsf;*.minigsf;*.zip|NES / Famicom Disk System (*.nes;*.unf;*.unif;*.fds;*.qd)|*.nes;*.unf;*.unif;*.fds;*.qd|Game Boy / Game Boy Color (*.gb;*.gbc)|*.gb;*.gbc|Super NES, Sufami Turbo, Satellaview (*.sfc;*.smc;*.swc;*.fig;*.st;*.bs)|*.sfc;*.smc;*.swc;*.fig;*.st;*.bs|Game Boy Advance (*.gba;*.agb)|*.gba;*.agb|Master System / Game Gear / SG-1000 (*.sms;*.mk3;*.gg;*.sg;*.sc)|*.sms;*.mk3;*.gg;*.sg;*.sc|Mega Drive / Genesis (*.md;*.gen;*.smd;*.bin)|*.md;*.gen;*.smd;*.bin|32X (*.32x)|*.32x|Virtual Boy (*.vb;*.vboy)|*.vb;*.vboy|Pokémon Mini (*.min)|*.min|Game & Watch program (*.bin)|*.bin|PC Engine / TurboGrafx-16 / SuperGrafx (*.pce;*.sgx)|*.pce;*.sgx|Commodore VIC-20 / 64 (*.crt;*.prg;*.p00;*.t64;*.tap;*.d64;*.g64;*.nib;*.d71;*.d81;*.a0;*.b0;*.20;*.40;*.60;*.70)|*.crt;*.prg;*.p00;*.t64;*.tap;*.d64;*.g64;*.nib;*.d71;*.d81;*.a0;*.b0;*.20;*.40;*.60;*.70|Sega CD / Mega-CD (*.cue;*.iso;*.chd)|*.cue;*.iso;*.chd|FM Towns CD and floppy images (*.cue;*.ccd;*.iso;*.chd;*.d88;*.d77;*.hdm;*.xdf)|*.cue;*.ccd;*.iso;*.chd;*.d88;*.d77;*.hdm;*.xdf|Atari 400 / 800 / XL / XE (*.atr;*.atx;*.xex;*.cas;*.car;*.rom;*.bin)|*.atr;*.atx;*.xex;*.cas;*.car;*.rom;*.bin|Music (NSF, GBS, VGM, SPC, SID, HES, KSS, SAP, GSF) and playlists (*.nsf;*.nsfe;*.gbs;*.vgm;*.vgz;*.spc;*.sid;*.hes;*.kss;*.sap;*.gsf;*.minigsf;*.m3u)|*.nsf;*.nsfe;*.gbs;*.vgm;*.vgz;*.spc;*.sid;*.hes;*.kss;*.sap;*.gsf;*.minigsf;*.m3u|All files (*.*)|*.*"), Title = "Open ROM" };
         // the Game & Watch filter (the 11th) says what a .bin is: its dumps carry no header (other .bin files go by their content)
         // the Atari computers' filter (the 16th) likewise says a raw cartridge dump (.rom, .bin) is theirs
         const int GameAndWatchFilter = 11, Atari8Filter = 16;
@@ -650,30 +661,36 @@ public sealed partial class MainForm : Form
         return true;
     }
 
-    /// <summary>Switches between the game picture and the NSF player view after a load.</summary>
+    /// <summary>Switches between the game picture, the NSF player view and the music player view after a load.</summary>
     void UpdateNsfView()
     {
         var p = Host.Nsf;
-        bool nsf = p != null;
-        if (nsf)
-        {
-            _nsfView.Bind(p!);
-            _nsfView.Visible = true;
-            _nsfView.BringToFront();
-            _display.Visible = false;
-            // the player needs more room than a 1x/2x game window
-            var min = this.Px(new Size(720, 520));
-            if (WindowState == FormWindowState.Normal && !_fullscreen && (ClientSize.Width < min.Width || ClientSize.Height < min.Height))
-                ClientSize = new Size(Math.Max(ClientSize.Width, min.Width), Math.Max(ClientSize.Height, min.Height));
-        }
-        else if (_nsfView.Visible)
+        bool nsf = p != null, music = Host.MusicActive;
+        if (nsf) { _nsfView.Bind(p!); _musicView.Visible = false; ShowPlayer(_nsfView); }
+        else if (music) { _musicView.Bind(); _nsfView.Visible = false; ShowPlayer(_musicView); }
+        else if (_nsfView.Visible || _musicView.Visible)
         {
             _nsfView.Visible = false;
+            _musicView.Visible = false;
             _display.Visible = true;
             _display.BringToFront();
             if (WindowState == FormWindowState.Normal && !_fullscreen) ApplyScale(_settings.Scale);
         }
     }
+
+    void ShowPlayer(Control view)
+    {
+        view.Visible = true;
+        view.BringToFront();
+        _display.Visible = false;
+        // the player needs more room than a 1x/2x game window
+        var min = this.Px(new Size(720, 520));
+        if (WindowState == FormWindowState.Normal && !_fullscreen && (ClientSize.Width < min.Width || ClientSize.Height < min.Height))
+            ClientSize = new Size(Math.Max(ClientSize.Width, min.Width), Math.Max(ClientSize.Height, min.Height));
+    }
+
+    /// <summary>The music player view (selftest).</summary>
+    internal MusicPlayerView MusicView => _musicView;
 
     /// <summary>The NSF player view (selftest).</summary>
     internal NsfPlayerView NsfView => _nsfView;

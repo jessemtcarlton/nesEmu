@@ -90,6 +90,7 @@
     "msx2"
   ],
   "improvements": [
+    { "title": "KSS music rips in the music player", "detail": "KSS rips (.kss) play on the Z80 with the AY-3-8910, SCC and FM-PAC (MSX-AUDIO not played); also AY-3-8910 and SCC logs in VGM files (src/MusicCore/KssEngine.cs; manual: music-player.md)." },
     {
       "title": "Runs without MSX ROMs",
       "detail": "The built-in BIOS starts cartridges, machine-code tapes and disk programs; the MSX2's SUB-ROM is built in too."
@@ -105,7 +106,9 @@
     {
       "title": "Movies, netplay, rewind and run-ahead with the keyboard",
       "detail": "Keys travel in the 32-byte input frame."
-    }
+    },
+    { "title": "Remove sprite limit (optional)", "detail": "Draws every sprite past the 4 a line (MSX2 sprite mode 2: 8); the fifth-sprite and collision flags stay the chip's (V9938.Sprites.cs). Off by default." },
+    { "title": "CPU overclock (optional)", "detail": "Extra Z80 time after the last display line (Msx.Enhance.cs). Off by default." }
   ],
   "knownIssues": [
     {

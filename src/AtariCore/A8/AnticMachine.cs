@@ -80,9 +80,10 @@ public abstract class AnticMachine : IMos6502Bus
 
     // ---------------------------------------------------------------- time
 
-    /// <summary>One machine cycle passes.</summary>
+    /// <summary>One machine cycle passes (none while the overclock holds time, <see cref="RunHeldTime"/>).</summary>
     protected void Tick()
     {
+        if (_holding) { _heldCycles++; return; }
         Pokey.Tick();
         Cycle++;
         if (Cycle == 8 && DliPending)
@@ -105,6 +106,7 @@ public abstract class AnticMachine : IMos6502Bus
         Cycle = 0;
         Line++;
         if (Line >= Lines) { Line = 0; FrameDone = true; }
+        else if (Line == Antic.VblankLine) _holdDue = true;
         DliPending = Antic.BeginLine(Line, []);
         int row = Line - Antic.FirstLine;
         Gtia.BeginLine(Line, Speculating || row < 0 || row >= PictureHeight ? -1 : row);
@@ -114,6 +116,7 @@ public abstract class AnticMachine : IMos6502Bus
     /// <summary>Waits out ANTIC's DMA and a pending WSYNC before a CPU bus cycle.</summary>
     void Stall()
     {
+        if (_holding) return;
         if (WsyncPending)
         {
             WsyncPending = false;
@@ -177,12 +180,69 @@ public abstract class AnticMachine : IMos6502Bus
             Probe?.Invoke(Cpu.PC);
             if (Cpu.Jammed) { Tick(); continue; }
             Cpu.Step();
+            if (_holdDue) RunHeldTime();
             if (Cpu.Cycles > limit) { while (!FrameDone) Tick(); }
         }
+        // a hold that the frame's end overtook (the guard above ticks the rest of the frame) must not carry into the next frame:
+        // _holdDue is not saved in a state, so a run that loads the state would lose it
+        _holdDue = false;
         FrameCount++;
     }
 
     protected virtual void BeforeFrame() { }
+
+    // ---------------------------------------------------------------- overclock (an enhancement, off by default)
+
+    [NonState] bool _holdDue, _holding;
+    [NonState] long _heldCycles;
+    /// <summary>Extra CPU cycles given since power on (statistics; the tests read it).</summary>
+    [NonState] public long OverclockCycles;
+
+    /// <summary>The extra CPU time to give this frame, in percent of a frame's cycles (0: none, the real computer).</summary>
+    protected virtual int ExtraTimePercent => 0;
+
+    /// <summary>
+    /// The overclock: when the last picture line is done (the start of line <see cref="Antic.VblankLine"/>, before the VBI) the
+    /// CPU runs on for a share of a frame while time stands still for everything else: no bus cycle ticks ANTIC, GTIA or POKEY,
+    /// and no DMA or WSYNC stalls it, so VCOUNT, the timers and the interrupts see the same moment throughout. A game whose
+    /// main loop overran the frame finishes its work before the VBI comes, and slows down less. The hold ends early at a WSYNC
+    /// write (the program waits for the beam), a pending NMI, or a jammed CPU.
+    /// </summary>
+    void RunHeldTime()
+    {
+        _holdDue = false;
+        int percent = ExtraTimePercent;
+        if (percent <= 0 || Cpu.NmiPending || WsyncPending) return;
+        long budget = (long)Antic.Cycles * Lines * percent / 100;
+        long cpuCycles = Cpu.Cycles;
+        _holding = true;
+        _heldCycles = 0;
+        try
+        {
+            while (_heldCycles < budget && !WsyncPending && !Cpu.NmiPending && !Cpu.Jammed)
+            {
+                long before = _heldCycles;
+                if (Trap())
+                {
+                    // a firmware routine that spent no time (one waiting for a key does that until time moves) still uses
+                    // some of the budget, so the hold always ends
+                    if (_heldCycles == before) _heldCycles += 6;
+                }
+                else
+                {
+                    Probe?.Invoke(Cpu.PC);
+                    Cpu.Step();
+                }
+                Cpu.IrqLine = Pokey.Irq || ExtraIrq; // an acknowledged IRQ drops at once (Tick does this when time runs)
+            }
+        }
+        finally
+        {
+            _holding = false;
+            OverclockCycles += _heldCycles;
+            Cpu.Cycles = cpuCycles; // the frame's cycle guard counts real time only
+        }
+    }
 
     void TakeAudio()
     {

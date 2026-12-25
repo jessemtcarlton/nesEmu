@@ -61,7 +61,7 @@ static partial class Program
 
         if ((npHost != null || npJoin != null) && rom != null) return NetplaySmoke(form, host, rom, npHost, npJoin, npFrames, outDir ?? ".");
         if (pacingSecs > 0 && rom != null) return PacingTest(form, host, rom, pacingSecs);
-        if (selfTest != null) return SelfTest(form, host, selfTest, outDir ?? ".", lua, hdPack, gbRom);
+        if (selfTest != null) { int rc = SelfTest(form, host, selfTest, outDir ?? ".", lua, hdPack, gbRom); return rc == 0 && SelfTestFatal > 0 ? 34 : rc; }
 
         if (Settings.LoadError is string settingsError)
             form.Shown += (_, _) => MessageBox.Show(form, settingsError, "BeamRacer settings", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -149,13 +149,29 @@ static partial class Program
         return fail == 0 ? 0 : 1;
     }
 
-    /// <summary>Set during --selftest: errors are recorded and printed instead of shown in a message box.</summary>
+    /// <summary>Set for the whole of --selftest: no dialog ever opens in a run (it would wait for a user the run does not have).</summary>
+    internal static bool SelfTestMode;
+    /// <summary>Failures a selftest run hit outside its checks (an error on the UI or emulation thread). The run ends non-zero.</summary>
+    internal static int SelfTestFatal;
+    /// <summary>Set during a pass that records its unexpected errors (see the passes' finally blocks).</summary>
     static List<Exception>? _selftestErrors;
 
     static void ShowFatal(Exception ex)
     {
-        if (_selftestErrors != null) { _selftestErrors.Add(ex); Console.Error.WriteLine("selftest: unexpected error: " + ex); return; }
+        if (SelfTestMode)
+        {
+            _selftestErrors?.Add(ex);
+            ReportSelfTestFailure("unexpected error: " + ex.GetType().Name + ": " + ex.Message + "\n" + ex.StackTrace);
+            return;
+        }
         MessageBox.Show("Unexpected error:\n\n" + ex.Message, "BeamRacer", MessageBoxButtons.OK, MessageBoxIcon.Error);
+    }
+
+    /// <summary>A selftest failure reported from any thread: printed, counted, and the run exits non-zero.</summary>
+    internal static void ReportSelfTestFailure(string what)
+    {
+        Console.Error.WriteLine("selftest: FAIL " + what);
+        System.Threading.Interlocked.Increment(ref SelfTestFatal);
     }
 
     static void Pump(int ms)
@@ -813,28 +829,8 @@ static partial class Program
         void Check(bool ok, string what) { if (!ok) { fail++; Console.Error.WriteLine("selftest: NSF player: FAIL " + what); } }
         try
         {
-            // init: pulse 1 + VRC6 pulse/saw with a song-dependent pitch; play: no-op
-            byte[] init =
-            {
-                0x0A, 0x0A, 0x0A, 0x69, 0x40, 0x85, 0x00,       // ASL x3; ADC #$40; STA $00
-                0xA9, 0xBF, 0x8D, 0x00, 0x40, 0xA5, 0x00, 0x8D, 0x02, 0x40, 0xA9, 0x08, 0x8D, 0x03, 0x40, // pulse 1
-                0xA9, 0x2F, 0x8D, 0x00, 0x90, 0xA5, 0x00, 0x8D, 0x01, 0x90, 0xA9, 0x81, 0x8D, 0x02, 0x90, // VRC6 pulse 1
-                0xA9, 0x18, 0x8D, 0x00, 0xB0, 0xA9, 0x80, 0x8D, 0x01, 0xB0, 0xA9, 0x82, 0x8D, 0x02, 0xB0, // VRC6 saw
-                0x60,
-            };
-            var data = new byte[0x200];
-            init.CopyTo(data, 0);
-            data[0x100] = 0x60;
-            var ms = new MemoryStream();
-            ms.Write("NSFE"u8);
-            ms.Write(NesCore.Nsf.NsfFile.Chunk("INFO", new byte[] { 0x00, 0x80, 0x00, 0x80, 0x00, 0x81, 0x00, (byte)NesCore.Nsf.NsfChips.Vrc6, 3, 0 }));
-            ms.Write(NesCore.Nsf.NsfFile.Chunk("DATA", data));
-            ms.Write(NesCore.Nsf.NsfFile.Chunk("auth", "Selftest Tune\0NesEmu\02026 public domain\0selftest\0"u8));
-            ms.Write(NesCore.Nsf.NsfFile.Chunk("tlbl", "Low\0Middle\0High\0"u8));
-            ms.Write(NesCore.Nsf.NsfFile.Chunk("time", BitConverter.GetBytes(3000).Concat(BitConverter.GetBytes(-1)).ToArray()));
-            ms.Write(NesCore.Nsf.NsfFile.Chunk("NEND", ReadOnlySpan<byte>.Empty));
             string path = Path.Combine(outDir, "selftest.nsfe");
-            File.WriteAllBytes(path, ms.ToArray());
+            File.WriteAllBytes(path, SelftestNsfe());
 
             host.SpeedPercent = 100;
             Check(form.OpenRom(path), "open the NSFe");
@@ -950,7 +946,8 @@ static partial class Program
     static int SelfTest(MainForm form, EmulatorHost host, string rom, string outDir, string? lua = null, string? hdPack = null, string? gbRom = null)
     {
         Directory.CreateDirectory(outDir);
-        new Thread(() => { Thread.Sleep(240000); Console.Error.WriteLine("selftest: hard timeout"); Environment.Exit(3); }) { IsBackground = true }.Start();
+        SelfTestMode = true;
+        new Thread(() => { Thread.Sleep(240000); Console.Error.WriteLine("selftest: FAIL hard timeout"); Environment.Exit(3); }) { IsBackground = true }.Start();
         // no auto states in the user's save folder and no "Resume?" question, except in the Close game pass (Program.CloseGame.cs)
         form.AppSettings.AutoStateOnClose = host.AutoStateOnClose = false;
         form.ResumeAnswer = () => false;
@@ -1071,12 +1068,14 @@ static partial class Program
         if (FamilyBasicSelfTest(form, host, rom, outDir) is int fbFail and > 0) return fbFail; // Program.FamilyBasic.cs
         if (CommodoreSelfTest(form, host, outDir) is int cbmFail and > 0) return cbmFail; // Program.Commodore.cs
         if (NsfPlayerTest(form, host, rom, outDir, Shot) is int nsfFail and > 0) return nsfFail;
+        if (MusicPlayerTest(form, host, rom, outDir, Shot) is int musicFail and > 0) return musicFail; // Program.Music.cs
         if (LuaEditorTest(form, host, outDir) is int luaFail and > 0) return luaFail;
         if (ThemeListTest(outDir) is int themeFail and > 0) return themeFail; // Program.Theme.cs
         if (AchievementsWindowTest(outDir) is int raFail and > 0) return raFail; // Program.Achievements.cs
         if (ToastTest() is int toastFail and > 0) return toastFail;
         if (VideoSelfTest(form, host, outDir) is int videoFail and > 0) return videoFail; // Program.Video.cs
         if (GameBoySelfTest(form, host, outDir, gbRom, Shot) is int gbFail and > 0) return gbFail; // Program.GameBoy.cs
+        if (ViewersSelfTest(form, host, rom, gbRom, Shot) is int viewersFail and > 0) return viewersFail; // Program.Viewers.cs
         if (SuperNesSelfTest(form, host, outDir, Shot) is int snesFail and > 0) return snesFail; // Program.Consoles.cs
         if (GbaSelfTest(form, host, outDir, Shot) is int gbaFail and > 0) return gbaFail;
         if (SegaSelfTest(form, host, outDir, Shot) is int segaFail and > 0) return segaFail; // Program.Sega.cs

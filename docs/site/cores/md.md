@@ -530,5 +530,8 @@ puts the drive's command and status nibbles next to the reference core's.
 - **Front-end features through `IConsoleCore`** (`Md.Core.cs`, tested by `coretest`): save states with identity checks,
   rewind, run-ahead, rollback netplay, movies, RAM search over 68000 RAM, Z80 RAM and 32X SDRAM, and RetroAchievements memory
   maps.
-- **Not changed:** the sprite-per-line and dot limits are kept as on hardware. There is no option to remove them
-  (`MdVdp.Render.cs`).
+- **Optional enhancements** ([manual](../manual/enhancements.md)), off by default: "Remove sprite limit" draws the sprites
+  past the per-line sprite and dot limits (also for the 32X and Sega CD) while the overflow and collision flags and sprite
+  masking follow the chip; a line whose budget is at least half spent on sprites wholly off the picture keeps the limit,
+  as games use that to hide sprites (Sonic the Hedgehog's title screen) (`MdVdp.DrawSprites`, `MdVdp.LimitMeant`).
+  "Overclock CPU" gives the 68000 held extra time before the vertical interrupt in cartridge games (`Md.Enhance.cs`).

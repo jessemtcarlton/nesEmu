@@ -48,6 +48,7 @@ Reference
 Using the app
 
 - [Saves and states](saves-and-states.md): battery saves, state slots and thumbnails, the save sync folder, compatibility across versions
+- [Enhancements](enhancements.md): the other consoles' sprite limit, CPU overclock and LCD colours (all off by default)
 - [Speed](speed.md): rewind, fast-forward, slow motion, frame advance, run-ahead, Reduce slowdown, Run 50 Hz games at 60 Hz
 - [Display](display.md): filters, CRT, NTSC, palettes, TV and handheld frames, rotation, scaling, HDR, HD packs
 - [VR and Cardboard](vr.md): Virtual Boy and 3-D glasses games in 3-D, a VR headset on the desktop (OpenXR), a Cardboard viewer on Android
@@ -58,6 +59,7 @@ Using the app
 - [Netplay](netplay.md): hosting, joining, rollback, input delay, game matching, patches, session speed
 - [Recording](recording.md): video recording, screenshots, rendering a movie to video
 - [NSF player](nsf-player.md): NES music files
+- [Music player](music-player.md): the other systems' music rips (GBS, VGM, SPC, SID, HES, KSS, SAP, GSF) and playlists
 - [Troubleshooting](troubleshooting.md): the red slowdown mark, pacing, audio crackle, controllers, BIOS and unsupported-cartridge messages
 
 Elsewhere on this site

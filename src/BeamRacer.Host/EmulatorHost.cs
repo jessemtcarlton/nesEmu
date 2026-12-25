@@ -171,24 +171,38 @@ public sealed partial class EmulatorHost : IDisposable
     /// Lua's state callbacks are not told about).</summary>
     void LoadStateFile(string path, int slot)
     {
-        lock (EmuLock)
+        lock (EmuLock) if (!_core.IsLoaded) throw new InvalidOperationException("No ROM loaded");
+        if (!File.Exists(path)) throw new FileNotFoundException(slot >= 0 ? "Slot " + slot + " is empty" : "There is no auto state");
+        byte[] data = File.ReadAllBytes(path); // read off the emulation lock
+        var marker = ReadMarker(path);
+        // a music state whose track's file is not open yet (after a restart, or a track not played since): the file opens here, on this
+        // thread and off the lock, and the load runs again; twice at most, then the core refuses the state with its message
+        for (int attempt = 0; ; attempt++)
         {
-            if (!_core.IsLoaded) throw new InvalidOperationException("No ROM loaded");
-            if (!File.Exists(path)) throw new FileNotFoundException(slot >= 0 ? "Slot " + slot + " is empty" : "There is no auto state");
-            if (Netplay != null) throw new InvalidOperationException("Save states are not available during netplay");
-            if (Tas != null) throw new InvalidOperationException("Save states cannot be loaded in the TAS editor (use its branches)");
-            if (HardcoreBlocks("Loading save states")) throw new InvalidOperationException("Loading save states is disabled in RetroAchievements hardcore mode");
-            var marker = ReadMarker(path);
-            var why = Movies.ValidateLoad(marker);
-            if (why != null) throw new InvalidOperationException(why);
-            uint? bios = (_core as IBiosCore)?.BiosId;
-            _core.LoadState(File.ReadAllBytes(path));
-            if (BiosIds.SwitchNote(_core, bios) is { } note) Notice?.Invoke(note); // made with the other GBA / FDS BIOS
-            Movies.CommitLoad(marker);
-            ResetRewind();
-            Achievements?.OnStateLoaded(); // softcore: hit counts restart on the loaded timeline
-            lock (FrontLock) { HdValid = false; CopyCoreFrame(); }
-            if (slot >= 0) Lua.NotifyStateLoaded(slot); // script callbacks (Mesen stateLoaded, BizHawk onloadstate, FCEUX registerload)
+            (NesCore.Music.MusicPlayer Player, string Path)? open = null;
+            lock (EmuLock)
+            {
+                if (!_core.IsLoaded) throw new InvalidOperationException("No ROM loaded");
+                if (Netplay != null) throw new InvalidOperationException("Save states are not available during netplay");
+                if (Tas != null) throw new InvalidOperationException("Save states cannot be loaded in the TAS editor (use its branches)");
+                if (HardcoreBlocks("Loading save states")) throw new InvalidOperationException("Loading save states is disabled in RetroAchievements hardcore mode");
+                var why = Movies.ValidateLoad(marker);
+                if (why != null) throw new InvalidOperationException(why);
+                open = attempt < 2 && MusicActive ? Music.StateFileToOpen(data) : null;
+                if (open == null)
+                {
+                    uint? bios = (_core as IBiosCore)?.BiosId;
+                    _core.LoadState(data);
+                    if (BiosIds.SwitchNote(_core, bios) is { } note) Notice?.Invoke(note); // made with the other GBA / FDS BIOS
+                    Movies.CommitLoad(marker);
+                    ResetRewind();
+                    Achievements?.OnStateLoaded(); // softcore: hit counts restart on the loaded timeline
+                    lock (FrontLock) { HdValid = false; CopyCoreFrame(); }
+                    if (slot >= 0) Lua.NotifyStateLoaded(slot); // script callbacks (Mesen stateLoaded, BizHawk onloadstate, FCEUX registerload)
+                }
+            }
+            if (open is not { } need) break;
+            need.Player.OpenAhead(need.Path); // the music file, off the lock; the next round loads the state
         }
         ClearAudio();
     }
@@ -322,7 +336,7 @@ public sealed partial class EmulatorHost : IDisposable
                 {
                     // Rewind is suspended while the debugger is attached (its re-render would hit breakpoints) and during movies / netplay.
                     var tas = np == null ? Tas : null;
-                    if (NesDebugger != null || np != null || Movies.Active || tas != null || Nsf != null || !RewindTick())
+                    if (NesDebugger != null || np != null || Movies.Active || tas != null || MusicMode || !RewindTick())
                     {
                         if (np != null && Netplay != np) continue; // disconnected meanwhile: drop this frame
                         var luaIn = Lua.BeforeFrame(ForCore(ApplyAuto(Sampler.Sample()))); // autofire/autohold, script callbacks + joypad.set (ignored while a movie plays)
@@ -339,11 +353,13 @@ public sealed partial class EmulatorHost : IDisposable
                             Lua.AfterFrame();
                             // RetroAchievements: real frames only (run-ahead's speculative frames were rolled back above)
                             AchievementsFrame(tas != null || Movies.Mode == MovieMode.Playing);
+                            EnforceDebugMutes(); // EmulatorHost.DebugMutes.cs: hardcore or netplay clears the viewers' mutes
                             if (Nsf != null) { Nsf.Update(); if (Nsf.Stopped) Paused = true; } // NSF player: fade, end of track, auto-advance
+                            else if (MusicActive && Music.Player.Stopped) Paused = true; // the music player: the end of the list
                         }
                         if (frameDone && np == null) AutoSaveTick(); // periodic autosave (EmulatorHost.Close.cs)
                         if (np != null) np.EndFrame();
-                        else if (frameDone && !Movies.Active && tas == null && Nsf == null) RewindCapture();
+                        else if (frameDone && !Movies.Active && tas == null && !MusicMode) RewindCapture();
                         if (frameDone) FdsTick();
                         int n = AudioFrames.Read(_core, _sampleBuf, out int ch); // frames: mono, or left/right pairs from a stereo console
                         if (frameDone) RecordVideoFrame(n, ch); // the console's own samples, before speed / rate processing (EmulatorHost.Video.cs)
@@ -391,7 +407,7 @@ public sealed partial class EmulatorHost : IDisposable
             }
             else { _skipRun++; Interlocked.Increment(ref FramesSkipped); }
             // ---- presentation + pacing (EmulatorHost.Pacing.cs) ----
-            if (present && Nsf == null) // the NSF player view shows no game picture
+            if (present && !MusicMode) // the NSF player view shows no game picture
             {
                 // vsync-locked: present here and wait for the vblank below; otherwise the present thread shows it (EmulatorHost.Exact.cs)
                 if (locked) PresentToDisplay(true);

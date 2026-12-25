@@ -41,16 +41,28 @@ public sealed class Vdc
     const int DCR = 15, SOUR = 16, DESR = 17, LENR = 18, DVSSR = 19;
 
     // per-line sprite buffer (rebuilt each line; not state)
-    [NonState] readonly int[] _sprX = new int[16];
-    [NonState] readonly ushort[] _sprPlane0 = new ushort[16], _sprPlane1 = new ushort[16], _sprPlane2 = new ushort[16], _sprPlane3 = new ushort[16];
-    [NonState] readonly ushort[] _sprAttr = new ushort[16];
-    [NonState] readonly bool[] _sprIsZero = new bool[16];
+    [NonState] readonly int[] _sprX = new int[MaxUnits];
+    [NonState] readonly ushort[] _sprPlane0 = new ushort[MaxUnits], _sprPlane1 = new ushort[MaxUnits], _sprPlane2 = new ushort[MaxUnits], _sprPlane3 = new ushort[MaxUnits];
+    [NonState] readonly ushort[] _sprAttr = new ushort[MaxUnits];
+    [NonState] readonly bool[] _sprIsZero = new bool[MaxUnits];
+    /// <summary>16-dot sprite units a line can hold with <see cref="NoSpriteLimit"/>: 64 sprites of two units.</summary>
+    const int MaxUnits = 128;
+    /// <summary>How many of the line's units the chip itself has (the rest are the enhancement's).</summary>
+    [NonState] int _hwUnits;
+
+    /// <summary>Enhancement (a host setting, not console state): draw every sprite of a line, past the chip's 16 units. The
+    /// overflow and sprite 0 collision flags still come from the chip's 16; only the picture changes.</summary>
+    [NonState] public bool NoSpriteLimit;
 
     /// <summary>An interrupt condition is flagged (the CPU's IRQ1 line).</summary>
     public bool Irq => (Status & 0x3F) != 0;
 
     /// <summary>The VDC is in its display period on this line (for the line renderer and DMA).</summary>
     public bool InDisplay => _vLine >= _dispStart && _vLine < _dispEnd;
+    /// <summary>The display ends with this line (its vertical blank comes at this line's <see cref="LineEvents"/>).</summary>
+    public bool LastDisplayLine => InDisplay && _vLine + 1 == _dispEnd;
+    /// <summary>The background or the sprites are on (CR bits 6-7).</summary>
+    public bool Shows => (Regs[CR] & 0xC0) != 0;
 
     /// <summary>Power on: registers cleared, a standard 256x224 layout so a game that never sets one still shows something.</summary>
     public void Reset()
@@ -317,15 +329,15 @@ public sealed class Vdc
                     if (found < 0) { found = s; foundPix = pix; if (!_sprIsZero[s]) break; }
                     else
                     {
-                        // sprite 0 over another opaque sprite pixel
-                        if ((cr & 1) != 0) Status |= StatusCr;
+                        // sprite 0 over another opaque sprite pixel (one the chip has: units past its 16 never collide)
+                        if ((cr & 1) != 0 && s < _hwUnits) Status |= StatusCr;
                         break;
                     }
                 }
                 if (found >= 0 && _sprIsZero[found] && (cr & 1) != 0 && (Status & StatusCr) == 0)
                 {
                     // sprite 0 came first: look on for another opaque sprite under it
-                    for (int s = found + 1; s < sprites; s++)
+                    for (int s = found + 1; s < _hwUnits; s++)
                     {
                         int dx = sx - _sprX[s];
                         if ((uint)dx >= 16) continue;
@@ -352,6 +364,7 @@ public sealed class Vdc
         int sy = line + 64;
         int mwr = Regs[MWR];
         bool cgMode = (mwr >> 2 & 3) >= 2; // sprite dot width 2 / 3: two planes per sprite chosen by its CG bit
+        _hwUnits = -1;
         for (int n = 0; n < 64; n++)
         {
             int baseIdx = n * 4;
@@ -363,10 +376,11 @@ public sealed class Vdc
             if ((uint)dy >= (uint)height) continue;
             bool wide = (attr & 0x100) != 0;
             int units = wide ? 2 : 1;
-            if (count + units > 16)
+            if (_hwUnits < 0 && count + units > 16)
             {
                 if ((Regs[CR] & 2) != 0) Status |= StatusOr;
-                if (count < 16) units = 1; // only the left half fits (pcetech.txt)
+                if (NoSpriteLimit) _hwUnits = 16; // the chip has 16 units (a wide sprite's left half fits): the rest are the enhancement's
+                else if (count < 16) units = 1; // only the left half fits (pcetech.txt)
                 else break;
             }
             int x = Sat[baseIdx + 1] & 0x3FF;
@@ -396,7 +410,19 @@ public sealed class Vdc
                 _sprIsZero[count] = n == 0;
                 count++;
             }
-            if (count >= 16)
+            if (NoSpriteLimit && _hwUnits < 0 && count == 16)
+            {
+                // the chip's buffer is exactly full: a further sprite would be an overflow, and is drawn with the enhancement
+                _hwUnits = 16;
+                for (int m = n + 1; m < 64; m++)
+                {
+                    int my = Sat[m * 4] & 0x3FF, mcgy = (Sat[m * 4 + 3] >> 12) & 3;
+                    int mh = mcgy == 0 ? 16 : mcgy == 1 ? 32 : 64;
+                    if ((uint)(sy - my) < (uint)mh) { if ((Regs[CR] & 2) != 0) Status |= StatusOr; break; }
+                }
+                continue;
+            }
+            if (count >= 16 && !NoSpriteLimit)
             {
                 // a further sprite on this line is an overflow even if this one filled the buffer exactly
                 for (int m = n + 1; m < 64; m++)
@@ -408,6 +434,7 @@ public sealed class Vdc
                 break;
             }
         }
+        if (_hwUnits < 0) _hwUnits = count;
         return count;
     }
 

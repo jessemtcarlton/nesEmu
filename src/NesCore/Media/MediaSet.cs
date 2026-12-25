@@ -134,32 +134,7 @@ public sealed partial class MediaSet
     /// (a CHD of hundreds of MB is a normal disc).
     /// </summary>
     public static string PlaylistFile(string dir, string line, IReadOnlyList<string> extensions)
-    {
-        string rel = line.Replace('\\', '/');
-        bool inside = !rel.StartsWith('/') && !rel.Contains(':') && !Path.IsPathRooted(line)
-            && rel.Split('/').All(part => part.Length > 0 && part != "..");
-        if (!inside) throw new InvalidDataException($"The playlist names {line}, which is not a file in its folder.");
-        string root = Path.TrimEndingDirectorySeparator(dir) + Path.DirectorySeparatorChar;
-        string full = Path.GetFullPath(Path.Combine(root, rel));
-        if (!full.StartsWith(root, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException($"The playlist names {line}, which is not a file in its folder.");
-        // each folder between the list and the file: a junction there sends the name to another folder (only the last part was checked before)
-        string folder = Path.TrimEndingDirectorySeparator(dir);
-        var parts = rel.Split('/');
-        for (int i = 0; i < parts.Length - 1; i++)
-        {
-            folder = Path.Combine(folder, parts[i]);
-            var di = new DirectoryInfo(folder);
-            if (di.Exists && (di.Attributes & FileAttributes.ReparsePoint) != 0)
-                throw new InvalidDataException($"The playlist names {line}, which goes through a link ({parts[i]}).");
-        }
-        string ext = Path.GetExtension(full).ToLowerInvariant();
-        if (ext != ".zip" && !extensions.Contains(ext)) throw new InvalidDataException($"The playlist names {line}, which is not a {string.Join(" / ", extensions)} image.");
-        var fi = new FileInfo(full);
-        if (!fi.Exists) throw new InvalidDataException($"The playlist names {line}, which was not found next to it.");
-        if ((fi.Attributes & (FileAttributes.Directory | FileAttributes.ReparsePoint)) != 0)
-            throw new InvalidDataException($"The playlist names {line}, which is not a plain file.");
-        return full;
-    }
+        => PathRules.PlaylistFile(dir, line, [.. extensions, ".zip"], maxBytes: null, what: $"{string.Join(" / ", extensions)} image");
 
     static void AddFile(MediaSet set, string path, IReadOnlyList<string> extensions)
     {

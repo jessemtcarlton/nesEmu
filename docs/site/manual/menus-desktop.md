@@ -8,7 +8,7 @@ access-key markers. Shortcuts shown in the menus follow your bindings; the defau
 (the Game Boy menu, "NES only" items, ...) hide while another system's game runs and all show with no game loaded (see
 [Items that hide per system](#items-that-hide-per-system)).
 
-The menu bar: **File, Emulation, Disk** (NES only), **View, Input, Tools, Netplay, Debug** (NES only), **Help**.
+The menu bar: **File, Emulation, Disk** (NES only), **View, Input, Tools, Netplay, Debug**, **Help**.
 
 In fullscreen the menu bar is hidden until the mouse touches the top edge of the screen.
 
@@ -152,6 +152,11 @@ See [Speed](speed.md).
 
 A change power-cycles the game. A chip that exists in one region only also sets the timing.
 
+Each console's menu below ends with its enhancements (off by default): **Remove sprite limit (less flicker)**, **Overclock
+CPU (reduce slowdown)** (Off (the real console), +25% CPU time, +50% CPU time, +100% CPU time) and, for the Game Boy and the
+Game Boy Advance, **Colour correction (LCD colours)**. The overclock is greyed out in RetroAchievements hardcore mode; the
+sprite limit and the overclock are greyed out during netplay and while a movie records or plays. See [Enhancements](enhancements.md).
+
 ### Emulation > Game Boy
 
 - **Auto (Game Boy Color for Color games)**, **Game Boy**, **Game Boy Color**: the model. A change restarts a running
@@ -272,8 +277,10 @@ Every item power-cycles a running MSX game.
 - **Operating system**: Automatic (your originals if set, else the library's, else built-in), Built-in (BeamRacer's own),
   From the library (the OS and BASIC the library scan found); **Set the original ROMs
   (zip, folder or file)…**, **Forget the original ROMs**. See [Firmware](firmware.md).
+- **Overclock CPU (reduce slowdown)**: Off (the real computer), +25%, +50%, +100% CPU time; greyed out in hardcore mode and
+  during netplay and while a movie records or plays. Applies at once. See [Enhancements](enhancements.md).
 
-Every item power-cycles a running game.
+Every other item power-cycles a running game.
 
 ### Emulation > Platforms
 
@@ -431,17 +438,20 @@ See [RetroAchievements](achievements.md).
 
 See [Netplay](netplay.md).
 
-## Debug (NES only)
+## Debug
 
-| Item | Shortcut | Notes |
-|---|---|---|
-| Debugger… | Ctrl+D | blocked in hardcore and during netplay |
-| Code/Data Logger… | | blocked in hardcore and during netplay |
-| Memory Viewer | | blocked in hardcore |
-| Pattern Tables & Sprites | | |
-| Nametable (Background) Viewer | | |
-| CPU / PPU Status | | |
-| Audio Viewer | | |
+| Item | Shortcut | Systems | Notes |
+|---|---|---|---|
+| Debugger… | Ctrl+D | NES | blocked in hardcore and during netplay |
+| Code/Data Logger… | | NES | blocked in hardcore and during netplay |
+| Memory Viewer | | every core that lists its memory | blocked in hardcore |
+| Pattern Tables & Sprites | | NES, Game Boy, Game Boy Color | the tiles, the palettes and the sprites; the Game Boy's second VRAM bank too |
+| Nametable (Background) Viewer | | NES, Game Boy, Game Boy Color | the NES's four nametables; the Game Boy's background and window (a Layer box) |
+| CPU / PPU Status | | NES | |
+| Audio Viewer | | NES, Game Boy, Game Boy Color | one row per channel, with Mute and Solo; muting is refused in hardcore mode and during netplay |
+
+A viewer is listed only for a running system that offers it (with no game loaded, all of them are listed). See
+[Debugger and viewers](../tools/debugger.md).
 
 ## Help
 
@@ -480,11 +490,12 @@ item is tagged with the systems it belongs to (`ForSystems` in the code); a fami
 | Input > Keyboard capture, Type characters, Paste text, Stop typing | systems with a keyboard |
 | the items below | NES only |
 
-When a game of another system than the NES runs, the NES-only windows (memory, pattern, nametable, status and audio
-viewers, the debugger, the code/data logger, the Lua window, the TAS editor) close. The RAM Search window stays open.
+When a game of another system starts, the Debugger, the code/data logger and the CPU / PPU status windows close at once.
+The shared viewers (memory, pattern, nametable and audio) close at their next refresh on any change of system, and the
+audio viewer unmutes its channels when it closes. The RAM Search window stays open.
 NES only:
 
-- the **Disk** and **Debug** menus
+- the **Disk** menu, and the Debug items for the debugger, the code/data logger and the CPU / PPU status
 - Emulation > Speed > **Reduce slowdown**
 - Emulation > **Console revision**
 - View > **Palette**, **Remove sprite limit (reduce flicker)**, **Emulate OAM corruption (hardware-accurate sprite glitches)**, **HD pack**

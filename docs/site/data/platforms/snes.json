@@ -17,6 +17,7 @@
     { "name": "ST010 (F1 ROC II)", "status": "partial", "notes": "command 05 (computer cars) does nothing" },
     { "name": "Super FX, SA-1, S-DD1, SPC7110, DSP-3, DSP-4, ST011, ST018, OBC1, S-RTC, Super Game Boy", "status": "not supported", "notes": "refused with a message naming the chip" },
     { "name": "Sufami Turbo (slot A and B), Satellaview (memory packs booted directly)", "status": "done", "notes": "clean-room BIOS replacements; Sufami Turbo 12/13 on the built-in BIOS, Satellaview 177/212" },
+    { "name": "Debug viewers (sprites, tiles, BG layers, palettes, sound channels, memory regions)", "status": "queued", "notes": "not built yet: the core does not implement the shared viewer interfaces (docs/DEBUG.md); phase 2 of the debug-viewer work" },
     { "name": "Multitap, mouse, Super Scope", "status": "not supported", "notes": "two standard pads" }
   ],
   "firmware": {
@@ -32,10 +33,13 @@
   ],
   "compat": ["snes", "bs"],
   "improvements": [
+    { "title": "SPC music rips in the music player", "detail": "SPC snapshots (.spc, ID666 tags, length and fade) play on this core's SPC700 and S-DSP (src/MusicCore/SpcEngine.cs; manual: music-player.md)." },
     { "title": "No firmware files", "detail": "Sound boot program, DSP-1, DSP-2 and ST010 programs replaced; Cx4 data ROM rebuilt." },
     { "title": "Region override", "detail": "Run any game as NTSC or PAL (Snes.RegionOverride)." },
     { "title": "Deterministic DSP-1 trigonometry", "detail": "The sine table is built with + - * / only, so it is identical on every machine for netplay and replays (SnesDsp1.cs)." },
-    { "title": "Mixed hi-res frames kept whole", "detail": "Frames that mix 256- and 512-dot lines are output 512 wide with normal lines doubled (Snes.ComposeFrame)." }
+    { "title": "Mixed hi-res frames kept whole", "detail": "Frames that mix 256- and 512-dot lines are output 512 wide with normal lines doubled (Snes.ComposeFrame)." },
+    { "title": "Remove sprite limit (optional)", "detail": "Draws every sprite past the 32 in range and 34 tiles a line; the range-over and time-over flags stay the chip's (SnesPpu.Render.cs). Off by default." },
+    { "title": "CPU overclock (optional)", "detail": "Extra 65816 time after the last visible line's HDMA with the master clock held (Snes.Enhance.cs). Off by default." }
   ],
   "knownIssues": [
     { "title": "Scanline renderer", "detail": "Register changes in the middle of a line are not shown.", "source": "src/SnesCore/SnesPpu.Render.cs" },

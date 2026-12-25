@@ -92,6 +92,11 @@ default), **Resume when a game opens** (Ask, Always, Never) and **Autosave every
 - **NES picture and palette** (NES only): **Remove sprite limit (less flicker)**, **Emulate OAM corruption (accurate sprite glitches)**, **Use HD pack**,
   **Load HD pack (zip)…** (with a status caption), **Palette** (a list), **Load .pal file…**, **NTSC adjust…**
 
+The sections of the Game Boy, Super NES, Game Boy Advance, Master System / Game Gear, Mega Drive / Genesis, PC Engine /
+TurboGrafx-16 and MSX / MSX2 end with their enhancements (off by default; the sprite limit and overclock are greyed out during netplay and movies): **Remove sprite limit (less flicker)**, **Overclock
+CPU (reduce slowdown)** (Off, +25%, +50%, +100%; greyed out in hardcore mode) and, for the Game Boy and the Game Boy
+Advance, **Colour correction (LCD colours)**, with a caption. See [Enhancements](enhancements.md).
+
 ## Cardboard & 3-D
 
 ![The Cardboard and 3-D section with an NES game: Cardboard view, Cardboard viewer…, the 3-D glasses games choice and the red / blue 3-D pictures choice](../img/manual/android-menu-cardboard.png)
@@ -169,7 +174,9 @@ restart a running game; none can change during netplay.
 ## Atari 400 / 800 / XL / XE
 
 **Model** (400 / 800, 800XL, 130XE), **Video standard** (Auto, NTSC (60 Hz), PAL (50 Hz)), **Operating system** (Auto, Built-in, From library),
-**Import Atari OS / BASIC ROMs (zip or file)…**. Each restarts a running game; none can change during netplay.
+**Import Atari OS / BASIC ROMs (zip or file)…**. Each restarts a running game; none can change during netplay. Then
+**Overclock CPU (reduce slowdown)** (Off, +25%, +50%, +100%; greyed out in hardcore mode, during netplay and while a movie records or plays), which applies at once, with a
+caption. See [Enhancements](enhancements.md).
 ## MSX / MSX2
 
 **Machine** (Auto, MSX, MSX2), **Region (keyboard)** (Auto, Japan, Europe, USA), **Video** (Auto, 60 Hz, 50 Hz), **BIOS** (Auto,

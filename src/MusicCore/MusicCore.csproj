@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The music player core: game music rips (GBS, VGM/VGZ, SPC, SID, HES, KSS, SAP, GSF) played on the other cores' CPUs and
+       sound chips, and the music console the apps run them in. Written from the formats' public descriptions only
+       (docs/cleanroom/MUSIC.md). -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Optimize>true</Optimize>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <EnableAotAnalyzer>true</EnableAotAnalyzer>
+    <RootNamespace>MusicCore</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NesCore\NesCore.csproj" />
+    <ProjectReference Include="..\GbCore\GbCore.csproj" />
+    <ProjectReference Include="..\SnesCore\SnesCore.csproj" />
+    <ProjectReference Include="..\GbaCore\GbaCore.csproj" />
+    <ProjectReference Include="..\Z80Core\Z80Core.csproj" />
+    <ProjectReference Include="..\SmsCore\SmsCore.csproj" />
+    <ProjectReference Include="..\MdCore\MdCore.csproj" />
+    <ProjectReference Include="..\PceCore\PceCore.csproj" />
+    <ProjectReference Include="..\Mos6502Core\Mos6502Core.csproj" />
+    <ProjectReference Include="..\CommodoreCore\CommodoreCore.csproj" />
+    <ProjectReference Include="..\MsxCore\MsxCore.csproj" />
+    <ProjectReference Include="..\AtariCore\AtariCore.csproj" />
+    <ProjectReference Include="..\VbCore\VbCore.csproj" />
+  </ItemGroup>
+</Project>

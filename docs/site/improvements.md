@@ -21,6 +21,7 @@ More in [What the app does](app.md).
 
 ## NES / Famicom
 
+- **NSF tracks in playlists.** The NSF player's Add to playlist... writes the track to an extended .m3u playlist; the music player plays NSF tracks mixed with the other systems' rips, and NES APU logs in VGM files (src/NesCore/Music/NsfEngine.cs, src/NesCore/Music; manual: music-player.md).
 - **Sprite limit removal.** Up to 64 sprites a line are drawn while the overflow flag still behaves as with 8 (Ppu.RemoveSpriteLimit).
 - **Reduce slowdown.** Adaptive or fixed extra CPU time once a frame, with the PPU, APU and mapper held, so music, frame rate and raster effects are unchanged (Nes.Slowdown.cs).
 - **Run 50 Hz games at 60 Hz.** PAL and Dendy games at the NTSC frame rate with pitch-kept music (Pacing/HostRate.cs).
@@ -32,6 +33,7 @@ More in [What the app does](app.md).
 
 ## Game Boy / Game Boy Color
 
+- **GBS music rips in the music player.** Game Boy and Game Boy Color music rips (.gbs) play on this core with a small driver: timer or frame rate, double speed; also Game Boy logs in VGM files (src/MusicCore/GbsEngine.cs, VgmEngine.cs; manual: music-player.md).
 - **No boot ROM needed.** Direct start or BeamRacer's own intro; no logo check or checksum lock-up (GameBoy.Boot.cs, GbBootRoms.cs).
 - **Model choice.** Auto / Game Boy / Game Boy Color: monochrome games on the Color, dual-mode games on the original.
 - **Palettes for the original Game Boy.** Greyscale by default, or classic green.
@@ -39,32 +41,46 @@ More in [What the app does](app.md).
 - **Deterministic real-time clock.** MBC3's clock runs on emulated time, is saved with the battery RAM and is moved on by the time the game was closed (Mbcs/Mbc3.cs).
 - **Camera and tilt from today's hardware.** A webcam, a picture file or a test pattern feeds the Game Boy Camera; keys, a stick, the mouse, a phone's motion sensor or a PlayStation pad's motion sensor tilt MBC7 games. Tilt is part of the input frame, so movies and netplay carry it.
 - **Fresh saves format correctly.** New cartridge RAM starts as 0xFF so games format their save (Mbcs/Mbc.cs).
+- **Remove sprite limit (optional).** Draws every object past the 10 a line, in the model's priority order (GbPpu.Render.cs). Off by default.
+- **CPU overclock (optional).** Extra CPU time at the last line's HBlank with timers, PPU and sound held (GameBoy.Enhance.cs); it ends at an OAM DMA. Off by default.
+- **Colour correction (optional).** Game Boy Color colours mapped to the Color's screen with the Pan Docs formula (LcdColours.Gbc). Off by default.
 
 ## Super NES / Super Famicom
 
+- **SPC music rips in the music player.** SPC snapshots (.spc, ID666 tags, length and fade) play on this core's SPC700 and S-DSP (src/MusicCore/SpcEngine.cs; manual: music-player.md).
 - **No firmware files.** Sound boot program, DSP-1, DSP-2 and ST010 programs replaced; Cx4 data ROM rebuilt.
 - **Region override.** Run any game as NTSC or PAL (Snes.RegionOverride).
 - **Deterministic DSP-1 trigonometry.** The sine table is built with + - * / only, so it is identical on every machine for netplay and replays (SnesDsp1.cs).
 - **Mixed hi-res frames kept whole.** Frames that mix 256- and 512-dot lines are output 512 wide with normal lines doubled (Snes.ComposeFrame).
+- **Remove sprite limit (optional).** Draws every sprite past the 32 in range and 34 tiles a line; the range-over and time-over flags stay the chip's (SnesPpu.Render.cs). Off by default.
+- **CPU overclock (optional).** Extra 65816 time after the last visible line's HDMA with the master clock held (Snes.Enhance.cs). Off by default.
 
 ## Game Boy Advance
 
+- **GSF music rips in the music player.** GSF and miniGSF rips (PSF container, _lib libraries in the file's folder) play on this core, multiboot programs too (src/MusicCore/GsfEngine.cs; manual: music-player.md).
 - **No BIOS file needed, instant boot.** The built-in BIOS starts the game directly (Gba.Bios.cs Boot).
 - **Automatic save type.** From the ID string, the first access or a .sav file's size (GbaSave.cs).
 - **Clock that replays.** The RTC starts from the host clock and is kept in states, so netplay and replays see the same time (GbaGpio.cs).
 - **Clean sound output.** Resampled to the host rate with a DC-removing high-pass (GbaApu.Output.cs).
+- **Remove sprite limit (optional).** Draws every sprite past the line's sprite cycle budget (GbaPpu.Render.cs). Off by default.
+- **CPU overclock (optional).** Extra ARM7 time after the last visible line (Gba.Enhance.cs). Off by default.
+- **Colour correction (optional).** GBA colours darkened and mixed like the unlit screen (LcdColours.Gba: BeamRacer's own model, unverified against measurements). Off by default.
 
 ## SG-1000 / Master System / Game Gear
 
+- **VGM logs and KSS rips in the music player.** VGM / VGZ logs of the SN76489 (with Game Gear stereo) and YM2413, and Sega KSS rips, play on this core's chips (src/MusicCore/VgmEngine.cs, KssEngine.cs; manual: music-player.md).
 - **Direct boot.** No BIOS, logo or header check (Sms.Reset).
 - **Region, PAL and FM overrides.** Any game on a Japanese or export, NTSC or PAL console; the FM unit for every Japanese Master System game, on by default, without the add-on.
 - **Saves that just work.** Battery RAM for any Sega or Codemasters game is written only once the game uses it; 8 KB saves from other emulators are accepted; EEPROM baseball games are recognised by their driver code, so patched and translated copies keep saving.
 - **Mapper auto-detection.** Korean and MSX mappers are recognised by the game's first bank write.
 - **Repeatable power-on.** Fixed Z80 register values, so movies and netplay replay exactly.
 - **3-D glasses without the glasses.** A game that drives the 3-D glasses shows both eyes at once (anaglyph, side by side, cross-eye) instead of flickering, or in true 3-D in a VR headset (desktop) or a Cardboard viewer (Android); off by default, and only while the game alternates the eyes (Sms.Glasses.cs).
+- **Remove sprite limit (optional).** Draws every sprite of a line past the 8 (SG-1000: 4); collision and overflow flags stay the chip's (SmsVdp.Render.cs). Off by default.
+- **CPU overclock (optional).** Extra Z80 time before vertical blank, +25/50/100% (Sms.Enhance.cs); not in hardcore, not in the first 3 s after power-on. Off by default.
 
 ## Mega Drive / Genesis / 32X / Sega CD
 
+- **VGM logs in the music player.** VGM / VGZ logs of the YM2612 (with its DAC and the DAC streams) and the SN76489 play on this core's chips, with GD3 tags (src/MusicCore/VgmEngine.cs; manual: music-player.md).
 - **No TMSS screen.** Games boot straight in (Md.Version in Md.Io.cs).
 - **Region-free.** Auto region from the header, plus a forced-region setting (MdRegion.cs).
 - **32X without Sega's ROMs.** The built-in boot ROMs do no security check.
@@ -72,16 +88,22 @@ More in [What the app does](app.md).
 - **Six-button pads by default.** With a three-button setting for the few games that need it.
 - **Sega CD without Sega's BIOS.** The built-in BIOS boots discs and answers the BIOS calls; the Sega licence screen and logo are not shown.
 - **Odd images load.** .smd, byte-swapped and copier-header images; other emulators' 16-bit-wide save files are accepted.
+- **Remove sprite limit (optional).** Draws every sprite past the 20 sprites / 320 dots a line (H32: 16 / 256), also for the 32X and Sega CD; lines filled with off-screen sprites on purpose keep the limit (MdVdp.LimitMeant: Sonic's title screen). Off by default.
+- **68000 overclock (optional).** Extra 68000 time before the vertical interrupt for cartridge games, +25/50/100% (Md.Enhance.cs); not for the 32X and Sega CD. Off by default.
 
 ## PC Engine / TurboGrafx-16
 
+- **HES music rips in the music player.** HES rips (.hes) play on this core's HuC6280 and PSG, with the timer and the VDC's vertical-blank interrupt; also HuC6280 logs in VGM files (src/MusicCore/HesEngine.cs; manual: music-player.md).
 - **Region switch.** Any game runs as a PC Engine or a TurboGrafx-16 (Auto by the file name's region tag), so region-locked HuCards start (Pce.TurboGrafxOverride).
 - **Odd images load.** Copier headers and bit-reversed TurboGrafx-16 dumps are fixed on load (PceCartridge.cs).
 - **Five-player netplay.** The multitap's five pads travel over netplay and in movies (protocol 20).
 - **Backup RAM for every HuCard.** A Tennokoe Bank / backup booster is always plugged in; its 2 KB is saved like a battery save.
+- **Remove sprite limit (optional).** Draws every sprite past the 16 a line on both VDCs; the overflow flag stays the chip's (Vdc.cs). Off by default.
+- **CPU overclock (optional).** Extra HuC6280 time after the last display line, +25/50/100% (Pce.Enhance.cs). Off by default.
 
 ## Commodore 64
 
+- **SID tunes in the music player.** PSID and RSID tunes (.sid) play on this core's 6510 and SID in a small C64 of the player's own: subtunes, 6581 / 8580, PAL / NTSC, up to three SIDs (src/MusicCore/SidEngine.cs; manual: music-player.md).
 - **Runs without Commodore's ROMs.** The built-in KERNAL and BASIC load and run cartridges, programs, tapes and disks.
 - **Disks are never written.** Writes go to a per-game overlay with the saves; Revert throws it away.
 - **Paste text.** The clipboard is typed on the emulated keyboard at a rate the firmware reads.
@@ -96,13 +118,18 @@ More in [What the app does](app.md).
 
 ## MSX / MSX2
 
+- **KSS music rips in the music player.** KSS rips (.kss) play on the Z80 with the AY-3-8910, SCC and FM-PAC (MSX-AUDIO not played); also AY-3-8910 and SCC logs in VGM files (src/MusicCore/KssEngine.cs; manual: music-player.md).
 - **Runs without MSX ROMs.** The built-in BIOS starts cartridges, machine-code tapes and disk programs; the MSX2's SUB-ROM is built in too.
 - **Mapper detection learns from the game.** When the program's stores do not settle the MegaROM board, its first telling bank write does, and the state keeps the answer.
 - **Disks are never written.** Writes go to a per-game overlay with the saves.
 - **Movies, netplay, rewind and run-ahead with the keyboard.** Keys travel in the 32-byte input frame.
+- **Remove sprite limit (optional).** Draws every sprite past the 4 a line (MSX2 sprite mode 2: 8); the fifth-sprite and collision flags stay the chip's (V9938.Sprites.cs). Off by default.
+- **CPU overclock (optional).** Extra Z80 time after the last display line (Msx.Enhance.cs). Off by default.
 
 ## Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx
 
+- **SAP music rips in the music player.** SAP rips (.sap, types B and C, mono and stereo) play on the 6502 and this core's POKEY; also POKEY logs in VGM files (src/MusicCore/SapEngine.cs; manual: music-player.md).
+- **Optional overclock (400/800/XL/XE).** Off by default: "Overclock CPU" gives the 6502 +25/50/100% of a frame held at the start of line 248, before the VBI, with ANTIC DMA and WSYNC suspended; ends at a WSYNC write or a pending NMI; not in the first 3 s, refused in hardcore, carried by netplay and movies (AnticMachine.RunHeldTime, Atari8.Enhance.cs). No sprite-limit option: the player-missile graphics have no per-line limit.
 - **No BIOS needed.** The 7800 and the Lynx start without their boot ROMs, with no cartridge signature check and no encryption: homebrew and hacks that were never signed run.
 - **5200 without its BIOS.** The 5200 starts cartridges at once with BeamRacer's firmware (no title screen wait); the original is optional.
 - **Bank switching found for you.** 2600 cartridges' schemes are recognised from size and code (Detect2600.cs); headerless 7800 dumps get their type from size or a short table (Cart7800.KnownTypes).

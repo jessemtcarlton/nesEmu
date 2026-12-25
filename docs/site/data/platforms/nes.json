@@ -14,6 +14,7 @@
     { "name": "PAL NES", "status": "done" },
     { "name": "Dendy (UMC famiclone timing)", "status": "done", "notes": "never chosen automatically, only suggested" },
     { "name": "Famicom Disk System", "status": "done", "notes": "the $4023 sound gate is missing" },
+    { "name": "Debug viewers: 64 sprites, both pattern tables with a palette choice, the four nametables with scroll, palette RAM, the 2A03 channels with the expansion row, master history and a debug mute, memory with the PRG and CHR regions", "status": "partial", "notes": "the desktop Pattern, Nametable, Audio and Memory viewers read the NES through the shared interfaces (the picture matches main's viewers); the debugger, status and code/data logger are NES only; the per-layer hide and the Android screens are not yet" },
     { "name": "Vs. System", "status": "partial", "notes": "coins and DIP switches; no DIP database, no dual-system boards" },
     { "name": "PlayChoice-10", "status": "partial", "notes": "the NES side only; no Z80 menu" },
     { "name": "NSF / NSFe / NSF2 player", "status": "done", "notes": "every expansion chip except VT02" },
@@ -27,8 +28,10 @@
     "original": "Optional disksys.rom (Auto / Built-in / Original only / From library). Its identity travels with states, movies and netplay."
   },
   "tests": [
+    { "suite": "inspecttest: NES viewer images equal main's viewer output for two ROMs, every memory space and viewer read leaves the state unchanged, the sound mute and history, the host's mute rules, zero allocation without viewers", "command": "NesTest inspecttest", "result": "inspecttest: all checks passed", "source": "tools/NesTest/InspectTest.cs, run on branch debug-viewers" },
+    { "suite": "Desktop selftest: the viewers open on the NES and on the Game Boy, with screenshots", "command": "BeamRacer.exe --selftest testroms/other/nestest.nes --out <folder>", "result": "selftest: viewers pass ok", "source": "src/NesEmu/Program.Viewers.cs, run on branch debug-viewers" },
     { "suite": "Machine-checkable test ROMs (blargg, kevtris and newer suites)", "command": "NesTest testsuite", "result": "375 / 375, no known failures", "passed": 375, "total": 375, "source": "README, docs/cleanroom/BASELINE.md" },
-    { "suite": "AccuracyCoin", "command": "NesTest accuracycoin", "result": "147 / 147", "passed": 147, "total": 147, "source": "docs/cleanroom/BASELINE.md" },
+    { "suite": "AccuracyCoin", "command": "NesTest accuracycoin testroms/accuracycoin/AccuracyCoin.nes", "result": "147 / 147", "passed": 147, "total": 147, "source": "docs/cleanroom/BASELINE.md" },
     { "suite": "Scoreboard against MesenCE and the TASVideos table", "command": "NesTest scoreboard", "result": "386 pass, 0 fail, 130 manual", "source": "docs/accuracy/scoreboard.md" },
     { "suite": "nestest log incl. cycle counts", "command": "NesTest nestest", "result": "8991 / 8991 lines", "passed": 8991, "total": 8991, "source": "README" },
     { "suite": "Mapper unit checks", "command": "NesTest mappertest", "result": "1312 passed", "source": "docs/cleanroom/BASELINE.md" },
@@ -37,6 +40,7 @@
   ],
   "compat": ["nes"],
   "improvements": [
+    { "title": "NSF tracks in playlists", "detail": "The NSF player's Add to playlist... writes the track to an extended .m3u playlist; the music player plays NSF tracks mixed with the other systems' rips, and NES APU logs in VGM files (src/NesCore/Music/NsfEngine.cs, src/NesCore/Music; manual: music-player.md)." },
     { "title": "Sprite limit removal", "detail": "Up to 64 sprites a line are drawn while the overflow flag still behaves as with 8 (Ppu.RemoveSpriteLimit)." },
     { "title": "Reduce slowdown", "detail": "Adaptive or fixed extra CPU time once a frame, with the PPU, APU and mapper held, so music, frame rate and raster effects are unchanged (Nes.Slowdown.cs)." },
     { "title": "Run 50 Hz games at 60 Hz", "detail": "PAL and Dendy games at the NTSC frame rate with pitch-kept music (Pacing/HostRate.cs)." },

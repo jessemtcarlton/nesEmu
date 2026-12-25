@@ -79,7 +79,6 @@ public sealed class RamSearchForm : ViewerForm
         row2.Controls.Add(_signed); row2.Controls.Add(_bcd); row2.Controls.Add(_hex); row2.Controls.Add(_prg); row2.Controls.Add(_info);
 
         _results.Columns.Add("Address", 95); _results.Columns.Add("Value", 110); _results.Columns.Add("Previous", 110); _results.Columns.Add("First scan", 120);
-        DpiUi.ScaleColumns(_results);
 
         // address list
         _grid.Columns.Add(new DataGridViewCheckBoxColumn { HeaderText = "Freeze", Width = 50, Name = "freeze" });

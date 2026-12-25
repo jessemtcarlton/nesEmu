@@ -14,7 +14,7 @@ using NesCore.Systems;
 ///   NesTest cbmtest [--roms X:\Emulators\Console] [--shots dir]
 ///   NesTest cbmshot &lt;file&gt; &lt;out.png&gt; [--frames N] [--original dir] [--type "text"]
 /// </summary>
-static class CbmTest
+static partial class CbmTest
 {
     static int _fail;
     static void Check(bool ok, string what) { Console.WriteLine((ok ? "PASS  " : "FAIL  ") + _fwTag + what); if (!ok) _fail++; }
@@ -59,11 +59,18 @@ static class CbmTest
             ChannelKept(kind, n);
             DiskChangeKept(kind, n);
             DriveSetting(kind, n);
+            DriveMessages(kind, n);
             RewindMidLoad(kind, n, null);
             LargeDisks(kind, n + " (.d64)", 64, 174848, ".d64");
             LargeDisks(kind, n + " (.d81)", 16, 819200, ".d81");
             RomsFollowBios(kind, n);
             BrotliBomb(Empty(kind), n);
+            foreach (bool trueDrive in new[] { false, true })
+            {
+                MediaSwap(kind, n, trueDrive);
+                MediaSwapBack(kind, n, trueDrive);
+                MediaSwapRefusals(kind, n, trueDrive);
+            }
         }
         Harness();
         HarnessVectors();
@@ -570,8 +577,6 @@ static class CbmTest
         return Screen(m).Contains(text, StringComparison.Ordinal);
     }
 
-    /// <summary>A rewind to a state taken in the middle of a LOAD from a .d64 (the transfer in progress, its channel open): after the rewind
-    /// the load goes on to the program's end. Over the virtual drive, or over the true one when the originals are given.</summary>
     /// <summary>Many disks written all over (incompressible) in the media of a machine: the state holds them all, and a load into a new
     /// machine brings each disk back as saved. The console's own part of a state is about 8 MB, so this passes only when the disks count
     /// toward the state's limit.</summary>
@@ -594,6 +599,10 @@ static class CbmTest
             $"{n}: {count} disks of {size >> 10} KB written all over load back as saved ({file.Length >> 20} MB compressed, {got})");
     }
 
+    /// <summary>A rewind to a state taken in the middle of a LOAD from a .d64 (the transfer in progress, its channel open): after the rewind
+    /// the load goes on to the program's end (it prints PRG OK). Over the true drive (the originals and a 1541 ROM) the LOAD takes 190 frames
+    /// or more, so the snapshot is in its middle, and the drive's track and disk-change timer come back as saved (a disk put in again restarts
+    /// the timer). Over the virtual drive the built-in LOAD is over within a frame or so: the snapshot is at LOADING, and that run is a smoke test.</summary>
     static void RewindMidLoad(CbmKind kind, string n, CbmRoms? roms)
     {
         int start = kind == CbmKind.C64 ? 0x0801 : 0x1001;
@@ -614,10 +623,27 @@ static class CbmTest
         bool MidLoad() => Screen(m).Contains("LOADING", StringComparison.Ordinal);
         while (f < 3000 && !MidLoad()) { Frames(m, 1); f++; }
         Check(MidLoad(), $"{n}: a LOAD from a .d64 is in progress ({f} frames; {FirstLines(Screen(m))})");
+        // the true drive's timer is set to a value that a disk change (which restarts it at DiskChangeCycles) would not leave; its head's
+        // track is noted as the state holds it
+        object? td = TrueDriveOf(m);
+        int half = 0, length = 0;
+        byte[] track = [];
+        if (td != null)
+        {
+            SetField(td, "_diskChange", 123456);
+            half = (int)Field(td, "_trackHalf"); length = (int)Field(td, "_trackLength");
+            track = ((byte[])Field(td, "_track"))[..length];
+        }
         byte[] mid = m.SaveState();
         bool done = RunUntil(m, "PRG OK");
         Check(done, $"{n}: the LOAD runs to the program when it is not rewound ({FirstLines(Screen(m))})");
         string got = Refusal(m, mid);
+        // over the true drive the rewind is to the middle of a LOAD of 190 frames or more: no PRG OK yet, and the drive is as the state holds it
+        bool restored = td == null || ((int)Field(td, "_trackHalf") == half && ((byte[])Field(td, "_track"))[..length].AsSpan().SequenceEqual(track)
+            && (int)Field(td, "_diskChange") == 123456 && !Screen(m).Contains("PRG OK", StringComparison.Ordinal));
+        Check(got == "loaded" && restored,
+            $"{n}: the rewind puts the LOAD back to the middle, with the true drive's track and disk-change timer as saved ({got}, track half {half}, timer {(td == null ? "none" : Field(td, "_diskChange"))})");
+        // the LOAD goes on from there, and the program it delivers prints PRG OK
         bool again = RunUntil(m, "PRG OK");
         Check(got == "loaded" && again, $"{n}: a rewind to the middle of the LOAD goes on to the program ({got}; {FirstLines(Screen(m))})");
     }
