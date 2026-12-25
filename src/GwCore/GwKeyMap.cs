@@ -8,7 +8,7 @@ namespace GwCore;
 /// did (inferred by trying, GWCORE.md): the line that switches the display to the clock is "Time"; of the two that start a game
 /// with sound, the one whose game steps faster at the start is "Game B", the other "Game A"; the lines whose presses move a
 /// figure that stays moved are the movement keys. Which of a pair is left and which right is a guess, except where a
-/// game's artwork map shows it (Mickey Mouse ~ Egg, Parachute).
+/// game's artwork map shows it (Mickey Mouse ~ Egg, Parachute, Turtle Bridge).
 /// </summary>
 public static class GwKeyMap
 {
@@ -20,7 +20,7 @@ public static class GwKeyMap
     public const byte None = 0xFF;
 
     // button order: Left, Right, Up, Down, Game A, Game B, Time, Alarm, Action
-    // SM510: movement on S1 K1-K4, Time / Game B / Game A / Alarm on S2 K1-K4 (Lifeboat, Squish, Tropical Fish, Turtle Bridge)
+    // SM510: movement on S1 K1-K4, Time / Game B / Game A / Alarm on S2 K1-K4 (Lifeboat, Squish, Tropical Fish)
     static readonly byte[] Sm510Default = [0x00, 0x01, 0x02, 0x03, 0x06, 0x05, 0x04, 0x07, LineBa];
     // Donkey Kong: movement on S2, controls on S3, the jump on S1 K4 (a press makes the figure rise and come back)
     static readonly byte[] Sm510DonkeyKong = [0x04, 0x05, 0x06, 0x07, 0x0A, 0x09, 0x08, 0x0B, 0x03];
@@ -28,6 +28,8 @@ public static class GwKeyMap
     static readonly byte[] Sm510GreenHouse = [0x04, 0x05, 0x06, 0x07, 0x0A, 0x09, 0x08, 0x0B, LineBa];
     static readonly byte[] Sm510OilPanic = [0x00, 0x03, 0x01, 0x02, 0x06, 0x05, 0x04, 0x07, LineBa];       // moves on S1 K1 / K4
     static readonly byte[] Sm510RainShower = [0x02, 0x03, 0x00, 0x01, 0x06, 0x05, 0x04, 0x07, LineBa];     // moves on S1 K3 / K4
+    // Turtle Bridge: S1 K1, K2 and K3 all walk the hero right, S1 K4 walks him left (found while making its map, GWARTWORK.md)
+    static readonly byte[] Sm510TurtleBridge = [0x03, 0x01, 0x02, 0x00, 0x06, 0x05, 0x04, 0x07, LineBa];
     // SM-5A: movement on R3, Time / Game B / Game A / Alarm on R4 K1-K4 (Mickey Mouse ~ Egg: four positions on K1-K4).
     // Chef, Octopus, Parachute have no Action line: beta (Action before) is Left on Octopus and Parachute, and does nothing on Chef;
     // Parachute's Right is alpha (the boat goes back across with it), Octopus keeps R3 K4 (not checked against a map).
@@ -44,6 +46,7 @@ public static class GwKeyMap
         0x4DF12B4D => Sm510GreenHouse,                   // Green House
         0x31C288C9 => Sm510OilPanic,                     // Oil Panic
         0x51A2C5C4 => Sm510RainShower,                   // Rain Shower
+        0x284E7224 => Sm510TurtleBridge,                 // Turtle Bridge
         0x2806AB39 => Sm5aChef,                          // Chef
         0xBD27781D => Sm5aBetaLeft,                      // Octopus
         0x392B545E => Sm5aParachute,                     // Parachute

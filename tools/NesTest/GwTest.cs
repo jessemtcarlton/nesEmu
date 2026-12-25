@@ -341,12 +341,14 @@ static class GwTest
         // ---- the button wiring (GwKeyMap: inferred by trying each line on the games, GWCORE.md); CRCs of the dumps
         {
             static int Line(GwChip chip, uint crc, uint button) => GwKeyMap.For(chip, crc)[System.Numerics.BitOperations.TrailingZeroCount(button)];
-            const uint TurtleBridge = 0x284E7224, OilPanic = 0x31C288C9, RainShower = 0x51A2C5C4, DonkeyKong = 0x5180CBF8;
+            const uint TurtleBridge = 0x284E7224, Squish = 0x79CD509C, OilPanic = 0x31C288C9, RainShower = 0x51A2C5C4, DonkeyKong = 0x5180CBF8;
             const uint Mickey = 0xCB820C32, Chef = 0x2806AB39, Octopus = 0xBD27781D, Parachute = 0x392B545E;
             Check("SM510: Time, Game B, Game A on S2 K1-K3",
-                Line(GwChip.Sm510, TurtleBridge, GwInputLayout.Time) == 0x04 && Line(GwChip.Sm510, TurtleBridge, GwInputLayout.GameB) == 0x05
-                && Line(GwChip.Sm510, TurtleBridge, GwInputLayout.GameA) == 0x06);
-            Check("SM510: Left, Right on S1 K1, K2", Line(GwChip.Sm510, TurtleBridge, GwInputLayout.Left) == 0x00 && Line(GwChip.Sm510, TurtleBridge, GwInputLayout.Right) == 0x01);
+                Line(GwChip.Sm510, Squish, GwInputLayout.Time) == 0x04 && Line(GwChip.Sm510, Squish, GwInputLayout.GameB) == 0x05
+                && Line(GwChip.Sm510, Squish, GwInputLayout.GameA) == 0x06 && Line(GwChip.Sm510, TurtleBridge, GwInputLayout.GameA) == 0x06);
+            Check("SM510: Left, Right on S1 K1, K2", Line(GwChip.Sm510, Squish, GwInputLayout.Left) == 0x00 && Line(GwChip.Sm510, Squish, GwInputLayout.Right) == 0x01);
+            Check("Turtle Bridge walks left on S1 K4, right on S1 K2",
+                Line(GwChip.Sm510, TurtleBridge, GwInputLayout.Left) == 0x03 && Line(GwChip.Sm510, TurtleBridge, GwInputLayout.Right) == 0x01);
             Check("Oil Panic moves on S1 K1 / K4", Line(GwChip.Sm510, OilPanic, GwInputLayout.Left) == 0x00 && Line(GwChip.Sm510, OilPanic, GwInputLayout.Right) == 0x03);
             Check("Rain Shower moves on S1 K3 / K4", Line(GwChip.Sm510, RainShower, GwInputLayout.Left) == 0x02 && Line(GwChip.Sm510, RainShower, GwInputLayout.Right) == 0x03);
             Check("Donkey Kong: Game A on S3 K3, movement on S2",
@@ -364,7 +366,7 @@ static class GwTest
                 Line(GwChip.Sm5a, Octopus, GwInputLayout.Left) == GwKeyMap.LineBeta && Line(GwChip.Sm5a, Parachute, GwInputLayout.Left) == GwKeyMap.LineBeta
                 && Line(GwChip.Sm5a, Octopus, GwInputLayout.Right) == 0x03 && Line(GwChip.Sm5a, Parachute, GwInputLayout.Right) == GwKeyMap.LineBa);
             var gw = Boot(new Asm(4096).At(Acl510).B(0x00));
-            GwKeyMap.Apply(gw.Cpu, GwKeyMap.For(GwChip.Sm510, TurtleBridge), GwInputLayout.GameA | GwInputLayout.Left);
+            GwKeyMap.Apply(gw.Cpu, GwKeyMap.For(GwChip.Sm510, Squish), GwInputLayout.GameA | GwInputLayout.Left);
             Check("Apply: Game A and Left close S2 K3 and S1 K1", gw.Cpu.KeyMatrix == ((1u << 6) | 1u) && !gw.Cpu.KeyBa);
         }
         Console.WriteLine(fails == 0 ? $"cpu: {checks} checks ok" : $"cpu: {fails} of {checks} failed");
@@ -604,7 +606,7 @@ static class GwTest
                 + $"Right {(rightMoves ? "moves" : "does nothing")} ({right.Lit.Count} new)");
         }
         Console.WriteLine(bad == 0 ? "play: all games start and move" : $"play: {bad} game(s) failed");
-        return bad + BoatChecks(dir);
+        return bad + BoatChecks(dir) + WalkChecks(dir);
     }
 
     /// <summary>Parachute's boat (segments 47 in the middle, 56 and 63 at the ends; parachute.gwart) is walked to each end and
@@ -639,6 +641,50 @@ static class GwTest
         bool ok = string.Join(",", seen) == "47,63,47,56,47,63";
         Console.WriteLine(ok ? "boat: Parachute's boat goes both ways (47, 63, 47, 56, 47, 63)" : $"boat: FAIL, Parachute's boat went {string.Join(", ", seen)}");
         return ok ? 0 : 1;
+    }
+
+    /// <summary>A figure walked both ways with the unit's own buttons, for games whose button table was fixed with a map's help:
+    /// per game, the presses, the figure's segments (from its map) with the place each stands for, and the places it must pass.</summary>
+    static readonly (uint Crc, string Name, (uint Button, int At)[] Presses, (int Segment, int Place)[] Figure, int[] Places)[] Walks =
+    [
+        // Turtle Bridge: Right twice (onto turtles 1 and 2, carrying the bag), Left once (back onto turtle 1); hero_0..3 in
+        // turtle-bridge.gwart. Left was S1 K1, which walks him right like K2 and K3; S1 K4 walks him left.
+        (0x284E7224, "Turtle Bridge's hero", [(GwInputLayout.GameA, 100), (GwInputLayout.Right, 200), (GwInputLayout.Right, 300), (GwInputLayout.Left, 400)],
+            [(106, 0), (122, 0), (88, 1), (89, 1), (23, 2), (61, 2), (29, 3), (95, 3)], [0, 1, 2, 1]),
+    ];
+
+    static int WalkChecks(string dir)
+    {
+        int bad = 0;
+        var dumps = new Dictionary<uint, string>();
+        foreach (string p in Directory.EnumerateFiles(dir, "*.zip").Order(StringComparer.Ordinal))
+        {
+            try { dumps.TryAdd(Cartridge.Crc32Of(ReadRom(p)), p); }
+            catch (InvalidDataException) { }
+        }
+        foreach (var (crc, name, presses, figure, places) in Walks)
+        {
+            if (!dumps.TryGetValue(crc, out string? path)) { Console.WriteLine($"walk: no dump for {name}, skipped"); continue; }
+            var gw = new Gw { DiscardAudio = true };
+            gw.Load(ReadRom(path));
+            int end = presses.Max(p => p.At) + 100;
+            var seen = new List<int>();
+            for (int f = 0; f < end; f++)
+            {
+                uint b = 0;
+                foreach (var (button, at) in presses) if (f >= at && f < at + 10) b |= button;
+                gw.Buttons = b;
+                gw.RunFrame();
+                if (f < presses[0].At + 10) continue;   // the power-on test lights everything
+                var lv = gw.SegmentLevels;
+                foreach (var (segment, place) in figure)
+                    if (lv[segment] * 2 >= Gw.LcdSamplesPerFrame && (seen.Count == 0 || seen[^1] != place)) seen.Add(place);
+            }
+            bool ok = seen.SequenceEqual(places);
+            if (!ok) bad++;
+            Console.WriteLine(ok ? $"walk: {name} goes both ways ({string.Join(", ", places)})" : $"walk: FAIL, {name} went {string.Join(", ", seen)} (expected {string.Join(", ", places)})");
+        }
+        return bad;
     }
 
     static uint[] Scale2(uint[] src)

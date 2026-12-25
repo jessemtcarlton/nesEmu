@@ -1,7 +1,7 @@
 # Game & Watch artwork from .mgw packages: provenance
 
 `src/NesCore/GameAndWatch` (the bzip2 decoder, the .mgw reader, the .rle picture decoder, the artwork map format and the compositor),
-the maps in `src/NesCore/Resources/GwArt` (two so far, see the end) and the Game & Watch core's use of them were written without reading any emulator's or
+the maps in `src/NesCore/Resources/GwArt` (see the end) and the Game & Watch core's use of them were written without reading any emulator's or
 simulator's source code. In particular nothing of gw-libretro, of the project that made the .mgw packages, of MAME (its
 `hh_sm510` / `sm510` drivers, its layout or artwork files) or of any Game & Watch port was looked at. The package format was
 inferred from the user's own files by inspecting them and checking each guess against the decoded pictures; the maps were
@@ -110,6 +110,7 @@ user's files, `gwarttest` checks each map against the core's segment table for i
 |---|---|---|---|
 | Mickey Mouse ~ Egg (World), SM-5A | Mickey Mouse (Nintendo, Wide Screen) | all 72 mapped | Output 31 is lit only by the lamp test (taken as Minnie's second arm, unverified). The core never scores a catch: with Mickey at any of his four places, every egg reaching a ramp's end breaks, so which ramp of a side a key reaches is not shown; Up and Right are drawn at the upper ramps (a guess). The package's second bell picture has no output. |
 | Parachute (World), SM-5A | Parachute (Nintendo, Wide Screen) | all 72 mapped | The rotor runs through three outputs, two lit at a time, for the package's two rotor pictures (drawn: 7 one, 35 or 71 the other; unverified); the MISS label is drawn with the first miss mark (no output lights only after a miss). The boat moves left on beta and right on alpha (the Right button was R3 / K4, which lights the alarm figures and output 57; Right is now alpha, and the boat walks to both ends and back); lane x1 and the palm swing were seen only in the clock's demo. |
+| Turtle Bridge (World), SM510 | Turtle Bridge (Nintendo, Wide Screen) | 129 of 132 mapped (24, 57, 58 never lit) | The Left button was S1 K1, which walks the hero right like K2 and K3; S1 K4 walks him left (Left is now S1 K4, checked by `gwtest --roms`'s walk). Each of the hero's six places has two poses, each with its own bag output; the hero alone (on the walks back) shows which output of a pair is the hero, except miss 5's pair. Outputs 1, 34, 36, 41 and 55 light only in the lamp test and are drawn as the package's fifth alarm picture, which nothing else lights (a guess). The right-hand tourist (two bs outputs, H1 and H4) blinks every 4 seconds in play and in the clock; MISS lights with the first fall and in the clock. Turtle 3's dive and fish were seen only in the clock's demo; the alarm's second wing only while the S3 K4 line (no button) is held. The score counted 0 to 6 in scripted play (single digits only); three falls end the game. |
 
 Positions are judged by eye against the background's printed scenery (an egg on its printed ramp, a figure's feet on the
 grass, the boat on the water), by laying the decoded pictures over the background in the scratch folder; they are this
@@ -139,8 +140,8 @@ instruction table); the Mickey map's Up / Right at the upper ramps stays a guess
 
 ## Not mapped yet
 
-Turtle Bridge (SM510), and Donkey Kong and Lifeboat (SM510, Multi Screen: backgrounds of 606 x 748 and 974 x 532, taller
-than the 240-line wide picture) have packages in the user's folder but no map yet. Chef, Green House, Octopus, Oil Panic,
+Donkey Kong and Lifeboat (SM510, Multi Screen: backgrounds of 606 x 748 and 974 x 532, taller than the 240-line wide
+picture) have packages in the user's folder but no map yet. Chef, Green House, Octopus, Oil Panic,
 Rain Shower, Squish and Tropical Fish have no package there.
 
 ## Earlier: why no map shipped at first

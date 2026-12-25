@@ -359,6 +359,7 @@ static class GwArtTest
     [
         (0xCB820C32, "Mickey Mouse ~ Egg", Gw.Sm5aRomSize, []),
         (0x392B545E, "Parachute", Gw.Sm5aRomSize, []),
+        (0x284E7224, "Turtle Bridge", Gw.Sm510RomSize, [24, 57, 58]),
     ];
 
     /// <summary>Each built-in map: its CRC is a known dump's, every segment output the core has for that chip is mapped (or
@@ -718,6 +719,7 @@ static class GwArtTest
                     else NesCore.Display.PngWriter.Save(png, gw.FrameBuffer, art.Width, art.Height);
                 }
             }
+            if (shots != null) ClockShot(GwTest.ReadRom(zip), art, Path.Combine(shots, $"{map.Source}-clock-1058.png"));
             var lit = Enumerable.Range(0, ever.Length).Where(i => ever[i]).ToList();
             var unmapped = lit.Where(i => !mapped.Contains(i)).ToList();
             // every segment the game lights (the lamp test after ACL, then the scripted play) must be mapped, and every picture
@@ -732,6 +734,22 @@ static class GwArtTest
         }
         Console.WriteLine(bad == 0 ? "mgw: ok" : $"mgw: {bad} map(s) failed (unbuildable or not checked, a lit segment unmapped, or a picture missing)");
         return bad;
+    }
+
+    /// <summary>A shot of the clock at 10:58 AM: Time at frame 100 (an SM510 game shows its lamp test until a key), then the clock
+    /// left to run from 12:00 AM, 64 frames a second, so the hours' leading 1, both hour digits and the minutes all show.</summary>
+    static void ClockShot(byte[] rom, GwArtwork art, string png)
+    {
+        var gw = new Gw { DiscardAudio = true };
+        gw.Load(rom, art);
+        const int TimeAt = 100, Frames = TimeAt + (((10 * 60) + 58) * 60 * 64) + 64;
+        for (int f = 0; f < Frames; f++)
+        {
+            gw.Buttons = f is >= TimeAt and < TimeAt + 10 ? GwInputLayout.Time : 0u;
+            gw.RunFrame();
+        }
+        if (gw.ArtworkHd is { } hd) NesCore.Display.PngWriter.Save(png, hd, GwArtwork.HdWidth, art.HdHeight);
+        else NesCore.Display.PngWriter.Save(png, gw.FrameBuffer, art.Width, art.Height);
     }
 
     // ---------------------------------------------------------------- the black-box tool
