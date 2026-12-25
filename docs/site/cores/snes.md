@@ -240,8 +240,9 @@ own, not a cartridge board: `SnesMsu1` (`SnesMsu1.cs`, `SnesMsu1.Track.cs`) answ
   track is opened when its busy time ends; a missing or unreadable track sets the error bit and plays silence.
 - **Tracks.** Opened only when selected and read in 16 KB windows as the sound needs them, never all at once. A track
   loops at its loop point, or stops at its end when it does not repeat; a loop point at or past the end loops from the start.
-  A deflated file over 8 MiB uncompressed is refused (its error bit is set and the media keeps the reason): each loop or seek
-  back inflates it again from its first byte, so the zip should store the tracks uncompressed. The playback position is kept on an unwrapped time
+  A deflated file over 8 MiB uncompressed is refused at load (the host shows the reason, and the track reads as missing). A deflated
+  file under that is inflated once when it opens, into memory, so a loop back or a rewind is a seek in that copy; the zip should still
+  store the tracks uncompressed, which are read in place with no cap. The playback position is kept on an unwrapped time
   line, so a host sample just before a loop is read from the end of the track.
 - **Mixing.** Each host sample of `SnesApu.Output` adds the track at the host sample's moment (linear interpolation of the
   44.1 kHz frames), scaled by the volume register: linear, 255 full and 127 half, as the page says. A change of volume is
@@ -256,10 +257,10 @@ own, not a cartridge board: `SnesMsu1` (`SnesMsu1.cs`, `SnesMsu1.Track.cs`) answ
   ("... can't be hosted", naming the files). A joiner plays the host's game without its own files, so its chip is absent and
   its state follows the host's. (The libretro front end's own netplay can't refuse a game with the files; that is not checked
   here.)
-- **Not done.** The later revisions' resume bit is ignored. The refusal reason of a deflated file over the cap is kept by the
-  media, and the apps don't show it yet (the track just reads as missing). A deflated track under the cap still inflates again
-  for each loop back to its start. The playback's allocation is not zero: the worst second of a 6 MB deflated track allocates a
-  few KB, not traced further, and the bound is checked. The Android picker can't list the folder, so the files are not found there.
+- **Not done.** The later revisions' resume bit is ignored. A deflated file over the cap is refused at load: the host shows the
+  reason as a notice (libretro logs it), and the track reads as missing. The playback does not allocate per sample; a loop or a
+  rewind allocates a few hundred bytes (the state walk's own packing), not zero. The Android picker can't list the folder, so the
+  files are not found there.
 
 ## Firmware
 
@@ -284,7 +285,11 @@ choice, nothing firmware-related travels with save states.
 - The Cx4 data ROM is rebuilt, not saved; the chip's RAM, ports and registers are saved.
 - `StateHash` (FNV-1a over both CPUs, clocks, all RAMs and key PPU registers) is used for desync checks.
 - The audio resampler position is saved; the old `_accN` field is kept always zero so the layout does not change.
-- The MSU-1 chip's registers and playback position are saved as `Snes.Msu` (the files are not; see the MSU-1 section).
+- The MSU-1 chip's registers and playback position are a section after the console's own body: the magic `MSS1`, the chip's layout
+  signature, the length, then the chip's fields. It is written only for a game with the chip, and read only when it is present, so a
+  state without it loads as before, and a state of a game with the files loads only with them. The chip is not part of the console's
+  layout signature. The files are not saved. A section is checked before the chip changes; a wrong magic, signature, length or a walk that
+  does not use exactly its length is refused with the console unchanged.
 
 ## Testing
 
@@ -294,7 +299,7 @@ choice, nothing firmware-related travels with save states.
 | `NesTest snestest --part spc` | SingleStepTests SPC700 (SLEEP / STOP skipped) | All pass (commit `8c6462a`) |
 | `NesTest snestest --part roms` | gilyon cputest-basic / cputest-full / spctest; krom CPU tests; krom picture ROMs shown after 2 s | gilyon all "Success", krom CPU 30/30 (commit `d6013bf`) |
 | `NesTest snestest --part state` | Sample counts at 44100 / 48000 Hz, determinism of two consoles, raw and file save-state round trips, damaged state refused | (no stored figure) |
-| `NesTest msutest` (`SnesMsuTest*.cs`) | MSU-1 on synthetic files, written by the test: ID, data port (busy reads, the 32-bit wrap), track select (busy bits, stop), control writes while busy, loop, stop and repeat change, loop past the end, missing track, linear and ramped volume, the level and loop click after resampling, the soft limit, zip entries (stored and deflated, read in any order), the 8 MiB deflate cap, a damaged deflated track through `RunFrame`, a 6 MB deflated track to its end, the bus at $2000, save states (into a new console, into a game without the files, the state hash), the library, the netplay refusal, the joiner, the movie render against live play, the movie flag, closing the game | 76 of 76 checks pass (two runs, this build) |
+| `NesTest msutest` (`SnesMsuTest*.cs`) | MSU-1 on synthetic files, written by the test: ID, data port (busy reads, the 32-bit wrap), track select (busy bits, stop), control writes while busy, loop, stop and repeat change, loop past the end, missing track, linear and ramped volume, the level and loop click after resampling, the soft limit, zip entries (stored and deflated, read in any order), the 8 MiB deflate cap and its notice at the host, a damaged deflated track through `RunFrame`, an opener that refuses access (no throw out of the frame), a 6 MB noise-like deflated track to its end and its repeat and rewind steps, the bus at $2000, save states (into a new console, into a game without the files, the state hash, the section's magic, signature, length and trailing bytes refused with the console unchanged), a reset returns the chip to its power-on state, the library, the netplay refusal, the joiner, the movie render against live play, the movie flag, closing the game, the libretro unload closing the files | 92 of 92 checks pass (two runs, this build); `NesTest statewalk snes` passes (a raw load allocates 376 B, as on main) |
 | `NesTest coretest` (`CoreTest.Snes.cs`) | Rewind, run-ahead with exact audio, rollback netplay, movies with a power cycle, RAM search, achievements map | All pass (commit `0769a3c`) |
 | `NesTest sneschips` | Chip command checks (DSP-1 protocol and commands, DSP-2, ST010, Cx4 programs and data ROM) | 50 DSP-1 checks at the time of `c31ea93`; later commits add DSP-2, Cx4, ST010 checks |
 | `NesTest sneschips sweep` | Boots every chip game of a set for 60 s | 16 DSP-1 games load and run (SNESCHIPS.md) |

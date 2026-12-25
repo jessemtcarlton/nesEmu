@@ -30,7 +30,7 @@
     { "suite": "SingleStepTests 65816", "command": "NesTest snestest --part cpu", "result": "5,080,136 / 5,080,400 (the rest: emulation-mode (dp,X) page wrap, following a hardware note)", "passed": 5080136, "total": 5080400, "source": "commit 8c6462a" },
     { "suite": "SingleStepTests SPC700", "command": "NesTest snestest --part spc", "result": "all pass", "source": "commit 8c6462a" },
     { "suite": "gilyon cputest-basic/full, spctest; krom CPU tests", "command": "NesTest snestest --part roms", "result": "all Success; krom 30/30", "passed": 30, "total": 30, "source": "commit d6013bf" },
-    { "suite": "MSU-1 (synthetic files written by the test)", "command": "NesTest msutest", "result": "76 of 76 checks pass (two runs)", "passed": 76, "total": 76, "source": "this change" },
+    { "suite": "MSU-1 (synthetic files written by the test)", "command": "NesTest msutest", "result": "92 of 92 checks pass (two runs)", "passed": 92, "total": 92, "source": "this change" },
     { "suite": "Enhancement chips", "command": "NesTest sneschips", "result": "50 DSP-1 checks (c31ea93), plus DSP-2, Cx4 and ST010 checks", "source": "commit messages" }
   ],
   "compat": ["snes", "bs"],

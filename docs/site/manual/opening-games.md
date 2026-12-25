@@ -96,8 +96,8 @@ sound chip. Put the files in the game's folder with the game's name (without its
 A game with a `.msu` file beside it runs with the add-on, and a game without one runs as it always did. The files are read
 where they are, as the game asks for them: a track is open only while it plays, and the files are never copied. A track
 that is missing plays as silence. In a zip, put the `.msu` and `.pcm` files in the same folder of the zip as the game. Store
-the tracks uncompressed in the zip: a compressed (deflated) file over 8 MB is refused, so its track is missing, because a
-loop back has to unpack it again from the start. The library lists the game once, and the files themselves are not listed as
+the tracks uncompressed in the zip: a compressed (deflated) file over 8 MB is refused, so its track is missing, and the app says why
+when the game opens (a compressed track is unpacked once, into memory, so the cap is the size it may take). The library lists the game once, and the files themselves are not listed as
 games. A save state made with the files loads only with the files beside the game; without them it says so and is not loaded. On Android, open the game from the library
 folder (as with discs): the picker does not list the folder, so a game opened from it runs without its files.
 
