@@ -1282,7 +1282,7 @@ static partial class CbmTest
         // (the interrupts masked, so the program reaches READY. and only the vector decides)
         byte[] noCart = [0x01, 0x08, 0x0B, 0x08, 0x0A, 0x00, 0x9E, 0x32, 0x30, 0x36, 0x31, 0x00, 0x00, 0x00, 0xA9, 0x7F, 0x8D, 0x0D, 0xDC, 0xA9, 0x00, 0x8D, 0x1A, 0xD0, 0xA9, 0x00, 0x8D, 0x14, 0x03, 0xA9, 0xDE, 0x8D, 0x15, 0x03, 0x60];
         r = Judge(CbmKind.C64, noCart, "io.prg", "Test Toolkit (Program).prg", 20);
-        Check(r.Status != "utility", $"compat: the same vector with no cartridge is not a utility ({r.Status}: {r.Detail})");
+        Check(r.Status == "basic-ready", $"compat: the same vector with no cartridge is basic-ready, not a utility ({r.Status}: {r.Detail})");
         // a 16K type-0 image with GAME active as well as EXROM: its ROMH is at A000h, so a vector there is outside the firmware
         // a 16K cartridge replaces BASIC's ROM at A000h, so BASIC's own cold start (which sets the vectors) cannot be run from it: the cartridge
         // sets the KERNAL, the pointers (TXTTAB 0800h, MEMSIZ A000h) and its vector, and prints READY. on a loop
