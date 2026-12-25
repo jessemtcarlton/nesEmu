@@ -256,8 +256,8 @@ one opcode ahead of the CPU (a few clocks). Every register, flag, buffer, the co
 caches are plain fields of the chip, saved and loaded in place by the state walker, so save states, rewind, run-ahead and
 netplay carry them; the link to the console and the diagnostics hook are `[NonState]`.
 
-Yoshi's Island's state check (`sneschips trace <game> 600 --count 0 --statecheck`) failed: a state saved at frame 600 and
-loaded into a second console gave a different picture 300 frames on (reported at frames 300 and 1200 too). No Super FX field was missing. A comparison of
+Yoshi's Island's state check (`sneschips trace <game> 600 --count 0 --statecheck`) failed: a state saved at frame 300, 600 or
+1200 and loaded into a second console gave a different picture 300 frames on. No Super FX field was missing. A comparison of
 every field of both consoles after the load, the `[NonState]` ones and the GSU's caches included, found the saved fields
 equal for 300 frames, and `StateHash` with them; only the picture differed. That is the console's renderer, which a state
 does not save, and two things in it depended on what had been drawn before:
@@ -271,8 +271,9 @@ does not save, and two things in it depended on what had been drawn before:
   compares the whole buffer, so it failed although the pictures were equal. `ComposeFrame` now clears the buffer past a
   smaller frame.
 
-The emulated state never diverged, so rewind, run-ahead and netplay stayed in step; only the picture after a load could
-differ from an uninterrupted run's. Star Fox, Doom and Stunt Race FX passed the check before and after the change. The checks
+The check fails at all three frames with both fixes taken out; with only the layer fix it still fails at 600 and 1200,
+and with only the buffer clear it fails at 300. The emulated state never diverged, so rewind, run-ahead and netplay stayed
+in step; only the picture after a load could differ from an uninterrupted run's. Star Fox, Doom and Stunt Race FX passed the check before and after the change. The checks
 are in `snestest --part state` (`tools/NesTest/SnesTest.Layers.cs`, synthetic cartridge).
 
 A core bug found by Vortex (not a Super FX behaviour): the H/V timer IRQ was checked on the CPU's clock steps only, so an
@@ -317,7 +318,7 @@ looked at:
 
 ### Checks
 
-`NesTest gsutest` (163 checks, `tools/NesTest/SuperFxTest.cs` and `SuperFxTest.Bus.cs`): the ALU and flags of each group,
+`NesTest gsutest` (184 checks, `tools/NesTest/SuperFxTest.cs` and `SuperFxTest.Bus.cs`): the ALU and flags of each group,
 the ALT prefixes, the branches with their delay byte, LOOP, LINK, JMP and LJMP, the code cache (CACHE and CBR, the cache with
 no bank, the Super NES's reads and writes of the cache, the write of GO = 0), the ROM buffer (its wait at both clocks, the old
 bank after ROMB, the refetch on INC / DEC R14), RAM words and bytes with odd addresses, RAMBR, the multiplies (FMULT into R4 too), STOP with
