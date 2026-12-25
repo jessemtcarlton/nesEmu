@@ -232,7 +232,7 @@ static partial class SuperFxTest
             back.Load(Cart(rows, scmr: 0x19));
             back.LoadState(msuState);
             check("a Super FX state saved with the MSU-1 files loads with the chip (the chip's track select and play come back)",
-                back.Msu != null && back.Msu.SelectedTrack == withChip.Msu.SelectedTrack && back.Msu.PlayBit == withChip.Msu.PlayBit && Same(withChip.SuperFx, back.SuperFx!),
+                back.Msu != null && back.Msu.SelectedTrack == withChip.Msu.SelectedTrack && back.Msu.PlayBit == withChip.Msu.PlayBit && Same(withChip.SuperFx!, back.SuperFx!),
                 $"chip {back.Msu != null}");
             for (int f = 0; f < 10; f++) { withChip.RunFrame(); back.RunFrame(); }
             check("the Super FX state with the chip: both consoles then have the same state", withChip.StateHash() == back.StateHash(),
@@ -247,7 +247,7 @@ static partial class SuperFxTest
             try { into.LoadState(bareState); }
             catch (Exception e) { bareErr = e.GetType().Name + ": " + e.Message; }
             check("a Super FX state saved without the files loads into a game with them (the chip at power-on, the GSU as saved)",
-                bareErr == null && into.Msu != null && !into.Msu.PlayBit && into.Msu.SelectedTrack == 0 && Same(bare.SuperFx, into.SuperFx!),
+                bareErr == null && into.Msu != null && !into.Msu.PlayBit && into.Msu.SelectedTrack == 0 && Same(bare.SuperFx!, into.SuperFx!),
                 bareErr ?? "loaded");
         }
 
