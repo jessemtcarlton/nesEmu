@@ -80,6 +80,9 @@ generic grid of all common x segment outputs (288 x 152): one cell per segment, 
 dark grey on a light grey-green, darkness = the share of the frame the segment was driven. Frame rate 64 Hz, the SM510 data
 book's LCD frame frequency.
 
+A game with an artwork map (`src/NesCore/Resources/GwArt`) shows the unit's own pictures from the user's .mgw file instead;
+the format, the maps and why none ships yet are in [GWARTWORK.md](GWARTWORK.md).
+
 ## What each part is based on
 
 | Part | Source |

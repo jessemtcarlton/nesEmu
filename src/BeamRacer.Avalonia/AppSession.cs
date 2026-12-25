@@ -71,6 +71,8 @@ sealed class AppSession : IDisposable
         h.PceSixButtonSetting = s.PceSixButton;
         h.PceMultitapSetting = s.PceMultitap;
         h.PmRumbleSetting = s.PmRumble;
+        h.GwArtworkFolderSetting = s.GwArtworkFolder;
+        h.GwLibraryFolder = () => s.Library.EffectiveFolder;
         h.C64SwapJoysticksSetting = s.C64SwapJoysticks;
         h.CbmBorderSetting = s.CbmBorder;
         var enh = NesCore.Systems.EnhancementSet.Empty;

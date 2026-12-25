@@ -1,4 +1,5 @@
 using NesCore;
+using NesCore.GameAndWatch;
 using NesCore.Systems;
 
 namespace GwCore;
@@ -6,8 +7,8 @@ namespace GwCore;
 /// <summary>
 /// A Nintendo Game &amp; Watch unit: one Sharp SM510 or SM-5A microcontroller (chosen by the program ROM's size), its segment
 /// LCD, the key matrix and the piezo buzzer. A frame is one LCD frame of the data books' 1/4 (SM510) or 1/2 (SM-5A) duty drive,
-/// 64 a second: 256 instruction cycles of 61 us. The real units' LCD artwork is not reproduced: the picture is a generic grid
-/// of every common x segment output (Gw.Display.cs). Sources: Sharp's data books (docs/cleanroom/GWCORE.md).
+/// 64 a second: 256 instruction cycles of 61 us. The picture is the unit's artwork from the user's .mgw package where this
+/// project has a map for the game, else a generic grid of every common x segment output (Gw.Display.cs). Sources: Sharp's data books (docs/cleanroom/GWCORE.md).
 /// </summary>
 public sealed partial class Gw
 {
@@ -49,8 +50,9 @@ public sealed partial class Gw
     public static bool LooksLikeProgram(ReadOnlySpan<byte> rom) => RomFiles.IsGameAndWatchProgram(rom, rom.Length);
 
     /// <summary>Loads a program ROM dump (1,856 bytes: SM-5A; 4,096 bytes: SM510) and powers on. Throws
-    /// <see cref="InvalidDataException"/> for any other size.</summary>
-    public void Load(byte[] rom)
+    /// <see cref="InvalidDataException"/> for any other size. <paramref name="artwork"/>: the unit's artwork to show
+    /// (<see cref="GwArtwork.Find"/>; used only when its map is for this ROM), or null for the segment grid.</summary>
+    public void Load(byte[] rom, GwArtwork? artwork = null)
     {
         ArgumentNullException.ThrowIfNull(rom);
         GwChip chip = rom.Length switch
@@ -64,6 +66,7 @@ public sealed partial class Gw
         _romCrc = Cartridge.Crc32Of(_rom);
         _keyLines = GwKeyMap.For(chip, _romCrc).ToArray();
         Cpu.Attach(_rom, chip);
+        UseArtwork(artwork != null && artwork.Map.Roms.Contains(_romCrc) ? artwork : null);
         Array.Clear(FrameBuffer);
         PowerOn();
     }

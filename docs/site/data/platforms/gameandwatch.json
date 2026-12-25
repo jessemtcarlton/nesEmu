@@ -4,12 +4,34 @@
   "name": "Game & Watch",
   "maker": "Nintendo",
   "status": "partial",
-  "summary": "Sharp SM510 / SM-5A MCUs from the data books, shown as a generic LCD segment grid (no per-game artwork); in both apps with content and folder detection and pad mapping.",
+  "summary": "Sharp SM510 / SM-5A MCUs from the data books, shown as a generic LCD segment grid; the unit's artwork from the user's own .mgw files is read, decoded and composited for games with a map (none mapped yet); in both apps with content and folder detection and pad mapping.",
+  "core": "cores/gameandwatch.md",
+  "cleanroom": [
+    "../cleanroom/GWCORE.md",
+    "../cleanroom/GWARTWORK.md"
+  ],
+  "code": [
+    "src/GwCore",
+    "src/NesCore/GameAndWatch"
+  ],
   "variants": [
     {
       "name": "Game & Watch (SM510 / SM-5A)",
       "status": "partial"
+    },
+    {
+      "name": "Artwork from .mgw files (reader, .rle decoder, compositor, both apps and libretro)",
+      "status": "partial",
+      "notes": "no per-game map ships yet; games show the segment grid"
     }
   ],
-  "compat": []
+  "tests": [],
+  "compat": [],
+  "knownIssues": [
+    {
+      "title": "No artwork maps yet",
+      "detail": "Maps are worked out by running each game on the core. Mickey Mouse ~ Egg (SM-5A) never lights a segment for Mickey and its H2 outputs change on every sample while a key is held; Turtle Bridge (SM510) shows the clock but no button starts a game. Until the core plays them as the unit does, every game shows the segment grid.",
+      "source": "docs/cleanroom/GWARTWORK.md"
+    }
+  ]
 }

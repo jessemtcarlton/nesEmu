@@ -1,9 +1,11 @@
 using NesCore;
+using NesCore.GameAndWatch;
 
 namespace GwCore;
 
-// The picture: a generic grid of the chip's LCD outputs, not the unit's artwork. No public document places a game's segments,
-// so every (common, segment output) pair gets a cell: rows are the commons of the first segment group, then of the second
+// The picture: the unit's artwork when the user's .mgw package and this project's map for the game were found (Artwork,
+// NesCore.GameAndWatch.GwArtwork), else a generic grid of the chip's LCD outputs. No public document places a game's segments,
+// so the grid gives every (common, segment output) pair a cell: rows are the commons of the first segment group, then of the second
 // (SM510: a1-a16 then b1-b16, with bs in the last column; SM-5A: W1-W4 on H1, then W1'-W4' on H2), columns the segment
 // outputs. Each common has its own shape (H1 a bar, H2 an upright bar, H3 a dot, H4 a square) so a segment's common can be
 // told at a glance. A segment's darkness is the share of the frame it was on (the LCD averages its drive).
@@ -14,17 +16,48 @@ public sealed partial class Gw
     const int LcdSamples = 8;
     const int SegmentCount = 132;
 
-    /// <summary>Width of the picture.</summary>
+    /// <summary>Width of the segment grid (the picture without artwork; with it, <see cref="PictureWidth"/>).</summary>
     public const int FrameWidth = (2 * Margin) + (Columns * Cell);
-    /// <summary>Height of the picture.</summary>
+    /// <summary>Height of the segment grid (the picture without artwork; with it, <see cref="PictureHeight"/>).</summary>
     public const int FrameHeight = (2 * Margin) + (Rows * Cell) + GroupGap;
 
     const uint Background = 0xFFC3CCB4;   // the light grey-green of an unlit LCD
     const uint Ghost = 0xFFB6C0A6;        // an off segment, faintly
     const uint Ink = 0xFF2B2F29;          // an on segment
 
-    /// <summary>The picture of the last frame (0xAARRGGBB, <see cref="FrameWidth"/> x <see cref="FrameHeight"/>).</summary>
-    [NonState] public readonly uint[] FrameBuffer = new uint[FrameWidth * FrameHeight];
+    [NonState] readonly uint[] _grid = new uint[FrameWidth * FrameHeight];
+    [NonState] uint[] _picture = [];
+    [NonState] uint[] _hd = [];
+    [NonState] GwArtwork? _artwork;
+    /// <summary>The segment levels and buttons the artwork picture was last drawn for (a frame that changes neither is not drawn again).</summary>
+    [NonState] readonly byte[] _drawnLevels = new byte[SegmentCount];
+    [NonState] uint _drawnButtons;
+    [NonState] bool _drawn;
+
+    /// <summary>The picture of the last frame (0xAARRGGBB, <see cref="PictureWidth"/> x <see cref="PictureHeight"/>).</summary>
+    public uint[] FrameBuffer => _artwork != null ? _picture : _grid;
+
+    /// <summary>The unit's artwork the picture shows, or null (the segment grid). Set by <see cref="Load"/>.</summary>
+    public GwArtwork? Artwork => _artwork;
+
+    /// <summary>Width of the picture: the artwork's console picture, else the grid's.</summary>
+    public int PictureWidth => _artwork?.Width ?? FrameWidth;
+    /// <summary>Height of the picture: the artwork's console picture, else the grid's.</summary>
+    public int PictureHeight => _artwork?.Height ?? FrameHeight;
+
+    /// <summary>With artwork: the same frame at <see cref="GwArtwork.HdWidth"/> x (<see cref="PictureHeight"/> *
+    /// <see cref="GwArtwork.HdScale"/>), for the renderers' HD picture over the squeezed front (FrontFrame.SqueezeWide's layout);
+    /// null without.</summary>
+    public uint[]? ArtworkHd => _artwork != null ? _hd : null;
+
+    /// <summary>Uses <paramref name="artwork"/> (null = the grid) for the picture from now on; the picture is drawn again.</summary>
+    void UseArtwork(GwArtwork? artwork)
+    {
+        _artwork = artwork;
+        _picture = artwork == null ? [] : new uint[artwork.Width * artwork.Height];
+        _hd = artwork == null ? [] : new uint[GwArtwork.HdWidth * artwork.HdHeight];
+        _drawn = false;
+    }
 
     /// <summary>How many of this frame's samples saw each segment on (SM510 index common * 33 + column; SM-5A (common * 4 +
     /// line) * 9 + column).</summary>
@@ -86,7 +119,24 @@ public sealed partial class Gw
 
     void Draw()
     {
-        Array.Fill(FrameBuffer, Background);
+        if (_artwork != null)
+        {
+            // the LCD often holds still for many frames: draw only when a segment or a button changed
+            var levels = _segmentLevel.AsSpan();
+            if (_drawn && levels.SequenceEqual(_drawnLevels) && _buttons == _drawnButtons) return;
+            levels.CopyTo(_drawnLevels);
+            _drawnButtons = _buttons;
+            _drawn = true;
+            _artwork.Compose(SegmentLevels, LcdSamples, _buttons, _picture, _hd);
+            return;
+        }
+        DrawGrid();
+    }
+
+    void DrawGrid()
+    {
+        var frame = _grid;
+        Array.Fill(frame, Background);
         bool sm510 = Cpu.Chip == GwChip.Sm510;
         for (int row = 0; row < Rows; row++)
         {
@@ -105,7 +155,7 @@ public sealed partial class Gw
                 {
                     int o = ((y0 + y) * FrameWidth) + x0;
                     for (int x = 0; x < Cell; x++)
-                        if (Shapes[shape + (y * Cell) + x]) FrameBuffer[o + x] = color;
+                        if (Shapes[shape + (y * Cell) + x]) frame[o + x] = color;
                 }
             }
         }

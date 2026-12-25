@@ -24,6 +24,8 @@
     <EmbeddedResource Include="Resources\CheatDb\nes-cheats.txt.gz" LogicalName="NesCore.nes-cheats.txt.gz" />
     <!-- Save-state field layouts of the builds that wrote version 1 states, recovered from the git history, see StateFormat.cs -->
     <EmbeddedResource Include="Resources\state-layouts-v1.txt.gz" LogicalName="NesCore.state-layouts-v1.txt.gz" />
+    <!-- Game & Watch artwork maps (this project's own data: which .mgw picture each segment lights and where), see GameAndWatch/GwArtMap.cs -->
+    <EmbeddedResource Include="Resources\GwArt\*.gwart" LogicalName="NesCore.GwArt.%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="MoonSharp" Version="2.0.0" />

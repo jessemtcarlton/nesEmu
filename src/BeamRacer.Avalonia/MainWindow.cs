@@ -171,6 +171,19 @@ sealed class MainWindow : Window, IAppUi
         }
     }
 
+    public async void ChooseGwArtworkFolder()
+    {
+        try
+        {
+            var picked = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = "Folder with Game & Watch .mgw files (read only)", AllowMultiple = false }).ConfigureAwait(true);
+            if (picked.Count > 0 && picked[0].TryGetLocalPath() is { } path) _commands.SetGwArtworkFolder(path);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            Status("Artwork folder: " + e.Message);
+        }
+    }
+
     public void ShowLibrary() => new LibraryWindow(_session, _commands).Show(this);
 
     public void Exit() => Close();

@@ -196,6 +196,17 @@ Changing the video standard, region or FM unit restarts a running game.
 **Cross-eye (crossed viewing)**. Takes effect at once; the two side-by-side modes make the window twice as wide. In a VR
 headset the Virtual Boy is always shown in 3-D, whatever is chosen here.
 
+### Emulation > Game & Watch
+
+| Item | What it does |
+|---|---|
+| Artwork folder… | The folder searched first for a game's `.mgw` file (the unit's pictures, see [Opening games](opening-games.md#game--watch-artwork-mgw)). Applies at the next start of the game |
+| Clear the artwork folder | Search only the game's folder and the library folder |
+| Folder: … | The folder set, and what the running game shows (artwork from which file, or why not) |
+
+The Avalonia app has the same two settings in its Emulation menu ("Game & Watch: artwork folder…", "Game & Watch: clear the
+artwork folder").
+
 ### Emulation > 3-D glasses
 
 For Famicom 3D System and Master System 3-D glasses games, which show the left and right eye's pictures on alternate frames:
@@ -479,6 +490,7 @@ item is tagged with the systems it belongs to (`ForSystems` in the code); a fami
 | Emulation > Virtual Boy | Virtual Boy |
 | Emulation > 3-D glasses | NES, Master System |
 | Emulation > Pokémon Mini | Pokémon Mini |
+| Emulation > Game & Watch | Game & Watch |
 | Emulation > Mega Drive / Genesis | Mega Drive, 32X, Sega CD |
 | Emulation > PC Engine / TurboGrafx-16 | PC Engine, SuperGrafx, PC Engine CD |
 | Emulation > 32X | 32X |

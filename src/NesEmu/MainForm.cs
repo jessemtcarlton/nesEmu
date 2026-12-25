@@ -273,6 +273,7 @@ public sealed partial class MainForm : Form
         emu.DropDownItems.Add(ForSystems(BuildVbMenu(), NesCore.Systems.SystemScope.VirtualBoy));
         emu.DropDownItems.Add(ForSystems(BuildGlassesMenu(), NesCore.Systems.SystemScope.Glasses)); // MainForm.Vr.cs
         emu.DropDownItems.Add(ForSystems(BuildPmMenu(), NesCore.Systems.SystemScope.PokemonMini));
+        emu.DropDownItems.Add(ForSystems(BuildGwMenu(), NesCore.Systems.SystemScope.GameAndWatch)); // MainForm.GameAndWatch.cs
         emu.DropDownItems.Add(ForSystems(BuildMegaDriveMenu(), NesCore.Systems.SystemScope.MegaDrive));
         emu.DropDownItems.Add(ForSystems(BuildPcEngineMenu(), NesCore.Systems.SystemScope.PcEngine));
         emu.DropDownItems.Add(ForSystems(Build32XMenu(), NesCore.Systems.SystemScope.Sega32X)); // MainForm.Consoles.cs

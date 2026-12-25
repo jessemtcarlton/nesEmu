@@ -854,6 +854,7 @@ public partial class MainActivity : Activity
             bool disc = NesCore.Systems.RomFiles.IsCdName(name);
             if (disc) PrepareDiscSource(uri, name); // a Sega CD disc is read in place (MainActivity.SegaCd.cs)
             else _host.DiscSource = null;
+            PrepareGwArtwork(uri); // a Game & Watch unit's .mgw beside it or in the library (MainActivity.GameAndWatch.cs)
             byte[] bytes = disc ? [] : ReadUri(uri);
             byte[]? patch = null; string? patchName = null;
             if (patchUri != null)
