@@ -49,6 +49,10 @@ sealed unsafe class LrHost : IDisposable
     public int InputPolls { get; private set; }
     delegate* unmanaged<long, void> _frameTime;
     long _frameTimeRef;
+    // RETRO_ENVIRONMENT_SET_KEYBOARD_CALLBACK: retro_keyboard_event(down, keycode, character, modifiers); cores that take their
+    // keys this way (VICE) do not poll the keyboard device
+    delegate* unmanaged<byte, uint, uint, ushort, void> _keyboard;
+    readonly HashSet<int> _keysDown = [];
 
     public LrHost(string? dllPath, string systemDir, string saveDir)
     {
@@ -121,6 +125,11 @@ sealed unsafe class LrHost : IDisposable
     /// core repeats the last one) and the sound appended to <see cref="Audio"/>.</summary>
     public void RunFrame()
     {
+        if (_keyboard != null)
+        {
+            foreach (int k in _keysDown.Where(k => !Keys.Contains(k)).ToList()) { _keysDown.Remove(k); _keyboard(0, (uint)k, 0, 0); }
+            foreach (int k in Keys.Where(k => !_keysDown.Contains(k)).ToList()) { _keysDown.Add(k); _keyboard(1, (uint)k, k is >= 32 and < 127 or 13 ? (uint)k : 0, 0); }
+        }
         Duped = true;
         if (_frameTime != null) _frameTime(_frameTimeRef);
         _api.Run();
@@ -238,8 +247,11 @@ sealed unsafe class LrHost : IDisposable
             case RetroEnvironment.SetPerformanceLevel or RetroEnvironment.SetRotation or RetroEnvironment.SetSupportNoGame
                 or RetroEnvironment.SetSupportAchievements or RetroEnvironment.SetSerializationQuirks or RetroEnvironment.SetControllerInfo
                 or RetroEnvironment.SetSubsystemInfo or RetroEnvironment.SetMinimumAudioLatency
-                or RetroEnvironment.SetKeyboardCallback or RetroEnvironment.SetDiskControlInterface or RetroEnvironment.SetDiskControlExtInterface
+                or RetroEnvironment.SetDiskControlInterface or RetroEnvironment.SetDiskControlExtInterface
                 or RetroEnvironment.SetCoreOptionsDisplay or RetroEnvironment.SetCoreOptionsUpdateDisplayCallback or RetroEnvironment.SetFastForwardingOverride:
+                return true;
+            case RetroEnvironment.SetKeyboardCallback:
+                _keyboard = data == null ? null : *(delegate* unmanaged<byte, uint, uint, ushort, void>*)data;
                 return true;
             case RetroEnvironment.SetContentInfoOverride:
                 return false; // true would promise RETRO_ENVIRONMENT_GET_GAME_INFO_EXT, which this host does not offer

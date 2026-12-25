@@ -108,3 +108,85 @@ sources in `docs/cleanroom/FMTOWNS.md`).
 - **Confidence**: likely. Three games need it and none contradicts; which of the routines enable interrupts (all of them, or
   only some) is not settled by these games (open).
 - **Status**: drafted (2026-12-22).
+
+## MSX BIOS: the registers LDIRVM and the other VRAM routines return
+
+- **Document**: Grauw's "MSX BIOS calls" list (map.grauw.nl/resources/msxbios.php), the entries LDIRVM (005Ch), LDIRMV
+  (0059h), FILVRM (0056h), SETRD (0050h) and SETWRT (0053h); the MSX2 Technical Handbook's BIOS listing gives the same
+  entries.
+- **Says**: "Registers: All" (changed), with no values, so a program may not rely on any register after the call.
+- **Shown**: a game relies on LDIRVM's results. Moai no Hibou copies its title graphics with a loop of `LD BC,180h /
+  CALL LDIRVM / LD BC,800h / ADD HL,BC / EX DE,HL`: it expects HL to come back holding the VRAM address it passed in DE, so
+  that adding 800h steps to the next third of the pattern table, and DE to come back past the source. With the registers left
+  as they were the later copies go to wrapped addresses and the screen is garbled from the first frames; with the values
+  below the title is drawn as on the console. The values were seen by running the original MSX1 BIOS image (supplied by the
+  user, never bundled) in BeamRacer as a black box and storing the registers after each call: LDIRVM returns HL = the VRAM
+  address (DE in), DE = the source address + BC, BC = 0, A = 0, F = 44h; LDIRMV returns HL as it was, DE = the destination
+  + BC, BC = 0, A = 0, F = 44h; FILVRM returns BC = 0 with HL and A kept, F = 43h on the MSX2 and F as it was on the MSX1
+  (checked from 00h and from FFh before the call, since LDIRMV had just left 44h and hid the case); SETWRT returns A = (H & 3Fh) | 40h and SETRD A = H & 3Fh (the
+  byte they sent to the VDP's address port last).
+- **Evidence**: `NesTest lrcompare capture --side ours --rom "Moai no Hibou (Japan).zip" --frames 400 --out <dir>` with the
+  built-in BIOS before and after the change, and the same game under `beamracer_msx_bios=original` and in blueMSX (the
+  comparison's reference); `NesTest msxtest` ("LDIRVM returns HL = the VRAM address ...") checks the values on a synthetic
+  cartridge.
+- **Proposed correction**: LDIRVM: "On return HL = the VRAM address given in DE, DE = the source address + BC, BC = 0, A = 0."
+  LDIRMV: "On return DE = the destination + BC, BC = 0, A = 0, F = 44h; HL unchanged." FILVRM: "On return BC = 0, A and HL
+  unchanged; F = 43h on the MSX2 (Z set, P/V clear), F unchanged on the MSX1."
+- **In BeamRacer**: `src/MsxCore/MsxBios.Vdp.cs` (`Ldirvm`, `Ldirmv`, `Filvrm`, `Setrd`, `Setwrt`); clean-room note in
+  `docs/cleanroom/MSX.md`.
+- **Confidence**: likely for LDIRVM (one game depends on it, the original BIOS agrees); the other routines' values are what
+  the original MSX1 BIOS gives, not yet needed by a game. The MSX2 question is answered by black-box runs of three ROM sets (the
+  MSX1 BIOS A317E6B4; the MSX2 main ROM with SUB-ROM CE4C43DD; the Japanese MSX2 with SUB-ROM 72E67D23): the same registers
+  after these routines as the MSX1 BIOS, except FILVRM's F (43h against the MSX1's unchanged F).
+- **Status**: drafted (2026-12-22).
+
+## MSX BIOS: the screen-mode routines keep the VDP's interrupt enable
+- **Document**: Grauw's "MSX BIOS calls" list (map.grauw.nl/resources/msxbios.php), the entries SETTXT (0078h), SETT32
+  (007Bh), SETGRP (007Eh), SETMLT (0081h), INITXT (006Ch), INIT32 (006Fh), INIGRP (0072h) and INIMLT (0075h); the MSX2
+  Technical Handbook's BIOS listing gives the same entries.
+- **Says**: "Switches to SCREEN 2" (and so on) with the table addresses used, and nothing about VDP register 1's other bits:
+  the display, the interrupt enable (IE0) and the sprite size and magnification.
+- **Shown**: a game depends on SETGRP leaving R1's interrupt enable as it was. Jyan Friend turns the VDP interrupt off with
+  WRTVDP (R1 = 82h), installs its frame handler on H.TIMI, calls SETGRP and INIGRP, sets up its work area and only then turns
+  the interrupt on. With SETGRP setting the interrupt enable, the handler ran at once on an unset work area (a count of FFh
+  blocks to copy), took longer than a frame, nested every frame and left the screen black. Running the original MSX1 BIOS
+  and an MSX2 main ROM with its SUB-ROM (as black boxes, in BeamRacer) on a test cartridge that sets R1 with WRTVDP and calls
+  each routine gives: the SETxxx routines change only the mode bits (M1 = 10h for text, M2 = 08h for multicolour) and keep
+  bit 7, the display, the interrupt enable and the sprite bits, on both machines; the MSX1's INIxxx routines do the same and
+  turn the display on; the MSX2's INIxxx routines and CHGMOD leave R1 = 60h | mode bits | sprite bits (display and interrupt
+  on, bit 7 clear) whatever R1 was.
+- **Evidence**: `NesTest msxshot "Jyan Friend (Japan).zip" out.png --frames 600` before and after the change (black, then
+  the TAITO title as in blueMSX); `NesTest msxtest` ("SETGRP / SETTXT / SETMLT keep R1's other bits ...") checks the values on
+  a synthetic cartridge for both models.
+- **Proposed correction**: SETTXT, SETT32, SETGRP, SETMLT: "Only the mode bits of VDP register 1 are changed; the display,
+  interrupt-enable and sprite bits are kept." INITXT, INIT32, INIGRP, INIMLT: "MSX1: as SETxxx, and the display is turned on.
+  MSX2: register 1 is set to display on, interrupt on, with the sprite size and magnification kept."
+- **In BeamRacer**: `src/MsxCore/MsxBios.Vdp.cs` (`ModeR1`, `InitR1`, `BaseRegs`); clean-room note in `docs/cleanroom/MSX.md`.
+- **Confidence**: likely (one game depends on it; the original BIOS images agree in every case tried: six R1 values for each
+  MSX1 routine, four for each MSX2 routine and CHGMOD 4-8).
+- **Status**: drafted (2026-12-22).
+
+## GBA: the Classic NES Series cartridges repeat their ROM
+
+- **Document**: GBATEK, "GBA Unpredictable Things" (problemkaputt.de/gbatek-gba-unpredictable-things.htm), the mirroring list.
+- **Says**: "BIOS ROM, Normal ROM Cartridges, and I/O area are NOT mirrored", and with no cartridge the game pak area reads
+  as "incrementing 16bit values (Address/2 AND FFFFh)"; it does not say what a cartridge with a ROM smaller than its address
+  window returns past the ROM's end.
+- **Shown**: the Famicom Mini / Classic NES Series cartridges (game codes starting with F) repeat their ROM through the game
+  pak area, and a game depends on it. Classic NES Series - Metroid's handler for the emulated NES's joypad strobe copies the
+  GBA keys into its latch only when the ROM byte at 08000000h + n equals the one at 08300000h + n (an ARM `eors` of the two,
+  then `stmeq`; the game's own code at 03003454h in IWRAM, seen by tracing BeamRacer's bus accesses while it runs). With
+  open bus past the 1 MB ROM the two seldom match, so Start was ignored on the title screen; with the ROM repeated every
+  1 MB the press is taken at once (in mGBA, the comparison's reference, too). The board database at gbhwdb.gekkio.fi lists an
+  OKI MR27V810F (8 Mbit) mask ROM on Classic NES Series - Pac-Man, whose upper address lines are not decoded.
+- **Evidence**: `NesTest lrcompare run --system gba --game "Classic NES Series - Metroid"` before and after (docs/site/data/
+  compare/gba.json); `NesTest gbatest` ("past the ROM's end: open bus ... on an ordinary cartridge, the ROM's mirror ... on a
+  Classic NES Series one").
+- **Proposed correction**: add to the mirroring list: "Exception: the Famicom Mini / Classic NES Series cartridges (game code
+  Fxxx) use an 8 Mbit (or 32 Mbit) ROM whose upper address lines are not decoded, so the ROM repeats through 08000000h-
+  09FFFFFFh (and the wait-state mirrors); at least Classic NES Series - Metroid checks this."
+- **In BeamRacer**: `src/GbaCore/GbaCartridge.cs` (`Mirrored`), `src/GbaCore/Gba.Bus.cs` (`RomRead16`, and `PeekByte`, which the memory viewer and the BIOS read through); clean-room note in
+  `docs/cleanroom/GBACORE.md`.
+- **Confidence**: likely (one game shown to depend on it, the ROM chip agrees; whether every cartridge of the series repeats,
+  and the 32 Mbit Famicom Disk System titles' period, are not checked).
+- **Status**: drafted (2026-12-22).

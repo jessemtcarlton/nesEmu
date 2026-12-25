@@ -2,60 +2,60 @@
   "set": "msx",
   "name": "MSX",
   "date": "2026-12-22",
-  "tool": "NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±300 frames",
+  "tool": "NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within \u00B1300 frames",
   "reference": "blueMSX git 75de53a",
   "sample": 20,
   "titles": [
     {
       "title": "10-Yard Fight (Japan)",
       "status": "diverges",
-      "ssim": 0.5022,
+      "ssim": 0.7825,
       "videoOffset": 272,
       "videoDivergence": 30,
-      "ram": 0.9636,
+      "ram": 0.9668,
       "ramIdentical": 0,
       "ramDivergence": -1,
-      "audio": 0.96,
+      "audio": 1,
       "verdict": "boot",
       "note": "BeamRacer took the Start press into the game; blueMSX is still on the menu (presses land at different moments)"
     },
     {
-      "title": "B.C.'s Quest (Japan)",
+      "title": "B.C.\u0027s Quest (Japan)",
       "status": "diverges",
-      "ssim": 0.5847,
+      "ssim": 0.5863,
       "videoOffset": -276,
       "videoDivergence": 276,
-      "ram": 0.969,
+      "ram": 0.9699,
       "ramIdentical": 0,
       "ramDivergence": -1,
-      "audio": 0.4221
+      "audio": 0.4316
     },
     {
       "title": "Boogie Woogi Jungle (Japan)",
-      "status": "diverges",
-      "ssim": 0.6168,
+      "status": "close",
+      "ssim": 0.9802,
       "videoOffset": 287,
       "videoDivergence": 30,
-      "ram": 0.9784,
+      "ram": 0.9788,
       "ramIdentical": 0,
       "ramDivergence": -1,
-      "audio": 0.012
+      "audio": 0.0418
     },
     {
       "title": "Castle Excellent (Japan)",
       "status": "diverges",
-      "ssim": 0.8099,
+      "ssim": 0.8168,
       "videoOffset": 271,
       "videoDivergence": 30,
-      "ram": 0.9732,
+      "ram": 0.9747,
       "ramIdentical": 0,
       "ramDivergence": -1,
-      "audio": 0.4299
+      "audio": 0.6354
     },
     {
       "title": "Confused (Europe)",
       "status": "diverges",
-      "ssim": 0.3048,
+      "ssim": 0.3038,
       "videoOffset": 299,
       "videoDivergence": 30,
       "ram": 0.9387,
@@ -69,7 +69,7 @@
       "ssim": 0.8881,
       "videoOffset": 271,
       "videoDivergence": 30,
-      "ram": 0.9683,
+      "ram": 0.9682,
       "ramIdentical": 0,
       "ramDivergence": -1,
       "audio": 0.4
@@ -99,27 +99,27 @@
     {
       "title": "Hades no Monsho (Japan)",
       "status": "diverges",
-      "ssim": 0.3455,
-      "videoOffset": 274,
-      "videoDivergence": 30,
-      "ram": 0.9641,
+      "ssim": 0.3301,
+      "videoOffset": 298,
+      "videoDivergence": 50,
+      "ram": 0.9569,
       "ramIdentical": 0,
       "ramDivergence": -1,
-      "audio": 0.1166
+      "audio": 0.2589
     },
     {
       "title": "Hyper Sports 3 (Japan)",
       "status": "diverges",
-      "ssim": 0.4409,
+      "ssim": 0.4418,
       "videoOffset": 296,
       "videoDivergence": 30,
-      "ram": 0.9682,
+      "ram": 0.9683,
       "ramIdentical": 0,
       "ramDivergence": -1,
       "audio": 0.248
     },
     {
-      "title": "King & Balloon (Japan)",
+      "title": "King \u0026 Balloon (Japan)",
       "status": "diverges",
       "ssim": 0.8,
       "videoOffset": 286,
@@ -132,7 +132,7 @@
     {
       "title": "Lode Runner (Japan)",
       "status": "close",
-      "ssim": 0.9732,
+      "ssim": 0.9731,
       "videoOffset": 298,
       "videoDivergence": 30,
       "ram": 0.976,
@@ -143,56 +143,56 @@
     {
       "title": "Moai no Hibou (Japan)",
       "status": "diverges",
-      "ssim": 0.1434,
-      "videoOffset": 273,
-      "videoDivergence": 30,
-      "ram": 0.9526,
+      "ssim": 0.7983,
+      "videoOffset": 288,
+      "videoDivergence": 41,
+      "ram": 0.9702,
       "ramIdentical": 0,
       "ramDivergence": -1,
-      "audio": 0.1782,
-      "verdict": "ours",
-      "note": "garbled screen from the first frames on the built-in BIOS (known issue)"
+      "audio": 0.119,
+      "verdict": "boot",
+      "note": "fixed: LDIRVM now returns the registers the original BIOS returns, and the title is drawn as in blueMSX; the rest is blueMSX\u0027s slower BIOS start (offset 288)"
     },
     {
       "title": "Nemesis 2 (Japan, Europe) (En) (Alt)",
       "status": "diverges",
-      "ssim": 0.5011,
+      "ssim": 0.6216,
       "videoOffset": 298,
       "videoDivergence": 30,
       "ram": 0.9488,
       "ramIdentical": 0,
       "ramDivergence": -1,
-      "audio": 0.4498
+      "audio": 0.4533
     },
     {
       "title": "Pegasus (Japan)",
       "status": "diverges",
-      "ssim": 0.7514,
+      "ssim": 0.7593,
       "videoOffset": -2,
       "videoDivergence": 30,
-      "ram": 0.9745,
+      "ram": 0.9748,
       "ramIdentical": 0,
       "ramDivergence": -1,
-      "audio": 0.6474
+      "audio": 0.7141
     },
     {
-      "title": "Queen's Golf (Japan)",
+      "title": "Queen\u0027s Golf (Japan)",
       "status": "close",
-      "ssim": 0.9626,
+      "ssim": 0.9742,
       "videoOffset": 300,
       "videoDivergence": 30,
-      "ram": 0.9752,
+      "ram": 0.9758,
       "ramIdentical": 0,
       "ramDivergence": -1,
-      "audio": 0.0325
+      "audio": 0.0876
     },
     {
       "title": "Senjyo (Japan)",
       "status": "diverges",
-      "ssim": 0.5594,
-      "videoOffset": 93,
+      "ssim": 0.5881,
+      "videoOffset": 72,
       "videoDivergence": 30,
-      "ram": 0.9637,
+      "ram": 0.9661,
       "ramIdentical": 0,
       "ramDivergence": -1,
       "audio": 1
@@ -200,13 +200,13 @@
     {
       "title": "Star Command (Japan)",
       "status": "diverges",
-      "ssim": 0.211,
+      "ssim": 0.2131,
       "videoOffset": -300,
       "videoDivergence": 300,
-      "ram": 0.9355,
+      "ram": 0.9378,
       "ramIdentical": 0,
       "ramDivergence": -1,
-      "audio": 0.8
+      "audio": 0.92
     },
     {
       "title": "Tank Battalion (Japan)",
@@ -232,7 +232,7 @@
     }
   ],
   "triage": [
-    "blueMSX starts through its machine's own BIOS, about 272 frames (its logo) before the cartridge runs, where BeamRacer's built-in BIOS starts the cartridge at once; the offsets are searched within ±300 frames. The scripted presses then land at different moments, and blueMSX publishes no input descriptors, so whether its pad reads the script as BeamRacer's does is not known. Pictures line up where no input matters (Lode Runner 0.97, Queen's Golf 0.96); RAM 0.94-0.98.",
-    "Moai no Hibou is garbled in BeamRacer from the first frames: a bug of ours, listed as a known issue."
+    "blueMSX starts through its machine\u0027s own BIOS, about 272 frames (its logo) before the cartridge runs, where BeamRacer\u0027s built-in BIOS starts the cartridge at once (blueMSX has no option to skip it); the offsets are searched within \u00B1300 frames, and the scripted presses then land at different moments. blueMSX\u0027s joystick is now matched by its descriptor names (\u0022Joy Up\u0022, \u00221 / Coleco but.1\u0022 as trigger 1) and its keys through the keyboard device. Pictures line up where no input matters; RAM 0.94-0.98.",
+    "Moai no Hibou was garbled in BeamRacer from the first frames: the built-in BIOS\u0027s LDIRVM did not return HL = the VRAM address (fixed; docs/site/errata.md)."
   ]
 }

@@ -145,6 +145,11 @@
   ],
   "knownIssues": [
     {
+      "title": "7800: Kung-Fu Master's play-field colours",
+      "detail": "In the libretro comparison (docs/site/data/compare/a7800.json) the roof, walls and floor of Kung-Fu Master (USA) show the colours meant for the band above them (floor blue where ProSystem shows it yellow). Not the palette: the title screen's colours agree, and the palette's 25.7-degree hue step with hue 1 gold matches the public NTSC measurements. The game sets its colours from a chain of display-list-interrupt handlers, one step per interrupt, and a frame has 13 interrupts for 12 steps, so one interrupt must re-run a step; in BeamRacer that is the interrupt for the two-line zone at line 42, which comes while the step started at line 40 is still waiting on WSYNC, and from there every band gets its colours one step late (traced with a probe of the colour registers, the handler pointer at 48h and the interrupts). ProSystem's picture matches the chain one step further on. Starting the DMA seven CPU cycles into the line (as Eric Ball's 7800 wiki describes) moved the chain to another wrong alignment, so where in the line MARIA's DMA and the interrupt fall needs a better model; not yet fixed.",
+      "source": "src/AtariCore/A7800/Atari7800.cs"
+    },
+    {
       "title": "Supercharger multiload and a few tapes",
       "detail": "Rabbit Transit stops at its second load; Dragonstomper and Frogger jam; Fireball shows nothing; Communist Mutants and Suicide Mission freeze.",
       "source": "src/AtariCore/A2600/Cart2600.Ar.cs",

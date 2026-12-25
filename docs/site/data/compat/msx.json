@@ -163,7 +163,7 @@
       "title": "Backgammon (Europe)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 539 frames (a fade)"
+      "reason": "one colour for the last 70 frames (a fade)"
     },
     {
       "title": "Balance (Japan)",
@@ -250,9 +250,8 @@
     },
     {
       "title": "Blockade Runner (Japan)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 450"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Boggy '84 (Japan)",
@@ -419,7 +418,7 @@
       "title": "Casio Ski Command (Japan)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 399 frames (a fade)"
+      "reason": "one colour for the last 90 frames (a fade)"
     },
     {
       "title": "Casio Worldopen (Japan)",
@@ -592,7 +591,7 @@
       "title": "Courageous Perseus (Japan)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 29"
+      "reason": "one colour since frame 1"
     },
     {
       "title": "Craze (Japan)",
@@ -610,7 +609,7 @@
       "title": "Crazy Cars (Europe)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 30"
+      "reason": "picture unchanged since frame 28"
     },
     {
       "title": "Crazy Train (Japan)",
@@ -647,7 +646,7 @@
       "title": "Dam Busters, The (Japan)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 6"
+      "reason": "picture unchanged since frame 4"
     },
     {
       "title": "Danger X4 (Japan)",
@@ -689,8 +688,7 @@
     {
       "title": "Demonia I (Europe)",
       "status": "ok",
-      "check": "ok",
-      "reason": "one colour for the last 79 frames (a fade)"
+      "check": "ok"
     },
     {
       "title": "Devil's Heaven (Japan)",
@@ -833,15 +831,13 @@
     },
     {
       "title": "Exerion (Japan)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 8"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Exerion II - Zorni (Japan)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 8"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Exoide-Z (Japan)",
@@ -957,9 +953,8 @@
     },
     {
       "title": "Flight Simulator (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 1"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Flipper Slipper (Japan)",
@@ -1388,8 +1383,9 @@
     },
     {
       "title": "Jyan Friend (Japan)",
-      "status": "ok",
-      "check": "ok"
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 19"
     },
     {
       "title": "Jyankyo (Japan)",
@@ -1436,8 +1432,8 @@
     {
       "title": "King Knight (Japan)",
       "status": "flagged",
-      "check": "no-start",
-      "reason": "There is no BASIC interpreter built i"
+      "check": "frozen",
+      "reason": "picture unchanged since frame 16"
     },
     {
       "title": "King's Valley (Japan, Europe) (En)",
@@ -1531,9 +1527,8 @@
     },
     {
       "title": "Kung Fu Taigun (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 610"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Ladder Building (Japan)",
@@ -1627,7 +1622,8 @@
     {
       "title": "Magnum Prohibition 1931 (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "reason": "one colour for the last 48 frames (a fade)"
     },
     {
       "title": "Manes (Japan)",
@@ -1652,9 +1648,8 @@
     },
     {
       "title": "Mars II (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 2"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Mashou no Tachi Goblin (Japan)",
@@ -1664,8 +1659,8 @@
     {
       "title": "Master Chess (Europe)",
       "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 1"
+      "check": "frozen",
+      "reason": "picture unchanged since frame 26"
     },
     {
       "title": "Megalopolis SOS (Japan)",
@@ -1880,7 +1875,7 @@
       "title": "Ninja Jajamaru-kun (Japan)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 100 frames (a fade)"
+      "reason": "one colour for the last 168 frames (a fade)"
     },
     {
       "title": "Ninja Princess (Japan)",
@@ -2069,7 +2064,8 @@
     {
       "title": "Play Ball (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "reason": "one colour for the last 10 frames (a fade)"
     },
     {
       "title": "Poiny X Senryosakusen - Operation Thanksgiving (Japan)",
@@ -2256,9 +2252,8 @@
     },
     {
       "title": "Scion (Japan)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 289"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Scope On - Fight in Space (Japan)",
@@ -2283,9 +2278,8 @@
     },
     {
       "title": "Senjyo (Japan)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 11"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Sewer Sam (Japan)",
@@ -2326,9 +2320,8 @@
     },
     {
       "title": "Skooter (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 673"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Sky Galdo (Japan)",
@@ -2742,9 +2735,8 @@
     },
     {
       "title": "Warp & Warp (Japan)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 4"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Warrior (Japan)",

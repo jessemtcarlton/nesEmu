@@ -432,7 +432,8 @@ Run 2026-12-22 with NesTest lrcompare, 1800 frames per game from power-on, compa
 
 Findings:
 
-- As for the C64: VICE ignores the scripted keys, and runs 7 of the 20 sampled games as NTSC (60 Hz) while BeamRacer runs PAL; the pictures differ in size and border (233x240 against 448x284, or 400x234 for the NTSC ones: VICE shows them twice as wide). Not triaged.
+- Both sides now run NTSC: VICE takes PAL or NTSC from the file name over its model option, so the copy it loads is named without "Europe" and with "(USA)" where no region is named ("Titan (World)" ran at 50 Hz before); it gets the scripted keys through its keyboard callback. VICE shows the picture twice as wide (400x234 against 210x233).
+- Much of the remaining difference is colour, not emulation: games that keep the start-up colours (Amok! shows the same instructions screen on both sides) are white on a cyan border in VICE, which runs Commodore's KERNAL (36879 = 27, the Programmer's Reference Guide's default), and on black with a blue border in BeamRacer, whose built-in firmware sets its own colours (Vic20.InitIo). The RAM column (0.02-0.14) says little: VICE's SYSTEM_RAM holds the KERNAL's variables, ours the built-in firmware's. Not triaged further.
 
 | Result | Titles |
 |---|---|
@@ -440,24 +441,24 @@ Findings:
 
 | Title | Result | Picture | Frame offset | RAM | Sound | Verdict | Note |
 |---|---|---|---|---|---|---|---|
-| A.E. (World) | diverges | 0.261 | 0 | 0.061 | 0.6 |  |  |
-| Amok! (World) | diverges | 0.123 | 0 | 0.141 | 1 |  |  |
-| Avenger (Japan, USA) | diverges | 0.481 | 2 | 0.029 | 0.966 |  |  |
-| Cave-in (World) (Alt) | diverges | 0.585 | 0 | 0.035 | 0.441 |  |  |
-| Cosmic Cruncher (World) (Alt 2) | diverges | 0.168 | 0 | 0.067 | 1 |  |  |
-| Defender (World) (v1.1) | diverges | 0.719 | 0 | 0.085 | 0.096 |  |  |
-| Face Maker (World) | diverges | 0.4 | 8 | 0.059 | 0.993 |  |  |
-| Ghost Manor (Japan, USA) | diverges | 0.485 | 5 | 0.13 | 0.991 |  |  |
-| Jungle Hunt (Japan, USA) | diverges | 0.409 | 8 | 0.064 | 0.264 |  |  |
-| Medieval Joust (World) (Alt) | diverges | 0.836 | 0 | 0.132 | 1 |  |  |
-| Money Wars (Japan, USA) (Alt 2) | diverges | 0.203 | 8 | 0.073 | 1 |  |  |
-| Number Crunch (Japan, USA) | diverges | 0.482 | 0 | 0.035 | 0.594 |  |  |
-| Pirate's Cove Adventure (World) (SYS 32592) | diverges | 0.137 | 0 | 0.025 | 1 |  |  |
-| Raid on Fort Knox (World) (Alt) | diverges | 0.325 | 0 | 0.082 | 0.171 |  |  |
-| Robot Panic (World) (Alt) | diverges | 0.373 | 1 | 0.059 | 0.714 |  |  |
-| Serpentine (Europe) | diverges | 0.498 | 0 | 0.109 | 0.25 |  |  |
-| Spider City (Japan, USA) (Alt) | diverges | 0.369 | 0 | 0.116 | 0.172 |  |  |
-| Story Machine (World) | diverges | 0.136 | 0 | 0.025 | 1 |  |  |
-| Titan (World) | diverges | 0.41 | 8 | 0.021 | 0.943 |  |  |
-| VIC Super Lander (Japan, USA) | diverges | 0.383 | 0 | 0.038 | 0.931 |  |  |
+| A.E. (World) | diverges | 0.41 | 0 | 0.059 | 0.621 |  |  |
+| Amok! (World) | diverges | 0.073 | 0 | 0.141 | 1 |  |  |
+| Avenger (Japan, USA) | diverges | 0.724 | 1 | 0.037 | 0.966 |  |  |
+| Cave-in (World) (Alt) | diverges | 0.402 | 0 | 0.035 | 0.714 |  |  |
+| Cosmic Cruncher (World) (Alt 2) | diverges | 0.148 | 0 | 0.067 | 1 |  |  |
+| Defender (World) (v1.1) | diverges | 0.603 | 0 | 0.084 | 0.113 |  |  |
+| Face Maker (World) | diverges | 0.587 | 4 | 0.074 | 0.957 |  |  |
+| Ghost Manor (Japan, USA) | diverges | 0.809 | 1 | 0.132 | 0.997 |  |  |
+| Jungle Hunt (Japan, USA) | diverges | 0.489 | 5 | 0.066 | 0.324 |  |  |
+| Medieval Joust (World) (Alt) | diverges | 0.77 | 0 | 0.133 | 1 |  |  |
+| Money Wars (Japan, USA) (Alt 2) | diverges | 0.498 | 0 | 0.078 | 1 |  |  |
+| Number Crunch (Japan, USA) | diverges | 0.597 | 8 | 0.035 | 0.546 |  |  |
+| Pirate's Cove Adventure (World) (SYS 32592) | diverges | 0.079 | 0 | 0.024 | 1 |  |  |
+| Raid on Fort Knox (World) (Alt) | diverges | 0.284 | 10 | 0.082 | 0.138 |  |  |
+| Robot Panic (World) (Alt) | diverges | 0.286 | 4 | 0.06 | 0.793 |  |  |
+| Serpentine (Europe) | diverges | 0.422 | 0 | 0.107 | 0.132 |  |  |
+| Spider City (Japan, USA) (Alt) | diverges | 0.585 | 0 | 0.116 | 0.138 |  |  |
+| Story Machine (World) | diverges | 0.066 | 0 | 0.024 | 1 |  |  |
+| Titan (World) | diverges | 0.369 | 8 | 0.02 | 0.931 |  |  |
+| VIC Super Lander (Japan, USA) | diverges | 0.73 | 0 | 0.051 | 0.931 |  |  |
 

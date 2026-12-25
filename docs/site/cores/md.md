@@ -64,12 +64,16 @@ sample every 1008 master clocks (144 68000 clocks).
 - A DMA from the 68000's bus (mode 1) takes the 68000 off the bus until the transfer ends. `Run68k` sees
   `Vdp.CpuBlocked`, runs the DMA to its end or to the line end, and moves the 68000's clock forward.
 - VRAM fill and VRAM copy run while the 68000 keeps going (`MdVdp.RunDma`).
-- DMA moves a fixed number of units per line, from the documented bandwidth table (`MdVdp.DmaPerLine`). 68000 to VDP: 18 per
-  active line and 205 per blank line in H40, 16 and 167 in H32. Fill: 17 / 204 (H40), 15 / 166 (H32). Copy: 9 / 102 (H40),
-  8 / 83 (H32).
+- DMA moves a fixed number of access slots per line, from the documented bandwidth table (`MdVdp.DmaPerLine`; read as bytes,
+  **unverified**: nothing in the repository shows the table's units). 68000 to VDP: 18 per active line and 205 per blank line in
+  H40, 16 and 167 in H32. Fill: 17 / 204 (H40), 15 / 166 (H32). Copy: 9 / 102 (H40), 8 / 83 (H32). VRAM is written a byte at a
+  time, so a 68000 transfer takes two slots a word to VRAM, in the picture and in the blank alike (**unverified** for the blank;
+  `MdVdp.DmaCost`); CRAM and VSRAM take one. Decision: whole master clocks, so an H40 line moves 9 words to VRAM and 18 to CRAM in
+  the picture, and 103 VRAM words and 213 CRAM words in the blank, against the table's 102.5 and 205. The clocks: 33 a VRAM word
+  (two slots; from 33.4) and 16 a CRAM word (from 16.7). Exact per-unit timing from `LineStart` is a follow-up.
 - The data port has a 4-entry write FIFO (`MdVdp.FifoPush`). During the active picture, writes leave the FIFO at access
-  slots: 18 a line in H40 (190 master clocks apart), 16 in H32. A fifth write stalls the 68000 until the oldest entry has gone
-  (`Md.Stall`). A data-port read waits for the FIFO to drain first.
+  slots: 18 a line in H40 (190 master clocks apart), 16 in H32; a VRAM word takes two of them, a CRAM or VSRAM word one. A fifth
+  write stalls the 68000 until the oldest entry has gone (`Md.Stall`). A data-port read waits for the FIFO to drain first.
 
 **The 32X** adds a second loop. With a 32X attached, `RunCpu` runs the 68000 in slices of a quarter line (`MarsSlice` = 855
 master clocks). After each slice `Mars.CatchUp` runs both SH-2s up to the 68000's time. Inside the catch-up, the two SH-2s

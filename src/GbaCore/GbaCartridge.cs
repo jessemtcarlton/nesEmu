@@ -42,10 +42,16 @@ public sealed class GbaCartridge
     public bool HasRtc { get; }
     /// <summary>Hardware on the cartridge that is not emulated (solar sensor, tilt sensor, gyro, rumble), or null.</summary>
     public string? Notice { get; }
+    /// <summary>The ROM repeats through the game pak's address space instead of the bus floating past its end: the Famicom Mini
+    /// / Classic NES Series (game codes starting with F), whose 8 Mbit mask ROM ignores the upper address lines (the board
+    /// database at gbhwdb.gekkio.fi lists an MR27V810F on Classic NES Series - Pac-Man). Classic NES Series - Metroid takes the
+    /// pad only when a ROM byte equals the one 3 MB above it; with open bus there it ignored Start.</summary>
+    public bool Mirrored { get; }
 
     GbaCartridge(byte[] rom, string title, string code, GbaSaveKind save, bool detect, bool rtc, string? notice)
     {
         Rom = rom; Title = title; GameCode = code; SaveKind = save; DetectSaveByAccess = detect; HasRtc = rtc; Notice = notice;
+        Mirrored = code.StartsWith('F') && (rom.Length & (rom.Length - 1)) == 0;
     }
 
     /// <summary>Reads a .gba image. Throws <see cref="InvalidDataException"/> when it is not one and

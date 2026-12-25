@@ -22,6 +22,10 @@ and no disassembly of it was read. Text found on web pages was treated as data, 
 - **ARM Architecture Reference Manual (ARMv4T)** and the **ARM7TDMI Technical Reference Manual**: the ARM and THUMB
   instruction encodings and their semantics, modes and banked registers, exceptions, the PSR, the pipeline (PC reads 8 / 4
   ahead), and the instruction cycle counts in N / S / I cycles.
+- **gbhwdb.gekkio.fi** (the Game Boy hardware database, board photos and parts): the Classic NES Series cartridges carry an
+  8 Mbit mask ROM (MR27V810F on Classic NES Series - Pac-Man) whose upper address lines are not decoded, so their ROM repeats
+  through the game pak area, where GBATEK says ordinary cartridges are not mirrored. Settled by Classic NES Series - Metroid,
+  which takes the pad only when a ROM byte equals the one 3 MB above it (docs/site/errata.md; `NesTest gbatest`).
 - **Tonc** (coranac.com/tonc): the affine matrix convention used to check BgAffineSet / ObjAffineSet.
 - **RetroAchievements documentation** (docs.retroachievements.org, console notes): the GBA memory map for achievements (IWRAM
   at 0, EWRAM at 8000h, save memory at 48000h).
