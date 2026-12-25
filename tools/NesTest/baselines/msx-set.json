@@ -921,7 +921,7 @@
       "crc": "bcc4dd7a",
       "600": "3204997d:b8184d70",
       "1800": "3b8737c2:734f0ea1",
-      "3000": "0ae40d19:43039dc5"
+      "3000": "bb6c6813:43039dc5"
     },
     "set:Microsoft - MSX/Devil's Heaven (Japan).zip": {
       "system": "MSX",
@@ -1143,14 +1143,14 @@
     "set:Microsoft - MSX/F-1 Spirit - The Way to Formula-1 (Japan).zip": {
       "system": "MSX",
       "crc": "12bfd3a9",
-      "600": "bb863ce0:1ea966d8",
+      "600": "c3eca916:1ea966d8",
       "1800": "fb752405:878053bd",
       "3000": "506dc505:195e4f2d"
     },
     "set:Microsoft - MSX/F16 Fighting Falcon (Japan).zip": {
       "system": "MSX",
       "crc": "70a0cb2c",
-      "600": "d11352e9:0d171dc5",
+      "600": "1f9516c3:0d171dc5",
       "1800": "79632ce9:b223b449",
       "3000": "1bbff0af:b223b449"
     },
@@ -1291,7 +1291,7 @@
       "system": "MSX",
       "crc": "37b55d09",
       "600": "89e453c4:f8574178",
-      "1800": "42b275df:abd3a83d",
+      "1800": "a894da73:abd3a83d",
       "3000": "2bbcbc56:36a036ec"
     },
     "set:Microsoft - MSX/Frogger (Japan).zip": {
@@ -1514,9 +1514,9 @@
     "set:Microsoft - MSX/Gunjin Shougi Mars (Japan).zip": {
       "system": "MSX",
       "crc": "174f409d",
-      "600": "82a991f3:a49b9dc5",
-      "1800": "82a991f3:a49b9dc5",
-      "3000": "82a991f3:a49b9dc5"
+      "600": "a94affdb:a49b9dc5",
+      "1800": "a94affdb:a49b9dc5",
+      "3000": "a94affdb:a49b9dc5"
     },
     "set:Microsoft - MSX/Gyrodine (Japan).zip": {
       "system": "MSX",
@@ -1682,9 +1682,9 @@
     "set:Microsoft - MSX/Hydlide (Japan).zip": {
       "system": "MSX",
       "crc": "0f9d6f56",
-      "600": "856f01fa:9f9bb264",
-      "1800": "d1663963:378c712b",
-      "3000": "dc523880:378c712b"
+      "600": "8e7105ee:9f9bb264",
+      "1800": "5b36f057:378c712b",
+      "3000": "e1ad45d4:378c712b"
     },
     "set:Microsoft - MSX/Hydlide 3 - The Space Memories (Japan).zip": {
       "system": "MSX",
@@ -1920,9 +1920,9 @@
     "set:Microsoft - MSX/King Knight (Japan).zip": {
       "system": "MSX",
       "crc": "a0481321",
-      "600": "5511261f:03f34dbd",
-      "1800": "5511261f:03f34dbd",
-      "3000": "5511261f:03f34dbd"
+      "600": "cce0e279:03f34dbd",
+      "1800": "cce0e279:03f34dbd",
+      "3000": "cce0e279:03f34dbd"
     },
     "set:Microsoft - MSX/King's Valley (Japan, Europe) (En).zip": {
       "system": "MSX",
@@ -2452,9 +2452,9 @@
     "set:Microsoft - MSX/Mr. Do vs Unicorns (Japan).zip": {
       "system": "MSX",
       "crc": "09090135",
-      "600": "4bdaf1f8:a41ac731",
-      "1800": "e797aa2d:95dc4a59",
-      "3000": "b5c9f433:f3e71190"
+      "600": "b083c0d8:a41ac731",
+      "1800": "9335a659:95dc4a59",
+      "3000": "8aac7417:f3e71190"
     },
     "set:Microsoft - MSX/Mr. Do's Wild Ride (Japan).zip": {
       "system": "MSX",
@@ -3334,7 +3334,7 @@
     "set:Microsoft - MSX/Super Columns (Japan).zip": {
       "system": "MSX",
       "crc": "f0a030ec",
-      "600": "0b2882f9:57535dae",
+      "600": "27c2c697:57535dae",
       "1800": "6efbc80f:3aebb2f1",
       "3000": "bafec872:df6d7991"
     },
