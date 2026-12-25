@@ -1,10 +1,10 @@
 namespace SnesCore;
 
 // The Super FX's schedule against the 65C816 (SnesSuperFx.Bus.cs): the chip is caught up to the master clock after every CPU
-// instruction (and DMA), before the Super NES touches its register window, or its ROM or RAM while it runs, and at every
-// scanline. A STOP therefore reaches the CPU's IRQ line before the CPU's next instruction, as on the console: catching up only
-// when the CPU polls SFR would raise the IRQ inside a 16-bit read of SFR, whose high byte clears it again before the CPU could
-// take it (Vortex waits for that IRQ). Its own clock is the master clock at 21.4 MHz (CLSR bit 0) and half of it at 10.7 MHz.
+// step (an instruction, a DMA, an idle cycle of WAI), and before the Super NES touches its register window, or its ROM or RAM
+// while it runs. A STOP therefore reaches the CPU's IRQ line before the CPU's next instruction, as on the console; caught up
+// only at the window, a 16-bit read of SFR would raise the IRQ and clear it again (its high byte) before the CPU could take
+// it. The chip's own clock is the master clock at 21.4 MHz (CLSR bit 0) and half of it at 10.7 MHz.
 public sealed partial class Snes
 {
     /// <summary>The cartridge's Super FX (the same object as <see cref="Coprocessor"/>), or null; set by <see cref="Load"/>.</summary>

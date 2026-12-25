@@ -290,7 +290,6 @@ public sealed partial class Snes : ICpuBus
             _nmiFlag = false;
             Ppu.StartFrame();
         }
-        CatchUpSuperFx(); // Snes.SuperFx.cs
         _lineLength = 1364;
         if (!Pal && !Ppu.Interlace && Field && _v == 240) _lineLength = 1360;
         if (Pal && Ppu.Interlace && Field && _v == 311) _lineLength = 1368;
