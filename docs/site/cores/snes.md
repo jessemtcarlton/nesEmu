@@ -284,7 +284,7 @@ choice, nothing firmware-related travels with save states.
 | `NesTest snestest --part spc` | SingleStepTests SPC700 (SLEEP / STOP skipped) | All pass (commit `8c6462a`) |
 | `NesTest snestest --part roms` | gilyon cputest-basic / cputest-full / spctest; krom CPU tests; krom picture ROMs shown after 2 s | gilyon all "Success", krom CPU 30/30 (commit `d6013bf`) |
 | `NesTest snestest --part state` | Sample counts at 44100 / 48000 Hz, determinism of two consoles, raw and file save-state round trips, damaged state refused | (no stored figure) |
-| `NesTest msutest` (`SnesMsuTest.cs`) | MSU-1 on synthetic files: ID, data port and seek, track select and busy bits, loop and stop, missing track, volume, the level and loop click after resampling, zip entries, the bus at $2000, a state loaded into a new console plays the same sound | (the run's own count; see the report) |
+| `NesTest msutest` (`SnesMsuTest.cs`) | MSU-1 on synthetic files: ID, data port and seek, track select and busy bits, loop and stop, missing track, volume, the level and loop click after resampling, zip entries, the bus at $2000, a state loaded into a new console plays the same sound | 38 of 38 checks pass |
 | `NesTest coretest` (`CoreTest.Snes.cs`) | Rewind, run-ahead with exact audio, rollback netplay, movies with a power cycle, RAM search, achievements map | All pass (commit `0769a3c`) |
 | `NesTest sneschips` | Chip command checks (DSP-1 protocol and commands, DSP-2, ST010, Cx4 programs and data ROM) | 50 DSP-1 checks at the time of `c31ea93`; later commits add DSP-2, Cx4, ST010 checks |
 | `NesTest sneschips sweep` | Boots every chip game of a set for 60 s | 16 DSP-1 games load and run (SNESCHIPS.md) |

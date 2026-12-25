@@ -37,7 +37,7 @@ static class SnesMsuTest
             Resampling(media);
             ZipFiles(dir);
             Console_(media);
-            Library();
+            Library(dir, media);
         }
         finally
         {
@@ -330,11 +330,33 @@ static class SnesMsuTest
     /// <summary>LDA $2002; STA $0100; LDA $2000; STA $0101; BRA *</summary>
     static readonly byte[] ProbeProgram = [0xAD, 0x02, 0x20, 0x8D, 0x00, 0x01, 0xAD, 0x00, 0x20, 0x8D, 0x01, 0x01, 0x80, 0xFE];
 
-    static void Library()
+    static void Library(string dir, SnesMsuMedia media)
     {
         Check(RomFiles.SystemOfName("game.msu") == null && RomFiles.SystemOfName("game-1.pcm") == null,
             "library: .msu and .pcm are not games");
         Check(!RomIndex.RomExtensions.Contains(".msu", StringComparer.OrdinalIgnoreCase) && !RomIndex.RomExtensions.Contains(".pcm", StringComparer.OrdinalIgnoreCase),
-            "library: the game index does not list .msu or .pcm files (one game per cartridge, not one per track)");
+            "library: the game index does not list .msu or .pcm files");
+        string folder = Path.Combine(dir, "library");
+        Directory.CreateDirectory(folder);
+        File.WriteAllBytes(Path.Combine(folder, Base + "-game.sfc"), MakeRom());
+        File.WriteAllBytes(Path.Combine(folder, Base + "-game.msu"), new byte[16]);
+        File.WriteAllBytes(Path.Combine(folder, Base + "-game-1.pcm"), PcmBytes(10, 0, 1000, 50));
+        File.WriteAllBytes(Path.Combine(folder, Base + "-game-2.pcm"), PcmBytes(10, 0, 1000, 50));
+        var loose = RomIndex.Scan(folder, readHeaders: false);
+        Check(loose.Entries.Count == 1 && loose.Entries[0].System == ConsoleSystem.SuperNes,
+            $"library: a game in a folder with its MSU-1 files is one entry ({loose.Entries.Count} listed)");
+        string zipFolder = Path.Combine(dir, "library-zip");
+        Directory.CreateDirectory(zipFolder);
+        using (var z = ZipFile.Open(Path.Combine(zipFolder, Base + "-pack.zip"), ZipArchiveMode.Create))
+        {
+            using (var s = z.CreateEntry(Base + "-pack.sfc").Open()) s.Write(MakeRom());
+            using (var s = z.CreateEntry(Base + "-pack.msu").Open()) s.Write(new byte[16]);
+            using (var s = z.CreateEntry(Base + "-pack-1.pcm").Open()) s.Write(PcmBytes(10, 0, 1000, 50));
+        }
+        var zipped = RomIndex.Scan(zipFolder); // with headers read, a zip is listed under the system of the game inside it
+        Check(zipped.Entries.Count == 1 && zipped.Entries[0].System == ConsoleSystem.SuperNes,
+            $"library: a zip with its MSU-1 files is one game ({zipped.Entries.Count} listed)");
+        Check(media.NetplayRefusal.Contains(Base + ".msu", StringComparison.Ordinal) && media.NetplayRefusal.Contains(Base + "-n.pcm", StringComparison.Ordinal),
+            "netplay: a host with MSU-1 files is refused with a message naming them");
     }
 }
