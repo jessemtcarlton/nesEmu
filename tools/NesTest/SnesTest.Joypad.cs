@@ -92,9 +92,14 @@ static partial class SnesTest
         for (int k = 0; k < Frames && lasts; k++)
         {
             int dots = (endV[k] - startV[k]) * 341 + endH[k] - startH[k];
-            if (endV[k] != 228 || dots is < 1056 - 24 or > 1056 + 24) { lasts = false; bad = $"frame {k}: start {startV[k]}/{startH[k]} end {endV[k]}/{endH[k]} = {dots} dots"; }
+            // the start's window plus 4224 clocks: line 228, H=65.5-129.5, latched up to 28 dots later
+            if (endV[k] != 228 || endH[k] is < 60 or >= 165 || dots is < 1056 - 24 or > 1056 + 24)
+            {
+                lasts = false;
+                bad = $"frame {k}: start {startV[k]}/{startH[k]} end {endV[k]}/{endH[k]} = {dots} dots";
+            }
         }
-        Check(lasts, "the read lasts 4224 clocks (1056 dots) and ends in line 228", bad);
+        Check(lasts, "the read lasts 4224 clocks (1056 dots) and ends in line 228 between H=65.5 and H=129.5", bad);
         return failed;
     }
 
