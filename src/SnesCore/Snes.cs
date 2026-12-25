@@ -487,7 +487,9 @@ public sealed partial class Snes : ICpuBus
                 byte v = (byte)((_irqFlag ? 0x80 : 0) | (_mdr & 0x7F));
                 _irqFlag = false;
                 Cpu.IrqLine = false;
-                SuperFxIrqChanged(); // the line stays up while the Super FX's IRQ is pending (Snes.SuperFx.cs)
+                // a pending Super FX IRQ keeps the line up (Snes.SuperFx.cs); this matters only in the overclock's extra time
+                // (Snes.Enhance.cs), where no per-step catch-up restores the line before the next instruction
+                SuperFxIrqChanged();
                 return v;
             }
             case 0x4212:
@@ -525,7 +527,7 @@ public sealed partial class Snes : ICpuBus
             case 0x4200:
                 if ((v & 0x80) != 0 && (_nmitimen & 0x80) == 0 && _nmiFlag) Cpu.NmiPending = true;
                 _nmitimen = v;
-                if ((v & 0x30) == 0) { _irqFlag = false; Cpu.IrqLine = false; SuperFxIrqChanged(); }
+                if ((v & 0x30) == 0) { _irqFlag = false; Cpu.IrqLine = false; SuperFxIrqChanged(); } // as at 4211h
                 break;
             case 0x4201:
                 if ((Wrio & 0x80) != 0 && (v & 0x80) == 0) Ppu.LatchCounters();
@@ -560,5 +562,5 @@ public sealed partial class Snes : ICpuBus
 
     internal bool StateIsConsistent() =>
         _h >= 0 && _h < 1400 && _v >= 0 && _v < 314 && _evStage is >= 0 and <= 4 && _wramAddr is >= 0 and < 0x20000
-        && Ppu.StateIsConsistent() && Apu.StateIsConsistent();
+        && Ppu.StateIsConsistent() && Apu.StateIsConsistent() && (_superFx == null || _superFx.StateIsConsistent(_clock));
 }

@@ -39,13 +39,16 @@ per-address memory speeds and FastROM give the exact instruction timing without 
 | H (clocks) | Event | Code |
 |---|---|---|
 | 24 | HDMA initialisation (line 0 only) | `HdmaInit` |
-| 536 | DRAM refresh: the CPU is held for 40 clocks | `RunEvents` case 1 |
+| 536 | DRAM refresh: the CPU is held for 40 clocks, and the H/V timer is checked across them | `RunEvents` case 1 |
 | 600 | The PPU draws the whole visible line from the register values at this moment | `SnesPpu.RenderLine` |
 | 1112 | HDMA transfers for the line (lines before vertical blank) | `HdmaLine` |
 | 1364 (1360 / 1368) | New line: V counter, vertical blank, frame end, sound catch-up | `NewLine` |
 
 **Interrupts.** `Tick` checks the H/V timer IRQ inside every advance (`CheckIrq`): the H position compared is
-`HTIME * 4 + 14` clocks, or 10 clocks in V-only mode. The IRQ is a level line on the CPU (`Cpu.IrqLine`) cleared by reading
+`HTIME * 4 + 14` clocks, or 10 clocks in V-only mode. The refresh's 40 clocks are checked too (`RunEvents` case 1): the refresh
+starts where the CPU access that crossed dot 536 ended (536 to about 547), so an HTIME of 83h-8Ch always falls in it and up
+to about 8Fh can, depending on that access. Before this was fixed (branch snes-superfx) such an IRQ was lost for the line;
+Ring ni Kakero (HTIME 8Eh) is the game in the Super NES baseline whose result changed with it. The IRQ is a level line on the CPU (`Cpu.IrqLine`) cleared by reading
 TIMEUP ($4211) or disabling the timer. NMI is raised at the start of vertical blank (line 225, or 240 with overscan) when
 enabled in NMITIMEN; enabling NMI while the vblank flag is still set raises it late, as on hardware. The CPU samples
 interrupt lines before each instruction (`Cpu65816.Step`).

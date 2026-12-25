@@ -154,6 +154,20 @@ static partial class SuperFxTest
 
         // ---- code cache ----
         {
+            // the Super NES fills line 0 with STOPs; GO = 0 empties it, so the code at PBR:0000 (the ROM: INC R0 three times,
+            // STOP) is fetched from ROM. Were the line kept, the stale STOP would run and R0 stay 0.
+            var rom = new byte[0x8000];
+            new byte[] { 0xD0, 0xD0, 0xD0, 0x00, 0x01 }.CopyTo(rom, 0);
+            var g = new SnesSuperFx(4);
+            g.Attach(rom, new byte[0x8000]);
+            g.WritePort(0x303A, 0x18);
+            for (int i = 0; i < 16; i++) g.WritePort(0x3100 + i, 0x00);
+            g.WritePort(0x3030, 0x00);
+            g.WritePort(0x301E, 0); g.WritePort(0x301F, 0);
+            g.Run(1000);
+            Check("a write of GO = 0 empties the code cache: the code is refetched from ROM (R0 = 3)", g.GetRegister(0) == 3 && !g.Running, Describe(g));
+        }
+        {
             var g = Exec([0x02, 0x00]);
             Check("CACHE sets CBR to R15 & FFF0h", g.ReadPort(0x303E, 0) == 0x00 && g.ReadPort(0x303F, 0) == 0x80, $"CBR {g.ReadPort(0x303F, 0):X2}{g.ReadPort(0x303E, 0):X2}");
             Eq("the cache holds the line's first byte after CACHE", g.ReadPort(0x3100, 0), 0x02);
@@ -280,6 +294,9 @@ static partial class SuperFxTest
         {
             var g = Exec([0x00]);
             Check("STOP clears GO, raises IRQ and leaves R15 at its address + 1 (manual book II 5.2.1)", !g.Running && g.IrqRaised && g.GetRegister(15) == 0x8001, Describe(g));
+            // BRA +4 (to 8006h) with STOP as its delay byte: R15 is the branch target + 1 (manual 5.2.1)
+            g = Exec([0x05, 0x04, 0x00, 0x01, 0x01, 0x01, 0x00]);
+            Eq("STOP in a branch's delay byte leaves R15 at the target + 1 (8007h)", g.GetRegister(15), 0x8007);
             Check("reading SFR's high byte gives IRQ and clears it", (g.ReadPort(0x3031, 0) & 0x80) != 0 && !g.IrqRaised, "");
 
             g = Exec([0xD0, 0xD0, 0x00]);

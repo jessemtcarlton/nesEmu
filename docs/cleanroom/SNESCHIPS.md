@@ -158,8 +158,8 @@ states (step 4).
   301F), the flag bits of SFR, the "Uncached ROM/RAM-Read-Timings" paragraph, the opcode tables (and the book II errata it
   lists: BGE / BLT, MOVES operands and LJMP operands are as the errata correct them), the code cache ("Code-Cache Loading
   Notes"), the ROM-read and RAM-write caches ("Other Caches"), the bitmap ports, "Tile Number" and "Pixel-Cache".
-- **SNES Development Manual, book II** (Nintendo), the Super FX chapters, public on archive.org (item `SNESDevManual`, the
-  text layer of book II): 5.2.1 (R15 after STOP), 5.2.2 (a forced stop clears the cache and CBR), 5.4.1 and 5.4.2 (the
+- **SNES Development Manual, book II** (Nintendo), the Super FX chapters, public on archive.org (https://archive.org/details/SNESDevManual, the
+  text layer of book II, read 2026-12-24 and 2026-12-25): 5.2.1 (R15 after STOP), 5.2.2 (a forced stop clears the cache and CBR), 5.4.1 and 5.4.2 (the
   ROM / RAM ownership by RON / RAN, the Super NES's reads of the dummy vector bytes, table 2-5-2; the IRQ flag in SFR bit 15
   and its clear by the read), 6.1.2 (code in the cache runs without the buses), 8.1 (the plot and pixel caches, the character
   address), 9.28 (CMODE), 9.36 and 9.37 (GETBH, GETBL) and the cycle counts of the PLOT, RPIX and CMODE pages.

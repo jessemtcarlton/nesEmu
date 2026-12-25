@@ -172,10 +172,11 @@ static partial class SuperFxTest
 
         // ---- the clock against the master clock, and a save state in the middle of a program ----
         {
-            // R14 set first (the ROM buffer loads 42h from 8140h), 65536 PLOTs in a loop (about three frames at 10.7 MHz), then
-            // GETB from the buffer, a store of it and STOP: a state saved in the loop must carry the buffer
+            // R14 set first (the ROM buffer loads 42h from 8140h), 65536 PLOTs in a loop whose colour is the loop counter's low
+            // byte (COLOR R12, so it differs from pixel to pixel), then GETB from the buffer, a store of it and STOP. A state saved
+            // in the loop must carry the buffer and the pixel cache's part-filled row.
             var plots = new byte[0x41];
-            new byte[] { 0xFE, 0x40, 0x81, 0xA0, 0x07, 0x4E, 0xFC, 0x00, 0x00, 0x2F, 0x1D, 0x4C, 0x3C, 0x01, 0xEF, 0x3E, 0xF0, 0x10, 0x7F, 0x00, 0x01 }.CopyTo(plots, 0);
+            new byte[] { 0xFE, 0x40, 0x81, 0xFC, 0x00, 0x00, 0x2F, 0x1D, 0x2C, 0x4E, 0x4C, 0x3C, 0x01, 0xEF, 0x3E, 0xF0, 0x10, 0x7F, 0x00, 0x01 }.CopyTo(plots, 0);
             plots[0x40] = 0x42;
             var slow = RunCart(plots, frames: 1, scmr: 0x19);
             var fast = RunCart(plots, frames: 1, scmr: 0x19, clsr: 1);
@@ -185,16 +186,21 @@ static partial class SuperFxTest
             check("at 10.7 MHz the GSU's clock is at most half the master clocks of the first frame", slow.SuperFx.Clock > 0 && slow.SuperFx.Clock < master / 2,
                 $"{slow.SuperFx.Clock} of {master / 2}");
 
+            // the first frame end with pixels waiting in the cache
             var a = RunCart(plots, frames: 1, scmr: 0x19);
-            check("the program is still running after the first frame", a.SuperFx!.Running, "");
+            int frames = 1;
+            while (PixFlags(a.SuperFx!) == 0 && frames < 4) { a.RunFrame(); frames++; }
+            check("the program is still running with a part-filled pixel cache row at a frame's end", a.SuperFx!.Running && PixFlags(a.SuperFx) != 0,
+                $"running {a.SuperFx.Running} flags {PixFlags(a.SuperFx):X2} after {frames} frames");
             byte[] state = a.SaveState();
             var b = new Snes();
             b.Load(Cart(plots, scmr: 0x19));
             b.LoadState(state);
             check("a state loaded mid-program has the same GSU registers and clock", Same(a.SuperFx, b.SuperFx!), "");
-            for (int f = 0; f < 5; f++) { a.RunFrame(); b.RunFrame(); }
+            for (int f = 0; f < 10; f++) { a.RunFrame(); b.RunFrame(); }
             check("both consoles finish the program the same way (registers, clock, RAM, work RAM)", Same(a.SuperFx, b.SuperFx!) && a.StateHash() == b.StateHash() && !a.SuperFx.Running,
                 $"running {a.SuperFx.Running} hash {a.StateHash():X8} {b.StateHash():X8}");
+            check("the pixels in the cache at the save reach RAM the same way on both (the bitmap is equal)", a.GetBatteryRam()!.AsSpan(0, 0x7F00).SequenceEqual(b.GetBatteryRam()!.AsSpan(0, 0x7F00)), "");
             check("the program's store landed after the state round trip", b.GetBatteryRam()![0x7F10] == 0x42, "");
             var ms = new MemoryStream();
             a.SaveStateRaw(ms);
@@ -203,7 +209,56 @@ static partial class SuperFxTest
             c.LoadStateRaw(ms.ToArray());
             check("the raw state (rewind, run-ahead, netplay) round-trips the chip", Same(a.SuperFx, c.SuperFx!), "");
         }
+
+        // ---- a state with Super FX fields out of range is refused, and the console keeps its own ----
+        {
+            var plots = new byte[0x41];
+            new byte[] { 0xFE, 0x40, 0x81, 0xFC, 0x00, 0x00, 0x2F, 0x1D, 0x2C, 0x4E, 0x4C, 0x3C, 0x01, 0xEF, 0x3E, 0xF0, 0x10, 0x7F, 0x00, 0x01 }.CopyTo(plots, 0);
+            static void Set(object o, string name, object value) =>
+                o.GetType().GetField(name, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.SetValue(o, value);
+            static long Get(object o, string name) =>
+                Convert.ToInt64(o.GetType().GetField(name, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(o),
+                    System.Globalization.CultureInfo.InvariantCulture);
+            var damages = new (string What, Action<SnesSuperFx> Damage)[]
+            {
+                ("Sreg 99", g => Set(g, "_sreg", 99)),
+                ("Dreg -1", g => Set(g, "_dreg", -1)),
+                ("RAM bank -1", g => Set(g, "_ramb", -1)),
+                ("RAM bank 2", g => Set(g, "_ramb", 2)),
+                ("4 registers", g => Set(g, "_r", new ushort[4])),
+                ("a 3-byte code cache", g => Set(g, "_cache", new byte[3])),
+                ("2 cache line bits", g => Set(g, "_cacheValid", new bool[2])),
+                ("a 1-pixel cache row", g => Set(g, "_pix", new byte[1])),
+                ("a ROM buffer ready in 10^15 clocks", g => Set(g, "_romReadyAt", Get(g, "_clock") + 1_000_000_000_000_000)),
+                ("a pixel cache busy for 10^9 clocks", g => Set(g, "_pixBusyUntil", Get(g, "_clock") + 1_000_000_000)),
+                ("10^15 master clocks owed", g => Set(g, "_masterOwed", 1_000_000_000_000_000L)),
+                ("a schedule synced 10^12 clocks ahead", g => Set(g, "_masterSynced", Get(g, "_masterSynced") + 1_000_000_000_000)),
+                ("an SBK address in bank 5", g => Set(g, "_lastRamAddr", 0x50000u)),
+                ("a clock of -5", g => Set(g, "_clock", -5L)),
+            };
+            foreach (var (what, damage) in damages)
+            {
+                var src = RunCart(plots, frames: 1, scmr: 0x19);
+                damage(src.SuperFx!);
+                byte[] bad = src.SaveState();
+                var dst = RunCart(plots, frames: 2, scmr: 0x19); // another moment: a load that went through would change the hash
+                uint h = dst.StateHash();
+                long clock = dst.SuperFx!.Clock;
+                string got;
+                try { dst.LoadState(bad); got = "loaded"; }
+                catch (InvalidDataException) { got = "refused"; }
+                catch (Exception e) { got = "threw " + e.GetType().Name; }
+                check($"a state with {what} is refused and the console unchanged ({got})", got == "refused" && dst.StateHash() == h && dst.SuperFx.Clock == clock, "");
+            }
+            var okState = RunCart(plots, frames: 1, scmr: 0x19).SaveState();
+            var ok = RunCart(plots, frames: 2, scmr: 0x19);
+            try { ok.LoadState(okState); ok.RunFrame(); check("the state of an undamaged console still loads and runs", true, ""); }
+            catch (Exception e) { check("the state of an undamaged console still loads and runs", false, $"{e.GetType().Name}: {e.Message}"); }
+        }
     }
+
+    static byte PixFlags(SnesSuperFx g) =>
+        (byte)g.GetType().GetField("_pixFlags", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(g)!;
 
     static bool Same(SnesSuperFx x, SnesSuperFx y)
     {

@@ -8,8 +8,8 @@ namespace SnesCore;
 /// with RON set, the Super NES reads the manual's dummy data instead of ROM (its interrupt vectors point to 00:0100-010C), and
 /// while it runs with RAN set the Super NES's RAM reads are open bus and its writes are lost (not documented; unverified). A
 /// GSU that needs a bus it does not have waits until the Super NES gives it back (manual 5.3). The chip runs in step with the
-/// console: <see cref="Snes"/> catches it up to the master clock whenever the Super NES touches its window, its ROM or RAM
-/// while it runs, and at every scanline.
+/// console: <see cref="Snes"/> catches it up to the master clock after every CPU step and whenever the Super NES touches its
+/// window, or its ROM or RAM while it runs (Snes.SuperFx.cs).
 /// </summary>
 public sealed partial class SnesSuperFx : SnesCoprocessor
 {
@@ -30,6 +30,22 @@ public sealed partial class SnesSuperFx : SnesCoprocessor
         Attach(cart.Rom, cart.Sram);
         _host = host;
     }
+
+    /// <summary>Two frames of master clocks: the most a loaded state's schedule may be behind (or owed) the console.</summary>
+    const long StateSlack = 2 * 1364 * 312;
+
+    /// <summary>A loaded state's chip fields are in the ranges the chip itself keeps them in, so a damaged or hostile state is
+    /// refused (<see cref="Snes.LoadState"/>) instead of throwing on the next frame or stalling the chip: the array lengths, the
+    /// register numbers of the prefixes, the RAM bank, and the clocks of the ROM buffer, the pixel cache and the schedule
+    /// against the console's <paramref name="master"/> clock.</summary>
+    internal bool StateIsConsistent(long master) =>
+        _r.Length == 16 && _cache.Length == 512 && _cacheValid.Length == 32 && _pix.Length == 8
+        && _sreg is >= 0 and <= 15 && _dreg is >= 0 and <= 15 && _ramb is 0 or 1 && _lastRamAddr >> 16 <= 1
+        && _clock >= 0 && _clock < long.MaxValue / 4
+        && _romReadyAt >= 0 && _romReadyAt - _clock <= 64
+        && _pixBusyUntil >= 0 && _pixBusyUntil - _clock <= 512
+        && _masterOwed >= -StateSlack && _masterOwed <= StateSlack
+        && _masterSynced >= 0 && master - _masterSynced is >= 0 and <= StateSlack;
 
     /// <inheritdoc/>
     public override byte Read(int register, byte openBus)
