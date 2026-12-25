@@ -142,6 +142,62 @@ step (every command's parameter and result counts as described). F1 ROC II: the 
 run with scripted input; the road turns and scales with the car (commands 07 and 08). Races against computer cars were not
 tried; they need the undocumented command 05.
 
+## SA-1 (in progress: `src/SnesCore/SnesSa1Math.cs`, `src/SnesCore/SnesSa1BitReader.cs`)
+
+The SA-1 is a second 65C816 at 10.74 MHz with its own memory controller, 2 KB of I-RAM, BW-RAM with bitmap views, DMA,
+an arithmetic unit and a variable-length bit reader. The chip is built in steps. This section records the first step: the
+arithmetic unit and the bit reader as units, not wired into the cartridge, so SA-1 games are still refused.
+
+### Documents used
+
+- **fullsnes** (nocash, the HTML page at problemkaputt.de/fullsnes.htm, read as text on 2026-12-24), chapter "SNES Cart SA-1
+  (programmable 65C816 CPU)": the memory maps (SNES side and SA-1 side), the write-only and read-only I/O maps, the
+  interrupt and control registers on each side, the timer, the memory control (Super MMC banks, BW-RAM mapping, bitmap
+  format, write enables and write protection), the DMA registers, the arithmetic registers and the variable-length bit
+  registers, with their reset values and notes.
+- The same chapter's notes that the timings and some arithmetic and bit-processing details are in pages of a Nintendo
+  document that fullsnes cites but does not reproduce ("XXX pg 62..66 timings"). Those pages are not read yet.
+- Not read yet: the character conversion chapter (the register 2231h and the bit-plane conversion), the DMA details beyond the
+  register list, and the SA-1 timing chapter.
+
+No emulator source was read.
+
+### What the first step builds
+
+- **Arithmetic** (`SnesSa1Math`, registers 2250h-2254h and 2306h-230Bh). Behaviours taken from fullsnes, and how each was
+  checked (`NesTest sa1test`, against values computed here independently):
+  - MCNT bits 0-1 select multiply (0), divide (1) or multiply-sum (2). Checked: the multiply of signed values, including a
+    negative A (sign taken from both operands), and the most negative product (-32768 x -32768 = 2^30).
+  - Writing 2254h starts the operation. Checked: the result is read after the high byte is written.
+  - Division: signed dividend, unsigned divisor (checked with a divisor of 40000, which is negative as a signed value), quotient
+    signed 16-bit (checked with -1000 / 7 = -142), division by zero gives 0 and 0 (checked).
+  - Multiply-sum: a 40-bit signed accumulator (checked against a reference sum over 2200 products that crosses the 40-bit
+    range and comes back down).
+  - Overflow flag 230Bh bit 7: set when the 40-bit sum leaves its range (checked against the reference after each product).
+  - MCNT bit 1 set resets the sum (fullsnes: "Writing Bit1=1 does reset the Sum"); checked, and it clears the overflow flag too.
+    What MR (2306h-230Ah) reads between the reset and the next product is not stated; the check is on the next product.
+  - Cycle counts 5, 5 and 6 (10.74 MHz units) for multiply, divide and multiply-sum: fullsnes, not yet used by the timing.
+- **Variable-length bit reader** (`SnesSa1BitReader`, registers 2258h-225Bh and 230Ch-230Dh). Built from the fullsnes
+  pseudo-code: the position starts at the 24-bit ROM address times eight; the window is the dword at (position / 16) * 2
+  shifted right by (position and 15) and truncated to 16 bits; the advance is ((length - 1) and 15) + 1 bits, so length 0
+  means 16. Checked: the window at several positions against a direct computation, the advance for lengths 0, 1, 8 and 15,
+  the 24-bit address, and a window past the end of the ROM (checked as zero, see unverified below).
+
+### Unverified (marked, and not decided by fullsnes)
+
+- (unverified) The bytes 32-39 of the result (230Ah) for a plain multiply and for a divide: the model gives the sign
+  extension of the 32-bit product, and zero for a divide. Not tested.
+- (unverified) The overflow flag's clearing: the model keeps it until the sum is reset with MCNT bit 1 (fullsnes: "Unknown
+  when this bit gets cleared").
+- (unverified) The remainder of a division with a negative dividend: the model stores the C remainder (sign of the
+  dividend) in 16 bits. fullsnes says only that the remainder is unsigned. Not tested.
+- (unverified) The window past the end of the ROM: the model reads zero; fullsnes does not say.
+- (unverified) Which bus access reads the window, and when the advance runs. fullsnes says the auto-increment happens "after
+  reading VDP" and that the increment "reportedly always" follows writing VBD, but "SHOULD be ONLY when inc=off": not decided,
+  and left to the chip's wiring step.
+- (unverified) MR's value right after an MCNT bit-1 reset (the model keeps the last result until the next product).
+- (unverified) The reset value of the bit reader's length (the model uses 16 before VBD is written; fullsnes marks it N/A).
+
 ## Refused: DSP-3, DSP-4, ST011, ST018
 
 - **DSP-3** (SD Gundam GX): the public page describes six of its commands, but command 1E (path finding) has no description,
@@ -155,5 +211,6 @@ tried; they need the undocumented command 05.
 
 ## Not replaced yet
 
-- **Super FX, SA-1, S-DD1, SPC7110, OBC-1, S-RTC, Satellaview, Sufami Turbo**: separate processors or mappers, not firmware;
+- **Super FX, S-DD1, SPC7110, OBC-1, S-RTC, Satellaview, Sufami Turbo**: separate processors or mappers, not firmware;
+  SA-1: in progress (see its section);
   refused as before.
