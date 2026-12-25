@@ -109,15 +109,15 @@ static partial class Program
             // a game with an enhancement chip the core lacks: refused, the running game stays. The cartridge is a header only
             // (an SA-1 chipset byte, no game bytes), written next to the pictures.
             {
-                var rom = new byte[0x8000];
-                System.Text.Encoding.ASCII.GetBytes("SELFTEST SA-1        ").CopyTo(rom, 0x7FC0);
-                rom[0x7FD5] = 0x23; rom[0x7FD6] = 0x35; rom[0x7FD7] = 0x08; rom[0x7FD9] = 0x01;
-                rom[0x7FDE] = 0xFF; rom[0x7FDF] = 0xFF; rom[0x7FFC] = 0x00; rom[0x7FFD] = 0x80;
+                var sa1Rom = new byte[0x8000];
+                System.Text.Encoding.ASCII.GetBytes("SELFTEST SA-1        ").CopyTo(sa1Rom, 0x7FC0);
+                sa1Rom[0x7FD5] = 0x23; sa1Rom[0x7FD6] = 0x35; sa1Rom[0x7FD7] = 0x08; sa1Rom[0x7FD9] = 0x01;
+                sa1Rom[0x7FDE] = 0xFF; sa1Rom[0x7FDF] = 0xFF; sa1Rom[0x7FFC] = 0x00; sa1Rom[0x7FFD] = 0x80;
                 string sa1 = Path.Combine(outDir, "selftest-sa1.sfc");
-                File.WriteAllBytes(sa1, rom);
+                File.WriteAllBytes(sa1, sa1Rom);
                 string keep = host.RomName;
                 Check(!form.OpenRom(sa1) && host.RomName == keep && host.SnesActive, "an SA-1 game is refused and the running game stays");
-                try { _ = SnesCore.SnesCartridge.Parse(rom); Check(false, "SA-1 detected"); }
+                try { _ = SnesCore.SnesCartridge.Parse(sa1Rom); Check(false, "SA-1 detected"); }
                 catch (SnesCore.SnesUnsupportedChipException ex) { Check(ex.Message.Contains("SA-1", StringComparison.Ordinal), "the message names the chip: " + ex.Message); }
                 File.Delete(sa1);
             }
