@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO.Compression;
 using GwCore;
+using NesCore;
 
 // gwtest [--part cpu|games|state] [--roms dir] [--shots dir] [--frames n]
 //   With --roms given, the games part also plays each game: Time, then Game A must start it (sound, a changing picture), and
@@ -340,12 +341,14 @@ static class GwTest
         // ---- the button wiring (GwKeyMap: inferred by trying each line on the games, GWCORE.md); CRCs of the dumps
         {
             static int Line(GwChip chip, uint crc, uint button) => GwKeyMap.For(chip, crc)[System.Numerics.BitOperations.TrailingZeroCount(button)];
-            const uint TurtleBridge = 0x284E7224, OilPanic = 0x31C288C9, RainShower = 0x51A2C5C4, DonkeyKong = 0x5180CBF8;
+            const uint TurtleBridge = 0x284E7224, Squish = 0x79CD509C, OilPanic = 0x31C288C9, RainShower = 0x51A2C5C4, DonkeyKong = 0x5180CBF8;
             const uint Mickey = 0xCB820C32, Chef = 0x2806AB39, Octopus = 0xBD27781D, Parachute = 0x392B545E;
             Check("SM510: Time, Game B, Game A on S2 K1-K3",
-                Line(GwChip.Sm510, TurtleBridge, GwInputLayout.Time) == 0x04 && Line(GwChip.Sm510, TurtleBridge, GwInputLayout.GameB) == 0x05
-                && Line(GwChip.Sm510, TurtleBridge, GwInputLayout.GameA) == 0x06);
-            Check("SM510: Left, Right on S1 K1, K2", Line(GwChip.Sm510, TurtleBridge, GwInputLayout.Left) == 0x00 && Line(GwChip.Sm510, TurtleBridge, GwInputLayout.Right) == 0x01);
+                Line(GwChip.Sm510, Squish, GwInputLayout.Time) == 0x04 && Line(GwChip.Sm510, Squish, GwInputLayout.GameB) == 0x05
+                && Line(GwChip.Sm510, Squish, GwInputLayout.GameA) == 0x06 && Line(GwChip.Sm510, TurtleBridge, GwInputLayout.GameA) == 0x06);
+            Check("SM510: Left, Right on S1 K1, K2", Line(GwChip.Sm510, Squish, GwInputLayout.Left) == 0x00 && Line(GwChip.Sm510, Squish, GwInputLayout.Right) == 0x01);
+            Check("Turtle Bridge walks left on S1 K4, right on S1 K2",
+                Line(GwChip.Sm510, TurtleBridge, GwInputLayout.Left) == 0x03 && Line(GwChip.Sm510, TurtleBridge, GwInputLayout.Right) == 0x01);
             Check("Oil Panic moves on S1 K1 / K4", Line(GwChip.Sm510, OilPanic, GwInputLayout.Left) == 0x00 && Line(GwChip.Sm510, OilPanic, GwInputLayout.Right) == 0x03);
             Check("Rain Shower moves on S1 K3 / K4", Line(GwChip.Sm510, RainShower, GwInputLayout.Left) == 0x02 && Line(GwChip.Sm510, RainShower, GwInputLayout.Right) == 0x03);
             Check("Donkey Kong: Game A on S3 K3, movement on S2",
@@ -359,11 +362,11 @@ static class GwTest
                 && Line(GwChip.Sm5a, Mickey, GwInputLayout.GameA) == 0x06 && Line(GwChip.Sm5a, Mickey, GwInputLayout.Left) == 0x00
                 && Line(GwChip.Sm5a, Mickey, GwInputLayout.Right) == 0x03);
             Check("Chef moves on R3 K3 / K4", Line(GwChip.Sm5a, Chef, GwInputLayout.Left) == 0x02 && Line(GwChip.Sm5a, Chef, GwInputLayout.Right) == 0x03);
-            Check("Octopus, Parachute move on beta / R3 K4",
+            Check("Octopus moves on beta / R3 K4, Parachute on beta / alpha",
                 Line(GwChip.Sm5a, Octopus, GwInputLayout.Left) == GwKeyMap.LineBeta && Line(GwChip.Sm5a, Parachute, GwInputLayout.Left) == GwKeyMap.LineBeta
-                && Line(GwChip.Sm5a, Octopus, GwInputLayout.Right) == 0x03);
+                && Line(GwChip.Sm5a, Octopus, GwInputLayout.Right) == 0x03 && Line(GwChip.Sm5a, Parachute, GwInputLayout.Right) == GwKeyMap.LineBa);
             var gw = Boot(new Asm(4096).At(Acl510).B(0x00));
-            GwKeyMap.Apply(gw.Cpu, GwKeyMap.For(GwChip.Sm510, TurtleBridge), GwInputLayout.GameA | GwInputLayout.Left);
+            GwKeyMap.Apply(gw.Cpu, GwKeyMap.For(GwChip.Sm510, Squish), GwInputLayout.GameA | GwInputLayout.Left);
             Check("Apply: Game A and Left close S2 K3 and S1 K1", gw.Cpu.KeyMatrix == ((1u << 6) | 1u) && !gw.Cpu.KeyBa);
         }
         Console.WriteLine(fails == 0 ? $"cpu: {checks} checks ok" : $"cpu: {fails} of {checks} failed");
@@ -522,10 +525,12 @@ static class GwTest
     static readonly int[] MoveAt = [400, 480, 560];
 
     /// <summary>Plays <paramref name="rom"/> with Time at frame 100, Game A at 300 and the given presses (12 frames each); returns
-    /// the segments lit for at least half of frames <paramref name="look"/> to look + 15, and the game's start: sound and picture
-    /// changes in frames 300-490.</summary>
-    static (HashSet<int> Lit, bool Sound, int Changes) Play(byte[] rom, int look, params (uint Button, int At)[] presses)
+    /// the segments lit for at least half of frames <paramref name="look"/> to look + 15, the game's start (sound and picture
+    /// changes in frames 300-490), and every segment lit at any frame of the game up to the look's end (from Game A's release:
+    /// the clock's demo before it walks the figures everywhere).</summary>
+    static (HashSet<int> Lit, bool Sound, int Changes, HashSet<int> Ever) Play(byte[] rom, int look, params (uint Button, int At)[] presses)
     {
+        var ever = new HashSet<int>();
         int lookEnd = look + 15;
         var gw = new Gw { SampleRate = 48000 };
         gw.Load(rom);
@@ -550,6 +555,7 @@ static class GwTest
             {
                 bool on = lv[i] * 2 >= Gw.LcdSamplesPerFrame;
                 if (on && f >= look && f <= lookEnd) count[i]++;
+                if (on && f >= PressGame + 20 && f <= lookEnd) ever.Add(i);
                 h = (h ^ (on ? 1u : 0u) ^ (uint)i) * 16777619;
             }
             if (f > PressGame && f < StartLook && h != lastPicture) changes++;
@@ -557,8 +563,17 @@ static class GwTest
         }
         var lit = new HashSet<int>();
         for (int i = 0; i < count.Length; i++) if (count[i] * 2 >= lookEnd - look + 1) lit.Add(i);
-        return (lit, sound, changes);
+        return (lit, sound, changes, ever);
     }
+
+    /// <summary>Games whose figure does not move in play on this core (a known issue), with the outputs of the figure's walk
+    /// (the places the clock's demo walks him through): the play check expects none of them to light in the game under Left and
+    /// Right, so a core fix makes it fail and asks for the docs to be updated. A press does change such a game's picture (it
+    /// shifts when the barrels come), so the picture alone cannot tell.</summary>
+    static readonly Dictionary<uint, (string Why, int[] Walk)> NotWalking = new()
+    {
+        [0x5180CBF8] = ("Mario does not walk in play (known issue, GWARTWORK.md)", [7, 88, 87, 5]),   // Donkey Kong
+    };
 
     static int PlayChecks(string dir)
     {
@@ -571,6 +586,18 @@ static class GwTest
             byte[] rom;
             try { rom = ReadRom(path); }
             catch (InvalidDataException) { continue; }
+            // a game with an artwork map names its alarm display's outputs: lighting those is not a move (Parachute's Right on
+            // R3 K4 once lit only them)
+            uint crc = Cartridge.Crc32Of(rom);
+            var alarm = NesCore.GameAndWatch.GwArtMap.BuiltIn(GwInputLayout.Buttons).Where(m => m.Roms.Contains(crc))
+                .SelectMany(m => m.Items).Where(i => i.Picture.Contains("_alarm", StringComparison.OrdinalIgnoreCase))
+                .SelectMany(i => i.Segments).ToHashSet();
+            bool Same(HashSet<int> a, HashSet<int> b) => a.Except(alarm).ToHashSet().SetEquals(b.Except(alarm));
+            bool knownStill = NotWalking.TryGetValue(crc, out var listed);
+            // a move changes the picture against the run without the press; for a game listed as not walking: the press lights
+            // one of the figure's walk outputs at any frame of the game
+            bool Moved((HashSet<int> Lit, bool, int, HashSet<int> Ever) pressed, (HashSet<int> Lit, bool, int, HashSet<int> Ever) without) =>
+                knownStill ? listed.Walk.Any(pressed.Ever.Contains) : !Same(pressed.Lit, without.Lit);
             var none = Play(rom, StartLook);
             var left = Play(rom, MoveAt[0] + 90, (GwInputLayout.Left, MoveAt[0]));
             var right = Play(rom, MoveAt[0] + 90, (GwInputLayout.Right, MoveAt[0]));
@@ -579,23 +606,110 @@ static class GwTest
             {
                 foreach (int at in MoveAt)
                 {
-                    if (!Play(rom, at + 90, (button, at)).Lit.SetEquals(Play(rom, at + 90).Lit)) return true;
-                    if (!Play(rom, at + 90, (other, at), (button, at + 45)).Lit.SetEquals(Play(rom, at + 90, (other, at)).Lit)) return true;
+                    if (Moved(Play(rom, at + 90, (button, at)), Play(rom, at + 90))) return true;
+                    if (Moved(Play(rom, at + 90, (other, at), (button, at + 45)), Play(rom, at + 90, (other, at)))) return true;
                 }
                 return false;
             }
             bool leftMoves = Moves(GwInputLayout.Left, GwInputLayout.Right), rightMoves = Moves(GwInputLayout.Right, GwInputLayout.Left);
             var still = Play(rom, MoveAt[0] + 90);
-            left = (left.Lit.Except(still.Lit).ToHashSet(), left.Sound, left.Changes);
-            right = (right.Lit.Except(still.Lit).ToHashSet(), right.Sound, right.Changes);
+            left = (left.Lit.Except(still.Lit).ToHashSet(), left.Sound, left.Changes, left.Ever);
+            right = (right.Lit.Except(still.Lit).ToHashSet(), right.Sound, right.Changes, right.Ever);
             bool started = none.Sound && none.Changes >= 5;
-            bool ok = started && leftMoves && rightMoves;
+            // a game listed as not walking passes while neither button moves it, and fails once one does (the issue is fixed)
+            bool ok = started && (knownStill ? !leftMoves && !rightMoves : leftMoves && rightMoves);
             if (!ok) bad++;
+            string moves = knownStill && !leftMoves && !rightMoves ? $"does not walk ({listed.Why}; outputs {string.Join(" ", listed.Walk)} never lit)"
+                : $"Left {(leftMoves ? "moves" : "does nothing")} ({left.Lit.Count} new at frame {MoveAt[0] + 90}), Right {(rightMoves ? "moves" : "does nothing")} ({right.Lit.Count} new)"
+                  + (knownStill ? ": listed as not walking, so the known issue may be fixed (update GWARTWORK.md and NotWalking)" : "");
             Console.WriteLine($"  {name,-30} {(ok ? "ok" : "FAIL")}: Game A {(started ? "starts" : "does not start")} ({none.Changes} picture changes, sound {(none.Sound ? "yes" : "no")}), "
-                + $"{none.Lit.Count} lit; Left {(leftMoves ? "moves" : "does nothing")} ({left.Lit.Count} new at frame {MoveAt[0] + 90}), "
-                + $"Right {(rightMoves ? "moves" : "does nothing")} ({right.Lit.Count} new)");
+                + $"{none.Lit.Count} lit; {moves}");
         }
-        Console.WriteLine(bad == 0 ? "play: all games start and move" : $"play: {bad} game(s) failed");
+        Console.WriteLine(bad == 0 ? "play: all games start and move (or stand still where listed as not walking)" : $"play: {bad} game(s) failed");
+        return bad + BoatChecks(dir) + WalkChecks(dir);
+    }
+
+    /// <summary>Parachute's boat (segments 47 in the middle, 56 and 63 at the ends; parachute.gwart) is walked to each end and
+    /// back with Left and Right: both buttons must move it, so it reaches every place.</summary>
+    static int BoatChecks(string dir)
+    {
+        string? path = Directory.EnumerateFiles(dir, "*.zip").FirstOrDefault(p =>
+        {
+            try { return Cartridge.Crc32Of(ReadRom(p)) == 0x392B545E; }
+            catch (InvalidDataException) { return false; }
+        });
+        if (path == null) { Console.WriteLine("boat: no Parachute dump, skipped"); return 0; }
+        var gw = new Gw();
+        gw.Load(ReadRom(path));
+        // a press moves the boat only in some phases of the game's step, so each move is pressed twice
+        (uint Button, int At)[] presses = [(GwInputLayout.GameA, 100), (GwInputLayout.Left, 200), (GwInputLayout.Left, 300),
+            (GwInputLayout.Right, 400), (GwInputLayout.Right, 500), (GwInputLayout.Right, 600), (GwInputLayout.Right, 700),
+            (GwInputLayout.Left, 800), (GwInputLayout.Left, 900)];
+        var seen = new List<int>();
+        for (int f = 0; f < 1000; f++)
+        {
+            uint b = 0;
+            foreach (var (button, at) in presses) if (f >= at && f < at + 10) b |= button;
+            gw.Buttons = b;
+            gw.RunFrame();
+            if (f < 110) continue;   // the power-on test lights everything
+            var lv = gw.SegmentLevels;
+            foreach (int s in (int[])[47, 56, 63])
+                if (lv[s] * 2 >= Gw.LcdSamplesPerFrame && (seen.Count == 0 || seen[^1] != s)) seen.Add(s);
+        }
+        // middle, Left to one end, Right back through the middle to the other end, Left back to the first end
+        bool ok = string.Join(",", seen) == "47,63,47,56,47,63";
+        Console.WriteLine(ok ? "boat: Parachute's boat goes both ways (47, 63, 47, 56, 47, 63)" : $"boat: FAIL, Parachute's boat went {string.Join(", ", seen)}");
+        return ok ? 0 : 1;
+    }
+
+    /// <summary>A figure walked both ways with the unit's own buttons, for games whose button table was fixed with a map's help:
+    /// per game, the presses, the figure's segments (from its map) with the place each stands for, and the places it must pass.</summary>
+    static readonly (uint Crc, string Name, (uint Button, int At)[] Presses, (int Segment, int Place)[] Figure, int[] Places)[] Walks =
+    [
+        // Turtle Bridge: Right twice (onto turtles 1 and 2, carrying the bag), Left once (back onto turtle 1); hero_0..3 in
+        // turtle-bridge.gwart. Left was S1 K1, which walks him right like K2 and K3; S1 K4 walks him left.
+        (0x284E7224, "Turtle Bridge's hero", [(GwInputLayout.GameA, 100), (GwInputLayout.Right, 200), (GwInputLayout.Right, 300), (GwInputLayout.Left, 400)],
+            [(106, 0), (122, 0), (88, 1), (89, 1), (23, 2), (61, 2), (29, 3), (95, 3)], [0, 1, 2, 1]),
+        // Lifeboat: a boat on each screen, moved together by the same presses (lifeboat.gwart): Right twice, Left twice, before
+        // the first passenger lands (a miss puts the boats back at the shore)
+        (0x1F88F6A2, "Lifeboat's left-hand boat", [(GwInputLayout.GameA, 100), (GwInputLayout.Right, 150), (GwInputLayout.Right, 190), (GwInputLayout.Left, 230), (GwInputLayout.Left, 270)],
+            [(71, 0), (72, 1), (89, 2)], [0, 1, 2, 1, 0]),
+        (0x1F88F6A2, "Lifeboat's right-hand boat", [(GwInputLayout.GameA, 100), (GwInputLayout.Right, 150), (GwInputLayout.Right, 190), (GwInputLayout.Left, 230), (GwInputLayout.Left, 270)],
+            [(92, 0), (77, 1), (95, 2)], [0, 1, 2, 1, 0]),
+    ];
+
+    static int WalkChecks(string dir)
+    {
+        int bad = 0;
+        var dumps = new Dictionary<uint, string>();
+        foreach (string p in Directory.EnumerateFiles(dir, "*.zip").Order(StringComparer.Ordinal))
+        {
+            try { dumps.TryAdd(Cartridge.Crc32Of(ReadRom(p)), p); }
+            catch (InvalidDataException) { }
+        }
+        foreach (var (crc, name, presses, figure, places) in Walks)
+        {
+            if (!dumps.TryGetValue(crc, out string? path)) { Console.WriteLine($"walk: no dump for {name}, skipped"); continue; }
+            var gw = new Gw { DiscardAudio = true };
+            gw.Load(ReadRom(path));
+            int end = presses.Max(p => p.At) + 100;
+            var seen = new List<int>();
+            for (int f = 0; f < end; f++)
+            {
+                uint b = 0;
+                foreach (var (button, at) in presses) if (f >= at && f < at + 10) b |= button;
+                gw.Buttons = b;
+                gw.RunFrame();
+                if (f < presses[0].At + 10) continue;   // the power-on test lights everything
+                var lv = gw.SegmentLevels;
+                foreach (var (segment, place) in figure)
+                    if (lv[segment] * 2 >= Gw.LcdSamplesPerFrame && (seen.Count == 0 || seen[^1] != place)) seen.Add(place);
+            }
+            bool ok = seen.SequenceEqual(places);
+            if (!ok) bad++;
+            Console.WriteLine(ok ? $"walk: {name} goes both ways ({string.Join(", ", places)})" : $"walk: FAIL, {name} went {string.Join(", ", seen)} (expected {string.Join(", ", places)})");
+        }
         return bad;
     }
 

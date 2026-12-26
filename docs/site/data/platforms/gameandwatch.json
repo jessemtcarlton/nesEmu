@@ -4,7 +4,7 @@
   "name": "Game & Watch",
   "maker": "Nintendo",
   "status": "partial",
-  "summary": "Sharp SM510 / SM-5A MCUs from the data books, shown as a generic LCD segment grid; the unit's artwork from the user's own .mgw files is read, decoded and composited for games with a map (none mapped yet); in both apps with content and folder detection and pad mapping.",
+  "summary": "Sharp SM510 / SM-5A MCUs from the data books, shown as a generic LCD segment grid; the unit's artwork from the user's own .mgw files is read, decoded and composited for the games with a map (Mickey Mouse ~ Egg, Parachute, Turtle Bridge and Lifeboat, positions judged by eye); in both apps with content and folder detection and pad mapping.",
   "core": "cores/gameandwatch.md",
   "cleanroom": [
     "../cleanroom/GWCORE.md",
@@ -23,17 +23,25 @@
     {
       "name": "Artwork from .mgw files (reader, .rle decoder, compositor, both apps and libretro)",
       "status": "partial",
-      "notes": "no per-game map ships yet; games show the segment grid"
+      "notes": "maps for Mickey Mouse ~ Egg and Parachute (all 72 outputs each), Turtle Bridge (129 of 132; 3 never lit) and Lifeboat (128 of 132; 4 never lit), worked out black-box on the core; positions judged by eye, unverified; Donkey Kong not mapped (its Mario does not walk in play on the core); other games show the segment grid"
     }
   ],
   "tests": [
     {
-      "suite": "Artwork: bzip2, .rle, .mgw (and hostile ones), size caps, maps, compositing, the core's redraw skip, fallback, on synthetic data",
+      "suite": "Artwork: bzip2, .rle, .mgw (and hostile ones), size caps, maps, the built-in maps against the core's segment table and their dumps' CRCs, compositing, a narrow picture's HD placement, the core's redraw skip, fallback, on synthetic data",
       "command": "NesTest gwarttest",
-      "result": "104 / 104",
-      "passed": 104,
-      "total": 104,
-      "source": "gwarttest run on branch gw-core-play"
+      "result": "156 / 156",
+      "passed": 156,
+      "total": 156,
+      "source": "gwarttest run on branch gw-maps-2"
+    },
+    {
+      "suite": "Built-in maps on the user's packages and dumps: each builds, and every output the lamp test and a scripted game light is mapped",
+      "command": "NesTest gwarttest --mgw <dir>",
+      "result": "4 / 4 maps (Mickey Mouse ~ Egg 72 / 72 lit outputs, Parachute 71 / 71, Turtle Bridge 119 / 119, Lifeboat 128 / 128)",
+      "passed": 4,
+      "total": 4,
+      "source": "gwarttest --mgw run on branch gw-maps-2"
     },
     {
       "suite": "Program ROM sweep (No-Intro Game & Watch set, 12 dumps)",
@@ -41,40 +49,55 @@
       "result": "12 / 12 run and draw",
       "passed": 12,
       "total": 12,
-      "source": "gwtest run on branch gw-core-play"
+      "source": "gwtest run on branch gw-maps-2"
     },
     {
-      "suite": "Playing each dump: Time, then Game A starts it (sound, a changing picture); Left and Right each change the picture",
+      "suite": "Playing each dump: Time, then Game A starts it (sound, a changing picture); Left and Right each change the picture (Donkey Kong, a known issue, must never light Mario's walk outputs); Parachute's boat, Turtle Bridge's hero and Lifeboat's two boats walked both ways",
       "command": "NesTest gwtest --part games --roms <dir>",
-      "result": "12 / 12 start and move",
-      "passed": 12,
-      "total": 12,
-      "source": "gwtest run on branch gw-core-play"
+      "result": "12 / 12 start and move (Donkey Kong standing still as listed), 4 / 4 walks",
+      "passed": 16,
+      "total": 16,
+      "source": "gwtest run on branch gw-maps-2"
     },
     {
       "suite": "Instruction checks on fake ROMs (both chips, LB words, decoder halves, button tables)",
       "command": "NesTest gwtest --part cpu",
-      "result": "69 / 69",
-      "passed": 69,
-      "total": 69,
-      "source": "gwtest run on branch gw-core-play"
+      "result": "70 / 70",
+      "passed": 70,
+      "total": 70,
+      "source": "gwtest run on branch gw-maps-2"
     }
   ],
   "compat": [],
   "knownIssues": [
     {
-      "title": "No artwork maps yet",
-      "detail": "Maps are worked out by running each game on the core. The two core bugs that stopped that work (Mickey Mouse ~ Egg never lighting Mickey, Turtle Bridge never starting a game) are fixed; until maps are added, every game shows the segment grid.",
+      "title": "Artwork maps for four games only",
+      "detail": "Mickey Mouse ~ Egg, Parachute, Turtle Bridge and Lifeboat have maps; every other game shows the segment grid. Donkey Kong has a package in the user's folder but no map (see its own issue). Where each figure sits on the unit's picture was judged by eye against the printed scenery (unverified).",
+      "source": "docs/cleanroom/GWARTWORK.md"
+    },
+    {
+      "title": "Mickey Mouse ~ Egg never scores a catch",
+      "detail": "With Mickey at any of his four places, every egg that reaches the end of a ramp breaks (black-box runs with gwarttest --segments). So which ramp of a side each key reaches is not shown by the game; the map draws Up and Right at the upper ramps (a guess).",
+      "source": "docs/cleanroom/GWARTWORK.md"
+    },
+    {
+      "title": "Turtle Bridge's right-hand tourist blinks",
+      "detail": "The right-hand tourist (two bs outputs) blinks every 4 seconds in play and in the clock; whether the unit does is not known (unverified). The five outputs lit only by the lamp test are now a none line (no picture) instead of the package's fifth alarm picture.",
+      "source": "docs/cleanroom/GWARTWORK.md"
+    },
+    {
+      "title": "Donkey Kong: Mario does not walk in play",
+      "detail": "The program reads the cross (KTA with S2, S4 and S8 active at once, the button table's lines) and drops it: Mario stands still, so the game cannot be played and no map was made (gwtest's play check lists it as not walking and fails once Left or Right lights one of his walk's outputs, 7, 88, 87 and 5, so a fix shows; a press does change the picture, though not by moving him through those places). After a jump one cross line (the table's Left) moves him along the path the clock's demo walks; the other three do nothing. Every key-matrix line, BA and beta were tried; whether this is the unit's rule or a core fault (an instruction, the TF1 / TF4 divider tests the key routine runs, the W register's direction) the data book's tables do not settle (open; GWARTWORK.md).",
       "source": "docs/cleanroom/GWARTWORK.md"
     },
     {
       "title": "Button wiring inferred by trying",
-      "detail": "No public document says which matrix line each button closes. Game A / Game B are told apart by which game steps faster at the start (Game B taken as the faster one), and which of a movement pair is left and which right is a guess. Whether the score digits count and the misses show has not been checked segment by segment: no segment is named yet (unverified).",
+      "detail": "No public document says which matrix line each button closes. Game A / Game B are told apart by which game steps faster at the start (Game B taken as the faster one), and which of a movement pair is left and which right is a guess. On Mickey Mouse ~ Egg, Parachute, Turtle Bridge and Lifeboat the score digits, the misses and the clock were checked segment by segment while making their maps; on the other games they have not been (unverified).",
       "source": "docs/cleanroom/GWCORE.md"
     },
     {
       "title": "Old Game & Watch movies replay other moves",
-      "detail": "Game A and Game B swapped lines (Game B is now K2, Game A K3), and several games' movement and Action lines moved (Green House's Action is BA, Donkey Kong's S1 K4; Chef, Octopus and Parachute have no Action, beta being Left on Octopus and Parachute). Movies and input recordings made before start the other mode or press other lines. Save states are unaffected (same layout).",
+      "detail": "Game A and Game B swapped lines (Game B is now K2, Game A K3), and several games' movement and Action lines moved (Green House's Action is BA, Donkey Kong's S1 K4; Chef, Octopus and Parachute have no Action, beta being Left on Octopus and Parachute; later Parachute's Right moved from R3 / K4 to alpha, and Turtle Bridge's Left from S1 K1 to S1 K4). Movies and input recordings made before start the other mode or press other lines. Save states are unaffected (same layout).",
       "source": "docs/cleanroom/GWCORE.md"
     }
   ]

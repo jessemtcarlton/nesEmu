@@ -24,6 +24,24 @@ public sealed partial class EmulatorHost
     /// <summary>The HD picture is the console's own (a Super NES hi-res or interlaced frame at 2x, EmulatorHost.System.cs), not an
     /// HD pack's: the scanline and CRT filters draw the low-resolution <see cref="Front"/> instead, one scanline per console line.</summary>
     public bool HdIsConsolePicture;
+    /// <summary>The part of <see cref="HdFront"/> a narrow Game &amp; Watch artwork's HD picture fills (its top-left, FrontFrame.PlaceNarrowHd),
+    /// or 0 x 0 when the whole buffer is the picture; read under FrontLock.</summary>
+    public (int W, int H) HdShownNarrow;
+
+    /// <summary>The raw HD picture as shown (no cropping, no filter), or null when no HD frame is shown: <see cref="HdFront"/>, or
+    /// only its part a narrow artwork's picture fills (screenshots).</summary>
+    public uint[]? CaptureRawHd(out int w, out int h)
+    {
+        lock (FrontLock)
+        {
+            var (nw, nh) = HdShownNarrow;
+            (w, h) = nw > 0 ? (nw, nh) : (HdW, HdH);
+            if (!HdValid || w <= 0 || h <= 0 || HdFront.Length < HdW * HdH || w > HdW || h > HdH) return null;
+            var px = new uint[w * h];
+            for (int y = 0; y < h; y++) Array.Copy(HdFront, y * HdW, px, y * w, w);
+            return px;
+        }
+    }
 
     /// <summary>The renderers draw the HD picture with these (drawn) options (read under FrontLock).</summary>
     public bool HdShownWith(NesCore.Display.DisplayOptions o) =>

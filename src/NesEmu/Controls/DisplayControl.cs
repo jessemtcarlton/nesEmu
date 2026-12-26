@@ -256,14 +256,7 @@ public sealed unsafe partial class DisplayControl : Control
     }
 
     /// <summary>The raw HD pack picture (256*scale x 240*scale, no cropping, no filter), or null when no HD frame is shown.</summary>
-    public uint[]? CaptureRawHd(out int w, out int h)
-    {
-        lock (_host.FrontLock)
-        {
-            w = _host.HdW; h = _host.HdH;
-            return _host.HdValid ? _host.HdFront.AsSpan(0, w * h).ToArray() : null;
-        }
-    }
+    public uint[]? CaptureRawHd(out int w, out int h) => _host.CaptureRawHd(out w, out h); // a narrow artwork's part only (EmulatorHost.HdPack.cs)
 
     /// <summary>The raw console picture as ARGB (no cropping, no filter): 256x240 for the NES, 160x144 for the Game Boy, 240x160 for the
     /// GBA, the Super NES's low-resolution 256 x 224 / 239 (its hi-res frames: <see cref="CaptureRawHd"/>), the Mega Drive's 320 or 256

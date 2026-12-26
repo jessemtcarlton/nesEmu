@@ -83,7 +83,14 @@ hardware's constants (facts, not code); fullsnes is credited as the source.
 
 `FrameWidth` is 256, or 512 when any line of the frame used hi-res (modes 5 / 6, pseudo hi-res; normal lines are then doubled),
 and `FrameHeight` is 224 or 239 (overscan), doubled when interlaced. Hosts should show the picture at 4:3 (the standard pixel
-aspect ratio of a 256-pixel line is 8:7).
+aspect ratio of a 256-pixel line is 8:7). A frame smaller than the last clears `FrameBuffer` past its end, so the buffer does not
+depend on frames a save state does not carry.
+
+The layers each BG mode has are fullsnes's "BG Modes" table: BG4 only in mode 0, BG3 in modes 0 and 1, BG2 in all but mode 6
+and (without EXTBG) mode 7. A layer the mode does not have is transparent even when TM or TS enables it (unverified:
+fullsnes does not say what such an enable bit shows, and its EXTBG passage, "replacing BG2???", leaves mode 7's BG2 open;
+the evidence is the games' pictures, listed in SNESCHIPS.md, and the gap is an entry in docs/site/errata.md). The renderer
+once showed its row buffer's last line there instead (found with Yoshi's Island's save-state check, SNESCHIPS.md).
 
 ## MSU-1 (the add-on chip, `SnesMsu1*.cs`, `SnesMsuMedia.cs`, `ZipEntryStream.cs`)
 

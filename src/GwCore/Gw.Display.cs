@@ -45,11 +45,14 @@ public sealed partial class Gw
     /// <summary>Height of the picture: the artwork's console picture, else the grid's.</summary>
     public int PictureHeight => _artwork?.Height ?? FrameHeight;
 
-    /// <summary>With artwork that has an HD picture (<see cref="GwArtwork.HasHd"/>, wider than <see cref="GwArtwork.NarrowArtwork"/>):
-    /// the same frame at <see cref="GwArtwork.HdWidth"/> x (<see cref="PictureHeight"/> * <see cref="GwArtwork.HdScale"/>), for the
-    /// renderers' HD picture over the squeezed front (FrontFrame.SqueezeWide's layout); null without artwork or for a narrow one
-    /// (the apps show that picture as it is).</summary>
+    /// <summary>With artwork (<see cref="GwArtwork.HasHd"/>): the same frame at <see cref="GwArtwork.HdPictureWidth"/> x
+    /// (<see cref="PictureHeight"/> * <see cref="GwArtwork.HdScale"/>), for the renderers' HD picture: over the squeezed front
+    /// (FrontFrame.SqueezeWide's layout) for a wide one, placed as the front's left columns for a narrow one
+    /// (FrontFrame.PlaceNarrowHd); null without artwork.</summary>
     public uint[]? ArtworkHd => _artwork != null && _hd.Length > 0 ? _hd : null;
+
+    /// <summary>Width of <see cref="ArtworkHd"/> (0 without it).</summary>
+    public int ArtworkHdWidth => ArtworkHd != null ? _artwork!.HdPictureWidth : 0;
 
 
     /// <summary>Uses <paramref name="artwork"/> (null = the grid) for the picture from now on; the picture is drawn again.</summary>
@@ -57,7 +60,7 @@ public sealed partial class Gw
     {
         _artwork = artwork;
         _picture = artwork == null ? [] : new uint[artwork.Width * artwork.Height];
-        _hd = artwork == null || !artwork.HasHd ? [] : new uint[GwArtwork.HdWidth * artwork.HdHeight];
+        _hd = artwork == null || !artwork.HasHd ? [] : new uint[artwork.HdPictureWidth * artwork.HdHeight];
         _drawn = false;
     }
 

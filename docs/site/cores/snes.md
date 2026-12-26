@@ -142,7 +142,9 @@ Per line: backgrounds (2/4/8 bpp, 8x8 or 16x16 tiles, offset-per-tile, mosaic, d
 sprites with the 32-sprite range limit and the 34-tile time limit, the two windows with their logic, main and sub screens,
 colour math (add / subtract, half, fixed colour, clip / prevent regions), pseudo hi-res and modes 5 / 6, and master
 brightness through a lookup table. Layer order follows the fullsnes BG priority chart (`BgZ`, with the mode 1 BG3
-priority bit).
+priority bit). A layer the mode does not have (BG4 outside mode 0, BG3 outside modes 0 and 1, BG2 in mode 6 and in mode 7
+without EXTBG) is transparent even when TM or TS enables it (unverified: fullsnes leaves it open; the games' pictures are
+the evidence, see [errata](../errata.md)).
 
 | Address | Name | Status | Notes |
 |---|---|---|---|
@@ -306,6 +308,10 @@ choice, nothing firmware-related travels with save states.
 - The Super FX's registers, flags, ROM buffer, code cache with its line bits, pixel caches and clock are saved; its RAM is
   the cartridge RAM, saved with it.
 - `StateHash` (FNV-1a over both CPUs, clocks, all RAMs and key PPU registers) is used for desync checks.
+- The picture is not saved: each line is drawn from the saved registers and memory, never from what an earlier line left in
+  the renderer's buffers, and a frame smaller than the last clears the frame buffer past its end, so a console loaded from a
+  state shows the same frames as the one that saved it (from the first whole frame after the load). Yoshi's Island's state
+  check failed on both until they were fixed (docs/cleanroom/SNESCHIPS.md, Super FX).
 - The audio resampler position is saved; the old `_accN` field is kept always zero so the layout does not change.
 - The MSU-1 chip's registers and playback position are a section after the console's own body: the magic `MSS1`, the chip's layout
   signature, the length, then the chip's fields. It is written only for a game with the chip, and read only when it is present, so a
@@ -323,7 +329,9 @@ choice, nothing firmware-related travels with save states.
 | `NesTest snestest --part state` | Sample counts at 44100 / 48000 Hz, determinism of two consoles, raw and file save-state round trips, damaged state refused | (no stored figure) |
 | `NesTest msutest` (`SnesMsuTest*.cs`) | MSU-1 on synthetic files, written by the test: ID, data port (busy reads, the 32-bit wrap), track select (busy bits, stop), control writes while busy, loop, stop and repeat change, loop past the end, missing track, linear and ramped volume, the level and loop click after resampling, the soft limit, zip entries (stored and deflated, read in any order), the 8 MiB deflate cap and its notice at the host, a damaged deflated track through `RunFrame`, an opener that refuses access (no throw out of the frame), a 6 MB noise-like deflated track to its end and its repeat and rewind steps, the bus at $2000, save states (into a new console, into a game without the files, the state hash, the section's magic, signature, length and trailing bytes refused with the console unchanged), a reset returns the chip to its power-on state, the library, the netplay refusal, the joiner, the movie render against live play, the movie flag, closing the game, the libretro unload closing the files | 92 of 92 checks pass (two runs, this build); `NesTest statewalk snes` passes (a raw load allocates 376 B, as on main) |
 | `NesTest coretest` (`CoreTest.Snes.cs`) | Rewind, run-ahead with exact audio, rollback netplay, movies with a power cycle, RAM search, achievements map | All pass (commit `0769a3c`) |
-| `NesTest gsutest` | Super FX: instructions, caches, PLOT / RPIX and the bitplane bytes, the header, bus ownership, STOP's IRQ through the console, CLSR, a save state mid-program (synthetic programs only) | 163 / 163 |
+| `NesTest gsutest` | Super FX: instructions, caches, PLOT / RPIX and the bitplane bytes, the header, bus ownership, STOP's IRQ through the console, CLSR, a save state mid-program (synthetic programs only) | 184 / 184 |
+| `NesTest snestest --part state` (`SnesTest.Layers.cs`) | The picture after a save state on a synthetic cartridge: a layer its mode lacks is transparent on the main and sub screens (BG4 in modes 1 and 7, BG2 in mode 7 without EXTBG), a state loaded in mode 1 gives the same picture, a 256-dot frame after a 512-dot one leaves nothing past its end | 10 / 10 |
+| `NesTest sneschips trace <game> 600 --count 0 --statecheck` | A state loaded into a second console runs 300 frames to the same state hash and frame buffer: the 9 Super FX games and the FX2 Tour demo (Yoshi's Island also from frames 300 and 1200) | 10 / 10 PASS |
 | `NesTest sneschips` | Chip command checks (DSP-1 protocol and commands, DSP-2, ST010, Cx4 programs and data ROM) | 50 DSP-1 checks at the time of `c31ea93`; later commits add DSP-2, Cx4, ST010 checks |
 | `NesTest sneschips sweep` | Boots every chip game of a set for 60 s (`--chip`, `--pngs N`) | 16 DSP-1 games load and run (SNESCHIPS.md); 34 SA-1 games run, pictures checked by eye |
 | `NesTest sa1test` | The SA-1 on synthetic cartridges built by the test: map, protection, vectors, CPU speeds, interrupts, timer, math, bit reader, DMA, character conversion, save states | 105 checks pass |

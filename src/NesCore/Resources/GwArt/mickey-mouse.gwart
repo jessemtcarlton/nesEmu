@@ -1,0 +1,94 @@
+# Mickey Mouse ~ Egg (SM-5A), drawn with the user's "Mickey Mouse (Nintendo, Wide Screen).mgw".
+# BeamRacer's own data (docs/cleanroom/GWARTWORK.md): which picture of the package each of the core's 72 segment outputs
+# lights, and where. Segment roles were worked out black-box with `NesTest gwarttest --segments`, by what each output does
+# when the game runs on the core: the lamp test after ACL, the clock (run for 12 hours: AM to PM, 12:59 to 1:00, every
+# minute digit), the alarm (set with Alarm, rung at 12:00 PM), Game A / Game B, each movement key, eggs rolling down and
+# breaking (their 5 steps per ramp in order, the shell, the chick's steps, which side), and the miss marks (whole and
+# half misses). The digits follow the SM-5A decoder's lines (GWCORE.md): a = line 2 / H1, b = line 1 / H1, c = line 4 / H1,
+# d = line 4 / H2, e = line 3 / H2, f = line 2 / H2, g = line 3 / H1 of their column.
+# Positions are judged by eye against the background's printed scenery (unverified against a real unit): eggs on the
+# printed ramps, Mickey on the grass, the chicks on the bottom grass, the score and panel at the top.
+# Which ramp of a side is the upper one is not shown by the game on the core (a catch is never scored there, see the
+# core page's known issues): Up and Right are drawn reaching the upper ramps, Left and Down the lower ones (a guess).
+title Mickey Mouse ~ Egg
+rom CB820C32
+mgw Mickey Mouse (Nintendo, Wide Screen).mgw
+background im_background.rle
+
+# Mickey: the body facing west (Left / Up) or east (Down / Right), and the arm holding the basket at one ramp
+seg 55 im_hero_w.rle 262 180
+seg 10 im_hero_e.rle 327 189
+seg 64 im_hero_nw.rle 231 182
+seg 28 im_hero_sw.rle 231 225
+seg 46 im_hero_ne.rle 378 182
+seg 1 im_hero_se.rle 377 226
+
+# eggs, the hen's end first: upper west ramp (caught with Up), lower west (Left), upper east (Right), lower east (Down)
+seg 43 im_enemy_nw1.rle 188 158
+seg 71 im_enemy_nw2.rle 198 163
+seg 35 im_enemy_nw3.rle 208 168
+seg 26 im_enemy_nw4.rle 218 173
+seg 62 im_enemy_nw5.rle 228 178
+seg 17 im_enemy_sw1.rle 188 205
+seg 53 im_enemy_sw2.rle 198 210
+seg 8 im_enemy_sw3.rle 208 215
+seg 44 im_enemy_sw4.rle 218 220
+seg 63 im_enemy_sw5.rle 228 225
+seg 39 im_enemy_ne1.rle 460 158
+seg 3 im_enemy_ne2.rle 450 163
+seg 12 im_enemy_ne3.rle 440 168
+seg 48 im_enemy_ne4.rle 430 173
+seg 57 im_enemy_ne5.rle 420 178
+seg 21 im_enemy_se1.rle 460 205
+seg 30 im_enemy_se2.rle 450 210
+seg 66 im_enemy_se3.rle 440 215
+seg 38 im_enemy_se4.rle 430 220
+seg 2 im_enemy_se5.rle 420 225
+
+# a broken egg: the splat (first half second), the shell (the whole miss), then the chick's four steps outwards
+seg 0 im_miss_w1.rle 225 255
+seg 36 im_miss_w2.rle 205 272
+seg 27 im_miss_w3.rle 215 255
+seg 9 im_miss_w4.rle 200 258
+seg 18 im_miss_w5.rle 188 258
+seg 54 im_miss_w6.rle 176 258
+seg 65 im_miss_e1.rle 405 255
+seg 29 im_miss_e2.rle 400 272
+seg 37 im_miss_e3.rle 415 255
+seg 56 im_miss_e4.rle 430 258
+seg 47 im_miss_e5.rle 445 258
+seg 11 im_miss_e6.rle 460 258
+
+# score and clock: the hours' leading 1 (off from 1:00 to 9:59), then three digits; the colon, AM, PM
+seg 4 im_number_1_1.rle 296 104
+digit 14,5,32,68,59,50,23 im_number_2_#.rle 305 104
+digit 15,6,33,69,60,51,24 im_number_3_#.rle 330 104
+digit 16,7,34,70,61,52,25 im_number_4_#.rle 348 104
+seg 41 im_panel_time_colon.rle 322 109
+seg 13 im_panel_time_am.rle 275 105
+seg 19 im_panel_time_pm.rle 275 119
+seg 20 im_panel_game_a.rle 300 135
+seg 45 im_panel_game_b.rle 345 135
+
+# miss marks: a whole miss lights one, a half miss (an egg broken while Minnie is out) blinks it; first, second, third
+seg 42 im_panel_miss_1.rle 385 102
+seg 49 im_panel_miss_2.rle 438 115
+seg 40 im_panel_miss_3.rle 461 115
+
+# Minnie: out now and then during a game (misses then count half), always while the alarm is set or shown.
+# 22 turns on and off with each Alarm press in the alarm display (the alarm set: the bell); 58 lights while the alarm
+# time is shown and while it rings (an arm). 31 is lit only by the lamp test (its role is not shown: the other arm,
+# unverified).
+seg 67 im_panel_alarm_1.rle 222 98
+seg 22 im_panel_alarm_4.rle 280 139
+seg 58 im_panel_alarm_2.rle 252 138
+seg 31 im_panel_alarm_3.rle 254 134
+
+# the unit's buttons, drawn pressed while held
+button Up btn_1_nw_down.rle 49 234
+button Left btn_3_sw_down.rle 50 300
+button Right btn_2_ne_down.rle 551 237
+button Down btn_4_se_down.rle 553 300
+button GameA btn_game_a_down.rle 548 42
+button GameB btn_game_b_down.rle 548 86
+button Time btn_time_down.rle 548 130

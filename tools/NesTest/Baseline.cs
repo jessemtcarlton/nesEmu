@@ -157,7 +157,7 @@ static class Baseline
     }
 
     /// <summary>Super NES run (the Sufami Turbo and Satellaview sets): the built-in add-on BIOS, <see cref="SnesAddOnTest.Script"/>
-    /// on pad 1; hashes of work RAM + cartridge RAM (the achievements map) and the ARGB picture after frame k.</summary>
+    /// on pad 1; hashes of work RAM + cartridge RAM (the achievements map) and the visible ARGB picture after frame k.</summary>
     static RomRun HashSnes(string path, int[] frames)
     {
         var image = RomImage.Read(File.ReadAllBytes(path), path, RomFiles.SuperNesExtensions, stripCopierHeader: true);
@@ -175,7 +175,8 @@ static class Baseline
             uint r = DiffTest.FnvBasis;
             for (int i = 0; i < ram.Size; i++) r = (r ^ ram.Peek(i)) * DiffTest.FnvPrime;
             uint scr = DiffTest.FnvBasis;
-            foreach (var px in snes.FrameBuffer) scr = (scr ^ px) * DiffTest.FnvPrime;
+            // the visible picture only: the buffer past it is not the console's (as for the Mega Drive and PC Engine)
+            for (int i = 0; i < snes.FrameWidth * snes.FrameHeight; i++) scr = (scr ^ snes.FrameBuffer[i]) * DiffTest.FnvPrime;
             h[f] = $"{r:x8}:{scr:x8}";
         }
         return new(snes.AddOn == SnesCore.SnesAddOn.None ? "SNES" : snes.AddOn.ToString(), -1, snes.ContentCrc, h, null);
