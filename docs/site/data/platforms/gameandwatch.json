@@ -28,11 +28,11 @@
   ],
   "tests": [
     {
-      "suite": "Artwork: bzip2, .rle, .mgw (and hostile ones), size caps, maps, the built-in maps against the core's segment table and their dumps' CRCs, compositing, the core's redraw skip, fallback, on synthetic data",
+      "suite": "Artwork: bzip2, .rle, .mgw (and hostile ones), size caps, maps, the built-in maps against the core's segment table and their dumps' CRCs, compositing, a narrow picture's HD placement, the core's redraw skip, fallback, on synthetic data",
       "command": "NesTest gwarttest",
-      "result": "145 / 145",
-      "passed": 145,
-      "total": 145,
+      "result": "156 / 156",
+      "passed": 156,
+      "total": 156,
       "source": "gwarttest run on branch gw-maps-2"
     },
     {

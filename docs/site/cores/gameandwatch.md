@@ -99,11 +99,15 @@ Donkey Kong map, on its tall open picture, would be the first.
 - `NesTest gwarttest`: the bzip2 decoder (a stream made by Python's `bz2` and the test's own encoder; truncated, damaged and
   oversized data refused), .rle pictures and .mgw archives made by the test (and hostile ones), maps, compositing (lit,
   half-lit, digits, buttons, `none` lines drawing nothing, a narrow picture's own HD picture and its place in the hosts'
-  HD buffer, no allocation per frame), and the fallback to the grid; `none` outputs another item draws are refused. Each built-in map is checked against
-  the core's segment table for its dump's chip (every output mapped, or listed by the test as not wired), its CRC against
+  HD buffer with its edges repeated and the rest cleared, no allocation per frame), and the fallback to the grid; `none`
+  outputs another item draws are refused. Each built-in map is checked against the core's segment table for its dump's chip (every output mapped, or listed by the test as not wired), its CRC against
   the dump's, and its picture names against a package made of exactly those names. `--mgw <dir> --roms <dir>` checks the
   built-in maps against the user's files: per game, the segments a scripted run lights (the lamp test, then play) must all
   be mapped; with `--shots <dir>` it also saves pictures of the scripted run and of the clock at 10:58.
+- `NesTest frontendtest`: a headless desktop host starts a wide synthetic unit, then a narrow one: the narrow one's raw HD
+  screenshot is its own size and equals the core's HD picture, and nothing of the wide one's is left in the HD buffer. The
+  Android host places the picture with the same `FrontFrame.PlaceNarrowHd`; its screenshot crop (`GrabHdFrame`) is not run
+  by a test (unverified).
 
 ## Known gaps
 
