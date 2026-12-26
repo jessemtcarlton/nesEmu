@@ -68,9 +68,13 @@ hardware's constants (facts, not code); fullsnes is credited as the source.
   and H=95.5 of the first V-Blank scanline ... at H=74.5 on the first frame, and thereafter some multiple of 256 cycles after
   the start of the previous read that falls within the observed range", and lasts 4224 clocks. The core keeps the reads on
   the 256-clock grid from the first (reset is H=0 of line 0, so the first read is 225 x 1364 + 298 clocks after it) and takes
-  the first grid point at or after H=32.5; an NTSC frame is 248 (or 244) clocks past a multiple of 256, so the start moves
-  8 or 12 clocks earlier a frame and wraps from H=32.5 to H=96.5. The range fullsnes gives is 252 clocks wide, 4 less than
-  the grid, so which grid point is taken at the low end is a choice (unverified). **What was wrong:** the read started 520
+  the first grid point at or after H=32.5 (130 clocks into the line). Every line is 1364, 1360 or 1368 clocks long, so
+  each starts on a multiple of 4 clocks; the first read, 298 clocks into its line, is 2 mod 4, and the grid keeps every
+  read 2 mod 4 clocks into its line. The one grid point in clocks 130-385 of the line is then in 130-382, H=32.5 to
+  H=95.5: exactly the range fullsnes gives, so the grid and the range leave no choice. An NTSC frame is 248 (or 244)
+  clocks past a multiple of 256, so the start moves 8 or 12 clocks earlier a frame through all 64 places and wraps back to
+  H=95.5 from the low end; a PAL frame is 96 clocks past one, and the start takes 8 places, H=34.5 to H=90.5
+  (`snestest --part joypad` prints them over 2000 frames of each). **What was wrong:** the read started 520
   clocks (H=130) into line 225 every frame, past the range. Aero the Acro-Bat (USA) stayed on its Iguana logo for good: its
   NMI handler waits for the read's end, and the logo's 16-bit countdown at $09 is decremented by both the NMI handler and
   the main loop, which stops it only when its own decrement reaches zero. A decompression of about 109 frames runs between
@@ -114,11 +118,11 @@ hardware's constants (facts, not code); fullsnes is credited as the source.
   ended, ran the next bytes as a new address and kick, and the console waited for an echo for good (frame 2203 with the
   baseline's input; found with `snesrun --ports-from 1` and `--spctrace`). It had worked before the fix above only
   because the console then saw the acknowledgement early.
-- Two details of the same: SPC700 cycle N spans the time from N-1 to N, so a console write at a moment inside cycle N (the
-  moment rounded down to whole cycles) comes after a read in that cycle; and the catch-ups at the end of each line and
-  frame stop short of the CPU's time (`SnesApu.RunBefore`, by the longest instruction, DIV's 12 cycles), so that no SPC700
-  read is run before the console's next write is known. Only a console read of $2140-$2143 runs the SPC700 up to the
-  CPU's time and through the instruction crossing it. **What was wrong** (found in the baseline after the fixes above):
+- Two details of the same: SPC700 cycle N spans the time from N-1 to N and its access takes place at the end of the
+  cycle, at N. A console write is stamped with its moment rounded down to whole SPC700 cycles, so a write stamped N (made
+  after N-1) comes after the access of cycle N and is seen from cycle N+1. And the catch-ups at the end of each line and
+  frame stop short of the CPU's time (`SnesApu.RunBefore`, by the longest instruction, DIV's 12 cycles), so that they run
+  no SPC700 read before the console's next write is known. **What was wrong** (found in the baseline after the fixes above):
   The Lost Vikings and The Lost Vikings 2 (USA) answer a sound request by writing 00 to port 0, then the next byte about ten
   SPC700 cycles later; the sound program echoes the request and checks port 0 for 00 every nine cycles. With the write
   counted inside the read's cycle (The Lost Vikings) or the check run ahead by the end-of-line catch-up (The Lost Vikings
@@ -126,6 +130,48 @@ hardware's constants (facts, not code); fullsnes is credited as the source.
   cycle numbers, and `--spctrace`). Checked by `snestest --part ports` (a CPU loop writing $2140 every 15 or so SPC700
   cycles against an SPC700 loop reading $F4: every read must see the last write before its cycle, and none may be run
   before the write it follows was made) and `snestest --roms`.
+- **Known issue, not fixed:** a console read of $2140-$2143 runs the SPC700 up to the CPU's time and through the
+  instruction crossing it (`Snes.CatchUpApu`), so that instruction's reads of $F4-$F7 in its later cycles are made before
+  a console write within those cycles is known, and see the old value. Fixing it needs the SPC700 stopped mid-instruction
+  or rolled back. `snestest --part ports` measures it with a console that reads port 0 before each write: 329 of 9390
+  SPC700 reads ran ahead of a write. A review probe found 10 of 90 games reaching it by 1-2 cycles, none of them hung
+  (unverified here).
+- A clear of the ports by the SPC700 ($F1 bits 4 and 5) clears the console writes due before its cycle with the port; a
+  write stamped with the clear's cycle or later stays queued and is seen after it (`SnesApu.ClearPortIn`; not stated by
+  fullsnes, which gives no order inside a cycle: it follows the rule above). Checked by `snestest --part ports`.
+- The queue holds 64 writes: a DMA to the ports, the fastest writer, makes about 2.6 a cycle, so at most 34 wait in the
+  13 or so cycles the SPC700 is behind; the due ones are dropped after each run of the SPC700, so `PortIn` is what it
+  sees. A loaded state's queue is checked (`SnesApu.StateIsConsistent`: its count, a port 0-3 for each write).
+
+## Problems found in the SNES set baseline, causes not found
+
+- Marko's Magic Football (Europe): with the baseline's input the CPU runs into data (bank B4, then garbage) about frame
+  1130, on main e96937b and on this build alike; after the crash the two builds show different pictures (unverified).
+- RoboCop versus The Terminator (USA): in play the whole picture is black every second frame, on main e96937b and on this
+  build alike. The game splits the screen with V-IRQs at lines 8, 31 and 32; its line-31 handler re-arms the IRQ by
+  writing $4200 about 60 clocks after line 32 has begun, so the line-32 IRQ is raised and cleared at once and runs a frame
+  late (found with `snesrun --watch-bus 7E00E4` and `--stop-at 8096AD`). Whether hardware raises it later or the CPU
+  reaches the write earlier is not known (unverified).
+
+## Save states
+
+- Version 2 states use NesCore's named format (`StateFormat.cs`): a table of each saved type's fields (declaring type,
+  name, kind), then the values, so a state is applied by field name. A field the state lacks gets its power-on value
+  (when one is missing, the console is powered on before the values are applied), and a field this build lacks is
+  skipped: a state of a later build loads, its new fields ignored. A later format version is refused ("made by a newer version of the emulator"), and so
+  is a state whose class no longer fits a field's ("does not fit this version").
+- Version 1 states (raw, with only a hash of the layout) load through the layouts of the builds that wrote them: the 59
+  commits on main that changed src/SnesCore or src/NesCore since Super NES states began (d6013bf) were built and their
+  layouts dumped by reflection over the built assemblies (`StateLayout.Of`, the field order the raw walker uses), giving
+  11 distinct builds in `src/SnesCore/Resources/state-layouts.txt.gz`. A version 1 state of a build not among them (a
+  local build of a branch) is refused ("an incompatible emulator build"). A version 1 state of these builds lacks the
+  port queue and `NmiAfterNext`: they load at their power-on values (the queue empty, each port's last SPC700 write at
+  cycle 0 so the current value is used, no NMI waiting).
+- The MSU-1 part follows as before, now named (magic `MSS2`, then the chip's named body); a version 1 file's raw part
+  (`MSS1`, its layout hash, its length) loads through the same recovered layouts.
+- A version 1 state loads with every value it holds, but where this build runs differently (the timing fixes above), it
+  runs on differently from the build that made it: the statecompat fixture caff61c is checked by its state hash at the
+  load (`caff61c.loaded.txt`), and the chip games' states of main e96937b (`fixtures/States/snes/chips`) the same way.
 
 ## Scroll registers and HDMA started mid-frame
 
@@ -217,8 +263,8 @@ whenever a "<game>.msu" file is beside the game (or in its zip folder), and the 
   refuses to host the game, and a joiner's copy runs without them. A design decision, not a property of the format.
 
 **Save states.** The chip's registers and playback position are a section after the console's own snapshot, written only for a game
-with the chip. The console's layout signature is unchanged, so states of games without the chip (made before the chip existed)
-load as before. A state with the section loads only into a game that has the files; without them it is refused with the reason.
+with the chip, so states of games without the chip (made before the chip existed) load as before (the named format since: see
+"Save states" above). A state with the section loads only into a game that has the files; without them it is refused with the reason.
 A state without the section, loaded into a game with the chip, leaves the chip at its power-on state.
 
 **How it was checked.** `NesTest msutest` runs the chip on synthetic files the test writes (never a game's): the ID and status; the
@@ -231,7 +277,8 @@ played to its end (time per second and allocation), a deflated track over the ca
 off mid-file (through `RunFrame`, no exception); the bus at $2000 through the CPU; a save state taken mid-track, loaded into a fresh
 console, and loaded into a game without the files (refused with the reason); the state hash with the chip's registers; a game loaded
 without the files drops the chip; the library; the host (the netplay refusal, the movie render against live play, the movie flag,
-closing the game frees the .msu). `statecompat` loads a SNES state written by the build before the chip (fixtures/States/snes).
+closing the game frees the .msu). `statecompat` loads a SNES state written by the build before the chip (fixtures/States/snes), and
+the MSU-1 game's state of main e96937b (fixtures/States/snes/chips), whose raw chip section it also damages five ways (each refused).
 
 **Open questions for the next reader:** the busy times, the data read value while busy, the reset effect, the end-of-track rule, the
 32-bit wrap, the sample signedness and the volume curve are the points to check against the page text (and the byuu page it cites).

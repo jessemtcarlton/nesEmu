@@ -50,6 +50,7 @@ More in [What the app does](app.md).
 - **SPC music rips in the music player.** SPC snapshots (.spc, ID666 tags, length and fade) play on this core's SPC700 and S-DSP (src/MusicCore/SpcEngine.cs; manual: music-player.md).
 - **No firmware files.** Sound boot program, DSP-1, DSP-2 and ST010 programs replaced; Cx4 data ROM rebuilt.
 - **Region override.** Run any game as NTSC or PAL (Snes.RegionOverride).
+- **Save states across versions.** States are written in the named format the NES core uses, so later versions load them; states of every earlier build on main since Super NES states began load through the layouts recovered from the git history (src/SnesCore/Resources/state-layouts.txt.gz; docs/cleanroom/SNESCORE.md, Save states).
 - **MSU-1 music.** The MSU-1 data file and PCM tracks beside a game (or in its zip) play mixed with the S-DSP; save states keep the track position (src/SnesCore/SnesMsu1.cs; manual: opening-games.md).
 - **Deterministic DSP-1 trigonometry.** The sine table is built with + - * / only, so it is identical on every machine for netplay and replays (SnesDsp1.cs).
 - **Mixed hi-res frames kept whole.** Frames that mix 256- and 512-dot lines are output 512 wide with normal lines doubled (Snes.ComposeFrame).
