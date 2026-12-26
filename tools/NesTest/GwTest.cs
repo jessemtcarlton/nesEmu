@@ -651,6 +651,12 @@ static class GwTest
         // turtle-bridge.gwart. Left was S1 K1, which walks him right like K2 and K3; S1 K4 walks him left.
         (0x284E7224, "Turtle Bridge's hero", [(GwInputLayout.GameA, 100), (GwInputLayout.Right, 200), (GwInputLayout.Right, 300), (GwInputLayout.Left, 400)],
             [(106, 0), (122, 0), (88, 1), (89, 1), (23, 2), (61, 2), (29, 3), (95, 3)], [0, 1, 2, 1]),
+        // Lifeboat: a boat on each screen, moved together by the same presses (lifeboat.gwart): Right twice, Left twice, before
+        // the first passenger lands (a miss puts the boats back at the shore)
+        (0x1F88F6A2, "Lifeboat's left-hand boat", [(GwInputLayout.GameA, 100), (GwInputLayout.Right, 150), (GwInputLayout.Right, 190), (GwInputLayout.Left, 230), (GwInputLayout.Left, 270)],
+            [(71, 0), (72, 1), (89, 2)], [0, 1, 2, 1, 0]),
+        (0x1F88F6A2, "Lifeboat's right-hand boat", [(GwInputLayout.GameA, 100), (GwInputLayout.Right, 150), (GwInputLayout.Right, 190), (GwInputLayout.Left, 230), (GwInputLayout.Left, 270)],
+            [(92, 0), (77, 1), (95, 2)], [0, 1, 2, 1, 0]),
     ];
 
     static int WalkChecks(string dir)

@@ -369,6 +369,7 @@ static class GwArtTest
         (0xCB820C32, "Mickey Mouse ~ Egg", Gw.Sm5aRomSize, []),
         (0x392B545E, "Parachute", Gw.Sm5aRomSize, []),
         (0x284E7224, "Turtle Bridge", Gw.Sm510RomSize, [24, 57, 58]),
+        (0x1F88F6A2, "Lifeboat", Gw.Sm510RomSize, [32, 65, 98, 131]),
     ];
 
     /// <summary>Each built-in map: its CRC is a known dump's, every segment output the core has for that chip is mapped (or
