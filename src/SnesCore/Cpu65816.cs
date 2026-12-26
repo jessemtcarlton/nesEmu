@@ -38,6 +38,11 @@ public sealed partial class Cpu65816
     public bool Waiting;
     /// <summary>An NMI edge was seen and not yet taken (the system sets it).</summary>
     public bool NmiPending;
+    /// <summary>An NMI edge made by the instruction just run, taken after the next one: fullsnes ("4210h - RDNMI") says an NMI
+    /// raised by enabling it ($4200 bit 7) while the vblank flag is set is executed "around after the next opcode". Mega Man
+    /// Soccer enables it with STA $4200 and saves the value to its copy with the next instruction; its NMI handler writes $4200
+    /// from that copy, so an NMI taken between the two switched the NMI off for good.</summary>
+    public bool NmiAfterNext;
     /// <summary>The IRQ line is asserted (level; the system sets and clears it).</summary>
     public bool IrqLine;
     /// <summary>An ABORT was requested for the next instruction boundary (unused on the Super NES, kept for completeness).</summary>
@@ -68,7 +73,7 @@ public sealed partial class Cpu65816
         D = 0; DBR = 0; PBR = 0;
         S = (ushort)(0x100 | (S & 0xFF));
         X &= 0xFF; Y &= 0xFF;
-        Stopped = false; Waiting = false; NmiPending = false; AbortPending = false;
+        Stopped = false; Waiting = false; NmiPending = false; NmiAfterNext = false; AbortPending = false;
         // the reset sequence spends cycles like an interrupt whose pushes are reads
         _bus.Idle(); _bus.Idle(); _bus.Idle(); _bus.Idle(); _bus.Idle();
         byte lo = _bus.Read(0xFFFC), hi = _bus.Read(0xFFFD);
@@ -79,16 +84,19 @@ public sealed partial class Cpu65816
     public void Step()
     {
         if (Stopped) { _bus.Idle(); return; }
+        bool armed = NmiAfterNext; // set by an earlier instruction: taken once this one has run
         if (Waiting)
         {
+            if (armed) { NmiAfterNext = false; NmiPending = true; armed = false; } // WAI was the next instruction
             if (!NmiPending && !IrqLine) { _bus.Idle(); return; }
             Waiting = false;
             _bus.Idle();
         }
-        if (NmiPending) { NmiPending = false; Interrupt(E ? 0xFFFAu : 0xFFEAu, false); return; }
+        if (NmiPending) { NmiPending = false; NmiAfterNext = false; Interrupt(E ? 0xFFFAu : 0xFFEAu, false); return; } // one NMI flag
         if (IrqLine && (P & FlagI) == 0) { Interrupt(E ? 0xFFFEu : 0xFFEEu, false); return; }
         if (AbortPending) { AbortPending = false; Interrupt(E ? 0xFFF8u : 0xFFE8u, false); return; }
         Execute(Fetch8());
+        if (armed) { NmiAfterNext = false; NmiPending = true; }
     }
 
     // ---------------------------------------------------------------- bus helpers

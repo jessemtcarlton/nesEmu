@@ -582,7 +582,7 @@ public sealed partial class Snes : ICpuBus
                     for (int p = 0; p < 2; p++) _shift[p] = _pad[p] | 0xFFFF0000u; // 12 buttons, 4 zero bits, then ones
                 break;
             case 0x4200:
-                if ((v & 0x80) != 0 && (_nmitimen & 0x80) == 0 && _nmiFlag) Cpu.NmiPending = true;
+                if ((v & 0x80) != 0 && (_nmitimen & 0x80) == 0 && _nmiFlag) Cpu.NmiAfterNext = true; // after the next instruction
                 _nmitimen = v;
                 if ((v & 0x30) == 0) { _irqFlag = false; Cpu.IrqLine = false; SuperFxIrqChanged(); } // as at 4211h
                 break;
