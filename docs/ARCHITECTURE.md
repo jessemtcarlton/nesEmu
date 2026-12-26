@@ -204,7 +204,7 @@ does not carry the BIOS: the start state already does, and the joiner checks it 
 through BeamRacer's own boot programs (`GbBootRoms`, an intro setting) or through the user's original boot ROM. The Super NES
 DSP-1 runs as a high-level replacement of its firmware (`SnesDsp1`, a `SnesCoprocessor` the console reaches through the cartridge
 map's chip pages and saves with its state); the Super FX (`SnesSuperFx`) runs the game's own GSU program, caught up to the master
-clock after every CPU step. Games that need an enhancement chip the core lacks (SA-1, DSP-3/4, ST011/018, ...) or an unsupported GBA cartridge stop with a message naming it instead of a black screen.
+clock after every CPU step. Games that need an enhancement chip the core lacks (S-DD1, DSP-3/4, ST011/018, ...) or an unsupported GBA cartridge stop with a message naming it instead of a black screen.
 
 Netplay sends the system in Hello (protocol 7; protocol 9 added the Super NES and GBA, 15 plugin platforms by id, 16 the 32X (13 and 14 were left to other
 branches), 19 the Sufami Turbo, Satellaview, Virtual Boy, Pokémon Mini and Game & Watch (17-18 are other branches'), 20 the PC Engine and five players (its multitap), 24 the Sega CD, whose disc is never sent but matched by its identity (21-22 added computer keyboards, media commands, the Commodore and Atari platforms; 23 the Atari 5200), and a version mismatch tells the older side to update; both sides build a Super NES image as the apps run it, `RomImage.Prepare`) and the host refuses a peer on another system or model. Protocol 8 adds the game

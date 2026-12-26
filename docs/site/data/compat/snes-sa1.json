@@ -1,0 +1,213 @@
+{
+  "set": "snes-sa1",
+  "name": "Super NES / Super Famicom, SA-1 games",
+  "date": "2026-12-25",
+  "tool": "NesTest snessweep --chip Sa1, 30 s per game, scripted input",
+  "source": "NesTest snessweep --json",
+  "games": [
+    {
+      "title": "Asahi Shinbun Rensai - Katou Hifumi Kudan Shougi - Shingiryuu (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 19 lively 47/60 LoRom"
+    },
+    {
+      "title": "Daisenryaku Expert WWII - War in Europe (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 59 lively 38/60 LoRom"
+    },
+    {
+      "title": "Derby Jockey 2 (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 22 lively 40/60 LoRom"
+    },
+    {
+      "title": "Dragon Ball Z - Hyper Dimension (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 29 lively 46/60 LoRom"
+    },
+    {
+      "title": "Habu Meijin no Omoshiro Shougi (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 33 lively 51/60 LoRom"
+    },
+    {
+      "title": "Itoi Shigesato no Bass Tsuri No. 1 (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 46/60 LoRom"
+    },
+    {
+      "title": "J.League '96 Dream Stadium (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 50 lively 30/60 LoRom"
+    },
+    {
+      "title": "Jikkyou Oshaberi Parodius (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 56 lively 39/60 LoRom"
+    },
+    {
+      "title": "Jumpin' Derby (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 54 lively 56/60 LoRom"
+    },
+    {
+      "title": "Kakinoki Shougi (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 20 lively 43/60 LoRom"
+    },
+    {
+      "title": "Kirby Super Star (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 41/60 LoRom"
+    },
+    {
+      "title": "Kirby's Dream Land 3 (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 43/60 LoRom"
+    },
+    {
+      "title": "Marvelous - Mouhitotsu no Takara-jima (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "512x224 colours 36 lively 47/60 LoRom"
+    },
+    {
+      "title": "Masters New - Harukanaru Augusta 3 (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 55/60 LoRom"
+    },
+    {
+      "title": "Mini Yonku Shining Scorpion - Let's & Go!! (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 56 lively 40/60 LoRom"
+    },
+    {
+      "title": "Pachi-Slot Monogatari - PAL Kougyou Special (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 42/60 LoRom"
+    },
+    {
+      "title": "Pebble Beach no Hatou New - Tournament Edition (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 55/60 LoRom"
+    },
+    {
+      "title": "PGA European Tour (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 13 lively 50/60 LoRom"
+    },
+    {
+      "title": "PGA Tour 96 (USA) (Rev 1)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 15 lively 50/60 LoRom"
+    },
+    {
+      "title": "Power Rangers Zeo - Battle Racers (USA)",
+      "status": "flagged",
+      "check": "boots (blank at the end)",
+      "reason": "256x224 colours 1 lively 48/60 LoRom"
+    },
+    {
+      "title": "Pro Kishi Jinsei Simulation - Shougi no Hanamichi (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 48 lively 39/60 LoRom"
+    },
+    {
+      "title": "Rin Kaihou Kudan no Igo Taidou (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 61 lively 40/60 LoRom"
+    },
+    {
+      "title": "Saikousoku Shikou Shougi Mahjong (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 30 lively 51/60 LoRom"
+    },
+    {
+      "title": "SD F-1 Grand Prix (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 57 lively 44/60 LoRom"
+    },
+    {
+      "title": "SD Gundam G Next (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 14 lively 51/60 LoRom"
+    },
+    {
+      "title": "Shin Shougi Club (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 22 lively 44/60 LoRom"
+    },
+    {
+      "title": "Shougi Saikyou (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "512x224 colours 41 lively 50/60 LoRom"
+    },
+    {
+      "title": "Shougi Saikyou II - Jissen Taikyoku Hen (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 59 lively 44/60 LoRom"
+    },
+    {
+      "title": "Super Bomberman - Panic Bomber W (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 38 lively 44/60 LoRom"
+    },
+    {
+      "title": "Super Mario RPG - Legend of the Seven Stars (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 48/60 LoRom"
+    },
+    {
+      "title": "Super Robot Taisen Gaiden - Masoukishin - The Lord of Elemental (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 36/60 LoRom"
+    },
+    {
+      "title": "Super Shougi 3 - Kitaihei (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 30 lively 49/60 LoRom"
+    },
+    {
+      "title": "Taikyoku Igo - Idaten (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 29 lively 36/60 LoRom"
+    },
+    {
+      "title": "Takemiya Masaki Kudan no Igo Taishou (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 58 lively 45/60 LoRom"
+    }
+  ]
+}

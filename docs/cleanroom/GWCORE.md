@@ -100,7 +100,8 @@ game program, like reading a cartridge's own code) and are this project's conclu
   - movement: the lines whose presses move a figure that stays moved. SM510: S1 K1 / K2 (Lifeboat, Squish, Tropical Fish,
     Turtle Bridge), S1 K1 / K4 (Oil Panic), S1 K3 / K4 (Rain Shower), S2 (Donkey Kong, Green House; Donkey Kong's S1 K4
     also changes the picture and is taken as its jump). SM-5A: R3 K1 / K4 (Mickey Mouse ~ Egg, whose four positions answer
-    K1-K4), R3 K3 / K4 (Chef), beta and R3 K4 (Octopus, Parachute). Which of a pair is left and which is right is a guess;
+    K1-K4), R3 K3 / K4 (Chef), beta and R3 K4 (Octopus), beta and alpha (Parachute: R3 K4 lights its alarm figures, and alpha
+    moves the boat back the other way, found while making its map, GWARTWORK.md). Which of a pair is left and which is right is a guess;
   - Action: Donkey Kong's S1 K4 (a press makes the figure rise and come back: its jump); Green House's BA (a BA press
     changes the picture, S1 K4 does nothing); the other SM510 games keep BA. Chef, Octopus and Parachute have none: beta,
     their Action line before, is Left on Octopus and Parachute and does nothing on Chef; Mickey Mouse ~ Egg keeps beta.
@@ -121,7 +122,7 @@ dark grey on a light grey-green, darkness = the share of the frame the segment w
 book's LCD frame frequency.
 
 A game with an artwork map (`src/NesCore/Resources/GwArt`) shows the unit's own pictures from the user's .mgw file instead;
-the format, the maps and why none ships yet are in [GWARTWORK.md](GWARTWORK.md).
+the format, the maps (two so far) and how they were worked out are in [GWARTWORK.md](GWARTWORK.md).
 
 ## What each part is based on
 

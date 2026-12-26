@@ -3,9 +3,12 @@ using System.IO.Compression;
 using SnesCore;
 
 // snesrun <rom|zip> [--frames N] [--start] [--png out.png] [--trace N] [--gsutrace N [--gsufirst F]]    boot a game headless, print frame
-//   hashes, the picture size and the speed; --gsutrace keeps the Super FX's last N steps (or, with --gsufirst, its first N from frame F)
+//   hashes, the picture size and the speed; --gsutrace keeps the Super FX's last N steps (or, with --gsufirst, its first N from frame F);
+//   --sa1trace N the SA-1's last N steps; --watch-bw OFFSET who changes a BW-RAM byte; --start-until F presses Start / A up to frame F;
+//   --msu uses the MSU-1 files beside the game
 // snessweep <dir> [--count N] [--seconds S] [--dat <file>] [--jobs N] [--json <file> [--set <id> --name <text>]] [--list <file>]
-//   library smoke test (boots / black / crash / unsupported); --list sweeps only the zips named in the file (one per line)
+//   [--chip <SnesChip name>]: library smoke test (boots / black / crash / unsupported); --list sweeps only the zips named in the file
+//   (one per line); --chip every game whose header asks for that chip
 static partial class SnesTest
 {
     /// <summary>Reads a .sfc/.smc, or the first one inside a .zip.</summary>
@@ -199,20 +202,25 @@ static partial class SnesTest
         if (a.Length < 2) { Console.WriteLine("usage: snesrun <rom|zip> [--frames N] [--start]"); return 2; }
         int frames = 600;
         bool start = false, msu = false;
+        int startUntil = int.MaxValue;
         string? png = null;
-        int portLog = 0, trace = 0, gsuTrace = 0, gsuFirst = -1;
+        int portLog = 0, trace = 0, sa1Trace = 0, gsuTrace = 0, gsuFirst = -1;
         int frameNow = 0;
         uint stopAt = uint.MaxValue, countPc = uint.MaxValue;
+        int watchBw = -1, watchShown = 0;
         long hits = 0;
         for (int i = 2; i < a.Length; i++)
         {
             if (a[i] == "--frames") frames = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
             else if (a[i] == "--start") start = true;
             else if (a[i] == "--msu") msu = true; // the MSU-1 files beside the game are used, and the sound is kept (counts and levels printed)
+            else if (a[i] == "--start-until") { start = true; startUntil = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); }
             else if (a[i] == "--png") png = a[++i];
             else if (a[i] == "--count-pc") countPc = Convert.ToUInt32(a[++i], 16);
             else if (a[i] == "--stop-at") stopAt = Convert.ToUInt32(a[++i], 16);
             else if (a[i] == "--trace") trace = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
+            else if (a[i] == "--watch-bw") watchBw = Convert.ToInt32(a[++i], 16);
+            else if (a[i] == "--sa1trace") sa1Trace = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
             else if (a[i] == "--ports") portLog = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
             else if (a[i] == "--gsutrace") gsuTrace = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
             else if (a[i] == "--gsufirst") gsuFirst = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
@@ -225,11 +233,21 @@ static partial class SnesTest
         var c = s.Cart!;
         var ring = new string[Math.Max(trace, 1)];
         long steps = 0;
-        if (trace > 0 || countPc != uint.MaxValue)
+        // --watch-bw OFFSET: print which CPU (and where) changed that BW-RAM byte, checked before each instruction of either CPU
+        int watched = watchBw >= 0 ? c.Sram[watchBw] : 0;
+        void Watch(string who, uint at)
+        {
+            if (watchBw < 0 || c.Sram[watchBw] == watched || watchShown >= 40) return;
+            Console.WriteLine($"  BW-RAM {watchBw:X5}: {watched:X2} -> {c.Sram[watchBw]:X2} before {who} {at:X6} (frame {s.FrameCount})");
+            watched = c.Sram[watchBw];
+            watchShown++;
+        }
+        if (trace > 0 || countPc != uint.MaxValue || watchBw >= 0)
             s.StepHook = () =>
             {
                 var cpu = s.Cpu;
                 uint at = (uint)cpu.PBR << 16 | cpu.PC;
+                Watch("SNES", at);
                 if (at == countPc) hits++;
                 if (at == stopAt)
                 {
@@ -238,6 +256,17 @@ static partial class SnesTest
                     for (long k = Math.Max(0, steps - ring.Length); k < steps; k++) Console.WriteLine("  " + ring[k % ring.Length]);
                 }
                 ring[steps++ % ring.Length] = $"{at:X6} {s.PeekBus((int)at):X2} {s.PeekBus((int)at + 1):X2} {s.PeekBus((int)at + 2):X2} {s.PeekBus((int)at + 3):X2}  A={cpu.A:X4} X={cpu.X:X4} Y={cpu.Y:X4} S={cpu.S:X4} D={cpu.D:X4} DB={cpu.DBR:X2} P={cpu.P:X2}{(cpu.E ? " E" : "")}";
+            };
+        // --sa1trace N: the SA-1 CPU's last N instructions at the end (opcode bytes as the console sees that address)
+        var sa1Ring = new string[Math.Max(sa1Trace, 1)];
+        long sa1Steps = 0;
+        if ((sa1Trace > 0 || watchBw >= 0) && s.Coprocessor is SnesSa1 sa1)
+            sa1.StepHook = () =>
+            {
+                var cpu = sa1.Cpu;
+                uint at = (uint)cpu.PBR << 16 | cpu.PC;
+                Watch("SA-1", at);
+                sa1Ring[sa1Steps++ % sa1Ring.Length] = $"{at:X6} {s.PeekBus((int)at):X2} {s.PeekBus((int)at + 1):X2} {s.PeekBus((int)at + 2):X2} {s.PeekBus((int)at + 3):X2}  A={cpu.A:X4} X={cpu.X:X4} Y={cpu.Y:X4} S={cpu.S:X4} D={cpu.D:X4} DB={cpu.DBR:X2} P={cpu.P:X2}{(cpu.E ? " E" : "")}";
             };
         var gsuRing = new string[Math.Max(gsuTrace, 1)];
         long gsuSteps = 0;
@@ -272,7 +301,7 @@ static partial class SnesTest
         for (int f = 1; f <= frames; f++)
         {
             frameNow = f;
-            if (start) s.SetButtons(0, (ushort)(f % 120 is >= 100 and < 106 ? 0x0008 : f % 120 is >= 60 and < 66 ? 0x0100 : 0));
+            if (start) s.SetButtons(0, (ushort)(f > startUntil ? 0 : f % 120 is >= 100 and < 106 ? 0x0008 : f % 120 is >= 60 and < 66 ? 0x0100 : 0));
             s.RunFrame();
             if (msu)
                 for (int n = s.ReadSamples(audio); n > 0; n = s.ReadSamples(audio))
@@ -284,11 +313,25 @@ static partial class SnesTest
                         audioPeak = Math.Max(audioPeak, Math.Abs(v));
                         audioSquares += v * v;
                     }
-            if (f % 60 == 0) Console.WriteLine($"  frame {f}: hits {hits} {s.FrameWidth}x{s.FrameHeight} hash {FrameHash(s):X8} colours {DistinctColors(s, 256)} PC {s.Cpu.PBR:X2}:{s.Cpu.PC:X4} SPC {s.Apu.Smp.PC:X4}{(s.SuperFx is { } fx ? $" GSU {(fx.Running ? "run" : "stop")} {fx.ReadPort(0x3034, 0):X2}:{fx.GetRegister(15):X4} SFR {fx.Sfr:X4} clock {fx.Clock}" : "")}");
+            if (f % 60 == 0) Console.WriteLine($"  frame {f}: hits {hits} {s.FrameWidth}x{s.FrameHeight} hash {FrameHash(s):X8} colours {DistinctColors(s, 256)} PC {s.Cpu.PBR:X2}:{s.Cpu.PC:X4} SPC {s.Apu.Smp.PC:X4}{(s.SuperFx is { } fx ? $" GSU {(fx.Running ? "run" : "stop")} {fx.ReadPort(0x3034, 0):X2}:{fx.GetRegister(15):X4} SFR {fx.Sfr:X4} clock {fx.Clock}" : "")}");
         }
         Console.WriteLine($"{frames} frames in {sw.Elapsed.TotalSeconds:F2} s = {frames / sw.Elapsed.TotalSeconds:F0} fps headless");
         if (trace > 0)
             for (long k = Math.Max(0, steps - ring.Length); k < steps; k++) Console.WriteLine("  " + ring[k % ring.Length]);
+        if (s.Coprocessor is SnesSa1 chip)
+        {
+            Console.WriteLine("SA-1 ports: " + chip.Describe());
+            var bw = s.Cart!.Sram;
+            Console.Write("BW-RAM bytes other than FFh per 2 KiB:");
+            for (int k = 0; k < bw.Length; k += 0x800) Console.Write($" {bw.AsSpan(k, Math.Min(0x800, bw.Length - k)).ToArray().Count(b => b != 0xFF)}");
+            Console.WriteLine();
+            Console.WriteLine($"CGRAM 0-7: {string.Join(' ', Enumerable.Range(0, 8).Select(i => (s.Ppu.Cgram[i * 2] | s.Ppu.Cgram[i * 2 + 1] << 8).ToString("X4", System.Globalization.CultureInfo.InvariantCulture)))}");
+        }
+        if (sa1Trace > 0)
+        {
+            Console.WriteLine("  SA-1:");
+            for (long k = Math.Max(0, sa1Steps - sa1Ring.Length); k < sa1Steps; k++) Console.WriteLine("  " + sa1Ring[k % sa1Ring.Length]);
+        }
         if (gsuTrace > 0)
             for (long k = Math.Max(0, gsuSteps - gsuRing.Length); k < gsuSteps; k++) Console.WriteLine("  gsu " + gsuRing[k % gsuRing.Length]);
         uint pc = (uint)s.Cpu.PBR << 16 | s.Cpu.PC;
@@ -304,13 +347,18 @@ static partial class SnesTest
         return 0;
     }
 
+    /// <summary>The chip's name as the documents write it, for a set's title (the SnesChip name otherwise).</summary>
+    static string ChipLabel(string chip) => chip switch { "Sa1" => "SA-1", "SuperFx" => "Super FX", "Cx4" => "Cx4", "Dsp" => "DSP-1", _ => chip };
+
     /// <summary>snessweep: boots a spread of a library's games and sorts them into boots / black screen / crash / unsupported.</summary>
     public static int Sweep(string[] a)
     {
-        if (a.Length < 2) { Console.WriteLine("usage: snessweep <dir> [--count N] [--seconds S] [--dat file] [--jobs N] [--json file [--set id --name text]] [--list file]"); return 2; }
+        if (a.Length < 2) { Console.WriteLine("usage: snessweep <dir> [--count N] [--seconds S] [--dat file] [--jobs N] [--json file [--set id --name text]] [--list file] [--chip name]"); return 2; }
         int count = 100, seconds = 30, jobs = Limits.MaxThreads;
         string? dat = null, json = null, list = null;
         string set = "snes", setName = "Super NES / Super Famicom";
+        string? chip = null;
+        bool nameGiven = false;
         for (int i = 2; i < a.Length; i++)
         {
             if (a[i] == "--count") count = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
@@ -319,8 +367,10 @@ static partial class SnesTest
             else if (a[i] == "--json") json = a[++i];
             else if (a[i] == "--list") list = a[++i];
             else if (a[i] == "--set") set = a[++i];
-            else if (a[i] == "--name") setName = a[++i];
+            else if (a[i] == "--name") { setName = a[++i]; nameGiven = true; }
             else if (a[i] == "--jobs") jobs = Math.Min(Limits.MaxThreads, int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture));
+            // --chip: every game of the folder whose header asks for that chip (SnesChip name, e.g. Sa1), written as its own --set
+            else if (a[i] == "--chip") chip = a[++i];
         }
         var names = new Dictionary<uint, string>();
         if (dat != null)
@@ -340,8 +390,10 @@ static partial class SnesTest
             all = [.. all.Where(f => wanted.Contains(Path.GetFileName(f)))];
             count = Math.Min(count, all.Length);
         }
+        if (chip != null) all = all.Where(f => SnesChipTest.ChipOf(f) == chip).ToArray();
         var pick = new List<string>();
-        for (int i = 0; i < count && all.Length > 0; i++) pick.Add(all[(int)((long)i * all.Length / count)]);
+        if (chip != null) pick.AddRange(all);
+        else for (int i = 0; i < count && all.Length > 0; i++) pick.Add(all[(int)((long)i * all.Length / count)]);
         var results = new string[pick.Count];
         var sw = Stopwatch.StartNew();
         long totalFrames = 0;
@@ -393,7 +445,9 @@ static partial class SnesTest
         if (json != null)
         {
             // the documentation site's compat data (CompatJson.cs); a sample of the folder unless --count covers it all
-            CompatJson.Write(json, set, setName, $"NesTest snessweep, {seconds} s per game, scripted input", "NesTest snessweep --json",
+            string tool = $"NesTest snessweep{(chip == null ? "" : $" --chip {chip}")}, {seconds} s per game, scripted input";
+            if (chip != null && !nameGiven) setName = $"Super NES / Super Famicom, {ChipLabel(chip)} games";
+            CompatJson.Write(json, set, setName, tool, "NesTest snessweep --json",
                 pick.Count < all.Length ? $"{pick.Count} of {all.Length}" : null,
                 results.Select(r => r.Split('\t')).Select(p => new CompatJson.Entry(p[1], p[0], p.Length > 2 ? p[2] : "")));
         }
