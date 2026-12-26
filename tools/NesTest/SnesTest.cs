@@ -44,7 +44,7 @@ static partial class SnesTest
             else Console.WriteLine($"missing {d}: run scripts/fetch-snes-testroms.sh");
         }
         if (part is null or "roms") failed += RunRoms(snes, only, verbose);
-        if (part is null or "state") failed += RunStateChecks(snes);
+        if (part is null or "state") failed += RunLayerChecks() + RunStateChecks(snes);
         Console.WriteLine($"snestest: {failed} failed, {sw.Elapsed.TotalSeconds:F0} s");
         return failed == 0 ? 0 : 1;
     }

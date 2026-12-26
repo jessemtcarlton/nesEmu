@@ -314,3 +314,28 @@ sources in `docs/cleanroom/FMTOWNS.md`).
   `docs/cleanroom/GWCORE.md`.
 - **Confidence**: likely. Eight SM510 and four SM-5A programs agree and none contradicts, but no Sharp document confirms it.
 - **Status**: drafted (2026-12-25).
+
+---
+
+## Super NES PPU: what TM / TS show for a layer the BG mode does not have
+
+- **Document**: fullsnes (nocash, problemkaputt.de/fullsnes.htm), "BG Modes" (the layers of each mode), 212Ch / 212Dh TM / TS
+  (the layer enable bits) and 2133h SETINI bit 6 (EXTBG).
+- **Says**: the mode table lists which layers each mode has (BG4 only in mode 0, BG3 in modes 0 and 1, BG2 in all but mode 6,
+  and in mode 7 only with EXTBG), and TM / TS have one enable bit per layer, but nothing says what an enable bit shows for a
+  layer the current mode does not have. The EXTBG passage leaves mode 7's BG2 open ("replacing BG2???").
+- **Shown**: games set those bits, and their pictures are whole only if such a layer shows nothing (judged by eye, in a
+  review of the pictures, not against a console). Of the 1,698 games
+  in one Super NES set, 418 enable a layer their mode lacks at some point. Earlier, the BeamRacer renderer showed whatever
+  that layer's row had last held. In 45 of those games that was visible as stale streaks or blocks. It hid Art of Fighting's
+  fight, NBA Hang Time's title and the Spectre and Ballz 3D floors on the main screen. With the layer transparent, all 45
+  draw cleanly, and work RAM is unchanged in every game.
+- **Evidence**: run a game with `NesTest snesrun "<game>.zip" --frames <n> --png <file>` on a build before branch
+  `gsu-state-fix` and on one after it, and compare the pictures. `NesTest snestest --part state` checks the rule on a
+  synthetic cartridge (BG4 in modes 1 and 7, BG2 in mode 7 without EXTBG).
+- **Proposed correction**: add to TM / TS: "An enable bit for a layer the current BG mode does not have (BG3 / BG4 outside
+  the modes that have them, BG2 in mode 6, and BG2 in mode 7 with SETINI.6 off) shows nothing: the layer is transparent."
+- **In BeamRacer**: `src/SnesCore/SnesPpu.Render.cs` (`RenderLine`, the `drawn` mask); clean-room note in
+  `docs/cleanroom/SNESCORE.md` and `docs/cleanroom/SNESCHIPS.md`.
+- **Confidence**: likely (many games agree and none contradicts, but no test program or document confirms it).
+- **Status**: drafted, not offered (2026-12-25).

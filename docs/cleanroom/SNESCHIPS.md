@@ -396,6 +396,34 @@ one opcode ahead of the CPU (a few clocks). Every register, flag, buffer, the co
 caches are plain fields of the chip, saved and loaded in place by the state walker, so save states, rewind, run-ahead and
 netplay carry them; the link to the console and the diagnostics hook are `[NonState]`.
 
+Yoshi's Island's state check (`sneschips trace <game> 600 --count 0 --statecheck`) failed: a state saved at frame 300, 600 or
+1200 and loaded into a second console gave a different picture 300 frames on. No Super FX field was missing. A comparison of
+every field of both consoles after the load, the `[NonState]` ones and the GSU's caches included, found the saved fields
+equal for 300 frames, and `StateHash` with them; only the picture differed. That is the console's renderer, which a state
+does not save, and two things in it depended on what had been drawn before:
+
+- The game enables layers in TM / TS that its mode does not have (the stale row buffers were BG2's, BG3's and BG4's). The
+  renderer skipped drawing such a layer, but the main and sub screens still read its row buffer, which held the last line
+  the layer had drawn, perhaps frames earlier; a console loaded from a state had an empty one. A layer the mode does not have
+  is now transparent (unverified: fullsnes "BG Modes" lists which layers each mode has, BG4 only in mode 0, BG3 only in
+  modes 0 and 1, BG2 not in mode 6, nor in mode 7 without EXTBG, but not what an enable bit for a missing layer shows, and
+  its EXTBG passage is open, "replacing BG2???"). The evidence is the games' pictures: with the layer transparent, the
+  review saw Art of Fighting's fight, NBA Hang Time's title and the Spectre and Ballz 3D floors drawn where the stale rows
+  had hidden them on the main screen. The gap is an errata entry (docs/site/errata.md).
+- After a 512-dot (hi-res) frame, the 256-dot frames left the old frame's pixels in the frame buffer past their end. The check
+  compares the whole buffer, so it failed although the pictures were equal. `ComposeFrame` now clears the buffer past a
+  smaller frame.
+
+The check fails at all three frames with both fixes taken out; with only the layer fix it still fails at 600 and 1200,
+and with only the buffer clear it fails at 300. The emulated state never diverged, so rewind, run-ahead and netplay stayed
+in step; only the picture after a load could differ from an uninterrupted run's. Star Fox, Doom and Stunt Race FX passed the
+check before and after the change. The checks are in `snestest --part state` (`tools/NesTest/SnesTest.Layers.cs`, synthetic
+cartridge), mode 7's two missing-layer cases included.
+
+Across the user's whole Super NES set (1,698 games, run by the review), 45 games change on screen, every one by losing
+stale streaks or blocks; work RAM and the state hash are unchanged in all of them. 418 of the 1,698 enable a layer their
+mode lacks at some point.
+
 A core bug found by Vortex (not a Super FX behaviour): the H/V timer IRQ was checked on the CPU's clock steps only, so an
 HTIME whose position falls in the 40 master clocks of the DRAM refresh (HTIME 83h-8Ch) never fired. The refresh now checks the timer
 too (`Snes.RunEvents`). Vortex sets HTIME 8Ch and waited on a black screen.
@@ -438,7 +466,7 @@ looked at:
 
 ### Checks
 
-`NesTest gsutest` (163 checks, `tools/NesTest/SuperFxTest.cs` and `SuperFxTest.Bus.cs`): the ALU and flags of each group,
+`NesTest gsutest` (184 checks, `tools/NesTest/SuperFxTest.cs` and `SuperFxTest.Bus.cs`): the ALU and flags of each group,
 the ALT prefixes, the branches with their delay byte, LOOP, LINK, JMP and LJMP, the code cache (CACHE and CBR, the cache with
 no bank, the Super NES's reads and writes of the cache, the write of GO = 0), the ROM buffer (its wait at both clocks, the old
 bank after ROMB, the refetch on INC / DEC R14), RAM words and bytes with odd addresses, RAMBR, the multiplies (FMULT into R4 too), STOP with
