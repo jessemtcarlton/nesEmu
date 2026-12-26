@@ -135,7 +135,8 @@ sprites with the 32-sprite range limit and the 34-tile time limit, the two windo
 colour math (add / subtract, half, fixed colour, clip / prevent regions), pseudo hi-res and modes 5 / 6, and master
 brightness through a lookup table. Layer order follows the fullsnes BG priority chart (`BgZ`, with the mode 1 BG3
 priority bit). A layer the mode does not have (BG4 outside mode 0, BG3 outside modes 0 and 1, BG2 in mode 6 and in mode 7
-without EXTBG) is transparent even when TM or TS enables it.
+without EXTBG) is transparent even when TM or TS enables it (unverified: fullsnes leaves it open; the games' pictures are
+the evidence, see [errata](../errata.md)).
 
 | Address | Name | Status | Notes |
 |---|---|---|---|
