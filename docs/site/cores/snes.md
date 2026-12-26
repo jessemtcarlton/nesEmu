@@ -62,7 +62,12 @@ per active channel, plus 8 a byte, 8 for a new line counter and 16 for an indire
 `_clock * 5632 / 118125` on NTSC or `* 102400 / 2128137` on PAL) whenever the CPU touches the ports $2140-$217F, at every
 new line, and at the end of `RunFrame`. Inside the module every SPC700 bus cycle is one 1.024 MHz tick
 (`SnesApu.Tick`); timers 0 and 1 step every 128 ticks (8 kHz), timer 2 every 16 (64 kHz), and the DSP produces one sample
-every 32 ticks.
+every 32 ticks. The catch-up runs whole SPC700 instructions, so the one crossing the CPU's moment has already run; a port
+write it made in a later cycle is not seen by the CPU yet (`SnesApu.ReadPortOut` keeps each port's value before its last
+write and that write's cycle). Before, the CPU saw such a write up to four cycles early, and Parlor! Mini 6 and Sankyo
+Fever! Fever!, which stream sound data in a race the SPC700 must win, lost it and hung (docs/cleanroom/SNESCORE.md "Timing
+constants"). The other direction is still whole instructions: the SPC700 may read a port up to one instruction before the
+CPU's write in time.
 
 **Frame end.** `RunFrame` loops `Cpu.Step()` until `NewLine` reaches the vertical blank start line; at that point
 `ComposeFrame` builds the output picture, `FrameCount` increments and auto-joypad read is started if enabled.
@@ -318,7 +323,8 @@ choice, nothing firmware-related travels with save states.
 | `NesTest snestest --part roms` | gilyon cputest-basic / cputest-full / spctest; krom CPU tests; krom picture ROMs shown after 2 s | gilyon all "Success", krom CPU 30/30 (commit `d6013bf`) |
 | `NesTest snestest --part state` | Sample counts at 44100 / 48000 Hz, determinism of two consoles, raw and file save-state round trips, damaged state refused | (no stored figure) |
 | `NesTest snestest --part joypad` (`SnesTest.Joypad.cs`) | The auto-joypad read's edges, latched with $2137 by a synthetic program over 64 frames: the first read at H=74.5 of line 225, every start between H=32.5 and H=95.5, the start moving frame to frame (the 256-clock grid), 4224 clocks long, ending in line 228 | 5 / 5 (branch `snes-aero-hang`) |
-| `NesTest snestest --roms <Super NES folder>` (opt-in) | Aero the Acro-Bat 1 and 2 go on past frame 1500 (at least 4 other pictures by frame 3000, Start and A pressed from frame 1800); only picture hashes are compared | 2 / 2 (branch `snes-aero-hang`; Aero the Acro-Bat failed before the fix) |
+| `NesTest snestest --part ports` (`SnesTest.Ports.cs`) | When the CPU sees the SPC700's port writes: a CPU loop reading $2140 against an SPC700 loop writing $F4 with MOV dp,dp; about 8000 of 25700 reads fall inside the writing instruction and must see the value from before its write | 2 / 2 (branch `snes-aero-hang`) |
+| `NesTest snestest --roms <Super NES folder>` (opt-in) | Aero the Acro-Bat 1 and 2 go on past frame 1500 (at least 4 other pictures by frame 3000, Start and A pressed from frame 1800); Parlor! Mini 6 and Sankyo Fever! Fever! still run after frame 2200 with the baseline's input script (at least 4 pictures); only picture hashes are compared | 4 / 4 (branch `snes-aero-hang`; Aero the Acro-Bat failed before the auto-joypad fix, the two pachinko games without the port fix) |
 | `NesTest msutest` (`SnesMsuTest*.cs`) | MSU-1 on synthetic files, written by the test: ID, data port (busy reads, the 32-bit wrap), track select (busy bits, stop), control writes while busy, loop, stop and repeat change, loop past the end, missing track, linear and ramped volume, the level and loop click after resampling, the soft limit, zip entries (stored and deflated, read in any order), the 8 MiB deflate cap and its notice at the host, a damaged deflated track through `RunFrame`, an opener that refuses access (no throw out of the frame), a 6 MB noise-like deflated track to its end and its repeat and rewind steps, the bus at $2000, save states (into a new console, into a game without the files, the state hash, the section's magic, signature, length and trailing bytes refused with the console unchanged), a reset returns the chip to its power-on state, the library, the netplay refusal, the joiner, the movie render against live play, the movie flag, closing the game, the libretro unload closing the files | 92 of 92 checks pass (two runs, this build); `NesTest statewalk snes` passes (a raw load allocates 376 B, as on main) |
 | `NesTest coretest` (`CoreTest.Snes.cs`) | Rewind, run-ahead with exact audio, rollback netplay, movies with a power cycle, RAM search, achievements map | All pass (commit `0769a3c`) |
 | `NesTest gsutest` | Super FX: instructions, caches, PLOT / RPIX and the bitplane bytes, the header, bus ownership, STOP's IRQ through the console, CLSR, a save state mid-program (synthetic programs only) | 163 / 163 |

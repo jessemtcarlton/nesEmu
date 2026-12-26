@@ -84,6 +84,20 @@ hardware's constants (facts, not code); fullsnes is credited as the source.
 - PAL master clock 21.28137 MHz; 312 lines of 1364 clocks = 425568 clocks: **50.0070 Hz**.
 - The sound module runs from its own 24.576 MHz crystal: the SPC700 at 1.024 MHz, one DSP sample per 32 SPC700 clocks
   (32000 Hz). The ratio to the master clock is 5632 / 118125 (NTSC) and 102400 / 2128137 (PAL).
+- The console runs the SPC700 up to its own time before each access to $2140-$2143, a whole instruction at a time, so the
+  instruction crossing that moment has already run. A write it made to $F4-$F7 is seen by the console only from the SPC700
+  cycle the write is made in (`SnesApu.ReadPortOut`); the cycle order inside each instruction is the one the SPC700
+  SingleStepTests check (`snestest --part spc`), for MOV dp,dp the write in the fifth and last cycle. **What was wrong:**
+  the console saw such a write from the instruction's start, up to four cycles early. Parlor! Mini 6 and Sankyo Fever!
+  Fever! (Japan) stream sound data three bytes per acknowledgement: the SPC700 acknowledges through port 0 and reads ports 2
+  and 3 three and six cycles later, and the console writes the next bytes once it sees the acknowledgement. Seen early, the
+  console's write to $2143 came before the SPC700's read of $F7, the sound program ran off into its data (a command byte $FE
+  sent it through a jump table to $E8FC and on to $0000), and the console waited for it for good. Their transfers had
+  survived by chance before the auto-joypad fix above moved them; found with `snesrun --ports-from 384` (the SPC700's place
+  at each write) and `--spctrace`. The other direction is still a whole instruction: the SPC700 reads a port up to an
+  instruction before the console's write in time (unverified effect; no game found that depends on it). Checked by
+  `snestest --part ports` (a CPU loop reading $2140 against an SPC700 loop writing $F4; a read inside the writing
+  instruction must see the old value) and `snestest --roms` (both games still run after frame 2200).
 
 ## Picture size and aspect
 
