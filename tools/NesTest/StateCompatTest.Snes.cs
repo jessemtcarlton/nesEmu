@@ -111,9 +111,10 @@ static partial class StateCompatTest
         }
     }
 
-    /// <summary>The port timing test's programs, plus an NMI enabled again and again during the vblank: a state saved while a
-    /// console write to port 0 waits in the queue, and one saved while that NMI waits for the next instruction, run on as the
-    /// console they were saved from.</summary>
+    /// <summary>A console counting on port 0 while it enables the NMI again and again (during the vblank that NMI waits for the
+    /// next instruction), and an SPC700 adding up what it reads from port 0 in its RAM, so that a write lost or changed by a
+    /// state shows in the sum: a state saved while a console write waits in the queue, and one saved while that NMI waits,
+    /// run on as the console they were saved from.</summary>
     static void SnesPendingStates()
     {
         byte[] program =
@@ -122,8 +123,10 @@ static partial class StateCompatTest
             0x9C, 0x00, 0x42,       // loop: STZ $4200 (NMI off)
             0xA9, 0x80,             // LDA #$80
             0x8D, 0x00, 0x42,       // STA $4200: NMI on (during the vblank, with its flag set, it waits for the next instruction)
-            0xEE, 0x40, 0x21,       // INC $2140 (a port write)
-            0x80, 0xF3,             // BRA loop
+            0xE6, 0x00,             // INC $00
+            0xA5, 0x00,             // LDA $00
+            0x8D, 0x40, 0x21,       // STA $2140: the count to port 0
+            0x80, 0xEF,             // BRA loop
         ];
         var rom = SnesTest.TimingRom(program);
         rom[0x40] = 0x40;                       // NMI handler at $8040: RTI
@@ -133,7 +136,7 @@ static partial class StateCompatTest
             var s = new Snes();
             s.Apu.DiscardOutput = true;
             s.Load(rom);
-            byte[] spc = [0xE4, 0xF4, 0x2F, 0xFC]; // MOV A,$F4; BRA
+            byte[] spc = [0xE4, 0xF4, 0x60, 0x84, 0x10, 0xC4, 0x10, 0x2F, 0xF7]; // MOV A,$F4; CLRC; ADC A,$10; MOV $10,A; BRA
             spc.CopyTo(s.Apu.Ram, 0x0200);
             s.Apu.Smp.PC = 0x0200;
             return s;
