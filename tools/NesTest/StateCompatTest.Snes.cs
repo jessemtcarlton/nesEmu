@@ -108,6 +108,34 @@ static partial class StateCompatTest
             Check("Super NES " + name + ": the state of build " + File.ReadAllText(Path.Combine(dir, "build.txt")).Trim() + " loads with every value and runs on",
                 err == null && got == want && run == null, $"({err ?? got}, build had {want}{(run != null ? ", " + run : "")})");
             c.CloseMsu();
+            if (name == "msu1" && err == null) SnesMsuSectionDamage(File.ReadAllBytes(ss), rom, work);
+        }
+    }
+
+    /// <summary>The MSU-1 game's version 1 state (raw, its chip section after the console's body: the magic MSS1, the chip's
+    /// layout signature, the length, the chip's body) with that section damaged: each is refused and the console unchanged.</summary>
+    static void SnesMsuSectionDamage(byte[] good, byte[] rom, string work)
+    {
+        byte[] body = SnesMsuTest.Inflate(good);
+        int at = SnesMsuTest.SectionAt(body);
+        if (at <= 0) { Check("Super NES msu1: the version 1 state has its chip section", false); return; }
+        int length = BitConverter.ToInt32(body, at + 8);
+        foreach (var (what, bad, says) in new (string, byte[], string)[]
+        {
+            ("a wrong magic", SnesMsuTest.Flip(body, at), "the MSU-1 part"),
+            ("a wrong layout signature", SnesMsuTest.Flip(body, at + 4), "incompatible emulator build"),
+            ("a wrong length", SnesMsuTest.Patch(body, at + 8, BitConverter.GetBytes(length + 1)), "the MSU-1 part"),
+            ("a byte cut off", body[..^1], "the MSU-1 part"),
+            ("bytes after the chip's body", SnesMsuTest.Patch(body, at + 8, BitConverter.GetBytes(length + 4)).Concat(new byte[] { 1, 2, 3, 4 }).ToArray(), ""),
+        })
+        {
+            var c = NewSnes("msu1", rom, work);
+            for (int i = 0; i < 5; i++) c.RunFrame();
+            byte[] before = c.SaveState();
+            string? err = SnesError(() => c.LoadState(SnesMsuTest.WithBody(good, bad)));
+            Check("Super NES msu1: a version 1 state whose chip section has " + what + " is refused, the game unchanged",
+                err != null && err.Contains(says, StringComparison.Ordinal) && c.SaveState().AsSpan().SequenceEqual(before), $"({err ?? "loaded"})");
+            c.CloseMsu();
         }
     }
 

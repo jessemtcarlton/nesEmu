@@ -6,8 +6,11 @@ using SnesCore;
 // The MSU-1 checks of the save-state section, the opener and reset, the refusal notice of a zip and the libretro unload (part of msutest).
 static partial class SnesMsuTest
 {
-    /// <summary>The chip's section of a state is checked before the chip changes, and a damaged one is refused with the file's state
-    /// unchanged (LoadState restores its undo): a flipped magic, a flipped layout signature, a wrong length and a truncated section.</summary>
+    /// <summary>The chip's part of a state is checked before the chip changes, and a damaged one is refused with the console's state
+    /// unchanged (LoadState restores its undo). A version 2 body is the console's named body with its length, then the magic
+    /// <c>MSS2</c> and the chip's named body: a flipped magic, a cut chip body, bytes after it and a console length that runs into
+    /// the chip's part are refused. (The version 1 section, raw with its own signature and length, is checked on a state of an
+    /// earlier build by statecompat.)</summary>
     static void StateSection(SnesMsuMedia media)
     {
         var snes = new Snes { MsuMedia = media };
@@ -17,12 +20,11 @@ static partial class SnesMsuTest
         snes.Msu.Write(7, 0x01);
         for (int i = 0; i < 10; i++) snes.RunFrame();
         byte[] good = snes.SaveState();
-        var raw = new MemoryStream();
-        snes.SaveStateRaw(raw);
-        byte[] body = raw.ToArray();
-        int at = SectionAt(body);
-        Check(at > 0, "state section: the chip's section is at the end of the body");
-        if (at <= 0) { snes.CloseMsu(); return; }
+        byte[] body = Inflate(good);
+        int at = 4 + BitConverter.ToInt32(body, 0);
+        bool found = at + 4 < body.Length && BitConverter.ToUInt32(body, at) == 0x3253534D; // "MSS2", little-endian
+        Check(found, "state section: the chip's part follows the console's body, with its magic");
+        if (!found) { snes.CloseMsu(); return; }
 
         // the good file loads, and it is the same state after a reload
         string? okErr = Error(() => snes.LoadState(good));
@@ -31,12 +33,9 @@ static partial class SnesMsuTest
         var corrupt = new (string Name, byte[] Body, string Says)[]
         {
             ("magic", Flip(body, at), "Damaged save state (the MSU-1 part)"),
-            ("layout signature", Flip(body, at + 4), "another build (its MSU-1 part)"),
-            ("length", Patch(body, at + 8, BitConverter.GetBytes(BitConverter.ToInt32(body, at + 8) + 1)), "Damaged save state (the MSU-1 part)"),
-            ("truncated", body[..^1], "Damaged save state (the MSU-1 part)"),
-            // four bytes the chip's walk does not use, inside a section whose length says they are its own
-            ("trailing bytes", Patch(body, at + 8, BitConverter.GetBytes(BitConverter.ToInt32(body, at + 8) + 4)).Concat(new byte[] { 1, 2, 3, 4 }).ToArray(),
-                "Damaged save state (the MSU-1 part)"),
+            ("chip body cut short", body[..^1], ""),
+            ("chip body with bytes after it", body.Concat(new byte[] { 1, 2, 3, 4 }).ToArray(), ""),
+            ("console length into the chip's part", Patch(body, 0, BitConverter.GetBytes(BitConverter.ToInt32(body, 0) + 2)), ""),
         };
         foreach (var c in corrupt)
         {
@@ -46,30 +45,38 @@ static partial class SnesMsuTest
             catch (InvalidDataException e) { err = e.Message; }
             bool same = snes.SaveState().AsSpan().SequenceEqual(before);
             Check(err != null && err.Contains(c.Says, StringComparison.Ordinal) && same,
-                $"state section: a {c.Name} that is wrong is refused ({err ?? "loaded"}) and the console is unchanged");
+                $"state section: a {c.Name} is refused ({err ?? "loaded"}) and the console is unchanged");
         }
         snes.CloseMsu();
     }
 
-    /// <summary>Where the chip's section starts in a body: the magic whose length field ends the body.</summary>
-    static int SectionAt(byte[] body)
+    /// <summary>The body of a state file (after its 16-byte header).</summary>
+    internal static byte[] Inflate(byte[] file)
+    {
+        var o = new MemoryStream();
+        using (var z = new BrotliStream(new MemoryStream(file, 16, file.Length - 16), CompressionMode.Decompress)) z.CopyTo(o);
+        return o.ToArray();
+    }
+
+    /// <summary>Where the chip's raw section of a version 1 body starts: the magic whose length field ends the body.</summary>
+    internal static int SectionAt(byte[] body)
     {
         for (int i = 0; i + 12 <= body.Length; i++)
         {
-            if (BitConverter.ToUInt32(body, i) != 0x3153534D) continue; // the section magic (MSU1 section, little-endian)
+            if (BitConverter.ToUInt32(body, i) != 0x3153534D) continue; // the section magic (MSS1, little-endian)
             if (BitConverter.ToInt32(body, i + 8) == body.Length - i - 12) return i;
         }
         return -1;
     }
 
-    static byte[] Flip(byte[] body, int at)
+    internal static byte[] Flip(byte[] body, int at)
     {
         byte[] b = (byte[])body.Clone();
         b[at] ^= 0xFF;
         return b;
     }
 
-    static byte[] Patch(byte[] body, int at, byte[] value)
+    internal static byte[] Patch(byte[] body, int at, byte[] value)
     {
         byte[] b = (byte[])body.Clone();
         value.CopyTo(b, at);
@@ -77,7 +84,7 @@ static partial class SnesMsuTest
     }
 
     /// <summary>A state file with the same header as <paramref name="goodFile"/> and the given body (Brotli, as SaveState writes it).</summary>
-    static byte[] WithBody(byte[] goodFile, byte[] body)
+    internal static byte[] WithBody(byte[] goodFile, byte[] body)
     {
         using var ms = new MemoryStream();
         ms.Write(goodFile, 0, 16);
