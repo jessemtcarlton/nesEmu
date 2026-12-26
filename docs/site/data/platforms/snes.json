@@ -37,6 +37,7 @@
     { "suite": "Super FX", "command": "NesTest gsutest", "result": "163 / 163 (synthetic GSU and 65C816 programs)", "passed": 163, "total": 163, "source": "branch snes-superfx" },
     { "suite": "PeterLemon GSUTest (31 instruction programs)", "command": "NesTest sneschips trace <rom> 300 --pngs 300", "result": "all rows PASS (pictures looked at)", "passed": 31, "total": 31, "source": "branch snes-superfx" },
     { "suite": "H/V timer IRQ inside the DRAM refresh", "command": "NesTest gsutest", "result": "an HTIME of 8Ch inside the refresh raises the IRQ (fixed on branch snes-superfx: HTIME 83h-8Ch always, up to about 8Fh, were lost before; Ring ni Kakero, HTIME 8Eh, changed in the baseline)", "source": "branch snes-superfx" },
+    { "suite": "BGnHOFS write-twice and HDMA started mid-frame (synthetic ROMs; --roms: Aladdin, Earthworm Jim)", "command": "NesTest snesscrolltest --roms <set>", "result": "6 / 6 (two runs); fixed on branch snes-aladdin-flicker: horizontal scroll lost bit 2 of the low byte (Earthworm Jim, Aladdin, every game scrolling by 2 writes), and a channel started mid-frame kept the last frame's do-transfer flag (Aladdin's foreground)", "passed": 6, "total": 6, "source": "branch snes-aladdin-flicker" },
     { "suite": "MSU-1 (synthetic files written by the test)", "command": "NesTest msutest", "result": "92 of 92 checks pass (two runs)", "passed": 92, "total": 92, "source": "this change" }
   ],
   "compat": ["snes", "bs", "snes-superfx", "snes-sa1"],

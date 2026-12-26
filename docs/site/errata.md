@@ -314,3 +314,44 @@ sources in `docs/cleanroom/FMTOWNS.md`).
   `docs/cleanroom/GWCORE.md`.
 - **Confidence**: likely. Eight SM510 and four SM-5A programs agree and none contradicts, but no Sharp document confirms it.
 - **Status**: drafted (2026-12-25).
+
+---
+
+## Super NES: BGnHOFS keeps more than 10 bits between its two writes
+
+- **Document**: fullsnes (nocash, problemkaputt.de/fullsnes.htm), "210Dh - BG1HOFS ... 2114h - BG4VOFS".
+- **Says**: "1st Write: Lower 8bit; 2nd Write: Upper 2bit", and `BGnHOFS = (Current<<8) | (Prev&~7) | ((Reg>>8)&7)`.
+- **Shown**: the formula is right only if Reg keeps bits 8-10 of the first write's result until the second write: the
+  second write takes the scroll's low three bits from there. Read as a 10-bit register (as "Upper 2bit" suggests), bit 2 of
+  the low byte is lost, and every horizontal scroll with bit 2 set is drawn 4 pixels to the left. Walking right in
+  Earthworm Jim, BG1's scroll then reads 58h, 59h, 5Ah, 5Bh, 58h, 59h... instead of counting up, and the picture judders;
+  Aladdin's street judders the same way. Kept whole, both scroll smoothly.
+- **Evidence**: `NesTest snesscrolltest` ("BGnHOFS 5Ch then 00h: scrolled by 92"; with the register cut to 10 bits the
+  column is found at the scroll of 88); `NesTest snesscrolltest --roms <Super NES set>` (Earthworm Jim walking right: BG1's
+  scroll never steps back).
+- **Proposed correction**: add after the formula: "Reg here is the value the previous write left, including its bits 8-10
+  (the low byte's three low bits after a 1st write); only bits 0-9 are used as the scroll offset."
+- **In BeamRacer**: `src/SnesCore/SnesPpu.cs` (`Write`, $210D-$2114; the renderer cuts to 10 bits in `SnesPpu.Render.cs`);
+  clean-room note in `docs/cleanroom/SNESCORE.md`.
+- **Confidence**: confirmed (two games and the formula agree).
+- **Status**: drafted (2026-12-25).
+
+---
+
+## Super NES: HDMA started mid-frame, case 1 begins without a transfer
+
+- **Document**: fullsnes, "SNES DMA and HDMA Notes", "Starting HDMA midframe".
+- **Says**: case 1 (420Ch still zero, the frame's first HDMA) "will behave as expected (src increases, and remain decreases
+  from 02h downto 00h)"; case 2 (420Ch already nonzero) starts "with do_transfer=1", and "Case 2 may need more research".
+- **Shown**: "as expected" means the channel starts with do_transfer=0: on its first line it only counts the line counter
+  down, then reads the next entry from the table address. Aladdin (USA) sets its foreground channel's table address in
+  vertical blank, leaves the line counter at 01h and enables the channel from an IRQ at line 8. Starting with a transfer,
+  the table's line count 01h and first data byte go to BG2HOFS and the foreground awnings are drawn at the wrong scroll,
+  jumping by 256 pixels every few frames; starting without one, the parallax bands come out right.
+- **Evidence**: `NesTest snesscrolltest` ("HDMA started mid-frame as the frame's first channel" and "HDMA channel added
+  mid-frame beside a running one"); `NesTest snesscrolltest --roms <Super NES set>` (Aladdin, first street).
+- **Proposed correction**: "Case 1 ... behaves as expected: the channel starts with do_transfer=0, so its first line only
+  decrements the remain count (taken from 43xAh) and, when that reaches 0, fetches the next entry from 43x8h/43x9h."
+- **In BeamRacer**: `src/SnesCore/Snes.cs` (`WriteIo`, $420C); clean-room note in `docs/cleanroom/SNESCORE.md`.
+- **Confidence**: likely (one game; case 2 follows the document and no game is known to need it).
+- **Status**: drafted (2026-12-25).
