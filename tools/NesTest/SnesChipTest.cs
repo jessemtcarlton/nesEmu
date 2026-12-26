@@ -231,7 +231,7 @@ static class SnesChipTest
 
     /// <summary>A 1 MiB LoROM image whose header asks for <paramref name="chipset"/> (and sub-type <paramref name="subType"/>), with
     /// <paramref name="title"/>; the rest of the ROM is free for test programs and data.</summary>
-    static byte[] TestRom(string title, byte chipset, byte subType, byte ramSize = 0)
+    internal static byte[] TestRom(string title, byte chipset, byte subType, byte ramSize = 0)
     {
         var rom = new byte[0x100000];
         int h = 0x7FC0;

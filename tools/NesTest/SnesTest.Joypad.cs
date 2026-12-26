@@ -33,7 +33,7 @@ static partial class SnesTest
     ];
 
     /// <summary>A 32 KiB slow LoROM with <paramref name="program"/> at $8000 (the reset vector).</summary>
-    static byte[] TimingRom(byte[] program)
+    internal static byte[] TimingRom(byte[] program)
     {
         var rom = new byte[0x8000];
         program.CopyTo(rom, 0);

@@ -66,7 +66,8 @@ sealed class StateLayout(string name, StateField[] fields)
             if (i < 0 || Array.FindIndex(Fields, i + 1, x => x.Name == n) >= 0) continue;
             // not moved if its old home still has it: then this is a new field that happens to share the name
             const BindingFlags own = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
-            if (typeof(StateLayout).Assembly.GetType(Fields[i].Declaring)?.GetField(n, own) == null) return i;
+            var home = f.DeclaringType!.Assembly.GetType(Fields[i].Declaring) ?? typeof(StateLayout).Assembly.GetType(Fields[i].Declaring);
+            if (home?.GetField(n, own) == null) return i;
         }
         return -1;
     }
@@ -90,14 +91,20 @@ sealed class StateLayout(string name, StateField[] fields)
         return new StateLayout(name, fields);
     }
 
-    static readonly Lazy<Dictionary<string, StateLayout>[]> V1 = new(LoadV1);
+    static readonly Lazy<Dictionary<string, StateLayout>[]> V1 = new(() => LoadBuilds(typeof(StateLayout).Assembly, "NesCore.state-layouts-v1.txt.gz"));
     /// <summary>The layouts of the builds that wrote version 1 states, newest first.</summary>
     public static Dictionary<string, StateLayout>[] Version1Builds => V1.Value;
 
+    static readonly ConcurrentDictionary<(Assembly, string), Dictionary<string, StateLayout>[]> BuildTables = new();
+    /// <summary>The layouts of earlier builds kept as a resource of another core's assembly (the same format as NesCore's), in
+    /// the file's order.</summary>
+    public static Dictionary<string, StateLayout>[] Builds(Assembly assembly, string resource) =>
+        BuildTables.GetOrAdd((assembly, resource), static k => LoadBuilds(k.Item1, k.Item2));
+
     // "T <type>" + its fields ("declaring|name|kind") = one layout, numbered in file order; "B <commit> <n,n,...>" = one build.
-    static Dictionary<string, StateLayout>[] LoadV1()
+    static Dictionary<string, StateLayout>[] LoadBuilds(Assembly assembly, string resource)
     {
-        using var s = typeof(StateLayout).Assembly.GetManifestResourceStream("NesCore.state-layouts-v1.txt.gz");
+        using var s = assembly.GetManifestResourceStream(resource);
         if (s == null) return [];
         using var r = new StreamReader(new GZipStream(s, CompressionMode.Decompress));
         var all = new List<StateLayout>(); var builds = new List<Dictionary<string, StateLayout>>();
@@ -126,6 +133,8 @@ sealed class StateDocument
     static readonly object Keep = new();
 
     readonly BinaryReader _r;
+    /// <summary>The class at the root of the state (the console), and the assembly its types live in besides NesCore.</summary>
+    readonly Type _rootType;
     readonly Dictionary<string, StateLayout> _layouts;
     readonly StateLayout[]? _types; // version 2: by type number
     readonly List<object> _objects = new(); // version 2: by object number
@@ -142,11 +151,14 @@ sealed class StateDocument
     /// earlier builds): the densest holds one value per 663 bytes (Castlevania III, its MMC5), so 64 leaves a wide margin, and the objects a hostile body can make
     /// stay about its own size.</summary>
     const int BodyBytesPerValue = 64;
+    /// <summary>The budget of a small body: a chip's own part of a state (the Super NES MSU-1's, about 60 values in 400 bytes of
+    /// layout and data) holds more values than its size by the rule above; this many values take well under a megabyte.</summary>
+    const int MinValueBudget = 4096;
 
-    StateDocument(BinaryReader r, Dictionary<string, StateLayout> layouts, StateLayout[]? types)
+    StateDocument(BinaryReader r, Type rootType, Dictionary<string, StateLayout> layouts, StateLayout[]? types)
     {
-        _r = r; _layouts = layouts; _types = types;
-        _valueBudget = r.BaseStream.Length / BodyBytesPerValue;
+        _r = r; _rootType = rootType; _layouts = layouts; _types = types;
+        _valueBudget = Math.Max(r.BaseStream.Length / BodyBytesPerValue, MinValueBudget);
     }
 
     static InvalidDataException Corrupt() => new("Save state is truncated or corrupt");
@@ -159,14 +171,17 @@ sealed class StateDocument
     }
 
     /// <summary>Parses a version 2 body (layout table, then the data).</summary>
-    public static StateDocument Read(byte[] body)
+    public static StateDocument Read(byte[] body) => Read(body, typeof(Nes));
+
+    /// <summary>Parses a named body (layout table, then the data) whose root is a <paramref name="rootType"/>.</summary>
+    public static StateDocument Read(byte[] body, Type rootType)
     {
         try
         {
             var r = new BinaryReader(new MemoryStream(body, false));
             var types = new StateLayout[r.ReadUInt16()];
             for (int i = 0; i < types.Length; i++) types[i] = StateLayout.Read(r);
-            var d = new StateDocument(r, types.ToDictionary(t => t.Name), types);
+            var d = new StateDocument(r, rootType, types.ToDictionary(t => t.Name), types);
             d.ReadRoot(null);
             return d;
         }
@@ -174,24 +189,38 @@ sealed class StateDocument
     }
 
     /// <summary>Parses a version 1 body: tries the layouts of the builds that wrote that format until the hash matches.</summary>
-    public static StateDocument ReadV1(byte[] body, uint signature, Nes live)
+    public static StateDocument ReadV1(byte[] body, uint signature, Nes live) => ReadUnnamed(body, signature, live, StateLayout.Version1Builds);
+
+    /// <summary>Parses a body without a layout (the raw flavour, <see cref="StateSnapshot.Save"/>) written by one of the builds in
+    /// <paramref name="builds"/>: tries their layouts until the hash matches <paramref name="signature"/>, the layout signature
+    /// the file carries. <paramref name="live"/> is the running console, whose objects tell which class each one is.</summary>
+    public static StateDocument ReadUnnamed(byte[] body, uint signature, object live, Dictionary<string, StateLayout>[] builds) =>
+        ReadUnnamed(body, signature, live, builds, exact: true);
+
+    /// <summary>As above; with <paramref name="exact"/> false the body may go on past the state (a console's own sections),
+    /// and <see cref="Used"/> says where the state ended.</summary>
+    public static StateDocument ReadUnnamed(byte[] body, uint signature, object live, Dictionary<string, StateLayout>[] builds, bool exact)
     {
-        foreach (var layouts in StateLayout.Version1Builds)
+        foreach (var layouts in builds)
             try
             {
-                var d = new StateDocument(new BinaryReader(new MemoryStream(body, false)), layouts, null);
-                d.ReadRoot(live);
+                var d = new StateDocument(new BinaryReader(new MemoryStream(body, false)), live.GetType(), layouts, null);
+                d.ReadRoot(live, exact);
                 if (d._sig == signature) return d;
             }
             catch (Exception e) when (e is IOException or InvalidDataException or KeyNotFoundException or ArgumentException or IndexOutOfRangeException or FormatException) { }
         throw new InvalidDataException("This save state was made by an incompatible emulator build");
     }
 
-    void ReadRoot(object? live)
+    /// <summary>The bytes of the body the state took.</summary>
+    public int Used { get; private set; }
+
+    void ReadRoot(object? live, bool exact = true)
     {
-        var l = _layouts[typeof(Nes).FullName!];
+        if (!_layouts.TryGetValue(_rootType.FullName!, out var l)) throw new InvalidDataException("This save state is not for this system");
         _root = ReadFields(l, live, register: true);
-        if (_r.BaseStream.Position != _r.BaseStream.Length) throw Corrupt();
+        Used = (int)_r.BaseStream.Position;
+        if (exact && _r.BaseStream.Position != _r.BaseStream.Length) throw Corrupt();
     }
 
     void Mix(string s) { foreach (char c in s) _sig = (_sig ^ c) * 16777619; _sig = (_sig ^ 0xFF) * 16777619; }
@@ -310,22 +339,36 @@ sealed class StateDocument
     /// <summary>
     /// Copies the state into <paramref name="nes"/>. May throw half way (an object changed its class); the caller restores.
     /// </summary>
-    public void Apply(Nes nes)
+    public void Apply(Nes nes) => Apply(nes, nes.PowerOn);
+
+    /// <summary>
+    /// Copies the state into <paramref name="root"/>, a console of the class the state was read for. <paramref name="powerOn"/>
+    /// is called first when this build has fields the state lacks, so they get power-on values. May throw half way; the caller
+    /// restores.
+    /// </summary>
+    public void Apply(object root, Action powerOn)
     {
         var live = _used.Select(l => (Old: l, Now: FindType(l.Name) is { } t ? StateLayout.Of(t) : null, Type: FindType(l.Name))).ToList();
         _sameLayout = live.All(x => x.Now != null && x.Now.SameAs(x.Old));
         // fields the state knows nothing about get their power-on values, not whatever the running game left in them
-        if (!_sameLayout && live.Any(x => x.Type != null && StateSerializer.FieldsOf(x.Type).Any(f => x.Old.Find(f) < 0))) nes.PowerOn();
-        _applyRoot = nes;
-        ApplyFields(_root, nes);
+        if (!_sameLayout && live.Any(x => x.Type != null && StateSerializer.FieldsOf(x.Type).Any(f => x.Old.Find(f) < 0))) powerOn();
+        _applyRoot = root;
+        ApplyFields(_root, root);
     }
 
-    static readonly Lazy<Dictionary<string, Type>> Renamed = new(RenamedTypes);
+    static readonly ConcurrentDictionary<Assembly, Dictionary<string, Type>> Renamed = new();
     [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Save states walk NesCore's own types by reflection; the Android app roots the whole NesCore assembly (TrimmerRootAssembly) and is not AOT-compiled, so every field, type and array type exists at run time")]
-    static Dictionary<string, Type> RenamedTypes() =>
-        typeof(StateDocument).Assembly.GetTypes().SelectMany(t => t.GetCustomAttributes<FormerNameAttribute>(false).Select(a => (a.Name, t))).ToDictionary(x => x.Name, x => x.t);
+    static Dictionary<string, Type> RenamedTypes(Assembly a) =>
+        a.GetTypes().SelectMany(t => t.GetCustomAttributes<FormerNameAttribute>(false).Select(x => (x.Name, t))).ToDictionary(x => x.Name, x => x.t);
+    /// <summary>A class of the state by its full name, in NesCore or in the root's assembly (another core's), renames included.</summary>
     [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Save states walk NesCore's own types by reflection; the Android app roots the whole NesCore assembly (TrimmerRootAssembly) and is not AOT-compiled, so every field, type and array type exists at run time")]
-    static Type? FindType(string name) => typeof(StateDocument).Assembly.GetType(name) ?? Renamed.Value.GetValueOrDefault(name);
+    Type? FindType(string name)
+    {
+        var core = typeof(StateDocument).Assembly;
+        var own = _rootType.Assembly;
+        return core.GetType(name) ?? own.GetType(name)
+            ?? Renamed.GetOrAdd(core, RenamedTypes).GetValueOrDefault(name) ?? Renamed.GetOrAdd(own, RenamedTypes).GetValueOrDefault(name);
+    }
 
     void ApplyFields(Obj src, object target)
     {
@@ -414,7 +457,7 @@ sealed class StateDocument
             if (et.IsPrimitive && Type.GetTypeCode(et) == st) { Buffer.BlockCopy(a.Raw, 0, cur, 0, n * SizeOf(st)); return cur; }
             if (!et.IsPrimitive && !et.IsEnum) return cur;
             using var r = new BinaryReader(new MemoryStream(a.Raw, false));
-            var d = new StateDocument(r, _layouts, null);
+            var d = new StateDocument(r, _rootType, _layouts, null);
             for (int i = 0; i < n; i++) cur.SetValue(ToPrim(d.ReadPrim(st), et), i);
             return cur;
         }
