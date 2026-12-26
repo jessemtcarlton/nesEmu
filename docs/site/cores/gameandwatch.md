@@ -84,18 +84,22 @@ The .mgw package (bzip2, then a tar-like archive whose checksums are not valid) 
 with transparent runs) are described in [`GWARTWORK.md`](../../cleanroom/GWARTWORK.md), with how each was checked. The
 reader caps sizes (a picture at 4 Mpx, a map's pictures at 32 Mpx in all, the scaled layers it keeps at 8 Mpx) and refuses damaged data with a message; the game
 then shows the grid. Artwork 256 pixels wide or narrower (a Multi Screen unit's tall picture, 194 x 240) gets an HD
-picture at 3 times its own size, which the apps place where the picture's columns are and draw sharp at its aspect.
+picture at 3 times its own size, which the apps place where the picture's columns are and draw sharp at its aspect (a raw HD
+screenshot holds only that part). No built-in map uses a narrow picture yet: the four mapped units' pictures are all wide; a
+Donkey Kong map, on its tall open picture, would be the first.
 
 ## Tests
 
 - `NesTest gwtest`: instruction checks on tiny fake ROMs (LB's words on both chips, the SM-5A decoder halves, the button
   tables), the set's sweep, states and rewind. With `--roms <dir>`, each game is also played: Time, then Game A must start it
-  (sound, a changing picture), and Left and Right must each change the picture against a run without them; Parachute's
+  (sound, a changing picture), and Left and Right must each change the picture against a run without them (Donkey Kong, whose
+  Mario does not walk on this core, must instead never light his walk's outputs 7, 88, 87 and 5, so a fix shows: a press
+  there does change the picture, but what that shows is not known); Parachute's
   boat, Turtle Bridge's hero and both of Lifeboat's boats must be walked both ways with the unit's buttons.
 - `NesTest gwarttest`: the bzip2 decoder (a stream made by Python's `bz2` and the test's own encoder; truncated, damaged and
   oversized data refused), .rle pictures and .mgw archives made by the test (and hostile ones), maps, compositing (lit,
   half-lit, digits, buttons, `none` lines drawing nothing, a narrow picture's own HD picture and its place in the hosts'
-  HD buffer, no allocation per frame), and the fallback to the grid. Each built-in map is checked against
+  HD buffer, no allocation per frame), and the fallback to the grid; `none` outputs another item draws are refused. Each built-in map is checked against
   the core's segment table for its dump's chip (every output mapped, or listed by the test as not wired), its CRC against
   the dump's, and its picture names against a package made of exactly those names. `--mgw <dir> --roms <dir>` checks the
   built-in maps against the user's files: per game, the segments a scripted run lights (the lamp test, then play) must all

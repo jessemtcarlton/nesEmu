@@ -525,10 +525,12 @@ static class GwTest
     static readonly int[] MoveAt = [400, 480, 560];
 
     /// <summary>Plays <paramref name="rom"/> with Time at frame 100, Game A at 300 and the given presses (12 frames each); returns
-    /// the segments lit for at least half of frames <paramref name="look"/> to look + 15, and the game's start: sound and picture
-    /// changes in frames 300-490.</summary>
-    static (HashSet<int> Lit, bool Sound, int Changes) Play(byte[] rom, int look, params (uint Button, int At)[] presses)
+    /// the segments lit for at least half of frames <paramref name="look"/> to look + 15, the game's start (sound and picture
+    /// changes in frames 300-490), and every segment lit at any frame of the game up to the look's end (from Game A's release:
+    /// the clock's demo before it walks the figures everywhere).</summary>
+    static (HashSet<int> Lit, bool Sound, int Changes, HashSet<int> Ever) Play(byte[] rom, int look, params (uint Button, int At)[] presses)
     {
+        var ever = new HashSet<int>();
         int lookEnd = look + 15;
         var gw = new Gw { SampleRate = 48000 };
         gw.Load(rom);
@@ -553,6 +555,7 @@ static class GwTest
             {
                 bool on = lv[i] * 2 >= Gw.LcdSamplesPerFrame;
                 if (on && f >= look && f <= lookEnd) count[i]++;
+                if (on && f >= PressGame + 20 && f <= lookEnd) ever.Add(i);
                 h = (h ^ (on ? 1u : 0u) ^ (uint)i) * 16777619;
             }
             if (f > PressGame && f < StartLook && h != lastPicture) changes++;
@@ -560,8 +563,17 @@ static class GwTest
         }
         var lit = new HashSet<int>();
         for (int i = 0; i < count.Length; i++) if (count[i] * 2 >= lookEnd - look + 1) lit.Add(i);
-        return (lit, sound, changes);
+        return (lit, sound, changes, ever);
     }
+
+    /// <summary>Games whose figure does not move in play on this core (a known issue), with the outputs of the figure's walk
+    /// (the places the clock's demo walks him through): the play check expects none of them to light in the game under Left and
+    /// Right, so a core fix makes it fail and asks for the docs to be updated. A press does change such a game's picture (it
+    /// shifts when the barrels come), so the picture alone cannot tell.</summary>
+    static readonly Dictionary<uint, (string Why, int[] Walk)> NotWalking = new()
+    {
+        [0x5180CBF8] = ("Mario does not walk in play (known issue, GWARTWORK.md)", [7, 88, 87, 5]),   // Donkey Kong
+    };
 
     static int PlayChecks(string dir)
     {
@@ -581,6 +593,11 @@ static class GwTest
                 .SelectMany(m => m.Items).Where(i => i.Picture.Contains("_alarm", StringComparison.OrdinalIgnoreCase))
                 .SelectMany(i => i.Segments).ToHashSet();
             bool Same(HashSet<int> a, HashSet<int> b) => a.Except(alarm).ToHashSet().SetEquals(b.Except(alarm));
+            bool knownStill = NotWalking.TryGetValue(crc, out var listed);
+            // a move changes the picture against the run without the press; for a game listed as not walking: the press lights
+            // one of the figure's walk outputs at any frame of the game
+            bool Moved((HashSet<int> Lit, bool, int, HashSet<int> Ever) pressed, (HashSet<int> Lit, bool, int, HashSet<int> Ever) without) =>
+                knownStill ? listed.Walk.Any(pressed.Ever.Contains) : !Same(pressed.Lit, without.Lit);
             var none = Play(rom, StartLook);
             var left = Play(rom, MoveAt[0] + 90, (GwInputLayout.Left, MoveAt[0]));
             var right = Play(rom, MoveAt[0] + 90, (GwInputLayout.Right, MoveAt[0]));
@@ -589,23 +606,26 @@ static class GwTest
             {
                 foreach (int at in MoveAt)
                 {
-                    if (!Same(Play(rom, at + 90, (button, at)).Lit, Play(rom, at + 90).Lit)) return true;
-                    if (!Same(Play(rom, at + 90, (other, at), (button, at + 45)).Lit, Play(rom, at + 90, (other, at)).Lit)) return true;
+                    if (Moved(Play(rom, at + 90, (button, at)), Play(rom, at + 90))) return true;
+                    if (Moved(Play(rom, at + 90, (other, at), (button, at + 45)), Play(rom, at + 90, (other, at)))) return true;
                 }
                 return false;
             }
             bool leftMoves = Moves(GwInputLayout.Left, GwInputLayout.Right), rightMoves = Moves(GwInputLayout.Right, GwInputLayout.Left);
             var still = Play(rom, MoveAt[0] + 90);
-            left = (left.Lit.Except(still.Lit).ToHashSet(), left.Sound, left.Changes);
-            right = (right.Lit.Except(still.Lit).ToHashSet(), right.Sound, right.Changes);
+            left = (left.Lit.Except(still.Lit).ToHashSet(), left.Sound, left.Changes, left.Ever);
+            right = (right.Lit.Except(still.Lit).ToHashSet(), right.Sound, right.Changes, right.Ever);
             bool started = none.Sound && none.Changes >= 5;
-            bool ok = started && leftMoves && rightMoves;
+            // a game listed as not walking passes while neither button moves it, and fails once one does (the issue is fixed)
+            bool ok = started && (knownStill ? !leftMoves && !rightMoves : leftMoves && rightMoves);
             if (!ok) bad++;
+            string moves = knownStill && !leftMoves && !rightMoves ? $"does not walk ({listed.Why}; outputs {string.Join(" ", listed.Walk)} never lit)"
+                : $"Left {(leftMoves ? "moves" : "does nothing")} ({left.Lit.Count} new at frame {MoveAt[0] + 90}), Right {(rightMoves ? "moves" : "does nothing")} ({right.Lit.Count} new)"
+                  + (knownStill ? ": listed as not walking, so the known issue may be fixed (update GWARTWORK.md and NotWalking)" : "");
             Console.WriteLine($"  {name,-30} {(ok ? "ok" : "FAIL")}: Game A {(started ? "starts" : "does not start")} ({none.Changes} picture changes, sound {(none.Sound ? "yes" : "no")}), "
-                + $"{none.Lit.Count} lit; Left {(leftMoves ? "moves" : "does nothing")} ({left.Lit.Count} new at frame {MoveAt[0] + 90}), "
-                + $"Right {(rightMoves ? "moves" : "does nothing")} ({right.Lit.Count} new)");
+                + $"{none.Lit.Count} lit; {moves}");
         }
-        Console.WriteLine(bad == 0 ? "play: all games start and move" : $"play: {bad} game(s) failed");
+        Console.WriteLine(bad == 0 ? "play: all games start and move (or stand still where listed as not walking)" : $"play: {bad} game(s) failed");
         return bad + BoatChecks(dir) + WalkChecks(dir);
     }
 

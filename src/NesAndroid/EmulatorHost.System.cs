@@ -453,6 +453,7 @@ public sealed unsafe partial class EmulatorHost
     /// low resolution; a hi-res or interlaced one also fills the HD picture at 2x (EmulatorHost.HdPack.cs draws it).</summary>
     void ConvertCoreFrame()
     {
+        _hdNarrow = (0, 0); // set again below while a narrow artwork's HD picture is shown
         if (ConvertGlassesFrame()) return; // a 3-D glasses game in a 3-D view (EmulatorHost.Stereo.cs)
         int w = _core.FrameWidth, h = _core.FrameHeight;
         var src = _core.FrameBuffer;
@@ -494,7 +495,8 @@ public sealed unsafe partial class EmulatorHost
         {
             const int Hw = FrontFrame.MaxWideWidth, Hh = Ppu.Height * FrontFrame.WideScale;
             if (_hdTmp.Length != Hw * Hh) _hdTmp = new uint[Hw * Hh];
-            if (FrontFrame.PlaceNarrowHd(narrowHd, Gw.ArtworkHdWidth, h * FrontFrame.WideScale, _hdTmp) > 0) PublishWideHd();
+            var placed = FrontFrame.PlaceNarrowHd(narrowHd, Gw.ArtworkHdWidth, _hdTmp);
+            if (placed.H > 0) { PublishWideHd(); _hdNarrow = placed; }
         }
     }
 

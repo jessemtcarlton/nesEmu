@@ -40,8 +40,11 @@ of the Mickey Mouse (Wide Screen) package's 90 element and button pictures mid-b
 `gwarttest --map`; the line reports each map's layer pixels), so real maps sit well under the cap. A console picture 256 pixels
 wide or narrower (`GwArtwork.NarrowArtwork`, a Multi Screen unit's tall background: 194 x 240) gets an HD picture at 3 times
 its own size (582 x 720), which the hosts place where the front's columns are in their 768 x 720 HD buffer
-(`FrontFrame.PlaceNarrowHd`), so it is drawn sharp at its own aspect; a wider one gets a 768-wide HD picture over the squeezed
-front.
+(`FrontFrame.PlaceNarrowHd`, which repeats the picture's last column and row once and clears the rest of the buffer, so no
+earlier picture is left in it), so it is drawn sharp at its own aspect; a wider one gets a 768-wide HD picture over the squeezed
+front. The raw HD screenshot of a narrow picture holds only its 582 x 720 part (desktop `EmulatorHost.CaptureRawHd`, Android
+`GrabHdFrame`). No built-in map uses a narrow picture yet: the four mapped units' open pictures are all wider than tall; Donkey
+Kong's open picture (606 x 748, shown 194 x 240) would be the first.
 
 ## The .rle picture
 
@@ -166,7 +169,10 @@ reads and its RAM with and without a key; no other emulator or simulator was rea
 
 Whether that is the unit's rule (Mario walking only from a jump) or a core fault (an SM510 instruction, the divider tests TF1
 / TF4 the key routine runs after a read, or the W register's direction, none of which the 1990 data book's tables settle) is
-not known; Donkey Kong stays on the segment grid until it is. Chef, Green House, Octopus, Oil Panic, Rain Shower, Squish and
+not known; Donkey Kong stays on the segment grid until it is. `gwtest --roms` lists it as not walking: Left and Right
+pressed in play (as for every game) must never light 7, 88, 87 or 5, so the check fails once a fix lets him walk. A press does
+change the picture (in scripted runs, Right then Left lit 9, 60, 45 and 12, which the run with Right alone never lit; what they
+show is not known, a barrel's path most likely (unverified)), which is why the picture alone cannot tell. Chef, Green House, Octopus, Oil Panic, Rain Shower, Squish and
 Tropical Fish have no package there.
 
 ## Earlier: why no map shipped at first

@@ -293,7 +293,7 @@ static class GwArtTest
 
     // ---------------------------------------------------------------- maps
 
-    const string TestMapText = """
+    internal const string TestMapText = """
         # a synthetic unit: a 40 x 20 background, one element, one digit, a button
         title Test unit
         rom 0BADF00D 1234ABCD
@@ -336,6 +336,8 @@ static class GwArtTest
             ("mgw a.mgw\nbackground b.rle\nrom 1\nnone", "a none line without segments"),
             ("mgw a.mgw\nbackground b.rle\nrom 1\nnone 1 x.rle 1 1", "a none line with a picture"),
             ("mgw a.mgw\nbackground b.rle\nrom 1\nnone 1,200", "a none segment past 131"),
+            ("mgw a.mgw\nbackground b.rle\nrom 1\nseg 5 x.rle 1 1\nnone 5", "a none segment another item draws"),
+            ("mgw a.mgw\nbackground b.rle\nrom 1\nnone 1,6\ndigit 0,1,2,3,4,5,6 x#.rle 1 1", "a none segment a digit draws"),
             ("background b.rle\nrom 1", "no mgw line"),
             ("mgw a.mgw\nrom 1", "no background line"),
             ("mgw ../a.mgw\nbackground b.rle\nrom 1", "an mgw name going up a folder"),
@@ -414,6 +416,9 @@ static class GwArtTest
             var art = GwArtwork.Build(map, MgwArchive.ParseArchive(MakeTar(files)), "synthetic");
             Check($"builtin {name}: its {names.Count} picture names, digits expanded to 0-9, build ({(art.Missing.Count == 0 ? "none missing" : string.Join(" ", art.Missing))})", art.Missing.Count == 0);
             Check($"builtin {name}: every item is placed on the background (no negative position)", map.Items.All(i => i.X >= 0 && i.Y >= 0));
+            var noneSegs = map.Items.Where(i => i.Kind == GwArtMap.ItemKind.None).SelectMany(i => i.Segments).ToHashSet();
+            var bothNone = map.Items.Where(i => i.Kind != GwArtMap.ItemKind.None).SelectMany(i => i.Segments).Where(noneSegs.Contains).Distinct().Order().ToList();
+            Check($"builtin {name}: no output both on a none line and drawn" + (bothNone.Count == 0 ? "" : $" ({string.Join(" ", bothNone)})"), bothNone.Count == 0);
             Check($"builtin {name}: names its title, package and items", map.Title.Length > 0 && map.Mgw.EndsWith(".mgw", StringComparison.OrdinalIgnoreCase) && map.Items.Count > 0);
         }
         Console.WriteLine(_fails == before ? $"builtin: ok ({maps.Count} map(s): {string.Join(", ", maps.Select(m => $"{m.Title} {m.MappedSegments.Count()} segments"))})" : "builtin: FAILED");
@@ -425,7 +430,7 @@ static class GwArtTest
 
     /// <summary>The synthetic unit's package: a grey 40 x 20 background (taller than wide would also do), a red 4 x 4 dot, a bar,
     /// glyphs 0-9 each of its own colour, a blue frame corner and a pressed button.</summary>
-    static byte[] TestPackage(bool withBackground = true, bool brokenDot = false, int backWidth = 40)
+    internal static byte[] TestPackage(bool withBackground = true, bool brokenDot = false, int backWidth = 40)
     {
         var files = new List<(string, byte[])>();
         if (withBackground) files.Add(("im_background.rle", MakeRle(backWidth, 20, Solid(backWidth, 20, BackColour))));
@@ -543,19 +548,41 @@ static class GwArtTest
             art.HasHd && At(hd, 120, 12, 6, 3, 3) == DotColour && At(hd, 120, 25, 15, 3, 3) == BackColour);
         {
             // the hosts place a narrow HD picture where the front's columns are, in the 768 x 720 HD buffer of the wide pictures
-            // (FrontFrame.SqueezeWide's): 3 HD texels per front pixel across, as the renderers draw it
-            const int Stride = NesCore.Display.FrontFrame.MaxWideWidth;
-            var buf = new uint[Stride * 720];
+            // (FrontFrame.SqueezeWide's): 3 HD texels per front pixel across, as the renderers draw it. A picture whose every
+            // pixel differs shows each one landing in its place; the buffer starts full of an earlier picture
+            const int Stride = NesCore.Display.FrontFrame.MaxWideWidth, Rows = 720, Pw = 120, Ph = 60;
+            var src = new uint[Pw * Ph];
+            for (int i = 0; i < src.Length; i++) src[i] = (uint)i + 1;
+            var buf = new uint[Stride * Rows];
             Array.Fill(buf, 0xFF123456u);
-            int rows = NesCore.Display.FrontFrame.PlaceNarrowHd(hd, art.HdPictureWidth, art.HdHeight, buf);
+            var placed = NesCore.Display.FrontFrame.PlaceNarrowHd(src, Pw, buf);
+            bool body = true, edge = true, rest = true;
+            for (int y = 0; y < Ph; y++)
+            {
+                for (int x = 0; x < Pw; x++) body &= buf[(y * Stride) + x] == src[(y * Pw) + x];
+                edge &= buf[(y * Stride) + Pw] == src[(y * Pw) + Pw - 1];
+                for (int x = Pw + 1; x < Stride; x++) rest &= buf[(y * Stride) + x] == 0;
+            }
+            bool lastRow = buf.AsSpan(Ph * Stride, Stride).SequenceEqual(buf.AsSpan((Ph - 1) * Stride, Stride));
+            bool below = buf.AsSpan((Ph + 1) * Stride).IndexOfAnyExcept(0u) < 0;
+            Check($"compose: a narrow HD picture is placed pixel for pixel at the HD buffer's top-left ({placed.W} x {placed.H})", placed == (Pw, Ph) && body);
+            Check("compose: its last column is repeated once beside it, and the rest of each row cleared", edge && rest);
+            Check("compose: its last row is repeated once below it, and the rows below that cleared (no earlier picture left)", lastRow && below);
             long a0 = GC.GetAllocatedBytesForCurrentThread();
-            for (int i = 0; i < 20; i++) NesCore.Display.FrontFrame.PlaceNarrowHd(hd, art.HdPictureWidth, art.HdHeight, buf);
+            for (int i = 0; i < 20; i++) NesCore.Display.FrontFrame.PlaceNarrowHd(src, Pw, buf);
             long placeAlloc = GC.GetAllocatedBytesForCurrentThread() - a0;
-            Check($"compose: a narrow HD picture is placed at the HD buffer's top-left, its last column repeated once, the rest untouched ({rows} rows, {placeAlloc} bytes)",
-                rows == 60 && buf[(18 * Stride) + 36] == hd[(18 * 120) + 36] && buf[(59 * Stride) + 119] == hd[(59 * 120) + 119]
-                && buf[(30 * Stride) + 120] == hd[(30 * 120) + 119] && buf[(30 * Stride) + 121] == 0xFF123456u && buf[60 * Stride] == 0xFF123456u && placeAlloc == 0);
-            Check("compose: a narrow HD picture wider than the buffer, or a buffer too small, is not placed",
-                NesCore.Display.FrontFrame.PlaceNarrowHd(new uint[800 * 3], 800, 3, buf) == 0 && NesCore.Display.FrontFrame.PlaceNarrowHd(hd, 120, 60, new uint[Stride * 60]) == 0);
+            Check($"compose: placing it allocates nothing ({placeAlloc} bytes for 20)", placeAlloc == 0);
+            var full = new uint[Stride * Rows];
+            Array.Fill(buf, 7u);
+            Check("compose: a picture as tall as the buffer fills every row (no row repeated past the end)",
+                NesCore.Display.FrontFrame.PlaceNarrowHd(new uint[Pw * Rows], Pw, buf) == (Pw, Rows) && buf[((Rows - 1) * Stride) + Pw + 1] == 0);
+            Array.Fill(buf, 7u);
+            Check("compose: a narrow HD picture wider than the buffer, taller, empty, or a buffer too small is not placed (the buffer untouched)",
+                NesCore.Display.FrontFrame.PlaceNarrowHd(new uint[800 * 3], 800, buf) == (0, 0) && NesCore.Display.FrontFrame.PlaceNarrowHd(new uint[Pw * (Rows + 3)], Pw, buf) == (0, 0)
+                && NesCore.Display.FrontFrame.PlaceNarrowHd([], Pw, buf) == (0, 0) && NesCore.Display.FrontFrame.PlaceNarrowHd(src, Pw, new uint[Stride * 60]) == (0, 0)
+                && buf.AsSpan().IndexOfAnyExcept(7u) < 0);
+            // and the core's own narrow HD picture places as it is
+            Check("compose: the narrow artwork's HD picture places at its size", NesCore.Display.FrontFrame.PlaceNarrowHd(hd, art.HdPictureWidth, full) == (art.HdPictureWidth, art.HdHeight));
         }
         {
             // a none line draws nothing, lit or not: the same pictures as without it

@@ -155,6 +155,7 @@ public sealed partial class EmulatorHost
 
     void CopyShownFrame()
     {
+        HdShownNarrow = (0, 0); // set again below while a narrow artwork's HD picture is shown
         if (CopyGlassesFrame()) return; // a 3-D glasses game in a 3-D view (EmulatorHost.Stereo.cs)
         if (NesActive)
         {
@@ -216,9 +217,11 @@ public sealed partial class EmulatorHost
         {
             const int Hw = FrontFrame.MaxWideWidth, Hh = Ppu.Height * FrontFrame.WideScale;
             if (HdFront.Length != Hw * Hh) HdFront = new uint[Hw * Hh];
-            if (FrontFrame.PlaceNarrowHd(narrowHd, Gw.ArtworkHdWidth, h * FrontFrame.WideScale, HdFront) > 0)
+            var placed = FrontFrame.PlaceNarrowHd(narrowHd, Gw.ArtworkHdWidth, HdFront);
+            if (placed.H > 0)
             {
                 HdW = Hw; HdH = Hh; HdScale = FrontFrame.WideScale; HdValid = true; HdIsConsolePicture = true;
+                HdShownNarrow = placed;
                 return;
             }
         }

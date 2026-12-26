@@ -129,25 +129,35 @@ public static class FrontFrame
     }
 
     /// <summary>
-    /// A narrow picture's own HD picture (<paramref name="width"/> x <paramref name="height"/>, rows of <paramref name="width"/>:
-    /// a Game &amp; Watch unit's artwork at <see cref="WideScale"/>x a console picture of at most 256 columns) into
+    /// A narrow picture's own HD picture (<paramref name="hd"/>, rows of <paramref name="width"/>, as many rows as it holds: a
+    /// Game &amp; Watch unit's artwork at <see cref="WideScale"/>x a console picture of at most 256 columns) into
     /// <paramref name="dest"/>, rows of <see cref="MaxWideWidth"/> as <see cref="SqueezeWide"/>'s: at the top-left, as the console
     /// picture sits in the front, so a renderer drawing <see cref="MaxWideWidth"/> / 256 HD texels per front pixel shows it at
-    /// its own aspect. The last column is repeated once so filtering at the edge does not blend in what lies beside it. Returns
-    /// the height (0 when the sizes do not fit).
+    /// its own aspect. The last column and the last row are repeated once so filtering at the edges does not blend in what lies
+    /// beside them; the rest of <paramref name="dest"/> is cleared, so no earlier picture is left in it. Returns the picture's
+    /// size (0 x 0, <paramref name="dest"/> untouched, when the sizes do not fit).
     /// </summary>
-    public static int PlaceNarrowHd(ReadOnlySpan<uint> hd, int width, int height, Span<uint> dest)
+    public static (int W, int H) PlaceNarrowHd(ReadOnlySpan<uint> hd, int width, Span<uint> dest)
     {
-        const int HdStride = MaxWideWidth;
-        if (width <= 0 || width > HdStride || height <= 0 || height > Ppu.Height * WideScale || hd.Length < width * height
-            || dest.Length < HdStride * Ppu.Height * WideScale) return 0;
+        const int HdStride = MaxWideWidth, HdRows = Ppu.Height * WideScale;
+        int height = width <= 0 ? 0 : hd.Length / width;
+        if (width <= 0 || width > HdStride || height <= 0 || height > HdRows || dest.Length < HdStride * HdRows) return (0, 0);
         for (int y = 0; y < height; y++)
         {
             var row = dest.Slice(y * HdStride, HdStride);
             hd.Slice(y * width, width).CopyTo(row);
-            if (width < HdStride) row[width] = hd[(y * width) + width - 1];
+            if (width < HdStride)
+            {
+                row[width] = hd[(y * width) + width - 1];
+                row[(width + 1)..].Clear();
+            }
         }
-        return height;
+        if (height < HdRows)
+        {
+            dest.Slice((height - 1) * HdStride, HdStride).CopyTo(dest.Slice(height * HdStride, HdStride));
+            dest[((height + 1) * HdStride)..(HdStride * HdRows)].Clear();
+        }
+        return (width, height);
     }
 
     /// <summary>The console picture back from <see cref="SqueezeWide"/>'s HD picture (<paramref name="hd"/>, rows of
