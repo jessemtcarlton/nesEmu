@@ -62,8 +62,9 @@ program left them); as fullsnes ("Starting HDMA midframe") describes, the frame'
 counting its line counter down, and a channel added beside running ones begins with a transfer (`Snes.WriteIo`, $420C).
 Before this was fixed (branch snes-aladdin-flicker) such a channel kept the previous frame's do-transfer flag: Aladdin, which
 enables its foreground scroll channel from an IRQ at line 8, sent the table's line count to BG2HOFS and its awnings jumped.
-In the Super NES set baseline (1746 games, frames 600 and 1800) 56 games changed with this fix, every one of them a game
-that enables an HDMA channel outside vertical blank; among them Super Ghouls 'N Ghosts (the game fullsnes names), whose
+In the Super NES set baseline (1746 games, counted again with the visible-picture hash) 55 games changed with this fix,
+54 of them in work RAM (HDMA time moves the CPU's), every one of them a game that enables an HDMA channel outside vertical
+blank (counted at frames 600 and 1800); among them Super Ghouls 'N Ghosts (the game fullsnes names), whose
 first level was black at frame 1800 and is now drawn, and Energy Breaker, whose intro picture is now whole.
 
 **Sound.** The sound module runs from its own clock. It is caught up (`CatchUpApu`, running the SPC700 to
@@ -154,7 +155,9 @@ the evidence, see [errata](../errata.md)).
 | $2105 | BGMODE | Implemented | Modes 0-7, BG3 priority, 16x16 tiles |
 | $2106 | MOSAIC | Implemented | |
 | $2107-$210C | BGnSC, BGnnNBA | Implemented | |
-| $210D-$2114 | BGnHOFS / VOFS | Implemented | Write-twice latches; $210D/$210E also feed the mode 7 offsets. HOFS is kept whole between writes (the high-byte write takes bits 8-10 of what the low-byte write left) and cut to 10 bits where drawn; cut at every write (before branch snes-aladdin-flicker), bit 2 of every horizontal scroll was lost and scrolling stepped back every 4 pixels (388 games' pictures changed in the set baseline, none of them in work RAM) |
+| $210D-$2114 | BGnHOFS / VOFS | Implemented | Write-twice latches; $210D/$210E also feed the mode 7 offsets. HOFS is kept whole between writes (the high-byte write takes bits 8-10 of what the low-byte write left) and cut to 10 bits where drawn; cut at every write (before branch snes-aladdin-flicker), bit 2 of every horizontal scroll was lost and scrolling stepped back every 4 pixels (387 games' pictures changed in the set baseline, none of them in work RAM; 19 games changed with both fixes, 423 in all;
+Power Drive (Europe) differed only outside the visible picture, which the baseline no longer hashes; Super Mario World walked
+right in Yoshi's Island 2 stepped back 77 times in 600 frames before and none after) |
 | $2115-$2119 | VMAIN, VMADD, VMDATA | Implemented | Address translation, increment on low or high byte; writes only in vblank or forced blank |
 | $211A-$2120 | M7SEL, M7A-M7Y | Implemented | |
 | $2121-$2122 | CGADD / CGDATA | Implemented | Writes are not blocked during active display |

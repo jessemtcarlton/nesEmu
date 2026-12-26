@@ -73,11 +73,17 @@ hardware's constants (facts, not code); fullsnes is credited as the source.
 - BGnHOFS follows fullsnes' formula `(Current<<8) | (Prev&~7) | ((Reg>>8)&7)` with Reg kept whole between writes: the high
   byte's write takes the low three bits from bits 8-10 of what the low byte's write left. fullsnes calls the registers 10
   bits wide; cut to 10 bits after each write, bit 2 of the low byte was lost before the high byte came (inferred from the
-  formula and shown by Earthworm Jim and Aladdin, whose scroll stepped back every 4 pixels; [errata](../site/errata.md)).
+  formula and shown by Earthworm Jim, Super Mario World and Aladdin, whose scroll stepped back every 4 pixels; [errata](../site/errata.md)).
 - A channel enabled in HDMAEN outside vertical blank is not set up again; the frame's first channel (HDMAEN still 0) begins by
   counting its line counter down, one added beside running channels begins with a transfer (fullsnes "Starting HDMA
   midframe", its cases 1 and 2; case 2 is marked there as needing more research). Aladdin enables its foreground channel
-  from an IRQ at line 8 and needs case 1. Both are checked by `NesTest snesscrolltest` on synthetic ROMs.
+  from an IRQ at line 8 and needs case 1. Both are checked by `NesTest snesscrolltest` on synthetic ROMs, with the channel
+  already running left alone.
+- Open points, chosen without a test: fullsnes' lead-in says the starting point "seems to depend on whether any HDMA channels
+  were already active in the current frame", but the cases are named by 420Ch's value, and the code uses HDMAEN's value at
+  the write; a game that clears HDMAEN mid-frame and enables a channel again in the same frame is treated as case 1. Whether
+  case 1's first line counts down or fetches an entry at once is not stated; the recipe's "42xAh=01h ;remain count" is the
+  basis for counting down first.
 
 ## Picture size and aspect
 
