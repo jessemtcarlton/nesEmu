@@ -102,10 +102,21 @@ hardware's constants (facts, not code); fullsnes is credited as the source.
   console's write to $2143 came before the SPC700's read of $F7, the sound program ran off into its data (a command byte $FE
   sent it through a jump table to $E8FC and on to $0000), and the console waited for it for good. Their transfers had
   survived by chance before the auto-joypad fix above moved them; found with `snesrun --ports-from 384` (the SPC700's place
-  at each write) and `--spctrace`. The other direction is still a whole instruction: the SPC700 reads a port up to an
-  instruction before the console's write in time (unverified effect; no game found that depends on it). Checked by
-  `snestest --part ports` (a CPU loop reading $2140 against an SPC700 loop writing $F4; a read inside the writing
-  instruction must see the old value) and `snestest --roms` (both games still run after frame 2200).
+  at each write) and `--spctrace`. Checked by `snestest --part ports` (a CPU loop reading $2140 against an SPC700 loop
+  writing $F4; a read inside the writing instruction must see the old value) and `snestest --roms` (both games still run
+  after frame 2200).
+- The other way, a console write to $2140-$2143 is seen by the SPC700 from the SPC700 cycle it falls in, also by the
+  instruction crossing it (`SnesApu.WritePortIn` records the value from before and the cycle, then runs the SPC700 up to
+  it). **What was wrong:** the SPC700 was run up to the write first and the port written after, so that instruction read
+  the old value even in its cycles after the write. Dream Basketball - Dunk & Hoop (Japan) uploads with a copy of the boot
+  ROM's loop that takes a carry from CMP Y,$F4 for "next index" where the boot ROM uses the sign: about 20 SPC700 cycles
+  after acknowledging the last byte of a page it checks twice for the index 00, and with a late index it took the block as
+  ended, ran the next bytes as a new address and kick, and the console waited for an echo for good (frame 2203 with the
+  baseline's input; found with `snesrun --ports-from 1` and `--spctrace`). It had worked before the fix above only
+  because the console then saw the acknowledgement early. A read by an SPC700 instruction begun before the console reached
+  its write (one can run past a catch-up, for example the one at the end of each line) still misses it (unverified effect).
+  Checked by `snestest --part ports` (a CPU loop writing $2140 every 15 or so SPC700 cycles against an SPC700 loop reading
+  $F4) and `snestest --roms`.
 
 ## Picture size and aspect
 
