@@ -26,6 +26,7 @@ using NesCore;
 //   NesTest gbboot [build | shot <dir>] [--verbose] [--original <dmg.bin> <cgb.bin>]   (built-in Game Boy boot programs, GbBootTest.cs)
 //   NesTest sneschips [sweep <dir> <outdir> [--seconds S]]   (Super NES enhancement-chip replacements, SnesChipTest.cs)
 //   NesTest msutest   (the Super NES MSU-1 add-on on synthetic files: registers, tracks, loop, volume, mixing, zip, save states; SnesMsuTest.cs)
+//   NesTest snesscrolltest [--roms <dir>]   (Super NES BGnHOFS write-twice and HDMA started mid-frame, synthetic ROMs; --roms Aladdin and Earthworm Jim; SnesScrollTest.cs)
 //   NesTest gbframes <rom> [frames] [--model dmg|cgb]; gbshot <rom> <frames> <out.png>   (Game Boy speed, screenshot)
 //   NesTest gbsensortest [--verbose]; gbsensorshot <rom|zip> <script> <outdir> [--model dmg|cgb] [--picture png]   (Game Boy Camera / MBC7 tilt, GbSensorTest.cs)
 //   NesTest scoreboard [--root <dir with testroms/>] [--mesen <Mesen.exe>] [--out md]   (docs/accuracy/scoreboard.md, see Scoreboard.cs)
@@ -192,6 +193,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "sa1test" => SnesSa1Test.Run(args),
     "addontest" => SnesAddOnTest.Run(args),
     "msutest" => SnesMsuTest.Run(args),
+    "snesscrolltest" => SnesScrollTest.Run(args),
     "gbatest" => GbaTest.Run(args),
     "z80test" => Z80Test.Run(args),
     "mos6502test" => Mos6502Test.Run(args),

@@ -584,7 +584,15 @@ public sealed partial class Snes : ICpuBus
             case 0x4209: _vtime = (ushort)((_vtime & 0x100) | v); break;
             case 0x420A: _vtime = (ushort)((_vtime & 0xFF) | (v & 1) << 8); break;
             case 0x420B: _mdmaPending = v; break;
-            case 0x420C: _hdmaen = v; break;
+            case 0x420C:
+                // fullsnes "Starting HDMA midframe": a channel started outside vertical blank isn't set up again (its table address
+                // and line counter are as the program left them); when it is the frame's first (HDMAEN still 0) it begins by counting
+                // its line counter down, and when other channels already run it begins with a transfer
+                if (!InVblank)
+                    for (int c = 0; c < 8; c++)
+                        if (((v & ~_hdmaen) >> c & 1) != 0) _hdmaDo[c] = _hdmaen != 0;
+                _hdmaen = v;
+                break;
             case 0x420D: _memsel = _sa1 != null ? (byte)0 : v; break; // SA-1 boards have no 3.58 MHz mode (Development Manual book II 3.3.6.1, page 1-3-3)
             case >= 0x4300 and < 0x4380:
                 if ((a & 0xF) <= 0xB) _dma[a & 0x7F] = v;
