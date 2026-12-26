@@ -10,11 +10,13 @@ using SnesCore;
 //   - an HDMA channel to BG1HOFS, its table address and line counter (01h) set in vertical blank and HDMAEN written from a
 //     V-IRQ at line 100 (fullsnes "Starting HDMA midframe"): the frame's first channel counts its line counter down first and
 //     then sends the table's entry (scroll 64); a channel added beside one already running begins with a transfer, so it
-//     sends the line count and the first data byte (scroll 1)
+//     sends the line count and the first data byte (scroll 1), while the channel already running (BG1VOFS, in a pause) is
+//     left alone
 //   --roms <dir>: also the games that showed it (skipped when the zips aren't there): Earthworm Jim (USA) walking right, BG1's
 //   scroll never steps back; Aladdin (USA) walking and jumping right in the first street, the foreground's scroll (BG2HOFS,
 //   set by an HDMA channel the game starts from its line-8 IRQ) at line 150 never jumps by 128 pixels or more from one frame
-//   to the next, and is not the table's line count.
+//   to the next, and is not the table's line count; Super Mario World (in Super Mario All-Stars + Super Mario World (USA)),
+//   chosen in the menu, a file started, the intro passed and walking right in Yoshi's Island 2, BG1's scroll never steps back.
 static class SnesScrollTest
 {
     static int _failed, _passed;
@@ -55,6 +57,12 @@ static class SnesScrollTest
         var beside = Boot(Program(hofsLow: 0, hdma: true, vblankHdmaen: 0x02, irqHdmaen: 0x03));
         int added = WhiteColumn(beside, 150);
         Check(added == 255, $"HDMA channel added mid-frame beside a running one: begins with a transfer, the line count 01h as the low byte (scroll 1, column at 255; found at {added})");
+        // the running channel (BG1VOFS, in a 127-line pause) is left alone: below the IRQ line the column's bands are those
+        // of vertical scroll 0
+        int wrong = 0;
+        for (int row = 102; row < 224; row++)
+            if (((beside.FrameBuffer[row * 256 + 2] & 0xFFFFFF) == 0xFFFFFF) != ((row + 1) / 8 % 2 == 0)) wrong++;
+        Check(wrong == 0, $"HDMA channel added mid-frame: the channel already running (BG1VOFS, in its pause) is left alone below the IRQ line ({wrong} of 122 rows not as vertical scroll 0)");
     }
 
     static Snes Boot(byte[] rom)
@@ -78,10 +86,11 @@ static class SnesScrollTest
         return -1;
     }
 
-    /// <summary>A LoROM program: BG1 in mode 0 with tile 1 (all colour 1, white) down map column 0 and nothing else, BG1HOFS
-    /// written <paramref name="hofsLow"/> then 00h. With <paramref name="hdma"/>, channel 0 sends two bytes a line to BG1HOFS
-    /// from the table at $9000 (01h, 40h, 00h, then 00h: one line of scroll 64, then the end), channel 1 one byte to the unused
-    /// $2188 from $9010 (two pauses of 127 lines). Every vertical blank sets HDMAEN to <paramref name="vblankHdmaen"/>, BG1HOFS
+    /// <summary>A LoROM program: BG1 in mode 0 with tile 1 (all colour 1, white) in the even rows of map column 0 and nothing
+    /// else (so the column is lit in bands of 8 lines), BG1HOFS written <paramref name="hofsLow"/> then 00h. With
+    /// <paramref name="hdma"/>, channel 0 sends two bytes a line to BG1HOFS from the table at $9000 (01h, 40h, 00h, then 00h: one
+    /// line of scroll 64, then the end), channel 1 two bytes to BG1VOFS from $9010 (127 lines of scroll 0, then 127 lines of
+    /// 7Fh, then the end: a transfer out of turn would send 7Fh, 20h, a vertical scroll of 127). Every vertical blank sets HDMAEN to <paramref name="vblankHdmaen"/>, BG1HOFS
     /// to 0, channel 0's table address to $9000 and its line counter to 01h; the V-IRQ at line 100 writes
     /// <paramref name="irqHdmaen"/>.</summary>
     static byte[] Program(byte hofsLow, bool hdma, byte vblankHdmaen, byte irqHdmaen)
@@ -102,9 +111,10 @@ static class SnesScrollTest
         E(0xD0, (byte)(loop - (p.Count + 2)));         // BNE loop
         Set(0x2115, 0x81);                             // increment by 32: down the map's column 0
         Stz(0x2116); Set(0x2117, 0x04);                // map at word $0400
-        E(0xA2, 0x20);                                 // LDX #32
+        E(0xA2, 0x10);                                 // LDX #16
         int rows = p.Count;
-        Set(0x2118, 0x01); Stz(0x2119); E(0xCA);       // tile 1; DEX
+        Set(0x2118, 0x01); Stz(0x2119);                // even map rows: tile 1
+        Stz(0x2118); Stz(0x2119); E(0xCA);             // odd map rows: tile 0; DEX
         E(0xD0, (byte)(rows - (p.Count + 2)));         // BNE rows
         Set(0x2107, 0x04); Stz(0x210B); Stz(0x2105);   // BG1 map at $0400, characters at 0, mode 0
         Set(0x210D, hofsLow); Stz(0x210D);             // BG1HOFS low, then high
@@ -113,7 +123,7 @@ static class SnesScrollTest
         if (hdma)
         {
             Set(0x4300, 0x02); Set(0x4301, 0x0D); Stz(0x4302); Set(0x4303, 0x90); Stz(0x4304);
-            Stz(0x4310); Set(0x4311, 0x88); Set(0x4312, 0x10); Set(0x4313, 0x90); Stz(0x4314);
+            Set(0x4310, 0x02); Set(0x4311, 0x0E); Set(0x4312, 0x10); Set(0x4313, 0x90); Stz(0x4314);
             Set(0x420C, (byte)(vblankHdmaen | 1));     // the first frames run channel 0 from its start (it ends with do-transfer set)
             Set(0x4209, 100); Stz(0x420A);
             Set(0x4200, 0x20);                         // V-IRQ
@@ -137,7 +147,7 @@ static class SnesScrollTest
 
         var rom = new byte[0x8000];
         p.CopyTo(rom, 0);
-        byte[] table0 = [0x01, 0x40, 0x00, 0x00], table1 = [0x7F, 0x00, 0x7F, 0x00, 0x00];
+        byte[] table0 = [0x01, 0x40, 0x00, 0x00], table1 = [0x7F, 0x00, 0x00, 0x7F, 0x20, 0x00, 0x00];
         table0.CopyTo(rom, 0x1000);
         table1.CopyTo(rom, 0x1010);
         Encoding.ASCII.GetBytes("SCROLL TEST          ").AsSpan(0, 21).CopyTo(rom.AsSpan(0x7FC0));
@@ -167,6 +177,25 @@ static class SnesScrollTest
     /// <summary>snesrun's --start-until pattern: Start and A in turn, every two seconds.</summary>
     static ushort StartPattern(int f) => (ushort)(f % 120 is >= 100 and < 106 ? 0x0008 : f % 120 is >= 60 and < 66 ? 0x0100 : 0);
 
+    const int SmwWalkFrom = 5400, SmwWalkEnd = 6000;
+    static readonly int[] SmwStarts = [600, 1100, 1250, 1400, 1550, 1700];
+
+    /// <summary>Super Mario All-Stars: Start at the title, Left to Super Mario World, Start through the file screens; A and B
+    /// in turn every 40 frames through the intro and Yoshi's message; Right out of Yoshi's house; Right on the map to Yoshi's
+    /// Island 2, A into it; then Right held.</summary>
+    static ushort SmwInput(int f)
+    {
+        if (f >= SmwWalkFrom) return 0x0080;
+        if (f is >= 950 and < 960) return 0x0040;
+        foreach (int start in SmwStarts)
+            if (f >= start && f < start + 6) return 0x0008;
+        if (f is >= 4350 and < 4700) return 0x0080;     // out of Yoshi's house to the map
+        if (f is >= 4900 and < 4910) return 0x0080;     // on the map: Right, to Yoshi's Island 2
+        if (f is >= 5100 and < 5106) return 0x0100;     // A: into the level
+        if (f is >= 2100 and < 4300 && f % 40 < 6) return f % 80 < 40 ? (ushort)0x0100 : (ushort)0x0001;
+        return 0;
+    }
+
     static void Games(string dir)
     {
         var jim = Game(dir, "Earthworm Jim (USA).zip");
@@ -186,6 +215,24 @@ static class SnesScrollTest
             }
             Check(back == 0 && last - firstSeen >= 64,
                 $"Earthworm Jim walking right: BG1's scroll goes from {firstSeen:X3} to {last:X3} and never steps back ({back} steps back)");
+        }
+        var smw = Game(dir, "Super Mario All-Stars + Super Mario World (USA).zip");
+        if (smw != null)
+        {
+            var hofs = HofsOf(smw);
+            int back = 0, last = -1, firstSeen = -1;
+            for (int f = 1; f <= SmwWalkEnd; f++)
+            {
+                smw.SetButtons(0, SmwInput(f));
+                smw.RunFrame();
+                if (f < SmwWalkFrom + 20) continue;
+                int h = hofs[0] & 0x3FF;
+                if (firstSeen < 0) firstSeen = h;
+                if (last >= 0 && h < last) back++;
+                last = h;
+            }
+            Check(back == 0 && last - firstSeen >= 64,
+                $"Super Mario World walking right: BG1's scroll goes from {firstSeen:X3} to {last:X3} and never steps back ({back} steps back)");
         }
         var aladdin = Game(dir, "Aladdin (USA).zip");
         if (aladdin != null)
