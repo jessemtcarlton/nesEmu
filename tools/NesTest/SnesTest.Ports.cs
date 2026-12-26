@@ -1,7 +1,7 @@
 using System.Reflection;
 using SnesCore;
 
-// snestest --part ports: when the console's CPU sees the SPC700's writes to the communication ports.
+// snestest --part ports: when the console's CPU sees the SPC700's writes to the communication ports, and the SPC700 the CPU's.
 static partial class SnesTest
 {
     /// <summary>The console's side: read port 0 ($2140) for ever (LDA $2140; BRA).</summary>
@@ -70,6 +70,90 @@ static partial class SnesTest
             $"{reads} reads, {inside} inside");
         Check(wrong == 0, "each read sees the last value written by then, never the one an instruction still being made writes",
             wrong == 0 ? "" : $"{wrong} wrong, {early} of them the next value early; first: {first}");
+        failed += RunPortInTiming();
+        return failed;
+    }
+
+    /// <summary>The console's side: count on port 0 for ever, a write every 15 SPC700 cycles or so (INC A; STA $2140; 16 NOP;
+    /// BRA), so that the SPC700's reads fall at every place in its instructions.</summary>
+    static readonly byte[] PortWriteProgram =
+    [
+        0x78, 0x18, 0xFB,       // SEI; CLC; XCE
+        0x1A,                   // count: INC A
+        0x8D, 0x40, 0x21,       // STA $2140
+        0xEA, 0xEA, 0xEA, 0xEA, 0xEA, 0xEA, 0xEA, 0xEA, 0xEA, 0xEA, 0xEA, 0xEA, 0xEA, 0xEA, 0xEA, 0xEA,
+        0x80, 0xEA,             // BRA count
+    ];
+
+    /// <summary>The SPC700's side, at $0200: MOV A,$F4 (3 cycles, the read in the last); BRA (4 cycles).</summary>
+    static readonly byte[] PortPollSpcProgram = [0xE4, 0xF4, 0x2F, 0xFC];
+
+    /// <summary>
+    /// The other way: a write by the console to port 0 is seen by the SPC700 from the moment it is made, also by the instruction
+    /// that crosses that moment. Before the fix the SPC700 was run up to the write first, so that instruction read the old value
+    /// even in its cycles after the write. Dream Basketball - Dunk &amp; Hoop checks for the next upload index twice, about 20
+    /// cycles after acknowledging the last byte of a page, and took the late index as the end of the block. A read by an
+    /// instruction the SPC700 began before the console had reached the write (it is caught up an instruction at a time, so one
+    /// may run on past a catch-up) cannot see it and is counted apart.
+    /// </summary>
+    static int RunPortInTiming()
+    {
+        int failed = 0;
+        void Check(bool ok, string what, string detail)
+        {
+            Console.WriteLine($"  {(ok ? "PASS" : "FAIL")} {what}{(detail.Length > 0 ? " (" + detail + ")" : "")}");
+            if (!ok) failed++;
+        }
+        var s = new Snes();
+        s.Apu.DiscardOutput = true;
+        s.Load(TimingRom(PortWriteProgram));
+        PortPollSpcProgram.CopyTo(s.Apu.Ram, 0x0200);
+        s.Apu.Smp.PC = 0x0200;
+        var clock = typeof(Snes).GetField("_clock", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        // the console's writes (logged as each is made, before the sound module is run up to it): the moment of each in SPC700
+        // cycles (NTSC) and the value
+        var writeAt = new List<long>();
+        var written = new List<byte>();
+        s.ApuPortLog = (reg, v, write) =>
+        {
+            if (!write || reg != 0x40) return;
+            writeAt.Add((long)clock.GetValue(s)! * 5632 / 118125);
+            written.Add(v);
+        };
+        // the SPC700's reads: MOV A,$F4 starts at $0200 and reads in its third cycle; A holds the value when BRA starts. Each
+        // with the number of console writes made when the SPC700 began the instruction (the sound module is also caught up at
+        // the end of each line, which can fall in the same cycle as a write but before it).
+        var readAt = new List<long>();
+        var begunAt = new List<int>();
+        var read = new List<byte>();
+        long pendingAt = -1;
+        int pendingBegun = 0;
+        s.Apu.Smp.StepHook = () =>
+        {
+            if (s.Apu.Smp.PC == 0x0200) { pendingAt = s.Apu.Cycles + 3; pendingBegun = writeAt.Count; }
+            else if (s.Apu.Smp.PC == 0x0202 && pendingAt >= 0) { readAt.Add(pendingAt); begunAt.Add(pendingBegun); read.Add(s.Apu.Smp.A); }
+        };
+        for (int f = 0; f < 4; f++) s.RunFrame();
+        s.Apu.Smp.StepHook = null;
+        s.ApuPortLog = null;
+        int reads = 0, inside = 0, unchecked_ = 0, wrong = 0, k = -1;
+        string first = "";
+        for (int r = 0; r < readAt.Count; r++)
+        {
+            long at = readAt[r];
+            while (k + 1 < writeAt.Count && writeAt[k + 1] <= at) k++;
+            if (k < 0) continue; // before the first write
+            if (begunAt[r] <= k) { unchecked_++; continue; } // begun before the console made the write
+            reads++;
+            if (at - writeAt[k] < 3) inside++; // the write fell inside the reading instruction
+            if (read[r] == written[k]) continue;
+            wrong++;
+            if (first.Length == 0) first = $"read at cycle {at} saw {read[r]:X2}, the write of {written[k]:X2} was at {writeAt[k]}";
+        }
+        Check(reads > 1000 && inside > 100, "the SPC700's reads of port 0 fall inside the instruction crossing a console write",
+            $"{reads} reads, {inside} within the reading instruction, {unchecked_} not checked");
+        Check(wrong == 0, "each SPC700 read sees the console's last write by then, also inside the instruction that crosses it",
+            wrong == 0 ? "" : $"{wrong} wrong; first: {first}");
         return failed;
     }
 }

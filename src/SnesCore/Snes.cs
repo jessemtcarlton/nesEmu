@@ -215,10 +215,13 @@ public sealed partial class Snes : ICpuBus
     /// <summary>Runs the sound module up to the CPU's time; returns that time in SPC700 cycles.</summary>
     long CatchUpApu()
     {
-        long target = Pal ? _clock * 102400 / 2128137 : _clock * 5632 / 118125;
+        long target = ApuTime();
         Apu.RunTo(target);
         return target;
     }
+
+    /// <summary>The CPU's time in SPC700 cycles.</summary>
+    long ApuTime() => Pal ? _clock * 102400 / 2128137 : _clock * 5632 / 118125;
 
     void Tick(int n)
     {
@@ -501,9 +504,8 @@ public sealed partial class Snes : ICpuBus
         if (reg < 0x34) Ppu.Write(reg, v);
         else if (reg is >= 0x40 and < 0x80)
         {
-            CatchUpApu();
             ApuPortLog?.Invoke(reg, v, true);
-            Apu.PortIn[reg & 3] = v;
+            Apu.WritePortIn(reg & 3, v, ApuTime());
         }
         else switch (reg)
         {

@@ -33,8 +33,12 @@ public sealed class SnesApu : ISpcBus
     public readonly byte[] Ram = new byte[0x10000];
     public readonly Spc700 Smp;
     public readonly SnesDsp Dsp;
-    /// <summary>Ports written by the main CPU ($2140-$2143), read by the SPC700 at $F4-$F7.</summary>
+    /// <summary>Ports written by the main CPU ($2140-$2143, through <see cref="WritePortIn"/>), read by the SPC700 at $F4-$F7.</summary>
     public readonly byte[] PortIn = new byte[4];
+    /// <summary>Each port's value before the main CPU's last write to it, and the SPC700 cycle of that write: the instruction
+    /// that crosses the moment of the write runs after it is recorded, and reads the new value only from that cycle on.</summary>
+    readonly byte[] _portInBefore = new byte[4];
+    readonly long[] _portInAt = new long[4];
     /// <summary>Ports written by the SPC700, read by the main CPU (through <see cref="ReadPortOut"/>).</summary>
     public readonly byte[] PortOut = new byte[4];
     /// <summary>Each port's value before the SPC700's last write to it, and the SPC700 cycle of that write. The console catches
@@ -82,6 +86,7 @@ public sealed class SnesApu : ISpcBus
     {
         _control = 0xB0; _dspAddr = 0;
         Array.Clear(PortIn); Array.Clear(PortOut); Array.Clear(_portOutBefore); Array.Clear(_portOutAt);
+        Array.Clear(_portInBefore); Array.Clear(_portInAt);
         Array.Clear(_timerTarget); Array.Clear(_timerStage); Array.Clear(_timerOut);
         _dspDiv = 0;
         Cycles = 0;
@@ -97,6 +102,21 @@ public sealed class SnesApu : ISpcBus
     /// acknowledging, before the console overwrites them; seeing the acknowledgement early let the console's writes win the
     /// race and the sound program ran off into its data (docs/cleanroom/SNESCORE.md "Timing constants").</summary>
     public byte ReadPortOut(int p, long at) => _portOutAt[p] > at ? _portOutBefore[p] : PortOut[p];
+
+    /// <summary>The main CPU writes port <paramref name="p"/> at SPC700 cycle <paramref name="at"/>; runs the SPC700 up to it.
+    /// Run first and written after, the instruction crossing that moment read the old value even in its cycles after the
+    /// write: Dream Basketball - Dunk &amp; Hoop uploads with a copy of the boot ROM's loop that checks for the next index
+    /// twice, about 20 cycles after acknowledging the last byte of a page, and took a write that came in time as the end of
+    /// the block (docs/cleanroom/SNESCORE.md "Timing constants").</summary>
+    public void WritePortIn(int p, byte v, long at)
+    {
+        _portInBefore[p] = PortIn[p];
+        _portInAt[p] = at;
+        PortIn[p] = v;
+        RunTo(at);
+    }
+
+    byte ReadPortIn(int p) => Cycles < _portInAt[p] ? _portInBefore[p] : PortIn[p];
 
     /// <summary>Runs the SPC700 until <see cref="Cycles"/> reaches <paramref name="target"/>.</summary>
     public void RunTo(long target)
@@ -136,6 +156,13 @@ public sealed class SnesApu : ISpcBus
 
     public void Idle() => Tick();
 
+    /// <summary>A clear by the SPC700 (control bits 4 and 5) before a CPU write that is still to come leaves that write.</summary>
+    void ClearPortIn(int p)
+    {
+        if (Cycles < _portInAt[p]) _portInBefore[p] = 0;
+        else PortIn[p] = 0;
+    }
+
     public byte Read(ushort a)
     {
         Tick();
@@ -145,7 +172,7 @@ public sealed class SnesApu : ISpcBus
             {
                 case 0xF2: return _dspAddr;
                 case 0xF3: return Dsp.Read(_dspAddr);
-                case >= 0xF4 and <= 0xF7: return PortIn[a - 0xF4];
+                case >= 0xF4 and <= 0xF7: return ReadPortIn(a - 0xF4);
                 case 0xF8: case 0xF9: return Ram[a];
                 case >= 0xFD:
                 {
@@ -171,8 +198,8 @@ public sealed class SnesApu : ISpcBus
                 case 0xF1:
                     for (int t = 0; t < 3; t++)
                         if ((v >> t & 1) != 0 && (_control >> t & 1) == 0) { _timerStage[t] = 0; _timerOut[t] = 0; }
-                    if ((v & 0x10) != 0) { PortIn[0] = 0; PortIn[1] = 0; }
-                    if ((v & 0x20) != 0) { PortIn[2] = 0; PortIn[3] = 0; }
+                    if ((v & 0x10) != 0) { ClearPortIn(0); ClearPortIn(1); }
+                    if ((v & 0x20) != 0) { ClearPortIn(2); ClearPortIn(3); }
                     _control = v;
                     break;
                 case 0xF2: _dspAddr = v; break;

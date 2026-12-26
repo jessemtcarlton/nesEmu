@@ -81,6 +81,14 @@ hardware's constants (facts, not code); fullsnes is credited as the source.
   every frame (no grid) the game still hangs here, and the decompression now ends only 12 lines before the vblank (other
   timing in the core could still move it; unverified on hardware). Checked by `snestest --part joypad` (the read's edges,
   latched with $2137) and `snestest --roms <Super NES folder>` (Aero the Acro-Bat 1 and 2 go on past frame 1500).
+- An NMI raised by enabling it ($4200 bit 7) while the vblank flag is set is taken after the instruction that follows the
+  write: fullsnes ("4210h - RDNMI") says the CPU's internal NMI flag "gets set when [4200h].7 AND [4210h].7 changes from
+  0-to-1, and gets cleared when the NMI gets executed (which should happen around after the next opcode)". **What was
+  wrong:** the core took it straight after the write. Mega Man Soccer (USA) enables the NMI with STA $4200 and saves the
+  value to its copy at $34 with the next instruction; its NMI handler writes $4200 from $34, so an NMI between the two
+  switched the NMI off and the game waited for it for good. The game met that case only once the port timing below moved
+  its code (found in the baseline pictures: one picture from frame 1920; `snesrun --trace` showed the last $4200 write,
+  $01, from the handler). Checked by `snestest --part nmi`.
 - PAL master clock 21.28137 MHz; 312 lines of 1364 clocks = 425568 clocks: **50.0070 Hz**.
 - The sound module runs from its own 24.576 MHz crystal: the SPC700 at 1.024 MHz, one DSP sample per 32 SPC700 clocks
   (32000 Hz). The ratio to the master clock is 5632 / 118125 (NTSC) and 102400 / 2128137 (PAL).
