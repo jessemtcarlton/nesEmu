@@ -100,7 +100,9 @@ game program, like reading a cartridge's own code) and are this project's conclu
   - movement: the lines whose presses move a figure that stays moved. SM510: S1 K1 / K2 (Lifeboat, Squish, Tropical Fish),
     S1 K4 / K2 (Turtle Bridge: K1, K2 and K3 all walk the hero right and K4 walks him left, found while making its map,
     GWARTWORK.md), S1 K1 / K4 (Oil Panic), S1 K3 / K4 (Rain Shower), S2 (Donkey Kong, Green House; Donkey Kong's S1 K4
-    also changes the picture and is taken as its jump). SM-5A: R3 K1 / K4 (Mickey Mouse ~ Egg, whose four positions answer
+    also changes the picture and is taken as its jump; Donkey Kong reads S2 together with S4 and S8, and its Mario walks only
+    after a jump, on S2 K1 alone: open, GWARTWORK.md). Lifeboat's S1 K1 / K2 move a boat on each of its two screens together
+    (its map, GWARTWORK.md). SM-5A: R3 K1 / K4 (Mickey Mouse ~ Egg, whose four positions answer
     K1-K4), R3 K3 / K4 (Chef), beta and R3 K4 (Octopus), beta and alpha (Parachute: R3 K4 lights its alarm figures, and alpha
     moves the boat back the other way, found while making its map, GWARTWORK.md). Which of a pair is left and which is right is a guess;
   - Action: Donkey Kong's S1 K4 (a press makes the figure rise and come back: its jump); Green House's BA (a BA press

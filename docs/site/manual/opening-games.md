@@ -83,13 +83,14 @@ real unit instead (the case, the printed scenery and the LCD figures) when it fi
 pictures of the unit made by another Game & Watch simulator project. BeamRacer does not come with any pictures: it reads
 them from your file each time the game starts and keeps them in memory only.
 
-Three games have a map so far; each needs the `.mgw` file named here (the other Game & Watch games show the grid):
+Four games have a map so far; each needs the `.mgw` file named here (the other Game & Watch games show the grid):
 
 | Game (program dump) | `.mgw` file |
 |---|---|
 | Mickey Mouse ~ Egg | `Mickey Mouse (Nintendo, Wide Screen).mgw` |
 | Parachute | `Parachute (Nintendo, Wide Screen).mgw` |
 | Turtle Bridge | `Turtle Bridge (Nintendo, Wide Screen).mgw` |
+| Lifeboat | `Lifeboat (Nintendo, Multi Screen).mgw` (both screens side by side) |
 
 Where each figure sits on the unit's picture was judged by eye against the printed scenery, not measured on a real unit
 (unverified), so a figure can sit a few pixels off its place.

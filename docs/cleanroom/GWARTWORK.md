@@ -38,7 +38,10 @@ background and 200 items of a 256 x 240 picture) once kept about 400 MB: `Resamp
 allocates each, and a map whose layers would pass 8 Mpx (`GwArtwork.MaxLayerPixels`) is refused. A scratch map placing every one
 of the Mickey Mouse (Wide Screen) package's 90 element and button pictures mid-background keeps 0.87 Mpx (measured with
 `gwarttest --map`; the line reports each map's layer pixels), so real maps sit well under the cap. A console picture 256 pixels
-wide or narrower (`GwArtwork.NarrowArtwork`) is shown as it is, so no HD layers are made for it.
+wide or narrower (`GwArtwork.NarrowArtwork`, a Multi Screen unit's tall background: 194 x 240) gets an HD picture at 3 times
+its own size (582 x 720), which the hosts place where the front's columns are in their 768 x 720 HD buffer
+(`FrontFrame.PlaceNarrowHd`), so it is drawn sharp at its own aspect; a wider one gets a 768-wide HD picture over the squeezed
+front.
 
 ## The .rle picture
 
@@ -84,7 +87,9 @@ all ten glyphs; the map names the seven segments a-g, and the compositor draws t
 ## The maps
 
 A map (`src/NesCore/Resources/GwArt/*.gwart`, format in `GwArtMap.cs`) names the ROM CRC32s it is for, the .mgw file, the
-background, and per element its picture, its position and the core's segment numbers that light it.
+background, and per element its picture, its position and the core's segment numbers that light it. A `none` line names
+outputs that have no picture: lit only by the lamp test after ACL, or lit all the time, with no role shown. They count as
+mapped (for `gwarttest`'s checks) and draw nothing, so no picture is drawn where the unit may show nothing.
 
 The segment numbers were found with `NesTest gwarttest --segments <rom> --hold <button>@<from>-<to>... [--line <hex>@<from>-<to>]
 [--levels]`, which runs the game's program on BeamRacer's core and prints which segment outputs turn on and off frame by frame
@@ -110,7 +115,8 @@ user's files, `gwarttest` checks each map against the core's segment table for i
 |---|---|---|---|
 | Mickey Mouse ~ Egg (World), SM-5A | Mickey Mouse (Nintendo, Wide Screen) | all 72 mapped | Output 31 is lit only by the lamp test (taken as Minnie's second arm, unverified). The core never scores a catch: with Mickey at any of his four places, every egg reaching a ramp's end breaks, so which ramp of a side a key reaches is not shown; Up and Right are drawn at the upper ramps (a guess). The package's second bell picture has no output. |
 | Parachute (World), SM-5A | Parachute (Nintendo, Wide Screen) | all 72 mapped | The rotor runs through three outputs, two lit at a time, for the package's two rotor pictures (drawn: 7 one, 35 or 71 the other; unverified); the MISS label is drawn with the first miss mark (no output lights only after a miss). The boat moves left on beta and right on alpha (the Right button was R3 / K4, which lights the alarm figures and output 57; Right is now alpha, and the boat walks to both ends and back); lane x1 and the palm swing were seen only in the clock's demo. |
-| Turtle Bridge (World), SM510 | Turtle Bridge (Nintendo, Wide Screen) | 129 of 132 mapped (24, 57, 58 never lit) | The Left button was S1 K1, which walks the hero right like K2 and K3; S1 K4 walks him left (Left is now S1 K4, checked by `gwtest --roms`'s walk). Each of the hero's six places has two poses, each with its own bag output; the hero alone (on the walks back) shows which output of a pair is the hero, except miss 5's pair. Outputs 1, 34, 36, 41 and 55 light only in the lamp test and are drawn as the package's fifth alarm picture, which nothing else lights (a guess). The right-hand tourist (two bs outputs, H1 and H4) blinks every 4 seconds in play and in the clock; MISS lights with the first fall and in the clock. Turtle 3's dive and fish were seen only in the clock's demo; the alarm's second wing only while the S3 K4 line (no button) is held. The score counted 0 to 6 in scripted play (single digits only); three falls end the game. |
+| Turtle Bridge (World), SM510 | Turtle Bridge (Nintendo, Wide Screen) | 129 of 132 mapped (24, 57, 58 never lit) | The Left button was S1 K1, which walks the hero right like K2 and K3; S1 K4 walks him left (Left is now S1 K4, checked by `gwtest --roms`'s walk). Each of the hero's six places has two poses, each with its own bag output; the hero alone (on the walks back) shows which output of a pair is the hero, except miss 5's pair. Outputs 1, 34, 36, 41 and 55 light only in the lamp test: a `none` line (they were drawn as the package's fifth alarm picture, a guess, before `none` existed). The right-hand tourist (two bs outputs, H1 and H4) blinks every 4 seconds in play and in the clock; MISS lights with the first fall and in the clock. Turtle 3's dive and fish were seen only in the clock's demo; the alarm's second wing only while the S3 K4 line (no button) is held. The score counted 0 to 6 in scripted play (single digits only); three falls end the game. |
+| Lifeboat (World), SM510 | Lifeboat (Nintendo, Multi Screen), the open picture (both screens side by side, 974 x 532) | 128 of 132 mapped (32, 65, 98, 131, the bs outputs, never lit); 16 of them `none` | Each screen has its own boat, moved together: places 1-3 on the left screen (1 at the island), 4-6 on the right (6 at the cliff), a press moving both (1 with 4, 2 with 5, 3 with 6; `gwtest --roms` walks both right and back). This is what earlier looked like "one boat in two places": the falls of columns 2 and 3 land at left places 2 and 3, those of 4 and 5 at right places 4 and 5 (a boat at the place catches the passenger, counted when set down at the island or the cliff), and the clock's demo moves each screen's boat on its own. A passenger the boat misses lands in the water at his column's place and drifts on (sinking 2 to 6) to the shark, whose fin circles four places, comes in (75) and takes him (97, the whole shark: which shark picture is which step is judged from their shapes). Which of a place's four rider outputs is which of its four rider pictures is not shown (a caught passenger stepping off at the cliff lights 80 then 96). The score counted 0 to 3 in scripted play; three misses (30, 14, 29) end the game. 81 and 99 (always lit) and 14 lamp-test-only outputs are `none` lines. |
 
 Positions are judged by eye against the background's printed scenery (an egg on its printed ramp, a figure's feet on the
 grass, the boat on the water), by laying the decoded pictures over the background in the scratch folder; they are this
@@ -138,30 +144,30 @@ and forcing one RAM bit or one skip at a time; no other emulator or simulator wa
 So the cause is in an SM-5A instruction or addressing rule that the published tables do not give (the SM-5A sheet has no
 instruction table); the Mickey map's Up / Right at the upper ramps stays a guess until it is found.
 
-## Not mapped yet
+## Not mapped yet: Donkey Kong
 
-Donkey Kong and Lifeboat (SM510, Multi Screen: backgrounds of 606 x 748 and 974 x 532, taller than the 240-line wide
-picture) have packages in the user's folder but no map yet. Two things stop them:
+Donkey Kong (SM510, Multi Screen: a 606 x 748 open picture, both screens one above the other; its console picture is 194 x
+240 and now has an HD picture of its own, 582 x 720) has a package in the user's folder but no map: on the core, Mario does
+not walk in play, so his places cannot be worked out by playing, nor the scoring checked.
 
-- Outputs that light only in the lamp test after ACL. Every lamp-lit output must be mapped for `gwarttest --mgw` to pass,
-  and Lifeboat has 14 of them (0, 1, 12, 41, 42, 57, 58, 64, 67, 78, 79, 100, 108, 123) besides two lit all the time in play
-  and in the clock (81, 99) and one in the alarm's ringing (127), with no picture left for any of them. Turtle Bridge's five
-  are drawn on its one spare picture (a guess); for Lifeboat that would mean drawing pictures where nothing is shown.
-- Donkey Kong's background is taller than wide: at 240 lines its console picture is 194 pixels wide, 256 or narrower, so
-  no HD picture is made (`GwArtwork.NarrowArtwork`) and its two LCDs would be about 90 pixels wide each.
+What the black-box runs showed (`gwarttest --segments`, and a scratch probe outside the repository logging the program's key
+reads and its RAM with and without a key; no other emulator or simulator was read):
 
-What Lifeboat's black-box runs showed so far (the clock's demo and scripted play, `gwarttest --segments`; unverified):
-the digits of column n (n = 3, 4, 5: hours, minute tens, minute units) are a = H1 bn, b = H2 bn, c = H4 bn, d = H3 an,
-e = H4 an, f = H1 an, g = H2 an; the hours' leading 1 is 50, AM 17, PM 16, the colon 34; Game A 82, Game B 31. The boat's
-six places, left to right as the demo walks it: 71, 72, 89, 92, 77, 95; the four passengers at each place, in the order
-they board: 86 104 85 83, 121 105 88 87, 106 122 73 107, 76 124 109 125, 126 110 93 94, 128 112 80 96; the four falls,
-columns 2-5: 22 6 55 39, 23 7 56 40, 26 10 59 43, 11 27 44 60; the man in the water drifting, places 2-6: 90 74 25 9 15;
-the shark, six steps: 66 24 8 91 75 97; ashore, left 84 116 49 and right 113 129 48; the two smokes, five steps each:
-120 38 54 5 21 and 111 45 61 13 28; the two pairs taking turns on the left and right (114 / 130, 115 / 33); the miss
-marks 30, 14, 29; the alarm 62, 47, 63 (set), with 46 and 127 taking turns with 47 and 63 while it rings. In play (not in
-the demo) Right and Left (S1 K2, S1 K1) step the boat through three states only, each lighting two places at once (71 and
-92, 72 and 77, 89 and 95); whether the unit does this or the core is wrong is not known. Chef, Green House, Octopus, Oil Panic,
-Rain Shower, Squish and Tropical Fish have no package there.
+- The clock (from its minute digit counting 0-9 and the tens turning at 12:10): the minute units are column 3, the tens
+  column 4, the hour column 5, each a = H1 an, b = H2 an, c = H3 an, d = H4 bn, e = H3 bn, f = H1 bn, g = H2 bn; the hours'
+  leading 1 is 38 and 71 (column 6's b and c).
+- In play the program reads the keys at two places only: KTA at 1:6:35 with W = 8Ah (S2, S4 and S8 active at once) and at
+  1:9:18 with W = 51h (S1, S5 and S7). So the lines 04-07h, 0C-0Fh and 1C-1Fh give the same reading, as do 03h, 13h and 1Bh
+  (the jump); the S1, S3, S5-S7 K1-K3 lines, BA held (the picture goes blank) and beta do nothing visible in play.
+- A cross line held, tapped every 9 frames, or held late in a game is read (K = its bit at the W = 8Ah read), is latched once
+  into RAM word 5Ch and cleared again, and Mario does not move. After a jump (the S1 K4 line: output 106 goes out and 7 lights)
+  one cross line (04h, the table's Left) does move him, 7 to 88 to 87 to 5, the path the clock's demo walks him; the other
+  three do nothing.
+
+Whether that is the unit's rule (Mario walking only from a jump) or a core fault (an SM510 instruction, the divider tests TF1
+/ TF4 the key routine runs after a read, or the W register's direction, none of which the 1990 data book's tables settle) is
+not known; Donkey Kong stays on the segment grid until it is. Chef, Green House, Octopus, Oil Panic, Rain Shower, Squish and
+Tropical Fish have no package there.
 
 ## Earlier: why no map shipped at first
 
