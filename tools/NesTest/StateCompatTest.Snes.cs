@@ -166,6 +166,7 @@ static partial class StateCompatTest
                 var c = Start();
                 var whole = Start();
                 whole.LoadState(st);
+                c.Cpu.NmiAfterNext = true; // to be set back to its power-on value by the load
                 err = SnesError(() => c.LoadState(renamed));
                 Check("Super NES: a state with a field this build does not have loads, and the field it lacks is at power on",
                     err == null && !c.Cpu.NmiAfterNext && c.Cpu.PC == whole.Cpu.PC && c.Apu.Ram.AsSpan().SequenceEqual(whole.Apu.Ram),
