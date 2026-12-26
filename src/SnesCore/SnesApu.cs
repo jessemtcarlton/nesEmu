@@ -33,12 +33,19 @@ public sealed class SnesApu : ISpcBus
     public readonly byte[] Ram = new byte[0x10000];
     public readonly Spc700 Smp;
     public readonly SnesDsp Dsp;
-    /// <summary>Ports written by the main CPU ($2140-$2143, through <see cref="WritePortIn"/>), read by the SPC700 at $F4-$F7.</summary>
+    /// <summary>Ports written by the main CPU ($2140-$2143, through <see cref="WritePortIn"/>), read by the SPC700 at $F4-$F7:
+    /// the values the SPC700 sees by its current cycle; later writes wait in the queue below.</summary>
     public readonly byte[] PortIn = new byte[4];
-    /// <summary>Each port's value before the main CPU's last write to it, and the SPC700 cycle of that write: the instruction
-    /// that crosses the moment of the write runs after it is recorded, and reads the new value only from that cycle on.</summary>
-    readonly byte[] _portInBefore = new byte[4];
-    readonly long[] _portInAt = new long[4];
+    /// <summary>The main CPU's port writes the SPC700 has not reached yet, oldest first: the SPC700 cycle of each, the port and
+    /// the value. The SPC700 runs a little behind the CPU (<see cref="RunBefore"/>), so a write is known before the SPC700
+    /// reaches its cycle, and a read sees it from that cycle on.</summary>
+    readonly long[] _portInAt = new long[PortQueue];
+    readonly byte[] _portInPort = new byte[PortQueue];
+    readonly byte[] _portInValue = new byte[PortQueue];
+    int _portInCount;
+    const int PortQueue = 16;
+    /// <summary>The most cycles an SPC700 instruction takes (DIV YA,X).</summary>
+    const int LongestInstruction = 12;
     /// <summary>Ports written by the SPC700, read by the main CPU (through <see cref="ReadPortOut"/>).</summary>
     public readonly byte[] PortOut = new byte[4];
     /// <summary>Each port's value before the SPC700's last write to it, and the SPC700 cycle of that write. The console catches
@@ -86,7 +93,7 @@ public sealed class SnesApu : ISpcBus
     {
         _control = 0xB0; _dspAddr = 0;
         Array.Clear(PortIn); Array.Clear(PortOut); Array.Clear(_portOutBefore); Array.Clear(_portOutAt);
-        Array.Clear(_portInBefore); Array.Clear(_portInAt);
+        Array.Clear(_portInAt); Array.Clear(_portInPort); Array.Clear(_portInValue); _portInCount = 0;
         Array.Clear(_timerTarget); Array.Clear(_timerStage); Array.Clear(_timerOut);
         _dspDiv = 0;
         Cycles = 0;
@@ -103,20 +110,53 @@ public sealed class SnesApu : ISpcBus
     /// race and the sound program ran off into its data (docs/cleanroom/SNESCORE.md "Timing constants").</summary>
     public byte ReadPortOut(int p, long at) => _portOutAt[p] > at ? _portOutBefore[p] : PortOut[p];
 
-    /// <summary>The main CPU writes port <paramref name="p"/> at SPC700 cycle <paramref name="at"/>; runs the SPC700 up to it.
-    /// Run first and written after, the instruction crossing that moment read the old value even in its cycles after the
-    /// write: Dream Basketball - Dunk &amp; Hoop uploads with a copy of the boot ROM's loop that checks for the next index
-    /// twice, about 20 cycles after acknowledging the last byte of a page, and took a write that came in time as the end of
-    /// the block (docs/cleanroom/SNESCORE.md "Timing constants").</summary>
+    /// <summary>The main CPU writes port <paramref name="p"/> at SPC700 cycle <paramref name="at"/>: queued, and seen by the
+    /// SPC700 from that cycle on, also by the instruction that crosses it. Run up to the write first and written after, that
+    /// instruction read the old value even in its cycles after the write: Dream Basketball - Dunk &amp; Hoop uploads with a
+    /// copy of the boot ROM's loop that checks for the next index twice, about 20 cycles after acknowledging the last byte of
+    /// a page, and took a write that came in time as the end of the block (docs/cleanroom/SNESCORE.md "Timing constants").</summary>
     public void WritePortIn(int p, byte v, long at)
     {
-        _portInBefore[p] = PortIn[p];
-        _portInAt[p] = at;
-        PortIn[p] = v;
-        RunTo(at);
+        if (_portInCount == PortQueue) ApplyPortIn(1); // not reached in practice: the SPC700 is at most an instruction behind
+        _portInAt[_portInCount] = at;
+        _portInPort[_portInCount] = (byte)p;
+        _portInValue[_portInCount] = v;
+        _portInCount++;
+        RunBefore(at);
     }
 
-    byte ReadPortIn(int p) => Cycles < _portInAt[p] ? _portInBefore[p] : PortIn[p];
+    /// <summary>SPC700 cycle N spans the time from N-1 to N, and a write at a moment in cycle N (the moment rounded down) comes
+    /// after a read in that cycle: the writes queued for cycles before the current one are seen.</summary>
+    byte ReadPortIn(int p)
+    {
+        int n = 0;
+        while (n < _portInCount && _portInAt[n] < Cycles) n++;
+        if (n > 0) ApplyPortIn(n);
+        return PortIn[p];
+    }
+
+    /// <summary>Makes the first <paramref name="n"/> queued writes visible and drops them from the queue.</summary>
+    void ApplyPortIn(int n)
+    {
+        for (int i = 0; i < n; i++) PortIn[_portInPort[i]] = _portInValue[i];
+        for (int i = n; i < _portInCount; i++)
+        {
+            _portInAt[i - n] = _portInAt[i];
+            _portInPort[i - n] = _portInPort[i];
+            _portInValue[i - n] = _portInValue[i];
+        }
+        _portInCount -= n;
+    }
+
+    /// <summary>Runs the SPC700 while a whole instruction surely ends by <paramref name="target"/>. Used where the console
+    /// only needs the sound module to keep up (a port write, the end of a line or frame): an instruction run past the console's
+    /// time would read the ports before the console's next write is known. Lost Vikings 2 acknowledges a request through port
+    /// 0 and checks it for 00; the end-of-line catch-up ran that check past the console's write of 00, and both sides waited
+    /// for good.</summary>
+    public void RunBefore(long target)
+    {
+        while (Cycles + LongestInstruction <= target) Smp.Step();
+    }
 
     /// <summary>Runs the SPC700 until <see cref="Cycles"/> reaches <paramref name="target"/>.</summary>
     public void RunTo(long target)
@@ -159,8 +199,8 @@ public sealed class SnesApu : ISpcBus
     /// <summary>A clear by the SPC700 (control bits 4 and 5) before a CPU write that is still to come leaves that write.</summary>
     void ClearPortIn(int p)
     {
-        if (Cycles < _portInAt[p]) _portInBefore[p] = 0;
-        else PortIn[p] = 0;
+        ReadPortIn(p); // the writes made before this cycle are cleared; later ones stay queued
+        PortIn[p] = 0;
     }
 
     public byte Read(ushort a)

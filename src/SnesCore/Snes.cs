@@ -182,7 +182,7 @@ public sealed partial class Snes : ICpuBus
             if (_sa1 != null) RunSa1();
             if (_holdArmed) RunExtraTime(); // overclock (Snes.Enhance.cs)
         }
-        CatchUpApu();
+        Apu.RunBefore(ApuTime());
     }
 
     /// <summary>Diagnostics: called before every CPU instruction when set.</summary>
@@ -321,7 +321,7 @@ public sealed partial class Snes : ICpuBus
         _lineLength = 1364;
         if (!Pal && !Ppu.Interlace && Field && _v == 240) _lineLength = 1360;
         if (Pal && Ppu.Interlace && Field && _v == 311) _lineLength = 1368;
-        CatchUpApu();
+        Apu.RunBefore(ApuTime()); // not past the CPU's time: the SPC700 must not read a port before the CPU's next write
     }
 
     void ComposeFrame()

@@ -141,12 +141,14 @@ static partial class SnesTest
         // race sends the sound program into its data, and the console then waits for it for good. The baseline's input script
         // (SnesAddOnTest.Script) plays both into it with the port writes seen early. Dream Basketball - Dunk & Hoop uploads
         // with a loop that must see the console's next index within about 20 SPC700 cycles (SnesTest.Ports.cs, the other way),
-        // and Mega Man Soccer loses its NMI if one enabled during the vblank is taken straight away (SnesTest.Nmi.cs); the
-        // script brings both to the place, where each waited for good.
+        // and Mega Man Soccer loses its NMI if one enabled during the vblank is taken straight away (SnesTest.Nmi.cs). The Lost
+        // Vikings 1 and 2 hold port 0 at 00 for about ten SPC700 cycles and need it seen in that window (a write in the cycle of a
+        // read comes after it; no read run ahead of the CPU). The script brings each to the place where it waited for good.
         foreach (string name in new[]
         {
             "Parlor! Mini 6 - Pachinko Jikki Simulation Game (Japan).zip", "Sankyo Fever! Fever! (Japan).zip",
             "Dream Basketball - Dunk & Hoop (Japan).zip", "Mega Man Soccer (USA).zip",
+            "Lost Vikings, The (USA).zip", "Lost Vikings 2 (USA).zip",
         })
         {
             string path = Path.Combine(dir, name);

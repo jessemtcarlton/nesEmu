@@ -93,8 +93,8 @@ static partial class SnesTest
     /// that crosses that moment. Before the fix the SPC700 was run up to the write first, so that instruction read the old value
     /// even in its cycles after the write. Dream Basketball - Dunk &amp; Hoop checks for the next upload index twice, about 20
     /// cycles after acknowledging the last byte of a page, and took the late index as the end of the block. A read by an
-    /// instruction the SPC700 began before the console had reached the write (it is caught up an instruction at a time, so one
-    /// may run on past a catch-up) cannot see it and is counted apart.
+    /// instruction the SPC700 began before the console had reached the write cannot see it; the catch-ups at the end of each
+    /// line and frame stop short of the CPU's time so that none does (Lost Vikings 2 hung on one).
     /// </summary>
     static int RunPortInTiming()
     {
@@ -141,7 +141,7 @@ static partial class SnesTest
         for (int r = 0; r < readAt.Count; r++)
         {
             long at = readAt[r];
-            while (k + 1 < writeAt.Count && writeAt[k + 1] <= at) k++;
+            while (k + 1 < writeAt.Count && writeAt[k + 1] < at) k++; // a write in the read's cycle comes after it (SnesApu.ReadPortIn)
             if (k < 0) continue; // before the first write
             if (begunAt[r] <= k) { unchecked_++; continue; } // begun before the console made the write
             reads++;
@@ -154,6 +154,8 @@ static partial class SnesTest
             $"{reads} reads, {inside} within the reading instruction, {unchecked_} not checked");
         Check(wrong == 0, "each SPC700 read sees the console's last write by then, also inside the instruction that crosses it",
             wrong == 0 ? "" : $"{wrong} wrong; first: {first}");
+        Check(unchecked_ == 0, "no SPC700 read is run ahead of a console write (the end-of-line catch-up stops short of the CPU's time)",
+            unchecked_ == 0 ? "" : $"{unchecked_} reads run before the write they fall after was known");
         return failed;
     }
 }
