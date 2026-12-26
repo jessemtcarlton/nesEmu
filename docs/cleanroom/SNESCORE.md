@@ -106,17 +106,26 @@ hardware's constants (facts, not code); fullsnes is credited as the source.
   writing $F4; a read inside the writing instruction must see the old value) and `snestest --roms` (both games still run
   after frame 2200).
 - The other way, a console write to $2140-$2143 is seen by the SPC700 from the SPC700 cycle it falls in, also by the
-  instruction crossing it (`SnesApu.WritePortIn` records the value from before and the cycle, then runs the SPC700 up to
-  it). **What was wrong:** the SPC700 was run up to the write first and the port written after, so that instruction read
+  instruction crossing it (`SnesApu.WritePortIn` queues the write with its cycle; `ReadPortIn` makes the queued writes of
+  earlier cycles visible). **What was wrong:** the SPC700 was run up to the write first and the port written after, so that instruction read
   the old value even in its cycles after the write. Dream Basketball - Dunk & Hoop (Japan) uploads with a copy of the boot
   ROM's loop that takes a carry from CMP Y,$F4 for "next index" where the boot ROM uses the sign: about 20 SPC700 cycles
   after acknowledging the last byte of a page it checks twice for the index 00, and with a late index it took the block as
   ended, ran the next bytes as a new address and kick, and the console waited for an echo for good (frame 2203 with the
   baseline's input; found with `snesrun --ports-from 1` and `--spctrace`). It had worked before the fix above only
-  because the console then saw the acknowledgement early. A read by an SPC700 instruction begun before the console reached
-  its write (one can run past a catch-up, for example the one at the end of each line) still misses it (unverified effect).
-  Checked by `snestest --part ports` (a CPU loop writing $2140 every 15 or so SPC700 cycles against an SPC700 loop reading
-  $F4) and `snestest --roms`.
+  because the console then saw the acknowledgement early.
+- Two details of the same: SPC700 cycle N spans the time from N-1 to N, so a console write at a moment inside cycle N (the
+  moment rounded down to whole cycles) comes after a read in that cycle; and the catch-ups at the end of each line and
+  frame stop short of the CPU's time (`SnesApu.RunBefore`, by the longest instruction, DIV's 12 cycles), so that no SPC700
+  read is run before the console's next write is known. Only a console read of $2140-$2143 runs the SPC700 up to the
+  CPU's time and through the instruction crossing it. **What was wrong** (found in the baseline after the fixes above):
+  The Lost Vikings and The Lost Vikings 2 (USA) answer a sound request by writing 00 to port 0, then the next byte about ten
+  SPC700 cycles later; the sound program echoes the request and checks port 0 for 00 every nine cycles. With the write
+  counted inside the read's cycle (The Lost Vikings) or the check run ahead by the end-of-line catch-up (The Lost Vikings
+  2), the 00 was missed and both sides waited for good from the start (found with `snesrun --ports` with SPC700 and CPU
+  cycle numbers, and `--spctrace`). Checked by `snestest --part ports` (a CPU loop writing $2140 every 15 or so SPC700
+  cycles against an SPC700 loop reading $F4: every read must see the last write before its cycle, and none may be run
+  before the write it follows was made) and `snestest --roms`.
 
 ## Scroll registers and HDMA started mid-frame
 
