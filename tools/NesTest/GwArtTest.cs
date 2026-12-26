@@ -317,6 +317,12 @@ static class GwArtTest
             && m.Items[1].Segments.SequenceEqual([7, 8]) && m.Items[2].Kind == GwArtMap.ItemKind.Digit && m.Items[2].Picture == "im_number_#.rle"
             && m.Items[3].Kind == GwArtMap.ItemKind.Always && m.Items[4].Kind == GwArtMap.ItemKind.Button && m.Items[4].Button == GwInputLayout.GameA);
         Check("map: mapped segments", m.MappedSegments.SequenceEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]));
+        {
+            // outputs with no picture (lit only by the lamp test, or always): mapped, nothing to draw
+            var n = GwArtMap.Parse(TestMapText + "\nnone 9,10   # lamp test only\n", "none", GwInputLayout.Buttons);
+            Check("map: a none line: no picture, its segments counted as mapped", n.Items.Count == 6 && n.Items[5] is { Kind: GwArtMap.ItemKind.None, Picture: "" } nn
+                && nn.Segments.SequenceEqual([9, 10]) && n.MappedSegments.SequenceEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]));
+        }
         foreach (var (text, why) in new[]
         {
             ("mgw a.mgw\nbackground b.rle\nrom 1\nseg 200 x.rle 1 1", "a segment past 131"),
@@ -327,6 +333,9 @@ static class GwArtTest
             ("mgw a.mgw\nbackground b.rle\nrom xyz", "a bad CRC"),
             ("mgw a.mgw\nbackground b.rle\nrom 1\nbutton Jump j.rle 1 1", "an unknown button"),
             ("mgw a.mgw\nbackground b.rle\nrom 1\nsprite 1 x.rle 1 1", "an unknown item"),
+            ("mgw a.mgw\nbackground b.rle\nrom 1\nnone", "a none line without segments"),
+            ("mgw a.mgw\nbackground b.rle\nrom 1\nnone 1 x.rle 1 1", "a none line with a picture"),
+            ("mgw a.mgw\nbackground b.rle\nrom 1\nnone 1,200", "a none segment past 131"),
             ("background b.rle\nrom 1", "no mgw line"),
             ("mgw a.mgw\nrom 1", "no background line"),
             ("mgw ../a.mgw\nbackground b.rle\nrom 1", "an mgw name going up a folder"),
@@ -397,7 +406,7 @@ static class GwArtTest
             {
                 if (item.Kind == GwArtMap.ItemKind.Digit)
                     for (int d = 0; d < 10; d++) names.Add(item.Picture.Replace("#", d.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal));
-                else names.Add(item.Picture);
+                else if (item.Kind != GwArtMap.ItemKind.None) names.Add(item.Picture);   // a none line names no picture
             }
             int backW = Math.Max(8, map.Items.Select(i => i.X + 8).DefaultIfEmpty(0).Max()), backH = Math.Max(8, map.Items.Select(i => i.Y + 8).DefaultIfEmpty(0).Max());
             var files = names.Select(n => (n, string.Equals(n, map.Background, StringComparison.OrdinalIgnoreCase) ? EmptyRle(backW, backH) : MakeRle(2, 2, Solid(2, 2, DotColour)))).ToList();
@@ -458,7 +467,7 @@ static class GwArtTest
             Check($"caps: a 65535 x 65535 header is refused naming its size ({message})", message != null && message.Contains("65535 x 65535", StringComparison.Ordinal));
         }
         // layers are sized by the background's scale: many items of a small picture must not keep unbounded memory (a narrow
-        // background makes no HD layers, so its packages stay small; a wide one runs into MaxLayerPixels)
+        // background's layers stay small, its HD ones 3 times its size; a wide one runs into MaxLayerPixels)
         foreach (var (backW, picW, items, digits, refused) in new[] { (1, 1, 200, false, false), (1, 1, 40, true, false), (300, 256, 200, false, true) })
         {
             var files = new List<(string, byte[])> { ("im_background.rle", EmptyRle(backW, 240)) };   // transparent: small in the package, resampled all the same
@@ -513,13 +522,13 @@ static class GwArtTest
     {
         int before = _fails;
         var art = GwArtwork.Build(TestMap(), MgwArchive.Parse(TestPackage()), "test.mgw");
-        // a 40 x 20 background is drawn at its size (at most 240 lines), the HD picture 768 x 60
-        Check($"compose: picture {art.Width} x {art.Height} (the background's size), HD {GwArtwork.HdWidth} x {art.HdHeight}",
-            art.Width == 40 && art.Height == 20 && art.HdHeight == 60 && art.Missing.Count == 0);
+        // a 40 x 20 background is drawn at its size (at most 240 lines), the HD picture (narrow: 3 times its size) 120 x 60
+        Check($"compose: picture {art.Width} x {art.Height} (the background's size), HD {art.HdPictureWidth} x {art.HdHeight}",
+            art.Width == 40 && art.Height == 20 && art.HdPictureWidth == 120 && art.HdHeight == 60 && art.HasHd && art.Missing.Count == 0);
         Check("compose: the picture size rule: wide, tall, and too wide", GwArtwork.PictureSize(654, 396) == (396, 240) && GwArtwork.PictureSize(100, 50) == (100, 50)
             && GwArtwork.PictureSize(2000, 300) == (768, 115) && GwArtwork.PictureSize(300, 600).H == 240);
         var low = new uint[art.Width * art.Height];
-        var hd = new uint[GwArtwork.HdWidth * art.HdHeight];
+        var hd = new uint[art.HdPictureWidth * art.HdHeight];
         var levels = new byte[72];
         art.Compose(levels, 8, 0, low, hd);
         // the dot sits at (10, 4)-(14, 8) on the background: (12, 6) is its middle
@@ -529,15 +538,44 @@ static class GwArtTest
         levels[5] = 8;
         art.Compose(levels, 8, 0, low, hd);
         Check($"compose: segment 5 lit for the whole frame shows the dot ({At(low, 40, 12, 6, 1, 1):X8})", At(low, 40, 12, 6, 1, 1) == DotColour);
-        Check("compose: a picture 256 wide or narrower has no HD picture", !art.HasHd);
+        Check($"compose: a picture 256 wide or narrower has an HD picture at 3 times its own size, the dot in it ({At(hd, 120, 12, 6, 3, 3):X8})",
+            art.HasHd && At(hd, 120, 12, 6, 3, 3) == DotColour && At(hd, 120, 25, 15, 3, 3) == BackColour);
+        {
+            // the hosts place a narrow HD picture where the front's columns are, in the 768 x 720 HD buffer of the wide pictures
+            // (FrontFrame.SqueezeWide's): 3 HD texels per front pixel across, as the renderers draw it
+            const int Stride = NesCore.Display.FrontFrame.MaxWideWidth;
+            var buf = new uint[Stride * 720];
+            Array.Fill(buf, 0xFF123456u);
+            int rows = NesCore.Display.FrontFrame.PlaceNarrowHd(hd, art.HdPictureWidth, art.HdHeight, buf);
+            long a0 = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 20; i++) NesCore.Display.FrontFrame.PlaceNarrowHd(hd, art.HdPictureWidth, art.HdHeight, buf);
+            long placeAlloc = GC.GetAllocatedBytesForCurrentThread() - a0;
+            Check($"compose: a narrow HD picture is placed at the HD buffer's top-left, its last column repeated once, the rest untouched ({rows} rows, {placeAlloc} bytes)",
+                rows == 60 && buf[(18 * Stride) + 36] == hd[(18 * 120) + 36] && buf[(59 * Stride) + 119] == hd[(59 * 120) + 119]
+                && buf[(30 * Stride) + 120] == hd[(30 * 120) + 119] && buf[(30 * Stride) + 121] == 0xFF123456u && buf[60 * Stride] == 0xFF123456u && placeAlloc == 0);
+            Check("compose: a narrow HD picture wider than the buffer, or a buffer too small, is not placed",
+                NesCore.Display.FrontFrame.PlaceNarrowHd(new uint[800 * 3], 800, 3, buf) == 0 && NesCore.Display.FrontFrame.PlaceNarrowHd(hd, 120, 60, new uint[Stride * 60]) == 0);
+        }
+        {
+            // a none line draws nothing, lit or not: the same pictures as without it
+            var noneArt = GwArtwork.Build(GwArtMap.Parse(TestMapText + "\nnone 9,10\n", "none", GwInputLayout.Buttons), MgwArchive.Parse(TestPackage()), "none");
+            var nl = new uint[noneArt.Width * noneArt.Height];
+            var nh = new uint[noneArt.HdPictureWidth * noneArt.HdHeight];
+            levels[9] = levels[10] = 8;
+            noneArt.Compose(levels, 8, 0, nl, nh);
+            art.Compose(levels, 8, 0, low, hd);
+            levels[9] = levels[10] = 0;
+            Check("compose: a none line's lit segments draw nothing (both pictures as without the line), no picture missing",
+                noneArt.Missing.Count == 0 && nl.AsSpan().SequenceEqual(low) && nh.AsSpan().SequenceEqual(hd) && noneArt.LayerPixels == art.LayerPixels);
+        }
         {
             // a background wider than 256: the HD picture is drawn too
             var wide = GwArtwork.Build(TestMap(), MgwArchive.Parse(TestPackage(backWidth: 300)), "wide");
             var wl = new uint[wide.Width * wide.Height];
-            var wh = new uint[GwArtwork.HdWidth * wide.HdHeight];
+            var wh = new uint[wide.HdPictureWidth * wide.HdHeight];
             wide.Compose(levels, 8, 0, wl, wh);
             Check($"compose: a 300-wide picture has an HD picture, the dot in it ({At(wh, 768, 12, 6, 768 / 300.0, 3):X8})",
-                wide.HasHd && wide.Width == 300 && At(wh, 768, 12, 6, 768 / 300.0, 3) == DotColour && At(wl, 300, 12, 6, 1, 1) == DotColour);
+                wide.HasHd && wide.Width == 300 && wide.HdPictureWidth == GwArtwork.HdWidth && At(wh, 768, 12, 6, 768 / 300.0, 3) == DotColour && At(wl, 300, 12, 6, 1, 1) == DotColour);
         }
         Check("compose: off the dot stays background", At(low, 40, 25, 15, 1, 1) == BackColour);
         levels[5] = 4;
@@ -629,7 +667,8 @@ static class GwArtTest
         for (int i = 0; i < 3; i++) gw.RunFrame();
         Check($"fallback: with artwork for this ROM the picture is the artwork's ({gw.FrameWidth} x {gw.FrameHeight})",
             gw.FrameWidth == art.Width && gw.FrameHeight == art.Height && gw.FrameBuffer.Length == art.Width * art.Height);
-        Check("fallback: a picture 256 wide or narrower has no HD picture (shown as it is)", art.Width <= GwArtwork.NarrowArtwork && !art.HasHd && g.ArtworkHd == null);
+        Check($"fallback: a picture 256 wide or narrower has an HD picture 3 times its size ({g.ArtworkHdWidth} x {art.HdHeight})", art.Width <= GwArtwork.NarrowArtwork
+            && g.ArtworkHd is { } narrowHd && g.ArtworkHdWidth == art.Width * GwArtwork.HdScale && narrowHd.Length == g.ArtworkHdWidth * art.HdHeight);
         // every segment is lit: the dot (segment 5) shows; the digit's a..g all lit = 8
         Check($"fallback: the core's lit segment 5 shows the dot ({gw.FrameBuffer[(6 * art.Width) + 12]:X8})", gw.FrameBuffer[(6 * art.Width) + 12] == DotColour);
         var state = g.SaveState();
@@ -715,7 +754,7 @@ static class GwArtTest
                 if (shots != null && (f == 60 || f % 500 == 250))
                 {
                     string png = Path.Combine(shots, $"{map.Source}-{f:D5}.png");
-                    if (gw.ArtworkHd is { } hdPicture) NesCore.Display.PngWriter.Save(png, hdPicture, GwArtwork.HdWidth, art.HdHeight);
+                    if (gw.ArtworkHd is { } hdPicture) NesCore.Display.PngWriter.Save(png, hdPicture, art.HdPictureWidth, art.HdHeight);
                     else NesCore.Display.PngWriter.Save(png, gw.FrameBuffer, art.Width, art.Height);
                 }
             }
@@ -748,7 +787,7 @@ static class GwArtTest
             gw.Buttons = f is >= TimeAt and < TimeAt + 10 ? GwInputLayout.Time : 0u;
             gw.RunFrame();
         }
-        if (gw.ArtworkHd is { } hd) NesCore.Display.PngWriter.Save(png, hd, GwArtwork.HdWidth, art.HdHeight);
+        if (gw.ArtworkHd is { } hd) NesCore.Display.PngWriter.Save(png, hd, art.HdPictureWidth, art.HdHeight);
         else NesCore.Display.PngWriter.Save(png, gw.FrameBuffer, art.Width, art.Height);
     }
 

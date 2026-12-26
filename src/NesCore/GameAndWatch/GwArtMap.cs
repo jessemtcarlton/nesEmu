@@ -16,6 +16,7 @@ namespace NesCore.GameAndWatch;
 /// digit 1,2,3,4,5,6,7 im_number_2_#.rle 300 40   a 7-segment digit: segments a..g; # = the digit shown
 /// always im_frame.rle 0 0            always drawn
 /// button Left btn_left_down.rle 10 300   drawn while the unit's button is held
+/// none 1,34,36                       outputs with no picture (lit only by the lamp test, or always): mapped, never drawn
 /// </code>
 /// Segment numbers are the core's (<c>Gw.SegmentLevels</c> order); x, y place the picture's top-left on the background.
 /// </summary>
@@ -53,6 +54,8 @@ public sealed class GwArtMap
         Always,
         /// <summary>Drawn while a button is held (<see cref="Item.Button"/>: its bit in the unit's button mask).</summary>
         Button,
+        /// <summary>Outputs the unit shows nothing for (lit only by the lamp test, or always): counted as mapped, never drawn.</summary>
+        None,
     }
 
     /// <summary>One picture on the LCD (or the unit).</summary>
@@ -109,6 +112,13 @@ public sealed class GwArtMap
                     if (digit && segs.Length != 7) throw Bad("a digit has seven segments, a..g");
                     if (digit && !f[2].Contains('#', StringComparison.Ordinal)) throw Bad("a digit's picture name has # for the digit");
                     m.Add(new Item(digit ? ItemKind.Digit : ItemKind.Segment, segs, f[2], Coord(f[3], Bad), Coord(f[4], Bad)), Bad);
+                    break;
+                }
+                case "none":
+                {
+                    if (f.Length != 2) throw Bad("none takes segments only");
+                    var segs = f[1].Split(',').Select(s => int.TryParse(s, NumberStyles.None, CultureInfo.InvariantCulture, out int v) && v < SegmentCount ? v : throw Bad("bad segment " + s)).ToArray();
+                    m.Add(new Item(ItemKind.None, segs, "", 0, 0), Bad);
                     break;
                 }
                 case "always":

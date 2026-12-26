@@ -488,6 +488,14 @@ public sealed unsafe partial class EmulatorHost
             int sy = Math.Min(y, h - 1);
             for (int x = 0; x <= w && x < W; x++) d[y * W + x] = Swap(src[sy * w + Math.Min(x, w - 1)]);
         }
+        // a narrow Game & Watch unit's artwork (Multi Screen, 194 wide) brings an HD picture at 3x its own size: placed where the
+        // picture's columns are, drawn sharp at the picture's aspect
+        if (GwActive && Gw.ArtworkHd is { } narrowHd)
+        {
+            const int Hw = FrontFrame.MaxWideWidth, Hh = Ppu.Height * FrontFrame.WideScale;
+            if (_hdTmp.Length != Hw * Hh) _hdTmp = new uint[Hw * Hh];
+            if (FrontFrame.PlaceNarrowHd(narrowHd, Gw.ArtworkHdWidth, h * FrontFrame.WideScale, _hdTmp) > 0) PublishWideHd();
+        }
     }
 
     /// <summary>The Virtual Boy's 384 / 768-pixel lines and the Game &amp; Watch's 288 (FrontFrame.SqueezeWide): squeezed into the picture buffer (what the scanline
@@ -509,6 +517,14 @@ public sealed unsafe partial class EmulatorHost
             int sy = Math.Min(y, lh - 1);
             for (int x = 0; x < W; x++) d[y * W + x] = Swap(_snesLow[sy * W + x]);
         }
+        PublishWideHd();
+    }
+
+    /// <summary>The 768 x 720 picture in <c>_hdTmp</c> (FrontFrame.SqueezeWide's layout) into the HD picture buffer, shown over
+    /// the picture.</summary>
+    void PublishWideHd()
+    {
+        const int Hw = FrontFrame.MaxWideWidth, Hh = Ppu.Height * FrontFrame.WideScale, N = Hw * Hh;
         if (_hdBuf == null || _hdW != Hw || _hdH != Hh)
         {
             _hdBuf = ByteBuffer.AllocateDirect(N * 4)!;

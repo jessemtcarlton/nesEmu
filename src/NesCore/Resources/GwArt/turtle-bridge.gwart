@@ -136,13 +136,13 @@ seg 112 im_panel_miss_3.rle 222 114
 
 # the alarm: the bird (1) and one wing (2) in the alarm display and while it rings, the other wing (3) taking turns with
 # 2 while the S3 K4 line is held (the ringing animation; S3 K4 is no button of the table); 4 lit while the alarm is set.
-# 1, 34, 36, 41 and 55 light only in the lamp test after ACL: drawn as the fifth alarm picture, which nothing else lights
-# (a guess, unverified)
+# 1, 34, 36, 41 and 55 light only in the lamp test after ACL: no role shown, so no picture (the package's fifth alarm
+# picture, which nothing else lights, is left out)
 seg 101 im_panel_alarm_1.rle 452 104
 seg 117 im_panel_alarm_2.rle 440 100
 seg 84 im_panel_alarm_3.rle 434 118
 seg 102 im_panel_alarm_4.rle 420 104
-seg 1,34,36,41,55 im_panel_alarm_5.rle 405 104
+none 1,34,36,41,55
 
 # the unit's buttons, drawn pressed while held
 button Left btn_left_down.rle 43 255

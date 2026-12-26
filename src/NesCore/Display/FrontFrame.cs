@@ -128,6 +128,28 @@ public static class FrontFrame
         return height;
     }
 
+    /// <summary>
+    /// A narrow picture's own HD picture (<paramref name="width"/> x <paramref name="height"/>, rows of <paramref name="width"/>:
+    /// a Game &amp; Watch unit's artwork at <see cref="WideScale"/>x a console picture of at most 256 columns) into
+    /// <paramref name="dest"/>, rows of <see cref="MaxWideWidth"/> as <see cref="SqueezeWide"/>'s: at the top-left, as the console
+    /// picture sits in the front, so a renderer drawing <see cref="MaxWideWidth"/> / 256 HD texels per front pixel shows it at
+    /// its own aspect. The last column is repeated once so filtering at the edge does not blend in what lies beside it. Returns
+    /// the height (0 when the sizes do not fit).
+    /// </summary>
+    public static int PlaceNarrowHd(ReadOnlySpan<uint> hd, int width, int height, Span<uint> dest)
+    {
+        const int HdStride = MaxWideWidth;
+        if (width <= 0 || width > HdStride || height <= 0 || height > Ppu.Height * WideScale || hd.Length < width * height
+            || dest.Length < HdStride * Ppu.Height * WideScale) return 0;
+        for (int y = 0; y < height; y++)
+        {
+            var row = dest.Slice(y * HdStride, HdStride);
+            hd.Slice(y * width, width).CopyTo(row);
+            if (width < HdStride) row[width] = hd[(y * width) + width - 1];
+        }
+        return height;
+    }
+
     /// <summary>The console picture back from <see cref="SqueezeWide"/>'s HD picture (<paramref name="hd"/>, rows of
     /// <see cref="MaxWideWidth"/>): <paramref name="width"/> x <paramref name="height"/>, every console pixel exactly (raw
     /// screenshots).</summary>
