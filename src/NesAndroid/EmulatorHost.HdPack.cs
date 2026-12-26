@@ -31,6 +31,9 @@ public sealed unsafe partial class EmulatorHost
     /// <summary>The HD picture is the console's own (a Super NES hi-res or interlaced frame at 2x, EmulatorHost.System.cs), not a
     /// pack's: the scanline and CRT filters draw the low-resolution picture instead, one scanline per console line.</summary>
     bool _hdIsConsole;
+    /// <summary>The part of the HD picture a narrow Game &amp; Watch artwork's fills (its top-left, FrontFrame.PlaceNarrowHd), or 0 x 0
+    /// when the whole buffer is the picture.</summary>
+    (int W, int H) _hdNarrow;
 
     /// <summary>The HD picture is drawn with these (drawn) options.</summary>
     bool HdShown(DisplayOptions o) => _hdValid && !(_hdIsConsole && o.Filter is FilterMode.Scanlines or FilterMode.Crt);
@@ -177,10 +180,11 @@ public sealed unsafe partial class EmulatorHost
     {
         lock (EmuLock)
         {
-            w = _hdW; h = _hdH;
-            if (!_hdValid || _hdTmp.Length != w * h) return null;
+            int stride = _hdW;
+            (w, h) = _hdNarrow.W > 0 ? _hdNarrow : (_hdW, _hdH); // a narrow artwork's picture: only the part it fills
+            if (!_hdValid || _hdTmp.Length != _hdW * _hdH || w > _hdW || h > _hdH) return null;
             var px = new int[w * h];
-            System.Buffer.BlockCopy(_hdTmp, 0, px, 0, px.Length * 4);
+            for (int y = 0; y < h; y++) System.Buffer.BlockCopy(_hdTmp, y * stride * 4, px, y * w * 4, w * 4);
             return px;
         }
     }

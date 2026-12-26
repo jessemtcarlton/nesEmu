@@ -16,6 +16,8 @@ namespace NesCore.GameAndWatch;
 /// digit 1,2,3,4,5,6,7 im_number_2_#.rle 300 40   a 7-segment digit: segments a..g; # = the digit shown
 /// always im_frame.rle 0 0            always drawn
 /// button Left btn_left_down.rle 10 300   drawn while the unit's button is held
+/// none 1,34,36                       outputs with no picture (lit only by the lamp test, or always): mapped, never drawn;
+///                                    an output on a none line may not be drawn by another item
 /// </code>
 /// Segment numbers are the core's (<c>Gw.SegmentLevels</c> order); x, y place the picture's top-left on the background.
 /// </summary>
@@ -53,6 +55,8 @@ public sealed class GwArtMap
         Always,
         /// <summary>Drawn while a button is held (<see cref="Item.Button"/>: its bit in the unit's button mask).</summary>
         Button,
+        /// <summary>Outputs the unit shows nothing for (lit only by the lamp test, or always): counted as mapped, never drawn.</summary>
+        None,
     }
 
     /// <summary>One picture on the LCD (or the unit).</summary>
@@ -111,6 +115,13 @@ public sealed class GwArtMap
                     m.Add(new Item(digit ? ItemKind.Digit : ItemKind.Segment, segs, f[2], Coord(f[3], Bad), Coord(f[4], Bad)), Bad);
                     break;
                 }
+                case "none":
+                {
+                    if (f.Length != 2) throw Bad("none takes segments only");
+                    var segs = f[1].Split(',').Select(s => int.TryParse(s, NumberStyles.None, CultureInfo.InvariantCulture, out int v) && v < SegmentCount ? v : throw Bad("bad segment " + s)).ToArray();
+                    m.Add(new Item(ItemKind.None, segs, "", 0, 0), Bad);
+                    break;
+                }
                 case "always":
                     if (f.Length != 4) throw Bad("always takes a picture, x and y");
                     m.Add(new Item(ItemKind.Always, [], f[1], Coord(f[2], Bad), Coord(f[3], Bad)), Bad);
@@ -131,6 +142,10 @@ public sealed class GwArtMap
         if (m.Mgw.Length == 0) throw new FormatException(source + ": no mgw line");
         if (m.Background.Length == 0) throw new FormatException(source + ": no background line");
         if (m._roms.Count == 0) throw new FormatException(source + ": no rom line");
+        // a none output has no picture: one that another item draws would be both shown and not
+        var drawn = m._items.Where(i => i.Kind != ItemKind.None).SelectMany(i => i.Segments).ToHashSet();
+        foreach (int s in m._items.Where(i => i.Kind == ItemKind.None).SelectMany(i => i.Segments))
+            if (drawn.Contains(s)) throw new FormatException($"{source}: segment {s} is on a none line and drawn by another item");
         return m;
     }
 

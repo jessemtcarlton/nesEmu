@@ -6,12 +6,13 @@ namespace NesCore.GameAndWatch;
 /// A Game &amp; Watch unit's picture made of the user's .mgw pictures and a <see cref="GwArtMap"/>: the background with the
 /// lit elements over it, each as dark as the share of the frame its segments were driven. Built once when the game starts:
 /// every picture is decoded and resampled to the two sizes drawn (the console picture, at most 768 x 240, and the HD picture
-/// the renderers show over it, 768 wide and 3 times as high), so a frame is a copy of the background and a blend of the lit
+/// the renderers show over it, 3 times as high and 768 wide, or 3 times as wide for a narrow one), so a frame is a copy of the background and a blend of the lit
 /// elements, without allocation. The pictures stay in memory only; nothing is written anywhere.
 /// </summary>
 public sealed class GwArtwork
 {
-    /// <summary>Width of the HD picture (the renderers' wide-picture HD buffer, FrontFrame.MaxWideWidth).</summary>
+    /// <summary>Widest HD picture (the renderers' wide-picture HD buffer, FrontFrame.MaxWideWidth): a wide console picture's HD
+    /// width (<see cref="HdPictureWidth"/>).</summary>
     public const int HdWidth = 768;
     /// <summary>The HD picture's lines per console picture line.</summary>
     public const int HdScale = 3;
@@ -28,6 +29,10 @@ public sealed class GwArtwork
     public int Height { get; }
     /// <summary>HD picture height (<see cref="Height"/> * <see cref="HdScale"/>).</summary>
     public int HdHeight => Height * HdScale;
+    /// <summary>HD picture width: <see cref="HdWidth"/> for a console picture wider than <see cref="NarrowArtwork"/> (squeezed into
+    /// the front buffer, FrontFrame.SqueezeWide), else <see cref="Width"/> * <see cref="HdScale"/> (shown at its own aspect, as
+    /// the front buffer's left <see cref="Width"/> columns are).</summary>
+    public int HdPictureWidth => Width > NarrowArtwork ? HdWidth : Width * HdScale;
     /// <summary>Items of the map whose pictures the package lacks (not drawn).</summary>
     public IReadOnlyList<string> Missing => _missing;
 
@@ -70,12 +75,13 @@ public sealed class GwArtwork
     /// <summary>Most pixels the resampled layers one <see cref="Build"/> keeps may have in all (8 Mpx): each layer is sized by the
     /// background's scale, not by the picture's bytes, so a tiny package of many items could otherwise keep gigabytes.</summary>
     public const long MaxLayerPixels = 8L * 1024 * 1024;
-    /// <summary>The widest console picture shown as it is (the front buffer's 256 pixels): no HD picture is made for it.</summary>
+    /// <summary>The widest console picture shown as it is (the front buffer's 256 pixels): its HD picture is 3 times its size,
+    /// not <see cref="HdWidth"/> wide.</summary>
     public const int NarrowArtwork = 256;
 
     /// <summary>The pixels of the layers kept (the backgrounds and every element's resampled pictures).</summary>
     public long LayerPixels { get; }
-    /// <summary>Whether an HD picture is drawn (the console picture is wider than <see cref="NarrowArtwork"/>).</summary>
+    /// <summary>Whether an HD picture is drawn (<see cref="HdPictureWidth"/> x <see cref="HdHeight"/>).</summary>
     public bool HasHd => _backHd.Length > 0;
 
     /// <summary>Builds the artwork of <paramref name="map"/> from the package <paramref name="mgw"/>. Throws
@@ -102,17 +108,17 @@ public sealed class GwArtwork
         }
         var back = Picture(map.Background) ?? throw new InvalidDataException($"The package has no {map.Background}.");
         var (w, h) = PictureSize(back.Width, back.Height);
-        int hdH = h * HdScale;
+        int hdH = h * HdScale, hdW = w > NarrowArtwork ? HdWidth : w * HdScale;
         double lx = w / (double)back.Width, ly = h / (double)back.Height;
-        double hx = HdWidth / (double)back.Width, hy = hdH / (double)back.Height;
+        double hx = hdW / (double)back.Width, hy = hdH / (double)back.Height;
         long kept = 0;   // the layer pixels kept, counted by Resample before it allocates
-        bool withHd = w > NarrowArtwork;   // a narrow picture is shown as it is: no HD layers
         var backLow = Flatten(Resample(back, 0, 0, lx, ly, w, h, true, ref kept), w, h);
-        var backHd = withHd ? Flatten(Resample(back, 0, 0, hx, hy, HdWidth, hdH, true, ref kept), HdWidth, hdH) : [];
+        var backHd = Flatten(Resample(back, 0, 0, hx, hy, hdW, hdH, true, ref kept), hdW, hdH);
         var missing = new List<string>();
         var elements = new List<Element>();
         foreach (var item in map.Items)
         {
+            if (item.Kind == GwArtMap.ItemKind.None) continue;   // mapped, but nothing to draw
             int glyphs = item.Kind == GwArtMap.ItemKind.Digit ? 10 : 1;
             var low = new Layer?[glyphs];
             var hd = new Layer?[glyphs];
@@ -122,7 +128,7 @@ public sealed class GwArtwork
                 var p = Picture(name);
                 if (p == null) { missing.Add(name); continue; }
                 low[g] = Resample(p, item.X, item.Y, lx, ly, w, h, false, ref kept);
-                if (withHd) hd[g] = Resample(p, item.X, item.Y, hx, hy, HdWidth, hdH, false, ref kept);
+                hd[g] = Resample(p, item.X, item.Y, hx, hy, hdW, hdH, false, ref kept);
             }
             elements.Add(new Element(item, low, hd));
         }
@@ -161,7 +167,7 @@ public sealed class GwArtwork
     }
 
     /// <summary>Draws a frame: <paramref name="low"/> (<see cref="Width"/> x <see cref="Height"/>) and <paramref name="hd"/>
-    /// (<see cref="HdWidth"/> x <see cref="HdHeight"/>; empty = skipped) get the background and every lit element.
+    /// (<see cref="HdPictureWidth"/> x <see cref="HdHeight"/>; empty = skipped) get the background and every lit element.
     /// <paramref name="levels"/>: each segment's share of the frame it was on, 0..<paramref name="max"/>;
     /// <paramref name="buttons"/>: the buttons held.</summary>
     public void Compose(ReadOnlySpan<byte> levels, int max, uint buttons, Span<uint> low, Span<uint> hd)
@@ -175,7 +181,7 @@ public sealed class GwArtwork
             int level = LevelOf(e.Item, levels, max, buttons, out int glyph);
             if (level <= 0) continue;
             if (e.Low[glyph] is { } l) Blend(low, Width, Height, l, level, max);
-            if (withHd && e.Hd[glyph] is { } h) Blend(hd, HdWidth, HdHeight, h, level, max);
+            if (withHd && e.Hd[glyph] is { } h) Blend(hd, HdPictureWidth, HdHeight, h, level, max);
         }
     }
 

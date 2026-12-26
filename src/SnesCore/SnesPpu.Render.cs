@@ -83,6 +83,10 @@ public sealed partial class SnesPpu
         }
         int bgWidth = mode is 5 or 6 ? 512 : 256;
         int layers = Tm | Ts;
+        // the layers drawn on this line (OBJ always): a layer the mode does not have (BG4 outside mode 0, BG3 outside modes 0
+        // and 1, BG2 in mode 6 and in mode 7 without EXTBG) is transparent even when TM or TS enables it, and its row buffer
+        // still holds an earlier line's pixels, which a save state does not carry
+        int drawn = 0x10;
         for (int bg = 0; bg < 4; bg++)
         {
             if ((layers >> bg & 1) == 0) continue;
@@ -90,11 +94,14 @@ public sealed partial class SnesPpu
             {
                 if (bg == 0) RenderMode7(v, false);
                 else if (bg == 1 && (Setini & 0x40) != 0) RenderMode7(v, true);
+                else continue;
+                drawn |= 1 << bg;
                 continue;
             }
             int bpp = Bpp[mode][bg];
             if (bpp == 0) continue;
             RenderBg(bg, bpp, v, mode, bgWidth);
+            drawn |= 1 << bg;
         }
         RenderObj(v);
         ComputeWindows();
@@ -111,7 +118,7 @@ public sealed partial class SnesPpu
             int mainLayer = 5, mainZ = -1;
             ushort mainColor = backdrop;
             int bgx = bgWidth == 512 ? x * 2 + 1 : x;
-            int mainMask = Tm & ~(Tmw & win);
+            int mainMask = Tm & drawn & ~(Tmw & win);
             Pick(mainMask, bgx, x, z, bg3Top, ref mainLayer, ref mainZ, ref mainColor);
             ushort subColor = fixedColor;
             bool subBackdrop = true;
@@ -119,7 +126,7 @@ public sealed partial class SnesPpu
             {
                 int subLayer = 5, subZ = -1;
                 ushort sc = hires ? backdrop : fixedColor;
-                int subMask = Ts & ~(Tsw & win);
+                int subMask = Ts & drawn & ~(Tsw & win);
                 Pick(subMask, bgWidth == 512 ? x * 2 : x, x, z, bg3Top, ref subLayer, ref subZ, ref sc);
                 subColor = sc;
                 subBackdrop = subLayer == 5;

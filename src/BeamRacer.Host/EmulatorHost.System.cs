@@ -155,6 +155,7 @@ public sealed partial class EmulatorHost
 
     void CopyShownFrame()
     {
+        HdShownNarrow = (0, 0); // set again below while a narrow artwork's HD picture is shown
         if (CopyGlassesFrame()) return; // a 3-D glasses game in a 3-D view (EmulatorHost.Stereo.cs)
         if (NesActive)
         {
@@ -209,8 +210,22 @@ public sealed partial class EmulatorHost
             HdW = Hw; HdH = Hh; HdScale = FrontFrame.WideScale; HdValid = true; HdIsConsolePicture = true;
             return;
         }
-        HdValid = false;
         FrontFrame.Copy(c.FrameBuffer, w, h, Front);
+        // a narrow Game & Watch unit's artwork (Multi Screen, 194 wide) brings an HD picture at 3x its own size: placed where the
+        // front's columns are, the renderers show it sharp at the picture's aspect
+        if (ReferenceEquals(c, Gw) && Gw.ArtworkHd is { } narrowHd)
+        {
+            const int Hw = FrontFrame.MaxWideWidth, Hh = Ppu.Height * FrontFrame.WideScale;
+            if (HdFront.Length != Hw * Hh) HdFront = new uint[Hw * Hh];
+            var placed = FrontFrame.PlaceNarrowHd(narrowHd, Gw.ArtworkHdWidth, HdFront);
+            if (placed.H > 0)
+            {
+                HdW = Hw; HdH = Hh; HdScale = FrontFrame.WideScale; HdValid = true; HdIsConsolePicture = true;
+                HdShownNarrow = placed;
+                return;
+            }
+        }
+        HdValid = false;
     }
 
     /// <summary>Emulation &gt; Virtual Boy: how the two eyes are shown. The running picture is composed again at once (so a paused

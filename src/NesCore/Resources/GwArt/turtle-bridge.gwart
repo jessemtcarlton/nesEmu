@@ -1,0 +1,152 @@
+# Turtle Bridge (SM510), drawn with the user's "Turtle Bridge (Nintendo, Wide Screen).mgw".
+# BeamRacer's own data (docs/cleanroom/GWARTWORK.md): which picture of the package each of the core's segment outputs lights,
+# and where. Roles worked out black-box with `NesTest gwarttest --segments` on the core: the lamp test, the clock (13 hours:
+# AM to PM at 12:00, the hours' leading 1, every minute digit), the alarm display and the alarm ringing at 12:00 PM, Game A /
+# Game B, the hero walked across the turtles and back (Right on S1 K2, Left on S1 K4), the bag handed over on the right,
+# the turtles diving for the fish with and without the hero on them (the falls, the miss marks, the game's end), and the
+# clock's demo (the walks back with no bag, turtle 3's fish and dive).
+# The digits: of column n (a10-a13, b10-b13), a = H4 bn, b = H3 bn, c = H1 bn, d = H2 an, e = H1 an, f = H4 an, g = H3 an
+# (found from the minute digit counting 0-9 and the hours 1-12). The hours' leading digit is drawn whole, as the package
+# has every glyph for it; only its b and c are ever lit.
+# Positions are judged by eye against the background's printed scenery (unverified against a real unit): the turtles on
+# the water line, the hero on their backs with the bag over his head, the fish rising to each turtle, the tourists on the
+# two cliffs, the clock and score at the top, the alarm bird in the right-hand palm.
+title Turtle Bridge
+rom 284E7224
+mgw Turtle Bridge (Nintendo, Wide Screen).mgw
+background im_background.rle
+
+# the hero and the bag, place 0 (the left cliff) to 5 (turtle 5): "a" standing at a place, "b" stepping on from it (a
+# press lights b at once and the next place's a a moment later). Which output of a pair is the hero shows on the walks
+# back, when only the hero is lit (each b too, in the clock's demo).
+seg 106 im_hero_0_a.rle 181 173
+seg 121 im_baggage_0_a.rle 184 160
+seg 122 im_hero_0_b.rle 201 173
+seg 107 im_baggage_0_b.rle 204 160
+seg 88 im_hero_1_a.rle 226 173
+seg 73 im_baggage_1_a.rle 229 160
+seg 89 im_hero_1_b.rle 246 173
+seg 74 im_baggage_1_b.rle 249 160
+seg 23 im_hero_2_a.rle 271 173
+seg 8 im_baggage_2_a.rle 274 160
+seg 61 im_hero_2_b.rle 291 173
+seg 60 im_baggage_2_b.rle 294 160
+seg 29 im_hero_3_a.rle 316 173
+seg 13 im_baggage_3_a.rle 319 160
+seg 95 im_hero_3_b.rle 336 173
+seg 79 im_baggage_3_b.rle 339 160
+seg 30 im_hero_4_a.rle 361 173
+seg 14 im_baggage_4_a.rle 364 160
+seg 96 im_hero_4_b.rle 381 173
+seg 80 im_baggage_4_b.rle 384 160
+seg 81 im_hero_5_a.rle 406 173
+seg 97 im_baggage_5_a.rle 409 160
+seg 129 im_hero_5_b.rle 426 173
+seg 114 im_baggage_5_b.rle 429 160
+
+# the turtles, 1 (left) to 5: the body, diving for a fish (body and head out), the head in two places; 1-3 face left and
+# 4-5 right, as their diving pictures do. Which head output is h_1 and which h_2 the game does not show (unverified).
+seg 7 im_turtle_1_body.rle 228 197
+seg 54 im_turtle_1_down.rle 224 199
+seg 39 im_turtle_1_h_1.rle 219 194
+seg 22 im_turtle_1_h_2.rle 220 197
+seg 52 im_turtle_2_body.rle 273 197
+seg 20 im_turtle_2_down.rle 269 199
+seg 53 im_turtle_2_h_1.rle 264 194
+seg 56 im_turtle_2_h_2.rle 265 197
+seg 35 im_turtle_3_body.rle 318 197
+seg 19 im_turtle_3_down.rle 314 199
+seg 46 im_turtle_3_h_1.rle 309 194
+seg 51 im_turtle_3_h_2.rle 310 197
+seg 62 im_turtle_4_body.rle 363 197
+seg 50 im_turtle_4_down.rle 365 199
+seg 16 im_turtle_4_h_1.rle 385 194
+seg 63 im_turtle_4_h_2.rle 385 197
+seg 15 im_turtle_5_body.rle 408 197
+seg 64 im_turtle_5_down.rle 410 199
+seg 31 im_turtle_5_h_1.rle 430 194
+seg 48 im_turtle_5_h_2.rle 430 197
+
+# the fish rising to each turtle, five steps; the turtle dives when one reaches the top
+seg 105 im_fish_1_1.rle 216 272
+seg 72 im_fish_1_2.rle 216 259
+seg 87 im_fish_1_3.rle 216 246
+seg 6 im_fish_1_4.rle 216 233
+seg 21 im_fish_1_5.rle 216 220
+seg 103 im_fish_2_1.rle 261 272
+seg 119 im_fish_2_2.rle 261 259
+seg 104 im_fish_2_3.rle 261 246
+seg 71 im_fish_2_4.rle 261 233
+seg 86 im_fish_2_5.rle 261 220
+seg 118 im_fish_3_1.rle 306 272
+seg 70 im_fish_3_2.rle 306 259
+seg 85 im_fish_3_3.rle 306 246
+seg 69 im_fish_3_4.rle 306 233
+seg 3 im_fish_3_5.rle 306 220
+seg 115 im_fish_4_1.rle 381 272
+seg 100 im_fish_4_2.rle 381 259
+seg 116 im_fish_4_3.rle 381 246
+seg 67 im_fish_4_4.rle 381 233
+seg 83 im_fish_4_5.rle 381 220
+seg 99 im_fish_5_1.rle 426 272
+seg 66 im_fish_5_2.rle 426 259
+seg 98 im_fish_5_3.rle 426 246
+seg 33 im_fish_5_4.rle 426 233
+seg 65 im_fish_5_5.rle 426 220
+
+# a fall from turtle n: the hero, and the bag when he carried one (miss 5's hero and bag always light together: which is
+# which is a guess)
+seg 5 im_miss_1_hero.rle 224 205
+seg 38 im_miss_1_baggage.rle 250 196
+seg 4 im_miss_2_hero.rle 269 205
+seg 37 im_miss_2_baggage.rle 295 196
+seg 18 im_miss_3_hero.rle 314 205
+seg 2 im_miss_3_baggage.rle 340 196
+seg 68 im_miss_4_hero.rle 359 205
+seg 17 im_miss_4_baggage.rle 385 196
+seg 49 im_miss_5_hero.rle 404 205
+seg 82 im_miss_5_baggage.rle 430 196
+
+# the tourists: on the left the one who hands the bag (lit only then); on the right the one who takes it: the figure and
+# its arm, both blinking every 4 seconds, the arm swapped for the hands holding the bag while it is handed over
+seg 40 im_tourist_left.rle 171 146
+seg 32 im_tourist_right_1.rle 452 140
+seg 130 im_tourist_right_2.rle 438 134
+seg 0 im_tourist_right_3.rle 436 152
+
+# score and clock: four digits (the hours' leading digit first), the colon, AM, PM, Game A / Game B
+digit 124,91,25,42,9,108,75 im_number_1_#.rle 290 104
+digit 125,92,26,43,10,109,76 im_number_2_#.rle 308 104
+digit 126,93,27,44,11,110,77 im_number_3_#.rle 332 104
+digit 127,94,28,45,12,111,78 im_number_4_#.rle 350 104
+seg 59 im_panel_time_colon.rle 326 110
+seg 90 im_panel_time_am.rle 266 104
+seg 123 im_panel_time_pm.rle 266 118
+seg 120 im_panel_game_a.rle 290 134
+seg 131 im_panel_game_b.rle 336 134
+button GameA btn_game_a_down.rle 553 42
+button GameB btn_game_b_down.rle 553 88
+button Time btn_time_down.rle 553 133
+
+# MISS lights with the first fall and stays (it is lit in the clock too); a turtle mark per fall, the third ends the game
+seg 47 im_panel_miss_0.rle 186 102
+seg 113 im_panel_miss_1.rle 176 114
+seg 128 im_panel_miss_2.rle 199 114
+seg 112 im_panel_miss_3.rle 222 114
+
+# the alarm: the bird (1) and one wing (2) in the alarm display and while it rings, the other wing (3) taking turns with
+# 2 while the S3 K4 line is held (the ringing animation; S3 K4 is no button of the table); 4 lit while the alarm is set.
+# 1, 34, 36, 41 and 55 light only in the lamp test after ACL: no role shown, so no picture (the package's fifth alarm
+# picture, which nothing else lights, is left out)
+seg 101 im_panel_alarm_1.rle 452 104
+seg 117 im_panel_alarm_2.rle 440 100
+seg 84 im_panel_alarm_3.rle 434 118
+seg 102 im_panel_alarm_4.rle 420 104
+none 1,34,36,41,55
+
+# the unit's buttons, drawn pressed while held
+button Left btn_left_down.rle 43 255
+button Right btn_right_down.rle 553 252
+button GameA btn_game_a_down.rle 553 42
+button GameB btn_game_b_down.rle 553 88
+button Time btn_time_down.rle 553 133
