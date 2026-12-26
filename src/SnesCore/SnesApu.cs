@@ -35,8 +35,13 @@ public sealed class SnesApu : ISpcBus
     public readonly SnesDsp Dsp;
     /// <summary>Ports written by the main CPU ($2140-$2143), read by the SPC700 at $F4-$F7.</summary>
     public readonly byte[] PortIn = new byte[4];
-    /// <summary>Ports written by the SPC700, read by the main CPU.</summary>
+    /// <summary>Ports written by the SPC700, read by the main CPU (through <see cref="ReadPortOut"/>).</summary>
     public readonly byte[] PortOut = new byte[4];
+    /// <summary>Each port's value before the SPC700's last write to it, and the SPC700 cycle of that write. The console catches
+    /// the SPC700 up a whole instruction at a time, so the instruction that crosses the moment of a CPU read has already run;
+    /// a write it made in a later cycle than that moment must not be seen yet (see <see cref="ReadPortOut"/>).</summary>
+    readonly byte[] _portOutBefore = new byte[4];
+    readonly long[] _portOutAt = new long[4];
 
     byte _control = 0xB0, _dspAddr;
     readonly byte[] _timerTarget = new byte[3];
@@ -76,7 +81,7 @@ public sealed class SnesApu : ISpcBus
     public void Reset()
     {
         _control = 0xB0; _dspAddr = 0;
-        Array.Clear(PortIn); Array.Clear(PortOut);
+        Array.Clear(PortIn); Array.Clear(PortOut); Array.Clear(_portOutBefore); Array.Clear(_portOutAt);
         Array.Clear(_timerTarget); Array.Clear(_timerStage); Array.Clear(_timerOut);
         _dspDiv = 0;
         Cycles = 0;
@@ -84,6 +89,14 @@ public sealed class SnesApu : ISpcBus
         Dsp.Reset();
         Smp.Reset();
     }
+
+    /// <summary>Port <paramref name="p"/> as the main CPU sees it at SPC700 cycle <paramref name="at"/>, after
+    /// <see cref="RunTo"/>(<paramref name="at"/>): the value before the SPC700's last write if that write's cycle comes later.
+    /// Without this, a handshake acknowledged in the last cycle of an instruction is seen a few cycles early: Parlor!
+    /// Mini 6 and Sankyo Fever! Fever! stream sound data three bytes per acknowledgement and read ports 2 and 3 right after
+    /// acknowledging, before the console overwrites them; seeing the acknowledgement early let the console's writes win the
+    /// race and the sound program ran off into its data (docs/cleanroom/SNESCORE.md "Timing constants").</summary>
+    public byte ReadPortOut(int p, long at) => _portOutAt[p] > at ? _portOutBefore[p] : PortOut[p];
 
     /// <summary>Runs the SPC700 until <see cref="Cycles"/> reaches <paramref name="target"/>.</summary>
     public void RunTo(long target)
@@ -164,7 +177,14 @@ public sealed class SnesApu : ISpcBus
                     break;
                 case 0xF2: _dspAddr = v; break;
                 case 0xF3: Dsp.Write(_dspAddr, v); break;
-                case >= 0xF4 and <= 0xF7: PortOut[a - 0xF4] = v; break;
+                case >= 0xF4 and <= 0xF7:
+                {
+                    int p = a - 0xF4;
+                    _portOutBefore[p] = PortOut[p];
+                    _portOutAt[p] = Cycles; // the cycle this write takes place in (Tick ran above)
+                    PortOut[p] = v;
+                    break;
+                }
                 case >= 0xFA and <= 0xFC: _timerTarget[a - 0xFA] = v; break;
             }
         }

@@ -209,10 +209,12 @@ public sealed partial class Snes : ICpuBus
         Cpu.IrqLine = _irqFlag || _sa1.SnesIrq;
     }
 
-    void CatchUpApu()
+    /// <summary>Runs the sound module up to the CPU's time; returns that time in SPC700 cycles.</summary>
+    long CatchUpApu()
     {
         long target = Pal ? _clock * 102400 / 2128137 : _clock * 5632 / 118125;
         Apu.RunTo(target);
+        return target;
     }
 
     void Tick(int n)
@@ -474,9 +476,9 @@ public sealed partial class Snes : ICpuBus
     {
         if (reg is >= 0x40 and < 0x80)
         {
-            CatchUpApu();
-            ApuPortLog?.Invoke(reg, Apu.PortOut[reg & 3], false);
-            return Apu.PortOut[reg & 3];
+            byte v = Apu.ReadPortOut(reg & 3, CatchUpApu());
+            ApuPortLog?.Invoke(reg, v, false);
+            return v;
         }
         if (reg == 0x80)
         {

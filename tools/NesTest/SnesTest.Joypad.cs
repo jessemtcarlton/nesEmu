@@ -2,7 +2,8 @@ using System.Text;
 using SnesCore;
 
 // snestest --part joypad: where the auto-joypad read starts and ends, measured by a program with the H/V counter latch.
-// snestest --roms <dir>: (opt-in) games that depend on that timing, from the user's Super NES folder.
+// snestest --roms <dir>: (opt-in) games that depend on that timing or on the sound ports' (SnesTest.Ports.cs), from the user's
+// Super NES folder.
 static partial class SnesTest
 {
     /// <summary>
@@ -134,6 +135,27 @@ static partial class SnesTest
             seen.Remove(atLogo);
             bool ok = seen.Count >= 4;
             Console.WriteLine($"  {(ok ? "PASS" : "FAIL")} {Path.GetFileNameWithoutExtension(name)} goes on after frame 1500 ({seen.Count} other pictures by frame 3000)");
+            if (!ok) failed++;
+        }
+        // Parlor! Mini 6 and Sankyo Fever! Fever! stream sound data in a race the SPC700 must win (SnesTest.Ports.cs); a lost
+        // race sends the sound program into its data, and the console then waits for it for good. The baseline's input script
+        // (SnesAddOnTest.Script) plays both into it with the port writes seen early.
+        foreach (string name in new[] { "Parlor! Mini 6 - Pachinko Jikki Simulation Game (Japan).zip", "Sankyo Fever! Fever! (Japan).zip" })
+        {
+            string path = Path.Combine(dir, name);
+            if (!File.Exists(path)) { Console.WriteLine($"  missing {path}"); continue; }
+            var s = new Snes();
+            s.Apu.DiscardOutput = true;
+            s.Load(LoadRomFile(path));
+            var seen = new HashSet<uint>();
+            for (int f = 1; f <= 3000; f++)
+            {
+                s.SetButtons(0, SnesAddOnTest.Script(f - 1));
+                s.RunFrame();
+                if (f > 2200 && f % 30 == 0) seen.Add(FrameHash(s));
+            }
+            bool ok = seen.Count >= 4;
+            Console.WriteLine($"  {(ok ? "PASS" : "FAIL")} {Path.GetFileNameWithoutExtension(name)} still runs after frame 2200 ({seen.Count} pictures by frame 3000, sound program at ${s.Apu.Smp.PC:X4})");
             if (!ok) failed++;
         }
         return failed;
