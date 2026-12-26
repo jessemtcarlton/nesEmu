@@ -629,7 +629,7 @@ Swept 2026-12-20 with NesTest addontest (branch nintendo-odd). Source: set sweep
 
 ## Super NES Super FX games (No-Intro)
 
-Swept 2026-12-25 with NesTest snessweep, 60 s per game, scripted input. Source: NesTest snessweep --json.
+Swept 2026-12-25 with NesTest snessweep --chip SuperFx, 60 s per game, scripted input. Source: NesTest snessweep --json.
 
 | Status | Titles | Share |
 |---|---|---|
@@ -652,7 +652,7 @@ Swept 2026-12-25 with NesTest snessweep, 60 s per game, scripted input. Source: 
 | Dirt Racer (Europe) (En,Fr,De) | ok | boots | 256x224 colours 64 lively 112/120 LoRom |
 | Dirt Trax FX (USA) | ok | boots | 256x224 colours 64 lively 113/120 LoRom |
 | Doom (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 74/120 LoRom; known issue: Doom blank at the sweep's end |
-| Star Fox (USA) (Rev 2) | ok | boots | 256x224 colours 57 lively 90/120 LoRom |
+| Star Fox (USA) (Rev 2) | ok | boots | 256x224 colours 58 lively 90/120 LoRom |
 | Star Fox 2 (USA, Europe) (Classic Mini, Switch Online) | ok | boots | 256x224 colours 64 lively 98/120 LoRom |
 | Stunt Race FX (USA) (Rev 1) | ok | boots | 256x224 colours 64 lively 108/120 LoRom |
 | Super Mario World 2 - Yoshi's Island (USA) (Rev 1) | ok | boots | 256x224 colours 58 lively 106/120 LoRom |
@@ -689,7 +689,7 @@ Swept 2026-12-25 with NesTest snessweep --chip Sa1, 30 s per game, scripted inpu
 | Itoi Shigesato no Bass Tsuri No. 1 (Japan) | ok | boots | 256x224 colours 64 lively 46/60 LoRom |
 | J.League '96 Dream Stadium (Japan) | ok | boots | 256x224 colours 50 lively 30/60 LoRom |
 | Jikkyou Oshaberi Parodius (Japan) | ok | boots | 256x224 colours 56 lively 39/60 LoRom |
-| Jumpin' Derby (Japan) | ok | boots | 256x224 colours 54 lively 56/60 LoRom |
+| Jumpin' Derby (Japan) | ok | boots | 256x224 colours 55 lively 56/60 LoRom |
 | Kakinoki Shougi (Japan) | ok | boots | 256x224 colours 20 lively 43/60 LoRom |
 | Kirby Super Star (USA) | ok | boots | 256x224 colours 64 lively 41/60 LoRom |
 | Kirby's Dream Land 3 (USA) | ok | boots | 256x224 colours 64 lively 43/60 LoRom |

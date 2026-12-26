@@ -1,5 +1,5 @@
 {
-  "comment": "NesTest baseline: per frame, FNV-1a of work RAM and of the picture (NES: CPU RAM and the 9-bit color indices at scanline 240 dot 0; Game Boy: WRAM+HRAM and the ARGB frame; Sega 8-bit: system RAM and the ARGB frame), DiffTest.DefaultInput on pad 1. Regenerate with `NesTest baseline record <this file>` after an intended behaviour change.",
+  "comment": "NesTest baseline: per frame, FNV-1a of work RAM and of the picture (NES: CPU RAM and the 9-bit color indices at scanline 240 dot 0; Game Boy: WRAM+HRAM and the ARGB frame; Sega 8-bit: system RAM and the ARGB frame; Mega Drive and 32X: 68000 RAM and the ARGB picture, the 32X's layer included; PC Engine and SuperGrafx: the work RAM (8 KB, 32 KB on the SuperGrafx) and the ARGB picture), DiffTest.DefaultInput on pad 1. Regenerate with `NesTest baseline record <this file>` after an intended behaviour change.",
   "frames": [
     600,
     1800,
@@ -32,12 +32,12 @@
       "crc": "14c66fca",
       "600": "4611e2df:30126de6",
       "1800": "ed644a8b:d5c72154",
-      "3000": "e813ee91:2b38a60e"
+      "3000": "e813ee91:919e1f69"
     },
     "set:Nintendo - Sufami Turbo/Poi Poi Ninja World (Japan).zip": {
       "system": "SufamiTurbo",
       "crc": "32b2b3dd",
-      "600": "14518a39:a771c699",
+      "600": "14518a39:5c14eb33",
       "1800": "d9d9b8d9:82e3c901",
       "3000": "b4f0492a:9fc9cea0"
     },
@@ -45,36 +45,36 @@
       "system": "SufamiTurbo",
       "crc": "72b4235f",
       "600": "922b73c6:2a3bcec5",
-      "1800": "89398ab0:3007428f",
-      "3000": "3e5cc7d2:1b132efe"
+      "1800": "89398ab0:907c31fd",
+      "3000": "3e5cc7d2:b850ab93"
     },
     "set:Nintendo - Sufami Turbo/SD Gundam Generation - Babylonia Kenkoku Senki (Japan).zip": {
       "system": "SufamiTurbo",
       "crc": "792d884c",
       "600": "7f179dec:2a3bcec5",
-      "1800": "684ba8a0:a7e3c4e5",
-      "3000": "551f358a:3eebec8b"
+      "1800": "684ba8a0:208c9885",
+      "3000": "551f358a:9aedefff"
     },
     "set:Nintendo - Sufami Turbo/SD Gundam Generation - Colony Kakutouki (Japan).zip": {
       "system": "SufamiTurbo",
       "crc": "c5dfa8fd",
       "600": "f68a08dc:44aa1dc5",
-      "1800": "c7e7a076:045b7c1a",
-      "3000": "4181f219:045b7c1a"
+      "1800": "c7e7a076:d03dc331",
+      "3000": "4181f219:d03dc331"
     },
     "set:Nintendo - Sufami Turbo/SD Gundam Generation - Gryps Senki (Japan).zip": {
       "system": "SufamiTurbo",
       "crc": "48ecae44",
       "600": "9ae15511:bb20c2c5",
-      "1800": "fa99b21f:d2aec28f",
-      "3000": "ff0f2ec8:28886ae2"
+      "1800": "fa99b21f:1db0462c",
+      "3000": "ff0f2ec8:7d7c66e7"
     },
     "set:Nintendo - Sufami Turbo/SD Gundam Generation - Ichinen Sensouki (Japan).zip": {
       "system": "SufamiTurbo",
       "crc": "afd74dcb",
       "600": "579a6b2a:23191ec5",
-      "1800": "817c8fb0:e1208710",
-      "3000": "3e49011c:46fd85dc"
+      "1800": "817c8fb0:641c04fb",
+      "3000": "3e49011c:6b3cb68a"
     },
     "set:Nintendo - Sufami Turbo/SD Gundam Generation - Zanscare Senki (Japan).zip": {
       "system": "SufamiTurbo",
@@ -94,7 +94,7 @@
       "system": "SufamiTurbo",
       "crc": "04939d14",
       "600": "2a09944e:97a945d2",
-      "1800": "315cebe0:f8438505",
+      "1800": "315cebe0:2a9e110e",
       "3000": "c570c39c:79751895"
     }
   }

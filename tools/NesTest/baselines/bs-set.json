@@ -1,5 +1,5 @@
 {
-  "comment": "NesTest baseline: per frame, FNV-1a of work RAM and of the picture (NES: CPU RAM and the 9-bit color indices at scanline 240 dot 0; Game Boy: WRAM+HRAM and the ARGB frame; Sega 8-bit: system RAM and the ARGB frame), DiffTest.DefaultInput on pad 1. Regenerate with `NesTest baseline record <this file>` after an intended behaviour change.",
+  "comment": "NesTest baseline: per frame, FNV-1a of work RAM and of the picture (NES: CPU RAM and the 9-bit color indices at scanline 240 dot 0; Game Boy: WRAM+HRAM and the ARGB frame; Sega 8-bit: system RAM and the ARGB frame; Mega Drive and 32X: 68000 RAM and the ARGB picture, the 32X's layer included; PC Engine and SuperGrafx: the work RAM (8 KB, 32 KB on the SuperGrafx) and the ARGB picture), DiffTest.DefaultInput on pad 1. Regenerate with `NesTest baseline record <this file>` after an intended behaviour change.",
   "frames": [
     600,
     1800,
@@ -17,8 +17,8 @@
       "system": "Satellaview",
       "crc": "b9a968ff",
       "600": "ad9b6e40:d60308f2",
-      "1800": "21d3eb71:c38ccb23",
-      "3000": "59872a59:813de812"
+      "1800": "21d3eb71:14acd6ff",
+      "3000": "59872a59:254223e7"
     },
     "set:Nintendo - Satellaview/Air Management II - Koukuu Ou wo Mezase (Japan) (4-14).zip": {
       "system": "Satellaview",
@@ -143,7 +143,7 @@
       "system": "Satellaview",
       "crc": "3c3505c8",
       "600": "6f56d507:e4933e0f",
-      "1800": "ccb47ba3:5b5dbe1d",
+      "1800": "ccb47ba3:583ef4d9",
       "3000": "67124cf2:d2f03bd3"
     },
     "set:Nintendo - Satellaview/BS KureKure Mou Race - 2 Tsuki-Gou (Japan) (Data Pack).zip": {
@@ -157,8 +157,8 @@
       "system": "Satellaview",
       "crc": "d255a537",
       "600": "0dc75fbe:a0eafd5d",
-      "1800": "056fc364:1712e36d",
-      "3000": "fc22e83d:11cda1db"
+      "1800": "8f49d5d9:1712e36d",
+      "3000": "fc22e83d:722ac4f3"
     },
     "set:Nintendo - Satellaview/BS Nichibutsu Mahjong - Mahjong Taikai (Japan) (10-17).zip": {
       "system": "Satellaview",
@@ -241,8 +241,8 @@
       "system": "Satellaview",
       "crc": "1f253aa5",
       "600": "fd29afd7:b545c221",
-      "1800": "6c6b21a0:c3821900",
-      "3000": "ac8d7213:b9e1d4e6"
+      "1800": "6c6b21a0:6173f700",
+      "3000": "ac8d7213:17a5ff4a"
     },
     "set:Nintendo - Satellaview/BS Super Mario Collection - Dai-3-shuu (Japan) (3-17) (SoundLink).zip": {
       "system": "Satellaview",
@@ -263,7 +263,7 @@
       "crc": "dedb049d",
       "600": "756407a7:eda473fb",
       "1800": "8ffdd175:7ff80e64",
-      "3000": "b7eb2ecc:44c4fac4"
+      "3000": "b7eb2ecc:41384684"
     },
     "set:Nintendo - Satellaview/BS Super Mario USA - Power Challenge - Dai-3-kai (Japan) (SoundLink).zip": {
       "system": "Satellaview",
@@ -277,7 +277,7 @@
       "crc": "d05b537c",
       "600": "9418c088:eda473fb",
       "1800": "32382b67:4906763f",
-      "3000": "1424fcab:bc4023e3"
+      "3000": "1424fcab:947c061c"
     },
     "set:Nintendo - Satellaview/BS Tantei Club - Yuki ni Kieta Kako - Chuuhen (Japan) (6-14).zip": {
       "system": "Satellaview",
@@ -403,14 +403,14 @@
       "crc": "588e828f",
       "600": "bc265828:bf81c6f7",
       "1800": "57557c4f:3c47f221",
-      "3000": "83868727:0b69d322"
+      "3000": "04864d6d:dff59e24"
     },
     "set:Nintendo - Satellaview/Chou Aniki - Bakuretsu Rantou Hen (Japan).zip": {
       "system": "Satellaview",
       "crc": "0f68f2d4",
       "600": "f5379647:44aa1dc5",
       "1800": "0a468d30:ee83caa6",
-      "3000": "6673fe58:38ba86f8"
+      "3000": "6673fe58:e66457fb"
     },
     "set:Nintendo - Satellaview/Chrono Trigger - Character Zukan (Japan).zip": {
       "system": "Satellaview",
@@ -423,7 +423,7 @@
       "system": "Satellaview",
       "crc": "8e150196",
       "600": "413cde0f:7dfc6795",
-      "1800": "104ede72:830723cc",
+      "1800": "fa711df9:830723cc",
       "3000": "d73db137:e1c1169d"
     },
     "set:Nintendo - Satellaview/Chrono Trigger - Music Library (Japan).zip": {
@@ -471,16 +471,16 @@
     "set:Nintendo - Satellaview/Daibakushou Jinsei Gekijou (Japan).zip": {
       "system": "Satellaview",
       "crc": "5eb7a3e5",
-      "600": "61e56d0a:fd1163a7",
-      "1800": "9261da53:fe3ccbc3",
-      "3000": "fbd7a75d:cea6b35c"
+      "600": "61e56d0a:757096a7",
+      "1800": "9261da53:95cb6038",
+      "3000": "fbd7a75d:7b05415c"
     },
     "set:Nintendo - Satellaview/Darius Force (Japan).zip": {
       "system": "Satellaview",
       "crc": "2c7e4397",
       "600": "7e984818:b28d9b43",
-      "1800": "4d2b1d6d:e1e50547",
-      "3000": "5e8a4035:b61ba04a"
+      "1800": "4d2b1d6d:3ac562fe",
+      "3000": "5e8a4035:7f6df584"
     },
     "set:Nintendo - Satellaview/Derby Stallion BS (Japan).zip": {
       "system": "Satellaview",
@@ -508,7 +508,7 @@
       "crc": "62b6016d",
       "600": "1c0d1bbf:cffdc47e",
       "1800": "18cf330b:cebc7b86",
-      "3000": "cfd0b69a:902d710a"
+      "3000": "cfd0b69a:69f4fcd9"
     },
     "set:Nintendo - Satellaview/Dezaemon BSX Version - Sugoi STG 2 - Crystal Guardian (Japan) (En).zip": {
       "system": "Satellaview",
@@ -564,7 +564,7 @@
       "crc": "12be0709",
       "600": "9d542482:21cc0f72",
       "1800": "90972717:42602cd1",
-      "3000": "7292bdd2:7bf0712d"
+      "3000": "7292bdd2:f9293da0"
     },
     "set:Nintendo - Satellaview/Excitebike - Bunbun Mario Battle - Stadium 1 (Japan) (6-29) (SoundLink).zip": {
       "system": "Satellaview",
@@ -633,8 +633,8 @@
       "system": "Satellaview",
       "crc": "927ba7c2",
       "600": "fc07344e:16229c7c",
-      "1800": "85cdb896:9b0803ef",
-      "3000": "64ce6f3a:0ba9b4df"
+      "1800": "85cdb896:edc8b9ef",
+      "3000": "1f9b42d0:0ba9b4df"
     },
     "set:Nintendo - Satellaview/Gambler Jiko Chuushinha 2 - Dorapon Quest (Japan) (12-19).zip": {
       "system": "Satellaview",
@@ -654,8 +654,8 @@
       "system": "Satellaview",
       "crc": "fb1a2e4d",
       "600": "e95bba5d:a2921dc5",
-      "1800": "183f93ea:68b41417",
-      "3000": "e0c665ce:b4126e4c"
+      "1800": "183f93ea:41695fa6",
+      "3000": "e0c665ce:75c4288a"
     },
     "set:Nintendo - Satellaview/Heisei Gunjin Shougi (Japan).zip": {
       "system": "Satellaview",
@@ -669,7 +669,7 @@
       "crc": "721bc7ca",
       "600": "7e4a2ae9:d6a2ad43",
       "1800": "c9c46a79:d9acd7c4",
-      "3000": "e6565337:c7ca243d"
+      "3000": "e6565337:08762f5e"
     },
     "set:Nintendo - Satellaview/Jewel of Live (Japan).zip": {
       "system": "Satellaview",
@@ -695,16 +695,16 @@
     "set:Nintendo - Satellaview/Jissen! Pachi-Slot Hisshouhou! Yamasa Densetsu (Japan).zip": {
       "system": "Satellaview",
       "crc": "02bd3715",
-      "600": "dd925998:e7122492",
-      "1800": "bdaee40d:b7172292",
-      "3000": "14693ccc:60dbc31c"
+      "600": "dd925998:04484f45",
+      "1800": "bdaee40d:c23c7bf2",
+      "3000": "14693ccc:a0aa970c"
     },
     "set:Nintendo - Satellaview/Kaizou Choujin Shubibinman Zero (Japan).zip": {
       "system": "Satellaview",
       "crc": "26a4f6c3",
       "600": "cd2fcef0:205a08ab",
-      "1800": "8b21221b:93ce580d",
-      "3000": "92228d58:94315aea"
+      "1800": "8b21221b:a26bd045",
+      "3000": "92228d58:0ea9e1c5"
     },
     "set:Nintendo - Satellaview/Kanaderu Score (5-7) + Yusuke Akamatsu Theater (5-7) (Japan).zip": {
       "system": "Satellaview",
@@ -716,7 +716,7 @@
     "set:Nintendo - Satellaview/Kessen! Dokapon Oukoku IV - Densetsu no Yuusha-tachi (Japan).zip": {
       "system": "Satellaview",
       "crc": "e6a2e0d8",
-      "600": "44c7d941:fb351a03",
+      "600": "44c7d941:493e6603",
       "1800": "4b9cc2df:52b21235",
       "3000": "99d6d146:a06b9eaa"
     },
@@ -779,7 +779,7 @@
     "set:Nintendo - Satellaview/Kirby no Omochabako - Hoshi Kuzushi (Japan).zip": {
       "system": "Satellaview",
       "crc": "3dbbd86a",
-      "600": "4f2ab212:3c63335f",
+      "600": "4f2ab212:9606ce5f",
       "1800": "91806c8f:b026fda3",
       "3000": "bb8ae5b5:02529db0"
     },
@@ -851,7 +851,7 @@
       "crc": "25e19b04",
       "600": "1fe4d180:047c077c",
       "1800": "a2cc238a:c2feccc5",
-      "3000": "ffab371c:40de3fff"
+      "3000": "ffab371c:fa6a649f"
     },
     "set:Nintendo - Satellaview/Let's Pachinko Nante Gindama 1 (Japan).zip": {
       "system": "Satellaview",
@@ -913,15 +913,15 @@
       "system": "Satellaview",
       "crc": "c6f54c8d",
       "600": "0ef1c1fd:f157d423",
-      "1800": "c00f5c53:2396ce4b",
+      "1800": "c00f5c53:24674a6b",
       "3000": "20866840:b4971169"
     },
     "set:Nintendo - Satellaview/Lord Monarch (Japan).zip": {
       "system": "Satellaview",
       "crc": "d3dedfcc",
       "600": "b9940369:4848744d",
-      "1800": "ad898d47:6dfde920",
-      "3000": "cc9c1c64:42005114"
+      "1800": "ad898d47:feac1cae",
+      "3000": "cc9c1c64:5100957e"
     },
     "set:Nintendo - Satellaview/Mario Paint - BS Ban (Japan).zip": {
       "system": "Satellaview",
@@ -962,7 +962,7 @@
       "system": "Satellaview",
       "crc": "ac79849c",
       "600": "47bb5ca8:cff5226f",
-      "1800": "1f9012ab:f5c864a1",
+      "1800": "1f9012ab:1ab0e124",
       "3000": "68ea4d81:929e1baa"
     },
     "set:Nintendo - Satellaview/Nintama Rantarou 2 (Japan).zip": {
@@ -989,30 +989,30 @@
     "set:Nintendo - Satellaview/Panel de Pon - Event '98 (Japan) (1-11).zip": {
       "system": "Satellaview",
       "crc": "725bf3af",
-      "600": "2fe0a01c:933e32e8",
-      "1800": "481e9fe8:19633be1",
+      "600": "2fe0a01c:ea330313",
+      "1800": "481e9fe8:ec8afc18",
       "3000": "755c2f48:731dce56"
     },
     "set:Nintendo - Satellaview/Panel de Pon - Event '98 (Japan) (12-28).zip": {
       "system": "Satellaview",
       "crc": "720a850c",
-      "600": "2fe0a01c:933e32e8",
-      "1800": "481e9fe8:19633be1",
+      "600": "2fe0a01c:ea330313",
+      "1800": "481e9fe8:ec8afc18",
       "3000": "755c2f48:731dce56"
     },
     "set:Nintendo - Satellaview/Panel de Pon - Event Version 2 (Japan).zip": {
       "system": "Satellaview",
       "crc": "40812ce4",
-      "600": "cda42beb:933e32e8",
-      "1800": "0e22005c:03b87abe",
-      "3000": "bfad6359:522ee991"
+      "600": "cda42beb:ea330313",
+      "1800": "0e22005c:f781c902",
+      "3000": "bfad6359:5c07209c"
     },
     "set:Nintendo - Satellaview/Pico Pico Pirates (Japan).zip": {
       "system": "Satellaview",
       "crc": "380440dc",
       "600": "dcf2cd58:9e91c5d4",
-      "1800": "f8be3546:2abf5f31",
-      "3000": "20fc1775:21a50950"
+      "1800": "f8be3546:c542a11d",
+      "3000": "20fc1775:604b4368"
     },
     "set:Nintendo - Satellaview/Radical Dreamers - Nusume Nai Houseki (Japan) (2-24).zip": {
       "system": "Satellaview",
@@ -1144,8 +1144,8 @@
       "system": "Satellaview",
       "crc": "9def9c5f",
       "600": "611d7432:f20e1ee5",
-      "1800": "3743f0f4:c2913a49",
-      "3000": "a05774fa:c8f46d6a"
+      "1800": "3743f0f4:4e53a034",
+      "3000": "a05774fa:d29aa843"
     },
     "set:Nintendo - Satellaview/Spriggan Powered BS - Prelude (Japan) (SoundLink).zip": {
       "system": "Satellaview",
@@ -1158,7 +1158,7 @@
       "system": "Satellaview",
       "crc": "23c688e9",
       "600": "95afc7d3:3af8a82a",
-      "1800": "f7daa712:8f63ba05",
+      "1800": "f7daa712:fad2768f",
       "3000": "3f062d4b:e925e8a1"
     },
     "set:Nintendo - Satellaview/Sugoi RPG - Kouhen (Japan).zip": {
@@ -1173,7 +1173,7 @@
       "crc": "75993866",
       "600": "a9be36ce:04033720",
       "1800": "9da7293d:208c7f36",
-      "3000": "6d6ecec4:d3828b16"
+      "3000": "6d6ecec4:f84932de"
     },
     "set:Nintendo - Satellaview/Super Bomberman (Japan) (En) (5-20).zip": {
       "system": "Satellaview",
@@ -1192,9 +1192,9 @@
     "set:Nintendo - Satellaview/Super E.D.F. (Japan).zip": {
       "system": "Satellaview",
       "crc": "2dd53ba4",
-      "600": "61e8f024:132fe8f9",
-      "1800": "68b2fb3c:81737c20",
-      "3000": "c7bba92a:3e4ab7c2"
+      "600": "61e8f024:1627fcaf",
+      "1800": "68b2fb3c:c2d28a25",
+      "3000": "c7bba92a:1dca8ed2"
     },
     "set:Nintendo - Satellaview/Super Famicom Wars BS Ban - Hagoromo-jima (Japan).zip": {
       "system": "Satellaview",
@@ -1213,8 +1213,8 @@
     "set:Nintendo - Satellaview/Super Fire Pro Wrestling (Japan).zip": {
       "system": "Satellaview",
       "crc": "dfd7b14d",
-      "600": "24498bc5:3415e76e",
-      "1800": "97ca8941:490f3a26",
+      "600": "24498bc5:3163e76e",
+      "1800": "97ca8941:b3feb883",
       "3000": "8c2433a6:32d166fc"
     },
     "set:Nintendo - Satellaview/Super Formation Soccer (Japan).zip": {
@@ -1249,14 +1249,14 @@
       "system": "Satellaview",
       "crc": "52a63ea3",
       "600": "a9474469:48655dff",
-      "1800": "77097cb7:fdb35c61",
-      "3000": "93fcede5:c2536649"
+      "1800": "77097cb7:3a24b00f",
+      "3000": "93fcede5:b7e20b4b"
     },
     "set:Nintendo - Satellaview/Super Puyo Puyo (Japan).zip": {
       "system": "Satellaview",
       "crc": "f12266bc",
       "600": "3555cd83:5f802ce1",
-      "1800": "aed88d3c:d15ef8e3",
+      "1800": "aed88d3c:9aea6fe3",
       "3000": "22137dcf:143fd7ee"
     },
     "set:Nintendo - Satellaview/Super Puyo Puyo Tsuu BS Ban (Japan).zip": {
@@ -1306,41 +1306,41 @@
       "crc": "5841c08e",
       "600": "8c933345:2f91f40e",
       "1800": "172b8561:1163504b",
-      "3000": "c74c32d7:3436b9aa"
+      "3000": "c74c32d7:bf957cb1"
     },
     "set:Nintendo - Satellaview/Sutte Hakkun - BS Version 2 (Japan) (10-6).zip": {
       "system": "Satellaview",
       "crc": "1953fe8f",
       "600": "4e48f620:8fc0e531",
       "1800": "d7bac3fb:65fb0eb2",
-      "3000": "bc19045b:250d5efb"
+      "3000": "bc19045b:b3085bf3"
     },
     "set:Nintendo - Satellaview/Sutte Hakkun - BS Version 2 (Japan) (10-8).zip": {
       "system": "Satellaview",
       "crc": "da3c8618",
       "600": "4e48f620:8fc0e531",
       "1800": "d7bac3fb:65fb0eb2",
-      "3000": "bc19045b:250d5efb"
+      "3000": "bc19045b:b3085bf3"
     },
     "set:Nintendo - Satellaview/Sutte Hakkun - BS Version 2 (Japan) (6-3).zip": {
       "system": "Satellaview",
       "crc": "086d1239",
       "600": "29b187ab:8fc0e531",
       "1800": "5fba54ed:65fb0eb2",
-      "3000": "1959ddfb:250d5efb"
+      "3000": "1959ddfb:b3085bf3"
     },
     "set:Nintendo - Satellaview/Sutte Hakkun - Event Version (Japan).zip": {
       "system": "Satellaview",
       "crc": "8cdd1054",
       "600": "0c017c51:b472856a",
       "1800": "3ab2143f:95ae318f",
-      "3000": "b0c6f152:f0d0ac18"
+      "3000": "b0c6f152:96fb5809"
     },
     "set:Nintendo - Satellaview/Table Game Daisyugo!! Shougi Mahjong Hanafuda (Japan).zip": {
       "system": "Satellaview",
       "crc": "47e3047e",
       "600": "d60b09ed:9e0d6d5b",
-      "1800": "56b595ec:eed4bbb2",
+      "1800": "56b595ec:bccf4ed7",
       "3000": "63e74c44:3401d58e"
     },
     "set:Nintendo - Satellaview/Tamori no Picross (Japan) (6-13).zip": {
@@ -1367,16 +1367,16 @@
     "set:Nintendo - Satellaview/Tsuri Tarou (Japan).zip": {
       "system": "Satellaview",
       "crc": "5e53ef4a",
-      "600": "ca175362:a8917383",
-      "1800": "003c18af:9d1eb725",
-      "3000": "a4c947bd:ff05090a"
+      "600": "ca175362:8aaed95c",
+      "1800": "003c18af:f5a3fd6b",
+      "3000": "a4c947bd:07e7a200"
     },
     "set:Nintendo - Satellaview/Undake 30 - Uragame Daisakusen (Japan).zip": {
       "system": "Satellaview",
       "crc": "737eee85",
-      "600": "7519950f:42c3b5c5",
-      "1800": "7519950f:42c3b5c5",
-      "3000": "7519950f:42c3b5c5"
+      "600": "43719642:42c3b5c5",
+      "1800": "43719642:42c3b5c5",
+      "3000": "43719642:42c3b5c5"
     },
     "set:Nintendo - Satellaview/User Same Game (Japan) (Data Pack).zip": {
       "system": "Satellaview",
@@ -1473,15 +1473,15 @@
       "system": "Satellaview",
       "crc": "97a68e79",
       "600": "15b6f08e:38b802a6",
-      "1800": "2f0efb3b:bf4a8ca5",
-      "3000": "8e438067:78eded50"
+      "1800": "2f0efb3b:5cff8655",
+      "3000": "8e438067:cd086050"
     },
     "set:Nintendo - Satellaview/Zelda no Densetsu - Kamigami no Triforce (Japan) (5-21).zip": {
       "system": "Satellaview",
       "crc": "32dcb439",
       "600": "15b6f08e:38b802a6",
-      "1800": "2f0efb3b:bf4a8ca5",
-      "3000": "8e438067:78eded50"
+      "1800": "2f0efb3b:5cff8655",
+      "3000": "8e438067:cd086050"
     },
     "set:Nintendo - Satellaview/Zootto Mahjong! - Preview Ban (Japan).zip": {
       "system": "Satellaview",

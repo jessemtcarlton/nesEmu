@@ -2,7 +2,7 @@
   "set": "snes-superfx",
   "name": "Super NES Super FX games (No-Intro)",
   "date": "2026-12-25",
-  "tool": "NesTest snessweep, 60 s per game, scripted input",
+  "tool": "NesTest snessweep --chip SuperFx, 60 s per game, scripted input",
   "source": "NesTest snessweep --json",
   "games": [
     {
@@ -27,7 +27,7 @@
       "title": "Star Fox (USA) (Rev 2)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 57 lively 90/120 LoRom"
+      "reason": "256x224 colours 58 lively 90/120 LoRom"
     },
     {
       "title": "Star Fox 2 (USA, Europe) (Classic Mini, Switch Online)",

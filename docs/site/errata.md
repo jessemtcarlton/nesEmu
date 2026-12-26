@@ -339,3 +339,51 @@ sources in `docs/cleanroom/FMTOWNS.md`).
   `docs/cleanroom/SNESCORE.md` and `docs/cleanroom/SNESCHIPS.md`.
 - **Confidence**: likely (many games agree and none contradicts, but no test program or document confirms it).
 - **Status**: drafted, not offered (2026-12-25).
+
+---
+
+## Super NES: BGnHOFS keeps more than 10 bits between its two writes
+
+- **Document**: fullsnes (nocash, problemkaputt.de/fullsnes.htm), "210Dh - BG1HOFS ... 2114h - BG4VOFS".
+- **Says**: "1st Write: Lower 8bit; 2nd Write: Upper 2bit", and `BGnHOFS = (Current<<8) | (Prev&~7) | ((Reg>>8)&7)`.
+- **Shown**: the formula is right only if Reg keeps bits 8-10 of the first write's result until the second write: the
+  second write takes the scroll's low three bits from there. Read as a 10-bit register (as "Upper 2bit" suggests), bit 2 of
+  the low byte is lost, and every horizontal scroll with bit 2 set is drawn 4 pixels to the left. Walking right in
+  Earthworm Jim, BG1's scroll then reads 58h, 59h, 5Ah, 5Bh, 58h, 59h... instead of counting up, and the picture judders;
+  Aladdin's street judders the same way. Kept whole, both scroll smoothly.
+- **Evidence**: `NesTest snesscrolltest` ("BGnHOFS 5Ch then 00h: scrolled by 92"; with the register cut to 10 bits the
+  column is found at the scroll of 88); `NesTest snesscrolltest --roms <Super NES set>` (Earthworm Jim and Super Mario World
+  walking right: BG1's scroll never steps back; in Super Mario World it stepped back 77 times in 600 frames before).
+- **Proposed correction**: add after the formula: "Reg here is the value the previous write left, including its bits 8-10
+  (the low byte's three low bits after a 1st write); only bits 0-9 are used as the scroll offset."
+- **In BeamRacer**: `src/SnesCore/SnesPpu.cs` (`Write`, $210D-$2114; the renderer cuts to 10 bits in `SnesPpu.Render.cs`);
+  clean-room note in `docs/cleanroom/SNESCORE.md`.
+- **Confidence**: confirmed (three games and the formula agree).
+- **Status**: drafted (2026-12-25).
+
+---
+
+## Super NES: HDMA started mid-frame, case 1 begins without a transfer
+
+- **Document**: fullsnes, "SNES DMA and HDMA Notes", "Starting HDMA midframe".
+- **Says**: case 1 (420Ch still zero, the frame's first HDMA) "will behave as expected (src increases, and remain decreases
+  from 02h downto 00h)"; case 2 (420Ch already nonzero) starts "with do_transfer=1", and "Case 2 may need more research".
+  The lead-in says the starting point "seems to depend on whether any HDMA channels were already active in the current
+  frame", while the two cases are named by 420Ch's value; which of the two decides is left open. Whether case 1's first
+  line counts the remain count down or fetches an entry at once is not stated either; the recipe's "42xAh=01h ;remain
+  count" (a count of 1 left to run out before the table at 43x8h is read) is the basis taken here.
+- **Shown**: "as expected" means the channel starts with do_transfer=0: on its first line it only counts the line counter
+  down, then reads the next entry from the table address. Aladdin (USA) sets its foreground channel's table address in
+  vertical blank, leaves the line counter at 01h and enables the channel from an IRQ at line 8. Starting with a transfer,
+  the table's line count 01h and first data byte go to BG2HOFS and the foreground awnings are drawn at the wrong scroll,
+  jumping by 256 pixels every few frames; starting without one, the parallax bands come out right. BeamRacer picks the
+  case by HDMAEN's value at the write (as the cases are named), so a game that clears HDMAEN mid-frame and enables a channel
+  again later in the same frame is treated as case 1 even though channels were active earlier in the frame (untested: no
+  game or test program seen doing it). That case 1's first line only counts down follows the recipe's remain count of 1.
+- **Evidence**: `NesTest snesscrolltest` ("HDMA started mid-frame as the frame's first channel" and "HDMA channel added
+  mid-frame beside a running one"); `NesTest snesscrolltest --roms <Super NES set>` (Aladdin, first street).
+- **Proposed correction**: "Case 1 ... behaves as expected: the channel starts with do_transfer=0, so its first line only
+  decrements the remain count (taken from 43xAh) and, when that reaches 0, fetches the next entry from 43x8h/43x9h."
+- **In BeamRacer**: `src/SnesCore/Snes.cs` (`WriteIo`, $420C); clean-room note in `docs/cleanroom/SNESCORE.md`.
+- **Confidence**: likely (one game; case 2 follows the document and no game is known to need it).
+- **Status**: drafted (2026-12-25).
