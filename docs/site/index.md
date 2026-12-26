@@ -26,7 +26,7 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 6 partial, 1 in progress, 2 queued |
 | Core and CPU projects | 19 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 268,431 in 1,419 files |
+| Source lines (non-blank C# and assembly) | 268,967 in 1,422 files |
 | Test commands | 150 `NesTest` commands (`tools/NesTest/Program.cs`) |
 | Games checked by sweeps | 8,397 titles in 28 sets, 7,676 ok (91.4%) |
 
@@ -38,7 +38,7 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 |---|---|---|---|---|---|---|---|
 | [NES / Famicom](#nes--famicom) | done | NES / Famicom (No-Intro, headered): 1262 of 1392 ok, 123 flagged, 2026-12-19 | 20 match, 0 close of 20 | None for cartridges; FDS built-in, original optional | 13,634 | 10 | [core](cores/nes.md), [compat](compat/nes.md) |
 | [Game Boy / Game Boy Color](#game-boy--game-boy-color) | done | Game Boy (No-Intro): 1047 of 1051 ok, 1 flagged, 2026-12-19<br>Game Boy Color (No-Intro): 916 of 928 ok, 4 flagged, 2026-12-19 | gb: 14 match, 5 close of 20; gbc: 0 match, 6 close of 20 | Built-in; original optional | 4,980 | 9 | [core](cores/gb.md), [compat](compat/gb.md) |
-| [Super NES / Super Famicom](#super-nes--super-famicom) | done | Super NES / Super Famicom (No-Intro): 270 of 300 ok, 27 flagged, 2026-12-25<br>Satellaview (branch nintendo-odd, not merged): 177 of 212 ok, 5 flagged, 2026-12-20<br>Super NES Super FX games (No-Intro): 8 of 9 ok, 1 flagged, 2026-12-25<br>Super NES / Super Famicom, SA-1 games: 33 of 34 ok, 1 flagged, 2026-12-25 | 7 match, 10 close of 20 | Built-in; none needed | 8,725 | 23 | [core](cores/snes.md), [compat](compat/snes.md) |
+| [Super NES / Super Famicom](#super-nes--super-famicom) | done | Super NES / Super Famicom (No-Intro): 270 of 300 ok, 27 flagged, 2026-12-25<br>Satellaview (branch nintendo-odd, not merged): 177 of 212 ok, 5 flagged, 2026-12-20<br>Super NES Super FX games (No-Intro): 8 of 9 ok, 1 flagged, 2026-12-25<br>Super NES / Super Famicom, SA-1 games: 33 of 34 ok, 1 flagged, 2026-12-25 | 7 match, 10 close of 20 | Built-in; none needed | 8,840 | 26 | [core](cores/snes.md), [compat](compat/snes.md) |
 | [Game Boy Advance](#game-boy-advance) | done | not yet swept | 10 match, 8 close of 20 | Built-in; original optional | 4,833 | 11 | [core](cores/gba.md), [compat](compat/gba.md) |
 | [SG-1000 / Master System / Game Gear](#sg-1000--master-system--game-gear) | done | SG-1000 (No-Intro): 73 of 73 ok, 2026-12-20<br>Master System / Mark III (No-Intro): 347 of 348 ok, 2026-12-20<br>Game Gear (No-Intro): 353 of 354 ok, 2026-12-20 | sg1000: 3 match, 17 close of 20; sms: 18 match, 2 close of 20; gg: 20 match, 0 close of 20 | None needed | 3,105 | 10 | [core](cores/sega8.md), [compat](compat/sega8.md) |
 | [Mega Drive / Genesis / 32X / Sega CD](#mega-drive--genesis--32x--sega-cd) | done | Mega Drive / Genesis (No-Intro): 923 of 932 ok, 6 flagged, 2026-12-20<br>32X (No-Intro): 34 of 34 ok, 2026-12-20<br>Sega CD / Mega-CD: 14 of 62 ok, 48 flagged, 2026-12-23<br>Sega CD / Mega-CD (the user's BIOS files: bios_CD_U/E/J.bin): 51 of 62 ok, 11 flagged, 2026-12-23 | md: 14 match, 6 close of 20; 32x: 0 match, 9 close of 20; segacd: 0 match, 0 close of 6 | None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional | 12,280 | 14 | [core](cores/md.md), [compat](compat/md.md) |
@@ -374,6 +374,10 @@ As stated in the repository (the source column says where); `docsite` does not r
 | Super NES / Super Famicom | Super FX | `NesTest gsutest` | 184 / 184 (synthetic GSU and 65C816 programs; two runs) | branch gsu-state-fix |
 | Super NES / Super Famicom | PeterLemon GSUTest (31 instruction programs) | `NesTest sneschips trace <rom> 300 --pngs 300` | all rows PASS (pictures looked at) | branch snes-superfx |
 | Super NES / Super Famicom | H/V timer IRQ inside the DRAM refresh | `NesTest gsutest` | an HTIME of 8Ch inside the refresh raises the IRQ (fixed on branch snes-superfx: HTIME 83h-8Ch always, up to about 8Fh, were lost before; Ring ni Kakero, HTIME 8Eh, changed in the baseline) | branch snes-superfx |
+| Super NES / Super Famicom | Auto-joypad read timing (synthetic program, H/V counter latch) | `NesTest snestest --part joypad` | 5 / 5: first read at H=74.5, starts within H=32.5-95.5 on a 256-clock grid, 4224 clocks long | branch snes-aero-hang |
+| Super NES / Super Famicom | Port writes seen from their cycle, both ways (synthetic programs on both CPUs) | `NesTest snestest --part ports` | 4 / 4: about 8000 of 25700 reads of $2140 fall inside the SPC700's writing instruction and see the value from before its write; about 1340 of 9390 SPC700 reads of $F4 fall inside the instruction crossing a CPU write and see the last write before their cycle, none run ahead of a CPU write | branch snes-aero-hang |
+| Super NES / Super Famicom | NMI enabled during the vblank (synthetic program) | `NesTest snestest --part nmi` | 1 / 1: taken after the instruction that follows STA $4200, as fullsnes describes | branch snes-aero-hang |
+| Super NES / Super Famicom | Games that depend on the auto-joypad, port and NMI timing (opt-in, the user's games) | `NesTest snestest --roms <Super NES folder>` | 8 / 8: Aero the Acro-Bat 1 and 2 past the Iguana logo; Parlor! Mini 6, Sankyo Fever! Fever!, Dream Basketball - Dunk & Hoop, Mega Man Soccer and The Lost Vikings 1 and 2 still running after frame 2200 (Aero failed before the auto-joypad fix, the pachinko games without the SPC700-to-CPU port fix, Dream Basketball without the CPU-to-SPC700 one, Mega Man Soccer with the NMI taken straight after enabling it, the Lost Vikings games with the CPU-to-SPC700 details wrong) | branch snes-aero-hang |
 | Super NES / Super Famicom | BGnHOFS write-twice and HDMA started mid-frame (synthetic ROMs; --roms: Aladdin, Earthworm Jim, Super Mario World) | `NesTest snesscrolltest --roms <set>` | 8 / 8 (two runs); fixed on branch snes-aladdin-flicker: horizontal scroll lost bit 2 of the low byte (Earthworm Jim, Super Mario World, Aladdin, every game scrolling by 2 writes), and a channel started mid-frame kept the last frame's do-transfer flag (Aladdin's foreground) | branch snes-aladdin-flicker |
 | Super NES / Super Famicom | Save state into a second console, the Super FX games | `NesTest sneschips trace <game> 600 --count 0 --statecheck` | all 9 games and the FX2 Tour demo PASS (Yoshi's Island also from frames 300 and 1200); Yoshi's Island failed before the renderer fix (a layer its mode lacks showed stale pixels, and the frame buffer kept an old hi-res frame's tail) | branch gsu-state-fix |
 | Super NES / Super Famicom | The picture after a save state (synthetic cartridge) | `NesTest snestest --part state` | 10 / 10: a layer its mode lacks is transparent on the main and sub screens (BG4 in modes 1 and 7, BG2 in mode 7 without EXTBG), a state loaded in mode 1 gives the same picture, a 256-dot frame after a 512-dot one leaves nothing past its end | branch gsu-state-fix |
@@ -457,7 +461,7 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/PmCore` | 23 | 2,501 |
 | `src/Sh2Core` | 5 | 1,251 |
 | `src/SmsCore` | 16 | 2,282 |
-| `src/SnesCore` | 43 | 8,725 |
+| `src/SnesCore` | 43 | 8,840 |
 | `src/VbCore` | 14 | 2,199 |
 | `src/X86Core` | 13 | 3,901 |
 | `src/Z80Core` | 5 | 823 |
@@ -465,8 +469,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `tools/Feasibility` | 3 | 470 |
 | `tools/FeasibilityAndroid` | 1 | 61 |
 | `tools/FeasibilityKernels` | 30 | 5,005 |
-| `tools/NesTest` | 236 | 71,836 |
-| total | 1,419 | 268,431 |
+| `tools/NesTest` | 239 | 72,257 |
+| total | 1,422 | 268,967 |
 
 ## Compatibility statuses
 

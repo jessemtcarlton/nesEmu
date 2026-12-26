@@ -112,7 +112,7 @@ Swept 2026-12-25 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Dragon Ball Z - Hyper Dimension (Japan) | ok | boots | 256x224 colours 29 lively 46/60 LoRom |
 | Dragon Ball Z - Super Saiya Densetsu (Japan) (Rev 1) | ok | boots | 256x239 colours 44 lively 47/60 LoRom |
 | Dragon Slayer - Eiyuu Densetsu (Japan) (Rev 1) (NP) | ok | boots | 256x224 colours 28 lively 47/60 LoRom |
-| Dream Basketball - Dunk & Hoop (Japan) | ok | boots | 256x224 colours 38 lively 51/60 LoRom |
+| Dream Basketball - Dunk & Hoop (Japan) | ok | boots | 256x224 colours 38 lively 51/60 LoRom; known issue: Timing margins |
 | Dual Orb - Seirei Tama Densetsu (Japan) | ok | boots | 256x224 colours 41 lively 53/60 LoRom |
 | Dynamic Stadium (Japan) | ok | boots | 256x224 colours 64 lively 48/60 LoRom |
 | Earthworm Jim (USA) | ok | boots | 256x224 colours 64 lively 46/60 HiRom |
@@ -189,7 +189,7 @@ Swept 2026-12-25 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Lester the Unlikely (USA) | ok | boots | 256x224 colours 64 lively 32/60 HiRom |
 | Light Fantasy II (Japan) | ok | boots | 256x239 colours 7 lively 41/60 LoRom |
 | Lode Runner Twin - Justy to Liberty no Daibouken (Japan) | ok | boots | 256x224 colours 36 lively 49/60 LoRom |
-| Lost Vikings 2 (USA) | ok | boots | 256x224 colours 64 lively 30/60 LoRom |
+| Lost Vikings 2 (USA) | ok | boots | 256x224 colours 64 lively 30/60 LoRom; known issue: Timing margins |
 | Lupin Sansei - Densetsu no Hihou o Oe! (Japan) | ok | boots | 256x224 colours 57 lively 44/60 HiRom |
 | Madden NFL 98 (USA) | ok | boots | 256x224 colours 64 lively 51/60 HiRom |
 | Magical Drop (Japan) | ok | boots | 256x224 colours 64 lively 55/60 LoRom |
