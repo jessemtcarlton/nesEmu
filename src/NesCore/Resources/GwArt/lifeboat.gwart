@@ -1,0 +1,149 @@
+# Lifeboat (SM510), drawn with the user's "Lifeboat (Nintendo, Multi Screen).mgw" (its open picture: both screens side by
+# side). BeamRacer's own data (docs/cleanroom/GWARTWORK.md): which picture of the package each of the core's segment outputs
+# lights, and where. Roles worked out black-box with `NesTest gwarttest --segments` on the core: the lamp test, the clock
+# (AM to PM, the hours' leading 1, every minute digit), the alarm display and the alarm ringing, Game A / Game B, the boat
+# moved with Left and Right, passengers falling from the ship, caught, carried ashore and counted, and missed (in the water,
+# drifting to the shark; the miss marks, the game's end), and the clock's demo.
+# The two screens have a boat each, moved together: places 1-3 on the left screen (1 at the island), 4-6 on the right one
+# (6 at the cliff); a press moves both (1 with 4, 2 with 5, 3 with 6). Passengers jump from the ship in four columns, 2
+# and 3 on the left screen, 4 and 5 on the right one, each landing at the boat place of its number.
+# The digits: of column n (3 = the hours, 4 and 5 the minutes; a3-a5, b3-b5), a = H1 bn, b = H2 bn, c = H4 bn,
+# d = H3 an, e = H4 an, f = H1 an, g = H2 an (found from the minute digit counting 0-9 and the hours 1-12); the hours'
+# leading 1 is one output (H2 b2).
+# Positions are judged by eye against the background's printed scenery (unverified against a real unit): the boats on the
+# water line, the riders in them, the falls down the ship's side, the clock over the island, the misses over the cliff, the
+# alarm's sailor on the right-hand ship's foredeck.
+title Lifeboat
+rom 1F88F6A2
+mgw Lifeboat (Nintendo, Multi Screen).mgw
+background im_background_open.rle
+
+# the boats, place 1 (by the island) to 6 (by the cliff)
+seg 71 im_lifeboat_1.rle 122 252
+seg 72 im_lifeboat_2.rle 176 252
+seg 89 im_lifeboat_3.rle 230 252
+seg 92 im_lifeboat_4.rle 662 252
+seg 77 im_lifeboat_5.rle 716 252
+seg 95 im_lifeboat_6.rle 770 252
+
+# the riders of each boat place (the package's four per place: which output is which of them is not shown, beyond a
+# caught passenger stepping towards the shore; drawn side by side in the boat, the shore side last)
+seg 86 im_man_lifeboat_1_1.rle 156 231
+seg 104 im_man_lifeboat_1_2.rle 148 230
+seg 85 im_man_lifeboat_1_3.rle 133 232
+seg 83 im_man_lifeboat_1_4.rle 120 231
+seg 121 im_man_lifeboat_2_1.rle 211 232
+seg 105 im_man_lifeboat_2_2.rle 202 231
+seg 88 im_man_lifeboat_2_3.rle 187 232
+seg 87 im_man_lifeboat_2_4.rle 175 230
+seg 106 im_man_lifeboat_3_1.rle 268 230
+seg 122 im_man_lifeboat_3_2.rle 254 233
+seg 73 im_man_lifeboat_3_3.rle 243 232
+seg 107 im_man_lifeboat_3_4.rle 228 232
+seg 76 im_man_lifeboat_4_1.rle 658 230
+seg 124 im_man_lifeboat_4_2.rle 674 232
+seg 109 im_man_lifeboat_4_3.rle 688 230
+seg 125 im_man_lifeboat_4_4.rle 699 230
+seg 126 im_man_lifeboat_5_1.rle 713 229
+seg 110 im_man_lifeboat_5_2.rle 729 232
+seg 93 im_man_lifeboat_5_3.rle 742 232
+seg 94 im_man_lifeboat_5_4.rle 753 233
+seg 128 im_man_lifeboat_6_1.rle 768 231
+seg 112 im_man_lifeboat_6_2.rle 782 232
+seg 80 im_man_lifeboat_6_3.rle 796 231
+seg 96 im_man_lifeboat_6_4.rle 807 231
+
+# a passenger's fall, column 2 to 5: the jump (1) and three steps down to the boat place of the column's number
+seg 22 im_man_falling_2_1.rle 220 170
+seg 6 im_man_falling_2_2.rle 206 188
+seg 55 im_man_falling_2_3.rle 196 206
+seg 39 im_man_falling_2_4.rle 192 222
+seg 23 im_man_falling_3_1.rle 236 180
+seg 7 im_man_falling_3_2.rle 240 196
+seg 56 im_man_falling_3_3.rle 246 210
+seg 40 im_man_falling_3_4.rle 248 224
+seg 26 im_man_falling_4_1.rle 700 176
+seg 10 im_man_falling_4_2.rle 690 192
+seg 59 im_man_falling_4_3.rle 684 208
+seg 43 im_man_falling_4_4.rle 680 224
+seg 11 im_man_falling_5_1.rle 716 172
+seg 27 im_man_falling_5_2.rle 728 188
+seg 44 im_man_falling_5_3.rle 734 204
+seg 60 im_man_falling_5_4.rle 736 222
+
+# a missed passenger in the water at his column's place, drifting on (2 to 6) until the shark takes him at 6
+seg 90 im_man_sinking_2.rle 180 252
+seg 74 im_man_sinking_3.rle 234 252
+seg 25 im_man_sinking_4.rle 671 252
+seg 9 im_man_sinking_5.rle 720 252
+seg 15 im_man_sinking_6.rle 768 252
+
+# the shark: its fin circling (66, 24, 8, 91, round again), coming in (75) while a passenger is in the water, and taking
+# him (97, the whole shark); which picture is which step is judged from their shapes (unverified)
+seg 66 im_shark_2.rle 612 266
+seg 24 im_shark_3.rle 652 266
+seg 8 im_shark_4.rle 692 266
+seg 91 im_shark_5.rle 732 266
+seg 75 im_shark_6.rle 772 266
+seg 97 im_shark_1.rle 766 248
+
+# ashore: a passenger set down at the island (left) or the cliff (right), walking up in three steps, then counted
+seg 84 im_man_safe_l_1.rle 140 212
+seg 116 im_man_safe_l_2.rle 122 200
+seg 49 im_man_safe_l_3.rle 106 184
+seg 113 im_man_safe_r_1.rle 796 212
+seg 129 im_man_safe_r_2.rle 816 196
+seg 48 im_man_safe_r_3.rle 828 172
+
+# the lifesavers on the shore, one per screen: 1 standing, 2 while the boats move (114 / 130 left, 115 / 33 right)
+seg 114 im_lifesaver_l_1.rle 104 222
+seg 130 im_lifesaver_l_2.rle 100 224
+seg 115 im_lifesaver_r_1.rle 826 222
+seg 33 im_lifesaver_r_2.rle 824 224
+
+# the smoke rising from each ship's fire, puff 1 (at the fire) to 5 (at the top)
+seg 120 im_smoke_l_1.rle 228 172
+seg 38 im_smoke_l_2.rle 222 148
+seg 54 im_smoke_l_3.rle 216 120
+seg 5 im_smoke_l_4.rle 210 100
+seg 21 im_smoke_l_5.rle 212 99
+seg 111 im_smoke_r_1.rle 692 182
+seg 45 im_smoke_r_2.rle 686 158
+seg 61 im_smoke_r_3.rle 682 132
+seg 13 im_smoke_r_4.rle 678 108
+seg 28 im_smoke_r_5.rle 664 99
+
+# the clock and score over the island
+seg 17 im_panel_time_am.rle 110 104
+seg 16 im_panel_time_pm.rle 110 117
+seg 50 im_number_1_1.rle 131 104
+digit 18,51,117,68,101,2,35 im_number_2_#.rle 139 104
+seg 34 im_panel_time_colon.rle 156 108
+digit 19,52,118,69,102,3,36 im_number_3_#.rle 164 104
+digit 20,53,119,70,103,4,37 im_number_4_#.rle 181 104
+seg 82 im_panel_game_a.rle 110 130
+seg 31 im_panel_game_b.rle 154 130
+
+# MISS and a mark per missed passenger (30, 14, 29: the third ends the game)
+seg 30 im_panel_miss_1.rle 776 100
+seg 14 im_panel_miss_2.rle 818 100
+seg 29 im_panel_miss_3.rle 838 100
+
+# the alarm: the sailor (62) in the alarm display and while it rings, his bell (63: lit while the alarm is set) and arm
+# (47), and the bell swung (46 and 127, taking turns with 47 and 63 while it rings)
+seg 62 im_panel_alarm_1.rle 632 106
+seg 47 im_panel_alarm_2.rle 620 108
+seg 63 im_panel_alarm_3.rle 608 118
+seg 46,127 im_panel_alarm_4.rle 604 108
+
+# 81 and 99 are lit always (in play, the clock and the lamp test), 0, 1, 12, 41, 42, 57, 58, 64, 67, 78, 79, 100, 108 and
+# 123 only by the lamp test after ACL: no role is shown, so no picture
+none 81,99
+none 0,1,12,41,42,57,58,64,67,78,79,100,108,123
+
+# the unit's buttons, drawn pressed while held (found by matching the pressed pictures against the background)
+button Left btn_left_down.rle 101 393
+button Right btn_right_down.rle 747 393
+button GameA btn_game_a_down.rle 570 351
+button GameB btn_game_b_down.rle 616 351
+button Time btn_time_down.rle 662 351

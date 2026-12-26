@@ -8,7 +8,7 @@ using NesCore.Sync;
 /// sidecars / per-game runs), box-art naming and the download cache (NesCore.Library.BoxArt / BoxArtCache, with a mocked
 /// fetcher: no network), the OSD text (NesCore.Osd) and the input display (FrontendTest.InputDisplay.cs), the desktop data folder choice (NesEmu.Settings.PickInstalledDir), the
 /// Android hold-or-lock fast-forward / rewind buttons (NesAndroid.TouchLatch) and the slowdown indicator (NesCore.Pacing.SlowdownMonitor,
-/// NesCore.Display.SlowdownMark).
+/// NesCore.Display.SlowdownMark), and the desktop host's HD picture of a narrow Game &amp; Watch artwork (FrontendTest.GwHost.cs).
 /// </summary>
 static partial class FrontendTest
 {
@@ -91,6 +91,7 @@ static partial class FrontendTest
             SlowdownTest();
             Consoles();
             AnaglyphTests(); // FrontendTest.Anaglyph.cs
+            GwHostNarrowHd(tmp); // FrontendTest.GwHost.cs
         }
         finally { try { Directory.Delete(tmp, true); } catch { } }
         Console.WriteLine($"frontendtest: {_pass} passed, {_fail} failed");
