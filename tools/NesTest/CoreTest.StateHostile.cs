@@ -299,13 +299,21 @@ static partial class CoreTest
         core.SaveStateRaw(rawMs);
         byte[] body = rawMs.ToArray();
         int headLen = HeaderLength(file, body);
-        byte[] Pack(byte[] raw)
+        byte[] Repack(int n, byte[] raw)
         {
             var packed = new MemoryStream();
-            packed.Write(file, 0, headLen);
+            packed.Write(file, 0, n);
             using (var z = new System.IO.Compression.BrotliStream(packed, System.IO.Compression.CompressionLevel.Fastest, true)) z.Write(raw);
             return packed.ToArray();
         }
+        // a file with a named body (the Super NES): that body is mutated, found where it repacks to a file that loads
+        if (headLen < 0)
+            foreach (var (n, named) in NamedBodies(file))
+            {
+                try { core.LoadState(Repack(n, named)); (headLen, body) = (n, named); break; }
+                catch (InvalidDataException) { }
+            }
+        byte[] Pack(byte[] raw) => Repack(headLen, raw);
         if (headLen < 0) { Check(false, $"{sys}: the state file's header is found before its body"); return; }
         try { core.LoadState(Pack(body)); }
         catch (Exception e) { Check(false, $"{sys}: the body repacked under its header does not load ({e.GetType().Name}: {e.Message})"); return; }
@@ -374,7 +382,8 @@ static partial class CoreTest
     /// <summary>
     /// A state that empties an object the console always has (<paramref name="field"/>) is refused after the walk has set the fields
     /// before it, and the console keeps its state: the core's load catch undoes whatever the walk did, for any failure. The state is
-    /// the emptied raw body packed under the destination's own header, so the header is not what refuses it: the walker is.
+    /// the emptied raw body packed under the destination's own header, so the header is not what refuses it: the walker is. A
+    /// core whose files hold a named body (the Super NES) gets the emptied console's own file, which the named walk refuses.
     /// </summary>
     static void EmptiedObjectRefused(Func<IConsoleCore?> make, string sys, string field)
     {
@@ -385,13 +394,15 @@ static partial class CoreTest
         f.SetValue(src, null);
         var emptied = new MemoryStream();
         src.SaveStateRaw(emptied);
+        byte[] emptiedFile = src.SaveState();
         f.SetValue(src, keep);
         var dst = make()!;
         for (int k = 0; k < 40; k++) { dst.ApplyInput(Script(k)); dst.RunFrame(); } // another picture, so the walk changes fields
         uint h = dst.StateHash();
         var dstRaw = new MemoryStream();
         dst.SaveStateRaw(dstRaw);
-        byte[] bad = WithHeaderOf(dst.SaveState(), dstRaw.ToArray(), emptied.ToArray());
+        byte[] dstFile = dst.SaveState();
+        byte[] bad = HeaderLength(dstFile, dstRaw.ToArray()) >= 0 ? WithHeaderOf(dstFile, dstRaw.ToArray(), emptied.ToArray()) : emptiedFile;
         string got, message = "";
         try { dst.LoadState(bad); got = "loaded"; }
         catch (InvalidDataException e) { got = "refused"; message = e.Message; }
@@ -454,6 +465,27 @@ static partial class CoreTest
             catch (Exception e) when (e is IOException or InvalidOperationException) { } // not a Brotli stream at this offset: try the next
         }
         return -1;
+    }
+
+    /// <summary>For a core whose file does not hold its raw body (the Super NES writes a named one): the first place in the file's
+    /// first 64 bytes where a Brotli stream may start, and what it inflates to (a stream started inside the header can inflate
+    /// too: the caller takes the one that loads).</summary>
+    static IEnumerable<(int HeadLength, byte[] Body)> NamedBodies(byte[] file)
+    {
+        for (int n = 4; n < Math.Min(64, file.Length); n++)
+        {
+            byte[] body;
+            try
+            {
+                using var z = new System.IO.Compression.BrotliStream(new MemoryStream(file, n, file.Length - n), System.IO.Compression.CompressionMode.Decompress);
+                var inflated = new MemoryStream();
+                z.CopyTo(inflated);
+                if (inflated.Length <= 64) continue;
+                body = inflated.ToArray();
+            }
+            catch (Exception e) when (e is IOException or InvalidOperationException) { continue; }
+            yield return (n, body);
+        }
     }
 
     /// <summary>One mutant: load it, or check its refusal, then run its frames. Runs on the walk's own thread.</summary>

@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Text;
 using SnesCore;
 
@@ -48,7 +49,9 @@ static partial class SnesTest
     /// <summary>
     /// The auto-joypad read's window (fullsnes "SNES Controllers I/O Ports - Automatic Reading"): it begins between H=32.5 and
     /// H=95.5 of the first vblank line, at H=74.5 on the first frame and then on a 256-clock grid from there, and lasts 4224 master
-    /// clocks. Aero the Acro-Bat's NMI handler waits for the read's end; with the read starting at H=130 (as it did), every frame
+    /// clocks. Every line starts on a multiple of 4 clocks and the first read 298 clocks into its line, so each start is 2 mod 4
+    /// clocks into its line; the one grid point in clocks 130-385 of the line is then in 130-382, H=32.5-95.5 exactly
+    /// (<see cref="JoypadStartOffsets"/> prints them over NTSC and PAL frames). Aero the Acro-Bat's NMI handler waits for the read's end; with the read starting at H=130 (as it did), every frame
     /// lost 134-390 clocks and the game stayed on the Iguana logo.
     /// </summary>
     static int RunJoypadTiming()
@@ -82,8 +85,8 @@ static partial class SnesTest
         bool inWindow = true;
         string bad = $"H {startH.Min()}-{startH.Max()}";
         for (int k = 0; k < Frames && inWindow; k++)
-            if (startV[k] != 225 || startH[k] is < 33 or >= 130) { inWindow = false; bad = $"frame {k}: V {startV[k]} H {startH[k]}"; }
-        Check(inWindow, "every read starts in line 225 between H=32.5 and H=95.5 (latched up to 28 dots later)", bad);
+            if (startV[k] != 225 || startH[k] is < 43 or > 123) { inWindow = false; bad = $"frame {k}: V {startV[k]} H {startH[k]}"; }
+        Check(inWindow, "every read starts in line 225 between H=32.5 and H=95.5 (latched 10-28 dots later: H=43-123)", bad);
         // the 256-clock grid against a 357368-clock frame moves the start 2 dots a frame through the 64-dot window; a start at a
         // fixed place would vary only by the poll loop's 17 dots
         int spread = startH.Max() - startH.Min();
@@ -93,15 +96,54 @@ static partial class SnesTest
         for (int k = 0; k < Frames && lasts; k++)
         {
             int dots = (endV[k] - startV[k]) * 341 + endH[k] - startH[k];
-            // the start's window plus 4224 clocks: line 228, H=65.5-129.5, latched up to 28 dots later
-            if (endV[k] != 228 || endH[k] is < 60 or >= 165 || dots is < 1056 - 24 or > 1056 + 24)
+            // the start's window plus 4224 clocks (3 lines and 33 dots): line 228, H=65.5-128.5, latched 10-28 dots later
+            if (endV[k] != 228 || endH[k] is < 76 or > 156 || dots is < 1056 - 24 or > 1056 + 24)
             {
                 lasts = false;
                 bad = $"frame {k}: start {startV[k]}/{startH[k]} end {endV[k]}/{endH[k]} = {dots} dots";
             }
         }
-        Check(lasts, "the read lasts 4224 clocks (1056 dots) and ends in line 228 between H=65.5 and H=129.5", bad);
+        Check(lasts, "the read lasts 4224 clocks (1056 dots) and ends in line 228 between H=65.5 and H=128.5", bad);
+        foreach (bool pal in new[] { false, true })
+        {
+            var (offsets, frames) = JoypadStartOffsets(pal, 2000);
+            bool grid = offsets.Count > 0 && offsets.All(o => o % 4 == 2 && o is >= 130 and <= 382);
+            // NTSC frames are 248 or 244 clocks past a multiple of 256 and reach all 64 places; PAL frames 96, so 8 of them
+            Check(grid && frames == 2000 && offsets.Count == (pal ? 8 : 64),
+                $"{(pal ? "PAL" : "NTSC")}: over {frames} frames every start is 2 mod 4 clocks into line 225, at {offsets.Count} places from {offsets.Min / 4.0:F1} to {offsets.Max / 4.0:F1} dots (fullsnes: H=32.5-95.5)",
+                grid ? "" : string.Join(' ', offsets.Where(o => o % 4 != 2 || o is < 130 or > 382)));
+        }
         return failed;
+    }
+
+    /// <summary>The start of each auto-joypad read, in clocks after the start of its line, over <paramref name="frames"/> frames of
+    /// the edge program (taken from the console's fields as each read is set up, at the start of line 225).</summary>
+    static (SortedSet<long> Offsets, int Frames) JoypadStartOffsets(bool pal, int frames)
+    {
+        const BindingFlags Any = BindingFlags.NonPublic | BindingFlags.Instance;
+        var start = typeof(Snes).GetField("_autoJoyStart", Any)!;
+        var clock = typeof(Snes).GetField("_clock", Any)!;
+        var h = typeof(Snes).GetField("_h", Any)!;
+        var v = typeof(Snes).GetField("_v", Any)!;
+        var s = new Snes { RegionOverride = pal };
+        s.Apu.DiscardOutput = true;
+        s.Load(TimingRom(JoypadEdgeProgram));
+        var offsets = new SortedSet<long>();
+        long last = -1;
+        int seen = 0;
+        s.StepHook = () =>
+        {
+            long at = (long)start.GetValue(s)!;
+            if (at == last || at == 0) return;
+            last = at;
+            long lineStart = (long)clock.GetValue(s)! - (int)h.GetValue(s)!;
+            if ((int)v.GetValue(s)! != 225) return;
+            offsets.Add(at - lineStart);
+            seen++;
+        };
+        for (int f = 0; f < frames + 2; f++) s.RunFrame();
+        s.StepHook = null;
+        return (offsets, Math.Min(seen, frames));
     }
 
     /// <summary>
@@ -117,7 +159,7 @@ static partial class SnesTest
         foreach (string name in new[] { "Aero the Acro-Bat (USA).zip", "Aero the Acro-Bat 2 (USA).zip" })
         {
             string path = Path.Combine(dir, name);
-            if (!File.Exists(path)) { Console.WriteLine($"  missing {path}"); continue; }
+            if (!File.Exists(path)) { Console.WriteLine($"  FAIL  missing {path}"); failed++; continue; }
             var s = new Snes();
             s.Apu.DiscardOutput = true;
             s.Load(LoadRomFile(path));
@@ -152,7 +194,7 @@ static partial class SnesTest
         })
         {
             string path = Path.Combine(dir, name);
-            if (!File.Exists(path)) { Console.WriteLine($"  missing {path}"); continue; }
+            if (!File.Exists(path)) { Console.WriteLine($"  FAIL  missing {path}"); failed++; continue; }
             var s = new Snes();
             s.Apu.DiscardOutput = true;
             s.Load(LoadRomFile(path));

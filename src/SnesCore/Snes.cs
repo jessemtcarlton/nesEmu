@@ -212,7 +212,10 @@ public sealed partial class Snes : ICpuBus
         Cpu.IrqLine = _irqFlag || _sa1.SnesIrq;
     }
 
-    /// <summary>Runs the sound module up to the CPU's time; returns that time in SPC700 cycles.</summary>
+    /// <summary>Runs the sound module up to the CPU's time, for a CPU read of $2140-$2143; returns that time in SPC700 cycles.
+    /// The instruction crossing that time runs whole, so its reads of $F4-$F7 after it are made before a CPU write that comes
+    /// within its remaining cycles is known: they see the old value (a known issue, docs/cleanroom/SNESCORE.md "Timing
+    /// constants"; snestest --part ports measures it).</summary>
     long CatchUpApu()
     {
         long target = ApuTime();
@@ -321,7 +324,7 @@ public sealed partial class Snes : ICpuBus
         _lineLength = 1364;
         if (!Pal && !Ppu.Interlace && Field && _v == 240) _lineLength = 1360;
         if (Pal && Ppu.Interlace && Field && _v == 311) _lineLength = 1368;
-        Apu.RunBefore(ApuTime()); // not past the CPU's time: the SPC700 must not read a port before the CPU's next write
+        Apu.RunBefore(ApuTime()); // short of the CPU's time, so that this catch-up runs no port read before the CPU's next write
     }
 
     void ComposeFrame()

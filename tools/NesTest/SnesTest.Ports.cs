@@ -70,7 +70,9 @@ static partial class SnesTest
             $"{reads} reads, {inside} inside");
         Check(wrong == 0, "each read sees the last value written by then, never the one an instruction still being made writes",
             wrong == 0 ? "" : $"{wrong} wrong, {early} of them the next value early; first: {first}");
-        failed += RunPortInTiming();
+        failed += RunPortInTiming(PortWriteProgram, false);
+        failed += RunPortInTiming(PortReadWriteProgram, true);
+        failed += RunPortClear();
         return failed;
     }
 
@@ -85,6 +87,19 @@ static partial class SnesTest
         0x80, 0xEA,             // BRA count
     ];
 
+    /// <summary>As <see cref="PortWriteProgram"/>, with a read of port 0 before each write (INC A; LDX $2140; STA $2140; 16 NOP;
+    /// BRA): the read runs the SPC700 through the instruction crossing it, so a read of $F4 in that instruction's later cycles
+    /// is made before the CPU's write a few cycles on is known.</summary>
+    static readonly byte[] PortReadWriteProgram =
+    [
+        0x78, 0x18, 0xFB,       // SEI; CLC; XCE
+        0x1A,                   // count: INC A
+        0xAE, 0x40, 0x21,       // LDX $2140
+        0x8D, 0x40, 0x21,       // STA $2140
+        0xEA, 0xEA, 0xEA, 0xEA, 0xEA, 0xEA, 0xEA, 0xEA, 0xEA, 0xEA, 0xEA, 0xEA, 0xEA, 0xEA, 0xEA, 0xEA,
+        0x80, 0xE7,             // BRA count
+    ];
+
     /// <summary>The SPC700's side, at $0200: MOV A,$F4 (3 cycles, the read in the last); BRA (4 cycles).</summary>
     static readonly byte[] PortPollSpcProgram = [0xE4, 0xF4, 0x2F, 0xFC];
 
@@ -94,9 +109,11 @@ static partial class SnesTest
     /// even in its cycles after the write. Dream Basketball - Dunk &amp; Hoop checks for the next upload index twice, about 20
     /// cycles after acknowledging the last byte of a page, and took the late index as the end of the block. A read by an
     /// instruction the SPC700 began before the console had reached the write cannot see it; the catch-ups at the end of each
-    /// line and frame stop short of the CPU's time so that none does (Lost Vikings 2 hung on one).
+    /// line and frame stop short of the CPU's time so that none does (Lost Vikings 2 hung on one). With
+    /// <paramref name="readFirst"/> (<see cref="PortReadWriteProgram"/>) the reads run ahead by a CPU read of the port are
+    /// counted and printed, not failed: that run-ahead is a known issue (docs/cleanroom/SNESCORE.md "Timing constants").
     /// </summary>
-    static int RunPortInTiming()
+    static int RunPortInTiming(byte[] program, bool readFirst)
     {
         int failed = 0;
         void Check(bool ok, string what, string detail)
@@ -106,7 +123,7 @@ static partial class SnesTest
         }
         var s = new Snes();
         s.Apu.DiscardOutput = true;
-        s.Load(TimingRom(PortWriteProgram));
+        s.Load(TimingRom(program));
         PortPollSpcProgram.CopyTo(s.Apu.Ram, 0x0200);
         s.Apu.Smp.PC = 0x0200;
         var clock = typeof(Snes).GetField("_clock", BindingFlags.NonPublic | BindingFlags.Instance)!;
@@ -133,9 +150,20 @@ static partial class SnesTest
             if (s.Apu.Smp.PC == 0x0200) { pendingAt = s.Apu.Cycles + 3; pendingBegun = writeAt.Count; }
             else if (s.Apu.Smp.PC == 0x0202 && pendingAt >= 0) { readAt.Add(pendingAt); begunAt.Add(pendingBegun); read.Add(s.Apu.Smp.A); }
         };
-        for (int f = 0; f < 4; f++) s.RunFrame();
+        // after every frame (its last run of the sound module), the queue holds only writes still to come: PortIn is what the
+        // SPC700 sees now
+        var queueAt = (long[])typeof(SnesApu).GetField("_portInAt", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(s.Apu)!;
+        var queueCount = typeof(SnesApu).GetField("_portInCount", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        int stale = 0;
+        for (int f = 0; f < 4; f++)
+        {
+            s.RunFrame();
+            int n = (int)queueCount.GetValue(s.Apu)!;
+            for (int i = 0; i < n; i++) if (queueAt[i] < s.Apu.Cycles) stale++;
+        }
         s.Apu.Smp.StepHook = null;
         s.ApuPortLog = null;
+        if (!readFirst) Check(stale == 0, "after each frame the port queue holds only console writes still to come", $"{stale} already due");
         int reads = 0, inside = 0, unchecked_ = 0, wrong = 0, k = -1;
         string first = "";
         for (int r = 0; r < readAt.Count; r++)
@@ -150,12 +178,43 @@ static partial class SnesTest
             wrong++;
             if (first.Length == 0) first = $"read at cycle {at} saw {read[r]:X2}, the write of {written[k]:X2} was at {writeAt[k]}";
         }
-        Check(reads > 1000 && inside > 100, "the SPC700's reads of port 0 fall inside the instruction crossing a console write",
+        string with = readFirst ? ", the console reading the port before each write" : "";
+        Check(reads > 1000 && inside > 100, "the SPC700's reads of port 0 fall inside the instruction crossing a console write" + with,
             $"{reads} reads, {inside} within the reading instruction, {unchecked_} not checked");
-        Check(wrong == 0, "each SPC700 read sees the console's last write by then, also inside the instruction that crosses it",
+        Check(wrong == 0, "each SPC700 read sees the console's last write by then, also inside the instruction that crosses it" + with,
             wrong == 0 ? "" : $"{wrong} wrong; first: {first}");
-        Check(unchecked_ == 0, "no SPC700 read is run ahead of a console write (the end-of-line catch-up stops short of the CPU's time)",
-            unchecked_ == 0 ? "" : $"{unchecked_} reads run before the write they fall after was known");
+        if (readFirst)
+            Console.WriteLine($"  INFO  SPC700 reads run ahead of a console write by the console's read of the port before it (a known issue): {unchecked_} of {reads + unchecked_}");
+        else
+            Check(unchecked_ == 0, "no SPC700 read is run ahead of a console write (the end-of-line catch-up stops short of the CPU's time)",
+                unchecked_ == 0 ? "" : $"{unchecked_} reads run before the write they fall after was known");
+        return failed;
+    }
+
+    /// <summary>
+    /// A clear of ports 0 and 1 by the SPC700 ($F1 bit 4) while a console write to port 0 is queued: a write due before the
+    /// clear's cycle is cleared with the port, one in the clear's cycle or later (a write in an access's cycle comes after it,
+    /// SnesApu.ReadPortIn) survives and is seen by the next read.
+    /// </summary>
+    static int RunPortClear()
+    {
+        int failed = 0;
+        foreach (var (late, want) in new[] { (0, (byte)0x00), (1, (byte)0x55), (3, (byte)0x55) })
+        {
+            var s = new Snes();
+            s.Apu.DiscardOutput = true;
+            s.Load(TimingRom(PortPollProgram));
+            var apu = s.Apu;
+            long now = apu.Cycles;
+            // queued at cycle now + late; the clear's access is in cycle now + 1 (an access ticks first), the read in now + 2 or later
+            apu.WritePortIn(0, 0x55, now + late);
+            apu.Write(0xF1, 0x10);
+            byte got = 0;
+            for (int k = 0; k < late + 1; k++) got = apu.Read(0xF4);
+            bool ok = got == want;
+            Console.WriteLine($"  {(ok ? "PASS" : "FAIL")} a console write {(late == 0 ? "due before" : late == 1 ? "in the cycle of" : "after")} the SPC700's port clear is {(want == 0 ? "cleared" : "kept")} (port 0 reads {got:X2})");
+            if (!ok) failed++;
+        }
         return failed;
     }
 }

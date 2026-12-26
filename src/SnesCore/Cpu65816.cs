@@ -84,10 +84,11 @@ public sealed partial class Cpu65816
     public void Step()
     {
         if (Stopped) { _bus.Idle(); return; }
-        bool armed = NmiAfterNext; // set by an earlier instruction: taken once this one has run
+        // set by the instruction before (a write to $4200): taken once this one has run. Never set while waiting: the
+        // instruction after the write is the WAI, which runs below and takes the NMI out of waiting at once.
+        bool armed = NmiAfterNext;
         if (Waiting)
         {
-            if (armed) { NmiAfterNext = false; NmiPending = true; armed = false; } // WAI was the next instruction
             if (!NmiPending && !IrqLine) { _bus.Idle(); return; }
             Waiting = false;
             _bus.Idle();
