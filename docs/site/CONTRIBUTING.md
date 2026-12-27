@@ -36,7 +36,9 @@ When a platform is added, gains a variant, fixes or finds a gap, or changes stat
   - NES, Game Boy / Color, Sega 8-bit, Mega Drive, 32X: `NesTest compat <set folder> --jobs 8 --json docs/site/data/compat`
     (one file per system found)
   - Super NES: `NesTest snessweep <set folder> --count <all> --json docs/site/data/compat/snes.json`
-  - GBA: `NesTest gbatest --part library --dir <set folder> --sample <all> --json docs/site/data/compat/gba.json`
+  - GBA: `NesTest gbatest --part library --dir <set folder> --sample <all> --jobs 2 --json docs/site/data/compat/gba.json`
+  - Pokémon Mini: `NesTest pmtest --part games --roms <set folder> --json docs/site/data/compat/pokemini.json`
+  - Game & Watch program ROM dumps: `NesTest gwtest --part games --roms <set folder> --json docs/site/data/compat/gameandwatch.json`
 - [ ] Run the sweep over the whole set when you can. A sample is marked as one on the page.
 - [ ] Older outputs can be imported: `NesTest docsite import <file> --set <id> --name "<set name>" --format csv|snessweep|tsv
       [--system NES] [--date yyyy-mm-dd] [--source "<where it came from>"]`.

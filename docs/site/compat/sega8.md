@@ -6,9 +6,9 @@
 
 Titles are the No-Intro names of the files in the set that was swept. No game data is stored here. See [compatibility statuses](../index.md#compatibility-statuses) for what each status means.
 
-## SG-1000 (No-Intro)
+## SG-1000
 
-Swept 2026-12-20 with NesTest compat, 60 s per game, scripted input. Source: earlier NesTest compat --csv run over the three Sega 8-bit sets, imported.
+Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
 
 | Status | Titles | Share |
 |---|---|---|

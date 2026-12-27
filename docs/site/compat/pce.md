@@ -334,7 +334,7 @@ Swept 2026-12-21 with NesTest compat, 60 s per game, scripted input. Source: Nes
 
 ## SuperGrafx
 
-Swept 2026-12-21 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
+Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
 
 | Status | Titles | Share |
 |---|---|---|

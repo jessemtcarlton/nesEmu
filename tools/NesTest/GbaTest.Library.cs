@@ -5,12 +5,13 @@ using GbaCore;
 /// <summary>
 /// gbatest --part library: a smoke test over a folder of zipped GBA ROMs (read only), an even sample, each run for some
 /// seconds of emulated time with Start / A pressed now and then, sorted into boots / blank (one flat colour) / black / crash
-/// (an exception, or the CPU stuck at an exception vector) / unsupported (the core refuses the cartridge). Titles come from a
-/// No-Intro DAT when given. Screenshots of the last frame go to --out.
+/// (an exception, or the CPU stuck at an exception vector) / static (a picture that never changed in the run: often a hang) /
+/// unsupported (the core refuses the cartridge). Titles come from a No-Intro DAT when given. Screenshots of the last frame go
+/// to --out. --jobs runs games in parallel (capped by the NesTest limits).
 /// </summary>
 static partial class GbaTest
 {
-    static int RunLibrary(string dir, string? dat, int sample, int seconds, string? outDir, byte[]? bios, string? json)
+    static int RunLibrary(string dir, string? dat, int sample, int seconds, string? outDir, byte[]? bios, string? json, int jobs = 1, string? list = null)
     {
         var names = new Dictionary<uint, string>();
         if (dat != null && File.Exists(dat))
@@ -26,16 +27,22 @@ static partial class GbaTest
             }
         }
         var zips = Directory.GetFiles(dir, "*.zip").Order(StringComparer.OrdinalIgnoreCase).ToArray();
+        if (list != null)
+        {
+            var wanted = File.ReadAllLines(list).Select(l => l.Trim()).Where(l => l.Length > 0).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            zips = [.. zips.Where(f => wanted.Contains(Path.GetFileName(f)))];
+        }
         int step = Math.Max(1, zips.Length / Math.Max(1, sample));
         var picked = zips.Where((_, i) => i % step == 0).Take(sample).ToArray();
         if (outDir != null) Directory.CreateDirectory(outDir);
         var cats = new SortedDictionary<string, List<string>>(StringComparer.Ordinal);
-        var rows = new List<CompatJson.Entry>(); // --json: the documentation site's compat data
+        var results = new (string Title, string Cat, string Note)[picked.Length]; // --json: the documentation site's compat data
         int frames = (int)(seconds * Gba.FrameRateHz);
         var total = System.Diagnostics.Stopwatch.StartNew();
         long emulated = 0;
-        foreach (var zip in picked)
+        Limits.ForEach(Enumerable.Range(0, picked.Length), jobs, k =>
         {
+            string zip = picked[k];
             string title = Path.GetFileNameWithoutExtension(zip), cat, note = "";
             try
             {
@@ -46,7 +53,7 @@ static partial class GbaTest
                         {
                             using var s = e.Open(); using var ms = new MemoryStream(); s.CopyTo(ms); rom = ms.ToArray(); break;
                         }
-                if (rom == null) { Add(cats, "unsupported", title + " (no .gba in the zip)"); rows.Add(new(title, "unsupported", "no .gba in the zip")); continue; }
+                if (rom == null) { results[k] = (title, "unsupported", "no .gba in the zip"); return; }
                 uint crc = NesCore.Cartridge.Crc32Of(rom);
                 if (names.TryGetValue(crc, out var n)) title = n;
                 var g = new Gba { RtcStartTime = 1700000000 };
@@ -54,9 +61,8 @@ static partial class GbaTest
                 try { g.Load(rom, bios); }
                 catch (Exception e) when (e is GbaUnsupportedCartException or InvalidDataException)
                 {
-                    Add(cats, "unsupported", $"{title}: {e.Message}");
-                    rows.Add(new(title, "unsupported", e.Message));
-                    continue;
+                    results[k] = (title, "unsupported", e.Message);
+                    return;
                 }
                 if (g.Cart!.Notice != null) note = $" [{g.Cart.Notice}]";
                 bool vectorStuck = false;
@@ -68,14 +74,14 @@ static partial class GbaTest
                     g.RunFrame();
                     if (f % 30 == 0) distinct.Add(FrameHash(g.FrameBuffer));
                 }
-                emulated += frames;
+                Interlocked.Add(ref emulated, frames);
                 uint pc = g.Cpu.NextPc;
                 // a game that crashed into an exception vector without a handler loops near 0x00-0x1C in the BIOS
                 vectorStuck = pc < 0x20 && g.Cpu.Mode is Arm7.ModeUnd or Arm7.ModeAbt;
                 var fb = g.FrameBuffer;
                 bool flat = fb.All(p => p == fb[0]);
                 bool black = fb.All(p => (p & 0xFFFFFF) < 0x101010);
-                cat = vectorStuck ? "crash" : black ? "black" : flat ? "blank" : "boots";
+                cat = vectorStuck ? "crash" : black ? "black" : flat ? "blank" : distinct.Count < 2 ? "static" : "boots";
                 if (cat != "boots") note += $" (pc {pc:X8}, {distinct.Count} different pictures)";
                 if (outDir != null) SavePng(Path.Combine(outDir, Safe(title) + ".png"), fb);
             }
@@ -85,8 +91,13 @@ static partial class GbaTest
                 cat = "crash";
                 note = $" ({e.GetType().Name}: {e.Message})";
             }
-            Add(cats, cat, title + note);
-            rows.Add(new(title, cat, note.Trim()));
+            results[k] = (title, cat, note.Trim());
+        });
+        var rows = new List<CompatJson.Entry>();
+        foreach (var (title, cat, note) in results)
+        {
+            Add(cats, cat, note.Length > 0 ? (cat == "unsupported" ? $"{title}: {note}" : $"{title} {note}") : title);
+            rows.Add(new(title, cat, note));
         }
         Console.WriteLine($"library: {picked.Length} of {zips.Length} games, {seconds} s each, {total.Elapsed.TotalSeconds:F0} s ({emulated / Math.Max(1, total.Elapsed.TotalSeconds):F0} frames/s)");
         if (json != null)

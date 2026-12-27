@@ -6,9 +6,1604 @@
 
 Titles are the No-Intro names of the files in the set that was swept. No game data is stored here. See [compatibility statuses](../index.md#compatibility-statuses) for what each status means.
 
-## gba
+## Game Boy Advance
 
-Not yet swept: no per-title results are stored for this set. Run a sweep with `--json` (see [CONTRIBUTING](../CONTRIBUTING.md)).
+Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted input. Source: NesTest gbatest --json.
+
+| Status | Titles | Share |
+|---|---|---|
+| ok | 1509 | 97.8% |
+| flagged | 0 | 0.0% |
+| fails | 34 | 2.2% |
+| unsupported | 0 | 0.0% |
+| total | 1543 | |
+
+### Not ok
+
+| Title | Status | Check | Notes |
+|---|---|---|---|
+| 2 Games in One! - Marble Madness + Klax (USA) | fails | black | (pc 00000150, 37 different pictures) |
+| American Dragon - Jake Long - Rise of the Huntsclan (USA, Europe) (En,Fr,De,Es,It) | fails | black | (pc 00000184, 35 different pictures) |
+| Babar to the Rescue (USA) (En,Fr,Es) | fails | black | (pc 0801BBC0, 52 different pictures) |
+| Barnyard (USA) | fails | black | (pc 0808DEF8, 35 different pictures) |
+| Bubble Bobble - Old & New (USA) | fails | black | (pc 00000184, 2 different pictures); known issue: Games that hang at a black screen |
+| Croket! 3 - Granu Oukoku no Nazo (Japan) | fails | black | (pc 080BDCE6, 42 different pictures) |
+| CT Special Forces 3 - Bioterror (Europe) (En,Fr,De,Es,It,Nl) | fails | black | (pc 00000184, 19 different pictures) |
+| Daigassou! Band-Brothers - Request Selection (Japan) (DS Expansion Cartridge) | fails | blank | (pc 08AECB94, 1 different pictures); known issue: DS expansion cartridge |
+| Elevator Action - Old & New (Japan) | fails | black | (pc 00000184, 2 different pictures); known issue: Games that hang at a black screen |
+| Final Fantasy V Advance (USA) | fails | black | (pc 00000150, 37 different pictures) |
+| Fire Emblem - The Sacred Stones (USA, Australia) | fails | black | (pc 00000184, 40 different pictures) |
+| Gachinko Pro Yakyuu (Japan) | fails | black | (pc 08089BB6, 36 different pictures) |
+| Hamster Monogatari Collection (Japan) | fails | blank | (pc 08002A42, 13 different pictures) |
+| Hello Kitty Collection - Miracle Fashion Maker (Japan) | fails | black | (pc 080427CA, 2 different pictures); known issue: Games that hang at a black screen |
+| Ice Age (USA) (En,Fr,Es) | fails | black | (pc 08013458, 18 different pictures) |
+| James Pond - Codename Robocod (USA) (En,Fr,Es,Pt) | fails | black | (pc 0800CB46, 8 different pictures); known issue: Games that hang at a black screen |
+| Klonoa - Empire of Dreams (USA) | fails | black | (pc 000001A4, 39 different pictures) |
+| Legend of Zelda, The - The Minish Cap (USA) | fails | black | (pc 00000184, 55 different pictures) |
+| LEGO Bionicle (USA) (En,Fr) | fails | black | (pc 0801A4DC, 41 different pictures) |
+| Madden NFL 2002 (USA) | fails | black | (pc 0800365A, 34 different pictures) |
+| Majokko Cream-chan no Gokko Series 2 - Kisekae Angel (Japan) | fails | blank | (pc 08002B20, 8 different pictures); known issue: Games that never show a picture |
+| Math Patrol - The Kleptoid Threat (USA) | fails | black | (pc 00000184, 45 different pictures) |
+| Maya the Bee - The Great Adventure (Europe) (En,Fr,De,Es,It) | fails | black | (pc 030065F6, 54 different pictures) |
+| My Little Pony - Crystal Princess - The Runaway Rainbow (USA) | fails | black | (pc 00000150, 27 different pictures) |
+| Pirates of the Caribbean - The Curse of the Black Pearl (USA) (En,Fr,De,Es,It) | fails | black | (pc 0801240E, 30 different pictures) |
+| Premier Action Soccer (Europe) (En,Fr,De,Es,It) | fails | black | (pc 03001D54, 48 different pictures) |
+| Riviera - The Promised Land (USA) | fails | black | (pc FFFFFFF2, 5 different pictures); known issue: Games that jump to unmapped memory |
+| Robot Wars - Advanced Destruction (USA) | fails | black | (pc 08001E40, 21 different pictures) |
+| Samurai Evolution - Oukoku Geist (Japan) | fails | blank | (pc FFF2BF33, 9 different pictures); known issue: Games that jump to unmapped memory |
+| Scooby-Doo (USA) | fails | black | (pc 00000184, 30 different pictures) |
+| Tennis no Ouji-sama 2004 - Glorious Gold (Japan) | fails | blank | (pc 030003FC, 1 different pictures); known issue: Games that never show a picture |
+| Tennis no Ouji-sama 2004 - Stylish Silver (Japan) | fails | blank | (pc 030003FC, 1 different pictures); known issue: Games that never show a picture |
+| Tony Hawk's Underground 2 (USA, Europe) | fails | black | (pc 08021C42, 21 different pictures) |
+| Winter Sports (Europe) (En,Fr,De,Es,It) | fails | black | (pc 08002322, 8 different pictures); known issue: Games that hang at a black screen |
+
+### All titles (1543)
+
+| Title | Status | Check | Notes |
+|---|---|---|---|
+| 007 - Everything or Nothing (USA, Europe) (En,Fr,De) | ok | boots |  |
+| 007 - NightFire (USA, Europe) (En,Fr,De) | ok | boots |  |
+| 2 Game Pack! - Matchbox Missions - Emergency Response + Air, Land and Sea Rescue (USA) | ok | boots |  |
+| 2 Game Pack! - Uno + Skip-Bo (USA) | ok | boots |  |
+| 2 Games in One! - Dr. Mario + Puzzle League (USA) | ok | boots |  |
+| 2 Games in One! - Gauntlet + Rampart (USA) | ok | boots |  |
+| 2 Games in One! - Marble Madness + Klax (USA) | fails | black | (pc 00000150, 37 different pictures) |
+| 2 Games in One! - Paperboy + Rampage (USA) | ok | boots |  |
+| 2 Games in One! - Spy Hunter + Super Sprint (USA) | ok | boots |  |
+| 2006 FIFA World Cup - Germany 2006 (USA, Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| 2K Sports - Major League Baseball 2K7 (USA) | ok | boots |  |
+| 3 Game Pack! - Candy Land + Chutes and Ladders + Original Memory Game (USA) | ok | boots |  |
+| 3 Game Pack! - Ker Plunk! + Toss Across + Tip It (USA) | ok | boots |  |
+| 3 Game Pack! - Mouse Trap + Simon + Operation (USA) | ok | boots |  |
+| 3 Game Pack! - The Game of Life + Payday + Yahtzee (USA) | ok | boots |  |
+| 3 Games in One - Darts + Roll-a-Ball + Shuffle Bowl (USA) | ok | boots |  |
+| 3 Games in One! - Breakout + Centipede + Warlords (USA) | ok | boots |  |
+| 3 Games in One! - Super Breakout + Millipede + Lunar Lander (USA) | ok | boots |  |
+| 3 Games in One! - Yars' Revenge + Asteroids + Pong (USA) | ok | boots |  |
+| Ace Combat Advance (USA, Europe) | ok | boots |  |
+| Ace Lightning (Europe) | ok | boots |  |
+| Action Man - Robot Atak (Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| Activision Anthology (USA) | ok | boots |  |
+| Advance Guardian Heroes (USA) | ok | boots |  |
+| Advance Wars (USA) (Rev 1) | ok | boots |  |
+| Advance Wars 2 - Black Hole Rising (USA) | ok | boots |  |
+| Adventure of Tokyo Disney Sea (Japan) | ok | boots |  |
+| Adventures of Jimmy Neutron Boy Genius vs. Jimmy Negatron, The (USA, Europe) | ok | boots |  |
+| Adventures of Jimmy Neutron Boy Genius, The - Attack of the Twonkies (USA, Europe) | ok | boots |  |
+| Adventures of Jimmy Neutron Boy Genius, The - Jet Fusion (USA, Europe) | ok | boots |  |
+| Aero the Acro-Bat (USA) | ok | boots |  |
+| Agassi Tennis Generation (USA) | ok | boots |  |
+| Agent Hugo - Roborumble (Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da,Fi) | ok | boots |  |
+| Aggressive Inline (USA) | ok | boots |  |
+| AirForce Delta Storm (USA) (En,Ja,Fr,De) | ok | boots |  |
+| Aka-chan Doubutsuen (Japan) (Rev 1) | ok | boots |  |
+| Aladdin (USA) (En,Fr,De,Es) | ok | boots |  |
+| Aleck Bordon Adventure - Tower & Shaft Advance (Japan) | ok | boots |  |
+| Alex Rider - Stormbreaker (USA) | ok | boots |  |
+| Alien Hominid (Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| Alienators - Evolution Continues (USA, Europe) | ok | boots |  |
+| All Grown Up! - Express Yourself (USA, Europe) | ok | boots |  |
+| All-Star Baseball 2003 (USA) | ok | boots |  |
+| All-Star Baseball 2004 Featuring Derek Jeter (USA) | ok | boots |  |
+| Altered Beast - Guardian of the Realms (USA) | ok | boots |  |
+| Amazing Virtual Sea-Monkeys, The (USA) | ok | boots |  |
+| American Bass Challenge (USA) | ok | boots |  |
+| American Dragon - Jake Long - Rise of the Huntsclan (USA, Europe) (En,Fr,De,Es,It) | fails | black | (pc 00000184, 35 different pictures) |
+| American Idol (USA) | ok | boots |  |
+| American Tail, An - Fievel's Gold Rush (USA) (En,Es) | ok | boots |  |
+| Angel Collection - Mezase! Gakuen no Fashion Leader (Japan) | ok | boots |  |
+| Angel Collection 2 - Pichimo ni Narou (Japan) | ok | boots |  |
+| Angelique (Japan) | ok | boots |  |
+| Animal Mania - Dokidoki Aishou Check (Japan) | ok | boots |  |
+| Animal Snap - Rescue Them 2 by 2 (USA) | ok | boots |  |
+| Animal Yokochou - Doki Doki Kyuushutsu Daisakusen! no Maki (Japan) | ok | boots |  |
+| Animal Yokochou - Doki Doki Shinkyuu Shiken! no Maki (Japan) | ok | boots |  |
+| Animaniacs - Lights, Camera, Action! (Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| Ant Bully, The (USA) (En,Fr) | ok | boots |  |
+| Antz - Extreme Racing (USA) | ok | boots |  |
+| Ao-Zora to Nakama-tachi - Yume no Bouken (Japan) | ok | boots |  |
+| Archer Maclean's 3D Pool (USA) | ok | boots |  |
+| Arctic Tale (USA) | ok | boots |  |
+| Army Men - Operation Green (USA) (En,Fr,De,Es,It) | ok | boots |  |
+| Army Men - Turf Wars (USA) | ok | boots |  |
+| Army Men Advance (USA, Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| Around the World in 80 Days (USA) | ok | boots |  |
+| Arthur and the Invisibles (USA) (En,Fr,Es) | ok | boots |  |
+| Ashita no Joe - Makka ni Moeagare! (Japan) | ok | boots |  |
+| Asterix & Obelix - Bash Them All! (Europe) (En,Fr,De,Es,It,Nl) | ok | boots |  |
+| Asterix & Obelix XXL (Europe) (En,Fr,De,Es,It,Nl) | ok | boots |  |
+| Astro Boy - Omega Factor (USA) (En,Ja,Fr,De,Es,It) | ok | boots |  |
+| Atari Anniversary Advance (USA) | ok | boots |  |
+| Atlantis - The Lost Empire (USA, Europe) | ok | boots |  |
+| Atomic Betty (USA, Europe) | ok | boots |  |
+| ATV - Quad Power Racing (USA, Europe) | ok | boots |  |
+| ATV - Thunder Ridge Riders (USA) | ok | boots |  |
+| Avatar - The Last Airbender (USA) | ok | boots |  |
+| Avatar - The Last Airbender - The Burning Earth (USA) | ok | boots |  |
+| Azumanga Daiou Advance (Japan) | ok | boots |  |
+| Babar to the Rescue (USA) (En,Fr,Es) | fails | black | (pc 0801BBC0, 52 different pictures) |
+| Back to Stone (USA) (En,Fr) | ok | boots |  |
+| Back Track (USA, Europe) | ok | boots |  |
+| Backyard Baseball (USA) | ok | boots |  |
+| Backyard Baseball 2006 (USA) | ok | boots |  |
+| Backyard Basketball (USA) | ok | boots |  |
+| Backyard Football (USA) | ok | boots |  |
+| Backyard Football 2006 (USA) | ok | boots |  |
+| Backyard Hockey (USA) | ok | boots |  |
+| Backyard Skateboarding (USA) | ok | boots |  |
+| Backyard Sports - Baseball 2007 (USA) | ok | boots |  |
+| Backyard Sports - Basketball 2007 (USA) | ok | boots |  |
+| Backyard Sports - Football 2007 (USA) | ok | boots |  |
+| Bakuten Shoot Beyblade - Gekitou! Saikyou Blader (Japan) | ok | boots |  |
+| Bakuten Shoot Beyblade 2002 - Gekisen! Team Battle!! Kouryuu no Shou - Daichi Hen (Japan) | ok | boots |  |
+| Bakuten Shoot Beyblade 2002 - Gekisen! Team Battle!! Seiryuu no Shou - Takao Hen (Japan) | ok | boots |  |
+| Bakuten Shoot Beyblade 2002 - Ikuze! Bakutou! Chou Jiryoku Battle!! (Japan) | ok | boots |  |
+| Baldur's Gate - Dark Alliance (USA) | ok | boots |  |
+| Ballistic - Ecks vs. Sever (USA) | ok | boots |  |
+| Banjo-Kazooie - Grunty's Revenge (USA, Europe) | ok | boots |  |
+| Banjo-Pilot (USA) | ok | boots |  |
+| Barbie - The Princess and the Pauper (USA) | ok | boots |  |
+| Barbie and the Magic of Pegasus (USA) | ok | boots |  |
+| Barbie as The Island Princess (USA) | ok | boots |  |
+| Barbie Diaries, The - High School Mystery (USA) | ok | boots |  |
+| Barbie Horse Adventures - Blue Ribbon Race (USA) | ok | boots |  |
+| Barbie in the 12 Dancing Princesses (USA) | ok | boots |  |
+| Barbie Software - Groovy Games (USA) | ok | boots |  |
+| Barnyard (USA) | fails | black | (pc 0808DEF8, 35 different pictures) |
+| Baseball Advance (USA) | ok | boots |  |
+| Bass Tsuri Shiyouze! - Tournament wa Senryaku da! (Japan) | ok | boots |  |
+| Batman - Rise of Sin Tzu (USA) (En,Fr,Es) | ok | boots |  |
+| Batman - Vengeance (USA) (En,Fr,Es) | ok | boots |  |
+| Batman Begins (USA, Europe) (En,Fr,De,Es,It,Nl) | ok | boots |  |
+| Battle B-Daman (USA) | ok | boots |  |
+| Battle B-Daman - Fire Spirits! (USA) | ok | boots |  |
+| Battle X Battle - Kyodai Gyo Densetsu (Japan) | ok | boots |  |
+| BattleBots - Beyond the BattleBox (USA) | ok | boots |  |
+| BattleBots - Design & Destroy (USA) | ok | boots |  |
+| BB Ball (Japan) | ok | boots |  |
+| Beast Shooter - Mezase Beast King! (Japan) | ok | boots |  |
+| Bee Game, The (USA) | ok | boots |  |
+| Berenstain Bears and the Spooky Old Tree, The (USA) | ok | boots |  |
+| Best Play Pro Yakyuu (Japan) | ok | boots |  |
+| Beyblade G-Revolution (USA) | ok | boots |  |
+| Beyblade V-Force - Ultimate Blader Jam (USA) | ok | boots |  |
+| Bibi Blocksberg - Der Magische Hexenkreis (Germany) | ok | boots |  |
+| Bibi und Tina - Ferien auf dem Martinshof (Germany) (Rev 1) | ok | boots |  |
+| Bible Game, The (USA) | ok | boots |  |
+| Big Mutha Truckers (USA) | ok | boots |  |
+| Bionicle (USA) | ok | boots |  |
+| Bionicle - Matoran Adventures (USA, Europe) (En,Fr,De,Es,It,Nl,Sv,Da) | ok | boots |  |
+| Bionicle - Maze of Shadows (USA) | ok | boots |  |
+| Bionicle Heroes (USA) (En,Fr,De,Es,It,Da) | ok | boots |  |
+| bit Generations - Boundish (Japan) (En) | ok | boots |  |
+| bit Generations - Coloris (Japan) (En) | ok | boots |  |
+| bit Generations - Dialhex (Japan) (En) | ok | boots |  |
+| bit Generations - Digidrive (Japan) (En) | ok | boots |  |
+| bit Generations - Dotstream (Japan) (En) | ok | boots |  |
+| bit Generations - Orbital (Japan) (En) | ok | boots |  |
+| bit Generations - Soundvoyager (Japan) (En) | ok | boots |  |
+| Black Belt Challenge (Europe) | ok | boots |  |
+| Black Black - Bura Bura (Japan) | ok | boots |  |
+| Black Matrix Zero (Japan) | ok | boots |  |
+| Blackthorne (USA) | ok | boots |  |
+| Blades of Thunder (USA) | ok | boots |  |
+| Bleach Advance - Kurenai ni Somaru Soul Society (Japan) | ok | boots |  |
+| Blender Bros. (USA) | ok | boots |  |
+| BMX Trick Racer (USA) | ok | boots |  |
+| Board Game Classics (USA) | ok | boots |  |
+| Boboboubo Boubobo - 9 Kyoku Senshi Gag Yuugou (Japan) | ok | boots |  |
+| Boboboubo Boubobo - Bakutou Hajike Taisen (Japan) | ok | boots |  |
+| Boboboubo Boubobo - Maji de!! Shinken Battle (Japan) | ok | boots |  |
+| Boboboubo Boubobo - Ougi 87.5 Bakuretsu Hanage Shinken (Japan) | ok | boots |  |
+| Boktai - The Sun Is in Your Hand (USA) | ok | boots | [This game's solar sensor is not emulated (the gauge stays dark)] |
+| Boktai 2 - Solar Boy Django (USA) | ok | boots | [This game's solar sensor is not emulated (the gauge stays dark)] |
+| Boku wa Koukuu Kanseikan (Japan) (Rev 1) | ok | boots |  |
+| Bomberman Jetters - Densetsu no Bomberman (Japan) | ok | boots |  |
+| Bomberman Jetters - Game Collection (Japan) | ok | boots |  |
+| Bomberman Max 2 - Blue Advance (USA) | ok | boots |  |
+| Bomberman Max 2 - Red Advance (USA) | ok | boots |  |
+| Bomberman Tournament (USA, Europe) | ok | boots |  |
+| Bookworm (USA) | ok | boots |  |
+| Bouken Yuuki Pluster World - Densetsu no Plust Gate (Japan) | ok | boots |  |
+| Bouken Yuuki Pluster World - Densetsu no Plust Gate EX (Japan) | ok | boots |  |
+| Bouken Yuuki Pluster World - Pluston GP (Japan) | ok | boots |  |
+| Bouken-ou Beet - Busters Road (Japan) | ok | boots |  |
+| Boukyaku no Senritsu (Japan) | ok | boots |  |
+| Boulder Dash EX (USA) | ok | boots |  |
+| Boxing Fever (USA, Europe) | ok | boots |  |
+| Bratz (USA) (En,Fr,Es) | ok | boots |  |
+| Bratz - Babyz (USA) | ok | boots |  |
+| Bratz - Forever Diamondz (USA) | ok | boots |  |
+| Bratz - Rock Angelz (USA, Europe) | ok | boots |  |
+| Bratz - The Movie (USA) | ok | boots |  |
+| Breath of Fire (USA) | ok | boots |  |
+| Breath of Fire II (USA) | ok | boots |  |
+| Britney's Dance Beat (USA) | ok | boots |  |
+| Broken Sword - The Shadow of the Templars (USA) (En,Fr,De,Es,It) | ok | boots |  |
+| Brother Bear (USA) | ok | boots |  |
+| Bruce Lee - Return of the Legend (USA) | ok | boots |  |
+| Bubble Bobble - Old & New (USA) | fails | black | (pc 00000184, 2 different pictures); known issue: Games that hang at a black screen |
+| Buffy the Vampire Slayer - Wrath of the Darkhul King (USA, Europe) | ok | boots |  |
+| Butt-Ugly Martians - B.K.M. Battles (USA) | ok | boots |  |
+| Cabbage Patch Kids - The Patch Puppy Rescue (USA) | ok | boots |  |
+| Cabela's Big Game Hunter (USA) | ok | boots |  |
+| Cabela's Big Game Hunter - 2005 Adventures (USA, Europe) | ok | boots |  |
+| Caesars Palace Advance - Millennium Gold Edition (USA, Europe) | ok | boots |  |
+| Calciobit (Japan) | ok | boots |  |
+| Camp Lazlo - Leaky Lake Games (USA) | ok | boots |  |
+| Capcom Classics Mini Mix (USA) | ok | boots |  |
+| Captain Tsubasa - Eikou no Kiseki (Japan) | ok | boots |  |
+| Car Battler Joe (USA) | ok | boots |  |
+| Card Party (Japan) | ok | boots |  |
+| Cardcaptor Sakura - Sakura Card de Mini Game (Japan) | ok | boots |  |
+| Cardcaptor Sakura - Sakura Card Hen - Sakura to Card to Otomodachi (Japan) (Rev 1) | ok | boots |  |
+| Care Bears - The Care Quest (USA) (En,Fr,Es) | ok | boots |  |
+| Carrera Power Slide (Europe) (En,Fr,De,Es,It,Nl) | ok | boots |  |
+| Cars (USA, Europe) | ok | boots |  |
+| Cars - Mater-National Championship (USA) (En,Fr) | ok | boots |  |
+| Cartoon Network Block Party (USA) | ok | boots |  |
+| Cartoon Network Speedway (USA) | ok | boots |  |
+| Casper (USA) (En,Fr,Es) | ok | boots |  |
+| Castlevania - Aria of Sorrow (USA) | ok | boots |  |
+| Castlevania - Circle of the Moon (USA) | ok | boots |  |
+| Castlevania - Harmony of Dissonance (USA) | ok | boots |  |
+| Cat in the Hat, The (USA) | ok | boots |  |
+| Catwoman (USA, Europe) (En,Fr,De,Es,It,Nl) | ok | boots |  |
+| Catz (USA, Europe) | ok | boots |  |
+| Charlie and the Chocolate Factory (USA) (En,Fr,Es,Nl) | ok | boots |  |
+| Charlotte's Web (USA) (En,Fr,De,Es,It) | ok | boots |  |
+| Cheetah Girls, The (USA) | ok | boots |  |
+| Chessmaster (USA) | ok | boots |  |
+| Chicken Little (USA, Europe) (En,Fr,De,Es,It,Nl) | ok | boots |  |
+| Chicken Shoot (USA) | ok | boots |  |
+| Chicken Shoot 2 (USA) | ok | boots |  |
+| Chobits for Game Boy Advance - Atashi Dake no Hito (Japan) | ok | boots |  |
+| Chocobo Land - A Game of Dice (Japan) | ok | boots |  |
+| Chronicles of Narnia, The - The Lion, the Witch and the Wardrobe (USA, Europe) (En,Fr,De,Es,It,Nl,Sv,Da) | ok | boots |  |
+| ChuChu Rocket! (USA) (En,Ja,Fr,De,Es) | ok | boots |  |
+| CIMA - The Enemy (USA) | ok | boots |  |
+| Cinderella - Magical Dreams (USA) (En,Fr,De,Es,It) | ok | boots |  |
+| Cinnamon Game Series 2 - Yume no Daibouken (Japan) | ok | boots |  |
+| Cinnamon Game Series 3 - Fuwafuwa Daisakusen (Japan) | ok | boots |  |
+| Cinnamoroll - Koko ni Iru yo (Japan) | ok | boots |  |
+| Classic NES Series - Bomberman (USA, Europe) | ok | boots |  |
+| Classic NES Series - Castlevania (USA) | ok | boots |  |
+| Classic NES Series - Donkey Kong (USA, Europe) | ok | boots |  |
+| Classic NES Series - Dr. Mario (USA, Europe) | ok | boots |  |
+| Classic NES Series - Excitebike (USA, Europe) | ok | boots |  |
+| Classic NES Series - Ice Climber (USA, Europe) | ok | boots |  |
+| Classic NES Series - Metroid (USA, Europe) | ok | boots |  |
+| Classic NES Series - Pac-Man (USA, Europe) | ok | boots |  |
+| Classic NES Series - Super Mario Bros. (USA, Europe) | ok | boots |  |
+| Classic NES Series - The Legend of Zelda (USA, Europe) | ok | boots |  |
+| Classic NES Series - Xevious (USA, Europe) | ok | boots |  |
+| Classic NES Series - Zelda II - The Adventure of Link (USA, Europe) | ok | boots |  |
+| Cocoto - Kart Racer (Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| Cocoto - Platform Jumper (Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| Codename - Kids Next Door - Operation S.O.D.A. (USA) | ok | boots |  |
+| Colin McRae Rally 2.0 (USA) (En,Fr,De) | ok | boots |  |
+| Columns Crown (USA) | ok | boots |  |
+| Combat Choro Q - Advance Daisakusen (Japan) | ok | boots |  |
+| Comix Zone (Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| Contra Advance - The Alien Wars EX (USA) | ok | boots |  |
+| Corvette (USA) (En,Fr,De,Es,It) | ok | boots |  |
+| Crash Bandicoot - The Huge Adventure (USA) | ok | boots |  |
+| Crash Bandicoot 2 - N-Tranced (USA) | ok | boots |  |
+| Crash Bandicoot Purple - Ripto's Rampage (USA) (Rev 1) | ok | boots |  |
+| Crash Nitro Kart (USA) | ok | boots |  |
+| Crash of the Titans (USA) (En,Fr) | ok | boots |  |
+| Crayon Shin-chan - Arashi o Yobu Cinemaland no Daibouken! (Japan) | ok | boots |  |
+| Crayon Shin-chan - Densetsu o Yobu Omake no Miyako Shockgaan! (Japan) | ok | boots |  |
+| Crazy Chase (USA) | ok | boots |  |
+| Crazy Frog Racer (Europe) (En,Fr,De,Nl) | ok | boots |  |
+| Crazy Taxi - Catch a Ride (USA) | ok | boots |  |
+| Creatures (Europe) (En,Es,It) | ok | boots |  |
+| Croket! - Yume no Banker Survival! (Japan) | ok | boots |  |
+| Croket! 2 - Yami no Bank to Banqueen (Japan) | ok | boots |  |
+| Croket! 3 - Granu Oukoku no Nazo (Japan) | fails | black | (pc 080BDCE6, 42 different pictures) |
+| Croket! 4 - Bank no Mori no Mamorigami (Japan) | ok | boots |  |
+| Croket! Great - Toki no Boukensha (Japan) | ok | boots |  |
+| Crouching Tiger, Hidden Dragon (USA) (En,Fr,Es) | ok | boots |  |
+| Cruis'n Velocity (USA, Europe) | ok | boots |  |
+| Crushed Baseball (USA) | ok | boots |  |
+| CT Special Forces (USA) (En,Fr,De,Es,It,Nl) | ok | boots |  |
+| CT Special Forces 2 - Back in the Trenches (USA) (En,Fr,De,Es,It,Nl) | ok | boots |  |
+| CT Special Forces 3 - Bioterror (Europe) (En,Fr,De,Es,It,Nl) | fails | black | (pc 00000184, 19 different pictures) |
+| Cubix - Robots for Everyone - Clash 'N Bash (USA) | ok | boots |  |
+| Curious George (USA) | ok | boots |  |
+| Custom Robo GX (Japan) | ok | boots |  |
+| Cyberdrive Zoids - Kijuu no Senshi Hyuu (Japan) | ok | boots |  |
+| Dai-mahjong. (Japan) | ok | boots |  |
+| Daigassou! Band-Brothers - Request Selection (Japan) (DS Expansion Cartridge) | fails | blank | (pc 08AECB94, 1 different pictures); known issue: DS expansion cartridge |
+| Daisenryaku for Game Boy Advance (Japan) | ok | boots |  |
+| Daisuki Teddy (Japan) | ok | boots |  |
+| Dan Doh!! Tobase Shouri no Smile Shot (Japan) | ok | boots |  |
+| Dan Doh!! Xi (Japan) | ok | boots |  |
+| Dancing Sword - Senkou (Japan) | ok | boots |  |
+| Danny Phantom - The Ultimate Enemy (USA) | ok | boots |  |
+| Danny Phantom - Urban Jungle (USA) | ok | boots |  |
+| Daredevil (USA, Europe) | ok | boots |  |
+| Darius R (Japan) (En) | ok | boots |  |
+| Dark Arena (USA, Europe) | ok | boots |  |
+| Dave Mirra Freestyle BMX 2 (USA) | ok | boots |  |
+| Dave Mirra Freestyle BMX 3 (USA, Europe) | ok | boots |  |
+| David Beckham Soccer (USA) (En,Es) | ok | boots |  |
+| Davis Cup (USA) (En,Fr,De,Es,It) | ok | boots |  |
+| Dead to Rights (USA) | ok | boots |  |
+| Deal or No Deal (USA) | ok | boots |  |
+| Defender (USA) | ok | boots |  |
+| Defender of the Crown (USA) | ok | boots |  |
+| DemiKids - Dark Version (USA) | ok | boots |  |
+| DemiKids - Light Version (USA) | ok | boots |  |
+| Demon Driver - Time to Burn Rubber! (USA) | ok | boots |  |
+| Denki Blocks! (USA) (En,Es) | ok | boots |  |
+| Densetsu no Stafy (Japan) | ok | boots |  |
+| Densetsu no Stafy 2 (Japan) | ok | boots |  |
+| Densetsu no Stafy 3 (Japan) (Rev 1) | ok | boots |  |
+| Derby Stallion Advance (Japan) | ok | boots |  |
+| Desert Strike Advance (USA) | ok | boots |  |
+| Dexter's Laboratory - Chess Challenge (USA) | ok | boots |  |
+| Dexter's Laboratory - Deesaster Strikes! (USA) (En,Fr,De,Es,It) (Rev 1) | ok | boots |  |
+| Di Gi Charat - DigiCommunication (Japan) | ok | boots |  |
+| Diadroids World - Evil Teikoku no Yabou (Japan) | ok | boots |  |
+| DigiCommunication Nyo - Datou! Black Gemagema Dan (Japan) | ok | boots |  |
+| Digimon - Battle Spirit (USA) | ok | boots |  |
+| Digimon - Battle Spirit 2 (USA) (En,Fr,De,Es,It) | ok | boots |  |
+| Digimon Racing (USA) (En,Fr,De,Es,It) | ok | boots |  |
+| Dinotopia - The Timestone Pirates (USA, Europe) (En,Fr,De,Es,It,Nl) | ok | boots |  |
+| Disney Princess (USA, Europe) | ok | boots |  |
+| Disney Princess - Royal Adventure (USA) | ok | boots |  |
+| Disney Sports - Basketball (USA) | ok | boots |  |
+| Disney Sports - Football (USA) | ok | boots |  |
+| Disney Sports - Motocross (USA) | ok | boots |  |
+| Disney Sports - Skateboarding (USA) | ok | boots |  |
+| Disney Sports - Snowboarding (USA) | ok | boots |  |
+| Disney Sports - Soccer (USA) | ok | boots |  |
+| Disney's Game + TV Episode - Lizzie McGuire 2 - Lizzie Diaries (USA) (En,Fr) | ok | boots |  |
+| Disney's Party (USA, Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| DK - King of Swing (USA) | ok | boots |  |
+| Dogz (USA) | ok | boots |  |
+| Dogz - Fashion (USA) | ok | boots |  |
+| Dogz 2 (USA) (Rev 1) | ok | boots |  |
+| Dokapon - Monster Hunter (USA) | ok | boots |  |
+| Dokidoki Cooking Series 1 - Komugi-chan no Happy Cake (Japan) | ok | boots |  |
+| Dokidoki Cooking Series 2 - Gourmet Kitchen - Suteki na Obentou (Japan) | ok | boots |  |
+| Dokodemo Taikyoku - Yakuman Advance (Japan) (Rev 1) | ok | boots |  |
+| Domo-kun no Fushigi Television (Japan) | ok | boots |  |
+| Don-chan Puzzle - Hanabi de Doon! Advance (Japan) | ok | boots |  |
+| Donald Duck Advance (USA) | ok | boots |  |
+| Donkey Kong Country (USA) | ok | boots |  |
+| Donkey Kong Country 2 (USA) | ok | boots |  |
+| Donkey Kong Country 3 (USA) | ok | boots |  |
+| Doom (USA, Europe) | ok | boots |  |
+| Doom II (USA) | ok | boots |  |
+| Dora the Explorer - Dora's World Adventure! (USA) | ok | boots |  |
+| Dora the Explorer - Super Spies (USA) | ok | boots |  |
+| Dora the Explorer - Super Star Adventures! (USA) | ok | boots |  |
+| Dora the Explorer - The Search for the Pirate Pig's Treasure (USA) | ok | boots |  |
+| Doraemon - Dokodemo Walker (Japan) | ok | boots |  |
+| Doraemon - Midori no Wakusei Dokidoki Daikyuushutsu! (Japan) | ok | boots |  |
+| Double Dragon Advance (USA) | ok | boots |  |
+| Doubutsu-jima no Chobigurumi (Japan) (Rev 1) | ok | boots |  |
+| Doubutsu-jima no Chobigurumi 2 - Tama-chan Monogatari (Japan) | ok | boots |  |
+| Downforce (Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| Dr. Muto (Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| Dr. Seuss' The Cat in the Hat (USA) | ok | boots |  |
+| Dr. Sudoku (USA) | ok | boots |  |
+| Dragon Ball - Advanced Adventure (USA) | ok | boots |  |
+| Dragon Ball GT - Transformation (USA) | ok | boots |  |
+| Dragon Ball Z - Buu's Fury (USA) | ok | boots |  |
+| Dragon Ball Z - Collectible Card Game (USA) | ok | boots |  |
+| Dragon Ball Z - Supersonic Warriors (USA) | ok | boots |  |
+| Dragon Ball Z - Taiketsu (USA) | ok | boots |  |
+| Dragon Ball Z - The Legacy of Goku (USA) | ok | boots |  |
+| Dragon Ball Z - The Legacy of Goku II (USA) | ok | boots |  |
+| Dragon Drive - World D Break (Japan) | ok | boots |  |
+| Dragon Quest Characters - Torneko no Daibouken 2 Advance - Fushigi no Dungeon (Japan) | ok | boots |  |
+| Dragon Quest Characters - Torneko no Daibouken 3 Advance - Fushigi no Dungeon (Japan) | ok | boots |  |
+| Dragon Quest Monsters - Caravan Heart (Japan) | ok | boots |  |
+| Dragon Tales - Dragon Adventures (USA) | ok | boots |  |
+| Dragon's Rock (Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| Drake & Josh (USA) (En,Fr) | ok | boots |  |
+| Drill Dozer (USA) | ok | boots | [This game's rumble is not emulated] |
+| Driv3r (USA) | ok | boots |  |
+| Driven (USA) (En,Fr,De,Es,It) | ok | boots |  |
+| Driver 2 Advance (USA) | ok | boots |  |
+| Drome Racers (USA) | ok | boots |  |
+| Droopy's Tennis Open (Europe) (En,Fr,De,Es,It,Nl) | ok | boots |  |
+| Dual Blades (USA) | ok | boots |  |
+| Duel Masters (Japan) | ok | boots |  |
+| Duel Masters - Kaijudo Showdown (USA) | ok | boots |  |
+| Duel Masters - Sempai Legends (USA) | ok | boots |  |
+| Duel Masters - Shadow of the Code (USA) | ok | boots |  |
+| Duel Masters 2 - Invincible Advance (Japan) | ok | boots |  |
+| Duel Masters 2 - Kirifuda Shoubu Ver. (Japan) | ok | boots |  |
+| Duel Masters 3 (Japan) (Rev 1) | ok | boots |  |
+| Duke Nukem Advance (USA) | ok | boots |  |
+| Dungeons & Dragons - Eye of the Beholder (USA) | ok | boots |  |
+| Dynasty Warriors Advance (USA) | ok | boots |  |
+| E.T. - The Extra-Terrestrial (USA) | ok | boots |  |
+| Earthworm Jim (USA, Europe) | ok | boots |  |
+| Earthworm Jim 2 (USA) | ok | boots |  |
+| Ecks vs Sever (USA) (En,Fr,De,Es,It) | ok | boots |  |
+| Ed, Edd n Eddy - Jawbreakers! (USA) (Rev 1) | ok | boots |  |
+| Ed, Edd n Eddy - The Mis-Edventures (USA) (En,Fr) | ok | boots |  |
+| Egg Mania (USA) (En,Fr,Es) | ok | boots |  |
+| Elemix! (Japan) | ok | boots |  |
+| Elevator Action - Old & New (Japan) | fails | black | (pc 00000184, 2 different pictures); known issue: Games that hang at a black screen |
+| Elf - The Movie (USA) (En,Fr,De,Es,It) | ok | boots |  |
+| Elf Bowling 1 & 2 (USA) | ok | boots |  |
+| Enchanted - Once Upon Andalasia (USA) (En,Fr) | ok | boots |  |
+| Eragon (USA) | ok | boots |  |
+| Erementar Gerad - Tozasareshi Uta (Japan) | ok | boots |  |
+| ESPN Final Round Golf 2002 (USA) | ok | boots |  |
+| ESPN Great Outdoor Games - Bass 2002 (USA) | ok | boots |  |
+| ESPN International Winter Sports 2002 (USA) | ok | boots |  |
+| ESPN Winter X-Games Snowboarding 2002 (USA) | ok | boots |  |
+| ESPN X-Games Skateboarding (USA) | ok | boots |  |
+| European Super League (Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| everGirl (USA) | ok | boots |  |
+| EX Monopoly (Japan) (Rev 1) | ok | boots |  |
+| Extreme Ghostbusters - Code Ecto-1 (USA) | ok | boots |  |
+| Extreme Skate Adventure (USA) (Rev 1) | ok | boots |  |
+| Eyeshield 21 - DevilBats DevilDays (Japan) | ok | boots |  |
+| EZ-Talk - Shokyuu Hen 1 (Japan) | ok | boots |  |
+| EZ-Talk - Shokyuu Hen 2 (Japan) | ok | boots |  |
+| EZ-Talk - Shokyuu Hen 3 (Japan) | ok | boots |  |
+| EZ-Talk - Shokyuu Hen 4 (Japan) | ok | boots |  |
+| EZ-Talk - Shokyuu Hen 5 (Japan) | ok | boots |  |
+| EZ-Talk - Shokyuu Hen 6 (Japan) | ok | boots |  |
+| F-14 Tomcat (USA, Europe) | ok | boots |  |
+| F-Zero - Climax (Japan) | ok | boots |  |
+| F-Zero - GP Legend (USA) | ok | boots |  |
+| F-Zero - Maximum Velocity (USA, Europe) | ok | boots |  |
+| F1 2002 (USA, Europe) | ok | boots |  |
+| F24 Stealth Fighter (USA) | ok | boots |  |
+| Fairly OddParents!, The - Breakin' da Rules (USA) | ok | boots |  |
+| Fairly OddParents!, The - Clash with the Anti-World (USA) | ok | boots |  |
+| Fairly OddParents!, The - Enter the Cleft (USA) | ok | boots |  |
+| Fairly OddParents!, The - Shadow Showdown (USA) | ok | boots |  |
+| Famicom Mini 08 - Mappy (Japan) (En) | ok | boots |  |
+| Famicom Mini 10 - Star Soldier (Japan) (En) | ok | boots |  |
+| Famicom Mini 11 - Mario Bros. (Japan) | ok | boots |  |
+| Famicom Mini 12 - Clu Clu Land (Japan) | ok | boots |  |
+| Famicom Mini 13 - Balloon Fight (Japan) | ok | boots |  |
+| Famicom Mini 14 - Wrecking Crew (Japan) | ok | boots |  |
+| Famicom Mini 16 - Dig Dug (Japan) | ok | boots |  |
+| Famicom Mini 17 - Takahashi Meijin no Bouken-jima (Japan) | ok | boots |  |
+| Famicom Mini 18 - Makaimura (Japan) | ok | boots |  |
+| Famicom Mini 19 - Twin Bee (Japan) | ok | boots |  |
+| Famicom Mini 20 - Ganbare Goemon! - Karakuri Douchuu (Japan) | ok | boots |  |
+| Famicom Mini 21 - Super Mario Bros. 2 (Japan) | ok | boots |  |
+| Famicom Mini 22 - Nazo no Murasame Jou (Japan) | ok | boots |  |
+| Famicom Mini 24 - Hikari Shinwa - Palthena no Kagami (Japan) | ok | boots |  |
+| Famicom Mini 26 - Famicom Mukashibanashi - Shin Onigashima - Zen, Kouhen (Japan) | ok | boots |  |
+| Famicom Mini 27 - Famicom Tantei Club - Kieta Koukeisha - Zen, Kouhen (Japan) | ok | boots |  |
+| Famicom Mini 28 - Famicom Tantei Club Part II - Ushiro ni Tatsu Shoujo - Zen, Kouhen (Japan) | ok | boots |  |
+| Famicom Mini 30 - SD Gundam World - Gachapon Senshi Scramble Wars (Japan) | ok | boots |  |
+| Family Feud (USA) | ok | boots |  |
+| Family Tennis Advance (Japan) | ok | boots |  |
+| Famista Advance (Japan) | ok | boots |  |
+| Fancy Pocket (Japan) | ok | boots |  |
+| Fantastic 4 (USA) | ok | boots |  |
+| Fantastic 4 - Flame On (USA) | ok | boots |  |
+| Fantastic Children (Japan) | ok | boots |  |
+| Fantastic Maerchen - Cake-ya-san Monogatari + Doubutsu Chara Navi Uranai - Kosei Shinri Gaku (Japan) | ok | boots |  |
+| Fear Factor - Unleashed (USA) | ok | boots |  |
+| Field of Nine - Digital Edition 2001 (Japan) | ok | boots |  |
+| FIFA Soccer 06 (USA, Europe) (En,Fr,De,Es,It,Nl) | ok | boots |  |
+| FIFA Soccer 07 (USA, Europe) (En,Fr,De,Es) | ok | boots |  |
+| FIFA Soccer 2003 (USA, Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| FIFA Soccer 2004 (USA, Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| FIFA Soccer 2005 (USA, Europe) (En,Fr,De,Es,It,Nl) | ok | boots |  |
+| FightBox (Europe) | ok | boots |  |
+| FILA Decathlon (Europe) (En,Fr,De,Es,It,Sv) | ok | boots |  |
+| Final Fantasy I & II - Dawn of Souls (USA) | ok | boots |  |
+| Final Fantasy IV Advance (USA) | ok | boots |  |
+| Final Fantasy Tactics Advance (USA) | ok | boots |  |
+| Final Fantasy V Advance (USA) | fails | black | (pc 00000150, 37 different pictures) |
+| Final Fantasy VI Advance (USA) | ok | boots |  |
+| Final Fight One (USA) | ok | boots |  |
+| Finding Nemo (USA, Europe) | ok | boots |  |
+| Finding Nemo - The Continuing Adventures (USA, Europe) | ok | boots |  |
+| Fire Emblem (USA, Australia) | ok | boots |  |
+| Fire Emblem - Fuuin no Tsurugi (Japan) | ok | boots |  |
+| Fire Emblem - The Sacred Stones (USA, Australia) | fails | black | (pc 00000184, 40 different pictures) |
+| Fire Pro Wrestling (USA, Europe) | ok | boots |  |
+| Fire Pro Wrestling 2 (USA) | ok | boots |  |
+| Flintstones, The - Big Trouble in Bedrock (USA) | ok | boots |  |
+| Flushed Away (USA) | ok | boots |  |
+| Ford Racing 3 (USA) | ok | boots |  |
+| Formation Soccer 2002 (Japan) | ok | boots |  |
+| Fortress (USA, Europe) | ok | boots |  |
+| Foster's Home for Imaginary Friends (USA) | ok | boots |  |
+| Franklin the Turtle (USA) (En,Fr,De,Es,It,Sv,No,Da,Fi) | ok | boots |  |
+| Franklin's Great Adventures (USA) (En,Fr,Es) | ok | boots |  |
+| Freekstyle (USA) | ok | boots |  |
+| Frogger Advance - The Great Quest (USA) | ok | boots |  |
+| Frogger's Adventures - Temple of the Frog (USA) (En,Fr,De,Es,It) | ok | boots |  |
+| Frogger's Adventures 2 - The Lost Wand (USA) (En,Es) | ok | boots |  |
+| Frogger's Journey - The Forgotten Relic (USA) | ok | boots |  |
+| From TV Animation One Piece - Mezase! King of Berry (Japan) | ok | boots |  |
+| From TV Animation One Piece - Nanatsu-jima no Daihihou (Japan) | ok | boots |  |
+| Fruits Mura no Doubutsu-tachi (Japan) (Rev 2) | ok | boots |  |
+| Fushigi no Kuni no Alice (Japan) | ok | boots |  |
+| Fushigi no Kuni no Angelique (Japan) | ok | boots |  |
+| Futari wa Pretty Cure - Arienaai! Yume no Sono wa Daimeikyuu (Japan) | ok | boots |  |
+| Futari wa Pretty Cure Max Heart - Maji Maji! Fight de IN Janai (Japan) | ok | boots |  |
+| Gachasute! Dino Device - Blue (Japan) | ok | boots |  |
+| Gachasute! Dino Device - Red (Japan) | ok | boots |  |
+| Gachasute! Dino Device 2 - Dragon (Japan) | ok | boots |  |
+| Gachasute! Dino Device 2 - Phoenix (Japan) | ok | boots |  |
+| Gachinko Pro Yakyuu (Japan) | fails | black | (pc 08089BB6, 36 different pictures) |
+| Gadget Racers (USA) | ok | boots |  |
+| Gakkou no Kaidan - Hyakuyoubako no Fuuin (Japan) | ok | boots |  |
+| Gakkou o Tsukurou!! Advance (Japan) | ok | boots |  |
+| Gakuen Alice - Dokidoki Fushigi Taiken (Japan) (Rev 1) | ok | boots |  |
+| Gakuen Senki Muryou (Japan) | ok | boots |  |
+| Galaxy Angel Game Boy Advance - Moridakusan Tenshi no Full-Course - Okawari Jiyuu (Japan) | ok | boots |  |
+| Galidor - Defenders of the Outer Dimension (USA) (En,Fr,De,Es,It,Nl,Sv,Da) | ok | boots |  |
+| Gambler Densetsu Tetsuya - Yomigaeru Densetsu (Japan) | ok | boots |  |
+| Game & Watch Gallery 4 (USA) | ok | boots |  |
+| Game Boy Wars Advance 1+2 (Japan) | ok | boots |  |
+| Games Explosion! (USA) | ok | boots |  |
+| Ganbare! Dodge Fighters (Japan) | ok | boots |  |
+| Garfield - The Search for Pooky (USA) (En,Fr,De,Es,It) | ok | boots |  |
+| Garfield and His Nine Lives (USA) (En,Fr,Es) | ok | boots |  |
+| Gauntlet - Dark Legacy (USA) | ok | boots |  |
+| Gegege no Kitarou - Kikiippatsu! Youkai Rettou (Japan) | ok | boots |  |
+| Gekido Advance - Kintaro's Revenge (USA) | ok | boots |  |
+| Gekitou Densetsu Noah - Dream Management (Japan) | ok | boots |  |
+| Gem Smashers (USA) | ok | boots |  |
+| Genseishin Justirisers - Souchaku! Hoshi no Senshi-tachi (Japan) | ok | boots |  |
+| Gensou Maden Saiyuuki - Hangyaku no Toushin-taishi (Japan) | ok | boots |  |
+| Gensou Suikoden - Card Stories (Japan) | ok | boots |  |
+| Get Ride! Amdriver - Senkou no Hero Tanjou! (Japan) | ok | boots |  |
+| Get Ride! Amdriver - Shutsugeki! Battle Party (Japan) | ok | boots |  |
+| Get! - Boku no Mushi Tsukamaete (Japan) | ok | boots |  |
+| GetBackers Dakkanya - Jagan Fuuin! (Japan) | ok | boots |  |
+| GetBackers Dakkanya - Jigoku no Scaramouche (Japan) | ok | boots |  |
+| GetBackers Dakkanya - Metropolis Dakkan Sakusen! (Japan) | ok | boots |  |
+| Ghost Rider (USA, Europe) (En,Fr,De,Es,It,Nl) | ok | boots |  |
+| Ghost Trap (Japan) | ok | boots |  |
+| Global Star - Sudoku Fever (USA) | ok | boots |  |
+| Glucoboy (Australia) | ok | boots |  |
+| Go! Go! Beckham! - Adventure on Soccer Island (Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| Godzilla - Domination! (USA) | ok | boots |  |
+| Goemon - New Age Shutsudou! (Japan) | ok | boots |  |
+| Golden Nugget Casino (USA, Europe) | ok | boots |  |
+| Golden Sun (USA, Europe) | ok | boots |  |
+| Golden Sun - The Lost Age (USA, Europe) | ok | boots |  |
+| Gradius Galaxies (USA) | ok | boots |  |
+| Grand Theft Auto (USA) | ok | boots |  |
+| Green Eggs and Ham by Dr. Seuss (USA) | ok | boots |  |
+| Greg Hastings' Tournament Paintball Max'd (USA) | ok | boots |  |
+| Gremlins - Stripe vs Gizmo (USA) | ok | boots |  |
+| Grim Adventures of Billy & Mandy, The (USA) | ok | boots |  |
+| Groove Adventure Rave - Hikari to Yami no Daikessen (Japan) | ok | boots |  |
+| GT Advance - Championship Racing (USA, Europe) | ok | boots |  |
+| GT Advance 2 - Rally Racing (USA) | ok | boots |  |
+| GT Advance 3 - Pro Concept Racing (USA) | ok | boots |  |
+| GT Racers (Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| Guilty Gear X - Advance Edition (USA) | ok | boots |  |
+| Gumby vs. the Astrobots (USA) | ok | boots |  |
+| Gunstar Super Heroes (USA) | ok | boots |  |
+| Guranbo (Japan) | ok | boots |  |
+| Guru Logic Champ (Japan) | ok | boots |  |
+| Gyakuten Saiban (Japan) (Rev 1) | ok | boots |  |
+| Gyakuten Saiban 2 (Japan) | ok | boots |  |
+| Gyakuten Saiban 3 (Japan) | ok | boots |  |
+| Hachiemon (Japan) | ok | boots |  |
+| Hagane no Renkinjutsushi - Meisou no Rondo (Japan) | ok | boots |  |
+| Hagane no Renkinjutsushi - Omoide no Sonata (Japan) | ok | boots |  |
+| Hajime no Ippo - The Fighting! (Japan) | ok | boots |  |
+| Hamepane - Tokyo Mew Mew (Japan) | ok | boots |  |
+| Hamster Club 4 - Shigetchi Daidassou (Japan) | ok | boots |  |
+| Hamster Monogatari 2 GBA (Japan) | ok | boots |  |
+| Hamster Monogatari 3 GBA (Japan) | ok | boots |  |
+| Hamster Monogatari 3EX 4 Special (Japan) | ok | boots |  |
+| Hamster Monogatari Collection (Japan) | fails | blank | (pc 08002A42, 13 different pictures) |
+| Hamster Paradise - Pure Heart (Japan) | ok | boots |  |
+| Hamster Paradise Advanchu (Japan) | ok | boots |  |
+| Hamtaro - Ham-Ham Games (Japan, USA) (En,Ja) | ok | boots |  |
+| Hamtaro - Ham-Ham Heartbreak (USA) | ok | boots |  |
+| Hamtaro - Rainbow Rescue (Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| Hanabi Hyakkei Advance (Japan) | ok | boots |  |
+| Hanafuda Trump Mahjong - Depachika Wayouchuu (Japan) | ok | boots |  |
+| Happy Feet (USA) (En,Fr) | ok | boots |  |
+| Hardcore Pinball (USA, Europe) | ok | boots |  |
+| Hardcore Pool (Europe) (En,De,Es,It) | ok | boots |  |
+| Harlem Globetrotters - World Tour (USA) | ok | boots |  |
+| Harobots - Robo Hero Battling!! (Japan) | ok | boots |  |
+| Harry Potter - Quidditch World Cup (USA, Europe) (En,Fr,De,Es,It,Nl,Da) | ok | boots |  |
+| Harry Potter and the Chamber of Secrets (USA, Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da) | ok | boots |  |
+| Harry Potter and the Goblet of Fire (USA, Europe) (En,Fr,De,Es,It,Nl,Da) | ok | boots |  |
+| Harry Potter and the Order of the Phoenix (USA, Europe) (En,Fr,De,Es,It,Nl,Da) | ok | boots |  |
+| Harry Potter and the Prisoner of Azkaban (USA, Europe) (En,Fr,De,Es,It,Nl,Da) | ok | boots |  |
+| Harry Potter and the Sorcerer's Stone (USA, Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da) | ok | boots |  |
+| Harvest Moon - Friends of Mineral Town (USA) | ok | boots |  |
+| Harvest Moon - More Friends of Mineral Town (USA) | ok | boots |  |
+| Hatena Satena (Japan) | ok | boots |  |
+| Heidi - The Game (Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| Hello Kitty - Happy Party Pals (USA) | ok | boots |  |
+| Hello Kitty Collection - Miracle Fashion Maker (Japan) | fails | black | (pc 080427CA, 2 different pictures); known issue: Games that hang at a black screen |
+| Hello! Idol Debut - Kids Idol Ikusei Game (Japan) (Rev 1) | ok | boots |  |
+| Herbie - Fully Loaded (USA) | ok | boots |  |
+| Hey Arnold! - The Movie (USA) | ok | boots |  |
+| Hi Hi Puffy AmiYumi - Kaznapped! (USA) | ok | boots |  |
+| Higanbana (Japan) (Rev 1) | ok | boots |  |
+| High Heat Major League Baseball 2002 (USA, Europe) | ok | boots |  |
+| High Heat Major League Baseball 2003 (USA) | ok | boots |  |
+| High School Musical - Livin' the Dream (USA) | ok | boots |  |
+| Hikaru no Go (Japan) (Rev 1) | ok | boots |  |
+| Hikaru no Go 2 (Japan) | ok | boots |  |
+| Hime Kishi Monogatari - Princess Blue (Japan) | ok | boots |  |
+| Hobbit, The - The Prelude to the Lord of the Rings (USA) | ok | boots |  |
+| Home on the Range (USA) (En,Fr) | ok | boots |  |
+| Horsez (USA) | ok | boots |  |
+| Hot Potato! (USA) | ok | boots |  |
+| Hot Wheels - All Out (USA) | ok | boots |  |
+| Hot Wheels - Burnin' Rubber (USA) | ok | boots |  |
+| Hot Wheels - Stunt Track Challenge (USA, Europe) | ok | boots |  |
+| Hot Wheels - Velocity X (USA) | ok | boots |  |
+| Hot Wheels - World Race (USA) | ok | boots |  |
+| Hudson Best Collection Vol. 1 - Bomberman Collection (Japan) | ok | boots |  |
+| Hudson Best Collection Vol. 2 - Lode Runner Collection (Japan) | ok | boots |  |
+| Hudson Best Collection Vol. 3 - Action Collection (Japan) | ok | boots |  |
+| Hudson Best Collection Vol. 4 - Nazotoki Collection (Japan) | ok | boots |  |
+| Hudson Best Collection Vol. 5 - Shooting Collection (Japan) | ok | boots |  |
+| Hudson Best Collection Vol. 6 - Bouken-jima Collection (Japan) | ok | boots |  |
+| Hugo - Bukkazoom! (Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da,Fi,Pl) | ok | boots |  |
+| Hugo - The Evil Mirror (USA) (En,Fr,Es) | ok | boots |  |
+| Hunter X Hunter - Minna Tomodachi Daisakusen!! (Japan) (Rev 1) | ok | boots |  |
+| I Spy Challenger! (USA) | ok | boots |  |
+| Ice Age (USA) (En,Fr,Es) | fails | black | (pc 08013458, 18 different pictures) |
+| Ice Age 2 - The Meltdown (USA) | ok | boots |  |
+| Ice Nine (USA, Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| Ignition Collection - Volume 1 (Europe) | ok | boots |  |
+| IK+ (USA) | ok | boots |  |
+| Incredible Hulk, The (USA) | ok | boots |  |
+| Incredibles, The (USA, Europe) | ok | boots |  |
+| Incredibles, The - Rise of the Underminer (USA, Europe) | ok | boots |  |
+| Initial D - Another Stage (Japan) | ok | boots |  |
+| Inspector Gadget - Advance Mission (USA) | ok | boots |  |
+| Inspector Gadget Racing (Europe) (En,Fr,De,Es,It,Nl) | ok | boots |  |
+| International Karate Advanced (Europe) | ok | boots |  |
+| International Superstar Soccer (Europe) | ok | boots |  |
+| International Superstar Soccer Advance (Europe) | ok | boots |  |
+| Inukko Club (Japan) | ok | boots |  |
+| Inuyasha - Naraku no Wana! Mayoi no Mori no Shoutaijou (Japan) | ok | boots |  |
+| Invader (Europe) | ok | boots |  |
+| Invincible Iron Man, The (USA, Europe) | ok | boots |  |
+| Iridion 3D (USA, Europe) | ok | boots |  |
+| Iridion II (USA) | ok | boots |  |
+| Iron Kid (Korea) | ok | boots |  |
+| Island Xtreme Stunts (USA, Europe) (En,Fr,De,Es,It,Nl,Sv,Da) | ok | boots |  |
+| Isseki Hatchou - Kore 1ppon de 8shurui! (Japan) | ok | boots |  |
+| It's Mr. Pants (USA, Europe) | ok | boots |  |
+| J.League Pocket (Japan) (Rev 1) | ok | boots |  |
+| J.League Pocket 2 (Japan) | ok | boots |  |
+| J.League Pro Soccer Club o Tsukurou! Advance (Japan) | ok | boots |  |
+| J.League Winning Eleven Advance 2002 (Japan) | ok | boots |  |
+| Jackie Chan Adventures - Legend of the Dark Hand (USA, Europe) | ok | boots |  |
+| Jajamaru Jr. Denshouki - Jalecolle mo Arisourou (Japan) | ok | boots |  |
+| James Pond - Codename Robocod (USA) (En,Fr,Es,Pt) | fails | black | (pc 0800CB46, 8 different pictures); known issue: Games that hang at a black screen |
+| Jazz Jackrabbit (USA, Europe) | ok | boots |  |
+| Jet Grind Radio (USA) | ok | boots |  |
+| Jimmy Neutron - Boy Genius (USA) | ok | boots |  |
+| Jinsei Game Advance (Japan) | ok | boots |  |
+| Jissen Pachi-Slot Hisshouhou! - Juuou Advance (Japan) | ok | boots |  |
+| Jonny Moseley Mad Trix (USA, Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| Juka and the Monophonic Menace (USA) (En,Fr,Es) | ok | boots |  |
+| Jungle Book, The (USA) (En,Fr,De,Es,It,Nl) | ok | boots |  |
+| Jurassic Park III - Island Attack (USA) | ok | boots |  |
+| Jurassic Park III - Park Builder (USA) | ok | boots |  |
+| Jurassic Park III - The DNA Factor (USA) | ok | boots |  |
+| Jurassic Park Institute Tour - Dinosaur Rescue (Japan) | ok | boots |  |
+| Justice League - Chronicles (USA) | ok | boots |  |
+| Justice League - Injustice for All (USA) | ok | boots |  |
+| Justice League Heroes - The Flash (USA) | ok | boots |  |
+| K-1 Pocket Grand Prix (Japan) | ok | boots |  |
+| K-1 Pocket Grand Prix 2 (Japan) | ok | boots |  |
+| Kaeru B Back (Japan) | ok | boots |  |
+| Kaiketsu Zorori to Mahou no Yuuenchi - Ohimesama o Sukue! (Japan) | ok | boots |  |
+| Kamaitachi no Yoru Advance (Japan) | ok | boots |  |
+| Kami no Kijutsu - Illusion of the Evil Eyes (Japan) | ok | boots |  |
+| KAO the Kangaroo (USA) (En,Fr,De,Es,It,Nl) | ok | boots |  |
+| Kappa no Kai-kata - Kaatan Daibouken! (Japan) | ok | boots |  |
+| Karnaaj Rally (USA, Europe) | ok | boots |  |
+| Kawa no Nushi Tsuri 3 & 4 (Japan) | ok | boots |  |
+| Kawa no Nushi Tsuri 5 - Fushigi no Mori kara (Japan) | ok | boots |  |
+| Kawaii Pet Game Gallery (Japan) | ok | boots |  |
+| Kawaii Pet Game Gallery 2 (Japan) | ok | boots |  |
+| Kawaii Pet Shop Monogatari 3 (Japan) | ok | boots |  |
+| Keitai Denjuu Telefang 2 - Power (Japan) | ok | boots |  |
+| Keitai Denjuu Telefang 2 - Speed (Japan) | ok | boots |  |
+| Kelly Slater's Pro Surfer (USA, Europe) | ok | boots |  |
+| Keroro Gunsou - Taiketsu! Gekisou Keronprix Daisakusen de Arimasu!! (Japan) | ok | boots |  |
+| Kessaku Sen! - Ganbare Goemon 1, 2 - Yuki Hime to Magginesu (Japan) | ok | boots |  |
+| Kid Paddle (Europe) (Fr,Nl) | ok | boots |  |
+| Kid's Cards (USA) | ok | boots |  |
+| Kidou Gekidan Haro Ichiza - Haro no Puyo Puyo (Japan) | ok | boots |  |
+| Kidou Senshi Gundam - Seed Destiny (Japan) | ok | boots |  |
+| Kidou Senshi Gundam Seed - Tomo to Kimi to Koko de. (Japan) | ok | boots |  |
+| Kidou Tenshi Angelic Layer - Misaki to Yume no Tenshi-tachi (Japan) | ok | boots |  |
+| Kill Switch (USA) | ok | boots |  |
+| Killer 3D Pool (USA) | ok | boots |  |
+| Kim Possible - Revenge of Monkey Fist (USA) | ok | boots |  |
+| Kim Possible 2 - Drakken's Demise (USA) (En,Fr) | ok | boots |  |
+| Kim Possible 3 - Team Possible (USA) (En,Fr) | ok | boots |  |
+| King of Fighters EX 2, The - Howling Blood (USA) | ok | boots |  |
+| King of Fighters EX, The - NeoBlood (USA) (Rev 1) | ok | boots |  |
+| Kingdom Hearts - Chain of Memories (USA) | ok | boots |  |
+| Kinniku Banzuke - Kimero! Kiseki no Kanzen Seiha (Japan) | ok | boots |  |
+| Kinniku Banzuke - Kongou-kun no Daibouken! (Japan) | ok | boots |  |
+| Kirby & The Amazing Mirror (USA) | ok | boots |  |
+| Kirby - Nightmare in Dream Land (USA) | ok | boots |  |
+| Kisekko Gurumii - Chesty to Nuigurumi-tachi no Mahou no Bouken (Japan) | ok | boots |  |
+| Kiss x Kiss - Seirei Gakuen (Japan) | ok | boots |  |
+| Kiwame Mahjong Deluxe - Mirai Senshi 21 (Japan) | ok | boots |  |
+| Klonoa - Empire of Dreams (USA) | fails | black | (pc 000001A4, 39 different pictures) |
+| Klonoa 2 - Dream Champ Tournament (USA) | ok | boots |  |
+| Klonoa Heroes - Densetsu no Star Medal (Japan) | ok | boots |  |
+| Knights' Kingdom (USA) | ok | boots |  |
+| Koala Brothers - Outback Adventures (USA) (En,Fr,De,Es,It,Nl,Pt,Da) | ok | boots |  |
+| Koinu to Issho - Aijou Monogatari (Japan) | ok | boots |  |
+| Koinu to Issho 2 (Japan) | ok | boots |  |
+| Koinu-chan no Hajimete no Osanpo - Koinu no Kokoro Ikusei Game (Japan) | ok | boots |  |
+| Konami Collector's Series - Arcade Advanced (USA) | ok | boots |  |
+| Konami Krazy Racers (USA) | ok | boots |  |
+| Konchuu Monster - Battle Master (Japan) | ok | boots |  |
+| Konchuu Monster - Battle Stadium (Japan) | ok | boots |  |
+| Konchuu no Mori no Daibouken - Fushigi na Sekai no Juunin-tachi (Japan) | ok | boots |  |
+| Kong - King of Atlantis (USA) | ok | boots |  |
+| Kong - The 8th Wonder of the World (USA) (En,Fr,Es) | ok | boots |  |
+| Kong - The Animated Series (USA) (En,Fr,De,Es,It,Nl) | ok | boots |  |
+| Konjiki no Gashbell!! - Makai no Bookmark (Japan) | ok | boots |  |
+| Konjiki no Gashbell!! - Unare! Yuujou no Zakeru 2 (Japan) | ok | boots |  |
+| Konjiki no Gashbell!! The Card Battle for GBA (Japan) | ok | boots |  |
+| Konjiki no Gashbell!! Yuujou no Zakeru - Dream Tag Tournament (Japan) | ok | boots |  |
+| Korokoro Puzzle - Happy Panecchu! (Japan) | ok | boots | [This game's tilt sensor is not emulated] |
+| Kotoba no Puzzle - Mojipittan Advance (Japan) | ok | boots |  |
+| Kouchuu Ouja Mushiking - Greatest Champion e no Michi (Japan) | ok | boots |  |
+| Koukou Juken Advance Series Eigo Koubun Hen - 26 Units Shuuroku (Japan) | ok | boots |  |
+| Koukou Juken Advance Series Eijukugo Hen - 650 Phrases Shuuroku (Japan) | ok | boots |  |
+| Koukou Juken Advance Series Eitango Hen - 2000 Words Shuuroku (Japan) | ok | boots |  |
+| Kunio-kun Nekketsu Collection 1 (Japan) | ok | boots |  |
+| Kunio-kun Nekketsu Collection 2 (Japan) | ok | boots |  |
+| Kunio-kun Nekketsu Collection 3 (Japan) | ok | boots |  |
+| Kurohige no Golf Shiyouyo (Japan) | ok | boots |  |
+| Kurohige no Kurutto Jintori (Japan) | ok | boots |  |
+| Kurukuru Kururin (Europe) | ok | boots |  |
+| Kururin Paradise (Japan) | ok | boots |  |
+| Lady Sia (USA) (En,Fr,De,Es,It,Nl) | ok | boots |  |
+| Land Before Time, The (USA) (En,Es) | ok | boots |  |
+| Land Before Time, The - Into the Mysterious Beyond (USA) (En,Fr,Es) | ok | boots |  |
+| Lara Croft Tomb Raider - Legend (USA) (En,Fr,De,Es,It) | ok | boots |  |
+| Lara Croft Tomb Raider - The Prophecy (USA) (En,Fr,De,Es,It) | ok | boots |  |
+| Legend of Dynamic - Goushouden - Houkai no Rondo (Japan) | ok | boots |  |
+| Legend of Spyro, The - A New Beginning (USA) | ok | boots |  |
+| Legend of Spyro, The - The Eternal Night (USA) (En,Fr) | ok | boots |  |
+| Legend of Zelda, The - A Link to the Past & Four Swords (USA) | ok | boots |  |
+| Legend of Zelda, The - The Minish Cap (USA) | fails | black | (pc 00000184, 55 different pictures) |
+| Legends of Wrestling II (USA, Europe) | ok | boots |  |
+| Legendz - Sign of Nekuromu (Japan) | ok | boots |  |
+| Legendz - Yomigaeru Shiren no Shima (Japan) | ok | boots |  |
+| LEGO Bionicle (USA) (En,Fr) | fails | black | (pc 0801A4DC, 41 different pictures) |
+| LEGO Island 2 - The Brickster's Revenge (USA) (En,Fr) | ok | boots |  |
+| LEGO Racers 2 (USA) (En,Fr) | ok | boots |  |
+| LEGO Star Wars - The Video Game (USA, Europe) (En,Fr,De,Es,It,Nl,Da) | ok | boots |  |
+| LEGO Star Wars II - The Original Trilogy (USA) | ok | boots |  |
+| Lemony Snicket's A Series of Unfortunate Events (USA, Europe) | ok | boots |  |
+| Let's Ride! - Dreamer (USA) | ok | boots |  |
+| Let's Ride! - Friends Forever (USA) | ok | boots |  |
+| Let's Ride! - Sunshine Stables (USA) | ok | boots |  |
+| Licca-chan no Oshare Nikki (Japan) | ok | boots |  |
+| Lilliput Oukoku - Lillimoni to Issho Puni! (Japan) | ok | boots |  |
+| Lilo & Stitch (USA) | ok | boots |  |
+| Lilo & Stitch 2 - Haemsterviel Havoc (USA) | ok | boots |  |
+| Lion King 1 1-2, The (USA) | ok | boots |  |
+| Little Buster Q (Japan) | ok | boots |  |
+| Little Einsteins (USA) | ok | boots |  |
+| Little League Baseball 2002 (USA) (En,Es) | ok | boots |  |
+| Little Mermaid, The - Magic in Two Kingdoms (USA, Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| Little Patissier - Cake no Oshiro (Japan) | ok | boots |  |
+| Lizzie McGuire - On the Go! (USA) | ok | boots |  |
+| Lizzie McGuire 3 - Homecoming Havoc (USA) | ok | boots |  |
+| Lode Runner (Japan) | ok | boots |  |
+| Looney Tunes - Back in Action (USA, Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| Looney Tunes Double Pack (USA) | ok | boots |  |
+| Lord of the Rings, The - The Fellowship of the Ring (USA) (Rev 1) | ok | boots |  |
+| Lord of the Rings, The - The Return of the King (USA, Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| Lord of the Rings, The - The Third Age (USA, Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| Lord of the Rings, The - The Two Towers (USA, Europe) (En,Fr,De,Es,It,Nl) | ok | boots |  |
+| Lost Vikings, The (USA) | ok | boots |  |
+| Love Hina Advance - Shukufuku no Kane wa Naru Kana (Japan) | ok | boots |  |
+| Lucky Luke - Wanted! (Europe) (En,Fr,De,Es,It,Nl) | ok | boots |  |
+| Lufia - The Ruins of Lore (USA) | ok | boots |  |
+| Lunar Legend (USA) | ok | boots |  |
+| M&M's - Blast! (USA) | ok | boots |  |
+| M&M's - Break' Em (USA) (Rev 1) | ok | boots |  |
+| Madagascar (USA) | ok | boots |  |
+| Madagascar - Operation Penguin (USA) | ok | boots |  |
+| Madden NFL 06 (USA) | ok | boots | known issue: Madden NFL 06 and 07 show vertical stripes |
+| Madden NFL 07 (USA) | ok | boots | known issue: Madden NFL 06 and 07 show vertical stripes |
+| Madden NFL 2002 (USA) | fails | black | (pc 0800365A, 34 different pictures) |
+| Madden NFL 2003 (USA) | ok | boots |  |
+| Madden NFL 2004 (USA) | ok | boots |  |
+| Madden NFL 2005 (USA) | ok | boots |  |
+| MAER Heaven - Knockin' on Heaven's Door (Japan) | ok | boots |  |
+| Magi Nation (Japan) | ok | boots |  |
+| Magical Houshin (Japan) | ok | boots |  |
+| Magical Quest 2 Starring Mickey & Minnie (USA) (En,Fr,De) | ok | boots |  |
+| Magical Quest 3 Starring Mickey & Donald (USA) (En,Fr,De) | ok | boots |  |
+| Magical Quest Starring Mickey & Minnie (USA) | ok | boots |  |
+| Magical Vacation (Japan) | ok | boots |  |
+| Mahjong Keiji (Japan) | ok | boots |  |
+| Mahou Sensei Negima! - Private Lesson - Damedesuu Toshokan-jima (Japan) | ok | boots |  |
+| Mahou Sensei Negima! - Private Lesson 2 - Ojamashimasuu Parasite de Chuu (Japan) | ok | boots |  |
+| Mail de Cute (Japan) | ok | boots |  |
+| Majesco's Sports Pack (USA) | ok | boots |  |
+| Majokko Cream-chan no Gokko Series 1 - Wannyan Idol Gakuen (Japan) | ok | boots |  |
+| Majokko Cream-chan no Gokko Series 2 - Kisekae Angel (Japan) | fails | blank | (pc 08002B20, 8 different pictures); known issue: Games that never show a picture |
+| Manga-ka Debut Monogatari - Akogare! Manga Ka Ikusei Game! (Japan) (Rev 1) | ok | boots |  |
+| Manic Miner (Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| March of the Penguins (USA) | ok | boots |  |
+| Marie, Elie & Anis no Atelier - Soyokaze kara no Dengon (Japan) | ok | boots |  |
+| Mario & Luigi - Superstar Saga (USA) | ok | boots |  |
+| Mario Golf - Advance Tour (USA) | ok | boots |  |
+| Mario Kart - Super Circuit (USA) | ok | boots |  |
+| Mario Party Advance (USA) | ok | boots |  |
+| Mario Pinball Land (USA, Australia) | ok | boots |  |
+| Mario Tennis - Power Tour (USA, Australia) (En,Fr,De,Es,It) | ok | boots |  |
+| Mario vs. Donkey Kong (USA, Australia) | ok | boots |  |
+| Marvel - Ultimate Alliance (USA) | ok | boots |  |
+| Mary-Kate and Ashley - Girls Night Out (USA, Europe) | ok | boots |  |
+| Mary-Kate and Ashley - Sweet 16 - Licensed to Drive (USA, Europe) | ok | boots |  |
+| Masters of the Universe - He-Man - Power of Grayskull (USA) | ok | boots |  |
+| Mat Hoffman's Pro BMX (USA, Europe) | ok | boots |  |
+| Mat Hoffman's Pro BMX 2 (USA, Europe) | ok | boots |  |
+| Matantei Loki Ragnarok - Gensou no Labyrinth (Japan) (Rev 1) | ok | boots |  |
+| Matchbox Cross Town Heroes (USA) | ok | boots |  |
+| Math Patrol - The Kleptoid Threat (USA) | fails | black | (pc 00000184, 45 different pictures) |
+| Max Payne (USA) | ok | boots |  |
+| Maya the Bee - Sweet Gold (Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| Maya the Bee - The Great Adventure (Europe) (En,Fr,De,Es,It) | fails | black | (pc 030065F6, 54 different pictures) |
+| Mazes of Fate (USA) (En,Fr,De,Es,It) | ok | boots |  |
+| Mech Platoon (USA) | ok | boots |  |
+| Medabots - Metabee (USA) | ok | boots |  |
+| Medabots - Rokusho (USA) | ok | boots |  |
+| Medabots AX - Metabee Ver. (USA) | ok | boots |  |
+| Medabots AX - Rokusho Ver. (USA) | ok | boots |  |
+| Medal of Honor - Infiltrator (USA, Europe) (En,Fr,De) | ok | boots |  |
+| Medal of Honor - Underground (USA) | ok | boots |  |
+| Medarot Navi - Kabuto (Japan) | ok | boots |  |
+| Medarot Navi - Kuwagata (Japan) | ok | boots |  |
+| Meet the Robinsons (USA) | ok | boots |  |
+| Megaman & Bass (USA) | ok | boots |  |
+| Megaman - Battle Chip Challenge (USA) | ok | boots |  |
+| Megaman - Battle Network (USA) | ok | boots |  |
+| Megaman - Battle Network 2 (USA) | ok | boots |  |
+| Megaman - Battle Network 3 - Blue Version (USA) | ok | boots |  |
+| Megaman - Battle Network 3 - White Version (USA) | ok | boots |  |
+| Megaman - Battle Network 4 - Blue Moon (USA) | ok | boots |  |
+| Megaman - Battle Network 4 - Red Sun (USA) | ok | boots |  |
+| Megaman - Battle Network 5 - Team Colonel (USA) | ok | boots |  |
+| Megaman - Battle Network 5 - Team Protoman (USA) | ok | boots |  |
+| Megaman - Battle Network 6 - Cybeast Falzar (USA) | ok | boots |  |
+| Megaman - Battle Network 6 - Cybeast Gregar (USA) | ok | boots |  |
+| Megaman Zero (USA, Europe) | ok | boots |  |
+| Megaman Zero 2 (USA) | ok | boots |  |
+| Megaman Zero 3 (USA) | ok | boots |  |
+| Megaman Zero 4 (USA) | ok | boots |  |
+| Meitantei Conan - Akatsuki no Monument (Japan) | ok | boots |  |
+| Meitantei Conan - Nerawareta Tantei (Japan) | ok | boots |  |
+| Men in Black - The Series (USA) | ok | boots |  |
+| Mermaid Melody - Pichi Pichi Pitch (Japan) | ok | boots |  |
+| Mermaid Melody - Pichi Pichi Pitch - Pichi Pichi Party (Japan) | ok | boots |  |
+| Mermaid Melody - Pichi Pichi Pitch - Pichi Pichitto Live Start! (Japan) | ok | boots |  |
+| Metal Max 2 Kai (Japan) (Rev 1) | ok | boots |  |
+| Metal Slug Advance (USA) | ok | boots |  |
+| Metalgun Slinger (Japan) | ok | boots |  |
+| Metroid - Zero Mission (USA) | ok | boots |  |
+| Metroid Fusion (USA) | ok | boots |  |
+| Mezase! Koushien (Japan) | ok | boots |  |
+| Micro Machines (Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| Midnight Club - Street Racing (USA) | ok | boots |  |
+| Midway's Greatest Arcade Hits (USA, Europe) | ok | boots |  |
+| Mighty Beanz - Pocket Puzzles (USA) | ok | boots |  |
+| Mijn Dierenpraktijk (Netherlands) (En,Nl) | ok | boots |  |
+| Mike Tyson Boxing (USA) (En,Fr,De,Es,It) | ok | boots |  |
+| Minami no Umi no Odyssey (Japan) | ok | boots |  |
+| Mini Moni. - Mika no Happy Morning Chatty (Japan) | ok | boots |  |
+| Mini Moni. - Onegai Ohoshi-sama! (Japan) | ok | boots |  |
+| Minna no Ouji-sama (Japan) | ok | boots |  |
+| Minna no Shiiku Series - Boku no Kabuto, Kuwagata (Japan) | ok | boots |  |
+| Minna no Shiiku Series 1 - Boku no Kabutomushi (Japan) | ok | boots |  |
+| Minna no Shiiku Series 2 - Boku no Kuwagata (Japan) | ok | boots |  |
+| Minna no Soft Series - Happy Trump 20 (Japan) | ok | boots |  |
+| Minna no Soft Series - Hyokkori Hyoutan-jima - Don Gabacho Daikatsuyaku no Maki (Japan) | ok | boots |  |
+| Minna no Soft Series - Minna no Mahjong (Japan) | ok | boots |  |
+| Minna no Soft Series - Minna no Shougi (Japan) (Rev 1) | ok | boots |  |
+| Minna no Soft Series - Shanghai (Japan) (Rev 1) | ok | boots |  |
+| Minna no Soft Series - Tetris Advance (Japan) (Rev 1) | ok | boots |  |
+| Minority Report - Everybody Runs (USA, Europe) | ok | boots |  |
+| Mirakuru! Panzou - 7-tsu no Hoshi no Uchuu Kaizoku (Japan) | ok | boots |  |
+| Mission Impossible - Operation Surma (USA) (En,Fr,Es) | ok | boots |  |
+| MLB SlugFest 2004 (USA) | ok | boots |  |
+| Mobile Pro Yakyuu - Kantoku no Saihai (Japan) | ok | boots |  |
+| Mobile Suit Gundam Seed - Battle Assault (USA) | ok | boots |  |
+| Moero!! Jaleco Collection (Japan) | ok | boots |  |
+| Momotarou Dentetsu G - Gold Deck o Tsukure! (Japan) | ok | boots |  |
+| Momotarou Matsuri (Japan) (Rev 1) | ok | boots |  |
+| Monopoly (USA) | ok | boots |  |
+| Monster Force (USA) | ok | boots |  |
+| Monster Gate (Japan) (Rev 1) | ok | boots |  |
+| Monster Gate - Ooinaru Dungeon - Fuuin no Orb (Japan) | ok | boots |  |
+| Monster Guardians (Japan) | ok | boots |  |
+| Monster House (USA) (En,Fr) | ok | boots |  |
+| Monster Jam - Maximum Destruction (USA) | ok | boots |  |
+| Monster Maker 4 - Flash Card (Japan) | ok | boots |  |
+| Monster Maker 4 - Killer Dice (Japan) | ok | boots |  |
+| Monster Rancher Advance (USA) | ok | boots |  |
+| Monster Rancher Advance 2 (USA) | ok | boots |  |
+| Monster Summoner (Japan) | ok | boots |  |
+| Monster Truck Madness (USA, Europe) | ok | boots |  |
+| Monster Trucks (USA, Europe) | ok | boots |  |
+| Monster Trucks Mayhem (USA) | ok | boots |  |
+| Monster! Bass Fishing (USA) | ok | boots |  |
+| Monsters, Inc. (USA, Europe) | ok | boots |  |
+| Moorhen 3 - The Chicken Chase! (Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| Morita Shougi Advance (Japan) | ok | boots |  |
+| Mortal Kombat - Deadly Alliance (USA) (En,Fr,De,Es,It) | ok | boots |  |
+| Mortal Kombat - Tournament Edition (USA) (En,Fr,De,Es,It) | ok | boots |  |
+| Mortal Kombat Advance (USA) | ok | boots |  |
+| Mother 1+2 (Japan) | ok | boots |  |
+| Mother 3 (Japan) | ok | boots |  |
+| Moto Racer Advance (USA) (En,Fr,De,Es,It) | ok | boots |  |
+| Motocross Maniacs Advance (USA) (En,Es) | ok | boots |  |
+| MotoGP (USA) (En,Fr,De,Es,It) | ok | boots |  |
+| Mr Nutz (Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| Mr. Driller 2 (USA) | ok | boots |  |
+| Mr. Driller A - Fushigi na Pacteria (Japan) | ok | boots |  |
+| Ms. Pac-Man - Maze Madness (USA) | ok | boots |  |
+| Mucha Lucha! - Mascaritas of the Lost Code (USA) (En,Fr,Es) | ok | boots |  |
+| Mugenborg (Japan) | ok | boots |  |
+| Mummy, The (USA) (En,Fr,De,Es,It) | ok | boots |  |
+| Muppet Pinball Mayhem (USA) | ok | boots |  |
+| Muppets, The - On with the Show! (USA, Europe) (En,Fr,De,Es,It,Nl) | ok | boots |  |
+| Music Recorder MP3 (Japan) | ok | boots |  |
+| Mutsu - Water Looper Mutsu (Japan) | ok | boots |  |
+| MX 2002 Featuring Ricky Carmichael (USA, Europe) | ok | boots |  |
+| My Animal Centre in Africa (Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| My Little Pony - Crystal Princess - The Runaway Rainbow (USA) | fails | black | (pc 00000150, 27 different pictures) |
+| Nakayoshi Mahjong - KabuReach (Japan) | ok | boots |  |
+| Nakayoshi Pet Advance Series 1 - Kawaii Hamster (Japan) | ok | boots |  |
+| Nakayoshi Pet Advance Series 2 - Kawaii Koinu (Japan) | ok | boots |  |
+| Nakayoshi Pet Advance Series 4 - Kawaii Koinu Mini - Wanko to Asobou!! Kogata-ken (Japan) | ok | boots |  |
+| Nakayoshi Youchien - Sukoyaka Enji Ikusei Game (Japan) (Rev 1) | ok | boots |  |
+| Namco Museum (USA) | ok | boots |  |
+| Namco Museum - 50th Anniversary (USA) | ok | boots |  |
+| Nancy Drew - Message in a Haunted Mansion (USA) | ok | boots |  |
+| Napoleon (Japan) | ok | boots |  |
+| Narikiri Jockey Game - Yuushun Rhapsody (Japan) | ok | boots |  |
+| Naruto - Konoha Senki (Japan) (Rev 1) | ok | boots |  |
+| Naruto - Ninja Council (USA) | ok | boots |  |
+| Naruto - Ninja Council 2 (USA) | ok | boots |  |
+| Naruto RPG - Uketsugareshi Hi no Ishi (Japan) (Rev 1) | ok | boots |  |
+| NASCAR Heat 2002 (USA) | ok | boots |  |
+| Natural 2 - Duo (Japan) | ok | boots |  |
+| NBA Jam 2002 (USA, Europe) | ok | boots |  |
+| Need for Speed - Carbon - Own the City (USA, Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| Need for Speed - Most Wanted (USA, Europe) (En,Fr,De,It) | ok | boots |  |
+| Need for Speed - Porsche Unleashed (USA) | ok | boots |  |
+| Need for Speed - Underground (USA, Europe) (En,Fr,De,It) | ok | boots |  |
+| Need for Speed - Underground 2 (USA, Europe) (En,Fr,De,It) | ok | boots |  |
+| Neoromance Game - Harukanaru Toki no Naka de (Japan) (Rev 1) | ok | boots |  |
+| Next Generation Tennis (Europe) (En,Fr,De,Es,It,Pt) | ok | boots |  |
+| NFL Blitz 2002 (USA) | ok | boots |  |
+| NFL Blitz 2003 (USA) | ok | boots |  |
+| NHL 2002 (USA) | ok | boots |  |
+| NHL Hitz 2003 (USA) | ok | boots |  |
+| Nicktoons - Attack of the Toybots (USA) | ok | boots |  |
+| Nicktoons - Battle for Volcano Island (USA) | ok | boots |  |
+| Nicktoons - Freeze Frame Frenzy (USA) | ok | boots |  |
+| Nicktoons Racing (USA) | ok | boots |  |
+| Nicktoons Unite! (USA) | ok | boots |  |
+| Nihon Pro Mahjong Renmei Kounin - Tetsuman Advance - Menkyo Kaiden Series (Japan) | ok | boots |  |
+| Ninja Five-0 (USA) | ok | boots |  |
+| No No No Puzzle Chailien (Japan) | ok | boots |  |
+| No Rules - Get Phat (USA, Europe) (En,Fr,De,Es,It,Nl) | ok | boots |  |
+| Nobunaga Ibun (Japan) | ok | boots |  |
+| Nobunaga no Yabou (Japan) | ok | boots |  |
+| Noddy - A Day in Toyland (USA) (En,Fr,Es) | ok | boots |  |
+| Nyan Nyan Nyanko no NyanCollection (Japan) | ok | boots |  |
+| Ochaken Kururin - Honwaka Puzzle de Hotto Shiyo (Japan) | ok | boots |  |
+| Ochaken no Bouken-jima - Honwaka Yume no Island (Japan) | ok | boots |  |
+| Ochaken no Heya (Japan) | ok | boots |  |
+| Ochaken no Yume Bouken (Japan) | ok | boots |  |
+| Oddworld - Munch's Oddysee (USA, Europe) | ok | boots |  |
+| Ohanaya-san Monogatari GBA - Iyashikei Ohanaya-san Ikusei Game (Japan) | ok | boots |  |
+| Ojarumaru - Gekkouchou Sanpo de Ojaru (Japan) | ok | boots |  |
+| Okumanchouja Game - Nottori Daisakusen! (Japan) | ok | boots |  |
+| One Piece (USA) | ok | boots |  |
+| One Piece - Dragon Dream (Japan) | ok | boots |  |
+| One Piece - Going Baseball - Kaizoku Yakyuu (Japan) | ok | boots |  |
+| Onimusha Tactics (USA) | ok | boots |  |
+| Onmyou Taisenki - Zeroshiki (Japan) | ok | boots |  |
+| Open Season (USA) (En,Fr,Es) | ok | boots |  |
+| Operation Armored Liberty (USA) | ok | boots |  |
+| Oriental Blue - Ao no Tengai (Japan) | ok | boots |  |
+| Oshaberi Inko Club (Japan) | ok | boots |  |
+| Oshare Princess (Japan) | ok | boots |  |
+| Oshare Princess 2 + Doubutsu Kyaranabi Uranai (Japan) | ok | boots |  |
+| Oshare Princess 3 (Japan) | ok | boots |  |
+| Oshare Princess 5 (Japan) | ok | boots |  |
+| Ottifanten Pinball (Germany) | ok | boots |  |
+| Over the Hedge (USA) | ok | boots |  |
+| Over the Hedge - Hammy Goes Nuts! (USA) | ok | boots |  |
+| Ozzy & Drix (USA) | ok | boots |  |
+| Pac-Man Collection (USA) | ok | boots |  |
+| Pac-Man Pinball Advance (USA) | ok | boots |  |
+| Pac-Man World (USA) | ok | boots |  |
+| Pac-Man World 2 (USA) | ok | boots |  |
+| Paws & Claws - Best Friends - Dogs & Cats (USA) | ok | boots |  |
+| Paws & Claws - Pet Resort (USA) | ok | boots |  |
+| Paws & Claws - Pet Vet (USA) | ok | boots |  |
+| Payback (Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| Peter Pan - Return to Neverland (USA) (Rev 1) | ok | boots |  |
+| Peter Pan - The Motion Picture Event (USA) | ok | boots |  |
+| Petz - Hamsterz Life 2 (USA) | ok | boots |  |
+| Petz Vet (USA) | ok | boots |  |
+| Phalanx (USA) | ok | boots |  |
+| Phantasy Star Collection (USA) | ok | boots |  |
+| Phil of the Future (USA) | ok | boots |  |
+| Pia Carrot e Youkoso!! 3.3 (Japan) | ok | boots |  |
+| Piglet's Big Game (USA) | ok | boots |  |
+| Pikapika Nurse Monogatari - Nurse Ikusei Game (Japan) | ok | boots |  |
+| Pinball Advance (Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| Pinball Challenge Deluxe (Europe) | ok | boots |  |
+| Pinball of the Dead, The (USA) | ok | boots |  |
+| Pinball Tycoon (USA) | ok | boots |  |
+| Pink Panther - Pinkadelic Pursuit (USA) | ok | boots |  |
+| Pinky and the Brain - The Master Plan (Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| Pinky Monkey Town (Japan) | ok | boots |  |
+| Pinobee & Phoebee (Japan) | ok | boots |  |
+| Pinobee - Wings of Adventure (USA, Europe) | ok | boots |  |
+| Pirates of the Caribbean - Dead Man's Chest (USA, Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| Pirates of the Caribbean - The Curse of the Black Pearl (USA) (En,Fr,De,Es,It) | fails | black | (pc 0801240E, 30 different pictures) |
+| Pitfall - The Lost Expedition (USA) | ok | boots |  |
+| Pitfall - The Mayan Adventure (USA, Europe) | ok | boots |  |
+| Pixeline i Pixieland (Denmark) | ok | boots |  |
+| Planet Monsters (USA) (En,Fr,De,Es,It,Nl) | ok | boots |  |
+| Planet of the Apes (USA) (En,Fr,De,Es,It,Nl) | ok | boots |  |
+| Play Novel - Silent Hill (Japan) | ok | boots |  |
+| Pocket Dogs (USA) | ok | boots |  |
+| Pocket Music (Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| Pocket Professor - Kwik Notes - Volume One (USA) | ok | boots |  |
+| Pocky & Rocky with Becky (USA) | ok | boots |  |
+| Pokemon - Emerald Version (USA, Europe) | ok | boots |  |
+| Pokemon - FireRed Version (USA, Europe) (Rev 1) | ok | boots |  |
+| Pokemon - LeafGreen Version (USA, Europe) (Rev 1) | ok | boots |  |
+| Pokemon - Ruby Version (USA, Europe) (Rev 2) | ok | boots |  |
+| Pokemon - Sapphire Version (USA, Europe) (Rev 2) | ok | boots |  |
+| Pokemon Mystery Dungeon - Red Rescue Team (USA, Australia) | ok | boots |  |
+| Pokemon Pinball - Ruby & Sapphire (USA) | ok | boots |  |
+| Polar Express, The (USA, Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| Polarium Advance (USA) | ok | boots |  |
+| Polly Pocket! - Super Splash Island (USA) (DSI) | ok | boots |  |
+| Popeye - Rush for Spinach (USA, Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| Postman Pat and the Greendale Rocket (Europe) (En,No,Da) | ok | boots |  |
+| Power Poke Dash (Japan) | ok | boots |  |
+| Power Pro Kun Pocket 1, 2 (Japan) | ok | boots |  |
+| Power Pro Kun Pocket 3 (Japan) (Rev 1) | ok | boots |  |
+| Power Pro Kun Pocket 4 (Japan) (Rev 1) | ok | boots |  |
+| Power Pro Kun Pocket 5 (Japan) (Rev 1) | ok | boots |  |
+| Power Pro Kun Pocket 6 (Japan) | ok | boots |  |
+| Power Pro Kun Pocket 7 (Japan) | ok | boots |  |
+| Power Rangers - Dino Thunder (USA, Europe) | ok | boots |  |
+| Power Rangers - Ninja Storm (USA) | ok | boots |  |
+| Power Rangers - Time Force (USA, Europe) | ok | boots |  |
+| Power Rangers - Wild Force (USA, Europe) | ok | boots |  |
+| Power Rangers S.P.D. (USA, Europe) | ok | boots |  |
+| Powerpuff Girls, The - Him and Seek (USA) | ok | boots |  |
+| Powerpuff Girls, The - Mojo Jojo A-Go-Go (USA) (En,Fr,De,Es,It,Nl) | ok | boots |  |
+| Prehistorik Man (USA, Europe) (En,Fr,De,Es,It,Nl) | ok | boots |  |
+| Premier Action Soccer (Europe) (En,Fr,De,Es,It) | fails | black | (pc 03001D54, 48 different pictures) |
+| Premier Manager 2003-04 (Europe) (En,Fr,De,It) (Rev 1) | ok | boots |  |
+| Premier Manager 2004-2005 (Europe) (En,Fr,De,It) | ok | boots |  |
+| Premier Manager 2005-2006 (Europe) (En,Fr,De,It) | ok | boots |  |
+| Prince of Persia - The Sands of Time (USA) (En,Fr,Es) (Rev 1) | ok | boots |  |
+| Princess Natasha - Student, Secret Agent, Princess (USA) | ok | boots |  |
+| Pro Mahjong Tsuwamono GBA (Japan) | ok | boots |  |
+| Pro Yakyuu Team o Tsukurou! Advance (Japan) | ok | boots |  |
+| Proud Family, The (USA) | ok | boots |  |
+| PukuPuku Tennen Kairanban (Japan) | ok | boots |  |
+| PukuPuku Tennen Kairanban - Koi no Cupid Daisakusen (Japan) | ok | boots |  |
+| PukuPuku Tennen Kairanban - Youkoso! Illusion Land he (Japan) | ok | boots |  |
+| Punch King - Arcade Boxing (USA) | ok | boots |  |
+| Puppy Luv - Spa and Resort (USA) | ok | boots |  |
+| Puyo Pop (USA) (En,Ja) | ok | boots |  |
+| Puyo Pop Fever (Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| Puzzle & Tantei Collection (Japan) | ok | boots |  |
+| Pyuu to Fuku! Jaguar - Byoo to Deru! Megane-kun (Japan) | ok | boots |  |
+| Quad Desert Fury (USA, Europe) | ok | boots |  |
+| R-Type III - The Third Lightning (USA) | ok | boots |  |
+| Racing Fever (Europe) (En,De,Es,It) | ok | boots |  |
+| Racing Gears Advance (USA) | ok | boots |  |
+| Rampage - Puzzle Attack (USA, Europe) | ok | boots |  |
+| Rapala Pro Fishing (USA, Europe) | ok | boots |  |
+| Ratatouille (USA) | ok | boots |  |
+| Rave Master - Special Attack Force! (USA) | ok | boots |  |
+| Rayman - 10th Anniversary (USA) (En,Fr,De,Es,It) | ok | boots |  |
+| Rayman - Hoodlum's Revenge (USA) (En,Fr,Es) | ok | boots |  |
+| Rayman - Raving Rabbids (USA) (En,Fr,Es) | ok | boots |  |
+| Rayman 3 (USA) (En,Fr,Es) | ok | boots |  |
+| Rayman Advance (USA) (En,Fr,De,Es,It) | ok | boots |  |
+| Razor Freestyle Scooter (USA) | ok | boots |  |
+| Ready 2 Rumble Boxing - Round 2 (USA) | ok | boots |  |
+| Rebelstar - Tactical Command (USA) | ok | boots |  |
+| Recca no Honoo - The Game (Japan) | ok | boots |  |
+| Reign of Fire (USA) (En,Fr,De,Es,It) | ok | boots |  |
+| Relaxuma na Mainichi (Japan) | ok | boots |  |
+| Rescue Heroes - Billy Blazes! (USA) | ok | boots |  |
+| Revenge of Shinobi, The (USA) | ok | boots |  |
+| Revenge of the Smurfs, The (Europe) (En,Fr,De,Es,It,Nl) | ok | boots |  |
+| Rhythm Tengoku (Japan) (Rev 1) | ok | boots |  |
+| Ripping Friends, The - The World's Most Manly Men! (USA, Europe) | ok | boots |  |
+| River City Ransom EX (USA) | ok | boots |  |
+| Riviera - The Promised Land (USA) | fails | black | (pc FFFFFFF2, 5 different pictures); known issue: Games that jump to unmapped memory |
+| Road Rash - Jailbreak (USA) | ok | boots |  |
+| Robopon 2 - Cross Version (USA) | ok | boots |  |
+| Robopon 2 - Ring Version (USA) | ok | boots |  |
+| Robot Wars - Advanced Destruction (USA) | fails | black | (pc 08001E40, 21 different pictures) |
+| Robot Wars - Extreme Destruction (Europe) (En,Fr,De,Es,It,Nl) | ok | boots |  |
+| Robotech - The Macross Saga (USA, Europe) (En,Fr,De,Es,It,Nl) | ok | boots |  |
+| Robots (USA) | ok | boots |  |
+| Rock 'N Roll Racing (USA) | ok | boots |  |
+| Rock'em Sock'em Robots (USA) | ok | boots |  |
+| Rocket Power - Beach Bandits (USA, Europe) | ok | boots |  |
+| Rocket Power - Dream Scheme (USA, Europe) | ok | boots |  |
+| Rocket Power - Zero Gravity Zone (USA) | ok | boots |  |
+| Rockman EXE 4.5 - Real Operation (Japan) | ok | boots |  |
+| Rocky (USA) (En,Fr,De,Es,It) | ok | boots |  |
+| RPG Tsukuru Advance (Japan) | ok | boots |  |
+| Rugrats - Castle Capers (USA, Europe) | ok | boots |  |
+| Rugrats - Go Wild (USA, Europe) | ok | boots |  |
+| Rugrats - I Gotta Go Party (USA, Europe) | ok | boots |  |
+| Sabre Wulf (USA) | ok | boots |  |
+| Sabrina the Teenage Witch - Potion Commotion (USA) (En,Fr,Es) | ok | boots |  |
+| Saibara Rieko no Dendou Mahjong (Japan) | ok | boots |  |
+| Sakura Momoko no UkiUki Carnival (Japan) | ok | boots |  |
+| Salt Lake 2002 (USA) (En,Fr,De,Es,It,Nl) | ok | boots |  |
+| Samsara Naga 1x2 (Japan) (Rev 2) | ok | boots |  |
+| Samurai Deeper Kyo (USA) | ok | boots |  |
+| Samurai Evolution - Oukoku Geist (Japan) | fails | blank | (pc FFF2BF33, 9 different pictures); known issue: Games that jump to unmapped memory |
+| Samurai Jack - The Amulet of Time (USA, Europe) | ok | boots |  |
+| Sangokushi (Japan) | ok | boots |  |
+| Sangokushi - Eiketsuden (Japan) | ok | boots |  |
+| Sangokushi - Koumeiden (Japan) | ok | boots |  |
+| Sanrio Puroland - All Characters (Japan) | ok | boots |  |
+| Santa Claus Jr. Advance (Europe) | ok | boots |  |
+| Santa Claus Saves the Earth (Europe) | ok | boots |  |
+| Santa Clause 3, The - The Escape Clause (USA) | ok | boots |  |
+| Scan Hunter - Sennen Kaigyo o Oe! (Japan) | ok | boots |  |
+| Scooby-Doo (USA) | fails | black | (pc 00000184, 30 different pictures) |
+| Scooby-Doo 2 - Monsters Unleashed (USA, Europe) | ok | boots |  |
+| Scooby-Doo and the Cyber Chase (USA, Europe) | ok | boots |  |
+| Scooby-Doo! - Mystery Mayhem (USA) (En,Fr) | ok | boots |  |
+| Scooby-Doo! - Unmasked (USA) (En,Fr) | ok | boots |  |
+| Scorpion King, The - Sword of Osiris (USA) | ok | boots |  |
+| Scrabble (Europe) (En,Fr,De,Es) | ok | boots |  |
+| Scrabble Blast! (USA) | ok | boots |  |
+| Scurge - Hive (USA) (En,Fr,Es) | ok | boots |  |
+| SD Gundam Force (USA) | ok | boots |  |
+| SD Gundam G Generation Advance (Japan) | ok | boots |  |
+| Sea Trader - Rise of Taipan (USA) | ok | boots |  |
+| Secret Agent Barbie - Royal Jewels Mission (USA) | ok | boots |  |
+| SEGA Arcade Gallery (USA) | ok | boots |  |
+| SEGA Rally Championship (USA) | ok | boots |  |
+| SEGA Smash Pack (USA) | ok | boots |  |
+| Sengoku Kakumei Gaiden (Japan) | ok | boots |  |
+| Sennen Kazoku (Japan) (Rev 1) | ok | boots |  |
+| Sentouin Yamada Hajime (Japan) | ok | boots |  |
+| Serious Sam Advance (USA) (En,Fr,De) | ok | boots |  |
+| Shaman King - Legacy of the Spirits - Soaring Hawk (USA) | ok | boots |  |
+| Shaman King - Legacy of the Spirits - Sprinting Wolf (USA) | ok | boots |  |
+| Shaman King - Master of Spirits (USA) | ok | boots |  |
+| Shaman King - Master of Spirits 2 (USA) | ok | boots |  |
+| Shaman King Card Game - Chou Senjiryakketsu 2 (Japan) | ok | boots |  |
+| Shaman King Card Game - Chou Senjiryakketsu 3 (Japan) | ok | boots |  |
+| Shamu's Deep Sea Adventures (USA) | ok | boots |  |
+| Shanghai Advance (Japan) | ok | boots |  |
+| Shark Tale (USA, Europe) | ok | boots |  |
+| Shaun Palmer's Pro Snowboarder (USA, Europe) | ok | boots |  |
+| Sheep (Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| Shifting Gears - Road Trip (USA) | ok | boots |  |
+| Shikakui Atama o Maruku Suru. Advance - Kanji, Keisan (Japan) | ok | boots |  |
+| Shikakui Atama o Maruku Suru. Advance - Kokugo, Sansuu, Shakai, Rika (Japan) | ok | boots |  |
+| Shimura Ken no Baka Tonosama - Bakushou Tenka Touitsu Game (Japan) (Rev 1) | ok | boots |  |
+| Shin Bokura no Taiyou - Gyakushuu no Sabata (Japan) | ok | boots | [This game's solar sensor is not emulated (the gauge stays dark)] |
+| Shin Kisekae Monogatari (Japan) | ok | boots |  |
+| Shin Megami Tensei (Japan) | ok | boots |  |
+| Shin Megami Tensei - Devil Children - Honoo no Sho (Japan) | ok | boots |  |
+| Shin Megami Tensei - Devil Children - Koori no Sho (Japan) | ok | boots |  |
+| Shin Megami Tensei - Devil Children - Messiah Riser (Japan) | ok | boots |  |
+| Shin Megami Tensei - Devil Children - Puzzle de Call! (Japan) | ok | boots |  |
+| Shin Megami Tensei II (Japan) | ok | boots |  |
+| Shin Nihon Pro Wrestling - Toukon Retsuden Advance (Japan) | ok | boots |  |
+| Shingata Medarot - Kabuto Version (Japan) | ok | boots |  |
+| Shingata Medarot - Kuwagata Version (Japan) | ok | boots |  |
+| Shining Force - Resurrection of the Dark Dragon (USA) | ok | boots |  |
+| Shining Soul (USA) | ok | boots |  |
+| Shining Soul II (USA) | ok | boots |  |
+| Shiren Monsters - Netsal (Japan) | ok | boots |  |
+| Shrek - Hassle at the Castle (USA) (En,Fr,De,Es,It,Nl) | ok | boots |  |
+| Shrek - Reekin' Havoc (USA) (En,Fr,De,Es,It,Nl) | ok | boots |  |
+| Shrek - Smash n' Crash Racing (USA) | ok | boots |  |
+| Shrek - Super Slam (USA) | ok | boots |  |
+| Shrek - Swamp Kart Speedway (USA) (En,Fr,De,Es,It,Nl) (Rev 1) | ok | boots |  |
+| Shrek 2 (USA, Europe) | ok | boots |  |
+| Shrek 2 - Beg for Mercy (USA, Europe) | ok | boots |  |
+| Shrek the Third (USA) | ok | boots |  |
+| Sigma Star Saga (USA, Europe) | ok | boots |  |
+| Silent Scope (USA) (En,Fr,De,Es,It) | ok | boots |  |
+| Silk to Cotton (Japan) | ok | boots |  |
+| SimCity 2000 (USA) (Rev 1) | ok | boots |  |
+| Simple 2960 Tomodachi Series Vol. 1 - The Table Game Collection - Mahjong, Shougi, Hanafuda, Reversi (Japan) | ok | boots |  |
+| Simple 2960 Tomodachi Series Vol. 2 - The Block Kuzushi (Japan) (Rev 1) | ok | boots |  |
+| Simple 2960 Tomodachi Series Vol. 3 - The Itsudemo Puzzle - Massugu Soroete Straws (Japan) | ok | boots |  |
+| Simple 2960 Tomodachi Series Vol. 4 - The Trump - Minna de Asoberu 12 Shurui no Trump Game (Japan) (Rev 1) | ok | boots |  |
+| Simpsons, The - Road Rage (USA, Europe) | ok | boots |  |
+| Sims 2, The (USA, Europe) (En,Fr,De,Es,It,Nl) | ok | boots |  |
+| Sims 2, The - Pets (USA, Europe) | ok | boots |  |
+| Sims, The - Bustin' Out (USA) (En,Fr,De,Es,It,Nl) (Rev 1) | ok | boots |  |
+| Sister Princess - RePure (Japan) | ok | boots |  |
+| Sitting Ducks (USA) (En,Fr,De,Es,It,Nl) | ok | boots |  |
+| Sky Dancers - They Magically Fly! (USA) | ok | boots |  |
+| Slime Morimori Dragon Quest - Shougeki no Shippo Dan (Japan) | ok | boots |  |
+| Slot! Pro 2 Advance - GoGo Juggler & New Tairyou (Japan) | ok | boots |  |
+| Slot! Pro Advance - Takarabune & Ooedo Sakurafubuki 2 (Japan) | ok | boots |  |
+| Smashing Drive (USA) | ok | boots |  |
+| Smuggler's Run (USA) | ok | boots |  |
+| Snap Kid's (Japan) | ok | boots |  |
+| Snood (USA) | ok | boots |  |
+| Snood 2 - On Vacation (USA) | ok | boots |  |
+| Soccer Kid (USA, Europe) | ok | boots |  |
+| Soccer Mania (USA, Europe) (En,Fr,De,Es,It,Nl,Sv,Da) | ok | boots |  |
+| Sonic Advance (USA) (En,Ja) | ok | boots |  |
+| Sonic Advance 2 (USA) (En,Ja,Fr,De,Es,It) | ok | boots |  |
+| Sonic Advance 3 (USA) (En,Ja,Fr,De,Es,It) | ok | boots |  |
+| Sonic Battle (USA) (En,Ja,Fr,De,Es,It) | ok | boots |  |
+| Sonic Pinball Party (USA) (En,Ja,Fr,De,Es,It) | ok | boots |  |
+| Sonic The Hedgehog - Genesis (USA) | ok | boots |  |
+| Sound of Thunder, A (USA) (En,Fr,De,Es,It) | ok | boots |  |
+| Space Channel 5 - Ulala's Cosmic Attack (USA) | ok | boots |  |
+| Space Hexcite - Maetel Legend EX (Japan) | ok | boots |  |
+| Space Invaders (USA, Europe) | ok | boots |  |
+| Speedball 2 (Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| Spider-Man (USA, Europe) | ok | boots |  |
+| Spider-Man - Battle for New York (USA) | ok | boots |  |
+| Spider-Man - Mysterio's Menace (USA, Europe) | ok | boots |  |
+| Spider-Man 2 (USA, Europe) | ok | boots |  |
+| Spider-Man 3 (USA) | ok | boots |  |
+| Spirit - Stallion of the Cimarron - Search for Homeland (USA) | ok | boots |  |
+| Spirits & Spells (USA) | ok | boots |  |
+| SpongeBob SquarePants - Battle for Bikini Bottom (USA) | ok | boots |  |
+| SpongeBob SquarePants - Creature from the Krusty Krab (USA) | ok | boots |  |
+| SpongeBob SquarePants - Lights, Camera, Pants! (USA) | ok | boots |  |
+| SpongeBob SquarePants - Revenge of the Flying Dutchman (USA, Europe) | ok | boots |  |
+| SpongeBob SquarePants - SuperSponge (USA, Europe) | ok | boots |  |
+| SpongeBob SquarePants Movie, The (USA) | ok | boots |  |
+| SpongeBob's Atlantis SquarePantis (USA) | ok | boots |  |
+| Sports Illustrated for Kids - Baseball (USA) | ok | boots |  |
+| Sports Illustrated for Kids - Football (USA) | ok | boots |  |
+| Spy Hunter (USA) (En,Ja,Fr,De,Es) | ok | boots |  |
+| Spy Kids 3-D - Game Over (USA) | ok | boots |  |
+| Spy Kids Challenger (USA) | ok | boots |  |
+| Spy Muppets - License to Croak (USA) (En,Fr,De,Es,It,Nl) | ok | boots |  |
+| Spyro - Attack of the Rhynocs (USA) | ok | boots |  |
+| Spyro - Season of Ice (USA) | ok | boots |  |
+| Spyro 2 - Season of Flame (USA) | ok | boots |  |
+| Spyro Orange - The Cortex Conspiracy (USA) (Rev 1) | ok | boots |  |
+| SSX 3 (USA, Europe) | ok | boots |  |
+| SSX Tricky (USA, Europe) (En,Fr,De) | ok | boots |  |
+| Stadium Games (USA) | ok | boots |  |
+| Star Wars - Episode II - Attack of the Clones (USA) | ok | boots |  |
+| Star Wars - Episode III - Revenge of the Sith (USA) (En,Fr,Es) | ok | boots |  |
+| Star Wars - Flight of the Falcon (USA) | ok | boots |  |
+| Star Wars - Jedi Power Battles (USA) | ok | boots |  |
+| Star Wars - The New Droid Army (USA) | ok | boots |  |
+| Star Wars Trilogy - Apprentice of the Force (USA) (En,Fr,Es) | ok | boots |  |
+| Star X (USA) (En,Fr,De,Es,It,Nl) | ok | boots |  |
+| Starsky & Hutch (USA) | ok | boots |  |
+| Steel Empire (Europe) | ok | boots |  |
+| Strawberry Shortcake - Ice Cream Island - Riding Camp (Europe) (En,Fr,De,Es,It,Nl,Pt,Da) (Rev 1) | ok | boots |  |
+| Strawberry Shortcake - Summertime Adventure (USA) | ok | boots |  |
+| Strawberry Shortcake - Summertime Adventure - Special Edition (USA) | ok | boots |  |
+| Strawberry Shortcake - Sweet Dreams (USA) | ok | boots |  |
+| Street Fighter Alpha 3 (USA) | ok | boots |  |
+| Street Jam Basketball (USA, Europe) | ok | boots |  |
+| Street Racing Syndicate (USA) | ok | boots |  |
+| Strike Force Hydra (USA) | ok | boots |  |
+| Stuart Little 2 (USA, Europe) | ok | boots |  |
+| Stuntman (USA) (En,Fr,Es) | ok | boots |  |
+| Sugar Sugar Rune - Heart Ga Ippai! Moegi Gakuen (Japan) | ok | boots |  |
+| Suite Life of Zack & Cody, The - Tipton Caper (USA) (En,Fr) | ok | boots |  |
+| Sum of All Fears, The (USA) (En,Fr,De,Es,It) | ok | boots |  |
+| Summon Night - Craft Sword Monogatari - Hajimari no Ishi (Japan) | ok | boots |  |
+| Summon Night - Swordcraft Story (USA) | ok | boots |  |
+| Summon Night - Swordcraft Story 2 (USA) | ok | boots |  |
+| Super Army War (USA) | ok | boots |  |
+| Super Bubble Pop (USA) | ok | boots |  |
+| Super Bust-A-Move (USA) (En,Fr,Es) | ok | boots |  |
+| Super Chinese 1, 2 Advance (Japan) | ok | boots |  |
+| Super Collapse! II (USA) | ok | boots |  |
+| Super Dodge Ball Advance (USA) (Rev 1) | ok | boots |  |
+| Super Dropzone - Intergalactic Rescue Mission (USA) | ok | boots |  |
+| Super Duper Sumos (USA) | ok | boots |  |
+| Super Ghouls'n Ghosts (USA, Europe) | ok | boots |  |
+| Super Hornet FA 18F (USA, Europe) | ok | boots |  |
+| Super Mario Advance (USA, Europe) | ok | boots |  |
+| Super Mario Advance 2 - Super Mario World (USA, Australia) | ok | boots |  |
+| Super Mario Advance 3 - Yoshi's Island (USA) | ok | boots |  |
+| Super Mario Advance 4 - Super Mario Bros. 3 (USA, Australia) (Rev 1) | ok | boots |  |
+| Super Monkey Ball Jr. (USA) | ok | boots |  |
+| Super Puzzle Fighter II (USA) (Rev 1) | ok | boots |  |
+| Super Real Mahjong Dousoukai (Japan) | ok | boots |  |
+| Super Robot Taisen - Original Generation (USA) | ok | boots |  |
+| Super Robot Taisen - Original Generation 2 (USA) | ok | boots |  |
+| Super Robot Taisen A (Japan) | ok | boots |  |
+| Super Robot Taisen D (Japan) | ok | boots |  |
+| Super Robot Taisen J (Japan) | ok | boots |  |
+| Super Robot Taisen R (Japan) | ok | boots |  |
+| Super Street Fighter II Turbo - Revival (USA) | ok | boots |  |
+| Superman - Countdown to Apokolips (USA) | ok | boots |  |
+| Superman Returns - Fortress of Solitude (USA, Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| Surf's Up (USA) (En,Fr,Es) | ok | boots |  |
+| Sutakomi - Star Communicator (Japan) | ok | boots |  |
+| Sweet Cookie Pie (Japan) | ok | boots |  |
+| Sword of Mana (USA, Australia) | ok | boots |  |
+| Sylvanian Families - Fashion Designer ni Naritai! - Kurumi-risu no Onnanoko (Japan) | ok | boots |  |
+| Sylvanian Families - Yousei no Stick to Fushigi no Ki - Marron-inu no Onnanoko (Japan) | ok | boots |  |
+| Sylvanian Families 4 - Meguru Kisetsu no Tapestry (Japan) | ok | boots |  |
+| Tactics Ogre - The Knight of Lodis (USA) | ok | boots |  |
+| Taiketsu! Ultra Hero (Japan) | ok | boots |  |
+| Tak - The Great Juju Challenge (USA, Europe) | ok | boots |  |
+| Tak 2 - The Staff of Dreams (USA) | ok | boots |  |
+| Tak and the Power of Juju (USA) | ok | boots |  |
+| Tales of Phantasia (USA, Australia) | ok | boots |  |
+| Tales of the World - Narikiri Dungeon 2 (Japan) | ok | boots |  |
+| Tales of the World - Narikiri Dungeon 3 (Japan) | ok | boots |  |
+| Tales of the World - Summoner's Lineage (Japan) | ok | boots |  |
+| Tanbi Musou - Meine Liebe (Japan) | ok | boots |  |
+| Tang Tang (USA) | ok | boots |  |
+| Tantei Gakuen Q - Kyuukyoku Trick ni Idome! (Japan) | ok | boots |  |
+| Tantei Gakuen Q - Meitantei wa Kimi da! (Japan) | ok | boots |  |
+| Tantei Jinguuji Saburou - Shiroi Kage no Shoujo (Japan) | ok | boots |  |
+| Tarzan - Return to the Jungle (USA, Europe) | ok | boots |  |
+| Taxi 3 (France) | ok | boots |  |
+| Teen Titans (USA) (En,Fr) | ok | boots |  |
+| Teen Titans 2 (USA) (En,Fr) | ok | boots |  |
+| Teenage Mutant Ninja Turtles (USA) | ok | boots |  |
+| Teenage Mutant Ninja Turtles 2 - Battle Nexus (USA) | ok | boots |  |
+| Tekken Advance (USA) | ok | boots |  |
+| Ten Pin Alley 2 (USA) | ok | boots |  |
+| Tennis Masters Series 2003 (Europe) (En,Fr,De,Es,It,Pt) | ok | boots |  |
+| Tennis no Ouji-sama - Aim at the Victory! (Japan) | ok | boots |  |
+| Tennis no Ouji-sama - Genius Boys Academy (Japan) | ok | boots |  |
+| Tennis no Ouji-sama 2003 - Cool Blue (Japan) | ok | boots |  |
+| Tennis no Ouji-sama 2003 - Passion Red (Japan) | ok | boots |  |
+| Tennis no Ouji-sama 2004 - Glorious Gold (Japan) | fails | blank | (pc 030003FC, 1 different pictures); known issue: Games that never show a picture |
+| Tennis no Ouji-sama 2004 - Stylish Silver (Japan) | fails | blank | (pc 030003FC, 1 different pictures); known issue: Games that never show a picture |
+| Terminator 3 - Rise of the Machines (USA) | ok | boots |  |
+| Tetris Worlds (USA) | ok | boots |  |
+| Texas Hold 'em Poker (USA) | ok | boots |  |
+| That's So Raven (USA) | ok | boots |  |
+| That's So Raven 2 - Supernatural Style (USA) (En,Fr) | ok | boots |  |
+| Three Stooges, The (USA) | ok | boots |  |
+| Three-in-One Pack - Connect Four + Perfection + Trouble (USA) | ok | boots |  |
+| Three-in-One Pack - Risk + Battleship + Clue (USA) (Rev 1) | ok | boots |  |
+| Three-in-One Pack - Sorry! + Aggravation + Scrabble Junior (USA) | ok | boots |  |
+| Thunder Alley (USA) | ok | boots |  |
+| Thunderbirds (USA, Europe) | ok | boots |  |
+| Thunderbirds - International Rescue (Europe) | ok | boots |  |
+| Tiger Woods PGA Tour 2004 (USA, Europe) | ok | boots |  |
+| Tiger Woods PGA Tour Golf (USA, Europe) | ok | boots |  |
+| Tim Burton's The Nightmare Before Christmas - The Pumpkin King (USA, Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| Tiny Toon Adventures - Scary Dreams (USA) | ok | boots |  |
+| Tiny Toon Adventures - Wacky Stackers (USA) | ok | boots |  |
+| Tir et But - Edition Champions du Monde (France) | ok | boots |  |
+| Titeuf - Mega Compet (France) | ok | boots |  |
+| Titeuf - Ze Gag Machine (France) | ok | boots |  |
+| TMNT (USA) (En,Fr,Es) | ok | boots |  |
+| TOCA World Touring Cars (Europe) | ok | boots |  |
+| Tokimeki Yume Series 1 - Ohanaya-san ni Narou! (Japan) | ok | boots |  |
+| Tokyo Majin Gakuen - Fuju Houroku (Japan) | ok | boots |  |
+| Tokyo Xtreme Racer Advance (USA) | ok | boots |  |
+| Tom and Jerry - The Magic Ring (USA) (En,Fr,De,Es,It) | ok | boots |  |
+| Tom and Jerry in Infurnal Escape (USA) | ok | boots |  |
+| Tom and Jerry Tales (USA) (En,Fr,Es) | ok | boots |  |
+| Tom Clancy's Rainbow Six - Rogue Spear (USA) (En,Fr,De,Es,It) | ok | boots |  |
+| Tom Clancy's Splinter Cell (USA) (En,Fr,Es) | ok | boots |  |
+| Tom Clancy's Splinter Cell - Pandora Tomorrow (USA) (En,Fr,Es) | ok | boots |  |
+| Tomato Adventure (Japan) | ok | boots |  |
+| Tonka - On the Job (USA) | ok | boots |  |
+| Tony Hawk's American Sk8land (USA) | ok | boots |  |
+| Tony Hawk's Downhill Jam (USA) | ok | boots |  |
+| Tony Hawk's Pro Skater 2 (USA, Europe) | ok | boots |  |
+| Tony Hawk's Pro Skater 3 (USA, Europe) | ok | boots |  |
+| Tony Hawk's Pro Skater 4 (USA, Europe) | ok | boots |  |
+| Tony Hawk's Underground (USA, Europe) | ok | boots |  |
+| Tony Hawk's Underground 2 (USA, Europe) | fails | black | (pc 08021C42, 21 different pictures) |
+| Top Gear GT Championship (USA) | ok | boots |  |
+| Top Gear Rally (USA) | ok | boots |  |
+| Top Gun - Combat Zones (USA) (En,Fr,De,Es,It) | ok | boots |  |
+| Top Gun - Firestorm Advance (USA, Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| Top Spin 2 (USA) (En,Fr,De,Es,It) | ok | boots |  |
+| Total Soccer 2002 (Europe) (En,Fr,De,Es,It,Nl) | ok | boots |  |
+| Total Soccer Manager (Europe) (En,Fr,De,Es,It,Nl) | ok | boots |  |
+| Totally Spies! (USA) | ok | boots |  |
+| Totally Spies! 2 - Undercover (USA) (En,Fr) | ok | boots |  |
+| Touhai Densetsu Akagi - Yami ni Mai Orita Tensai (Japan) | ok | boots |  |
+| Toukon Heat (Japan) | ok | boots |  |
+| Tower SP, The (USA) | ok | boots |  |
+| Toy Robo Force (Japan) | ok | boots |  |
+| Treasure Planet (USA) | ok | boots |  |
+| Trick Star (Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| Tringo (USA) | ok | boots |  |
+| Trollz - Hair Affair! (USA) | ok | boots |  |
+| Tron 2.0 - Killer App (USA) | ok | boots |  |
+| Turbo Turtle Adventure (USA) | ok | boots |  |
+| Turok - Evolution (USA) | ok | boots |  |
+| Tweety and the Magic Gems (USA) | ok | boots |  |
+| Twin Series 1 - Mezase Debut! - Fashion Designer Monogatari + Kawaii Pet Game Gallery 2 (Japan) | ok | boots |  |
+| Twin Series 2 - Oshare Princess 4 + Renai Uranai Daisakusen! + Renai Party Game - Sweet Heart (Japan) | ok | boots |  |
+| Twin Series 3 - Konchuu Monster - Ouja Ketteisen + Super Chinese Labyrinth (Japan) | ok | boots |  |
+| Twin Series 4 - Hamu Hamu Monster EX - Hamster Monogatari RPG + Fantasy Puzzle - Hamster Monogatari - Mahou no Meikyuu 1.2.3 (Japan) | ok | boots |  |
+| Twin Series 5 - Mahou no Kuni no Cake-ya-san Monogatari + Wanwan Meitantei EX (Japan) | ok | boots |  |
+| Twin Series 6 - Wannyan Idol Gakuen + Koinu to Issho Special (Japan) | ok | boots |  |
+| Twin Series 7 - Twin Puzzle - Kisekae Wanko EX + Nyaa to Chuu no Rainbow Magic 2 (Japan) | ok | boots |  |
+| Ty the Tasmanian Tiger 2 - Bush Rescue (USA, Europe) (En,Fr,De) | ok | boots |  |
+| Ty the Tasmanian Tiger 3 - Night of the Quinkan (USA) | ok | boots |  |
+| Uchuu Daisakusen Choco Vader - Uchuu kara no Shinryakusha (Japan) | ok | boots |  |
+| Uchuu no Stellvia (Japan) | ok | boots |  |
+| Ueki no Housoku - Jingi Sakuretsu! Nouryokusha Battle (Japan) | ok | boots |  |
+| Ui-Ire - World Soccer Winning Eleven (Japan) | ok | boots |  |
+| Ultimate Arcade Games (USA) | ok | boots |  |
+| Ultimate Beach Soccer (USA) | ok | boots |  |
+| Ultimate Brain Games (USA, Europe) | ok | boots |  |
+| Ultimate Card Games (USA) (Rev 2) | ok | boots |  |
+| Ultimate Muscle - The Kinnikuman Legacy - The Path of the Superhero (USA) | ok | boots |  |
+| Ultimate Puzzle Games (USA) | ok | boots |  |
+| Ultimate Spider-Man (USA) | ok | boots |  |
+| Ultimate Winter Games (USA) | ok | boots |  |
+| Ultra Keibitai - Monster Attack (Japan) | ok | boots |  |
+| Unfabulous (USA) | ok | boots |  |
+| Uno - Free Fall (USA) | ok | boots |  |
+| Uno 52 (USA) | ok | boots |  |
+| Urban Yeti! (USA, Europe) | ok | boots |  |
+| Urbz, The - Sims in the City (USA, Europe) (En,Fr,De,Es,It,Nl) | ok | boots |  |
+| V-Master Cross (Japan) | ok | boots |  |
+| V-Rally 3 (USA) (En,Fr,Es) | ok | boots |  |
+| V.I.P. (Europe) (En,Fr,De,Es,It,Nl) | ok | boots |  |
+| Van Helsing (USA) | ok | boots |  |
+| Vattroller X (Japan) | ok | boots |  |
+| VeggieTales - LarryBoy and the Bad Apple (USA) | ok | boots |  |
+| Virtua Tennis (USA) | ok | boots |  |
+| Virtual Kasparov (USA) (En,Fr,De,Es,It) | ok | boots |  |
+| W.i.t.c.h. (Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| Wade Hixton's Counter Punch (USA, Europe) | ok | boots |  |
+| Wagamama Fairy Mirumo de Pon! - 8 Nin no Toki no Yousei (Japan) | ok | boots |  |
+| Wagamama Fairy Mirumo de Pon! - Dokidoki Memorial Panic (Japan) | ok | boots |  |
+| Wagamama Fairy Mirumo de Pon! - Nazo no Kagi to Shinjitsu no Tobira (Japan) | ok | boots |  |
+| Wagamama Fairy Mirumo de Pon! - Ougon Maracas no Densetsu (Japan) | ok | boots |  |
+| Wagamama Fairy Mirumo de Pon! - Taisen Mahoudama (Japan) | ok | boots |  |
+| Wagamama Fairy Mirumo de Pon! - Yume no Kakera (Japan) | ok | boots |  |
+| Wakeboarding Unleashed Featuring Shaun Murray (USA) | ok | boots |  |
+| Wanko de Kururin! Wancle (Japan) | ok | boots |  |
+| Wanko Mix Chiwanko World (Japan) | ok | boots |  |
+| Wannyan Doubutsu Byouin - Doubutsu no Oishasan Ikusei Game (Japan) (Rev 1) | ok | boots |  |
+| Wanwan Meitantei (Japan) | ok | boots |  |
+| Wario Land 4 (USA, Europe) | ok | boots |  |
+| WarioWare - Twisted! (USA, Australia) | ok | boots | [This game's gyro sensor and rumble are not emulated] |
+| WarioWare, Inc. - Mega Microgame$! (USA) | ok | boots |  |
+| Whac-A-Mole (USA) | ok | boots |  |
+| Whistle! - Dai-37-kai Tokyo-to Chuugakkou Sougou Taiiku Soccer Taikai (Japan) | ok | boots |  |
+| Who Wants to Be a Millionaire (Europe) | ok | boots |  |
+| Who Wants to Be a Millionaire - 2nd Edition (Europe) | ok | boots |  |
+| Who Wants to Be a Millionaire Junior (Europe) | ok | boots |  |
+| Wild Thornberrys Movie, The (USA, Europe) | ok | boots |  |
+| Wild Thornberrys, The - Chimp Chase (USA, Europe) | ok | boots |  |
+| Wild, The (USA, Europe) (En,Fr,De,Es) | ok | boots |  |
+| Wilden Fussball-Kerle, Die - Entscheidung im Teufelstopf (Germany) | ok | boots |  |
+| Wilden Fussball-Kerle, Die - Gefahr im Wilde Kerle Land (Germany) | ok | boots |  |
+| Wing Commander - Prophecy (USA) | ok | boots |  |
+| Wings (USA) | ok | boots |  |
+| Winnie the Pooh's Rumbly Tumbly Adventure (USA) (En,Fr,Es) | ok | boots |  |
+| Winning Post for Game Boy Advance (Japan) (Rev 2) | ok | boots |  |
+| Winter Sports (Europe) (En,Fr,De,Es,It) | fails | black | (pc 08002322, 8 different pictures); known issue: Games that hang at a black screen |
+| WinX Club (USA) | ok | boots |  |
+| WinX Club - Quest for the Codex (USA) | ok | boots |  |
+| Wizardry Summoner (Japan) (Rev 1) | ok | boots |  |
+| Wolfenstein 3D (USA, Europe) | ok | boots |  |
+| Woody Woodpecker in Crazy Castle 5 (USA) | ok | boots |  |
+| Word Safari - The Friendship Totems (USA) | ok | boots |  |
+| World Advance Soccer - Shouri e no Michi (Japan) | ok | boots |  |
+| World Championship Poker (USA) | ok | boots |  |
+| World Poker Tour (USA) | ok | boots |  |
+| World Tennis Stars (USA) | ok | boots |  |
+| Worms - World Party (USA) (En,Fr,De,Es,It) | ok | boots |  |
+| Worms Blast (Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| WTA Tour Tennis (USA) | ok | boots |  |
+| WWE - Road to WrestleMania X8 (USA, Europe) | ok | boots |  |
+| WWE - Survivor Series (USA, Europe) | ok | boots |  |
+| WWF - Road to WrestleMania (USA, Europe) | ok | boots |  |
+| X-Bladez - Inline Skater (USA) | ok | boots |  |
+| X-Men - Reign of Apocalypse (USA, Europe) | ok | boots |  |
+| X-Men - The Official Game (USA) | ok | boots |  |
+| X2 - Wolverine's Revenge (USA, Europe) | ok | boots |  |
+| XS Moto (USA) | ok | boots |  |
+| xXx (USA, Europe) | ok | boots |  |
+| Yggdra Union - We'll Never Fight Alone (USA) | ok | boots |  |
+| Yoshi Topsy-Turvy (USA) | ok | boots | [This game's tilt sensor is not emulated] |
+| Youkaidou (Japan) | ok | boots |  |
+| Yu Yu Hakusho - Ghostfiles - Spirit Detective (USA) | ok | boots |  |
+| Yu Yu Hakusho - Ghostfiles - Tournament Tactics (USA, Europe) | ok | boots |  |
+| Yu-Gi-Oh! - 7 Trials to Glory - World Championship Tournament 2005 (USA) (En,Ja,Fr,De,Es,It) | ok | boots |  |
+| Yu-Gi-Oh! - Destiny Board Traveler (USA) | ok | boots |  |
+| Yu-Gi-Oh! - Dungeon Dice Monsters (USA) (En,Es) | ok | boots |  |
+| Yu-Gi-Oh! - Reshef of Destruction (USA) | ok | boots |  |
+| Yu-Gi-Oh! - The Eternal Duelist Soul (USA) | ok | boots |  |
+| Yu-Gi-Oh! - The Sacred Cards (USA) | ok | boots |  |
+| Yu-Gi-Oh! - Ultimate Masters - World Championship Tournament 2006 (USA) (En,Ja,Fr,De,Es,It) | ok | boots |  |
+| Yu-Gi-Oh! - World Championship Tournament 2004 (USA) (En,Ja,Fr,De,Es,It) | ok | boots |  |
+| Yu-Gi-Oh! - Worldwide Edition - Stairway to the Destined Duel (USA) (En,Ja,Fr,De,Es,It) | ok | boots |  |
+| Yu-Gi-Oh! Double Pack (USA) | ok | boots |  |
+| Yu-Gi-Oh! Double Pack 2 (USA) (En,Fr,De,Es,It) | ok | boots |  |
+| Yu-Gi-Oh! Duel Monsters 6 Expert 2 (Japan) | ok | boots |  |
+| Yu-Gi-Oh! GX - Duel Academy (USA) | ok | boots |  |
+| Yumemi-chan no Naritai Series 3 - Watashi no Makesalon (Japan) | ok | boots |  |
+| Yuujou no Victory Goal 4v4 Arashi - Get the Goal!! (Japan) | ok | boots |  |
+| Yuureiyashiki no Nijuuyojikan (Japan) | ok | boots |  |
+| Zapper - One Wicked Cricket! (USA) | ok | boots |  |
+| Zatchbell! - Electric Arena (USA) | ok | boots |  |
+| Zen-Nihon Shounen Soccer Taikai 2 - Mezase Nihon-ichi! (Japan) | ok | boots |  |
+| Zero One (Japan) | ok | boots |  |
+| Zero One SP (Japan) | ok | boots |  |
+| Zero-Tours (Japan) | ok | boots |  |
+| Zettaizetsumei Dangerous Jiisan - Naki no 1-kai - Zettaifukujuu Violence Kouchou - Wagahai ga 1-ban Erainjai!! (Japan) | ok | boots |  |
+| Zettaizetsumei Dangerous Jiisan - Shijou Saikyou no Dogeza (Japan) | ok | boots |  |
+| Zettaizetsumei Dangerous Jiisan 3 - Hateshinaki Mamonogatari (Japan) | ok | boots |  |
+| Zettaizetsumei Dangerous Jiisan Tsuu - Ikari no Oshioki Blues (Japan) | ok | boots |  |
+| Zidane - Football Generation 2002 (Europe) (En,Fr,De,Es,It) | ok | boots |  |
+| Zoey 101 (USA) | ok | boots |  |
+| Zoids - Legacy (USA) | ok | boots |  |
+| Zoids Saga (Japan) (Rev 1) | ok | boots |  |
+| Zoids Saga - Fuzors (Japan) | ok | boots |  |
+| Zone of the Enders - The Fist of Mars (USA) | ok | boots |  |
+| ZooCube (USA) | ok | boots |  |
+| Zooo - Action Puzzle Game (Europe) (En,Fr,De,Es,It) | ok | boots |  |
 
 ## Compared with reference libretro cores
 

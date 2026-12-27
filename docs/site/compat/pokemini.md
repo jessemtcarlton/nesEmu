@@ -6,7 +6,38 @@
 
 Titles are the No-Intro names of the files in the set that was swept. No game data is stored here. See [compatibility statuses](../index.md#compatibility-statuses) for what each status means.
 
-Not yet swept.
+## Pokémon Mini (No-Intro)
+
+Swept 2026-12-27 with NesTest pmtest --part games, 3000 frames per game, scripted input. Source: NesTest pmtest --json.
+
+| Status | Titles | Share |
+|---|---|---|
+| ok | 16 | 100.0% |
+| flagged | 0 | 0.0% |
+| fails | 0 | 0.0% |
+| unsupported | 0 | 0.0% |
+| total | 16 | |
+
+### All titles (16)
+
+| Title | Status | Check | Notes |
+|---|---|---|---|
+| Lunch Time (USA) (GameCube) | ok | ok | lit 99, picture changes 70, sound yes |
+| Pichu Bros. Mini (Japan) | ok | ok | lit 100, picture changes 67, sound yes |
+| Pokemon Party Mini (USA) | ok | ok | lit 100, picture changes 11, sound yes |
+| Pokemon Party Mini - Baseline Judge (USA) (GameCube) | ok | ok | lit 100, picture changes 60, sound yes |
+| Pokemon Party Mini - Chansey's Dribble (Europe) (GameCube) | ok | ok | lit 100, picture changes 84, sound yes |
+| Pokemon Party Mini - Ricochet Dribble (USA) (GameCube) | ok | ok | lit 100, picture changes 84, sound yes |
+| Pokemon Party Mini - Rocket Start (USA) (GameCube) | ok | ok | lit 100, picture changes 43, sound yes |
+| Pokemon Party Mini - Slowking's Judge (Europe) (GameCube) | ok | ok | lit 100, picture changes 60, sound yes |
+| Pokemon Pinball Mini (USA, Europe) | ok | ok | lit 100, picture changes 92, sound yes |
+| Pokemon Puzzle Collection (USA, Europe) | ok | ok | lit 100, picture changes 93, sound yes |
+| Pokemon Puzzle Collection Vol. 2 (Japan) | ok | ok | lit 99, picture changes 94, sound yes |
+| Pokemon Race Mini (Japan) | ok | ok | lit 98, picture changes 92, sound yes |
+| Pokemon Sodateyasan Mini (Japan) | ok | ok | lit 99, picture changes 96, sound yes |
+| Pokemon Tetris (Europe) (En,Ja,Fr) | ok | ok | lit 97, picture changes 78, sound yes |
+| Pokemon Zany Cards (USA, Europe) | ok | ok | lit 100, picture changes 43, sound yes |
+| Togepi no Daibouken (Japan) | ok | ok | lit 90, picture changes 86, sound yes |
 
 ## Compared with reference libretro cores
 

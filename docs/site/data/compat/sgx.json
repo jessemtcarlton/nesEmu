@@ -1,7 +1,7 @@
 {
   "set": "sgx",
   "name": "SuperGrafx",
-  "date": "2026-12-21",
+  "date": "2026-12-27",
   "tool": "NesTest compat, 60 s per game, scripted input",
   "source": "NesTest compat --json",
   "games": [

@@ -55,15 +55,18 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **GP DMA on an HDMA channel.** A general-purpose DMA started on a channel that HDMA also uses runs in full (fullsnes: do not do this). PeterLemon's Super FX bitmap demos do it on their INIDISP channel and come out nearly black; skipping such channels makes them right. Unsettled. (`docs/cleanroom/SNESCHIPS.md`)
 - **Doom blank at the sweep's end.** Not a fault seen in play: the sweep's Start and A presses open the menu and choose Restart Level, and the 60 s mark falls in the reload's black screen (pictures every 60 frames show game, menu, black, game). (`docs/cleanroom/SNESCHIPS.md`)
 - **Winter Gold events not seen.** The title, menu and 3D attract demos run; the test input did not start an event, so the events are unverified. (`docs/cleanroom/SNESCHIPS.md`)
-- **Unsupported chips.** S-DD1, SPC7110, DSP-3/4, ST011/018, OBC1, S-RTC games are refused. (`src/SnesCore/SnesCartridge.cs`)
+- **Unsupported chips.** S-DD1, SPC7110, DSP-3/4, ST011/018, OBC1, S-RTC games are refused; the Satellaview BS-X cartridge needs the Satellaview hardware. (`src/SnesCore/SnesCartridge.cs`)
 - **Input devices.** No multitap, mouse or Super Scope. (`src/SnesCore/Snes.Core.cs`)
 - **MSU-1 netplay.** A host whose game has MSU-1 files is refused; a joiner plays the host's game without its own files (the netplay offer can't check the files yet). (`src/BeamRacer.Host/EmulatorHost.NetplayGame.cs`)
 - **MSU-1 deflated zips.** A deflated MSU-1 file over 8 MB in a zip is refused (its track reads as missing); a deflated file under that is inflated once, when it opens, into memory; stored entries are read in place. (`src/NesCore/Media/ZipEntryStream.cs`)
 - **MSU-1 timing and volume.** The busy times (3 ms seek, 10 ms track open), the data read while busy, the 32-bit wrap and the 5 ms volume ramp are estimates, not stated by the page. (`src/SnesCore/SnesMsu1.cs`)
-- **Sweep, Super NES / Super Famicom (No-Intro).** 3 fail, 0 unsupported, 27 flagged of 300 (2026-12-25): [list](compat/snes.md).
+- **Games that stay on a black screen.** Black (one colour, never lively) at 30, 40 and 60 s with the sweep's Start / A presses. Cause not known (unverified). (`docs/site/data/compat/snes.json`)
+- **Games black at the end of every sweep length.** They show pictures, then are black at 30, 40 and 60 s; some may be waiting on a black screen for input the script does not give, some may hang (unverified). (`docs/site/data/compat/snes.json`)
+- **Ryuukiheidan Dunzarv frozen.** Its map is drawn but the picture changed only once in 60 s although the script kept pressing Start and A (unverified: it may be waiting for other input). (`docs/site/data/compat/snes.json`)
+- **Sweep false alarms: few-colour menus and special hardware.** Looked at by eye: Brain Lord, Paladin's Quest and Hokuto no Ken 5 show their menus in 3 colours, below the sweep's 4-colour line; Ganso Pachinko Ou asks for its pachinko controller and Get in the Hole for its sensor mat (not emulated); Super Famicom Box 4S Attraction and the PowerFest 94 and Campus Challenge 1992 competition cartridges stay black (they were made for other hardware or settings, unverified). (`docs/site/data/compat/snes.json`)
+- **Sweep, Super NES / Super Famicom (No-Intro).** 13 fail, 12 unsupported, 160 flagged of 1746 (2026-12-27): [list](compat/snes.md).
 - **Sweep, Satellaview (branch nintendo-odd, not merged).** 30 fail, 0 unsupported, 5 flagged of 212 (2026-12-20): [list](compat/snes.md).
-- **Sweep, Super NES Super FX games (No-Intro).** 0 fail, 0 unsupported, 1 flagged of 9 (2026-12-25): [list](compat/snes.md).
-- **Sweep, Super NES / Super Famicom, SA-1 games.** 0 fail, 0 unsupported, 1 flagged of 34 (2026-12-25): [list](compat/snes.md).
+- **Sweep, Super NES / Super Famicom, SA-1 games.** 0 fail, 0 unsupported, 1 flagged of 34 (2026-12-27): [list](compat/snes.md).
 
 ## Game Boy Advance
 
@@ -78,6 +81,12 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **Built-in BIOS gaps.** Sound-driver calls do nothing, MultiBoot fails, division by zero returns, ArcTan / ArcTan2 / MidiKey2Freq are exact where the console's BIOS is slightly off, function timings are fixed. (`src/GbaCore/Gba.Bios.cs`)
 - **Cartridge sensors.** Solar, tilt, gyro and rumble are missing; e-Reader is refused; Game Boy Player detection and Play-Yan are not emulated. (`src/GbaCore/GbaCartridge.cs`)
 - **Save writes are instant.** Flash and EEPROM writes finish at once. (`src/GbaCore/GbaSave.cs`)
+- **Games that hang at a black screen.** Bubble Bobble - Old & New and Elevator Action - Old & New wait in the BIOS's interrupt wait with the screen black (2 pictures in 60 s); Hello Kitty Collection - Miracle Fashion Maker, James Pond - Codename Robocod and Winter Sports stop at a black screen too. Cause not known (unverified). (`docs/site/data/compat/gba.json`)
+- **Games that jump to unmapped memory.** Riviera - The Promised Land (program counter near FFFFFFF0) and Samurai Evolution - Oukoku Geist (FFF2BF33) end on a black or flat screen after the intro. Cause not known (unverified). (`docs/site/data/compat/gba.json`)
+- **Games that never show a picture.** Both Tennis no Ouji-sama 2004 games loop in internal work RAM with one flat colour from the start; Majokko Cream-chan no Gokko Series 2 - Kisekae Angel stops on a white screen. Cause not known (unverified). (`docs/site/data/compat/gba.json`)
+- **Madden NFL 06 and 07 show vertical stripes.** Their menus come up as vertical bars with only the cursor arrow drawn properly, at 30, 40 and 60 s; the sweep counts them as booting because the picture is not flat. Cause not known (unverified). (`docs/site/data/compat/gba.json`)
+- **DS expansion cartridge.** Daigassou! Band-Brothers - Request Selection is a Nintendo DS expansion cartridge, not a GBA game; it shows a flat screen. (`docs/site/data/compat/gba.json`)
+- **Sweep, Game Boy Advance.** 34 fail, 0 unsupported, 0 flagged of 1543 (2026-12-27): [list](compat/gba.md).
 
 ## SG-1000 / Master System / Game Gear
 
@@ -115,6 +124,9 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **Sweep, Sega CD / Mega-CD (the user's BIOS files: bios_CD_U/E/J.bin).** 0 fail, 0 unsupported, 11 flagged of 62 (2026-12-23): [list](compat/md.md).
 
 ## Virtual Boy
+
+
+## Pokémon Mini
 
 
 ## Game & Watch
@@ -198,9 +210,9 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **5200: Frogger II's status line.** The text line at the bottom of the screen draws wrong glyphs (seen in the sweep's last frame; cause not found). (`src/AtariCore/A8/Antic.cs`)
 - **400/800/XL/XE: no BASIC, copy-protected A.E..** BeamRacer's OS has no BASIC: programs in BASIC need the original BASIC ROM (Air Rescue I returns to DOS and crashes, probably for this; unverified). A.E. (Side A)'s loader reads phantom sectors whose copy depends on the drive's exact timing; with the manual's ideal 810 timing it takes a path that crashes. Programs calling undocumented OS routines need the original OS. XIO 18 (fill) draws a line. The Kryoflux flux images of the set are not read. (`src/AtariCore/A8/Atari8.Os.cs`)
 - **Sweep, Atari 2600.** 4 fail, 0 unsupported, 8 flagged of 482 (2026-12-21): [list](compat/atari8.md).
-- **Sweep, Atari 5200.** 1 fail, 0 unsupported, 3 flagged of 71 (2026-12-22): [list](compat/atari8.md).
-- **Sweep, Atari 7800.** 1 fail, 0 unsupported, 3 flagged of 59 (2026-12-21): [list](compat/atari8.md).
-- **Sweep, Atari Lynx.** 0 fail, 0 unsupported, 1 flagged of 74 (2026-12-21): [list](compat/atari8.md).
+- **Sweep, Atari 5200.** 1 fail, 0 unsupported, 3 flagged of 71 (2026-12-27): [list](compat/atari8.md).
+- **Sweep, Atari 7800.** 1 fail, 0 unsupported, 3 flagged of 59 (2026-12-27): [list](compat/atari8.md).
+- **Sweep, Atari Lynx.** 0 fail, 0 unsupported, 1 flagged of 74 (2026-12-27): [list](compat/atari8.md).
 - **Sweep, Atari 400/800/XL/XE.** 2 fail, 0 unsupported, 0 flagged of 5 (2026-12-22): [list](compat/atari8.md).
 
 ## FM Towns
