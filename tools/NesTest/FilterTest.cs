@@ -3,8 +3,10 @@ using NesCore;
 using NesCore.Display;
 
 /// <summary>
-///   NesTest filterbench [rom] [frames]          times every filter on a real frame (3x dest scale)
-///   NesTest filtershots &lt;rom&gt; &lt;frames&gt; &lt;outdir&gt; [--crop t,b,l,r]   writes one PNG per filter
+///   NesTest filterbench [rom] [frames]          times every filter and signal on a real frame (3x dest scale); the composite
+///                                                 signal under scanlines / CRT must stay within a 60 Hz frame's budget
+///   NesTest filtershots &lt;rom&gt; &lt;frames&gt; &lt;outdir&gt; [--crop t,b,l,r]   writes one PNG per filter (Ntsc: the composite
+///                                                 signal on the plain screen) and per signal under scanlines / CRT
 ///   NesTest ntsccal                                prints the palette-vs-composite-decode fit
 /// </summary>
 static class FilterTest
@@ -25,18 +27,36 @@ static class FilterTest
         var nes = Run(rom, frames);
         var src = nes.Ppu.FrameBuffer; var idx = nes.Ppu.IndexBuffer;
         Console.WriteLine($"cores={Environment.ProcessorCount}");
+        // (signal, screen, palette indices): the NES's composite from its indices, the RGB encoder (every other console) without them
+        var runs = new (SignalMode Signal, FilterMode Filter, bool Idx)[]
+        {
+            (SignalMode.Rgb, FilterMode.Scanlines, false), (SignalMode.Rgb, FilterMode.Crt, false),
+            (SignalMode.Composite, FilterMode.Nearest, true), (SignalMode.Composite, FilterMode.Scanlines, true), (SignalMode.Composite, FilterMode.Crt, true),
+            (SignalMode.Rf, FilterMode.Crt, true),
+            (SignalMode.SVideo, FilterMode.Crt, false), (SignalMode.Composite, FilterMode.Scanlines, false), (SignalMode.Composite, FilterMode.Crt, false),
+            (SignalMode.Rf, FilterMode.Crt, false),
+        };
+        double worst = 0;
         foreach (bool par in new[] { true, false })
-            foreach (var f in new[] { FilterMode.Scanlines, FilterMode.Crt, FilterMode.Ntsc })
+            foreach (var (sig, f, useIdx) in runs)
             {
-                var o = new DisplayOptions { Filter = f };
+                var o = new DisplayOptions { Filter = f, Signal = sig };
                 var ff = new FrameFilter { UseParallel = par };
-                for (int i = 0; i < 20; i++) ff.Apply(o, src, idx, 0, 3);
+                var ix = useIdx ? idx : null;
+                for (int i = 0; i < 20; i++) ff.Apply(o, src, ix, 0, 3);
                 var sw = Stopwatch.StartNew();
                 int n = 300;
-                for (int i = 0; i < n; i++) ff.Apply(o, src, idx, (i & 1) * 8, 3);
-                Console.WriteLine($"{f,-10} parallel={par,-5} {sw.Elapsed.TotalMilliseconds / n,7:0.000} ms/frame  ({ff.OutW}x{ff.OutH})");
+                for (int i = 0; i < n; i++) { ff.Frame = i; ff.Apply(o, src, ix, (i & 1) * 8, 3); }
+                double ms = sw.Elapsed.TotalMilliseconds / n;
+                string name = sig == SignalMode.Rgb ? f.ToString() : $"{sig}{(useIdx ? "(idx)" : "(rgb)")}+{f}";
+                Console.WriteLine($"{name,-26} parallel={par,-5} {ms,7:0.000} ms/frame  ({ff.OutW}x{ff.OutH})");
+                if (par && sig != SignalMode.Rgb && f != FilterMode.Nearest) worst = Math.Max(worst, ms);
             }
-        return 0;
+        // a 60 Hz frame is 16.7 ms; the signal and the screen together may take half of it, the rest is the console's
+        const double Budget = 8.3;
+        bool ok = worst <= Budget;
+        Console.WriteLine($"signal + scanline screen, worst (parallel): {worst:0.000} ms of a {Budget} ms budget: {(ok ? "OK" : "OVER BUDGET")}");
+        return ok ? 0 : 1;
     }
 
     public static int Shots(string[] a)
@@ -54,10 +74,18 @@ static class FilterTest
         int si = Array.IndexOf(a, "--sharp");
         if (si > 0) ff.Ntsc.Sharpness = float.Parse(a[si + 1], System.Globalization.CultureInfo.InvariantCulture);
         if (a.Contains("--nomerge")) ff.Ntsc.MergeFields = false;
+        // every screen over RGB (Ntsc: the composite signal on the plain screen, the old NTSC filter's picture), then the signals
+        // under the scanline screens
+        var shots = new List<(string Tag, SignalMode Signal, FilterMode Filter)>();
         foreach (FilterMode f in Enum.GetValues<FilterMode>())
+            shots.Add((f.ToString(), f == FilterMode.Ntsc ? SignalMode.Composite : SignalMode.Rgb, f == FilterMode.Ntsc ? FilterMode.Nearest : f));
+        foreach (var sig in new[] { SignalMode.SVideo, SignalMode.Composite, SignalMode.Rf })
+            foreach (var f in new[] { FilterMode.Scanlines, FilterMode.Crt })
+                shots.Add(($"{sig}+{f}", sig, f));
+        foreach (var (tag, sig, f) in shots)
         {
-            o.Filter = f;
-            string path = Path.Combine(dir, $"{name}_{f}.png");
+            o.Filter = f; o.Signal = sig;
+            string path = Path.Combine(dir, $"{name}_{tag}.png");
             if (ff.Apply(o, src, idx, nes.Ppu.ColorPhase, 3)) PngWriter.Save(path, ff.Output, ff.OutW, ff.OutH);
             else
             {

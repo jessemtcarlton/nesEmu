@@ -224,20 +224,30 @@ static partial class Program
         Console.WriteLine("selftest: renderer " + view.RendererName);
         Console.WriteLine($"selftest: {view.HdrStatus}; swap chain {(view.HdrActive ? "FP16 scRGB" : "8-bit sRGB")}; {view.Output?.ToString() ?? "output unknown"}");
         var keep = view.Options;
-        var ntsc = keep.Clone(); ntsc.Filter = NesCore.Display.FilterMode.Ntsc;
-        view.Options = ntsc; // the presenter captures palette indices while NTSC is selected
+        var ntsc = keep.Clone(); ntsc.Signal = NesCore.Display.SignalMode.Composite;
+        view.Options = ntsc; // the presenter captures palette indices while the composite signal is selected
         Pump(300);
+        // every screen over RGB, the composite signal on the plain screen (the old NTSC filter) and under the scanline screens,
+        // and the other signals
+        var shots = new List<(string Name, NesCore.Display.SignalMode Signal, NesCore.Display.FilterMode Filter)>();
         foreach (var f in new[] { NesCore.Display.FilterMode.Nearest, NesCore.Display.FilterMode.SharpBilinear, NesCore.Display.FilterMode.Smooth,
-                                  NesCore.Display.FilterMode.Scanlines, NesCore.Display.FilterMode.Crt, NesCore.Display.FilterMode.Ntsc })
+                                  NesCore.Display.FilterMode.Scanlines, NesCore.Display.FilterMode.Crt })
+            shots.Add((f.ToString().ToLowerInvariant(), NesCore.Display.SignalMode.Rgb, f));
+        shots.Add(("ntsc", NesCore.Display.SignalMode.Composite, NesCore.Display.FilterMode.Nearest));
+        shots.Add(("composite-scanlines", NesCore.Display.SignalMode.Composite, NesCore.Display.FilterMode.Scanlines));
+        shots.Add(("composite-crt", NesCore.Display.SignalMode.Composite, NesCore.Display.FilterMode.Crt));
+        shots.Add(("svideo-crt", NesCore.Display.SignalMode.SVideo, NesCore.Display.FilterMode.Crt));
+        shots.Add(("rf-scanlines", NesCore.Display.SignalMode.Rf, NesCore.Display.FilterMode.Scanlines));
+        foreach (var (name, signal, f) in shots)
         {
-            var o = keep.Clone(); o.Filter = f; o.Aspect = NesCore.Display.AspectMode.Ntsc87; o.CropTop = o.CropBottom = 8;
+            var o = keep.Clone(); o.Filter = f; o.Signal = signal; o.Aspect = NesCore.Display.AspectMode.Ntsc87; o.CropTop = o.CropBottom = 8;
             var sw = System.Diagnostics.Stopwatch.StartNew();
             var px = view.CaptureGpu(o, true, out int w, out int h, 896);
             if (px == null) { Console.Error.WriteLine("selftest: GPU capture failed"); return 7; }
             long sum = 0; foreach (var c in px) sum += (c & 0xFF) + ((c >> 8) & 0xFF) + ((c >> 16) & 0xFF);
-            NesCore.Display.PngWriter.Save(Path.Combine(outDir, "gpu-" + f.ToString().ToLowerInvariant() + ".png"), px, w, h);
-            Console.WriteLine($"selftest: gpu-{f,-14} {w}x{h} mean {sum / (3.0 * px.Length):0.0} ({sw.Elapsed.TotalMilliseconds:0.0} ms)");
-            if (sum == 0) { Console.Error.WriteLine("selftest: GPU filter " + f + " drew nothing"); return 8; }
+            NesCore.Display.PngWriter.Save(Path.Combine(outDir, "gpu-" + name + ".png"), px, w, h);
+            Console.WriteLine($"selftest: gpu-{name,-19} {w}x{h} mean {sum / (3.0 * px.Length):0.0} ({sw.Elapsed.TotalMilliseconds:0.0} ms)");
+            if (sum == 0) { Console.Error.WriteLine("selftest: GPU picture " + name + " drew nothing"); return 8; }
         }
         // TV frame (CRT filter): the whole 1280x720 view; where the frame is opaque the GPU must show exactly the CPU-made frame
         var tvo = keep.Clone();

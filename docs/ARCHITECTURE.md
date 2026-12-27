@@ -71,7 +71,7 @@ of each state (rest, hover, pressed, on, disabled, focus); `frontendtest` checks
  ├──────────────────────────────────────────────────────────────────────────────────────┤
  │ Media and formats                                                                     │
  │  Cartridge (iNES/NES2/UNIF/FDS/NSF/zip)  RomPatcher  GameDb  FdsDisk  Nsf/*            │
- │  SaveState + StateFormat   HdPacks/*   Display/* (palettes, NTSC filter, PNG, shaders) │
+ │  SaveState + StateFormat   HdPacks/*   Display/* (palettes, TV signal, PNG, shaders)  │
  ├──────────────────────────────────────────────────────────────────────────────────────┤
  │ Console                                                                               │
  │  Nes (bus, clock, DMA)  Cpu  Ppu  Apu  Mapper + Mappers/*  Audio/* (expansion chips)  │
@@ -162,7 +162,7 @@ netplay, battery saves, achievements, RAM search, pacing) go through `_core`. NE
 `NesActive`; the windows hide NES-only menus while another core runs (desktop `MainForm.GameBoy.cs`, Android
 `MainActivity.Menu.cs`; Super NES and GBA items in desktop `MainForm.Consoles.cs`, Android `MainActivity.Consoles.cs`). The
 picture buffer stays 256x240 (stride 256): a smaller picture sits in its top-left corner and `DisplayOptions.ForSystem(system, w, h)`
-gives the renderers the options for it (`ForSource`: no overscan crop, square pixels, no NTSC filter) and records the
+gives the renderers the options for it (`ForSource`: no overscan crop, square pixels, the TV signal through the RGB encoder) and records the
 system, from which `SystemFrames.For` picks the frame: the TV frame setting for home consoles, the handheld frame setting (Auto =
 the matching handheld) for the Game Boy, Color and Advance. That one function is where a new system gets its frame. The Super NES keeps the
 aspect choice (8:7 pixels at 256 wide, like the NES) and the TV frame and CRT; its 512-wide and interlaced (448 / 478 high)

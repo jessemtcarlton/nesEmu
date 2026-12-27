@@ -19,7 +19,35 @@ palette** and the **Display…** screen (Android). The full lists of choices are
 - Android: the picture fills the screen around the touch controls; **Keep clear of camera cutout & rounded corners** keeps
   it and the controls away from the edges.
 
-## Filters
+## Video signal and filters
+
+The picture goes through two stages, as it did between a console and a TV: the **video signal** (the cable) and the
+**filter** (how the screen draws it). Any signal goes with any filter, so composite with scanlines or CRT works.
+
+**View > Video signal** (Android: **Video signal (with any filter)** on the Display screen):
+
+| Signal | What you see |
+|---|---|
+| RGB (the console's pixels) | the picture as the console made it (the default) |
+| S-Video (soft colour) | luma and colour on separate wires: the colour bleeds a little, fine detail never turns into colour |
+| Composite (colour bleed, artifacts, dot crawl) | one wire: colour bleed, rainbow fringes on fine detail, dot crawl |
+| RF (composite with aerial noise) | composite through an aerial lead: softer, with noise that changes every frame |
+
+The NES's composite and RF signals are decoded from the PPU's own palette indices, as the NES generates its signal. Every
+other console's picture goes through an RGB encoder with that console's colour-carrier timing (for example the Mega Drive's
+artifacts stand still from line to line; the Super NES's move a third of a cycle a line); S-Video on the NES goes through
+that encoder too. The decode runs on the CPU every frame, on every renderer. It is the heaviest choice: Android says "The
+signal is decoded on the CPU every frame: the heaviest option, best on a fast phone."
+
+Under the video signal:
+
+- **Blend alternate fields (as seen on a CRT)** (Android: "Composite: blend alternate fields (CRT look)"): averages the two
+  alternating carrier phases of consecutive frames, as the eye does on a CRT. Off shows the dot crawl.
+- In Display settings, **TV tint** (-45° to +45°), **TV colour** (0 to 200 %) and **TV sharpness** (0 to 100 %, default
+  50 %: the old composite filter's look): the TV's knobs, for S-Video, composite and RF.
+
+Settings made before the video signal existed, with the old **NTSC composite** filter, read as the composite signal with
+the Nearest filter: the picture looks as it did.
 
 **View > Filter**:
 
@@ -30,19 +58,20 @@ palette** and the **Display…** screen (Android). The full lists of choices are
 | Smooth (bilinear) | soft, blended pixels |
 | Scanlines | dark lines between the picture's lines; **Scanline darkness** in Display settings |
 | CRT (scanlines + bloom + phosphor mask) | a CRT look: scanlines, glow and a phosphor mask; **CRT glow (bloom)**, **CRT mask strength** and **CRT phosphor mask** (Auto (the TV frame's era), Aperture grille, Slot mask, Dot (shadow mask), None) in Display settings |
-| NTSC composite (artifacts / dot crawl) | the composite video signal decoded: colour fringes, dot crawl. Android: "It is the heaviest option: use it on a fast phone." |
 
-![The NTSC composite filter on a game picture](../img/manual/filter-ntsc.png)
+Over a decoded video signal (about 2.7 columns per console pixel) Nearest draws sharp bilinear, as the composite filter
+always did, and Scanlines and CRT still draw one scanline per console line.
 
-Extra switches in View > Filter:
+![The composite video signal on a game picture](../img/manual/filter-ntsc.png)
 
-- **NTSC: blend alternate fields (as seen on a CRT)**: averages the two alternating NTSC frames, as the eye does on a CRT.
+Extra switch in View > Filter:
+
 - **CRT: curved screen (Direct3D)**: a curved tube (Direct3D renderer only; Android: "CRT: curved screen (OpenGL)").
 
 On the GDI (CPU) renderer the filters are drawn on the CPU and there is no curvature.
 
 Handheld systems (Game Boy, Color, Advance) shown in a handheld frame use the handheld's LCD look instead of the Scanlines
-and CRT filters.
+and CRT filters and the video signal (RGB).
 
 ## Palettes (NES)
 
