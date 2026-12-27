@@ -37,6 +37,7 @@ static partial class MsxTest
         VramRoutineRegisters();
         ScreenModeR1();
         VramRoutineFlags();
+        Basic();
         Fixture();
         Console.WriteLine(_fail == 0 ? "msxtest: all passed" : $"msxtest: {_fail} FAILED");
         return _fail == 0 ? 0 : 1;

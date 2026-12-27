@@ -314,16 +314,15 @@ public sealed partial class MsxBios
 
     [NonState] int _waitLine;
 
-    /// <summary>The machine has nothing to run (no cartridge took over, no disk, no tape program): a screen saying so, and the
-    /// cassette's first machine-code program started when there is one (what BLOAD"CAS:",R would do).</summary>
+    /// <summary>The machine has nothing to run (no cartridge took over, no disk, no tape program): the cassette's first file
+    /// started when there is one (what RUN"CAS:" or BLOAD"CAS:",R would do), else a screen saying what to insert.</summary>
     void NoBasicScreen()
     {
         Initxt();
+        if (TryStartTapeBasic()) return;
         Print("BeamRacer MSX" + (Msx2 ? "2" : "") + " BIOS\r\n\r\n");
-        if (_basicCart) Print("This cartridge is a BASIC program.\r\n");
         if (TryStartTape()) return;
-        Print("There is no BASIC interpreter built in.\r\n");
-        Print("Insert a cartridge, a disk or a tape\r\nwith a machine-code program.\r\n");
+        Print("Insert a cartridge, a disk or a tape.\r\n");
         Cpu.PC = (ushort)_idle;
         Cpu.Iff1 = Cpu.Iff2 = true;
     }

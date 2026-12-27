@@ -59,9 +59,21 @@ The built-in BIOS is a ROM image holding the documented jump table, the system w
 real Z80 interrupt handler at 0038h (H.KEYI, the VDP status, H.TIMI, the key scan into the key buffer, JIFFY), and small stubs
 whose addresses the machine traps: before each CPU step, an address that is a trap in a firmware ROM the CPU sees runs a C#
 routine (`MsxBios*.cs`). Inter-slot calls (RDSLT, WRSLT, CALSLT, ENASLT, CALLF) switch the slots as documented, including
-page 0. After the cartridges' INIT routines, the BIOS shows its own start screen; there is no BASIC interpreter. A tape's
-machine-code file is loaded and run; a disk boots from its boot sector, or BeamRacer DOS (MSX-DOS 1 system calls) starts the
-`.COM` program its AUTOEXEC.BAT names. The MSX2 SUB-ROM implements the calls games use (screen modes, palette, clock, VDP
+page 0. After the cartridges' INIT routines, a BASIC cartridge (its header's TEXT entry) runs in the built-in MSX-BASIC; with
+nothing else to run, the tape's first file is started (a BASIC program, or machine code as `BLOAD"CAS:",R` would load it), or
+the BIOS shows its own start screen. A disk boots from its boot sector, or BeamRacer DOS (MSX-DOS 1 system calls) starts the
+`.COM` program its AUTOEXEC.BAT names, or AUTOEXEC.BAS runs in the built-in BASIC.
+
+The built-in MSX-BASIC (`MsxBios.Basic*.cs`, `MsxBasicText.cs`) interprets the tokenized program text where it is (a
+cartridge's ROM, or RAM from 8001h for a program from a file), one statement per trap of a small loop in the BIOS, so the
+interrupt handler, the key scan and ON ... GOSUB traps run between statements. Variables, arrays, strings and the stacks live
+in the documented work area's pointers (VARTAB, ARYTAB, STREND, FRETOP), in the MSX's own layouts (numbers in BCD), so USR
+routines, VARPTR and PEEKs into them see what the original keeps. It has the statements and functions games use: the screen
+(SCREEN, COLOR, LOCATE, PRINT USING, WIDTH), graphics (PSET, LINE, CIRCLE, PAINT, DRAW, PUT SPRITE, SPRITE$), sound (PLAY on
+the PSG with its queues, SOUND, BEEP), the traps (ON INTERVAL / KEY / STOP / SPRITE / STRIG GOSUB, ON ERROR), DEF FN, DEF USR
+and USR, CALL (the cartridges' STATEMENT handlers, with CHRGTR and SYNCHR for them), and the files: RUN / LOAD / CLOAD /
+BLOAD from the tape or the disk, OPEN "GRP:" for text on the graphic screens. There is no direct mode: the program's END or
+an error shows Ok. Each statement costs a fixed estimate of Z80 cycles (unverified against the original's speed). The MSX2 SUB-ROM implements the calls games use (screen modes, palette, clock, VDP
 command helpers). The user's original ROMs run instead when chosen; their CRC is the firmware identity in states and netplay.
 
 ## Input

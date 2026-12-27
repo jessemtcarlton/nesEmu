@@ -121,7 +121,7 @@ More in [What the app does](app.md).
 ## MSX / MSX2
 
 - **KSS music rips in the music player.** KSS rips (.kss) play on the Z80 with the AY-3-8910, SCC and FM-PAC (MSX-AUDIO not played); also AY-3-8910 and SCC logs in VGM files (src/MusicCore/KssEngine.cs; manual: music-player.md).
-- **Runs without MSX ROMs.** The built-in BIOS starts cartridges, machine-code tapes and disk programs; the MSX2's SUB-ROM is built in too.
+- **Runs without MSX ROMs.** The built-in BIOS starts cartridges, tapes and disk programs, and runs BASIC programs in its own MSX-BASIC; the MSX2's SUB-ROM is built in too.
 - **Mapper detection learns from the game.** When the program's stores do not settle the MegaROM board, its first telling bank write does, and the state keeps the answer.
 - **Disks are never written.** Writes go to a per-game overlay with the saves.
 - **Movies, netplay, rewind and run-ahead with the keyboard.** Keys travel in the 32-byte input frame.

@@ -11,8 +11,11 @@ namespace MsxCore;
 /// CGTABL (0004h) gives, and the interrupt handler at 0038h is Z80 code that calls H.KEYI and H.TIMI as documented. The
 /// routines themselves are C#: when the CPU is about to execute a stub (the stub is a RET), the routine runs, then the CPU
 /// executes the RET, or goes on where the routine sent it (a wait loop, a called routine in another slot).</para>
-/// <para>There is no BASIC interpreter: a machine without a cartridge, disk or tape program starts a short screen that says
-/// so. Cassette programs saved as machine code (BLOAD, the usual game format) are started from it.</para>
+/// <para>MSX-BASIC is built in as a C# interpreter of the tokenized program text (MsxBios.Basic*.cs), from the MSX-BASIC
+/// reference's statements, functions, token table and number forms: BASIC cartridges (the header's TEXT), the tape's BASIC
+/// files and the disk's AUTOEXEC.BAS run on it. There is no direct mode (no Ok prompt to type at): a machine with nothing to
+/// run starts a short screen that says so; the tape's first file is started from it (RUN"CAS:" for BASIC, BLOAD"CAS:",R for
+/// machine code).</para>
 /// </summary>
 public sealed partial class MsxBios
 {
@@ -220,6 +223,7 @@ public sealed partial class MsxBios
         // the return points of inter-slot calls and of the start-up's cartridge calls
         _callRet = Stub(InterSlotReturn, MainTraps, MainRom);
         _bootRet = Stub(BootNext, MainTraps, MainRom);
+        BuildBasicLoop();
         if (_stub >= FontAddress) throw new InvalidOperationException("BIOS stubs overlap the font");
     }
 
@@ -272,6 +276,8 @@ public sealed partial class MsxBios
     int _bootIndex;
     /// <summary>A cartridge's BASIC program was found (its TEXT entry): there is no BASIC to run it.</summary>
     bool _basicCart;
+    /// <summary>That cartridge's slot and its program's address (TEXT).</summary>
+    int _basicSlot, _basicText;
 
     /// <summary>Power on or reset: nothing to remember yet.</summary>
     public void PowerOn()
@@ -280,6 +286,8 @@ public sealed partial class MsxBios
         _bootIndex = 0;
         _basicCart = false;
         _keyHeld = 0;
+        _basicState = BasicOff;
+        _textSlot = -1;
     }
 
     void Boot()
@@ -330,7 +338,7 @@ public sealed partial class MsxBios
                     int init = _m.ReadSlot(slot, (ushort)(at + 2)) | _m.ReadSlot(slot, (ushort)(at + 3)) << 8;
                     int text = _m.ReadSlot(slot, (ushort)(at + 8)) | _m.ReadSlot(slot, (ushort)(at + 9)) << 8;
                     Poke(Sltatr + slot * 4 + page, (byte)((text != 0 ? 0x80 : 0) | 0x20));
-                    if (text != 0 && init == 0) _basicCart = true;
+                    if (text != 0 && init == 0 && !_basicCart) { _basicCart = true; _basicSlot = slot; _basicText = text; }
                     list.Add(slot); list.Add(page); list.Add(init);
                 }
             }
@@ -372,6 +380,8 @@ public sealed partial class MsxBios
             Cpu.PC = HStke;
             return;
         }
+        // a BASIC cartridge: its program runs (the TEXT entry must point into page 2, 8000h-BFFFh)
+        if (_basicCart && _basicText is >= 0x8000 and < 0xC000) { StartRomBasic(_basicSlot, _basicText); return; }
         NoBasicScreen();
     }
 
@@ -531,11 +541,23 @@ public sealed partial class MsxBios
     void Synchr()
     {
         ushort at = Pop();
+        // with BASIC running: the character at HL must be the byte after the RST; then CHRGTR
+        if (_basicState != BasicOff && Peek(Cpu.HL) != Peek(at)) _callSyntax = true;
         Push(at + 1);
+        if (_basicState != BasicOff) Chrgtr();
     }
 
     /// <summary>CHRGTR (RST 10h): the next BASIC text character; none here (A = 0, Z set).</summary>
-    void Chrgtr() { Cpu.A = 0; SetZero(true); }
+    void Chrgtr()
+    {
+        if (_basicState == BasicOff) { Cpu.A = 0; SetZero(true); return; }
+        // the next character of the BASIC text after HL, spaces skipped: Z at the end of a statement, carry for a digit
+        do Cpu.HL++; while (Peek(Cpu.HL) == 0x20);
+        byte c = Peek(Cpu.HL);
+        Cpu.A = c;
+        SetZero(c is 0 or (byte)':');
+        SetCarry(c is >= (byte)'0' and <= (byte)'9');
+    }
 
     /// <summary>OUTDO (RST 18h): prints A as CHPUT does.</summary>
     void Outdo() => Chput();
@@ -702,6 +724,7 @@ public sealed partial class MsxBios
         if ((j2 & 0x20) == 0) t &= ~0x80;
         Poke(Trgflg, (byte)t);
         ScanKeyboard();
+        BasicTimer();
         Cost(1500);
     }
 }

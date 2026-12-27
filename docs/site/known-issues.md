@@ -174,12 +174,12 @@ Every known gap, per platform, with where it is documented in the code or the cl
 
 ## MSX / MSX2
 
-- **BASIC cartridges need the original ROMs.** Cartridges that hold a BASIC program (their header's TEXT entry) cannot run on the built-in BIOS, which has no BASIC; the start screen says so. (`src/MsxCore/MsxBios.cs`)
+- **BASIC cartridges that still stop on the built-in BASIC.** Super Billiards' and Karamaru's own CALL statements jump into the inside of the original BASIC ROM (Super Billiards to 1C3Ah, not a documented entry; Karamaru unverified), so they need the original ROMs. Super Load Runner's machine code (called through USR) waits with interrupts off; the others hold a still picture in the sweep, likely waiting for keys its script does not press (unverified). (`src/MsxCore/MsxBios.Basic.cs; compat sweeps on branch partials-1`)
 - **Games that end on the built-in start screen.** No cartridge took over: R-Type's board and a few others are not started by the built-in BIOS (cause not yet found). (`compat sweeps on branch msx`)
 - **Japanese text in the BIOS font.** The built-in font has no kana or graphic characters of the Japanese character set, so games that print Japanese through the BIOS show other glyphs. (`src/MsxCore/MsxFont.cs`)
 - **Blank or still pictures after 60 s.** Some wait in menus for keys the sweep's script does not press; others stop on a blank screen (causes not yet found: likely BIOS calls behaving differently from the originals, mapper guesses such as Aleste's and Fantasy Zone II's, and page-0 starters like Beam Rider; unverified). (`compat sweeps on branch msx`)
-- **Sweep, MSX.** 0 fail, 0 unsupported, 100 flagged of 545 (2026-12-22): [list](compat/msx.md).
-- **Sweep, MSX2.** 0 fail, 0 unsupported, 27 flagged of 149 (2026-12-22): [list](compat/msx.md).
+- **Sweep, MSX.** 0 fail, 0 unsupported, 71 flagged of 545 (2026-12-27): [list](compat/msx.md).
+- **Sweep, MSX2.** 0 fail, 0 unsupported, 27 flagged of 149 (2026-12-27): [list](compat/msx.md).
 
 ## Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx
 

@@ -26,9 +26,9 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 6 partial, 1 in progress, 2 queued |
 | Core and CPU projects | 19 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 274,701 in 1,457 files |
+| Source lines (non-blank C# and assembly) | 278,168 in 1,464 files |
 | Test commands | 154 `NesTest` commands (`tools/NesTest/Program.cs`) |
-| Games checked by sweeps | 8,409 titles in 29 sets, 7,685 ok (91.4%) |
+| Games checked by sweeps | 8,409 titles in 29 sets, 7,714 ok (91.7%) |
 
 ## Platforms
 
@@ -48,7 +48,7 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 | [PC Engine / TurboGrafx-16](#pc-engine--turbografx-16) | partial | PC Engine / TurboGrafx-16: 290 of 297 ok, 6 flagged, 2026-12-21<br>SuperGrafx: 5 of 5 ok, 2026-12-21 | pce: 16 match, 1 close of 20; sgx: 3 match, 2 close of 5 | None for HuCards | 2,537 | 4 | [core](cores/pce.md), [compat](compat/pce.md) |
 | [Commodore 64](#commodore-64) | partial | Commodore 64 (cartridges): 206 of 304 ok, 68 flagged, 2026-12-27<br>Commodore 64 (Tapes): 124 of 154 ok, 4 flagged (sample 154 of 1684 (every 11th, firmware zips left out)), 2026-12-21<br>Commodore 64 (PP, Preservation Project .nib disks): 79 of 152 ok, 56 flagged (sample 152 of 1665 (every 11th, firmware zips left out)), 2026-12-21 | 0 match, 5 close of 20 | Built-in, original optional | 10,266 | 15 | [core](cores/c64.md), [compat](compat/c64.md) |
 | [Commodore VIC-20](#commodore-vic-20) | partial | Commodore VIC-20: 209 of 287 ok, 58 flagged, 2026-12-24 | 0 match, 0 close of 20 | Built-in, original optional | 10,266 | 13 | [core](cores/vic20.md), [compat](compat/vic20.md) |
-| [MSX / MSX2](#msx--msx2) | partial | MSX: 445 of 545 ok, 100 flagged, 2026-12-22<br>MSX2: 122 of 149 ok, 27 flagged, 2026-12-22 | msx: 0 match, 4 close of 20; msx2: 0 match, 5 close of 20 | Built-in, original optional | 8,799 | 4 | [core](cores/msx.md), [compat](compat/msx.md) |
+| [MSX / MSX2](#msx--msx2) | partial | MSX: 474 of 545 ok, 71 flagged, 2026-12-27<br>MSX2: 122 of 149 ok, 27 flagged, 2026-12-27 | msx: 0 match, 4 close of 20; msx2: 0 match, 5 close of 20 | Built-in, original optional | 12,085 | 4 | [core](cores/msx.md), [compat](compat/msx.md) |
 | [Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx](#atari-2600--5200--7800--8-bit-computers--lynx) | in progress | Atari 2600: 470 of 482 ok, 8 flagged, 2026-12-21<br>Atari 5200: 67 of 71 ok, 3 flagged, 2026-12-22<br>Atari 7800: 55 of 59 ok, 3 flagged, 2026-12-21<br>Atari Lynx: 73 of 74 ok, 1 flagged, 2026-12-21<br>Atari 400/800/XL/XE: 3 of 8 ok, 2 flagged, 2026-12-27 | a2600: 0 match, 6 close of 20; a5200: 0 match, 5 close of 20; a7800: 0 match, 2 close of 20; lynx: 0 match, 9 close of 20 | None for the 2600; built-in firmware for the 5200, 7800, the Lynx and the 400/800/XL/XE (OS only, no BASIC), originals optional | 9,420 | 14 | [core](cores/atari8.md), [compat](compat/atari8.md) |
 | [FM Towns](#fm-towns) | partial | FM Towns: 7 of 9 ok, 2 flagged, 2026-12-27 | - | Original only (for now) | 7,350 | 6 | [core](cores/fmtowns.md), [compat](compat/fmtowns.md) |
 | [Atari Jaguar](#atari-jaguar) | queued | - | - | - | - | 0 | - |
@@ -278,21 +278,22 @@ Firmware: BeamRacer's own KERNAL (stubs at the documented entry points running C
 
 ### MSX / MSX2
 
-ASCII / Microsoft standard. Status: **partial** (branch `msx`). The MSX1 and MSX2 on BeamRacer's Z80: the Sega core's TMS9918A (MSX1), a new V9938 (all screen modes, sprite mode 2, the command engine in CPU time, interlace, 512-dot frames), the AY-3-8910, slots and subslots, the memory mapper, the RP5C01, MegaROM mappers with detection, Konami's SCC, the FM unit (YM2413), .cas tapes, a WD2793 disk interface, the keyboard in JIS or international layout, and BeamRacer's own BIOS / SUB-ROM / disk ROM / DOS (no BASIC). Original ROMs optional.
+ASCII / Microsoft standard. Status: **partial** (branch `msx`). The MSX1 and MSX2 on BeamRacer's Z80: the Sega core's TMS9918A (MSX1), a new V9938 (all screen modes, sprite mode 2, the command engine in CPU time, interlace, 512-dot frames), the AY-3-8910, slots and subslots, the memory mapper, the RP5C01, MegaROM mappers with detection, Konami's SCC, the FM unit (YM2413), .cas tapes, a WD2793 disk interface, the keyboard in JIS or international layout, and BeamRacer's own BIOS / MSX-BASIC / SUB-ROM / disk ROM / DOS. Original ROMs optional.
 
 | Variant | Status | Notes |
 |---|---|---|
 | MSX (MSX1: TMS9918A, 64 KB) | done |  |
 | MSX2 (V9938, 256 KB memory mapper, SUB-ROM, clock chip) | done | the V9938's command timing is derived from published measurements; LINE / SRCH / PSET / POINT costs are estimates (unverified) |
 | Cartridges: plain, ASCII 8 / 16 (with battery RAM), Konami, Konami SCC, R-Type | done | SCC+ and other boards are not emulated |
-| Tapes (.cas) and disks (.dsk, WD2793 interface) | partial | machine-code tapes and disk boot / .COM programs start with the built-in BIOS; BASIC programs need the original ROMs; WAV tapes not supported |
+| Tapes (.cas) and disks (.dsk, WD2793 interface) | partial | machine-code and BASIC tapes (CSAVE and ASCII files), disk boot sectors, .COM programs and AUTOEXEC.BAS start with the built-in BIOS; BASIC on tape and disk is tested on synthetic tapes and disks only (no MSX tape or disk sets were available); WAV tapes not supported |
+| Built-in MSX-BASIC | partial | runs BASIC cartridges, tape and disk programs (RUN / LOAD / CLOAD / BLOAD of further files); no direct mode (no Ok prompt to type at); CALL extensions that use the original BASIC ROM's interior do not run; statement costs are estimates (unverified) |
 | FM unit (MSX-MUSIC) | done |  |
 | Joysticks, MSX2 mouse, keyboard (JIS / international) | done | paddles not emulated |
 | MSX-AUDIO | not supported |  |
 | MSX2+ | queued | planned: V9958 (YJK modes, horizontal scroll), the MSX2+ SUB-ROM additions |
 | MSX turbo R | queued | planned: the R800 CPU and the PCM |
 
-Firmware: BeamRacer's own BIOS (the documented jump table with C# routines behind trap stubs, the work area, a real interrupt handler), MSX2 SUB-ROM, disk ROM and DOS (src/MsxCore/MsxBios*.cs, MsxDos.cs). No BASIC interpreter: cartridges, machine-code tapes and disk programs start; otherwise a start screen says so. The user's main ROM (32 KB), MSX2 SUB-ROM (16 KB) and disk ROM (16 KB) (Auto / Built-in / Original / From library: copies the library scan found by their hashes, an MSX2 main ROM first; Auto uses them when none of the user's is set); their CRC is the IBiosCore identity in states and netplay. Run here as black boxes for the VRAM routines' registers (MSX1 BIOS A317E6B4, MSX2 main + SUB-ROM CE4C43DD, Japanese MSX2 + SUB-ROM 72E67D23); games on the original ROMs are not tested here (unverified).
+Firmware: BeamRacer's own BIOS (the documented jump table with C# routines behind trap stubs, the work area, a real interrupt handler), MSX2 SUB-ROM, disk ROM and DOS (src/MsxCore/MsxBios*.cs, MsxDos.cs), and MSX-BASIC as a C# interpreter of the tokenized program (MsxBios.Basic*.cs, MsxBasicText.cs): cartridges, BASIC cartridges, tapes (BASIC or machine code) and disk programs (.COM, AUTOEXEC.BAS) start; otherwise a start screen says so. The user's main ROM (32 KB), MSX2 SUB-ROM (16 KB) and disk ROM (16 KB) (Auto / Built-in / Original / From library: copies the library scan found by their hashes, an MSX2 main ROM first; Auto uses them when none of the user's is set); their CRC is the IBiosCore identity in states and netplay. Run here as black boxes for the VRAM routines' registers (MSX1 BIOS A317E6B4, MSX2 main + SUB-ROM CE4C43DD, Japanese MSX2 + SUB-ROM 72E67D23); games on the original ROMs are not tested here (unverified).
 
 [how the core is built](cores/msx.md) · [compatibility](compat/msx.md) · [MSX clean-room notes](../cleanroom/MSX.md) · [KEYBOARD clean-room notes](../cleanroom/KEYBOARD.md) · [known issues](known-issues.md#msx--msx2) · [improvements](improvements.md#msx--msx2)
 
@@ -418,7 +419,7 @@ As stated in the repository (the source column says where); `docsite` does not r
 | Commodore VIC-20 | Disks, GCR and the 1541 | `NesTest cbmdisktest` | all passed | tools/NesTest/CbmDiskTest.cs |
 | Commodore VIC-20 | VIC 6560 / 6561 alone | `NesTest vic6560test` | all passed | tools/NesTest/Vic6560Test.cs |
 | Commodore VIC-20 | Regression baselines | `NesTest baseline check tools/NesTest/baselines/vic20-set.json --roms <dir>` | 292 same, 0 changed | tools/NesTest/baselines |
-| MSX / MSX2 | MSX machine, BIOS, PSG, mappers, V9938 ports / interrupts / commands / sprites, tape | `NesTest msxtest` | all passed | tools/NesTest/MsxTest.cs, MsxTest.Chips.cs |
+| MSX / MSX2 | MSX machine, BIOS, BASIC (statements, tokenizer, CALL, tape and disk programs), PSG, mappers, V9938 ports / interrupts / commands / sprites, tape | `NesTest msxtest` | all passed | tools/NesTest/MsxTest.cs, MsxTest.Chips.cs, MsxTest.Basic.cs |
 | MSX / MSX2 | Core contract: determinism, rewind, run-ahead, netplay, movies, RAM search, achievements map | `NesTest coretest` | all passed | tools/NesTest/CoreTest.Msx.cs |
 | MSX / MSX2 | Regression baselines | `NesTest baseline check tools/NesTest/baselines/msx-set.json (msx2-set.json) --roms <dir>` | 545 + 149 entries | tools/NesTest/baselines |
 | Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx | SingleStepTests 6502, Synertek / WDC / Rockwell 65C02 | `NesTest mos6502test` | all pass (2,560,000 + 2,560,000 + 2,540,000 + 2,560,000) | commit 6dd2565, docs/cleanroom/MOS6502.md |
@@ -456,7 +457,7 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/M68kCore` | 7 | 1,679 |
 | `src/MdCore` | 34 | 7,323 |
 | `src/Mos6502Core` | 6 | 763 |
-| `src/MsxCore` | 31 | 5,694 |
+| `src/MsxCore` | 37 | 8,980 |
 | `src/MusicCore` | 10 | 2,170 |
 | `src/NesAndroid` | 124 | 21,967 |
 | `src/NesCore` | 351 | 58,892 |
@@ -473,8 +474,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `tools/Feasibility` | 3 | 470 |
 | `tools/FeasibilityAndroid` | 1 | 61 |
 | `tools/FeasibilityKernels` | 30 | 5,005 |
-| `tools/NesTest` | 246 | 73,915 |
-| total | 1,457 | 274,701 |
+| `tools/NesTest` | 247 | 74,096 |
+| total | 1,464 | 278,168 |
 
 ## Compatibility statuses
 
