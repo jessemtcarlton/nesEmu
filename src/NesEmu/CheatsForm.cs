@@ -7,11 +7,11 @@ public sealed class CheatsForm : Form
 {
     readonly EmulatorHost _host;
     readonly ListView _list = new() { View = View.Details, CheckBoxes = true, FullRowSelect = true, MultiSelect = false, Dock = DockStyle.Fill, HideSelection = false };
-    readonly TextBox _code = new() { Width = 150, PlaceholderText = "SXIOPO / 8123:AD / 0075=09" };
+    readonly TextBox _code = new() { Width = 200, PlaceholderText = "SXIOPO / 8123:AD / 0075=09" };
     readonly TextBox _desc = new() { Width = 200, PlaceholderText = "Description (optional)" };
     /// <summary>The tip of the code box (selftest: the dialog's tooltips are there).</summary>
     internal string? CodeTip => _tips.GetToolTip(_code);
-    readonly ToolTip _tips = new() { InitialDelay = 400, AutoPopDelay = 15000 }; // the dialog's one tooltip
+    readonly ToolTip _tips = Tips.Track(new ToolTip { InitialDelay = 400, AutoPopDelay = 15000 }); // the dialog's one tooltip
     readonly Label _error = new() { AutoSize = true, ForeColor = Theme.Amber, Text = "" };
     bool _loading;
 
@@ -58,6 +58,9 @@ public sealed class CheatsForm : Form
         _tips.SetToolTip(import, "Add the codes from a RetroArch .cht file.");
         _tips.SetToolTip(paste, "Paste a list of codes, one per line.");
         _tips.SetToolTip(browse, "Open the cheat database to add codes.");
+        _tips.SetToolTip(close, "Close the window; the codes and their ticks are kept.");
+        Tips.Columns(_list, _tips, "The code as typed. Tick it to turn it on.", "What the code changes: the address, the value and the compare value.",
+            "Your name for the code.");
         row.Controls.AddRange(new Control[] { new Label { Text = "Code", AutoSize = true, Margin = new Padding(0, 6, 0, 0) }, _code, _desc, add, remove });
         // Close on its own row at the right, away from Remove
         var closeRow = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(6, 0, 6, 6) };
@@ -165,6 +168,7 @@ public sealed class CheatPasteForm : Form
 {
     readonly TextBox _text = new() { Multiline = true, ScrollBars = ScrollBars.Both, AcceptsReturn = true, AcceptsTab = true, WordWrap = false, Dock = DockStyle.Fill, Font = new Font(FontFamily.GenericMonospace, 9f) };
     readonly Label _info = new() { AutoSize = true, Margin = new Padding(0, 6, 12, 0), Text = "Paste codes: one per line, description before or after (Game Genie, AAAA:VV, AAAA?CC:VV, AAAA=VV, PAR 00AAAAVV)." };
+    readonly ToolTip _tips = Tips.Track(new ToolTip { InitialDelay = 400, AutoPopDelay = 15000 }); // the dialog's one tooltip
     public CheatImportResult? Result { get; private set; }
 
     public CheatPasteForm()
@@ -176,6 +180,9 @@ public sealed class CheatPasteForm : Form
         ShowInTaskbar = false;
         var ok = new Button { Text = "Import", AutoSize = true, DialogResult = DialogResult.OK };
         var cancel = new Button { Text = "Cancel", AutoSize = true, DialogResult = DialogResult.Cancel };
+        _tips.SetToolTip(ok, "Add the codes read from the text to the game's cheat list.");
+        _tips.SetToolTip(cancel, "Close without adding anything.");
+        Disposed += (_, _) => _tips.Dispose();
         ok.Click += (_, _) => Result = CheatImport.Parse(_text.Text);
         _text.TextChanged += (_, _) =>
         {

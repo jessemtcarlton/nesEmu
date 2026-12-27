@@ -18,7 +18,7 @@ public sealed class CdlForm : ViewerForm
     int _statTick;
     string _statText = "";
 
-    readonly ToolTip _tips = new();
+    readonly ToolTip _tips = Tips.Track(new ToolTip());
 
     public CdlForm(EmulatorHost host) : base(host, "Code/Data Logger")
     {
@@ -31,6 +31,9 @@ public sealed class CdlForm : ViewerForm
         _tips.SetToolTip(reset, "Forget what was logged so far.");
         var save = new Button { Text = "Save…", AutoSize = true };
         var load = new Button { Text = "Load…", AutoSize = true };
+        _tips.SetToolTip(_toggle, "Mark each byte of the game as code or data as the game runs it or reads it.");
+        _tips.SetToolTip(save, "Save the log to a .cdl file.");
+        _tips.SetToolTip(load, "Load a log saved before (.cdl).");
         bar.Controls.AddRange(new Control[] { _toggle, reset, save, load });
         _toggle.Click += (_, _) => Toggle();
         reset.Click += (_, _) => { lock (Host.EmuLock) _dbg.Cdl?.Reset(); _statTick = 0; SafeRefresh(); };

@@ -22,6 +22,12 @@ static partial class Theme
     static readonly ConditionalWeakTable<Control, object> _drawn = new();
 
     static void Drawn(Control c) => _drawn.AddOrUpdate(c, Themed);
+
+    /// <summary>A standard WinForms control, or one of ours that only changes how its window is made (styled the same).</summary>
+    /// <summary>See <see cref="HintPainter.HintFits"/>.</summary>
+    internal static bool HintFits(TextBox tb) => HintPainter.HintFits(tb);
+
+    static bool Standard(Control c) => c.GetType().Namespace == "System.Windows.Forms" || c is Controls.NoSideScrollTree;
     static readonly Dictionary<Font, int> _inputHeights = new();
 
     /// <summary>
@@ -144,6 +150,87 @@ static partial class Theme
             g.DrawRectangle(pen, 0, 0, _c.Width - 1, _c.Height - 1);
         }
     }
+
+    /// <summary>Text boxes whose hint (<see cref="TextBox.PlaceholderText"/>) <see cref="HintPainter"/> draws (the audit checks).</summary>
+    static readonly ConditionalWeakTable<Control, object> _hinted = new();
+
+    /// <summary>
+    /// An empty text box's hint, in Dim (4.5:1 on the control fill), also while it has the focus. WinForms draws the hint
+    /// itself only without the focus and in the system's grey text colour, which on the dark fill could not be seen; it is
+    /// painted over here after every paint (and every print, so window shots show it), from the edit's own text edge.
+    /// </summary>
+    sealed class HintPainter : NativeWindow
+    {
+        const int WmPaint = 0x000F, WmPrintClient = 0x0318, EmGetRect = 0x00B2;
+        readonly TextBox _tb;
+        HintPainter(TextBox tb) { _tb = tb; }
+
+        public static void Attach(TextBox tb)
+        {
+            _hinted.AddOrUpdate(tb, Themed);
+            var p = new HintPainter(tb);
+            if (tb.IsHandleCreated) p.AssignHandle(tb.Handle);
+            tb.HandleCreated += (_, _) => { if (p.Handle == IntPtr.Zero) p.AssignHandle(tb.Handle); };
+            tb.HandleDestroyed += (_, _) => p.ReleaseHandle();
+            // the edit draws a typed letter straight away, not through a paint: the whole box is painted again, without the hint
+            void Again(object? sender, EventArgs e) { if (tb.PlaceholderText.Length > 0) tb.Invalidate(); }
+            tb.TextChanged += Again;
+            tb.GotFocus += Again;
+            tb.LostFocus += Again;
+        }
+
+        bool Shows => _tb.TextLength == 0 && _tb.PlaceholderText.Length > 0;
+
+        /// <summary>Whether a one-line box's hint fits whole between its text edges (the selftest audit: a hint cut short with
+        /// an ellipsis hides what to type).</summary>
+        public static bool HintFits(TextBox tb)
+        {
+            if (tb.Multiline || !tb.IsHandleCreated || tb.PlaceholderText.Length == 0) return true;
+            var r = new Rect();
+            _ = SendMessage(tb.Handle, EmGetRect, IntPtr.Zero, ref r);
+            int room = r.Right > r.Left ? r.Right - r.Left : tb.ClientSize.Width;
+            return TextRenderer.MeasureText(tb.PlaceholderText, tb.Font, Size.Empty, TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width <= room;
+        }
+
+        protected override void WndProc(ref Message m)
+        {
+            base.WndProc(ref m);
+            if (m.Msg == WmPaint && Shows)
+            {
+                bool caret = HideCaret(Handle); // drawn over, then shown again where it was
+                try { using var g = Graphics.FromHwnd(Handle); Draw(g); }
+                finally { if (caret) ShowCaret(Handle); }
+            }
+            else if (m.Msg == WmPrintClient && Shows)
+            {
+                using var g = Graphics.FromHdc(m.WParam);
+                Draw(g);
+            }
+        }
+
+        void Draw(Graphics g)
+        {
+            var client = _tb.ClientRectangle;
+            using (var fill = new SolidBrush(_tb.BackColor)) g.FillRectangle(fill, client);
+            var r = new Rect();
+            _ = SendMessage(Handle, EmGetRect, IntPtr.Zero, ref r);
+            var text = Rectangle.FromLTRB(r.Left, r.Top, Math.Max(r.Left + 1, r.Right), Math.Max(r.Top + 1, _tb.Multiline ? client.Bottom : r.Bottom));
+            if (text.Width <= 1) text = client;
+            var flags = TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.TextBoxControl
+                | (_tb.Multiline ? TextFormatFlags.WordBreak : TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis)
+                | (_tb.TextAlign == HorizontalAlignment.Right ? TextFormatFlags.Right : _tb.TextAlign == HorizontalAlignment.Center ? TextFormatFlags.HorizontalCenter : TextFormatFlags.Left);
+            TextRenderer.DrawText(g, _tb.PlaceholderText, _tb.Font, text, _tb.Enabled ? Dim : Muted, flags);
+        }
+    }
+
+    [LibraryImport("user32.dll", EntryPoint = "SendMessageW")]
+    private static partial IntPtr SendMessage(IntPtr hwnd, int msg, IntPtr w, ref Rect r);
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool HideCaret(IntPtr hwnd);
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool ShowCaret(IntPtr hwnd);
 
     /// <summary>An up-down: the Edge outline around it and its arrow buttons drawn on the control fill (Windows draws them light).</summary>
     static void AttachUpDown(UpDownBase ud)
@@ -361,6 +448,45 @@ static partial class Theme
         using var tick = new Pen(enabled ? TokOnAccent : Muted, Math.Max(1.5f, s / 7f));
         g.DrawLines(tick, new[] { new PointF(box.Left + s * 0.22f, box.Top + s * 0.52f), new PointF(box.Left + s * 0.42f, box.Top + s * 0.72f), new PointF(box.Left + s * 0.78f, box.Top + s * 0.28f) });
         g.SmoothingMode = old;
+    }
+
+    static readonly ConditionalWeakTable<DataGridView, object> _gridCells = new();
+
+    /// <summary>
+    /// A grid's check box and drop-down cells in the theme: Windows draws them as white boxes and a white drop-down button
+    /// whatever the cell colours. A check box cell gets the theme's mark (<see cref="DrawCheckMark"/>); a drop-down cell its
+    /// value in the cell's colours and a chevron at its right, like the drop-downs (the list itself opens on a click as before).
+    /// </summary>
+    internal static void AttachGridCells(DataGridView g)
+    {
+        if (_gridCells.TryGetValue(g, out _)) return;
+        _gridCells.Add(g, Themed);
+        g.CellPainting += (_, e) =>
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex < 0 || e.Graphics is not { } gr) return;
+            var cell = g[e.ColumnIndex, e.RowIndex];
+            if (cell is not (DataGridViewCheckBoxCell or DataGridViewComboBoxCell) || g.IsCurrentCellInEditMode && g.CurrentCell == cell && cell is DataGridViewComboBoxCell) return;
+            bool selected = (e.State & DataGridViewElementStates.Selected) != 0;
+            e.PaintBackground(e.ClipBounds, selected);
+            e.Paint(e.ClipBounds, DataGridViewPaintParts.Border);
+            var r = e.CellBounds;
+            var style = e.CellStyle!;
+            if (cell is DataGridViewCheckBoxCell)
+            {
+                int s = g.LogicalToDeviceUnits(Tok.DesktopMark);
+                bool on = e.FormattedValue is true || e.FormattedValue is CheckState.Checked;
+                DrawCheckMark(gr, new Rectangle(r.Left + (r.Width - s) / 2, r.Top + (r.Height - s) / 2, s, s), on, g.Enabled && !cell.ReadOnly);
+            }
+            else
+            {
+                int arrow = g.LogicalToDeviceUnits(18);
+                var text = Rectangle.FromLTRB(r.Left + style.Padding.Left + 2, r.Top, r.Right - arrow, r.Bottom - 1);
+                TextRenderer.DrawText(gr, e.FormattedValue?.ToString() ?? "", style.Font ?? g.Font, text, selected ? style.SelectionForeColor : style.ForeColor,
+                    TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+                Chevron(gr, Rectangle.FromLTRB(r.Right - arrow, r.Top, r.Right, r.Bottom - 1), false, cell.ReadOnly ? Muted : Dim, g);
+            }
+            e.Handled = true;
+        };
     }
 
     static void AttachCheck(ButtonBase c)
@@ -832,10 +958,12 @@ static partial class Theme
         {
             if (c.Parent is UpDownBase or DataGridView or PropertyGrid) return; // their parts, themed with them
             string Name() => $"{c.GetType().Name} \"{(c.Text is { Length: > 0 } s ? (s.Length > 30 ? s[..30] + "…" : s) : c.Name)}\"";
-            bool standard = c.GetType().Namespace == "System.Windows.Forms";
+            bool standard = Standard(c);
             if (standard && c is ButtonBase or TextBoxBase or ComboBox or ListBox or UpDownBase or TrackBar or TabControl or ListView or DataGridView or TreeView
                 && !_themed.TryGetValue(c, out _))
                 issues.Add("not themed: " + Name());
+            if (standard && c is TextBox { PlaceholderText.Length: > 0 } && c.Parent is not UpDownBase && !_hinted.TryGetValue(c, out _))
+                issues.Add("hint not drawn in the theme's colour: " + Name());
             if (c is Button { FlatStyle: not FlatStyle.Flat } && standard) issues.Add("button not in the theme's flat style: " + Name());
             bool drawnKind = c is ButtonBase or ComboBox or UpDownBase or TrackBar
                 || c is TextBox { BorderStyle: not BorderStyle.None } or RichTextBox { BorderStyle: not BorderStyle.None } or ListBox { BorderStyle: not BorderStyle.None };

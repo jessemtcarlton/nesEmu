@@ -120,7 +120,7 @@ is complete and what is missing. It is hidden for systems with nothing found. Se
 
 ## Android: the Library screen
 
-Open it with ☰ > **Game** > **Library…**.
+Open it with ☰ > **Game** > **Library…**. **Help**, at the end of the **Library** heading, opens this section.
 
 - **+ Add folder…** adds a folder (through the Android folder picker, which grants access). You can add several.
   Long-press a folder's row to remove it ("Stop scanning this folder? Your files are not touched.").

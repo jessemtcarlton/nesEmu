@@ -356,7 +356,8 @@ docs use: headings, paragraphs, emphasis, code, fences and indented code, nested
 anything else is reported as a problem), `HelpLibrary` (pages, the contents from each part's `index.md`, link resolution,
 search) and `HelpTopics` (the one map from a window or screen to its page and heading). Each app draws the platform-free
 blocks with its own UI: `src/NesEmu/Controls/HelpView.cs` and `HelpForm.cs` (with `ContextHelp.cs` for F1 in every
-window), `src/NesAndroid/HelpActivity.cs`, `src/BeamRacer.Avalonia/HelpWindow.cs`. `NesTest helptest` checks every page,
+window), `src/NesAndroid/HelpActivity.cs`, `src/BeamRacer.Avalonia/HelpWindow.cs` (with its own `ContextHelp.cs` for F1).
+`NesTest helptest` checks every page,
 link, anchor, picture and context target, and the search.
 
 ### Per-system menus (adding a system)

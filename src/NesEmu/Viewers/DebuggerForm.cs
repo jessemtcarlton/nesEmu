@@ -22,7 +22,7 @@ public sealed class DebuggerForm : ViewerForm
     readonly TextBox _goto = new() { Width = 110, Font = new Font("Consolas", 10f), Text = "" };
     readonly TextBox _logBox = new() { Multiline = true, ReadOnly = true, Font = new Font("Consolas", 9f), Dock = DockStyle.Fill, ScrollBars = ScrollBars.Vertical, BorderStyle = BorderStyle.FixedSingle };
     int _logVersion = -1;
-    readonly TextBox _addAddr = new() { Width = 90, Font = new Font("Consolas", 10f), PlaceholderText = "addr[-addr]" };
+    readonly TextBox _addAddr = new() { Width = 165, Font = new Font("Consolas", 10f), PlaceholderText = "addr[-addr] or label" };
     readonly CheckBox _wr = new() { Text = "R", AutoSize = true }, _ww = new() { Text = "W", AutoSize = true, Checked = true };
     readonly ToolStripButton _traceBtn = new("Trace…") { CheckOnClick = false };
     int _lastStop = -1;
@@ -31,7 +31,7 @@ public sealed class DebuggerForm : ViewerForm
 
     static TextBox Reg() => new() { Width = 52, Font = new Font("Consolas", 10f), MaxLength = 4, CharacterCasing = CharacterCasing.Upper };
 
-    readonly ToolTip _tips = new();
+    readonly ToolTip _tips = Tips.Track(new ToolTip());
 
     public DebuggerForm(EmulatorHost host) : base(host, "Debugger")
     {
@@ -89,6 +89,8 @@ public sealed class DebuggerForm : ViewerForm
         gb.Controls.Add(go);
         var pcBtn = new Button { Text = "To PC", AutoSize = true };
         gb.Controls.Add(pcBtn);
+        _tips.SetToolTip(go, "Show the address or label typed beside it in the disassembly (Enter).");
+        _tips.SetToolTip(pcBtn, "Show the instruction the CPU runs next.");
         go.Click += (_, _) => DoGoto();
         pcBtn.Click += (_, _) => _view.CenterOn(Nes.Cpu.PC, true);
         _goto.KeyDown += (_, e) => { if (e.KeyCode == Keys.Enter) { DoGoto(); e.SuppressKeyPress = true; } };
@@ -106,11 +108,23 @@ public sealed class DebuggerForm : ViewerForm
         AddReg("Y", _y, 0, 2);
         var flagRow = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 32, Padding = new Padding(4, 0, 0, 0) };
         const string names = "NV-BDIZC";
+        string[] flagTips =
+        {
+            "N, negative: bit 7 of the last result. Click to change it while stopped.",
+            "V, overflow: the last signed sum went out of range. Click to change it while stopped.",
+            "Unused bit 5 of the status register.",
+            "B, break: set in the copy pushed by BRK and PHP. Click to change it while stopped.",
+            "D, decimal mode: kept, but the NES's CPU has no decimal arithmetic. Click to change it while stopped.",
+            "I, interrupt disable: IRQs wait while it is set. Click to change it while stopped.",
+            "Z, zero: the last result was zero. Click to change it while stopped.",
+            "C, carry: the carry or borrow of the last sum or shift. Click to change it while stopped.",
+        };
         for (int i = 0; i < 8; i++)
         {
             int bit = 7 - i;
             var cb = new CheckBox { Text = names[i].ToString(), AutoSize = true, Font = new Font("Consolas", 10f), Margin = new Padding(0, 3, 0, 0) };
             cb.CheckedChanged += (_, _) => { if (!_updating) Do(() => Nes.Cpu.P = (byte)((Nes.Cpu.P & ~(1 << bit)) | (cb.Checked ? 1 << bit : 0))); };
+            _tips.SetToolTip(cb, flagTips[i]);
             _flags[bit] = cb; flagRow.Controls.Add(cb);
         }
         foreach (var t in new[] { _pc, _a, _x, _y, _sp })
@@ -127,6 +141,10 @@ public sealed class DebuggerForm : ViewerForm
         var bpPanel = new Panel { Dock = DockStyle.Fill };
         // 430 logical px in all; the breakpoint columns must fit at 144 DPI, so Condition takes the room Address gives up
         _list.Columns.Add("Type", 90); _list.Columns.Add("Address", 120); _list.Columns.Add("Mode", 45); _list.Columns.Add("Condition / log", 130); _list.Columns.Add("Hits", 45);
+        Tips.Columns(_list, _tips, "Execute (a breakpoint), Logpoint or Watch. Untick a row to turn it off.",
+            "The address or range it watches.", "x: stops when the address runs. R, W: a watch stops on reads, writes or both.",
+            "The condition that must hold, or the message a logpoint writes (right-click > Properties).",
+            "How many times it was hit (right-click > Reset hit counts).");
         _list.ItemChecked += (_, e) => { if (_updating) return; ApplyListChecks(); };
         var addBar = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 76, Padding = new Padding(2) };
         addBar.Controls.Add(_addAddr);
@@ -135,10 +153,11 @@ public sealed class DebuggerForm : ViewerForm
         var addW = new Button { Text = "+Watch", AutoSize = true };
         _tips.SetToolTip(addW, "Stop when this address range is read or written (R / W).");
         var del = new Button { Text = "Remove", AutoSize = true };
+        _tips.SetToolTip(del, "Remove the selected breakpoint or watchpoint (Delete).");
         addBar.Controls.AddRange(new Control[] { addBp, addW, _wr, _ww, del });
         addBp.Click += (_, _) => { if (ParseRange(_addAddr.Text, out var s, out _)) Do(() => _dbg.AddBreakpoint(s)); };
         addW.Click += (_, _) => { if (ParseRange(_addAddr.Text, out var s, out var e2) && (_wr.Checked || _ww.Checked)) Do(() => _dbg.AddWatchpoint(s, e2, _wr.Checked, _ww.Checked)); };
-        _addAddr.PlaceholderText = "addr[-addr] or label";
+        _tips.SetToolTip(_addAddr, "An address or label ($C000), or a range for a watchpoint ($0000-$00FF); then +BP or +Watch.");
         del.Click += (_, _) => RemoveSelected();
         var listMenu = new ContextMenuStrip();
         listMenu.Items.Add("Properties (condition, hit count, logpoint)…", null, (_, _) => { if (_list.SelectedItems.Count > 0 && _list.SelectedItems[0].Tag is BreakItem bi) EditBreakItem(bi); });
@@ -147,12 +166,16 @@ public sealed class DebuggerForm : ViewerForm
         _list.ContextMenuStrip = listMenu;
         _list.KeyDown += (_, e) => { if (e.KeyCode == Keys.Delete) RemoveSelected(); };
         _list.DoubleClick += (_, _) => { if (_list.SelectedItems.Count > 0 && _list.SelectedItems[0].Tag is Breakpoint b) _view.CenterOn(b.Address, true); };
-        var logPanel = new Panel { Dock = DockStyle.Bottom, Height = 84 };
-        var clearLog = new Button { Text = "Clear", Dock = DockStyle.Right, Width = 48 };
+        var logPanel = new Panel { Dock = DockStyle.Bottom, Height = 90 };
+        // Clear sits on the Log heading's line, one row high (docked beside the log it took the log's whole height)
+        var logHead = new Panel { Dock = DockStyle.Top, Height = 24 };
+        var clearLog = new Button { Text = "Clear", Dock = DockStyle.Right, Width = 60 };
+        _tips.SetToolTip(clearLog, "Empty the log of logpoint messages.");
         clearLog.Click += (_, _) => { _dbg.ClearLog(); _logVersion = -1; SafeRefresh(); };
         logPanel.Controls.Add(_logBox);
-        logPanel.Controls.Add(new Label { Text = "Log", Dock = DockStyle.Top, Height = 18, Padding = new Padding(4, 2, 0, 0) });
-        logPanel.Controls.Add(clearLog);
+        logHead.Controls.Add(new Label { Text = "Log", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(4, 0, 0, 0) });
+        logHead.Controls.Add(clearLog);
+        logPanel.Controls.Add(logHead);
         bpPanel.Controls.Add(_list);
         bpPanel.Controls.Add(logPanel);
         bpPanel.Controls.Add(addBar);

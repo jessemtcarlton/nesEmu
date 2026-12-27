@@ -83,8 +83,10 @@ emulation host, cores and settings as the Windows app (its selftest has run the 
 Engine, Super NES, Game Boy Advance, Atari 800XL and Atari 2600; the other systems are unverified in this app), and has the
 File, Emulation, View and Help menus: save states and slots, the auto state, Close game, pause, frame advance, reset, fast
 forward, slow motion, speed, rewind, the picture filters and scaling, the Atari computers' model, video and OS choices,
-and Help > BeamRacer help (F1): the same built-in help as the Windows app, with its contents, search, Back and links (no
-context help yet, and the page view is plainer: no Forward button and no keyboard walk through the links).
+and Help > BeamRacer help (F1): the same built-in help as the Windows app, with its contents, search, links, **Back** and
+**Forward** (Alt+Left, Alt+Right or the mouse's back and forward buttons; Alt+Home goes to the contents, Ctrl+F to the
+search box). Tab and Shift+Tab move between the page's links and Enter follows one. F1 in the Library opens this section;
+elsewhere it opens the start of the manual.
 Keys and controller buttons follow the bindings in the settings; SDL gamepads are read, with rumble (unverified: no
 controller tested yet). It has no dialogs for controllers, display, sound or firmware yet, no netplay, movies, achievements,
 Lua, debugger or video recording.

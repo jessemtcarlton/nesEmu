@@ -76,7 +76,8 @@ The runtime's own third-party notices:
 https://github.com/dotnet/runtime/blob/main/THIRD-PARTY-NOTICES.TXT
 
 ==============================================================================
-Avalonia UI 11 (cross-platform desktop app, BeamRacer.Avalonia only) - MIT License
+Avalonia UI 11 (cross-platform desktop app, BeamRacer.Avalonia only; with
+Avalonia.Headless, which its selftest draws windows off screen with) - MIT License
 https://github.com/AvaloniaUI/Avalonia
 Copyright 2013-2026 (c) The AvaloniaUI Project
 With it ship, each under the MIT License: MicroCom.Runtime (Copyright 2021

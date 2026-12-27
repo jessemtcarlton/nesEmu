@@ -14,6 +14,7 @@ public sealed class CheatDbForm : Form
     readonly Label _status = new() { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true };
     readonly List<CheatDatabase.MatchResult> _matches;
     bool _filling;
+    readonly ToolTip _tips = Tips.Track(new ToolTip { InitialDelay = 400, AutoPopDelay = 15000 }); // the dialog's one tooltip
 
     /// <summary>Cheats the user chose (set when the dialog closes with OK).</summary>
     public List<Cheat> Chosen { get; } = new();
@@ -28,6 +29,10 @@ public sealed class CheatDbForm : Form
 
         _cheats.Columns.Add("Cheat", 380);
         _cheats.Columns.Add("Code", 200);
+        Tips.Columns(_cheats, _tips, "What the cheat does. Tick the ones to add.", "The code as the database has it.");
+        // the cheat's name takes the width the code leaves: no sideways scroll bar
+        _cheats.Resize += (_, _) => FitColumns();
+        _cheats.HandleCreated += (_, _) => FitColumns();
 
         var left = new Panel { Dock = DockStyle.Left, Width = 280, Padding = new Padding(6, 6, 3, 6) };
         left.Controls.Add(_games);
@@ -40,6 +45,12 @@ public sealed class CheatDbForm : Form
         var all = new Button { Text = "Tick all", AutoSize = true };
         var none = new Button { Text = "Untick all", AutoSize = true };
         var close = new Button { Text = "Cancel", AutoSize = true, DialogResult = DialogResult.Cancel };
+        _tips.SetToolTip(_search, "Find a game in the database by words of its name.");
+        _tips.SetToolTip(add, "Add the ticked cheats to this game's cheat list, turned off.");
+        _tips.SetToolTip(all, "Tick every cheat of the game.");
+        _tips.SetToolTip(none, "Untick every cheat.");
+        _tips.SetToolTip(close, "Close without adding anything.");
+        Disposed += (_, _) => _tips.Dispose();
         all.Click += (_, _) => SetAll(true);
         none.Click += (_, _) => SetAll(false);
         add.Click += (_, _) =>
@@ -70,6 +81,16 @@ public sealed class CheatDbForm : Form
         FillGames();
         Theme.Apply(this);
         this.AutoScale96();
+    }
+
+    void FitColumns()
+    {
+        if (_cheats.Columns.Count < 2) return;
+        int code = _cheats.LogicalToDeviceUnits(160);
+        int rest = _cheats.ClientSize.Width - code;
+        if (rest < _cheats.LogicalToDeviceUnits(120)) return;
+        _cheats.Columns[1].Width = code;
+        _cheats.Columns[0].Width = rest;
     }
 
     sealed class GameItem

@@ -48,7 +48,7 @@ sealed class NsfPlayerView : UserControl
         Text = "CLIP", AutoSize = false, TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 8f, FontStyle.Bold),
         ForeColor = Color.FromArgb(0x90, 0x90, 0x90), BackColor = Color.FromArgb(0x30, 0x34, 0x3C),
     };
-    readonly ToolTip _tips = new();
+    readonly ToolTip _tips = Tips.Track(new ToolTip());
     readonly List<float> _outPeaks = new();
     readonly List<int> _outClips = new();
     int _lastClipCount;
@@ -57,7 +57,7 @@ sealed class NsfPlayerView : UserControl
     readonly FlowLayoutPanel _channels = new() { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true };
     readonly Scope _scope = new() { Dock = DockStyle.Fill };
     readonly System.Windows.Forms.Timer _timer = new() { Interval = 33 };
-    readonly ToolTip _tip = new();
+    readonly ToolTip _tip = Tips.Track(new ToolTip());
     Font? _boldTrack;
     readonly AudioTap _tap = new();
     readonly float[] _raw = new float[AudioTap.Size];
@@ -89,6 +89,7 @@ sealed class NsfPlayerView : UserControl
         _tracks.Columns.Add("#", 36, HorizontalAlignment.Right);
         _tracks.Columns.Add("Title", 300);
         _tracks.Columns.Add("Length", 64, HorizontalAlignment.Right);
+        Tips.Columns(_tracks, _tips, "The song's number in the file.", "The song's title, when the file names it.", "How long the song plays, when the file says.");
         _tracks.ItemActivate += (_, _) => { if (_tracks.SelectedIndices.Count > 0) _host.NsfPlay(_tracks.SelectedIndices[0]); };
         _tracks.Resize += (_, _) => FitColumns();
 
@@ -160,7 +161,14 @@ sealed class NsfPlayerView : UserControl
         _timeline.ClearAb += () => { _host.NsfDoQuiet(p => p.ClearLoop()); Tick(); };
         _timeline.ExportAb += () => { if (_host.Nsf is { Looping: true } lp) ExportWav(lp.LoopA, lp.LoopB); };
         _tips.SetToolTip(_ab, "A–B loop: first click sets A at the current position, the second sets B, the third clears.\nRight-click the bar to set A / B anywhere.");
-        _tips.SetToolTip(_exportClip, "Save the A–B part of the track as a WAV file");
+        _tips.SetToolTip(_exportClip, "Save the A–B part of the track as a WAV file.");
+        _tips.SetToolTip(_prev, "Play the previous song of the file.");
+        _tips.SetToolTip(_play, "Pause or resume the song.");
+        _tips.SetToolTip(_next, "Play the next song of the file.");
+        _tips.SetToolTip(_repeat, "After a song: stop at the end of the file, play the file again, or play the same song again.");
+        _tips.SetToolTip(_export, "Write the song that is playing to a WAV file.");
+        _tips.SetToolTip(_viewer, "Open the audio viewer: each sound channel's wave and level.");
+        _tips.SetToolTip(_addToList, "Add the song that is playing to a playlist file (.m3u): an existing one or a new one.");
         _tips.SetToolTip(_timeline, "Click or drag to seek. Right-click: set loop points. Arrow keys: ±5 s.\nRed marks: the output clips there.");
 
         var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4 };
@@ -247,6 +255,7 @@ sealed class NsfPlayerView : UserControl
         panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         row.On = new CheckBox { Text = name, Checked = true, AutoSize = true, Anchor = AnchorStyles.Left };
         row.On.CheckedChanged += (_, _) => { if (!_syncing) ApplyMutes(); };
+        _tips.SetToolTip(row.On, "Untick to mute this sound channel.");
         panel.Controls.Add(row.On, 0, 0);
         if (meter)
         {

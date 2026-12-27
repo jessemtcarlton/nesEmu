@@ -99,12 +99,77 @@ static partial class Program
     /// Theme audit of a window just shot (Theme.Audit): every standard control themed, drop-downs as high as text boxes, labels on
     /// the centre line of the control beside them. Each problem is printed and counted; the selftest fails at its end if any.
     /// </summary>
-    static void AuditShot(Form f, string name)
+    static void AuditShot(Form f, string name, Bitmap? shot = null)
     {
         var issues = Theme.Audit(f);
+        if (shot != null) issues.AddRange(HintAudit(f, shot));
+        issues.AddRange(TipAudit(f));
         foreach (var i in issues) Console.Error.WriteLine($"selftest: theme audit: FAIL {name}: {i}");
         _auditFails += issues.Count;
     }
+
+    /// <summary>Empty text boxes shown with a hint (PlaceholderText) whose hint is not seen in the window's shot: no pixel inside
+    /// the box reaches 4.5:1 against the box's fill (the hint drawn in the system grey on the dark fill could not be read); and
+    /// hints too long for their box (cut short with an ellipsis).</summary>
+    static List<string> HintAudit(Form f, Bitmap shot)
+    {
+        var issues = new List<string>();
+        var origin = f.Location;
+        foreach (var tb in AllControls(f).OfType<TextBox>())
+        {
+            if (!tb.Visible || !tb.IsHandleCreated || tb.TextLength > 0 || tb.PlaceholderText.Length == 0 || tb.Parent is UpDownBase) continue;
+            var at = tb.PointToScreen(Point.Empty);
+            var r = Rectangle.Intersect(new Rectangle(at.X - origin.X, at.Y - origin.Y, tb.ClientSize.Width, tb.ClientSize.Height), new Rectangle(Point.Empty, shot.Size));
+            if (r.Width < 4 || r.Height < 4) continue;
+            uint bg = (uint)tb.BackColor.ToArgb();
+            double best = 1;
+            for (int y = r.Top; y < r.Bottom; y++)
+                for (int x = r.Left; x < r.Right; x++)
+                    best = Math.Max(best, Brand.Contrast((uint)shot.GetPixel(x, y).ToArgb(), bg));
+            if (best < 4.5) issues.Add($"hint \"{tb.PlaceholderText}\" not readable: {best:0.0}:1 against the box");
+            else _hintsSeen++;
+            if (!Theme.HintFits(tb)) issues.Add($"hint \"{tb.PlaceholderText}\" cut short: the box is too narrow for it");
+        }
+        return issues;
+    }
+
+    /// <summary>
+    /// The window's controls that say nothing when the pointer rests on them: every button, check box, radio button, slider
+    /// and drop-down has a tooltip (Tips.For), every column of a details list a header tip (Tips.Columns) and every column of a
+    /// grid its ToolTipText. Menus are left out on purpose (their descriptions show in the status line).
+    /// </summary>
+    static List<string> TipAudit(Form f)
+    {
+        var issues = new List<string>();
+        foreach (var c in AllControls(f))
+        {
+            if (c.Parent is UpDownBase or ComboBox or DataGridView or PropertyGrid) continue; // their own parts
+            string What() => $"{c.GetType().Name} \"{(c.Text is { Length: > 0 } t ? (t.Length > 40 ? t[..40] + "…" : t) : c.Name)}\"";
+            switch (c)
+            {
+                case ButtonBase or ComboBox or TrackBar when Tips.For(c) == null:
+                    issues.Add("no tooltip: " + What());
+                    break;
+                case ListView { View: View.Details, HeaderStyle: not ColumnHeaderStyle.None } lv when lv.Columns.Count > 0:
+                    var tips = Tips.ColumnsOf(lv);
+                    for (int i = 0; i < lv.Columns.Count; i++)
+                        if (tips == null || i >= tips.Count || tips[i].Length == 0) issues.Add($"no tooltip: column \"{lv.Columns[i].Text}\" of {What()}");
+                    break;
+                case DataGridView { ColumnHeadersVisible: true } g:
+                    foreach (DataGridViewColumn col in g.Columns)
+                        if (col.Visible && col.ToolTipText.Length == 0) issues.Add($"no tooltip: column \"{col.HeaderText}\" of {What()}");
+                    break;
+            }
+        }
+        _tipsChecked++;
+        return issues;
+    }
+
+    /// <summary>Windows <see cref="TipAudit"/> went through.</summary>
+    static int _tipsChecked;
+
+    /// <summary>Hints <see cref="HintAudit"/> saw drawn (printed at the end of the run).</summary>
+    static int _hintsSeen;
 
     /// <summary>
     /// The shown window's layout (selftest): every visible control lies inside its parent's client area (the window's for the top
@@ -223,7 +288,7 @@ static partial class Program
                 Modeless(new RaLoginForm(session, "selftest"), "ra-login");
         }
         finally { Theme.ShownHook = null; }
-        Console.WriteLine($"selftest: ui screens: {shots} windows shot, {_auditFails - before} theme problems");
+        Console.WriteLine($"selftest: ui screens: {shots} windows shot, {_auditFails - before} theme problems; {_hintsSeen} text box hints seen in the shots; {_tipsChecked} windows checked for tooltips");
         return 0;
     }
 }

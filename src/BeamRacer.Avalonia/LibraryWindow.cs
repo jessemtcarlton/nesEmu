@@ -47,6 +47,8 @@ sealed class LibraryWindow : Window
         _list.DoubleTapped += (_, _) => Play();
         _list.KeyDown += (_, e) => { if (e.Key == Key.Enter) { Play(); e.Handled = true; } };
         _list.HorizontalAlignment = HorizontalAlignment.Stretch;
+        _list.Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.FromUInt32(NesCore.Branding.Theme.Void)); // a list on Void, as in the Windows app
+        ContextHelp.Attach(this, commands.Ui.ShowHelp); // F1: this window's page of the help
         Closed += (_, _) => { _cts.Cancel(); _cts.Dispose(); };
         Opened += (_, _) => Start(session.Settings.Library.EffectiveFolder);
     }

@@ -39,7 +39,7 @@ sealed class MusicPlayerView : UserControl
     readonly Button _save = new() { Text = "Save list…", AutoSize = true };
     readonly Button _export = new() { Text = "Export WAV…", AutoSize = true };
     readonly System.Windows.Forms.Timer _timer = new() { Interval = 100 };
-    readonly ToolTip _tips = new();
+    readonly ToolTip _tips = Tips.Track(new ToolTip());
     bool _syncing, _seeking;
     int _shownIndex = -2, _shownCount = -1;
     CancellationTokenSource? _exportCts;
@@ -73,6 +73,8 @@ sealed class MusicPlayerView : UserControl
         _list.Columns.Add("File", 200);
         _list.Columns.Add("Length", 70, HorizontalAlignment.Right);
         _list.Columns.Add("Fade", 56, HorizontalAlignment.Right);
+        Tips.Columns(_list, _tips, "The track's place in the list.", "The track's title, from its file or as you edited it.",
+            "The file the track is in.", "How long the track plays before it fades.", "How long it takes to fade out at the end.");
         _list.ItemActivate += (_, _) => { if (_list.SelectedIndices.Count > 0) { int i = _list.SelectedIndices[0]; _ = MusicPlayer.RunStepAsync(_host.WithMusic, _ => i, p => p.Start(i)); _host.Paused = false; } };
 
         var edit = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, WrapContents = true, Padding = new Padding(6, 2, 6, 2) };
@@ -244,6 +246,7 @@ sealed class MusicPlayerView : UserControl
         var fade = Row("Fade (m:ss, empty: the file's)", e.FadeMs >= 0 ? MusicPlaylist.FormatTime(e.FadeMs) : "");
         var count = Row("Loop count (empty: once)", e.LoopCount > 0 ? e.LoopCount.ToString(CultureInfo.InvariantCulture) : "");
         var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, AutoSize = true };
+        Tips.Of(f).SetToolTip(ok, "Keep the changes to the track (Enter).");
         grid.Controls.Add(ok);
         f.Controls.Add(grid);
         f.AcceptButton = ok;

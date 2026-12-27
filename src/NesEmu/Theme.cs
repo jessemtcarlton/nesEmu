@@ -186,7 +186,7 @@ static partial class Theme
     static void Style(Control c)
     {
         // only the standard controls: custom-drawn ones (game picture, hex view, piano roll, editors) draw themselves
-        if (c is Form || c.GetType().Namespace != "System.Windows.Forms") return;
+        if (c is Form || !Standard(c)) return;
         if (_themed.TryGetValue(c, out _)) return; // once per control: the walk runs again when it moves to another parent
         _themed.Add(c, Themed);
         UnifyFont(c);
@@ -216,7 +216,7 @@ static partial class Theme
                 c.ForeColor = Ink;
                 switch (c)
                 {
-                    case TextBox tb: tb.BorderStyle = BorderStyle.FixedSingle; if (tb.Parent is not UpDownBase) AttachTextInset(tb); break;
+                    case TextBox tb: tb.BorderStyle = BorderStyle.FixedSingle; if (tb.Parent is not UpDownBase) { AttachTextInset(tb); HintPainter.Attach(tb); } break;
                     case RichTextBox rtb when rtb.BorderStyle != BorderStyle.None: rtb.BorderStyle = BorderStyle.FixedSingle; break;
                     case ListBox lb when lb.BorderStyle != BorderStyle.None: lb.BorderStyle = BorderStyle.FixedSingle; OwnListBox(lb); break;
                     case ListBox lb: OwnListBox(lb); break;
@@ -251,6 +251,9 @@ static partial class Theme
                     // column headers (Dim on Night) and rows are drawn here: Windows' dark list theme draws a selected row in
                     // a list without the focus as grey on grey. Lists with check boxes or icons keep the list's own drawing.
                     lv.OwnerDraw = true;
+                    // grid lines in Rim under and between the rows drawn here: Windows draws them in its light grey, across
+                    // the empty part of the list too
+                    if (lv.GridLines) { lv.GridLines = false; _rowLines.AddOrUpdate(lv, Themed); }
                     lv.DrawItem += (_, e) => e.DrawDefault = OwnRows(lv) == false;
                     lv.DrawSubItem += DrawRow;
                     lv.DrawColumnHeader += (_, e) => e.DrawDefault = true; // the header window is painted by HeaderPainter instead
@@ -284,6 +287,7 @@ static partial class Theme
                 g.ColumnHeadersDefaultCellStyle.SelectionBackColor = Night;
                 g.RowHeadersDefaultCellStyle.BackColor = Night;
                 g.RowHeadersDefaultCellStyle.ForeColor = Dim;
+                AttachGridCells(g);
                 DarkControlTheme(c, "DarkMode_Explorer");
                 break;
             case ButtonBase { } bb when bb is CheckBox { Appearance: Appearance.Button } or RadioButton { Appearance: Appearance.Button }:
@@ -408,6 +412,9 @@ static partial class Theme
     /// list has the focus, and Ink on <see cref="SelectionIdle"/> with a <see cref="Dim"/> mark when it doesn't; other rows
     /// keep their own colours (mapped to the theme). Every pair meets WCAG AA (NesCore.Branding.Theme.ContrastPairs).
     /// </summary>
+    /// <summary>Lists that asked for grid lines: <see cref="DrawRow"/> draws them in Rim.</summary>
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ListView, object> _rowLines = new();
+
     static void DrawRow(object? sender, DrawListViewSubItemEventArgs e)
     {
         if (sender is not ListView lv || e.Item == null || !OwnRows(lv)) { e.DrawDefault = true; return; }
@@ -418,6 +425,12 @@ static partial class Theme
             : sub != null && !e.Item.UseItemStyleForSubItems ? sub.BackColor : e.Item.BackColor;
         if (back.IsEmpty || back == SystemColors.Window) back = lv.BackColor;
         using (var b = new SolidBrush(back)) g.FillRectangle(b, e.Bounds);
+        if (_rowLines.TryGetValue(lv, out _))
+        {
+            using var line = new Pen(Rim);
+            g.DrawLine(line, e.Bounds.Left, e.Bounds.Bottom - 1, e.Bounds.Right - 1, e.Bounds.Bottom - 1);
+            g.DrawLine(line, e.Bounds.Right - 1, e.Bounds.Top, e.Bounds.Right - 1, e.Bounds.Bottom - 1);
+        }
         if (sel && e.ColumnIndex == 0)
         {
             using var mark = new SolidBrush(lv.Focused ? Cyan : Dim);

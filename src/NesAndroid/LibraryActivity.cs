@@ -101,7 +101,9 @@ public partial class LibraryActivity : Activity
         root.AddView(new View(this) { Background = new BeamLine { Height = 3 * d } }, new LinearLayout.LayoutParams((int)(170 * d), (int)(4 * d)) { BottomMargin = p8 / 2 });
         var lib = UiUtil.Header(this, "Library", 12);
         lib.SetPadding(0, p8, 0, 0);
-        root.AddView(lib);
+        // context help at the heading's end, as on the other screens (at the end of the button bar a phone held upright
+        // showed only half of it, and Close not at all)
+        root.AddView(HelpActivity.TitleRow(this, lib, NesCore.Help.HelpTopics.AndroidLibrary));
 
         var bar = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
         bar.SetPadding(0, p8, 0, p8);
@@ -116,12 +118,9 @@ public partial class LibraryActivity : Activity
         bar.AddView(open, new LinearLayout.LayoutParams(-2, -2) { RightMargin = p8 });
         bar.AddView(add, new LinearLayout.LayoutParams(-2, -2) { RightMargin = p8 });
         bar.AddView(_artBtn, new LinearLayout.LayoutParams(-2, -2) { RightMargin = p8 });
-        var help = UiUtil.Btn(this, "Help");
-        help.Click += (_, _) => HelpActivity.Open(this, NesCore.Help.HelpTopics.AndroidLibrary); // context help; the contents are one tap away
-        bar.AddView(help, new LinearLayout.LayoutParams(-2, -2) { RightMargin = p8 });
         bar.AddView(close);
         // one line of buttons of one height: on a narrow screen the bar scrolls sideways instead of wrapping its last button
-        foreach (var b in new[] { open, add, _artBtn, help, close }) b.SetSingleLine(true);
+        foreach (var b in new[] { open, add, _artBtn, close }) b.SetSingleLine(true);
         var barScroll = Scroller();
         barScroll.AddView(bar);
         root.AddView(barScroll);

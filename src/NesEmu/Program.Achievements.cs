@@ -92,6 +92,7 @@ static partial class Program
             {
                 f.DrawToBitmap(bmp, new Rectangle(0, 0, f.Width, f.Height));
                 bmp.Save(Path.Combine(outDir, "ra-window.png"), ImageFormat.Png);
+                AuditShot(f, "ra-window", bmp);
             }
             Check(f.UserText.StartsWith("Tester - hardcore - ", StringComparison.Ordinal) && f.UserText.Contains("points", StringComparison.Ordinal) && f.UserText.Contains("softcore", StringComparison.Ordinal),
                 $"user line \"{f.UserText}\"");
@@ -139,6 +140,7 @@ static partial class Program
             {
                 f.DrawToBitmap(bmp, new Rectangle(0, 0, f.Width, f.Height));
                 bmp.Save(Path.Combine(outDir, "ra-window-logged-out.png"), ImageFormat.Png);
+                AuditShot(f, "ra-window-logged-out", bmp);
             }
             f.Close();
             Console.WriteLine($"selftest: achievements window: user header, {want.Length} links, logout " + (fail == 0 ? "ok" : fail + " failures"));

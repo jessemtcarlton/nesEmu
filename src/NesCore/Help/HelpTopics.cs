@@ -4,8 +4,9 @@ namespace NesCore.Help;
 
 /// <summary>
 /// Context help: the page and heading each window, tab and screen opens with F1 (desktop) or its Help button (Android), in one
-/// place for both apps. Each app's map from its windows to these names is its ContextHelp file (src/NesEmu/ContextHelp.cs,
-/// src/NesAndroid/HelpActivity.cs). helptest checks that every target is a page of the help with that heading.
+/// place for the apps. Each app's map from its windows to these names is its ContextHelp file (src/NesEmu/ContextHelp.cs,
+/// src/BeamRacer.Avalonia/ContextHelp.cs, src/NesAndroid/HelpActivity.cs). helptest checks that every target is a page of the
+/// help with that heading.
 /// </summary>
 public static class HelpTopics
 {
@@ -45,6 +46,9 @@ public static class HelpTopics
     public const string PlatformSettings = "manual/settings.md#plugin-platform-settings";
     public const string Plugins = "manual/settings.md#plugins";
     public const string Vr = "manual/vr.md";
+
+    // ---------------------------------------------------------------- the cross-platform app's windows
+    public const string CrossPlatform = "manual/installing.md#linux-and-macos-preview";
 
     // ---------------------------------------------------------------- Android screens
     public const string AndroidMenu = "manual/menus-android.md";

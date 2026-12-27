@@ -107,6 +107,7 @@ public class HelpActivity : Activity
         _page = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Vertical };
         _page.SetPadding(Px(6), Px(4), Px(6), Px(32));
         _page.SetClipToPadding(false); // a link's focus ring reaches into the padding (Outdent)
+        _page.SetClipChildren(false); // and past a list's edges (a list item's text, ItemList)
         _scroll.AddView(_page, new FrameLayout.LayoutParams(-1, -2));
         root.AddView(_scroll, new LinearLayout.LayoutParams(-1, 0, 1f) { TopMargin = Px(4) });
         SetContentView(frame);
@@ -298,10 +299,12 @@ public class HelpActivity : Activity
             case HelpBlock.ItemList l:
             {
                 var list = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Vertical };
+                list.SetClipChildren(false); // an item's focus ring reaches past the item's column (Outdent): its sides showed cut off
                 View? focus = null;
                 for (int k = 0; k < l.Items.Count; k++)
                 {
                     var row = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
+                    row.SetClipChildren(false);
                     var marker = UiUtil.Label(this, 15);
                     marker.Text = l.Ordered ? (l.Start + k).ToString(System.Globalization.CultureInfo.InvariantCulture) + "." : (depth % 3) switch { 0 => "\u2022", 1 => "\u25E6", _ => "\u25AA" };
                     marker.SetTextColor(l.Ordered ? UiUtil.Dim : UiUtil.Accent);

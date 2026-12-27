@@ -236,7 +236,7 @@ public sealed partial class MainForm
         NetplaySession? lobby = null;
         turnAway.Click += (_, _) => lobby?.TurnAwayWaiting();
         // one tooltip for the dialog, disposed with it
-        var tips = new ToolTip { InitialDelay = 400, AutoPopDelay = 15000 };
+        var tips = Tips.Track(new ToolTip { InitialDelay = 400, AutoPopDelay = 15000 });
         f.Disposed += (_, _) => tips.Dispose();
         tips.SetToolTip(addr, "The host's IP address, optionally with a port (host:port).");
         tips.SetToolTip(port, "The port players connect to (default 7845).");
@@ -247,6 +247,7 @@ public sealed partial class MainForm
         tips.SetToolTip(share, "Offer the game to players who lack it; you confirm each time that you may share it.");
         tips.SetToolTip(turnAway, "Free the places of players who joined but are not ready.");
         tips.SetToolTip(go, host ? "Start the session and wait for players." : "Connect to the host.");
+        tips.SetToolTip(cancel, host ? "Stop waiting, or close the window." : "Stop connecting, or close the window.");
         f.Controls.AddRange(new Control[] { info, addr, addrLbl, port, portLbl, players, playersLbl, mode, modeLbl, delay, delayLbl, speed, speedLbl, share, status, go, cancel, turnAway });
         f.AcceptButton = go; f.CancelButton = cancel;
         Theme.Apply(f);

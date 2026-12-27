@@ -10,6 +10,10 @@ access-key markers. Shortcuts shown in the menus follow your bindings; the defau
 
 The menu bar: **File, Emulation, Disk** (NES only), **View, Input, Tools, Netplay, Debug**, **Help**.
 
+In the windows and dialogs the menus open, every button, check box, slider and drop-down, and every list's column
+heading, shows a tooltip saying what it does when you rest the pointer on it (the selftest lists any that has none). Menu
+items show their description in the status line instead.
+
 In fullscreen the menu bar is hidden until the mouse touches the top edge of the screen.
 
 ## File
@@ -482,6 +486,8 @@ The help window shows the pages of this manual, the [tool tutorials](../tools/in
 built into the app, so it works offline and always matches the version you run.
 
 - **Contents** (left): the three parts in their own order, each page with its sections. Click a page or section to open it.
+  The tree never scrolls sideways: a title too long for the pane ends in "…" and shows whole when you point at it (drag
+  the divider to widen the pane).
 - **Search**: type words in the search box (Ctrl+F or F3 goes there) and press Enter, or pause typing. Every result holds
   all the words and shows its page, its section and a snippet with the words in bold. Click a result to open it.
 - **Back** and **Forward** (Alt+Left, Alt+Right, Backspace, or the mouse's back and forward buttons) walk the pages you

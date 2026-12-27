@@ -41,7 +41,7 @@ public sealed class ControllersForm : Form
     // buttons tab
     readonly ComboBox _player = Combo(64, 10, 110);
     readonly Label _kbInfo = new() { Left = 190, Top = 13, Width = 590, Height = 18 };
-    readonly ToolTip _kbTip = new();
+    readonly ToolTip _kbTip = Tips.Track(new ToolTip());
     const int ShownRows = 14; // the most actions one console reads (the Virtual Boy)
     readonly ComboBox _console = Combo(304, 10, 190);
     readonly Button[,] _bindBtn = new Button[ShownRows, 4];
@@ -123,6 +123,9 @@ public sealed class ControllersForm : Form
         _kbTip.SetToolTip(_port2, "The device plugged into this port.");
         _kbTip.SetToolTip(_exp, "Famicom-only devices for the expansion port.");
         _kbTip.SetToolTip(_four, "NES 4-player adapter in both ports; needs a game that supports it.");
+        _kbTip.SetToolTip(_auto, "Plug in the Zapper, Power Pad or other device a game is known to want when it starts.");
+        _kbTip.SetToolTip(ok, "Keep the changes.");
+        _kbTip.SetToolTip(cancel, "Forget the changes made in this window.");
         Theme.Apply(this);
         // laid out in pixels for Segoe UI 9 pt at 96 dpi; scaled to the actual font / dpi like designer-made forms
         AutoScaleDimensions = new SizeF(7F, 15F);
@@ -186,6 +189,9 @@ public sealed class ControllersForm : Form
         for (int p = 1; p <= 4; p++) { _swapA.Items.Add(p.ToString(CultureInfo.InvariantCulture)); _swapB.Items.Add(p.ToString(CultureInfo.InvariantCulture)); }
         _swapA.SelectedIndex = 0; _swapB.SelectedIndex = 1;
         var swap = new Button { Text = "Swap", Left = 258, Top = 151, Width = 70, Height = 25 };
+        _kbTip.SetToolTip(_swapA, "The first player of the two to swap.");
+        _kbTip.SetToolTip(_swapB, "The second player of the two to swap.");
+        _kbTip.SetToolTip(swap, "Swap the two players' devices and controller bindings.");
         swap.Click += (_, _) => SwapPlayers(_swapA.SelectedIndex, _swapB.SelectedIndex);
         players.Controls.AddRange(new Control[] { new Label { Text = "Swap player", Left = 10, Top = 155, Width = 88 }, _swapA, new Label { Text = "with", Left = 160, Top = 155, Width = 36 }, _swapB, swap,
             new Label { Text = "(devices and controller bindings change places)", Left = 336, Top = 155, Width = 400, ForeColor = Theme.Dim } });
@@ -194,6 +200,10 @@ public sealed class ControllersForm : Form
         _devList.Columns.Add("Device", 330);
         _devList.Columns.Add("Drives", 110);
         _devList.Columns.Add("Pressed", 300);
+        Tips.Columns(_devList, _kbTip, "Each controller, keyboard and mouse that is connected.", "The player the device drives now.",
+            "The buttons held on it now: press one to find its row.");
+        _kbTip.SetToolTip(_background, "Controllers still drive the game while another window has the focus; the keyboard and mouse never do.");
+        _kbTip.SetToolTip(_playerLights, "A PlayStation controller's light bar takes its player's colour.");
         var identify = new Button { Text = "Identify (rumble)", Left = 10, Top = 357, Width = 130, Height = 26 };
         _kbTip.SetToolTip(identify, "Make the selected controller rumble (Xbox-compatible and PlayStation only).");
         identify.Click += (_, _) =>
@@ -268,6 +278,10 @@ public sealed class ControllersForm : Form
         _player.SelectedIndex = 0;
         _player.SelectedIndexChanged += (_, _) => { EndCapture(); RefreshBindings(); };
         _console.SelectedIndexChanged += (_, _) => { EndCapture(); RefreshBindings(); };
+        _kbTip.SetToolTip(_player, "The player whose buttons are shown.");
+        _kbTip.SetToolTip(_console, "The console whose buttons are shown: each family of consoles has its own bindings.");
+        _kbTip.SetToolTip(_resetKb, "Put the keys of this player's keyboard profile back to the defaults; players who share it change too.");
+        _kbTip.SetToolTip(_resetPad, "Put this player's controller buttons back to the defaults.");
         _kbInfo.Left = 504; _kbInfo.Width = 280; _kbInfo.AutoEllipsis = true;
         page.Controls.AddRange(new Control[] { new Label { Text = "Player", Left = 10, Top = 13, Width = 52 }, _player,
             new Label { Text = "Console", Left = 236, Top = 13, Width = 64 }, _console, _kbInfo });
@@ -398,6 +412,7 @@ public sealed class ControllersForm : Form
             }
         }
         var reset = new Button { Text = "Reset hotkeys to defaults", Left = 8, Top = 664, Width = 200, Height = 26 };
+        _kbTip.SetToolTip(reset, "Put every hotkey back to its default keys and buttons.");
         reset.Click += (_, _) => { InputMap.DefaultHotkeys(_map.Hotkeys); _status.Text = "Hotkeys reset to the defaults."; Changed(); };
         page.Controls.AddRange(new Control[] { panel, reset, new Label
         {
