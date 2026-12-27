@@ -52,6 +52,7 @@ static partial class CbmTest
             States(kind, n);
         }
         Cartridge();
+        UtilityCartridges();
         foreach (var kind in new[] { CbmKind.C64, CbmKind.Vic20 })
         {
             string n = kind == CbmKind.C64 ? "C64" : "VIC-20";
@@ -1139,8 +1140,8 @@ static partial class CbmTest
                 .. blank ? new byte[] { 0xA9, 0x0B, 0x8D, 0x11, 0xD0 } : [], .. write ?? [], 0x58, 0x6C, 0x00, 0xA0]);
             return img;
         }
-        var r = Judge(CbmKind.C64, Crt(3, Toolkit(false), "FINAL CARTRIDGE III"), "fc3.crt", "Final Cartridge III, The (Test) (Program).crt", 20);
-        Check(r.Status == "unsupported" && CompatJson.Map(r.Status) != "ok", $"compat: a Final Cartridge III left on the bare READY. is unsupported, not ok ({r.Status}: {r.Detail})");
+        var r = Judge(CbmKind.C64, Crt(20, Toolkit(false), "SUPER SNAPSHOT 5"), "ss5.crt", "Super Snapshot 5 (Test) (Program).crt", 20);
+        Check(r.Status == "unsupported" && CompatJson.Map(r.Status) != "ok", $"compat: a Super Snapshot 5 (type 20, not emulated) left on the bare READY. is unsupported, not ok ({r.Status}: {r.Detail})");
         // a utility cartridge that took over (the NMI vector, 0318h, moved into its own window); the same cartridge without the vector is the bare READY.
         // An IRQ vector into the window with a real handler is a utility too (HarnessVectors). An earlier freeze with one was the type-10 Epyx ROM
         // switched off at IRQ time, not the IRQ.
@@ -1150,10 +1151,10 @@ static partial class CbmTest
         Check(r.Status == "utility", $"compat: a utility cartridge (type 0) whose NMI vector (0318h) moved into its window is a utility (positive case) ({r.Status}: {r.Detail})");
         r = Judge(CbmKind.C64, Toolkit(false), "toolkit0.bin", "Test Toolkit (Program).bin", 20);
         Check(r.Status == "basic-ready", $"compat: a utility cartridge that changed nothing is basic-ready ({r.Status}: {r.Detail})");
-        // an Action Replay (type 1) that moved the IRQ vector is unsupported: the core runs that type as a plain ROM, so it cannot have
-        // taken over, and the utility test is not made
-        r = Judge(CbmKind.C64, Crt(1, Toolkit(true), "ACTION REPLAY"), "ar1.crt", "Action Replay Pro v5.0 (Test).crt", 20);
-        Check(r.Status == "unsupported", $"compat: a type-1 cartridge (not emulated) that moved a vector is unsupported, not a utility ({r.Status}: {r.Detail})");
+        // a KCS Power Cartridge (type 2) that moved the IRQ vector is unsupported: the core runs that type as a plain ROM, so it cannot
+        // have taken over, and the utility test is not made
+        r = Judge(CbmKind.C64, Crt(2, Toolkit(true), "POWER CARTRIDGE"), "kcs2.crt", "Power Cartridge (Test) (Program).crt", 20);
+        Check(r.Status == "unsupported", $"compat: a type-2 cartridge (not emulated) that moved a vector is unsupported, not a utility ({r.Status}: {r.Detail})");
         // a loader (type 10) that starts BASIC in parts (E453h, E3BFh, E422h, the parts States and Capitals calls), writes 0300h and leaves
         // TXTTAB and MEMSIZ at 0000h, then goes to BASIC's main loop (E39Dh): BASIC cannot store a line, so it is a failure, not a utility
         byte[] broken = Autostart8K([0x20, 0x84, 0xFF, 0x20, 0x87, 0xFF, 0x20, 0x8A, 0xFF, 0x20, 0x81, 0xFF, 0x20, 0x53, 0xE4, 0x20, 0xBF, 0xE3, 0x20, 0x22, 0xE4,

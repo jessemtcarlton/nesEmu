@@ -32,6 +32,7 @@ static class CbmDiskTest
         GcrRoundTrip();
         D64RoundTrip();
         DosTests();
+        WideDisks();
         RealImages(sets);
         VirtualDriveOverBus();
         TrueDrive(rom);
@@ -171,6 +172,44 @@ static class CbmDiskTest
         int n = 0;
         while (d2.WriteFile(Encoding.ASCII.GetBytes($"F{n}"), CbmFileType.Seq, new byte[254 * 4]).Code == 0) n++;
         Check(n == 144 && d2.BlocksFree == 664 - 576, $"filled the directory: {n} entries (144 max), {d2.BlocksFree} blocks free");
+    }
+
+    /// <summary>The 1571's and 1581's disks: blank images (their BAMs: 1328 and 3160 blocks free, as the drives' guides give), a file
+    /// past side 1 of a D71 (its BAM for tracks 36-70 in 18/0 and 53/0), a D81's directory from 40/3, listing, validate, format.</summary>
+    static void WideDisks()
+    {
+        var d71 = new CbmDisk(new MediaImage("Test", "test.d71", CbmDisk.Blank("SIDES", "71", CbmGeometry.D71)));
+        Check(d71.Tracks == 70 && d71.BlocksFree == 1328 && d71.Directory().Count == 0 && d71.Sector(18, 0)[3] == 0x80,
+            $"D71: 70 tracks, 1328 blocks free, the double-sided flag ({d71.BlocksFree})");
+        var big = Prg(0x0801, 254 * 900 - 2, 71);
+        var st = d71.WriteFile("BIG"u8, CbmFileType.Prg, big);
+        var back = st.IsOk ? d71.ReadFile(d71.Find("BIG")!, out _) : null;
+        var chain = new List<int>();
+        if (d71.Find("BIG") is { } be) { int t = be.Track, sct = be.Sector; for (int k = 0; k < 1000 && t != 0; k++) { chain.Add(t); var sec = d71.Sector(t, sct); t = sec[0]; sct = sec[1]; } }
+        Check(st.IsOk && back != null && back.AsSpan().SequenceEqual(big) && chain.Any(t => t > 35) && !chain.Contains(53) && !chain.Contains(18) && d71.BlocksFree == 1328 - 900,
+            $"D71: a 900-block file uses both sides, not tracks 18 and 53, and reads back ({st}, {d71.BlocksFree} free)");
+        int free53 = d71.Sector(18, 0)[0xDD + 53 - 36];
+        Check(d71.Command("V"u8).Code == 0 && d71.BlocksFree == 1328 - 900 && free53 == 0, $"D71: V rebuilds the same BAM, track 53 stays allocated ({d71.BlocksFree})");
+
+        var img81 = new MediaImage("Test", "test.d81", CbmDisk.Blank("NINETEEN EIGHTY", "81", CbmGeometry.D81));
+        var d81 = new CbmDisk(img81);
+        Check(d81.Tracks == 80 && d81.BlocksFree == 3160 && d81.DiskName.StartsWith("NINETEEN EIGHTY"u8) && d81.DiskId.SequenceEqual("81"u8),
+            $"D81: 80 tracks of 40 sectors, 3160 blocks free, the header in 40/0 ({d81.BlocksFree})");
+        var a = Prg(0x0801, 5000, 81);
+        st = d81.WriteFile("PROGRAM"u8, CbmFileType.Prg, a);
+        for (int i = 0; i < 12; i++) d81.WriteFile(Encoding.ASCII.GetBytes($"FILE{i:D2}"), CbmFileType.Seq, new byte[300 * i + 1]);
+        var e = d81.Find("PROGRAM");
+        var lines = BasicLines(d81.Listing());
+        Check(st.IsOk && e != null && d81.ReadFile(e, out _)!.AsSpan().SequenceEqual(a) && e.DirTrack == 40 && e.DirSector == 3 && e.Track != 40
+            && d81.Directory().Count == 13 && lines[0].Text.Contains("\"NINETEEN EIGHTY \" 81 3D", StringComparison.Ordinal) && lines[^1].Number == d81.BlocksFree,
+            $"D81: files written and read back, the directory from 40/3 past one sector, the listing's header ({lines[0].Text})");
+        int free = d81.BlocksFree;
+        Check(d81.Command("V"u8).Code == 0 && d81.BlocksFree == free && d81.Command("N0:EMPTY,XY"u8).Code == 0 && d81.Directory().Count == 0 && d81.BlocksFree == 3160 && d81.DiskId.SequenceEqual("XY"u8),
+            "D81: V keeps the BAM, N0:name,id formats");
+        var vd = new VirtualDrive(8);
+        vd.Insert(new MediaImage("Test", "t.d81", CbmDisk.Blank("D", "81", CbmGeometry.D81)), false);
+        Check(vd.HasDisk && vd.SaveFile("HELLO", Prg(0x0801, 10, 1)) && vd.LoadFile("HELLO", out ushort at) is { Length: 10 } && at == 0x0801,
+            "the virtual drive saves and loads on a D81");
     }
 
     static List<(int Number, string Text)> BasicLines(byte[] prg, bool checkLinks = true)

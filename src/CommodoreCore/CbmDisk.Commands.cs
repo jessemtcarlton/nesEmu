@@ -53,17 +53,17 @@ public sealed partial class CbmDisk
         count = 0;
         if (WriteProtected) return new CbmStatus(26);
         pattern = StripDrive(pattern);
-        var bam = Sector(DirTrack, 0).ToArray();
+        var bam = ReadBam();
         foreach (var e in Directory())
         {
             if (e.Locked || !Match(e.Name, pattern)) continue;
-            if (e.Closed) foreach (var (t, s) in Chain(e.Track, e.Sector)) BamSet(bam, t, s, true);
+            if (e.Closed) foreach (var (t, s) in Chain(e.Track, e.Sector)) bam.Set(t, s, true);
             var dir = Sector(e.DirTrack, e.DirSector).ToArray();
             dir[e.Slot * 32 + 2] = 0;
             Put(e.DirTrack, e.DirSector, dir);
             count++;
         }
-        Put(DirTrack, 0, bam);
+        Save(bam);
         return CbmStatus.Ok;
     }
 
@@ -90,9 +90,9 @@ public sealed partial class CbmDisk
         return data == null ? st : WriteFile(newName, e.Type, data);
     }
 
-    /// <summary>Formats the disk: a new BAM (every block free but the BAM and the first directory sector), an empty directory,
-    /// the name and ID. A full format (<paramref name="full"/>, "N0:name,id") also clears every sector; a short one ("N0:name")
-    /// keeps the old ID and the data.</summary>
+    /// <summary>Formats the disk: a new header and BAM (every block free but the header, the BAM and the first directory
+    /// sector), an empty directory, the name and ID. A full format (<paramref name="full"/>, "N0:name,id") also clears every
+    /// sector; a short one ("N0:name") keeps the old ID and the data.</summary>
     public CbmStatus Format(ReadOnlySpan<byte> name, ReadOnlySpan<byte> id, bool full)
     {
         if (WriteProtected) return new CbmStatus(26);
@@ -103,50 +103,94 @@ public sealed partial class CbmDisk
         {
             var zero = new byte[256];
             for (int t = 1; t <= Tracks; t++)
-                for (int s = 0; s < D64Format.SectorsPerTrack(t); s++) Put(t, s, zero);
+                for (int s = 0; s < _g.SectorsPerTrack(t); s++) Put(t, s, zero);
         }
-        Put(DirTrack, 0, NewBam(name, full ? id : oldId));
-        var dir = new byte[256];
-        dir[1] = 0xFF;
-        Put(DirTrack, 1, dir);
+        foreach (var (t, s, d) in NewDisk(_g, name, full ? id : oldId)) Put(t, s, d);
         return CbmStatus.Ok;
     }
 
-    static byte[] NewBam(ReadOnlySpan<byte> name, ReadOnlySpan<byte> id)
+    /// <summary>The sectors a format writes: the header, the BAM sectors and the first directory sector (empty).</summary>
+    static List<(int Track, int Sector, byte[] Data)> NewDisk(CbmGeometry g, ReadOnlySpan<byte> name, ReadOnlySpan<byte> id)
     {
-        var bam = new byte[256];
-        bam[0] = DirTrack; bam[1] = 1; bam[2] = 0x41;
-        for (int t = 1; t <= BamTracks; t++)
-            for (int s = 0; s < D64Format.SectorsPerTrack(t); s++) BamSet(bam, t, s, true);
-        BamSet(bam, DirTrack, 0, false);
-        BamSet(bam, DirTrack, 1, false);
-        bam.AsSpan(0x90, 0x1B).Fill(0xA0);
-        name[..Math.Min(16, name.Length)].CopyTo(bam.AsSpan(0x90));
-        bam[0xA2] = id.Length > 0 ? id[0] : (byte)0x20;
-        bam[0xA3] = id.Length > 1 ? id[1] : (byte)0x20;
-        bam[0xA5] = (byte)'2'; bam[0xA6] = (byte)'A';
-        return bam;
+        byte id0 = id.Length > 0 ? id[0] : (byte)0x20, id1 = id.Length > 1 ? id[1] : (byte)0x20;
+        var list = new List<(int, int, byte[])>();
+        var header = new byte[256];
+        int dt = g.DirTrack;
+        if (g.Kind == CbmGeometry.DriveKind.D1581)
+        {
+            header[0] = 40; header[1] = 3; header[2] = (byte)'D';
+            header.AsSpan(0x04, 0x19).Fill(0xA0);
+            var bam1 = new byte[256];
+            var bam2 = new byte[256];
+            bam1[0] = 40; bam1[1] = 2;
+            bam2[0] = 0; bam2[1] = 0xFF;
+            foreach (var b in (byte[][])[bam1, bam2])
+            {
+                b[2] = (byte)'D'; b[3] = 0xBB; b[4] = id0; b[5] = id1; b[6] = 0xC0;
+            }
+            list.Add((dt, 0, header)); list.Add((dt, 1, bam1)); list.Add((dt, 2, bam2));
+        }
+        else
+        {
+            header[0] = 18; header[1] = 1; header[2] = 0x41;
+            if (g.Kind == CbmGeometry.DriveKind.D1571) header[3] = 0x80;
+            header.AsSpan(0x90, 0x1B).Fill(0xA0);
+            list.Add((dt, 0, header));
+            if (g.Kind == CbmGeometry.DriveKind.D1571) list.Add((53, 0, new byte[256]));
+        }
+        name[..Math.Min(16, name.Length)].CopyTo(header.AsSpan(g.NameOffset));
+        header[g.IdOffset] = id0; header[g.IdOffset + 1] = id1;
+        header[g.IdOffset + 3] = g.Kind == CbmGeometry.DriveKind.D1581 ? (byte)'3' : (byte)'2';
+        header[g.IdOffset + 4] = g.Kind == CbmGeometry.DriveKind.D1581 ? (byte)'D' : (byte)'A';
+        var bam = new Bam(g, g.Kind switch
+        {
+            CbmGeometry.DriveKind.D1581 => [list[1], list[2]],
+            CbmGeometry.DriveKind.D1571 => [list[0], list[1]],
+            _ => [list[0]],
+        });
+        for (int t = 1; t <= bam.Tracks; t++)
+            if (!(g.Kind == CbmGeometry.DriveKind.D1571 && t == 53))
+                for (int s = 0; s < g.SectorsPerTrack(t); s++) bam.Set(t, s, true);
+        for (int s = 0; s <= g.FirstDirSector; s++) bam.Set(dt, s, false);
+        var dir = new byte[256];
+        dir[1] = 0xFF;
+        list.Add((dt, g.FirstDirSector, dir));
+        return list;
     }
 
     /// <summary>A freshly formatted D64 image (for new disks and tests).</summary>
-    public static byte[] Blank(string name, string id, int tracks = 35)
+    public static byte[] Blank(string name, string id, int tracks = 35) => Blank(name, id, tracks switch
     {
-        if (tracks is not (35 or 40 or 42)) throw new ArgumentOutOfRangeException(nameof(tracks));
-        var d64 = new byte[D64Format.SectorCount(tracks) * D64Format.SectorSize];
-        NewBam(Petscii(name), Petscii(id)).CopyTo(d64, D64Format.Offset(DirTrack, 0));
-        d64[D64Format.Offset(DirTrack, 1) + 1] = 0xFF;
-        return d64;
+        35 => CbmGeometry.D64,
+        40 => CbmGeometry.D64x40,
+        42 => CbmGeometry.D64x42,
+        _ => throw new ArgumentOutOfRangeException(nameof(tracks)),
+    });
+
+    /// <summary>A freshly formatted image of a drive's disk (.d64, .d71 or .d81).</summary>
+    public static byte[] Blank(string name, string id, CbmGeometry geometry)
+    {
+        ArgumentNullException.ThrowIfNull(geometry);
+        var image = new byte[geometry.SectorCount * D64Format.SectorSize];
+        foreach (var (t, s, d) in NewDisk(geometry, Petscii(name), Petscii(id))) d.CopyTo(image, geometry.Offset(t, s));
+        return image;
     }
 
     /// <summary>Validate ("V"): rebuilds the BAM from the directory and the chains of the closed files; unclosed files are
-    /// removed from the directory, as the DOS does.</summary>
+    /// removed from the directory, as the DOS does. The header (name, ID) stays.</summary>
     public CbmStatus Validate()
     {
         if (WriteProtected) return new CbmStatus(26);
-        var old = Sector(DirTrack, 0);
-        var bam = NewBam(old.Slice(0x90, 16), old.Slice(0xA2, 2));
-        old.Slice(0x90, 0x1B).CopyTo(bam.AsSpan(0x90));
-        foreach (var (t, s) in DirSectors()) BamSet(bam, t, s, false);
+        var fresh = NewDisk(_g, DiskName, DiskId);
+        var bam = ReadBam();
+        // the fresh BAM's bytes over the old BAM sectors' (the 1541's header shares its sector: name and ID kept from the old one)
+        foreach (var (t, s, d) in bam.Sectors)
+        {
+            var f = fresh.First(x => x.Track == t && x.Sector == s).Data;
+            if (t == DirTrack && s == 0) { var keep = d.AsSpan(0x90, 0x1B).ToArray(); f.CopyTo(d, 0); keep.CopyTo(d, 0x90); }
+            else f.CopyTo(d, 0);
+        }
+        foreach (var (t, s) in DirSectors()) bam.Set(t, s, false);
         foreach (var e in Directory())
         {
             if (!e.Closed)
@@ -156,9 +200,9 @@ public sealed partial class CbmDisk
                 Put(e.DirTrack, e.DirSector, dir);
                 continue;
             }
-            foreach (var (t, s) in Chain(e.Track, e.Sector)) BamSet(bam, t, s, false);
+            foreach (var (t, s) in Chain(e.Track, e.Sector)) bam.Set(t, s, false);
         }
-        Put(DirTrack, 0, bam);
+        Save(bam);
         return CbmStatus.Ok;
     }
 
@@ -176,11 +220,11 @@ public sealed partial class CbmDisk
         if (pattern.IsEmpty) pattern = "*"u8;
         var o = new List<byte> { 0x01, 0x04 };
         var line = new List<byte>(32);
-        var bam = Sector(DirTrack, 0);
+        var header = Sector(DirTrack, 0);
         line.Add(0x12); line.Add((byte)'"');
-        for (int i = 0; i < 16; i++) line.Add(Shown(bam[0x90 + i]));
+        for (int i = 0; i < 16; i++) line.Add(Shown(header[_g.NameOffset + i]));
         line.Add((byte)'"'); line.Add((byte)' ');
-        for (int i = 0; i < 5; i++) line.Add(Shown(bam[0xA2 + i]));
+        for (int i = 0; i < 5; i++) line.Add(Shown(header[_g.IdOffset + i]));
         AddLine(o, 0, line);
         foreach (var e in Directory())
         {
