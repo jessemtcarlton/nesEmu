@@ -26,8 +26,8 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 6 partial, 2 in progress, 1 queued |
 | Core and CPU projects | 19 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 292,206 in 1,505 files |
-| Test commands | 157 `NesTest` commands (`tools/NesTest/Program.cs`) |
+| Source lines (non-blank C# and assembly) | 293,933 in 1,515 files |
+| Test commands | 158 `NesTest` commands (`tools/NesTest/Program.cs`) |
 | Games checked by sweeps | 11,496 titles in 34 sets, 10,612 ok (92.3%) |
 
 ## Platforms
@@ -42,8 +42,8 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 | [Game Boy Advance](#game-boy-advance) | done | Game Boy Advance: 1509 of 1543 ok, 2026-12-27 | 10 match, 8 close of 20 | Built-in; original optional | 4,833 | 16 | [core](cores/gba.md), [compat](compat/gba.md) |
 | [SG-1000 / Master System / Game Gear](#sg-1000--master-system--game-gear) | done | SG-1000: 73 of 73 ok, 2026-12-27<br>Master System / Mark III (No-Intro): 347 of 348 ok, 2026-12-20<br>Game Gear (No-Intro): 353 of 354 ok, 2026-12-20 | sg1000: 3 match, 17 close of 20; sms: 18 match, 2 close of 20; gg: 20 match, 0 close of 20 | None needed | 3,105 | 10 | [core](cores/sega8.md), [compat](compat/sega8.md) |
 | [Mega Drive / Genesis / 32X / Sega CD](#mega-drive--genesis--32x--sega-cd) | done | Mega Drive / Genesis (No-Intro): 923 of 932 ok, 6 flagged, 2026-12-20<br>32X: 34 of 34 ok, 2026-12-27<br>Sega CD / Mega-CD: 14 of 62 ok, 48 flagged, 2026-12-23<br>Sega CD / Mega-CD (the user's BIOS files: bios_CD_U/E/J.bin): 51 of 62 ok, 11 flagged, 2026-12-23 | md: 14 match, 6 close of 20; 32x: 0 match, 9 close of 20; segacd: 0 match, 0 close of 6 | None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional | 12,333 | 14 | [core](cores/md.md), [compat](compat/md.md) |
-| [Virtual Boy](#virtual-boy) | done | Virtual Boy (branch nintendo-odd, not merged): 22 of 22 ok, 2026-12-20 | 4 match, 16 close of 20 | - | - | 0 | [compat](compat/vb.md) |
-| [Pokémon Mini](#pokémon-mini) | done | Pokémon Mini (No-Intro): 16 of 16 ok, 2026-12-27 | 0 match, 9 close of 16 | - | - | 0 | [compat](compat/pokemini.md) |
+| [Virtual Boy](#virtual-boy) | done | Virtual Boy (branch nintendo-odd, not merged): 22 of 22 ok, 2026-12-20 | 4 match, 16 close of 20 | - | - | 0 | [core](cores/vb.md), [compat](compat/vb.md) |
+| [Pokémon Mini](#pokémon-mini) | done | Pokémon Mini (No-Intro): 16 of 16 ok, 2026-12-27 | 0 match, 9 close of 16 | - | - | 0 | [core](cores/pokemini.md), [compat](compat/pokemini.md) |
 | [Game & Watch](#game--watch) | partial | Game & Watch (No-Intro program ROM dumps): 12 of 12 ok, 2026-12-27 | - | - | 2,241 | 6 | [core](cores/gameandwatch.md), [compat](compat/gameandwatch.md) |
 | [PC Engine / TurboGrafx-16](#pc-engine--turbografx-16) | partial | PC Engine / TurboGrafx-16: 290 of 297 ok, 6 flagged, 2026-12-21<br>SuperGrafx: 5 of 5 ok, 2026-12-27<br>PC Engine CD-ROM² / TurboGrafx-CD (built-in System Card): 23 of 24 ok, 1 flagged, 2026-12-27 | pce: 16 match, 1 close of 20; sgx: 3 match, 2 close of 5 | None for HuCards; CD games use the built-in System Card | 9,533 | 4 | [core](cores/pce.md), [compat](compat/pce.md) |
 | [Commodore 64](#commodore-64) | partial | Commodore 64 (cartridges): 206 of 304 ok, 68 flagged, 2026-12-27<br>Commodore 64 (Tapes): 124 of 154 ok, 4 flagged (sample 154 of 1684 (every 11th, firmware zips left out)), 2026-12-21<br>Commodore 64 (PP, Preservation Project .nib disks): 79 of 152 ok, 56 flagged (sample 152 of 1665 (every 11th, firmware zips left out)), 2026-12-21 | 0 match, 5 close of 20 | Built-in, original optional | 10,266 | 15 | [core](cores/c64.md), [compat](compat/c64.md) |
@@ -198,7 +198,7 @@ Nintendo. Status: **done**. Clean-room V810 CPU, VIP (video), VSU (sound), game 
 | Virtual Boy | done |  |
 | Stereoscopic view in VR headsets / Google Cardboard | in progress | branch stereo-vr; desktop OpenXR (View > VR headset) not yet tried in a headset |
 
-[compatibility](compat/vb.md)
+[how the core is built](cores/vb.md) · [compatibility](compat/vb.md)
 
 ### Pokémon Mini
 
@@ -208,7 +208,7 @@ Nintendo. Status: **done**. Clean-room S1C88 CPU, PRC, timers, sound, EEPROM and
 |---|---|---|
 | Pokémon Mini | done |  |
 
-[compatibility](compat/pokemini.md)
+[how the core is built](cores/pokemini.md) · [compatibility](compat/pokemini.md)
 
 ### Game & Watch
 
@@ -472,7 +472,7 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/MusicCore` | 10 | 2,170 |
 | `src/NesAndroid` | 125 | 22,016 |
 | `src/NesCore` | 353 | 59,339 |
-| `src/NesEmu` | 140 | 27,906 |
+| `src/NesEmu` | 140 | 27,913 |
 | `src/PceCore` | 30 | 9,533 |
 | `src/PmCore` | 23 | 2,501 |
 | `src/Sh2Core` | 5 | 1,251 |
@@ -485,8 +485,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `tools/Feasibility` | 3 | 470 |
 | `tools/FeasibilityAndroid` | 1 | 61 |
 | `tools/FeasibilityKernels` | 30 | 5,005 |
-| `tools/NesTest` | 255 | 76,943 |
-| total | 1,505 | 292,206 |
+| `tools/NesTest` | 265 | 78,663 |
+| total | 1,515 | 293,933 |
 
 ## Compatibility statuses
 
