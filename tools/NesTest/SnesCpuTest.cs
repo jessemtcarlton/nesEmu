@@ -156,15 +156,16 @@ static class SnesCpuTest
                 if (n >= maxPerFile) break;
                 n++;
                 var ini = t.GetProperty("initial"); var fin = t.GetProperty("final");
-                Array.Clear(bus.Mem); bus.Cycles.Clear();
-                foreach (var r in ini.GetProperty("ram").EnumerateArray()) bus.Mem[r[0].GetInt32()] = (byte)r[1].GetInt32();
-                cpu.PC = (ushort)ini.GetProperty("pc").GetInt32(); cpu.A = (byte)ini.GetProperty("a").GetInt32();
-                cpu.X = (byte)ini.GetProperty("x").GetInt32(); cpu.Y = (byte)ini.GetProperty("y").GetInt32();
-                cpu.SP = (byte)ini.GetProperty("sp").GetInt32(); cpu.Psw = (byte)ini.GetProperty("psw").GetInt32();
-                cpu.Halted = false;
-                string? err = null;
-                try { cpu.Step(); } catch (InvalidOperationException e) { err = e.Message; }
-                if (err == null)
+                void Load()
+                {
+                    Array.Clear(bus.Mem); bus.Cycles.Clear();
+                    foreach (var r in ini.GetProperty("ram").EnumerateArray()) bus.Mem[r[0].GetInt32()] = (byte)r[1].GetInt32();
+                    cpu.PC = (ushort)ini.GetProperty("pc").GetInt32(); cpu.A = (byte)ini.GetProperty("a").GetInt32();
+                    cpu.X = (byte)ini.GetProperty("x").GetInt32(); cpu.Y = (byte)ini.GetProperty("y").GetInt32();
+                    cpu.SP = (byte)ini.GetProperty("sp").GetInt32(); cpu.Psw = (byte)ini.GetProperty("psw").GetInt32();
+                    cpu.Halted = false;
+                }
+                string? Compare(string run)
                 {
                     var errs = new List<string>();
                     void R(string nm, int have, int exp) { if (have != exp) errs.Add($"{nm}={have:X} want {exp:X}"); }
@@ -188,7 +189,27 @@ static class SnesCpuTest
                             k++;
                         }
                     }
-                    if (errs.Count > 0) err = string.Join(", ", errs);
+                    return errs.Count == 0 ? null : run + string.Join(", ", errs);
+                }
+                Load();
+                string? err = null;
+                try { cpu.Step(); } catch (InvalidOperationException e) { err = e.Message; }
+                if (err == null) err = Compare("");
+                // the same instruction stopped after each of its cycles (Spc700.StepWithin, how the console runs the sound
+                // module exactly up to its own time) and gone on with: the same bus cycles, registers and memory
+                int length = bus.Cycles.Count;
+                for (int stop = 1; err == null && stop < length; stop++)
+                {
+                    Load();
+                    var before = (cpu.PC, cpu.A, cpu.X, cpu.Y, cpu.SP, cpu.Psw);
+                    if (cpu.StepWithin(stop)) err = $"stopped after {stop}: ended early";
+                    else if (bus.Cycles.Count != stop || !cpu.InInstruction) err = $"stopped after {stop}: made {bus.Cycles.Count} cycles";
+                    else if ((cpu.PC, cpu.A, cpu.X, cpu.Y, cpu.SP, cpu.Psw) != before) err = $"stopped after {stop}: registers changed";
+                    else
+                    {
+                        if (stop % 2 == 0) cpu.Step(); else while (!cpu.StepWithin(1)) { } // the rest at once, or a cycle at a time
+                        err = cpu.InInstruction ? $"stopped after {stop}: not ended" : Compare($"stopped after {stop}: ");
+                    }
                 }
                 if (err == null) p++;
                 else

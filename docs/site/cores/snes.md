@@ -78,19 +78,21 @@ first level was black at frame 1800 and is now drawn, and Energy Breaker, whose 
 `_clock * 5632 / 118125` on NTSC or `* 102400 / 2128137` on PAL) whenever the CPU touches the ports $2140-$217F, at every
 new line, and at the end of `RunFrame`. Inside the module every SPC700 bus cycle is one 1.024 MHz tick
 (`SnesApu.Tick`); timers 0 and 1 step every 128 ticks (8 kHz), timer 2 every 16 (64 kHz), and the DSP produces one sample
-every 32 ticks. The catch-up runs whole SPC700 instructions, so the one crossing the CPU's moment has already run; a port
-write it made in a later cycle is not seen by the CPU yet (`SnesApu.ReadPortOut` keeps each port's value before its last
-write and that write's cycle). Before, the CPU saw such a write up to four cycles early, and Parlor! Mini 6 and Sankyo
+every 32 ticks. For a CPU read of the ports the catch-up stops the SPC700 exactly at the CPU's moment, partway through an
+instruction if need be (`SnesApu.RunTo`, `Spc700.StepWithin`): the stopped instruction keeps the read values of the cycles
+it made, and goes on in the next catch-up by running again from its start, those cycles taken from what it kept without
+touching the bus (an instruction makes the same cycles for the same read values; `snestest --part spc` stops every
+SingleStepTests case after each of its cycles and checks the result). So the CPU sees exactly the SPC700's port writes made by
+its moment. When the whole instruction crossing it ran first, the CPU once saw such a write up to four cycles early, and Parlor! Mini 6 and Sankyo
 Fever! Fever!, which stream sound data in a race the SPC700 must win, lost it and hung (docs/cleanroom/SNESCORE.md "Timing
 constants"). The other way, a CPU write is queued with its SPC700 cycle (`SnesApu.WritePortIn`), and the SPC700 sees it
 from the next cycle on, also inside the instruction crossing it; run first and written after, as before, Dream Basketball -
 Dunk & Hoop's uploader missed an index by a few cycles and the game hung. The catch-ups at the end of each line and frame
 stop up to 12 SPC700 cycles short of the CPU's time (`SnesApu.RunBefore`), so those catch-ups run no SPC700 port read
 ahead of the CPU's next write. The Lost Vikings 1 and 2 hung at the start without these two details. A CPU read of the
-ports still does: it runs the SPC700 up to the CPU's time and through the instruction crossing it (`Snes.CatchUpApu`), so
-that instruction's later reads of $F4-$F7 miss a CPU write made within its last cycles (a known issue: `snestest --part
-ports` counts 329 of 9390 such reads with a CPU that reads port 0 before each write; a review probe found 10 of 90 games
-reaching it by 1-2 cycles, none hung, unverified here). A port clear by the SPC700 ($F1 bits 4 and 5) clears the CPU
+ports used to: run through the instruction crossing the CPU's time, that instruction's later reads of $F4-$F7 missed a CPU
+write made within its last cycles (329 of 9390 such reads in `snestest --part ports` with a CPU that reads port 0 before each
+write); stopped at the CPU's moment, none does. A port clear by the SPC700 ($F1 bits 4 and 5) clears the CPU
 writes due before its cycle and keeps later ones.
 
 **Frame end.** `RunFrame` loops `Cpu.Step()` until `NewLine` reaches the vertical blank start line; at that point
@@ -208,9 +210,11 @@ constants"). `NesTest snestest --part joypad` measures the read's edges with the
 
 ## Audio
 
-- **SPC700** (`Spc700.cs`, `Spc700.Ops.cs`): every instruction with its cycle-by-cycle bus pattern, dummy reads
-  included (they reach the I/O ports, so a dummy read of a timer output clears it). SLEEP / STOP halt it for good.
-  Validated against the SingleStepTests SPC700 suite (all pass, commit `8c6462a`) and gilyon's `spctest`.
+- **SPC700** (`Spc700.cs`, `Spc700.Ops.cs`, `Spc700.Stop.cs`): every instruction with its cycle-by-cycle bus pattern, dummy reads
+  included (they reach the I/O ports, so a dummy read of a timer output clears it). SLEEP / STOP halt it for good. An
+  instruction can be stopped after any of its cycles and gone on with later (`StepWithin`, see "Sound" above; a save state
+  keeps it). Validated against the SingleStepTests SPC700 suite (all pass, also stopped after every cycle) and gilyon's
+  `spctest`.
 - **Sound module** (`SnesApu.cs`): 64 KiB RAM, the boot program at $FFC0-$FFFF while CONTROL bit 7 is set, three timers
   ($FA-$FF), CONTROL ($F1: timer enables, port clears, boot ROM), DSP address / data ($F2 / $F3), the four ports in each
   direction. TEST ($F0) is ignored (speed and RAM settings left normal). Writes to $F0-$FF also land in RAM.
@@ -365,13 +369,13 @@ choice, nothing firmware-related travels with save states.
 | Command | What it checks | Result stated in the repo |
 |---|---|---|
 | `NesTest snestest --part cpu` | SingleStepTests 65816, every bus cycle | 5,080,136 / 5,080,400; the rest are the documented (dp,X) wrap (commit `8c6462a`) |
-| `NesTest snestest --part spc` | SingleStepTests SPC700 (SLEEP / STOP skipped) | All pass (commit `8c6462a`) |
+| `NesTest snestest --part spc` | SingleStepTests SPC700 (SLEEP / STOP skipped); each case also stopped after every one of its cycles (`Spc700.StepWithin`) and gone on with, at once or a cycle at a time, with the same cycles, registers and memory | 254000 / 254000 (branch `snes-spc-substep`; with the registers not put back at a stop 0 pass, with the kept reads not used 3289) |
 | `NesTest snestest --part roms` | gilyon cputest-basic / cputest-full / spctest; krom CPU tests; krom picture ROMs shown after 2 s | gilyon all "Success", krom CPU 30/30 (commit `d6013bf`) |
 | `NesTest snestest --part state` | Sample counts at 44100 / 48000 Hz, determinism of two consoles, raw and file save-state round trips, damaged state refused | (no stored figure) |
 | `NesTest snestest --part joypad` (`SnesTest.Joypad.cs`) | The auto-joypad read's edges, latched with $2137 by a synthetic program over 64 frames: the first read at H=74.5 of line 225, every start between H=32.5 and H=95.5, the start moving frame to frame (the 256-clock grid), 4224 clocks long, ending in line 228 and the start offsets over 2000 NTSC and 2000 PAL frames (all 2 mod 4 clocks into line 225, in H=32.5-95.5: 64 places NTSC, 8 PAL) | 7 / 7 (branch `snes-aero-hang`) |
 | `NesTest snestest --part nmi` (`SnesTest.Nmi.cs`) | An NMI enabled with STA $4200 while the vblank flag is set is taken after the next instruction (the handler sees one of two INC $10); an NMI raised while another waits for the next instruction is taken once | 2 / 2 (branch `snes-aero-hang`) |
 | `NesTest snestest --part irq` (`SnesTest.Irq.cs`) | A program polling TIMEUP on line VTIME: turning the V-only IRQ off and on again after H=2.5 raises it, and so does setting VTIME to the current line; writing $4200 again with the condition true, or turning the IRQ on on another line, raises nothing | 4 / 4 (branch `snes-robocop-blink`) |
-| `NesTest snestest --part ports` (`SnesTest.Ports.cs`) | When the CPU sees the SPC700's port writes: a CPU loop reading $2140 against an SPC700 loop writing $F4 with MOV dp,dp; about 8000 of 25700 reads fall inside the writing instruction and must see the value from before its write; the other way, a CPU loop writing $2140 every 15 or so SPC700 cycles against an SPC700 loop reading $F4, about 1340 of 9390 reads fall inside the instruction crossing a write and must see the last write before their cycle, and none may be run before the write it follows was made; after each frame the queue holds only writes still to come; the same with a CPU read of port 0 before each write, where the reads run ahead are counted, not failed (a known issue: 329 of 9390); a DMA of 256 bytes to $2140 again and again against an SPC700 adding up its reads (every read sees the last write due, at most 33 writes wait, below the queue's 64; with a 16-entry queue it overflows and 3439 reads are wrong); a port clear by the SPC700 ($F1 bit 4) with a CPU write due before its cycle, in it and after it (cleared, kept, kept) | 16 / 16 (branch `snes-aero-hang`) |
+| `NesTest snestest --part ports` (`SnesTest.Ports.cs`) | When the CPU sees the SPC700's port writes: a CPU loop reading $2140 against an SPC700 loop writing $F4 with MOV dp,dp; about 8000 of 25700 reads fall inside the writing instruction and must see the value from before its write; the other way, a CPU loop writing $2140 every 15 or so SPC700 cycles against an SPC700 loop reading $F4, about 1340 of 9390 reads fall inside the instruction crossing a write and must see the last write before their cycle, and none may be run before the write it follows was made; after each frame the queue holds only writes still to come; the same with a CPU read of port 0 before each write, where none of the reads may be run ahead either (329 of 9390 were before the SPC700 stopped at the CPU's moment); at each CPU read the SPC700 must stand exactly at the CPU's moment (19811 reads did not, before); a DMA of 256 bytes to $2140 again and again against an SPC700 adding up its reads (every read sees the last write due, at most 33 writes wait, below the queue's 64; with a 16-entry queue it overflows and 3439 reads are wrong); a port clear by the SPC700 ($F1 bit 4) with a CPU write due before its cycle, in it and after it (cleared, kept, kept) | 18 / 18 (branch `snes-spc-substep`) |
 | `NesTest snestest --roms <Super NES folder>` (opt-in) | Aero the Acro-Bat 1 and 2 go on past frame 1500 (at least 4 other pictures by frame 3000, Start and A pressed from frame 1800); Parlor! Mini 6, Sankyo Fever! Fever!, Dream Basketball - Dunk & Hoop, Mega Man Soccer and The Lost Vikings 1 and 2 still run after frame 2200 with the baseline's input script (at least 4 pictures); RoboCop versus The Terminator shows a picture in every frame from 2200 to 3000 with that script; a missing game fails; only picture hashes and colour counts are compared | 9 / 9 (branch `snes-robocop-blink`; RoboCop was black in every second frame without the V-IRQ raised by a $4200 write; before it, branch `snes-aero-hang`: Aero the Acro-Bat failed before the auto-joypad fix, the two pachinko games without the SPC700-to-CPU port fix, Dream Basketball without the CPU-to-SPC700 one, Mega Man Soccer with the NMI taken straight after enabling it, the Lost Vikings games with a write counted inside the read's cycle or the SPC700 run ahead at the end of a line) |
 | `NesTest statecompat` (`StateCompatTest.Snes.cs`) | Super NES states across builds: the version 1 fixture caff61c loads with the values that build had; the states of main e96937b of nine synthetic chip games (SA-1, Super FX, DSP-1, DSP-2, Cx4, ST010, Sufami Turbo, Satellaview, MSU-1) load with every value, and states of this build of each run on identically; a state saved with a CPU port write queued and one saved with an NMI waiting for the next instruction run on identically (the SPC700 adds up its port reads, so a lost write shows); a state with a field this build lacks loads, the field it lacks at power on; a changed class and a later version are refused with the game unchanged; a version 1 state sets the port queue and the waiting NMI to their power-on values; the MSU-1 game's version 1 state with its raw chip section damaged (magic, signature, length, a byte cut off, bytes after it) is refused with the game unchanged; this build's version 2 fixture 4ca41bb runs on to its stored hash; a state made by each of the 11 builds whose layouts the core reads version 1 with (`fixtures/States/snes/v1`) loads with that build's hash | 98 / 98 for all cores (branch `snes-aero-hang`) |
 | `NesTest statewalk snes` | Hostile states: lengths, an emptied PPU, 40 mutants of the named body, a port queue count of 65 or -1 or a write to port 4, and a body with another game's CRC under this game's header, each refused with the console unchanged | all pass (branch `snes-aero-hang`) |

@@ -7,7 +7,8 @@ using SnesCore;
 //   --sa1trace N the SA-1's last N steps; --watch-bw OFFSET who changes a BW-RAM byte; --start-until F presses Start / A up to frame F;
 //   --msu uses the MSU-1 files beside the game; --spctrace N the SPC700's last N instructions; --ports-from F logs the sound ports from frame F;
 //   --watch-bus ADDRESS who changes a byte of the bus (work RAM); --baseline-input plays the baseline's input script on pad 1;
-//   --png-at F,F,... writes the picture after those frames as <png name>-<F>.png
+//   --png-at F,F,... writes the picture after those frames as <png name>-<F>.png; --audio keeps the sound and prints, with each
+//   frame line, a hash of the samples so far and the level (RMS) since the last line
 // snessweep <dir> [--count N] [--seconds S] [--dat <file>] [--jobs N] [--json <file> [--set <id> --name <text>]] [--list <file>]
 //   [--chip <SnesChip name>]: library smoke test (boots / black / crash / unsupported); --list sweeps only the zips named in the file
 //   (one per line); --chip every game whose header asks for that chip
@@ -203,7 +204,7 @@ static partial class SnesTest
     {
         if (a.Length < 2) { Console.WriteLine("usage: snesrun <rom|zip> [--frames N] [--start]"); return 2; }
         int frames = 600;
-        bool start = false, msu = false, baselineInput = false;
+        bool start = false, msu = false, baselineInput = false, keepAudio = false;
         var pngAt = new HashSet<int>();
         int startUntil = int.MaxValue;
         string? png = null;
@@ -216,6 +217,7 @@ static partial class SnesTest
         {
             if (a[i] == "--frames") frames = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
             else if (a[i] == "--start") start = true;
+            else if (a[i] == "--audio") keepAudio = true;
             else if (a[i] == "--msu") msu = true; // the MSU-1 files beside the game are used, and the sound is kept (counts and levels printed)
             else if (a[i] == "--start-until") { start = true; startUntil = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); }
             else if (a[i] == "--png") png = a[++i];
@@ -235,7 +237,7 @@ static partial class SnesTest
             else if (a[i] == "--ports-from") portFrom = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
         }
         var s = new Snes { MsuMedia = msu ? SnesMsuMedia.ForPath(a[1]) : null };
-        s.Apu.DiscardOutput = !msu;
+        s.Apu.DiscardOutput = !msu && !keepAudio;
         Console.WriteLine(SnesCartridge.DescribeHeaders(LoadRomFile(a[1])));
         try { s.Load(LoadRomFile(a[1])); }
         catch (Exception e) when (e is InvalidDataException or NotSupportedException) { Console.WriteLine($"not loaded: {e.Message}"); return 1; }
@@ -328,6 +330,9 @@ static partial class SnesTest
         var audio = new float[1 << 16];
         long audioSamples = 0, audioNonZero = 0;
         double audioPeak = 0, audioSquares = 0;
+        uint audioHash = 2166136261; // FNV-1a over the samples' bits (--audio)
+        double lineSquares = 0;
+        long lineSamples = 0;
         for (int f = 1; f <= frames; f++)
         {
             frameNow = f;
@@ -346,6 +351,20 @@ static partial class SnesTest
                         audioPeak = Math.Max(audioPeak, Math.Abs(v));
                         audioSquares += v * v;
                     }
+            if (keepAudio && !msu)
+                for (int n = s.ReadSamples(audio); n > 0; n = s.ReadSamples(audio))
+                    for (int k = 0; k < n; k++)
+                    {
+                        uint bits = BitConverter.SingleToUInt32Bits(audio[k]);
+                        for (int b = 0; b < 32; b += 8) audioHash = (audioHash ^ (bits >> b & 0xFF)) * 16777619;
+                        lineSquares += (double)audio[k] * audio[k];
+                        lineSamples++;
+                    }
+            if (keepAudio && f % 60 == 0)
+            {
+                Console.WriteLine($"  frame {f}: audio {audioHash:X8} level {(lineSamples > 0 ? Math.Sqrt(lineSquares / lineSamples) : 0):F4}");
+                lineSquares = 0; lineSamples = 0;
+            }
             if (f % 60 == 0) Console.WriteLine($"  frame {f}: hits {hits} {s.FrameWidth}x{s.FrameHeight} hash {FrameHash(s):X8} colours {DistinctColors(s, 256)} PC {s.Cpu.PBR:X2}:{s.Cpu.PC:X4} SPC {s.Apu.Smp.PC:X4}{(s.SuperFx is { } fx ? $" GSU {(fx.Running ? "run" : "stop")} {fx.ReadPort(0x3034, 0):X2}:{fx.GetRegister(15):X4} SFR {fx.Sfr:X4} clock {fx.Clock}" : "")}");
         }
         Console.WriteLine($"{frames} frames in {sw.Elapsed.TotalSeconds:F2} s = {frames / sw.Elapsed.TotalSeconds:F0} fps headless");

@@ -118,15 +118,17 @@ hardware's constants (facts, not code); fullsnes is credited as the source.
 - PAL master clock 21.28137 MHz; 312 lines of 1364 clocks = 425568 clocks: **50.0070 Hz**.
 - The sound module runs from its own 24.576 MHz crystal: the SPC700 at 1.024 MHz, one DSP sample per 32 SPC700 clocks
   (32000 Hz). The ratio to the master clock is 5632 / 118125 (NTSC) and 102400 / 2128137 (PAL).
-- The console runs the SPC700 up to its own time before each access to $2140-$2143, a whole instruction at a time, so the
-  instruction crossing that moment has already run. A write it made to $F4-$F7 is seen by the console only from the SPC700
-  cycle the write is made in (`SnesApu.ReadPortOut`); the cycle order inside each instruction is the one the SPC700
+- The console runs the SPC700 exactly up to its own time before each read of $2140-$2143, stopping partway through the
+  instruction crossing that moment if need be (see the next items but two). A write to $F4-$F7 is seen by the console only
+  from the SPC700 cycle the write is made in; the cycle order inside each instruction is the one the SPC700
   SingleStepTests check (`snestest --part spc`), for MOV dp,dp the write in the fifth and last cycle. **What was wrong:**
   the console saw such a write from the instruction's start, up to four cycles early. Parlor! Mini 6 and Sankyo Fever!
   Fever! (Japan) stream sound data three bytes per acknowledgement: the SPC700 acknowledges through port 0 and reads ports 2
   and 3 three and six cycles later, and the console writes the next bytes once it sees the acknowledgement. Seen early, the
   console's write to $2143 came before the SPC700's read of $F7, the sound program ran off into its data (a command byte $FE
-  sent it through a jump table to $E8FC and on to $0000), and the console waited for it for good. Their transfers had
+  sent it through a jump table to $E8FC and on to $0000), and the console waited for it for good. (The first fix kept each
+  port's value before the SPC700's last write and that write's cycle, `SnesApu.ReadPortOut`, while the instruction still ran
+  whole; it is kept for states of those builds.) Their transfers had
   survived by chance before the auto-joypad fix above moved them; found with `snesrun --ports-from 384` (the SPC700's place
   at each write) and `--spctrace`. Checked by `snestest --part ports` (a CPU loop reading $2140 against an SPC700 loop
   writing $F4; a read inside the writing instruction must see the old value) and `snestest --roms` (both games still run
@@ -152,12 +154,21 @@ hardware's constants (facts, not code); fullsnes is credited as the source.
   cycle numbers, and `--spctrace`). Checked by `snestest --part ports` (a CPU loop writing $2140 every 15 or so SPC700
   cycles against an SPC700 loop reading $F4: every read must see the last write before its cycle, and none may be run
   before the write it follows was made) and `snestest --roms`.
-- **Known issue, not fixed:** a console read of $2140-$2143 runs the SPC700 up to the CPU's time and through the
-  instruction crossing it (`Snes.CatchUpApu`), so that instruction's reads of $F4-$F7 in its later cycles are made before
-  a console write within those cycles is known, and see the old value. Fixing it needs the SPC700 stopped mid-instruction
-  or rolled back. `snestest --part ports` measures it with a console that reads port 0 before each write: 329 of 9390
-  SPC700 reads ran ahead of a write. A review probe found 10 of 90 games reaching it by 1-2 cycles, none of them hung
-  (unverified here).
+- A console read of $2140-$2143 stops the SPC700 at the CPU's moment, also partway through an instruction
+  (`Snes.CatchUpApu`, `SnesApu.RunTo`, `Spc700.StepWithin`). An instruction stopped after k bus cycles has made those k
+  accesses for real and keeps its read values; the registers stay as they were before it. To go on, it runs again from its
+  start, takes its first k cycles from what it kept without touching the bus, and makes the rest. That works because an
+  instruction makes the same bus cycles in the same order for the same read values (the SingleStepTests' cycle lists; snestest
+  --part spc stops each of the 254000 tests after every one of its cycles and goes on, at once or a cycle at a time, and checks
+  the same cycles, registers and memory). **What was wrong:** the read ran the SPC700 through the whole instruction crossing
+  the CPU's moment, so that instruction's reads of $F4-$F7 in its later cycles were made before a console write within those
+  cycles was known, and saw the old value: `snestest --part ports` counted 329 of 9390 SPC700 reads run ahead of a write with
+  a console that reads port 0 before each write; it now checks that none is, and that at each console read the SPC700 stands
+  exactly at the console's moment. A review probe had found 10 of 90 games reaching it by 1-2 cycles, none of them hung
+  (unverified here). The catch-ups at the end of each line and frame and before a console write still run whole instructions
+  and stop short of the CPU's time (`SnesApu.RunBefore`, above); an instruction stopped by a read is finished by the next
+  catch-up. A save state keeps a stopped instruction (`Spc700._made` and `_madeReads`, new fields; a state of an earlier build
+  has none and loads with their power-on value, no instruction in progress).
 - A clear of the ports by the SPC700 ($F1 bits 4 and 5) clears the console writes due before its cycle with the port; a
   write stamped with the clear's cycle or later stays queued and is seen after it (`SnesApu.ClearPortIn`; not stated by
   fullsnes, which gives no order inside a cycle: it follows the rule above). Checked by `snestest --part ports`.

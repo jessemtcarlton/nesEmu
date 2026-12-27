@@ -213,9 +213,8 @@ public sealed partial class Snes : ICpuBus
     }
 
     /// <summary>Runs the sound module up to the CPU's time, for a CPU read of $2140-$2143; returns that time in SPC700 cycles.
-    /// The instruction crossing that time runs whole, so its reads of $F4-$F7 after it are made before a CPU write that comes
-    /// within its remaining cycles is known: they see the old value (a known issue, docs/cleanroom/SNESCORE.md "Timing
-    /// constants"; snestest --part ports measures it).</summary>
+    /// The instruction crossing that time stops there (<see cref="SnesApu.RunTo"/>), so its later reads of $F4-$F7 wait for
+    /// the CPU's writes in between (snestest --part ports checks both directions).</summary>
     long CatchUpApu()
     {
         long target = ApuTime();
