@@ -7,6 +7,8 @@ using System.Text.RegularExpressions;
 /// docsite [--root &lt;repo&gt;] [--html &lt;outdir&gt;]: regenerates the generated pages of the documentation site (docs/site) from its
 /// data files: index.md (platforms, variants, coverage, tests, code size), compat/&lt;platform&gt;.md, known-issues.md and
 /// improvements.md. Hand-written pages (how-we-build-cores.md, app.md, sdk.md, cores/, manual/, lua/, tools/) are left alone.
+/// It then checks that every block diagram in img/diagrams matches its source in diagrams/ (DocDiagrams.DiagramsCommand.Check)
+/// and fails when one is stale or missing.
 /// --html also writes a static HTML copy of the site (and every Markdown page it links to) with one stylesheet in the
 /// Night Drive palette, for GitHub Pages or any static host. docsite import: see CompatJson.Import.
 /// Data: docs/site/data/site.json, data/platforms/&lt;id&gt;.json (hand-maintained), data/compat/&lt;set&gt;.json (written by sweeps).
@@ -48,6 +50,14 @@ static partial class DocSite
             WriteFile(Path.Combine(site, "compat", Str(p, "id") + ".md"), CompatPage(p, compat));
         WriteFile(Path.Combine(site, "known-issues.md"), KnownIssues(platforms, compat));
         WriteFile(Path.Combine(site, "improvements.md"), Improvements(siteInfo, platforms));
+        // the block diagrams are committed pictures: fail when one is older than its source (NesTest diagrams redraws them)
+        var stale = DocDiagrams.DiagramsCommand.Check(root);
+        foreach (var s in stale) Console.WriteLine("  STALE diagram " + s);
+        if (stale.Count > 0)
+        {
+            Console.WriteLine($"docsite: {stale.Count} diagram problem(s): run NesTest diagrams --root {root} and commit the pictures");
+            return 1;
+        }
         if (html != null) return Html(root, html);
         return 0;
     }

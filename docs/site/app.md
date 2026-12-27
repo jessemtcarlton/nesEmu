@@ -16,7 +16,29 @@ Windows and Android apps. Its status and parity checklist: [AVALONIA.md](../AVAL
 The tables mark what is system-neutral (works on every core that implements the interface) and what is NES-only today.
 The [user manual](manual/index.md) explains how to use each one.
 
+## How it fits together
+
+The pictures below are drawn by `NesTest diagrams` from the text sources in [`diagrams/`](diagrams/); each lists the code it
+was drawn from. Each core's own diagram is at the top of its page (for example [NES](cores/nes.md), [Mega Drive](cores/md.md));
+which shared parts and host features each platform uses is in [How we build cores](how-we-build-cores.md#where-the-cores-hook-together).
+
+![How BeamRacer is built: four front ends, the desktop, Android and libretro hosts, the NesCore services, the core contract and the cores that implement it, built in or through the plugin SDK](img/diagrams/app-overview.png)
+
+![How a core plugs in: built-in cores implement the IConsoleCore family directly; plugin platforms implement IPlatformCore from BeamRacer.Sdk and run behind PluginConsoleCore](img/diagrams/core-plugin.png)
+
+### One frame
+
+A host frame starts with the input (pads, netplay, Lua, movies, freezes) and the core's `RunFrame`, then hands the picture and
+the samples to their own chains. Rewind, run-ahead and rollback netplay all work through the core's raw snapshots
+([Time travel](#time-travel)).
+
+![One frame, part 1: pads, netplay, Lua and movies feed the input hub; freezes and ApplyInput; then the host runs the frame, with run-ahead around core.RunFrame](img/diagrams/frame-input.png)
+
+![One frame, part 2: after RunFrame the bookkeeping, rewind capture and netplay end the frame; the picture goes through the front picture, HD pack, VR feed and display chain; the samples through the speed and rate stages to the audio device](img/diagrams/frame-output.png)
+
 ## Time travel
+
+![Rewind, run-ahead and rollback netplay: three features over one mechanism, the core's raw snapshot (SaveStateRaw / LoadStateRaw)](img/diagrams/time-travel.png)
 
 | Feature | What it does | Systems | Code |
 |---|---|---|---|

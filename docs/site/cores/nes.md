@@ -12,6 +12,10 @@ The built-in FDS BIOS is described in [FDSBIOS.md](../../cleanroom/FDSBIOS.md).
 The app services built on top of this core (rewind, run-ahead, netplay, movies, Lua, HD packs, cheats, achievements) are
 covered on the app page. They are mentioned here only where the console has a hook for them.
 
+![NES core: the 2A03 (CPU, APU, DMA) and the PPU on the CPU bus, the cartridge board with its mapper, expansion sound and the Disk System, and the interfaces the app uses](../img/diagrams/core-nes.png)
+
+Diagram source: [`diagrams/core-nes.txt`](../diagrams/core-nes.txt); the code it was drawn from is listed under the picture.
+
 ## At a glance
 
 | Item | Value | Source |

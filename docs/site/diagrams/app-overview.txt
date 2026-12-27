@@ -1,0 +1,61 @@
+# The whole app: front ends, the hosts, NesCore's services, the core contract and the cores.
+title: How BeamRacer is built
+subtitle: Four front ends, two hosts, one set of services, one contract every core implements
+source: src/NesEmu, src/BeamRacer.Avalonia, src/NesAndroid, src/BeamRacer.Libretro (RetroCore.cs, CoreFactory.cs)
+source: src/BeamRacer.Host (EmulatorHost*.cs, IHostPlatform.cs, PluginLoader.cs), src/NesCore, src/NesCore/Systems
+source: the *.csproj project references
+legend front: front end (UI, picture, sound, controllers)
+legend host: host (emulation thread, per-feature glue)
+legend service: NesCore services
+legend iface: the core contract
+legend core: cores
+
+row fill
+win: Windows app | `src/NesEmu` | WinForms, Direct3D 11, WASAPI, XInput / Raw Input {front}
+ava: Cross-platform app | `src/BeamRacer.Avalonia` | Avalonia, SDL 3; preview {front}
+droid: Android app | `src/NesAndroid` | activities, GLES, AudioTrack {front}
+lr: libretro cores | `src/BeamRacer.Libretro` | NativeAOT DLL per family; RetroArch {front}
+
+row fill
+host: Desktop host | `src/BeamRacer.Host` | EmulatorHost (one file per feature), input hub, Settings, plugin loader | the platform comes in through IHostPlatform {host w=300}
+dhost: Android host | `NesAndroid/EmulatorHost*.cs` | the same feature files, kept in step {host}
+retro: RetroCore | one core per retro_run, by its InputLayout and MemorySpaces {host}
+
+row
+group svc: NesCore services: written once against IConsoleCore {service}
+row
+states: Save states | `SaveState.cs`, `StateFormat.cs`, `StateSnapshot.cs` {service}
+time: Rewind, run-ahead | `Rewind.cs`, `Systems/RunAhead.cs` {service}
+net: Rollback netplay | `Netplay*.cs`, `NetplayContent/` {service}
+movies: Movies, TAS | `Movie*.cs`, `Tas/` {service}
+row
+lib: Library, firmware | `Library/`, `Firmware/`, `Sync/` {service}
+ra: RetroAchievements | `Achievements/` (rcheevos port) {service}
+lua: Lua, RAM search | `Scripting/`, `RamSearch.cs` {service}
+help: Help reader | `Help/` (the manual's Markdown) {service}
+row
+av: Sound chain, pacing | `Audio/`, `Pacing/` {service}
+rec: Video recording | `Video/` {service}
+disp: Picture helpers | `Display/` (frames, filters, FrontFrame) {service}
+media: Media and CD layer | `Media/`, `Media/Cd/` (cue, ccd, iso, chd) {service}
+end
+
+row fill
+contract: Systems: the core contract | `src/NesCore/Systems` | IConsoleCore, ICartridgeCore, IBiosCore, IStereoCore, IEnhancedCore; IMediaCore; Platforms registry {iface w=360}
+adapter: PluginConsoleCore | an ICartridgeCore that guards every call, adds the state header, resamples audio {iface}
+
+row fill
+cores: Built-in cores | `NesCore` (NES), `GbCore`, `SnesCore`, `GbaCore`, `SmsCore`, `MdCore`, `PceCore`, `VbCore`, `PmCore`, `GwCore`, `CommodoreCore`, `MsxCore`, `FmTownsCore`, `AtariCore` (8-bit) {core w=360}
+sdk: Platforms on the SDK | `BeamRacer.Sdk` IPlatformCore | AtariCore (2600, 5200, 7800, Lynx, Jaguar); plugin DLLs {plugin}
+
+win -> host
+ava -> host
+droid -> dhost
+lr -> retro
+host -> svc
+dhost -> svc
+svc -> contract: IConsoleCore only
+retro -> contract
+cores -> contract: implement
+sdk -> adapter: IPlatformCore
+adapter -> contract

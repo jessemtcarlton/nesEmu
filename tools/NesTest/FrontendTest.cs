@@ -295,6 +295,18 @@ static partial class FrontendTest
         Check("Game & Watch: 64 Hz, no battery, no achievements", NesCore.Systems.ConsoleSystems.NominalFrameRate(NesCore.Systems.ConsoleSystem.GameAndWatch) == 64
             && !new GwCore.Gw().HasBattery && !NesCore.Achievements.AchievementSession.SupportsSystem(NesCore.Systems.ConsoleSystem.GameAndWatch)
             && NesCore.Achievements.AchievementSession.SupportsSystem(NesCore.Systems.ConsoleSystem.PokemonMini));
+        {
+            // a system with no achievements console id is never looked up (it used to fall through to the NES id and hash)
+            var jag = NesCore.Systems.Platforms.Find(AtariCore.JaguarPlatform.Id) ?? NesCore.Systems.Platforms.Register(new AtariCore.JaguarPlatform(), new AtariCore.AtariPlugin().Info, null);
+            Check("achievements: the Jaguar (no console id declared) is not supported", !NesCore.Achievements.AchievementSession.SupportsSystem(jag.System), jag.System.ToString());
+            var noId = NesCore.Systems.Platforms.All.Where(e => e.Info != null && e.Info.Achievements == null && NesCore.Systems.Platforms.IsPlugin(e.System)).Select(e => e.System).ToList();
+            Check("achievements: no NES fallback for PC Engine CD or for platforms without a console id",
+                !NesCore.Achievements.AchievementSession.SupportsSystem(NesCore.Systems.ConsoleSystem.PcEngineCd)
+                && NesCore.Achievements.AchievementSession.SupportsSystem(NesCore.Systems.ConsoleSystem.Nes)
+                && NesCore.Achievements.AchievementSession.SupportsSystem(NesCore.Systems.ConsoleSystem.SuperNes)
+                && noId.All(s => !NesCore.Achievements.AchievementSession.SupportsSystem(s)),
+                $"{noId.Count} platforms without an id: " + string.Join(", ", noId));
+        }
         Check("Game & Watch keys from the NES rows", GwCore.GwNesPad.FromNesPad(NesCore.Controller.A | NesCore.Controller.B | NesCore.Controller.Start | NesCore.Controller.Select | NesCore.Controller.Up, true)
             == (GwCore.GwInputLayout.Action | GwCore.GwInputLayout.Time | GwCore.GwInputLayout.GameA | GwCore.GwInputLayout.GameB | GwCore.GwInputLayout.Up | GwCore.GwInputLayout.Alarm));
         {

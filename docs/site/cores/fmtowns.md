@@ -14,6 +14,10 @@ CD games from the disc to their title screens and into play, with CD-DA: 7 of th
 no boot sector, see the compatibility list). The CD drive's unpublished protocol was worked out black-box. BeamRacer has no
 boot ROM of its own for the machine yet.
 
+![FM Towns core: the 80386 and original ROMs on the Towns memory map and I/O ports, with RAM, video, sound (YM2612, RF5C68), system chips, CD-ROM drive, floppy and input](../img/diagrams/core-fmtowns.png)
+
+Diagram source: [`diagrams/core-fmtowns.txt`](../diagrams/core-fmtowns.txt); the code it was drawn from is listed under the picture.
+
 ## At a glance
 
 | | |

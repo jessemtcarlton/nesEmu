@@ -8,6 +8,7 @@ The site has two kinds of pages.
 |---|---|---|
 | Generated | `index.md`, `compat/*.md`, `known-issues.md`, `improvements.md` | Never edited by hand. `NesTest docsite` writes them from the data files. |
 | Hand-written | `how-we-build-cores.md`, `errata.md`, `app.md`, `sdk.md`, `cores/*.md`, `manual/*`, `tools/*`, `lua/*`, this page | Edited like any document, checked against the code |
+| Diagrams | `diagrams/*.txt` (sources), `img/diagrams/*.png` and `.svg` (pictures) | Edit the source, then `NesTest diagrams` draws the pictures; `docsite` fails while a picture is older than its source. See [Block diagrams](#block-diagrams). |
 
 The data files are in `docs/site/data`:
 
@@ -27,6 +28,8 @@ When a platform is added, gains a variant, fixes or finds a gap, or changes stat
       seen in a test run, a commit message or a doc.
 - [ ] For a new core, write `docs/site/cores/<id>.md` from the code (timing, buses, registers, media, firmware, states, tests,
       gaps). Cite file paths, and mark anything unverified.
+- [ ] For a new core, or a change to a core's chips, buses or interfaces, update its diagram (`docs/site/diagrams/core-<id>.txt`)
+      and the matrices in `diagrams/hooks-*.txt`, then run `NesTest diagrams`.
 - [ ] Update the user manual and tool tutorials if a menu, setting, hotkey or tool changed.
 - [ ] Run `NesTest docsite` and commit the data and the regenerated pages together.
 
@@ -47,6 +50,43 @@ When a platform is added, gains a variant, fixes or finds a gap, or changes stat
 
 Never put ROM data, hashes beyond those the baselines already store, or anything personal (paths, names) in the data files.
 Titles are the set's file names.
+
+## Block diagrams
+
+The app, frame, time-travel, per-core and "where the cores hook together" pictures are drawn from small text files in
+`docs/site/diagrams` by `NesTest diagrams [--root <repo>] [--check] [--only <name>]` (`tools/NesTest/Diagrams`, BeamRacer's own
+font reader and rasteriser, no other dependencies). It writes `img/diagrams/<name>.png` (for the embedded help and GitHub) and
+`.svg` and fails on any layout problem: overlapping boxes, an arrow through a box, a label with no room, a picture wider than
+900 pixels (split it), a colour pair below its WCAG contrast. `--check` and `docsite` compare the committed pictures with what
+the sources draw now.
+
+The source format (the full list is at the top of `tools/NesTest/Diagrams/Diagram.cs`):
+
+```
+title: Game Boy Advance core
+subtitle: one line under the title
+source: src/GbaCore/Gba.cs, ...        (required; printed under the picture)
+legend iface: where the app plugs in   (renames a colour's legend entry; "-" hides it)
+
+row                                    (a row of boxes, centred; "row fill" stretches them)
+cpu: ARM7TDMI | `Arm7*.cs` | ARM and THUMB {cpu shared w=180}
+row
+bus bus: Bus: Gba.Bus.cs {memory}      (a bus takes the width the row leaves)
+row
+group cart: Cartridge (08h-0Eh) {cart} (a group holds rows up to "end")
+row
+rom: ROM | `GbaCartridge.cs` {cart}
+end
+
+cpu -- bus                             (-- line, -> arrow, <-> both, ..> dashed; ": label" after it)
+cart -- bus
+```
+
+Kinds (colours): `cpu`, `video`, `sound`, `memory`, `cart`, `media`, `bios`, `io`, `iface`, `service`, `host`, `front`, `core`,
+`plugin`, `plain`. `shared` draws a dashed outline (a part shared with other cores). A detail's leading `` `code` `` is set in
+the code font. A `table` ... `end` block draws a matrix instead (`columns:`, `section:`, `r: Name | y | p | - | text`).
+
+Every box and arrow must match the code: name the files in `source:` and on the page that shows the picture.
 
 ## Building the HTML copy
 

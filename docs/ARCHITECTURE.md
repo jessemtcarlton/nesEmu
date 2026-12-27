@@ -3,6 +3,14 @@
 How the code is organised, what may depend on what, where that's not true yet, and the plan to get there. House rules for
 writing code are in [STYLE.md](STYLE.md).
 
+![How BeamRacer is built: front ends, hosts, NesCore services, the core contract and the cores](site/img/diagrams/app-overview.png)
+
+![How a core plugs in, built in or as a plugin platform](site/img/diagrams/core-plugin.png)
+
+The diagrams are drawn by `NesTest diagrams` from [`site/diagrams/`](site/diagrams/) (more in [the app page](site/app.md#how-it-fits-together):
+one frame's path, time travel, each core, and which shared parts each platform uses). `NesTest docsite` fails when a picture is
+older than its source.
+
 ## Projects
 
 | Project | What it is | Size |

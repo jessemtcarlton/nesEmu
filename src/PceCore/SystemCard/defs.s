@@ -100,6 +100,16 @@ outmin      = $226C
 outsec      = $226D
 outfrm      = $226E
 
+; ---- AD_CPLAY's streaming (BeamRacer's, in a part of the BIOS's RAM the manual's listing leaves unnamed)
+cp_state    = $2250             ; 0 off, 1 playing, 2 a refill being read, 3 a refill waiting for the drive
+cp_lba      = $2251             ; 3: the next record to read (high, middle, low)
+cp_left     = $2254             ; 3: records still to read (high, middle, low)
+cp_half     = $2257             ; the ADPCM half to fill next (high byte: 00h or 80h)
+cp_tail     = $2258             ; after the last read: half flags still to come (2, 1), 0 while reading
+cp_last     = $2259             ; the records in the last refill
+cp_n        = $225A             ; the records in this refill
+cp_cmd      = $225B             ; 6: its READ command
+
 ; ---- this BIOS's own RAM
 recbase     = $2274             ; 3: recbase0, the data track's first sector (high, middle, low): record 0 of CD_READ
 ipl_jmp     = $2280             ; 2: IPLJMP, kept (the program may load over the header)

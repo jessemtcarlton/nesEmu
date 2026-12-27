@@ -16,6 +16,14 @@ attached when a disc is loaded (`Md.LoadDiscs` in `src/MdCore/Md.Mcd.cs`); the c
 described in "The Sega CD" below and in [SEGACD.md](../../cleanroom/SEGACD.md). Without a disc, the 68000 range it uses
 (000000h-7FFFFFh outside the cartridge) is the cartridge's, as before.
 
+![Mega Drive core: the shared 68000 on its 24-bit bus with the VDP, SN76489, I/O chip, cartridge, work RAM, the 32X and Sega CD add-ons and the Z80 sound subsystem with the YM2612](../img/diagrams/core-md.png)
+
+Diagram source: [`diagrams/core-md.txt`](../diagrams/core-md.txt); the code it was drawn from is listed under the picture.
+
+![32X: two SH-2 cores (src/Sh2Core) on the SH-2 bus with the boot ROMs, system registers, 32X VDP frame buffers, SDRAM and the cartridge window; PWM sound and the Mega Drive side](../img/diagrams/core-32x.png)
+
+Diagram source: [`diagrams/core-32x.txt`](../diagrams/core-32x.txt). The Sega CD's diagram is in [The Sega CD](#the-sega-cd).
+
 ## At a glance
 
 | | Mega Drive / Genesis | 32X add-on |
@@ -442,6 +450,10 @@ The test data is fetched, never committed: `scripts/fetch-md-testroms.sh` (68000
 - **m68ktest exceptions:** three SingleStepTests cases are allowed to differ (MDCORE.md).
 
 ## The Sega CD
+
+![Sega CD: the main 68000 and the shared sub 68000 with the BIOS on the shared bus, program and Word RAM, graphics ASIC, PCM and backup RAM; the CD controller and drive reading discs through the shared CD layer](../img/diagrams/core-segacd.png)
+
+Diagram source: [`diagrams/core-segacd.txt`](../diagrams/core-segacd.txt); the code it was drawn from is listed under the picture.
 
 **Structure.** `MegaCd` holds the sub 68000 (a second `M68k` at 12.5 MHz, `MegaCd.SubClock`), 512 KB of program RAM, 256 KB
 of Word RAM, the 8 KB backup RAM, the PCM chip (`Rf5c164`, 64 KB of wave RAM), the CD controller (`MegaCd.Cdc.cs`, an LC8951

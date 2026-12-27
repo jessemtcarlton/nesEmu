@@ -9,6 +9,10 @@ and the YM2413 FM unit (`Ym2413`). Everything was written from public documents 
 list of sources is in the clean-room spec [`docs/cleanroom/SMSCORE.md`](../../cleanroom/SMSCORE.md). Compatibility results:
 [`../compat/sega8.md`](../compat/sega8.md). General method: [`../how-we-build-cores.md`](../how-we-build-cores.md).
 
+![Sega 8-bit core: the shared Z80 on the memory bus and I/O ports, with system RAM, the cartridge mapper, the VDP, the SN76489 and YM2413 and the pads](../img/diagrams/core-sega8.png)
+
+Diagram source: [`diagrams/core-sega8.txt`](../diagrams/core-sega8.txt); the code it was drawn from is listed under the picture.
+
 ## At a glance
 
 | Item | Value (from the code) |

@@ -89,6 +89,9 @@ public sealed partial class HelpView : ScrollableControl
     /// <summary>Whether the page has a heading with this anchor (laid out).</summary>
     public bool HasAnchor(string anchor) => _anchorY.ContainsKey(anchor);
 
+    /// <summary>How many pictures the laid-out page shows (pictures that failed to load are not counted).</summary>
+    public int PictureCount => _pics.Count;
+
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
