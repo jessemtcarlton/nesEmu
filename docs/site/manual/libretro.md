@@ -25,7 +25,7 @@ These cores are experimental. They are not published as downloads yet: build the
 | `beamracer_gw_libretro.dll` | Game & Watch (program dumps) | bin | - (optional: a mapped game's `.mgw` beside the game or in the system folder gives the unit's artwork, see [Opening games](opening-games.md#game--watch-artwork-mgw)) |
 | `beamracer_cbm_libretro.dll` | Commodore 64, VIC-20 | prg, crt, d64, g64, t64, tap, p00, 20, 40, 60, a0, b0 | - (BeamRacer's own KERNAL and BASIC) |
 | `beamracer_msx_libretro.dll` | MSX, MSX2 | rom, mx1, mx2, cas, dsk | `MSX.ROM`; `MSX2.ROM` and `MSX2EXT.ROM`; `DISK.ROM` |
-| `beamracer_atari_libretro.dll` | Atari 2600, 7800, 5200, Lynx | a26, a78, a52, lnx, lyx | `5200.rom`, `lynxboot.img` |
+| `beamracer_atari_libretro.dll` | Atari 2600, 7800, 5200, Lynx, Jaguar | a26, a78, a52, lnx, lyx, j64, jag, abs | `5200.rom`, `lynxboot.img`, `jagboot.rom` |
 
 One DLL per family keeps each core small: the build leaves out the other systems' code. Each DLL has a `.info` file of the
 same name (`src/BeamRacer.Libretro/info`) that tells the frontend its name, file types and firmware.

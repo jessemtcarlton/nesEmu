@@ -25,6 +25,12 @@ public sealed class Blitter
     public int A2X, A2Y, A2StepX, A2StepY;
     public ulong SrcData, DstData, DstZ, SrcZ1, SrcZ2, Pattern;
     public uint IntensityInc, ZInc, Stop;
+    /// <summary>The system clock the last blit's time runs out at: until then the status reads busy.</summary>
+    public long BusyUntil;
+    /// <summary>Pixels the blitter has written or read since power-on (statistics for tests and benchmarks).</summary>
+    [NonState] public long Pixels;
+    /// <summary>Called as each blit starts (tests' tracing; null normally).</summary>
+    [NonState] public Action<Blitter>? Started;
 
     public Blitter(Jaguar j) => _j = j;
 
@@ -35,7 +41,11 @@ public sealed class Blitter
         A2X = A2Y = A2StepX = A2StepY = 0;
         SrcData = DstData = DstZ = SrcZ1 = SrcZ2 = Pattern = 0;
         IntensityInc = ZInc = Stop = 0;
+        BusyUntil = 0;
     }
+
+    /// <summary>The time of the processor asking: the GPU's own clock while it runs ahead of the slice, else the slice's.</summary>
+    long Now() => Math.Max(_j.Clock, _j.Gpu.Running ? _j.Gpu.Clock : 0);
 
     /// <summary>A read of a blitter register (offset from F02200h): the pointers and the status (idle).</summary>
     public uint ReadRegister(uint off) => off switch
@@ -43,7 +53,7 @@ public sealed class Blitter
         0x0C => (uint)(A1Y >> 16) << 16 | (uint)(A1X >> 16) & 0xFFFF,
         0x18 => (uint)(A1Y & 0xFFFF) << 16 | (uint)(A1X & 0xFFFF),
         0x30 => (uint)A2Y << 16 | (uint)A2X & 0xFFFF,
-        0x38 => 1, // idle
+        0x38 => Now() >= BusyUntil ? 1u : 0u, // bit 0: idle
         _ => 0,
     };
 
@@ -188,6 +198,7 @@ public sealed class Blitter
 
     void Run()
     {
+        Started?.Invoke(this);
         uint cmd = Command;
         bool srcen = (cmd & 1) != 0, srcenz = (cmd & 2) != 0, srcenx = (cmd & 4) != 0;
         bool dsten = (cmd & 8) != 0, dstenz = (cmd & 0x10) != 0, dstwrz = (cmd & 0x20) != 0, clip = (cmd & 0x40) != 0;
@@ -202,6 +213,15 @@ public sealed class Blitter
         if (inner == 0) inner = 0x10000;
         if (outer == 0) outer = 0x10000;
         if ((long)inner * outer > 4_000_000) outer = Math.Max(1, 4_000_000 / inner); // a guard against a runaway count
+        Pixels += (long)inner * outer;
+        // its time (BeamRacer's estimate, unverified): a clock a pixel, or a phrase in phrase mode, one more for each read
+        // (source, destination, Z), and a few clocks an outer loop
+        {
+            int perPhrase = 64 >> Math.Min((int)((dsta2 ? A2Flags : A1Flags) >> 3 & 7), 5);
+            long steps = (A1Flags >> 16 & 3) == 0 ? (inner + perPhrase - 1) / perPhrase : inner;
+            int reads = (srcen ? 1 : 0) + (dsten ? 1 : 0) + (dstenz ? 1 : 0) + (srcenz ? 1 : 0);
+            BusyUntil = Now() + outer * (steps * (1 + reads) + 4);
+        }
 
         uint dstFlags = dsta2 ? A2Flags : A1Flags, srcFlags = dsta2 ? A1Flags : A2Flags;
         uint dstBase = dsta2 ? A2Base : A1Base, srcBase = dsta2 ? A1Base : A2Base;

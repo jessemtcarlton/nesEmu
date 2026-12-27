@@ -81,7 +81,7 @@ public sealed record CoreFamily(string Id, string Name, IReadOnlyList<string> Ex
             new("beamracer_msx_fm", "FM unit (MSX-MUSIC)", ["on", "off"]),
             new("beamracer_msx_sprite_limit", "Sprite limit (4 per line; MSX2 modes: 8)", ["on", "off"]),
         ], ["MSX.ROM", "MSX2.ROM", "MSX2EXT.ROM", "DISK.ROM"]),
-        new("atari", "BeamRacer Atari", ["a26", "a78", "a52", "lnx", "lyx"], [], [], ["5200.rom", "lynxboot.img"]),
+        new("atari", "BeamRacer Atari", ["a26", "a78", "a52", "lnx", "lyx", "j64", "jag", "abs"], [], [], ["5200.rom", "lynxboot.img", "jagboot.rom"]),
     ];
 
     /// <summary>The family of an id, or null.</summary>

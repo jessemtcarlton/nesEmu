@@ -1,4 +1,5 @@
 using AtariCore;
+using NesCore.Systems;
 
 /// <summary>
 /// jaguartest [--part risc|video|cart]: the Jaguar core's checks, each built from the Technical Reference Manual's
@@ -17,6 +18,7 @@ static class JaguarTest
         if (part is "all" or "risc") Risc();
         if (part is "all" or "video") Video();
         if (part is "all" or "cart") Cart();
+        if (part is "all" or "core") Core(a.Contains("--write-fixtures"));
         Console.WriteLine($"jaguartest: {_checks - _failed}/{_checks} checks passed");
         return _failed == 0 ? 0 : 1;
     }
@@ -36,8 +38,10 @@ static class JaguarTest
     static ushort Op(int n, int s, int d) => (ushort)(n << 10 | (s & 31) << 5 | (d & 31));
 
     /// <summary>A machine with the program in the processor's RAM, its registers set, run for the program's instructions.</summary>
-    sealed class Rig
+    sealed class Rig : IDisposable
     {
+        public void Dispose() => J.Dispose();
+
         public readonly Jaguar J = new();
         public readonly JaguarRisc Cpu;
 
@@ -295,7 +299,7 @@ static class JaguarTest
         Eq("OP height written back", (uint)(j.Read64(0x20000) >> 14 & 0x3FF), 3);
         Eq("OP data written back", (uint)(j.Read64(0x20000) >> 43) << 3, 0x10008);
         // above YPOS: not drawn
-        j.Tom.LineBuffer.AsSpan().Fill(0);
+        j.Tom.LineBuffer.AsSpan().Clear();
         j.Tom.Vc = 8;
         j.Tom.RunObjectList();
         Eq("OP above YPOS", lb[4], 0);
@@ -332,8 +336,7 @@ static class JaguarTest
         j = new Jaguar();
         j.MemoryConfigured = true;
         var b = j.Blitter;
-        uint flags16 = 4u << 3 | 1u << 16 | ((2u << 2) | 0) << 9; // 16 bpp, pixel X add, width 16 (exponent 2 -> 4 << 2 >> 2... )
-        flags16 = 4u << 3 | 1u << 16 | (4u << 2) << 9; // width 16
+        uint flags16 = 4u << 3 | 1u << 16 | (4u << 2) << 9; // 16 bpp, pixel X add, width 16 (exponent 4, mantissa 0)
         Eq("window width 16", (uint)Blitter.WindowWidth(flags16), 16);
         b.WriteRegister(0x00, 0x30000);
         b.WriteRegister(0x04, flags16);
@@ -345,7 +348,9 @@ static class JaguarTest
         Eq("blit fill first", (uint)(j.Dram[0x30000 + (16 + 2) * 2] << 8 | j.Dram[0x30001 + (16 + 2) * 2]), 0xABCD);
         Eq("blit fill row 2 last", (uint)(j.Dram[0x30000 + (32 + 5) * 2] << 8 | j.Dram[0x30001 + (32 + 5) * 2]), 0xABCD);
         Eq("blit fill outside", j.Dram[0x30000 + (16 + 6) * 2], 0);
-        Eq("blit status idle", b.ReadRegister(0x38) & 1, 1);
+        Eq("blit status busy for its time", b.ReadRegister(0x38) & 1, 0);
+        j.Clock = b.BusyUntil;
+        Eq("blit status idle after it", b.ReadRegister(0x38) & 1, 1);
         // copy: A2 source (8 bpp, 4 pixels) to A1 destination with LFU = source (minterms 0xC)
         j = new Jaguar();
         j.MemoryConfigured = true;
@@ -361,6 +366,140 @@ static class JaguarTest
         b.WriteRegister(0x0C, 0); b.WriteRegister(0x30, 0);
         b.WriteRegister(0x38, 1u | 0x3u << 21);
         Eq("blit LFU not", j.Dram[0x50000], 0xEF);
+    }
+
+    // ---------------------------------------------------------------- the whole machine
+
+    const uint OList = 0x8000, Counter = 0x20000, GpuMark = 0x20004, PadWord = 0x20008;
+
+    /// <summary>The test program (a .abs at 4000h): a 68000 program that builds an object list with an 8 x 8 red CRY bitmap
+    /// and rebuilds it in its video interrupt (vector 64), counts the interrupts, starts the GPU (which writes a mark to DRAM)
+    /// and the DSP (which writes the two DAC registers), unmutes the sound, and copies JOYSTICK (row 0) to DRAM.</summary>
+    internal static byte[] BoxJaguar()
+    {
+        ushort[] gpu =
+        [
+            Op(38, 0, 1), unchecked((ushort)GpuMark), (ushort)(GpuMark >> 16), // MOVEI #mark address, r1
+            Op(38, 0, 2), 0x5678, 0x1234, // MOVEI #12345678h, r2
+            Op(47, 1, 2), // STORE r2, (r1)
+            Op(53, 31, 0), Op(57, 0, 0), // JR T, self; NOP
+            Op(57, 0, 0),
+        ];
+        ushort[] dsp =
+        [
+            Op(38, 0, 1), 0xA148, 0x00F1, // MOVEI #F1A148h, r1
+            Op(38, 0, 2), 0x3000, 0, // MOVEI #3000h, r2
+            Op(47, 1, 2), Op(2, 4, 1), Op(47, 1, 2), // STORE r2, (r1); ADDQ #4, r1; STORE r2, (r1)
+            Op(53, 31, 0), Op(57, 0, 0), Op(57, 0, 0), // JR T, self; NOP
+        ];
+        var asm = new Asm68k(0x4000);
+        asm.Move('l', Asm68k.Ea.ImmAt("vbl"), Asm68k.Ea.AbsL(0x100))
+            .Jsr(Asm68k.Ea.At("build"))
+            .Move('w', Asm68k.Ea.Imm(OList & 0xFFFF), Asm68k.Ea.AbsL(0xF00020))
+            .Move('w', Asm68k.Ea.Imm(OList >> 16), Asm68k.Ea.AbsL(0xF00022))
+            .Move('w', Asm68k.Ea.Imm(0x6C1), Asm68k.Ea.AbsL(0xF00028))
+            .Move('w', Asm68k.Ea.Imm(0x20A), Asm68k.Ea.AbsL(0xF0004E)) // VI after VDE (the last line the Object Processor runs)
+            .Move('w', Asm68k.Ea.Imm(1), Asm68k.Ea.AbsL(0xF000E0))
+            // the GPU's and the DSP's programs into their RAM, then their PCs and GO
+            .Lea(Asm68k.Ea.At("gpucode"), 0).Lea(Asm68k.Ea.AbsL(0xF03000), 1).Moveq(gpu.Length / 2 - 1, 7)
+            .Label("g").Move('l', Asm68k.Ea.PostInc(0), Asm68k.Ea.PostInc(1)).Dbra(7, "g")
+            .Lea(Asm68k.Ea.At("dspcode"), 0).Lea(Asm68k.Ea.AbsL(0xF1B000), 1).Moveq(dsp.Length / 2 - 1, 7)
+            .Label("d").Move('l', Asm68k.Ea.PostInc(0), Asm68k.Ea.PostInc(1)).Dbra(7, "d")
+            .Move('l', Asm68k.Ea.Imm(0xF03000), Asm68k.Ea.AbsL(0xF02110)).Move('l', Asm68k.Ea.Imm(1), Asm68k.Ea.AbsL(0xF02114))
+            .Move('l', Asm68k.Ea.Imm(0xF1B000), Asm68k.Ea.AbsL(0xF1A110)).Move('l', Asm68k.Ea.Imm(1), Asm68k.Ea.AbsL(0xF1A114))
+            .Move('w', Asm68k.Ea.Imm(0x810E), Asm68k.Ea.AbsL(0xF14000)) // outputs and sound on, row 0
+            .MoveToSr(0x2000)
+            .Label("loop")
+            .Move('w', Asm68k.Ea.AbsL(0xF14000), Asm68k.Ea.AbsL(PadWord))
+            .Move('w', Asm68k.Ea.AbsL(0xF14002), Asm68k.Ea.AbsL(PadWord + 2))
+            .B("ra", "loop")
+            // the video interrupt: rebuild the list (the Object Processor writes HEIGHT and DATA back), count, acknowledge
+            .Label("vbl")
+            .Jsr(Asm68k.Ea.At("build"))
+            .Addq('l', 1, Asm68k.Ea.AbsL(Counter))
+            .Move('w', Asm68k.Ea.Imm(0x101), Asm68k.Ea.AbsL(0xF000E0))
+            .Move('w', Asm68k.Ea.Imm(0), Asm68k.Ea.AbsL(0xF000E2))
+            .Rte()
+            .Label("build")
+            .Lea(Asm68k.Ea.At("template"), 0).Lea(Asm68k.Ea.AbsL(OList), 1).Moveq(5, 7)
+            .Label("b").Move('l', Asm68k.Ea.PostInc(0), Asm68k.Ea.PostInc(1)).Dbra(7, "b")
+            .Rts();
+        asm.Label("gpucode");
+        foreach (var w in gpu) asm.Dc(w);
+        asm.Label("dspcode");
+        foreach (var w in dsp) asm.Dc(w);
+        while ((asm.Pc & 7) != 0) asm.Dc(0);
+        uint pixels = asm.Pc;
+        for (int i = 0; i < 64; i++) asm.Dc(0xF0FF); // red at full intensity
+        // the list: a bit-mapped object at x 10, y = half line 4Eh (VDB 26h + 40), 8 lines, 16 bits a pixel, two phrases a
+        // line, linked to the stop object after it
+        ulong p0 = 0 | 0x4EUL << 3 | 8UL << 14 | (ulong)((OList + 16) >> 3) << 24 | (ulong)(pixels >> 3) << 43;
+        ulong p1 = 10 | 4UL << 12 | 1UL << 15 | 2UL << 18 | 2UL << 28;
+        asm.Label("template").DcL((uint)(p0 >> 32)).DcL((uint)p0).DcL((uint)(p1 >> 32)).DcL((uint)p1).DcL(0).DcL(4);
+        byte[] code = asm.Build();
+        // the DRI header with load addresses (601Bh)
+        var abs = new byte[0x24 + code.Length];
+        abs[0] = 0x60; abs[1] = 0x1B;
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(abs.AsSpan(2), (uint)code.Length);
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(abs.AsSpan(0x16), 0x4000);
+        code.CopyTo(abs, 0x24);
+        return abs;
+    }
+
+    static void Core(bool writeFixture)
+    {
+        byte[] prog = BoxJaguar();
+        string fixture = Path.Combine("tools", "NesTest", "fixtures", "atari", "box_jaguar.abs");
+        if (writeFixture) File.WriteAllBytes(fixture, prog);
+        Check("box_jaguar.abs matches its source (jaguartest --part core --write-fixtures)", File.Exists(fixture) && File.ReadAllBytes(fixture).AsSpan().SequenceEqual(prog));
+        var entry = CoreTest.AtariEntry(JaguarPlatform.Id);
+        Check(".abs programs are the Jaguar's", RomFiles.Detect(prog, "box_jaguar.abs") == entry.System);
+        var c = new PluginConsoleCore(entry) { SampleRate = 48000 };
+        c.Load(prog, "box_jaguar.abs", PluginSettings.Defaults(entry), null, 48000);
+        var j = (Jaguar)c.Inner!;
+        var audio = new float[16384];
+        float peak = 0;
+        for (int k = 0; k < 60; k++)
+        {
+            c.ApplyInput(default); c.RunFrame();
+            int got;
+            while ((got = c.ReadSamples(audio)) > 0) for (int i = 0; i < got; i++) peak = Math.Max(peak, Math.Abs(audio[i]));
+        }
+        uint red = JaguarColour.CryTable[0xF0FF];
+        int redPixels = c.FrameBuffer.Take(c.FrameWidth * c.FrameHeight).Count(p => p == red);
+        Check("Object Processor draws the 8 x 8 bitmap", redPixels == 64, $"({redPixels} red pixels in {c.FrameWidth}x{c.FrameHeight}; rows {string.Join(",", Enumerable.Range(0, c.FrameHeight).Where(y => c.FrameBuffer.AsSpan(y * c.FrameWidth, c.FrameWidth).Contains(red)))})");
+        int at = Array.IndexOf(c.FrameBuffer, red);
+        Check("bitmap at x 10, line 20", at % c.FrameWidth == 10 && at / c.FrameWidth == 20, $"(first at {at % c.FrameWidth},{at / c.FrameWidth})");
+        uint count = (uint)(j.Dram[Counter] << 24 | j.Dram[Counter + 1] << 16 | j.Dram[Counter + 2] << 8 | j.Dram[Counter + 3]);
+        Check("one video interrupt a frame through vector 64", count is >= 59 and <= 60, $"({count})");
+        Eq("the GPU's store to DRAM", j.Read32(GpuMark), 0x12345678);
+        Check("the DSP's DAC writes are heard", peak is > 0.3f and < 0.45f, $"(peak {peak:F2})");
+        Check("frame rate", Math.Abs(c.FrameRate - 60.05) < 0.05, $"({c.FrameRate:F2})");
+        var up = new InputFrame(); up[0] = 1 << JaguarPlatform.BitUp;
+        c.ApplyInput(up); c.RunFrame(); c.RunFrame();
+        Check("Up reads low on J8 (row 0)", (j.Read16(PadWord) & 0x100) == 0 && (j.Read16(PadWord) & 0xE00) == 0xE00, $"({j.Read16(PadWord):X4})");
+        c.ApplyInput(default); c.RunFrame(); c.RunFrame();
+        Check("released", (j.Read16(PadWord) & 0xF00) == 0xF00, $"({j.Read16(PadWord):X4})");
+        var b = new InputFrame(); b[0] = 1 << JaguarPlatform.BitA;
+        c.ApplyInput(b); c.RunFrame(); c.RunFrame();
+        Check("A reads low on B1 (row 0)", (j.Read16(PadWord + 2) & 2) == 0, $"({j.Read16(PadWord + 2):X4})");
+        // states: a round trip restores the machine, and runs from it are the same
+        var st = c.SaveState();
+        uint h = c.StateHash();
+        for (int k = 0; k < 20; k++) { c.ApplyInput(default); c.RunFrame(); }
+        uint after = c.StateHash();
+        c.LoadState(st);
+        Check("state round trip", c.StateHash() == h);
+        for (int k = 0; k < 20; k++) { c.ApplyInput(default); c.RunFrame(); }
+        Check("deterministic after a load", c.StateHash() == after);
+        // the built-in boot with a cartridge image: the 68000 starts at the start address with the boot ROM's state
+        var cart = new byte[0x100000];
+        cart[0x404] = 0x00; cart[0x405] = 0x80; cart[0x406] = 0x20; cart[0x407] = 0x00;
+        cart[0x2000] = 0x60; cart[0x2001] = 0xFE; // BRA *
+        var g = new Jaguar();
+        g.Load(new BeamRacer.Sdk.LoadRequest { Image = cart, FileName = "t.j64", Settings = PluginSettings.Defaults(entry) });
+        g.RunFrame();
+        Check("built-in boot starts the cartridge", g.Cpu.PC == 0x802000 && g.Cpu.SR == 0x2000 && g.Tom.Vp == 0x20B && g.MemoryConfigured, $"(pc {g.Cpu.PC:X6} sr {g.Cpu.SR:X4})");
     }
 
     // ---------------------------------------------------------------- program files

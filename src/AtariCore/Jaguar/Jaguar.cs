@@ -240,16 +240,17 @@ public sealed partial class Jaguar : IPlatformCore
         _audio[_audioCount++] = r;
     }
 
-    /// <summary>The GPU serves a GPU object: it is interrupted (source 3) and runs, with the other processors stopped, until it
-    /// writes OBF or the budget runs out.</summary>
+    /// <summary>The GPU serves a GPU object: it is interrupted (source 3) and runs ahead of the other processors until it
+    /// writes OBF, at most to the end of the line (the time it spends is the line's own: the slices then find it ahead).</summary>
     public void ServeGpuObject(int budget)
     {
         Tom.WaitingForGpu = true;
         Gpu.Raise(3);
         if (!Gpu.Running) { Tom.WaitingForGpu = false; return; }
         if (Gpu.Clock < Clock) Gpu.Clock = Clock;
+        long until = Math.Min(Gpu.Clock + budget, Tom.LineStart + 2L * Tom.HalfLine);
         Gpu.StopOnObf = true;
-        Gpu.Run(Gpu.Clock + budget);
+        Gpu.Run(until);
         Gpu.StopOnObf = false;
         Tom.WaitingForGpu = false;
     }
