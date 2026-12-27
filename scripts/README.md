@@ -231,3 +231,7 @@ PunchOutStats / Training / Challenge, TeenageMutantNinjaTurtles, NightmareElmStr
 ShowPalette, Sprites, SpritesSimple, SoundDisplay, SoundDisplay2, scrolling-pitch-display, AVI-HeadsUpDisplay, Subtitler, ZapperDisplay,
 Rewinder and Multitrack run. Scripts that need `iup`/`auxlib` (SMB-HitBoxes, MemoryWatch, Registerfind, Luabot, the GUI examples) or `io.open`
 (SMB-CompetitionRecorder, Multitrack2) do not.
+
+## Packaging
+
+- `package-desktop.sh [scratch dir]` builds `artifacts/BeamRacer-portable-win-x64.zip` (the single-file `BeamRacer.exe`, `openxr_loader.dll`, and from `packaging/desktop/` the `portable.txt` that keeps the copy's data in `UserData` beside it, plus `README.txt`, `LICENSE.txt` and `THIRD-PARTY-NOTICES.txt`). Run it from the repository root.
