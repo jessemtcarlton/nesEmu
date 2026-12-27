@@ -8,7 +8,8 @@ using SnesCore;
 //   --msu uses the MSU-1 files beside the game; --spctrace N the SPC700's last N instructions; --ports-from F logs the sound ports from frame F;
 //   --watch-bus ADDRESS who changes a byte of the bus (work RAM); --baseline-input plays the baseline's input script on pad 1;
 //   --png-at F,F,... writes the picture after those frames as <png name>-<F>.png; --audio keeps the sound and prints, with each
-//   frame line, a hash of the samples so far and the level (RMS) since the last line
+//   frame line, a hash of the samples so far and the level (RMS) since the last line; --substep lists the SPC700 port reads that see a console write made while
+//   their instruction was stopped partway (a whole-instruction catch-up made them before the write: they saw the old value)
 // snessweep <dir> [--count N] [--seconds S] [--dat <file>] [--jobs N] [--json <file> [--set <id> --name <text>]] [--list <file>]
 //   [--chip <SnesChip name>]: library smoke test (boots / black / crash / unsupported); --list sweeps only the zips named in the file
 //   (one per line); --chip every game whose header asks for that chip
@@ -204,7 +205,7 @@ static partial class SnesTest
     {
         if (a.Length < 2) { Console.WriteLine("usage: snesrun <rom|zip> [--frames N] [--start]"); return 2; }
         int frames = 600;
-        bool start = false, msu = false, baselineInput = false, keepAudio = false;
+        bool start = false, msu = false, baselineInput = false, keepAudio = false, substep = false;
         var pngAt = new HashSet<int>();
         int startUntil = int.MaxValue;
         string? png = null;
@@ -218,6 +219,7 @@ static partial class SnesTest
             if (a[i] == "--frames") frames = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
             else if (a[i] == "--start") start = true;
             else if (a[i] == "--audio") keepAudio = true;
+            else if (a[i] == "--substep") substep = true;
             else if (a[i] == "--msu") msu = true; // the MSU-1 files beside the game are used, and the sound is kept (counts and levels printed)
             else if (a[i] == "--start-until") { start = true; startUntil = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); }
             else if (a[i] == "--png") png = a[++i];
@@ -311,6 +313,31 @@ static partial class SnesTest
                 spcRing[spcSteps++ % spcRing.Length] = $"{p:X4} {ram[p]:X2} {ram[(p + 1) & 0xFFFF]:X2} {ram[(p + 2) & 0xFFFF]:X2}  A={smp.A:X2} X={smp.X:X2} Y={smp.Y:X2} SP={smp.SP:X2} PSW={smp.Psw:X2} cyc {s.Apu.Cycles}";
             };
         }
+        // --substep: a console write made while the SPC700 is stopped partway through an instruction, and a read of that port
+        // later in the same instruction (no instruction started in between) that sees a new value
+        int substepCount = 0;
+        if (substep)
+        {
+            var smp = s.Apu.Smp;
+            long starts = 0;
+            var chained = smp.StepHook;
+            smp.StepHook = () => { starts++; chained?.Invoke(); };
+            var writtenIn = new long[4];
+            var before = new byte[4];
+            Array.Fill(writtenIn, -1);
+            s.ApuPortLog = (r, v, w) =>
+            {
+                if (!w || !smp.InInstruction) return;
+                if (writtenIn[r & 3] != starts) before[r & 3] = s.Apu.PortIn[r & 3];
+                writtenIn[r & 3] = starts;
+            };
+            s.Apu.SpcPortRead = (p, v) =>
+            {
+                if (writtenIn[p] != starts || v == before[p]) return;
+                writtenIn[p] = -1;
+                if (substepCount++ < 20) Console.WriteLine($"  substep: frame {frameNow} SPC700 {smp.PC:X4} cycle {s.Apu.Cycles} reads port {p} = {v:X2}, was {before[p]:X2} when its instruction stopped");
+            };
+        }
         if (portLog > 0)
         {
             string last = "";
@@ -368,6 +395,7 @@ static partial class SnesTest
             if (f % 60 == 0) Console.WriteLine($"  frame {f}: hits {hits} {s.FrameWidth}x{s.FrameHeight} hash {FrameHash(s):X8} colours {DistinctColors(s, 256)} PC {s.Cpu.PBR:X2}:{s.Cpu.PC:X4} SPC {s.Apu.Smp.PC:X4}{(s.SuperFx is { } fx ? $" GSU {(fx.Running ? "run" : "stop")} {fx.ReadPort(0x3034, 0):X2}:{fx.GetRegister(15):X4} SFR {fx.Sfr:X4} clock {fx.Clock}" : "")}");
         }
         Console.WriteLine($"{frames} frames in {sw.Elapsed.TotalSeconds:F2} s = {frames / sw.Elapsed.TotalSeconds:F0} fps headless");
+        if (substep) Console.WriteLine($"substep: {substepCount} SPC700 port reads saw a console write made while their instruction was stopped");
         if (trace > 0)
             for (long k = Math.Max(0, steps - ring.Length); k < steps; k++) Console.WriteLine("  " + ring[k % ring.Length]);
         if (s.Coprocessor is SnesSa1 chip)

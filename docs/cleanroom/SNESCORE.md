@@ -169,6 +169,15 @@ hardware's constants (facts, not code); fullsnes is credited as the source.
   and stop short of the CPU's time (`SnesApu.RunBefore`, above); an instruction stopped by a read is finished by the next
   catch-up. A save state keeps a stopped instruction (`Spc700._made` and `_madeReads`, new fields; a state of an earlier build
   has none and loads with their power-on value, no instruction in progress).
+  Compared with the build before (`snesrun --frames 2400 --start --audio` on 42 games), 31 run the same: their pictures,
+  CPU and sound program are unchanged, and only the SPC700 cycle each frame ends at differs, by a few cycles (the old build
+  had run ahead), which moves a DSP sample over a frame boundary now and then and shows the SPC700's PC at the start of a
+  stopped instruction. The other 11 have SPC700 port reads that now see a CPU write made inside their instruction
+  (`snesrun --substep`, from 3 reads in 2400 frames in Madden NFL 96 to about 30000 in The Death and Return of Superman and
+  Justice League Task Force); 9 of them then follow another course from the first such read on (The Lost Vikings 1 and
+  2, Harvest Moon, The Lion King, The Death and Return of Superman, Justice League Task Force, Street Hockey '95, Madden
+  NFL 96, Earthworm Jim), all still running, with the music's level within 1.2% of the old build's; in the other 2
+  (Trinea, Mecarobot Golf) the reads changed nothing further.
 - A clear of the ports by the SPC700 ($F1 bits 4 and 5) clears the console writes due before its cycle with the port; a
   write stamped with the clear's cycle or later stays queued and is seen after it (`SnesApu.ClearPortIn`; not stated by
   fullsnes, which gives no order inside a cycle: it follows the rule above). Checked by `snestest --part ports`.

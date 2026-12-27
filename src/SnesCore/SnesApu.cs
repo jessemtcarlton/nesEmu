@@ -138,8 +138,13 @@ public sealed class SnesApu : ISpcBus
     byte ReadPortIn(int p)
     {
         ApplyDue();
+        SpcPortRead?.Invoke(p, PortIn[p]);
         return PortIn[p];
     }
+
+    /// <summary>Diagnostics: called for every SPC700 read of $F4-$F7 (port, value; the cycle is <see cref="Cycles"/>) when
+    /// set (snesrun --substep).</summary>
+    [NonState] public Action<int, byte>? SpcPortRead;
 
     /// <summary>Makes the queued writes of the cycles before the current one visible.</summary>
     void ApplyDue()
