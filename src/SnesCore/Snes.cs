@@ -253,6 +253,11 @@ public sealed partial class Snes : ICpuBus
         }
     }
 
+    /// <summary>Whether the V-only timer's condition holds at this moment: from H=2.5 of line VTIME to the line's end. The H
+    /// and H+V modes' condition holds for one dot (fullsnes: 4-8 master clocks); no game or test here shows what a write in that
+    /// dot does, so they are left out (false).</summary>
+    bool IrqConditionNow() => (_nmitimen & 0x30) == 0x20 && _v == _vtime && _h >= 10;
+
     static readonly int[] EventPos = [24, 536, 600, 1112];
 
     void RunEvents()
@@ -578,6 +583,23 @@ public sealed partial class Snes : ICpuBus
     }
 
     void WriteIo(int a, byte v)
+    {
+        // A write to NMITIMEN or VTIME that makes the V-only timer's condition true raises the IRQ there, as the condition
+        // becoming true does when the counters reach it (fullsnes and the Development Manual give only that case). RoboCop versus
+        // The Terminator needs it: its line-31 handler sets VTIME to 32, then acknowledges by writing $4200 off and on again
+        // about 20 dots into line 32, after that line's IRQ was raised; its line-32 handler must still run in that frame, or the
+        // next frame's line-8 IRQ, which turns the screen on, is never set and every second frame is black.
+        bool timer = a is 0x4200 or 0x4209 or 0x420A;
+        bool wasTrue = timer && IrqConditionNow();
+        WriteIoRegister(a, v);
+        if (timer && !wasTrue && IrqConditionNow())
+        {
+            _irqFlag = true;
+            Cpu.IrqLine = true;
+        }
+    }
+
+    void WriteIoRegister(int a, byte v)
     {
         switch (a)
         {
