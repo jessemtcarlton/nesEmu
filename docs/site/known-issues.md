@@ -227,9 +227,7 @@ Every known gap, per platform, with where it is documented in the code or the cl
 
 ## Atari Jaguar
 
-- **Approximate timing.** The 68000 and the two RISCs run in 64-clock slices with no bus contention; a blit is done at once and its status reads busy for an estimate of its length (unverified). Games that depend on exact timing may run at the wrong pace or wait forever. (`src/AtariCore/Jaguar/Jaguar.cs, Blitter.cs`)
-- **Alien vs Predator's colours.** Alien vs Predator's picture comes out in washed-out greens and yellows; Kasumi Ninja's and Rayman's colours are partly wrong. Cause not traced (unverified: likely a blitter mode its 3D and shading code uses). (`docs/site/data/compat/jaguar.json`)
-- **Black last frames.** In the compat sweep (60 s, scripted input) the last frame is black for Club Drive (blank from frame 901), Doom, Defender 2000 and NBA Jam, and Flip Out! freezes on a dark screen from frame 313. Doom, Defender 2000 and NBA Jam show pictures earlier (Doom its 3D view at frame 1500, with wrong colours). Causes not traced (unverified). (`docs/site/data/compat/jaguar.json`)
+- **Approximate timing.** The 68000 and the two RISCs run in 64-clock slices. The bus is modelled in a simple form: the Object Processor's and the blitter's times from the manual's memory cycles hold the 68000, and a RISC's access outside its own bus waits for the Object Processor; DRAM row changes cost five clocks and a RISC's external access six (unverified). Checkered Flag is sensitive to it: with blit times 25% shorter or longer it runs, with the plain two clocks a memory cycle (no read-to-write turnaround) its GPU unpacker writes over the vectors and the game crashes. (`src/AtariCore/Jaguar/Jaguar.cs, Blitter.cs, Tom.Objects.cs`)
+- **Rayman's and Kasumi Ninja's colours.** Rayman's world-preview screen (RGB16 with VARMOD) comes out in wrong colours; Kasumi Ninja's menu shows vertical stripes. Causes not traced (unverified). (`docs/site/data/compat/jaguar.json`)
 - **The wave table ROM.** Jerry's wave tables at F1D000h hold BeamRacer's own tables of the documented shapes, not the console's values. (`src/AtariCore/Jaguar/Jerry.cs`)
-- **Sweep, Atari Jaguar.** 0 fail, 0 unsupported, 2 flagged of 46 (2026-12-27): [list](compat/jaguar.md).
 

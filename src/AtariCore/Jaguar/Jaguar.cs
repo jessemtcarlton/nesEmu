@@ -75,6 +75,7 @@ public sealed partial class Jaguar : IPlatformCore
         ArgumentNullException.ThrowIfNull(request);
         var image = JaguarCart.Parse(request.Image, request.FileName);
         _cart = image.Cart;
+        _cartMask = _cart.Length <= 2 ? 1 : System.Numerics.BitOperations.RoundUpToPowerOf2((uint)_cart.Length) - 1;
         _entry = image.Entry;
         Pal = request.Settings.Get(JaguarPlatform.KeyRegion) switch { "pal" => true, "ntsc" => false, _ => Atari2600Platform.NameSaysPal(request.FileName) };
         // the console's boot ROM checks the cartridge's signature: images without one (and programs) start through the built-in boot
@@ -147,10 +148,9 @@ public sealed partial class Jaguar : IPlatformCore
         InputRead = false;
         int lines = LinesPerField;
         int outLine = 0;
-        _frameWidth = PictureWidth();
-        _shownWidth = ShownWidth(_frameWidth);
-        if (_shownWidth != _frameWidth)
-            for (int x = 0; x < _shownWidth; x++) _xMap[x] = (short)(x * _frameWidth / _shownWidth);
+        // the columns of this frame's picture: the finest pixel of the frame before and of the mode now (see ScreenColumns)
+        _shownWidth = ScreenColumns(Math.Min(_finestPixel, PixelClocks(Tom.Vmode)));
+        _finestPixel = 8;
         for (Line = 0; Line < lines; Line++)
         {
             Tom.LineStart = Clock;
@@ -164,6 +164,7 @@ public sealed partial class Jaguar : IPlatformCore
             if (ObjectLine(Tom.Vc))
             {
                 Tom.RunObjectList();
+                ObjectProcessorTook(Tom.ObjectBusClocks);
                 if (ShownLine(Tom.Vc) && outLine < MaxHeight) Present(outLine++);
                 if ((Tom.Vmode & 0x80) != 0) ClearLineBuffer();
                 Tom.WriteB = !Tom.WriteB;
@@ -176,25 +177,53 @@ public sealed partial class Jaguar : IPlatformCore
         else Array.Clear(_video, 0, _width * _height);
     }
 
-    [NonState] int _frameWidth = 320, _shownWidth = 320;
-    [NonState] readonly short[] _xMap = new short[512];
-    [NonState] readonly uint[] _row = new uint[MaxWidth];
+    /// <summary>The clocks of the line a 4:3 screen shows: 356 pixels of four clocks (PWIDTH 3, the usual mode) fill it, centred
+    /// on the middle of the line (the boot ROM's 320-pixel window, HDB1 CBh to HDE 681h, is centred there). BeamRacer's reading
+    /// of the visible part of a television line (about 53.5 us of NTSC's 63.5), the same on PAL (unverified).</summary>
+    public const int ScreenClocks = 1424;
 
-    /// <summary>The width the apps are given: the picture's own width (356 is usual), which the apps spread across the 4:3
-    /// screen; the apps take at most 512 (PluginConsoleCore.SupportedSize), so a wider mode (PWIDTH 1 or 2) is resampled to 512.
-    /// A picture exactly 512 wide is shown as the Super NES's hi-res (two pixels a screen column), which is right for it.</summary>
-    static int ShownWidth(int width) => Math.Min(width, 512);
+    [NonState] int _shownWidth = 356, _finestPixel = 4;
+    [NonState] int _mapColumns, _mapPw, _mapStart, _mapStop, _mapMode, _mapHbe, _mapHbb;
+    /// <summary>Each column's pixel of the line buffer, or -1 for the border, -2 for the blanking.</summary>
+    [NonState] readonly short[] _colPixel = new short[512];
 
-    /// <summary>The picture's width: the pixels from HDB1 to HDE at PWIDTH + 1 clocks each (half as many in RGB24 mode).</summary>
-    int PictureWidth()
+    /// <summary>The clocks of a pixel in a VMODE (PWIDTH + 1).</summary>
+    static int PixelClocks(int vmode) => (vmode >> 9 & 7) + 1;
+
+    /// <summary>The picture's columns for a frame whose finest pixel is <paramref name="pw"/> clocks: one a pixel across
+    /// <see cref="ScreenClocks"/> (356 for four-clock pixels, 285 for five), at most 512 (the apps' widest; two- and one-clock
+    /// pixels are resampled), and twice as many when that would be 256 or fewer (six to eight clocks), so every Jaguar picture
+    /// is wider than 256 and the apps spread it across the 4:3 screen: the pixels keep their shape.</summary>
+    public static int ScreenColumns(int pw)
     {
-        int vmode = Tom.Vmode;
-        int pw = (vmode >> 9 & 7) + 1;
-        int start = Tom.HClock(Tom.Hdb1), stop = Tom.HClock(Tom.Hde);
-        if (stop <= start) stop = start + 1280;
-        int width = Math.Clamp((stop - start) / pw, 1, MaxWidth);
-        return (vmode >> 1 & 3) == 1 ? Math.Min(width, 360) : width;
+        int cols = (ScreenClocks + pw / 2) / pw;
+        if (cols > 512) return 512;
+        return cols <= 256 ? 2 * cols : cols;
     }
+
+    /// <summary>Builds the columns' pixels for the line's mode and window (kept while they stay the same).</summary>
+    void MapColumns(int pw, int mode)
+    {
+        int start = Tom.HClock(Tom.Hdb1), stop = Tom.HClock(Tom.Hde);
+        int hbe = Tom.HClock(Tom.Hbe), hbb = Tom.HClock(Tom.Hbb);
+        if (stop <= start) stop = start + 1280;
+        if (_mapColumns == _shownWidth && _mapPw == pw && _mapStart == start && _mapStop == stop && _mapMode == mode && _mapHbe == hbe && _mapHbb == hbb) return;
+        _mapColumns = _shownWidth; _mapPw = pw; _mapStart = start; _mapStop = stop; _mapMode = mode; _mapHbe = hbe; _mapHbb = hbb;
+        int window = Tom.HalfLine - ScreenClocks / 2;
+        int limit = mode == 1 ? 360 : 720;
+        for (int c = 0; c < _shownWidth; c++)
+        {
+            // the middle of the column, in clocks from the start of the line
+            int clock = window + (int)((2L * c + 1) * ScreenClocks / (2L * _shownWidth));
+            int px = clock >= start && clock < stop ? (clock - start) / pw : -1;
+            if (px >= limit) px = -1;
+            if (px < 0 && hbb > hbe && (clock < hbe || clock >= hbb)) px = -2;
+            _colPixel[c] = (short)px;
+        }
+    }
+
+    /// <summary>The border colour (BORD1: red low byte, green high byte; BORD2: blue low byte).</summary>
+    uint BorderColour() => 0xFF000000 | (uint)(Tom.Reg[0x2A >> 1] & 0xFF) << 16 | (uint)(Tom.Reg[0x2A >> 1] & 0xFF00) | (uint)(Tom.Reg[0x2C >> 1] & 0xFF);
 
     /// <summary>The Object Processor runs on the lines from VDB to VDE (VDE FFFFh: to the end of the field, as the manual
     /// advises; games then place GPU objects in the vertical blank).</summary>
@@ -222,6 +251,8 @@ public sealed partial class Jaguar : IPlatformCore
             long until = Math.Min(Clock + Slice, end);
             Cpu.IrqLevel = Tom.IrqLevel;
             long cpuUntil = CpuBase + (until >> 1);
+            long free = CpuHeldUntil();
+            if (free > Clock) Cpu.Cycles = Math.Max(Cpu.Cycles, CpuBase + (Math.Min(free, until) >> 1));
             while (Cpu.Cycles < cpuUntil) Cpu.Step();
             Gpu.Run(until);
             Dsp.Run(until);
@@ -248,6 +279,28 @@ public sealed partial class Jaguar : IPlatformCore
         }
         _audio[_audioCount++] = l;
         _audio[_audioCount++] = r;
+    }
+
+    /// <summary>The clock the 68000 may use the bus from: it comes last (the manual's bus priorities), so it waits while the Object
+    /// Processor has the bus, and while a blit runs unless the 68000 is under interrupt.</summary>
+    public long CpuHeldUntil() => Math.Max(Tom.ObjectBusUntil, Tom.CpuPriority ? 0 : Blitter.BusyUntil);
+
+    /// <summary>The Object Processor held the bus for <paramref name="clocks"/> from the start of the line: a blit in progress
+    /// waits that long (the Object Processor comes first on the bus).</summary>
+    void ObjectProcessorTook(int clocks)
+    {
+        Tom.ObjectBusUntil = Clock + clocks;
+        if (Blitter.BusyUntil > Clock) Blitter.BusyUntil += clocks;
+    }
+
+    /// <summary>A RISC's access outside its own bus at <paramref name="at"/>: it waits while the Object Processor has the bus,
+    /// and comes before a blit, which loses the access's DRAM cycle (two clocks; the rest of the access's time is the RISC's
+    /// own latency, not the bus's). Returns the clock the access can start at.</summary>
+    public long RiscBusAccess(long at)
+    {
+        if (at < Tom.ObjectBusUntil) at = Tom.ObjectBusUntil;
+        if (Blitter.BusyUntil > at) Blitter.BusyUntil += 2;
+        return at;
     }
 
     /// <summary>The GPU serves a GPU object: it is interrupted (source 3) and runs ahead of the other processors until it
@@ -283,39 +336,40 @@ public sealed partial class Jaguar : IPlatformCore
         else Tom.LineBuffer.AsSpan(b, 720).Fill(bg);
     }
 
-    /// <summary>Converts the line just built to a row of the picture.</summary>
+    /// <summary>Converts the line just built to a row of the picture: each column shows the line buffer's pixel under it at the
+    /// line's own pixel width (games change PWIDTH within a field: Doom's view has eight-clock pixels, its status bar four), the
+    /// border colour outside HDB1-HDE, black in the blanking.</summary>
     void Present(int y)
     {
         int vmode = Tom.Vmode;
-        int width = _frameWidth;
         int mode = vmode >> 1 & 3;
+        int pw = PixelClocks(vmode);
+        if (pw < _finestPixel) _finestPixel = pw;
+        MapColumns(pw, mode);
         bool varmod = (vmode & 0x100) != 0;
         ushort[] lb = Tom.LineBuffer;
         int b = Tom.WriteB ? 720 : 0;
         int row = y * _shownWidth;
+        uint border = BorderColour();
         uint[] dest = _video;
-        if (width != _shownWidth) { dest = _row; row = 0; }
-        if (mode == 1)
+        short[] map = _colPixel;
+        for (int c = 0; c < _shownWidth; c++)
         {
-            for (int x = 0; x < width; x++)
+            int x = map[c];
+            uint colour;
+            if (x < 0) colour = x == -1 ? border : 0xFF000000;
+            else if (mode == 1)
             {
                 ushort lo = lb[b + 2 * x], hi = lb[b + 2 * x + 1];
-                dest[row + x] = 0xFF000000 | (uint)(lo & 0xFF) << 16 | (uint)(lo & 0xFF00) | (uint)(hi & 0xFF);
+                colour = 0xFF000000 | (uint)(lo & 0xFF) << 16 | (uint)(lo & 0xFF00) | (uint)(hi & 0xFF);
             }
-        }
-        else
-        {
-            for (int x = 0; x < width; x++)
+            else
             {
                 ushort p = lb[b + x];
                 bool rgb = varmod ? (p & 1) != 0 : mode != 0;
-                dest[row + x] = rgb ? JaguarColour.Rgb16(p) : _cry[p];
+                colour = rgb ? JaguarColour.Rgb16(p) : _cry[p];
             }
-        }
-        if (dest == _row)
-        {
-            int at = y * _shownWidth;
-            for (int x = 0; x < _shownWidth; x++) _video[at + x] = _row[_xMap[x]];
+            dest[row + c] = colour;
         }
     }
 

@@ -62,6 +62,66 @@ public sealed class JaguarRisc
 
     int _bank; // 0 or 32: the bank instructions see
 
+    /// <summary>The scoreboard (the manual's "Register Score-Boarding" and "Register Write-Back"): the register (0-63) the last
+    /// instruction writes back, or -1; the last instruction set the flags; the divide unit's quotient register and the clock it is
+    /// ready at.</summary>
+    public int PendingReg = -1, DivReg = -1;
+    public bool PendingFlags;
+    public long DivReady;
+
+    // what each instruction does with its operands, for the scoreboard: reads the source register (1), the destination (2),
+    // writes the destination (4), sets the flags (8), reads the flags (16); the DSP's own instructions at 32, 42, 48 in DspUse
+    const byte Rs = 1, Rd = 2, Wd = 4, Sf = 8, Uf = 16;
+    static readonly byte[] GpuUse =
+    [
+        Rs | Rd | Wd | Sf, Rs | Rd | Wd | Sf | Uf, Rd | Wd | Sf, Rd | Wd, Rs | Rd | Wd | Sf, Rs | Rd | Wd | Sf | Uf, Rd | Wd | Sf, Rd | Wd, // 0-7
+        Rd | Wd | Sf, Rs | Rd | Wd | Sf, Rs | Rd | Wd | Sf, Rs | Rd | Wd | Sf, Rd | Wd | Sf, Rd | Sf, Rd | Wd | Sf, Rd | Wd | Sf, // 8-15
+        Rs | Rd | Wd | Sf, Rs | Rd | Wd | Sf, Rs | Rd | Sf, Wd, Rs | Rd, Rs | Rd, Rd | Wd | Sf, Rs | Rd | Wd | Sf, // 16-23 (DIV: see Divide)
+        Rd | Wd | Sf, Rd | Wd | Sf, Rs | Rd | Wd | Sf, Rd | Wd | Sf, Rs | Rd | Wd | Sf, Rd | Wd | Sf, Rs | Rd | Sf, Rd | Sf, // 24-31
+        Rd | Wd | Sf, Rd | Wd | Sf, Rs | Wd, Wd, Rs, Wd, Wd, Rs | Wd, // 32-39 (MOVETA writes the other bank; MOVEFA reads it)
+        Rs | Wd, Rs | Wd, Rs | Wd, Wd, Wd, Rs | Rd, Rs | Rd, Rs | Rd, // 40-47
+        Rs | Rd, Rd, Rd, Wd, Rs | Uf, Uf, Rs | Wd, Rs | Wd | Sf, // 48-55
+        Rs | Wd | Sf, 0, Rs | Wd, Rs | Wd, Rs | Rd, Rs | Rd, Rd | Wd | Sf, Rd | Wd, // 56-63
+    ];
+    static readonly byte[] DspUse = MakeDspUse();
+
+    static byte[] MakeDspUse()
+    {
+        var t = (byte[])GpuUse.Clone();
+        t[32] = Rd | Wd | Sf; // SUBQMOD
+        t[42] = Rd | Wd | Sf; // SAT32S
+        t[48] = Rd | Wd | Sf; // MIRROR
+        t[63] = Rd | Wd | Sf; // ADDQMOD
+        return t;
+    }
+
+    /// <summary>The wait states the scoreboard holds an instruction for, and its own write-back noted: one tick when it reads the
+    /// register the instruction before it computes (or the flags, for a conditional jump or ADDC / SUBC), else one tick when it
+    /// reads two registers while the one before writes back a third (the register file has two ports); a read of a divide's
+    /// quotient waits for the divide unit.</summary>
+    void Scoreboard(uint op)
+    {
+        int opc = (int)(op >> 10), s = (int)(op >> 5) & 31, d = (int)op & 31;
+        int u = (_dsp ? DspUse : GpuUse)[opc];
+        int rs = opc == 37 ? (_bank ^ 32) + s : _bank + s, rd = _bank + d;
+        int p = PendingReg;
+        bool wait = false;
+        if (p >= 0)
+        {
+            if ((u & Rs) != 0 && rs == p || (u & Rd) != 0 && rd == p) wait = true;
+            else if ((u & (Rs | Rd)) == (Rs | Rd)) wait = true;
+        }
+        if ((u & Uf) != 0 && PendingFlags && (opc is not (52 or 53) || d != 0)) wait = true;
+        if (wait) Clock++;
+        if (DivReg >= 0 && Clock < DivReady && ((u & Rs) != 0 && rs == DivReg || (u & Rd) != 0 && rd == DivReg || opc == 21))
+        {
+            Clock = DivReady;
+            DivReg = -1;
+        }
+        PendingReg = (u & Wd) == 0 ? -1 : opc == 36 ? (_bank ^ 32) + d : rd;
+        PendingFlags = (u & Sf) != 0;
+    }
+
     public JaguarRisc(Jaguar bus, bool dsp)
     {
         _bus = bus;
@@ -93,6 +153,9 @@ public sealed class JaguarRisc
         MatrixControl = MatrixAddress = Modulo = End = 0;
         _bank = 0;
         StopOnObf = false;
+        PendingReg = DivReg = -1;
+        PendingFlags = false;
+        DivReady = 0;
     }
 
     /// <summary>Rebuilds what is derived from saved fields (after a state load).</summary>
@@ -163,7 +226,7 @@ public sealed class JaguarRisc
         uint off = a - _ramBase;
         if (off < (uint)(Ram.Length * 4)) return Ram[off >> 2];
         if (Local(a)) return LocalRead(a & ~3u);
-        Clock += ExternalCost;
+        External();
         uint v = _bus.Read32(a & ~3u);
         return v;
     }
@@ -174,9 +237,12 @@ public sealed class JaguarRisc
         uint off = a - _ramBase;
         if (off < (uint)(Ram.Length * 4)) { Ram[off >> 2] = v; return; }
         if (Local(a)) { LocalWrite(a & ~3u, v); return; }
-        Clock += ExternalCost;
+        External();
         _bus.Write32(a & ~3u, v);
     }
+
+    /// <summary>An access outside the local bus: the bus's wait (Jaguar.RiscBusAccess), then its time.</summary>
+    void External() => Clock = _bus.RiscBusAccess(Clock) + ExternalCost;
 
     uint LocalRead(uint a) => _bus.ReadLocal32(this, a);
 
@@ -287,6 +353,7 @@ public sealed class JaguarRisc
 
     void Execute(uint op)
     {
+        Scoreboard(op);
         int s = (int)(op >> 5) & 31, d = (int)op & 31;
         int b = _bank;
         uint[] r = R;
@@ -464,7 +531,9 @@ public sealed class JaguarRisc
             R[dst] = (uint)(dividend / divisor);
             Remain = (uint)(dividend % divisor);
         }
-        Clock += 2;
+        // the divide unit works on, two bits a tick (the manual: "completes in sixteen ticks"); the quotient's reader waits
+        DivReg = dst;
+        DivReady = Clock + 16;
     }
 
     /// <summary>MMULT: a row of the matrix in the other bank (two 16-bit elements per register, the high word first; unverified)
@@ -496,7 +565,7 @@ public sealed class JaguarRisc
     {
         a &= 0xFFFFFF;
         if (Local(a)) return Load32(a);
-        Clock += ExternalCost;
+        External();
         return _bus.Read8(a);
     }
 
@@ -504,7 +573,7 @@ public sealed class JaguarRisc
     {
         a &= 0xFFFFFE;
         if (Local(a)) return Load32(a);
-        Clock += ExternalCost;
+        External();
         return _bus.Read16(a);
     }
 
@@ -512,7 +581,7 @@ public sealed class JaguarRisc
     {
         a &= 0xFFFFF8;
         if (Local(a)) return Load32(a);
-        Clock += ExternalCost;
+        External();
         HiData = _bus.Read32(a);
         return _bus.Read32(a + 4);
     }
@@ -521,7 +590,7 @@ public sealed class JaguarRisc
     {
         a &= 0xFFFFFF;
         if (Local(a)) { Store32(a, v); return; }
-        Clock += ExternalCost;
+        External();
         _bus.Write8(a, (byte)v);
     }
 
@@ -529,7 +598,7 @@ public sealed class JaguarRisc
     {
         a &= 0xFFFFFE;
         if (Local(a)) { Store32(a, v); return; }
-        Clock += ExternalCost;
+        External();
         _bus.Write16(a, (ushort)v);
     }
 
@@ -537,7 +606,7 @@ public sealed class JaguarRisc
     {
         a &= 0xFFFFF8;
         if (Local(a)) { Store32(a, v); return; }
-        Clock += ExternalCost;
+        External();
         _bus.Write32(a, HiData);
         _bus.Write32(a + 4, v);
     }

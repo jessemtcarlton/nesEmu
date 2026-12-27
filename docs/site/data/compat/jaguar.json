@@ -47,9 +47,8 @@
     },
     {
       "title": "Club Drive (World)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 901"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Cybermorph (World) (Rev B)",
@@ -99,9 +98,8 @@
     },
     {
       "title": "Flip Out! (World)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 313"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Hover Strike (World)",

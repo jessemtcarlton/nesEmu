@@ -76,7 +76,10 @@ public sealed class Blitter
             case 0x2C: A2Mask = v; break;
             case 0x30: A2X = (int)(v & 0xFFFF); A2Y = (int)(v >> 16); break;
             case 0x34: A2StepX = (short)v; A2StepY = (short)(v >> 16); break;
-            case 0x38: Command = v; Run(); break;
+            case 0x38: // B_CMD: bit 7 (diagnostic) "prevents writes to the command register starting the Blitter"
+                Command = v;
+                if ((v & 0x80) == 0) Run();
+                break;
             case 0x3C: Count = v; break;
             case 0x40: SrcData = SetHigh(SrcData, v); break;
             case 0x44: SrcData = SetLow(SrcData, v); break;
@@ -131,58 +134,99 @@ public sealed class Blitter
 
     static int PitchPhrases(uint flags) => (flags & 3) switch { 0 => 1, 1 => 2, 2 => 4, _ => 3 };
 
-    /// <summary>The byte address and the bit offset (from the most significant bit of that byte) of pixel (x, y).</summary>
-    static uint PixelAddress(uint baseAddr, uint flags, int x, int y, bool z, out int bit)
+    /// <summary>An address generator's window, worked out once a blit from its base and flags.</summary>
+    readonly struct Window
     {
-        int depth = (int)(flags >> 3 & 7);
-        if (depth > 5) depth = 5;
-        int bpp = 1 << depth;
-        int perPhrase = 64 >> depth;
-        long offset = (long)(y & 0xFFF) * WindowWidth(flags) + (x & 0xFFFF);
-        long phrase = offset / perPhrase;
-        int k = (int)(offset % perPhrase);
-        long addr = baseAddr + phrase * PitchPhrases(flags) * 8;
+        public readonly uint Base;
+        public readonly int Depth, Bpp, PhraseShift, Width, PitchBytes, ZOffset;
+
+        public Window(uint baseAddr, uint flags)
+        {
+            Base = baseAddr;
+            int depth = (int)(flags >> 3 & 7);
+            Depth = depth;
+            int d = Math.Min(depth, 5);
+            Bpp = 1 << d;
+            PhraseShift = 6 - d; // pixels a phrase: 64 >> depth
+            Width = WindowWidth(flags);
+            PitchBytes = PitchPhrases(flags) * 8;
+            ZOffset = (int)(flags >> 6 & 7) * 8;
+        }
+    }
+
+    /// <summary>The byte address and the bit offset (from the most significant bit of that byte) of pixel (x, y).</summary>
+    static uint PixelAddress(in Window w, int x, int y, bool z, out int bit)
+    {
+        long offset = (long)(y & 0xFFF) * w.Width + (x & 0xFFFF);
+        long phrase = offset >> w.PhraseShift;
+        int k = (int)(offset & ((1 << w.PhraseShift) - 1));
+        long addr = w.Base + phrase * w.PitchBytes;
         if (z)
         {
             // Z data: 16 bits a pixel, ZOFFS phrases after the pixels' phrase
             bit = 0;
-            return (uint)(addr + (flags >> 6 & 7) * 8 + (k * 2 & 7)) & 0xFFFFFF;
+            return (uint)(addr + w.ZOffset + (k * 2 & 7)) & 0xFFFFFF;
         }
-        int bits = k * bpp;
+        int bits = k * w.Bpp;
         bit = bits & 7;
         return (uint)(addr + (bits >> 3)) & 0xFFFFFF;
     }
 
-    uint ReadPixel(uint baseAddr, uint flags, int x, int y)
+    /// <summary>The blit may reach DRAM directly (no watcher on the bus; the address decode of DRAM is done here).</summary>
+    [NonState] bool _direct;
+
+    uint ReadPixel(in Window w, int x, int y)
     {
-        int depth = (int)(flags >> 3 & 7);
-        uint a = PixelAddress(baseAddr, flags, x, y, false, out int bit);
-        switch (depth)
+        uint a = PixelAddress(w, x, y, false, out int bit);
+        if (_direct && a < 0x800000)
+        {
+            byte[] m = _j.Dram;
+            int i = (int)(a & 0x1FFFFF);
+            switch (w.Depth)
+            {
+                case 3: return m[i];
+                case 4: i &= ~1; return (uint)(m[i] << 8 | m[i + 1]);
+                case 5: case 6: case 7: i &= ~3; return (uint)(m[i] << 24 | m[i + 1] << 16 | m[i + 2] << 8 | m[i + 3]);
+                default: return (uint)(m[i] >> (8 - bit - w.Bpp)) & (uint)((1 << w.Bpp) - 1);
+            }
+        }
+        switch (w.Depth)
         {
             case 3: return _j.Read8(a);
             case 4: return _j.Read16(a);
             case 5: case 6: case 7: return _j.Read32(a);
-            default:
-            {
-                int bpp = 1 << depth;
-                return (uint)(_j.Read8(a) >> (8 - bit - bpp)) & (uint)((1 << bpp) - 1);
-            }
+            default: return (uint)(_j.Read8(a) >> (8 - bit - w.Bpp)) & (uint)((1 << w.Bpp) - 1);
         }
     }
 
-    void WritePixel(uint baseAddr, uint flags, int x, int y, uint v)
+    void WritePixel(in Window w, int x, int y, uint v)
     {
-        int depth = (int)(flags >> 3 & 7);
-        uint a = PixelAddress(baseAddr, flags, x, y, false, out int bit);
-        switch (depth)
+        uint a = PixelAddress(w, x, y, false, out int bit);
+        if (_direct && a < 0x800000)
+        {
+            byte[] m = _j.Dram;
+            int i = (int)(a & 0x1FFFFF);
+            switch (w.Depth)
+            {
+                case 3: m[i] = (byte)v; return;
+                case 4: i &= ~1; m[i] = (byte)(v >> 8); m[i + 1] = (byte)v; return;
+                case 5: case 6: case 7: i &= ~3; m[i] = (byte)(v >> 24); m[i + 1] = (byte)(v >> 16); m[i + 2] = (byte)(v >> 8); m[i + 3] = (byte)v; return;
+                default:
+                {
+                    int sh = 8 - bit - w.Bpp, mask = ((1 << w.Bpp) - 1) << sh;
+                    m[i] = (byte)((m[i] & ~mask) | ((int)v << sh & mask));
+                    return;
+                }
+            }
+        }
+        switch (w.Depth)
         {
             case 3: _j.Write8(a, (byte)v); break;
             case 4: _j.Write16(a, (ushort)v); break;
             case 5: case 6: case 7: _j.Write32(a, v); break;
             default:
             {
-                int bpp = 1 << depth;
-                int sh = 8 - bit - bpp, mask = ((1 << bpp) - 1) << sh;
+                int sh = 8 - bit - w.Bpp, mask = ((1 << w.Bpp) - 1) << sh;
                 byte old = _j.Read8(a);
                 _j.Write8(a, (byte)((old & ~mask) | ((int)v << sh & mask)));
                 break;
@@ -190,9 +234,19 @@ public sealed class Blitter
         }
     }
 
-    ushort ReadZ(uint baseAddr, uint flags, int x, int y) => _j.Read16(PixelAddress(baseAddr, flags, x, y, true, out _));
+    ushort ReadZ(in Window w, int x, int y)
+    {
+        uint a = PixelAddress(w, x, y, true, out _);
+        if (_direct && a < 0x800000) { int i = (int)(a & 0x1FFFFE); return (ushort)(_j.Dram[i] << 8 | _j.Dram[i + 1]); }
+        return _j.Read16(a);
+    }
 
-    void WriteZ(uint baseAddr, uint flags, int x, int y, ushort v) => _j.Write16(PixelAddress(baseAddr, flags, x, y, true, out _), v);
+    void WriteZ(in Window w, int x, int y, ushort v)
+    {
+        uint a = PixelAddress(w, x, y, true, out _);
+        if (_direct && a < 0x800000) { int i = (int)(a & 0x1FFFFE); _j.Dram[i] = (byte)(v >> 8); _j.Dram[i + 1] = (byte)v; return; }
+        _j.Write16(a, v);
+    }
 
     // ---------------------------------------------------------------- the blit
 
@@ -214,17 +268,26 @@ public sealed class Blitter
         if (outer == 0) outer = 0x10000;
         if ((long)inner * outer > 4_000_000) outer = Math.Max(1, 4_000_000 / inner); // a guard against a runaway count
         Pixels += (long)inner * outer;
-        // its time (BeamRacer's estimate, unverified): a clock a pixel, or a phrase in phrase mode, one more for each read
-        // (source, destination, Z), and a few clocks an outer loop
+        // its time: each memory cycle of the inner loop is a DRAM page-mode cycle of two clocks (the manual's "Memory Controller"),
+        // the write and each read enabled (source, destination, their Z, the Z write) a pixel, or a phrase in phrase mode, and a
+        // clock to turn the bus round when it read; an
+        // outer loop adds a clock for each pointer update (UPDA1F, UPDA1, UPDA2: "a one tick overhead per update"), SRCENX's extra
+        // read, and a DRAM row change (five clocks, BeamRacer's choice within the manual's three to seven, unverified)
         {
             int perPhrase = 64 >> Math.Min((int)((dsta2 ? A2Flags : A1Flags) >> 3 & 7), 5);
             long steps = (A1Flags >> 16 & 3) == 0 ? (inner + perPhrase - 1) / perPhrase : inner;
-            int reads = (srcen ? 1 : 0) + (dsten ? 1 : 0) + (dstenz ? 1 : 0) + (srcenz ? 1 : 0);
-            BusyUntil = Now() + outer * (steps * (1 + reads) + 4);
+            int cycles = 1 + (srcen ? 1 : 0) + (dsten ? 1 : 0) + (dstenz ? 1 : 0) + (srcen && srcenz ? 1 : 0) + (dstwrz ? 1 : 0);
+            int row = (upda1f ? 1 : 0) + (upda1 ? 1 : 0) + (upda2 ? 1 : 0) + (srcenx ? 2 : 0) + 5;
+            // "a one-tick overhead when turning round from a read to a write transfer" (the manual's "Bus interface")
+            int step = 2 * cycles + (cycles > 1 ? 1 : 0);
+            BusyUntil = Now() + outer * (steps * step + row);
         }
 
         uint dstFlags = dsta2 ? A2Flags : A1Flags, srcFlags = dsta2 ? A1Flags : A2Flags;
         uint dstBase = dsta2 ? A2Base : A1Base, srcBase = dsta2 ? A1Base : A2Base;
+        var dstWin = new Window(dstBase, dstFlags);
+        var srcWin = new Window(srcBase, srcFlags);
+        _direct = _j.MemoryConfigured && _j.ReadProbe == null && _j.WriteProbe == null;
         int dstDepth = (int)(dstFlags >> 3 & 7), srcDepth = (int)(srcFlags >> 3 & 7);
         int dstBpp = 1 << Math.Min(dstDepth, 5);
         uint dstMask = dstBpp >= 32 ? 0xFFFFFFFF : (1u << dstBpp) - 1;
@@ -247,7 +310,13 @@ public sealed class Blitter
             inten[l] = (int)((Pattern >> (16 * l) & 0xFF) << 16 | (SrcData >> (16 * l) & 0xFFFF));
             zval[l] = (long)((SrcZ1 >> (16 * l) & 0xFFFF) << 16 | (SrcZ2 >> (16 * l) & 0xFFFF));
         }
-        int iinc = (int)IntensityInc, zinc = (int)ZInc;
+        // IINC: a signed 8.16 increment in its low 24 bits (bit 23 the sign: the manual's "top eight bits will modify the colour
+        // value, and should therefore normally be left set to zero", and Doom darkens with 00E84000h = -23.75)
+        int iinc = (int)(IntensityInc << 8) >> 8, zinc = (int)ZInc;
+        // the usual blits (copies and fills of 8, 16 and 32-bit pixels, left to right, without Z, shading or the bit comparator)
+        // go a row at a time straight to DRAM (SimpleRow); the same rules as the general loop below
+        bool simple = _direct && !gourd && !gourz && !srcshade && zmode == 0 && !dstwrz && !bcompen && !mask2 && dstDepth is >= 3 and <= 5
+            && (!srcen || srcDepth == dstDepth) && yAdd == 0 && (phrase ? a2Mode == 0 : a1Mode == 1 && a1XAdd == 1 && a2Mode == 1 && a2XAdd == 1);
 
         for (int o = 0; o < outer; o++)
         {
@@ -258,9 +327,15 @@ public sealed class Blitter
             {
                 // the bit comparator reads its bits from the source phrase (see the remarks)
                 int sx = dsta2 ? A1X >> 16 : A2X, sy = dsta2 ? A1Y >> 16 : A2Y;
-                srcPhrase = _j.Read64(PixelAddress(srcBase, srcFlags, sx, sy, false, out _) & 0xFFFFF8);
+                srcPhrase = _j.Read64(PixelAddress(srcWin, sx, sy, false, out _) & 0xFFFFF8);
             }
-            for (int i = 0; i < inner; i++)
+            if (simple && SimpleRow(inner, dsta2, srcen, dsten, clip, clipW, clipH, patdsel, adddsel, dcompen, cmpdst, bkgwren && !phrase,
+                    lfu, (cmd & 0x4000) != 0 && (cmd & 0x8000) != 0, dstWin, srcWin, dstBpp, dstMask))
+            {
+                A1X += inner << 16;
+                A2X += inner;
+            }
+            else for (int i = 0; i < inner; i++)
             {
                 int ax = A1X >> 16, ay = A1Y >> 16;
                 int bx = A2X, by = A2Y;
@@ -269,8 +344,8 @@ public sealed class Blitter
                 int sx = dsta2 ? ax : bx, sy = dsta2 ? ay : by;
                 int lane = 3 - ((dx & 0xFFFF) & 3);
 
-                uint src = srcen ? ReadPixel(srcBase, srcFlags, sx, sy) : LanePixel(SrcData, dstBpp, dx);
-                uint dst = dsten ? ReadPixel(dstBase, dstFlags, dx, dy) : LanePixel(DstData, dstBpp, dx);
+                uint src = srcen ? ReadPixel(srcWin, sx, sy) : LanePixel(SrcData, dstBpp, dx);
+                uint dst = dsten ? ReadPixel(dstWin, dx, dy) : LanePixel(DstData, dstBpp, dx);
                 if (srcshade) src = Shade(src, iinc);
 
                 bool inhibit = false;
@@ -290,8 +365,8 @@ public sealed class Blitter
                 uint srcZ = 0, dstZv = 0;
                 if (zmode != 0 || dstwrz)
                 {
-                    srcZ = gourz ? (uint)(zval[lane] >> 16) & 0xFFFF : srcenz ? ReadZ(srcBase, srcFlags, sx, sy) : (uint)(SrcZ1 >> (16 * lane) & 0xFFFF);
-                    dstZv = dstenz ? ReadZ(dstBase, dstFlags, dx, dy) : (uint)(DstZ >> (16 * lane) & 0xFFFF);
+                    srcZ = gourz ? (uint)(zval[lane] >> 16) & 0xFFFF : srcenz ? ReadZ(srcWin, sx, sy) : (uint)(SrcZ1 >> (16 * lane) & 0xFFFF);
+                    dstZv = dstenz ? ReadZ(dstWin, dx, dy) : (uint)(DstZ >> (16 * lane) & 0xFFFF);
                     if (zmode != 0 && dstDepth == 4)
                     {
                         if ((zmode & 1) != 0 && srcZ < dstZv) inhibit = true;
@@ -306,9 +381,9 @@ public sealed class Blitter
                 else if (adddsel) data = AddPixels(src, dst, (cmd & 0x4000) != 0 && (cmd & 0x8000) != 0);
                 else data = Lfu(lfu, src, dst);
 
-                if (!inhibit) WritePixel(dstBase, dstFlags, dx, dy, data & dstMask);
-                else if (bkgwren && !phrase) WritePixel(dstBase, dstFlags, dx, dy, dst & dstMask);
-                if (dstwrz && !inhibit) WriteZ(dstBase, dstFlags, dx, dy, (ushort)srcZ);
+                if (!inhibit) WritePixel(dstWin, dx, dy, data & dstMask);
+                else if (bkgwren && !phrase) WritePixel(dstWin, dx, dy, dst & dstMask);
+                if (dstwrz && !inhibit) WriteZ(dstWin, dx, dy, (ushort)srcZ);
 
                 // the pointers' inner-loop update
                 if (!phrase)
@@ -387,6 +462,66 @@ public sealed class Blitter
             SrcZ2 = (SrcZ2 & ~(0xFFFFUL << (16 * l))) | (ulong)(zval[l] & 0xFFFF) << (16 * l);
         }
         _j.Gpu.Raise(4);
+    }
+
+    /// <summary>One inner loop of a simple blit (see Run) straight on DRAM: the pixels of the row are consecutive in both windows.
+    /// Returns false, having done nothing, when the row leaves DRAM, wraps, or is only partly inside the clipping window (the general
+    /// loop then does it).</summary>
+    bool SimpleRow(int inner, bool dsta2, bool srcen, bool dsten, bool clip, int clipW, int clipH, bool patdsel, bool adddsel, bool dcompen,
+        bool cmpdst, bool bkgwr, int lfu, bool wholeAdd, in Window dw, in Window sw, int bpp, uint mask)
+    {
+        int ax = A1X >> 16, ay = A1Y >> 16;
+        int dx = dsta2 ? A2X : ax, dy = dsta2 ? A2Y : ay;
+        int sx = dsta2 ? ax : A2X, sy = dsta2 ? ay : A2Y;
+        if (dx < 0 || sx < 0 || dx + inner > 0xFFFF || sx + inner > 0xFFFF) return false;
+        if (clip)
+        {
+            int cx = (short)ax, cy = (short)ay;
+            if (cy < 0 || cy >= clipH || cx < 0 || cx + inner > clipW) return false;
+        }
+        uint dFirst = PixelAddress(dw, dx, dy, false, out _), dLast = PixelAddress(dw, dx + inner - 1, dy, false, out _);
+        uint sFirst = PixelAddress(sw, sx, sy, false, out _), sLast = PixelAddress(sw, sx + inner - 1, sy, false, out _);
+        if (dLast < dFirst || dLast >= 0x7FFFF8 || srcen && (sLast < sFirst || sLast >= 0x7FFFF8)) return false;
+        byte[] m = _j.Dram;
+        int bytes = bpp >> 3, perPhrase = 1 << dw.PhraseShift;
+        // the walk through each window: the phrase's address and the pixel in it
+        int dk = (int)(((long)(dy & 0xFFF) * dw.Width + dx) & (perPhrase - 1)), sk = (int)(((long)(sy & 0xFFF) * sw.Width + sx) & (perPhrase - 1));
+        int dPhrase = (int)dFirst - dk * bytes, sPhrase = (int)sFirst - sk * bytes;
+        int lane = dx & (perPhrase - 1);
+        for (int i = 0; i < inner; i++)
+        {
+            int di = (dPhrase + dk * bytes) & 0x1FFFFF;
+            uint src, dst;
+            if (srcen)
+            {
+                int si = (sPhrase + sk * bytes) & 0x1FFFFF;
+                src = bytes switch { 1 => m[si], 2 => (uint)(m[si] << 8 | m[si + 1]), _ => (uint)(m[si] << 24 | m[si + 1] << 16 | m[si + 2] << 8 | m[si + 3]) };
+                if (++sk == perPhrase) { sk = 0; sPhrase += sw.PitchBytes; }
+            }
+            else src = LanePixel(SrcData, bpp, lane);
+            if (dsten) dst = bytes switch { 1 => m[di], 2 => (uint)(m[di] << 8 | m[di + 1]), _ => (uint)(m[di] << 24 | m[di + 1] << 16 | m[di + 2] << 8 | m[di + 3]) };
+            else dst = LanePixel(DstData, bpp, lane);
+            bool inhibit = false;
+            if (dcompen && bytes <= 2 && (cmpdst ? dst : src) == LanePixel(Pattern, bpp, lane)) inhibit = true;
+            uint data;
+            if (inhibit)
+            {
+                if (!bkgwr) goto next;
+                data = dst;
+            }
+            else data = patdsel ? LanePixel(Pattern, bpp, lane) : adddsel ? AddPixels(src, dst, wholeAdd) : Lfu(lfu, src, dst);
+            data &= mask;
+            switch (bytes)
+            {
+                case 1: m[di] = (byte)data; break;
+                case 2: m[di] = (byte)(data >> 8); m[di + 1] = (byte)data; break;
+                default: m[di] = (byte)(data >> 24); m[di + 1] = (byte)(data >> 16); m[di + 2] = (byte)(data >> 8); m[di + 3] = (byte)data; break;
+            }
+        next:
+            if (++dk == perPhrase) { dk = 0; dPhrase += dw.PitchBytes; }
+            lane = (lane + 1) & (perPhrase - 1);
+        }
+        return true;
     }
 
     /// <summary>The pixel of a data register that belongs at destination X (the register holds a phrase; the leftmost pixel in

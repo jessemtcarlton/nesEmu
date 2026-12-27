@@ -126,7 +126,7 @@ public sealed partial class Jaguar : IM68kBus
         }
         if (a >= 0x800000 && a < 0xE00000)
         {
-            long off = a - 0x800000;
+            long off = (a - 0x800000) & _cartMask;
             if (off + 8 <= _cart.Length) return System.Buffers.Binary.BinaryPrimitives.ReadUInt64BigEndian(_cart.AsSpan((int)off, 8));
         }
         return (ulong)Read32(a) << 32 | Read32(a + 4);
@@ -146,7 +146,17 @@ public sealed partial class Jaguar : IM68kBus
         Write32(a + 4, (uint)v);
     }
 
-    ushort CartWord(uint off) => off + 1 < (uint)_cart.Length ? (ushort)(_cart[off] << 8 | _cart[off + 1]) : (ushort)0xFFFF;
+    /// <summary>A word of the cartridge. A cartridge answers through the whole 6 MB window with only the address lines it needs:
+    /// a 2 MB one repeats every 2 MB (the image's size rounded up to a power of two; BeamRacer's reading of the cartridge port,
+    /// unverified). Flip Out! checks a pointer against a value it reads 2 MB above its own copy.</summary>
+    ushort CartWord(uint off)
+    {
+        off &= _cartMask;
+        return off + 1 < (uint)_cart.Length ? (ushort)(_cart[off] << 8 | _cart[off + 1]) : (ushort)0xFFFF;
+    }
+
+    /// <summary>The cartridge's address mask: its size rounded up to a power of two, less one.</summary>
+    [NesCore.NonState] uint _cartMask = 0x7FFFFF;
 
     ushort BootWord(uint off)
     {
