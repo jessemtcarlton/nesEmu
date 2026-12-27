@@ -45,13 +45,18 @@ watching which values they accept. Each is marked where it is used.
 | The kanji ROM is laid out in lines of 32 glyphs: a JIS row's columns 21h-40h, 41h-60h, 61h-7Eh are three blocks, eight rows' blocks stored together | the font ROM rendered as an image | `Towns.Io.cs` (KanjiOffset) |
 | Keyboard key codes of the main block (Esc 01h, digits 02h-0Bh, Tab 10h, Q row 11h-1Ch, Return 1Dh, A row 1Eh-29h, Z row 2Ah-34h, space 35h, keypad 36h-47h) | the key-to-character table MS-DOS 6.2 carries on its boot disk lists them in code order; typing VER at its prompt printed the version | `TownsKeyboard.cs` |
 | CD-ROM: a seek with status (20h) answers 00h at once and **04h** when done (00h, 06h, 22h make the boot ROM repeat it); a read (22h / 62h) answers 00h, then 22h per sector ready and 06h when the range is read (the end MSF is inclusive); the table of contents (25h) is 00h then pairs of 16h / 17h packets (A0h first track, A1h last track, A2h lead-out, then each track: control 40h data / 00h audio, BCD number; MSF); the drive hands its statuses over one interrupt each | the boot ROM and a game's IPL issuing commands and the replies they took | `Towns.Cd.cs` |
+| CD-ROM: 04C6h starts the transfer of **one** sector. A drive that went on transferring each new sector as it arrived sent it to the previous sector's DMA address, before the game's driver had set the channel up for it: the buffer stayed empty and the game ran an empty program (Image Fight's DOS started a .COM of zeros; Nova sat at its logo). With a start per sector every disc at hand that has an IPL got to its title screen | the games' CD drivers, watched with `NesTest fmtownsprobe` (`--dma` shows the channel at each 04C6h write; the sector had already gone before the write) | `Towns.Cd.cs` (CdSectorDone) |
+| CD-ROM: after the program acknowledges an interrupt (04C0h bit 7) and while it reads that status packet, the drive does not raise the interrupt again for the same packet; only a second packet queued behind it does. Raising it again left an interrupt with no status, and the games' drivers wait in their handler for the status that never comes (Wrestle Angels Special, Secre, after their first long read) | the interrupt handler's port accesses (`--irqs`) | `Towns.Cd.cs` (CdTick) |
+| CD-ROM: command 80h with parameter 08h 01h before a read and 08h 00h after it answers one status (00h); what it sets is not known. The game that seemed to wait for a second status after it was waiting on the empty buffer above | injecting a second status of every first-byte value (`--inject`) got no game further | `Towns.Cd.cs` |
+| A CD game's user disk can be a boot disk: Wrestle Angels Special's has an IPL4 sector and starts the game from the floppy and the CD; without it the game stays on its first picture | the boot sweep | `FmTowns.cs` (Load puts the disk in drive A) |
+| Keyboard: the cursor keys send the FMR control codes at MS-DOS 6.2's prompt (right 1Ch, left 1Dh, up 1Eh, down 1Fh, shown as ^¥ ^] ^^ ^_), Home (4Eh) 0Bh; PF1 (5Dh) and PF3 (5Fh) act as DOS's F1 and F3 template keys; CAPS (55h) shows 英大, カタカナ (5Ah) shows カナ and 56h returns to 英 | typing at the prompt of the user's MS-DOS 6.2 boot disk | `TownsKeyboard.cs` |
 
 ## Unverified
 
-- The rest of the CD-ROM sub-MPU protocol: command 80h with parameter 08h (the game IPL waits for a second status after it),
-  play / pause / stop, sub-channel Q, the status bytes of errors. The table above is all that was confirmed.
-- Keyboard codes outside the main block (editing keys, cursor keys, PF keys, kana / kanji keys): from the FMR-series layout,
-  not checked.
+- The CD-ROM commands the games were not seen to rely on: the meaning of 80h's parameters, sub-channel Q replies, play / pause
+  / stop replies, the status bytes of errors.
+- Keyboard codes not checked at a prompt (Ins, Del, PF2 and PF4-PF12, 実行 / 取消, 漢字, 変換 / 無変換, the label of 56h):
+  from the FMR-series layout.
 - The VRAM interleave of the two-layer view and the 15-bit colour bit order (GGGGGRRRRRBBBBB): from [TDB]'s text, the
   diagrams are not translated; the boot logos and MS-DOS's text look right.
 - The PCM output rate and the YM2612 clock on the Towns (8 MHz / 144 and 8 MHz / 384 assumed).
@@ -82,7 +87,12 @@ bit 1 is clear) must do what the games and the OSes rely on:
 
 ## Tests
 
-`NesTest x86test` (SingleStepTests 80386 real mode), `NesTest fmtownstest` (chips, images, input; with `--roms` the boot of a
-floppy the test writes itself), `NesTest coretest` (with `FMTOWNS_ROMS`: determinism, rewind, run-ahead, netplay, movies).
+`NesTest x86test` (SingleStepTests 80386 real mode), `NesTest fmtownstest` (chips, images, the CD drive's per-sector
+transfer start and its interrupt handshake, input; with `--roms` the boot of a floppy the test writes itself), `NesTest
+coretest` (with `FMTOWNS_ROMS`: determinism, rewind, run-ahead, netplay, movies), `NesTest fmtownssweep` (boots every disc of a
+folder for 60 s; no picture is written, the user's set holds adult titles). `NesTest fmtownsprobe` is the investigation tool:
+it logs every CD command, every status byte the program reads, the DMA channel at each transfer start, interrupts and port
+accesses with the CPU's position, faults, and can inject statuses or force 04C0h bits to try what a program waits for. Nothing
+a game or ROM holds is printed (an undefined-opcode fault names its opcode bytes, as a CPU's own report would).
 
 These gaps are also recorded in [errata.md](../site/errata.md) (FM Towns).

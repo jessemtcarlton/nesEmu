@@ -9,7 +9,8 @@ namespace FmTownsCore;
 /// value the keyboard sends after the event byte (FM TOWNS Technical Databook 7.1). The codes follow the FM-series layout: Escape
 /// 01h, the digit row from 02h, the Q row from 10h, the A row from 1Eh, the Z row from 2Ah, space 35h, the keypad from 36h, the
 /// editing and cursor keys from 48h, the modifiers from 52h, the function keys from 5Dh. The Databook's key address diagram is
-/// not in the public translation, so the codes are unverified (they are checked by typing at the original firmware's prompt).
+/// not in the public translation; typing at MS-DOS 6.2's prompt checked the main block, the cursor keys (they send the FMR
+/// control codes 1Ch-1Fh), Home, PF1 / PF3 (DOS's F1 / F3), CAPS and カタカナ (docs/cleanroom/FMTOWNS.md); the rest is unverified.
 /// </summary>
 public static class TownsKeyboard
 {

@@ -9,9 +9,10 @@ VRAM, 128 KB of sprite RAM) on the user's own ROMs. Two projects make it:
 Both were written clean-room; the sources and what was learned by running the original firmware are in
 [FMTOWNS.md](../../cleanroom/FMTOWNS.md).
 
-**Status: partial.** The original boot ROMs start, boot floppies (MS-DOS 6.2 reaches its prompt and runs commands) and start
-the IPL of a CD game, which loads its first sectors; the CD-ROM drive's protocol is only partly known, so CD games stop soon
-after. BeamRacer has no boot ROM of its own for the machine yet.
+**Status: partial.** The original boot ROMs start, boot floppies (MS-DOS 6.2 reaches its prompt and runs commands) and boot
+CD games from the disc to their title screens and into play, with CD-DA: 7 of the 9 discs at hand start (the other two have
+no boot sector, see the compatibility list). The CD drive's unpublished protocol was worked out black-box. BeamRacer has no
+boot ROM of its own for the machine yet.
 
 ## At a glance
 
@@ -57,14 +58,20 @@ or 387 single-step data exists yet for the 386; those paths are checked by the f
 | Video | `Towns.Video.cs` | CRTC timing and windows, the video output controller, 256 / 16 / 32768-colour layers, the FMR-compatible planes, sprites (1024, 16 x 16, rotation, palettes), rendered once a frame |
 | Sound | `Towns.Sound.cs`, `Rf5c68.cs` | mixed and resampled to the host rate; mute and volume registers |
 | Floppy | `Fdc8877.cs`, `FloppyDisk.cs` | MB8877A commands with seek / byte timing, two drives |
-| CD-ROM | `Towns.Cd.cs` | the commands the firmware has been seen to accept (see the clean-room record); reads by DMA or by port, CD-DA playback |
+| CD-ROM | `Towns.Cd.cs` | the commands the firmware and games were seen to send and the replies they accept (see the clean-room record); reads by DMA or by port, one sector per transfer start at 04C6h, one interrupt per status packet; CD-DA playback |
 | Keyboard, pads, mouse | `Towns.Input.cs`, `TownsKeyboard.cs` | 2-byte key events at keyboard speed; the pad's Run / Select as Left+Right / Up+Down; the mouse's nibbles on the COM line |
 
 The drive reads discs through BeamRacer's shared CD image layer (`NesCore.Media.CdImage`: `.cue` + track files, `.ccd` +
 `.img`, `.iso`; docs/MEDIA.md). A disc is an FM Towns one when its first data sector starts "IPL4" (`RomFiles.DetectCd`), so
 a `.cue` opens on the FM Towns by its content; a disc without a boot sector (one started from a Towns OS floppy) is told by
 its folder (a "Fujitsu - FM Towns" library folder, or one with "FM Towns" in its name). A `.chd` (the shared layer's CHD reader)
-opens at load like an `.iso`; booting one with the original ROMs is (unverified).
+opens at load like an `.iso` and boots with the original ROMs (Nova, Deep, CG Syndicate and Secre in the sweep are `.chd`).
+A game's own floppy beside its disc (its user disk, "Title (...)[UserDisk].d88") goes in drive A at the start: some games
+wait for it, and some user disks are boot disks that start the game (Wrestle Angels Special's).
+
+`NesTest fmtownsprobe --roms <dir> --disc <image>` is the tool the drive was worked out with: it logs each command, the status
+bytes the program reads, the DMA channel at each transfer start, interrupts and faults, and can inject statuses or force 04C0h
+bits. `NesTest fmtownssweep <dir> --roms <dir> --json <file>` boots every disc of a folder for 60 s and writes no pictures.
 
 ## Firmware
 
@@ -100,10 +107,13 @@ floppies, so achievements are off for it (`AchievementSession.SupportsSystem`).
 
 ## Known gaps
 
-- The CD-ROM protocol beyond what the firmware was seen to accept: CD games stop after their IPL's first reads.
+- The CD-ROM commands no game at hand was seen to rely on (sub-channel Q replies, error statuses) are guesses. Two discs with
+  no IPL4 boot sector (Deep, Sensual Angels) do not start; whether they start on the machine from a Towns OS floppy is
+  (unverified). The boot ROM's status line under its logo shows the wrong glyphs.
 - No BeamRacer boot ROM; a `.chd` is not held in the media bay (opened at load only, like an `.iso`).
 - No SCSI hard disk, no RS-232C, no printer, no IC memory card; no Marty / Car Marty / Towns II hardware (the 486 models,
   the new PCM, the hi-res modes).
-- Keyboard codes outside the main block unverified; no Android on-screen keyboard layout of its own beyond the shared one.
+- Keyboard codes checked at MS-DOS's prompt for the main block, cursor keys, Home, PF1 / PF3, CAPS and カタカナ; the other
+  keys unverified; no Android on-screen keyboard layout of its own beyond the shared one.
 - Android opens a CD from the library folder (its track files beside it) and puts only that disc in the drive: no disc swaps there.
 - The 387's exceptions are masked only.
