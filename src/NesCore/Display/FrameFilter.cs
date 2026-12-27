@@ -61,6 +61,7 @@ public sealed class FrameFilter
     {
         ArgumentNullException.ThrowIfNull(o);
         ArgumentNullException.ThrowIfNull(src);
+        o = o.WithSignalStage();
         if (!o.SignalActive) return false;
         int cw = o.CroppedWidth, ch = o.CroppedHeight;
         if (cw <= 0 || ch <= 0) return false;
@@ -112,6 +113,7 @@ public sealed class FrameFilter
     public bool Apply(DisplayOptions o, uint[] src, ushort[]? idx, int colorPhase, int scale, bool swapRb = false, bool turn = true)
     {
         ArgumentNullException.ThrowIfNull(o);
+        o = o.WithSignalStage();
         int cw = o.CroppedWidth, ch = o.CroppedHeight;
         int q = turn ? o.QuarterTurns : 0;
         if (o.SignalActive && RenderSignal(o, src, idx, colorPhase, swapRb && !o.ScanlineScreen))

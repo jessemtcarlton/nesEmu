@@ -116,7 +116,7 @@ unverified until someone runs it), **shared** (works through the shared host wit
 
 | Feature | Status |
 |---|---|
-| CPU path: Nearest, Smooth, Sharp bilinear, Scanlines, CRT, NTSC (NES) | done (selftest: every filter composes a picture that is not blank) |
+| CPU path: Nearest, Smooth, Sharp bilinear, Scanlines, CRT, under any video signal (View > Video signal: RGB, S-Video, composite, RF) | done (selftest: every filter composes a picture that is not blank; composite under scanlines for every console) |
 | Integer scaling, aspect modes | built (menu); the geometry is the shared `DisplayGeometry` |
 | Crop, rotation, Game Boy palette | crop and rotation follow the settings (no menu); Game Boy colours in the menu |
 | HD packs | the composer has the HD path; loading packs needs the HD pack menu (no) |

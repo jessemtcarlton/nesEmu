@@ -38,16 +38,21 @@ public sealed class VideoComposer
     /// <summary>
     /// Fixes the recording's size for a console picture of <paramref name="srcW"/> x <paramref name="srcH"/> (the top-left of a
     /// 256x240 frame) and the display options in effect. <paramref name="align"/>: the output's width and height are multiples
-    /// of it (2 or 16). <paramref name="system"/>: how the console's picture is shown (<see cref="DisplayOptions.ForSystem"/>).
+    /// of it (2 or 16). <paramref name="system"/>: how the console's picture is shown (<see cref="DisplayOptions.ForSystem"/>);
+    /// with <paramref name="frameRate"/> it gives the signal stage's timing (<see cref="SignalTiming.For"/>).
     /// </summary>
-    public void Setup(VideoOptions video, DisplayOptions display, int srcW, int srcH, int align, Systems.ConsoleSystem system = Systems.ConsoleSystem.Nes)
+    public void Setup(VideoOptions video, DisplayOptions display, int srcW, int srcH, int align, Systems.ConsoleSystem system = Systems.ConsoleSystem.Nes,
+        double frameRate = 60)
     {
         ArgumentNullException.ThrowIfNull(video);
         ArgumentNullException.ThrowIfNull(display);
         align = Math.Clamp(align, 2, 64);
         _displayed = video.Picture == VideoPicture.AsDisplayed;
         var o = display.ForSystem(system, srcW, srcH).Clone();
-        if (!_displayed) { o = o.WithoutFrame(); o.Filter = FilterMode.Nearest; }
+        if (!_displayed) { o = o.WithoutFrame(); o.Filter = FilterMode.Nearest; o.Signal = SignalMode.Rgb; }
+        o = o.WithSignalStage();
+        _filter.Timing = SignalTiming.For(system, frameRate);
+        _filter.Frame = 0;
         o.IntegerScaling = true;
         _o = o;
         int scale = Math.Clamp(video.Scale, VideoOptions.MinScale, VideoOptions.MaxScale);
@@ -97,12 +102,10 @@ public sealed class VideoComposer
         var r = Picture;
         if (r.W <= 0 || r.H <= 0) return;
         int lines = (int)Math.Round(DisplayGeometry.LineScale(o, r));
-        bool filtered = _displayed && o.Filter switch
-        {
-            FilterMode.Scanlines or FilterMode.Crt or FilterMode.SharpBilinear => _filter.Apply(o, frame, null, 0, Math.Max(1, lines)),
-            FilterMode.Ntsc => indices != null && _filter.Apply(o, frame, indices, colorPhase, 1),
-            _ => false,
-        };
+        // the signal stage (any signal but RGB) and the screen stage: Apply decodes the signal and draws scanlines / CRT over it
+        bool filtered = _displayed && (o.SignalActive || o.Filter is FilterMode.Scanlines or FilterMode.Crt or FilterMode.SharpBilinear)
+            && _filter.Apply(o, frame, indices, colorPhase, Math.Max(1, lines));
+        _filter.Frame++;
         if (filtered)
         {
             // the filter's output is turned already; it is drawn at the picture's size (exact for scanlines at an integer scale)
@@ -114,7 +117,7 @@ public sealed class VideoComposer
             int n = o.CroppedWidth * o.CroppedHeight;
             if (_turned.Length < n) _turned = new uint[n];
             var (tw, th) = FrameFilter.Turn(frame, Ppu.Width, o.CropLeft, o.CropTop, o.CroppedWidth, o.CroppedHeight, o.QuarterTurns, _turned);
-            if (_displayed && o.Filter is FilterMode.Smooth or FilterMode.Ntsc) Bilinear(_turned, tw, th, r);
+            if (_displayed && o.Filter == FilterMode.Smooth) Bilinear(_turned, tw, th, r);
             else ScaleNearest(_turned, tw, th, r);
         }
         if (_tv != null) Rows(r.Y, r.H, (y0, y1) => Blend(_tv, Output, r.X, y0, r.W, y1 - y0, Width));

@@ -16,8 +16,8 @@ namespace NesCore.Display;
 /// </list>
 /// A flat colour comes back exactly in every mode. The output has one column per carrier sample (4 per cycle: about 683 for a
 /// console line) and one row per console line; a picture with two rows per line (a 448 / 480-line interlaced frame) has each pair
-/// of rows blended. Merged fields average the two carrier phases of consecutive frames, as a CRT viewer sees them. The shader
-/// version for the GPU renderers is FILTER 6 in Shaders/filters.fxh, kept to the same steps.
+/// of rows blended. Merged fields average the two carrier phases of consecutive frames, as a CRT viewer sees them. Every
+/// renderer runs it on the CPU (<see cref="FrameFilter.RenderSignal"/>) and draws its picture through the screen stage.
 /// </summary>
 public sealed class RgbSignal
 {

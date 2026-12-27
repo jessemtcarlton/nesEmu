@@ -487,7 +487,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
 
     void ConvertFrameOnly()
     {
-        if (!NesActive) { ConvertCoreFrame(); _ntscValid = false; return; } // EmulatorHost.System.cs
+        if (!NesActive) { ConvertCoreFrame(); ConvertDisplayExtras(); return; } // EmulatorHost.System.cs; the signal stage (EmulatorHost.Display.cs)
         if (ConvertGlassesFrame()) { _ntscValid = false; return; } // a Famicom 3D System game in a 3-D view (EmulatorHost.Stereo.cs)
         // Ppu.FrameBuffer is 0xAARRGGBB; Android ARGB_8888 memory order is R,G,B,A = 0xAABBGGRR as a little-endian uint.
         var src = Nes.Ppu.FrameBuffer;

@@ -24,7 +24,7 @@ A game that slows down by itself, as on a real console, does not light the mark;
 If it lights often:
 
 1. Lower **Run-ahead** (Emulation > Run-ahead): each frame of run-ahead costs one more emulated frame.
-2. Use a lighter filter: **NTSC composite** is the heaviest (it decodes the video signal on the CPU every frame); CRT
+2. Use a lighter picture: a **Video signal** other than RGB is the heaviest (it decodes the signal on the CPU every frame); CRT
    curvature and HD packs cost too.
 3. Turn off **Reduce slowdown**'s fixed amounts (or use Adaptive).
 4. Close other heavy programs; on a laptop, plug in and choose a performance power mode.

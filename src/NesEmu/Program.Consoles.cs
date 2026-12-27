@@ -213,7 +213,8 @@ static partial class Program
         var keep = view.Options;
         foreach (var f in new[] { FilterMode.Nearest, FilterMode.SharpBilinear, FilterMode.Scanlines, FilterMode.Crt, FilterMode.Ntsc })
         {
-            var o = keep.Clone(); o.Filter = f;
+            // Ntsc: the composite signal under the scanline screen (every console's picture through the RGB encoder)
+            var o = keep.Clone(); o.Filter = f == FilterMode.Ntsc ? FilterMode.Scanlines : f; o.Signal = f == FilterMode.Ntsc ? SignalMode.Composite : SignalMode.Rgb;
             var g = view.CaptureGpu(form.Host.OptionsForRunning(o), true, out int gw, out int gh, 720);
             if (g == null) { check(false, prefix + " GPU capture " + f); continue; }
             PngWriter.Save(Path.Combine(outDir, prefix + "-gpu-" + f.ToString().ToLowerInvariant() + ".png"), g, gw, gh);

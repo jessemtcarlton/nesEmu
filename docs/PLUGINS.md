@@ -325,7 +325,7 @@ design: no logos or trademarks.
   NES and Master System: 8:7 pixels or 4:3).
 - `Frame`: which frame family the platform gets in the window (View > Frame): `Television` (the user's TV frame), `Handheld`
   (the user's handheld frame choice; **Auto** uses the platform's own frame when it has one) or `None` (never a frame).
-- `CrtFilters`: false for an LCD console: the scanline, CRT and NTSC filters are replaced by the sharp one.
+- `CrtFilters`: false for an LCD console: the scanline and CRT filters are replaced by the sharp one, and the video signal by RGB.
 - `Vertical`: the screen is taller than wide (a portrait handheld); declared for window sizing and phone layouts (not used yet).
 
 **The platform's own frame.** `IPlatform.Frame` returns an `IFramePainter` with two methods the app calls when the view size
@@ -337,7 +337,7 @@ changes (never per frame; the result is cached):
   nothing is painted). The picture's rectangle is cleared afterwards, so a frame never covers the game; the app draws the
   picture (with its filter) into it. Use your own design: no logos or trademarks.
 
-The overscan crop of the NES and the NTSC filter never apply to plugins. A plugin cannot draw over the picture or the app's
+The overscan crop of the NES never applies to plugins; a plugin's picture goes through the video signal's RGB encoder (S-Video, composite, RF) like every console but the NES. A plugin cannot draw over the picture or the app's
 overlays (OSD, input display, achievements).
 
 ## Library

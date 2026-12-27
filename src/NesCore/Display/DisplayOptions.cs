@@ -83,6 +83,22 @@ public sealed class DisplayOptions
     [System.Text.Json.Serialization.JsonIgnore] public bool WantsNesIndices => Signal is SignalMode.Composite or SignalMode.Rf && System == ConsoleSystem.Nes && NesSource;
     /// <summary>The screen stage draws scanlines (Scanlines or CRT).</summary>
     [System.Text.Json.Serialization.JsonIgnore] public bool ScanlineScreen => Filter is FilterMode.Scanlines or FilterMode.Crt;
+    /// <summary>The picture needs a CPU pass before a plain scaler can draw it (<see cref="FrameFilter.Apply"/>): a TV signal, the
+    /// scanline screens, sharp bilinear's prescale or a turn.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public bool NeedsCpuPass =>
+        SignalActive || Filter is FilterMode.Scanlines or FilterMode.Crt or FilterMode.Ntsc or FilterMode.SharpBilinear || QuarterTurns != 0;
+    /// <summary>
+    /// These options with the old composite screen choice (<see cref="FilterMode.Ntsc"/>, settings made before the signal stage)
+    /// read as <see cref="Normalize"/> reads it: the composite signal on the plain screen. Itself when it is not that choice.
+    /// </summary>
+    public DisplayOptions WithSignalStage()
+    {
+        if (Filter != FilterMode.Ntsc) return this;
+        var o = Clone();
+        o.Filter = FilterMode.Nearest;
+        o.Signal = SignalMode.Composite;
+        return o;
+    }
     /// <summary>CRT filter: barrel curvature of the tube (GPU renderers only; pointer aiming follows it, see <see cref="DisplayGeometry.ViewToNes"/>).</summary>
     public bool CrtCurvature { get; set; } = true;
     /// <summary>The TV set drawn around the picture (<see cref="TvFrameStyle.None"/> = picture only), with any filter.</summary>
@@ -142,12 +158,13 @@ public sealed class DisplayOptions
     /// <summary>
     /// These options for <paramref name="system"/>'s picture of <paramref name="width"/> x <paramref name="height"/> (top-left of
     /// the 256x240 frame). The NES's own options return this instance. Another size gets a copy without crop, with square pixels
-    /// instead of the NES's 8:7 or its 4:3 TV stretch (a Game Boy's LCD is 10:9), and the nearest filter instead of the NES
-    /// composite one (it decodes NES palette indices). Under a handheld frame the LCD replaces the tube: the Scanlines, CRT and
-    /// NTSC filters draw as Nearest (the frame lays the LCD's pixel grid over the picture instead).
+    /// instead of the NES's 8:7 or its 4:3 TV stretch (a Game Boy's LCD is 10:9); its TV signal goes through the RGB encoder
+    /// (<see cref="RgbSignal"/>). Under a handheld frame the LCD replaces the tube and its cable: the Scanlines and CRT filters
+    /// draw as Nearest and the signal is RGB (the frame lays the LCD's pixel grid over the picture instead).
     /// </summary>
     public DisplayOptions ForSource(int width, int height, ConsoleSystem system)
     {
+        if (Filter == FilterMode.Ntsc) return WithSignalStage().ForSource(width, height, system);
         width = Math.Clamp(width, 1, Ppu.Width); height = Math.Clamp(height, 1, Ppu.Height);
         bool nes = width == Ppu.Width && height == Ppu.Height;
         if (nes && NesSource && System == system && !LcdReplacesFilter(this)) return this;
@@ -185,16 +202,17 @@ public sealed class DisplayOptions
     /// Game Boy as <see cref="ForSource(int, int, ConsoleSystem)"/>. The Super NES is shown at its low-resolution size (256 x 224 or 239; a hi-res or
     /// interlaced frame is a 2x picture of it, see <see cref="FrontFrame.CopyHalf"/>) with the user's aspect choice, which means for
     /// it what it means for the NES (both draw 256-pixel lines with 8:7 pixels for a 4:3 TV), but no crop (its 224 lines are the
-    /// picture already) and no NTSC filter (that decodes NES palette indices). The Game Boy family, the Advance included, gets the
+    /// picture already); its TV signal goes through the RGB encoder. The Game Boy family, the Advance included, gets the
     /// handheld frame <see cref="SystemFrames.For"/> picks for it. The Virtual Boy's 384 / 768-pixel lines and the Game &amp; Watch's
     /// 288 are squeezed into the 256-pixel front (<see cref="SourceStretch"/>).
     /// </summary>
     public DisplayOptions ForSystem(Systems.ConsoleSystem system, int width, int height)
     {
+        if (Filter == FilterMode.Ntsc) return WithSignalStage().ForSystem(system, width, height);
         if (width > Ppu.Width && system is Systems.ConsoleSystem.Nes or Systems.ConsoleSystem.MasterSystem)
         {
             // a 3-D glasses game's two eyes side by side (StereoComposer): squeezed into the front like the Virtual Boy's, each
-            // eye keeping the console's pixel shape; no crop (it would cut one eye only), no NTSC filter (no palette indices)
+            // eye keeping the console's pixel shape; no crop (it would cut one eye only); the signal through the RGB encoder
             var o = Clone();
             o.System = system;
             o.SourceWidth = Ppu.Width;
@@ -271,7 +289,7 @@ public sealed class DisplayOptions
     /// A plugin platform's picture (docs/PLUGINS.md, Display): a picture wider than 256 or taller than 240 is shown as the Super NES's
     /// and the Mega Drive's are (256 front pixels across, double-resolution lines halved; the sharp picture through the HD path) with
     /// the user's aspect choice; a smaller one with square pixels, or with the aspect choice for <see cref="BeamRacer.Sdk.PixelShape.Television"/>.
-    /// Never the NES's crop or composite filter; no scanlines or CRT on a platform that says its picture is not for a tube.
+    /// Never the NES's crop; no scanlines, CRT or TV signal on a platform that says its picture is not for a tube.
     /// </summary>
     DisplayOptions ForPlugin(BeamRacer.Sdk.DisplayInfo d, Systems.ConsoleSystem system, int width, int height)
     {

@@ -14,7 +14,7 @@ What BeamRacer adds to the consoles it emulates. The emulation itself aims to ma
 - **RetroAchievements.** Achievements, leaderboards, hardcore and softcore on every built-in system.
 - **Run 50 Hz games at 60 Hz.** PAL games at the NTSC frame rate with pitch-kept music (Pacing/HostRate.cs).
 - **Video recording from the emulator's own output.** MP4 at the console's exact frame rate, independent of fast-forward, slow motion and pauses.
-- **Displays of today.** Integer scaling, CRT and NTSC filters, TV and handheld frames, rotation, HDR-correct output, vsync lock to the console's rate with a red slowdown mark when time is lost.
+- **Displays of today.** Integer scaling, the video signal (RGB, S-Video, composite, RF) under scanline and CRT filters, TV and handheld frames, rotation, HDR-correct output, vsync lock to the console's rate with a red slowdown mark when time is lost.
 - **Modern controllers.** XInput, PlayStation DualShock 4 / DualSense (motion for tilt games), touch controls on Android, and an input display drawn in each system's own controller.
 
 More in [What the app does](app.md).

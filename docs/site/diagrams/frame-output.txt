@@ -23,7 +23,7 @@ hd: HD pack picture | `ComposeHd` (NES) {service}
 front: Front picture | `CopyCoreFrame` | a 256-wide Front, and a sharp HdFront for wide and hi-res cores {host}
 vr: VrFeed | both eyes of a stereo core, else the shown picture {service}
 row
-display: Display chain | `DisplayControl.Gpu`, `D3DRenderer` | NTSC filter, shaders and CRT, TV or handheld frame, overlays, HDR {front}
+display: Display chain | `DisplayControl.Gpu`, `D3DRenderer` | TV signal (CPU), shaders and CRT, TV or handheld frame, overlays, HDR {front}
 headset: Headset thread | OpenXR (`NesEmu/Vr`); Android: Cardboard {front}
 end
 row

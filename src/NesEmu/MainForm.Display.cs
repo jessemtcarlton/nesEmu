@@ -14,7 +14,8 @@ public sealed partial class MainForm
     readonly ToolStripMenuItem _backlightItem = new("&Backlit screen (pocket and wide handhelds)");
     readonly Dictionary<PictureRotation, ToolStripMenuItem> _rotationItems = new();
     readonly ToolStripMenuItem _verticalTubeItem = new("Monitor on its &side (scanlines and phosphor mask run down the screen)");
-    readonly ToolStripMenuItem _ntscMergeItem = new("NTSC: blend alternate fields (as seen on a CRT)");
+    readonly ToolStripMenuItem _ntscMergeItem = new("Blend alternate fields (as seen on a CRT)");
+    readonly Dictionary<SignalMode, ToolStripMenuItem> _signalItems = new();
     readonly ToolStripMenuItem _curvatureItem = new("CRT: curved screen (Direct3D)");
     readonly ToolStripMenuItem _tvGlassItem = new("&Glass over the picture (off = pure pixels)");
     readonly ToolStripMenuItem _rendD3d = new("&Direct3D 11 (GPU shaders, vsync)"), _rendGdi = new("&GDI (CPU)");
@@ -44,7 +45,7 @@ public sealed partial class MainForm
         }
         var filter = new ToolStripMenuItem("&Filter");
         foreach (var (m, name) in new[] { (FilterMode.Nearest, "Nearest (sharp)"), (FilterMode.SharpBilinear, "Sharp bilinear (clean, even pixels)"), (FilterMode.Smooth, "Smooth (bilinear)"), (FilterMode.Scanlines, "Scanlines"),
-                                          (FilterMode.Crt, "CRT (scanlines + bloom + phosphor mask)"), (FilterMode.Ntsc, "NTSC composite (artifacts / dot crawl)") })
+                                          (FilterMode.Crt, "CRT (scanlines + bloom + phosphor mask)") })
         {
             var mode = m;
             var it = new ToolStripMenuItem(name, null, (_, _) => UpdateDisplay(o => o.Filter = mode));
@@ -52,10 +53,21 @@ public sealed partial class MainForm
             filter.DropDownItems.Add(it);
         }
         filter.DropDownItems.Add(new ToolStripSeparator());
-        _ntscMergeItem.Click += (_, _) => UpdateDisplay(o => o.NtscMergeFields = !o.NtscMergeFields);
-        filter.DropDownItems.Add(_ntscMergeItem);
         _curvatureItem.Click += (_, _) => UpdateDisplay(o => o.CrtCurvature = !o.CrtCurvature);
         filter.DropDownItems.Add(_curvatureItem);
+        // the cable before the screen: any signal goes with any filter (composite with scanlines or CRT)
+        var signal = new ToolStripMenuItem("Video &signal") { ToolTipText = "The cable between the console and the TV, drawn by any filter." };
+        foreach (var (m, name) in new[] { (SignalMode.Rgb, "RGB (the console's pixels)"), (SignalMode.SVideo, "S-Video (soft colour)"),
+                                          (SignalMode.Composite, "Composite (colour bleed, artifacts, dot crawl)"), (SignalMode.Rf, "RF (composite with aerial noise)") })
+        {
+            var mode = m;
+            var it = new ToolStripMenuItem(name, null, (_, _) => UpdateDisplay(o => o.Signal = mode));
+            _signalItems[m] = it;
+            signal.DropDownItems.Add(it);
+        }
+        signal.DropDownItems.Add(new ToolStripSeparator());
+        _ntscMergeItem.Click += (_, _) => UpdateDisplay(o => o.NtscMergeFields = !o.NtscMergeFields);
+        signal.DropDownItems.Add(_ntscMergeItem);
         // a TV frame goes with any filter; the CRT filter's phosphor mask follows the set's era
         var tvFrame = new ToolStripMenuItem("&TV frame");
         foreach (var style in Enum.GetValues<TvFrameStyle>())
@@ -106,6 +118,7 @@ public sealed partial class MainForm
         _verticalTubeItem.Click += (_, _) => UpdateDisplay(o => o.Tube = o.Tube == TubeOrientation.Vertical ? TubeOrientation.Horizontal : TubeOrientation.Vertical);
         rotation.DropDownItems.Add(_verticalTubeItem);
         view.DropDownItems.Add(aspect);
+        view.DropDownItems.Add(signal);
         view.DropDownItems.Add(filter);
         view.DropDownItems.Add(rotation);
         view.DropDownItems.Add(tvFrame);
@@ -171,6 +184,7 @@ public sealed partial class MainForm
         var o = _display.Options;
         foreach (var (m, it) in _aspectItems) it.Checked = m == o.Aspect;
         foreach (var (m, it) in _filterItems) it.Checked = m == o.Filter;
+        foreach (var (m, it) in _signalItems) it.Checked = m == o.Signal;
         foreach (var (m, it) in _tvFrameItems) it.Checked = m == o.TvFrame;
         foreach (var (r, it) in _rotationItems) it.Checked = r == o.Rotation;
         _verticalTubeItem.Checked = o.Tube == TubeOrientation.Vertical;

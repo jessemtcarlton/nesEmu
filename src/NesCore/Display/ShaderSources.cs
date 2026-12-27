@@ -6,13 +6,12 @@ namespace NesCore.Display;
 /// </summary>
 public static class ShaderSources
 {
-    /// <summary>Program ids: the <see cref="FilterMode"/> values (the screen stage), the signal stage's encoder and the overlay pass.</summary>
+    /// <summary>Program ids: the <see cref="FilterMode"/> values (the screen stage), plus the overlay pass. The signal stage runs on
+    /// the CPU (<see cref="FrameFilter.RenderSignal"/>); its picture is drawn by these programs like the console's own.</summary>
     public const int Overlay = 9;
-    /// <summary>The signal stage's RGB encoder (<see cref="RgbSignal"/> on the GPU): drawn into a texture the screen stage then draws.</summary>
-    public const int Signal = 6;
 
-    /// <summary>Every program a renderer needs (all filters, the signal encoder, the overlay).</summary>
-    public static readonly int[] AllPrograms = { (int)FilterMode.Nearest, (int)FilterMode.Smooth, (int)FilterMode.Scanlines, (int)FilterMode.Crt, (int)FilterMode.Ntsc, (int)FilterMode.SharpBilinear, Signal, Overlay };
+    /// <summary>Every program a renderer needs (all filters + overlay).</summary>
+    public static readonly int[] AllPrograms = { (int)FilterMode.Nearest, (int)FilterMode.Smooth, (int)FilterMode.Scanlines, (int)FilterMode.Crt, (int)FilterMode.Ntsc, (int)FilterMode.SharpBilinear, Overlay };
 
     /// <summary>
     /// The program that draws the screen stage of <paramref name="o"/>: its filter, but a decoded signal picture (about 683
@@ -82,30 +81,6 @@ public static class ShaderSources
     public static void SignalTexels(Span<float> p, float across, float down = 1)
     {
         p[18] = across; p[19] = down;
-    }
-
-    /// <summary>
-    /// Uniform block of the signal encoder (<see cref="Signal"/>) drawing <paramref name="outW"/> x <paramref name="lines"/> texels
-    /// from the picture at (<paramref name="srcX"/>, <paramref name="srcY"/>, <paramref name="srcW"/>, <paramref name="srcH"/>) of
-    /// a texture <paramref name="texW"/> x <paramref name="texH"/> (srcH: one or more rows per line), for the settings
-    /// <paramref name="s"/> at <paramref name="cyclesPerPixel"/> subcarrier cycles per source pixel. <paramref name="firstLine"/>:
-    /// the console line the picture starts at. The same encode and decode as <see cref="RgbSignal.Render"/>.
-    /// </summary>
-    public static void SignalParams(Span<float> p, in RgbSignal.Settings s, int texW, int texH, int srcX, int srcY, int srcW, int srcH,
-        int outW, int lines, double cyclesPerPixel, int firstLine = 0)
-    {
-        p.Clear();
-        p[0] = srcX; p[1] = srcY; p[2] = srcW; p[3] = srcH;
-        p[4] = texW; p[5] = texH; p[6] = 1f / texW; p[7] = 1f / texH;
-        p[8] = outW; p[9] = lines; p[10] = 1f / Math.Max(1, outW); p[11] = 1f / Math.Max(1, lines);
-        var t = s.Timing;
-        double z = s.Timing.PhaseAt(s.Frame, firstLine), z1 = s.Timing.PhaseAt(s.Frame + 1, firstLine);
-        p[12] = (float)cyclesPerPixel; p[13] = (float)(t.LinePhase - Math.Floor(t.LinePhase));
-        p[14] = (float)z; p[15] = s.MergeFields && Math.Abs(z - z1) > 1e-9 ? (float)z1 : -1f;
-        int mode = s.Mode switch { SignalMode.SVideo => 1, SignalMode.Rf => 3, _ => 2 };
-        p[16] = mode + (t.Pal ? 4 : 0) + ((firstLine & 1) != 0 ? 8 : 0) + 16 * (int)(s.Frame & 0xFFFF);
-        p[17] = Math.Clamp(s.Sharpness, 0, 1) * (s.Mode == SignalMode.Rf ? RgbSignal.RfSharpness : 1);
-        p[18] = s.HueDegrees * MathF.PI / 180f; p[19] = s.Saturation;
     }
 
     /// <summary>The overlay pass's orientation (Lua drawings over a curved picture are bent as the tube is mounted).</summary>

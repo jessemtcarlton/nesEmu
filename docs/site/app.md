@@ -97,7 +97,7 @@ exact list from the code). On Windows, unlocks can be Windows notifications.
 |---|---|
 | Presentation | Direct3D 11 on Windows (GDI fallback), OpenGL ES on Android; HDR displays get the SDR picture converted the way Windows shows SDR apps, so it looks the same |
 | Scaling | Aspect (the console's pixel shape: 8:7 for the NES, Super NES, Master System and Mega Drive; square for the handhelds), integer scaling, stretch, overscan crop (NES) |
-| Filters | Nearest, sharp bilinear, smooth, scanlines, CRT (curvature, glass), shader presets; the NTSC composite filter and palettes for the NES |
+| Filters | Video signal (RGB, S-Video, composite, RF; every console, the NES's from its palette indices) under any filter: nearest, sharp bilinear, smooth, scanlines, CRT (curvature, glass), shader presets; palettes for the NES |
 | TV frames | A 70s wood console, an 80s silver portable, a 90s black TV or an arcade cabinet, drawn procedurally around the picture (`Display/TvFrame*.cs`) |
 | Handheld frames | Game Boy, Color and Advance games in handheld cases of BeamRacer's own design (no makers' names or logos), with an LCD pixel grid; Auto picks the matching one per system (`Display/SystemFrames.cs`) |
 | Rotation | 0, 90, 180, 270 degrees, with the tube's mounting (`PictureRotation`) |

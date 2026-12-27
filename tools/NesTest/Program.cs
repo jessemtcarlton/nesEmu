@@ -20,6 +20,7 @@ using NesCore;
 //   NesTest ratest [--verbose]                                     (RetroAchievements runtime port vs rcheevos test vectors, hash, client)
 //   NesTest tvframetest [--out dir] [--rom file] [--frames n]       (TV frames for the CRT filter: layout, alpha, cache, previews)
 //   NesTest rotationtest                                           (picture rotation and the tube's mounting: layout, aiming, CPU filters)
+//   NesTest signaltest [rom]                                       (the signal stage: RGB / S-Video / composite / RF under every screen)
 //   NesTest pal60test [palRom] [ntscRom] [--seconds N]             ("Run 50 Hz games at 60 Hz": rates, lock, identity, audio)
 //   NesTest slowdowntest [romDir] [--frames N]                    ("Reduce slowdown": identity when off, lag frames, audio, blocking)
 //   NesTest gbtest [--root <dir with testroms/>] [--only <text>] [--verbose]   (Game Boy core: test ROMs in testroms/gb, states, determinism)
@@ -130,6 +131,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "zappertest" => ZapperTest.Run(),
     "tvframetest" => TvFrameTest.Run(args),
     "rotationtest" => RotationTest.Run(),
+    "signaltest" => SignalTest.Run(args),
     "palettetest" => PaletteTest.Run(args),
     "pc10test" => PaletteTest.RunPc10(),
     "cheattest" => CheatTest.Run(args),
