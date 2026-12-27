@@ -1,0 +1,42 @@
+# The Game Boy Advance core.
+title: Game Boy Advance core
+subtitle: src/GbaCore: one CPU cycle is the unit of time; PPU line phases, timers and the audio sample run from an event table
+source: src/GbaCore/Gba.cs, Gba.Bus.cs, Gba.Core.cs, Gba.Dma.cs, Gba.Io.cs, Gba.Timers.cs, Gba.Bios.cs, Gba.Enhance.cs, Arm7*.cs, IArmBus.cs,
+source: GbaPpu*.cs, GbaApu*.cs, GbaCartridge.cs, GbaSave.cs, GbaGpio.cs, GbaBios.cs, GbaBiosFile.cs
+legend iface: where the app plugs in
+legend bios: BIOS (built in, or gba_bios.bin)
+
+row
+cpu: ARM7TDMI | `Arm7*.cs` through IArmBus | ARM and THUMB, 16.78 MHz {cpu}
+bios: BIOS (0000000h) | `GbaBios.cs` built in, or the user's 16 KB `gba_bios.bin` {bios}
+dma: DMA | `Gba.Dma.cs` | 4 channels, run to completion between instructions {io}
+
+row
+bus bus: Bus: Gba.Bus.cs, decoded by address bits 24-31, wait states from WAITCNT {memory}
+
+row
+ram: Work RAM | 256 KB EWRAM (02h), 32 KB IWRAM (03h) {memory w=140}
+io: I/O (04h) | `Gba.Io.cs`, `Gba.Timers.cs` | keypad, interrupts, 4 timers {io w=150}
+ppu: PPU | `GbaPpu*.cs` | 240 x 160 a line at a time; palette (05h), VRAM (06h), OAM (07h) {video w=180}
+apu: APU | `GbaApu*.cs` | 4 PSG channels, Direct Sound A / B FIFOs; stereo {sound w=150}
+
+row
+group cart: Cartridge (08h-0Eh) {cart}
+row
+rom: ROM | `GbaCartridge.cs` | up to 32 MB {cart w=130}
+save: Save memory | `GbaSave.cs` | SRAM, Flash 64 / 128 KB, EEPROM {memory w=170}
+gpio: GPIO real-time clock | `GbaGpio.cs` (S-3511) {io w=170}
+end
+
+row fill
+icore: ICartridgeCore, IBiosCore | `Gba.Core.cs` | frame, input, states, memory spaces; BIOS identity in states and netplay {iface}
+ienh: IEnhancedCore | `Gba.Enhance.cs` {iface}
+
+cpu -- bus
+bios -- bus
+dma -- bus
+ram -- bus
+io -- bus
+ppu -- bus
+apu -- bus
+cart -- bus

@@ -5,6 +5,10 @@ CPU, the keyboard layer, the datasette, the 1541 drive, the media bay, the firmw
 described on the [C64 page](c64.md). Sources: [`docs/cleanroom/COMMODORE.md`](../../cleanroom/COMMODORE.md). Compatibility:
 [`../compat/vic20.md`](../compat/vic20.md).
 
+![VIC-20 core: the 6502 and firmware on the bus with RAM and expansions, the VIC chip, two VIAs and the cartridge; datasette and serial bus as on the C64](../img/diagrams/core-vic20.png)
+
+Diagram source: [`diagrams/core-vic20.txt`](../diagrams/core-vic20.txt); the code it was drawn from is listed under the picture.
+
 ## At a glance
 
 | Part | Class | Notes |

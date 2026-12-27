@@ -1,0 +1,43 @@
+# The Game Boy / Game Boy Color core.
+title: Game Boy / Game Boy Color core
+subtitle: src/GbCore: every CPU access first ticks the rest of the console one M-cycle (lockstep, no scheduler)
+source: src/GbCore/GameBoy.cs, GameBoy.Bus.cs, GameBoy.Core.cs, GameBoy.Dma.cs, GameBoy.Boot.cs, GameBoy.Enhance.cs, GameBoy.Inspect.cs,
+source: Sm83.cs, GbPpu*.cs, GbApu*.cs, GbTimer.cs, GbSerial.cs, GbBootRoms.cs, Boot/, Mbcs/, GbCartridgeHeader.cs; src/NesCore/Sensors
+legend iface: where the app plugs in
+legend bios: boot programs (built in) and the original boot ROM
+
+row
+cpu: SM83 | `Sm83.cs` | 1.05 MHz M-cycles; CGB double speed {cpu}
+boot: Boot program | `GbBootRoms` (built in), or the original boot ROM; off after FF50 {bios}
+dma: DMA | `GameBoy.Dma.cs` | OAM DMA with its bus conflicts; CGB general and HBlank VRAM DMA {io}
+
+row
+bus bus: Bus: GameBoy.Read / Write (GameBoy.Bus.cs) {memory}
+
+row
+ppu: PPU | `GbPpu*.cs` | 160 x 144, dot by dot; VRAM 8 KB (16 on CGB), OAM; DMG OAM bug {video w=170}
+apu: APU | `GbApu*.cs` | 2 pulse, wave, noise; stereo {sound w=130}
+timer: Timer, serial | `GbTimer.cs`, `GbSerial.cs` | DIV / TIMA; serial port (no link partner) {io w=150}
+ram: Work and high RAM | 8 KB (32 KB on CGB), 127 bytes HRAM {memory w=140}
+
+row
+group cart: Cartridge (0000-7FFF, A000-BFFF) {cart}
+row
+mbc: Mapper | `Mbcs/` | ROM only, MBC1, MBC2, MBC3 + clock, MBC5 + rumble, MBC7, HuC1 {cart w=180}
+cam: Pocket Camera | `Mbcs/PocketCamera.cs`, `Mbcs/GbCameraSensor.cs` | asks the host's ICameraSource for a picture {media w=200}
+tilt: MBC7 tilt | X and Y in input frame bytes 1-4 (GbInputLayout.SetTilt in GameBoy.Core.cs) {io w=170}
+end
+
+row fill
+icore: ICartridgeCore | `GameBoy.Core.cs` | frame, input, states (GBSS), memory spaces {iface}
+ienh: IEnhancedCore | `GameBoy.Enhance.cs` {iface}
+inspect: Debug viewers | `GameBoy.Inspect.cs`, `GbPpu.Inspect.cs`, `GbApu.Inspect.cs` {iface}
+
+cpu -- bus
+boot -- bus
+dma -- bus
+ppu -- bus
+apu -- bus
+timer -- bus
+ram -- bus
+cart -- bus
