@@ -231,7 +231,7 @@ static partial class PceCdTest
                 prevKey = cpu.Mpr[cpu.PC >> 13] << 16 | cpu.PC;
                 prevA = cpu.A;
                 int key = cpu.Mpr[cpu.PC >> 13] << 16 | cpu.PC;
-                if (counts.ContainsKey(key)) counts[key]++;
+                if (counts.TryGetValue(key, out long hits)) counts[key] = hits + 1;
                 if (!polls.Contains(key)) return;
                 int at = OperandAddress(pce, cpu);
                 if (at < 0) return;
