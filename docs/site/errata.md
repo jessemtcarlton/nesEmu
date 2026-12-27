@@ -83,8 +83,21 @@ sources in `docs/cleanroom/FMTOWNS.md`).
   only). Status: drafted (2026-12-22).
 - **CD-ROM drive replies**: the Databook calls the command set unpublished. A seek with status answers 00h and later 04h; a
   read answers 22h per sector and 06h at the end (end MSF inclusive); the table of contents answers 16h / 17h pairs. In
-  BeamRacer: `src/FmTownsCore/Towns.Cd.cs`. Confidence: open (the boot ROM and one game's IPL accept them; the rest of the
-  protocol is unknown). Status: drafted (2026-12-22).
+  BeamRacer: `src/FmTownsCore/Towns.Cd.cs`. Confidence: likely (the boot ROM and the CD drivers of seven games accept them;
+  commands they do not send are unknown). Status: drafted (2026-12-22, extended 2026-12-27).
+- **CD-ROM transfer start (04C6h)**: the Databook lists 04C6h's DMA and programmed-I/O bits but not that each write starts the
+  transfer of one sector. Games' CD drivers set the DMA channel up for each sector after its 22h status and then write 04C6h;
+  a drive that carries the mode over to the next sector sends that sector to the last one's address. Proposed addition: "A
+  write to 04C6h with bit 4 (or bit 3) set starts the transfer of the sector now ready; the next sector waits for its own
+  write." Evidence: with the mode carried over, Image Fight runs a program of zeros and Nova stops at its logo; with one start
+  per sector both reach their title screens (`NesTest fmtownssweep <discs> --roms <dir>`; the rule itself: `NesTest
+  fmtownstest`). In BeamRacer: `Towns.Cd.cs` (CdSectorDone). Confidence: likely. Status: drafted (2026-12-27).
+- **CD-ROM status interrupt**: the Databook gives 04C0h's interrupt bits but not when the drive raises the interrupt again.
+  After the program acknowledges it (04C0h bit 7) the drive raises it again only for a further queued status packet, not for
+  the packet being read. Proposed addition: "One interrupt per status packet; acknowledging it does not raise it again for the
+  same packet." Evidence: raising it again leaves an interrupt with no status and Wrestle Angels Special's driver waits in its
+  handler forever (`NesTest fmtownssweep`; `NesTest fmtownstest` checks the rule). In BeamRacer: `Towns.Cd.cs` (CdTick).
+  Confidence: likely. Status: drafted (2026-12-27).
 
 ---
 

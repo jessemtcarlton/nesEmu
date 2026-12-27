@@ -83,6 +83,11 @@ public sealed partial class Cpu386
 
     /// <summary>The one fault object this CPU throws (per instance: cores on other threads have their own).</summary>
     [NonState] readonly CpuFault _fault = new();
+    /// <summary>Sees each fault an instruction raises (vector, error code; CS:EIP still point at the instruction): the
+    /// investigation tools' hook, null normally.</summary>
+    [NonState] public Action<int, uint>? FaultHook;
+    /// <summary>Called before each instruction (the investigation tools' execution trace; null normally).</summary>
+    [NonState] public Action? StepHook;
 
     /// <summary>Makes a CPU wired to <paramref name="bus"/>, in the reset state.</summary>
     public Cpu386(IX86Bus bus)
@@ -179,6 +184,7 @@ public sealed partial class Cpu386
         bool trap = (Eflags & TF) != 0;
         _startEip = Eip; _startEsp = Regs[ESP]; _startFlags = Eflags;
         _noTrap = false;
+        StepHook?.Invoke();
         try
         {
             Execute();
@@ -187,6 +193,7 @@ public sealed partial class Cpu386
         catch (CpuFault f)
         {
             Eip = _startEip; Regs[ESP] = _startEsp; Eflags = _startFlags;
+            FaultHook?.Invoke(f.Vector, f.Error);
             DeliverException(f.Vector, f.HasError, f.Error);
         }
         return (int)(Cycles - start);

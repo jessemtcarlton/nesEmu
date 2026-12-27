@@ -49,6 +49,8 @@ using NesCore;
 //   NesTest marstest <rom> [--frames N] [--trace] [--shot <png>] [--input]   (one 32X game: SH-2 / 68000 state, timing, MarsTest.cs)
 //   NesTest marsboot [build]   (the built-in 32X boot programs: committed bytes = assembled sources, MarsBootTest.cs)
 //   NesTest x86test [--dir <MOO folder>] [--only <file>|extra] [--max N] [--jobs N] [--show N]   (80386: SingleStepTests 80386 real mode + protected-mode checks, X86Test.cs)
+//   NesTest fmtownsprobe --roms <folder> --disc <image> [--frames N] [--png N] [--io] [--dma] [--irqs F0-F1] [--inject ...]   (FM Towns: the CD drive investigation tool, FmTownsProbe.cs)
+//   NesTest fmtownssweep <folder> --roms <folder> [--seconds N] [--jobs 1|2] [--json <file>]   (FM Towns: boots every disc image in a folder, no pictures kept; FmTownsProbe.cs)
 //   NesTest fmtownstest [--roms <folder or zip>]   (FM Towns: chips, floppy and CD images, input; with the user's ROMs a self-written boot floppy, states, determinism, FmTownsTest.cs)
 //   NesTest sh2test [--root <dir with testroms/>] [--only <file>|extra] [--max N] [--show N] [--bench]   (SH-2: SH-4 single-step data + hand-written, Sh2Test.cs)
 //   NesTest mdtest [--part units|roms|state|audio] [--sets <ROM-set root>] [--shots dir]; mdshot <rom|zip> <frames> <out.png>; mdbench <rom|zip>... [--frames N]   (Mega Drive core)
@@ -214,6 +216,9 @@ return args.Length == 0 ? Usage() : args[0] switch
     "sh2test" => Sh2Test.Run(args),
     "x86test" => X86Test.Run(args),
     "fmtownstest" => FmTownsTest.Run(args),
+    "fmtownsprobe" => FmTownsProbe.Run(args),
+    "fmtownssweep" => FmTownsSweep.Run(args, (path, list) => CompatJson.Write(path, "fmtowns", "FM Towns", "NesTest fmtownssweep, 60 s per disc, original ROMs",
+        "NesTest fmtownssweep --json", null, list.Select(r => new CompatJson.Entry(r.Title, r.Check, r.Reason)))),
     "marsboot" => MarsBootTest.Run(args),
     "marstest" => MarsTest.Run(args),
     "mdtest" => MdTest.Run(args),

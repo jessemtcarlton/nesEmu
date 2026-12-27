@@ -28,6 +28,7 @@ static class FmTownsTest
         Rtc();
         Floppies();
         Discs();
+        Drive();
         InputLayout();
         if (TownsRoms.Read(roms) is { } set) Boot(set);
         else Console.WriteLine("SKIP  boot tests: no FM Towns ROMs (--roms dir or FMTOWNS_ROMS)");
@@ -129,6 +130,59 @@ static class FmTownsTest
             Check(RomFiles.Detect(Path.Combine(dir, "Game (Japan).cue")) == ConsoleSystem.FmTowns, "an FM Towns .cue opens on the FM Towns (by its disc, not its name)");
         }
         finally { try { Directory.Delete(dir, true); } catch (IOException) { } }
+    }
+
+    /// <summary>The CD drive's handshakes that games' CD drivers depend on (found black-box, docs/cleanroom/FMTOWNS.md): every
+    /// sector waits for its own transfer start at 04C6h, and an acknowledged status packet does not raise the interrupt again
+    /// while it is being read. Runs the board on a stand-in boot ROM that only loops, so nothing but the test touches the drive.</summary>
+    static void Drive()
+    {
+        var sys = new byte[TownsRoms.SystemSize];
+        sys[0x3FFF0] = 0xEB; sys[0x3FFF1] = 0xFE; // the reset vector: jmp $
+        var t = new Towns();
+        t.SetRoms(new TownsRoms(sys, new byte[TownsRoms.DosSize], new byte[TownsRoms.FontSize]));
+        t.PowerOn();
+        var iso = new byte[20 * 2048];
+        iso.AsSpan(5 * 2048, 2048).Fill(0x55);
+        iso.AsSpan(6 * 2048, 2048).Fill(0x66);
+        using var disc = CdImage.FromIso("drive.iso", new MemoryStream(iso));
+        t.Disc = disc;
+        void Dma(uint addr)
+        {
+            t.Out8(0xA1, 3); // channel 3, base and current registers
+            t.Out8(0xA2, 0xFF); t.Out8(0xA3, 0x07); // 2048 bytes
+            t.Out8(0xA4, (byte)addr); t.Out8(0xA5, (byte)(addr >> 8)); t.Out8(0xA6, (byte)(addr >> 16)); t.Out8(0xA7, 0);
+            t.Out8(0xAA, 0x54); // single transfer, I/O to memory, bytes
+            t.Out8(0xAF, 0); // unmasked
+        }
+        byte[] Status()
+        {
+            for (int f = 0; f < 30 && (t.In8(0x4C0) & 2) == 0; f++) t.RunFrame();
+            return [t.In8(0x4C2), t.In8(0x4C2), t.In8(0x4C2), t.In8(0x4C2)];
+        }
+        Dma(0x10000);
+        foreach (byte b in (ReadOnlySpan<byte>)[0x00, 0x02, 0x05, 0x00, 0x02, 0x06, 0, 0]) t.Out8(0x4C4, b); // LBA 5 to 6 (MSF, inclusive)
+        t.Out8(0x4C0, 0x82); // sub-MPU interrupt on
+        t.Out8(0x4C2, 0x62); // read, interrupt, status
+        byte accept = Status()[0];
+        t.Out8(0x4C0, 0x82);
+        byte ready1 = Status()[0];
+        t.Out8(0x4C6, 0x10); // DMA: the first sector
+        bool first = t.Ram[0x10000] == 0x55 && t.Ram[0x107FF] == 0x55;
+        Dma(0x20000); // the channel is ready again before the next sector arrives
+        t.Out8(0x4C0, 0x82);
+        byte ready2 = Status()[0];
+        for (int f = 0; f < 3; f++) t.RunFrame();
+        bool waited = t.Ram[0x20000] == 0 && t.CdSectorReady;
+        t.Out8(0x4C6, 0x10); // DMA: the second sector
+        Check(accept == 0x00 && ready1 == 0x22 && first && ready2 == 0x22 && waited && t.Ram[0x20000] == 0x66 && t.Ram[0x207FF] == 0x66,
+            $"CD drive: each sector of a read waits for its own transfer start at 04C6h (second sector held until then: {waited})");
+        t.Out8(0x4C0, 0x82); // acknowledge, then (a while later) read the packet: the order games' drivers use
+        t.RunFrame();
+        byte done = Status()[0];
+        t.RunFrame();
+        Check(done == 0x06 && (t.In8(0x4C0) & 0x82) == 0,
+            $"CD drive: the read's last status (06h) is not raised again once acknowledged and read (04C0h {t.In8(0x4C0):X2}: no interrupt, no status)");
     }
 
     static byte[] MakeD88Blank()

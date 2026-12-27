@@ -135,6 +135,10 @@ public sealed class FmTowns : ICartridgeCore, IBiosCore, IMediaCore
         else if (media.Count > 0)
         {
             _media.Insert(_media.SlotFor(media[0].FileName), 0);
+            // a CD game's own floppy beside it (its user disk) goes in drive A, as the game's manual asks: Wrestle Angels Special
+            // stays on its first picture without it. The boot ROM tries the floppy drives before the CD, so a user disk with a
+            // boot sector starts the game from the floppy (the disk is the game's, named for it)
+            if (CdSheetExtensions.Contains(ext) && media.Count > 1) _media.Insert(SlotFloppy0, 1);
             _contentCrc = CdSheetExtensions.Contains(ext) ? (_disc?.Id ?? media[0].Crc) : media[0].Crc;
         }
         else throw new InvalidDataException("Not an FM Towns CD or floppy image");

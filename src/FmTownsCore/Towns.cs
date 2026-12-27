@@ -307,6 +307,7 @@ public sealed partial class Towns : IX86Bus
         }
         if (a - 0xC2100000 < TownsRoms.FontSize) return _fontRom[a - 0xC2100000];
         if (a - 0xC2200000 < 0x1000) return PcmWaveRead((int)(a - 0xC2200000));
+        if (a < 0xC0000 || a - 0x100000 < RamSize - 0x100000) return Ram[a]; // RAM the investigation tools took off the map
         return 0xFF;
     }
 
@@ -336,6 +337,7 @@ public sealed partial class Towns : IX86Bus
         }
         if (a - 0xC2200000 < 0x1000) { PcmWaveWrite((int)(a - 0xC2200000), v); return; }
         if (a - 0xF8000 < 0x8000 || a >= 0xFFFC0000 || a - 0xC2000000 < 0x140000) return; // ROM
+        if (a < 0xC0000 || a - 0x100000 < RamSize - 0x100000) Ram[a] = v; // RAM the investigation tools took off the map
     }
 
     public void Write16(uint a, ushort v)
@@ -397,6 +399,7 @@ public sealed partial class Towns : IX86Bus
         {
             vector = PicMaster.Vector(irq);
             IrqTaken[irq]++;
+            IrqHook?.Invoke(irq);
         }
         UpdateIrq();
         return vector;

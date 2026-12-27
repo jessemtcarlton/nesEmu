@@ -1,0 +1,63 @@
+{
+  "set": "fmtowns",
+  "name": "FM Towns",
+  "date": "2026-12-27",
+  "tool": "NesTest fmtownssweep, 60 s per disc, original ROMs",
+  "source": "NesTest fmtownssweep --json",
+  "games": [
+    {
+      "title": "CG Syndicate Vol. 1 - Lisa Northpoint (Japan) (EnJa)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "started; 35 pictures in the last 30 s"
+    },
+    {
+      "title": "Deep (Japan)",
+      "status": "flagged",
+      "check": "no-start",
+      "reason": "no IPL4 boot sector at the disc's start: the boot ROM goes on to the floppy drives"
+    },
+    {
+      "title": "Image Fight (1990)(Ving)(Jp-En)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "started; 14 pictures in the last 30 s, CD-DA played"
+    },
+    {
+      "title": "Libido7 (1994)(Libido)(Jp)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "started; 32 pictures in the last 30 s"
+    },
+    {
+      "title": "Nova - Miirareta Shitai (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "started; 2 pictures in the last 30 s"
+    },
+    {
+      "title": "Secre Volume I - Naoko Iijima (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "started; a still picture that answered the mouse"
+    },
+    {
+      "title": "Sensual Angels (Japan)",
+      "status": "flagged",
+      "check": "no-start",
+      "reason": "no IPL4 boot sector at the disc's start: the boot ROM goes on to the floppy drives"
+    },
+    {
+      "title": "Wrestle Angels Special (1994)(Great)(Jp)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "started; 27 pictures in the last 30 s"
+    },
+    {
+      "title": "Youju Senki AD2048 (Adult)(19xx)(DO)(Jp)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "started; a still picture that answered the mouse"
+    }
+  ]
+}
