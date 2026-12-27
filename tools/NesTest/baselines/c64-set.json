@@ -37,9 +37,9 @@
     "set:Commodore - 64/Action Cartridge Plus (Germany) (v6.0) (Program).zip": {
       "system": "C64",
       "crc": "b8f2b3b4",
-      "600": "671749fc:26853e2b",
-      "1800": "60588cff:26853e2b",
-      "3000": "fff3e46a:26853e2b"
+      "600": "03606cad:26853e2b",
+      "1800": "9e45ecea:26853e2b",
+      "3000": "adcbe36b:26853e2b"
     },
     "set:Commodore - 64/Action Replay Professional (Europe) (v3) (Program).zip": {
       "system": "C64",
@@ -51,9 +51,9 @@
     "set:Commodore - 64/Action Replay Professional (Europe) (v4.2) (Program).zip": {
       "system": "C64",
       "crc": "55416f3a",
-      "600": "c7de5c57:07384ec5",
-      "1800": "7ba9ab40:07384ec5",
-      "3000": "5aa554dd:07384ec5"
+      "600": "a5e0e932:07384ec5",
+      "1800": "157789b1:07384ec5",
+      "3000": "24af6410:07384ec5"
     },
     "set:Commodore - 64/Action Replay Professional (Europe) (v6.0) (Program).zip": {
       "system": "C64",
@@ -645,37 +645,37 @@
     "set:Commodore - 64/Final Cartridge III, The (USA, Europe) (Dec 88) (Program).zip": {
       "system": "C64",
       "crc": "69734b98",
-      "600": "b38d6708:e3227179",
-      "1800": "03025fdb:51f47ba9",
-      "3000": "4d8ba8aa:33566091"
+      "600": "416e9b84:8502a5f5",
+      "1800": "a718813f:8b2f4185",
+      "3000": "771998ba:332d702d"
     },
     "set:Commodore - 64/Final Cartridge III, The (USA, Europe) (May 88) (Program).zip": {
       "system": "C64",
       "crc": "f6986145",
-      "600": "b38d6708:e3227179",
-      "1800": "03025fdb:51f47ba9",
-      "3000": "4d8ba8aa:33566091"
+      "600": "7baf873b:8502a5f5",
+      "1800": "acfdbc34:8b2f4185",
+      "3000": "571b3cfd:332d702d"
     },
     "set:Commodore - 64/Final Cartridge III, The (USA, Europe) (Nov 87) (Program).zip": {
       "system": "C64",
       "crc": "b96f2c80",
-      "600": "b38d6708:e3227179",
-      "1800": "03025fdb:51f47ba9",
-      "3000": "4d8ba8aa:33566091"
+      "600": "7baf873b:8502a5f5",
+      "1800": "acfdbc34:8b2f4185",
+      "3000": "571b3cfd:332d702d"
     },
     "set:Commodore - 64/Final Cartridge III, The (USA, Europe) (Sep 87) (Program).zip": {
       "system": "C64",
       "crc": "cc80b501",
-      "600": "b38d6708:e3227179",
-      "1800": "03025fdb:51f47ba9",
-      "3000": "4d8ba8aa:33566091"
+      "600": "7baf873b:8502a5f5",
+      "1800": "acfdbc34:8b2f4185",
+      "3000": "571b3cfd:332d702d"
     },
     "set:Commodore - 64/Final Cartridge, The (USA, Europe) (Program).zip": {
       "system": "C64",
       "crc": "1c365a50",
-      "600": "b38d6708:e3227179",
-      "1800": "03025fdb:51f47ba9",
-      "3000": "4d8ba8aa:33566091"
+      "600": "67c08863:c8f04b75",
+      "1800": "5207e00c:8b2f4185",
+      "3000": "ca9294c9:332d702d"
     },
     "set:Commodore - 64/Financial Advisor, The (USA, Europe) (Program).zip": {
       "system": "C64",
@@ -1247,9 +1247,9 @@
     "set:Commodore - 64/Nordic Power Action Cartridge (USA, Europe) (v7.2) (Program).zip": {
       "system": "C64",
       "crc": "b6a803cf",
-      "600": "a0f36b55:5ca6d0b5",
-      "1800": "a0f36b55:5ca6d0b5",
-      "3000": "a0f36b55:5ca6d0b5"
+      "600": "49a2b6c9:5ca6d0b5",
+      "1800": "49a2b6c9:5ca6d0b5",
+      "3000": "49a2b6c9:5ca6d0b5"
     },
     "set:Commodore - 64/Nova Blast (USA, Europe).zip": {
       "system": "C64",
@@ -2041,16 +2041,16 @@
     "set:Commodore - 64/Warp Speed (USA, Europe) (v1) (Program).zip": {
       "system": "C64",
       "crc": "64dc08b0",
-      "600": "b38d6708:e3227179",
-      "1800": "03025fdb:51f47ba9",
-      "3000": "4d8ba8aa:33566091"
+      "600": "02901720:c29100cb",
+      "1800": "a97b261f:4cd85723",
+      "3000": "bcaee0d8:62235b39"
     },
     "set:Commodore - 64/Warp Speed (USA, Europe) (v2.0) (Program).zip": {
       "system": "C64",
       "crc": "68cd1077",
-      "600": "b38d6708:e3227179",
-      "1800": "03025fdb:51f47ba9",
-      "3000": "4d8ba8aa:33566091"
+      "600": "28139377:46104c15",
+      "1800": "c371198c:4abdf791",
+      "3000": "d708789e:404860d9"
     },
     "set:Commodore - 64/Webster - The Word Game (USA, Europe).zip": {
       "system": "C64",
