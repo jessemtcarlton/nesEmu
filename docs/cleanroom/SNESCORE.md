@@ -92,7 +92,9 @@ hardware's constants (facts, not code); fullsnes is credited as the source.
   value to its copy at $34 with the next instruction; its NMI handler writes $4200 from $34, so an NMI between the two
   switched the NMI off and the game waited for it for good. The game met that case only once the port timing below moved
   its code (found in the baseline pictures: one picture from frame 1920; `snesrun --trace` showed the last $4200 write,
-  $01, from the handler). Checked by `snestest --part nmi`.
+  $01, from the handler). Checked by `snestest --part nmi`. A write to $4200 can also come while the CPU waits in WAI: an
+  HDMA channel set to B-to-A with $4200 as its A-bus address writes it at a line start (the core's A bus reaches $4200;
+  whether hardware DMA can is unverified). No instruction follows then, so the NMI is taken as the wait ends.
 - PAL master clock 21.28137 MHz; 312 lines of 1364 clocks = 425568 clocks: **50.0070 Hz**.
 - The sound module runs from its own 24.576 MHz crystal: the SPC700 at 1.024 MHz, one DSP sample per 32 SPC700 clocks
   (32000 Hz). The ratio to the master clock is 5632 / 118125 (NTSC) and 102400 / 2128137 (PAL).
@@ -142,6 +144,8 @@ hardware's constants (facts, not code); fullsnes is credited as the source.
 - The queue holds 64 writes: a DMA to the ports, the fastest writer, makes about 2.6 a cycle, so at most 34 wait in the
   13 or so cycles the SPC700 is behind; the due ones are dropped after each run of the SPC700, so `PortIn` is what it
   sees. A loaded state's queue is checked (`SnesApu.StateIsConsistent`: its count, a port 0-3 for each write).
+  `snestest --part ports` runs a DMA of 256 bytes to $2140 again and again: at most 33 writes wait (with 16 entries the
+  queue overflowed and 3439 SPC700 reads saw a write early).
 
 ## Problems found in the SNES set baseline, causes not found
 
