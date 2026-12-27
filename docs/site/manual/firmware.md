@@ -23,7 +23,7 @@ for the project from public documentation. You can still give it the console's o
 | Commodore 64 | KERNAL, BASIC and character ROM | optional, as above | a zip or folder of the three ROMs (8 KB each, 4 KB characters); a 1541 drive ROM (16 KB) |
 | Atari 400/800/XL/XE | the OS ROM; BASIC | optional: BeamRacer's own OS is included (no BASIC) | a zip, folder or file: the 10 KB 400/800 OS, the 16 KB XL/XE OS, the 8 KB BASIC (told apart by size; unverified with real ROMs) |
 | Atari Jaguar | the boot ROM (128 KB) | optional: a built-in boot is included (it starts the cartridge with the state the boot ROM leaves; no logo or cartridge check) | `jagboot.rom`; with the original, the console's logo and cartridge check run first |
-| MSX, MSX2 | main ROM (BIOS and BASIC), MSX2 SUB-ROM, disk ROM | optional: BeamRacer's own BIOS, SUB-ROM, disk ROM and DOS are included (no BASIC) | the 32 KB main ROM; for the MSX2 the 16 KB SUB-ROM; a 16 KB disk ROM for the WD2793 interface |
+| MSX, MSX2 | main ROM (BIOS and BASIC), MSX2 SUB-ROM, disk ROM | optional: BeamRacer's own BIOS, BASIC, SUB-ROM, disk ROM and DOS are included | the 32 KB main ROM; for the MSX2 the 16 KB SUB-ROM; a 16 KB disk ROM for the WD2793 interface |
 | FM Towns | system ROM, OS ROM, font ROM (and dictionary ROM) | **required**: BeamRacer has no FM Towns boot ROM of its own yet | a zip or folder with `fmt_sys.rom` (256 KB), `fmt_dos.rom` (512 KB), `fmt_fnt.rom` (256 KB), optionally `fmt_dic.rom` (512 KB) |
 | Plugin platforms | as the plugin declares | depends on the plugin: some have a built-in replacement, some need the file | the plugin's file name |
 
@@ -80,9 +80,11 @@ and netplay.
   buttons.
 
 BeamRacer's own MSX BIOS starts cartridges, machine-code tapes (`.cas`: what `BLOAD"CAS:",R` loads) and disks (a disk's own
-boot program, or BeamRacer DOS running the `.COM` program named in `AUTOEXEC.BAT` or the disk's only `.COM`). There is no BASIC
-interpreter: a BASIC game (on tape or disk) needs your original ROMs, and when nothing takes over the BIOS shows its own start
-screen saying so. The MSX2 SUB-ROM is BeamRacer's own too (the screen modes, palette, clock and graphics calls games use).
+boot program, or BeamRacer DOS running the `.COM` program named in `AUTOEXEC.BAT` or the disk's only `.COM`). BASIC is built
+in too: BASIC cartridges, BASIC programs on tape (the tape's first file is run, as `RUN"CAS:"` would) and a disk's
+`AUTOEXEC.BAS` run in it, and their `BLOAD`, `LOAD` and `RUN` of further files work. It has no direct mode (no Ok prompt to type
+at), and a few cartridges whose own BASIC extensions (CALL) use the inside of the original BASIC ROM still need your original
+ROMs. When nothing takes over, the BIOS shows its own start screen. The MSX2 SUB-ROM is BeamRacer's own too (the screen modes, palette, clock and graphics calls games use).
 
 A change restarts a running GBA, 32X or Sega CD game; the FDS choice applies from the next disk game loaded.
 

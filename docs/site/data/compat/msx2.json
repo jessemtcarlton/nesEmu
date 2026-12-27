@@ -1,7 +1,7 @@
 {
   "set": "msx2",
   "name": "MSX2",
-  "date": "2026-12-22",
+  "date": "2026-12-27",
   "tool": "NesTest compat, 60 s per game, scripted input",
   "source": "NesTest compat --json",
   "games": [
@@ -13,8 +13,8 @@
     {
       "title": "A Ressha de Ikou MSX (Japan)",
       "status": "flagged",
-      "check": "no-start",
-      "reason": "This cartridge is a BASIC program."
+      "check": "frozen",
+      "reason": "picture unchanged since frame 60"
     },
     {
       "title": "AcroJet (Japan)",
@@ -644,8 +644,8 @@
     {
       "title": "Super Load Runner (Japan)",
       "status": "flagged",
-      "check": "no-start",
-      "reason": "This cartridge is a BASIC program."
+      "check": "blank-end",
+      "reason": "one colour since frame 1"
     },
     {
       "title": "Super Rambo Special (Japan)",

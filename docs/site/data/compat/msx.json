@@ -1,7 +1,7 @@
 {
   "set": "msx",
   "name": "MSX",
-  "date": "2026-12-22",
+  "date": "2026-12-27",
   "tool": "NesTest compat, 60 s per game, scripted input",
   "source": "NesTest compat --json",
   "games": [
@@ -18,14 +18,13 @@
     {
       "title": "3-D Golf Simulation (Japan)",
       "status": "flagged",
-      "check": "no-start",
-      "reason": "This cartridge is a BASIC program."
+      "check": "frozen",
+      "reason": "picture unchanged since frame 128"
     },
     {
       "title": "3D Tennis (Japan)",
-      "status": "flagged",
-      "check": "no-start",
-      "reason": "This cartridge is a BASIC program."
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "A.E. (Japan)",
@@ -321,9 +320,8 @@
     },
     {
       "title": "Brain, The (Japan)",
-      "status": "flagged",
-      "check": "no-start",
-      "reason": "This cartridge is a BASIC program."
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Break In (Japan)",
@@ -332,9 +330,8 @@
     },
     {
       "title": "Break Out (Japan)",
-      "status": "flagged",
-      "check": "no-start",
-      "reason": "This cartridge is a BASIC program."
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Bruce Lee (Japan)",
@@ -343,9 +340,8 @@
     },
     {
       "title": "Burgertime (Japan)",
-      "status": "flagged",
-      "check": "no-start",
-      "reason": "This cartridge is a BASIC program."
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Buru To Marty Kikiippatsu - Inspecteur Z (Japan)",
@@ -508,7 +504,7 @@
       "title": "Chugaku Hisshu Eibunpo 1 (Japan)",
       "status": "flagged",
       "check": "no-start",
-      "reason": "There is no BASIC interpreter built i"
+      "reason": "Insert a cartridge, a disk or a tape."
     },
     {
       "title": "Circus Charlie (Japan) (Wii U Virtual Console)",
@@ -542,9 +538,8 @@
     },
     {
       "title": "Comet Tail (Japan)",
-      "status": "flagged",
-      "check": "no-start",
-      "reason": "This cartridge is a BASIC program."
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Comic Bakery (Japan)",
@@ -601,9 +596,8 @@
     },
     {
       "title": "Crazy Bullet (Japan)",
-      "status": "flagged",
-      "check": "no-start",
-      "reason": "This cartridge is a BASIC program."
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Crazy Cars (Europe)",
@@ -635,7 +629,7 @@
       "title": "Daidasso (Japan)",
       "status": "flagged",
       "check": "no-start",
-      "reason": "There is no BASIC interpreter built i"
+      "reason": "Insert a cartridge, a disk or a tape."
     },
     {
       "title": "Daiva Story 4 - Asura's Bloodfeud (Japan)",
@@ -650,9 +644,8 @@
     },
     {
       "title": "Danger X4 (Japan)",
-      "status": "flagged",
-      "check": "no-start",
-      "reason": "This cartridge is a BASIC program."
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "David II (Japan)",
@@ -681,9 +674,8 @@
     },
     {
       "title": "Demon Crystal, The (Japan)",
-      "status": "flagged",
-      "check": "no-start",
-      "reason": "This cartridge is a BASIC program."
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Demonia I (Europe)",
@@ -798,9 +790,8 @@
     },
     {
       "title": "Eagle Fighter (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 1"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Eggerland Mystery (Japan)",
@@ -825,9 +816,8 @@
     },
     {
       "title": "Exchanger (Japan)",
-      "status": "flagged",
-      "check": "no-start",
-      "reason": "This cartridge is a BASIC program."
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Exerion (Japan)",
@@ -1035,9 +1025,8 @@
     },
     {
       "title": "Gang Master (Japan)",
-      "status": "flagged",
-      "check": "no-start",
-      "reason": "This cartridge is a BASIC program."
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Gate of Labyrinth (Japan)",
@@ -1078,8 +1067,8 @@
     {
       "title": "Golf Game (Japan)",
       "status": "flagged",
-      "check": "no-start",
-      "reason": "This cartridge is a BASIC program."
+      "check": "frozen",
+      "reason": "picture unchanged since frame 231"
     },
     {
       "title": "Golvellius (Japan)",
@@ -1177,13 +1166,13 @@
       "title": "Harryfox MSX Special (Japan)",
       "status": "flagged",
       "check": "no-start",
-      "reason": "There is no BASIC interpreter built i"
+      "reason": "Insert a cartridge, a disk or a tape."
     },
     {
       "title": "Harryfox Yki No Maoh (Japan)",
       "status": "flagged",
       "check": "no-start",
-      "reason": "There is no BASIC interpreter built i"
+      "reason": "Insert a cartridge, a disk or a tape."
     },
     {
       "title": "Haunted Boynight (Japan)",
@@ -1309,9 +1298,8 @@
     },
     {
       "title": "Iriegas (Japan)",
-      "status": "flagged",
-      "check": "no-start",
-      "reason": "This cartridge is a BASIC program."
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Iriegas - Theseus (Japan)",
@@ -1405,8 +1393,8 @@
     {
       "title": "Karamaru (Japan)",
       "status": "flagged",
-      "check": "no-start",
-      "reason": "This cartridge is a BASIC program."
+      "check": "blank-end",
+      "reason": "one colour since frame 1"
     },
     {
       "title": "Karuizawa (Japan)",
@@ -1532,9 +1520,8 @@
     },
     {
       "title": "Ladder Building (Japan)",
-      "status": "flagged",
-      "check": "no-start",
-      "reason": "This cartridge is a BASIC program."
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Laptick 2 (Japan)",
@@ -1574,15 +1561,13 @@
     },
     {
       "title": "Lord Over (Japan)",
-      "status": "flagged",
-      "check": "no-start",
-      "reason": "This cartridge is a BASIC program."
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Lot Lot (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 1"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Lunar Ball (Japan)",
@@ -1642,9 +1627,8 @@
     },
     {
       "title": "Marine Battle (Japan)",
-      "status": "flagged",
-      "check": "no-start",
-      "reason": "This cartridge is a BASIC program."
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Mars II (Japan)",
@@ -1733,8 +1717,8 @@
     {
       "title": "Mole (Japan)",
       "status": "flagged",
-      "check": "no-start",
-      "reason": "This cartridge is a BASIC program."
+      "check": "frozen",
+      "reason": "picture unchanged since frame 46"
     },
     {
       "title": "Mole Mole 2 (Japan)",
@@ -1753,9 +1737,8 @@
     },
     {
       "title": "Moon Landing (Japan)",
-      "status": "flagged",
-      "check": "no-start",
-      "reason": "This cartridge is a BASIC program."
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Moon Patrol (Japan)",
@@ -1775,8 +1758,8 @@
     {
       "title": "Morita Kazuo no Othello (Japan)",
       "status": "flagged",
-      "check": "no-start",
-      "reason": "This cartridge is a BASIC program."
+      "check": "frozen",
+      "reason": "picture unchanged since frame 31"
     },
     {
       "title": "Mouser (Japan)",
@@ -1805,9 +1788,8 @@
     },
     {
       "title": "MSX 21 (Japan)",
-      "status": "flagged",
-      "check": "no-start",
-      "reason": "This cartridge is a BASIC program."
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "MSX Baseball (Japan)",
@@ -1821,9 +1803,8 @@
     },
     {
       "title": "MSX Derby (Japan)",
-      "status": "flagged",
-      "check": "no-start",
-      "reason": "This cartridge is a BASIC program."
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "MSX Rugby (Japan)",
@@ -1842,9 +1823,8 @@
     },
     {
       "title": "Nausicaa (Japan)",
-      "status": "flagged",
-      "check": "no-start",
-      "reason": "This cartridge is a BASIC program."
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Nemesis (Japan, Europe) (En)",
@@ -1956,9 +1936,8 @@
     },
     {
       "title": "Pairs (Japan)",
-      "status": "flagged",
-      "check": "no-start",
-      "reason": "This cartridge is a BASIC program."
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Panther (Japan)",
@@ -1972,9 +1951,8 @@
     },
     {
       "title": "Pass Ball (Japan)",
-      "status": "flagged",
-      "check": "no-start",
-      "reason": "This cartridge is a BASIC program."
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Pastfinder (Japan)",
@@ -2070,8 +2048,8 @@
     {
       "title": "Poiny X Senryosakusen - Operation Thanksgiving (Japan)",
       "status": "flagged",
-      "check": "no-start",
-      "reason": "This cartridge is a BASIC program."
+      "check": "frozen",
+      "reason": "picture unchanged since frame 373"
     },
     {
       "title": "Police Story, The (Japan)",
@@ -2138,7 +2116,7 @@
       "title": "R-Type (Japan)",
       "status": "flagged",
       "check": "no-start",
-      "reason": "There is no BASIC interpreter built i"
+      "reason": "Insert a cartridge, a disk or a tape."
     },
     {
       "title": "Raid on Bungeling Bay (Japan)",
@@ -2172,9 +2150,8 @@
     },
     {
       "title": "Renju & Ojama Dogs (Japan)",
-      "status": "flagged",
-      "check": "no-start",
-      "reason": "This cartridge is a BASIC program."
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Rise Out from Dungeons (Japan)",
@@ -2220,9 +2197,8 @@
     },
     {
       "title": "Rotors (Japan)",
-      "status": "flagged",
-      "check": "no-start",
-      "reason": "This cartridge is a BASIC program."
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Salamander (Japan) (Wii U Virtual Console)",
@@ -2257,9 +2233,8 @@
     },
     {
       "title": "Scope On - Fight in Space (Japan)",
-      "status": "flagged",
-      "check": "no-start",
-      "reason": "This cartridge is a BASIC program."
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Scramble Eggs (Japan)",
@@ -2415,9 +2390,8 @@
     },
     {
       "title": "Star Command (Japan)",
-      "status": "flagged",
-      "check": "no-start",
-      "reason": "This cartridge is a BASIC program."
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Star Force (Japan)",
@@ -2470,8 +2444,8 @@
     {
       "title": "Super Billiards (Japan)",
       "status": "flagged",
-      "check": "no-start",
-      "reason": "This cartridge is a BASIC program."
+      "check": "blank-end",
+      "reason": "one colour since frame 1"
     },
     {
       "title": "Super Cobra (Japan)",
@@ -2617,9 +2591,8 @@
     },
     {
       "title": "Thunderbolt (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 1"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Time Pilot (Japan)",
@@ -2660,9 +2633,8 @@
     },
     {
       "title": "Trial Ski (Japan)",
-      "status": "flagged",
-      "check": "no-start",
-      "reason": "This cartridge is a BASIC program."
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Trick Boy (Japan)",
@@ -2677,14 +2649,14 @@
     {
       "title": "Trumpaid (Japan)",
       "status": "flagged",
-      "check": "no-start",
-      "reason": "This cartridge is a BASIC program."
+      "check": "frozen",
+      "reason": "picture unchanged since frame 55"
     },
     {
       "title": "Tumego 120 (Japan)",
       "status": "flagged",
       "check": "no-start",
-      "reason": "There is no BASIC interpreter built i"
+      "reason": "Insert a cartridge, a disk or a tape."
     },
     {
       "title": "Turboat (Japan)",
@@ -2740,9 +2712,8 @@
     },
     {
       "title": "Warrior (Japan)",
-      "status": "flagged",
-      "check": "no-start",
-      "reason": "This cartridge is a BASIC program."
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Warroid (Japan)",

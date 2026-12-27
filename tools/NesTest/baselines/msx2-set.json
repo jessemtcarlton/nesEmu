@@ -16,9 +16,9 @@
     "set:Microsoft - MSX2/A Ressha de Ikou MSX (Japan).zip": {
       "system": "MSX2",
       "crc": "c956e1df",
-      "600": "da448fa9:5e1214c5",
-      "1800": "1d7dc2a0:5e1214c5",
-      "3000": "9e7fce73:5e1214c5"
+      "600": "e20c8c37:ce65b57e",
+      "1800": "775994f8:ce65b57e",
+      "3000": "5ed008db:ce65b57e"
     },
     "set:Microsoft - MSX2/AcroJet (Japan).zip": {
       "system": "MSX2",
@@ -143,8 +143,8 @@
       "system": "MSX2",
       "crc": "7098faf0",
       "600": "d5be94ea:618ad0ca",
-      "1800": "7e5f0728:8a08edc5",
-      "3000": "9efd07fb:8a08edc5"
+      "1800": "7a5ad7fa:8a08edc5",
+      "3000": "599ce766:8a08edc5"
     },
     "set:Microsoft - MSX2/Deep Forest (Japan).zip": {
       "system": "MSX2",
@@ -275,8 +275,8 @@
     "set:Microsoft - MSX2/Fantasy Zone II - The Tears of Opa-Opa (Japan).zip": {
       "system": "MSX2",
       "crc": "1bdfaeeb",
-      "600": "4f7a0fae:0cce5dc5",
-      "1800": "cc400b05:0cce5dc5",
+      "600": "e95105b0:0cce5dc5",
+      "1800": "29c9887b:0cce5dc5",
       "3000": "d8977fe4:0cce5dc5"
     },
     "set:Microsoft - MSX2/Final Mystery Murder Club - Satsujin Club (Japan).zip": {
@@ -863,9 +863,9 @@
     "set:Microsoft - MSX2/Super Load Runner (Japan).zip": {
       "system": "MSX2",
       "crc": "80ecac11",
-      "600": "0c5a198a:5e1214c5",
-      "1800": "938d08bc:5e1214c5",
-      "3000": "339d3530:5e1214c5"
+      "600": "74182495:0cce5dc5",
+      "1800": "74182495:0cce5dc5",
+      "3000": "74182495:0cce5dc5"
     },
     "set:Microsoft - MSX2/Super Rambo Special (Japan).zip": {
       "system": "MSX2",
