@@ -26,9 +26,9 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 6 partial, 2 in progress, 1 queued |
 | Core and CPU projects | 19 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 288,552 in 1,499 files |
+| Source lines (non-blank C# and assembly) | 289,030 in 1,499 files |
 | Test commands | 157 `NesTest` commands (`tools/NesTest/Program.cs`) |
-| Games checked by sweeps | 11,496 titles in 34 sets, 10,608 ok (92.3%) |
+| Games checked by sweeps | 11,496 titles in 34 sets, 10,610 ok (92.3%) |
 
 ## Platforms
 
@@ -49,9 +49,9 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 | [Commodore 64](#commodore-64) | partial | Commodore 64 (cartridges): 206 of 304 ok, 68 flagged, 2026-12-27<br>Commodore 64 (Tapes): 124 of 154 ok, 4 flagged (sample 154 of 1684 (every 11th, firmware zips left out)), 2026-12-21<br>Commodore 64 (PP, Preservation Project .nib disks): 79 of 152 ok, 56 flagged (sample 152 of 1665 (every 11th, firmware zips left out)), 2026-12-21 | 0 match, 5 close of 20 | Built-in, original optional | 10,266 | 15 | [core](cores/c64.md), [compat](compat/c64.md) |
 | [Commodore VIC-20](#commodore-vic-20) | partial | Commodore VIC-20: 209 of 287 ok, 58 flagged, 2026-12-24 | 0 match, 0 close of 20 | Built-in, original optional | 10,266 | 13 | [core](cores/vic20.md), [compat](compat/vic20.md) |
 | [MSX / MSX2](#msx--msx2) | partial | MSX: 474 of 545 ok, 71 flagged, 2026-12-27<br>MSX2: 122 of 149 ok, 27 flagged, 2026-12-27 | msx: 0 match, 4 close of 20; msx2: 0 match, 5 close of 20 | Built-in, original optional | 12,085 | 4 | [core](cores/msx.md), [compat](compat/msx.md) |
-| [Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx](#atari-2600--5200--7800--8-bit-computers--lynx) | in progress | Atari 2600: 470 of 482 ok, 8 flagged, 2026-12-21<br>Atari 5200: 67 of 71 ok, 3 flagged, 2026-12-27<br>Atari 7800: 55 of 59 ok, 3 flagged, 2026-12-27<br>Atari Lynx: 73 of 74 ok, 1 flagged, 2026-12-27<br>Atari 400/800/XL/XE: 3 of 8 ok, 2 flagged, 2026-12-27 | a2600: 0 match, 6 close of 20; a5200: 0 match, 5 close of 20; a7800: 0 match, 2 close of 20; lynx: 0 match, 9 close of 20 | None for the 2600; built-in firmware for the 5200, 7800, the Lynx and the 400/800/XL/XE (OS only, no BASIC), originals optional | 11,860 | 14 | [core](cores/atari8.md), [compat](compat/atari8.md) |
+| [Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx](#atari-2600--5200--7800--8-bit-computers--lynx) | in progress | Atari 2600: 470 of 482 ok, 8 flagged, 2026-12-21<br>Atari 5200: 67 of 71 ok, 3 flagged, 2026-12-27<br>Atari 7800: 55 of 59 ok, 3 flagged, 2026-12-27<br>Atari Lynx: 73 of 74 ok, 1 flagged, 2026-12-27<br>Atari 400/800/XL/XE: 3 of 8 ok, 2 flagged, 2026-12-27 | a2600: 0 match, 6 close of 20; a5200: 0 match, 5 close of 20; a7800: 0 match, 2 close of 20; lynx: 0 match, 9 close of 20 | None for the 2600; built-in firmware for the 5200, 7800, the Lynx and the 400/800/XL/XE (OS only, no BASIC), originals optional | 12,187 | 14 | [core](cores/atari8.md), [compat](compat/atari8.md) |
 | [FM Towns](#fm-towns) | partial | FM Towns: 7 of 9 ok, 2 flagged, 2026-12-27 | - | Original only (for now) | 7,350 | 6 | [core](cores/fmtowns.md), [compat](compat/fmtowns.md) |
-| [Atari Jaguar](#atari-jaguar) | in progress | Atari Jaguar: 44 of 46 ok, 2 flagged, 2026-12-27 | - | Built-in boot; the original boot ROM optional | 4,081 | 4 | [core](cores/jaguar.md), [compat](compat/jaguar.md) |
+| [Atari Jaguar](#atari-jaguar) | in progress | Atari Jaguar: 46 of 46 ok, 2026-12-27 | - | Built-in boot; the original boot ROM optional | 4,408 | 3 | [core](cores/jaguar.md), [compat](compat/jaguar.md) |
 | [Atari ST](#atari-st) | queued | - | - | - | - | 0 | - |
 
 ## Platforms and variants
@@ -333,11 +333,11 @@ Firmware: None yet: Built-in refuses to start with a message. docs/cleanroom/FMT
 
 ### Atari Jaguar
 
-Atari. Status: **in progress** (branch `jaguar`). Being built on branch jaguar: the 68000 (the shared src/M68kCore), Tom (GPU RISC, Object Processor, blitter, video timing) and Jerry (DSP RISC, timers, I2S sound, joystick ports) from Atari's Technical Reference, with a built-in boot that starts cartridges in the state the original boot ROM leaves. Most commercial games reach their title screens and menus; timing is approximate.
+Atari. Status: **in progress** (branch `jaguar`). Being built on branch jaguar: the 68000 (the shared src/M68kCore), Tom (GPU RISC, Object Processor, blitter, video timing) and Jerry (DSP RISC, timers, I2S sound, UART, joystick ports) from Atari's Technical and Software Reference manuals, with a built-in boot that starts cartridges in the state the original boot ROM leaves. Most commercial games reach their title screens, menus and play; bus timing follows the manuals' priorities and rates in a simple form.
 
 | Variant | Status | Notes |
 |---|---|---|
-| Atari Jaguar | in progress | Built on branch jaguar: memory map and MEMCON, GPU and DSP (all instructions, both register banks, interrupts, divider, MAC, the DSP's modulo addressing), Object Processor (bit-mapped, scaled, GPU, branch and stop objects; 1-24 bits a pixel; CLUT; RMW and transparency), blitter (pixel, phrase and Gouraud / Z modes, LFU, comparators, the A1 fractional steps; done at once with an estimated busy time), PIT and the Jerry timers, the I2S DAC output at 48 kHz, two joypads with keypads, the cartridge EEPROM (wiring unverified), NTSC and PAL. Not built: bus contention and the processors' real speeds, interlace, the UART, collision stops. |
+| Atari Jaguar | in progress | Built on branch jaguar: memory map and MEMCON, the cartridge window (repeating images smaller than 6 MB), GPU and DSP (all instructions, both register banks, interrupts, divider, MAC, the DSP's modulo addressing; the scoreboard's wait states and the divide unit's sixteen ticks), Object Processor (bit-mapped, scaled, GPU, branch and stop objects; 1-24 bits a pixel; CLUT; RMW and transparency; its time on each line), blitter (pixel, phrase and Gouraud / Z modes, signed intensity increments, the LFU, comparators, the A1 fractional steps; done at once with a busy time from the manual's memory cycles), the bus priorities (the 68000 waits for the Object Processor and, unless it is under interrupt, for the blitter), PIT and the Jerry timers, the UART with nothing connected, the I2S DAC output at 48 kHz, two joypads with keypads, the cartridge EEPROM (wiring unverified), NTSC and PAL; the picture at its real pixel width (356 four-clock pixels across 4:3), PWIDTH per line and the border colour. Not built: interlace, collision stops, JagLink. |
 | Atari Jaguar CD | queued | Not started. |
 
 Firmware: BeamRacer's boot (src/AtariCore/Jaguar/JaguarBoot.cs) sets MEMCON, the video timing, the object list, the joystick and Jerry's registers to the values the original boot ROM was seen to leave (black-box, docs/cleanroom/JAGUAR.md), then starts the cartridge at its start address (802000h for cartridges) with the 68000 in supervisor mode. It shows no logo and does not check the cartridge. jagboot.rom (128 KB) from the platform's settings, the system folder (libretro), or the library scan (catalog platform "jaguar"); it runs its logo and cartridge check, then starts the game.
@@ -443,8 +443,8 @@ As stated in the repository (the source column says where); `docsite` does not r
 | FM Towns | FM Towns chips, floppy and CD images, the CD drive's handshakes, input; boot of a floppy the test writes (with the user's ROMs) | `NesTest fmtownstest --roms <folder>` | all passed | tools/NesTest/FmTownsTest.cs |
 | FM Towns | Core contract: determinism, rewind, run-ahead, netplay, movies (with FMTOWNS_ROMS) | `NesTest coretest` | all passed | tools/NesTest/CoreTest.FmTowns.cs |
 | FM Towns | Boot sweep of the user's FM Towns discs (60 s each, original ROMs, no pictures kept) | `NesTest fmtownssweep <folder> --roms <folder> --json docs/site/data/compat/fmtowns.json` | 7 of 9 started | tools/NesTest/FmTownsProbe.cs |
-| Atari Jaguar | Jaguar test programs (GPU / DSP instructions, Object Processor, CRY / RGB colour, blitter, file formats, the whole machine: video interrupt, GPU / DSP start, DSP sound, joypads, states, built-in boot) | `NesTest jaguartest` | all pass (147 checks); 14 deliberate breaks each caught | tools/NesTest/JaguarTest.cs |
-| Atari Jaguar | Speed (one thread, scripted input, 1200 frames) | `NesTest consolebench <game>... --frames 1200` | Tempest 2000 148 fps, Doom 164, Alien vs Predator 190, Rayman 323, Cybermorph 181, Fight for Life 58 (103% of real time); no allocation a frame | branch jaguar |
+| Atari Jaguar | Jaguar test programs (GPU / DSP instructions and the scoreboard's wait states, Object Processor, CRY / RGB colour, blitter, file formats, the whole machine: video interrupt, GPU / DSP start, DSP sound, joypads, states, built-in boot, the picture's columns and PWIDTH per line; the UART, the cartridge window, IINC's sign, B_CMD's diagnostic bit, the blitter's and Object Processor's times, the 68000's bus priority) | `NesTest jaguartest` | all pass (177 checks); 32 deliberate breaks each caught (14 before, 18 this round) | tools/NesTest/JaguarTest.cs |
+| Atari Jaguar | Speed (one thread, scripted input, 1200 frames) | `NesTest consolebench <game>... --frames 1200` | Fight for Life 242 fps (25% of real time; was 55, 108%), Tempest 2000 204 (29%; was 141), Doom 198 (30%; was 168), Alien vs Predator 193 (31%; was 203), Cybermorph 147 (41%; was 191); all 46 games at least twice real time (the slowest, Bubsy, 125 fps, 48%); no allocation a frame | branch jaguar |
 | all | System-neutral services on a test core and the real cores (rewind, run-ahead, rollback, movies, RAM search, achievements, pacing) | `NesTest coretest` | pass (per the commits that added each core) | commit messages |
 | all | Platform plugin loader and contract with the sample plugin | `NesTest plugintest` | pass | commit message of the plugin SDK |
 | all | Parser fuzzing (files and packets) | `NesTest fuzz` | no recorded totals | tools/NesTest/FuzzTest.cs |
@@ -455,7 +455,7 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 
 | Project | Files | Lines |
 |---|---|---|
-| `src/AtariCore` | 65 | 11,097 |
+| `src/AtariCore` | 65 | 11,424 |
 | `src/BeamRacer.Avalonia` | 22 | 2,371 |
 | `src/BeamRacer.Host` | 63 | 7,307 |
 | `src/BeamRacer.Libretro` | 23 | 1,469 |
@@ -485,8 +485,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `tools/Feasibility` | 3 | 470 |
 | `tools/FeasibilityAndroid` | 1 | 61 |
 | `tools/FeasibilityKernels` | 30 | 5,005 |
-| `tools/NesTest` | 252 | 76,034 |
-| total | 1,499 | 288,552 |
+| `tools/NesTest` | 252 | 76,185 |
+| total | 1,499 | 289,030 |
 
 ## Compatibility statuses
 
