@@ -14,8 +14,8 @@ static partial class Program
     {
         int fail = 0;
         void Check(bool ok, string what) { if (!ok) { fail++; Console.Error.WriteLine("selftest: atari: FAIL " + what); } }
-        // the 2600's, 5200's and 7800's 320-wide pictures: the window's front is 256 wide (the full width goes through the HD picture, as the Mega Drive's)
-        foreach (var (id, file, w, h) in new[] { ("atari.2600", "bars2600.a26", 256, 228), ("atari.5200", "box5200.a52", 256, 240), ("atari.7800", "box7800.a78", 256, 240), ("atari.lynx", "box_lynx.lnx", 160, 102) })
+        // the 2600's, 5200's, 7800's and the Jaguar test program's 320-wide pictures: the window's front is 256 wide (the full width goes through the HD picture, as the Mega Drive's)
+        foreach (var (id, file, w, h) in new[] { ("atari.2600", "bars2600.a26", 256, 228), ("atari.5200", "box5200.a52", 256, 240), ("atari.7800", "box7800.a78", 256, 240), ("atari.lynx", "box_lynx.lnx", 160, 102), ("atari.jaguar", "box_jaguar.abs", 256, 231) })
         {
             var platform = Platforms.Find(id);
             var rom = FindUp(Path.Combine("tools", "NesTest", "fixtures", "atari", file));

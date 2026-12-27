@@ -148,6 +148,9 @@ public sealed partial class Jaguar : IPlatformCore
         int lines = LinesPerField;
         int outLine = 0;
         _frameWidth = PictureWidth();
+        _shownWidth = ShownWidth(_frameWidth);
+        if (_shownWidth != _frameWidth)
+            for (int x = 0; x < _shownWidth; x++) _xMap[x] = (short)(x * _frameWidth / _shownWidth);
         for (Line = 0; Line < lines; Line++)
         {
             Tom.LineStart = Clock;
@@ -168,12 +171,19 @@ public sealed partial class Jaguar : IPlatformCore
             RunLine(2L * Tom.HalfLine);
         }
         Frame++;
-        _width = _frameWidth;
+        _width = _shownWidth;
         if (outLine > 0) _height = outLine;
         else Array.Clear(_video, 0, _width * _height);
     }
 
-    [NonState] int _frameWidth = 320;
+    [NonState] int _frameWidth = 320, _shownWidth = 320;
+    [NonState] readonly short[] _xMap = new short[512];
+    [NonState] readonly uint[] _row = new uint[MaxWidth];
+
+    /// <summary>The width the apps are given: the picture's own width (356 is usual), which the apps spread across the 4:3
+    /// screen; the apps take at most 512 (PluginConsoleCore.SupportedSize), so a wider mode (PWIDTH 1 or 2) is resampled to 512.
+    /// A picture exactly 512 wide is shown as the Super NES's hi-res (two pixels a screen column), which is right for it.</summary>
+    static int ShownWidth(int width) => Math.Min(width, 512);
 
     /// <summary>The picture's width: the pixels from HDB1 to HDE at PWIDTH + 1 clocks each (half as many in RGB24 mode).</summary>
     int PictureWidth()
@@ -282,13 +292,15 @@ public sealed partial class Jaguar : IPlatformCore
         bool varmod = (vmode & 0x100) != 0;
         ushort[] lb = Tom.LineBuffer;
         int b = Tom.WriteB ? 720 : 0;
-        int row = y * width;
+        int row = y * _shownWidth;
+        uint[] dest = _video;
+        if (width != _shownWidth) { dest = _row; row = 0; }
         if (mode == 1)
         {
             for (int x = 0; x < width; x++)
             {
                 ushort lo = lb[b + 2 * x], hi = lb[b + 2 * x + 1];
-                _video[row + x] = 0xFF000000 | (uint)(lo & 0xFF) << 16 | (uint)(lo & 0xFF00) | (uint)(hi & 0xFF);
+                dest[row + x] = 0xFF000000 | (uint)(lo & 0xFF) << 16 | (uint)(lo & 0xFF00) | (uint)(hi & 0xFF);
             }
         }
         else
@@ -297,8 +309,13 @@ public sealed partial class Jaguar : IPlatformCore
             {
                 ushort p = lb[b + x];
                 bool rgb = varmod ? (p & 1) != 0 : mode != 0;
-                _video[row + x] = rgb ? JaguarColour.Rgb16(p) : _cry[p];
+                dest[row + x] = rgb ? JaguarColour.Rgb16(p) : _cry[p];
             }
+        }
+        if (dest == _row)
+        {
+            int at = y * _shownWidth;
+            for (int x = 0; x < _shownWidth; x++) _video[at + x] = _row[_xMap[x]];
         }
     }
 

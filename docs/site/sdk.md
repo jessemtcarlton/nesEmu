@@ -81,7 +81,7 @@ BeginSpeculation() / EndSpeculation()       run-ahead and rollback frames
 SettingsChanged(view)       for "apply immediately" settings
 ```
 
-The app calls a core from one thread at a time. Pictures can be up to 256 x 240, 320 wide or 512 wide (up to 480 lines).
+The app calls a core from one thread at a time. Pictures can be 1 to 512 wide and up to 480 lines; a picture wider than 256 fills the same 4:3 frame (512 wide is taken as the Super NES's hi-res).
 Audio can be any rate from 8 to 192 kHz, mono or stereo; the app resamples it.
 
 The app wraps every plugin core in `PluginConsoleCore` (`src/NesCore/Systems`), the same internal interface the built-in

@@ -211,3 +211,11 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **No achievements.** RetroAchievements has a console id (58) but publishes no hash method for the FM Towns. (`src/NesCore/Achievements/AchievementSession.cs`)
 - **Android: one disc, no swaps.** Android opens an FM Towns CD from the library folder (the track files beside it) and puts only that disc in the drive. (`src/NesAndroid/EmulatorHost.FmTowns.cs`)
 
+## Atari Jaguar
+
+- **Approximate timing.** The 68000 and the two RISCs run in 64-clock slices with no bus contention; a blit is done at once and its status reads busy for an estimate of its length (unverified). Games that depend on exact timing may run at the wrong pace or wait forever. (`src/AtariCore/Jaguar/Jaguar.cs, Blitter.cs`)
+- **Alien vs Predator's colours.** Alien vs Predator's picture comes out in washed-out greens and yellows; Kasumi Ninja's and Rayman's colours are partly wrong. Cause not traced (unverified: likely a blitter mode its 3D and shading code uses). (`docs/site/data/compat/jaguar.json`)
+- **Black last frames.** In the compat sweep (60 s, scripted input) the last frame is black for Club Drive (blank from frame 901), Doom, Defender 2000 and NBA Jam, and Flip Out! freezes on a dark screen from frame 313. Doom, Defender 2000 and NBA Jam show pictures earlier (Doom its 3D view at frame 1500, with wrong colours). Causes not traced (unverified). (`docs/site/data/compat/jaguar.json`)
+- **The wave table ROM.** Jerry's wave tables at F1D000h hold BeamRacer's own tables of the documented shapes, not the console's values. (`src/AtariCore/Jaguar/Jerry.cs`)
+- **Sweep, Atari Jaguar.** 0 fail, 0 unsupported, 2 flagged of 46 (2026-12-27): [list](compat/jaguar.md).
+

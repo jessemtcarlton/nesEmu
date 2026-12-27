@@ -15,7 +15,7 @@ See the compatibility page for the sweep.
 |---|---|
 | CPUs | 68000 at 13.3 MHz (half the 26.59 MHz system clock); the GPU (Tom) and DSP (Jerry) RISC processors at the system clock |
 | Line / frame | HP + 1 clocks a half line (1690 clocks a line NTSC as the boot ROM sets it), VP + 1 half lines a field (262 lines NTSC, 312 PAL) |
-| Picture | the Object Processor's line buffer from HDB1 to HDE at PWIDTH + 1 clocks a pixel (usually 320-360 wide), the lines from VDB to VBB / VDE |
+| Picture | the Object Processor's line buffer from HDB1 to HDE at PWIDTH + 1 clocks a pixel (usually 320-360 wide), the lines from VDB to VBB / VDE; given to the apps at its own width (they spread it across the 4:3 screen), resampled to 512 when wider |
 | Colour | CRY (the manual's red / green / blue tables times the intensity), RGB16, RGB24, mixed CRY / RGB |
 | Sound | the DSP's I2S output (the two DAC registers) sampled at 48 kHz, stereo; muted until JOYSTICK bit 8 is set |
 | Media | `.j64` / `.jag` (cartridge images), `.rom` (cartridge images without the 8 KB signature block, recognised by size), `.abs` (DRI / COFF programs, loaded into DRAM) |
@@ -64,8 +64,9 @@ interrupts the GPU and runs it ahead until it writes OBF (at most to the end of 
 
 - Timing: the 68000 and the RISCs run in slices without bus contention. Blits and Object Processor work take no time
   from the processors (a blit's status reads busy for an estimate of its length).
-- Some 3D games draw with wrong colours (Doom's and Alien vs Predator's views look washed out) and a few stay black (Club
-  Drive, Super Burnout, Pitfall, Towers II, Flip Out!). See the compatibility page.
+- Alien vs Predator's colours are wrong (washed-out greens), Kasumi Ninja's and Rayman's partly; cause not traced (unverified).
+- In the compat sweep the last frame is black for Club Drive, Doom, Defender 2000 and NBA Jam, and Flip Out! freezes on a dark
+  screen; causes not traced (unverified). See the compatibility page.
 - Not modelled: blitter collision stops, phrase-mode edge pixels written back from the destination, interlace (both fields
   are drawn the same), the border colour, and the UART (no JagLink or CatBox).
 - The wave table ROM holds BeamRacer's own tables of the documented shapes, not the console's values.

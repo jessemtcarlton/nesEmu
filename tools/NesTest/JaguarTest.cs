@@ -498,7 +498,14 @@ static class JaguarTest
         cart[0x2000] = 0x60; cart[0x2001] = 0xFE; // BRA *
         var g = new Jaguar();
         g.Load(new BeamRacer.Sdk.LoadRequest { Image = cart, FileName = "t.j64", Settings = PluginSettings.Defaults(entry) });
+        g.RunFrame(); g.RunFrame();
+        Check("the boot's picture is 320 wide", g.VideoWidth == 320 && PluginConsoleCore.SupportedSize(g.VideoWidth, g.VideoHeight), $"({g.VideoWidth}x{g.VideoHeight})");
+        g.Write16(0xF0003C, (ushort)(g.Tom.Hde + 72)); // HDE 18 pixels later: 338 wide
         g.RunFrame();
+        Check("a 338-wide picture is given at its own width (a size the apps show)", g.VideoWidth == 338 && PluginConsoleCore.SupportedSize(g.VideoWidth, g.VideoHeight), $"({g.VideoWidth}x{g.VideoHeight})");
+        g.Write16(0xF00028, (ushort)(g.Tom.Vmode & ~0xE00 | 1 << 9)); // PWIDTH 2 clocks a pixel: 676 wide
+        g.RunFrame();
+        Check("a 676-wide picture is resampled to 512", g.VideoWidth == 512 && PluginConsoleCore.SupportedSize(g.VideoWidth, g.VideoHeight), $"({g.VideoWidth}x{g.VideoHeight})");
         Check("built-in boot starts the cartridge", g.Cpu.PC == 0x802000 && g.Cpu.SR == 0x2000 && g.Tom.Vp == 0x20B && g.MemoryConfigured, $"(pc {g.Cpu.PC:X6} sr {g.Cpu.SR:X4})");
     }
 

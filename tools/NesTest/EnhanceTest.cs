@@ -208,6 +208,15 @@ static partial class EnhanceTest
                 }
                 case ConsoleSystem.Atari8Bit:
                     return CompatTest.BootA8(path);
+                case var _ when Platforms.Find(sys) is { Platform: not null } entry: // a plugin platform, loaded as the compat sweep does
+                {
+                    var pc = new PluginConsoleCore(entry) { SampleRate = 48000 };
+                    byte[] data = File.ReadAllBytes(path);
+                    string name = Path.GetFileName(path);
+                    if (RomFiles.IsZip(data)) (data, name, _, _) = RomFiles.ExtractRom(data, name, entry.Extensions);
+                    pc.Load(data, name, PluginSettings.Defaults(entry), null, 48000);
+                    return pc;
+                }
                 default:
                     why = "no enhancements for " + sys;
                     return null;

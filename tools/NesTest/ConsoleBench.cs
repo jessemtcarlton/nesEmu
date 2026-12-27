@@ -31,6 +31,7 @@ static class ConsoleBench
         if (roms.Count == 0) { Console.WriteLine("usage: consolebench <rom|zip>... [--frames N] [--no-input]"); return 2; }
         // the pad of a frame: the scripted one, or none (--no-input, the bench on main)
         uint Pad(IConsoleCore c, int f) => noInput ? 0 : EnhanceTest.Script(c, f);
+        CoreTest.AtariEntry(AtariCore.Atari2600Platform.Id); // the platforms built in from source, registered as the apps do
         var samples = new float[16384];
         int bad = 0;
         foreach (var path in roms)

@@ -55,7 +55,15 @@ building) on NTSC and PAL settings:
 - A RISC interrupt request while its enable is off is dropped, not latched.
 - Which line buffer a GPU write to F01800h goes to while the Object Processor is between lines; the RGB24 background clear.
 - The blitter's I0-I3 / Z0-Z3 lane order (I0 = the leftmost pixel of a phrase), collision stops, phrase-mode edge pixels (left
-  as they were), timing (a blit finishes when B_CMD is written).
+  as they were), timing: a blit's writes are done when B_CMD is written, and B_CMD's idle bit reads 0 for outer x (steps x (1 +
+  reads) + 4) clocks after that (BeamRacer's estimate; games that start blits back to back, such as Fight for Life, wait on it).
+- The Object Processor runs on every half-line pair from VDB to VDE, VDE FFFFh meaning to the end of the field (the manual's
+  advice), so the vertical blank's lines run it too: Atari Karts puts its GPU object there. Lines are shown from VDB to
+  the lesser of VBB and VDE.
+- The +8000h copy of Tom's and Jerry's internal space (the manual's 32-bit path for the RISC RAM) answers reads as well as
+  writes: Alien vs Predator and Double Dragon V copy GPU code there with the blitter at 8 bits a pixel, which reads the
+  phrase back before it writes.
+- A GPU object runs the GPU until it writes OBF, at most to the end of the line.
 - The EEPROM wiring on GPIO0 / GPIO1 and JOYSTICK bit 0.
 - Port 2's data lines in the same order as port 1's.
 - The picture window (HDB1 to HDE at PWIDTH + 1 clocks a pixel; no border shown), interlace (fields are drawn the same).
