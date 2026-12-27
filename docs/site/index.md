@@ -26,7 +26,7 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 6 partial, 1 in progress, 2 queued |
 | Core and CPU projects | 19 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 274,696 in 1,455 files |
+| Source lines (non-blank C# and assembly) | 274,895 in 1,456 files |
 | Test commands | 154 `NesTest` commands (`tools/NesTest/Program.cs`) |
 | Games checked by sweeps | 11,423 titles in 32 sets, 10,512 ok (92.0%) |
 
@@ -38,7 +38,7 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 |---|---|---|---|---|---|---|---|
 | [NES / Famicom](#nes--famicom) | done | NES / Famicom (No-Intro, headered): 1262 of 1392 ok, 123 flagged, 2026-12-19 | 20 match, 0 close of 20 | None for cartridges; FDS built-in, original optional | 13,634 | 10 | [core](cores/nes.md), [compat](compat/nes.md) |
 | [Game Boy / Game Boy Color](#game-boy--game-boy-color) | done | Game Boy (No-Intro): 1047 of 1051 ok, 1 flagged, 2026-12-19<br>Game Boy Color (No-Intro): 916 of 928 ok, 4 flagged, 2026-12-19 | gb: 14 match, 5 close of 20; gbc: 0 match, 6 close of 20 | Built-in; original optional | 4,980 | 9 | [core](cores/gb.md), [compat](compat/gb.md) |
-| [Super NES / Super Famicom](#super-nes--super-famicom) | done | Super NES / Super Famicom (No-Intro): 1561 of 1746 ok, 160 flagged, 2026-12-27<br>Satellaview (branch nintendo-odd, not merged): 177 of 212 ok, 5 flagged, 2026-12-20<br>Super NES / Super Famicom, Super FX games: 9 of 9 ok, 2026-12-27<br>Super NES / Super Famicom, SA-1 games: 33 of 34 ok, 1 flagged, 2026-12-27 | 7 match, 10 close of 20 | Built-in; none needed | 8,948 | 30 | [core](cores/snes.md), [compat](compat/snes.md) |
+| [Super NES / Super Famicom](#super-nes--super-famicom) | done | Super NES / Super Famicom (No-Intro): 1561 of 1746 ok, 160 flagged, 2026-12-27<br>Satellaview (branch nintendo-odd, not merged): 177 of 212 ok, 5 flagged, 2026-12-20<br>Super NES / Super Famicom, Super FX games: 9 of 9 ok, 2026-12-27<br>Super NES / Super Famicom, SA-1 games: 33 of 34 ok, 1 flagged, 2026-12-27 | 7 match, 10 close of 20 | Built-in; none needed | 9,049 | 29 | [core](cores/snes.md), [compat](compat/snes.md) |
 | [Game Boy Advance](#game-boy-advance) | done | Game Boy Advance: 1509 of 1543 ok, 2026-12-27 | 10 match, 8 close of 20 | Built-in; original optional | 4,833 | 16 | [core](cores/gba.md), [compat](compat/gba.md) |
 | [SG-1000 / Master System / Game Gear](#sg-1000--master-system--game-gear) | done | SG-1000: 73 of 73 ok, 2026-12-27<br>Master System / Mark III (No-Intro): 347 of 348 ok, 2026-12-20<br>Game Gear (No-Intro): 353 of 354 ok, 2026-12-20 | sg1000: 3 match, 17 close of 20; sms: 18 match, 2 close of 20; gg: 20 match, 0 close of 20 | None needed | 3,105 | 10 | [core](cores/sega8.md), [compat](compat/sega8.md) |
 | [Mega Drive / Genesis / 32X / Sega CD](#mega-drive--genesis--32x--sega-cd) | done | Mega Drive / Genesis (No-Intro): 923 of 932 ok, 6 flagged, 2026-12-20<br>32X: 34 of 34 ok, 2026-12-27<br>Sega CD / Mega-CD: 14 of 62 ok, 48 flagged, 2026-12-23<br>Sega CD / Mega-CD (the user's BIOS files: bios_CD_U/E/J.bin): 51 of 62 ok, 11 flagged, 2026-12-23 | md: 14 match, 6 close of 20; 32x: 0 match, 9 close of 20; segacd: 0 match, 0 close of 6 | None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional | 12,280 | 14 | [core](cores/md.md), [compat](compat/md.md) |
@@ -367,7 +367,7 @@ As stated in the repository (the source column says where); `docsite` does not r
 | Game Boy / Game Boy Color | Built-in boot programs against 8 header cases | `NesTest gbboot` | match apart from documented differences | commit 3ec274f message |
 | Game Boy / Game Boy Color | Regression baselines (RAM + picture hashes at frames 600/1800/3000) | `NesTest baseline check tools/NesTest/baselines/gb-library.json (and gbc-library.json)` | 1051 GB + 928 GBC entries | tools/NesTest/baselines |
 | Super NES / Super Famicom | SingleStepTests 65816 | `NesTest snestest --part cpu` | 5,080,136 / 5,080,400 (the rest: emulation-mode (dp,X) page wrap, following a hardware note) | commit 8c6462a |
-| Super NES / Super Famicom | SingleStepTests SPC700 | `NesTest snestest --part spc` | all pass | commit 8c6462a |
+| Super NES / Super Famicom | SingleStepTests SPC700 | `NesTest snestest --part spc` | 254000 / 254000; every case also stopped after each of its cycles and gone on with (how the console stops the SPC700 at its own moment), with the same cycles, registers and memory | branch snes-spc-substep |
 | Super NES / Super Famicom | gilyon cputest-basic/full, spctest; krom CPU tests | `NesTest snestest --part roms` | all Success; krom 30/30 | commit d6013bf |
 | Super NES / Super Famicom | Enhancement chips | `NesTest sneschips` | 50 DSP-1 checks (c31ea93), plus DSP-2, Cx4 and ST010 checks | commit messages |
 | Super NES / Super Famicom | SA-1 on synthetic cartridges | `NesTest sa1test` | 105 / 105 | branch snes-sa1 |
@@ -375,7 +375,7 @@ As stated in the repository (the source column says where); `docsite` does not r
 | Super NES / Super Famicom | PeterLemon GSUTest (31 instruction programs) | `NesTest sneschips trace <rom> 300 --pngs 300` | all rows PASS (pictures looked at) | branch snes-superfx |
 | Super NES / Super Famicom | H/V timer IRQ inside the DRAM refresh | `NesTest gsutest` | an HTIME of 8Ch inside the refresh raises the IRQ (fixed on branch snes-superfx: HTIME 83h-8Ch always, up to about 8Fh, were lost before; Ring ni Kakero, HTIME 8Eh, changed in the baseline) | branch snes-superfx |
 | Super NES / Super Famicom | Auto-joypad read timing (synthetic program, H/V counter latch) | `NesTest snestest --part joypad` | 7 / 7: first read at H=74.5, starts within H=32.5-95.5 on a 256-clock grid, 4224 clocks long; over 2000 NTSC and 2000 PAL frames every start is 2 mod 4 clocks into line 225, at 64 (NTSC) or 8 (PAL) places in H=32.5-95.5 | branch snes-aero-hang |
-| Super NES / Super Famicom | Port writes seen from their cycle, both ways (synthetic programs on both CPUs) | `NesTest snestest --part ports` | 16 / 16: about 8000 of 25700 reads of $2140 fall inside the SPC700's writing instruction and see the value from before its write; about 1340 of 9390 SPC700 reads of $F4 fall inside the instruction crossing a CPU write and see the last write before their cycle, none run ahead of a CPU write, and the queue holds no due write after a frame; with a CPU read of port 0 before each write, 329 of 9390 reads run ahead (measured, a known issue); a DMA of 256 bytes to $2140 again and again leaves at most 33 writes waiting (the queue holds 64; with 16 it overflows and reads go wrong) and every read sees the last write due; a port clear ($F1 bit 4) clears a CPU write due before it and keeps one in its cycle or later | branch snes-aero-hang |
+| Super NES / Super Famicom | Port writes seen from their cycle, both ways (synthetic programs on both CPUs) | `NesTest snestest --part ports` | 19 / 19: about 8000 of 25700 reads of $2140 fall inside the SPC700's writing instruction and see the value from before its write; about 1340 of 9390 SPC700 reads of $F4 fall inside the instruction crossing a CPU write and see the last write before their cycle, none run ahead of a CPU write, and the queue holds no due write after a frame; with a CPU read of port 0 before each write none run ahead either (329 of 9390 did before the SPC700 was stopped at the CPU's moment), and at each CPU read the SPC700 stands exactly at the CPU's moment; a state saved with an SPC700 instruction stopped partway runs the same in a second console; a DMA of 256 bytes to $2140 again and again leaves at most 33 writes waiting (the queue holds 64; with 16 it overflows and reads go wrong) and every read sees the last write due; a port clear ($F1 bit 4) clears a CPU write due before it and keeps one in its cycle or later | branch snes-spc-substep |
 | Super NES / Super Famicom | NMI enabled during the vblank (synthetic program) | `NesTest snestest --part nmi` | 2 / 2: taken after the instruction that follows STA $4200, as fullsnes describes; two NMIs raised together are taken once | branch snes-aero-hang |
 | Super NES / Super Famicom | V-IRQ raised by a write to $4200 or VTIME (synthetic program) | `NesTest snestest --part irq` | 4 / 4: turning the V-only IRQ off and on again on line VTIME after H=2.5 raises it, and so does setting VTIME to the current line; writing $4200 again with the condition already true, or turning the IRQ on on another line, raises nothing (fixed on branch snes-robocop-blink: RoboCop versus The Terminator was black in every second frame) | branch snes-robocop-blink |
 | Super NES / Super Famicom | Games that depend on the auto-joypad, port, NMI and IRQ timing (opt-in, the user's games) | `NesTest snestest --roms <Super NES folder>` | 9 / 9: Aero the Acro-Bat 1 and 2 past the Iguana logo; Parlor! Mini 6, Sankyo Fever! Fever!, Dream Basketball - Dunk & Hoop, Mega Man Soccer and The Lost Vikings 1 and 2 still running after frame 2200; RoboCop versus The Terminator showing a picture in every frame from 2200 to 3000; a missing game fails (Aero failed before the auto-joypad fix, the pachinko games without the SPC700-to-CPU port fix, Dream Basketball without the CPU-to-SPC700 one, Mega Man Soccer with the NMI taken straight after enabling it, the Lost Vikings games with the CPU-to-SPC700 details wrong, RoboCop black in every second frame without the V-IRQ raised by a $4200 write) | branch snes-robocop-blink |
@@ -468,7 +468,7 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/PmCore` | 23 | 2,501 |
 | `src/Sh2Core` | 5 | 1,251 |
 | `src/SmsCore` | 16 | 2,282 |
-| `src/SnesCore` | 43 | 8,948 |
+| `src/SnesCore` | 44 | 9,049 |
 | `src/VbCore` | 14 | 2,199 |
 | `src/X86Core` | 13 | 3,908 |
 | `src/Z80Core` | 5 | 823 |
@@ -476,8 +476,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `tools/Feasibility` | 3 | 470 |
 | `tools/FeasibilityAndroid` | 1 | 61 |
 | `tools/FeasibilityKernels` | 30 | 5,005 |
-| `tools/NesTest` | 244 | 73,716 |
-| total | 1,455 | 274,696 |
+| `tools/NesTest` | 244 | 73,814 |
+| total | 1,456 | 274,895 |
 
 ## Compatibility statuses
 
