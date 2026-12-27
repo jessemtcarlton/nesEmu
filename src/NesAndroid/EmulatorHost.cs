@@ -190,7 +190,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     void LoadRomFile(byte[] data, string displayName, byte[]? patch, string? patchName, string? ephemeralName, GbCore.GbModel? gbModel, string? identityName)
     {
         var system = NesCore.Systems.RomFiles.Detect(data, displayName);
-        if (DiscSource != null && NesCore.Systems.RomFiles.IsCdName(displayName)) system = DiscSystem(); // the disc says (EmulatorHost.FmTowns.cs)
+        if (DiscSource != null && (NesCore.Systems.RomFiles.IsCdName(displayName) || NesCore.Media.CdImage.IsZipName(displayName))) system = DiscSystem(); // the disc says (EmulatorHost.FmTowns.cs)
         if (system != NesCore.Systems.ConsoleSystem.Nes) { LoadCartridgeGame(system, data, displayName, patch, patchName, ephemeralName, gbModel, identityName); lock (EmuLock) AnaglyphLoaded(null); return; } // EmulatorHost.System.cs
         Cartridge cart;
         lock (EmuLock) cart = Cartridge.Load(Nes, data, displayName, patch, patchName);

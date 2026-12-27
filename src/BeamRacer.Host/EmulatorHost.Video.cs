@@ -236,6 +236,18 @@ public sealed partial class EmulatorHost
                     cd.SixButton[0] = cd.SixButton[1] = mdSix;
                     return cd;
                 }
+                case ConsoleSystem.PcEngineCd:
+                {
+                    // the disc from its files, on BeamRacer's System Card
+                    if (rom == null) throw new InvalidOperationException("This game is held in memory only (received over netplay): it cannot be rendered");
+                    var pcd = new PceCore.Pce { SampleRate = 48000, TurboGrafxOverride = pceTg };
+                    var disc = NesCore.Media.CdImage.Open(rom);
+                    try { pcd.LoadCd(disc, Path.GetFileName(rom)); }
+                    catch { disc.Dispose(); throw; }
+                    pcd.Multitap = pceTap;
+                    Array.Fill(pcd.SixButton, pceSix);
+                    return pcd;
+                }
                 case ConsoleSystem.PcEngine:
                 case ConsoleSystem.SuperGrafx:
                     // the running console's region and pads, as the movie was recorded on

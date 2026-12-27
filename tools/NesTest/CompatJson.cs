@@ -52,6 +52,7 @@ static class CompatJson
         "A8" => ("atari8bit", "Atari 400/800/XL/XE"),
         "PCE" => ("pce", "PC Engine / TurboGrafx-16"),
         "SGX" => ("sgx", "SuperGrafx"),
+        "PCECD" => ("pcecd", "PC Engine CD-ROM² / TurboGrafx-CD (built-in System Card)"),
         "SCD" => ("segacd", "Sega CD / Mega-CD (built-in BIOS)"),
         "C64" => ("c64", "Commodore 64 (cartridges)"),
         "VIC20" => ("vic20", "Commodore VIC-20"),

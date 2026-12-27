@@ -34,6 +34,14 @@ public partial class MainActivity
         _host.DiscSource = (discs, Math.Max(0, first));
     }
 
+    /// <summary>A zip holding a disc image (a .cue with its tracks, a .chd): read in place like a loose disc, never into memory.</summary>
+    bool IsZippedDisc(Android.Net.Uri uri, string name)
+    {
+        if (!CdImage.IsZipName(name)) return false;
+        try { return CdImage.ZipDiscEntry(() => OpenSeekable(uri)) != null; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or Java.Lang.Exception) { return false; }
+    }
+
     /// <summary>A document opened as a seekable read-only stream (its file descriptor).</summary>
     Stream OpenSeekable(Android.Net.Uri u)
     {

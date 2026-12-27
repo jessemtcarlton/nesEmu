@@ -191,10 +191,10 @@ public sealed unsafe partial class EmulatorHost
         // the VIC-20 and the C64 open programs, cartridges, disks and tapes their own way (CbmContent: a zip's several files)
         // no siblings: on Android a game is a document, and its display name is not a file in this folder (a netplay game never is)
         var cbm = RomFiles.IsCommodore(system) ? CbmContent.Open(data, displayName, patch, siblings: false) : null;
-        if (system == ConsoleSystem.PcEngineCd) throw new InvalidDataException("PC Engine CD-ROM discs are not emulated yet.");
-        // a Sega CD disc is read in place (EmulatorHost.SegaCd.cs): its "image" is the disc's identity
+        // a Sega CD or PC Engine CD disc is read in place (EmulatorHost.SegaCd.cs, EmulatorHost.PceCd.cs): its "image" is the disc's identity
         FmTowns? townsDisc = null;
         var disc = system == ConsoleSystem.SegaCd ? PrepareDiscs(displayName)
+            : system == ConsoleSystem.PcEngineCd ? PreparePceDisc(displayName) // EmulatorHost.PceCd.cs
             : system == ConsoleSystem.FmTowns && RomFiles.IsCdName(displayName) ? PrepareTownsDisc(out townsDisc) // EmulatorHost.FmTowns.cs
             : default((byte[] Identity, Action Load)?);
         bool music = system == ConsoleSystem.Music; // a music rip: the music player (EmulatorHost.Music.cs)
@@ -269,6 +269,10 @@ public sealed unsafe partial class EmulatorHost
             }
             case ConsoleSystem.SegaCd:
                 core = Md;
+                load = disc!.Value.Load;
+                break;
+            case ConsoleSystem.PcEngineCd:
+                core = Pce;
                 load = disc!.Value.Load;
                 break;
             case ConsoleSystem.Vic20:

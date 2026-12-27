@@ -166,7 +166,7 @@ public sealed partial class Pce : ICartridgeCore
             throw new InvalidDataException("Save state is from another build");
         if (BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(16)) != ConsoleFlags) throw new InvalidDataException("Save state is for another console");
         uint bios = BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(20));
-        if (Cd != null && bios != Cd.BiosId && !Cd.CanUseBios(bios))
+        if (Cd != null && bios != Cd.BiosId && !PceCd.CanUseBios(bios))
             throw new InvalidDataException(BiosIds.Missing(ConsoleSystem.PcEngineCd, bios, "save state"));
         using var raw = new MemoryStream();
         try

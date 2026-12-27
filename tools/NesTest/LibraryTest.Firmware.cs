@@ -93,6 +93,10 @@ static partial class LibraryTest
             // hidden when nothing is found; the file next to the settings; a changed file is not used
             Eq("fw: section hidden without firmware", FirmwareReport.Lines(ConsoleSystem.VirtualBoy, idx).Count, 0);
             Check("fw: no tile line without firmware", FirmwareReport.Summary(ConsoleSystem.VirtualBoy, idx) == null);
+            // the PC Engine CD runs on BeamRacer's System Card only: its section says so with nothing found
+            var pceCd = FirmwareReport.Lines(ConsoleSystem.PcEngineCd, idx);
+            Check("fw: built-in System Card listed", pceCd.Count == 2 && pceCd[0].Heading && pceCd[0].Ok && pceCd[1].Text.Contains("BeamRacer's own System Card", StringComparison.Ordinal));
+            Eq("fw: built-in tile line", FirmwareReport.Summary(ConsoleSystem.PcEngineCd, idx), "BIOS: built-in");
             string saved = Path.Combine(dir, "firmware.json");
             idx.Save(saved);
             var back = FirmwareIndex.Load(saved);

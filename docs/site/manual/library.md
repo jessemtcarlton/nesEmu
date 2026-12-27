@@ -30,7 +30,7 @@ The button at the bottom right reads "Choose library folder…" until a folder i
   from the first game inside it. Files that are not games are skipped, and so are folders named in the No-Intro / Redump
   style after systems BeamRacer does not run (for example "Nintendo - Virtual Boy" or "Nintendo - Nintendo 64"), without
   being opened. Folders named after systems it runs ("Sega - Mega Drive - Genesis", "Sega - 32X", "Sega - Mega-CD - Sega CD", "NEC - PC Engine - TurboGrafx-16",
-  "NEC - PC Engine SuperGrafx", ...) are scanned.
+  "NEC - PC Engine SuperGrafx", "NEC - PC Engine CD-ROM2", ...) are scanned.
 
 ### The scan cache
 

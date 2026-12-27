@@ -16,6 +16,7 @@ for the project from public documentation. You can still give it the console's o
 | SG-1000, Master System, Game Gear | none | - | - |
 | Mega Drive / Genesis | none | - | - |
 | PC Engine / TurboGrafx-16, SuperGrafx (HuCards) | none | - | - |
+| PC Engine CD-ROM² / TurboGrafx-CD | the System Card | built in only: BeamRacer's own System Card (3.0, with the Super CD-ROM² RAM and the Arcade Card) is always used; the library's BIOS section lists original cards it finds as not used | - |
 | 32X | three boot ROMs | optional: built-in boot programs are included | `32X_G_BIOS.BIN` (68000 vectors, 256 bytes), `32X_M_BIOS.BIN` (master SH-2), `32X_S_BIOS.BIN` (slave SH-2) |
 | Sega CD / Mega-CD | the BIOS ROM (128 KB) | optional: a built-in BIOS is included | one per region: `bios_CD_U.bin` (USA), `bios_CD_E.bin` (Europe), `bios_CD_J.bin` (Japan); also found as `segacd_bios_us.bin`, `segacd_us.bin`, `mega-cd_bios_eu.bin`, `megacd_eu.bin`, `mega-cd_bios_jp.bin`, `megacd_jp.bin`; and as `us_scd1_9210.bin`, `eu_mcd1_9210.bin`, `jp_mcd1_9112.bin`, which are used only when the file's size and CRC32 match a known Sega CD BIOS (the match is unverified). These names are looked for in the settings folder (the data folder on desktop), BeamRacer's folder and the disc's folder |
 | VIC-20 | KERNAL, BASIC and character ROM | optional: BeamRacer's own KERNAL, BASIC and font are included | a zip or folder of the three ROMs (8 KB KERNAL, 8 KB BASIC, 4 KB characters); a 1541 drive ROM (16 KB) for the true drive |
