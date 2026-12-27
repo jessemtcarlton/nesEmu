@@ -304,3 +304,19 @@ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
 IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
 WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+==============================================================================
+Shinonome fonts 0.9.11 (the PC Engine CD-ROM System Card's kanji font,
+src/PceCore/Resources/kanji.bin) - public domain
+http://openlab.ring.gr.jp/efont/shinonome/
+
+The Electronic Font Open Laboratory (/efont/), 2001. All font data, documents
+and scripts in the Shinonome archive are offered as public domain; the authors
+listed in its AUTHORS file (16-dot design: Yasuyuki Furukawa; 12-dot: Yasuyuki
+Furukawa, from the "kaname-alter" font of Kurihara and Nakamura, by their
+permission) declare that they will not exercise their rights. They may be
+modified, converted, embedded and redistributed freely. No warranty.
+
+BeamRacer uses the JIS X 0208 rows 1-8 and 16-47 of shnmk16.bdf and shnmk12.bdf,
+converted to a plain bitmap file. No condition binds this use; the notice is
+given as a courtesy.
