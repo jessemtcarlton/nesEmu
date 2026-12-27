@@ -116,9 +116,12 @@ public partial class LibraryActivity : Activity
         bar.AddView(open, new LinearLayout.LayoutParams(-2, -2) { RightMargin = p8 });
         bar.AddView(add, new LinearLayout.LayoutParams(-2, -2) { RightMargin = p8 });
         bar.AddView(_artBtn, new LinearLayout.LayoutParams(-2, -2) { RightMargin = p8 });
+        var help = UiUtil.Btn(this, "Help");
+        help.Click += (_, _) => HelpActivity.Open(this, NesCore.Help.HelpTopics.AndroidLibrary); // context help; the contents are one tap away
+        bar.AddView(help, new LinearLayout.LayoutParams(-2, -2) { RightMargin = p8 });
         bar.AddView(close);
         // one line of buttons of one height: on a narrow screen the bar scrolls sideways instead of wrapping its last button
-        foreach (var b in new[] { open, add, _artBtn, close }) b.SetSingleLine(true);
+        foreach (var b in new[] { open, add, _artBtn, help, close }) b.SetSingleLine(true);
         var barScroll = Scroller();
         barScroll.AddView(bar);
         root.AddView(barScroll);

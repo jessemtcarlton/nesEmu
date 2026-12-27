@@ -57,7 +57,7 @@ public class DisplayActivity : Activity
 
         var title = UiUtil.TitleText(this, "", 22);
         title.Text = "Display";
-        root.AddView(title);
+        root.AddView(HelpActivity.TitleRow(this, title, NesCore.Help.HelpTopics.AndroidDisplay)); // context help
 
         var list = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Vertical };
         var sv = new ScrollView(this);

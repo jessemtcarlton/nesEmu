@@ -472,8 +472,11 @@ public partial class MainActivity
         Row(PanelButton("Debugger / viewers…", () => { if (!HardcoreBlocked("The debugger")) Leave(OpenDebug)(); }, () => !_host.Hardcore));
         Caption(() => _host.Hardcore ? "Off in hardcore mode." : "");
 
-        // ---- About
+        // ---- Help & about
         Section(MenuScope.About);
+        Row(PanelButton("BeamRacer help…", Leave(() => HelpActivity.Open(this, ""))), // the manual, tools and Lua manual, offline (HelpActivity.cs)
+            PanelButton("This menu, explained…", Leave(() => HelpActivity.Open(this, NesCore.Help.HelpTopics.AndroidMenu))));
+        if (_tv) Row(PanelButton("BeamRacer on a TV…", Leave(() => HelpActivity.Open(this, NesCore.Help.HelpTopics.AndroidTv))));
         Row(PanelButton("About BeamRacer…", ShowAbout));
         Row(PanelButton("Licences…", ShowLicences));
 

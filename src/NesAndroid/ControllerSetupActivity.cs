@@ -88,7 +88,7 @@ public class ControllerSetupActivity : Activity
 
         var title = UiUtil.TitleText(this, "", 22);
         title.Text = "Controllers";
-        root.AddView(title);
+        root.AddView(HelpActivity.TitleRow(this, title, NesCore.Help.HelpTopics.AndroidControllers)); // context help
 
         var tabs = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
         string[] names = { "Players", "Buttons", "Hotkeys" };

@@ -56,7 +56,7 @@ public class NetplayActivity : Activity
 
         var title = UiUtil.TitleText(this, "", 22);
         title.Text = "Netplay (rollback, 2-5 players)";
-        root.AddView(title);
+        root.AddView(HelpActivity.TitleRow(this, title, NesCore.Help.HelpTopics.AndroidNetplay)); // context help
 
         var modes = new LinearLayout(this) { Orientation = Orientation.Horizontal };
         _hostBtn = UiUtil.Btn(this, "Host");

@@ -9,6 +9,8 @@ interface IAppUi
     /// <summary>The Open game dialog; <paramref name="asSystem"/> opens the file as that system (a raw cartridge dump).</summary>
     void OpenGameDialog(NesCore.Systems.ConsoleSystem? asSystem = null);
     void ShowLibrary();
+    /// <summary>The help window at a page ("manual/controls.md#players"; "" = the contents).</summary>
+    void ShowHelp(string target);
     void Exit();
     /// <summary>A short message in the status line.</summary>
     void Status(string text);

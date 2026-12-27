@@ -46,7 +46,7 @@ public class AchievementsActivity : Activity
         frame.AddView(root, new FrameLayout.LayoutParams(-1, -1));
         var title = UiUtil.TitleText(this, "", 22);
         title.Text = "RetroAchievements";
-        root.AddView(title);
+        root.AddView(HelpActivity.TitleRow(this, title, NesCore.Help.HelpTopics.AndroidAchievements)); // context help
 
         // the user: picture, name · mode · points, and what to do with the account
         var userRow = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };

@@ -148,6 +148,7 @@ static partial class Theme
         f.DpiChanged += (_, _) => f.BeginInvoke(() => { if (!f.IsDisposed) AlignRows(f); });
         // and again once shown: flows and tables have laid out their lines by then (a wrapping flow is aligned line by line)
         f.Shown += (_, _) => { AlignRows(f); ShownHook?.Invoke(f); };
+        ContextHelp.Attach(f); // F1 opens the window's page of the help (every window comes through here)
     }
 
     /// <summary>Themes one control and its children (and children added later).</summary>
@@ -631,7 +632,7 @@ static partial class Theme
     /// combo boxes), applied when the control's window exists. Undocumented theme names; where they are missing the
     /// control keeps its normal look with the colours set above.
     /// </summary>
-    static void DarkControlTheme(Control c, string theme, string? headerTheme = null)
+    internal static void DarkControlTheme(Control c, string theme, string? headerTheme = null)
     {
         void Set()
         {

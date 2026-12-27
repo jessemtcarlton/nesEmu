@@ -256,7 +256,20 @@ in the library (downloads covers)**. See [Saves and states](saves-and-states.md#
 
 **Debugger / viewers…**: the debugger and the memory, pattern, nametable and status viewers. Refused in hardcore.
 
-## About
+## Help & about
+
+**BeamRacer help…**: the help screen, with this manual, the [tool tutorials](../tools/index.md) and the
+[Lua manual](../lua/index.md), built into the app, so it works offline. The start shows the contents (each part and its
+pages); **Search** finds every page that has all your words and lists each result with its page, section and a snippet.
+Links to other pages and sections open in the help, a web address opens in the browser only when you choose it, and
+**Back** (or the system Back) goes to the page before. With a TV remote, the D-pad moves between the buttons, results and
+links; the centre button opens one.
+
+**This menu, explained…**: the help at this page. On a TV, **BeamRacer on a TV…** opens the [TV page](tv.md).
+
+Context help: the Display, Controllers, Netplay, Cheats, RetroAchievements, Library and Debug screens and the Lua
+script and editor dialogs have a **Help** button that opens the help at that screen's page (in Debug, the RAM search tab
+opens the RAM search page).
 
 **About BeamRacer…**: the version, build and commit (BeamRacer 1.0.587 is build 587, the 587th commit of the
 repository; the commit, such as c30bed5, is the exact source it was built from). **Copy** puts the line on the clipboard for

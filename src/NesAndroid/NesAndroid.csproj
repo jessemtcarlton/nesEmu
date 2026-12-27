@@ -144,4 +144,5 @@
     <!-- the theme's fonts (SIL OFL 1.1, see THIRD-PARTY-NOTICES.txt), shared with the desktop app; loaded by UiUtil.Font -->
     <AndroidAsset Include="..\NesCore\Branding\Fonts\*.ttf" Link="Assets\fonts\%(Filename)%(Extension)" />
   </ItemGroup>
+  <Import Project="..\Help.props" />
 </Project>

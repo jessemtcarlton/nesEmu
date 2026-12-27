@@ -347,6 +347,18 @@ apps; the cross-platform app (`src/BeamRacer.Avalonia`, preview) has no per-feat
 | `EmulatorHost.Battery/Cheats/Fds/HdPack/Nsf/Rewind/RunAhead/Tas/RamSearch/Achievements/Lua/Console/Display/Pacing.cs` | same names | one feature each |
 | `EmulatorHost.Video.cs` + `Video/MfVideoWriter.cs` (Media Foundation) | `EmulatorHost.Video.cs` + `VideoSink.cs` (MediaCodec) | video recording: the host hands each finished frame and its samples to `NesCore.Video.VideoRecorder`, which composes (`VideoComposer`), times (`VideoTiming`) and feeds an `IVideoSink` on its own thread |
 
+### Built-in help
+
+The help is the documentation site's own Markdown: `src/Help.props` embeds `docs/site/manual`, `tools` and `lua` (and the
+pictures in `docs/site/img`) as resources named `BeamRacer.Help/<path>` in `BeamRacer.Host` and in the Android app, at
+build time, so it never drifts from the docs. `src/NesCore/Help` reads it with no dependency: `HelpMarkdown` (the subset the
+docs use: headings, paragraphs, emphasis, code, fences and indented code, nested lists, pipe tables, links, pictures;
+anything else is reported as a problem), `HelpLibrary` (pages, the contents from each part's `index.md`, link resolution,
+search) and `HelpTopics` (the one map from a window or screen to its page and heading). Each app draws the platform-free
+blocks with its own UI: `src/NesEmu/Controls/HelpView.cs` and `HelpForm.cs` (with `ContextHelp.cs` for F1 in every
+window), `src/NesAndroid/HelpActivity.cs`, `src/BeamRacer.Avalonia/HelpWindow.cs`. `NesTest helptest` checks every page,
+link, anchor, picture and context target, and the search.
+
 ### Per-system menus (adding a system)
 
 Every system-specific menu item is tagged with the systems it belongs to; while a game is loaded only the running system's items

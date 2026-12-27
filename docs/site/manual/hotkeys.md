@@ -74,6 +74,7 @@ These are not in the hotkey list and cannot be rebound.
 | Key | Action |
 |---|---|
 | Esc | leave fullscreen |
+| F1 | Help > BeamRacer Help…; in another window, that window's help page (a hotkey bound to F1 wins in the main window) |
 | Ctrl+O | File > Open ROM… |
 | Ctrl+Shift+O | File > Library… |
 | Ctrl+F | Tools > RAM Search… |

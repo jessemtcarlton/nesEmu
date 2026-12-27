@@ -60,6 +60,9 @@ The app's own parts:
   `WriteableBitmap`, and Avalonia (Skia) scales it with nearest or smooth sampling.
 - `LibraryWindow`: the library from `NesCore.Library` (`RomIndex`, `ScanCache`): the cached list at once, then a background
   rescan, with the cache saved in the data folder. Filter by title or system; Enter or a double click plays.
+- `HelpWindow`: Help > BeamRacer help (F1): the built-in help (`NesCore.Help` reads the pages that `src/Help.props` embeds in
+  `BeamRacer.Host`): the contents tree, search, Back and the page drawn as Avalonia text, tables, code and pictures. Not yet:
+  context help from other windows (there are none yet), a Forward button, and keyboard focus on the links.
 - `SelfTest`: the headless check (below).
 
 ## Libraries
@@ -160,6 +163,7 @@ unverified until someone runs it), **shared** (works through the shared host wit
 | Feature | Status |
 |---|---|
 | Screenshots (PNG) | built |
+| Built-in help (contents, search, pages) | built; the selftest reads the library and checks the menu item; the window itself is not opened headless (unverified) |
 | Video recording | no (Media Foundation is Windows-only; see below) |
 | Movies, TAS editor | no |
 | Netplay | no (the protocol is shared; the dialogs are missing) |

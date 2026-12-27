@@ -73,7 +73,7 @@ public static class MenuScope
     public static readonly Item Tas = S("TAS tools");
     public static readonly Item Sync = S("Sync & box art");
     public static readonly Item Debug = S("NES debugger", SystemScope.Nes);
-    public static readonly Item About = S("About");
+    public static readonly Item About = S("Help & about");
 
     // ---------------------------------------------------------------- rows of shared sections that belong to some systems
     public static readonly Item NesTools = R("NES cheats and Lua script", SystemScope.Nes);

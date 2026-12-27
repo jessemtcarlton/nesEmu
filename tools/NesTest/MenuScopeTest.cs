@@ -73,7 +73,7 @@ static partial class MenuScopeTest
 
         // every system: the sections and rows it sees name no other system, and it sees the shared sections
         string[] shared = ["Game", "RetroAchievements", "Save / load state", "Input", "Display", "Cardboard & 3-D", "Speed & audio",
-            "Movie & netplay", "Video recording", "TAS tools", "Sync & box art", "About"];
+            "Movie & netplay", "Video recording", "TAS tools", "Sync & box art", "Help & about"];
         foreach (var sys in AllSystems())
         {
             var seen = MenuScope.Sections.Concat(MenuScope.Rows).Where(i => i.Shows(sys) && (!i.Dynamic || i == MenuScope.PlatformCommands)).ToList();

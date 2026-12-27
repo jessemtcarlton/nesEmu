@@ -752,6 +752,8 @@ public sealed class ControllersForm : Form
 
     // ================================================================ selftest hooks
     internal void TestSelectTab(int i) => _tabs.SelectedIndex = i;
+    /// <summary>The open tab's name ("Players", "Buttons", "Hotkeys", "Keyboard"): F1 opens its page (ContextHelp.cs).</summary>
+    internal string SelectedTabName => _tabs.SelectedTab?.Text ?? "";
     internal void TestSetBind(BindTarget t, Bind b) { InputConflicts.Table(_map, t.Table)[t.Row, t.Slot] = b; Changed(); }
     internal string TestConflictText => _conflicts.Text;
     internal string TestBindText(int row, int col) => _bindBtn[row, col].Text;
