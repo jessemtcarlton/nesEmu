@@ -167,6 +167,12 @@ reads and its RAM with and without a key; no other emulator or simulator was rea
   one cross line (04h, the table's Left) does move him, 7 to 88 to 87 to 5, the path the clock's demo walks him; the other
   three do nothing.
 
+Ruled out since (branch partials-1, `gwtest --part games --roms`): numbering the divider's stages from the fast end (TF1 on
+the 16 kHz stage, TF4 on the 2 kHz one, instead of the 1 Hz and 8 Hz stages) leaves Mario standing as before, and the other
+eleven games run and move as before; the core keeps the 1 Hz-end numbering of the SM500 / SM-5A books. The W register's
+direction cannot be the cause on its own: shifting the other way mirrors the S lines (8Ah becomes 51h, the other read's
+value), which only relabels the button table, and that table was inferred by trying anyway.
+
 Whether that is the unit's rule (Mario walking only from a jump) or a core fault (an SM510 instruction, the divider tests TF1
 / TF4 the key routine runs after a read, or the W register's direction, none of which the 1990 data book's tables settle) is
 not known; Donkey Kong stays on the segment grid until it is. `gwtest --roms` lists it as not walking: Left and Right
