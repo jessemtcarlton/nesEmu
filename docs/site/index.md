@@ -26,9 +26,9 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 6 partial, 2 in progress, 1 queued |
 | Core and CPU projects | 19 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 289,030 in 1,499 files |
+| Source lines (non-blank C# and assembly) | 289,232 in 1,500 files |
 | Test commands | 157 `NesTest` commands (`tools/NesTest/Program.cs`) |
-| Games checked by sweeps | 11,496 titles in 34 sets, 10,610 ok (92.3%) |
+| Games checked by sweeps | 11,496 titles in 34 sets, 10,619 ok (92.4%) |
 
 ## Platforms
 
@@ -39,7 +39,7 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 | [NES / Famicom](#nes--famicom) | done | NES / Famicom (No-Intro, headered): 1262 of 1392 ok, 123 flagged, 2026-12-19 | 20 match, 0 close of 20 | None for cartridges; FDS built-in, original optional | 13,634 | 10 | [core](cores/nes.md), [compat](compat/nes.md) |
 | [Game Boy / Game Boy Color](#game-boy--game-boy-color) | done | Game Boy (No-Intro): 1047 of 1051 ok, 1 flagged, 2026-12-19<br>Game Boy Color (No-Intro): 916 of 928 ok, 4 flagged, 2026-12-19 | gb: 14 match, 5 close of 20; gbc: 0 match, 6 close of 20 | Built-in; original optional | 4,980 | 9 | [core](cores/gb.md), [compat](compat/gb.md) |
 | [Super NES / Super Famicom](#super-nes--super-famicom) | done | Super NES / Super Famicom (No-Intro): 1561 of 1746 ok, 160 flagged, 2026-12-27<br>Satellaview (branch nintendo-odd, not merged): 177 of 212 ok, 5 flagged, 2026-12-20<br>Super NES / Super Famicom, Super FX games: 9 of 9 ok, 2026-12-27<br>Super NES / Super Famicom, SA-1 games: 33 of 34 ok, 1 flagged, 2026-12-27 | 7 match, 10 close of 20 | Built-in; none needed | 9,049 | 29 | [core](cores/snes.md), [compat](compat/snes.md) |
-| [Game Boy Advance](#game-boy-advance) | done | Game Boy Advance: 1509 of 1543 ok, 2026-12-27 | 10 match, 8 close of 20 | Built-in; original optional | 4,833 | 16 | [core](cores/gba.md), [compat](compat/gba.md) |
+| [Game Boy Advance](#game-boy-advance) | done | Game Boy Advance: 1518 of 1543 ok, 2026-12-27 | 10 match, 8 close of 20 | Built-in; original optional | 4,893 | 14 | [core](cores/gba.md), [compat](compat/gba.md) |
 | [SG-1000 / Master System / Game Gear](#sg-1000--master-system--game-gear) | done | SG-1000: 73 of 73 ok, 2026-12-27<br>Master System / Mark III (No-Intro): 347 of 348 ok, 2026-12-20<br>Game Gear (No-Intro): 353 of 354 ok, 2026-12-20 | sg1000: 3 match, 17 close of 20; sms: 18 match, 2 close of 20; gg: 20 match, 0 close of 20 | None needed | 3,105 | 10 | [core](cores/sega8.md), [compat](compat/sega8.md) |
 | [Mega Drive / Genesis / 32X / Sega CD](#mega-drive--genesis--32x--sega-cd) | done | Mega Drive / Genesis (No-Intro): 923 of 932 ok, 6 flagged, 2026-12-20<br>32X: 34 of 34 ok, 2026-12-27<br>Sega CD / Mega-CD: 14 of 62 ok, 48 flagged, 2026-12-23<br>Sega CD / Mega-CD (the user's BIOS files: bios_CD_U/E/J.bin): 51 of 62 ok, 11 flagged, 2026-12-23 | md: 14 match, 6 close of 20; 32x: 0 match, 9 close of 20; segacd: 0 match, 0 close of 6 | None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional | 12,333 | 14 | [core](cores/md.md), [compat](compat/md.md) |
 | [Virtual Boy](#virtual-boy) | done | Virtual Boy (branch nintendo-odd, not merged): 22 of 22 ok, 2026-12-20 | 4 match, 16 close of 20 | - | - | 0 | [compat](compat/vb.md) |
@@ -135,6 +135,7 @@ Nintendo. Status: **done**. ARM7TDMI with per-region wait states and an event ta
 | Real-time clock (GPIO S-3511) | done |  |
 | Solar sensor, tilt, gyro, rumble cartridges | not supported | these games load with a notice |
 | e-Reader | not supported | refused with a message |
+| Daigassou! Band-Brothers DS expansion cartridge | not supported | song data for a DS game, not a GBA program; refused with a message |
 | Link cable | not supported |  |
 | Game Boy / Color games in GBA mode | not supported | they run on the Game Boy core instead |
 
@@ -393,8 +394,9 @@ As stated in the repository (the source column says where); `docsite` does not r
 | Super NES / Super Famicom | Hostile Super NES states | `NesTest statewalk snes` | all pass: lengths, an emptied PPU, 40 mutants of the named body, a port queue count of 65 or -1 or a write to port 4, and a body with another game's CRC under this game's header, refused with the console unchanged | branch snes-aero-hang |
 | Super NES / Super Famicom | Library sweep (No-Intro Super NES set, all 1746 games, 30 s each, scripted Start / A) | `NesTest snessweep <set folder> --count 1746 --jobs 2 --json docs/site/data/compat/snes.json` | 1561 boot, 158 blank at the end, 12 black, 2 frozen, 12 unsupported, 1 not a game (the Sufami Turbo BIOS); of the 172 not booting, 29 still do not at 40 s and 60 s | snessweep run on branch real-rom-sweeps, 2026-12-27, 51 min with 2 workers |
 | Game Boy Advance | SingleStepTests ARM7TDMI (about 2.25 million cases) | `NesTest gbatest --part cpu` | 14288 differ, all in the multiply carry flag | docs/cleanroom/GBACORE.md |
-| Game Boy Advance | jsmolka (13), FuzzARM (5), ARMWrestler, BIOS A/B, saves, states | `NesTest gbatest` | no totals recorded; jsmolka's bios test passes on the built-in BIOS | docs/cleanroom/GBACORE.md |
-| Game Boy Advance | Library sweep (No-Intro Game Boy Advance set, 1543 games, 30 s each, scripted Start / A) | `NesTest gbatest --part library --dir <set folder> --sample 100000 --jobs 2 --json docs/site/data/compat/gba.json` | 1509 boot, 28 black, 6 blank at 30 s; 11 of those 34 stay black or blank at both 40 s and 60 s (the rest were caught in a fade or a load) | gbatest run on branch real-rom-sweeps, 2026-12-27 |
+| Game Boy Advance | jsmolka (13), FuzzARM (5), ARMWrestler, BIOS A/B, hardware rules, saves, states | `NesTest gbatest [--bios <file>]` | 0 failed, with the built-in BIOS and with the original (jsmolka, FuzzARM, ARMWrestler and the hardware rules on both) | gbatest run on branch gba-fixes, 2026-12-27 |
+| Game Boy Advance | Hardware rules games showed (11 checks) | `NesTest gbatest --part hw [--bios <file>]` | all pass on the built-in BIOS and on the original: IRQ synchronizer delay, IntrWait r11/r12, stack frame and stack pointer, decompressor refusals, DS expansion cartridge refused | tools/NesTest/GbaTest.Hw.cs |
+| Game Boy Advance | Library sweep (No-Intro Game Boy Advance set, 1543 games, 30 s each, scripted Start / A) | `NesTest gbatest --part library --dir <set folder> --sample 100000 --jobs 2 --json docs/site/data/compat/gba.json` | 1518 boot, 24 black, 1 unsupported (the DS expansion cartridge) at 30 s; only Hello Kitty Collection - Miracle Fashion Maker stays black at both 40 s and 60 s (the rest were caught in a fade or a load) | gbatest run on branch gba-fixes, 2026-12-27 |
 | SG-1000 / Master System / Game Gear | SingleStepTests Z80 | `NesTest z80test` | 1,604,000 / 1,604,000 | commit d319e31 |
 | SG-1000 / Master System / Game Gear | ZEXDOC, ZEXALL | `NesTest z80test --part zex` | pass | commit d319e31 |
 | SG-1000 / Master System / Game Gear | FluBBa's VDP test | `NesTest smstest` | 55 / 55 | commit 7804f3a |
@@ -463,7 +465,7 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/CommodoreCore` | 46 | 9,503 |
 | `src/FmTownsCore` | 16 | 3,442 |
 | `src/GbCore` | 38 | 4,980 |
-| `src/GbaCore` | 22 | 4,833 |
+| `src/GbaCore` | 22 | 4,893 |
 | `src/GwCore` | 12 | 1,304 |
 | `src/M68kCore` | 7 | 1,679 |
 | `src/MdCore` | 34 | 7,323 |
@@ -485,8 +487,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `tools/Feasibility` | 3 | 470 |
 | `tools/FeasibilityAndroid` | 1 | 61 |
 | `tools/FeasibilityKernels` | 30 | 5,005 |
-| `tools/NesTest` | 252 | 76,185 |
-| total | 1,499 | 289,030 |
+| `tools/NesTest` | 253 | 76,327 |
+| total | 1,500 | 289,232 |
 
 ## Compatibility statuses
 

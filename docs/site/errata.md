@@ -242,6 +242,58 @@ sources in `docs/cleanroom/FMTOWNS.md`).
 
 ---
 
+## GBA BIOS: the decompressors refuse some source addresses
+
+- **Document**: GBATEK, "BIOS Decompression Functions" (problemkaputt.de/gbatek-bios-decompression-functions.htm).
+- **Says**: describes the source as "Source Address, pointing to data as such" and the header; it says nothing about
+  sources the BIOS will not read.
+- **Shown**: BitUnPack, LZ77, Huffman, RL and the Diff filters (SWI 10h-18h) write nothing when address bits 25-27 of the
+  source are all clear (the BIOS, 00004000h-01FFFFFFh, and the addresses from 10000000h up that repeat them). All but Huffman
+  also write nothing when the end of the source (source + 4 + the header's size; for BitUnPack source + the info block's
+  length) has those bits clear, which happens when it wraps past 0FFFFFFFh. A refused call moves r0 past the header (not for
+  BitUnPack and Huffman) and leaves r3 unchanged (BitUnPack, LZ77, Huffman), 0 (LZ77 to VRAM), 170h (RL, Diff8) or BA4h
+  (Diff16). Seen by calling each function on the console's BIOS (a user's own copy, run as a black box) with chosen
+  registers and memory: sources 01000000h, 10000000h, F0000000h and FFFFFFFFh are refused, 0F0100FCh is accepted and
+  0F010100h (with SRAM filled with FEh, so the size reaches past 0FFFFFFFh) is refused, except by Huffman. Riviera - The
+  Promised Land and Samurai Evolution - Oukoku Geist call LZ77 with FFFFFFFFh; decoded anyway, open-bus data overwrote a
+  function pointer in work RAM and both jumped to unmapped memory.
+- **Evidence**: `NesTest gbatest --part hw --bios <gba_bios.bin>` (the "writes nothing" checks pass on the console's BIOS and
+  the built-in one); `NesTest gbatest --part bios --bios <gba_bios.bin>` (A/B list `FromBios*`, `FromEnd*`); the two games in
+  `NesTest gbatest --part library`.
+- **Proposed correction**: add to the decompression chapter: "The functions refuse a source whose address bits 25-27 are all
+  zero (BIOS ROM, unused memory 00004000h-01FFFFFFh and its mirrors), and, except HuffUnComp, a source whose end (address +
+  4 + data size) has bits 25-27 zero; then nothing is written and r0 is advanced by 4 (not for BitUnPack/HuffUnComp)."
+- **In BeamRacer**: `src/GbaCore/Gba.Bios.cs` (`DecompressRefused`); clean-room note in `docs/cleanroom/GBACORE.md`.
+- **Confidence**: confirmed for the addresses tried (every function, several sources each); BitUnPack's end check rests on one
+  case (FFFFFFFFh + 108h).
+- **Status**: drafted (2026-12-27).
+
+---
+
+## GBA BIOS: what IntrWait leaves in r11, r12 and below the stack pointer
+
+- **Document**: GBATEK, "BIOS Halt Functions", IntrWait (problemkaputt.de/gbatek-bios-halt-functions.htm), and "BIOS RAM
+  Usage".
+- **Says**: the parameters, that the function waits in halt and that the handler must set the flags at 3007FF8h; nothing
+  about the registers the game's handler sees during the wait or the stack the BIOS uses.
+- **Shown**: while the console's BIOS waits in IntrWait / VBlankIntrWait, r11 = 1Fh and r12 = 04000000h, and the 16 bytes
+  below the caller's stack pointer hold (from the top) the caller's LR, 0, 170h and r4. Seen by stopping the console's BIOS
+  in its halt and reading registers and memory (black box). Bubble Bobble - Old & New and Elevator Action - Old & New write
+  the BIOS flags in their handler through r12 ([r12 - 8] = 03FFFFF8h, the mirror of 03007FF8h): with another r12 the flag
+  never reaches the BIOS and they wait forever at a black screen. Both Tennis no Ouji-sama 2004 games read a word of that
+  frame that they never wrote, and without it loop in internal RAM.
+- **Evidence**: `NesTest gbatest --part hw --bios <gba_bios.bin>` ("IntrWait waits with r12 = 04000000h, r11 = 1Fh", "keeps
+  LR, 170h and r4 below the caller's stack pointer", "waits in system mode with the stack pointer 16 bytes down"); the four
+  games in `NesTest gbatest --part library`.
+- **Proposed correction**: add to IntrWait: "During the wait the user's IRQ handler is entered with R11 = 1Fh and R12 =
+  04000000h (some games rely on R12 to reach IF / the BIOS flags at [R12-8]); the BIOS keeps 16 bytes on the caller's stack
+  below SP (LR, 0, 170h, R4)."
+- **In BeamRacer**: `src/GbaCore/Gba.Bios.cs` (`IntrWait`, `IntrWaitCheck`); clean-room note in `docs/cleanroom/GBACORE.md`.
+- **Confidence**: confirmed (the console's BIOS shows it; four games depend on part of it).
+- **Status**: drafted (2026-12-27).
+
+---
+
 ## Super FX: FMULT with Dreg = R4 writes R4
 
 - **Document**: fullsnes (nocash, problemkaputt.de/fullsnes.htm), "GSU Multiply Opcodes".

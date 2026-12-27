@@ -55,7 +55,7 @@ public sealed class GbaCartridge
     }
 
     /// <summary>Reads a .gba image. Throws <see cref="InvalidDataException"/> when it is not one and
-    /// <see cref="GbaUnsupportedCartException"/> for the e-Reader.</summary>
+    /// <see cref="GbaUnsupportedCartException"/> for the e-Reader and the Band-Brothers DS expansion cartridge.</summary>
     public static GbaCartridge Parse(byte[] rom)
     {
         ArgumentNullException.ThrowIfNull(rom);
@@ -71,6 +71,9 @@ public sealed class GbaCartridge
         string code3 = code.Length == 4 ? code[..3] : "";
         if (code3 is "PSA" or "PEA")
             throw new GbaUnsupportedCartException("The e-Reader needs its card scanner, which is not emulated");
+        // song data for the Nintendo DS game Daigassou! Band-Brothers, read by the DS from the GBA slot; it has no GBA program
+        if (code3 == "ZBB")
+            throw new GbaUnsupportedCartException("A Nintendo DS expansion cartridge (song data for Daigassou! Band-Brothers), not a Game Boy Advance game");
         var save = FindSaveKind(rom);
         bool rtc = Contains(rom, "SIIRTC_V"u8) || RtcGames.Contains(code3);
         string? notice = code3 switch
