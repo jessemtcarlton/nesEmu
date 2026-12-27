@@ -64,4 +64,19 @@ public static class AtariIcons
             }
         return px;
     }
+
+    /// <summary>A low black console with a raised cartridge slot at the back and a red light.</summary>
+    public static uint[] ConsoleJaguar()
+    {
+        var px = new uint[256];
+        for (int y = 0; y < 16; y++)
+            for (int x = 0; x < 16; x++)
+            {
+                bool body = y is >= 7 and <= 12 && x is >= 1 and <= 14;
+                bool hump = y is >= 4 and <= 6 && x is >= 4 and <= 11;
+                bool light = y == 10 && x is 3;
+                px[y * 16 + x] = light ? 0xFFD02020 : hump ? 0xFF303030 : body ? 0xFF141414 : 0u;
+            }
+        return px;
+    }
 }

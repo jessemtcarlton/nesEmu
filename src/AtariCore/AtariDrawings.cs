@@ -88,4 +88,29 @@ public static class AtariDrawings
             LabelX = 25, LabelY = 79,
         };
     }
+
+    /// <summary>The Jaguar controller seen from the front: the pad on the left, C, B and A on the right, Pause and Option
+    /// between them and the twelve-key keypad below.</summary>
+    public static ControllerDrawing ControllerJaguar()
+    {
+        var places = new List<ButtonPlace>
+        {
+            new("Up", ButtonShape.Arm, 12, 6, 8, 8), new("Down", ButtonShape.Arm, 12, 22, 8, 8),
+            new("Left", ButtonShape.Arm, 4, 14, 8, 8), new("Right", ButtonShape.Arm, 20, 14, 8, 8),
+            new("C", ButtonShape.Face, 42, 18, 8, 8, "C", 0xFFC8402F), new("B", ButtonShape.Face, 50, 12, 8, 8, "B", 0xFFC8402F),
+            new("A", ButtonShape.Face, 58, 6, 8, 8, "A", 0xFFC8402F),
+            new("Pause", ButtonShape.Pill, 26, 30, 9, 4, "Pau"), new("Option", ButtonShape.Pill, 38, 30, 9, 4, "Opt"),
+        };
+        string[] keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"];
+        for (int k = 0; k < 12; k++) places.Add(new(keys[k], ButtonShape.Face, 20 + k % 3 * 11, 38 + k / 3 * 9, 8, 7, keys[k]));
+        return new ControllerDrawing(70, 76,
+            [
+                new DrawingPart(DrawingPartKind.Case, 0, 0, 70, 76, 10),
+                new DrawingPart(DrawingPartKind.Cross, 16, 18, 8, 8),
+            ],
+            places)
+        {
+            LabelX = 35, LabelY = 75,
+        };
+    }
 }
