@@ -170,16 +170,21 @@ in place) through the shared CD layer `NesCore.Media.Cd`. The game identity is t
 
 ### BeamRacer's System Card
 
-The card (`src/PceCore/SystemCard/syscard.s`, `defs.s`, the generated `entries.s`) is assembled by `NesTest pcecdtest build`
+The card (`src/PceCore/SystemCard/syscard.s`, `defs.s`, the generated `entries.s`, and the PSG driver `psgdrv.s` with
+`psgdefs.s` and the generated `psgdata.s`) is assembled by `NesTest pcecdtest build`
 into `src/PceCore/Resources/syscard.bin` and built into PceCore. It follows NEC's "Hu7 CD System BIOS Manual": the call table
 at E000h-E0E4h, each routine's registers, the work RAM at 20DCh-22D0h, max_mapping at FFF5h, the IPL information block. It
 has the boot, the IPL (the header of the data track's record 1, the opening picture and ADPCM, the program, the jump), the
 CD_, AD_, BM_, EX_ and MA_ routines, the interrupt handlers with irq_m's eight bits and the vectors at 2200h, and the vertical
-blank work (the control register, scroll, pads, random seed, palette commands). The console sees a 32 KB card: bank 0 is the
-BIOS, banks 1-3 hold only RTS. Each entry first writes the routine's number to 18F0h, so the core counts the calls and logs
-those this card does not implement (`PceCd.Bios.cs`: CD_SUBRD, CD_PCMRD, AD_CPLAY, EX_JOYREP, PSG_BIOS, GRP_BIOS, PSG_DRIVER and
-the ADPCM streaming pair). There is no kanji font: EX_GETFNT gives blank characters. The routines, their sources, what is
-(unverified) and what each disc of the set calls are in [PCECD.md](../../cleanroom/PCECD.md).
+blank work (the control register, scroll, pads, random seed, palette commands), AD_CPLAY's streaming of long ADPCM through
+the 64 KB buffer, and the PSG driver (PSG_BIOS / PSG_DRIVER: all 21 functions of NEC's PSG driver manual, 12 tracks, the
+track commands, envelopes, modulation, percussion and fades, run by the vertical blank or the timer from bank 2). The console
+sees a 256 KB card: bank 0 the BIOS, bank 2 the PSG driver, banks 04h-1Eh the kanji font EX_GETFNT reads (16 x 16 and
+12 x 12, JIS level 1, from the public-domain Shinonome fonts, not NEC's), the rest RTS or empty. Each entry first writes the
+routine's number to 18F0h, so the core counts the calls and logs those this card does not implement (`PceCd.Bios.cs`:
+CD_CONTNTS, EX_JOYREP, GRP_BIOS and the ADPCM streaming pair; no document found gives their registers and no disc of the set
+calls them). The driver's waves, envelopes, tuning and rates are BeamRacer's choices (the manual gives no data). The routines,
+their sources, what is (unverified) and what each disc of the set calls are in [PCECD.md](../../cleanroom/PCECD.md).
 
 ## Firmware
 
@@ -198,16 +203,19 @@ BIOS section lists the built-in one).
 - `NesTest pcecdtest`: the CD unit and the System Card, all synthetic (`--part asm`: the HuC6280 assembler and the built card
   against its source; `zip`: discs read in place from zips; `drive`: the handshake, phases, read timing, flags, interrupts and
   commands; `adpcm`: the ports, decoding, flags and DMA; `ipl`: a test disc built in the test boots through the card's IPL and
-  its program checks the BIOS calls). `pcecdtest boot <disc>` runs a disc and reports the BIOS calls, drive commands, I/O and
-  busiest code (`--trace`, `--io`, `--hist`, `--video`, `--peek`).
+  its program checks the BIOS calls; `psg`: a test song through the PSG driver, its register writes each tick and the sound's
+  level; `cdbios`: EX_GETFNT's font, AD_CPLAY's refills and stop, CD_PCMRD's channels, CD_SUBRD, EX_SATCLR / EX_SPRPUT beside
+  a game's own control register). `pcecdtest boot <disc>` runs a disc and reports the BIOS calls, drive commands, I/O and
+  busiest code (`--trace`, `--io`, `--hist`, `--video`, `--peek`, and the black-box probes `--count`, `--poll`, `--watch`,
+  `--vdc`, `--crash`, `--from`, `--psg`). `pcecdtest font <dir>` makes the kanji font from the Shinonome BDF files.
 - `NesTest compat` over both sets and the CD set (`pcecd`), and the hashes-only baselines `tools/NesTest/baselines/pce-set.json` and `sgx-set.json`.
 
 ## Known gaps
 
-- CD-ROM²: the System Card is BeamRacer's own; routines games call that it does not implement return A = 0 (logged), there is no
-  kanji font, and code in a real card's banks 1-3 that a game calls directly is not there. Three discs of the set stop (R-Type
-  Complete CD stays black, Snatcher stops after its first picture, the Super CD-ROM² Taiken Soft Shuu runs into its own bank
-  mapped at E000h). CD discs have no RetroAchievements hash and are not offered over netplay; the libretro core does not open
+- CD-ROM²: the System Card is BeamRacer's own; routines games call that it does not implement return A = 0 (logged), its PSG
+  driver's sounds and its kanji font are not NEC's, and code in a real card's other banks that a game calls directly is not
+  there (Mugen Senshi Valis calls C950h in bank 1 and carries on). The Super CD-ROM² Taiken Soft Shuu maps its own bank at
+  E000h, copies 8 KB from E964h over its own vectors and the next interrupt runs into nothing (not yet understood). CD discs have no RetroAchievements hash and are not offered over netplay; the libretro core does not open
   them.
 - Line-based VDC: mid-line register changes show from the next line; no per-dot VRAM access timing (VRAM is always
   accessible to the CPU).

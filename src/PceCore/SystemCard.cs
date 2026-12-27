@@ -24,7 +24,7 @@ public static class SystemCard
     /// <summary>The routines that only return (A = 0) in this card: a game that calls one is logged.</summary>
     public static readonly HashSet<string> NotImplemented = new(StringComparer.Ordinal)
     {
-        "cd_subrd", "cd_pcmrd", "ad_cplay", "ex_joyrep", "psg_bios", "grp_bios", "psg_driver", "ad_stream_start",
+        "ex_joyrep", "grp_bios", "ad_stream_start",
         "ad_stream_poll",
     };
 
@@ -33,19 +33,51 @@ public static class SystemCard
 
     static byte[]? _image, _override;
 
-    /// <summary>The card's 8 KB (bank 0, at E000h when the console starts).</summary>
+    /// <summary>The card's image: 32 KB, bank 0 the BIOS (at E000h when the console starts), bank 2 the PSG driver (mapped at
+    /// C000h while it runs, as the BIOS manual's memory map has it), banks 1 and 3 RTS instructions.</summary>
     public static byte[] Image() => _override ?? (_image ??= Embedded());
 
-    /// <summary>The card as the console sees it: 32 KB, bank 0 the BIOS, banks 1-3 RTS instructions. A real card has more of
-    /// its code in those banks, and some games call into it directly (Mugen Senshi Valis, C950h in bank 1); here such a call
-    /// returns at once (unverified: what the original does there).</summary>
+    /// <summary>The card as the console sees it: 256 KB, the 32 KB of <see cref="Image"/> (banks 0-3), then the kanji font EX_GETFNT
+    /// reads (<see cref="Kanji16Bank"/>, <see cref="Kanji12Bank"/>; BeamRacer's layout, from the public-domain Shinonome fonts). A
+    /// real card keeps more code in its other banks, and some games call into it directly (Mugen Senshi Valis, C950h in bank 1);
+    /// here such a call returns at once (unverified: what the original does there).</summary>
     public static byte[] Card()
     {
-        var bios = Image();
-        var card = new byte[0x8000];
-        Array.Fill(card, (byte)0x60, 0x2000, 0x6000);
-        bios.AsSpan(0, Math.Min(bios.Length, 0x2000)).CopyTo(card);
+        var image = Image();
+        var card = new byte[0x40000];
+        Array.Fill(card, (byte)0x60, 0, 0x8000);
+        image.AsSpan(0, Math.Min(image.Length, 0x8000)).CopyTo(card);
+        var font = Kanji();
+        font.AsSpan(0, KanjiCount * 32).CopyTo(card.AsSpan(Kanji16Bank * 0x2000));
+        font.AsSpan(KanjiCount * 32, KanjiCount * 24).CopyTo(card.AsSpan(Kanji12Bank * 0x2000));
         return card;
+    }
+
+    /// <summary>The kanji font's characters: JIS X 0208 rows 1-8 and 16-47 (JIS level 1, as the BIOS manual's EX_GETFNT has it), 94
+    /// each.</summary>
+    public const int KanjiCount = 40 * 94;
+    /// <summary>The card bank of the 16 x 16 characters (32 bytes each, from its first byte) and of the 12 x 12 ones (24 bytes).</summary>
+    public const int Kanji16Bank = 0x04, Kanji12Bank = 0x13;
+
+    /// <summary>The JIS code of the font's character <paramref name="i"/>.</summary>
+    public static int KanjiJis(int i)
+    {
+        int r = i / 94, row = r < 8 ? r + 1 : r + 8;
+        return (row + 0x20) << 8 | (i % 94 + 1 + 0x20);
+    }
+
+    static byte[]? _kanji;
+
+    /// <summary>The font (built by <c>NesTest pcecdtest font</c> from the Shinonome 16 and 12 dot fonts): the 16 x 16 characters, then
+    /// the 12 x 12 ones.</summary>
+    public static byte[] Kanji()
+    {
+        if (_kanji != null) return _kanji;
+        using var s = typeof(SystemCard).Assembly.GetManifestResourceStream("PceCore.kanji.bin")
+            ?? throw new InvalidOperationException("The System Card's kanji font is missing from the build.");
+        var data = new byte[s.Length];
+        s.ReadExactly(data);
+        return _kanji = data;
     }
 
     /// <summary>The card built into the core (a fresh copy).</summary>

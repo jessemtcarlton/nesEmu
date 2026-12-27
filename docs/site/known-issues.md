@@ -140,12 +140,12 @@ Every known gap, per platform, with where it is documented in the code or the cl
 
 ## PC Engine / TurboGrafx-16
 
-- **CD-ROM²: three discs stop; System Card gaps.** With BeamRacer's own System Card, R-Type Complete CD stays black (its music plays), Snatcher stops after its first picture, and the Super CD-ROM² Taiken Soft Shuu maps one of its banks at E000h and runs into it. CD_SUBRD, CD_PCMRD, AD_CPLAY, EX_JOYREP, PSG_BIOS, GRP_BIOS, PSG_DRIVER and the ADPCM streaming calls only return (logged; PSG_BIOS is called by most discs, so their PSG music and effects driven by it are missing); EX_GETFNT has no kanji font; code a game calls in a real card's other banks is absent (Mugen Senshi Valis calls C950h in bank 1). CD discs have no RetroAchievements hash, are not offered over netplay, and the libretro core does not open them. (`docs/site/data/compat/pcecd.json, docs/cleanroom/PCECD.md`)
+- **CD-ROM²: one disc stops; System Card gaps.** With BeamRacer's own System Card, the Super CD-ROM² Taiken Soft Shuu maps its own bank at E000h, then copies 8 KB from E964h onward over its own interrupt vectors, and the next interrupt runs into nothing (why a real system does not is not yet known). CD_CONTNTS, EX_JOYREP, GRP_BIOS and the ADPCM streaming calls only return (logged: no document found gives their registers, and no disc of the set calls them); CD_SUBRD reports no subcode. The PSG driver's waves, envelopes, tuning and rates are BeamRacer's (NEC's manual gives no data), and the kanji font is the public-domain Shinonome font, so music and text differ from a real card's. Code a game calls in a real card's other banks is absent (Mugen Senshi Valis calls C950h in bank 1 and carries on). CD discs have no RetroAchievements hash, are not offered over netplay, and the libretro core does not open them. (`docs/site/data/compat/pcecd.json, docs/cleanroom/PCECD.md`)
 - **Line-based VDC.** Register changes made mid-line show from the next line; VRAM access timing is not modelled. (`src/PceCore/Vdc.cs`)
 - **Inferred timing and layouts.** The raster compare's timing past the display and the 384 KB card layout were inferred from games, not documents. (`docs/cleanroom/PCENGINE.md`)
 - **Games that stop.** After Burner II runs into data and executes BRK; Dungeon Explorer freezes with the current 384 KB layout (an older one ran it but broke others); the rest stop on a blank or still screen for reasons not yet found. (`NesTest compat sweep on branch pcengine`)
 - **Sweep, PC Engine / TurboGrafx-16.** 1 fail, 0 unsupported, 6 flagged of 297 (2026-12-21): [list](compat/pce.md).
-- **Sweep, PC Engine CD-ROM² / TurboGrafx-CD (built-in System Card).** 1 fail, 0 unsupported, 2 flagged of 24 (2026-12-27): [list](compat/pce.md).
+- **Sweep, PC Engine CD-ROM² / TurboGrafx-CD (built-in System Card).** 0 fail, 0 unsupported, 1 flagged of 24 (2026-12-27): [list](compat/pce.md).
 
 ## Commodore 64
 
