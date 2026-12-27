@@ -922,7 +922,8 @@ static partial class Program
             Check(cf != null && cf.Visible, "canvas window opened");
             Console.WriteLine($"selftest: lua editor: {Path.GetFileName(script)}, {lf.Editor.Code.Split('\n').Length} lines, canvas {(cf != null ? cf.Canvas.Width + "x" + cf.Canvas.Height + " \"" + cf.Canvas.Title + "\" v" + cf.Canvas.Version : "none")}");
             Save(lf.CaptureWindow(), "lua-editor");
-            if (cf != null) Save(cf.CaptureWindow(), "lua-canvas");
+            AuditShot(lf, "lua-editor");
+            if (cf != null) { Save(cf.CaptureWindow(), "lua-canvas"); AuditShot(cf, "lua-canvas"); }
 
             string bad = Path.Combine(outDir, "selftest-error.lua");
             File.WriteAllText(bad, "-- selftest: a runtime error on line 6\nlocal t = nil\nlocal n = 0\nwhile n < 3 do n = n + 1; emu.frameadvance() end\ngui.text(8, 8, 'about to fail')\nprint(t.field)\n");
@@ -1012,7 +1013,7 @@ static partial class Program
             using var bmp = new Bitmap(f.Width, f.Height, PixelFormat.Format32bppArgb);
             f.DrawToBitmap(bmp, new Rectangle(0, 0, f.Width, f.Height));
             bmp.Save(Path.Combine(outDir, name + ".png"), ImageFormat.Png);
-            AuditShot(f, name);
+            AuditShot(f, name, bmp);
         }
         Shot(form, "main");
         // a drop-down menu as drawn by the theme's renderer (opened, captured, closed again)

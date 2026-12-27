@@ -17,7 +17,7 @@ sealed class PlatformSettingsForm : Form
     readonly string? _game;
     readonly ComboBox _scope = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 320 };
     readonly TableLayoutPanel _table = new() { Dock = DockStyle.Fill, AutoScroll = true, ColumnCount = 2, Padding = new Padding(8) };
-    readonly ToolTip _tips = new() { AutoPopDelay = 20000 };
+    readonly ToolTip _tips = Tips.Track(new ToolTip { AutoPopDelay = 20000 });
     readonly List<(SettingDef Def, Func<string> Read, Action<string> Write, CheckBox? Own, Control Editor)> _rows = [];
 
     /// <summary>The settings whose stored value changed (with their apply rule), after OK.</summary>
@@ -50,6 +50,10 @@ sealed class PlatformSettingsForm : Form
         var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, AutoSize = true };
         var defaults = new Button { Text = "&Defaults", AutoSize = true };
         defaults.Click += (_, _) => { foreach (var r in _rows) { r.Write(PluginSettings.Normalize(r.Def, null)); if (r.Own != null) r.Own.Checked = false; } };
+        _tips.SetToolTip(ok, "Keep these settings.");
+        _tips.SetToolTip(cancel, "Close without changing anything.");
+        _tips.SetToolTip(defaults, "Set every setting back to its default (OK keeps it).");
+        _tips.SetToolTip(_scope, "Change the settings for every game of the platform, or for this game only.");
         ok.Click += (_, _) => Store();
         var buttons = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(8) };
         buttons.Controls.AddRange([cancel, ok, defaults]);

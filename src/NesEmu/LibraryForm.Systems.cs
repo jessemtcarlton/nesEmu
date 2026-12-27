@@ -153,7 +153,7 @@ public sealed partial class LibraryForm
             Padding = new Padding(this.Px(6)), Tag = (ConsoleSystem)255,
         };
         all.Click += (_, _) => ChooseSystem(null);
-        AddTile(all, ShownSystem < 0);
+        AddTile(all, ShownSystem < 0, "Show the games of every system.");
         foreach (var t in _tiles)
         {
             var tile = new Button
@@ -164,7 +164,7 @@ public sealed partial class LibraryForm
             };
             var sys = t.System;
             tile.Click += (_, _) => ChooseSystem(sys);
-            AddTile(tile, (int)sys == ShownSystem);
+            AddTile(tile, (int)sys == ShownSystem, $"Show only the {t.Name} games.");
         }
         _systemsPanel.ResumeLayout();
     }
@@ -173,8 +173,10 @@ public sealed partial class LibraryForm
     /// A tile, themed like every button (Theme.Controls.cs), with a thicker outline while it has the focus so the keyboard's place
     /// shows from across the room; the system now filtered has the "on" fill.
     /// </summary>
-    void AddTile(Button tile, bool current)
+    void AddTile(Button tile, bool current, string tip)
     {
+        _headerTip.SetToolTip(tile, tip);
+        tile.Disposed += (_, _) => _headerTip.SetToolTip(tile, null); // the tiles are made again on each rescan
         tile.Font = Theme.Font(FontRole.Semi, 9.5f);
         _systemsPanel.Controls.Add(tile); // themed here (ControlAdded)
         if (current) tile.BackColor = Theme.C(NesCore.Branding.ControlTokens.FillOn);

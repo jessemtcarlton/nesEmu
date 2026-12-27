@@ -13,7 +13,7 @@ public sealed class DisplayDialog : Form
     readonly ComboBox _filter = new() { DropDownStyle = ComboBoxStyle.DropDownList };
     readonly ComboBox _gbPalette = new() { DropDownStyle = ComboBoxStyle.DropDownList };
     // one tooltip for the dialog: made with it, disposed with it
-    readonly ToolTip _tips = new() { InitialDelay = 400, AutoPopDelay = 15000 };
+    readonly ToolTip _tips = Tips.Track(new ToolTip { InitialDelay = 400, AutoPopDelay = 15000 });
     /// <summary>The tip of the aspect ratio drop-down (selftest: the dialog's tooltips are there).</summary>
     internal string? AspectTip => _tips.GetToolTip(_aspect);
     readonly CheckBox _integer = new() { Text = "Integer scaling (largest whole multiple, black bars)", AutoSize = true };
@@ -144,6 +144,13 @@ public sealed class DisplayDialog : Form
             foreach (var c in new Control[] { _idMode, _idCorner, _idSize, _idOpacity }) _tips.SetToolTip(c, "Shown when View > On-screen display > Input display is on.");
         var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, AutoSize = true };
         var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, AutoSize = true };
+        _tips.SetToolTip(_integer, "Scale the picture by the largest whole number that fits; black bars fill the rest.");
+        _tips.SetToolTip(_rotation, "Turn the picture a quarter, half or three quarters round, for games made for a screen on its side.");
+        _tips.SetToolTip(none, "Show every edge of the picture.");
+        _tips.SetToolTip(tv, "Hide 8 pixels at the top and the bottom, as most TVs did.");
+        _tips.SetToolTip(tv2, "Hide 8 pixels on every side.");
+        _tips.SetToolTip(ok, "Keep these settings.");
+        _tips.SetToolTip(cancel, "Put the settings back as they were when the window opened.");
         var buttons = new FlowLayoutPanel { FlowDirection = FlowDirection.RightToLeft, Dock = DockStyle.Fill, AutoSize = true };
         buttons.Controls.Add(cancel); buttons.Controls.Add(ok);
         t.Controls.Add(new Label()); t.Controls.Add(buttons);

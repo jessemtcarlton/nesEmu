@@ -19,6 +19,7 @@ sealed class LicencesForm : Form
             Text = Licences.Text.Replace("\r\n", "\n").Replace("\n", "\r\n"),
         };
         var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, Dock = DockStyle.Bottom, Height = 32 };
+        Tips.Of(this).SetToolTip(ok, "Close the window.");
         Controls.Add(box);
         Controls.Add(ok);
         AcceptButton = ok;

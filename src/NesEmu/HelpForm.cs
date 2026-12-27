@@ -15,13 +15,14 @@ namespace NesEmu;
 sealed partial class HelpForm : Form
 {
     readonly HelpLibrary _lib = HelpContent.Library;
-    readonly TreeView _tree = new() { Dock = DockStyle.Fill, HideSelection = false, ShowLines = false, FullRowSelect = true, BorderStyle = BorderStyle.None };
+    readonly NoSideScrollTree _tree = new() { Dock = DockStyle.Fill, HideSelection = false, ShowLines = false, FullRowSelect = true, BorderStyle = BorderStyle.None,
+        ShowNodeToolTips = true, DrawMode = TreeViewDrawMode.OwnerDrawText };
     readonly HelpView _view = new() { Dock = DockStyle.Fill };
     readonly TextBox _search = new() { PlaceholderText = "Search the help", Anchor = AnchorStyles.Left | AnchorStyles.Right };
     readonly Button _back = new() { Text = "\u2190 Back", AutoSize = true }, _forward = new() { Text = "Forward \u2192", AutoSize = true };
     readonly Button _home = new() { Text = "Contents", AutoSize = true }, _go = new() { Text = "Search", AutoSize = true };
     readonly Label _status = new() { Dock = DockStyle.Bottom, AutoSize = false, ForeColor = Theme.Dim, TextAlign = ContentAlignment.MiddleLeft };
-    readonly ToolTip _tip = new();
+    readonly ToolTip _tip = Tips.Track(new ToolTip());
     readonly System.Windows.Forms.Timer _typing = new() { Interval = 450 };
     readonly Dictionary<string, Image?> _images = new(StringComparer.Ordinal);
     readonly List<(string Target, int Scroll)> _history = [];
@@ -87,6 +88,9 @@ sealed partial class HelpForm : Form
         split.SplitterDistance = LogicalToDeviceUnits(290);
         _tree.Font = Theme.Font(FontRole.Body, 9.5f);
         _tree.ItemHeight = LogicalToDeviceUnits(24);
+        // no sideways scroll bar (NoSideScrollTree): a title too long for the pane ends in "…" and shows whole in its tooltip
+        _tree.DrawNode += DrawNode;
+        split.SplitterMoved += (_, _) => _tree.Invalidate();
         UpdateButtons();
     }
 
@@ -101,11 +105,11 @@ sealed partial class HelpForm : Form
         _tree.BeginUpdate();
         foreach (var part in _lib.Contents)
         {
-            var node = new TreeNode(part.Title) { Tag = part.Target };
+            var node = new TreeNode(part.Title) { Tag = part.Target, ToolTipText = part.Title };
             foreach (var page in part.Children)
             {
-                var pn = new TreeNode(page.Title) { Tag = page.Target };
-                foreach (var section in page.Children) pn.Nodes.Add(new TreeNode(section.Title) { Tag = section.Target });
+                var pn = new TreeNode(page.Title) { Tag = page.Target, ToolTipText = page.Title };
+                foreach (var section in page.Children) pn.Nodes.Add(new TreeNode(section.Title) { Tag = section.Target, ToolTipText = section.Title });
                 node.Nodes.Add(pn);
             }
             _tree.Nodes.Add(node);
@@ -114,6 +118,43 @@ sealed partial class HelpForm : Form
         _tree.EndUpdate();
         if (_tree.Nodes.Count > 0) _tree.Nodes[0].EnsureVisible();
     }
+
+    /// <summary>A contents title, cut with "…" at the pane's edge; the selected one in Ink on the selection colour.</summary>
+    void DrawNode(object? sender, DrawTreeNodeEventArgs e)
+    {
+        if (e.Node is not { } node || e.Bounds.IsEmpty) return;
+        bool selected = (e.State & TreeNodeStates.Selected) != 0;
+        var r = Rectangle.FromLTRB(e.Bounds.Left, e.Bounds.Top, Math.Max(e.Bounds.Left + 1, _tree.ClientSize.Width - LogicalToDeviceUnits(2)), e.Bounds.Bottom);
+        var back = selected ? (_tree.Focused ? Theme.Selection : Theme.SelectionIdle) : _tree.BackColor;
+        using (var b = new SolidBrush(back)) e.Graphics.FillRectangle(b, r);
+        TextRenderer.DrawText(e.Graphics, node.Text, node.NodeFont ?? _tree.Font, r, Theme.Ink,
+            TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+    }
+
+    /// <summary>Whether the contents can scroll sideways (selftest: never).</summary>
+    internal bool TreeScrollsSideways => _tree.IsHandleCreated && (GetWindowLongPtrW(_tree.Handle, -16) & 0x00100000) != 0; // WS_HSCROLL
+
+    /// <summary>Titles in the contents wider than the pane, shown with "…" (selftest).</summary>
+    internal int TreeTitlesCut
+    {
+        get
+        {
+            int n = 0;
+            void Walk(TreeNodeCollection nodes)
+            {
+                foreach (TreeNode t in nodes)
+                {
+                    if (t.IsVisible && t.Bounds.Left + TextRenderer.MeasureText(t.Text, _tree.Font).Width > _tree.ClientSize.Width) n++;
+                    Walk(t.Nodes);
+                }
+            }
+            Walk(_tree.Nodes);
+            return n;
+        }
+    }
+
+    [LibraryImport("user32.dll")]
+    private static partial nint GetWindowLongPtrW(IntPtr hWnd, int index);
 
     /// <summary>
     /// Opens a page ("manual/controls.md#players"), or the contents page for "" or a target the help does not have. The page

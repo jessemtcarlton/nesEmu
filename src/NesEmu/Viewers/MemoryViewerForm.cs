@@ -21,7 +21,7 @@ public sealed class MemoryViewerForm : ViewerForm
     /// <summary>Set by the selftest to show a fixed list of spaces (a large one has no bytes behind it to copy).</summary>
     IReadOnlyList<MemorySpace>? _testSpaces;
 
-    readonly ToolTip _tips = new();
+    readonly ToolTip _tips = Tips.Track(new ToolTip());
 
     public MemoryViewerForm(EmulatorHost host) : base(host, "Memory Viewer")
     {
@@ -36,6 +36,9 @@ public sealed class MemoryViewerForm : ViewerForm
         top.Controls.Add(_goto);
         var go = new Button { Text = "Go", Width = 40 };
         top.Controls.Add(go);
+        _tips.SetToolTip(_combo, "The memory to show: the CPU's view, video memory, sprite memory, the cartridge's chips.");
+        _tips.SetToolTip(_goto, "A hex address; Enter shows it.");
+        _tips.SetToolTip(go, "Show the address typed beside it (Enter).");
 
         var ss = new StatusStrip();
         ss.Items.Add(_status);

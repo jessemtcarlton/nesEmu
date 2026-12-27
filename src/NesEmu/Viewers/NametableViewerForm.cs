@@ -21,12 +21,19 @@ public sealed class NametableViewerForm : ViewerForm
     readonly Label _mirror = new() { AutoSize = true, Margin = new Padding(12, 6, 3, 0) };
     readonly Panel _scroll = new() { Dock = DockStyle.Fill, AutoScroll = true };
 
+    readonly ToolTip _tips = Tips.Track(new ToolTip());
     LayerInfo _info0;
 
     public NametableViewerForm(EmulatorHost host) : base(host, "Nametable Viewer")
     {
         _layers = (ILayerInspector)host.Core;
+        Disposed += (_, _) => _tips.Dispose(); // the window's one ToolTip
         ClientSize = new Size(800, 640);
+        _tips.SetToolTip(_zoom, "Draw the map at its own size or twice it.");
+        _tips.SetToolTip(_layer, "Which background layer the map shows, on systems with more than one.");
+        _tips.SetToolTip(_tileGrid, "Lines between the tiles.");
+        _tips.SetToolTip(_attrGrid, "Lines around each block that shares one palette.");
+        _tips.SetToolTip(_viewport, "Outline the part of the map the screen shows at its scroll position.");
         var top = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 40, Padding = new Padding(4, 6, 0, 0), WrapContents = false };
         _zoom.Items.AddRange(new object[] { "1x", "2x" });
         _zoom.SelectedIndex = 0;

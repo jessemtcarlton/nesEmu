@@ -24,11 +24,15 @@ sealed class AboutForm : Form
         var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, AutoSize = true };
         var copy = new Button { Text = "Copy", AutoSize = true };
         copy.Click += (_, _) => { try { Clipboard.SetText(BuildInfo.Line); } catch (System.Runtime.InteropServices.ExternalException) { } };
+        var tips = Tips.Of(this);
+        tips.SetToolTip(ok, "Close the window.");
+        tips.SetToolTip(copy, "Copy the version, build number and commit, for a bug report.");
         buttons.Controls.Add(ok);
         buttons.Controls.Add(copy);
         if (BuildInfo.CommitUrl is { } url)
         {
             var open = new Button { Text = "View commit", AutoSize = true };
+            tips.SetToolTip(open, "Open the commit this build was made from in the browser.");
             open.Click += (_, _) => { try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); } catch (System.ComponentModel.Win32Exception) { } };
             buttons.Controls.Add(open);
         }

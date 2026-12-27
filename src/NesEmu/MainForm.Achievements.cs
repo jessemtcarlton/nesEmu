@@ -399,6 +399,8 @@ sealed class RaLoginForm : Form
         t.Controls.Add(buttons, 0, 4); t.SetColumnSpan(buttons, 2);
         Controls.Add(t);
         AcceptButton = _ok; CancelButton = cancel;
+        Tips.Of(this).SetToolTip(_ok, "Log in to retroachievements.org with this name and password.");
+        Tips.Of(this).SetToolTip(cancel, "Close without logging in.");
         Theme.Apply(this);
         this.AutoScale96();
         _ok.Click += async (_, _) =>
@@ -461,6 +463,13 @@ sealed class AchievementsForm : Form
         _ach.SmallImageList = _icons;
         _ach.Columns.Add("Achievement", 220); _ach.Columns.Add("Description", 280); _ach.Columns.Add("Points", 64); _ach.Columns.Add("Status", 150);
         _lb.Columns.Add("Leaderboard", 220); _lb.Columns.Add("Description", 330); _lb.Columns.Add("Current attempt", 120);
+        var tips = Tips.Of(this);
+        Tips.Columns(_ach, tips, "The achievement; double-click or Enter opens its page on RetroAchievements.org.", "What earns it.",
+            "Its points.", "Locked, unlocked (hardcore or softcore), its progress, or Unsupported (the app cannot check it).");
+        Tips.Columns(_lb, tips, "The leaderboard; double-click or Enter opens its page on RetroAchievements.org.", "What it ranks.",
+            "Your score in the attempt now running, while one is.");
+        tips.SetToolTip(_switch, "Log out and log in as someone else; unsent unlocks stay with the user who earned them.");
+        tips.SetToolTip(_logInOut, "Log in to RetroAchievements, or log out (the saved login is forgotten).");
 
         _user.Font = Theme.Font(FontRole.Semi, 10f);
         _avatar.BackColor = Theme.Raised;

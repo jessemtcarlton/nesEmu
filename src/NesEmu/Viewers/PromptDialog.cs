@@ -23,6 +23,8 @@ static class PromptDialog
         }
         var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, Left = 270, Top = 16 + fields.Length * 30 + 6, Width = 75 };
         var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, Left = 355, Top = ok.Top, Width = 75 };
+        Tips.Of(f).SetToolTip(ok, "Use what is typed (Enter).");
+        Tips.Of(f).SetToolTip(cancel, "Close without changing anything (Esc).");
         f.Controls.AddRange(new Control[] { ok, cancel });
         f.AcceptButton = ok; f.CancelButton = cancel;
         Theme.Apply(f);

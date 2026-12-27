@@ -31,6 +31,7 @@ public sealed class PatternViewerForm : ViewerForm
         HideSelection = false, Size = new Size(300, 300), VirtualListSize = 0, GridLines = true,
     };
 
+    readonly ToolTip _tips = Tips.Track(new ToolTip());
     SpriteInfo[] _sprites = Array.Empty<SpriteInfo>();
     TileSheetInfo[] _sheets = Array.Empty<TileSheetInfo>();
     uint[] _spriteBuf = new uint[8 * 16];
@@ -55,6 +56,7 @@ public sealed class PatternViewerForm : ViewerForm
         _raw = new int[entries];
         _strip = new PaletteStrip { Size = new Size(StripCols * StripCell + 1, ((entries + StripCols - 1) / StripCols) * StripCell + 1) };
 
+        Disposed += (_, _) => _tips.Dispose(); // the window's one ToolTip
         ClientSize = new Size(1110, 880);
         AutoScroll = true;
         DoubleBuffer(_list);
@@ -69,6 +71,7 @@ public sealed class PatternViewerForm : ViewerForm
         lock (host.EmuLock) _perPal = _pal.ColorsPerPalette;
         foreach (var n in _palNames) _palCombo.Items.Add(n);
         _palCombo.SelectedIndex = 0;
+        _tips.SetToolTip(_palCombo, "The palette the pattern tables are drawn with; clicking a row of the palette RAM picks it too.");
         Add(_palCombo, 650, 4);
         Add(new Label { Text = "Palette RAM (click a row group to select)", AutoSize = true }, 560, 40);
         Add(_strip, 560, 68);
@@ -80,6 +83,9 @@ public sealed class PatternViewerForm : ViewerForm
         Add(new Label { Text = "Sprite table", AutoSize = true }, 250, 344);
         foreach (var (name, w) in new[] { ("#", 32), ("X", 30), ("Y", 30), ("Tile", 36), ("Pal", 56), ("Pri", 44), ("H", 30), ("V", 26) })
             _list.Columns.Add(name, w);
+        Tips.Columns(_list, _tips, "The sprite's number in sprite memory (OAM).", "Its left edge on the screen, in pixels.",
+            "Its top edge on the screen, in pixels.", "The tile it is drawn with.", "Its palette.",
+            "Its priority: in front of the background or behind it.", "Flipped left to right.", "Flipped upside down.");
         // the column widths are 96-DPI values: Theme.Apply (at the end of the constructor) scales them once, so no second pass here
         Add(_list, 250, 366);
         Add(new Label { Text = "Sprite layer", AutoSize = true }, 560, 344);

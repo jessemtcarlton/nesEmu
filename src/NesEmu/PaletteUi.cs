@@ -79,6 +79,9 @@ static class PaletteUi
             }
             var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, Location = new Point(250, 50) };
             var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, Location = new Point(330, 50) };
+            Tips.Of(dlg).SetToolTip(ok, "Set the switches as ticked (they act as the arcade board's DIP switches).");
+            Tips.Of(dlg).SetToolTip(cancel, "Close without changing the switches.");
+            for (int i = 0; i < 8; i++) Tips.Of(dlg).SetToolTip(boxes[i], $"DIP switch {i + 1}: ticked is on. What it does depends on the game.");
             dlg.Controls.Add(ok); dlg.Controls.Add(cancel);
             dlg.AcceptButton = ok; dlg.CancelButton = cancel;
             Theme.Apply(dlg);
@@ -130,7 +133,7 @@ sealed class NtscAdjustForm : Form
         var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, Location = new Point(240, 318) };
         var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, Location = new Point(325, 318) };
         // one tooltip for the dialog, disposed with it
-        var tips = new ToolTip { InitialDelay = 400, AutoPopDelay = 15000 };
+        var tips = Tips.Track(new ToolTip { InitialDelay = 400, AutoPopDelay = 15000 });
         Disposed += (_, _) => tips.Dispose();
         tips.SetToolTip(_hue, "Turns every colour around the colour wheel, in degrees.");
         tips.SetToolTip(_sat, "How vivid the colours are.");
@@ -138,6 +141,8 @@ sealed class NtscAdjustForm : Form
         tips.SetToolTip(_con, "The difference between light and dark.");
         tips.SetToolTip(_gam, "Mid-tone brightness.");
         tips.SetToolTip(reset, "Set every slider back to its default.");
+        tips.SetToolTip(ok, "Keep these colours.");
+        tips.SetToolTip(cancel, "Put the colours back as they were when the window opened.");
         Controls.AddRange(new Control[] { reset, ok, cancel });
         AcceptButton = ok; CancelButton = cancel;
         ok.Click += (_, _) => { _s.NtscHue = Cur.Hue; _s.NtscSaturation = Cur.Saturation; _s.NtscBrightness = Cur.Brightness; _s.NtscContrast = Cur.Contrast; _s.NtscGamma = Cur.Gamma; };

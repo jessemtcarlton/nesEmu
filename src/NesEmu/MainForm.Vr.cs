@@ -118,7 +118,7 @@ public sealed partial class MainForm
             StartPosition = FormStartPosition.CenterParent, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ShowInTaskbar = false,
         };
         var t = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Padding = new Padding(10), Dock = DockStyle.Fill };
-        var tips = new ToolTip { InitialDelay = 400, AutoPopDelay = 15000 }; // one for the dialog, disposed with it
+        var tips = Tips.Track(new ToolTip { InitialDelay = 400, AutoPopDelay = 15000 }); // one for the dialog, disposed with it
         f.Disposed += (_, _) => tips.Dispose();
         NumericUpDown Num(string label, double value, double min, double max, string tip)
         {
@@ -149,6 +149,12 @@ public sealed partial class MainForm
         var crt = Check("Light scanlines (CRT-lite)", _settings.VrCrtLite);
         var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, AutoSize = true };
         var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, AutoSize = true };
+        tips.SetToolTip(head, "The screen moves with your head; off: it stays in place in the room.");
+        tips.SetToolTip(dim, "A dim room behind the screen; off: black.");
+        tips.SetToolTip(frame, "The TV or handheld frame around the virtual screen.");
+        tips.SetToolTip(crt, "Faint scanlines across the virtual screen.");
+        tips.SetToolTip(ok, "Keep these settings.");
+        tips.SetToolTip(cancel, "Close without changing anything.");
         var buttons = new FlowLayoutPanel { FlowDirection = FlowDirection.RightToLeft, AutoSize = true, Dock = DockStyle.Fill };
         buttons.Controls.Add(cancel);
         buttons.Controls.Add(ok);

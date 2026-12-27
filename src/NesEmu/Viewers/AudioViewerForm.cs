@@ -53,7 +53,7 @@ public sealed class AudioViewerForm : ViewerForm
     int _asked; // the mute mask the boxes last asked the core for
     readonly System.Diagnostics.Stopwatch _textClock = System.Diagnostics.Stopwatch.StartNew();
 
-    readonly ToolTip _tips = new();
+    readonly ToolTip _tips = Tips.Track(new ToolTip());
 
     public AudioViewerForm(EmulatorHost host) : base(host, "Audio Viewer")
     {

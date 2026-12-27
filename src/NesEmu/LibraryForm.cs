@@ -139,6 +139,8 @@ public sealed partial class LibraryForm : Form
         BuildFolderMenu();
 
         MakeSystemButton(); // LibraryForm.Systems.cs
+        _headerTip.SetToolTip(_region, "Show only the games released in this region.");
+        _headerTip.SetToolTip(_mapper, "NES games only: show only the games on this cartridge board (iNES mapper).");
         foreach (var r in RegionChoices) _region.Items.Add(RomIndex.RegionLabel(r));
         _region.SelectedIndex = Math.Max(0, Array.IndexOf(RegionChoices, (RegionGroup)L.Region));
         _region.SelectedIndexChanged += (_, _) => { if (!_syncing) { L.Region = (int)RegionChoices[Math.Max(0, _region.SelectedIndex)]; Refilter(); } };

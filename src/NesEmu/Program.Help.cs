@@ -22,6 +22,8 @@ static partial class Program
             Pump(300);
             Check(help.CurrentTarget == HelpTopics.Contents && help.View.Page?.Path == HelpLibrary.Home, "Help > BeamRacer Help opens the contents: " + help.CurrentTarget);
             shot(help, "help-contents");
+            Check(!help.TreeScrollsSideways, "the contents have no sideways scroll bar");
+            Console.WriteLine($"selftest: help contents: {help.TreeTitlesCut} long titles cut short with an ellipsis (whole in their tooltips)");
             foreach (var target in ContextHelp.Targets)
             {
                 help.Open(target);

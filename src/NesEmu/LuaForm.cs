@@ -64,6 +64,9 @@ public sealed class LuaForm : Form
 
         var browse = new Button { Text = "Browse…", AutoSize = true, Dock = DockStyle.Right };
         browse.Click += (_, _) => Browse();
+        var tips = Tips.Of(this);
+        tips.SetToolTip(browse, "Open a script and run it (Ctrl+O).");
+        tips.SetToolTip(_path, "The script file: type a path or pick a recent one, then Enter runs it.");
         var top = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, ColumnCount = 2, Padding = new Padding(6, 4, 6, 4) };
         top.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         top.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));

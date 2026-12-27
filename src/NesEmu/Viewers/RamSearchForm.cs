@@ -61,13 +61,21 @@ public sealed class RamSearchForm : ViewerForm
     bool _updatingGrid;
 
 
-    readonly ToolTip _tips = new();
+    readonly ToolTip _tips = Tips.Track(new ToolTip());
 
     public RamSearchForm(EmulatorHost host) : base(host, "RAM Search")
     {
         Disposed += (_, _) => _tips.Dispose(); // the window's one ToolTip
         _tips.SetToolTip(_undo, "Back to the previous result.");
         _tips.SetToolTip(_reset, "Forget the search.");
+        _tips.SetToolTip(_kind, "How each address's value is compared: with the values typed, or with its value at the last scan.");
+        _tips.SetToolTip(_size, "How many bytes make one value, and their order.");
+        _tips.SetToolTip(_signed, "Read values as signed numbers (-128 to 127 for one byte).");
+        _tips.SetToolTip(_bcd, "Read values as decimal digits, one per nibble, as many games keep scores.");
+        _tips.SetToolTip(_hex, "Type and show values in hexadecimal.");
+        _tips.SetToolTip(_prg, "Search the cartridge's work RAM at $6000-$7FFF as well as the console's RAM.");
+        _tips.SetToolTip(_first, "Start a search: every address that matches is a result (Enter).");
+        _tips.SetToolTip(_next, "Keep only the results that still match (Enter).");
         ClientSize = new Size(860, 640);
         MinimumSize = new Size(760, 480);
 
@@ -84,6 +92,8 @@ public sealed class RamSearchForm : ViewerForm
         row2.Controls.Add(_signed); row2.Controls.Add(_bcd); row2.Controls.Add(_hex); row2.Controls.Add(_prg); row2.Controls.Add(_info);
 
         _results.Columns.Add("Address", 95); _results.Columns.Add("Value", 110); _results.Columns.Add("Previous", 110); _results.Columns.Add("First scan", 120);
+        Tips.Columns(_results, _tips, "Where the value is in memory.", "The value now, updated while the game runs.",
+            "The value at the last scan.", "The value at the first scan.");
 
         // address list
         _grid.Columns.Add(new DataGridViewCheckBoxColumn { HeaderText = "Freeze", Width = 50, Name = "freeze" });
@@ -94,6 +104,11 @@ public sealed class RamSearchForm : ViewerForm
         _grid.Columns.Add(typeCol);
         _grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Value (editable)", Width = 140, Name = "value" });
         _grid.Columns["addr"]!.ReadOnly = true;
+        _grid.Columns["freeze"]!.ToolTipText = "Tick to hold the value: it is written back at the start of every frame.";
+        _grid.Columns["desc"]!.ToolTipText = "Your name for the value; double-click to edit.";
+        _grid.Columns["addr"]!.ToolTipText = "Where the value is in memory.";
+        _grid.Columns["type"]!.ToolTipText = "How the value is read: its size, byte order and number format.";
+        _grid.Columns["value"]!.ToolTipText = "The value now; type a new one to write it into memory.";
         DpiUi.ScaleColumns(_grid);
         _grid.DefaultCellStyle.Font = new Font("Consolas", 9.5f);
 
@@ -103,6 +118,10 @@ public sealed class RamSearchForm : ViewerForm
         var toCheat = new Button { Text = "Add to cheat list", AutoSize = true };
         var del = new Button { Text = "Remove", AutoSize = true };
         addRow.Controls.Add(new Label { Text = "Address list", AutoSize = true, Font = new Font(Font, FontStyle.Bold), Margin = new Padding(0, 6, 12, 0) });
+        _tips.SetToolTip(addSel, "Put the selected results in the address list (Enter or double-click).");
+        _tips.SetToolTip(addMan, "Put the address typed beside it in the address list (Enter).");
+        _tips.SetToolTip(toCheat, "Add the selected rows to the game's cheat list as RAM codes (NES games).");
+        _tips.SetToolTip(del, "Remove the selected rows from the address list (Delete).");
         addRow.Controls.Add(addSel); addRow.Controls.Add(_addAddr); addRow.Controls.Add(addMan); addRow.Controls.Add(toCheat); addRow.Controls.Add(del);
 
         var top = new Panel { Dock = DockStyle.Fill };

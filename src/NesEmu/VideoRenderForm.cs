@@ -36,6 +36,7 @@ sealed class VideoRenderForm : Form
         ShowInTaskbar = false;
         Padding = new Padding(10);
         _text.Text = $"{movieName}: {movie.Length} frames ({VideoTiming.Clock(movie.Seconds)}) to {Path.GetFileName(path)}";
+        Tips.Of(this).SetToolTip(_cancel, "Stop rendering; the unfinished file is deleted.");
         Controls.Add(_bar);
         Controls.Add(_text);
         Controls.Add(_cancel);

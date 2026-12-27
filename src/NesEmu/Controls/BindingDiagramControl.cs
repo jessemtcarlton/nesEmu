@@ -25,7 +25,7 @@ public sealed class BindingDiagramControl : Control
     int _hover = -1, _focus, _capturing = -1;
     Bitmap? _pad;
     uint[] _buf = [];
-    readonly ToolTip _tip = new() { InitialDelay = 300, ReshowDelay = 100, AutoPopDelay = 15000 };
+    readonly ToolTip _tip = Tips.Track(new ToolTip { InitialDelay = 300, ReshowDelay = 100, AutoPopDelay = 15000 });
 
     /// <summary>A button (index into the names given to <see cref="SetButtons"/>) was clicked or chosen with Enter / Space.</summary>
     public event Action<int>? ButtonActivated;

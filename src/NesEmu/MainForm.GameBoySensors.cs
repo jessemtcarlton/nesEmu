@@ -240,8 +240,10 @@ public sealed partial class MainForm
         var bar = new FlowLayoutPanel { Dock = DockStyle.Bottom, FlowDirection = FlowDirection.RightToLeft, Height = 44, Padding = new Padding(8) };
         bar.Controls.Add(cancel); bar.Controls.Add(ok);
         // one tooltip for the dialog, disposed with it
-        var tips = new ToolTip { InitialDelay = 400, AutoPopDelay = 15000 };
+        var tips = Tips.Track(new ToolTip { InitialDelay = 400, AutoPopDelay = 15000 });
         f.Disposed += (_, _) => tips.Dispose();
+        tips.SetToolTip(ok, "Keep these settings.");
+        tips.SetToolTip(cancel, "Close without changing anything.");
         var binds = grid.Controls.OfType<Button>().ToArray();
         for (int i = 0; i < binds.Length; i++)
             tips.SetToolTip(binds[i], TiltTipFor(i));
