@@ -14,4 +14,8 @@
   <ItemGroup>
     <ProjectReference Include="..\NesCore\NesCore.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Save-state field layouts of the builds that wrote version 1 (raw) states, recovered from the git history: Snes.Core.cs -->
+    <EmbeddedResource Include="Resources\state-layouts.txt.gz" LogicalName="SnesCore.state-layouts.txt.gz" />
+  </ItemGroup>
 </Project>

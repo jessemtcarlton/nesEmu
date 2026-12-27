@@ -50,8 +50,11 @@ starts where the CPU access that crossed dot 536 ended (536 to about 547), so an
 to about 8Fh can, depending on that access. Before this was fixed (branch snes-superfx) such an IRQ was lost for the line;
 Ring ni Kakero (HTIME 8Eh) is the game in the Super NES baseline whose result changed with it. The IRQ is a level line on the CPU (`Cpu.IrqLine`) cleared by reading
 TIMEUP ($4211) or disabling the timer. NMI is raised at the start of vertical blank (line 225, or 240 with overscan) when
-enabled in NMITIMEN; enabling NMI while the vblank flag is still set raises it late, as on hardware. The CPU samples
-interrupt lines before each instruction (`Cpu65816.Step`).
+enabled in NMITIMEN; enabling NMI while the vblank flag is still set raises it late, as on hardware, and it is taken after
+the instruction that follows the write (`Cpu65816.NmiAfterNext`; fullsnes "4210h - RDNMI": "around after the next opcode").
+Taken straight after the write, as before, Mega Man Soccer lost its NMI for good: it saves the value it wrote to $4200 with
+the next instruction, and its NMI handler writes $4200 from that copy. The CPU samples interrupt lines before each
+instruction (`Cpu65816.Step`).
 
 **DMA.** A write to MDMAEN ($420B) only records the channels; `RunFrame` runs the general-purpose DMA (`RunGpDma`) after
 the current instruction finishes. It aligns to 8 clocks, then costs 8 clocks per channel and 8 per byte. HDMA costs 18 + 8
@@ -71,7 +74,20 @@ first level was black at frame 1800 and is now drawn, and Energy Breaker, whose 
 `_clock * 5632 / 118125` on NTSC or `* 102400 / 2128137` on PAL) whenever the CPU touches the ports $2140-$217F, at every
 new line, and at the end of `RunFrame`. Inside the module every SPC700 bus cycle is one 1.024 MHz tick
 (`SnesApu.Tick`); timers 0 and 1 step every 128 ticks (8 kHz), timer 2 every 16 (64 kHz), and the DSP produces one sample
-every 32 ticks.
+every 32 ticks. The catch-up runs whole SPC700 instructions, so the one crossing the CPU's moment has already run; a port
+write it made in a later cycle is not seen by the CPU yet (`SnesApu.ReadPortOut` keeps each port's value before its last
+write and that write's cycle). Before, the CPU saw such a write up to four cycles early, and Parlor! Mini 6 and Sankyo
+Fever! Fever!, which stream sound data in a race the SPC700 must win, lost it and hung (docs/cleanroom/SNESCORE.md "Timing
+constants"). The other way, a CPU write is queued with its SPC700 cycle (`SnesApu.WritePortIn`), and the SPC700 sees it
+from the next cycle on, also inside the instruction crossing it; run first and written after, as before, Dream Basketball -
+Dunk & Hoop's uploader missed an index by a few cycles and the game hung. The catch-ups at the end of each line and frame
+stop up to 12 SPC700 cycles short of the CPU's time (`SnesApu.RunBefore`), so those catch-ups run no SPC700 port read
+ahead of the CPU's next write. The Lost Vikings 1 and 2 hung at the start without these two details. A CPU read of the
+ports still does: it runs the SPC700 up to the CPU's time and through the instruction crossing it (`Snes.CatchUpApu`), so
+that instruction's later reads of $F4-$F7 miss a CPU write made within its last cycles (a known issue: `snestest --part
+ports` counts 329 of 9390 such reads with a CPU that reads port 0 before each write; a review probe found 10 of 90 games
+reaching it by 1-2 cycles, none hung, unverified here). A port clear by the SPC700 ($F1 bits 4 and 5) clears the CPU
+writes due before its cycle and keeps later ones.
 
 **Frame end.** `RunFrame` loops `Cpu.Step()` until `NewLine` reaches the vertical blank start line; at that point
 `ComposeFrame` builds the output picture, `FrameCount` increments and auto-joypad read is started if enabled.
@@ -178,7 +194,13 @@ row is hi-res and doubles the pixels of the normal rows. Hosts show the picture 
 **CPU-side I/O** ($4200-$421F, `Snes.WriteIo` / `ReadIo`): NMITIMEN, WRIO (with the counter latch on bit 7 falling), the
 multiplier and divider (results available at once; divide by zero gives $FFFF and the dividend as remainder), HTIME /
 VTIME, MDMAEN / HDMAEN, MEMSEL, RDNMI, TIMEUP, HVBJOY (H-blank when H >= 1096 or < 4; auto-joypad busy for 4224 clocks
-starting 520 clocks into vblank), the auto-joypad registers $4218-$421F and the serial ports $4016 / $4017.
+from where the read starts), the auto-joypad registers $4218-$421F and the serial ports $4016 / $4017. The auto-joypad read
+starts as fullsnes gives it: at H=74.5 of line 225 on the first frame, then on a 256-clock grid from there, at the first grid
+point at or after H=32.5 (`Snes.AutoJoypadStart`). Lines start on multiples of 4 clocks and the first read is 2 mod 4 clocks
+into its line, so every start is, and the grid's one point in each line's range falls in H=32.5-95.5, fullsnes' range exactly
+(NTSC: it moves 8 or 12 clocks earlier a frame through all 64 places; PAL: 8 places). It used to
+start at H=130 every frame, past fullsnes' range, which kept Aero the Acro-Bat on the Iguana logo (SNESCORE.md, "Timing
+constants"). `NesTest snestest --part joypad` measures the read's edges with the H/V counter latch.
 
 ## Audio
 
@@ -302,10 +324,22 @@ choice, nothing firmware-related travels with save states.
 
 - `SaveStateRaw` / `LoadStateRaw` use the shared `StateSnapshot` walker over all fields of `Snes`, the CPU, PPU, APU, DSP
   and the coprocessor; fields marked `[NonState]` (frame buffer, host settings, logs) and the ROM are excluded.
-- `SaveState` writes a 16-byte header (magic `SNSS`, version 1, ROM CRC32, layout signature) followed by the
-  Brotli-compressed body (`Snes.Core.cs`). `LoadState` refuses another game, another build's layout, a damaged or over 8
-  MiB body, and values out of range (`StateIsConsistent`: H, V, event stage, WRAM pointer, OAM address, DSP divider);
-  a refused state restores the console from an undo snapshot.
+- `SaveState` writes a 16-byte header (magic `SNSS`, version 2, ROM CRC32, layout signature) followed by the
+  Brotli-compressed body (`Snes.Core.cs`): NesCore's named format (`StateFormat.cs`, as the NES core uses), a table of each
+  saved type's fields and then the values, so a state is applied by field name. A field the state lacks gets its power-on
+  value; a field this build lacks is skipped, so a state of a later build loads with its new fields ignored. A later format
+  version is refused ("made by a newer version of the emulator").
+- Version 1 states (the raw body with a hash of its layout, every build before this one) load through the layouts of the
+  builds that wrote them, recovered from the git history (59 commits since Super NES states began, 11 distinct layouts:
+  `src/SnesCore/Resources/state-layouts.txt.gz`, remade by `scripts/snes-state-layouts.sh`; the commits each covers are in
+  `state-layouts.md`). statecompat loads a state made by each of the 11 builds. A version 1 state of a build not among them
+  (a local build of a branch) is refused. The fields they lack (the sound-port queue, the NMI that waits for the next instruction) load at their
+  power-on values. Such a state holds every value it had, but runs on as this build runs, which differs where the timing
+  changed.
+- `LoadState` refuses another game (by the header's CRC, and by the body's, which must agree), a damaged or over 8 MiB body, and values out of range (`StateIsConsistent`: H, V, event
+  stage, WRAM pointer, OAM address, DSP divider, the sound-port queue's count and ports); a refused state restores the
+  console from an undo snapshot. The raw snapshots of rewind, run-ahead and rollback are unchanged (the raw walker, this
+  build's layout only).
 - The Cx4 data ROM is rebuilt, not saved; the chip's RAM, ports and registers are saved.
 - The SA-1's CPU, I-RAM, ports, timer, DMA and character conversion state are saved; BW-RAM is the save RAM, also saved.
 - The Super FX's registers, flags, ROM buffer, code cache with its line bits, pixel caches and clock are saved; its RAM is
@@ -316,8 +350,8 @@ choice, nothing firmware-related travels with save states.
   state shows the same frames as the one that saved it (from the first whole frame after the load). Yoshi's Island's state
   check failed on both until they were fixed (docs/cleanroom/SNESCHIPS.md, Super FX).
 - The audio resampler position is saved; the old `_accN` field is kept always zero so the layout does not change.
-- The MSU-1 chip's registers and playback position are a section after the console's own body: the magic `MSS1`, the chip's layout
-  signature, the length, then the chip's fields. It is written only for a game with the chip, and read only when it is present, so a
+- The MSU-1 chip's registers and playback position are a section after the console's own body: in version 2 the magic `MSS2`
+  and the chip's named body; in version 1 the magic `MSS1`, the chip's layout signature, the length, then the chip's fields. It is written only for a game with the chip, and read only when it is present, so a
   state without it loads as before, and a state of a game with the files loads only with them. The chip is not part of the console's
   layout signature. The files are not saved. A section is checked before the chip changes; a wrong magic, signature, length or a walk that
   does not use exactly its length is refused with the console unchanged.
@@ -330,7 +364,13 @@ choice, nothing firmware-related travels with save states.
 | `NesTest snestest --part spc` | SingleStepTests SPC700 (SLEEP / STOP skipped) | All pass (commit `8c6462a`) |
 | `NesTest snestest --part roms` | gilyon cputest-basic / cputest-full / spctest; krom CPU tests; krom picture ROMs shown after 2 s | gilyon all "Success", krom CPU 30/30 (commit `d6013bf`) |
 | `NesTest snestest --part state` | Sample counts at 44100 / 48000 Hz, determinism of two consoles, raw and file save-state round trips, damaged state refused | (no stored figure) |
-| `NesTest msutest` (`SnesMsuTest*.cs`) | MSU-1 on synthetic files, written by the test: ID, data port (busy reads, the 32-bit wrap), track select (busy bits, stop), control writes while busy, loop, stop and repeat change, loop past the end, missing track, linear and ramped volume, the level and loop click after resampling, the soft limit, zip entries (stored and deflated, read in any order), the 8 MiB deflate cap and its notice at the host, a damaged deflated track through `RunFrame`, an opener that refuses access (no throw out of the frame), a 6 MB noise-like deflated track to its end and its repeat and rewind steps, the bus at $2000, save states (into a new console, into a game without the files, the state hash, the section's magic, signature, length and trailing bytes refused with the console unchanged), a reset returns the chip to its power-on state, the library, the netplay refusal, the joiner, the movie render against live play, the movie flag, closing the game, the libretro unload closing the files | 92 of 92 checks pass (two runs, this build); `NesTest statewalk snes` passes (a raw load allocates 376 B, as on main) |
+| `NesTest snestest --part joypad` (`SnesTest.Joypad.cs`) | The auto-joypad read's edges, latched with $2137 by a synthetic program over 64 frames: the first read at H=74.5 of line 225, every start between H=32.5 and H=95.5, the start moving frame to frame (the 256-clock grid), 4224 clocks long, ending in line 228 and the start offsets over 2000 NTSC and 2000 PAL frames (all 2 mod 4 clocks into line 225, in H=32.5-95.5: 64 places NTSC, 8 PAL) | 7 / 7 (branch `snes-aero-hang`) |
+| `NesTest snestest --part nmi` (`SnesTest.Nmi.cs`) | An NMI enabled with STA $4200 while the vblank flag is set is taken after the next instruction (the handler sees one of two INC $10); an NMI raised while another waits for the next instruction is taken once | 2 / 2 (branch `snes-aero-hang`) |
+| `NesTest snestest --part ports` (`SnesTest.Ports.cs`) | When the CPU sees the SPC700's port writes: a CPU loop reading $2140 against an SPC700 loop writing $F4 with MOV dp,dp; about 8000 of 25700 reads fall inside the writing instruction and must see the value from before its write; the other way, a CPU loop writing $2140 every 15 or so SPC700 cycles against an SPC700 loop reading $F4, about 1340 of 9390 reads fall inside the instruction crossing a write and must see the last write before their cycle, and none may be run before the write it follows was made; after each frame the queue holds only writes still to come; the same with a CPU read of port 0 before each write, where the reads run ahead are counted, not failed (a known issue: 329 of 9390); a DMA of 256 bytes to $2140 again and again against an SPC700 adding up its reads (every read sees the last write due, at most 33 writes wait, below the queue's 64; with a 16-entry queue it overflows and 3439 reads are wrong); a port clear by the SPC700 ($F1 bit 4) with a CPU write due before its cycle, in it and after it (cleared, kept, kept) | 16 / 16 (branch `snes-aero-hang`) |
+| `NesTest snestest --roms <Super NES folder>` (opt-in) | Aero the Acro-Bat 1 and 2 go on past frame 1500 (at least 4 other pictures by frame 3000, Start and A pressed from frame 1800); Parlor! Mini 6, Sankyo Fever! Fever!, Dream Basketball - Dunk & Hoop, Mega Man Soccer and The Lost Vikings 1 and 2 still run after frame 2200 with the baseline's input script (at least 4 pictures); a missing game fails; only picture hashes are compared | 8 / 8 (branch `snes-aero-hang`; Aero the Acro-Bat failed before the auto-joypad fix, the two pachinko games without the SPC700-to-CPU port fix, Dream Basketball without the CPU-to-SPC700 one, Mega Man Soccer with the NMI taken straight after enabling it, the Lost Vikings games with a write counted inside the read's cycle or the SPC700 run ahead at the end of a line) |
+| `NesTest statecompat` (`StateCompatTest.Snes.cs`) | Super NES states across builds: the version 1 fixture caff61c loads with the values that build had; the states of main e96937b of nine synthetic chip games (SA-1, Super FX, DSP-1, DSP-2, Cx4, ST010, Sufami Turbo, Satellaview, MSU-1) load with every value, and states of this build of each run on identically; a state saved with a CPU port write queued and one saved with an NMI waiting for the next instruction run on identically (the SPC700 adds up its port reads, so a lost write shows); a state with a field this build lacks loads, the field it lacks at power on; a changed class and a later version are refused with the game unchanged; a version 1 state sets the port queue and the waiting NMI to their power-on values; the MSU-1 game's version 1 state with its raw chip section damaged (magic, signature, length, a byte cut off, bytes after it) is refused with the game unchanged; this build's version 2 fixture 4ca41bb runs on to its stored hash; a state made by each of the 11 builds whose layouts the core reads version 1 with (`fixtures/States/snes/v1`) loads with that build's hash | 98 / 98 for all cores (branch `snes-aero-hang`) |
+| `NesTest statewalk snes` | Hostile states: lengths, an emptied PPU, 40 mutants of the named body, a port queue count of 65 or -1 or a write to port 4, and a body with another game's CRC under this game's header, each refused with the console unchanged | all pass (branch `snes-aero-hang`) |
+| `NesTest msutest` (`SnesMsuTest*.cs`) | MSU-1 on synthetic files, written by the test: ID, data port (busy reads, the 32-bit wrap), track select (busy bits, stop), control writes while busy, loop, stop and repeat change, loop past the end, missing track, linear and ramped volume, the level and loop click after resampling, the soft limit, zip entries (stored and deflated, read in any order), the 8 MiB deflate cap and its notice at the host, a damaged deflated track through `RunFrame`, an opener that refuses access (no throw out of the frame), a 6 MB noise-like deflated track to its end and its repeat and rewind steps, the bus at $2000, save states (into a new console, into a game without the files, the state hash; the named chip part's magic, a cut chip body, bytes after it and a console length running into it refused with the console unchanged), a reset returns the chip to its power-on state, the library, the netplay refusal, the joiner, the movie render against live play, the movie flag, closing the game, the libretro unload closing the files | 91 of 91 checks pass (this build; the raw section's checks moved to statecompat); `NesTest statewalk snes` passes (a raw load allocates 376 B, as on main) |
 | `NesTest coretest` (`CoreTest.Snes.cs`) | Rewind, run-ahead with exact audio, rollback netplay, movies with a power cycle, RAM search, achievements map | All pass (commit `0769a3c`) |
 | `NesTest gsutest` | Super FX: instructions, caches, PLOT / RPIX and the bitplane bytes, the header, bus ownership, STOP's IRQ through the console, CLSR, a save state mid-program (synthetic programs only) | 184 / 184 |
 | `NesTest snestest --part state` (`SnesTest.Layers.cs`) | The picture after a save state on a synthetic cartridge: a layer its mode lacks is transparent on the main and sub screens (BG4 in modes 1 and 7, BG2 in mode 7 without EXTBG), a state loaded in mode 1 gives the same picture, a 256-dot frame after a 512-dot one leaves nothing past its end | 10 / 10 |
@@ -339,7 +379,7 @@ choice, nothing firmware-related travels with save states.
 | `NesTest sneschips sweep` | Boots every chip game of a set for 60 s (`--chip`, `--pngs N`) | 16 DSP-1 games load and run (SNESCHIPS.md); 34 SA-1 games run, pictures checked by eye |
 | `NesTest sa1test` | The SA-1 on synthetic cartridges built by the test: map, protection, vectors, CPU speeds, interrupts, timer, math, bit reader, DMA, character conversion, save states | 105 checks pass |
 | `NesTest sneschips trace --script` | Logs chip commands and mode 7 registers with scripted input | Used for Mario Kart, Pilotwings, Mega Man X3, F1 ROC II (SNESCHIPS.md) |
-| `NesTest snesrun <rom>` / `snessweep` | Boot one game headless / sort a library into boots, black screen, crash, unsupported | (no stored figure) |
+| `NesTest snesrun <rom>` / `snessweep` | Boot one game headless / sort a library into boots, black screen, crash, unsupported. snesrun's diagnostics: `--trace N`, `--stop-at PC [--stop-from F]` (prints the line and clock reached), `--count-pc`, `--ports N [--ports-from F]`, `--spctrace N` (the SPC700's last N instructions and its last writes to $F0-$FF), `--watch-bw`, `--watch-bus ADDRESS` (the instruction that changed a byte of work RAM) | (no stored figure) |
 
 Test ROMs are fetched by `scripts/fetch-snes-testroms.sh` into `testroms/snes`. The Satellaview and Sufami Turbo sets have baseline files
 (`bs-set.json`, `st-set.json`); none covers the Super NES library.
@@ -387,5 +427,6 @@ Test ROMs are fetched by `scripts/fetch-snes-testroms.sh` into `testroms/snes`. 
 - **Front-end features through `IConsoleCore`:** rewind, run-ahead (speculative frames discard audio), rollback netplay,
   movies, RAM search over work RAM and SRAM, a RetroAchievements memory map, and lag-frame detection (`Snes.Core.cs`,
   `Snes.LagFrame`).
-- **Safe save states:** a state from another game or build, or a damaged one, is refused and the console is left
-  unchanged.
+- **Safe save states:** a state from another game, a later format version or a build whose layout is not known, or a
+  damaged one, is refused and the console is left unchanged; states of earlier builds load (version 1, through the recovered
+  layouts) and so do those of later builds (named fields).

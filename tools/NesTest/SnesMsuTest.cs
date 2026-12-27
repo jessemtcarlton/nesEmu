@@ -397,7 +397,7 @@ static partial class SnesMsuTest
     }
 
     /// <summary>The ROM: a LoROM header with a reset vector to $8000 and a program that spins (<see cref="SpinProgram"/>).</summary>
-    static byte[] MakeRom(byte[]? program = null)
+    internal static byte[] MakeRom(byte[]? program = null)
     {
         var rom = new byte[0x8000];
         byte[] p = program ?? SpinProgram;

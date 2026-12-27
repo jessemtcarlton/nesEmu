@@ -10,7 +10,7 @@ static partial class SnesSa1Test
 
     /// <summary>A 4 MiB SA-1 cartridge (map mode 23h, chipset 35h: ROM, RAM, battery, coprocessor; 32 KiB BW-RAM). The console's
     /// program starts at 00:8000 (offset 0); the SA-1's programs go at 00:9000 (offset 1000h) and its handlers at 9100h / 9200h.</summary>
-    static byte[] Sa1Rom(int size = 0x400000)
+    internal static byte[] Sa1Rom(int size = 0x400000)
     {
         var rom = new byte[size];
         int h = 0x7FC0;

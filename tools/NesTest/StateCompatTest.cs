@@ -9,11 +9,13 @@ using SnesCore;
 //                                builds (fixtures/States, made with the cores of those commits; fixtures/States/cbm: C64 and
 //                                VIC-20 states, see CbmStatePrg), changed layouts, damaged files.
 // statecompat --makerom <file> : writes that ROM (to make fixtures with another build).
+// statecompat --makesnesroms <dir> : writes the Super NES chip games of the fixtures in fixtures/States/snes/chips (one
+//                                .sfc per chip, the MSU-1 game's files beside it), to make those fixtures with another build.
 // statecompat --makegwrom <file> : writes the Game & Watch fixtures' program (fixtures/States/gameandwatch: a state of it at
 //                                frame 100, made by an earlier build's GwCore).
 // statecompat --check <dir> <rom>... : states made by earlier builds from real ROMs: <dir>/<build>/rom<n>.ss at frame 600, with
 //                                the RAM (.ram) and picture (.fb) that build had 60 frames later.
-static class StateCompatTest
+static partial class StateCompatTest
 {
     static int _fail, _pass;
     static void Check(string name, bool ok, string info = "")
@@ -96,6 +98,7 @@ static class StateCompatTest
     {
         if (a.Length > 2 && a[1] == "--makerom") { File.WriteAllBytes(a[2], MakeRom()); return 0; }
         if (a.Length > 2 && a[1] == "--makegwrom") { File.WriteAllBytes(a[2], MakeGwRom()); return 0; }
+        if (a.Length > 2 && a[1] == "--makesnesroms") return MakeSnesRoms(a[2]);
         if (a.Length > 3 && a[1] == "--check") return CheckReal(a[2], a[3..]);
         _fail = _pass = 0;
 
@@ -198,6 +201,7 @@ static class StateCompatTest
 
         SegaCdStates(FixtureDir());
         SnesStates(FixtureDir());
+        SnesNamedStates(FixtureDir());
         GwStates(FixtureDir());
 
         Console.WriteLine($"statecompat: {_pass} passed, {_fail} failed");
@@ -263,9 +267,13 @@ static class StateCompatTest
         }
     }
 
-    /// <summary>A Super NES state from a build before the MSU-1 chip (fixtures/States/snes: rom.sfc, the state at frame 600 as <c>&lt;build&gt;.ss</c>,
-    /// and the StateHash that build had 60 frames after it in <c>&lt;build&gt;.txt</c>). It loads and runs on the same frames; into a game
-    /// with MSU-1 files it loads too, with the chip at its power-on state (the state has no chip section).</summary>
+    /// <summary>Super NES states of earlier builds (fixtures/States/snes: rom.sfc, the state at frame 600 as <c>&lt;build&gt;.ss</c>,
+    /// and the StateHash that build had 60 frames after it in <c>&lt;build&gt;.txt</c>): caff61c's (version 1, before the MSU-1 chip)
+    /// and one of the named format; in v1, one of each layout the core reads version 1 states with. Each loads and runs on the same frames; into a game with MSU-1 files it loads too, with the
+    /// chip at its power-on state (the states have no chip section). Where this build runs the ROM differently from the build
+    /// that made the state (the auto-joypad, port and NMI timing fixes after Aero the Acro-Bat's hang changed caff61c's frames 600
+    /// to 660; the same ROM run from power on differs as much), <c>&lt;build&gt;.loaded.txt</c> holds the StateHash that build had right after
+    /// loading the state, and that is compared instead, with the 60 frames run on.</summary>
     static void SnesStates(string fixtures)
     {
         string dir = Path.Combine(fixtures, "snes");
@@ -275,18 +283,28 @@ static class StateCompatTest
             return;
         }
         byte[] rom = File.ReadAllBytes(Path.Combine(dir, "rom.sfc"));
-        var files = Directory.GetFiles(dir, "*.ss");
+        // the top folder's fixtures, and v1: a state of each layout of src/SnesCore/Resources/state-layouts.txt.gz, made by the
+        // build that layout is named by (scripts/snes-state-layouts.sh)
+        string v1 = Path.Combine(dir, "v1");
+        var files = Directory.GetFiles(dir, "*.ss").Concat(Directory.Exists(v1) ? Directory.GetFiles(v1, "*.ss") : []).ToArray();
         Check("Super NES fixtures found", files.Length > 0, dir);
         foreach (var f in files)
         {
-            string name = Path.GetFileNameWithoutExtension(f);
-            string want = File.ReadAllText(Path.Combine(dir, name + ".txt")).Trim();
+            string name = Path.GetFileNameWithoutExtension(f), at = Path.GetDirectoryName(f)!;
+            string want = File.ReadAllText(Path.Combine(at, name + ".txt")).Trim();
+            string loadedFile = Path.Combine(at, name + ".loaded.txt");
+            string? atLoad = File.Exists(loadedFile) ? File.ReadAllText(loadedFile).Trim() : null;
             var x = new Snes();
             x.Load(rom);
             string? err = Error(() => x.LoadState(File.ReadAllBytes(f)));
+            string loaded = "0x" + x.StateHash().ToString("X8");
             for (int i = 0; i < 60; i++) x.RunFrame();
             string hash = "0x" + x.StateHash().ToString("X8");
-            Check("Super NES state of build " + name + " loads and runs on the same frames", err == null && x.Msu == null && hash == want, $"({err ?? hash}, build had {want})");
+            if (atLoad == null)
+                Check("Super NES state of build " + name + " loads and runs on the same frames", err == null && x.Msu == null && hash == want, $"({err ?? hash}, build had {want})");
+            else
+                Check("Super NES state of build " + name + " loads with the values that build had, and runs on", err == null && x.Msu == null && loaded == atLoad,
+                    $"({err ?? loaded}, build had {atLoad}; 60 frames on {hash}, that build {want})");
 
             string work = Path.Combine(Path.GetTempPath(), "brsnesfix-" + Environment.ProcessId);
             Directory.CreateDirectory(work);

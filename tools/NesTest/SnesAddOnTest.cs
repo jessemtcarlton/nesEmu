@@ -49,7 +49,7 @@ static class SnesAddOnTest
     // ---------------------------------------------------------------- unit checks with small test programs
 
     /// <summary>A mini-cartridge whose program (at 20:8100) calls the BIOS functions and stores what they return in WRAM 0100h-.</summary>
-    static byte[] FakeSufamiGame(int sramUnits)
+    internal static byte[] FakeSufamiGame(int sramUnits)
     {
         var rom = new byte[0x80000];
         "BANDAI SFC-ADX"u8.ToArray().CopyTo(rom, 0);
@@ -90,7 +90,7 @@ static class SnesAddOnTest
     }
 
     /// <summary>A LoROM memory-pack file whose program writes a marker and the byte it reads from its own ROM at 80:9000.</summary>
-    static byte[] FakeBsFile(bool hiRom)
+    internal static byte[] FakeBsFile(bool hiRom)
     {
         var rom = new byte[0x40000];
         int h = hiRom ? 0xFFB0 : 0x7FB0, codeAt = hiRom ? 0x8000 : 0x0000;

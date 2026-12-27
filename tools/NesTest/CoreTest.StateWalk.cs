@@ -102,6 +102,75 @@ static partial class CoreTest
         RawLoadAllocation(make()!, sys, 376);
         EmptiedObjectRefused(make, sys, "Ppu");
         StateFileMutations(make, sys, 40);
+        SnesPortQueue(data);
+        SnesBodyCrc(data);
+    }
+
+    /// <summary>A Super NES state whose header carries the loaded game's CRC but whose body carries another (a file edited, or put
+    /// together from two): refused, and the console keeps its state and its game's CRC.</summary>
+    static void SnesBodyCrc(byte[] rom)
+    {
+        var crc = typeof(Snes).GetField("_romCrc", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+        var src = new Snes { SampleRate = 48000 };
+        src.Load(rom);
+        for (int k = 0; k < 30; k++) { src.ApplyInput(GbScript(k)); src.RunFrame(); }
+        uint real = src.ContentCrc;
+        crc.SetValue(src, real ^ 0x5A5A5A5A);
+        byte[] bad = src.SaveState();
+        BitConverter.GetBytes(real).CopyTo(bad, 8); // the header says the loaded game
+        var dst = new Snes { SampleRate = 48000 };
+        dst.Load(rom);
+        for (int k = 0; k < 40; k++) { dst.ApplyInput(GbScript(k)); dst.RunFrame(); }
+        uint h = dst.StateHash();
+        string got;
+        try { dst.LoadState(bad); got = "loaded"; }
+        catch (InvalidDataException e) { got = "refused: " + e.Message; }
+        catch (Exception e) { got = "threw " + e.GetType().Name; }
+        Check(got.StartsWith("refused", StringComparison.Ordinal) && dst.StateHash() == h && dst.ContentCrc == real,
+            $"super nes: a state whose body has another game's CRC under this game's header is refused and the console unchanged ({got}, CRC {dst.ContentCrc:X8})");
+    }
+
+    /// <summary>A Super NES state whose sound-port queue (SnesApu: a count of writes waiting for the SPC700, the port of each)
+    /// holds a count outside the queue or a fifth port is refused and the console unchanged; the next run would index past an
+    /// array. The damage is made on a second console with reflection and saved. (Raw snapshots, which the console makes for
+    /// itself for rewind and run-ahead, are not checked, as before.)</summary>
+    static void SnesPortQueue(byte[] rom)
+    {
+        const System.Reflection.BindingFlags Any = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        var count = typeof(SnesApu).GetField("_portInCount", Any)!;
+        var port = typeof(SnesApu).GetField("_portInPort", Any)!;
+        int size = ((byte[])port.GetValue(new Snes().Apu)!).Length;
+        Snes Make(int frames)
+        {
+            var s = new Snes { SampleRate = 48000 };
+            s.Load(rom);
+            for (int k = 0; k < frames; k++) { s.ApplyInput(GbScript(k)); s.RunFrame(); }
+            return s;
+        }
+        foreach (var (what, damage) in new (string, Action<SnesApu>)[]
+        {
+            ($"a queue count of {size + 1} (the queue holds {size})", a => count.SetValue(a, size + 1)),
+            ("a queue count of -1", a => count.SetValue(a, -1)),
+            ("a queued write to port 4", a => { count.SetValue(a, 1); ((byte[])port.GetValue(a)!)[0] = 4; }),
+        })
+        {
+            var src = Make(30);
+            damage(src.Apu);
+            byte[] file = src.SaveState();
+            {
+                var dst = Make(40); // not the picture the state holds: a load that went through would change the hash
+                uint h = dst.StateHash();
+                string got;
+                try { dst.LoadState(file); got = "loaded"; }
+                catch (InvalidDataException) { got = "refused"; }
+                catch (Exception e) { got = "threw " + e.GetType().Name; }
+                uint after = dst.StateHash();
+                string run = "runs on";
+                try { dst.RunFrame(); } catch (Exception e) { run = "then threw " + e.GetType().Name; }
+                Check(got == "refused" && after == h && run == "runs on",
+                    $"super nes: a state with {what} is refused and the console unchanged ({got}, {(after == h ? "unchanged" : "changed")}, {run})");
+            }
+        }
     }
 
     static void GbaWalk()

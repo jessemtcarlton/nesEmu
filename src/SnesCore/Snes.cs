@@ -182,7 +182,7 @@ public sealed partial class Snes : ICpuBus
             if (_sa1 != null) RunSa1();
             if (_holdArmed) RunExtraTime(); // overclock (Snes.Enhance.cs)
         }
-        CatchUpApu();
+        Apu.RunBefore(ApuTime());
     }
 
     /// <summary>Diagnostics: called before every CPU instruction when set.</summary>
@@ -212,11 +212,19 @@ public sealed partial class Snes : ICpuBus
         Cpu.IrqLine = _irqFlag || _sa1.SnesIrq;
     }
 
-    void CatchUpApu()
+    /// <summary>Runs the sound module up to the CPU's time, for a CPU read of $2140-$2143; returns that time in SPC700 cycles.
+    /// The instruction crossing that time runs whole, so its reads of $F4-$F7 after it are made before a CPU write that comes
+    /// within its remaining cycles is known: they see the old value (a known issue, docs/cleanroom/SNESCORE.md "Timing
+    /// constants"; snestest --part ports measures it).</summary>
+    long CatchUpApu()
     {
-        long target = Pal ? _clock * 102400 / 2128137 : _clock * 5632 / 118125;
+        long target = ApuTime();
         Apu.RunTo(target);
+        return target;
     }
+
+    /// <summary>The CPU's time in SPC700 cycles.</summary>
+    long ApuTime() => Pal ? _clock * 102400 / 2128137 : _clock * 5632 / 118125;
 
     void Tick(int n)
     {
@@ -316,7 +324,7 @@ public sealed partial class Snes : ICpuBus
         _lineLength = 1364;
         if (!Pal && !Ppu.Interlace && Field && _v == 240) _lineLength = 1360;
         if (Pal && Ppu.Interlace && Field && _v == 311) _lineLength = 1368;
-        CatchUpApu();
+        Apu.RunBefore(ApuTime()); // short of the CPU's time, so that this catch-up runs no port read before the CPU's next write
     }
 
     void ComposeFrame()
@@ -348,7 +356,7 @@ public sealed partial class Snes : ICpuBus
 
     void AutoJoypad()
     {
-        _autoJoyStart = _clock + 520;
+        _autoJoyStart = AutoJoypadStart(_clock - _h);
         _autoJoyEnd = _autoJoyStart + 4224;
         for (int p = 0; p < 2; p++)
         {
@@ -357,6 +365,28 @@ public sealed partial class Snes : ICpuBus
         }
         _joy[2] = _joy[3] = 0;
         _joyPolled = true;
+    }
+
+    /// <summary>Master clocks from reset to the first auto-joypad read: H=74.5 of line 225 (fullsnes "Automatic Reading").</summary>
+    const long AutoJoypadFirst = 225 * 1364 + 298;
+
+    /// <summary>
+    /// Where the auto-joypad read of the vblank line that started at <paramref name="lineStart"/> begins. fullsnes ("SNES
+    /// Controllers I/O Ports - Automatic Reading"): the read "begins between H=32.5 and H=95.5 of the first V-Blank scanline ...
+    /// Specifically, it begins at H=74.5 on the first frame, and thereafter some multiple of 256 cycles after the start of the
+    /// previous read that falls within the observed range." The reads are kept on that 256-clock grid from the first one, taking
+    /// the first grid point at or after H=32.5 (130 clocks). An NTSC frame is 357368 clocks (248 mod 256; 357364 with the short
+    /// line), so the start moves 8 or 12 clocks earlier each frame and jumps back by 256 at the low end. (It used to start 520
+    /// clocks, H=130, into the line, past the range, so a game that waits for the read in its NMI handler lost 134-390 clocks a
+    /// frame. Aero the Acro-Bat's Iguana logo counts frames with one counter in the NMI handler and one in its main loop, and the
+    /// lost time put the end of a decompression on the wrong side of an NMI, so its countdown stepped over zero and the logo
+    /// stayed for good: docs/cleanroom/SNESCORE.md, "Timing constants".)
+    /// </summary>
+    static long AutoJoypadStart(long lineStart)
+    {
+        long earliest = lineStart + 130;
+        if (earliest <= AutoJoypadFirst) return AutoJoypadFirst;
+        return AutoJoypadFirst + (earliest - AutoJoypadFirst + 255) / 256 * 256;
     }
 
     static ushort Reverse16(ushort v)
@@ -458,9 +488,9 @@ public sealed partial class Snes : ICpuBus
     {
         if (reg is >= 0x40 and < 0x80)
         {
-            CatchUpApu();
-            ApuPortLog?.Invoke(reg, Apu.PortOut[reg & 3], false);
-            return Apu.PortOut[reg & 3];
+            byte v = Apu.ReadPortOut(reg & 3, CatchUpApu());
+            ApuPortLog?.Invoke(reg, v, false);
+            return v;
         }
         if (reg == 0x80)
         {
@@ -477,9 +507,8 @@ public sealed partial class Snes : ICpuBus
         if (reg < 0x34) Ppu.Write(reg, v);
         else if (reg is >= 0x40 and < 0x80)
         {
-            CatchUpApu();
             ApuPortLog?.Invoke(reg, v, true);
-            Apu.PortIn[reg & 3] = v;
+            Apu.WritePortIn(reg & 3, v, ApuTime());
         }
         else switch (reg)
         {
@@ -558,7 +587,7 @@ public sealed partial class Snes : ICpuBus
                     for (int p = 0; p < 2; p++) _shift[p] = _pad[p] | 0xFFFF0000u; // 12 buttons, 4 zero bits, then ones
                 break;
             case 0x4200:
-                if ((v & 0x80) != 0 && (_nmitimen & 0x80) == 0 && _nmiFlag) Cpu.NmiPending = true;
+                if ((v & 0x80) != 0 && (_nmitimen & 0x80) == 0 && _nmiFlag) Cpu.NmiAfterNext = true; // after the next instruction
                 _nmitimen = v;
                 if ((v & 0x30) == 0) { _irqFlag = false; Cpu.IrqLine = false; SuperFxIrqChanged(); } // as at 4211h
                 break;

@@ -42,8 +42,12 @@ public sealed partial class Spc700
     public void Step()
     {
         if (Halted) { _bus.Idle(); return; }
+        StepHook?.Invoke();
         Execute(Fetch());
     }
+
+    /// <summary>Diagnostics: called before every instruction when set (snesrun --spctrace).</summary>
+    [NonState] public Action? StepHook;
 
     byte Fetch() => _bus.Read(PC++);
     ushort Fetch16()

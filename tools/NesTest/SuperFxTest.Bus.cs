@@ -334,7 +334,7 @@ static partial class SuperFxTest
     /// <summary>A 32 KB LoROM Super FX cartridge (chipset 15h, 32 KB battery RAM) whose 65C816 program, from work RAM, sets
     /// SCMR, CFGR and CLSR, starts the GSU program at 00:8100, reads 00:FFEA-FFEB and 70:0010 while it runs (into work RAM 0-2), waits for the
     /// IRQ (its handler stores SFR's high byte at 5), then reads 70:0010 and FFEA again (3 and 4).</summary>
-    static byte[] Cart(byte[] gsu, byte cfgr = 0, byte clsr = 0, byte scmr = 0x18)
+    internal static byte[] Cart(byte[] gsu, byte cfgr = 0, byte clsr = 0, byte scmr = 0x18)
     {
         var rom = new byte[0x8000];
         // the reset code copies the rest to work RAM at 0200h and runs it there: while the GSU has the ROM, the Super NES
