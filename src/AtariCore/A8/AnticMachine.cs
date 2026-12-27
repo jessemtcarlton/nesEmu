@@ -36,6 +36,8 @@ public abstract class AnticMachine : IMos6502Bus
     /// <summary>Tools: called before each instruction with its address, and with each CPU write.</summary>
     [NonState] public Action<int>? Probe;
     [NonState] public Action<int, byte>? WriteProbe;
+    /// <summary>Tools: called with each CPU read and the value read.</summary>
+    [NonState] public Action<int, byte>? ReadProbe;
 
     protected AnticMachine()
     {
@@ -129,6 +131,7 @@ public abstract class AnticMachine : IMos6502Bus
     {
         Stall();
         byte v = ReadBus(address);
+        ReadProbe?.Invoke(address, v);
         DataBus = v;
         Tick();
         return v;

@@ -38,8 +38,8 @@
     },
     {
       "name": "Atari 400/800/XL/XE",
-      "status": "in progress",
-      "notes": "Built on branch atari-computers: 800 / 800XL / 130XE (PORTB banking), the shared keyboard, disk drive 1 (.atr with writes to the overlay, .atx track images with phantom / missing / weak sectors and the 810's ideal timing), the program recorder (.cas), .xex, cartridges (8 / 16 KB, right slot, XEGS, .car); BeamRacer's OS (vectors, CIO with E: / S: / K: / C:, DOS's own D: handler, SIO, DSKINV, VBI and timers). Not built: BASIC (original BASIC selectable, unverified), the printer, writing tapes, Kryoflux flux images; RetroAchievements not offered."
+      "status": "partial",
+      "notes": "800 / 800XL / 130XE (PORTB banking), the shared keyboard, disk drive 1 (.atr with writes to the overlay, .atx track images with phantom / missing / weak sectors and the 810's ideal timing, KryoFlux flux dumps of single-density disks decoded into track images), the program recorder (.cas), .xex, cartridges (8 / 16 KB, right slot, XEGS, .car); BeamRacer's OS (vectors, CIO with E: / S: / K: / C:, DOS's own D: handler, SIO, DSKINV, VBI and timers). Not built: BASIC (original BASIC selectable, unverified; a built-in one is feasible but only Air Rescue I needs it), enhanced-density flux dumps, the printer, writing tapes; RetroAchievements not offered."
     }
   ],
   "firmware": {
@@ -63,7 +63,7 @@
       "source": "commit 6dd2565"
     },
     {
-      "suite": "Atari test programs (2600, 5200, 7800, Lynx, 400/800/XL/XE: picture, input, keyboard, CIO, disk / tape / cartridge boot, .atx sectors, sound, states, detection, hashes, rewind, run-ahead, netplay, movies)",
+      "suite": "Atari test programs (2600, 5200, 7800, Lynx, 400/800/XL/XE: picture, input, keyboard, CIO, disk / tape / cartridge boot, .atx sectors, a KryoFlux flux dump, sound, states, detection, hashes, rewind, run-ahead, netplay, movies)",
       "command": "NesTest ataritest",
       "result": "all pass",
       "source": "tools/NesTest/CoreTest.Atari.cs"
@@ -113,7 +113,10 @@
     "atari8bit"
   ],
   "improvements": [
-    { "title": "SAP music rips in the music player", "detail": "SAP rips (.sap, types B and C, mono and stereo) play on the 6502 and this core's POKEY; also POKEY logs in VGM files (src/MusicCore/SapEngine.cs; manual: music-player.md)." },
+    {
+      "title": "SAP music rips in the music player",
+      "detail": "SAP rips (.sap, types B and C, mono and stereo) play on the 6502 and this core's POKEY; also POKEY logs in VGM files (src/MusicCore/SapEngine.cs; manual: music-player.md)."
+    },
     {
       "title": "Optional overclock (400/800/XL/XE)",
       "detail": "Off by default: \"Overclock CPU\" gives the 6502 +25/50/100% of a frame held at the start of line 248, before the VBI, with ANTIC DMA and WSYNC suspended; ends at a WSYNC write or a pending NMI; not in the first 3 s, refused in hardcore, carried by netplay and movies (AnticMachine.RunHeldTime, Atari8.Enhance.cs). No sprite-limit option: the player-missile graphics have no per-line limit."
@@ -248,12 +251,13 @@
       ]
     },
     {
-      "title": "400/800/XL/XE: no BASIC, copy-protected A.E.",
-      "detail": "BeamRacer's OS has no BASIC: programs in BASIC need the original BASIC ROM (Air Rescue I returns to DOS and crashes, probably for this; unverified). A.E. (Side A)'s loader reads phantom sectors whose copy depends on the drive's exact timing; with the manual's ideal 810 timing it takes a path that crashes. Programs calling undocumented OS routines need the original OS. XIO 18 (fill) draws a line. The Kryoflux flux images of the set are not read.",
+      "title": "400/800/XL/XE: no BASIC, copy-protected disks",
+      "detail": "BeamRacer's OS has no BASIC: programs in BASIC need the original BASIC ROM (Air Rescue I's AUTORUN.SYS returns to DOS, which looks for DUP.SYS and crashes; with BASIC it would return to BASIC; unverified). A.E. (Side A)'s loader reads phantom sectors whose copy depends on the drive's exact timing; with the manual's ideal 810 timing it takes a path that crashes. Sargon III's Great Games disk reads its protection track (a duplicate sector, a deleted mark) and then overwrites its own vectors, most likely deciding the disk is a copy (unverified). Programs calling undocumented OS routines need the original OS. XIO 18 (fill) draws a line.",
       "source": "src/AtariCore/A8/Atari8.Os.cs",
       "games": [
         "A.E. (USA) (Side A)",
-        "Air Rescue I (USA)"
+        "Air Rescue I (USA)",
+        "Sargon III - Great Games and Chess Problems (USA) (5.25 inch)"
       ]
     }
   ]
