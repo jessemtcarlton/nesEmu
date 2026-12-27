@@ -1,6 +1,5 @@
 using System.IO.Compression;
 using AtariCore;
-using NesCore.Media;
 
 // The Atari 400/800/XL/XE: a KryoFlux flux dump of the boot8 disk, written here (FM, the 810's complemented data, two turns
 // a track with index marks), opened from a zip as the disk it holds.

@@ -95,13 +95,13 @@ public static class AtariFlux
         int pendingId = -1, pendingTrack = 0, pendingNumber = 0;
         uint v16 = 0;
         int L = bits.Count;
+        Span<byte> h = stackalloc byte[7];
         for (int i = 0; i < L; i++)
         {
             v16 = (v16 << 1 | bits[i]) & 0xFFFF;
             if (v16 == idMark && i + 1 + 16 * 6 <= L)
             {
                 int p = i + 1;
-                Span<byte> h = stackalloc byte[7];
                 h[0] = 0xFE;
                 for (int k = 0; k < 6; k++) h[k + 1] = ByteAt(p + 16 * k);
                 if (Crc(h[..5]) == (h[5] << 8 | h[6]))

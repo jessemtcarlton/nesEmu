@@ -78,7 +78,7 @@ public sealed class KryoFluxStream
                 if (type == 0x0D) break;
                 if (i + 4 + len > d.Length) break;
                 var data = d.Slice(i + 4, len);
-                if (type == 2 && len >= 4) indexPos.Add(data[0] | data[1] << 8 | data[2] << 16 | (long)data[3] << 24);
+                if (type == 2 && len >= 4) indexPos.Add((long)((uint)data[0] | (uint)data[1] << 8 | (uint)data[2] << 16 | (uint)data[3] << 24));
                 else if (type == 4) sck = ClockOf(data, sck);
                 i += 4 + len;
             }
