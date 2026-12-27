@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using NesCore.Media;
 using PceCore;
 
 // The compat sweep's runner for the PC Engine core.
@@ -37,5 +38,45 @@ static partial class CompatTest
             detail = $"pad not read for {frames - lagSince} frames, interrupts masked, PC=${pce.Cpu.PC:X4}";
         detail = (detail + $" {pce.FrameWidth}x{Pce.FrameHeight}").Trim();
         return Finish(rom, sys, hw, pce.ContentCrc, kind, status, detail, pce.FrameBuffer, pce.FrameWidth, Pce.FrameHeight, p, frames, shots, sw);
+    }
+
+    /// <summary>A PC Engine CD-ROM² disc on BeamRacer's System Card with the same script. The detail gives the frames the CD-DA
+    /// played, the ADPCM's, the BIOS routines called (! marks the ones the card does not implement) and the drive's commands.</summary>
+    static Result RunPceCd(string path, int frames, double seconds, string? shots, Stopwatch sw)
+    {
+        var pce = new Pce { DiscardOutput = false, SampleRate = 48000 };
+        try
+        {
+            var disc = CdImage.Open(path);
+            try { pce.LoadCd(disc, Path.GetFileName(path)); }
+            catch { disc.Dispose(); throw; }
+        }
+        catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException)
+        {
+            return new Result(path, "PCECD", "", 0, -1, "loadfail", ex.GetType().Name + ": " + ex.Message, 0, 0, 0, 0, 0, 0, 0, 0, sw.Elapsed.TotalSeconds);
+        }
+        var cd = pce.Cd!;
+        string hw = pce.RegionName.Replace(' ', '-');
+        if (frames <= 0) frames = (int)Math.Round(seconds * pce.FrameRate);
+        var p = new Probe();
+        string status = "ok", detail = "";
+        int cdda = 0, adpcm = 0;
+        try
+        {
+            for (int f = 0; f < frames; f++)
+            {
+                pce.SetButtons(0, PceTest.ScriptedInput(f));
+                pce.RunFrame();
+                p.After(pce.FrameBuffer, pce.FrameWidth * Pce.FrameHeight, pce.ReadSamples, true);
+                if (cd.Cdda == PceCd.CddaState.Playing) cdda++;
+                if (cd.AdpcmPlaying) adpcm++;
+            }
+        }
+        catch (Exception ex) { status = "exception"; detail = ex.GetType().Name + ": " + ex.Message; }
+        string commands = string.Join(" ", Enumerable.Range(0, 256).Where(i => cd.DriveCommands[i] > 0).Select(i => $"{i:X2}x{cd.DriveCommands[i]}"));
+        detail = (detail + $" {pce.FrameWidth}x{Pce.FrameHeight} cdda {cdda} adpcm {adpcm} PC=${pce.Cpu.PC:X4} bios [{cd.BiosUse()}] drive [{commands}]").Trim();
+        var r = Finish(path, "PCECD", hw, pce.ContentCrc, 0, status, detail, pce.FrameBuffer, pce.FrameWidth, Pce.FrameHeight, p, frames, shots, sw);
+        pce.CloseCd();
+        return r;
     }
 }

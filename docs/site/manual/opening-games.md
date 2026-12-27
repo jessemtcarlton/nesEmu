@@ -45,6 +45,7 @@ The system is chosen from the file name, and for a zip from the names of its ent
 | Sega CD / Mega-CD | `.cue`, `.iso`, `.chd` | a cue sheet with its track files (`.bin`, one for the disc or one per track) beside it, a CHD (MAME's compressed disc format), or an `.iso` of the data track; see "Discs" below |
 | PC Engine / TurboGrafx-16 | `.pce` | a 512-byte copier header is removed and a bit-reversed TurboGrafx-16 dump is turned back automatically |
 | SuperGrafx | `.sgx` | a game from a "NEC - PC Engine SuperGrafx" folder runs on a SuperGrafx too |
+| PC Engine CD-ROM² / TurboGrafx-CD | `.cue`, `.chd`, `.zip` | a cue sheet with its track files, a CHD, or a zip holding either (a Redump set's zips open as they are); runs on BeamRacer's own System Card (see "Discs" below) |
 | VIC-20 | `.a0`, `.b0`, `.20`, `.40`, `.60`, `.70`, `.crt`, `.prg`, `.tap`, `.d64` | cartridge ROMs named by their address; a 16 KB `.60` / `.20` / `.40` holds two chips (the second at A000h). A `.prg`, `.crt`, `.tap` or `.d64` is a VIC-20 one by its content (VIC-20 load address or cartridge header) or a "VIC-20" in its path |
 | Commodore 64 | `.crt`, `.prg`, `.p00`, `.t64`, `.tap`, `.d64`, `.g64`, `.nib` | cartridges, programs, tape archives, tape signal recordings, disks (`.g64` / `.nib` with their copy protection kept for the true drive); a zip of a `.bin` in a folder named "Commodore - 64" is a C64 cartridge. 1571 and 1581 disks (`.d71`, `.d81`) open on the virtual drive (no true 1571 / 1581) |
 | Atari 400/800/XL/XE | `.atr`, `.atx`, `.xex`, `.cas`, `.car`, `.rom`, `.bin` | disks (`.atx` track images keep their copy protection), binary load files, tapes, cartridges (`.car` with its header; a raw `.rom` / `.bin` of 8 or 16 KB, or 32-128 KB XEGS, when the Atari filter of the Open dialog is used or the file is in a folder named "Atari - 8-bit Family"). A "disk" holding a cartridge dump opens as the cartridge. A zip of KryoFlux flux dumps (the "00.0.raw" ... track files of a "(Kryoflux)" set, in a folder named "Atari - 8-bit Family ...") opens as the single-density disk it holds |
@@ -56,19 +57,27 @@ The system is chosen from the file name, and for a zip from the names of its ent
 
 Source: `NesCore.Systems.RomFiles` and the Open dialog filter in `src/NesEmu/MainForm.cs`.
 
-## Discs (Sega CD / Mega-CD)
+## Discs (Sega CD / Mega-CD, PC Engine CD-ROM²)
 
 - Open the **`.cue`** (not its `.bin` track files): the tracks are read from the files the cue sheet names, in the same
   folder (names are matched without regard to case). A **`.chd`** (made by MAME's `chdman createcd`) holds the whole disc in
   one file and plays the same as its cue / bin: the same sectors, CD audio, achievements and netplay identity (a player with
   the CHD can join a player with the cue / bin). CHDs that need a parent CHD, CHDs older than version 5 and the `zstd`
   codec are refused with a message (`chdman copy` makes a plain version 5 CHD). An **`.iso`** of the data track also
-  works, without CD audio. Zipped discs are not supported.
+  works, without CD audio. A **`.zip`** holding a disc (its `.cue` and track files, or a `.chd`; Redump's set zips) is read
+  in place: nothing is extracted, a seek back in a compressed track costs at most about 1 MB of decompressing, and the first
+  start of a large zip takes a few seconds while the disc is identified.
 - A disc is read from its files while it plays, never copied into memory. On Android, open discs from the library folder
   (the file picker gives the app the cue sheet but not its track files; an `.iso` or a `.chd` works from the picker). A CHD
   is decoded a few sectors at a time as the drive reads them; a damaged part of a CHD reads like a scratched disc.
-- A disc is a Sega CD disc when its first sector starts "SEGADISCSYSTEM". Any other disc is refused with a message; a PC
-  Engine CD-ROM disc is told apart but not emulated yet.
+- A disc is a Sega CD disc when its first sector starts "SEGADISCSYSTEM", and a PC Engine CD-ROM² / TurboGrafx-CD disc when
+  the second sector of its data track has "PC Engine CD-ROM SYSTEM" (a disc in a "NEC - PC Engine CD-ROM2" folder is listed as
+  one by the library before it is opened). Any other disc is refused with a message.
+- A PC Engine CD-ROM² disc runs on BeamRacer's own System Card, built in: no original System Card is used (there is no
+  setting for one yet). It is a System Card 3.0 with the Super CD-ROM² RAM and the Arcade Card's, so CD-ROM² and Super CD-ROM²
+  discs start on it (Arcade CD-ROM² discs should too: unverified, none has been tried). Its backup RAM (the game saves) is saved like a battery save. A game that calls a
+  System Card routine BeamRacer's card does not have yet shows a message naming it (see the [PC Engine core](../cores/pce.md)
+  page for what is done).
 - **Multi-disc games:** the other discs of a set named "(Disc 1)", "(Disc 2)", ... in the same folder (desktop: also an
   `.m3u` list of the discs) come with it. Swap discs in the **Media** menu (Insert, Eject, Next disc): the drive opens and
   closes its tray as when you change the disc on the console. The swap is part of the input, so it replays in movies,

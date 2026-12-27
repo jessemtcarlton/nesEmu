@@ -223,21 +223,29 @@ public static class RomFiles
     }
 
     /// <summary>A disc console named by a folder the file is in, for a disc its boot sector does not tell (an FM Towns CD that is
-    /// not bootable, started from a Towns OS floppy): a library set folder ("Fujitsu - FM Towns", <see cref="Library.RomIndex.FolderHint"/>)
-    /// or a folder whose name has "FM Towns" in it.</summary>
-    static ConsoleSystem? CdFolderSystem(string path)
+    /// not bootable, started from a Towns OS floppy) or that the library lists without opening it (a disc in a zip): a library set
+    /// folder ("Fujitsu - FM Towns", "NEC - PC Engine CD-ROM2", <see cref="Library.RomIndex.FolderHint"/>) or a folder whose name has
+    /// "FM Towns", or "PC Engine" / "PC_Engine" / "TurboGrafx" with "CD" in it.</summary>
+    static ConsoleSystem? CdFolderSystem(string path) => CdFolderOf(Path.GetFullPath(path));
+
+    /// <summary><see cref="CdFolderSystem"/> for a path as given ('/' or '\\' separated; the library's relative paths).</summary>
+    public static ConsoleSystem? CdFolderOf(string path)
     {
-        var parts = Path.GetFullPath(path).Split('/', '\\');
+        ArgumentNullException.ThrowIfNull(path);
+        var parts = path.Split('/', '\\');
         for (int i = parts.Length - 2; i >= 0; i--)
         {
-            if (Library.RomIndex.FolderHint(parts[i]).System is { } s && s is ConsoleSystem.SegaCd or ConsoleSystem.PcEngineCd or ConsoleSystem.FmTowns) return s;
-            if (parts[i].Contains("FM Towns", StringComparison.OrdinalIgnoreCase) || parts[i].Contains("FMTowns", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.FmTowns;
+            string p = parts[i];
+            if (Library.RomIndex.FolderHint(p).System is { } s && s is ConsoleSystem.SegaCd or ConsoleSystem.PcEngineCd or ConsoleSystem.FmTowns) return s;
+            if (p.Contains("FM Towns", StringComparison.OrdinalIgnoreCase) || p.Contains("FMTowns", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.FmTowns;
+            if ((p.Contains("PC Engine", StringComparison.OrdinalIgnoreCase) || p.Contains("PC_Engine", StringComparison.OrdinalIgnoreCase)
+                || p.Contains("TurboGrafx", StringComparison.OrdinalIgnoreCase)) && p.Contains("CD", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.PcEngineCd;
         }
         return null;
     }
 
-    /// <summary>The console of a CD image file on disk: by its first data sector, else by its folder; the Sega CD when it cannot be
-    /// told (the loader then says what is wrong).</summary>
+    /// <summary>The console of a CD image file on disk (or of a zip holding one): by its first data sector, else by its folder; the
+    /// Sega CD when it cannot be told (the loader then says what is wrong).</summary>
     public static ConsoleSystem DetectCdFile(string path)
     {
         try
@@ -378,6 +386,7 @@ public static class RomFiles
                 return SystemOfContent(head, fs.Length) ?? Platforms.Probe(head, path, fs.Length) ?? ConsoleSystem.Nes;
             }
             var z = DetectZip(fs);
+            if (z == ConsoleSystem.SegaCd) { fs.Dispose(); return DetectCdFile(path); } // a disc in a zip: by its data track (CdImage.Zip.cs)
             if (IsMsx(z)) return CommodoreFolder(path) ?? MsxFolder(path) ?? z; // a .rom in a Commodore folder; an MSX2 folder's zips
             // a zip of a raw ROM with a generic extension (.bin) in a folder named for a Commodore machine
             return z is ConsoleSystem.Nes or ConsoleSystem.MegaDrive && CommodoreFolder(path) is { } f ? f : z;

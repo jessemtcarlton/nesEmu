@@ -54,7 +54,30 @@ public sealed class ZipEntryStream : Stream
         return new ZipEntryStream(openZip, data, compressed, size, method == 8);
     }
 
-    static (ushort Method, ushort Flags, long Compressed, long Size, long LocalOffset)? FindEntry(Stream zip, string entryName)
+    /// <summary>The entry named <paramref name="entryName"/>, opened for reading at random positions: a stored entry in place, a
+    /// deflated one through <see cref="SeekableInflateStream"/> (a seek back inflates at most about 1 MiB, not the whole entry
+    /// again). Null as for <see cref="Open"/>. A disc's track files in a zip are read this way.</summary>
+    public static Stream? OpenSeekable(Func<Stream> openZip, string entryName)
+    {
+        var s = Open(openZip, entryName);
+        if (s == null || !s._deflate) return s;
+        var raw = s.Window(s._compressedSize);
+        long size = s._size;
+        s.Dispose();
+        return new SeekableInflateStream(raw, size);
+    }
+
+    /// <summary>The names of the zip's entries (in directory order), or an empty list for a file that is not a readable zip.</summary>
+    public static List<string> EntryNames(Func<Stream> openZip)
+    {
+        ArgumentNullException.ThrowIfNull(openZip);
+        var names = new List<string>();
+        using var zip = openZip();
+        FindEntry(zip, null, names);
+        return names;
+    }
+
+    static (ushort Method, ushort Flags, long Compressed, long Size, long LocalOffset)? FindEntry(Stream zip, string? entryName, List<string>? names = null)
     {
         long len = zip.Length;
         if (len < 22) return null;
@@ -83,7 +106,8 @@ public sealed class ZipEntryStream : Stream
             int nameLen = BinaryPrimitives.ReadUInt16LittleEndian(h[28..]), extra = BinaryPrimitives.ReadUInt16LittleEndian(h[30..]), comment = BinaryPrimitives.ReadUInt16LittleEndian(h[32..]);
             if (p + 46 + nameLen > dir.Length) return null;
             string name = Encoding.UTF8.GetString(dir, p + 46, nameLen);
-            if (string.Equals(name, entryName, StringComparison.OrdinalIgnoreCase))
+            names?.Add(name);
+            if (entryName != null && string.Equals(name, entryName, StringComparison.OrdinalIgnoreCase))
             {
                 uint compressed = BinaryPrimitives.ReadUInt32LittleEndian(h[20..]), size = BinaryPrimitives.ReadUInt32LittleEndian(h[24..]);
                 uint local = BinaryPrimitives.ReadUInt32LittleEndian(h[42..]);

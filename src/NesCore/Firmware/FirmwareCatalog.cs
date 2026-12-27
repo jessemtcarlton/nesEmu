@@ -18,9 +18,11 @@ public enum FirmwareCoupling
 /// <param name="Separate">Chosen apart from the platform's set even when the set is <see cref="FirmwareCoupling.Set"/> (the C64's 1541 drive ROM).</param>
 public sealed record FirmwareRole(string Id, string Name, bool Required = true, bool Separate = false);
 
-/// <summary>A platform's firmware: its roles and how they combine. <see cref="Systems"/>: the systems whose games run on it.</summary>
+/// <summary>A platform's firmware: its roles and how they combine. <see cref="Systems"/>: the systems whose games run on it.
+/// <paramref name="BuiltInOnly"/>: the platform always runs on BeamRacer's own firmware, so named for the library's section (the
+/// originals are recognised but not used yet).</summary>
 public sealed record FirmwarePlatform(string Key, string Name, ConsoleSystem[] Systems, FirmwareRole[] Roles, FirmwareCoupling Coupling,
-    string? PluginId = null);
+    string? PluginId = null, string? BuiltInOnly = null);
 
 /// <summary>A known firmware image: identified by size, CRC32 and SHA-1 (identifiers only: no firmware is part of BeamRacer).</summary>
 /// <param name="Variant">Region, model or version ("U", "E", "J", "DMG", "SGB2", "3.0"): Auto picks among them by the game.</param>
@@ -51,7 +53,8 @@ public static class FirmwareCatalog
             FirmwareCoupling.Set),
         new("segacd", "Sega CD / Mega-CD", [ConsoleSystem.SegaCd], [new("bios", "Sega CD BIOS (one per region)")], FirmwareCoupling.PerRole),
         new("pce-cd", "PC Engine CD", [ConsoleSystem.PcEngineCd],
-            [new("syscard", "System Card"), new("gexpress", "Game Express card", Required: false)], FirmwareCoupling.PerRole),
+            [new("syscard", "System Card"), new("gexpress", "Game Express card", Required: false)], FirmwareCoupling.PerRole,
+            BuiltInOnly: "BeamRacer's own System Card (3.0, with the Super CD-ROM\u00B2 RAM and the Arcade Card)"),
         new("atari.5200", "Atari 5200", [], [new("bios", "Atari 5200 BIOS (5200.rom)")], FirmwareCoupling.PerRole, "atari.5200"),
         new("atari.7800", "Atari 7800", [], [new("bios", "Atari 7800 BIOS")], FirmwareCoupling.PerRole, "atari.7800"),
         new("atari.lynx", "Atari Lynx", [], [new("bios", "Lynx boot ROM (lynxboot.img)")], FirmwareCoupling.PerRole, "atari.lynx"),

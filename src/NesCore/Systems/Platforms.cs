@@ -68,6 +68,7 @@ public static class Platforms
             B(ConsoleSystem.GameAndWatch, "gw", "Nintendo - Game & Watch"),
             B(ConsoleSystem.PcEngine, "pce", "NEC - PC Engine - TurboGrafx-16"),
             B(ConsoleSystem.SuperGrafx, "sgx", "NEC - PC Engine SuperGrafx"),
+            B(ConsoleSystem.PcEngineCd, "pcecd", "NEC - PC Engine CD-ROM2", "NEC - PC Engine CD & TurboGrafx CD"),
             B(ConsoleSystem.Vic20, "vic20", "Commodore - VIC-20"),
             B(ConsoleSystem.Commodore64, "c64", "Commodore - 64", "Commodore - 64 (Tapes)", "Commodore - 64 (PP)"),
             B(ConsoleSystem.Atari8Bit, "atari8bit", "Atari - 8-bit Family"),

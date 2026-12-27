@@ -242,6 +242,7 @@ static partial class CompatTest
         try { sys = RomFiles.Detect(rom); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return new Result(rom, "?", "", 0, -1, "loadfail", ex.Message, 0, 0, 0, 0, 0, 0, 0, 0, sw.Elapsed.TotalSeconds); }
         if (sys == ConsoleSystem.SegaCd) return RunSegaCd(rom, frames, seconds, shots, sw);
+        if (sys == ConsoleSystem.PcEngineCd) return RunPceCd(rom, frames, seconds, shots, sw);
         if (RomFiles.IsSega8(sys)) return RunSms(rom, sys, frames, seconds, shots, sw);
         if (RomFiles.IsMegaDriveFamily(sys)) return RunMd(rom, frames, seconds, shots, sw);
         if (RomFiles.IsPcEngineFamily(sys)) return RunPce(rom, frames, seconds, shots, sw);

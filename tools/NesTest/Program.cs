@@ -236,6 +236,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "mdbench" => MdTest.Bench(args),
     "smstest" => SmsTest.Run(args),
     "pcetest" => PceTest.Run(args),
+    "pcecdtest" => PceCdTest.Run(args),
     "smsshot" => SmsTest.Shot(args),
     "vbtest" => VbTest.Run(args),
     "vrtest" => VrTest.Run(args),

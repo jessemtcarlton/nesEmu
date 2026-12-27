@@ -323,7 +323,7 @@ public sealed partial class EmulatorHost
         if (system == ConsoleSystem.Atari8Bit) { InstallA8(path, patchPath); return; } // EmulatorHost.Atari8.cs
         if (RomFiles.IsMsx(system)) { InstallMsx(system, path, patchPath); return; } // cartridges, tapes, disks: EmulatorHost.Msx.cs
         if (system == ConsoleSystem.SegaCd) { InstallMcd(path); return; } // a disc (no patches): EmulatorHost.SegaCd.cs
-        if (system == ConsoleSystem.PcEngineCd) throw new InvalidDataException("PC Engine CD-ROM discs are not emulated yet.");
+        if (system == ConsoleSystem.PcEngineCd) { InstallPceCd(path); return; } // a disc on BeamRacer's System Card: EmulatorHost.PceCd.cs
         if (system == ConsoleSystem.FmTowns) { InstallTowns(path, null); return; } // CD and floppy images: EmulatorHost.FmTowns.cs
         if (system == ConsoleSystem.Music) { InstallMusic(path); return; } // music rips and playlists: EmulatorHost.Music.cs
         var file = RomImage.Read(File.ReadAllBytes(path), path, RomFiles.Extensions(system), patchPath == null ? null : File.ReadAllBytes(patchPath),

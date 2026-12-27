@@ -13,6 +13,12 @@
     <RootNamespace>PceCore</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <!-- BeamRacer's System Card (MIT, clean room: docs/cleanroom/PCECD.md), assembled from SystemCard\*.s by `NesTest pcecdtest build` -->
+    <EmbeddedResource Include="Resources\syscard.bin" LogicalName="PceCore.syscard.bin" />
+    <None Include="SystemCard\*.s" />
+    <InternalsVisibleTo Include="NesTest" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\NesCore\NesCore.csproj" />
   </ItemGroup>
 </Project>

@@ -431,6 +431,8 @@ public sealed class RomIndex
         ["Microsoft - MSX2"] = Systems.ConsoleSystem.Msx2,
         ["NEC - PC Engine - TurboGrafx-16"] = Systems.ConsoleSystem.PcEngine,
         ["NEC - PC Engine SuperGrafx"] = Systems.ConsoleSystem.SuperGrafx,
+        ["NEC - PC Engine CD & TurboGrafx CD"] = Systems.ConsoleSystem.PcEngineCd, // Redump's name
+        ["NEC - PC Engine CD-ROM2"] = Systems.ConsoleSystem.PcEngineCd,
         ["Nintendo - Satellaview"] = Systems.ConsoleSystem.SuperNes,
         ["Nintendo - Sufami Turbo"] = Systems.ConsoleSystem.SuperNes,
         ["Nintendo - Nintendo 64"] = null,
@@ -477,6 +479,7 @@ public sealed class RomIndex
     public static Systems.RomProbe WithFolder(string relPath, Systems.RomProbe probe) =>
         probe.System == null && Systems.RomFiles.InGameAndWatchFolder(relPath) ? new(Systems.ConsoleSystem.GameAndWatch, -1)
         : probe.System is { } s && Systems.RomFiles.IsMsx(s) ? new(Systems.RomFiles.RefineMsx(relPath), -1) // an MSX1 file in the MSX2 folder
+        : probe.System == Systems.ConsoleSystem.SegaCd && Systems.RomFiles.CdFolderOf(relPath) is { } cd ? new(cd, -1) // a disc by its folder (a PC Engine CD set)
         : probe;
 
     static bool IsM3u(string name) => name.EndsWith(".m3u", StringComparison.OrdinalIgnoreCase);

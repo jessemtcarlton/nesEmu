@@ -851,8 +851,8 @@ public partial class MainActivity : Activity
         {
             string name = DisplayName(uri);
             if (name.EndsWith(".m3u", StringComparison.OrdinalIgnoreCase)) { OpenPlaylist(uri); return true; } // its files are its library folder's (MainActivity.Playlists.cs)
-            bool disc = NesCore.Systems.RomFiles.IsCdName(name);
-            if (disc) PrepareDiscSource(uri, name); // a Sega CD disc is read in place (MainActivity.SegaCd.cs)
+            bool disc = NesCore.Systems.RomFiles.IsCdName(name) || IsZippedDisc(uri, name);
+            if (disc) PrepareDiscSource(uri, name); // a CD (or a zip holding one) is read in place (MainActivity.SegaCd.cs)
             else _host.DiscSource = null;
             PrepareGwArtwork(uri); // a Game & Watch unit's .mgw beside it or in the library (MainActivity.GameAndWatch.cs)
             byte[] bytes = disc ? [] : ReadUri(uri);
