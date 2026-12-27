@@ -1,4 +1,5 @@
 using Mos6502Core;
+using NesCore;
 using static AtariCore.Atari8Os;
 
 namespace AtariCore;
@@ -435,6 +436,9 @@ public sealed partial class Atari8
 
     // ---------------------------------------------------------------- SIO
 
+    /// <summary>Sees every SIO command (device, command, aux / sector, status): the investigation tools'; null normally.</summary>
+    [NonState] public Action<int, int, int, byte>? SioLog;
+
     void SioEnter(bool wait = true)
     {
         int dev = Ram[DDEVIC], unit = Ram[DDEVIC + 1], cmd = Ram[DDEVIC + 2], dir = Ram[DDEVIC + 3];
@@ -445,6 +449,7 @@ public sealed partial class Atari8
         if (dev + unit - 1 == 0x31 && _disk != null) (status, cycles) = DiskCommand(cmd, buf, len, aux); // the drive: DDEVIC + DUNIT - 1
         else if (dev == 0x60 && _tapeRecords != null) (status, cycles) = TapeCommand(cmd, buf, len);
         SioStatus = status;
+        SioLog?.Invoke(dev + unit - 1, cmd, aux, status);
         if (!wait) { SioFinish(); return; }
         WaitKind = 1;
         WaitUntil = Cpu.Cycles + cycles;

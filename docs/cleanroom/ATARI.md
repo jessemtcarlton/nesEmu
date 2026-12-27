@@ -34,6 +34,7 @@ and others), and no Atari firmware was disassembled. The CPU is `src/Mos6502Core
 | OS interface: the documented vectors (E450h-E47Fh: DISKIV, DSKINV, CIOV, SIOV, SETVBV, SYSVBV, XITVBV, ... WARMSV, COLDSV), the page-zero and page-two variables (CASINI, WARMST, BOOT?, DOSVEC, DOSINI, POKMSK, RTCLOK, CRITIC, ATRACT, the screen variables, VDSLST ... VVBLKD, the timers, the shadows, HATABS, the IOCBs, the DCB), CIO's commands and status codes, the handler table layout (open, close, get, put, status, special minus one, JMP init), SIO's DCB, the boot process (the boot header, DOSINI / CASINI, BOOT?, the cartridge's flags at BFFDh and its init / run vectors), binary load files (INITAD / RUNAD), the graphics modes 0-15 (their ANTIC modes, sizes, the text window), ATASCII and the screen codes | *De Re Atari* (chapters on the OS, display lists and the I/O system); the *Altirra Hardware Reference Manual* where it names OS addresses |
 | SIO disk commands (R, W, P, S, format) and status bytes, the 810's timing (command 2.63 ms, ACK 0.59 ms, 3.22 ms to the controller command, 9.66 ms to read a sector, 74.06 ms to return it, 5.3 ms a track step and 10 ms to settle, 288 rpm) | *Altirra Hardware Reference Manual*, chapter 10 (tables 51 and 56 and the 810 section) |
 | Disk images: .atr (the 16-byte header, short boot sectors), .atx (the "AT8X" header, track records, sector lists with status and angular position, weak-sector chunks), .cas ("FUJI", "baud", "data" chunks), .xex (FFFFh segments) | The public descriptions of the formats (the .atr / .cas documents of the SIO2PC tools, the A8 preservation project's ATX description); checked by parsing the set's own images |
+| KryoFlux flux dumps of 810 disks: the stream file's blocks (Flux1 / Flux2 / Flux3, Nop, Ovl16, OOB with index, stream end, KFInfo "sck" and end of file), FM recording (a clock pulse each bit cell, a data pulse in its middle for a 1), the 1771's ID and data marks with their missing clock bits (FEh / FBh / F8h with clock C7h), the ID field and the CCITT CRC-16 from FFFFh over the mark and the field | the KryoFlux stream file documentation (the format of the dump tool's files); the FD1771 data sheet (FM format, marks, CRC); that the 810 puts the complement of each data byte on the disk was shown by the dumps themselves (see below) |
 | Lynx serial EEPROM | 93C46 ... 93C86 data sheets (command set); the cartridge wiring from the Lynx homebrew notes |
 
 ## Firmware replacements
@@ -150,10 +151,23 @@ database's data was used.
   timing. With the manual's ideal 810 timing it takes a path that crashes; changing the timing moves the crash, so it does
   not boot (cause unverified: the 810's real timing differs from the ideal, or the protection checks something else).
 - Air Rescue I is a DOS 2 disk: DOS boots, installs its D: handler and loads AUTORUN.SYS through BeamRacer's CIO; the program
-  then returns to DOS, which looks for DUP.SYS (not on the disk) and crashes. It probably needs BASIC (unverified).
+  then returns to DOS, which looks for DUP.SYS (not on the disk) and crashes. On a machine with BASIC, DOS returns to the
+  BASIC cartridge instead; the disk's other files are CHOPPER.CAS and CHOPPER1.DTA, so it most likely needs BASIC (unverified).
+- The KryoFlux set (three Sargon III disks, `NesTest compat` on "Atari - 8-bit Family (Kryoflux)") was decoded with the FM rules
+  above (`AtariFlux.cs`; first tried with a short Python script, not in the repository). The dumps were made on a 96 tpi
+  drive: every even dump track holds a disk track (its IDs say which), the odd ones are half tracks between. Every sector's
+  CRC checks, but the boot sectors read as nonsense (a count of 252 sectors loaded at F8FFh) until each data byte is
+  complemented: then they are DOS 2 boot sectors (3 sectors at 0700h, DOSINI 1540h, as on Air Rescue I's .atx). So the 810
+  writes data complemented (its controller's data bus is inverted); the ID fields are not. The Program Disk and the Opening
+  Book Disk are DOS 2 data disks without DOS.SYS: their boot code returns with carry set, a boot error on the machine too.
+  Great Games and Chess Problems boots its own loader, reads 260 sectors, then sectors 1-5 of track 39 (a track with a second
+  copy of sector 6 and a deleted data mark on sector 17), asks the drive's status and overwrites page 2 with its own data:
+  most likely its copy protection deciding the disk is a copy (unverified: what it measures is not known).
 
 ## Test material
 
+- `CoreTest.Atari8Flux.cs` writes the boot8 disk as a KryoFlux dump (FM, complemented data, two turns a track with index
+  blocks, one sector with a bad data CRC), zips it and boots it.
 - `tools/NesTest/fixtures/atari/hello8.s` (MIT): a binary load file that puts a line on E:, opens K:, reads keys, runs a
   deferred VBI through SETVBV, moves player 0 with the joystick and plays a POKEY tone. `boot8.s`: a boot disk's sectors (the
   documented boot header) that read a fourth sector through DSKINV. The test also builds an .atx of that disk with a missing

@@ -1,7 +1,7 @@
 {
   "set": "atari8bit",
   "name": "Atari 400/800/XL/XE",
-  "date": "2026-12-22",
+  "date": "2026-12-27",
   "tool": "NesTest compat, 60 s per game, scripted input",
   "source": "NesTest compat --json",
   "games": [
@@ -31,6 +31,24 @@
       "title": "Centipede (Europe)",
       "status": "ok",
       "check": "ok"
+    },
+    {
+      "title": "Sargon III (USA) (Opening Book Disk) (5.25 inch)",
+      "status": "flagged",
+      "check": "memo-pad",
+      "reason": "nothing booted"
+    },
+    {
+      "title": "Sargon III (USA) (Program Disk) (5.25 inch)",
+      "status": "flagged",
+      "check": "memo-pad",
+      "reason": "nothing booted"
+    },
+    {
+      "title": "Sargon III - Great Games and Chess Problems (USA) (5.25 inch)",
+      "status": "fails",
+      "check": "jam",
+      "reason": "CPU jammed at frame 3087 PC=$04AE"
     }
   ]
 }
