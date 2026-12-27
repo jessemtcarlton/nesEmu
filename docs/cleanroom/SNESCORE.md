@@ -64,6 +64,23 @@ hardware's constants (facts, not code); fullsnes is credited as the source.
   HTIME position inside it raises the IRQ at the refresh's end: HTIME 83h-8Ch always, up to about 8Fh depending on the
   crossing access. Shown by the gsutest check "an HTIME inside the DRAM refresh raises the H/V IRQ once a frame"
   (HTIME 8Ch) and by Ring ni Kakero (HTIME 8Eh), whose baseline result changed with the fix.
+- A write to $4200 or VTIME ($4209 / $420A) that makes the V-only timer's condition true raises the IRQ there. The
+  condition is taken to hold from H=2.5 of line VTIME to the line's end, so turning the V-only IRQ on, or setting VTIME to
+  the current line, after H=2.5 raises it at the write; a write that leaves it true raises nothing more. fullsnes and the
+  Development Manual describe only the counters reaching VTIME ("H=2.5, V=VTIME V-IRQ"; "when the coordinate counter
+  becomes the count value set, the IRQ will be applied") and that turning the timer off acknowledges; the write case is
+  inferred from one game, like fullsnes' NMI rule ("[4200h].7 AND [4210h].7 changes from 0-to-1"), and unverified on
+  hardware ([errata](../site/errata.md)). The H and H+V modes are left as they were: their condition holds for one dot, and
+  nothing here shows what a write in it does. **What was wrong:** RoboCop versus The Terminator (USA) splits the screen with
+  V-IRQs at lines 8, 31 and 32, and its line-8 handler turns the screen on. The line-31 handler sets VTIME to 32, waits for
+  the H-blank flag (BIT $4212, at H=274), writes three PPU registers and acknowledges with $4200 = 81h, then A1h: 308 clocks
+  after the flag, at H=10 and H=22 of line 32, after that line's IRQ (H=2.5). The 81h write cleared it and the A1h write
+  raised nothing, so the line-32 handler ran in the next frame, set VTIME to 8 after line 8 had passed, and that frame stayed
+  in forced blank: every second frame was black in play (found with frame pictures and a log of the $2100, $4200, $4209 and
+  $4211 accesses with their line and dot). The game's timing is not marginal: its handler is tied to the H-blank flag, and
+  only an H-blank flag at least 30 clocks earlier than fullsnes' H=274 would let the write come before H=2.5. Checked by
+  `snestest --part irq` (a program polling TIMEUP on line VTIME) and `snestest --roms` (RoboCop shows a picture in every
+  frame from 2200 to 3000). The game is not known to flicker on consoles (unverified).
 - The auto-joypad read starts where fullsnes ("SNES Controllers I/O Ports - Automatic Reading") puts it: "between H=32.5
   and H=95.5 of the first V-Blank scanline ... at H=74.5 on the first frame, and thereafter some multiple of 256 cycles after
   the start of the previous read that falls within the observed range", and lasts 4224 clocks. The core keeps the reads on
@@ -151,11 +168,6 @@ hardware's constants (facts, not code); fullsnes is credited as the source.
 
 - Marko's Magic Football (Europe): with the baseline's input the CPU runs into data (bank B4, then garbage) about frame
   1130, on main e96937b and on this build alike; after the crash the two builds show different pictures (unverified).
-- RoboCop versus The Terminator (USA): in play the whole picture is black every second frame, on main e96937b and on this
-  build alike. The game splits the screen with V-IRQs at lines 8, 31 and 32; its line-31 handler re-arms the IRQ by
-  writing $4200 about 60 clocks after line 32 has begun, so the line-32 IRQ is raised and cleared at once and runs a frame
-  late (found with `snesrun --watch-bus 7E00E4` and `--stop-at 8096AD`). Whether hardware raises it later or the CPU
-  reaches the write earlier is not known (unverified).
 
 ## Save states
 
