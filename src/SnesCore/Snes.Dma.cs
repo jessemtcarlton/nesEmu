@@ -57,10 +57,27 @@ public sealed partial class Snes
         }
     }
 
+    /// <summary>The DMA started by the instruction that wrote $420B. An NMI raised while it runs is taken after the instruction
+    /// that follows the DMA, as one raised in an instruction's last cycle is: the CPU looks for it at the end of that next opcode
+    /// (fullsnes "4210h - RDNMI": the NMI is executed "around after the next opcode", and "if a DMA transfer is in progress,
+    /// then it is somewhere after the DMA"). Popful Mail fills 48 KiB of VRAM from its NMI handler, longer than a frame, and
+    /// clears the request with the next instruction; taken before that, the NMI started the same fill again and again until
+    /// the stack ran through the direct page and the game never came back (snestest --part nmi).</summary>
     void RunGpDma()
     {
         byte channels = _mdmaPending;
         _mdmaPending = 0;
+        bool nmiBefore = Cpu.NmiPending;
+        RunGpDmaChannels(channels);
+        if (!nmiBefore && Cpu.NmiPending)
+        {
+            Cpu.NmiPending = false;
+            Cpu.NmiAfterNext = true;
+        }
+    }
+
+    void RunGpDmaChannels(byte channels)
+    {
         Tick(8 - (int)(_clock & 7) + 8);
         for (int c = 0; c < 8; c++)
         {

@@ -1,6 +1,6 @@
 using SnesCore;
 
-// snestest --part irq: when a write to $4200 or VTIME raises the V-only timer IRQ (SnesTest.Irq.cs).
+// snestest --part irq: when a write to $4200 or VTIME raises the V-only timer IRQ, and when an IRQ waiting at a CLI is taken.
 static partial class SnesTest
 {
     /// <summary>
@@ -71,6 +71,49 @@ static partial class SnesTest
         Check(0x11, false, "writing $4200 with the IRQ already on and its condition true raises nothing more");
         Check(0x12, true, "setting VTIME to the current line after H=2.5 raises the V-only IRQ");
         Check(0x13, false, "turning the V-only IRQ on on another line raises nothing");
-        return failed;
+        return failed + RunIrqAfterCli();
+    }
+
+    /// <summary>
+    /// An IRQ already waiting when CLI clears the I flag is taken after the instruction that follows the CLI, as on the 6502
+    /// family (unverified for the 65C816: neither fullsnes nor the Development Manual says). With interrupts off, the program
+    /// turns on the V-only IRQ at line 0 and waits about three frames, so the IRQ waits; then CLI and INC $10 twice. The IRQ
+    /// handler at $8040 copies the count to $11 and stops. Marko's Magic Football ends its NMI handler with PLP, CLI, RTI and
+    /// needs the RTI to run before a waiting IRQ is taken.
+    /// </summary>
+    static int RunIrqAfterCli()
+    {
+        byte[] program =
+        [
+            0x78, 0x18, 0xFB,       // SEI; CLC; XCE (native, 8-bit A and X)
+            0x9C, 0x00, 0x42,       // STZ $4200: timer off
+            0x64, 0x10, 0x64, 0x11, // STZ $10; STZ $11
+            0x9C, 0x09, 0x42,       // STZ $4209
+            0x9C, 0x0A, 0x42,       // STZ $420A: VTIME = 0
+            0xA9, 0x20,             // LDA #$20
+            0x8D, 0x00, 0x42,       // STA $4200: V-only IRQ on
+            0xA0, 0x80,             // LDY #$80
+            0xA2, 0x00,             // outer: LDX #$00
+            0xCA,                   // inner: DEX
+            0xD0, 0xFD,             // BNE inner
+            0x88,                   // DEY
+            0xD0, 0xF8,             // BNE outer (about three frames: the IRQ waits)
+            0x58,                   // CLI
+            0xE6, 0x10,             // INC $10: the instruction after the CLI
+            0xE6, 0x10,             // INC $10
+            0x80, 0xFE,             // BRA *
+        ];
+        var rom = TimingRom(program);
+        byte[] handler = [0xA5, 0x10, 0x85, 0x11, 0x80, 0xFE]; // LDA $10; STA $11; BRA *
+        handler.CopyTo(rom, 0x40);
+        rom[0x7FEE] = 0x40; rom[0x7FEF] = 0x80; // native IRQ vector: $8040
+        var s = new Snes();
+        s.Apu.DiscardOutput = true;
+        s.Load(rom);
+        for (int f = 0; f < 6; f++) s.RunFrame();
+        int inc = s.PeekBus(0x10), seen = s.PeekBus(0x11);
+        bool ok = inc == 1 && seen == 1; // taken straight after the CLI, the handler would see 0
+        Console.WriteLine($"  {(ok ? "PASS" : "FAIL")} an IRQ waiting at a CLI is taken after the next instruction (the handler saw {seen} increment{(seen == 1 ? "" : "s")}, {inc} made)");
+        return ok ? 0 : 1;
     }
 }

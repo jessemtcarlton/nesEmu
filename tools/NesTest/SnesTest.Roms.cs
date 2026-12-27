@@ -9,7 +9,8 @@ using SnesCore;
 //   --watch-bus ADDRESS who changes a byte of the bus (work RAM); --baseline-input plays the baseline's input script on pad 1;
 //   --png-at F,F,... writes the picture after those frames as <png name>-<F>.png; --audio keeps the sound and prints, with each
 //   frame line, a hash of the samples so far and the level (RMS) since the last line; --substep lists the SPC700 port reads that see a console write made while
-//   their instruction was stopped partway (a whole-instruction catch-up made them before the write: they saw the old value)
+//   their instruction was stopped partway (a whole-instruction catch-up made them before the write: they saw the old value);
+//   --sweep-input plays snessweep's input (Start and A every two seconds after the first three)
 // snessweep <dir> [--count N] [--seconds S] [--dat <file>] [--jobs N] [--json <file> [--set <id> --name <text>]] [--list <file>]
 //   [--chip <SnesChip name>] [--shots <dir>]: library smoke test (boots / frozen / black / crash / unsupported); --list sweeps only
 //   the zips named in the file (one per line); --chip every game whose header asks for that chip; frozen: a picture that changed
@@ -216,7 +217,7 @@ static partial class SnesTest
     {
         if (a.Length < 2) { Console.WriteLine("usage: snesrun <rom|zip> [--frames N] [--start]"); return 2; }
         int frames = 600;
-        bool start = false, msu = false, baselineInput = false, keepAudio = false, substep = false;
+        bool start = false, msu = false, baselineInput = false, sweepInput = false, keepAudio = false, substep = false;
         var pngAt = new HashSet<int>();
         int startUntil = int.MaxValue;
         string? png = null;
@@ -246,6 +247,7 @@ static partial class SnesTest
             else if (a[i] == "--gsufirst") gsuFirst = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
             else if (a[i] == "--spctrace") spcTrace = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
             else if (a[i] == "--baseline-input") baselineInput = true;
+            else if (a[i] == "--sweep-input") sweepInput = true;
             else if (a[i] == "--png-at") pngAt.UnionWith(a[++i].Split(',').Select(x => int.Parse(x, System.Globalization.CultureInfo.InvariantCulture)));
             else if (a[i] == "--ports-from") portFrom = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
         }
@@ -376,6 +378,7 @@ static partial class SnesTest
             frameNow = f;
             if (start) s.SetButtons(0, (ushort)(f > startUntil ? 0 : f % 120 is >= 100 and < 106 ? 0x0008 : f % 120 is >= 60 and < 66 ? 0x0100 : 0));
             if (baselineInput) s.SetButtons(0, SnesAddOnTest.Script(f - 1));
+            if (sweepInput) s.SetButtons(0, SweepButtons(f));
             s.RunFrame();
             if (png != null && pngAt.Contains(f))
                 PaletteTest.WritePng(s.FrameBuffer, s.FrameWidth, s.FrameHeight, Path.ChangeExtension(png, null) + $"-{f}.png");
@@ -440,6 +443,28 @@ static partial class SnesTest
         if (png != null) PaletteTest.WritePng(s.FrameBuffer, s.FrameWidth, s.FrameHeight, png);
         return 0;
     }
+
+    /// <summary>The sweep's input on pad 1: Start and A, each for 6 frames, every two seconds after the first three.</summary>
+    internal static ushort SweepButtons(int frame)
+    {
+        int ph = frame % 120;
+        return (ushort)(frame > 180 && ph < 6 ? 0x0008 : frame > 180 && ph is >= 60 and < 66 ? 0x0100 : 0);
+    }
+
+    /// <summary>Games whose sweep result was looked at by eye (docs/site/data/platforms/snes.json, "Sweep false alarms"): the
+    /// check word written instead of the automatic one, and why. Menus in 3 colours are below the 4-colour line; a game that
+    /// needs hardware the core does not emulate is unsupported.</summary>
+    static readonly Dictionary<string, (string Check, string Note)> SweepNotes = new(StringComparer.Ordinal)
+    {
+        ["Brain Lord (USA)"] = ("boots", "looked at: a 3-colour menu"),
+        ["Paladin's Quest (USA)"] = ("boots", "looked at: a 3-colour menu"),
+        ["Hokuto no Ken 5 - Tenma Ryuuseiden Ai Zetsu Shou (Japan)"] = ("boots", "looked at: a 3-colour menu"),
+        ["Ganso Pachinko Ou (Japan)"] = ("unsupported", "asks for its pachinko controller (not emulated)"),
+        ["Get in the Hole (Japan)"] = ("unsupported", "asks for its sensor mat (not emulated)"),
+        ["Super Famicom Box 4S Attraction (Japan)"] = ("unsupported", "made for the Super Famicom Box (unverified)"),
+        ["PowerFest 94 (USA) (Competition Cart)"] = ("unsupported", "competition cartridge for event hardware or settings (unverified)"),
+        ["Super Nintendo Campus Challenge 1992 (Japan) (En) (Competition Cart)"] = ("unsupported", "competition cartridge for event hardware or settings (unverified)"),
+    };
 
     /// <summary>The chip's name as the documents write it, for a set's title (the SnesChip name otherwise).</summary>
     static string ChipLabel(string chip) => chip switch { "Sa1" => "SA-1", "SuperFx" => "Super FX", "Cx4" => "Cx4", "Dsp" => "DSP-1", _ => chip };
@@ -516,9 +541,7 @@ static partial class SnesTest
                 var pictures = new HashSet<uint>();
                 for (int f = 1; f <= frames; f++)
                 {
-                    // Start and A presses every two seconds after the first three
-                    int ph = f % 120;
-                    s.SetButtons(0, (ushort)(f > 180 && ph < 6 ? 0x0008 : f > 180 && ph is >= 60 and < 66 ? 0x0100 : 0));
+                    s.SetButtons(0, SweepButtons(f));
                     s.RunFrame();
                     if (f % 30 == 0 && DistinctColors(s, 8) >= 4) colorful++;
                     if (f % 30 == 0) pictures.Add(PictureHash(s));
@@ -527,6 +550,12 @@ static partial class SnesTest
                 int last = DistinctColors(s, 64);
                 cat = s.Cpu.Stopped ? "crash (STP)" : last >= 4 ? (pictures.Count <= 2 ? "frozen" : "boots") : colorful > 0 ? "boots (blank at the end)" : "black screen";
                 detail = $"{s.FrameWidth}x{s.FrameHeight} colours {last} lively {colorful}/{frames / 30} pictures {pictures.Count} {s.Cart!.Mapping}";
+                // a game looked at by eye whose result the automatic check misreads: its note replaces the check (a crash stays)
+                if (cat is not ("boots" or "crash (STP)") && SweepNotes.TryGetValue(name, out var known))
+                {
+                    cat = known.Check;
+                    detail = $"{known.Note}; {detail}";
+                }
                 if (shots != null && cat != "boots")
                     GbaTest.SavePng(Path.Combine(shots, string.Concat(name.Select(ch => Path.GetInvalidFileNameChars().Contains(ch) ? '_' : ch)) + ".png"),
                         s.FrameBuffer, s.FrameWidth, s.FrameHeight);

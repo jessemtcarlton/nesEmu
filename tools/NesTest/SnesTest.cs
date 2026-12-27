@@ -1,11 +1,12 @@
 using System.Diagnostics;
 
-// snestest [--root <dir containing testroms/>] [--only <text>] [--part cpu|spc|roms|state|joypad|ports|nmi|irq|games] [--max N] [--verbose]
+// snestest [--root <dir containing testroms/>] [--only <text>] [--part cpu|spc|roms|state|joypad|ports|nmi|irq|boards|games] [--max N] [--verbose]
 //   [--roms <Super NES folder>]
 //   Super NES core: SingleStepTests for the 65C816 and SPC700, then test ROMs, save states and determinism, the auto-joypad
 //   read's timing (a synthetic program, SnesTest.Joypad.cs), when the CPU sees the SPC700's port writes (SnesTest.Ports.cs),
-//   when an NMI enabled during the vblank is taken (SnesTest.Nmi.cs), when a write to $4200 or VTIME raises the timer IRQ
-//   (SnesTest.Irq.cs);
+//   when an NMI enabled during the vblank or raised during a DMA is taken (SnesTest.Nmi.cs), when a write to $4200 or VTIME
+//   raises the timer IRQ and when an IRQ waiting at a CLI is taken (SnesTest.Irq.cs), the SpecialLoROM map and the boot
+//   program's $FFC9 entry (SnesTest.Boards.cs);
 //   with --roms, games that depend on timing (opt-in).
 static partial class SnesTest
 {
@@ -55,6 +56,7 @@ static partial class SnesTest
         if (part is null or "ports") failed += RunPortTiming();
         if (part is null or "nmi") failed += RunNmiTiming();
         if (part is null or "irq") failed += RunIrqTiming();
+        if (part is null or "boards") failed += RunBoardChecks();
         if (part == "games" || (part == null && roms != null))
         {
             if (roms == null) { Console.WriteLine("  FAIL --part games needs --roms <Super NES folder>"); failed++; }
