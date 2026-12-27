@@ -102,6 +102,7 @@ More in [What the app does](app.md).
 - **Backup RAM for every HuCard.** A Tennokoe Bank / backup booster is always plugged in; its 2 KB is saved like a battery save.
 - **Remove sprite limit (optional).** Draws every sprite past the 16 a line on both VDCs; the overflow flag stays the chip's (Vdc.cs). Off by default.
 - **CPU overclock (optional).** Extra HuC6280 time after the last display line, +25/50/100% (Pce.Enhance.cs). Off by default.
+- **Zipped CD images open in place.** A zip of a cue sheet and its tracks is read where it is, without unpacking, through a seekable inflater with checkpoints (src/NesCore/Media/SeekableInflateStream.cs).
 
 ## Commodore 64
 

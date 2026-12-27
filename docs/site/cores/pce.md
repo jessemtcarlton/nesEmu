@@ -11,8 +11,10 @@ All of it was written clean-room from public documents; the sources are listed i
 [PCENGINE.md](../../cleanroom/PCENGINE.md). Game compatibility for both sets (PC Engine / TurboGrafx-16 and SuperGrafx) is on the
 [compatibility page](../compat/pce.md).
 
-The **CD-ROM² unit is not emulated yet**. `PceCore.PceCd` (`src/PceCore/PceCd.cs`) holds its RAM and the places the console
-calls it, but no CD image can be loaded and no System Card is implemented.
+The **CD-ROM² unit** (PC Engine CD-ROM², TurboGrafx-CD, Super CD-ROM² and the Arcade Card) is `PceCore.PceCd`
+(`src/PceCore/PceCd*.cs`), and its BIOS is **BeamRacer's own System Card**, written here in HuC6280 assembly
+(`src/PceCore/SystemCard/*.s`); no original System Card is needed or used. See [CD-ROM²](#cd-rom) below and the provenance in
+[PCECD.md](../../cleanroom/PCECD.md). Disc compatibility is on the [PC Engine compatibility page](../compat/pce.md) (the CD set at its end).
 
 ## At a glance
 
@@ -50,7 +52,7 @@ step's cycles are multiplied by 3 at high speed or 12 at low speed. The same mas
 - **the timer**: one count per 3072 master clocks (1024 high-speed cycles) whatever the CPU speed; at zero it reloads and
   raises the timer interrupt (`Pce.TimerTick`);
 - **the PSG**, which is brought up to time before every PSG write and at the end of the frame (`Pce.RunAudio`);
-- **the CD unit** (`PceCd.Advance`, which does nothing yet).
+- **the CD unit** (`PceCd.Advance`): the drive's command, seek and sector timers, the CD-DA player and the ADPCM.
 
 Reads and writes of the VDC and VCE add one CPU cycle (`HuC6280.Penalty`, set in `Pce.Io.cs`).
 
@@ -71,7 +73,8 @@ no page-crossing penalties, no dummy reads or writes, the decimal-mode extra cyc
 
 ## Memory map
 
-The physical map (`Pce.cs`): HuCard pages 00h-7Fh, the CD unit's RAM at 80h-87h (not used yet), backup RAM at F7h, work RAM
+The physical map (`Pce.cs`): HuCard pages 00h-7Fh (the System Card's with a disc), the Super System Card's RAM at 68h-7Fh, the
+CD unit's RAM at 80h-87h, the Arcade Card's ports at 40h-43h, backup RAM at F7h, work RAM
 at F8h-FBh, the hardware page at FFh. The hardware page (`Pce.Io.cs`): the VDC at 0000h (the VPC and second VDC at 0008h-001Fh
 on a SuperGrafx), the VCE at 0400h, the PSG at 0800h, the timer at 0C00h, the joypad port at 1000h, the interrupt controller
 at 1400h, the CD interface at 1800h. Reads of the PSG, timer, joypad and interrupt controller go through the I/O buffer (the
@@ -143,9 +146,45 @@ Brotli-compressed state from the reflection serializer. A state of another game,
 is refused and the running game is untouched (`NesTest coretest` checks it). The game identity is the CRC32 of the image after
 header removal and bit-order repair.
 
+## CD-ROM²
+
+`Pce.LoadCd` (`src/PceCore/Pce.Cd.cs`) starts a disc: the System Card is loaded as the HuCard, the work RAM and backup RAM are
+cleared, and a `PceCd` is attached to the disc (`.cue` / `.bin`, `.iso`, `.chd`, or a zip of a cue sheet and its tracks, read
+in place) through the shared CD layer `NesCore.Media.Cd`. The game identity is the disc's id.
+
+- **The drive** (`PceCd.Drive.cs`, 1800h-1804h, 1808h): the SCSI-like bus seen through 1800h (BSY, REQ, MSG, C/D, I/O), the
+  selection, command, data-in, status and message phases with the REQ / ACK handshake (1802h bit 7, or the automatic
+  acknowledge of a read of 1808h), the interrupt enables (1802h) and flags (1803h: transfer ready, transfer done, ADPCM half and
+  end), the reset line (1804h). Commands: TEST UNIT READY, REQUEST SENSE, READ (6), the NEC audio search, play and pause
+  (D8h, D9h, DAh), the subchannel Q (DDh) and the table of contents (DEh). A read seeks 16 ms plus 1 ms per 400 sectors, then
+  delivers a sector every 1/75 s (unverified timing).
+- **CD-DA** (`PceCd.Audio.cs`): plays from the search's place to the end given (once, repeating, or with the end interrupt),
+  pauses and stops; its samples are mixed with the PSG and readable at 1805h / 1806h; the fader (180Fh) fades the CD-DA and / or
+  the ADPCM over 6 or 2.5 seconds.
+- **ADPCM** (`PceCd.Adpcm.cs`): the OKI MSM5205 decoder (4-bit samples, 49 step sizes) at 32 kHz / (16 - rate); its 64 KB RAM
+  with the read and write addresses, the length, the half and end flags, and the DMA from the drive (180Bh), whose bits clear
+  when the transfer ends.
+- **RAM**: 64 KB of CD RAM (80h-87h), the Super System Card's 192 KB (68h-7Fh) and the Arcade Card's 2 MB behind its four
+  ports (`PceCd.ArcadeCard.cs`). Both are on (`Pce.CdSuperCard`, `Pce.CdArcadeCard`).
+- **Backup RAM**: the 2 KB at F7h, unlocked by 1807h and locked by a read of 1803h, saved as the game's battery file.
+
+### BeamRacer's System Card
+
+The card (`src/PceCore/SystemCard/syscard.s`, `defs.s`, the generated `entries.s`) is assembled by `NesTest pcecdtest build`
+into `src/PceCore/Resources/syscard.bin` and built into PceCore. It follows NEC's "Hu7 CD System BIOS Manual": the call table
+at E000h-E0E4h, each routine's registers, the work RAM at 20DCh-22D0h, max_mapping at FFF5h, the IPL information block. It
+has the boot, the IPL (the header of the data track's record 1, the opening picture and ADPCM, the program, the jump), the
+CD_, AD_, BM_, EX_ and MA_ routines, the interrupt handlers with irq_m's eight bits and the vectors at 2200h, and the vertical
+blank work (the control register, scroll, pads, random seed, palette commands). The console sees a 32 KB card: bank 0 is the
+BIOS, banks 1-3 hold only RTS. Each entry first writes the routine's number to 18F0h, so the core counts the calls and logs
+those this card does not implement (`PceCd.Bios.cs`: CD_SUBRD, CD_PCMRD, AD_CPLAY, EX_JOYREP, PSG_BIOS, GRP_BIOS, PSG_DRIVER and
+the ADPCM streaming pair). There is no kanji font: EX_GETFNT gives blank characters. The routines, their sources, what is
+(unverified) and what each disc of the set calls are in [PCECD.md](../../cleanroom/PCECD.md).
+
 ## Firmware
 
-None for HuCards. The CD-ROM² System Card (and a built-in replacement for it) is part of the CD work, which has not started.
+None for HuCards. CD games use the built-in System Card above; an original System Card image is not used (the library's
+BIOS section lists the built-in one).
 
 ## Tests
 
@@ -156,11 +195,20 @@ None for HuCards. The CD-ROM² System Card (and a built-in replacement for it) i
   `--film` and `--sheet` make picture strips and contact sheets for looking at a game.
 - `NesTest coretest`: BeamRacer's own test card (`PceTestCard`, written here) on both consoles: state round trip, determinism,
   rewind, run-ahead, five-player netplay and movies, damaged-state refusal, memory spaces.
-- `NesTest compat` over both sets, and the hashes-only baselines `tools/NesTest/baselines/pce-set.json` and `sgx-set.json`.
+- `NesTest pcecdtest`: the CD unit and the System Card, all synthetic (`--part asm`: the HuC6280 assembler and the built card
+  against its source; `zip`: discs read in place from zips; `drive`: the handshake, phases, read timing, flags, interrupts and
+  commands; `adpcm`: the ports, decoding, flags and DMA; `ipl`: a test disc built in the test boots through the card's IPL and
+  its program checks the BIOS calls). `pcecdtest boot <disc>` runs a disc and reports the BIOS calls, drive commands, I/O and
+  busiest code (`--trace`, `--io`, `--hist`, `--video`, `--peek`).
+- `NesTest compat` over both sets and the CD set (`pcecd`), and the hashes-only baselines `tools/NesTest/baselines/pce-set.json` and `sgx-set.json`.
 
 ## Known gaps
 
-- No CD-ROM² / TurboGrafx-CD, Super CD-ROM², Arcade Card or System Card.
+- CD-ROM²: the System Card is BeamRacer's own; routines games call that it does not implement return A = 0 (logged), there is no
+  kanji font, and code in a real card's banks 1-3 that a game calls directly is not there. Three discs of the set stop (R-Type
+  Complete CD stays black, Snatcher stops after its first picture, the Super CD-ROM² Taiken Soft Shuu runs into its own bank
+  mapped at E000h). CD discs have no RetroAchievements hash and are not offered over netplay; the libretro core does not open
+  them.
 - Line-based VDC: mid-line register changes show from the next line; no per-dot VRAM access timing (VRAM is always
   accessible to the CPU).
 - The VDC / VCE access penalty is one cycle for every access; other wait states are not modelled.

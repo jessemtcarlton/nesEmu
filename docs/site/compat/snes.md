@@ -159,7 +159,7 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Rendering Ranger R2 (Japan) (En) | flagged | boots (blank at the end) | 256x239 colours 1 lively 10/60 pictures 5 LoRom; known issue: Games black at the end of every sweep length |
 | Revolution X (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 42/60 pictures 15 LoRom |
 | Rise of the Robots (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 22/60 pictures 19 HiRom |
-| RoboCop versus The Terminator (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 23/60 pictures 12 LoRom; known issue: RoboCop versus The Terminator blinks |
+| RoboCop versus The Terminator (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 23/60 pictures 12 LoRom |
 | Robotrek (USA) | flagged | boots (blank at the end) | 256x224 colours 3 lively 27/60 pictures 27 HiRom |
 | Rock N' Roll Racing (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 29/60 pictures 22 LoRom |
 | Rocko's Modern Life - Spunky's Dangerous Day (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 43/60 pictures 32 LoRom |
@@ -1340,7 +1340,7 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Road Riot 4WD (USA) | ok | boots | 256x224 colours 64 lively 46/60 pictures 21 LoRom |
 | Road Runner's Death Valley Rally (USA) | ok | boots | 256x224 colours 61 lively 39/60 pictures 30 LoRom |
 | RoboCop 3 (USA) | ok | boots | 256x224 colours 64 lively 50/60 pictures 44 LoRom |
-| RoboCop versus The Terminator (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 23/60 pictures 12 LoRom; known issue: RoboCop versus The Terminator blinks |
+| RoboCop versus The Terminator (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 23/60 pictures 12 LoRom |
 | Robotrek (USA) | flagged | boots (blank at the end) | 256x224 colours 3 lively 27/60 pictures 27 HiRom |
 | Rock N' Roll Racing (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 29/60 pictures 22 LoRom |
 | Rocketeer, The (USA) | ok | boots | 256x224 colours 64 lively 51/60 pictures 29 LoRom |

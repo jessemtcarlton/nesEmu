@@ -258,6 +258,11 @@ static partial class PceCdTest
                     jsr bios_ex_setvec
                     smb4 irq_m
                     jsr bios_ex_dspon
+                    ldx #$3C            ; EX_VSYNC keeps X and Y (games count frames in them)
+                    ldy #$C3
+                    jsr bios_ex_vsync
+                    stx $2F29
+                    sty $2F2A
                     lda #$5A
                     sta $2F1F
             @loop:  jsr bios_ex_vsync
@@ -337,6 +342,7 @@ static partial class PceCdTest
         failed += Check("bios: EX_SPRPUT into the sprite table", v[0x7F00] == 0x1234 && v[0x7F01] == 0x5678 && v[0x7F02] == 0x9ABC && v[0x7F03] == 0xDEF0
             && v[0x7F04] == 0 && R(0x2F27) == 1, $"{v[0x7F00]:X4} {v[0x7F01]:X4} {v[0x7F02]:X4} {v[0x7F03]:X4} sprptr {R(0x2F27)}");
         failed += Check("bios: EX_SETWRT from A and X", v[0x3000] == 0xBEEF, $"{v[0x3000]:X4}");
+        failed += Check("bios: EX_VSYNC keeps X and Y", R(0x2F29) == 0x3C && R(0x2F2A) == 0xC3, $"X={R(0x2F29):X2} Y={R(0x2F2A):X2}");
         failed += Check("bios: EX_IRQOFF turns the vertical blank interrupt off", (R(0x2F28) & 0x08) == 0, $"{R(0x2F28):X2}");
 
         failed += Check("bios: BM_WRITE / BM_READ", R(0x2F18) == 0 && R(0x2F19) == 0 && R(0x2F50) == 'A' && R(0x2F53) == 'D', $"{R(0x2F18)} {R(0x2F19)} {(char)R(0x2F50)}");

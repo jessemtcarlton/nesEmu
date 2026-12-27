@@ -74,8 +74,8 @@ Source: `NesCore.Systems.RomFiles` and the Open dialog filter in `src/NesEmu/Mai
   the second sector of its data track has "PC Engine CD-ROM SYSTEM" (a disc in a "NEC - PC Engine CD-ROM2" folder is listed as
   one by the library before it is opened). Any other disc is refused with a message.
 - A PC Engine CD-ROM² disc runs on BeamRacer's own System Card, built in: no original System Card is used (there is no
-  setting for one yet). It is a System Card 3.0 with the Super CD-ROM² RAM and the Arcade Card's, so CD-ROM², Super CD-ROM²
-  and Arcade CD-ROM² discs all start on it. Its backup RAM (the game saves) is saved like a battery save. A game that calls a
+  setting for one yet). It is a System Card 3.0 with the Super CD-ROM² RAM and the Arcade Card's, so CD-ROM² and Super CD-ROM²
+  discs start on it (Arcade CD-ROM² discs should too: unverified, none has been tried). Its backup RAM (the game saves) is saved like a battery save. A game that calls a
   System Card routine BeamRacer's card does not have yet shows a message naming it (see the [PC Engine core](../cores/pce.md)
   page for what is done).
 - **Multi-disc games:** the other discs of a set named "(Disc 1)", "(Disc 2)", ... in the same folder (desktop: also an
