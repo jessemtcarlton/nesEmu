@@ -29,6 +29,7 @@ static partial class SnesTest
             0x8D, 0x00, 0x42,       // STA $4200: on again on line 32
             0xAD, 0x11, 0x42,       // LDA $4211
             0x85, 0x10,             // STA $10: bit 7 expected set
+            0xA9, 0x20,             // LDA #$20
             0x8D, 0x00, 0x42,       // STA $4200: the same value again
             0xAD, 0x11, 0x42,       // LDA $4211
             0x85, 0x11,             // STA $11: bit 7 expected clear

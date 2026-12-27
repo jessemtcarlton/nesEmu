@@ -217,8 +217,8 @@ static partial class SnesTest
     /// RoboCop versus The Terminator splits the screen with V-IRQs at lines 8, 31 and 32, and the line-8 handler turns the
     /// screen on. Its line-31 handler acknowledges by writing $4200 off and on again after line 32's IRQ was raised; when that
     /// write does not raise it again (SnesTest.Irq.cs), the line-32 handler runs a frame late and every second frame is black.
-    /// With the baseline's input script the game is in play from about frame 1400: every frame from 1500 to 2400 must show a
-    /// picture (more than one colour).
+    /// With the baseline's input script the game is in play from about frame 2150 (the story screens and the level's loading
+    /// before it are black for a while): every frame from 2200 to 3000 must show a picture (more than one colour).
     /// </summary>
     static int RunRoboCopCheck(string dir)
     {
@@ -229,15 +229,15 @@ static partial class SnesTest
         s.Apu.DiscardOutput = true;
         s.Load(LoadRomFile(path));
         int black = 0, firstBlack = 0;
-        for (int f = 1; f <= 2400; f++)
+        for (int f = 1; f <= 3000; f++)
         {
             s.SetButtons(0, SnesAddOnTest.Script(f - 1));
             s.RunFrame();
-            if (f < 1500 || DistinctColors(s, 2) > 1) continue;
+            if (f < 2200 || DistinctColors(s, 2) > 1) continue;
             if (black++ == 0) firstBlack = f;
         }
         bool ok = black == 0;
-        Console.WriteLine($"  {(ok ? "PASS" : "FAIL")} {Path.GetFileNameWithoutExtension(Name)} shows a picture in every frame from 1500 to 2400 ({black} black{(black > 0 ? $", the first at frame {firstBlack}" : "")})");
+        Console.WriteLine($"  {(ok ? "PASS" : "FAIL")} {Path.GetFileNameWithoutExtension(Name)} shows a picture in every frame from 2200 to 3000 ({black} black{(black > 0 ? $", the first at frame {firstBlack}" : "")})");
         return ok ? 0 : 1;
     }
 }
