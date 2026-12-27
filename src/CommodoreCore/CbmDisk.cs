@@ -3,87 +3,142 @@ using NesCore.Media;
 namespace CommodoreCore;
 
 /// <summary>
-/// The CBM DOS file system of a 1541 disk, over a D64 sector image held in a <see cref="MediaImage"/> (every change goes
-/// through <see cref="MediaImage.Write(int, ReadOnlySpan{byte})"/>, so it lands in the image's overlay and the user's file is
-/// never written). Track 18 holds the directory: sector 0 is the BAM (block availability map: per track a free count and a bit
-/// per sector, 1 = free) with the disk name and ID, sectors 1, 4, 7, ... the directory entries, eight per sector. A file is a
-/// chain of sectors, each starting with the track and sector of the next (track 0: the last, the second byte then the index of
-/// its last byte), 254 bytes of data each. Layout and rules from "Inside Commodore DOS" and the 1541 user's manual
-/// (docs/cleanroom/COMMODORE-DRIVE.md). Commands and the listing are in CbmDisk.Commands.cs.
+/// The CBM DOS file system of a 1541, 1571 or 1581 disk, over its sector image (.d64, .d71, .d81; <see cref="CbmGeometry"/>)
+/// held in a <see cref="MediaImage"/> (every change goes through <see cref="MediaImage.Write(int, ReadOnlySpan{byte})"/>, so it
+/// lands in the image's overlay and the user's file is never written). The directory track (18, or 40 on the 1581) holds the
+/// header (disk name and ID), the BAM (block availability map: per track a free count and a bit per sector, 1 = free) and the
+/// directory entries, eight per sector. A file is a chain of sectors, each starting with the track and sector of the next
+/// (track 0: the last, the second byte then the index of its last byte), 254 bytes of data each. Layout and rules from "Inside
+/// Commodore DOS", the 1541 user's manual and the 1571 / 1581 user's guides (docs/cleanroom/COMMODORE-DRIVE.md). Commands and
+/// the listing are in CbmDisk.Commands.cs.
 /// </summary>
 public sealed partial class CbmDisk
 {
-    const int DirTrack = 18;
-    /// <summary>Sector steps the DOS uses between the blocks of a file and of the directory.</summary>
+    /// <summary>Sector steps the 1541's DOS uses between the blocks of a file and of the directory (the other drives':
+    /// <see cref="CbmGeometry.FileInterleave"/>).</summary>
     public const int FileInterleave = 10, DirInterleave = 3;
 
     readonly MediaImage _image;
+    readonly CbmGeometry _g;
+    int DirTrack => _g.DirTrack;
 
-    /// <summary>A file system over a D64 image (35, 40 or 42 tracks, with or without error bytes).</summary>
+    /// <summary>A file system over a D64 (35, 40 or 42 tracks), D71 or D81 image, with or without error bytes.</summary>
     public CbmDisk(MediaImage image)
     {
         _image = image ?? throw new ArgumentNullException(nameof(image));
-        Tracks = D64Format.CheckedTracks(image.Length, out _);
+        _g = CbmGeometry.Of(image.Length, out _)
+            ?? throw new InvalidDataException($"Not a D64, D71 or D81 disk image ({image.Length} bytes; a D64 has 174848 bytes for 35 tracks, a D71 349696, a D81 819200)");
     }
 
     /// <summary>The image.</summary>
     public MediaImage Image => _image;
+    /// <summary>The drive the disk is for, its tracks and sectors.</summary>
+    public CbmGeometry Geometry => _g;
     /// <summary>Tracks of the image.</summary>
-    public int Tracks { get; }
+    public int Tracks => _g.Tracks;
     /// <summary>Writes are refused with 26, WRITE PROTECT ON (the drive's write-protect switch or a read-only image).</summary>
     public bool WriteProtected { get; set; }
-
-    /// <summary>The highest track the BAM covers (the 1541 allocates on tracks 1-35 only).</summary>
-    const int BamTracks = 35;
 
     // ---------------------------------------------------------------- sectors
 
     /// <summary>A sector's bytes (read only; empty when the track or sector does not exist).</summary>
     public ReadOnlySpan<byte> Sector(int track, int sector)
     {
-        int o = D64Format.Offset(track, sector, Tracks);
+        int o = _g.Offset(track, sector);
         return o < 0 ? default : _image.Data.AsSpan(o, D64Format.SectorSize);
     }
 
+    /// <summary>Byte offset of a sector in the image, or -1.</summary>
+    public int Offset(int track, int sector) => _g.Offset(track, sector);
+
     void Put(int track, int sector, ReadOnlySpan<byte> data)
     {
-        int o = D64Format.Offset(track, sector, Tracks);
+        int o = _g.Offset(track, sector);
         if (o >= 0) _image.Write(o, data);
     }
 
-    bool Valid(int track, int sector) => D64Format.Offset(track, sector, Tracks) >= 0;
+    bool Valid(int track, int sector) => _g.Offset(track, sector) >= 0;
 
-    // ---------------------------------------------------------------- BAM
+    // ---------------------------------------------------------------- header and BAM
 
-    /// <summary>The disk name from the BAM (16 bytes, A0h padded).</summary>
-    public ReadOnlySpan<byte> DiskName => Sector(DirTrack, 0).Slice(0x90, 16);
+    /// <summary>The disk name from the header (16 bytes, A0h padded).</summary>
+    public ReadOnlySpan<byte> DiskName => Sector(DirTrack, 0).Slice(_g.NameOffset, 16);
     /// <summary>The disk ID (2 bytes).</summary>
-    public ReadOnlySpan<byte> DiskId => Sector(DirTrack, 0).Slice(0xA2, 2);
+    public ReadOnlySpan<byte> DiskId => Sector(DirTrack, 0).Slice(_g.IdOffset, 2);
 
-    static bool BamFree(ReadOnlySpan<byte> bam, int track, int sector) => track is >= 1 and <= BamTracks && (bam[track * 4 + 1 + (sector >> 3)] >> (sector & 7) & 1) != 0;
-
-    static void BamSet(Span<byte> bam, int track, int sector, bool free)
+    /// <summary>A working copy of the BAM sectors: changes are made to it, then <see cref="Save"/> puts them on the disk.</summary>
+    sealed class Bam
     {
-        if (track is < 1 or > BamTracks) return;
-        int i = track * 4 + 1 + (sector >> 3);
-        byte bit = (byte)(1 << (sector & 7));
-        bool was = (bam[i] & bit) != 0;
-        if (was == free) return;
-        if (free) { bam[i] |= bit; bam[track * 4]++; }
-        else { bam[i] &= (byte)~bit; bam[track * 4]--; }
-    }
+        readonly CbmGeometry _g;
+        public readonly (int Track, int Sector, byte[] Data)[] Sectors;
 
-    /// <summary>Free blocks as the listing counts them (the BAM's counts of tracks 1-35 without the directory track).</summary>
-    public int BlocksFree
-    {
-        get
+        public Bam(CbmGeometry g, (int, int, byte[])[] sectors) { _g = g; Sectors = sectors; }
+
+        /// <summary>The highest track the BAM covers (the 1541's covers tracks 1-35 only, also on a 40-track copy).</summary>
+        public int Tracks => _g.Kind == CbmGeometry.DriveKind.D1541 ? 35 : _g.Tracks;
+
+        // where a track's free count and bitmap are: (sector index, count offset, bitmap offset)
+        (byte[] CountIn, int Count, byte[] MapIn, int Map) Where(int track) => _g.Kind switch
         {
-            var bam = Sector(DirTrack, 0);
-            int n = 0;
-            for (int t = 1; t <= BamTracks; t++) if (t != DirTrack) n += bam[t * 4];
-            return n;
+            CbmGeometry.DriveKind.D1581 => track <= 40
+                ? (Sectors[0].Data, 0x10 + (track - 1) * 6, Sectors[0].Data, 0x11 + (track - 1) * 6)
+                : (Sectors[1].Data, 0x10 + (track - 41) * 6, Sectors[1].Data, 0x11 + (track - 41) * 6),
+            CbmGeometry.DriveKind.D1571 when track > 35 => (Sectors[0].Data, 0xDD + track - 36, Sectors[1].Data, (track - 36) * 3),
+            _ => (Sectors[0].Data, track * 4, Sectors[0].Data, track * 4 + 1),
+        };
+
+        public bool Covers(int track) => track >= 1 && track <= Tracks;
+
+        public int Count(int track) => Covers(track) ? Where(track) is var w ? w.CountIn[w.Count] : 0 : 0;
+
+        public bool Free(int track, int sector)
+        {
+            if (!Covers(track) || sector < 0 || sector >= _g.SectorsPerTrack(track)) return false;
+            var w = Where(track);
+            return (w.MapIn[w.Map + (sector >> 3)] >> (sector & 7) & 1) != 0;
+        }
+
+        public void Set(int track, int sector, bool free)
+        {
+            if (!Covers(track) || sector < 0 || sector >= _g.SectorsPerTrack(track)) return;
+            var w = Where(track);
+            int i = w.Map + (sector >> 3);
+            byte bit = (byte)(1 << (sector & 7));
+            bool was = (w.MapIn[i] & bit) != 0;
+            if (was == free) return;
+            if (free) { w.MapIn[i] |= bit; w.CountIn[w.Count]++; }
+            else { w.MapIn[i] &= (byte)~bit; w.CountIn[w.Count]--; }
+        }
+
+        /// <summary>Free blocks as the listing counts them (tracks that hold no files left out).</summary>
+        public int BlocksFree
+        {
+            get
+            {
+                int n = 0;
+                for (int t = 1; t <= Tracks; t++) if (!_g.Reserved(t)) n += Count(t);
+                return n;
+            }
         }
     }
+
+    /// <summary>Where the BAM is: 18/0 (and 53/0 on the 1571), 40/1 and 40/2 on the 1581.</summary>
+    (int, int)[] BamSectors => _g.Kind switch
+    {
+        CbmGeometry.DriveKind.D1571 => [(18, 0), (53, 0)],
+        CbmGeometry.DriveKind.D1581 => [(40, 1), (40, 2)],
+        _ => [(18, 0)],
+    };
+
+    Bam ReadBam() => new(_g, [.. BamSectors.Select(p => (p.Item1, p.Item2, Sector(p.Item1, p.Item2).ToArray()))]);
+
+    void Save(Bam bam)
+    {
+        foreach (var (t, s, d) in bam.Sectors) Put(t, s, d);
+    }
+
+    /// <summary>Free blocks as the listing counts them.</summary>
+    public int BlocksFree => ReadBam().BlocksFree;
 
     // ---------------------------------------------------------------- directory
 
@@ -91,8 +146,8 @@ public sealed partial class CbmDisk
     List<(int Track, int Sector)> DirSectors()
     {
         var list = new List<(int, int)>();
-        int t = DirTrack, s = 1;
-        var seen = new bool[D64Format.SectorsPerTrack(DirTrack)];
+        int t = DirTrack, s = _g.FirstDirSector;
+        var seen = new bool[_g.SectorsPerTrack(DirTrack)];
         while (t == DirTrack && (uint)s < (uint)seen.Length && !seen[s])
         {
             seen[s] = true;
@@ -164,7 +219,7 @@ public sealed partial class CbmDisk
         ArgumentNullException.ThrowIfNull(entry);
         var data = new List<byte>();
         int t = entry.Track, s = entry.Sector;
-        int max = D64Format.SectorCount(Tracks);
+        int max = _g.SectorCount;
         for (int n = 0; ; n++)
         {
             if (!Valid(t, s) || n >= max) { status = new CbmStatus(66, t, s); return null; }
@@ -187,7 +242,7 @@ public sealed partial class CbmDisk
     {
         var list = new List<(int, int)>();
         var seen = new HashSet<int>();
-        while (Valid(t, s) && seen.Add(t * 32 + s))
+        while (Valid(t, s) && seen.Add(t * 64 + s))
         {
             list.Add((t, s));
             var sec = Sector(t, s);
@@ -213,9 +268,9 @@ public sealed partial class CbmDisk
             if (!replace) return new CbmStatus(63);
             Scratch(name, out _);
         }
-        var bam = Sector(DirTrack, 0).ToArray();
+        var bam = ReadBam();
         int blocks = Math.Max(1, (data.Length + 253) / 254);
-        if (blocks > BlocksFreeIn(bam)) return new CbmStatus(72);
+        if (blocks > bam.BlocksFree) return new CbmStatus(72);
         // directory slot first, so a full directory leaves the BAM untouched
         if (!FindDirSlot(bam, out int dt, out int ds, out int slot)) return new CbmStatus(72);
         var chain = new (int T, int S)[blocks];
@@ -244,19 +299,12 @@ public sealed partial class CbmDisk
         name.CopyTo(e[5..]);
         e[30] = (byte)blocks; e[31] = (byte)(blocks >> 8);
         Put(dt, ds, dir);
-        Put(DirTrack, 0, bam);
+        Save(bam);
         return CbmStatus.Ok;
     }
 
-    static int BlocksFreeIn(ReadOnlySpan<byte> bam)
-    {
-        int n = 0;
-        for (int t = 1; t <= BamTracks; t++) if (t != DirTrack) n += bam[t * 4];
-        return n;
-    }
-
     /// <summary>A free directory slot: the first scratched entry, or slot 0 of a new directory sector linked to the last one.</summary>
-    bool FindDirSlot(byte[] bam, out int dt, out int ds, out int slot)
+    bool FindDirSlot(Bam bam, out int dt, out int ds, out int slot)
     {
         var sectors = DirSectors();
         foreach (var (t, s) in sectors)
@@ -271,17 +319,17 @@ public sealed partial class CbmDisk
         }
         dt = DirTrack; ds = 0; slot = 0;
         var (lt, ls) = sectors.Count > 0 ? sectors[^1] : (DirTrack, 0);
-        int n = D64Format.SectorsPerTrack(DirTrack);
+        int n = _g.SectorsPerTrack(DirTrack);
         for (int k = 0; k < n; k++)
         {
-            int s = (ls + DirInterleave + k) % n;
-            if (!BamFree(bam, DirTrack, s)) continue;
-            BamSet(bam, DirTrack, s, false);
+            int s = (ls + _g.DirInterleave + k) % n;
+            if (!bam.Free(DirTrack, s)) continue;
+            bam.Set(DirTrack, s, false);
             var fresh = new byte[256];
             fresh[1] = 0xFF;
             Put(DirTrack, s, fresh);
             var last = Sector(lt, ls).ToArray();
-            last[0] = DirTrack; last[1] = (byte)s;
+            last[0] = (byte)DirTrack; last[1] = (byte)s;
             Put(lt, ls, last);
             ds = s;
             return true;
@@ -289,19 +337,19 @@ public sealed partial class CbmDisk
         return false;
     }
 
-    /// <summary>The first block of a file: tracks in the order 17, 19, 16, 20, ... (nearest the directory first), the lowest
-    /// free sector there.</summary>
-    static bool AllocateFirst(byte[] bam, out int track, out int sector)
+    /// <summary>The first block of a file: the free track nearest the directory track (below it first: 17, 19, 16, 20, ... on
+    /// the 1541), the lowest free sector there.</summary>
+    bool AllocateFirst(Bam bam, out int track, out int sector)
     {
-        for (int d = 1; d < BamTracks; d++)
+        for (int d = 1; d < bam.Tracks; d++)
         {
             foreach (int t in (int[])[DirTrack - d, DirTrack + d])
             {
-                if (t < 1 || t > BamTracks || bam[t * 4] == 0) continue;
-                for (int s = 0; s < D64Format.SectorsPerTrack(t); s++)
+                if (!bam.Covers(t) || _g.Reserved(t) || bam.Count(t) == 0) continue;
+                for (int s = 0; s < _g.SectorsPerTrack(t); s++)
                 {
-                    if (!BamFree(bam, t, s)) continue;
-                    BamSet(bam, t, s, false);
+                    if (!bam.Free(t, s)) continue;
+                    bam.Set(t, s, false);
                     track = t; sector = s;
                     return true;
                 }
@@ -311,29 +359,29 @@ public sealed partial class CbmDisk
         return false;
     }
 
-    /// <summary>The next block: <see cref="FileInterleave"/> sectors on from the last one on the same track (then the next free
-    /// one after it), else the next track away from the directory, else the other half of the disk.</summary>
-    static bool AllocateNext(byte[] bam, ref int track, ref int sector)
+    /// <summary>The next block: the drive's interleave on from the last one on the same track (then the next free one after it),
+    /// else the next track away from the directory, else the other half of the disk.</summary>
+    bool AllocateNext(Bam bam, ref int track, ref int sector)
     {
         int dir = track < DirTrack ? -1 : 1;
         int t = track;
-        for (int tries = 0; tries < BamTracks * 2; tries++)
+        for (int tries = 0; tries < bam.Tracks * 2; tries++)
         {
-            if (t >= 1 && t <= BamTracks && t != DirTrack && bam[t * 4] > 0)
+            if (bam.Covers(t) && !_g.Reserved(t) && bam.Count(t) > 0)
             {
-                int n = D64Format.SectorsPerTrack(t);
-                int start = t == track ? (sector + FileInterleave) % n : 0;
+                int n = _g.SectorsPerTrack(t);
+                int start = t == track ? (sector + _g.FileInterleave) % n : 0;
                 for (int k = 0; k < n; k++)
                 {
                     int s = (start + k) % n;
-                    if (!BamFree(bam, t, s)) continue;
-                    BamSet(bam, t, s, false);
+                    if (!bam.Free(t, s)) continue;
+                    bam.Set(t, s, false);
                     track = t; sector = s;
                     return true;
                 }
             }
             t += dir;
-            if (t < 1 || t > BamTracks) { dir = -dir; t = DirTrack + dir; }
+            if (!bam.Covers(t)) { dir = -dir; t = DirTrack + dir; }
         }
         return false;
     }

@@ -96,7 +96,8 @@ public sealed class C64 : CbmMachine, IMos6502Bus, IVicIIBus
         Array.Clear(ColorRam);
         PortDdr = 0; PortData = 0;
         _sidPending = 0;
-        TrueDrive = !UseBuiltIn && UseTrueDrive && (_driveRom ?? Originals?.Drive) is { Length: 0x4000 } dr ? new Drive1541(dr) : null;
+        // a 1571 or 1581 disk is served by the drive written in C# (its DOS is the 1571's or 1581's): the 1541 cannot read it
+        TrueDrive = !UseBuiltIn && UseTrueDrive && !WideDisk && (_driveRom ?? Originals?.Drive) is { Length: 0x4000 } dr ? new Drive1541(dr) : null;
         TrueDrive?.Attach(Iec);
         TrueDrive?.PowerOn();
         Drive8.Reset();
@@ -123,6 +124,9 @@ public sealed class C64 : CbmMachine, IMos6502Bus, IVicIIBus
     }
 
     protected override bool HasTrueDrive => TrueDrive != null;
+
+    /// <summary>The disk in the drive at power-on is a 1571 or 1581 one (.d71, .d81).</summary>
+    bool WideDisk => Media?.Image(SlotDisk) is { } img && CbmGeometry.Of(img.Length, out _) is { Kind: not CbmGeometry.DriveKind.D1541 };
 
     protected override void DiskChanged()
     {
@@ -239,9 +243,13 @@ public sealed class C64 : CbmMachine, IMos6502Bus, IVicIIBus
             // Ultimax: only the first 4 KB of RAM, the I/O and the cartridge are mapped
             if (page == 0xD) IoWrite(a, v);
             else if (page == 0) Ram[a] = v;
+            else if (page is 8 or 9) Cart?.WriteRomL(a, v);
             return;
         }
         if (page == 0xD && CharEn && (LoRam || HiRam)) { IoWrite(a, v); return; }
+        // a cartridge's RAM at 8000h (Action Replay) takes the write; the C64's RAM below it gets it too
+        if (page is 8 or 9 && Cart != null && (Cart.Exrom && LoRam && HiRam)) Cart.WriteRomL(a, v);
+        if (page is 0xA or 0xB && Cart is { Exrom: true, Game: true } && HiRam) Cart.WriteRomH(a, v);
         Ram[a] = v;
     }
 

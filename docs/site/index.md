@@ -26,9 +26,9 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 6 partial, 1 in progress, 2 queued |
 | Core and CPU projects | 19 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 274,532 in 1,456 files |
+| Source lines (non-blank C# and assembly) | 274,701 in 1,457 files |
 | Test commands | 154 `NesTest` commands (`tools/NesTest/Program.cs`) |
-| Games checked by sweeps | 8,409 titles in 29 sets, 7,683 ok (91.4%) |
+| Games checked by sweeps | 8,409 titles in 29 sets, 7,685 ok (91.4%) |
 
 ## Platforms
 
@@ -46,8 +46,8 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 | [Pokémon Mini](#pokémon-mini) | done | not yet swept | 0 match, 9 close of 16 | - | - | 0 | [compat](compat/pokemini.md) |
 | [Game & Watch](#game--watch) | partial | not yet swept | - | - | 2,241 | 6 | [core](cores/gameandwatch.md), [compat](compat/gameandwatch.md) |
 | [PC Engine / TurboGrafx-16](#pc-engine--turbografx-16) | partial | PC Engine / TurboGrafx-16: 290 of 297 ok, 6 flagged, 2026-12-21<br>SuperGrafx: 5 of 5 ok, 2026-12-21 | pce: 16 match, 1 close of 20; sgx: 3 match, 2 close of 5 | None for HuCards | 2,537 | 4 | [core](cores/pce.md), [compat](compat/pce.md) |
-| [Commodore 64](#commodore-64) | partial | Commodore 64 (cartridges): 204 of 304 ok, 66 flagged, 2026-12-24<br>Commodore 64 (Tapes): 124 of 154 ok, 4 flagged (sample 154 of 1684 (every 11th, firmware zips left out)), 2026-12-21<br>Commodore 64 (PP, Preservation Project .nib disks): 79 of 152 ok, 56 flagged (sample 152 of 1665 (every 11th, firmware zips left out)), 2026-12-21 | 0 match, 5 close of 20 | Built-in, original optional | 10,196 | 15 | [core](cores/c64.md), [compat](compat/c64.md) |
-| [Commodore VIC-20](#commodore-vic-20) | partial | Commodore VIC-20: 209 of 287 ok, 58 flagged, 2026-12-24 | 0 match, 0 close of 20 | Built-in, original optional | 10,196 | 13 | [core](cores/vic20.md), [compat](compat/vic20.md) |
+| [Commodore 64](#commodore-64) | partial | Commodore 64 (cartridges): 206 of 304 ok, 68 flagged, 2026-12-27<br>Commodore 64 (Tapes): 124 of 154 ok, 4 flagged (sample 154 of 1684 (every 11th, firmware zips left out)), 2026-12-21<br>Commodore 64 (PP, Preservation Project .nib disks): 79 of 152 ok, 56 flagged (sample 152 of 1665 (every 11th, firmware zips left out)), 2026-12-21 | 0 match, 5 close of 20 | Built-in, original optional | 10,266 | 15 | [core](cores/c64.md), [compat](compat/c64.md) |
+| [Commodore VIC-20](#commodore-vic-20) | partial | Commodore VIC-20: 209 of 287 ok, 58 flagged, 2026-12-24 | 0 match, 0 close of 20 | Built-in, original optional | 10,266 | 13 | [core](cores/vic20.md), [compat](compat/vic20.md) |
 | [MSX / MSX2](#msx--msx2) | partial | MSX: 445 of 545 ok, 100 flagged, 2026-12-22<br>MSX2: 122 of 149 ok, 27 flagged, 2026-12-22 | msx: 0 match, 4 close of 20; msx2: 0 match, 5 close of 20 | Built-in, original optional | 8,799 | 4 | [core](cores/msx.md), [compat](compat/msx.md) |
 | [Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx](#atari-2600--5200--7800--8-bit-computers--lynx) | in progress | Atari 2600: 470 of 482 ok, 8 flagged, 2026-12-21<br>Atari 5200: 67 of 71 ok, 3 flagged, 2026-12-22<br>Atari 7800: 55 of 59 ok, 3 flagged, 2026-12-21<br>Atari Lynx: 73 of 74 ok, 1 flagged, 2026-12-21<br>Atari 400/800/XL/XE: 3 of 8 ok, 2 flagged, 2026-12-27 | a2600: 0 match, 6 close of 20; a5200: 0 match, 5 close of 20; a7800: 0 match, 2 close of 20; lynx: 0 match, 9 close of 20 | None for the 2600; built-in firmware for the 5200, 7800, the Lynx and the 400/800/XL/XE (OS only, no BASIC), originals optional | 9,420 | 14 | [core](cores/atari8.md), [compat](compat/atari8.md) |
 | [FM Towns](#fm-towns) | partial | FM Towns: 7 of 9 ok, 2 flagged, 2026-12-27 | - | Original only (for now) | 7,350 | 6 | [core](cores/fmtowns.md), [compat](compat/fmtowns.md) |
@@ -248,10 +248,10 @@ Commodore. Status: **partial** (branch `commodore`). A cycle-by-cycle 6510 again
 | PAL C64 (6569) | done |  |
 | NTSC C64 (6567R8; 6567R56A in the chip) | done | the menu picks PAL or NTSC; the R56A is reachable from the chip tests only |
 | SID 6581 / 8580 | done |  |
-| Cartridges: normal, Ultimax, Ocean, System 3, Magic Desk, EasyFlash (read-only) and 8 more .crt types | partial | freezers' buttons and other hardware types are not emulated |
+| Cartridges: normal, Ultimax, Ocean, System 3, Magic Desk, EasyFlash (read-only), Action Replay, Final Cartridge III and 12 more .crt types | partial | the freeze buttons are not emulated; KCS Power (2), The Expert (6), Magic Formel (14), Super Snapshot 5 (20) and rarer types run as plain ROMs. With the original ROMs the user's Action Replay v4.2 / v5.0 / v6.0, Action Cartridge Plus, Nordic Power, Final Cartridge III (all four, its desktop), Format- und Hardcopymodul, Happy-Packer and Warp Speed reach their own start screens; the Final Cartridge reaches READY. (its commands not checked); with the built-in firmware the Final Cartridges fail (they need the original BASIC) |
 | Tapes: .tap (turbo loaders with the original KERNAL), .t64 | done |  |
 | Disks: .d64 / .g64 / .nib on a true 1541 (with a drive ROM) or the virtual drive | done |  |
-| 1571 / 1581 disks (.d71, .d81) | not supported |  |
+| 1571 / 1581 disks (.d71, .d81) | partial | on the virtual drive (BAM, directory, files, N / V / S on both formats); there is no true 1571 / 1581 drive, so the drive ROMs are not used and fast loaders written for those drives do not run |
 | Joysticks (port swap), paddles, keyboard | done |  |
 
 Firmware: BeamRacer's own KERNAL (stubs at the documented entry points running C# routines), a V2-format BASIC interpreter and an 8 x 8 font (src/CommodoreCore/CbmFirmware*.cs, CbmFont.cs). Loads and runs cartridges, .prg, .t64, .tap and .d64. Commodore's KERNAL, BASIC and character ROMs and the 1541 drive ROM from the user's files (Auto / Built-in / Original); their CRC is the IBiosCore identity in states and netplay.
@@ -407,11 +407,11 @@ As stated in the repository (the source column says where); `docsite` does not r
 | PC Engine / TurboGrafx-16 | HuC6280 instructions, cartridge layouts, pads, states, test card | `NesTest pcetest --part ops / --part units` | 0 failed | tools/NesTest/PceTest.cs |
 | PC Engine / TurboGrafx-16 | Core checks: state round trip, determinism, rewind, run-ahead, 5-player netplay and movies, damaged states | `NesTest coretest` | all passed | tools/NesTest/CoreTest.Pce.cs |
 | PC Engine / TurboGrafx-16 | Regression baselines | `NesTest baseline check tools/NesTest/baselines/pce-set.json (sgx-set.json)` | 297 + 5 entries | tools/NesTest/baselines |
-| Commodore 64 | Commodore machines: boot, BASIC, keyboard, loading, autostart, states, original ROMs | `NesTest cbmtest --roms <dir>` | all passed | cbmtest run on branch cbm-compat2-r3 (built-in, and with --roms; 166 and 252 checks) |
+| Commodore 64 | Commodore machines: boot, BASIC, keyboard, loading, autostart, states, original ROMs | `NesTest cbmtest --roms <dir>` | all passed | cbmtest run on branch partials-1 (built-in, 193 checks, with the utility cartridges' banking); with --roms on branch cbm-compat2-r3 (252 checks) |
 | Commodore 64 | Core contract: state, rewind, run-ahead, movies | `NesTest coretest` | all passed | coretest run on branch commodore |
 | Commodore 64 | VIC-II alone | `NesTest viciitest` | all passed | tools/NesTest/VicIITest.cs |
 | Commodore 64 | SID alone | `NesTest sidtest` | all passed | tools/NesTest/SidTest.cs |
-| Commodore 64 | Disks, GCR and the 1541 | `NesTest cbmdisktest` | all passed | tools/NesTest/CbmDiskTest.cs |
+| Commodore 64 | Disks, GCR and the 1541; 1571 / 1581 disks (.d71, .d81) on the virtual drive | `NesTest cbmdisktest` | all passed (74 checks) | cbmdisktest run on branch partials-1 |
 | Commodore 64 | Regression baselines | `NesTest baseline check tools/NesTest/baselines/c64-set.json (c64-tapes.json) --roms <dir>` | c64-set 327 same, c64-tapes 154 same, 0 changed | tools/NesTest/baselines |
 | Commodore VIC-20 | Commodore machines: boot, BASIC, keyboard, loading, autostart, states, original ROMs | `NesTest cbmtest --roms <dir>` | all passed | cbmtest run on branch cbm-compat2-r3 (built-in, and with --roms; 166 and 252 checks) |
 | Commodore VIC-20 | Core contract: state, rewind, run-ahead, movies | `NesTest coretest` | all passed | coretest run on branch commodore |
@@ -448,7 +448,7 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/BeamRacer.Host` | 62 | 7,261 |
 | `src/BeamRacer.Libretro` | 23 | 1,469 |
 | `src/BeamRacer.Sdk` | 42 | 788 |
-| `src/CommodoreCore` | 46 | 9,433 |
+| `src/CommodoreCore` | 46 | 9,503 |
 | `src/FmTownsCore` | 16 | 3,442 |
 | `src/GbCore` | 38 | 4,980 |
 | `src/GbaCore` | 22 | 4,833 |
@@ -473,8 +473,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `tools/Feasibility` | 3 | 470 |
 | `tools/FeasibilityAndroid` | 1 | 61 |
 | `tools/FeasibilityKernels` | 30 | 5,005 |
-| `tools/NesTest` | 245 | 73,816 |
-| total | 1,456 | 274,532 |
+| `tools/NesTest` | 246 | 73,915 |
+| total | 1,457 | 274,701 |
 
 ## Compatibility statuses
 

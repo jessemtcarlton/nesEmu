@@ -1,7 +1,7 @@
 {
   "set": "c64",
   "name": "Commodore 64 (cartridges)",
-  "date": "2026-12-24",
+  "date": "2026-12-27",
   "tool": "NesTest compat, 60 s per game, scripted input",
   "source": "NesTest compat --json, built-in firmware",
   "games": [
@@ -46,15 +46,13 @@
     },
     {
       "title": "Action Replay Professional (Europe) (v6.0) (Program)",
-      "status": "unsupported",
-      "check": "unsupported",
-      "reason": "cartridge type 1 runs as a plain ROM: the bare machine's READY."
+      "status": "flagged",
+      "check": "basic-ready"
     },
     {
       "title": "Action Replay Professional (USA) (v5.0) (Program)",
-      "status": "unsupported",
-      "check": "unsupported",
-      "reason": "cartridge type 1 runs as a plain ROM: the bare machine's READY."
+      "status": "flagged",
+      "check": "basic-ready"
     },
     {
       "title": "Activision Decathlon, The (USA, Europe)",
@@ -496,33 +494,33 @@
     },
     {
       "title": "Final Cartridge III, The (USA, Europe) (Dec 88) (Program)",
-      "status": "unsupported",
-      "check": "unsupported",
-      "reason": "cartridge type 3 runs as a plain ROM: the bare machine's READY."
+      "status": "fails",
+      "check": "basic-error",
+      "reason": "BASIC's pointers broken: no line can be stored (TXTTAB 0000h, MEMSIZ 0000h)"
     },
     {
       "title": "Final Cartridge III, The (USA, Europe) (May 88) (Program)",
-      "status": "unsupported",
-      "check": "unsupported",
-      "reason": "cartridge type 3 runs as a plain ROM: the bare machine's READY."
+      "status": "fails",
+      "check": "basic-error",
+      "reason": "BASIC's pointers broken: no line can be stored (TXTTAB 0000h, MEMSIZ 0000h)"
     },
     {
       "title": "Final Cartridge III, The (USA, Europe) (Nov 87) (Program)",
-      "status": "unsupported",
-      "check": "unsupported",
-      "reason": "cartridge type 3 runs as a plain ROM: the bare machine's READY."
+      "status": "fails",
+      "check": "basic-error",
+      "reason": "BASIC's pointers broken: no line can be stored (TXTTAB 0000h, MEMSIZ 0000h)"
     },
     {
       "title": "Final Cartridge III, The (USA, Europe) (Sep 87) (Program)",
-      "status": "unsupported",
-      "check": "unsupported",
-      "reason": "cartridge type 3 runs as a plain ROM: the bare machine's READY."
+      "status": "fails",
+      "check": "basic-error",
+      "reason": "BASIC's pointers broken: no line can be stored (TXTTAB 0000h, MEMSIZ 0000h)"
     },
     {
       "title": "Final Cartridge, The (USA, Europe) (Program)",
-      "status": "unsupported",
-      "check": "unsupported",
-      "reason": "cartridge type 13 runs as a plain ROM: the bare machine's READY."
+      "status": "fails",
+      "check": "basic-error",
+      "reason": "BASIC's pointers broken: no line can be stored (TXTTAB 0000h, MEMSIZ 0000h)"
     },
     {
       "title": "Financial Advisor, The (USA, Europe) (Program)",
@@ -951,7 +949,7 @@
       "title": "Nordic Power Action Cartridge (USA, Europe) (v7.2) (Program)",
       "status": "unsupported",
       "check": "unsupported",
-      "reason": "cartridge type 9 runs as a plain ROM: the bare machine's READY."
+      "reason": "hooks KERNAL I/O vectors the built-in BASIC does not call (0330h; needs the original BASIC or KERNAL)"
     },
     {
       "title": "Nova Blast (USA, Europe)",
@@ -1546,15 +1544,13 @@
     },
     {
       "title": "Warp Speed (USA, Europe) (v1) (Program)",
-      "status": "unsupported",
-      "check": "unsupported",
-      "reason": "cartridge type 16 runs as a plain ROM: the bare machine's READY."
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Warp Speed (USA, Europe) (v2.0) (Program)",
-      "status": "unsupported",
-      "check": "unsupported",
-      "reason": "cartridge type 16 runs as a plain ROM: the bare machine's READY."
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Webster - The Word Game (USA, Europe)",
