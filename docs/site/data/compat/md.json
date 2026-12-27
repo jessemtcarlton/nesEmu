@@ -1,9 +1,9 @@
 {
   "set": "md",
-  "name": "Mega Drive / Genesis (No-Intro)",
-  "date": "2026-12-20",
+  "name": "Mega Drive / Genesis",
+  "date": "2026-12-27",
   "tool": "NesTest compat, 60 s per game, scripted input",
-  "source": "earlier NesTest compat --csv run, imported",
+  "source": "NesTest compat --json",
   "games": [
     {
       "title": "16t (Japan) (SegaNet)",
@@ -123,7 +123,7 @@
       "title": "Al Michaels Announces HardBall III (USA, Europe)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 55"
+      "reason": "picture unchanged since frame 56"
     },
     {
       "title": "Aladdin (USA)",
@@ -646,7 +646,8 @@
     {
       "title": "Captain America and the Avengers (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "reason": "display off at end"
     },
     {
       "title": "Captain Planet and the Planeteers (Europe)",
@@ -1323,7 +1324,7 @@
       "title": "Fatal Rewind (USA, Europe) (Rev 1)",
       "status": "fails",
       "check": "jam",
-      "reason": "68000 halted (double bus fault) at frame 306 PC=$FFFFFFFB"
+      "reason": "68000 halted (double bus fault) at frame 312 PC=$FFFFFFFB"
     },
     {
       "title": "Ferias Frustradas do Pica Pau (Brazil)",
@@ -1579,8 +1580,7 @@
     {
       "title": "Granada (Japan, USA) (En) (Rev A)",
       "status": "ok",
-      "check": "ok",
-      "reason": "display off at end"
+      "check": "ok"
     },
     {
       "title": "Great Circus Mystery Starring Mickey & Minnie, The (USA)",
@@ -1889,8 +1889,7 @@
     {
       "title": "Jimmy White's Whirlwind Snooker (Europe)",
       "status": "ok",
-      "check": "ok",
-      "reason": "display off at end"
+      "check": "ok"
     },
     {
       "title": "Joe & Mac (USA)",
@@ -2096,7 +2095,8 @@
     {
       "title": "Legend of Galahad, The (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "reason": "display off at end"
     },
     {
       "title": "Lemmings (USA)",
@@ -2403,7 +2403,8 @@
     {
       "title": "Midnight Resistance (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "reason": "display off at end"
     },
     {
       "title": "Mig-29 Fighter Pilot (USA)",
@@ -3149,9 +3150,9 @@
     },
     {
       "title": "Puyo Puyo Tsuu (Japan) (Rev A)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 1160 display off at end"
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
     },
     {
       "title": "Puzzle & Action - Ichidanto-R (Japan)",
@@ -3472,7 +3473,7 @@
       "title": "Sesame Street Counting Cafe (USA)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 113 display off at end"
+      "reason": "one colour since frame 115 display off at end"
     },
     {
       "title": "Shadow Blasters (USA)",
