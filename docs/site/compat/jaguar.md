@@ -12,18 +12,11 @@ Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: Nes
 
 | Status | Titles | Share |
 |---|---|---|
-| ok | 44 | 95.7% |
-| flagged | 2 | 4.3% |
+| ok | 46 | 100.0% |
+| flagged | 0 | 0.0% |
 | fails | 0 | 0.0% |
 | unsupported | 0 | 0.0% |
 | total | 46 | |
-
-### Not ok
-
-| Title | Status | Check | Notes |
-|---|---|---|---|
-| Club Drive (World) | flagged | blank-end | one colour since frame 901 |
-| Flip Out! (World) | flagged | frozen | picture unchanged since frame 313 |
 
 ### All titles (46)
 
@@ -37,7 +30,7 @@ Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Bubsy in Fractured Furry Tales (World) | ok | ok |  |
 | Cannon Fodder (World) | ok | ok |  |
 | Checkered Flag (World) | ok | ok |  |
-| Club Drive (World) | flagged | blank-end | one colour since frame 901 |
+| Club Drive (World) | ok | ok |  |
 | Cybermorph (World) (Rev B) | ok | ok |  |
 | Defender 2000 (World) | ok | ok | one colour for the last 1 frames (a fade) |
 | Doom (World) | ok | ok |  |
@@ -47,7 +40,7 @@ Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Fever Pitch Soccer (World) (En,Fr,De,Es,It) | ok | ok |  |
 | Fight for Life (USA, Europe) | ok | ok |  |
 | Flashback - The Quest for Identity (World) (En,Fr) | ok | ok |  |
-| Flip Out! (World) | flagged | frozen | picture unchanged since frame 313 |
+| Flip Out! (World) | ok | ok |  |
 | Hover Strike (World) | ok | ok |  |
 | I-War (USA, Europe) | ok | ok |  |
 | International Sensible Soccer (World) | ok | ok |  |

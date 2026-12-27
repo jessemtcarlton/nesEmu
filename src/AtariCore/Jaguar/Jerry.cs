@@ -28,6 +28,10 @@ public sealed class Jerry
     /// <summary>The word strobe's level.</summary>
     public bool WordStrobe;
     public uint ReadLatch, WriteLatch;
+    /// <summary>The UART (ComLynx / MIDI): ASICTRL and ASICLK as written, and the clock its transmit buffer empties at
+    /// (long.MaxValue while empty). Nothing is connected: no character is ever received.</summary>
+    public ushort AsiCtrl, AsiClk;
+    public long AsiTxDone = long.MaxValue;
     /// <summary>The cartridge's serial EEPROM.</summary>
     public readonly JaguarEeprom Eeprom = new();
 
@@ -43,6 +47,8 @@ public sealed class Jerry
         I2sNext = long.MaxValue;
         WordStrobe = false;
         ReadLatch = WriteLatch = 0;
+        AsiCtrl = AsiClk = 0;
+        AsiTxDone = long.MaxValue;
         Eeprom.PowerOn();
     }
 
@@ -75,6 +81,12 @@ public sealed class Jerry
                 TimerNext[t] += Period(t);
             }
         }
+        if (now >= AsiTxDone)
+        {
+            // the character has gone: the transmit buffer is empty again (an interrupt with TINTEN)
+            AsiTxDone = long.MaxValue;
+            if ((AsiCtrl & 0x10) != 0) Interrupt(4);
+        }
         while (now >= I2sNext)
         {
             WordStrobe = !WordStrobe;
@@ -84,7 +96,15 @@ public sealed class Jerry
     }
 
     /// <summary>The earliest timer event.</summary>
-    public long NextEvent => Math.Min(Math.Min(TimerNext[0], TimerNext[1]), I2sNext);
+    public long NextEvent => Math.Min(Math.Min(Math.Min(TimerNext[0], TimerNext[1]), I2sNext), AsiTxDone);
+
+    /// <summary>ASISTAT (the manual's "Asynchronous Serial Status"): bits 0-5 and 14 echo ASICTRL, TBE (bit 8) is set while the
+    /// transmit buffer is empty, SERSIN (bit 13) shows the idle receive line (high: nothing connected; BeamRacer's reading,
+    /// unverified); RBF and the error bits stay 0 since nothing is ever received.</summary>
+    public ushort AsiStatus => (ushort)((AsiCtrl & 0x403F) | (AsiTxDone == long.MaxValue ? 0x100 : 0) | ((AsiCtrl & 8) == 0 ? 0x2000 : 0));
+
+    /// <summary>A character's time on the line: start, eight data bits, parity and stop, 16 clocks of the ASICLK divider each.</summary>
+    long AsiCharTime => 11L * 16 * (AsiClk + 1);
 
     // ---------------------------------------------------------------- the I/O bus
 
@@ -94,6 +114,9 @@ public sealed class Jerry
         switch (off)
         {
             case 0x20: return (ushort)(IntPending & 0x3F);
+            case 0x30: return 0; // ASIDATA: the last character received (none)
+            case 0x32: return AsiStatus;
+            case 0x34: return AsiClk;
             case 0x4000: return _j.ReadJoystick();
             case 0x4002: return _j.ReadButtons();
         }
@@ -125,6 +148,11 @@ public sealed class Jerry
                 IntPending &= IntEnable;
                 return;
             case 0x4000: Joystick = v; return;
+            case 0x30: // ASIDATA: the character goes out (to nothing) after a character time
+                AsiTxDone = _j.Clock + AsiCharTime;
+                return;
+            case 0x32: AsiCtrl = v; return;
+            case 0x34: AsiClk = v; return;
         }
         if (off >= 0x4800 && off < 0x6000) { Eeprom.Access(off, true, v); return; }
         if (off >= 0xB000 && off < 0xD000)

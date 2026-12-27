@@ -14,25 +14,52 @@ public sealed partial class Tom
     /// <summary>The longest a GPU object may hold the Object Processor, in GPU clocks (BeamRacer's guard against a GPU that
     /// never answers).</summary>
     const int GpuObjectBudget = 20000;
+    /// <summary>The clocks the Object Processor held the bus on the line it last ran (see <see cref="RunObjectList"/>).</summary>
+    public int ObjectClocks;
+    /// <summary>A DRAM row change: the manual's "between three and seven clock cycles"; BeamRacer takes five (unverified).</summary>
+    const int RowChange = 5;
 
     ushort ObjectCode(uint off) => (ushort)(ObjectPhrase >> (48 - (int)(off - 0x10) * 8));
 
     /// <summary>Runs the object list for the current line into the line buffer being written.</summary>
     public void RunObjectList()
     {
+        _expandOnly = 0;
+        ObjectClocks = WalkList();
+        ObjectBusClocks = ObjectClocks - _expandOnly;
+    }
+
+    /// <summary>Of <see cref="ObjectClocks"/>, the clocks it read memory: the time the line buffer was slower than the reads
+    /// (scaled objects, 8 bits a pixel or fewer) leaves the bus to the others (unverified: the manual says each phrase is
+    /// expanded "while the next phrase is fetched", not whether the bus is free while the Object Processor waits).</summary>
+    public int ObjectBusClocks;
+    int _expandOnly;
+
+    /// <summary>Walks the list for the line; returns the clocks the Object Processor held the bus.</summary>
+    int WalkList()
+    {
         uint olp = Olp;
         uint addr = olp;
         uint high = olp & 0xC00000;
         int vc = Vc;
+        // its time (the manual's "Object Processor Performance"): two clocks a phrase read from DRAM (page mode), a row change
+        // wherever the reads jump (to an object's data, back to the list, along a link), the data as fast as the line buffer
+        // takes it
+        int clocks = 0;
+        uint next = uint.MaxValue;
         for (int count = 0; count < 2048; count++)
         {
+            clocks += addr == next ? 2 : 2 + RowChange;
+            next = addr + 8;
             ulong p0 = _j.Read64(addr);
             uint link = high | (uint)(p0 >> 24 & 0x7FFFF) << 3;
             switch ((int)(p0 & 7))
             {
                 case 0:
                 case 1:
-                    DrawBitmap(addr, p0, vc);
+                    int drawn = DrawBitmap(addr, p0, vc);
+                    clocks += drawn;
+                    if (drawn > 2) next = uint.MaxValue; // its data was read: the next header is in another row
                     addr = link;
                     break;
                 case 2:
@@ -58,18 +85,20 @@ public sealed partial class Tom
                 case 4:
                     ObjectPhrase = p0;
                     if ((p0 & 8) != 0) Interrupt(2);
-                    return;
+                    return clocks;
                 default:
-                    return;
+                    return clocks;
             }
         }
+        return clocks;
     }
 
-    void DrawBitmap(uint addr, ulong p0, int vc)
+    /// <summary>Draws a bit-mapped object's line; returns the clocks after its first phrase (the rest of its header, its data).</summary>
+    int DrawBitmap(uint addr, ulong p0, int vc)
     {
         int ypos = (int)(p0 >> 3 & 0x7FF);
         int height = (int)(p0 >> 14 & 0x3FF);
-        if ((vc & 0x7FF) < ypos || height == 0) return;
+        if ((vc & 0x7FF) < ypos || height == 0) return 2;
         bool scaled = (p0 & 7) == 1;
         ulong p1 = _j.Read64(addr + 8);
         ulong p2 = scaled ? _j.Read64(addr + 16) : 0;
@@ -88,7 +117,15 @@ public sealed partial class Tom
         int perPhrase = 64 >> depth;
         int hscale = scaled ? (int)(p2 & 0xFF) : 32;
 
-        DrawLine(data, pitch, iwidth, depth, bpp, perPhrase, xpos, reflect, rmw, trans, index, firstPix & (perPhrase - 1), hscale);
+        int written = DrawLine(data, pitch, iwidth, depth, bpp, perPhrase, xpos, reflect, rmw, trans, index, firstPix & (perPhrase - 1), hscale);
+        // the header's other phrases, the data's first phrase after a row change, then each phrase's two clocks or the line
+        // buffer's rate (two pixels a clock unscaled at 16 bits or fewer, one scaled or at 24 bits, half that for RMW), whichever is
+        // the slower
+        int perClock2 = !scaled && depth < 5 ? 4 : 2; // pixels in two clocks
+        if (rmw) perClock2 /= 2;
+        int fetch = 2 * iwidth, expand = 2 * written / perClock2;
+        int clocks = (scaled ? 4 : 2) + RowChange + Math.Max(fetch, expand);
+        if (expand > fetch) _expandOnly += expand - fetch;
 
         // write back what the hardware updates
         if (!scaled)
@@ -113,11 +150,14 @@ public sealed partial class Tom
         }
         p0 = (p0 & ~(0x3FFUL << 14) & ~(0x1FFFFFUL << 43)) | (ulong)(height & 0x3FF) << 14 | (ulong)(data >> 3 & 0x1FFFFF) << 43;
         _j.Write64(addr, p0);
+        return clocks + 2; // the header written back
     }
 
-    void DrawLine(uint data, int pitch, int iwidth, int depth, int bpp, int perPhrase, int x, bool reflect, bool rmw, bool trans,
+    /// <summary>Draws the pixels of one line of an object; returns the pixels it wrote to the line buffer (on it or off).</summary>
+    int DrawLine(uint data, int pitch, int iwidth, int depth, int bpp, int perPhrase, int x, bool reflect, bool rmw, bool trans,
         int index, int skip, int hscale)
     {
+        int written = 0;
         ushort[] lb = LineBuffer;
         int bufBase = WriteB ? 720 : 0;
         int step = reflect ? -1 : 1;
@@ -155,10 +195,12 @@ public sealed partial class Tom
                     }
                     x += step;
                     frac -= 32;
+                    written++;
                 } while (frac >= 32);
             }
             if (x < -1024 || x > 2048) break;
         }
+        return written;
     }
 
     /// <summary>A read-modify-write object's pixel: signed offsets for the two colour nibbles and the intensity byte, the

@@ -5,8 +5,8 @@
   "maker": "Atari",
   "status": "in progress",
   "branch": "jaguar",
-  "summary": "Being built on branch jaguar: the 68000 (the shared src/M68kCore), Tom (GPU RISC, Object Processor, blitter, video timing) and Jerry (DSP RISC, timers, I2S sound, joystick ports) from Atari's Technical Reference, with a built-in boot that starts cartridges in the state the original boot ROM leaves. Most commercial games reach their title screens and menus; timing is approximate.",
-  "planned": "Phase 1 (this branch): the CPU and memory map, both RISC interpreters, the Object Processor's bit-mapped objects, the blitter's common modes, joypads, the DSP's sound path, .j64 / .jag / .rom / .abs. Later: bus timing and contention, blitter and Object Processor timing, the remaining blitter modes, the Jaguar CD, JagLink, the Pro Controller's extra buttons (unverified), full speed on Android.",
+  "summary": "Being built on branch jaguar: the 68000 (the shared src/M68kCore), Tom (GPU RISC, Object Processor, blitter, video timing) and Jerry (DSP RISC, timers, I2S sound, UART, joystick ports) from Atari's Technical and Software Reference manuals, with a built-in boot that starts cartridges in the state the original boot ROM leaves. Most commercial games reach their title screens, menus and play; bus timing follows the manuals' priorities and rates in a simple form.",
+  "planned": "Phase 1 (this branch): the CPU and memory map, both RISC interpreters with the scoreboard's wait states, the Object Processor's bit-mapped objects, the blitter's common modes, the bus timing (Object Processor, blitter and CPU priorities), joypads, the DSP's sound path, .j64 / .jag / .rom / .abs. Later: the RISCs' own bus contention in detail, the remaining blitter modes, the Jaguar CD, JagLink, the Pro Controller's extra buttons (unverified), full speed on Android.",
   "core": "cores/jaguar.md",
   "cleanroom": [
     "../cleanroom/JAGUAR.md"
@@ -19,7 +19,7 @@
     {
       "name": "Atari Jaguar",
       "status": "in progress",
-      "notes": "Built on branch jaguar: memory map and MEMCON, GPU and DSP (all instructions, both register banks, interrupts, divider, MAC, the DSP's modulo addressing), Object Processor (bit-mapped, scaled, GPU, branch and stop objects; 1-24 bits a pixel; CLUT; RMW and transparency), blitter (pixel, phrase and Gouraud / Z modes, LFU, comparators, the A1 fractional steps; done at once with an estimated busy time), PIT and the Jerry timers, the I2S DAC output at 48 kHz, two joypads with keypads, the cartridge EEPROM (wiring unverified), NTSC and PAL. Not built: bus contention and the processors' real speeds, interlace, the UART, collision stops."
+      "notes": "Built on branch jaguar: memory map and MEMCON, the cartridge window (repeating images smaller than 6 MB), GPU and DSP (all instructions, both register banks, interrupts, divider, MAC, the DSP's modulo addressing; the scoreboard's wait states and the divide unit's sixteen ticks), Object Processor (bit-mapped, scaled, GPU, branch and stop objects; 1-24 bits a pixel; CLUT; RMW and transparency; its time on each line), blitter (pixel, phrase and Gouraud / Z modes, signed intensity increments, the LFU, comparators, the A1 fractional steps; done at once with a busy time from the manual's memory cycles), the bus priorities (the 68000 waits for the Object Processor and, unless it is under interrupt, for the blitter), PIT and the Jerry timers, the UART with nothing connected, the I2S DAC output at 48 kHz, two joypads with keypads, the cartridge EEPROM (wiring unverified), NTSC and PAL; the picture at its real pixel width (356 four-clock pixels across 4:3), PWIDTH per line and the border colour. Not built: interlace, collision stops, JagLink."
     },
     {
       "name": "Atari Jaguar CD",
@@ -34,17 +34,17 @@
   },
   "tests": [
     {
-      "suite": "Jaguar test programs (GPU / DSP instructions, Object Processor, CRY / RGB colour, blitter, file formats, the whole machine: video interrupt, GPU / DSP start, DSP sound, joypads, states, built-in boot)",
+      "suite": "Jaguar test programs (GPU / DSP instructions and the scoreboard's wait states, Object Processor, CRY / RGB colour, blitter, file formats, the whole machine: video interrupt, GPU / DSP start, DSP sound, joypads, states, built-in boot, the picture's columns and PWIDTH per line; the UART, the cartridge window, IINC's sign, B_CMD's diagnostic bit, the blitter's and Object Processor's times, the 68000's bus priority)",
       "command": "NesTest jaguartest",
-      "result": "all pass (147 checks); 14 deliberate breaks each caught",
-      "passed": 147,
-      "total": 147,
+      "result": "all pass (177 checks); 32 deliberate breaks each caught (14 before, 18 this round)",
+      "passed": 177,
+      "total": 177,
       "source": "tools/NesTest/JaguarTest.cs"
     },
     {
       "suite": "Speed (one thread, scripted input, 1200 frames)",
       "command": "NesTest consolebench <game>... --frames 1200",
-      "result": "Tempest 2000 148 fps, Doom 164, Alien vs Predator 190, Rayman 323, Cybermorph 181, Fight for Life 58 (103% of real time); no allocation a frame",
+      "result": "Fight for Life 242 fps (25% of real time; was 55, 108%), Tempest 2000 204 (29%; was 141), Doom 198 (30%; was 168), Alien vs Predator 193 (31%; was 203), Cybermorph 147 (41%; was 191); all 46 games at least twice real time (the slowest, Bubsy, 125 fps, 48%); no allocation a frame",
       "source": "branch jaguar"
     }
   ],
@@ -55,17 +55,12 @@
   "knownIssues": [
     {
       "title": "Approximate timing",
-      "detail": "The 68000 and the two RISCs run in 64-clock slices with no bus contention; a blit is done at once and its status reads busy for an estimate of its length (unverified). Games that depend on exact timing may run at the wrong pace or wait forever.",
-      "source": "src/AtariCore/Jaguar/Jaguar.cs, Blitter.cs"
+      "detail": "The 68000 and the two RISCs run in 64-clock slices. The bus is modelled in a simple form: the Object Processor's and the blitter's times from the manual's memory cycles hold the 68000, and a RISC's access outside its own bus waits for the Object Processor; DRAM row changes cost five clocks and a RISC's external access six (unverified). Checkered Flag is sensitive to it: with blit times 25% shorter or longer it runs, with the plain two clocks a memory cycle (no read-to-write turnaround) its GPU unpacker writes over the vectors and the game crashes.",
+      "source": "src/AtariCore/Jaguar/Jaguar.cs, Blitter.cs, Tom.Objects.cs"
     },
     {
-      "title": "Alien vs Predator's colours",
-      "detail": "Alien vs Predator's picture comes out in washed-out greens and yellows; Kasumi Ninja's and Rayman's colours are partly wrong. Cause not traced (unverified: likely a blitter mode its 3D and shading code uses).",
-      "source": "docs/site/data/compat/jaguar.json"
-    },
-    {
-      "title": "Black last frames",
-      "detail": "In the compat sweep (60 s, scripted input) the last frame is black for Club Drive (blank from frame 901), Doom, Defender 2000 and NBA Jam, and Flip Out! freezes on a dark screen from frame 313. Doom, Defender 2000 and NBA Jam show pictures earlier (Doom its 3D view at frame 1500, with wrong colours). Causes not traced (unverified).",
+      "title": "Rayman's and Kasumi Ninja's colours",
+      "detail": "Rayman's world-preview screen (RGB16 with VARMOD) comes out in wrong colours; Kasumi Ninja's menu shows vertical stripes. Causes not traced (unverified).",
       "source": "docs/site/data/compat/jaguar.json"
     },
     {

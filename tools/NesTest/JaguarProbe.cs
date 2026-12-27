@@ -2,16 +2,16 @@ using AtariCore;
 using NesCore.Systems;
 
 /// <summary>
-/// jagprobe &lt;rom|zip&gt;... [--frames N] [--shots dir] [--bios file] [--trace] [--builtin]: runs Jaguar programs and prints
+/// jagprobe &lt;rom|zip&gt;... [--frames N] [--shots dir] [--bios file] [--trace] [--builtin] [--every N]: runs Jaguar programs and prints
 /// where the 68000 is, how many frames changed, the picture's size and its colours. With --trace, black-box observation: the
 /// I/O registers written before the 68000 first runs from the cartridge (the boot ROM's set-up, with --bios), the interrupt
-/// vectors the game installs, and the interrupt enables it writes.
+/// vectors the game installs, and the interrupt enables it writes. With --every N, a status line every N frames.
 /// </summary>
 static class JaguarProbe
 {
     public static int Run(string[] a)
     {
-        int frames = 600; string? shots = null, bios = null;
+        int frames = 600, every = 0; string? shots = null, bios = null;
         bool trace = false, builtin = false;
         var roms = new List<string>();
         for (int i = 1; i < a.Length; i++)
@@ -23,6 +23,7 @@ static class JaguarProbe
                 case "--bios": bios = a[++i]; break;
                 case "--trace": trace = true; break;
                 case "--builtin": builtin = true; break;
+                case "--every": every = int.Parse(a[++i]); break;
                 default: roms.Add(a[i]); break;
             }
         }
@@ -74,6 +75,7 @@ static class JaguarProbe
                     uint h = Hash(m.VideoBuffer, m.VideoWidth * m.VideoHeight);
                     if (h != prev) changed++;
                     prev = h;
+                    if (every > 0 && (f + 1) % every == 0) Console.WriteLine($"   frame {f + 1}: {Status(m)}");
                 }
                 double fps = frames / watch.Elapsed.TotalSeconds;
                 int colours = m.VideoBuffer.AsSpan(0, m.VideoWidth * m.VideoHeight).ToArray().Distinct().Count();
@@ -88,6 +90,15 @@ static class JaguarProbe
             }
         }
         return 0;
+    }
+
+    /// <summary>One line on the machine now: the processors, the video mode, the interrupts and the picture's colours.</summary>
+    static string Status(Jaguar m)
+    {
+        int colours = m.VideoBuffer.AsSpan(0, m.VideoWidth * m.VideoHeight).ToArray().Distinct().Count();
+        return $"68k={m.Cpu.PC:X6} sr={m.Cpu.SR:X4}{(m.Cpu.Stopped ? " stopped" : "")} gpu={(m.Gpu.Running ? "run" : "off")}:{m.Gpu.Pc:X6} dsp={(m.Dsp.Running ? "run" : "off")}:{m.Dsp.Pc:X6} "
+            + $"vmode={m.Tom.Vmode:X4} olp={m.Tom.Olp:X6} int1={m.Tom.IntEnable:X2}/{m.Tom.IntPending:X2} jint={m.Jerry.IntEnable:X2}/{m.Jerry.IntPending:X2} "
+            + $"genb={m.Gpu.IrqEnable:X2}/{m.Gpu.IrqLatch:X2} denb={m.Dsp.IrqEnable:X2}/{m.Dsp.IrqLatch:X2} {m.VideoWidth}x{m.VideoHeight} colours={colours}";
     }
 
     static uint Hash(uint[] px, int n)

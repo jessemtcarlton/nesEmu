@@ -33,6 +33,11 @@ public sealed partial class Tom
     /// <summary>The latch of a 16-bit access to a 32-bit register: the low word read with the high one, or the high word of a
     /// write, kept until the low word arrives.</summary>
     public uint ReadLatch, WriteLatch;
+    /// <summary>The clock the Object Processor gives the bus back at on the current line.</summary>
+    public long ObjectBusUntil;
+    /// <summary>The 68000 is "under interrupt" (the manual: when an interrupt is applied to the CPU the GPU's and the blitter's
+    /// bus priorities are reduced until INT2 is written): it then comes before them on the bus.</summary>
+    public bool CpuPriority;
 
     public Tom(Jaguar j) => _j = j;
 
@@ -48,6 +53,8 @@ public sealed partial class Tom
         PitNext = long.MaxValue;
         WaitingForGpu = false;
         ReadLatch = WriteLatch = 0;
+        ObjectBusUntil = 0;
+        CpuPriority = false;
     }
 
     // ---------------------------------------------------------------- register names
@@ -81,7 +88,9 @@ public sealed partial class Tom
     /// <summary>A CPU interrupt source (0 video, 1 GPU, 2 object, 3 timer, 4 Jerry) asks; pending while enabled.</summary>
     public void Interrupt(int source)
     {
-        if ((IntEnable >> source & 1) != 0) IntPending |= 1 << source;
+        if ((IntEnable >> source & 1) == 0) return;
+        IntPending |= 1 << source;
+        CpuPriority = true;
     }
 
     /// <summary>The level Tom drives on the 68000's IPL lines.</summary>
@@ -220,7 +229,7 @@ public sealed partial class Tom
                 IntPending &= ~(v >> 8 & 0x1F);
                 IntPending &= IntEnable;
                 return;
-            case 0xE2: return; // INT2: restores the GPU's and blitter's bus priority (not modelled)
+            case 0xE2: CpuPriority = false; return; // INT2: restores the GPU's and blitter's bus priority
             default:
                 Reg[off >> 1] = v;
                 return;

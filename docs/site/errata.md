@@ -475,3 +475,27 @@ sources in `docs/cleanroom/FMTOWNS.md`).
 - **In BeamRacer**: `src/AtariCore/Jaguar/Blitter.cs` (`SetIntensity`); clean-room note in `docs/cleanroom/JAGUAR.md`.
 - **Confidence**: likely (three passages of the manual against one; no game evidence yet).
 - **Status**: drafted, not offered (2026-12-27).
+
+## Atari Jaguar: B_IINC's sign is bit 23, and its top byte stays clear
+
+- **Document**: Jaguar Software Reference Manual (revision 10, as circulated with the Technical Reference Manual), B_IINC ("This
+  32-bit register holds the integer and fractional parts of the intensity increment ... the top eight bits will modify the
+  colour value, and should therefore normally be left set to zero") and the Gouraud example in "Gouraud Shading and
+  Z-Buffering" ("I Inc FFA9B66C", a negative increment with its top byte set).
+- **Says**: the register description wants the top byte clear; the example sign-extends a negative increment into it. Neither
+  says how a negative increment is written with the top byte clear.
+- **Shown**: games write negative increments as a signed 8.16 number in the low 24 bits, bit 23 the sign, with the top byte
+  0: Doom's and Alien vs Predator's texture lighting (B_CMD 41802801h: SRCEN, GOURZ, DSTA2, the source LFU, SRCSHADE) writes
+  B_IINC values such as 00E84000h (-23.75) and 00FA5000h (-5.69) to darken walls. Read as an unsigned 32-bit increment these
+  brighten every texel to white (the washed-out 3D views BeamRacer showed before); read as signed 24-bit they darken, and the
+  pictures come out as expected. Seen by logging the blitter's registers as games start blits (never by reading another
+  emulator's code).
+- **Evidence**: `NesTest jagprobe "Doom (World).zip" --frames 900 --shots <dir>` (the demo's 3D view); the B_IINC values from
+  the blitter's start hook; `NesTest jaguartest --part bus` ("SRCSHADE with a negative IINC darkens", "Gouraud pixel 1").
+- **Proposed correction**: "Bits 0-23 hold the increment as a signed 8.16 number (bit 23 the sign); bits 24-31 are added to
+  the colour and should normally be zero. The example's FFA9B66C is the same increment as 00A9B66C when TOPBEN and TOPNEN are
+  clear."
+- **In BeamRacer**: `src/AtariCore/Jaguar/Blitter.cs` (`Run`, the IINC sign extension; `Shade`); clean-room note in
+  `docs/cleanroom/JAGUAR.md`.
+- **Confidence**: confirmed (two games, and the manual's example agrees once its top byte is ignored).
+- **Status**: drafted, not offered (2026-12-27).

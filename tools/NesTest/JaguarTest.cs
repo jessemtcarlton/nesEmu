@@ -19,6 +19,7 @@ static class JaguarTest
         if (part is "all" or "video") Video();
         if (part is "all" or "cart") Cart();
         if (part is "all" or "core") Core(a.Contains("--write-fixtures"));
+        if (part is "all" or "bus") { Bus(); Scoreboard(); }
         Console.WriteLine($"jaguartest: {_checks - _failed}/{_checks} checks passed");
         return _failed == 0 ? 0 : 1;
     }
@@ -469,7 +470,11 @@ static class JaguarTest
         int redPixels = c.FrameBuffer.Take(c.FrameWidth * c.FrameHeight).Count(p => p == red);
         Check("Object Processor draws the 8 x 8 bitmap", redPixels == 64, $"({redPixels} red pixels in {c.FrameWidth}x{c.FrameHeight}; rows {string.Join(",", Enumerable.Range(0, c.FrameHeight).Where(y => c.FrameBuffer.AsSpan(y * c.FrameWidth, c.FrameWidth).Contains(red)))})");
         int at = Array.IndexOf(c.FrameBuffer, red);
-        Check("bitmap at x 10, line 20", at % c.FrameWidth == 10 && at / c.FrameWidth == 20, $"(first at {at % c.FrameWidth},{at / c.FrameWidth})");
+        // the 4:3 screen is 1424 clocks centred on the middle of the line (356 four-clock pixels): HDB1 CBh is 70 clocks into it,
+        // so line buffer pixel 10 is column 27
+        Check("bitmap at x 10 (column 27), line 20", at % c.FrameWidth == 27 && at / c.FrameWidth == 20, $"(first at {at % c.FrameWidth},{at / c.FrameWidth})");
+        Check("the picture is 356 wide (four-clock pixels across the 4:3 screen)", c.FrameWidth == 356, $"({c.FrameWidth})");
+        Check("left of HDB1 is the border colour (black)", c.FrameBuffer[20 * c.FrameWidth + 5] == 0xFF000000, $"({c.FrameBuffer[20 * c.FrameWidth + 5]:X8})");
         uint count = (uint)(j.Dram[Counter] << 24 | j.Dram[Counter + 1] << 16 | j.Dram[Counter + 2] << 8 | j.Dram[Counter + 3]);
         Check("one video interrupt a frame through vector 64", count is >= 59 and <= 60, $"({count})");
         Eq("the GPU's store to DRAM", j.Read32(GpuMark), 0x12345678);
@@ -492,6 +497,17 @@ static class JaguarTest
         Check("state round trip", c.StateHash() == h);
         for (int k = 0; k < 20; k++) { c.ApplyInput(default); c.RunFrame(); }
         Check("deterministic after a load", c.StateHash() == after);
+        // PWIDTH is the line's own: eight-clock pixels from line 1 to 99 (as Doom's view), four below; the bitmap's lines (39-46)
+        // then show each pixel in two columns
+        j.Gpu.Trace = (_, _) =>
+        {
+            if (j.Line == 1 && j.Tom.Vmode != 0xEC1) j.Write16(0xF00028, 0xEC1);
+            if (j.Line == 100 && j.Tom.Vmode != 0x6C1) j.Write16(0xF00028, 0x6C1);
+        };
+        c.ApplyInput(default); c.RunFrame(); c.RunFrame();
+        j.Gpu.Trace = null;
+        int wide = c.FrameBuffer.Take(c.FrameWidth * c.FrameHeight).Count(p => p == red);
+        Check("a VMODE written within the field changes the pixel width from the next line", wide == 128 && c.FrameWidth == 356, $"({wide} red pixels, {c.FrameWidth} wide)");
         // the built-in boot with a cartridge image: the 68000 starts at the start address with the boot ROM's state
         var cart = new byte[0x100000];
         cart[0x404] = 0x00; cart[0x405] = 0x80; cart[0x406] = 0x20; cart[0x407] = 0x00;
@@ -499,15 +515,148 @@ static class JaguarTest
         var g = new Jaguar();
         g.Load(new BeamRacer.Sdk.LoadRequest { Image = cart, FileName = "t.j64", Settings = PluginSettings.Defaults(entry) });
         g.RunFrame(); g.RunFrame();
-        Check("the boot's picture is 320 wide", g.VideoWidth == 320 && PluginConsoleCore.SupportedSize(g.VideoWidth, g.VideoHeight), $"({g.VideoWidth}x{g.VideoHeight})");
-        g.Write16(0xF0003C, (ushort)(g.Tom.Hde + 72)); // HDE 18 pixels later: 338 wide
+        // the picture spans the 4:3 screen's 1424 clocks whatever the display window: its width follows the pixel's clocks
+        Check("the boot's picture is 356 wide (its 320 pixels inside the screen)", g.VideoWidth == 356 && PluginConsoleCore.SupportedSize(g.VideoWidth, g.VideoHeight), $"({g.VideoWidth}x{g.VideoHeight})");
+        g.Write16(0xF0003C, (ushort)(g.Tom.Hde + 72)); // HDE 18 pixels later: the window is wider, the screen the same
         g.RunFrame();
-        Check("a 338-wide picture is given at its own width (a size the apps show)", g.VideoWidth == 338 && PluginConsoleCore.SupportedSize(g.VideoWidth, g.VideoHeight), $"({g.VideoWidth}x{g.VideoHeight})");
-        g.Write16(0xF00028, (ushort)(g.Tom.Vmode & ~0xE00 | 1 << 9)); // PWIDTH 2 clocks a pixel: 676 wide
-        g.RunFrame();
-        Check("a 676-wide picture is resampled to 512", g.VideoWidth == 512 && PluginConsoleCore.SupportedSize(g.VideoWidth, g.VideoHeight), $"({g.VideoWidth}x{g.VideoHeight})");
+        Check("a wider display window keeps the screen's width", g.VideoWidth == 356, $"({g.VideoWidth}x{g.VideoHeight})");
+        g.Write16(0xF00028, (ushort)(g.Tom.Vmode & ~0xE00 | 1 << 9)); // PWIDTH 2 clocks a pixel: 712 across the screen
+        g.RunFrame(); g.RunFrame();
+        Check("two-clock pixels are resampled to 512", g.VideoWidth == 512 && PluginConsoleCore.SupportedSize(g.VideoWidth, g.VideoHeight), $"({g.VideoWidth}x{g.VideoHeight})");
+        Eq("screen columns, 4-clock pixels", (uint)Jaguar.ScreenColumns(4), 356);
+        Eq("screen columns, 5-clock pixels", (uint)Jaguar.ScreenColumns(5), 285);
+        Eq("screen columns, 8-clock pixels (doubled)", (uint)Jaguar.ScreenColumns(8), 356);
+        Eq("screen columns, 1-clock pixels", (uint)Jaguar.ScreenColumns(1), 512);
         Check("built-in boot starts the cartridge", g.Cpu.PC == 0x802000 && g.Cpu.SR == 0x2000 && g.Tom.Vp == 0x20B && g.MemoryConfigured, $"(pc {g.Cpu.PC:X6} sr {g.Cpu.SR:X4})");
     }
+
+    // ---------------------------------------------------------------- the UART, the cartridge window, the bus timing
+
+    static void Bus()
+    {
+        // Jerry's UART with nothing connected (the manual's ASISTAT): the transmit buffer empty, nothing received, no errors
+        var j = new Jaguar();
+        j.MemoryConfigured = true;
+        ushort st = j.Read16(0xF10032);
+        Check("ASISTAT: TBE set, RBF and ERROR clear", (st & 0x100) != 0 && (st & 0x80) == 0 && (st & 0x8000) == 0, $"({st:X4})");
+        j.Write16(0xF10034, 9); // ASICLK: a bit every 16 x 10 clocks
+        j.Write16(0xF10032, 0x10); // TINTEN
+        j.Write16(0xF10020, 0x10); // J_INT: the UART's interrupt
+        j.Write16(0xF000E0, 0x10); // INT1: Jerry's
+        j.Write16(0xF10030, 0x55); // a character out
+        Check("ASISTAT: TBE clear while the character goes", (j.Read16(0xF10032) & 0x100) == 0);
+        j.Clock += 11 * 16 * 10;
+        j.Jerry.Tick(j.Clock);
+        Check("ASISTAT: TBE set when it has gone", (j.Read16(0xF10032) & 0x100) != 0);
+        Check("the transmit interrupt reaches J_INT and Tom", (j.Read16(0xF10020) & 0x10) != 0 && (j.Tom.IntPending & 0x10) != 0, $"(J_INT {j.Read16(0xF10020):X4}, INT1 {j.Tom.IntPending:X2})");
+
+        // a 2 MB cartridge answers again 2 MB higher (Flip Out! reads A02000h for its 802000h)
+        var cart = new byte[0x200000];
+        cart[0x404] = 0x00; cart[0x405] = 0x80; cart[0x406] = 0x20; cart[0x407] = 0x00;
+        cart[0x2000] = 0x60; cart[0x2001] = 0xFE;
+        cart[0x2002] = 0x12; cart[0x2003] = 0x34;
+        var entry = CoreTest.AtariEntry(JaguarPlatform.Id);
+        var g = new Jaguar();
+        g.Load(new BeamRacer.Sdk.LoadRequest { Image = cart, FileName = "t.j64", Settings = PluginSettings.Defaults(entry) });
+        Eq("cartridge mirror (word)", g.Read16(0xA02002), 0x1234);
+        Eq("cartridge mirror (phrase)", (uint)(g.Read64(0xA02000) >> 32), 0x60FE1234);
+
+        // SRCSHADE: IINC's integer is signed in bits 16-23 (Doom's 00E84000h darkens by 23.75; the top byte stays 0)
+        j = new Jaguar();
+        j.MemoryConfigured = true;
+        var b = j.Blitter;
+        uint flags16 = 4u << 3 | 1u << 16 | (4u << 2) << 9;
+        for (int i = 0; i < 4; i++) { j.Dram[0x40000 + 2 * i] = 0x88; j.Dram[0x40001 + 2 * i] = 0x80; }
+        b.WriteRegister(0x00, 0x50000); b.WriteRegister(0x04, flags16); b.WriteRegister(0x0C, 0);
+        b.WriteRegister(0x24, 0x40000); b.WriteRegister(0x28, flags16); b.WriteRegister(0x30, 0);
+        b.WriteRegister(0x70, 0x00F00000); // -16
+        b.WriteRegister(0x3C, 0x00010004);
+        b.WriteRegister(0x38, 1u | 0x2000u | 0xCu << 21 | 0x40000000u); // SRCEN, GOURZ, LFU source, SRCSHADE
+        Eq("SRCSHADE with a negative IINC darkens", (uint)(j.Dram[0x50000] << 8 | j.Dram[0x50001]), 0x8870);
+        b.WriteRegister(0x70, 0x00100000); // +16
+        b.WriteRegister(0x0C, 0); b.WriteRegister(0x30, 0);
+        b.WriteRegister(0x38, 1u | 0x2000u | 0xCu << 21 | 0x40000000u);
+        Eq("SRCSHADE with a positive IINC lightens", (uint)(j.Dram[0x50000] << 8 | j.Dram[0x50001]), 0x8890);
+        // GOURD in pixel mode: the intensity steps by IINC each pixel, down with a negative one, saturating at 0
+        b.WriteRegister(0x0C, 0);
+        b.WriteRegister(0x68, 0x00000000); b.WriteRegister(0x6C, 0x00000000);
+        for (int lane = 0; lane < 4; lane++) b.WriteRegister((uint)(0x7C + 4 * lane), 0x00200000); // all four lanes 20h
+        b.WriteRegister(0x70, 0x00F80000); // -8
+        b.WriteRegister(0x3C, 0x00010006);
+        b.WriteRegister(0x38, 0x1000u | 0x10000u); // GOURD, PATDSEL
+        Eq("Gouraud pixel 0", j.Dram[0x50001], 0x20);
+        Eq("Gouraud pixel 1 (20h - 8)", j.Dram[0x50003], 0x18);
+        Eq("Gouraud pixel 4 saturates at 0", j.Dram[0x50009], 0x00);
+
+        // the blitter's time: a phrase-mode copy of 64 16-bit pixels (16 phrases), one read and one write a phrase at two
+        // clocks each (DRAM page mode), and the row's overhead
+        j = new Jaguar();
+        j.MemoryConfigured = true;
+        b = j.Blitter;
+        uint phr16 = 4u << 3 | (6u << 2) << 9; // 16 bpp, phrase mode, width 64
+        b.WriteRegister(0x00, 0x50000); b.WriteRegister(0x04, phr16); b.WriteRegister(0x0C, 0);
+        b.WriteRegister(0x24, 0x40000); b.WriteRegister(0x28, phr16); b.WriteRegister(0x30, 0);
+        b.WriteRegister(0x3C, 0x00010040);
+        b.WriteRegister(0x38, 1u | 0xCu << 21);
+        Eq("blit time: 16 phrases x (2 cycles x 2 clocks + 1 to turn round) + 5", (uint)(b.BusyUntil - j.Clock), 16 * 5 + 5);
+
+        // B_CMD's diagnostic bit 7 "prevents writes to the command register starting the Blitter" (Double Dragon V and Troy Aikman
+        // write 80h first)
+        j.Dram[0x50001] = 0x55;
+        b.BusyUntil = 0;
+        b.WriteRegister(0x38, 0x80u | 1u | 0xCu << 21);
+        Check("a B_CMD write with bit 7 set starts nothing", j.Dram[0x50001] == 0x55 && b.BusyUntil == 0);
+        b.WriteRegister(0x3C, 0x00010040);
+        b.WriteRegister(0x38, 1u | 0xCu << 21); // the copy again, for the bus checks below
+        // the Object Processor's time on a line: two clocks a phrase it reads, so a 40-phrase object takes longer than a 2-phrase
+        // one by 76 clocks (38 phrases) when the line buffer keeps up (16 bits a pixel, two pixels a clock); the 68000 waits for it
+        int OpClocks(int phrases)
+        {
+            var o = new Jaguar();
+            o.MemoryConfigured = true;
+            o.Write64(0x20000, 0 | 1UL << 14 | (0x20020UL >> 3) << 24 | (0x10000UL >> 3) << 43);
+            o.Write64(0x20008, 4UL << 12 | 1UL << 15 | (ulong)phrases << 18 | (ulong)phrases << 28);
+            o.Write64(0x20020, 4);
+            o.Tom.Write16(0xF00022, 0x0002);
+            o.Tom.Vc = 0;
+            o.Tom.RunObjectList();
+            return o.Tom.ObjectBusClocks;
+        }
+        Check("Object Processor time grows two clocks a phrase", OpClocks(40) - OpClocks(2) == 76, $"({OpClocks(2)}, {OpClocks(40)})");
+        j.Tom.ObjectBusUntil = j.Clock + 100;
+        j.Tom.CpuPriority = true;
+        Check("the 68000 waits for the Object Processor even under interrupt", j.CpuHeldUntil() == j.Clock + 100);
+        j.Tom.ObjectBusUntil = 0;
+        // the 68000 waits for the blit (it comes last on the bus) unless it is under interrupt
+        j.Tom.CpuPriority = false;
+        Check("the 68000 is held while a blit runs", JaguarHeldCpu(j));
+        j.Tom.CpuPriority = true;
+        Check("not while it is under interrupt", !JaguarHeldCpu(j));
+        j.Tom.CpuPriority = true;
+        j.Write16(0xF000E2, 0);
+        Check("INT2 ends the 68000's priority", !j.Tom.CpuPriority);
+    }
+
+    /// <summary>The scoreboard's wait states (the manual's "Register Score-Boarding", "Register Write-Back", "Divide Unit").</summary>
+    static void Scoreboard()
+    {
+        long Clocks(Action<Rig> setup, params ushort[] code)
+        {
+            using var g = new Rig(false);
+            setup(g);
+            g.Load(code);
+            g.Steps(code.Length);
+            return g.Cpu.Clock;
+        }
+        Check("independent instructions: a tick each", Clocks(_ => { }, Op(35, 5, 1), Op(35, 6, 3)) == 2);
+        Check("reading the register the instruction before computes: one wait", Clocks(_ => { }, Op(35, 5, 1), Op(2, 1, 1)) == 3);
+        Check("two reads while a third register is written back: one wait", Clocks(_ => { }, Op(35, 5, 1), Op(0, 2, 3)) == 3);
+        Check("a conditional jump right after a compare waits for the flags", Clocks(_ => { }, Op(30, 1, 2), Op(53, 0, 1)) == 3);
+        Check("the quotient is ready sixteen ticks after DIV", Clocks(g => { g[1] = 3; g[2] = 100; }, Op(21, 1, 2), Op(34, 2, 4)) == 17);
+    }
+
+    /// <summary>The 68000 is held in the slice it runs now (its clock moved past the blit's time without instructions).</summary>
+    static bool JaguarHeldCpu(Jaguar j) => j.CpuHeldUntil() > j.Clock;
 
     // ---------------------------------------------------------------- program files
 
