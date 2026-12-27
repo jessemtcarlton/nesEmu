@@ -1,32 +1,146 @@
 namespace NesCore.Display;
 
 /// <summary>
-/// CPU post-processing of a finished frame for the desktop renderer. Nearest / Smooth need no CPU work (the drawing API scales)
-/// unless the picture is turned. Scanlines and CRT render at an integer multiple k of the (cropped) source so the darkening
-/// lines up with output pixels; NTSC renders the composite-decoded image at ~2.33x horizontal. The output is turned as
-/// <see cref="DisplayOptions.Rotation"/> says; the scanline filters draw in the tube's own frame (its rows are the scanlines,
-/// its columns the phosphor stripes) and then turn the tube as it is mounted (<see cref="DisplayOptions.Tube"/>).
+/// CPU post-processing of a finished frame, in two stages. The signal stage (<see cref="DisplayOptions.Signal"/>,
+/// <see cref="RenderSignal"/>) decodes the TV signal of the picture: the NES's composite from its palette indices
+/// (<see cref="NtscFilter"/>), every other picture through the RGB encoder (<see cref="RgbSignal"/>); its output has more
+/// columns than the console's pixels (about 683 a line) and one row per console line. The screen stage
+/// (<see cref="DisplayOptions.Filter"/>) draws that picture, or the console's RGB: Nearest / Smooth need no CPU work (the drawing
+/// API scales) unless the picture is turned or decoded. Scanlines and CRT render at an integer multiple k of the console's
+/// (cropped) lines and pixels so the darkening lines up with output pixels, one scanline per console line whatever the decoded
+/// picture's width. The output is turned as <see cref="DisplayOptions.Rotation"/> says; the scanline filters draw in the tube's
+/// own frame (its rows are the scanlines, its columns the phosphor stripes) and then turn the tube as it is mounted
+/// (<see cref="DisplayOptions.Tube"/>).
 /// </summary>
 public sealed class FrameFilter
 {
     public uint[] Output = Array.Empty<uint>();
     public int OutW, OutH;
     public readonly NtscFilter Ntsc = new();
-    public bool UseParallel = true;
+    /// <summary>The RGB encoder of the signal stage (every picture but the NES's palette-index composite).</summary>
+    public readonly RgbSignal Rgb = new();
+    /// <summary>The running console's video timing for the RGB encoder (the host sets it with the system).</summary>
+    public SignalTiming Timing = SignalTiming.For(Systems.ConsoleSystem.Nes);
+    /// <summary>The frame being drawn (the RGB encoder's carrier phase and the RF noise follow it; the host counts frames).</summary>
+    public long Frame;
+    bool _useParallel = true;
+    /// <summary>Spreads the filters over the thread pool (off for single-threaded tests and recorders).</summary>
+    public bool UseParallel { get => _useParallel; set { _useParallel = value; Ntsc.UseParallel = value; Rgb.UseParallel = value; } }
     uint[] _spare = [];  // the other buffer of a turn of the output (they trade places)
     uint[] _turned = []; // the cropped picture turned into the tube, for the scanline filters
+    uint[] _sig = [];    // the signal stage's picture
+    uint[]? _native;     // the console's picture at its own width (SetNative), or null
+    int _nativeW, _nativeRows;
+
+    /// <summary>The last picture of <see cref="RenderSignal"/>: <see cref="SignalWidth"/> x <see cref="SignalHeight"/>, the cropped
+    /// picture with <see cref="SignalWidth"/> / <see cref="DisplayOptions.CroppedWidth"/> columns per console pixel and one row per line.</summary>
+    public uint[] Signal => _sig;
+    public int SignalWidth { get; private set; }
+    public int SignalHeight { get; private set; }
 
     /// <summary>
-    /// Fills Output/OutW/OutH for the given filter. src is ARGB 256x240. scale is the integer multiple wanted per console line
-    /// for Scanlines/CRT and sharp bilinear (ignored otherwise; <see cref="DisplayGeometry.LineScale"/>). Returns false if the
-    /// filter needs no CPU pass (Nearest/Smooth of an unturned picture) or its input is missing (NTSC without an index buffer).
-    /// <paramref name="turn"/> false: the picture as the console made it, not turned (a GPU renderer turns it in its shader).
+    /// The console's picture at its own size for the RGB encoder (null: the front frame): <paramref name="width"/> columns for the
+    /// front's 256 (a Mega Drive's 320, a Super NES hi-res 512) and <paramref name="rowsPerLine"/> rows per front line (2 for an
+    /// interlaced 480-line frame, whose pairs of rows the encoder blends). The array is read at the next <see cref="RenderSignal"/>,
+    /// not copied.
+    /// </summary>
+    public void SetNative(uint[]? picture, int width, int rowsPerLine)
+    {
+        _native = picture != null && width > 0 && rowsPerLine is >= 1 and <= 4 ? picture : null;
+        _nativeW = width; _nativeRows = rowsPerLine;
+    }
+
+    /// <summary>
+    /// The signal stage alone (<see cref="Signal"/>, not turned; the GPU renderers draw the screen stage over it). The NES's
+    /// composite and RF come from its palette indices <paramref name="idx"/> (the PPU's carrier phase
+    /// <paramref name="colorPhase"/>); without them, and for S-Video and every other console, the RGB picture
+    /// <paramref name="src"/> (the 256x240 front, or the picture given to <see cref="SetNative"/>) goes through the RGB encoder.
+    /// False for the RGB signal (nothing to do).
+    /// </summary>
+    public bool RenderSignal(DisplayOptions o, uint[] src, ushort[]? idx, int colorPhase, bool swapRb = false)
+    {
+        ArgumentNullException.ThrowIfNull(o);
+        ArgumentNullException.ThrowIfNull(src);
+        if (!o.SignalActive) return false;
+        int cw = o.CroppedWidth, ch = o.CroppedHeight;
+        if (cw <= 0 || ch <= 0) return false;
+        bool rf = o.Signal == SignalMode.Rf;
+        if (idx != null && o.WantsNesIndices)
+        {
+            Ntsc.MergeFields = o.NtscMergeFields;
+            Ntsc.Sharpness = o.SignalSharpness / 100f * (rf ? RgbSignal.RfSharpness : 1);
+            Ntsc.HueDegrees = o.SignalHue;
+            Ntsc.SaturationScale = o.SignalSaturation / 100f;
+            Ntsc.Noise = rf ? RgbSignal.RfNoise : 0;
+            Ntsc.Frame = Frame;
+            int nw = NtscFilter.OutputWidth(cw);
+            EnsureSignal(nw, ch);
+            Ntsc.Render(idx, colorPhase, o, _sig, swapRb);
+            return true;
+        }
+        var set = RgbSignal.Settings.From(o, Timing, Frame);
+        double cpp = Timing.ActiveCycles / Math.Max(1, o.SourceWidth); // cycles per front pixel
+        if (_native is { } nat && o.CropLeft == 0 && o.CropRight == 0 && o.CropTop == 0 && (long)_nativeW * ch * _nativeRows <= nat.Length)
+        {
+            // the console's own pixels: the same width of the TV line, more pixels across it (and the interlaced frame's rows)
+            int nw = Math.Clamp((int)Math.Round((double)cw * _nativeW / Math.Max(1, o.SourceWidth)), 1, _nativeW);
+            double ncpp = Timing.ActiveCycles * cw / Math.Max(1, o.SourceWidth) / nw;
+            EnsureSignal(RgbSignal.OutputWidth(nw, ncpp), ch);
+            Rgb.Render(nat, _nativeW, 0, 0, nw, ch * _nativeRows, ch, ncpp, set, _sig, swapRb);
+        }
+        else
+        {
+            EnsureSignal(RgbSignal.OutputWidth(cw, cpp), ch);
+            Rgb.Render(src, Ppu.Width, o.CropLeft, o.CropTop, cw, ch, ch, cpp, set, _sig, swapRb, o.CropTop);
+        }
+        return true;
+    }
+
+    void EnsureSignal(int w, int h)
+    {
+        if (_sig.Length < w * h) _sig = new uint[w * h];
+        SignalWidth = w; SignalHeight = h;
+    }
+
+    /// <summary>
+    /// Fills Output/OutW/OutH for the given signal and screen. src is ARGB 256x240. scale is the integer multiple wanted per
+    /// console line for Scanlines/CRT and sharp bilinear (ignored otherwise; <see cref="DisplayGeometry.LineScale"/>). Returns false
+    /// if nothing needs a CPU pass (the RGB signal, Nearest/Smooth, an unturned picture). A decoded signal on a plain screen comes
+    /// out at the signal's size, for the caller to scale smoothly. <paramref name="turn"/> false: the picture as the console made
+    /// it, not turned (a GPU renderer turns it in its shader).
     /// </summary>
     public bool Apply(DisplayOptions o, uint[] src, ushort[]? idx, int colorPhase, int scale, bool swapRb = false, bool turn = true)
     {
         ArgumentNullException.ThrowIfNull(o);
         int cw = o.CroppedWidth, ch = o.CroppedHeight;
         int q = turn ? o.QuarterTurns : 0;
+        if (o.SignalActive && RenderSignal(o, src, idx, colorPhase, swapRb && !o.ScanlineScreen))
+        {
+            if (o.ScanlineScreen)
+            {
+                // the screen stage over the decoded picture: one scanline per console line, k output pixels per console pixel
+                bool crt = o.Filter == FilterMode.Crt;
+                int k = Math.Clamp(scale, crt ? 3 : 2, 6);
+                int tube = turn && o.VerticalScan ? 1 : 0, inTube = (q - tube) & 3;
+                uint[] tex = _sig;
+                int tw = SignalWidth, th = SignalHeight, lc = cw, ll = ch;
+                if (inTube != 0)
+                {
+                    if (_turned.Length < tw * th) _turned = new uint[tw * th];
+                    (tw, th) = Turn(_sig, SignalWidth, 0, 0, SignalWidth, SignalHeight, inTube, _turned);
+                    tex = _turned;
+                    if ((inTube & 1) != 0) (lc, ll) = (ll, lc);
+                }
+                Resize(lc * k, ll * k);
+                RenderScanSignal(o, tex, tw, th, lc, ll, k, crt, swapRb);
+                TurnOutput(tube);
+                return true;
+            }
+            Resize(SignalWidth, SignalHeight);
+            Array.Copy(_sig, Output, SignalWidth * SignalHeight);
+            TurnOutput(q);
+            return true;
+        }
         switch (o.Filter)
         {
             case FilterMode.Scanlines:
@@ -50,16 +164,6 @@ public sealed class FrameFilter
                     RenderScan(o, _turned, tw, 0, 0, tw, th, k, crt, swapRb);
                 }
                 TurnOutput(tube);
-                return true;
-            }
-            case FilterMode.Ntsc:
-            {
-                if (idx == null) return false;
-                Ntsc.UseParallel = UseParallel;
-                Ntsc.MergeFields = o.NtscMergeFields;
-                Resize(NtscFilter.OutputWidth(cw), ch);
-                Ntsc.Render(idx, colorPhase, o, Output, swapRb);
-                TurnOutput(q);
                 return true;
             }
             case FilterMode.SharpBilinear:
@@ -226,6 +330,90 @@ public sealed class FrameFilter
         }
         if (UseParallel) Parallel.For(0, ch, Row);
         else for (int row = 0; row < ch; row++) Row(row);
+    }
+
+    int[] _c0 = [], _cl = [], _cr = [];   // RenderScanSignal: per output column, the texel to the left of it, its left and right neighbour's
+    float[] _cf = [], _clf = [], _crf = []; // ... and the weights of the texel to their right
+
+    /// <summary>
+    /// The scanline / CRT filter of a decoded picture <paramref name="tex"/> (<paramref name="tw"/> x <paramref name="th"/> texels,
+    /// the tube's frame) that shows <paramref name="cols"/> x <paramref name="lines"/> console pixels: k output rows per console line
+    /// with the scanline profile, the texels resampled linearly across (and for CRT a bloom of the console pixels either side).
+    /// </summary>
+    void RenderScanSignal(DisplayOptions o, uint[] tex, int tw, int th, int cols, int lines, int k, bool crt, bool swapRb)
+    {
+        int ow = cols * k;
+        if (_c0.Length < ow) { _c0 = new int[ow]; _cl = new int[ow]; _cr = new int[ow]; _cf = new float[ow]; _clf = new float[ow]; _crf = new float[ow]; }
+        double per = (double)tw / ow, pix = (double)tw / cols;
+        for (int x = 0; x < ow; x++)
+        {
+            double u = (x + 0.5) * per - 0.5;
+            Col(u, out _c0[x], out _cf[x]);
+            Col(u - pix, out _cl[x], out _clf[x]);
+            Col(u + pix, out _cr[x], out _crf[x]);
+        }
+        void Col(double u, out int i, out float f)
+        {
+            u = Math.Clamp(u, 0, tw - 1);
+            i = Math.Min((int)u, tw - 2 < 0 ? 0 : tw - 2);
+            f = tw < 2 ? 0 : (float)(u - i);
+        }
+        float[] wt = ScanlineWeights(k, o.ScanlineStrength);
+        var mask = DisplayGeometry.CrtMaskOf(o);
+        float maskAmount = DisplayGeometry.CrtMaskAmount(o), bloom = 0.12f * o.CrtBloom / 50f;
+        var dst = Output;
+        int[] c0 = _c0, cl = _cl, cr = _cr;
+        float[] cf = _cf, clf = _clf, crf = _crf;
+        void Row(int row)
+        {
+            var line = _line;
+            if (line == null || line.Length < ow * 3) line = _line = new float[ow * 3];
+            int ty = Math.Min(th - 1, (int)((row + 0.5) * th / lines)); // the texel row at the console line's centre
+            int b = ty * tw;
+            int x1 = tw > 1 ? 1 : 0;
+            for (int x = 0; x < ow; x++)
+            {
+                int p = x * 3;
+                for (int c = 0; c < 3; c++)
+                {
+                    int sh = 16 - 8 * c;
+                    float v = Lerp(tex, b + c0[x], x1, cf[x], sh);
+                    if (crt)
+                    {
+                        float nb = Lerp(tex, b + cl[x], x1, clf[x], sh) + Lerp(tex, b + cr[x], x1, crf[x], sh);
+                        v = v * (1 - bloom) + nb * 0.5f * bloom * (v > 140 ? 1.6f : 1f);
+                    }
+                    line[p + c] = v;
+                }
+            }
+            for (int r = 0; r < k; r++)
+            {
+                float wy = wt[r];
+                int d = (row * k + r) * ow;
+                for (int x = 0; x < ow; x++)
+                {
+                    float fr = line[x * 3] * wy, fg = line[x * 3 + 1] * wy, fb = line[x * 3 + 2] * wy;
+                    if (crt)
+                    {
+                        var (mr, mg, mb) = MaskAt(mask, maskAmount, x, row * k + r);
+                        fr *= mr; fg *= mg; fb *= mb;
+                    }
+                    uint R = (uint)Math.Min(255, (int)(fr + 0.5f)), G = (uint)Math.Min(255, (int)(fg + 0.5f)), B = (uint)Math.Min(255, (int)(fb + 0.5f));
+                    dst[d + x] = swapRb ? 0xFF000000u | (B << 16) | (G << 8) | R : 0xFF000000u | (R << 16) | (G << 8) | B;
+                }
+            }
+        }
+        if (UseParallel) Parallel.For(0, lines, Row);
+        else for (int row = 0; row < lines; row++) Row(row);
+    }
+
+    /// <summary>Channel <paramref name="shift"/> of texel <paramref name="at"/> blended with the next one (<paramref name="next"/> texels on) by <paramref name="f"/>.</summary>
+    static float Lerp(uint[] tex, int at, int next, float f, int shift)
+    {
+        float a = (tex[at] >> shift) & 0xFF;
+        if (f == 0) return a;
+        float b = (tex[at + next] >> shift) & 0xFF;
+        return a + (b - a) * f;
     }
 
     // Phosphor masks of the CPU CRT filter (the shader's Mask in filters.fxh, gentler): per output pixel, the lit channel at

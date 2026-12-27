@@ -10,10 +10,12 @@
 //   uParams   x = scanline strength 0..1, y = CRT curvature 0..1; CRT: z = phosphor mask type (whole part, CrtMask) plus
 //             its strength 0..1 (fraction, scaled by 0.999), w = bloom 0..1 (0.5 = the original amount)
 //   uOrient   x = quarter turns (clockwise) of the picture inside the tube, y = 1 when the tube is on its side (the screen is
-//             the tube turned a quarter clockwise: vertical scanlines)
+//             the tube turned a quarter clockwise: vertical scanlines); z, w = texels per console pixel across and down the
+//             source (1, 1 for the console's own pixels; the decoded TV signal has about 2.7 columns per pixel)
 //   FETCH(int2 texel) unfiltered texel, TEX_LINEAR(float2 uv) bilinear sample (normalized coordinates)
-// FILTER selects the program: 0 nearest, 1 smooth (bilinear), 2 scanlines, 3 CRT, 4 NTSC (the CPU-decoded composite image,
-// scaled with sharp bilinear), 5 sharp bilinear, 9 overlay (premultiplied RGBA at output resolution).
+// FILTER selects the program: 0 nearest, 1 smooth (bilinear), 2 scanlines, 3 CRT, 4 the old composite choice (sharp
+// bilinear), 5 sharp bilinear, 6 the signal stage's RGB encoder (its own parameters, see SignalPixel), 9 overlay (premultiplied
+// RGBA at output resolution). Programs 0-5 draw the console's pixels or a decoded signal picture (the screen stage).
 
 // Orientation. Every filter works in the tube's own frame: its rows are the scanlines, its phosphor mask and curvature
 // belong to it. A tube on its side is the screen turned a quarter clockwise. The picture in the tube is the cropped source
@@ -39,6 +41,15 @@ float2 Unturn(float2 p)
 
 // position inside the picture in texels (0..w, 0..h) for a uv over the tube
 float2 SrcPos(float2 t) { return t * PicSize(); }
+
+// texels per console pixel of the picture in the tube, across and down the tube (uOrient.zw turned with the picture)
+float2 PixTexels()
+{
+    bool side = (uOrient.x > 0.5 && uOrient.x < 1.5) || uOrient.x > 2.5;
+    return max(side ? uOrient.wz : uOrient.zw, float2(0.001, 0.001));
+}
+// console lines down the tube: one scanline each, however many texels a decoded signal gives them
+float Lines() { return PicSize().y / PixTexels().y; }
 
 // texel at a picture position, clamped to the picture (the crop)
 float4 FetchCropped(float2 p)
@@ -79,9 +90,11 @@ float3 Scanlines(float2 t)
 {
     float2 p = SrcPos(t);
     float2 sc = SharpCoord(p, Prescale());
-    float3 c = Bilinear(float2(sc.x, floor(p.y) + 0.5));
-    float k = TubeOut().y / PicSize().y;
-    float f = frac(p.y);
+    float ty = PixTexels().y;
+    float ly = p.y / ty; // in console lines
+    float3 c = Bilinear(float2(sc.x, (floor(ly) + 0.5) * ty));
+    float k = TubeOut().y / Lines();
+    float f = frac(ly);
     float w;
     if (k < 2.5)
     {
@@ -119,13 +132,21 @@ float3 ToSrgb(float3 c) { return float3(ToSrgb1(c.r), ToSrgb1(c.g), ToSrgb1(c.b)
 
 // nearest texel at pos (0..1 over the picture) offset by whole texels, in linear light. With SRGB_TEXTURE the texture
 // is an sRGB one, which the GPU decodes to linear on fetch (exactly, and for free), so no pow() is needed here.
+// Across, offsets are in texels; down, in console lines (a decoded signal's texel rows are its lines unless the picture is
+// turned in the tube, when its wide columns run down it: each line is then read at its centre).
+float2 CrtTexel(float2 pos, float2 off)
+{
+    float2 p = pos * PicSize();
+    float ty = PixTexels().y;
+    return float2(p.x + off.x, (floor(p.y / ty) + off.y + 0.5) * ty);
+}
 #ifdef SRGB_TEXTURE
-float3 CrtFetch(float2 pos, float2 off) { return FetchCropped(pos * PicSize() + off).rgb; }
+float3 CrtFetch(float2 pos, float2 off) { return FetchCropped(CrtTexel(pos, off)).rgb; }
 #else
-float3 CrtFetch(float2 pos, float2 off) { return ToLinear(FetchCropped(pos * PicSize() + off).rgb); }
+float3 CrtFetch(float2 pos, float2 off) { return ToLinear(FetchCropped(CrtTexel(pos, off)).rgb); }
 #endif
-// distance to the nearest texel centre, in texels
-float2 CrtDist(float2 pos) { float2 p = pos * PicSize(); return -((p - floor(p)) - float2(0.5, 0.5)); }
+// distance to the nearest texel centre across, to the nearest line centre down
+float2 CrtDist(float2 pos) { float2 p = pos * PicSize() / float2(1.0, PixTexels().y); return -((p - floor(p)) - float2(0.5, 0.5)); }
 // exp2(scale * |pos|^2) (Lottes' 'shape' = 2)
 float Gaus(float pos, float scale) { return exp2(scale * pos * pos); }
 
@@ -230,7 +251,7 @@ float3 Crt(float2 t)
     float2 pos = Warp(t, uParams.y);
     if (pos.x < 0.0 || pos.y < 0.0 || pos.x > 1.0 || pos.y > 1.0) return float3(0.0, 0.0, 0.0);
     float3 c = TriBloom(pos);
-    float k = TubeOut().y / PicSize().y;
+    float k = TubeOut().y / Lines();
     float3 mask = lerp(float3(1.0, 1.0, 1.0), Mask(t * TubeOut()), saturate(k - 2.0) * frac(uParams.z) / 0.999);
     return ToSrgb(saturate(c * mask));
 }
@@ -256,11 +277,123 @@ float4 OverlayPixel(float2 uv)
     return FETCH(int2(c));
 }
 
+// ---------------------------------------------------------------------------------------------------------------------
+// The signal stage's RGB encoder (NesCore RgbSignal, the same steps): drawn into a texture of one texel per carrier sample
+// (uOutSize: about 683 x the console's lines) from the console's picture (uSrcRect: the picture in the frame texture, its
+// height one or more rows per line). Every output texel encodes the 12 samples around it from the picture's pixels (Y'IQ, or
+// Y'UV with PAL's V turned over on odd lines) and decodes them as a TV does: the one-cycle notch for luma, sharpened with the
+// signal less the recovered chroma (composite, RF), or the luma wire softened (S-Video); chroma demodulated and averaged over
+// whole cycles. Parameters:
+//   uParams   x = subcarrier cycles per source pixel, y = the carrier's advance per line (cycles), z = the frame's phase at
+//             the first line (cycles), w = the next frame's phase (merged fields) or -1
+//   uOrient   x = mode (1 S-Video, 2 composite, 3 RF) + 4 * PAL + 8 * (first line odd) + 16 * the noise seed (frame number),
+//             y = sharpness 0..1 (RF's already lowered), z = tint (radians), w = colour (1 = as decoded)
+#define SIG_RF_NOISE 0.05
+#define SIG_IQ_TURN 0.0916667
+
+float SigNoise(float m, float line, float frame)
+{
+    uint h = (uint(int(m)) * 0x9E3779B1u) ^ (uint(line) * 0x85EBCA77u) ^ (uint(frame) * 0xC2B2AE3Du);
+    h = h ^ (h >> 15u); h = h * 0x2C1B3C6Du; h = h ^ (h >> 12u); h = h * 0x297A2D39u; h = h ^ (h >> 15u);
+    return float(h & 0xFFFFu) / 32767.5 - 1.0;
+}
+
+// one source pixel's Y' and chroma axes: NTSC (I, Q), PAL (V turned over by vs, U)
+float3 SigYab(float x, float row, float pal, float vs)
+{
+    float3 c = FETCH(int2(int(uSrcRect.x + x), int(uSrcRect.y + row))).rgb;
+    float y = 0.299 * c.r + 0.587 * c.g + 0.114 * c.b;
+    if (pal > 0.5) return float3(y, vs * 0.877 * (c.r - y), 0.492 * (c.b - y));
+    return float3(y, 0.596 * c.r - 0.274 * c.g - 0.322 * c.b, 0.211 * c.r - 0.523 * c.g + 0.312 * c.b);
+}
+
+// sample n of one source row at carrier phase 'phase' (cycles): decoded Y', A, B
+float3 SigDecode(float n, float row, float phase, float mode, float pal, float vs, float line, float seed)
+{
+    float spp = uParams.x * 4.0;
+    float w = uSrcRect.z;
+    float turn = phase + (pal > 0.5 ? 0.0 : SIG_IQ_TURN);
+    float ha = mode > 2.5 ? 6.0 : 4.0;
+    float hb = (mode > 2.5 || pal < 0.5) ? 6.0 : 4.0;
+    float sum4 = 0.0; float sa = 0.0; float sb = 0.0;
+    float y0 = 0.0; float ym = 0.0; float yp = 0.0; float sig0 = 0.0;
+    for (int i = 0; i < 12; i++)
+    {
+        float d = float(i) - 6.0;
+        float m = n + d;
+        float x = clamp(floor((m + 0.5) / spp), 0.0, w - 1.0);
+        float3 yab = SigYab(x, row, pal, vs);
+        float a = 6.2831853 * (turn + m * 0.25);
+        float cc = cos(a); float ss = sin(a);
+        float chroma = yab.y * cc + yab.z * ss;
+        float v = mode < 1.5 ? chroma : yab.x + chroma;
+        if (mode > 2.5) v += SIG_RF_NOISE * SigNoise(m, line, seed);
+        float luma = mode < 1.5 ? yab.x : v;
+        if (d >= -2.0 && d < 2.0) sum4 += luma;
+        if (d == -1.0) ym = luma;
+        if (d == 0.0) { y0 = luma; sig0 = v; }
+        if (d == 1.0) yp = luma;
+        if (d >= -ha && d < ha) sa += 2.0 * v * cc;
+        if (d >= -hb && d < hb) sb += 2.0 * v * ss;
+    }
+    float A = sa / (2.0 * ha); float B = sb / (2.0 * hb);
+    float Y;
+    if (mode < 1.5)
+    {
+        float soft = 0.25 * ym + 0.5 * y0 + 0.25 * yp;
+        Y = soft + uOrient.y * (y0 - soft);
+    }
+    else
+    {
+        float a0 = 6.2831853 * (turn + n * 0.25);
+        float wide = sum4 * 0.25;
+        float fine = sig0 - (A * cos(a0) + B * sin(a0));
+        Y = wide + uOrient.y * (fine - wide);
+    }
+    return float3(Y, A, B);
+}
+
+float4 SignalPixel(float2 uv)
+{
+    float n = floor(uv.x * uOutSize.x);
+    float l = floor(uv.y * uOutSize.y);
+    float rpl = clamp(floor(uSrcRect.w / uOutSize.y + 0.001), 1.0, 4.0);
+    float seed = floor(uOrient.x / 16.0);
+    float bits = uOrient.x - seed * 16.0;
+    float mode = bits - 4.0 * floor(bits / 4.0);
+    float pal = floor(bits / 4.0) - 2.0 * floor(bits / 8.0);
+    float odd = floor(bits / 8.0);
+    float line = l + odd;
+    float vs = frac(line * 0.5) > 0.25 ? -1.0 : 1.0;
+    float3 yab = float3(0.0, 0.0, 0.0);
+    float fields = uParams.w < 0.0 ? 1.0 : 2.0;
+    for (int j = 0; j < 4; j++)
+    {
+        if (float(j) < rpl)
+        {
+            float row = l * rpl + float(j);
+            yab += SigDecode(n, row, frac(uParams.z + l * uParams.y), mode, pal, vs, line, seed);
+            if (fields > 1.5) yab += SigDecode(n, row, frac(uParams.w + l * uParams.y), mode, pal, vs, line, seed + 1.0);
+        }
+    }
+    yab /= rpl * fields;
+    float A = pal > 0.5 ? yab.y * vs : yab.y;
+    float ct = cos(uOrient.z) * uOrient.w; float st = sin(uOrient.z) * uOrient.w;
+    float a = ct * A - st * yab.z; float b = st * A + ct * yab.z;
+    float Y = yab.x;
+    float3 rgb;
+    if (pal > 0.5) rgb = float3(Y + 1.140 * a, Y - 0.395 * b - 0.581 * a, Y + 2.032 * b);
+    else rgb = float3(Y + 0.956 * a + 0.621 * b, Y - 0.272 * a - 0.647 * b, Y - 1.106 * a + 1.703 * b);
+    return float4(saturate(rgb), 1.0);
+}
+
 // uv: over the destination rectangle (the screen); every filter takes the same point in the tube
 float4 FilterMain(float2 uv)
 {
 #if FILTER == 9
     return OverlayPixel(uv);
+#elif FILTER == 6
+    return SignalPixel(uv);
 #elif FILTER == 0
     return float4(FetchCropped(SrcPos(TubeUv(uv))).rgb, 1.0);
 #elif FILTER == 1
