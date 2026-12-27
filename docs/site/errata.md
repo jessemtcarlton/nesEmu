@@ -404,7 +404,10 @@ sources in `docs/cleanroom/FMTOWNS.md`).
   of line 32, after line 32's IRQ was raised at H=2.5 (with fullsnes' memory speeds, the H-blank flag at H=274 and the
   handler's 308 clocks after it). With the IRQ lost, the line-32 handler runs in the next frame, sets VTIME to 8 after line
   8 has passed, and that frame stays in forced blank: every second frame was black. Raised by the A1h write, the line-32
-  handler runs at once and every frame is drawn. Seen with frame pictures and a log of the $4200 / $4209 / $4211 / $2100
+  handler runs at once and every frame is drawn. F-1 Grand Prix (Japan) does the same with a VTIME write: in its race
+  demo the line-8 handler sometimes ends in line 9 and then sets VTIME to 9, about 62 dots into that line; without the IRQ
+  raised there the frame's later splits (lines 71, 120, 164, 223) were lost and its speedometer and lap panel were not drawn
+  in that picture. Seen with frame pictures and a log of the $4200 / $4209 / $4211 / $2100
   accesses with their line and dot (never by reading another emulator's code). The game is not known to flicker on
   consoles (unverified); bsnes' public change log lists it among the games fixed by "many critical errors in IRQ timing"
   (v0.018), a symptom only. The NMI follows the same rule in fullsnes ("4210h - RDNMI": raised when "[4200h].7 AND
@@ -412,11 +415,13 @@ sources in `docs/cleanroom/FMTOWNS.md`).
 - **Evidence**: `NesTest snestest --part irq` (a synthetic program polling TIMEUP on line VTIME) and
   `NesTest snestest --part games --roms <Super NES set>` (RoboCop versus The Terminator: no black frame from 1500 to 2400
   with the baseline's input); `NesTest snesrun "RoboCop versus The Terminator (USA).zip" --frames 2402 --start --png <f>
-  --png-at 2400,2401` before and after branch `snes-robocop-blink`.
+  --png-at 2400,2401` before and after branch `snes-robocop-blink`; `NesTest snesrun "F-1 Grand Prix (Japan).zip" --frames
+  2460 --start --png <f> --png-at 2460` (the speedometer and lap panel).
 - **Proposed correction**: add to 4209h/420Ah: "In V-only mode (4200h bits 5-4 = 2) the condition holds from H=2.5 of line
   VTIME to the end of that line, and the flag is set when the condition becomes true: also when 4200h turns the V-IRQ on, or
   4209h/420Ah set VTIME to the current line, after H=2.5. Writing 4200h with the IRQ already on (the condition already true)
   sets nothing." Whether the H and H+V modes behave alike for a write within their one dot is not known.
 - **In BeamRacer**: `src/SnesCore/Snes.cs` (`WriteIo`, `IrqConditionNow`); clean-room note in `docs/cleanroom/SNESCORE.md`.
-- **Confidence**: likely (one game, no contradiction; no test program or console measurement).
+- **Confidence**: likely (two games need it and none of 40 compared contradicts it; no test program or console
+  measurement).
 - **Status**: drafted, not offered (2026-12-26).

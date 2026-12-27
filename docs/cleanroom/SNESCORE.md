@@ -69,7 +69,7 @@ hardware's constants (facts, not code); fullsnes is credited as the source.
   the current line, after H=2.5 raises it at the write; a write that leaves it true raises nothing more. fullsnes and the
   Development Manual describe only the counters reaching VTIME ("H=2.5, V=VTIME V-IRQ"; "when the coordinate counter
   becomes the count value set, the IRQ will be applied") and that turning the timer off acknowledges; the write case is
-  inferred from one game, like fullsnes' NMI rule ("[4200h].7 AND [4210h].7 changes from 0-to-1"), and unverified on
+  inferred from two games, like fullsnes' NMI rule ("[4200h].7 AND [4210h].7 changes from 0-to-1"), and unverified on
   hardware ([errata](../site/errata.md)). The H and H+V modes are left as they were: their condition holds for one dot, and
   nothing here shows what a write in it does. **What was wrong:** RoboCop versus The Terminator (USA) splits the screen with
   V-IRQs at lines 8, 31 and 32, and its line-8 handler turns the screen on. The line-31 handler sets VTIME to 32, waits for
@@ -80,7 +80,10 @@ hardware's constants (facts, not code); fullsnes is credited as the source.
   $4211 accesses with their line and dot). The game's timing is not marginal: its handler is tied to the H-blank flag, and
   only an H-blank flag at least 30 clocks earlier than fullsnes' H=274 would let the write come before H=2.5. Checked by
   `snestest --part irq` (a program polling TIMEUP on line VTIME) and `snestest --roms` (RoboCop shows a picture in every
-  frame from 2200 to 3000). The game is not known to flicker on consoles (unverified).
+  frame from 2200 to 3000). The game is not known to flicker on consoles (unverified). F-1 Grand Prix (Japan) reaches the
+  VTIME case: in its race demo the line-8 handler sometimes ends in line 9 and sets VTIME to 9 about 62 dots into it;
+  before, that frame's later splits were lost and the speedometer and lap panel were missing from its picture. Of 40
+  games compared with `snesrun --frames 2400 --start` on main 619524a and this branch, only these two changed.
 - The auto-joypad read starts where fullsnes ("SNES Controllers I/O Ports - Automatic Reading") puts it: "between H=32.5
   and H=95.5 of the first V-Blank scanline ... at H=74.5 on the first frame, and thereafter some multiple of 256 cycles after
   the start of the previous read that falls within the observed range", and lasts 4224 clocks. The core keeps the reads on
