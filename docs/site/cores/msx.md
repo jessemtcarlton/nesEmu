@@ -5,6 +5,10 @@
 SG-1000 mode) and the FM unit the Sega core's YM2413. Everything was written from public documents only; the sources are listed in
 [`docs/cleanroom/MSX.md`](../../cleanroom/MSX.md). Compatibility (both sets): [`../compat/msx.md`](../compat/msx.md). General method: [`../how-we-build-cores.md`](../how-we-build-cores.md).
 
+![MSX core: the shared Z80 and firmware on the slots and I/O ports, with RAM, cartridges, disk interface and SCC in the slots and the VDP, PSG, YM2413 and PPI on the ports](../img/diagrams/core-msx.png)
+
+Diagram source: [`diagrams/core-msx.txt`](../diagrams/core-msx.txt); the code it was drawn from is listed under the picture.
+
 ## At a glance
 
 | Part | Class | Notes |

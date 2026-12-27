@@ -1,0 +1,49 @@
+# How a core joins the app: built in, or from a plugin DLL through the SDK.
+title: How a core plugs in
+subtitle: Built-in cores implement the contract directly; SDK platforms run behind the PluginConsoleCore adapter
+source: src/NesCore/Systems (IConsoleCore.cs, ICartridgeCore.cs, Platforms.cs, PluginConsoleCore.cs, RomFiles.cs, ConsoleSystem.cs)
+source: src/BeamRacer.Host (PluginLoader.cs, PluginTrustSettings.cs, EmulatorHost.System.cs, EmulatorHost.Plugins.cs)
+source: src/NesAndroid/EmulatorHost.Plugins.cs, src/BeamRacer.Libretro/CoreFactory.cs, src/AtariCore/AtariPlugin.cs, src/BeamRacer.Sdk
+legend core: built-in core
+legend plugin: SDK platform
+legend host: host
+legend iface: the core contract (NesCore.Systems)
+legend service: registry and file detection
+
+row
+group built: Built in {core}
+row
+bclass: A console class | `Snes`, `Md`, `Pce`, ... | implements ICartridgeCore (and IBiosCore, IMediaCore, IStereoCore, IEnhancedCore as needed) {core}
+row
+benum: ConsoleSystem value | a built-in Platforms entry: ids, names, extensions, library folders {service}
+end
+group plug: Through the SDK {plugin}
+row
+dll: Plugin DLL | `[assembly: BeamRacerPlugin]` | IPlugin, IPlatform, IPlatformCore {plugin}
+atari: Built-in SDK platforms | AtariCore: 2600, 5200, 7800, Lynx, Jaguar {plugin}
+row
+loader: PluginLoader (Windows) | reads metadata, asks the user (trust by SHA-256), own AssemblyLoadContext {host}
+compiled: Compiled in | `Platforms.RegisterBuiltInPlugins` | the Android APK's plugins; the Atari platforms in the Windows and Android apps {host}
+row
+register: Platforms.Register | ConsoleSystem 128-250, named by id when stored or sent {service}
+end
+
+row fill
+detect: RomFiles, Platforms.Probe | which system a file is for: extension, zip entry, content {service}
+pick: EmulatorHost.LoadRom | keeps one core per system; `_core` is the running one {host}
+adapter: PluginConsoleCore | for an SDK platform: IPlatform.CreateCore(); every call guarded: an exception stops that game, not the app {iface}
+
+row
+contract: IConsoleCore / ICartridgeCore | what every service and front end uses: states, rewind, run-ahead, netplay, movies, RAM search, achievements, libretro {iface w=420}
+
+bclass -> benum
+dll -> loader
+atari -> compiled
+loader -> register
+compiled -> register
+benum -> detect
+register -> detect
+detect -> pick
+pick -> adapter
+pick -> contract: built-in core
+adapter -> contract: implements

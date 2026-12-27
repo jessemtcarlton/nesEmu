@@ -16,6 +16,10 @@ The **CD-ROM² unit** (PC Engine CD-ROM², TurboGrafx-CD, Super CD-ROM² and the
 (`src/PceCore/SystemCard/*.s`); no original System Card is needed or used. See [CD-ROM²](#cd-rom) below and the provenance in
 [PCECD.md](../../cleanroom/PCECD.md). Disc compatibility is on the [PC Engine compatibility page](../compat/pce.md) (the CD set at its end).
 
+![PC Engine core: the HuC6280 (CPU, MPR mapper, PSG, timer and pads) on the physical bus with the HuCard, RAM, the VDC and VCE, and the CD-ROM² unit fed by the shared CD layer](../img/diagrams/core-pce.png)
+
+Diagram source: [`diagrams/core-pce.txt`](../diagrams/core-pce.txt); the code it was drawn from is listed under the picture.
+
 ## At a glance
 
 | | PC Engine / TurboGrafx-16 | SuperGrafx |

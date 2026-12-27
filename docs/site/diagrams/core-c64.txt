@@ -1,0 +1,45 @@
+# The Commodore 64 machine of CommodoreCore.
+title: Commodore 64 core
+subtitle: src/CommodoreCore/C64.cs: every CPU bus cycle runs the chips one cycle; the VIC-II's BA line holds the CPU
+source: src/CommodoreCore/CbmMachine.cs, C64.cs, VicII*.cs, Sid*.cs, Cia6526.cs, C64Cartridge.cs, Datasette.cs, IecBus.cs, VirtualDrive*.cs,
+source: Drive1541*.cs, Via6522.cs, Gcr*.cs, CbmDisk*.cs, CbmFirmware*.cs, CbmKeyboard.cs; src/Mos6502Core; src/NesCore/Media (MediaBay)
+legend iface: where the app plugs in
+legend bios: firmware (BeamRacer's own, or the user's originals)
+legend shared: dashed outline: shared with other cores (the box says which)
+
+row
+cpu: 6510 | `src/Mos6502Core` | 0.98 / 1.02 MHz, with the processor port; also the Atari and VIC-20 cores' {cpu shared w=200}
+fw: KERNAL, BASIC, characters | `CbmFirmware*.cs` | built in (stubs run as C#, a BASIC interpreter), or the originals {bios w=220}
+
+row
+bus bus: PLA banking: LORAM / HIRAM / CHAREN and the cartridge's EXROM / GAME (C64.cs) {memory}
+
+row
+ram: RAM | 64 KB, 1 K x 4 colour RAM at D800h {memory w=120}
+vic: VIC-II | `VicII*.cs` | badlines, sprites, borders; PAL / NTSC models {video w=140}
+sid: SID | `Sid*.cs` | 3 voices, filter; paddles on POT lines {sound w=130}
+cia: CIA 1, CIA 2 | `Cia6526.cs` | keyboard, joysticks, serial bus, video bank {io w=140}
+cart: Expansion port | `C64Cartridge.cs` | .crt types, raw .bin {cart w=140}
+
+row
+group drive: Drive 8 {media}
+row
+vdrive: Virtual drive | `VirtualDrive*.cs`, `CbmDisk*.cs` | CBM DOS without a ROM; .d64, .d71, .d81 {media w=170}
+d1541: True 1541 | `Drive1541*.cs` | its own 6502, two VIAs, GCR head; needs the user's ROM; .g64, .nib {media w=180}
+end
+iec: Serial bus | `IecBus.cs` | ATN, CLK, DATA {io w=130}
+tape: Datasette | `Datasette.cs` | .tap pulses into CIA 1's FLAG; .t64 {media w=160}
+
+row fill
+icore: ICartridgeCore, IBiosCore, IMediaCore | `CbmMachine.cs` | frame, keyboard in input bytes 12-19, states; firmware CRC; disks and tapes in a MediaBay {iface w=560}
+
+cpu -- bus
+fw -- bus
+ram -- bus
+vic -- bus
+sid -- bus
+cia -- bus
+cart -- bus
+cia -- iec
+cia -- tape
+iec -- drive

@@ -1,0 +1,35 @@
+# The Virtual Boy core.
+title: Virtual Boy core
+subtitle: src/VbCore: the V810 on a 27-bit bus; the VIP draws both eyes, the host picks how they are shown
+source: src/VbCore/Vb.cs, Vb.Core.cs, Vb.Memory.cs, Vb.Io.cs, V810*.cs, Vip.cs, Vip.Draw.cs, Vip.Display.cs, Vsu.cs, VbInputLayout.cs;
+source: src/NesCore/Display/StereoComposer.cs, StereoView.cs; src/NesCore/Vr
+legend iface: where the app plugs in
+
+row
+cpu: NEC V810 | `V810*.cs` | 32-bit RISC, 20 MHz; floating point and bit-string instructions {cpu w=220}
+
+row
+bus bus: 27-bit bus: Vb.Memory.cs (the upper 5 address bits ignored) {memory}
+
+row
+vip: VIP (0) | `Vip*.cs` | worlds, objects, two frame buffers per eye; left and right displays {video w=180}
+vsu: VSU (1) | `Vsu.cs` | 5 wave channels and noise, stereo {sound w=140}
+hw: Hardware (2) | `Vb.Io.cs` | timer, pad, link port, waits {io w=130}
+wram: Work RAM (5) | 64 KB {memory w=110}
+group pak: Game pak (6, 7) {cart}
+row
+rom: ROM and RAM | 16-bit bus with wait states; battery RAM {cart w=150}
+end
+
+row fill
+icore: ICartridgeCore | `Vb.Core.cs` | frame, input, states, memory spaces {iface}
+istereo: IStereoCore | `Vb.Core.cs` | EyePicture(left / right) {iface}
+view: Stereo views and VR | `StereoComposer`: anaglyph, left eye only, side by side, cross-eye; VrFeed for headsets {iface}
+
+cpu -- bus
+vip -- bus
+vsu -- bus
+hw -- bus
+wram -- bus
+pak -- bus
+istereo -> view

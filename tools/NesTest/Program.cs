@@ -73,6 +73,7 @@ using NesCore;
 //   NesTest lrcompare run [--system id,...] [--count 20] [--frames 1800] [--jobs 2] [--json docs/site/data/compare]   (BeamRacer vs reference libretro cores; Libretro/LrCompare.cs)
 //   NesTest helptest [--root <repo>] [--verbose]   (the in-app help: every embedded page parsed, links, anchors, pictures, context topics, search; HelpTest.cs)
 //   NesTest docsite [--html <outdir>]; docsite import <file> --set <id> ...   (documentation site pages from docs/site/data, DocSite.cs, CompatJson.cs)
+//   NesTest diagrams [--root <repo>] [--check] [--only <name>]   (block diagrams: docs/site/diagrams/*.txt drawn to docs/site/img/diagrams/*.png and .svg; Diagrams/)
 //   NesTest baseline record|check <file.json> [--set <folder under --roms>] ...   (regression hashes, Baseline.cs; baselines/*.json)
 
 Limits.Init();
@@ -125,6 +126,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "dbcheck" => DbGen.Check(args),
     "baseline" => Baseline.Run(args),
     "docsite" => DocSite.Run(args),
+    "diagrams" => DocDiagrams.DiagramsCommand.Run(args),
     "zappertest" => ZapperTest.Run(),
     "tvframetest" => TvFrameTest.Run(args),
     "rotationtest" => RotationTest.Run(),

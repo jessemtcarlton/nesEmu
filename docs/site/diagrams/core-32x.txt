@@ -1,0 +1,40 @@
+# The 32X add-on inside the Mega Drive core.
+title: 32X add-on (part of the Mega Drive core)
+subtitle: src/MdCore/Mars*.cs: the 68000 runs in quarter-line slices, then both SH-2s (master x 3 / 7) catch up in turns
+source: src/MdCore/Mars.cs (CpuBus, Read68k / Write68k), Mars.Video.cs, Mars.Pwm.cs, MarsBios.cs, MarsBoot/*.s, MarsBios.Data.cs, Md.Mars.cs;
+source: src/Sh2Core (Sh2.cs, Sh2.Onchip.cs, ISh2Bus.cs)
+legend bios: boot ROMs (BeamRacer's own, or the originals)
+legend iface: the Mega Drive side
+
+row
+group sh2s: Two SH-2s (SH7604) {cpu}
+row
+master: Master SH-2 | `src/Sh2Core` | cache, DMA, timers, serial linked to the slave {cpu w=180}
+slave: Slave SH-2 | `src/Sh2Core` | the same, its own boot ROM {cpu w=170}
+end
+
+row
+bus shbus: SH-2 bus: Mars.CpuBus (cached and cache-through areas, wait states per area) {memory}
+
+row
+boot: Boot ROMs | master 2 KB, slave 1 KB | `MarsBoot/*.s` built in, or the originals {bios w=160}
+sys: System registers | interrupts, comm ports, DREQ FIFO from the 68000 {io w=170}
+fb: 32X VDP | `Mars.Video.cs` | two 128 KB frame buffers, 256-colour palette or direct colour {video w=190}
+sdram: SDRAM | 256 KB {memory w=90}
+cart: Cartridge | 4 MB window at 02000000h {cart w=130}
+
+row
+pwm: PWM | `Mars.Pwm.cs` | 2 channels, mixed into the Mega Drive's stereo {sound w=180}
+md: Mega Drive 68000 | A15100h registers, 840000h frame buffer, 880000h / 900000h cartridge windows, 32X vectors {iface w=260}
+vdpmd: Mega Drive VDP picture | the 32X picture is composed over its lines (H40 only) {video w=200}
+
+master -- shbus
+slave -- shbus
+boot -- shbus
+sys -- shbus
+fb -- shbus
+sdram -- shbus
+cart -- shbus
+md -- sys
+fb -> vdpmd
+sys -- pwm
