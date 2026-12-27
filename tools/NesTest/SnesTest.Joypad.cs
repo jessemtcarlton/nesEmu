@@ -209,6 +209,35 @@ static partial class SnesTest
             Console.WriteLine($"  {(ok ? "PASS" : "FAIL")} {Path.GetFileNameWithoutExtension(name)} still runs after frame 2200 ({seen.Count} pictures by frame 3000, sound program at ${s.Apu.Smp.PC:X4})");
             if (!ok) failed++;
         }
+        failed += RunRoboCopCheck(dir);
         return failed;
+    }
+
+    /// <summary>
+    /// RoboCop versus The Terminator splits the screen with V-IRQs at lines 8, 31 and 32, and the line-8 handler turns the
+    /// screen on. Its line-31 handler acknowledges by writing $4200 off and on again after line 32's IRQ was raised; when that
+    /// write does not raise it again (SnesTest.Irq.cs), the line-32 handler runs a frame late and every second frame is black.
+    /// With the baseline's input script the game is in play from about frame 2150 (the story screens and the level's loading
+    /// before it are black for a while): every frame from 2200 to 3000 must show a picture (more than one colour).
+    /// </summary>
+    static int RunRoboCopCheck(string dir)
+    {
+        const string Name = "RoboCop versus The Terminator (USA).zip";
+        string path = Path.Combine(dir, Name);
+        if (!File.Exists(path)) { Console.WriteLine($"  FAIL  missing {path}"); return 1; }
+        var s = new Snes();
+        s.Apu.DiscardOutput = true;
+        s.Load(LoadRomFile(path));
+        int black = 0, firstBlack = 0;
+        for (int f = 1; f <= 3000; f++)
+        {
+            s.SetButtons(0, SnesAddOnTest.Script(f - 1));
+            s.RunFrame();
+            if (f < 2200 || DistinctColors(s, 2) > 1) continue;
+            if (black++ == 0) firstBlack = f;
+        }
+        bool ok = black == 0;
+        Console.WriteLine($"  {(ok ? "PASS" : "FAIL")} {Path.GetFileNameWithoutExtension(Name)} shows a picture in every frame from 2200 to 3000 ({black} black{(black > 0 ? $", the first at frame {firstBlack}" : "")})");
+        return ok ? 0 : 1;
     }
 }
