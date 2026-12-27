@@ -44,6 +44,7 @@ public sealed partial class MainForm : Form
     /// <summary>Player view shown while the music player runs (every other rip format and playlists).</summary>
     readonly MusicPlayerView _musicView;
     DebuggerForm? _debugger;
+    CpuDebuggerForm? _cpuDebugger;
     CdlForm? _cdl;
     RamSearchForm? _ramSearch;
 
@@ -333,14 +334,14 @@ public sealed partial class MainForm : Form
         tools.DropDownItems.Add(NesOnly(_tasItem));
 
         var dbg = new ToolStripMenuItem("&Debug");
-        var debugger = new ToolStripMenuItem("&Debugger…", null, (_, _) => { if (!HardcoreBlocked("The debugger")) ShowDebugger(); }) { ShortcutKeys = Keys.Control | Keys.D };
+        var debugger = new ToolStripMenuItem("&Debugger…", null, (_, _) => { if (!HardcoreBlocked("The debugger")) { if (Host.NesActive || !Host.IsLoaded) ShowDebugger(); else ShowCpuDebugger(); } }) { ShortcutKeys = Keys.Control | Keys.D };
         debugger.ToolTipText = "Step through the game's code; breakpoints and watches.";
         var cdl = new ToolStripMenuItem("&Code/Data Logger…", null, (_, _) => { if (!HardcoreBlocked("The code/data logger")) ShowCdl(); });
         cdl.ToolTipText = "Log which ROM bytes run as code and which are read as data.";
         var memory = new ToolStripMenuItem("&Memory Viewer", null, (_, _) => { if (!HardcoreBlocked("The memory viewer")) ShowMemory(); });
         memory.ToolTipText = "View and edit the console's memory.";
         MarkHardcoreOff(debugger, cdl, memory);
-        dbg.DropDownItems.Add(NesOnly(debugger));
+        dbg.DropDownItems.Add(ForSystemsWhere(debugger, running => running == null || NesCore.Systems.SystemScope.Shows(NesCore.Systems.SystemScope.Nes, running) || Host.Core is NesCore.Inspect.Cpu.ICpuDebugger));
         dbg.DropDownItems.Add(NesOnly(cdl));
         dbg.DropDownItems.Add(NesOnly(new ToolStripSeparator())); // NES-only items above: no leading separator elsewhere
         // the viewers that work on any system: each shows when the running core implements the interfaces it reads (NesCore.Inspect)
@@ -853,8 +854,9 @@ public sealed partial class MainForm : Form
     public StatusForm ShowStatus() => Show(ref _status, () => new StatusForm(Host), new Point(100, 100));
     public AudioViewerForm ShowAudio() => Show(ref _audio, () => new AudioViewerForm(Host), new Point(120, 120));
     public DebuggerForm ShowDebugger() => NetBlocked() ? _debugger! : Show(ref _debugger, () => new DebuggerForm(Host), new Point(30, 30));
+    public CpuDebuggerForm ShowCpuDebugger() => NetBlocked() ? _cpuDebugger! : Show(ref _cpuDebugger, () => new CpuDebuggerForm(Host), new Point(30, 30));
     public CdlForm ShowCdl() => NetBlocked() ? _cdl! : Show(ref _cdl, () => new CdlForm(Host), new Point(50, 50));
     public RamSearchForm ShowRamSearch() => Show(ref _ramSearch, () => new RamSearchForm(Host), new Point(70, 70));
 
-    public IEnumerable<ViewerForm> OpenViewers => new ViewerForm?[] { _mem, _pat, _nt, _status, _audio, _debugger, _cdl, _ramSearch }.Where(v => v != null && !v.IsDisposed)!;
+    public IEnumerable<ViewerForm> OpenViewers => new ViewerForm?[] { _mem, _pat, _nt, _status, _audio, _debugger, _cpuDebugger, _cdl, _ramSearch }.Where(v => v != null && !v.IsDisposed)!;
 }

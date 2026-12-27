@@ -118,7 +118,7 @@ public sealed partial class Z80
                 Fetch();
                 PC--;
             }
-            else Execute(Fetch());
+            else { Debug?.Exec(PC); Execute(Fetch()); }
             Q = _flagsWritten ? _f : (byte)0;
         }
         return (int)(Cycles - start);
@@ -179,8 +179,19 @@ public sealed partial class Z80
         return _bus.Read(PC++);
     }
 
-    byte Rd(ushort a) { Cycles += 3; return _bus.Read(a); }
-    void Wr(ushort a, byte v) { Cycles += 3; _bus.Write(a, v); }
+    byte Rd(ushort a)
+    {
+        Cycles += 3;
+        byte v = _bus.Read(a);
+        if (Debug is { WatchesAccess: true } d) d.Access(a, v, false);
+        return v;
+    }
+    void Wr(ushort a, byte v)
+    {
+        Cycles += 3;
+        if (Debug is { WatchesAccess: true } d) d.Access(a, v, true);
+        _bus.Write(a, v);
+    }
     byte Imm() { Cycles += 3; return _bus.Read(PC++); }
     ushort Imm16() { byte lo = Imm(); return (ushort)(lo | Imm() << 8); }
     byte PortIn(ushort p) { Cycles += 4; return _bus.In(p); }

@@ -10,7 +10,7 @@ namespace PceCore;
 /// end of its display (where the raster compare and vertical blank interrupts of the next line are raised).
 /// Written from pcetech.txt and the archaicpixels HuC6270 page (docs/cleanroom/PCENGINE.md).
 /// </summary>
-public sealed class Vdc
+public sealed partial class Vdc
 {
     /// <summary>Status bits (port 0 reads).</summary>
     public const byte StatusCr = 0x01, StatusOr = 0x02, StatusRr = 0x04, StatusDs = 0x08, StatusDv = 0x10, StatusVd = 0x20;

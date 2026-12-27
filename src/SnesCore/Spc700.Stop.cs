@@ -41,7 +41,7 @@ public sealed partial class Spc700
     {
         if (cycles <= 0) return false;
         if (Halted) { _bus.Idle(); return true; }
-        if (_made == 0) StepHook?.Invoke();
+        if (_made == 0) { StepHook?.Invoke(); Debug?.Exec(PC); }
         byte a = A, x = X, y = Y, sp = SP, psw = Psw;
         ushort pc = PC;
         _bounded = true; _cycle = 0; _allowed = cycles; _stopped = false;

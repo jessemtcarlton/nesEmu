@@ -192,7 +192,9 @@ public sealed partial class GameBoy
     {
         Tick();
         if (addr == 0xFF00) _joypadPolled = true;
-        return Read(addr);
+        byte v = Read(addr);
+        if (Cpu.Debug is { WatchesAccess: true } d) d.Access(addr, v, false);
+        return v;
     }
 
     /// <summary>A read cycle whose address register is also incremented or decremented in the same cycle (DMG OAM bug).</summary>
@@ -206,6 +208,7 @@ public sealed partial class GameBoy
     internal void CpuWrite(ushort addr, byte value)
     {
         Tick();
+        if (Cpu.Debug is { WatchesAccess: true } d) d.Access(addr, value, true);
         Write(addr, value);
     }
 

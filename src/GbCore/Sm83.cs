@@ -73,6 +73,7 @@ public sealed partial class Sm83
         }
         _imeJustEnabled = false;
         if (_imePending) { _imePending = false; Ime = true; _imeJustEnabled = true; }
+        Debug?.Exec(PC);
         byte op = gb.CpuRead(PC);
         if (_haltBug) _haltBug = false; else PC++;
         Execute(op);

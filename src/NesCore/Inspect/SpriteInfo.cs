@@ -26,4 +26,7 @@ public struct SpriteInfo
     public bool BehindBackground;
     public bool FlipX;
     public bool FlipY;
+    /// <summary>What else the entry says, in words, for the viewer (the Super NES's priority and size, the GBA's affine group,
+    /// the Mega Drive's link); null when there is nothing more.</summary>
+    public string? Note;
 }

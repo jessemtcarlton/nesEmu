@@ -12,7 +12,7 @@ namespace SnesCore;
 /// a zero command to jump to the entry point with A = X = Y = 0, SP = $EF) and starts at $FFC0, where games jump to restart
 /// it. Code that enters the original ROM at another address than $FFC0 is not supported.</para>
 /// </summary>
-public sealed class SnesApu : ISpcBus
+public sealed partial class SnesApu : ISpcBus
 {
     /// <summary>The boot program (see the class notes), mapped at $FFC0-$FFFF while CONTROL bit 7 is set.</summary>
     static readonly byte[] BootRom =

@@ -497,6 +497,7 @@ public sealed partial class EmulatorHost
             ReleaseCamera();
             if (ReferenceEquals(core, Gb)) AttachSensors(); // camera picture source and tilt (EmulatorHost.Sensors.cs)
             if (NesActive) LeaveNes();
+            ReleaseCpuDebugLocked(); // EmulatorHost.CpuDebug.cs: its hooks are on the game going away
             _core = core;
             AttachKeyboard();
             _gameImage = image;
@@ -530,6 +531,7 @@ public sealed partial class EmulatorHost
     void LeaveCartCore()
     {
         ReleaseCamera();
+        ReleaseCpuDebugLocked(); // EmulatorHost.CpuDebug.cs
         _core = Nes;
         AttachKeyboard();
         _gameImage = null; _cartSaved = null; _gbaBios = null; _pmBios = null;

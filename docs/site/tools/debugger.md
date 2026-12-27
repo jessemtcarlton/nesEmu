@@ -2,17 +2,72 @@
 
 [Tool tutorials](index.md) - [Documentation index](../index.md) - [User manual](../manual/index.md) - [Lua manual](../lua/index.md)
 
-A 6502 debugger with breakpoints, read/write watchpoints, conditions, hit counts, logpoints, symbols, a trace log and a
-code/data logger, plus the status viewer and the viewers that also work on other systems: see [Viewers](viewers.md).
+The NES debugger: a 6502 debugger with breakpoints, read/write watchpoints, conditions, hit counts, logpoints, symbols, a trace log and a
+code/data logger, plus the status viewer. The other systems have a processor debugger (below), and the viewers work on most of
+them: see [Viewers](viewers.md).
 
-Code: `src/NesCore/Debugger.cs`, `src/NesCore/DebugExpr.cs` (expressions), `src/NesCore/Symbols.cs`, `src/NesCore/Cdl.cs`,
+Code: `src/NesCore/Debugger.cs`, `src/NesCore/DebugExpr.cs` (expressions), `src/NesCore/Symbols.cs`, `src/NesCore/Cdl.cs`; the
+processor debugger `src/NesCore/Inspect/Cpu/` (hooks, conditions, the shared disassemblers) and each core's `*.Debug.cs`;
 `src/NesEmu/Viewers/*.cs`, `src/NesAndroid/Debug/*.cs`.
 
 ## Which systems
 
-The **debugger**, the **code/data logger** and the **CPU / PPU status** are **NES only** (Famicom Disk System games included).
-The memory, pattern, nametable and audio viewers also work for the Game Boy and Game Boy Color: see [Viewers](viewers.md). The
-Android "Debug" section of the menu appears only for NES games. The other cores have no debugger window in the app yet.
+| System | Debugger | Processors | Code/data logger, CPU / PPU status |
+|---|---|---|---|
+| NES (Famicom Disk System included) | the NES debugger below | 6502 | yes |
+| Super NES | the processor debugger | Main 65816, SPC700, SA-1 (SA-1 cartridges) | no |
+| Game Boy, Game Boy Color | the processor debugger | SM83 | no |
+| Game Boy Advance | the processor debugger | ARM7TDMI (ARM and Thumb) | no |
+| Mega Drive | the processor debugger | Main 68000, Z80 | no |
+| Master System, Game Gear, SG-1000 | the processor debugger | Z80 | no |
+| Other cores | not yet | | no |
+
+The memory, pattern, nametable and audio viewers work on more systems: see [Viewers](viewers.md). The Android "Debug" section of
+the menu appears only for NES games.
+
+## The processor debugger (systems other than the NES)
+
+**Debug > Debugger…** (Ctrl+D) on a system in the table above opens the processor debugger. It is a window of its own, simpler
+than the NES's: no symbols, logpoints, hit-count limits or code/data logger yet.
+
+| Control | What it does |
+|---|---|
+| Processor box | Picks the processor the window shows and steps ("Main 68000", "Z80", "SPC700"...). A stop on another processor switches to it. |
+| Continue (F6) | Runs on until the next breakpoint. |
+| Break | Stops at the next instruction of any processor. |
+| Step Into (F11) | Runs one instruction of the chosen processor (the others run alongside it, as on the console). |
+| Step Over (F10) | On a call (JSR, JSL, BSR, CALL, BL, RST, TRAP, SWI...), runs the whole call and stops after it; else a step. |
+| Step Out (Shift+F11) | Runs until a return leaves the stack above where it was. |
+| Run to Cursor (F4) | Runs until the chosen processor reaches the selected line. |
+| Trace… | Writes every instruction of every processor to a file: processor, address, instruction and the registers. |
+| F9, or a double click | Toggles an execute breakpoint on the selected line. |
+| go to (hex) | Shows the disassembly from an address; empty follows the PC. |
+
+The right side shows the registers (with the flags and the processor's cycle count), the breakpoint list (tick boxes enable and
+disable; Hits counts the stops) and a row to add one: **exec**, **read** or **write**, an address or a range in hex
+(`FF0010-FF0011`), and an optional condition. Conditions use the processor's register names (`D0`, `A7`, `SP`, `PC`, `AF`,
+`R13`, `CPSR`...), numbers (`$FF`, `0xFF`, `255`), `[address]` for a byte of memory, and the C operators
+(`|| && | ^ & == != < > <= >= << >> + - * / % ! ~ -`). An execute breakpoint stops before its instruction; a read or write
+breakpoint stops after the instruction that made the access. On the SM83 and the SPC700 a read breakpoint also sees the
+processor's instruction fetches.
+
+While the window is open, rewind and run-ahead are off (their re-run frames would stop at breakpoints). A stop parks the
+console inside the frame: the viewers keep working and show the console at that instruction. Loading a state or resetting runs a
+stopped console on from the new state; another game closes the window. The debugger is closed by RetroAchievements hardcore mode
+and is not available during netplay. With the window closed the processors carry no hook at all.
+
+### Worked example: a breakpoint in a Mega Drive game
+
+1. Load a Mega Drive game and open **Debug > Debugger…**. The processor box says **Main 68000**.
+2. Press **Break**: the console stops and the disassembly starts at the PC, marked with ▶.
+3. Pick **write**, type `FF0000-FFFFFF` (all of work RAM) and the condition `D0 == 0`, press **Add**, then **Continue**: the
+   console stops after the next instruction that writes work RAM while D0 is zero; the status line names the address.
+4. Press **Step Over** on a `JSR` to run the subroutine whole; **Step Into** to go inside it and **Step Out** to come back.
+5. Pick **Z80** in the processor box to see the sound program; a breakpoint there stops the whole console in the same way.
+
+The repository's test of this (`NesTest cpudebugtest`) builds a small 68000 program with `tools/NesTest/Asm68k.cs` and checks
+each of these steps, and that a conditional breakpoint stops after exactly the clocks the 68000's documented instruction times
+add up to.
 
 ## Opening the tools (desktop)
 

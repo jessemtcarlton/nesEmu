@@ -98,6 +98,7 @@ public sealed partial class Cpu65816
         if (NmiPending) { NmiPending = false; NmiAfterNext = false; Interrupt(E ? 0xFFFAu : 0xFFEAu, false); return; } // one NMI flag
         if (IrqLine && (P & FlagI) == 0) { Interrupt(E ? 0xFFFEu : 0xFFEEu, false); return; }
         if (AbortPending) { AbortPending = false; Interrupt(E ? 0xFFF8u : 0xFFE8u, false); return; }
+        Debug?.Exec((long)PBR << 16 | PC);
         Execute(Fetch8());
         if (armed) { NmiAfterNext = false; NmiPending = true; }
     }
@@ -124,8 +125,17 @@ public sealed partial class Cpu65816
     }
 
     void Idle() => _bus.Idle();
-    byte Read(uint a) => _bus.Read(a & 0xFFFFFF);
-    void Write(uint a, byte v) => _bus.Write(a & 0xFFFFFF, v);
+    byte Read(uint a)
+    {
+        byte v = _bus.Read(a & 0xFFFFFF);
+        if (Debug is { WatchesAccess: true } d) d.Access(a & 0xFFFFFF, v, false);
+        return v;
+    }
+    void Write(uint a, byte v)
+    {
+        if (Debug is { WatchesAccess: true } d) d.Access(a & 0xFFFFFF, v, true);
+        _bus.Write(a & 0xFFFFFF, v);
+    }
 
     /// <summary>The address after <paramref name="a"/> for the second byte of a 16-bit operand, by <see cref="_eaWrap"/>.</summary>
     uint Next(uint a) => _eaWrap switch

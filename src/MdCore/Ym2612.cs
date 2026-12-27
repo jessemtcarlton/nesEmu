@@ -398,7 +398,8 @@ public sealed partial class Ym2612
             }
             else v9 = ChannelOutput(ch, amLevel) >> 5;
             int pan = _pan[ch];
-            if (pan == 0) continue;
+            LastOutput[ch] = pan == 0 ? 0 : v9; // for the viewers (Ym2612.Inspect.cs)
+            if (pan == 0 || (MuteMask >> ch & 1) != 0) continue;
             if (Ladder) v9 += v9 >= 0 ? 4 : -4;
             v9 <<= 5;
             if ((pan & 2) != 0) left += v9;

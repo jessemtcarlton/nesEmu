@@ -40,7 +40,7 @@ public sealed partial class GbaApu
             int psgL = 0, psgR = 0;
             for (int c = 0; c < 4; c++)
             {
-                int o = ChannelOutput(c);
+                int o = (MuteMask >> c & 1) != 0 ? 0 : ChannelOutput(c); // a debug mute (GbaApu.Inspect.cs)
                 if ((_nr51 >> (4 + c) & 1) != 0) psgL += o;
                 if ((_nr51 >> c & 1) != 0) psgR += o;
             }
@@ -52,7 +52,7 @@ public sealed partial class GbaApu
             right = psgR >> shift;
             for (int f = 0; f < 2; f++)
             {
-                int s = _fifoSample[f] * ((_soundcntH >> (2 + f) & 1) != 0 ? 4 : 2);
+                int s = (MuteMask >> (4 + f) & 1) != 0 ? 0 : _fifoSample[f] * ((_soundcntH >> (2 + f) & 1) != 0 ? 4 : 2);
                 if ((_soundcntH >> (8 + f * 4) & 1) != 0) right += s;
                 if ((_soundcntH >> (9 + f * 4) & 1) != 0) left += s;
             }
@@ -62,6 +62,7 @@ public sealed partial class GbaApu
         _prevL = _curL; _prevR = _curR;
         _curL = (l - 0x200) / 512f;
         _curR = (r - 0x200) / 512f;
+        if (History.On) RecordHistory();
         if (DiscardOutput) return;
         // output samples that fall between the previous and this input sample
         int rate = SampleRate <= 0 ? 48000 : SampleRate;

@@ -76,6 +76,7 @@ public sealed partial class Md
                 Ym.Clock();
                 float psg = _psgAcc * (PsgGain / YmClocks);
                 _psgAcc = 0;
+                if (_soundHistory.On) RecordSoundHistory(psg); // the audio viewer (Md.Inspect.cs)
                 float pl = 0, pr = 0;
                 Mars?.PwmOut(_audioAt, out pl, out pr);
                 float cl = 0, cr = 0;
