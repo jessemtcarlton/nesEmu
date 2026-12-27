@@ -9,8 +9,10 @@ using SnesCore;
 //   --watch-bus ADDRESS who changes a byte of the bus (work RAM); --baseline-input plays the baseline's input script on pad 1;
 //   --png-at F,F,... writes the picture after those frames as <png name>-<F>.png
 // snessweep <dir> [--count N] [--seconds S] [--dat <file>] [--jobs N] [--json <file> [--set <id> --name <text>]] [--list <file>]
-//   [--chip <SnesChip name>]: library smoke test (boots / black / crash / unsupported); --list sweeps only the zips named in the file
-//   (one per line); --chip every game whose header asks for that chip
+//   [--chip <SnesChip name>] [--shots <dir>]: library smoke test (boots / frozen / black / crash / unsupported); --list sweeps only
+//   the zips named in the file (one per line); --chip every game whose header asks for that chip; frozen: a picture that changed
+//   at most once in the run (sampled every 30 frames), often a hang; --shots writes the last picture of every game not booting
+//   to <dir>
 static partial class SnesTest
 {
     /// <summary>Reads a .sfc/.smc, or the first one inside a .zip.</summary>
@@ -32,6 +34,15 @@ static partial class SnesTest
     }
 
     static uint FrameHash(Snes s)
+    {
+        uint h = 2166136261;
+        int n = s.FrameWidth * s.FrameHeight;
+        for (int i = 0; i < n; i++) h = (h ^ s.FrameBuffer[i]) * 16777619;
+        return h;
+    }
+
+    /// <summary>FNV-1a of the visible picture (sweep: did it change).</summary>
+    static uint PictureHash(Snes s)
     {
         uint h = 2166136261;
         int n = s.FrameWidth * s.FrameHeight;
@@ -389,9 +400,9 @@ static partial class SnesTest
     /// <summary>snessweep: boots a spread of a library's games and sorts them into boots / black screen / crash / unsupported.</summary>
     public static int Sweep(string[] a)
     {
-        if (a.Length < 2) { Console.WriteLine("usage: snessweep <dir> [--count N] [--seconds S] [--dat file] [--jobs N] [--json file [--set id --name text]] [--list file] [--chip name]"); return 2; }
+        if (a.Length < 2) { Console.WriteLine("usage: snessweep <dir> [--count N] [--seconds S] [--dat file] [--jobs N] [--json file [--set id --name text]] [--list file] [--chip name] [--shots dir]"); return 2; }
         int count = 100, seconds = 30, jobs = Limits.MaxThreads;
-        string? dat = null, json = null, list = null;
+        string? dat = null, json = null, list = null, shots = null;
         string set = "snes", setName = "Super NES / Super Famicom";
         string? chip = null;
         bool nameGiven = false;
@@ -402,6 +413,7 @@ static partial class SnesTest
             else if (a[i] == "--dat") dat = a[++i];
             else if (a[i] == "--json") json = a[++i];
             else if (a[i] == "--list") list = a[++i];
+            else if (a[i] == "--shots") shots = a[++i];
             else if (a[i] == "--set") set = a[++i];
             else if (a[i] == "--name") { setName = a[++i]; nameGiven = true; }
             else if (a[i] == "--jobs") jobs = Math.Min(Limits.MaxThreads, int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture));
@@ -431,6 +443,7 @@ static partial class SnesTest
         if (chip != null) pick.AddRange(all);
         else for (int i = 0; i < count && all.Length > 0; i++) pick.Add(all[(int)((long)i * all.Length / count)]);
         var results = new string[pick.Count];
+        if (shots != null) Directory.CreateDirectory(shots);
         var sw = Stopwatch.StartNew();
         long totalFrames = 0;
         Limits.ForEach(Enumerable.Range(0, pick.Count), jobs, i =>
@@ -453,6 +466,7 @@ static partial class SnesTest
                     if (e0 != null && names.TryGetValue(e0.Crc32, out var dn)) name = dn;
                 }
                 int frames = seconds * 60, colorful = 0;
+                var pictures = new HashSet<uint>();
                 for (int f = 1; f <= frames; f++)
                 {
                     // Start and A presses every two seconds after the first three
@@ -460,11 +474,15 @@ static partial class SnesTest
                     s.SetButtons(0, (ushort)(f > 180 && ph < 6 ? 0x0008 : f > 180 && ph is >= 60 and < 66 ? 0x0100 : 0));
                     s.RunFrame();
                     if (f % 30 == 0 && DistinctColors(s, 8) >= 4) colorful++;
+                    if (f % 30 == 0) pictures.Add(PictureHash(s));
                 }
                 Interlocked.Add(ref totalFrames, frames);
                 int last = DistinctColors(s, 64);
-                cat = s.Cpu.Stopped ? "crash (STP)" : last >= 4 ? "boots" : colorful > 0 ? "boots (blank at the end)" : "black screen";
-                detail = $"{s.FrameWidth}x{s.FrameHeight} colours {last} lively {colorful}/{frames / 30} {s.Cart!.Mapping}";
+                cat = s.Cpu.Stopped ? "crash (STP)" : last >= 4 ? (pictures.Count <= 2 ? "frozen" : "boots") : colorful > 0 ? "boots (blank at the end)" : "black screen";
+                detail = $"{s.FrameWidth}x{s.FrameHeight} colours {last} lively {colorful}/{frames / 30} pictures {pictures.Count} {s.Cart!.Mapping}";
+                if (shots != null && cat != "boots")
+                    GbaTest.SavePng(Path.Combine(shots, string.Concat(name.Select(ch => Path.GetInvalidFileNameChars().Contains(ch) ? '_' : ch)) + ".png"),
+                        s.FrameBuffer, s.FrameWidth, s.FrameHeight);
             }
             catch (Exception e) when (e is not OutOfMemoryException)
             {

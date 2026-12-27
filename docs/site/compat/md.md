@@ -969,9 +969,9 @@ Swept 2026-12-20 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Zoom! (World) | ok | ok | display off at end |
 | Zoop (USA) | ok | ok |  |
 
-## 32X (No-Intro)
+## 32X
 
-Swept 2026-12-20 with NesTest compat, 60 s per game, scripted input. Source: earlier NesTest compat --csv run, imported.
+Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
 
 | Status | Titles | Share |
 |---|---|---|
@@ -985,40 +985,40 @@ Swept 2026-12-20 with NesTest compat, 60 s per game, scripted input. Source: ear
 
 | Title | Status | Check | Notes |
 |---|---|---|---|
-| After Burner Complete (Japan, USA) (En) | ok | ok | 32X mode 01 master 060082D2 slave 06000390 |
+| After Burner Complete (Japan, USA) (En) | ok | ok | 32X mode 01 master 060069FE slave 060003E2 |
 | Amazing Spider-Man, The - Web of Fire (USA) | ok | ok | 32X mode 81 master 06003F6C slave 06004B68 |
-| BC Racers (USA) | ok | ok | 32X mode 81 master 06032AE8 slave 0603267E |
-| Blackthorne (USA) | ok | ok | 32X mode 02 master 0206EC9E slave 0206C928 |
+| BC Racers (USA) | ok | ok | 32X mode 81 master 06032AEC slave 060025D8 |
+| Blackthorne (USA) | ok | ok | 32X mode 02 master 0206ECAA slave 0206C67A |
 | Brutal - Above the Claw (USA) | ok | ok | 32X mode 01 master 060003FE slave 06003B36 |
-| Cosmic Carnage (Japan, USA) (En) | ok | ok | 32X mode 01 master 06001C86 slave 0600061C |
+| Cosmic Carnage (Japan, USA) (En) | ok | ok | display off at end 32X mode 01 master 060005EE slave 0600061C |
 | Darxide (Europe) (En,Fr,De,Es) | ok | ok | display off at end 32X mode 81 master 0204B2F0 slave 021EDD5C |
-| Doom (Japan, USA) (En) | ok | ok | 32X mode 01 master 02039260 slave 0203612A |
+| Doom (Japan, USA) (En) | ok | ok | 32X mode 01 master 02036B72 slave 0203612A |
 | FIFA Soccer 96 (Europe) (En,Fr,De,Es,It,Sv) | ok | ok | one colour for the last 547 frames (a fade) 32X mode 01 master 06003624 slave 06001244 |
-| Golf Magazine Presents - 36 Great Holes Starring Fred Couples (Japan, USA) (En) | ok | ok | 32X mode 02 master 0600036C slave 0600034E |
-| Knuckles' Chaotix (Japan, USA) (En) | ok | ok | 32X mode 81 master 060008FA slave 060002F8 |
-| Kolibri (USA, Europe) | ok | ok | 32X mode 01 master 06000B9A slave 06000388 |
+| Golf Magazine Presents - 36 Great Holes Starring Fred Couples (Japan, USA) (En) | ok | ok | 32X mode 02 master 06000370 slave 0600034E |
+| Knuckles' Chaotix (Japan, USA) (En) | ok | ok | 32X mode 81 master 060008FC slave 060002FA |
+| Kolibri (USA, Europe) | ok | ok | 32X mode 01 master 06000B9A slave 060002F0 |
 | Metal Head (Japan, USA) (En,Ja) | ok | ok | 32X mode 81 master 06000540 slave 06000BD4 |
-| Mortal Kombat II (Japan, USA) (En) | ok | ok | 32X mode 01 master 06000A4E slave 0600517A |
+| Mortal Kombat II (Japan, USA) (En) | ok | ok | 32X mode 01 master 06000A4E slave 06004E2A |
 | Motocross Championship (USA) | ok | ok | 32X mode 82 master 02029D74 slave 02028868 |
-| NBA Jam - Tournament Edition (World) | ok | ok | 32X mode 01 master 06004D54 slave 06000D6E |
-| NFL Quarterback Club (World) | ok | ok | 32X mode 82 master 06000CAE slave 06004588 |
-| Pitfall - The Mayan Adventure (USA) | ok | ok | 32X mode 81 master 06005DD0 slave 06000B7A |
-| Primal Rage (USA, Europe) | ok | ok | 32X mode 01 master 06000DFA slave 06003210 |
+| NBA Jam - Tournament Edition (World) | ok | ok | 32X mode 01 master 06004D5A slave 06000D70 |
+| NFL Quarterback Club (World) | ok | ok | 32X mode 82 master 06000CAE slave 0600458C |
+| Pitfall - The Mayan Adventure (USA) | ok | ok | 32X mode 81 master 06005DA8 slave 06000B7A |
+| Primal Rage (USA, Europe) | ok | ok | 32X mode 01 master 06000DFA slave 0600320E |
 | RBI Baseball '95 (USA) | ok | ok | 32X mode 01 master 06000896 slave 06001674 |
 | Sangokushi IV (Japan) | ok | ok | 32X mode 81 master 060006FC slave 060002F4 |
-| Space Harrier (Japan, USA) (En) | ok | ok | 32X mode 02 master 0600A078 slave 0600016E |
+| Space Harrier (Japan, USA) (En) | ok | ok | 32X mode 02 master 0600A07A slave 0600016E |
 | Star Trek - Starfleet Academy - Starship Bridge Simulator (USA) | ok | ok | 32X mode 82 master 020B7318 slave 06001746 |
-| Star Wars Arcade (USA) | ok | ok | 32X mode 01 master 0600103A slave 0600075C |
+| Star Wars Arcade (USA) | ok | ok | 32X mode 01 master 06000E20 slave 0600051C |
 | Stellar Assault (USA, Europe) | ok | ok | 32X mode 41 master 06000F78 slave 06018EE2 |
-| T-MEK (USA, Europe) | ok | ok | 32X mode 01 master 060165CA slave 06018382 |
+| T-MEK (USA, Europe) | ok | ok | 32X mode 01 master 060165CA slave 060183C0 |
 | Tempo (Japan, USA) (En) | ok | ok | 32X mode 01 master 06002634 slave 0600062A |
-| Toughman Contest (USA, Europe) | ok | ok | 32X mode 00 master 060006B6 slave 0600229A |
-| Virtua Fighter (Japan, USA) (En) | ok | ok | 32X mode 01 master C0000076 slave 06007AE6 |
-| Virtua Racing Deluxe (USA) | ok | ok | 32X mode 01 master 06000462 slave 0600060E |
-| World Series Baseball Starring Deion Sanders (USA) | ok | ok | 32X mode 01 master 06004A7C slave 06000654 |
-| WWF Raw (World) | ok | ok | 32X mode 81 master 023E6E5A slave 06007E52 |
-| WWF WrestleMania - The Arcade Game (USA) | ok | ok | 32X mode 81 master 060006D2 slave 060022A8 |
-| Zaxxon's Motherbase 2000 (Japan, USA) (En) | ok | ok | 32X mode 81 master 0600163E slave 0603E310 |
+| Toughman Contest (USA, Europe) | ok | ok | 32X mode 00 master 060006B6 slave 0600229C |
+| Virtua Fighter (Japan, USA) (En) | ok | ok | 32X mode 01 master C0000090 slave 06007B3E |
+| Virtua Racing Deluxe (USA) | ok | ok | 32X mode 01 master 06000460 slave 0600060A |
+| World Series Baseball Starring Deion Sanders (USA) | ok | ok | 32X mode 01 master 06004A7E slave 060050F4 |
+| WWF Raw (World) | ok | ok | 32X mode 81 master 023E6E56 slave 06007E52 |
+| WWF WrestleMania - The Arcade Game (USA) | ok | ok | 32X mode 81 master 060006D6 slave 060022A6 |
+| Zaxxon's Motherbase 2000 (Japan, USA) (En) | ok | ok | 32X mode 81 master 06001644 slave 0603E310 |
 
 ## Sega CD / Mega-CD
 

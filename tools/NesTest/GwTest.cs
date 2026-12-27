@@ -3,7 +3,7 @@ using System.IO.Compression;
 using GwCore;
 using NesCore;
 
-// gwtest [--part cpu|games|state] [--roms dir] [--shots dir] [--frames n]
+// gwtest [--part cpu|games|state] [--roms dir] [--shots dir] [--frames n] [--json <compat data file>]
 //   With --roms given, the games part also plays each game: Time, then Game A must start it (sound, a changing picture), and
 //   Left and Right must each change the picture against a run without them (the player figure moving).
 //   The Game & Watch core: instruction checks on tiny fake ROMs (expectations from Sharp's SM510 and SM500 / SM-5A data book
@@ -15,7 +15,7 @@ static class GwTest
 
     public static int Run(string[] a)
     {
-        string? part = null, roms = null, shots = null;
+        string? part = null, roms = null, shots = null, json = null;
         bool romsGiven = false;
         int frames = 3000;
         for (int i = 1; i < a.Length; i++)
@@ -25,6 +25,7 @@ static class GwTest
                 case "--part": part = a[++i]; break;
                 case "--roms": roms = a[++i]; romsGiven = true; break;
                 case "--shots": shots = a[++i]; break;
+                case "--json": json = a[++i]; break;
                 case "--frames": frames = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); break;
             }
         }
@@ -32,7 +33,7 @@ static class GwTest
         int fails = 0;
         if (part is null or "cpu") fails += CpuChecks();
         if (part is null or "state") fails += StateChecks(roms);
-        if (part is null or "games") fails += Sweep(roms, shots, frames);
+        if (part is null or "games") fails += Sweep(roms, shots, frames, json);
         if ((part is null or "games") && romsGiven) fails += PlayChecks(roms);
         Console.WriteLine(fails == 0 ? "gwtest: all passed" : $"gwtest: {fails} failure(s)");
         return fails == 0 ? 0 : 1;
@@ -456,7 +457,7 @@ static class GwTest
 
     sealed record GameResult(string Name, string Chip, string Verdict, int SegmentsEverLit, int Pictures, bool Sound, long Ms, string Error);
 
-    static int Sweep(string dir, string? shots, int frames)
+    static int Sweep(string dir, string? shots, int frames, string? json = null)
     {
         if (!Directory.Exists(dir)) { Console.WriteLine($"games: {dir} not found, skipped"); return 0; }
         var files = Directory.EnumerateFiles(dir, "*.zip").OrderBy(p => p, StringComparer.Ordinal).ToList();
@@ -476,6 +477,13 @@ static class GwTest
         }
         int ok = results.Count(r => r.Verdict == "ok");
         Console.WriteLine($"games: {ok}/{results.Count} ok, {bad} blank or failed");
+        // --json: the documentation site's compat data for the program ROM dumps; ok, blank (no segment ever lit), static
+        // (fewer than 4 pictures), exception
+        if (json != null)
+            CompatJson.Write(json, "gameandwatch", "Game & Watch (No-Intro program ROM dumps)",
+                $"NesTest gwtest --part games, {frames} frames per game, scripted input", "NesTest gwtest --json", null,
+                results.Select(r => new CompatJson.Entry(r.Name, r.Verdict,
+                    r.Verdict == "exception" ? r.Error : $"{r.Chip}, {r.SegmentsEverLit} segments lit, {r.Pictures} pictures, sound {(r.Sound ? "yes" : "no")}")));
         return bad;
     }
 

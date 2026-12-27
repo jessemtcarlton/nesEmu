@@ -1,0 +1,81 @@
+{
+  "set": "gameandwatch",
+  "name": "Game & Watch (No-Intro program ROM dumps)",
+  "date": "2026-12-27",
+  "tool": "NesTest gwtest --part games, 3000 frames per game, scripted input",
+  "source": "NesTest gwtest --json",
+  "games": [
+    {
+      "title": "Chef (World)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "Sm5a, 72 segments lit, 262 pictures, sound yes"
+    },
+    {
+      "title": "Donkey Kong (World)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "Sm510, 132 segments lit, 102 pictures, sound yes"
+    },
+    {
+      "title": "Green House (World)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "Sm510, 129 segments lit, 121 pictures, sound yes"
+    },
+    {
+      "title": "Lifeboat (World)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "Sm510, 128 segments lit, 437 pictures, sound yes"
+    },
+    {
+      "title": "Mickey Mouse ~ Egg (World)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "Sm5a, 72 segments lit, 559 pictures, sound yes"
+    },
+    {
+      "title": "Octopus (World)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "Sm5a, 72 segments lit, 322 pictures, sound yes"
+    },
+    {
+      "title": "Oil Panic (World)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "Sm510, 127 segments lit, 245 pictures, sound yes"
+    },
+    {
+      "title": "Parachute (World)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "Sm5a, 71 segments lit, 342 pictures, sound yes"
+    },
+    {
+      "title": "Rain Shower (World)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "Sm510, 132 segments lit, 192 pictures, sound yes"
+    },
+    {
+      "title": "Squish (World)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "Sm510, 132 segments lit, 424 pictures, sound yes"
+    },
+    {
+      "title": "Tropical Fish (World)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "Sm510, 128 segments lit, 299 pictures, sound yes"
+    },
+    {
+      "title": "Turtle Bridge (World)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "Sm510, 119 segments lit, 274 pictures, sound yes"
+    }
+  ]
+}

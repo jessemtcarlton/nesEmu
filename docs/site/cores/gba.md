@@ -288,7 +288,7 @@ All of these live in `tools/NesTest`. The ROMs are fetched by `scripts/fetch-gba
 | `NesTest gbatest --part roms` | jsmolka gba-tests (`arm`, `thumb`, `memory`, `bios`, `unsafe`, `nes`, `save/none`, `save/sram`, `save/flash64`, `save/flash128`, `ppu/hello`, `ppu/shades`, `ppu/stripes`), FuzzARM (5 ROMs, by picture hash) and ARMWrestler (5 pages, by hash). With `--bios <file>` it also runs on the original BIOS |
 | `NesTest gbatest --part bios [--bios <file>]` | Built-in BIOS functions through real SWIs. With a user BIOS, an A/B comparison of results, registers left behind, interrupt servicing and cycle counts |
 | `NesTest gbatest --part save` / `--part state` | Save-type detection and `.sav` round trips; save states and determinism |
-| `NesTest gbatest --part library --dir <zips> [--dat] [--sample 300] [--seconds 30] [--out]` | Library smoke test, not run by default. Sorts games into boots / blank / black / crash / unsupported |
+| `NesTest gbatest --part library --dir <zips> [--dat] [--sample 300] [--seconds 30] [--out] [--json] [--jobs N] [--list <file>]` | Library smoke test, not run by default. Sorts games into boots / static (the picture never changed: often a hang) / blank / black / crash / unsupported; `--list` runs only the zips named in a file |
 | `NesTest coretest` | The GBA through `IConsoleCore` (`CoreTest.Gba.cs`): determinism, rewind, run-ahead, rollback netplay, movies, RAM search and the achievements map. `CoreTest.Bios.cs` checks that the BIOS id travels with states, movies and netplay |
 
 **Stated results.** GBACORE.md says that 14288 of about 2.25 million single-step tests differ, and only in the multiply C flag.

@@ -1,0 +1,105 @@
+{
+  "set": "pokemini",
+  "name": "Pokémon Mini (No-Intro)",
+  "date": "2026-12-27",
+  "tool": "NesTest pmtest --part games, 3000 frames per game, scripted input",
+  "source": "NesTest pmtest --json",
+  "games": [
+    {
+      "title": "Lunch Time (USA) (GameCube)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "lit 99, picture changes 70, sound yes"
+    },
+    {
+      "title": "Pichu Bros. Mini (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "lit 100, picture changes 67, sound yes"
+    },
+    {
+      "title": "Pokemon Party Mini (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "lit 100, picture changes 11, sound yes"
+    },
+    {
+      "title": "Pokemon Party Mini - Baseline Judge (USA) (GameCube)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "lit 100, picture changes 60, sound yes"
+    },
+    {
+      "title": "Pokemon Party Mini - Chansey's Dribble (Europe) (GameCube)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "lit 100, picture changes 84, sound yes"
+    },
+    {
+      "title": "Pokemon Party Mini - Ricochet Dribble (USA) (GameCube)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "lit 100, picture changes 84, sound yes"
+    },
+    {
+      "title": "Pokemon Party Mini - Rocket Start (USA) (GameCube)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "lit 100, picture changes 43, sound yes"
+    },
+    {
+      "title": "Pokemon Party Mini - Slowking's Judge (Europe) (GameCube)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "lit 100, picture changes 60, sound yes"
+    },
+    {
+      "title": "Pokemon Pinball Mini (USA, Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "lit 100, picture changes 92, sound yes"
+    },
+    {
+      "title": "Pokemon Puzzle Collection (USA, Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "lit 100, picture changes 93, sound yes"
+    },
+    {
+      "title": "Pokemon Puzzle Collection Vol. 2 (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "lit 99, picture changes 94, sound yes"
+    },
+    {
+      "title": "Pokemon Race Mini (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "lit 98, picture changes 92, sound yes"
+    },
+    {
+      "title": "Pokemon Sodateyasan Mini (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "lit 99, picture changes 96, sound yes"
+    },
+    {
+      "title": "Pokemon Tetris (Europe) (En,Ja,Fr)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "lit 97, picture changes 78, sound yes"
+    },
+    {
+      "title": "Pokemon Zany Cards (USA, Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "lit 100, picture changes 43, sound yes"
+    },
+    {
+      "title": "Togepi no Daibouken (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "lit 90, picture changes 86, sound yes"
+    }
+  ]
+}

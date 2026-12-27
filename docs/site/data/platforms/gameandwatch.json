@@ -68,7 +68,9 @@
       "source": "gwtest run on branch gw-maps-2"
     }
   ],
-  "compat": [],
+  "compat": [
+    "gameandwatch"
+  ],
   "knownIssues": [
     {
       "title": "Artwork maps for four games only",
@@ -88,7 +90,10 @@
     {
       "title": "Donkey Kong: Mario does not walk in play",
       "detail": "The program reads the cross (KTA with S2, S4 and S8 active at once, the button table's lines) and drops it: Mario stands still, so the game cannot be played and no map was made (gwtest's play check lists it as not walking and fails once Left or Right lights one of his walk's outputs, 7, 88, 87 and 5, so a fix shows; a press does change the picture, though not by moving him through those places). After a jump one cross line (the table's Left) moves him along the path the clock's demo walks; the other three do nothing. Every key-matrix line, BA and beta were tried; whether this is the unit's rule or a core fault (an instruction, the TF1 / TF4 divider tests the key routine runs, the W register's direction) the data book's tables do not settle (open; GWARTWORK.md).",
-      "source": "docs/cleanroom/GWARTWORK.md"
+      "source": "docs/cleanroom/GWARTWORK.md",
+      "games": [
+        "Donkey Kong (World)"
+      ]
     },
     {
       "title": "Button wiring inferred by trying",
