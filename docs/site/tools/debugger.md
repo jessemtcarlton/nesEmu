@@ -95,7 +95,7 @@ Expression language (`DebugExpr`), all values 64-bit integers, true = 1:
 | Watchpoint access | `value`, `address` (or `addr`), `iswrite`, `isread` |
 | Memory | `[addr]` byte, `w[addr]` little-endian word |
 | Labels | any other name is looked up in the symbols |
-| Operators | `|| && | ^ & == != < > <= >= << >> + - * / % ! ~ -` (C precedence) |
+| Operators | `\|\| && \| ^ & == != < > <= >= << >> + - * / % ! ~ -` (C precedence) |
 
 Names are case-insensitive. A bad expression shows "Expression error".
 

@@ -74,6 +74,9 @@ public class DebugActivity : Activity
         var ctl = portrait ? new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal } : bar;
         ctl.AddView(_runBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent) { LeftMargin = (int)((portrait ? 0 : 12) * d), RightMargin = (int)(4 * d) });
         ctl.AddView(step);
+        var help = UiUtil.Btn(this, "Help");
+        help.Click += (_, _) => HelpActivity.Open(this, _tab == RamSearchTab ? NesCore.Help.HelpTopics.RamSearch : NesCore.Help.HelpTopics.AndroidDebugger); // context help
+        ctl.AddView(help, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent) { RightMargin = (int)(4 * d) });
         var hs = new HorizontalScrollView(this) { HorizontalScrollBarEnabled = false };
         hs.AddView(bar);
 

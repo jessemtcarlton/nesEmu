@@ -69,6 +69,7 @@ using NesCore;
 //   NesTest compat <dir|rom|@list>... [--seconds 60] [--jobs N] [--csv f] [--md f] [--shots dir]   (library sweep, NES, Game Boy, Sega; --json writes the docs site's compat data; CompatTest.cs)
 //   NesTest lrtest [--dll dir] [--frames N] [--sets dir] [--only fam,...]   (libretro binding, host, exported cores vs the direct cores; Libretro/LrTest.cs)
 //   NesTest lrcompare run [--system id,...] [--count 20] [--frames 1800] [--jobs 2] [--json docs/site/data/compare]   (BeamRacer vs reference libretro cores; Libretro/LrCompare.cs)
+//   NesTest helptest [--root <repo>] [--verbose]   (the in-app help: every embedded page parsed, links, anchors, pictures, context topics, search; HelpTest.cs)
 //   NesTest docsite [--html <outdir>]; docsite import <file> --set <id> ...   (documentation site pages from docs/site/data, DocSite.cs, CompatJson.cs)
 //   NesTest baseline record|check <file.json> [--set <folder under --roms>] ...   (regression hashes, Baseline.cs; baselines/*.json)
 
@@ -175,6 +176,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "ratest" => global::NesTest.RaTest.Run(args),
     "libtest" => LibraryTest.Run(args),
     "frontendtest" => FrontendTest.Run(args),
+    "helptest" => HelpTest.Run(args),
     "anaglyphprobe" => FrontendTest.AnaglyphProbe(args),
     "anaglyphsweep" => FrontendTest.AnaglyphSweep(args),
     "menuaudit" => MenuScopeTest.Audit(args),

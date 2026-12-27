@@ -411,6 +411,8 @@ public sealed partial class MainForm : Form
         BuildDiskMenu(disk);
         disk.DropDownOpening += (_, _) => BuildDiskMenu(disk);
         var help = new ToolStripMenuItem("&Help");
+        help.DropDownItems.Add(BuildHelpItem()); // MainForm.Help.cs
+        help.DropDownItems.Add(new ToolStripSeparator());
         help.DropDownItems.Add(new ToolStripMenuItem("&Licences…", null, (_, _) => { using var f = new LicencesForm(); f.ShowDialog(this); }));
         help.DropDownItems.Add(new ToolStripMenuItem("&Plugins…", null, (_, _) => ShowPlugins())); // MainForm.Plugins.cs
         help.DropDownItems.Add(new ToolStripSeparator());

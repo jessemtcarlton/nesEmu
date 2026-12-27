@@ -471,9 +471,35 @@ menu in full screen), so it never covers the items under it.
 
 | Item | What it does |
 |---|---|
+| BeamRacer Help… (F1) | the help window: this user manual, the tool tutorials and the Lua manual, with search; works offline (see [BeamRacer help](#beamracer-help) below) |
 | Licences… | BeamRacer's MIT licence and the third-party notices |
 | Plugins… | the Plugins window: loaded plugins (Name, Version, Author, Platforms, State), the built-in platforms, **Switch off** / **Switch on** (applies at the next start), **Open plugins folder** |
 | About BeamRacer… | the version, build and commit: **BeamRacer 1.0.587** is build 587, the 587th commit of the repository, and the commit (such as c30bed5) is the exact source it was built from (-modified when built with uncommitted changes); **Copy** puts "BeamRacer 1.0.587 (build 587, commit c30bed5)" on the clipboard for a bug report, **View commit** opens it on GitHub |
+
+### BeamRacer help
+
+The help window shows the pages of this manual, the [tool tutorials](../tools/index.md) and the [Lua manual](../lua/index.md),
+built into the app, so it works offline and always matches the version you run.
+
+- **Contents** (left): the three parts in their own order, each page with its sections. Click a page or section to open it.
+- **Search**: type words in the search box (Ctrl+F or F3 goes there) and press Enter, or pause typing. Every result holds
+  all the words and shows its page, its section and a snippet with the words in bold. Click a result to open it.
+- **Back** and **Forward** (Alt+Left, Alt+Right, Backspace, or the mouse's back and forward buttons) walk the pages you
+  opened; **Contents** (Alt+Home) goes to the start of the manual.
+- Links: a link to another page or section opens it in the window. A link to a web address shows the address in the
+  status line and opens in your browser only when you click it.
+- Keys in the page: Tab and Shift+Tab move between links and Enter follows one; the arrows, Page Up, Page Down, Space,
+  Home and End scroll; Ctrl+C copies the page's text. Right-click for **Copy code**, **Copy link address** and **Copy page
+  text**. Esc closes the window.
+
+**Context help**: F1 in a window opens the help at that window's page. In Controllers it opens the page of the tab on show
+(Players, Buttons, Hotkeys, Keyboard); in the Library, the library page (or the systems view's section); in the main
+window while the NSF player or music player shows, the player's page; elsewhere, the start of the manual. The windows
+with their own page are Controllers, Library, Cheats, the cheat database, RAM Search, the Debugger, the Code/Data Logger,
+the memory, pattern, nametable, audio and status viewers, the Lua window and its canvases, the TAS editor, Netplay (host,
+join, statistics), RetroAchievements and its login, Render to video, Display, NTSC adjust, Tilt controls, Vs. System DIP
+switches, platform settings, Plugins and VR settings. While a window captures keys (a button being set in Controllers,
+or the computer keyboard captured for a game), F1 goes there instead.
 
 ## Items that hide per system
 

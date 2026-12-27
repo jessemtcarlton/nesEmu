@@ -14,8 +14,8 @@ BeamRacer's colour rules keep red for this one meaning ("red only ever means the
 theme `src/NesCore/Branding/Theme.cs`): red is never decoration, and the desktop app shows error text in amber.
 So when you see the red mark, the emulation, not the game, slowed down. Video recording's REC label is magenta for that
 reason. (The one other red on screen is the optional lag counter, which turns red on a frame where the game itself lagged.)
-A game that slows down by itself, as on a real console, does not light the mark; the lag counter (View > On-screen display
-> Lag counter) shows those frames.
+A game that slows down by itself, as on a real console, does not light the mark; the lag counter
+(View > On-screen display > Lag counter) shows those frames.
 
 - Turn it on or off: **View > Renderer > Flash a red mark when the emulation slows down or drops time** (desktop), ☰ >
   **Display & palette** > the same caption (Android). On by default. The counters run either way.

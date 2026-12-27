@@ -49,6 +49,11 @@ static class SelfTest
         var commands = new AppCommands(session, ui);
         var menus = AppMenus.Build(commands);
         MenuScope(menus, null);
+        // the help: the embedded pages read, and the menu item that opens them (the window itself needs a display)
+        var lib = NesEmu.HelpContent.Library;
+        Check(lib.Files.Count > 20 && lib.Page(NesCore.Help.HelpLibrary.Home) != null && lib.Contents.Count == 3 && lib.Search("rewind").Count > 0,
+            $"help: {lib.Files.Count} embedded files, {lib.Contents.Count} parts, the contents and search work");
+        Check(menus.SelectMany(m => m.All()).Any(n => n.Text == "BeamRacer _help…" && n.Click != null), "help: Help > BeamRacer help is in the menus");
         host.SpeedPercent = 0; // as fast as it goes
         foreach (var game in new[] { rom }.Concat(also)) RunGame(session, commands, ui, menus, capture, game, outDir);
         Check(_heard > 0, $"sound not silent in {_heard} of {also.Count + 1} games");
@@ -176,6 +181,7 @@ static class SelfTest
         public string Last { get; private set; } = "";
         public void OpenGameDialog(ConsoleSystem? asSystem = null) { }
         public void ShowLibrary() { }
+        public void ShowHelp(string target) { }
         public void Exit() { }
         public void Status(string text) { Last = text; Console.WriteLine("selftest: status: " + text); }
         public void ChooseGwArtworkFolder() { }

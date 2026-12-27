@@ -32,8 +32,11 @@ public partial class MainActivity
         edit.Click += (_, _) => { _luaDialog?.Dismiss(); OpenLuaEditor(); };
         var newer = UiUtil.Btn(this, "New script");
         newer.Click += (_, _) => { _luaDialog?.Dismiss(); ShowLuaEditor(null, "untitled.lua", NewLuaScript); };
+        var help = UiUtil.Btn(this, "Help");
+        help.Click += (_, _) => HelpActivity.Open(this, NesCore.Help.HelpTopics.AndroidLua); // context help
         row.AddView(edit, UiUtil.RowParams(this));
-        row.AddView(newer, UiUtil.RowParams(this, last: true));
+        row.AddView(newer, UiUtil.RowParams(this));
+        row.AddView(help, UiUtil.RowParams(this, last: true));
         var box = new LinearLayout(this) { Orientation = Orientation.Vertical };
         box.AddView(row);
         box.AddView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent));
@@ -180,6 +183,7 @@ public partial class MainActivity
         Btn("Save", () => SaveLuaEditor(run: false));
         Btn("Save & run", () => SaveLuaEditor(run: true));
         Btn("Stop", () => _host.StopLuaScript());
+        Btn("Help", () => HelpActivity.Open(this, NesCore.Help.HelpTopics.AndroidLua)); // context help
         Btn("Close", CloseLuaEditor);
         var barScroll = new HorizontalScrollView(this);
         barScroll.AddView(bar);

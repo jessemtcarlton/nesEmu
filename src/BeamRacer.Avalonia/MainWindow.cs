@@ -108,6 +108,7 @@ sealed class MainWindow : Window, IAppUi
         keys.Set(vk, hid, true);
         if (_menu.IsOpen) return;
         if (!repeat && vk > 0 && MatchHotkey(vk, e.KeyModifiers) is int h and >= 0) { _commands.RunHotkey((Hotkey)h); e.Handled = true; return; }
+        if (!repeat && e.Key == Key.F1 && e.KeyModifiers == KeyModifiers.None) { ShowHelp(""); e.Handled = true; return; } // as the Windows app: a hotkey bound to F1 wins
         // a game's keys must not move the focus or open the menu (Alt, F10, arrows, Tab)
         if (_session.Host.IsLoaded) e.Handled = true;
     }
@@ -185,6 +186,24 @@ sealed class MainWindow : Window, IAppUi
     }
 
     public void ShowLibrary() => new LibraryWindow(_session, _commands).Show(this);
+
+    HelpWindow? _help;
+
+    /// <summary>One help window: shown again (at the target) when it is open.</summary>
+    public void ShowHelp(string target)
+    {
+        if (_help == null)
+        {
+            _help = new HelpWindow(target);
+            _help.Closed += (_, _) => _help = null;
+            _help.Show(this);
+        }
+        else
+        {
+            if (target.Length > 0) _help.Navigate(target);
+            _help.Activate();
+        }
+    }
 
     public void Exit() => Close();
 

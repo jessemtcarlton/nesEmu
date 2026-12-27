@@ -79,6 +79,10 @@ public static class Theme
         ("focus inner ring in a selected (cyan) chip", Void, Cyan, 3.0), ("focus inner ring on the beam button", Void, Magenta, 3.0),
         ("faded (disabled) text on buttons", Mix(Raised, Ink, DisabledAlpha), Raised, 4.5),
         ("faded (disabled) text on panels", Mix(Night, Ink, DisabledAlpha), Night, 4.5),
+        ("help: bold text on the page", Hot, Void, 4.5), ("help: bold text in a table cell", Hot, Night, 4.5),
+        ("help: a link on the page", Cyan, Void, 4.5), ("help: a link in a table header", Cyan, Raised, 4.5),
+        ("help: a hovered or focused link", Hot, Void, 4.5), ("help: code text on its background", Ink, Raised, 4.5),
+        ("help: a picture's caption", Dim, Void, 4.5),
     ];
 
     /// <summary>WCAG relative luminance of a colour (alpha ignored).</summary>

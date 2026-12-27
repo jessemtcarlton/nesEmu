@@ -39,7 +39,7 @@ public class CheatsActivity : Activity
 
         var title = UiUtil.TitleText(this, "", 22);
         title.Text = "Cheats" + (_host is { IsLoaded: true } ? " - " + (_host.GameTitle ?? _host.RomName) : "");
-        root.AddView(title);
+        root.AddView(HelpActivity.TitleRow(this, title, NesCore.Help.HelpTopics.AndroidCheats)); // context help
         var help = UiUtil.Mono(this, 11);
         help.SetTextColor(UiUtil.Dim);
         help.Text = "Game Genie (6/8 letters), AAAA:VV, AAAA?CC:VV (ROM), AAAA=VV (RAM freeze). Long-press a code to delete.";
