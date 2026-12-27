@@ -156,10 +156,11 @@ and `SaveRam` again after each `Load`.
 ### Video
 
 `VideoBuffer` is `0xAARRGGBB` (alpha ignored), rows of `VideoWidth`. The size may change between frames (a mode switch). The
-supported sizes are those the app's display path handles: **up to 256 x 240**, **320 wide** (up to 480 lines), and **512 wide**
-(up to 480 lines), like the Super NES's and the Mega Drive's modes; a taller-than-240 picture is treated as double resolution
-(interlace). Anything else stops the game with a message. A picture larger than 256 x 240 is shown sharp through the HD path,
-with a 256-wide copy for filters, thumbnails and video recording.
+supported sizes are **1 to 512 wide** and **1 to 480 lines**. A picture up to 256 wide is shown as it is; a wider one fills the
+same 4:3 frame as a 256-wide one (as the Mega Drive's 320-wide mode does: 320, 356 or 403 pixels all span the screen), and 512
+wide is taken as the Super NES's hi-res. A taller-than-240 picture is treated as double resolution (interlace). Anything larger
+stops the game with a message. A picture larger than 256 x 240 is shown sharp through the HD path, with a 256-wide copy for
+filters, thumbnails and video recording.
 
 `FrameRate` is the exact frame rate (1-1000 Hz; `NominalFrameRate` in `PlatformInfo` is the one before a game loads).
 `RegionName` is shown in the status bar (empty for none). Pixel shape: see [Display](#display-and-frames).

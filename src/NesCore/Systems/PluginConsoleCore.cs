@@ -180,14 +180,16 @@ public sealed class PluginConsoleCore : ICartridgeCore, IBiosCore, IDisposable
     public int FrameHeight => _h;
     public uint[] FrameBuffer => _fb;
 
-    /// <summary>A picture size the hosts can show (docs/PLUGINS.md, Display): up to 256 x 240, 320 or 512 wide, up to 480 lines.</summary>
-    public static bool SupportedSize(int w, int h) => h is >= 1 and <= 480 && (w is >= 1 and <= 256 || w == 320 || w == 512);
+    /// <summary>A picture size the hosts can show (docs/PLUGINS.md, Video): 1 to 512 wide, 1 to 480 lines. A picture wider than 256
+    /// fills the same 4:3 frame as a 256-wide one (as the Mega Drive's 320 and the Commodore machines' 403 do); 512 wide is taken
+    /// as the Super NES's hi-res (two pixels a front pixel).</summary>
+    public static bool SupportedSize(int w, int h) => h is >= 1 and <= 480 && w is >= 1 and <= 512;
 
     void TakePicture()
     {
         int w = _core!.VideoWidth, h = _core.VideoHeight;
         var fb = _core.VideoBuffer;
-        if (!SupportedSize(w, h)) throw new PluginFaultException($"The {_entry.Name} plugin made a {w} x {h} picture, a size BeamRacer cannot show (up to 256 x 240, 320 or 512 wide, up to 480 lines).");
+        if (!SupportedSize(w, h)) throw new PluginFaultException($"The {_entry.Name} plugin made a {w} x {h} picture, a size BeamRacer cannot show (up to 512 wide and 480 lines).");
         if (fb == null || fb.Length < w * h) throw new PluginFaultException($"The {_entry.Name} plugin's picture buffer is smaller than {w} x {h}.");
         // a copy: the plugin may draw into its buffer outside RunFrame (a LoadState that remakes its screen), and rewind shows the
         // re-rendered frame after restoring the state, as the built-in cores do

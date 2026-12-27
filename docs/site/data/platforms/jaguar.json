@@ -3,14 +3,75 @@
   "order": 160,
   "name": "Atari Jaguar",
   "maker": "Atari",
-  "status": "queued",
-  "summary": "Planned.",
-  "planned": "Planned.",
+  "status": "in progress",
+  "branch": "jaguar",
+  "summary": "Being built on branch jaguar: the 68000 (the shared src/M68kCore), Tom (GPU RISC, Object Processor, blitter, video timing) and Jerry (DSP RISC, timers, I2S sound, joystick ports) from Atari's Technical Reference, with a built-in boot that starts cartridges in the state the original boot ROM leaves. Most commercial games reach their title screens and menus; timing is approximate.",
+  "planned": "Phase 1 (this branch): the CPU and memory map, both RISC interpreters, the Object Processor's bit-mapped objects, the blitter's common modes, joypads, the DSP's sound path, .j64 / .jag / .rom / .abs. Later: bus timing and contention, blitter and Object Processor timing, the remaining blitter modes, the Jaguar CD, JagLink, the Pro Controller's extra buttons (unverified), full speed on Android.",
+  "core": "cores/jaguar.md",
+  "cleanroom": [
+    "../cleanroom/JAGUAR.md"
+  ],
+  "code": [
+    "src/AtariCore/Jaguar",
+    "src/M68kCore"
+  ],
   "variants": [
     {
       "name": "Atari Jaguar",
-      "status": "queued"
+      "status": "in progress",
+      "notes": "Built on branch jaguar: memory map and MEMCON, GPU and DSP (all instructions, both register banks, interrupts, divider, MAC, the DSP's modulo addressing), Object Processor (bit-mapped, scaled, GPU, branch and stop objects; 1-24 bits a pixel; CLUT; RMW and transparency), blitter (pixel, phrase and Gouraud / Z modes, LFU, comparators, the A1 fractional steps; done at once with an estimated busy time), PIT and the Jerry timers, the I2S DAC output at 48 kHz, two joypads with keypads, the cartridge EEPROM (wiring unverified), NTSC and PAL. Not built: bus contention and the processors' real speeds, interlace, the UART, collision stops."
+    },
+    {
+      "name": "Atari Jaguar CD",
+      "status": "queued",
+      "notes": "Not started."
     }
   ],
-  "compat": []
+  "firmware": {
+    "summary": "Built-in boot; the original boot ROM optional",
+    "builtIn": "BeamRacer's boot (src/AtariCore/Jaguar/JaguarBoot.cs) sets MEMCON, the video timing, the object list, the joystick and Jerry's registers to the values the original boot ROM was seen to leave (black-box, docs/cleanroom/JAGUAR.md), then starts the cartridge at its start address (802000h for cartridges) with the 68000 in supervisor mode. It shows no logo and does not check the cartridge.",
+    "original": "jagboot.rom (128 KB) from the platform's settings, the system folder (libretro), or the library scan (catalog platform \"jaguar\"); it runs its logo and cartridge check, then starts the game."
+  },
+  "tests": [
+    {
+      "suite": "Jaguar test programs (GPU / DSP instructions, Object Processor, CRY / RGB colour, blitter, file formats, the whole machine: video interrupt, GPU / DSP start, DSP sound, joypads, states, built-in boot)",
+      "command": "NesTest jaguartest",
+      "result": "all pass (147 checks); 14 deliberate breaks each caught",
+      "passed": 147,
+      "total": 147,
+      "source": "tools/NesTest/JaguarTest.cs"
+    },
+    {
+      "suite": "Speed (one thread, scripted input, 1200 frames)",
+      "command": "NesTest consolebench <game>... --frames 1200",
+      "result": "Tempest 2000 148 fps, Doom 164, Alien vs Predator 190, Rayman 323, Cybermorph 181, Fight for Life 58 (103% of real time); no allocation a frame",
+      "source": "branch jaguar"
+    }
+  ],
+  "compat": [
+    "jaguar"
+  ],
+  "improvements": [],
+  "knownIssues": [
+    {
+      "title": "Approximate timing",
+      "detail": "The 68000 and the two RISCs run in 64-clock slices with no bus contention; a blit is done at once and its status reads busy for an estimate of its length (unverified). Games that depend on exact timing may run at the wrong pace or wait forever.",
+      "source": "src/AtariCore/Jaguar/Jaguar.cs, Blitter.cs"
+    },
+    {
+      "title": "Alien vs Predator's colours",
+      "detail": "Alien vs Predator's picture comes out in washed-out greens and yellows; Kasumi Ninja's and Rayman's colours are partly wrong. Cause not traced (unverified: likely a blitter mode its 3D and shading code uses).",
+      "source": "docs/site/data/compat/jaguar.json"
+    },
+    {
+      "title": "Black last frames",
+      "detail": "In the compat sweep (60 s, scripted input) the last frame is black for Club Drive (blank from frame 901), Doom, Defender 2000 and NBA Jam, and Flip Out! freezes on a dark screen from frame 313. Doom, Defender 2000 and NBA Jam show pictures earlier (Doom its 3D view at frame 1500, with wrong colours). Causes not traced (unverified).",
+      "source": "docs/site/data/compat/jaguar.json"
+    },
+    {
+      "title": "The wave table ROM",
+      "detail": "Jerry's wave tables at F1D000h hold BeamRacer's own tables of the documented shapes, not the console's values.",
+      "source": "src/AtariCore/Jaguar/Jerry.cs"
+    }
+  ]
 }

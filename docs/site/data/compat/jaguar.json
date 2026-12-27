@@ -1,0 +1,243 @@
+{
+  "set": "jaguar",
+  "name": "Atari Jaguar",
+  "date": "2026-12-27",
+  "tool": "NesTest compat, 60 s per game, scripted input",
+  "source": "NesTest compat --json",
+  "games": [
+    {
+      "title": "Alien vs Predator (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Atari Karts (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Attack of the Mutant Penguins (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Breakout 2000 (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Brutal Sports Football (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bubsy in Fractured Furry Tales (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cannon Fodder (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Checkered Flag (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Club Drive (World)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 901"
+    },
+    {
+      "title": "Cybermorph (World) (Rev B)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Defender 2000 (World)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 1 frames (a fade)"
+    },
+    {
+      "title": "Doom (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Double Dragon V - The Shadow Falls (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dragon - The Bruce Lee Story (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Evolution - Dino Dudes (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Fever Pitch Soccer (World) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Fight for Life (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Flashback - The Quest for Identity (World) (En,Fr)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Flip Out! (World)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 313"
+    },
+    {
+      "title": "Hover Strike (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "I-War (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "International Sensible Soccer (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Iron Soldier (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kasumi Ninja (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Missile Command 3D (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NBA Jam - Tournament Edition (USA, Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 2 frames (a fade)"
+    },
+    {
+      "title": "Pinball Fantasies (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pitfall - The Mayan Adventure (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Power Drive Rally (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Raiden (World) (Rev A)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rayman (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ruiner Pinball (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Burnout (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Supercross 3D (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Syndicate (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tempest 2000 (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Theme Park (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Towers II - Plight of the Stargazer (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Trevor McFur in the Crescent Galaxy (World) (Rev A)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Troy Aikman NFL Football (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ultra Vortek (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Val d'Isere Skiing and Snowboarding (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "White Men Can't Jump (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wolfenstein 3D (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Zool 2 (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Zoop (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    }
+  ]
+}

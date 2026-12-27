@@ -438,3 +438,40 @@ sources in `docs/cleanroom/FMTOWNS.md`).
 - **Confidence**: likely (two games need it and none of 40 compared contradicts it; no test program or console
   measurement).
 - **Status**: drafted, not offered (2026-12-26).
+
+## Atari Jaguar: the CRY pixel's intensity is the low byte
+
+- **Document**: the Markdown transcription of the Jaguar manuals in the public `asterick/jag-docs` repository, its colour
+  page (the CRY pixel layout).
+- **Says**: places the intensity in the CRY word's upper bits and the colour below it.
+- **Shown**: the colour (cyan nibble, red nibble) is the upper byte and the intensity the lower byte, as the Technical
+  Reference Manual revision 8 has it in three places (LBUF: "the less significant byte is the intensity"; PACK / UNPACK; the
+  pixel data path: "the more significant eight bits specify the colour"). With that layout the boot ROM's red logo and the
+  games' title screens (Cybermorph, Tempest 2000, Doom's status bar) come out in their colours.
+  Seen in the pictures the core draws (never by reading another emulator's code).
+- **Evidence**: `NesTest jagprobe "Cybermorph (World) (Rev B).zip" --frames 450 --shots <dir>` and, with the boot ROM,
+  `NesTest jagprobe <game> --bios <boot ROM> --frames 150 --shots <dir>` (the logo); `NesTest jaguartest --part video`
+  ("CRY red", "CRY blue").
+- **Proposed correction**: "A CRY pixel is 16 bits: bits 15-12 the cyan component, bits 11-8 the red component (together the
+  colour byte that indexes the red, green and blue tables), bits 7-0 the intensity."
+- **In BeamRacer**: `src/AtariCore/Jaguar/JaguarColour.cs`; clean-room note in `docs/cleanroom/JAGUAR.md`.
+- **Confidence**: confirmed (the manual itself, the boot ROM and several games agree).
+- **Status**: drafted, not offered (2026-12-27).
+
+## Atari Jaguar: which blitter registers hold the Gouraud intensity integers
+
+- **Document**: Jaguar Technical Reference Manual revision 8, the appendix "Blitter Gouraud Z and Intensity ports" (page
+  133).
+- **Says**: the new intensity ports are "an alternative mapping of the existing source data (intensity integers), pattern
+  data (intensity fractions)".
+- **Shown**: the same manual's register list ("F02240 Source data, or computed intensity fractional parts", "F02268 Pattern
+  data, or computed intensity integer parts"), the B_I0-B_I3 description ("the computed intensity integer parts (pattern
+  data) and computed intensity fractional parts (source data)") and its Gouraud example (pattern 00DC00C700B1009C =
+  intensity integers and colour, source = fractions) say the reverse; the appendix has the two swapped. Not yet tested by a
+  game that shades through the ports (open).
+- **Evidence**: the manual's pages; `NesTest jaguartest --part video` covers the blitter's data paths.
+- **Proposed correction**: "... the existing pattern data (intensity integers and colour), source data (intensity
+  fractions), source Z1 (Z integers) and source Z2 (Z fractions) registers."
+- **In BeamRacer**: `src/AtariCore/Jaguar/Blitter.cs` (`SetIntensity`); clean-room note in `docs/cleanroom/JAGUAR.md`.
+- **Confidence**: likely (three passages of the manual against one; no game evidence yet).
+- **Status**: drafted, not offered (2026-12-27).

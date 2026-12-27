@@ -106,7 +106,7 @@ Local speed, fast-forward, slow motion and rewind are off during netplay.
 - Speeds below 100% when a player is in RetroAchievements hardcore: "Speeds below 100% are not allowed in
   RetroAchievements hardcore mode".
 - A different protocol version: "Protocol version mismatch (host X, you Y)". Both players need the same netplay protocol
-  (this version uses protocol 29).
+  (this version uses protocol 30).
 - A plugin platform the joiner does not have, or one without netplay support.
 - A Super NES game with MSU-1 files beside it, on the host's side: "This Super NES game plays MSU-1 files beside it (...). Netplay
   can't check that both players have the same files, so this game can't be hosted." A joiner plays such a game without its

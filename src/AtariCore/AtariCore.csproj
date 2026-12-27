@@ -22,5 +22,6 @@
     <ProjectReference Include="..\BeamRacer.Sdk\BeamRacer.Sdk.csproj" />
     <ProjectReference Include="..\NesCore\NesCore.csproj" />
     <ProjectReference Include="..\Mos6502Core\Mos6502Core.csproj" />
+    <ProjectReference Include="..\M68kCore\M68kCore.csproj" />
   </ItemGroup>
 </Project>

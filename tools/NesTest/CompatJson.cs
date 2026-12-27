@@ -49,6 +49,7 @@ static class CompatJson
         "5200" => ("a5200", "Atari 5200"),
         "7800" => ("a7800", "Atari 7800"),
         "Lynx" => ("lynx", "Atari Lynx"),
+        "Jaguar" => ("jaguar", "Atari Jaguar"),
         "A8" => ("atari8bit", "Atari 400/800/XL/XE"),
         "PCE" => ("pce", "PC Engine / TurboGrafx-16"),
         "SGX" => ("sgx", "SuperGrafx"),

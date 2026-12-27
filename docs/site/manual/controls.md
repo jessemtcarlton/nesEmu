@@ -73,6 +73,7 @@ rows it needs. The Buttons tab's **Console** list shows the rows under each syst
 | Atari 5200 | controller: Bottom button, Top button, Start, Pause, Reset, keypad 1-9, *, 0, # (four controllers; 3 and 4 have keypad 1-7) | Bottom = A, Top = B, Start = Start, Pause = Select, Reset = the Super NES X row, keypad 1 / 2 / 3 = the Y, L and R rows; the other keys can be bound in the controller setup |
 | Atari 7800 | joystick: left button, right button, console Select, Reset, Pause | left = A, right = B, Select = Select, Reset = Start, Pause = the Super NES X row |
 | Atari Lynx | A, B, Option 1, Option 2, Pause | A, B, Option 1 = Select, Option 2 = the Super NES X row, Pause = Start |
+| Atari Jaguar | controller: A, B, C, Pause, Option, keypad 1-9, *, 0, # (two controllers) | A = the Super NES Y row, B = A, C = B, Pause = Select, Option = Start, keypad 1 / 2 / 3 = the L, R and X rows; the other keys can be bound in the controller setup |
 | PC Engine / TurboGrafx-16, SuperGrafx | I, II, Select, Run (+ III, IV, V, VI with six-button pads) | I / II on the Super NES A / B rows; III / IV on the Super NES Y / X rows; V / VI on L / R; Run on Start |
 | Plugin platforms | the plugin's own buttons | mapped by the plugin onto the same rows |
 

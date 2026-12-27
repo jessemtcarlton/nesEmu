@@ -145,14 +145,16 @@ static partial class Program
         return fail;
     }
 
-    /// <summary>A file by its path relative to the working folder or one of its parents, or null.</summary>
+    /// <summary>A file by its path relative to the working folder or one of its parents (or the program's folder or one of its parents), or null.</summary>
     static string? FindUp(string relative)
     {
-        for (var d = new DirectoryInfo(Environment.CurrentDirectory); d != null; d = d.Parent)
-        {
-            var p = Path.Combine(d.FullName, relative);
-            if (File.Exists(p)) return p;
-        }
+        // from the working folder, then from the program's own folder (a build in a worktree finds the worktree's fixtures)
+        foreach (string start in new[] { Environment.CurrentDirectory, AppContext.BaseDirectory })
+            for (var d = new DirectoryInfo(start); d != null; d = d.Parent)
+            {
+                var p = Path.Combine(d.FullName, relative);
+                if (File.Exists(p)) return p;
+            }
         return null;
     }
 }
