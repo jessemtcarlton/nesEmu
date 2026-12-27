@@ -387,3 +387,36 @@ sources in `docs/cleanroom/FMTOWNS.md`).
 - **In BeamRacer**: `src/SnesCore/Snes.cs` (`WriteIo`, $420C); clean-room note in `docs/cleanroom/SNESCORE.md`.
 - **Confidence**: likely (one game; case 2 follows the document and no game is known to need it).
 - **Status**: drafted (2026-12-25).
+
+---
+
+## Super NES: the V-IRQ is raised when $4200 or VTIME is written during line VTIME
+
+- **Document**: fullsnes, "SNES PPU Interrupts" (4200h NMITIMEN bits 5-4 "2=At V=V + H=0", 4209h/420Ah "gets set when the
+  V-Counter gets equal to the V-Count register value") and "SNES Timing H/V Events" ("H=2.5, V=VTIME V-IRQ"); the SNES
+  Development Manual, book I, 4209H/420AH ("When the coordinate counter becomes the count value set, the IRQ will be
+  applied") and 4211H TIMEUP ("Even if V-EN = 0 and H-EN = 0 are set ... this flag will be reset").
+- **Says**: the V-IRQ is raised as the V counter reaches VTIME, at H=2.5, and turning the timer off acknowledges it. Neither
+  document says what happens when the V-only IRQ is turned on, or VTIME is set to the current line, later in that line.
+- **Shown**: RoboCop versus The Terminator (USA) needs the IRQ raised then. It splits the screen with V-IRQs at lines 8, 31
+  and 32; the line-8 handler turns the screen on. Its line-31 handler sets VTIME to 32, waits for that line's H-blank flag,
+  writes three PPU registers, and acknowledges by writing $4200 = 81h (timer off) and A1h (V-IRQ on) at about H=10 and H=22
+  of line 32, after line 32's IRQ was raised at H=2.5 (with fullsnes' memory speeds, the H-blank flag at H=274 and the
+  handler's 308 clocks after it). With the IRQ lost, the line-32 handler runs in the next frame, sets VTIME to 8 after line
+  8 has passed, and that frame stays in forced blank: every second frame was black. Raised by the A1h write, the line-32
+  handler runs at once and every frame is drawn. Seen with frame pictures and a log of the $4200 / $4209 / $4211 / $2100
+  accesses with their line and dot (never by reading another emulator's code). The game is not known to flicker on
+  consoles (unverified); bsnes' public change log lists it among the games fixed by "many critical errors in IRQ timing"
+  (v0.018), a symptom only. The NMI follows the same rule in fullsnes ("4210h - RDNMI": raised when "[4200h].7 AND
+  [4210h].7 changes from 0-to-1").
+- **Evidence**: `NesTest snestest --part irq` (a synthetic program polling TIMEUP on line VTIME) and
+  `NesTest snestest --part games --roms <Super NES set>` (RoboCop versus The Terminator: no black frame from 1500 to 2400
+  with the baseline's input); `NesTest snesrun "RoboCop versus The Terminator (USA).zip" --frames 2402 --start --png <f>
+  --png-at 2400,2401` before and after branch `snes-robocop-blink`.
+- **Proposed correction**: add to 4209h/420Ah: "In V-only mode (4200h bits 5-4 = 2) the condition holds from H=2.5 of line
+  VTIME to the end of that line, and the flag is set when the condition becomes true: also when 4200h turns the V-IRQ on, or
+  4209h/420Ah set VTIME to the current line, after H=2.5. Writing 4200h with the IRQ already on (the condition already true)
+  sets nothing." Whether the H and H+V modes behave alike for a write within their one dot is not known.
+- **In BeamRacer**: `src/SnesCore/Snes.cs` (`WriteIo`, `IrqConditionNow`); clean-room note in `docs/cleanroom/SNESCORE.md`.
+- **Confidence**: likely (one game, no contradiction; no test program or console measurement).
+- **Status**: drafted, not offered (2026-12-26).
