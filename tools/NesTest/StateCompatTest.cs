@@ -269,10 +269,10 @@ static partial class StateCompatTest
 
     /// <summary>Super NES states of earlier builds (fixtures/States/snes: rom.sfc, the state at frame 600 as <c>&lt;build&gt;.ss</c>,
     /// and the StateHash that build had 60 frames after it in <c>&lt;build&gt;.txt</c>): caff61c's (version 1, before the MSU-1 chip)
-    /// and one of the named format. Each loads and runs on the same frames; into a game with MSU-1 files it loads too, with the
+    /// and one of the named format; in v1, one of each layout the core reads version 1 states with. Each loads and runs on the same frames; into a game with MSU-1 files it loads too, with the
     /// chip at its power-on state (the states have no chip section). Where this build runs the ROM differently from the build
-    /// that made the state (the sound-port and joypad timing of branch snes-aero-hang changed caff61c's frames 600 to 660; the
-    /// same ROM run from power on differs as much), <c>&lt;build&gt;.loaded.txt</c> holds the StateHash that build had right after
+    /// that made the state (the auto-joypad, port and NMI timing fixes after Aero the Acro-Bat's hang changed caff61c's frames 600
+    /// to 660; the same ROM run from power on differs as much), <c>&lt;build&gt;.loaded.txt</c> holds the StateHash that build had right after
     /// loading the state, and that is compared instead, with the 60 frames run on.</summary>
     static void SnesStates(string fixtures)
     {
@@ -283,13 +283,16 @@ static partial class StateCompatTest
             return;
         }
         byte[] rom = File.ReadAllBytes(Path.Combine(dir, "rom.sfc"));
-        var files = Directory.GetFiles(dir, "*.ss");
+        // the top folder's fixtures, and v1: a state of each layout of src/SnesCore/Resources/state-layouts.txt.gz, made by the
+        // build that layout is named by (scripts/snes-state-layouts.sh)
+        string v1 = Path.Combine(dir, "v1");
+        var files = Directory.GetFiles(dir, "*.ss").Concat(Directory.Exists(v1) ? Directory.GetFiles(v1, "*.ss") : []).ToArray();
         Check("Super NES fixtures found", files.Length > 0, dir);
         foreach (var f in files)
         {
-            string name = Path.GetFileNameWithoutExtension(f);
-            string want = File.ReadAllText(Path.Combine(dir, name + ".txt")).Trim();
-            string loadedFile = Path.Combine(dir, name + ".loaded.txt");
+            string name = Path.GetFileNameWithoutExtension(f), at = Path.GetDirectoryName(f)!;
+            string want = File.ReadAllText(Path.Combine(at, name + ".txt")).Trim();
+            string loadedFile = Path.Combine(at, name + ".loaded.txt");
             string? atLoad = File.Exists(loadedFile) ? File.ReadAllText(loadedFile).Trim() : null;
             var x = new Snes();
             x.Load(rom);

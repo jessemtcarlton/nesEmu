@@ -59,7 +59,7 @@ Not available:
 | System | Rule (from the code) |
 |---|---|
 | NES / Famicom / FDS | Versioned format: states from older versions load; a state from a newer version is refused ("This save state was made by a newer version of the emulator"). |
-| Super NES | Versioned format, as for the NES: states from older versions load, back to the first Super NES states (the game then runs on as this version runs it, which can differ from the version that saved it where the timing was fixed); a state from a newer version loads too, without what that version added, unless its format version is newer ("This save state was made by a newer version of the emulator"). |
+| Super NES | Versioned format, as for the NES: states from older versions load, back to the first Super NES states (checked with a state of each of the 11 earlier save-state layouts; the game then runs on as this version runs it, which can differ from the version that saved it where the timing was fixed); a state from a newer version loads too, without what that version added, unless its format version is newer ("This save state was made by a newer version of the emulator"). |
 | Game Boy, GBA, Master System / Game Gear, Mega Drive / 32X / Sega CD | The state records its layout; a state made by a build whose layout differs is refused ("Save state is from another build"). |
 | Plugin platforms | A state from a newer plugin version is refused ("This save state was made by a newer ... plugin (...): update the plugin"). |
 | All | A state of another game is refused ("Save state is for another game" / "This save state belongs to a different ROM"). |

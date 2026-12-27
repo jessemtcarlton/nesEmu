@@ -159,9 +159,13 @@ public sealed partial class Snes : ICartridgeCore
         var (main, chip) = version == 1 ? ParseEarlier(raw, signature) : ParseNamed(raw);
         var undo = new MemoryStream();
         WriteBody(undo);
+        uint crc = _romCrc;
         try
         {
             main.Apply(this, PowerOn);
+            // the header's CRC was checked above; the body carries its own, which must agree (else the console would go on with
+            // another game's CRC: enhancements, saves and netplay go by it)
+            if (_romCrc != crc) throw new InvalidDataException("Save state is for another game");
             if (!StateIsConsistent()) throw new InvalidDataException("Save state values out of range");
             Board?.AfterStateLoad();
             if (Msu != null)

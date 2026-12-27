@@ -103,6 +103,31 @@ static partial class CoreTest
         EmptiedObjectRefused(make, sys, "Ppu");
         StateFileMutations(make, sys, 40);
         SnesPortQueue(data);
+        SnesBodyCrc(data);
+    }
+
+    /// <summary>A Super NES state whose header carries the loaded game's CRC but whose body carries another (a file edited, or put
+    /// together from two): refused, and the console keeps its state and its game's CRC.</summary>
+    static void SnesBodyCrc(byte[] rom)
+    {
+        var crc = typeof(Snes).GetField("_romCrc", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+        var src = new Snes { SampleRate = 48000 };
+        src.Load(rom);
+        for (int k = 0; k < 30; k++) { src.ApplyInput(GbScript(k)); src.RunFrame(); }
+        uint real = src.ContentCrc;
+        crc.SetValue(src, real ^ 0x5A5A5A5A);
+        byte[] bad = src.SaveState();
+        BitConverter.GetBytes(real).CopyTo(bad, 8); // the header says the loaded game
+        var dst = new Snes { SampleRate = 48000 };
+        dst.Load(rom);
+        for (int k = 0; k < 40; k++) { dst.ApplyInput(GbScript(k)); dst.RunFrame(); }
+        uint h = dst.StateHash();
+        string got;
+        try { dst.LoadState(bad); got = "loaded"; }
+        catch (InvalidDataException e) { got = "refused: " + e.Message; }
+        catch (Exception e) { got = "threw " + e.GetType().Name; }
+        Check(got.StartsWith("refused", StringComparison.Ordinal) && dst.StateHash() == h && dst.ContentCrc == real,
+            $"super nes: a state whose body has another game's CRC under this game's header is refused and the console unchanged ({got}, CRC {dst.ContentCrc:X8})");
     }
 
     /// <summary>A Super NES state whose sound-port queue (SnesApu: a count of writes waiting for the SPC700, the port of each)

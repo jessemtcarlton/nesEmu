@@ -163,10 +163,15 @@ hardware's constants (facts, not code); fullsnes is credited as the source.
 - Version 1 states (raw, with only a hash of the layout) load through the layouts of the builds that wrote them: the 59
   commits on main that changed src/SnesCore or src/NesCore since Super NES states began (d6013bf) were built and their
   layouts dumped by reflection over the built assemblies (`StateLayout.Of`, the field order the raw walker uses), giving
-  11 distinct builds in `src/SnesCore/Resources/state-layouts.txt.gz`. A version 1 state of a build not among them (a
+  11 distinct builds in `src/SnesCore/Resources/state-layouts.txt.gz`. `scripts/snes-state-layouts.sh` remakes it (and
+  `NesTest statelayouts` dumps one build); `src/SnesCore/Resources/state-layouts.md` lists the commits each layout covers.
+  The script also has each layout's build save the statecompat ROM at frame 600 (`fixtures/States/snes/v1`), and statecompat
+  loads all 11 with the state hash that build had, so every layout is checked with a real state. A version 1 state of a build not among them (a
   local build of a branch) is refused ("an incompatible emulator build"). A version 1 state of these builds lacks the
   port queue and `NmiAfterNext`: they load at their power-on values (the queue empty, each port's last SPC700 write at
   cycle 0 so the current value is used, no NMI waiting).
+- The body carries the game's CRC too (`_romCrc`): a body whose CRC differs from the loaded game's, under a header that
+  names it, is refused with the console unchanged (statewalk).
 - The MSU-1 part follows as before, now named (magic `MSS2`, then the chip's named body); a version 1 file's raw part
   (`MSS1`, its layout hash, its length) loads through the same recovered layouts.
 - A version 1 state loads with every value it holds, but where this build runs differently (the timing fixes above), it

@@ -331,11 +331,12 @@ choice, nothing firmware-related travels with save states.
   version is refused ("made by a newer version of the emulator").
 - Version 1 states (the raw body with a hash of its layout, every build before this one) load through the layouts of the
   builds that wrote them, recovered from the git history (59 commits since Super NES states began, 11 distinct layouts:
-  `src/SnesCore/Resources/state-layouts.txt.gz`). A version 1 state of a build not among them (a local build of a branch)
-  is refused. The fields they lack (the sound-port queue, the NMI that waits for the next instruction) load at their
+  `src/SnesCore/Resources/state-layouts.txt.gz`, remade by `scripts/snes-state-layouts.sh`; the commits each covers are in
+  `state-layouts.md`). statecompat loads a state made by each of the 11 builds. A version 1 state of a build not among them
+  (a local build of a branch) is refused. The fields they lack (the sound-port queue, the NMI that waits for the next instruction) load at their
   power-on values. Such a state holds every value it had, but runs on as this build runs, which differs where the timing
   changed.
-- `LoadState` refuses another game, a damaged or over 8 MiB body, and values out of range (`StateIsConsistent`: H, V, event
+- `LoadState` refuses another game (by the header's CRC, and by the body's, which must agree), a damaged or over 8 MiB body, and values out of range (`StateIsConsistent`: H, V, event
   stage, WRAM pointer, OAM address, DSP divider, the sound-port queue's count and ports); a refused state restores the
   console from an undo snapshot. The raw snapshots of rewind, run-ahead and rollback are unchanged (the raw walker, this
   build's layout only).

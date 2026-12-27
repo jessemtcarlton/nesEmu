@@ -84,11 +84,13 @@ public sealed partial class Cpu65816
     public void Step()
     {
         if (Stopped) { _bus.Idle(); return; }
-        // set by the instruction before (a write to $4200): taken once this one has run. Never set while waiting: the
-        // instruction after the write is the WAI, which runs below and takes the NMI out of waiting at once.
-        bool armed = NmiAfterNext;
+        bool armed = NmiAfterNext; // set by an earlier instruction (a write to $4200): taken once this one has run
         if (Waiting)
         {
+            // A write to $4200 while the CPU waits: an HDMA channel set to B-to-A with $4200 as its A-bus address writes it at a
+            // line start during the WAI (the core lets the A bus reach $4200; whether hardware DMA can is unverified). No
+            // instruction follows, so the NMI is taken as the wait ends.
+            if (armed) { NmiAfterNext = false; NmiPending = true; armed = false; }
             if (!NmiPending && !IrqLine) { _bus.Idle(); return; }
             Waiting = false;
             _bus.Idle();

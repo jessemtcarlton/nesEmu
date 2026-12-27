@@ -70,8 +70,9 @@ static partial class SnesTest
             $"{reads} reads, {inside} inside");
         Check(wrong == 0, "each read sees the last value written by then, never the one an instruction still being made writes",
             wrong == 0 ? "" : $"{wrong} wrong, {early} of them the next value early; first: {first}");
-        failed += RunPortInTiming(PortWriteProgram, false);
-        failed += RunPortInTiming(PortReadWriteProgram, true);
+        failed += RunPortInTiming(TimingRom(PortWriteProgram), PortPollSpcProgram, false, "", false);
+        failed += RunPortInTiming(TimingRom(PortReadWriteProgram), PortPollSpcProgram, true, ", the console reading the port before each write", false);
+        failed += RunPortInTiming(PortDmaRom(), PortSumSpcProgram, false, ", a DMA of 256 bytes to the port again and again", true);
         failed += RunPortClear();
         return failed;
     }
@@ -100,6 +101,32 @@ static partial class SnesTest
         0x80, 0xE7,             // BRA count
     ];
 
+    /// <summary>A console that writes port 0 as fast as anything can: a general-purpose DMA of 256 bytes (0, 1, ... 255) from
+    /// $00:9000 to $2140, one byte every 8 master clocks (about 2.6 an SPC700 cycle), started again and again.</summary>
+    static byte[] PortDmaRom()
+    {
+        byte[] program =
+        [
+            0x78, 0x18, 0xFB,                   // SEI; CLC; XCE
+            0xA9, 0x00, 0x8D, 0x00, 0x43,       // DMAP0 = 0: A bus to B bus, one register, increment
+            0xA9, 0x40, 0x8D, 0x01, 0x43,       // BBAD0 = $40: $2140
+            0xA9, 0x00, 0x8D, 0x02, 0x43,       // again: A1T0 = $00:9000
+            0xA9, 0x90, 0x8D, 0x03, 0x43,
+            0xA9, 0x00, 0x8D, 0x04, 0x43,
+            0xA9, 0x00, 0x8D, 0x05, 0x43,       // DAS0 = $0100: 256 bytes
+            0xA9, 0x01, 0x8D, 0x06, 0x43,
+            0xA9, 0x01, 0x8D, 0x0B, 0x42,       // MDMAEN: channel 0
+            0x80, 0xE0,                         // BRA again
+        ];
+        var rom = TimingRom(program);
+        for (int i = 0; i < 256; i++) rom[0x1000 + i] = (byte)i;
+        return rom;
+    }
+
+    /// <summary>The SPC700's side, at $0200: MOV A,$F4 (3 cycles, the read in the last); CLRC; ADC A,$10; MOV $10,A; BRA: the
+    /// sum of what it reads.</summary>
+    static readonly byte[] PortSumSpcProgram = [0xE4, 0xF4, 0x60, 0x84, 0x10, 0xC4, 0x10, 0x2F, 0xF7];
+
     /// <summary>The SPC700's side, at $0200: MOV A,$F4 (3 cycles, the read in the last); BRA (4 cycles).</summary>
     static readonly byte[] PortPollSpcProgram = [0xE4, 0xF4, 0x2F, 0xFC];
 
@@ -111,9 +138,11 @@ static partial class SnesTest
     /// instruction the SPC700 began before the console had reached the write cannot see it; the catch-ups at the end of each
     /// line and frame stop short of the CPU's time so that none does (Lost Vikings 2 hung on one). With
     /// <paramref name="readFirst"/> (<see cref="PortReadWriteProgram"/>) the reads run ahead by a CPU read of the port are
-    /// counted and printed, not failed: that run-ahead is a known issue (docs/cleanroom/SNESCORE.md "Timing constants").
+    /// counted and printed, not failed: that run-ahead is a known issue (docs/cleanroom/SNESCORE.md "Timing constants"). With
+    /// <paramref name="queue"/> (<see cref="PortDmaRom"/>) the most writes ever waiting for the SPC700 must stay below the queue's
+    /// size: a full queue makes its oldest write visible early.
     /// </summary>
-    static int RunPortInTiming(byte[] program, bool readFirst)
+    static int RunPortInTiming(byte[] rom, byte[] spc, bool readFirst, string with, bool queue)
     {
         int failed = 0;
         void Check(bool ok, string what, string detail)
@@ -123,19 +152,23 @@ static partial class SnesTest
         }
         var s = new Snes();
         s.Apu.DiscardOutput = true;
-        s.Load(TimingRom(program));
-        PortPollSpcProgram.CopyTo(s.Apu.Ram, 0x0200);
+        s.Load(rom);
+        spc.CopyTo(s.Apu.Ram, 0x0200);
         s.Apu.Smp.PC = 0x0200;
         var clock = typeof(Snes).GetField("_clock", BindingFlags.NonPublic | BindingFlags.Instance)!;
         // the console's writes (logged as each is made, before the sound module is run up to it): the moment of each in SPC700
         // cycles (NTSC) and the value
         var writeAt = new List<long>();
         var written = new List<byte>();
+        var waiting = typeof(SnesApu).GetField("_portInCount", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        int size = ((byte[])typeof(SnesApu).GetField("_portInPort", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(s.Apu)!).Length;
+        int most = 0;
         s.ApuPortLog = (reg, v, write) =>
         {
             if (!write || reg != 0x40) return;
             writeAt.Add((long)clock.GetValue(s)! * 5632 / 118125);
             written.Add(v);
+            most = Math.Max(most, (int)waiting.GetValue(s.Apu)! + 1); // this write joins the ones waiting
         };
         // the SPC700's reads: MOV A,$F4 starts at $0200 and reads in its third cycle; A holds the value when BRA starts. Each
         // with the number of console writes made when the SPC700 began the instruction (the sound module is also caught up at
@@ -178,11 +211,12 @@ static partial class SnesTest
             wrong++;
             if (first.Length == 0) first = $"read at cycle {at} saw {read[r]:X2}, the write of {written[k]:X2} was at {writeAt[k]}";
         }
-        string with = readFirst ? ", the console reading the port before each write" : "";
         Check(reads > 1000 && inside > 100, "the SPC700's reads of port 0 fall inside the instruction crossing a console write" + with,
             $"{reads} reads, {inside} within the reading instruction, {unchecked_} not checked");
         Check(wrong == 0, "each SPC700 read sees the console's last write by then, also inside the instruction that crosses it" + with,
             wrong == 0 ? "" : $"{wrong} wrong; first: {first}");
+        if (queue)
+            Check(most < size, "the writes waiting for the SPC700 never fill the queue" + with, $"at most {most} of {size}");
         if (readFirst)
             Console.WriteLine($"  INFO  SPC700 reads run ahead of a console write by the console's read of the port before it (a known issue): {unchecked_} of {reads + unchecked_}");
         else
