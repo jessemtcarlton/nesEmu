@@ -26,9 +26,9 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 6 partial, 2 in progress, 1 queued |
 | Core and CPU projects | 19 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 278,808 in 1,475 files |
-| Test commands | 156 `NesTest` commands (`tools/NesTest/Program.cs`) |
-| Games checked by sweeps | 11,472 titles in 33 sets, 10,558 ok (92.0%) |
+| Source lines (non-blank C# and assembly) | 285,085 in 1,492 files |
+| Test commands | 157 `NesTest` commands (`tools/NesTest/Program.cs`) |
+| Games checked by sweeps | 11,496 titles in 34 sets, 10,579 ok (92.0%) |
 
 ## Platforms
 
@@ -41,11 +41,11 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 | [Super NES / Super Famicom](#super-nes--super-famicom) | done | Super NES / Super Famicom (No-Intro): 1561 of 1746 ok, 160 flagged, 2026-12-27<br>Satellaview (branch nintendo-odd, not merged): 177 of 212 ok, 5 flagged, 2026-12-20<br>Super NES / Super Famicom, Super FX games: 9 of 9 ok, 2026-12-27<br>Super NES / Super Famicom, SA-1 games: 33 of 34 ok, 1 flagged, 2026-12-27 | 7 match, 10 close of 20 | Built-in; none needed | 9,049 | 29 | [core](cores/snes.md), [compat](compat/snes.md) |
 | [Game Boy Advance](#game-boy-advance) | done | Game Boy Advance: 1509 of 1543 ok, 2026-12-27 | 10 match, 8 close of 20 | Built-in; original optional | 4,833 | 16 | [core](cores/gba.md), [compat](compat/gba.md) |
 | [SG-1000 / Master System / Game Gear](#sg-1000--master-system--game-gear) | done | SG-1000: 73 of 73 ok, 2026-12-27<br>Master System / Mark III (No-Intro): 347 of 348 ok, 2026-12-20<br>Game Gear (No-Intro): 353 of 354 ok, 2026-12-20 | sg1000: 3 match, 17 close of 20; sms: 18 match, 2 close of 20; gg: 20 match, 0 close of 20 | None needed | 3,105 | 10 | [core](cores/sega8.md), [compat](compat/sega8.md) |
-| [Mega Drive / Genesis / 32X / Sega CD](#mega-drive--genesis--32x--sega-cd) | done | Mega Drive / Genesis (No-Intro): 923 of 932 ok, 6 flagged, 2026-12-20<br>32X: 34 of 34 ok, 2026-12-27<br>Sega CD / Mega-CD: 14 of 62 ok, 48 flagged, 2026-12-23<br>Sega CD / Mega-CD (the user's BIOS files: bios_CD_U/E/J.bin): 51 of 62 ok, 11 flagged, 2026-12-23 | md: 14 match, 6 close of 20; 32x: 0 match, 9 close of 20; segacd: 0 match, 0 close of 6 | None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional | 12,280 | 14 | [core](cores/md.md), [compat](compat/md.md) |
+| [Mega Drive / Genesis / 32X / Sega CD](#mega-drive--genesis--32x--sega-cd) | done | Mega Drive / Genesis (No-Intro): 923 of 932 ok, 6 flagged, 2026-12-20<br>32X: 34 of 34 ok, 2026-12-27<br>Sega CD / Mega-CD: 14 of 62 ok, 48 flagged, 2026-12-23<br>Sega CD / Mega-CD (the user's BIOS files: bios_CD_U/E/J.bin): 51 of 62 ok, 11 flagged, 2026-12-23 | md: 14 match, 6 close of 20; 32x: 0 match, 9 close of 20; segacd: 0 match, 0 close of 6 | None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional | 12,333 | 14 | [core](cores/md.md), [compat](compat/md.md) |
 | [Virtual Boy](#virtual-boy) | done | Virtual Boy (branch nintendo-odd, not merged): 22 of 22 ok, 2026-12-20 | 4 match, 16 close of 20 | - | - | 0 | [compat](compat/vb.md) |
 | [Pokémon Mini](#pokémon-mini) | done | Pokémon Mini (No-Intro): 16 of 16 ok, 2026-12-27 | 0 match, 9 close of 16 | - | - | 0 | [compat](compat/pokemini.md) |
 | [Game & Watch](#game--watch) | partial | Game & Watch (No-Intro program ROM dumps): 12 of 12 ok, 2026-12-27 | - | - | 2,241 | 6 | [core](cores/gameandwatch.md), [compat](compat/gameandwatch.md) |
-| [PC Engine / TurboGrafx-16](#pc-engine--turbografx-16) | partial | PC Engine / TurboGrafx-16: 290 of 297 ok, 6 flagged, 2026-12-21<br>SuperGrafx: 5 of 5 ok, 2026-12-27 | pce: 16 match, 1 close of 20; sgx: 3 match, 2 close of 5 | None for HuCards | 2,537 | 4 | [core](cores/pce.md), [compat](compat/pce.md) |
+| [PC Engine / TurboGrafx-16](#pc-engine--turbografx-16) | partial | PC Engine / TurboGrafx-16: 290 of 297 ok, 6 flagged, 2026-12-21<br>SuperGrafx: 5 of 5 ok, 2026-12-27<br>PC Engine CD-ROM² / TurboGrafx-CD (built-in System Card): 21 of 24 ok, 2 flagged, 2026-12-27 | pce: 16 match, 1 close of 20; sgx: 3 match, 2 close of 5 | None for HuCards; CD games use the built-in System Card | 7,123 | 4 | [core](cores/pce.md), [compat](compat/pce.md) |
 | [Commodore 64](#commodore-64) | partial | Commodore 64 (cartridges): 206 of 304 ok, 68 flagged, 2026-12-27<br>Commodore 64 (Tapes): 124 of 154 ok, 4 flagged (sample 154 of 1684 (every 11th, firmware zips left out)), 2026-12-21<br>Commodore 64 (PP, Preservation Project .nib disks): 79 of 152 ok, 56 flagged (sample 152 of 1665 (every 11th, firmware zips left out)), 2026-12-21 | 0 match, 5 close of 20 | Built-in, original optional | 10,266 | 15 | [core](cores/c64.md), [compat](compat/c64.md) |
 | [Commodore VIC-20](#commodore-vic-20) | partial | Commodore VIC-20: 209 of 287 ok, 58 flagged, 2026-12-24 | 0 match, 0 close of 20 | Built-in, original optional | 10,266 | 13 | [core](cores/vic20.md), [compat](compat/vic20.md) |
 | [MSX / MSX2](#msx--msx2) | partial | MSX: 445 of 545 ok, 100 flagged, 2026-12-22<br>MSX2: 122 of 149 ok, 27 flagged, 2026-12-22 | msx: 0 match, 4 close of 20; msx2: 0 match, 5 close of 20 | Built-in, original optional | 8,799 | 4 | [core](cores/msx.md), [compat](compat/msx.md) |
@@ -223,7 +223,7 @@ Nintendo. Status: **partial**. Sharp SM510 / SM-5A MCUs from the data books, sho
 
 ### PC Engine / TurboGrafx-16
 
-NEC / Hudson. Status: **partial** (branch `pcengine`). HuC6280 stepped an instruction (or block-transfer byte) at a time against line events; a line-based HuC6270 VDC, the HuC6260 VCE's three dot clocks, the PSG; the SuperGrafx's second VDC and priority mixer. HuCards only: the CD-ROM² unit is not emulated yet.
+NEC / Hudson. Status: **partial** (branch `pcengine`). HuC6280 stepped an instruction (or block-transfer byte) at a time against line events; a line-based HuC6270 VDC, the HuC6260 VCE's three dot clocks, the PSG; the SuperGrafx's second VDC and priority mixer. The CD-ROM² unit (drive, CD-DA, ADPCM, CD / Super / Arcade Card RAM) runs with BeamRacer's own System Card, written from NEC's BIOS manual.
 
 | Variant | Status | Notes |
 |---|---|---|
@@ -233,11 +233,11 @@ NEC / Hudson. Status: **partial** (branch `pcengine`). HuC6280 stepped an instru
 | HuCards: plain, 384 / 768 KB layouts, Street Fighter II' mapper, Populous RAM, copier headers | done |  |
 | Backup RAM (Tennokoe Bank / backup booster) as a battery save | done |  |
 | Two- and six-button pads, turbo switches, multitap (5 players) | done |  |
-| CD-ROM² / TurboGrafx-CD, Super CD-ROM², Arcade Card, System Card replacement | queued | not started; PceCd.cs is a stub. .cue / .bin / .chd images are not opened |
+| CD-ROM² / TurboGrafx-CD, Super CD-ROM², Arcade Card, BeamRacer's own System Card | partial | Discs as .cue / .bin / .iso / .chd or zips read in place. 21 of the 24 Redump discs present pass the 60 s sweep (2026-12-27); with CD-DA playing, Valis II and III reach their title screens and Valis II, Valis IV, Double Dragon II and Puyo Puyo CD their game; Akumajou Dracula X, Record of Lodoss War and Patlabor play their intros and ROM ROM Stadium its menus (pictures checked by hand). R-Type Complete CD, Snatcher and the Super CD-ROM² Taiken Soft Shuu stop. Some System Card routines are not implemented (logged), and there is no kanji font |
 
-Firmware: HuCard games need no firmware. The CD System Card (and BeamRacer's own replacement for it) is part of the CD work, not started. -
+Firmware: BeamRacer's own System Card (src/PceCore/SystemCard, HuC6280 assembly written from NEC's Hu7 CD System BIOS Manual) is built into the core; the library's BIOS section lists it as built-in. Not used: an original System Card image is not loaded.
 
-[how the core is built](cores/pce.md) · [compatibility](compat/pce.md) · [PCENGINE clean-room notes](../cleanroom/PCENGINE.md) · [known issues](known-issues.md#pc-engine--turbografx-16) · [improvements](improvements.md#pc-engine--turbografx-16)
+[how the core is built](cores/pce.md) · [compatibility](compat/pce.md) · [PCENGINE clean-room notes](../cleanroom/PCENGINE.md) · [PCECD clean-room notes](../cleanroom/PCECD.md) · [known issues](known-issues.md#pc-engine--turbografx-16) · [improvements](improvements.md#pc-engine--turbografx-16)
 
 ### Commodore 64
 
@@ -413,6 +413,7 @@ As stated in the repository (the source column says where); `docsite` does not r
 | Game & Watch | Instruction checks on fake ROMs (both chips, LB words, decoder halves, button tables) | `NesTest gwtest --part cpu` | 70 / 70 | gwtest run on branch gw-maps-2 |
 | PC Engine / TurboGrafx-16 | SingleStepTests 65x02 (65C02 opcodes the HuC6280 shares) | `NesTest pcetest --part cpu` | 418,000 / 418,000 | NesTest pcetest run on branch pcengine |
 | PC Engine / TurboGrafx-16 | HuC6280 instructions, cartridge layouts, pads, states, test card | `NesTest pcetest --part ops / --part units` | 0 failed | tools/NesTest/PceTest.cs |
+| PC Engine / TurboGrafx-16 | CD-ROM² unit and System Card: assembler and card build, zipped discs, drive protocol and timing, ADPCM decoding and DMA, the IPL booting a test disc whose program checks the BIOS calls | `NesTest pcecdtest` | 123 / 123 checks | tools/NesTest/PceCdTest.cs, PceCdTest.Units.cs, PceCdTest.Ipl.cs |
 | PC Engine / TurboGrafx-16 | Core checks: state round trip, determinism, rewind, run-ahead, 5-player netplay and movies, damaged states | `NesTest coretest` | all passed | tools/NesTest/CoreTest.Pce.cs |
 | PC Engine / TurboGrafx-16 | Regression baselines | `NesTest baseline check tools/NesTest/baselines/pce-set.json (sgx-set.json)` | 297 + 5 entries | tools/NesTest/baselines |
 | Commodore 64 | Commodore machines: boot, BASIC, keyboard, loading, autostart, states, original ROMs | `NesTest cbmtest --roms <dir>` | all passed | cbmtest run on branch partials-1 (built-in, 193 checks, with the utility cartridges' banking); with --roms on branch cbm-compat2-r3 (252 checks) |
@@ -455,7 +456,7 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 |---|---|---|
 | `src/AtariCore` | 65 | 11,097 |
 | `src/BeamRacer.Avalonia` | 22 | 2,371 |
-| `src/BeamRacer.Host` | 62 | 7,261 |
+| `src/BeamRacer.Host` | 63 | 7,307 |
 | `src/BeamRacer.Libretro` | 23 | 1,469 |
 | `src/BeamRacer.Sdk` | 42 | 788 |
 | `src/CommodoreCore` | 46 | 9,503 |
@@ -468,10 +469,10 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/Mos6502Core` | 6 | 763 |
 | `src/MsxCore` | 31 | 5,694 |
 | `src/MusicCore` | 10 | 2,170 |
-| `src/NesAndroid` | 124 | 21,969 |
-| `src/NesCore` | 351 | 58,899 |
+| `src/NesAndroid` | 125 | 22,016 |
+| `src/NesCore` | 353 | 59,331 |
 | `src/NesEmu` | 140 | 27,906 |
-| `src/PceCore` | 17 | 2,537 |
+| `src/PceCore` | 27 | 7,123 |
 | `src/PmCore` | 23 | 2,501 |
 | `src/Sh2Core` | 5 | 1,251 |
 | `src/SmsCore` | 16 | 2,282 |
@@ -483,8 +484,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `tools/Feasibility` | 3 | 470 |
 | `tools/FeasibilityAndroid` | 1 | 61 |
 | `tools/FeasibilityKernels` | 30 | 5,005 |
-| `tools/NesTest` | 248 | 74,687 |
-| total | 1,475 | 278,808 |
+| `tools/NesTest` | 251 | 75,853 |
+| total | 1,492 | 285,085 |
 
 ## Compatibility statuses
 
