@@ -96,9 +96,9 @@ Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Zippy Race (Japan, Australia) (Ja) | ok | ok |  |
 | Zoom 909 (Japan) | ok | ok |  |
 
-## Master System / Mark III (No-Intro)
+## Master System / Mark III
 
-Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
+Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
 
 | Status | Titles | Share |
 |---|---|---|
@@ -467,9 +467,9 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Zillion II - The Tri Formation (World) | ok | ok |  |
 | Zool - Ninja of the 'Nth' Dimension (Europe) | ok | ok |  |
 
-## Game Gear (No-Intro)
+## Game Gear
 
-Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
+Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
 
 | Status | Titles | Share |
 |---|---|---|

@@ -94,7 +94,7 @@
     {
       "suite": "Regression baselines",
       "command": "NesTest baseline check tools/NesTest/baselines/c64-set.json (c64-tapes.json) --roms <dir>",
-      "result": "c64-set 327 same, c64-tapes 154 same, 0 changed",
+      "result": "c64-set 327 same, 0 changed; c64-tapes 153 same, 0 changed, 1 missing (Storm Warrior renamed in the current set) (2026-12-27)",
       "source": "tools/NesTest/baselines"
     }
   ],
@@ -154,12 +154,18 @@
     },
     {
       "title": "Tapes need the original KERNAL",
-      "detail": "Most commercial tapes start a turbo loader from their first block. With the built-in firmware 77 of a 154-tape sample stopped with a BASIC error and many more at READY; with Commodore's KERNAL 124 of the same 154 were loading or running after 60 s (tape loads take minutes, so many were still loading).",
-      "source": "compat sweeps of the Tapes set on branch commodore (built-in, then NES_CBM_ROMS)"
+      "detail": "Most commercial tapes start a turbo loader from their first block. With the built-in firmware 77 of a 154-tape sample stopped with a BASIC error and many more at READY; with Commodore's KERNAL 124 of the same 154 were loading or running after 60 s on 2026-12-21 (tape loads take minutes, so many were still loading). The 2026-12-27 re-sweep of 153 of them counts 94 ok: the 30 fewer are the sweep's stricter READY. check, not a change in the core (see \"Commodore sweep: READY. read from screen memory\").",
+      "source": "compat sweeps of the Tapes set on branch commodore (built-in, then NES_CBM_ROMS); docs/site/data/compat/c64-tapes.json"
+    },
+    {
+      "title": "Commodore sweep: READY. read from screen memory",
+      "detail": "The compat sweep reads READY. from the text at the KERNAL's screen address (0288h) whatever the VIC-II shows, and at READY. after the app's LOAD / RUN it types RUN again. In the 2026-12-27 re-sweeps 29 tapes and 5 disks that were ok on 2026-12-21 are flagged basic-ready or frozen. On the contact sheet the tapes flagged with LOADING (Wizball, Orion, 007 - A View to a Kill and others) show their loader's or title's picture over a stale LOADING / READY. in screen memory, so those flags are false. Those flagged with RUN (Silent Service, Last Ninja Remix, Golden Axe disk and others) end at RUN / READY. after the sweep's second RUN: the typed RUN may have broken off a loader that runs on the interrupt while BASIC waits (unverified). The c64-tapes baseline (no typing) is unchanged, 153 same.",
+      "source": "tools/NesTest/CompatTest.Cbm.cs, tools/NesTest/CbmTest.cs (Screen), docs/site/data/compat/c64-tapes.json, c64-pp.json",
+      "games": ["Wizball (Europe)", "Orion (Europe)", "Silent Service (Europe)", "Last Ninja Remix (Europe)", "Golden Axe (Europe)", "Ikari Warriors (USA)", "Spy Hunter (USA, Europe)"]
     },
     {
       "title": "Disk loads outlast the sweep",
-      "detail": "On a 152-disk sample of the Preservation Project set (original KERNAL, true 1541) 79 were running after 60 s; on the contact sheet many of the rest are still at SEARCHING / LOADING with the KERNAL's slow serial loader, some report FILE NOT FOUND or stop on a jam (cause not yet found: copy protection, a second disk side or drive timing, unverified).",
+      "detail": "On a 152-disk sample of the Preservation Project set (original KERNAL, true 1541) 79 were running after 60 s on 2026-12-21; the 2026-12-27 re-sweep of the 121 of them still in the current set counts 58 ok (5 fewer of those 121 by the stricter READY. check, see \"Commodore sweep: READY. read from screen memory\"); on the contact sheet many of the rest are still at SEARCHING / LOADING with the KERNAL's slow serial loader, some report FILE NOT FOUND or stop on a jam (cause not yet found: copy protection, a second disk side or drive timing, unverified).",
       "source": "compat sweep of the PP set on branch commodore"
     },
     {

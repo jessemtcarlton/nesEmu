@@ -4,17 +4,17 @@
 
 [All sets](index.md) · [hidden-layer check](../layercheck.md)
 
-Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input; the layer report was on for one frame in 4. Frames are sampled frames in which the mode was in effect on at least one line; share is of the game's sampled frames; shown is the share of each layer's opaque pixels that reached the screen while the mode was in effect, holes the share of front sprite pixels that showed a layer from behind. A game is flagged when the sweep's check found something (see the compatibility page).
+Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input; the layer report was on for one frame in 4. Frames are sampled frames in which the mode was in effect on at least one line; share is of the game's sampled frames; shown is the share of each layer's opaque pixels that reached the screen while the mode was in effect, holes the share of front sprite pixels that showed a layer from behind. A game is flagged when the sweep's check found something (see the compatibility page).
 
 | Mode | Games | Flagged |
 |---|---|---|
 | [interlace double resolution](#interlace-double-resolution) | 1 | 0 |
-| [window plane, part of the line](#window-plane-part-of-the-line) | 49 | 1 |
-| [2-cell column vertical scroll](#2-cell-column-vertical-scroll) | 72 | 1 |
-| [shadow / highlight operator sprites](#shadow--highlight-operator-sprites) | 100 | 0 |
-| [shadow / highlight](#shadow--highlight) | 146 | 0 |
-| [H32](#h32) | 320 | 0 |
-| [window plane, whole line](#window-plane-whole-line) | 340 | 1 |
+| [window plane, part of the line](#window-plane-part-of-the-line) | 49 | 0 |
+| [2-cell column vertical scroll](#2-cell-column-vertical-scroll) | 73 | 0 |
+| [shadow / highlight operator sprites](#shadow--highlight-operator-sprites) | 101 | 0 |
+| [shadow / highlight](#shadow--highlight) | 148 | 0 |
+| [H32](#h32) | 323 | 0 |
+| [window plane, whole line](#window-plane-whole-line) | 342 | 0 |
 
 ## interlace double resolution
 
@@ -22,7 +22,7 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input; the layer r
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| Sonic The Hedgehog 2 (World) (Rev B) | 166 | 18.8% | 1160 | plane A 97.5%, plane A (high) 96%, plane B 41.5%, sprites 96.7%, sprites (high) 100% | 0% | ok |
+| Sonic The Hedgehog 2 (World) (Rev B) | 165 | 18.7% | 1163 | plane A 97.5%, plane A (high) 95.9%, plane B 41%, sprites (behind high planes) 96.7%, sprites (high) 100% | 0% | ok |
 
 ## window plane, part of the line
 
@@ -30,1066 +30,1075 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input; the layer r
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| Raiden Trad (Japan, USA) (En) | 676 | 78.1% | 16 | plane A (high) 79.3%, plane B 78.7%, window 100%, sprites 0.4%, sprites (high) 100% | 0% | flagged: hidden-layer (hidden-layer: sprites) |
-| Australian Rugby League (Europe) | 143 | 20.5% | 1840 | plane A 100%, plane B 61.8%, window 100%, sprites (high) 100% | 0% | ok |
-| Aworg (Japan) (SegaNet) | 433 | 49.7% | 1864 | plane A 99.4%, plane B 45.7%, plane B (high) 100%, window 100%, sprites 89.8% |  | ok |
-| Barkley Shut Up and Jam 2 (USA) | 12 | 1.3% | 4 | plane A 100%, plane A (high) 100% |  | ok |
-| Barkley Shut Up and Jam! (USA, Europe) | 405 | 45.1% | 4 | plane A (high) 87%, plane B 87%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Dangerous Seed (Japan) | 276 | 36.3% | 2056 | plane A 97%, plane B 73.2%, plane B (high) 0%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Devilish - The Next Possession (USA) | 156 | 17.4% | 2972 | plane A 97.5%, plane B 61%, window 99.9%, sprites 99.5%, sprites (high) 100% | 0% | ok |
-| Dragon Ball Z - Buyuu Retsuden (Japan) | 290 | 34.9% | 368 | plane A (high) 92.1%, plane B 0%, plane B (high) 89.2%, window 99.8%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Dragon's Fury (USA, Europe) | 328 | 38.1% | 1768 | plane A 66.9%, plane A (high) 97.1%, plane B 43.4%, plane B (high) 57.1%, window 98.8%, sprites 93.3%, sprites (high) 100% | 0% | ok |
-| Dungeons & Dragons - Warriors of the Eternal Sun (USA, Europe) | 470 | 57% | 1580 | plane A 98.7%, plane A (high) 99.9%, plane B 59.5%, window 99.8%, sprites 98%, sprites (high) 100% | 0% | ok |
-| Elemental Master (USA) | 296 | 33.5% | 2032 | plane A 100%, plane B 90.6%, plane B (high) 0%, window 99.6%, sprites 93.5%, sprites (high) 100% | 0% | ok |
-| FIFA 98 - Road to World Cup (Europe) (En,Fr,Es,It,Sv) | 75 | 10.5% | 1244 | plane A (high) 97.3%, plane B 63.6%, window 98.2%, sprites 100%, sprites (high) 100% | 0% | ok |
-| FIFA Soccer 96 (USA, Europe) (En,Fr,De,Es,It,Sv) | 75 | 8.7% | 1260 | plane A (high) 100%, plane B 64%, window 93%, sprites 100%, sprites (high) 100% | 0% | ok |
-| FIFA Soccer 97 (USA, Europe) (En,Fr,De,Es,It,Sv) | 3 | 0.3% | 1256 | plane B 100% |  | ok |
-| Fire Shark (USA) | 191 | 21.3% | 556 | plane B 60.9%, plane B (high) 79.8%, window 100%, sprites 86.3% |  | ok |
-| Frogger (USA) (Rev 1) | 598 | 67% | 1204 | plane A 99.6%, plane B 61.2%, plane B (high) 100%, window 13.1%, sprites 100% |  | ok |
-| Grind Stormer (USA) | 740 | 82.5% | 636 | plane A 95.9%, plane A (high) 100%, plane B 37.8%, plane B (high) 0%, window 100%, sprites 95.2% |  | ok |
-| Master of Weapon (Japan) | 642 | 72.5% | 48 | plane A (high) 93.4%, window 100%, sprites 0%, sprites (high) 100% | 0% | ok |
-| Mercs (World) | 293 | 34% | 1280 | plane A 95.5%, plane B 73%, window 100%, sprites 75.3%, sprites (high) 100% | 0% | ok |
-| NFL '95 (USA) | 251 | 28% | 2592 | plane A 100%, plane B 88.6%, window 71.9%, sprites 97.9%, sprites (high) 100% | 0% | ok |
-| NFL 98 (USA) | 107 | 11.9% | 3168 | plane A 100%, plane B 85.2%, window 93.6%, sprites 90.5%, sprites (high) 100% | 0% | ok |
-| NHL All-Star Hockey 95 (USA) | 154 | 18.1% | 1212 | plane A 65.7%, plane B 75.1%, plane B (high) 100%, window 95.5%, sprites 100% |  | ok |
-| Ninja Burai Densetsu (Japan) | 60 | 7.6% | 8 | plane A (high) 100% |  | ok |
-| Pele II - World Tournament Soccer (USA, Europe) | 204 | 22.8% | 1848 | plane A (high) 100%, plane B 75.5%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Phelios (USA) | 606 | 68.5% | 1160 | plane A 95.3%, plane B 0%, window 100%, sprites 93.7%, sprites (high) 100% | 0% | ok |
-| Populous (Europe) | 817 | 92.7% | 328 | plane A 99.9%, plane B 0%, plane B (high) 0%, window 99.9%, sprites 100% |  | ok |
-| Prime Time NFL Starring Deion Sanders (USA) | 107 | 11.9% | 3168 | plane A 99.6%, plane B 89.3%, window 100%, sprites 99.5% |  | ok |
-| Pyramid Magic (Japan) (SegaNet) | 402 | 46.4% | 788 | plane A 100%, plane B 97%, window 100%, sprites 99.1% |  | ok |
-| Pyramid Magic II (Japan) (SegaNet) | 362 | 42% | 948 | plane A 99.7%, plane A (high) 99.9%, plane B 60.5%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Pyramid Magic III (Japan) (SegaNet) | 400 | 46.6% | 796 | plane A 100%, plane A (high) 99.9%, plane B 63.6%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Pyramid Magic Special (Japan) (SegaNet) | 400 | 46% | 796 | plane A 99.9%, plane A (high) 99.4%, plane B 37.6%, window 99.9%, sprites (high) 100% | 0% | ok |
-| Quad Challenge (USA) | 512 | 58.8% | 1548 | plane A (high) 100%, plane B 69.7%, window 99.7%, sprites 99%, sprites (high) 100% | 0% | ok |
-| Rings of Power (USA, Europe) | 17 | 2% | 660 | plane A 100%, plane A (high) 100%, plane B 18.6%, window 100% |  | ok |
-| seaQuest DSV (USA) | 17 | 1.9% | 1764 | plane A 51.5%, plane B 12.2%, plane B (high) 100%, window 99.8%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Shadowrun (USA) | 100 | 11.3% | 1920 | plane A (high) 100%, plane B 83.3%, plane B (high) 100%, window 100%, sprites 98.5% |  | ok |
-| TNN Bass Tournament of Champions (USA) | 789 | 88.1% | 288 | plane B (high) 96.3%, sprites (high) 100% | 0% | ok |
-| Todd's Adventures in Slime World (USA) | 286 | 31.8% | 4 | plane A (high) 100%, plane B 33.6%, window 100%, sprites 82.9% |  | ok |
-| Trampoline Terror! (USA) | 676 | 80.7% | 68 | plane A 94.6%, plane A (high) 64.7%, plane B 42.4%, plane B (high) 91.3%, window 100%, sprites 78.4%, sprites (high) 100% | 0% | ok |
-| Traysia (USA) | 91 | 11.4% | 3232 | plane A (high) 100%, plane B 43.6%, window 100%, sprites 100% |  | ok |
-| Truxton (World) | 866 | 96.5% | 132 | plane A (high) 100%, plane B 89.2%, plane B (high) 96.9%, window 100%, sprites 92.2% |  | ok |
-| Twinkle Tale (Japan) | 227 | 27.1% | 2688 | plane A (high) 100%, plane B 85.1%, window 99%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Tyrants - Fight Through Time (USA) | 6 | 0.7% | 1320 | plane A 100%, plane B 98.9% |  | ok |
-| Uzu Keobukseon (Korea) | 154 | 18% | 1212 | plane B 84.5%, window 100%, sprites 94.9%, sprites (high) 100% | 0% | ok |
-| Valis (USA) | 92 | 10.9% | 240 | plane A 99.8%, plane B 63.1%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Valis III (USA) | 471 | 56.1% | 268 | plane A 100%, plane B 18%, window 100% |  | ok |
-| Vapor Trail (USA) | 252 | 29.4% | 2588 | plane A (high) 87.3%, plane B 86.6%, window 100%, sprites 99.7%, sprites (high) 100% | 0% | ok |
-| Wrestle War (Japan, Europe) (En) | 510 | 57.7% | 1456 | plane A 99.4%, plane A (high) 100%, plane B 59.6%, window 100%, sprites 97.3% |  | ok |
-| Ys III (USA) | 553 | 66.5% | 1384 | plane A 1.2%, plane A (high) 100%, plane B 15.5%, plane B (high) 0%, window 100%, sprites 75.9%, sprites (high) 100% | 0% | ok |
-| Zombies Ate My Neighbors (USA) | 389 | 43.4% | 176 | plane B 78.4%, plane B (high) 86.8%, window 99.7%, sprites 100%, sprites (high) 100% | 0% | ok |
+| Australian Rugby League (Europe) | 143 | 20.5% | 1847 | plane A 100%, plane B 61.9%, window 100%, sprites (high) 100% | 0% | ok |
+| Aworg (Japan) (SegaNet) | 433 | 49.8% | 1863 | plane A 99.4%, plane B 45.7%, plane B (high) 100%, window 100%, sprites (behind high planes) 89.7% |  | ok |
+| Barkley Shut Up and Jam 2 (USA) | 15 | 1.7% | 3 | plane A 100%, plane A (high) 100% |  | ok |
+| Barkley Shut Up and Jam! (USA, Europe) | 405 | 45.1% | 3 | plane A (high) 85.3%, plane B 85.8%, window 99.8%, sprites (behind high planes) 96.6%, sprites (high) 100% | 0% | ok |
+| Dangerous Seed (Japan) | 277 | 36.4% | 2055 | plane A 96.9%, plane B 73.2%, plane B (high) 0%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Devilish - The Next Possession (USA) | 156 | 17.4% | 2971 | plane A 97.5%, plane B 60.9%, window 99.9%, sprites (behind high planes) 99.6%, sprites (high) 100% | 0% | ok |
+| Dragon Ball Z - Buyuu Retsuden (Japan) | 288 | 34.6% | 367 | plane A (high) 92.6%, plane B 0%, plane B (high) 88.9%, window 99.8%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Dragon's Fury (USA, Europe) | 327 | 38% | 1767 | plane A 66.9%, plane A (high) 97.2%, plane B 43.4%, plane B (high) 57.1%, window 98.8%, sprites (behind high planes) 93.3%, sprites (high) 100% | 0% | ok |
+| Dungeons & Dragons - Warriors of the Eternal Sun (USA, Europe) | 470 | 57% | 1583 | plane A 98.7%, plane A (high) 99.9%, plane B 59.4%, window 99.8%, sprites (behind high planes) 97%, sprites (high) 100% | 0% | ok |
+| Elemental Master (USA) | 302 | 34.2% | 2035 | plane A 100%, plane B 90.7%, plane B (high) 0%, window 99.6%, sprites (behind high planes) 93.3%, sprites (high) 100% | 0% | ok |
+| FIFA 98 - Road to World Cup (Europe) (En,Fr,Es,It,Sv) | 75 | 10.5% | 1243 | plane A (high) 97.3%, plane B 63.7%, window 98.2%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| FIFA Soccer 96 (USA, Europe) (En,Fr,De,Es,It,Sv) | 76 | 8.9% | 1259 | plane A (high) 100%, plane B 64.3%, window 92.9%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| FIFA Soccer 97 (USA, Europe) (En,Fr,De,Es,It,Sv) | 3 | 0.3% | 1255 | plane B 100% |  | ok |
+| Fire Shark (USA) | 183 | 20.4% | 563 | plane B 59.5%, plane B (high) 79.4%, window 100%, sprites (behind high planes) 84.4% |  | ok |
+| Frogger (USA) (Rev 1) | 598 | 67% | 1203 | plane A 99.6%, plane B 61.3%, plane B (high) 100%, window 13.1%, sprites (behind high planes) 100% |  | ok |
+| Grind Stormer (USA) | 739 | 82.4% | 639 | plane A 95.7%, plane A (high) 100%, plane B 38.1%, plane B (high) 0%, window 100%, sprites (behind high planes) 92.3% |  | ok |
+| Master of Weapon (Japan) | 642 | 72.5% | 47 | plane A (high) 93.4%, window 100%, sprites (high) 100% | 0% | ok |
+| Mercs (World) | 293 | 34% | 1279 | plane A 95.4%, plane B 73%, window 100%, sprites (behind high planes) 75.9%, sprites (high) 100% | 0% | ok |
+| NFL '95 (USA) | 250 | 27.9% | 2595 | plane A 99.5%, plane B 86.6%, window 86.9%, sprites (behind high planes) 99.5%, sprites (high) 100% | 0% | ok |
+| NFL 98 (USA) | 106 | 11.8% | 3171 | plane A 100%, plane B 85.2%, window 93.5%, sprites (behind high planes) 90.5%, sprites (high) 100% | 0% | ok |
+| NHL All-Star Hockey 95 (USA) | 155 | 18.2% | 1211 | plane A 65.7%, plane B 75.1%, plane B (high) 100%, window 95.6%, sprites (behind high planes) 100% |  | ok |
+| Ninja Burai Densetsu (Japan) | 60 | 7.6% | 7 | plane A (high) 100% |  | ok |
+| Pele II - World Tournament Soccer (USA, Europe) | 204 | 22.8% | 1847 | plane A (high) 100%, plane B 75.8%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Phelios (USA) | 607 | 68.6% | 1159 | plane A 95.4%, plane B 0%, window 100%, sprites (behind high planes) 93.8%, sprites (high) 100% | 0% | ok |
+| Populous (Europe) | 816 | 92.6% | 331 | plane A 99.9%, plane B 0%, window 99.9%, sprites (behind high planes) 100% |  | ok |
+| Prime Time NFL Starring Deion Sanders (USA) | 106 | 11.8% | 3171 | plane A 99.8%, plane B 90%, window 100%, sprites (behind high planes) 98.4% |  | ok |
+| Pyramid Magic (Japan) (SegaNet) | 402 | 46.4% | 787 | plane A 100%, plane B 97%, window 100%, sprites (behind high planes) 99.1% |  | ok |
+| Pyramid Magic II (Japan) (SegaNet) | 362 | 42% | 947 | plane A 99.7%, plane A (high) 99.9%, plane B 60.5%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Pyramid Magic III (Japan) (SegaNet) | 399 | 46.4% | 799 | plane A 100%, plane A (high) 99.9%, plane B 63.6%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Pyramid Magic Special (Japan) (SegaNet) | 399 | 45.9% | 799 | plane A 99.9%, plane A (high) 99.4%, plane B 37.6%, window 99.9%, sprites (high) 100% | 0% | ok |
+| Quad Challenge (USA) | 512 | 58.7% | 1547 | plane A (high) 100%, plane B 69.7%, window 99.7%, sprites (behind high planes) 99%, sprites (high) 100% | 0% | ok |
+| Raiden Trad (Japan, USA) (En) | 676 | 78.1% | 15 | plane A (high) 78.5%, plane B 78.4%, window 100%, sprites (behind high planes) 0.4%, sprites (high) 100% | 0% | ok |
+| Rings of Power (USA, Europe) | 17 | 2% | 663 | plane A 100%, plane A (high) 100%, plane B 19.1%, window 100% |  | ok |
+| seaQuest DSV (USA) | 162 | 18.1% | 1775 | plane A 50.7%, plane B 11.8%, plane B (high) 100%, window 99.1%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Shadowrun (USA) | 102 | 11.5% | 1919 | plane A (high) 100%, plane B 83.3%, plane B (high) 100%, window 100%, sprites (behind high planes) 100% |  | ok |
+| TNN Bass Tournament of Champions (USA) | 787 | 87.9% | 299 | plane B (high) 96.3%, sprites (high) 100% | 0% | ok |
+| Todd's Adventures in Slime World (USA) | 284 | 31.6% | 3 | plane A (high) 100%, plane B 34.2%, window 100%, sprites (behind high planes) 80.8% |  | ok |
+| Trampoline Terror! (USA) | 674 | 80.5% | 67 | plane A 94.8%, plane A (high) 64.8%, plane B 42.4%, plane B (high) 91.3%, window 100%, sprites (behind high planes) 78.4%, sprites (high) 100% | 0% | ok |
+| Traysia (USA) | 90 | 11.2% | 3235 | plane A (high) 100%, plane B 43.6%, window 100%, sprites (behind high planes) 100% |  | ok |
+| Truxton (World) | 865 | 96.4% | 135 | plane A (high) 100%, plane B 89.3%, plane B (high) 97.5%, window 100%, sprites (behind high planes) 91.9% |  | ok |
+| Twinkle Tale (Japan) | 227 | 27% | 2687 | plane A (high) 100%, plane B 85.1%, window 99%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Tyrants - Fight Through Time (USA) | 7 | 0.8% | 1327 | plane A 100%, plane B 98.9% |  | ok |
+| Uzu Keobukseon (Korea) | 154 | 18% | 1215 | plane B 84.6%, window 100%, sprites (behind high planes) 94.5%, sprites (high) 100% | 0% | ok |
+| Valis (USA) | 93 | 11% | 243 | plane A 99.9%, plane B 63.1%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Valis III (USA) | 477 | 56.9% | 267 | plane A 100%, plane B 18.7%, window 100% |  | ok |
+| Vapor Trail (USA) | 251 | 29.3% | 2591 | plane A (high) 87.4%, plane B 86.7%, window 100%, sprites (behind high planes) 99.7%, sprites (high) 100% | 0% | ok |
+| Wrestle War (Japan, Europe) (En) | 510 | 57.7% | 1455 | plane A 99.4%, plane A (high) 100%, plane B 59.6%, window 100%, sprites (behind high planes) 97.3% |  | ok |
+| Ys III (USA) | 553 | 66.5% | 1383 | plane A 1.2%, plane A (high) 100%, plane B 15.6%, plane B (high) 0%, window 100%, sprites (behind high planes) 75.9%, sprites (high) 100% | 0% | ok |
+| Zombies Ate My Neighbors (USA) | 389 | 43.4% | 175 | plane A (high) 100%, plane B 78.5%, plane B (high) 86.8%, window 99.7%, sprites (behind high planes) 99.9%, sprites (high) 100% | 0% | ok |
 
 ## 2-cell column vertical scroll
 
-72 games.
+73 games.
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| VS Puyo Puyo Sun (USA, Europe) (Mega Drive Mini 2, Genesis Mini 2) | 669 | 74.5% | 920 | plane A 100%, plane A (high) 94.5%, plane B 71.8%, plane B (high) 62.5%, sprites 0%, sprites (high) 100% | 0% | flagged: hidden-layer (hidden-layer: sprites) |
-| Air Diver (USA) | 606 | 70% | 940 | plane A 100%, plane A (high) 100%, plane B 93.9%, sprites 57.2%, sprites (high) 100% | 0% | ok |
-| Awesome Possum... ...Kicks Dr. Machino's Butt (USA) | 224 | 25.4% | 56 | plane A 97.6%, plane B 76.6%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Back to the Future Part III (USA) | 303 | 33.7% | 4 | plane A 100%, plane B 100%, plane B (high) 100% |  | ok |
-| Battle Mania Daiginjou (Japan, Korea) (Ja) | 327 | 40.7% | 2288 | plane A 95.5%, plane A (high) 95.8%, plane B 25.9%, window 100%, sprites 14.7%, sprites (high) 100% | 0% | ok |
-| Blue Almanac (Japan) | 144 | 17.1% | 624 | plane A 100%, plane A (high) 100%, plane B 83.7%, sprites 100% |  | ok |
-| Cheese Cat-Astrophe Starring Speedy Gonzales (Europe) (En,Fr,De,Es) | 50 | 6.7% | 1048 | plane A 100%, plane B 77.7%, sprites 100% |  | ok |
-| Chester Cheetah - Wild Wild Quest (USA) | 720 | 86.9% | 572 | plane A 88.4%, plane A (high) 100%, plane B 88.6%, sprites 100% |  | ok |
-| Coach K College Basketball (USA) | 118 | 14.1% | 776 | plane A (high) 93.7%, plane B (high) 51.2%, sprites (high) 100% | 0% | ok |
-| Cyborg Justice (USA, Europe) | 142 | 16% | 640 | plane A 75.8%, plane A (high) 100%, plane B 30.2%, sprites 92.1% |  | ok |
-| Dangerous Seed (Japan) | 131 | 17.2% | 676 | plane A (high) 99.7%, plane B (high) 77.2%, sprites 99.5%, sprites (high) 100% | 0% | ok |
-| Davis Cup World Tour (USA, Europe) | 289 | 33.2% | 648 | plane A 91.3%, plane B 65.2%, sprites (high) 100% | 0% | ok |
-| Devilish - The Next Possession (USA) | 109 | 12.2% | 1984 | plane B (high) 100%, window 91.2%, sprites (high) 100% | 0% | ok |
-| Dr. Robotnik's Mean Bean Machine (USA) | 386 | 43% | 2052 | plane A (high) 99.2%, plane B 57.5%, plane B (high) 65.6%, sprites 97.5%, sprites (high) 100% | 0% | ok |
-| Dyna Brothers (Japan) | 18 | 2% | 1544 | plane A (high) 100% |  | ok |
-| Ecco - The Tides of Time (USA) | 94 | 10.5% | 76 | plane A (high) 100%, plane B 86.5%, sprites 87% |  | ok |
-| ESPN Speed World (USA) | 139 | 15.8% | 3040 | plane A 97.3%, plane B 23.1%, sprites 100% |  | ok |
-| Evander Holyfield's 'Real Deal' Boxing (World) | 133 | 14.8% | 4 | plane A (high) 86.4%, plane B 69.6%, sprites 71.7%, sprites (high) 100% | 0% | ok |
-| Exo Squad (USA) | 104 | 12% | 1664 | plane A (high) 88.9%, plane B (high) 74.5%, sprites 46.7%, sprites (high) 100% | 0% | ok |
-| F1 - World Championship Edition (Europe) | 102 | 13.8% | 8 | plane A 82.7%, plane A (high) 83.1%, plane B 69.1%, plane B (high) 79.5%, window 99.2%, sprites (high) 100% | 0% | ok |
-| Family Feud (USA) | 89 | 10.1% | 16 | plane A 100%, plane B 0% |  | ok |
-| Flink (Europe) (En,Fr,De) | 72 | 11.2% | 1532 | plane A 61.9%, plane B (high) 83.1%, sprites (high) 100% | 0% | ok |
-| Formula One (USA) | 490 | 59% | 1448 | plane A 100%, plane A (high) 99.7%, plane B 15.5%, plane B (high) 11.3%, window 100%, sprites (high) 100% | 0% | ok |
-| Gain Ground (USA) | 558 | 64.1% | 1364 | plane A (high) 100%, plane B 93.7%, plane B (high) 27.6%, sprites 97% |  | ok |
-| Gargoyles (USA) | 2 | 0.2% | 4 |  |  | ok |
-| Golden Axe III (Japan) (En) | 180 | 21.2% | 632 | plane A (high) 100%, plane B 81.7%, sprites (high) 100% | 0% | ok |
-| Greatest Heavyweights (USA) | 298 | 33.2% | 4 | plane A 99.3%, plane A (high) 96.2%, plane B 72.3%, plane B (high) 93.1%, sprites 96.5%, sprites (high) 100% | 0% | ok |
-| Hurricanes (Europe) | 71 | 10.3% | 8 | plane A 100%, plane B 0% |  | ok |
-| J. League Pro Striker (Japan) (Rev A) | 82 | 9.6% | 268 | plane A (high) 100%, plane B 89.8%, sprites 98.4% |  | ok |
-| J. League Pro Striker Perfect (Japan) | 83 | 9.8% | 272 | plane A (high) 100%, plane B 90%, sprites 98.4% |  | ok |
-| Jungle Book, The (USA) | 25 | 2.8% | 844 | plane A 98.8%, plane B 98.3%, sprites (high) 100% | 0% | ok |
-| Kawasaki Superbike Challenge (USA, Europe) | 435 | 49% | 1856 | plane A (high) 87.1%, plane B 3.6%, plane B (high) 0%, window 99.7%, sprites (high) 100% | 0% | ok |
-| Landstalker (USA) | 890 | 100% | 16 | plane A 98.8%, plane B 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Lightening Force - Quest for the Darkstar (USA) | 144 | 17.3% | 680 | plane A 100%, plane A (high) 100%, plane B 86.9%, sprites 86.9% |  | ok |
-| M-1 Abrams Battle Tank (USA, Europe) | 897 | 100% | 8 | plane B 86.2%, plane B (high) 100%, window 87.4% |  | ok |
-| McDonald's Treasure Land Adventure (USA) | 343 | 43.1% | 1136 | plane A 100%, plane B 73.8%, sprites 100% |  | ok |
-| MegaPanel (Japan) | 878 | 100% | 44 | plane A 100%, plane A (high) 99.8%, plane B 63.7%, plane B (high) 100%, sprites (high) 100% | 0% | ok |
-| Micro Machines 2 - Turbo Tournament (Europe) (J-Cart) | 646 | 86.7% | 400 | plane A 100%, plane B 70.7%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Mortal Kombat (World) | 141 | 15.7% | 2460 | plane A 100%, plane B 96.2% |  | ok |
-| Mortal Kombat 3 (USA) | 96 | 11.1% | 2748 | plane A 98.5%, plane A (high) 95.4%, plane B 81.3%, sprites (high) 100% | 0% | ok |
-| Nigel Mansell's World Championship Racing (USA) | 289 | 32.2% | 2440 | plane A 98.7%, plane A (high) 100%, plane B 64.3%, sprites (high) 100% | 0% | ok |
-| Panorama Cotton (Japan) | 145 | 16.7% | 1224 | plane A 21.8%, plane A (high) 100%, plane B (high) 84.8%, sprites 40%, sprites (high) 100% | 0% | ok |
-| Party Quiz Mega Q (Japan) | 296 | 33.7% | 2412 | plane A 100%, plane B 94.2%, window 91.3%, sprites 100% |  | ok |
-| Pepenga Pengo (Japan) | 338 | 38% | 180 | plane A 100%, plane B 73% |  | ok |
-| Phantasy Star II - Amia's Adventure (Japan) (SegaNet) | 730 | 83.5% | 676 | plane A 100%, plane B 50.5%, window 100%, sprites 87.3% |  | ok |
-| Phantasy Star II - Anne's Adventure (Japan) (SegaNet) | 731 | 83.6% | 672 | plane A 100%, plane B 50.1%, window 100%, sprites 91.9% |  | ok |
-| Phantasy Star II - Huey's Adventure (Japan) (SegaNet) | 731 | 83.5% | 672 | plane A 100%, plane B 66.6%, window 100%, sprites 97.5% |  | ok |
-| Phantasy Star II - Kinds's Adventure (Japan) (SegaNet) | 731 | 83.5% | 672 | plane A 99.5%, plane B 52.6%, window 100%, sprites 85.7% |  | ok |
-| Phantasy Star II - Nei's Adventure (Japan) (SegaNet) | 731 | 83.6% | 672 | plane A 100%, plane B 66.5%, window 100%, sprites 95.6% |  | ok |
-| Phantasy Star II - Rudger's Adventure (Japan) (SegaNet) | 730 | 83.7% | 676 | plane A 99.8%, plane B 66.7%, window 100%, sprites 94.1% |  | ok |
-| Phantasy Star II - Shilka's Adventure (Japan) (SegaNet) | 731 | 83.4% | 672 | plane A 100%, plane B 50.4%, window 100%, sprites 87.3% |  | ok |
-| Phantasy Star II - Yushis's Adventure (Japan) (SegaNet) | 730 | 83.4% | 676 | plane A 100%, plane B 50.5%, window 100%, sprites 93% |  | ok |
-| Pitfall - The Mayan Adventure (USA) | 3 | 0.3% | 24 |  |  | ok |
-| Psycho Pinball (Europe) (En,Fr,De,Es,It) (Rev 1) | 148 | 19.9% | 36 | plane A 100%, plane A (high) 100%, plane B 57.5% |  | ok |
-| Puggsy (USA) | 4 | 0.4% | 4 |  |  | ok |
-| Puyo Puyo (Japan) | 573 | 63.9% | 1304 | plane A (high) 99.2%, plane B 55.5%, plane B (high) 65.6%, sprites 97.4%, sprites (high) 100% | 0% | ok |
-| Red Zone (USA, Europe) | 70 | 8.3% | 2788 | plane A (high) 55.5%, plane B (high) 52.5%, sprites (high) 100% | 0% | ok |
-| seaQuest DSV (USA) | 17 | 1.9% | 1764 | plane A 51.5%, plane B 12.2%, plane B (high) 100%, window 99.8%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Shining in the Darkness (USA, Europe) | 80 | 8.9% | 12 | plane A 100% |  | ok |
-| Shura no Mon (Japan) | 761 | 89.3% | 476 | plane A 100%, plane A (high) 100%, plane B 76.3%, plane B (high) 96.2%, sprites 70.8% |  | ok |
-| Sonic 3D Blast (USA, Europe, Korea) (En) | 8 | 0.9% | 4 |  |  | ok |
-| Sonic Eraser (Japan) (SegaNet) | 120 | 13.9% | 1852 | plane A (high) 100%, plane B 75.4% |  | ok |
-| Sparkster (USA) | 55 | 6.1% | 3376 | plane A (high) 72.9%, plane B (high) 73.4%, window 95%, sprites 70%, sprites (high) 100% | 0% | ok |
-| Steel Empire (USA) | 43 | 5% | 20 | window 100% |  | ok |
-| Striker (Europe) (En,Fr,De,Es,It) | 33 | 4.5% | 1236 | plane A (high) 100%, plane B 87.3%, sprites (high) 100% | 0% | ok |
-| Sub-Terrania (USA) | 125 | 15.2% | 1252 | plane A 80.3%, plane A (high) 98.4%, plane B 81.3%, plane B (high) 99.2%, sprites (high) 100% | 0% | ok |
-| Toughman Contest (USA, Europe) | 105 | 12.4% | 640 | plane A 92.7%, plane B 85.8%, sprites (high) 100% | 0% | ok |
-| Toy Story (USA) | 8 | 0.9% | 4 |  |  | ok |
-| Verytex (Japan) | 677 | 76.9% | 880 | plane B 92.2%, window 100%, sprites 96% |  | ok |
-| Warsong (USA) | 23 | 2.6% | 212 | plane A 100%, plane B 85.4%, sprites (high) 100% | 0% | ok |
-| Wings of Wor (USA) | 30 | 3.6% | 48 | plane A 100% |  | ok |
-| Yu Yu Hakusho - Makyou Toitsusen (Japan) | 135 | 15.4% | 1392 | plane A 87.7%, plane A (high) 100%, plane B 69.4%, sprites 100%, sprites (high) 100% | 0% | ok |
+| Air Diver (USA) | 541 | 62.4% | 943 | plane A 100%, plane A (high) 100%, plane B 54.6%, sprites (behind high planes) 38.2%, sprites (high) 100% | 0% | ok |
+| Awesome Possum... ...Kicks Dr. Machino's Butt (USA) | 224 | 25.4% | 55 | plane A 97.5%, plane B 76.5%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Back to the Future Part III (USA) | 303 | 33.7% | 3 | plane A 100%, plane B 100%, plane B (high) 100% |  | ok |
+| Battle Mania Daiginjou (Japan, Korea) (Ja) | 327 | 40.8% | 2287 | plane A 95.8%, plane A (high) 96.1%, plane B 25.7%, window 100%, sprites (behind high planes) 9.7%, sprites (high) 100% | 0% | ok |
+| Blue Almanac (Japan) | 145 | 17.2% | 623 | plane A 100%, plane A (high) 100%, plane B 83.7%, sprites (behind high planes) 100% |  | ok |
+| Cheese Cat-Astrophe Starring Speedy Gonzales (Europe) (En,Fr,De,Es) | 45 | 6% | 1067 | plane A 100%, plane B 78.2%, sprites (behind high planes) 100% |  | ok |
+| Chester Cheetah - Wild Wild Quest (USA) | 719 | 86.7% | 579 | plane A 88.3%, plane A (high) 100%, plane B 88.6%, sprites (behind high planes) 100% |  | ok |
+| Coach K College Basketball (USA) | 118 | 14.1% | 775 | plane A (high) 93.8%, plane B (high) 51.4%, sprites (high) 100% | 0% | ok |
+| Cyborg Justice (USA, Europe) | 142 | 16.1% | 643 | plane A 75.8%, plane A (high) 100%, plane B 30.2%, sprites (behind high planes) 92.1% |  | ok |
+| Dangerous Seed (Japan) | 132 | 17.3% | 675 | plane A (high) 99.7%, plane B (high) 77.3%, sprites (behind high planes) 99.5%, sprites (high) 100% | 0% | ok |
+| Davis Cup World Tour (USA, Europe) | 288 | 33.1% | 647 | plane A 91.2%, plane B 65.3%, sprites (high) 100% | 0% | ok |
+| Devilish - The Next Possession (USA) | 109 | 12.2% | 1983 | plane B 0%, plane B (high) 100%, window 91.2%, sprites (high) 100% | 0% | ok |
+| Dr. Robotnik's Mean Bean Machine (USA) | 385 | 42.9% | 2055 | plane A (high) 99.2%, plane B 57.5%, plane B (high) 65.6%, sprites (behind high planes) 96.9%, sprites (high) 100% | 0% | ok |
+| Dyna Brothers (Japan) | 18 | 2% | 1547 | plane A (high) 100% |  | ok |
+| Ecco - The Tides of Time (USA) | 94 | 10.5% | 75 | plane A (high) 100%, plane B 86.5%, sprites (behind high planes) 87% |  | ok |
+| ESPN Speed World (USA) | 139 | 15.8% | 3039 | plane A 97.3%, plane B 23.1%, sprites (behind high planes) 100% |  | ok |
+| Evander Holyfield's 'Real Deal' Boxing (World) | 134 | 14.9% | 3 | plane A (high) 86.4%, plane B 69.6%, sprites (behind high planes) 72.7%, sprites (high) 100% | 0% | ok |
+| Exo Squad (USA) | 103 | 11.9% | 1667 | plane A (high) 88.9%, plane B (high) 74.6%, sprites (behind high planes) 46.4%, sprites (high) 100% | 0% | ok |
+| F1 - World Championship Edition (Europe) | 101 | 13.6% | 11 | plane A 82.7%, plane A (high) 83.1%, plane B 69.1%, plane B (high) 79.5%, window 99.2%, sprites (high) 100% | 0% | ok |
+| Family Feud (USA) | 89 | 10.1% | 15 | plane A 100%, plane B 0% |  | ok |
+| Flink (Europe) (En,Fr,De) | 72 | 11.2% | 1531 | plane A 62%, plane B (high) 83.4%, sprites (high) 100% | 0% | ok |
+| Formula One (USA) | 416 | 55% | 1455 | plane A 99.9%, plane A (high) 100%, plane B 15.6%, plane B (high) 11%, window 100% |  | ok |
+| Gain Ground (USA) | 557 | 64% | 1367 | plane A (high) 100%, plane B 93.7%, plane B (high) 27.6%, sprites (behind high planes) 97.1% |  | ok |
+| Gargoyles (USA) | 2 | 0.2% | 7 |  |  | ok |
+| Golden Axe III (Japan) (En) | 180 | 21.2% | 635 | plane A (high) 100%, plane B 81.6%, sprites (high) 100% | 0% | ok |
+| Greatest Heavyweights (USA) | 297 | 33.1% | 3 | plane A 99.3%, plane A (high) 96.2%, plane B 72.4%, plane B (high) 68.6%, sprites (behind high planes) 96.5%, sprites (high) 100% | 0% | ok |
+| Hurricanes (Europe) | 70 | 10.2% | 11 | plane A 100%, plane B 0% |  | ok |
+| J. League Pro Striker (Japan) (Rev A) | 83 | 9.7% | 283 | plane A (high) 100%, plane B 90%, sprites (behind high planes) 98.4% |  | ok |
+| J. League Pro Striker Perfect (Japan) | 82 | 9.5% | 291 | plane A (high) 100%, plane B 89.5%, sprites (behind high planes) 98.4% |  | ok |
+| Jungle Book, The (USA) | 25 | 2.8% | 843 | plane A 98.9%, plane B 98.3%, sprites (high) 100% | 0% | ok |
+| Kawasaki Superbike Challenge (USA, Europe) | 435 | 49% | 1855 | plane A (high) 87.1%, plane B 3.6%, plane B (high) 0%, window 99.7%, sprites (high) 100% | 0% | ok |
+| Landstalker (USA) | 888 | 100% | 15 | plane A 98.8%, plane B 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Lightening Force - Quest for the Darkstar (USA) | 142 | 17.1% | 687 | plane A (high) 100%, plane B 91.8%, sprites (behind high planes) 86.8% |  | ok |
+| M-1 Abrams Battle Tank (USA, Europe) | 897 | 100% | 7 | plane B 86.4%, plane B (high) 100%, window 87.4% |  | ok |
+| McDonald's Treasure Land Adventure (USA) | 343 | 43.1% | 1135 | plane A 100%, plane B 73.9%, sprites (behind high planes) 100% |  | ok |
+| MegaPanel (Japan) | 880 | 100% | 43 | plane A 100%, plane A (high) 99.8%, plane B 63.7%, plane B (high) 100%, sprites (high) 100% | 0% | ok |
+| Micro Machines 2 - Turbo Tournament (Europe) (J-Cart) | 643 | 86.3% | 411 | plane A 100%, plane B 70.7%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Mortal Kombat (World) | 141 | 15.8% | 2463 | plane A 100%, plane B 96.2% |  | ok |
+| Mortal Kombat 3 (USA) | 96 | 11% | 2751 | plane A 98.5%, plane A (high) 95.5%, plane B 81.2%, sprites (high) 100% | 0% | ok |
+| Nigel Mansell's World Championship Racing (USA) | 288 | 32.1% | 2443 | plane A 98.7%, plane A (high) 100%, plane B 64.3%, sprites (high) 100% | 0% | ok |
+| Panorama Cotton (Japan) | 145 | 16.7% | 1223 | plane A 21.8%, plane A (high) 100%, plane B (high) 84.8%, sprites (behind high planes) 40.1%, sprites (high) 100% | 0% | ok |
+| Party Quiz Mega Q (Japan) | 296 | 33.7% | 2411 | plane A 100%, plane B 94.2%, window 90.8%, sprites (behind high planes) 100% |  | ok |
+| Pepenga Pengo (Japan) | 338 | 37.9% | 179 | plane A 100%, plane B 73% |  | ok |
+| Phantasy Star II - Amia's Adventure (Japan) (SegaNet) | 730 | 83.5% | 675 | plane A 100%, plane B 50.5%, window 100%, sprites (behind high planes) 87.2% |  | ok |
+| Phantasy Star II - Anne's Adventure (Japan) (SegaNet) | 730 | 83.5% | 675 | plane A 100%, plane B 50%, window 100%, sprites (behind high planes) 91.8% |  | ok |
+| Phantasy Star II - Huey's Adventure (Japan) (SegaNet) | 731 | 83.5% | 671 | plane A 100%, plane B 66.7%, window 100%, sprites (behind high planes) 97.4% |  | ok |
+| Phantasy Star II - Kinds's Adventure (Japan) (SegaNet) | 730 | 83.5% | 675 | plane A 99.5%, plane B 52.6%, window 100%, sprites (behind high planes) 85.7% |  | ok |
+| Phantasy Star II - Nei's Adventure (Japan) (SegaNet) | 731 | 83.5% | 671 | plane A 100%, plane B 66.6%, window 100%, sprites (behind high planes) 95.6% |  | ok |
+| Phantasy Star II - Rudger's Adventure (Japan) (SegaNet) | 730 | 83.6% | 675 | plane A 99.8%, plane B 66.6%, window 100%, sprites (behind high planes) 94.1% |  | ok |
+| Phantasy Star II - Shilka's Adventure (Japan) (SegaNet) | 731 | 83.4% | 671 | plane A 100%, plane B 50.4%, window 100%, sprites (behind high planes) 87.2% |  | ok |
+| Phantasy Star II - Yushis's Adventure (Japan) (SegaNet) | 730 | 83.4% | 675 | plane A 100%, plane B 50.5%, window 100%, sprites (behind high planes) 92.9% |  | ok |
+| Pitfall - The Mayan Adventure (USA) | 3 | 0.3% | 23 |  |  | ok |
+| Psycho Pinball (Europe) (En,Fr,De,Es,It) (Rev 1) | 148 | 19.9% | 39 | plane A 100%, plane A (high) 100%, plane B 57.3% |  | ok |
+| Puggsy (USA) | 6 | 0.7% | 3 |  |  | ok |
+| Puyo Puyo (Japan) | 573 | 63.9% | 1303 | plane A (high) 99.2%, plane B 55.6%, plane B (high) 65.6%, sprites (behind high planes) 97.2%, sprites (high) 100% | 0% | ok |
+| Puyo Puyo Tsuu (Japan) (Rev A) | 499 | 60.6% | 1599 | plane A 100%, plane A (high) 99%, plane B 60.2%, sprites (behind high planes) 74.8%, sprites (high) 100% | 0% | ok |
+| Red Zone (USA, Europe) | 70 | 8.3% | 2787 | plane A (high) 53.9%, plane B 58.1%, plane B (high) 50.2%, sprites (behind high planes) 81.5%, sprites (high) 100% | 0% | ok |
+| seaQuest DSV (USA) | 162 | 18.1% | 1775 | plane A 50.7%, plane B 11.8%, plane B (high) 100%, window 99.1%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Shining in the Darkness (USA, Europe) | 81 | 9.1% | 11 | plane A 100% |  | ok |
+| Shura no Mon (Japan) | 761 | 89.3% | 475 | plane A 100%, plane A (high) 100%, plane B 76.4%, plane B (high) 96.2%, sprites (behind high planes) 70.5% |  | ok |
+| Sonic 3D Blast (USA, Europe, Korea) (En) | 7 | 0.8% | 7 |  |  | ok |
+| Sonic Eraser (Japan) (SegaNet) | 120 | 13.9% | 1855 | plane A (high) 100%, plane B 75.2% |  | ok |
+| Sparkster (USA) | 54 | 6% | 3379 | plane A (high) 72.7%, plane B (high) 73.2%, window 95%, sprites (behind high planes) 70.5%, sprites (high) 100% | 0% | ok |
+| Steel Empire (USA) | 44 | 5.1% | 23 | window 100% |  | ok |
+| Striker (Europe) (En,Fr,De,Es,It) | 32 | 4.3% | 1239 | plane A (high) 100%, plane B 87.2%, sprites (high) 100% | 0% | ok |
+| Sub-Terrania (USA) | 125 | 15.2% | 1263 | plane A 80.4%, plane A (high) 98.5%, plane B 81.1%, plane B (high) 99%, sprites (high) 100% | 0% | ok |
+| Toughman Contest (USA, Europe) | 105 | 12.4% | 639 | plane A 92.8%, plane B 86%, sprites (high) 100% | 0% | ok |
+| Toy Story (USA) | 8 | 0.9% | 7 |  |  | ok |
+| Verytex (Japan) | 676 | 77% | 883 | plane B 92%, window 100%, sprites (behind high planes) 96% |  | ok |
+| VS Puyo Puyo Sun (USA, Europe) (Mega Drive Mini 2, Genesis Mini 2) | 669 | 74.6% | 919 | plane A 100%, plane A (high) 94.5%, plane B 71.9%, plane B (high) 62.5%, sprites (behind high planes) 0%, sprites (high) 100% | 0% | ok |
+| Warsong (USA) | 23 | 2.6% | 211 | plane A 100%, plane B 85.7%, sprites (high) 100% | 0% | ok |
+| Wings of Wor (USA) | 30 | 3.6% | 51 | plane A 100% |  | ok |
+| Yu Yu Hakusho - Makyou Toitsusen (Japan) | 135 | 15.4% | 1395 | plane A 87.7%, plane A (high) 100%, plane B 69.2%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
 
 ## shadow / highlight operator sprites
 
-100 games.
+101 games.
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| Aa Harimanada (Japan) | 589 | 66.3% | 1240 | plane A (high) 91%, plane B (high) 52.6%, window 84%, sprites (high) 100% | 0% | ok |
-| Adventures of Mighty Max, The (USA) | 155 | 17.3% | 1212 | plane A 92.6%, plane A (high) 92.4%, plane B 0%, plane B (high) 66.6%, sprites (high) 100% | 0% | ok |
-| Aero the Acro-Bat 2 (USA) | 44 | 4.9% | 1356 | plane A (high) 91.5%, plane B (high) 82.3%, sprites (high) 100% | 0% | ok |
-| Arcus Odyssey (USA) | 433 | 52.7% | 1864 | plane A (high) 99.7%, plane B 59.7%, window 100%, sprites (high) 100% | 0% | ok |
-| Art of Fighting (USA) | 393 | 44.1% | 2012 | plane A 51.4%, plane B (high) 83.2%, window 100%, sprites (high) 100% | 0% | ok |
-| Ayrton Senna's Super Monaco GP II (USA) (En,Ja) | 63 | 7.5% | 1264 | plane B (high) 82.2%, window 96.7%, sprites (high) 100% | 0% | ok |
-| Barkley Shut Up and Jam 2 (USA) | 411 | 45.8% | 1952 | plane A (high) 100%, plane B 53.1% |  | ok |
-| Barkley Shut Up and Jam! (USA, Europe) | 395 | 44% | 2000 | plane A (high) 87%, plane B 86.9%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Battletech - A Game of Armored Combat (USA) | 267 | 29.7% | 1900 | plane A (high) 97%, plane B 63.6%, sprites 99.3%, sprites (high) 100% | 0% | ok |
-| Battletoads-Double Dragon (USA) | 176 | 19.7% | 2432 | plane A (high) 99.3%, plane B (high) 46.3%, sprites (high) 100% | 0% | ok |
-| Bonanza Bros. (USA, Europe, Korea) (En) (Rev B) | 16 | 1.8% | 1224 | plane A 100%, plane A (high) 100% |  | ok |
-| Brutal - Paws of Fury (USA) | 184 | 20.6% | 1916 | plane A (high) 100%, plane B 94.3%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Budokan - The Martial Spirit (Europe) | 366 | 41.5% | 2132 | plane A (high) 97.3%, plane B (high) 0%, sprites (high) 100% | 0% | ok |
-| ClayFighter (USA) | 248 | 27.6% | 2604 | plane A 80.1%, plane A (high) 100%, plane B 61.7%, window 100%, sprites 99.4% |  | ok |
-| Comix Zone (USA) | 25 | 2.8% | 792 | plane B 100% |  | ok |
-| Dr. Robotnik's Mean Bean Machine (USA) | 402 | 44.8% | 1624 | plane A (high) 99.2%, plane B 57.5%, plane B (high) 89.7%, sprites 97.5%, sprites (high) 100% | 0% | ok |
-| F-15 Strike Eagle II (USA) | 97 | 11.2% | 1936 | plane A (high) 99.8%, plane B (high) 43.5%, sprites (high) 100% | 0% | ok |
-| F1 - World Championship Edition (Europe) | 68 | 9.2% | 2196 | plane A 97.8%, plane A (high) 99.4%, plane B 45.7%, window 100%, sprites (high) 100% | 0% | ok |
-| Fantasy Zone (World) (Mega Drive Mini 2, Genesis Mini 2) | 101 | 11.3% | 348 | plane A (high) 81.6%, plane B 45.8%, plane B (high) 0%, window 100%, sprites (high) 100% | 0% | ok |
-| Fatal Fury (USA) | 145 | 16.1% | 652 | plane A (high) 100%, plane B 98.7% |  | ok |
-| FIFA 98 - Road to World Cup (Europe) (En,Fr,Es,It,Sv) | 59 | 8.3% | 1568 | plane A (high) 97.5%, plane B 57%, window 98.2%, sprites 100%, sprites (high) 100% | 0% | ok |
-| FIFA International Soccer (USA, Europe) (En,Fr,De,Es) | 193 | 23.2% | 976 | plane A (high) 99.5%, plane B 82.5%, sprites 99.9%, sprites (high) 100% | 0% | ok |
-| FIFA Soccer 95 (USA, Europe) (En,Fr,De,Es) | 137 | 16.5% | 1592 | plane A (high) 99.3%, plane B 70.2%, sprites 100%, sprites (high) 100% | 0% | ok |
-| FIFA Soccer 96 (USA, Europe) (En,Fr,De,Es,It,Sv) | 108 | 12.6% | 1320 | plane A (high) 94%, plane B 55.6%, window 93.1%, sprites 96.5%, sprites (high) 100% | 0% | ok |
-| FIFA Soccer 97 (USA, Europe) (En,Fr,De,Es,It,Sv) | 107 | 12.4% | 1324 | plane A (high) 100%, plane B 49%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Final Zone (Japan, USA) (En) | 369 | 42.4% | 1248 | plane A (high) 100%, plane B 72.8%, window 100%, sprites 72.8%, sprites (high) 100% | 0% | ok |
-| Formula One (USA) | 21 | 2.5% | 680 | plane A (high) 100%, plane B 98.3% |  | ok |
-| Frank Thomas Big Hurt Baseball (USA, Europe) | 519 | 57.9% | 1244 | plane A (high) 99.8%, plane B 79.3%, sprites 35.9%, sprites (high) 100% | 0% | ok |
-| Gauntlet IV (USA, Europe) (En,Ja) | 58 | 6.7% | 372 | plane B 97.1%, window 100%, sprites 81.8% |  | ok |
-| Genghis Khan II - Clan of the Gray Wolf (USA) | 183 | 20.9% | 1976 | plane A (high) 100%, plane B 78%, plane B (high) 73.4% |  | ok |
-| Gunship (Europe) | 551 | 74% | 636 | plane A (high) 99%, plane B 100%, plane B (high) 0%, window 100%, sprites (high) 100% | 0% | ok |
-| Haunting Starring Polterguy (USA, Europe) | 170 | 20.2% | 1280 | plane A 69.8%, plane B (high) 71.7%, window 84.1%, sprites 87.5%, sprites (high) 100% | 0% | ok |
-| IMG International Tour Tennis (USA, Europe) | 210 | 24.9% | 732 | plane A (high) 98.7%, plane B 70.6%, sprites 94.3%, sprites (high) 100% | 0% | ok |
-| International Rugby (Europe) | 481 | 64.7% | 620 | plane A (high) 90.3%, plane B (high) 66.7%, sprites 79.1%, sprites (high) 100% | 0% | ok |
-| J. League Pro Striker 2 (Japan) | 133 | 17.3% | 1436 | plane A 100%, plane A (high) 90.2%, plane B 44.9%, sprites (high) 100% | 0% | ok |
-| Jammit (USA) | 242 | 28.7% | 2628 | plane A 94.8%, plane A (high) 92%, plane B 46.2%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Journey from Darkness - Strider Returns (USA) | 150 | 16.7% | 616 | plane A (high) 100%, plane B 98.9%, sprites 95.1%, sprites (high) 100% | 0% | ok |
-| Jungle Book, The (USA) | 90 | 10.1% | 696 | plane A (high) 83.8%, plane B (high) 58.4%, sprites 0%, sprites (high) 100% | 0% | ok |
-| Jurassic Park - Rampage Edition (USA, Europe) | 36 | 4.2% | 1060 | plane A 96.8%, plane A (high) 100%, plane B 100%, plane B (high) 88.6%, sprites (high) 100% | 0% | ok |
-| Kawasaki Superbike Challenge (USA, Europe) | 609 | 68.7% | 668 | plane A (high) 87.6%, plane B 32.7%, plane B (high) 0%, window 99.7%, sprites (high) 100% | 0% | ok |
-| Kick Off 3 - European Challenge (Europe) (En,Fr,De,Es,It) | 508 | 68.4% | 952 | plane A (high) 100%, plane B 79.3% |  | ok |
-| Lawnmower Man, The (USA, Europe) | 257 | 28.7% | 2152 | plane A (high) 91.6%, plane B 12%, sprites (high) 100% | 0% | ok |
-| Lost World, The - Jurassic Park (USA, Europe) | 263 | 30.5% | 1868 | plane A 97.7%, plane A (high) 98.4%, plane B 100%, plane B (high) 92.5%, sprites (high) 100% | 0% | ok |
-| Madou Monogatari I (Japan) | 319 | 35.7% | 1312 | plane A (high) 97.4%, plane B 87.2%, plane B (high) 50%, sprites 83.6%, sprites (high) 100% | 0% | ok |
-| Marsupilami (USA) (En,Fr,De,Es,It) | 44 | 5.3% | 452 | plane A (high) 95.2%, plane B 68.1%, sprites (high) 100% | 0% | ok |
-| Mega Turrican (USA) | 361 | 40.2% | 1836 | plane A (high) 93.2%, plane B 1.7%, sprites (high) 100% | 0% | ok |
-| Mig-29 Fighter Pilot (USA) | 405 | 46.6% | 1500 | plane A (high) 100%, plane B 92.6%, plane B (high) 100%, sprites 98.8%, sprites (high) 100% | 0% | ok |
-| Mortal Kombat (World) | 107 | 11.9% | 3168 | plane A (high) 100%, plane B (high) 92.1%, sprites (high) 100% | 0% | ok |
-| Mortal Kombat 3 (USA) | 139 | 16% | 1956 | plane A (high) 85.6%, plane B 82.9%, plane B (high) 88.2%, sprites (high) 100% | 0% | ok |
-| Mutant League Hockey (USA, Europe) | 129 | 15.4% | 1488 | plane B 80.4%, plane B (high) 97.9%, window 100%, sprites 89.1%, sprites (high) 100% | 0% | ok |
-| NBA Hang Time (USA) | 100 | 12% | 772 | plane A (high) 48.5%, plane B (high) 50.9%, sprites (high) 100% | 0% | ok |
-| NBA Live 96 (USA, Europe) | 407 | 47.1% | 1420 | plane A (high) 100%, plane B 89.3%, plane B (high) 93%, sprites 68.1% |  | ok |
-| NBA Live 97 (USA, Europe) | 84 | 9.7% | 3260 | plane B 93.8%, sprites 100%, sprites (high) 100% | 0% | ok |
-| NCAA Final Four Basketball (USA) | 64 | 7.5% | 872 | plane A (high) 100%, plane B (high) 100%, sprites (high) 100% | 0% | ok |
-| NFL Quarterback Club 96 (USA, Europe) | 140 | 15.9% | 2464 | plane A 100%, plane A (high) 61.3%, plane B 41.3%, sprites 36%, sprites (high) 100% | 0% | ok |
-| NHL 96 (USA, Europe) | 435 | 49.8% | 1840 | plane A 100%, plane A (high) 100%, plane B 62.3%, window 100% |  | ok |
-| Panorama Cotton (Japan) | 145 | 16.7% | 1224 | plane A 21.8%, plane A (high) 100%, plane B (high) 84.8%, sprites 40%, sprites (high) 100% | 0% | ok |
-| Pele II - World Tournament Soccer (USA, Europe) | 544 | 60.8% | 1228 | plane A 100%, plane A (high) 90.3%, plane B 77.3%, window 100%, sprites 78.3%, sprites (high) 100% | 0% | ok |
-| PGA Tour Golf III (USA, Europe) | 689 | 82% | 680 | plane A (high) 90.6%, plane B (high) 0%, sprites (high) 100% | 0% | ok |
-| Power Drive (Europe) (En,Fr,De,Es,Pt) | 74 | 10% | 1524 | plane A 100%, plane A (high) 100%, plane B 82.1%, plane B (high) 79.1%, sprites (high) 100% | 0% | ok |
-| Pro Moves Soccer (USA) | 281 | 35.8% | 2128 | plane A (high) 98.1%, plane B (high) 40.8%, sprites (high) 100% | 0% | ok |
-| Puggsy (USA) | 51 | 5.7% | 2120 | plane A 83.9%, plane B 0%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Puyo Puyo (Japan) | 581 | 64.8% | 1016 | plane A (high) 99.2%, plane B 55.5%, plane B (high) 80.9%, sprites 97.4%, sprites (high) 100% | 0% | ok |
-| Rambo III (USA, Europe, Korea) (En) (Rev A) | 599 | 72.8% | 196 | plane A 94.7%, plane A (high) 88.9%, plane B 93.2%, plane B (high) 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Red Zone (USA, Europe) | 78 | 9.2% | 2556 | plane A 75.3%, plane A (high) 74.5%, plane B 98.1%, plane B (high) 74.5%, sprites (high) 100% | 0% | ok |
-| Ristar (USA, Europe) | 28 | 3.3% | 924 | plane A (high) 73.5%, plane B (high) 76.1%, sprites (high) 100% | 0% | ok |
-| Rugby World Cup 95 (USA, Europe) (En,Fr,It) | 201 | 24% | 2720 | plane B 87.6%, sprites 100%, sprites (high) 100% | 0% | ok |
-| seaQuest DSV (USA) | 514 | 57.4% | 1420 | plane A (high) 99%, plane B 77.9%, sprites (high) 100% | 0% | ok |
-| Shadow Blasters (USA) | 319 | 36.8% | 1264 | plane A 100%, plane A (high) 100%, plane B 0%, window 99.6%, sprites (high) 100% | 0% | ok |
-| Shura no Mon (Japan) | 70 | 8.2% | 1880 | plane A (high) 100%, plane B 81.7%, plane B (high) 100%, sprites 65.7% |  | ok |
-| Skitchin' (USA, Europe) | 424 | 50.4% | 1464 | plane A 100%, plane A (high) 98.9%, plane B 23%, sprites (high) 100% | 0% | ok |
-| Sonic 3D Blast (USA, Europe, Korea) (En) | 40 | 4.5% | 472 | plane A (high) 100%, plane B (high) 100%, sprites (high) 100% | 0% | ok |
-| Space Harrier II (World) | 640 | 74% | 1036 | plane A (high) 98.4%, plane B 93.4%, sprites 99.6%, sprites (high) 100% | 0% | ok |
-| Street Racer (Europe) | 486 | 72.8% | 684 | plane A (high) 91.4%, plane B (high) 0%, sprites 44.9%, sprites (high) 100% | 0% | ok |
-| Striker (Europe) (En,Fr,De,Es,It) | 111 | 15% | 1388 | plane A 99.4%, plane A (high) 100%, plane B 63%, sprites (high) 100% | 0% | ok |
-| Sub-Terrania (USA) | 109 | 13.2% | 1316 | plane A 0%, plane A (high) 98.4%, plane B 83.5%, plane B (high) 99.1%, sprites (high) 100% | 0% | ok |
-| Super Skidmarks (Europe) (J-Cart) | 69 | 9.3% | 332 | plane A (high) 95%, plane B 0%, plane B (high) 0%, sprites (high) 100% | 0% | ok |
-| Syndicate (USA, Europe) (En,Fr,De) | 147 | 17.4% | 628 | plane A (high) 100%, plane B (high) 100% |  | ok |
-| Tecmo Super NBA Basketball (USA) | 29 | 3.4% | 368 | plane A (high) 99.7%, sprites (high) 100% | 0% | ok |
-| Teenage Mutant Ninja Turtles - Tournament Fighters (USA) | 190 | 21.2% | 1420 | plane A (high) 91.3%, plane B 65.8%, window 99.8%, sprites (high) 100% | 0% | ok |
-| ToeJam & Earl (USA, Europe, Korea) (En) | 475 | 54.9% | 1532 | plane A (high) 96.1%, plane B 1.5%, window 98.3%, sprites 0%, sprites (high) 100% | 0% | ok |
-| Tommy Lasorda Baseball (USA) (Rev A) | 55 | 6.6% | 3040 | plane A (high) 99.8%, plane B 83.1%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Toughman Contest (USA, Europe) | 391 | 46.2% | 644 | plane A 66.4%, plane B 85.7%, plane B (high) 100%, sprites (high) 100% | 0% | ok |
-| Toy Story (USA) | 175 | 19.5% | 720 | plane A 100%, plane A (high) 98.8%, plane B 0%, plane B (high) 75%, sprites (high) 100% | 0% | ok |
-| Triple Play - Gold Edition (USA) | 182 | 21.3% | 1520 | plane A (high) 98.6%, plane B 52%, sprites 93.8%, sprites (high) 100% | 0% | ok |
-| Triple Play 96 (USA) | 181 | 21.1% | 1520 | plane A (high) 98.6%, plane B 52.1%, sprites 93.4%, sprites (high) 100% | 0% | ok |
-| Turbo OutRun (Japan, Europe) (En) | 485 | 54% | 184 | plane B 84.5%, window 100%, sprites (high) 100% | 0% | ok |
-| Tyrants - Fight Through Time (USA) | 360 | 40.1% | 2156 | plane B 96%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Ultimate Mortal Kombat 3 (USA) | 34 | 3.9% | 2704 | plane A (high) 86.6%, plane B 0%, plane B (high) 97.5%, sprites (high) 100% | 0% | ok |
-| Ultimate Soccer (Europe) (En,Fr,De,Es,It) | 221 | 29.8% | 624 | plane A (high) 100%, plane B (high) 70.4%, sprites 0%, sprites (high) 100% | 0% | ok |
-| Ultraman (Japan) | 75 | 8.8% | 2104 | plane A (high) 100%, plane B 88.7%, sprites 100% |  | ok |
-| Vectorman (USA, Europe) | 338 | 40.4% | 1212 | plane A 18.6%, plane A (high) 94.6%, plane B 59.9%, plane B (high) 93.7%, window 95.3%, sprites 37.7%, sprites (high) 100% | 0% | ok |
-| Vectorman 2 (USA) | 579 | 69.3% | 1268 | plane A 97.1%, window 100%, sprites 89.6%, sprites (high) 100% | 0% | ok |
-| Virtua Fighter 2 (USA, Europe) | 643 | 71.6% | 1024 | plane A 50.2%, plane B 47.8%, plane B (high) 84%, window 100%, sprites (high) 100% | 0% | ok |
-| VR Troopers (USA, Europe) | 37 | 4.1% | 1688 | plane A 78.8%, plane A (high) 100%, plane B 100%, plane B (high) 100%, sprites (high) 100% | 0% | ok |
-| World Series Baseball '96 (USA) | 112 | 12.5% | 2016 | plane A 100%, plane A (high) 100%, plane B 71.2%, sprites 95.4%, sprites (high) 100% | 0% | ok |
-| World Trophy Soccer (USA) | 77 | 8.7% | 604 | plane A 49.3%, plane B (high) 100%, window 76.2% |  | ok |
-| WWF RAW (World) | 609 | 67.9% | 988 | plane A (high) 100%, plane B 92.7%, sprites 99.9% |  | ok |
-| Zombies Ate My Neighbors (USA) | 174 | 19.4% | 940 | plane A 56.9%, plane B (high) 100%, sprites 47% |  | ok |
-| Zoom! (World) | 295 | 34% | 356 | plane A 100%, plane A (high) 98.2%, plane B 94.4%, plane B (high) 76.4%, sprites (high) 100% | 0% | ok |
+| Aa Harimanada (Japan) | 588 | 66.1% | 1243 | plane A (high) 91.2%, plane B (high) 52.7%, window 83.9%, sprites (high) 100% | 0% | ok |
+| Adventures of Mighty Max, The (USA) | 154 | 17.2% | 1215 | plane A 92.6%, plane A (high) 92.4%, plane B 0%, plane B (high) 66.5%, sprites (high) 100% | 0% | ok |
+| Aero the Acro-Bat 2 (USA) | 45 | 5% | 1355 | plane A (high) 91.5%, plane B (high) 82.3%, sprites (high) 100% | 0% | ok |
+| Arcus Odyssey (USA) | 433 | 52.7% | 1863 | plane A (high) 99.7%, plane B 59.7%, window 100%, sprites (high) 100% | 0% | ok |
+| Art of Fighting (USA) | 392 | 44% | 2015 | plane A 47.7%, plane B (high) 82.8%, window 99.8%, sprites (high) 100% | 0% | ok |
+| Ayrton Senna's Super Monaco GP II (USA) (En,Ja) | 63 | 7.5% | 1263 | plane B (high) 82.2%, window 96.7%, sprites (high) 100% | 0% | ok |
+| Barkley Shut Up and Jam 2 (USA) | 411 | 45.8% | 1951 | plane A (high) 100%, plane B 53.1% |  | ok |
+| Barkley Shut Up and Jam! (USA, Europe) | 385 | 42.9% | 2003 | plane A (high) 85.2%, plane B 85.7%, window 99.8%, sprites (behind high planes) 97.8%, sprites (high) 100% | 0% | ok |
+| Battletech - A Game of Armored Combat (USA) | 267 | 29.7% | 1903 | plane A (high) 96.8%, plane B 62.7%, sprites (behind high planes) 99.2%, sprites (high) 100% | 0% | ok |
+| Battletoads-Double Dragon (USA) | 175 | 19.6% | 2435 | plane A (high) 99.3%, plane B (high) 46.3%, sprites (high) 100% | 0% | ok |
+| Brutal - Paws of Fury (USA) | 184 | 20.6% | 1923 | plane A (high) 100%, plane B 94.3%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Budokan - The Martial Spirit (Europe) | 366 | 41.5% | 2131 | plane A (high) 97.3%, plane B (high) 0%, sprites (high) 100% | 0% | ok |
+| ClayFighter (USA) | 247 | 27.5% | 2607 | plane A 80.1%, plane A (high) 100%, plane B 61.3%, window 100%, sprites (behind high planes) 99.4% |  | ok |
+| Comix Zone (USA) | 25 | 2.8% | 795 | plane B 100% |  | ok |
+| Dr. Robotnik's Mean Bean Machine (USA) | 401 | 44.7% | 1627 | plane A (high) 99.2%, plane B 57.5%, plane B (high) 89.7%, sprites (behind high planes) 96.9%, sprites (high) 100% | 0% | ok |
+| F-15 Strike Eagle II (USA) | 95 | 10.9% | 1939 | plane A (high) 99.8%, plane B (high) 43.5%, sprites (high) 100% | 0% | ok |
+| F1 - World Championship Edition (Europe) | 68 | 9.2% | 2195 | plane A 97.8%, plane A (high) 99.4%, plane B 45.7%, window 100%, sprites (high) 100% | 0% | ok |
+| Fantasy Zone (World) (Mega Drive Mini 2, Genesis Mini 2) | 99 | 11% | 355 | plane A (high) 91.9%, plane B 66.6%, plane B (high) 0%, window 100%, sprites (high) 100% | 0% | ok |
+| Fatal Fury (USA) | 144 | 16.1% | 655 | plane A (high) 100%, plane B 98.7% |  | ok |
+| FIFA 98 - Road to World Cup (Europe) (En,Fr,Es,It,Sv) | 60 | 8.4% | 1567 | plane A (high) 97.4%, plane B 57.4%, window 98.2%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| FIFA International Soccer (USA, Europe) (En,Fr,De,Es) | 193 | 23.1% | 979 | plane A (high) 99.5%, plane B 82.5%, sprites (behind high planes) 99.9%, sprites (high) 100% | 0% | ok |
+| FIFA Soccer 95 (USA, Europe) (En,Fr,De,Es) | 140 | 16.9% | 1591 | plane A (high) 99.3%, plane B 70.2%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| FIFA Soccer 96 (USA, Europe) (En,Fr,De,Es,It,Sv) | 108 | 12.6% | 1319 | plane A (high) 94.1%, plane B 55.5%, window 93.1%, sprites (behind high planes) 96.5%, sprites (high) 100% | 0% | ok |
+| FIFA Soccer 97 (USA, Europe) (En,Fr,De,Es,It,Sv) | 107 | 12.4% | 1323 | plane A (high) 100%, plane B 49%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Final Zone (Japan, USA) (En) | 370 | 42.4% | 1247 | plane A (high) 100%, plane B 72.8%, window 100%, sprites (behind high planes) 71.7%, sprites (high) 100% | 0% | ok |
+| Formula One (USA) | 22 | 2.9% | 679 | plane A (high) 100%, plane B 98.3% |  | ok |
+| Frank Thomas Big Hurt Baseball (USA, Europe) | 374 | 41.7% | 1871 | plane A (high) 99.9%, plane B 79.4%, sprites (behind high planes) 36.6%, sprites (high) 100% | 0% | ok |
+| Gauntlet IV (USA, Europe) (En,Ja) | 58 | 6.8% | 371 | plane B 97.1%, window 100%, sprites (behind high planes) 81.9% |  | ok |
+| Genghis Khan II - Clan of the Gray Wolf (USA) | 182 | 20.7% | 1979 | plane A (high) 100%, plane B 78%, plane B (high) 73.4% |  | ok |
+| Greatest Heavyweights (USA) | 1 | 0.1% | 619 | plane A (high) 97.2%, plane B (high) 0%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Gunship (Europe) | 547 | 73.4% | 639 | plane A (high) 99%, plane B 100%, plane B (high) 0%, window 100%, sprites (high) 100% | 0% | ok |
+| Haunting Starring Polterguy (USA, Europe) | 169 | 20.1% | 1283 | plane A 69.8%, plane B (high) 71.7%, window 84.1%, sprites (behind high planes) 87.5%, sprites (high) 100% | 0% | ok |
+| IMG International Tour Tennis (USA, Europe) | 211 | 25.1% | 735 | plane A (high) 98.7%, plane B 70.5%, sprites (behind high planes) 94.2%, sprites (high) 100% | 0% | ok |
+| International Rugby (Europe) | 480 | 64.6% | 623 | plane A (high) 90.3%, plane B (high) 66.7%, sprites (behind high planes) 79.1%, sprites (high) 100% | 0% | ok |
+| J. League Pro Striker 2 (Japan) | 134 | 17.3% | 1435 | plane A 100%, plane A (high) 90.2%, plane B 44.8%, sprites (high) 100% | 0% | ok |
+| Jammit (USA) | 337 | 40% | 2179 | plane A 94.9%, plane A (high) 92%, plane B 48.7%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Journey from Darkness - Strider Returns (USA) | 150 | 16.7% | 619 | plane A (high) 100%, plane B 98.9%, sprites (behind high planes) 99.6%, sprites (high) 100% | 0% | ok |
+| Jungle Book, The (USA) | 90 | 10.1% | 695 | plane A (high) 84.9%, plane B (high) 59.2%, sprites (behind high planes) 0%, sprites (high) 100% | 0% | ok |
+| Jurassic Park - Rampage Edition (USA, Europe) | 36 | 4.3% | 1059 | plane A 96.8%, plane A (high) 100%, plane B 100%, plane B (high) 88.6%, sprites (high) 100% | 0% | ok |
+| Kawasaki Superbike Challenge (USA, Europe) | 605 | 68.1% | 675 | plane A (high) 87.6%, plane B 32.3%, plane B (high) 0%, window 99.7%, sprites (high) 100% | 0% | ok |
+| Kick Off 3 - European Challenge (Europe) (En,Fr,De,Es,It) | 503 | 67.7% | 971 | plane A (high) 100%, plane B 79.3% |  | ok |
+| Lawnmower Man, The (USA, Europe) | 256 | 28.6% | 2151 | plane A 56.8%, plane A (high) 91.6%, plane B 12%, sprites (high) 100% | 0% | ok |
+| Lost World, The - Jurassic Park (USA, Europe) | 261 | 30.3% | 1871 | plane A 97.7%, plane A (high) 98.4%, plane B 100%, plane B (high) 92.5%, sprites (high) 100% | 0% | ok |
+| Madou Monogatari I (Japan) | 318 | 35.6% | 1311 | plane A (high) 97.4%, plane B 87.2%, plane B (high) 50.3%, sprites (behind high planes) 83.5%, sprites (high) 100% | 0% | ok |
+| Marsupilami (USA) (En,Fr,De,Es,It) | 43 | 5.2% | 455 | plane A (high) 96.2%, plane B 69%, sprites (high) 100% | 0% | ok |
+| Mega Turrican (USA) | 360 | 40.1% | 1839 | plane A (high) 93.1%, plane B 1.7%, sprites (high) 100% | 0% | ok |
+| Mig-29 Fighter Pilot (USA) | 401 | 46.1% | 1511 | plane A (high) 100%, plane B 92.6%, plane B (high) 100%, sprites (behind high planes) 98.9%, sprites (high) 100% | 0% | ok |
+| Mortal Kombat (World) | 106 | 11.8% | 3171 | plane A (high) 100%, plane B (high) 92.2%, sprites (high) 100% | 0% | ok |
+| Mortal Kombat 3 (USA) | 138 | 15.9% | 1955 | plane A (high) 85.1%, plane B 83.2%, plane B (high) 88.2%, sprites (high) 100% | 0% | ok |
+| Mutant League Hockey (USA, Europe) | 214 | 25.7% | 1491 | plane B 82.1%, plane B (high) 91.8%, window 100%, sprites (behind high planes) 89.6%, sprites (high) 100% | 0% | ok |
+| NBA Hang Time (USA) | 101 | 12% | 779 | plane A (high) 48.4%, plane B (high) 50.8%, sprites (high) 100% | 0% | ok |
+| NBA Live 96 (USA, Europe) | 544 | 63% | 1419 | plane A (high) 100%, plane B 87%, plane B (high) 93.3%, sprites (behind high planes) 77.2% |  | ok |
+| NBA Live 97 (USA, Europe) | 83 | 9.6% | 3263 | plane B 93.6%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| NCAA Final Four Basketball (USA) | 64 | 7.5% | 871 | plane A (high) 100%, plane B (high) 100%, sprites (high) 100% | 0% | ok |
+| NFL Quarterback Club 96 (USA, Europe) | 138 | 15.6% | 2467 | plane A 100%, plane A (high) 60.9%, plane B 41.1%, sprites (behind high planes) 36.2%, sprites (high) 100% | 0% | ok |
+| NHL 96 (USA, Europe) | 430 | 49.3% | 1847 | plane A 100%, plane A (high) 100%, plane B 62.1%, window 100% |  | ok |
+| Panorama Cotton (Japan) | 145 | 16.7% | 1223 | plane A 21.8%, plane A (high) 100%, plane B (high) 84.8%, sprites (behind high planes) 40.1%, sprites (high) 100% | 0% | ok |
+| Pele II - World Tournament Soccer (USA, Europe) | 540 | 60.3% | 1227 | plane A 100%, plane A (high) 90.1%, plane B 77.4%, window 100%, sprites (behind high planes) 78.2%, sprites (high) 100% | 0% | ok |
+| PGA Tour Golf III (USA, Europe) | 685 | 81.6% | 683 | plane A (high) 90.6%, plane B (high) 0%, sprites (high) 100% | 0% | ok |
+| Power Drive (Europe) (En,Fr,De,Es,Pt) | 73 | 9.9% | 1527 | plane A 100%, plane A (high) 100%, plane B 82.1%, plane B (high) 79.1%, sprites (high) 100% | 0% | ok |
+| Pro Moves Soccer (USA) | 279 | 35.5% | 2127 | plane A (high) 98.1%, plane B (high) 40.8%, sprites (high) 100% | 0% | ok |
+| Puggsy (USA) | 54 | 6% | 2119 | plane A 83.9%, plane B 0%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Puyo Puyo (Japan) | 581 | 64.8% | 1015 | plane A (high) 99.2%, plane B 55.6%, plane B (high) 80.9%, sprites (behind high planes) 97.2%, sprites (high) 100% | 0% | ok |
+| Puyo Puyo Tsuu (Japan) (Rev A) | 221 | 26.9% | 2111 | plane A (high) 100%, plane B 62%, sprites (behind high planes) 77.1%, sprites (high) 100% | 0% | ok |
+| Rambo III (USA, Europe, Korea) (En) (Rev A) | 592 | 72.1% | 195 | plane A 94.2%, plane A (high) 89.1%, plane B 93.2%, plane B (high) 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Red Zone (USA, Europe) | 74 | 8.8% | 2559 | plane A 75.3%, plane A (high) 73.3%, plane B 98.1%, plane B (high) 73.3%, sprites (high) 100% | 0% | ok |
+| Ristar (USA, Europe) | 28 | 3.3% | 931 | plane A (high) 73.7%, plane B (high) 76.1%, sprites (high) 100% | 0% | ok |
+| Rugby World Cup 95 (USA, Europe) (En,Fr,It) | 195 | 23.3% | 2731 | plane B 87.2%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| seaQuest DSV (USA) | 365 | 40.8% | 1423 | plane A (high) 98.6%, plane B 76.4%, sprites (high) 100% | 0% | ok |
+| Shadow Blasters (USA) | 318 | 36.7% | 1263 | plane A 100%, plane A (high) 100%, plane B 0%, window 99.6%, sprites (high) 100% | 0% | ok |
+| Shura no Mon (Japan) | 70 | 8.2% | 1879 | plane A (high) 100%, plane B 81.7%, plane B (high) 100%, sprites (behind high planes) 65.7% |  | ok |
+| Skitchin' (USA, Europe) | 421 | 50% | 1467 | plane A 100%, plane A (high) 99.1%, plane B 23%, sprites (high) 100% | 0% | ok |
+| Sonic 3D Blast (USA, Europe, Korea) (En) | 41 | 4.6% | 483 | plane A (high) 100%, plane B (high) 100%, sprites (high) 100% | 0% | ok |
+| Space Harrier II (World) | 639 | 73.8% | 1039 | plane A (high) 98.4%, plane B 93.4%, sprites (behind high planes) 99.6%, sprites (high) 100% | 0% | ok |
+| Street Racer (Europe) | 488 | 73.4% | 683 | plane A (high) 91.3%, plane B (high) 0%, sprites (behind high planes) 44.9%, sprites (high) 100% | 0% | ok |
+| Striker (Europe) (En,Fr,De,Es,It) | 112 | 15.1% | 1387 | plane A 99.4%, plane A (high) 100%, plane B 63%, sprites (high) 100% | 0% | ok |
+| Sub-Terrania (USA) | 109 | 13.2% | 1327 | plane A 97.5%, plane A (high) 98.5%, plane B 83.4%, plane B (high) 99%, sprites (high) 100% | 0% | ok |
+| Super Skidmarks (Europe) (J-Cart) | 69 | 9.3% | 331 | plane A (high) 95%, plane B 0%, plane B (high) 0%, sprites (high) 100% | 0% | ok |
+| Syndicate (USA, Europe) (En,Fr,De) | 146 | 17.3% | 631 | plane A (high) 100%, plane B (high) 100% |  | ok |
+| Tecmo Super NBA Basketball (USA) | 29 | 3.3% | 367 | plane A (high) 99.7%, sprites (high) 100% | 0% | ok |
+| Teenage Mutant Ninja Turtles - Tournament Fighters (USA) | 188 | 21% | 1423 | plane A (high) 90.9%, plane B 62.7%, window 99.9%, sprites (high) 100% | 0% | ok |
+| ToeJam & Earl (USA, Europe, Korea) (En) | 476 | 54.8% | 1531 | plane A (high) 96.2%, plane B 1.5%, window 98.3%, sprites (behind high planes) 0%, sprites (high) 100% | 0% | ok |
+| Tommy Lasorda Baseball (USA) (Rev A) | 53 | 6.4% | 3039 | plane A (high) 99.8%, plane B 83.2%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Toughman Contest (USA, Europe) | 390 | 46.1% | 647 | plane A 66.5%, plane B 85.9%, plane B (high) 100%, sprites (high) 100% | 0% | ok |
+| Toy Story (USA) | 172 | 19.2% | 723 | plane A 100%, plane A (high) 98.8%, plane B 0%, plane B (high) 75.4%, sprites (high) 100% | 0% | ok |
+| Triple Play - Gold Edition (USA) | 180 | 21% | 1519 | plane A (high) 98.6%, plane B 52.1%, sprites (behind high planes) 93.8%, sprites (high) 100% | 0% | ok |
+| Triple Play 96 (USA) | 179 | 20.9% | 1523 | plane A (high) 98.6%, plane B 51.9%, sprites (behind high planes) 93.4%, sprites (high) 100% | 0% | ok |
+| Turbo OutRun (Japan, Europe) (En) | 486 | 54.1% | 195 | plane B 84.3%, window 100%, sprites (high) 100% | 0% | ok |
+| Ultimate Mortal Kombat 3 (USA) | 34 | 3.9% | 2703 | plane A (high) 86.7%, plane B 0%, plane B (high) 97.5%, sprites (high) 100% | 0% | ok |
+| Ultimate Soccer (Europe) (En,Fr,De,Es,It) | 221 | 29.9% | 623 | plane A (high) 100%, plane B (high) 70.4%, sprites (behind high planes) 0%, sprites (high) 100% | 0% | ok |
+| Ultraman (Japan) | 74 | 8.6% | 2107 | plane A (high) 100%, plane B 88.6%, sprites (behind high planes) 100% |  | ok |
+| Vectorman (USA, Europe) | 338 | 40.5% | 1211 | plane A 18.6%, plane A (high) 94.5%, plane B 59.9%, plane B (high) 93.6%, window 95.3%, sprites (behind high planes) 37.9%, sprites (high) 100% | 0% | ok |
+| Vectorman 2 (USA) | 579 | 69.4% | 1267 | plane A 97.1%, window 100%, sprites (behind high planes) 89.8%, sprites (high) 100% | 0% | ok |
+| Virtua Fighter 2 (USA, Europe) | 642 | 71.6% | 1027 | plane A 50.8%, plane B 46.6%, plane B (high) 84.2%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| VR Troopers (USA, Europe) | 34 | 3.8% | 1703 | plane A 78.1%, plane A (high) 100%, plane B 100%, plane B (high) 100%, sprites (high) 100% | 0% | ok |
+| Wolfchild (USA) | 113 | 12.6% | 1351 | plane A (high) 82.1%, plane B (high) 83%, sprites (high) 100% | 0% | ok |
+| World Series Baseball '96 (USA) | 116 | 12.9% | 2019 | plane A 100%, plane A (high) 100%, plane B 71.5%, sprites (behind high planes) 95.3%, sprites (high) 100% | 0% | ok |
+| World Trophy Soccer (USA) | 76 | 8.6% | 607 | plane A 49.3%, plane B (high) 100%, window 76.4% |  | ok |
+| WWF RAW (World) | 600 | 67% | 991 | plane A (high) 100%, plane B 92.7%, sprites (behind high planes) 99.9% |  | ok |
+| Zombies Ate My Neighbors (USA) | 174 | 19.4% | 939 | plane A 57.1%, plane B (high) 100%, sprites (behind high planes) 47.3% |  | ok |
+| Zoom! (World) | 174 | 20% | 355 | plane A 100%, plane A (high) 99.1%, plane B 94.3%, plane B (high) 76.4%, sprites (high) 100% | 0% | ok |
 
 ## shadow / highlight
 
-146 games.
+148 games.
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| Puyo Puyo Tsuu (Japan) (Rev A) | 121 | 47.3% | 676 | plane A (high) 96.9%, plane B 57.4%, sprites (high) 100% | 0% | flagged: blank-end |
-| Aa Harimanada (Japan) | 589 | 66.3% | 1240 | plane A (high) 91%, plane B (high) 52.6%, window 84%, sprites (high) 100% | 0% | ok |
-| Adventures of Mighty Max, The (USA) | 598 | 66.8% | 20 | plane A 93.9%, plane A (high) 97.6%, plane B 0%, plane B (high) 50.5%, sprites (high) 100% | 0% | ok |
-| Aero the Acro-Bat 2 (USA) | 81 | 9.1% | 1208 | plane A (high) 95.2%, plane B (high) 83.3%, sprites (high) 100% | 0% | ok |
-| Arcus Odyssey (USA) | 433 | 52.7% | 1864 | plane A (high) 99.7%, plane B 59.7%, window 100%, sprites (high) 100% | 0% | ok |
-| Arnold Palmer Tournament Golf (USA, Europe) | 592 | 67.3% | 1228 | plane B (high) 63.4%, window 99.9%, sprites (high) 100% | 0% | ok |
-| Art of Fighting (USA) | 396 | 44.4% | 2012 | plane A 51.4%, plane B (high) 83.3%, window 100%, sprites (high) 100% | 0% | ok |
-| Ayrton Senna's Super Monaco GP II (USA) (En,Ja) | 68 | 8.1% | 1244 | plane B (high) 82.4%, window 97.2%, sprites (high) 100% | 0% | ok |
-| Barkley Shut Up and Jam 2 (USA) | 750 | 83.5% | 4 | plane A 100%, plane A (high) 100%, plane B 61.5%, plane B (high) 97.8%, window 100%, sprites (high) 100% | 0% | ok |
-| Barkley Shut Up and Jam! (USA, Europe) | 898 | 100% | 4 | plane A (high) 97.7%, plane B 87.5%, plane B (high) 81.4%, window 100%, sprites 98.2%, sprites (high) 100% | 0% | ok |
-| Battle Mania Daiginjou (Japan, Korea) (Ja) | 327 | 40.7% | 2288 | plane A 95.5%, plane A (high) 95.8%, plane B 25.9%, window 100%, sprites 14.7%, sprites (high) 100% | 0% | ok |
-| Battletech - A Game of Armored Combat (USA) | 267 | 29.7% | 1900 | plane A (high) 97%, plane B 63.6%, sprites 99.3%, sprites (high) 100% | 0% | ok |
-| Battletoads-Double Dragon (USA) | 176 | 19.7% | 2432 | plane A (high) 99.3%, plane B (high) 46.3%, sprites (high) 100% | 0% | ok |
-| Beast Wrestler (USA) | 178 | 20.3% | 1892 | plane A 100%, plane A (high) 100%, plane B 85.1%, plane B (high) 97.2% |  | ok |
-| Beyond Oasis (USA) | 140 | 17% | 1220 | plane B 100% |  | ok |
-| Bonanza Bros. (USA, Europe, Korea) (En) (Rev B) | 79 | 9% | 1224 | plane A 98.3%, plane A (high) 100%, sprites 100% |  | ok |
-| Brian Lara Cricket (Europe) | 1 | 0.1% | 8 |  |  | ok |
-| Brian Lara Cricket 96 (Europe) (Rev 1) | 1 | 0.1% | 8 |  |  | ok |
-| Brutal - Paws of Fury (USA) | 411 | 45.9% | 1408 | plane A (high) 100%, plane B 96.2%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Budokan - The Martial Spirit (Europe) | 541 | 61.3% | 332 | plane A 100%, plane A (high) 97.3%, plane B 2.5%, plane B (high) 17.1%, window 83.5%, sprites 71.5%, sprites (high) 100% | 0% | ok |
-| Chiki Chiki Boys (USA, Europe) | 36 | 4.2% | 640 | plane A 92.7%, plane A (high) 96.8%, plane B 32%, sprites 100%, sprites (high) 100% | 0% | ok |
-| ClayFighter (USA) | 262 | 29.2% | 2548 | plane A 81%, plane A (high) 100%, plane B 62.1%, window 100%, sprites 99.4% |  | ok |
-| Coach K College Basketball (USA) | 116 | 13.9% | 3132 | plane B 81.5%, plane B (high) 100%, window 100%, sprites (high) 100% | 0% | ok |
-| Comix Zone (USA) | 28 | 3.1% | 788 | plane B 100% |  | ok |
-| Cyborg Justice (USA, Europe) | 5 | 0.6% | 60 |  |  | ok |
-| DJ Boy (USA) | 149 | 16.8% | 604 | plane A 100%, plane A (high) 100%, plane B 63.5% |  | ok |
-| Double Dragon V - The Shadow Falls (USA) | 157 | 18.7% | 1852 | plane A (high) 100%, plane B (high) 98.7%, sprites (high) 100% | 0% | ok |
-| Dr. Robotnik's Mean Bean Machine (USA) | 495 | 55.2% | 84 | plane A 97.4%, plane A (high) 99.2%, plane B 54.2%, plane B (high) 95.6%, sprites 97.5%, sprites (high) 100% | 0% | ok |
-| Ecco the Dolphin (USA, Europe, Korea) (En) | 5 | 0.6% | 108 |  |  | ok |
-| F-15 Strike Eagle II (USA) | 99 | 11.4% | 1936 | plane A (high) 99.8%, plane B (high) 43.5%, sprites (high) 100% | 0% | ok |
-| F1 - World Championship Edition (Europe) | 69 | 9.3% | 2192 | plane A 97.8%, plane A (high) 99.4%, plane B 46.4%, window 100%, sprites (high) 100% | 0% | ok |
-| Fantasy Zone (World) (Mega Drive Mini 2, Genesis Mini 2) | 147 | 16.4% | 164 | plane A (high) 85.3%, plane B 49.1%, plane B (high) 0%, window 100%, sprites (high) 100% | 0% | ok |
-| Fatal Fury (USA) | 215 | 23.9% | 16 | plane A (high) 100%, plane B 98.7% |  | ok |
-| Fatal Fury 2 (USA, Korea) (En) | 67 | 7.5% | 16 | plane A (high) 100% |  | ok |
-| FIFA 98 - Road to World Cup (Europe) (En,Fr,Es,It,Sv) | 433 | 60.6% | 116 | plane A (high) 99.2%, plane B 59.7%, plane B (high) 99.9%, window 98.2%, sprites 100%, sprites (high) 100% | 0% | ok |
-| FIFA International Soccer (USA, Europe) (En,Fr,De,Es) | 225 | 27% | 948 | plane A (high) 99.5%, plane B 84.1%, plane B (high) 100%, sprites 99.9%, sprites (high) 100% | 0% | ok |
-| FIFA Soccer 95 (USA, Europe) (En,Fr,De,Es) | 310 | 37.4% | 284 | plane A 100%, plane A (high) 95.5%, plane B 78.3%, sprites 100%, sprites (high) 100% | 0% | ok |
-| FIFA Soccer 96 (USA, Europe) (En,Fr,De,Es,It,Sv) | 428 | 49.8% | 136 | plane A 100%, plane A (high) 68.9%, plane B 46.4%, window 93%, sprites 94.2%, sprites (high) 100% | 0% | ok |
-| FIFA Soccer 97 (USA, Europe) (En,Fr,De,Es,It,Sv) | 429 | 49.8% | 136 | plane A (high) 97.6%, plane B 63.7%, plane B (high) 50.9%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Final Zone (Japan, USA) (En) | 685 | 78.7% | 800 | plane A (high) 100%, plane B 72.8%, plane B (high) 100%, window 100%, sprites 80.5%, sprites (high) 100% | 0% | ok |
-| Formula One (USA) | 124 | 14.9% | 12 | plane A (high) 100%, plane B 99.3% |  | ok |
-| Frank Thomas Big Hurt Baseball (USA, Europe) | 591 | 65.9% | 988 | plane A (high) 99.8%, plane B 81.7%, sprites 35.9%, sprites (high) 100% | 0% | ok |
-| Gauntlet IV (USA, Europe) (En,Ja) | 58 | 6.7% | 372 | plane B 97.1%, window 100%, sprites 81.8% |  | ok |
-| Genghis Khan II - Clan of the Gray Wolf (USA) | 874 | 100% | 20 | plane A 100%, plane A (high) 100%, plane B 80.7%, plane B (high) 87.7%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Gouketsuji Ichizoku (Japan) | 170 | 23.4% | 928 | plane A (high) 97.7%, plane B 37.8%, sprites (high) 100% | 0% | ok |
-| Greatest Heavyweights (USA) | 334 | 37.2% | 620 | plane A 99.3%, plane A (high) 96.8%, plane B 72.2%, plane B (high) 2.3%, sprites 96.5%, sprites (high) 100% | 0% | ok |
-| Gunship (Europe) | 581 | 78% | 624 | plane A (high) 99%, plane B 100%, plane B (high) 0%, window 100%, sprites (high) 100% | 0% | ok |
-| Haunting Starring Polterguy (USA, Europe) | 404 | 47.9% | 308 | plane A 61.7%, plane B (high) 80.9%, window 83.8%, sprites 88.7%, sprites (high) 100% | 0% | ok |
-| Hyokkori Hyoutan-jima - Daitouryou wo Mezase! (Japan) | 157 | 17.6% | 600 | plane A 59.5%, plane A (high) 100%, plane B 18.9%, plane B (high) 94.7%, sprites 70.2%, sprites (high) 100% | 0% | ok |
-| IMG International Tour Tennis (USA, Europe) | 306 | 36.3% | 604 | plane A (high) 98.9%, plane B 77.3%, plane B (high) 100%, sprites 93.8%, sprites (high) 100% | 0% | ok |
-| Incredible Hulk, The (USA, Europe) | 16 | 1.8% | 764 | plane B 100% |  | ok |
-| International Rugby (Europe) | 485 | 65.3% | 616 | plane A (high) 90.3%, plane B (high) 66.7%, sprites 79.1%, sprites (high) 100% | 0% | ok |
-| J. League Pro Striker 2 (Japan) | 133 | 17.3% | 1436 | plane A 100%, plane A (high) 90.2%, plane B 44.9%, sprites (high) 100% | 0% | ok |
-| Jammit (USA) | 423 | 50.2% | 12 | plane A 94.7%, plane A (high) 94.8%, plane B 46.2%, plane B (high) 94.6%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Journey from Darkness - Strider Returns (USA) | 150 | 16.7% | 616 | plane A (high) 100%, plane B 98.9%, sprites 95.1%, sprites (high) 100% | 0% | ok |
-| Jungle Book, The (USA) | 112 | 12.5% | 652 | plane A 84%, plane A (high) 86.9%, plane B 92.3%, plane B (high) 58.8%, sprites 0%, sprites (high) 100% | 0% | ok |
-| Jurassic Park - Rampage Edition (USA, Europe) | 63 | 7.4% | 952 | plane A 96.8%, plane A (high) 100%, plane B 100%, plane B (high) 88.6%, sprites (high) 100% | 0% | ok |
-| Kawasaki Superbike Challenge (USA, Europe) | 887 | 100% | 8 | plane A (high) 87.6%, plane B 45.5%, plane B (high) 0%, window 99.7%, sprites (high) 100% | 0% | ok |
-| Kick Off 3 - European Challenge (Europe) (En,Fr,De,Es,It) | 743 | 100% | 12 | plane A 100%, plane A (high) 100%, plane B 73.9% |  | ok |
-| Lawnmower Man, The (USA, Europe) | 259 | 28.9% | 2152 | plane A (high) 91.6%, plane B 12%, sprites (high) 100% | 0% | ok |
-| Liberty or Death (USA) | 867 | 100% | 20 | plane A 100%, plane A (high) 100%, plane B 93.1%, plane B (high) 90.2%, sprites (high) 100% | 0% | ok |
-| Lost World, The - Jurassic Park (USA, Europe) | 566 | 65.7% | 1332 | plane A 98.3%, plane A (high) 97.6%, plane B 57.5%, plane B (high) 91.6%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Madou Monogatari I (Japan) | 594 | 66.5% | 1216 | plane A (high) 98.7%, plane B 79.7%, plane B (high) 54.1%, sprites 83.6%, sprites (high) 100% | 0% | ok |
-| Mamono Hunter Youko - Dai 7 no Keishou (Japan) | 62 | 7.3% | 356 | plane A (high) 100%, sprites 93.3% |  | ok |
-| Man Overboard! (Europe) | 549 | 74% | 204 | plane A 88.6%, plane A (high) 100%, plane B 0.5%, plane B (high) 100%, window 100%, sprites 97.4% |  | ok |
-| Marsupilami (USA) (En,Fr,De,Es,It) | 44 | 5.3% | 452 | plane A (high) 95.2%, plane B 68.1%, sprites (high) 100% | 0% | ok |
-| Mega Man - The Wily Wars (Europe) | 74 | 10.6% | 2420 | plane A (high) 100%, plane B (high) 41.5% |  | ok |
-| Mega Turrican (USA) | 441 | 49.1% | 1832 | plane A (high) 93.2%, plane B 1.6%, sprites (high) 100% | 0% | ok |
-| MegaPanel (Japan) | 878 | 100% | 44 | plane A 100%, plane A (high) 99.8%, plane B 63.7%, plane B (high) 100%, sprites (high) 100% | 0% | ok |
-| Metal Fangs (Japan) | 290 | 32.9% | 2436 | plane A (high) 99.1%, plane B 95.1%, plane B (high) 98.9%, sprites (high) 100% | 0% | ok |
-| Mig-29 Fighter Pilot (USA) | 825 | 94.8% | 296 | plane A 88.2%, plane A (high) 100%, plane B 93.6%, plane B (high) 98.3%, sprites 99%, sprites (high) 100% | 0% | ok |
-| Mortal Kombat (World) | 134 | 15% | 3060 | plane A (high) 100%, plane B (high) 84.8%, sprites (high) 100% | 0% | ok |
-| Mortal Kombat 3 (USA) | 165 | 19% | 1864 | plane A 100%, plane A (high) 87.1%, plane B 78.3%, plane B (high) 89%, sprites (high) 100% | 0% | ok |
-| Mortal Kombat II (World) | 50 | 5.6% | 1436 | plane B 99.6%, plane B (high) 96.6%, sprites (high) 100% | 0% | ok |
-| MUSHA - Metallic Uniframe Super Hybrid Armor (USA) | 2 | 0.2% | 1208 | plane A (high) 100%, plane B 75.6%, window 100% |  | ok |
-| Mutant League Hockey (USA, Europe) | 584 | 69.9% | 1236 | plane B 84.4%, plane B (high) 97.9%, window 100%, sprites 94.3%, sprites (high) 100% | 0% | ok |
-| NBA Hang Time (USA) | 101 | 12.1% | 768 | plane A (high) 48.5%, plane B (high) 50.9%, sprites (high) 100% | 0% | ok |
-| NBA Live 95 (USA, Europe) | 280 | 33.4% | 716 | plane A 100%, plane B 80.4%, sprites (high) 100% | 0% | ok |
-| NBA Live 96 (USA, Europe) | 438 | 50.7% | 1296 | plane A 96.6%, plane A (high) 100%, plane B 88.1%, plane B (high) 92.4%, sprites 68.1% |  | ok |
-| NBA Live 97 (USA, Europe) | 126 | 14.6% | 3092 | plane B 94.2%, sprites 100%, sprites (high) 100% | 0% | ok |
-| NBA Showdown '94 (USA, Europe) | 283 | 34.7% | 672 | plane B 81.3%, plane B (high) 83.8%, window 100% |  | ok |
-| NCAA Final Four Basketball (USA) | 74 | 8.7% | 868 | plane A (high) 100%, plane B (high) 100%, sprites (high) 100% | 0% | ok |
-| New 3D Golf Simulation - Devil's Course (Japan) | 149 | 17% | 1248 | plane B (high) 87.4%, window 100% |  | ok |
-| New 3D Golf Simulation - Harukanaru Augusta (Japan) | 133 | 15.3% | 1248 | plane B (high) 79.5%, window 100% |  | ok |
-| New 3D Golf Simulation - Waialae no Kiseki (Japan) | 138 | 15.7% | 1248 | plane B (high) 90.3%, window 100% |  | ok |
-| NFL Quarterback Club 96 (USA, Europe) | 443 | 50.2% | 1824 | plane A 100%, plane A (high) 83.1%, plane B 59.3%, sprites 31.9%, sprites (high) 100% | 0% | ok |
-| NHL 96 (USA, Europe) | 441 | 50.5% | 1832 | plane A 100%, plane A (high) 100%, plane B 62.4%, window 100% |  | ok |
-| Nobunaga no Yabou - Haouden (Japan) | 894 | 100% | 16 | plane A 100%, plane A (high) 99.8%, plane B 85.6%, plane B (high) 96.4%, sprites 72.1%, sprites (high) 100% | 0% | ok |
-| Nobunaga's Ambition (USA) | 853 | 100% | 36 | plane A 100%, plane A (high) 100%, plane B 87.2%, plane B (high) 89.4%, sprites 68.8%, sprites (high) 100% | 0% | ok |
-| Panorama Cotton (Japan) | 145 | 16.7% | 1224 | plane A 21.8%, plane A (high) 100%, plane B (high) 84.8%, sprites 40%, sprites (high) 100% | 0% | ok |
-| Pele II - World Tournament Soccer (USA, Europe) | 547 | 61.1% | 1228 | plane A 100%, plane A (high) 90.3%, plane B 77.4%, window 100%, sprites 78.3%, sprites (high) 100% | 0% | ok |
-| Pele! (USA, Europe) | 75 | 8.4% | 1824 | plane A 100%, plane A (high) 100%, plane B 32.9%, sprites (high) 100% | 0% | ok |
-| PGA Tour Golf III (USA, Europe) | 805 | 95.8% | 228 | plane A (high) 91.1%, plane B (high) 0%, sprites (high) 100% | 0% | ok |
-| Power Drive (Europe) (En,Fr,De,Es,Pt) | 77 | 10.4% | 1512 | plane A 100%, plane A (high) 100%, plane B 82.2%, plane B (high) 79.2%, sprites (high) 100% | 0% | ok |
-| Powerball (USA) | 276 | 32.2% | 1424 | plane A (high) 100%, plane B 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Pro Moves Soccer (USA) | 430 | 54.8% | 204 | plane A (high) 97.9%, plane B (high) 48.9%, sprites (high) 100% | 0% | ok |
-| Puggsy (USA) | 219 | 24.4% | 2120 | plane A 77%, plane B 0%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Puyo Puyo (Japan) | 675 | 75.3% | 48 | plane A (high) 99.2%, plane B 55.4%, plane B (high) 92.6%, sprites 97.4%, sprites (high) 100% | 0% | ok |
-| Rambo III (USA, Europe, Korea) (En) (Rev A) | 771 | 93.7% | 28 | plane A 93.6%, plane A (high) 89%, plane B 93.2%, plane B (high) 98.5%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Red Zone (USA, Europe) | 244 | 28.9% | 2404 | plane A 74.8%, plane A (high) 88.6%, plane B 95.3%, plane B (high) 74.5%, sprites 96.2%, sprites (high) 100% | 0% | ok |
-| Ristar (USA, Europe) | 154 | 18.3% | 596 | plane A (high) 80.3%, plane B 91.3%, plane B (high) 83.3%, sprites 80%, sprites (high) 100% | 0% | ok |
-| Rugby World Cup 95 (USA, Europe) (En,Fr,It) | 218 | 26% | 2696 | plane B 88.4%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Sansan (Japan) | 118 | 13.2% | 160 | plane A (high) 100%, plane B 81.8%, sprites (high) 100% | 0% | ok |
-| seaQuest DSV (USA) | 538 | 60.1% | 1376 | plane A (high) 99%, plane B 77.9%, sprites (high) 100% | 0% | ok |
-| Shadow Blasters (USA) | 319 | 36.8% | 1264 | plane A 100%, plane A (high) 100%, plane B 0%, window 99.6%, sprites (high) 100% | 0% | ok |
-| Shove It! ...The Warehouse Game (USA) | 300 | 33.6% | 1800 | plane A 100%, plane A (high) 100%, plane B 98%, sprites 63.7% |  | ok |
-| Shura no Mon (Japan) | 72 | 8.5% | 1880 | plane A (high) 100%, plane B 81.7%, plane B (high) 100%, sprites 65.7% |  | ok |
-| Skitchin' (USA, Europe) | 544 | 64.6% | 1348 | plane A 100%, plane A (high) 99.5%, plane B 30.1%, sprites (high) 100% | 0% | ok |
-| Sonic 3D Blast (USA, Europe, Korea) (En) | 195 | 21.7% | 472 | plane A 89.7%, plane A (high) 100%, plane B 92.3%, plane B (high) 100%, sprites (high) 100% | 0% | ok |
-| Space Harrier II (World) | 865 | 100% | 64 | plane A (high) 98.3%, plane B 85.6%, sprites 99.4%, sprites (high) 100% | 0% | ok |
-| Spider-Man (USA, Europe) (Acclaim) | 304 | 34.2% | 1204 | plane B 85.1%, plane B (high) 86.9%, sprites (high) 100% | 0% | ok |
-| Spider-Man X-Men - Arcade's Revenge (USA, Europe) | 112 | 12.7% | 1964 | plane B 96.3%, sprites 100% |  | ok |
-| Street Racer (Europe) | 486 | 72.8% | 684 | plane A (high) 91.4%, plane B (high) 0%, sprites 44.9%, sprites (high) 100% | 0% | ok |
-| Street Smart (Japan, USA) (En) | 335 | 37.3% | 1328 | plane A 90.9%, plane B 71.2%, window 100%, sprites (high) 100% | 0% | ok |
-| Striker (Europe) (En,Fr,De,Es,It) | 144 | 19.5% | 1236 | plane A 99.4%, plane A (high) 100%, plane B 68.5%, sprites (high) 100% | 0% | ok |
-| Sub-Terrania (USA) | 222 | 26.9% | 512 | plane A 84.3%, plane A (high) 98.5%, plane B 81.3%, plane B (high) 99.2%, sprites (high) 100% | 0% | ok |
-| Super Skidmarks (Europe) (J-Cart) | 69 | 9.3% | 332 | plane A (high) 95%, plane B 0%, plane B (high) 0%, sprites (high) 100% | 0% | ok |
-| Syndicate (USA, Europe) (En,Fr,De) | 150 | 17.8% | 616 | plane A (high) 100%, plane B (high) 100% |  | ok |
-| Tecmo Super NBA Basketball (USA) | 53 | 6.1% | 352 | plane A (high) 99.7%, sprites (high) 100% | 0% | ok |
-| Teenage Mutant Ninja Turtles - Tournament Fighters (USA) | 207 | 23.1% | 1388 | plane A (high) 91.4%, plane B 65.9%, window 99.8%, sprites (high) 100% | 0% | ok |
-| ToeJam & Earl (USA, Europe, Korea) (En) | 658 | 76.1% | 24 | plane A (high) 96.1%, plane B 7.7%, window 98.4%, sprites 96.2%, sprites (high) 100% | 0% | ok |
-| Tommy Lasorda Baseball (USA) (Rev A) | 831 | 100% | 92 | plane A (high) 100%, plane B 87.4%, plane B (high) 95.2%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Toughman Contest (USA, Europe) | 397 | 46.9% | 640 | plane A 67%, plane B 85.8%, plane B (high) 100%, sprites (high) 100% | 0% | ok |
-| Toy Story (USA) | 175 | 19.5% | 720 | plane A 100%, plane A (high) 98.8%, plane B 0%, plane B (high) 75%, sprites (high) 100% | 0% | ok |
-| Triple Play - Gold Edition (USA) | 429 | 50.1% | 1492 | plane A (high) 98.9%, plane B 75.8%, sprites 93.8%, sprites (high) 100% | 0% | ok |
-| Triple Play 96 (USA) | 427 | 49.9% | 1496 | plane A (high) 98.9%, plane B 75.7%, sprites 93.5%, sprites (high) 100% | 0% | ok |
-| Turbo OutRun (Japan, Europe) (En) | 588 | 65.5% | 116 | plane B 84.5%, window 100%, sprites (high) 100% | 0% | ok |
-| Tyrants - Fight Through Time (USA) | 606 | 67.5% | 644 | plane A 92.5%, plane B 96.9%, plane B (high) 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Ultimate Mortal Kombat 3 (USA) | 584 | 66.9% | 1224 | plane A 98.9%, plane A (high) 86.3%, plane B 52.5%, plane B (high) 98%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Ultimate Soccer (Europe) (En,Fr,De,Es,It) | 221 | 29.8% | 624 | plane A (high) 100%, plane B (high) 70.4%, sprites 0%, sprites (high) 100% | 0% | ok |
-| Ultraman (Japan) | 562 | 65.6% | 44 | plane A (high) 100%, plane B 85.9%, sprites 96.2% |  | ok |
-| Unnecessary Roughness '95 (USA) | 298 | 33.2% | 1000 | plane A (high) 99.8%, plane B (high) 85.7%, sprites (high) 100% | 0% | ok |
-| Vectorman (USA, Europe) | 508 | 60.8% | 916 | plane A 17.3%, plane A (high) 94.3%, plane B 62.9%, plane B (high) 94.9%, window 95.3%, sprites 40.4%, sprites (high) 100% | 0% | ok |
-| Vectorman 2 (USA) | 588 | 70.4% | 1244 | plane A 97.2%, window 100%, sprites 89.7%, sprites (high) 100% | 0% | ok |
-| Virtua Fighter 2 (USA, Europe) | 754 | 84% | 12 | plane A 50.2%, plane A (high) 100%, plane B 52.3%, plane B (high) 84%, window 100%, sprites (high) 100% | 0% | ok |
-| VR Troopers (USA, Europe) | 486 | 54.2% | 656 | plane A 66.1%, plane A (high) 100%, plane B 53.3%, plane B (high) 100%, sprites (high) 100% | 0% | ok |
-| World Cup USA 94 (USA, Europe, Korea) (En,Fr,De,Es,It,Nl,Pt,Sv) | 23 | 2.6% | 12 |  |  | ok |
-| World Series Baseball '95 (USA) | 11 | 1.2% | 12 |  |  | ok |
-| World Series Baseball '96 (USA) | 608 | 67.9% | 12 | plane A 100%, plane A (high) 100%, plane B 76.9%, plane B (high) 90.9%, sprites 99.2%, sprites (high) 100% | 0% | ok |
-| World Series Baseball (USA) | 150 | 16.7% | 636 | plane A 99.7%, plane A (high) 86.4%, plane B 74.9%, plane B (high) 100%, sprites (high) 100% | 0% | ok |
-| World Series Baseball 98 (USA) | 237 | 26.5% | 12 | plane A 100%, plane B 72.2% |  | ok |
-| World Trophy Soccer (USA) | 379 | 42.6% | 44 | plane A 63.3%, plane B (high) 100%, window 85.9%, sprites (high) 100% | 0% | ok |
-| WWF RAW (World) | 661 | 73.7% | 952 | plane A (high) 100%, plane B 91.9%, sprites 99.9% |  | ok |
-| WWF Super WrestleMania (USA, Europe) | 189 | 21.2% | 1236 | plane A (high) 100%, plane B 95% |  | ok |
-| Zombies Ate My Neighbors (USA) | 192 | 21.4% | 868 | plane A 58.7%, plane A (high) 100%, plane B 15.1%, plane B (high) 99.8%, sprites 47% |  | ok |
-| Zoom! (World) | 486 | 56% | 324 | plane A 100%, plane A (high) 98.6%, plane B 94.3%, plane B (high) 65.5%, sprites (high) 100% | 0% | ok |
+| Aa Harimanada (Japan) | 589 | 66.2% | 1239 | plane A (high) 91.2%, plane B (high) 52.7%, window 84%, sprites (high) 100% | 0% | ok |
+| Adventures of Mighty Max, The (USA) | 597 | 66.8% | 19 | plane A 93.9%, plane A (high) 97.5%, plane B 0%, plane B (high) 50.3%, sprites (high) 100% | 0% | ok |
+| Aero the Acro-Bat 2 (USA) | 75 | 8.4% | 1235 | plane A (high) 94.7%, plane B (high) 83.2%, sprites (high) 100% | 0% | ok |
+| Arcus Odyssey (USA) | 433 | 52.7% | 1863 | plane A (high) 99.7%, plane B 59.7%, window 100%, sprites (high) 100% | 0% | ok |
+| Arnold Palmer Tournament Golf (USA, Europe) | 592 | 67.3% | 1227 | plane B (high) 63.4%, window 99.9%, sprites (high) 100% | 0% | ok |
+| Art of Fighting (USA) | 395 | 44.3% | 2015 | plane A 47.7%, plane B (high) 82.9%, window 99.8%, sprites (high) 100% | 0% | ok |
+| Ayrton Senna's Super Monaco GP II (USA) (En,Ja) | 67 | 8% | 1247 | plane B (high) 82.4%, window 97.2%, sprites (high) 100% | 0% | ok |
+| Barkley Shut Up and Jam 2 (USA) | 751 | 83.6% | 3 | plane A 100%, plane A (high) 100%, plane B 61.5%, plane B (high) 97.8%, window 100%, sprites (high) 100% | 0% | ok |
+| Barkley Shut Up and Jam! (USA, Europe) | 898 | 100% | 3 | plane A (high) 97.3%, plane B 86.6%, plane B (high) 83.1%, window 99.9%, sprites (behind high planes) 97.1%, sprites (high) 100% | 0% | ok |
+| Battle Mania Daiginjou (Japan, Korea) (Ja) | 327 | 40.8% | 2287 | plane A 95.8%, plane A (high) 96.1%, plane B 25.7%, window 100%, sprites (behind high planes) 9.7%, sprites (high) 100% | 0% | ok |
+| Battletech - A Game of Armored Combat (USA) | 267 | 29.7% | 1903 | plane A (high) 96.8%, plane B 62.7%, sprites (behind high planes) 99.2%, sprites (high) 100% | 0% | ok |
+| Battletoads-Double Dragon (USA) | 176 | 19.7% | 2431 | plane A (high) 99.3%, plane B (high) 46.3%, sprites (high) 100% | 0% | ok |
+| Beast Wrestler (USA) | 177 | 20.2% | 1895 | plane A 100%, plane A (high) 100%, plane B 85%, plane B (high) 97.2% |  | ok |
+| Beyond Oasis (USA) | 140 | 17.1% | 1219 | plane B 100% |  | ok |
+| Bonanza Bros. (USA, Europe, Korea) (En) (Rev B) | 79 | 9% | 1227 | plane A 98.2%, plane A (high) 100%, sprites (behind high planes) 100% |  | ok |
+| Brian Lara Cricket (Europe) | 1 | 0.1% | 11 |  |  | ok |
+| Brian Lara Cricket 96 (Europe) (Rev 1) | 1 | 0.1% | 11 |  |  | ok |
+| Brutal - Paws of Fury (USA) | 411 | 45.9% | 1415 | plane A (high) 100%, plane B 96.2%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Budokan - The Martial Spirit (Europe) | 539 | 61.2% | 335 | plane A 100%, plane A (high) 97.3%, plane B 4.7%, plane B (high) 16.7%, window 83.6%, sprites (behind high planes) 71.5%, sprites (high) 100% | 0% | ok |
+| Chiki Chiki Boys (USA, Europe) | 36 | 4.2% | 639 | plane A 92.7%, plane A (high) 96.8%, plane B 32%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| ClayFighter (USA) | 262 | 29.2% | 2547 | plane A 81.1%, plane A (high) 100%, plane B 61.7%, window 100%, sprites (behind high planes) 99.4% |  | ok |
+| Coach K College Basketball (USA) | 116 | 13.9% | 3131 | plane B 81.4%, plane B (high) 100%, window 100%, sprites (high) 100% | 0% | ok |
+| Comix Zone (USA) | 28 | 3.1% | 795 | plane B 100% |  | ok |
+| Cyborg Justice (USA, Europe) | 5 | 0.6% | 59 |  |  | ok |
+| DJ Boy (USA) | 150 | 16.8% | 603 | plane A 100%, plane A (high) 100%, plane B 63.5% |  | ok |
+| Double Dragon V - The Shadow Falls (USA) | 158 | 18.7% | 1851 | plane A (high) 100%, plane B (high) 98.7%, sprites (high) 100% | 0% | ok |
+| Dr. Robotnik's Mean Bean Machine (USA) | 494 | 55.1% | 87 | plane A 97.5%, plane A (high) 99.2%, plane B 54.1%, plane B (high) 95.6%, sprites (behind high planes) 96.9%, sprites (high) 100% | 0% | ok |
+| Ecco the Dolphin (USA, Europe, Korea) (En) | 5 | 0.6% | 107 |  |  | ok |
+| F-15 Strike Eagle II (USA) | 97 | 11.2% | 1939 | plane A (high) 99.8%, plane B (high) 43.6%, sprites (high) 100% | 0% | ok |
+| F1 - World Championship Edition (Europe) | 69 | 9.3% | 2191 | plane A 97.8%, plane A (high) 99.4%, plane B 46.4%, window 100%, sprites (high) 100% | 0% | ok |
+| Fantasy Zone (World) (Mega Drive Mini 2, Genesis Mini 2) | 147 | 16.4% | 163 | plane A (high) 91.6%, plane B 69.6%, plane B (high) 0%, window 100%, sprites (high) 100% | 0% | ok |
+| Fatal Fury (USA) | 216 | 24.1% | 15 | plane A (high) 100%, plane B 98.7% |  | ok |
+| Fatal Fury 2 (USA, Korea) (En) | 67 | 7.5% | 15 | plane A (high) 100% |  | ok |
+| FIFA 98 - Road to World Cup (Europe) (En,Fr,Es,It,Sv) | 433 | 60.6% | 115 | plane A (high) 99.2%, plane B 61.1%, plane B (high) 100%, window 98.2%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| FIFA International Soccer (USA, Europe) (En,Fr,De,Es) | 225 | 27% | 947 | plane A 100%, plane A (high) 99.5%, plane B 84%, plane B (high) 100%, sprites (behind high planes) 99.9%, sprites (high) 100% | 0% | ok |
+| FIFA Soccer 95 (USA, Europe) (En,Fr,De,Es) | 311 | 37.5% | 283 | plane A 100%, plane A (high) 95.5%, plane B 78%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| FIFA Soccer 96 (USA, Europe) (En,Fr,De,Es,It,Sv) | 428 | 49.9% | 135 | plane A 100%, plane A (high) 69.1%, plane B 46.1%, window 92.9%, sprites (behind high planes) 94.2%, sprites (high) 100% | 0% | ok |
+| FIFA Soccer 97 (USA, Europe) (En,Fr,De,Es,It,Sv) | 429 | 49.8% | 135 | plane A 100%, plane A (high) 97.6%, plane B 63.5%, plane B (high) 50.7%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Final Zone (Japan, USA) (En) | 686 | 78.6% | 799 | plane A (high) 100%, plane B 72.8%, plane B (high) 100%, window 100%, sprites (behind high planes) 79.2%, sprites (high) 100% | 0% | ok |
+| Formula One (USA) | 126 | 16.7% | 11 | plane A 100%, plane A (high) 100%, plane B 99.2%, window 100% |  | ok |
+| Frank Thomas Big Hurt Baseball (USA, Europe) | 434 | 48.4% | 1027 | plane A (high) 99.9%, plane B 82.1%, sprites (behind high planes) 36.6%, sprites (high) 100% | 0% | ok |
+| Gauntlet IV (USA, Europe) (En,Ja) | 58 | 6.8% | 371 | plane B 97.1%, window 100%, sprites (behind high planes) 81.9% |  | ok |
+| Genghis Khan II - Clan of the Gray Wolf (USA) | 879 | 100% | 15 | plane A 100%, plane A (high) 100%, plane B 80.7%, plane B (high) 87.7%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Gouketsuji Ichizoku (Japan) | 170 | 23.4% | 927 | plane A (high) 97.7%, plane B 37.8%, sprites (high) 100% | 0% | ok |
+| Greatest Heavyweights (USA) | 332 | 37% | 619 | plane A 99.3%, plane A (high) 96.8%, plane B 72.3%, plane B (high) 2.1%, sprites (behind high planes) 96.6%, sprites (high) 100% | 0% | ok |
+| Gunship (Europe) | 581 | 78% | 623 | plane A (high) 99%, plane B 100%, plane B (high) 0%, window 100%, sprites (high) 100% | 0% | ok |
+| Haunting Starring Polterguy (USA, Europe) | 402 | 47.7% | 307 | plane A 61.7%, plane B (high) 81.1%, window 83.7%, sprites (behind high planes) 88.7%, sprites (high) 100% | 0% | ok |
+| Hyokkori Hyoutan-jima - Daitouryou wo Mezase! (Japan) | 156 | 17.5% | 603 | plane A 59.3%, plane A (high) 100%, plane B 18.7%, plane B (high) 94.8%, sprites (behind high planes) 70.4%, sprites (high) 100% | 0% | ok |
+| IMG International Tour Tennis (USA, Europe) | 306 | 36.3% | 607 | plane A (high) 98.8%, plane B 77.3%, plane B (high) 100%, sprites (behind high planes) 93.8%, sprites (high) 100% | 0% | ok |
+| Incredible Hulk, The (USA, Europe) | 15 | 1.7% | 763 | plane B 100% |  | ok |
+| International Rugby (Europe) | 484 | 65.1% | 619 | plane A (high) 90.3%, plane B (high) 66.8%, sprites (behind high planes) 79.1%, sprites (high) 100% | 0% | ok |
+| J. League Pro Striker 2 (Japan) | 134 | 17.3% | 1435 | plane A 100%, plane A (high) 90.2%, plane B 44.8%, sprites (high) 100% | 0% | ok |
+| Jammit (USA) | 536 | 63.6% | 19 | plane A 94.8%, plane A (high) 94%, plane B 48.5%, plane B (high) 94.6%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Journey from Darkness - Strider Returns (USA) | 150 | 16.7% | 619 | plane A (high) 100%, plane B 98.9%, sprites (behind high planes) 99.6%, sprites (high) 100% | 0% | ok |
+| Jungle Book, The (USA) | 112 | 12.5% | 651 | plane A 94.3%, plane A (high) 87.7%, plane B 92.1%, plane B (high) 59.4%, sprites (behind high planes) 0%, sprites (high) 100% | 0% | ok |
+| Jurassic Park - Rampage Edition (USA, Europe) | 63 | 7.4% | 951 | plane A 96.8%, plane A (high) 100%, plane B 100%, plane B (high) 88.6%, sprites (high) 100% | 0% | ok |
+| Kawasaki Superbike Challenge (USA, Europe) | 888 | 100% | 7 | plane A (high) 87.6%, plane B 45.6%, plane B (high) 0%, window 99.7%, sprites (high) 100% | 0% | ok |
+| Kick Off 3 - European Challenge (Europe) (En,Fr,De,Es,It) | 742 | 99.9% | 15 | plane A 100%, plane A (high) 100%, plane B 73.9% |  | ok |
+| Lawnmower Man, The (USA, Europe) | 260 | 29.1% | 2151 | plane A 56.8%, plane A (high) 91.6%, plane B 12%, sprites (high) 100% | 0% | ok |
+| Liberty or Death (USA) | 866 | 100% | 15 | plane A 100%, plane A (high) 100%, plane B 93.1%, plane B (high) 90.1%, sprites (high) 100% | 0% | ok |
+| Lost World, The - Jurassic Park (USA, Europe) | 566 | 65.7% | 1331 | plane A 98.2%, plane A (high) 97.6%, plane B 57.4%, plane B (high) 91.7%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Madou Monogatari I (Japan) | 594 | 66.4% | 1215 | plane A (high) 98.7%, plane B 79.7%, plane B (high) 54.2%, sprites (behind high planes) 83.5%, sprites (high) 100% | 0% | ok |
+| Mamono Hunter Youko - Dai 7 no Keishou (Japan) | 62 | 7.3% | 355 | plane A (high) 100%, sprites (behind high planes) 93.3% |  | ok |
+| Man Overboard! (Europe) | 546 | 73.6% | 787 | plane A 88.6%, plane B 0.4%, window 100%, sprites (behind high planes) 97.4% |  | ok |
+| Marsupilami (USA) (En,Fr,De,Es,It) | 44 | 5.3% | 451 | plane A (high) 96.2%, plane B 69%, sprites (high) 100% | 0% | ok |
+| Mega Man - The Wily Wars (Europe) | 73 | 10.5% | 2423 | plane A (high) 100%, plane B (high) 41.5% |  | ok |
+| Mega Turrican (USA) | 439 | 48.9% | 1839 | plane A (high) 93.1%, plane B 1.6%, sprites (high) 100% | 0% | ok |
+| MegaPanel (Japan) | 880 | 100% | 43 | plane A 100%, plane A (high) 99.8%, plane B 63.7%, plane B (high) 100%, sprites (high) 100% | 0% | ok |
+| Metal Fangs (Japan) | 290 | 33% | 2435 | plane A (high) 99.1%, plane B 95.2%, plane B (high) 98.9%, sprites (high) 100% | 0% | ok |
+| Mig-29 Fighter Pilot (USA) | 825 | 94.8% | 295 | plane A 88.4%, plane A (high) 100%, plane B 93.6%, plane B (high) 98.2%, sprites (behind high planes) 99%, sprites (high) 100% | 0% | ok |
+| Mortal Kombat (World) | 133 | 14.9% | 3063 | plane A (high) 100%, plane B (high) 84.8%, sprites (high) 100% | 0% | ok |
+| Mortal Kombat 3 (USA) | 164 | 18.9% | 1863 | plane A 100%, plane A (high) 86.8%, plane B 77.9%, plane B (high) 89.3%, sprites (high) 100% | 0% | ok |
+| Mortal Kombat II (World) | 49 | 5.5% | 1439 | plane B 99.6%, plane B (high) 96.5%, sprites (high) 100% | 0% | ok |
+| MUSHA - Metallic Uniframe Super Hybrid Armor (USA) | 1 | 0.1% | 1211 | plane A (high) 100%, plane B 91.7%, window 100% |  | ok |
+| Mutant League Hockey (USA, Europe) | 583 | 69.9% | 1235 | plane B 83.9%, plane B (high) 91.8%, window 100%, sprites (behind high planes) 93%, sprites (high) 100% | 0% | ok |
+| NBA Hang Time (USA) | 102 | 12.1% | 775 | plane A (high) 48.4%, plane B (high) 50.8%, sprites (high) 100% | 0% | ok |
+| NBA Live 95 (USA, Europe) | 280 | 33.4% | 715 | plane A 100%, plane B 80.4%, sprites (high) 100% | 0% | ok |
+| NBA Live 96 (USA, Europe) | 575 | 66.6% | 1295 | plane A 98.1%, plane A (high) 100%, plane B 86%, plane B (high) 92.9%, sprites (behind high planes) 77.2% |  | ok |
+| NBA Live 97 (USA, Europe) | 126 | 14.6% | 3091 | plane B 94%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| NBA Showdown '94 (USA, Europe) | 285 | 34.9% | 671 | plane B 81.4%, window 100% |  | ok |
+| NCAA Final Four Basketball (USA) | 74 | 8.6% | 871 | plane A (high) 100%, plane B (high) 100%, sprites (high) 100% | 0% | ok |
+| New 3D Golf Simulation - Devil's Course (Japan) | 150 | 17% | 1247 | plane B (high) 88.2%, window 100% |  | ok |
+| New 3D Golf Simulation - Harukanaru Augusta (Japan) | 135 | 15.5% | 1247 | plane B (high) 80.2%, window 100% |  | ok |
+| New 3D Golf Simulation - Waialae no Kiseki (Japan) | 139 | 15.8% | 1247 | plane B (high) 90.9%, window 100% |  | ok |
+| NFL Quarterback Club 96 (USA, Europe) | 443 | 50.2% | 1823 | plane A 100%, plane A (high) 83.1%, plane B 59.3%, sprites (behind high planes) 31.9%, sprites (high) 100% | 0% | ok |
+| NHL 96 (USA, Europe) | 439 | 50.3% | 1839 | plane A 100%, plane A (high) 100%, plane B 62.2%, window 100% |  | ok |
+| Nobunaga no Yabou - Haouden (Japan) | 891 | 100% | 19 | plane A 100%, plane A (high) 99.8%, plane B 85.6%, plane B (high) 96.4%, sprites (behind high planes) 72.1%, sprites (high) 100% | 0% | ok |
+| Nobunaga's Ambition (USA) | 857 | 100% | 35 | plane A 100%, plane A (high) 100%, plane B 87.3%, plane B (high) 89.4%, sprites (behind high planes) 68.8%, sprites (high) 100% | 0% | ok |
+| Panorama Cotton (Japan) | 145 | 16.7% | 1223 | plane A 21.8%, plane A (high) 100%, plane B (high) 84.8%, sprites (behind high planes) 40.1%, sprites (high) 100% | 0% | ok |
+| Pele II - World Tournament Soccer (USA, Europe) | 544 | 60.8% | 1223 | plane A 100%, plane A (high) 90.1%, plane B 77.5%, window 100%, sprites (behind high planes) 78.2%, sprites (high) 100% | 0% | ok |
+| Pele! (USA, Europe) | 75 | 8.4% | 1823 | plane A 100%, plane A (high) 100%, plane B 34.7%, window 100%, sprites (high) 100% | 0% | ok |
+| PGA Tour Golf III (USA, Europe) | 821 | 97.9% | 227 | plane A (high) 91.3%, plane B (high) 0%, sprites (high) 100% | 0% | ok |
+| Power Drive (Europe) (En,Fr,De,Es,Pt) | 76 | 10.3% | 1515 | plane A 100%, plane A (high) 100%, plane B 82.2%, plane B (high) 79.2%, sprites (high) 100% | 0% | ok |
+| Powerball (USA) | 276 | 32.2% | 1423 | plane A (high) 100%, plane B 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Pro Moves Soccer (USA) | 430 | 54.8% | 211 | plane A (high) 97.9%, plane B (high) 48.9%, sprites (high) 100% | 0% | ok |
+| Puggsy (USA) | 219 | 24.4% | 2119 | plane A 77.2%, plane B 0%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Puyo Puyo (Japan) | 674 | 75.1% | 47 | plane A (high) 99.2%, plane B 55.5%, plane B (high) 92.4%, sprites (behind high planes) 97.2%, sprites (high) 100% | 0% | ok |
+| Puyo Puyo Tsuu (Japan) (Rev A) | 570 | 69.3% | 1251 | plane A 100%, plane A (high) 98.8%, plane B 61.6%, sprites (behind high planes) 74.8%, sprites (high) 100% | 0% | ok |
+| Rambo III (USA, Europe, Korea) (En) (Rev A) | 769 | 93.7% | 27 | plane A 93.7%, plane A (high) 89.3%, plane B 93.3%, plane B (high) 99.2%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Red Zone (USA, Europe) | 239 | 28.3% | 2407 | plane A 74.8%, plane A (high) 88.5%, plane B 95.4%, plane B (high) 73.3%, sprites (behind high planes) 96.2%, sprites (high) 100% | 0% | ok |
+| Ristar (USA, Europe) | 153 | 18.2% | 599 | plane A (high) 80.5%, plane B 90.7%, plane B (high) 83.4%, sprites (behind high planes) 86.6%, sprites (high) 100% | 0% | ok |
+| Rugby World Cup 95 (USA, Europe) (En,Fr,It) | 215 | 25.7% | 2699 | plane B 88.1%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Sansan (Japan) | 117 | 13.1% | 163 | plane A (high) 100%, plane B 81.8%, sprites (high) 100% | 0% | ok |
+| seaQuest DSV (USA) | 393 | 43.9% | 1375 | plane A 72.8%, plane A (high) 98.6%, plane B 76.5%, plane B (high) 100%, sprites (high) 100% | 0% | ok |
+| Shadow Blasters (USA) | 319 | 36.8% | 1263 | plane A 100%, plane A (high) 100%, plane B 0%, window 99.6%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Shining in the Darkness (USA, Europe) | 1 | 0.1% | 331 | plane A 100% |  | ok |
+| Shove It! ...The Warehouse Game (USA) | 298 | 33.4% | 1803 | plane A 100%, plane A (high) 100%, plane B 98%, sprites (behind high planes) 63.9% |  | ok |
+| Shura no Mon (Japan) | 73 | 8.6% | 1879 | plane A (high) 100%, plane B 81.7%, plane B (high) 100%, sprites (behind high planes) 65.7% |  | ok |
+| Skitchin' (USA, Europe) | 543 | 64.5% | 1351 | plane A 100%, plane A (high) 99.5%, plane B 30%, sprites (high) 100% | 0% | ok |
+| Sonic 3D Blast (USA, Europe, Korea) (En) | 196 | 21.9% | 483 | plane A 89.7%, plane A (high) 100%, plane B 92.3%, plane B (high) 100%, sprites (high) 100% | 0% | ok |
+| Space Harrier II (World) | 866 | 100% | 63 | plane A (high) 98.3%, plane B 85.6%, sprites (behind high planes) 99.4%, sprites (high) 100% | 0% | ok |
+| Spider-Man (USA, Europe) (Acclaim) | 304 | 34.3% | 1203 | plane B 85.1%, plane B (high) 86.9%, sprites (high) 100% | 0% | ok |
+| Spider-Man X-Men - Arcade's Revenge (USA, Europe) | 74 | 8.4% | 2115 | plane B 95.8%, sprites (behind high planes) 100% |  | ok |
+| Street Racer (Europe) | 488 | 73.4% | 683 | plane A (high) 91.3%, plane B (high) 0%, sprites (behind high planes) 44.9%, sprites (high) 100% | 0% | ok |
+| Street Smart (Japan, USA) (En) | 338 | 37.7% | 1299 | plane A 90.2%, plane B 71.6%, window 100%, sprites (high) 100% | 0% | ok |
+| Striker (Europe) (En,Fr,De,Es,It) | 144 | 19.5% | 1239 | plane A 99.4%, plane A (high) 100%, plane B 68.4%, sprites (high) 100% | 0% | ok |
+| Sub-Terrania (USA) | 227 | 27.5% | 515 | plane A 84.8%, plane A (high) 98.6%, plane B 80.3%, plane B (high) 99%, sprites (high) 100% | 0% | ok |
+| Super Skidmarks (Europe) (J-Cart) | 69 | 9.3% | 331 | plane A (high) 95%, plane B 0%, plane B (high) 0%, sprites (high) 100% | 0% | ok |
+| Syndicate (USA, Europe) (En,Fr,De) | 150 | 17.8% | 615 | plane A (high) 100%, plane B (high) 100% |  | ok |
+| Tecmo Super NBA Basketball (USA) | 53 | 6.1% | 351 | plane A (high) 99.7%, sprites (high) 100% | 0% | ok |
+| Teenage Mutant Ninja Turtles - Tournament Fighters (USA) | 206 | 23% | 1391 | plane A (high) 90.9%, plane B 62.7%, window 99.9%, sprites (high) 100% | 0% | ok |
+| ToeJam & Earl (USA, Europe, Korea) (En) | 660 | 75.9% | 7 | plane A (high) 96.3%, plane B 7.7%, window 98.4%, sprites (behind high planes) 96.2%, sprites (high) 100% | 0% | ok |
+| Tommy Lasorda Baseball (USA) (Rev A) | 833 | 100% | 91 | plane A (high) 100%, plane B 87.4%, plane B (high) 95.2%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Toughman Contest (USA, Europe) | 397 | 46.9% | 639 | plane A 67%, plane B 86%, plane B (high) 100%, sprites (high) 100% | 0% | ok |
+| Toy Story (USA) | 172 | 19.2% | 723 | plane A 100%, plane A (high) 98.8%, plane B 0%, plane B (high) 75.4%, sprites (high) 100% | 0% | ok |
+| Triple Play - Gold Edition (USA) | 429 | 50.1% | 1495 | plane A (high) 98.8%, plane B 75.9%, sprites (behind high planes) 93.9%, sprites (high) 100% | 0% | ok |
+| Triple Play 96 (USA) | 425 | 49.6% | 1495 | plane A (high) 98.8%, plane B 75.7%, sprites (behind high planes) 93.5%, sprites (high) 100% | 0% | ok |
+| Turbo OutRun (Japan, Europe) (En) | 606 | 67.5% | 119 | plane B 84.5%, window 100%, sprites (high) 100% | 0% | ok |
+| Tyrants - Fight Through Time (USA) | 607 | 67.6% | 647 | plane A 92.6%, plane B 96.7%, plane B (high) 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Ultimate Mortal Kombat 3 (USA) | 584 | 66.9% | 1223 | plane A 98.9%, plane A (high) 86.4%, plane B 52.4%, plane B (high) 98%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Ultimate Soccer (Europe) (En,Fr,De,Es,It) | 221 | 29.9% | 623 | plane A (high) 100%, plane B (high) 70.4%, sprites (behind high planes) 0%, sprites (high) 100% | 0% | ok |
+| Ultraman (Japan) | 562 | 65.6% | 47 | plane A 100%, plane A (high) 100%, plane B 85.9%, sprites (behind high planes) 96.2% |  | ok |
+| Unnecessary Roughness '95 (USA) | 302 | 33.7% | 1003 | plane A (high) 99.8%, plane B (high) 85.8%, sprites (behind high planes) 86.2%, sprites (high) 100% | 0% | ok |
+| Vectorman (USA, Europe) | 507 | 60.8% | 919 | plane A 17.3%, plane A (high) 94.3%, plane B 62.9%, plane B (high) 94.9%, window 95.3%, sprites (behind high planes) 40.6%, sprites (high) 100% | 0% | ok |
+| Vectorman 2 (USA) | 588 | 70.5% | 1243 | plane A 97.1%, window 100%, sprites (behind high planes) 89.9%, sprites (high) 100% | 0% | ok |
+| Virtua Fighter 2 (USA, Europe) | 755 | 84.2% | 11 | plane A 50.8%, plane A (high) 100%, plane B 51.3%, plane B (high) 84.3%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| VR Troopers (USA, Europe) | 486 | 54.2% | 663 | plane A 66%, plane A (high) 100%, plane B 52.8%, plane B (high) 100%, sprites (high) 100% | 0% | ok |
+| Wolfchild (USA) | 137 | 15.3% | 1287 | plane A 100%, plane A (high) 82.1%, plane B 0%, plane B (high) 83.1%, sprites (high) 100% | 0% | ok |
+| World Cup USA 94 (USA, Europe, Korea) (En,Fr,De,Es,It,Nl,Pt,Sv) | 24 | 2.7% | 11 |  |  | ok |
+| World Series Baseball '95 (USA) | 11 | 1.2% | 11 | plane A 100%, plane B 0% |  | ok |
+| World Series Baseball '96 (USA) | 607 | 67.7% | 11 | plane A 100%, plane A (high) 100%, plane B 76.9%, plane B (high) 90.9%, sprites (behind high planes) 99.2%, sprites (high) 100% | 0% | ok |
+| World Series Baseball (USA) | 150 | 16.8% | 639 | plane A 100%, plane A (high) 86.4%, plane B 74.9%, sprites (high) 100% | 0% | ok |
+| World Series Baseball 98 (USA) | 236 | 26.3% | 11 | plane A 100%, plane B 72.1% |  | ok |
+| World Trophy Soccer (USA) | 380 | 42.8% | 43 | plane A 63.3%, plane B (high) 100%, window 86%, sprites (high) 100% | 0% | ok |
+| WWF RAW (World) | 660 | 73.7% | 955 | plane A (high) 100%, plane B 92%, sprites (behind high planes) 99.9% |  | ok |
+| WWF Super WrestleMania (USA, Europe) | 189 | 21.2% | 1235 | plane A (high) 100%, plane B 95% |  | ok |
+| Zombies Ate My Neighbors (USA) | 192 | 21.4% | 871 | plane A 59%, plane A (high) 100%, plane B 5%, plane B (high) 99.8%, sprites (behind high planes) 47.3% |  | ok |
+| Zoom! (World) | 487 | 56.1% | 323 | plane A 100%, plane A (high) 99.3%, plane B 94.3%, plane B (high) 79.3%, sprites (high) 100% | 0% | ok |
 
 ## H32
 
-320 games.
+323 games.
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| 3 Ninjas Kick Back (USA) | 701 | 84.5% | 324 | plane A 96.2%, plane A (high) 100%, plane B 60.9%, plane B (high) 0%, window 100%, sprites 99.6% |  | ok |
-| Addams Family Values (Europe) (En,Fr,De) | 742 | 100% | 16 | plane A 99.9%, plane A (high) 81.5%, plane B 75%, sprites 99.7%, sprites (high) 100% | 0% | ok |
-| Addams Family, The (USA, Europe) | 840 | 100% | 4 | plane A 92.2%, plane A (high) 100%, plane B 82.7%, sprites 99.9%, sprites (high) 100% | 0% | ok |
-| Adventures of Mighty Max, The (USA) | 894 | 99.9% | 20 | plane A 87.1%, plane A (high) 97.6%, plane B 91.4%, plane B (high) 51.6%, sprites (high) 100% | 0% | ok |
-| Adventures of Rocky and Bullwinkle and Friends, The (USA) | 838 | 100% | 56 | plane A 94.8%, plane A (high) 99.2%, plane B 49.3%, plane B (high) 91.3%, window 100%, sprites 97.7%, sprites (high) 100% | 0% | ok |
-| Aero the Acro-Bat 2 (USA) | 204 | 22.8% | 468 | plane A 82%, plane A (high) 97.9%, plane B 60.4%, plane B (high) 66.6%, sprites (high) 100% | 0% | ok |
-| Aerobiz (USA) | 882 | 100% | 52 | plane A 100%, plane B 76.7%, sprites (high) 100% | 0% | ok |
-| Aerobiz Supersonic (USA) | 804 | 91.4% | 320 | plane A 100%, plane A (high) 100%, plane B 83.9%, plane B (high) 90.1%, sprites 100% |  | ok |
-| Air Buster (USA) | 790 | 100% | 72 | plane A 99.6%, plane B 93.4%, plane B (high) 100%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Air Diver (USA) | 6 | 0.7% | 580 | plane A 100% |  | ok |
-| Aladdin (USA) | 1 | 0.1% | 4 |  |  | ok |
-| Alien Storm (World) | 431 | 51.8% | 352 | plane A 99.3%, plane A (high) 100%, plane B (high) 93.8%, sprites 29.8%, sprites (high) 100% | 0% | ok |
-| Animaniacs (USA) | 35 | 3.9% | 496 | plane A 100%, plane A (high) 100%, plane B 8%, sprites 100% |  | ok |
-| Arcus Odyssey (USA) | 310 | 37.8% | 304 | plane A 100%, plane A (high) 100%, plane B 83.8%, sprites 84%, sprites (high) 100% | 0% | ok |
-| Arrow Flash (USA) | 798 | 89% | 404 | plane A 100%, plane A (high) 100%, plane B 96%, window 100%, sprites 99.8%, sprites (high) 100% | 0% | ok |
-| Ayrton Senna's Super Monaco GP II (USA) (En,Ja) | 502 | 59.6% | 1380 | plane B 77.7%, plane B (high) 92.2%, window 96%, sprites 82.3%, sprites (high) 100% | 0% | ok |
-| B.O.B. (USA, Europe) | 767 | 88.1% | 112 | plane A 96.1%, plane B 5.3%, window 97.4%, sprites 85%, sprites (high) 100% | 0% | ok |
-| Barbie Super Model (USA) | 872 | 100% | 8 | plane A 90.9%, plane A (high) 100%, plane B 59.5%, sprites 97.8% |  | ok |
-| Barkley Shut Up and Jam 2 (USA) | 454 | 50.6% | 4 | plane A 100%, plane A (high) 100%, plane B 95%, plane B (high) 97.8%, window 100%, sprites (high) 100% | 0% | ok |
-| Barkley Shut Up and Jam! (USA, Europe) | 898 | 100% | 4 | plane A (high) 97.7%, plane B 87.5%, plane B (high) 81.4%, window 100%, sprites 98.2%, sprites (high) 100% | 0% | ok |
-| Bass Masters Classic - Pro Edition (USA) | 819 | 91.3% | 320 | plane A 95.3%, plane A (high) 99.4%, plane B 66.7%, plane B (high) 78.3%, sprites 96.3%, sprites (high) 100% | 0% | ok |
-| Batman Forever (World) | 733 | 81.6% | 8 | plane A 100%, plane A (high) 100%, plane B 59.8%, plane B (high) 99.4%, sprites 100% |  | ok |
-| Battle Mania Daiginjou (Japan, Korea) (Ja) | 350 | 43.6% | 356 | plane A 98.4%, plane B 90.1%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Battletoads-Double Dragon (USA) | 860 | 96.2% | 148 | plane A 99.9%, plane A (high) 99.3%, plane B 71.6%, plane B (high) 46.3%, window 100%, sprites (high) 100% | 0% | ok |
-| Beast Wrestler (USA) | 839 | 95.7% | 240 | plane A 93.7%, plane A (high) 100%, plane B 33.5%, plane B (high) 85.7%, sprites 99.8%, sprites (high) 100% | 0% | ok |
-| Beavis and Butt-Head (USA) | 897 | 100% | 8 | plane A 99.9%, plane B 96.5%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Best of the Best - Championship Karate (USA) | 823 | 92% | 304 | plane A 95.7%, plane A (high) 100%, plane B 0%, plane B (high) 0%, sprites 98.9% |  | ok |
-| Bloodshot (Europe) (En,Fr,De,Es) | 713 | 100% | 132 | plane A 95.4%, plane B 55.9%, plane B (high) 100% |  | ok |
-| Body Count (Europe) (En,Fr,De,Es,It) | 40 | 5.4% | 8 | plane A 100%, plane B 0% |  | ok |
-| Bonanza Bros. (USA, Europe, Korea) (En) (Rev B) | 776 | 88.9% | 400 | plane A 93.7%, plane A (high) 100%, plane B 32.3%, plane B (high) 99.7%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Boxing Legends of the Ring (USA) | 893 | 100% | 24 | plane A 97.9%, plane A (high) 100%, plane B 88%, plane B (high) 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Bram Stoker's Dracula (USA) | 156 | 17.4% | 612 | plane A 99%, plane B 88.7%, sprites 100% |  | ok |
-| Brett Hull Hockey 95 (USA) | 380 | 42.4% | 16 | plane A 100%, plane B 85.4%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Bubba 'N' Stix (USA) | 447 | 49.9% | 632 | plane A 100%, plane A (high) 98.9%, plane B 47.5%, plane B (high) 57%, sprites 70.1%, sprites (high) 100% | 0% | ok |
-| Bubble and Squeak (USA) | 898 | 100% | 4 | plane A 94.3%, plane B 88%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Bubsy in - Claws Encounters of the Furred Kind (USA, Europe) | 886 | 100% | 24 | plane A 97.3%, plane A (high) 94%, plane B 53.8%, sprites 98.7%, sprites (high) 100% | 0% | ok |
-| Bugs Bunny in Double Trouble (USA) | 882 | 100% | 68 | plane A 95.6%, plane A (high) 100%, plane B 69.3%, plane B (high) 97.5%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Bulls versus Blazers and the NBA Playoffs (USA, Europe) | 638 | 73.9% | 124 | plane A 99.6%, plane A (high) 98.6%, plane B 64.3%, plane B (high) 34.7%, window 100%, sprites (high) 100% | 0% | ok |
-| Bulls vs Lakers and the NBA Playoffs (USA, Europe) | 491 | 57% | 124 | plane A 99.7%, plane A (high) 98.5%, plane B 66.2%, plane B (high) 20.2%, window 100%, sprites (high) 100% | 0% | ok |
-| Caesars Palace (USA) | 897 | 100% | 8 | plane A 97%, plane A (high) 100%, plane B 44.6%, plane B (high) 46.3%, window 100% |  | ok |
-| Captain America and the Avengers (USA) | 823 | 93.8% | 304 | plane A 98.8%, plane B 30.2%, window 100%, sprites (high) 100% | 0% | ok |
-| Captain Planet and the Planeteers (Europe) | 886 | 100% | 40 | plane A 100%, plane A (high) 100%, plane B 100% |  | ok |
-| Castlevania - Bloodlines (USA) | 819 | 99.6% | 96 | plane A 100%, plane B 74.5%, sprites 100% |  | ok |
-| Champions World Class Soccer (World) (En,Fr,De,Es) | 246 | 27.5% | 16 | plane A 87.1%, plane A (high) 100%, plane B 100%, plane B (high) 83%, window 100% |  | ok |
-| Championship Pool (USA) | 882 | 100% | 12 | plane A 100%, plane A (high) 100%, plane B 92.4%, plane B (high) 99%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Championship Pro-Am (USA) | 681 | 76.9% | 152 | plane A 100%, plane B 82.9%, window 100% |  | ok |
-| Chase H.Q. II (USA) | 822 | 93.5% | 264 | plane A 99.5%, plane A (high) 100%, plane B 84.4%, plane B (high) 92%, sprites (high) 100% | 0% | ok |
-| Chester Cheetah - Too Cool to Fool (USA) | 713 | 90.5% | 472 | plane A 78.7%, plane A (high) 100%, plane B 49.6%, plane B (high) 100%, sprites 99.9%, sprites (high) 100% | 0% | ok |
-| Chester Cheetah - Wild Wild Quest (USA) | 797 | 96.1% | 236 | plane A 93.1%, plane A (high) 100%, plane B 84.6%, sprites 100% |  | ok |
-| Chi Chi's Pro Challenge Golf (USA) | 749 | 84.8% | 64 | plane A 90.7%, plane A (high) 98.7%, plane B 71.2%, plane B (high) 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Chibi Maruko-chan - Wakuwaku Shopping (Japan) | 887 | 100% | 48 | plane A (high) 100%, plane B 61.5%, plane B (high) 90.6% |  | ok |
-| ClayFighter (USA) | 897 | 100% | 8 | plane A 87%, plane A (high) 100%, plane B 74.1%, plane B (high) 94.8%, window 100%, sprites 92.8%, sprites (high) 100% | 0% | ok |
-| Cliffhanger (USA) | 898 | 100% | 4 | plane A 98.5%, plane B 49.9%, plane B (high) 100%, window 100%, sprites 100% |  | ok |
-| Clue (USA) | 862 | 96.6% | 148 | plane A 100%, plane A (high) 100%, plane B 88.8%, sprites 93.9%, sprites (high) 100% | 0% | ok |
-| Contra - Hard Corps (USA, Korea) (En) | 126 | 14.3% | 612 | plane A 100%, plane B 76.7%, sprites 100% |  | ok |
-| Cool Spot (USA) | 77 | 8.6% | 4 | plane A 94.1%, plane B 73.2%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Crayon Shin-chan - Arashi o Yobu Enji (Japan) | 830 | 100% | 156 | plane A 99.1%, plane A (high) 100%, plane B 74.1%, sprites 99.7% |  | ok |
-| CrossFire (USA) | 856 | 100% | 48 | plane A 90.9%, plane A (high) 100%, plane B 96.6%, plane B (high) 98.7%, sprites (high) 100% | 0% | ok |
-| Crusader of Centy (USA) | 238 | 27.8% | 308 | plane A 99.9%, plane A (high) 99.7%, plane B 1.6%, window 100%, sprites 0.3%, sprites (high) 100% | 0% | ok |
-| CutThroat Island (USA, Europe) | 653 | 87.9% | 28 | plane A 79.4%, plane A (high) 100%, plane B 55.6%, plane B (high) 88.8%, sprites 89.2%, sprites (high) 100% | 0% | ok |
-| Daffy Duck in Hollywood (Europe) (En,Fr,De,Es,It) | 36 | 4.9% | 1976 | plane A 98%, plane B 30.1%, sprites (high) 100% | 0% | ok |
-| Dangerous Seed (Japan) | 410 | 53.9% | 420 | plane A (high) 98.8%, plane B 50.1%, plane B (high) 98.8%, sprites 99.5%, sprites (high) 100% | 0% | ok |
-| David Crane's Amazing Tennis (USA) | 897 | 100% | 8 | plane A 98.1%, plane B 60.4%, plane B (high) 100%, sprites (high) 100% | 0% | ok |
-| Davis Cup World Tour (USA, Europe) | 400 | 45.9% | 172 | plane A 91.3%, plane B 65.2%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Daze Before Christmas (Australia) | 34 | 4.6% | 264 | plane A 100% |  | ok |
-| Deadly Moves (USA) | 878 | 100% | 40 | plane A 99.9%, plane A (high) 100%, plane B 85.8%, sprites 98.5%, sprites (high) 100% | 0% | ok |
-| Death and Return of Superman, The (USA) | 504 | 62.3% | 220 | plane A 93.9%, plane A (high) 100%, plane B 47.5%, plane B (high) 81.9%, sprites 82%, sprites (high) 100% | 0% | ok |
-| Devilish - The Next Possession (USA) | 897 | 100% | 8 | plane A 97.7%, plane B 56%, plane B (high) 82.5%, window 94.9%, sprites 99.7%, sprites (high) 100% | 0% | ok |
-| Dino Land (USA) | 639 | 73.8% | 260 | plane A 96.1%, plane A (high) 99.3%, plane B 76.6%, window 92.3%, sprites 80.1%, sprites (high) 100% | 0% | ok |
-| DJ Boy (USA) | 889 | 100% | 12 | plane A 94.6%, plane A (high) 100%, plane B 38.9%, window 99.9%, sprites (high) 100% | 0% | ok |
-| Double Dragon 3 - The Arcade Game (USA, Europe) | 146 | 16.9% | 3012 | plane A (high) 100%, plane B 93.8%, sprites 100% |  | ok |
-| Double Dragon II - The Revenge (Japan) (En) | 843 | 95.1% | 220 | plane A 95.3%, plane B 2.6%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Double Dragon V - The Shadow Falls (USA) | 841 | 100% | 36 | plane A 95.9%, plane A (high) 100%, plane B 79.6%, plane B (high) 98.7%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Double Dribble - The Playoff Edition (USA) | 822 | 100% | 160 | plane A 93.3%, plane A (high) 100%, plane B 83.9%, window 100%, sprites 90.6%, sprites (high) 100% | 0% | ok |
-| Dragon's Eye Plus - Shanghai III (Japan) | 849 | 94.9% | 200 | plane A (high) 100%, plane B 100% |  | ok |
-| Earnest Evans (USA) | 763 | 88.5% | 236 | plane A 90.9%, plane B 85.1%, sprites (high) 100% | 0% | ok |
-| Earthworm Jim (USA) | 1 | 0.1% | 4 |  |  | ok |
-| El.Viento (USA) | 244 | 28.2% | 224 | plane A 100%, plane A (high) 99.8%, plane B 79.1%, sprites (high) 100% | 0% | ok |
-| ESPN Baseball Tonight (USA) | 881 | 100% | 24 | plane A 100%, plane A (high) 100%, plane B 61.2%, plane B (high) 75.3% |  | ok |
-| ESPN National Hockey Night (USA) | 896 | 100% | 12 | plane A 99.1%, plane B 76.7%, sprites 100% |  | ok |
-| ESPN Speed World (USA) | 877 | 99.9% | 12 | plane A 98.9%, plane B 59.3%, sprites 100% |  | ok |
-| ESPN Sunday Night NFL (USA) | 890 | 100% | 36 | plane A 94%, plane A (high) 100%, plane B 73.4%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Exile (USA) | 823 | 93.5% | 304 | plane A (high) 100%, plane B 92.3% |  | ok |
-| F-117 Night Storm (USA, Europe) | 821 | 96.8% | 312 | plane A 100%, plane B 94.4%, sprites 100% |  | ok |
-| F1 - World Championship Edition (Europe) | 102 | 13.8% | 8 | plane A 82.7%, plane A (high) 83.1%, plane B 69.1%, plane B (high) 79.5%, window 99.2%, sprites (high) 100% | 0% | ok |
-| Fastest 1 (Japan) | 805 | 90.9% | 360 | plane A 99.9%, plane B 0%, sprites 100% |  | ok |
-| Fatal Fury (USA) | 647 | 72% | 4 | plane A 29.1%, plane A (high) 100%, plane B 84.4%, plane B (high) 93.5%, window 100%, sprites 99.9%, sprites (high) 100% | 0% | ok |
-| Fatal Fury 2 (USA, Korea) (En) | 795 | 88.5% | 4 | plane A 86.4%, plane A (high) 92.8%, plane B 72%, plane B (high) 100%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Fighting Masters (USA) | 221 | 24.7% | 1416 | plane A 86.3%, plane B 25.8%, plane B (high) 100%, sprites 100% |  | ok |
-| Final Zone (Japan, USA) (En) | 819 | 94.1% | 252 | plane A (high) 100%, plane B 73.9%, plane B (high) 99.2%, window 100%, sprites 88.7%, sprites (high) 100% | 0% | ok |
-| Fire Mustang (Japan) | 878 | 100% | 8 | plane A 84.1%, plane A (high) 100%, plane B (high) 99.7%, sprites (high) 100% | 0% | ok |
-| Flashback - The Quest for Identity (USA) (En,Fr) | 828 | 100% | 156 | plane A 99.9%, plane A (high) 97.6%, plane B 81.8%, plane B (high) 85.4%, sprites 96%, sprites (high) 100% | 0% | ok |
-| Flicky (USA, Europe) | 856 | 100% | 100 | plane A 97.1%, plane A (high) 100%, plane B 88.8%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Foreman for Real (World) | 893 | 100% | 24 | plane A 97%, plane A (high) 100%, plane B 71.2%, sprites 98.3% |  | ok |
-| Formula One (USA) | 490 | 59% | 1448 | plane A 100%, plane A (high) 99.7%, plane B 15.5%, plane B (high) 11.3%, window 100%, sprites (high) 100% | 0% | ok |
-| Frogger (USA) (Rev 1) | 144 | 16.1% | 28 | plane A 100%, plane B 0.1% |  | ok |
-| Fun 'n' Games (USA) | 802 | 89.3% | 4 | plane A 90%, plane A (high) 100%, plane B 15.5%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Fushigi no Umi no Nadia (Japan) | 897 | 100% | 8 | plane A (high) 100%, plane B 72.5%, sprites (high) 100% | 0% | ok |
-| G-LOC - Air Battle (World) | 573 | 63.9% | 628 | plane A 99.6%, plane A (high) 92.3%, plane B 72.2%, sprites 66.6%, sprites (high) 100% | 0% | ok |
-| Gadget Twins (USA) | 41 | 4.6% | 452 | plane A 100%, plane A (high) 100%, plane B 0% |  | ok |
-| Garry Kitchen's Super Battletank - War in the Gulf (USA) | 883 | 100% | 64 | plane A 84.9%, plane B 98.9%, plane B (high) 100%, sprites 100% |  | ok |
-| Gemfire (USA) | 897 | 100% | 8 | plane A 99.9%, plane B 87.3%, sprites 100% |  | ok |
-| Genghis Khan II - Clan of the Gray Wolf (USA) | 874 | 100% | 20 | plane A 100%, plane A (high) 100%, plane B 80.7%, plane B (high) 87.7%, sprites 100%, sprites (high) 100% | 0% | ok |
-| George Foreman's KO Boxing (USA) | 879 | 100% | 40 | plane A 100%, plane B 91.9%, sprites 100% |  | ok |
-| Golden Axe (World) (Rev A) | 148 | 17.5% | 336 | plane A 100%, plane A (high) 93.7%, plane B 72.7%, sprites 93%, sprites (high) 100% | 0% | ok |
-| Golden Axe III (Japan) (En) | 72 | 8.5% | 296 | plane A 78.4%, plane A (high) 100%, plane B 99%, plane B (high) 100% |  | ok |
-| Goofy's Hysterical History Tour (USA) | 828 | 100% | 64 | plane A 89.7%, plane A (high) 100%, plane B 82%, plane B (high) 100%, sprites 95.3% |  | ok |
-| Gouketsuji Ichizoku (Japan) | 700 | 96.2% | 440 | plane A 87.8%, plane A (high) 97.7%, plane B 62.5%, window 91.4%, sprites 99.3%, sprites (high) 100% | 0% | ok |
-| Granada (Japan, USA) (En) (Rev A) | 136 | 15.5% | 188 | plane A 100%, plane A (high) 100%, plane B 88.9% |  | ok |
-| Great Circus Mystery Starring Mickey & Minnie, The (USA) | 748 | 90.2% | 488 | plane A 97.1%, plane A (high) 100%, plane B 61.2%, plane B (high) 100%, window 100%, sprites 97.6%, sprites (high) 100% | 0% | ok |
-| Great Waldo Search, The (USA) | 895 | 100% | 16 | plane A 99.7%, plane B 90%, sprites (high) 100% | 0% | ok |
-| Grind Stormer (USA) | 156 | 17.4% | 12 | plane A 100%, plane A (high) 100%, plane B 66.6%, plane B (high) 0% |  | ok |
-| Growl (USA) | 767 | 91.9% | 288 | plane A 45.2%, plane B 62.8%, plane B (high) 78.7%, window 98.3%, sprites (high) 100% | 0% | ok |
-| Gunship (Europe) | 40 | 5.4% | 4 | plane A 100%, plane B 0% |  | ok |
-| Heavy Unit - Mega Drive Special (Japan) | 755 | 93.8% | 260 | plane A 100%, plane A (high) 98.2%, plane B 80%, sprites 92.8%, sprites (high) 100% | 0% | ok |
-| Hook (USA) | 874 | 97.5% | 12 | plane A 100%, plane A (high) 100%, plane B 95%, plane B (high) 100%, window 100%, sprites 100% |  | ok |
-| Hyokkori Hyoutan-jima - Daitouryou wo Mezase! (Japan) | 854 | 95.6% | 176 | plane A 59.5%, plane A (high) 100%, plane B 55.5%, plane B (high) 91.1%, sprites 83.5%, sprites (high) 100% | 0% | ok |
-| Ikasuze! Koi no Doki Doki Penguin Land MD (Japan) (SegaNet) | 864 | 100% | 72 | plane A 99.4%, plane A (high) 99.4%, plane B 38.5%, plane B (high) 0%, window 100%, sprites 97.2%, sprites (high) 100% | 0% | ok |
-| Incredible Hulk, The (USA, Europe) | 43 | 4.8% | 32 | plane A 100%, plane B 0% |  | ok |
-| Insector X (USA) | 823 | 94.7% | 208 | plane A 100%, plane A (high) 100%, plane B 86.4%, sprites 99.9% |  | ok |
-| International Superstar Soccer Deluxe (Europe, Brazil) (En) | 872 | 100% | 20 | plane A 68.7%, plane A (high) 99.2%, plane B 55%, plane B (high) 96.3%, sprites (high) 100% | 0% | ok |
-| Jammit (USA) | 817 | 97% | 12 | plane A 94.7%, plane A (high) 95.7%, plane B 46.2%, plane B (high) 91.7%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Jantei Monogatari (Japan) | 773 | 94% | 364 | plane A 92.9%, plane A (high) 100%, plane B 89.2%, plane B (high) 93.2%, window 100%, sprites 99.9% |  | ok |
-| Jewel Master (USA, Europe) | 400 | 45.5% | 284 | plane A 93.1%, plane A (high) 100%, plane B 39%, sprites 100%, sprites (high) 100% | 0% | ok |
-| John Madden Football '92 (USA, Europe) | 125 | 14.2% | 1332 | plane A (high) 100%, plane B 92%, sprites 100% |  | ok |
-| John Madden Football '93 (USA, Europe) (EA Sports) | 125 | 14.7% | 1332 | plane A (high) 100%, plane B 86.5%, sprites 93.7% |  | ok |
-| John Madden Football (USA, Europe) | 175 | 19.8% | 640 | plane A (high) 100%, plane B 99.7%, sprites 98.8% |  | ok |
-| John Madden Football - Championship Edition (USA) | 125 | 14.7% | 1332 | plane A (high) 100%, plane B 87.8%, sprites 89.3% |  | ok |
-| Jordan vs Bird (USA, Europe) (Rev A) | 63 | 7.1% | 64 | plane A (high) 96.9%, plane B (high) 0%, sprites (high) 100% | 0% | ok |
-| Journey from Darkness - Strider Returns (USA) | 123 | 13.7% | 124 | plane A 100%, plane A (high) 100%, plane B 93.7%, plane B (high) 100%, sprites 95.5%, sprites (high) 100% | 0% | ok |
-| Judge Dredd (World) | 80 | 9.1% | 2728 | plane A 96.3%, plane A (high) 97.8%, plane B (high) 100%, sprites (high) 100% | 0% | ok |
-| Kawasaki Superbike Challenge (USA, Europe) | 435 | 49% | 1856 | plane A (high) 87.1%, plane B 3.6%, plane B (high) 0%, window 99.7%, sprites (high) 100% | 0% | ok |
-| Kick Off 3 - European Challenge (Europe) (En,Fr,De,Es,It) | 743 | 100% | 12 | plane A 100%, plane A (high) 100%, plane B 73.9% |  | ok |
-| Kidou Keisatsu Patlabor - 98-Shiki Kidou Seyo! (Japan) | 896 | 100% | 12 | plane A 100%, plane A (high) 100% |  | ok |
-| King Salmon - The Big Catch (USA) | 817 | 94.9% | 312 | plane A 100%, plane A (high) 99.7%, plane B 0%, sprites (high) 100% | 0% | ok |
-| Krusty's Super Fun House (USA, Europe) (Rev A) | 898 | 100% | 4 | plane A 96.5%, plane B 19.4%, sprites (high) 100% | 0% | ok |
-| Kyuukai Douchuuki (Japan) | 693 | 77.8% | 164 | plane A 91.6%, plane A (high) 95%, plane B 75.5%, plane B (high) 87.9%, sprites 96.3%, sprites (high) 100% | 0% | ok |
-| Last Action Hero (USA) | 851 | 100% | 12 | plane A 84.8%, plane A (high) 100%, plane B 53.7%, plane B (high) 95.5%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Lawnmower Man, The (USA, Europe) | 832 | 93% | 16 | plane A 100%, plane A (high) 91.6%, plane B 86.2%, sprites (high) 100% | 0% | ok |
-| Lemmings (USA) | 642 | 74% | 1028 | plane A (high) 97.1%, plane B 97.4%, plane B (high) 97.6%, sprites 98.5%, sprites (high) 100% | 0% | ok |
-| Lethal Enforcers (USA) | 894 | 100% | 8 | plane A 100%, plane A (high) 96.7%, plane B 82.2%, window 100%, sprites 41.8%, sprites (high) 100% | 0% | ok |
-| Lethal Enforcers II - Gun Fighters (USA) | 897 | 100% | 8 | plane A 71.7%, plane A (high) 95.9%, plane B 84.4%, plane B (high) 98.7%, window 100%, sprites 93%, sprites (high) 100% | 0% | ok |
-| LHX Attack Chopper (USA, Europe) | 870 | 100% | 116 | plane A 99.4%, plane A (high) 100%, plane B 89.1%, window 100%, sprites 100% |  | ok |
-| Liberty or Death (USA) | 867 | 100% | 20 | plane A 100%, plane A (high) 100%, plane B 93.1%, plane B (high) 90.2%, sprites (high) 100% | 0% | ok |
-| Lotus II (USA, Europe) | 764 | 88% | 536 | plane A (high) 100%, plane B 88.2%, plane B (high) 100%, window 99.7%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Lotus Turbo Challenge (USA, Europe) | 758 | 88% | 528 | plane A 100%, plane B 93.6%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Madden NFL 95 (USA, Europe) | 39 | 4.6% | 448 | plane A 100%, plane B 0% |  | ok |
-| Madden NFL 98 (USA) | 647 | 72.1% | 584 | plane A 61.4%, plane B (high) 78.5%, sprites 95.5%, sprites (high) 100% | 0% | ok |
-| Mahjong Cop Ryuu - Shiro Ookami no Yabou (Japan) | 717 | 84% | 620 | plane A 96.3%, plane A (high) 100%, plane B 89.7%, plane B (high) 100%, sprites 73.4%, sprites (high) 100% | 0% | ok |
-| Mamono Hunter Youko - Dai 7 no Keishou (Japan) | 143 | 16.7% | 632 | plane A 54.8%, plane A (high) 100%, plane B 0%, plane B (high) 92.9%, sprites 75.5% |  | ok |
-| Marble Madness (Japan) | 113 | 12.6% | 12 | plane A 100%, plane B 100% |  | ok |
-| Mary Shelley's Frankenstein (USA) | 827 | 100% | 68 | plane A 92.8%, plane B 46.3%, window 100%, sprites 100% |  | ok |
-| Mega Bomberman (USA) | 573 | 88.4% | 464 | plane A 98.1%, plane A (high) 92.4%, plane B 69.8%, plane B (high) 0%, window 97.3%, sprites 98.5%, sprites (high) 100% | 0% | ok |
-| Mega Man - The Wily Wars (Europe) | 698 | 100% | 192 | plane A 100%, plane A (high) 100%, plane B 64.7%, plane B (high) 41.5%, sprites 100% |  | ok |
-| Mega SWIV (Europe) | 744 | 100% | 8 | plane A 100%, plane A (high) 99.3%, plane B 70.6%, plane B (high) 10%, window 100%, sprites 98.5%, sprites (high) 100% | 0% | ok |
-| Mega Turrican (USA) | 212 | 23.6% | 584 | plane A 100%, plane B 100%, window 100%, sprites (high) 100% | 0% | ok |
-| Mick & Mack as the Global Gladiators (USA) | 897 | 99.9% | 8 | plane A 97.6%, plane A (high) 100%, plane B 42.9%, window 100%, sprites 96.4%, sprites (high) 100% | 0% | ok |
-| Mickey's Ultimate Challenge (USA) | 832 | 100% | 4 | plane A 99.9%, plane A (high) 100%, plane B 48.4%, sprites 50.5%, sprites (high) 100% | 0% | ok |
-| Micro Machines (USA) (Rev 1) | 692 | 92.9% | 4 | plane A 99%, plane B 99.9%, sprites 100% |  | ok |
-| Midnight Resistance (USA) | 820 | 93.7% | 304 | plane A 92.8%, plane B 43.7%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Mighty Morphin Power Rangers (USA) | 861 | 100% | 16 | plane A 92.8%, plane A (high) 95.4%, plane B 49.5%, plane B (high) 22.9%, window 100%, sprites 95.4%, sprites (high) 100% | 0% | ok |
-| Miracle Piano Teaching System, The (USA) | 5 | 0.6% | 140 | plane B 100% |  | ok |
-| Monopoly (USA) | 862 | 96.2% | 148 | plane A 87.7%, plane A (high) 100%, plane B (high) 100%, sprites 100% |  | ok |
-| Monster World IV (USA) (Genesis Mini) | 735 | 90.1% | 28 | plane A 99.4%, plane A (high) 100%, plane B 51.1%, window 98.5%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Mortal Kombat (World) | 40 | 4.5% | 16 | plane A 100%, plane B 0% |  | ok |
-| Mortal Kombat 3 (USA) | 505 | 58.2% | 568 | plane A 97.8%, plane A (high) 96.2%, plane B 83.2%, sprites (high) 100% | 0% | ok |
-| Mortal Kombat II (World) | 40 | 4.5% | 12 | plane A 100%, plane B 0% |  | ok |
-| Mr. Nutz (Europe) | 717 | 100% | 8 | plane A 99.9%, plane A (high) 94.9%, plane B 50.5%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Ms. Pac-Man (USA, Europe) | 598 | 67% | 1204 | plane A 99.9%, plane A (high) 100%, plane B 0%, plane B (high) 0%, sprites 99.9% |  | ok |
-| Muhammad Ali Heavyweight Boxing (USA) | 741 | 83.7% | 8 | plane A 78.1%, plane A (high) 99.4%, plane B 100%, plane B (high) 99.8%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Mystical Fighter (USA) | 71 | 8% | 48 | plane A (high) 100% |  | ok |
-| Nakajima Satoru Kanshuu - F-1 Grand Prix (Japan) | 819 | 94.7% | 264 | plane A 100%, plane B 62% |  | ok |
-| Nakajima Satoru Kanshuu - F-1 Super License (Japan) | 843 | 94.8% | 200 | plane A 100%, plane B 73.7% |  | ok |
-| NBA All-Star Challenge (USA, Europe) | 775 | 100% | 20 | plane A 98.6%, plane A (high) 100%, plane B 93.8%, sprites 100%, sprites (high) 100% | 0% | ok |
-| NCAA Final Four Basketball (USA) | 855 | 100% | 20 | plane A 100%, plane A (high) 100%, plane B 86.7%, plane B (high) 100%, sprites (high) 100% | 0% | ok |
-| NCAA Football (USA) | 860 | 95.9% | 8 | plane A 100%, plane A (high) 100%, plane B 84.9%, sprites 100% |  | ok |
-| Nekketsu Koukou Dodgeball-bu - Soccer Hen MD (Japan) | 872 | 100% | 12 | plane A 100%, plane A (high) 94.2%, plane B 70.8%, sprites 84.6%, sprites (high) 100% | 0% | ok |
-| New Horizons (USA) | 769 | 89.9% | 68 | plane A 87.3%, plane A (high) 99.9%, plane B 74.7%, plane B (high) 83.8%, sprites 38.4%, sprites (high) 100% | 0% | ok |
-| Newman Haas IndyCar - Featuring Nigel Mansell (World) | 897 | 100% | 8 | plane A 99.8%, plane A (high) 100%, plane B 72.8%, sprites 97.1%, sprites (high) 100% | 0% | ok |
-| NewZealand Story, The (Japan) | 785 | 91.9% | 352 | plane A 100%, plane A (high) 100%, plane B 94.4%, sprites 99.9% |  | ok |
-| NFL Quarterback Club (World) | 729 | 82.9% | 252 | plane A 99.9%, plane A (high) 100%, plane B 52.8%, plane B (high) 90.3%, sprites 90.4% |  | ok |
-| NHL '94 (USA, Europe) | 292 | 33.7% | 632 | plane A 97.3%, plane A (high) 83.8%, plane B 85.1%, plane B (high) 99.7%, window 78%, sprites 89.6%, sprites (high) 100% | 0% | ok |
-| NHL 95 (USA, Europe) | 301 | 35.3% | 632 | plane A 100%, plane B 79.8%, plane B (high) 100%, window 94.3% |  | ok |
-| NHL 97 (USA, Europe) | 151 | 17.3% | 1232 | plane A 100%, plane B 64.4% |  | ok |
-| NHL 98 (USA) | 150 | 16.7% | 1232 | plane A 100%, plane B 70.5% |  | ok |
-| NHL Hockey (USA) | 592 | 67% | 328 | plane A 100%, plane A (high) 93.2%, plane B 88.9%, plane B (high) 95.6%, window 99.2%, sprites 97.2%, sprites (high) 100% | 0% | ok |
-| NHLPA Hockey 93 (USA, Europe) (EA Sports) | 495 | 56.2% | 416 | plane A 97.3%, plane A (high) 89.7%, plane B 80%, plane B (high) 91.1%, window 97.9%, sprites 90.8%, sprites (high) 100% | 0% | ok |
-| Nigel Mansell's World Championship Racing (USA) | 897 | 100% | 8 | plane A 99.1%, plane A (high) 100%, plane B 84%, plane B (high) 100%, window 99%, sprites 100%, sprites (high) 100% | 0% | ok |
-| No Escape (USA) | 743 | 85% | 16 | plane A 98.6%, plane B 40.2%, window 100%, sprites 97.5%, sprites (high) 100% | 0% | ok |
-| Nobunaga no Yabou - Bushou Fuuunroku (Japan) | 881 | 100% | 12 | plane A 100%, plane B 96.9%, sprites 100% |  | ok |
-| Nobunaga no Yabou - Haouden (Japan) | 894 | 100% | 16 | plane A 100%, plane A (high) 99.8%, plane B 85.6%, plane B (high) 96.4%, sprites 72.1%, sprites (high) 100% | 0% | ok |
-| Nobunaga's Ambition (USA) | 853 | 100% | 36 | plane A 100%, plane A (high) 100%, plane B 87.2%, plane B (high) 89.4%, sprites 68.8%, sprites (high) 100% | 0% | ok |
-| Operation Europe - Path to Victory 1939-45 (USA) | 879 | 100% | 8 | plane A 100%, plane A (high) 100%, plane B 88.4%, plane B (high) 90.1% |  | ok |
-| Out of This World (USA) | 896 | 100% | 8 | plane A 100%, plane B 75.8%, sprites (high) 100% | 0% | ok |
-| Outlander (USA) | 680 | 78.3% | 8 | plane A 44.7%, plane A (high) 100%, plane B 79.8%, plane B (high) 40.7%, sprites 99.2%, sprites (high) 100% | 0% | ok |
-| OutRun 2019 (USA) | 512 | 62.1% | 1248 | plane A 85%, plane A (high) 100%, plane B 54.4%, plane B (high) 100%, window 100%, sprites 97.3%, sprites (high) 100% | 0% | ok |
-| P.T.O. - Pacific Theater of Operations (USA) | 882 | 100% | 8 | plane A 100%, plane B 94.9%, sprites 100% |  | ok |
-| Pac-Attack (USA) | 840 | 95.2% | 180 | plane A 96.2%, plane B 85%, plane B (high) 100%, sprites 98.4% |  | ok |
-| Pac-Man 2 - The New Adventures (USA) | 467 | 54.6% | 324 | plane A 95.7%, plane A (high) 99.1%, plane B 71.6%, sprites 80.5%, sprites (high) 100% | 0% | ok |
-| Pachinko Kuunyan (Japan) | 859 | 100% | 28 | plane A 100%, plane A (high) 100%, plane B 78.3%, plane B (high) 100%, sprites 93.8% |  | ok |
-| Pagemaster, The (USA) | 40 | 4.5% | 44 | plane A 100%, plane B 0% |  | ok |
-| Pele! (USA, Europe) | 894 | 99.7% | 20 | plane A 100%, plane A (high) 98%, plane B 70.2%, window 100%, sprites 99.6%, sprites (high) 100% | 0% | ok |
-| Pepenga Pengo (Japan) | 405 | 45.5% | 180 | plane A 100%, plane B 73% |  | ok |
-| Phantasy Star II - Amia's Adventure (Japan) (SegaNet) | 144 | 16.5% | 40 | plane A 100%, plane B 32.4% |  | ok |
-| Phantasy Star II - Anne's Adventure (Japan) (SegaNet) | 143 | 16.4% | 44 | plane A 100% |  | ok |
-| Phantasy Star II - Huey's Adventure (Japan) (SegaNet) | 144 | 16.5% | 40 | plane A 100% |  | ok |
-| Phantasy Star II - Kinds's Adventure (Japan) (SegaNet) | 144 | 16.5% | 40 | plane A 100% |  | ok |
-| Phantasy Star II - Nei's Adventure (Japan) (SegaNet) | 143 | 16.4% | 44 | plane A 100% |  | ok |
-| Phantasy Star II - Rudger's Adventure (Japan) (SegaNet) | 142 | 16.3% | 48 | plane A 100% |  | ok |
-| Phantasy Star II - Shilka's Adventure (Japan) (SegaNet) | 145 | 16.6% | 36 | plane A 100% |  | ok |
-| Phantasy Star II - Yushis's Adventure (Japan) (SegaNet) | 145 | 16.6% | 36 | plane A 100% |  | ok |
-| Phantom 2040 (USA) | 804 | 89.6% | 380 | plane A 96.1%, plane A (high) 100%, plane B 85%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Phelios (USA) | 885 | 100% | 16 | plane A 95.4%, plane B 30.4%, window 100%, sprites 93.9%, sprites (high) 100% | 0% | ok |
-| Pink Goes to Hollywood (USA, Europe) | 747 | 83.2% | 4 | plane A 99.5%, plane A (high) 99.3%, plane B 89.9%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Pinocchio (USA) | 596 | 66.6% | 640 | plane A 99.8%, plane B 78.3%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Planet Message Quiz (Japan) (Sega Channel) | 769 | 91% | 356 | plane A 100%, plane B 82%, sprites 100% |  | ok |
-| Primal Rage (USA, Europe) | 418 | 46.6% | 1924 | plane A 47.4%, plane B 90.6%, plane B (high) 95.8%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Pro Quarterback (USA) | 824 | 92.7% | 8 | plane A 64.9%, plane A (high) 99.3%, plane B (high) 88.6%, window 99.1%, sprites 99.2%, sprites (high) 100% | 0% | ok |
-| Quad Challenge (USA) | 71 | 8.2% | 28 | plane A 100%, plane A (high) 100%, sprites 93% |  | ok |
-| Radical Rex (USA) | 850 | 100% | 40 | plane A 97%, plane A (high) 99.3%, plane B 33.1%, window 100%, sprites 94%, sprites (high) 100% | 0% | ok |
-| Ranger X (USA) | 309 | 35.3% | 232 | plane A (high) 100%, plane B 93.7%, plane B (high) 96.5%, sprites 99.9%, sprites (high) 100% | 0% | ok |
-| Rock n' Roll Racing (USA) | 524 | 70% | 188 | plane A 71.8%, plane A (high) 100%, plane B 77.9%, plane B (high) 91.5%, sprites 98.7% |  | ok |
-| Rocket Knight Adventures (USA) | 12 | 1.4% | 556 | plane A 99.9%, plane B 0%, sprites 100% |  | ok |
-| Roger Clemens' MVP Baseball (USA) | 861 | 96.1% | 12 | plane A 100%, plane A (high) 100%, plane B 98.6% |  | ok |
-| Romance of the Three Kingdoms II (USA) | 874 | 100% | 28 | plane A 97.4%, plane B 99.5%, plane B (high) 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Romance of the Three Kingdoms III - Dragon of Destiny (USA) | 875 | 100% | 20 | plane A 100%, plane A (high) 100%, plane B 94.7%, plane B (high) 90.1% |  | ok |
-| Saturday Night Slammasters (USA) | 709 | 88.7% | 368 | plane A 81.7%, plane A (high) 96.3%, plane B 70.2%, plane B (high) 68.8%, window 100%, sprites 91%, sprites (high) 100% | 0% | ok |
-| Schtroumpfs Autour du Monde, Les (Europe) (En,Fr,De,Es) | 718 | 100% | 4 | plane A 99.3%, plane A (high) 96.4%, plane B 70.7%, plane B (high) 100%, sprites 99.9%, sprites (high) 100% | 0% | ok |
-| Scooby-Doo Mystery (USA) | 815 | 91% | 12 | plane A 98.9%, plane A (high) 100%, plane B 76.3%, plane B (high) 91%, window 100%, sprites 99.8%, sprites (high) 100% | 0% | ok |
-| seaQuest DSV (USA) | 770 | 86% | 200 | plane A 99.8%, plane A (high) 99%, plane B 77.1%, plane B (high) 100%, window 99.8%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Shadow of the Beast II (USA, Europe) | 557 | 64.1% | 1368 | plane A (high) 98.7%, plane B 82.2%, sprites 67%, sprites (high) 100% | 0% | ok |
-| Shaq-Fu (USA, Europe) | 389 | 50.7% | 208 | plane A 96.9%, plane A (high) 100%, plane B 78.5%, plane B (high) 100%, sprites 100% |  | ok |
-| Shining Force (USA) | 806 | 91.5% | 340 | plane A 100%, plane A (high) 99.9%, plane B 88.2%, sprites (high) 100% | 0% | ok |
-| Shining Force II (USA) | 800 | 91.7% | 364 | plane A 100%, plane A (high) 99.8%, plane B 67.8%, plane B (high) 92.3%, sprites 73.3%, sprites (high) 100% | 0% | ok |
-| Shining in the Darkness (USA, Europe) | 352 | 39.4% | 332 | plane A 100%, plane A (high) 100%, plane B 61.3%, sprites 100% |  | ok |
-| Simpsons, The - Bart's Nightmare (USA, Europe) | 851 | 95.1% | 192 | plane A 89%, plane A (high) 100%, plane B 86.4%, plane B (high) 100%, sprites 95.4%, sprites (high) 100% | 0% | ok |
-| Smurfs, The (Europe) (En,Fr,De,Es,It) | 653 | 100% | 68 | plane A 68.5%, plane A (high) 99.9%, plane B 71%, plane B (high) 89.9%, sprites 91%, sprites (high) 100% | 0% | ok |
-| Snake Rattle n Roll (Europe) | 735 | 100% | 12 | plane A 100%, plane A (high) 100%, plane B 86.5%, plane B (high) 98.6%, sprites 15.4%, sprites (high) 100% | 0% | ok |
-| Snow Bros. - Nick & Tom (Japan) | 897 | 100% | 8 | plane A 98.4%, plane A (high) 97.9%, plane B 60.6%, plane B (high) 86.8%, window 96%, sprites 98.3%, sprites (high) 100% | 0% | ok |
-| Socket (USA) | 64 | 7.4% | 384 | plane A 100% |  | ok |
-| Sol-Deace (USA) | 817 | 94.7% | 304 | plane A 100%, plane A (high) 100%, plane B 50%, window 100%, sprites 99.6% |  | ok |
-| Sonic 3D Blast (USA, Europe, Korea) (En) | 263 | 29.3% | 36 | plane A 100%, plane A (high) 100%, plane B 0%, plane B (high) 100%, sprites (high) 100% | 0% | ok |
-| Sparkster (USA) | 525 | 58.5% | 400 | plane A 100%, plane B 62.9%, plane B (high) 100%, window 100%, sprites 100% |  | ok |
-| Spatter (USA, Europe) (Mega Drive Mini 2, Genesis Mini 2) | 892 | 100% | 28 | plane A 79.8%, plane A (high) 100%, plane B 43.8%, plane B (high) 100%, sprites 90.4% |  | ok |
-| Spider-Man . Venom - Maximum Carnage (World) | 808 | 100% | 272 | plane A 78.3%, plane A (high) 100%, plane B 41.6%, plane B (high) 97.9%, sprites 79.7%, sprites (high) 100% | 0% | ok |
-| Spider-Man X-Men - Arcade's Revenge (USA, Europe) | 875 | 99.3% | 96 | plane A 97.4%, plane B 49.7%, plane B (high) 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Spirou (Europe) (En,Fr,De,Es) | 628 | 100% | 116 | plane A 97%, plane A (high) 100%, plane B 86.9%, plane B (high) 99.2%, sprites 99.1%, sprites (high) 100% | 0% | ok |
-| Splatterhouse 3 (USA) | 133 | 15.9% | 12 | plane A 93.7%, plane A (high) 100%, plane B 0%, plane B (high) 0%, sprites 97.9% |  | ok |
-| Star Trek - Deep Space Nine - Crossroads of Time (USA) | 124 | 14.2% | 776 | plane A 100%, plane A (high) 100%, plane B 68.1%, sprites 93.2% |  | ok |
-| Star Trek - The Next Generation - Echoes from the Past (USA) (Rev A) | 828 | 100% | 8 | plane A 100%, plane B 99.2%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Stargate (USA, Europe) | 41 | 4.7% | 4 | plane A 100%, plane B 0% |  | ok |
-| Steel Empire (USA) | 533 | 61.5% | 232 | plane A 97.7%, plane A (high) 100%, plane B 27.5%, plane B (high) 10.1%, window 99.8%, sprites 54.5%, sprites (high) 100% | 0% | ok |
-| Street Fighter II' - Special Champion Edition (USA) | 758 | 91% | 532 | plane A 78.9%, plane A (high) 100%, plane B 83.2%, plane B (high) 0%, window 100%, sprites 99.1%, sprites (high) 100% | 0% | ok |
-| Sunset Riders (USA) | 823 | 91.6% | 4 | plane A 97.5%, plane A (high) 100%, plane B 69.5%, sprites 96.4%, sprites (high) 100% | 0% | ok |
-| Super Battleship - The Classic Naval Combat Game (USA) | 897 | 100% | 8 | plane A 67.8%, plane B (high) 99.5%, window 100%, sprites 68.9%, sprites (high) 100% | 0% | ok |
-| Super Locomotive (World) (Mega Drive Mini 2, Genesis Mini 2) | 892 | 100% | 28 | plane A 100%, plane A (high) 100%, plane B 87.1%, plane B (high) 66.4%, sprites 93.1% |  | ok |
-| Super Monaco GP (Japan, USA) (En,Ja) | 638 | 76.5% | 1044 | plane B 82.5%, window 95.6%, sprites 80.6%, sprites (high) 100% | 0% | ok |
-| Super Smash T.V. (USA, Europe) | 40 | 4.5% | 4 | plane A 100%, plane B 0% |  | ok |
-| Super Street Fighter II (USA) | 771 | 91.1% | 504 | plane A 87.4%, plane A (high) 100%, plane B 19.4%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Super Volleyball (USA) | 866 | 100% | 28 | plane A 95.3%, plane A (high) 100%, plane B 78.1%, sprites (high) 100% | 0% | ok |
-| Surging Aura (Japan) | 69 | 7.7% | 20 | plane A 100%, plane B 0% |  | ok |
-| Syd of Valis (USA) | 872 | 100% | 64 | plane A 91.6%, plane A (high) 100%, plane B 29.6%, window 99.6%, sprites 100% |  | ok |
-| T2 - Terminator 2 - Judgment Day (USA, Europe) | 865 | 96.4% | 8 | plane A 100%, plane A (high) 100%, plane B 57.1%, plane B (high) 63.5%, sprites 86.5%, sprites (high) 100% | 0% | ok |
-| T2 - The Arcade Game (USA, Europe) | 41 | 4.6% | 24 | plane A 100%, plane B 0% |  | ok |
-| Taikou Risshiden (Japan) | 851 | 100% | 8 | plane A 100%, plane A (high) 99.7%, plane B 58.1%, sprites (high) 100% | 0% | ok |
-| Task Force Harrier EX (USA) | 770 | 91.1% | 320 | plane A 80.7%, plane A (high) 100%, plane B 91.1%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Team USA Basketball (USA, Europe) | 49 | 5.7% | 120 | plane A (high) 93%, plane B (high) 0%, sprites (high) 100% | 0% | ok |
-| Tecmo Super Baseball (USA) | 798 | 89.1% | 8 | plane A 96.3%, plane A (high) 99.5%, plane B 54.5%, sprites 99%, sprites (high) 100% | 0% | ok |
-| Tecmo Super Bowl II - Special Edition (USA) | 371 | 42.1% | 1940 | plane A 99.3%, plane A (high) 100%, plane B 64.4%, sprites 55.4%, sprites (high) 100% | 0% | ok |
-| Tecmo Super Bowl III - Final Edition (USA) | 70 | 7.9% | 640 | plane A 99.9%, plane A (high) 98.2%, plane B 68.4%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Tecmo Super Hockey (USA) | 778 | 94.5% | 204 | plane A 100%, plane A (high) 100%, plane B 65.8%, sprites 98.1%, sprites (high) 100% | 0% | ok |
-| Tecmo Super NBA Basketball (USA) | 865 | 100% | 24 | plane A 100%, plane A (high) 100%, plane B 52.8%, sprites 48.3%, sprites (high) 100% | 0% | ok |
-| Teddy Boy Blues (Japan) (SegaNet) | 856 | 100% | 100 | plane A 94%, plane A (high) 100%, plane B 26.2%, plane B (high) 99.1%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Teenage Mutant Ninja Turtles - The Hyperstone Heist (USA) | 811 | 93.1% | 88 | plane A 100%, plane B 95.7% |  | ok |
-| Teenage Mutant Ninja Turtles - Tournament Fighters (USA) | 625 | 69.7% | 268 | plane A 100%, plane B 53.6%, sprites 100% |  | ok |
-| Terminator, The (USA) | 33 | 3.7% | 620 | plane A 98.8%, plane B 44.1%, sprites (high) 100% | 0% | ok |
-| Thunder Pro Wrestling Retsuden (Japan) | 849 | 95.7% | 200 | plane A 100%, plane A (high) 99.9%, plane B 80.1%, plane B (high) 97.2%, window 100%, sprites 99.1%, sprites (high) 100% | 0% | ok |
-| Tick, The (USA) | 896 | 100% | 12 | plane A 100%, plane A (high) 94.5%, plane B 69.1%, sprites 96.5%, sprites (high) 100% | 0% | ok |
-| Tintin in Tibet (Europe) (En,Fr,De,Es,Nl,Sv) | 689 | 100% | 16 | plane A 94.8%, plane A (high) 100%, plane B 58.5%, plane B (high) 79.7%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Tiny Toon Adventures - ACME All-Stars (USA, Korea) (En) | 289 | 34% | 92 | plane A 99.6%, plane A (high) 97%, plane B 68.3%, plane B (high) 88.6%, sprites 61%, sprites (high) 100% | 0% | ok |
-| Tiny Toon Adventures - Buster's Hidden Treasure (USA) | 284 | 33.6% | 308 | plane A 99.8%, plane B 67%, sprites 100% |  | ok |
-| TNN Bass Tournament of Champions (USA) | 8 | 0.9% | 256 |  |  | ok |
-| TNN Outdoors Bass Tournament '96 (USA) | 6 | 0.7% | 256 |  |  | ok |
-| Tom and Jerry - Frantic Antics! (USA) | 855 | 100% | 40 | plane A 98.4%, plane B 47.3%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Top Pro Golf (Japan) | 599 | 66.9% | 12 | plane A 88%, plane A (high) 99%, plane B 63.7%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Toy Story (USA) | 142 | 15.8% | 720 | plane A 100%, plane A (high) 98%, plane B 0%, plane B (high) 99.5%, sprites (high) 100% | 0% | ok |
-| Toys - Let the Toy Wars begin! (USA) | 853 | 100% | 116 | plane A 100%, plane A (high) 100%, plane B 63%, window 100%, sprites 87.3% |  | ok |
-| Troy Aikman NFL Football (USA) | 858 | 100% | 16 | plane A 90.6%, plane A (high) 100%, plane B 74.5%, plane B (high) 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| True Lies (World) | 856 | 100% | 40 | plane A 96.3%, plane A (high) 100%, plane B 88.2%, plane B (high) 97.9%, window 100%, sprites 99.8% |  | ok |
-| Turbo OutRun (Japan, Europe) (En) | 871 | 97% | 4 | plane B 85.9%, window 99.9%, sprites 98.3%, sprites (high) 100% | 0% | ok |
-| Twin Cobra - Desert Attack Helicopter (USA) | 828 | 100% | 12 | plane A 93%, plane A (high) 83.8%, plane B 64.5%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Two Crude Dudes (USA) | 233 | 26.7% | 304 | plane A 99.3%, plane B 60.1%, plane B (high) 100%, sprites 100% |  | ok |
-| Ultimate Mortal Kombat 3 (USA) | 417 | 47.8% | 552 | plane A 98.9%, plane A (high) 100%, plane B 92.6%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Ultimate QIX (USA) | 781 | 88.4% | 432 | plane A 93.1%, plane A (high) 100%, plane B 2.3%, sprites (high) 100% | 0% | ok |
-| Ultraman (Japan) | 38 | 4.4% | 2404 | plane A (high) 100%, plane B (high) 0% |  | ok |
-| Uncharted Waters (USA) | 894 | 100% | 12 | plane A 100%, plane B 79.8%, sprites 100% |  | ok |
-| Valis (USA) | 806 | 95.5% | 240 | plane A 97.9%, plane A (high) 100%, plane B 17.9%, window 100%, sprites 50.5%, sprites (high) 100% | 0% | ok |
-| Valis III (USA) | 802 | 95.6% | 268 | plane A 99.3%, plane A (high) 100%, plane B 30.8%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Venom . Spider-Man - Separation Anxiety (USA, Europe) | 677 | 83.4% | 28 | plane A 93.9%, plane B 41.8%, plane B (high) 100%, sprites 94.9%, sprites (high) 100% | 0% | ok |
-| Verytex (Japan) | 817 | 92.8% | 304 | plane A 87.9%, plane B 83.2%, window 100%, sprites 96%, sprites (high) 100% | 0% | ok |
-| Viewpoint (USA) | 898 | 100% | 4 | plane A 96.5%, plane B 0.7%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Virtual Bart (World) | 852 | 95% | 188 | plane A 96.3%, plane A (high) 98.1%, plane B 80.9%, plane B (high) 100%, sprites 95%, sprites (high) 100% | 0% | ok |
-| Wani Wani World (Japan) | 801 | 91.4% | 392 | plane A 93.6%, plane B 80%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Wayne's World (USA) | 874 | 100% | 8 | plane A 98.6%, plane B 37.9%, window 99.5%, sprites 97.9% |  | ok |
-| WeaponLord (USA) | 884 | 100% | 8 | plane A 94.2%, plane A (high) 100%, plane B 55%, plane B (high) 71.3%, sprites (high) 100% | 0% | ok |
-| Wheel of Fortune (USA) | 740 | 82.6% | 636 | plane A 100%, plane B 95.8%, sprites 100% |  | ok |
-| Williams Arcade's Greatest Hits (USA) | 602 | 67% | 4 | plane A 100%, plane B 5.1%, window 100%, sprites 100% |  | ok |
-| Wolfchild (USA) | 501 | 55.9% | 576 | plane A 100%, plane A (high) 100%, plane B 95.9%, sprites 100% |  | ok |
-| Wonder Boy in Monster World (USA, Europe) | 861 | 100% | 24 | plane A 94.6%, plane A (high) 100%, plane B 37%, window 100%, sprites 100% |  | ok |
-| World Heroes (USA) | 95 | 10.6% | 468 | plane A 100%, plane B 4.8% |  | ok |
-| WWF RAW (World) | 828 | 92.3% | 284 | plane A 99.7%, plane A (high) 100%, plane B 91.7%, sprites 99.9% |  | ok |
-| WWF Royal Rumble (World) | 898 | 100% | 4 | plane A 100%, plane A (high) 100%, plane B 75.4%, sprites 100% |  | ok |
-| WWF Super WrestleMania (USA, Europe) | 891 | 100% | 32 | plane A 99.2%, plane A (high) 99.5%, plane B 77.7%, plane B (high) 100%, sprites 98.2%, sprites (high) 100% | 0% | ok |
-| WWF WrestleMania - The Arcade Game (USA, Europe) | 811 | 90.6% | 196 | plane A 84.6%, plane A (high) 99.6%, plane B 75.9%, plane B (high) 71%, window 99.9%, sprites 96.3%, sprites (high) 100% | 0% | ok |
-| XDR - X-Dazedly-Ray (Japan) | 898 | 100% | 4 | plane A 100%, plane A (high) 100%, plane B 68.3%, window 100%, sprites 100% |  | ok |
-| Yogi Bear - Cartoon Capers (Europe) | 696 | 100% | 16 | plane A 95.7%, plane B 41.9%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Zan - Yasha Enbukyoku (Japan) | 95 | 10.9% | 368 | plane A (high) 100%, plane B (high) 79.2%, sprites 41.2% |  | ok |
-| Zero the Kamikaze Squirrel (USA) | 431 | 48.2% | 284 | plane A 93.5%, plane A (high) 100%, plane B 83.3%, sprites 100% |  | ok |
-| Zombies Ate My Neighbors (USA) | 411 | 45.8% | 400 | plane A 62.2%, plane A (high) 100%, plane B 61.3%, plane B (high) 99.8%, sprites 47%, sprites (high) 100% | 0% | ok |
-| Zoom! (World) | 799 | 92.1% | 324 | plane A 99.9%, plane A (high) 98.6%, plane B 79.2%, plane B (high) 73.2%, sprites (high) 100% | 0% | ok |
+| Sesame Street Counting Cafe (USA) | 1 | 33.3% | 115 |  |  | flagged: blank-end |
+| 3 Ninjas Kick Back (USA) | 699 | 84.5% | 327 | plane A 96.2%, plane A (high) 100%, plane B 60.7%, plane B (high) 0%, window 100%, sprites (behind high planes) 99.6%, sprites (high) 100% | 0% | ok |
+| Addams Family Values (Europe) (En,Fr,De) | 742 | 100% | 15 | plane A 99.9%, plane A (high) 81.5%, plane B 75%, sprites (behind high planes) 99.8%, sprites (high) 100% | 0% | ok |
+| Addams Family, The (USA, Europe) | 839 | 100% | 3 | plane A 92.3%, plane A (high) 100%, plane B 82.8%, sprites (behind high planes) 99.9%, sprites (high) 100% | 0% | ok |
+| Adventures of Mighty Max, The (USA) | 894 | 100% | 19 | plane A 87.4%, plane A (high) 97.6%, plane B 91.2%, plane B (high) 51.4%, sprites (high) 100% | 0% | ok |
+| Adventures of Rocky and Bullwinkle and Friends, The (USA) | 842 | 100% | 47 | plane A 94.9%, plane A (high) 99.2%, plane B 49.4%, plane B (high) 91.4%, window 100%, sprites (behind high planes) 97.7%, sprites (high) 100% | 0% | ok |
+| Aero the Acro-Bat 2 (USA) | 197 | 22% | 483 | plane A 82.5%, plane A (high) 97.8%, plane B 60.8%, plane B (high) 65.7%, sprites (high) 100% | 0% | ok |
+| Aerobiz (USA) | 881 | 100% | 51 | plane A 100%, plane B 76.6%, sprites (high) 100% | 0% | ok |
+| Aerobiz Supersonic (USA) | 803 | 91.4% | 15 | plane A 100%, plane A (high) 100%, plane B 83.9%, plane B (high) 90.1%, sprites (behind high planes) 100% |  | ok |
+| Air Buster (USA) | 789 | 100% | 71 | plane A 99.6%, plane B 93.3%, plane B (high) 100%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Air Diver (USA) | 6 | 0.7% | 579 | plane A 100% |  | ok |
+| Aladdin (USA) | 1 | 0.1% | 7 |  |  | ok |
+| Alien Storm (World) | 432 | 51.8% | 355 | plane A 100%, plane A (high) 100%, plane B (high) 93.8%, sprites (behind high planes) 29.8%, sprites (high) 100% | 0% | ok |
+| Animaniacs (USA) | 36 | 4% | 495 | plane A 100%, plane A (high) 100%, plane B 13.3%, sprites (behind high planes) 100% |  | ok |
+| Arcus Odyssey (USA) | 310 | 37.8% | 303 | plane A 100%, plane A (high) 100%, plane B 83.8%, sprites (behind high planes) 84%, sprites (high) 100% | 0% | ok |
+| Arrow Flash (USA) | 797 | 88.9% | 407 | plane A 100%, plane A (high) 100%, plane B 96%, window 100%, sprites (behind high planes) 99.4%, sprites (high) 100% | 0% | ok |
+| Ayrton Senna's Super Monaco GP II (USA) (En,Ja) | 501 | 59.6% | 1379 | plane B 77.4%, plane B (high) 92.2%, window 96%, sprites (behind high planes) 82.3%, sprites (high) 100% | 0% | ok |
+| B.O.B. (USA, Europe) | 766 | 87.9% | 111 | plane A 95.3%, plane B 3.8%, window 97.1%, sprites (behind high planes) 90.2%, sprites (high) 100% | 0% | ok |
+| Barbie Super Model (USA) | 873 | 100% | 7 | plane A 90.9%, plane A (high) 100%, plane B 59.4%, sprites (behind high planes) 97.7% |  | ok |
+| Barkley Shut Up and Jam 2 (USA) | 454 | 50.6% | 3 | plane A 100%, plane A (high) 100%, plane B 95%, plane B (high) 97.8%, window 100%, sprites (high) 100% | 0% | ok |
+| Barkley Shut Up and Jam! (USA, Europe) | 898 | 100% | 3 | plane A (high) 97.3%, plane B 86.6%, plane B (high) 83.1%, window 99.9%, sprites (behind high planes) 97.1%, sprites (high) 100% | 0% | ok |
+| Bass Masters Classic - Pro Edition (USA) | 819 | 91.3% | 319 | plane A 95.3%, plane A (high) 99.4%, plane B 66.7%, plane B (high) 78.2%, sprites (behind high planes) 96.3%, sprites (high) 100% | 0% | ok |
+| Batman Forever (World) | 735 | 81.9% | 7 | plane A 100%, plane A (high) 100%, plane B 59.6%, plane B (high) 92.3%, sprites (behind high planes) 100% |  | ok |
+| Battle Mania Daiginjou (Japan, Korea) (Ja) | 349 | 43.5% | 355 | plane A 98.5%, plane B 90.1%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Battletoads-Double Dragon (USA) | 859 | 96.2% | 147 | plane A 99.9%, plane A (high) 99.3%, plane B 71.8%, plane B (high) 46.3%, window 100%, sprites (high) 100% | 0% | ok |
+| Beast Wrestler (USA) | 839 | 95.7% | 239 | plane A 93.7%, plane A (high) 100%, plane B 33.5%, plane B (high) 85.9%, sprites (behind high planes) 99.8%, sprites (high) 100% | 0% | ok |
+| Beavis and Butt-Head (USA) | 897 | 100% | 7 | plane A 99.9%, plane B 96.5%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Best of the Best - Championship Karate (USA) | 823 | 92% | 303 | plane A 96.3%, plane A (high) 100%, plane B 0%, plane B (high) 0%, sprites (behind high planes) 99% |  | ok |
+| Bloodshot (Europe) (En,Fr,De,Es) | 713 | 100% | 131 | plane A 95.4%, plane B 55.9%, plane B (high) 100% |  | ok |
+| Body Count (Europe) (En,Fr,De,Es,It) | 40 | 5.4% | 7 | plane A 100%, plane B 0% |  | ok |
+| Bonanza Bros. (USA, Europe, Korea) (En) (Rev B) | 774 | 88.7% | 403 | plane A 94.1%, plane A (high) 100%, plane B 32.2%, plane B (high) 99.7%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Boxing Legends of the Ring (USA) | 892 | 100% | 27 | plane A 97.9%, plane A (high) 100%, plane B 88%, plane B (high) 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Bram Stoker's Dracula (USA) | 156 | 17.4% | 611 | plane A 99%, plane B 88.7%, sprites (behind high planes) 100% |  | ok |
+| Brett Hull Hockey 95 (USA) | 381 | 42.5% | 15 | plane A 100%, plane B 85.3%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Bubba 'N' Stix (USA) | 447 | 49.9% | 635 | plane A 100%, plane A (high) 98.9%, plane B 47.6%, plane B (high) 100%, sprites (behind high planes) 71.7%, sprites (high) 100% | 0% | ok |
+| Bubble and Squeak (USA) | 897 | 100% | 7 | plane A 94.3%, plane B 88.1%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Bubsy in - Claws Encounters of the Furred Kind (USA, Europe) | 887 | 100% | 23 | plane A 97.3%, plane A (high) 94%, plane B 54.1%, sprites (behind high planes) 98.7%, sprites (high) 100% | 0% | ok |
+| Bugs Bunny in Double Trouble (USA) | 882 | 100% | 67 | plane A 92.9%, plane A (high) 100%, plane B 62.5%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Bulls versus Blazers and the NBA Playoffs (USA, Europe) | 637 | 73.9% | 127 | plane A 99.6%, plane A (high) 99%, plane B 64.4%, plane B (high) 36.4%, window 100%, sprites (high) 100% | 0% | ok |
+| Bulls vs Lakers and the NBA Playoffs (USA, Europe) | 492 | 57% | 127 | plane A 99.7%, plane A (high) 98.9%, plane B 66.4%, plane B (high) 20.7%, window 100%, sprites (high) 100% | 0% | ok |
+| Caesars Palace (USA) | 897 | 100% | 7 | plane A 97%, plane A (high) 100%, plane B 47%, plane B (high) 44.9%, window 100% |  | ok |
+| Captain America and the Avengers (USA) | 822 | 93.7% | 307 | plane A 98.8%, plane B 30.2%, window 100%, sprites (high) 100% | 0% | ok |
+| Captain Planet and the Planeteers (Europe) | 886 | 100% | 39 | plane A 100%, plane A (high) 100%, plane B 100% |  | ok |
+| Castlevania - Bloodlines (USA) | 813 | 99.6% | 95 | plane A 100%, plane B 74.7%, sprites (behind high planes) 100% |  | ok |
+| Champions World Class Soccer (World) (En,Fr,De,Es) | 246 | 27.5% | 19 | plane A 86.8%, plane A (high) 100%, plane B 100%, plane B (high) 83.3%, window 100% |  | ok |
+| Championship Pool (USA) | 875 | 100% | 15 | plane A 100%, plane A (high) 100%, plane B 92.4%, plane B (high) 99%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Championship Pro-Am (USA) | 685 | 76.5% | 151 | plane A 100%, plane B 83.1%, window 100% |  | ok |
+| Chase H.Q. II (USA) | 823 | 93.5% | 263 | plane A 99.5%, plane A (high) 100%, plane B 84.2%, plane B (high) 92%, sprites (high) 100% | 0% | ok |
+| Chester Cheetah - Too Cool to Fool (USA) | 715 | 90.4% | 471 | plane A 78.7%, plane A (high) 100%, plane B 49.6%, plane B (high) 100%, sprites (behind high planes) 99.9%, sprites (high) 100% | 0% | ok |
+| Chester Cheetah - Wild Wild Quest (USA) | 796 | 96% | 239 | plane A 93.1%, plane A (high) 100%, plane B 84.6%, sprites (behind high planes) 100% |  | ok |
+| Chi Chi's Pro Challenge Golf (USA) | 748 | 84.8% | 67 | plane A 90.8%, plane A (high) 98.8%, plane B 71.4%, plane B (high) 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Chibi Maruko-chan - Wakuwaku Shopping (Japan) | 886 | 100% | 51 | plane A (high) 100%, plane B 61.5%, plane B (high) 90.6% |  | ok |
+| ClayFighter (USA) | 897 | 100% | 7 | plane A 87.2%, plane A (high) 100%, plane B 73.8%, plane B (high) 94.9%, window 100%, sprites (behind high planes) 92.9%, sprites (high) 100% | 0% | ok |
+| Cliffhanger (USA) | 898 | 100% | 3 | plane A 98.6%, plane B 49.9%, plane B (high) 100%, window 100%, sprites (behind high planes) 100% |  | ok |
+| Clue (USA) | 862 | 96.6% | 147 | plane A 100%, plane A (high) 100%, plane B 88.9%, sprites (behind high planes) 94.4%, sprites (high) 100% | 0% | ok |
+| Contra - Hard Corps (USA, Korea) (En) | 127 | 14.5% | 611 | plane A 100%, plane B 76.7%, sprites (behind high planes) 100% |  | ok |
+| Cool Spot (USA) | 76 | 8.5% | 7 | plane A 93.9%, plane B 73.4%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Crayon Shin-chan - Arashi o Yobu Enji (Japan) | 830 | 100% | 159 | plane A 99.1%, plane A (high) 100%, plane B 74.1%, sprites (behind high planes) 99.7% |  | ok |
+| CrossFire (USA) | 859 | 100% | 47 | plane A 90.9%, plane A (high) 100%, plane B 96.7%, plane B (high) 98.7%, sprites (high) 100% | 0% | ok |
+| Crusader of Centy (USA) | 238 | 27.8% | 311 | plane A 99.9%, plane A (high) 99.7%, plane B 1.7%, plane B (high) 0%, window 100%, sprites (behind high planes) 0.2%, sprites (high) 100% | 0% | ok |
+| CutThroat Island (USA, Europe) | 648 | 87.9% | 27 | plane A 79.3%, plane A (high) 100%, plane B 55.5%, plane B (high) 88.6%, sprites (behind high planes) 89.2%, sprites (high) 100% | 0% | ok |
+| Daffy Duck in Hollywood (Europe) (En,Fr,De,Es,It) | 36 | 4.9% | 1975 | plane A 97.9%, plane B 28%, sprites (high) 100% | 0% | ok |
+| Dangerous Seed (Japan) | 410 | 53.9% | 423 | plane A (high) 98.8%, plane B 50.1%, plane B (high) 98.8%, sprites (behind high planes) 99.5%, sprites (high) 100% | 0% | ok |
+| David Crane's Amazing Tennis (USA) | 897 | 100% | 7 | plane A 98.1%, plane B 60.4%, plane B (high) 100%, sprites (high) 100% | 0% | ok |
+| Davis Cup World Tour (USA, Europe) | 398 | 45.8% | 175 | plane A 91.2%, plane B 65.3%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Daze Before Christmas (Australia) | 34 | 4.6% | 271 | plane A 100% |  | ok |
+| Deadly Moves (USA) | 877 | 100% | 39 | plane A 99.9%, plane A (high) 100%, plane B 85.7%, sprites (behind high planes) 98.5%, sprites (high) 100% | 0% | ok |
+| Death and Return of Superman, The (USA) | 503 | 62.3% | 219 | plane A 94%, plane A (high) 100%, plane B 47.6%, plane B (high) 81.9%, sprites (behind high planes) 82%, sprites (high) 100% | 0% | ok |
+| Devilish - The Next Possession (USA) | 897 | 100% | 7 | plane A 97.7%, plane B 55.8%, plane B (high) 83.3%, window 94.9%, sprites (behind high planes) 99.7%, sprites (high) 100% | 0% | ok |
+| Dino Land (USA) | 639 | 73.8% | 259 | plane A 96.2%, plane A (high) 99.3%, plane B 76.8%, window 92.3%, sprites (behind high planes) 79.5%, sprites (high) 100% | 0% | ok |
+| DJ Boy (USA) | 891 | 100% | 11 | plane A 94.6%, plane A (high) 100%, plane B 38.8%, window 99.9%, sprites (high) 100% | 0% | ok |
+| Double Dragon 3 - The Arcade Game (USA, Europe) | 146 | 16.9% | 3011 | plane A (high) 100%, plane B 93.9%, sprites (behind high planes) 100% |  | ok |
+| Double Dragon II - The Revenge (Japan) (En) | 842 | 95.2% | 219 | plane A 95.6%, plane B 2.6%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Double Dragon V - The Shadow Falls (USA) | 847 | 100% | 35 | plane A 95.9%, plane A (high) 100%, plane B 79.6%, plane B (high) 98.7%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Double Dribble - The Playoff Edition (USA) | 823 | 100% | 159 | plane A 93.4%, plane A (high) 100%, plane B 83.9%, window 100%, sprites (behind high planes) 94.2%, sprites (high) 100% | 0% | ok |
+| Dragon's Eye Plus - Shanghai III (Japan) | 848 | 94.9% | 203 | plane A (high) 100%, plane B 100% |  | ok |
+| Earnest Evans (USA) | 764 | 88.6% | 235 | plane A 90.8%, plane B 84.9%, sprites (high) 100% | 0% | ok |
+| Earthworm Jim (USA) | 1 | 0.1% | 7 |  |  | ok |
+| El.Viento (USA) | 245 | 28.3% | 223 | plane A 100%, plane A (high) 99.8%, plane B 79.1%, sprites (high) 100% | 0% | ok |
+| ESPN Baseball Tonight (USA) | 882 | 100% | 15 | plane A 100%, plane A (high) 100%, plane B 61%, plane B (high) 75.4% |  | ok |
+| ESPN National Hockey Night (USA) | 896 | 100% | 11 | plane A 99.1%, plane B 76.6%, sprites (behind high planes) 100% |  | ok |
+| ESPN Speed World (USA) | 878 | 99.8% | 11 | plane A 99%, plane B 59.6%, sprites (behind high planes) 100% |  | ok |
+| ESPN Sunday Night NFL (USA) | 889 | 100% | 39 | plane A 94%, plane A (high) 100%, plane B 73.4%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Exile (USA) | 823 | 93.5% | 303 | plane A (high) 100%, plane B 92.3% |  | ok |
+| F-117 Night Storm (USA, Europe) | 820 | 96.7% | 315 | plane A 100%, plane B 94.4%, sprites (behind high planes) 100% |  | ok |
+| F1 - World Championship Edition (Europe) | 101 | 13.6% | 11 | plane A 82.7%, plane A (high) 83.1%, plane B 69.1%, plane B (high) 79.5%, window 99.2%, sprites (high) 100% | 0% | ok |
+| Fastest 1 (Japan) | 805 | 90.9% | 359 | plane A 99.9%, plane B 0%, sprites (behind high planes) 100% |  | ok |
+| Fatal Fury (USA) | 644 | 71.8% | 7 | plane A 27.3%, plane A (high) 99.9%, plane B 84.8%, plane B (high) 86.5%, window 100%, sprites (behind high planes) 99.9%, sprites (high) 100% | 0% | ok |
+| Fatal Fury 2 (USA, Korea) (En) | 795 | 88.6% | 7 | plane A 86.3%, plane A (high) 100%, plane B 76.8%, plane B (high) 100%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Fighting Masters (USA) | 220 | 24.6% | 1415 | plane A 86.2%, plane B 26.4%, plane B (high) 100%, sprites (behind high planes) 100% |  | ok |
+| Final Zone (Japan, USA) (En) | 822 | 94.2% | 251 | plane A (high) 100%, plane B 73.9%, plane B (high) 99.2%, window 100%, sprites (behind high planes) 88.1%, sprites (high) 100% | 0% | ok |
+| Fire Mustang (Japan) | 875 | 100% | 7 | plane A 84%, plane A (high) 100%, plane B (high) 99.7%, sprites (high) 100% | 0% | ok |
+| Flashback - The Quest for Identity (USA) (En,Fr) | 828 | 100% | 155 | plane A 100%, plane A (high) 97.7%, plane B 82.3%, sprites (behind high planes) 92.3%, sprites (high) 100% | 0% | ok |
+| Flicky (USA, Europe) | 858 | 100% | 99 | plane A 97.1%, plane A (high) 100%, plane B 88.8%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Foreman for Real (World) | 893 | 100% | 23 | plane A 97.1%, plane A (high) 100%, plane B 71.4%, sprites (behind high planes) 98.4% |  | ok |
+| Formula One (USA) | 416 | 55% | 1455 | plane A 99.9%, plane A (high) 100%, plane B 15.6%, plane B (high) 11%, window 100% |  | ok |
+| Frogger (USA) (Rev 1) | 144 | 16.1% | 27 | plane A 100%, plane B 0.1% |  | ok |
+| Fun 'n' Games (USA) | 800 | 89.2% | 395 | plane A 90%, plane A (high) 100%, plane B 15.7%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Fushigi no Umi no Nadia (Japan) | 897 | 100% | 7 | plane A (high) 100%, plane B 72.4%, sprites (high) 100% | 0% | ok |
+| G-LOC - Air Battle (World) | 574 | 64% | 631 | plane A 99.6%, plane A (high) 92.4%, plane B 72.3%, sprites (behind high planes) 66.2%, sprites (high) 100% | 0% | ok |
+| Gadget Twins (USA) | 40 | 4.5% | 459 | plane A 100%, plane A (high) 100%, plane B 0% |  | ok |
+| Garry Kitchen's Super Battletank - War in the Gulf (USA) | 883 | 100% | 63 | plane A 85.1%, plane B 98.9%, plane B (high) 100%, sprites (behind high planes) 100% |  | ok |
+| Gemfire (USA) | 894 | 100% | 11 | plane A 99.9%, plane B 87.3%, sprites (behind high planes) 100% |  | ok |
+| Genghis Khan II - Clan of the Gray Wolf (USA) | 879 | 100% | 15 | plane A 100%, plane A (high) 100%, plane B 80.7%, plane B (high) 87.7%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| George Foreman's KO Boxing (USA) | 878 | 100% | 39 | plane A 100%, plane B 91.9%, sprites (behind high planes) 100% |  | ok |
+| Golden Axe (World) (Rev A) | 148 | 17.5% | 335 | plane A 100%, plane A (high) 94%, plane B 72.3%, sprites (behind high planes) 92.9%, sprites (high) 100% | 0% | ok |
+| Golden Axe III (Japan) (En) | 71 | 8.4% | 299 | plane A 78.5%, plane B (high) 100% |  | ok |
+| Goofy's Hysterical History Tour (USA) | 830 | 100% | 63 | plane A 89.7%, plane A (high) 100%, plane B 81.9%, plane B (high) 100%, sprites (behind high planes) 95.6% |  | ok |
+| Gouketsuji Ichizoku (Japan) | 700 | 96.3% | 439 | plane A 87.3%, plane A (high) 97.7%, plane B 62.6%, window 91.4%, sprites (behind high planes) 99.4%, sprites (high) 100% | 0% | ok |
+| Granada (Japan, USA) (En) (Rev A) | 136 | 15.5% | 187 | plane A 100%, plane A (high) 100%, plane B 88.8% |  | ok |
+| Great Circus Mystery Starring Mickey & Minnie, The (USA) | 747 | 90.3% | 487 | plane A 97.3%, plane A (high) 100%, plane B 61.2%, plane B (high) 100%, window 100%, sprites (behind high planes) 97%, sprites (high) 100% | 0% | ok |
+| Great Waldo Search, The (USA) | 895 | 100% | 15 | plane A 99.7%, plane B 90%, sprites (high) 100% | 0% | ok |
+| Grind Stormer (USA) | 156 | 17.4% | 11 | plane A 100%, plane B 66.5% |  | ok |
+| Growl (USA) | 768 | 91.9% | 287 | plane A 45.3%, plane B 62.7%, plane B (high) 78.7%, window 98.3%, sprites (high) 100% | 0% | ok |
+| Gunship (Europe) | 40 | 5.4% | 7 | plane A 100%, plane B 0% |  | ok |
+| Heavy Unit - Mega Drive Special (Japan) | 755 | 93.8% | 259 | plane A 100%, plane A (high) 98.2%, plane B 79.9%, sprites (behind high planes) 92.9%, sprites (high) 100% | 0% | ok |
+| Hook (USA) | 873 | 97.5% | 15 | plane A 100%, plane A (high) 100%, plane B 95.1%, plane B (high) 100%, window 100%, sprites (behind high planes) 100% |  | ok |
+| Hyokkori Hyoutan-jima - Daitouryou wo Mezase! (Japan) | 853 | 95.6% | 175 | plane A 59.5%, plane A (high) 100%, plane B 55.5%, plane B (high) 91.1%, sprites (behind high planes) 83.6%, sprites (high) 100% | 0% | ok |
+| Ikasuze! Koi no Doki Doki Penguin Land MD (Japan) (SegaNet) | 865 | 100% | 71 | plane A 99.4%, plane A (high) 99.4%, plane B 38.6%, plane B (high) 0%, window 100%, sprites (behind high planes) 97.2%, sprites (high) 100% | 0% | ok |
+| Incredible Hulk, The (USA, Europe) | 44 | 4.9% | 39 | plane A 100%, plane B 0% |  | ok |
+| Insector X (USA) | 823 | 94.7% | 211 | plane A 100%, plane A (high) 100%, plane B 86.3%, sprites (behind high planes) 99.9% |  | ok |
+| International Superstar Soccer Deluxe (Europe, Brazil) (En) | 873 | 100% | 19 | plane A 68.7%, plane A (high) 99.1%, plane B 54.8%, plane B (high) 96.3%, sprites (high) 100% | 0% | ok |
+| James Pond 3 (USA, Europe) | 1 | 0.1% | 647 |  |  | ok |
+| Jammit (USA) | 819 | 97.2% | 19 | plane A 94.8%, plane A (high) 95%, plane B 48.5%, plane B (high) 88.4%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Jantei Monogatari (Japan) | 772 | 94.1% | 367 | plane A 93%, plane A (high) 100%, plane B 89%, plane B (high) 93.3%, window 100%, sprites (behind high planes) 99.9% |  | ok |
+| Jewel Master (USA, Europe) | 401 | 45.5% | 283 | plane A 93.1%, plane A (high) 100%, plane B 39%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| John Madden Football '92 (USA, Europe) | 125 | 14.2% | 1335 | plane A (high) 100%, plane B 92%, sprites (behind high planes) 100% |  | ok |
+| John Madden Football '93 (USA, Europe) (EA Sports) | 125 | 14.7% | 1335 | plane A (high) 100%, plane B 86.6%, sprites (behind high planes) 93.7% |  | ok |
+| John Madden Football (USA, Europe) | 175 | 19.8% | 643 | plane A (high) 100%, plane B 99.7%, sprites (behind high planes) 98.8% |  | ok |
+| John Madden Football - Championship Edition (USA) | 125 | 14.7% | 1335 | plane A (high) 100%, plane B 87.8%, sprites (behind high planes) 89.3% |  | ok |
+| Jordan vs Bird (USA, Europe) (Rev A) | 63 | 7.1% | 67 | plane A (high) 95.3%, plane B (high) 0%, sprites (high) 100% | 0% | ok |
+| Journey from Darkness - Strider Returns (USA) | 121 | 13.5% | 135 | plane A 100%, plane A (high) 100%, plane B 94%, sprites (behind high planes) 95.1%, sprites (high) 100% | 0% | ok |
+| Judge Dredd (World) | 80 | 9.1% | 2727 | plane A 96.3%, plane A (high) 97.8%, plane B (high) 100%, sprites (high) 100% | 0% | ok |
+| Kawasaki Superbike Challenge (USA, Europe) | 435 | 49% | 1855 | plane A (high) 87.1%, plane B 3.6%, plane B (high) 0%, window 99.7%, sprites (high) 100% | 0% | ok |
+| Kick Off 3 - European Challenge (Europe) (En,Fr,De,Es,It) | 743 | 100% | 11 | plane A 100%, plane A (high) 100%, plane B 73.9% |  | ok |
+| Kidou Keisatsu Patlabor - 98-Shiki Kidou Seyo! (Japan) | 895 | 100% | 11 | plane A 100%, plane A (high) 100% |  | ok |
+| King Salmon - The Big Catch (USA) | 818 | 94.9% | 311 | plane A 100%, plane A (high) 99.7%, plane B 0%, sprites (high) 100% | 0% | ok |
+| Krusty's Super Fun House (USA, Europe) (Rev A) | 897 | 100% | 7 | plane A 96.5%, plane B 18.8%, sprites (high) 100% | 0% | ok |
+| Kyuukai Douchuuki (Japan) | 695 | 78% | 163 | plane A 91.6%, plane A (high) 95.1%, plane B 75.1%, plane B (high) 88%, sprites (behind high planes) 96.3%, sprites (high) 100% | 0% | ok |
+| Last Action Hero (USA) | 854 | 100% | 11 | plane A 84.9%, plane A (high) 100%, plane B 53.3%, plane B (high) 95.3%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Lawnmower Man, The (USA, Europe) | 831 | 92.8% | 15 | plane A 100%, plane A (high) 91.6%, plane B 85.8%, sprites (high) 100% | 0% | ok |
+| Lemmings (USA) | 642 | 74% | 1027 | plane A (high) 97.2%, plane B 97.4%, plane B (high) 97.6%, sprites (behind high planes) 98.5%, sprites (high) 100% | 0% | ok |
+| Lethal Enforcers (USA) | 896 | 100% | 11 | plane A 100%, plane A (high) 97.2%, plane B 82.2%, window 100%, sprites (behind high planes) 41.8%, sprites (high) 100% | 0% | ok |
+| Lethal Enforcers II - Gun Fighters (USA) | 897 | 100% | 7 | plane A 72.2%, plane A (high) 96%, plane B 84.8%, plane B (high) 98.6%, window 100%, sprites (behind high planes) 92.8%, sprites (high) 100% | 0% | ok |
+| LHX Attack Chopper (USA, Europe) | 870 | 100% | 115 | plane A 99.5%, plane A (high) 100%, plane B 89.4%, window 100%, sprites (behind high planes) 100% |  | ok |
+| Liberty or Death (USA) | 866 | 100% | 15 | plane A 100%, plane A (high) 100%, plane B 93.1%, plane B (high) 90.1%, sprites (high) 100% | 0% | ok |
+| Lotus II (USA, Europe) | 757 | 87.1% | 563 | plane A (high) 100%, plane B 88.2%, plane B (high) 100%, window 99.7%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Lotus Turbo Challenge (USA, Europe) | 751 | 87.3% | 551 | plane A 100%, plane B 93.5%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Madden NFL 95 (USA, Europe) | 38 | 4.5% | 451 | plane A 100%, plane B 0% |  | ok |
+| Madden NFL 98 (USA) | 648 | 72.2% | 587 | plane A 61.6%, plane B (high) 78.7%, sprites (behind high planes) 95.5%, sprites (high) 100% | 0% | ok |
+| Mahjong Cop Ryuu - Shiro Ookami no Yabou (Japan) | 717 | 83.9% | 619 | plane A 96.3%, plane A (high) 100%, plane B 96.7%, plane B (high) 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Mamono Hunter Youko - Dai 7 no Keishou (Japan) | 143 | 16.7% | 631 | plane A 54.9%, plane A (high) 100%, plane B 0%, plane B (high) 92.9%, sprites (behind high planes) 75.5% |  | ok |
+| Marble Madness (Japan) | 124 | 13.8% | 15 | plane A 100%, plane B 100% |  | ok |
+| Mary Shelley's Frankenstein (USA) | 825 | 100% | 71 | plane A 92.8%, plane B 46.2%, window 100%, sprites (behind high planes) 100% |  | ok |
+| Mega Bomberman (USA) | 569 | 88.4% | 463 | plane A 98.3%, plane A (high) 92.4%, plane B 69.7%, plane B (high) 0%, window 97.3%, sprites (behind high planes) 98.4%, sprites (high) 100% | 0% | ok |
+| Mega Man - The Wily Wars (Europe) | 698 | 100% | 191 | plane A 100%, plane A (high) 100%, plane B 64.7%, plane B (high) 41.5%, sprites (behind high planes) 100% |  | ok |
+| Mega SWIV (Europe) | 744 | 100% | 7 | plane A 100%, plane A (high) 99.3%, plane B 70.5%, window 100%, sprites (behind high planes) 98.5%, sprites (high) 100% | 0% | ok |
+| Mega Turrican (USA) | 212 | 23.6% | 583 | plane A 100%, plane B 100%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Mick & Mack as the Global Gladiators (USA) | 897 | 100% | 7 | plane A 97.6%, plane A (high) 100%, plane B 42.9%, window 100%, sprites (behind high planes) 96.6%, sprites (high) 100% | 0% | ok |
+| Mickey's Ultimate Challenge (USA) | 829 | 100% | 3 | plane A 99.9%, plane A (high) 100%, plane B 48.7%, sprites (behind high planes) 50.7%, sprites (high) 100% | 0% | ok |
+| Micro Machines (USA) (Rev 1) | 690 | 92.6% | 3 | plane A 99%, plane B 99.9%, sprites (behind high planes) 100% |  | ok |
+| Midnight Resistance (USA) | 821 | 93.8% | 303 | plane A 92.8%, plane B 43.5%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Mighty Morphin Power Rangers (USA) | 861 | 100% | 15 | plane A 93%, plane A (high) 95.4%, plane B 49.5%, plane B (high) 23.2%, window 99.7%, sprites (behind high planes) 95.3%, sprites (high) 100% | 0% | ok |
+| Miracle Piano Teaching System, The (USA) | 5 | 0.6% | 139 |  |  | ok |
+| Monopoly (USA) | 862 | 96.2% | 147 | plane A 87.7%, plane A (high) 100%, plane B (high) 100%, sprites (behind high planes) 99.4% |  | ok |
+| Monster World IV (USA) (Genesis Mini) | 735 | 90.2% | 7 | plane A 99.4%, plane A (high) 100%, plane B 51%, window 98.5%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Mortal Kombat (World) | 40 | 4.5% | 15 | plane A 100%, plane B 0% |  | ok |
+| Mortal Kombat 3 (USA) | 507 | 58.3% | 567 | plane A 97.8%, plane A (high) 96.3%, plane B 83.2%, sprites (high) 100% | 0% | ok |
+| Mortal Kombat II (World) | 40 | 4.5% | 11 | plane A 100%, plane B 0% |  | ok |
+| Mr. Nutz (Europe) | 717 | 100% | 7 | plane A 99.9%, plane A (high) 94.8%, plane B 49.8%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Ms. Pac-Man (USA, Europe) | 598 | 67% | 1203 | plane A 99.9%, plane A (high) 100%, plane B 0%, plane B (high) 0%, sprites (behind high planes) 99.9% |  | ok |
+| Muhammad Ali Heavyweight Boxing (USA) | 732 | 83.7% | 7 | plane A 73.7%, plane A (high) 99.2%, plane B 97.2%, plane B (high) 99.9%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Mystical Fighter (USA) | 72 | 8.1% | 47 | plane A (high) 100% |  | ok |
+| Nakajima Satoru Kanshuu - F-1 Grand Prix (Japan) | 818 | 94.7% | 267 | plane A 100%, plane B 62% |  | ok |
+| Nakajima Satoru Kanshuu - F-1 Super License (Japan) | 841 | 94.7% | 203 | plane A 100%, plane B 73.9% |  | ok |
+| NBA All-Star Challenge (USA, Europe) | 775 | 100% | 19 | plane A 98.6%, plane A (high) 100%, plane B 93.8%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| NCAA Final Four Basketball (USA) | 856 | 100% | 19 | plane A 100%, plane A (high) 100%, plane B 86.8%, plane B (high) 100%, sprites (high) 100% | 0% | ok |
+| NCAA Football (USA) | 860 | 95.9% | 7 | plane A 100%, plane A (high) 100%, plane B 84.8%, sprites (behind high planes) 100% |  | ok |
+| Nekketsu Koukou Dodgeball-bu - Soccer Hen MD (Japan) | 870 | 100% | 15 | plane A 100%, plane A (high) 94.2%, plane B 70.8%, sprites (behind high planes) 84.9%, sprites (high) 100% | 0% | ok |
+| New Horizons (USA) | 768 | 89.8% | 15 | plane A 87.4%, plane A (high) 99.9%, plane B 74.9%, plane B (high) 83.8%, sprites (behind high planes) 38.4%, sprites (high) 100% | 0% | ok |
+| Newman Haas IndyCar - Featuring Nigel Mansell (World) | 896 | 100% | 11 | plane A 99.8%, plane A (high) 100%, plane B 72.7%, sprites (behind high planes) 97%, sprites (high) 100% | 0% | ok |
+| NewZealand Story, The (Japan) | 784 | 91.9% | 355 | plane A 100%, plane A (high) 100%, plane B 94.4%, sprites (behind high planes) 99.9% |  | ok |
+| NFL Quarterback Club (World) | 731 | 83.1% | 251 | plane A 99.9%, plane A (high) 100%, plane B 35.4%, plane B (high) 90.3%, sprites (behind high planes) 90.4% |  | ok |
+| NHL '94 (USA, Europe) | 291 | 33.6% | 635 | plane A 97.2%, plane A (high) 84.2%, plane B 85.4%, plane B (high) 99.7%, window 78.1%, sprites (behind high planes) 89.8%, sprites (high) 100% | 0% | ok |
+| NHL 95 (USA, Europe) | 301 | 35.3% | 635 | plane A 100%, plane B 79.9%, plane B (high) 100%, window 94.3% |  | ok |
+| NHL 97 (USA, Europe) | 151 | 17.3% | 1235 | plane A 100%, plane B 64.4% |  | ok |
+| NHL 98 (USA) | 151 | 16.9% | 1235 | plane A 100%, plane B 70.4% |  | ok |
+| NHL Hockey (USA) | 592 | 67.1% | 331 | plane A 100%, plane A (high) 94.9%, plane B 88%, plane B (high) 97.7%, window 99%, sprites (behind high planes) 94.7%, sprites (high) 100% | 0% | ok |
+| NHLPA Hockey 93 (USA, Europe) (EA Sports) | 494 | 56.1% | 419 | plane A 97.3%, plane A (high) 89%, plane B 80.5%, plane B (high) 99.3%, window 97.9%, sprites (behind high planes) 90.1%, sprites (high) 100% | 0% | ok |
+| Nigel Mansell's World Championship Racing (USA) | 897 | 100% | 7 | plane A 99.1%, plane A (high) 100%, plane B 84%, plane B (high) 100%, window 99%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| No Escape (USA) | 741 | 84.9% | 15 | plane A 98.9%, plane B 40.5%, window 100%, sprites (behind high planes) 97%, sprites (high) 100% | 0% | ok |
+| Nobunaga no Yabou - Bushou Fuuunroku (Japan) | 882 | 100% | 11 | plane A 100%, plane B 96.9%, sprites (behind high planes) 100% |  | ok |
+| Nobunaga no Yabou - Haouden (Japan) | 891 | 100% | 19 | plane A 100%, plane A (high) 99.8%, plane B 85.6%, plane B (high) 96.4%, sprites (behind high planes) 72.1%, sprites (high) 100% | 0% | ok |
+| Nobunaga's Ambition (USA) | 857 | 100% | 35 | plane A 100%, plane A (high) 100%, plane B 87.3%, plane B (high) 89.4%, sprites (behind high planes) 68.8%, sprites (high) 100% | 0% | ok |
+| Operation Europe - Path to Victory 1939-45 (USA) | 878 | 100% | 11 | plane A 100%, plane A (high) 100%, plane B 88.3%, plane B (high) 90.1% |  | ok |
+| Out of This World (USA) | 894 | 100% | 7 | plane A 99.3%, plane B 18.7%, sprites (high) 100% | 0% | ok |
+| Outlander (USA) | 678 | 78.2% | 7 | plane A 44.8%, plane A (high) 100%, plane B (high) 40.2%, sprites (behind high planes) 99.9%, sprites (high) 100% | 0% | ok |
+| OutRun 2019 (USA) | 511 | 62.1% | 1247 | plane A 85%, plane A (high) 100%, plane B 54.7%, plane B (high) 100%, window 100%, sprites (behind high planes) 97.3%, sprites (high) 100% | 0% | ok |
+| P.T.O. - Pacific Theater of Operations (USA) | 881 | 100% | 11 | plane A 100%, plane B 94.9%, sprites (behind high planes) 100% |  | ok |
+| Pac-Attack (USA) | 839 | 95.2% | 183 | plane A 96.1%, plane B 85.1%, plane B (high) 100%, sprites (behind high planes) 98.4% |  | ok |
+| Pac-Man 2 - The New Adventures (USA) | 466 | 54.6% | 327 | plane A 95.7%, plane A (high) 99.1%, plane B 71.5%, sprites (behind high planes) 80.3%, sprites (high) 100% | 0% | ok |
+| Pachinko Kuunyan (Japan) | 860 | 100% | 27 | plane A 100%, plane A (high) 100%, plane B 78.3%, plane B (high) 100%, sprites (behind high planes) 93.8% |  | ok |
+| Pagemaster, The (USA) | 40 | 4.5% | 43 | plane A 100%, plane B 0% |  | ok |
+| Pele! (USA, Europe) | 894 | 99.7% | 19 | plane A 100%, plane A (high) 98%, plane B 70.4%, window 100%, sprites (behind high planes) 99.6%, sprites (high) 100% | 0% | ok |
+| Pepenga Pengo (Japan) | 405 | 45.5% | 179 | plane A 100%, plane B 73% |  | ok |
+| Phantasy Star II - Amia's Adventure (Japan) (SegaNet) | 144 | 16.5% | 43 | plane A 100%, plane B 32.4% |  | ok |
+| Phantasy Star II - Anne's Adventure (Japan) (SegaNet) | 144 | 16.5% | 43 | plane A 100% |  | ok |
+| Phantasy Star II - Huey's Adventure (Japan) (SegaNet) | 144 | 16.5% | 43 | plane A 100% |  | ok |
+| Phantasy Star II - Kinds's Adventure (Japan) (SegaNet) | 144 | 16.5% | 43 | plane A 100% |  | ok |
+| Phantasy Star II - Nei's Adventure (Japan) (SegaNet) | 144 | 16.5% | 43 | plane A 100% |  | ok |
+| Phantasy Star II - Rudger's Adventure (Japan) (SegaNet) | 143 | 16.4% | 47 | plane A 100% |  | ok |
+| Phantasy Star II - Shilka's Adventure (Japan) (SegaNet) | 145 | 16.6% | 39 | plane A 100% |  | ok |
+| Phantasy Star II - Yushis's Adventure (Japan) (SegaNet) | 145 | 16.6% | 39 | plane A 100% |  | ok |
+| Phantom 2040 (USA) | 803 | 89.6% | 383 | plane A 96.2%, plane A (high) 100%, plane B 85.4%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Phelios (USA) | 885 | 100% | 15 | plane A 95.4%, plane B 30.3%, window 100%, sprites (behind high planes) 94%, sprites (high) 100% | 0% | ok |
+| Pink Goes to Hollywood (USA, Europe) | 744 | 82.9% | 3 | plane A 99.6%, plane A (high) 99.3%, plane B 89.9%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Pinocchio (USA) | 596 | 66.6% | 643 | plane A 99.8%, plane B 78.3%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Planet Message Quiz (Japan) (Sega Channel) | 772 | 91% | 359 | plane A 100%, plane B 81.9%, sprites (behind high planes) 100% |  | ok |
+| Primal Rage (USA, Europe) | 418 | 46.6% | 1923 | plane A 76.4%, plane B 59.1%, plane B (high) 95.4%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Pro Quarterback (USA) | 823 | 92.6% | 7 | plane A 65.1%, plane A (high) 99.4%, plane B (high) 88.7%, window 99.1%, sprites (behind high planes) 98.9%, sprites (high) 100% | 0% | ok |
+| Quad Challenge (USA) | 72 | 8.3% | 27 | plane A 100%, plane A (high) 100%, sprites (behind high planes) 93% |  | ok |
+| Radical Rex (USA) | 846 | 100% | 39 | plane A 97%, plane A (high) 99.3%, plane B 33.1%, window 100%, sprites (behind high planes) 94%, sprites (high) 100% | 0% | ok |
+| Ranger X (USA) | 309 | 35.3% | 231 | plane A (high) 100%, plane B 93.8%, plane B (high) 96.5%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Rock n' Roll Racing (USA) | 521 | 70% | 191 | plane A 71.9%, plane A (high) 100%, plane B 77.8%, plane B (high) 91.4%, sprites (behind high planes) 98.7% |  | ok |
+| Rocket Knight Adventures (USA) | 12 | 1.4% | 559 | plane A 99.9%, plane B 0%, sprites (behind high planes) 100% |  | ok |
+| Roger Clemens' MVP Baseball (USA) | 862 | 96.2% | 11 | plane A 100%, plane A (high) 100%, plane B 98.6% |  | ok |
+| Romance of the Three Kingdoms II (USA) | 873 | 100% | 27 | plane A 97.4%, plane B 99.5%, plane B (high) 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Romance of the Three Kingdoms III - Dragon of Destiny (USA) | 879 | 100% | 15 | plane A 100%, plane A (high) 100%, plane B 94.6%, plane B (high) 90.1% |  | ok |
+| Saturday Night Slammasters (USA) | 709 | 88.8% | 367 | plane A 81.7%, plane A (high) 96.3%, plane B 70.3%, plane B (high) 68.8%, window 100%, sprites (behind high planes) 91.1%, sprites (high) 100% | 0% | ok |
+| Schtroumpfs Autour du Monde, Les (Europe) (En,Fr,De,Es) | 719 | 100% | 3 | plane A 99.3%, plane A (high) 96.4%, plane B 70.7%, sprites (behind high planes) 99.4%, sprites (high) 100% | 0% | ok |
+| Scooby-Doo Mystery (USA) | 812 | 90.6% | 11 | plane A 99%, plane A (high) 100%, plane B 76.3%, plane B (high) 90.9%, window 100%, sprites (behind high planes) 99.8%, sprites (high) 100% | 0% | ok |
+| seaQuest DSV (USA) | 771 | 86.1% | 199 | plane A 97%, plane A (high) 98.6%, plane B 64.9%, plane B (high) 100%, window 99.1%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Shadow of the Beast II (USA, Europe) | 557 | 64.1% | 1367 | plane A (high) 98.7%, plane B 83.1%, sprites (behind high planes) 67.4%, sprites (high) 100% | 0% | ok |
+| Shaq-Fu (USA, Europe) | 387 | 50.7% | 207 | plane A 96.9%, plane A (high) 100%, plane B 78.5%, plane B (high) 100%, sprites (behind high planes) 100% |  | ok |
+| Shining Force (USA) | 806 | 91.6% | 339 | plane A 100%, plane A (high) 99.9%, plane B 88.2%, sprites (high) 100% | 0% | ok |
+| Shining Force II (USA) | 799 | 91.8% | 367 | plane A 100%, plane A (high) 99.8%, plane B 67.9%, plane B (high) 92.3%, sprites (behind high planes) 73.2%, sprites (high) 100% | 0% | ok |
+| Shining in the Darkness (USA, Europe) | 352 | 39.4% | 331 | plane A 100%, plane A (high) 100%, plane B 61.3%, sprites (behind high planes) 100% |  | ok |
+| Simpsons, The - Bart's Nightmare (USA, Europe) | 850 | 95% | 195 | plane A 88.8%, plane A (high) 100%, plane B 86.3%, plane B (high) 100%, sprites (behind high planes) 95.8%, sprites (high) 100% | 0% | ok |
+| Smurfs, The (Europe) (En,Fr,De,Es,It) | 652 | 100% | 67 | plane A 68.9%, plane A (high) 99.9%, plane B 71%, plane B (high) 90.2%, sprites (behind high planes) 90.8%, sprites (high) 100% | 0% | ok |
+| Snake Rattle n Roll (Europe) | 734 | 100% | 11 | plane A 100%, plane A (high) 100%, plane B 86.2%, plane B (high) 98.6%, sprites (behind high planes) 16.6%, sprites (high) 100% | 0% | ok |
+| Snow Bros. - Nick & Tom (Japan) | 896 | 100% | 11 | plane A 98.4%, plane A (high) 98%, plane B 60.6%, plane B (high) 86.8%, window 95.9%, sprites (behind high planes) 96.3%, sprites (high) 100% | 0% | ok |
+| Socket (USA) | 65 | 7.5% | 383 | plane A 100% |  | ok |
+| Sol-Deace (USA) | 817 | 94.6% | 303 | plane A 100%, plane A (high) 100%, plane B 49.9%, window 100%, sprites (behind high planes) 99.7% |  | ok |
+| Sonic 3D Blast (USA, Europe, Korea) (En) | 263 | 29.3% | 35 | plane A 100%, plane A (high) 100%, plane B 0%, plane B (high) 100%, sprites (high) 100% | 0% | ok |
+| Sparkster (USA) | 525 | 58.5% | 399 | plane A 100%, plane B 62.5%, plane B (high) 100%, window 100%, sprites (behind high planes) 100% |  | ok |
+| Spatter (USA, Europe) (Mega Drive Mini 2, Genesis Mini 2) | 892 | 100% | 27 | plane A 79.8%, plane A (high) 100%, plane B 43.6%, plane B (high) 100%, sprites (behind high planes) 90.4% |  | ok |
+| Spider-Man . Venom - Maximum Carnage (World) | 803 | 100% | 271 | plane A 77.5%, plane A (high) 100%, plane B 42.4%, plane B (high) 98%, sprites (behind high planes) 79.7%, sprites (high) 100% | 0% | ok |
+| Spider-Man X-Men - Arcade's Revenge (USA, Europe) | 875 | 99.3% | 95 | plane A 96.7%, plane B 47.9%, plane B (high) 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Spirou (Europe) (En,Fr,De,Es) | 627 | 100% | 115 | plane A 97%, plane A (high) 100%, plane B 86.9%, plane B (high) 99.2%, sprites (behind high planes) 99.1%, sprites (high) 100% | 0% | ok |
+| Splatterhouse 3 (USA) | 134 | 16% | 11 | plane A 93.7%, plane A (high) 100%, plane B 0%, plane B (high) 0%, sprites (behind high planes) 97.7% |  | ok |
+| Star Trek - Deep Space Nine - Crossroads of Time (USA) | 123 | 14.1% | 779 | plane A 100%, plane A (high) 100%, plane B 68.1%, sprites (behind high planes) 93.2% |  | ok |
+| Star Trek - The Next Generation - Echoes from the Past (USA) (Rev A) | 826 | 100% | 11 | plane A 100%, plane B 99.3%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Stargate (USA, Europe) | 40 | 4.6% | 7 | plane A 100%, plane B 0% |  | ok |
+| Steel Empire (USA) | 532 | 61.4% | 235 | plane A 98.6%, plane A (high) 100%, plane B 40.3%, plane B (high) 10.1%, window 100%, sprites (behind high planes) 40%, sprites (high) 100% | 0% | ok |
+| Street Fighter II' - Special Champion Edition (USA) | 759 | 91% | 531 | plane A 78.9%, plane A (high) 100%, plane B 84.3%, plane B (high) 0%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Sunset Riders (USA) | 822 | 91.5% | 3 | plane A 97.5%, plane A (high) 100%, plane B 69.6%, sprites (behind high planes) 96.4%, sprites (high) 100% | 0% | ok |
+| Super Battleship - The Classic Naval Combat Game (USA) | 896 | 100% | 11 | plane A 67.6%, plane B (high) 99.5%, window 100%, sprites (behind high planes) 68.3%, sprites (high) 100% | 0% | ok |
+| Super Hydlide (USA) | 1 | 0.1% | 39 |  |  | ok |
+| Super Locomotive (World) (Mega Drive Mini 2, Genesis Mini 2) | 892 | 100% | 27 | plane A 100%, plane A (high) 100%, plane B 87.1%, plane B (high) 66.6%, sprites (behind high planes) 92.7% |  | ok |
+| Super Monaco GP (Japan, USA) (En,Ja) | 638 | 76.6% | 1043 | plane B 82.5%, window 95.6%, sprites (behind high planes) 80.6%, sprites (high) 100% | 0% | ok |
+| Super Smash T.V. (USA, Europe) | 40 | 4.5% | 7 | plane A 100%, plane B 0% |  | ok |
+| Super Street Fighter II (USA) | 770 | 91.2% | 503 | plane A 87.4%, plane A (high) 100%, plane B 19%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Super Volleyball (USA) | 868 | 100% | 27 | plane A 95.4%, plane A (high) 100%, plane B 78%, sprites (high) 100% | 0% | ok |
+| Surging Aura (Japan) | 71 | 7.9% | 23 | plane A 100%, plane B 0% |  | ok |
+| Syd of Valis (USA) | 873 | 100% | 63 | plane A 91.7%, plane A (high) 100%, plane B 29.6%, window 99.6%, sprites (behind high planes) 100% |  | ok |
+| T2 - Terminator 2 - Judgment Day (USA, Europe) | 864 | 96.4% | 11 | plane A 100%, plane A (high) 100%, plane B 57.1%, plane B (high) 63.4%, sprites (behind high planes) 86.6%, sprites (high) 100% | 0% | ok |
+| T2 - The Arcade Game (USA, Europe) | 41 | 4.6% | 23 | plane A 100%, plane B 0% |  | ok |
+| Taikou Risshiden (Japan) | 850 | 100% | 11 | plane A 100%, plane A (high) 99.7%, plane B 58.2%, sprites (high) 100% | 0% | ok |
+| Task Force Harrier EX (USA) | 769 | 91.1% | 319 | plane A 80.2%, plane A (high) 100%, plane B 91.1%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Team USA Basketball (USA, Europe) | 49 | 5.7% | 123 | plane A (high) 89.2%, plane B (high) 0%, sprites (high) 100% | 0% | ok |
+| Tecmo Super Baseball (USA) | 797 | 89.1% | 7 | plane A 96.4%, plane A (high) 99.5%, plane B 54.7%, sprites (behind high planes) 99%, sprites (high) 100% | 0% | ok |
+| Tecmo Super Bowl II - Special Edition (USA) | 371 | 42% | 1943 | plane A 99.1%, plane A (high) 100%, plane B 64.5%, sprites (behind high planes) 55.6%, sprites (high) 100% | 0% | ok |
+| Tecmo Super Bowl III - Final Edition (USA) | 70 | 7.9% | 639 | plane A 99.6%, plane A (high) 98.2%, plane B 67.4%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Tecmo Super Hockey (USA) | 778 | 94.4% | 207 | plane A 100%, plane A (high) 100%, plane B 65.8%, sprites (behind high planes) 98.2%, sprites (high) 100% | 0% | ok |
+| Tecmo Super NBA Basketball (USA) | 866 | 100% | 27 | plane A 100%, plane A (high) 100%, plane B 52.7%, sprites (behind high planes) 47.8%, sprites (high) 100% | 0% | ok |
+| Teddy Boy Blues (Japan) (SegaNet) | 856 | 100% | 99 | plane A 94%, plane A (high) 100%, plane B 26.4%, plane B (high) 99.1%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Teenage Mutant Ninja Turtles - The Hyperstone Heist (USA) | 810 | 93.1% | 91 | plane A 100%, plane B 95.6% |  | ok |
+| Teenage Mutant Ninja Turtles - Tournament Fighters (USA) | 627 | 69.9% | 267 | plane A 100%, plane B 52.8%, sprites (behind high planes) 100% |  | ok |
+| Terminator, The (USA) | 34 | 3.8% | 619 | plane A 98.8%, plane B 44.1%, sprites (high) 100% | 0% | ok |
+| Thunder Pro Wrestling Retsuden (Japan) | 849 | 95.7% | 199 | plane A 100%, plane A (high) 99.9%, plane B 80.3%, plane B (high) 95.8%, window 100%, sprites (behind high planes) 91.2%, sprites (high) 100% | 0% | ok |
+| Tick, The (USA) | 896 | 100% | 11 | plane A 100%, plane A (high) 94.5%, plane B 69.2%, sprites (behind high planes) 96.5%, sprites (high) 100% | 0% | ok |
+| Tintin in Tibet (Europe) (En,Fr,De,Es,Nl,Sv) | 690 | 100% | 15 | plane A 94.7%, plane A (high) 100%, plane B 58.5%, plane B (high) 79.7%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Tiny Toon Adventures - ACME All-Stars (USA, Korea) (En) | 292 | 34.3% | 91 | plane A 99.6%, plane A (high) 97%, plane B 68.3%, plane B (high) 88.5%, sprites (behind high planes) 61.2%, sprites (high) 100% | 0% | ok |
+| Tiny Toon Adventures - Buster's Hidden Treasure (USA) | 284 | 33.6% | 307 | plane A 99.7%, plane B 67.1%, sprites (behind high planes) 100% |  | ok |
+| TNN Bass Tournament of Champions (USA) | 9 | 1% | 263 |  |  | ok |
+| TNN Outdoors Bass Tournament '96 (USA) | 7 | 0.8% | 263 |  |  | ok |
+| Tom and Jerry - Frantic Antics! (USA) | 853 | 100% | 39 | plane A 98.4%, plane B 47.3%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Top Pro Golf (Japan) | 599 | 66.9% | 11 | plane A 88%, plane A (high) 99%, plane B 63.8%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Toy Story (USA) | 140 | 15.6% | 723 | plane A 100%, plane A (high) 98%, plane B 0%, plane B (high) 99.5%, sprites (high) 100% | 0% | ok |
+| Toys - Let the Toy Wars begin! (USA) | 854 | 100% | 119 | plane A 100%, plane A (high) 100%, plane B 62.8%, window 100%, sprites (behind high planes) 87.3% |  | ok |
+| Troy Aikman NFL Football (USA) | 863 | 100% | 15 | plane A 90.5%, plane A (high) 100%, plane B 74.7%, plane B (high) 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| True Lies (World) | 853 | 100% | 39 | plane A 96.4%, plane A (high) 100%, plane B 88.2%, plane B (high) 98%, window 100%, sprites (behind high planes) 99.8% |  | ok |
+| Turbo OutRun (Japan, Europe) (En) | 870 | 96.9% | 3 | plane B 85.8%, window 99.9%, sprites (behind high planes) 98.7%, sprites (high) 100% | 0% | ok |
+| Twin Cobra - Desert Attack Helicopter (USA) | 828 | 100% | 11 | plane A 92.9%, plane A (high) 84%, plane B 64.4%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Two Crude Dudes (USA) | 232 | 26.6% | 303 | plane A 99.4%, plane B 60.1%, plane B (high) 100%, sprites (behind high planes) 100% |  | ok |
+| Ultimate Mortal Kombat 3 (USA) | 417 | 47.8% | 555 | plane A 98.9%, plane A (high) 100%, plane B 92.6%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Ultimate QIX (USA) | 780 | 88.4% | 431 | plane A 93.1%, plane A (high) 100%, plane B 2.3%, sprites (high) 100% | 0% | ok |
+| Ultraman (Japan) | 39 | 4.6% | 2403 | plane A (high) 100%, plane B (high) 0% |  | ok |
+| Uncharted Waters (USA) | 892 | 100% | 11 | plane A 100%, plane B 79.7%, sprites (behind high planes) 100% |  | ok |
+| Valis (USA) | 804 | 95.5% | 243 | plane A 97.8%, plane A (high) 100%, plane B 17.6%, window 100%, sprites (behind high planes) 50.7%, sprites (high) 100% | 0% | ok |
+| Valis III (USA) | 801 | 95.5% | 267 | plane A 99.5%, plane A (high) 100%, plane B 30.9%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Venom . Spider-Man - Separation Anxiety (USA, Europe) | 672 | 83.3% | 27 | plane A 93.9%, plane B 41.9%, plane B (high) 100%, sprites (behind high planes) 94.9%, sprites (high) 100% | 0% | ok |
+| Verytex (Japan) | 814 | 92.7% | 307 | plane A 87.9%, plane B 83.1%, window 100%, sprites (behind high planes) 96%, sprites (high) 100% | 0% | ok |
+| Viewpoint (USA) | 897 | 100% | 7 | plane A 96.6%, plane B 0.7%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Virtual Bart (World) | 852 | 95.1% | 187 | plane A 97.2%, plane A (high) 100%, plane B 68.2%, plane B (high) 99.4%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Wani Wani World (Japan) | 800 | 91.3% | 395 | plane A 93.8%, plane B 80%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Wayne's World (USA) | 877 | 100% | 7 | plane A 98.7%, plane B 37.8%, window 99.6%, sprites (behind high planes) 98% |  | ok |
+| WeaponLord (USA) | 883 | 100% | 11 | plane A 94.1%, plane A (high) 100%, plane B 55.3%, plane B (high) 71.4%, sprites (high) 100% | 0% | ok |
+| Wheel of Fortune (USA) | 739 | 82.7% | 639 | plane A 100%, plane B 95.8%, sprites (behind high planes) 100% |  | ok |
+| Williams Arcade's Greatest Hits (USA) | 602 | 67% | 3 | plane A 100%, plane B 5.4%, window 100%, sprites (behind high planes) 100% |  | ok |
+| Wolfchild (USA) | 305 | 34% | 583 | plane A 100%, plane A (high) 83.1%, plane B 86.8%, plane B (high) 83.1%, sprites (high) 100% | 0% | ok |
+| Wonder Boy in Monster World (USA, Europe) | 861 | 100% | 23 | plane A 94.6%, plane A (high) 100%, plane B 37.1%, window 100%, sprites (behind high planes) 100% |  | ok |
+| World Heroes (USA) | 44 | 4.9% | 479 | plane A 100%, plane B 8.9% |  | ok |
+| WWF RAW (World) | 827 | 92.3% | 287 | plane A 99.7%, plane A (high) 100%, plane B 91.7%, sprites (behind high planes) 99.9% |  | ok |
+| WWF Royal Rumble (World) | 898 | 100% | 3 | plane A 100%, plane A (high) 100%, plane B 75.6%, sprites (behind high planes) 100% |  | ok |
+| WWF Super WrestleMania (USA, Europe) | 891 | 100% | 31 | plane A 99.6%, plane A (high) 99.5%, plane B 78.7%, sprites (behind high planes) 97.8%, sprites (high) 100% | 0% | ok |
+| WWF WrestleMania - The Arcade Game (USA, Europe) | 810 | 90.5% | 195 | plane A 84.3%, plane A (high) 99.6%, plane B 76.5%, plane B (high) 71.4%, window 99.9%, sprites (behind high planes) 97%, sprites (high) 100% | 0% | ok |
+| XDR - X-Dazedly-Ray (Japan) | 898 | 100% | 3 | plane A 100%, plane A (high) 100%, plane B 69.1%, window 100%, sprites (behind high planes) 100% |  | ok |
+| Yogi Bear - Cartoon Capers (Europe) | 698 | 100% | 15 | plane A 95.8%, plane B 41.8%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Zan - Yasha Enbukyoku (Japan) | 96 | 11% | 367 | plane A (high) 100%, plane B (high) 79.2%, sprites (behind high planes) 41.2% |  | ok |
+| Zero the Kamikaze Squirrel (USA) | 428 | 47.9% | 299 | plane A 93.3%, plane A (high) 100%, plane B 80.7%, sprites (behind high planes) 100% |  | ok |
+| Zombies Ate My Neighbors (USA) | 412 | 45.9% | 399 | plane A 62.5%, plane A (high) 100%, plane B 60%, plane B (high) 99.8%, sprites (behind high planes) 47.3%, sprites (high) 100% | 0% | ok |
+| Zoom! (World) | 799 | 92.1% | 323 | plane A 99.9%, plane A (high) 99.3%, plane B 79.7%, plane B (high) 83.8%, sprites (high) 100% | 0% | ok |
 
 ## window plane, whole line
 
-340 games.
+342 games.
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| Joe & Mac (USA) | 814 | 92.1% | 340 | plane B 82.8%, window 100%, sprites 99.9% |  | flagged: frozen |
-| Raiden Trad (Japan, USA) (En) | 190 | 21.9% | 180 | plane A (high) 67.1%, plane B 11.3%, window 88.4%, sprites 0.1%, sprites (high) 100% | 0% | flagged: hidden-layer (hidden-layer: sprites) |
-| 3 Ninjas Kick Back (USA) | 115 | 13.9% | 3128 | plane A 96%, plane A (high) 100%, plane B 8.4%, window 100%, sprites 96.7% |  | ok |
-| Aa Harimanada (Japan) | 678 | 76.4% | 844 | plane A 100%, plane A (high) 91%, plane B 68.1%, plane B (high) 52.6%, window 90.2%, sprites (high) 100% | 0% | ok |
-| Aaahh!!! Real Monsters (USA) | 291 | 32.6% | 2432 | plane A (high) 100%, plane B 48.4%, window 100%, sprites 79.8%, sprites (high) 100% | 0% | ok |
-| Advanced Busterhawk Gley Lancer (Japan) | 60 | 7% | 92 | plane A 90%, plane B (high) 84.2%, window 100%, sprites (high) 100% | 0% | ok |
-| Adventures of Rocky and Bullwinkle and Friends, The (USA) | 273 | 32.6% | 2504 | plane A 98%, plane B 44.6%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Air Buster (USA) | 571 | 72.3% | 72 | plane A 99.8%, plane B 93.4%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Alien Soldier (Europe) | 439 | 62.3% | 1228 | plane A 80.8%, plane B 27.6%, plane B (high) 91.8%, window 99%, sprites (high) 100% | 0% | ok |
-| Alien Storm (World) | 337 | 40.5% | 2168 | plane A 92.9%, plane B (high) 5%, window 97.8%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Alisia Dragoon (USA) | 527 | 61.6% | 1488 | plane A 96.2%, plane A (high) 100%, plane B 21.1%, window 100%, sprites 96.8%, sprites (high) 100% | 0% | ok |
-| Altered Beast (Japan, USA) (En) (Rev A) | 796 | 92.1% | 348 | plane A 73.6%, plane B 47.4%, plane B (high) 98.5%, window 100%, sprites 98.5%, sprites (high) 100% | 0% | ok |
-| American Gladiators (USA) | 235 | 26.3% | 268 | plane B 74.5%, window 100% |  | ok |
-| Aquatic Games Starring James Pond and the Aquabats, The (USA, Europe) | 268 | 32.1% | 2524 | plane A 93.1%, plane B 35%, window 100%, sprites 100% |  | ok |
-| Arcus Odyssey (USA) | 433 | 52.7% | 1864 | plane A (high) 99.7%, plane B 59.7%, window 100%, sprites (high) 100% | 0% | ok |
-| Ariel - The Little Mermaid (USA, Europe) | 262 | 30.2% | 2404 | plane A (high) 100%, plane B 31.3%, plane B (high) 100%, window 100%, sprites 38.9% |  | ok |
-| Arnold Palmer Tournament Golf (USA, Europe) | 879 | 100% | 52 | plane B 99.9%, plane B (high) 63.5%, window 99.9%, sprites (high) 100% | 0% | ok |
-| Arrow Flash (USA) | 596 | 66.4% | 1212 | plane A (high) 100%, plane B 97%, window 100%, sprites 99.8%, sprites (high) 100% | 0% | ok |
-| Art Alive (World) | 859 | 96% | 160 | plane B 0%, window 99.1%, sprites (high) 100% | 0% | ok |
-| Art of Fighting (USA) | 364 | 40.8% | 2140 | plane A 52.2%, plane B (high) 82.2%, window 100%, sprites (high) 100% | 0% | ok |
-| Atomic Robo-Kid (USA) | 858 | 99.8% | 48 | plane A 100%, plane A (high) 100%, plane B 51.8%, plane B (high) 100%, window 100%, sprites 98.2% |  | ok |
-| Australian Rugby League (Europe) | 294 | 42.2% | 212 | plane A 89.3%, plane B 83.5%, plane B (high) 88.1%, window 100%, sprites (high) 100% | 0% | ok |
-| Awesome Possum... ...Kicks Dr. Machino's Butt (USA) | 654 | 74.1% | 980 | plane A 98.4%, plane A (high) 99.5%, plane B 37%, window 100%, sprites 99.1%, sprites (high) 100% | 0% | ok |
-| Ayrton Senna's Super Monaco GP II (USA) (En,Ja) | 842 | 100% | 88 | plane B 82.5%, plane B (high) 92.3%, window 96.5%, sprites 90%, sprites (high) 100% | 0% | ok |
-| B.O.B. (USA, Europe) | 484 | 55.6% | 568 | plane A 96.2%, plane B 4.3%, window 97.4%, sprites 70.1%, sprites (high) 100% | 0% | ok |
-| Ballz 3D - The Battle of the Ballz (USA, Europe) | 435 | 48.7% | 1856 | plane A 94.7%, plane B 48.8%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Barkley Shut Up and Jam 2 (USA) | 218 | 24.3% | 4 | plane A 100%, plane A (high) 100%, plane B 97.5%, plane B (high) 100%, window 100%, sprites (high) 100% | 0% | ok |
-| Barkley Shut Up and Jam! (USA, Europe) | 817 | 91% | 4 | plane A (high) 98.3%, plane B 86.9%, plane B (high) 81.4%, window 100%, sprites 97.8%, sprites (high) 100% | 0% | ok |
-| Batman - The Video Game (USA) | 771 | 88.2% | 52 | plane B 82.4%, window 99.7%, sprites 96.2%, sprites (high) 100% | 0% | ok |
-| Batman Returns (World) | 741 | 86.4% | 16 | plane A 97.1%, plane A (high) 100%, plane B 24.9%, plane B (high) 0%, window 99.9%, sprites 12.1%, sprites (high) 100% | 0% | ok |
-| Battle Golfer Yui (Japan) | 89 | 10% | 280 | window 100% |  | ok |
-| Battle Mania Daiginjou (Japan, Korea) (Ja) | 366 | 45.6% | 144 | plane A 95.5%, plane A (high) 95.8%, plane B 60.8%, window 100%, sprites 14.7%, sprites (high) 100% | 0% | ok |
-| Battlemaster (USA) | 589 | 77.9% | 328 | plane A 100%, plane A (high) 100%, plane B 13.7%, plane B (high) 0.5%, window 99.6% |  | ok |
-| Battletoads-Double Dragon (USA) | 113 | 12.6% | 3144 | plane A 99%, plane B 71%, window 100%, sprites (high) 100% | 0% | ok |
-| Berenstain Bears' Camping Adventure, The (USA) | 286 | 32% | 2452 | plane A 99.9%, plane A (high) 96.9%, plane B 37.3%, window 100%, sprites 93.8%, sprites (high) 100% | 0% | ok |
-| Bill Walsh College Football (USA, Europe) | 297 | 34.1% | 608 | plane A 100%, plane B 48.1%, window 100% |  | ok |
-| Bill Walsh College Football 95 (USA) | 437 | 51.6% | 636 | plane A 100%, plane B 65.9%, window 96.9%, sprites 65%, sprites (high) 100% | 0% | ok |
-| Bio Hazard Battle (USA, Europe) | 657 | 74.4% | 968 | plane A 99.1%, plane A (high) 100%, plane B 88.2%, window 100%, sprites 95.3%, sprites (high) 100% | 0% | ok |
-| Blades of Vengeance (USA, Europe) | 616 | 75.4% | 404 | plane A 95.4%, plane A (high) 100%, plane B 13.4%, window 100%, sprites 99.9% |  | ok |
-| Blue Almanac (Japan) | 561 | 66.5% | 1352 | window 100% |  | ok |
-| Body Count (Europe) (En,Fr,De,Es,It) | 425 | 57.1% | 1284 | plane A (high) 100%, plane B 70%, window 100%, sprites 92.6%, sprites (high) 100% | 0% | ok |
-| Boxing Legends of the Ring (USA) | 103 | 11.5% | 3184 | plane A 89.5%, plane A (high) 100%, plane B 96.1%, plane B (high) 100%, sprites (high) 100% | 0% | ok |
-| Brian Lara Cricket 96 (Europe) (Rev 1) | 744 | 100% | 8 | plane B 62%, window 94.5%, sprites 96.4%, sprites (high) 100% | 0% | ok |
-| Buck Rogers - Countdown to Doomsday (USA, Europe) | 816 | 93.9% | 332 | plane B 99.8%, window 100% |  | ok |
-| Budokan - The Martial Spirit (Europe) | 308 | 34.9% | 360 | plane A 89.7%, plane A (high) 100%, plane B 2.9%, plane B (high) 87.8%, window 86.6%, sprites 71.5%, sprites (high) 100% | 0% | ok |
-| Bulls versus Blazers and the NBA Playoffs (USA, Europe) | 146 | 16.9% | 1816 | plane A 100%, plane A (high) 100%, plane B 46%, window 100% |  | ok |
-| Bulls vs Lakers and the NBA Playoffs (USA, Europe) | 291 | 33.8% | 1212 | plane A 100%, plane A (high) 100%, plane B 48.7%, window 100% |  | ok |
-| Burning Force (USA) | 592 | 67% | 1228 | plane A 98.1%, plane A (high) 100%, plane B 0%, plane B (high) 86.7%, window 100%, sprites 99.9% |  | ok |
-| Caesars Palace (USA) | 32 | 3.6% | 1376 | plane A 95.4%, plane B (high) 100%, window 100% |  | ok |
-| Caliber.50 (USA) | 278 | 33.1% | 1208 | plane B 97.6%, plane B (high) 100%, window 100%, sprites 99.8%, sprites (high) 100% | 0% | ok |
-| Captain America and the Avengers (USA) | 231 | 26.3% | 836 | plane A 98.5%, plane B 8.1%, window 100%, sprites (high) 100% | 0% | ok |
-| Castle of Illusion Starring Mickey Mouse (USA, Europe) | 243 | 30.7% | 1308 | plane A 98.7%, plane A (high) 99.8%, plane B 38.8%, window 100%, sprites 93.3%, sprites (high) 100% | 0% | ok |
-| Champions World Class Soccer (World) (En,Fr,De,Es) | 266 | 29.8% | 668 | plane A 94.8%, plane A (high) 100%, plane B 86.6%, plane B (high) 82.5%, window 100% |  | ok |
-| Championship Pro-Am (USA) | 642 | 72.5% | 308 | plane A 100%, plane B 82.1%, window 100% |  | ok |
-| Cheese Cat-Astrophe Starring Speedy Gonzales (Europe) (En,Fr,De,Es) | 143 | 19.2% | 1248 | plane A 100%, plane A (high) 100%, plane B 84.8%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Chiki Chiki Boys (USA, Europe) | 582 | 67.7% | 1268 | plane A 90.8%, plane A (high) 99.3%, plane B 52.6%, window 100%, sprites 97.9%, sprites (high) 100% | 0% | ok |
-| ClayFighter (USA) | 289 | 32.2% | 2440 | plane A 81.4%, plane A (high) 100%, plane B 62.5%, window 100%, sprites 99.4% |  | ok |
-| Cliffhanger (USA) | 142 | 15.8% | 3028 | plane A 96%, plane B 0.7%, plane B (high) 100%, window 100%, sprites 100% |  | ok |
-| Coach K College Basketball (USA) | 116 | 13.9% | 3132 | plane B 81.5%, plane B (high) 100%, window 100%, sprites (high) 100% | 0% | ok |
-| College Football USA 96 (USA) | 692 | 78.9% | 784 | plane A 100%, plane B 78.7%, plane B (high) 100%, window 80.5%, sprites 94.4%, sprites (high) 100% | 0% | ok |
-| College Football USA 97 (USA) | 725 | 83% | 616 | plane A 100%, plane B 77.4%, plane B (high) 100%, window 79.2%, sprites 90.3%, sprites (high) 100% | 0% | ok |
-| Contra - Hard Corps (USA, Korea) (En) | 335 | 38.1% | 2256 | plane A 91.6%, plane A (high) 100%, plane B 15.4%, window 99.8%, sprites 94.5%, sprites (high) 100% | 0% | ok |
-| Cool Spot (USA) | 671 | 74.7% | 616 | plane A 98.4%, plane A (high) 100%, plane B 52.7%, window 100%, sprites 94.6%, sprites (high) 100% | 0% | ok |
-| Cosmic Spacehead (USA, Europe) (En,Fr,De,Es) | 294 | 39.5% | 4 | plane A 91.5%, plane B 75.5%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Crack Down (USA) | 516 | 60.7% | 16 | plane A 93.6%, plane A (high) 100%, plane B 31.3%, plane B (high) 100%, window 98.6%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Crue Ball - Heavy Metal Pinball (USA, Europe) | 747 | 85.1% | 608 | plane A (high) 99.6%, plane B 79.4%, plane B (high) 0%, window 100%, sprites 95.3%, sprites (high) 100% | 0% | ok |
-| Crusader of Centy (USA) | 103 | 12% | 308 | plane A 99.9%, plane A (high) 100%, plane B 0.1%, window 100%, sprites 71.3% |  | ok |
-| Curse (Japan) | 893 | 100% | 24 | plane A 99.5%, plane A (high) 99.9%, plane B 70.6%, plane B (high) 83.3%, window 100%, sprites 88.2%, sprites (high) 100% | 0% | ok |
-| Cyber-Cop (USA) | 447 | 49.8% | 8 | plane B 55.4%, window 99.8%, sprites 100% |  | ok |
-| Darius (World) (Genesis Mini, Mega Drive Mini) | 859 | 95.7% | 160 | plane A (high) 92.9%, plane B 70.6%, plane B (high) 27.4%, window 99.2%, sprites 89%, sprites (high) 100% | 0% | ok |
-| Dashin' Desperadoes (USA) | 375 | 43.6% | 2096 | plane A 96.7%, plane A (high) 99.9%, plane B 57.4%, plane B (high) 99.6%, window 94.9%, sprites 69.2%, sprites (high) 100% | 0% | ok |
-| DEcapAttack (USA, Europe, Korea) (En) | 150 | 17.2% | 936 | window 100%, sprites (high) 100% | 0% | ok |
-| Devilish - The Next Possession (USA) | 663 | 73.9% | 320 | plane B 44.2%, plane B (high) 82.5%, window 94.4%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Dick Tracy (World) | 161 | 17.9% | 1340 | plane B 93.9%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Dino Dini's Soccer (Europe) (En,Fr,De) | 713 | 100% | 132 | plane B 85.8%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Dino Land (USA) | 591 | 68.2% | 520 | plane A 96.3%, plane B 76.6%, window 92.3%, sprites 80.1%, sprites (high) 100% | 0% | ok |
-| DJ Boy (USA) | 590 | 66.4% | 1236 | plane A 93.6%, plane B 4.4%, window 99.9%, sprites (high) 100% | 0% | ok |
-| Double Dragon II - The Revenge (Japan) (En) | 444 | 50.1% | 1820 | plane A 94.9%, plane B 0%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Double Dragon V - The Shadow Falls (USA) | 49 | 5.8% | 3400 | plane A 78.8%, plane B 73.5%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Double Dribble - The Playoff Edition (USA) | 397 | 48.3% | 2008 | plane A (high) 100%, plane B 83.7%, window 100%, sprites 86.9%, sprites (high) 100% | 0% | ok |
-| Dragon Ball Z - Buyuu Retsuden (Japan) | 242 | 29.1% | 1940 | plane A 66.4%, plane A (high) 91.7%, plane B 78.9%, plane B (high) 59.6%, window 51.9%, sprites (high) 100% | 0% | ok |
-| Dragon's Fury (USA, Europe) | 491 | 57% | 1544 | plane A 66.9%, plane A (high) 97.1%, plane B 32.7%, plane B (high) 57.1%, window 99.4%, sprites 93.3%, sprites (high) 100% | 0% | ok |
-| Dune - The Battle for Arrakis (USA) | 40 | 4.6% | 308 | window 98%, sprites (high) 100% | 0% | ok |
-| Dynamite Duke (World) (Rev A) | 585 | 67.7% | 1220 | plane A (high) 95.3%, plane B 73.7%, plane B (high) 0%, window 100%, sprites 70.7%, sprites (high) 100% | 0% | ok |
-| Dynamite Headdy (USA, Europe) | 78 | 9.1% | 1128 | plane A 100%, plane A (high) 100%, plane B 18%, plane B (high) 0%, window 95.5%, sprites (high) 100% | 0% | ok |
-| Earnest Evans (USA) | 53 | 6.1% | 1744 | plane A 99.2%, plane A (high) 100%, plane B 47.5%, window 100%, sprites 46.7% |  | ok |
-| El.Viento (USA) | 588 | 68.1% | 1244 | plane A 97.7%, plane A (high) 100%, plane B 60.9%, plane B (high) 0%, window 100%, sprites 86.2%, sprites (high) 100% | 0% | ok |
-| Elemental Master (USA) | 142 | 16.1% | 1240 | plane A 98.9%, plane A (high) 88.4%, plane B 54.5%, window 100%, sprites 96.5%, sprites (high) 100% | 0% | ok |
-| Eliminate Down (Japan) | 598 | 66.8% | 1204 | plane A (high) 91.8%, plane B 74.8%, window 100%, sprites 99.3%, sprites (high) 100% | 0% | ok |
-| ESWAT - City under Siege (USA, Europe) (Rev A) | 67 | 8.6% | 1084 | plane A 95.9%, plane A (high) 100%, plane B 62.4%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Ex-Mutants (USA, Europe) | 290 | 32.3% | 2436 | plane A 97.9%, plane A (high) 100%, plane B 15.4%, window 100%, sprites 99.5% |  | ok |
-| Exo Squad (USA) | 104 | 12% | 2748 | plane A (high) 98.1%, plane B (high) 18.9%, window 100%, sprites (high) 100% | 0% | ok |
-| F1 - World Championship Edition (Europe) | 293 | 39.5% | 8 | plane A 85.7%, plane A (high) 98.9%, plane B 68.2%, plane B (high) 79.5%, window 99.7%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Faery Tale Adventure, The (USA, Europe) | 628 | 71.1% | 304 | plane A 99.8%, plane A (high) 100%, plane B 15%, plane B (high) 31.1%, window 92.1%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Fantastic Dizzy (USA, Europe) (En,Fr,De,Es,It) | 441 | 59.2% | 4 | plane A 98.6%, plane B 13.7%, window 100%, sprites 54.2%, sprites (high) 100% | 0% | ok |
-| Fantasy Zone (World) (Mega Drive Mini 2, Genesis Mini 2) | 864 | 96.3% | 140 | plane A 93.4%, plane A (high) 85.6%, plane B 53.8%, plane B (high) 0.2%, window 100%, sprites 98.7%, sprites (high) 100% | 0% | ok |
-| Fatal Fury (USA) | 359 | 40% | 2160 | plane B 84.4%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Fatal Fury 2 (USA, Korea) (En) | 316 | 35.2% | 2332 | plane A (high) 88.1%, plane B 74.7%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Fatal Labyrinth (USA, Europe) | 418 | 49.9% | 1924 | plane A 97.8%, plane A (high) 99.9%, plane B 46.8%, window 100%, sprites 47.7%, sprites (high) 100% | 0% | ok |
-| FIFA International Soccer (USA, Europe) (En,Fr,De,Es) | 24 | 2.9% | 844 | plane A (high) 100%, plane B 53.9%, window 87%, sprites (high) 100% | 0% | ok |
-| Final Zone (Japan, USA) (En) | 686 | 78.9% | 264 | plane A (high) 100%, plane B 72.8%, plane B (high) 99.2%, window 100%, sprites 72.8%, sprites (high) 100% | 0% | ok |
-| Fire Shark (USA) | 184 | 20.5% | 16 | plane B 23.8%, plane B (high) 79.3%, window 100%, sprites 38.5% |  | ok |
-| Formula One (USA) | 508 | 61.2% | 356 | plane A 100%, plane A (high) 99.7%, plane B 13.2%, plane B (high) 10.7%, window 100%, sprites (high) 100% | 0% | ok |
-| From TV Animation Slam Dunk - Kyougou Makkou Taiketsu! (Japan) | 372 | 43.6% | 1804 | plane A 100%, plane A (high) 93.2%, plane B 76.1%, plane B (high) 100%, window 99.5%, sprites 89.4%, sprites (high) 100% | 0% | ok |
-| G-LOC - Air Battle (World) | 4 | 0.4% | 8 |  |  | ok |
-| Gadget Twins (USA) | 578 | 64.5% | 1284 | plane A 88.7%, plane A (high) 100%, plane B 55.4%, window 86.5%, sprites 93.6%, sprites (high) 100% | 0% | ok |
-| Gaiares (Japan, USA) (En) | 757 | 90.8% | 456 | plane A 86%, plane A (high) 100%, plane B 67.8%, window 100%, sprites 78.5%, sprites (high) 100% | 0% | ok |
-| Galaxy Force II (World) (Rev B) | 30 | 3.9% | 1188 | plane B 91.8%, window 100%, sprites 83.8% |  | ok |
-| Gauntlet IV (USA, Europe) (En,Ja) | 860 | 100% | 12 | plane B 50%, window 100%, sprites 92.4% |  | ok |
-| Ghostbusters (USA, Europe) | 5 | 0.6% | 140 | plane A 100% |  | ok |
-| Ghouls'n Ghosts (Japan, USA) (En) | 611 | 73.3% | 92 | plane A 69.2%, plane B (high) 87.5%, window 99.5%, sprites (high) 100% | 0% | ok |
-| Go Net (Japan) | 255 | 29.4% | 748 | plane B 2.6%, window 100% |  | ok |
-| Gods (USA) | 685 | 76.5% | 856 | plane A 96.9%, plane B 0.3%, window 96%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Gouketsuji Ichizoku (Japan) | 379 | 52.1% | 2080 | plane A 86.6%, plane B 62.9%, window 91.4%, sprites 99.3%, sprites (high) 100% | 0% | ok |
-| Granada (Japan, USA) (En) (Rev A) | 785 | 89.6% | 188 | plane A 100%, plane A (high) 98.7%, plane B 81.8%, window 100%, sprites (high) 100% | 0% | ok |
-| Great Circus Mystery Starring Mickey & Minnie, The (USA) | 66 | 8% | 1556 | plane A 99.5%, plane A (high) 100%, plane B 74.9%, window 100%, sprites 95.5% |  | ok |
-| Greendog - The Beached Surfer Dude! (USA, Europe) | 209 | 23.3% | 2760 | plane A 66.7%, plane B 46.6%, plane B (high) 81.5%, window 100%, sprites (high) 100% | 0% | ok |
-| Growl (USA) | 375 | 44.9% | 2096 | plane A 30.6%, plane B (high) 78.7%, window 98.3%, sprites (high) 100% | 0% | ok |
-| Gunship (Europe) | 705 | 94.6% | 164 | plane A 100%, plane A (high) 99.3%, plane B 99%, plane B (high) 0%, window 100%, sprites 44.4%, sprites (high) 100% | 0% | ok |
-| Gunstar Heroes (USA) | 325 | 45.1% | 396 | plane A 97%, plane B 26.2%, window 95.4%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Haunting Starring Polterguy (USA, Europe) | 303 | 35.9% | 1256 | plane A 69.9%, plane A (high) 100%, plane B 72.9%, plane B (high) 62.7%, window 84.6%, sprites 86%, sprites (high) 100% | 0% | ok |
-| Heavy Nova (USA) | 3 | 0.3% | 1824 |  |  | ok |
-| Hellfire (USA) | 897 | 100% | 8 | plane A (high) 100%, plane B 40.2%, window 100%, sprites 89.9% |  | ok |
-| Herzog Zwei (USA, Europe) | 865 | 99.9% | 104 | plane A 99.2%, plane A (high) 99.7%, plane B 74.9%, plane B (high) 0%, window 100%, sprites (high) 100% | 0% | ok |
-| Hit the Ice - VHL - The Official Video Hockey League (USA) | 195 | 22.3% | 2816 | plane A 85.5%, plane A (high) 100%, plane B 75.2%, window 99.8%, sprites 96.6%, sprites (high) 100% | 0% | ok |
-| Home Alone 2 - Lost in New York (USA) | 682 | 76% | 868 | plane A 91%, plane A (high) 100%, plane B 44.5%, plane B (high) 100%, window 95.5%, sprites 98.8%, sprites (high) 100% | 0% | ok |
-| Hook (USA) | 256 | 28.6% | 560 | plane B 90%, plane B (high) 100%, window 100%, sprites 100% |  | ok |
-| Humans, The (USA) | 495 | 55.3% | 1616 | plane A 99.8%, plane A (high) 100%, plane B 39.2%, plane B (high) 0%, window 94.8%, sprites 98.7%, sprites (high) 100% | 0% | ok |
-| Ikasuze! Koi no Doki Doki Penguin Land MD (Japan) (SegaNet) | 278 | 32.2% | 2484 | plane A 98.6%, plane A (high) 99.8%, plane B 29.5%, plane B (high) 0%, window 100%, sprites 79.7%, sprites (high) 100% | 0% | ok |
-| Incredible Hulk, The (USA, Europe) | 577 | 64.4% | 1288 | plane A 92.4%, plane A (high) 100%, plane B 29.1%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| International Rugby (Europe) | 27 | 3.6% | 16 | plane B (high) 100% |  | ok |
-| Izzy's Quest for the Olympic Rings (USA, Europe) | 74 | 8.2% | 1664 | plane A 96.4%, plane A (high) 100%, plane B 48.2%, plane B (high) 100%, window 100%, sprites 98%, sprites (high) 100% | 0% | ok |
-| James Pond - Underwater Agent (USA, Europe) | 775 | 88.5% | 52 | plane A 99.5%, plane B 0%, window 94.7%, sprites 99.4%, sprites (high) 100% | 0% | ok |
-| James Pond 3 (USA, Europe) | 340 | 45% | 1980 | plane A 96.4%, plane A (high) 99.9%, plane B 49%, plane B (high) 81.8%, window 100%, sprites 76.2%, sprites (high) 100% | 0% | ok |
-| Jantei Monogatari (Japan) | 286 | 34.8% | 364 | plane A 95.8%, plane B 95.4%, window 100%, sprites 100% |  | ok |
-| Jerry Glanville's Pigskin Footbrawl (USA) | 222 | 25.4% | 2696 | plane A 96.2%, plane A (high) 78.9%, plane B 84.2%, plane B (high) 100%, window 99.4%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Jewel Master (USA, Europe) | 150 | 17% | 2408 | plane B 84.8%, window 98.7%, sprites (high) 100% | 0% | ok |
-| John Madden Football '92 (USA, Europe) | 101 | 11.4% | 632 | plane A 100%, plane A (high) 100%, plane B 96.4%, window 100% |  | ok |
-| John Madden Football '93 (USA, Europe) (EA Sports) | 25 | 2.9% | 1232 | plane A (high) 100%, plane B 89.2%, window 100% |  | ok |
-| John Madden Football (USA, Europe) | 75 | 8.5% | 340 | plane B 100% |  | ok |
-| John Madden Football - Championship Edition (USA) | 25 | 2.9% | 1232 | plane A (high) 100%, plane B 89.4%, window 100% |  | ok |
-| Journey from Darkness - Strider Returns (USA) | 27 | 3% | 16 | plane B (high) 100% |  | ok |
-| Judge Dredd (World) | 137 | 15.6% | 3048 | plane A 98.1%, plane A (high) 100%, plane B 32.3%, window 100%, sprites 100% |  | ok |
-| Kawasaki Superbike Challenge (USA, Europe) | 435 | 49% | 1856 | plane A (high) 87.1%, plane B 3.6%, plane B (high) 0%, window 99.7%, sprites (high) 100% | 0% | ok |
-| King of the Monsters 2 (USA) | 746 | 100% | 208 | plane B 76.4%, plane B (high) 71.4%, window 73%, sprites 86.9%, sprites (high) 100% | 0% | ok |
-| King's Bounty - The Conqueror's Quest (USA, Europe) | 734 | 84.4% | 616 | plane B 22%, window 95.3%, sprites 2.6%, sprites (high) 100% | 0% | ok |
-| Kiss Shot (Japan) (SegaNet) | 304 | 34.5% | 564 | plane A 100%, plane B 90.8%, plane B (high) 100%, window 96%, sprites 100% |  | ok |
-| Kyuukai Douchuuki (Japan) | 12 | 1.3% | 2656 | plane A (high) 99%, plane B (high) 41.2%, sprites 0%, sprites (high) 100% | 0% | ok |
-| La Russa Baseball 95 (USA, Australia) | 839 | 100% | 240 | plane B 82.8%, window 100% |  | ok |
-| Lakers versus Celtics and the NBA Playoffs (USA, Europe) | 466 | 54.2% | 628 | plane A (high) 100%, plane B 79.5%, plane B (high) 93.6%, window 94.4%, sprites 97% |  | ok |
-| Langrisser II (Japan) (Rev B) | 58 | 6.8% | 436 | plane A (high) 100%, plane B 83.5%, plane B (high) 68.5%, sprites (high) 100% | 0% | ok |
-| Lethal Enforcers (USA) | 318 | 35.6% | 948 | plane A (high) 96.4%, plane B 82.6%, window 100%, sprites 40.9%, sprites (high) 100% | 0% | ok |
-| Lethal Enforcers II - Gun Fighters (USA) | 392 | 43.7% | 892 | plane A 32.5%, plane A (high) 95.5%, plane B 87.9%, plane B (high) 98.4%, window 100%, sprites 52.3%, sprites (high) 100% | 0% | ok |
-| LHX Attack Chopper (USA, Europe) | 149 | 17.1% | 1852 | plane A (high) 100%, plane B 71.1%, window 100% |  | ok |
-| Lightening Force - Quest for the Darkstar (USA) | 430 | 51.7% | 1876 | plane A 30.1%, plane A (high) 98.8%, plane B 18.4%, plane B (high) 73.1%, window 100%, sprites 12.9%, sprites (high) 100% | 0% | ok |
-| Lost Vikings, The (USA) (October, 1995) | 430 | 50.4% | 1876 | plane A 93.8%, plane A (high) 100%, plane B 4.9%, window 98.8%, sprites 92.6%, sprites (high) 100% | 0% | ok |
-| Lotus II (USA, Europe) | 759 | 87.4% | 548 | plane A (high) 100%, plane B 88.3%, plane B (high) 100%, window 99.7%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Lotus Turbo Challenge (USA, Europe) | 221 | 25.7% | 528 | plane B 96.7%, window 100%, sprites 100% |  | ok |
-| M-1 Abrams Battle Tank (USA, Europe) | 897 | 100% | 8 | plane B 86.2%, plane B (high) 100%, window 87.4% |  | ok |
-| Madden NFL 97 (USA, Europe) | 417 | 47.7% | 1260 | plane A 86.1%, plane A (high) 100%, plane B 75.6%, window 89.5%, sprites 97.5%, sprites (high) 100% | 0% | ok |
-| Magical Hat no Buttobi Turbo! Daibouken (Japan) | 150 | 17% | 636 | window 95.5%, sprites (high) 100% | 0% | ok |
-| Magical Taruruuto-kun (Japan) | 178 | 22.4% | 2884 | plane A (high) 94.7%, plane B 0.9%, window 100%, sprites (high) 100% | 0% | ok |
-| Man Overboard! (Europe) | 552 | 74.4% | 776 | plane A 88.3%, plane B 0.6%, window 100%, sprites 97.4% |  | ok |
-| Marble Madness (USA, Europe) | 817 | 93.4% | 316 | plane B 99.2%, plane B (high) 100%, window 100%, sprites 100% |  | ok |
-| Mario Andretti Racing (USA, Europe) | 838 | 100% | 244 | plane B 97.3%, plane B (high) 100%, window 99.3% |  | ok |
-| Marvel Land (USA) | 461 | 52.4% | 1372 | plane A 94.8%, plane A (high) 100%, plane B 17%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Mary Shelley's Frankenstein (USA) | 827 | 100% | 68 | plane A 92.8%, plane B 46.3%, window 100%, sprites 100% |  | ok |
-| Math Blaster - Episode 1 (USA) | 593 | 67.1% | 1224 | plane A (high) 99.9%, window 100%, sprites 75.5%, sprites (high) 100% | 0% | ok |
-| McDonald's Treasure Land Adventure (USA) | 142 | 17.8% | 1836 | plane A 98.4%, plane A (high) 100%, plane B 76%, window 100%, sprites 99.6%, sprites (high) 100% | 0% | ok |
-| Mega Bomberman (USA) | 161 | 24.8% | 2676 | plane A 91.8%, plane B 72.4%, plane B (high) 0%, window 97.3%, sprites 97.3%, sprites (high) 100% | 0% | ok |
-| Mega SWIV (Europe) | 565 | 75.9% | 724 | plane A (high) 99.3%, plane B 69.2%, window 100%, sprites 98.5%, sprites (high) 100% | 0% | ok |
-| Mega Turrican (USA) | 151 | 16.8% | 1224 | plane A 100%, window 100%, sprites (high) 100% | 0% | ok |
-| Michael Jackson's Moonwalker (Japan, USA) (En) | 420 | 49% | 1916 | plane A 95.4%, plane B (high) 99.9%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Mick & Mack as the Global Gladiators (USA) | 744 | 82.9% | 620 | plane A 97.5%, plane A (high) 100%, plane B 38.6%, window 100%, sprites 96.4%, sprites (high) 100% | 0% | ok |
-| Midnight Resistance (USA) | 596 | 68.1% | 1212 | plane A 91.6%, plane B 39.7%, window 100%, sprites 100% |  | ok |
-| Mighty Morphin Power Rangers (USA) | 376 | 43.7% | 1828 | plane A 88.8%, plane A (high) 99.7%, plane B 52.4%, plane B (high) 9.1%, window 100%, sprites 98%, sprites (high) 100% | 0% | ok |
-| MLBPA Baseball (USA) | 759 | 100% | 248 | plane B 90.8%, plane B (high) 100%, window 100%, sprites 87.8% |  | ok |
-| Monster World IV (USA) (Genesis Mini) | 451 | 55.3% | 1792 | plane A 99.4%, plane B 39.5%, window 98.5%, sprites 100%, sprites (high) 100% | 0% | ok |
-| MUSHA - Metallic Uniframe Super Hybrid Armor (USA) | 804 | 90.6% | 380 | plane A 97.4%, plane A (high) 99.7%, plane B 67.1%, window 100%, sprites 84.2%, sprites (high) 100% | 0% | ok |
-| Mutant League Football (USA, Europe) | 143 | 18% | 632 | plane A (high) 100%, plane B 79.5%, window 98.6%, sprites 95.2%, sprites (high) 100% | 0% | ok |
-| Mutant League Hockey (USA, Europe) | 815 | 97.6% | 304 | plane A (high) 100%, plane B 62%, plane B (high) 98.4%, window 90.8%, sprites 95.1%, sprites (high) 100% | 0% | ok |
-| Mystic Defender (USA, Europe) (Rev A) | 139 | 16% | 2504 | plane A 33.5%, plane B 93.8%, plane B (high) 100%, window 100%, sprites 55.4% |  | ok |
-| Mystical Fighter (USA) | 641 | 72.3% | 48 | plane A 92.6%, plane A (high) 100%, plane B 33.6%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| NBA Live 95 (USA, Europe) | 277 | 33.1% | 2488 | plane B 81.9%, window 100%, sprites (high) 100% | 0% | ok |
-| NBA Live 97 (USA, Europe) | 126 | 14.6% | 3092 | plane B 94.2%, sprites 100%, sprites (high) 100% | 0% | ok |
-| NBA Showdown '94 (USA, Europe) | 815 | 100% | 220 | plane B 84.3%, plane B (high) 82.6%, window 100% |  | ok |
-| New 3D Golf Simulation - Devil's Course (Japan) | 879 | 100% | 12 | plane B 76.3%, plane B (high) 87.4%, window 99.8%, sprites 90.8%, sprites (high) 100% | 0% | ok |
-| New 3D Golf Simulation - Harukanaru Augusta (Japan) | 869 | 100% | 12 | plane B 75.3%, plane B (high) 86.1%, window 96.1%, sprites 72.2%, sprites (high) 100% | 0% | ok |
-| New 3D Golf Simulation - Waialae no Kiseki (Japan) | 879 | 100% | 12 | plane B 83.9%, plane B (high) 95.6%, window 91.6%, sprites 92.4%, sprites (high) 100% | 0% | ok |
-| Newman Haas IndyCar - Featuring Nigel Mansell (World) | 1 | 0.1% | 12 |  |  | ok |
-| NHL '94 (USA, Europe) | 371 | 42.8% | 632 | plane A 100%, plane B 64.8%, plane B (high) 100%, window 78%, sprites 76.8%, sprites (high) 100% | 0% | ok |
-| NHL 95 (USA, Europe) | 301 | 35.3% | 632 | plane A 100%, plane B 79.8%, plane B (high) 100%, window 94.3% |  | ok |
-| NHL 96 (USA, Europe) | 147 | 16.8% | 3008 | plane A (high) 100%, plane B 65.1%, window 100% |  | ok |
-| NHL All-Star Hockey 95 (USA) | 367 | 43% | 1212 | plane A 93.6%, plane B 80.1%, plane B (high) 95.5%, window 92.2%, sprites 100%, sprites (high) 100% | 0% | ok |
-| NHL Hockey (USA) | 156 | 17.7% | 332 | plane A 100%, plane B 87.4%, plane B (high) 99.7%, window 99.2%, sprites 87.5%, sprites (high) 100% | 0% | ok |
-| NHLPA Hockey 93 (USA, Europe) (EA Sports) | 267 | 30.3% | 416 | plane A 99.8%, plane A (high) 100%, plane B 77%, plane B (high) 100%, window 97.9%, sprites 63.1%, sprites (high) 100% | 0% | ok |
-| Nigel Mansell's World Championship Racing (USA) | 360 | 40.1% | 8 | plane B 96.7%, plane B (high) 100%, window 99%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Nightmare Circus (Brazil) (En) | 431 | 48% | 1360 | plane A 99.6%, plane A (high) 100%, plane B 92.1%, window 96.6%, sprites 100%, sprites (high) 100% | 0% | ok |
-| No Escape (USA) | 273 | 31.2% | 2496 | plane A 97.7%, plane B 29.4%, window 100%, sprites 97.5%, sprites (high) 100% | 0% | ok |
-| Osomatsu-kun Hachamecha Gekijou (Japan) | 701 | 79.8% | 792 | plane A 100%, plane A (high) 100%, plane B 86.4%, window 98.6%, sprites 71.3% |  | ok |
-| OutRun 2019 (USA) | 363 | 44.1% | 1912 | plane A 83.7%, plane A (high) 100%, plane B 31.9%, plane B (high) 100%, window 100%, sprites 97.3%, sprites (high) 100% | 0% | ok |
-| Paperboy (USA, Europe) | 24 | 2.7% | 24 | plane B 47.9%, window 100% |  | ok |
-| Party Quiz Mega Q (Japan) | 296 | 33.7% | 2412 | plane A 100%, plane B 94.2%, window 91.3%, sprites 100% |  | ok |
-| Pebble Beach Golf Links (USA) (Rev A) (1994-02-14) (Sega Channel) | 848 | 100% | 12 | plane B 100%, plane B (high) 100%, window 85.1%, sprites 84.5% |  | ok |
-| Pele II - World Tournament Soccer (USA, Europe) | 204 | 22.8% | 1848 | plane A (high) 100%, plane B 75.5%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Pele! (USA, Europe) | 459 | 51.2% | 1460 | plane A 100%, plane A (high) 96.4%, plane B 70.2%, window 100%, sprites 99.5%, sprites (high) 100% | 0% | ok |
-| Pepenga Pengo (Japan) | 402 | 45.2% | 1988 | plane B 94%, window 99.9%, sprites 100% |  | ok |
-| Phantasy Star II - Amia's Adventure (Japan) (SegaNet) | 286 | 32.7% | 676 | plane A 100%, plane B 2.1%, window 100%, sprites 0.7% |  | ok |
-| Phantasy Star II - Anne's Adventure (Japan) (SegaNet) | 294 | 33.6% | 676 | plane A 100%, plane B 3%, window 100%, sprites 1% |  | ok |
-| Phantasy Star II - Huey's Adventure (Japan) (SegaNet) | 139 | 15.9% | 672 | plane A 100%, plane B 2.1%, window 100%, sprites 0.7% |  | ok |
-| Phantasy Star II - Kinds's Adventure (Japan) (SegaNet) | 294 | 33.6% | 676 | plane A 100%, plane B 3.1%, window 100%, sprites 1% |  | ok |
-| Phantasy Star II - Nei's Adventure (Japan) (SegaNet) | 139 | 15.9% | 672 | plane A 100%, plane B 2.1%, window 100%, sprites 0.7% |  | ok |
-| Phantasy Star II - Rudger's Adventure (Japan) (SegaNet) | 138 | 15.8% | 676 | plane A 100%, plane B 2.2%, window 100%, sprites 0.7% |  | ok |
-| Phantasy Star II - Shilka's Adventure (Japan) (SegaNet) | 287 | 32.8% | 672 | plane A 100%, plane B 2.1%, window 100%, sprites 0.7% |  | ok |
-| Phantasy Star II - Yushis's Adventure (Japan) (SegaNet) | 286 | 32.7% | 676 | plane A 100%, plane B 2.1%, window 100%, sprites 0.7% |  | ok |
-| Power Monger (USA, Europe) | 822 | 94.2% | 308 | plane B 62.2%, window 99.6%, sprites (high) 100% | 0% | ok |
-| Powerball (USA) | 857 | 100% | 56 | plane A 100%, plane A (high) 100%, plane B 86.1%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Pro Quarterback (USA) | 233 | 26.2% | 1232 | plane B (high) 88.4%, window 99.1%, sprites (high) 100% | 0% | ok |
-| Psycho Pinball (Europe) (En,Fr,De,Es,It) (Rev 1) | 350 | 47% | 1584 | plane A 100%, plane A (high) 100%, plane B 76.1%, plane B (high) 97%, window 100%, sprites 95.3% |  | ok |
-| Punisher, The (USA) | 233 | 27.6% | 2656 | plane A (high) 100%, plane B 85.4%, plane B (high) 91%, window 100%, sprites 98.8%, sprites (high) 100% | 0% | ok |
-| Putter Golf (Japan) (SegaNet) | 695 | 79.2% | 816 | plane A (high) 99.1%, plane B (high) 27.5%, window 100%, sprites (high) 100% | 0% | ok |
-| Puzzle & Action - Ichidanto-R (Japan) | 396 | 44.1% | 4 | plane A 89.2%, plane A (high) 100%, plane B 6.7%, plane B (high) 6.7%, window 94.7%, sprites 97.6%, sprites (high) 100% | 0% | ok |
-| Puzzle & Action - Tanto-R (Japan) | 804 | 93.7% | 164 | plane A 88.6%, plane B 57.6%, plane B (high) 59.4%, window 98.4%, sprites 97.5%, sprites (high) 100% | 0% | ok |
-| Pyramid Magic (Japan) (SegaNet) | 300 | 34.6% | 1200 | plane B 0%, window 100%, sprites 0% |  | ok |
-| Pyramid Magic II (Japan) (SegaNet) | 300 | 34.8% | 1200 | plane B 0%, window 100%, sprites 0%, sprites (high) 100% | 0% | ok |
-| Pyramid Magic III (Japan) (SegaNet) | 300 | 34.9% | 1200 | plane B 0%, window 100%, sprites 0%, sprites (high) 100% | 0% | ok |
-| Pyramid Magic Special (Japan) (SegaNet) | 300 | 34.5% | 1200 | plane B 0%, window 100%, sprites (high) 100% | 0% | ok |
-| QuackShot Starring Donald Duck (World) (Rev A) | 70 | 10% | 1140 | plane A 95.6%, plane A (high) 93.2%, plane B 27.6%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Radical Rex (USA) | 679 | 79.9% | 820 | plane A 96.5%, plane A (high) 99.3%, plane B 33.1%, window 100%, sprites 93.7%, sprites (high) 100% | 0% | ok |
-| Revenge of Shinobi, The (USA, Europe) (Rev B) | 19 | 2.5% | 2948 | plane A 98.5%, plane B 0%, window 98.9%, sprites 72.7%, sprites (high) 100% | 0% | ok |
-| Revolution X (USA, Europe) | 365 | 41.3% | 2136 | plane A 100%, plane A (high) 93.6%, plane B 83.4%, window 100%, sprites 99.9%, sprites (high) 100% | 0% | ok |
-| Rings of Power (USA, Europe) | 458 | 53.8% | 340 | plane B 66.1%, window 95.9%, sprites 83.4% |  | ok |
-| Risky Woods (USA, Europe) | 742 | 85.1% | 628 | plane A 99.4%, plane B 45.2%, plane B (high) 0%, window 100%, sprites 99.5%, sprites (high) 100% | 0% | ok |
-| Road Rash (USA, Europe) | 739 | 84.7% | 640 | plane B 29.3%, window 100% |  | ok |
-| Road Rash 3 (USA, Europe) | 693 | 82.2% | 824 | plane A 75.6%, plane A (high) 100%, plane B 53.5%, plane B (high) 84.8%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Road Rash II (USA, Europe) (RR206) | 693 | 79.7% | 824 | plane A 49.8%, plane A (high) 100%, plane B 48.1%, plane B (high) 89.3%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| RoboCop Versus The Terminator (USA) | 590 | 65.7% | 1236 | plane A 91.4%, plane A (high) 100%, plane B 46.4%, plane B (high) 98.7%, window 87.7%, sprites 99.7%, sprites (high) 100% | 0% | ok |
-| Robot Battler (Japan) (SegaNet) | 111 | 12.6% | 308 | window 100% |  | ok |
-| Rocket Knight Adventures (USA) | 242 | 28.3% | 1252 | plane A 96.4%, plane A (high) 97.3%, plane B 18.5%, plane B (high) 100%, window 100%, sprites 88.8%, sprites (high) 100% | 0% | ok |
-| Rolling Thunder 2 (USA) | 417 | 50.2% | 1832 | plane A 97.9%, plane A (high) 100%, plane B 50.2%, plane B (high) 99.6%, window 100%, sprites 68.4%, sprites (high) 100% | 0% | ok |
-| Rolling Thunder 3 (USA) | 280 | 32.1% | 2476 | plane A 98.6%, plane B 78.1%, window 100%, sprites (high) 100% | 0% | ok |
-| Rolo to the Rescue (USA, Europe) | 141 | 16.7% | 1804 | plane A 95%, plane B 3.9%, window 93.1%, sprites 54%, sprites (high) 100% | 0% | ok |
-| Rugby World Cup 95 (USA, Europe) (En,Fr,It) | 216 | 25.8% | 256 | plane A 60.2%, plane B 91.8%, plane B (high) 88%, window 100%, sprites (high) 100% | 0% | ok |
-| Sagaia (USA) | 892 | 99.7% | 16 | plane A 100%, plane A (high) 100%, plane B 90.3%, window 100%, sprites 99.8% |  | ok |
-| Saint Sword (USA) | 577 | 66.3% | 1288 | plane B (high) 81.7%, window 31.7%, sprites (high) 100% | 0% | ok |
-| Sangokushi Retsuden - Ransei no Eiyuutachi (Japan) | 358 | 41.3% | 400 | plane B 90.9%, window 100%, sprites 100% |  | ok |
-| Sansan (Japan) | 774 | 86.6% | 24 | plane B 66.9%, plane B (high) 100%, window 99.6%, sprites (high) 100% | 0% | ok |
-| Saturday Night Slammasters (USA) | 243 | 30.4% | 2460 | plane A 90.6%, plane A (high) 98.2%, plane B 70%, plane B (high) 82.3%, window 100%, sprites 90.6%, sprites (high) 100% | 0% | ok |
-| Scooby-Doo Mystery (USA) | 92 | 10.3% | 3228 | plane A 100%, plane A (high) 100%, plane B 21.8%, plane B (high) 0%, window 100%, sprites 100% |  | ok |
-| seaQuest DSV (USA) | 17 | 1.9% | 1764 | plane A 51.5%, plane B 12.2%, plane B (high) 100%, window 99.8%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Shadow Blasters (USA) | 514 | 59.3% | 1504 | plane A 97.7%, plane B 0.3%, window 99.7%, sprites 98.4%, sprites (high) 100% | 0% | ok |
-| Shinobi III - Return of the Ninja Master (USA) | 557 | 62.3% | 1232 | plane A (high) 97.7%, plane B 53.4%, window 100%, sprites 94.5%, sprites (high) 100% | 0% | ok |
-| Slaughter Sport (USA) | 894 | 100% | 8 | plane B (high) 84.8%, window 55.9%, sprites (high) 100% | 0% | ok |
-| Snow Bros. - Nick & Tom (Japan) | 896 | 99.9% | 12 | plane A 98.4%, plane A (high) 97.9%, plane B 60.6%, plane B (high) 86.8%, window 96%, sprites 98.3%, sprites (high) 100% | 0% | ok |
-| Socket (USA) | 350 | 40.5% | 2196 | plane A (high) 100%, plane B 48.7%, window 100%, sprites 96.9%, sprites (high) 100% | 0% | ok |
-| Sol-Deace (USA) | 364 | 42.2% | 648 | plane A 100%, plane A (high) 100%, plane B 43.8%, window 100%, sprites 99.6% |  | ok |
-| Sonic & Knuckles + Sonic The Hedgehog 3 (USA) (Lock-on Combination) | 25 | 2.9% | 676 | plane B (high) 96.7%, window 69.9%, sprites (high) 100% | 0% | ok |
-| Sonic Spinball (USA) | 738 | 85.5% | 644 | plane A 96.3%, plane A (high) 99%, plane B 55.3%, window 100%, sprites 79.9%, sprites (high) 100% | 0% | ok |
-| Sonic The Hedgehog 3 (USA) | 29 | 3.3% | 660 | plane B (high) 98%, window 69.9%, sprites (high) 100% | 0% | ok |
-| Space Invaders '91 (USA) | 885 | 100% | 56 | plane A (high) 100%, plane B 99.5%, plane B (high) 100%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Sparkster (USA) | 545 | 60.8% | 604 | plane A 100%, plane A (high) 84.3%, plane B 78.9%, plane B (high) 53.5%, window 96.8%, sprites 79%, sprites (high) 100% | 0% | ok |
-| Speedball 2 - Brutal Deluxe (USA) | 838 | 100% | 20 | plane B 91.3%, window 100% |  | ok |
-| Spider-Man (World) (Sega) | 589 | 65.6% | 1240 | plane A 96.8%, plane A (high) 100%, plane B 19.8%, window 97.8%, sprites 86.8%, sprites (high) 100% | 0% | ok |
-| Star Cruiser (Japan) | 155 | 17.3% | 1228 | plane A 64.6%, plane B (high) 100%, window 15.6%, sprites 24.4%, sprites (high) 100% | 0% | ok |
-| Star Trek - Deep Space Nine - Crossroads of Time (USA) | 106 | 12.2% | 1928 | plane A 97.3%, plane A (high) 98%, plane B 75.7%, plane B (high) 64.7%, window 95.6%, sprites 96.2%, sprites (high) 100% | 0% | ok |
-| Steel Empire (USA) | 555 | 64.1% | 20 | plane A 100%, plane A (high) 100%, plane B 25.3%, plane B (high) 10.1%, window 99.8%, sprites 19%, sprites (high) 100% | 0% | ok |
-| Street Fighter II' - Special Champion Edition (USA) | 41 | 4.9% | 2268 | plane A 84.3%, plane B 54%, window 100%, sprites 95.5%, sprites (high) 100% | 0% | ok |
-| Street Smart (Japan, USA) (En) | 793 | 88.3% | 8 | plane A 90.8%, plane B 71.9%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Streets of Rage (World) (Rev A) | 207 | 25.6% | 968 | plane A (high) 99.9%, plane B 87%, window 100%, sprites 99.8%, sprites (high) 100% | 0% | ok |
-| Streets of Rage 2 (USA) | 495 | 59.5% | 1616 | plane A (high) 99.8%, plane B 73%, window 100%, sprites 77%, sprites (high) 100% | 0% | ok |
-| Strider (USA, Europe) | 676 | 84.5% | 124 | plane A (high) 100%, plane B 79.9%, plane B (high) 100%, window 100%, sprites 88.7% |  | ok |
-| Super Baseball 2020 (USA, Europe) | 714 | 88.7% | 620 | plane B 79.3%, window 100%, sprites 96.3% |  | ok |
-| Super Battleship - The Classic Naval Combat Game (USA) | 126 | 14% | 8 | plane A 76.9%, plane B (high) 97.9%, window 100%, sprites 34.4% |  | ok |
-| Super Fantasy Zone (Europe) | 431 | 61.5% | 1260 | plane A 44.2%, plane A (high) 90.1%, plane B (high) 37.6%, window 100%, sprites (high) 100% | 0% | ok |
-| Super Hang-On (Japan, USA) (En,Ja) | 841 | 100% | 88 | plane A 94.8%, plane B 76.4%, plane B (high) 74.8%, window 98.5%, sprites 90.2%, sprites (high) 100% | 0% | ok |
-| Super Monaco GP (Japan, USA) (En,Ja) | 834 | 100% | 108 | plane B 81.5%, plane B (high) 89.8%, window 96.7%, sprites 76.2%, sprites (high) 100% | 0% | ok |
-| Super Smash T.V. (USA, Europe) | 858 | 95.5% | 164 | plane A 100%, plane A (high) 100%, plane B 93.2%, plane B (high) 52.5%, window 100%, sprites 85.2% |  | ok |
-| Superman (USA) | 432 | 50.9% | 1868 | plane A 100%, plane B 49.6%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Syd of Valis (USA) | 576 | 66.1% | 1276 | plane A 96.3%, plane B 29.6%, window 99.6%, sprites 100% |  | ok |
-| Syndicate (USA, Europe) (En,Fr,De) | 815 | 96.7% | 336 | plane A 99.5%, plane A (high) 99.6%, plane B 89.3%, plane B (high) 76.2%, window 100%, sprites 98.4%, sprites (high) 100% | 0% | ok |
-| T2 - The Arcade Game (USA, Europe) | 3 | 0.3% | 12 |  |  | ok |
-| TaleSpin (USA, Europe) | 234 | 26.1% | 2660 | plane A 96.7%, plane A (high) 100%, plane B 72.8%, window 100%, sprites 98.7%, sprites (high) 100% | 0% | ok |
-| Target Earth (USA) | 692 | 79.3% | 828 | plane A (high) 97.7%, plane B 99.6%, plane B (high) 73.8%, window 99.1%, sprites (high) 100% | 0% | ok |
-| Task Force Harrier EX (USA) | 325 | 38.5% | 1276 | plane B 90.6%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Technocop (USA) | 572 | 67.2% | 1308 | plane A 86.2%, plane A (high) 100%, plane B 21.1%, plane B (high) 0%, window 99.9%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Tecmo Super Hockey (USA) | 47 | 5.7% | 24 | window 100% |  | ok |
-| Teenage Mutant Ninja Turtles - Tournament Fighters (USA) | 207 | 23.1% | 1388 | plane A (high) 91.4%, plane B 65.9%, window 99.8%, sprites (high) 100% | 0% | ok |
-| Tel-Tel Stadium (Japan) | 805 | 93.9% | 52 | plane B 98%, plane B (high) 94.5%, window 98.9%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Thunder Force II (USA, Europe) | 748 | 85.4% | 604 | plane A (high) 100%, plane B 88.1%, plane B (high) 0.6%, window 100%, sprites 89.2% |  | ok |
-| Thunder Force III (Japan, USA) (En) | 697 | 78.8% | 808 | plane A 98.6%, plane A (high) 99.6%, plane B 60.4%, plane B (high) 0%, window 98.8%, sprites 91.8%, sprites (high) 100% | 0% | ok |
-| Thunder Fox (USA) | 328 | 38.3% | 2284 | plane A 96.3%, plane B 79.9%, window 99.4%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Thunder Pro Wrestling Retsuden (Japan) | 442 | 49.8% | 1828 | plane A (high) 99.8%, plane B 75.6%, plane B (high) 97.2%, window 100%, sprites 99.1%, sprites (high) 100% | 0% | ok |
-| TNN Bass Tournament of Champions (USA) | 858 | 95.8% | 12 | plane B (high) 96.3%, window 100%, sprites (high) 100% | 0% | ok |
-| TNN Outdoors Bass Tournament '96 (USA) | 67 | 7.5% | 12 | window 100% |  | ok |
-| Todd's Adventures in Slime World (USA) | 292 | 32.5% | 4 | plane A 95%, plane A (high) 100%, plane B 39%, window 100%, sprites 83.3% |  | ok |
-| ToeJam & Earl (USA, Europe, Korea) (En) | 575 | 66.5% | 1216 | plane A (high) 96.1%, plane B 3.1%, window 95.9%, sprites 95.6%, sprites (high) 100% | 0% | ok |
-| ToeJam & Earl in Panic on Funkotron (USA) | 793 | 99.5% | 36 | plane A 24.6%, plane A (high) 99.3%, plane B 58.3%, plane B (high) 56.9%, window 97.3%, sprites 78.6%, sprites (high) 100% | 0% | ok |
-| Toki - Going Ape Spit (USA, Europe) | 225 | 25.1% | 2576 | plane A (high) 100%, plane B 72.6%, window 100%, sprites 98.4% |  | ok |
-| Tom and Jerry - Frantic Antics! (USA) | 541 | 63.3% | 1432 | plane A 98.1%, plane B 36%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Tom Mason's Dinosaurs for Hire (USA) | 31 | 3.5% | 1848 | plane A 100%, plane A (high) 100%, plane B 88.8%, window 100%, sprites 100% |  | ok |
-| Tony La Russa Baseball (USA, Australia) | 868 | 99.7% | 124 | plane A 100%, plane B 78.1%, window 99.3%, sprites 98.4%, sprites (high) 100% | 0% | ok |
-| Toys - Let the Toy Wars begin! (USA) | 129 | 15.1% | 3080 | plane A (high) 100%, plane B 56.6%, window 100%, sprites 87.3% |  | ok |
-| Traysia (USA) | 341 | 42.6% | 2124 | plane A 100%, plane A (high) 100%, plane B 30.2%, window 100%, sprites 100% |  | ok |
-| Trouble Shooter (USA) | 694 | 81.6% | 72 | plane A 94%, plane A (high) 98.5%, plane B 43.9%, window 100%, sprites 99.9%, sprites (high) 100% | 0% | ok |
-| True Lies (World) | 558 | 65.2% | 1264 | plane A 88.3%, plane A (high) 100%, plane B 88.9%, plane B (high) 97.7%, window 100%, sprites 99.8% |  | ok |
-| Truxton (World) | 2 | 0.2% | 8 | plane B 66.4%, plane B (high) 0%, window 100% |  | ok |
-| Turbo OutRun (Japan, Europe) (En) | 898 | 100% | 4 | plane B 85.9%, plane B (high) 100%, window 99.9%, sprites 98.3%, sprites (high) 100% | 0% | ok |
-| Twin Hawk (Japan, Europe) (En) | 601 | 67% | 8 | plane B 97.5%, window 100%, sprites 100% |  | ok |
-| Two Crude Dudes (USA) | 587 | 67.2% | 1248 | plane A 72.7%, plane B 55.5%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Uchuu Senkan Gomora (Japan) | 744 | 83.2% | 620 | plane A 99.9%, plane B 46.7%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Ultimate Soccer (Europe) (En,Fr,De,Es,It) | 360 | 48.6% | 1544 | plane B 88.4%, window 99.5%, sprites 93.5%, sprites (high) 100% | 0% | ok |
-| Ultraman (Japan) | 257 | 30% | 2568 | plane A 74.7%, plane B 74.3%, plane B (high) 99.7%, window 100%, sprites 88.1% |  | ok |
-| Valis (USA) | 669 | 79.3% | 240 | plane A 96.9%, plane A (high) 100%, plane B 13.8%, window 100%, sprites 50.5%, sprites (high) 100% | 0% | ok |
-| Valis III (USA) | 654 | 77.9% | 268 | plane A 99.2%, plane A (high) 100%, plane B 30.8%, window 100%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Vectorman (USA, Europe) | 136 | 16.3% | 3052 | plane A 99%, plane A (high) 93.2%, plane B 62.9%, window 95.3%, sprites 93.6%, sprites (high) 100% | 0% | ok |
-| Vectorman 2 (USA) | 588 | 70.4% | 1244 | plane A 97.2%, window 100%, sprites 89.7%, sprites (high) 100% | 0% | ok |
-| Verytex (Japan) | 705 | 80.1% | 756 | plane B 92.2%, window 100%, sprites 96%, sprites (high) 100% | 0% | ok |
-| Virtua Fighter 2 (USA, Europe) | 650 | 72.4% | 996 | plane A 50.2%, plane B 47.8%, plane B (high) 84%, window 100%, sprites (high) 100% | 0% | ok |
-| Wayne's World (USA) | 474 | 54.2% | 620 | plane A 97.3%, plane B 31.2%, window 99.5%, sprites 97.9% |  | ok |
-| Whip Rush (USA) | 278 | 31.7% | 48 | plane A 100%, plane A (high) 100%, plane B 82.2%, window 100%, sprites 96.7%, sprites (high) 100% | 0% | ok |
-| Williams Arcade's Greatest Hits (USA) | 36 | 4% | 4 | plane B 100%, window 100%, sprites 100% |  | ok |
-| Wings of Wor (USA) | 652 | 78.8% | 48 | plane A 99.9%, plane A (high) 100%, plane B 69.6%, window 100%, sprites 99.9%, sprites (high) 100% | 0% | ok |
-| Winter Olympic Games (USA) (En,Fr,De,Es,It,Pt,Sv,No) | 144 | 16.1% | 3020 | plane A 100%, plane A (high) 100%, plane B 81.7%, window 100%, sprites 97.3%, sprites (high) 100% | 0% | ok |
-| Wonder Boy III - Monster Lair (Japan, Europe) (En) | 683 | 79.1% | 792 | plane A 98.7%, plane A (high) 100%, plane B 51.6%, window 99.7%, sprites 94.4%, sprites (high) 100% | 0% | ok |
-| Wonder Boy in Monster World (USA, Europe) | 581 | 67.5% | 1272 | plane A 95.7%, plane A (high) 100%, plane B 21.1%, window 100%, sprites 100% |  | ok |
-| World Heroes (USA) | 166 | 18.6% | 1228 | plane A 32.5%, plane B 27.1%, plane B (high) 90.9%, window 98.5%, sprites (high) 100% | 0% | ok |
-| World Trophy Soccer (USA) | 885 | 99.6% | 56 | plane A 63.3%, plane B (high) 100%, window 84.3%, sprites 100%, sprites (high) 100% | 0% | ok |
-| Wrestle War (Japan, Europe) (En) | 374 | 42.3% | 20 | plane B 72.3%, window 100%, sprites 87.6% |  | ok |
-| WWF WrestleMania - The Arcade Game (USA, Europe) | 505 | 56.4% | 1436 | plane A 85.4%, plane A (high) 99.6%, plane B 82%, plane B (high) 70.4%, window 99.9%, sprites 93.4%, sprites (high) 100% | 0% | ok |
-| X-Men (USA) | 52 | 5.8% | 2416 | plane A 71.8%, plane B (high) 69.9%, window 99.1%, sprites 64%, sprites (high) 100% | 0% | ok |
-| X-Perts (USA) | 287 | 34.5% | 1856 | plane A 100%, plane B 9.4%, window 99.8%, sprites 100% |  | ok |
-| XDR - X-Dazedly-Ray (Japan) | 313 | 34.9% | 620 | plane A (high) 100%, plane B 68.3%, window 100%, sprites 100% |  | ok |
-| Xenon 2 - Megablast (Europe) | 504 | 68.7% | 968 | plane A 100%, plane A (high) 99.7%, plane B 61.1%, window 100%, sprites (high) 100% | 0% | ok |
-| Ys III (USA) | 680 | 81.7% | 748 | plane A 6.3%, plane A (high) 100%, plane B 16.8%, plane B (high) 0%, window 100%, sprites 75.9%, sprites (high) 100% | 0% | ok |
-| Yu Yu Hakusho - Makyou Toitsusen (Japan) | 403 | 46% | 1984 | plane A (high) 93%, plane B (high) 39%, window 99.7%, sprites 14.6%, sprites (high) 100% | 0% | ok |
-| Yu Yu Hakusho Gaiden (Japan) | 701 | 78.3% | 792 | plane A (high) 95.2%, plane B 36.7%, window 100%, sprites 88.9%, sprites (high) 100% | 0% | ok |
-| Zan - Yasha Enbukyoku (Japan) | 752 | 86.1% | 368 | plane A 98.2%, plane A (high) 95.3%, plane B (high) 82.8%, window 100%, sprites 89.3%, sprites (high) 100% | 0% | ok |
-| Zany Golf (USA, Europe) | 823 | 93.2% | 304 | plane B 82.6%, window 100% |  | ok |
-| Zero Wing (Europe) | 743 | 99.9% | 12 | plane A (high) 82.1%, plane B 83.4%, window 100%, sprites 51.5%, sprites (high) 100% | 0% | ok |
-| Zool - Ninja of the 'Nth' Dimension (USA) | 540 | 60.4% | 20 | plane A 98.1%, plane A (high) 94%, plane B 39.9%, window 100%, sprites 95.8%, sprites (high) 100% | 0% | ok |
+| Joe & Mac (USA) | 813 | 92.1% | 343 | plane B 82.8%, window 100%, sprites (behind high planes) 99.9% |  | flagged: frozen |
+| 3 Ninjas Kick Back (USA) | 115 | 13.9% | 3127 | plane A 96%, plane A (high) 100%, plane B 8.4%, window 100%, sprites (behind high planes) 96.5%, sprites (high) 100% | 0% | ok |
+| Aa Harimanada (Japan) | 679 | 76.3% | 843 | plane A 100%, plane A (high) 91.2%, plane B 68.1%, plane B (high) 52.7%, window 90.3%, sprites (high) 100% | 0% | ok |
+| Aaahh!!! Real Monsters (USA) | 291 | 32.6% | 2431 | plane A (high) 100%, plane B 48.4%, window 100%, sprites (behind high planes) 79.4%, sprites (high) 100% | 0% | ok |
+| Advanced Busterhawk Gley Lancer (Japan) | 61 | 7.1% | 91 | plane A 90.3%, plane B (high) 84.6%, window 100%, sprites (high) 100% | 0% | ok |
+| Adventures of Rocky and Bullwinkle and Friends, The (USA) | 272 | 32.3% | 2507 | plane A 98%, plane B 44.5%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Air Buster (USA) | 569 | 72.1% | 71 | plane A 99.8%, plane B 93.3%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Alien Soldier (Europe) | 438 | 62.2% | 1231 | plane A 80.8%, plane B 27.9%, plane B (high) 91.9%, window 99%, sprites (high) 100% | 0% | ok |
+| Alien Storm (World) | 338 | 40.5% | 2167 | plane A 93%, plane B (high) 5%, window 97.7%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Alisia Dragoon (USA) | 526 | 61.5% | 1491 | plane A 96.2%, plane A (high) 100%, plane B 21.7%, window 100%, sprites (behind high planes) 96.8%, sprites (high) 100% | 0% | ok |
+| Altered Beast (Japan, USA) (En) (Rev A) | 796 | 92% | 351 | plane A 74%, plane B 47.5%, plane B (high) 98.5%, window 100%, sprites (behind high planes) 98.4%, sprites (high) 100% | 0% | ok |
+| American Gladiators (USA) | 235 | 26.3% | 271 | plane B 74.3%, window 100% |  | ok |
+| Aquatic Games Starring James Pond and the Aquabats, The (USA, Europe) | 268 | 32.2% | 2523 | plane A 93.1%, plane B 35%, window 100%, sprites (behind high planes) 100% |  | ok |
+| Arcus Odyssey (USA) | 433 | 52.7% | 1863 | plane A (high) 99.7%, plane B 59.7%, window 100%, sprites (high) 100% | 0% | ok |
+| Ariel - The Little Mermaid (USA, Europe) | 262 | 30.2% | 2403 | plane A (high) 100%, plane B 31.4%, plane B (high) 100%, window 100%, sprites (behind high planes) 38.6% |  | ok |
+| Arnold Palmer Tournament Golf (USA, Europe) | 879 | 100% | 55 | plane B 99.9%, plane B (high) 63.5%, window 99.9%, sprites (high) 100% | 0% | ok |
+| Arrow Flash (USA) | 597 | 66.6% | 7 | plane A (high) 100%, plane B 97%, window 100%, sprites (behind high planes) 99.4%, sprites (high) 100% | 0% | ok |
+| Art Alive (World) | 859 | 96% | 159 | plane B 0%, window 99.1%, sprites (high) 100% | 0% | ok |
+| Art of Fighting (USA) | 364 | 40.9% | 2139 | plane A 48%, plane B (high) 81.8%, window 99.8%, sprites (high) 100% | 0% | ok |
+| Atomic Robo-Kid (USA) | 863 | 100% | 47 | plane A 100%, plane A (high) 100%, plane B 51.8%, plane B (high) 100%, window 100%, sprites (behind high planes) 97.6% |  | ok |
+| Australian Rugby League (Europe) | 295 | 42.4% | 215 | plane A 89.2%, plane B 83.6%, plane B (high) 87.9%, window 100%, sprites (high) 100% | 0% | ok |
+| Awesome Possum... ...Kicks Dr. Machino's Butt (USA) | 654 | 74.1% | 979 | plane A 98.4%, plane A (high) 99.5%, plane B 36.9%, window 100%, sprites (behind high planes) 99.1%, sprites (high) 100% | 0% | ok |
+| Ayrton Senna's Super Monaco GP II (USA) (En,Ja) | 841 | 100% | 87 | plane B 82.4%, plane B (high) 92.3%, window 96.5%, sprites (behind high planes) 90%, sprites (high) 100% | 0% | ok |
+| B.O.B. (USA, Europe) | 336 | 38.6% | 591 | plane A 94.4%, plane B 1.5%, window 97.1%, sprites (behind high planes) 63.4%, sprites (high) 100% | 0% | ok |
+| Ballz 3D - The Battle of the Ballz (USA, Europe) | 435 | 48.6% | 1855 | plane A 95.7%, plane B 54.3%, window 100%, sprites (behind high planes) 99.1%, sprites (high) 100% | 0% | ok |
+| Barkley Shut Up and Jam 2 (USA) | 222 | 24.7% | 3 | plane A 100%, plane A (high) 100%, plane B 97.5%, plane B (high) 100%, window 100%, sprites (high) 100% | 0% | ok |
+| Barkley Shut Up and Jam! (USA, Europe) | 848 | 94.4% | 3 | plane A (high) 97.3%, plane B 85.8%, plane B (high) 83.1%, window 99.9%, sprites (behind high planes) 96.8%, sprites (high) 100% | 0% | ok |
+| Batman - The Video Game (USA) | 771 | 88.2% | 55 | plane B 82.5%, window 99.7%, sprites (behind high planes) 96.2%, sprites (high) 100% | 0% | ok |
+| Batman Returns (World) | 740 | 86.3% | 15 | plane A 96.8%, plane A (high) 100%, plane B 24.8%, plane B (high) 0%, window 99.9%, sprites (behind high planes) 13.1%, sprites (high) 100% | 0% | ok |
+| Battle Golfer Yui (Japan) | 89 | 10% | 279 | window 100% |  | ok |
+| Battle Mania Daiginjou (Japan, Korea) (Ja) | 367 | 45.8% | 143 | plane A 95.8%, plane A (high) 96.1%, plane B 61.1%, window 100%, sprites (behind high planes) 9.7%, sprites (high) 100% | 0% | ok |
+| Battlemaster (USA) | 592 | 78.2% | 327 | plane B 0%, plane B (high) 0.5%, window 99.6% |  | ok |
+| Battletoads-Double Dragon (USA) | 113 | 12.7% | 3143 | plane A 99%, plane B 71.3%, window 100%, sprites (high) 100% | 0% | ok |
+| Berenstain Bears' Camping Adventure, The (USA) | 286 | 32% | 2451 | plane A 99.9%, plane A (high) 96.9%, plane B 37.3%, window 100%, sprites (behind high planes) 93.8%, sprites (high) 100% | 0% | ok |
+| Bill Walsh College Football (USA, Europe) | 293 | 33.6% | 615 | plane A 100%, plane B 48.1%, window 100% |  | ok |
+| Bill Walsh College Football 95 (USA) | 397 | 46.9% | 787 | plane A 100%, plane B 67.8%, window 96.4%, sprites (behind high planes) 65%, sprites (high) 100% | 0% | ok |
+| Bio Hazard Battle (USA, Europe) | 657 | 74.5% | 967 | plane A 99.1%, plane A (high) 100%, plane B 88.4%, window 100%, sprites (behind high planes) 94.7%, sprites (high) 100% | 0% | ok |
+| Blades of Vengeance (USA, Europe) | 616 | 75.3% | 403 | plane A 95.6%, plane A (high) 100%, plane B 13.5%, window 100%, sprites (behind high planes) 99.8% |  | ok |
+| Blue Almanac (Japan) | 561 | 66.5% | 1351 | window 100% |  | ok |
+| Body Count (Europe) (En,Fr,De,Es,It) | 425 | 57.1% | 1283 | plane A (high) 100%, plane B 70%, window 100%, sprites (behind high planes) 92.6%, sprites (high) 100% | 0% | ok |
+| Bonanza Bros. (USA, Europe, Korea) (En) (Rev B) | 1 | 0.1% | 7 |  |  | ok |
+| Boxing Legends of the Ring (USA) | 103 | 11.5% | 3183 | plane A 100%, plane A (high) 100%, plane B 96.2%, plane B (high) 100% |  | ok |
+| Brian Lara Cricket 96 (Europe) (Rev 1) | 743 | 100% | 11 | plane B 61.9%, window 94.6%, sprites (behind high planes) 96.4%, sprites (high) 100% | 0% | ok |
+| Buck Rogers - Countdown to Doomsday (USA, Europe) | 815 | 93.8% | 335 | plane B 99.8%, window 100% |  | ok |
+| Budokan - The Martial Spirit (Europe) | 307 | 34.8% | 359 | plane A 89.5%, plane A (high) 100%, plane B 5.5%, plane B (high) 87.6%, window 86.8%, sprites (behind high planes) 71.5%, sprites (high) 100% | 0% | ok |
+| Bulls versus Blazers and the NBA Playoffs (USA, Europe) | 146 | 16.9% | 1815 | plane A 100%, plane A (high) 100%, plane B 46%, window 100% |  | ok |
+| Bulls vs Lakers and the NBA Playoffs (USA, Europe) | 291 | 33.7% | 1215 | plane A 100%, plane A (high) 100%, plane B 48.2%, window 100% |  | ok |
+| Burning Force (USA) | 591 | 67% | 1231 | plane A 98.3%, plane A (high) 100%, plane B 0%, plane B (high) 86.7%, window 100%, sprites (behind high planes) 99.9% |  | ok |
+| Caesars Palace (USA) | 71 | 7.9% | 1527 | plane A 95.4%, plane B (high) 100%, window 100% |  | ok |
+| Caliber.50 (USA) | 277 | 33.1% | 1211 | plane B 97.6%, plane B (high) 100%, window 100%, sprites (behind high planes) 99.8%, sprites (high) 100% | 0% | ok |
+| Captain America and the Avengers (USA) | 229 | 26.1% | 1135 | plane A 98.5%, plane B 8%, window 100%, sprites (high) 100% | 0% | ok |
+| Castle of Illusion Starring Mickey Mouse (USA, Europe) | 243 | 30.7% | 1307 | plane A 98.7%, plane A (high) 99.8%, plane B 38.6%, window 100%, sprites (behind high planes) 93.3%, sprites (high) 100% | 0% | ok |
+| Champions World Class Soccer (World) (En,Fr,De,Es) | 265 | 29.6% | 671 | plane A 94.6%, plane A (high) 100%, plane B 86.8%, plane B (high) 82.9%, window 100% |  | ok |
+| Championship Pro-Am (USA) | 647 | 72.3% | 307 | plane A 100%, plane B 82.2%, window 100% |  | ok |
+| Cheese Cat-Astrophe Starring Speedy Gonzales (Europe) (En,Fr,De,Es) | 143 | 19.2% | 1247 | plane A 100%, plane A (high) 100%, plane B 85%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Chiki Chiki Boys (USA, Europe) | 582 | 67.8% | 1267 | plane A 90.7%, plane A (high) 99.3%, plane B 52.4%, window 100%, sprites (behind high planes) 97.6%, sprites (high) 100% | 0% | ok |
+| ClayFighter (USA) | 288 | 32.1% | 2443 | plane A 81.5%, plane A (high) 100%, plane B 62.1%, window 100%, sprites (behind high planes) 99.4% |  | ok |
+| Cliffhanger (USA) | 141 | 15.7% | 3031 | plane A 96.2%, plane B 0.8%, plane B (high) 100%, window 100%, sprites (behind high planes) 100% |  | ok |
+| Coach K College Basketball (USA) | 116 | 13.9% | 3131 | plane B 81.4%, plane B (high) 100%, window 100%, sprites (high) 100% | 0% | ok |
+| College Football USA 96 (USA) | 688 | 78.5% | 787 | plane A 100%, plane B 78.9%, plane B (high) 100%, window 80.5%, sprites (behind high planes) 94.4%, sprites (high) 100% | 0% | ok |
+| College Football USA 97 (USA) | 722 | 82.6% | 623 | plane A 100%, plane B 77.3%, plane B (high) 100%, window 77.1%, sprites (behind high planes) 92.3%, sprites (high) 100% | 0% | ok |
+| Contra - Hard Corps (USA, Korea) (En) | 334 | 38.1% | 2259 | plane A 91.6%, plane A (high) 100%, plane B 15.4%, window 99.8%, sprites (behind high planes) 94.6%, sprites (high) 100% | 0% | ok |
+| Cool Spot (USA) | 669 | 74.6% | 919 | plane A 98.4%, plane A (high) 100%, plane B 52.3%, window 100%, sprites (behind high planes) 96.7%, sprites (high) 100% | 0% | ok |
+| Cosmic Spacehead (USA, Europe) (En,Fr,De,Es) | 295 | 39.6% | 3 | plane A 91.5%, plane B 75.5%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Crack Down (USA) | 515 | 60.7% | 19 | plane A 93.6%, plane A (high) 100%, plane B 31.3%, plane B (high) 100%, window 98.6%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Crue Ball - Heavy Metal Pinball (USA, Europe) | 746 | 85.1% | 611 | plane A (high) 99.6%, plane B 79.4%, plane B (high) 0%, window 100%, sprites (behind high planes) 95.3%, sprites (high) 100% | 0% | ok |
+| Crusader of Centy (USA) | 103 | 12% | 311 | plane A 99.9%, plane A (high) 100%, plane B 0%, window 100%, sprites (behind high planes) 71.4% |  | ok |
+| Curse (Japan) | 892 | 100% | 27 | plane A 99.5%, plane A (high) 99.9%, plane B 70.8%, plane B (high) 83.3%, window 100%, sprites (behind high planes) 88.3%, sprites (high) 100% | 0% | ok |
+| Cyber-Cop (USA) | 446 | 49.7% | 7 | plane B 55.4%, window 99.8%, sprites (behind high planes) 100% |  | ok |
+| Darius (World) (Genesis Mini, Mega Drive Mini) | 859 | 95.7% | 159 | plane A (high) 92.9%, plane B 70.6%, plane B (high) 27.5%, window 99.2%, sprites (behind high planes) 91.1%, sprites (high) 100% | 0% | ok |
+| Dashin' Desperadoes (USA) | 374 | 43.6% | 2099 | plane A 96.5%, plane A (high) 100%, plane B 57.3%, plane B (high) 99.6%, window 94.8%, sprites (behind high planes) 69.8%, sprites (high) 100% | 0% | ok |
+| DEcapAttack (USA, Europe, Korea) (En) | 150 | 17.2% | 939 | window 100%, sprites (high) 100% | 0% | ok |
+| Devilish - The Next Possession (USA) | 661 | 73.7% | 327 | plane B 43.8%, plane B (high) 83.3%, window 94.4%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Dick Tracy (World) | 159 | 17.7% | 1343 | plane B 93.9%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Dino Dini's Soccer (Europe) (En,Fr,De) | 713 | 100% | 131 | plane B 85.8%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Dino Land (USA) | 590 | 68.1% | 523 | plane A 96.4%, plane B 76.8%, window 92.3%, sprites (behind high planes) 79.5%, sprites (high) 100% | 0% | ok |
+| DJ Boy (USA) | 590 | 66.2% | 1235 | plane A 93.6%, plane B 4.4%, window 99.9%, sprites (high) 100% | 0% | ok |
+| Double Dragon II - The Revenge (Japan) (En) | 443 | 50.1% | 1823 | plane A 95.3%, plane B 0%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Double Dragon V - The Shadow Falls (USA) | 48 | 5.7% | 3399 | plane A 78.6%, plane B 73.6%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Double Dribble - The Playoff Edition (USA) | 397 | 48.2% | 2007 | plane A (high) 100%, plane B 83.6%, window 100%, sprites (behind high planes) 91.9%, sprites (high) 100% | 0% | ok |
+| Dragon Ball Z - Buyuu Retsuden (Japan) | 236 | 28.4% | 1943 | plane A 64.9%, plane A (high) 92.5%, plane B 78.9%, plane B (high) 59.3%, window 51.5%, sprites (high) 100% | 0% | ok |
+| Dragon's Fury (USA, Europe) | 490 | 57% | 1543 | plane A 66.9%, plane A (high) 97.2%, plane B 32.7%, plane B (high) 57.1%, window 99.4%, sprites (behind high planes) 93.3%, sprites (high) 100% | 0% | ok |
+| Dune - The Battle for Arrakis (USA) | 41 | 4.7% | 307 | window 98%, sprites (high) 100% | 0% | ok |
+| Dynamite Duke (World) (Rev A) | 584 | 67.7% | 1223 | plane A (high) 95.3%, plane B 73.7%, plane B (high) 0%, window 100%, sprites (behind high planes) 70.7%, sprites (high) 100% | 0% | ok |
+| Dynamite Headdy (USA, Europe) | 78 | 9.2% | 1131 | plane A 100%, plane A (high) 100%, plane B 18.1%, window 95.5%, sprites (high) 100% | 0% | ok |
+| Earnest Evans (USA) | 50 | 5.8% | 1751 | plane A 99.5%, plane A (high) 100%, plane B 49.4%, window 100%, sprites (behind high planes) 34.2% |  | ok |
+| El.Viento (USA) | 588 | 68% | 1243 | plane A 97.7%, plane A (high) 100%, plane B 60.9%, plane B (high) 0%, window 100%, sprites (behind high planes) 86.2%, sprites (high) 100% | 0% | ok |
+| Elemental Master (USA) | 144 | 16.3% | 1239 | plane A 99.2%, plane A (high) 88.4%, plane B 54.5%, window 100%, sprites (behind high planes) 96.8%, sprites (high) 100% | 0% | ok |
+| Eliminate Down (Japan) | 598 | 66.8% | 1203 | plane A (high) 91.7%, plane B 74.7%, window 100%, sprites (behind high planes) 99.3%, sprites (high) 100% | 0% | ok |
+| ESWAT - City under Siege (USA, Europe) (Rev A) | 65 | 8.3% | 1087 | plane A 96.3%, plane A (high) 100%, plane B 62.6%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Ex-Mutants (USA, Europe) | 290 | 32.3% | 2435 | plane A 97.9%, plane A (high) 100%, plane B 15.4%, window 100%, sprites (behind high planes) 99.3% |  | ok |
+| Exo Squad (USA) | 105 | 12.1% | 2747 | plane A (high) 98.1%, plane B (high) 18.9%, window 100%, sprites (high) 100% | 0% | ok |
+| F1 - World Championship Edition (Europe) | 292 | 39.5% | 11 | plane A 85.7%, plane A (high) 98.9%, plane B 68.3%, plane B (high) 79.5%, window 99.7%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Faery Tale Adventure, The (USA, Europe) | 629 | 71.2% | 303 | plane A 98.1%, plane A (high) 100%, plane B 50.1%, plane B (high) 97.6%, window 95.2%, sprites (behind high planes) 88.5%, sprites (high) 100% | 0% | ok |
+| Fantastic Dizzy (USA, Europe) (En,Fr,De,Es,It) | 442 | 59.3% | 3 | plane A 98.6%, plane B 13.7%, window 100%, sprites (behind high planes) 53.8%, sprites (high) 100% | 0% | ok |
+| Fantasy Zone (World) (Mega Drive Mini 2, Genesis Mini 2) | 864 | 96.3% | 139 | plane A 93.5%, plane A (high) 92%, plane B 58.8%, plane B (high) 0.2%, window 100%, sprites (behind high planes) 98.7%, sprites (high) 100% | 0% | ok |
+| Fatal Fury (USA) | 209 | 23.3% | 2759 | plane B 84.7%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Fatal Fury 2 (USA, Korea) (En) | 315 | 35.1% | 2335 | plane B 82.2%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Fatal Labyrinth (USA, Europe) | 417 | 49.9% | 1927 | plane A 99.4%, plane A (high) 99.9%, plane B 43.6%, window 100%, sprites (behind high planes) 34.7%, sprites (high) 100% | 0% | ok |
+| FIFA International Soccer (USA, Europe) (En,Fr,De,Es) | 25 | 3% | 843 | plane A (high) 100%, plane B 51.9%, window 88%, sprites (high) 100% | 0% | ok |
+| Final Zone (Japan, USA) (En) | 685 | 78.5% | 267 | plane A (high) 100%, plane B 72.8%, plane B (high) 99.2%, window 100%, sprites (behind high planes) 71.7%, sprites (high) 100% | 0% | ok |
+| Fire Shark (USA) | 191 | 21.3% | 15 | plane B 25%, plane B (high) 78.9%, window 100%, sprites (behind high planes) 46.1% |  | ok |
+| Formula One (USA) | 480 | 63.5% | 359 | plane A 99.9%, plane A (high) 100%, plane B 14.3%, plane B (high) 11%, window 100% |  | ok |
+| From TV Animation Slam Dunk - Kyougou Makkou Taiketsu! (Japan) | 372 | 43.6% | 1803 | plane A 100%, plane A (high) 93.2%, plane B 76.1%, plane B (high) 100%, window 99.5%, sprites (behind high planes) 89.5%, sprites (high) 100% | 0% | ok |
+| G-LOC - Air Battle (World) | 6 | 0.7% | 7 |  |  | ok |
+| Gadget Twins (USA) | 578 | 64.5% | 1283 | plane A 89.1%, plane A (high) 100%, plane B 55.9%, window 86.5%, sprites (behind high planes) 90.6%, sprites (high) 100% | 0% | ok |
+| Gaiares (Japan, USA) (En) | 756 | 90.6% | 459 | plane A 86%, plane A (high) 100%, plane B 67.7%, window 100%, sprites (behind high planes) 77.4%, sprites (high) 100% | 0% | ok |
+| Galaxy Force II (World) (Rev B) | 31 | 4.1% | 1187 | plane B 92.3%, window 100%, sprites (behind high planes) 83.8% |  | ok |
+| Gauntlet IV (USA, Europe) (En,Ja) | 859 | 100% | 11 | plane B 50%, window 100%, sprites (behind high planes) 92.5% |  | ok |
+| Ghostbusters (USA, Europe) | 5 | 0.6% | 143 | plane A 100% |  | ok |
+| Ghouls'n Ghosts (Japan, USA) (En) | 609 | 73.2% | 95 | plane A 69.1%, plane B (high) 87.5%, window 99.6%, sprites (high) 100% | 0% | ok |
+| Go Net (Japan) | 261 | 30.2% | 747 | plane B 3.1%, window 100% |  | ok |
+| Gods (USA) | 684 | 76.4% | 859 | plane A 96.9%, plane B 0.3%, window 96%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Gouketsuji Ichizoku (Japan) | 379 | 52.1% | 2079 | plane A 86%, plane B 63.1%, window 91.4%, sprites (behind high planes) 99.4%, sprites (high) 100% | 0% | ok |
+| Granada (Japan, USA) (En) (Rev A) | 785 | 89.6% | 187 | plane A 100%, plane A (high) 98.5%, plane B 82.9%, window 100%, sprites (high) 100% | 0% | ok |
+| Great Circus Mystery Starring Mickey & Minnie, The (USA) | 66 | 8% | 1555 | plane A 99.5%, plane A (high) 100%, plane B 75.1%, window 100%, sprites (behind high planes) 94.7% |  | ok |
+| Greendog - The Beached Surfer Dude! (USA, Europe) | 208 | 23.2% | 2763 | plane A 66.2%, plane B 46.4%, plane B (high) 81.4%, window 100%, sprites (high) 100% | 0% | ok |
+| Growl (USA) | 375 | 44.9% | 2095 | plane A 30.7%, plane B (high) 78.7%, window 98.3%, sprites (high) 100% | 0% | ok |
+| Gunship (Europe) | 704 | 94.5% | 167 | plane A (high) 99.3%, plane B 99.1%, plane B (high) 0%, window 100%, sprites (behind high planes) 41.7%, sprites (high) 100% | 0% | ok |
+| Gunstar Heroes (USA) | 324 | 44.9% | 399 | plane A 97.1%, plane B 26.1%, window 95.4%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Haunting Starring Polterguy (USA, Europe) | 303 | 36% | 1255 | plane A 69.9%, plane A (high) 100%, plane B 60.5%, plane B (high) 62.9%, window 84.6%, sprites (behind high planes) 86%, sprites (high) 100% | 0% | ok |
+| Heavy Nova (USA) | 4 | 0.4% | 1823 |  |  | ok |
+| Hellfire (USA) | 896 | 100% | 11 | plane A (high) 99.3%, plane B 40.1%, window 100%, sprites (behind high planes) 88.9%, sprites (high) 100% | 0% | ok |
+| Herzog Zwei (USA, Europe) | 862 | 99.8% | 103 | plane A 99.2%, plane A (high) 99.7%, plane B 75.1%, plane B (high) 0%, window 100%, sprites (high) 100% | 0% | ok |
+| Hit the Ice - VHL - The Official Video Hockey League (USA) | 194 | 22.1% | 2819 | plane A 85.5%, plane A (high) 100%, plane B 75.2%, window 99.8%, sprites (behind high planes) 96.6%, sprites (high) 100% | 0% | ok |
+| Home Alone 2 - Lost in New York (USA) | 682 | 76% | 867 | plane A 90.8%, plane A (high) 100%, plane B 44.5%, plane B (high) 100%, window 95.5%, sprites (behind high planes) 98.8%, sprites (high) 100% | 0% | ok |
+| Hook (USA) | 250 | 27.9% | 567 | plane B 90%, plane B (high) 100%, window 100%, sprites (behind high planes) 100% |  | ok |
+| Humans, The (USA) | 496 | 55.4% | 1611 | plane A 99.8%, plane A (high) 100%, plane B 39.1%, plane B (high) 0%, window 94.8%, sprites (behind high planes) 98.6%, sprites (high) 100% | 0% | ok |
+| Ikasuze! Koi no Doki Doki Penguin Land MD (Japan) (SegaNet) | 278 | 32.1% | 2483 | plane A 98.6%, plane A (high) 99.8%, plane B 29.6%, plane B (high) 0%, window 100%, sprites (behind high planes) 79.7%, sprites (high) 100% | 0% | ok |
+| Incredible Hulk, The (USA, Europe) | 577 | 64.5% | 1287 | plane A 92.4%, plane A (high) 100%, plane B 29.2%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| International Rugby (Europe) | 28 | 3.8% | 19 | plane B (high) 100% |  | ok |
+| Izzy's Quest for the Olympic Rings (USA, Europe) | 74 | 8.3% | 1667 | plane A 96.4%, plane A (high) 100%, plane B 47.2%, plane B (high) 100%, window 100%, sprites (behind high planes) 97.1%, sprites (high) 100% | 0% | ok |
+| James Pond - Underwater Agent (USA, Europe) | 774 | 88.4% | 471 | plane A 99.5%, plane B 0%, window 94.7%, sprites (behind high planes) 99.4%, sprites (high) 100% | 0% | ok |
+| James Pond 3 (USA, Europe) | 340 | 44.9% | 1979 | plane A 96.5%, plane A (high) 99.9%, plane B 49%, plane B (high) 81.8%, window 100%, sprites (behind high planes) 76.3%, sprites (high) 100% | 0% | ok |
+| Jantei Monogatari (Japan) | 286 | 34.9% | 2167 | plane A 95.9%, plane B 94.7%, window 100%, sprites (behind high planes) 100% |  | ok |
+| Jerry Glanville's Pigskin Footbrawl (USA) | 221 | 25.4% | 2699 | plane A 96.2%, plane A (high) 78.9%, plane B 84.2%, plane B (high) 100%, window 99.4%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Jewel Master (USA, Europe) | 151 | 17.1% | 2407 | plane B 84.8%, window 98.7%, sprites (high) 100% | 0% | ok |
+| John Madden Football '92 (USA, Europe) | 110 | 12.5% | 639 | plane A 95.2%, plane A (high) 100%, plane B 90.6%, window 100%, sprites (behind high planes) 51.2%, sprites (high) 100% | 0% | ok |
+| John Madden Football '93 (USA, Europe) (EA Sports) | 25 | 2.9% | 1239 | plane A (high) 100%, plane B 89.3%, window 100% |  | ok |
+| John Madden Football (USA, Europe) | 74 | 8.4% | 347 | plane B 100% |  | ok |
+| John Madden Football - Championship Edition (USA) | 25 | 2.9% | 1239 | plane A (high) 100%, plane B 89.6%, window 100% |  | ok |
+| Journey from Darkness - Strider Returns (USA) | 29 | 3.2% | 19 | plane B (high) 100% |  | ok |
+| Judge Dredd (World) | 136 | 15.5% | 3051 | plane A 98.1%, plane A (high) 100%, plane B 31.9%, window 100%, sprites (behind high planes) 100% |  | ok |
+| Kawasaki Superbike Challenge (USA, Europe) | 435 | 49% | 1855 | plane A (high) 87.1%, plane B 3.6%, plane B (high) 0%, window 99.7%, sprites (high) 100% | 0% | ok |
+| King of the Monsters 2 (USA) | 745 | 100% | 211 | plane B 76.3%, plane B (high) 71.4%, window 73%, sprites (behind high planes) 86.9%, sprites (high) 100% | 0% | ok |
+| King's Bounty - The Conqueror's Quest (USA, Europe) | 735 | 84.5% | 311 | plane B 22.1%, window 95.3%, sprites (behind high planes) 2.6%, sprites (high) 100% | 0% | ok |
+| Kiss Shot (Japan) (SegaNet) | 304 | 34.5% | 563 | plane A 100%, plane B 90.9%, plane B (high) 100%, window 96%, sprites (behind high planes) 100% |  | ok |
+| Kyuukai Douchuuki (Japan) | 11 | 1.2% | 2659 | plane A (high) 99.1%, plane B (high) 41.9%, sprites (behind high planes) 0%, sprites (high) 100% | 0% | ok |
+| La Russa Baseball 95 (USA, Australia) | 838 | 99.9% | 243 | plane B 82.8%, window 100% |  | ok |
+| Lakers versus Celtics and the NBA Playoffs (USA, Europe) | 466 | 54.4% | 627 | plane A (high) 100%, plane B 79.6%, plane B (high) 93.9%, window 94.3%, sprites (behind high planes) 96.8% |  | ok |
+| Langrisser II (Japan) (Rev B) | 57 | 6.6% | 443 | plane A (high) 100%, plane B 89.1%, plane B (high) 71.1%, sprites (high) 100% | 0% | ok |
+| Lethal Enforcers (USA) | 313 | 34.9% | 951 | plane A (high) 97%, plane B 82.8%, window 100%, sprites (behind high planes) 40.7%, sprites (high) 100% | 0% | ok |
+| Lethal Enforcers II - Gun Fighters (USA) | 387 | 43.1% | 895 | plane A 32%, plane A (high) 95.6%, plane B 88.4%, plane B (high) 98.4%, window 100%, sprites (behind high planes) 49.8%, sprites (high) 100% | 0% | ok |
+| LHX Attack Chopper (USA, Europe) | 150 | 17.2% | 1851 | plane A (high) 100%, plane B 71.3%, window 100% |  | ok |
+| Lightening Force - Quest for the Darkstar (USA) | 429 | 51.7% | 1879 | plane A 30.1%, plane A (high) 98.6%, plane B 18.3%, plane B (high) 73.1%, window 100%, sprites (behind high planes) 13.4%, sprites (high) 100% | 0% | ok |
+| Lost Vikings, The (USA) (October, 1995) | 429 | 50.3% | 1879 | plane A 93.8%, plane A (high) 100%, plane B 4.9%, window 98.8%, sprites (behind high planes) 92.7%, sprites (high) 100% | 0% | ok |
+| Lotus II (USA, Europe) | 752 | 86.5% | 579 | plane A (high) 100%, plane B 88.3%, plane B (high) 100%, window 99.7%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Lotus Turbo Challenge (USA, Europe) | 217 | 25.2% | 551 | plane B 96.8%, window 100%, sprites (behind high planes) 100% |  | ok |
+| M-1 Abrams Battle Tank (USA, Europe) | 897 | 100% | 7 | plane B 86.4%, plane B (high) 100%, window 87.4% |  | ok |
+| Madden NFL 97 (USA, Europe) | 416 | 47.7% | 1263 | plane A 86.5%, plane A (high) 100%, plane B 75.6%, window 89.5%, sprites (behind high planes) 97.6%, sprites (high) 100% | 0% | ok |
+| Magical Hat no Buttobi Turbo! Daibouken (Japan) | 149 | 16.9% | 639 | window 95.5%, sprites (high) 100% | 0% | ok |
+| Magical Taruruuto-kun (Japan) | 178 | 22.4% | 2883 | plane A (high) 94.9%, plane B 0.9%, window 100%, sprites (high) 100% | 0% | ok |
+| Man Overboard! (Europe) | 552 | 74.4% | 775 | plane A 88.1%, plane B 0.7%, window 100%, sprites (behind high planes) 97.5% |  | ok |
+| Marble Madness (USA, Europe) | 816 | 93.3% | 315 | plane B 99.2%, plane B (high) 100%, window 100%, sprites (behind high planes) 100% |  | ok |
+| Mario Andretti Racing (USA, Europe) | 838 | 100% | 243 | plane B 97.3%, plane B (high) 100%, window 99.2% |  | ok |
+| Marvel Land (USA) | 460 | 52.2% | 1375 | plane A 94.8%, plane A (high) 100%, plane B 17%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Mary Shelley's Frankenstein (USA) | 825 | 100% | 71 | plane A 92.8%, plane B 46.2%, window 100%, sprites (behind high planes) 100% |  | ok |
+| Math Blaster - Episode 1 (USA) | 593 | 67.1% | 1223 | plane A (high) 99.9%, window 100%, sprites (behind high planes) 75.5%, sprites (high) 100% | 0% | ok |
+| Mazin Saga - Mutant Fighter (USA) | 503 | 57.2% | 1583 | plane A 98.6%, plane B 41.9%, window 100%, sprites (behind high planes) 100% |  | ok |
+| McDonald's Treasure Land Adventure (USA) | 141 | 17.7% | 1839 | plane A 98.4%, plane A (high) 100%, plane B 76%, window 100%, sprites (behind high planes) 99.6%, sprites (high) 100% | 0% | ok |
+| Mega Bomberman (USA) | 160 | 24.8% | 2679 | plane A 93%, plane B 72.2%, plane B (high) 0%, window 97.3%, sprites (behind high planes) 97.1%, sprites (high) 100% | 0% | ok |
+| Mega SWIV (Europe) | 565 | 75.9% | 723 | plane A (high) 99.3%, plane B 69.1%, window 100%, sprites (behind high planes) 98.5%, sprites (high) 100% | 0% | ok |
+| Mega Turrican (USA) | 151 | 16.8% | 1223 | plane A 100%, window 100%, sprites (high) 100% | 0% | ok |
+| Michael Jackson's Moonwalker (Japan, USA) (En) | 419 | 48.9% | 1919 | plane A 95.3%, plane B (high) 99.9%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Mick & Mack as the Global Gladiators (USA) | 744 | 82.9% | 619 | plane A 97.5%, plane A (high) 100%, plane B 38.6%, window 100%, sprites (behind high planes) 96.6%, sprites (high) 100% | 0% | ok |
+| Midnight Resistance (USA) | 595 | 68% | 1215 | plane A 91.6%, plane B 39.5%, window 100%, sprites (behind high planes) 100% |  | ok |
+| Mighty Morphin Power Rangers (USA) | 375 | 43.6% | 1831 | plane A 89.1%, plane A (high) 99.7%, plane B 52.3%, plane B (high) 9.8%, window 99.7%, sprites (behind high planes) 98%, sprites (high) 100% | 0% | ok |
+| MLBPA Baseball (USA) | 758 | 100% | 251 | plane B 90.8%, plane B (high) 100%, window 100%, sprites (behind high planes) 87.9% |  | ok |
+| Monster World IV (USA) (Genesis Mini) | 450 | 55.2% | 1795 | plane A 99.4%, plane B 39.4%, window 98.5%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| MUSHA - Metallic Uniframe Super Hybrid Armor (USA) | 804 | 90.7% | 379 | plane A 97.2%, plane A (high) 99.7%, plane B 67.5%, window 100%, sprites (behind high planes) 84.2%, sprites (high) 100% | 0% | ok |
+| Mutant League Football (USA, Europe) | 143 | 17.9% | 631 | plane A (high) 100%, plane B 79.5%, window 98.6%, sprites (behind high planes) 95.2%, sprites (high) 100% | 0% | ok |
+| Mutant League Hockey (USA, Europe) | 814 | 97.6% | 303 | plane A (high) 100%, plane B 62.8%, plane B (high) 95.1%, window 91.2%, sprites (behind high planes) 93.9%, sprites (high) 100% | 0% | ok |
+| Mystic Defender (USA, Europe) (Rev A) | 139 | 16% | 2503 | plane A 34.7%, plane B 93.7%, plane B (high) 100%, window 100%, sprites (behind high planes) 54.7% |  | ok |
+| Mystical Fighter (USA) | 640 | 72.2% | 47 | plane A 91.3%, plane A (high) 100%, plane B 34.6%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| NBA Live 95 (USA, Europe) | 277 | 33.1% | 2487 | plane B 81.9%, window 100%, sprites (high) 100% | 0% | ok |
+| NBA Live 97 (USA, Europe) | 125 | 14.5% | 3095 | plane B 94%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| NBA Showdown '94 (USA, Europe) | 817 | 100% | 219 | plane B 84.3%, plane B (high) 82.6%, window 100% |  | ok |
+| New 3D Golf Simulation - Devil's Course (Japan) | 880 | 100% | 11 | plane B 76.6%, plane B (high) 88.2%, window 99.8%, sprites (behind high planes) 90.3%, sprites (high) 100% | 0% | ok |
+| New 3D Golf Simulation - Harukanaru Augusta (Japan) | 870 | 100% | 11 | plane B 75.7%, plane B (high) 86.3%, window 96%, sprites (behind high planes) 72.3%, sprites (high) 100% | 0% | ok |
+| New 3D Golf Simulation - Waialae no Kiseki (Japan) | 880 | 100% | 11 | plane B 84%, plane B (high) 95.8%, window 91.6%, sprites (behind high planes) 92.3%, sprites (high) 100% | 0% | ok |
+| Newman Haas IndyCar - Featuring Nigel Mansell (World) | 1 | 0.1% | 11 |  |  | ok |
+| NHL '94 (USA, Europe) | 369 | 42.6% | 635 | plane A 100%, plane B 64.8%, plane B (high) 100%, window 78.1%, sprites (behind high planes) 77.8%, sprites (high) 100% | 0% | ok |
+| NHL 95 (USA, Europe) | 301 | 35.3% | 635 | plane A 100%, plane B 79.9%, plane B (high) 100%, window 94.3% |  | ok |
+| NHL 96 (USA, Europe) | 147 | 16.9% | 3007 | plane A (high) 100%, plane B 64.3%, window 100% |  | ok |
+| NHL All-Star Hockey 95 (USA) | 366 | 43.1% | 1211 | plane A 93.5%, plane B 80.1%, plane B (high) 95.5%, window 92.3%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| NHL Hockey (USA) | 157 | 17.8% | 335 | plane A 100%, plane B 87%, plane B (high) 99.7%, window 99%, sprites (behind high planes) 76%, sprites (high) 100% | 0% | ok |
+| NHLPA Hockey 93 (USA, Europe) (EA Sports) | 265 | 30.1% | 419 | plane A 100%, plane B 77%, plane B (high) 100%, window 97.9%, sprites (behind high planes) 62.7%, sprites (high) 100% | 0% | ok |
+| Nigel Mansell's World Championship Racing (USA) | 366 | 40.8% | 7 | plane B 95.8%, plane B (high) 100%, window 99%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Nightmare Circus (Brazil) (En) | 21 | 2.3% | 1367 | plane A 98.9%, plane A (high) 100%, plane B 71.6%, window 97%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| No Escape (USA) | 270 | 30.9% | 2503 | plane A 98.1%, plane B 29.4%, window 100%, sprites (behind high planes) 97%, sprites (high) 100% | 0% | ok |
+| Osomatsu-kun Hachamecha Gekijou (Japan) | 701 | 79.7% | 791 | plane A 100%, plane A (high) 100%, plane B 86.4%, window 98.6%, sprites (behind high planes) 70.8% |  | ok |
+| OutRun 2019 (USA) | 362 | 44% | 1911 | plane A 83.7%, plane A (high) 100%, plane B 31.9%, plane B (high) 100%, window 100%, sprites (behind high planes) 97.3%, sprites (high) 100% | 0% | ok |
+| Paperboy (USA, Europe) | 660 | 73.7% | 27 | plane A 99.3%, plane A (high) 100%, plane B 75.5%, window 100%, sprites (behind high planes) 97.2%, sprites (high) 100% | 0% | ok |
+| Party Quiz Mega Q (Japan) | 296 | 33.7% | 2411 | plane A 100%, plane B 94.2%, window 90.8%, sprites (behind high planes) 100% |  | ok |
+| Pebble Beach Golf Links (USA) (Rev A) (1994-02-14) (Sega Channel) | 847 | 100% | 11 | plane B 100%, plane B (high) 100%, window 85%, sprites (behind high planes) 84.5% |  | ok |
+| Pele II - World Tournament Soccer (USA, Europe) | 204 | 22.8% | 1847 | plane A (high) 100%, plane B 75.8%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Pele! (USA, Europe) | 459 | 51.2% | 1463 | plane A 100%, plane A (high) 96.4%, plane B 70.2%, window 100%, sprites (behind high planes) 99.5%, sprites (high) 100% | 0% | ok |
+| Pepenga Pengo (Japan) | 402 | 45.1% | 1987 | plane B 94%, window 99.9%, sprites (behind high planes) 100% |  | ok |
+| Phantasy Star II - Amia's Adventure (Japan) (SegaNet) | 286 | 32.7% | 675 | plane A 100%, plane B 2.1%, window 100%, sprites (behind high planes) 0.5% |  | ok |
+| Phantasy Star II - Anne's Adventure (Japan) (SegaNet) | 294 | 33.6% | 675 | plane A 100%, plane B 3%, window 100%, sprites (behind high planes) 0.7% |  | ok |
+| Phantasy Star II - Huey's Adventure (Japan) (SegaNet) | 138 | 15.8% | 675 | plane A 100%, plane B 2%, window 100%, sprites (behind high planes) 0.4% |  | ok |
+| Phantasy Star II - Kinds's Adventure (Japan) (SegaNet) | 294 | 33.6% | 675 | plane A 100%, plane B 3%, window 100%, sprites (behind high planes) 0.7% |  | ok |
+| Phantasy Star II - Nei's Adventure (Japan) (SegaNet) | 138 | 15.8% | 675 | plane A 100%, plane B 2%, window 100%, sprites (behind high planes) 0.4% |  | ok |
+| Phantasy Star II - Rudger's Adventure (Japan) (SegaNet) | 138 | 15.8% | 675 | plane A 100%, plane B 2%, window 100%, sprites (behind high planes) 0.4% |  | ok |
+| Phantasy Star II - Shilka's Adventure (Japan) (SegaNet) | 287 | 32.8% | 671 | plane A 100%, plane B 2.1%, window 100%, sprites (behind high planes) 0.5% |  | ok |
+| Phantasy Star II - Yushis's Adventure (Japan) (SegaNet) | 286 | 32.7% | 675 | plane A 100%, plane B 2.1%, window 100%, sprites (behind high planes) 0.5% |  | ok |
+| Power Monger (USA, Europe) | 823 | 94.2% | 91 | plane B 62.2%, window 99.6%, sprites (high) 100% | 0% | ok |
+| Powerball (USA) | 856 | 100% | 55 | plane A 100%, plane A (high) 100%, plane B 86.1%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Pro Quarterback (USA) | 232 | 26.1% | 1235 | plane B (high) 88.4%, window 99.1%, sprites (behind high planes) 32.7%, sprites (high) 100% | 0% | ok |
+| Psycho Pinball (Europe) (En,Fr,De,Es,It) (Rev 1) | 350 | 47% | 1583 | plane A 100%, plane A (high) 100%, plane B 76.1%, plane B (high) 96.9%, window 100%, sprites (behind high planes) 95.4% |  | ok |
+| Punisher, The (USA) | 233 | 27.6% | 2655 | plane A (high) 100%, plane B 85.3%, plane B (high) 90.8%, window 100%, sprites (behind high planes) 98.5%, sprites (high) 100% | 0% | ok |
+| Putter Golf (Japan) (SegaNet) | 694 | 79.2% | 819 | plane A (high) 99.1%, plane B (high) 27.5%, window 100%, sprites (high) 100% | 0% | ok |
+| Puzzle & Action - Ichidanto-R (Japan) | 396 | 44.1% | 3 | plane A 89.6%, plane A (high) 100%, plane B 6.7%, plane B (high) 6.9%, window 94.7%, sprites (behind high planes) 97.6%, sprites (high) 100% | 0% | ok |
+| Puzzle & Action - Tanto-R (Japan) | 803 | 93.7% | 167 | plane A 88.6%, plane B 59%, plane B (high) 0%, window 98.4%, sprites (behind high planes) 97.6% |  | ok |
+| Pyramid Magic (Japan) (SegaNet) | 300 | 34.6% | 1203 | plane B 0%, window 100%, sprites (behind high planes) 0% |  | ok |
+| Pyramid Magic II (Japan) (SegaNet) | 300 | 34.8% | 1203 | plane B 0%, window 100% |  | ok |
+| Pyramid Magic III (Japan) (SegaNet) | 300 | 34.9% | 1203 | plane B 0%, window 100% |  | ok |
+| Pyramid Magic Special (Japan) (SegaNet) | 300 | 34.5% | 1203 | plane B 0%, window 100% |  | ok |
+| QuackShot Starring Donald Duck (World) (Rev A) | 70 | 10% | 1139 | plane A 95.8%, plane A (high) 93.5%, plane B 27.2%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Radical Rex (USA) | 678 | 80.1% | 823 | plane A 96.5%, plane A (high) 99.3%, plane B 33.1%, window 100%, sprites (behind high planes) 93.7%, sprites (high) 100% | 0% | ok |
+| Raiden Trad (Japan, USA) (En) | 190 | 21.9% | 179 | plane A (high) 67.1%, plane B 11.3%, window 88.4%, sprites (behind high planes) 0.1%, sprites (high) 100% | 0% | ok |
+| Revenge of Shinobi, The (USA, Europe) (Rev B) | 20 | 2.6% | 2947 | plane A 98.5%, plane B 0%, window 98.9%, sprites (behind high planes) 72.3%, sprites (high) 100% | 0% | ok |
+| Revolution X (USA, Europe) | 364 | 41.3% | 2139 | plane A 100%, plane A (high) 93.5%, plane B 83.6%, window 100%, sprites (behind high planes) 99.9%, sprites (high) 100% | 0% | ok |
+| Rings of Power (USA, Europe) | 456 | 53.7% | 343 | plane B 66.4%, window 96%, sprites (behind high planes) 83.3% |  | ok |
+| Risky Woods (USA, Europe) | 742 | 85.1% | 627 | plane A 99.4%, plane B 45.1%, plane B (high) 0%, window 100%, sprites (behind high planes) 99.5%, sprites (high) 100% | 0% | ok |
+| Road Rash (USA, Europe) | 738 | 84.6% | 643 | plane B 29.3%, window 100% |  | ok |
+| Road Rash 3 (USA, Europe) | 692 | 82.2% | 827 | plane A 75.6%, plane A (high) 100%, plane B 53.5%, plane B (high) 84.7%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Road Rash II (USA, Europe) (RR206) | 692 | 79.6% | 827 | plane A 49.8%, plane A (high) 100%, plane B 48.1%, plane B (high) 89.3%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| RoboCop Versus The Terminator (USA) | 590 | 65.8% | 1235 | plane A 91.4%, plane A (high) 100%, plane B 46.3%, plane B (high) 98.5%, window 87.7%, sprites (behind high planes) 99.7%, sprites (high) 100% | 0% | ok |
+| Robot Battler (Japan) (SegaNet) | 110 | 12.5% | 311 | window 100% |  | ok |
+| Rocket Knight Adventures (USA) | 242 | 28.3% | 1255 | plane A 96.3%, plane A (high) 97.3%, plane B 19.1%, plane B (high) 99.8%, window 100%, sprites (behind high planes) 88.7%, sprites (high) 100% | 0% | ok |
+| Rolling Thunder 2 (USA) | 417 | 50.2% | 1831 | plane A 97.9%, plane A (high) 100%, plane B 63.7%, plane B (high) 99.6%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Rolling Thunder 3 (USA) | 280 | 32.1% | 2475 | plane A 98.7%, plane B 78.1%, window 100%, sprites (high) 100% | 0% | ok |
+| Rolo to the Rescue (USA, Europe) | 144 | 17.1% | 1803 | plane A 95%, plane B 5.1%, window 92.9%, sprites (behind high planes) 62.6%, sprites (high) 100% | 0% | ok |
+| Rugby World Cup 95 (USA, Europe) (En,Fr,It) | 217 | 25.9% | 263 | plane A 60.2%, plane B 91.8%, plane B (high) 87.9%, window 100%, sprites (high) 100% | 0% | ok |
+| Sagaia (USA) | 895 | 100% | 15 | plane A 100%, plane A (high) 100%, plane B 90.3%, window 100%, sprites (behind high planes) 100% |  | ok |
+| Saint Sword (USA) | 577 | 66.4% | 1287 | plane B (high) 81.7%, window 31.7%, sprites (high) 100% | 0% | ok |
+| Sangokushi Retsuden - Ransei no Eiyuutachi (Japan) | 357 | 41.2% | 403 | plane B 90.9%, window 100%, sprites (behind high planes) 100% |  | ok |
+| Sansan (Japan) | 773 | 86.7% | 27 | plane B 67%, plane B (high) 100%, window 99.6%, sprites (high) 100% | 0% | ok |
+| Saturday Night Slammasters (USA) | 241 | 30.2% | 2459 | plane A 90.7%, plane A (high) 98.1%, plane B 70.2%, plane B (high) 82.3%, window 100%, sprites (behind high planes) 90.6%, sprites (high) 100% | 0% | ok |
+| Scooby-Doo Mystery (USA) | 90 | 10% | 3235 | plane A 100%, plane A (high) 100%, plane B 21.8%, plane B (high) 0%, window 100%, sprites (behind high planes) 100% |  | ok |
+| seaQuest DSV (USA) | 162 | 18.1% | 1775 | plane A 50.7%, plane B 11.8%, plane B (high) 100%, window 99.1%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Shadow Blasters (USA) | 514 | 59.4% | 1503 | plane A 97.6%, plane B 0.3%, window 99.7%, sprites (behind high planes) 98.4%, sprites (high) 100% | 0% | ok |
+| Shinobi III - Return of the Ninja Master (USA) | 557 | 62.4% | 1231 | plane A (high) 97.8%, plane B 53.7%, window 100%, sprites (behind high planes) 92.9%, sprites (high) 100% | 0% | ok |
+| Slaughter Sport (USA) | 894 | 100% | 7 | plane B (high) 84.8%, window 55.8%, sprites (high) 100% | 0% | ok |
+| Snow Bros. - Nick & Tom (Japan) | 896 | 100% | 11 | plane A 98.4%, plane A (high) 98%, plane B 60.6%, plane B (high) 86.8%, window 95.9%, sprites (behind high planes) 96.3%, sprites (high) 100% | 0% | ok |
+| Socket (USA) | 349 | 40.3% | 2199 | plane A (high) 100%, plane B 48.7%, window 100%, sprites (behind high planes) 96.9%, sprites (high) 100% | 0% | ok |
+| Sol-Deace (USA) | 362 | 41.9% | 651 | plane A 100%, plane A (high) 100%, plane B 43.4%, window 100%, sprites (behind high planes) 99.6% |  | ok |
+| Sonic & Knuckles + Sonic The Hedgehog 3 (USA) (Lock-on Combination) | 24 | 2.7% | 679 | plane B (high) 96.5%, window 68.9%, sprites (high) 100% | 0% | ok |
+| Sonic Spinball (USA) | 737 | 85.5% | 647 | plane A 96.3%, plane A (high) 99%, plane B 55.3%, window 100%, sprites (behind high planes) 79.3%, sprites (high) 100% | 0% | ok |
+| Sonic The Hedgehog 3 (USA) | 29 | 3.3% | 659 | plane B (high) 98.1%, window 69.3%, sprites (high) 100% | 0% | ok |
+| Space Invaders '91 (USA) | 885 | 100% | 55 | plane A (high) 100%, plane B 99.5%, plane B (high) 100%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Sparkster (USA) | 542 | 60.4% | 607 | plane A 100%, plane A (high) 84.3%, plane B 78.9%, plane B (high) 53.9%, window 96.9%, sprites (behind high planes) 79.2%, sprites (high) 100% | 0% | ok |
+| Speedball 2 - Brutal Deluxe (USA) | 840 | 100% | 19 | plane B 91.3%, window 100% |  | ok |
+| Spider-Man (World) (Sega) | 587 | 65.4% | 1247 | plane A 96.8%, plane A (high) 100%, plane B 19.7%, window 97.8%, sprites (behind high planes) 84.2%, sprites (high) 100% | 0% | ok |
+| Star Cruiser (Japan) | 155 | 17.3% | 1227 | plane A 62.7%, plane B (high) 99.9%, window 15.9%, sprites (behind high planes) 24.5%, sprites (high) 100% | 0% | ok |
+| Star Trek - Deep Space Nine - Crossroads of Time (USA) | 106 | 12.2% | 1931 | plane A 97.3%, plane A (high) 98%, plane B 75.7%, plane B (high) 64.7%, window 95.6%, sprites (behind high planes) 96.2%, sprites (high) 100% | 0% | ok |
+| Steel Empire (USA) | 400 | 46.1% | 23 | plane A 99.6%, plane A (high) 100%, plane B 49.7%, window 85.4%, sprites (behind high planes) 15.8%, sprites (high) 100% | 0% | ok |
+| Street Fighter II' - Special Champion Edition (USA) | 40 | 4.8% | 2271 | plane A 86%, plane B 63.6%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Street Smart (Japan, USA) (En) | 793 | 88.4% | 11 | plane A 89.9%, plane B 72.1%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Streets of Rage (World) (Rev A) | 204 | 25.2% | 971 | plane A (high) 99.9%, plane B 87%, window 100%, sprites (behind high planes) 99.8%, sprites (high) 100% | 0% | ok |
+| Streets of Rage 2 (USA) | 494 | 59.2% | 1619 | plane A (high) 99.9%, plane B 71.5%, window 100%, sprites (behind high planes) 84.3%, sprites (high) 100% | 0% | ok |
+| Strider (USA, Europe) | 677 | 84.6% | 123 | plane A (high) 100%, plane B 78.4%, plane B (high) 100%, window 100%, sprites (behind high planes) 91.2% |  | ok |
+| Super Baseball 2020 (USA, Europe) | 712 | 88.6% | 623 | plane B 79.1%, window 100%, sprites (behind high planes) 96.2% |  | ok |
+| Super Battleship - The Classic Naval Combat Game (USA) | 127 | 14.2% | 11 | plane A 76.9%, plane B (high) 98%, window 100%, sprites (behind high planes) 33.7% |  | ok |
+| Super Fantasy Zone (Europe) | 430 | 61.4% | 1259 | plane A 44.2%, plane A (high) 90%, plane B (high) 37.6%, window 100%, sprites (high) 100% | 0% | ok |
+| Super Hang-On (Japan, USA) (En,Ja) | 841 | 100% | 87 | plane A 94.8%, plane B 76.5%, plane B (high) 75.1%, window 98.5%, sprites (behind high planes) 90.8%, sprites (high) 100% | 0% | ok |
+| Super Monaco GP (Japan, USA) (En,Ja) | 833 | 100% | 111 | plane B 81.5%, plane B (high) 89.7%, window 96.7%, sprites (behind high planes) 76.3%, sprites (high) 100% | 0% | ok |
+| Super Smash T.V. (USA, Europe) | 857 | 95.4% | 167 | plane A 100%, plane A (high) 100%, plane B 93.4%, plane B (high) 52.5%, window 100%, sprites (behind high planes) 84.2% |  | ok |
+| Superman (USA) | 432 | 50.8% | 1867 | plane A 100%, plane B 49.7%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Syd of Valis (USA) | 575 | 65.9% | 1279 | plane A 96.5%, plane B 29.6%, window 99.6%, sprites (behind high planes) 100% |  | ok |
+| Syndicate (USA, Europe) (En,Fr,De) | 815 | 96.7% | 335 | plane A 99.8%, plane A (high) 99.6%, plane B 89.3%, plane B (high) 76.1%, window 100%, sprites (behind high planes) 99.1%, sprites (high) 100% | 0% | ok |
+| T2 - The Arcade Game (USA, Europe) | 2 | 0.2% | 15 |  |  | ok |
+| TaleSpin (USA, Europe) | 233 | 26% | 2663 | plane A 96.7%, plane A (high) 100%, plane B 72.7%, window 100%, sprites (behind high planes) 98.8%, sprites (high) 100% | 0% | ok |
+| Target Earth (USA) | 693 | 79.4% | 51 | plane A (high) 97.7%, plane B 99.8%, plane B (high) 74.3%, window 99.1%, sprites (high) 100% | 0% | ok |
+| Task Force Harrier EX (USA) | 324 | 38.4% | 1279 | plane B 90.6%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Technocop (USA) | 572 | 67.3% | 1307 | plane A 86.2%, plane A (high) 100%, plane B 21.1%, plane B (high) 0%, window 99.9%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Tecmo Super Hockey (USA) | 49 | 5.9% | 23 | window 100% |  | ok |
+| Teenage Mutant Ninja Turtles - Tournament Fighters (USA) | 205 | 22.9% | 1391 | plane A (high) 90.9%, plane B 62.7%, window 99.9%, sprites (high) 100% | 0% | ok |
+| Tel-Tel Stadium (Japan) | 800 | 93.9% | 55 | plane B 98%, plane B (high) 94.5%, window 98.9%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Thunder Force II (USA, Europe) | 748 | 85.3% | 603 | plane A (high) 100%, plane B 89.1%, plane B (high) 0%, window 100%, sprites (behind high planes) 89.6% |  | ok |
+| Thunder Force III (Japan, USA) (En) | 696 | 78.6% | 811 | plane A 98.6%, plane A (high) 99.6%, plane B 60.5%, plane B (high) 0%, window 98.8%, sprites (behind high planes) 91.6%, sprites (high) 100% | 0% | ok |
+| Thunder Fox (USA) | 328 | 38.3% | 2283 | plane A 96.3%, plane B 79.9%, window 99.4%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Thunder Pro Wrestling Retsuden (Japan) | 441 | 49.7% | 1831 | plane A (high) 99.8%, plane B 75.5%, plane B (high) 95.8%, window 100%, sprites (behind high planes) 91.2%, sprites (high) 100% | 0% | ok |
+| TNN Bass Tournament of Champions (USA) | 858 | 95.9% | 15 | plane B (high) 96.3%, window 100%, sprites (high) 100% | 0% | ok |
+| TNN Outdoors Bass Tournament '96 (USA) | 69 | 7.7% | 15 | window 100% |  | ok |
+| Todd's Adventures in Slime World (USA) | 292 | 32.5% | 3 | plane A 94.6%, plane A (high) 100%, plane B 42.2%, window 100%, sprites (behind high planes) 81.5% |  | ok |
+| ToeJam & Earl (USA, Europe, Korea) (En) | 575 | 66.2% | 1219 | plane A (high) 96.2%, plane B 3%, window 95.9%, sprites (behind high planes) 95.7%, sprites (high) 100% | 0% | ok |
+| ToeJam & Earl in Panic on Funkotron (USA) | 790 | 99.6% | 35 | plane A 24.6%, plane A (high) 99.3%, plane B 58.4%, plane B (high) 56.9%, window 97.3%, sprites (behind high planes) 78.5%, sprites (high) 100% | 0% | ok |
+| Toki - Going Ape Spit (USA, Europe) | 226 | 25.2% | 2583 | plane A (high) 100%, plane B 72.7%, window 100%, sprites (behind high planes) 98.4% |  | ok |
+| Tom and Jerry - Frantic Antics! (USA) | 541 | 63.4% | 1431 | plane A 98.1%, plane B 36%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Tom Mason's Dinosaurs for Hire (USA) | 30 | 3.3% | 1851 | plane A 100%, plane A (high) 100%, plane B 88.9%, window 100%, sprites (behind high planes) 100% |  | ok |
+| Tony La Russa Baseball (USA, Australia) | 867 | 99.5% | 127 | plane B 78.1%, window 99.3%, sprites (behind high planes) 98.8%, sprites (high) 100% | 0% | ok |
+| Toxic Crusaders (USA) | 75 | 8.4% | 3295 | plane A 92.6%, plane B 29.1%, plane B (high) 89.5%, window 100%, sprites (behind high planes) 89.5% |  | ok |
+| Toys - Let the Toy Wars begin! (USA) | 128 | 15% | 3083 | plane A (high) 100%, plane B 56.6%, window 100%, sprites (behind high planes) 87.3% |  | ok |
+| Traysia (USA) | 341 | 42.5% | 2123 | plane A 100%, plane A (high) 100%, plane B 30.1%, window 100%, sprites (behind high planes) 100% |  | ok |
+| Trouble Shooter (USA) | 694 | 81.6% | 75 | plane A 94%, plane A (high) 98.6%, plane B 43.9%, window 100%, sprites (behind high planes) 99.9%, sprites (high) 100% | 0% | ok |
+| True Lies (World) | 558 | 65.4% | 1263 | plane A 88.5%, plane A (high) 100%, plane B 88.9%, plane B (high) 97.8%, window 100%, sprites (behind high planes) 99.8% |  | ok |
+| Turbo OutRun (Japan, Europe) (En) | 898 | 100% | 3 | plane B 85.8%, plane B (high) 100%, window 99.9%, sprites (behind high planes) 98.7%, sprites (high) 100% | 0% | ok |
+| Twin Hawk (Japan, Europe) (En) | 601 | 67% | 7 | plane B 97.6%, window 100%, sprites (behind high planes) 100% |  | ok |
+| Two Crude Dudes (USA) | 587 | 67.3% | 1247 | plane A 72.6%, plane B 55.5%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Uchuu Senkan Gomora (Japan) | 744 | 83.2% | 619 | plane A 99.9%, plane B 46.8%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Ultimate Soccer (Europe) (En,Fr,De,Es,It) | 359 | 48.5% | 1547 | plane B 89.7%, window 99.5%, sprites (behind high planes) 94.9%, sprites (high) 100% | 0% | ok |
+| Ultraman (Japan) | 256 | 29.9% | 2571 | plane A 73.5%, plane B 74.4%, plane B (high) 99.7%, window 100%, sprites (behind high planes) 89.5% |  | ok |
+| Valis (USA) | 674 | 80% | 243 | plane A 96.8%, plane A (high) 100%, plane B 13.8%, window 100%, sprites (behind high planes) 50.7%, sprites (high) 100% | 0% | ok |
+| Valis III (USA) | 654 | 77.9% | 267 | plane A 99.4%, plane A (high) 100%, plane B 30.9%, window 100%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Vectorman (USA, Europe) | 136 | 16.3% | 3051 | plane A 99.1%, plane A (high) 93.1%, plane B 62.9%, window 95.3%, sprites (behind high planes) 93.9%, sprites (high) 100% | 0% | ok |
+| Vectorman 2 (USA) | 588 | 70.5% | 1243 | plane A 97.1%, window 100%, sprites (behind high planes) 89.9%, sprites (high) 100% | 0% | ok |
+| Verytex (Japan) | 706 | 80.4% | 755 | plane B 92%, window 100%, sprites (behind high planes) 96%, sprites (high) 100% | 0% | ok |
+| Virtua Fighter 2 (USA, Europe) | 650 | 72.5% | 995 | plane A 50.9%, plane B 46.6%, plane B (high) 84.3%, window 99.8%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Wayne's World (USA) | 473 | 53.9% | 619 | plane A 97.5%, plane B 31%, window 99.6%, sprites (behind high planes) 98% |  | ok |
+| Whip Rush (USA) | 281 | 32% | 51 | plane A 100%, plane A (high) 100%, plane B 82.2%, window 100%, sprites (behind high planes) 98.1%, sprites (high) 100% | 0% | ok |
+| Williams Arcade's Greatest Hits (USA) | 36 | 4% | 3 | plane B 100%, window 100%, sprites (behind high planes) 100% |  | ok |
+| Wings of Wor (USA) | 652 | 79% | 51 | plane A 99.9%, plane A (high) 100%, plane B 69.6%, window 100%, sprites (behind high planes) 99.9%, sprites (high) 100% | 0% | ok |
+| Winter Olympic Games (USA) (En,Fr,De,Es,It,Pt,Sv,No) | 143 | 16% | 3023 | plane A 100%, plane A (high) 100%, plane B 81.8%, window 100%, sprites (behind high planes) 97.1%, sprites (high) 100% | 0% | ok |
+| Wonder Boy III - Monster Lair (Japan, Europe) (En) | 683 | 79.1% | 791 | plane A 98.7%, plane A (high) 100%, plane B 51.7%, window 99.7%, sprites (behind high planes) 94.7%, sprites (high) 100% | 0% | ok |
+| Wonder Boy in Monster World (USA, Europe) | 580 | 67.4% | 1275 | plane A 95.7%, plane A (high) 100%, plane B 21.1%, window 100%, sprites (behind high planes) 100% |  | ok |
+| World Heroes (USA) | 165 | 18.5% | 1255 | plane A 35.9%, plane B 78.7%, plane B (high) 92.3%, window 98.2%, sprites (high) 100% | 0% | ok |
+| World Trophy Soccer (USA) | 884 | 99.5% | 59 | plane A 63.3%, plane B (high) 100%, window 84.3%, sprites (behind high planes) 100%, sprites (high) 100% | 0% | ok |
+| Wrestle War (Japan, Europe) (En) | 374 | 42.3% | 19 | plane B 72.3%, window 100%, sprites (behind high planes) 87.8% |  | ok |
+| WWF WrestleMania - The Arcade Game (USA, Europe) | 503 | 56.2% | 1443 | plane A 84.6%, plane A (high) 99.6%, plane B 83.1%, plane B (high) 70.6%, window 99.9%, sprites (behind high planes) 94.4%, sprites (high) 100% | 0% | ok |
+| X-Men (USA) | 52 | 5.8% | 2419 | plane A 72%, plane B (high) 69.8%, window 99.1%, sprites (behind high planes) 58.7%, sprites (high) 100% | 0% | ok |
+| X-Perts (USA) | 286 | 34.5% | 1859 | plane A 100%, plane B 9.4%, window 99.8%, sprites (behind high planes) 100% |  | ok |
+| XDR - X-Dazedly-Ray (Japan) | 307 | 34.2% | 1987 | plane A (high) 100%, plane B 69%, window 100%, sprites (behind high planes) 100% |  | ok |
+| Xenon 2 - Megablast (Europe) | 502 | 68.5% | 975 | plane A 100%, plane A (high) 99.4%, plane B 60.2%, window 100%, sprites (high) 100% | 0% | ok |
+| Ys III (USA) | 681 | 81.9% | 747 | plane A 6.3%, plane A (high) 100%, plane B 16.8%, plane B (high) 0%, window 100%, sprites (behind high planes) 75.9%, sprites (high) 100% | 0% | ok |
+| Yu Yu Hakusho - Makyou Toitsusen (Japan) | 402 | 45.9% | 1987 | plane A (high) 93%, plane B (high) 39.1%, window 99.7%, sprites (behind high planes) 14.6%, sprites (high) 100% | 0% | ok |
+| Yu Yu Hakusho Gaiden (Japan) | 701 | 78.3% | 791 | plane A (high) 95.2%, plane B 36.7%, window 100%, sprites (behind high planes) 89%, sprites (high) 100% | 0% | ok |
+| Zan - Yasha Enbukyoku (Japan) | 752 | 86% | 367 | plane A 98.2%, plane A (high) 95.3%, plane B (high) 82.8%, window 100%, sprites (behind high planes) 56.7%, sprites (high) 100% | 0% | ok |
+| Zany Golf (USA, Europe) | 823 | 93.3% | 303 | plane A (high) 100%, plane B 82.6%, window 100%, sprites (high) 100% | 0% | ok |
+| Zero Wing (Europe) | 743 | 99.9% | 11 | plane A (high) 81.5%, plane B 82.6%, window 100%, sprites (behind high planes) 53%, sprites (high) 100% | 0% | ok |
+| Zool - Ninja of the 'Nth' Dimension (USA) | 540 | 60.4% | 19 | plane A 98.1%, plane A (high) 94%, plane B 39.9%, window 100%, sprites (behind high planes) 95.8%, sprites (high) 100% | 0% | ok |
 

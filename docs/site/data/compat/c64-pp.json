@@ -1,7 +1,7 @@
 {
   "set": "c64-pp",
   "name": "Commodore 64 (PP, Preservation Project .nib disks)",
-  "date": "2026-12-21",
+  "date": "2026-12-27",
   "tool": "NesTest compat, 60 s per game, scripted input",
   "source": "NesTest compat with Commodore's original KERNAL and the true 1541 (NES_CBM_ROMS); 60 s is shorter than many disk loads take",
   "games": [
@@ -9,12 +9,6 @@
       "title": "007 - The Living Daylights (USA, Europe)",
       "status": "ok",
       "check": "ok"
-    },
-    {
-      "title": "4th & Inches (USA)",
-      "status": "fails",
-      "check": "jam",
-      "reason": "CPU jammed at frame 457 PC=$387A"
     },
     {
       "title": "Ace of Aces (USA)",
@@ -31,12 +25,6 @@
       "title": "Advanced Dungeons & Dragons - Dungeon Masters Assistant - Volume II - Characters & Treasures (USA, Europe)",
       "status": "ok",
       "check": "ok"
-    },
-    {
-      "title": "After Burner (Europe) (Alt)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 349"
     },
     {
       "title": "Aliants - The Desperate Battle for Earth (USA)",
@@ -66,12 +54,6 @@
       "check": "ok"
     },
     {
-      "title": "Ballblazer (Europe)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 1573"
-    },
-    {
       "title": "Basil the Great Mouse Detective (Europe)",
       "status": "flagged",
       "check": "blank-end",
@@ -87,11 +69,6 @@
       "status": "flagged",
       "check": "blank-end",
       "reason": "one colour since frame 246"
-    },
-    {
-      "title": "Beyond Castle Wolfenstein (Europe)",
-      "status": "ok",
-      "check": "ok"
     },
     {
       "title": "Bionic Commando (USA)",
@@ -112,7 +89,8 @@
     {
       "title": "Breakthru (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "reason": "after RUN"
     },
     {
       "title": "Bubble Ghost (USA)",
@@ -125,11 +103,6 @@
       "status": "flagged",
       "check": "frozen",
       "reason": "picture unchanged since frame 226"
-    },
-    {
-      "title": "Castles of Doctor Creep, The (USA, Europe) (Alt)",
-      "status": "ok",
-      "check": "ok"
     },
     {
       "title": "Chamonix Challenge (Germany)",
@@ -150,12 +123,6 @@
       "reason": "picture unchanged since frame 241"
     },
     {
-      "title": "Computer Song Album 2 - Music Video Hits (USA, Europe) (Program)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 531"
-    },
-    {
       "title": "Cosmic Tunnels, The (USA, Europe)",
       "status": "flagged",
       "check": "frozen",
@@ -173,11 +140,6 @@
       "check": "ok"
     },
     {
-      "title": "Deceptor (Europe)",
-      "status": "ok",
-      "check": "ok"
-    },
-    {
       "title": "Demon Stalkers - The Raid on Doomfane (USA, Europe)",
       "status": "fails",
       "check": "basic-error",
@@ -190,21 +152,10 @@
       "reason": "LOADING"
     },
     {
-      "title": "Double Dragon (Europe)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 210"
-    },
-    {
       "title": "Drelbs (USA, Europe)",
       "status": "flagged",
       "check": "frozen",
       "reason": "picture unchanged since frame 285"
-    },
-    {
-      "title": "Easy Working Filer (USA) (v1.01) (Alt) (Program)",
-      "status": "ok",
-      "check": "ok"
     },
     {
       "title": "Eidolon, The (USA, Europe)",
@@ -235,20 +186,9 @@
       "reason": "CPU jammed at frame 899 PC=$007C"
     },
     {
-      "title": "Final Assault (Europe)",
-      "status": "ok",
-      "check": "ok"
-    },
-    {
       "title": "First Samurai (USA)",
       "status": "ok",
       "check": "ok"
-    },
-    {
-      "title": "Flimbo's Quest (USA) (Alt)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 131"
     },
     {
       "title": "Force Seven (USA, Europe)",
@@ -268,12 +208,6 @@
       "reason": "picture unchanged since frame 217"
     },
     {
-      "title": "Games, The - Summer Edition (Europe)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 205"
-    },
-    {
       "title": "Gameware 2 on 1 #6 (USA, Europe) (Compilation)",
       "status": "flagged",
       "check": "blank-end",
@@ -291,20 +225,10 @@
       "check": "ok"
     },
     {
-      "title": "Ghostbusters (USA, Europe) (Alt 3)",
-      "status": "ok",
-      "check": "ok"
-    },
-    {
       "title": "Golden Axe (Europe)",
-      "status": "ok",
-      "check": "ok"
-    },
-    {
-      "title": "Grand Prix Circuit (Europe)",
       "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 607"
+      "check": "basic-ready",
+      "reason": "RUN"
     },
     {
       "title": "Grave Yardage (USA, Europe)",
@@ -340,14 +264,10 @@
       "reason": "one colour since frame 1975"
     },
     {
-      "title": "Hot Wheels (USA, Europe) (Alt)",
-      "status": "ok",
-      "check": "ok"
-    },
-    {
       "title": "Ikari Warriors (USA)",
-      "status": "ok",
-      "check": "ok"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "RUN"
     },
     {
       "title": "Indiana Jones and the Last Crusade (USA)",
@@ -360,12 +280,6 @@
       "status": "flagged",
       "check": "frozen",
       "reason": "picture unchanged since frame 308"
-    },
-    {
-      "title": "Iron Lord (Europe) (Alt)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 504"
     },
     {
       "title": "Jack the Ripper (USA, Europe)",
@@ -385,11 +299,6 @@
       "reason": "picture unchanged since frame 385"
     },
     {
-      "title": "Kawasaki Synthesizer - The Composer (USA) (Program)",
-      "status": "ok",
-      "check": "ok"
-    },
-    {
       "title": "Kinder Koncepts 4 - Letter Sequences + The Long or Short of It (USA, Europe)",
       "status": "ok",
       "check": "ok"
@@ -402,7 +311,8 @@
     {
       "title": "L.E.D. Storm - Lazer Enhanced Destruction (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "reason": "after RUN"
     },
     {
       "title": "Last V8, The (USA, Europe)",
@@ -440,7 +350,8 @@
     {
       "title": "Maverick Parameters 5-7 (USA, Europe) (v7.02) (Addon)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "reason": "after RUN"
     },
     {
       "title": "Megamix (Europe) (Compilation)",
@@ -476,17 +387,7 @@
       "reason": "one colour since frame 2126"
     },
     {
-      "title": "Musician, The (USA, Europe) (Program)",
-      "status": "ok",
-      "check": "ok"
-    },
-    {
       "title": "New York Times Crosswords 3 (USA, Europe) (b-disk)",
-      "status": "ok",
-      "check": "ok"
-    },
-    {
-      "title": "Ninja (USA, Europe) (Alt)",
       "status": "ok",
       "check": "ok"
     },
@@ -508,23 +409,7 @@
       "check": "ok"
     },
     {
-      "title": "PaperClip Publisher (USA, Europe) (Program)",
-      "status": "ok",
-      "check": "ok"
-    },
-    {
       "title": "Penetrator (USA)",
-      "status": "ok",
-      "check": "ok"
-    },
-    {
-      "title": "Pipe Mania (Europe) (Alt)",
-      "status": "fails",
-      "check": "jam",
-      "reason": "CPU jammed at frame 602 PC=$C81A"
-    },
-    {
-      "title": "Platoon (Europe)",
       "status": "ok",
       "check": "ok"
     },
@@ -535,27 +420,10 @@
       "reason": "one colour since frame 229"
     },
     {
-      "title": "Print Shop Companion, The (USA, Europe) (RG) (Program)",
-      "status": "fails",
-      "check": "jam",
-      "reason": "CPU jammed at frame 569 PC=$108F"
-    },
-    {
-      "title": "PrintMaster Plus (USA, Europe) (Program)",
-      "status": "ok",
-      "check": "ok"
-    },
-    {
       "title": "Psi 5 Trading Company (USA) (RapidLok 1)",
       "status": "flagged",
       "check": "frozen",
       "reason": "picture unchanged since frame 375"
-    },
-    {
-      "title": "Qix (USA) (Alt)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 314"
     },
     {
       "title": "R-Type (Europe)",
@@ -564,11 +432,6 @@
     },
     {
       "title": "Raid on Bungeling Bay (USA, Europe)",
-      "status": "ok",
-      "check": "ok"
-    },
-    {
-      "title": "Rampage (Europe)",
       "status": "ok",
       "check": "ok"
     },
@@ -623,12 +486,6 @@
       "reason": "picture unchanged since frame 289"
     },
     {
-      "title": "SEUCK - Shoot 'Em-Up Construction Kit (USA) (Program)",
-      "status": "fails",
-      "check": "basic-error",
-      "reason": "?SYNTAX  ERROR"
-    },
-    {
       "title": "Shanghai (USA, Europe) (Power Hits Compilation)",
       "status": "flagged",
       "check": "frozen",
@@ -636,8 +493,9 @@
     },
     {
       "title": "Sigma Seven (USA, Europe)",
-      "status": "ok",
-      "check": "ok"
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 2 after RUN"
     },
     {
       "title": "Sinbad (USA)",
@@ -653,7 +511,8 @@
     {
       "title": "Snokie (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "reason": "after RUN"
     },
     {
       "title": "Space Games (USA, Europe) (Compilation)",
@@ -667,14 +526,10 @@
       "check": "ok"
     },
     {
-      "title": "Spherical (Europe) (Alt)",
-      "status": "ok",
-      "check": "ok"
-    },
-    {
       "title": "Spy Hunter (USA, Europe)",
-      "status": "ok",
-      "check": "ok"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "RUN"
     },
     {
       "title": "Star Raiders II (USA, Europe)",
@@ -794,8 +649,9 @@
     },
     {
       "title": "War in Middle Earth (USA, Europe)",
-      "status": "ok",
-      "check": "ok"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "RUN"
     },
     {
       "title": "Web Dimension (USA, Europe)",
@@ -804,31 +660,16 @@
       "reason": "one colour since frame 1742"
     },
     {
-      "title": "Willow Pattern Adventure, The + Happiest Days of Our Lives, The (Europe)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 564"
-    },
-    {
       "title": "Wishbringer - The Magick Stone of Dreams (USA, Europe) (R23) (C128)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "reason": "after RUN"
     },
     {
       "title": "Wonderboy (USA, Europe)",
       "status": "ok",
-      "check": "ok"
-    },
-    {
-      "title": "World Games (Europe) (b-highscores)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "LOADING"
-    },
-    {
-      "title": "X-Out (Europe) (Alt)",
-      "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "reason": "after RUN"
     },
     {
       "title": "Zamzara (Europe)",
@@ -838,8 +679,9 @@
     {
       "title": "Zork I - The Great Underground Empire (USA, Europe) (R52) (C128)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "reason": "after RUN"
     }
   ],
-  "sample": "152 of 1665 (every 11th, firmware zips left out)"
+  "sample": "121 of the 152 disks sampled on 2026-12-21 (every 11th, firmware zips left out) that keep their names in the current set of 1310"
 }

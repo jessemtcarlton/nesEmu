@@ -6,9 +6,9 @@
 
 Titles are the No-Intro names of the files in the set that was swept. No game data is stored here. See [compatibility statuses](../index.md#compatibility-statuses) for what each status means.
 
-## Virtual Boy (branch nintendo-odd, not merged)
+## Virtual Boy (No-Intro)
 
-Swept 2026-12-20 with NesTest vbtest (branch nintendo-odd). Source: game sweep on branch nintendo-odd, imported.
+Swept 2026-12-27 with NesTest vbtest --part games, 3000 frames per game, scripted input. Source: NesTest vbtest --json.
 
 | Status | Titles | Share |
 |---|---|---|
@@ -22,28 +22,28 @@ Swept 2026-12-20 with NesTest vbtest (branch nintendo-odd). Source: game sweep o
 
 | Title | Status | Check | Notes |
 |---|---|---|---|
-| 3-D Tetris (USA) | ok | ok |  |
-| Galactic Pinball (Japan, USA) (En) | ok | ok |  |
-| Golf (USA) | ok | ok |  |
-| Insmouth no Yakata (Japan) | ok | ok |  |
-| Jack Bros. (USA) | ok | ok |  |
-| Mario Clash (Japan, USA) (En) | ok | ok |  |
-| Mario's Tennis (Japan, USA) (En) | ok | ok |  |
-| Nester's Funky Bowling (USA) | ok | ok |  |
-| Panic Bomber (USA) | ok | ok |  |
-| Red Alarm (USA) | ok | ok |  |
-| SD Gundam - Dimension War (Japan) | ok | ok |  |
-| Space Invaders - Virtual Collection (Japan) | ok | ok |  |
-| Space Squash (Japan) | ok | ok |  |
-| Teleroboxer (Japan, USA) (En) | ok | ok |  |
-| V-Tetris (Japan) | ok | ok |  |
-| Vertical Force (USA) | ok | ok |  |
-| Virtual Bowling (Japan) | ok | ok |  |
-| Virtual Boy Wario Land (Japan, USA) (En) | ok | ok |  |
-| Virtual Fishing (Japan) | ok | ok |  |
-| Virtual Lab (Japan) | ok | ok |  |
-| Virtual League Baseball (USA) | ok | ok |  |
-| Waterworld (USA) | ok | ok |  |
+| 3-D Tetris (USA) | ok | ok | lit 91, picture changes 84, sound yes |
+| Galactic Pinball (Japan, USA) (En) | ok | ok | lit 99, picture changes 83, sound yes |
+| Golf (USA) | ok | ok | lit 94, picture changes 82, sound yes |
+| Insmouth no Yakata (Japan) | ok | ok | lit 96, picture changes 76, sound yes |
+| Jack Bros. (USA) | ok | ok | lit 94, picture changes 70, sound yes |
+| Mario Clash (Japan, USA) (En) | ok | ok | lit 95, picture changes 70, sound yes |
+| Mario's Tennis (Japan, USA) (En) | ok | ok | lit 97, picture changes 67, sound yes |
+| Nester's Funky Bowling (USA) | ok | ok | lit 96, picture changes 51, sound yes |
+| Panic Bomber (USA) | ok | ok | lit 97, picture changes 75, sound yes |
+| Red Alarm (USA) | ok | ok | lit 88, picture changes 74, sound yes |
+| SD Gundam - Dimension War (Japan) | ok | ok | lit 90, picture changes 60, sound yes |
+| Space Invaders - Virtual Collection (Japan) | ok | ok | lit 93, picture changes 66, sound yes |
+| Space Squash (Japan) | ok | ok | lit 98, picture changes 80, sound yes |
+| Teleroboxer (Japan, USA) (En) | ok | ok | lit 86, picture changes 88, sound yes |
+| V-Tetris (Japan) | ok | ok | lit 96, picture changes 97, sound yes |
+| Vertical Force (USA) | ok | ok | lit 98, picture changes 57, sound yes |
+| Virtual Bowling (Japan) | ok | ok | lit 95, picture changes 90, sound yes |
+| Virtual Boy Wario Land (Japan, USA) (En) | ok | ok | lit 95, picture changes 94, sound yes |
+| Virtual Fishing (Japan) | ok | ok | lit 97, picture changes 95, sound yes |
+| Virtual Lab (Japan) | ok | ok | lit 99, picture changes 96, sound yes |
+| Virtual League Baseball (USA) | ok | ok | lit 93, picture changes 89, sound yes |
+| Waterworld (USA) | ok | ok | lit 98, picture changes 82, sound yes |
 
 ## Compared with reference libretro cores
 

@@ -6,16 +6,16 @@
 
 Titles are the No-Intro names of the files in the set that was swept. No game data is stored here. See [compatibility statuses](../index.md#compatibility-statuses) for what each status means.
 
-## Game Boy (No-Intro)
+## Game Boy
 
-Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: earlier NesTest compat --csv run, imported.
+Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
 
 | Status | Titles | Share |
 |---|---|---|
-| ok | 1047 | 99.6% |
+| ok | 1048 | 99.7% |
 | flagged | 1 | 0.1% |
 | fails | 0 | 0.0% |
-| unsupported | 3 | 0.3% |
+| unsupported | 2 | 0.2% |
 | total | 1051 | |
 
 ### Not ok
@@ -23,7 +23,6 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Title | Status | Check | Notes |
 |---|---|---|---|
 | Game de Hakken!! Tamagotchi - Osutchi to Mesutchi (Japan) (SGB Enhanced) | unsupported | unsupported | Unsupported Game Boy cartridge type 0xFD |
-| Pocket Camera (Japan) (Rev 1) (SGB Enhanced) | unsupported | unsupported | Unsupported Game Boy cartridge type 0xFC |
 | Pocket Family GB (Japan) (SGB Enhanced) | unsupported | unsupported | Unsupported Game Boy cartridge type 0xFE |
 | Nekojara Monogatari (Japan) | flagged | frozen | picture unchanged since frame 159 |
 
@@ -745,7 +744,7 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Pocket Bass Fishing (Japan) | ok | ok |  |
 | Pocket Battle (Japan) | ok | ok |  |
 | Pocket Bomberman (Europe) (SGB Enhanced) | ok | ok |  |
-| Pocket Camera (Japan) (Rev 1) (SGB Enhanced) | unsupported | unsupported | Unsupported Game Boy cartridge type 0xFC |
+| Pocket Camera (Japan) (Rev 1) (SGB Enhanced) | ok | ok |  |
 | Pocket Densha (Japan) (SGB Enhanced) | ok | ok |  |
 | Pocket Family GB (Japan) (SGB Enhanced) | unsupported | unsupported | Unsupported Game Boy cartridge type 0xFE |
 | Pocket Golf (Japan) | ok | ok |  |
@@ -1083,24 +1082,22 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Zool - Ninja of the 'Nth' Dimension (USA) | ok | ok |  |
 | Zoop (USA, Europe) | ok | ok |  |
 
-## Game Boy Color (No-Intro)
+## Game Boy Color
 
-Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: earlier NesTest compat --csv run, imported.
+Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
 
 | Status | Titles | Share |
 |---|---|---|
-| ok | 916 | 98.7% |
+| ok | 918 | 98.9% |
 | flagged | 4 | 0.4% |
 | fails | 0 | 0.0% |
-| unsupported | 8 | 0.9% |
+| unsupported | 6 | 0.6% |
 | total | 928 | |
 
 ### Not ok
 
 | Title | Status | Check | Notes |
 |---|---|---|---|
-| Command Master (Japan) | unsupported | unsupported | Unsupported Game Boy cartridge type 0x22 |
-| Kirby - Tilt 'n' Tumble (USA) | unsupported | unsupported | Unsupported Game Boy cartridge type 0x22 |
 | Net de Get - Minigame @ 100 (Japan) | unsupported | unsupported | Unsupported Game Boy cartridge type 0x20 |
 | Pocket Family GB 2 (Japan) | unsupported | unsupported | Unsupported Game Boy cartridge type 0xFE |
 | Robopon - Sun Version (USA) (SGB Enhanced) (GB Compatible) | unsupported | unsupported | Unsupported Game Boy cartridge type 0xFE |
@@ -1240,7 +1237,7 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Classic Bubble Bobble (USA) (SGB Enhanced) (GB Compatible) | ok | ok |  |
 | Colin McRae Rally (Europe) | ok | ok |  |
 | Columns GB - Tezuka Osamu Characters (Japan) (SGB Enhanced) (GB Compatible) | ok | ok |  |
-| Command Master (Japan) | unsupported | unsupported | Unsupported Game Boy cartridge type 0x22 |
+| Command Master (Japan) | ok | ok |  |
 | Commander Keen (USA, Europe) | ok | ok |  |
 | Conker's Pocket Tales (USA, Europe) (En,Fr,De) (SGB Enhanced) (GB Compatible) | ok | ok |  |
 | Cool Bricks (Europe) (En,Fr,De,Es,It) | ok | ok |  |
@@ -1506,7 +1503,7 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Kinniku Banzuke GB - Chousensha wa Kimida! (Japan) (SGB Enhanced) (GB Compatible) | ok | ok |  |
 | Kinniku Banzuke GB 2 - Mezase! Muscle Champion (Japan) (SGB Enhanced) (GB Compatible) | ok | ok |  |
 | Kinniku Banzuke GB 3 - Shinseiki Survival Retsuden! (Japan) | ok | ok |  |
-| Kirby - Tilt 'n' Tumble (USA) | unsupported | unsupported | Unsupported Game Boy cartridge type 0x22 |
+| Kirby - Tilt 'n' Tumble (USA) | ok | ok |  |
 | Kirikou (Europe) (En,Fr,De,Es,It,Pt) | ok | ok |  |
 | Kisekae Series 2 - Oshare Nikki (Japan) (Rev 1) | ok | ok |  |
 | Kisekae Series 3 - Kisekae Hamster (Japan) | ok | ok |  |

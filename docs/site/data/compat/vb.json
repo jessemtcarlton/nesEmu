@@ -1,119 +1,141 @@
 {
   "set": "vb",
-  "name": "Virtual Boy (branch nintendo-odd, not merged)",
-  "date": "2026-12-20",
-  "tool": "NesTest vbtest (branch nintendo-odd)",
-  "source": "game sweep on branch nintendo-odd, imported",
+  "name": "Virtual Boy (No-Intro)",
+  "date": "2026-12-27",
+  "tool": "NesTest vbtest --part games, 3000 frames per game, scripted input",
+  "source": "NesTest vbtest --json",
   "games": [
     {
       "title": "3-D Tetris (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "reason": "lit 91, picture changes 84, sound yes"
     },
     {
       "title": "Galactic Pinball (Japan, USA) (En)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "reason": "lit 99, picture changes 83, sound yes"
     },
     {
       "title": "Golf (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "reason": "lit 94, picture changes 82, sound yes"
     },
     {
       "title": "Insmouth no Yakata (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "reason": "lit 96, picture changes 76, sound yes"
     },
     {
       "title": "Jack Bros. (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "reason": "lit 94, picture changes 70, sound yes"
     },
     {
       "title": "Mario Clash (Japan, USA) (En)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "reason": "lit 95, picture changes 70, sound yes"
     },
     {
       "title": "Mario's Tennis (Japan, USA) (En)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "reason": "lit 97, picture changes 67, sound yes"
     },
     {
       "title": "Nester's Funky Bowling (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "reason": "lit 96, picture changes 51, sound yes"
     },
     {
       "title": "Panic Bomber (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "reason": "lit 97, picture changes 75, sound yes"
     },
     {
       "title": "Red Alarm (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "reason": "lit 88, picture changes 74, sound yes"
     },
     {
       "title": "SD Gundam - Dimension War (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "reason": "lit 90, picture changes 60, sound yes"
     },
     {
       "title": "Space Invaders - Virtual Collection (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "reason": "lit 93, picture changes 66, sound yes"
     },
     {
       "title": "Space Squash (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "reason": "lit 98, picture changes 80, sound yes"
     },
     {
       "title": "Teleroboxer (Japan, USA) (En)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "reason": "lit 86, picture changes 88, sound yes"
     },
     {
       "title": "V-Tetris (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "reason": "lit 96, picture changes 97, sound yes"
     },
     {
       "title": "Vertical Force (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "reason": "lit 98, picture changes 57, sound yes"
     },
     {
       "title": "Virtual Bowling (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "reason": "lit 95, picture changes 90, sound yes"
     },
     {
       "title": "Virtual Boy Wario Land (Japan, USA) (En)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "reason": "lit 95, picture changes 94, sound yes"
     },
     {
       "title": "Virtual Fishing (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "reason": "lit 97, picture changes 95, sound yes"
     },
     {
       "title": "Virtual Lab (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "reason": "lit 99, picture changes 96, sound yes"
     },
     {
       "title": "Virtual League Baseball (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "reason": "lit 93, picture changes 89, sound yes"
     },
     {
       "title": "Waterworld (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "reason": "lit 98, picture changes 82, sound yes"
     }
   ]
 }

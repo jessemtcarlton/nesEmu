@@ -4,7 +4,7 @@
 
 [All sets](index.md) · [hidden-layer check](../layercheck.md)
 
-Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input; the layer report was on for one frame in 4. Frames are sampled frames in which the mode was in effect on at least one line; share is of the game's sampled frames; shown is the share of each layer's opaque pixels that reached the screen while the mode was in effect, holes the share of front sprite pixels that showed a layer from behind. A game is flagged when the sweep's check found something (see the compatibility page).
+Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input; the layer report was on for one frame in 4. Frames are sampled frames in which the mode was in effect on at least one line; share is of the game's sampled frames; shown is the share of each layer's opaque pixels that reached the screen while the mode was in effect, holes the share of front sprite pixels that showed a layer from behind. A game is flagged when the sweep's check found something (see the compatibility page).
 
 | Mode | Games | Flagged |
 |---|---|---|
@@ -14,8 +14,8 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input; the layer r
 | [sprites shifted left 8](#sprites-shifted-left-8) | 7 | 0 |
 | [zoomed sprites](#zoomed-sprites) | 7 | 0 |
 | [top rows not scrolled](#top-rows-not-scrolled) | 12 | 0 |
-| [8x16 sprites](#8x16-sprites) | 115 | 0 |
-| [left column blanked](#left-column-blanked) | 119 | 0 |
+| [8x16 sprites](#8x16-sprites) | 116 | 0 |
+| [left column blanked](#left-column-blanked) | 120 | 0 |
 | [BG priority tiles in front of sprites](#bg-priority-tiles-in-front-of-sprites) | 132 | 0 |
 
 ## TMS graphics I
@@ -24,7 +24,7 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input; the layer r
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| Virtua Fighter Animation (USA, Europe) | 537 | 61.4% | 1448 | BG 97.2%, sprites 100% | 0% | ok |
+| Virtua Fighter Animation (USA, Europe) | 537 | 61.4% | 1447 | BG 97.2%, sprites 100% | 0% | ok |
 
 ## right columns not scrolled
 
@@ -32,9 +32,9 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input; the layer r
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| Fray - Shugyou Hen (Japan) | 65 | 7.7% | 16 | BG 99.4%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
-| Griffin (Japan) | 885 | 100% | 56 | BG 99.1%, BG (priority tiles) 100%, sprites 98.8% | 0% | ok |
-| Simpsons, The - Bart vs. the Space Mutants (USA, Europe) | 762 | 100% | 156 | BG 96%, BG (priority tiles) 100%, sprites 97.5% | 0% | ok |
+| Fray - Shugyou Hen (Japan) | 64 | 7.6% | 19 | BG 99.4%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
+| Griffin (Japan) | 885 | 100% | 55 | BG 99.1%, BG (priority tiles) 100%, sprites 98.8% | 0% | ok |
+| Simpsons, The - Bart vs. the Space Mutants (USA, Europe) | 759 | 100% | 155 | BG 96%, BG (priority tiles) 100%, sprites 97.4% | 0% | ok |
 
 ## 224-line mode
 
@@ -42,11 +42,11 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input; the layer r
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| Cosmic Spacehead (USA, Europe) | 741 | 94.8% | 208 | sprites 100% | 0% | ok |
-| Micro Machines (USA, Europe) | 802 | 91.9% | 312 | sprites 94.8% | 0% | ok |
-| Micro Machines 2 - Turbo Tournament (Europe) | 390 | 47.5% | 28 | sprites 100% | 0% | ok |
-| Star Trek - The Next Generation - The Advanced Holodeck Tutorial (USA) | 793 | 100% | 40 | BG 99.7%, BG (priority tiles) 100%, sprites 95% | 0% | ok |
-| Star Trek Generations - Beyond the Nexus (USA) | 812 | 100% | 40 | BG 99.7%, BG (priority tiles) 100%, sprites 96.9% | 0% | ok |
+| Cosmic Spacehead (USA, Europe) | 740 | 94.9% | 211 | sprites 100% | 0% | ok |
+| Micro Machines (USA, Europe) | 802 | 92% | 315 | sprites 94.8% | 0% | ok |
+| Micro Machines 2 - Turbo Tournament (Europe) | 391 | 47.6% | 27 | sprites 100% | 0% | ok |
+| Star Trek - The Next Generation - The Advanced Holodeck Tutorial (USA) | 788 | 100% | 39 | BG 99.7%, BG (priority tiles) 100%, sprites 94.7% | 0% | ok |
+| Star Trek Generations - Beyond the Nexus (USA) | 809 | 100% | 39 | BG 99.7%, BG (priority tiles) 100%, sprites 96.8% | 0% | ok |
 
 ## sprites shifted left 8
 
@@ -54,13 +54,13 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input; the layer r
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| Foreman for Real (Japan, USA) (En) | 854 | 100% | 132 | BG 99.2%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
-| Fray - Shugyou Hen (Japan) | 65 | 7.7% | 16 | BG 99.4%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
-| Hurricanes (Europe) | 751 | 100% | 164 | BG 96.4%, BG (priority tiles) 100%, sprites 95.5% | 0% | ok |
-| Side Pocket (USA) | 867 | 100% | 36 | BG 98.6%, sprites 100% | 0% | ok |
-| Terminator 2 - Judgment Day (World) | 792 | 100% | 24 | BG 96.3%, sprites 99.3% | 0% | ok |
-| Ultimate Soccer (Japan, Europe, Brazil) (En,Fr,De,Es,It) | 796 | 100% | 0 | BG 97.4%, sprites 100% | 0% | ok |
-| World Cup USA 94 (USA, Europe, Brazil) (En,Fr,De,Es,It,Nl,Pt,Sv) | 898 | 100% | 4 | BG 99.5%, sprites 100% | 0% | ok |
+| Foreman for Real (Japan, USA) (En) | 854 | 100% | 131 | BG 99.2%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
+| Fray - Shugyou Hen (Japan) | 64 | 7.6% | 19 | BG 99.4%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
+| Hurricanes (Europe) | 753 | 100% | 163 | BG 96.4%, BG (priority tiles) 100%, sprites 95.4% | 0% | ok |
+| Side Pocket (USA) | 867 | 100% | 35 | BG 98.6%, sprites 100% | 0% | ok |
+| Terminator 2 - Judgment Day (World) | 793 | 100% | 23 | BG 96.3%, sprites 99.3% | 0% | ok |
+| Ultimate Soccer (Japan, Europe, Brazil) (En,Fr,De,Es,It) | 793 | 100% | 15 | BG 97.4%, sprites 100% | 0% | ok |
+| World Cup USA 94 (USA, Europe, Brazil) (En,Fr,De,Es,It,Nl,Pt,Sv) | 898 | 100% | 3 | BG 99.5%, sprites 100% | 0% | ok |
 
 ## zoomed sprites
 
@@ -68,13 +68,13 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input; the layer r
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| Doraemon - Waku Waku Pocket Paradise (Japan) | 201 | 25% | 912 | BG 98.8%, sprites 100% | 0% | ok |
-| Earthworm Jim (USA) | 503 | 60.3% | 1584 | BG 98.9%, sprites 100% | 0% | ok |
-| Tarzan - Lord of the Jungle (Europe) | 562 | 63.4% | 1348 | BG 96.1%, sprites 100% | 0% | ok |
-| VR Troopers (USA, Europe, Brazil) (En) | 38 | 4.6% | 2504 | BG 85.8%, BG (priority tiles) 99.4%, sprites 99.9% | 0% | ok |
-| X-Men (USA) | 120 | 13.7% | 768 | BG (priority tiles) 100%, sprites 47.8% | 0% | ok |
-| X-Men - Gamemaster's Legacy (USA, Europe) | 97 | 11.6% | 860 | BG 85.6%, BG (priority tiles) 100%, sprites 82.6% | 0% | ok |
-| X-Men - Mojo World (USA) | 94 | 11.3% | 872 | BG 96.4%, BG (priority tiles) 100%, sprites 75.2% | 0% | ok |
+| Doraemon - Waku Waku Pocket Paradise (Japan) | 201 | 25% | 911 | BG 98.8%, sprites 100% | 0% | ok |
+| Earthworm Jim (USA) | 503 | 60.2% | 1583 | BG 98.9%, sprites 100% | 0% | ok |
+| Tarzan - Lord of the Jungle (Europe) | 562 | 63.4% | 1347 | BG 96.1%, sprites 100% | 0% | ok |
+| VR Troopers (USA, Europe, Brazil) (En) | 38 | 4.6% | 2503 | BG 85.9%, BG (priority tiles) 99.4%, sprites 99.8% | 0% | ok |
+| X-Men (USA) | 119 | 13.6% | 771 | BG (priority tiles) 100%, sprites 47.7% | 0% | ok |
+| X-Men - Gamemaster's Legacy (USA, Europe) | 96 | 11.5% | 863 | BG 85.6%, BG (priority tiles) 100%, sprites 82.5% | 0% | ok |
+| X-Men - Mojo World (USA) | 94 | 11.3% | 871 | BG 96.4%, BG (priority tiles) 100%, sprites 75.6% | 0% | ok |
 
 ## top rows not scrolled
 
@@ -82,266 +82,268 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input; the layer r
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| Aladdin (USA, Europe, Brazil) (En) | 696 | 84.8% | 44 | BG 95.3%, BG (priority tiles) 96.9%, sprites 99.9% | 0% | ok |
-| Asterix and the Secret Mission (Europe) (En,Fr,De) | 270 | 31.3% | 12 | BG 100% |  | ok |
-| Baku Baku (USA) | 847 | 100% | 12 | BG 96.9%, sprites 100% | 0% | ok |
-| Crayon Shin-chan - Taiketsu! Kantam Panic!! (Japan) | 838 | 100% | 24 | BG 98.5%, sprites 96.1% | 0% | ok |
-| Dynamite Headdy (USA, Europe) | 864 | 100% | 24 | BG 95.5%, BG (priority tiles) 100%, sprites 98.9% | 0% | ok |
-| Honoo no Toukyuuji - Dodge Danpei (Japan) | 4 | 0.5% | 648 | BG 100% |  | ok |
-| Kaitou Saint Tail (Japan) | 845 | 100% | 24 | BG 96.8%, sprites 99% | 0% | ok |
-| Sonic Drift (Japan) (En) | 796 | 100% | 60 | BG 95.9%, sprites 95.7% | 0% | ok |
-| Sonic Drift 2 (World) | 785 | 100% | 60 | BG 95.4%, sprites 100% | 0% | ok |
-| Super Monaco GP (USA, Europe, Brazil) (En) | 132 | 15.8% | 3068 | BG 95.6%, sprites 100% | 0% | ok |
-| Yu Yu Hakusho - Horobishimono no Gyakushuu (Japan) | 875 | 100% | 32 | BG 96.8%, sprites 99.9% | 0% | ok |
-| Yu Yu Hakusho II - Gekitou! Nanakyou no Tatakai (Japan) | 881 | 100% | 16 | BG 95%, BG (priority tiles) 100%, sprites 99.8% | 0% | ok |
+| Aladdin (USA, Europe, Brazil) (En) | 696 | 84.9% | 43 | BG 95.4%, BG (priority tiles) 96.9%, sprites 99.9% | 0% | ok |
+| Asterix and the Secret Mission (Europe) (En,Fr,De) | 270 | 31.3% | 11 | BG 100% |  | ok |
+| Baku Baku (USA) | 853 | 100% | 15 | BG 96.9%, sprites 100% | 0% | ok |
+| Crayon Shin-chan - Taiketsu! Kantam Panic!! (Japan) | 838 | 100% | 23 | BG 98.5%, sprites 96.1% | 0% | ok |
+| Dynamite Headdy (USA, Europe) | 865 | 100% | 23 | BG 95.5%, BG (priority tiles) 100%, sprites 99.1% | 0% | ok |
+| Honoo no Toukyuuji - Dodge Danpei (Japan) | 4 | 0.5% | 651 | BG 100% |  | ok |
+| Kaitou Saint Tail (Japan) | 844 | 100% | 27 | BG 96.8%, sprites 98.9% | 0% | ok |
+| Sonic Drift (Japan) (En) | 796 | 100% | 59 | BG 95.9%, sprites 95.7% | 0% | ok |
+| Sonic Drift 2 (World) | 787 | 100% | 59 | BG 95.4%, sprites 100% | 0% | ok |
+| Super Monaco GP (USA, Europe, Brazil) (En) | 132 | 15.8% | 3067 | BG 95.6%, sprites 100% | 0% | ok |
+| Yu Yu Hakusho - Horobishimono no Gyakushuu (Japan) | 876 | 100% | 31 | BG 96.8%, sprites 99.9% | 0% | ok |
+| Yu Yu Hakusho II - Gekitou! Nanakyou no Tatakai (Japan) | 881 | 100% | 15 | BG 95%, BG (priority tiles) 100%, sprites 99.8% | 0% | ok |
 
 ## 8x16 sprites
 
-115 games.
+116 games.
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| GG Aleste 3 (Japan) (En) (Aleste Collection) | 854 | 100% | 124 |  |  | fails: blank |
-| Aerial Assault (World) (Rev 1) | 831 | 93.7% | 240 | BG 97.9%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
-| Arch Rivals - The Arcade Game (USA) | 806 | 100% | 20 | BG 97.7%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
-| Archer Maclean's Dropzone (Europe) | 73 | 8.3% | 8 | BG 100%, BG (priority tiles) 96.5%, sprites 1.9% | 0% | ok |
-| Asterix and the Great Rescue (USA, Brazil) (En) | 857 | 100% | 16 | BG 97.7%, BG (priority tiles) 95.4%, sprites 71.6% | 0% | ok |
-| Asterix and the Secret Mission (Europe) (En,Fr,De) | 793 | 92% | 12 | BG 97.8%, sprites 100% | 0% | ok |
-| Batman Forever (World) | 898 | 100% | 0 | BG 94.7%, BG (priority tiles) 99.6%, sprites 100% | 0% | ok |
-| Batman Returns (World) | 204 | 23.6% | 12 | BG 97.9%, BG (priority tiles) 100%, sprites 93.3% | 0% | ok |
-| Beavis and Butt-Head (USA, Europe) | 888 | 100% | 20 | BG 99%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
-| Berenstain Bears' Camping Adventure, The (USA) | 814 | 100% | 48 | BG 98.7%, BG (priority tiles) 100%, sprites 92.7% | 0% | ok |
-| Berlin no Kabe (Japan) | 858 | 100% | 4 | BG 97%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
-| Bram Stoker's Dracula (USA) | 860 | 100% | 16 | BG 95.5%, BG (priority tiles) 99.1%, sprites 99.8% | 0% | ok |
-| Bubble Bobble (USA) | 890 | 100% | 20 | BG 99.9%, BG (priority tiles) 100%, sprites 99.1% | 0% | ok |
-| Bugs Bunny in Double Trouble (USA, Europe) | 756 | 100% | 0 | BG 98.9%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
-| Bust-A-Move (USA) | 844 | 100% | 92 | BG 98.6%, BG (priority tiles) 100%, sprites 91.4% | 0% | ok |
-| Captain America and the Avengers (USA) | 826 | 100% | 48 | BG 99.1%, sprites 100% | 0% | ok |
-| Chakan (USA, Europe) | 310 | 35.7% | 28 | BG 98.4%, sprites 100% | 0% | ok |
-| Chuck Rock (World) | 898 | 100% | 4 | BG 98.4%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
-| CJ Elephant Fugitive (USA, Europe) | 885 | 100% | 8 | BG 95.8%, BG (priority tiles) 95.9%, sprites 87.4% | 0% | ok |
-| Coca-Cola Kid (Japan) | 895 | 100% | 8 | BG 96.9%, BG (priority tiles) 100%, sprites 97.2% | 0% | ok |
-| Cosmic Spacehead (USA, Europe) | 41 | 5.2% | 8 | BG 100%, BG (priority tiles) 96.5%, sprites 3.3% | 0% | ok |
-| Crystal Warriors (USA, Europe) | 884 | 100% | 12 | BG 96%, sprites 100% | 0% | ok |
-| Daffy Duck in Hollywood (Europe, Brazil) (En,Fr,De,Es,It) | 639 | 71.2% | 680 | BG 94.6%, BG (priority tiles) 96.7%, sprites 92.3% | 0% | ok |
-| Deep Duck Trouble Starring Donald Duck (USA, Europe) | 882 | 100% | 8 | BG 97.6%, BG (priority tiles) 95.7%, sprites 75.7% | 0% | ok |
-| Dragon - The Bruce Lee Story (USA) | 899 | 100% | 0 | BG 100%, sprites 0% |  | ok |
-| Dragon Crystal (USA, Europe) | 870 | 100% | 8 | BG 95.9%, BG (priority tiles) 100%, sprites 97.9% | 0% | ok |
-| Earthworm Jim (USA) | 834 | 100% | 32 | BG 99.3%, sprites 100% | 0% | ok |
-| Ernie Els Golf (Europe) (En,Fr,De,Es,It) | 70 | 7.9% | 8 | BG 100%, BG (priority tiles) 96.5%, sprites 2% | 0% | ok |
-| Fantasy Zone (USA, Brazil) (En) | 862 | 100% | 16 | BG 98.6%, BG (priority tiles) 100%, sprites 89.4% | 0% | ok |
-| FIFA Soccer 96 (USA, Europe) (En,Fr,De,Es) | 864 | 100% | 4 | BG 97.8%, sprites 100% | 0% | ok |
-| Foreman for Real (Japan, USA) (En) | 854 | 100% | 132 | BG 99.2%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
-| Frank Thomas Big Hurt Baseball (USA) | 826 | 100% | 16 | BG 98.8%, sprites 100% | 0% | ok |
-| Fray - Shugyou Hen (Japan) | 848 | 100% | 16 | BG 99%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
-| Galaga 2 (Europe) | 885 | 100% | 0 | BG 96.3%, BG (priority tiles) 100%, sprites 99.3% | 0% | ok |
-| Gambler Jiko Chuushinha (Japan) | 883 | 100% | 4 | BG 99%, sprites 100% | 0% | ok |
-| GG Aleste (Japan) (En) | 897 | 100% | 8 | BG 98.9%, sprites 100% | 0% | ok |
-| GG Portrait - Pai Chen (Japan) | 733 | 84.6% | 328 | BG 97.4%, BG (priority tiles) 100%, sprites 88.8% | 0% | ok |
-| GG Portrait - Yuuki Akira (Japan) | 558 | 64.4% | 424 | BG 89.4%, BG (priority tiles) 100%, sprites 98.3% | 0% | ok |
-| GP Rider (World) | 875 | 100% | 36 | BG 96.9%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
-| Halley Wars (USA, Europe, Brazil) (En) | 852 | 100% | 4 | BG 99.4%, BG (priority tiles) 100%, sprites 96.2% | 0% | ok |
-| Head Buster (Japan) | 582 | 65% | 1268 | BG 100% |  | ok |
-| Hurricanes (Europe) | 751 | 100% | 164 | BG 96.4%, BG (priority tiles) 100%, sprites 95.5% | 0% | ok |
-| Incredible Crash Dummies, The (World) | 593 | 66.6% | 1224 | BG 95.5%, sprites 100% | 0% | ok |
-| Incredible Hulk, The (USA, Europe) | 897 | 100% | 8 | BG 94.2%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
-| Iron Man X-O Manowar in Heavy Metal (USA) | 779 | 100% | 40 | BG 98.9%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
-| J.League Soccer - Dream Eleven (Japan) | 210 | 23.9% | 28 | BG 98.3%, BG (priority tiles) 100%, sprites 99.2% | 0% | ok |
-| Jungle Book, The (USA) | 841 | 100% | 16 | BG 93.6%, BG (priority tiles) 99.8%, sprites 91% | 0% | ok |
-| Jurassic Park (USA, Europe, Brazil) (En) | 104 | 12% | 292 | BG 100%, sprites 100% | 0% | ok |
-| Krusty's Fun House (USA, Europe) | 813 | 90.6% | 8 | BG 95.9%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
-| Last Action Hero (USA) | 825 | 100% | 36 | BG 95.6%, sprites 100% | 0% | ok |
-| Legend of Illusion Starring Mickey Mouse (USA, Europe) | 877 | 100% | 8 | BG 99.6%, BG (priority tiles) 100%, sprites 77.3% | 0% | ok |
-| Lemmings (World) | 868 | 100% | 16 | BG 95.8%, sprites 100% | 0% | ok |
-| Lucky Dime Caper Starring Donald Duck, The (USA, Europe, Brazil) (En) | 723 | 82.4% | 492 | BG 96.3%, sprites 99.8% | 0% | ok |
-| Lunar - Sanposuru Gakuen (Japan) | 885 | 100% | 12 | BG 99.1%, BG (priority tiles) 100%, sprites 81.4% | 0% | ok |
-| Madou Monogatari A - Dokidoki Vacation (Japan) | 852 | 100% | 16 | BG 95.4%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
-| Madou Monogatari I - 3-Tsu no Madoukyuu (Japan) | 532 | 60.8% | 612 | BG 99.7%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
-| Madou Monogatari II - Arle 16-Sai (Japan) | 665 | 75.7% | 584 | BG 99%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
-| Madou Monogatari III - Kyuukyoku Joou-sama (Japan) (Rev A) | 872 | 100% | 36 | BG 99%, BG (priority tiles) 100%, sprites 97.5% | 0% | ok |
-| Magical Puzzle Popils (World) (En,Ja) | 745 | 84.2% | 328 | BG 97.5%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
-| Magical Taruruuto-kun (Japan) | 864 | 100% | 12 | BG 97%, sprites 100% | 0% | ok |
-| Man Overboard! (Europe) | 510 | 60.3% | 8 | BG 95.4%, BG (priority tiles) 94.8%, sprites 92.1% | 0% | ok |
-| Mappy (Japan) | 841 | 100% | 32 | BG 100%, BG (priority tiles) 100%, sprites 68.1% | 0% | ok |
-| Micro Machines (USA, Europe) | 71 | 8.1% | 12 | BG 100%, BG (priority tiles) 96.5%, sprites 1.9% | 0% | ok |
-| Micro Machines 2 - Turbo Tournament (Europe) | 70 | 8.5% | 120 | BG 100%, BG (priority tiles) 96.5%, sprites 2% | 0% | ok |
-| Monster Truck Wars (USA, Europe) | 236 | 30.3% | 1684 | BG 98.2%, sprites 100% | 0% | ok |
-| Mortal Kombat (USA, Europe) | 716 | 79.8% | 8 | BG 97.7%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
-| Mortal Kombat 3 (Europe) | 838 | 100% | 16 | BG 98.4%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
-| Mortal Kombat II (World) | 765 | 85.3% | 8 | BG 95%, BG (priority tiles) 96.9%, sprites 99.8% | 0% | ok |
-| Nazo Puyo (Japan) (Rev 1) | 50 | 5.8% | 652 | BG 99%, sprites 100% | 0% | ok |
-| Nazo Puyo 2 (Japan) | 127 | 14.6% | 312 | BG 99.6%, sprites 100% | 0% | ok |
-| Neko Daisuki! (Japan) | 865 | 100% | 84 | BG 99.9%, BG (priority tiles) 100%, sprites 91.7% | 0% | ok |
-| NHL Hockey (USA, Europe) | 775 | 100% | 40 | BG 99.7%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
-| Ninku Gaiden - Hiroyuki Daikatsugeki (Japan) | 848 | 100% | 12 | BG 99.4%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
-| OutRun (Europe, Brazil) (En) | 880 | 100% | 44 | BG 95.4%, sprites 100% | 0% | ok |
-| Panzer Dragoon Mini (Japan) | 537 | 61.6% | 84 | BG 99.2%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
-| Pengo (Europe) | 886 | 100% | 52 | BG 98.1%, sprites 100% | 0% | ok |
-| Pete Sampras Tennis (USA, Europe) | 480 | 55.8% | 8 | BG 100%, BG (priority tiles) 96.5%, sprites 2% | 0% | ok |
-| Power Drive (Europe) | 550 | 64.6% | 1332 | BG 95.9%, sprites 100% | 0% | ok |
-| Power Strike II (Japan, Europe) (En) | 872 | 100% | 8 | BG 96.2%, BG (priority tiles) 100%, sprites 98.6% | 0% | ok |
-| Pro Yakyuu '91, The (Japan) | 416 | 52% | 36 | BG 96.7%, sprites 99.3% | 0% | ok |
-| Psychic World (USA, Europe, Brazil) (En) (Rev 1) | 881 | 100% | 20 | BG 96.4%, BG (priority tiles) 100%, sprites 92.5% | 0% | ok |
-| Puyo Puyo (Japan) (En,Ja) | 178 | 20.6% | 324 | BG 94.2%, BG (priority tiles) 100%, sprites 53.4% | 0% | ok |
-| Puyo Puyo Tsuu (Japan) | 174 | 19.5% | 168 | BG 97.1%, BG (priority tiles) 100%, sprites 62.9% | 0% | ok |
-| Quest for the Shaven Yak Starring Ren Hoek & Stimpy (USA, Europe) | 829 | 100% | 28 | BG 98.4%, sprites 100% | 0% | ok |
-| Road Rash (USA) | 415 | 46.4% | 16 | BG 94.2%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
-| RoboCop 3 (World) | 860 | 100% | 16 | BG 94.7%, BG (priority tiles) 98.8%, sprites 94.1% | 0% | ok |
-| Samurai Shodown (USA) | 854 | 100% | 100 | BG 96.8%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
-| Sensible Soccer - European Champions (Europe) | 855 | 100% | 24 | BG 98.8% |  | ok |
-| Slider (USA, Europe) | 868 | 100% | 28 | BG 98.4%, BG (priority tiles) 100%, sprites 96.2% | 0% | ok |
-| Smurfs Travel the World, The (Europe) (En,Fr,De,Es) | 796 | 100% | 256 | BG 98.3%, sprites 100% | 0% | ok |
-| Sonic Chaos (USA, Europe, Brazil) (En) | 896 | 100% | 8 | BG 98.4%, BG (priority tiles) 100%, sprites 93.5% | 0% | ok |
-| Sonic Drift (Japan) (En) | 230 | 28.9% | 60 | BG 100% |  | ok |
-| Sonic The Hedgehog (Japan, USA) (En) | 867 | 100% | 24 | BG 95.1%, BG (priority tiles) 95.3%, sprites 100% | 0% | ok |
-| Sonic The Hedgehog - Triple Trouble (USA, Europe, Brazil) (En) | 894 | 100% | 8 | BG 98.9%, BG (priority tiles) 100%, sprites 91.1% | 0% | ok |
-| Sonic The Hedgehog 2 (World) | 895 | 100% | 8 | BG 94.5%, BG (priority tiles) 96.7%, sprites 96.4% | 0% | ok |
-| Spider-Man (USA, Europe) | 881 | 100% | 24 | BG 98.1%, sprites 100% | 0% | ok |
-| Spider-Man - X-Men - Arcade's Revenge (USA) | 81 | 10.3% | 2492 | BG (priority tiles) 100%, sprites 100% | 0% | ok |
-| Stargate (World) | 80 | 9.6% | 3276 | BG 97.6%, sprites 100% | 0% | ok |
-| Striker (Europe) (En,Fr,De,Es,It) | 801 | 96.7% | 48 | BG 95.8%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
-| Super Momotarou Dentetsu III (Japan) | 83 | 9.7% | 304 | BG 87.5%, BG (priority tiles) 100%, sprites 52.3% | 0% | ok |
-| Super Monaco GP (USA, Europe, Brazil) (En) | 742 | 88.5% | 44 | BG 96.9%, sprites 94.7% | 0% | ok |
-| Super Off Road (USA, Europe) | 899 | 100% | 0 | BG 97.9%, sprites 100% | 0% | ok |
-| Super Star Wars - Return of the Jedi (USA, Europe) | 834 | 100% | 40 | BG 99%, BG (priority tiles) 100%, sprites 96.2% | 0% | ok |
-| Surf Ninjas (USA, Europe, Brazil) (En) | 882 | 100% | 16 | BG 99.1%, BG (priority tiles) 100%, sprites 87% | 0% | ok |
-| Tails Adventure (World) (En,Ja) | 892 | 100% | 8 | BG 97%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
-| Tama & Friends - 3 Choume Kouen Tamalympic (Japan) | 895 | 100% | 12 | BG 93%, BG (priority tiles) 100%, sprites 99.2% | 0% | ok |
-| Tarzan - Lord of the Jungle (Europe) | 887 | 100% | 12 | BG 96.7%, sprites 100% | 0% | ok |
-| Taz-Mania (USA, Europe, Brazil) (En) | 883 | 100% | 16 | BG 99.1%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
-| Terminator 2 - Judgment Day (World) | 792 | 100% | 24 | BG 96.3%, sprites 99.3% | 0% | ok |
-| Terminator, The (USA, Europe) | 410 | 48.9% | 1956 | BG 93.9%, BG (priority tiles) 98.6%, sprites 100% | 0% | ok |
-| Tesserae (USA) | 886 | 100% | 20 | BG 99.7%, sprites 100% | 0% | ok |
-| Wagyan Land (Japan) | 874 | 100% | 28 | BG 96%, BG (priority tiles) 97%, sprites 100% | 0% | ok |
-| Wolfchild (Europe) | 888 | 100% | 4 | BG 93.5%, BG (priority tiles) 99.7%, sprites 96.4% | 0% | ok |
-| Wonder Boy - The Dragon's Trap (Europe) | 885 | 100% | 32 | BG 96.7%, BG (priority tiles) 100%, sprites 86.2% | 0% | ok |
-| WWF Raw (USA, Europe) | 871 | 100% | 52 | BG 100%, sprites 100% | 0% | ok |
+| GG Aleste 3 (Japan) (En) (Aleste Collection) | 854 | 100% | 127 |  |  | fails: blank |
+| Aerial Assault (World) (Rev 1) | 831 | 93.7% | 239 | BG 97.9%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
+| Arch Rivals - The Arcade Game (USA) | 806 | 100% | 23 | BG 97.7%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
+| Archer Maclean's Dropzone (Europe) | 74 | 8.4% | 7 | BG 100%, BG (priority tiles) 96.5%, sprites 1.8% | 0% | ok |
+| Asterix and the Great Rescue (USA, Brazil) (En) | 855 | 100% | 15 | BG 97.7%, BG (priority tiles) 95.3%, sprites 71.7% | 0% | ok |
+| Asterix and the Secret Mission (Europe) (En,Fr,De) | 793 | 92% | 11 | BG 97.8%, sprites 100% | 0% | ok |
+| Batman Forever (World) | 897 | 100% | 3 | BG 94.7%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
+| Batman Returns (World) | 204 | 23.6% | 11 | BG 97.9%, BG (priority tiles) 100%, sprites 93.3% | 0% | ok |
+| Beavis and Butt-Head (USA, Europe) | 887 | 100% | 19 | BG 99%, BG (priority tiles) 100%, sprites 99.9% | 0% | ok |
+| Berenstain Bears' Camping Adventure, The (USA) | 815 | 100% | 51 | BG 98.7%, BG (priority tiles) 100%, sprites 92.8% | 0% | ok |
+| Berlin no Kabe (Japan) | 857 | 100% | 3 | BG 97%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
+| Bram Stoker's Dracula (USA) | 858 | 100% | 23 | BG 95.5%, BG (priority tiles) 94%, sprites 99.9% | 0% | ok |
+| Bubble Bobble (USA) | 890 | 100% | 19 | BG 99.9%, BG (priority tiles) 100%, sprites 99.1% | 0% | ok |
+| Bugs Bunny in Double Trouble (USA, Europe) | 753 | 100% | 3 | BG 98.9%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
+| Bust-A-Move (USA) | 847 | 100% | 91 | BG 98.6%, BG (priority tiles) 100%, sprites 91.4% | 0% | ok |
+| Captain America and the Avengers (USA) | 827 | 100% | 51 | BG 99.1%, sprites 100% | 0% | ok |
+| Chakan (USA, Europe) | 310 | 35.7% | 27 | BG 98.3%, sprites 100% | 0% | ok |
+| Chuck Rock (World) | 898 | 100% | 3 | BG 98.4%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
+| CJ Elephant Fugitive (USA, Europe) | 885 | 100% | 7 | BG 96.2%, BG (priority tiles) 95.8%, sprites 85.5% | 0% | ok |
+| Coca-Cola Kid (Japan) | 894 | 100% | 11 | BG 96.9%, BG (priority tiles) 100%, sprites 97.2% | 0% | ok |
+| Cosmic Spacehead (USA, Europe) | 40 | 5.1% | 11 | BG 100%, BG (priority tiles) 96.5%, sprites 3.4% | 0% | ok |
+| Crystal Warriors (USA, Europe) | 883 | 100% | 11 | BG 96%, sprites 100% | 0% | ok |
+| Daffy Duck in Hollywood (Europe, Brazil) (En,Fr,De,Es,It) | 638 | 71% | 679 | BG 94.6%, BG (priority tiles) 96.7%, sprites 92.6% | 0% | ok |
+| Deep Duck Trouble Starring Donald Duck (USA, Europe) | 880 | 100% | 15 | BG 97.6%, BG (priority tiles) 95.7%, sprites 75.8% | 0% | ok |
+| Dragon - The Bruce Lee Story (USA) | 898 | 100% | 3 | BG 100%, sprites 0% |  | ok |
+| Dragon Crystal (USA, Europe) | 870 | 100% | 7 | BG 95.9%, BG (priority tiles) 100%, sprites 97.9% | 0% | ok |
+| Earthworm Jim (USA) | 835 | 100% | 31 | BG 99.3%, sprites 100% | 0% | ok |
+| Ernie Els Golf (Europe) (En,Fr,De,Es,It) | 70 | 7.9% | 7 | BG 100%, BG (priority tiles) 96.5%, sprites 1.9% | 0% | ok |
+| Fantasy Zone (USA, Brazil) (En) | 862 | 100% | 15 | BG 98.7%, BG (priority tiles) 100%, sprites 89.5% | 0% | ok |
+| FIFA Soccer 96 (USA, Europe) (En,Fr,De,Es) | 865 | 99.9% | 7 | BG 97.9%, sprites 100% | 0% | ok |
+| Foreman for Real (Japan, USA) (En) | 854 | 100% | 131 | BG 99.2%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
+| Frank Thomas Big Hurt Baseball (USA) | 831 | 100% | 15 | BG 98.8%, sprites 100% | 0% | ok |
+| Fray - Shugyou Hen (Japan) | 847 | 100% | 19 | BG 99%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
+| Galaga 2 (Europe) | 883 | 100% | 3 | BG 96.3%, BG (priority tiles) 100%, sprites 99.3% | 0% | ok |
+| Gambler Jiko Chuushinha (Japan) | 880 | 100% | 7 | BG 99%, sprites 100% | 0% | ok |
+| GG Aleste (Japan) (En) | 897 | 100% | 7 | BG 99%, sprites 100% | 0% | ok |
+| GG Portrait - Pai Chen (Japan) | 732 | 84.8% | 331 | BG 97.4%, BG (priority tiles) 100%, sprites 88.9% | 0% | ok |
+| GG Portrait - Yuuki Akira (Japan) | 558 | 64.5% | 427 | BG 89.4%, BG (priority tiles) 100%, sprites 98.3% | 0% | ok |
+| GP Rider (World) | 873 | 100% | 35 | BG 96.9%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
+| Halley Wars (USA, Europe, Brazil) (En) | 848 | 100% | 7 | BG 99.4%, BG (priority tiles) 100%, sprites 97.2% | 0% | ok |
+| Head Buster (Japan) | 582 | 65% | 1267 | BG 100% |  | ok |
+| Hurricanes (Europe) | 753 | 100% | 163 | BG 96.4%, BG (priority tiles) 100%, sprites 95.4% | 0% | ok |
+| Incredible Crash Dummies, The (World) | 593 | 66.7% | 1223 | BG 95.4%, sprites 100% | 0% | ok |
+| Incredible Hulk, The (USA, Europe) | 897 | 100% | 7 | BG 94.1%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
+| Iron Man X-O Manowar in Heavy Metal (USA) | 775 | 100% | 39 | BG 98.9%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
+| J.League Soccer - Dream Eleven (Japan) | 211 | 24.1% | 27 | BG 98.3%, BG (priority tiles) 100%, sprites 99.2% | 0% | ok |
+| Jungle Book, The (USA) | 839 | 100% | 27 | BG 93.6%, BG (priority tiles) 99.6%, sprites 91% | 0% | ok |
+| Jurassic Park (USA, Europe, Brazil) (En) | 105 | 12.1% | 291 | BG 100%, sprites 100% | 0% | ok |
+| Krusty's Fun House (USA, Europe) | 812 | 90.5% | 7 | BG 95.9%, sprites 100% | 0% | ok |
+| Last Action Hero (USA) | 825 | 100% | 39 | BG 95.6%, sprites 100% | 0% | ok |
+| Legend of Illusion Starring Mickey Mouse (USA, Europe) | 875 | 100% | 11 | BG 99.7%, BG (priority tiles) 100%, sprites 76.3% | 0% | ok |
+| Lemmings (World) | 866 | 100% | 15 | BG 95.8%, sprites 100% | 0% | ok |
+| Lucky Dime Caper Starring Donald Duck, The (USA, Europe, Brazil) (En) | 723 | 82.3% | 491 | BG 96.3%, sprites 99.8% | 0% | ok |
+| Lunar - Sanposuru Gakuen (Japan) | 886 | 100% | 11 | BG 99.1%, BG (priority tiles) 100%, sprites 81.4% | 0% | ok |
+| Madou Monogatari A - Dokidoki Vacation (Japan) | 854 | 100% | 15 | BG 95.4%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
+| Madou Monogatari I - 3-Tsu no Madoukyuu (Japan) | 532 | 60.7% | 611 | BG 99.7%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
+| Madou Monogatari II - Arle 16-Sai (Japan) | 665 | 75.6% | 583 | BG 99%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
+| Madou Monogatari III - Kyuukyoku Joou-sama (Japan) (Rev A) | 871 | 100% | 35 | BG 99.1%, BG (priority tiles) 100%, sprites 97.5% | 0% | ok |
+| Magical Puzzle Popils (World) (En,Ja) | 743 | 84.1% | 331 | BG 97.5%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
+| Magical Taruruuto-kun (Japan) | 863 | 100% | 11 | BG 97%, sprites 100% | 0% | ok |
+| Man Overboard! (Europe) | 510 | 60.1% | 7 | BG 95.4%, BG (priority tiles) 94.8%, sprites 92% | 0% | ok |
+| Mappy (Japan) | 842 | 100% | 31 | BG 100%, BG (priority tiles) 100%, sprites 67.9% | 0% | ok |
+| Micro Machines (USA, Europe) | 70 | 8% | 15 | BG 100%, BG (priority tiles) 96.5%, sprites 1.9% | 0% | ok |
+| Micro Machines 2 - Turbo Tournament (Europe) | 70 | 8.5% | 119 | BG 100%, BG (priority tiles) 96.5%, sprites 1.9% | 0% | ok |
+| Monster Truck Wars (USA, Europe) | 236 | 30.3% | 1683 | BG 98.3%, sprites 100% | 0% | ok |
+| Mortal Kombat (USA, Europe) | 716 | 79.8% | 7 | BG 97.6%, BG (priority tiles) 100% |  | ok |
+| Mortal Kombat 3 (Europe) | 839 | 100% | 19 | BG 98.4%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
+| Mortal Kombat II (World) | 764 | 85.2% | 7 | BG 95%, BG (priority tiles) 96.9%, sprites 99.9% | 0% | ok |
+| Nazo Puyo (Japan) (Rev 1) | 50 | 5.8% | 651 | BG 99%, sprites 100% | 0% | ok |
+| Nazo Puyo 2 (Japan) | 126 | 14.5% | 311 | BG 99.5%, sprites 100% | 0% | ok |
+| Neko Daisuki! (Japan) | 865 | 100% | 83 | BG 99.9%, BG (priority tiles) 100%, sprites 92.4% | 0% | ok |
+| NHL Hockey (USA, Europe) | 776 | 100% | 43 | BG 99.7%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
+| Ninku Gaiden - Hiroyuki Daikatsugeki (Japan) | 850 | 100% | 11 | BG 99.4%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
+| OutRun (Europe, Brazil) (En) | 880 | 100% | 43 | BG 95.4%, sprites 100% | 0% | ok |
+| Panzer Dragoon Mini (Japan) | 538 | 61.6% | 83 | BG 99.2%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
+| Pengo (Europe) | 886 | 100% | 51 | BG 98.1%, sprites 100% | 0% | ok |
+| Pete Sampras Tennis (USA, Europe) | 481 | 55.9% | 7 | BG 100%, BG (priority tiles) 96.5%, sprites 1.9% | 0% | ok |
+| Power Drive (Europe) | 550 | 64.6% | 1335 | BG 95.9%, sprites 100% | 0% | ok |
+| Power Strike II (Japan, Europe) (En) | 874 | 100% | 7 | BG 96.2%, BG (priority tiles) 100%, sprites 98.7% | 0% | ok |
+| Primal Rage (USA, Europe) | 1 | 0.1% | 3 |  |  | ok |
+| Pro Yakyuu '91, The (Japan) | 417 | 51.9% | 35 | BG 96.7%, sprites 99.3% | 0% | ok |
+| Psychic World (USA, Europe, Brazil) (En) (Rev 1) | 881 | 100% | 19 | BG 96.4%, BG (priority tiles) 100%, sprites 92.5% | 0% | ok |
+| Puyo Puyo (Japan) (En,Ja) | 178 | 20.6% | 327 | BG 94.4%, BG (priority tiles) 100%, sprites 53.4% | 0% | ok |
+| Puyo Puyo Tsuu (Japan) | 174 | 19.5% | 167 | BG 97.2%, BG (priority tiles) 100%, sprites 60.9% | 0% | ok |
+| Quest for the Shaven Yak Starring Ren Hoek & Stimpy (USA, Europe) | 833 | 100% | 27 | BG 98.4%, sprites 100% | 0% | ok |
+| Road Rash (USA) | 414 | 46.3% | 15 | BG 94.2%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
+| RoboCop 3 (World) | 859 | 100% | 19 | BG 94.6%, BG (priority tiles) 98.8%, sprites 94.1% | 0% | ok |
+| Samurai Shodown (USA) | 853 | 100% | 91 | BG 96.8%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
+| Sensible Soccer - European Champions (Europe) | 853 | 100% | 23 | BG 98.8% |  | ok |
+| Slider (USA, Europe) | 867 | 100% | 27 | BG 98.4%, BG (priority tiles) 100%, sprites 96.2% | 0% | ok |
+| Smurfs Travel the World, The (Europe) (En,Fr,De,Es) | 795 | 100% | 255 | BG 98.3%, sprites 100% | 0% | ok |
+| Sonic Chaos (USA, Europe, Brazil) (En) | 894 | 100% | 11 | BG 98.4%, BG (priority tiles) 100%, sprites 94% | 0% | ok |
+| Sonic Drift (Japan) (En) | 228 | 28.6% | 59 | BG 100% |  | ok |
+| Sonic The Hedgehog (Japan, USA) (En) | 864 | 100% | 23 | BG 95.1%, BG (priority tiles) 95.3%, sprites 100% | 0% | ok |
+| Sonic The Hedgehog - Triple Trouble (USA, Europe, Brazil) (En) | 893 | 100% | 11 | BG 98.9%, BG (priority tiles) 100%, sprites 91.1% | 0% | ok |
+| Sonic The Hedgehog 2 (World) | 894 | 100% | 15 | BG 94.5%, BG (priority tiles) 96.7%, sprites 96.4% | 0% | ok |
+| Spider-Man (USA, Europe) | 880 | 100% | 23 | BG 98.1%, sprites 100% | 0% | ok |
+| Spider-Man - X-Men - Arcade's Revenge (USA) | 81 | 10.3% | 2491 | BG 100%, BG (priority tiles) 100%, sprites 99.8% | 0% | ok |
+| Stargate (World) | 80 | 9.6% | 3275 | BG 97.6%, sprites 100% | 0% | ok |
+| Striker (Europe) (En,Fr,De,Es,It) | 802 | 96.6% | 47 | BG 95.8%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
+| Super Momotarou Dentetsu III (Japan) | 82 | 9.6% | 307 | BG 100%, BG (priority tiles) 100%, sprites 52.8% | 0% | ok |
+| Super Monaco GP (USA, Europe, Brazil) (En) | 742 | 88.6% | 43 | BG 96.9%, sprites 94.8% | 0% | ok |
+| Super Off Road (USA, Europe) | 898 | 100% | 3 | BG 97.9%, sprites 100% | 0% | ok |
+| Super Star Wars - Return of the Jedi (USA, Europe) | 834 | 100% | 39 | BG 99%, BG (priority tiles) 100%, sprites 95.4% | 0% | ok |
+| Surf Ninjas (USA, Europe, Brazil) (En) | 884 | 100% | 15 | BG 99.1%, BG (priority tiles) 100%, sprites 87% | 0% | ok |
+| Tails Adventure (World) (En,Ja) | 893 | 100% | 11 | BG 97%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
+| Tama & Friends - 3 Choume Kouen Tamalympic (Japan) | 893 | 100% | 11 | BG 93%, BG (priority tiles) 100%, sprites 99.3% | 0% | ok |
+| Tarzan - Lord of the Jungle (Europe) | 887 | 100% | 11 | BG 96.7%, sprites 100% | 0% | ok |
+| Taz-Mania (USA, Europe, Brazil) (En) | 885 | 100% | 15 | BG 99.1%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
+| Terminator 2 - Judgment Day (World) | 793 | 100% | 23 | BG 96.3%, sprites 99.3% | 0% | ok |
+| Terminator, The (USA, Europe) | 409 | 48.7% | 1959 | BG 93.9%, BG (priority tiles) 98.6%, sprites 100% | 0% | ok |
+| Tesserae (USA) | 884 | 100% | 23 | BG 99.7%, sprites 100% | 0% | ok |
+| Wagyan Land (Japan) | 876 | 100% | 7 | BG 96%, BG (priority tiles) 97%, sprites 100% | 0% | ok |
+| Wolfchild (Europe) | 887 | 100% | 7 | BG 93.5%, BG (priority tiles) 99.7%, sprites 96.4% | 0% | ok |
+| Wonder Boy - The Dragon's Trap (Europe) | 886 | 100% | 31 | BG 96.7%, BG (priority tiles) 100%, sprites 86.2% | 0% | ok |
+| WWF Raw (USA, Europe) | 870 | 100% | 51 | BG 100%, sprites 100% | 0% | ok |
 
 ## left column blanked
 
-119 games.
+120 games.
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| Aladdin (USA, Europe, Brazil) (En) | 821 | 100% | 44 | BG 95.3%, BG (priority tiles) 96.9%, sprites 91.1% | 0% | ok |
-| Alien 3 (USA, Europe) | 895 | 99.8% | 12 | BG 93.4%, BG (priority tiles) 98%, sprites 99.6% | 0% | ok |
-| Archer Maclean's Dropzone (Europe) | 881 | 100% | 8 | BG 95.7%, BG (priority tiles) 96.5%, sprites 96% | 0% | ok |
-| Arena (USA, Europe) | 797 | 100% | 104 | BG 92.4%, BG (priority tiles) 95.6%, sprites 94.7% | 0% | ok |
-| Asterix and the Great Rescue (USA, Brazil) (En) | 857 | 100% | 16 | BG 97.7%, BG (priority tiles) 95.4%, sprites 71.6% | 0% | ok |
-| Asterix and the Secret Mission (Europe) (En,Fr,De) | 270 | 31.3% | 12 | BG 100% |  | ok |
-| Baku Baku (USA) | 847 | 100% | 12 | BG 96.9%, sprites 100% | 0% | ok |
-| Batman Forever (World) | 898 | 100% | 0 | BG 94.7%, BG (priority tiles) 99.6%, sprites 100% | 0% | ok |
-| Battleship - The Classic Naval Combat Game (USA) | 874 | 100% | 12 | BG 99.5%, sprites 100% | 0% | ok |
-| Bram Stoker's Dracula (USA) | 860 | 100% | 16 | BG 95.5%, BG (priority tiles) 99.1%, sprites 99.8% | 0% | ok |
-| Bust-A-Move (USA) | 844 | 100% | 92 | BG 98.6%, BG (priority tiles) 100%, sprites 91.4% | 0% | ok |
-| Buster Fight (Japan) (En,Ja) | 1 | 0.1% | 0 |  |  | ok |
-| Cheese Cat-Astrophe Starring Speedy Gonzales (USA, Europe, Brazil) (En,Fr,De,Es) | 805 | 100% | 76 | BG 97.6%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
-| Chuck Rock II - Son of Chuck (USA) | 898 | 100% | 4 | BG 95.2%, BG (priority tiles) 97.2%, sprites 92% | 0% | ok |
-| CJ Elephant Fugitive (USA, Europe) | 885 | 100% | 8 | BG 95.8%, BG (priority tiles) 95.9%, sprites 87.4% | 0% | ok |
-| Cliffhanger (USA) | 779 | 100% | 36 | BG 96.9% |  | ok |
-| Cool Spot (USA) | 888 | 100% | 44 | BG 94.8%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
-| Cosmic Spacehead (USA, Europe) | 782 | 100% | 8 | BG 100%, BG (priority tiles) 96.5%, sprites 83.2% | 0% | ok |
-| Crayon Shin-chan - Taiketsu! Kantam Panic!! (Japan) | 838 | 100% | 24 | BG 98.5%, sprites 96.1% | 0% | ok |
-| CutThroat Island (USA) | 865 | 100% | 24 | BG 95.9%, BG (priority tiles) 94.7%, sprites 99.3% | 0% | ok |
-| Daffy Duck in Hollywood (Europe, Brazil) (En,Fr,De,Es,It) | 898 | 100% | 4 | BG 94.7%, BG (priority tiles) 97.1%, sprites 93.1% | 0% | ok |
-| Deep Duck Trouble Starring Donald Duck (USA, Europe) | 882 | 100% | 8 | BG 97.6%, BG (priority tiles) 95.7%, sprites 75.7% | 0% | ok |
-| Defenders of Oasis (USA, Europe) | 897 | 100% | 8 | BG 96.3%, BG (priority tiles) 95.7%, sprites 88.1% | 0% | ok |
-| Desert Speedtrap Starring Road Runner and Wile E. Coyote (USA, Brazil) (En) | 862 | 100% | 20 | BG 95.9%, BG (priority tiles) 71.2%, sprites 99.7% | 0% | ok |
-| Desert Strike - Return to the Gulf (USA) | 898 | 100% | 4 | BG 99.8%, sprites 100% | 0% | ok |
-| Devilish (USA) | 842 | 100% | 48 | BG 94.4%, sprites 100% | 0% | ok |
-| Donald no Magical World (Japan) (En,Ja) | 853 | 100% | 124 | BG 96%, BG (priority tiles) 96.6%, sprites 98.2% | 0% | ok |
-| Dragon - The Bruce Lee Story (USA) | 899 | 100% | 0 | BG 100%, sprites 0% |  | ok |
-| Dragon Crystal (USA, Europe) | 870 | 100% | 8 | BG 95.9%, BG (priority tiles) 100%, sprites 97.9% | 0% | ok |
-| Dynamite Headdy (USA, Europe) | 864 | 100% | 24 | BG 95.5%, BG (priority tiles) 100%, sprites 98.9% | 0% | ok |
-| Ernie Els Golf (Europe) (En,Fr,De,Es,It) | 70 | 7.9% | 8 | BG 100%, BG (priority tiles) 96.5%, sprites 2% | 0% | ok |
-| F1 (USA, Europe) | 898 | 100% | 4 | BG 97%, sprites 100% | 0% | ok |
-| FIFA International Soccer (USA, Europe) | 898 | 100% | 4 | BG 96.9%, sprites 89.1% | 0% | ok |
-| From TV Animation Slam Dunk - Shouri e no Starting 5 (Japan) | 204 | 23.7% | 28 | BG 98.5%, sprites 100% | 0% | ok |
-| Gamble Panic (Japan) | 877 | 100% | 32 | BG 93.9%, sprites 99.5% | 0% | ok |
-| Gear Works (USA) | 898 | 100% | 4 | BG 97%, sprites 70.3% | 0% | ok |
-| George Foreman's KO Boxing (USA, Europe) | 336 | 38.5% | 2252 | BG 92.5%, sprites 100% | 0% | ok |
-| Global Gladiators (Europe) | 888 | 100% | 44 | BG 93.7%, sprites 100% | 0% | ok |
-| Honoo no Toukyuuji - Dodge Danpei (Japan) | 833 | 100% | 136 | BG 99.9%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
-| Hook (USA) | 833 | 100% | 40 | BG 96.2%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
-| Hurricanes (Europe) | 440 | 58.6% | 164 | BG 96.1%, BG (priority tiles) 100%, sprites 72.5% | 0% | ok |
-| Incredible Hulk, The (USA, Europe) | 895 | 99.8% | 8 | BG 94.2%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
-| Indiana Jones and the Last Crusade (USA, Europe, Brazil) (En) | 898 | 100% | 4 | BG 94.5%, BG (priority tiles) 99.8%, sprites 100% | 0% | ok |
-| Itchy & Scratchy Game, The (USA, Europe) | 890 | 100% | 12 | BG 100%, sprites 99.3% | 0% | ok |
-| J.League GG Pro-Striker '94 (Japan) | 888 | 100% | 44 | BG 100%, sprites 100% | 0% | ok |
-| James Bond 007 - The Duel (Europe) | 899 | 100% | 0 | BG 98%, BG (priority tiles) 96.9%, sprites 94.6% | 0% | ok |
-| James Pond 3 - Operation Starfi5h (Europe) | 891 | 100% | 4 | BG 96.1%, BG (priority tiles) 99.2%, sprites 84.3% | 0% | ok |
-| James Pond II - Codename RoboCod (USA) | 898 | 100% | 4 | BG 94.7%, BG (priority tiles) 92.5%, sprites 100% | 0% | ok |
-| Journey from Darkness - Strider Returns (USA, Europe) | 898 | 100% | 4 | BG 97.8%, BG (priority tiles) 100%, sprites 99.9% | 0% | ok |
-| Jungle Book, The (USA) | 841 | 100% | 16 | BG 93.6%, BG (priority tiles) 99.8%, sprites 91% | 0% | ok |
-| Kaitou Saint Tail (Japan) | 845 | 100% | 24 | BG 96.8%, sprites 99% | 0% | ok |
-| Kawasaki Superbike Challenge (USA) | 898 | 100% | 4 | BG 98.3%, sprites 100% | 0% | ok |
-| Krusty's Fun House (USA, Europe) | 294 | 32.8% | 2420 | BG 94.1%, sprites 100% | 0% | ok |
-| Land of Illusion Starring Mickey Mouse (USA, Europe, Brazil) (En) | 857 | 100% | 28 | BG 96.6%, sprites 100% | 0% | ok |
-| Last Action Hero (USA) | 825 | 100% | 36 | BG 95.6%, sprites 100% | 0% | ok |
-| Lemmings (World) | 868 | 100% | 16 | BG 95.8%, sprites 100% | 0% | ok |
-| Lion King, The (USA) | 802 | 100% | 44 | BG 96.1%, sprites 100% | 0% | ok |
-| Lucky Dime Caper Starring Donald Duck, The (USA, Europe, Brazil) (En) | 877 | 100% | 24 | BG 96.3%, sprites 99.7% | 0% | ok |
-| Madden 96 (USA, Europe) | 898 | 100% | 4 | BG 96.9%, sprites 100% | 0% | ok |
-| Madden NFL 95 (USA) | 898 | 100% | 4 | BG 97.4%, sprites 100% | 0% | ok |
-| Man Overboard! (Europe) | 846 | 100% | 8 | BG 96.3%, BG (priority tiles) 94.3%, sprites 87.7% | 0% | ok |
-| Micro Machines (USA, Europe) | 873 | 100% | 12 | BG 100%, BG (priority tiles) 96.5%, sprites 91.6% | 0% | ok |
-| Micro Machines 2 - Turbo Tournament (Europe) | 821 | 100% | 28 | BG 94.4%, BG (priority tiles) 96.5%, sprites 95.1% | 0% | ok |
-| Mighty Morphin Power Rangers (USA, Europe) | 1 | 0.1% | 0 |  |  | ok |
-| Mortal Kombat (USA, Europe) | 884 | 98.6% | 16 | BG 97.7%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
-| Mortal Kombat 3 (Europe) | 838 | 100% | 16 | BG 98.4%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
-| Mortal Kombat II (World) | 884 | 98.6% | 16 | BG 95.2%, BG (priority tiles) 96.8%, sprites 99.9% | 0% | ok |
-| Paperboy (USA, Europe) | 703 | 78.8% | 640 | BG 95.9%, sprites 99.8% | 0% | ok |
-| Paperboy 2 (USA) | 2 | 0.2% | 0 |  |  | ok |
-| Pete Sampras Tennis (USA, Europe) | 860 | 100% | 8 | BG 100%, BG (priority tiles) 96.7%, sprites 79.1% | 0% | ok |
-| Poker Face Paul's Blackjack (USA) | 759 | 100% | 64 | BG 95.5%, sprites 100% | 0% | ok |
-| Poker Face Paul's Solitaire (USA) | 757 | 100% | 72 | BG 96.1%, sprites 100% | 0% | ok |
-| Primal Rage (USA, Europe) | 884 | 100% | 12 | BG 97.1%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
-| Pro Yakyuu '91, The (Japan) | 544 | 68% | 36 | BG 96.1%, sprites 97.7% | 0% | ok |
-| Psychic World (USA, Europe, Brazil) (En) (Rev 1) | 552 | 62.7% | 1388 | BG 96%, BG (priority tiles) 100%, sprites 92.1% | 0% | ok |
-| Revenge of Drancon (USA, Brazil) (En) | 862 | 100% | 64 | BG 95.9%, sprites 100% | 0% | ok |
-| Rise of the Robots (USA, Europe) | 894 | 100% | 20 | BG 96.7%, BG (priority tiles) 100%, sprites 9.2% | 0% | ok |
-| Road Rash (USA) | 895 | 100% | 16 | BG 95.9%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
-| RoboCop 3 (World) | 860 | 100% | 16 | BG 94.7%, BG (priority tiles) 98.8%, sprites 94.1% | 0% | ok |
-| RoboCop versus The Terminator (USA, Europe) | 897 | 100% | 8 | BG 97%, BG (priority tiles) 94.7%, sprites 100% | 0% | ok |
-| Samurai Shodown (USA) | 613 | 71.8% | 100 | BG 96.9%, sprites 100% | 0% | ok |
-| Sensible Soccer - European Champions (Europe) | 855 | 100% | 24 | BG 98.8% |  | ok |
-| Shaq Fu (USA) | 895 | 100% | 16 | BG 98.4%, sprites 100% | 0% | ok |
-| Shinobi (World) (Rev A) | 889 | 100% | 12 | BG 94.9%, BG (priority tiles) 100%, sprites 91.9% | 0% | ok |
-| Simpsons, The - Bart vs. the Space Mutants (USA, Europe) | 762 | 100% | 156 | BG 96%, BG (priority tiles) 100%, sprites 97.5% | 0% | ok |
-| Simpsons, The - Bart vs. the World (World) | 618 | 100% | 76 | BG 98.8%, BG (priority tiles) 100%, sprites 82.7% | 0% | ok |
-| Simpsons, The - Bartman Meets Radioactive Man (USA) | 858 | 100% | 16 | BG 96.5%, sprites 100% | 0% | ok |
-| Smurfs, The (Europe) (En,Fr,De,Es) | 825 | 100% | 64 | BG 95.1%, sprites 99% | 0% | ok |
-| Sonic Drift (Japan) (En) | 796 | 100% | 60 | BG 95.9%, sprites 95.7% | 0% | ok |
-| Sonic Drift 2 (World) | 785 | 100% | 60 | BG 95.4%, sprites 100% | 0% | ok |
-| Sonic The Hedgehog (Japan, USA) (En) | 867 | 100% | 24 | BG 95.1%, BG (priority tiles) 95.3%, sprites 100% | 0% | ok |
-| Sonic The Hedgehog 2 (World) | 895 | 100% | 8 | BG 94.5%, BG (priority tiles) 96.7%, sprites 96.4% | 0% | ok |
-| Spider-Man - Return of the Sinister Six (USA, Europe) | 853 | 100% | 40 | BG 94.4%, sprites 100% | 0% | ok |
-| Spider-Man - X-Men - Arcade's Revenge (USA) | 787 | 100% | 144 | BG 96.6%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
-| Star Wars (USA, Europe) | 121 | 13.5% | 1020 | BG 95.8%, BG (priority tiles) 97.7%, sprites 100% | 0% | ok |
-| Striker (Europe) (En,Fr,De,Es,It) | 828 | 100% | 16 | BG 95.9%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
-| Super Monaco GP (USA, Europe, Brazil) (En) | 838 | 100% | 44 | BG 97.2%, sprites 95.6% | 0% | ok |
-| Super Smash T.V. (World) | 813 | 100% | 188 | BG 98.7%, BG (priority tiles) 100%, sprites 94% | 0% | ok |
-| Super Space Invaders (USA, Europe) | 898 | 100% | 4 | BG 93.6%, BG (priority tiles) 94.4%, sprites 98.8% | 0% | ok |
-| T2 - The Arcade Game (USA, Europe) | 888 | 100% | 44 | BG 99%, BG (priority tiles) 100%, sprites 97.4% | 0% | ok |
-| Taisen Mahjong HaoPai (Japan) | 854 | 100% | 20 | BG 100%, BG (priority tiles) 100%, sprites 98.2% | 0% | ok |
-| Taisen Mahjong HaoPai 2 (Japan) | 865 | 100% | 20 | BG 97.2%, BG (priority tiles) 100%, sprites 98.9% | 0% | ok |
-| Tama & Friends - 3 Choume Kouen Tamalympic (Japan) | 895 | 100% | 12 | BG 93%, BG (priority tiles) 100%, sprites 99.2% | 0% | ok |
-| Tengen World Cup Soccer (USA, Europe) | 885 | 100% | 44 | BG 100%, sprites 100% | 0% | ok |
-| Terminator 2 - Judgment Day (World) | 792 | 100% | 24 | BG 96.3%, sprites 99.3% | 0% | ok |
-| Terminator, The (USA, Europe) | 839 | 100% | 104 | BG 94.5%, BG (priority tiles) 98.6%, sprites 100% | 0% | ok |
-| Tesserae (USA) | 886 | 100% | 20 | BG 99.7%, sprites 100% | 0% | ok |
-| Ultimate Soccer (Japan, Europe, Brazil) (En,Fr,De,Es,It) | 796 | 100% | 0 | BG 97.4%, sprites 100% | 0% | ok |
-| Vampire - Master of Darkness (USA) | 846 | 100% | 20 | BG 97.5%, BG (priority tiles) 97%, sprites 93.3% | 0% | ok |
-| VR Troopers (USA, Europe, Brazil) (En) | 821 | 100% | 40 | BG 92.4%, BG (priority tiles) 99%, sprites 99.7% | 0% | ok |
-| Wagyan Land (Japan) | 874 | 100% | 28 | BG 96%, BG (priority tiles) 97%, sprites 100% | 0% | ok |
-| Wimbledon (World) | 1 | 0.1% | 0 |  |  | ok |
-| Winter Olympics (USA, Europe) (En,Fr,De,Es,It,Pt,Sv,No) | 898 | 100% | 4 | BG 97.7%, sprites 92.3% | 0% | ok |
-| Wizard Pinball (Europe) | 898 | 100% | 4 | BG 95.9%, BG (priority tiles) 100%, sprites 97.7% | 0% | ok |
-| Wolfchild (Europe) | 888 | 100% | 4 | BG 93.5%, BG (priority tiles) 99.7%, sprites 96.4% | 0% | ok |
-| World Class Leaderboard (USA, Europe) | 456 | 50.8% | 4 | BG 100%, BG (priority tiles) 100% |  | ok |
-| Yu Yu Hakusho - Horobishimono no Gyakushuu (Japan) | 875 | 100% | 32 | BG 96.8%, sprites 99.9% | 0% | ok |
-| Yu Yu Hakusho II - Gekitou! Nanakyou no Tatakai (Japan) | 881 | 100% | 16 | BG 95%, BG (priority tiles) 100%, sprites 99.8% | 0% | ok |
-| Zool - Ninja of the 'Nth' Dimension (USA) | 834 | 100% | 24 | BG 96.7%, BG (priority tiles) 97.9%, sprites 97.6% | 0% | ok |
+| Addams Family, The (World) | 2 | 0.3% | 3 |  |  | ok |
+| Aladdin (USA, Europe, Brazil) (En) | 820 | 100% | 43 | BG 95.4%, BG (priority tiles) 96.9%, sprites 91% | 0% | ok |
+| Alien 3 (USA, Europe) | 896 | 99.9% | 11 | BG 93.5%, BG (priority tiles) 98%, sprites 99.6% | 0% | ok |
+| Archer Maclean's Dropzone (Europe) | 882 | 100% | 7 | BG 95.7%, BG (priority tiles) 96.5%, sprites 96% | 0% | ok |
+| Arena (USA, Europe) | 799 | 100% | 103 | BG 92.4%, BG (priority tiles) 95.6%, sprites 94.9% | 0% | ok |
+| Asterix and the Great Rescue (USA, Brazil) (En) | 855 | 100% | 15 | BG 97.7%, BG (priority tiles) 95.3%, sprites 71.7% | 0% | ok |
+| Asterix and the Secret Mission (Europe) (En,Fr,De) | 270 | 31.3% | 11 | BG 100% |  | ok |
+| Baku Baku (USA) | 853 | 100% | 15 | BG 96.9%, sprites 100% | 0% | ok |
+| Batman Forever (World) | 897 | 100% | 3 | BG 94.7%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
+| Battleship - The Classic Naval Combat Game (USA) | 873 | 100% | 11 | BG 99.5%, sprites 100% | 0% | ok |
+| Bram Stoker's Dracula (USA) | 858 | 100% | 23 | BG 95.5%, BG (priority tiles) 94%, sprites 99.9% | 0% | ok |
+| Bust-A-Move (USA) | 847 | 100% | 91 | BG 98.6%, BG (priority tiles) 100%, sprites 91.4% | 0% | ok |
+| Buster Fight (Japan) (En,Ja) | 1 | 0.1% | 3 |  |  | ok |
+| Cheese Cat-Astrophe Starring Speedy Gonzales (USA, Europe, Brazil) (En,Fr,De,Es) | 806 | 100% | 75 | BG 97.6%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
+| Chuck Rock II - Son of Chuck (USA) | 898 | 100% | 3 | BG 95.2%, BG (priority tiles) 97.2%, sprites 92% | 0% | ok |
+| CJ Elephant Fugitive (USA, Europe) | 885 | 100% | 7 | BG 96.2%, BG (priority tiles) 95.8%, sprites 85.5% | 0% | ok |
+| Cliffhanger (USA) | 779 | 100% | 35 | BG 96.9% |  | ok |
+| Cool Spot (USA) | 887 | 100% | 47 | BG 94.8%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
+| Cosmic Spacehead (USA, Europe) | 780 | 100% | 11 | BG 100%, BG (priority tiles) 96.5%, sprites 83.7% | 0% | ok |
+| Crayon Shin-chan - Taiketsu! Kantam Panic!! (Japan) | 838 | 100% | 23 | BG 98.5%, sprites 96.1% | 0% | ok |
+| CutThroat Island (USA) | 866 | 100% | 23 | BG 95.9%, BG (priority tiles) 94.7%, sprites 99.4% | 0% | ok |
+| Daffy Duck in Hollywood (Europe, Brazil) (En,Fr,De,Es,It) | 898 | 100% | 3 | BG 94.7%, BG (priority tiles) 97%, sprites 93.3% | 0% | ok |
+| Deep Duck Trouble Starring Donald Duck (USA, Europe) | 880 | 100% | 15 | BG 97.6%, BG (priority tiles) 95.7%, sprites 75.8% | 0% | ok |
+| Defenders of Oasis (USA, Europe) | 897 | 100% | 7 | BG 96.3%, BG (priority tiles) 95.7%, sprites 88% | 0% | ok |
+| Desert Speedtrap Starring Road Runner and Wile E. Coyote (USA, Brazil) (En) | 862 | 100% | 19 | BG 95.9%, BG (priority tiles) 71.2%, sprites 99.7% | 0% | ok |
+| Desert Strike - Return to the Gulf (USA) | 898 | 100% | 3 | BG 99.8%, sprites 100% | 0% | ok |
+| Devilish (USA) | 840 | 100% | 47 | BG 94.4%, sprites 100% | 0% | ok |
+| Donald no Magical World (Japan) (En,Ja) | 854 | 100% | 123 | BG 96%, BG (priority tiles) 96.6%, sprites 98.2% | 0% | ok |
+| Dragon - The Bruce Lee Story (USA) | 898 | 100% | 3 | BG 100%, sprites 0% |  | ok |
+| Dragon Crystal (USA, Europe) | 870 | 100% | 7 | BG 95.9%, BG (priority tiles) 100%, sprites 97.9% | 0% | ok |
+| Dynamite Headdy (USA, Europe) | 865 | 100% | 23 | BG 95.5%, BG (priority tiles) 100%, sprites 99.1% | 0% | ok |
+| Ernie Els Golf (Europe) (En,Fr,De,Es,It) | 70 | 7.9% | 7 | BG 100%, BG (priority tiles) 96.5%, sprites 1.9% | 0% | ok |
+| F1 (USA, Europe) | 898 | 100% | 3 | BG 97%, sprites 100% | 0% | ok |
+| FIFA International Soccer (USA, Europe) | 898 | 100% | 3 | BG 96.9%, sprites 89.1% | 0% | ok |
+| FIFA Soccer 96 (USA, Europe) (En,Fr,De,Es) | 1 | 0.1% | 3 |  |  | ok |
+| From TV Animation Slam Dunk - Shouri e no Starting 5 (Japan) | 204 | 23.7% | 27 | BG 98.5%, sprites 100% | 0% | ok |
+| Gamble Panic (Japan) | 878 | 100% | 31 | BG 93.9%, sprites 99.5% | 0% | ok |
+| Gear Works (USA) | 898 | 100% | 3 | BG 97%, sprites 70.3% | 0% | ok |
+| George Foreman's KO Boxing (USA, Europe) | 336 | 38.5% | 2251 | BG 92.5%, sprites 100% | 0% | ok |
+| Global Gladiators (Europe) | 887 | 100% | 47 | BG 93.6%, sprites 100% | 0% | ok |
+| Honoo no Toukyuuji - Dodge Danpei (Japan) | 834 | 100% | 135 | BG 99.9%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
+| Hook (USA) | 831 | 100% | 39 | BG 96.2%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
+| Hurricanes (Europe) | 441 | 58.6% | 163 | BG 96.1%, BG (priority tiles) 100%, sprites 72.6% | 0% | ok |
+| Incredible Hulk, The (USA, Europe) | 895 | 99.8% | 7 | BG 94.1%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
+| Indiana Jones and the Last Crusade (USA, Europe, Brazil) (En) | 898 | 100% | 3 | BG 94.5%, BG (priority tiles) 99.6%, sprites 100% | 0% | ok |
+| Itchy & Scratchy Game, The (USA, Europe) | 885 | 100% | 11 | BG 100%, sprites 98.9% | 0% | ok |
+| J.League GG Pro-Striker '94 (Japan) | 888 | 100% | 43 | BG 100%, sprites 100% | 0% | ok |
+| James Bond 007 - The Duel (Europe) | 898 | 100% | 3 | BG 98%, BG (priority tiles) 96.9%, sprites 94.6% | 0% | ok |
+| James Pond 3 - Operation Starfi5h (Europe) | 891 | 100% | 3 | BG 96.1%, BG (priority tiles) 99.2%, sprites 84.5% | 0% | ok |
+| James Pond II - Codename RoboCod (USA) | 898 | 100% | 3 | BG 94.7%, BG (priority tiles) 92.4%, sprites 100% | 0% | ok |
+| Journey from Darkness - Strider Returns (USA, Europe) | 898 | 100% | 3 | BG 97.8%, BG (priority tiles) 100%, sprites 99.9% | 0% | ok |
+| Jungle Book, The (USA) | 839 | 100% | 27 | BG 93.6%, BG (priority tiles) 99.6%, sprites 91% | 0% | ok |
+| Kaitou Saint Tail (Japan) | 844 | 100% | 27 | BG 96.8%, sprites 98.9% | 0% | ok |
+| Kawasaki Superbike Challenge (USA) | 898 | 100% | 3 | BG 98.3%, sprites 100% | 0% | ok |
+| Krusty's Fun House (USA, Europe) | 294 | 32.8% | 2419 | BG 94.1%, sprites 100% | 0% | ok |
+| Land of Illusion Starring Mickey Mouse (USA, Europe, Brazil) (En) | 856 | 100% | 27 | BG 96.6%, sprites 100% | 0% | ok |
+| Last Action Hero (USA) | 825 | 100% | 39 | BG 95.6%, sprites 100% | 0% | ok |
+| Lemmings (World) | 866 | 100% | 15 | BG 95.8%, sprites 100% | 0% | ok |
+| Lion King, The (USA) | 801 | 100% | 47 | BG 96.1%, sprites 100% | 0% | ok |
+| Lucky Dime Caper Starring Donald Duck, The (USA, Europe, Brazil) (En) | 878 | 100% | 23 | BG 96.3%, sprites 99.7% | 0% | ok |
+| Madden 96 (USA, Europe) | 897 | 100% | 7 | BG 96.9%, sprites 100% | 0% | ok |
+| Madden NFL 95 (USA) | 897 | 100% | 7 | BG 97.4%, sprites 100% | 0% | ok |
+| Man Overboard! (Europe) | 849 | 100% | 7 | BG 96.3%, BG (priority tiles) 94.3%, sprites 87.5% | 0% | ok |
+| Micro Machines (USA, Europe) | 872 | 100% | 15 | BG 100%, BG (priority tiles) 96.5%, sprites 91.6% | 0% | ok |
+| Micro Machines 2 - Turbo Tournament (Europe) | 822 | 100% | 27 | BG 94.4%, BG (priority tiles) 96.5%, sprites 95% | 0% | ok |
+| Mighty Morphin Power Rangers (USA, Europe) | 1 | 0.1% | 3 |  |  | ok |
+| Mortal Kombat (USA, Europe) | 884 | 98.6% | 15 | BG 97.7%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
+| Mortal Kombat 3 (Europe) | 839 | 100% | 19 | BG 98.4%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
+| Mortal Kombat II (World) | 881 | 98.2% | 19 | BG 95.2%, BG (priority tiles) 96.8%, sprites 99.9% | 0% | ok |
+| Paperboy (USA, Europe) | 703 | 78.8% | 639 | BG 95.9%, sprites 99.8% | 0% | ok |
+| Paperboy 2 (USA) | 2 | 0.2% | 3 |  |  | ok |
+| Pete Sampras Tennis (USA, Europe) | 860 | 100% | 7 | BG 100%, BG (priority tiles) 96.7%, sprites 79.1% | 0% | ok |
+| Poker Face Paul's Blackjack (USA) | 760 | 100% | 63 | BG 95.5%, sprites 100% | 0% | ok |
+| Poker Face Paul's Solitaire (USA) | 756 | 100% | 75 | BG 96.1%, sprites 100% | 0% | ok |
+| Primal Rage (USA, Europe) | 886 | 100% | 3 | BG 97.3%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
+| Pro Yakyuu '91, The (Japan) | 547 | 68.1% | 35 | BG 96.1%, sprites 97.7% | 0% | ok |
+| Psychic World (USA, Europe, Brazil) (En) (Rev 1) | 552 | 62.7% | 1387 | BG 96%, BG (priority tiles) 100%, sprites 92.1% | 0% | ok |
+| Revenge of Drancon (USA, Brazil) (En) | 862 | 100% | 63 | BG 95.9%, sprites 100% | 0% | ok |
+| Rise of the Robots (USA, Europe) | 893 | 100% | 23 | BG 96.8%, BG (priority tiles) 100%, sprites 9.3% | 0% | ok |
+| Road Rash (USA) | 895 | 100% | 15 | BG 95.9%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
+| RoboCop 3 (World) | 859 | 100% | 19 | BG 94.6%, BG (priority tiles) 98.8%, sprites 94.1% | 0% | ok |
+| RoboCop versus The Terminator (USA, Europe) | 897 | 100% | 7 | BG 97%, BG (priority tiles) 94.3%, sprites 99.9% | 0% | ok |
+| Samurai Shodown (USA) | 613 | 71.9% | 91 | BG 96.9%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
+| Sensible Soccer - European Champions (Europe) | 853 | 100% | 23 | BG 98.8% |  | ok |
+| Shaq Fu (USA) | 895 | 100% | 15 | BG 98.4%, sprites 99.9% | 0% | ok |
+| Shinobi (World) (Rev A) | 889 | 100% | 11 | BG 94.9%, BG (priority tiles) 100%, sprites 91.9% | 0% | ok |
+| Simpsons, The - Bart vs. the Space Mutants (USA, Europe) | 759 | 100% | 155 | BG 96%, BG (priority tiles) 100%, sprites 97.4% | 0% | ok |
+| Simpsons, The - Bart vs. the World (World) | 619 | 100% | 75 | BG 98.8%, BG (priority tiles) 100%, sprites 82.8% | 0% | ok |
+| Simpsons, The - Bartman Meets Radioactive Man (USA) | 862 | 100% | 15 | BG 96.5%, sprites 100% | 0% | ok |
+| Smurfs, The (Europe) (En,Fr,De,Es) | 823 | 100% | 67 | BG 95.1%, sprites 99% | 0% | ok |
+| Sonic Drift (Japan) (En) | 796 | 100% | 59 | BG 95.9%, sprites 95.7% | 0% | ok |
+| Sonic Drift 2 (World) | 787 | 100% | 59 | BG 95.4%, sprites 100% | 0% | ok |
+| Sonic The Hedgehog (Japan, USA) (En) | 864 | 100% | 23 | BG 95.1%, BG (priority tiles) 95.3%, sprites 100% | 0% | ok |
+| Sonic The Hedgehog 2 (World) | 894 | 100% | 15 | BG 94.5%, BG (priority tiles) 96.7%, sprites 96.4% | 0% | ok |
+| Spider-Man - Return of the Sinister Six (USA, Europe) | 852 | 100% | 39 | BG 94.4%, sprites 100% | 0% | ok |
+| Spider-Man - X-Men - Arcade's Revenge (USA) | 789 | 100% | 143 | BG 96.6%, BG (priority tiles) 100%, sprites 99.9% | 0% | ok |
+| Star Wars (USA, Europe) | 121 | 13.5% | 1019 | BG 95.8%, BG (priority tiles) 97.8%, sprites 100% | 0% | ok |
+| Striker (Europe) (En,Fr,De,Es,It) | 830 | 100% | 15 | BG 95.9%, BG (priority tiles) 100%, sprites 100% | 0% | ok |
+| Super Monaco GP (USA, Europe, Brazil) (En) | 837 | 100% | 43 | BG 97.2%, sprites 95.7% | 0% | ok |
+| Super Smash T.V. (World) | 812 | 100% | 187 | BG 98.7%, BG (priority tiles) 100%, sprites 93.9% | 0% | ok |
+| Super Space Invaders (USA, Europe) | 898 | 100% | 3 | BG 93.8%, BG (priority tiles) 94.4%, sprites 99% | 0% | ok |
+| T2 - The Arcade Game (USA, Europe) | 887 | 100% | 47 | BG 99%, BG (priority tiles) 100%, sprites 97.4% | 0% | ok |
+| Taisen Mahjong HaoPai (Japan) | 856 | 100% | 19 | BG 100%, BG (priority tiles) 100%, sprites 98.2% | 0% | ok |
+| Taisen Mahjong HaoPai 2 (Japan) | 864 | 100% | 19 | BG 97.2%, BG (priority tiles) 100%, sprites 99% | 0% | ok |
+| Tama & Friends - 3 Choume Kouen Tamalympic (Japan) | 893 | 100% | 11 | BG 93%, BG (priority tiles) 100%, sprites 99.3% | 0% | ok |
+| Tengen World Cup Soccer (USA, Europe) | 885 | 100% | 43 | BG 100%, sprites 100% | 0% | ok |
+| Terminator 2 - Judgment Day (World) | 793 | 100% | 23 | BG 96.3%, sprites 99.3% | 0% | ok |
+| Terminator, The (USA, Europe) | 840 | 100% | 103 | BG 94.5%, BG (priority tiles) 98.6%, sprites 100% | 0% | ok |
+| Tesserae (USA) | 884 | 100% | 23 | BG 99.7%, sprites 100% | 0% | ok |
+| Ultimate Soccer (Japan, Europe, Brazil) (En,Fr,De,Es,It) | 793 | 100% | 15 | BG 97.4%, sprites 100% | 0% | ok |
+| Vampire - Master of Darkness (USA) | 846 | 100% | 19 | BG 97.5%, BG (priority tiles) 97.1%, sprites 93.2% | 0% | ok |
+| VR Troopers (USA, Europe, Brazil) (En) | 819 | 100% | 39 | BG 92.4%, BG (priority tiles) 98.9%, sprites 99.7% | 0% | ok |
+| Wagyan Land (Japan) | 876 | 100% | 7 | BG 96%, BG (priority tiles) 97%, sprites 100% | 0% | ok |
+| Winter Olympics (USA, Europe) (En,Fr,De,Es,It,Pt,Sv,No) | 898 | 100% | 3 | BG 97.7%, sprites 92.8% | 0% | ok |
+| Wizard Pinball (Europe) | 898 | 100% | 3 | BG 95.9%, BG (priority tiles) 100%, sprites 97.7% | 0% | ok |
+| Wolfchild (Europe) | 887 | 100% | 7 | BG 93.5%, BG (priority tiles) 99.7%, sprites 96.4% | 0% | ok |
+| World Class Leaderboard (USA, Europe) | 457 | 50.9% | 3 | BG 100%, BG (priority tiles) 100% |  | ok |
+| Yu Yu Hakusho - Horobishimono no Gyakushuu (Japan) | 876 | 100% | 31 | BG 96.8%, sprites 99.9% | 0% | ok |
+| Yu Yu Hakusho II - Gekitou! Nanakyou no Tatakai (Japan) | 881 | 100% | 15 | BG 95%, BG (priority tiles) 100%, sprites 99.8% | 0% | ok |
+| Zool - Ninja of the 'Nth' Dimension (USA) | 834 | 100% | 7 | BG 96.7%, BG (priority tiles) 98.1%, sprites 97.6% | 0% | ok |
 
 ## BG priority tiles in front of sprites
 
@@ -349,136 +351,136 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input; the layer r
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| Aa Harimanada (Japan) | 81 | 9.2% | 384 | BG 96.5%, BG (priority tiles) 100%, sprites 78.7% | 0% | ok |
-| Adventures of Batman & Robin, The (USA, Europe, Brazil) (En) | 5 | 0.6% | 1448 | BG 97.7%, BG (priority tiles) 100%, sprites 98.4% | 0% | ok |
-| Aladdin (USA, Europe, Brazil) (En) | 4 | 0.5% | 3460 | BG 93.3%, BG (priority tiles) 96.9%, sprites 98.2% | 0% | ok |
-| Alien 3 (USA, Europe) | 93 | 10.4% | 680 | BG 97.2%, BG (priority tiles) 98%, sprites 94.6% | 0% | ok |
-| Alien Syndrome (Europe) | 65 | 7.5% | 2476 | BG 98.3%, BG (priority tiles) 100%, sprites 89.2% | 0% | ok |
-| Archer Maclean's Dropzone (Europe) | 75 | 8.5% | 8 | BG 99.8%, BG (priority tiles) 96.5%, sprites 8.4% | 0% | ok |
-| Arena (USA, Europe) | 338 | 42.4% | 824 | BG 87.9%, BG (priority tiles) 98.2%, sprites 94.9% | 0% | ok |
-| Asterix and the Great Rescue (USA, Brazil) (En) | 341 | 39.8% | 812 | BG 95.6%, BG (priority tiles) 95.2%, sprites 65.6% | 0% | ok |
-| Ax Battler - A Legend of Golden Axe (USA, Europe, Brazil) (En) | 12 | 1.3% | 340 | BG (priority tiles) 100%, sprites 0% | 0% | ok |
-| Batman Returns (World) | 18 | 2.1% | 3000 | BG 97%, BG (priority tiles) 100%, sprites 83.2% | 0% | ok |
-| Berenstain Bears' Camping Adventure, The (USA) | 168 | 20.6% | 392 | BG 98.6%, BG (priority tiles) 100%, sprites 70.8% | 0% | ok |
-| Bishoujo Senshi Sailor Moon S (Japan) | 7 | 0.8% | 1904 | BG 99.3%, BG (priority tiles) 100%, sprites 74.4% | 0% | ok |
-| Bram Stoker's Dracula (USA) | 10 | 1.2% | 2580 | BG 95.6%, BG (priority tiles) 100%, sprites 92.5% | 0% | ok |
-| Bubble Bobble (USA) | 105 | 11.8% | 808 | BG 98.4%, BG (priority tiles) 100%, sprites 97.1% | 0% | ok |
-| Bust-A-Move (USA) | 179 | 21.2% | 636 | BG 98.5%, BG (priority tiles) 100%, sprites 83.1% | 0% | ok |
-| Car Licence (Japan) | 144 | 17.2% | 640 | BG 97.4%, BG (priority tiles) 100%, sprites 69.9% | 0% | ok |
-| Championship Hockey (Europe) | 17 | 2% | 2736 | BG 98.4%, BG (priority tiles) 100%, sprites 96.9% | 0% | ok |
-| Chicago Syndicate (USA, Brazil) (En) | 156 | 19.7% | 2200 | BG 98%, BG (priority tiles) 100%, sprites 79.8% | 0% | ok |
-| Chuck Rock (World) | 1 | 0.1% | 1512 | BG 98.6%, BG (priority tiles) 100%, sprites 82.3% | 0% | ok |
-| Chuck Rock II - Son of Chuck (USA) | 665 | 74.1% | 916 | BG 95%, BG (priority tiles) 97.1%, sprites 90.3% | 0% | ok |
-| CJ Elephant Fugitive (USA, Europe) | 128 | 14.5% | 8 | BG 96.2%, BG (priority tiles) 96.5%, sprites 64.4% | 0% | ok |
-| Coca-Cola Kid (Japan) | 20 | 2.2% | 1504 | BG 96.2%, BG (priority tiles) 100%, sprites 44.1% | 0% | ok |
-| Cosmic Spacehead (USA, Europe) | 41 | 5.2% | 8 | BG 100%, BG (priority tiles) 96.5%, sprites 3.3% | 0% | ok |
-| CutThroat Island (USA) | 12 | 1.4% | 2800 | BG 97.3%, BG (priority tiles) 95%, sprites 74% | 0% | ok |
-| Daffy Duck in Hollywood (Europe, Brazil) (En,Fr,De,Es,It) | 66 | 7.3% | 1028 | BG 92.5%, BG (priority tiles) 96.4%, sprites 64.1% | 0% | ok |
-| Deep Duck Trouble Starring Donald Duck (USA, Europe) | 223 | 25.3% | 644 | BG 95.8%, BG (priority tiles) 95.3%, sprites 65.4% | 0% | ok |
-| Defenders of Oasis (USA, Europe) | 183 | 20.4% | 52 | BG 96.8%, BG (priority tiles) 98.1%, sprites 60.2% | 0% | ok |
-| Desert Speedtrap Starring Road Runner and Wile E. Coyote (USA, Brazil) (En) | 15 | 1.7% | 2000 | BG 95.2%, BG (priority tiles) 98.8%, sprites 87.2% | 0% | ok |
-| Donald no Magical World (Japan) (En,Ja) | 32 | 3.8% | 2356 | BG 96.1%, BG (priority tiles) 100%, sprites 69.6% | 0% | ok |
-| Doraemon - Noranosuke no Yabou (Japan) | 128 | 15.1% | 2064 | BG 98%, BG (priority tiles) 100%, sprites 89.9% | 0% | ok |
-| Doraemon - Waku Waku Pocket Paradise (Japan) | 53 | 6.6% | 1120 | BG 97.5%, BG (priority tiles) 100%, sprites 79.9% | 0% | ok |
-| Dr. Robotnik's Mean Bean Machine (USA, Europe) | 46 | 5.5% | 1912 | BG 97%, BG (priority tiles) 100%, sprites 85% | 0% | ok |
-| Dragon Crystal (USA, Europe) | 47 | 5.4% | 512 | BG 99%, BG (priority tiles) 100%, sprites 91.6% | 0% | ok |
-| Ernie Els Golf (Europe) (En,Fr,De,Es,It) | 70 | 7.9% | 8 | BG 100%, BG (priority tiles) 96.5%, sprites 2% | 0% | ok |
-| Factory Panic (Europe, Brazil) (En) | 31 | 3.5% | 436 | BG 98.9%, BG (priority tiles) 100%, sprites 74% | 0% | ok |
-| Fantasy Zone (USA, Brazil) (En) | 160 | 18.6% | 564 | BG (priority tiles) 100%, sprites 77.2% | 0% | ok |
-| Fatal Fury Special (USA) | 102 | 11.8% | 476 | BG 100%, BG (priority tiles) 100%, sprites 83.6% | 0% | ok |
-| Fred Couples Golf (USA) | 139 | 16.4% | 1248 | BG 93%, BG (priority tiles) 100%, sprites 96.3% | 0% | ok |
-| G-LOC - Air Battle (USA, Europe, Brazil) (En) | 54 | 6.2% | 1360 | BG 94.2%, BG (priority tiles) 100%, sprites 88.7% | 0% | ok |
-| Galaga 2 (Europe) | 207 | 23.4% | 288 | BG 90.8%, BG (priority tiles) 100%, sprites 94.6% | 0% | ok |
-| GG Portrait - Pai Chen (Japan) | 256 | 29.6% | 1584 | BG 99.5%, BG (priority tiles) 100%, sprites 31.4% | 0% | ok |
-| GG Portrait - Yuuki Akira (Japan) | 41 | 4.7% | 2552 | BG 90.7%, BG (priority tiles) 100%, sprites 80.3% | 0% | ok |
-| Greendog - The Beached Surfer Dude! (USA, Brazil) (En) | 314 | 35.3% | 360 | BG 98.6%, BG (priority tiles) 100%, sprites 99.2% | 0% | ok |
-| Griffin (Japan) | 50 | 5.6% | 908 | BG 98.4%, BG (priority tiles) 100%, sprites 87.3% | 0% | ok |
-| Gunstar Heroes (Japan) | 197 | 22.1% | 576 | BG 95.8%, BG (priority tiles) 100%, sprites 98.8% | 0% | ok |
-| Halley Wars (USA, Europe, Brazil) (En) | 78 | 9.2% | 328 | BG 99.3%, BG (priority tiles) 100%, sprites 54.6% | 0% | ok |
-| Home Alone (USA, Europe, Brazil) (En) | 197 | 23.2% | 1504 | BG 99.5%, BG (priority tiles) 100%, sprites 73.7% | 0% | ok |
-| Hyokkori Hyoutan-jima - Hyoutan-jima no Daikoukai (Japan) | 149 | 17% | 256 | BG 100%, BG (priority tiles) 100%, sprites 46.8% | 0% | ok |
-| Indiana Jones and the Last Crusade (USA, Europe, Brazil) (En) | 8 | 0.9% | 3140 | BG 93.7%, BG (priority tiles) 100%, sprites 99.8% | 0% | ok |
-| J.League Soccer - Dream Eleven (Japan) | 9 | 1% | 3360 | BG 98.1%, BG (priority tiles) 100%, sprites 93.4% | 0% | ok |
-| James Bond 007 - The Duel (Europe) | 66 | 7.3% | 1432 | BG 94.7%, BG (priority tiles) 96.9%, sprites 79.8% | 0% | ok |
-| James Pond 3 - Operation Starfi5h (Europe) | 102 | 11.4% | 2692 | BG 93.7%, BG (priority tiles) 100%, sprites 64.8% | 0% | ok |
-| Journey from Darkness - Strider Returns (USA, Europe) | 32 | 3.6% | 492 | BG 75.1%, BG (priority tiles) 100%, sprites 92.3% | 0% | ok |
-| Jungle Book, The (USA) | 495 | 58.9% | 1380 | BG 93%, BG (priority tiles) 100%, sprites 90.5% | 0% | ok |
-| Kenyuu Densetsu Yaiba (Japan) | 251 | 28.6% | 1460 | BG 99.2%, BG (priority tiles) 100%, sprites 84.9% | 0% | ok |
-| KLAX (USA, Europe) | 9 | 1% | 2100 | BG 98.1%, BG (priority tiles) 100%, sprites 86.3% | 0% | ok |
-| Kuni-chan no Game Tengoku (Japan) | 12 | 1.3% | 1532 | BG 96.8%, BG (priority tiles) 100%, sprites 59.7% | 0% | ok |
-| Kuni-chan no Game Tengoku Part 2 (Japan) | 100 | 11.1% | 832 | BG 100%, BG (priority tiles) 100%, sprites 0.8% | 0% | ok |
-| Legend of Illusion Starring Mickey Mouse (USA, Europe) | 378 | 43.1% | 2084 | BG 99.4%, BG (priority tiles) 100%, sprites 76% | 0% | ok |
-| Lost World, The - Jurassic Park (USA) | 381 | 44.3% | 2012 | BG 99.2%, BG (priority tiles) 100%, sprites 85% | 0% | ok |
-| Lunar - Sanposuru Gakuen (Japan) | 216 | 24.4% | 1264 | BG 99.3%, BG (priority tiles) 100%, sprites 49.9% | 0% | ok |
-| Madou Monogatari A - Dokidoki Vacation (Japan) | 1 | 0.1% | 2552 | BG 90.7%, BG (priority tiles) 100%, sprites 98.9% | 0% | ok |
-| Madou Monogatari II - Arle 16-Sai (Japan) | 20 | 2.3% | 88 | BG (priority tiles) 100%, sprites 27.2% | 0% | ok |
-| Madou Monogatari III - Kyuukyoku Joou-sama (Japan) (Rev A) | 50 | 5.7% | 552 | BG 95.6%, BG (priority tiles) 100%, sprites 94.9% | 0% | ok |
-| Man Overboard! (Europe) | 143 | 16.9% | 8 | BG 96.8%, BG (priority tiles) 95.9%, sprites 55% | 0% | ok |
-| Mappy (Japan) | 260 | 30.9% | 924 | BG 100%, BG (priority tiles) 100%, sprites 62.8% | 0% | ok |
-| Marko's Magic Football (Europe) (En,Fr,De,Es) | 11 | 1.2% | 2016 | BG 96.8%, BG (priority tiles) 100%, sprites 82.5% | 0% | ok |
-| Mickey's Ultimate Challenge (USA) | 417 | 46.6% | 1928 | BG 99.4%, BG (priority tiles) 100%, sprites 48.2% | 0% | ok |
-| Micro Machines (USA, Europe) | 71 | 8.1% | 12 | BG 100%, BG (priority tiles) 96.5%, sprites 1.9% | 0% | ok |
-| Micro Machines 2 - Turbo Tournament (Europe) | 70 | 8.5% | 120 | BG 100%, BG (priority tiles) 96.5%, sprites 2% | 0% | ok |
-| Mighty Morphin Power Rangers (USA, Europe) | 203 | 23.8% | 2128 | BG 97.3%, BG (priority tiles) 100%, sprites 95.7% | 0% | ok |
-| Mighty Morphin Power Rangers - The Movie (USA, Europe, Brazil) (En) | 299 | 35.1% | 1020 | BG 95.8%, BG (priority tiles) 100%, sprites 87.3% | 0% | ok |
-| Mortal Kombat II (World) | 7 | 0.8% | 2336 | BG 94.8%, BG (priority tiles) 100%, sprites 88.4% | 0% | ok |
-| Nazo Puyo (Japan) (Rev 1) | 80 | 9.3% | 408 | BG 98.2%, BG (priority tiles) 100%, sprites 87.3% | 0% | ok |
-| Nazo Puyo - Arle no Roux (Japan) | 161 | 18% | 184 | BG 98%, BG (priority tiles) 100%, sprites 81.2% | 0% | ok |
-| Nazo Puyo 2 (Japan) | 66 | 7.6% | 1368 | BG 98.1%, BG (priority tiles) 100%, sprites 74.8% | 0% | ok |
-| NBA Jam - Tournament Edition (World) | 83 | 13% | 2648 | BG 97.5%, BG (priority tiles) 100%, sprites 91.2% | 0% | ok |
-| Neko Daisuki! (Japan) | 20 | 2.3% | 380 | BG 99.5%, BG (priority tiles) 100%, sprites 58.7% | 0% | ok |
-| NFL '95 (USA) | 14 | 1.8% | 2556 | BG 97.4%, BG (priority tiles) 100%, sprites 99.3% | 0% | ok |
-| NHL All-Star Hockey (USA) | 73 | 8.6% | 3048 | BG 97.8%, BG (priority tiles) 100%, sprites 98.3% | 0% | ok |
-| Ninja Gaiden (USA, Europe, Brazil) (En) | 11 | 1.3% | 2012 | BG 99.3%, BG (priority tiles) 100%, sprites 79.4% | 0% | ok |
-| Pete Sampras Tennis (USA, Europe) | 175 | 20.3% | 8 | BG 100%, BG (priority tiles) 96.7%, sprites 63% | 0% | ok |
-| Phantom 2040 (USA, Europe) | 256 | 29.3% | 1924 | BG 98.6%, BG (priority tiles) 100%, sprites 93.2% | 0% | ok |
-| Poker Face Paul's Gin (USA) | 175 | 19.6% | 352 | BG 99.8%, BG (priority tiles) 100%, sprites 64.3% | 0% | ok |
-| Power Strike II (Japan, Europe) (En) | 107 | 12.3% | 776 | BG 90.8%, BG (priority tiles) 100%, sprites 85.6% | 0% | ok |
-| Psychic World (USA, Europe, Brazil) (En) (Rev 1) | 552 | 62.7% | 1388 | BG 96%, BG (priority tiles) 100%, sprites 92.1% | 0% | ok |
-| Putt & Putter (USA, Europe, Brazil) (En) | 174 | 19.4% | 616 | BG (priority tiles) 100%, sprites 42.2% | 0% | ok |
-| Puyo Puyo (Japan) (En,Ja) | 731 | 84.7% | 324 | BG 98.1%, BG (priority tiles) 100%, sprites 65.4% | 0% | ok |
-| Puyo Puyo Tsuu (Japan) | 79 | 8.9% | 476 | BG 99%, BG (priority tiles) 100%, sprites 57% | 0% | ok |
-| Puzzle & Action - Ichidanto-R (Japan) | 140 | 16.8% | 688 | BG 95.2%, BG (priority tiles) 100%, sprites 86.1% | 0% | ok |
-| Quiz Gear Fight!!, The (Japan) | 26 | 3.1% | 768 | BG 98.9%, BG (priority tiles) 100%, sprites 96.6% | 0% | ok |
-| Rise of the Robots (USA, Europe) | 16 | 1.8% | 2740 | BG 94.6%, BG (priority tiles) 100%, sprites 91.1% | 0% | ok |
-| Ristar (World) | 73 | 9.7% | 36 | BG (priority tiles) 100%, sprites 95.8% | 0% | ok |
-| Shinobi (World) (Rev A) | 145 | 16.3% | 540 | BG 94.9%, BG (priority tiles) 100%, sprites 38.2% | 0% | ok |
-| Simpsons, The - Bart vs. the Space Mutants (USA, Europe) | 66 | 8.7% | 1900 | BG 99.8%, BG (priority tiles) 100%, sprites 56.4% | 0% | ok |
-| Slider (USA, Europe) | 167 | 19.2% | 900 | BG 98.1%, BG (priority tiles) 100%, sprites 88.3% | 0% | ok |
-| Sonic Blast (World) | 56 | 6.7% | 1324 | BG 94.6%, BG (priority tiles) 100%, sprites 71.1% | 0% | ok |
-| Sonic Chaos (USA, Europe, Brazil) (En) | 223 | 24.9% | 432 | BG 98.4%, BG (priority tiles) 100%, sprites 82.1% | 0% | ok |
-| Sonic Spinball (USA, Europe, Brazil) (En) | 133 | 15.1% | 1272 | BG 99%, BG (priority tiles) 100%, sprites 80.2% | 0% | ok |
-| Sonic The Hedgehog - Triple Trouble (USA, Europe, Brazil) (En) | 381 | 42.6% | 996 | BG 98.2%, BG (priority tiles) 100%, sprites 86.9% | 0% | ok |
-| Sonic The Hedgehog 2 (World) | 59 | 6.6% | 464 | BG 100%, BG (priority tiles) 96.8%, sprites 7.1% | 0% | ok |
-| Star Trek - The Next Generation - The Advanced Holodeck Tutorial (USA) | 255 | 32.2% | 136 | BG 99.4%, BG (priority tiles) 100%, sprites 92.9% | 0% | ok |
-| Star Trek Generations - Beyond the Nexus (USA) | 251 | 30.9% | 68 | BG 99.9%, BG (priority tiles) 100%, sprites 86.7% | 0% | ok |
-| Streets of Rage (World) | 139 | 15.8% | 2216 | BG 98.5%, BG (priority tiles) 100%, sprites 92.6% | 0% | ok |
-| Streets of Rage 2 (World) | 465 | 52.8% | 1572 | BG 98.5%, BG (priority tiles) 100%, sprites 83.7% | 0% | ok |
-| Super Momotarou Dentetsu III (Japan) | 75 | 8.8% | 308 | BG 87.5%, BG (priority tiles) 100%, sprites 48.2% | 0% | ok |
-| Super Smash T.V. (World) | 370 | 45.5% | 480 | BG 98.4%, BG (priority tiles) 100%, sprites 91.1% | 0% | ok |
-| Super Space Invaders (USA, Europe) | 118 | 13.1% | 468 | BG 92.4%, BG (priority tiles) 96.9%, sprites 92.6% | 0% | ok |
-| Super Star Wars - Return of the Jedi (USA, Europe) | 435 | 52.2% | 1856 | BG 99.9%, BG (priority tiles) 100%, sprites 92.9% | 0% | ok |
-| Surf Ninjas (USA, Europe, Brazil) (En) | 196 | 22.2% | 1832 | BG 98%, BG (priority tiles) 100%, sprites 75.8% | 0% | ok |
-| Sylvan Tale (Japan) | 61 | 6.8% | 3060 | BG 98.5%, BG (priority tiles) 100%, sprites 68.1% | 0% | ok |
-| T2 - The Arcade Game (USA, Europe) | 10 | 1.1% | 3156 | BG 97.6%, BG (priority tiles) 100%, sprites 97.1% | 0% | ok |
-| Tails no Skypatrol (Japan) | 6 | 0.7% | 264 | BG 98.1%, BG (priority tiles) 100%, sprites 88.9% | 0% | ok |
-| Taisen Mahjong HaoPai (Japan) | 19 | 2.2% | 1956 | BG 100%, BG (priority tiles) 100%, sprites 46.9% | 0% | ok |
-| Taisen Mahjong HaoPai 2 (Japan) | 20 | 2.3% | 2300 | BG 100%, BG (priority tiles) 100%, sprites 44.6% | 0% | ok |
-| TaleSpin (USA, Europe, Brazil) (En) | 143 | 16.4% | 1244 | BG 98.8%, BG (priority tiles) 100%, sprites 91.4% | 0% | ok |
-| Tama & Friends - 3 Choume Kouen Tamalympic (Japan) | 54 | 6% | 756 | BG 94.5%, BG (priority tiles) 100%, sprites 89.7% | 0% | ok |
-| Tatakae! Pro Yakyuu Twin League (Japan) | 27 | 3.1% | 512 | BG 96.4%, BG (priority tiles) 100%, sprites 64.2% | 0% | ok |
-| Taz in Escape from Mars (USA, Europe, Brazil) (En) | 617 | 70.9% | 1128 | BG 99%, BG (priority tiles) 100%, sprites 48.6% | 0% | ok |
-| Taz-Mania (USA, Europe, Brazil) (En) | 2 | 0.2% | 3004 | BG 98%, BG (priority tiles) 100%, sprites 98% | 0% | ok |
-| Vampire - Master of Darkness (USA) | 25 | 3% | 3028 | BG 96.4%, BG (priority tiles) 97.1%, sprites 62% | 0% | ok |
-| Virtua Fighter Animation (USA, Europe) | 45 | 5.1% | 1252 | BG 99.5%, BG (priority tiles) 100%, sprites 26.2% | 0% | ok |
-| VR Troopers (USA, Europe, Brazil) (En) | 179 | 21.8% | 2532 | BG 88.6%, BG (priority tiles) 99.8%, sprites 99.1% | 0% | ok |
-| Wizard Pinball (Europe) | 335 | 37.3% | 1444 | BG 95%, BG (priority tiles) 100%, sprites 96.2% | 0% | ok |
-| Wolfchild (Europe) | 297 | 33.4% | 2012 | BG 92.5%, BG (priority tiles) 100%, sprites 95.2% | 0% | ok |
-| Wonder Boy - The Dragon's Trap (Europe) | 744 | 84.1% | 616 | BG 96.2%, BG (priority tiles) 100%, sprites 86.2% | 0% | ok |
-| X-Men (USA) | 119 | 13.6% | 772 | BG (priority tiles) 100%, sprites 47.8% | 0% | ok |
-| X-Men - Gamemaster's Legacy (USA, Europe) | 31 | 3.7% | 860 | BG (priority tiles) 100%, sprites 40.2% | 0% | ok |
-| X-Men - Mojo World (USA) | 32 | 3.8% | 872 | BG (priority tiles) 100%, sprites 18.6% | 0% | ok |
-| Yu Yu Hakusho II - Gekitou! Nanakyou no Tatakai (Japan) | 9 | 1% | 2680 | BG 89.6%, BG (priority tiles) 100%, sprites 95.2% | 0% | ok |
-| Zool - Ninja of the 'Nth' Dimension (USA) | 281 | 33.7% | 544 | BG 96.4%, BG (priority tiles) 99.1%, sprites 94.8% | 0% | ok |
-| Zoop (USA) | 150 | 16.7% | 2404 | BG 99.7%, BG (priority tiles) 100%, sprites 70.8% | 0% | ok |
+| Aa Harimanada (Japan) | 80 | 9.1% | 383 | BG 96.5%, BG (priority tiles) 100%, sprites 78.8% | 0% | ok |
+| Adventures of Batman & Robin, The (USA, Europe, Brazil) (En) | 4 | 0.4% | 2495 | BG 97.2%, BG (priority tiles) 100%, sprites 98.5% | 0% | ok |
+| Aladdin (USA, Europe, Brazil) (En) | 4 | 0.5% | 3459 | BG 93.3%, BG (priority tiles) 96.9%, sprites 98.2% | 0% | ok |
+| Alien 3 (USA, Europe) | 95 | 10.6% | 679 | BG 97.3%, BG (priority tiles) 98%, sprites 94.5% | 0% | ok |
+| Alien Syndrome (Europe) | 64 | 7.3% | 2475 | BG 98.3%, BG (priority tiles) 100%, sprites 89% | 0% | ok |
+| Archer Maclean's Dropzone (Europe) | 74 | 8.4% | 7 | BG 99.9%, BG (priority tiles) 96.5%, sprites 5.2% | 0% | ok |
+| Arena (USA, Europe) | 338 | 42.3% | 827 | BG 87.9%, BG (priority tiles) 98.2%, sprites 95% | 0% | ok |
+| Asterix and the Great Rescue (USA, Brazil) (En) | 340 | 39.8% | 815 | BG 95.8%, BG (priority tiles) 95%, sprites 65.8% | 0% | ok |
+| Batman Returns (World) | 18 | 2.1% | 2999 | BG 97%, BG (priority tiles) 100%, sprites 83.2% | 0% | ok |
+| Beavis and Butt-Head (USA, Europe) | 1 | 0.1% | 3035 | BG 95%, BG (priority tiles) 100%, sprites 86.6% | 0% | ok |
+| Berenstain Bears' Camping Adventure, The (USA) | 167 | 20.5% | 395 | BG 98.6%, BG (priority tiles) 100%, sprites 70.7% | 0% | ok |
+| Bishoujo Senshi Sailor Moon S (Japan) | 7 | 0.8% | 1903 | BG 99.3%, BG (priority tiles) 100%, sprites 75.4% | 0% | ok |
+| Bram Stoker's Dracula (USA) | 10 | 1.2% | 2583 | BG 95.6%, BG (priority tiles) 100%, sprites 92.9% | 0% | ok |
+| Bubble Bobble (USA) | 105 | 11.8% | 807 | BG 98.4%, BG (priority tiles) 100%, sprites 97% | 0% | ok |
+| Bust-A-Move (USA) | 181 | 21.4% | 635 | BG 98.5%, BG (priority tiles) 100%, sprites 83.2% | 0% | ok |
+| Car Licence (Japan) | 145 | 17.3% | 639 | BG 97.4%, BG (priority tiles) 100%, sprites 69.9% | 0% | ok |
+| Championship Hockey (Europe) | 17 | 1.9% | 2735 | BG 98.4%, BG (priority tiles) 100%, sprites 96.9% | 0% | ok |
+| Chicago Syndicate (USA, Brazil) (En) | 158 | 19.9% | 2199 | BG 98%, BG (priority tiles) 100%, sprites 79.6% | 0% | ok |
+| Chuck Rock (World) | 1 | 0.1% | 1511 | BG 98.6%, BG (priority tiles) 100%, sprites 82.3% | 0% | ok |
+| Chuck Rock II - Son of Chuck (USA) | 659 | 73.4% | 915 | BG 95.1%, BG (priority tiles) 97.1%, sprites 90.2% | 0% | ok |
+| CJ Elephant Fugitive (USA, Europe) | 124 | 14% | 7 | BG 96.6%, BG (priority tiles) 96.5%, sprites 60.2% | 0% | ok |
+| Coca-Cola Kid (Japan) | 20 | 2.2% | 1503 | BG 96.3%, BG (priority tiles) 100%, sprites 43.8% | 0% | ok |
+| Cosmic Spacehead (USA, Europe) | 40 | 5.1% | 11 | BG 100%, BG (priority tiles) 96.5%, sprites 3.4% | 0% | ok |
+| CutThroat Island (USA) | 11 | 1.3% | 2803 | BG 97.2%, BG (priority tiles) 94.6%, sprites 75.2% | 0% | ok |
+| Daffy Duck in Hollywood (Europe, Brazil) (En,Fr,De,Es,It) | 65 | 7.2% | 1031 | BG 92.5%, BG (priority tiles) 96.4%, sprites 64.8% | 0% | ok |
+| Deep Duck Trouble Starring Donald Duck (USA, Europe) | 222 | 25.2% | 643 | BG 95.8%, BG (priority tiles) 95.3%, sprites 65.5% | 0% | ok |
+| Defenders of Oasis (USA, Europe) | 184 | 20.5% | 55 | BG 96.8%, BG (priority tiles) 98.1%, sprites 59.8% | 0% | ok |
+| Desert Speedtrap Starring Road Runner and Wile E. Coyote (USA, Brazil) (En) | 16 | 1.9% | 1999 | BG 95.1%, BG (priority tiles) 99.6%, sprites 87.6% | 0% | ok |
+| Donald no Magical World (Japan) (En,Ja) | 31 | 3.6% | 2363 | BG 96.1%, BG (priority tiles) 100%, sprites 68.3% | 0% | ok |
+| Doraemon - Noranosuke no Yabou (Japan) | 129 | 15.2% | 2063 | BG 98%, BG (priority tiles) 100%, sprites 89.9% | 0% | ok |
+| Doraemon - Waku Waku Pocket Paradise (Japan) | 53 | 6.6% | 1119 | BG 97.5%, BG (priority tiles) 100%, sprites 79.8% | 0% | ok |
+| Dr. Robotnik's Mean Bean Machine (USA, Europe) | 46 | 5.5% | 1911 | BG 97%, BG (priority tiles) 100%, sprites 84.7% | 0% | ok |
+| Dragon Crystal (USA, Europe) | 47 | 5.4% | 515 | BG 99%, BG (priority tiles) 100%, sprites 91.5% | 0% | ok |
+| Ernie Els Golf (Europe) (En,Fr,De,Es,It) | 70 | 7.9% | 7 | BG 100%, BG (priority tiles) 96.5%, sprites 1.9% | 0% | ok |
+| Factory Panic (Europe, Brazil) (En) | 33 | 3.7% | 435 | BG 98.9%, BG (priority tiles) 100%, sprites 75.9% | 0% | ok |
+| Fantasy Zone (USA, Brazil) (En) | 159 | 18.4% | 567 | BG (priority tiles) 100%, sprites 77.2% | 0% | ok |
+| Fatal Fury Special (USA) | 101 | 11.8% | 475 | BG 100%, BG (priority tiles) 100%, sprites 83.9% | 0% | ok |
+| Fred Couples Golf (USA) | 139 | 16.4% | 1247 | BG 93%, BG (priority tiles) 100%, sprites 96.3% | 0% | ok |
+| G-LOC - Air Battle (USA, Europe, Brazil) (En) | 55 | 6.3% | 1359 | BG 94.2%, BG (priority tiles) 100%, sprites 88.9% | 0% | ok |
+| Galaga 2 (Europe) | 201 | 22.8% | 291 | BG 90.5%, BG (priority tiles) 100%, sprites 94.6% | 0% | ok |
+| GG Portrait - Pai Chen (Japan) | 255 | 29.5% | 1587 | BG 99.5%, BG (priority tiles) 100%, sprites 31.4% | 0% | ok |
+| GG Portrait - Yuuki Akira (Japan) | 42 | 4.9% | 2551 | BG 90.7%, BG (priority tiles) 100%, sprites 80.3% | 0% | ok |
+| Greendog - The Beached Surfer Dude! (USA, Brazil) (En) | 314 | 35.3% | 359 | BG 98.6%, BG (priority tiles) 100%, sprites 99.2% | 0% | ok |
+| Griffin (Japan) | 48 | 5.4% | 911 | BG 98.4%, BG (priority tiles) 100%, sprites 87.3% | 0% | ok |
+| Gunstar Heroes (Japan) | 199 | 22.3% | 575 | BG 95.8%, BG (priority tiles) 100%, sprites 98.9% | 0% | ok |
+| Halley Wars (USA, Europe, Brazil) (En) | 77 | 9.1% | 331 | BG 100%, BG (priority tiles) 100%, sprites 35.4% | 0% | ok |
+| Home Alone (USA, Europe, Brazil) (En) | 196 | 23.1% | 1503 | BG 99.5%, BG (priority tiles) 100%, sprites 73.7% | 0% | ok |
+| Hyokkori Hyoutan-jima - Hyoutan-jima no Daikoukai (Japan) | 149 | 17% | 255 | BG 100%, BG (priority tiles) 100%, sprites 46.8% | 0% | ok |
+| Indiana Jones and the Last Crusade (USA, Europe, Brazil) (En) | 8 | 0.9% | 3139 | BG 93.7%, BG (priority tiles) 100%, sprites 99.8% | 0% | ok |
+| J.League Soccer - Dream Eleven (Japan) | 9 | 1% | 3359 | BG 98.1%, BG (priority tiles) 100%, sprites 93.4% | 0% | ok |
+| James Bond 007 - The Duel (Europe) | 66 | 7.3% | 1435 | BG 94.7%, BG (priority tiles) 96.9%, sprites 79.2% | 0% | ok |
+| James Pond 3 - Operation Starfi5h (Europe) | 101 | 11.3% | 2691 | BG 93.7%, BG (priority tiles) 100%, sprites 64.8% | 0% | ok |
+| Journey from Darkness - Strider Returns (USA, Europe) | 31 | 3.5% | 495 | BG 74.5%, BG (priority tiles) 100%, sprites 92.8% | 0% | ok |
+| Jungle Book, The (USA) | 495 | 59% | 1379 | BG 93%, BG (priority tiles) 100%, sprites 90.5% | 0% | ok |
+| Kenyuu Densetsu Yaiba (Japan) | 252 | 28.7% | 1415 | BG 99.2%, BG (priority tiles) 100%, sprites 84.8% | 0% | ok |
+| KLAX (USA, Europe) | 13 | 1.4% | 2031 | BG 98.2%, BG (priority tiles) 100%, sprites 81.3% | 0% | ok |
+| Kuni-chan no Game Tengoku (Japan) | 13 | 1.5% | 1535 | BG 96.9%, BG (priority tiles) 100%, sprites 64.9% | 0% | ok |
+| Kuni-chan no Game Tengoku Part 2 (Japan) | 100 | 11.1% | 835 | BG 99.9%, BG (priority tiles) 100%, sprites 1.4% | 0% | ok |
+| Legend of Illusion Starring Mickey Mouse (USA, Europe) | 378 | 43.2% | 2083 | BG 99.6%, BG (priority tiles) 100%, sprites 74.9% | 0% | ok |
+| Lost World, The - Jurassic Park (USA) | 382 | 44.5% | 2011 | BG 99.2%, BG (priority tiles) 100%, sprites 85% | 0% | ok |
+| Lunar - Sanposuru Gakuen (Japan) | 216 | 24.4% | 1263 | BG 99.3%, BG (priority tiles) 100%, sprites 49.9% | 0% | ok |
+| Madou Monogatari A - Dokidoki Vacation (Japan) | 1 | 0.1% | 2551 | BG 90.7%, BG (priority tiles) 100%, sprites 98.9% | 0% | ok |
+| Madou Monogatari II - Arle 16-Sai (Japan) | 20 | 2.3% | 87 | BG (priority tiles) 100%, sprites 27.3% | 0% | ok |
+| Madou Monogatari III - Kyuukyoku Joou-sama (Japan) (Rev A) | 49 | 5.6% | 555 | BG 95.6%, BG (priority tiles) 100%, sprites 94.8% | 0% | ok |
+| Man Overboard! (Europe) | 144 | 17% | 7 | BG 96.8%, BG (priority tiles) 95.9%, sprites 54.7% | 0% | ok |
+| Mappy (Japan) | 262 | 31.1% | 923 | BG 100%, BG (priority tiles) 100%, sprites 62.8% | 0% | ok |
+| Marko's Magic Football (Europe) (En,Fr,De,Es) | 12 | 1.3% | 2015 | BG 96.8%, BG (priority tiles) 100%, sprites 83.5% | 0% | ok |
+| Mickey's Ultimate Challenge (USA) | 416 | 46.5% | 1931 | BG 99.4%, BG (priority tiles) 100%, sprites 48.2% | 0% | ok |
+| Micro Machines (USA, Europe) | 70 | 8% | 15 | BG 100%, BG (priority tiles) 96.5%, sprites 1.9% | 0% | ok |
+| Micro Machines 2 - Turbo Tournament (Europe) | 70 | 8.5% | 119 | BG 100%, BG (priority tiles) 96.5%, sprites 1.9% | 0% | ok |
+| Mighty Morphin Power Rangers (USA, Europe) | 203 | 23.9% | 2127 | BG 97.3%, BG (priority tiles) 100%, sprites 96% | 0% | ok |
+| Mighty Morphin Power Rangers - The Movie (USA, Europe, Brazil) (En) | 298 | 35% | 1019 | BG 95.7%, BG (priority tiles) 100%, sprites 87.5% | 0% | ok |
+| Mortal Kombat II (World) | 7 | 0.8% | 2335 | BG 94.7%, BG (priority tiles) 100%, sprites 89.2% | 0% | ok |
+| Nazo Puyo (Japan) (Rev 1) | 81 | 9.4% | 407 | BG 98.2%, BG (priority tiles) 100%, sprites 87.6% | 0% | ok |
+| Nazo Puyo - Arle no Roux (Japan) | 162 | 18.1% | 183 | BG 98%, BG (priority tiles) 100%, sprites 81.3% | 0% | ok |
+| Nazo Puyo 2 (Japan) | 67 | 7.7% | 1367 | BG 98.1%, BG (priority tiles) 100%, sprites 74.2% | 0% | ok |
+| NBA Jam - Tournament Edition (World) | 84 | 13.2% | 2647 | BG 97.5%, BG (priority tiles) 100%, sprites 91.3% | 0% | ok |
+| Neko Daisuki! (Japan) | 19 | 2.2% | 383 | BG 99.5%, BG (priority tiles) 100%, sprites 60.6% | 0% | ok |
+| NFL '95 (USA) | 14 | 1.8% | 2555 | BG 97.4%, BG (priority tiles) 100%, sprites 99.3% | 0% | ok |
+| NHL All-Star Hockey (USA) | 73 | 8.6% | 3047 | BG 97.8%, BG (priority tiles) 100%, sprites 98.4% | 0% | ok |
+| Ninja Gaiden (USA, Europe, Brazil) (En) | 12 | 1.4% | 2011 | BG 99.3%, BG (priority tiles) 100%, sprites 80.9% | 0% | ok |
+| Pete Sampras Tennis (USA, Europe) | 175 | 20.3% | 7 | BG 100%, BG (priority tiles) 96.7%, sprites 63.1% | 0% | ok |
+| Phantom 2040 (USA, Europe) | 255 | 29.2% | 1923 | BG 98.6%, BG (priority tiles) 100%, sprites 93.2% | 0% | ok |
+| Poker Face Paul's Gin (USA) | 174 | 19.4% | 355 | BG 99.8%, BG (priority tiles) 100%, sprites 64.3% | 0% | ok |
+| Power Strike II (Japan, Europe) (En) | 107 | 12.2% | 775 | BG 92.6%, BG (priority tiles) 100%, sprites 85.4% | 0% | ok |
+| Psychic World (USA, Europe, Brazil) (En) (Rev 1) | 552 | 62.7% | 1387 | BG 96%, BG (priority tiles) 100%, sprites 92.1% | 0% | ok |
+| Putt & Putter (USA, Europe, Brazil) (En) | 178 | 19.8% | 615 | BG (priority tiles) 100%, sprites 42.2% | 0% | ok |
+| Puyo Puyo (Japan) (En,Ja) | 730 | 84.7% | 327 | BG 98.1%, BG (priority tiles) 100%, sprites 65.5% | 0% | ok |
+| Puyo Puyo Tsuu (Japan) | 83 | 9.3% | 475 | BG 98.9%, BG (priority tiles) 100%, sprites 56.4% | 0% | ok |
+| Puzzle & Action - Ichidanto-R (Japan) | 139 | 16.6% | 691 | BG 95.2%, BG (priority tiles) 100%, sprites 86.2% | 0% | ok |
+| Quiz Gear Fight!!, The (Japan) | 28 | 3.3% | 683 | BG 99%, BG (priority tiles) 100%, sprites 96% | 0% | ok |
+| Rise of the Robots (USA, Europe) | 16 | 1.8% | 2739 | BG 94.6%, BG (priority tiles) 100%, sprites 92% | 0% | ok |
+| Ristar (World) | 73 | 9.7% | 39 | BG (priority tiles) 100%, sprites 96% | 0% | ok |
+| Shinobi (World) (Rev A) | 145 | 16.3% | 539 | BG 94.9%, BG (priority tiles) 100%, sprites 38.1% | 0% | ok |
+| Simpsons, The - Bart vs. the Space Mutants (USA, Europe) | 66 | 8.7% | 1899 | BG 99.8%, BG (priority tiles) 100%, sprites 55.5% | 0% | ok |
+| Slider (USA, Europe) | 167 | 19.3% | 899 | BG 98.1%, BG (priority tiles) 100%, sprites 88.1% | 0% | ok |
+| Sonic Blast (World) | 56 | 6.7% | 1323 | BG 94.7%, BG (priority tiles) 100%, sprites 71% | 0% | ok |
+| Sonic Chaos (USA, Europe, Brazil) (En) | 222 | 24.8% | 431 | BG 98.4%, BG (priority tiles) 100%, sprites 83.1% | 0% | ok |
+| Sonic Spinball (USA, Europe, Brazil) (En) | 133 | 15.1% | 1271 | BG 99%, BG (priority tiles) 100%, sprites 80.7% | 0% | ok |
+| Sonic The Hedgehog - Triple Trouble (USA, Europe, Brazil) (En) | 383 | 42.9% | 995 | BG 98.2%, BG (priority tiles) 100%, sprites 87% | 0% | ok |
+| Sonic The Hedgehog 2 (World) | 60 | 6.7% | 463 | BG 100%, BG (priority tiles) 96.8%, sprites 7.1% | 0% | ok |
+| Star Trek - The Next Generation - The Advanced Holodeck Tutorial (USA) | 257 | 32.6% | 83 | BG 99.4%, BG (priority tiles) 100%, sprites 92.6% | 0% | ok |
+| Star Trek Generations - Beyond the Nexus (USA) | 253 | 31.3% | 43 | BG 99.9%, BG (priority tiles) 100%, sprites 87.8% | 0% | ok |
+| Streets of Rage (World) | 139 | 15.8% | 2215 | BG 98.5%, BG (priority tiles) 100%, sprites 92.5% | 0% | ok |
+| Streets of Rage 2 (World) | 467 | 52.8% | 1571 | BG 98.5%, BG (priority tiles) 100%, sprites 83.7% | 0% | ok |
+| Super Momotarou Dentetsu III (Japan) | 74 | 8.6% | 307 | BG 100%, BG (priority tiles) 100%, sprites 48% | 0% | ok |
+| Super Smash T.V. (World) | 370 | 45.6% | 483 | BG 98.4%, BG (priority tiles) 100%, sprites 91.1% | 0% | ok |
+| Super Space Invaders (USA, Europe) | 117 | 13% | 463 | BG 92.8%, BG (priority tiles) 96.9%, sprites 94% | 0% | ok |
+| Super Star Wars - Return of the Jedi (USA, Europe) | 434 | 52% | 1859 | BG 99.9%, BG (priority tiles) 100%, sprites 91.2% | 0% | ok |
+| Surf Ninjas (USA, Europe, Brazil) (En) | 196 | 22.2% | 1831 | BG 98%, BG (priority tiles) 100%, sprites 75.8% | 0% | ok |
+| Sylvan Tale (Japan) | 61 | 6.8% | 3059 | BG 98.5%, BG (priority tiles) 100%, sprites 68.1% | 0% | ok |
+| T2 - The Arcade Game (USA, Europe) | 9 | 1% | 3155 | BG 97.7%, BG (priority tiles) 100%, sprites 97.2% | 0% | ok |
+| Tails no Skypatrol (Japan) | 7 | 0.8% | 263 | BG 98.1%, BG (priority tiles) 100%, sprites 89.8% | 0% | ok |
+| Taisen Mahjong HaoPai (Japan) | 21 | 2.5% | 1955 | BG 100%, BG (priority tiles) 100%, sprites 50.4% | 0% | ok |
+| Taisen Mahjong HaoPai 2 (Japan) | 18 | 2.1% | 2299 | BG 100%, BG (priority tiles) 100%, sprites 43.5% | 0% | ok |
+| TaleSpin (USA, Europe, Brazil) (En) | 147 | 16.8% | 1243 | BG 98.8%, BG (priority tiles) 100%, sprites 91.4% | 0% | ok |
+| Tama & Friends - 3 Choume Kouen Tamalympic (Japan) | 54 | 6% | 755 | BG 94.1%, BG (priority tiles) 100%, sprites 93.6% | 0% | ok |
+| Tatakae! Pro Yakyuu Twin League (Japan) | 27 | 3.1% | 511 | BG 96.6%, BG (priority tiles) 100%, sprites 59.6% | 0% | ok |
+| Taz in Escape from Mars (USA, Europe, Brazil) (En) | 617 | 71% | 1127 | BG 99%, BG (priority tiles) 100%, sprites 48.7% | 0% | ok |
+| Taz-Mania (USA, Europe, Brazil) (En) | 3 | 0.3% | 2063 | BG 98.2%, BG (priority tiles) 100%, sprites 97.3% | 0% | ok |
+| Vampire - Master of Darkness (USA) | 25 | 3% | 3027 | BG 96.4%, BG (priority tiles) 97.1%, sprites 61.8% | 0% | ok |
+| Virtua Fighter Animation (USA, Europe) | 45 | 5.1% | 1251 | BG 99.4%, BG (priority tiles) 100%, sprites 26.3% | 0% | ok |
+| VR Troopers (USA, Europe, Brazil) (En) | 178 | 21.7% | 2531 | BG 88.6%, BG (priority tiles) 99.8%, sprites 99.1% | 0% | ok |
+| Wizard Pinball (Europe) | 335 | 37.3% | 1443 | BG 95%, BG (priority tiles) 100%, sprites 96.2% | 0% | ok |
+| Wolfchild (Europe) | 297 | 33.5% | 2011 | BG 92.5%, BG (priority tiles) 100%, sprites 95.2% | 0% | ok |
+| Wonder Boy - The Dragon's Trap (Europe) | 745 | 84.1% | 615 | BG 96.2%, BG (priority tiles) 100%, sprites 86.2% | 0% | ok |
+| X-Men (USA) | 119 | 13.6% | 771 | BG (priority tiles) 100%, sprites 47.7% | 0% | ok |
+| X-Men - Gamemaster's Legacy (USA, Europe) | 32 | 3.8% | 863 | BG (priority tiles) 100%, sprites 40.8% | 0% | ok |
+| X-Men - Mojo World (USA) | 31 | 3.7% | 871 | BG (priority tiles) 100%, sprites 18.9% | 0% | ok |
+| Yu Yu Hakusho II - Gekitou! Nanakyou no Tatakai (Japan) | 9 | 1% | 2679 | BG 89.6%, BG (priority tiles) 100%, sprites 95.2% | 0% | ok |
+| Zool - Ninja of the 'Nth' Dimension (USA) | 279 | 33.5% | 543 | BG 96.5%, BG (priority tiles) 99.4%, sprites 94.9% | 0% | ok |
+| Zoop (USA) | 150 | 16.7% | 2403 | BG 99.7%, BG (priority tiles) 100%, sprites 70.8% | 0% | ok |
 
