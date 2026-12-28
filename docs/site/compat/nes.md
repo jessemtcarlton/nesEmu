@@ -6,29 +6,22 @@
 
 Titles are the No-Intro names of the files in the set that was swept. No game data is stored here. See [compatibility statuses](../index.md#compatibility-statuses) for what each status means.
 
-## NES / Famicom
+## NES / Famicom (No-Intro, headered)
 
 Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
 
 | Status | Titles | Share |
 |---|---|---|
-| ok | 1379 | 99.1% |
+| ok | 1386 | 99.6% |
 | flagged | 6 | 0.4% |
 | fails | 0 | 0.0% |
-| unsupported | 7 | 0.5% |
+| unsupported | 0 | 0.0% |
 | total | 1392 | |
 
 ### Not ok
 
 | Title | Status | Check | Notes |
 |---|---|---|---|
-| Idemitsu - Space College - Kikenbutsu no Yasashii Butsuri to Kagaku (Japan) | unsupported | unsupported | Mapper 547 not supported |
-| Karaoke Studio (Japan) | unsupported | unsupported | Mapper 188 not supported |
-| Karaoke Studio Senyou Cassette - Top Hit 20 Vol. 1 (Japan) | unsupported | unsupported | Mapper 188 not supported |
-| Karaoke Studio Senyou Cassette - Top Hit 20 Vol. 2 (Japan) | unsupported | unsupported | Mapper 188 not supported |
-| NHK Gakuen - Space School - Sansu 5 Nen (Jou) (Japan) | unsupported | unsupported | Mapper 547 not supported |
-| NHK Gakuen - Space School - Sansu 6 Nen (Ge) (Japan) | unsupported | unsupported | Mapper 547 not supported |
-| NHK Gakuen - Space School - Sansu 6 Nen (Jou) (Japan) | unsupported | unsupported | Mapper 547 not supported |
 | Battle Rush - Build Up Robot Tournament (Japan) (Datach) | flagged | blank-end | one colour since frame 2446 |
 | Ide Yousuke Meijin no Jissen Mahjong (Japan) (Rev 1) | flagged | frozen | picture unchanged since frame 60 |
 | Ide Yousuke Meijin no Jissen Mahjong II (Japan) | flagged | frozen | picture unchanged since frame 44 |
@@ -601,7 +594,7 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Ice Hockey (USA) | ok | ok |  |
 | Ide Yousuke Meijin no Jissen Mahjong (Japan) (Rev 1) | flagged | frozen | picture unchanged since frame 60 |
 | Ide Yousuke Meijin no Jissen Mahjong II (Japan) | flagged | frozen | picture unchanged since frame 44 |
-| Idemitsu - Space College - Kikenbutsu no Yasashii Butsuri to Kagaku (Japan) | unsupported | unsupported | Mapper 547 not supported |
+| Idemitsu - Space College - Kikenbutsu no Yasashii Butsuri to Kagaku (Japan) | ok | ok |  |
 | Idol Hakkenden (Japan) | ok | ok |  |
 | Igo - Kyuu Roban Taikyoku (Japan) | ok | ok |  |
 | Igo Meikan (Japan) | ok | ok |  |
@@ -681,9 +674,9 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Kamen Rider SD - Granshocker no Yabou (Japan) | ok | ok |  |
 | Kanshakudama Nage Kantarou no Toukaidou Gojuusan Tsugi (Japan) | ok | ok |  |
 | Karakuri Kengou Den Musashi Lord - Karakuribito Hashiru (Japan) | ok | ok |  |
-| Karaoke Studio (Japan) | unsupported | unsupported | Mapper 188 not supported |
-| Karaoke Studio Senyou Cassette - Top Hit 20 Vol. 1 (Japan) | unsupported | unsupported | Mapper 188 not supported |
-| Karaoke Studio Senyou Cassette - Top Hit 20 Vol. 2 (Japan) | unsupported | unsupported | Mapper 188 not supported |
+| Karaoke Studio (Japan) | ok | ok |  |
+| Karaoke Studio Senyou Cassette - Top Hit 20 Vol. 1 (Japan) | ok | ok |  |
+| Karaoke Studio Senyou Cassette - Top Hit 20 Vol. 2 (Japan) | ok | ok |  |
 | Karate Champ (USA) (Rev 1) | ok | ok |  |
 | Karate Kid, The (USA) | ok | ok |  |
 | Karateka (Japan) | ok | ok |  |
@@ -904,9 +897,9 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | NES Play Action Football (USA) | ok | ok |  |
 | New Ghostbusters II (Europe) | ok | ok |  |
 | NFL (USA) | ok | ok |  |
-| NHK Gakuen - Space School - Sansu 5 Nen (Jou) (Japan) | unsupported | unsupported | Mapper 547 not supported |
-| NHK Gakuen - Space School - Sansu 6 Nen (Ge) (Japan) | unsupported | unsupported | Mapper 547 not supported |
-| NHK Gakuen - Space School - Sansu 6 Nen (Jou) (Japan) | unsupported | unsupported | Mapper 547 not supported |
+| NHK Gakuen - Space School - Sansu 5 Nen (Jou) (Japan) | ok | ok |  |
+| NHK Gakuen - Space School - Sansu 6 Nen (Ge) (Japan) | ok | ok |  |
+| NHK Gakuen - Space School - Sansu 6 Nen (Jou) (Japan) | ok | ok |  |
 | Nichibutsu Mahjong III - Mahjong G Men (Japan) | ok | ok |  |
 | Nigel Mansell's World Championship Racing (USA) | ok | ok |  |
 | Nightmare on Elm Street, A (USA) | ok | ok |  |

@@ -10,7 +10,9 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **PlayChoice-10 partial.** INST-ROM and PROM parsed but unused; no Z80 side. (`src/NesCore/Cartridge.Console.cs`)
 - **VRC7 approximations.** Not die-accurate; no rhythm mode; register-write delays and the $E000 reset ignored. (`src/NesCore/Audio/Vrc7Audio.cs`)
 - **Expansion sound details.** 5B noise/envelope rates unchecked on hardware; MMC5 PCM IRQ basic; no N163 multiplexing whine. (`README`)
-- **FDS $4023 sound gate.** Bit 1 does not gate sound-register writes. (`src/NesCore/Mappers/Fds.cs`)
+- **Sweep false alarms: special controllers and competition carts.** Ide Yousuke Meijin no Jissen Mahjong I and II need the Jissen Mahjong controller, which is not emulated; Space Shadow reads Start from the Bandai Hyper Shot's built-in controller, which the apps plug in from its header (Choose devices by the game, then Start begins play), while the sweep runs with plain controllers; Nintendo World Championships 1990 starts with Start on controller 2 (its manual), which the sweep never presses (with it, Super Mario Bros. starts); Vegas Connection waits on its name screen, which Down then A leaves. (`docs/site/data/compat/nes.json`)
+- **FDS sweep false alarms: disk swaps.** The sweep never turns a disk over: Konamic Ice Hockey asks for side B and plays once it is in; Tantei Jinguuji Saburou - Kiken na Futari - Kouhen stops with the BIOS's ERR.08 (another disk number) and the Shougi Shinan II data disk Tsugi no Itte with ERR.07 (it is not a boot disk), both with the original BIOS (what each wants inserted is unverified). (`docs/site/data/compat/fds.json`)
+- **Karaoke Studio microphone.** The microphone unit's 1-bit level is the Famicom microphone key (1 while held); its polarity on the unit is not documented (unverified). (`src/NesCore/Mappers/Mapper188.cs`)
 - **Datach and Battle Rush.** The Datach barcode reader and Battle Rush's second EEPROM are not emulated. (`src/NesCore/Mappers/Misc.cs`)
 - **Unimplemented mappers.** 101, 129, 169, 245, 249 (a few dumps remapped by CRC) and others; such games stop with a message. (`src/NesCore/Cartridge.cs`)
 - **Power-on alignment.** The CPU/PPU alignment at power-on is fixed; it is random on hardware. (`docs/cleanroom/SPEC.md`)
@@ -18,7 +20,7 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **2C05-05 ID.** The $2002 ID of the RC2C05-05 is undocumented and left as open bus. (`src/NesCore/ConsoleRevision.cs`)
 - **FDS sweep: a disk-swap prompt.** Konamic Ice Hockey asks for side B (PLEASE SET DISK B) and the sweep's script never turns the disk, so it is flagged frozen; a sweep limitation, not a fault seen in the core (last picture looked at, 2026-12-27). (`docs/site/data/compat/fds.json`)
 - **FDS sweep: BIOS disk errors.** With the user's disksys.rom, Tanigawa Kouji no Shougi Shinan II - Tsugi no Itte (Disk Writer) stops at the BIOS's ERR.07 (A,B SIDE) and Tantei Jinguuji Saburou - Kiken na Futari - Kouhen at ERR.08 (DISK NO.). Both may need another disk or side first (the Kouhen is the second part of a two-part game); unverified. (`docs/site/data/compat/fds.json`)
-- **Sweep, NES / Famicom.** 0 fail, 7 unsupported, 6 flagged of 1392 (2026-12-28): [list](compat/nes.md).
+- **Sweep, NES / Famicom (No-Intro, headered).** 0 fail, 0 unsupported, 6 flagged of 1392 (2026-12-28): [list](compat/nes.md).
 - **Sweep, Famicom Disk System.** 0 fail, 0 unsupported, 3 flagged of 200 (2026-12-28): [list](compat/nes.md).
 
 ## Game Boy / Game Boy Color
