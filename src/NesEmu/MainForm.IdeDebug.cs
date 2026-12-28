@@ -8,7 +8,7 @@ namespace NesEmu;
 // or with --debug-server / --gdb-server; the status bar shows them while they run.
 public sealed partial class MainForm
 {
-    readonly ToolStripStatusLabel _ideLabel = new() { Visible = false, ForeColor = Theme.Magenta, ToolTipText = "An IDE debug server is listening on this computer (127.0.0.1 only). Debug > IDE debug server turns it off." };
+    readonly ToolStripStatusLabel _ideLabel = new() { Visible = false, ForeColor = Theme.Magenta, ToolTipText = "A debug server is listening, for this PC only (127.0.0.1). Debug > IDE debug server or GDB server turns it off." };
     ToolStripMenuItem? _dapItem, _gdbItem, _strictItem;
     StrictForm? _strictForm;
 
@@ -16,19 +16,19 @@ public sealed partial class MainForm
     {
         _dapItem = new ToolStripMenuItem("&IDE debug server", null, (_, _) => ToggleDap())
         {
-            ToolTipText = "Lets VS Code and other IDEs debug the game over the Debug Adapter Protocol, on this computer only. Off in hardcore mode and netplay.",
+            ToolTipText = "VS Code and other IDEs debug the game (this PC only). Off in hardcore mode and netplay.",
         };
         _gdbItem = new ToolStripMenuItem("&GDB server", null, (_, _) => ToggleGdb())
         {
-            ToolTipText = "Lets GDB, Visual Studio, CLion, Ghidra and IDA attach over GDB's remote protocol, on this computer only. Off in hardcore mode and netplay.",
+            ToolTipText = "GDB, Visual Studio and Ghidra attach (this PC only). Off in hardcore mode and netplay.",
         };
         _strictItem = new ToolStripMenuItem("&Strict hardware mode", null, (_, _) => ToggleStrict())
         {
-            ToolTipText = "Warns about what real hardware punishes and emulators forgive: uninitialised RAM, video writes while drawing, and more. Off in hardcore mode and netplay.",
+            ToolTipText = "Warns of mistakes real hardware punishes. Off in hardcore mode and netplay.",
         };
         var window = new ToolStripMenuItem("Strict hardware &warnings && profiler…", null, (_, _) => ShowStrict())
         {
-            ToolTipText = "The strict-hardware warnings, and the cycle profiler: where the game spends its clocks, by function.",
+            ToolTipText = "Strict-hardware warnings, and where the game spends its clocks, by function.",
         };
         MarkHardcoreOff(_dapItem, _gdbItem, _strictItem, window);
         Host.DebugServerChanged += () => BeginInvokeSafe(UpdateIdeUi);
