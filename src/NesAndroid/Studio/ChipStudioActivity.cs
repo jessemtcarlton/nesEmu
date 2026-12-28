@@ -50,9 +50,11 @@ public sealed partial class ChipStudioActivity : Activity
         LoadAutosave();
         _cursor = new StudioCursor(_song);
         var root = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Vertical };
-        root.SetBackgroundColor(UiUtil.Bg);
-        root.SetFitsSystemWindows(true);
         root.SetPadding(P(6), P(4), P(6), P(4));
+        var frame = new FrameLayout(this); // the system bars' insets go on the frame, so the root keeps its own padding
+        frame.SetBackgroundColor(UiUtil.Bg);
+        frame.SetFitsSystemWindows(true);
+        frame.AddView(root, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.MatchParent));
 
         var title = UiUtil.TitleText(this, "Chip studio", 20);
         root.AddView(HelpActivity.TitleRow(this, title, NesCore.Help.HelpTopics.AndroidChipStudio));
@@ -76,7 +78,7 @@ public sealed partial class ChipStudioActivity : Activity
         _page = new FrameLayout(this);
         root.AddView(_page, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, 0, 1f));
         _pages = [BuildPatternPage(), BuildOrderPage(), BuildInstrumentPage(), BuildMixerPage()];
-        SetContentView(root);
+        SetContentView(frame);
         Tv.Setup(this);
         _handler = new Handler(Looper.MainLooper!);
         _follow = new Java.Lang.Runnable(Follow);
@@ -306,7 +308,7 @@ public sealed partial class ChipStudioActivity : Activity
     {
         if (_orderList == null) return;
         _orderList.RemoveAllViews();
-        _orderList.AddView(Text(string.Create(CultureInfo.InvariantCulture, $"{(_song.Title.Length > 0 ? _song.Title : "untitled")}: speed {_song.Speed}, {_song.TickHz:0.##} ticks/s, {_song.Patterns.Count} patterns"), 12));
+        _orderList.AddView(Text(string.Create(CultureInfo.InvariantCulture, $"{(_song.Title.Length > 0 ? _song.Title : "untitled")}: speed {_song.Speed}, {_song.TickHz:0.##} ticks/s, {_song.Patterns.Count} pattern{(_song.Patterns.Count == 1 ? "" : "s")}"), 12));
         for (int i = 0; i < _song.Order.Count; i++)
         {
             int k = i;
@@ -494,6 +496,7 @@ public sealed partial class ChipStudioActivity : Activity
         lock (_lock) _player = null;
         if (_grid != null) { _grid.PlayRow = -1; _grid.Invalidate(); }
         if (_play != null) _play.Text = "Play";
+        if (_status.Text?.StartsWith("Playing", StringComparison.Ordinal) == true) _status.Text = "";
         _handler?.RemoveCallbacks(_follow!);
     }
 

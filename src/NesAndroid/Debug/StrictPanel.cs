@@ -61,7 +61,7 @@ public sealed class StrictPanel : DebugPanel
         warn.AddView(_count);
         _warnings = UiUtil.Mono(act, 11);
         _warnings.SetTextIsSelectable(true);
-        warn.AddView(Scroll(_warnings), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, 0, 1f));
+        warn.AddView(Scroll(_warnings, wrap: true), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, 0, 1f));
         _warnPage = warn;
 
         // profiler
@@ -84,7 +84,7 @@ public sealed class StrictPanel : DebugPanel
         prof.AddView(_profStatus);
         _table = new TableLayout(act) { StretchAllColumns = false };
         _table.SetColumnStretchable(3, true);
-        prof.AddView(Scroll(_table), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, 0, 1f));
+        prof.AddView(Scroll(_table, wrap: false), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, 0, 1f));
         _profPage = prof;
 
         _root.AddView(_warnPage, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, 0, 1f));
@@ -102,10 +102,11 @@ public sealed class StrictPanel : DebugPanel
         return b;
     }
 
-    ScrollView Scroll(View v)
+    ScrollView Scroll(View v, bool wrap)
     {
         var s = new ScrollView(_act);
         s.SetBackgroundColor(Color.Rgb(0x18, 0x1B, 0x24));
+        if (wrap) { s.AddView(v); return s; } // warnings wrap on a phone; the table scrolls sideways
         var hs = new HorizontalScrollView(_act);
         hs.AddView(v);
         s.AddView(hs);
@@ -198,7 +199,9 @@ public sealed class StrictPanel : DebugPanel
             AddRow(e.Name, e.Cycles.ToString(CultureInfo.InvariantCulture), e.Percent.ToString("0.00", CultureInfo.InvariantCulture) + "%",
                 e.Instructions.ToString(CultureInfo.InvariantCulture), UiUtil.Fg);
         if (rows.Count > TableRows) AddRow($"… {rows.Count - TableRows} more", "", "", "", UiUtil.Dim);
-        if (tools.Profiling) _profStatus.Text = $"Counting: {p.Instructions.ToString("N0", CultureInfo.InvariantCulture)} instructions";
+        if (tools.Profiling)
+            _profStatus.Text = $"Counting: {p.Instructions.ToString("N0", CultureInfo.InvariantCulture)} instructions"
+                + (_host.CpuDebug is { Broken: true } ? " (the console is stopped on the Debugger tab)" : "");
     }
 
     void Header() => AddRow("function", "clocks", "share", "instructions", UiUtil.Accent);

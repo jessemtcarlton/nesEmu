@@ -237,7 +237,7 @@ public sealed class CpuDebugPanel : DebugPanel
         var kind = UiUtil.StyleSpinner(_act, new Spinner(_act));
         kind.Adapter = new ArrayAdapter<string>(_act, Android.Resource.Layout.SimpleSpinnerDropDownItem, kinds);
         var addr = UiUtil.StyleInput(_act, new EditText(_act) { Hint = "Address or first-last (hex)" }, mono: true);
-        var cond = UiUtil.StyleInput(_act, new EditText(_act) { Hint = "Condition, e.g. A == $10 (empty: always)" }, mono: true);
+        var cond = UiUtil.StyleInput(_act, new EditText(_act) { Hint = $"Condition, e.g. {h.Cpu.RegisterNames[0]} == $10 (empty: always)" }, mono: true);
         addr.InputType = cond.InputType = Android.Text.InputTypes.ClassText | Android.Text.InputTypes.TextFlagNoSuggestions;
         var msg = UiUtil.Label(_act, 12);
         msg.SetTextColor(UiUtil.Warn);
@@ -251,7 +251,7 @@ public sealed class CpuDebugPanel : DebugPanel
             foreach (var b in bps)
             {
                 var row = new LinearLayout(_act) { Orientation = Android.Widget.Orientation.Horizontal };
-                var on = UiUtil.StyleCheck(_act, new CheckBox(_act) { Checked = b.Enabled, Text = b + "  (" + b.Hits.ToString(CultureInfo.InvariantCulture) + " hits)" });
+                var on = UiUtil.StyleCheck(_act, new CheckBox(_act) { Checked = b.Enabled, Text = b + "  (" + b.Hits.ToString(CultureInfo.InvariantCulture) + (b.Hits == 1 ? " hit)" : " hits)") });
                 on.CheckedChange += (_, e) => { lock (_host.EmuLock) { b.Enabled = e.IsChecked; h.Rebuild(); } };
                 var del = UiUtil.Btn(_act, "Remove");
                 del.Click += (_, _) => { lock (_host.EmuLock) h.Remove(b); Fill(); };
@@ -292,11 +292,7 @@ public sealed class CpuDebugPanel : DebugPanel
         string[] tail = s.TraceTail();
         text.Text = tail.Length == 0 ? "No trace yet. Start logs every instruction of every processor: processor, address, instruction, registers."
             : string.Join("\n", tail.Skip(Math.Max(0, tail.Length - 400)));
-        var scroll = new ScrollView(_act);
-        var hs = new HorizontalScrollView(_act);
-        hs.AddView(text);
-        scroll.AddView(hs);
-        scroll.Post(() => scroll.FullScroll(FocusSearchDirection.Down));
+        var scroll = DebuggerPanel.TraceScroll(_act, text, wrap: tail.Length == 0);
         var b = new AlertDialog.Builder(_act).SetTitle(s.Tracing ? "Trace (running)" : "Trace")!.SetView(scroll)!
             .SetPositiveButton(s.Tracing ? "Stop" : "Start", (_, _) => ToggleTrace())!
             .SetNegativeButton("Close", (_, _) => { })!;

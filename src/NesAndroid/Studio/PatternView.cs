@@ -55,12 +55,13 @@ public sealed class PatternView : View
 
     int VisibleRows => Math.Max(1, (int)((Height - _lineH) / _lineH));
 
-    /// <summary>Keeps the cursor's row in view.</summary>
+    /// <summary>Keeps the cursor's row in view, or while the song plays the player's row.</summary>
     void FitRows()
     {
         int vis = VisibleRows;
-        if (_cursor.Row < _top) _top = _cursor.Row;
-        else if (_cursor.Row >= _top + vis) _top = _cursor.Row - vis + 1;
+        int keep = PlayRow >= 0 ? PlayRow : _cursor.Row;
+        if (keep < _top) _top = keep;
+        else if (keep >= _top + vis) _top = keep - vis + 1;
         _top = Math.Clamp(_top, 0, Math.Max(0, _cursor.Rows - vis));
     }
 

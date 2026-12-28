@@ -238,7 +238,7 @@ public sealed class DebuggerPanel : DebugPanel
                                            + (w.End != w.Start ? "-$" + w.End.ToString("X4", CultureInfo.InvariantCulture) : "") : "?";
                 if (it.Condition.Length > 0) what += " if " + it.Condition;
                 var row = new LinearLayout(_act) { Orientation = Android.Widget.Orientation.Horizontal };
-                var on = UiUtil.StyleCheck(_act, new CheckBox(_act) { Checked = it.Enabled, Text = what + "  (" + it.HitCount.ToString(CultureInfo.InvariantCulture) + " hits)" });
+                var on = UiUtil.StyleCheck(_act, new CheckBox(_act) { Checked = it.Enabled, Text = what + "  (" + it.HitCount.ToString(CultureInfo.InvariantCulture) + (it.HitCount == 1 ? " hit)" : " hits)") });
                 on.CheckedChange += (_, e) => { lock (_host.EmuLock) { it.Enabled = e.IsChecked; dbg.Rebuild(); } };
                 var del = UiUtil.Btn(_act, "Remove");
                 del.Click += (_, _) =>
@@ -291,14 +291,11 @@ public sealed class DebuggerPanel : DebugPanel
         var dbg = Dbg;
         var text = UiUtil.Mono(_act, 10);
         text.SetTextIsSelectable(true);
+        bool lines = !dbg.Tracing && _traceFile.Length > 0 && File.Exists(_traceFile);
         text.Text = dbg.Tracing ? "Tracing to " + Path.GetFileName(_traceFile) + ". Stop to see the newest lines and share the file."
-            : _traceFile.Length > 0 && File.Exists(_traceFile) ? string.Join("\n", TailLines(_traceFile, 400))
+            : lines ? string.Join("\n", TailLines(_traceFile, 400))
             : "No trace yet. Start writes every instruction to a file: address, instruction, registers.";
-        var scroll = new ScrollView(_act);
-        var hs = new HorizontalScrollView(_act);
-        hs.AddView(text);
-        scroll.AddView(hs);
-        scroll.Post(() => scroll.FullScroll(FocusSearchDirection.Down));
+        var scroll = TraceScroll(_act, text, wrap: !lines);
         var b = new AlertDialog.Builder(_act).SetTitle(dbg.Tracing ? "Trace (running)" : "Trace")!.SetView(scroll)!
             .SetPositiveButton(dbg.Tracing ? "Stop" : "Start", (_, _) => ToggleTrace())!
             .SetNegativeButton("Close", (_, _) => { })!;
@@ -307,6 +304,23 @@ public sealed class DebuggerPanel : DebugPanel
         var dlg = b.Create()!;
         dlg.Show();
         UiUtil.StyleDialog(_act, dlg);
+    }
+
+    /// <summary>A trace dialog's body: the lines scroll both ways (they are wide), a message wraps.</summary>
+    internal static ScrollView TraceScroll(Activity act, TextView text, bool wrap)
+    {
+        int pad = (int)(16 * act.Resources!.DisplayMetrics!.Density);
+        text.SetPadding(pad, pad / 2, pad, 0);
+        var scroll = new ScrollView(act);
+        if (wrap) scroll.AddView(text);
+        else
+        {
+            var hs = new HorizontalScrollView(act);
+            hs.AddView(text);
+            scroll.AddView(hs);
+            scroll.Post(() => scroll.FullScroll(FocusSearchDirection.Down));
+        }
+        return scroll;
     }
 
     /// <summary>The last <paramref name="n"/> lines of a file, reading only its end (a trace grows by megabytes a second).</summary>
