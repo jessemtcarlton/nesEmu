@@ -44,6 +44,11 @@ public sealed partial class Msx : IZ80Bus
 
     [NonState] readonly MsxSlotDevice[] _page = new MsxSlotDevice[4];
     [NonState] readonly MsxFirmwareRom?[] _pageFw = new MsxFirmwareRom?[4];
+    /// <summary>A test probe called before each instruction (NesTest msxshot --trace); null in normal use.</summary>
+    [NonState] public Action<Msx>? StepProbe;
+    /// <summary>A test probe told of every memory read (value -1), memory write, I/O write (port + 10000h) and I/O read (port +
+    /// 20000h, value -1) (NesTest msxshot --trace); null in normal use.</summary>
+    [NonState] public Action<int, int>? BusProbe;
 
     public readonly MsxRam? Ram;
     public readonly MsxMapperRam? Mapper;
@@ -148,6 +153,7 @@ public sealed partial class Msx : IZ80Bus
 
     public byte Read(ushort a)
     {
+        BusProbe?.Invoke(a, -1);
         if (a == 0xFFFF)
         {
             int p = PrimarySlots >> 6;
@@ -158,6 +164,7 @@ public sealed partial class Msx : IZ80Bus
 
     public void Write(ushort a, byte v)
     {
+        BusProbe?.Invoke(a, v);
         if (a == 0xFFFF)
         {
             int p = PrimarySlots >> 6;
@@ -179,6 +186,7 @@ public sealed partial class Msx : IZ80Bus
 
     public byte In(ushort port)
     {
+        BusProbe?.Invoke(0x20000 | (port & 0xFF), -1);
         long now = Cpu.Cycles;
         switch (port & 0xFF)
         {
@@ -202,6 +210,7 @@ public sealed partial class Msx : IZ80Bus
 
     public void Out(ushort port, byte v)
     {
+        BusProbe?.Invoke(0x10000 | (port & 0xFF), v);
         long now = Cpu.Cycles;
         switch (port & 0xFF)
         {
@@ -276,6 +285,7 @@ public sealed partial class Msx : IZ80Bus
                 }
             }
         }
+        StepProbe?.Invoke(this);
         Cpu.Step();
     }
 

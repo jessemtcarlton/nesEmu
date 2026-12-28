@@ -27,9 +27,9 @@
       "notes": "the V9938's command timing is derived from published measurements; LINE / SRCH / PSET / POINT costs are estimates (unverified)"
     },
     {
-      "name": "Cartridges: plain, ASCII 8 / 16 (with battery RAM), Konami, Konami SCC, R-Type",
+      "name": "Cartridges: plain, ASCII 8 / 16 (with battery RAM), Konami, Konami SCC, R-Type, Harry Fox",
       "status": "done",
-      "notes": "SCC+ and other boards are not emulated"
+      "notes": "SCC+, Halnote, Super Lode Runner's and other boards are not emulated; 16 cartridges whose board the detector cannot settle are named by CRC-32 (MsxCartridge.Boards.cs)"
     },
     {
       "name": "Tapes (.cas) and disks (.dsk, WD2793 interface)",
@@ -95,10 +95,26 @@
     "msx2"
   ],
   "improvements": [
-    { "title": "Layer switches (View > Layers)", "detail": "Hide layers, draw one in front, change priority rules; only the picture changes, the emulated state stays the same (NesTest layerview). BG and sprites on the TMS9918A and the V9938; either in front (src/MsxCore/V9938.View.cs, src/SmsCore/SmsVdp.View.cs)." },
-    { "title": "Chip debugger and chip studio", "detail": "The AY-3-8910 in the chip debugger (Debug > Chip Debugger: registers, the write log, capture and a loop on the chip alone) and the chip studio's AY-3-8910 tracks (docs/site/tools/chip-studio.md; src/MusicCore/Studio)." },
-    { "title": "PSG tones at the data sheet's pitch", "detail": "The AY-3-8910's tone counters now run at the clock / 8, so a tone of period TP is clock / (16 TP) as the General Instrument data sheet gives it; they had run at half that, an octave low (found by measuring the chip's output in NesTest chipstudio --part pitch; msxtest's PSG check follows). Noise and envelope rates are unchanged (src/MsxCore/Ay8910.cs)." },
-    { "title": "KSS music rips in the music player", "detail": "KSS rips (.kss) play on the Z80 with the AY-3-8910, SCC and FM-PAC (MSX-AUDIO not played); also AY-3-8910 and SCC logs in VGM files (src/MusicCore/KssEngine.cs; manual: music-player.md)." },
+    {
+      "title": "More MegaROM cartridges start",
+      "detail": "R-Type's board keeps its fixed page at 4000h as the msx.org wiki gives it (it had the pages swapped); the Harry Fox board is new; 16 cartridges whose bank stores the detector cannot see get their board by CRC-32 (MsxCartridge.Boards.cs; found black-box with NesTest msxshot --mapper). A BASIC cartridge with an INIT runs its program after INIT and H.STKE; SNSMAT returns with interrupts enabled (errata). MSX set 474 -> 498 of 545, MSX2 122 -> 132 of 149."
+    },
+    {
+      "title": "Layer switches (View > Layers)",
+      "detail": "Hide layers, draw one in front, change priority rules; only the picture changes, the emulated state stays the same (NesTest layerview). BG and sprites on the TMS9918A and the V9938; either in front (src/MsxCore/V9938.View.cs, src/SmsCore/SmsVdp.View.cs)."
+    },
+    {
+      "title": "Chip debugger and chip studio",
+      "detail": "The AY-3-8910 in the chip debugger (Debug > Chip Debugger: registers, the write log, capture and a loop on the chip alone) and the chip studio's AY-3-8910 tracks (docs/site/tools/chip-studio.md; src/MusicCore/Studio)."
+    },
+    {
+      "title": "PSG tones at the data sheet's pitch",
+      "detail": "The AY-3-8910's tone counters now run at the clock / 8, so a tone of period TP is clock / (16 TP) as the General Instrument data sheet gives it; they had run at half that, an octave low (found by measuring the chip's output in NesTest chipstudio --part pitch; msxtest's PSG check follows). Noise and envelope rates are unchanged (src/MsxCore/Ay8910.cs)."
+    },
+    {
+      "title": "KSS music rips in the music player",
+      "detail": "KSS rips (.kss) play on the Z80 with the AY-3-8910, SCC and FM-PAC (MSX-AUDIO not played); also AY-3-8910 and SCC logs in VGM files (src/MusicCore/KssEngine.cs; manual: music-player.md)."
+    },
     {
       "title": "Runs without MSX ROMs",
       "detail": "The built-in BIOS starts cartridges, tapes and disk programs, and runs BASIC programs in its own MSX-BASIC; the MSX2's SUB-ROM is built in too."
@@ -115,98 +131,79 @@
       "title": "Movies, netplay, rewind and run-ahead with the keyboard",
       "detail": "Keys travel in the 32-byte input frame."
     },
-    { "title": "Remove sprite limit (optional)", "detail": "Draws every sprite past the 4 a line (MSX2 sprite mode 2: 8); the fifth-sprite and collision flags stay the chip's (V9938.Sprites.cs). Off by default." },
-    { "title": "CPU overclock (optional)", "detail": "Extra Z80 time after the last display line (Msx.Enhance.cs). Off by default." }
+    {
+      "title": "Remove sprite limit (optional)",
+      "detail": "Draws every sprite past the 4 a line (MSX2 sprite mode 2: 8); the fifth-sprite and collision flags stay the chip's (V9938.Sprites.cs). Off by default."
+    },
+    {
+      "title": "CPU overclock (optional)",
+      "detail": "Extra Z80 time after the last display line (Msx.Enhance.cs). Off by default."
+    }
   ],
   "knownIssues": [
     {
       "title": "BASIC cartridges that still stop on the built-in BASIC",
-      "detail": "Super Billiards' and Karamaru's own CALL statements jump into the inside of the original BASIC ROM (Super Billiards to 1C3Ah, not a documented entry; Karamaru unverified), so they need the original ROMs. Super Load Runner's machine code (called through USR) waits with interrupts off; the others hold a still picture in the sweep, likely waiting for keys its script does not press (unverified).",
-      "source": "src/MsxCore/MsxBios.Basic.cs; compat sweeps on branch partials-1",
+      "detail": "Super Billiards' and Karamaru's own CALL statements jump into the inside of the original BASIC ROM (Super Billiards to 1C3Ah, not a documented entry; Karamaru unverified), so they need the original ROMs. Chugaku Hisshu Eibunpo 1 is a BASIC extension (it calls CALBAS) that expects BASIC's direct mode, which the built-in BASIC does not have; the Fandom Library cartridges hook H.STKE, H.ERRP and H.DIRD and wait for direct mode the same way (unverified). Harryfox Yki No Maoh's title shows, then its BASIC program stops at line 3880 on a statement the built-in BASIC does not take. Trumpaid holds a still picture (likely waiting for keys; unverified).",
+      "source": "src/MsxCore/MsxBios.Basic.cs; compat sweeps on branch msx-fixes",
       "games": [
-        "3-D Golf Simulation (Japan)",
-        "A Ressha de Ikou MSX (Japan)",
-        "Golf Game (Japan)",
+        "Harryfox Yki No Maoh (Japan)",
         "Karamaru (Japan)",
-        "Mole (Japan)",
-        "Morita Kazuo no Othello (Japan)",
-        "Poiny X Senryosakusen - Operation Thanksgiving (Japan)",
         "Super Billiards (Japan)",
-        "Super Load Runner (Japan)",
-        "Trumpaid (Japan)"
+        "Trumpaid (Japan)",
+        "Chugaku Hisshu Eibunpo 1 (Japan)",
+        "Fandom Library #1 (Japan)",
+        "Fandom Library #2 (Japan)",
+        "Fandom Library #3 (Japan)"
       ]
     },
     {
-      "title": "Games that end on the built-in start screen",
-      "detail": "No cartridge took over: R-Type's board and a few others are not started by the built-in BIOS (cause not yet found).",
-      "source": "compat sweeps on branch msx",
+      "title": "MegaROM boards not emulated",
+      "detail": "Hal Note's board (Halnote) and Super Load Runner's (bank writes at 0000h) are listed on the msx.org wiki's \"MegaROM Mappers\" page but not built yet; both stay on a blank screen.",
+      "source": "src/MsxCore/MsxCartridge.cs",
       "games": [
-        "Chugaku Hisshu Eibunpo 1 (Japan)",
-        "Daidasso (Japan)",
-        "Harryfox MSX Special (Japan)",
-        "Harryfox Yki No Maoh (Japan)",
-        "R-Type (Japan)",
-        "Tumego 120 (Japan)"
+        "Hal Note (Japan)",
+        "Super Load Runner (Japan)"
       ]
     },
     {
       "title": "Japanese text in the BIOS font",
-      "detail": "The built-in font has no kana or graphic characters of the Japanese character set, so games that print Japanese through the BIOS show other glyphs.",
+      "detail": "The built-in font has no kana or graphic characters of the Japanese character set, so games that print Japanese through the BIOS show other glyphs (Animal Land's menu, for one). No public text table of the set was found; msx.org shows it only as a picture.",
       "source": "src/MsxCore/MsxFont.cs"
     },
     {
       "title": "Blank or still pictures after 60 s",
-      "detail": "Some wait in menus for keys the sweep's script does not press; others stop on a blank screen (causes not yet found: likely BIOS calls behaving differently from the originals, mapper guesses such as Aleste's and Fantasy Zone II's, and page-0 starters like Beam Rider; unverified).",
-      "source": "compat sweeps on branch msx",
+      "detail": "Some wait in menus for keys the sweep's script does not press (Animal Land, Batten Tanuki, Cosmo, Hanafuta, The Heist, Mil Caras, Mirai and Morita Kazuo no Othello go on when RETURN or F1 is pressed after their menus, seen in a trial sweep with those keys; Othello (Japan) starts when WRTPSG / RDPSG enable interrupts, which stops Replicart, so that is left out; Gambler Jiko Chuushinha then jumps into its own variables at DDC9h after the confirm question, cause not found). Others stop on a blank screen: Koronis Rift and The Eidolon copy themselves to RAM and then run through empty memory into the work area at F300h on frame 14 (msxshot --trace: \"slides through 00h bytes\"); Daidasso jumps to 0004h with no hooks set; Star Force loops on GTTRIG and the VDP status with the screen blank; Strange Loop and Zenji crash early. Causes not yet found; likely BIOS calls behaving differently from the originals (unverified).",
+      "source": "compat sweeps on branch msx-fixes; NesTest msxshot --trace",
       "games": [
         "AcroJet (Japan)",
-        "Aleste (Japan)",
         "Animal Land (Japan)",
-        "Aoki Ookami to Shiroki Mejika - Genghis Khan (Japan)",
         "Batten Tanuki no Daibouken (Japan) (v1.03)",
-        "Beach-Head (Europe)",
         "Beam Rider (Japan)",
-        "Bomber King (Japan)",
         "Car Jamboree (Japan)",
-        "Car-Race (Japan)",
         "Chack'n Pop (Japan)",
         "Chess (Japan)",
         "Chess Game, The (Europe)",
         "Choro Q (Japan)",
         "Cosmo (Japan)",
         "Courageous Perseus (Japan)",
-        "Craze (Japan)",
-        "Crazy Cars (Europe)",
+        "Daidasso (Japan)",
         "Dam Busters, The (Japan)",
         "Dip Dip (Spain)",
         "Double Vision (Japan)",
-        "Dragon Slayer Jr. - Romancia (Japan)",
         "Eidolon, The (Europe)",
         "Erika (Japan)",
-        "Exoide-Z (Japan)",
-        "Fandom Library #1 (Japan)",
-        "Fandom Library #2 (Japan)",
-        "Fandom Library #3 (Japan)",
         "Fantasy Zone II - The Tears of Opa-Opa (Japan)",
         "Final Mahjong (Japan)",
         "Flappy - Limited 85 (Japan)",
-        "Fleet Commander II - Koukon no Kaiiki (Japan)",
-        "Gall Force - Defense of Chaos (Japan)",
-        "Game Master II (Japan)",
         "Garakuta (Japan)",
         "Girly Block (Japan)",
         "Gunjin Shougi Mars (Japan)",
         "Hacker (Japan)",
-        "Hal Note (Japan)",
         "Hanafuta (Japan)",
         "Heist, The (Japan)",
-        "Hudson 3D Golf (Japan)",
-        "Janka (Japan)",
         "Jigsaw Set (Japan)",
         "Jissen - 4-nin Mahjong (Japan)",
-        "Jyan Friend (Japan)",
         "Karuizawa (Japan)",
-        "King Knight (Japan)",
         "Koronis Rift (Europe)",
         "Leonard (Spain)",
         "Master Chess (Europe)",
@@ -214,31 +211,22 @@
         "Mil Caras (Spain)",
         "Mirai (Japan)",
         "Mirai - Future (Japan)",
+        "Morita Kazuo no Othello (Japan)",
         "Ninjakun Majou (Japan)",
         "Othello (Japan)",
-        "Penguin-kun Wars 2 (Japan)",
         "Pro Yakyuu Family Stadium - Pennant Race (Japan)",
         "Professional Mahjong (Japan)",
-        "Professional Mahjong Gokuu (Japan)",
         "Rise Out from Dungeons (Japan)",
         "Robo Wres 2001 (Japan)",
-        "Sangokushi (Japan)",
-        "Sangokushi (Japan)",
         "Sewer Sam (Japan)",
         "Shiryou Sensen - War of the Dead (Japan)",
         "Space Manbow (Japan) (Wii U Virtual Console)",
         "Star Force (Japan)",
         "Star Trap (Japan)",
         "Strange Loop (Japan)",
-        "Strategic Mars (Japan)",
         "Super Daisenryaku (Japan)",
-        "Super Laydock - Mission Striker (Japan)",
         "Taiyou no Shinden - Asteka II (Japan)",
         "Tensidachino Gogo (Japan)",
-        "Tsurikichi Sanpei - Blue Marine Hen (Japan)",
-        "Vaxol - Heavy Armed Storm Vehicle (Japan)",
-        "Venus Fire (Japan)",
-        "Wing Man 2 (Japan)",
         "Wizardry (Japan)",
         "Zenji (Japan)"
       ]

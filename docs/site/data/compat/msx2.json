@@ -1,784 +1,4410 @@
 {
   "set": "msx2",
   "name": "MSX2",
-  "date": "2026-12-27",
+  "date": "2026-12-28",
   "tool": "NesTest compat, 60 s per game, scripted input",
   "source": "NesTest compat --json",
   "games": [
     {
       "title": "1942 (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 872,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 98.8,
+            "drawn": 29865137,
+            "big": 872,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 375655,
+            "big": 340,
+            "hidden": 0
+          }
+        },
+        "pictured": 872,
+        "bare": 872,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "vertical scroll (R23)"
+        ]
+      }
     },
     {
       "title": "A Ressha de Ikou MSX (Japan)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 60"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 32768937,
+            "big": 885,
+            "hidden": 0
+          }
+        },
+        "pictured": 885,
+        "bare": 894,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "AcroJet (Japan)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 181"
+      "reason": "one colour since frame 181",
+      "layers": {
+        "sampled": 883,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 66808,
+            "big": 28,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 3.4,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 28,
+        "bare": 883,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Aleste (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 4"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 866,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 99,
+            "drawn": 31288813,
+            "big": 666,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 71.8,
+            "shown": 100,
+            "drawn": 328795,
+            "big": 303,
+            "hidden": 0
+          }
+        },
+        "pictured": 668,
+        "bare": 342,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "graphic 7 (SCREEN 8)",
+          "text 1 (SCREEN 0, 40 columns)",
+          "vertical scroll (R23)"
+        ]
+      }
     },
     {
       "title": "Alges no Yoku (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 30512406,
+            "big": 794,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 794,
+        "bare": 898,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "American Soccer (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 880,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 97.8,
+            "drawn": 35162798,
+            "big": 815,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 93.6,
+            "shown": 100,
+            "drawn": 776283,
+            "big": 715,
+            "hidden": 0
+          }
+        },
+        "pictured": 815,
+        "bare": 164,
+        "modes": [
+          "graphic 2 (SCREEN 2)",
+          "graphic 3 (SCREEN 4)",
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Aoki Ookami to Shiroki Mejika - Genchou Hishi (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 36668494,
+            "big": 487,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 0.1,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 487,
+        "bare": 898,
+        "modes": [
+          "graphic 6 (SCREEN 7)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Aoki Ookami to Shiroki Mejika - Genghis Khan (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 1"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14420125,
+            "big": 746,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 0.1,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 746,
+        "bare": 898,
+        "modes": [
+          "graphic 6 (SCREEN 7)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Arctic - Active Rail Playing (Japan)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 196 frames (a fade)"
+      "reason": "one colour for the last 196 frames (a fade)",
+      "layers": {
+        "sampled": 51,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2048,
+            "big": 2,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 27.5,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 2,
+        "bare": 51,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 6 (SCREEN 7)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Arkanoid II - Revenge of Doh (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 731,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 99.4,
+            "drawn": 10085038,
+            "big": 628,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.9,
+            "shown": 100,
+            "drawn": 84993,
+            "big": 37,
+            "hidden": 0
+          }
+        },
+        "pictured": 628,
+        "bare": 731,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "graphic 5 (SCREEN 6)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "AshGuine - Densetsu no Seisenshi (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 815,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 99.2,
+            "drawn": 29148256,
+            "big": 814,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 235752,
+            "big": 165,
+            "hidden": 0
+          }
+        },
+        "pictured": 814,
+        "bare": 740,
+        "modes": [
+          "graphic 4 (SCREEN 5)"
+        ]
+      }
     },
     {
       "title": "AshGuine Story II - Kokuu no Gajou (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 882,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 98.4,
+            "drawn": 24191293,
+            "big": 806,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 694295,
+            "big": 695,
+            "hidden": 0
+          }
+        },
+        "pictured": 810,
+        "bare": 882,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "vertical scroll (R23)"
+        ]
+      }
     },
     {
       "title": "AshGuine Story III - Fukushuu no Honoo (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 896,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14284281,
+            "big": 848,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.8,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 848,
+        "bare": 896,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Bubble Bobble (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 99.9,
+            "drawn": 18068851,
+            "big": 865,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.8,
+            "shown": 100,
+            "drawn": 306358,
+            "big": 325,
+            "hidden": 0
+          }
+        },
+        "pictured": 865,
+        "bare": 867,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Cockpit, The (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 893,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 6792499,
+            "big": 874,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 17,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 874,
+        "bare": 892,
+        "modes": [
+          "graphic 2 (SCREEN 2)",
+          "graphic 7 (SCREEN 8)",
+          "text 1 (SCREEN 0, 40 columns)",
+          "vertical scroll (R23)"
+        ]
+      }
     },
     {
       "title": "Contra (Japan) (Wii U Virtual Console)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 743,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 99,
+            "drawn": 26572642,
+            "big": 732,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 255758,
+            "big": 110,
+            "hidden": 0
+          }
+        },
+        "pictured": 732,
+        "bare": 743,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 4 (SCREEN 5)"
+        ]
+      }
     },
     {
       "title": "Crimson (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2053461,
+            "big": 866,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.9,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 866,
+        "bare": 898,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Daikoukai Jidai (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 858,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 7231187,
+            "big": 802,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 94.6,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 802,
+        "bare": 858,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 6 (SCREEN 7)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Daisenryaku (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 897,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 26813007,
+            "big": 819,
+            "hidden": 0
+          }
+        },
+        "pictured": 819,
+        "bare": 897,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Darwin 4078 (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 740,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 98.7,
+            "drawn": 35573253,
+            "big": 739,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.9,
+            "shown": 100,
+            "drawn": 561600,
+            "big": 94,
+            "hidden": 0
+          }
+        },
+        "pictured": 739,
+        "bare": 149,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)",
+          "vertical scroll (R23)",
+          "zoomed sprites"
+        ]
+      }
     },
     {
       "title": "Deep Forest (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 98.8,
+            "drawn": 22839716,
+            "big": 742,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 386640,
+            "big": 453,
+            "hidden": 0
+          }
+        },
+        "pictured": 742,
+        "bare": 750,
+        "modes": [
+          "graphic 4 (SCREEN 5)"
+        ]
+      }
     },
     {
       "title": "Dires - Giger Loop (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 9643443,
+            "big": 769,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 7.2,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 769,
+        "bare": 898,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 1 (SCREEN 1)",
+          "graphic 5 (SCREEN 6)"
+        ]
+      }
     },
     {
       "title": "Double Vision (Japan)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 1"
+      "reason": "one colour since frame 1",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Dragon Buster (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 801,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 98.8,
+            "drawn": 27174526,
+            "big": 798,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.9,
+            "shown": 100,
+            "drawn": 400048,
+            "big": 503,
+            "hidden": 0
+          }
+        },
+        "pictured": 798,
+        "bare": 801,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Dragon Quest (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 810,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 99.3,
+            "drawn": 7034273,
+            "big": 807,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.9,
+            "shown": 100,
+            "drawn": 99840,
+            "big": 12,
+            "hidden": 0
+          }
+        },
+        "pictured": 807,
+        "bare": 810,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Dragon Quest II (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 887,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 99.8,
+            "drawn": 5985088,
+            "big": 829,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 159271,
+            "big": 121,
+            "hidden": 0
+          }
+        },
+        "pictured": 829,
+        "bare": 887,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 4 (SCREEN 5)",
+          "vertical scroll (R23)"
+        ]
+      }
     },
     {
       "title": "Dragon Slayer IV - Drasle Family (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 97.1,
+            "drawn": 26229280,
+            "big": 858,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 1124460,
+            "big": 789,
+            "hidden": 0
+          }
+        },
+        "pictured": 858,
+        "bare": 898,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 4 (SCREEN 5)"
+        ]
+      }
     },
     {
       "title": "Dragon Slayer Jr. - Romancia (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 1212"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 27894985,
+            "big": 879,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 0.1,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 879,
+        "bare": 898,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 4 (SCREEN 5)"
+        ]
+      }
     },
     {
       "title": "Druid (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 794,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 98.5,
+            "drawn": 20511865,
+            "big": 793,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 336576,
+            "big": 412,
+            "hidden": 0
+          }
+        },
+        "pictured": 793,
+        "bare": 720,
+        "modes": [
+          "graphic 4 (SCREEN 5)"
+        ]
+      }
     },
     {
       "title": "Dynamite Bowl (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 880,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 6707713,
+            "big": 865,
+            "hidden": 0
+          }
+        },
+        "pictured": 865,
+        "bare": 880,
+        "modes": [
+          "graphic 4 (SCREEN 5)"
+        ]
+      }
     },
     {
       "title": "Eidolon, The (Europe)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 1"
+      "reason": "one colour since frame 1",
+      "layers": {
+        "sampled": 752,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 0,
+        "bare": 752,
+        "modes": [
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Elthlead (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 897,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 18105052,
+            "big": 842,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 69.1,
+            "shown": 100,
+            "drawn": 30223,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 842,
+        "bare": 897,
+        "modes": [
+          "graphic 4 (SCREEN 5)"
+        ]
+      }
     },
     {
       "title": "Empereur, L' (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 880,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 12080472,
+            "big": 752,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 0.2,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 752,
+        "bare": 880,
+        "modes": [
+          "graphic 6 (SCREEN 7)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Europe Sensen (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 66735163,
+            "big": 751,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 0.1,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 751,
+        "bare": 898,
+        "modes": [
+          "graphic 6 (SCREEN 7)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "F-15 Strike Eagle (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 892,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 99.9,
+            "drawn": 35673706,
+            "big": 869,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 36790,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 869,
+        "bare": 288,
+        "modes": [
+          "graphic 2 (SCREEN 2)",
+          "graphic 4 (SCREEN 5)"
+        ]
+      }
     },
     {
       "title": "Famicle Parodic (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 835,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 99.9,
+            "drawn": 33592720,
+            "big": 829,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 31934,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 829,
+        "bare": 835,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 2 (SCREEN 2)",
+          "graphic 4 (SCREEN 5)",
+          "vertical scroll (R23)"
+        ]
+      }
     },
     {
       "title": "Family Billiards (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 122080,
+            "big": 14,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.9,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 14,
+        "bare": 898,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Family Boxing - MSX Title Match (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 821,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 96.9,
+            "drawn": 33252416,
+            "big": 820,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.9,
+            "shown": 100,
+            "drawn": 1095817,
+            "big": 683,
+            "hidden": 0
+          }
+        },
+        "pictured": 820,
+        "bare": 742,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Fantasy Zone II - The Tears of Opa-Opa (Japan)",
       "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 15"
+      "check": "frozen",
+      "reason": "picture unchanged since frame 24",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 9288427,
+            "big": 893,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 893,
+        "bare": 898,
+        "modes": [
+          "graphic 3 (SCREEN 4)"
+        ]
+      }
     },
     {
       "title": "Final Mystery Murder Club - Satsujin Club (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 23369403,
+            "big": 821,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 0.1,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 821,
+        "bare": 898,
+        "modes": [
+          "graphic 6 (SCREEN 7)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Fire Ball (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 551,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 10997664,
+            "big": 489,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 0.2,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 489,
+        "bare": 551,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)",
+          "vertical scroll (R23)"
+        ]
+      }
     },
     {
       "title": "Fleet Commander II - Koukon no Kaiiki (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 1893"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 740,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 15964664,
+            "big": 713,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 97.6,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 713,
+        "bare": 739,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "graphic 6 (SCREEN 7)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Gakuen Monogatari - High School Story (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 874,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 99.6,
+            "drawn": 18379338,
+            "big": 735,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.7,
+            "shown": 100,
+            "drawn": 826446,
+            "big": 761,
+            "hidden": 0
+          }
+        },
+        "pictured": 761,
+        "bare": 874,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Gambler Jiko Chuushinha 2 - Jishou! Kyougou Janshi Hen (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 718,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 30449688,
+            "big": 703,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 9226,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 703,
+        "bare": 718,
+        "modes": [
+          "graphic 2 (SCREEN 2)",
+          "graphic 6 (SCREEN 7)"
+        ]
+      }
     },
     {
       "title": "Ganbare Goemon! - Karakuri Douchuu (Japan) (Wii U Virtual Console)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 871,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 97.4,
+            "drawn": 26452098,
+            "big": 838,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.8,
+            "shown": 100,
+            "drawn": 747485,
+            "big": 655,
+            "hidden": 0
+          }
+        },
+        "pictured": 838,
+        "bare": 871,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Garakuta (Japan)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 375"
+      "reason": "one colour since frame 375",
+      "layers": {
+        "sampled": 859,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 666800,
+            "big": 53,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 53,
+        "bare": 859,
+        "modes": [
+          "graphic 6 (SCREEN 7)"
+        ]
+      }
     },
     {
       "title": "Garyuu Ou (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 788,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 99.1,
+            "drawn": 32320056,
+            "big": 783,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 81.3,
+            "shown": 100,
+            "drawn": 309496,
+            "big": 181,
+            "hidden": 0
+          }
+        },
+        "pictured": 783,
+        "bare": 149,
+        "modes": [
+          "graphic 4 (SCREEN 5)"
+        ]
+      }
     },
     {
       "title": "Gekitotsu Pennant Race - Pro Yakyuu, The (Japan)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 42 frames (a fade)"
+      "layers": {
+        "sampled": 805,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 97.2,
+            "drawn": 21867400,
+            "big": 757,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.9,
+            "shown": 100,
+            "drawn": 673645,
+            "big": 464,
+            "hidden": 0
+          }
+        },
+        "pictured": 757,
+        "bare": 726,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)",
+          "vertical scroll (R23)"
+        ]
+      }
     },
     {
       "title": "Gekitotsu Pennant Race 2 (Japan) (English Menu)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 855,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 96.2,
+            "drawn": 2572801,
+            "big": 799,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 97.4,
+            "shown": 100,
+            "drawn": 121451,
+            "big": 74,
+            "hidden": 0
+          }
+        },
+        "pictured": 815,
+        "bare": 855,
+        "modes": [
+          "graphic 3 (SCREEN 4)",
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)",
+          "vertical scroll (R23)"
+        ]
+      }
     },
     {
       "title": "Girly Block (Japan)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 1"
+      "reason": "one colour since frame 1",
+      "layers": {
+        "sampled": 227,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 0,
+        "bare": 227,
+        "modes": [
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Hacker (Japan)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 49"
+      "reason": "picture unchanged since frame 49",
+      "layers": {
+        "sampled": 887,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 56704,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 0,
+        "bare": 887,
+        "modes": [
+          "graphic 4 (SCREEN 5)"
+        ]
+      }
     },
     {
       "title": "Hai no Majutsushi (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 747,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 97.1,
+            "drawn": 19163706,
+            "big": 692,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.9,
+            "shown": 100,
+            "drawn": 1638462,
+            "big": 348,
+            "hidden": 0
+          }
+        },
+        "pictured": 692,
+        "bare": 747,
+        "modes": [
+          "graphic 6 (SCREEN 7)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Hal Note (Japan)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 1"
+      "reason": "one colour since frame 1",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Han Seimei Senki Andorogynus (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 99.6,
+            "drawn": 6752591,
+            "big": 624,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 50.6,
+            "shown": 100,
+            "drawn": 95291,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 624,
+        "bare": 898,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)",
+          "vertical scroll (R23)"
+        ]
+      }
     },
     {
       "title": "Hard Ball (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 24346723,
+            "big": 867,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2598,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 867,
+        "bare": 590,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "graphic 5 (SCREEN 6)"
+        ]
+      }
     },
     {
       "title": "Heroes of the Lance (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 22962946,
+            "big": 858,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.9,
+            "shown": 100,
+            "drawn": 1859368,
+            "big": 891,
+            "hidden": 0
+          }
+        },
+        "pictured": 893,
+        "bare": 898,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Higemaru Makai Shima - Nanatsu no Shima Daibouken (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 882,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 99.2,
+            "drawn": 35871614,
+            "big": 878,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.9,
+            "shown": 100,
+            "drawn": 328657,
+            "big": 40,
+            "hidden": 0
+          }
+        },
+        "pictured": 878,
+        "bare": 243,
+        "modes": [
+          "graphic 3 (SCREEN 4)",
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)",
+          "vertical scroll (R23)"
+        ]
+      }
     },
     {
       "title": "High School! Kimengumi (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 787,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 99.8,
+            "drawn": 34334746,
+            "big": 786,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 72599,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 786,
+        "bare": 92,
+        "modes": [
+          "graphic 4 (SCREEN 5)"
+        ]
+      }
     },
     {
       "title": "Hinotori - Houou Hen (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 748,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 99.2,
+            "drawn": 19467285,
+            "big": 557,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 81.3,
+            "shown": 100,
+            "drawn": 200170,
+            "big": 130,
+            "hidden": 0
+          }
+        },
+        "pictured": 557,
+        "bare": 746,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)",
+          "vertical scroll (R23)"
+        ]
+      }
     },
     {
       "title": "Hole in One Special (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 45141246,
+            "big": 898,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 898,
+        "bare": 78,
+        "modes": [
+          "graphic 7 (SCREEN 8)",
+          "vertical scroll (R23)"
+        ]
+      }
     },
     {
       "title": "Hydlide 3 - The Space Memories (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 877,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 22367520,
+            "big": 864,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 864,
+        "bare": 877,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 4 (SCREEN 5)",
+          "graphic 6 (SCREEN 7)"
+        ]
+      }
     },
     {
       "title": "Ide Yousuke Meijin no Jissen Mahjong (Japan)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 331 frames (a fade)"
+      "reason": "one colour for the last 331 frames (a fade)",
+      "layers": {
+        "sampled": 885,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 184952,
+            "big": 25,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.9,
+            "shown": 100,
+            "drawn": 7744,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 25,
+        "bare": 885,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Ikari (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 99.2,
+            "drawn": 43658801,
+            "big": 878,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 80.4,
+            "shown": 100,
+            "drawn": 354514,
+            "big": 172,
+            "hidden": 0
+          }
+        },
+        "pictured": 878,
+        "bare": 169,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 4 (SCREEN 5)",
+          "graphic 7 (SCREEN 8)",
+          "vertical scroll (R23)"
+        ]
+      }
     },
     {
       "title": "Inemuriryuu Asada Tetsuya no A-kyuu Mahjong (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 794,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 13238042,
+            "big": 791,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 791,
+        "bare": 794,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "vertical scroll (R23)"
+        ]
+      }
     },
     {
       "title": "Inindou - Datou Nobunaga (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 8477990,
+            "big": 782,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 0.2,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 782,
+        "bare": 898,
+        "modes": [
+          "graphic 6 (SCREEN 7)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Ishin no Arashi (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 880,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 16860053,
+            "big": 698,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 95.1,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 698,
+        "bare": 880,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 6 (SCREEN 7)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Jansei (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 876,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 31891670,
+            "big": 875,
+            "hidden": 0
+          }
+        },
+        "pictured": 875,
+        "bare": 876,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 6 (SCREEN 7)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Kempelen Chess (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 869,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 99.9,
+            "drawn": 37202704,
+            "big": 752,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.7,
+            "shown": 100,
+            "drawn": 29313,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 752,
+        "bare": 175,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 4 (SCREEN 5)",
+          "graphic 7 (SCREEN 8)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Kiki Kaikai (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 817,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 99.3,
+            "drawn": 25811665,
+            "big": 815,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.9,
+            "shown": 100,
+            "drawn": 202706,
+            "big": 79,
+            "hidden": 0
+          }
+        },
+        "pictured": 815,
+        "bare": 817,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "King Kong 2 - Yomigaeru Densetsu (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 870,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 99.6,
+            "drawn": 19265946,
+            "big": 843,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.8,
+            "shown": 100,
+            "drawn": 108346,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 843,
+        "bare": 870,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Kisei (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 867,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 44173974,
+            "big": 866,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 866,
+        "bare": 867,
+        "modes": [
+          "graphic 6 (SCREEN 7)",
+          "vertical scroll (R23)"
+        ]
+      }
     },
     {
       "title": "Kitahei (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 58807026,
+            "big": 875,
+            "hidden": 0
+          }
+        },
+        "pictured": 875,
+        "bare": 898,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 6 (SCREEN 7)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Koronis Rift (Europe)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 1"
+      "reason": "one colour since frame 1",
+      "layers": {
+        "sampled": 752,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 0,
+        "bare": 752,
+        "modes": [
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Labyrinth (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 78857,
+            "big": 12,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 296189,
+            "big": 150,
+            "hidden": 0
+          }
+        },
+        "pictured": 162,
+        "bare": 898,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 4 (SCREEN 5)"
+        ]
+      }
     },
     {
       "title": "Lupin Sansei - Babylon no Ougon Densetsu (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 786,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 99.6,
+            "drawn": 22368501,
+            "big": 776,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 190447,
+            "big": 182,
+            "hidden": 0
+          }
+        },
+        "pictured": 776,
+        "bare": 750,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "vertical scroll (R23)"
+        ]
+      }
     },
     {
       "title": "Lupin Sansei - Cagliostro no Shiro (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 846,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 98.8,
+            "drawn": 22068611,
+            "big": 834,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 81.2,
+            "shown": 100,
+            "drawn": 505789,
+            "big": 639,
+            "hidden": 0
+          }
+        },
+        "pictured": 834,
+        "bare": 846,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "vertical scroll (R23)"
+        ]
+      }
     },
     {
       "title": "Mad Rider (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 869,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 99.7,
+            "drawn": 26912041,
+            "big": 772,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 98.4,
+            "shown": 100,
+            "drawn": 70319,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 772,
+        "bare": 502,
+        "modes": [
+          "graphic 4 (SCREEN 5)"
+        ]
+      }
     },
     {
       "title": "Maison Ikkoku - Kanketsu Hen - Sayonara, Soshite... (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 13659630,
+            "big": 493,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 0.1,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 493,
+        "bare": 898,
+        "modes": [
+          "graphic 6 (SCREEN 7)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Maison Ikkoku - Omoide no Photograph (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 31464961,
+            "big": 745,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 93.8,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 745,
+        "bare": 898,
+        "modes": [
+          "graphic 6 (SCREEN 7)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Malaya no Hibou (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 99.5,
+            "drawn": 16065021,
+            "big": 821,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 489799,
+            "big": 443,
+            "hidden": 0
+          }
+        },
+        "pictured": 822,
+        "bare": 898,
+        "modes": [
+          "graphic 4 (SCREEN 5)"
+        ]
+      }
     },
     {
       "title": "Metal Gear (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 726,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 99.8,
+            "drawn": 10033047,
+            "big": 693,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.7,
+            "shown": 100,
+            "drawn": 16969,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 693,
+        "bare": 726,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Metal Gear 2 - Solid Snake (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 863,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 99.9,
+            "drawn": 17337408,
+            "big": 731,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 92.1,
+            "shown": 100,
+            "drawn": 35375,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 731,
+        "bare": 863,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Mirai (Japan)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 2"
+      "reason": "one colour since frame 2",
+      "layers": {
+        "sampled": 1,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 0,
+        "bare": 1,
+        "modes": [
+          "graphic 2 (SCREEN 2)"
+        ]
+      }
     },
     {
       "title": "Mississippi Satsujinjiken (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 863,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 98.6,
+            "drawn": 32026418,
+            "big": 861,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 525691,
+            "big": 694,
+            "hidden": 0
+          }
+        },
+        "pictured": 861,
+        "bare": 699,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 4 (SCREEN 5)"
+        ]
+      }
     },
     {
       "title": "Moero!! Nettou Yakyuu '88 (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 796,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 99.3,
+            "drawn": 38457166,
+            "big": 795,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 288228,
+            "big": 261,
+            "hidden": 0
+          }
+        },
+        "pictured": 795,
+        "bare": 2,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 3 (SCREEN 4)",
+          "graphic 4 (SCREEN 5)"
+        ]
+      }
     },
     {
       "title": "Monmon Kaibutsu (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 799,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 98.3,
+            "drawn": 25364728,
+            "big": 798,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 692292,
+            "big": 678,
+            "hidden": 0
+          }
+        },
+        "pictured": 798,
+        "bare": 762,
+        "modes": [
+          "graphic 4 (SCREEN 5)"
+        ]
+      }
     },
     {
       "title": "Nekketsu Juudou (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 888,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 28678213,
+            "big": 769,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.3,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 769,
+        "bare": 290,
+        "modes": [
+          "graphic 2 (SCREEN 2)",
+          "graphic 3 (SCREEN 4)",
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Ninja-kun - Asura no Shou (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 878,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 98.9,
+            "drawn": 35241551,
+            "big": 852,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 98.7,
+            "shown": 100,
+            "drawn": 420901,
+            "big": 531,
+            "hidden": 0
+          }
+        },
+        "pictured": 852,
+        "bare": 159,
+        "modes": [
+          "graphic 2 (SCREEN 2)",
+          "graphic 3 (SCREEN 4)",
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Nobunaga no Yabou - Bushou Fuuun Roku (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 1291392,
+            "big": 676,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 0.1,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 676,
+        "bare": 898,
+        "modes": [
+          "graphic 6 (SCREEN 7)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Nobunaga no Yabou - Sengoku Gunyuuden (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14043362,
+            "big": 664,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 94.8,
+            "shown": 100,
+            "drawn": 94378,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 664,
+        "bare": 898,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 6 (SCREEN 7)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Nobunaga no Yabou - Zenkoku Ban (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 24926343,
+            "big": 794,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 0.1,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 794,
+        "bare": 898,
+        "modes": [
+          "graphic 6 (SCREEN 7)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Ogre (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 864,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 99.9,
+            "drawn": 24893577,
+            "big": 862,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 405063,
+            "big": 637,
+            "hidden": 0
+          }
+        },
+        "pictured": 862,
+        "bare": 825,
+        "modes": [
+          "graphic 4 (SCREEN 5)"
+        ]
+      }
     },
     {
       "title": "Ouke no Tani - El Giza no Fuuin (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 819,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 99.4,
+            "drawn": 22763543,
+            "big": 737,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 167019,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 737,
+        "bare": 819,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Out Run (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 866,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 94.8,
+            "drawn": 18508778,
+            "big": 863,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.9,
+            "shown": 100,
+            "drawn": 973649,
+            "big": 726,
+            "hidden": 0
+          }
+        },
+        "pictured": 863,
+        "bare": 866,
+        "modes": [
+          "graphic 3 (SCREEN 4)",
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Pac-Mania (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 28779256,
+            "big": 872,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.9,
+            "shown": 100,
+            "drawn": 36073,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 872,
+        "bare": 732,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Pachi Pro Densetsu (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 813,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 932907,
+            "big": 787,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 0.1,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 787,
+        "bare": 813,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Penguin-kun Wars 2 (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 45"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 865,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 99.7,
+            "drawn": 36572486,
+            "big": 859,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.9,
+            "shown": 100,
+            "drawn": 106498,
+            "big": 10,
+            "hidden": 0
+          }
+        },
+        "pictured": 859,
+        "bare": 865,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Predator (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 3958606,
+            "big": 846,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 104578,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 846,
+        "bare": 898,
+        "modes": [
+          "graphic 4 (SCREEN 5)"
+        ]
+      }
     },
     {
       "title": "Pro Yakyuu Family Stadium - Pennant Race (Japan)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 70"
+      "reason": "picture unchanged since frame 70",
+      "layers": {
+        "sampled": 882,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 47813632,
+            "big": 881,
+            "hidden": 0
+          }
+        },
+        "pictured": 881,
+        "bare": 1,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)",
+          "vertical scroll (R23)"
+        ]
+      }
     },
     {
       "title": "Pro Yakyuu Fan - Telenet Stadium (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 98.9,
+            "drawn": 28928754,
+            "big": 818,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 56.3,
+            "shown": 100,
+            "drawn": 309319,
+            "big": 361,
+            "hidden": 0
+          }
+        },
+        "pictured": 818,
+        "bare": 852,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Professional Mahjong Gokuu (Japan)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 529"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 860,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 38248677,
+            "big": 858,
+            "hidden": 0
+          }
+        },
+        "pictured": 858,
+        "bare": 860,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 6 (SCREEN 7)",
+          "graphic 7 (SCREEN 8)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Project A2 - Shijousaidai no Hyouteki (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 848,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 98.8,
+            "drawn": 33120174,
+            "big": 840,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 480069,
+            "big": 620,
+            "hidden": 0
+          }
+        },
+        "pictured": 840,
+        "bare": 702,
+        "modes": [
+          "graphic 2 (SCREEN 2)",
+          "graphic 3 (SCREEN 4)",
+          "graphic 7 (SCREEN 8)"
+        ]
+      }
     },
     {
       "title": "Quarth (Japan) (Wii U Virtual Console)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 783,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 99.7,
+            "drawn": 18538393,
+            "big": 761,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.9,
+            "shown": 100,
+            "drawn": 414851,
+            "big": 624,
+            "hidden": 0
+          }
+        },
+        "pictured": 761,
+        "bare": 783,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)",
+          "vertical scroll (R23)"
+        ]
+      }
     },
     {
       "title": "Quinpl (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 850,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 99.9,
+            "drawn": 30927391,
+            "big": 845,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 47260,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 845,
+        "bare": 850,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 2 (SCREEN 2)",
+          "graphic 4 (SCREEN 5)"
+        ]
+      }
     },
     {
       "title": "Rastan Saga (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 813,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 98.9,
+            "drawn": 35212275,
+            "big": 811,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.9,
+            "shown": 100,
+            "drawn": 437195,
+            "big": 406,
+            "hidden": 0
+          }
+        },
+        "pictured": 811,
+        "bare": 813,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)",
+          "vertical scroll (R23)"
+        ]
+      }
     },
     {
       "title": "Relics (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 830,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 28160243,
+            "big": 817,
+            "hidden": 0
+          }
+        },
+        "pictured": 817,
+        "bare": 830,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "graphic 5 (SCREEN 6)",
+          "vertical scroll (R23)"
+        ]
+      }
     },
     {
       "title": "Replicart (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 856,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 30902823,
+            "big": 694,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.9,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 694,
+        "bare": 856,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Return of Ishtar, The (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 98.8,
+            "drawn": 36677289,
+            "big": 868,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 82.9,
+            "shown": 100,
+            "drawn": 438564,
+            "big": 681,
+            "hidden": 0
+          }
+        },
+        "pictured": 868,
+        "bare": 217,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)",
+          "vertical scroll (R23)"
+        ]
+      }
     },
     {
       "title": "Return of Jelda (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 28028561,
+            "big": 861,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 861,
+        "bare": 898,
+        "modes": [
+          "graphic 6 (SCREEN 7)"
+        ]
+      }
     },
     {
       "title": "Rick to Mick no Daibouken (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 41878903,
+            "big": 897,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 897,
+        "bare": 25,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 7 (SCREEN 8)"
+        ]
+      }
     },
     {
       "title": "Royal Blood (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 27756939,
+            "big": 512,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 0.1,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 512,
+        "bare": 898,
+        "modes": [
+          "graphic 6 (SCREEN 7)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Sangokushi (Japan)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 334"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 13524171,
+            "big": 842,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 0.1,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 842,
+        "bare": 898,
+        "modes": [
+          "graphic 6 (SCREEN 7)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Sangokushi II (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 885,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 7909220,
+            "big": 708,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 0.1,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 708,
+        "bare": 885,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 6 (SCREEN 7)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Scramble Formation (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 666,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 99,
+            "drawn": 21454985,
+            "big": 596,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.8,
+            "shown": 100,
+            "drawn": 226754,
+            "big": 171,
+            "hidden": 0
+          }
+        },
+        "pictured": 596,
+        "bare": 305,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)",
+          "vertical scroll (R23)"
+        ]
+      }
     },
     {
       "title": "Seikima II Special - Akuma no Gyakushuu (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 796,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 98.5,
+            "drawn": 18356442,
+            "big": 794,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 641618,
+            "big": 663,
+            "hidden": 0
+          }
+        },
+        "pictured": 794,
+        "bare": 796,
+        "modes": [
+          "graphic 4 (SCREEN 5)"
+        ]
+      }
     },
     {
       "title": "Shanghai (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 894,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 82704267,
+            "big": 886,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 59.6,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 886,
+        "bare": 164,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 6 (SCREEN 7)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Shiryou Sensen - War of the Dead (Japan)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 67"
+      "reason": "picture unchanged since frame 67",
+      "layers": {
+        "sampled": 886,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 485982,
+            "big": 882,
+            "hidden": 0
+          }
+        },
+        "pictured": 882,
+        "bare": 886,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Space Manbow (Japan) (Wii U Virtual Console)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 1418"
+      "reason": "one colour since frame 1418",
+      "layers": {
+        "sampled": 871,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 96.8,
+            "drawn": 5105310,
+            "big": 261,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 18.4,
+            "shown": 100,
+            "drawn": 241595,
+            "big": 151,
+            "hidden": 0
+          }
+        },
+        "pictured": 262,
+        "bare": 871,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 3 (SCREEN 4)",
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)",
+          "vertical scroll (R23)"
+        ]
+      }
     },
     {
       "title": "Star Virgin (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 829,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 5457115,
+            "big": 699,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 0.2,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 699,
+        "bare": 767,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 4 (SCREEN 5)",
+          "vertical scroll (R23)"
+        ]
+      }
     },
     {
       "title": "Strategic Mars (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 864"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 3694703,
+            "big": 844,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 21.9,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 844,
+        "bare": 898,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)",
+          "vertical scroll (R23)"
+        ]
+      }
     },
     {
       "title": "Suikoden - Tenmei no Chikai (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 99.2,
+            "drawn": 9047939,
+            "big": 609,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 93.1,
+            "shown": 100,
+            "drawn": 170434,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 609,
+        "bare": 898,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 6 (SCREEN 7)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Super Daisenryaku (Japan)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 302"
+      "reason": "picture unchanged since frame 302",
+      "layers": {
+        "sampled": 872,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 68986090,
+            "big": 871,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 0.2,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 871,
+        "bare": 871,
+        "modes": [
+          "graphic 6 (SCREEN 7)"
+        ]
+      }
     },
     {
       "title": "Super Load Runner (Japan)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 1"
+      "reason": "one colour since frame 1",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Super Rambo Special (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 62043782,
+            "big": 890,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.8,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 890,
+        "bare": 898,
+        "modes": [
+          "graphic 6 (SCREEN 7)",
+          "graphic 7 (SCREEN 8)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Super Runner (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 98.3,
+            "drawn": 21011074,
+            "big": 772,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 98.9,
+            "shown": 100,
+            "drawn": 419734,
+            "big": 471,
+            "hidden": 0
+          }
+        },
+        "pictured": 772,
+        "bare": 775,
+        "modes": [
+          "graphic 2 (SCREEN 2)",
+          "graphic 3 (SCREEN 4)",
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Super Tritorn (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 863,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 99.9,
+            "drawn": 38079334,
+            "big": 862,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 51720,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 862,
+        "bare": 863,
+        "modes": [
+          "graphic 7 (SCREEN 8)"
+        ]
+      }
     },
     {
       "title": "Taiyou no Shinden - Asteka II (Japan)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 1"
+      "reason": "one colour since frame 1",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Tanikawa Hiroshi no Shougi Shinan 2 (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 824,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 99.6,
+            "drawn": 34540826,
+            "big": 824,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 141905,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 824,
+        "bare": 779,
+        "modes": [
+          "graphic 4 (SCREEN 5)"
+        ]
+      }
     },
     {
       "title": "Teitoku no Ketsudan (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 848,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2616605,
+            "big": 232,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 0.1,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 232,
+        "bare": 848,
+        "modes": [
+          "graphic 6 (SCREEN 7)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Tengoku Yoitoko (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 855,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 99.6,
+            "drawn": 46268320,
+            "big": 854,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 166975,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 854,
+        "bare": 1,
+        "modes": [
+          "graphic 4 (SCREEN 5)"
+        ]
+      }
     },
     {
       "title": "Tetris (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 794,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 53847337,
+            "big": 786,
+            "hidden": 0
+          }
+        },
+        "pictured": 786,
+        "bare": 794,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 6 (SCREEN 7)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Topple Zip (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 811,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 26804755,
+            "big": 811,
+            "hidden": 0
+          }
+        },
+        "pictured": 811,
+        "bare": 811,
+        "modes": [
+          "graphic 4 (SCREEN 5)"
+        ]
+      }
     },
     {
       "title": "Treasure of Usas, The (Japan, Europe) (En)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 850,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 98.7,
+            "drawn": 18987266,
+            "big": 788,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.8,
+            "shown": 100,
+            "drawn": 374126,
+            "big": 531,
+            "hidden": 0
+          }
+        },
+        "pictured": 788,
+        "bare": 850,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Tsurikichi Sanpei - Blue Marine Hen (Japan)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 128"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 819,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 99.6,
+            "drawn": 25270514,
+            "big": 784,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.9,
+            "shown": 100,
+            "drawn": 100095,
+            "big": 46,
+            "hidden": 0
+          }
+        },
+        "pictured": 788,
+        "bare": 733,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Tsurikichi Sanpei - Tsuri Sennin Hen (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 99.4,
+            "drawn": 14859382,
+            "big": 704,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 32.3,
+            "shown": 100,
+            "drawn": 120778,
+            "big": 154,
+            "hidden": 0
+          }
+        },
+        "pictured": 704,
+        "bare": 898,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Ultima Exodus (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 843,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 3706541,
+            "big": 798,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 372929,
+            "big": 223,
+            "hidden": 0
+          }
+        },
+        "pictured": 818,
+        "bare": 843,
+        "modes": [
+          "graphic 2 (SCREEN 2)",
+          "graphic 3 (SCREEN 4)",
+          "graphic 4 (SCREEN 5)",
+          "vertical scroll (R23)"
+        ]
+      }
     },
     {
       "title": "Urusei Yatsura - Koi no Survival Birthday (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 98.6,
+            "drawn": 5949336,
+            "big": 787,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 96.9,
+            "shown": 100,
+            "drawn": 622932,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 787,
+        "bare": 898,
+        "modes": [
+          "graphic 6 (SCREEN 7)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Vampire Killer (Japan, Europe) (En)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 850,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 98.4,
+            "drawn": 27297006,
+            "big": 833,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.6,
+            "shown": 100,
+            "drawn": 491799,
+            "big": 358,
+            "hidden": 0
+          }
+        },
+        "pictured": 833,
+        "bare": 850,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Victorious Nine II - Koukou Yakyuu Hen (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 15207310,
+            "big": 891,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.9,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 891,
+        "bare": 898,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)",
+          "vertical scroll (R23)"
+        ]
+      }
     },
     {
       "title": "Wizardry (Japan)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 2"
+      "reason": "picture unchanged since frame 2",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 240664,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Woody Poco (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 873,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 99.2,
+            "drawn": 29327758,
+            "big": 867,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.8,
+            "shown": 100,
+            "drawn": 242806,
+            "big": 53,
+            "hidden": 0
+          }
+        },
+        "pictured": 867,
+        "bare": 873,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Xevious - Fardraut Saga (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 813,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 99,
+            "drawn": 19401943,
+            "big": 809,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 74.4,
+            "shown": 100,
+            "drawn": 356871,
+            "big": 317,
+            "hidden": 0
+          }
+        },
+        "pictured": 809,
+        "bare": 813,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)",
+          "vertical scroll (R23)"
+        ]
+      }
     },
     {
       "title": "Yaksa (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 882,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 24911746,
+            "big": 873,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 87.9,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 873,
+        "bare": 882,
+        "modes": [
+          "graphic 4 (SCREEN 5)"
+        ]
+      }
     },
     {
       "title": "Yamamura Misa Suspense - Kyoto Ryuu no Tera Satsujinjiken (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 892,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 5865547,
+            "big": 871,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2540,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 871,
+        "bare": 891,
+        "modes": [
+          "graphic 4 (SCREEN 5)"
+        ]
+      }
     },
     {
       "title": "Yuurei-kun (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 839,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 98.7,
+            "drawn": 2311710,
+            "big": 822,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 92.8,
+            "shown": 100,
+            "drawn": 125994,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 822,
+        "bare": 839,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 2 (SCREEN 2)",
+          "graphic 4 (SCREEN 5)"
+        ]
+      }
     },
     {
       "title": "Zanac Ex (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 869,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 99,
+            "drawn": 40585316,
+            "big": 869,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 87.8,
+            "shown": 100,
+            "drawn": 428463,
+            "big": 374,
+            "hidden": 0
+          }
+        },
+        "pictured": 869,
+        "bare": 221,
+        "modes": [
+          "graphic 4 (SCREEN 5)",
+          "vertical scroll (R23)"
+        ]
+      }
     },
     {
       "title": "Zoids - Chuuou Tairiku no Tatakai (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 872,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 15139742,
+            "big": 870,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.9,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 870,
+        "bare": 872,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 4 (SCREEN 5)",
+          "text 1 (SCREEN 0, 40 columns)"
+        ]
+      }
     },
     {
       "title": "Zombie Hunter (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 12153507,
+            "big": 852,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 43.1,
+            "shown": 100,
+            "drawn": 8,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 852,
+        "bare": 898,
+        "modes": [
+          "colour 0 opaque (TP)",
+          "graphic 4 (SCREEN 5)"
+        ]
+      }
     },
     {
       "title": "Zukkoke Yajikita Onmitsu Douchuu (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 855,
+        "layers": {
+          "BG": {
+            "on": 100,
+            "shown": 99,
+            "drawn": 37045868,
+            "big": 853,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 384705,
+            "big": 622,
+            "hidden": 0
+          }
+        },
+        "pictured": 853,
+        "bare": 837,
+        "modes": [
+          "graphic 4 (SCREEN 5)"
+        ]
+      }
     }
   ]
 }

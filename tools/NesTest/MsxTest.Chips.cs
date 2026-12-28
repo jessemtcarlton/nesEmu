@@ -43,6 +43,35 @@ static partial class MsxTest
         return r;
     }
 
+    /// <summary>Sets the last four bytes of <paramref name="data"/> so that its CRC-32 is <paramref name="crc"/> (the CRC's
+    /// register worked back through those bytes: each step's table entry is the one whose top byte matches).</summary>
+    static void ForceCrc(byte[] data, uint crc)
+    {
+        var table = new uint[256];
+        for (uint n = 0; n < 256; n++)
+        {
+            uint c = n;
+            for (int k = 0; k < 8; k++) c = (c & 1) != 0 ? 0xEDB88320 ^ c >> 1 : c >> 1;
+            table[n] = c;
+        }
+        uint reg = 0xFFFFFFFF;
+        for (int i = 0; i < data.Length - 4; i++) reg = reg >> 8 ^ table[(reg ^ data[i]) & 0xFF];
+        // backwards from the final register: the table index of each of the four steps
+        var idx = new int[4];
+        uint want = ~crc;
+        for (int k = 3; k >= 0; k--)
+        {
+            idx[k] = Array.FindIndex(table, t => t >> 24 == want >> 24);
+            want = (want ^ table[idx[k]]) << 8;
+        }
+        // forwards: the byte that makes each step use that index
+        for (int k = 0; k < 4; k++)
+        {
+            data[data.Length - 4 + k] = (byte)((reg ^ (uint)idx[k]) & 0xFF);
+            reg = reg >> 8 ^ table[idx[k]];
+        }
+    }
+
     static void Mappers()
     {
         // ASCII 8: 6000h/6800h/7000h/7800h select the 8 KB banks of 4000h/6000h/8000h/A000h
@@ -69,6 +98,28 @@ static partial class MsxTest
         sr.Write(0x7000, 0x20); // 128 KB = 16 banks: 20h has the RAM bit
         sr.Write(0x8000, 0x42);
         Check(sr.Read(0x8000) == 0x42 && sr.Sram is { } ram && ram[0] == 0x42, "ASCII8 SRAM: the battery RAM maps and keeps writes");
+        // R-Type: 16 KB segment 0Fh fixed at 4000h (its header is there), 7000h-77FFh switches 8000h
+        var rt = new MsxCartridge(Banked(384), MsxMapper.RType);
+        bool rtStart = rt.Read(0x4000) == 0x1E && rt.Read(0x6000) == 0x1F && rt.Read(0x8000) == (byte)'A'; // segment 0 at 8000h
+        rt.Write(0x7000, 5);
+        rt.Write(0x7800, 9); // past the register: not a bank write
+        Check(rtStart && rt.Read(0x8000) == 10 && rt.Read(0xA000) == 11 && rt.Read(0x4000) == 0x1E,
+            "R-Type: segment 0Fh fixed at 4000h, 7000h-77FFh selects 8000h's segment");
+        // Harry Fox: 16 KB segments 0 / 1 at reset, 6000h switches 4000h, 7000h switches 8000h
+        var hf = new MsxCartridge(Banked(64), MsxMapper.HarryFox);
+        bool hfStart = hf.Read(0x4000) == (byte)'A' && hf.Read(0x6000) == 1 && hf.Read(0x8000) == 2 && hf.Read(0xA000) == 3;
+        hf.Write(0x6000, 3); hf.Write(0x7000, 2);
+        Check(hfStart && hf.Read(0x4000) == 6 && hf.Read(0x6000) == 7 && hf.Read(0x8000) == 4 && hf.Read(0xA000) == 5,
+            "Harry Fox: segments 0 and 1 at reset, 6000h / 7000h select the 16 KB segments of 4000h / 8000h");
+        // a cartridge in the known-board table is taken by its CRC, whatever its stores say: ASCII 8 stores everywhere, but the
+        // CRC of Aleste (an ASCII 16 board)
+        var known = Banked(256);
+        foreach (var (i, hi) in new[] { (0, 0x68), (1, 0x78), (2, 0x68), (3, 0x78), (4, 0x68), (5, 0x78), (6, 0x68), (7, 0x78), (8, 0x68), (9, 0x78) })
+        { int at = 0x100 + i * 3; known[at] = 0x32; known[at + 1] = 0; known[at + 2] = (byte)hi; }
+        var plainA8 = MsxCartridge.Detect(known, "x");
+        ForceCrc(known, 0xC29EDD84);
+        Check(plainA8 == MsxMapper.Ascii8 && NesCore.Cartridge.Crc32Of(known) == 0xC29EDD84 && MsxCartridge.Detect(known, "x") == MsxMapper.Ascii16,
+            $"Detect: a cartridge in the known-board table gets its board by CRC ({plainA8} by its stores, {MsxCartridge.Detect(known, "x")} by CRC)");
         // plain 32 KB at 4000h
         var p = new MsxCartridge(Banked(32), MsxMapper.Plain);
         Check(p.Read(0x4000) == (byte)'A' && p.Read(0x6000) == 1 && p.Read(0x8000) == 2 && p.Read(0x0000) == p.Read(0x8000) && p.Read(0xC000) == 0xFF,

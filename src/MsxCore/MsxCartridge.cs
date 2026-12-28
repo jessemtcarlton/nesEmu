@@ -19,15 +19,18 @@ public enum MsxMapper : byte
     Ascii8Sram,
     /// <summary>ASCII 16 KB with 2 KB of battery RAM (bank bit 4 selects it).</summary>
     Ascii16Sram,
-    /// <summary>Irem's R-Type board: a 16 KB bank at 4000h written at 7000h-7FFFh, bank 17h fixed at 8000h.</summary>
+    /// <summary>Irem's R-Type board: 16 KB bank 0Fh (on the 384 KB ROM the same as 17h, the last) fixed at 4000h, a 16 KB bank at
+    /// 8000h written at 7000h-77FFh (msx.org wiki "MegaROM Mappers").</summary>
     RType,
+    /// <summary>Micro Cabin's Harry Fox board: 16 KB banks at 4000h / 8000h written at 6000h / 7000h, segments 0 and 1 at reset.</summary>
+    HarryFox,
 }
 
 /// <summary>
 /// An MSX cartridge: the ROM, its mapper's bank registers, battery RAM and the SCC. The bank registers hold 8 KB bank numbers
 /// for the four 8 KB areas of 4000h-BFFFh (16 KB mappers keep two consecutive ones).
 /// </summary>
-public sealed class MsxCartridge : MsxSlotDevice
+public sealed partial class MsxCartridge : MsxSlotDevice
 {
     [NonState] readonly byte[] _rom;
     [NonState] readonly int _bankMask;
@@ -110,7 +113,7 @@ public sealed class MsxCartridge : MsxSlotDevice
         for (int i = 0; i < 4; i++) { Banks[i] = (byte)i; SramOn[i] = false; }
         if (Mapper == MsxMapper.Ascii8 || Mapper == MsxMapper.Ascii8Sram) Array.Clear(Banks);
         if (Mapper is MsxMapper.Ascii16 or MsxMapper.Ascii16Sram) { Banks[0] = 0; Banks[1] = 1; Banks[2] = 0; Banks[3] = 1; }
-        if (Mapper == MsxMapper.RType) { Banks[0] = 0; Banks[1] = 1; Banks[2] = 0x2E; Banks[3] = 0x2F; }
+        if (Mapper == MsxMapper.RType) { Banks[0] = 0x1E; Banks[1] = 0x1F; Banks[2] = 0; Banks[3] = 1; }
         Array.Clear(Written);
         SccOn = false;
         Scc?.Reset();
@@ -139,8 +142,12 @@ public sealed class MsxCartridge : MsxSlotDevice
 
     public override byte Peek(ushort address) => Read(address);
 
+    /// <summary>A test probe told of every write to the cartridge (NesTest msxmapscan); null in normal use.</summary>
+    [NonState] public Action<ushort, byte>? WriteProbe;
+
     public override void Write(ushort a, byte v)
     {
+        WriteProbe?.Invoke(a, v);
         if (Guessing && a >= 0x4000 && a < 0xC000)
         {
             int r = (a - 0x4000) >> 11;
@@ -197,11 +204,20 @@ public sealed class MsxCartridge : MsxSlotDevice
                 }
                 else if (Mapper == MsxMapper.Ascii16Sram && a >= 0x8000 && a < 0xC000 && SramOn[2]) _sram![a & 0x7FF] = v;
                 break;
-            case MsxMapper.RType:
-                if (a >= 0x7000 && a < 0x8000)
+            case MsxMapper.HarryFox:
+                // the registers' mirrors are not documented: decoded like ASCII 16's (unverified)
+                if (a >= 0x6000 && a < 0x6800 || a >= 0x7000 && a < 0x7800)
                 {
+                    int area = a < 0x7000 ? 0 : 2;
+                    Banks[area] = (byte)(v * 2); Banks[area + 1] = (byte)(v * 2 + 1);
+                }
+                break;
+            case MsxMapper.RType:
+                if (a >= 0x7000 && a < 0x7800)
+                {
+                    // the 384 KB ROM's segments 10h-17h: with bit 4 set, bit 3 does not take part (18h-1Fh would be past the ROM; unverified)
                     int b = v & ((v & 0x10) != 0 ? 0x17 : 0x1F);
-                    Banks[0] = (byte)(b * 2); Banks[1] = (byte)(b * 2 + 1);
+                    Banks[2] = (byte)(b * 2); Banks[3] = (byte)(b * 2 + 1);
                 }
                 break;
         }
@@ -261,6 +277,32 @@ public sealed class MsxCartridge : MsxSlotDevice
         name ??= "";
         if (rom.Length <= 0x8000) return MsxMapper.Plain;
         if (name.Contains("R-Type", StringComparison.OrdinalIgnoreCase)) return MsxMapper.RType;
+        if (KnownBoard(rom) is { } known)
+        {
+            if (known == MsxMapper.Ascii8 && HasSram8(name)) return MsxMapper.Ascii8Sram;
+            return known == MsxMapper.Ascii16 && HasSram16(name) ? MsxMapper.Ascii16Sram : known;
+        }
+        var (konami, scc, ascii8, ascii16) = Evidence(rom);
+        // a 48 / 64 KB image whose header is at its start with INIT in 4000h-7FFFh is banked (it would sit at 4000h, not 0000h)
+        bool bankedHeader = rom[0] == 'A' && rom[1] == 'B' && !(rom[0x4000] == 'A' && rom[0x4001] == 'B') && (rom[3] & 0xC0) == 0x40;
+        if (rom.Length <= 0x10000 && konami + scc + ascii8 + ascii16 < 4 && !bankedHeader) return MsxMapper.Plain;
+        MsxMapper best = MsxMapper.Ascii16;
+        int score = ascii16;
+        if (ascii8 > score) { best = MsxMapper.Ascii8; score = ascii8; }
+        if (konami > score) { best = MsxMapper.Konami; score = konami; }
+        if (scc > score) { best = MsxMapper.KonamiScc; score = scc; }
+        int second = new[] { ascii16, ascii8, konami, scc }.Order().ElementAt(2);
+        guess = score < 8 || score < second * 2;
+        if (best == MsxMapper.Ascii8 && HasSram8(name)) return MsxMapper.Ascii8Sram;
+        if (best == MsxMapper.Ascii16 && HasSram16(name)) return MsxMapper.Ascii16Sram;
+        return best;
+    }
+
+    /// <summary>The detector's evidence: the program's stores to each board's bank registers (a store to 6000h or 7000h counts
+    /// for every board that has a register there).</summary>
+    public static (int Konami, int Scc, int Ascii8, int Ascii16) Evidence(byte[] rom)
+    {
+        ArgumentNullException.ThrowIfNull(rom);
         int konami = 0, scc = 0, ascii8 = 0, ascii16 = 0;
         for (int i = 0; i + 2 < rom.Length; i++)
         {
@@ -280,19 +322,7 @@ public sealed class MsxCartridge : MsxSlotDevice
                 case 0x7000: scc++; ascii8++; ascii16++; break;
             }
         }
-        // a 48 / 64 KB image whose header is at its start with INIT in 4000h-7FFFh is banked (it would sit at 4000h, not 0000h)
-        bool bankedHeader = rom[0] == 'A' && rom[1] == 'B' && !(rom[0x4000] == 'A' && rom[0x4001] == 'B') && (rom[3] & 0xC0) == 0x40;
-        if (rom.Length <= 0x10000 && konami + scc + ascii8 + ascii16 < 4 && !bankedHeader) return MsxMapper.Plain;
-        MsxMapper best = MsxMapper.Ascii16;
-        int score = ascii16;
-        if (ascii8 > score) { best = MsxMapper.Ascii8; score = ascii8; }
-        if (konami > score) { best = MsxMapper.Konami; score = konami; }
-        if (scc > score) { best = MsxMapper.KonamiScc; score = scc; }
-        int second = new[] { ascii16, ascii8, konami, scc }.Order().ElementAt(2);
-        guess = score < 8 || score < second * 2;
-        if (best == MsxMapper.Ascii8 && HasSram8(name)) return MsxMapper.Ascii8Sram;
-        if (best == MsxMapper.Ascii16 && HasSram16(name)) return MsxMapper.Ascii16Sram;
-        return best;
+        return (konami, scc, ascii8, ascii16);
     }
 
     static bool StoresThrough(byte[] rom, int from, byte op)

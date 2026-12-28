@@ -1,2816 +1,7958 @@
 {
   "set": "msx",
   "name": "MSX",
-  "date": "2026-12-27",
+  "date": "2026-12-28",
   "tool": "NesTest compat, 60 s per game, scripted input",
   "source": "NesTest compat --json",
   "games": [
     {
       "title": "10-Yard Fight (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 893,
+        "layers": {},
+        "pictured": 0,
+        "bare": 893,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "1942 (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 802,
+        "layers": {},
+        "pictured": 0,
+        "bare": 802,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "3-D Golf Simulation (Japan)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 128"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "3D Tennis (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 882,
+        "layers": {},
+        "pictured": 0,
+        "bare": 882,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "A.E. (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 889,
+        "layers": {},
+        "pictured": 0,
+        "bare": 889,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Actman (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Adven' Chuta! (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Albatros (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Alcazar - The Forgotten Fortress (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 885,
+        "layers": {},
+        "pictured": 0,
+        "bare": 885,
+        "modes": [
+          "TMS graphics I"
+        ]
+      }
     },
     {
       "title": "Alibaba and 40 Thieves (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 874,
+        "layers": {},
+        "pictured": 0,
+        "bare": 874,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Alien 8 (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 894,
+        "layers": {},
+        "pictured": 0,
+        "bare": 894,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Aliens - Alien 2 (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Alpha Roid (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 883,
+        "layers": {},
+        "pictured": 0,
+        "bare": 883,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Alpha Squadron (Japan)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 34 frames (a fade)"
+      "reason": "one colour for the last 34 frames (a fade)",
+      "layers": {
+        "sampled": 854,
+        "layers": {},
+        "pictured": 0,
+        "bare": 854,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "American Truck (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 893,
+        "layers": {},
+        "pictured": 0,
+        "bare": 893,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Anaza - Kaleidoscope Special (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 865,
+        "layers": {},
+        "pictured": 0,
+        "bare": 865,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Angelo (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Animal Land (Japan)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 491"
+      "reason": "picture unchanged since frame 491",
+      "layers": {
+        "sampled": 876,
+        "layers": {},
+        "pictured": 0,
+        "bare": 876,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Antarctic Adventure (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 752,
+        "layers": {},
+        "pictured": 0,
+        "bare": 752,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Anty (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Aqua Polis SOS (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 876,
+        "layers": {},
+        "pictured": 0,
+        "bare": 876,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Aquattack (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 866,
+        "layers": {},
+        "pictured": 0,
+        "bare": 866,
+        "modes": [
+          "TMS graphics I"
+        ]
+      }
     },
     {
       "title": "Aramo (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Arkanoid (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 892,
+        "layers": {},
+        "pictured": 0,
+        "bare": 892,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Athletic Ball (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 897,
+        "layers": {},
+        "pictured": 0,
+        "bare": 897,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Athletic Land (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Attack Four Volley Ball (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 896,
+        "layers": {},
+        "pictured": 0,
+        "bare": 896,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "B.C.'s Quest (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 873,
+        "layers": {},
+        "pictured": 0,
+        "bare": 873,
+        "modes": [
+          "TMS graphics I"
+        ]
+      }
     },
     {
       "title": "Back Gammon (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Back to the Future (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 894,
+        "layers": {},
+        "pictured": 0,
+        "bare": 894,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Backgammon (Europe)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 70 frames (a fade)"
+      "reason": "one colour for the last 70 frames (a fade)",
+      "layers": {
+        "sampled": 738,
+        "layers": {},
+        "pictured": 0,
+        "bare": 738,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Balance (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Banana (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 896,
+        "layers": {},
+        "pictured": 0,
+        "bare": 896,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Bank Panic (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 884,
+        "layers": {},
+        "pictured": 0,
+        "bare": 884,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Batman (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 877,
+        "layers": {},
+        "pictured": 0,
+        "bare": 877,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Batten Tanuki no Daibouken (Japan) (v1.03)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 135"
+      "reason": "picture unchanged since frame 135",
+      "layers": {
+        "sampled": 895,
+        "layers": {},
+        "pictured": 0,
+        "bare": 895,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Battle Cross (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 839,
+        "layers": {},
+        "pictured": 0,
+        "bare": 839,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Battleship Clapton II (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Beach-Head (Europe)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 202"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 716,
+        "layers": {},
+        "pictured": 0,
+        "bare": 716,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Beam Rider (Japan)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 116"
+      "reason": "one colour since frame 116",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Becky (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 894,
+        "layers": {},
+        "pictured": 0,
+        "bare": 894,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Bee & Flower (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Bifamu (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 894,
+        "layers": {},
+        "pictured": 0,
+        "bare": 894,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Binary Land (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Black Onyx II, The - Search for the Fire Crystal (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 896,
+        "layers": {},
+        "pictured": 0,
+        "bare": 896,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Black Onyx, The (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Blagger MSX (Europe) (Converted from Tape)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 752,
+        "layers": {},
+        "pictured": 0,
+        "bare": 752,
+        "modes": [
+          "TMS graphics I"
+        ]
+      }
     },
     {
       "title": "Blockade Runner (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 882,
+        "layers": {},
+        "pictured": 0,
+        "bare": 882,
+        "modes": [
+          "TMS graphics I"
+        ]
+      }
     },
     {
       "title": "Boggy '84 (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Boing Boing (Spain)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Bokosuka Wars (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 868,
+        "layers": {},
+        "pictured": 0,
+        "bare": 868,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Bomber King (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 2"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 897,
+        "layers": {},
+        "pictured": 0,
+        "bare": 897,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Bomberman (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Bomberman Special (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Boogie Woogi Jungle (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Boomerang (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 891,
+        "layers": {},
+        "pictured": 0,
+        "bare": 891,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Borfesu (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 892,
+        "layers": {},
+        "pictured": 0,
+        "bare": 892,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Bosconian (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I"
+        ]
+      }
     },
     {
       "title": "Bouken Roman - Dota (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 889,
+        "layers": {},
+        "pictured": 0,
+        "bare": 889,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Boulder Dash (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Bouncing Block (Spain)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Brain, The (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Break In (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 884,
+        "layers": {},
+        "pictured": 0,
+        "bare": 884,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Break Out (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Bruce Lee (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 858,
+        "layers": {},
+        "pictured": 0,
+        "bare": 858,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Burgertime (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 896,
+        "layers": {},
+        "pictured": 0,
+        "bare": 896,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Buru To Marty Kikiippatsu - Inspecteur Z (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 871,
+        "layers": {},
+        "pictured": 0,
+        "bare": 871,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Butam Pants (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I"
+        ]
+      }
     },
     {
       "title": "C-So! (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 888,
+        "layers": {},
+        "pictured": 0,
+        "bare": 888,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Cabbage Patch Kids (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Candoo Ninja (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Cannon Ball (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Cannon Fighter (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Captain Chef (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Car Fighter (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 879,
+        "layers": {},
+        "pictured": 0,
+        "bare": 879,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Car Jamboree (Japan)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 2"
+      "reason": "one colour since frame 2",
+      "layers": {
+        "sampled": 0,
+        "layers": {},
+        "pictured": 0,
+        "bare": 0
+      }
     },
     {
       "title": "Car-Race (Japan)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 18"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Casio Daishogai Keiba - Exciting Jockey (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 890,
+        "layers": {},
+        "pictured": 0,
+        "bare": 890,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Casio Pachinko-U.F.O. (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Casio Ski Command (Japan)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 90 frames (a fade)"
+      "reason": "one colour for the last 90 frames (a fade)",
+      "layers": {
+        "sampled": 32,
+        "layers": {},
+        "pictured": 0,
+        "bare": 32,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Casio Worldopen (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Castle Excellent (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Castle, The (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Chack'n Pop (Japan)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 13"
+      "reason": "one colour since frame 13",
+      "layers": {
+        "sampled": 4,
+        "layers": {},
+        "pictured": 0,
+        "bare": 4,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Challenge Derby (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 886,
+        "layers": {},
+        "pictured": 0,
+        "bare": 886,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Champion Boxing (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 880,
+        "layers": {},
+        "pictured": 0,
+        "bare": 880,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Champion Ice Hockey (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 847,
+        "layers": {},
+        "pictured": 0,
+        "bare": 847,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Champion Kendou (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 878,
+        "layers": {},
+        "pictured": 0,
+        "bare": 878,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Champion Pro Wrestling (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 894,
+        "layers": {},
+        "pictured": 0,
+        "bare": 894,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Champion Soccer (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 897,
+        "layers": {},
+        "pictured": 0,
+        "bare": 897,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Championship Lode Runner (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 891,
+        "layers": {},
+        "pictured": 0,
+        "bare": 891,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Checkers in Tantan Tanuki (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Chess (Japan)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 138"
+      "reason": "picture unchanged since frame 138",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Chess Game, The (Europe)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 1"
+      "reason": "one colour since frame 1",
+      "layers": {
+        "sampled": 752,
+        "layers": {},
+        "pictured": 0,
+        "bare": 752,
+        "modes": [
+          "TMS graphics I",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Choplifter (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 896,
+        "layers": {},
+        "pictured": 0,
+        "bare": 896,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Choro Q (Japan)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 28"
+      "reason": "picture unchanged since frame 28",
+      "layers": {
+        "sampled": 892,
+        "layers": {},
+        "pictured": 0,
+        "bare": 892,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Chugaku Hisshu Eibunpo 1 (Japan)",
       "status": "flagged",
       "check": "no-start",
-      "reason": "Insert a cartridge, a disk or a tape."
+      "reason": "Insert a cartridge, a disk or a tape.",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Circus Charlie (Japan) (Wii U Virtual Console)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "City Connection (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Coaster Race (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Color Ball (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Come On! Picot (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 857,
+        "layers": {},
+        "pictured": 0,
+        "bare": 857,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Comecocos (Spain)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Comet Tail (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I"
+        ]
+      }
     },
     {
       "title": "Comic Bakery (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Computer Billiards (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Computer Othello (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 887,
+        "layers": {},
+        "pictured": 0,
+        "bare": 887,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Computer Pachinko (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 848,
+        "layers": {},
+        "pictured": 0,
+        "bare": 848,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Con-Dori (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 896,
+        "layers": {},
+        "pictured": 0,
+        "bare": 896,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Confused (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 752,
+        "layers": {},
+        "pictured": 0,
+        "bare": 752,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Cosmo (Japan)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 40"
+      "reason": "picture unchanged since frame 40",
+      "layers": {
+        "sampled": 892,
+        "layers": {},
+        "pictured": 0,
+        "bare": 892,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Cosmo-Explorer (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 864,
+        "layers": {},
+        "pictured": 0,
+        "bare": 864,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Courageous Perseus (Japan)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 1"
+      "reason": "one colour since frame 1",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Craze (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 4"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 893,
+        "layers": {},
+        "pictured": 0,
+        "bare": 893,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Crazy Bullet (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Crazy Cars (Europe)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 28"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 752,
+        "layers": {},
+        "pictured": 0,
+        "bare": 752,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Crazy Train (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 896,
+        "layers": {},
+        "pictured": 0,
+        "bare": 896,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Cross Blaim (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 854,
+        "layers": {},
+        "pictured": 0,
+        "bare": 854,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Crusader (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 868,
+        "layers": {},
+        "pictured": 0,
+        "bare": 868,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "D-Day (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Daidasso (Japan)",
       "status": "flagged",
       "check": "no-start",
-      "reason": "Insert a cartridge, a disk or a tape."
+      "reason": "Insert a cartridge, a disk or a tape.",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Daiva Story 4 - Asura's Bloodfeud (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 895,
+        "layers": {},
+        "pictured": 0,
+        "bare": 895,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Dam Busters, The (Japan)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 4"
+      "reason": "picture unchanged since frame 4",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I"
+        ]
+      }
     },
     {
       "title": "Danger X4 (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 896,
+        "layers": {},
+        "pictured": 0,
+        "bare": 896,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "David II (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Dawn Patrol (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 889,
+        "layers": {},
+        "pictured": 0,
+        "bare": 889,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Decathlon (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 893,
+        "layers": {},
+        "pictured": 0,
+        "bare": 893,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Deep Dungeon (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 896,
+        "layers": {},
+        "pictured": 0,
+        "bare": 896,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Deep Dungeon II (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 892,
+        "layers": {},
+        "pictured": 0,
+        "bare": 892,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Demon Crystal, The (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 885,
+        "layers": {},
+        "pictured": 0,
+        "bare": 885,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Demonia I (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 623,
+        "layers": {},
+        "pictured": 0,
+        "bare": 623,
+        "modes": [
+          "TMS graphics II",
+          "TMS multicolour"
+        ]
+      }
     },
     {
       "title": "Devil's Heaven (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 896,
+        "layers": {},
+        "pictured": 0,
+        "bare": 896,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Dig Dug (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Digital Devil Monogatari Megami Tensei (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Dip Dip (Spain)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 37"
+      "reason": "picture unchanged since frame 37",
+      "layers": {
+        "sampled": 891,
+        "layers": {},
+        "pictured": 0,
+        "bare": 891,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Doki Doki Penguin Land (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 885,
+        "layers": {},
+        "pictured": 0,
+        "bare": 885,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Doordoor (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 897,
+        "layers": {},
+        "pictured": 0,
+        "bare": 897,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Dorodon (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 876,
+        "layers": {},
+        "pictured": 0,
+        "bare": 876,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Dr. Copy (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Dragon Attack (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Dragon Quest (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 890,
+        "layers": {},
+        "pictured": 0,
+        "bare": 890,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Dragon Quest II (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 868,
+        "layers": {},
+        "pictured": 0,
+        "bare": 868,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Dragon Slayer (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 888,
+        "layers": {},
+        "pictured": 0,
+        "bare": 888,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Dragon Slayer II - Xanadu (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 881,
+        "layers": {},
+        "pictured": 0,
+        "bare": 881,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Dragon Slayer IV - Drasle Family (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 835,
+        "layers": {},
+        "pictured": 0,
+        "bare": 835,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Dragon Slayer Jr. - Romancia (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 893,
+        "layers": {},
+        "pictured": 0,
+        "bare": 893,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Drainer (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 882,
+        "layers": {},
+        "pictured": 0,
+        "bare": 882,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Druaga no Tou (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 892,
+        "layers": {},
+        "pictured": 0,
+        "bare": 892,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Dungeon Hunter (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Dungeon Master (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 897,
+        "layers": {},
+        "pictured": 0,
+        "bare": 897,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Dunk Shot (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Dynamite Bowl (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Eagle Fighter (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 890,
+        "layers": {},
+        "pictured": 0,
+        "bare": 890,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Eggerland Mystery (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 892,
+        "layers": {},
+        "pictured": 0,
+        "bare": 892,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Elevator Action (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 865,
+        "layers": {},
+        "pictured": 0,
+        "bare": 865,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Erika (Japan)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 151"
+      "reason": "picture unchanged since frame 151",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Exa Innova (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 897,
+        "layers": {},
+        "pictured": 0,
+        "bare": 897,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Exchanger (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Exerion (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Exerion II - Zorni (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Exoide-Z (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 876,
+        "layers": {},
+        "pictured": 0,
+        "bare": 876,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Exoide-Z Area 5 (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 886,
+        "layers": {},
+        "pictured": 0,
+        "bare": 886,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "F-1 Spirit - The Way to Formula-1 (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "F16 Fighting Falcon (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Fairy (Japan)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 5 frames (a fade)"
+      "reason": "one colour for the last 5 frames (a fade)",
+      "layers": {
+        "sampled": 885,
+        "layers": {},
+        "pictured": 0,
+        "bare": 885,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Fairy Land Story, The (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 886,
+        "layers": {},
+        "pictured": 0,
+        "bare": 886,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Fandom Library #1 (Japan)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 1204"
+      "reason": "one colour since frame 1204",
+      "layers": {
+        "sampled": 894,
+        "layers": {},
+        "pictured": 0,
+        "bare": 894,
+        "modes": [
+          "TMS graphics I"
+        ]
+      }
     },
     {
       "title": "Fandom Library #2 (Japan)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 1204"
+      "reason": "one colour since frame 1204",
+      "layers": {
+        "sampled": 894,
+        "layers": {},
+        "pictured": 0,
+        "bare": 894,
+        "modes": [
+          "TMS graphics I"
+        ]
+      }
     },
     {
       "title": "Fandom Library #3 (Japan)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 1204"
+      "reason": "one colour since frame 1204",
+      "layers": {
+        "sampled": 894,
+        "layers": {},
+        "pictured": 0,
+        "bare": 894,
+        "modes": [
+          "TMS graphics I"
+        ]
+      }
     },
     {
       "title": "Fantasy Zone (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 895,
+        "layers": {},
+        "pictured": 0,
+        "bare": 895,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Fathom (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 886,
+        "layers": {},
+        "pictured": 0,
+        "bare": 886,
+        "modes": [
+          "TMS graphics I"
+        ]
+      }
     },
     {
       "title": "Final Justice (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 886,
+        "layers": {},
+        "pictured": 0,
+        "bare": 886,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Final Mahjong (Japan)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 469"
+      "reason": "picture unchanged since frame 469",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Final Zone Wolf (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Fire Rescue (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Flappy (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Flappy - Limited 85 (Japan)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 14"
+      "reason": "picture unchanged since frame 14",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Flash Splash (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 896,
+        "layers": {},
+        "pictured": 0,
+        "bare": 896,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Flicky (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 879,
+        "layers": {},
+        "pictured": 0,
+        "bare": 879,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Flics, Les (France)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 888,
+        "layers": {},
+        "pictured": 0,
+        "bare": 888,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Flight Deck (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Flight Simulator (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Flipper Slipper (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 888,
+        "layers": {},
+        "pictured": 0,
+        "bare": 888,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Formation Z (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 883,
+        "layers": {},
+        "pictured": 0,
+        "bare": 883,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Frogger (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 896,
+        "layers": {},
+        "pictured": 0,
+        "bare": 896,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Front Line (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Fruit Search (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Funky Mouse (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Futbol (Spain)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 896,
+        "layers": {},
+        "pictured": 0,
+        "bare": 896,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Fuun Takeshijyou (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 893,
+        "layers": {},
+        "pictured": 0,
+        "bare": 893,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Galaga (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 892,
+        "layers": {},
+        "pictured": 0,
+        "bare": 892,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Galaxian (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Gall Force - Defense of Chaos (Japan)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 2"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 864,
+        "layers": {},
+        "pictured": 0,
+        "bare": 864,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Gambler Jiko Chuushinha (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 837,
+        "layers": {},
+        "pictured": 0,
+        "bare": 837,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Game Land (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Game Master (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 752,
+        "layers": {},
+        "pictured": 0,
+        "bare": 752,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Game Master II (Japan)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 251"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Gang Master (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Gate of Labyrinth (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Genghis Khan (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Ghostbusters (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 749,
+        "layers": {},
+        "pictured": 0,
+        "bare": 749,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Glider (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 886,
+        "layers": {},
+        "pictured": 0,
+        "bare": 886,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Gojira vs 3 Daikaijuu (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 896,
+        "layers": {},
+        "pictured": 0,
+        "bare": 896,
+        "modes": [
+          "TMS graphics I"
+        ]
+      }
     },
     {
       "title": "Gojira-kun (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 868,
+        "layers": {},
+        "pictured": 0,
+        "bare": 868,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Gokiburi Daisakusen - Bug Bomb (Japan)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 18 frames (a fade)"
+      "reason": "one colour for the last 18 frames (a fade)",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Golf Game (Japan)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 231"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 882,
+        "layers": {},
+        "pictured": 0,
+        "bare": 882,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Golvellius (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 875,
+        "layers": {},
+        "pictured": 0,
+        "bare": 875,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Gomok Narabe - Omo Go (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 896,
+        "layers": {},
+        "pictured": 0,
+        "bare": 896,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Goonies, The (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "GP World (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 897,
+        "layers": {},
+        "pictured": 0,
+        "bare": 897,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Green Beret (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 716,
+        "layers": {},
+        "pictured": 0,
+        "bare": 716,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Grog's Revenge (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 875,
+        "layers": {},
+        "pictured": 0,
+        "bare": 875,
+        "modes": [
+          "TMS graphics I"
+        ]
+      }
     },
     {
       "title": "Guardic (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 847,
+        "layers": {},
+        "pictured": 0,
+        "bare": 847,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Gulkave (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 879,
+        "layers": {},
+        "pictured": 0,
+        "bare": 879,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Gun Fright (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 894,
+        "layers": {},
+        "pictured": 0,
+        "bare": 894,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Gunjin Shougi Mars (Japan)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 121"
+      "reason": "one colour since frame 121",
+      "layers": {
+        "sampled": 28,
+        "layers": {},
+        "pictured": 0,
+        "bare": 28,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Gyrodine (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "H.E.R.O. (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 885,
+        "layers": {},
+        "pictured": 0,
+        "bare": 885,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Hades no Monsho (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 869,
+        "layers": {},
+        "pictured": 0,
+        "bare": 869,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Hafanuda Koi Koi - Gostop Godori (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Haja No Fuin (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Hanafuta (Japan)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 324"
+      "reason": "picture unchanged since frame 324",
+      "layers": {
+        "sampled": 895,
+        "layers": {},
+        "pictured": 0,
+        "bare": 895,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Hang-On (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 862,
+        "layers": {},
+        "pictured": 0,
+        "bare": 862,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Harapeko Pakkun (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Harryfox MSX Special (Japan)",
-      "status": "flagged",
-      "check": "no-start",
-      "reason": "Insert a cartridge, a disk or a tape."
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 889,
+        "layers": {},
+        "pictured": 0,
+        "bare": 889,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Harryfox Yki No Maoh (Japan)",
-      "status": "flagged",
-      "check": "no-start",
-      "reason": "Insert a cartridge, a disk or a tape."
+      "status": "fails",
+      "check": "basic-error",
+      "reason": "Undefined line number in 3880",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Haunted Boynight (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 881,
+        "layers": {},
+        "pictured": 0,
+        "bare": 881,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Heavy Boxing (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Heist, The (Japan)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 479"
+      "reason": "picture unchanged since frame 479",
+      "layers": {
+        "sampled": 812,
+        "layers": {},
+        "pictured": 0,
+        "bare": 812,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Helitank (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 886,
+        "layers": {},
+        "pictured": 0,
+        "bare": 886,
+        "modes": [
+          "TMS graphics I"
+        ]
+      }
     },
     {
       "title": "High Way Star (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Hisya (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 896,
+        "layers": {},
+        "pictured": 0,
+        "bare": 896,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Hitsuji Yai - Preety Sheep (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Hole in One (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 888,
+        "layers": {},
+        "pictured": 0,
+        "bare": 888,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Hole in One Professional (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 871,
+        "layers": {},
+        "pictured": 0,
+        "bare": 871,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Honkball (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 894,
+        "layers": {},
+        "pictured": 0,
+        "bare": 894,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Hopper (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 752,
+        "layers": {},
+        "pictured": 0,
+        "bare": 752,
+        "modes": [
+          "TMS graphics I",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Hudson 3D Golf (Japan)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 356"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Hustle! Chumy (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 873,
+        "layers": {},
+        "pictured": 0,
+        "bare": 873,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Hydlide (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 895,
+        "layers": {},
+        "pictured": 0,
+        "bare": 895,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Hydlide 3 - The Space Memories (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 892,
+        "layers": {},
+        "pictured": 0,
+        "bare": 892,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Hydlide II - Shine of Darkness (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 897,
+        "layers": {},
+        "pictured": 0,
+        "bare": 897,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Hyper Rally (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Hyper Sports 1 (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Hyper Sports 2 (Japan) (Wii U Virtual Console)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Hyper Sports 3 (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Ice World (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 885,
+        "layers": {},
+        "pictured": 0,
+        "bare": 885,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Iga Ninpouten - Small Ninja (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 877,
+        "layers": {},
+        "pictured": 0,
+        "bare": 877,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Iga Ninpouten 2 - Small Ninja 2 (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "reason": "one colour for the last 6 frames (a fade)",
+      "layers": {
+        "sampled": 877,
+        "layers": {},
+        "pictured": 0,
+        "bare": 877,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Indian no Bouken (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Iriegas (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS multicolour"
+        ]
+      }
     },
     {
       "title": "Iriegas - Theseus (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Issunhoushi No Donnamondai (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 876,
+        "layers": {},
+        "pictured": 0,
+        "bare": 876,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "J.P. Winkle (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 878,
+        "layers": {},
+        "pictured": 0,
+        "bare": 878,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Jagur (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 875,
+        "layers": {},
+        "pictured": 0,
+        "bare": 875,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Janka (Japan)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 6"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Jet Set Willy (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Jigsaw Set (Japan)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 171"
+      "reason": "picture unchanged since frame 171",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Jissen - 4-nin Mahjong (Japan)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 535"
+      "reason": "picture unchanged since frame 535",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Jump (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 892,
+        "layers": {},
+        "pictured": 0,
+        "bare": 892,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Jump Coaster (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 891,
+        "layers": {},
+        "pictured": 0,
+        "bare": 891,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Jump Land (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Jumping Rabbit (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Juno First (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Jyan Friend (Japan)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 19"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 894,
+        "layers": {},
+        "pictured": 0,
+        "bare": 894,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Jyankyo (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Jyanyuu (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Kage no Densetsu - Legend of Kage, The (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 895,
+        "layers": {},
+        "pictured": 0,
+        "bare": 895,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Karamaru (Japan)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 1"
+      "reason": "one colour since frame 1",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Karuizawa (Japan)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 304"
+      "reason": "picture unchanged since frame 304",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Keystone Kapers (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 894,
+        "layers": {},
+        "pictured": 0,
+        "bare": 894,
+        "modes": [
+          "TMS graphics I"
+        ]
+      }
     },
     {
       "title": "Kick It (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I"
+        ]
+      }
     },
     {
       "title": "King & Balloon (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 894,
+        "layers": {},
+        "pictured": 0,
+        "bare": 894,
+        "modes": [
+          "TMS graphics I"
+        ]
+      }
     },
     {
       "title": "King Knight (Japan)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 16"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "King's Valley (Japan, Europe) (En)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "King's Valley II (Japan, Europe) (En)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 891,
+        "layers": {},
+        "pictured": 0,
+        "bare": 891,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Kinnikuman - Muscle Man (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 872,
+        "layers": {},
+        "pictured": 0,
+        "bare": 872,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Knight Lore (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 894,
+        "layers": {},
+        "pictured": 0,
+        "bare": 894,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Knightmare II - The Maze of Galious (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Knightmare III - Shalom (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Knither Special (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 894,
+        "layers": {},
+        "pictured": 0,
+        "bare": 894,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Konami's Baseball (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Konami's Billiards (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 752,
+        "layers": {},
+        "pictured": 0,
+        "bare": 752,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Konami's Boxing (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 893,
+        "layers": {},
+        "pictured": 0,
+        "bare": 893,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Konami's Football (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 752,
+        "layers": {},
+        "pictured": 0,
+        "bare": 752,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Konami's Golf (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Konami's Mahjong (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Konami's Ping-Pong (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Konami's Tennis (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Koneko no Daibouken - Catboy (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 869,
+        "layers": {},
+        "pictured": 0,
+        "bare": 869,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Kung Fu Acho (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Kung Fu Master (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Kung Fu Taigun (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Ladder Building (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 883,
+        "layers": {},
+        "pictured": 0,
+        "bare": 883,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Laptick 2 (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 892,
+        "layers": {},
+        "pictured": 0,
+        "bare": 892,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Le Mans 2 (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 741,
+        "layers": {},
+        "pictured": 0,
+        "bare": 741,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Legendly Knight (Korea)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 864,
+        "layers": {},
+        "pictured": 0,
+        "bare": 864,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Leonard (Spain)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 33"
+      "reason": "picture unchanged since frame 33",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Light Corridor, The (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 752,
+        "layers": {},
+        "pictured": 0,
+        "bare": 752,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Lode Runner (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 893,
+        "layers": {},
+        "pictured": 0,
+        "bare": 893,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Lode Runner II (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 880,
+        "layers": {},
+        "pictured": 0,
+        "bare": 880,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Lord Over (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 891,
+        "layers": {},
+        "pictured": 0,
+        "bare": 891,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Lot Lot (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 893,
+        "layers": {},
+        "pictured": 0,
+        "bare": 893,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Lunar Ball (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 896,
+        "layers": {},
+        "pictured": 0,
+        "bare": 896,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "M36 - A Life Planet (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 877,
+        "layers": {},
+        "pictured": 0,
+        "bare": 877,
+        "modes": [
+          "TMS graphics I",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Mac Attack (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 752,
+        "layers": {},
+        "pictured": 0,
+        "bare": 752,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Machinegun Joe vs The Mafia (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Macross (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 872,
+        "layers": {},
+        "pictured": 0,
+        "bare": 872,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Magical Kid Wiz (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Magical Tree (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Magnum Prohibition 1931 (Japan)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 48 frames (a fade)"
+      "layers": {
+        "sampled": 840,
+        "layers": {},
+        "pictured": 0,
+        "bare": 840,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Manes (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 893,
+        "layers": {},
+        "pictured": 0,
+        "bare": 893,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Mappy (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I"
+        ]
+      }
     },
     {
       "title": "Marchen Veil I (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 896,
+        "layers": {},
+        "pictured": 0,
+        "bare": 896,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Marine Battle (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Mars II (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Mashou no Tachi Goblin (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 841,
+        "layers": {},
+        "pictured": 0,
+        "bare": 841,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Master Chess (Europe)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 26"
+      "reason": "picture unchanged since frame 26",
+      "layers": {
+        "sampled": 752,
+        "layers": {},
+        "pictured": 0,
+        "bare": 752,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Megalopolis SOS (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 876,
+        "layers": {},
+        "pictured": 0,
+        "bare": 876,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Meikyuu Shinwa (Japan)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 155"
+      "reason": "picture unchanged since frame 155",
+      "layers": {
+        "sampled": 896,
+        "layers": {},
+        "pictured": 0,
+        "bare": 896,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Midnight Brothers (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 893,
+        "layers": {},
+        "pictured": 0,
+        "bare": 893,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Midnight Building (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Midway (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Mil Caras (Spain)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 547"
+      "reason": "picture unchanged since frame 547",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Mini Golf (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 890,
+        "layers": {},
+        "pictured": 0,
+        "bare": 890,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Mirai - Future (Japan)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 531"
+      "reason": "picture unchanged since frame 531",
+      "layers": {
+        "sampled": 870,
+        "layers": {},
+        "pictured": 0,
+        "bare": 870,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Mitsumega Toohru - Three-Eyed One Comes Here, The (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 849,
+        "layers": {},
+        "pictured": 0,
+        "bare": 849,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Moai no Hibou (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 883,
+        "layers": {},
+        "pictured": 0,
+        "bare": 883,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Mobile Planet Suthirus - Approach from the Westgate (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 881,
+        "layers": {},
+        "pictured": 0,
+        "bare": 881,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Mobile-Suit Gundam - Last Shooting (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 887,
+        "layers": {},
+        "pictured": 0,
+        "bare": 887,
+        "modes": [
+          "TMS graphics I"
+        ]
+      }
     },
     {
       "title": "Mokarimakka (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 890,
+        "layers": {},
+        "pictured": 0,
+        "bare": 890,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Mole (Japan)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 46"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS multicolour"
+        ]
+      }
     },
     {
       "title": "Mole Mole 2 (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Monkey Academy (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 893,
+        "layers": {},
+        "pictured": 0,
+        "bare": 893,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Monster's Fair (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 896,
+        "layers": {},
+        "pictured": 0,
+        "bare": 896,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Moon Landing (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Moon Patrol (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 877,
+        "layers": {},
+        "pictured": 0,
+        "bare": 877,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Moonsweeper (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 876,
+        "layers": {},
+        "pictured": 0,
+        "bare": 876,
+        "modes": [
+          "TMS graphics I"
+        ]
+      }
     },
     {
       "title": "Mopiranger (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Morita Kazuo no Othello (Japan)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 31"
+      "reason": "picture unchanged since frame 31",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Mouser (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 887,
+        "layers": {},
+        "pictured": 0,
+        "bare": 887,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Mr. Chin (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Mr. Do (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Mr. Do vs Unicorns (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 891,
+        "layers": {},
+        "pictured": 0,
+        "bare": 891,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Mr. Do's Wild Ride (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 883,
+        "layers": {},
+        "pictured": 0,
+        "bare": 883,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "MSX 21 (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "MSX Baseball (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 896,
+        "layers": {},
+        "pictured": 0,
+        "bare": 896,
+        "modes": [
+          "TMS graphics I"
+        ]
+      }
     },
     {
       "title": "MSX Baseball II National (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 896,
+        "layers": {},
+        "pictured": 0,
+        "bare": 896,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "MSX Derby (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I"
+        ]
+      }
     },
     {
       "title": "MSX Rugby (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 895,
+        "layers": {},
+        "pictured": 0,
+        "bare": 895,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "MSX Soccer (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Mugen Senshi Valis - The Fantasm Soldier (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 839,
+        "layers": {},
+        "pictured": 0,
+        "bare": 839,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Nausicaa (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Nemesis (Japan, Europe) (En)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Nemesis 2 (Japan, Europe) (En) (Alt)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Nemesis 3 - The Eve of Destruction (Japan, Europe) (En)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Nessen Koushiyen (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 894,
+        "layers": {},
+        "pictured": 0,
+        "bare": 894,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Night Shade (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 894,
+        "layers": {},
+        "pictured": 0,
+        "bare": 894,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Ninja Jajamaru-kun (Japan)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 168 frames (a fade)"
+      "reason": "one colour for the last 181 frames (a fade)",
+      "layers": {
+        "sampled": 883,
+        "layers": {},
+        "pictured": 0,
+        "bare": 883,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Ninja Princess (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 893,
+        "layers": {},
+        "pictured": 0,
+        "bare": 893,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Ninjakun (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I"
+        ]
+      }
     },
     {
       "title": "Ninjakun Majou (Japan)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 5"
+      "reason": "one colour since frame 5",
+      "layers": {
+        "sampled": 895,
+        "layers": {},
+        "pictured": 0,
+        "bare": 895,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Ninjya Kage (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Nobunaga no Yabou - Zenkoku Ban (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Nyan Nyan Pro Wrestling (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Nyorols (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "O'Mac Farmer (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 885,
+        "layers": {},
+        "pictured": 0,
+        "bare": 885,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Oil's Well (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 895,
+        "layers": {},
+        "pictured": 0,
+        "bare": 895,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Okami no Su (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Othello (Japan)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 495"
+      "reason": "picture unchanged since frame 495",
+      "layers": {
+        "sampled": 882,
+        "layers": {},
+        "pictured": 0,
+        "bare": 882,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Oyoide Tango (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Pac-Man (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Pachi Com (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 834,
+        "layers": {},
+        "pictured": 0,
+        "bare": 834,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Pai Panic (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 894,
+        "layers": {},
+        "pictured": 0,
+        "bare": 894,
+        "modes": [
+          "TMS graphics I"
+        ]
+      }
     },
     {
       "title": "Pairs (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Panther (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 892,
+        "layers": {},
+        "pictured": 0,
+        "bare": 892,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Parodius (Japan) (Alt)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Pass Ball (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Pastfinder (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 887,
+        "layers": {},
+        "pictured": 0,
+        "bare": 887,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Pay Load (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 882,
+        "layers": {},
+        "pictured": 0,
+        "bare": 882,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Peetan (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I"
+        ]
+      }
     },
     {
       "title": "Pegasus (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Penguin Adventure (Japan, Europe) (En)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Penguin-kun Wars (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 890,
+        "layers": {},
+        "pictured": 0,
+        "bare": 890,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Pico Pico (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Picture Puzzle (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Pillbox (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 894,
+        "layers": {},
+        "pictured": 0,
+        "bare": 894,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Pinball Blaster (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 747,
+        "layers": {},
+        "pictured": 0,
+        "bare": 747,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Pine Applin (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 888,
+        "layers": {},
+        "pictured": 0,
+        "bare": 888,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Pingball Maker (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Pinky Chase (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Pipi (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 887,
+        "layers": {},
+        "pictured": 0,
+        "bare": 887,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Pippols (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Pitfall II - Lost Caverns (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 885,
+        "layers": {},
+        "pictured": 0,
+        "bare": 885,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Pitfall! (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 896,
+        "layers": {},
+        "pictured": 0,
+        "bare": 896,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Play Ball (Japan)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 10 frames (a fade)"
+      "layers": {
+        "sampled": 858,
+        "layers": {},
+        "pictured": 0,
+        "bare": 858,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Poiny X Senryosakusen - Operation Thanksgiving (Japan)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 373"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Police Story, The (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 816,
+        "layers": {},
+        "pictured": 0,
+        "bare": 816,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Pooyan (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Poppaq the Fish (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Price of Magik, The (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 752,
+        "layers": {},
+        "pictured": 0,
+        "bare": 752,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Professional Baseball (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 894,
+        "layers": {},
+        "pictured": 0,
+        "bare": 894,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Professional Mahjong (Japan)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 1"
+      "reason": "one colour since frame 1",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Protector, The (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 895,
+        "layers": {},
+        "pictured": 0,
+        "bare": 895,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Psychic War - Cosmic Soldier 2 (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Puzzle Panic (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 892,
+        "layers": {},
+        "pictured": 0,
+        "bare": 892,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Pyramid Warp (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Q-bert (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Queen's Golf (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "R-Type (Japan)",
-      "status": "flagged",
-      "check": "no-start",
-      "reason": "Insert a cartridge, a disk or a tape."
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 746,
+        "layers": {},
+        "pictured": 0,
+        "bare": 746,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Raid on Bungeling Bay (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 886,
+        "layers": {},
+        "pictured": 0,
+        "bare": 886,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Rally-X (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 896,
+        "layers": {},
+        "pictured": 0,
+        "bare": 896,
+        "modes": [
+          "TMS graphics I"
+        ]
+      }
     },
     {
       "title": "Rambo (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 860,
+        "layers": {},
+        "pictured": 0,
+        "bare": 860,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Real Tennis (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 892,
+        "layers": {},
+        "pictured": 0,
+        "bare": 892,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Red Zone (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Relics (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 892,
+        "layers": {},
+        "pictured": 0,
+        "bare": 892,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Renju & Ojama Dogs (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Rise Out from Dungeons (Japan)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 16"
+      "reason": "one colour since frame 16",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "River Raid (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 776,
+        "layers": {},
+        "pictured": 0,
+        "bare": 776,
+        "modes": [
+          "TMS graphics I"
+        ]
+      }
     },
     {
       "title": "Road Fighter (Japan) (Alt)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Robo Wres 2001 (Japan)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 24"
+      "reason": "picture unchanged since frame 24",
+      "layers": {
+        "sampled": 894,
+        "layers": {},
+        "pictured": 0,
+        "bare": 894,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Robofrog (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Rock'n Bolt (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 890,
+        "layers": {},
+        "pictured": 0,
+        "bare": 890,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Roger Rubbish (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 752,
+        "layers": {},
+        "pictured": 0,
+        "bare": 752,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Roller Ball (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 884,
+        "layers": {},
+        "pictured": 0,
+        "bare": 884,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Rotors (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Salamander (Japan) (Wii U Virtual Console)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Sangokushi (Japan)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 17"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Sasa (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 879,
+        "layers": {},
+        "pictured": 0,
+        "bare": 879,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Saurus Land (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 887,
+        "layers": {},
+        "pictured": 0,
+        "bare": 887,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Scarlet 7 - The Mightiest Women (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 894,
+        "layers": {},
+        "pictured": 0,
+        "bare": 894,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Scion (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Scope On - Fight in Space (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Scramble Eggs (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Sea Hunter (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 752,
+        "layers": {},
+        "pictured": 0,
+        "bare": 752,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Senjo no Ookami (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 895,
+        "layers": {},
+        "pictured": 0,
+        "bare": 895,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Senjyo (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Sewer Sam (Japan)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 652"
+      "reason": "one colour since frame 652",
+      "layers": {
+        "sampled": 897,
+        "layers": {},
+        "pictured": 0,
+        "bare": 897,
+        "modes": [
+          "TMS graphics I"
+        ]
+      }
     },
     {
       "title": "Shougi (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 874,
+        "layers": {},
+        "pictured": 0,
+        "bare": 874,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Shougi 2 (Japan)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 98 frames (a fade)"
+      "reason": "one colour for the last 98 frames (a fade)",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Shougi Game (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Shougi Meijin (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 889,
+        "layers": {},
+        "pictured": 0,
+        "bare": 889,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Shout Match (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 895,
+        "layers": {},
+        "pictured": 0,
+        "bare": 895,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Sinbad (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 883,
+        "layers": {},
+        "pictured": 0,
+        "bare": 883,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Skooter (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 893,
+        "layers": {},
+        "pictured": 0,
+        "bare": 893,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Sky Galdo (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Sky Jaguar (Japan) (Wii U Virtual Console)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Slapshot (Spain)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 896,
+        "layers": {},
+        "pictured": 0,
+        "bare": 896,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Snake It (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 752,
+        "layers": {},
+        "pictured": 0,
+        "bare": 752,
+        "modes": [
+          "TMS graphics I"
+        ]
+      }
     },
     {
       "title": "Sofia (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 895,
+        "layers": {},
+        "pictured": 0,
+        "bare": 895,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Soukoban (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Space Camp (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 897,
+        "layers": {},
+        "pictured": 0,
+        "bare": 897,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Space Invaders (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Space Maze Attack (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Space Trouble (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I"
+        ]
+      }
     },
     {
       "title": "Space Walk (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 752,
+        "layers": {},
+        "pictured": 0,
+        "bare": 752,
+        "modes": [
+          "TMS graphics I",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Sparkie (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Spelunker (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 868,
+        "layers": {},
+        "pictured": 0,
+        "bare": 868,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Spider, The (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Spy vs Spy II - The Island Caper (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 752,
+        "layers": {},
+        "pictured": 0,
+        "bare": 752,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Square Dancer (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Squish'em (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 894,
+        "layers": {},
+        "pictured": 0,
+        "bare": 894,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Star Blazer (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 894,
+        "layers": {},
+        "pictured": 0,
+        "bare": 894,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Star Command (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Star Force (Japan)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 1"
+      "reason": "one colour since frame 1",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Star Soldier (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 877,
+        "layers": {},
+        "pictured": 0,
+        "bare": 877,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Star Trap (Japan)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 20"
+      "reason": "picture unchanged since frame 20",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Starship Simulator (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 847,
+        "layers": {},
+        "pictured": 0,
+        "bare": 847,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Step Up (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Stepper (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Stone of Wisdom, The (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 872,
+        "layers": {},
+        "pictured": 0,
+        "bare": 872,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Strange Loop (Japan)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 1"
+      "reason": "one colour since frame 1",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Suparobo (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 856,
+        "layers": {},
+        "pictured": 0,
+        "bare": 856,
+        "modes": [
+          "TMS graphics I"
+        ]
+      }
     },
     {
       "title": "Super Billiards (Japan)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 1"
+      "reason": "one colour since frame 1",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Super Cobra (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Super Columns (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Super Cross Force (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 745,
+        "layers": {},
+        "pictured": 0,
+        "bare": 745,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Super Drinker (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Super Golf (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 897,
+        "layers": {},
+        "pictured": 0,
+        "bare": 897,
+        "modes": [
+          "TMS graphics I",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Super Laydock - Mission Striker (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 5"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 896,
+        "layers": {},
+        "pictured": 0,
+        "bare": 896,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Super Pachinko (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 879,
+        "layers": {},
+        "pictured": 0,
+        "bare": 879,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Super Pierrot (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 882,
+        "layers": {},
+        "pictured": 0,
+        "bare": 882,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Super Snake (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I"
+        ]
+      }
     },
     {
       "title": "Super Soccer (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 887,
+        "layers": {},
+        "pictured": 0,
+        "bare": 887,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Super Tennis (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 878,
+        "layers": {},
+        "pictured": 0,
+        "bare": 878,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Super Tripper (Spain)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 890,
+        "layers": {},
+        "pictured": 0,
+        "bare": 890,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Sweet Acorn (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 889,
+        "layers": {},
+        "pictured": 0,
+        "bare": 889,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Swing (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 886,
+        "layers": {},
+        "pictured": 0,
+        "bare": 886,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Syougun (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 890,
+        "layers": {},
+        "pictured": 0,
+        "bare": 890,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Tanigawa Kouji no Shogi Shinan (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 892,
+        "layers": {},
+        "pictured": 0,
+        "bare": 892,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Tank Battalion (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Tatica (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Tawara-kun (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 856,
+        "layers": {},
+        "pictured": 0,
+        "bare": 856,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Tear of Nile (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 895,
+        "layers": {},
+        "pictured": 0,
+        "bare": 895,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Telebunnie (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Tensai Rabbian Daifunsen (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 896,
+        "layers": {},
+        "pictured": 0,
+        "bare": 896,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Tensidachino Gogo (Japan)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 151"
+      "reason": "picture unchanged since frame 151",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Tension (Spain)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Tetra Horror (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Tetsuman (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 884,
+        "layers": {},
+        "pictured": 0,
+        "bare": 884,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Thexder (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 894,
+        "layers": {},
+        "pictured": 0,
+        "bare": 894,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Thunder Ball (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Thunderbolt (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 879,
+        "layers": {},
+        "pictured": 0,
+        "bare": 879,
+        "modes": [
+          "TMS graphics I",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Time Pilot (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Toobin (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 752,
+        "layers": {},
+        "pictured": 0,
+        "bare": 752,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Top Roller! (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 821,
+        "layers": {},
+        "pictured": 0,
+        "bare": 821,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Topple Zip (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Track & Field 1 (Europe)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 48 frames (a fade)"
+      "reason": "one colour for the last 48 frames (a fade)",
+      "layers": {
+        "sampled": 752,
+        "layers": {},
+        "pictured": 0,
+        "bare": 752,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Track & Field 2 (Europe)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 43 frames (a fade)"
+      "reason": "one colour for the last 43 frames (a fade)",
+      "layers": {
+        "sampled": 752,
+        "layers": {},
+        "pictured": 0,
+        "bare": 752,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Traffic (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "reason": "one colour for the last 6 frames (a fade)",
+      "layers": {
+        "sampled": 892,
+        "layers": {},
+        "pictured": 0,
+        "bare": 892,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Trial Ski (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Trick Boy (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Tritorn (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 896,
+        "layers": {},
+        "pictured": 0,
+        "bare": 896,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Trumpaid (Japan)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 55"
+      "reason": "picture unchanged since frame 55",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Tumego 120 (Japan)",
-      "status": "flagged",
-      "check": "no-start",
-      "reason": "Insert a cartridge, a disk or a tape."
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Turboat (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Turmoil (Japan) (Alt)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 896,
+        "layers": {},
+        "pictured": 0,
+        "bare": 896,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Twin Bee (Japan) (Alt 3)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Twin Hammer (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 752,
+        "layers": {},
+        "pictured": 0,
+        "bare": 752,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "TZR - Grand Prix Rider (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 881,
+        "layers": {},
+        "pictured": 0,
+        "bare": 881,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Ultraman (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I"
+        ]
+      }
     },
     {
       "title": "Vaxol - Heavy Armed Storm Vehicle (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 113"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 805,
+        "layers": {},
+        "pictured": 0,
+        "bare": 805,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Venus Fire (Japan)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 500"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 889,
+        "layers": {},
+        "pictured": 0,
+        "bare": 889,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Volguard (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 845,
+        "layers": {},
+        "pictured": 0,
+        "bare": 845,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Warp & Warp (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I"
+        ]
+      }
     },
     {
       "title": "Warrior (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Warroid (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 887,
+        "layers": {},
+        "pictured": 0,
+        "bare": 887,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Water Driver (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 888,
+        "layers": {},
+        "pictured": 0,
+        "bare": 888,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Wing Man 2 (Japan)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 112"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 870,
+        "layers": {},
+        "pictured": 0,
+        "bare": 870,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Wonder Boy (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 854,
+        "layers": {},
+        "pictured": 0,
+        "bare": 854,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Wrangler (Spain)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 895,
+        "layers": {},
+        "pictured": 0,
+        "bare": 895,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Wreck, The (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 745,
+        "layers": {},
+        "pictured": 0,
+        "bare": 745,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Xyxolog (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 896,
+        "layers": {},
+        "pictured": 0,
+        "bare": 896,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Yab Yum (Netherlands)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics I",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Yellow Submarine (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Yie Ar Kung-Fu (Japan) (Alt)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Yie Ar Kung-Fu II - The Emperor Yie-Gah (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Yokai Tanken Chimachima (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 830,
+        "layers": {},
+        "pictured": 0,
+        "bare": 830,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Young Sherlock - The Legacy of Doyle (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Zaider - Battle of Peguss (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 886,
+        "layers": {},
+        "pictured": 0,
+        "bare": 886,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Zanac (Japan) (v2)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 873,
+        "layers": {},
+        "pictured": 0,
+        "bare": 873,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Zaxxon (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 895,
+        "layers": {},
+        "pictured": 0,
+        "bare": 895,
+        "modes": [
+          "TMS graphics I",
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Zenji (Japan)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 1"
+      "reason": "one colour since frame 1",
+      "layers": {
+        "sampled": 898,
+        "layers": {},
+        "pictured": 0,
+        "bare": 898,
+        "modes": [
+          "TMS text mode"
+        ]
+      }
     },
     {
       "title": "Zexas Limited (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 890,
+        "layers": {},
+        "pictured": 0,
+        "bare": 890,
+        "modes": [
+          "TMS graphics II"
+        ]
+      }
     },
     {
       "title": "Zoom 909 (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 888,
+        "layers": {},
+        "pictured": 0,
+        "bare": 888,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
+      }
     }
   ]
 }

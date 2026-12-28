@@ -499,6 +499,24 @@ sources in `docs/cleanroom/FMTOWNS.md`).
 
 ---
 
+## MSX BIOS: SNSMAT leaves interrupts enabled
+
+- **Document**: Grauw's "MSX BIOS calls" list (map.grauw.nl/resources/msxbios.php), the entry SNSMAT (0141h).
+- **Says**: nothing about the interrupt state after the call.
+- **Shown**: a game depends on SNSMAT ending with interrupts enabled. Exoide-Z disables interrupts, reads keyboard rows with
+  SNSMAT and then waits for a counter its interrupt routine steps; it has no EI on that path. With interrupts left as the caller
+  had them, the screen stays black; with SNSMAT enabling them, the game reaches its title and play. Seen by running the game
+  (BeamRacer's own BIOS, `NesTest msxshot`). Making WRTPSG / RDPSG end with interrupts enabled as well starts Othello (Japan)
+  but stops Replicart (Japan), so those two are left as they were.
+- **Evidence**: `NesTest msxshot "Exoide-Z (Japan).zip" out.png --frames 1800 --press`; `NesTest msxtest` (SNSMAT returns with
+  interrupts enabled).
+- **Proposed correction**: add to the SNSMAT entry: "Interrupts are enabled on return."
+- **In BeamRacer**: `src/MsxCore/MsxBios.cs` (`Snsmat`); clean-room note in `docs/cleanroom/MSX.md`.
+- **Confidence**: likely. One game needs it and none contradicts.
+- **Status**: drafted (2026-12-28).
+
+---
+
 ## Commodore 64 / VIC-20 KERNAL: what cartridges need beyond the jump table
 
 - **Document**: Commodore 64 Programmer's Reference Guide and VIC-20 Programmer's Reference Guide, chapter 5 ("Using the KERNAL"):
