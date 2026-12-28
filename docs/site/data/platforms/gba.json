@@ -16,7 +16,8 @@
     { "name": "e-Reader", "status": "not supported", "notes": "refused with a message" },
     { "name": "Daigassou! Band-Brothers DS expansion cartridge", "status": "not supported", "notes": "song data for a DS game, not a GBA program; refused with a message" },
     { "name": "Link cable", "status": "not supported" },
-    { "name": "Game Boy / Color games in GBA mode", "status": "not supported", "notes": "they run on the Game Boy core instead" }
+    { "name": "Game Boy / Color games in GBA mode", "status": "not supported", "notes": "they run on the Game Boy core instead" },
+    { "name": "Debug viewers (sprites with affine transforms, background and sprite tiles, BG0-BG3 text, affine and bitmap layers, palettes, the six sound channels with history and a debug mute, memory) and the processor debugger (ARM7TDMI, ARM and Thumb)", "status": "done", "notes": "desktop: the shared viewers and Debug > Debugger; Android: the shared viewers on the Debug screen, no processor debugger yet" }
   ],
   "firmware": {
     "summary": "Built-in; original optional",
@@ -24,6 +25,8 @@
     "original": "Optional: gba_bios.bin (16 KB), Auto / Built-in / Original / From library (a copy the library scan found by its hashes). Its intro is not shown. The BIOS identity travels with states, movies and netplay."
   },
   "tests": [
+    { "suite": "inspecttest: the viewer interfaces (memory spaces, reads leave state and picture unchanged, recorded image hashes, 120 frames viewed against a twin run, bad indexes refused, mute rules)", "command": "NesTest inspecttest", "result": "inspecttest: all checks passed (413 checks over every system with test ROMs and the ROM sets present)", "source": "tools/NesTest/InspectTest.Systems.cs, InspectTest.Others.cs, run on branch debug-viewers-2, 2026-12-27" },
+    { "suite": "disasmtest: the shared disassemblers' instruction lengths against the data sheets' tables, chosen instructions, assembler round trips", "command": "NesTest disasmtest", "result": "disasmtest: all passed", "source": "tools/NesTest/DisasmTest.cs, run on branch debug-viewers-2, 2026-12-27" },
     { "suite": "SingleStepTests ARM7TDMI (about 2.25 million cases)", "command": "NesTest gbatest --part cpu", "result": "14288 differ, all in the multiply carry flag", "source": "docs/cleanroom/GBACORE.md" },
     { "suite": "jsmolka (13), FuzzARM (5), ARMWrestler, BIOS A/B, hardware rules, saves, states", "command": "NesTest gbatest [--bios <file>]", "result": "0 failed, with the built-in BIOS and with the original (jsmolka, FuzzARM, ARMWrestler and the hardware rules on both)", "source": "gbatest run on branch gba-fixes, 2026-12-27" },
     { "suite": "Hardware rules games showed (11 checks)", "command": "NesTest gbatest --part hw [--bios <file>]", "result": "all pass on the built-in BIOS and on the original: IRQ synchronizer delay, IntrWait r11/r12, stack frame and stack pointer, decompressor refusals, DS expansion cartridge refused", "source": "tools/NesTest/GbaTest.Hw.cs" },

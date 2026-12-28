@@ -467,7 +467,7 @@ public partial class MainActivity
         BuildTasRows();
         BuildSyncRows();
 
-        // ---- NES debugger
+        // ---- debugger and viewers (the NES's, and the shared viewers of the other systems: Debug/InspectPanels.cs)
         Section(MenuScope.Debug);
         Row(PanelButton("Debugger / viewers…", () => { if (!HardcoreBlocked("The debugger")) Leave(OpenDebug)(); }, () => !_host.Hardcore));
         Caption(() => _host.Hardcore ? "Off in hardcore mode." : "");

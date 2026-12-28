@@ -15,7 +15,7 @@
     { "name": "Cartridges: ROM only, MBC1 (+multicart), MBC2, MBC3 + clock (+MBC30), MBC5 + rumble, HuC1", "status": "done" },
     { "name": "Game Boy Camera, MBC7 tilt", "status": "done", "notes": "webcam / picture file / test pattern; tilt from keys, stick, mouse, phone or PlayStation pad motion" },
     { "name": "HuC3, TAMA5, MBC6, MMM01 cartridges", "status": "not supported", "notes": "the game stops with a message naming the cartridge type" },
-    { "name": "Debug views: sprites, both VRAM tile banks, background and window maps, palettes, sound channels with history and a debug mute, memory", "status": "partial", "notes": "the desktop Pattern, Nametable, Audio and Memory viewers work on the Game Boy (Debug menu); the mute is refused in hardcore mode and during netplay; the per-layer hide and the Android screens are not yet" },
+    { "name": "Debug views: sprites, both VRAM tile banks, background and window maps, palettes, sound channels with history and a debug mute, memory", "status": "partial", "notes": "the desktop Pattern, Nametable, Audio and Memory viewers work on the Game Boy (Debug menu), and the processor debugger (SM83: breakpoints, steps, trace; Debug > Debugger); Android shows the shared viewers on its Debug screen (no processor debugger there yet); the mute is refused in hardcore mode and during netplay; the per-layer hide is not yet" },
     { "name": "Super Game Boy (borders, palettes, packets)", "status": "not supported" },
     { "name": "DMG0, Pocket (MGB), CGB0, GBA-mode (AGB) models", "status": "not supported" },
     { "name": "Link cable, printer, infrared partner", "status": "not supported" }

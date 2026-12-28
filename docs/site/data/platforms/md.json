@@ -22,7 +22,8 @@
     { "name": "Sega CD RAM cartridge (8-512 KB)", "status": "done" },
     { "name": "Sega CD mode 1 (cartridge using the CD hardware)", "status": "not supported" },
     { "name": "Sega CD + 32X (CD 32X games)", "status": "not supported" },
-    { "name": "CHD disc images (v5; cdlz, cdzl, cdfl, zlib, lzma)", "status": "done", "notes": "clean-room reader learned from chdman's output (docs/cleanroom/CHD.md); parent CHDs and zstd are refused with a message" }
+    { "name": "CHD disc images (v5; cdlz, cdzl, cdfl, zlib, lzma)", "status": "done", "notes": "clean-room reader learned from chdman's output (docs/cleanroom/CHD.md); parent CHDs and zstd are refused with a message" },
+    { "name": "Debug viewers (80 sprites with the link order, VRAM tiles, plane A, plane B and the window, palettes, YM2612 and PSG channels with history and a debug mute, memory) and the processor debugger (main 68000, Z80)", "status": "done", "notes": "desktop: the shared viewers and Debug > Debugger; Android: the shared viewers on the Debug screen, no processor debugger yet; the 32X's SH-2s and frame buffer and the Sega CD's 68000 and graphics are not in the viewers or the debugger" }
   ],
   "firmware": {
     "summary": "None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional",
@@ -30,6 +31,9 @@
     "original": "32X: Sega's 32X_G/M/S_BIOS.BIN optional (Auto / Built-in / Original / From library, the three only as a complete set); their identity travels with states and netplay. Sega CD: bios_CD_U/E/J.bin (one per region) optional, likewise; from the library the disc's region is picked first."
   },
   "tests": [
+    { "suite": "inspecttest: the viewer interfaces (memory spaces, reads leave state and picture unchanged, recorded image hashes, 120 frames viewed against a twin run, bad indexes refused, mute rules)", "command": "NesTest inspecttest", "result": "inspecttest: all checks passed (413 checks over every system with test ROMs and the ROM sets present)", "source": "tools/NesTest/InspectTest.Systems.cs, InspectTest.Others.cs, run on branch debug-viewers-2, 2026-12-27" },
+    { "suite": "cpudebugtest: breakpoints, conditions, steps, trace and release on a program built with the repository's assembler", "command": "NesTest cpudebugtest", "result": "cpudebugtest: all passed", "source": "tools/NesTest/CpuDebugTest.cs, CpuDebugTest.Pce.cs, run on branch debug-viewers-2, 2026-12-27" },
+    { "suite": "disasmtest: the shared disassemblers' instruction lengths against the data sheets' tables, chosen instructions, assembler round trips", "command": "NesTest disasmtest", "result": "disasmtest: all passed", "source": "tools/NesTest/DisasmTest.cs, run on branch debug-viewers-2, 2026-12-27" },
     { "suite": "SingleStepTests 68000", "command": "NesTest m68ktest", "result": "1,000,057 / 1,000,060 (3 allowed exceptions)", "passed": 1000057, "total": 1000060, "source": "commit b4af4b7, docs/cleanroom/MDCORE.md" },
     { "suite": "SH-2: SH-4 single-step data and hand-written cases", "command": "NesTest sh2test", "result": "no totals recorded", "source": "tools/NesTest/Sh2Test.cs" },
     { "suite": "YM2612 alone: pitch, scale, DAC, timers, busy, release, state", "command": "NesTest ym2612test", "result": "no totals recorded", "source": "tools/NesTest/Ym2612Test.cs" },

@@ -391,6 +391,7 @@ sealed partial class AsmSm83
             if (Take("<")) return Unary() & 0xFF;
             if (Take(">")) return (Unary() >> 8) & 0xFF;
             if (Take("-")) return -Unary();
+            if (Take("+")) return Unary();
             if (Take("~")) return ~Unary();
             if (Take("(")) { int v = Or(); if (!Take(")")) throw new AsmException("missing )"); return v; }
             return Atom();

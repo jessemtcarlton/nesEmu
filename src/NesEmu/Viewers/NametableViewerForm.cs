@@ -23,6 +23,7 @@ public sealed class NametableViewerForm : ViewerForm
 
     readonly ToolTip _tips = Tips.Track(new ToolTip());
     LayerInfo _info0;
+    bool _renaming; // the layer names are being brought up to date (a Super NES mode change renames its layers)
 
     public NametableViewerForm(EmulatorHost host) : base(host, "Nametable Viewer")
     {
@@ -54,7 +55,7 @@ public sealed class NametableViewerForm : ViewerForm
         Controls.Add(top);
 
         _zoom.SelectedIndexChanged += (_, _) => _view.Zoom = _zoom.SelectedIndex + 1;
-        _layer.SelectedIndexChanged += (_, _) => SafeRefresh();
+        _layer.SelectedIndexChanged += (_, _) => { if (!_renaming) SafeRefresh(); };
         _tileGrid.CheckedChanged += (_, _) => _view.Invalidate();
         _attrGrid.CheckedChanged += (_, _) => _view.Invalidate();
         _viewport.CheckedChanged += (_, _) => _view.Invalidate();
@@ -113,5 +114,15 @@ public sealed class NametableViewerForm : ViewerForm
         _layers.RenderLayer(li, MemoryMarshal.Cast<int, uint>(_view.Pixels.AsSpan()));
         _view.Flush();
         _mirror.Text = _info0.Note ?? "";
+        _renaming = true;
+        try
+        {
+            for (int i = 0; i < _layer.Items.Count && i < _layers.LayerCount; i++)
+            {
+                _layers.GetLayer(i, out var other);
+                if (_layer.Items[i] as string != other.Name) _layer.Items[i] = other.Name;
+            }
+        }
+        finally { _renaming = false; }
     }
 }

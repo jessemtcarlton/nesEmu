@@ -79,7 +79,7 @@ These are not in the hotkey list and cannot be rebound.
 | Ctrl+Shift+O | File > Library… |
 | Ctrl+F | Tools > RAM Search… |
 | Ctrl+L | Tools > Lua Script Window… (NES) |
-| Ctrl+D | Debug > Debugger… (NES) |
+| Ctrl+D | Debug > Debugger… (the NES debugger, or the processor debugger on other systems) |
 | Alt + underlined letter | open a menu (File, Emulation, ...) |
 | 1 ... 9 in File > Recent ROMs | open that recent game |
 
@@ -100,7 +100,7 @@ off-screen for the light guns). See [Controls](controls.md#light-guns-paddles-an
 | Ctrl+2 ... Ctrl+9 | select a view (Favourites, Recent, All, categories) |
 | Arrows, Tab, Enter, Space | in the Systems view: move between tiles, choose one |
 
-### Debugger (NES)
+### Debugger (the NES debugger and the processor debugger)
 
 | Key | Action |
 |---|---|

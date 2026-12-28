@@ -6,7 +6,7 @@ namespace SmsCore;
 /// attenuation in 2 dB steps; counters clocked at the CPU clock / 16. Tone periods of 0 and 1 hold the output high (used for
 /// sample playback). On the Game Gear each channel can be routed left and right (port 06h).
 /// </summary>
-public sealed class SmsPsg
+public sealed partial class SmsPsg
 {
     readonly int[] _period = new int[4];
     readonly int[] _counter = new int[4];
@@ -94,6 +94,7 @@ public sealed class SmsPsg
     public float Mono()
     {
         float s = 0;
+        if (MuteMask != 0) return MonoMuted(); // a debug mute (SmsPsg.Inspect.cs)
         for (int c = 0; c < 3; c++) s += _output[c] != 0 ? Levels[_volume[c]] : -Levels[_volume[c]];
         s += (_lfsr & 1) != 0 ? Levels[_volume[3]] : -Levels[_volume[3]];
         return s;
@@ -106,6 +107,7 @@ public sealed class SmsPsg
         for (int c = 0; c < 4; c++)
         {
             bool high = c < 3 ? _output[c] != 0 : (_lfsr & 1) != 0;
+            if ((MuteMask >> c & 1) != 0) continue; // a debug mute
             float v = high ? Levels[_volume[c]] : -Levels[_volume[c]];
             if ((Stereo >> c & 1) != 0) right += v;
             if ((Stereo >> (c + 4) & 1) != 0) left += v;

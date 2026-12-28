@@ -28,7 +28,7 @@ The Android app has one slide-out menu panel, headed "Pit stop". It is built by 
 At the top: **Pause while menu is open** (a toggle; during netplay the game keeps running: "pausing one side would stall
 the other player").
 
-Each system's section (Game Boy, Super NES, ..., Commodore, NES console revision, NES debugger) and the NES rows of the shared
+Each system's section (Game Boy, Super NES, ..., Commodore, NES console revision, Debugger and viewers) and the NES rows of the shared
 sections (NES ports, NES picture and palette, FDS BIOS, NES cheats, Reduce slowdown, .fm2 export, Reset lag count) are
 left out while a game of another system runs, and captions speak of the running system only (for example **Sound** says
 whether the running system's sound is stereo); a family counts as one (the Mega Drive / Genesis section shows for Mega Drive, 32X and Sega CD games, Game Boy
@@ -252,9 +252,11 @@ is running), **Read-only playback**, **Export last movie as .fm2 (NES)…** (NES
 A caption names the sync folder and the last result. **Choose sync folder…**, **Sync now**, **Stop syncing**, **Box art
 in the library (downloads covers)**. See [Saves and states](saves-and-states.md#save-sync-folder).
 
-## NES debugger
+## Debugger and viewers
 
-**Debugger / viewers…**: the debugger and the memory, pattern, nametable and status viewers. Refused in hardcore.
+Shown on the NES, Game Boy, Super NES, GBA, Mega Drive family, Master System family and PC Engine family. **Debugger / viewers…**:
+on the NES the debugger and the memory, pattern, nametable and status viewers; on the other systems the shared tile, layer,
+sprite, palette, sound and memory viewers ([Viewers](../tools/viewers.md#android)). Refused in hardcore.
 
 ## Help & about
 

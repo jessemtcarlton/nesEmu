@@ -49,6 +49,7 @@ static class ContextHelp
         CheatDbForm => HelpTopics.CheatDatabase,
         RamSearchForm => HelpTopics.RamSearch,
         DebuggerForm => HelpTopics.Debugger,
+        CpuDebuggerForm => HelpTopics.CpuDebugger,
         CdlForm => HelpTopics.CodeDataLogger,
         MemoryViewerForm => HelpTopics.MemoryViewer,
         PatternViewerForm or NametableViewerForm or AudioViewerForm => HelpTopics.Viewers,
@@ -82,7 +83,7 @@ static class ContextHelp
     [
         HelpTopics.Contents, HelpTopics.NsfPlayer, HelpTopics.MusicPlayer, HelpTopics.ControllersPlayers, HelpTopics.ControllersButtons,
         HelpTopics.ControllersHotkeys, HelpTopics.ControllersKeyboard, HelpTopics.Library, HelpTopics.LibrarySystems, HelpTopics.Cheats,
-        HelpTopics.CheatDatabase, HelpTopics.RamSearch, HelpTopics.Debugger, HelpTopics.CodeDataLogger, HelpTopics.MemoryViewer,
+        HelpTopics.CheatDatabase, HelpTopics.RamSearch, HelpTopics.Debugger, HelpTopics.CpuDebugger, HelpTopics.CodeDataLogger, HelpTopics.MemoryViewer,
         HelpTopics.Viewers, HelpTopics.PpuViewers, HelpTopics.LuaEditor, HelpTopics.LuaCanvas, HelpTopics.TasEditor, HelpTopics.Achievements,
         HelpTopics.AchievementsLogin, HelpTopics.RenderVideo, HelpTopics.Display, HelpTopics.NtscAdjust, HelpTopics.PlatformSettings,
         HelpTopics.Plugins, HelpTopics.NetplayHost, HelpTopics.NetplayJoin, HelpTopics.NetplayStatistics, HelpTopics.Tilt, HelpTopics.Vr,

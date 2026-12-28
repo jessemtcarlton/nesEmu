@@ -46,6 +46,7 @@ public sealed partial class Pce
                 _accL = _accR = 0;
                 if (Cd != null) Cd.MixSample(ref sl, ref sr);
                 MixSample(sl, sr);
+                if (_soundHistory.On) RecordSoundHistory(sl, sr); // Pce.Inspect.cs
             }
         }
     }
