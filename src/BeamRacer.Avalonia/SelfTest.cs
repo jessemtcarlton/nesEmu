@@ -105,10 +105,11 @@ static class SelfTest
         if (Interlocked.Read(ref host.FramesRun) > frames + 30) Console.WriteLine($"selftest: {tag}: picture lit after {Interlocked.Read(ref host.FramesRun)} frames");
 
         // every CPU filter at a 4x view, picture not blank
+        // (Ntsc here: the composite signal under the scanline screen, every console's picture through the signal stage)
         foreach (var f in Enum.GetValues<FilterMode>())
         {
-            if (f == FilterMode.Ntsc && system != ConsoleSystem.Nes) continue;
-            display.Filter = f;
+            display.Filter = f == FilterMode.Ntsc ? FilterMode.Scanlines : f;
+            display.Signal = f == FilterMode.Ntsc ? SignalMode.Composite : SignalMode.Rgb;
             var o = session.View;
             bool composed = composer.Compose(host, o, 1024, 960);
             var src = composer.Source;
@@ -117,6 +118,7 @@ static class SelfTest
             if (f == FilterMode.Nearest && composed) SavePng(composer, Path.Combine(outDir, "selftest-" + Path.GetFileNameWithoutExtension(rom) + ".png"));
         }
         display.Filter = FilterMode.Nearest;
+        display.Signal = SignalMode.Rgb;
 
         // save state, 60 frames, load, the same 60 frames
         host.SetPausedSynced(true);
@@ -319,6 +321,7 @@ static class SelfTest
         public void Exit() { }
         public void Status(string text) { Last = text; Console.WriteLine("selftest: status: " + text); }
         public void ChooseGwArtworkFolder() { }
+        public void OpenLuaDialog() { }
     }
 
     /// <summary>The sound device with a tap: the loudest sample queued since <see cref="Reset"/>.</summary>

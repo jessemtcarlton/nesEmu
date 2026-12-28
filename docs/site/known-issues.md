@@ -70,6 +70,7 @@ Every known gap, per platform, with where it is documented in the code or the cl
 ## Game Boy Advance
 
 - **Line renderer.** Register changes in the middle of a line show from the next line. (`src/GbaCore/GbaPpu.cs`)
+- **Interrupt latency.** An IRQ is taken from 3 cycles after its request, standing for the CPU's interrupt synchronizer; the count is BeamRacer's choice (unverified). (`src/GbaCore/Gba.cs`)
 - **Approximate prefetch buffer.** The cartridge prefetch is approximate; CPU/PPU VRAM contention is not modelled. (`src/GbaCore/Gba.Bus.cs`)
 - **DMA not interleaved.** A DMA runs to completion between instructions. (`docs/cleanroom/GBACORE.md`)
 - **PPU corners.** Vertical mosaic on affine backgrounds, green swap and tiles past background VRAM are not modelled. (`src/GbaCore/GbaPpu.Render.cs`)
@@ -78,14 +79,11 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **Link port.** Transfers complete at once with no partner. (`src/GbaCore/Gba.Io.cs`)
 - **Multiply carry flag.** Multiplies with S leave C unchanged. (`docs/cleanroom/GBACORE.md`)
 - **Built-in BIOS gaps.** Sound-driver calls do nothing, MultiBoot fails, division by zero returns, ArcTan / ArcTan2 / MidiKey2Freq are exact where the console's BIOS is slightly off, function timings are fixed. (`src/GbaCore/Gba.Bios.cs`)
-- **Cartridge sensors.** Solar, tilt, gyro and rumble are missing; e-Reader is refused; Game Boy Player detection and Play-Yan are not emulated. (`src/GbaCore/GbaCartridge.cs`)
+- **Cartridge sensors.** Solar, tilt, gyro and rumble are missing; e-Reader and the Daigassou! Band-Brothers DS expansion cartridge are refused; Game Boy Player detection and Play-Yan are not emulated. (`src/GbaCore/GbaCartridge.cs`)
 - **Save writes are instant.** Flash and EEPROM writes finish at once. (`src/GbaCore/GbaSave.cs`)
-- **Games that hang at a black screen.** Bubble Bobble - Old & New and Elevator Action - Old & New wait in the BIOS's interrupt wait with the screen black (2 pictures in 60 s); Hello Kitty Collection - Miracle Fashion Maker, James Pond - Codename Robocod and Winter Sports stop at a black screen too. Cause not known (unverified). (`docs/site/data/compat/gba.json`)
-- **Games that jump to unmapped memory.** Riviera - The Promised Land (program counter near FFFFFFF0) and Samurai Evolution - Oukoku Geist (FFF2BF33) end on a black or flat screen after the intro. Cause not known (unverified). (`docs/site/data/compat/gba.json`)
-- **Games that never show a picture.** Both Tennis no Ouji-sama 2004 games loop in internal work RAM with one flat colour from the start; Majokko Cream-chan no Gokko Series 2 - Kisekae Angel stops on a white screen. Cause not known (unverified). (`docs/site/data/compat/gba.json`)
-- **Madden NFL 06 and 07 show vertical stripes.** Their menus come up as vertical bars with only the cursor arrow drawn properly, at 30, 40 and 60 s; the sweep counts them as booting because the picture is not flat. Cause not known (unverified). (`docs/site/data/compat/gba.json`)
-- **DS expansion cartridge.** Daigassou! Band-Brothers - Request Selection is a Nintendo DS expansion cartridge, not a GBA game; it shows a flat screen. (`docs/site/data/compat/gba.json`)
-- **Sweep, Game Boy Advance.** 34 fail, 0 unsupported, 0 flagged of 1543 (2026-12-27): [list](compat/gba.md).
+- **Hello Kitty Collection - Miracle Fashion Maker stays black.** It follows a null list pointer into the BIOS region and on through the BIOS latch (E55EC002h), polling E55EC01Eh until it reads 0. GBATEK says the upper 4 address bits are unused, which would make that palette RAM and end the loop, but decoding only bits 24-27 broke Duel Masters (Japan) and The Powerpuff Girls - Mojo Jojo A-Go-Go, so addresses from 10000000h up still read open bus. Which the console does is not known (unverified). (`docs/site/cores/gba.md`)
+- **Madden NFL 06 and 07 show vertical stripes.** The coin-toss screen after the field scene comes up as vertical bars with only the cursor drawn properly; the sweep counts them as booting because the picture is not flat. The picture is right in VRAM: the game's H-blank DMA table has 160 rows of which it writes 159, the transfer at line 159 copies the unwritten row and leaves BG2PD = 0, and the menu then changes only BG2PA. Which part of the DMA timing differs on the console is not known (unverified). (`docs/site/cores/gba.md`)
+- **Sweep, Game Boy Advance.** 24 fail, 1 unsupported, 0 flagged of 1543 (2026-12-27): [list](compat/gba.md).
 
 ## SG-1000 / Master System / Game Gear
 
@@ -139,12 +137,12 @@ Every known gap, per platform, with where it is documented in the code or the cl
 
 ## PC Engine / TurboGrafx-16
 
-- **CD-ROM²: three discs stop; System Card gaps.** With BeamRacer's own System Card, R-Type Complete CD stays black (its music plays), Snatcher stops after its first picture, and the Super CD-ROM² Taiken Soft Shuu maps one of its banks at E000h and runs into it. CD_SUBRD, CD_PCMRD, AD_CPLAY, EX_JOYREP, PSG_BIOS, GRP_BIOS, PSG_DRIVER and the ADPCM streaming calls only return (logged; PSG_BIOS is called by most discs, so their PSG music and effects driven by it are missing); EX_GETFNT has no kanji font; code a game calls in a real card's other banks is absent (Mugen Senshi Valis calls C950h in bank 1). CD discs have no RetroAchievements hash, are not offered over netplay, and the libretro core does not open them. (`docs/site/data/compat/pcecd.json, docs/cleanroom/PCECD.md`)
+- **CD-ROM²: one disc stops; System Card gaps.** With BeamRacer's own System Card, the Super CD-ROM² Taiken Soft Shuu maps its own bank at E000h, then copies 8 KB from E964h onward over its own interrupt vectors, and the next interrupt runs into nothing (why a real system does not is not yet known). CD_CONTNTS, EX_JOYREP, GRP_BIOS and the ADPCM streaming calls only return (logged: no document found gives their registers, and no disc of the set calls them); CD_SUBRD reports no subcode. The PSG driver's waves, envelopes, tuning and rates are BeamRacer's (NEC's manual gives no data), and the kanji font is the public-domain Shinonome font, so music and text differ from a real card's. Code a game calls in a real card's other banks is absent (Mugen Senshi Valis calls C950h in bank 1 and carries on). CD discs have no RetroAchievements hash, are not offered over netplay, and the libretro core does not open them. (`docs/site/data/compat/pcecd.json, docs/cleanroom/PCECD.md`)
 - **Line-based VDC.** Register changes made mid-line show from the next line; VRAM access timing is not modelled. (`src/PceCore/Vdc.cs`)
 - **Inferred timing and layouts.** The raster compare's timing past the display and the 384 KB card layout were inferred from games, not documents. (`docs/cleanroom/PCENGINE.md`)
 - **Games that stop.** After Burner II runs into data and executes BRK; Dungeon Explorer freezes with the current 384 KB layout (an older one ran it but broke others); the rest stop on a blank or still screen for reasons not yet found. (`NesTest compat sweep on branch pcengine`)
 - **Sweep, PC Engine / TurboGrafx-16.** 1 fail, 0 unsupported, 6 flagged of 297 (2026-12-21): [list](compat/pce.md).
-- **Sweep, PC Engine CD-ROM² / TurboGrafx-CD (built-in System Card).** 1 fail, 0 unsupported, 2 flagged of 24 (2026-12-27): [list](compat/pce.md).
+- **Sweep, PC Engine CD-ROM² / TurboGrafx-CD (built-in System Card).** 0 fail, 0 unsupported, 1 flagged of 24 (2026-12-27): [list](compat/pce.md).
 
 ## Commodore 64
 

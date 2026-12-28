@@ -90,13 +90,20 @@ static class AppMenus
         var view = new MenuNode { Text = "_View" };
         var filter = new MenuNode { Text = "_Filter" };
         foreach (var (mode, name) in new[] { (FilterMode.Nearest, "Nearest"), (FilterMode.Smooth, "Smooth"), (FilterMode.SharpBilinear, "Sharp bilinear"),
-                     (FilterMode.Scanlines, "Scanlines"), (FilterMode.Crt, "CRT"), (FilterMode.Ntsc, "NTSC composite") })
+                     (FilterMode.Scanlines, "Scanlines"), (FilterMode.Crt, "CRT") })
         {
             var m = mode;
-            filter.Items.Add(new MenuNode { Text = name, Systems = m == FilterMode.Ntsc ? SystemScope.Nes : null,
-                Click = () => c.SetDisplay(d => d.Filter = m), Checked = () => s.Settings.Display.Filter == m });
+            filter.Items.Add(new MenuNode { Text = name, Click = () => c.SetDisplay(d => d.Filter = m), Checked = () => s.Settings.Display.Filter == m });
         }
         view.Items.Add(filter);
+        // the cable before the screen: any signal goes with any filter (composite with scanlines or CRT)
+        var signal = new MenuNode { Text = "_Video signal" };
+        foreach (var (mode, name) in new[] { (SignalMode.Rgb, "RGB"), (SignalMode.SVideo, "S-Video"), (SignalMode.Composite, "Composite"), (SignalMode.Rf, "RF") })
+        {
+            var m = mode;
+            signal.Items.Add(new MenuNode { Text = name, Click = () => c.SetDisplay(d => d.Signal = m), Checked = () => s.Settings.Display.Signal == m });
+        }
+        view.Items.Add(signal);
         var aspect = new MenuNode { Text = "_Aspect" };
         foreach (var (mode, name) in new[] { (AspectMode.Ntsc87, "The console's pixel shape"), (AspectMode.Square, "Square pixels"), (AspectMode.Stretch43, "Stretch to 4:3") })
         {
@@ -116,10 +123,15 @@ static class AppMenus
         view.Items.Add(new MenuNode { Text = "_Slowdown indicator", Checked = () => s.Settings.ShowSlowdownIndicator,
             Click = () => c.Set(x => x.ShowSlowdownIndicator = !x.ShowSlowdownIndicator, (h, x) => h.ShowSlowdownIndicator = x.ShowSlowdownIndicator) });
 
+        var tools = new MenuNode { Text = "_Tools" };
+        tools.Items.Add(new MenuNode { Text = "Run a _Lua script…", Click = c.Ui.OpenLuaDialog, Enabled = () => !host.Hardcore });
+        tools.Items.Add(new MenuNode { Text = "_Restart the Lua script", Click = c.RestartLua, Enabled = () => c.LuaPath != null && !host.Hardcore });
+        tools.Items.Add(new MenuNode { Text = "_Stop the Lua script", Click = c.StopLua, Enabled = () => host.Lua.Running });
+
         var help = new MenuNode { Text = "_Help" };
         help.Items.Add(new MenuNode { Text = "BeamRacer _help…", Click = () => c.Ui.ShowHelp(""), Shortcut = () => "F1" }); // HelpWindow.cs, offline
         help.Items.Add(new MenuNode { Text = "_About BeamRacer", Click = () => c.Ui.Status($"{NesCore.BuildInfo.Line}, cross-platform preview on {Environment.OSVersion.Platform}, {s.Host.AudioInfo}") });
-        return [file, emu, view, help];
+        return [file, emu, view, tools, help];
     }
 
     /// <summary>Emulation &gt; Atari computers: model, video standard and OS, as the Windows app's MainForm.Atari8.cs (choosing the

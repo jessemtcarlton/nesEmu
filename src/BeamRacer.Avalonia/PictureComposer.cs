@@ -40,8 +40,8 @@ sealed class PictureComposer
         ArgumentNullException.ThrowIfNull(host);
         ArgumentNullException.ThrowIfNull(o);
         if (!host.IsLoaded || viewW <= 0 || viewH <= 0) return false;
-        bool ntsc = o.Filter == FilterMode.Ntsc;
-        if (host.NesActive) host.Nes.Ppu.CaptureIndices = ntsc || host.VideoWantsIndices; // zero cost for every other filter
+        bool ntsc = o.WantsNesIndices;
+        if (host.NesActive) host.Nes.Ppu.CaptureIndices = ntsc || host.VideoWantsIndices; // zero cost for every other signal
         int hdScale, hdW = 0, hdH = 0;
         lock (host.FrontLock)
         {
@@ -55,7 +55,9 @@ sealed class PictureComposer
             }
             _idxValid = ntsc && hdScale == 0 && host.FrontIdxValid;
             if (_idxValid) { Buffer.BlockCopy(host.FrontIdx, 0, _idx, 0, _idx.Length * 2); _phase = host.FrontPhase; }
+            _filter.Frame = host.FrontFrameNumber;
         }
+        _filter.Timing = host.SignalTiming;
         var dest = DisplayGeometry.ComputeDestRect(o, viewW, viewH);
         Dest = dest;
         if (hdScale > 0)
@@ -75,11 +77,11 @@ sealed class PictureComposer
             return true;
         }
         int k = Math.Max(o.Filter == FilterMode.SharpBilinear ? 1 : 2, (int)DisplayGeometry.LineScale(o, dest));
-        if ((o.Filter is FilterMode.Scanlines or FilterMode.Crt or FilterMode.Ntsc or FilterMode.SharpBilinear || o.QuarterTurns != 0)
-            && _filter.Apply(o, _frame, _idxValid ? _idx : null, _phase, k))
+        if (o.NeedsCpuPass && _filter.Apply(o, _frame, _idxValid ? _idx : null, _phase, k))
         {
             bool exact = dest.W == _filter.OutW && dest.H == _filter.OutH;
-            Set(_filter.Output, _filter.OutW, _filter.OutH, new IntRect(0, 0, _filter.OutW, _filter.OutH), !exact && o.Filter != FilterMode.Nearest);
+            // a decoded signal's columns are scaled smoothly on the plain screen too
+            Set(_filter.Output, _filter.OutW, _filter.OutH, new IntRect(0, 0, _filter.OutW, _filter.OutH), !exact && (o.Filter != FilterMode.Nearest || o.SignalActive));
             return true;
         }
         Set(_frame, Ppu.Width, Ppu.Height, new IntRect(o.CropLeft, o.CropTop, o.CroppedWidth, o.CroppedHeight), o.Filter == FilterMode.Smooth);

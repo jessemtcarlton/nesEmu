@@ -20,6 +20,7 @@ using NesCore;
 //   NesTest ratest [--verbose]                                     (RetroAchievements runtime port vs rcheevos test vectors, hash, client)
 //   NesTest tvframetest [--out dir] [--rom file] [--frames n]       (TV frames for the CRT filter: layout, alpha, cache, previews)
 //   NesTest rotationtest                                           (picture rotation and the tube's mounting: layout, aiming, CPU filters)
+//   NesTest signaltest [rom]                                       (the signal stage: RGB / S-Video / composite / RF under every screen)
 //   NesTest pal60test [palRom] [ntscRom] [--seconds N]             ("Run 50 Hz games at 60 Hz": rates, lock, identity, audio)
 //   NesTest slowdowntest [romDir] [--frames N]                    ("Reduce slowdown": identity when off, lag frames, audio, blocking)
 //   NesTest gbtest [--root <dir with testroms/>] [--only <text>] [--verbose]   (Game Boy core: test ROMs in testroms/gb, states, determinism)
@@ -31,7 +32,7 @@ using NesCore;
 //   NesTest gbframes <rom> [frames] [--model dmg|cgb]; gbshot <rom> <frames> <out.png>   (Game Boy speed, screenshot)
 //   NesTest gbsensortest [--verbose]; gbsensorshot <rom|zip> <script> <outdir> [--model dmg|cgb] [--picture png]   (Game Boy Camera / MBC7 tilt, GbSensorTest.cs)
 //   NesTest scoreboard [--root <dir with testroms/>] [--mesen <Mesen.exe>] [--out md]   (docs/accuracy/scoreboard.md, see Scoreboard.cs)
-//   NesTest gbatest [--root <dir with testroms/>] [--only <text>] [--part cpu|roms|bios|state|save] [--max N] [--verbose]
+//   NesTest gbatest [--root <dir with testroms/>] [--only <text>] [--part cpu|roms|bios|hw|state|save] [--max N] [--verbose]
 //                                                                  (Game Boy Advance core: ARM7TDMI single-step, test ROMs, BIOS, states)
 //   NesTest z80test [--root <dir with testroms/>] [--only <file>] [--part ss|zex|zexdoc|zexall] [--max N] [--verbose]   (Z80: single-step JSON, ZEXDOC/ZEXALL)
 //   NesTest mos6502test [--root <dir with testroms/>] [--set 6502|synertek65c02|wdc65c02|rockwell65c02] [--only <file>] [--part ss|dormann] [--max N] [--verbose]   (6502 family: SingleStepTests 65x02, Dormann functional / decimal)
@@ -73,6 +74,7 @@ using NesCore;
 //   NesTest lrcompare run [--system id,...] [--count 20] [--frames 1800] [--jobs 2] [--json docs/site/data/compare]   (BeamRacer vs reference libretro cores; Libretro/LrCompare.cs)
 //   NesTest helptest [--root <repo>] [--verbose]   (the in-app help: every embedded page parsed, links, anchors, pictures, context topics, search; HelpTest.cs)
 //   NesTest docsite [--html <outdir>]; docsite import <file> --set <id> ...   (documentation site pages from docs/site/data, DocSite.cs, CompatJson.cs)
+//   NesTest diagrams [--root <repo>] [--check] [--only <name>]   (block diagrams: docs/site/diagrams/*.txt drawn to docs/site/img/diagrams/*.png and .svg; Diagrams/)
 //   NesTest baseline record|check <file.json> [--set <folder under --roms>] ...   (regression hashes, Baseline.cs; baselines/*.json)
 
 Limits.Init();
@@ -125,9 +127,11 @@ return args.Length == 0 ? Usage() : args[0] switch
     "dbcheck" => DbGen.Check(args),
     "baseline" => Baseline.Run(args),
     "docsite" => DocSite.Run(args),
+    "diagrams" => DocDiagrams.DiagramsCommand.Run(args),
     "zappertest" => ZapperTest.Run(),
     "tvframetest" => TvFrameTest.Run(args),
     "rotationtest" => RotationTest.Run(),
+    "signaltest" => SignalTest.Run(args),
     "palettetest" => PaletteTest.Run(args),
     "pc10test" => PaletteTest.RunPc10(),
     "cheattest" => CheatTest.Run(args),
@@ -155,6 +159,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "leaktest" => LeakTest.Run(args),
     "luatest" => LuaTest.Run(args),
     "luashot" => LuaTest.Shot(args),
+    "luarun" => LuaRun.Run(args),
     "pacingsim" => PacingSim.Run(args),
     "pal60test" => Pal60Test.Run(args),
     "shaders" => ShaderDump.Run(args),

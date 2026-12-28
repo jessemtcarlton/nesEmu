@@ -83,13 +83,12 @@ public sealed partial class Gba
         // the memory functions can be interrupted (not when they write I/O registers, nor inside an interrupted one)
         bool slow = n is 0x0B or 0x0C or (>= 0x0E and <= 0x18) && _biosBusy == 0 && r[1] >> 24 != 4 && r[0] >> 24 != 4;
         long start = _now;
-        // the decompressors refuse a source in the BIOS region and write nothing (seen by running the console's BIOS;
-        // Super Mario Advance 3 asks for it): r0 moves past the header except for BitUnPack and Huffman
-        if (n is (>= 0x10 and <= 0x16) or 0x18 && r[0] < 0x4000)
+        if (DecompressRefused(n, r[0]))
         {
             if (n is not (0x10 or 0x13)) r[0] += 4;
             if (n == 0x12) r[3] = 0;
-            else if (n is 0x14 or 0x15 or 0x16) r[3] = 0x170;
+            else if (n is 0x14 or 0x15 or 0x16 or 0x17) r[3] = 0x170;
+            else if (n == 0x18) r[3] = 0xBA4;
             Idle(80);
             return;
         }
@@ -154,6 +153,26 @@ public sealed partial class Gba
             case 0x0C: r[3] = _fastSetLast; break;
         }
         if (slow && _now > start) SpendInterruptible(start);
+    }
+
+    /// <summary>
+    /// The decompressors refuse some sources and write nothing (seen by running the console's BIOS; GBATEK does not say,
+    /// docs/site/errata.md). LZ77, RL and the Diff filters (11h, 12h, 14h-18h) refuse a source whose address bits 25-27 are
+    /// all zero (the BIOS, unused memory below 02000000h, and every address from 10000000h up whose bits 25-27 are clear) and
+    /// one whose end, source + 4 + the header's size, has bits 25-27 all zero (it wraps past 0FFFFFFFh). Huffman (13h) checks
+    /// the start only. BitUnPack (10h) checks both, its end being source + the length in its info block (one end case seen,
+    /// FFFFFFFFh + 108h). A refused call leaves r0 past the header (r0 unchanged for BitUnPack and
+    /// Huffman) and r3 as the console leaves it. Super Mario Advance 3 decodes from the BIOS region; Riviera - The Promised
+    /// Land from FFFFFFFFh, and without the refusal fills work RAM with garbage.
+    /// </summary>
+    bool DecompressRefused(int n, uint src)
+    {
+        if (n is < 0x10 or > 0x18) return false;
+        if ((src & 0x0E000000) == 0) return true;
+        if (n == 0x13) return false;
+        if (n == 0x10) return (src + (PeekByte(Cpu.R[2]) | (uint)PeekByte(Cpu.R[2] + 1) << 8) & 0x0E000000) == 0;
+        uint size = PeekWord(src & ~3u) >> 8;
+        return (src + 4 + size & 0x0E000000) == 0;
     }
 
     /// <summary>Cycles a BIOS function still has to spend in the busy loop.</summary>
@@ -260,8 +279,26 @@ public sealed partial class Gba
         // wait in system mode with IRQs enabled, so the game's handler runs (and sets the BIOS flags)
         Cpu.SwitchMode(Arm7.ModeSys);
         Cpu.I = false;
+        Cpu.R[11] = 0x1F;
+        // The console's BIOS waits 16 bytes down the caller's stack: it saves the caller's LR, its own return address and
+        // r4 there (seen by running it, values from the stack while it waits; the word at SP-8 was 0 in every case looked
+        // at). The IRQ handlers that run during the wait therefore start 16 bytes lower. Tennis no Ouji-sama 2004 reads a
+        // stack word it never wrote, and only finds the zero it needs at the console's depth.
+        uint sp = Cpu.R[13];
+        Write32(sp - 4, Cpu.R[14], false);
+        Write32(sp - 8, 0, true);
+        Write32(sp - 12, IntrWaitReturn, true);
+        Write32(sp - 16, Cpu.R[4], true);
+        Cpu.R[13] = sp - IntrWaitStack;
         Cpu.Jump(GbaBios.IntrWaitLoop);
     }
+
+    uint PeekWord(uint a) => (uint)(PeekByte(a) | PeekByte(a + 1) << 8 | PeekByte(a + 2) << 16 | PeekByte(a + 3) << 24);
+
+    /// <summary>Bytes IntrWait keeps on the caller's stack while it waits.</summary>
+    const uint IntrWaitStack = 16;
+    /// <summary>The return address inside the console's BIOS that IntrWait leaves on the stack (seen by running it).</summary>
+    const uint IntrWaitReturn = 0x170;
 
     void IntrWaitCheck()
     {
@@ -269,10 +306,17 @@ public sealed partial class Gba
         ushort got = (ushort)(BiosIf & want);
         if (got == 0)
         {
+            // While the console's BIOS waits, r11 holds 1Fh and r12 the I/O base 04000000h (seen by running it: the registers
+            // its IRQ handler is entered with). Its SWI handler saves and restores both, so callers never see them, but an IRQ
+            // handler does: Bubble Bobble - Old & New and Elevator Action - Old & New store the BIOS flags at [r12 - 8]
+            // (03FFFFF8h, the work RAM mirror of 03007FF8h) and wait forever without it.
+            Cpu.R[12] = 0x04000000;
             Cpu.Halted = true;
             return;
         }
         BiosIf = (ushort)(BiosIf & ~got);
+        // (a state saved mid-wait by a build that kept nothing on the stack has no frame to drop)
+        if (PeekWord(Cpu.R[13] + 4) == IntrWaitReturn && PeekWord(Cpu.R[13] + 8) == 0) Cpu.R[13] += IntrWaitStack;
         Cpu.SwitchMode(Arm7.ModeSvc);
         Cpu.I = true;
         Cpu.Jump(GbaBios.SwiExit);

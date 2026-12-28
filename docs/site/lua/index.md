@@ -11,12 +11,12 @@ The interpreter is MoonSharp, a managed implementation of Lua 5.2. It runs the s
 in the headless test tool, and every drawing is rasterized by the same code on all three, so a script looks identical
 everywhere.
 
-**Systems.** Lua scripts run on NES games (and Famicom Disk System and NSF files, which use the NES core). The script host
-is attached to the NES core: its memory, PPU, OAM, joypad, save state and debugger functions all address the NES. The Lua
-window is not offered while a game for another system runs, and loading such a game stops the script. Two parts of
-the API are written for every system: `inputdisplay.*` and `input.layout()` describe and draw the running console's own
-controllers; the test suite checks them with the NES, Game Boy, Super NES and Game Boy Advance layouts. See
-[Which systems](reference.md#which-systems) for the details.
+**Systems.** Lua scripts run on every system. On the NES (and Famicom Disk System and NSF files, which use the NES core)
+the whole API works, including the PPU, OAM, debugger and 6502 functions. On the other systems a script reads and writes
+the system's memory domains (`memory.readbyte(0x7E0100)`, or `memory.readbyte(0x100, "WRAM")` on the Super NES), sets the
+system's own buttons, uses save states and draws on the picture; the NES-only functions raise "only on the NES". Loading
+another game of the same system keeps the script running; a game for another system stops it. See
+[Which systems](reference.md#which-systems) for the details and each system's memory domains.
 
 ## Contents
 
@@ -28,7 +28,7 @@ controllers; the test suite checks them with the NES, Game Boy, Super NES and Ga
 | [API reference](reference.md) | Every native function: `emu`, `debugger`, `memory`, `ppu`, `oam`, `joypad`, `savestate`, `gui`, colours, `inputdisplay`, `input.layout`, canvases, `movie` and the lag counter |
 | [BizHawk and FCEUX compatibility](reference-compat.md) | `mainmemory`, memory domains, `event`, `client`, `console`, `bizstring`, `memorysavestate`, the BizHawk `gui.draw*` functions, FCEUX globals and stubs |
 | [Mesen compatibility](reference-mesen.md) | The Mesen 0.9 / Mesen 2 / MesenCE functions on `emu`: memory types, events, memory callbacks, drawing, state, execution control, labels, access counters, CDL, cheats |
-| [Examples](examples.md) | Seven example scripts explained: a HUD, hitboxes, an input recorder, a memory watch, a menu bot, a canvas and TAS helpers |
+| [Examples](examples.md) | Nine example scripts explained: a HUD, hitboxes, an input recorder, a memory watch, a menu bot, a canvas, TAS helpers, a Super Mario RPG battle helper and fighting-game move lists |
 
 ## Example scripts
 
@@ -44,6 +44,8 @@ must finish its frames without a Lua error, so they stay in step with the API.
 | [bot.lua](examples/bot.lua) | a deterministic bot that drives a menu and reads the result from the nametable |
 | [canvas.lua](examples/canvas.lua) | a RAM map drawn in a canvas window, canvas mouse input |
 | [tas_helpers.lua](examples/tas_helpers.lua) | frame and lag counters, a save-state search for the earliest frame an input is accepted |
+| [smrpg-battle.lua](examples/smrpg-battle.lua) | Super Mario RPG (Super NES): enemy HP and stats, party HP and FP, a "PRESS A" cue for timed hits and the game's result |
+| [fighting-moves.lua](examples/fighting-moves.lua) | Street Fighter II, Mortal Kombat and Killer Instinct (Super NES, Mega Drive): both players' characters found in RAM, their special moves in the bars beside the picture (`gui.margin`, `gui.reserve`) |
 
 More scripts ship in the repository's `scripts/` folder (Super Mario Bros. HUD, RAM watch, sprite boxes, input display, and
 scripts written in BizHawk, FCEUX and Mesen style).

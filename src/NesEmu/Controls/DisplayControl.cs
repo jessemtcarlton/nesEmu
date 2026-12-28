@@ -99,7 +99,7 @@ public sealed unsafe partial class DisplayControl : Control
 
     void SnapshotFront(DisplayOptions o)
     {
-        bool wantIdx = o.Filter == FilterMode.Ntsc;
+        bool wantIdx = o.WantsNesIndices;
         lock (_host.FrontLock)
         {
             Buffer.BlockCopy(_host.Front, 0, _frame, 0, _frame.Length * 4);
@@ -113,7 +113,17 @@ public sealed unsafe partial class DisplayControl : Control
             }
             _idxValid = wantIdx && _host.FrontIdxValid;
             if (_idxValid) { Buffer.BlockCopy(_host.FrontIdx, 0, _idx, 0, _idx.Length * 2); _phase = _host.FrontPhase; }
+            _signalFrame = _host.FrontFrameNumber;
         }
+    }
+
+    long _signalFrame; // the front picture's frame number (the signal stage's carrier phase and noise)
+
+    /// <summary>The signal stage of <paramref name="f"/> follows the running console's timing and the front picture's frame.</summary>
+    void SignalSource(FrameFilter f)
+    {
+        f.Timing = _host.SignalTiming;
+        f.Frame = _signalFrame;
     }
 
     static void Upload(Bitmap bmp, uint[] px, int w, int h)
@@ -137,8 +147,7 @@ public sealed unsafe partial class DisplayControl : Control
         if (ClientSize.Width <= 0 || ClientSize.Height <= 0) return;
         if (_gpu != null) { SyncSurface(); if (_surfaceShown) return; } // the Direct3D child window shows the game
         var o = View;
-        bool ntsc = o.Filter == FilterMode.Ntsc;
-        if (_host.NesActive) _host.Nes.Ppu.CaptureIndices = ntsc || _host.VideoWantsIndices; // zero cost for every other filter (a recording of the NTSC picture needs them too)
+        if (_host.NesActive) _host.Nes.Ppu.CaptureIndices = o.WantsNesIndices || _host.VideoWantsIndices; // zero cost for every other signal (a recording of the composite picture needs them too)
         SnapshotFront(o);
         var dest = GetDisplayRect();
         DrawFrame(g, o, dest);
@@ -182,14 +191,15 @@ public sealed unsafe partial class DisplayControl : Control
             return;
         }
         int k = Math.Max(o.Filter == FilterMode.SharpBilinear ? 1 : 2, (int)DisplayGeometry.LineScale(o, new IntRect(dest.X, dest.Y, dest.Width, dest.Height)));
-        if ((o.Filter is FilterMode.Scanlines or FilterMode.Crt or FilterMode.Ntsc or FilterMode.SharpBilinear || o.QuarterTurns != 0)
-            && _filter.Apply(o, _frame, _idxValid ? _idx : null, _phase, k))
+        SignalSource(_filter);
+        if (o.NeedsCpuPass && _filter.Apply(o, _frame, _idxValid ? _idx : null, _phase, k))
         {
             _fbmp = Ensure(_fbmp, _filter.OutW, _filter.OutH);
             Upload(_fbmp, _filter.Output, _filter.OutW, _filter.OutH);
             bool exact = dest.Width == _filter.OutW && dest.Height == _filter.OutH;
-            // a turned picture under nearest / smooth comes here at 1x: scaled as that filter scales
-            g.InterpolationMode = exact || o.Filter == FilterMode.Nearest ? InterpolationMode.NearestNeighbor : InterpolationMode.HighQualityBilinear;
+            // a turned picture under nearest / smooth comes here at 1x: scaled as that filter scales (a decoded signal's columns
+            // smoothly, as the composite filter always was)
+            g.InterpolationMode = exact || o.Filter == FilterMode.Nearest && !o.SignalActive ? InterpolationMode.NearestNeighbor : InterpolationMode.HighQualityBilinear;
             using var ia = new ImageAttributes();
             ia.SetWrapMode(WrapMode.TileFlipXY);
             g.DrawImage(_fbmp, dest, 0, 0, _filter.OutW, _filter.OutH, GraphicsUnit.Pixel, ia);
@@ -296,8 +306,8 @@ public sealed unsafe partial class DisplayControl : Control
             return hp;
         }
         var f = new FrameFilter();
-        if ((o.Filter is FilterMode.Scanlines or FilterMode.Crt or FilterMode.Ntsc or FilterMode.SharpBilinear || o.QuarterTurns != 0)
-            && f.Apply(o, _frame, _idxValid ? _idx : null, _phase, 3))
+        SignalSource(f);
+        if (o.NeedsCpuPass && f.Apply(o, _frame, _idxValid ? _idx : null, _phase, 3))
         {
             w = f.OutW; h = f.OutH;
             return f.Output.AsSpan(0, w * h).ToArray();

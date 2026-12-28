@@ -80,9 +80,24 @@ public class DisplayActivity : Activity
         tubeNote.Text = "On its side, the scanlines and the phosphor mask run down the screen, as on the monitor of a vertical arcade cabinet. With the picture turned 90\u00b0 too, a vertical game gets one scanline per line it draws.";
         list.AddView(tubeNote);
 
+        AddHeader(list, "Video signal (with any filter)");
+        AddChoice(list, new[] { "RGB", "S-Video", "Composite", "RF" }, () => (int)_o.Signal, i => _o.Signal = (SignalMode)i);
+        var merge = UiUtil.Btn(this, "");
+        merge.Click += (_, _) => { _o.NtscMergeFields = !_o.NtscMergeFields; Changed(); };
+        _refresh.Add(() => merge.Text = "Composite: blend alternate fields (CRT look): " + (_o.NtscMergeFields ? "ON" : "off"));
+        list.AddView(merge, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _p4 });
+        AddSlider(list, "TV tint", () => _o.SignalHue, v => _o.SignalHue = v, -45, 45, "\u00b0");
+        AddSlider(list, "TV colour", () => _o.SignalSaturation, v => _o.SignalSaturation = v, 0, 200);
+        AddSlider(list, "TV sharpness", () => _o.SignalSharpness, v => _o.SignalSharpness = v);
+        var note = UiUtil.Mono(this, 11);
+        note.SetTextColor(UiUtil.Dim);
+        note.Text = "The cable between the console and the TV. S-Video softens the colour; composite adds colour bleed, rainbow fringes and dot crawl; RF adds the aerial's noise. The signal is decoded on the CPU every frame: the heaviest option, best on a fast phone. Any filter draws it, so composite goes with scanlines or CRT.";
+        list.AddView(note);
+
         AddHeader(list, "Filter");
         AddChoice(list, new[] { "Nearest", "Smooth", "Scanlines" }, () => (int)_o.Filter, i => _o.Filter = (FilterMode)i);
-        AddChoice(list, new[] { "CRT", "NTSC composite", "Sharp bilinear" }, () => (int)_o.Filter - 3, i => _o.Filter = (FilterMode)(i + 3));
+        AddChoice(list, new[] { "CRT", "Sharp bilinear" }, () => _o.Filter == FilterMode.Crt ? 0 : _o.Filter == FilterMode.SharpBilinear ? 1 : -1,
+            i => _o.Filter = i == 0 ? FilterMode.Crt : FilterMode.SharpBilinear);
         var curve = UiUtil.Btn(this, "");
         curve.Click += (_, _) => { _o.CrtCurvature = !_o.CrtCurvature; Changed(); };
         _refresh.Add(() => curve.Text = "CRT: curved screen (OpenGL): " + (_o.CrtCurvature ? "ON" : "off"));
@@ -113,14 +128,6 @@ public class DisplayActivity : Activity
         backlight.Click += (_, _) => { _o.HandheldBacklight = !_o.HandheldBacklight; Changed(); };
         _refresh.Add(() => backlight.Text = "Handheld: backlit screen: " + (_o.HandheldBacklight ? "ON" : "off (unlit, reflective)"));
         list.AddView(backlight, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _p4 });
-        var merge = UiUtil.Btn(this, "");
-        merge.Click += (_, _) => { _o.NtscMergeFields = !_o.NtscMergeFields; Changed(); };
-        _refresh.Add(() => merge.Text = "NTSC: blend alternate fields (CRT look): " + (_o.NtscMergeFields ? "ON" : "off"));
-        list.AddView(merge, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _p4 });
-        var note = UiUtil.Mono(this, 11);
-        note.SetTextColor(UiUtil.Dim);
-        note.Text = "NTSC composite decodes the video signal on the CPU every frame (dot crawl, colour fringes). It is the heaviest option: use it on a fast phone.";
-        list.AddView(note);
 
         var scanLabel = UiUtil.Mono(this, 13);
         scanLabel.SetPadding(0, _p8, 0, 0);
@@ -184,15 +191,15 @@ public class DisplayActivity : Activity
         l.AddView(t);
     }
 
-    /// <summary>A 0..100 % slider with its label.</summary>
-    void AddSlider(LinearLayout l, string name, Func<int> get, Action<int> set)
+    /// <summary>A slider from <paramref name="min"/> to <paramref name="max"/> (0..100 % by default) with its label.</summary>
+    void AddSlider(LinearLayout l, string name, Func<int> get, Action<int> set, int min = 0, int max = 100, string unit = "%")
     {
         var label = UiUtil.Mono(this, 13);
         label.SetPadding(0, _p8, 0, 0);
-        var bar = new SeekBar(this) { Max = 100 };
+        var bar = new SeekBar(this) { Max = max - min }; // a SeekBar starts at 0: its progress is the value less min
         UiUtil.StyleSeek(this, bar); // the control tokens (NesCore.Branding.ControlTokens)
-        bar.ProgressChanged += (_, e) => { if (e.FromUser) { set(e.Progress); Changed(); } };
-        _refresh.Add(() => { label.Text = name + ": " + get() + "%"; if (bar.Progress != get()) bar.Progress = get(); });
+        bar.ProgressChanged += (_, e) => { if (e.FromUser) { set(e.Progress + min); Changed(); } };
+        _refresh.Add(() => { int v = get(); label.Text = name + ": " + (min < 0 && v > 0 ? "+" : "") + v + unit; if (bar.Progress != v - min) bar.Progress = v - min; });
         l.AddView(label);
         l.AddView(bar);
     }

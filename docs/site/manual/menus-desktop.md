@@ -336,7 +336,8 @@ The FDS BIOS choice applies from the next disk game loaded.
 | Show FPS | | |
 | On-screen display | | submenu, below |
 | Aspect ratio | | Square pixels (1:1), NTSC pixel aspect (8:7), 4:3 stretch |
-| Filter | | Nearest (sharp), Sharp bilinear (clean, even pixels), Smooth (bilinear), Scanlines, CRT (scanlines + bloom + phosphor mask), NTSC composite (artifacts / dot crawl); then NTSC: blend alternate fields (as seen on a CRT), CRT: curved screen (Direct3D) |
+| Video signal | | RGB (the console's pixels), S-Video (soft colour), Composite (colour bleed, artifacts, dot crawl), RF (composite with aerial noise); then Blend alternate fields (as seen on a CRT) |
+| Filter | | Nearest (sharp), Sharp bilinear (clean, even pixels), Smooth (bilinear), Scanlines, CRT (scanlines + bloom + phosphor mask); then CRT: curved screen (Direct3D) |
 | Rotation | | None, 90° clockwise (vertical arcade games), 180° (upside down), 270° clockwise (90° anticlockwise); then Monitor on its side (scanlines and phosphor mask run down the screen) |
 | TV frame | | None, 70s wood console, 80s silver portable, 90s black TV, Arcade cabinet, Grey brick handheld, Pocket colour handheld, Wide handheld, The platform's own frame; Glass over the picture (off = pure pixels); Handheld games (Game Boy, Color, Advance) submenu |
 | Display settings (overscan, scanlines, Game Boy colours)… | | the Display settings dialog ([Settings](settings.md#display-settings)) |
@@ -418,7 +419,7 @@ status line ("No HD pack active" or "Active: <name> (<n>x, last frame <ms> ms)")
 | RetroAchievements | | submenu, below. Reads "RetroAchievements: <user>" when logged in |
 | Cheats… | | NES only; blocked in hardcore |
 | RAM Search… | Ctrl+F | all systems; blocked in hardcore |
-| Lua Script Window… | Ctrl+L | NES only; blocked in hardcore |
+| Lua Script Window… | Ctrl+L | all systems (the NES-only functions raise an error elsewhere); blocked in hardcore |
 | TAS Editor… | Ctrl+Shift+T | NES only; blocked in hardcore |
 
 See the [tool tutorials](../tools/index.md) and the [Lua manual](../lua/index.md).

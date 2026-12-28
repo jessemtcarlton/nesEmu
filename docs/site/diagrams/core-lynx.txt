@@ -1,0 +1,32 @@
+# The Atari Lynx platform of the Atari plugin.
+title: Atari Lynx (Atari plugin)
+subtitle: src/AtariCore/Lynx: time runs in the 16 MHz system clock; Mikey's timers pace the lines, Suzy draws while the CPU sleeps
+source: src/AtariCore/Lynx/Lynx.cs, Lynx.Input.cs, Mikey.cs, Suzy.cs, LynxCart.cs, LynxEeprom.cs, LynxBoot.cs, LynxFrame.cs, LynxPlatform.cs;
+source: src/AtariCore/AtariPlugin.cs; src/Mos6502Core
+legend iface: where the app plugs in
+legend bios: boot (built in, or the original 512-byte ROM)
+legend shared: dashed outline: shared with other cores (the box says which)
+
+row
+cpu: 65SC02 | `src/Mos6502Core` | 4 MHz (4 system ticks a cycle); also the 2600's, 7800's, 5200's, 8-bit's and Commodore's {cpu shared w=220}
+boot: Boot (FE00h) | `LynxBoot.cs` | built in: loads the cartridge's first two files; or the original {bios w=200}
+
+row
+bus bus: 64 KB RAM; MAPCTL (FFF9h) picks what of Suzy, Mikey and the boot ROM the CPU sees {memory}
+
+row
+cart: Cartridge | `LynxCart.cs`, `LynxEeprom.cs` | read through Suzy (RCART); page shift register; 93C46-93C86 EEPROM {cart w=170}
+suzy: Suzy (FC00h) | `Suzy.cs` | sprite engine (SCB chain, scaling, collisions), multiply and divide {video w=190}
+mikey: Mikey (FD00h) | `Mikey.cs` | 8 timers, interrupts, display DMA (160 x 102), palette {video w=180}
+audio: Mikey sound | 4 LFSR channels, stereo, 31,250 Hz {sound w=150}
+
+row fill
+plat: IPlatform, IPlatformCore | `LynxPlatform.cs`, `Lynx.cs` | run behind PluginConsoleCore; registered by AtariPlugin {iface}
+frame: Handheld frame | `LynxFrame.cs` | drawn in code around the picture {plain}
+
+cpu -- bus
+boot -- bus
+suzy -- bus
+mikey -- bus
+suzy -- cart
+mikey -- audio

@@ -4,6 +4,10 @@ The Game & Watch is `GwCore.Gw` (`src/GwCore`): one Sharp SM510 or SM-5A 4-bit L
 matrix and the piezo buzzer. Sources: [`docs/cleanroom/GWCORE.md`](../../cleanroom/GWCORE.md) (the chips, from Sharp's data
 books) and [`docs/cleanroom/GWARTWORK.md`](../../cleanroom/GWARTWORK.md) (the artwork from the user's .mgw files).
 
+![Game & Watch core: the Sharp SM510 or SM-5A (CPU, program ROM, data RAM, divider) with the key matrix, LCD latches, buzzer and the artwork](../img/diagrams/core-gw.png)
+
+Diagram source: [`diagrams/core-gw.txt`](../diagrams/core-gw.txt); the code it was drawn from is listed under the picture.
+
 ## At a glance
 
 | Part | Class | Notes |

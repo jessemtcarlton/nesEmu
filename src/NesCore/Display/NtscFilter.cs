@@ -105,6 +105,17 @@ public sealed class NtscFilter
     /// </summary>
     public bool MergeFields = true;
     public bool UseParallel = true;
+    /// <summary>The TV's tint knob, degrees (0 = the calibrated decode).</summary>
+    public float HueDegrees;
+    /// <summary>The TV's colour knob (1 = the calibrated decode).</summary>
+    public float SaturationScale = 1;
+    /// <summary>Noise added to the signal, as a fraction of black-to-white (the RF signal: <see cref="RgbSignal.RfNoise"/>; 0 = the clean cable).</summary>
+    public float Noise;
+    /// <summary>The frame being decoded (the noise's seed).</summary>
+    public long Frame;
+
+    /// <summary>The decode matrix from raw (I', Q') to (I, Q): the calibration, then the tint and colour knobs.</summary>
+    readonly record struct Matrix(float M00, float M01, float M10, float M11);
 
     sealed class Scratch
     {
@@ -125,21 +136,31 @@ public sealed class NtscFilter
         int top = o.CropTop, left = o.CropLeft;
         float sh = Sharpness;
         bool merge = MergeFields;
+        var mx = new Matrix(_m00, _m01, _m10, _m11);
+        if (HueDegrees != 0 || SaturationScale != 1)
+        {
+            // the knobs turn and scale the decoded (I, Q): applied after the calibration (left out at their rest positions, so
+            // the default picture is exactly the calibrated one)
+            float a = HueDegrees * (MathF.PI / 180f), c = MathF.Cos(a) * SaturationScale, sn = MathF.Sin(a) * SaturationScale;
+            mx = new Matrix(c * _m00 - sn * _m10, c * _m01 - sn * _m11, sn * _m00 + c * _m10, sn * _m01 + c * _m11);
+        }
+        float noise = Noise;
+        long frame = Frame;
         if (UseParallel)
-            Parallel.For(0, ch, () => new Scratch(), (row, _, sc) => { Line(idx, colorPhase, merge, top + row, left, cw, ow, sh, dst, row * ow, swapRb, sc); return sc; }, _ => { });
+            Parallel.For(0, ch, () => new Scratch(), (row, _, sc) => { Line(idx, colorPhase, merge, top + row, left, cw, ow, sh, mx, noise, frame, dst, row * ow, swapRb, sc); return sc; }, _ => { });
         else
         {
             var sc = new Scratch();
-            for (int row = 0; row < ch; row++) Line(idx, colorPhase, merge, top + row, left, cw, ow, sh, dst, row * ow, swapRb, sc);
+            for (int row = 0; row < ch; row++) Line(idx, colorPhase, merge, top + row, left, cw, ow, sh, mx, noise, frame, dst, row * ow, swapRb, sc);
         }
     }
 
-    static void Line(ushort[] idx, int colorPhase, bool merge, int y, int left, int cw, int ow, float sharp, uint[] dst, int dOff, bool swapRb, Scratch sc)
+    static void Line(ushort[] idx, int colorPhase, bool merge, int y, int left, int cw, int ow, float sharp, Matrix mx, float noise, long frame, uint[] dst, int dOff, bool swapRb, Scratch sc)
     {
         if (sc.R.Length < ow) { sc.R = new float[ow]; sc.G = new float[ow]; sc.B = new float[ow]; }
         Array.Clear(sc.R, 0, ow); Array.Clear(sc.G, 0, ow); Array.Clear(sc.B, 0, ow);
-        Decode(idx, colorPhase, y, left, cw, ow, sharp, sc, merge ? 0.5f : 1f);
-        if (merge) Decode(idx, colorPhase ^ 8, y, left, cw, ow, sharp, sc, 0.5f);
+        Decode(idx, colorPhase, y, left, cw, ow, sharp, mx, noise, frame, sc, merge ? 0.5f : 1f);
+        if (merge) Decode(idx, colorPhase ^ 8, y, left, cw, ow, sharp, mx, noise, frame + 1, sc, 0.5f);
         var gam = Gamma;
         float[] rr = sc.R, gg = sc.G, bb = sc.B;
         for (int j = 0; j < ow; j++)
@@ -152,7 +173,7 @@ public sealed class NtscFilter
     }
 
     /// <summary>Synthesises one scanline at the given frame carrier phase and adds weight * decoded RGB into sc.R/G/B.</summary>
-    static void Decode(ushort[] idx, int colorPhase, int y, int left, int cw, int ow, float sharp, Scratch sc, float weight)
+    static void Decode(ushort[] idx, int colorPhase, int y, int left, int cw, int ow, float sharp, Matrix mx, float noise, long frame, Scratch sc, float weight)
     {
         float[] ps = sc.S, pc = sc.C, pq = sc.Q, pc2 = sc.C2, pq2 = sc.Q2;
         int P0 = (y * 8 + colorPhase) % 12, ph0 = P0 / 4;
@@ -168,6 +189,7 @@ public sealed class NtscFilter
             for (int s = 0; s < 4; s++)
             {
                 float v = Sig[b + s];
+                if (noise > 0) v += noise * RgbSignal.Noise(x * 4 + s, y, frame);
                 cs += v; cc += v * Cos12[p + s]; cq += v * Sin12[p + s];
                 k++;
                 ps[k] = cs; pc[k] = cc; pq[k] = cq;
@@ -188,7 +210,7 @@ public sealed class NtscFilter
             pc2[n] = a2; pq2[n] = b2;
         }
 
-        float m00 = _m00, m01 = _m01, m10 = _m10, m11 = _m11;
+        float m00 = mx.M00, m01 = mx.M01, m10 = mx.M10, m11 = mx.M11;
         float[] rr = sc.R, gg = sc.G, bb = sc.B;
         for (int j = 0; j < ow; j++)
         {

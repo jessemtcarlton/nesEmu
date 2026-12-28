@@ -1,0 +1,39 @@
+# One frame of the desktop host's loop, first half: from the player's hands to the core.
+title: One frame, part 1: input to the core
+subtitle: The emulation thread (EmulatorHost.Loop), under EmuLock; Android's host runs the same steps
+source: src/BeamRacer.Host/EmulatorHost.cs (Loop), EmulatorHost.RunAhead.cs, Input.cs, InputMap.cs
+source: src/NesCore/Netplay.cs, Movie.cs, Scripting/LuaHost.cs, RamSearch.cs, Systems/RunAhead.cs, Systems/InputFrame.cs
+legend io: controllers and keys
+legend host: host
+legend service: NesCore service
+legend iface: the core contract
+legend core: the running core
+legend dashed: only in netplay, or only while recording / playing
+
+row
+pads: Keyboard, pads, touch | IHostPlatform: KeyReader, IPadBackend | Android: touch controls {io}
+row
+sample: Input hub | `Input.cs`, `InputMap.cs` | bindings by role, turbo, autofire, autohold {host}
+row
+net: Netplay | `NetplaySession.BeginFrame` | sends ours, predicts theirs, rolls back on a wrong guess; stalls if ahead {service}
+lua: Lua | `LuaHost.BeforeFrame` | joypad.set, input callbacks {service}
+movie: Movie or TAS editor | `MovieSession.Process` | records the frame, or plays it back {service}
+row
+freeze: RAM freezes | `WatchList.ApplyTo` (the NES applies its own) {service}
+apply: ApplyInput(InputFrame) | 32 bytes: pads, keyboard, media command; the core's InputLayout says what they mean {iface w=230}
+row
+group run: RunHostFrame: the real frame, then run-ahead {host}
+row
+ahead: Run-ahead | `Systems/RunAhead.RunFrame` | after the real frame: SaveStateRaw, 1-4 speculative frames, LoadStateRaw; off in netplay {service}
+frame: core.RunFrame() | exactly one video frame {core}
+end
+
+pads -> sample
+sample -> net
+sample -> lua
+net ..> freeze: netplay input
+lua -> movie
+movie -> freeze
+freeze -> apply
+apply -> frame
+ahead -> frame

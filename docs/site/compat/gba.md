@@ -12,10 +12,10 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 
 | Status | Titles | Share |
 |---|---|---|
-| ok | 1509 | 97.8% |
+| ok | 1518 | 98.4% |
 | flagged | 0 | 0.0% |
-| fails | 34 | 2.2% |
-| unsupported | 0 | 0.0% |
+| fails | 24 | 1.6% |
+| unsupported | 1 | 0.1% |
 | total | 1543 | |
 
 ### Not ok
@@ -26,36 +26,27 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 | American Dragon - Jake Long - Rise of the Huntsclan (USA, Europe) (En,Fr,De,Es,It) | fails | black | (pc 00000184, 35 different pictures) |
 | Babar to the Rescue (USA) (En,Fr,Es) | fails | black | (pc 0801BBC0, 52 different pictures) |
 | Barnyard (USA) | fails | black | (pc 0808DEF8, 35 different pictures) |
-| Bubble Bobble - Old & New (USA) | fails | black | (pc 00000184, 2 different pictures); known issue: Games that hang at a black screen |
 | Croket! 3 - Granu Oukoku no Nazo (Japan) | fails | black | (pc 080BDCE6, 42 different pictures) |
 | CT Special Forces 3 - Bioterror (Europe) (En,Fr,De,Es,It,Nl) | fails | black | (pc 00000184, 19 different pictures) |
-| Daigassou! Band-Brothers - Request Selection (Japan) (DS Expansion Cartridge) | fails | blank | (pc 08AECB94, 1 different pictures); known issue: DS expansion cartridge |
-| Elevator Action - Old & New (Japan) | fails | black | (pc 00000184, 2 different pictures); known issue: Games that hang at a black screen |
 | Final Fantasy V Advance (USA) | fails | black | (pc 00000150, 37 different pictures) |
 | Fire Emblem - The Sacred Stones (USA, Australia) | fails | black | (pc 00000184, 40 different pictures) |
-| Gachinko Pro Yakyuu (Japan) | fails | black | (pc 08089BB6, 36 different pictures) |
-| Hamster Monogatari Collection (Japan) | fails | blank | (pc 08002A42, 13 different pictures) |
-| Hello Kitty Collection - Miracle Fashion Maker (Japan) | fails | black | (pc 080427CA, 2 different pictures); known issue: Games that hang at a black screen |
+| Gachinko Pro Yakyuu (Japan) | fails | black | (pc 08089BC0, 36 different pictures) |
+| Hello Kitty Collection - Miracle Fashion Maker (Japan) | fails | black | (pc 080427C8, 2 different pictures); known issue: Hello Kitty Collection - Miracle Fashion Maker stays black |
 | Ice Age (USA) (En,Fr,Es) | fails | black | (pc 08013458, 18 different pictures) |
-| James Pond - Codename Robocod (USA) (En,Fr,Es,Pt) | fails | black | (pc 0800CB46, 8 different pictures); known issue: Games that hang at a black screen |
 | Klonoa - Empire of Dreams (USA) | fails | black | (pc 000001A4, 39 different pictures) |
 | Legend of Zelda, The - The Minish Cap (USA) | fails | black | (pc 00000184, 55 different pictures) |
-| LEGO Bionicle (USA) (En,Fr) | fails | black | (pc 0801A4DC, 41 different pictures) |
+| LEGO Bionicle (USA) (En,Fr) | fails | black | (pc 0801A4DE, 41 different pictures) |
 | Madden NFL 2002 (USA) | fails | black | (pc 0800365A, 34 different pictures) |
-| Majokko Cream-chan no Gokko Series 2 - Kisekae Angel (Japan) | fails | blank | (pc 08002B20, 8 different pictures); known issue: Games that never show a picture |
 | Math Patrol - The Kleptoid Threat (USA) | fails | black | (pc 00000184, 45 different pictures) |
-| Maya the Bee - The Great Adventure (Europe) (En,Fr,De,Es,It) | fails | black | (pc 030065F6, 54 different pictures) |
+| Maya the Bee - The Great Adventure (Europe) (En,Fr,De,Es,It) | fails | black | (pc 030065FA, 54 different pictures) |
 | My Little Pony - Crystal Princess - The Runaway Rainbow (USA) | fails | black | (pc 00000150, 27 different pictures) |
-| Pirates of the Caribbean - The Curse of the Black Pearl (USA) (En,Fr,De,Es,It) | fails | black | (pc 0801240E, 30 different pictures) |
-| Premier Action Soccer (Europe) (En,Fr,De,Es,It) | fails | black | (pc 03001D54, 48 different pictures) |
-| Riviera - The Promised Land (USA) | fails | black | (pc FFFFFFF2, 5 different pictures); known issue: Games that jump to unmapped memory |
+| Pirates of the Caribbean - The Curse of the Black Pearl (USA) (En,Fr,De,Es,It) | fails | black | (pc 08012412, 30 different pictures) |
+| Premier Action Soccer (Europe) (En,Fr,De,Es,It) | fails | black | (pc 03001DB4, 48 different pictures) |
 | Robot Wars - Advanced Destruction (USA) | fails | black | (pc 08001E40, 21 different pictures) |
-| Samurai Evolution - Oukoku Geist (Japan) | fails | blank | (pc FFF2BF33, 9 different pictures); known issue: Games that jump to unmapped memory |
 | Scooby-Doo (USA) | fails | black | (pc 00000184, 30 different pictures) |
-| Tennis no Ouji-sama 2004 - Glorious Gold (Japan) | fails | blank | (pc 030003FC, 1 different pictures); known issue: Games that never show a picture |
-| Tennis no Ouji-sama 2004 - Stylish Silver (Japan) | fails | blank | (pc 030003FC, 1 different pictures); known issue: Games that never show a picture |
-| Tony Hawk's Underground 2 (USA, Europe) | fails | black | (pc 08021C42, 21 different pictures) |
-| Winter Sports (Europe) (En,Fr,De,Es,It) | fails | black | (pc 08002322, 8 different pictures); known issue: Games that hang at a black screen |
+| Star Wars - Flight of the Falcon (USA) | fails | black | (pc 08000290, 41 different pictures) |
+| Tony Hawk's Underground 2 (USA, Europe) | fails | black | (pc 08021C38, 21 different pictures) |
+| Daigassou! Band-Brothers - Request Selection (Japan) (DS Expansion Cartridge) | unsupported | unsupported | A Nintendo DS expansion cartridge (song data for Daigassou! Band-Brothers), not a Game Boy Advance game |
 
 ### All titles (1543)
 
@@ -242,7 +233,7 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 | Broken Sword - The Shadow of the Templars (USA) (En,Fr,De,Es,It) | ok | boots |  |
 | Brother Bear (USA) | ok | boots |  |
 | Bruce Lee - Return of the Legend (USA) | ok | boots |  |
-| Bubble Bobble - Old & New (USA) | fails | black | (pc 00000184, 2 different pictures); known issue: Games that hang at a black screen |
+| Bubble Bobble - Old & New (USA) | ok | boots |  |
 | Buffy the Vampire Slayer - Wrath of the Darkhul King (USA, Europe) | ok | boots |  |
 | Butt-Ugly Martians - B.K.M. Battles (USA) | ok | boots |  |
 | Cabbage Patch Kids - The Patch Puppy Rescue (USA) | ok | boots |  |
@@ -334,7 +325,7 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 | Custom Robo GX (Japan) | ok | boots |  |
 | Cyberdrive Zoids - Kijuu no Senshi Hyuu (Japan) | ok | boots |  |
 | Dai-mahjong. (Japan) | ok | boots |  |
-| Daigassou! Band-Brothers - Request Selection (Japan) (DS Expansion Cartridge) | fails | blank | (pc 08AECB94, 1 different pictures); known issue: DS expansion cartridge |
+| Daigassou! Band-Brothers - Request Selection (Japan) (DS Expansion Cartridge) | unsupported | unsupported | A Nintendo DS expansion cartridge (song data for Daigassou! Band-Brothers), not a Game Boy Advance game |
 | Daisenryaku for Game Boy Advance (Japan) | ok | boots |  |
 | Daisuki Teddy (Japan) | ok | boots |  |
 | Dan Doh!! Tobase Shouri no Smile Shot (Japan) | ok | boots |  |
@@ -450,7 +441,7 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 | Ed, Edd n Eddy - The Mis-Edventures (USA) (En,Fr) | ok | boots |  |
 | Egg Mania (USA) (En,Fr,Es) | ok | boots |  |
 | Elemix! (Japan) | ok | boots |  |
-| Elevator Action - Old & New (Japan) | fails | black | (pc 00000184, 2 different pictures); known issue: Games that hang at a black screen |
+| Elevator Action - Old & New (Japan) | ok | boots |  |
 | Elf - The Movie (USA) (En,Fr,De,Es,It) | ok | boots |  |
 | Elf Bowling 1 & 2 (USA) | ok | boots |  |
 | Enchanted - Once Upon Andalasia (USA) (En,Fr) | ok | boots |  |
@@ -555,7 +546,7 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 | Gachasute! Dino Device - Red (Japan) | ok | boots |  |
 | Gachasute! Dino Device 2 - Dragon (Japan) | ok | boots |  |
 | Gachasute! Dino Device 2 - Phoenix (Japan) | ok | boots |  |
-| Gachinko Pro Yakyuu (Japan) | fails | black | (pc 08089BB6, 36 different pictures) |
+| Gachinko Pro Yakyuu (Japan) | fails | black | (pc 08089BC0, 36 different pictures) |
 | Gadget Racers (USA) | ok | boots |  |
 | Gakkou no Kaidan - Hyakuyoubako no Fuuin (Japan) | ok | boots |  |
 | Gakkou o Tsukurou!! Advance (Japan) | ok | boots |  |
@@ -622,7 +613,7 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 | Hamster Monogatari 2 GBA (Japan) | ok | boots |  |
 | Hamster Monogatari 3 GBA (Japan) | ok | boots |  |
 | Hamster Monogatari 3EX 4 Special (Japan) | ok | boots |  |
-| Hamster Monogatari Collection (Japan) | fails | blank | (pc 08002A42, 13 different pictures) |
+| Hamster Monogatari Collection (Japan) | ok | boots |  |
 | Hamster Paradise - Pure Heart (Japan) | ok | boots |  |
 | Hamster Paradise Advanchu (Japan) | ok | boots |  |
 | Hamtaro - Ham-Ham Games (Japan, USA) (En,Ja) | ok | boots |  |
@@ -646,7 +637,7 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 | Hatena Satena (Japan) | ok | boots |  |
 | Heidi - The Game (Europe) (En,Fr,De,Es,It) | ok | boots |  |
 | Hello Kitty - Happy Party Pals (USA) | ok | boots |  |
-| Hello Kitty Collection - Miracle Fashion Maker (Japan) | fails | black | (pc 080427CA, 2 different pictures); known issue: Games that hang at a black screen |
+| Hello Kitty Collection - Miracle Fashion Maker (Japan) | fails | black | (pc 080427C8, 2 different pictures); known issue: Hello Kitty Collection - Miracle Fashion Maker stays black |
 | Hello! Idol Debut - Kids Idol Ikusei Game (Japan) (Rev 1) | ok | boots |  |
 | Herbie - Fully Loaded (USA) | ok | boots |  |
 | Hey Arnold! - The Movie (USA) | ok | boots |  |
@@ -707,7 +698,7 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 | J.League Winning Eleven Advance 2002 (Japan) | ok | boots |  |
 | Jackie Chan Adventures - Legend of the Dark Hand (USA, Europe) | ok | boots |  |
 | Jajamaru Jr. Denshouki - Jalecolle mo Arisourou (Japan) | ok | boots |  |
-| James Pond - Codename Robocod (USA) (En,Fr,Es,Pt) | fails | black | (pc 0800CB46, 8 different pictures); known issue: Games that hang at a black screen |
+| James Pond - Codename Robocod (USA) (En,Fr,Es,Pt) | ok | boots |  |
 | Jazz Jackrabbit (USA, Europe) | ok | boots |  |
 | Jet Grind Radio (USA) | ok | boots |  |
 | Jimmy Neutron - Boy Genius (USA) | ok | boots |  |
@@ -809,7 +800,7 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 | Legends of Wrestling II (USA, Europe) | ok | boots |  |
 | Legendz - Sign of Nekuromu (Japan) | ok | boots |  |
 | Legendz - Yomigaeru Shiren no Shima (Japan) | ok | boots |  |
-| LEGO Bionicle (USA) (En,Fr) | fails | black | (pc 0801A4DC, 41 different pictures) |
+| LEGO Bionicle (USA) (En,Fr) | fails | black | (pc 0801A4DE, 41 different pictures) |
 | LEGO Island 2 - The Brickster's Revenge (USA) (En,Fr) | ok | boots |  |
 | LEGO Racers 2 (USA) (En,Fr) | ok | boots |  |
 | LEGO Star Wars - The Video Game (USA, Europe) (En,Fr,De,Es,It,Nl,Da) | ok | boots |  |
@@ -865,7 +856,7 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 | Mail de Cute (Japan) | ok | boots |  |
 | Majesco's Sports Pack (USA) | ok | boots |  |
 | Majokko Cream-chan no Gokko Series 1 - Wannyan Idol Gakuen (Japan) | ok | boots |  |
-| Majokko Cream-chan no Gokko Series 2 - Kisekae Angel (Japan) | fails | blank | (pc 08002B20, 8 different pictures); known issue: Games that never show a picture |
+| Majokko Cream-chan no Gokko Series 2 - Kisekae Angel (Japan) | ok | boots |  |
 | Manga-ka Debut Monogatari - Akogare! Manga Ka Ikusei Game! (Japan) (Rev 1) | ok | boots |  |
 | Manic Miner (Europe) (En,Fr,De,Es,It) | ok | boots |  |
 | March of the Penguins (USA) | ok | boots |  |
@@ -888,7 +879,7 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 | Math Patrol - The Kleptoid Threat (USA) | fails | black | (pc 00000184, 45 different pictures) |
 | Max Payne (USA) | ok | boots |  |
 | Maya the Bee - Sweet Gold (Europe) (En,Fr,De,Es,It) | ok | boots |  |
-| Maya the Bee - The Great Adventure (Europe) (En,Fr,De,Es,It) | fails | black | (pc 030065F6, 54 different pictures) |
+| Maya the Bee - The Great Adventure (Europe) (En,Fr,De,Es,It) | fails | black | (pc 030065FA, 54 different pictures) |
 | Mazes of Fate (USA) (En,Fr,De,Es,It) | ok | boots |  |
 | Mech Platoon (USA) | ok | boots |  |
 | Medabots - Metabee (USA) | ok | boots |  |
@@ -1091,7 +1082,7 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 | Pinobee & Phoebee (Japan) | ok | boots |  |
 | Pinobee - Wings of Adventure (USA, Europe) | ok | boots |  |
 | Pirates of the Caribbean - Dead Man's Chest (USA, Europe) (En,Fr,De,Es,It) | ok | boots |  |
-| Pirates of the Caribbean - The Curse of the Black Pearl (USA) (En,Fr,De,Es,It) | fails | black | (pc 0801240E, 30 different pictures) |
+| Pirates of the Caribbean - The Curse of the Black Pearl (USA) (En,Fr,De,Es,It) | fails | black | (pc 08012412, 30 different pictures) |
 | Pitfall - The Lost Expedition (USA) | ok | boots |  |
 | Pitfall - The Mayan Adventure (USA, Europe) | ok | boots |  |
 | Pixeline i Pixieland (Denmark) | ok | boots |  |
@@ -1129,7 +1120,7 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 | Powerpuff Girls, The - Him and Seek (USA) | ok | boots |  |
 | Powerpuff Girls, The - Mojo Jojo A-Go-Go (USA) (En,Fr,De,Es,It,Nl) | ok | boots |  |
 | Prehistorik Man (USA, Europe) (En,Fr,De,Es,It,Nl) | ok | boots |  |
-| Premier Action Soccer (Europe) (En,Fr,De,Es,It) | fails | black | (pc 03001D54, 48 different pictures) |
+| Premier Action Soccer (Europe) (En,Fr,De,Es,It) | fails | black | (pc 03001DB4, 48 different pictures) |
 | Premier Manager 2003-04 (Europe) (En,Fr,De,It) (Rev 1) | ok | boots |  |
 | Premier Manager 2004-2005 (Europe) (En,Fr,De,It) | ok | boots |  |
 | Premier Manager 2005-2006 (Europe) (En,Fr,De,It) | ok | boots |  |
@@ -1172,7 +1163,7 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 | Rhythm Tengoku (Japan) (Rev 1) | ok | boots |  |
 | Ripping Friends, The - The World's Most Manly Men! (USA, Europe) | ok | boots |  |
 | River City Ransom EX (USA) | ok | boots |  |
-| Riviera - The Promised Land (USA) | fails | black | (pc FFFFFFF2, 5 different pictures); known issue: Games that jump to unmapped memory |
+| Riviera - The Promised Land (USA) | ok | boots |  |
 | Road Rash - Jailbreak (USA) | ok | boots |  |
 | Robopon 2 - Cross Version (USA) | ok | boots |  |
 | Robopon 2 - Ring Version (USA) | ok | boots |  |
@@ -1198,7 +1189,7 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 | Salt Lake 2002 (USA) (En,Fr,De,Es,It,Nl) | ok | boots |  |
 | Samsara Naga 1x2 (Japan) (Rev 2) | ok | boots |  |
 | Samurai Deeper Kyo (USA) | ok | boots |  |
-| Samurai Evolution - Oukoku Geist (Japan) | fails | blank | (pc FFF2BF33, 9 different pictures); known issue: Games that jump to unmapped memory |
+| Samurai Evolution - Oukoku Geist (Japan) | ok | boots |  |
 | Samurai Jack - The Amulet of Time (USA, Europe) | ok | boots |  |
 | Sangokushi (Japan) | ok | boots |  |
 | Sangokushi - Eiketsuden (Japan) | ok | boots |  |
@@ -1331,7 +1322,7 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 | Stadium Games (USA) | ok | boots |  |
 | Star Wars - Episode II - Attack of the Clones (USA) | ok | boots |  |
 | Star Wars - Episode III - Revenge of the Sith (USA) (En,Fr,Es) | ok | boots |  |
-| Star Wars - Flight of the Falcon (USA) | ok | boots |  |
+| Star Wars - Flight of the Falcon (USA) | fails | black | (pc 08000290, 41 different pictures) |
 | Star Wars - Jedi Power Battles (USA) | ok | boots |  |
 | Star Wars - The New Droid Army (USA) | ok | boots |  |
 | Star Wars Trilogy - Apprentice of the Force (USA) (En,Fr,Es) | ok | boots |  |
@@ -1414,8 +1405,8 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 | Tennis no Ouji-sama - Genius Boys Academy (Japan) | ok | boots |  |
 | Tennis no Ouji-sama 2003 - Cool Blue (Japan) | ok | boots |  |
 | Tennis no Ouji-sama 2003 - Passion Red (Japan) | ok | boots |  |
-| Tennis no Ouji-sama 2004 - Glorious Gold (Japan) | fails | blank | (pc 030003FC, 1 different pictures); known issue: Games that never show a picture |
-| Tennis no Ouji-sama 2004 - Stylish Silver (Japan) | fails | blank | (pc 030003FC, 1 different pictures); known issue: Games that never show a picture |
+| Tennis no Ouji-sama 2004 - Glorious Gold (Japan) | ok | boots |  |
+| Tennis no Ouji-sama 2004 - Stylish Silver (Japan) | ok | boots |  |
 | Terminator 3 - Rise of the Machines (USA) | ok | boots |  |
 | Tetris Worlds (USA) | ok | boots |  |
 | Texas Hold 'em Poker (USA) | ok | boots |  |
@@ -1455,7 +1446,7 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 | Tony Hawk's Pro Skater 3 (USA, Europe) | ok | boots |  |
 | Tony Hawk's Pro Skater 4 (USA, Europe) | ok | boots |  |
 | Tony Hawk's Underground (USA, Europe) | ok | boots |  |
-| Tony Hawk's Underground 2 (USA, Europe) | fails | black | (pc 08021C42, 21 different pictures) |
+| Tony Hawk's Underground 2 (USA, Europe) | fails | black | (pc 08021C38, 21 different pictures) |
 | Top Gear GT Championship (USA) | ok | boots |  |
 | Top Gear Rally (USA) | ok | boots |  |
 | Top Gun - Combat Zones (USA) (En,Fr,De,Es,It) | ok | boots |  |
@@ -1542,7 +1533,7 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 | Wings (USA) | ok | boots |  |
 | Winnie the Pooh's Rumbly Tumbly Adventure (USA) (En,Fr,Es) | ok | boots |  |
 | Winning Post for Game Boy Advance (Japan) (Rev 2) | ok | boots |  |
-| Winter Sports (Europe) (En,Fr,De,Es,It) | fails | black | (pc 08002322, 8 different pictures); known issue: Games that hang at a black screen |
+| Winter Sports (Europe) (En,Fr,De,Es,It) | ok | boots |  |
 | WinX Club (USA) | ok | boots |  |
 | WinX Club - Quest for the Codex (USA) | ok | boots |  |
 | Wizardry Summoner (Japan) (Rev 1) | ok | boots |  |

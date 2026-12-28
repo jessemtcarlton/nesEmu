@@ -427,6 +427,8 @@ static partial class LuaTest
         EditorTests(New);
         InputDisplayTests(New); // LuaTest.InputDisplay.cs
         DocsExampleTests();     // LuaTest.Docs.cs: the Lua manual's examples on nestest
+        SystemTests();          // LuaTest.Systems.cs: Lua on the other systems
+        MarginTests(New);       // LuaTest.Margins.cs: gui.margin, gui.reserve
 
         Console.WriteLine($"\nlua tests: {_pass} passed, {_fail} failed");
         return _fail == 0 ? 0 : 1;

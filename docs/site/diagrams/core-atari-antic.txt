@@ -1,0 +1,41 @@
+# The ANTIC machines of AtariCore: the 5200 (a plugin platform) and the 400/800/XL/XE computers (a built-in system).
+title: Atari 5200 and 400/800/XL/XE (ANTIC machines)
+subtitle: src/AtariCore/A8/AnticMachine.cs: one machine cycle per CPU bus cycle, each waiting out the cycles ANTIC takes
+source: src/AtariCore/A8/AnticMachine.cs, Antic.cs, Gtia.cs, Atari8*.cs, Atari8Os.cs, Atari8Cart.cs, AtariDisk.cs, AtariFlux.cs;
+source: src/AtariCore/Pokey.cs; A5200/Atari5200*.cs, Bios5200.cs, Cart5200.cs; src/Mos6502Core; src/NesCore/Media (MediaBay, KryoFlux)
+legend iface: where the app plugs in
+legend bios: firmware (BeamRacer's own; the originals optional)
+legend shared: dashed outline: shared with other cores (the box says which)
+
+row
+group am: AnticMachine (shared by both) {plain}
+row
+cpu: 6502C SALLY | `src/Mos6502Core` | 1.79 MHz; halted for ANTIC's DMA {cpu shared w=150}
+antic: ANTIC | `Antic.cs` | display list, DMA, fine scrolling, DLI / VBI {video w=150}
+gtia: GTIA | `Gtia.cs` | players, missiles, priority, collisions, triggers {video w=160}
+pokey: POKEY | `Pokey.cs` | 4 channels, pots, keyboard scan; also the 7800's {sound shared w=150}
+end
+
+row
+group a52: Atari 5200 (plugin platform) {plain}
+row
+bios52: Firmware | `Bios5200.cs` built in, or the original 2 KB {bios w=120}
+cart52: Cartridge | `Cart5200.cs` | 4-32 KB, two-chip, Bounty Bob {cart w=120}
+end
+group a8: 400/800/XL/XE (built-in system) {plain}
+row
+os: OS | `Atari8Os.cs`, `Atari8.Os.cs`, `Atari8.Cio.cs` | BeamRacer's, run as traps; no BASIC {bios w=140}
+cart8: Cartridge, PIA, RAM | `Atari8Cart.cs` | 48-128 KB RAM, XL / XE banking {cart w=140}
+disk: Disk drive, recorder | `AtariDisk.cs`, `AtariFlux.cs` | .atr, .atx, KryoFlux zips; .cas tapes {media w=160}
+end
+
+row
+plat: IPlatformCore (5200) | `Atari5200Platform.cs`, behind PluginConsoleCore {iface w=190}
+icore: ICartridgeCore, IBiosCore, IMediaCore, IEnhancedCore | `Atari8.cs`, `Atari8.Enhance.cs` (8-bit) {iface w=230}
+media: MediaBay, KryoFlux reader | `src/NesCore/Media` | drives and tapes the host can swap {media shared w=220}
+
+a52 -- am
+a8 -- am
+a52 -- plat
+a8 -- icore
+media -> disk

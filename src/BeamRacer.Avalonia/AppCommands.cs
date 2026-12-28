@@ -16,6 +16,8 @@ interface IAppUi
     void Status(string text);
     /// <summary>Asks for the Game &amp; Watch artwork folder (the folder of .mgw files) and keeps it.</summary>
     void ChooseGwArtworkFolder();
+    /// <summary>Tools &gt; Run a Lua script: asks for a .lua file and runs it (<see cref="AppCommands.RunLua"/>).</summary>
+    void OpenLuaDialog();
 }
 
 /// <summary>
@@ -114,6 +116,31 @@ sealed class AppCommands(AppSession session, IAppUi ui)
         try { PngWriter.Save(path, px, w, h); ui.Status("Screenshot: " + path); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { ui.Status("Screenshot: " + e.Message); }
     }
+
+    /// <summary>The last script run from Tools (Restart runs it again).</summary>
+    public string? LuaPath { get; private set; }
+
+    /// <summary>Tools &gt; Run a Lua script: runs the file on the running game, any system (LuaHost.Systems.cs), as the Windows
+    /// app's Lua window does; the script's console lines that report errors go to the status line.</summary>
+    public void RunLua(string path)
+    {
+        if (Host.Hardcore) { ui.Status("Lua scripting is off in RetroAchievements hardcore mode"); return; }
+        LuaPath = path;
+        Host.Lua.ClearConsole();
+        bool ok = Host.RunLuaScript(path);
+        var lines = Host.Lua.ConsoleSnapshot();
+        ui.Status(ok ? "Lua: running " + Path.GetFileName(path) : "Lua: " + (lines.Length > 0 ? lines[^1] : "the script did not start"));
+    }
+
+    /// <summary>Tools &gt; Stop the Lua script.</summary>
+    public void StopLua()
+    {
+        Host.StopLuaScript();
+        ui.Status("Lua: stopped");
+    }
+
+    /// <summary>Tools &gt; Restart the Lua script.</summary>
+    public void RestartLua() { if (LuaPath != null) RunLua(LuaPath); }
 
     /// <summary>Changes a setting, saves settings.json and applies it to the host.</summary>
     public void Set(Action<Settings> change, Action<EmulatorHost, Settings>? apply = null)

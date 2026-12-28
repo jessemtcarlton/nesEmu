@@ -330,7 +330,7 @@ public sealed partial class MainForm : Form
         MarkHardcoreOff(cheats, ram, lua, _tasItem);
         tools.DropDownItems.Add(NesOnly(cheats));
         tools.DropDownItems.Add(ram);
-        tools.DropDownItems.Add(NesOnly(lua));
+        tools.DropDownItems.Add(lua); // every system (LuaHost.Systems.cs)
         tools.DropDownItems.Add(NesOnly(_tasItem));
 
         var dbg = new ToolStripMenuItem("&Debug");

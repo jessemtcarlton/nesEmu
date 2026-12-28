@@ -205,7 +205,7 @@ public sealed partial class Arm7
     /// <summary>Executes one instruction (or takes a pending IRQ).</summary>
     public void Step()
     {
-        if (IrqLine && !I) { Irq(); return; }
+        if (IrqLine && !I && _sys.IrqReady) { Irq(); return; }
         Debug?.Exec(R[15] - (T ? 4u : 8u));
         _branched = false;
         if (T)

@@ -29,7 +29,7 @@ At the top: **Pause while menu is open** (a toggle; during netplay the game keep
 the other player").
 
 Each system's section (Game Boy, Super NES, ..., Commodore, NES console revision, Debugger and viewers) and the NES rows of the shared
-sections (NES ports, NES picture and palette, FDS BIOS, Cheats and Lua, Reduce slowdown, .fm2 export, Reset lag count) are
+sections (NES ports, NES picture and palette, FDS BIOS, NES cheats, Reduce slowdown, .fm2 export, Reset lag count) are
 left out while a game of another system runs, and captions speak of the running system only (for example **Sound** says
 whether the running system's sound is stereo); a family counts as one (the Mega Drive / Genesis section shows for Mega Drive, 32X and Sega CD games, Game Boy
 for Game Boy and Game Boy Color, Master System / Game Gear for the SG-1000 too, PC Engine for the SuperGrafx and PC Engine
@@ -42,7 +42,7 @@ CD, MSX / MSX2 for both MSX models). With no game loaded, everything is shown, s
   than one system ([Close game](saves-and-states.md#close-game))
 - **Quit BeamRacer…** (on a TV only, below Close game: asks "Quit BeamRacer?"; holding Back asks the same)
 - **Reset**, **Pause** / **Resume ▶**, **Screenshot** (saved to Pictures/BeamRacer)
-- **Cheats…** (NES only), **RAM search…**, **Lua script…** (NES only; other systems show RAM search alone). Cheats, RAM search and Lua are refused in
+- **Cheats…** (NES only), **RAM search…**, **Lua script…** (all systems). Cheats, RAM search and Lua are refused in
   hardcore.
 - **Patch (IPS / UPS / BPS)**: **Play as** (None (unpatched) and each remembered patch, shown when the ROM has some),
   **Apply patch…**, **Remove patch**. A caption names the patch in use: "Patched with ...: its own saves, states and

@@ -1,0 +1,42 @@
+# The Sega 8-bit core: SG-1000, Master System / Mark III, Game Gear.
+title: Sega 8-bit core: SG-1000, Master System, Game Gear
+subtitle: src/SmsCore: three models of one console; the Z80 drives time, the VDP is caught up every line
+source: src/SmsCore/Sms.cs, Sms.Memory.cs, Sms.Core.cs, Sms.Input.cs, Sms.Audio.cs, Sms.Glasses.cs, Sms.Enhance.cs, SmsVdp*.cs, SmsPsg.cs,
+source: Ym2413.cs, SmsCartridge.cs, SmsEeprom.cs, SegaInput.cs; src/Z80Core (Z80.cs, IZ80Bus.cs); the MdCore and MsxCore project references
+legend iface: where the app plugs in
+legend shared: dashed outline: also used by the Mega Drive, MSX or music player (the box says which)
+
+row
+cpu: Z80 | `src/Z80Core`, through IZ80Bus | 3.58 MHz; also the Mega Drive's and MSX's {cpu shared}
+
+row
+bus mem: Memory: Sms.Read / Write, 1 KB pages rebuilt on bank writes {memory}
+bus ports: I/O ports {io}
+
+row
+ram: System RAM | 8 KB at C000h {memory w=110}
+group cart: Cartridge {cart}
+row
+mapper: Mapper | `SmsCartridge.cs` | Sega, Codemasters, Korean, MSX; cartridge RAM {cart w=160}
+eeprom: EEPROM | `SmsEeprom.cs` | Game Gear baseball games {memory w=130}
+end
+vdp: VDP | `SmsVdp*.cs` | TMS9918A, 315-5124, 315-5246, Game Gear; also the MSX1's {video shared w=160}
+psg: SN76489 PSG | `SmsPsg.cs` | Game Gear stereo; also the Mega Drive's {sound shared w=140}
+
+row
+fm: YM2413 FM | `Ym2413.cs` | Mark III / Japanese Master System; also the MSX's {sound shared w=170}
+pads: Pads and devices | `Sms.Input.cs` | Pause on NMI, Light Phaser, 3-D glasses {io w=170}
+
+row fill
+icore: ICartridgeCore | `Sms.Core.cs` | frame, input, states, memory spaces {iface}
+istereo: IStereoCore | `Sms.Glasses.cs` | SegaScope 3-D eyes {iface}
+ienh: IEnhancedCore | `Sms.Enhance.cs` {iface}
+
+cpu -- mem
+cpu -- ports
+ram -- mem
+cart -- mem
+vdp -- ports
+psg -- ports
+fm -- ports
+pads -- ports

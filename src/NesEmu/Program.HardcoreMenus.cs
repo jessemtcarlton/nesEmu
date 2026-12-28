@@ -78,10 +78,11 @@ static partial class Program
         Pump(150);
         Check(host.GbActive, "the Game Boy game runs for the pass");
         Check(form.HardcoreMarksAreOn, "hardcore mode's marks stay on after the Game Boy game loads");
-        // Lua is not on the Game Boy: its shortcut is not refused and the status line is left alone
+        // Lua runs on every system: on the Game Boy too its shortcut is refused with the reason in the status line
         form.StatusTextClearForTest();
         bool luaOnGb = form.PressCmdKeyForTest(Keys.Control | Keys.L);
-        Check(!luaOnGb && form.StatusText.Length == 0, $"Ctrl+L on a Game Boy game in hardcore mode is not refused and leaves the status line alone: \"{form.StatusText}\"");
+        Check(luaOnGb && form.StatusText.Contains("disabled in RetroAchievements hardcore mode", StringComparison.Ordinal),
+            $"Ctrl+L on a Game Boy game in hardcore mode is refused with its reason: \"{form.StatusText}\"");
         form.ApplySystemScopeForTest(); // the system rule as applied on the load, with no menu refresh after it
         Check(form.HardcoreMarks().Where(m => form.SystemRuleShows(m.Item)).All(m => !m.Enabled && m.Text.EndsWith(HardcoreRules.MenuSuffix, StringComparison.Ordinal)),
             "after the Game Boy game loads, every shown marked item is off with its reason: " + string.Join(", ", form.HardcoreMarks().Where(m => form.SystemRuleShows(m.Item) && m.Enabled).Select(m => Plain(m.Text))));

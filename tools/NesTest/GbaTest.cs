@@ -1,11 +1,12 @@
 using System.Diagnostics;
 
-// gbatest [--root <dir containing testroms/>] [--only <text>] [--part cpu|roms|bios|state|save] [--max N] [--verbose]
+// gbatest [--root <dir containing testroms/>] [--only <text>] [--part cpu|roms|bios|hw|state|save] [--max N] [--verbose]
 //         [--bios <user gba_bios.bin>]  (also runs the test ROMs and an A/B comparison of the BIOS functions on it)
 // gbatest --part library --dir <folder of .zip ROMs> [--dat <No-Intro .dat>] [--sample 300] [--seconds 30] [--out <png dir>] [--json <compat data file>] [--jobs 1] [--list <file>]
 //   (--list: only the zips named in the file, one per line)
 //   smoke test over a ROM library (not part of the default run)
-//   Game Boy Advance core: SingleStepTests for the ARM7TDMI, then test ROMs, the built-in BIOS's functions, save types,
+//   Game Boy Advance core: SingleStepTests for the ARM7TDMI, then test ROMs, the built-in BIOS's functions, hardware rules
+//   that games showed (hw), save types,
 //   save states and determinism.
 static partial class GbaTest
 {
@@ -58,6 +59,11 @@ static partial class GbaTest
             if (bios != null) failed += RunRoms(gba, only, File.ReadAllBytes(bios), verbose);
         }
         if (part is null or "bios") failed += RunBios(bios, verbose);
+        if (part is null or "hw")
+        {
+            failed += RunHw();
+            if (bios != null) failed += RunHw(File.ReadAllBytes(bios));
+        }
         if (part is null or "save") failed += RunSave();
         if (part is null or "state") failed += RunState(gba);
         Console.WriteLine($"gbatest: {failed} failed, {sw.Elapsed.TotalSeconds:F0} s");

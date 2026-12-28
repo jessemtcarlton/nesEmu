@@ -92,6 +92,8 @@ SHA-256, and "Only accept games you may play, for example homebrew the host made
 **Netplay > Statistics…** shows: Player, Playing with, Input delay, Netcode, Session speed, Rollback now, Rollbacks,
 Rollback cost, ping and frame advantage.
 
+How a rollback re-runs frames from a snapshot is drawn in [Speed](speed.md#run-ahead) (the diagram under Run-ahead).
+
 ## Session speed
 
 The host picks one speed for everyone, 50% to 300%: in the Host dialog, **Netplay > Session speed** (50%, 75%, 100%, 125%,

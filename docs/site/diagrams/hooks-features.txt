@@ -1,0 +1,35 @@
+# Which host features each platform has. Each column names the code that decides it.
+title: Host features by platform
+subtitle: all run in the desktop, cross-platform and Android apps, with states, rewind, run-ahead and movies
+source: AchievementSession.SupportsSystem and PlatformInfo.Achievements; EmulatorHost.NetplayGame.cs, PlatformInfo.Netplay; IEnhancedCore, IStereoCore, IBiosCore implementers;
+source: docs/DEBUG.md (viewer interfaces: NES, Game Boy); docs/site/lua/reference.md (NES only); src/BeamRacer.Libretro (manual/libretro.md); cores/pce.md
+legend y: yes
+legend p: partly (see the core's page)
+legend -: no
+
+table
+corner: Platform
+columns: Netplay | Achievements | Enhancements | 3-D eyes | Firmware choice | Graphics, sound viewers | Lua | libretro core
+section: Nintendo
+r: NES / Famicom, FDS | y | y | own | y | y | y | y | y
+r: Super NES | p | y | y | - | y | - | - | y
+r: Game Boy / Color | y | y | y | - | y | y | - | y
+r: Game Boy Advance | y | y | y | - | y | - | - | y
+r: Virtual Boy | y | y | - | y | - | - | - | y
+r: Pokémon Mini | y | y | - | - | y | - | - | y
+r: Game & Watch | y | - | - | - | - | - | - | y
+section: Sega, NEC
+r: SG-1000, Master System, GG | y | y | y | y | - | - | - | y
+r: Mega Drive, 32X | y | y | y | - | y | - | - | y
+r: Sega CD / Mega-CD | p | y | y | - | y | - | - | y
+r: PC Engine, SuperGrafx (+CD) | p | p | y | - | built in | - | - | p
+section: Atari (plugin platforms, except the computers)
+r: 2600 | y | y | - | - | - | - | - | y
+r: 5200, 7800, Lynx | y | y | - | - | y | - | - | y
+r: Jaguar | y | - | - | - | y | - | - | y
+r: 400 / 800 / XL / XE | y | - | y | - | y | - | - | -
+section: Commodore, MSX, Fujitsu
+r: C64, VIC-20 | y | y | - | - | y | - | - | y
+r: MSX, MSX2 | y | y | y | - | y | - | - | y
+r: FM Towns | p | - | - | - | original | - | - | -
+end

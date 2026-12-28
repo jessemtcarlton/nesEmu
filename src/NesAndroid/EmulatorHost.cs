@@ -203,7 +203,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         lock (EmuLock)
         {
             StopMovieLocked();
-            Lua.Stop();
+            Lua.GameLoading(NesCore.Systems.ConsoleSystem.Nes); // a running script carries on with another NES game
             SaveBattery();
             if (!NesActive) LeaveCartCore();
             ApplyRevisionsForLoad(cart);
@@ -487,7 +487,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
 
     void ConvertFrameOnly()
     {
-        if (!NesActive) { ConvertCoreFrame(); _ntscValid = false; return; } // EmulatorHost.System.cs
+        if (!NesActive) { ConvertCoreFrame(); ConvertDisplayExtras(); return; } // EmulatorHost.System.cs; the signal stage (EmulatorHost.Display.cs)
         if (ConvertGlassesFrame()) { _ntscValid = false; return; } // a Famicom 3D System game in a 3-D view (EmulatorHost.Stereo.cs)
         // Ppu.FrameBuffer is 0xAARRGGBB; Android ARGB_8888 memory order is R,G,B,A = 0xAABBGGRR as a little-endian uint.
         var src = Nes.Ppu.FrameBuffer;
@@ -525,7 +525,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     {
         if (NesActive) { Nes.ApplyInput(Movies.Process(Lua.BeforeFrame(FillSampler()))); return; }
         Nes.Watch.ApplyTo(_core, Netplay != null || Hardcore); // RAM search freezes (the NES applies its own)
-        ApplyCoreInput(Movies.Process(ForCore(FillSampler())));
+        ApplyCoreInput(Movies.Process(Lua.BeforeFrame(ForCore(FillSampler())))); // scripts run on every system
     }
 
     PortInput FillSampler()

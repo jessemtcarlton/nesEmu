@@ -390,7 +390,7 @@ public sealed unsafe partial class EmulatorHost
         lock (EmuLock)
         {
             StopMovieLocked();
-            Lua.Stop();
+            Lua.GameLoading(core.System); // a running script carries on with another game of its system
             SaveBattery();
             core.SampleRate = Nes.Apu.SampleRate;
             load(); // throws for a ROM it cannot run, before anything else changes

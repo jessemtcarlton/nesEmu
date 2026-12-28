@@ -102,7 +102,7 @@ public sealed partial class MainForm
         if (Host.GbActive && Host.ApplyConsoleSettings()) UpdateSystemUi();
     }
 
-    /// <summary>After a game was loaded: shows the menus of the running console, closes NES-only windows when the Game Boy runs,
+    /// <summary>After a game was loaded: shows the menus of the running console, closes NES-only windows when another system runs (the Lua window stays: scripts run on every system),
     /// and sizes the window for the console's picture.</summary>
     void UpdateSystemUi()
     {
@@ -111,7 +111,6 @@ public sealed partial class MainForm
         if (!nes)
         {
             foreach (var v in OpenViewers.Where(v => v is Viewers.DebuggerForm or Viewers.StatusForm or Viewers.CdlForm).ToList()) v.Close(); // the NES's own debugger, status and logger (the shared viewers close with their system)
-            if (_luaForm is { IsDisposed: false }) _luaForm.Close();
             if (_tas is { IsDisposed: false }) _tas.Close();
         }
         var source = (Host.FrameSource.Width, Host.FrameSource.Height, Host.RunningSystem);

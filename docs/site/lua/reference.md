@@ -12,18 +12,45 @@ raises; every error stops the script (unless caught with `pcall`).
 
 ## Which systems
 
-| part of the API | works on |
-|---|---|
-| everything on this page except the two rows below, and all of the compatibility pages | **NES only** (also Famicom Disk System and NSF, which run on the NES core). The host is created with the NES core and reads its memory, PPU, OAM, controllers, save states and debugger |
-| `inputdisplay.*`, `gui.inputdisplay`, canvas `inputdisplay` | written for **every system**: they use the running console's input layout (buttons in the system's own order, its devices) |
-| `input.layout()` | written for **every system**: returns the running console's ports, buttons and devices |
+Scripts run on every system. The NES (with the Famicom Disk System and NSF files, which run on the NES core) has the
+whole API; on the other systems a script gets the parts that do not depend on the NES's chips:
 
-In the shipping apps, scripts can only be started while an NES game runs: the Lua menu entries are NES-only and loading a
-game for another system stops the script. The system-independent functions are therefore tested by the test suite rather
-than reachable from the apps for other systems today: `NesTest luatest` runs `input.layout()`, `inputdisplay.draw` and
-`inputdisplay.text` against the NES, Game Boy, Super NES and Game Boy Advance cores. (Unverified: the desktop command line
-`--lua` does not check the system; what the NES-bound functions return when it is used with another system's game has not
-been tested.)
+| part of the API | NES | other systems |
+|---|---|---|
+| `memory.read*` / `write*`, `memory.getmemorydomainlist`, `memory.usememorydomain`, `mainmemory.*` and the other BizHawk memory functions | yes | yes: the system's memory domains (below); an optional last argument names the domain |
+| `joypad.read` / `set` / `get` | yes | yes, with the system's own button names (`input.layout()` lists them; any case, optional `"P1 "` prefix) |
+| `savestate.*`, `memorysavestate.*`, `emu.framecount`, `emu.frameadvance`, `emu.pause`, `emu.reset`, `emu.getsystemid`, `emu.lagged` | yes | yes (the core's own state and frame counter) |
+| `gui.*`, canvases, `inputdisplay.*`, `input.layout()`, `emu.register*` (before / after frame, exit) | yes | yes; `gui.*` draws in the system's picture pixels (`gui.screenwidth()` / `screenheight()` give its size) |
+| `memory.registerwrite` / `registerread` / `registerexec`, `event.onmemory*`, Mesen memory callbacks | yes | the Game Boy and Game Boy Color only; elsewhere they raise `<name>: memory and execution hooks are not on <system> (read memory each frame instead)` |
+| `ppu.*`, `oam.*`, `debugger.*`, `zapper.*`, `sound.*`, `rom.*`, the 6502 registers (`emu.getregisters`, `memory.getregister` / `setregister`), `emu.lagcount`, the NES parts of the Mesen API | yes | raise `<name> is only on the NES (this script runs on <system>)` |
+
+The Lua menus open for every system's game (desktop, cross-platform app and Android). Loading another game of the same
+system keeps the script running (its memory domains are found again); loading a game for another system stops it with
+`A <system> game was loaded: the script was written for <system>.`
+
+### Memory domains per system
+
+The default domain is the CPU's bus ("System Bus"). Names are case-insensitive; the core's own space name (as the memory
+viewer shows it, for example `aram`) works too. `mainmemory` is the work RAM.
+
+| system | domains |
+|---|---|
+| NES | RAM, System Bus, WRAM, PPU Bus, CIRAM (nametables), PALRAM, OAM, PRG ROM and the rest listed on the [BizHawk page](reference-compat.md) |
+| Super NES | System Bus (the 65816's 24-bit bus), WRAM (128 KiB), SRAM (the cartridge's save RAM; the SA-1's BW-RAM), VRAM, CGRAM, OAM, APURAM, and on SA-1 cartridges IRAM (the SA-1's 2 KiB at $3000) |
+| Game Boy / Color | System Bus, WRAM, HRAM, SRAM (cartridge RAM), VRAM, OAM |
+| Game Boy Advance | System Bus, EWRAM, IWRAM, SRAM (save memory), VRAM, PALETTE, OAM |
+| Mega Drive (and 32X, Mega-CD) | System Bus (68000), RAM, Z80RAM, SRAM, VRAM, CRAM, VSRAM, and PRGRAM on the Mega-CD |
+| Master System, Game Gear, SG-1000 | System Bus (Z80), RAM, SRAM (cartridge RAM), VRAM, CRAM |
+| PC Engine, SuperGrafx, PC Engine CD | System Bus (HuC6280 logical addresses), RAM, BRAM, VRAM, PALETTE, VRAM2 (SuperGrafx), CDRAM |
+| Virtual Boy | System Bus, WRAM, SRAM, VRAM |
+| Pokémon Mini | System Bus, RAM, EEPROM |
+| Game & Watch | System Bus, RAM, ROM |
+| plugin cores (Atari, computers, …) | the spaces the plugin offers (`memory.getmemorydomainlist()` lists them) |
+
+`NesTest luatest` checks the domains, reads and writes, the hardcore block, savestates, the frame count, the picture size,
+`joypad.set` / `read` with the system's names, the NES-only error, the hooks (Game Boy) or their error, and the stop on a
+change of system, on the Super NES, Game Boy Advance, Game Boy, Mega Drive, Master System, Game Gear and PC Engine.
+(Unverified: the Virtual Boy, Pokémon Mini, Game & Watch and plugin cores are not in that test.)
 
 ## Arguments and errors
 
@@ -205,6 +232,9 @@ Colour arguments accept every [colour format](#colours). The BizHawk and FCEUX d
 | `gui.graphreset([id])` | Forgets the values of one series, or of all. |
 | `gui.opacity(a)` | Multiplies the alpha of everything drawn afterwards by `a` (0-1, clamped). |
 | `gui.space([space])` -> string | `"nes"` (or `"game"`) / `"screen"` (or `"view"`, `"window"`); returns the current space. Raises `gui.space: use "nes" or "screen"`. |
+| `gui.margin(side)` -> surface | A surface for the bar beside the picture: `"left"`, `"right"`, `"top"`, `"bottom"`. Methods `size()` -> w, h (output pixels, as last drawn), `width()`, `height()`, and the drawing functions `text`, `textbox`, `box` / `rect`, `drawrect`, `line`, `pixel`, `circle`, `graph`, `measure`, `inputdisplay` in the bar's own output pixels, clipped to it. See [Drawing beside the picture](canvas.md#drawing-beside-the-picture-margins). Raises `gui.margin: use "left", "right", "top" or "bottom"`. |
+| `gui.reserve([side], [px])` | Shrinks the picture so the bar on `side` is at least `px` output pixels; `px` 0 gives it back, no arguments clears all. Ignored under a TV or handheld frame. Cleared when the script stops. |
+| `gui.view()` -> table | The view as last drawn: `width`, `height`, and the picture's `x`, `y`, `picturewidth`, `pictureheight` (output pixels; zeros before the first draw). |
 | `gui.persist([on])` | `true` (or no argument): the drawing list is no longer cleared every frame. `false`: back to normal. |
 | `gui.clear()` | Removes everything drawn so far. Aliases `gui.cleartext`, `gui.clearscreen`, `gui.clearGraphics`. |
 | `gui.parsecolor(color)` -> number | The colour as `0xAARRGGBB`. Raises `unknown color`. |

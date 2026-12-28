@@ -82,7 +82,9 @@ public sealed class VideoRecorder : IDisposable
         _inRate = sampleRate;
         _outRate = sampleRate is 44100 or 48000 ? sampleRate : 48000; // what AAC encoders take everywhere
         _audio = _options.Audio;
-        _indices = _options.Picture == VideoPicture.AsDisplayed && _display.Filter == FilterMode.Ntsc && _srcW == Ppu.Width && _srcH == Ppu.Height;
+        // the NES's composite / RF signal is decoded from its palette indices (DisplayOptions.WantsNesIndices; a 256x240 picture)
+        var shown = _display.WithSignalStage();
+        _indices = _options.Picture == VideoPicture.AsDisplayed && shown.Signal is SignalMode.Composite or SignalMode.Rf && _srcW == Ppu.Width && _srcH == Ppu.Height;
         for (int i = 0; i < Math.Max(2, slots); i++) _free.Push(new Slot());
         _composer.Parallel = true;
     }
@@ -118,7 +120,7 @@ public sealed class VideoRecorder : IDisposable
     public string? Error => _error;
     /// <summary>The recording failed (<see cref="Error"/>); <see cref="Stop"/> still releases the file.</summary>
     public bool Failed => _failed;
-    /// <summary>The emulator should copy the NES's palette indices (the NTSC filter of an "as displayed" recording).</summary>
+    /// <summary>The emulator should copy the NES's palette indices (the composite signal of an "as displayed" recording).</summary>
     public bool WantsIndices => _indices;
 
     /// <summary>Opens the file and the encoders on the worker thread and waits for them. Throws what <see cref="IVideoSink.Open"/>
@@ -127,7 +129,7 @@ public sealed class VideoRecorder : IDisposable
     {
         if (_thread != null) throw new InvalidOperationException("already started");
         if (AudioChannels is not (1 or 2)) throw new InvalidOperationException("A recording's sound has 1 or 2 channels");
-        _composer.Setup(_options, _display, _srcW, _srcH, _align, System);
+        _composer.Setup(_options, _display, _srcW, _srcH, _align, System, _fps);
         var fmt = new VideoStreamFormat(_composer.Width, _composer.Height, _fps,
             _options.VideoBitrate(_composer.Width, _composer.Height, _fps), _audio ? _outRate : 0,
             AudioChannels == 2 ? VideoOptions.StereoAudioBitrate : VideoOptions.AudioBitrate, AudioChannels);

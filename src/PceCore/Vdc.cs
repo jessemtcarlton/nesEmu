@@ -231,12 +231,15 @@ public sealed partial class Vdc
     /// line, the vertical blank (with the sprite table DMA). The compare matches the lines of the display and the first line
     /// after it, whose match comes a moment after the vertical blank's (at that line's start): games put RCR there or further
     /// to keep the raster interrupt quiet, and their handlers take a status with RR set for a raster line, so the two must not
-    /// arrive together; lines further down the blank do not match (inferred from games, see docs/cleanroom/PCENGINE.md).</summary>
-    public void LineEvents()
+    /// arrive together; lines further down the blank do not match (inferred from games, see docs/cleanroom/PCENGINE.md). When
+    /// the display runs past the VCE's sync (<paramref name="syncNext"/>: the sync comes before the next line), the sync ends
+    /// it with the vertical blank and the count the next line would have does not match: Snatcher parks RCR there after its
+    /// opening wipe and needs a vertical blank of its own each frame (inferred from the game).</summary>
+    public void LineEvents(bool syncNext = false)
     {
         int next = _vLine + 1;
         int rcNext = next == _dispStart ? 64 : (_raster >= 0x146 ? 0x40 : _raster + 1);
-        if ((Regs[CR] & 4) != 0 && rcNext == (Regs[RCR] & 0x3FF))
+        if ((Regs[CR] & 4) != 0 && rcNext == (Regs[RCR] & 0x3FF) && !(syncNext && next < _dispEnd))
         {
             if (next >= _dispStart && next < _dispEnd) Status |= StatusRr;
             else if (next == _dispEnd) _rrLate = true;

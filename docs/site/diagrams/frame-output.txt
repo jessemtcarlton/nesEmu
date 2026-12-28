@@ -1,0 +1,52 @@
+# One frame of the desktop host's loop, second half: what happens after core.RunFrame().
+title: One frame, part 2: picture and sound out
+subtitle: After RunFrame: bookkeeping on real frames only, then the picture and the samples take their own chains
+source: src/BeamRacer.Host/EmulatorHost.cs (Loop), EmulatorHost.System.cs (CopyCoreFrame), EmulatorHost.Pacing.cs, EmulatorHost.Video.cs,
+source: EmulatorHost.Stereo.cs, EmulatorHost.HdPack.cs, EmulatorHost.Rewind.cs; src/NesCore/Audio, Display/FrontFrame.cs, Video/VideoRecorder.cs, Vr/VrFeed.cs;
+source: src/NesEmu/Controls/DisplayControl.Gpu.cs, D3DRenderer.cs, WasapiOutput.cs
+legend core: the running core
+legend host: host
+legend service: NesCore service
+legend front: front end (Windows)
+legend dashed: only when that feature is on (netplay, HD pack, VR, recording)
+
+row
+frame: core.RunFrame() done | FrameBuffer (0xAARRGGBB) and queued samples {core}
+row
+after: Real-frame bookkeeping | movie lag log, Lua.AfterFrame, achievements, auto state {service}
+rewind: Rewind capture | `Rewind.cs` | a raw snapshot and the frame's input; not in netplay or movies {service}
+netend: Netplay EndFrame | rollback bookkeeping {service}
+row
+group pic: Picture {host}
+row
+hd: HD pack picture | `ComposeHd` (NES) {service}
+front: Front picture | `CopyCoreFrame` | a 256-wide Front, and a sharp HdFront for wide and hi-res cores {host}
+vr: VrFeed | both eyes of a stereo core, else the shown picture {service}
+row
+display: Display chain | `DisplayControl.Gpu`, `D3DRenderer` | TV signal (CPU), shaders and CRT, TV or handheld frame, overlays, HDR {front}
+headset: Headset thread | OpenXR (`NesEmu/Vr`); Android: Cardboard {front}
+end
+row
+group snd: Sound {host}
+row
+read: AudioFrames.Read | mono, or left / right pairs {service}
+video: Video recording | `VideoRecorder` | MP4 of the console's own pictures and samples {service}
+row
+speed: SpeedAudio, TimeStretch | speed, 50-at-60 Hz {service}
+drc: RateResampler | dynamic rate control from FramePacer {service}
+device: IHostAudio | WASAPI / waveOut; SDL 3; AudioTrack {front}
+end
+
+frame -> after
+frame -> rewind
+frame ..> netend
+frame -> front
+frame -> read
+hd ..> front
+front -> display
+front ..> vr
+vr ..> headset
+read ..> video
+read -> speed
+speed -> drc
+drc -> device
