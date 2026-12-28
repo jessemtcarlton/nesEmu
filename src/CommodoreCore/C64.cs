@@ -369,6 +369,10 @@ public sealed partial class C64 : CbmMachine, IMos6502Bus, IVicIIBus
 
     // ------------------------------------------------------------------ the VIC-II's bus
 
+    /// <summary>The character ROM the machine runs with (the built-in font or the original), 4 KB: the upper-case set, then the
+    /// lower-case set.</summary>
+    public ReadOnlySpan<byte> CharacterRom => _chargen;
+
     public byte VicRead(int address)
     {
         int bank = 3 - (Cia2.PortAOut & 3);
@@ -384,8 +388,19 @@ public sealed partial class C64 : CbmMachine, IMos6502Bus, IVicIIBus
 
     byte IMos6502Bus.Read(ushort address)
     {
-        // RDY low: the 6510 repeats its read; while AEC is low the VIC-II owns the bus and the read does not happen
-        if (!Cpu.Rdy && !Vic.Aec) { Clock(); return Vic.LastBusValue; }
+        // RDY low: the 6510 holds its read. Bauer 2.4.3: the "p" cycles after BA falls are the 6510's accesses "only performed
+        // if they are write accesses"; the processor's address is still on the bus while AEC is high, but the held read is not
+        // performed, so it clears nothing a read clears (CIA ICR, VIC-II collisions); only the read once RDY is high again
+        // counts. Turbo tape loaders that poll DC0Dh with the screen on lost a FLAG edge that fell just before a held read
+        // (Silent Service: one edge in 4,000, its block checksum failed and the loader reset the machine). While AEC is low the
+        // VIC-II owns the bus
+        if (!Cpu.Rdy)
+        {
+            byte held = Vic.LastBusValue;
+            if (Vic.Aec) Vic.CpuData = held = Peek(address);
+            Clock();
+            return held;
+        }
         byte v = Read(address);
         Vic.CpuData = v;
         Clock();

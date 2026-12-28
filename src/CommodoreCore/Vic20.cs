@@ -399,6 +399,10 @@ public sealed partial class Vic20 : CbmMachine, IMos6502Bus, IVicBus
 
     // ------------------------------------------------------------------ the VIC's bus (A13 inverted to the CPU's A15)
 
+    /// <summary>The character ROM the machine runs with (the built-in font or the original), 4 KB: the upper-case set, then the
+    /// lower-case set.</summary>
+    public ReadOnlySpan<byte> CharacterRom => _chargen;
+
     public byte VicRead(int address)
     {
         int a = (address & 0x2000) != 0 ? address & 0x1FFF : 0x8000 | (address & 0x1FFF);

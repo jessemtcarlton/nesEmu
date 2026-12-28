@@ -20,8 +20,9 @@ namespace CommodoreCore;
 /// <see cref="Tick"/> the CPU's RDY for that same cycle is <see cref="Ba"/>. <see cref="Mos6502Core"/>'s CPU tests RDY before it
 /// calls the bus, so tick the VIC for cycle N+1 at the end of the bus callback of cycle N and set <c>cpu.Rdy = vic.Ba</c>
 /// there. RDY only stops reads (the 6510 finishes up to three writes after BA falls, which is why BA falls three cycles before
-/// the VIC needs the bus). While the CPU is held, its repeated read only reaches the bus if <see cref="Aec"/> is true; when it
-/// is false the VIC owns the bus in Φ2 and the machine must not perform the read (no I/O side effects).</para>
+/// the VIC needs the bus). While the CPU is held its read is not performed (Bauer 2.4.3: the "p" cycles are "only performed
+/// if they are write accesses"): its address is on the bus while <see cref="Aec"/> is true, but the machine must not give the
+/// held cycles a read's side effects (I/O registers that clear on a read), only the read made once RDY is high again.</para>
 /// </remarks>
 public sealed partial class VicII
 {
