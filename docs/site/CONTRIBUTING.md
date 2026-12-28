@@ -7,7 +7,7 @@ The site has two kinds of pages.
 | Kind | Pages | How they change |
 |---|---|---|
 | Generated | `index.md`, `compat/*.md`, `modes/*.md`, `known-issues.md`, `improvements.md` | Never edited by hand. `NesTest docsite` writes them from the data files. |
-| Hand-written | `how-we-build-cores.md`, `errata.md`, `layercheck.md`, `app.md`, `sdk.md`, `cores/*.md`, `manual/*`, `tools/*`, `lua/*`, this page | Edited like any document, checked against the code |
+| Hand-written | `how-we-build-cores.md`, `errata.md`, `layercheck.md`, `app.md`, `sdk.md`, `ux-audit.md`, `cores/*.md`, `manual/*`, `tools/*`, `lua/*`, this page | Edited like any document, checked against the code |
 | Diagrams | `diagrams/*.txt` (sources), `img/diagrams/*.png` and `.svg` (pictures) | Edit the source, then `NesTest diagrams` draws the pictures; `docsite` fails while a picture is older than its source. See [Block diagrams](#block-diagrams). |
 
 The data files are in `docs/site/data`:
@@ -17,6 +17,7 @@ The data files are in `docs/site/data`:
 | `site.json` | hand | The intro, improvements shared by every system, test results that are not per platform |
 | `platforms/<id>.json` | hand | One platform: name, status (`done`, `partial`, `in progress`, `queued`), branch, summary, variants with their status, firmware, test results with their source, compat set ids, improvements, known issues (with `games` to link titles on the compat page), the code folders counted for its size |
 | `compat/<set>.json` | the sweep runners | One game set's last sweep: date, tool, source, sample size if not the whole set, and every title's status, check and reason, and for cores with a layer report the hidden-layer check's numbers (`layers`) |
+| `ux/inventory.json` | hand (with [the menus and settings audit](ux-audit.md)) | Every setting and action of the three apps: kind, path and steps in each app, whether it closes the menu, systems, limits, duplicates, differences, proposed place |
 | `modes/<set>.json` | the sweep runners | The same sweep's priority-mode log: every rarely used priority, mixing, blending or window mode a game set, the games, the sampled frames and the layers' shown share while it was in effect ([the hidden-layer check](layercheck.md)) |
 
 ## Checklist for every platform change

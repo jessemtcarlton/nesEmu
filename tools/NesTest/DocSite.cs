@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 /// <summary>
 /// docsite [--root &lt;repo&gt;] [--html &lt;outdir&gt;]: regenerates the generated pages of the documentation site (docs/site) from its
 /// data files: index.md (platforms, variants, coverage, tests, code size), compat/&lt;platform&gt;.md, known-issues.md and
-/// improvements.md. Hand-written pages (how-we-build-cores.md, app.md, sdk.md, cores/, manual/, lua/, tools/) are left alone.
+/// improvements.md. Hand-written pages (how-we-build-cores.md, app.md, sdk.md, ux-audit.md, cores/, manual/, lua/, tools/) are left alone.
 /// It then checks that every block diagram in img/diagrams matches its source in diagrams/ (DocDiagrams.DiagramsCommand.Check)
 /// and fails when one is stale or missing.
 /// --html also writes a static HTML copy of the site (and every Markdown page it links to) with one stylesheet in the
@@ -171,6 +171,7 @@ static partial class DocSite
         sb.Append("| [Errata in the public documentation](errata.md) | Where games show a widely used hardware document is wrong or incomplete: evidence and proposed corrections |\n");
         sb.Append("| [What the app does](app.md) | Everything around the cores: rewind, run-ahead, netplay, movies, cheats, achievements, Lua, recording, frames, filters, library, BIOS, pacing, Android |\n");
         sb.Append("| [Plugin SDK guide](sdk.md) | Adding a platform as a DLL ([the contract](../PLUGINS.md)) |\n");
+        sb.Append("| [Menus and settings audit](ux-audit.md) | Where every setting and action sits in the three apps, what is clunky, and a proposed Settings window ([data](data/ux/inventory.json)) |\n");
         sb.Append("| [Improvements on the original](improvements.md) | What BeamRacer adds to each console |\n");
         sb.Append("| [Known issues](known-issues.md) | Every known gap, per platform |\n");
         sb.Append("| [Contributing to these pages](CONTRIBUTING.md) | How the site is kept up to date |\n\n");
