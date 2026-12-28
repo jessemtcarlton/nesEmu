@@ -33,7 +33,8 @@
     { "suite": "SingleStepTests Z80", "command": "NesTest z80test", "result": "1,604,000 / 1,604,000", "passed": 1604000, "total": 1604000, "source": "commit d319e31" },
     { "suite": "ZEXDOC, ZEXALL", "command": "NesTest z80test --part zex", "result": "pass", "source": "commit d319e31" },
     { "suite": "FluBBa's VDP test", "command": "NesTest smstest", "result": "55 / 55", "passed": 55, "total": 55, "source": "commit 7804f3a" },
-    { "suite": "Regression baselines", "command": "NesTest baseline check tools/NesTest/baselines/sg-set.json (sms-set, gg-set)", "result": "74 + 336 + 366 entries", "source": "tools/NesTest/baselines" }
+    { "suite": "Regression baselines", "command": "NesTest baseline check tools/NesTest/baselines/sg-set.json (sms-set, gg-set)", "result": "74 + 336 + 366 entries", "source": "tools/NesTest/baselines" },
+    {"suite": "tasall: the TAS editor round trip (record from power on with two controllers, lag frames, greenzone seeks and play-on, re-record of P1 only, an edit in the past with auto-restore, branch, native movie reopened, BizHawk .bk2 export / import / replay) on Sonic The Hedgehog (SMS), Sonic The Hedgehog 2 (GG) and Zaxxon (SG-1000)", "command": "NesTest tasall", "result": "60 checks passed; .bk2 as in BizHawk's SMSHawk movies; 57 KB states", "source": "tools/NesTest/TasAllTest.cs, run on branch tas-all, 2026-12-28"}
   ],
   "compat": ["sg1000", "sms", "gg"],
   "improvements": [

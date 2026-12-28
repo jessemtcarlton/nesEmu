@@ -141,9 +141,11 @@ cartridges (known CRCs or the name) when devices are auto-selected. Sources and 
 on top of it), `NetplaySession` (NES extras in Welcome - sprite limit, OAM corruption, `InputConfig` - and cheat suspension only
 when `core is Nes`), `MovieSession` (the NES header fields only for a `Nes`; `Movie.System` is stored in a "system" block for
 other systems), `HostRate` frame-rate overloads, `RamSearch.ForCore`, `AchievementSession.DoFrame` (reads the core's
-`MemoryKind.Achievements` space). NES-only by nature: mappers and cartridge formats, FDS, Zapper/Arkanoid/Power Pad, Family BASIC keyboard and tape, Vs. System,
-NSF player, HD packs, PPU/APU viewers, debugger/disassembler/CDL, Game Genie and RAM cheats, the TAS editor and greenzone,
-fm2/bk2 import, "Reduce slowdown", chip revisions. `WatchList` freezes are generic: the NES re-writes them in `RunFrame`, the
+`MemoryKind.Achievements` space), the TAS editor and greenzone (`TasEditor`, `Greenzone`, columns from the core's
+`InputLayout` through `TasLayout`; the greenzone's every-frame window is sized from the core's state size) and BizHawk .bk2
+import / export (`Bk2Platform` holds each system's BizHawk input names). NES-only by nature: mappers and cartridge formats, FDS, Zapper/Arkanoid/Power Pad, Family BASIC keyboard and tape, Vs. System,
+NSF player, HD packs, PPU/APU viewers, debugger/disassembler/CDL, Game Genie and RAM cheats,
+fm2 import / export, "Reduce slowdown", chip revisions. `WatchList` freezes are generic: the NES re-writes them in `RunFrame`, the
 hosts call `WatchList.ApplyTo(core)` before each frame of any other core. NES-only for now (could be generic later): Lua (the
 Mesen-compatible API is NES-shaped; `MemorySpace` is what a generic `memory.read` would use). The RetroAchievements game hash
 and console id come from the system (`AchievementSession.GameHash` / `ConsoleId`: `rc_hash_nes` rules for the NES, the MD5 of

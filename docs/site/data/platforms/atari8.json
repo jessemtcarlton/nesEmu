@@ -103,7 +103,8 @@
       "passed": 3,
       "total": 5,
       "source": "docs/site/data/compat/atari8bit.json"
-    }
+    },
+    {"suite": "tasall: the TAS editor round trip (record from power on with two controllers, lag frames, greenzone seeks and play-on, re-record of P1 only, an edit in the past with auto-restore, branch, native movie reopened, BizHawk .bk2 export / import / replay) on Pitfall! (2600), Joust (7800) and California Games (Lynx)", "command": "NesTest tasall", "result": "60 checks passed; .bk2 as in BizHawk's Atari2600Hawk / A7800Hawk / Handy movies (switches and second buttons reported as not carried); 0.7 KB / 5 KB / 65 KB states", "source": "tools/NesTest/TasAllTest.cs, run on branch tas-all, 2026-12-28"}
   ],
   "compat": [
     "a2600",

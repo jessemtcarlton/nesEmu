@@ -17,6 +17,9 @@
       "notes": "branch stereo-vr; desktop OpenXR (View > VR headset) not yet tried in a headset"
     }
   ],
+  "tests": [
+    {"suite": "tasall: the TAS editor round trip (record from power on with two controllers, lag frames, greenzone seeks and play-on, re-record of P1 only, an edit in the past with auto-restore, branch, native movie reopened, BizHawk .bk2 export / import / replay) on Virtual Boy Wario Land", "command": "NesTest tasall", "result": "20 checks passed; .bk2 as in BizHawk's Virtual Boyee movies; 329 KB states", "source": "tools/NesTest/TasAllTest.cs, run on branch tas-all, 2026-12-28"}
+  ],
   "compat": [
     "vb"
   ],

@@ -99,8 +99,8 @@ The items depend on whether a game is running:
 | Stop | | stop recording or playback |
 | Read-only | Ctrl+Shift+R | playback stays read-only; off = loading a state during playback continues recording (rerecording) |
 | Export last movie as FCEUX .fm2… | | |
-| Export last movie as BizHawk .bk2… | | |
-| TAS Editor… | Ctrl+Shift+T | NES only |
+| Export last movie as BizHawk .bk2… | | the NES and the systems in the [.bk2 table](../tools/tas-editor.md#bizhawk-bk2-per-system); other systems say why not |
+| TAS Editor… | Ctrl+Shift+T | every system with a game (not the music player); [TAS editor](../tools/tas-editor.md) |
 
 Movies, recording and playback are not available during netplay ("Not available during netplay").
 
@@ -456,7 +456,7 @@ status line ("No HD pack active" or "Active: <name> (<n>x, last frame <ms> ms)")
 | Cheats… | | NES only; blocked in hardcore |
 | RAM Search… | Ctrl+F | all systems; blocked in hardcore |
 | Lua Script Window… | Ctrl+L | all systems (the NES-only functions raise an error elsewhere); blocked in hardcore |
-| TAS Editor… | Ctrl+Shift+T | NES only; blocked in hardcore |
+| TAS Editor… | Ctrl+Shift+T | every system with a game (not the music player); blocked in hardcore and netplay |
 | Chip Studio… | | all systems, with or without a game: a tracker for any emulated sound chip ([Chip studio](../tools/chip-studio.md)) |
 
 See the [tool tutorials](../tools/index.md) and the [Lua manual](../lua/index.md).
@@ -588,8 +588,7 @@ NES only:
 - Emulation > Speed > **Reduce slowdown**
 - Emulation > **Console revision**
 - View > **Palette**, **Emulate OAM corruption (hardware-accurate sprite glitches)**, **HD pack** (View > **Layers** is for every system with layer switches)
-- Tools > **Cheats…**, **Lua Script Window…**, **TAS Editor…**
-- File > Movie > **TAS Editor…**
+- Tools > **Cheats…**, **Lua Script Window…**
 - Input > **Port 1**, **Port 2**, **Expansion port (Famicom)**, **Four Score (4 players, NES)**, **Choose devices by the game**,
   **Microphone**, the Family BASIC keyboard mode and **Tape**
 - Emulation > **Vs. System DIP switches…** (greyed out unless a Vs. System game runs)
@@ -599,8 +598,8 @@ NES only:
 ## Other windows' menus
 
 - **TAS editor**: File (New project (from power on), New project from the current state, New project from the last movie
-  (Movie menu), Open movie (.nesmov / .fm2 / .bk2)… Ctrl+O, Save Ctrl+S, Save as…, Export FCEUX .fm2…, Export BizHawk
-  .bk2…, Close), Edit, Markers, Branches, Options (Pause at the end of the input log, Re-sync the emulation after editing
+  (Movie menu), Open movie (.nesmov / .fm2 / .bk2)… Ctrl+O, Save Ctrl+S, Save as…, Export FCEUX .fm2… (NES; "- NES games only"
+  elsewhere), Export BizHawk .bk2…, Close), Edit, Markers, Branches, Options (Pause at the end of the input log, Re-sync the emulation after editing
   the past (auto-restore), Greenzone memory 128 MB ... 2048 MB, Autosave Off / Every 1, 2, 5, 10 min). Keys in
   [Hotkeys](hotkeys.md#tas-editor).
 - **Library**: see [The library](library.md).

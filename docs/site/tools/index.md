@@ -17,7 +17,7 @@ Back to the [documentation index](../index.md) - [User manual](../manual/index.m
 
 | Tutorial | What it covers | Systems |
 |---|---|---|
-| [TAS editor](tas-editor.md) | Piano roll, greenzone, markers, branches, recording, frame advance, `.nesmov` / `.fm2` / `.bk2` | Desktop, NES only |
+| [TAS editor](tas-editor.md) | Piano roll, greenzone, markers, branches, recording, frame advance, `.nesmov` / `.fm2` / `.bk2` | Desktop, every system with a game |
 
 ## Looking inside a game
 
