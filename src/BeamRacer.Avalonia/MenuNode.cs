@@ -19,6 +19,8 @@ sealed class MenuNode
     public Func<bool>? Checked { get; init; }
     /// <summary>Enabled now (null = always).</summary>
     public Func<bool>? Enabled { get; init; }
+    /// <summary>Why the item is disabled, added to its text after " - " while it is (STYLE.md), or null.</summary>
+    public Func<string>? DisabledReason { get; init; }
     /// <summary>The systems this item belongs to; null = every system.</summary>
     public ConsoleSystem[]? Systems { get; init; }
     public bool IsSeparator { get; init; }

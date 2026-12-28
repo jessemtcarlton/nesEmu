@@ -23,9 +23,8 @@ public sealed partial class MainForm
     /// <summary>User-Agent for RetroAchievements: product/version (numeric, rising with each release) + OS + runtime version.</summary>
     internal static string RaUserAgent()
     {
-        var v = typeof(MainForm).Assembly.GetName().Version ?? new Version(1, 0);
         string os = $"Windows {Environment.OSVersion.Version.Major}.{Environment.OSVersion.Version.Minor}.{Environment.OSVersion.Version.Build}";
-        return RaApi.BuildUserAgent("BeamRacer", $"{v.Major}.{v.Minor}.{Math.Max(0, v.Build)}", os);
+        return AchievementTexts.UserAgent(typeof(MainForm).Assembly.GetName().Version, os);
     }
 
     ToolStripMenuItem BuildAchievementsMenu()
@@ -34,7 +33,7 @@ public sealed partial class MainForm
         ra.DropDownItems.Add(_raUser);
         _raLogin.Click += (_, _) => { if (Host.Achievements?.IsLoggedIn == true) RaLogout(); else RaLogin(); };
         ra.DropDownItems.Add(_raLogin);
-        _raSwitch.ToolTipText = "Log out and log in as someone else; unsent unlocks stay with the user who earned them.";
+        _raSwitch.ToolTipText = AchievementTexts.SwitchTip;
         _raSwitch.Click += (_, _) => { RaLogout(); RaLogin(); };
         ra.DropDownItems.Add(_raSwitch);
         _raProfile.Click += (_, _) => AchievementsForm.OpenLink(Host.Achievements?.ProfileUrl);
@@ -42,7 +41,7 @@ public sealed partial class MainForm
         _raGamePage.Click += (_, _) => AchievementsForm.OpenLink(RaLinks.Game(Host.Achievements?.GameId ?? 0));
         ra.DropDownItems.Add(_raGamePage);
         ra.DropDownItems.Add(new ToolStripSeparator());
-        _raHardcore.ToolTipText = "Unlocks count as hardcore. It turns off loading states, rewind, cheats and the debugger.";
+        _raHardcore.ToolTipText = AchievementTexts.HardcoreTip;
         _raHardcore.Click += (_, _) => RaToggleHardcore();
         ra.DropDownItems.Add(_raHardcore);
         _raSound.Checked = _settings.RaSound;
@@ -125,13 +124,7 @@ public sealed partial class MainForm
     }
 
     /// <summary>"Tester - hardcore - 1234 points (56 softcore)", or "Not logged in".</summary>
-    internal static string RaUserLine(AchievementSession? s)
-    {
-        if (s?.IsLoggedIn != true) return "Not logged in";
-        string pts = s.Score.ToString("N0", CultureInfo.CurrentCulture) + " points" +
-                     (s.SoftcoreScore > 0 ? $" ({s.SoftcoreScore.ToString("N0", CultureInfo.CurrentCulture)} softcore)" : "");
-        return $"{s.User} - {(s.HardcoreEnabled ? "hardcore" : "softcore")} - {pts}";
-    }
+    internal static string RaUserLine(AchievementSession? s) => AchievementTexts.UserLine(s);
 
     void RaUpdateMenu()
     {
@@ -391,7 +384,7 @@ sealed class RaLoginForm : Form
         var t = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Padding = new Padding(10), Dock = DockStyle.Fill };
         t.Controls.Add(new Label { Text = "Username", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0); t.Controls.Add(_user, 1, 0);
         t.Controls.Add(new Label { Text = "Password", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 1); t.Controls.Add(_pass, 1, 1);
-        var note = new Label { AutoSize = true, MaximumSize = new Size(360, 0), Text = "Your password is sent once to retroachievements.org to get a login token; only the token is saved." };
+        var note = new Label { AutoSize = true, MaximumSize = new Size(360, 0), Text = AchievementTexts.LoginNote };
         t.Controls.Add(note, 0, 2); t.SetColumnSpan(note, 2);
         t.Controls.Add(_status, 0, 3); t.SetColumnSpan(_status, 2);
         var buttons = new FlowLayoutPanel { FlowDirection = FlowDirection.RightToLeft, AutoSize = true, Dock = DockStyle.Fill };
@@ -441,7 +434,7 @@ sealed class AchievementsForm : Form
     readonly LinkLabel _gameLink = new() { Text = "Game page", AutoSize = true, Anchor = AnchorStyles.Right, Margin = new Padding(0, 2, 0, 0) };
     readonly Button _switch = new() { Text = "Switch user…", AutoSize = true }, _logInOut = new() { Text = "Log out", AutoSize = true };
     readonly Label _hint = new() { Dock = DockStyle.Bottom, AutoSize = false, Height = 22, Padding = new Padding(6, 0, 6, 0), TextAlign = ContentAlignment.MiddleLeft, ForeColor = Theme.Dim,
-        Text = "Double-click an achievement or leaderboard (or right-click it) to open its page on RetroAchievements.org." };
+        Text = AchievementTexts.ListHint };
     readonly ContextMenuStrip _menu = new();
     readonly HashSet<string> _loading = new();
     readonly List<Bitmap> _badges = new(); // the ImageList keeps (and never disposes) the images added to it
@@ -464,12 +457,10 @@ sealed class AchievementsForm : Form
         _ach.Columns.Add("Achievement", 220); _ach.Columns.Add("Description", 280); _ach.Columns.Add("Points", 64); _ach.Columns.Add("Status", 150);
         _lb.Columns.Add("Leaderboard", 220); _lb.Columns.Add("Description", 330); _lb.Columns.Add("Current attempt", 120);
         var tips = Tips.Of(this);
-        Tips.Columns(_ach, tips, "The achievement; double-click or Enter opens its page on RetroAchievements.org.", "What earns it.",
-            "Its points.", "Locked, unlocked (hardcore or softcore), its progress, or Unsupported (the app cannot check it).");
-        Tips.Columns(_lb, tips, "The leaderboard; double-click or Enter opens its page on RetroAchievements.org.", "What it ranks.",
-            "Your score in the attempt now running, while one is.");
-        tips.SetToolTip(_switch, "Log out and log in as someone else; unsent unlocks stay with the user who earned them.");
-        tips.SetToolTip(_logInOut, "Log in to RetroAchievements, or log out (the saved login is forgotten).");
+        Tips.Columns(_ach, tips, AchievementTexts.AchievementColumnTips);
+        Tips.Columns(_lb, tips, AchievementTexts.LeaderboardColumnTips);
+        tips.SetToolTip(_switch, AchievementTexts.SwitchTip);
+        tips.SetToolTip(_logInOut, AchievementTexts.LogInOutTip);
 
         _user.Font = Theme.Font(FontRole.Semi, 10f);
         _avatar.BackColor = Theme.Raised;
@@ -545,25 +536,16 @@ sealed class AchievementsForm : Form
     }
 
     /// <summary>The page of the selected achievement or leaderboard.</summary>
-    internal static string? LinkFor(ListView? lv) => lv?.SelectedItems.Count > 0 ? lv.SelectedItems[0].Tag switch
-    {
-        RaAchievementView a => RaLinks.Achievement(a.Info.Id),
-        RaLeaderboardView l => RaLinks.Leaderboard(l.Info.Id),
-        _ => null,
-    } : null;
+    internal static string? LinkFor(ListView? lv) => lv?.SelectedItems.Count > 0 ? AchievementTexts.LinkFor(lv.SelectedItems[0].Tag) : null;
 
     internal static bool OpenSelected(ListView? lv) => OpenLink(LinkFor(lv));
 
     public void RefreshLists()
     {
         var list = _session.GetAchievements();
-        int unlocked = list.Count(a => a.Unlocked), pts = list.Where(a => a.Unlocked).Sum(a => a.Info.Points), total = list.Sum(a => a.Info.Points);
         bool on = _session.IsLoggedIn;
-        _user.Text = on ? MainForm.RaUserLine(_session) : "Not logged in";
-        _game.Text = !on ? "Log in to see this game's achievements and to earn them."
-            : _session.GameTitle.Length == 0 ? (_session.RomHash.Length > 0 ? "No achievements for this ROM (hash " + _session.RomHash + ")" : "No game loaded")
-            : $"{_session.GameTitle} - {unlocked} of {list.Count} unlocked ({pts} of {total} points) - {(_session.HardcoreEnabled ? "hardcore" : "softcore")}" +
-              (_session.PendingSubmissions > 0 ? $" - {_session.PendingSubmissions} waiting to be sent" : "");
+        _user.Text = AchievementTexts.UserLine(_session);
+        _game.Text = AchievementTexts.GameLine(_session, list);
         _profileLink.Visible = _switch.Visible = on;
         _logInOut.Text = on ? "Log out" : "Log in…";
         _gameLink.Visible = _session.GameId != 0;
@@ -590,18 +572,13 @@ sealed class AchievementsForm : Form
         {
             var it = new ListViewItem(l.Info.Title) { Tag = l };
             it.SubItems.Add(l.Info.Description);
-            it.SubItems.Add(l.Unsupported ? "unsupported" : l.Tracker ?? (_session.HardcoreEnabled ? "" : "hardcore only"));
+            it.SubItems.Add(AchievementTexts.Status(l, _session.HardcoreEnabled));
             _lb.Items.Add(it);
         }
         _lb.EndUpdate();
     }
 
-    static string Status(RaAchievementView a) =>
-        a.Unsupported ? "Unsupported" :
-        a.UnlockedHardcore ? "Unlocked (hardcore)" :
-        a.Unlocked ? "Unlocked" :
-        a.UnlockedSoftcore ? "Softcore only" :
-        a.Progress.Length > 0 ? a.Progress : "Locked";
+    static string Status(RaAchievementView a) => AchievementTexts.Status(a);
 
     void RefreshProgress()
     {
@@ -615,7 +592,7 @@ sealed class AchievementsForm : Form
         var lbs = _session.GetLeaderboards();
         for (int i = 0; i < Math.Min(lbs.Count, _lb.Items.Count); i++)
         {
-            string s = lbs[i].Unsupported ? "unsupported" : lbs[i].Tracker ?? (_session.HardcoreEnabled ? "" : "hardcore only");
+            string s = AchievementTexts.Status(lbs[i], _session.HardcoreEnabled);
             if (_lb.Items[i].SubItems[2].Text != s) _lb.Items[i].SubItems[2].Text = s;
         }
     }

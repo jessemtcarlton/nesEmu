@@ -47,6 +47,15 @@ public static class ShaderSources
     public static string GlslFragment(int program, bool srgbTexture = false) =>
         $"#version 300 es\n#define FILTER {program}\n{(srgbTexture ? "#define SRGB_TEXTURE 1\n" : "")}{GlslPrelude.Value}\n{Body.Value}\nvoid main() {{ fragColor = FilterMain(vUv); }}\n";
 
+    static readonly Lazy<string> SkslPrelude = new(() => Load("prelude.sksl"));
+
+    /// <summary>Skia SkSL (runtime effect) source for the given program, expanded by <see cref="ShaderPreprocessor"/> (SkSL has no
+    /// preprocessor). Its uniforms are the HLSL cbuffer's (<see cref="FilterParams"/>) plus uDest, the destination rectangle in
+    /// the canvas's pixels; the source picture is the child shader uSrc.</summary>
+    public static string Sksl(int program) =>
+        ShaderPreprocessor.Expand(SkslPrelude.Value + "\n" + Body.Value, new Dictionary<string, string> { ["FILTER"] = program.ToString(System.Globalization.CultureInfo.InvariantCulture) }) +
+        "half4 main(float2 fragCoord) { return half4(FilterMain((fragCoord - uDest.xy) / uDest.zw)); }\n";
+
     /// <summary>GLSL ES 3.00 vertex shader: a full-viewport quad from gl_VertexID (4-vertex triangle strip, no buffers).</summary>
     public const string GlslVertex =
         "#version 300 es\nout vec2 vUv;\nvoid main() {\n" +

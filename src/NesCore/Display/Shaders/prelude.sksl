@@ -1,0 +1,33 @@
+// Skia SkSL (runtime effect) prelude for filters.fxh: the cross-platform desktop app draws through Skia, on the GPU where
+// Skia has one (Direct3D through ANGLE, OpenGL, Metal, Vulkan) and on the CPU otherwise. SkSL has no preprocessor:
+// ShaderSources.Sksl expands this file and the body (#define, #if) before Skia compiles them. The source picture is a child
+// shader sampled at texel centres (nearest); bilinear sampling is done here from four texels, so every backend gives the
+// same result. uDest is the destination rectangle in the canvas's pixels (main() turns the pixel into a uv over it).
+uniform float4 uSrcRect;
+uniform float4 uTexSize;
+uniform float4 uOutSize;
+uniform float4 uParams;
+uniform float4 uOrient;
+uniform float4 uDest;
+uniform shader uSrc;
+float saturate(float x) { return clamp(x, 0.0, 1.0); }
+float2 saturate(float2 x) { return clamp(x, 0.0, 1.0); }
+float3 saturate(float3 x) { return clamp(x, 0.0, 1.0); }
+float frac(float x) { return fract(x); }
+float2 frac(float2 x) { return fract(x); }
+float lerp(float a, float b, float t) { return mix(a, b, t); }
+float3 lerp(float3 a, float3 b, float t) { return mix(a, b, t); }
+float3 lerp(float3 a, float3 b, float3 t) { return mix(a, b, t); }
+// a function-like macro: SkSL takes no int2 parameters (the body passes int2 texel positions)
+#define FETCH(p) float4(sample(uSrc, float2(p) + float2(0.5, 0.5)))
+float4 TEX_LINEAR(float2 uv)
+{
+    float2 p = uv * uTexSize.xy - float2(0.5, 0.5);
+    float2 b = floor(p);
+    float2 f = p - b;
+    float2 hi = uTexSize.xy - float2(1.0, 1.0);
+    float2 b0 = clamp(b, float2(0.0, 0.0), hi), b1 = clamp(b + float2(1.0, 1.0), float2(0.0, 0.0), hi);
+    float4 c00 = float4(sample(uSrc, b0 + float2(0.5, 0.5))), c10 = float4(sample(uSrc, float2(b1.x, b0.y) + float2(0.5, 0.5)));
+    float4 c01 = float4(sample(uSrc, float2(b0.x, b1.y) + float2(0.5, 0.5))), c11 = float4(sample(uSrc, b1 + float2(0.5, 0.5)));
+    return mix(mix(c00, c10, f.x), mix(c01, c11, f.x), f.y);
+}

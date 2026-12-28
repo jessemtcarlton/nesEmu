@@ -45,6 +45,7 @@ static class MenuBuilder
         item.IsVisible = node.ShowsFor(running);
         item.IsEnabled = (node.Enabled?.Invoke() ?? true) && (node.Dynamic == null || item.Items.Count > 0);
         if (node.LiveText != null) item.Header = node.LiveText();
+        else if (node.DisabledReason != null) item.Header = node.Text + (item.IsEnabled ? "" : node.DisabledReason());
         if (node.Checked != null) item.IsChecked = node.Checked();
         if (node.Shortcut?.Invoke() is { } key) item.InputGesture = Gesture(key);
         foreach (var c in item.Items.OfType<MenuItem>()) Refresh(c, running);

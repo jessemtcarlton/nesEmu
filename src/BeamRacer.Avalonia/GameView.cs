@@ -10,8 +10,9 @@ using NesEmu;
 namespace BeamRacer.CrossPlatform;
 
 /// <summary>
-/// The game picture, drawn by the CPU path (<see cref="PictureComposer"/>) into a bitmap that Avalonia scales to the
-/// destination rectangle (Skia under the hood). Each finished frame (<see cref="EmulatorHost.FrameReady"/>, emulation thread)
+/// The game picture: the shader path (<see cref="GpuPicture"/>, View &gt; Renderer &gt; GPU shaders, where Skia has a GPU) or the CPU path
+/// (<see cref="PictureComposer"/>) into a bitmap that Avalonia scales to the destination rectangle, then the TV frame when one
+/// is shown (the shared <see cref="NesCore.Display.TvFrameBaker"/>). Each finished frame (<see cref="EmulatorHost.FrameReady"/>, emulation thread)
 /// asks for one repaint on the UI thread; frames that arrive before it are folded into it. The slowdown indicator is drawn as
 /// in the Windows app: a red square at the picture's top left.
 /// </summary>
@@ -19,6 +20,10 @@ sealed partial class GameView : Control
 {
     readonly AppSession _session;
     readonly PictureComposer _composer = new();
+    readonly GpuPicture _gpu = new();
+    readonly NesCore.Display.TvFrameBaker _tv = new();
+    WriteableBitmap? _tvBitmap;
+    int _tvVersion = -1;
     WriteableBitmap? _bitmap;
     int _repaintQueued;
     static readonly IBrush AlertBrush = new SolidColorBrush(Color.FromRgb(255, 32, 32));
@@ -31,6 +36,7 @@ sealed partial class GameView : Control
         Focusable = true;
         ClipToBounds = true;
         session.Host.FrameReady += OnFrameReady;
+        GpuPicture.GpuUnavailable += OnFrameReady; // the CPU path draws the picture again
     }
 
     /// <summary>The text shown while no game is loaded.</summary>
@@ -50,20 +56,35 @@ sealed partial class GameView : Control
         double scale = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
         var host = _session.Host;
         var o = _session.View;
-        if (!_composer.Compose(host, o, (int)(bounds.Width * scale), (int)(bounds.Height * scale)))
+        int vw = (int)(bounds.Width * scale), vh = (int)(bounds.Height * scale);
+        var gpu = UsesGpu ? _gpu.Prepare(host, o, vw, vh, scale) : null;
+        GpuDrawn = gpu != null;
+        if (GpuDrawn) GpuFrames++;
+        Rect dest;
+        if (gpu != null)
         {
-            var text = new FormattedText(Message, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Typeface.Default, 15, TextBrush);
-            context.DrawText(text, new Point(Math.Max(0, (bounds.Width - text.Width) / 2), Math.Max(0, (bounds.Height - text.Height) / 2)));
-            return;
+            context.Custom(gpu);
+            var g = NesCore.Display.DisplayGeometry.ComputeDestRect(o, vw, vh);
+            dest = new Rect(g.X / scale, g.Y / scale, g.W / scale, g.H / scale);
         }
-        var src = _composer.Source;
-        if (src.W <= 0 || src.H <= 0) return;
-        Upload(src.W, src.H);
-        var d = _composer.Dest;
-        var dest = new Rect(d.X / scale, d.Y / scale, d.W / scale, d.H / scale);
-        using (context.PushRenderOptions(new RenderOptions { BitmapInterpolationMode = _composer.Smooth ? BitmapInterpolationMode.HighQuality : BitmapInterpolationMode.None }))
-            context.DrawImage(_bitmap!, new Rect(0, 0, src.W, src.H), dest);
-        DrawScriptOverlay(context, host, o, (int)(bounds.Width * scale), (int)(bounds.Height * scale), scale);
+        else
+        {
+            if (!_composer.Compose(host, o, vw, vh))
+            {
+                var text = new FormattedText(Message, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Typeface.Default, 15, TextBrush);
+                context.DrawText(text, new Point(Math.Max(0, (bounds.Width - text.Width) / 2), Math.Max(0, (bounds.Height - text.Height) / 2)));
+                return;
+            }
+            var src = _composer.Source;
+            if (src.W <= 0 || src.H <= 0) return;
+            Upload(src.W, src.H);
+            var d = _composer.Dest;
+            dest = new Rect(d.X / scale, d.Y / scale, d.W / scale, d.H / scale);
+            using (context.PushRenderOptions(new RenderOptions { BitmapInterpolationMode = _composer.Smooth ? BitmapInterpolationMode.HighQuality : BitmapInterpolationMode.None }))
+                context.DrawImage(_bitmap!, new Rect(0, 0, src.W, src.H), dest);
+        }
+        DrawTvFrame(context, o, vw, vh, scale);
+        DrawScriptOverlay(context, host, o, vw, vh, scale);
         if (host.AlertActive)
         {
             double px = dest.Height / Math.Max(1, NesCore.Display.DisplayGeometry.ScreenRows(o));
@@ -71,6 +92,45 @@ sealed partial class GameView : Control
         }
         DrawHud(context); // GameView.Hud.cs
     }
+
+    /// <summary>The shader path is chosen (View &gt; Renderer) and Skia draws on a GPU.</summary>
+    public bool UsesGpu => _session.Settings.SkiaShaders && !GpuPicture.NoGpu;
+
+    /// <summary>The last frame was drawn by the shader path (false: the CPU path, by choice or because the program did not compile).</summary>
+    public bool GpuDrawn { get; private set; }
+
+    /// <summary>Frames handed to the shader path so far (selftest).</summary>
+    public int GpuFrames { get; private set; }
+
+    /// <summary>The shader path's last program (selftest).</summary>
+    public int GpuProgram => _gpu.Program;
+
+    /// <summary>The TV frame around the picture (CRT filter, a frame style chosen), when its image is ready.</summary>
+    unsafe void DrawTvFrame(DrawingContext context, NesCore.Display.DisplayOptions o, int vw, int vh, double scale)
+    {
+        var img = WaitForTvFrame ? _tv.GetOrWait(o, vw, vh, 10000) : _tv.Get(o, vw, vh);
+        if (img == null || img.Width != vw || img.Height != vh) return;
+        if (_tvBitmap == null || _tvBitmap.PixelSize.Width != vw || _tvBitmap.PixelSize.Height != vh || img.Version != _tvVersion)
+        {
+            if (_tvBitmap == null || _tvBitmap.PixelSize.Width != vw || _tvBitmap.PixelSize.Height != vh)
+            {
+                _tvBitmap?.Dispose();
+                _tvBitmap = new WriteableBitmap(new PixelSize(vw, vh), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul);
+            }
+            using (var fb = _tvBitmap.Lock())
+                for (int y = 0; y < vh; y++)
+                    new ReadOnlySpan<uint>(img.Pixels, y * vw, vw).CopyTo(new Span<uint>((byte*)fb.Address + (long)y * fb.RowBytes, vw));
+            _tvVersion = img.Version;
+        }
+        TvFrameDrawn = true;
+        context.DrawImage(_tvBitmap, new Rect(0, 0, vw, vh), new Rect(0, 0, vw / scale, vh / scale));
+    }
+
+    /// <summary>Selftest: wait for the TV frame's image instead of drawing without it until it is ready.</summary>
+    public bool WaitForTvFrame { get; set; }
+
+    /// <summary>A TV frame was drawn (selftest).</summary>
+    public bool TvFrameDrawn { get; set; }
 
     WriteableBitmap? _overlayBitmap;
     uint[] _overlayPx = [];
@@ -132,10 +192,13 @@ sealed partial class GameView : Control
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         _session.Host.FrameReady -= OnFrameReady;
+        GpuPicture.GpuUnavailable -= OnFrameReady;
         _bitmap?.Dispose();
         _bitmap = null;
         _overlayBitmap?.Dispose();
         _overlayBitmap = null;
+        _tvBitmap?.Dispose();
+        _tvBitmap = null;
         base.OnDetachedFromVisualTree(e);
     }
 }

@@ -28,6 +28,15 @@ interface IAppUi
     Task<bool> Ask(string title, string text);
     /// <summary>A file to open, or null; <paramref name="folder"/> is where the dialog starts (null: its own choice).</summary>
     Task<string?> PickFile(string title, IReadOnlyList<(string Name, string[] Patterns)> types, string? folder);
+
+    /// <summary>Tools &gt; RetroAchievements &gt; Log in: the login window (on OK, <see cref="AppCommands.RaLoggedIn"/>).</summary>
+    void ShowRaLogin();
+    /// <summary>Tools &gt; RetroAchievements &gt; Achievements &amp; leaderboards.</summary>
+    void ShowAchievements();
+    /// <summary>Opens a web page in the browser.</summary>
+    Task<bool> OpenUrl(string url);
+    /// <summary>A file to write (null: cancelled), with a suggested name.</summary>
+    Task<string?> PickSaveFile(string title, (string Name, string[] Patterns) type, string suggestedName);
 }
 
 /// <summary>
@@ -233,6 +242,13 @@ sealed partial class AppCommands(AppSession session, IAppUi ui)
     }
 
     /// <summary>Changes a display option (the picture follows at the next frame).</summary>
+    /// <summary>View &gt; Renderer: the shader path (true; only where Skia has a GPU) or the CPU filters.</summary>
+    public void SetRenderer(bool gpu)
+    {
+        Set(s => s.SkiaShaders = gpu);
+        ui.Status("Renderer: " + (!gpu ? "CPU filters" : GpuPicture.NoGpu ? "GPU shaders asked for, but Skia has no GPU here: the CPU filters draw" : "GPU shaders (Skia)"));
+    }
+
     public void SetDisplay(Action<DisplayOptions> change) => Set(s => { ArgumentNullException.ThrowIfNull(change); change(s.Display); s.Display.Normalize(); });
 
     /// <summary>
@@ -258,6 +274,8 @@ sealed partial class AppCommands(AppSession session, IAppUi ui)
             case Hotkey.Screenshot or Hotkey.ScreenshotFiltered: Screenshot(); break;
             case Hotkey.CloseGame: CloseGame(); break;
             case Hotkey.LoadAutoState: LoadAutoState(); break;
+            case Hotkey.PlayMovieFromStart: PlayMovieFromStart(); break;
+            case Hotkey.ToggleReadOnly: ui.Status(Host.ToggleReadOnly()); break;
             case Hotkey.CycleTurboRate:
                 int at = Array.IndexOf(InputSetup.TurboRates, session.Settings.TurboRate);
                 SetTurbo(InputSetup.TurboRates[(at + 1) % InputSetup.TurboRates.Length]);

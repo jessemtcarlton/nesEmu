@@ -1,3 +1,4 @@
+using NesCore.Achievements;
 using NesCore.Display;
 using NesCore.Systems;
 using NesEmu;
@@ -40,6 +41,7 @@ static partial class AppMenus
             Click = () => c.Set(x => x.AutoStateOnClose = !x.AutoStateOnClose, (h, x) => h.AutoStateOnClose = x.AutoStateOnClose) });
         file.Items.Add(MenuNode.Separator());
         file.Items.Add(new MenuNode { Text = "Screens_hot", Click = c.Screenshot, Enabled = Loaded, Shortcut = () => Key(Hotkey.Screenshot) });
+        file.Items.Add(MovieMenu(c));
         file.Items.Add(MenuNode.Separator());
         file.Items.Add(new MenuNode { Text = "E_xit", Click = c.Ui.Exit });
 
@@ -134,6 +136,13 @@ static partial class AppMenus
                 Click = () => { c.SetDisplay(d => d.GameBoyPalette = p); host.SetGbPalette(p == GameBoyPalette.ClassicGreen); } });
         }
         view.Items.Add(gbPalette);
+        view.Items.Add(TvFrameMenu(c));
+        var renderer = new MenuNode { Text = "_Renderer" };
+        renderer.Items.Add(new MenuNode { Text = "_GPU shaders (Skia, preview)", Checked = () => s.Settings.SkiaShaders, Click = () => c.SetRenderer(true),
+            Description = "The Windows app's filter shaders, run by Skia on the GPU (the CPU filters without one)." });
+        renderer.Items.Add(new MenuNode { Text = "_CPU filters", Checked = () => !s.Settings.SkiaShaders, Click = () => c.SetRenderer(false),
+            Description = "The CPU filters, scaled by the window." });
+        view.Items.Add(renderer);
         view.Items.Add(new MenuNode { Text = "Show _FPS", Checked = () => s.Settings.ShowFps, Click = c.ToggleFps, Description = "The frames per second in the picture's top-left corner." });
         view.Items.Add(OsdMenu(c));
         view.Items.Add(new MenuNode { Text = "_Slowdown indicator", Checked = () => s.Settings.ShowSlowdownIndicator,
@@ -145,11 +154,46 @@ static partial class AppMenus
         tools.Items.Add(new MenuNode { Text = "Run a _Lua script…", Click = c.Ui.OpenLuaDialog, Enabled = () => !host.Hardcore });
         tools.Items.Add(new MenuNode { Text = "_Restart the Lua script", Click = c.RestartLua, Enabled = () => c.LuaPath != null && !host.Hardcore });
         tools.Items.Add(new MenuNode { Text = "_Stop the Lua script", Click = c.StopLua, Enabled = () => host.Lua.Running });
+        tools.Items.Add(MenuNode.Separator());
+        tools.Items.Add(AchievementsMenu(c));
 
         var help = new MenuNode { Text = "_Help" };
         help.Items.Add(new MenuNode { Text = "BeamRacer _help…", Click = () => c.Ui.ShowHelp(""), Shortcut = () => "F1" }); // HelpWindow.cs, offline
         help.Items.Add(new MenuNode { Text = "_About BeamRacer", Click = () => c.Ui.Status($"{NesCore.BuildInfo.Line}, cross-platform preview on {Environment.OSVersion.Platform}, {s.Host.AudioInfo}") });
         return [file, emu, view, input, tools, help];
+    }
+
+    /// <summary>View &gt; TV frame: the styles, the glass, and the handheld games' own frame (shell colour, backlight), as the
+    /// Windows app's; the frame is drawn with the CRT filter (and the handhelds' with scanlines or a video signal).</summary>
+    static MenuNode TvFrameMenu(AppCommands c)
+    {
+        var s = c.Session.Settings;
+        var tv = new MenuNode { Text = "_TV frame" };
+        foreach (var style in Enum.GetValues<TvFrameStyle>())
+        {
+            var st = style;
+            if (st == TvFrameStyle.HandheldBrick) tv.Items.Add(MenuNode.Separator()); // the handhelds can frame a home console too
+            tv.Items.Add(new MenuNode { Text = TvFrame.Name(st), Checked = () => s.Display.TvFrame == st, Click = () => c.SetDisplay(d => d.TvFrame = st) });
+        }
+        tv.Items.Add(MenuNode.Separator());
+        tv.Items.Add(new MenuNode { Text = "_Glass over the picture (off = pure pixels)", Checked = () => s.Display.TvGlass, Click = () => c.SetDisplay(d => d.TvGlass = !d.TvGlass) });
+        var handheld = new MenuNode { Text = "_Handheld games (Game Boy, Color, Advance)", Systems = SystemScope.GameBoyHandhelds };
+        foreach (var choice in Enum.GetValues<HandheldFrameChoice>())
+        {
+            var ch = choice;
+            handheld.Items.Add(new MenuNode { Text = SystemFrames.ChoiceNames[(int)ch], Systems = SystemScope.GameBoyHandhelds, Checked = () => s.Display.HandheldFrame == ch, Click = () => c.SetDisplay(d => d.HandheldFrame = ch) });
+        }
+        handheld.Items.Add(MenuNode.Separator());
+        var shell = new MenuNode { Text = "_Shell colour (pocket and wide)", Systems = SystemScope.GameBoyHandhelds };
+        foreach (var colour in Enum.GetValues<HandheldShell>())
+        {
+            var sh = colour;
+            shell.Items.Add(new MenuNode { Text = SystemFrames.ShellNames[(int)sh], Systems = SystemScope.GameBoyHandhelds, Checked = () => s.Display.HandheldShell == sh, Click = () => c.SetDisplay(d => d.HandheldShell = sh) });
+        }
+        handheld.Items.Add(shell);
+        handheld.Items.Add(new MenuNode { Text = "_Backlit screen (pocket and wide handhelds)", Systems = SystemScope.GameBoyHandhelds, Checked = () => s.Display.HandheldBacklight, Click = () => c.SetDisplay(d => d.HandheldBacklight = !d.HandheldBacklight) });
+        tv.Items.Add(handheld);
+        return tv;
     }
 
     /// <summary>Input: the NES's devices (ports, expansion port, Four Score, auto-select) and the turbo rate, as the Windows app's Input menu.</summary>
@@ -257,6 +301,56 @@ static partial class AppMenus
     }
 
     /// <summary>File &gt; Recent games: the last ten games (a patched game by its name), 1-9 as access keys, then Clear the list.</summary>
+    /// <summary>Tools &gt; RetroAchievements, as the Windows app's (popups show in the game window; no Windows notifications).</summary>
+    static MenuNode AchievementsMenu(AppCommands c)
+    {
+        var h = c.Session.Host;
+        bool On() => h.Achievements?.IsLoggedIn == true;
+        const string Off = " - RetroAchievements is not available";
+        var ra = new MenuNode { Text = "Retro_Achievements", LiveText = () => On() ? "Retro_Achievements: " + h.Achievements!.User!.Replace("_", "__", StringComparison.Ordinal) : "Retro_Achievements" };
+        ra.Items.Add(new MenuNode { Text = "Not logged in", LiveText = () => AchievementTexts.UserLine(h.Achievements).Replace("_", "__", StringComparison.Ordinal), Enabled = () => false });
+        ra.Items.Add(new MenuNode { Text = "_Log in…", LiveText = () => On() ? "_Log out" : "_Log in…", Click = c.RaLogInOut, Enabled = () => h.Achievements != null,
+            Description = "Log in to RetroAchievements, or log out (the saved login is forgotten)." });
+        ra.Items.Add(new MenuNode { Text = "_Switch user…", Click = c.RaSwitchUser, Enabled = On, DisabledReason = () => " - not logged in",
+            Description = "Log out and log in as someone else." });
+        ra.Items.Add(new MenuNode { Text = "Your _profile on RetroAchievements.org", Click = () => c.RaOpen(h.Achievements?.ProfileUrl), Enabled = On, DisabledReason = () => " - not logged in" });
+        ra.Items.Add(new MenuNode { Text = "_Game page on RetroAchievements.org", Click = () => c.RaOpen(RaLinks.Game(h.Achievements?.GameId ?? 0)),
+            Enabled = () => (h.Achievements?.GameId ?? 0) != 0, DisabledReason = () => " - no game with achievements is running" });
+        ra.Items.Add(MenuNode.Separator());
+        ra.Items.Add(new MenuNode { Text = "_Hardcore mode", Checked = () => c.Session.Settings.RaHardcore, Click = c.RaToggleHardcore, Enabled = () => h.Achievements != null, DisabledReason = () => Off,
+            Description = "Unlocks count as hardcore; loading states, rewind, cheats and the debugger are off." });
+        ra.Items.Add(MenuNode.Separator());
+        ra.Items.Add(new MenuNode { Text = "_Achievements & leaderboards…", Click = c.Ui.ShowAchievements, Enabled = () => h.Achievements != null, DisabledReason = () => Off,
+            Description = "This game's achievements and leaderboards, and your RetroAchievements login." });
+        return ra;
+    }
+
+    static string? MenuKey(AppCommands c, Hotkey h) { string t = c.Session.Map.HotkeyText(h); return t.Length > 0 ? t : null; }
+
+    /// <summary>File &gt; Movie, as the Windows app's (no TAS editor or .bk2 export yet).</summary>
+    static MenuNode MovieMenu(AppCommands c)
+    {
+        var h = c.Session.Host;
+        string Why() => !h.IsLoaded ? " - open a game first" : h.Netplay != null ? " - not during netplay" : "";
+        var m = new MenuNode { Text = "_Movie" };
+        m.Items.Add(new MenuNode { Text = "Record from _power on…", Click = () => c.RecordMovie(true), Enabled = () => c.CanUseMovies, DisabledReason = Why,
+            Description = "Record your input from a fresh power on, to a BeamRacer movie (.nesmov)." });
+        m.Items.Add(new MenuNode { Text = "Record from _now…", Click = () => c.RecordMovie(false), Enabled = () => c.CanUseMovies, DisabledReason = Why,
+            Description = "Record your input from the current moment (the movie starts with a save state)." });
+        m.Items.Add(new MenuNode { Text = "_Play (.nesmov / FCEUX .fm2 / BizHawk .bk2)…", Click = c.PlayMovie, Enabled = () => c.CanUseMovies, DisabledReason = Why,
+            Description = "Play a recorded movie: the game follows its input frame by frame." });
+        m.Items.Add(new MenuNode { Text = "Play from s_tart", Click = c.PlayMovieFromStart, Enabled = () => h.Movies.Movie != null && h.Netplay == null,
+            DisabledReason = () => h.Netplay != null ? " - not during netplay" : " - no movie recorded or played yet", Shortcut = () => MenuKey(c, Hotkey.PlayMovieFromStart),
+            Description = "Play the last movie again from its first frame." });
+        m.Items.Add(new MenuNode { Text = "_Stop", Click = c.StopMovie, Enabled = () => h.Movies.Active, DisabledReason = () => " - no movie is playing or recording" });
+        m.Items.Add(new MenuNode { Text = "_Read-only (playback never records over the movie)", Checked = () => h.Movies.ReadOnly, Click = c.ToggleMovieReadOnly,
+            Shortcut = () => MenuKey(c, Hotkey.ToggleReadOnly) });
+        m.Items.Add(MenuNode.Separator());
+        m.Items.Add(new MenuNode { Text = "_Export last movie as FCEUX .fm2…", Click = c.ExportFm2, Enabled = () => h.Movies.Movie != null && !h.Movies.Active,
+            DisabledReason = () => h.Movies.Active ? " - stop the movie first" : " - no movie recorded yet" });
+        return m;
+    }
+
     static List<MenuNode> RecentItems(AppCommands c)
     {
         var list = new List<MenuNode>();

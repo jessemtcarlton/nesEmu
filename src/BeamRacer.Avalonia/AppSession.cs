@@ -146,8 +146,15 @@ sealed class AppSession : IDisposable
     /// <summary>The display options in effect for the running game (the settings', fitted to its system).</summary>
     public DisplayOptions View => Host.OptionsForRunning(Settings.Display);
 
+    /// <summary>RetroAchievements badge and user picture caches (AppCommands.InitAchievements; null before).</summary>
+    public NesCore.Achievements.RaImageCache? RaBadges { get; set; }
+    public NesCore.Achievements.RaImageCache? RaAvatars { get; set; }
+
     public void Dispose()
     {
+        Host.Achievements?.Dispose();
+        RaBadges?.Dispose();
+        RaAvatars?.Dispose();
         Host.Dispose();
         Platform.Dispose();
     }

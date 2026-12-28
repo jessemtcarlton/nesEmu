@@ -121,7 +121,7 @@ unverified until someone runs it), **shared** (works through the shared host wit
 | Crop, rotation, Game Boy palette | crop and rotation follow the settings (no menu); Game Boy colours in the menu |
 | HD packs | the composer has the HD path; loading packs needs the HD pack menu (no) |
 | Slowdown indicator | built |
-| GPU shaders (CRT and frame shaders), HDR | no: see "Shaders" below |
+| GPU shaders (CRT and frame shaders), HDR | built, a preview (View > Renderer > GPU shaders): the Windows app's filter programs as Skia SkSL runtime effects from the same shader body (`ShaderSources.Sksl`), drawn where Skia has a GPU; without one (software rendering) the CPU filters draw. The selftest checks that every program compiles as SkSL and that the view falls back to the CPU picture; running the shaders on a GPU is unverified (the headless selftest has no GPU and the app is never run interactively here). TV frames (View > TV frame, with the handhelds' frames) are drawn in both paths (selftest). HDR output: Windows app only (Avalonia has no HDR swap chain) |
 | On-screen messages, input display | done: the HUD (FPS, frame and lag counters, re-record count, movie mode, achievement lines) is the shared `HudText` both apps draw; the input display (text or diagram, corner, size, opacity, players) is the shared `InputDisplayRenderer` overlay; View > On-screen display and its hotkeys (selftest: the lines, both looks, the hotkeys on and off, a shot) |
 | Lua overlays | yes (GameView.DrawScriptOverlay) |
 | VR (OpenXR) | no |
@@ -169,9 +169,9 @@ unverified until someone runs it), **shared** (works through the shared host wit
 | Screenshots (PNG) | built |
 | Built-in help (contents, search, pages, Back and Forward, links by keyboard, F1 context help) | done: the selftest opens the window headless (Avalonia.Headless with Skia), checks the search box's hint contrast, the context targets, Back, Forward, Alt+Left and Alt+Right, Tab between links and Enter on one, and F1 in the Library, and saves screenshots |
 | Video recording | no (Media Foundation is Windows-only; see below) |
-| Movies, TAS editor | no |
+| Movies, TAS editor | movies done: File > Movie (record from power on or from now, play .nesmov / FCEUX .fm2 / BizHawk .bk2, play from start, stop, read-only, export as .fm2; the play-from-start and read-only hotkeys), the loader shared with the Windows app (`MovieFiles`); selftest records, stops, plays from the start, exports .fm2 and plays it back. No TAS editor or .bk2 export yet |
 | Netplay | no (the protocol is shared; the dialogs are missing) |
-| RetroAchievements | no (the session is shared; the login and lists are missing) |
+| RetroAchievements | done: Tools > RetroAchievements (user line, log in / out, switch user, profile and game pages, hardcore mode asked as in the Windows app) and the Achievements & leaderboards window (picture, badges, game line, rows that open their pages), texts shared with the Windows app (`AchievementTexts`); popups in the game window. Selftest against the shared in-process stand-in server (`FakeRaServer`, also the Windows app's): login, token kept, set fetched, popup, the window's lines, badges, links, hardcore on and off, logout, shots. No Windows notifications or unlock sound (Windows app only) |
 | Lua scripting | partly: Tools > Run a Lua script…, Restart, Stop (no editor or console window) |
 | Debugger, memory / pattern / nametable viewers, RAM search, cheats, CDL | no |
 | Patches (IPS / BPS / UPS) | done (File > Patch: apply, open a game with a patch, remove, the remembered patches of the game, the battery-save copy question, a patch dropped on the window; selftest opens a game with an IPS patch and removes it) |
@@ -183,7 +183,7 @@ unverified until someone runs it), **shared** (works through the shared host wit
 
 | Area | Files | Cross-platform replacement |
 |---|---|---|
-| Presentation | `Controls/D3DRenderer.cs`, `Controls/DisplayControl*.cs`, `Controls/HdrOutput.cs`, `DisplayTiming.cs` (DWM) | `GameView` (CPU path) now; a GPU path later |
+| Presentation | `Controls/D3DRenderer.cs`, `Controls/DisplayControl*.cs`, `Controls/HdrOutput.cs`, `DisplayTiming.cs` (DWM) | `GameView`: the CPU path, and `GpuPicture` (the same shaders in SkSL); no HDR |
 | Sound | `AudioOutput.cs` (waveOut), `WasapiOutput.cs` | `SdlAudio` |
 | Controllers | `InputDevices.cs`, `InputDevices.PlayStation.cs` (XInput, Raw Input HID, DualSense / DualShock 4 reports) | `SdlPads` |
 | Keyboard | `Win32Keys.cs` (`GetAsyncKeyState`), `HidKeyboard.cs` (Raw Input), `MainForm.Keyboard.cs` | `KeyState`, `AvaloniaKeys` |
@@ -197,19 +197,19 @@ unverified until someone runs it), **shared** (works through the shared host wit
 Already shared (no change needed): everything in `src/NesCore` (cores, states, movies, netplay, RetroAchievements, Lua,
 library, filters and geometry, video composer, PNG writer, audio chain), and now `src/BeamRacer.Host`.
 
-## Shaders (a later milestone)
+## Shaders
 
-The Windows app's GPU path draws the frame through HLSL pixel shaders in Direct3D 11. Two ways to port it:
+The Windows app draws the frame through HLSL pixel shaders in Direct3D 11, Android through GLSL ES in OpenGL ES 3; both come
+from one body (`src/NesCore/Display/Shaders/filters.fxh`) and a prelude per language. The cross-platform app adds a third
+prelude, `prelude.sksl`, for Skia's runtime effects (SkSL): Avalonia draws with Skia, on OpenGL, Vulkan, Metal or Direct3D
+(through ANGLE), and a custom draw operation (`ICustomDrawOperation` with `ISkiaSharpApiLeaseFeature`, `GpuPicture.cs`) runs
+the program over the destination rectangle in device pixels. SkSL has no preprocessor, so `ShaderPreprocessor` expands the
+body's `#define` and `#if` first; SkSL also takes no `int2` parameter and returns no struct, so the body keeps to that
+(the CRT rows and weights come back through `out` parameters; the Windows app's GPU shots are unchanged by it).
 
-- **Avalonia's own GPU drawing.** Avalonia draws with Skia on OpenGL, Vulkan, Metal or Direct3D (through ANGLE). Skia's runtime
-  effects (SkSL, through SkiaSharp's `SKRuntimeEffect`) run a pixel shader inside Avalonia's drawing from a custom draw
-  operation (`ICustomDrawOperation` with `ISkiaSharpApiLeaseFeature`). The CRT and filter shaders are per-pixel maths on one
-  texture, so they translate from HLSL to SkSL nearly line by line. This keeps one renderer on every OS.
-- **A surface of our own.** `OpenGlControlBase` (Avalonia's OpenGL control) or a Silk.NET OpenGL / Vulkan surface hosted
-  in the window gives full control (render targets, the multi-pass NTSC, HDR), at the cost of a second renderer per OS
-  (OpenGL is deprecated on macOS).
-
-The first is the likely next step; the second only if a shader needs more than one pass that SkSL cannot express.
+SkiaSharp 2.88 cannot run a runtime effect on Skia's CPU backend (the process stops with an illegal instruction, even for an
+empty effect), so the shaders run only where the lease has a GPU context; otherwise the view draws the CPU filters. The
+signal stage (composite, S-Video, RF) stays on the CPU, as in the Windows app. Running the shaders on a GPU is unverified.
 
 ## Building
 

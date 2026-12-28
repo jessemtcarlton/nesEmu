@@ -18,6 +18,9 @@ sealed class MainWindow : Window, IAppUi
     readonly AppSession _session;
     readonly AppCommands _commands;
     readonly GameView _view;
+
+    /// <summary>The game view (selftest).</summary>
+    internal GameView View => _view;
     readonly Menu _menu = new();
     readonly TextBlock _status = new() { Margin = new Avalonia.Thickness(8, 2), FontSize = 12 };
     readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(16) };
@@ -32,6 +35,7 @@ sealed class MainWindow : Window, IAppUi
         _session = session;
         _startupGame = startupGame;
         _commands = new AppCommands(session, this);
+        if (!session.Settings.NoSave) _commands.InitAchievements(); // a test run has no network session (its selftest uses a stand-in)
         // the host's notices (a zip cut by its limits, a movie saved, hardware the core does not emulate) go to the status line,
         // as the Windows app shows them; Status posts to the UI thread, so the emulation thread may raise them
         session.Host.Notice += Status;
@@ -102,6 +106,7 @@ sealed class MainWindow : Window, IAppUi
             foreach (var item in _menu.Items.OfType<MenuItem>()) MenuBuilder.Refresh(item, running);
             _view.InvalidateVisual();
         }
+        host.PumpAchievementNotifications();
         if (host.IsLoaded && host.Paused && _view.HudLive) _view.InvalidateVisual(); // counters and popups change while paused too
         long now = Environment.TickCount64;
         if (now >= _titleAt)
@@ -237,6 +242,30 @@ sealed class MainWindow : Window, IAppUi
         finally { _controllersOpen = false; }
     }
 
+    AchievementsWindow? _ra;
+
+    public async void ShowRaLogin()
+    {
+        var s = _session.Host.Achievements;
+        if (s == null || s.IsLoggedIn) return;
+        var dlg = new RaLoginWindow(s, _session.Settings.RaUser);
+        if (await dlg.ShowDialog<bool>(_ra ?? (Window)this).ConfigureAwait(true)) _commands.RaLoggedIn();
+    }
+
+    public void ShowAchievements()
+    {
+        var s = _session.Host.Achievements;
+        if (s == null || _session.RaBadges == null || _session.RaAvatars == null) { Status("RetroAchievements is not available in this window"); return; }
+        if (_ra != null) { _ra.Activate(); return; }
+        _ra = new AchievementsWindow(s, _session.RaBadges, _session.RaAvatars, ShowRaLogin, _commands.RaLogout, _commands.RaSwitchUser);
+        void Changed() => _ra?.RefreshLists();
+        _commands.AchievementsChanged += Changed;
+        _ra.Closed += (_, _) => { _commands.AchievementsChanged -= Changed; _ra = null; };
+        _ra.Show(this);
+    }
+
+    public Task<bool> OpenUrl(string url) => Launcher.LaunchUriAsync(new Uri(url));
+
     public void ShowLibrary(bool systemsIfMany = false)
     {
         if (_library != null) _library.Activate();
@@ -293,6 +322,26 @@ sealed class MainWindow : Window, IAppUi
                 FileTypeFilter = types.Select(t => new FilePickerFileType(t.Name) { Patterns = t.Patterns }).ToList(),
             }).ConfigureAwait(true);
             return files.Count > 0 ? files[0].TryGetLocalPath() : null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            Status(title + ": " + e.Message);
+            return null;
+        }
+    }
+
+    public async Task<string?> PickSaveFile(string title, (string Name, string[] Patterns) type, string suggestedName)
+    {
+        try
+        {
+            var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+            {
+                Title = title,
+                SuggestedFileName = suggestedName,
+                DefaultExtension = type.Patterns[0].TrimStart('*', '.'),
+                FileTypeChoices = [new FilePickerFileType(type.Name) { Patterns = type.Patterns }],
+            }).ConfigureAwait(true);
+            return file?.TryGetLocalPath();
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
