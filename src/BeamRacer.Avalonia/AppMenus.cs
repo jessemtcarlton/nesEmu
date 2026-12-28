@@ -155,12 +155,14 @@ static partial class AppMenus
         tools.Items.Add(new MenuNode { Text = "_Restart the Lua script", Click = c.RestartLua, Enabled = () => c.LuaPath != null && !host.Hardcore });
         tools.Items.Add(new MenuNode { Text = "_Stop the Lua script", Click = c.StopLua, Enabled = () => host.Lua.Running });
         tools.Items.Add(MenuNode.Separator());
+        foreach (var item in CheatTools(c)) tools.Items.Add(item); // AppMenus.Tools.cs
+        tools.Items.Add(MenuNode.Separator());
         tools.Items.Add(AchievementsMenu(c));
 
         var help = new MenuNode { Text = "_Help" };
         help.Items.Add(new MenuNode { Text = "BeamRacer _help…", Click = () => c.Ui.ShowHelp(""), Shortcut = () => "F1" }); // HelpWindow.cs, offline
         help.Items.Add(new MenuNode { Text = "_About BeamRacer", Click = () => c.Ui.Status($"{NesCore.BuildInfo.Line}, cross-platform preview on {Environment.OSVersion.Platform}, {s.Host.AudioInfo}") });
-        return [file, emu, view, input, tools, NetplayMenu(c), help];
+        return [file, emu, view, input, tools, DebugMenu(c), NetplayMenu(c), help];
     }
 
     /// <summary>View &gt; TV frame: the styles, the glass, and the handheld games' own frame (shell colour, backlight), as the

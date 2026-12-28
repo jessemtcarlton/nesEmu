@@ -18,9 +18,14 @@ sealed class MainWindow : Window, IAppUi
     readonly AppSession _session;
     readonly AppCommands _commands;
     readonly GameView _view;
+    readonly MusicPlayerPanel _music;
 
     /// <summary>The game view (selftest).</summary>
     internal GameView View => _view;
+    internal MusicPlayerPanel Music => _music;
+
+    /// <summary>The selftest: one step of the window's timer.</summary>
+    internal void TestTick() => Tick();
     readonly Menu _menu = new();
     readonly TextBlock _status = new() { Margin = new Avalonia.Thickness(8, 2), FontSize = 12 };
     readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(16) };
@@ -63,7 +68,12 @@ sealed class MainWindow : Window, IAppUi
         DockPanel.SetDock(_status, Dock.Bottom);
         dock.Children.Add(_menu);
         dock.Children.Add(_status);
-        dock.Children.Add(_view);
+        // the music player shows instead of the picture while it runs (MusicPlayerPanel.cs)
+        _music = new MusicPlayerPanel(session.Host, this, _commands.TogglePause) { IsVisible = false };
+        var middle = new Panel();
+        middle.Children.Add(_view);
+        middle.Children.Add(_music);
+        dock.Children.Add(middle);
         Content = dock;
 
         // tunnel: keys reach the emulator before the menu or focus navigation can take them
@@ -96,6 +106,8 @@ sealed class MainWindow : Window, IAppUi
     void Tick()
     {
         var host = _session.Host;
+        bool music = host.MusicActive;
+        if (_music.IsVisible != music) { _music.IsVisible = music; _view.IsVisible = !music; }
         // controller hotkeys (polled: they have no key events)
         ulong fired = _controllersOpen ? 0 : host.Input.PollPadHotkeys(); // the Controllers window reads the pads itself
         for (int h = 0; fired != 0; h++, fired >>= 1) if ((fired & 1) != 0) _commands.RunHotkey((Hotkey)h);
@@ -278,6 +290,20 @@ sealed class MainWindow : Window, IAppUi
     }
 
     NetplayStatsWindow? _npStats;
+    readonly Dictionary<ToolWindow, Window> _tools = [];
+
+    public async void ShowTool(ToolWindow tool)
+    {
+        var h = _session.Host;
+        if (ToolWindows.HardcoreName(tool) is { } feature && h.HardcoreBlocks(feature)) return;
+        if (!ToolWindows.Offered(tool, h)) { Status(tool == ToolWindow.Cheats ? "Cheats are for NES games." : "Load a game the window can show first."); return; }
+        if (_tools.TryGetValue(tool, out var open)) { open.Activate(); return; }
+        var w = ToolWindows.Create(tool, h, this);
+        if (tool == ToolWindow.Cheats) { await w.ShowDialog(this).ConfigureAwait(true); return; }
+        _tools[tool] = w;
+        w.Closed += (_, _) => _tools.Remove(tool);
+        w.Show(this);
+    }
 
     public void ShowNetplayStats()
     {

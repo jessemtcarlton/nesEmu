@@ -92,8 +92,8 @@ public sealed class PatternViewerForm : ViewerForm
             _pt0Label.Visible = false;
             Add(_sheet0, 8, 2);
             Add(_sheet1, 280, 2);
-            _tips.SetToolTip(_sheet0, "The tile memory this pane shows.");
-            _tips.SetToolTip(_sheet1, "The tile memory this pane shows.");
+            _tips.SetToolTip(_sheet0, ViewerTexts.SheetTip);
+            _tips.SetToolTip(_sheet1, ViewerTexts.SheetTip);
             _sheet0.SelectedIndexChanged += (_, _) => { _show0 = Math.Max(0, _sheet0.SelectedIndex); SafeRefresh(); };
             _sheet1.SelectedIndexChanged += (_, _) => { _show1 = Math.Max(0, _sheet1.SelectedIndex); SafeRefresh(); };
         }
@@ -103,7 +103,7 @@ public sealed class PatternViewerForm : ViewerForm
         lock (host.EmuLock) _perPal = _pal.ColorsPerPalette;
         foreach (var n in _palNames) _palCombo.Items.Add(n);
         _palCombo.SelectedIndex = 0;
-        _tips.SetToolTip(_palCombo, "The palette the pattern tables are drawn with; clicking a row of the palette RAM picks it too.");
+        _tips.SetToolTip(_palCombo, ViewerTexts.PaletteTip);
         Add(_palCombo, 650, 4);
         Add(new Label { Text = "Palette RAM (click a row group to select)", AutoSize = true }, 560, 40);
         Add(_strip, 560, 68);
@@ -113,11 +113,8 @@ public sealed class PatternViewerForm : ViewerForm
         Add(_grid, 8, 366);
         Add(_spriteInfo, 8, 316);
         Add(_tableLabel, 250, 344);
-        foreach (var (name, w) in new[] { ("#", 32), ("X", 30), ("Y", 30), ("Tile", 36), ("Pal", 56), ("Pri", 44), ("H", 30), ("V", 26) })
-            _list.Columns.Add(name, w);
-        Tips.Columns(_list, _tips, "The sprite's number in sprite memory (OAM).", "Its left edge on the screen, in pixels.",
-            "Its top edge on the screen, in pixels.", "The tile it is drawn with.", "Its palette.",
-            "Its priority: in front of the background or behind it.", "Flipped left to right.", "Flipped upside down.");
+        foreach (var (name, w, _) in ViewerTexts.SpriteColumns) _list.Columns.Add(name, w);
+        Tips.Columns(_list, _tips, ViewerTexts.SpriteColumns.Select(c => c.Tip).ToArray());
         // the column widths are 96-DPI values: Theme.Apply (at the end of the constructor) scales them once, so no second pass here
         Add(_list, 250, 366);
         Add(_layerLabel, 560, 344);
@@ -131,7 +128,7 @@ public sealed class PatternViewerForm : ViewerForm
         _palCombo.SelectedIndexChanged += (_, _) => { _selPalette = _palCombo.SelectedIndex; SafeRefresh(); };
         _strip.PaletteClicked += p => { _palCombo.SelectedIndex = p; };
         // the hover reads only what the refresh copied (names, raw values): no core call on the UI thread outside the lock
-        _strip.SwatchHover += i => _info.Text = i < 0 ? "" : $"{_palNames[i / _perPal]} colour {i % _perPal}: ${_raw[i]:X2}";
+        _strip.SwatchHover += i => _info.Text = i < 0 ? "" : ViewerTexts.SwatchLine(_palNames[i / _perPal], i % _perPal, _raw[i]);
         _strip.Group = _perPal;
         _pt0.PixelHover += (x, y) => TileHover(0, x, y);
         _pt1.PixelHover += (x, y) => TileHover(1, x, y);
@@ -154,11 +151,8 @@ public sealed class PatternViewerForm : ViewerForm
         {
             int i = e.ItemIndex;
             var s = _sprites[i];
-            e.Item = new ListViewItem(new[]
-            {
-                i.ToString("D2", CultureInfo.InvariantCulture), $"{s.RawX:X2}", $"{s.RawY:X2}", $"{s.Tile:X2}", PaletteLabel(s.Palette),
-                s.BehindBackground ? "back" : "front", s.FlipX ? "H" : "", s.FlipY ? "V" : "",
-            });
+            string pal = PaletteLabel(s.Palette);
+            e.Item = new ListViewItem(Enumerable.Range(0, ViewerTexts.SpriteColumns.Length).Select(c => ViewerTexts.SpriteCell(i, s, c, pal)).ToArray());
         };
 
         _grid.Overlay = g => DrawHighlight(g, true);
@@ -191,18 +185,14 @@ public sealed class PatternViewerForm : ViewerForm
     void UpdateSpriteInfo()
     {
         int s = _hoverSprite >= 0 ? _hoverSprite : _selSprite;
-        if (s < 0 || s >= _sprites.Length) { _spriteInfo.Text = "Hover or click a sprite."; return; }
-        var v = _sprites[s];
-        _spriteInfo.Text = $"Sprite {s}: X={v.RawX} Y={v.RawY} tile=${v.Tile:X2} pal={v.Palette} " +
-            $"{(v.BehindBackground ? "behind BG" : "in front")}{(v.FlipX ? " flipH" : "")}{(v.FlipY ? " flipV" : "")}  {v.Width}x{v.Height}{(v.Note is { } note ? "  " + note : "")}";
+        if (s < 0 || s >= _sprites.Length) { _spriteInfo.Text = ViewerTexts.NoSprite; return; }
+        _spriteInfo.Text = ViewerTexts.SpriteLine(s, _sprites[s]);
     }
 
     void TileHover(int sheet, int x, int y)
     {
         if (x < 0 || sheet >= _sheets.Length) { _info.Text = ""; return; }
-        var info = _sheets[sheet];
-        int tile = (y / 8) * info.Columns + x / 8;
-        _info.Text = $"{info.Name}  tile ${tile:X2}  address ${info.BaseAddress + tile * info.BytesPerTile:X4}";
+        _info.Text = ViewerTexts.TileLine(_sheets[sheet], x, y);
     }
 
     /// <summary>The core's name for a sprite's palette ("Sprite 1", "OBP0", "Object 3"); the number when the core has no such palette.</summary>

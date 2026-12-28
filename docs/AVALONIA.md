@@ -110,7 +110,8 @@ unverified until someone runs it), **shared** (works through the shared host wit
 | Exit auto state ("on close") | built |
 | Multi-disc, FDS sides, Sega CD / FM Towns media menus | FDS "next side" hotkey only; no media menus |
 | NSF player view | no (NSF files play through the host; the player view is missing) |
-| Music player view (GBS, VGM, SPC, SID, HES, KSS, SAP, GSF, playlists), Add to playlist | no (the shared host opens and plays them: `EmulatorHost.Music.cs`; the Windows app's `MusicPlayerView` has no Avalonia counterpart yet, so there is no list, transport or editing) |
+| Music player view (GBS, VGM, SPC, SID, HES, KSS, SAP, GSF, playlists) | done (`MusicPlayerPanel` shows instead of the picture; the list, its editing, Edit track, open and save a list, WAV export, seek and transport are `NesEmu.MusicPlayerModel`, which the Windows app's view now uses too; selftest: a generated SAP playlist plays, Next, a track edited, the list saved, a shot, the picture back after a game) |
+| Add to playlist (NSF player) | no (comes with the NSF player view) |
 
 ### Picture
 
@@ -174,7 +175,10 @@ unverified until someone runs it), **shared** (works through the shared host wit
 | Netplay | done: the Netplay menu (host, join, disconnect, session speed, statistics, sending games, No-Intro DAT names) and the Host / Join and statistics windows, on a model shared with the Windows app (`NetplayDialog`, `NetplayJoinProvider`). Selftest: the windows shot with their tips, the speed box's refusals, and a real loopback session (this app hosts, a second host in the process joins with its game found in its recent files), the statistics, session speed 125% on both sides, disconnect. Between two computers, and with the Windows app: unverified |
 | RetroAchievements | done: Tools > RetroAchievements (user line, log in / out, switch user, profile and game pages, hardcore mode asked as in the Windows app) and the Achievements & leaderboards window (picture, badges, game line, rows that open their pages), texts shared with the Windows app (`AchievementTexts`); popups in the game window. Selftest against the shared in-process stand-in server (`RaStandIn`, also the Windows app's): login, token kept, set fetched, popup, the window's lines, badges, links, hardcore on and off, logout, shots. No Windows notifications or unlock sound (Windows app only) |
 | Lua scripting | partly: Tools > Run a Lua script…, Restart, Stop (no editor or console window) |
-| Debugger, memory / pattern / nametable viewers, RAM search, cheats, CDL | no |
+| Memory viewer, pattern tables & sprites, nametable (background) viewer | done (Debug menu; `MemoryWindow`, `TilesWindow`, `LayersViewerWindow` read the shared `NesCore.Inspect` interfaces; texts in `NesEmu.ViewerTexts`; selftest: a RAM byte edited by typed hex digits, the tiles, palettes and 64 sprites, the four nametables, hovers, shots, tips) |
+| RAM search | done (Tools > RAM search; the search, address list and texts are `NesEmu.RamSearchModel`, which the Windows app's window now uses too; selftest: first and next scan, a value typed, a frozen row held, a bad address refused) |
+| Cheats | done (Tools > Cheats, NES; `NesEmu.CheatEditing` for both apps; the paste box and the cheat database; selftest: a bad code refused, a RAM code that holds its byte, ticked off and removed) |
+| Debugger, code/data logger, CPU / PPU status, audio viewer | no |
 | Patches (IPS / BPS / UPS) | done (File > Patch: apply, open a game with a patch, remove, the remembered patches of the game, the battery-save copy question, a patch dropped on the window; selftest opens a game with an IPS patch and removes it) |
 | Pocket Camera, Game Boy sensors | no camera (`NoCamera`); tilt from the controller only |
 | Windows toasts | Windows-only; an SDL or desktop notification later |

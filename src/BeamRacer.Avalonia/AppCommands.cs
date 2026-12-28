@@ -37,6 +37,9 @@ interface IAppUi
     void ShowNetplay(bool host);
     /// <summary>Netplay &gt; Statistics.</summary>
     void ShowNetplayStats();
+
+    /// <summary>Opens a tool or debug window (one of each; Cheats as a dialog).</summary>
+    void ShowTool(ToolWindow tool);
     /// <summary>A folder (null: cancelled).</summary>
     Task<string?> PickFolder(string title);
     /// <summary>Opens a web page in the browser.</summary>

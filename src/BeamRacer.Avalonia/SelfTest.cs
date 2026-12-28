@@ -70,6 +70,7 @@ static partial class SelfTest
         Windows(session, commands, ui, rom, outDir);
         host.SpeedPercent = 0; // as fast as it goes
         foreach (var game in new[] { rom }.Concat(also)) RunGame(session, commands, ui, menus, capture, game, outDir);
+        if (commands.OpenGame(rom)) MusicChecks(session, commands, rom, outDir); // SelfTest.Music.cs
         Check(_heard > 0, $"sound not silent in {_heard} of {also.Count + 1} games (a silent NES test ROM counts when its APU tone is heard)");
         Console.WriteLine(_fail == 0 ? $"selftest ok: out={Path.GetFullPath(outDir)}" : $"selftest: {_fail} failure(s)");
         return _fail == 0 ? 0 : 1;
@@ -168,6 +169,7 @@ static partial class SelfTest
         finally { host.SetPausedSynced(false); }
 
         LayersMenuCheck(host, menus, tag);
+        if (!_toolsChecked && host.NesActive) ToolChecks(session, ui, menus, tag); // SelfTest.Tools.cs
 
         // Close game: back to no game, the menus show every system again
         commands.CloseGame();
@@ -425,6 +427,8 @@ static partial class SelfTest
         public List<bool> NetplayShown { get; } = [];
         public void ShowNetplay(bool host) => NetplayShown.Add(host);
         public void ShowNetplayStats() { }
+        public List<ToolWindow> Tools { get; } = [];
+        public void ShowTool(ToolWindow tool) => Tools.Add(tool);
         public Task<string?> PickFolder(string title) => Task.FromResult(Files.Count > 0 ? Files.Dequeue() : null);
         public void ShowRaLogin() => RaLogins++;
         public void ShowAchievements() { }

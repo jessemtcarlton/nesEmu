@@ -1,33 +1,16 @@
 using NesCore;
-using System.Globalization;
 
 namespace NesEmu.Viewers;
 
 /// <summary>
 /// Tools > RAM Search (Ctrl+F): Cheat-Engine-style search of CPU RAM / PRG-RAM with First/Next scan, an address list with
 /// live values, poke and freeze (frozen values are re-written at the start of every frame), export to the cheat list,
-/// per-ROM persistence (&lt;rom&gt;.ramwatch.json). Live values refresh at ~10 Hz.
+/// per-ROM persistence (&lt;rom&gt;.ramwatch.json). The search, the list's edits and the texts are the shared
+/// <see cref="RamSearchModel"/> (the cross-platform app's window draws the same model); this form only draws it.
 /// </summary>
 public sealed class RamSearchForm : ViewerForm
 {
-    static readonly (string Label, ScanCompare Cmp)[] FirstKinds =
-    {
-        ("Exact value", ScanCompare.Equal), ("Unknown initial value", ScanCompare.Unknown), ("Greater than…", ScanCompare.Greater),
-        ("Less than…", ScanCompare.Less), ("Between…", ScanCompare.Between), ("Not equal to…", ScanCompare.NotEqual),
-    };
-    static readonly (string Label, ScanCompare Cmp)[] NextKinds =
-    {
-        ("Exact value", ScanCompare.Equal), ("Not equal to…", ScanCompare.NotEqual), ("Greater than…", ScanCompare.Greater), ("Less than…", ScanCompare.Less),
-        ("Between…", ScanCompare.Between), ("Increased", ScanCompare.Increased), ("Decreased", ScanCompare.Decreased),
-        ("Increased by…", ScanCompare.IncreasedBy), ("Decreased by…", ScanCompare.DecreasedBy), ("Changed", ScanCompare.Changed),
-        ("Unchanged", ScanCompare.Unchanged), ("Equal to first scan", ScanCompare.EqualToFirst), ("Different from first scan", ScanCompare.NotEqualToFirst),
-    };
-    static readonly (string Label, int Size, bool BE)[] Sizes =
-    {
-        ("1 byte", 1, false), ("2 bytes (little endian)", 2, false), ("2 bytes (big endian)", 2, true), ("3 bytes (little endian)", 3, false),
-        ("3 bytes (big endian)", 3, true), ("4 bytes (little endian)", 4, false), ("4 bytes (big endian)", 4, true),
-    };
-
+    readonly RamSearchModel _m;
     readonly ComboBox _kind = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 170 };
     readonly ComboBox _size = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 150 };
     readonly CheckBox _signed = new() { Text = "Signed", AutoSize = true };
@@ -51,35 +34,28 @@ public sealed class RamSearchForm : ViewerForm
     };
     readonly TextBox _addAddr = new() { Width = 120, PlaceholderText = "Address ($00D2)" };
     readonly ToolStripStatusLabel _status = new();
-
-    RamSearch? _search;
-    byte[] _snap = Array.Empty<byte>();
-    int[] _flash = Array.Empty<int>();   // per search-space index: refresh ticks left to highlight a live change
-    bool _builtKinds, _kindsFirst = true;
-    /// <summary>The game the search and the list were made for (a NES cartridge or a Game Boy cartridge).</summary>
-    object? _cart;
-    bool _updatingGrid;
-
+    bool _updatingGrid, _filling, _kindsActive;
 
     readonly ToolTip _tips = Tips.Track(new ToolTip());
 
     public RamSearchForm(EmulatorHost host) : base(host, "RAM Search")
     {
+        _m = new RamSearchModel(host);
         Disposed += (_, _) => _tips.Dispose(); // the window's one ToolTip
-        _tips.SetToolTip(_undo, "Back to the previous result.");
-        _tips.SetToolTip(_reset, "Forget the search.");
-        _tips.SetToolTip(_kind, "How each address's value is compared: with the values typed, or with its value at the last scan.");
-        _tips.SetToolTip(_size, "How many bytes make one value, and their order.");
-        _tips.SetToolTip(_signed, "Read values as signed numbers (-128 to 127 for one byte).");
-        _tips.SetToolTip(_bcd, "Read values as decimal digits, one per nibble, as many games keep scores.");
-        _tips.SetToolTip(_hex, "Type and show values in hexadecimal.");
-        _tips.SetToolTip(_prg, "Search the cartridge's work RAM at $6000-$7FFF as well as the console's RAM.");
-        _tips.SetToolTip(_first, "Start a search: every address that matches is a result (Enter).");
-        _tips.SetToolTip(_next, "Keep only the results that still match (Enter).");
+        _tips.SetToolTip(_undo, RamSearchModel.UndoTip);
+        _tips.SetToolTip(_reset, RamSearchModel.ResetTip);
+        _tips.SetToolTip(_kind, RamSearchModel.KindTip);
+        _tips.SetToolTip(_size, RamSearchModel.SizeTip);
+        _tips.SetToolTip(_signed, RamSearchModel.SignedTip);
+        _tips.SetToolTip(_bcd, RamSearchModel.BcdTip);
+        _tips.SetToolTip(_hex, RamSearchModel.HexTip);
+        _tips.SetToolTip(_prg, RamSearchModel.PrgTip);
+        _tips.SetToolTip(_first, RamSearchModel.FirstTip);
+        _tips.SetToolTip(_next, RamSearchModel.NextTip);
         ClientSize = new Size(860, 640);
         MinimumSize = new Size(760, 480);
 
-        foreach (var s in Sizes) _size.Items.Add(s.Label);
+        foreach (var s in RamSearchModel.Sizes) _size.Items.Add(s.Label);
         _size.SelectedIndex = 0;
 
         var row1 = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(4, 4, 0, 0), WrapContents = true };
@@ -92,23 +68,22 @@ public sealed class RamSearchForm : ViewerForm
         row2.Controls.Add(_signed); row2.Controls.Add(_bcd); row2.Controls.Add(_hex); row2.Controls.Add(_prg); row2.Controls.Add(_info);
 
         _results.Columns.Add("Address", 95); _results.Columns.Add("Value", 110); _results.Columns.Add("Previous", 110); _results.Columns.Add("First scan", 120);
-        Tips.Columns(_results, _tips, "Where the value is in memory.", "The value now, updated while the game runs.",
-            "The value at the last scan.", "The value at the first scan.");
+        Tips.Columns(_results, _tips, RamSearchModel.ResultColumnTips);
 
         // address list
         _grid.Columns.Add(new DataGridViewCheckBoxColumn { HeaderText = "Freeze", Width = 50, Name = "freeze" });
         _grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Description", Width = 220, Name = "desc" });
         _grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Address", Width = 70, Name = "addr" });
         var typeCol = new DataGridViewComboBoxColumn { HeaderText = "Type", Width = 190, Name = "type", FlatStyle = FlatStyle.Flat };
-        foreach (var s in Sizes) foreach (var fmt in FormatsFor(s.Size, s.BE)) typeCol.Items.Add(fmt.ToString());
+        foreach (var fmt in RamSearchModel.AllFormats) typeCol.Items.Add(fmt.ToString());
         _grid.Columns.Add(typeCol);
         _grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Value (editable)", Width = 140, Name = "value" });
         _grid.Columns["addr"]!.ReadOnly = true;
-        _grid.Columns["freeze"]!.ToolTipText = "Tick to hold the value: it is written back at the start of every frame.";
-        _grid.Columns["desc"]!.ToolTipText = "Your name for the value; double-click to edit.";
-        _grid.Columns["addr"]!.ToolTipText = "Where the value is in memory.";
-        _grid.Columns["type"]!.ToolTipText = "How the value is read: its size, byte order and number format.";
-        _grid.Columns["value"]!.ToolTipText = "The value now; type a new one to write it into memory.";
+        _grid.Columns["freeze"]!.ToolTipText = RamSearchModel.FreezeTip;
+        _grid.Columns["desc"]!.ToolTipText = RamSearchModel.DescriptionTip;
+        _grid.Columns["addr"]!.ToolTipText = RamSearchModel.ResultColumnTips[0];
+        _grid.Columns["type"]!.ToolTipText = RamSearchModel.TypeTip;
+        _grid.Columns["value"]!.ToolTipText = RamSearchModel.EditValueTip;
         DpiUi.ScaleColumns(_grid);
         _grid.DefaultCellStyle.Font = new Font("Consolas", 9.5f);
 
@@ -118,10 +93,10 @@ public sealed class RamSearchForm : ViewerForm
         var toCheat = new Button { Text = "Add to cheat list", AutoSize = true };
         var del = new Button { Text = "Remove", AutoSize = true };
         addRow.Controls.Add(new Label { Text = "Address list", AutoSize = true, Font = new Font(Font, FontStyle.Bold), Margin = new Padding(0, 6, 12, 0) });
-        _tips.SetToolTip(addSel, "Put the selected results in the address list (Enter or double-click).");
-        _tips.SetToolTip(addMan, "Put the address typed beside it in the address list (Enter).");
-        _tips.SetToolTip(toCheat, "Add the selected rows to the game's cheat list as RAM codes (NES games).");
-        _tips.SetToolTip(del, "Remove the selected rows from the address list (Delete).");
+        _tips.SetToolTip(addSel, RamSearchModel.AddResultsTip);
+        _tips.SetToolTip(addMan, RamSearchModel.AddAddressTip);
+        _tips.SetToolTip(toCheat, RamSearchModel.ToCheatTip);
+        _tips.SetToolTip(del, RamSearchModel.RemoveTip);
         addRow.Controls.Add(addSel); addRow.Controls.Add(_addAddr); addRow.Controls.Add(addMan); addRow.Controls.Add(toCheat); addRow.Controls.Add(del);
 
         var top = new Panel { Dock = DockStyle.Fill };
@@ -133,22 +108,25 @@ public sealed class RamSearchForm : ViewerForm
         var ss = new StatusStrip(); ss.Items.Add(_status);
         Controls.Add(split); Controls.Add(ss);
 
-        BuildKinds(true);
-        _kind.SelectedIndexChanged += (_, _) => UpdateEnabled();
-        _first.Click += (_, _) => DoFirst();
-        _next.Click += (_, _) => DoNext();
-        _undo.Click += (_, _) => { if (_search != null && _search.Undo()) { AfterScan(); } };
-        _reset.Click += (_, _) => DoReset();
-        _v1.KeyDown += (_, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; (_search is { Active: true } ? _next : _first).PerformClick(); } };
-        _v2.KeyDown += (_, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; (_search is { Active: true } ? _next : _first).PerformClick(); } };
-        _bcd.CheckedChanged += (_, _) => { if (_bcd.Checked) _signed.Checked = false; _signed.Enabled = !_bcd.Checked; };
+        _kind.SelectedIndexChanged += (_, _) => { if (_filling) return; _m.KindIndex = _kind.SelectedIndex; UpdateEnabled(); };
+        _size.SelectedIndexChanged += (_, _) => _m.SizeIndex = _size.SelectedIndex;
+        _signed.CheckedChanged += (_, _) => _m.Signed = _signed.Checked;
+        _hex.CheckedChanged += (_, _) => { _m.Hex = _hex.Checked; _results.Invalidate(); };
+        _prg.CheckedChanged += (_, _) => _m.IncludePrgRam = _prg.Checked;
+        _first.Click += (_, _) => { if (_m.First(_v1.Text, _v2.Text)) AfterScan(); else Said(); };
+        _next.Click += (_, _) => { if (_m.Next(_v1.Text, _v2.Text)) AfterScan(); else Said(); };
+        _undo.Click += (_, _) => { if (_m.Undo()) AfterScan(); };
+        _reset.Click += (_, _) => { _m.Reset(); AfterScan(); };
+        _v1.KeyDown += (_, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; (_m.Active ? _next : _first).PerformClick(); } };
+        _v2.KeyDown += (_, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; (_m.Active ? _next : _first).PerformClick(); } };
+        _bcd.CheckedChanged += (_, _) => { _m.Bcd = _bcd.Checked; if (_bcd.Checked) _signed.Checked = false; _signed.Enabled = !_bcd.Checked; };
         _results.RetrieveVirtualItem += OnRetrieve;
         _results.DoubleClick += (_, _) => AddSelectedResults();
         _results.KeyDown += (_, e) => { if (e.KeyCode == Keys.Enter) AddSelectedResults(); };
         addSel.Click += (_, _) => AddSelectedResults();
         addMan.Click += (_, _) => AddManual();
         _addAddr.KeyDown += (_, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; AddManual(); } };
-        toCheat.Click += (_, _) => ExportCheats();
+        toCheat.Click += (_, _) => { _m.ToCheats(SelectedEntries()); Said(); };
         del.Click += (_, _) => RemoveSelectedRows();
         _grid.KeyDown += (_, e) => { if (e.KeyCode == Keys.Delete && !_grid.IsCurrentCellInEditMode) RemoveSelectedRows(); };
         _grid.CurrentCellDirtyStateChanged += (_, _) => { if (_grid.IsCurrentCellDirty && _grid.CurrentCell is DataGridViewCheckBoxCell or DataGridViewComboBoxCell) _grid.CommitEdit(DataGridViewDataErrorContexts.Commit); };
@@ -161,22 +139,12 @@ public sealed class RamSearchForm : ViewerForm
         var mMem = new ToolStripMenuItem("Show in memory viewer");
         menu.Items.AddRange(new ToolStripItem[] { mHex, mBreak, mMem });
         _grid.ContextMenuStrip = menu;
-        mHex.Click += (_, _) => { foreach (var e in SelectedEntries()) e.Hex = !e.Hex; Host.WatchChanged(); };
-        mBreak.Click += (_, _) =>
-        {
-            foreach (var e in SelectedEntries())
-                lock (Host.EmuLock)
-                {
-                    var d = Host.NesActive ? Nes.Debugger : null;
-                    if (d == null) { _status.Text = "Open the debugger first (Debug > Debugger) to use watchpoints."; return; }
-                    d.AddWatchpoint((ushort)e.Address, (ushort)(e.Address + e.Format.Size - 1), false, true);
-                    _status.Text = $"Watchpoint added for writes to ${e.Address:X4}; emulation pauses in the debugger when it is written.";
-                }
-        };
+        mHex.Click += (_, _) => _m.ToggleHex(SelectedEntries());
+        mBreak.Click += (_, _) => { _m.BreakOnWrite(SelectedEntries()); Said(); };
         mMem.Click += (_, _) => Application.OpenForms.OfType<MainForm>().FirstOrDefault()?.ShowMemory();
 
         UpdateEnabled();
-        Load += (_, _) => { SyncRom(); };
+        Load += (_, _) => SyncGrid(true);
         Theme.Apply(this, keepFont: true);
         this.AutoScale96();
     }
@@ -184,223 +152,95 @@ public sealed class RamSearchForm : ViewerForm
     static Label Lbl(string t) => new() { Text = t, AutoSize = true, Margin = new Padding(8, 6, 3, 0) };
 
     /// <summary>--selftest helpers: scripted first scan / next scan + address list so a screenshot shows something.</summary>
-    public void DemoFirst() { _kind.SelectedIndex = 1; DoFirst(); }
-    public void DemoNext()
-    {
-        _kind.SelectedIndex = Array.FindIndex(NextKinds, k => k.Cmp == ScanCompare.Changed);
-        DoNext();
-        if (_search == null) return;
-        for (int k = 0; k < Math.Min(4, _search.Count); k++) AddEntry(_search.Address(k), _search.Format);
-        lock (Host.EmuLock) if (Nes.Watch.Items.Count > 0) { Nes.Watch.SetFrozen(Host.Core, Nes.Watch.Items[0], true); Nes.Watch.Items[0].Description = "demo (frozen)"; }
-        Host.WatchChanged();
-        SyncGrid(true);
-    }
+    public void DemoFirst() { _m.DemoFirst(); AfterScan(); }
+    public void DemoNext() { _m.DemoNext(); AfterScan(); SyncGrid(true); }
 
-    static IEnumerable<RamFormat> FormatsFor(int size, bool be)
-    {
-        yield return new RamFormat(size, false, be);
-        yield return new RamFormat(size, true, be);
-        yield return new RamFormat(size, false, be, true);
-    }
+    void Said() => _status.Text = _m.Status;
 
-    RamFormat CurFormat()
-    {
-        var s = Sizes[Math.Max(0, _size.SelectedIndex)];
-        return new RamFormat(s.Size, _signed.Checked && !_bcd.Checked, s.BE, _bcd.Checked);
-    }
-
-    void BuildKinds(bool first)
-    {
-        if (_builtKinds && _kindsFirst == first) return;
-        _builtKinds = true; _kindsFirst = first;
-        var list = first ? FirstKinds : NextKinds;
-        var cur = _kind.SelectedIndex >= 0 && _kind.SelectedIndex < _kind.Items.Count ? (_kind.SelectedItem as string) : null;
-        _kind.Items.Clear();
-        foreach (var k in list) _kind.Items.Add(k.Label);
-        int idx = cur == null ? -1 : Array.FindIndex(list, k => k.Label == cur);
-        _kind.SelectedIndex = idx >= 0 ? idx : 0;
-    }
-
-    ScanCompare CurCompare() => (_kindsFirst ? FirstKinds : NextKinds)[Math.Max(0, _kind.SelectedIndex)].Cmp;
-
-    static bool NeedsValue(ScanCompare c) => c is ScanCompare.Equal or ScanCompare.NotEqual or ScanCompare.Greater or ScanCompare.Less
-        or ScanCompare.GreaterOrEqual or ScanCompare.LessOrEqual or ScanCompare.Between or ScanCompare.IncreasedBy or ScanCompare.DecreasedBy;
-
+    /// <summary>The scan types offered (a first or a next scan's) and what can be changed now.</summary>
     void UpdateEnabled()
     {
-        bool active = _search is { Active: true };
-        BuildKinds(!active);
-        var c = CurCompare();
-        _v1.Enabled = NeedsValue(c);
-        _v2.Enabled = c == ScanCompare.Between;
-        _first.Text = active ? "New scan" : "First scan";
-        _next.Enabled = active;
-        _undo.Enabled = _search is { CanUndo: true };
-        _reset.Enabled = active;
-        _size.Enabled = _signed.Enabled = _bcd.Enabled = !active;
-        if (_bcd.Checked) _signed.Enabled = false;
-        _prg.Enabled = !active;
-        _hex.Enabled = true;
-    }
-
-    bool ParseValues(RamFormat fmt, ScanCompare c, out long v1, out long v2)
-    {
-        v1 = v2 = 0;
-        if (NeedsValue(c) && !fmt.TryParse(_v1.Text, _hex.Checked, out v1)) { _status.Text = $"Enter a valid value ({fmt}: {fmt.Range.min}..{fmt.Range.max}; prefix $ for hex)."; _v1.Focus(); return false; }
-        if (c == ScanCompare.Between && !fmt.TryParse(_v2.Text, _hex.Checked, out v2)) { _status.Text = "Enter the upper bound of the range."; _v2.Focus(); return false; }
-        return true;
-    }
-
-    void DoFirst()
-    {
-        if (!Host.IsLoaded) { _status.Text = "Load a ROM first."; return; }
-        if (_search is { Active: true }) { DoReset(); return; } // "New scan"
-        var fmt = CurFormat();
-        var c = CurCompare();
-        if (!ParseValues(fmt, c, out long v1, out long v2)) return;
-        lock (Host.EmuLock)
+        bool active = _m.Active;
+        if (_kind.Items.Count == 0 || _kindsActive != active)
         {
-            _search = Host.NesActive ? RamSearch.ForNes(Nes, _prg.Checked && Nes.Cart != null) : RamSearch.ForCore(Host.Core); // Game Boy: work, high and cartridge RAM
-            _search.FirstScan(fmt, c, v1, v2);
-            _snap = _search.Capture();
+            _kindsActive = active;
+            _filling = true;
+            _kind.Items.Clear();
+            foreach (var k in _m.Kinds) _kind.Items.Add(k.Label);
+            _filling = false;
         }
-        _flash = new int[_snap.Length];
-        _cart = Game;
-        AfterScan();
-    }
-
-    void DoNext()
-    {
-        if (_search is not { Active: true }) return;
-        var fmt = _search.Format;
-        var c = CurCompare();
-        if (!ParseValues(fmt, c, out long v1, out long v2)) return;
-        lock (Host.EmuLock) { _search.NextScan(c, v1, v2); _snap = _search.Capture(); }
-        AfterScan();
-    }
-
-    void DoReset()
-    {
-        _search?.Reset(); _search = null;
-        _results.VirtualListSize = 0;
-        _info.Text = ""; _status.Text = "Search reset.";
-        UpdateEnabled();
+        if (_kind.SelectedIndex != _m.KindIndex) { _filling = true; _kind.SelectedIndex = _m.KindIndex; _filling = false; }
+        _v1.Enabled = _m.NeedsValue;
+        _v2.Enabled = _m.NeedsSecondValue;
+        _first.Text = _m.FirstButton;
+        _next.Enabled = active;
+        _undo.Enabled = _m.CanUndo;
+        _reset.Enabled = active;
+        _size.Enabled = _bcd.Enabled = !active;
+        _signed.Enabled = !active && !_bcd.Checked;
+        _prg.Enabled = _m.PrgRamChoice;
+        _hex.Enabled = true;
     }
 
     void AfterScan()
     {
-        if (_search == null) return;
-        _results.VirtualListSize = _search.Count;
+        _results.VirtualListSize = _m.Count;
         _results.Invalidate();
-        _info.Text = _search.Active ? $"{_search.Count:N0} {(_search.Count == 1 ? "result" : "results")} after scan {_search.ScanCount}" : "";
-        _status.Text = _search.Count == 0 ? "No matches. Undo, or Reset and start a new scan." : "";
+        _info.Text = _m.Info;
+        Said();
         UpdateEnabled();
     }
 
-    string Fmt(long v) => _search == null ? "" : _search.Format.Format(v, _hex.Checked);
-
-    bool[] _rowDirty = Array.Empty<bool>();
     /// <summary>Repaints only the visible result rows whose value or highlight changed (a full ListView repaint every frame is costly).</summary>
     void RedrawChangedRows()
     {
-        var s = _search;
         int n = _results.VirtualListSize;
-        if (s == null || n == 0) return;
+        if (n == 0) return;
         int top = _results.TopItem?.Index ?? 0;
         int rowH = Math.Max(1, _results.GetItemRect(top).Height);
         int last = Math.Min(n - 1, top + _results.ClientSize.Height / rowH + 1);
-        for (int k = top; k <= last; k++)
-        {
-            int idx = IndexOf(s, k);
-            if (idx >= 0 && idx < _rowDirty.Length && _rowDirty[idx]) _results.RedrawItems(k, k, true);
-        }
+        for (int k = top; k <= last; k++) if (_m.RowChanged(k)) _results.RedrawItems(k, k, true);
     }
 
     void OnRetrieve(object? sender, RetrieveVirtualItemEventArgs e)
     {
-        var s = _search;
-        if (s == null || e.ItemIndex >= s.Count) { e.Item = new ListViewItem("?"); return; }
+        if (e.ItemIndex >= _m.Count) { e.Item = new ListViewItem("?"); return; }
         int k = e.ItemIndex;
-        var it = new ListViewItem("$" + s.Address(k).ToString("X4", CultureInfo.InvariantCulture));
-        it.SubItems.Add(Fmt(s.ValueIn(k, _snap)));
-        it.SubItems.Add(Fmt(s.Previous(k)));
-        it.SubItems.Add(Fmt(s.First(k)));
-        int idx = IndexOf(s, k);
-        if (idx >= 0 && idx < _flash.Length && _flash[idx] > 0) it.ForeColor = Theme.Amber;
+        var (now, previous, first) = _m.Values(k);
+        var it = new ListViewItem(_m.AddressText(k));
+        it.SubItems.Add(now);
+        it.SubItems.Add(previous);
+        it.SubItems.Add(first);
+        if (_m.Flashing(k)) it.ForeColor = Theme.Amber;
         e.Item = it;
     }
 
-    // linear-space index of result k (ToCpu is monotonic, so invert via regions)
-    static int IndexOf(RamSearch s, int k)
-    {
-        int a = s.Address(k);
-        foreach (var r in s.Regions) if (a >= r.CpuBase && a < r.CpuBase + r.Length) return r.Start + a - r.CpuBase;
-        return -1;
-    }
-
     // ------------------------------------------------------------------ address list
-    IEnumerable<WatchEntry> SelectedEntries()
+    List<WatchEntry> SelectedEntries()
         => _grid.SelectedRows.Cast<DataGridViewRow>().Select(r => r.Tag).OfType<WatchEntry>().ToList();
 
     void AddSelectedResults()
     {
-        if (_search == null) return;
-        var fmt = _search.Format;
-        foreach (int k in _results.SelectedIndices.Cast<int>().Take(200))
-            AddEntry(_search.Address(k), fmt);
-        Host.WatchChanged();
+        _m.AddResults(_results.SelectedIndices.Cast<int>());
+        SyncGrid(true);
     }
 
     void AddManual()
     {
-        if (!int.TryParse(_addAddr.Text.Trim().TrimStart('$'), System.Globalization.NumberStyles.HexNumber, null, out int a) || a < 0 || (a > 0xFFFF && Host.Core is Nes))
-        { _status.Text = "Enter an address in hex, e.g. 075A."; return; }
-        AddEntry(a, CurFormat());
-        Host.WatchChanged();
+        if (!_m.AddAddress(_addAddr.Text)) { Said(); return; }
         _addAddr.Clear();
-    }
-
-    void AddEntry(int addr, RamFormat fmt)
-    {
-        lock (Host.EmuLock) Nes.Watch.Add(addr, fmt, "", _hex.Checked);
         SyncGrid(true);
     }
 
     void RemoveSelectedRows()
     {
-        var sel = SelectedEntries().ToList();
-        if (sel.Count == 0) return;
-        lock (Host.EmuLock) { foreach (var e in sel) Nes.Watch.Items.Remove(e); }
-        Host.WatchChanged();
+        _m.Remove(SelectedEntries());
         SyncGrid(true);
     }
-
-    void ExportCheats()
-    {
-        int n = 0;
-        var sel = SelectedEntries().ToList();
-        if (sel.Count == 0) { _status.Text = "Select address-list rows first."; return; }
-        if (!Host.NesActive) { _status.Text = "Cheat codes are for NES games only."; return; }
-        lock (Host.EmuLock) foreach (var e in sel) n += Nes.Watch.ExportCheats(Nes, e);
-        Host.CheatsChanged();
-        _status.Text = n == 0 ? "Nothing exported (only RAM/PRG-RAM addresses can become cheats)." : $"Added {n} RAM cheat code(s) to Tools > Cheats.";
-    }
-
-    /// <summary>The running game's cartridge, whichever console runs it.</summary>
-    object? Game => Host.NesActive ? Nes.Cart : Host.GameImage;
-
-    void SyncRom()
-    {
-        if (_cart != Game && _cart != null) { _search?.Reset(); _search = null; _results.VirtualListSize = 0; _info.Text = ""; UpdateEnabled(); }
-        _prg.Enabled = Host.NesActive; // the Game Boy's search always covers its cartridge RAM
-        _cart = Game;
-        SyncGrid(true);
-    }
-
 
     void SyncGrid(bool force)
     {
-        var items = Nes.Watch.Items;
+        var items = _m.Entries;
         if (!force && _grid.Rows.Count == items.Count) return;
         _updatingGrid = true;
         try
@@ -408,7 +248,7 @@ public sealed class RamSearchForm : ViewerForm
             _grid.Rows.Clear();
             foreach (var e in items.ToArray())
             {
-                int i = _grid.Rows.Add(e.Frozen, e.Description, "$" + e.Address.ToString("X4", CultureInfo.InvariantCulture), e.Format.ToString(), "");
+                int i = _grid.Rows.Add(e.Frozen, e.Description, RamSearchModel.AddressText(e), e.Format.ToString(), "");
                 _grid.Rows[i].Tag = e;
             }
         }
@@ -416,23 +256,15 @@ public sealed class RamSearchForm : ViewerForm
         RefreshGridValues();
     }
 
-    readonly Dictionary<WatchEntry, long> _gridValues = new();
-    void ReadGridValues()
-    {
-        _gridValues.Clear();
-        for (int i = 0; i < _grid.Rows.Count; i++)
-            if (_grid.Rows[i].Tag is WatchEntry e) _gridValues[e] = WatchList.Read(Host.Core, e);
-    }
-
     void RefreshGridValues()
     {
         var cell = _grid.CurrentCell;
         for (int i = 0; i < _grid.Rows.Count; i++)
         {
-            if (_grid.Rows[i].Tag is not WatchEntry e || !_gridValues.TryGetValue(e, out long v)) continue;
+            if (_grid.Rows[i].Tag is not WatchEntry e) continue;
             var c = _grid.Rows[i].Cells["value"];
             if (_grid.IsCurrentCellInEditMode && cell == c) continue;
-            string t = e.Format.Format(v, e.Hex);
+            string t = _m.ValueText(e);
             if ((string?)c.Value != t) { _updatingGrid = true; c.Value = t; _updatingGrid = false; }
             var back = e.Frozen ? Theme.Lit : Theme.Void;
             if (_grid.Rows[i].DefaultCellStyle.BackColor != back) _grid.Rows[i].DefaultCellStyle.BackColor = back; // setting it repaints the row
@@ -444,58 +276,23 @@ public sealed class RamSearchForm : ViewerForm
         if (_updatingGrid || ev.RowIndex < 0 || _grid.Rows[ev.RowIndex].Tag is not WatchEntry e) return;
         string col = _grid.Columns[ev.ColumnIndex].Name;
         var cellVal = _grid.Rows[ev.RowIndex].Cells[ev.ColumnIndex].Value;
-        lock (Host.EmuLock)
+        switch (col)
         {
-            switch (col)
-            {
-                case "freeze": Nes.Watch.SetFrozen(Host.Core, e, cellVal is true); break;
-                case "desc": e.Description = (cellVal as string) ?? ""; break;
-                case "type":
-                    foreach (var s in Sizes)
-                        foreach (var f in FormatsFor(s.Size, s.BE))
-                            if (f.ToString() == cellVal as string) { e.Format = f; if (e.Frozen) Nes.Watch.SetFrozen(Host.Core, e, true); }
-                    break;
-                case "value":
-                    if (e.Format.TryParse((cellVal as string) ?? "", e.Hex, out long v))
-                    {
-                        WatchList.Poke(Host.Core, e, v);
-                        if (e.Frozen) e.FrozenValue = v;
-                    }
-                    else _status.Text = $"Invalid value for {e.Format} ({e.Format.Range.min}..{e.Format.Range.max}).";
-                    break;
-            }
+            case "freeze": _m.SetFrozen(e, cellVal is true); break;
+            case "desc": _m.SetDescription(e, (cellVal as string) ?? ""); break;
+            case "type": _m.SetFormat(e, (cellVal as string) ?? ""); break;
+            case "value": if (!_m.SetValue(e, (cellVal as string) ?? "")) Said(); break;
         }
-        Host.WatchChanged();
-        if (col is "value" or "type") BeginInvoke(RefreshGridValues);
+        if (col is "value" or "type") BeginInvoke(() => { _m.Tick(); RefreshGridValues(); });
     }
 
     // ------------------------------------------------------------------ live refresh
     protected override void RefreshView()
     {
-        if (Game != _cart) SyncRom();
-        byte[]? snap = null;
-        // read under the emulation lock, touch the UI outside it (refreshes run once per emulated frame)
-        lock (Host.EmuLock)
-        {
-            if (_search is { Active: true }) snap = _search.Capture();
-            ReadGridValues();
-        }
+        // RefreshView runs under the emulation lock (ViewerForm.SafeRefresh); the model takes it again, which is re-entrant
+        if (_m.Tick()) { AfterScan(); SyncGrid(true); }
         RefreshGridValues();
-        if (snap != null)
-        {
-            if (_flash.Length != snap.Length) _flash = new int[snap.Length];
-            if (_rowDirty.Length != snap.Length) _rowDirty = new bool[snap.Length];
-            for (int i = 0; i < snap.Length; i++)
-            {
-                bool changed = i < _snap.Length && snap[i] != _snap[i];
-                bool wasRed = _flash[i] > 0;
-                if (_flash[i] > 0) _flash[i]--;
-                if (changed) _flash[i] = 30; // ~0.5 s highlight at 60 Hz
-                _rowDirty[i] = changed || (wasRed && _flash[i] == 0);
-            }
-            _snap = snap;
-            RedrawChangedRows();
-        }
-        if (string.IsNullOrEmpty(_status.Text) && _search == null) _status.Text = Host.IsLoaded ? "Pick a value type and scan type, then press First Scan. Change the value in the game and press Next Scan." : "Load a ROM first.";
+        if (_m.Active) RedrawChangedRows();
+        if (string.IsNullOrEmpty(_status.Text)) Said();
     }
 }
