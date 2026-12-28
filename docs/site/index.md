@@ -27,9 +27,9 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 6 partial, 2 in progress, 1 queued |
 | Core and CPU projects | 19 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 336,868 in 1,869 files |
+| Source lines (non-blank C# and assembly) | 341,273 in 1,888 files |
 | Test commands | 168 `NesTest` commands (`tools/NesTest/Program.cs`) |
-| Games checked by sweeps | 11,677 titles in 36 sets, 10,935 ok (93.6%) |
+| Games checked by sweeps | 11,877 titles in 37 sets, 11,139 ok (93.8%) |
 
 ## Platforms
 
@@ -37,7 +37,7 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 
 | Platform | Status | Coverage | vs reference cores | Firmware | Code lines | Known issues | Pages |
 |---|---|---|---|---|---|---|---|
-| [NES / Famicom](#nes--famicom) | done | NES / Famicom: 1379 of 1392 ok, 6 flagged, 2026-12-28<br>Famicom Disk System: 197 of 200 ok, 3 flagged, 2026-12-28 | 20 match, 0 close of 20 | None for cartridges; FDS built-in, original optional | 13,864 | 12 | [core](cores/nes.md), [compat](compat/nes.md) |
+| [NES / Famicom](#nes--famicom) | done | NES / Famicom (No-Intro, headered): 1386 of 1392 ok, 6 flagged, 2026-12-28<br>Famicom Disk System: 197 of 200 ok, 3 flagged, 2026-12-28 | 20 match, 0 close of 20 | None for cartridges; FDS built-in, original optional | 14,105 | 14 | [core](cores/nes.md), [compat](compat/nes.md) |
 | [Game Boy / Game Boy Color](#game-boy--game-boy-color) | done | Game Boy: 1048 of 1051 ok, 1 flagged, 2026-12-28<br>Game Boy Color: 918 of 928 ok, 4 flagged, 2026-12-28 | gb: 14 match, 5 close of 20; gbc: 0 match, 6 close of 20 | Built-in; original optional | 5,382 | 10 | [core](cores/gb.md), [compat](compat/gb.md) |
 | [Super NES / Super Famicom](#super-nes--super-famicom) | done | Super NES / Super Famicom (No-Intro): 1570 of 1746 ok, 158 flagged, 2026-12-28<br>Satellaview (BS-X) (built-in BIOS): 178 of 212 ok, 5 flagged, 2026-12-27<br>Sufami Turbo (built-in BIOS): 12 of 13 ok, 2026-12-27<br>Super NES / Super Famicom, Super FX games: 9 of 9 ok, 2026-12-27<br>Super NES / Super Famicom, SA-1 games: 33 of 34 ok, 1 flagged, 2026-12-27 | 7 match, 10 close of 20 | Built-in; none needed | 9,945 | 32 | [core](cores/snes.md), [compat](compat/snes.md) |
 | [Game Boy Advance](#game-boy-advance) | done | Game Boy Advance: 1518 of 1543 ok, 2026-12-27 | 10 match, 8 close of 20 | Built-in; original optional | 5,615 | 14 | [core](cores/gba.md), [compat](compat/gba.md) |
@@ -64,10 +64,10 @@ Nintendo. Status: **done**. Cycle-exact 2A03: every CPU bus access is one cycle 
 | Variant | Status | Notes |
 |---|---|---|
 | NES (NTSC) | done |  |
-| Famicom (4-player adapter, microphone, Family Trainer, Arkanoid) | done |  |
+| Famicom (4-player adapter, microphone, Family Trainer, Arkanoid, Bandai Hyper Shot) | done |  |
 | PAL NES | done |  |
 | Dendy (UMC famiclone timing) | done | never chosen automatically, only suggested |
-| Famicom Disk System | done | the $4023 sound gate is missing |
+| Famicom Disk System | done |  |
 | Debug viewers: 64 sprites, both pattern tables with a palette choice, the four nametables with scroll, palette RAM, the 2A03 channels with the expansion row, master history and a debug mute, memory with the PRG and CHR regions | partial | the desktop Pattern, Nametable, Audio and Memory viewers read the NES through the shared interfaces (the picture matches main's viewers); the 6502 debugger, status and code/data logger are the NES's own (the other systems have the simpler processor debugger); the per-layer hide is not yet |
 | Vs. System | partial | coins and DIP switches; no DIP database, no dual-system boards |
 | PlayChoice-10 | partial | the NES side only; no Z80 menu |
@@ -370,7 +370,7 @@ As stated in the repository (the source column says where); `docsite` does not r
 | NES / Famicom | AccuracyCoin | `NesTest accuracycoin testroms/accuracycoin/AccuracyCoin.nes` | 147 / 147 | docs/cleanroom/BASELINE.md |
 | NES / Famicom | Scoreboard against MesenCE and the TASVideos table | `NesTest scoreboard` | 386 pass, 0 fail, 130 manual | docs/accuracy/scoreboard.md |
 | NES / Famicom | nestest log incl. cycle counts | `NesTest nestest` | 8991 / 8991 lines | README |
-| NES / Famicom | Mapper unit checks | `NesTest mappertest` | 1312 passed | docs/cleanroom/BASELINE.md |
+| NES / Famicom | Mapper unit checks | `NesTest mappertest` | 1454 passed | docs/cleanroom/BASELINE.md |
 | NES / Famicom | Differential run against MesenCE 2.2.1 (3000 frames) | `NesTest diff` | 519 of 642 games identical | docs/accuracy/mesen-diff.md |
 | NES / Famicom | Regression baselines | `NesTest baseline check tools/NesTest/baselines/nes-set.json (testroms.json, library.json)` | 1392 + 290 + 300 entries | tools/NesTest/baselines |
 | Game Boy / Game Boy Color | inspecttest: viewer interfaces (reads leave state and picture unchanged, fixed DMG and Color scenes exact, acid2 sprites decode, sound mute and history, host mute rules, zero allocation without viewers) | `NesTest inspecttest` | inspecttest: all checks passed | tools/NesTest/InspectTest.cs, run on branch debug-viewers |
@@ -476,8 +476,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | Project | Files | Lines |
 |---|---|---|
 | `src/AtariCore` | 79 | 11,818 |
-| `src/BeamRacer.Avalonia` | 76 | 11,530 |
-| `src/BeamRacer.Host` | 103 | 13,513 |
+| `src/BeamRacer.Avalonia` | 88 | 14,945 |
+| `src/BeamRacer.Host` | 109 | 14,466 |
 | `src/BeamRacer.Libretro` | 23 | 1,469 |
 | `src/BeamRacer.Sdk` | 42 | 788 |
 | `src/CommodoreCore` | 54 | 9,715 |
@@ -491,8 +491,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/MsxCore` | 41 | 9,116 |
 | `src/MusicCore` | 51 | 6,380 |
 | `src/NesAndroid` | 139 | 25,275 |
-| `src/NesCore` | 421 | 67,245 |
-| `src/NesEmu` | 151 | 27,869 |
+| `src/NesCore` | 423 | 67,491 |
+| `src/NesEmu` | 150 | 27,559 |
 | `src/PceCore` | 38 | 10,187 |
 | `src/PmCore` | 23 | 2,501 |
 | `src/Sh2Core` | 5 | 1,251 |
@@ -505,8 +505,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `tools/Feasibility` | 3 | 470 |
 | `tools/FeasibilityAndroid` | 1 | 61 |
 | `tools/FeasibilityKernels` | 30 | 5,005 |
-| `tools/NesTest` | 299 | 85,737 |
-| total | 1,869 | 336,868 |
+| `tools/NesTest` | 299 | 85,838 |
+| total | 1,888 | 341,273 |
 
 ## Compatibility statuses
 
