@@ -42,7 +42,10 @@ sealed class LayerCheck
     /// layer under full-screen layers (a text layer kept on, a mask) changes nothing on screen.</summary>
     const double BareShare = 0.10;
 
-    readonly ILayerStats _core;
+    /// <summary>The core, held weakly: a sweep keeps every game's check to the end for its report, and a strong reference kept
+    /// every game's console alive with it (the Super NES sweep of the whole set ran out of memory and stalled after about 300
+    /// games). The caller holds the core while it runs.</summary>
+    readonly WeakReference<ILayerStats> _core;
     readonly LayerStats _s;
     int _frame, _sampled, _pictured, _bare;
     readonly int[] _on, _substantial, _hidden;
@@ -61,7 +64,7 @@ sealed class LayerCheck
 
     LayerCheck(ILayerStats core)
     {
-        _core = core;
+        _core = new WeakReference<ILayerStats>(core);
         _s = new LayerStats(core.LayerNames);
         int n = core.LayerNames.Count;
         _on = new int[n]; _substantial = new int[n]; _hidden = new int[n];
@@ -90,7 +93,10 @@ sealed class LayerCheck
     internal IReadOnlyDictionary<string, ModeUse> Modes => _modes;
 
     /// <summary>Before a frame: the report on for sampled frames, off otherwise.</summary>
-    public void Before() => _core.Layers = IsSampled(_frame) ? _s : null;
+    public void Before()
+    {
+        if (_core.TryGetTarget(out var core)) core.Layers = IsSampled(_frame) ? _s : null;
+    }
 
     /// <summary>Whether the frame with this 0-based index is sampled: the (index + 1)th frame is a multiple of <see cref="Every"/>.</summary>
     static bool IsSampled(int index) => (index + 1) % Every == 0;
@@ -101,7 +107,7 @@ sealed class LayerCheck
         bool sampled = IsSampled(_frame);
         _frame++;
         if (!sampled) return;
-        _core.Layers = null;
+        if (_core.TryGetTarget(out var core)) core.Layers = null;
         var s = _s;
         if (s.Lines == 0) { s.Clear(); return; } // nothing drawn this frame (display off, a lag frame without a picture)
         _sampled++;

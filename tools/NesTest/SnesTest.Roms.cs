@@ -14,7 +14,8 @@ using SnesCore;
 //   from frame F; --input F:MASK,... holds MASK from each frame F; --pulse MASK:PERIOD:LENGTH[@F] presses MASK LENGTH frames of
 //   every PERIOD; --overclock N gives the CPU N% more time a frame; --scroll-log F prints BG1-3 HOFS/VOFS after each frame from F;
 //   --watch-write LO[-HI][@F] lists the CPU's writes (and DMA's to the B bus) to those addresses with the line and clock
-//   (--watch-max N of them, 400 by default); --port-cycles adds the SPC700 cycle and the CPU's line and clock to --ports
+//   (--watch-max N of them, 400 by default); --port-cycles adds the SPC700 cycle and the CPU's line and clock to --ports;
+//   --inspect-at F prints the BG mode, the layers and the sprites on screen after frame F (with --png, each layer's map)
 // snessweep <dir> [--count N] [--seconds S] [--dat <file>] [--jobs N] [--json <file> [--set <id> --name <text>]] [--list <file>]
 //   [--chip <SnesChip name>] [--shots <dir>]: library smoke test (boots / frozen / black / crash / unsupported); --list sweeps only
 //   the zips named in the file (one per line); --chip every game whose header asks for that chip; frozen: a picture that changed
@@ -232,6 +233,7 @@ static partial class SnesTest
         var pulses = new List<(ushort Mask, int Period, int Length, int From)>();
         uint writeLo = 1, writeHi = 0;
         bool portCycles = false;
+        int inspectAt = -1;
         int writeFrom = 0, watchMax = 400, writesShown = 0;
         uint stopAt = uint.MaxValue, countPc = uint.MaxValue;
         int watchBw = -1, watchShown = 0, watchBus = -1, stopFrom = 0;
@@ -283,6 +285,9 @@ static partial class SnesTest
                     int.Parse(q[2], System.Globalization.CultureInfo.InvariantCulture),
                     pp.Length > 1 ? int.Parse(pp[1], System.Globalization.CultureInfo.InvariantCulture) : 0));
             }
+            // --inspect-at F: after frame F, the BG mode, the layers (scroll, size, enable) and the sprites on screen; with --png,
+            // each background's whole map as <png name>-<F>-bgN.png
+            else if (a[i] == "--inspect-at") inspectAt = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
             else if (a[i] == "--overclock") overclock = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
             // --scroll-log FROM: BG1-3 HOFS / VOFS at the end of each frame from that frame on (the values the last lines used)
             // --watch-write LO[-HI][@FROM]: CPU writes (and DMA writes to the B bus, marked "dma") to those addresses, with the line and clock
@@ -447,6 +452,7 @@ static partial class SnesTest
                 s.SetButtons(0, b);
             }
             s.RunFrame();
+            if (f == inspectAt) Inspect(s, png, f);
             if (f >= scrollFrom) Console.WriteLine($"  scroll {f}: {ScrollRegisters(s)}{(s.LagFrame ? " lag" : "")}");
             if (png != null && pngAt.Contains(f))
                 PaletteTest.WritePng(s.FrameBuffer, s.FrameWidth, s.FrameHeight, Path.ChangeExtension(png, null) + $"-{f}.png");
@@ -527,6 +533,8 @@ static partial class SnesTest
         ["Brain Lord (USA)"] = ("boots", "looked at: a 3-colour menu"),
         ["Paladin's Quest (USA)"] = ("boots", "looked at: a 3-colour menu"),
         ["Hokuto no Ken 5 - Tenma Ryuuseiden Ai Zetsu Shou (Japan)"] = ("boots", "looked at: a 3-colour menu"),
+        ["Mouryou Senki Madara 2 (Japan)"] = ("boots", "looked at: black after the name entry until A is held, then the town and its dialogue"),
+        ["Ryuukiheidan Dunzarv (Japan)"] = ("boots", "looked at: waits on its map for the D-pad, which the sweep never presses"),
         ["Ganso Pachinko Ou (Japan)"] = ("unsupported", "asks for its pachinko controller (not emulated)"),
         ["Get in the Hole (Japan)"] = ("unsupported", "asks for its sensor mat (not emulated)"),
         ["Super Famicom Box 4S Attraction (Japan)"] = ("unsupported", "made for the Super Famicom Box (unverified)"),
@@ -540,12 +548,12 @@ static partial class SnesTest
     /// <summary>snessweep: boots a spread of a library's games and sorts them into boots / black screen / crash / unsupported.</summary>
     public static int Sweep(string[] a)
     {
-        if (a.Length < 2) { Console.WriteLine("usage: snessweep <dir> [--count N] [--seconds S] [--dat file] [--jobs N] [--json file [--set id --name text]] [--list file] [--chip name] [--shots dir]"); return 2; }
+        if (a.Length < 2) { Console.WriteLine("usage: snessweep <dir> [--count N] [--seconds S] [--dat file] [--jobs N] [--json file [--set id --name text]] [--list file] [--chip name] [--shots dir] [--progress]"); return 2; }
         int count = 100, seconds = 30, jobs = Limits.MaxThreads;
         string? dat = null, json = null, list = null, shots = null;
         string set = "snes", setName = "Super NES / Super Famicom";
         string? chip = null;
-        bool nameGiven = false;
+        bool nameGiven = false, progress = false;
         for (int i = 2; i < a.Length; i++)
         {
             if (a[i] == "--count") count = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
@@ -559,6 +567,8 @@ static partial class SnesTest
             else if (a[i] == "--jobs") jobs = Math.Min(Limits.MaxThreads, int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture));
             // --chip: every game of the folder whose header asks for that chip (SnesChip name, e.g. Sa1), written as its own --set
             else if (a[i] == "--chip") chip = a[++i];
+            // --progress: each game's name on stderr as it starts (a crash that ends the process then names its game)
+            else if (a[i] == "--progress") progress = true;
         }
         var names = new Dictionary<uint, string>();
         if (dat != null)
@@ -587,9 +597,19 @@ static partial class SnesTest
         if (shots != null) Directory.CreateDirectory(shots);
         var sw = Stopwatch.StartNew();
         long totalFrames = 0;
+        // --progress: the games running, their frame and the two CPUs' places, every minute, for any running over a minute
+        var running = new System.Collections.Concurrent.ConcurrentDictionary<int, (Snes S, int[] Frame, Stopwatch Since)>();
+        using var watch = progress ? new System.Threading.Timer(_ =>
+        {
+            foreach (var (k, r) in running)
+                if (r.Since.Elapsed.TotalSeconds >= 60)
+                    Console.Error.WriteLine($"running {Path.GetFileNameWithoutExtension(pick[k])} {r.Since.Elapsed.TotalSeconds:F0} s frame {r.Frame[0]} PC {r.S.Cpu.PBR:X2}:{r.S.Cpu.PC:X4} SPC {r.S.Apu.Smp.PC:X4}");
+        }, null, 60000, 60000) : null;
         Limits.ForEach(Enumerable.Range(0, pick.Count), jobs, i =>
         {
             string name = Path.GetFileNameWithoutExtension(pick[i]);
+            if (progress) Console.Error.WriteLine($"start {name}");
+            var frameNow = new int[1];
             string cat;
             string detail = "";
             try
@@ -609,8 +629,10 @@ static partial class SnesTest
                 int frames = seconds * 60, colorful = 0;
                 var layers = checks[i] = LayerCheck.For(s);
                 var pictures = new HashSet<uint>();
+                if (progress) running[i] = (s, frameNow, Stopwatch.StartNew());
                 for (int f = 1; f <= frames; f++)
                 {
+                    frameNow[0] = f;
                     s.SetButtons(0, SweepButtons(f));
                     layers?.Before();
                     s.RunFrame();
@@ -643,6 +665,8 @@ static partial class SnesTest
                 detail = $"{e.GetType().Name}: {e.Message}";
             }
             results[i] = $"{cat}\t{name}\t{detail}";
+            running.TryRemove(i, out _);
+            if (progress) Console.Error.WriteLine($"done {name}: {cat}");
         });
         foreach (var g in results.GroupBy(r => r.Split('\t')[0]).OrderBy(g => g.Key, StringComparer.Ordinal))
         {
@@ -662,6 +686,33 @@ static partial class SnesTest
         }
         Console.WriteLine($"{pick.Count} games, {totalFrames} frames in {sw.Elapsed.TotalSeconds:F0} s ({totalFrames / sw.Elapsed.TotalSeconds:F0} fps over {jobs} threads)");
         return 0;
+    }
+
+    /// <summary>snesrun --inspect-at: the PPU's mode and layers and the sprites on screen, through the debug viewers' interfaces.</summary>
+    static void Inspect(Snes s, string? png, int f)
+    {
+        const System.Reflection.BindingFlags F = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        byte Reg(string name) => (byte)typeof(SnesPpu).GetField(name, F)!.GetValue(s.Ppu)!;
+        Console.WriteLine($"  inspect {f}: BGMODE {Reg("Bgmode"):X2} TM {Reg("Tm"):X2} TS {Reg("Ts"):X2} INIDISP {Reg("Inidisp"):X2} OBSEL {Reg("Obsel"):X2} CGWSEL {Reg("CgWSel"):X2} CGADSUB {Reg("CgAdSub"):X2} W12SEL {Reg("W12Sel"):X2} TMW {Reg("Tmw"):X2}");
+        var li = (NesCore.Inspect.ILayerInspector)s;
+        for (int l = 0; l < li.LayerCount; l++)
+        {
+            li.GetLayer(l, out var info);
+            Console.WriteLine($"    {info.Name}: {(info.Enabled ? "on" : "off")} map {info.MapWidth}x{info.MapHeight} scroll {info.ScrollX},{info.ScrollY} {info.Note}");
+            if (png != null && info.MapWidth > 0 && info.MapHeight > 0)
+            {
+                var buf = new uint[info.MapWidth * info.MapHeight];
+                li.RenderLayer(l, buf);
+                PaletteTest.WritePng(buf, info.MapWidth, info.MapHeight, Path.ChangeExtension(png, null) + $"-{f}-layer{l}.png");
+            }
+        }
+        var si = (NesCore.Inspect.ISpriteInspector)s;
+        for (int n = 0; n < si.SpriteCount; n++)
+        {
+            si.GetSprite(n, out var sp);
+            if (sp.Y >= 224 || sp.Y + sp.Height <= 0 || sp.X >= 256 || sp.X + sp.Width <= 0) continue;
+            Console.WriteLine($"    sprite {n}: at {sp.X},{sp.Y} tile {sp.Tile:X3} palette {sp.Palette} {sp.Note}");
+        }
     }
 
     /// <summary>BG1-3 HOFS/VOFS as the PPU holds them, read by reflection: diagnostics only.</summary>
