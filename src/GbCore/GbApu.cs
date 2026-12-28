@@ -291,8 +291,12 @@ public sealed partial class GbApu
     /// <summary>Dots after CH3's read in which the DMG CPU still reaches wave RAM (the access lands in the same cycle).</summary>
     const int WaveAccessWindow = 2;
 
+    /// <summary>The chip debugger's listener (NesCore.ChipStudio): told every register write while attached. Not state.</summary>
+    [NesCore.NonState] public NesCore.ChipStudio.IChipWriteSink? WriteSink;
+
     internal void WriteRegister(ushort a, byte v)
     {
+        WriteSink?.ChipWrite(a, v);
         int r = a & 0xFF;
         if (r >= 0x30) { WriteWave(r - 0x30, v); return; }
         if (r == 0x26) { WriteNr52(v); return; }

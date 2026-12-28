@@ -422,6 +422,7 @@ status line ("No HD pack active" or "Active: <name> (<n>x, last frame <ms> ms)")
 | RAM Search… | Ctrl+F | all systems; blocked in hardcore |
 | Lua Script Window… | Ctrl+L | all systems (the NES-only functions raise an error elsewhere); blocked in hardcore |
 | TAS Editor… | Ctrl+Shift+T | NES only; blocked in hardcore |
+| Chip Studio… | | all systems, with or without a game: a tracker for any emulated sound chip ([Chip studio](../tools/chip-studio.md)) |
 
 See the [tool tutorials](../tools/index.md) and the [Lua manual](../lua/index.md).
 
@@ -466,6 +467,7 @@ See [Netplay](netplay.md).
 | Nametable (Background) Viewer | | the systems of Pattern Tables & Sprites | the NES's four nametables; other systems' layers in a Layer box (BG1-BG4 and mode 7, the GBA's BG0-BG3, the Mega Drive's planes and window) |
 | CPU / PPU Status | | NES | |
 | Audio Viewer | | the systems of Pattern Tables & Sprites | one row per channel, with Mute and Solo; muting is refused in hardcore mode and during netplay |
+| Chip Debugger | | NES (with its expansion chip), Game Boy / Color, Master System / Game Gear, Mega Drive, PC Engine, Super NES, MSX, C64, Atari 8-bit and 5200 | the sound chip's registers and writes; capture the writes and play them in a loop on the chip alone ([Chip studio](../tools/chip-studio.md#the-chip-debugger)) |
 
 A viewer is listed only for a running system that offers it (with no game loaded, all of them are listed). See
 [Debugger and viewers](../tools/debugger.md).

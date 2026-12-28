@@ -55,6 +55,7 @@
   ],
   "compat": ["snes", "bs", "snes-superfx", "snes-sa1"],
   "improvements": [
+    { "title": "Chip debugger and chip studio", "detail": "The S-DSP (registers and sound RAM read from the APU) in the chip debugger (Debug > Chip Debugger: registers, the write log, capture and a loop on the chip alone) and the chip studio's S-DSP tracks (docs/site/tools/chip-studio.md; src/MusicCore/Studio)." },
     { "title": "SPC music rips in the music player", "detail": "SPC snapshots (.spc, ID666 tags, length and fade) play on this core's SPC700 and S-DSP (src/MusicCore/SpcEngine.cs; manual: music-player.md)." },
     { "title": "No firmware files", "detail": "Sound boot program, DSP-1, DSP-2 and ST010 programs replaced; Cx4 data ROM rebuilt." },
     { "title": "Region override", "detail": "Run any game as NTSC or PAL (Snes.RegionOverride)." },

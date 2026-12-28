@@ -50,8 +50,13 @@ public sealed class Pokey
         _sum = 0; _count = 0;
     }
 
+    /// <summary>The chip debugger's listener (NesCore.ChipStudio): told every register write while attached. Not state.</summary>
+    [NesCore.NonState] public NesCore.ChipStudio.IChipWriteSink? WriteSink;
+
+    /// <summary>A CPU write to register <paramref name="reg"/> (0-0Fh).</summary>
     public void Write(int reg, byte v)
     {
+        WriteSink?.ChipWrite(reg & 0x0F, v);
         switch (reg & 0x0F)
         {
             case 0: case 2: case 4: case 6: Audf[reg >> 1 & 3] = v; break;
@@ -157,11 +162,14 @@ public sealed class Pokey
         if (++Base15 >= 114) { Base15 = 0; tick15 = true; }
         bool baseTick = (Audctl & 1) != 0 ? tick15 : tick64;
 
-        // channel 1 and 3 (possibly at 1.79 MHz), then 2 and 4 clocked by them when joined
-        bool u0 = Step(0, (Audctl & 0x40) != 0 || baseTick);
-        bool u1 = (Audctl & 0x10) != 0 ? u0 && Step(1, true) : Step(1, baseTick);
-        bool u2 = Step(2, (Audctl & 0x20) != 0 || baseTick);
-        bool u3 = (Audctl & 0x08) != 0 ? u2 && Step(3, true) : Step(3, baseTick);
+        // channels 1 and 3 (possibly at 1.79 MHz); joined, 2+1 and 4+3 count as one 16-bit divider on the low channel's clock
+        // (the hardware manual's F = Fin / (2 (AUDF + M)), M = 7 at 1.79 MHz, else 1: the period is the pair's, not a product)
+        bool clock0 = (Audctl & 0x40) != 0 || baseTick, clock2 = (Audctl & 0x20) != 0 || baseTick;
+        bool join12 = (Audctl & 0x10) != 0, join34 = (Audctl & 0x08) != 0;
+        bool u1 = join12 ? Step(1, clock0) : Step(1, baseTick);
+        bool u0 = join12 ? u1 : Step(0, clock0);
+        bool u3 = join34 ? Step(3, clock2) : Step(3, baseTick);
+        bool u2 = join34 ? u3 : Step(2, clock2);
         if (u0 && (Audctl & 0x10) == 0) { Fire(0); if ((Irqen & 1) != 0) Irqst &= 0xFE; }
         if (u1) { Fire(1); if ((Irqen & 2) != 0) Irqst &= 0xFD; }
         if (u2 && (Audctl & 0x08) == 0) Fire(2);

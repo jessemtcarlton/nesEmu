@@ -335,6 +335,7 @@ public sealed partial class MainForm : Form
         tools.DropDownItems.Add(ram);
         tools.DropDownItems.Add(lua); // every system (LuaHost.Systems.cs)
         tools.DropDownItems.Add(NesOnly(_tasItem));
+        tools.DropDownItems.Add(BuildChipStudioItem()); // MainForm.ChipStudio.cs
 
         var dbg = new ToolStripMenuItem("&Debug");
         var debugger = new ToolStripMenuItem("&Debugger…", null, (_, _) => { if (!HardcoreBlocked("The debugger")) { if (Host.NesActive || !Host.IsLoaded) ShowDebugger(); else ShowCpuDebugger(); } }) { ShortcutKeys = Keys.Control | Keys.D };
@@ -353,6 +354,7 @@ public sealed partial class MainForm : Form
         dbg.DropDownItems.Add(ForSystemsWhere(new ToolStripMenuItem("&Nametable (Background) Viewer", null, (_, _) => ShowNametables()) { ToolTipText = "The background maps and the scroll position." }, r => r == null || Host.Core is NesCore.Inspect.ILayerInspector));
         dbg.DropDownItems.Add(NesOnly(new ToolStripMenuItem("CPU / PPU &Status", null, (_, _) => ShowStatus()) { ToolTipText = "CPU registers and PPU state, updated live." }));
         dbg.DropDownItems.Add(ForSystemsWhere(new ToolStripMenuItem("&Audio Viewer", null, (_, _) => ShowAudio()) { ToolTipText = "Each sound channel's wave; mute or solo channels." }, r => r == null || Host.Core is NesCore.Inspect.ISoundInspector));
+        dbg.DropDownItems.Add(BuildChipDebuggerItem()); // MainForm.ChipStudio.cs
 
         var input = new ToolStripMenuItem("&Input");
         input.DropDownItems.Add(new ToolStripMenuItem("&Controllers, buttons && hotkeys…", null, (_, _) => ShowControllers()));

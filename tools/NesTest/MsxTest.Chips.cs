@@ -13,8 +13,8 @@ static partial class MsxTest
         int changes = 0;
         float last = p.Output();
         for (int i = 0; i < 200; i++) { p.Tick(); float o = p.Output(); if (o != last) changes++; last = o; }
-        // period 10: the square wave flips every 10 ticks
-        Check(changes is >= 18 and <= 22, $"PSG: tone period 10 flips every 10 ticks ({changes} changes in 200)");
+        // period 10: the square wave flips every 10 chip clocks / 8, so every 5 ticks of 16 clocks (a tone of clock / (16 TP))
+        Check(changes is >= 38 and <= 42, $"PSG: tone period 10 flips every 5 ticks ({changes} changes in 200)");
         W(8, 0);
         Check(p.Output() == 0, "PSG: volume 0 is silent");
         p.WriteAddress(1);
