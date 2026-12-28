@@ -42,7 +42,7 @@ public sealed class SnesApu : ISpcBus
     /// <summary>The main CPU's port writes the SPC700 has not reached yet, oldest first: the SPC700 cycle of each, the port and
     /// the value. The SPC700 never runs past the CPU's time: it runs a little behind (<see cref="RunBefore"/>), or exactly up
     /// to it for a CPU read of the ports, stopping partway through an instruction if need be (<see cref="RunTo"/>), so a write
-    /// is known before the SPC700 reaches its cycle, and a read sees it from that cycle on.</summary>
+    /// is known before the SPC700 reaches its cycle, and a read sees it from the cycle after (<see cref="ReadPortIn"/>).</summary>
     readonly long[] _portInAt = new long[PortQueue];
     readonly byte[] _portInPort = new byte[PortQueue];
     readonly byte[] _portInValue = new byte[PortQueue];
@@ -120,7 +120,7 @@ public sealed class SnesApu : ISpcBus
     public byte ReadPortOut(int p, long at) => _portOutAt[p] > at ? _portOutBefore[p] : PortOut[p];
 
     /// <summary>The main CPU writes port <paramref name="p"/> at SPC700 cycle <paramref name="at"/>: queued, and seen by the
-    /// SPC700 from that cycle on, also by the instruction that crosses it. Run up to the write first and written after, that
+    /// SPC700's reads from the cycle that starts after it (<see cref="ReadPortIn"/>), also by the instruction that crosses it. Run up to the write first and written after, that
     /// instruction read the old value even in its cycles after the write: Dream Basketball - Dunk &amp; Hoop uploads with a
     /// copy of the boot ROM's loop that checks for the next index twice, about 20 cycles after acknowledging the last byte of
     /// a page, and took a write that came in time as the end of the block (docs/cleanroom/SNESCORE.md "Timing constants").</summary>
@@ -135,9 +135,11 @@ public sealed class SnesApu : ISpcBus
     }
 
     /// <summary>The SPC700 reads port <paramref name="p"/> in its current cycle, <see cref="Cycles"/>. SPC700 cycle N spans
-    /// the time from N-1 to N and its access takes place at the end of the cycle, at N; a CPU write queued at <c>at</c> (its
-    /// moment rounded down to whole SPC700 cycles) is seen when <c>at</c> is before N. A write in cycle N itself, made after
-    /// N-1, counts as after the read: The Lost Vikings missed a 00 on port 0 when it was seen.</summary>
+    /// the time from N-1 to N. A read takes the port's value at the start of its cycle, at N-1, while a write to CONTROL (the
+    /// port clear) takes effect at its end (see <see cref="ClearPortIn"/>); a CPU write queued at <c>at</c> (its moment rounded
+    /// down to whole SPC700 cycles) is seen when <c>at</c> is before N-1 (<see cref="ReadLead"/>). The Lost Vikings missed a
+    /// 00 on port 0 when a write made in the read's own cycle was seen; Kishin Douji Zenki - Tenchi Meidou needs the clear to
+    /// come later in its cycle than the read (docs/cleanroom/SNESCORE.md "Timing constants").</summary>
     byte ReadPortIn(int p)
     {
         ApplyDue();
@@ -149,13 +151,18 @@ public sealed class SnesApu : ISpcBus
     /// set (snesrun --substep).</summary>
     [NonState] public Action<int, byte>? SpcPortRead;
 
-    /// <summary>Makes the queued writes of the cycles before the current one visible.</summary>
+    /// <summary>Makes the queued writes a read in the current cycle sees visible: those made before the cycle's start.</summary>
     void ApplyDue()
     {
         int n = 0;
-        while (n < _portInCount && _portInAt[n] < Cycles) n++;
+        while (n < _portInCount && _portInAt[n] + ReadLead < Cycles) n++;
         if (n > 0) ApplyPortIn(n);
     }
+
+    /// <summary>How much earlier in its cycle an SPC700 read takes the port's value than a write to CONTROL clears it, in
+    /// SPC700 cycles: a read in cycle N sees the CPU's writes made before N-1, a clear in cycle N clears those made before N
+    /// (inferred from Kishin Douji Zenki - Tenchi Meidou and Rendering Ranger R2, unverified on hardware).</summary>
+    public const int ReadLead = 1;
 
     /// <summary>Makes the first <paramref name="n"/> queued writes visible and drops them from the queue.</summary>
     void ApplyPortIn(int n)
@@ -229,10 +236,25 @@ public sealed class SnesApu : ISpcBus
 
     public void Idle() => Tick();
 
-    /// <summary>A clear by the SPC700 (control bits 4 and 5) before a CPU write that is still to come leaves that write.</summary>
+    /// <summary>A clear by the SPC700 (control bits 4 and 5), at the end of the write's cycle: the CPU's writes to the port made
+    /// before then are cleared, also one made too late in the cycle before for a read to have seen it yet (<see cref="ReadLead"/>);
+    /// later ones stay queued. Kishin Douji Zenki - Tenchi Meidou's sound program clears the ports and reads port 1 eight cycles
+    /// later, waiting for 00, while the CPU writes 10h to port 1 every 6 cycles (7.9 across the DRAM refresh); with the read
+    /// and the clear at the same point of their cycles, eight cycles apart, a write always fell between them and both sides
+    /// waited for good.</summary>
     void ClearPortIn(int p)
     {
-        ReadPortIn(p); // the writes made before this cycle are cleared; later ones stay queued
+        ApplyDue();
+        int k = 0;
+        for (int i = 0; i < _portInCount; i++)
+        {
+            if (_portInPort[i] == p && _portInAt[i] < Cycles) continue;
+            _portInAt[k] = _portInAt[i];
+            _portInPort[k] = _portInPort[i];
+            _portInValue[k] = _portInValue[i];
+            k++;
+        }
+        _portInCount = k;
         PortIn[p] = 0;
     }
 

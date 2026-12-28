@@ -10,7 +10,11 @@ using SnesCore;
 //   --png-at F,F,... writes the picture after those frames as <png name>-<F>.png; --audio keeps the sound and prints, with each
 //   frame line, a hash of the samples so far and the level (RMS) since the last line; --substep lists the SPC700 port reads that see a console write made while
 //   their instruction was stopped partway (a whole-instruction catch-up made them before the write: they saw the old value);
-//   --sweep-input plays snessweep's input (Start and A every two seconds after the first three)
+//   --sweep-input plays snessweep's input (Start and A every two seconds after the first three); --hold MASK[@F] holds buttons
+//   from frame F; --input F:MASK,... holds MASK from each frame F; --pulse MASK:PERIOD:LENGTH[@F] presses MASK LENGTH frames of
+//   every PERIOD; --overclock N gives the CPU N% more time a frame; --scroll-log F prints BG1-3 HOFS/VOFS after each frame from F;
+//   --watch-write LO[-HI][@F] lists the CPU's writes (and DMA's to the B bus) to those addresses with the line and clock
+//   (--watch-max N of them, 400 by default); --port-cycles adds the SPC700 cycle and the CPU's line and clock to --ports
 // snessweep <dir> [--count N] [--seconds S] [--dat <file>] [--jobs N] [--json <file> [--set <id> --name <text>]] [--list <file>]
 //   [--chip <SnesChip name>] [--shots <dir>]: library smoke test (boots / frozen / black / crash / unsupported); --list sweeps only
 //   the zips named in the file (one per line); --chip every game whose header asks for that chip; frozen: a picture that changed
@@ -222,7 +226,13 @@ static partial class SnesTest
         int startUntil = int.MaxValue;
         string? png = null;
         int portLog = 0, trace = 0, sa1Trace = 0, gsuTrace = 0, gsuFirst = -1, spcTrace = 0, portFrom = 0;
-        int frameNow = 0;
+        int frameNow = 0, holdFrom = 0, overclock = 0, scrollFrom = int.MaxValue;
+        ushort holdMask = 0;
+        var script = new List<(int From, ushort Mask)>();
+        var pulses = new List<(ushort Mask, int Period, int Length, int From)>();
+        uint writeLo = 1, writeHi = 0;
+        bool portCycles = false;
+        int writeFrom = 0, watchMax = 400, writesShown = 0;
         uint stopAt = uint.MaxValue, countPc = uint.MaxValue;
         int watchBw = -1, watchShown = 0, watchBus = -1, stopFrom = 0;
         long hits = 0;
@@ -250,13 +260,61 @@ static partial class SnesTest
             else if (a[i] == "--sweep-input") sweepInput = true;
             else if (a[i] == "--png-at") pngAt.UnionWith(a[++i].Split(',').Select(x => int.Parse(x, System.Globalization.CultureInfo.InvariantCulture)));
             else if (a[i] == "--ports-from") portFrom = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
+            // --hold MASK[@FROM]: these buttons (hex, bit 0..11 = B Y Select Start Up Down Left Right A X L R) held from that frame on
+            else if (a[i] == "--hold")
+            {
+                var hp = a[++i].Split('@');
+                holdMask = Convert.ToUInt16(hp[0], 16);
+                if (hp.Length > 1) holdFrom = int.Parse(hp[1], System.Globalization.CultureInfo.InvariantCulture);
+            }
+            // --input F:MASK[,F:MASK...]: pad 1 holds MASK (hex) from frame F until the next entry's frame
+            else if (a[i] == "--input")
+                foreach (var e in a[++i].Split(','))
+                {
+                    var ep = e.Split(':');
+                    script.Add((int.Parse(ep[0], System.Globalization.CultureInfo.InvariantCulture), Convert.ToUInt16(ep[1], 16)));
+                }
+            // --pulse MASK:PERIOD:LENGTH[@FROM]: MASK (hex) pressed for LENGTH frames of every PERIOD from that frame on
+            else if (a[i] == "--pulse")
+            {
+                var pp = a[++i].Split('@');
+                var q = pp[0].Split(':');
+                pulses.Add((Convert.ToUInt16(q[0], 16), int.Parse(q[1], System.Globalization.CultureInfo.InvariantCulture),
+                    int.Parse(q[2], System.Globalization.CultureInfo.InvariantCulture),
+                    pp.Length > 1 ? int.Parse(pp[1], System.Globalization.CultureInfo.InvariantCulture) : 0));
+            }
+            else if (a[i] == "--overclock") overclock = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
+            // --scroll-log FROM: BG1-3 HOFS / VOFS at the end of each frame from that frame on (the values the last lines used)
+            // --watch-write LO[-HI][@FROM]: CPU writes (and DMA writes to the B bus, marked "dma") to those addresses, with the line and clock
+            else if (a[i] == "--watch-write")
+            {
+                var wp = a[++i].Split('@');
+                var r = wp[0].Split('-');
+                writeLo = Convert.ToUInt32(r[0], 16);
+                writeHi = r.Length > 1 ? Convert.ToUInt32(r[1], 16) : writeLo;
+                if (wp.Length > 1) writeFrom = int.Parse(wp[1], System.Globalization.CultureInfo.InvariantCulture);
+            }
+            else if (a[i] == "--port-cycles") portCycles = true; // --ports lines with the SPC700 cycle and the CPU's line and clock
+            else if (a[i] == "--watch-max") watchMax = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
+            else if (a[i] == "--scroll-log") scrollFrom = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
         }
         var s = new Snes { MsuMedia = msu ? SnesMsuMedia.ForPath(a[1]) : null };
+        if (overclock > 0) s.Enhancements = new NesCore.Systems.Enhancements(false, overclock, false);
         s.Apu.DiscardOutput = !msu && !keepAudio;
         Console.WriteLine(SnesCartridge.DescribeHeaders(LoadRomFile(a[1])));
         try { s.Load(LoadRomFile(a[1])); }
         catch (Exception e) when (e is InvalidDataException or NotSupportedException) { Console.WriteLine($"not loaded: {e.Message}"); return 1; }
         var c = s.Cart!;
+        if (writeLo <= writeHi)
+            s.WriteHook = (addr, v, dma) =>
+            {
+                if (frameNow < writeFrom || writesShown >= watchMax) return;
+                uint lin = (addr & 0x400000) == 0 && (addr & 0xFFFF) < 0x8000 ? addr & 0xFFFF : addr;
+                if (lin < writeLo || lin > writeHi) return;
+                writesShown++;
+                var (line, clk) = s.Beam;
+                Console.WriteLine($"  write {addr:X6} = {v:X2}{(dma ? " dma" : "")} @ {s.Cpu.PBR:X2}:{s.Cpu.PC:X4} frame {frameNow} line {line} clock {clk}");
+            };
         var ring = new string[Math.Max(trace, 1)];
         long steps = 0;
         // --watch-bw OFFSET: print which CPU (and where) changed that BW-RAM byte, checked before each instruction of either CPU
@@ -289,7 +347,7 @@ static partial class SnesTest
                     Console.WriteLine($"  -- reached {at:X6} in frame {s.FrameCount} at line {LinePosition(s)}, the instructions before it:");
                     for (long k = Math.Max(0, steps - ring.Length); k < steps; k++) Console.WriteLine("  " + ring[k % ring.Length]);
                 }
-                ring[steps++ % ring.Length] = $"{at:X6} {s.PeekBus((int)at):X2} {s.PeekBus((int)at + 1):X2} {s.PeekBus((int)at + 2):X2} {s.PeekBus((int)at + 3):X2}  A={cpu.A:X4} X={cpu.X:X4} Y={cpu.Y:X4} S={cpu.S:X4} D={cpu.D:X4} DB={cpu.DBR:X2} P={cpu.P:X2}{(cpu.E ? " E" : "")}";
+                ring[steps++ % ring.Length] = $"{at:X6} {s.PeekBus((int)at):X2} {s.PeekBus((int)at + 1):X2} {s.PeekBus((int)at + 2):X2} {s.PeekBus((int)at + 3):X2}  A={cpu.A:X4} X={cpu.X:X4} Y={cpu.Y:X4} S={cpu.S:X4} D={cpu.D:X4} DB={cpu.DBR:X2} P={cpu.P:X2}{(cpu.E ? " E" : "")} L{s.Beam.Line} C{s.Beam.Clock} M{s.MasterClock}";
             };
         // --sa1trace N: the SA-1 CPU's last N instructions at the end (opcode bytes as the console sees that address)
         var sa1Ring = new string[Math.Max(sa1Trace, 1)];
@@ -359,6 +417,7 @@ static partial class SnesTest
             {
                 if (portLog <= 0 || frameNow < portFrom) return;
                 string line = $"{(w ? "W" : "R")} 21{r:X2} {v:X2} @ {s.Cpu.PBR:X2}:{s.Cpu.PC:X4} SPC {s.Apu.Smp.PC:X4}";
+                if (portCycles) line += $" cyc {s.Apu.Cycles} L{s.Beam.Line} C{s.Beam.Clock}";
                 if (line == last) { repeat++; return; }
                 if (repeat > 0) Console.WriteLine($"    (x{repeat})");
                 repeat = 0; last = line; portLog--;
@@ -379,7 +438,16 @@ static partial class SnesTest
             if (start) s.SetButtons(0, (ushort)(f > startUntil ? 0 : f % 120 is >= 100 and < 106 ? 0x0008 : f % 120 is >= 60 and < 66 ? 0x0100 : 0));
             if (baselineInput) s.SetButtons(0, SnesAddOnTest.Script(f - 1));
             if (sweepInput) s.SetButtons(0, SweepButtons(f));
+            if (holdMask != 0 && f >= holdFrom) s.SetButtons(0, (ushort)(s.GetButtons(0) | holdMask));
+            if (script.Count > 0 || pulses.Count > 0)
+            {
+                ushort b = script.Count > 0 ? (ushort)0 : s.GetButtons(0);
+                foreach (var (from, mask) in script) if (f >= from) b = mask;
+                foreach (var (mask, period, length, from) in pulses) if (f >= from && (f - from) % period < length) b |= mask;
+                s.SetButtons(0, b);
+            }
             s.RunFrame();
+            if (f >= scrollFrom) Console.WriteLine($"  scroll {f}: {ScrollRegisters(s)}{(s.LagFrame ? " lag" : "")}");
             if (png != null && pngAt.Contains(f))
                 PaletteTest.WritePng(s.FrameBuffer, s.FrameWidth, s.FrameHeight, Path.ChangeExtension(png, null) + $"-{f}.png");
             if (msu)
@@ -583,6 +651,15 @@ static partial class SnesTest
         }
         Console.WriteLine($"{pick.Count} games, {totalFrames} frames in {sw.Elapsed.TotalSeconds:F0} s ({totalFrames / sw.Elapsed.TotalSeconds:F0} fps over {jobs} threads)");
         return 0;
+    }
+
+    /// <summary>BG1-3 HOFS/VOFS as the PPU holds them, read by reflection: diagnostics only.</summary>
+    static string ScrollRegisters(Snes s)
+    {
+        const System.Reflection.BindingFlags F = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        var h = (ushort[])typeof(SnesPpu).GetField("Hofs", F)!.GetValue(s.Ppu)!;
+        var v = (ushort[])typeof(SnesPpu).GetField("Vofs", F)!.GetValue(s.Ppu)!;
+        return string.Join(' ', Enumerable.Range(0, 3).Select(k => $"BG{k + 1} {h[k] & 0x3FF,4}/{v[k],4}"));
     }
 
     /// <summary>The console's line and dot (master clocks into the line), read by reflection: diagnostics only.</summary>
