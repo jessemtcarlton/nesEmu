@@ -28,12 +28,16 @@
 --                     2 a frame and is put back to 0 when a weapon attack starts its timing, and again when the hit lands.
 --                     The window and its perfect part are frames after that first reset, measured by pressing A in
 --                     every frame (Mario, first battle; frame 0 = the frame of the reset):
---                       no weapon  0-22, perfect 8-14       Hammer ($05)        8-38, perfect 14-20
---                       $06 (stick) 8-36, perfect 18-24     Nok Nok Shell ($07) 20-36, perfect 25-31 (reset 2 frames earlier)
---                       Punch Glove ($08) 4-22, perfect 8-14  $0E (hammer) 8-50, perfect 40-46  $1C (hammer) as Hammer
---                     (weapons equipped by writing the field equipment byte $7F:F80C before the battle; the names of $06,
---                     $0E and $1C are not checked, they show as weapons by their attack animation). Other weapons, and
+--                       no weapon  0-22, perfect 8-14         Hammer ($05)         8-38, perfect 14-20
+--                       Froggie Stick ($06) 8-36, perfect 18-24 Nok Nok Shell ($07) 20-36, perfect 25-31 (reset 2 frames
+--                       Punch Glove ($08) 4-22, perfect 8-14    earlier)  Super Hammer ($0E) 8-50, perfect 40-46
+--                       Ultra Hammer ($1C) as Hammer
+--                     (weapons equipped by writing the field equipment byte $7F:F80C before the battle). Other weapons, and
 --                     allies' weapons, get the cue without the coloured parts (unverified).
+--   weapon names      the cartridge's item name table: 15 bytes an item from $FA:46EF (System Bus), an icon byte and 14
+--                     ASCII characters padded with spaces; item n at $FA46EF + 15 n (found by searching the cartridge for
+--                     "Hammer" and "Punch Glove": $05 Hammer, $07 NokNok Shell, $08 Punch Glove, and the rest of the
+--                     weapons from $00 Weapon to $23 Hammer read in order). The cue names the weapon.
 --   specials          a special starts when party FP drops. Jump (3 FP, Mario alone in the party) was measured: A or Y
 --                     both work, timed from frame 48 to 93 after the FP drop, perfect 88-91 (two targets; the landing
 --                     moves by a frame or two with the target, so the green part can be a frame off). Other specials
@@ -43,7 +47,9 @@
 --                     $01 = perfect (x2 / x1.5) (checked against the damage of every weapon above and of Jump).
 --   enemy turn        $30DE (I-RAM $DE) bit 7 is set while an enemy acts (checked through the Terrapins' turns), so a
 --                     "BLOCK" cue is shown then. A block press in every frame of a Terrapin's attack changed nothing in
---                     RAM and no damage (they do 1 point), so the block's window and effect are not verified.
+--                     RAM and no damage (they do 1 point; with their attack byte +$16 written to 120 still 1), and no
+--                     byte of work RAM $0000-$1FFF or $F000-$FFFF changed only with a press, so the block's window and
+--                     effect are not verified (I-RAM and the rest of work RAM not searched).
 --
 -- Load it from the Lua menu while the game runs (Tools > Lua Script Window on Windows, Tools > Run a Lua script in the
 -- cross-platform app, Game > Lua script... on Android). It only reads memory. (The apps keep Lua off in RetroAchievements
@@ -64,6 +70,19 @@ local WEAPONS = {
 local JUMP = { 48, 93, 88, 91 }        -- after the FP drop
 
 local NAMES = { [0] = "Mario" }
+
+-- an item's name from the cartridge's table (see the header), or nil
+local function itemName(id)
+  if not id or id > 0xFF then return nil end
+  local t = {}
+  for i = 1, 14 do
+    local c = memory.read_u8(0xFA46EF + id * 15 + i, "System Bus")
+    if c < 32 or c > 126 then return nil end
+    t[#t + 1] = string.char(c)
+  end
+  local n = table.concat(t):gsub("%s+$", "")
+  return n ~= "" and n or nil
+end
 
 local function w8(o) return memory.read_u8(o, "WRAM") end
 local function w16(o) return memory.read_u16_le(o, "WRAM") end
@@ -135,7 +154,8 @@ local function updateTiming()
     end
   elseif bit32.band(de, 0x80) == 0 and reset then
     local wpn = #members == 1 and w8(members[1].o + 0x1C) or nil
-    cue = { kind = "weapon", from = frame, profile = wpn and WEAPONS[wpn], button = "A" }
+    cue = { kind = "weapon", from = frame, profile = wpn and WEAPONS[wpn], button = "A",
+            weapon = wpn and wpn >= 0x05 and wpn <= 0x23 and itemName(wpn) or nil }
     result = nil
   elseif bit32.band(de, 0x80) == 0 and fp < prevFp then
     local jump = #members == 1 and members[1].id == 0 and prevFp - fp == 3
@@ -156,7 +176,7 @@ local function drawTiming()
     local label
     if cue.kind == "block" then label = "BLOCK: " .. cue.button .. " as the hit lands"
     elseif cue.kind == "special" and not p then label = "SPECIAL: press Y on cue"
-    else label = "PRESS " .. cue.button end
+    else label = "PRESS " .. cue.button .. (cue.weapon and (" (" .. cue.weapon .. ")") or "") end
     local colour = cue.kind == "block" and YELLOW or zone(p, k)
     gui.text(cx, CUE_Y, label, { color = colour, size = TEXT + 3, bold = true, align = "center", outline = "black" })
     if p then
