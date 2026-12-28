@@ -585,6 +585,17 @@ static class SegaCdTest
         var oldStat = Call(1);
         Check(oldRead && System.Text.Encoding.ASCII.GetString(bram, 0x1FC0, 16) == "BEAMRACER-BRAM02" && (oldStat.d0 & 0xFFFF) == 123 && (oldStat.d1 & 0xFFFF) == 1,
             $"a RAM in the first layout is converted, its file kept (free {oldStat.d0 & 0xFFFF}, files {oldStat.d1 & 0xFFFF})");
+        // CDBSTAT (_CDBIOS 81h): the status table's bytes 20-23 hold the lead-out's time in BCD and a zero, as under Sega's BIOS
+        // (Ecco the Dolphin's table compared with Sega's, docs/cleanroom/SEGACD.md)
+        var cpu2 = cd.Sub;
+        prg[0x7FE00] = 0x60; prg[0x7FE01] = 0xFE;
+        prg[0x7FF00] = 0x00; prg[0x7FF01] = 0x07; prg[0x7FF02] = 0xFE; prg[0x7FF03] = 0x00;
+        cpu2.D[0] = 0x81; cpu2.A[7] = 0x7FF00; cpu2.SetSR(0x2700); cpu2.PC = 0x5F22; cpu2.Refill(); cpu2.Stopped = false;
+        for (int f = 0; f < 5 && cpu2.PC != 0x7FE00; f++) md.RunFrame();
+        var (lm, ls, lf) = Msf.FromLba(disc.LeadOut);
+        uint table = cpu2.A[0], leadOut = (uint)(prg[table + 20] << 24 | prg[table + 21] << 16 | prg[table + 22] << 8 | prg[table + 23]);
+        Check(cpu2.PC == 0x7FE00 && leadOut == (uint)(Msf.ToBcd(lm) << 24 | Msf.ToBcd(ls) << 16 | Msf.ToBcd(lf) << 8),
+            $"CDBSTAT: the lead-out's time in BCD at the table's byte 20 ({leadOut:X8})");
         md.CloseDiscs();
         return failed;
     }

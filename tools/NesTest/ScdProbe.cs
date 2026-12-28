@@ -4,7 +4,7 @@ using NesCore.Media;
 /// <summary>
 /// scdprobe &lt;disc&gt; [--bios builtin|dir] [--frames n] [--trace from-frame] [--dump addr] [--mdump addr] [--skip addr] [--cdd] [--watch addr]
 /// [--pcs addr [n]] [--ring n] [--romdiff addr [--romfrom frame] [--romcalls n]] [--press frame:buttons] [--shot png [--shotat f,f..]] [--bram out] [--bramin file]
-/// [--cartram KB] [--sums] [--wmap] [--mapat pc[-pc2] [--mapfrom frame]] [--areas] [--calls]: runs a Sega CD disc and prints, once a second, both CPUs'
+/// [--cartram KB] [--sums] [--wmap] [--mapat pc[-pc2] [--mapfrom frame]] [--areas] [--calls [--snap file fn [from]]] [--dmastat f1-f2] [--every n]: runs a Sega CD disc and prints, once a second, both CPUs'
 /// PCs, the drive's state and position, and the shared registers each side touched (counts); with --trace the register
 /// accesses from that frame on (the last 1500, less the --skip addresses), --dump 64 bytes of the sub CPU's program RAM at an
 /// address, --cdd every change of the CDD command with the status the BIOS saw, --pcs the sub CPU's last PCs (--ring of them)
@@ -16,7 +16,9 @@ using NesCore.Media;
 /// of that size, --sums CRCs and non-zero counts of Word RAM, work RAM and program RAM once a second, --wmap at the end a map of
 /// the disc sectors found in Word RAM, work RAM and program RAM, --mapat that map, the Word RAM state and the VDP register copy
 /// at FFFDB4h (compared with the built-in BIOS's table) when the main CPU first reaches a PC, --areas counts of the main CPU's
-/// reads and writes of the program RAM window, Word RAM and the cartridge area. A tool for
+/// reads and writes of the program RAM window, Word RAM and the cartridge area, --dmastat each frame's DMA words from the 68000's bus
+/// by target and the lines they ran on, --every the status line every n frames, --snap (with --calls) the sub CPU's program RAM
+/// 5E00h-5FFFh written to a file, not printed, at the first _CDBIOS call of a function, to compare two runs offset by offset. A tool for
 /// finding where a disc stops. Under an original BIOS (--bios dir) the dumps are limited to the data area: program RAM from 5400h
 /// (--dump), main work RAM from FF0000h (--mdump), and --pcs lists no PC inside the BIOS image.
 /// </summary>
@@ -44,6 +46,10 @@ static class ScdProbe
         var presses = new List<(int Frame, ushort Buttons)>();
         int pcHit = 1, pcRing = 400;
         bool cddLog = false, calls = false;
+        int every = 60; // --every n: the status line every n frames (60: once a second)
+        string? snapFile = null; // --snap file fn [from]: with --calls, program RAM 5E00h-5FFFh to a file at a _CDBIOS call (not printed)
+        int snapFn = 0, snapFrom = 0;
+        int dmaFrom = int.MaxValue, dmaTo = 0; // --dmastat f1-f2: each frame's 68000-to-VDP DMA words (VRAM in the blank and in the picture, CRAM, VSRAM) and the lines it ran on
         int mapFrom = 0; // --mapfrom frame: --mapat only from that frame on
         uint mapAt = uint.MaxValue, mapTo = 0; // --mapat pc[-pc2]: the --wmap report also when the main CPU first reaches pc (or a PC in pc-pc2)
         bool wmap = false; // --wmap: at the end, which 2 KB blocks of Word RAM and work RAM hold which of the first 400 data sectors (no bytes)
@@ -75,6 +81,9 @@ static class ScdProbe
                 case "--mapfrom": mapFrom = int.Parse(args[++i]); break;
                 case "--mapat": { var r = args[++i].Split('-'); mapAt = Convert.ToUInt32(r[0], 16); mapTo = r.Length > 1 ? Convert.ToUInt32(r[1], 16) : mapAt; break; }
                 case "--calls": calls = true; break;
+                case "--snap": snapFile = args[++i]; snapFn = Convert.ToInt32(args[++i], 16); if (i + 1 < args.Length && int.TryParse(args[i + 1], out int sf)) { snapFrom = sf; i++; } break;
+                case "--every": every = int.Parse(args[++i], System.Globalization.CultureInfo.InvariantCulture); break;
+                case "--dmastat": { var r = args[++i].Split('-'); dmaFrom = int.Parse(r[0], System.Globalization.CultureInfo.InvariantCulture); dmaTo = int.Parse(r[1], System.Globalization.CultureInfo.InvariantCulture); break; }
                 case "--romdiff": romDiff = Convert.ToUInt32(args[++i], 16); break;
                 case "--romfrom": romFrom = int.Parse(args[++i]); break;
                 case "--romcalls": romLeft = int.Parse(args[++i]); break;
@@ -135,7 +144,8 @@ static class ScdProbe
             };
         }
         // --calls: every sub-CPU call of the BIOS manual's entry points _BURAM (5F16h), _CDBOOT (5F1Ch), _CDBIOS (5F22h) with
-        // d0-d1 / a0-a1, and _BURAM's results when it returns (d0, d1, carry) with the backup RAM it read
+        // d0-d1 / a0-a1, and _BURAM's results when it returns (d0, d1, carry) with the backup RAM it read (and CDBCHK's,
+        // CDBTOCREAD's and CDCSTAT's results)
         uint buramReturn = uint.MaxValue, buramA1 = 0;
         int buramFn = -1;
         var bramReads = new SortedSet<uint>();
@@ -161,6 +171,12 @@ static class ScdProbe
                 }
                 if (pc is not (0x5F16 or 0x5F1C or 0x5F22)) return;
                 if (pc == 0x5F16) { buramReturn = (uint)(mcd.Read16(s.A[7]) << 16 | mcd.Read16(s.A[7] + 2)); buramFn = (int)(s.D[0] & 0xFFFF); buramA1 = s.A[1]; }
+                // --snap file fn [from]: the sub CPU's program RAM 5E00h-5FFFh written to that file (not printed) at the first _CDBIOS
+                // call of function fn from frame `from` on, for comparing two runs offset by offset
+                if (snapFile != null && pc == 0x5F22 && (s.D[0] & 0xFFFF) == snapFn && frame >= snapFrom && !File.Exists(snapFile))
+                    File.WriteAllBytes(snapFile, mcd.ProgramRam.AsSpan(0x5E00, 0x200).ToArray());
+                // _CDBIOS's results too, for the calls that answer in registers (CDBCHK, CDBTOCREAD, CDCSTAT)
+                if (pc == 0x5F22 && (s.D[0] & 0xFFFF) is 0x80 or 0x83 or 0x8A) { buramReturn = (uint)(mcd.Read16(s.A[7]) << 16 | mcd.Read16(s.A[7] + 2)); buramFn = -1; }
                 Console.WriteLine($"f{frame} {(pc == 0x5F16 ? "_BURAM" : pc == 0x5F22 ? "_CDBIOS" : "_CDBOOT")} d0 {s.D[0]:X4} d1 {s.D[1]:X8} a0 {s.A[0]:X6} a1 {s.A[1]:X6}");
             };
         }
@@ -345,12 +361,28 @@ static class ScdProbe
                     Console.WriteLine($"SP header: flag {h[11]:X2} version {h[12] << 8 | h[13]:X4} type {h[14] << 8 | h[15]:X4} link {Be(h, 16):X} size {Be(h, 20):X} start {Be(h, 24):X} work {Be(h, 28):X}");
             }
         }
+        int vramBlank = 0, vramPic = 0, cramW = 0, vsramW = 0, dmaFirst = -1, dmaLast = -1;
+        if (dmaFrom != int.MaxValue)
+            md.Vdp.DmaTrace = (code, blank) =>
+            {
+                if (frame < dmaFrom || frame > dmaTo) return;
+                if ((code & 0xF) == 1) { if (blank) vramBlank++; else vramPic++; }
+                else if ((code & 0xF) == 3) cramW++;
+                else vsramW++;
+                if (dmaFirst < 0) dmaFirst = md.Vdp.Line;
+                dmaLast = md.Vdp.Line;
+            };
         for (frame = 0; frame < frames; frame++)
         {
             ushort buttons = 0;
             foreach (var (pf, pb) in presses) if (frame >= pf && frame < pf + 6) buttons |= pb;
             md.SetButtons(0, buttons);
             md.RunFrame();
+            if (frame >= dmaFrom && frame <= dmaTo)
+            {
+                Console.WriteLine($"f{frame} dma: VRAM {vramBlank} blank + {vramPic} picture words, CRAM {cramW}, VSRAM {vsramW}, lines {dmaFirst}-{dmaLast}, main PC {md.Cpu.PC:X6}");
+                vramBlank = vramPic = cramW = vsramW = 0; dmaFirst = dmaLast = -1;
+            }
             if (shot != null && shotAt.Contains(frame + 1))
                 CompatTest.Png.Save(md.FrameBuffer, Path.ChangeExtension(shot, null) + $"-f{frame + 1}.png", md.FrameWidth, md.FrameHeight);
             foreach (uint w in watches)
@@ -359,7 +391,7 @@ static class ScdProbe
                 if (watched.GetValueOrDefault(w) != v) Console.WriteLine($"f{frame} watch {w:X5} {v}");
                 watched[w] = v;
             }
-            if (frame % 60 == 59 || frame == frames - 1)
+            if (frame % every == every - 1 || frame == frames - 1)
             {
                 Console.WriteLine($"f{frame + 1}: main PC {md.Cpu.PC:X6} SR {md.Cpu.SR:X4}{(md.Cpu.Stopped ? " stopped" : "")}  sub PC {mcd.Sub.PC:X6} SR {mcd.Sub.SR:X4}{(mcd.Sub.Stopped ? " stopped" : "")}  drive {mcd.DriveState} lba {mcd.DriveLba}  display {(md.Vdp.DisplayOn ? "on" : "off")}  z80 PC {md.Z80.PC:X4} c {md.Z80.Cycles}");
                 Console.WriteLine("   " + string.Join("  ", counts.Select(kv => $"{kv.Key}:{kv.Value}")));

@@ -343,6 +343,25 @@ The discs of the user's collection (read-only, never copied) were looked at as d
   (F361AB57h; WWF Rage in the Cage differs and is not changed); a disc with that block now boots as a US console when no
   region is forced. Only the checksum is kept in the code, not the bytes. Snatcher now reaches the Konami logo under the
   built-in BIOS.
+- **CDBSTAT's lead-out field** (fixed 2026-12-28): the status table's bytes 20-23 held FFFFFFFFh. Ecco the Dolphin's sub
+  CPU program RAM 5E80h-5E9Fh, saved to a file at its first CDBTOCREAD of track 2 under each BIOS and compared offset by
+  offset (no bytes printed), differed there: Sega's BIOS holds the lead-out's time, BCD minutes, seconds and frames and a
+  zero (the built-in BIOS's lead-out time, written the same way, now compares equal). Ecco still stops under the built-in
+  BIOS: it calls CDBTOCREAD for track 2, 3 and on past the disc's last track for ever, where under Sega's BIOS it calls it
+  once for track 2 (the same answer, 05:41:72) and goes on; what it compares the answers with is not found.
+- **CDBSTAT takes time** (2026-12-28, an assumption fitted to one game; unverified how long each call takes on hardware):
+  The Terminator starts a read (ROMREADN) and polls CDBSTAT a fixed number of times for bios_status 0101h (reading), starting
+  the read again when they run out. Under Sega's BIOS it polled about 157 times a frame and saw 0101h after about 11 frames
+  (`scdprobe --calls`; the status word classified at its first CDCSTAT, not printed); under the built-in BIOS, with every
+  _CDBIOS call costing 200 sub-CPU clocks, about 434 times a frame, so its count ran out in about 9 frames, before the
+  seek's end, and it read again for ever. CDBSTAT now takes 1050 clocks (about 157 a frame with the game's loop); the
+  game's reads then complete. It stops later, its main CPU in its own code with the boot screen still shown (open).
+- **Eternal Champions under Sega's BIOS** (2026-12-28): with this branch the game, Start pressed at frame 2400, shows its
+  intro film to frame 3600 and beyond (`scdprobe --bios <dir> --frames 3600 --press 2400:80`, PNGs at 2800, 3200, 3600), with
+  the 68000-to-VRAM DMA at half rate and at full rate alike; after Start it does no 68000-to-VDP DMA at all
+  (`scdprobe --dmastat 2380-2470`: 772 VRAM words a frame before Start, all in the blank, none after). The drive still
+  pauses and seeks back twice between frames 2424 and 2459 (`--cdd`) before the read runs on. Which change made it run on is
+  not bisected.
 
 ## BeamRacer's own designs
 

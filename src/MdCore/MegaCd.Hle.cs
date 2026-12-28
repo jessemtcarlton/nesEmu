@@ -21,6 +21,9 @@ public sealed partial class MegaCd
     const int SubEntry = 0x1000, SubLevel2 = 0x1020, SubCdbios = 0x1040, SubBuram = 0x1044, SubCdboot = 0x1048, SubWaitV = 0x104C,
         SubSetJmp = 0x1050, SubRts = 0x1054, SubRte = 0x1056;
     const int StatusTable = 0x5E80, UserMode = 0x5EA6;
+    /// <summary>Sub-CPU clocks a CDBSTAT call takes (measured from a game's polling rate under Sega's BIOS; other _CDBIOS calls take
+    /// 200).</summary>
+    const int CdbstatClocks = 1050;
     const int SpBase = 0x6000;
     /// <summary>Where the IP starts on the disc (after the 200h-byte system header).</summary>
     const int IpStart = 0x200;
@@ -780,7 +783,10 @@ public sealed partial class MegaCd
             // CDBCHK: the request was taken (the BIOS manual: "check to see request command has been received"); DRVINIT's table
             // of contents read is reported by CDBSTAT (bios_status 2xxxh) instead, which Flink waits to see begin and end
             case 0x80: Carry(DriveBusy && _cddState != CddState.ReadingToc); break; // CDBCHK
-            case 0x81: WriteStatusTable(); Sub.A[0] = StatusTable; break; // CDBSTAT
+            // CDBSTAT. It takes about 1050 sub-CPU clocks under Sega's BIOS (The Terminator polls it about 157 times a frame there, 434
+            // with 200): a game that waits for a read to start polls it a set number of times and starts the read again when they run
+            // out, so a quicker CDBSTAT gives the drive less time (The Terminator retried its read for ever)
+            case 0x81: WriteStatusTable(); Sub.A[0] = StatusTable; Sub.Cycles += CdbstatClocks - 200; break;
             case 0x82: break; // CDBTOCWRITE: the table of contents comes from the disc
             case 0x83: TocRead(disc, (int)(D(1) & 0xFFFF)); break; // CDBTOCREAD
             case 0x84: break; // CDBPAUSE: the drive never goes to stand-by here
@@ -963,7 +969,14 @@ public sealed partial class MegaCd
         _prg[t + 17] = (byte)(disc?.Tracks[^1].Number ?? 0);
         _prg[t + 18] = 1;
         _prg[t + 19] = (byte)(track is { IsData: true } ? 4 : 0);
-        PL(t + 20, 0xFFFFFFFF);
+        // the lead-out's time, BCD minutes, seconds, frames and a zero (as Sega's BIOS leaves it; Ecco the Dolphin looks a track up
+        // against it); FFFFFFFFh with no disc
+        if (disc != null)
+        {
+            var (lm, ls, lf) = Msf.FromLba(disc.LeadOut);
+            PL(t + 20, (uint)(Msf.ToBcd(lm) << 24 | Msf.ToBcd(ls) << 16 | Msf.ToBcd(lf) << 8));
+        }
+        else PL(t + 20, 0xFFFFFFFF);
         PL(t + 24, (uint)(_masterVolume << 16 | _volume << 4));
         PL(t + 28, (uint)_lastHeader);
     }

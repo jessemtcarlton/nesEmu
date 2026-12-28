@@ -133,6 +133,20 @@ algorithm order without the real chip's one-sample modulator delays; the busy fl
   time; a game that polls the flag with the interrupt enabled (Pac-Man 2, Tyrants) sees it before the handler clears it.
 - **A11100h reads** drive only the bus-grant bit; the other bits read the 68000's prefetched word, as open bus does (Time
   Killers tests bit 0 of a word read).
+- **An interrupt enabled with one pending waits an instruction** (2026-12-28): a control-port write that enables an interrupt
+  the VDP already holds (register 1's IE0 with a vertical interrupt pending, register 0's IE1 with a horizontal one) raises the
+  68000's IPL lines during that write, the instruction's last bus cycle; the 68000 is taken to have sampled them before it, so
+  the interrupt comes after the next instruction. An assumption from games (the MC68000 manual says only that requests are
+  checked between instructions; unverified on hardware): Sesame Street: Counting Cafe writes register 1 with IE0 while a
+  vertical interrupt is pending and needs the following instruction run first; taken at once it never left a loop with the
+  display off (`NesTest mdprobe "<game>" --frames 600 --vdpregs`). In BeamRacer: `Md.UpdateIrqAfterWrite`,
+  `M68k.IrqRoseLate`; `mdtest` checks it ("an interrupt enabled with one pending is taken after the next instruction").
+- **Still open in the sweep** (2026-12-28, `NesTest mdprobe`, effects only): Fatal Rewind enables the vertical interrupt with
+  one pending (from frames with it disabled) and its handler jumps through a vector it has not set yet; whether hardware
+  drops a vertical interrupt raised while IE0 is off is open (dropping it stops the crash but the game then waits in its
+  handler). Lemmings 2 waits on a work RAM word only its main code writes, with the horizontal interrupt every second line;
+  Outback Joey's header lists no joypad, it turns on the external interrupt and the HV latch (a light gun's set-up, unverified) and
+  waits, and no light gun is emulated. NBA Live 98 returns with RTE from code entered with SR 0 on its stack and halts.
 
 ## Errata
 

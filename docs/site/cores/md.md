@@ -425,6 +425,7 @@ states them.
 | `NesTest compat` | compatibility sweep (`CompatTest.Md.cs`): Start / A / C taps; results classified as jam (double-fault halt), hang (STOP with all interrupts masked for 5 s), unsupported (SVP) or load failure | see the [compatibility page](../compat/md.md) |
 | `NesTest baseline` | per-frame hashes of 68000 RAM and the picture at frames 600 / 1800 / 3000: `baselines/md-set.json` (933 games) and `baselines/32x-set.json` (34 games, 32X layer included) | the baselines are the reference; no pass / fail summary is stored |
 | `NesTest mdshot`, `mdbench` | screenshot after N frames; emulation time per frame | tools |
+| `NesTest mdprobe <rom>` | where a cartridge stops, without reading its code (`MdProbe.cs`): once a second the 68000's PC and SR, the display and interrupt bits, the Z80, the system-area addresses touched; at the end the busiest PCs and the HV counter reads; `--pc` the work RAM a range of PCs touches, `--watch` who writes a word, `--vdpregs` interrupt register writes, `--trail` the last changes of flow | diagnostic |
 
 The test data is fetched, never committed: `scripts/fetch-md-testroms.sh` (68000 single-step set, 240p Test Suite) and
 `scripts/fetch-sh2-tests.sh` (SH-4 single-step set).
@@ -545,8 +546,9 @@ RAM manager screens of the original BIOS, zipped images and parent CHDs. **Comme
 collection, 60 s each, 2026-12-28): with Sega's BIOS the automatic check accepts 50 and 12 end blank
 (`docs/site/data/compat/segacd-bios.json`); with the built-in BIOS it accepts 35 (14 on 2026-12-23), 10 end frozen and 17 end
 blank (`docs/site/data/compat/segacd.json`); see the known issues. `NesTest scdprobe` shows where a disc stops (both CPUs, the
-drive, the registers each side touches, `--calls` for the BIOS calls, `--watch` for program RAM, `--romdiff` for what a boot ROM
-routine changes on a game's own call); `NesTest scdref --cdd`
+drive, the registers each side touches, `--calls` for the BIOS calls and the register answers of _BURAM, CDBCHK, CDBTOCREAD and CDCSTAT, `--watch` for program RAM,
+`--romdiff` for what a boot ROM routine changes on a game's own call, `--dmastat` for each frame's DMA from the 68000's bus,
+`--every` for a status line every n frames, `--snap` to save the BIOS's status area to a file for comparing two runs); `NesTest scdref --cdd`
 puts the drive's command and status nibbles next to the reference core's.
 
 ## Improvements on the original hardware
