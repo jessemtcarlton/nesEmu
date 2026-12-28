@@ -69,6 +69,7 @@ static partial class GbaTest
                 bool vectorStuck = false;
                 var distinct = new HashSet<uint>();
                 layers = LayerCheck.For(g);
+                if (layers != null) layers.Title = title;
                 for (int f = 0; f < frames; f++)
                 {
                     int t = f % 120;

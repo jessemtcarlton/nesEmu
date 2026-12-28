@@ -27,6 +27,9 @@ public sealed class Cpu
     // f=(zp,X) g=(zp),Y(r) h=(zp),Y(w) r=relative k=self-handled
     static readonly byte[] Modes = BuildModes();
 
+    /// <summary>The addressing mode letter of <paramref name="op"/> in the table above (strict mode's dummy-read check).</summary>
+    internal static char ModeOf(byte op) => (char)Modes[op];
+
     static byte[] BuildModes()
     {
         const string rows =

@@ -17,7 +17,7 @@
     { "name": "Daigassou! Band-Brothers DS expansion cartridge", "status": "not supported", "notes": "song data for a DS game, not a GBA program; refused with a message" },
     { "name": "Link cable", "status": "not supported" },
     { "name": "Game Boy / Color games in GBA mode", "status": "not supported", "notes": "they run on the Game Boy core instead" },
-    { "name": "Debug viewers (sprites with affine transforms, background and sprite tiles, BG0-BG3 text, affine and bitmap layers, palettes, the six sound channels with history and a debug mute, memory) and the processor debugger (ARM7TDMI, ARM and Thumb)", "status": "done", "notes": "desktop: the shared viewers and Debug > Debugger; Android: the shared viewers on the Debug screen, no processor debugger yet" }
+    { "name": "Debug viewers (sprites with affine transforms, background and sprite tiles, BG0-BG3 text, affine and bitmap layers, palettes, the six sound channels with history and a debug mute, memory) and the processor debugger (ARM7TDMI, ARM and Thumb)", "status": "done", "notes": "desktop: the shared viewers and Debug > Debugger; Android: the shared viewers and the processor debugger (the Debugger tab) on the Debug screen" }
   ],
   "firmware": {
     "summary": "Built-in; original optional",

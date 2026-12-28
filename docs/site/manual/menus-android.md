@@ -267,7 +267,13 @@ in the library (downloads covers)**. See [Saves and states](saves-and-states.md#
 
 Shown on the NES, Game Boy, Super NES, GBA, Mega Drive family, Master System family and PC Engine family. **Debugger / viewers…**:
 on the NES the debugger and the memory, pattern, nametable and status viewers; on the other systems the shared tile, layer,
-sprite, palette, sound and memory viewers ([Viewers](../tools/viewers.md#android)). Refused in hardcore.
+sprite, palette, sound and memory viewers ([Viewers](../tools/viewers.md#android)) and the processor debugger
+([Debugger](../tools/debugger.md#android)); on every system the RAM search, the chip debugger (**Chips**,
+[Chip studio](../tools/chip-studio.md#android)) and strict-hardware mode with the profiler (**Strict**,
+[Debugging from an IDE](../tools/ide-debugging.md#android-strict-mode-and-the-profiler)). Refused in hardcore. Caption: "Processor
+debugger, chip debugger and strict mode are tabs of the Debug screen."
+
+**Chip studio…**: the tracker for any emulated sound chip, with or without a game ([Chip studio](../tools/chip-studio.md#android)).
 
 ## Help & about
 
@@ -282,7 +288,8 @@ links; the centre button opens one.
 
 Context help: the Display, Controllers, Netplay, Cheats, RetroAchievements, Library and Debug screens and the Lua
 script and editor dialogs have a **Help** button that opens the help at that screen's page (in Debug, the RAM search tab
-opens the RAM search page).
+opens the RAM search page, the Chips tab the chip studio page and the Strict tab the strict mode page; the chip studio has its
+own Help).
 
 **About BeamRacer…**: the version, build and commit (BeamRacer 1.0.587 is build 587, the 587th commit of the
 repository; the commit, such as c30bed5, is the exact source it was built from). **Copy** puts the line on the clipboard for

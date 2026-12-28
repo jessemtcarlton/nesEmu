@@ -96,8 +96,12 @@ stop up to 12 SPC700 cycles short of the CPU's time (`SnesApu.RunBefore`), so th
 ahead of the CPU's next write. The Lost Vikings 1 and 2 hung at the start without these two details. A CPU read of the
 ports used to: run through the instruction crossing the CPU's time, that instruction's later reads of $F4-$F7 missed a CPU
 write made within its last cycles (329 of 9390 such reads in `snestest --part ports` with a CPU that reads port 0 before each
-write); stopped at the CPU's moment, none does. A port clear by the SPC700 ($F1 bits 4 and 5) clears the CPU
-writes due before its cycle and keeps later ones.
+write); stopped at the CPU's moment, none does. Within a cycle an SPC700 read takes the port at the cycle's start and a
+port clear ($F1 bits 4 and 5) acts at its end (`SnesApu.ReadLead`): a read in cycle N sees the CPU writes stamped before
+N-1, and the clear removes those stamped before N, also one no read has seen yet, and keeps later ones. Kishin Douji Zenki
+- Tenchi Meidou clears the ports and reads one eight cycles later while the CPU writes it every 6 to 8 cycles; with the read
+and the clear at the same point a write always fell between them and the game stayed black. Rendering Ranger R2 stopped in
+a port-3 handshake at frame 900 for the same reason (inferred from the two games, unverified on a console; docs/site/errata.md).
 
 **Frame end.** `RunFrame` loops `Cpu.Step()` until `NewLine` reaches the vertical blank start line; at that point
 `ComposeFrame` builds the output picture, `FrameCount` increments and auto-joypad read is started if enabled.

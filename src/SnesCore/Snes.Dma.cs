@@ -38,6 +38,7 @@ public sealed partial class Snes
         int a = (int)(addr & 0xFFFF);
         if ((addr & 0x400000) == 0 && (a is >= 0x2100 and < 0x2200 || a is >= 0x4300 and < 0x4380)) return;
         WriteBus(addr, v);
+        StrictDmaWrote?.Invoke(addr);
     }
 
     void TransferByte(int c, uint aAddr, int bReg)
@@ -47,6 +48,7 @@ public sealed partial class Snes
         {
             byte v = DmaReadA(aAddr);
             _mdr = v;
+            WriteHook?.Invoke(0x2100u | (uint)(bReg & 0xFF), v, true);
             WriteB(bReg & 0xFF, v);
         }
         else

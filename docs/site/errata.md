@@ -846,6 +846,37 @@ sources in `docs/cleanroom/FMTOWNS.md`).
 
 ---
 
+## Super NES: a CONTROL port reset clears a console write the SPC700 has not seen yet
+
+- **Document**: fullsnes, "SNES APU I/O Ports" (00F1h CONTROL bits 4-5, "Reset Port 00F4h/00F5h Input-Latches ... Reset to
+  00h"; "The CPUIO inputs are latched inside of the SPC700 (at time when the Main CPU writes them)").
+- **Says**: a write by the main CPU is latched when it is made, and the reset sets the latches to 00h. It does not say how
+  a write made just before the reset, and a read of the port just after either, are ordered within the SPC700's cycles.
+- **Shown**: a console write made in the SPC700 cycle before a CONTROL write that resets its port is cleared by it, while
+  a read in that cycle would not have seen it yet; BeamRacer models this as a read taking the port at the start of its
+  cycle and the reset acting at its end. Kishin Douji Zenki - Tenchi Meidou (Japan) needs it: its sound driver resets the
+  ports and reads port 1 eight SPC700 cycles later, waiting for all four to read 00h, while the console writes 10h to port 1
+  every 6 SPC700 cycles (7.9 across the DRAM refresh) until port 0 reads $AA. With the read and the reset at the same point
+  of their cycles a write always falls between them, both sides wait for good and the game stays black; with the reset a
+  cycle later than the read, the game boots. Rendering Ranger R2 (Japan) gets past a port-3 handshake where it had stopped
+  at frame 900 with the same change. Seen with a log of the port accesses with the SPC700 cycle and the console's line and
+  clock (never by reading another emulator's code).
+- **Evidence**: `NesTest snestest --part ports` (a write in the cycle before a reset is cleared; one in its cycle or later
+  is seen) and `NesTest snestest --part games --roms <Super NES set>` (both games run to frame 2400); `NesTest snesrun
+  "Kishin Douji Zenki - Tenchi Meidou (Japan).zip" --frames 600 --ports 6000 --ports-from 1 --port-cycles` shows the
+  loop: the console's writes of 10h to port 1 at DA:03D9 end after about 1400; with the read and the clear at the same
+  point they go on to frame 600.
+- **Proposed correction**: add to bits 4-5: "The reset also clears a value the main CPU wrote during the SPC700 cycle
+  before the CONTROL write, which a read in that cycle would not yet return." The exact point within the cycle is not
+  known; a console measurement would settle it.
+- **In BeamRacer**: `src/SnesCore/SnesApu.cs` (`ReadLead`, `ApplyDue`, `ClearPortIn`); clean-room note in
+  `docs/cleanroom/SNESCORE.md`.
+- **Confidence**: open (two games need it and no game of the whole set got worse; the order within a cycle is inferred, not
+  measured).
+- **Status**: drafted, not offered (2026-12-27).
+
+---
+
 ## Atari Jaguar: the CRY pixel's intensity is the low byte
 
 - **Document**: the Markdown transcription of the Jaguar manuals in the public `asterick/jag-docs` repository, its colour

@@ -87,15 +87,15 @@ sealed partial class ChipStudioForm : Form
         var orderBox = new GroupBox { Text = "Order", Dock = DockStyle.Fill };
         var orderButtons = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true };
         orderButtons.Controls.AddRange([
-            Btn("New", "A new empty pattern at the end of the order.", () => OrderEdit(o => { o.Order.Add(o.AddPattern()); return o.Order.Count - 1; })),
-            Btn("Repeat", "The selected pattern again, after it.", () => OrderEdit(o => { int i = Sel(); o.Order.Insert(i + 1, o.Order[i]); return i + 1; })),
-            Btn("Copy", "A copy of the selected pattern, after it.", () => OrderEdit(o => { int i = Sel(); int p = o.AddPattern(o.Patterns[o.Order[i]].Rows); CopyPattern(o, o.Order[i], p); o.Order.Insert(i + 1, p); return i + 1; })),
-            Btn("Remove", "Takes the entry out of the order (the pattern is kept).", () => OrderEdit(o => { int i = Sel(); if (o.Order.Count > 1) o.Order.RemoveAt(i); return Math.Min(i, o.Order.Count - 1); })),
-            Btn("Up", "Moves the entry earlier.", () => OrderEdit(o => { int i = Sel(); if (i > 0) (o.Order[i - 1], o.Order[i]) = (o.Order[i], o.Order[i - 1]); return Math.Max(0, i - 1); })),
-            Btn("Down", "Moves the entry later.", () => OrderEdit(o => { int i = Sel(); if (i < o.Order.Count - 1) (o.Order[i + 1], o.Order[i]) = (o.Order[i], o.Order[i + 1]); return Math.Min(o.Order.Count - 1, i + 1); })),
-            Btn("Loop here", "The song loops back to this entry.", () => OrderEdit(o => { o.LoopOrder = Sel(); return Sel(); })),
-            Btn("+1", "The entry plays the next pattern.", () => OrderEdit(o => { int i = Sel(); o.Order[i] = Math.Min(o.Patterns.Count - 1, o.Order[i] + 1); return i; })),
-            Btn("-1", "The entry plays the previous pattern.", () => OrderEdit(o => { int i = Sel(); o.Order[i] = Math.Max(0, o.Order[i] - 1); return i; })),
+            Btn("New", "A new empty pattern at the end of the order.", () => Order(OrderEdit.New)),
+            Btn("Repeat", "The selected pattern again, after it.", () => Order(OrderEdit.Repeat)),
+            Btn("Copy", "A copy of the selected pattern, after it.", () => Order(OrderEdit.Copy)),
+            Btn("Remove", "Takes the entry out of the order (the pattern is kept).", () => Order(OrderEdit.Remove)),
+            Btn("Up", "Moves the entry earlier.", () => Order(OrderEdit.Up)),
+            Btn("Down", "Moves the entry later.", () => Order(OrderEdit.Down)),
+            Btn("Loop here", "The song loops back to this entry.", () => Order(OrderEdit.LoopHere)),
+            Btn("+1", "The entry plays the next pattern.", () => Order(OrderEdit.NextPattern)),
+            Btn("-1", "The entry plays the previous pattern.", () => Order(OrderEdit.PreviousPattern)),
         ]);
         orderBox.Controls.Add(_order);
         orderBox.Controls.Add(orderButtons);
@@ -175,25 +175,16 @@ sealed partial class ChipStudioForm : Form
 
     int Sel() => Math.Clamp(_order.SelectedIndex, 0, Math.Max(0, _song.Order.Count - 1));
 
-    void OrderEdit(Func<Song, int> edit)
+    void Order(OrderEdit edit)
     {
         int sel;
         lock (_lock)
         {
-            if (_song.Order.Count == 0) _song.Order.Add(0);
-            if (_song.Order.Count >= Song.MaxOrder && _song.Patterns.Count >= Song.MaxPatterns) return;
-            try { sel = edit(_song); }
+            try { sel = StudioEdit.Order(_song, edit, Sel()); }
             catch (InvalidOperationException e) { _status.Text = e.Message; return; }
-            _song.LoopOrder = Math.Clamp(_song.LoopOrder, 0, _song.Order.Count - 1);
         }
         Changed();
         ShowOrder(sel);
-    }
-
-    static void CopyPattern(Song s, int from, int to)
-    {
-        for (int t = 0; t < s.TrackCount; t++)
-            for (int r = 0; r < s.Patterns[from].Rows; r++) s.Patterns[to][t, r] = s.Patterns[from][t, r];
     }
 
     void ShowOrder(int select)
@@ -202,7 +193,7 @@ sealed partial class ChipStudioForm : Form
         _order.BeginUpdate();
         _order.Items.Clear();
         for (int i = 0; i < _song.Order.Count; i++)
-            _order.Items.Add(string.Create(CultureInfo.InvariantCulture, $"{i:X2}{(i == _song.LoopOrder ? " ↻" : "  ")} pattern {_song.Order[i]:X2}"));
+            _order.Items.Add(StudioEdit.OrderText(_song, i));
         _order.EndUpdate();
         _loading = false;
         if (_order.Items.Count > 0) _order.SelectedIndex = Math.Clamp(select, 0, _order.Items.Count - 1);
@@ -268,7 +259,7 @@ sealed partial class ChipStudioForm : Form
         _env.Text = string.Join(' ', inst.Envelope);
         _arp.Text = string.Join(' ', inst.Arpeggio);
         _wave.Text = string.Join(' ', inst.Wave);
-        _wave.Visible = inst.Kind is ChipKind.Apu2A03 or ChipKind.GbApu or ChipKind.HuC6280 or ChipKind.SDsp;
+        _wave.Visible = StudioEdit.HasWave(inst.Kind);
     }
 
     void ParamEdited(int row)
@@ -303,22 +294,15 @@ sealed partial class ChipStudioForm : Form
         _wave.Text = string.Join(' ', inst.Wave);
     }
 
-    static List<int> Numbers(string text, int min, int max, int count)
-    {
-        var r = new List<int>();
-        foreach (var w in text.Split([' ', ',', ';', '\t'], StringSplitOptions.RemoveEmptyEntries))
-            if (r.Count < count && int.TryParse(w, NumberStyles.Integer, CultureInfo.InvariantCulture, out int v)) r.Add(Math.Clamp(v, min, max));
-        return r;
-    }
+    static List<int> Numbers(string text, int min, int max, int count) => StudioEdit.Numbers(text, min, max, count);
 
     void AddInstrument()
     {
-        if (_song.Instruments.Count >= Song.MaxInstruments || _song.Chips.Count == 0) return;
-        var kind = _song.Chips[_song.Locate(Math.Min(_grid.Caret.Track, _song.TrackCount - 1)).Chip].Kind;
-        var i = Instrument.Default(kind);
-        lock (_lock) _song.Instruments.Add(i);
+        int i;
+        lock (_lock) i = StudioEdit.AddInstrument(_song, _grid.Caret.Track);
+        if (i < 0) return;
         Changed();
-        ShowInstruments(_song.Instruments.Count - 1);
+        ShowInstruments(i);
     }
 
     void RenameInstrument()

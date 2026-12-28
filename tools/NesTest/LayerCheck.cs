@@ -16,7 +16,8 @@ using NesCore.Systems;
 /// </list>
 /// It also keeps, per rarely used mode the core names (<see cref="LayerStats.Mode(string)"/>), the sampled frames it was in
 /// effect, the first one, and the layers' shown share and the holes while it was. Thresholds are tuned on the No-Intro sets so
-/// false positives are rare; the ones left are listed in docs/site/layercheck.md.
+/// false positives are rare; the ones left are listed in docs/site/layercheck.md. A flag looked at by eye and shown to be the
+/// game's own picture is listed in <see cref="Explained"/>: a sweep that names its game (<see cref="Title"/>) no longer reports it.
 /// </summary>
 sealed class LayerCheck
 {
@@ -42,7 +43,10 @@ sealed class LayerCheck
     /// layer under full-screen layers (a text layer kept on, a mask) changes nothing on screen.</summary>
     const double BareShare = 0.10;
 
-    readonly ILayerStats _core;
+    /// <summary>The core, held weakly: a sweep keeps every game's check to the end for its report, and a strong reference kept
+    /// every game's console alive with it (the Super NES sweep of the whole set ran out of memory and stalled after about 300
+    /// games). The caller holds the core while it runs.</summary>
+    readonly WeakReference<ILayerStats> _core;
     readonly LayerStats _s;
     int _frame, _sampled, _pictured, _bare;
     readonly int[] _on, _substantial, _hidden;
@@ -61,12 +65,36 @@ sealed class LayerCheck
 
     LayerCheck(ILayerStats core)
     {
-        _core = core;
+        _core = new WeakReference<ILayerStats>(core);
         _s = new LayerStats(core.LayerNames);
         int n = core.LayerNames.Count;
         _on = new int[n]; _substantial = new int[n]; _hidden = new int[n];
         _drawn = new long[n]; _shown = new long[n];
     }
+
+    /// <summary>Flags looked at by eye and shown to be the game's own picture, by No-Intro title (the file name without its
+    /// extension): the flags and why (the evidence is in docs/site/layercheck.md, "Triage"). Only the exact title and the exact
+    /// flags are passed over, so another dump, another game or another flag of the same game is still reported.</summary>
+    internal static readonly Dictionary<string, (string[] Flags, string Why)> Explained = new(StringComparer.Ordinal)
+    {
+        ["Daikaijuu Monogatari (Japan) (Rev 1)"] = (["layer-missing: BG3"], "BG3 is the text layer, a blank tile in every map entry until the first text box (after 30 s with the sweep's buttons; it draws in a 150 s run)"),
+        ["Elfaria II - The Quest of the Meld (Japan)"] = (["layer-missing: BG3"], "BG3 is the text layer; no text box opens in the first 30 s"),
+        ["Genghis Khan II - Clan of the Gray Wolf (USA)"] = (["layer-missing: BG3"], "BG3's map and tiles are empty on the logos and title; it draws the game's text in a 150 s run"),
+        ["Mario Paint (Japan, USA) (En)"] = (["layer-missing: BG1", "layer-missing: BG2"], "the title's letters are sprites on the backdrop; the game waits for the mouse, and BG1 and BG2 are on and empty"),
+        ["Paladin's Quest (USA)"] = (["layer-missing: BG1", "layer-missing: BG2"], "the title, menu and intro text are BG3 only; BG1 and BG2 have no map entries and no tile data until the game starts, then draw the world"),
+        ["Shiroi Ring e - Twinkle Little Star (Japan)"] = (["layer-missing: BG1", "layer-missing: BG3"], "BG1 (sub screen) has no tile data; BG3 is a text canvas of blank tiles until the menu at frame 1830, just after the 30 s"),
+        ["Spanky's Quest (USA)"] = (["layer-missing: BG3"], "BG3's map is blank on the title; it draws in the game (150 s run)"),
+        ["Super Back to the Future Part II (Japan)"] = (["layer-missing: BG2"], "the game switches every layer on (also the empty OBJ priorities 1 and 2); logos and title are complete"),
+        ["Tintin - Prisoners of the Sun (Europe) (En,Fr,De,Es)"] = (["layer-missing: BG1"], "the language menu (flags) is BG2; BG1's map is blank until a language is chosen, then it draws"),
+        ["Wizardry V - Heart of the Maelstrom (USA)"] = (["hidden-layer: OBJ (priority 3)"], "the castle picture is sprites; the game covers it with an opaque full-screen BG3 window of priority tiles in mode 1 with BG3 on top ($2105 bit 3), which the hardware puts in front of every sprite"),
+        ["Yadamon - Wonderland Dreams (Japan)"] = (["layer-missing: BG3"], "the title waits for the hand pointer to be moved and pressed; BG3 is a text canvas of blank tiles until the file screen, which it draws"),
+        ["Mikeneko Holmes no Kishidou (Japan)"] = (["layer-missing: BG"], "the game draws its scenes and text in the window; the BG shows only colour 0"),
+        ["Bakukyuu Renpatsu!! Super B-Daman - Gekitan! Rising Valkyrie!! (Japan) (SGB Enhanced) (GB Compatible)"] = (["layer-missing: BG"], "the portrait and name entry are in the window and sprites; the BG shows only colour 0 in the first 30 s"),
+    };
+
+    /// <summary>The game's No-Intro title, set by a sweep: flags of <see cref="Explained"/> for it are passed over. Null (the
+    /// baselines, the tests) reports every flag.</summary>
+    public string? Title { get; set; }
 
     /// <summary>Set by `compat --no-layers`: <see cref="For"/> gives null, so a run is as fast as one without the check.</summary>
     public static bool Disabled;
@@ -90,7 +118,10 @@ sealed class LayerCheck
     internal IReadOnlyDictionary<string, ModeUse> Modes => _modes;
 
     /// <summary>Before a frame: the report on for sampled frames, off otherwise.</summary>
-    public void Before() => _core.Layers = IsSampled(_frame) ? _s : null;
+    public void Before()
+    {
+        if (_core.TryGetTarget(out var core)) core.Layers = IsSampled(_frame) ? _s : null;
+    }
 
     /// <summary>Whether the frame with this 0-based index is sampled: the (index + 1)th frame is a multiple of <see cref="Every"/>.</summary>
     static bool IsSampled(int index) => (index + 1) % Every == 0;
@@ -101,7 +132,7 @@ sealed class LayerCheck
         bool sampled = IsSampled(_frame);
         _frame++;
         if (!sampled) return;
-        _core.Layers = null;
+        if (_core.TryGetTarget(out var core)) core.Layers = null;
         var s = _s;
         if (s.Lines == 0) { s.Clear(); return; } // nothing drawn this frame (display off, a lag frame without a picture)
         _sampled++;
@@ -141,8 +172,15 @@ sealed class LayerCheck
         s.Clear();
     }
 
-    /// <summary>The flags of the run so far ("hidden-layer: VDC1 sprites", "cutout", "layer-missing: BG3"), worst first.</summary>
-    public List<string> Flags()
+    /// <summary>The flags of the run so far ("hidden-layer: VDC1 sprites", "cutout", "layer-missing: BG3"), worst first, without
+    /// the ones <see cref="Explained"/> lists for <see cref="Title"/>.</summary>
+    public List<string> Flags() => Title != null && Explained.TryGetValue(Title, out var e) ? [.. AllFlags().Where(f => !e.Flags.Contains(f))] : AllFlags();
+
+    /// <summary>The flags <see cref="Explained"/> passed over in this run (empty when none).</summary>
+    public List<string> ExplainedFlags() => Title != null && Explained.TryGetValue(Title, out var e) ? [.. AllFlags().Where(e.Flags.Contains)] : [];
+
+    /// <summary>Every flag of the run so far, worst first.</summary>
+    List<string> AllFlags()
     {
         var f = new List<string>();
         if (_frontFrames >= MinFrames && _holedFrames >= _frontFrames * HoledFrames) f.Add("cutout");
@@ -207,6 +245,7 @@ sealed class LayerCheck
         if (_front > 0) o["holes"] = Pct(_holes, _front);
         var flags = Flags();
         if (flags.Count > 0) o["flags"] = new JsonArray(flags.Select(x => (JsonNode)x).ToArray());
+        if (ExplainedFlags() is { Count: > 0 } known) o["explained"] = new JsonArray(known.Select(x => (JsonNode)x).ToArray());
         if (_modes.Count > 0) o["modes"] = new JsonArray(_modes.Keys.OrderBy(k => k, StringComparer.Ordinal).Select(k => (JsonNode)k).ToArray());
         return o;
     }

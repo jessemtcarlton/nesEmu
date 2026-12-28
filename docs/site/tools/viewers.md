@@ -93,9 +93,12 @@ shows the same interfaces as the desktop viewers, in tabs:
 | Palettes | Every palette as a row of swatches. |
 | Audio | Each sound channel's name, state and level, with **Mute** / **Unmute** (refused in hardcore mode and during netplay; the mutes end when the tab is left), then the sound chip's whole state as text. |
 | Memory | Each memory space the core lists, 256 bytes a page: **‹ ›** pick the space and the page, **+16 pages** jumps. Read only. |
+| Debugger | The processor debugger ([Debugger](debugger.md#android)). |
 | RAM search | As on the NES ([RAM search](ram-search.md)). |
+| Chips | The chip debugger ([Chip studio](chip-studio.md#android)), on the NES too. |
+| Strict | Strict-hardware mode and the profiler ([Debugging from an IDE](ide-debugging.md#android-strict-mode-and-the-profiler)), on the NES too. |
 
-The processor debugger is desktop only for now. Code: `src/NesAndroid/Debug/InspectPanels.cs`. Checked by hand on the Android
+Code: `src/NesAndroid/Debug/InspectPanels.cs`. Checked by hand on the Android
 emulator with the Mega Drive 240p test suite (every tab, and a channel muted and unmuted); the other systems use the same panels
 but were not opened on a device (unverified).
 

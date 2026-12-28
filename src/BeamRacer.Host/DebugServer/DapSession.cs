@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
+using NesCore.Inspect.Cpu;
 using NesCore.Inspect.Source;
 
 namespace NesEmu.DebugServer;

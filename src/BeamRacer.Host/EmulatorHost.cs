@@ -283,7 +283,7 @@ public sealed partial class EmulatorHost : IDisposable
 
     public void SetInputConfig(InputConfig cfg) { lock (EmuLock) Nes.InputConfig = cfg; }
     public void Reset() { lock (EmuLock) if (_core.IsLoaded && ResetAllowed(false)) { ResumeCpuDebugLocked(); _core.Reset(); Achievements?.Reset(); Lua.NotifyReset(); } }
-    public void PowerCycle() { lock (EmuLock) if (_core.IsLoaded && ResetAllowed(true)) { _core.PowerOn(); _strict?.PowerOn(); Achievements?.Reset(); Lua.NotifyReset(); } }
+    public void PowerCycle() { lock (EmuLock) if (_core.IsLoaded && ResetAllowed(true)) { _core.PowerOn(); _strictTools?.PowerOn(); Achievements?.Reset(); Lua.NotifyReset(); } }
     /// <summary>Debugger / memory-editor write (refused in RetroAchievements hardcore mode).</summary>
     public void Poke(ushort addr, byte value) { if (HardcoreBlocks("Memory editing")) return; lock (EmuLock) if (_core.IsLoaded) _core.FindMemory(MemoryKind.Bus)?.Poke(addr, value); }
     public void StepFrame() { if (HardcoreBlocks("Frame advance")) return; Interlocked.Exchange(ref _stepReq, 1); }
@@ -342,7 +342,7 @@ public sealed partial class EmulatorHost : IDisposable
                 {
                     // Rewind is suspended while the debugger is attached (its re-render would hit breakpoints) and during movies / netplay.
                     var tas = np == null ? Tas : null;
-                    if (NesDebugger != null || _cpuDebug != null || np != null || Movies.Active || tas != null || MusicMode || !RewindTick())
+                    if (NesDebugger != null || CpuDebug != null || np != null || Movies.Active || tas != null || MusicMode || !RewindTick())
                     {
                         if (np != null && Netplay != np) continue; // disconnected meanwhile: drop this frame
                         var luaIn = Lua.BeforeFrame(ForCore(ApplyAuto(Sampler.Sample()))); // autofire/autohold, script callbacks + joypad.set (ignored while a movie plays)
@@ -471,7 +471,7 @@ public sealed partial class EmulatorHost : IDisposable
         _quit = true;
         StopDebugServer(); // EmulatorHost.DebugServer.cs: a connected IDE is told the session ended
         StopGdbServer();
-        _cpuDebug?.Release(); // a console stopped at a breakpoint runs on, so the emulation thread can end
+        CpuDebug?.Release(); // a console stopped at a breakpoint runs on, so the emulation thread can end
         // The loop finishes its frame and leaves; a frame stuck in a script or a debugger stop can take longer. Audio is only
         // released once the loop has stopped using it: if it is still running (process exit is near), the buffers are left
         // to the OS rather than freed under the loop's feet.

@@ -316,6 +316,8 @@ sealed partial class AppCommands(AppSession session, IAppUi ui)
                 int at = Array.IndexOf(InputSetup.TurboRates, session.Settings.TurboRate);
                 SetTurbo(InputSetup.TurboRates[(at + 1) % InputSetup.TurboRates.Length]);
                 break;
+            case >= Hotkey.ToggleLayer1 and <= Hotkey.ToggleLayer8: { string t; lock (Host.EmuLock) t = Host.Layers.Toggle(Host.Core, h - Hotkey.ToggleLayer1); ui.Status(t); break; }
+            case Hotkey.ResetLayers: { string t; lock (Host.EmuLock) t = Host.Layers.ResetAll(Host.Core); ui.Status(t); break; } // AppMenus.Layers.cs
             case Hotkey.SwitchDiskSide: if (Host.DiskSides > 0) Host.NextDiskSide(); break;
             case Hotkey.ToggleFrameCounter: ToggleOsd(NesCore.OsdItems.FrameCounter); break;
             case Hotkey.ToggleLagCounter: ToggleOsd(NesCore.OsdItems.LagCounter); break;
