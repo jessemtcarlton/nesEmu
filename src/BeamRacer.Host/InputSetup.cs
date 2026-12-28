@@ -15,7 +15,7 @@ public static class InputSetup
     /// <summary>The Famicom expansion port's devices, in <see cref="ExpansionDevice"/> order.</summary>
     public static readonly (ExpansionDevice Device, string Name)[] ExpansionNames =
         [(ExpansionDevice.None, "None"), (ExpansionDevice.Famicom4Player, "Famicom 4-player adapter (players 3/4)"), (ExpansionDevice.ArkanoidFamicom, "Arkanoid paddle (Famicom)"),
-         (ExpansionDevice.FamilyBasicKeyboard, "Family BASIC keyboard and Data Recorder")];
+         (ExpansionDevice.FamilyBasicKeyboard, "Family BASIC keyboard and Data Recorder"), (ExpansionDevice.HyperShot, "Bandai Hyper Shot (with the Zapper in port 2)")];
 
     /// <summary>The turbo rates offered (presses per second).</summary>
     public static readonly int[] TurboRates = [30, 20, 15, 10];

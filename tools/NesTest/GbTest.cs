@@ -75,6 +75,7 @@ static class GbTest
         foreach (var f in new[] { Path.Combine(acid, "cgb-acid2.gbc"), Path.Combine(B("cpu_instrs"), "cpu_instrs", "cpu_instrs.gb"), Path.Combine(B("dmg_sound"), "dmg_sound", "dmg_sound.gb") })
             if (File.Exists(f) && (only == null || "state".Contains(only, StringComparison.OrdinalIgnoreCase))) { extra.Add(StateRoundTrip(f)); extra.Add(Determinism(f)); }
         if (only == null || "mbc".Contains(only, StringComparison.OrdinalIgnoreCase)) extra.AddRange(MbcChecks());
+        if (only == null || "boot vram".Contains(only, StringComparison.OrdinalIgnoreCase)) extra.AddRange(BootVramChecks());
         if (only == null || "camera tilt".Contains(only, StringComparison.OrdinalIgnoreCase))
             extra.AddRange(GbSensorTest.Checks().Select(c => new Result("camera and tilt", c.Name, c.Ok, c.Detail)));
 
@@ -83,7 +84,7 @@ static class GbTest
         {
             int pass = g.Count(r => r.Pass == true), skip = g.Count(r => r.Pass == null), total = g.Count() - skip;
             failed += total - pass;
-            Console.WriteLine($"{g.Key}: {pass}/{total}" + (skip > 0 ? $" ({skip} skipped: model not emulated)" : ""));
+            Console.WriteLine($"{g.Key}: {pass}/{total}" + (skip > 0 ? $" ({skip} skipped: model not emulated or no expected picture)" : ""));
             foreach (var r in g)
                 if (r.Pass == false || verbose) Console.WriteLine($"   {(r.Pass == true ? "pass" : r.Pass == null ? "skip" : "FAIL")} {r.Name}  {r.Detail}");
         }
@@ -220,11 +221,17 @@ static class GbTest
         return Compare(suite, name, gb, reference);
     }
 
+    /// <summary>SHA-256 of Mealybug's placeholder picture (pinned commit 70e88fb).</summary>
+    static readonly HashSet<string> MealybugPlaceholders = ["3F0D4C1721E8260B32DEAFC5EFAF28ED20617931971265F9742390526A334180"];
+
     static Result Mealybug(string suite, string rom, GbModel model, string expectedDir)
     {
         string name = Path.GetFileNameWithoutExtension(rom);
         string reference = Path.Combine(expectedDir, name + ".png");
         if (!File.Exists(reference)) return new(suite, name, null, "");
+        // four "CPU CGB C" pictures are the same placeholder ("Expected result not currently available"): nothing to compare
+        if (MealybugPlaceholders.Contains(Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(reference)))))
+            return new(suite, name, null, "no expected picture");
         var gb = Boot(rom, model);
         var c = gb.Cpu;
         long limit = 4194304L / 4 * 10;
@@ -267,6 +274,39 @@ static class GbTest
         for (int b = 0; b < banks; b++) { rom[b * 0x4000] = (byte)b; rom[b * 0x4000 + 1] = (byte)(b >> 8); }
         rom[0x147] = type; rom[0x149] = ramCode;
         return rom;
+    }
+
+    /// <summary>The direct start leaves VRAM as the boot ROMs do (Pan Docs "Power Up Sequence"): the header's logo unpacked into
+    /// tiles 1-24 (each nibble 4 pixels, groups top to bottom then left to right, doubled both ways; bitplane 0) and the ® mark
+    /// in tile 25, on DMG and Color hardware alike.</summary>
+    static List<Result> BootVramChecks()
+    {
+        var res = new List<Result>();
+        var rom = BankedRom(2, 0x00, 0x00);
+        for (int i = 0; i < 0x30; i++) rom[0x104 + i] = (byte)(i * 37 + 11); // any logo: the unpacking does not check it
+        foreach (var model in new[] { GbModel.Dmg, GbModel.Cgb })
+        {
+            var gb = new GameBoy { RequestedModel = model };
+            gb.Load(rom, null);
+            var v = gb.Ppu.Vram;
+            string bad = "";
+            for (int t = 0; t < 24 && bad.Length == 0; t++)
+                for (int n = 0; n < 4; n++)
+                {
+                    int b = rom[0x104 + t * 2 + n / 2], nibble = n % 2 == 0 ? b >> 4 : b & 15;
+                    int want = 0;
+                    for (int px = 0; px < 4; px++) if ((nibble & 8 >> px) != 0) want |= 0xC0 >> (px * 2); // leftmost pixel first
+                    int at = 0x10 + t * 16 + n * 4;
+                    if (v[at] != want || v[at + 2] != want || v[at + 1] != 0 || v[at + 3] != 0) { bad = $"tile {t + 1} rows {n * 2}-{n * 2 + 1}"; break; }
+                }
+            res.Add(new("boot vram", $"logo tiles ({model})", bad.Length == 0, bad));
+            byte[] mark = [0x3C, 0x42, 0xB9, 0xA5, 0xB9, 0xA5, 0x42, 0x3C];
+            bool markOk = Enumerable.Range(0, 8).All(r => v[0x190 + r * 2] == mark[r] && v[0x191 + r * 2] == 0);
+            res.Add(new("boot vram", $"registered mark tile 0x19 ({model})", markOk, markOk ? "" : "tile 0x19 differs"));
+            res.Add(new("boot vram", $"tile 0 and the tile maps blank ({model})", v.AsSpan(0, 16).IndexOfAnyExcept((byte)0) < 0
+                && v.AsSpan(0x1A0, 0x2000 - 0x1A0).IndexOfAnyExcept((byte)0) < 0, ""));
+        }
+        return res;
     }
 
     static List<Result> MbcChecks()

@@ -13,6 +13,8 @@ public sealed partial class Nes
     /// <summary>The Data Recorder behind the Family BASIC keyboard; the host inserts tapes and works the deck.</summary>
     public readonly FamilyTape Tape;
     bool _mic;
+    /// <summary>The microphone key is held this frame (the Famicom's player-2 microphone, also the Karaoke Studio unit's).</summary>
+    public bool MicrophoneOn => _mic;
 
     [NonState] InputConfig _inputConfig;
     /// <summary>The last block passed to <see cref="ApplyInput"/> (raw, before turbo expansion).</summary>
@@ -64,6 +66,10 @@ public sealed partial class Nes
                 break;
             case ExpansionDevice.ArkanoidFamicom:
                 v |= ArkanoidFamicom.ReadExp(line, peek);
+                break;
+            case ExpansionDevice.HyperShot:
+                // the gun's built-in controller on $4016 D1 (its shift register is pad 3's, fed from player 1 in ApplyInput)
+                if (line == 0) { var p = Pads[2]; v |= (byte)((peek ? p.Peek() : p.Read()) << 1 & 0x02); }
                 break;
             case ExpansionDevice.FamilyBasicKeyboard:
                 // $4016 D1 = the tape (0 while the keyboard is disabled), $4017 D1-D4 = the selected matrix row and column
@@ -117,6 +123,7 @@ public sealed partial class Nes
             }
             Pads[i].Buttons = b;
         }
+        if (_inputConfig.Expansion == ExpansionDevice.HyperShot) Pads[2].Buttons = (byte)(Pads[0].Buttons & ~Controller.A);
         Zapper.Update(p);
         Arkanoid.Update(p);
         ArkanoidFamicom.Update(p);

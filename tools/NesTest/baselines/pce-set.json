@@ -33,17 +33,17 @@
     "set:NEC - PC Engine - TurboGrafx-16/After Burner II (Japan).zip": {
       "system": "PCE",
       "crc": "ca72a828",
-      "600": "c3b388c1:b79efd25",
-      "1800": "5a1a3789:b79efd25",
-      "3000": "0bc85941:b79efd25",
+      "600": "0d18e22f:f9d6b4be",
+      "1800": "37ce65e8:ee730797",
+      "3000": "3759c8db:357f2d2c",
       "layers": ""
     },
     "set:NEC - PC Engine - TurboGrafx-16/Air Zonk (USA).zip": {
       "system": "PCE",
       "crc": "933d5bcc",
-      "600": "57f1235e:e67d5dc5",
-      "1800": "2b08899a:d7486cef",
-      "3000": "957be077:7a9333df",
+      "600": "6c177e23:e67d5dc5",
+      "1800": "a1df2edf:d7486cef",
+      "3000": "b870752e:7a9333df",
       "layers": ""
     },
     "set:NEC - PC Engine - TurboGrafx-16/Alien Crush (USA).zip": {
@@ -66,7 +66,7 @@
       "system": "PCE",
       "crc": "08a09b9a",
       "600": "091ec629:7ac722a4",
-      "1800": "9b0223fb:3a19025b",
+      "1800": "ef2b7172:3a19025b",
       "3000": "d220ed2a:8eda6900",
       "layers": ""
     },
@@ -153,9 +153,9 @@
     "set:NEC - PC Engine - TurboGrafx-16/Battle Royale (USA).zip": {
       "system": "PCE",
       "crc": "e70b01af",
-      "600": "cfa7c66c:17197e45",
-      "1800": "f7e01754:17197e45",
-      "3000": "c7be0b9c:17197e45",
+      "600": "dcdb5a0e:65fbfa6d",
+      "1800": "d516feea:d5e4d00c",
+      "3000": "ab409167:e0e615ad",
       "layers": ""
     },
     "set:NEC - PC Engine - TurboGrafx-16/Benkei Gaiden (Japan).zip": {
@@ -275,7 +275,7 @@
       "crc": "cca08b02",
       "600": "9d1e0cba:3d688fe6",
       "1800": "e9dddb76:b37f7eae",
-      "3000": "6704d4b5:eb422e9c",
+      "3000": "80f70089:eb422e9c",
       "layers": ""
     },
     "set:NEC - PC Engine - TurboGrafx-16/Break In (Japan).zip": {
@@ -305,9 +305,9 @@
     "set:NEC - PC Engine - TurboGrafx-16/Burning Angels (Japan).zip": {
       "system": "PCE",
       "crc": "d233c05a",
-      "600": "772d2ea6:d2ae6d72",
-      "1800": "38e02090:e8e9f7ce",
-      "3000": "b9ac3a64:58a14669",
+      "600": "248a2e8a:d2ae6d72",
+      "1800": "3aed833b:e8e9f7ce",
+      "3000": "e8ea043b:58a14669",
       "layers": ""
     },
     "set:NEC - PC Engine - TurboGrafx-16/Busou Keiji - Cyber Cross (Japan).zip": {
@@ -409,9 +409,9 @@
     "set:NEC - PC Engine - TurboGrafx-16/Coryoon - Child of Dragon (Japan).zip": {
       "system": "PCE",
       "crc": "b4d29e3b",
-      "600": "019a284a:1dbb2e8f",
-      "1800": "82c8ecb4:3d4f82d1",
-      "3000": "53c64abf:94bff2bf",
+      "600": "ee47947c:1dbb2e8f",
+      "1800": "c37ebc9a:3d4f82d1",
+      "3000": "e11ab261:94bff2bf",
       "layers": ""
     },
     "set:NEC - PC Engine - TurboGrafx-16/Cratermaze (USA).zip": {
@@ -858,7 +858,7 @@
       "system": "PCE",
       "crc": "b926c682",
       "600": "fb264910:79991eb7",
-      "1800": "a38016de:c906ced3",
+      "1800": "025a1592:c906ced3",
       "3000": "71186a52:895aedcd",
       "layers": ""
     },
@@ -1033,9 +1033,9 @@
     "set:NEC - PC Engine - TurboGrafx-16/Jigoku Meguri (Japan).zip": {
       "system": "PCE",
       "crc": "cc7d3eeb",
-      "600": "6d785557:ef215e91",
-      "1800": "ea36e980:864b701a",
-      "3000": "497d18e9:a85aee0f",
+      "600": "b454627f:ef215e91",
+      "1800": "00d115fd:864b701a",
+      "3000": "01b348bd:431d7d5a",
       "layers": ""
     },
     "set:NEC - PC Engine - TurboGrafx-16/Jinmu Denshou (Japan).zip": {
@@ -1097,9 +1097,9 @@
     "set:NEC - PC Engine - TurboGrafx-16/King of Casino (USA).zip": {
       "system": "PCE",
       "crc": "2f2e2240",
-      "600": "6f536d12:b231c1c6",
-      "1800": "cf84a61e:6a3b2201",
-      "3000": "bc7b57b3:4815dbbe",
+      "600": "92e8b662:b231c1c6",
+      "1800": "566bb297:6a3b2201",
+      "3000": "dd63d90a:4815dbbe",
       "layers": ""
     },
     "set:NEC - PC Engine - TurboGrafx-16/Klax (USA).zip": {
@@ -1289,25 +1289,25 @@
     "set:NEC - PC Engine - TurboGrafx-16/Momotarou Densetsu Gaiden - Dai-1-shuu (Japan).zip": {
       "system": "PCE",
       "crc": "f860455c",
-      "600": "121e674a:adb38273",
-      "1800": "53483a89:da483140",
-      "3000": "5c6e9a30:af7dec3f",
+      "600": "938efba4:adb38273",
+      "1800": "96c0a728:da483140",
+      "3000": "231dc0d8:af7dec3f",
       "layers": ""
     },
     "set:NEC - PC Engine - TurboGrafx-16/Momotarou Densetsu II (Japan).zip": {
       "system": "PCE",
       "crc": "d9e1549a",
-      "600": "429738bc:738ba8de",
-      "1800": "b3a2db8c:7d474147",
-      "3000": "8383c6ea:f5680d3e",
+      "600": "3c86862e:738ba8de",
+      "1800": "c9533901:7d474147",
+      "3000": "87f50eb3:f5680d3e",
       "layers": ""
     },
     "set:NEC - PC Engine - TurboGrafx-16/Momotarou Densetsu Turbo (Japan).zip": {
       "system": "PCE",
       "crc": "625221a6",
-      "600": "984f4e46:a44e93c1",
-      "1800": "02e3a6a9:2b90d14e",
-      "3000": "1fb04676:d95773b2",
+      "600": "464ab1a4:a44e93c1",
+      "1800": "93e739a7:2b90d14e",
+      "3000": "98baf8a4:d95773b2",
       "layers": ""
     },
     "set:NEC - PC Engine - TurboGrafx-16/Momotarou Katsugeki (Japan).zip": {
@@ -1386,8 +1386,8 @@
       "system": "PCE",
       "crc": "fb0fdcfe",
       "600": "1262a346:7012b1c3",
-      "1800": "da7a50aa:34cb51c8",
-      "3000": "2d5d02d5:fecbff61",
+      "1800": "ed1c710a:34cb51c8",
+      "3000": "0be3d9d6:fecbff61",
       "layers": ""
     },
     "set:NEC - PC Engine - TurboGrafx-16/Nekketsu Koukou Dodgeball-bu - PC Bangai Hen (Japan).zip": {
@@ -1754,8 +1754,8 @@
       "system": "PCE",
       "crc": "91e6896f",
       "600": "e126f875:09f5916b",
-      "1800": "9b273b38:6a474fdc",
-      "3000": "89004db6:6a474fdc",
+      "1800": "92da3a69:6a474fdc",
+      "3000": "03124f22:6a474fdc",
       "layers": ""
     },
     "set:NEC - PC Engine - TurboGrafx-16/S.C.I. - Special Criminal Investigation (Japan).zip": {
@@ -1771,7 +1771,7 @@
       "crc": "f999356f",
       "600": "d472fe4f:9dc416b4",
       "1800": "99703ed6:9d2c05b2",
-      "3000": "92647c1f:79e26c02",
+      "3000": "71d48dfc:79e26c02",
       "layers": ""
     },
     "set:NEC - PC Engine - TurboGrafx-16/Salamander (World) (Wii U Virtual Console).zip": {
@@ -1905,16 +1905,16 @@
     "set:NEC - PC Engine - TurboGrafx-16/Soldier Blade - Special Version (Japan).zip": {
       "system": "PCE",
       "crc": "f39f38ed",
-      "600": "aec207fe:8d60f8bd",
-      "1800": "5a8ae9db:454f0b7d",
+      "600": "1b1027fd:8d60f8bd",
+      "1800": "445d9fa1:454f0b7d",
       "3000": "39da430f:e67d5dc5",
       "layers": ""
     },
     "set:NEC - PC Engine - TurboGrafx-16/Somer Assault (USA).zip": {
       "system": "PCE",
       "crc": "8fcaf2e9",
-      "600": "8dfd1a61:b661b228",
-      "1800": "c4463e21:e67d5dc5",
+      "600": "9c384e25:b661b228",
+      "1800": "80c1a675:e67d5dc5",
       "3000": "3c1e14b8:899df2b8",
       "layers": ""
     },
@@ -1985,9 +1985,9 @@
     "set:NEC - PC Engine - TurboGrafx-16/Street Fighter II' - Champion Edition (Japan).zip": {
       "system": "PCE",
       "crc": "d15cb6bb",
-      "600": "f49eec46:6cc5821d",
-      "1800": "bb866802:7245be56",
-      "3000": "6b3f2ecc:d8afb1e0",
+      "600": "f1c9ea19:6cc5821d",
+      "1800": "60b3c49d:7245be56",
+      "3000": "d545ae53:d8afb1e0",
       "layers": ""
     },
     "set:NEC - PC Engine - TurboGrafx-16/Super Metal Crusher (Japan).zip": {
@@ -2009,9 +2009,9 @@
     "set:NEC - PC Engine - TurboGrafx-16/Super Momotarou Dentetsu II (Japan).zip": {
       "system": "PCE",
       "crc": "2bc023fc",
-      "600": "790905d5:00367249",
-      "1800": "8df1d983:48a81fae",
-      "3000": "eb893587:57dfdf01",
+      "600": "c0a189d7:00367249",
+      "1800": "d59de8b5:48a81fae",
+      "3000": "8594310c:57dfdf01",
       "layers": ""
     },
     "set:NEC - PC Engine - TurboGrafx-16/Super Star Soldier (USA).zip": {
@@ -2331,7 +2331,7 @@
       "crc": "4b93f0ac",
       "600": "589c20a2:429b5e51",
       "1800": "6b395388:1f3ea463",
-      "3000": "c2cf4a3d:683ae431",
+      "3000": "819ffb0b:683ae431",
       "layers": ""
     },
     "set:NEC - PC Engine - TurboGrafx-16/Xevious - Fardraut Saga (Japan).zip": {

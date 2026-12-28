@@ -430,7 +430,7 @@ status line ("No HD pack active" or "Active: <name> (<n>x, last frame <ms> ms)")
 |---|---|
 | Controllers, buttons & hotkeys… | the Controllers dialog ([Controls](controls.md)) |
 | Port 1, Port 2 | NES only: Controller, Zapper (mouse: left = shoot, right = shoot off-screen), Arkanoid paddle (mouse X, left click = button), Power Pad side A (keys 1-4 / Q-R / A-F), Power Pad side B (keys 1-4 / Q-R / A-F) |
-| Expansion port (Famicom) | NES only: None, Famicom 4-player adapter (players 3/4), Arkanoid paddle (Famicom) |
+| Expansion port (Famicom) | NES only: None, Famicom 4-player adapter (players 3/4), Arkanoid paddle (Famicom), Family BASIC keyboard and Data Recorder, Bandai Hyper Shot (with the Zapper in port 2) |
 | Four Score (4 players, NES) | NES only |
 | Choose devices by the game | NES only; on by default |
 | Turbo rate (player 1: turbo A = S; turbo B = A) | 30, 20, 15, 10 presses / second (default 15). The caption names player 1's turbo bindings |

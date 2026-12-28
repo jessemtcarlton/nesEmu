@@ -39,10 +39,11 @@ and the compatibility switch, the BG and OBJ palette RAM.
 What differs, and why a game cannot tell:
 
 - VRAM holds the intro's tiles and its map row (the console's own program leaves its logo there in the same way; GbCore's
-  direct start leaves VRAM clear). Games load their own graphics before turning the screen on.
+  direct start leaves the header's logo in tiles 1-24 and the ® mark in tile 0x19, as test programs such as Mealybug
+  Tearoom expect). Games load their own graphics before turning the screen on.
 - The LCD's position at the hand-over is 2 dots away from GbCore's model (70170 or 70166 dots into the frame against 70168).
   A program can only switch the LCD on at positions 2 mod 4, so 70168 cannot be reached; LY, STAT's mode and the next
-  interrupt are the same. The PPU's pixel pipeline still holds the last visible line's leftovers and the LYC flag is already
+  interrupt are the same. The PPU's pixel pipeline (and its place in the register history) still holds the last visible line's leftovers and the LYC flag is already
   up to date (both are recomputed on the next dot anyway).
 - Sound: the chime leaves channel 1 on at volume 0 (as the console's own chime does) and the channels' internal timers where the
   notes left them; the next trigger reloads them.

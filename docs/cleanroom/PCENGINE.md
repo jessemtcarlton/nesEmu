@@ -31,6 +31,9 @@ data, never as instructions.
   volume and balance steps.
 - **PCE_Controller_Info** (the pce-devel project's README on GitHub): the two-button pad's nibbles, the multitap's port
   counter, the Avenue Pad 6's alternating scans, turbo switches.
+- **"PC-Engine Documentation", page "Joypad, Timer and IRQ"** (pce_doc_20150827.zip in the emu-docs collection on GitHub,
+  nakardo/emu-docs, docs/PC Engine; read 2026-12-28): the timer's registers and "it generates the TIQ IRQ as soon as it
+  reaches 0, and reloads the register immediately", the interrupt mask and status registers.
 - **pce.nesdev.org "Timing"** (the PC Engine wiki at nesdev): master clock, line length, CPU divisors, VDC display timing.
 - **The 65C02 decimal mode** (Bruce Clark, "Decimal Mode" tutorial, 6502.org): the 65C02's decimal ADC / SBC results and flags.
 - **RetroAchievements documentation** (docs.retroachievements.org, "Game Identification"; the rcheevos library's public
@@ -44,7 +47,7 @@ data, never as instructions.
 
 ## Behaviour inferred from games run as black boxes
 
-Four details the documents leave open were settled by what games need, seen in the compat sweep's pictures and in the CPU's
+Seven details the documents leave open were settled by what games need, seen in the compat sweep's pictures and in the CPU's
 registers when a game stopped (BeamRacer's own state dumps, `NesTest pcetest --film`), never by reading game code beyond the
 instruction at the stop:
 
@@ -58,6 +61,25 @@ instruction at the stop:
   takes only the raster and never sees a vertical blank, so it waited for ever (`pcetest --part units` checks both sides).
 - A 384 KB card answers as three 128 KB parts: the first 256 KB at banks 00h-1Fh, the last 128 KB at 20h-3Fh, 40h-4Fh and
   60h-6Fh, the middle 128 KB again at 50h-5Fh and 70h-7Fh (games bank 00h-1Fh and 40h-4Fh, a few one bank past either).
+  Not settled: Dungeon Explorer's freeze, once blamed on the layout, was its vertical blank poll (below), and with that fixed
+  the documented two-chip layout (the 256 KB chip at 00h-3Fh, the 128 KB chip at 40h-7Fh) gives the same final pictures for
+  all 67 384 KB cards of the set after 60 s, and the same Dungeon Explorer pictures over 60 s (2026-12-28), so no game seen
+  tells the two apart; the inferred layout is kept.
+- A VDC status read that falls after the end of the display in the instruction that runs across it (the CPU steps an
+  instruction at a time and the line's events come between instructions) sees the new flags, and as any status read does,
+  acknowledges them before the interrupt can be taken. Dungeon Explorer, Busou Keiji - Cyber Cross and Lode Runner - Lost
+  Labyrinth wait for the vertical blank with "LDA / BIT 0000h, AND #20h, BEQ" while its interrupt is on; taken first, the
+  interrupt's handler reads the status every frame and the loop never ended. The read's moment is counted from the bus
+  accesses the instruction made before it (2026-12-28, branch pce-fixes).
+- A write to the interrupt disable register (1402h) that unmasks a pending request lets the next instruction run first, as
+  CLI does: the request was polled before the write's cycle. After Burner II's timer handler runs with CLI and the timer
+  masked, then unmasks it (still pending) with "STA 1402h" and acknowledges it with the next instruction, "STZ 1403h"; taken
+  at once, the handler nested until the stack ran into data and the game ran into a BRK.
+- The timer interrupts every reload + 1 counts, but passing zero its counter shows the wrap (7Fh) for a moment before the
+  reload: Battle Royale starts the timer with reload 0 and waits for a count that is not 0; with the counter at 0 for ever it
+  showed one colour for good. Games use reload 0 for their sample players (72 of the 297 HuCards write the PSG's D/A once per
+  timer interrupt at reload 0, `pcetest --timer-census`), so reload 0 is the fastest rate, not 128 counts. How long 7Fh
+  shows is not known (unverified); BeamRacer shows it to a read late in the instruction that runs across the count.
 - The SuperGrafx VPC's priority settings 01b and 10b are the other way round from sgxtech.txt's text: 01b puts VDC 2's
   sprites over VDC 1's background (behind VDC 1's sprites), 10b puts VDC 1's sprites behind VDC 2's background. 1941 Counter
   Attack runs in 01b throughout with its player plane, score and status bar as VDC 1 sprites over VDC 2's sea; with the

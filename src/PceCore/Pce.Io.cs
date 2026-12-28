@@ -21,7 +21,7 @@ public sealed partial class Pce
             if (Cpu.InBlockTransfer) return 0; // block transfers read zero here (pcetech.txt)
             byte v;
             if (off < 0xC00) v = _ioBuffer;
-            else if (off < 0x1000) v = (byte)((_ioBuffer & 0x80) | (_timerCounter & 0x7F));
+            else if (off < 0x1000) v = (byte)((_ioBuffer & 0x80) | (TimerCountAtRead() & 0x7F));
             else if (off < 0x1400) v = ReadJoypad();
             else
             {
@@ -56,7 +56,7 @@ public sealed partial class Pce
         if (off < 0x1800)
         {
             _ioBuffer = v;
-            if (off < 0xC00) { RunAudio(); Psg.Write(off, v); }
+            if (off < 0xC00) { RunAudio(); Psg.Write(off, v); if ((off & 0xF) == 6) PsgDataWrites++; }
             else if (off < 0x1000)
             {
                 if ((off & 1) == 0) _timerReload = (byte)(v & 0x7F);
@@ -68,7 +68,14 @@ public sealed partial class Pce
                 }
             }
             else if (off < 0x1400) WriteJoypad(v);
-            else if ((off & 3) == 2) Cpu.IrqDisable = (byte)(v & 7);
+            else if ((off & 3) == 2)
+            {
+                // a request this write unmasks waits one instruction, as after CLI: the interrupt was polled before the write's
+                // cycle. After Burner II's timer handler re-enables the timer's interrupt (still pending) with "STA 1402h" and
+                // acknowledges it with the next instruction, "STZ 1403h", under CLI; taken at once, the handler nests for ever.
+                if ((Cpu.IrqDisable & ~v & Cpu.IrqLines & 7) != 0) Cpu.PollBeforeWrite();
+                Cpu.IrqDisable = (byte)(v & 7);
+            }
             else if ((off & 3) == 3) Cpu.IrqLines &= unchecked((byte)~HuC6280.IrqTimer); // acknowledges the timer
             return;
         }
@@ -100,6 +107,7 @@ public sealed partial class Pce
     byte ReadVideo(int off)
     {
         byte v;
+        if ((off & 3) == 0 && (!SuperGrafx || (off & 0x1F) is < 8 or (>= 0x10 and < 0x18))) CatchUpLineEvents(); // a VDC's status at the read's own cycle
         if (!SuperGrafx) v = Vdc1.ReadPort(off);
         else
         {

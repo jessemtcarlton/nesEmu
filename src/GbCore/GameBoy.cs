@@ -209,6 +209,16 @@ public sealed partial class GameBoy
 
     internal void CpuWrite(ushort addr, byte value)
     {
+        if (GbPpu.IsRenderRegister(addr) && !(addr == 0xFF40 && ((value ^ Ppu.Lcdc) & 0x80) != 0))
+        {
+            // the PPU sees a write to a rendering register from the first dot of the write's M-cycle; the parts of the PPU that
+            // see it later read the register's history (GbPpu.History.cs)
+            if (Cpu.Debug is { WatchesAccess: true } dbg) dbg.Access(addr, value, true);
+            Write(addr, value);
+            Tick();
+            if (_hookAccess) HookWrite(addr, value);
+            return;
+        }
         Tick();
         if (Cpu.Debug is { WatchesAccess: true } d) d.Access(addr, value, true);
         Write(addr, value);

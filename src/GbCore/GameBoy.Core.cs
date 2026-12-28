@@ -164,6 +164,7 @@ public sealed partial class GameBoy : ICartridgeCore
         if (Cart == null) throw new InvalidOperationException("No cartridge loaded");
         StateSnapshot.Load(this, data, Excluded);
         Ppu.FrameReady = false;
+        Ppu.FillHistory();
         if (!keepAudio) Apu.ClearAudioBuffer();
     }
 
