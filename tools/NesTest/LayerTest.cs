@@ -132,10 +132,14 @@ static class LayerTest
 
     /// <summary>Runs <paramref name="frames"/> made-up frames through the check. <paramref name="fill"/> adds the counts of each
     /// sampled frame to a 256 x 240 picture (its frame index, 0-based, is the second argument). Returns the flags.</summary>
-    static List<string> Rules(string[] names, int frames, Action<LayerStats, int> fill)
+    static List<string> Rules(string[] names, int frames, Action<LayerStats, int> fill, string? title = null) => RunRules(names, frames, fill, title).Flags();
+
+    /// <summary>The check after <see cref="Rules"/>'s made-up frames, for the game <paramref name="title"/> (null: none named).</summary>
+    static LayerCheck RunRules(string[] names, int frames, Action<LayerStats, int> fill, string? title)
     {
         var core = new FakeLayers(names);
         var lc = LayerCheck.For(core) ?? throw new InvalidOperationException("the check is off");
+        lc.Title = title;
         for (int f = 0; f < frames; f++)
         {
             lc.Before();
@@ -146,7 +150,7 @@ static class LayerTest
             }
             lc.After();
         }
-        return lc.Flags();
+        return lc;
     }
 
     /// <summary>A high-priority sprite pixel the Mega Drive's mixer does not show is a hole (MdVdp.ReportLine's guard). The mixer
@@ -216,6 +220,28 @@ static class LayerTest
         Check(!forty.Contains("cutout"), $"... and not at 40% holes ({Describe(forty)})");
         var nine = Rules(bgSprites, 36, (s, _) => { s.Add(0, 20000, 20000); s.Front = 100; s.Holes = 50; });
         Check(!nine.Contains("cutout"), $"... and not over 9 sampled frames ({Describe(nine)})");
+
+        // flags looked at by eye (LayerCheck.Explained): only the listed flag of the listed title is passed over
+        Action<LayerStats, int> bare = (s, _) => { s.Add(0, 0, 0); s.Add(1, 49152, 49152); };
+        const string listed = "Mikeneko Holmes no Kishidou (Japan)";
+        var known = RunRules(bgSprites, 100, bare, listed);
+        Check(known.Flags().Count == 0 && known.ExplainedFlags().SequenceEqual(["layer-missing: BG"]) && known.ToJson()["explained"] != null,
+            $"a listed game's listed flag is passed over and kept as \"explained\" ({Describe(known.Flags())})");
+        var other = Rules(bgSprites, 100, bare, listed + " (Rev 1)");
+        Check(other.Contains("layer-missing: BG"), $"... another title (another dump) is still flagged ({Describe(other)})");
+        var otherFlag = Rules(bgSprites, 100, bare, "Spanky's Quest (USA)");
+        Check(otherFlag.Contains("layer-missing: BG"), $"... a listed game's other flag is still flagged ({Describe(otherFlag)})");
+        var none = Rules(bgSprites, 100, bare);
+        Check(none.Contains("layer-missing: BG"), $"... and a run that names no game reports every flag ({Describe(none)})");
+        string? page = LuaTest.FindUp(Path.Combine("docs", "site", "layercheck.md"));
+        if (page == null) Console.WriteLine("  skipped: docs/site/layercheck.md not found (the explained games' entries)");
+        else
+        {
+            string text = File.ReadAllText(page);
+            var missingDoc = LayerCheck.Explained.Keys.Where(t => !text.Contains(t.Split(" (")[0], StringComparison.Ordinal)).ToList();
+            Check(missingDoc.Count == 0 && LayerCheck.Explained.Values.All(e => e.Flags.Length > 0 && e.Why.Length > 0),
+                $"every explained game has flags, a reason and an entry in layercheck.md ({LayerCheck.Explained.Count} games{(missingDoc.Count > 0 ? "; missing: " + string.Join(", ", missingDoc) : "")})");
+        }
     }
 
     /// <summary>A sampled frame's report starts clean: a core whose report was on for the frame before (and is switched off and on
@@ -300,14 +326,17 @@ static class LayerTest
         var sys = RomFiles.Detect(rom);
         if (sys is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance)
         {
-            // not compat's systems (snessweep and gbatest sweep them): the same check with the default script
+            // not compat's systems (snessweep and gbatest sweep them): the same check, with snessweep's buttons on the Super NES (so
+            // a sweep's flag shows here) and the default script on the Game Boy Advance
             var core = LayerRig.Boot(rom);
             var lc = core == null ? null : LayerCheck.For(core);
             if (core == null || lc == null) { Console.WriteLine($"{Path.GetFileName(rom)}: not loaded"); return 1; }
+            lc.Title = Path.GetFileNameWithoutExtension(rom);
             int n = (int)(seconds * core.FrameRate);
             for (int f = 0; f < n; f++)
             {
-                LayerRig.Input(core, DiffTest.DefaultInput(f));
+                if (core is SnesCore.Snes sn) { sn.SetButtons(0, SnesTest.SweepButtons(f + 1)); LayerRig.Input(core, null); }
+                else LayerRig.Input(core, DiffTest.DefaultInput(f));
                 lc.Before();
                 core.RunFrame();
                 lc.After();
@@ -315,12 +344,13 @@ static class LayerTest
             var flags = lc.Flags();
             Console.WriteLine($"{Path.GetFileName(rom)}: {(flags.Count == 0 ? "ok" : string.Join("; ", flags))} ({sw.Elapsed.TotalSeconds:F1} s)");
             Console.Write(lc.Table());
+            Explained(lc);
         }
         else
         {
             var r = CompatTest.RunOne(rom, 0, seconds, null);
             Console.WriteLine($"{Path.GetFileName(rom)}: {r.Status} {r.Detail} ({sw.Elapsed.TotalSeconds:F1} s)");
-            if (r.Layers != null) Console.Write(r.Layers.Table());
+            if (r.Layers != null) { Console.Write(r.Layers.Table()); Explained(r.Layers); }
             else Console.WriteLine("  no layer report for this core");
         }
         if (film != null) Film(rom, seconds, film, every);
@@ -342,6 +372,7 @@ static class LayerTest
         for (int f = 1; f <= n; f++)
         {
             if (core is PluginConsoleCore pc) { core.ApplyInput(CompatTest.PluginInput(pc.Platform, f - 1)); LayerRig.Input(core, null); }
+            else if (core is SnesCore.Snes sn) { sn.SetButtons(0, SnesTest.SweepButtons(f)); LayerRig.Input(core, null); }
             else LayerRig.Input(core, DiffTest.DefaultInput(f));
             bool shot = f % every == 0;
             if (ls != null) ls.Layers = shot ? s : null;
@@ -362,6 +393,13 @@ static class LayerTest
         }
         PceTest.Sheet(frames, Path.Combine(dir, title + "-sheet"));
         Console.WriteLine($"  film: {frames}; sheet {Path.Combine(dir, title + "-sheet-1.png")}");
+    }
+
+    /// <summary>The flags passed over for the game (<see cref="LayerCheck.Explained"/>), with the reason.</summary>
+    static void Explained(LayerCheck lc)
+    {
+        if (lc.ExplainedFlags() is { Count: > 0 } known && lc.Title != null)
+            Console.WriteLine($"  explained (looked at): {string.Join("; ", known)}: {LayerCheck.Explained[lc.Title].Why}");
     }
 
     static string FileSafe(string s) => string.Concat(s.Split(Path.GetInvalidFileNameChars()));

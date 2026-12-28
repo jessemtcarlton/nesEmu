@@ -141,6 +141,8 @@ public sealed partial class MainForm
             case Hotkey.PasteText: PasteToMachine(); break;
             case Hotkey.CloseGame: CloseGame(true); break; // MainForm.CloseGame.cs
             case Hotkey.LoadAutoState: LoadAutoState(0); break;
+            case >= Hotkey.ToggleLayer1 and <= Hotkey.ToggleLayer8: lock (Host.EmuLock) _statusLabel.Text = Host.Layers.Toggle(Host.Core, h - Hotkey.ToggleLayer1); break;
+            case Hotkey.ResetLayers: lock (Host.EmuLock) _statusLabel.Text = Host.Layers.ResetAll(Host.Core); break; // MainForm.Layers.cs
             case Hotkey.CycleTurboRate:
                 {
                     int i = Array.IndexOf(_turboRates, _settings.TurboRate);

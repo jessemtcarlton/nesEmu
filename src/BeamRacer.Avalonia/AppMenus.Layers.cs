@@ -1,9 +1,11 @@
 using NesCore.Systems;
+using NesEmu;
 
 namespace BeamRacer.CrossPlatform;
 
 // View > Layers, as the Windows app's MainForm.Layers.cs: the running core's layer switches (one slot per layer, filled when the
-// menu opens), the layer in front, the priority options, "Reset all", and the running system's sprite limit.
+// menu opens), the layer in front, the priority options, "Reset all", and the running system's sprite limit. The layer hotkeys
+// (Hotkey.ToggleLayer1-8, ResetLayers) are AppCommands.RunHotkey's.
 static partial class AppMenus
 {
     /// <summary>Slots for the layers and the options: more than any core has (the Super NES and the GBA have 11 layers).</summary>
@@ -14,6 +16,7 @@ static partial class AppMenus
         var host = c.Session.Host;
         ILayerControl? Lc() => host.IsLoaded ? LayerSettings.Of(host.Core) : null;
         LayerView View() => Lc()?.LayerView ?? default;
+        string? Key(Hotkey h) { string t = c.Session.Map.HotkeyText(h); return t.Length > 0 ? t : null; }
         string Suffix() => host.LayersLocked is { } why ? " - " + why : "";
         bool Free() => host.LayersLocked == null;
         int Layers() => Lc()?.LayerSwitches.Count ?? 0;
@@ -32,7 +35,8 @@ static partial class AppMenus
         {
             int layer = i;
             menu.Items.Add(new MenuNode { Label = () => LayerName(layer) + Suffix(), Visible = () => layer < Layers(), Enabled = Free,
-                Checked = () => !View().Hides(layer), Click = () => Change(v => v.WithLayer(layer, v.Hides(layer))) });
+                Checked = () => !View().Hides(layer), Click = () => Change(v => v.WithLayer(layer, v.Hides(layer))),
+                Shortcut = layer < 8 ? () => Key(Hotkey.ToggleLayer1 + layer) : null });
         }
         var front = new MenuNode { Label = () => "_In front" + Suffix(), Visible = () => (Lc()?.OnTopLayers ?? 0) != 0, Enabled = Free };
         front.Items.Add(new MenuNode { Text = "The console's order", Checked = () => View().OnTop < 0, Click = () => Change(v => v with { OnTop = -1 }) });
@@ -49,7 +53,8 @@ static partial class AppMenus
             menu.Items.Add(new MenuNode { Label = () => (Lc() is { } l && option < l.PriorityOptions.Count ? l.PriorityOptions[option] : "") + Suffix(),
                 Visible = () => option < Options(), Enabled = Free, Checked = () => View().Has(option), Click = () => Change(v => v.WithOption(option, !v.Has(option))) });
         }
-        menu.Items.Add(new MenuNode { Text = "_Reset all", Visible = () => Lc() != null, Enabled = () => Free() && !View().IsDefault, Click = () => Change(_ => LayerView.Default) });
+        menu.Items.Add(new MenuNode { Text = "_Reset all", Visible = () => Lc() != null, Enabled = () => Free() && !View().IsDefault, Click = () => Change(_ => LayerView.Default),
+            Shortcut = () => Key(Hotkey.ResetLayers) });
         menu.Items.Add(MenuNode.Separator());
         // the running system's sprite limit: the NES's own setting, or its family's enhancement
         EnhancementFamily Family() => host.IsLoaded && !host.NesActive ? EnhancementSet.FamilyOf(host.Core.System) : EnhancementFamily.None;

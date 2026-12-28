@@ -30,8 +30,8 @@ public sealed partial class SnesPpu
     [NonState] readonly byte[] _rowPix = new byte[8];
     [NonState] readonly byte[] _chan = new byte[16 * 32];
 
-    static readonly byte[] ObjW = [8, 8, 8, 16, 16, 32, 16, 16, 16, 32, 64, 32, 64, 64, 32, 32];
-    static readonly byte[] ObjH = [8, 8, 8, 16, 16, 32, 32, 32, 16, 32, 64, 32, 64, 64, 64, 32];
+    internal static readonly byte[] ObjW = [8, 8, 8, 16, 16, 32, 16, 16, 16, 32, 64, 32, 64, 64, 32, 32];
+    internal static readonly byte[] ObjH = [8, 8, 8, 16, 16, 32, 32, 32, 16, 32, 64, 32, 64, 64, 64, 32];
 
     // z order per mode (higher is in front): [mode][layer*2 + priority bit]; OBJ priorities are 3, 6, 9, 12 in every mode
     static readonly byte[][] BgZ =

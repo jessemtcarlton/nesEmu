@@ -212,6 +212,15 @@ public sealed partial class SmsVdp
         };
     }
 
+    /// <summary>True when the VDP looks at sprite <paramref name="i"/>: before the table's end (Y = $D0, in the 192-line modes and the
+    /// TMS modes) and within the TMS modes' 32 (strict mode's sprite limit).</summary>
+    internal bool InspectListed(int i) => Mode4
+        ? ActiveLines > 192 || i < TableEnd((Regs[5] & 0x7E) << 7)
+        : i < 32 && i < TmsTableEnd((Regs[5] & 0x7F) << 7);
+
+    /// <summary>Sprites the VDP draws on a line: 8 in mode 4, 4 in the TMS9918A's modes.</summary>
+    internal int InspectSpritesPerLine => Mode4 ? 8 : 4;
+
     int TableEnd(int sat)
     {
         for (int i = 0; i < 64; i++) if (Vram[sat + i] == 0xD0) return i;

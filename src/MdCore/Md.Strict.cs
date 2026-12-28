@@ -5,7 +5,8 @@ namespace MdCore;
 // Strict-hardware rules of the Mega Drive (NesCore.Inspect.Strict). Sources: the Sega Genesis Technical Overview's "Z80 control"
 // (the 68000 reaches A00000-A0FFFF only after asking for the Z80's bus at A11100), its address map (ROM at 000000-3FFFFF), the
 // M68000 Programmer's Reference Manual (a word or long access at an odd address is an address error) and the VDP chapter (20 sprites
-// a line in 40-cell mode, 16 in 32-cell). Reading these changes nothing.
+// a line in 40-cell mode, 16 in 32-cell, of the sprites reached through the link list). A write to ROM, which nothing takes, is
+// information. Reading these changes nothing.
 public sealed partial class Md : IStrictHardware
 {
     public StrictRules CreateStrictRules() => new MdStrictRules(this);
@@ -30,14 +31,17 @@ public sealed partial class Md : IStrictHardware
             if (address is >= 0xA00000 and < 0xA10000 && !md._z80BusReq && !md._z80Reset && m.IsNew(StrictKind.MapperMisuse, 0, address))
                 m.Report(StrictKind.MapperMisuse, 0, address, $"{(write ? "write to" : "read of")} the Z80 area at ${address:X6} without the Z80's bus (write $0100 to A11100 and wait first)");
             if (write && address < 0x400000 && address < md._rom.Length && !InSave(address) && !(md.Cart?.Ssf2Mapper ?? false) && m.IsNew(StrictKind.RomWrite, 0, address))
-                m.Report(StrictKind.RomWrite, 0, address, $"write of ${value:X} to ROM at ${address:X6}: the cartridge has nothing there to take it");
+                m.Report(StrictKind.RomWrite, 0, address, $"write of ${value:X} to ROM at ${address:X6}: the cartridge has nothing there to take it, the write does nothing", info: true);
         }
 
         bool InSave(long address) => md.Cart is { } c && c.Save != MdSaveKind.None && address >= c.SaveStart && address <= c.SaveEnd;
 
+        // only the sprites of the link list: the VDP follows the links from sprite 0 and never looks at the others
+        readonly Func<int, bool> _listed = md.Vdp.InspectListed;
+
         public override void Frame(StrictMonitor m)
         {
-            if (md.Vdp.DisplayOn) SpriteLines(m, md, md.FrameHeight, md.FrameWidth >= 320 ? 20 : 16, "VDP"); // display enabled (VDP register 1 bit 6)
+            if (md.Vdp.DisplayOn) SpriteLines(m, md, md.FrameHeight, md.FrameWidth >= 320 ? 20 : 16, "VDP", _listed); // display enabled (VDP register 1 bit 6)
         }
     }
 }
