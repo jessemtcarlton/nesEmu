@@ -122,7 +122,7 @@ static partial class GbaTest
             HwCheck(untouched() && r.R0 == 0xFFFFFFFF && r.R3 == 0x33333333, $"BitUnPack from FFFFFFFFh writes nothing (r0 {r.R0:X8}, r3 {r.R3:X8})");
             // a source in work RAM still decodes
             WriteBytes(g, 0x02010000, Lz77Compress(new byte[64]));
-            r = CallSwi(g, 0x11, 0x02010000, 0x02020000);
+            CallSwi(g, 0x11, 0x02010000, 0x02020000);
             HwCheck(!untouched(), "LZ77 from work RAM still decodes");
         }
 

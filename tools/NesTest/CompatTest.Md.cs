@@ -18,6 +18,7 @@ static partial class CompatTest
         int kind = (int)cart.Save | (cart.Ssf2Mapper ? 8 : 0);
         string hw = md.RegionName.Replace(' ', '-');
         if (frames <= 0) frames = (int)Math.Round(seconds * md.FrameRate);
+        var layers = LayerCheck.For(md);
         var p = new Probe();
         string status = "ok", detail = "";
         int stuckSince = -1;
@@ -26,7 +27,9 @@ static partial class CompatTest
             for (int f = 0; f < frames; f++)
             {
                 md.SetButtons(0, MdTest.ScriptedInput(f));
+                layers?.Before();
                 md.RunFrame();
+                layers?.After();
                 p.After(md.FrameBuffer, md.FrameWidth * md.FrameHeight, md.ReadSamples, true);
                 if (md.Cpu.Halted) { status = "jam"; detail = $"68000 halted (double bus fault) at frame {f} PC=${md.Cpu.PC:X6}"; break; }
                 bool stuck = md.Cpu.Stopped && (md.Cpu.SR & 0x700) == 0x700;
@@ -38,6 +41,6 @@ static partial class CompatTest
         if (status == "ok" && stuckSince >= 0 && frames - stuckSince >= 300) { status = "hang"; detail = $"STOP with interrupts masked since frame {stuckSince} PC=${md.Cpu.PC:X6}"; }
         if (!md.Vdp.DisplayOn) detail = (detail + " display off at end").Trim();
         if (md.Mars is { } mars) detail = (detail + $" 32X mode {mars.Describe().Split(" mode ")[1].Split(' ')[0]} master {mars.Master.PC:X8} slave {mars.Slave.PC:X8}").Trim();
-        return Finish(rom, md.Mars != null ? "32X" : "MD", hw, md.ContentCrc, kind, status, detail, md.FrameBuffer, md.FrameWidth, md.FrameHeight, p, frames, shots, sw);
+        return Finish(rom, md.Mars != null ? "32X" : "MD", hw, md.ContentCrc, kind, status, detail, md.FrameBuffer, md.FrameWidth, md.FrameHeight, p, frames, shots, sw, layers);
     }
 }

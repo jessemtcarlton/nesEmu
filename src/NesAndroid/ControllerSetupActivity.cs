@@ -422,6 +422,10 @@ public class ControllerSetupActivity : Activity
     {
         Caption("Combos (e.g. Select + R1) let a controller do everything: the first button still reaches the game until the combo is complete. " +
                 "Save / load state use the slot chosen with the slot hotkeys (1-3, marked ◂ in the menu).");
+        string[] roles = ["Nothing", "Rewind / fast-forward", "Load / save state"];
+        Choice("L1 / R1 on consoles without L / R buttons", roles, (int)S.UpperShoulders, i => { S.UpperShoulders = (NesCore.ShoulderRole)i; GamepadInput.SaveAll(); }, "shup");
+        Choice("L2 / R2 (triggers) on consoles without L / R buttons", roles, (int)S.LowerShoulders, i => { S.LowerShoulders = (NesCore.ShoulderRole)i; GamepadInput.SaveAll(); }, "shlo");
+        Caption("Left: rewind or load state; right: fast-forward or save state. A button bound to a hotkey below, or to a button the console reads, keeps that.");
         for (int h = 0; h < S.Hot.Count; h++) BindingRow(S.Hot, h, true);
         var all = S.Conflicts(Players);
         if (all.Count > 0)

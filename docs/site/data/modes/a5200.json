@@ -1,0 +1,1949 @@
+{
+  "set": "a5200",
+  "name": "Atari 5200",
+  "date": "2026-12-22",
+  "tool": "NesTest compat, 60 s per game, scripted input",
+  "games": 71,
+  "sampleEvery": 4,
+  "modes": [
+    {
+      "mode": "GTIA mode 10",
+      "games": [
+        {
+          "title": "Rescue on Fractalus! (USA)",
+          "frames": 217,
+          "share": 24.1,
+          "first": 464,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100,
+            "players": 27.8,
+            "players (missiles)": 100
+          }
+        }
+      ]
+    },
+    {
+      "mode": "GTIA mode 9",
+      "games": [
+        {
+          "title": "Ballblazer (USA)",
+          "frames": 92,
+          "share": 10.2,
+          "first": 68,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100,
+            "players": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Rescue on Fractalus! (USA)",
+          "frames": 97,
+          "share": 10.8,
+          "first": 64,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100,
+            "players": 100
+          },
+          "holes": 0
+        }
+      ]
+    },
+    {
+      "mode": "PRIOR 0 (conflicting priorities)",
+      "games": [
+        {
+          "title": "Activision Decathlon, The (USA)",
+          "frames": 8,
+          "share": 0.9,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100
+          }
+        },
+        {
+          "title": "Astro Chase (USA)",
+          "frames": 4,
+          "share": 0.4,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Ballblazer (USA)",
+          "frames": 19,
+          "share": 2.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Beamrider (USA)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "BerZerk (USA)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Blue Print (USA)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Bounty Bob Strikes Back! (USA)",
+          "frames": 149,
+          "share": 16.6,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100
+          }
+        },
+        {
+          "title": "Buck Rogers - Planet of Zoom (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100
+          }
+        },
+        {
+          "title": "Carol Shaw's River Raid (USA)",
+          "frames": 3,
+          "share": 0.3,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Centipede (USA)",
+          "frames": 19,
+          "share": 2.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Choplifter! (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100
+          }
+        },
+        {
+          "title": "Congo Bongo (USA)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {}
+        },
+        {
+          "title": "Countermeasure (USA)",
+          "frames": 158,
+          "share": 17.6,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100
+          }
+        },
+        {
+          "title": "David Crane's Pitfall II - Lost Caverns (USA)",
+          "frames": 16,
+          "share": 1.8,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Defender (USA)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Dig Dug (USA)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Dreadnaught Factor, The (USA)",
+          "frames": 19,
+          "share": 2.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Frogger (USA)",
+          "frames": 8,
+          "share": 0.9,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Frogger II - Threeedeep! (USA)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Galaxian (USA)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Gorf (USA)",
+          "frames": 76,
+          "share": 8.5,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100,
+            "players": 100
+          }
+        },
+        {
+          "title": "Gremlins (USA)",
+          "frames": 3,
+          "share": 0.3,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Gyruss (USA)",
+          "frames": 30,
+          "share": 3.3,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "H.E.R.O. (USA)",
+          "frames": 6,
+          "share": 0.7,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "James Bond 007 (USA)",
+          "frames": 7,
+          "share": 0.8,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Joust (USA)",
+          "frames": 4,
+          "share": 0.4,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Jungle Hunt (USA)",
+          "frames": 152,
+          "share": 16.9,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100
+          }
+        },
+        {
+          "title": "Kaboom! (USA)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Kangaroo (USA)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Keystone Kapers (USA)",
+          "frames": 6,
+          "share": 0.7,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Mario Bros. (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100,
+            "players": 99.6
+          }
+        },
+        {
+          "title": "MegaMania (USA)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Meteorites (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100
+          }
+        },
+        {
+          "title": "Miner 2049er Starring Bounty Bob (USA)",
+          "frames": 41,
+          "share": 4.6,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100
+          }
+        },
+        {
+          "title": "Missile Command (USA)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Montezuma's Revenge - Featuring Panama Joe (USA)",
+          "frames": 3,
+          "share": 0.3,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Moon Patrol (USA)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Mountain King (USA)",
+          "frames": 110,
+          "share": 12.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100
+          }
+        },
+        {
+          "title": "Mr. Do!'s Castle (USA)",
+          "frames": 4,
+          "share": 0.4,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Ms. Pac-Man (USA)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Pac-Man (USA)",
+          "frames": 151,
+          "share": 16.8,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100
+          }
+        },
+        {
+          "title": "Pengo (USA)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Pitfall! (USA)",
+          "frames": 4,
+          "share": 0.4,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Pole Position (USA)",
+          "frames": 10,
+          "share": 1.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Popeye (USA)",
+          "frames": 5,
+          "share": 0.6,
+          "first": 0,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {}
+        },
+        {
+          "title": "Q-bert (USA)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "QIX (USA)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Quest for Quintana Roo (USA)",
+          "frames": 234,
+          "share": 26,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100
+          }
+        },
+        {
+          "title": "RealSports Baseball (USA)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "RealSports Basketball (USA)",
+          "frames": 5,
+          "share": 0.6,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "RealSports Football (USA)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "RealSports Soccer (USA)",
+          "frames": 153,
+          "share": 17,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100
+          }
+        },
+        {
+          "title": "RealSports Tennis (USA)",
+          "frames": 5,
+          "share": 0.6,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Rescue on Fractalus! (USA)",
+          "frames": 17,
+          "share": 1.9,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Robotron 2084 (USA)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Space Dungeon (USA)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Space Invaders (USA)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Space Shuttle - A Journey Into Space (USA)",
+          "frames": 4,
+          "share": 0.4,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Star Raiders (USA)",
+          "frames": 3,
+          "share": 0.3,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100
+          }
+        },
+        {
+          "title": "Star Trek - Strategic Operations Simulator (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 0,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "playfield": 100
+          }
+        },
+        {
+          "title": "Star Wars - The Arcade Game (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100,
+            "players": 98.8
+          }
+        },
+        {
+          "title": "Super Breakout (USA)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Super Cobra (USA)",
+          "frames": 76,
+          "share": 8.5,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100
+          }
+        },
+        {
+          "title": "Tempest (USA) (AtariAge)",
+          "frames": 67,
+          "share": 7.5,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100,
+            "players (missiles)": 100
+          }
+        },
+        {
+          "title": "Vanguard (USA)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Wizard of Wor (USA)",
+          "frames": 145,
+          "share": 16.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100
+          }
+        },
+        {
+          "title": "Zaxxon (USA)",
+          "frames": 187,
+          "share": 20.8,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100
+          }
+        },
+        {
+          "title": "Zenji (USA)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Zone Ranger (USA)",
+          "frames": 7,
+          "share": 0.8,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        }
+      ]
+    },
+    {
+      "mode": "PRIOR 2",
+      "games": [
+        {
+          "title": "Blue Print (USA)",
+          "frames": 735,
+          "share": 81.8,
+          "first": 304,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 99.7,
+            "players": 92.8,
+            "players (missiles)": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "David Crane's Pitfall II - Lost Caverns (USA)",
+          "frames": 883,
+          "share": 98.2,
+          "first": 64,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 99.6,
+            "players": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Kangaroo (USA)",
+          "frames": 856,
+          "share": 95.2,
+          "first": 164,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 99.7,
+            "players": 91.6,
+            "players (missiles)": 99.9
+          },
+          "holes": 0
+        },
+        {
+          "title": "Keystone Kapers (USA)",
+          "frames": 893,
+          "share": 99.3,
+          "first": 24,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 99.3,
+            "players": 84.7
+          },
+          "holes": 0
+        },
+        {
+          "title": "Mountain King (USA)",
+          "frames": 789,
+          "share": 87.8,
+          "first": 320,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 99.9,
+            "players": 88.2,
+            "players (missiles)": 74.9
+          }
+        },
+        {
+          "title": "RealSports Baseball (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100,
+            "players": 71.3,
+            "players (missiles)": 100
+          }
+        },
+        {
+          "title": "Rescue on Fractalus! (USA)",
+          "frames": 411,
+          "share": 45.7,
+          "first": 1952,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 98.4,
+            "players": 61.9,
+            "players (missiles)": 53.2
+          },
+          "holes": 0
+        },
+        {
+          "title": "Space Shuttle - A Journey Into Space (USA)",
+          "frames": 895,
+          "share": 99.6,
+          "first": 16,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 99.8,
+            "players": 98,
+            "players (missiles)": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Zaxxon (USA)",
+          "frames": 712,
+          "share": 79.2,
+          "first": 748,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 98.2,
+            "players": 93.2,
+            "players (missiles)": 98.9
+          },
+          "holes": 0
+        },
+        {
+          "title": "Zone Ranger (USA)",
+          "frames": 848,
+          "share": 94.3,
+          "first": 32,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100,
+            "players": 96.6,
+            "players (missiles)": 100
+          }
+        }
+      ]
+    },
+    {
+      "mode": "PRIOR 4 (playfield over players)",
+      "games": [
+        {
+          "title": "Activision Decathlon, The (USA)",
+          "frames": 891,
+          "share": 99.1,
+          "first": 32,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 93,
+            "players": 88.7,
+            "players (missiles)": 90.1
+          },
+          "holes": 0
+        },
+        {
+          "title": "Astro Chase (USA)",
+          "frames": 894,
+          "share": 99.4,
+          "first": 16,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 97.6,
+            "players": 100,
+            "players (missiles)": 78.8
+          },
+          "holes": 0
+        },
+        {
+          "title": "Blue Print (USA)",
+          "frames": 809,
+          "share": 90,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 99.8,
+            "players": 92.8,
+            "players (missiles)": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Carol Shaw's River Raid (USA)",
+          "frames": 896,
+          "share": 99.7,
+          "first": 12,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 98.9,
+            "players": 99.9,
+            "players (missiles)": 90.6
+          },
+          "holes": 0
+        },
+        {
+          "title": "H.E.R.O. (USA)",
+          "frames": 893,
+          "share": 99.3,
+          "first": 24,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100,
+            "players": 100,
+            "players (missiles)": 62.5
+          }
+        },
+        {
+          "title": "James Bond 007 (USA)",
+          "frames": 893,
+          "share": 99.3,
+          "first": 24,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100
+          }
+        },
+        {
+          "title": "Jungle Hunt (USA)",
+          "frames": 747,
+          "share": 83.1,
+          "first": 608,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100,
+            "players": 99.8,
+            "players (missiles)": 79.5
+          },
+          "holes": 0
+        },
+        {
+          "title": "Kaboom! (USA)",
+          "frames": 898,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 98.5,
+            "players": 100,
+            "players (missiles)": 94.3
+          },
+          "holes": 0
+        },
+        {
+          "title": "Keystone Kapers (USA)",
+          "frames": 893,
+          "share": 99.3,
+          "first": 24,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 99.3,
+            "players": 84.7
+          },
+          "holes": 0
+        },
+        {
+          "title": "Rescue on Fractalus! (USA)",
+          "frames": 786,
+          "share": 87.4,
+          "first": 452,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 99,
+            "players": 51.1,
+            "players (missiles)": 73
+          },
+          "holes": 0
+        },
+        {
+          "title": "Space Dungeon (USA)",
+          "frames": 898,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100,
+            "players": 95.2,
+            "players (missiles)": 100
+          }
+        },
+        {
+          "title": "Super Breakout (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100,
+            "players": 98,
+            "players (missiles)": 100
+          }
+        },
+        {
+          "title": "Super Cobra (USA)",
+          "frames": 824,
+          "share": 91.7,
+          "first": 300,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100,
+            "players": 98.7,
+            "players (missiles)": 100
+          }
+        },
+        {
+          "title": "Zenji (USA)",
+          "frames": 896,
+          "share": 99.7,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 98.9,
+            "players": 97.5,
+            "players (missiles)": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Zone Ranger (USA)",
+          "frames": 46,
+          "share": 5.1,
+          "first": 28,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100,
+            "players": 96
+          }
+        }
+      ]
+    },
+    {
+      "mode": "PRIOR 8",
+      "games": [
+        {
+          "title": "Countermeasure (USA)",
+          "frames": 741,
+          "share": 82.4,
+          "first": 632,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100,
+            "players": 100,
+            "players (missiles)": 100
+          }
+        },
+        {
+          "title": "Joust (USA)",
+          "frames": 895,
+          "share": 99.6,
+          "first": 16,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100,
+            "players": 99.9,
+            "players (missiles)": 79
+          }
+        },
+        {
+          "title": "Mr. Do!'s Castle (USA)",
+          "frames": 895,
+          "share": 99.6,
+          "first": 16,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 99,
+            "players": 85.6,
+            "players (missiles)": 97.2
+          },
+          "holes": 0
+        },
+        {
+          "title": "Pengo (USA)",
+          "frames": 897,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100,
+            "players": 97.8,
+            "players (missiles)": 100
+          }
+        },
+        {
+          "title": "Pitfall! (USA)",
+          "frames": 895,
+          "share": 99.6,
+          "first": 16,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 99.6,
+            "players": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Space Shuttle - A Journey Into Space (USA)",
+          "frames": 895,
+          "share": 99.6,
+          "first": 16,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 99.8,
+            "players": 98,
+            "players (missiles)": 100
+          },
+          "holes": 0
+        }
+      ]
+    },
+    {
+      "mode": "fifth player",
+      "games": [
+        {
+          "title": "Activision Decathlon, The (USA)",
+          "frames": 886,
+          "share": 98.6,
+          "first": 32,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 93,
+            "players": 88.7,
+            "players (missiles)": 90.1
+          },
+          "holes": 0
+        },
+        {
+          "title": "Astro Chase (USA)",
+          "frames": 557,
+          "share": 62,
+          "first": 16,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 96.6,
+            "players": 100,
+            "players (missiles)": 78.8
+          },
+          "holes": 0
+        },
+        {
+          "title": "Ballblazer (USA)",
+          "frames": 789,
+          "share": 87.8,
+          "first": 440,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100,
+            "players": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Beamrider (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100
+          }
+        },
+        {
+          "title": "BerZerk (USA)",
+          "frames": 897,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100,
+            "players": 100,
+            "players (missiles)": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Blue Print (USA)",
+          "frames": 897,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 99.7,
+            "players": 93.2,
+            "players (missiles)": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Bounty Bob Strikes Back! (USA)",
+          "frames": 750,
+          "share": 83.4,
+          "first": 304,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 97.6,
+            "players": 100,
+            "players (missiles)": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Centipede (USA)",
+          "frames": 880,
+          "share": 97.9,
+          "first": 76,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100,
+            "players": 100,
+            "players (missiles)": 50.9
+          },
+          "holes": 0
+        },
+        {
+          "title": "Countermeasure (USA)",
+          "frames": 741,
+          "share": 82.4,
+          "first": 632,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100,
+            "players": 100,
+            "players (missiles)": 100
+          }
+        },
+        {
+          "title": "Dig Dug (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 99.9,
+            "players": 100,
+            "players (missiles)": 87.5
+          },
+          "holes": 0
+        },
+        {
+          "title": "Frogger (USA)",
+          "frames": 892,
+          "share": 99.2,
+          "first": 28,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 99.6,
+            "players": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Frogger II - Threeedeep! (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 99.9,
+            "players": 100,
+            "players (missiles)": 99.6
+          },
+          "holes": 0
+        },
+        {
+          "title": "Galaxian (USA)",
+          "frames": 898,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100,
+            "players": 100,
+            "players (missiles)": 99.9
+          },
+          "holes": 0
+        },
+        {
+          "title": "Gorf (USA)",
+          "frames": 823,
+          "share": 91.5,
+          "first": 304,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100,
+            "players": 100,
+            "players (missiles)": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Gremlins (USA)",
+          "frames": 896,
+          "share": 99.7,
+          "first": 12,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 99.9,
+            "players": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Gyruss (USA)",
+          "frames": 870,
+          "share": 96.8,
+          "first": 116,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100,
+            "players": 100,
+            "players (missiles)": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "James Bond 007 (USA)",
+          "frames": 893,
+          "share": 99.3,
+          "first": 24,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100
+          }
+        },
+        {
+          "title": "Joust (USA)",
+          "frames": 895,
+          "share": 99.6,
+          "first": 16,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100,
+            "players": 99.9,
+            "players (missiles)": 79
+          }
+        },
+        {
+          "title": "Jungle Hunt (USA)",
+          "frames": 747,
+          "share": 83.1,
+          "first": 608,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100,
+            "players": 99.8,
+            "players (missiles)": 79.5
+          },
+          "holes": 0
+        },
+        {
+          "title": "Kangaroo (USA)",
+          "frames": 897,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 99.7,
+            "players": 91.6,
+            "players (missiles)": 99.9
+          },
+          "holes": 0
+        },
+        {
+          "title": "MegaMania (USA)",
+          "frames": 898,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 99.9,
+            "players": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Miner 2049er Starring Bounty Bob (USA)",
+          "frames": 858,
+          "share": 95.4,
+          "first": 64,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 99.9,
+            "players": 100,
+            "players (missiles)": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Missile Command (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 99.9,
+            "players": 100,
+            "players (missiles)": 98.9
+          },
+          "holes": 0
+        },
+        {
+          "title": "Moon Patrol (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 99.8,
+            "players": 100,
+            "players (missiles)": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Mr. Do!'s Castle (USA)",
+          "frames": 895,
+          "share": 99.6,
+          "first": 16,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 99,
+            "players": 85.6,
+            "players (missiles)": 97.2
+          },
+          "holes": 0
+        },
+        {
+          "title": "Ms. Pac-Man (USA)",
+          "frames": 897,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100,
+            "players": 100,
+            "players (missiles)": 20.6
+          },
+          "holes": 0
+        },
+        {
+          "title": "Pac-Man (USA)",
+          "frames": 748,
+          "share": 83.2,
+          "first": 604,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 99.9,
+            "players": 100,
+            "players (missiles)": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Pengo (USA)",
+          "frames": 897,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100,
+            "players": 97.8,
+            "players (missiles)": 100
+          }
+        },
+        {
+          "title": "Pitfall! (USA)",
+          "frames": 895,
+          "share": 99.6,
+          "first": 16,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 99.6,
+            "players": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Pole Position (USA)",
+          "frames": 889,
+          "share": 98.9,
+          "first": 40,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 97.5,
+            "players": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Popeye (USA)",
+          "frames": 894,
+          "share": 99.4,
+          "first": 20,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "playfield": 100
+          }
+        },
+        {
+          "title": "Q-bert (USA)",
+          "frames": 897,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 99,
+            "players": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "QIX (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 99.6,
+            "players": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Quest for Quintana Roo (USA)",
+          "frames": 665,
+          "share": 74,
+          "first": 936,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 98.2,
+            "players": 100,
+            "players (missiles)": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "RealSports Basketball (USA)",
+          "frames": 894,
+          "share": 99.4,
+          "first": 20,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 99.8,
+            "players": 100,
+            "players (missiles)": 90
+          },
+          "holes": 0
+        },
+        {
+          "title": "RealSports Football (USA)",
+          "frames": 897,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100,
+            "players": 100,
+            "players (missiles)": 99
+          },
+          "holes": 0
+        },
+        {
+          "title": "RealSports Soccer (USA)",
+          "frames": 747,
+          "share": 83.1,
+          "first": 608,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 99.8,
+            "players": 100,
+            "players (missiles)": 99.3
+          },
+          "holes": 0
+        },
+        {
+          "title": "RealSports Tennis (USA)",
+          "frames": 895,
+          "share": 99.6,
+          "first": 16,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 99.7,
+            "players": 100,
+            "players (missiles)": 97.3
+          },
+          "holes": 0
+        },
+        {
+          "title": "Rescue on Fractalus! (USA)",
+          "frames": 786,
+          "share": 87.4,
+          "first": 452,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 99,
+            "players": 51.1,
+            "players (missiles)": 73
+          },
+          "holes": 0
+        },
+        {
+          "title": "Space Dungeon (USA)",
+          "frames": 898,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100,
+            "players": 95.2,
+            "players (missiles)": 100
+          }
+        },
+        {
+          "title": "Star Raiders (USA)",
+          "frames": 898,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100,
+            "players": 100,
+            "players (missiles)": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Super Breakout (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100,
+            "players": 98,
+            "players (missiles)": 100
+          }
+        },
+        {
+          "title": "Super Cobra (USA)",
+          "frames": 824,
+          "share": 91.7,
+          "first": 300,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100,
+            "players": 98.7,
+            "players (missiles)": 100
+          }
+        },
+        {
+          "title": "Tempest (USA) (AtariAge)",
+          "frames": 896,
+          "share": 99.7,
+          "first": 12,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 99.7,
+            "players": 100,
+            "players (missiles)": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Zaxxon (USA)",
+          "frames": 712,
+          "share": 79.2,
+          "first": 748,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 98.2,
+            "players": 93.2,
+            "players (missiles)": 98.9
+          },
+          "holes": 0
+        },
+        {
+          "title": "Zone Ranger (USA)",
+          "frames": 892,
+          "share": 99.2,
+          "first": 28,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100,
+            "players": 96.6,
+            "players (missiles)": 100
+          }
+        }
+      ]
+    },
+    {
+      "mode": "multicolour players",
+      "games": [
+        {
+          "title": "Blue Print (USA)",
+          "frames": 897,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 99.7,
+            "players": 93.2,
+            "players (missiles)": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Bounty Bob Strikes Back! (USA)",
+          "frames": 675,
+          "share": 75.1,
+          "first": 664,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 97.1,
+            "players": 100,
+            "players (missiles)": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Galaxian (USA)",
+          "frames": 898,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100,
+            "players": 100,
+            "players (missiles)": 99.9
+          },
+          "holes": 0
+        },
+        {
+          "title": "Gremlins (USA)",
+          "frames": 896,
+          "share": 99.7,
+          "first": 12,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 99.9,
+            "players": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Miner 2049er Starring Bounty Bob (USA)",
+          "frames": 858,
+          "share": 95.4,
+          "first": 64,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 99.9,
+            "players": 100,
+            "players (missiles)": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Montezuma's Revenge - Featuring Panama Joe (USA)",
+          "frames": 896,
+          "share": 99.7,
+          "first": 12,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100,
+            "players": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Pengo (USA)",
+          "frames": 897,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100,
+            "players": 97.8,
+            "players (missiles)": 100
+          }
+        },
+        {
+          "title": "Pitfall! (USA)",
+          "frames": 895,
+          "share": 99.6,
+          "first": 16,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 99.6,
+            "players": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Pole Position (USA)",
+          "frames": 889,
+          "share": 98.9,
+          "first": 40,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 97.5,
+            "players": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Popeye (USA)",
+          "frames": 894,
+          "share": 99.4,
+          "first": 20,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "playfield": 100
+          }
+        },
+        {
+          "title": "Robotron 2084 (USA)",
+          "frames": 898,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 99.8,
+            "players": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Zone Ranger (USA)",
+          "frames": 799,
+          "share": 88.9,
+          "first": 28,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100,
+            "players": 96.7,
+            "players (missiles)": 100
+          }
+        }
+      ]
+    }
+  ]
+}

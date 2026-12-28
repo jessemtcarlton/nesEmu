@@ -55,6 +55,9 @@ sealed class AppSession : IDisposable
         h.FrameSkip = s.FrameSkip;
         h.PitchCorrectAudio = s.PitchCorrectAudio;
         h.RewindEnabled = s.RewindEnabled;
+        h.RewindSpeed = s.RewindSpeed = NesCore.RewindBuffer.ValidSpeed(s.RewindSpeed);
+        h.RewindSeconds = s.RewindSeconds = NesCore.RewindBuffer.ValidLength(s.RewindSeconds);
+        h.RewindInStates = s.RewindInStates;
         h.Pal60 = s.Pal60;
         h.ShowSlowdownIndicator = s.ShowSlowdownIndicator;
         h.AutoStateOnClose = s.AutoStateOnClose;

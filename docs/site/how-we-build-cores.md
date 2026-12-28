@@ -189,6 +189,7 @@ services on a small test console and then on each real core.
 | Services on every core | Rewind, run-ahead, rollback, movies, RAM search, achievements, pacing | `coretest`, `plugintest` |
 | Regression | RAM and picture hashes at frames 600 / 1800 / 3000 for whole sets | `baseline check tools/NesTest/baselines/<set>.json` |
 | Compatibility | 60 s of every game with scripted input; load errors, crashes, hangs, blank or frozen pictures, bad audio | `compat`, `snessweep`, `gbatest --part library` (all with `--json` for this site) |
+| Hidden layers | Per-frame layer reports in the cores: sprites cut out by a layer behind them, sprite layers that never reach the screen, background layers switched on that never draw; a log of the rarely used priority modes games set ([the hidden-layer check](layercheck.md)) | `layertest` (about 80 s: the rules, the SuperGrafx regression and one game of every covered set), and the sweeps above (on by default) |
 | Differential | Frame-by-frame comparison with another emulator (NES, MesenCE) | `diff` ([mesen-diff.md](../accuracy/mesen-diff.md)) |
 | Robustness | Mutation fuzzing of every file and packet parser; leak checks | `fuzz`, `leaktest` |
 

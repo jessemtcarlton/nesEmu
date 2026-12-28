@@ -51,10 +51,10 @@ static partial class Program
             if (!form.OpenRom(gbRom)) { Console.Error.WriteLine("selftest: viewers: could not open " + gbRom); return 31; }
             Pump(200);
             Check(host.RunningSystem == ConsoleSystem.GameBoy, "the Game Boy viewers run on the Game Boy");
-            Check(form.OtherSystemItemsAvailable == 0, "no NES-only item (debugger, status, logger) is offered on the Game Boy");
-            foreach (var item in new[] { "&Memory Viewer", "&Pattern Tables", "&Nametable (Background) Viewer", "&Audio Viewer" })
+            Check(form.OtherSystemItemsAvailable == 0, "no NES-only item (status, logger) is offered on the Game Boy");
+            foreach (var item in new[] { "&Memory Viewer", "&Pattern Tables", "&Nametable (Background) Viewer", "&Audio Viewer", "&Debugger" })
                 Check(form.SystemItemOffered(item), $"the Game Boy offers {item.Replace("&", "")}");
-            foreach (var item in new[] { "&Debugger", "&Code/Data Logger", "CPU / PPU &Status" })
+            foreach (var item in new[] { "&Code/Data Logger", "CPU / PPU &Status" })
                 Check(!form.SystemItemOffered(item), $"the Game Boy does not offer {item.Replace("&", "")}");
             fail += OpenEachViewer("gb", new (string, Func<ViewerForm>)[]
             {
@@ -65,6 +65,7 @@ static partial class Program
         if (nesRom != null && File.Exists(nesRom) && gbRom != null && File.Exists(gbRom)) AudioMutesAcrossSystems(form, host, nesRom, gbRom, Check);
         if (nesRom != null && File.Exists(nesRom)) SoloDoesNotTickMutes(form, host, nesRom, Check);
         if (nesRom != null && File.Exists(nesRom)) RestrictionUnticksMutes(form, host, nesRom, Check);
+        fail += OtherSystemsViewers(form, host, shot, Check); // Program.ViewersOther.cs
         Console.WriteLine($"selftest: viewers pass {(fail == 0 ? "ok" : "FAILED")}");
         return fail == 0 ? 0 : 32;
     }

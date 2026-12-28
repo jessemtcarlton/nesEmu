@@ -378,6 +378,15 @@ choice, nothing firmware-related travels with save states.
   layout signature. The files are not saved. A section is checked before the chip changes; a wrong magic, signature, length or a walk that
   does not use exactly its length is refused with the console unchanged.
 
+## Viewers and debugger
+
+The shared viewer interfaces of `src/NesCore/Inspect` ([Viewers](../tools/viewers.md)) are implemented in `Snes.Inspect.cs`, `SnesPpu.Inspect.cs` and `SnesDsp.Inspect.cs`: they read
+the console without side effects (no register reads, no open bus or latch changes), and a debug mute changes only what is mixed,
+never the chip's state. The processor debugger ([Debugger](../tools/debugger.md#the-processor-debugger-systems-other-than-the-nes))
+sees the main 65816, the SPC700 and, on SA-1 cartridges, the SA-1 through `Snes.Debug.cs`, `Cpu65816.Debug.cs`, `Spc700.Debug.cs` and `SnesApu.Debug.cs`: each processor calls its hook (`CpuDebugHook`) before an instruction and, while a read or write
+breakpoint is set, on each data access (the SPC700 also its instruction fetches); with no debugger open the hook is null and costs one test an instruction. None of this is in
+the save state. `NesTest inspecttest`, `cpudebugtest` and `disasmtest` check it.
+
 ## Testing
 
 | Command | What it checks | Result stated in the repo |
@@ -425,7 +434,7 @@ Test ROMs are fetched by `scripts/fetch-snes-testroms.sh` into `testroms/snes`. 
   inferred from Marko's Magic Football (unverified, SNESCORE.md and the [errata](../errata.md)).
 - DSP-1: rounding may differ in the last bit or two; the projection commands are derived from the manual's figures;
   Pilotwings' plane banks and circles without input (attitude matrix order unsettled, open); Ace o Nerae! was on a black
-  screen at the 60 s mark (SNESCHIPS.md).
+  screen at the 60 s mark when SNESCHIPS.md was written; the 2026-12-22 sweep (30 s) has it ok (unverified at 60 s).
 - DSP-2 command 0D (row scaling) has no public description and is done as nearest-pixel scaling (SNESCHIPS.md).
 - ST010 command 05 does nothing, so computer cars do not race in F1 ROC II (SNESCHIPS.md, `SnesSt010.cs`).
 - Cx4: the chip's timing is not modelled; Mega Man X3's boss fights were not reached by the test script (SNESCHIPS.md).

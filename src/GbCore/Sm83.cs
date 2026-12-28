@@ -73,6 +73,7 @@ public sealed partial class Sm83
         }
         _imeJustEnabled = false;
         if (_imePending) { _imePending = false; Ime = true; _imeJustEnabled = true; }
+        Debug?.Exec(PC);
         if (gb.HookExec is { } exec && exec[PC]) gb.HookOpcode(PC); // Lua exec hooks (GameBoy.Scripting.cs)
         byte op = gb.CpuRead(PC);
         if (_haltBug) _haltBug = false; else PC++;

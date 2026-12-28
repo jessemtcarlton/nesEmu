@@ -72,7 +72,10 @@ public static class MenuScope
     public static readonly Item Video = S("Video recording");
     public static readonly Item Tas = S("TAS tools");
     public static readonly Item Sync = S("Sync & box art");
-    public static readonly Item Debug = S("NES debugger", SystemScope.Nes);
+    /// <summary>The debug screen: the NES's debugger and viewers, and the shared viewers on the systems whose cores implement them
+    /// (src/NesAndroid/Debug/InspectPanels.cs).</summary>
+    public static readonly Item Debug = S("Debugger and viewers", [.. SystemScope.Nes, .. SystemScope.GameBoy, .. SystemScope.SuperNes,
+        .. SystemScope.GameBoyAdvance, .. SystemScope.Sega8, .. SystemScope.MegaDrive, .. SystemScope.PcEngine]);
     public static readonly Item About = S("Help & about");
 
     // ---------------------------------------------------------------- rows of shared sections that belong to some systems

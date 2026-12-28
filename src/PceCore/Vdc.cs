@@ -10,7 +10,7 @@ namespace PceCore;
 /// end of its display (where the raster compare and vertical blank interrupts of the next line are raised).
 /// Written from pcetech.txt and the archaicpixels HuC6270 page (docs/cleanroom/PCENGINE.md).
 /// </summary>
-public sealed class Vdc
+public sealed partial class Vdc
 {
     /// <summary>Status bits (port 0 reads).</summary>
     public const byte StatusCr = 0x01, StatusOr = 0x02, StatusRr = 0x04, StatusDs = 0x08, StatusDv = 0x10, StatusVd = 0x20;
@@ -53,6 +53,18 @@ public sealed class Vdc
     /// <summary>Enhancement (a host setting, not console state): draw every sprite of a line, past the chip's 16 units. The
     /// overflow and sprite 0 collision flags still come from the chip's 16; only the picture changes.</summary>
     [NonState] public bool NoSpriteLimit;
+
+    /// <summary>When set (the layer report is on), <see cref="RenderLine"/> writes per dot what the layers drew before this chip
+    /// chose between them: <see cref="LayerBg"/> an opaque background pixel, <see cref="LayerSpriteFront"/> /
+    /// <see cref="LayerSpriteBack"/> an opaque sprite pixel in front of / behind the background.</summary>
+    [NonState] public byte[]? LayerCodes;
+    /// <summary>Bits of <see cref="LayerCodes"/>.</summary>
+    public const byte LayerBg = 1, LayerSpriteFront = 2, LayerSpriteBack = 4;
+
+    /// <summary>The background is switched on (control register bit 7) and the frame is not in burst mode.</summary>
+    public bool BackgroundOn => (Regs[CR] & 0x80) != 0 && !_burst;
+    /// <summary>The sprites are switched on (control register bit 6) and the frame is not in burst mode.</summary>
+    public bool SpritesOn => (Regs[CR] & 0x40) != 0 && !_burst;
 
     /// <summary>An interrupt condition is flagged (the CPU's IRQ1 line).</summary>
     public bool Irq => (Status & 0x3F) != 0;
@@ -268,6 +280,8 @@ public sealed class Vdc
     /// </summary>
     public void RenderLine(Span<ushort> codes, int windowStart, int width)
     {
+        var lc = LayerCodes;
+        if (lc != null) Array.Clear(lc, 0, width);
         if (!InDisplay)
         {
             codes[..width].Fill(Overscan);
@@ -318,6 +332,7 @@ public sealed class Vdc
                 if (pix != 0) bgPix = pal << 4 | pix;
             }
             ushort outCode = (ushort)bgPix;
+            if (lc != null && bgPix != 0) lc[i] = LayerBg;
             if (sprites > 0)
             {
                 int sx = dot + 32;
@@ -353,6 +368,7 @@ public sealed class Vdc
                     int attr = _sprAttr[found];
                     bool front = (attr & 0x80) != 0;
                     if (front || bgPix == 0) outCode = (ushort)(SpriteBit | (attr & 0xF) << 4 | foundPix);
+                    if (lc != null) lc[i] |= front ? LayerSpriteFront : LayerSpriteBack;
                 }
             }
             codes[i] = outCode;

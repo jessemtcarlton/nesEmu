@@ -13,6 +13,7 @@ static partial class CompatTest
         try { m = BootA8(rom); }
         catch (Exception ex) { return new Result(rom, "A8", "", 0, -1, "loadfail", ex.GetType().Name + ": " + ex.Message, 0, 0, 0, 0, 0, 0, 0, 0, sw.Elapsed.TotalSeconds); }
         if (frames <= 0) frames = (int)Math.Round(seconds * m.FrameRate);
+        var layers = LayerCheck.For(m);
         var p = new Probe();
         string status = "ok", detail = "";
         try
@@ -23,7 +24,9 @@ static partial class CompatTest
                 byte b = DiffTest.DefaultInput(f);
                 input[0] = b; input[1] = b;
                 m.ApplyInput(input);
+                layers?.Before();
                 ((NesCore.Systems.IConsoleCore)m).RunFrame();
+                layers?.After();
                 p.After(m.FrameBuffer, m.FrameWidth * m.FrameHeight, m.ReadSamples, true);
                 if (m.Cpu.Jammed) { status = "jam"; detail = $"CPU jammed at frame {f} PC=${m.Cpu.PC:X4}"; break; }
             }
@@ -31,7 +34,7 @@ static partial class CompatTest
         catch (Exception ex) { status = "exception"; detail = ex.GetType().Name + ": " + ex.Message; }
         if (status == "ok" && m.InMemoPad)
         { status = "memo-pad"; detail = "nothing booted"; }
-        return Finish(rom, "A8", m.RegionName, m.ContentCrc, (int)(m.Cart?.Type ?? 0), status, detail, m.FrameBuffer, m.FrameWidth, m.FrameHeight, p, frames, shots, sw);
+        return Finish(rom, "A8", m.RegionName, m.ContentCrc, (int)(m.Cart?.Type ?? 0), status, detail, m.FrameBuffer, m.FrameWidth, m.FrameHeight, p, frames, shots, sw, layers);
     }
 
     internal static Atari8 BootA8(string rom)

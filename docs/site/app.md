@@ -43,7 +43,7 @@ the samples to their own chains. Rewind, run-ahead and rollback netplay all work
 | Feature | What it does | Systems | Code |
 |---|---|---|---|
 | Save states | Ten slots per game with 128x120 thumbnails (`<game>.ss<N>.png`); states load in later builds; damaged, foreign or mismatched states are refused without touching the running game | all | `SaveState.cs`, `StateFormat.cs`, `StateSnapshot.cs`, `StateThumbnail.cs` |
-| Rewind | A ring of raw snapshots taken every frame with that frame's input. Stepping back restores and re-runs one frame, so reverse play shows the original pictures. 30 s by default, capped by memory (64 MB desktop, 32 MB Android); audio muted while rewinding | all | `Rewind.cs` |
+| Rewind | Raw snapshots taken every frame with that frame's input: the newest whole, each older one as its XOR difference to the next with the zero runs left out (a NES frame costs a few hundred bytes). Stepping back undoes one difference, restores and re-runs one frame, so reverse play shows the original pictures; the sound plays backwards. Speed 1×-8× (fast-forward held: 4 times more), length 30 s to 10 min, at most 256 MB on the desktop and 96 MB on Android (oldest history dropped past it). Save states can carry the history (`StateHistoryChunk`) | all | `Rewind.cs`, `RewindPlan.cs`, `StateHistoryChunk.cs` |
 | Run-ahead | Runs 0-4 frames ahead (default 1 on the desktop, off on Android) and shows the future frame, removing the game's own input lag; speculative frames drop their audio and hooks | all | `RunAhead.cs`, `Systems/RunAhead` |
 | Fast-forward, slow motion, frame advance | Speed changes are pacing only; every frame is emulated the same | all | `Pacing/HostRate.cs` |
 | Movies | `.nesmov` record and playback from power-on or a state, read-only or read+write (re-recording through states). The NES also imports and exports FCEUX `.fm2` and BizHawk `.bk2` | all; fm2 / bk2 NES | `Movie.cs`, `Movie.Bk2.cs` |
@@ -154,7 +154,7 @@ exact list from the code). On Windows, unlocks can be Windows notifications.
 - Storage through the Storage Access Framework; battery saves in the app's private files; recordings go to
   `Movies/BeamRacer` through MediaStore.
 - A slide-out menu ("Pit stop") in the Night Drive theme; touch controls per console layout; gamepad hotkeys (L1 rewind,
-  R1 fast-forward, the Mode button opens the menu).
+  R1 fast-forward, the Mode button opens the menu; L2 / R2 rewind and fast-forward on consoles without L / R).
 - Refresh-rate matching (Surface.setFrameRate on Android 11+, display modes on 6-10) and Choreographer vsync pacing.
 - Google TV / Android TV from the same APK: a home-screen banner, the remote (Back opens the menu, the D-pad moves a cyan
   focus ring through every screen or plays as player 1), touch controls off, landscape, overscan-safe margins and larger

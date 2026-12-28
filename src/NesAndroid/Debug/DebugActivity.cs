@@ -4,7 +4,8 @@ using Android.Views;
 
 namespace NesAndroid.Debug;
 
-/// <summary>Debug screen: CPU/PPU, memory, pattern tables, nametables, sprites. Shares the host via <see cref="DebugHub"/>.</summary>
+/// <summary>Debug screen: CPU/PPU, memory, pattern tables, nametables, sprites on the NES; on the other systems the shared viewers
+/// (tiles, layers, sprites, palettes, sound, memory: <see cref="CorePanel"/>). Shares the host via <see cref="DebugHub"/>.</summary>
 [Activity(Label = "Debug", Theme = "@style/BeamRacer",
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize |
                            ConfigChanges.ScreenLayout | ConfigChanges.KeyboardHidden | ConfigChanges.UiMode | ConfigChanges.Density,
@@ -12,6 +13,8 @@ namespace NesAndroid.Debug;
 public class DebugActivity : Activity
 {
     static readonly string[] TabNames = { "CPU/PPU", "Memory", "Patterns", "Nametables", "Sprites", "Audio" };
+    /// <summary>The tabs on the systems other than the NES (the RAM search keeps its index, <see cref="RamSearchTab"/>).</summary>
+    static readonly string[] CoreTabNames = { "Tiles", "Layers", "Sprites", "Palettes", "Audio", "Memory", "(none)", "RAM search" };
     /// <summary>Index of the "RAM search" tab (menu Game > RAM search opens the screen on it via the "tab" intent extra).</summary>
     public const int RamSearchTab = 7;
 
@@ -42,10 +45,21 @@ public class DebugActivity : Activity
         root.SetBackgroundColor(UiUtil.Bg);
         root.SetFitsSystemWindows(true);
 
-        _panels = new DebugPanel[] { new CpuPanel(this), new MemoryPanel(this), new PatternPanel(this), new NametablePanel(this), new SpritesPanel(this), new AudioPanel(this) };
-
-        _panels = _panels.Append(new DebuggerPanel(this, _host)).Append(new RamSearchPanel(this, _host)).ToArray();
-        var tabNames = AllTabs;
+        bool nes = _host.NesActive;
+        string[] tabNames;
+        if (nes)
+        {
+            _panels = new DebugPanel[] { new CpuPanel(this), new MemoryPanel(this), new PatternPanel(this), new NametablePanel(this), new SpritesPanel(this), new AudioPanel(this) };
+            _panels = _panels.Append(new DebuggerPanel(this, _host)).Append(new RamSearchPanel(this, _host)).ToArray();
+            tabNames = AllTabs;
+        }
+        else
+        {
+            // the shared viewers (InspectPanels.cs); slot 6 is the NES's debugger and stays hidden here
+            var memory = new CoreMemoryPanel(this);
+            _panels = new DebugPanel[] { new CoreTilesPanel(this), new CoreLayersPanel(this), new CoreSpritesPanel(this), new CorePalettesPanel(this), new CoreAudioPanel(this), memory, memory, new RamSearchPanel(this, _host) };
+            tabNames = CoreTabNames;
+        }
 
         var bar = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
         bar.SetPadding((int)(4 * d), (int)(4 * d), (int)(4 * d), (int)(4 * d));
@@ -90,14 +104,10 @@ public class DebugActivity : Activity
         _handler = new Handler(Looper.MainLooper!);
         _tick = new Java.Lang.Runnable(Tick);
         _vsync = new VsyncCallback(OnVsync);
-        if (!_host.NesActive)
-        {
-            // a Game Boy game: only the RAM search applies (the other tabs show the NES's chips)
-            for (int k = 0; k < _tabButtons.Length; k++) if (k != RamSearchTab) _tabButtons[k].Visibility = ViewStates.Gone;
-            SelectTab(RamSearchTab);
-            return;
-        }
-        SelectTab(savedInstanceState?.GetInt("tab", Intent?.GetIntExtra("tab", 0) ?? 0) ?? Intent?.GetIntExtra("tab", 0) ?? 0);
+        if (!nes) _tabButtons[6].Visibility = ViewStates.Gone;
+        int first = savedInstanceState?.GetInt("tab", Intent?.GetIntExtra("tab", 0) ?? 0) ?? Intent?.GetIntExtra("tab", 0) ?? 0;
+        if (!nes && first == 6) first = 0;
+        SelectTab(first);
     }
 
     protected override void OnSaveInstanceState(Bundle outState)
@@ -108,8 +118,11 @@ public class DebugActivity : Activity
 
     void DetachPanel()
     {
-        if (_host != null && _panels != null && _host.IsLoaded && (_host.NesActive || _tab == RamSearchTab)) lock (_host.EmuLock) _panels[_tab].Detach(_host.Nes);
+        if (_host != null && _panels != null && _host.IsLoaded && Applies(_panels[_tab])) lock (_host.EmuLock) _panels[_tab].Detach(_host.Nes);
     }
+
+    /// <summary>The NES's panels read the NES; the shared viewers (<see cref="CorePanel"/>) any other system; the RAM search both.</summary>
+    bool Applies(DebugPanel panel) => panel is RamSearchPanel || (panel is CorePanel ? !_host!.NesActive : _host!.NesActive);
 
     void SelectTab(int i)
     {
@@ -200,7 +213,7 @@ public class DebugActivity : Activity
         var panel = _panels[_tab];
         try
         {
-            bool loaded = _host.IsLoaded && (_host.NesActive || panel is RamSearchPanel); // NES panels: not for a Game Boy game
+            bool loaded = _host.IsLoaded && Applies(panel); // NES panels on the NES, the shared viewers elsewhere
             panel.Loaded = loaded;
             if (loaded)
                 lock (_host.EmuLock) { panel.MutesRestricted = _host.Hardcore || _host.NetplayActive; panel.Capture(_host.Nes); } // between frames: the emulation thread holds EmuLock while running a frame

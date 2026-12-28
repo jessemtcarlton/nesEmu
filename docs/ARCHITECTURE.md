@@ -185,7 +185,9 @@ The NES, Game Boy and Game Boy Color implement them; the Super NES does not yet.
 **Input per console.** The NES, Game Boy and GBA share the D-pad, A, B, Select and Start bindings; the Super NES adds X, Y, L and
 R (desktop `NesButton.SnesA..R`, Android `GameAction.SnesA..R`) and the GBA uses L and R. Defaults: keyboard A / B / X / Y / L / R on X / Z / S / A / Q / W
 (X and Y on the NES's turbo keys: no console reads both, so the conflict check skips such pairs), pads by position (the Super NES's
-B is the bottom face button). On Android L / R default to L2 / R2 because L1 / R1 are the rewind and fast-forward hotkeys; the
+B is the bottom face button). On Android L / R default to L2 / R2 because L1 / R1 are the rewind and fast-forward hotkeys. Shoulder
+buttons a console does not read get a role (`NesCore.ShoulderRole`: rewind / fast-forward or load / save state; desktop
+`InputResolver.Shoulders`, Android `InputRouter.ShoulderOf`): a button bound to a row the console reads or to a hotkey keeps it. The
 on-screen pad shows an X / Y / A / B diamond and L / R pills for the Super NES, L / R for the GBA, in the existing layout
 (`TouchControlsView.ConsoleLayout`). The resolved bits are each core's own (`InputMap.Resolve(..., system)`,
 `InputRouter.System`), split into the core's `InputFrame` bytes by the host.

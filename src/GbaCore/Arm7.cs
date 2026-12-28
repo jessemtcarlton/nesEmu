@@ -206,6 +206,7 @@ public sealed partial class Arm7
     public void Step()
     {
         if (IrqLine && !I && _sys.IrqReady) { Irq(); return; }
+        Debug?.Exec(R[15] - (T ? 4u : 8u));
         _branched = false;
         if (T)
         {
@@ -249,12 +250,12 @@ public sealed partial class Arm7
 
     // ---------------------------------------------------------------- bus
 
-    uint Read32(uint a, bool seq) => TestBus == null ? _sys.Read32(a, seq) : TestBus.Read(a, 4, seq, false);
-    uint Read16(uint a, bool seq) => TestBus == null ? _sys.Read16(a, seq) : TestBus.Read(a, 2, seq, false);
-    uint Read8(uint a, bool seq) => TestBus == null ? _sys.Read8(a, seq) : TestBus.Read(a, 1, seq, false);
-    void Write32(uint a, uint v, bool seq) { if (TestBus == null) _sys.Write32(a, v, seq); else TestBus.Write(a, 4, v, seq); }
-    void Write16(uint a, uint v, bool seq) { if (TestBus == null) _sys.Write16(a, (ushort)v, seq); else TestBus.Write(a, 2, v & 0xFFFF, seq); }
-    void Write8(uint a, uint v, bool seq) { if (TestBus == null) _sys.Write8(a, (byte)v, seq); else TestBus.Write(a, 1, v & 0xFF, seq); }
+    uint Read32(uint a, bool seq) { uint v = TestBus == null ? _sys.Read32(a, seq) : TestBus.Read(a, 4, seq, false); if (Debug is { WatchesAccess: true } d) d.Access(a, (int)v, false); return v; }
+    uint Read16(uint a, bool seq) { uint v = TestBus == null ? _sys.Read16(a, seq) : TestBus.Read(a, 2, seq, false); if (Debug is { WatchesAccess: true } d) d.Access(a, (int)v, false); return v; }
+    uint Read8(uint a, bool seq) { uint v = TestBus == null ? _sys.Read8(a, seq) : TestBus.Read(a, 1, seq, false); if (Debug is { WatchesAccess: true } d) d.Access(a, (int)v, false); return v; }
+    void Write32(uint a, uint v, bool seq) { if (Debug is { WatchesAccess: true } d) d.Access(a, (int)v, true); if (TestBus == null) _sys.Write32(a, v, seq); else TestBus.Write(a, 4, v, seq); }
+    void Write16(uint a, uint v, bool seq) { if (Debug is { WatchesAccess: true } d) d.Access(a, (int)v, true); if (TestBus == null) _sys.Write16(a, (ushort)v, seq); else TestBus.Write(a, 2, v & 0xFFFF, seq); }
+    void Write8(uint a, uint v, bool seq) { if (Debug is { WatchesAccess: true } d) d.Access(a, (int)v, true); if (TestBus == null) _sys.Write8(a, (byte)v, seq); else TestBus.Write(a, 1, v & 0xFF, seq); }
     uint Fetch32(uint a, bool seq) => TestBus == null ? _sys.Fetch32(a, seq) : TestBus.Read(a, 4, seq, true);
     uint Fetch16(uint a, bool seq) => TestBus == null ? _sys.Fetch16(a, seq) : TestBus.Read(a, 2, seq, true);
 

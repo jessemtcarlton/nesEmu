@@ -583,6 +583,7 @@ static partial class SnesTest
         if (chip != null) pick.AddRange(all);
         else for (int i = 0; i < count && all.Length > 0; i++) pick.Add(all[(int)((long)i * all.Length / count)]);
         var results = new string[pick.Count];
+        var checks = new LayerCheck?[pick.Count];
         if (shots != null) Directory.CreateDirectory(shots);
         var sw = Stopwatch.StartNew();
         long totalFrames = 0;
@@ -606,11 +607,14 @@ static partial class SnesTest
                     if (e0 != null && names.TryGetValue(e0.Crc32, out var dn)) name = dn;
                 }
                 int frames = seconds * 60, colorful = 0;
+                var layers = checks[i] = LayerCheck.For(s);
                 var pictures = new HashSet<uint>();
                 for (int f = 1; f <= frames; f++)
                 {
                     s.SetButtons(0, SweepButtons(f));
+                    layers?.Before();
                     s.RunFrame();
+                    layers?.After();
                     if (f % 30 == 0 && DistinctColors(s, 8) >= 4) colorful++;
                     if (f % 30 == 0) pictures.Add(PictureHash(s));
                 }
@@ -623,6 +627,11 @@ static partial class SnesTest
                 {
                     cat = known.Check;
                     detail = $"{known.Note}; {detail}";
+                }
+                if (layers != null && layers.Flags() is { Count: > 0 } flags)
+                {
+                    if (cat == "boots") cat = LayerCheck.Kind(flags)!;
+                    detail += " " + string.Join("; ", flags);
                 }
                 if (shots != null && cat != "boots")
                     GbaTest.SavePng(Path.Combine(shots, string.Concat(name.Select(ch => Path.GetInvalidFileNameChars().Contains(ch) ? '_' : ch)) + ".png"),
@@ -647,7 +656,9 @@ static partial class SnesTest
             if (chip != null && !nameGiven) setName = $"Super NES / Super Famicom, {ChipLabel(chip)} games";
             CompatJson.Write(json, set, setName, tool, "NesTest snessweep --json",
                 pick.Count < all.Length ? $"{pick.Count} of {all.Length}" : null,
-                results.Select(r => r.Split('\t')).Select(p => new CompatJson.Entry(p[1], p[0], p.Length > 2 ? p[2] : "")));
+                results.Select((r, k) => (P: r.Split('\t'), L: checks[k])).Select(x => new CompatJson.Entry(x.P[1], x.P[0], x.P.Length > 2 ? x.P[2] : "", x.L?.ToJson())));
+            LayerModes.Write(LayerModes.DirFor(Path.GetDirectoryName(Path.GetFullPath(json))!), set, setName, tool,
+                results.Select((r, k) => (P: r.Split('\t'), L: checks[k])).Where(x => x.L != null).Select(x => new LayerModes.Game(x.P[1], x.P[0], x.L!)));
         }
         Console.WriteLine($"{pick.Count} games, {totalFrames} frames in {sw.Elapsed.TotalSeconds:F0} s ({totalFrames / sw.Elapsed.TotalSeconds:F0} fps over {jobs} threads)");
         return 0;

@@ -11,7 +11,7 @@ using NesCore.Systems;
 /// say; hand-made tiles and palettes draw their exact colours; a muted sound channel leaves the mix; and a frame with no viewer
 /// open allocates nothing. Run from the repository root (or with <c>--root</c> for the folder holding testroms/).
 /// </summary>
-static class InspectTest
+static partial class InspectTest
 {
     static int _fail;
     static string _root = ".";
@@ -33,6 +33,7 @@ static class InspectTest
     {
         for (int i = 0; i < a.Length; i++)
             if (a[i] == "--root" && i + 1 < a.Length) _root = a[++i];
+            else if (a[i] == "--dump" && i + 1 < a.Length) _dump = a[++i];
         string acid = Path.Combine(_root, "testroms", "gb", "acid2");
         string dmgAcid = Path.Combine(acid, "dmg-acid2.gb"), cgbAcid = Path.Combine(acid, "cgb-acid2.gbc");
         string sceneDmg = Fixture("inspect-scene.s");
@@ -84,6 +85,7 @@ static class InspectTest
         SpriteSizeSwitchGb(dmgAcid);
         SpriteSizeSwitchNes();
         NesPaletteSpaceBase();
+        SystemViewers();
         Console.WriteLine(_fail == 0 ? "inspecttest: all checks passed" : $"inspecttest: {_fail} check(s) FAILED");
         return _fail == 0 ? 0 : 1;
     }
@@ -115,9 +117,9 @@ static class InspectTest
     static void PeekHasNoEffects(IConsoleCore core, string name)
     {
         var sink = new byte[0x10000];
-        var sprite = new uint[128];
-        var sheet = new uint[128 * 192];
-        var map = new uint[512 * 480];
+        var sprite = new uint[128 * 128]; // the largest: a GBA double-size 64x64 object
+        var sheet = new uint[256 * 256]; // the largest: a PC Engine sheet of 256 sprite cells
+        var map = new uint[1024 * 1024]; // the largest: a Super NES mode 7 plane, a 64x64 map of 16x16 tiles
         var reads = new List<(string What, Action Read)>();
         foreach (var space in core.Memory) { var m = space; reads.Add(($"memory {m.Name}", () => m.PeekBlock(0, sink))); }
         if (core is ISpriteInspector s)
@@ -137,7 +139,7 @@ static class InspectTest
             for (int i = 0; i < l.LayerCount; i++)
             {
                 int k = i;
-                reads.Add(($"layer {k}", () => { l.GetLayer(k, out _); l.RenderLayer(k, map.AsSpan()); }));
+                reads.Add(($"layer {k}", () => { l.GetLayer(k, out var li); l.RenderLayer(k, map.AsSpan(0, li.MapWidth * li.MapHeight)); _ = l.DescribeMapPosition(k, 8, 8); }));
             }
         if (core is IPaletteInspector p)
             for (int i = 0; i < p.PaletteCount; i++)
@@ -269,7 +271,7 @@ static class InspectTest
         var px = new uint[64];
         s.RenderSprite(0, px);
         Check(px[0] == 0 && px[7] == GbPpu.Greyscale[2], "game boy: a flipped sprite row draws colour 1 through OBP0 at the mirrored column");
-        var sheet = new uint[128 * 192];
+        var sheet = new uint[128 * 256];
         ((ITileInspector)gb).RenderTileSheet(0, 0, sheet);
         // tile 1 is at column 1 of row 0 on the sheet: pixels 8..15 of row 0; BGP 0xE4 maps colour 1 to shade 1
         Check(sheet[8] == GbPpu.Greyscale[1] && sheet[9] == GbPpu.Greyscale[0] && sheet[15] == GbPpu.Greyscale[0],

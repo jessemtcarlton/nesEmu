@@ -11,7 +11,7 @@ namespace NesEmu.Viewers;
 /// </summary>
 public sealed class PatternViewerForm : ViewerForm
 {
-    const int GridCols = 8, GridCell = 9, StripCols = 16, StripCell = 26;
+    const int MaxCell = 32; // a sprite larger than this is drawn at half size in its grid cell
 
     readonly ISpriteInspector _spr;
     readonly ITileInspector _til;
@@ -19,7 +19,10 @@ public sealed class PatternViewerForm : ViewerForm
 
     readonly PixelView _pt0 = new(128, 128, 2), _pt1 = new(128, 128, 2);
     readonly Label _pt0Label = new() { AutoSize = true }, _pt1Label = new() { AutoSize = true };
-    readonly PixelView _grid = new(GridCols * GridCell, 8 * 9, 3);
+    readonly Label _tableLabel = new() { Text = "Sprite table", AutoSize = true }, _layerLabel = new() { Text = "Sprite layer", AutoSize = true };
+    readonly PixelView _grid = new(8 * 9, 8 * 9, 3);
+    readonly ComboBox _sheet0 = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 260, Visible = false };
+    readonly ComboBox _sheet1 = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 260, Visible = false };
     readonly PixelView _layer = new(256, 240, 2);
     readonly PaletteStrip _strip;
     readonly ComboBox _palCombo = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 110 };
@@ -39,7 +42,8 @@ public sealed class PatternViewerForm : ViewerForm
     int[] _raw = Array.Empty<int>();
     string[] _palNames = Array.Empty<string>(); // the core's palette names, copied under EmuLock
     int _perPal = 4;
-    int _cellH = 9, _gridRows = 8;
+    int _cellW = 9, _cellH = 9, _gridCols = 8, _gridRows = 8, _scaleDown = 1;
+    int _show0, _show1 = 1; // the sheets the two panes show
     int _selPalette;
     int _hoverSprite = -1, _selSprite = -1;
     int _checkW, _checkH;
@@ -54,7 +58,9 @@ public sealed class PatternViewerForm : ViewerForm
         lock (host.EmuLock) entries = _pal.PaletteCount * _pal.ColorsPerPalette;
         _argb = new uint[entries];
         _raw = new int[entries];
-        _strip = new PaletteStrip { Size = new Size(StripCols * StripCell + 1, ((entries + StripCols - 1) / StripCols) * StripCell + 1) };
+        // a large palette (the Super NES's 256 colours, the GBA's 512) is drawn in small swatches without text; the hover names each
+        _strip = new PaletteStrip { Cols = entries > 256 ? 32 : 16, CellSize = entries > 64 ? 13 : 26 };
+        _strip.Size = new Size(_strip.Cols * _strip.CellSize + 1, ((entries + _strip.Cols - 1) / _strip.Cols) * _strip.CellSize + 1);
 
         Disposed += (_, _) => _tips.Dispose(); // the window's one ToolTip
         ClientSize = new Size(1110, 880);
@@ -65,6 +71,32 @@ public sealed class PatternViewerForm : ViewerForm
         Add(_pt0, 8, 30);
         Add(_pt1Label, 280, 4);
         Add(_pt1, 280, 30);
+        // more than two sheets (the Super NES's VRAM at each depth, the GBA's character blocks): each pane picks its sheet
+        int sheetCount;
+        lock (host.EmuLock)
+        {
+            sheetCount = _til.TileSheetCount;
+            if (sheetCount > 2)
+                for (int s = 0; s < sheetCount; s++)
+                {
+                    _til.GetTileSheet(s, out var info);
+                    _sheet0.Items.Add(info.Name);
+                    _sheet1.Items.Add(info.Name);
+                }
+        }
+        if (sheetCount > 2)
+        {
+            _sheet0.SelectedIndex = 0;
+            _sheet1.SelectedIndex = 1;
+            _sheet0.Visible = _sheet1.Visible = true;
+            _pt0Label.Visible = false;
+            Add(_sheet0, 8, 2);
+            Add(_sheet1, 280, 2);
+            _tips.SetToolTip(_sheet0, "The tile memory this pane shows.");
+            _tips.SetToolTip(_sheet1, "The tile memory this pane shows.");
+            _sheet0.SelectedIndexChanged += (_, _) => { _show0 = Math.Max(0, _sheet0.SelectedIndex); SafeRefresh(); };
+            _sheet1.SelectedIndexChanged += (_, _) => { _show1 = Math.Max(0, _sheet1.SelectedIndex); SafeRefresh(); };
+        }
 
         Add(new Label { Text = "Palette", AutoSize = true }, 560, 8);
         _palNames = PaletteNames();
@@ -80,7 +112,7 @@ public sealed class PatternViewerForm : ViewerForm
         Add(new Label { Text = "Sprites (OAM)", AutoSize = true }, 8, 344);
         Add(_grid, 8, 366);
         Add(_spriteInfo, 8, 316);
-        Add(new Label { Text = "Sprite table", AutoSize = true }, 250, 344);
+        Add(_tableLabel, 250, 344);
         foreach (var (name, w) in new[] { ("#", 32), ("X", 30), ("Y", 30), ("Tile", 36), ("Pal", 56), ("Pri", 44), ("H", 30), ("V", 26) })
             _list.Columns.Add(name, w);
         Tips.Columns(_list, _tips, "The sprite's number in sprite memory (OAM).", "Its left edge on the screen, in pixels.",
@@ -88,7 +120,7 @@ public sealed class PatternViewerForm : ViewerForm
             "Its priority: in front of the background or behind it.", "Flipped left to right.", "Flipped upside down.");
         // the column widths are 96-DPI values: Theme.Apply (at the end of the constructor) scales them once, so no second pass here
         Add(_list, 250, 366);
-        Add(new Label { Text = "Sprite layer", AutoSize = true }, 560, 344);
+        Add(_layerLabel, 560, 344);
         Add(_layer, 560, 366);
 
         _list.Size = new Size(304, 8 * 9 * 3 + 40); // the columns add to 284: the list must hold them with its scrollbar
@@ -139,9 +171,9 @@ public sealed class PatternViewerForm : ViewerForm
 
     int SpriteAt(int x, int y)
     {
-        int cx = x / GridCell, cy = y / _cellH;
-        int i = cy * GridCols + cx;
-        return cx < GridCols && i < _sprites.Length ? i : -1;
+        int cx = x / _cellW, cy = y / _cellH;
+        int i = cy * _gridCols + cx;
+        return cx < _gridCols && i < _sprites.Length ? i : -1;
     }
 
     void DrawHighlight(Graphics g, bool grid)
@@ -151,7 +183,7 @@ public sealed class PatternViewerForm : ViewerForm
         var info = _sprites[s];
         using var pen = new Pen(Color.Yellow, 0.5f);
         if (grid)
-            g.DrawRectangle(pen, (s % GridCols) * GridCell - 0.5f, (s / GridCols) * _cellH - 0.5f, 9, _cellH);
+            g.DrawRectangle(pen, (s % _gridCols) * _cellW - 0.5f, (s / _gridCols) * _cellH - 0.5f, _cellW, _cellH);
         else
             g.DrawRectangle(pen, info.X - 0.5f, info.Y - 0.5f, info.Width, info.Height);
     }
@@ -162,7 +194,7 @@ public sealed class PatternViewerForm : ViewerForm
         if (s < 0 || s >= _sprites.Length) { _spriteInfo.Text = "Hover or click a sprite."; return; }
         var v = _sprites[s];
         _spriteInfo.Text = $"Sprite {s}: X={v.RawX} Y={v.RawY} tile=${v.Tile:X2} pal={v.Palette} " +
-            $"{(v.BehindBackground ? "behind BG" : "in front")}{(v.FlipX ? " flipH" : "")}{(v.FlipY ? " flipV" : "")}";
+            $"{(v.BehindBackground ? "behind BG" : "in front")}{(v.FlipX ? " flipH" : "")}{(v.FlipY ? " flipV" : "")}  {v.Width}x{v.Height}{(v.Note is { } note ? "  " + note : "")}";
     }
 
     void TileHover(int sheet, int x, int y)
@@ -206,9 +238,18 @@ public sealed class PatternViewerForm : ViewerForm
             maxW = Math.Max(maxW, _sprites[i].Width);
             maxH = Math.Max(maxH, _sprites[i].Height);
         }
-        _cellH = maxH + 1;
-        _gridRows = (n + GridCols - 1) / GridCols;
-        if (_grid.ImgH != _gridRows * _cellH || _grid.ImgW != GridCols * GridCell) _grid.SetImageSize(GridCols * GridCell, _gridRows * _cellH);
+        // cells as big as the largest sprite (up to MaxCell; larger ones drawn at half size), 16 columns for a big table
+        _scaleDown = Math.Max(maxW, maxH) > MaxCell ? 2 : 1;
+        _cellW = maxW / _scaleDown + 1;
+        _cellH = maxH / _scaleDown + 1;
+        _gridCols = n > 64 ? 16 : 8;
+        _gridRows = (n + _gridCols - 1) / _gridCols;
+        if (_grid.ImgH != _gridRows * _cellH || _grid.ImgW != _gridCols * _cellW)
+        {
+            _grid.SetImageSize(_gridCols * _cellW, _gridRows * _cellH);
+            _grid.Zoom = _cellW <= 9 ? 3 : _cellW <= 17 ? 2 : 1;
+            LayOutSprites();
+        }
         if (_spriteBuf.Length < maxW * maxH) _spriteBuf = new uint[maxW * maxH];
 
         // palettes: the strip and the combo's selection
@@ -220,13 +261,17 @@ public sealed class PatternViewerForm : ViewerForm
         }
         _strip.Update(_argb, _raw, _selPalette);
 
-        // tile sheets, drawn with the palette chosen in the combo
-        int sheets = Math.Min(_til.TileSheetCount, 2);
+        // tile sheets, drawn with the palette chosen in the combo; with more than two, the two the panes picked
+        int count = _til.TileSheetCount;
+        int sheets = Math.Min(count, 2);
         if (_sheets.Length != sheets) _sheets = new TileSheetInfo[sheets];
-        for (int s = 0; s < sheets; s++) _til.GetTileSheet(s, out _sheets[s]);
-        _pt1.Visible = _pt1Label.Visible = sheets > 1;
-        if (sheets > 0) { _pt0Label.Text = _sheets[0].Name; SizeSheet(_pt0, _sheets[0]); _til.RenderTileSheet(0, _selPalette, Pixels(_pt0)); _pt0.Flush(); }
-        if (sheets > 1) { _pt1Label.Text = _sheets[1].Name; SizeSheet(_pt1, _sheets[1]); _til.RenderTileSheet(1, _selPalette, Pixels(_pt1)); _pt1.Flush(); }
+        int first = Math.Min(_show0, count - 1), second = Math.Min(_show1, count - 1);
+        if (sheets > 0) _til.GetTileSheet(first, out _sheets[0]);
+        if (sheets > 1) _til.GetTileSheet(second, out _sheets[1]);
+        _pt1.Visible = sheets > 1;
+        _pt1Label.Visible = sheets == 2;
+        if (sheets > 0) { _pt0Label.Text = _sheets[0].Name; SizeSheet(_pt0, _sheets[0]); _til.RenderTileSheet(first, _selPalette, Pixels(_pt0)); _pt0.Flush(); }
+        if (sheets > 1) { _pt1Label.Text = _sheets[1].Name; SizeSheet(_pt1, _sheets[1]); _til.RenderTileSheet(second, _selPalette, Pixels(_pt1)); _pt1.Flush(); }
 
         // sprite grid: each sprite as it draws, on the dark background
         var gp = Pixels(_grid);
@@ -235,7 +280,7 @@ public sealed class PatternViewerForm : ViewerForm
         {
             var v = _sprites[i];
             _spr.RenderSprite(i, _spriteBuf.AsSpan(0, v.Width * v.Height));
-            Blit(gp, _grid.ImgW, _grid.ImgH, (i % GridCols) * GridCell, (i / GridCols) * _cellH, v.Width, v.Height);
+            Blit(gp, _grid.ImgW, _grid.ImgH, (i % _gridCols) * _cellW, (i / _gridCols) * _cellH, v.Width, v.Height, _scaleDown);
         }
         _grid.Flush();
 
@@ -275,16 +320,27 @@ public sealed class PatternViewerForm : ViewerForm
         _checkW = w; _checkH = h;
     }
 
-    /// <summary>Copies the sprite last rendered into <see cref="_spriteBuf"/> into an image; 0 is transparent.</summary>
-    void Blit(Span<uint> dst, int dw, int dh, int dx, int dy, int sw, int sh)
+    /// <summary>Places the sprite table and the sprite layer to the right of the grid, whose width follows the sprite sizes.</summary>
+    void LayOutSprites()
     {
-        for (int row = 0; row < sh; row++)
+        int gap = LogicalToDeviceUnits(12);
+        _list.Left = Math.Max(_grid.Right + gap, LogicalToDeviceUnits(250)); // the NES and Game Boy keep their layout
+        _layer.Left = Math.Max(_list.Right + gap, LogicalToDeviceUnits(560));
+        _layerLabel.Left = _layer.Left;
+        _tableLabel.Left = _list.Left;
+    }
+
+    /// <summary>Copies the sprite last rendered into <see cref="_spriteBuf"/> into an image, every <paramref name="step"/>th pixel
+    /// (2: half size); 0 is transparent.</summary>
+    void Blit(Span<uint> dst, int dw, int dh, int dx, int dy, int sw, int sh, int step = 1)
+    {
+        for (int row = 0; row < sh; row += step)
         {
-            int py = dy + row;
+            int py = dy + row / step;
             if ((uint)py >= (uint)dh) continue;
-            for (int c = 0; c < sw; c++)
+            for (int c = 0; c < sw; c += step)
             {
-                int px = dx + c;
+                int px = dx + c / step;
                 if ((uint)px >= (uint)dw) continue;
                 uint v = _spriteBuf[row * sw + c];
                 if (v != 0) dst[py * dw + px] = v;
@@ -316,8 +372,9 @@ public sealed class PatternViewerForm : ViewerForm
             Invalidate();
         }
 
-        int Cell => LogicalToDeviceUnits(StripCell);
-        int Hit(Point p) { int k = Cell, c = p.X / k, r = p.Y / k; int i = r * StripCols + c; return c < StripCols && i < _argb.Length ? i : -1; }
+        public int Cols = 16, CellSize = 26;
+        int Cell => LogicalToDeviceUnits(CellSize);
+        int Hit(Point p) { int k = Cell, c = p.X / k, r = p.Y / k; int i = r * Cols + c; return c < Cols && i < _argb.Length ? i : -1; }
         protected override void OnMouseDown(MouseEventArgs e) { int i = Hit(e.Location); if (i >= 0) PaletteClicked?.Invoke(i / Group); }
         protected override void OnMouseMove(MouseEventArgs e) { SwatchHover?.Invoke(Hit(e.Location)); }
         protected override void OnMouseLeave(EventArgs e) { SwatchHover?.Invoke(-1); }
@@ -329,16 +386,17 @@ public sealed class PatternViewerForm : ViewerForm
             int k = Cell, sw = k - 2;
             for (int i = 0; i < _argb.Length; i++)
             {
-                int x = (i % StripCols) * k, y = (i / StripCols) * k;
+                int x = (i % Cols) * k, y = (i / Cols) * k;
                 int rgb = _argb[i];
                 using (var b = new SolidBrush(Color.FromArgb(rgb | unchecked((int)0xFF000000)))) g.FillRectangle(b, x + 1, y + 1, sw, sw);
                 int lum = ((rgb >> 16 & 255) * 3 + (rgb >> 8 & 255) * 6 + (rgb & 255)) / 10;
+                if (CellSize < 26) continue; // small swatches: the value is in the hover
                 TextRenderer.DrawText(g, _raw[i].ToString("X2", CultureInfo.InvariantCulture), Font, new Point(x + LogicalToDeviceUnits(4), y + LogicalToDeviceUnits(7)), lum > 110 ? Color.Black : Color.White,
                     TextFormatFlags.NoPadding);
             }
             using var pen = new Pen(Color.Red, LogicalToDeviceUnits(2));
             int first = _sel * Group;
-            g.DrawRectangle(pen, (first % StripCols) * k + 1, (first / StripCols) * k + 1, Group * k - 2, sw);
+            g.DrawRectangle(pen, (first % Cols) * k + 1, (first / Cols) * k + 1, Group * k - 2, sw);
         }
     }
 }

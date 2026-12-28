@@ -51,6 +51,7 @@ public sealed partial class Sms
                 _samplePhase = 0;
                 float sl = _accL / CyclesPerSample, sr = _accR / CyclesPerSample;
                 _accL = _accR = 0;
+                if (_soundHistory.On) RecordSoundHistory(sl, sr); // the audio viewer (Sms.Inspect.cs)
                 if (HasFm)
                 {
                     float fm = Fm.Clock();

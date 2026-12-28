@@ -2,7 +2,7 @@
   "title": "BeamRacer documentation",
   "intro": "BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET 11). Every core is written clean-room from public hardware documentation and checked against test ROM suites, single-step CPU tests and sweeps over whole game sets. This site explains how the cores are built, what the app does around them, and how well each platform runs today.",
   "sharedImprovements": [
-    { "title": "Rewind", "detail": "Hold a key to step back through up to 30 s of play, with the original pictures (src/NesCore/Rewind.cs). Every system." },
+    { "title": "Rewind", "detail": "Hold a key to step back through 30 s to 10 minutes of play at 1x to 8x, with the original pictures; save states can keep the history (src/NesCore/Rewind.cs). Every system." },
     { "title": "Run-ahead", "detail": "Runs frames ahead and shows the future one, removing the game's own input lag (Systems.RunAhead). Every system." },
     { "title": "Rollback netplay", "detail": "2-5 players (5 on the PC Engine) over UDP with GGPO-style rollback, game matching by content and a session speed for everyone (NetplaySession)." },
     { "title": "Save states that survive updates", "detail": "States carry their field layout and load in later builds; a damaged or mismatched state is refused and the running game is left untouched." },

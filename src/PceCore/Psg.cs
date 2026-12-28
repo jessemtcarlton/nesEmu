@@ -7,7 +7,7 @@ namespace PceCore;
 /// clocks and leaves one averaged stereo sample per 16 clocks in the console's mixer. Written from Paul Clifford's PSG notes
 /// (MagicKit documentation) and pcetech.txt (docs/cleanroom/PCENGINE.md).
 /// </summary>
-public sealed class Psg
+public sealed partial class Psg
 {
     /// <summary>One channel's registers and counters.</summary>
     public sealed class Channel
@@ -139,8 +139,10 @@ public sealed class Psg
                     }
                 }
             }
-            if (sample < 0 || vol == 0) continue;
+            if (sample < 0 || vol == 0) { LastOutput[i] = 0; continue; }
             float s = (sample - 15.5f) / 15.5f;
+            LastOutput[i] = s * vol / 31f; // Psg.Inspect.cs: the viewers' waveform
+            if ((MuteMask >> i & 1) != 0) continue; // a debug mute: the channel runs, unheard
             if (balL != 0 && mainL != 0) l += s * Gain[(0x1F - vol) + 2 * (0xF - balL) + 2 * (0xF - mainL)];
             if (balR != 0 && mainR != 0) r += s * Gain[(0x1F - vol) + 2 * (0xF - balR) + 2 * (0xF - mainR)];
         }

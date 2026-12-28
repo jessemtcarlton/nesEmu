@@ -360,6 +360,11 @@ public sealed class InputSettings
     /// <summary>A TV remote's D-pad and OK button play as player 1 (<see cref="RemotePad"/>); off: the remote only opens the
     /// menu (Back / Menu) while a game runs.</summary>
     public bool RemoteAsPad = true;
+    /// <summary>What L1 / R1 do on a console whose pad has no button on them (NesCore.ShoulderRole). Off by default: L1 / R1 are
+    /// the rewind / fast-forward hotkeys already, and a hotkey binding always wins.</summary>
+    public ShoulderRole UpperShoulders = ShoulderRole.None;
+    /// <summary>What L2 / R2 (and the triggers) do on a console whose pad has no button on them: rewind / fast-forward by default.</summary>
+    public ShoulderRole LowerShoulders = ShoulderRole.RewindFastForward;
 
     public InputSettings()
     {
@@ -481,6 +486,8 @@ public sealed class InputSettings
             r.DeadZone = Math.Clamp(dz, 0.05f, 0.95f);
         if (int.TryParse(s.GetString("touch_mode"), out int tm)) r.TouchMode = Math.Clamp(tm, 0, 2);
         if (s.GetString("remote_pad") is { } rp) r.RemoteAsPad = rp != "0";
+        if (Enum.TryParse<ShoulderRole>(s.GetString("shoulder_upper"), true, out var up) && Enum.IsDefined(up)) r.UpperShoulders = up;
+        if (Enum.TryParse<ShoulderRole>(s.GetString("shoulder_lower"), true, out var low) && Enum.IsDefined(low)) r.LowerShoulders = low;
 
         if (s.GetString("input_v") != null)
         {
@@ -553,6 +560,8 @@ public sealed class InputSettings
         s.PutString("deadzone", DeadZone.ToString(System.Globalization.CultureInfo.InvariantCulture));
         s.PutString("touch_mode", TouchMode.ToString(System.Globalization.CultureInfo.InvariantCulture));
         s.PutString("remote_pad", RemoteAsPad ? "1" : "0");
+        s.PutString("shoulder_upper", UpperShoulders.ToString());
+        s.PutString("shoulder_lower", LowerShoulders.ToString());
         SaveSlots(s);
     }
 
@@ -1030,7 +1039,7 @@ public sealed class InputRouter
             int player = d.Kind == DevKind.Pad ? PadPlayer(d, true) : 0;
             Raw?.Invoke(d, r, true);
             bool bound = IsBound(d, r);
-            if (!Monitoring) FireHotkeys(d, r);
+            if (!Monitoring) { FireHotkeys(d, r); FireShoulder(d, r); }
             if (d.Kind == DevKind.Pad && player >= 0 && bound && !Monitoring) PadUsed?.Invoke();
             Recompute();
             return bound;
@@ -1061,9 +1070,56 @@ public sealed class InputRouter
         if (dir != 0) Input(d, InputRef.Axis(axis, dir), true);
     }
 
+    // ---------------------------------------------------------------- shoulder roles
+    /// <summary>Which shoulder a pad input is: 0 none, else 1 (left) or 2 (right), with <paramref name="lower"/> for L2 / R2 and
+    /// the triggers (key, trigger axis, or the brake / gas axes some pads send them as).</summary>
+    public static int ShoulderSide(InputRef r, out bool lower)
+    {
+        lower = false;
+        if (r.Kind == RefKind.Key)
+        {
+            if (r.Code is AKey.L1 or AKey.R1) return r.Code == AKey.L1 ? 1 : 2;
+            lower = true;
+            return r.Code == AKey.L2 ? 1 : r.Code == AKey.R2 ? 2 : 0;
+        }
+        lower = true;
+        if (r.Kind == RefKind.Axis && r.Dir > 0) return r.Code is AKey.LTrigger or AKey.Brake ? 1 : r.Code is AKey.RTrigger or AKey.Gas ? 2 : 0;
+        return 0;
+    }
+
+    /// <summary>The role a shoulder input has on the running console, or <see cref="ShoulderRole.None"/>: its pair's role when it
+    /// is free, i.e. bound to no button the console reads for the controller's player and to no hotkey (L1 / R1 are the rewind /
+    /// fast-forward hotkeys by default, so they keep that; on the Super NES the triggers are its L / R).</summary>
+    public ShoulderRole ShoulderOf(InputDev d, InputRef r, out bool left)
+    {
+        left = false;
+        if (d.Kind != DevKind.Pad) return ShoulderRole.None;
+        int side = ShoulderSide(r, out bool lower);
+        var role = side == 0 ? ShoulderRole.None : lower ? S.LowerShoulders : S.UpperShoulders;
+        if (role == ShoulderRole.None) return role;
+        foreach (var l in S.Hot.Lists) foreach (var b in l) if (b.Contains(r)) return ShoulderRole.None;
+        int p = PadPlayer(d, false);
+        if (p < 0) return ShoulderRole.None;
+        foreach (var row in InputSettings.RowsFor(_system)) foreach (var b in S.Pad[p][(int)row]) if (b.Contains(r)) return ShoulderRole.None;
+        left = side == 1;
+        return role;
+    }
+
+    /// <summary>A shoulder press with the save / load role fires that hotkey once: not again while another input of the same
+    /// shoulder is held (a trigger often sends a key and an axis together).</summary>
+    void FireShoulder(InputDev d, InputRef r)
+    {
+        if (ShoulderOf(d, r, out bool left) != ShoulderRole.SaveLoadState) return;
+        int side = ShoulderSide(r, out bool lower);
+        foreach (var o in d.Held)
+            if (o != r && ShoulderSide(o, out bool ol) == side && ol == lower) return;
+        HotkeyPressed?.Invoke(left ? HotkeyAction.LoadState : HotkeyAction.SaveState);
+    }
+
     bool IsBound(InputDev d, InputRef r)
     {
         foreach (var l in S.Hot.Lists) foreach (var b in l) if (b.Contains(r)) return true;
+        if (ShoulderOf(d, r, out _) != ShoulderRole.None) return true;
         if (d.Kind == DevKind.Pad)
         {
             int p = PadPlayer(d, false);
@@ -1153,6 +1209,9 @@ public sealed class InputRouter
                 }
             d.Buttons = 0;
             if (d.Held.Count == 0) { if (d.Kind == DevKind.Pad) PadPlayer(d, false); continue; }
+            if (d.Kind == DevKind.Pad && !Monitoring)
+                foreach (var r in d.Held)
+                    if (ShoulderOf(d, r, out bool left) == ShoulderRole.RewindFastForward) { if (left) o.Rewind = true; else o.FastForward = true; }
             if (d.Kind == DevKind.Pad)
             {
                 int p = PadPlayer(d, false);

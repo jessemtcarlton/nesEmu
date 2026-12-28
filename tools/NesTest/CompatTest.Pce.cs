@@ -11,7 +11,7 @@ static partial class CompatTest
     static Result RunPce(string rom, int frames, double seconds, string? shots, Stopwatch sw)
     {
         Pce pce;
-        try { pce = PceTest.Boot(rom, discard: false); }
+        try { pce = PceTest.Boot(rom, discard: false); pce.DocumentedVpcOrder = DocumentedVpcOrder; }
         catch (Exception ex) { return new Result(rom, "PCE", "", 0, -1, "loadfail", ex.GetType().Name + ": " + ex.Message, 0, 0, 0, 0, 0, 0, 0, 0, sw.Elapsed.TotalSeconds); }
         var cart = pce.Cart!;
         int kind = (int)cart.Mapper | (cart.WasBitReversed ? 8 : 0);
@@ -21,12 +21,15 @@ static partial class CompatTest
         var p = new Probe();
         string status = "ok", detail = "";
         int lagSince = -1;
+        var layers = LayerCheck.For(pce);
         try
         {
             for (int f = 0; f < frames; f++)
             {
                 pce.SetButtons(0, PceTest.ScriptedInput(f));
+                layers?.Before();
                 pce.RunFrame();
+                layers?.After();
                 p.After(pce.FrameBuffer, pce.FrameWidth * Pce.FrameHeight, pce.ReadSamples, true);
                 // a CPU stuck with interrupts masked and no transfer running: the same PC for the last 5 s is reported below
                 if (!pce.LagFrame) lagSince = -1;
@@ -37,7 +40,7 @@ static partial class CompatTest
         if (status == "ok" && lagSince >= 0 && frames - lagSince >= 300 && (pce.Cpu.P & PceCore.HuC6280.FlagI) != 0)
             detail = $"pad not read for {frames - lagSince} frames, interrupts masked, PC=${pce.Cpu.PC:X4}";
         detail = (detail + $" {pce.FrameWidth}x{Pce.FrameHeight}").Trim();
-        return Finish(rom, sys, hw, pce.ContentCrc, kind, status, detail, pce.FrameBuffer, pce.FrameWidth, Pce.FrameHeight, p, frames, shots, sw);
+        return Finish(rom, sys, hw, pce.ContentCrc, kind, status, detail, pce.FrameBuffer, pce.FrameWidth, Pce.FrameHeight, p, frames, shots, sw, layers);
     }
 
     /// <summary>A PC Engine CD-ROM² disc on BeamRacer's System Card with the same script. The detail gives the frames the CD-DA

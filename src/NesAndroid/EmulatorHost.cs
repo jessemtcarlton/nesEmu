@@ -263,7 +263,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             if (!_core.IsLoaded) throw new InvalidOperationException("No ROM loaded");
             if (Netplay != null) throw new InvalidOperationException("Save states are not available during netplay");
             if (SaveBase == null) throw new InvalidOperationException("This game is kept in memory only: it has no save states");
-            var data = _core.SaveState();
+            var data = StateFileBytes(_core.SaveState()); // with the rewind history when that setting is on (EmulatorHost.Rewind.cs)
             Directory.CreateDirectory(_saveDir);
             NesCore.Sync.SaveSync.WriteAtomic(StateFile(slot), data);
             var marker = Movies.Marker(); // movie position, so loading this state during the movie can rerecord
@@ -295,7 +295,8 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     {
         lock (EmuLock) if (!_core.IsLoaded) throw new InvalidOperationException("No ROM loaded");
         if (!File.Exists(f)) return false;
-        byte[] data = File.ReadAllBytes(f); // read off the emulation lock
+        // read off the emulation lock; a file with the rewind-history section (NesCore.StateHistoryChunk) splits into the state and it
+        StateHistoryChunk.Split(File.ReadAllBytes(f), out byte[] data, out var history, out int historyVersion);
         var marker = ReadMarker(f);
         // a music state whose track's file is not open yet (after a restart, or a track not played since): the file opens here, on this
         // thread and off the lock, and the load runs again; twice at most, then the core refuses the state with its message
@@ -316,7 +317,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                     _core.LoadState(data);
                     if (BiosIds.SwitchNote(_core, bios) is { } note) Notice?.Invoke(note); // made with the other GBA / FDS BIOS
                     Movies.CommitLoad(marker);
-                    ResetRewind();
+                    LoadStateHistory(history, historyVersion); // the history the file brought, or none (EmulatorHost.Rewind.cs)
                     _input.ReleaseLocks();
                     if (_hd != null) _hd.Capture.Valid = false; // the recording is of the frame before the load
                     Achievements?.OnStateLoaded(); // softcore: hit counts restart on the loaded timeline
@@ -616,6 +617,9 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             bool hardcore = Hardcore;
             ReleaseUnavailableLocks(np != null, hardcore); // EmulatorHost.Slowdown.cs
             bool ff = np == null && _input.FastForwardHeld, present;
+            // fast-forward held while rewinding scrubs (more snapshots per frame, EmulatorHost.Rewind.cs) at the normal pace
+            _rewindScrub = ff && np == null && RewindHeldNow();
+            if (_rewindScrub) ff = false;
             int speed = np != null ? np.SpeedPercent : ff ? FastForwardPercent : SpeedPercent; // 0 = unlimited; netplay: the session speed, the same on every peer
             if (hardcore && np == null && speed is > 0 and < 100) speed = 100; // RetroAchievements hardcore: no slow motion (fast-forward is fine; netplay refuses < 100%)
             Nes.Cheats.Blocked = hardcore;

@@ -68,3 +68,8 @@ instruction at the stop:
 No HuCard or CD game was disassembled to learn hardware behaviour; games were run as black boxes in the compatibility sweep
 (tools/NesTest compat), whose pictures were looked at. No NEC or Hudson logo or wordmark appears in BeamRacer's art; the
 controller drawing is an original simplified shape.
+
+## Errata
+
+Where games showed a public document wrong or incomplete, the finding, its evidence and the proposed correction are in
+`docs/site/errata.md` ("SuperGrafx: VPC priority settings 01b and 10b are swapped", "PC Engine: details the documents leave open"). Nothing was sent to the documents' maintainers.

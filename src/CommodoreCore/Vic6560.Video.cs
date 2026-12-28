@@ -145,6 +145,7 @@ public sealed partial class Vic6560
         if ((uint)fy >= (uint)_winH) return;
         int x = Cycle * 4 - 4;
         uint bg = Palette[Regs[15] >> 4], fg = Palette[_color & 7];
+        if (Layers != null) LayerCell(pattern);
         if ((_color & 8) == 0)
         {
             // High resolution: 1 bits in the character colour, 0 bits in the background; register 15 bit 3 clear swaps them.

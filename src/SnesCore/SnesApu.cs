@@ -14,7 +14,7 @@ namespace SnesCore;
 /// $BBAA on ports 0/1 (Young Merlin and Champions World Class Soccer; entered mid-instruction there, the program wrote $0000
 /// and both games waited for good). Code that enters the original ROM at other addresses is not supported.</para>
 /// </summary>
-public sealed class SnesApu : ISpcBus
+public sealed partial class SnesApu : ISpcBus
 {
     /// <summary>The boot program (see the class notes), mapped at $FFC0-$FFFF while CONTROL bit 7 is set.</summary>
     static readonly byte[] BootRom =

@@ -9,205 +9,1673 @@
       "title": "After Burner Complete (Japan, USA) (En)",
       "status": "ok",
       "check": "ok",
-      "reason": "32X mode 01 master 060069FE slave 060003E2"
+      "reason": "32X mode 01 master 060069FE slave 060003E2",
+      "layers": {
+        "sampled": 892,
+        "layers": {
+          "plane A": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1467264,
+            "big": 773,
+            "hidden": 0
+          },
+          "plane B": {
+            "on": 0,
+            "shown": 73.2,
+            "drawn": 73590,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind high planes)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 24045,
+            "big": 0,
+            "hidden": 0
+          },
+          "32X": {
+            "on": 98.5,
+            "shown": 97.2,
+            "drawn": 45666897,
+            "big": 873,
+            "hidden": 0
+          }
+        },
+        "pictured": 876,
+        "bare": 436,
+        "modes": [
+          "32X packed pixel",
+          "32X run length"
+        ]
+      }
     },
     {
       "title": "Amazing Spider-Man, The - Web of Fire (USA)",
       "status": "ok",
       "check": "ok",
-      "reason": "32X mode 81 master 06003F6C slave 06004B68"
+      "reason": "32X mode 81 master 06003F6C slave 06004B68",
+      "layers": {
+        "sampled": 842,
+        "layers": {
+          "plane A": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 11225291,
+            "big": 354,
+            "hidden": 0
+          },
+          "plane A (high)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1436560,
+            "big": 54,
+            "hidden": 0
+          },
+          "plane B": {
+            "on": 0,
+            "shown": 18.4,
+            "drawn": 13255229,
+            "big": 408,
+            "hidden": 179
+          },
+          "sprites (behind high planes)": {
+            "on": 0,
+            "shown": 81,
+            "drawn": 75090,
+            "big": 72,
+            "hidden": 0
+          },
+          "32X": {
+            "on": 99.2,
+            "shown": 80.1,
+            "drawn": 29338480,
+            "big": 832,
+            "hidden": 230
+          }
+        },
+        "pictured": 833,
+        "bare": 562,
+        "frontFrames": 33,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "32X packed pixel",
+          "32X picture in front (PRI 1)"
+        ]
+      }
     },
     {
       "title": "BC Racers (USA)",
       "status": "ok",
       "check": "ok",
-      "reason": "32X mode 81 master 06032AEC slave 060025D8"
+      "reason": "32X mode 81 master 06032AEC slave 060025D8",
+      "layers": {
+        "sampled": 885,
+        "layers": {
+          "plane A": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 178973,
+            "big": 62,
+            "hidden": 0
+          },
+          "plane B": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 8001880,
+            "big": 394,
+            "hidden": 0
+          },
+          "32X": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 32950115,
+            "big": 786,
+            "hidden": 0
+          }
+        },
+        "pictured": 790,
+        "bare": 542,
+        "modes": [
+          "32X packed pixel",
+          "32X picture in front (PRI 1)"
+        ]
+      }
     },
     {
       "title": "Blackthorne (USA)",
       "status": "ok",
       "check": "ok",
-      "reason": "32X mode 02 master 0206ECAA slave 0206C67A"
+      "reason": "32X mode 02 master 0206ECAA slave 0206C67A",
+      "layers": {
+        "sampled": 888,
+        "layers": {
+          "plane A": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 84512,
+            "big": 32,
+            "hidden": 0
+          },
+          "plane A (high)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 3142800,
+            "big": 213,
+            "hidden": 0
+          },
+          "plane B (high)": {
+            "on": 0,
+            "shown": 3.1,
+            "drawn": 1526784,
+            "big": 213,
+            "hidden": 213
+          },
+          "window": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 8271872,
+            "big": 577,
+            "hidden": 0
+          },
+          "32X": {
+            "on": 92.5,
+            "shown": 81.9,
+            "drawn": 30100420,
+            "big": 819,
+            "hidden": 0
+          }
+        },
+        "pictured": 861,
+        "bare": 888,
+        "modes": [
+          "32X direct colour",
+          "window plane, part of the line"
+        ]
+      }
     },
     {
       "title": "Brutal - Above the Claw (USA)",
       "status": "ok",
       "check": "ok",
-      "reason": "32X mode 01 master 060003FE slave 06003B36"
+      "reason": "32X mode 01 master 060003FE slave 06003B36",
+      "layers": {
+        "sampled": 887,
+        "layers": {
+          "plane A": {
+            "on": 0,
+            "shown": 97,
+            "drawn": 8846,
+            "big": 0,
+            "hidden": 0
+          },
+          "plane A (high)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 12741,
+            "big": 0,
+            "hidden": 0
+          },
+          "plane B": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 94746,
+            "big": 13,
+            "hidden": 0
+          },
+          "plane B (high)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 122404,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind high planes)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 15208,
+            "big": 9,
+            "hidden": 0
+          },
+          "sprites (high)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 146707,
+            "big": 125,
+            "hidden": 0
+          },
+          "32X": {
+            "on": 96.6,
+            "shown": 99.1,
+            "drawn": 43227262,
+            "big": 838,
+            "hidden": 0
+          }
+        },
+        "pictured": 838,
+        "bare": 324,
+        "frontFrames": 130,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "32X packed pixel",
+          "32X run length"
+        ]
+      }
     },
     {
       "title": "Cosmic Carnage (Japan, USA) (En)",
       "status": "ok",
       "check": "ok",
-      "reason": "display off at end 32X mode 01 master 060005EE slave 0600061C"
+      "reason": "display off at end 32X mode 01 master 060005EE slave 0600061C",
+      "layers": {
+        "sampled": 888,
+        "layers": {
+          "plane A": {
+            "on": 0,
+            "shown": 99.2,
+            "drawn": 1159433,
+            "big": 676,
+            "hidden": 0
+          },
+          "plane A (high)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 485267,
+            "big": 96,
+            "hidden": 0
+          },
+          "plane B": {
+            "on": 0,
+            "shown": 97.1,
+            "drawn": 35293709,
+            "big": 726,
+            "hidden": 0
+          },
+          "plane B (high)": {
+            "on": 0,
+            "shown": 79.1,
+            "drawn": 626405,
+            "big": 96,
+            "hidden": 0
+          },
+          "window": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 309793,
+            "big": 93,
+            "hidden": 0
+          },
+          "32X": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 12901440,
+            "big": 753,
+            "hidden": 0
+          }
+        },
+        "pictured": 788,
+        "bare": 260,
+        "modes": [
+          "32X packed pixel",
+          "window plane, whole line"
+        ]
+      }
     },
     {
       "title": "Darxide (Europe) (En,Fr,De,Es)",
       "status": "ok",
       "check": "ok",
-      "reason": "display off at end 32X mode 81 master 0204B2F0 slave 021EDD5C"
+      "reason": "display off at end 32X mode 81 master 0204B2F0 slave 021EDD5C",
+      "layers": {
+        "sampled": 0,
+        "layers": {},
+        "pictured": 0,
+        "bare": 0
+      }
     },
     {
       "title": "Doom (Japan, USA) (En)",
       "status": "ok",
       "check": "ok",
-      "reason": "32X mode 01 master 02036B72 slave 0203612A"
+      "reason": "32X mode 01 master 02036B72 slave 0203612A",
+      "layers": {
+        "sampled": 889,
+        "layers": {
+          "plane A": {
+            "on": 0,
+            "shown": 88.5,
+            "drawn": 12662530,
+            "big": 816,
+            "hidden": 0
+          },
+          "plane B": {
+            "on": 0,
+            "shown": 0,
+            "drawn": 12662530,
+            "big": 816,
+            "hidden": 816
+          },
+          "sprites (high)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 2160523,
+            "big": 747,
+            "hidden": 0
+          },
+          "32X": {
+            "on": 100,
+            "shown": 85.5,
+            "drawn": 49589339,
+            "big": 806,
+            "hidden": 0
+          }
+        },
+        "pictured": 874,
+        "bare": 143,
+        "frontFrames": 747,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "32X packed pixel"
+        ]
+      }
     },
     {
       "title": "FIFA Soccer 96 (Europe) (En,Fr,De,Es,It,Sv)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 547 frames (a fade) 32X mode 01 master 06003624 slave 06001244"
+      "reason": "one colour for the last 547 frames (a fade) 32X mode 01 master 06003624 slave 06001244",
+      "layers": {
+        "sampled": 736,
+        "layers": {
+          "plane A": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 68666,
+            "big": 26,
+            "hidden": 0
+          },
+          "32X": {
+            "on": 96.2,
+            "shown": 157.6,
+            "drawn": 32194276,
+            "big": 700,
+            "hidden": 0
+          }
+        },
+        "pictured": 726,
+        "bare": 28,
+        "modes": [
+          "32X packed pixel"
+        ]
+      }
     },
     {
       "title": "Golf Magazine Presents - 36 Great Holes Starring Fred Couples (Japan, USA) (En)",
       "status": "ok",
       "check": "ok",
-      "reason": "32X mode 02 master 06000370 slave 0600034E"
+      "reason": "32X mode 02 master 06000370 slave 0600034E",
+      "layers": {
+        "sampled": 879,
+        "layers": {
+          "plane A": {
+            "on": 0,
+            "shown": 99.9,
+            "drawn": 2478180,
+            "big": 428,
+            "hidden": 0
+          },
+          "plane A (high)": {
+            "on": 0,
+            "shown": 98.8,
+            "drawn": 1542289,
+            "big": 538,
+            "hidden": 0
+          },
+          "plane B": {
+            "on": 0,
+            "shown": 0,
+            "drawn": 177773,
+            "big": 69,
+            "hidden": 69
+          },
+          "plane B (high)": {
+            "on": 0,
+            "shown": 0,
+            "drawn": 178926,
+            "big": 44,
+            "hidden": 44
+          },
+          "sprites (behind high planes)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 400026,
+            "big": 209,
+            "hidden": 0
+          },
+          "sprites (high)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1864977,
+            "big": 578,
+            "hidden": 0
+          },
+          "32X": {
+            "on": 87.3,
+            "shown": 89.4,
+            "drawn": 54046554,
+            "big": 767,
+            "hidden": 0
+          }
+        },
+        "pictured": 876,
+        "bare": 112,
+        "frontFrames": 583,
+        "holedFrames": 6,
+        "holes": 1.1,
+        "modes": [
+          "32X direct colour",
+          "shadow / highlight"
+        ]
+      }
     },
     {
       "title": "Knuckles' Chaotix (Japan, USA) (En)",
       "status": "ok",
       "check": "ok",
-      "reason": "32X mode 81 master 060008FC slave 060002FA"
+      "reason": "32X mode 81 master 060008FC slave 060002FA",
+      "layers": {
+        "sampled": 883,
+        "layers": {
+          "plane A": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 5107580,
+            "big": 447,
+            "hidden": 0
+          },
+          "plane B": {
+            "on": 0,
+            "shown": 50.5,
+            "drawn": 10125520,
+            "big": 448,
+            "hidden": 25
+          },
+          "32X": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 32800960,
+            "big": 794,
+            "hidden": 0
+          }
+        },
+        "pictured": 839,
+        "bare": 614,
+        "modes": [
+          "32X packed pixel",
+          "32X picture in front (PRI 1)"
+        ]
+      }
     },
     {
       "title": "Kolibri (USA, Europe)",
       "status": "ok",
       "check": "ok",
-      "reason": "32X mode 01 master 06000B9A slave 060002F0"
+      "reason": "32X mode 01 master 06000B9A slave 060002F0",
+      "layers": {
+        "sampled": 888,
+        "layers": {
+          "32X": {
+            "on": 99.4,
+            "shown": 100.1,
+            "drawn": 63216456,
+            "big": 882,
+            "hidden": 0
+          }
+        },
+        "pictured": 882,
+        "bare": 5,
+        "modes": [
+          "32X packed pixel"
+        ]
+      }
     },
     {
       "title": "Metal Head (Japan, USA) (En,Ja)",
       "status": "ok",
       "check": "ok",
-      "reason": "32X mode 81 master 06000540 slave 06000BD4"
+      "reason": "32X mode 81 master 06000540 slave 06000BD4",
+      "layers": {
+        "sampled": 887,
+        "layers": {
+          "plane A": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 605396,
+            "big": 71,
+            "hidden": 0
+          },
+          "plane A (high)": {
+            "on": 0,
+            "shown": 85.1,
+            "drawn": 102720,
+            "big": 14,
+            "hidden": 0
+          },
+          "plane B": {
+            "on": 0,
+            "shown": 97.4,
+            "drawn": 5284118,
+            "big": 287,
+            "hidden": 0
+          },
+          "sprites (behind high planes)": {
+            "on": 0,
+            "shown": 99.3,
+            "drawn": 667699,
+            "big": 279,
+            "hidden": 0
+          },
+          "sprites (high)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 15331,
+            "big": 9,
+            "hidden": 0
+          },
+          "32X": {
+            "on": 99.9,
+            "shown": 99.6,
+            "drawn": 36173509,
+            "big": 886,
+            "hidden": 8
+          }
+        },
+        "pictured": 886,
+        "bare": 690,
+        "frontFrames": 11,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "32X packed pixel",
+          "32X picture in front (PRI 1)"
+        ]
+      }
     },
     {
       "title": "Mortal Kombat II (Japan, USA) (En)",
       "status": "ok",
       "check": "ok",
-      "reason": "32X mode 01 master 06000A4E slave 06004E2A"
+      "reason": "32X mode 01 master 06000A4E slave 06004E2A",
+      "layers": {
+        "sampled": 884,
+        "layers": {
+          "plane A": {
+            "on": 0,
+            "shown": 97.8,
+            "drawn": 23893964,
+            "big": 521,
+            "hidden": 0
+          },
+          "plane B": {
+            "on": 0,
+            "shown": 97.5,
+            "drawn": 4791879,
+            "big": 232,
+            "hidden": 40
+          },
+          "sprites (behind high planes)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 542721,
+            "big": 375,
+            "hidden": 0
+          },
+          "32X": {
+            "on": 95.5,
+            "shown": 98.7,
+            "drawn": 14813374,
+            "big": 571,
+            "hidden": 2
+          }
+        },
+        "pictured": 839,
+        "bare": 327,
+        "modes": [
+          "32X packed pixel",
+          "H32",
+          "shadow / highlight"
+        ]
+      }
     },
     {
       "title": "Motocross Championship (USA)",
       "status": "ok",
       "check": "ok",
-      "reason": "32X mode 82 master 02029D74 slave 02028868"
+      "reason": "32X mode 82 master 02029D74 slave 02028868",
+      "layers": {
+        "sampled": 891,
+        "layers": {
+          "plane A": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 809732,
+            "big": 302,
+            "hidden": 0
+          },
+          "32X": {
+            "on": 97.2,
+            "shown": 100,
+            "drawn": 34633344,
+            "big": 601,
+            "hidden": 0
+          }
+        },
+        "pictured": 891,
+        "bare": 891,
+        "modes": [
+          "32X direct colour",
+          "32X picture in front (PRI 1)"
+        ]
+      }
     },
     {
       "title": "NBA Jam - Tournament Edition (World)",
       "status": "ok",
       "check": "ok",
-      "reason": "32X mode 01 master 06004D5A slave 06000D70"
+      "reason": "32X mode 01 master 06004D5A slave 06000D70",
+      "layers": {
+        "sampled": 885,
+        "layers": {
+          "plane A": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1406376,
+            "big": 129,
+            "hidden": 0
+          },
+          "plane B": {
+            "on": 0,
+            "shown": 87,
+            "drawn": 13413998,
+            "big": 198,
+            "hidden": 0
+          },
+          "plane B (high)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 158120,
+            "big": 65,
+            "hidden": 0
+          },
+          "sprites (behind high planes)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 5383905,
+            "big": 264,
+            "hidden": 0
+          },
+          "32X": {
+            "on": 68.5,
+            "shown": 100,
+            "drawn": 31212482,
+            "big": 605,
+            "hidden": 0
+          }
+        },
+        "pictured": 826,
+        "bare": 290,
+        "modes": [
+          "32X direct colour",
+          "32X packed pixel",
+          "32X picture in front (PRI 1)"
+        ]
+      }
     },
     {
       "title": "NFL Quarterback Club (World)",
       "status": "ok",
       "check": "ok",
-      "reason": "32X mode 82 master 06000CAE slave 0600458C"
+      "reason": "32X mode 82 master 06000CAE slave 0600458C",
+      "layers": {
+        "sampled": 888,
+        "layers": {
+          "plane A": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 753383,
+            "big": 118,
+            "hidden": 0
+          },
+          "plane A (high)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 145640,
+            "big": 55,
+            "hidden": 0
+          },
+          "plane B": {
+            "on": 0,
+            "shown": 92.3,
+            "drawn": 1432843,
+            "big": 154,
+            "hidden": 0
+          },
+          "sprites (behind high planes)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 27764,
+            "big": 37,
+            "hidden": 0
+          },
+          "32X": {
+            "on": 74.7,
+            "shown": 99.9,
+            "drawn": 33936627,
+            "big": 646,
+            "hidden": 0
+          }
+        },
+        "pictured": 855,
+        "bare": 888,
+        "modes": [
+          "32X direct colour",
+          "32X picture in front (PRI 1)",
+          "H32"
+        ]
+      }
     },
     {
       "title": "Pitfall - The Mayan Adventure (USA)",
       "status": "ok",
       "check": "ok",
-      "reason": "32X mode 81 master 06005DA8 slave 06000B7A"
+      "reason": "32X mode 81 master 06005DA8 slave 06000B7A",
+      "layers": {
+        "sampled": 884,
+        "layers": {
+          "plane A": {
+            "on": 0,
+            "shown": 99.8,
+            "drawn": 546350,
+            "big": 125,
+            "hidden": 0
+          },
+          "plane A (high)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 475170,
+            "big": 126,
+            "hidden": 0
+          },
+          "plane B": {
+            "on": 0,
+            "shown": 92.2,
+            "drawn": 13002531,
+            "big": 546,
+            "hidden": 0
+          },
+          "plane B (high)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 20253,
+            "big": 3,
+            "hidden": 0
+          },
+          "sprites (behind high planes)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 117304,
+            "big": 43,
+            "hidden": 0
+          },
+          "32X": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 35627994,
+            "big": 728,
+            "hidden": 0
+          }
+        },
+        "pictured": 826,
+        "bare": 343,
+        "modes": [
+          "2-cell column vertical scroll",
+          "32X packed pixel",
+          "32X picture in front (PRI 1)"
+        ]
+      }
     },
     {
       "title": "Primal Rage (USA, Europe)",
       "status": "ok",
       "check": "ok",
-      "reason": "32X mode 01 master 06000DFA slave 0600320E"
+      "reason": "32X mode 01 master 06000DFA slave 0600320E",
+      "layers": {
+        "sampled": 885,
+        "layers": {
+          "plane A": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 9349102,
+            "big": 519,
+            "hidden": 0
+          },
+          "plane B": {
+            "on": 0,
+            "shown": 87.9,
+            "drawn": 34236309,
+            "big": 810,
+            "hidden": 73
+          },
+          "32X": {
+            "on": 95.5,
+            "shown": 100,
+            "drawn": 8552216,
+            "big": 637,
+            "hidden": 0
+          }
+        },
+        "pictured": 874,
+        "bare": 361,
+        "modes": [
+          "32X packed pixel",
+          "H32"
+        ]
+      }
     },
     {
       "title": "RBI Baseball '95 (USA)",
       "status": "ok",
       "check": "ok",
-      "reason": "32X mode 01 master 06000896 slave 06001674"
+      "reason": "32X mode 01 master 06000896 slave 06001674",
+      "layers": {
+        "sampled": 791,
+        "layers": {
+          "plane A": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 6426076,
+            "big": 419,
+            "hidden": 0
+          },
+          "plane B": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1854900,
+            "big": 150,
+            "hidden": 0
+          },
+          "plane B (high)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 122360,
+            "big": 70,
+            "hidden": 0
+          },
+          "32X": {
+            "on": 80.8,
+            "shown": 85.7,
+            "drawn": 45632892,
+            "big": 639,
+            "hidden": 0
+          }
+        },
+        "pictured": 789,
+        "bare": 152,
+        "modes": [
+          "32X packed pixel"
+        ]
+      }
     },
     {
       "title": "Sangokushi IV (Japan)",
       "status": "ok",
       "check": "ok",
-      "reason": "32X mode 81 master 060006FC slave 060002F4"
+      "reason": "32X mode 81 master 060006FC slave 060002F4",
+      "layers": {
+        "sampled": 777,
+        "layers": {
+          "plane A": {
+            "on": 0,
+            "shown": 99.4,
+            "drawn": 1226245,
+            "big": 132,
+            "hidden": 0
+          },
+          "plane A (high)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 64631,
+            "big": 47,
+            "hidden": 0
+          },
+          "plane B": {
+            "on": 0,
+            "shown": 69.5,
+            "drawn": 3348384,
+            "big": 48,
+            "hidden": 0
+          },
+          "sprites (high)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 23808,
+            "big": 0,
+            "hidden": 0
+          },
+          "32X": {
+            "on": 89.2,
+            "shown": 99.8,
+            "drawn": 37105330,
+            "big": 693,
+            "hidden": 0
+          }
+        },
+        "pictured": 777,
+        "bare": 401,
+        "frontFrames": 48,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "32X packed pixel",
+          "32X picture in front (PRI 1)",
+          "H32"
+        ]
+      }
     },
     {
       "title": "Space Harrier (Japan, USA) (En)",
       "status": "ok",
       "check": "ok",
-      "reason": "32X mode 02 master 0600A07A slave 0600016E"
+      "reason": "32X mode 02 master 0600A07A slave 0600016E",
+      "layers": {
+        "sampled": 772,
+        "layers": {
+          "plane A": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 702365,
+            "big": 567,
+            "hidden": 0
+          },
+          "plane B": {
+            "on": 0,
+            "shown": 64.1,
+            "drawn": 1720899,
+            "big": 570,
+            "hidden": 0
+          },
+          "window": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 100492,
+            "big": 0,
+            "hidden": 0
+          },
+          "32X": {
+            "on": 100,
+            "shown": 96.4,
+            "drawn": 53611376,
+            "big": 770,
+            "hidden": 0
+          }
+        },
+        "pictured": 770,
+        "bare": 34,
+        "modes": [
+          "32X direct colour",
+          "32X picture in front (PRI 1)",
+          "32X run length",
+          "window plane, whole line"
+        ]
+      }
     },
     {
       "title": "Star Trek - Starfleet Academy - Starship Bridge Simulator (USA)",
       "status": "ok",
       "check": "ok",
-      "reason": "32X mode 82 master 020B7318 slave 06001746"
+      "reason": "32X mode 82 master 020B7318 slave 06001746",
+      "layers": {
+        "sampled": 892,
+        "layers": {
+          "plane A": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 3044055,
+            "big": 521,
+            "hidden": 0
+          },
+          "plane B": {
+            "on": 0,
+            "shown": 98.3,
+            "drawn": 139362,
+            "big": 0,
+            "hidden": 0
+          },
+          "32X": {
+            "on": 99.9,
+            "shown": 94.4,
+            "drawn": 57183430,
+            "big": 891,
+            "hidden": 0
+          }
+        },
+        "pictured": 891,
+        "bare": 117,
+        "modes": [
+          "32X direct colour",
+          "32X picture in front (PRI 1)"
+        ]
+      }
     },
     {
       "title": "Star Wars Arcade (USA)",
       "status": "ok",
       "check": "ok",
-      "reason": "32X mode 01 master 06000E20 slave 0600051C"
+      "reason": "32X mode 01 master 06000E20 slave 0600051C",
+      "layers": {
+        "sampled": 889,
+        "layers": {
+          "plane A": {
+            "on": 0,
+            "shown": 97.4,
+            "drawn": 5336161,
+            "big": 267,
+            "hidden": 0
+          },
+          "plane A (high)": {
+            "on": 0,
+            "shown": 88.2,
+            "drawn": 6252162,
+            "big": 291,
+            "hidden": 0
+          },
+          "plane B": {
+            "on": 0,
+            "shown": 22.7,
+            "drawn": 1287836,
+            "big": 54,
+            "hidden": 35
+          },
+          "plane B (high)": {
+            "on": 0,
+            "shown": 2.2,
+            "drawn": 6389797,
+            "big": 394,
+            "hidden": 291
+          },
+          "sprites (behind high planes)": {
+            "on": 0,
+            "shown": 96.5,
+            "drawn": 489257,
+            "big": 140,
+            "hidden": 0
+          },
+          "sprites (high)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 793663,
+            "big": 288,
+            "hidden": 0
+          },
+          "32X": {
+            "on": 78.4,
+            "shown": 223.8,
+            "drawn": 4603747,
+            "big": 439,
+            "hidden": 0
+          }
+        },
+        "pictured": 809,
+        "bare": 776,
+        "frontFrames": 376,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "32X packed pixel"
+        ]
+      }
     },
     {
       "title": "Stellar Assault (USA, Europe)",
       "status": "ok",
       "check": "ok",
-      "reason": "32X mode 41 master 06000F78 slave 06018EE2"
+      "reason": "32X mode 41 master 06000F78 slave 06018EE2",
+      "layers": {
+        "sampled": 686,
+        "layers": {
+          "plane A": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 431237,
+            "big": 55,
+            "hidden": 0
+          },
+          "plane A (high)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1753569,
+            "big": 337,
+            "hidden": 0
+          },
+          "plane B": {
+            "on": 0,
+            "shown": 93.8,
+            "drawn": 1661632,
+            "big": 309,
+            "hidden": 0
+          },
+          "sprites (high)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 310964,
+            "big": 119,
+            "hidden": 0
+          },
+          "32X": {
+            "on": 100,
+            "shown": 99.7,
+            "drawn": 17098603,
+            "big": 686,
+            "hidden": 0
+          }
+        },
+        "pictured": 686,
+        "bare": 646,
+        "frontFrames": 240,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "32X packed pixel",
+          "shadow / highlight"
+        ]
+      }
     },
     {
       "title": "T-MEK (USA, Europe)",
       "status": "ok",
       "check": "ok",
-      "reason": "32X mode 01 master 060165CA slave 060183C0"
+      "reason": "32X mode 01 master 060165CA slave 060183C0",
+      "layers": {
+        "sampled": 889,
+        "layers": {
+          "plane A": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 13766809,
+            "big": 455,
+            "hidden": 0
+          },
+          "32X": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 27450294,
+            "big": 743,
+            "hidden": 0
+          }
+        },
+        "pictured": 839,
+        "bare": 406,
+        "modes": [
+          "32X packed pixel",
+          "32X picture in front (PRI 1)"
+        ]
+      }
     },
     {
       "title": "Tempo (Japan, USA) (En)",
       "status": "ok",
       "check": "ok",
-      "reason": "32X mode 01 master 06002634 slave 0600062A"
+      "reason": "32X mode 01 master 06002634 slave 0600062A",
+      "layers": {
+        "sampled": 874,
+        "layers": {
+          "plane A": {
+            "on": 0,
+            "shown": 95.3,
+            "drawn": 2183671,
+            "big": 366,
+            "hidden": 0
+          },
+          "plane B": {
+            "on": 0,
+            "shown": 79.7,
+            "drawn": 1705203,
+            "big": 257,
+            "hidden": 0
+          },
+          "window": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 977601,
+            "big": 131,
+            "hidden": 0
+          },
+          "sprites (behind high planes)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 399947,
+            "big": 116,
+            "hidden": 0
+          },
+          "sprites (high)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 70655,
+            "big": 75,
+            "hidden": 0
+          },
+          "32X": {
+            "on": 99.4,
+            "shown": 89.5,
+            "drawn": 39278590,
+            "big": 797,
+            "hidden": 0
+          }
+        },
+        "pictured": 805,
+        "bare": 418,
+        "frontFrames": 86,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "32X packed pixel",
+          "window plane, whole line"
+        ]
+      }
     },
     {
       "title": "Toughman Contest (USA, Europe)",
       "status": "ok",
       "check": "ok",
-      "reason": "32X mode 00 master 060006B6 slave 0600229C"
+      "reason": "32X mode 00 master 060006B6 slave 0600229C",
+      "layers": {
+        "sampled": 884,
+        "layers": {
+          "plane A": {
+            "on": 0,
+            "shown": 60.4,
+            "drawn": 31518404,
+            "big": 547,
+            "hidden": 0
+          },
+          "plane A (high)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 2216556,
+            "big": 187,
+            "hidden": 0
+          },
+          "plane B": {
+            "on": 0,
+            "shown": 80.7,
+            "drawn": 12499203,
+            "big": 325,
+            "hidden": 0
+          },
+          "plane B (high)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 12328171,
+            "big": 405,
+            "hidden": 0
+          },
+          "sprites (high)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 597544,
+            "big": 74,
+            "hidden": 0
+          },
+          "32X": {
+            "on": 36.3,
+            "shown": 88.1,
+            "drawn": 13470867,
+            "big": 320,
+            "hidden": 0
+          }
+        },
+        "pictured": 877,
+        "bare": 179,
+        "frontFrames": 186,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "2-cell column vertical scroll",
+          "32X packed pixel",
+          "32X picture in front (PRI 1)",
+          "shadow / highlight",
+          "shadow / highlight operator sprites"
+        ]
+      }
     },
     {
       "title": "Virtua Fighter (Japan, USA) (En)",
       "status": "ok",
       "check": "ok",
-      "reason": "32X mode 01 master C0000090 slave 06007B3E"
+      "reason": "32X mode 01 master C0000090 slave 06007B3E",
+      "layers": {
+        "sampled": 765,
+        "layers": {
+          "plane A": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 704706,
+            "big": 402,
+            "hidden": 0
+          },
+          "plane B": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 11880947,
+            "big": 244,
+            "hidden": 0
+          },
+          "sprites (behind high planes)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 272788,
+            "big": 188,
+            "hidden": 0
+          },
+          "32X": {
+            "on": 99.7,
+            "shown": 97.7,
+            "drawn": 42482573,
+            "big": 750,
+            "hidden": 0
+          }
+        },
+        "pictured": 762,
+        "bare": 6,
+        "modes": [
+          "32X packed pixel",
+          "32X picture in front (PRI 1)"
+        ]
+      }
     },
     {
       "title": "Virtua Racing Deluxe (USA)",
       "status": "ok",
       "check": "ok",
-      "reason": "32X mode 01 master 06000460 slave 0600060A"
+      "reason": "32X mode 01 master 06000460 slave 0600060A",
+      "layers": {
+        "sampled": 872,
+        "layers": {
+          "plane A": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 237576,
+            "big": 107,
+            "hidden": 0
+          },
+          "plane B": {
+            "on": 0,
+            "shown": 98.5,
+            "drawn": 15594569,
+            "big": 704,
+            "hidden": 0
+          },
+          "32X": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 41993953,
+            "big": 871,
+            "hidden": 0
+          }
+        },
+        "pictured": 871,
+        "bare": 98,
+        "modes": [
+          "32X packed pixel",
+          "32X run length"
+        ]
+      }
     },
     {
       "title": "World Series Baseball Starring Deion Sanders (USA)",
       "status": "ok",
       "check": "ok",
-      "reason": "32X mode 01 master 06004A7E slave 060050F4"
+      "reason": "32X mode 01 master 06004A7E slave 060050F4",
+      "layers": {
+        "sampled": 889,
+        "layers": {
+          "plane A": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 46782,
+            "big": 0,
+            "hidden": 0
+          },
+          "plane A (high)": {
+            "on": 0,
+            "shown": 60.7,
+            "drawn": 2363562,
+            "big": 236,
+            "hidden": 0
+          },
+          "plane B": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 137978,
+            "big": 107,
+            "hidden": 0
+          },
+          "sprites (behind high planes)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 841108,
+            "big": 158,
+            "hidden": 0
+          },
+          "sprites (high)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 2725136,
+            "big": 617,
+            "hidden": 0
+          },
+          "32X": {
+            "on": 100,
+            "shown": 91.7,
+            "drawn": 59565659,
+            "big": 882,
+            "hidden": 0
+          }
+        },
+        "pictured": 882,
+        "bare": 169,
+        "frontFrames": 617,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "32X packed pixel",
+          "shadow / highlight",
+          "shadow / highlight operator sprites"
+        ]
+      }
     },
     {
       "title": "WWF Raw (World)",
       "status": "ok",
       "check": "ok",
-      "reason": "32X mode 81 master 023E6E56 slave 06007E52"
+      "reason": "32X mode 81 master 023E6E56 slave 06007E52",
+      "layers": {
+        "sampled": 882,
+        "layers": {
+          "plane A": {
+            "on": 0,
+            "shown": 80.8,
+            "drawn": 5980452,
+            "big": 204,
+            "hidden": 0
+          },
+          "plane A (high)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1413096,
+            "big": 582,
+            "hidden": 0
+          },
+          "plane B (high)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1163660,
+            "big": 72,
+            "hidden": 0
+          },
+          "sprites (behind high planes)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 523091,
+            "big": 209,
+            "hidden": 0
+          },
+          "32X": {
+            "on": 99.9,
+            "shown": 95,
+            "drawn": 51877080,
+            "big": 750,
+            "hidden": 0
+          }
+        },
+        "pictured": 865,
+        "bare": 87,
+        "modes": [
+          "32X packed pixel",
+          "32X picture in front (PRI 1)"
+        ]
+      }
     },
     {
       "title": "WWF WrestleMania - The Arcade Game (USA)",
       "status": "ok",
       "check": "ok",
-      "reason": "32X mode 81 master 060006D6 slave 060022A6"
+      "reason": "32X mode 81 master 060006D6 slave 060022A6",
+      "layers": {
+        "sampled": 884,
+        "layers": {
+          "plane A": {
+            "on": 0,
+            "shown": 46.5,
+            "drawn": 12477168,
+            "big": 774,
+            "hidden": 3
+          },
+          "plane A (high)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 12999030,
+            "big": 518,
+            "hidden": 0
+          },
+          "plane B": {
+            "on": 0,
+            "shown": 66.3,
+            "drawn": 10663227,
+            "big": 580,
+            "hidden": 384
+          },
+          "plane B (high)": {
+            "on": 0,
+            "shown": 88.9,
+            "drawn": 10552815,
+            "big": 481,
+            "hidden": 0
+          },
+          "sprites (high)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1101,
+            "big": 1,
+            "hidden": 0
+          },
+          "32X": {
+            "on": 72.5,
+            "shown": 100,
+            "drawn": 7305157,
+            "big": 539,
+            "hidden": 0
+          }
+        },
+        "pictured": 840,
+        "bare": 354,
+        "frontFrames": 1,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "32X packed pixel",
+          "32X picture in front (PRI 1)",
+          "H32",
+          "shadow / highlight",
+          "shadow / highlight operator sprites"
+        ]
+      }
     },
     {
       "title": "Zaxxon's Motherbase 2000 (Japan, USA) (En)",
       "status": "ok",
       "check": "ok",
-      "reason": "32X mode 81 master 06001644 slave 0603E310"
+      "reason": "32X mode 81 master 06001644 slave 0603E310",
+      "layers": {
+        "sampled": 880,
+        "layers": {
+          "plane A": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 7604,
+            "big": 2,
+            "hidden": 0
+          },
+          "plane A (high)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 170240,
+            "big": 138,
+            "hidden": 0
+          },
+          "plane B": {
+            "on": 0,
+            "shown": 1.8,
+            "drawn": 3804638,
+            "big": 486,
+            "hidden": 485
+          },
+          "window": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 4838400,
+            "big": 630,
+            "hidden": 0
+          },
+          "sprites (high)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 7168,
+            "big": 0,
+            "hidden": 0
+          },
+          "32X": {
+            "on": 99.1,
+            "shown": 99.7,
+            "drawn": 46732661,
+            "big": 837,
+            "hidden": 0
+          }
+        },
+        "pictured": 865,
+        "bare": 196,
+        "frontFrames": 112,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "32X packed pixel",
+          "32X picture in front (PRI 1)",
+          "window plane, whole line"
+        ]
+      }
     }
   ]
 }
