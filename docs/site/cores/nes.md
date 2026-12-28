@@ -12,6 +12,10 @@ The built-in FDS BIOS is described in [FDSBIOS.md](../../cleanroom/FDSBIOS.md).
 The app services built on top of this core (rewind, run-ahead, netplay, movies, Lua, HD packs, cheats, achievements) are
 covered on the app page. They are mentioned here only where the console has a hook for them.
 
+![NES core: the 2A03 (CPU, APU, DMA) and the PPU on the CPU bus, the cartridge board with its mapper, expansion sound and the Disk System, and the interfaces the app uses](../img/diagrams/core-nes.png)
+
+Diagram source: [`diagrams/core-nes.txt`](../diagrams/core-nes.txt); the code it was drawn from is listed under the picture.
+
 ## At a glance
 
 | Item | Value | Source |
@@ -20,7 +24,7 @@ covered on the app page. They are mentioned here only where the console has a ho
 | Master clock | NTSC 21.477272 MHz: CPU = master / 12, PPU dot = master / 4. PAL: CPU / 16, dot / 5. Dendy (26.601712 MHz): CPU / 15, dot / 5 | `Nes.cs` header comment, `PpuDivFor`, `Region` doc |
 | PPU | 2C02 (NTSC), 2C07 (PAL), UA6538 (Dendy), RGB 2C03/2C04/2C05 (Vs./PlayChoice). 341 dots x 262 lines (NTSC) or 312 lines (PAL/Dendy) | `Ppu.cs`, `ConsoleRevision.cs` |
 | Frame rate | NTSC 60.0988 fps, PAL and Dendy 50.007 fps | `Nes.Core.cs` `FrameRate`, `Pacing/HostRate.cs` |
-| Resolution | 256 x 240, ARGB32 frame buffer, plus an optional 9-bit colour-index buffer for the NTSC filter | `Ppu.cs` (`Width`, `Height`, `IndexBuffer`) |
+| Resolution | 256 x 240, ARGB32 frame buffer, plus an optional 9-bit colour-index buffer for the composite and RF video signal | `Ppu.cs` (`Width`, `Height`, `IndexBuffer`) |
 | Audio | 2A03 APU (2 pulse, triangle, noise, DMC) plus cartridge expansion audio (VRC6, VRC7, FDS, MMC5, Namco 163, Sunsoft 5B). Mono float output, default 44100 Hz (set by the host) | `Apu.cs`, `Audio/`, `Nes.Core.cs` (`AudioChannels => 1`) |
 | Media | `.nes` (iNES and NES 2.0), UNIF, `.fds` / `.qd` disk images, `.nsf` / `.nsfe` (NSF2 too), all also inside zips. IPS/UPS/BPS patches | `Cartridge.cs`, `Unif.cs`, `FdsDisk.cs`, `Nsf/NsfFile.cs`, `RomPatcher.cs` |
 | Regions | NTSC, PAL, Dendy (`enum Region`) | `Nes.cs` |
@@ -337,7 +341,7 @@ Re-runs are not recorded in the repository (unverified for the current build).
 - **Optional hardware warts.** The PPU warm-up (`EmulateWarmup`, off by default) and OAM corruption (`EmulateOamCorruption`,
   on by default) can be toggled.
 - **Hooks for the app.** Debugger and script bus hooks cost nothing when unused (`IBusHooks`, `DbgWatch`). There are PPU
-  hooks for frame end, input poll, sprite-0 and VRAM. The PPU can capture the 9-bit colour index for the NTSC filter. HD
+  hooks for frame end, input poll, sprite-0 and VRAM. The PPU can capture the 9-bit colour index for the composite video signal. HD
   pack capture is in `Ppu.Hd.cs`, and lag frames are counted (`Nes.Lag.cs`).
 
 ## Variants

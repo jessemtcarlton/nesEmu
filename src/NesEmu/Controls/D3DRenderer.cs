@@ -20,9 +20,10 @@ public sealed class GpuFrame
     /// <summary>HD pack picture (0xFFRRGGBB, HdW x HdH = 256*HdScale x 240*HdScale; HdW 320 for a Mega Drive 320-pixel picture) replacing <see cref="Frame"/>, or null.</summary>
     public uint[]? Hd;
     public int HdW, HdH, HdScale;
-    /// <summary>NTSC filter output (0xFFRRGGBB, NtscW x NtscH) when Options.Filter is Ntsc and it was available.</summary>
-    public uint[]? Ntsc;
-    public int NtscW, NtscH;
+    /// <summary>The signal stage's picture (0xFFRRGGBB, SignalW x SignalH: the cropped picture, about 2.7 columns per console pixel
+    /// and one row per line, not turned) when Options.Signal is not RGB, or null.</summary>
+    public uint[]? Signal;
+    public int SignalW, SignalH;
     /// <summary>Premultiplied overlay at view resolution (OverlayW x OverlayH = the view size), or null.</summary>
     public uint[]? Overlay;
     public int OverlayW, OverlayH;
@@ -45,8 +46,8 @@ public sealed class GpuFrame
 /// <summary>
 /// Direct3D 11 renderer for the game view: a flip-model swap chain (FLIP_DISCARD, frame-latency waitable, max latency 1)
 /// on a window, the frame uploaded as a 256x240 BGRA texture each frame and drawn by the shared filter shaders
-/// (NesCore/Display/Shaders: nearest, smooth, sharp bilinear, scanlines, CRT (Lottes), NTSC (the CPU composite decode,
-/// scaled sharp-bilinear)), then the Lua overlay / HUD alpha-blended (premultiplied) on top.
+/// (NesCore/Display/Shaders: nearest, smooth, sharp bilinear, scanlines, CRT (Lottes)), over the console's pixels or the
+/// signal stage's picture (the CPU's TV-signal decode), then the Lua overlay / HUD alpha-blended (premultiplied) on top.
 /// Thread model: created and disposed on the UI thread; <see cref="Render"/>, <see cref="RenderToArgb"/> and resizing take
 /// <see cref="Lock"/> (the immediate context is single-threaded). <see cref="WaitForVBlank"/> takes no lock.
 /// </summary>
@@ -437,18 +438,20 @@ public sealed unsafe class D3DRenderer : IDisposable
                 ShaderSources.FilterParams(p, o, t.W, t.H, o.CropLeft * f.HdW / Ppu.Width, o.CropTop * k, o.CroppedWidth * f.HdW / Ppu.Width, o.CroppedHeight * k, d.W, d.H, false);
                 DrawPass(prog, t, d.X, d.Y, d.W, d.H, p, false);
             }
-            else if (o.Filter == FilterMode.Ntsc && f.Ntsc != null)
+            else if (f.Signal != null)
             {
-                var t = EnsureTex(ref _ntscTex, f.NtscW, f.NtscH);
-                Upload(t, f.Ntsc, f.NtscW, f.NtscH, false);
-                ShaderSources.FilterParams(p, o, t.W, t.H, 0, 0, f.NtscW, f.NtscH, d.W, d.H, false);
-                DrawPass((int)FilterMode.Ntsc, t, d.X, d.Y, d.W, d.H, p, false);
+                // the decoded TV signal through the screen stage (scanlines, CRT), one scanline per console line
+                var t = EnsureTex(ref _ntscTex, f.SignalW, f.SignalH);
+                Upload(t, f.Signal, f.SignalW, f.SignalH, false);
+                ShaderSources.FilterParams(p, o, t.W, t.H, 0, 0, f.SignalW, f.SignalH, d.W, d.H, curved);
+                ShaderSources.SignalTexels(p, f.SignalW / (float)Math.Max(1, o.CroppedWidth), f.SignalH / (float)Math.Max(1, o.CroppedHeight));
+                DrawPass(ShaderSources.ScreenProgram(o), t, d.X, d.Y, d.W, d.H, p, false);
             }
             else
             {
                 var t = EnsureTex(ref _frameTex, Ppu.Width, Ppu.Height);
                 Upload(t, f.Frame, Ppu.Width, Ppu.Height, true);
-                // NTSC without its input yet (first frame after switching): sharp bilinear
+                // the console's pixels (the old composite choice, before its settings are read again: sharp bilinear)
                 int prog = o.Filter == FilterMode.Ntsc ? (int)FilterMode.SharpBilinear : (int)o.Filter;
                 ShaderSources.FilterParams(p, o, t.W, t.H, o.CropLeft, o.CropTop, o.CroppedWidth, o.CroppedHeight, d.W, d.H, curved);
                 DrawPass(prog, t, d.X, d.Y, d.W, d.H, p, false);

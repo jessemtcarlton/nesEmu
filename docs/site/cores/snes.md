@@ -10,6 +10,10 @@ sources; the clean-room record is [SNESCORE.md](../../cleanroom/SNESCORE.md) for
 
 See also: [How we build cores](../how-we-build-cores.md), [Super NES compatibility](../compat/snes.md).
 
+![Super NES core: the 5A22 (65C816, CPU I/O, DMA) on the A bus, the PPUs and sound unit on the B bus, the cartridge with its coprocessor chips and boards, MSU-1 and the interfaces](../img/diagrams/core-snes.png)
+
+Diagram source: [`diagrams/core-snes.txt`](../diagrams/core-snes.txt); the code it was drawn from is listed under the picture.
+
 ## At a glance
 
 | Item | Value | Source |

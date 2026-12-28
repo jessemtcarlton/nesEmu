@@ -5,6 +5,7 @@
   "maker": "Nintendo",
   "status": "done",
   "summary": "Clean-room S1C88 CPU, PRC, timers, sound, EEPROM and a built-in BIOS; in both apps with BIOS choice, rumble, shake and a small handheld frame.",
+  "core": "cores/pokemini.md",
   "variants": [
     {
       "name": "Pokémon Mini",

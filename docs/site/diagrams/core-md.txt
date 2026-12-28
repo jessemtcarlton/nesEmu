@@ -1,0 +1,50 @@
+# The Mega Drive / Genesis core: the 68000 side, the Z80 side, and where the 32X and the Sega CD attach.
+title: Mega Drive / Genesis core
+subtitle: src/MdCore: the 68000 sets the pace (master / 7); the Z80 (master / 15) and the sound chips catch up
+source: src/MdCore/Md.cs (Read16 / Write16, Read / Write), Md.Core.cs, Md.Cart.cs, Md.Io.cs, Md.Audio.cs, Md.Enhance.cs, Md.Mars.cs, Md.Mcd.cs,
+source: MdVdp.cs, MdVdp.Render.cs, Ym2612.cs, MdCartridge.cs, MdEeprom.cs; src/M68kCore; src/Z80Core; src/SmsCore/SmsPsg.cs
+legend iface: where the app plugs in
+legend shared: dashed outline: shared with other cores (the box says which)
+legend media: add-ons with diagrams of their own
+
+row
+cpu: 68000 | `src/M68kCore`, through IM68kBus | 7.67 MHz; also the Sega CD's sub CPU and the Jaguar's {cpu shared w=190}
+vdp: VDP | `MdVdp*.cs` | line renderer, DMA, FIFO slots, HV counter; H32 / H40, interlace {video w=190}
+psg: SN76489 PSG | `SmsCore/SmsPsg.cs`, written through the VDP's ports {sound shared w=170}
+io: I/O chip | `Md.Io.cs` at A10000h | 3- and 6-button pads {io w=130}
+
+row
+bus bus68: 68000 bus: Md.Read16 / Write16, 24-bit {memory}
+
+row
+group cart: Cartridge (000000h-3FFFFFh) {cart}
+row
+rom: ROM | `MdCartridge.cs` | .smd de-interleave; SSF2 banks {cart w=140}
+saves: Save memory | `Md.Cart.cs`, `MdEeprom.cs` | battery RAM, serial EEPROM {memory w=150}
+end
+ram: Work RAM | 64 KB at E00000h {memory w=110}
+mars: 32X | `Mars*.cs`, `Md.Mars.cs` | two SH-2s, frame buffers, PWM {media w=130}
+mcd: Sega CD | `MegaCd*.cs`, `Md.Mcd.cs` | sub 68000, CD drive, PCM {media w=130}
+
+row
+group z80sys: Z80 subsystem (A00000h-A0FFFFh, bus request A11100h) {sound}
+row
+z80: Z80 | `src/Z80Core`, through IZ80Bus | 3.58 MHz; also the Sega 8-bit's and MSX's {cpu shared w=190}
+zram: Sound RAM | 8 KB {memory w=100}
+ym: YM2612 | `Ym2612.cs` | 6 FM channels, DAC; also the FM Towns' {sound shared w=170}
+bank: Bank window | 32 KB of the 68000's space at bank x 8000h {memory w=150}
+end
+
+row fill
+icore: ICartridgeCore, IBiosCore, IMediaCore | `Md.Core.cs` | frame, input, states, memory; 32X / Sega CD BIOS identity; discs {iface}
+ienh: IEnhancedCore | `Md.Enhance.cs` {iface}
+
+cpu -- bus68
+vdp -- bus68: C00000h
+vdp -- psg
+cart -- bus68
+ram -- bus68
+io -- bus68
+mars -- bus68
+mcd -- bus68
+z80sys -- bus68

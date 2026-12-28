@@ -1,0 +1,31 @@
+# Which shared CPU cores and media readers each platform is built from (the ProjectReference items of src/*/*.csproj).
+title: Shared CPU cores and media readers
+subtitle: a check: the platform runs that shared project; a blank row is a platform with its own CPU and no shared reader
+source: src/*/*.csproj (ProjectReference); src/Mos6502Core, Z80Core, M68kCore, Sh2Core, X86Core;
+source: src/NesCore/Media/Cd (CdImage, CHD, cue), Media/MediaBay.cs, Media/KryoFluxStream.cs
+legend y: uses it
+legend -: -
+legend p: -
+
+table
+corner: Platform
+columns: 6502 (Mos6502Core) | Z80 (Z80Core) | 68000 (M68kCore) | SH-2 (Sh2Core) | 80386 (X86Core) | CD image layer | MediaBay (swappable media) | KryoFlux reader
+section: Nintendo, NEC, Bandai
+r: NES / FDS (own 2A03 CPU) | | | | | | | |
+r: SNES, GB / GBC, GBA | | | | | | | |
+r: Virtual Boy, Pokémon Mini, G&W | | | | | | | |
+r: PC Engine, SuperGrafx, CD-ROM² | | | | | | y | |
+section: Sega
+r: SG-1000, Master System, Game Gear | | y | | | | | |
+r: Mega Drive | | y | y | | | | |
+r: 32X | | y | y | y | | | |
+r: Sega CD / Mega-CD | | y | y | | | y | y |
+section: Atari
+r: 2600, 7800, 5200, Lynx | y | | | | | | |
+r: 400 / 800 / XL / XE | y | | | | | | y | y
+r: Jaguar | | | y | | | | |
+section: Commodore, MSX, Fujitsu
+r: C64, VIC-20 | y | | | | | | y |
+r: MSX, MSX2 | | y | | | | | y |
+r: FM Towns | | | | | y | y | y |
+end

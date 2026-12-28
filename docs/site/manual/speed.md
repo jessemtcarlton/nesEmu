@@ -61,6 +61,10 @@ frame. Off in netplay, fast-forward and while debugging."
 - Each run-ahead frame costs one more emulated frame per displayed frame (N + 1 in all), so it needs a faster CPU. If you
   see the red slowdown mark, lower it.
 
+How rewind, run-ahead and rollback netplay use the same snapshots of the running game:
+
+![Rewind, run-ahead and rollback netplay: three features over one mechanism, the core's raw snapshot](../img/diagrams/time-travel.png)
+
 ## Reduce slowdown (NES)
 
 Gives NES games extra processing time so they slow down less than on a real NES. Off by default.

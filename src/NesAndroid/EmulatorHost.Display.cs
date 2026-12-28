@@ -36,8 +36,8 @@ public sealed unsafe partial class EmulatorHost
         UserDisplay = o;
         var (w, h) = FrameSource;
         Display = o = o.ForSystem(RunningSystem, w, h);
-        // The composite filter needs palette indices; every other filter leaves the PPU on its zero-cost path.
-        Nes.Ppu.CaptureIndices = NesActive && (o.Filter == FilterMode.Ntsc || VideoWantsIndices); // a recording of the NTSC filter wants them too (EmulatorHost.Video.cs)
+        // The NES's composite signal needs palette indices; every other signal leaves the PPU on its zero-cost path.
+        Nes.Ppu.CaptureIndices = NesActive && (o.WantsNesIndices || VideoWantsIndices); // a recording of the composite picture wants them too (EmulatorHost.Video.cs)
         Gb.DmgPalette = UserDisplay.GameBoyPalette == GameBoyPalette.ClassicGreen ? GbCore.GbPpu.ClassicGreen : GbCore.GbPpu.Greyscale;
         _ntscValid = false;
         _redraw = true;
@@ -54,14 +54,33 @@ public sealed unsafe partial class EmulatorHost
     public bool SurfaceToNes(double x, double y, out int nx, out int ny) =>
         DisplayGeometry.ViewToNes(Display, _surfW, _surfH, x, y, out nx, out ny, crtWarp: CrtWarpActive);
 
-    /// <summary>Called from ConvertFrame (under EmuLock): runs the NTSC decode for the finished frame.</summary>
+    uint[] _signalSrc = []; // the front picture back in 0xAARRGGBB (every console but the NES) for the signal stage
+
+    /// <summary>Called from ConvertFrame (under EmuLock): runs the signal stage (S-Video, composite, RF) for the finished frame.</summary>
     void ConvertDisplayExtras()
     {
         var o = Display;
-        if (o.Filter != FilterMode.Ntsc || !Nes.Ppu.CaptureIndices) { _ntscValid = false; return; }
-        // not turned: the GL shader and the Canvas turn the picture as they draw it
-        _filter.Apply(o, Nes.Ppu.FrameBuffer, Nes.Ppu.IndexBuffer, Nes.Ppu.ColorPhase, 1, swapRb: true, turn: false);
-        int w = _filter.OutW, h = _filter.OutH;
+        if (!o.SignalActive) { _ntscValid = false; return; }
+        uint[] src;
+        ushort[]? idx = null;
+        int phase = 0;
+        if (NesActive)
+        {
+            src = Nes.Ppu.FrameBuffer;
+            if (Nes.Ppu.CaptureIndices && o.WantsNesIndices) { idx = Nes.Ppu.IndexBuffer; phase = Nes.Ppu.ColorPhase; }
+        }
+        else
+        {
+            // the front (_pix) is in Android's byte order: turned back for the RGB encoder
+            if (_signalSrc.Length != W * H) _signalSrc = new uint[W * H];
+            for (int i = 0; i < W * H; i++) { uint v = _pix[i]; _signalSrc[i] = 0xFF000000u | (v & 0x0000FF00u) | ((v & 0xFFu) << 16) | ((v >> 16) & 0xFFu); }
+            src = _signalSrc;
+        }
+        _filter.Timing = SignalTiming.For(RunningSystem, _core.FrameRate);
+        _filter.Frame = FramesRun;
+        // not turned, no screen stage: the GL shaders (or the Canvas and its scanline overlay) draw the screen and turn the picture
+        if (!_filter.RenderSignal(o, src, idx, phase, swapRb: true)) { _ntscValid = false; return; }
+        int w = _filter.SignalWidth, h = _filter.SignalHeight;
         if (_ntscBmp == null || _ntscW != w || _ntscH != h)
         {
             _ntscBuf = ByteBuffer.AllocateDirect(w * h * 4)!;
@@ -72,7 +91,7 @@ public sealed unsafe partial class EmulatorHost
             old?.Recycle();
             _ntscW = w; _ntscH = h;
         }
-        fixed (uint* s = _filter.Output) System.Buffer.MemoryCopy(s, _ntscPix, (long)w * h * 4, (long)w * h * 4);
+        fixed (uint* s = _filter.Signal) System.Buffer.MemoryCopy(s, _ntscPix, (long)w * h * 4, (long)w * h * 4);
         _ntscValid = true;
     }
 
@@ -86,7 +105,7 @@ public sealed unsafe partial class EmulatorHost
         if (DrawHdCanvas(c, o, _dst)) { DrawTvFrame(c, sw, sh, o); DrawAlertCanvas(c, o); DrawLuaOverlay(c, sw, sh, o); return; } // HD pack picture (EmulatorHost.HdPack.cs)
         Bitmap bmp;
         Rect src;
-        if (o.Filter == FilterMode.Ntsc && _ntscValid && _ntscBmp != null)
+        if (o.SignalActive && _ntscValid && _ntscBmp != null)
         {
             _ntscBuf!.Rewind();
             _ntscBmp.CopyPixelsFromBuffer(_ntscBuf);
@@ -97,7 +116,7 @@ public sealed unsafe partial class EmulatorHost
             bmp = _bitmap!; src = _cropSrc;
             src.Set(o.CropLeft, o.CropTop, o.SourceWidth - o.CropRight, o.SourceHeight - o.CropBottom);
         }
-        _paint.FilterBitmap = o.Filter is FilterMode.Smooth or FilterMode.Crt or FilterMode.Ntsc or FilterMode.SharpBilinear; // (sharp bilinear: plain bilinear on Canvas)
+        _paint.FilterBitmap = o.SignalActive || o.Filter is FilterMode.Smooth or FilterMode.Crt or FilterMode.SharpBilinear; // (sharp bilinear: plain bilinear on Canvas; a decoded signal's columns smoothly)
         DrawTurned(c, bmp, src, _dst, o.QuarterTurns, _paint);
 
         if (o.Filter is FilterMode.Scanlines && o.ScanlineStrength > 0 || o.Filter == FilterMode.Crt && (o.ScanlineStrength > 0 || DisplayGeometry.CrtMaskAmount(o) > 0))

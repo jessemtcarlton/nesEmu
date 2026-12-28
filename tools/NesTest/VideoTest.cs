@@ -419,7 +419,8 @@ static class VideoTest
         foreach (var (name, vo, disp) in new[]
         {
             ("raw", new VideoOptions { Scale = 2 }, new DisplayOptions { Aspect = AspectMode.Ntsc87 }),
-            ("displayed-ntsc-tv", new VideoOptions { Picture = VideoPicture.AsDisplayed, Scale = 3 }, new DisplayOptions { Filter = FilterMode.Ntsc, TvFrame = TvFrameStyle.BlackTv, Aspect = AspectMode.Ntsc87 }),
+            ("displayed-ntsc-tv", new VideoOptions { Picture = VideoPicture.AsDisplayed, Scale = 3 }, new DisplayOptions { Signal = SignalMode.Composite, TvFrame = TvFrameStyle.BlackTv, Aspect = AspectMode.Ntsc87 }),
+            ("displayed-composite-scanlines", new VideoOptions { Picture = VideoPicture.AsDisplayed, Scale = 3, Audio = false }, new DisplayOptions { Signal = SignalMode.Composite, Filter = FilterMode.Scanlines, Aspect = AspectMode.Ntsc87 }),
             ("displayed-crt-tate", new VideoOptions { Picture = VideoPicture.AsDisplayed, Scale = 3, Audio = false }, new DisplayOptions { Filter = FilterMode.Crt, Rotation = PictureRotation.Cw90, TvFrame = TvFrameStyle.Arcade }),
         })
         {

@@ -1,0 +1,50 @@
+# The PC Engine / TurboGrafx-16 / SuperGrafx core and its CD-ROM unit.
+title: PC Engine / SuperGrafx core, with the CD-ROM²
+subtitle: src/PceCore: the HuC6280 sets the pace; each line is drawn at its dot clock, the raster and vblank events at its end
+source: src/PceCore/Pce.cs, Pce.Core.cs, Pce.Io.cs, Pce.Video.cs, Pce.Audio.cs, Pce.Input.cs, Pce.Cd.cs, Pce.Enhance.cs, HuC6280*.cs, IHuC6280Bus.cs,
+source: Vdc.cs, Vce.cs, Psg.cs, PceCartridge.cs, PceCd*.cs, SystemCard.cs, SystemCard/*.s; src/NesCore/Media/Cd
+legend iface: where the app plugs in
+legend bios: BeamRacer's own System Card
+legend shared: dashed outline: shared with other cores (the box says which)
+
+row
+group cpu: HuC6280 {cpu}
+row
+core: CPU | `HuC6280*.cs` | 65C02 set plus block transfers; 7.16 / 1.79 MHz; its own core {cpu w=170}
+mpr: MPR mapper | 8 x 8 KB logical pages onto 2 MB {memory w=120}
+psg: PSG | `Psg.cs` | 6 wave channels, stereo {sound w=110}
+tio: Timer, IRQ, joypad port | `Pce.Io.cs`, `Pce.Input.cs` | multitap, 6-button pads {io w=150}
+end
+
+row
+bus bus: Physical bus: 256 pages of 8 KB (Pce.cs); hardware page FFh (Pce.Io.cs) {memory}
+
+row
+hucard: HuCard | `PceCartridge.cs` | pages 00h-7Fh; SF2 mapper, Populous RAM {cart w=150}
+ram: RAM | 8 KB work RAM (32 KB SuperGrafx); 2 KB backup RAM {memory w=160}
+group video: Video {video}
+row
+vdc: HuC6270 VDC | `Vdc.cs` | 64 KB VRAM; a second VDC and the HuC6202 VPC on a SuperGrafx {video w=180}
+vce: HuC6260 VCE | `Vce.cs` | 512 colours, dot clock, 262 / 263 lines {video w=150}
+end
+
+row
+group cd: CD-ROM² unit (Pce.Cd.cs, PceCd*.cs) {media}
+row
+card: System Card | `SystemCard/*.s`, built in as the HuCard {bios w=150}
+drive: CD drive | `PceCd.Drive.cs` | SCSI-like phases, reads, CD-DA {media w=150}
+adpcm: ADPCM | `PceCd.Adpcm.cs` | MSM5205, 64 KB RAM {sound w=130}
+cdram: CD RAM | 64 KB; Super System Card 192 KB; Arcade Card 2 MB {memory w=160}
+end
+
+row fill
+cdl: CD image layer | `src/NesCore/Media/Cd` | .cue / .bin, .iso, .chd; also the Sega CD's and FM Towns' {media shared}
+icore: ICartridgeCore | `Pce.Core.cs` | frame, input (5 players), states, memory spaces {iface}
+ienh: IEnhancedCore | `Pce.Enhance.cs` {iface}
+
+cpu -- bus
+hucard -- bus
+ram -- bus
+video -- bus
+cd -- bus
+cdl -> drive

@@ -1,0 +1,37 @@
+# The Commodore VIC-20 machine of CommodoreCore.
+title: Commodore VIC-20 core
+subtitle: src/CommodoreCore/Vic20.cs: the same CbmMachine as the C64, with the VIC chip for picture and sound
+source: src/CommodoreCore/CbmMachine.cs, Vic20.cs, Vic6560*.cs, VicBorder.cs, Via6522.cs, Datasette.cs, IecBus.cs, VirtualDrive*.cs, Drive1541*.cs,
+source: CbmFirmware*.cs, CbmKeyboard.cs; src/Mos6502Core; src/NesCore/Media (MediaBay)
+legend iface: where the app plugs in
+legend bios: firmware (BeamRacer's own, or the user's originals)
+legend shared: dashed outline: shared with other cores (the box says which)
+
+row
+cpu: 6502 | `src/Mos6502Core` | 1.02 MHz NTSC, 1.11 MHz PAL; also the C64 and Atari cores' {cpu shared w=180}
+fw: KERNAL, BASIC | `CbmFirmware*.cs` | built in at the VIC-20's entry addresses, or the originals {bios w=200}
+
+row
+bus bus: Vic20.cs: 5 KB RAM, the expansions, the cartridge blocks and the I/O {memory}
+
+row
+ram: RAM and expansions | 5 KB; 3 KB at 0400h; 8 KB blocks 1, 2, 3, 5 (VIC-20 memory setting) {memory w=170}
+vic: VIC 6560 / 6561 | `Vic6560*.cs` | picture; 3 tone voices, noise, volume {video w=150}
+via: VIA 1, VIA 2 | `Via6522.cs` | joystick, RESTORE, serial bus, tape; keyboard matrix {io w=160}
+cart: Cartridge | raw ROMs by address (.a0 .b0 .20 ...), .crt, .prg {cart w=150}
+
+row
+tape: Datasette | `Datasette.cs` {media w=120}
+iec: Serial bus, drive 8 | `IecBus.cs`, `VirtualDrive*.cs`, `Drive1541*.cs` | as on the C64 {media w=200}
+
+row fill
+icore: ICartridgeCore, IBiosCore, IMediaCore | `CbmMachine.cs` | frame, keyboard, states; firmware CRC; disks and tapes in a MediaBay {iface w=560}
+
+cpu -- bus
+fw -- bus
+ram -- bus
+vic -- bus
+via -- bus
+cart -- bus
+via -- tape
+via -- iec

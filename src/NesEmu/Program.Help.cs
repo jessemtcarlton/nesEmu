@@ -60,6 +60,11 @@ static partial class Program
             help.Open("manual/controls.md#players");
             Pump(300);
             shot(help, "help-page-pictures");
+            // a block diagram drawn by NesTest diagrams (docs/site/img/diagrams, embedded with the manual's pictures)
+            help.Open("manual/speed.md#run-ahead");
+            Pump(300);
+            Check(help.View.PictureCount > 0, "the Run-ahead section shows its diagram (time-travel.png)");
+            shot(help, "help-page-diagram");
             help.Open("manual/hotkeys.md#desktop-hotkeys");
             Pump(200);
             shot(help, "help-page-table");

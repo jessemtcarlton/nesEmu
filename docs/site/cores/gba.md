@@ -13,6 +13,10 @@ Game Boy and Game Boy Color games do **not** run on this core. A GBA cartridge m
 ARM branch at the entry point (`GbaCartridge.Parse`). GB/GBC games run on the Game Boy core, whose models are only `Auto`, `Dmg`
 and `Cgb` (`src/GbCore/GameBoy.cs`, `enum GbModel`). No GBA-mode (AGB) behaviour of Game Boy games is emulated.
 
+![Game Boy Advance core: the ARM7TDMI, BIOS and DMA on the bus with work RAM, I/O, PPU, APU and the cartridge (ROM, save memory, clock)](../img/diagrams/core-gba.png)
+
+Diagram source: [`diagrams/core-gba.txt`](../diagrams/core-gba.txt); the code it was drawn from is listed under the picture.
+
 ## At a glance
 
 | Item | Value | Source |

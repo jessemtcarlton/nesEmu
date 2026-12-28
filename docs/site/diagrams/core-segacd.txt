@@ -1,0 +1,44 @@
+# The Sega CD / Mega-CD inside the Mega Drive core.
+title: Sega CD / Mega-CD (part of the Mega Drive core)
+subtitle: src/MdCore/MegaCd*.cs: the main 68000 runs in quarter-line slices; the sub 68000 catches up after each
+source: src/MdCore/MegaCd.cs, MegaCd.Cdc.cs, MegaCd.Cdd.cs, MegaCd.Gfx.cs, MegaCd.Backup.cs, MegaCd.Discs.cs, MegaCd.Hle.cs, McdBios.cs,
+source: Rf5c164.cs, Md.Mcd.cs; src/M68kCore; src/NesCore/Media/Cd (CdImage, CueSheet, ChdFile); src/NesCore/Media/MediaBay.cs
+legend iface: the Mega Drive side
+legend bios: BIOS (high-level built in, or the originals)
+legend shared: dashed outline: shared with other cores (the box says which)
+
+row
+main: Mega Drive 68000 | BIOS and Word RAM at 000000h-3FFFFFh, registers at A12000h {iface w=230}
+sub: Sub 68000 | `src/M68kCore` at 12.5 MHz; the same core as the main CPU's {cpu shared w=200}
+bios: BIOS | `MegaCd.Hle.cs` (built in, high level), or the original through `McdBios.cs` {bios w=200}
+
+row
+bus subbus: MegaCd: program RAM, Word RAM, registers, shared by both CPUs as the console switches them {memory}
+
+row
+pram: Program RAM | 512 KB {memory w=110}
+wram: Word RAM | 256 KB, 2M or 1M mode {memory w=120}
+gfx: Graphics ASIC | `MegaCd.Gfx.cs` | stamp rotation and scaling {video w=150}
+pcm: RF5C164 PCM | `Rf5c164.cs` | 8 channels, 64 KB wave RAM {sound w=150}
+backup: Backup RAM | `MegaCd.Backup.cs` | 8 KB, and the RAM cartridge {memory w=150}
+
+row
+cdc: CD controller | `MegaCd.Cdc.cs` | LC8951, 16 KB buffer; to the CPUs, PCM or Word RAM {io w=200}
+cdd: CD drive | `MegaCd.Cdd.cs` | 75 ticks a second: TOC, seek, read, CD-DA into the stereo mix {media w=200}
+discs: Discs | `MegaCd.Discs.cs`, a MediaBay of discs {media w=150}
+
+row
+cd: CD image layer | `src/NesCore/Media/Cd` | .cue with .bin tracks, .iso, .chd (v5); also the PC Engine CD's and FM Towns' {media shared w=300}
+
+main -- subbus
+sub -- subbus
+bios -- subbus
+pram -- subbus
+wram -- subbus
+gfx -- subbus
+pcm -- subbus
+backup -- subbus
+cdd -> cdc
+cdc -- pcm
+discs -- cdd
+cd -> discs

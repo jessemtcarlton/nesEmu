@@ -1,0 +1,34 @@
+# The Atari 2600 and 7800 platforms of the Atari plugin: both are built round the TIA and the RIOT.
+title: Atari 2600 and 7800 (Atari plugin)
+subtitle: src/AtariCore/A2600, A7800: each platform is an IPlatformCore registered by AtariPlugin; both use the shared 6502 core
+source: src/AtariCore/AtariPlugin.cs; A2600/Atari2600*.cs, Tia.cs, Tia.Registers.cs, TiaAudio.cs, Riot.cs, Cart2600*.cs, Detect2600.cs;
+source: A7800/Atari7800*.cs, Maria.cs, Cart7800.cs; Pokey.cs; src/Mos6502Core (Mos6502, IMos6502Bus)
+legend iface: where the app plugs in
+legend shared: dashed outline: shared with other cores (the box says which)
+
+row
+group a26: Atari 2600 (Atari2600 is the bus: A12 cartridge, A7 TIA, A9 RIOT) {plain}
+row
+cpu26: 6507 | `src/Mos6502Core` NMOS, 13 address lines, 1.19 MHz {cpu shared w=150}
+tia26: TIA | `Tia*.cs` | colour clock by colour clock; WSYNC holds RDY {video w=150}
+tsnd26: TIA sound | `TiaAudio.cs` | 2 polynomial channels {sound w=120}
+riot26: RIOT | `Riot.cs` | 128 bytes RAM, timer, I/O {io w=110}
+cart26: Cartridge | `Cart2600*.cs`, `Detect2600.cs` | F8, F6, E0, 3F ... DPC, Supercharger {cart w=150}
+end
+
+row
+group a78: Atari 7800 (Atari7800 counts master clocks: 4 per CPU cycle, 6 for TIA / RIOT) {plain}
+row
+cpu78: 6502C SALLY | `src/Mos6502Core`, 1.79 MHz; halted for MARIA's DMA {cpu shared w=150}
+maria: MARIA | `Maria.cs` | display list DMA, 160A/B, 320A-D; DLI as NMI {video w=150}
+tia78: TIA and RIOT | `Tia.cs`, `Riot.cs` | the 2600's chips: sound, pads, timer {sound w=120}
+pokey78: POKEY | `Pokey.cs` on the cartridge (4000h or 450h); also the 5200's and 8-bit's {sound shared w=150}
+cart78: Cartridge | `Cart7800.cs` | flat, SuperGame, Absolute, Activision; .a78 header {cart w=150}
+end
+
+row
+bios78: 7800 boot | built in: starts the cartridge as the BIOS leaves the console; the original 4 KB BIOS optional {bios w=210}
+plat: IPlatform, IPlatformCore | `Atari2600Platform.cs`, `Atari7800Platform.cs` | run behind PluginConsoleCore {iface w=230}
+reg: AtariPlugin | `[assembly: BeamRacerPlugin]`, registered at start-up from source {iface w=190}
+
+plat -- reg

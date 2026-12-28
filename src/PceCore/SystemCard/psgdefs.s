@@ -1,0 +1,96 @@
+; BeamRacer's System Card: the PSG driver's work area, shared by bank 0 (psg_bios, the interrupts) and bank 2 (the driver).
+; The places are the BIOS manual's (BIOSW.H: the PSG driver's zero page at 20E6h-20EBh, its RAM from psg_work_top = 22D0h to
+; 2615h, below graph_work_top = 2616h); what is kept where inside them is BeamRacer's own.
+
+; ---- zero page (20E6h-20EBh)
+psg_z0      = $20E6             ; scratch
+psg_z1      = $20E7             ; the command byte being run
+psg_p       = $20E8             ; 2: the track data being read
+psg_q       = $20EA             ; 2: an envelope, modulation, wave or percussion table
+
+; ---- the driver's state
+psg_on      = $22D0             ; 1 when PSG_ON has started the driver
+psg_mode    = $22D1             ; PSG_ON's _al: 0 by the timer, 1 by the vertical blank interrupt
+psg_sys     = $22D2             ; PSG_INIT's system number (0 main only, 1 sub only, 2-5 both)
+psg_bank0   = $22D3             ; PSG_BANK: the banks mapped at 8000h and A000h while the driver runs
+psg_bank1   = $22D4
+psg_trk     = $22D5             ; 2: PSG_TRACK
+psg_wav     = $22D7             ; 2: PSG_WAVE (wave 45's 32 bytes, then 46's...)
+psg_envt    = $22D9             ; 2: PSG_ENV (an index of envelope 16, 17...)
+psg_fmt     = $22DB             ; 2: PSG_FM (an index of modulation 0, 1...)
+psg_pet     = $22DD             ; 2: PSG_PE
+psg_pct     = $22DF             ; 2: PSG_PC (12 addresses, for C ... B)
+psg_tempo   = $22E1             ; PSG_TEMPO / the tempo command (0: the system number's rate)
+psg_dcnt    = $22E2             ; PSG_DCNT: main tracks run every psg_dcnt + 1 ticks
+psg_dctr    = $22E3             ; ticks to the next main step
+psg_pause   = $22E4             ; bit 0 the main tracks paused, bit 1 the subtracks (PSG_MSTOP / SSTOP bit 7)
+psg_fade    = $22E5             ; fade out speed (0: none)
+psg_facc    = $22E6             ; 2: fade out so far
+psg_fatt    = $22E8             ; volume steps taken off the main tracks by the fade
+psg_dbgw    = $22E9             ; PSG_PLAY's _ah (debug mode's wave)
+psg_atr     = $22EA             ; absolute transpose (every track)
+psg_ret     = $22EB             ; what PSG_BIOS returns in A
+psg_tmp     = $22EC             ; 4: scratch
+psg_ticks   = $22F0             ; 2: ticks run (BeamRacer's: the tests read it)
+psg_t       = $22F2             ; the twelve tracks' fields, 12 bytes each: 0-5 the main tracks on channels 1-6, 6-11 the
+                                ; subtracks
+
+t_flags     = psg_t + 0*12      ; 80h playing, 40h key on, 20h releasing, 10h volume off (MVOFF), 08h tie, 04h wave to
+                                ; write, 02h sweep over, 01h percussion data running
+t_ptrl      = psg_t + 1*12      ; the track data
+t_ptrh      = psg_t + 2*12
+t_waitl     = psg_t + 3*12      ; ticks to the next note
+t_waith     = psg_t + 4*12
+t_gatel     = psg_t + 5*12      ; ticks to the key off (0: none)
+t_gateh     = psg_t + 6*12
+t_tbase     = psg_t + 7*12      ; time base (0: direct lengths)
+t_oct       = psg_t + 8*12      ; octave 1-7
+t_vol       = psg_t + 9*12      ; volume 0-31
+t_volf      = psg_t + 10*12     ; its fraction (volume change)
+t_volc      = psg_t + 11*12     ; volume change per tick
+t_pan       = psg_t + 12*12     ; left in the high nibble, right in the low
+t_panrf     = psg_t + 13*12     ; the pan changes' fractions and amounts
+t_panlf     = psg_t + 14*12
+t_panrc     = psg_t + 15*12
+t_panlc     = psg_t + 16*12
+t_ratio     = psg_t + 17*12     ; sound length ratio 1-8
+t_segl      = psg_t + 18*12     ; segno (the track's start until one is given)
+t_segh      = psg_t + 19*12
+t_sp        = psg_t + 20*12     ; the track's place in psg_stack
+t_wave      = psg_t + 21*12
+t_env       = psg_t + 22*12     ; envelope number
+t_eptl      = psg_t + 23*12     ; the envelope's next entry
+t_epth      = psg_t + 24*12
+t_elvl      = psg_t + 25*12     ; envelope level 0-7C00h
+t_elvh      = psg_t + 26*12
+t_etime     = psg_t + 27*12     ; ticks left in this decay entry (0: the entry lasts)
+t_edl       = psg_t + 28*12     ; level change per tick
+t_edh       = psg_t + 29*12
+t_fm        = psg_t + 30*12     ; modulation number (FFh: none)
+t_fmpl      = psg_t + 31*12
+t_fmph      = psg_t + 32*12
+t_fmdly     = psg_t + 33*12
+t_fmcnt     = psg_t + 34*12
+t_fmal      = psg_t + 35*12     ; the modulation's sum
+t_fmah      = psg_t + 36*12
+t_fmcor     = psg_t + 37*12     ; FM correction's standard octave (0: none)
+t_pe        = psg_t + 38*12     ; pitch envelope number (FFh: none)
+t_pepl      = psg_t + 39*12
+t_peph      = psg_t + 40*12
+t_pedly     = psg_t + 41*12
+t_pecnt     = psg_t + 42*12
+t_peval     = psg_t + 43*12
+t_detune    = psg_t + 44*12
+t_swp       = psg_t + 45*12     ; sweep change per tick
+t_swpt      = psg_t + 46*12     ; sweep time (0: to the key off)
+t_swpc      = psg_t + 47*12
+t_swal      = psg_t + 48*12     ; the sweep's sum
+t_swah      = psg_t + 49*12
+t_trans     = psg_t + 50*12
+t_mode      = psg_t + 51*12     ; 0 tone, 1 percussion, 2 noise; 80h: this percussion step is noise
+t_frql      = psg_t + 52*12     ; the note's frequency number (noise: the noise number)
+t_frqh      = psg_t + 53*12
+t_pcpl      = psg_t + 54*12     ; the percussion data running
+t_pcph      = psg_t + 55*12
+psg_stack   = psg_t + 56*12     ; repeats and calls: 12 bytes for each main track, 9 for each subtrack (the manual's sizes)
+psg_end     = psg_stack + 6*12 + 6*9

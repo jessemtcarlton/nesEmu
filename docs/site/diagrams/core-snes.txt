@@ -1,0 +1,53 @@
+# The Super NES core: the 5A22's 65C816, the two buses, the sound unit, the cartridge map and its chips.
+title: Super NES / Super Famicom core
+subtitle: src/SnesCore: Snes owns the master clock (21.48 MHz); the sound unit and coprocessors are caught up to it
+source: src/SnesCore/Snes.cs, Snes.Core.cs, Snes.Dma.cs, Snes.AddOn.cs, Snes.Enhance.cs, Snes.Msu1.cs, Snes.SuperFx.cs, Cpu65816.cs,
+source: SnesPpu.cs, SnesPpu.Render.cs, SnesApu.cs, Spc700.cs, SnesDsp.cs, SnesCartridge.cs, SnesCoprocessor.cs, SnesSa1*.cs,
+source: SnesSuperFx*.cs, SnesDsp1.cs, SnesDsp2.cs, SnesCx4.cs, SnesSt010.cs, SnesMsu1*.cs, SnesBoard.cs, SufamiTurbo.cs, SatellaviewBoard.cs,
+source: SufamiBios.cs, SatellaviewBios.cs, SnesAddOnBios.cs
+gap: 22 46
+legend iface: where the app plugs in
+legend bios: firmware (built-in add-on BIOS)
+legend media: files beside the game
+
+row
+group cpu5a22: 5A22 {cpu}
+row
+cpu: 65C816 | `Cpu65816.cs` | 6, 8 or 12 master clocks a bus cycle {cpu w=150}
+io: CPU I/O | $4200-$421F: NMI, IRQ timer, multiply, joypad auto-read {io w=160}
+dma: DMA and HDMA | `Snes.Dma.cs` | 8 channels, A bus to B bus {io w=130}
+end
+group apu: Sound unit (caught up by clock ratio) {sound}
+row
+spc: SPC700 | `Spc700.cs` | 1.024 MHz {cpu w=110}
+dsp: S-DSP | `SnesDsp.cs` | 8 BRR voices, 32 kHz stereo; 64 KB audio RAM {sound w=150}
+end
+
+row
+bus abus: A bus: Snes.ReadBus / WriteBus, 24-bit {memory}
+bus bbus: B bus: $2100-$21FF {video}
+
+row
+wram: Work RAM | 128 KB, banks 7E-7F {memory w=120}
+group cart: Cartridge: a 4 KB page table (LoROM, HiROM, ExHiROM) {cart}
+row
+rom: ROM and SRAM | `SnesCartridge.cs` | header scoring, battery {cart w=150}
+chips: SnesCoprocessor chips | SA-1 (a second `Cpu65816`), Super FX (GSU), Cx4, DSP-1, DSP-2, ST010 {cpu w=170}
+board: SnesBoard | Sufami Turbo, Satellaview: `SufamiBios`, `SatellaviewBios` or the originals {bios w=160}
+end
+ppu: PPU1 + PPU2 | `SnesPpu*.cs` | a line at a time; 512-wide and interlace {video w=140}
+
+row fill
+msu: MSU-1 | `SnesMsu1.cs` at $2000-$2007 | `<game>.msu` and `<game>-<n>.pcm` through SnesMsuMedia {media}
+icore: ICartridgeCore | `Snes.Core.cs` | frame, input, states, memory spaces {iface}
+ibios: IBiosCore, IEnhancedCore | `Snes.AddOn.cs`, `Snes.Enhance.cs` | add-on BIOS identity; enhancements {iface}
+
+cpu -- abus
+dma -- abus
+io -- abus
+wram -- abus
+cart -- abus
+dma -- bbus
+ppu -- bbus
+spc -- bbus: ports $2140-$217F
+msu -- abus

@@ -9,6 +9,10 @@ provenance and sources are in [`docs/cleanroom/JAGUAR.md`](../../cleanroom/JAGUA
 Status: **in progress** (branch `jaguar`). Most commercial games reach their title screens and menus, and many reach play.
 See the compatibility page for the sweep.
 
+![Atari Jaguar: the shared 68000 and boot ROM on the Jaguar bus with DRAM, Tom (Object Processor, GPU, blitter), Jerry (DSP, I2S, timers, UART) and the cartridge](../img/diagrams/core-jaguar.png)
+
+Diagram source: [`diagrams/core-jaguar.txt`](../diagrams/core-jaguar.txt); the code it was drawn from is listed under the picture.
+
 ## At a glance
 
 | Item | Jaguar |
