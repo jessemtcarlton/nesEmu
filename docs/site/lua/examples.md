@@ -8,7 +8,7 @@ Nine scripts in [examples/](examples/). Seven show one kind of tool each; they a
 controller input, stops the script and fails if a Lua error occurred or a script did not produce its expected result
 (listed under each example). Change the addresses at the top of a script to use it with another game. The other two are
 complete helpers for particular games: [smrpg-battle.lua](#smrpg-battlelua-a-battle-helper-for-super-mario-rpg) for one
-Super NES game, and [fighting-moves.lua](#fighting-moveslua-move-lists-beside-the-picture) for twelve fighting games on
+Super NES game, and [fighting-moves.lua](#fighting-moveslua-move-lists-beside-the-picture-click-to-perform) for twelve fighting games on
 the Super NES and the Mega Drive.
 
 To try one: open the Lua window (Tools > Lua Script Window, or Game > Lua script… on Android), open the file, and it starts.
@@ -151,56 +151,94 @@ Test: runs 360 frames; the `search: start is accepted after` line must be printe
 NES, USA). Load the game, open the Lua window and open the script; it checks the cartridge's title and does nothing on any
 other game. It only reads memory, so it changes nothing in the game.
 
-During a battle it draws:
+During a battle it draws, in the app's smooth font ([Smooth text](canvas.md#smooth-text)):
 
-* **a panel at the top left**, under Mario's HP box, over the back wall: one line per party member (`Mario 20/20`), the
-  party's flower points (`FP 10/10`), then two lines per enemy: `E1 10/10` (HP and max HP; orange, red below a quarter, grey
-  when defeated) and ` A1 D8 M0/1 S10 E0` (attack, defence, magic attack / magic defence, speed, evade %). The game's
-  damage is attack minus defence before the timed-hit bonus: Mario's attack 20 against a Terrapin's defence 8 is the 12 on
-  screen.
-* **a timed-hit cue at the top right**: a flashing **PRESS A** while the timing window of a timed hit is open, then the
-  game's own result: **PERFECT! x2**, **Timed hit! x1.5** or **missed**.
+* **a box above each enemy**: `HP 10/10` (white, red below a quarter, grey when defeated) and `A1 D8 M0/1 S10` (attack,
+  defence, magic attack / magic defence, speed). The box sits above the enemy's sprites, stays on screen, and moves above
+  (or below) another box it would cover. The game's damage is attack minus defence before the timed-hit bonus: Mario's
+  attack 20 against a Terrapin's defence 8 is the 12 on screen.
+* **the party** at the top left, under the game's HP boxes: `Mario 20/20` per member and `FP 10/10`.
+* **a timing cue at the top** for every timed action it can see coming. It names the button (**PRESS A** for a weapon,
+  **PRESS A / Y** for Jump, **SPECIAL: press Y on cue** for the other specials, **BLOCK: any button as the hit lands** while
+  an enemy acts) and, for the actions it knows, it is coloured by what a press would give in the next frame: **red** too
+  early or too late, **yellow** a timed hit (x1.5 weapon, x1.25 special), **green** the perfect frames (x2 / x1.5). A bar
+  under it shows the whole window (red, yellow, green) with a white tick for now. When the action lands the game's result
+  replaces it: **PERFECT x2** (green), **GOOD x1.5** (yellow) or **MISS x1** (red); x1.5 and x1.25 for specials.
 
-How the cue works: the game records the joypad in a ring buffer in the cartridge's BW-RAM (`$40:3E00`) and checks it when
-the hit lands; it restarts the ring (the index at I-RAM `$4C`, `$304C` on the bus, back to 0) when the window opens and
-again when the hit lands. The script shows **PRESS A** from the first restart to the second and then reads the result byte
-(`$7E00B0`: `$FF` none, `$00` good, `$01` perfect).
+The cue does not blink. The first version flashed PRESS A on purpose (four frames on, two off): that was the flicker.
+Its window detection held steady through the whole window, and the apps keep a script's last drawing up until the next
+frame's is ready, which `NesTest luatest` now checks.
+
+How it works: the game records the joypad in a ring in the cartridge's BW-RAM (`$40:3E00`) and checks it when the hit lands.
+For a weapon it restarts the ring (the index at I-RAM `$4C`, `$304C` on the bus, back to 0) when the attack's timing
+starts and again when the hit lands; the window is a fixed number of frames after the first restart, different for each
+weapon. A special starts when the party's FP drop (`$7E:FA0C`); Jump's window is a fixed time after that. The result is
+`$7E00B0` (`$FF` none, `$00` timed, `$01` perfect). An enemy's turn sets bit 7 of I-RAM `$DE` (`$30DE`).
 
 What was checked, in BeamRacer with the USA cartridge, driving the first battle in Bowser's Keep (three Terrapins) with
-`NesTest luarun` and a driver script that presses A on a chosen frame, and looking at the saved pictures:
+`NesTest luarun` and driver scripts that press a button in one chosen frame per run, every frame across the window, and
+read the damage and the result byte (frame 0 = the frame of the first restart; weapons equipped by writing the field
+equipment byte `$7F:F80C` before walking into the battle; names of `$06`, `$0E` and `$1C` not checked):
 
-| press A | damage on screen | result byte | the script shows |
+| action | timed (yellow) | perfect (green) | damage none / timed / perfect |
 |---|---|---|---|
-| in the middle of the window (its 9th to 15th frame of 23) | 24 | `$01` | PERFECT! x2 |
-| early in the window (first to 8th frame) or late (16th to 23rd) | 18 | `$00` | Timed hit! x1.5 |
-| before the window or after the hit | 12 | `$FF` | missed |
+| no weapon (punch) | frames 0-22 | 8-14 | 12 / 18 / 24 |
+| Hammer (`$05`) and `$1C` | 8-38 | 14-20 | 22 / 33 / 44 and 84 / 126 / 168 |
+| `$06` (a stick) | 8-36 | 18-24 | 33 / 49 / 66 |
+| Nok Nok Shell (`$07`; its restart comes 2 frames earlier) | 20-36 | 25-31 | 33 / 49 / 66 |
+| Punch Glove (`$08`) | 4-22 | 8-14 | 43 / 64 / 86 |
+| `$0E` (a hammer) | 8-50 | 40-46 | 53 / 79 / 106 |
+| Jump (A or Y; frames after the FP drop, two targets) | 48-93 | 88-91 | 34 / 42 / 51 |
 
-HP values were checked against the hits (a Terrapin from 10 to 0, Mario from 20 to 19 and 18), the battle flag
-(`$7E000F` = `$C2`) through a whole battle and back to the field, where the script draws nothing.
+In battle menus the button that opened a menu also confirms in it: Y opens Special, Y picks Jump and Y confirms the target
+(A there starts an attack instead). The enemy boxes' place comes from the enemy slot's feet position (`+$3B` X, `+$3C` Y,
+found by searching RAM for the Terrapins' positions) and the sprites standing on it (OAM).
 
-Left out or not checked (marked in the script's header): timed blocks while an enemy attacks (the game does not restart the
-ring then, and the early enemies' 1-point hits cannot show a block), the special attacks and the other characters' weapons
-(the cue should work for any timed action that uses the ring, but only Mario's punch was tested), and the names of party
-members other than Mario.
+Not checked (marked in the script's header): blocks (bit 7 of `$30DE` marks the enemy's turn, but a press in every frame of
+a Terrapin's attack, with A or Y, changed nothing in RAM, and its 1-point hits cannot show a halved hit, so the BLOCK cue
+has no colours); specials other than Jump (they get the plain cue; hold, mash and rotate inputs are not told apart);
+weapons other than the seven above and allies' weapons (the cue without colours); boxes above enemies taller than a
+Terrapin; the names of party members other than Mario.
 
-Test: `NesTest luatest` runs it on nestest like the other examples, where it prints that it is for Super Mario RPG and ends.
+Tests: `NesTest luatest` runs it on nestest like the other examples (it prints that it is for Super Mario RPG and ends)
+and, when the cartridge is there (`BEAMRACER_SMRPG` or the default library path), plays the first battle headless with a
+driver: a box above each Terrapin, on screen and apart, the cue on every frame of the window, green in the perfect part
+and yellow in the rest, and PERFECT x2 when the driver presses in the perfect part.
 
-## fighting-moves.lua: move lists beside the picture
+## fighting-moves.lua: move lists beside the picture, click to perform
 
-[fighting-moves.lua](examples/fighting-moves.lua) shows the special moves of both players' characters while you play a
-fighting game: player 1's list in the bar to the left of the picture, player 2's in the bar to the right, drawn with
-`gui.margin`. It asks the app for bars at least 200 pixels wide on both sides with `gui.reserve` (in a window that is not
-wide enough the picture shrinks a little; the room is given back when the script stops). It reads the character numbers
-every frame, so the lists change when a player picks another character, and they stay with the player when the fighters
-cross sides. With a TV or handheld frame on, or a window too narrow for text, it shows only the two names over the
-picture. It only reads memory.
+[fighting-moves.lua](examples/fighting-moves.lua) shows the moves of both players' characters while you play a fighting
+game: player 1's list in the bar to the left of the picture, player 2's in the bar to the right, drawn with `gui.margin`
+in the smooth font ([Smooth text](canvas.md#smooth-text)). It asks the app for bars at least 220 pixels wide on both sides
+with `gui.reserve` (in a window that is not wide enough the picture shrinks a little; the room is given back when the
+script stops). It reads the character numbers every frame, so the lists change when a player picks another character.
+With a TV or handheld frame on, or a window too narrow for text, it shows only the two names over the picture.
+
+**The lists.** Each list has up to three sections: **Specials**; **Finishers** (Mortal Kombat: Fatalities, Stage / Pit
+finishers, Babality, Friendship, Animality, Mercy; Killer Instinct: No Mercy), each with the distance it needs (close,
+sweep, far); and **Other** (throws, command moves, Killer Instinct's combo breakers). The text is as large as fits the bar
+(10 to 17 output pixels); a list that is still too long is split into pages, which turn every 8 seconds, and a click on
+the page line under the name turns them at once. The lists are ours, written in short form from the games' well-known
+moves; a green dot marks a move that was performed in that game and confirmed (below); every other entry is unverified.
+Directions are for a character facing right; the key at the bottom of each bar explains the notation.
+
+**Click to perform.** A click on a move (the mouse on the desktop apps, a tap on Android) performs it for that player. The
+script waits until the character is free (up to two seconds), then feeds the input one frame at a time with `joypad.set`,
+with left and right swapped when the character faces left. Where the game's "move came out" signal is known, it first
+takes an in-memory save state (`savestate.save`); if the move does not come out within 45 frames of the last input, it
+loads the state (the rewind) and tries again with slower or faster input (3, 2, 4, 5 and 6 frames per step), and the line
+under the list says `Fireball: done`, `done on try 2` or `missed after 5 tries`. In the games where that signal is not
+known it sends the input once (`sent`). Finishers are for the FINISH HIM window; the script cannot see that window, so
+they stay clickable. It is a practice tool: it refuses with a message during netplay, in RetroAchievements hardcore mode
+(`emu.inputblocked`) and while a movie records or plays (`movie.mode`), and the app's own rules for Lua input still apply.
+The pointer comes from the bars' `m:mouse()` ([reference](reference.md)).
 
 It finds the game by the name in the cartridge header (Super NES `$00FFC0`, Mega Drive `$000150`); on another game it says
 so and ends.
 
 | system | game (cartridge tested) | P1 / P2 character byte | characters seen with their number |
 |---|---|---|---|
-| Super NES | Street Fighter II (USA) | `$7E0CD1` / `$7E0ED1` | Ryu, E.Honda, Blanka, Guile, Ken, Dhalsim |
+| Super NES | Street Fighter II (USA) | `$7E0CD1` / `$7E0ED1` | all eight |
 | Super NES | Street Fighter II Turbo (USA) (Rev 1) | `$7E05D1` / `$7E07D1` | all 12 (as player 1; player 2 only Zangief) |
 | Super NES | Super Street Fighter II (USA) (Rev 1) | `$7E05D1` / `$7E0811` | 12 of 16 |
 | Super NES | Mortal Kombat (USA) (Rev 1) | `$7E0026` / `$7E0028` | 6 of 7 (not Liu Kang) |
@@ -213,24 +251,31 @@ so and ends.
 | Mega Drive | Mortal Kombat II (World) | `$FFAB87` / `$FFAB89` | 10 of 12 |
 | Mega Drive | Mortal Kombat 3 (USA) | `$FF9F19` / `$FF9F1B` | 10 |
 
-How the bytes were found, black-box in BeamRacer: `NesTest luarun` with a driver script that steps through the menus with
-`joypad.set`, picks characters by moving the cursor (player 2 joins with Start in the 2-player modes), waits for the fight
-and prints all of work RAM; a small comparison of the dumps kept the byte that matched the names in the game's health bars
-in every fight. The table in the script's header lists, for each game, which numbers were seen and which follow the same
-numbering in a sibling game (the Street Fighter games number their fighters alike, Mega Drive MK3 and Super NES UMK3
-alike; Super NES MK3 numbers them differently). A character whose number is not in the table is shown as
-`character n (not in the table)`.
+**What was verified, and how.** Street Fighter II (Super NES): comparing work RAM between a fireball and a jab from the
+same save state found the player's state byte (P1 `$7E0C03`, P2 `$7E0E03`: `$00` standing, `$02` crouching, `$0A` a
+normal attack, `$0E` hit, `$0C` a special move) and the X position word (P1 `$7E0C07`, P2 `$7E0E07`). Then, for each of
+the eight characters, a driver started a V.S. battle with an idle second player and ran the script in its verification
+mode (`FM_VERIFY`, see the script): every special move from the same save state, with the retries, counting it done when
+the state byte read `$0C`. Two controls, a plain jab and half a fireball, had to miss for every character, and did.
+Player 2's Ken, facing left, did his three specials too, so the left-right swap works.
 
-The move lists are ours, written in short form from the games' best-known special moves; they were not each tried in the
-games (unverified), and a list holds only the moves of that game's edition (Chun-Li's fireball from Turbo on, for
-example). Directions are for a character facing right. Each bar ends with a key to the notation.
+| character | specials confirmed | notes |
+|---|---|---|
+| Ryu, Ken | 3 of 3 | Ken also as player 2, facing left |
+| E.Honda, Blanka, Guile, Chun-Li, Dhalsim | 2 of 2 each | charges needed 100 frames (60 was too short); tapping needed presses 3 frames long |
+| Zangief | 0 of 2 | the Spinning Piledriver needs to be close (the fight starts apart); the Spinning Clothesline did not come out with all three punches pressed or tapped (unverified) |
 
-Not supported: Street Fighter Alpha 2 and the Mega Drive Super Street Fighter II and Ultimate Mortal Kombat 3 (not looked
-at); bosses (Goro, Shao Kahn, Eyedol and the like), hidden characters and the MK3 / UMK3 fighters whose numbers were not
-seen.
+So 16 of the 18 special moves of Street Fighter II are confirmed; the throws and other moves were not tried (the state
+byte for them was not looked for). Not verified at all: every move of the other eleven games, the finishers, the button
+layouts of those games (the manuals' defaults as commonly listed), and the character numbers not seen (Mortal Kombat 3's
+Sub-Zero, Nightwolf and Smoke, Ultimate Mortal Kombat 3's lower rows, the bosses: their entries are in the tables, but the
+script cannot show them for a number it does not know).
 
-Test: `NesTest luatest` runs it on nestest like the other examples, where it prints that this is not a supported game and
-ends. The pictures of the twelve games were checked by eye in `NesTest luarun ... --view 1280x720` runs.
+Test: `NesTest luatest` runs it on nestest like the other examples (it prints that this is not a supported game and
+ends) and, when the Street Fighter II cartridge is there (`BEAMRACER_SF2` or the default library path), starts a V.S.
+battle headless, clicks Fireball in player 1's bar (the state byte shows the special and the script reports it done),
+clicks a throw from across the screen (rewound and tried again four times, then reported missed) and clicks while input
+is blocked (refused).
 
 ## Writing your own
 

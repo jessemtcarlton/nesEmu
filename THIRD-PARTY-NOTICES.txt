@@ -158,7 +158,8 @@ CRT shader - after Timothy Lottes' public-domain CRT shader.
 
 ==============================================================================
 Fonts (user interface and store art) - SIL Open Font License 1.1
-Bundled unmodified (src/NesCore/Branding/Fonts); the licence text follows.
+Bundled unmodified (src/NesCore/Branding/Fonts; Chakra Petch Medium and Bold and JetBrains Mono
+are also embedded in NesCore.dll for the Lua overlay's smooth text); the licence text follows.
 
 Chakra Petch - https://github.com/google/fonts/tree/main/ofl/chakrapetch
 Copyright 2018 The Chakra Petch Project Authors (https://github.com/m4rc1e/Chakra-Petch.git)

@@ -28,8 +28,16 @@ public struct OverlayCmd
     public float Size;
     public string? Text;
     /// <summary>Text layout: 0 = fixed 5x7 cells (advance 6, line 8), 1 = Mesen's proportional metrics (<see cref="MesenText"/>: emu.drawString;
-    /// the background box hugs each line, from one pixel above the text to one below, as in Mesen).</summary>
+    /// the background box hugs each line, from one pixel above the text to one below, as in Mesen), 2 = smooth text from a
+    /// bundled TrueType font (<see cref="SmoothFont"/>, <see cref="Face"/>) drawn at the view's resolution: <see cref="Size"/> is
+    /// the em in the command's units, <see cref="Outline"/> a ring around each glyph, <see cref="Shadow"/> a drop shadow.</summary>
     public byte Font;
+    /// <summary>Smooth text (<see cref="Font"/> 2): the face.</summary>
+    public SmoothFace Face;
+    /// <summary>Smooth text: X1 is the text's left edge (0), centre (1) or right edge (2).</summary>
+    public byte Align;
+    /// <summary>Smooth text: drop shadow colour (0 = none).</summary>
+    public uint Shadow;
     /// <summary>Image: straight 0xAARRGGBB pixels, <see cref="ImageW"/> x <see cref="ImageH"/>, drawn with its top-left corner at X1,Y1 and
     /// scaled to X2 x Y2 units (nearest neighbour). The array must not change after the command was added.</summary>
     public uint[]? Pixels;
@@ -59,6 +67,16 @@ public readonly struct OverlayView
     {
         var r = Display.DisplayGeometry.ComputeDestRect(o, viewW, viewH);
         return new OverlayView(viewW, viewH, r.X, r.Y, r.W, r.H, o.CropLeft, o.CropTop, o.CroppedWidth, o.CroppedHeight);
+    }
+
+    /// <summary>The picture pixel under a view pixel; false (and -1, -1) when it is not over the picture.</summary>
+    public bool ToPicture(int vx, int vy, out int px, out int py)
+    {
+        px = py = -1;
+        if (DestW <= 0 || DestH <= 0 || vx < DestX || vy < DestY || vx >= DestX + DestW || vy >= DestY + DestH) return false;
+        px = CropLeft + (int)((vx - DestX) / ScaleX);
+        py = CropTop + (int)((vy - DestY) / ScaleY);
+        return true;
     }
 
     public float ScaleX => CropW > 0 ? DestW / (float)CropW : 1;

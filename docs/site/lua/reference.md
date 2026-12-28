@@ -95,6 +95,7 @@ change of system, on the Super NES, Game Boy Advance, Game Boy, Mega Drive, Mast
 | `emu.getscreenpixel(x, y)` -> r, g, b | The colour of a pixel of the last emulated frame (0-255 each). Raises `getscreenpixel: coordinates out of range` outside 0-255 x 0-239. |
 | `emu.reset()` | Presses the reset button; runs Mesen `reset` callbacks. Refused during netplay / hardcore. |
 | `emu.isnetplay()` -> boolean | Whether netplay is active. |
+| `emu.inputblocked()` -> string or nil | Why a script may not drive the game now (`"netplay is active"`, RetroAchievements hardcore), or nil. For practice tools that feed input: check it before starting, instead of waiting for `joypad.set` to raise. |
 | `emu.lagged()` -> boolean | Whether the last frame was a lag frame (the game did not read the controllers). Alias `emu.islagged()`. |
 | `emu.lagcount()` -> number | Lag frames since power-on. The same counter as the on-screen display; part of save states. |
 | `emu.setlagflag(bool)` | Overrides the lag flag of the current frame. Alias `emu.setislagged`. |
@@ -219,10 +220,12 @@ Colour arguments accept every [colour format](#colours). The BizHawk and FCEUX d
 | function | description |
 |---|---|
 | `gui.text(x, y, text, [color], [outline], [size])` | Text at `x, y` (top left). Default white with a black outline; `outline` `"clear"` = none. `size`: font pixels per NES pixel (default 1; in screen space screen pixels, default 2). `\n` starts a line. Called with a fifth argument that is a string but not a colour, it is BizHawk's `gui.text(x, y, text, color, anchor)` (see the [compatibility page](reference-compat.md#gui-bizhawk-and-fceux-names)). Alias `gui.drawtext`. |
+| `gui.text(x, y, text, options)` | Smooth text with an options table (`font`, `size`, `bold`, `color`, `back`, `outline`, `shadow`, `align`); see [Smooth text](canvas.md#smooth-text). Also for `gui.textbox`. |
+| `gui.font([font or options])` | Sets the face and style `gui.text`, `textbox`, `hud`, `hudbox` and `measure` use from now on: `"sans"`, `"bold"`, `"mono"` or an options table; `"pixel"` or no argument gives the 5x7 font back. Raises `font: unknown font '...' (sans, bold, mono, pixel)`. |
 | `gui.textbox(x, y, text, [color], [back], [size])` | Text on a box; `back` defaults to black at 69% opacity (`0xB0000000`). |
 | `gui.hud(anchor, text, [color], [outline], [size], [dx], [dy])` | Text anchored inside the picture. `anchor`: `tl` / `topleft`, `tr` / `topright`, `bl` / `bottomleft`, `br` / `bottomright`, `top`, `bottom`, `center` (also `t`, `b`, `c`, `middle`, `centre`; `-`, `_` and spaces are ignored). Consecutive calls to one anchor stack. `dx, dy`: offset in NES pixels. Raises `unknown hud anchor '...' (tl, tr, bl, br, top, bottom, center)`. |
-| `gui.hudbox(anchor, text, [color], [back], [size], [dx], [dy])` | Anchored text on a box. |
-| `gui.measure(text, [size])` -> w, h | The size `gui.text` would cover, in NES pixels: `(columns x 6 - 1) x size`, `(lines x 8 - 1) x size`. |
+| `gui.hudbox(anchor, text, [color], [back], [size], [dx], [dy])` | Anchored text on a box. `gui.hud` and `gui.hudbox` also take an options table as the third argument: `(anchor, text, options, [dx], [dy])`. |
+| `gui.measure(text, [size or options])` -> w, h | The size `gui.text` would cover, in NES pixels: `(columns x 6 - 1) x size`, `(lines x 8 - 1) x size` for the pixel font; with `gui.font` set or an options table, the smooth text's exact width and height (lines' tops to the last line's descender). |
 | `gui.box(x1, y1, x2, y2, [fill], [outline], [thickness])` | A rectangle with inclusive corners. No colours: a white outline. Only `fill`: a solid box (the outline is the fill colour, opaque). `nil` fill and an outline: outline only. `thickness` in NES pixels (default 1). Aliases `gui.rect`, `gui.drawbox`. |
 | `gui.drawrect(x, y, w, h, [line], [fill])` | BizHawk argument order: top left, width, height, outline (default white), fill. Alias `gui.drawRectangle`. |
 | `gui.line(x1, y1, x2, y2, [color], [thickness])` | Anti-aliased line, default white, thickness in NES pixels. Alias `gui.drawline`. |
@@ -232,7 +235,8 @@ Colour arguments accept every [colour format](#colours). The BizHawk and FCEUX d
 | `gui.graphreset([id])` | Forgets the values of one series, or of all. |
 | `gui.opacity(a)` | Multiplies the alpha of everything drawn afterwards by `a` (0-1, clamped). |
 | `gui.space([space])` -> string | `"nes"` (or `"game"`) / `"screen"` (or `"view"`, `"window"`); returns the current space. Raises `gui.space: use "nes" or "screen"`. |
-| `gui.margin(side)` -> surface | A surface for the bar beside the picture: `"left"`, `"right"`, `"top"`, `"bottom"`. Methods `size()` -> w, h (output pixels, as last drawn), `width()`, `height()`, and the drawing functions `text`, `textbox`, `box` / `rect`, `drawrect`, `line`, `pixel`, `circle`, `graph`, `measure`, `inputdisplay` in the bar's own output pixels, clipped to it. See [Drawing beside the picture](canvas.md#drawing-beside-the-picture-margins). Raises `gui.margin: use "left", "right", "top" or "bottom"`. |
+| `gui.mouse()` -> table | `{x, y, picturex, picturey, inside, left, right, middle}`: the pointer in the view's output pixels (bars included; -1 outside the view) and in picture pixels (-1 when not over the picture). |
+| `gui.margin(side)` -> surface | A surface for the bar beside the picture: `"left"`, `"right"`, `"top"`, `"bottom"`. Methods `size()` -> w, h (output pixels, as last drawn), `width()`, `height()`, and the drawing functions `text`, `textbox`, `box` / `rect`, `drawrect`, `line`, `pixel`, `circle`, `graph`, `measure`, `inputdisplay` in the bar's own output pixels, clipped to it, and `mouse()` -> `{x, y, inside, left, right, middle}`: the pointer in the bar's pixels (x = y = -1 when it is not over the bar; a touch on Android counts as the left button). See [Drawing beside the picture](canvas.md#drawing-beside-the-picture-margins). Raises `gui.margin: use "left", "right", "top" or "bottom"`. |
 | `gui.reserve([side], [px])` | Shrinks the picture so the bar on `side` is at least `px` output pixels; `px` 0 gives it back, no arguments clears all. Ignored under a TV or handheld frame. Cleared when the script stops. |
 | `gui.view()` -> table | The view as last drawn: `width`, `height`, and the picture's `x`, `y`, `picturewidth`, `pictureheight` (output pixels; zeros before the first draw). |
 | `gui.persist([on])` | `true` (or no argument): the drawing list is no longer cleared every frame. `false`: back to normal. |

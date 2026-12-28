@@ -84,8 +84,10 @@ public class LuaEnvironment
     }
 }
 
-/// <summary>Mouse state for scripts (emu.getMouseState, input.get): position in NES pixels (-1 = not over the picture) and buttons.</summary>
-public readonly record struct LuaMouse(int X, int Y, bool Left, bool Right, bool Middle);
+/// <summary>Mouse state for scripts (emu.getMouseState, input.get): position in NES pixels (-1 = not over the picture), buttons,
+/// and the position in the view's output pixels (the overlay's pixels, bars included; -1 = outside the view or not reported)
+/// for gui.mouse and the bars' m:mouse().</summary>
+public readonly record struct LuaMouse(int X, int Y, bool Left, bool Right, bool Middle, int ViewX = -1, int ViewY = -1);
 
 /// <summary>
 /// Lua scripting host (MoonSharp, Lua 5.2 dialect, FCEUX/BizHawk-flavoured API; see scripts/README in the repo).

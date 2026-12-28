@@ -340,6 +340,8 @@ public sealed partial class LuaHost
         });
         Fn(t, "reset", a => { RequireWritable("emu.reset"); Core.Reset(); return DynValue.Nil; });
         Fn(t, "isnetplay", a => B(_env.NetplayActive));
+        // why a script may not drive the game now (netplay, RetroAchievements hardcore), or nil: for practice tools that feed input
+        Fn(t, "inputblocked", a => _env.NetplayActive ? DynValue.NewString("netplay is active") : _env.WriteBlocked() is { } w ? DynValue.NewString(w) : DynValue.Nil);
 
         var dbg = NewTable();
         g["debugger"] = dbg;
@@ -603,8 +605,10 @@ public sealed partial class LuaHost
         g["gui"] = t;
         const uint White = 0xFFFFFFFF, Black = 0xFF000000;
 
+        RegisterFont(t); // LuaHost.Font.cs: gui.font, smooth text
         Fn(t, "text", a =>
         {
+            if (SmoothText(a, "text", false)) return DynValue.Nil;
             float x = (float)Num(a, 0, "text"), y = (float)Num(a, 1, "text");
             string s = Str(a, 2, "text");
             uint fg = Col(a, 3, "text", White);
@@ -615,6 +619,7 @@ public sealed partial class LuaHost
         });
         Fn(t, "textbox", a =>
         {
+            if (SmoothText(a, "textbox", true)) return DynValue.Nil;
             float x = (float)Num(a, 0, "textbox"), y = (float)Num(a, 1, "textbox");
             string s = Str(a, 2, "textbox");
             uint fg = Col(a, 3, "textbox", White);
@@ -626,6 +631,7 @@ public sealed partial class LuaHost
         // hud(anchor, text, [fg], [outline], [size]) / hudbox(anchor, text, [fg], [back], [size]): in-picture anchored, stacking, high-res text
         Fn(t, "hud", a =>
         {
+            if (SmoothHud(a, "hud", false)) return DynValue.Nil;
             var an = ParseAnchor(Str(a, 0, "hud"));
             string s = Str(a, 1, "hud");
             uint fg = Col(a, 2, "hud", White);
@@ -635,6 +641,7 @@ public sealed partial class LuaHost
         });
         Fn(t, "hudbox", a =>
         {
+            if (SmoothHud(a, "hudbox", true)) return DynValue.Nil;
             var an = ParseAnchor(Str(a, 0, "hudbox"));
             string s = Str(a, 1, "hudbox");
             uint fg = Col(a, 2, "hudbox", White);
@@ -644,6 +651,7 @@ public sealed partial class LuaHost
         });
         Fn(t, "measure", a =>
         {
+            if (SmoothMeasure(a) is { } m) return m;
             OverlayRenderer.Measure(Str(a, 0, "measure"), out int cols, out int lines);
             float size = (float)Num(a, 1, "measure", 1);
             return DynValue.NewTuple(D((cols * Font5x7.Advance - 1) * size), D((lines * Font5x7.LineHeight - 1) * size));
