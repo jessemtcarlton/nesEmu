@@ -39,7 +39,7 @@ BeamRacer.exe (src/NesEmu, Windows)           BeamRacer.Avalonia (src/BeamRacer.
 | Member | Windows app | Cross-platform app |
 |---|---|---|
 | `Keys` (key state by Windows virtual-key code), `AppActive`, `PositionalKeys` (keys by USB HID usage, for computer keyboards) | `GetAsyncKeyState`, the foreground window, Raw Input keyboard (`HidKeyboard`) | `Platform/KeyState.cs`, fed by the window's key events. `Platform/AvaloniaKeys.cs` maps Avalonia's physical keys to HID usages and to the US-layout virtual keys that the bindings use. All keys are released when the window loses focus. |
-| `CursorPosition` | `GetCursorPos` (mouse tilt) | none yet |
+| `CursorPosition` | `GetCursorPos` (mouse tilt) | `Platform/KeyState.cs`: the pointer's last place over the game view, in device pixels |
 | `Pads` (`IPadBackend`: devices, poll, player lights, rumble) | `InputDevices` (XInput, Raw Input HID, DualSense / DualShock 4 reports) | `Platform/SdlPads.cs` (SDL 3 gamepads: buttons, sticks, triggers, rumble, light bar colours) |
 | `OpenAudio` (`IHostAudio`) | `AudioOutput` (WASAPI, waveOut) | `Platform/SdlAudio.cs` (an SDL 3 audio stream, float stereo, 50 ms target) |
 | `CreateCamera` (`IHostCamera`, Pocket Camera) | Media Foundation (`MfCamera`) | `NoCamera` (no picture) |
@@ -99,9 +99,9 @@ unverified until someone runs it), **shared** (works through the shared host wit
 | Open a game from a file dialog (file types from the registered platforms: every system, plugins, .chd and the other CD images, .zip) | built (the selftest checks the type list) |
 | Open a raw Atari computer cartridge (.rom / .bin) | built (File > Open an Atari computer cartridge...) |
 | Open a game from the command line (`BeamRacer.Avalonia game.nes`) | built |
-| Library: scan, cache, filter, play | built (the scan and cache code is the shared library code, tested by `libtest`) |
-| Library: box art, favourites, systems sidebar, firmware box, patches | no |
-| Recent files menu | no (opening a game records it in `RecentFiles`, as the Windows app does) |
+| Library: scan, cache, filter, play | done (selftest on a folder of its own: the scan, search, sort, Enter / double click; the scan and cache code is the shared library code, tested by `libtest`) |
+| Library: box art, favourites, systems sidebar, firmware box, patches | done (selftest: the Systems view's tiles with a firmware-only system, the system filter, the BIOS / firmware section, region and mapper filters, Favourites / Recent / All and folder views, Ctrl+1 to Ctrl+9, Ctrl+D, Esc, sortable columns, the preview from a screenshot, the right-click menu, a patched game's own entry, every tooltip; the box art download is the shared `BoxArtCache`, unverified here: the selftest never goes online) |
+| Recent files menu | done (File > Recent games, a patched game by its name, Clear the list; a missing game warns and leaves the list; selftest) |
 | Every built-in core | shared; selftest-checked: NES, Game Boy, Mega Drive, PC Engine, Super NES, Game Boy Advance |
 | Plugin platforms (built-in Atari plugin, plugin DLLs) | shared; the selftest checks that the Atari platforms are registered and runs the Atari 2600. Plugin DLLs load with no trust prompt (the Plugins dialog is missing): only plugins already allowed in the settings run. |
 | Firmware (BIOS) and model / region choices from the settings | shared (`HostStartup.ApplyFirmwareChoices`, `AppSession.ApplySettings`); no dialogs to pick files |
@@ -121,18 +121,18 @@ unverified until someone runs it), **shared** (works through the shared host wit
 | Crop, rotation, Game Boy palette | crop and rotation follow the settings (no menu); Game Boy colours in the menu |
 | HD packs | the composer has the HD path; loading packs needs the HD pack menu (no) |
 | Slowdown indicator | built |
-| GPU shaders (CRT and frame shaders), HDR | no: see "Shaders" below |
-| On-screen messages, input display | no |
+| GPU shaders (CRT and frame shaders), HDR | built, a preview (View > Renderer > GPU shaders): the Windows app's filter programs as Skia SkSL runtime effects from the same shader body (`ShaderSources.Sksl`), drawn where Skia has a GPU; without one (software rendering) the CPU filters draw. The selftest checks that every program compiles as SkSL and that the view falls back to the CPU picture; running the shaders on a GPU is unverified (the headless selftest has no GPU and the app is never run interactively here). TV frames (View > TV frame, with the handhelds' frames) are drawn in both paths (selftest). HDR output: Windows app only (Avalonia has no HDR swap chain) |
+| On-screen messages, input display | done: the HUD (FPS, frame and lag counters, re-record count, movie mode, achievement lines) is the shared `HudText` both apps draw; the input display (text or diagram, corner, size, opacity, players) is the shared `InputDisplayRenderer` overlay; View > On-screen display and its hotkeys (selftest: the lines, both looks, the hotkeys on and off, a shot) |
 | Lua overlays | yes (GameView.DrawScriptOverlay) |
-| VR (OpenXR) | no |
+| VR (OpenXR) | Windows app only, by design: OpenXR there runs on Direct3D 11 swap chains (`Vr/*`); this app has no VR path |
 
 ### Sound
 
 | Feature | Status |
 |---|---|
-| Sound output | done (selftest: SDL stream open, the frames reach it; at least one game is not silent) |
-| Stereo / mono, pitch correction, the shared audio chain | shared (the settings apply at start-up; no menu) |
-| Device choice, latency setting, sound dialog | no |
+| Sound output | done (selftest: SDL stream open, the frames reach it; at least one game is heard; a silent NES test ROM such as nestest counts when a pulse tone started on its APU reaches the device) |
+| Stereo / mono, pitch correction, the shared audio chain | done: Emulation > Sound > Stereo / Mono, as the Windows app; pitch correction and the audio chain are shared host code |
+| Device choice, latency setting, sound dialog | not applicable: the Windows app has none either (both play on the system's default device; the latency follows the host's pacing) |
 
 ### Input
 
@@ -145,8 +145,8 @@ unverified until someone runs it), **shared** (works through the shared host wit
 | SDL gamepads: buttons, sticks, rumble, light bars | built |
 | DualSense / DualShock 4 extras (adaptive triggers, motion tilt, touchpad) | no |
 | Mouse buttons | built |
-| Light guns, mouse aim, paddles, mouse tilt | no (no cursor position yet) |
-| Controllers dialog (rebinding) | no: bindings made in the Windows app apply |
+| Light guns, mouse aim, paddles, mouse tilt | done: the shared `PointerDevices` (BeamRacer.Host) drives the Zapper, the Master System Light Phaser, the Arkanoid paddle and the scripts' mouse in both apps; Input > Port 1 / Port 2 / Expansion port / Four Score / Auto-select devices / Turbo rate (the shared `InputSetup`); mouse tilt reads the pointer's place (selftest: Zapper aim and off-screen shot, paddle travel, the turbo hotkey, the pointer's place) |
+| Controllers dialog (rebinding) | done: Input > Controllers, buttons & hotkeys, the Players, Buttons (with the controller diagram) and Hotkeys tabs over the shared `ControllersEditor` that the Windows app's dialog now uses too; keys from the window's own key events, SDL pads polled, the shared `CaptureTracker` (selftest: the three tabs shot, 217 tooltips, a key and a hotkey with Ctrl captured, Esc and Delete, a capture from the diagram, a conflict, swapping players, OK in effect and saved). The computer keyboard tab (Family BASIC, C64, MSX, FM Towns key maps) is not in this app yet: maps made in the Windows app apply |
 
 ### Time
 
@@ -157,7 +157,7 @@ unverified until someone runs it), **shared** (works through the shared host wit
 | Pause, frame advance, reset, power cycle | done (selftest uses pause and frame advance) |
 | Fast forward (hold and toggle), slow motion, speed | built |
 | Rewind (hold the key) | built (the rewind itself is shared host code) |
-| Rewind settings: speed, history length with its memory, save states that keep the history; shoulder-button roles | built (Emulation > Rewind settings; the shoulder roles are in that submenu, as the app has no controllers dialog yet) |
+| Rewind settings: speed, history length with its memory, save states that keep the history; shoulder-button roles | built (Emulation > Rewind settings; the shoulder roles are in that submenu and on the Controllers window's Hotkeys tab) |
 | Run-ahead, reduce slowdown, 50 Hz at 60 Hz | shared (settings apply; only "50 Hz at 60 Hz" is in the menu) |
 | Enhancements of the other consoles (sprite limit, overclock, colour correction; docs/site/manual/enhancements.md) | built (Emulation > *system*: enhancements, one submenu per family, shown for its systems; the same `Settings.Enhancements` as the Windows app; the host applies them, `EnhancementGate`) |
 | Layer switches (View > Layers; docs/site/manual/display.md#layers) | built (View > Layers: a check item per layer of the running system, In front, the priority options, Reset all and the running system's sprite limit, which left the Emulation menu; the same `LayerSettings` on the shared host; greyed out with the reason in netplay, movies and hardcore mode) |
@@ -170,12 +170,12 @@ unverified until someone runs it), **shared** (works through the shared host wit
 | Screenshots (PNG) | built |
 | Built-in help (contents, search, pages, Back and Forward, links by keyboard, F1 context help) | done: the selftest opens the window headless (Avalonia.Headless with Skia), checks the search box's hint contrast, the context targets, Back, Forward, Alt+Left and Alt+Right, Tab between links and Enter on one, and F1 in the Library, and saves screenshots |
 | Video recording | no (Media Foundation is Windows-only; see below) |
-| Movies, TAS editor | no |
-| Netplay | no (the protocol is shared; the dialogs are missing) |
-| RetroAchievements | no (the session is shared; the login and lists are missing) |
+| Movies, TAS editor | movies done: File > Movie (record from power on or from now, play .nesmov / FCEUX .fm2 / BizHawk .bk2, play from start, stop, read-only, export as .fm2; the play-from-start and read-only hotkeys), the loader shared with the Windows app (`MovieFiles`); selftest records, stops, plays from the start, exports .fm2 and plays it back. No TAS editor or .bk2 export yet |
+| Netplay | done: the Netplay menu (host, join, disconnect, session speed, statistics, sending games, No-Intro DAT names) and the Host / Join and statistics windows, on a model shared with the Windows app (`NetplayDialog`, `NetplayJoinProvider`). Selftest: the windows shot with their tips, the speed box's refusals, and a real loopback session (this app hosts, a second host in the process joins with its game found in its recent files), the statistics, session speed 125% on both sides, disconnect. Between two computers, and with the Windows app: unverified |
+| RetroAchievements | done: Tools > RetroAchievements (user line, log in / out, switch user, profile and game pages, hardcore mode asked as in the Windows app) and the Achievements & leaderboards window (picture, badges, game line, rows that open their pages), texts shared with the Windows app (`AchievementTexts`); popups in the game window. Selftest against the shared in-process stand-in server (`RaStandIn`, also the Windows app's): login, token kept, set fetched, popup, the window's lines, badges, links, hardcore on and off, logout, shots. No Windows notifications or unlock sound (Windows app only) |
 | Lua scripting | partly: Tools > Run a Lua script…, Restart, Stop (no editor or console window) |
 | Debugger, memory / pattern / nametable viewers, RAM search, cheats, CDL | no |
-| Patches (IPS / BPS / UPS) | no |
+| Patches (IPS / BPS / UPS) | done (File > Patch: apply, open a game with a patch, remove, the remembered patches of the game, the battery-save copy question, a patch dropped on the window; selftest opens a game with an IPS patch and removes it) |
 | Pocket Camera, Game Boy sensors | no camera (`NoCamera`); tilt from the controller only |
 | Windows toasts | Windows-only; an SDL or desktop notification later |
 | Themes, translations of the "Night Drive" look | Fluent dark theme for now |
@@ -184,7 +184,7 @@ unverified until someone runs it), **shared** (works through the shared host wit
 
 | Area | Files | Cross-platform replacement |
 |---|---|---|
-| Presentation | `Controls/D3DRenderer.cs`, `Controls/DisplayControl*.cs`, `Controls/HdrOutput.cs`, `DisplayTiming.cs` (DWM) | `GameView` (CPU path) now; a GPU path later |
+| Presentation | `Controls/D3DRenderer.cs`, `Controls/DisplayControl*.cs`, `Controls/HdrOutput.cs`, `DisplayTiming.cs` (DWM) | `GameView`: the CPU path, and `GpuPicture` (the same shaders in SkSL); no HDR |
 | Sound | `AudioOutput.cs` (waveOut), `WasapiOutput.cs` | `SdlAudio` |
 | Controllers | `InputDevices.cs`, `InputDevices.PlayStation.cs` (XInput, Raw Input HID, DualSense / DualShock 4 reports) | `SdlPads` |
 | Keyboard | `Win32Keys.cs` (`GetAsyncKeyState`), `HidKeyboard.cs` (Raw Input), `MainForm.Keyboard.cs` | `KeyState`, `AvaloniaKeys` |
@@ -198,19 +198,19 @@ unverified until someone runs it), **shared** (works through the shared host wit
 Already shared (no change needed): everything in `src/NesCore` (cores, states, movies, netplay, RetroAchievements, Lua,
 library, filters and geometry, video composer, PNG writer, audio chain), and now `src/BeamRacer.Host`.
 
-## Shaders (a later milestone)
+## Shaders
 
-The Windows app's GPU path draws the frame through HLSL pixel shaders in Direct3D 11. Two ways to port it:
+The Windows app draws the frame through HLSL pixel shaders in Direct3D 11, Android through GLSL ES in OpenGL ES 3; both come
+from one body (`src/NesCore/Display/Shaders/filters.fxh`) and a prelude per language. The cross-platform app adds a third
+prelude, `prelude.sksl`, for Skia's runtime effects (SkSL): Avalonia draws with Skia, on OpenGL, Vulkan, Metal or Direct3D
+(through ANGLE), and a custom draw operation (`ICustomDrawOperation` with `ISkiaSharpApiLeaseFeature`, `GpuPicture.cs`) runs
+the program over the destination rectangle in device pixels. SkSL has no preprocessor, so `ShaderPreprocessor` expands the
+body's `#define` and `#if` first; SkSL also takes no `int2` parameter and returns no struct, so the body keeps to that
+(the CRT rows and weights come back through `out` parameters; the Windows app's GPU shots are unchanged by it).
 
-- **Avalonia's own GPU drawing.** Avalonia draws with Skia on OpenGL, Vulkan, Metal or Direct3D (through ANGLE). Skia's runtime
-  effects (SkSL, through SkiaSharp's `SKRuntimeEffect`) run a pixel shader inside Avalonia's drawing from a custom draw
-  operation (`ICustomDrawOperation` with `ISkiaSharpApiLeaseFeature`). The CRT and filter shaders are per-pixel maths on one
-  texture, so they translate from HLSL to SkSL nearly line by line. This keeps one renderer on every OS.
-- **A surface of our own.** `OpenGlControlBase` (Avalonia's OpenGL control) or a Silk.NET OpenGL / Vulkan surface hosted
-  in the window gives full control (render targets, the multi-pass NTSC, HDR), at the cost of a second renderer per OS
-  (OpenGL is deprecated on macOS).
-
-The first is the likely next step; the second only if a shader needs more than one pass that SkSL cannot express.
+SkiaSharp 2.88 cannot run a runtime effect on Skia's CPU backend (the process stops with an illegal instruction, even for an
+empty effect), so the shaders run only where the lease has a GPU context; otherwise the view draws the CPU filters. The
+signal stage (composite, S-Video, RF) stays on the CPU, as in the Windows app. Running the shaders on a GPU is unverified.
 
 ## Building
 
@@ -238,7 +238,7 @@ silent "dummy" sound driver. For each game it:
 
 1. opens the game and runs 300 frames at full speed (and on, up to 1800 frames, while the picture is still black: a disc
    booting);
-2. checks that the sound reaches the device (and, once over all the games, that some game is not silent);
+2. checks that the sound reaches the device (and, once over all the games, that some game is heard: a silent NES test ROM gets a pulse tone started on its APU, which must reach the device);
 3. checks that the menus show exactly that system's items (and, once, that the Open game file types include every system,
    `.chd` and the Atari computers' files);
 4. draws the picture through every CPU filter and checks it is not blank, saving a PNG to the out folder;

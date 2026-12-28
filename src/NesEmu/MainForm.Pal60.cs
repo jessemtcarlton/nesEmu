@@ -37,9 +37,9 @@ public sealed partial class MainForm
     /// same frame everywhere). Below 100% is refused when a player is in RetroAchievements hardcore mode.</summary>
     ToolStripMenuItem BuildSessionSpeedMenu()
     {
-        var menu = new ToolStripMenuItem("Session s&peed") { ToolTipText = "Every player runs at this speed (the music keeps its pitch). Only the host can change it."};
+        var menu = new ToolStripMenuItem("Session s&peed") { ToolTipText = NetplayDialog.SessionSpeedTip };
         var items = new List<(int, ToolStripMenuItem)>();
-        foreach (int pct in new[] { 50 }.Concat(NetplaySession.SpeedPresets).Concat(new[] { 250, 300 }))
+        foreach (int pct in NetplayDialog.SessionSpeeds)
         {
             int p = pct;
             var it = new ToolStripMenuItem(p + "%", null, (_, _) =>
@@ -56,8 +56,9 @@ public sealed partial class MainForm
             foreach (var (p, it) in items)
             {
                 it.Checked = np != null && np.SpeedPercent == p;
-                it.Enabled = np is { Role: NetplayRole.Host } && !(np.AnyHardcore && p < 100);
-                it.Text = p + "%" + (it.Enabled ? "" : np is null ? " - not in netplay" : np.Role != NetplayRole.Host ? " - only the host can change it" : " - off in hardcore mode");
+                string block = NetplayDialog.SessionSpeedBlock(np, p);
+                it.Enabled = block.Length == 0;
+                it.Text = p + "%" + block;
             }
         };
         return menu;

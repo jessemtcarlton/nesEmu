@@ -31,6 +31,9 @@ public sealed class Settings
     public int TasAutosaveMinutes { get; set; } = 2;
     /// <summary>Game view renderer: "D3D11" (GPU shaders, vsync-locked pacing; falls back to GDI if unavailable) or "GDI".</summary>
     public string Renderer { get; set; } = "D3D11";
+    /// <summary>Cross-platform app (View &gt; Renderer): draw the picture with the shared filter shaders through Skia (only where Skia
+    /// draws on a GPU; otherwise, and when off, the CPU filters). Off by default while it is a preview.</summary>
+    public bool SkiaShaders { get; set; }
     /// <summary>HDR monitors (Direct3D): 0 = automatic (FP16 scRGB output that looks exactly like SDR, so Windows Auto HDR is
     /// not applied), 1 = always 8-bit SDR output (the old path).</summary>
     public int HdrOutput { get; set; }

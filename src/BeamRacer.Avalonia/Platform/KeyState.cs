@@ -46,6 +46,19 @@ sealed class KeyState : KeyReader, IPositionalKeys
     /// <summary>UI thread: a mouse button (Vk.LButton, RButton, MButton) went down or up.</summary>
     public void SetMouse(int vk, bool down) { if (Vk.IsMouse(vk)) Volatile.Write(ref _vk[vk], down); }
 
+    long _cursor = long.MinValue; // x in the high half, y in the low; MinValue = not over the window
+
+    /// <summary>UI thread: the pointer's place in the window, in device pixels (mouse tilt reads its moves).</summary>
+    public void SetCursor(int x, int y) => Interlocked.Exchange(ref _cursor, ((long)x << 32) | (uint)y);
+
+    /// <summary>The pointer's last place in the window (false: never over it).</summary>
+    public bool Cursor(out int x, out int y)
+    {
+        long v = Interlocked.Read(ref _cursor);
+        x = (int)(v >> 32); y = (int)v;
+        return v != long.MinValue;
+    }
+
     /// <summary>Lets go of every key and button.</summary>
     public void ReleaseAll()
     {

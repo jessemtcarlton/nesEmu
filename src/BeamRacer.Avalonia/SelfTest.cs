@@ -22,9 +22,11 @@ namespace BeamRacer.CrossPlatform;
 /// context targets, F1, Back and Forward, the keyboard walk through links, the search hint), the library and the main window.
 /// Exit code 0 = every check passed. Never drives the screen or the GPU.
 /// </summary>
-static class SelfTest
+static partial class SelfTest
 {
     static int _fail, _heard;
+    static bool _toneChecked;
+    static bool _hudChecked;
 
     static void Check(bool ok, string what)
     {
@@ -41,6 +43,7 @@ static class SelfTest
         CaptureAudio? capture = null;
         using var session = AppSession.Create(testRun: true, audio: rate => capture = new CaptureAudio(new SdlAudio(rate)));
         var host = session.Host;
+        session.Settings.Library.ShowOnStartup = false; // the main window's shot must not open (and scan) a real library folder
         Console.WriteLine("selftest: audio " + host.AudioInfo);
         Check(capture != null && capture.Available, "SDL audio stream open (dummy driver)");
         session.Platform.Controllers.Poll();
@@ -62,10 +65,11 @@ static class SelfTest
         Check(lib.Files.Count > 20 && lib.Page(NesCore.Help.HelpLibrary.Home) != null && lib.Contents.Count == 3 && lib.Search("rewind").Count > 0,
             $"help: {lib.Files.Count} embedded files, {lib.Contents.Count} parts, the contents and search work");
         Check(menus.SelectMany(m => m.All()).Any(n => n.Text == "BeamRacer _help…" && n.Click != null), "help: Help > BeamRacer help is in the menus");
-        Windows(session, commands, ui, outDir);
+        DescriptionAudit(menus);
+        Windows(session, commands, ui, rom, outDir);
         host.SpeedPercent = 0; // as fast as it goes
         foreach (var game in new[] { rom }.Concat(also)) RunGame(session, commands, ui, menus, capture, game, outDir);
-        Check(_heard > 0, $"sound not silent in {_heard} of {also.Count + 1} games");
+        Check(_heard > 0, $"sound not silent in {_heard} of {also.Count + 1} games (a silent NES test ROM counts when its APU tone is heard)");
         Console.WriteLine(_fail == 0 ? $"selftest ok: out={Path.GetFullPath(outDir)}" : $"selftest: {_fail} failure(s)");
         return _fail == 0 ? 0 : 1;
     }
@@ -92,8 +96,35 @@ static class SelfTest
             // a test ROM may be silent: the device must get the frames; one of the games must be heard
             Check(capture.Frames > 0, $"{tag}: {capture.Frames} sound frames queued, peak {capture.Peak:0.0000}");
             if (capture.Peak > 1e-4f) _heard++;
+            else if (host.NesActive && !_toneChecked)
+            {
+                // a silent test ROM (nestest): a pulse tone started on the APU must reach the device, so the sound path is
+                // checked whatever the games given
+                _toneChecked = true;
+                lock (host.EmuLock)
+                {
+                    host.Nes.Apu.WriteRegister(0x4015, 0x01); // pulse 1 on
+                    host.Nes.Apu.WriteRegister(0x4000, 0xBF); // duty 50 %, constant volume 15
+                    host.Nes.Apu.WriteRegister(0x4002, 0xFD); // about 440 Hz
+                    host.Nes.Apu.WriteRegister(0x4003, 0x08); // timer high, length counter loaded
+                }
+                capture.Reset();
+                long end = Interlocked.Read(ref host.FramesRun) + 20;
+                var tw = Stopwatch.StartNew();
+                while (Interlocked.Read(ref host.FramesRun) < end && tw.Elapsed.TotalSeconds < 10) Thread.Sleep(5);
+                bool tone = capture.Peak > 1e-4f;
+                Check(tone, $"{tag}: a pulse tone started on the APU reaches the sound device (peak {capture.Peak:0.0000})");
+                if (tone) _heard++;
+                lock (host.EmuLock) host.Nes.Apu.WriteRegister(0x4015, 0x00);
+            }
         }
         MenuScope(menus, system);
+        if (!_hudChecked) HudChecks(session, commands, tag);
+        if (!_gpuChecked && host.NesActive) GpuChecks(session, commands, tag);
+        if (!_inputChecked && host.NesActive) InputChecks(session, commands, tag);
+        if (!_movieChecked && host.NesActive) MovieChecks(session, commands, ui, menus, tag, outDir);
+        if (!_netplayChecked && host.NesActive) NetplayChecks(session, commands, ui, menus, rom);
+        if (!_raChecked && host.NesActive) AchievementChecks(session, commands, ui, menus);
 
         // a disc or a computer may still be booting with a black screen: run on (up to 1800 frames) until the picture lights
         var composer = new PictureComposer();
@@ -150,17 +181,10 @@ static class SelfTest
     /// box's hint readable on its fill, and the contents tree without a sideways scroll bar; then the library
     /// (avalonia-library.png) and the main window (avalonia-main.png) shots for the eye.
     /// </summary>
-    static void Windows(AppSession session, AppCommands commands, TestUi ui, string outDir)
+    static void Windows(AppSession session, AppCommands commands, TestUi ui, string rom, string outDir)
     {
         AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
-        void Pump() { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); Dispatcher.UIThread.RunJobs(); }
-        Avalonia.Media.Imaging.WriteableBitmap? Shot(Window w, string name)
-        {
-            Pump();
-            var frame = w.CaptureRenderedFrame();
-            frame?.Save(Path.Combine(outDir, name + ".png"));
-            return frame;
-        }
+        _outDir = outDir;
         object? Focused(Window w) => TopLevel.GetTopLevel(w)?.FocusManager?.GetFocusedElement();
 
         var help = new HelpWindow("");
@@ -236,12 +260,29 @@ static class SelfTest
         help.Close();
         Pump();
 
+        LibraryChecks(session, commands, ui, rom, outDir, Pump, (w, name) => { using (Shot(w, name)) { } });
+        ControllersChecks(session, commands);
+
         var main = new MainWindow(session, null);
         main.Show();
         Pump();
         using (Shot(main, "avalonia-main")) { }
         main.Close();
         Pump();
+    }
+
+    static string _outDir = ".";
+
+    /// <summary>Runs the UI thread's queued work and one render tick (headless).</summary>
+    static void Pump() { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); Dispatcher.UIThread.RunJobs(); }
+
+    /// <summary>A window's picture as drawn off screen, saved as &lt;name&gt;.png in the out folder.</summary>
+    static Avalonia.Media.Imaging.WriteableBitmap? Shot(Window w, string name)
+    {
+        Pump();
+        var frame = w.CaptureRenderedFrame();
+        frame?.Save(Path.Combine(_outDir, name + ".png"));
+        return frame;
     }
 
     /// <summary>The best contrast inside a text box's area of a shot against the box's own fill (sampled at its right end, where
@@ -346,12 +387,33 @@ static class SelfTest
         /// <summary>The help page last asked for (F1).</summary>
         public string? HelpTarget { get; private set; }
         public void OpenGameDialog(ConsoleSystem? asSystem = null) { }
-        public void ShowLibrary() { }
+        public void ShowLibrary(bool systemsIfMany = false) { }
+        public void ShowControllers() { }
         public void ShowHelp(string target) => HelpTarget = target;
         public void Exit() { }
         public void Status(string text) { Last = text; Console.WriteLine("selftest: status: " + text); }
         public void ChooseGwArtworkFolder() { }
         public void OpenLuaDialog() { }
+        /// <summary>The last warning shown.</summary>
+        public string? Warning { get; private set; }
+        public void Warn(string title, string text) { Warning = text; Console.WriteLine("selftest: warning: " + text.Split('\n')[0]); }
+        /// <summary>The answer to every question (and the questions asked).</summary>
+        public bool Answer { get; set; }
+        public List<string> Questions { get; } = [];
+        public Task<bool> Ask(string title, string text) { Questions.Add(text); return Task.FromResult(Answer); }
+        /// <summary>The files the next file dialogs return, in order (none left: cancelled).</summary>
+        public Queue<string> Files { get; } = new();
+        public Task<string?> PickFile(string title, IReadOnlyList<(string Name, string[] Patterns)> types, string? folder) => Task.FromResult(Files.Count > 0 ? Files.Dequeue() : null);
+        public int RaLogins { get; set; }
+        public List<bool> NetplayShown { get; } = [];
+        public void ShowNetplay(bool host) => NetplayShown.Add(host);
+        public void ShowNetplayStats() { }
+        public Task<string?> PickFolder(string title) => Task.FromResult(Files.Count > 0 ? Files.Dequeue() : null);
+        public void ShowRaLogin() => RaLogins++;
+        public void ShowAchievements() { }
+        public List<string> Opened { get; } = [];
+        public Task<bool> OpenUrl(string url) { Opened.Add(url); return Task.FromResult(true); }
+        public Task<string?> PickSaveFile(string title, (string Name, string[] Patterns) type, string suggestedName) => Task.FromResult(Files.Count > 0 ? Files.Dequeue() : null);
     }
 
     /// <summary>The sound device with a tap: the loudest sample queued since <see cref="Reset"/>.</summary>

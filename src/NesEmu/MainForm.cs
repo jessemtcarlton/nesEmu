@@ -400,16 +400,7 @@ public sealed partial class MainForm : Form
         input.DropDownItems.Add(BuildAutoMenu());
         input.DropDownItems.Add(NesOnly(_micItem));
         SetTurbo(_settings.TurboRate);
-        if (_settings.ZapperPort != 0 && _settings.Port1 == 0 && _settings.Port2 == 0)
-        {
-            if (_settings.ZapperPort == 1) _settings.Port1 = (int)PortDevice.Zapper; else _settings.Port2 = (int)PortDevice.Zapper;
-            _settings.ZapperPort = 0;
-        }
-        _manualConfig = new InputConfig
-        {
-            Port1 = (PortDevice)_settings.Port1, Port2 = (PortDevice)_settings.Port2,
-            Expansion = (ExpansionDevice)_settings.Expansion, FourScore = _settings.FourScore,
-        };
+        _manualConfig = InputSetup.Manual(_settings);
         SetInputConfig(_manualConfig, false);
 
         var disk = new ToolStripMenuItem("&Disk");
@@ -539,8 +530,7 @@ public sealed partial class MainForm : Form
 
     void SetTurbo(int hz)
     {
-        _settings.TurboRate = hz;
-        Host.Sampler.TurboPeriod = Math.Max(2, 60 / hz);
+        InputSetup.SetTurbo(Host, _settings, hz);
         foreach (var (r, it) in _turboItems) it.Checked = r == hz;
     }
 
@@ -550,13 +540,11 @@ public sealed partial class MainForm : Form
         if (persist)
         {
             _manualConfig = c;
-            _settings.Port1 = (int)c.Port1; _settings.Port2 = (int)c.Port2; _settings.Expansion = (int)c.Expansion; _settings.FourScore = c.FourScore;
+            InputSetup.Store(_settings, c);
             _settings.Save();
         }
         Host.SetInputConfig(c);
-        bool Is(PortDevice d) => !c.FourScore && (c.Port1 == d || c.Port2 == d);
-        RefreshPointerDevice(); // the Zapper (or a Master System game's Light Phaser): MainForm.Consoles.cs
-        _display.PaddleActive = Is(PortDevice.Arkanoid) || c.Expansion == ExpansionDevice.ArkanoidFamicom;
+        RefreshPointerDevice(); // the Zapper (or a Master System game's Light Phaser) and the Arkanoid paddle: MainForm.Consoles.cs
         for (int p = 0; p < 2; p++)
             foreach (var (d, it) in _portItems[p]) it.Checked = !c.FourScore && (int)(p == 0 ? c.Port1 : c.Port2) == d;
         foreach (var (e, it) in _expItems) it.Checked = (int)c.Expansion == e;
@@ -569,10 +557,10 @@ public sealed partial class MainForm : Form
     {
         var cart = Host.Nes.Cart;
         if (cart == null) return;
-        var c = _settings.AutoDevices ? InputDb.Suggest(cart) : null;
-        SetInputConfig(c ?? _manualConfig, false);
-        if (c != null) _statusLabel.Text = "Input devices: " + c.Value;
-        if (c?.Expansion == ExpansionDevice.FamilyBasicKeyboard)
+        var c = InputSetup.ForGame(Host, _settings, out bool suggested);
+        SetInputConfig(suggested ? c : _manualConfig, false);
+        if (suggested) _statusLabel.Text = "Input devices: " + c;
+        if (suggested && c.Expansion == ExpansionDevice.FamilyBasicKeyboard)
             _statusLabel.Text = "Family BASIC keyboard plugged in: " + _inputMap.HotkeyText(Hotkey.ToggleFamilyKeyboard) + " (Input > Family BASIC keyboard mode) types on it";
     }
 

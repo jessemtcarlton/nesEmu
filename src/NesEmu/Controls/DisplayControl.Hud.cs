@@ -17,9 +17,9 @@ public sealed unsafe partial class DisplayControl
     /// <summary>Repaint with the current front buffer / HUD, also while paused (the Direct3D view presents it from the idle loop).</summary>
     public void Redraw() { _gpuDirty = true; Invalidate(); }
 
-    readonly record struct HudLine(string Text, Color Color, bool Mono);
-
     static readonly Color HudYellow = Color.Yellow, HudWhite = Color.White, HudRed = Color.FromArgb(255, 80, 80), HudGreen = Color.FromArgb(110, 255, 110), HudCyan = Color.FromArgb(120, 220, 255);
+
+    static Color HudDrawColor(HudColor c) => c switch { HudColor.Yellow => HudYellow, HudColor.Red => HudRed, HudColor.Green => HudGreen, HudColor.Cyan => HudCyan, _ => HudWhite };
 
     /// <summary>Size of the slowdown indicator in game pixels (a red square at the visible picture's top left).</summary>
     const int AlertSize = NesCore.Display.SlowdownMark.Size;
@@ -27,27 +27,8 @@ public sealed unsafe partial class DisplayControl
     /// <summary>Paints the slowdown indicator into a picture buffer of w x h covering the whole 256x240 frame (any scale).</summary>
     static void MarkAlert(uint[] buf, int w, int h, NesCore.Display.DisplayOptions o) => NesCore.Display.SlowdownMark.Paint(buf, w, h, o);
 
-    List<HudLine> HudLines(bool gpu)
-    {
-        var lines = new List<HudLine>(8);
-        if (ShowFps)
-            lines.Add(new($"{_host.Fps:0.0} fps" + (_host.RateText is { Length: > 0 } rt ? " " + rt : "") + (_host.Paused ? " (paused)" : _host.IsFastForwarding ? " (FF)" : gpu && _host.PacingLocked ? " (vsync)" : ""), HudYellow, false));
-        // RetroAchievements popups (unlocks, progress, leaderboard attempts) and running leaderboard trackers
-        foreach (var (text, kind) in _host.AchievementOsdLines())
-            lines.Add(new(text, kind switch
-            {
-                NesCore.Achievements.RaNotificationKind.Unlocked or NesCore.Achievements.RaNotificationKind.Mastered => HudYellow,
-                NesCore.Achievements.RaNotificationKind.Error or NesCore.Achievements.RaNotificationKind.LeaderboardFailed => HudRed,
-                NesCore.Achievements.RaNotificationKind.LeaderboardStarted or NesCore.Achievements.RaNotificationKind.LeaderboardSubmitted => HudCyan,
-                NesCore.Achievements.RaNotificationKind.Progress => HudGreen,
-                _ => HudWhite,
-            }, false));
-        var osd = Osd;
-        if (osd == OsdItems.None || !_host.IsLoaded) return lines;
-        foreach (var l in NesCore.Osd.Lines(osd, _host.OsdNow())) // the shared OSD text (NesCore/Osd.cs, also used by Android)
-            lines.Add(new(l.Text, l.Color switch { OsdColor.Red => HudRed, OsdColor.Green => HudGreen, OsdColor.Cyan => HudCyan, _ => HudWhite }, l.Mono));
-        return lines;
-    }
+    /// <summary>The HUD's lines (the shared <see cref="HudText"/>: FPS, achievement popups, the on-screen display).</summary>
+    List<HudLine> HudLines(bool gpu) => HudText.Lines(_host, Osd, ShowFps, gpu);
 
     Font? _monoFont;
     int _monoDpi;
@@ -65,7 +46,7 @@ public sealed unsafe partial class DisplayControl
         {
             var f = l.Mono ? mono : text;
             var sz = g.MeasureString(l.Text, f);
-            using var br = new SolidBrush(l.Color);
+            using var br = new SolidBrush(HudDrawColor(l.Color));
             g.DrawString(l.Text, f, Brushes.Black, x + sh, y + h + sh);
             g.DrawString(l.Text, f, br, x, y + h);
             w = Math.Max(w, sz.Width);
@@ -86,7 +67,7 @@ public sealed unsafe partial class DisplayControl
     static string HudKey(List<HudLine> lines)
     {
         var sb = new StringBuilder();
-        foreach (var l in lines) sb.Append(l.Text).Append('\u0001').Append(l.Color.ToArgb()).Append('\n');
+        foreach (var l in lines) sb.Append(l.Text).Append('\u0001').Append((int)l.Color).Append('\n');
         return sb.ToString();
     }
 

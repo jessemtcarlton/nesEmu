@@ -39,6 +39,10 @@ The host's game is looked for in your library and recent files (any dump of it: 
 a patch the host plays with is sent to you. Your controller 1 becomes the player number the host gives you (2-4)." Then
 **Connect**. You do not need to load the game first.
 
+The cross-platform desktop app (preview) has the same **Netplay** menu and Host / Join windows, statistics and session
+speed, and plays with the Windows app (the protocol is shared); it was tested against itself on one PC (unverified between
+two computers, and between it and the Windows app).
+
 ## Android
 
 ☰ > **Movie & netplay** > **Netplay…** opens "Netplay (rollback, 2-5 players)": **Host** / **Join**, the address

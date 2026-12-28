@@ -181,6 +181,10 @@ the console's, and the choice comes back afterwards.
   - **Sync: variable refresh (G-Sync / FreeSync)**.
 - **Flash a red mark when the emulation slows down or drops time**: see [Troubleshooting](troubleshooting.md#the-red-slowdown-mark).
 
+Cross-platform app (preview): **View > Renderer** has **GPU shaders (Skia, preview)** and **CPU filters** (default). The GPU
+shaders are the same filter programs, run by Skia where it draws on a GPU; without a GPU the CPU filters draw. There is no
+sync choice: the timer paces it. Running the shaders on a GPU is not yet tested (unverified).
+
 Android: the Display screen's **Renderer** (OpenGL ES (GPU shaders), Canvas (fallback)) and **Lock to display refresh
 (smooth, audio rate control)**. On Android 11 and newer the app asks the display for the game's refresh rate.
 

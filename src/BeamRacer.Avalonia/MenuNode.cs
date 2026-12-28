@@ -23,9 +23,15 @@ sealed class MenuNode
     public Func<bool>? Checked { get; init; }
     /// <summary>Enabled now (null = always).</summary>
     public Func<bool>? Enabled { get; init; }
+    /// <summary>Why the item is disabled, added to its text after " - " while it is (STYLE.md), or null.</summary>
+    public Func<string>? DisabledReason { get; init; }
     /// <summary>The systems this item belongs to; null = every system.</summary>
     public ConsoleSystem[]? Systems { get; init; }
     public bool IsSeparator { get; init; }
+    /// <summary>What the item does, shown in the status line while the pointer is on it (at most 90 characters, one sentence).</summary>
+    public string? Description { get; init; }
+    /// <summary>Items made again each time the parent menu opens (the recent games), instead of <see cref="Items"/>.</summary>
+    public Func<IEnumerable<MenuNode>>? Dynamic { get; init; }
     public List<MenuNode> Items { get; } = [];
 
     /// <summary>A line between groups of items.</summary>
