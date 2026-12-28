@@ -53,8 +53,11 @@ vertical sync; each line (`Pce.RunLine`) has four steps:
 `Pce.RunCpu` steps the HuC6280 one instruction (or one byte of a block transfer, or an interrupt's start) at a time. Each
 step's cycles are multiplied by 3 at high speed or 12 at low speed. The same master clocks drive:
 
-- **the timer**: one count per 3072 master clocks (1024 high-speed cycles) whatever the CPU speed; at zero it reloads and
-  raises the timer interrupt (`Pce.TimerTick`);
+- **the timer**: one count per 3072 master clocks (1024 high-speed cycles) whatever the CPU speed; passing zero it reloads and
+  raises the timer interrupt, so the interrupt comes every reload + 1 counts (`Pce.TimerTick`). A read of 0C00h late in the
+  instruction that runs across a count sees that count, and across the wrap it sees 7Fh before the reload
+  (`Pce.TimerCountAtRead`; Battle Royale waits for a count that is not 0 with reload 0; inferred from the game, see the
+  clean-room document);
 - **the PSG**, which is brought up to time before every PSG write and at the end of the frame (`Pce.RunAudio`);
 - **the CD unit** (`PceCd.Advance`): the drive's command, seek and sector timers, the CD-DA player and the ADPCM.
 
@@ -72,7 +75,8 @@ no page-crossing penalties, no dummy reads or writes, the decimal-mode extra cyc
   the first ROM page appears at E000h where the vector is. `Pce` keeps a page table rebuilt on bank switches and state loads.
 - **Interrupts**: IRQ2 (CD / BRK), IRQ1 (VDC) and the timer, with the disable (1402h) and pending (1403h) registers.
   CLI and PLP take effect one instruction late (`HuC6280._irqDelay`), which games' interrupt handlers need (inferred from
-  games, see the clean-room document).
+  games, see the clean-room document); so does a write to 1402h that unmasks a pending request (`HuC6280.PollBeforeWrite`:
+  After Burner II's timer handler unmasks the timer and acknowledges it in the next instruction).
 - **Block transfers** run one byte per step, so interrupts and the line schedule see the CPU's time advance during them.
 
 ## Memory map
@@ -98,6 +102,11 @@ last value written there).
 - **Burst mode**: background and sprites off when the display starts means no VRAM fetches for that frame.
 - **Raster compare timing**: the compare matches every line of the display and the first line after it, that one raised as
   the next line starts, after the vertical blank interrupt (inferred from games, see the clean-room document).
+- **A status read across the display's end**: the line's events (the next line's raster match, the vertical blank) come
+  between instructions, at the first instruction boundary past the display's end; a status read in the instruction that runs
+  across that moment, falling after it (counted from the bus accesses the instruction made before the read), raises them first
+  and so sees VD and acknowledges it before the interrupt is taken (`Pce.CatchUpLineEvents`). Dungeon Explorer, Busou Keiji -
+  Cyber Cross and Lode Runner - Lost Labyrinth poll VD this way with the vertical blank interrupt on (inferred from games).
 
 ## HuC6260 VCE and the picture
 
@@ -233,7 +242,9 @@ the save state. `NesTest inspecttest`, `cpudebugtest` and `disasmtest` check it.
 - Line-based VDC: mid-line register changes show from the next line; no per-dot VRAM access timing (VRAM is always
   accessible to the CPU).
 - The VDC / VCE access penalty is one cycle for every access; other wait states are not modelled.
-- The 384 KB layout and the raster compare timing were inferred from games, not documents.
+- The 384 KB layout (not settled: the documented two-chip layout gives the same pictures in every 384 KB card seen), the
+  raster compare timing, the status read across the display's end, the 1402h unmask delay and the timer's wrap were inferred
+  from games, not documents; how long the timer shows 7Fh is not known (unverified).
 - Some titles in the sets still stop (see the compatibility pages).
 
 ## Enhancements
