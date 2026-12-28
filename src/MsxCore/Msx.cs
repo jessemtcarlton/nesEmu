@@ -46,8 +46,8 @@ public sealed partial class Msx : IZ80Bus
     [NonState] readonly MsxFirmwareRom?[] _pageFw = new MsxFirmwareRom?[4];
     /// <summary>A test probe called before each instruction (NesTest msxshot --trace); null in normal use.</summary>
     [NonState] public Action<Msx>? StepProbe;
-    /// <summary>A test probe told of every memory read (value -1), memory write and I/O write (port + 10000h) (NesTest msxshot
-    /// --trace); null in normal use.</summary>
+    /// <summary>A test probe told of every memory read (value -1), memory write, I/O write (port + 10000h) and I/O read (port +
+    /// 20000h, value -1) (NesTest msxshot --trace); null in normal use.</summary>
     [NonState] public Action<int, int>? BusProbe;
 
     public readonly MsxRam? Ram;
@@ -186,6 +186,7 @@ public sealed partial class Msx : IZ80Bus
 
     public byte In(ushort port)
     {
+        BusProbe?.Invoke(0x20000 | (port & 0xFF), -1);
         long now = Cpu.Cycles;
         switch (port & 0xFF)
         {

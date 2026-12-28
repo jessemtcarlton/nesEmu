@@ -636,7 +636,9 @@ public sealed partial class MsxBios
         _m.Tape.Motor = on;
     }
 
-    /// <summary>SNSMAT (0141h): row A of the keyboard matrix (0 = pressed).</summary>
+    /// <summary>SNSMAT (0141h): row A of the keyboard matrix (0 = pressed). Like the VDP routines (VdpEi), it returns with interrupts
+    /// enabled: the documents do not say so; Exoide-Z disables them, reads the keyboard through SNSMAT and then waits for its
+    /// interrupt routine's counter (docs/site/errata.md).</summary>
     void Snsmat()
     {
         int row = Cpu.A;
@@ -644,6 +646,7 @@ public sealed partial class MsxBios
         _m.Out(0xAA, (byte)((c & 0xF0) | (row & 0x0F)));
         Cpu.A = _m.In(0xA9);
         Cost(60);
+        Cpu.Iff1 = Cpu.Iff2 = true;
     }
 
     void Kilbuf() => PokeW(Getpnt, PeekW(Putpnt));

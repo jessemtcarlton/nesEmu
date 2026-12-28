@@ -4,14 +4,14 @@
 
 [All sets](index.md) · [hidden-layer check](../layercheck.md)
 
-Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input; the layer report was on for one frame in 4. Frames are sampled frames in which the mode was in effect on at least one line; share is of the game's sampled frames; shown is the share of each layer's opaque pixels that reached the screen while the mode was in effect, holes the share of front sprite pixels that showed a layer from behind. A game is flagged when the sweep's check found something (see the compatibility page).
+Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input; the layer report was on for one frame in 4. Frames are sampled frames in which the mode was in effect on at least one line; share is of the game's sampled frames; shown is the share of each layer's opaque pixels that reached the screen while the mode was in effect, holes the share of front sprite pixels that showed a layer from behind. A game is flagged when the sweep's check found something (see the compatibility page).
 
 | Mode | Games | Flagged |
 |---|---|---|
 | [TMS multicolour](#tms-multicolour) | 3 | 0 |
-| [TMS graphics I](#tms-graphics-i) | 90 | 0 |
-| [TMS graphics II](#tms-graphics-ii) | 437 | 0 |
-| [TMS text mode](#tms-text-mode) | 545 | 0 |
+| [TMS graphics I](#tms-graphics-i) | 112 | 0 |
+| [TMS text mode](#tms-text-mode) | 215 | 0 |
+| [TMS graphics II](#tms-graphics-ii) | 478 | 0 |
 
 ## TMS multicolour
 
@@ -19,1100 +19,833 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input; the layer r
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| Demonia I (Europe) | 34 | 5.4% | 4 |  |  | ok |
-| Pico Pico (Japan) | 1 | 0.1% | 624 |  |  | ok |
-| Price of Magik, The (Europe) | 1 | 0.1% | 32 |  |  | ok |
+| Demonia I (Europe) | 34 | 5.5% | 3 |  |  | ok |
+| Iriegas (Japan) | 898 | 100% | 3 |  |  | ok |
+| Mole (Japan) | 91 | 10.1% | 1203 |  |  | ok |
 
 ## TMS graphics I
 
-90 games.
+112 games.
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| Blockade Runner (Japan) | 890 | 99.9% | 4 |  |  | flagged: frozen |
-| Chess Game, The (Europe) | 747 | 99.2% | 24 |  |  | flagged: blank-end |
-| Dam Busters, The (Japan) | 897 | 99.9% | 8 |  |  | flagged: frozen |
-| Fandom Library #1 (Japan) | 894 | 99.9% | 12 |  |  | flagged: blank-end |
-| Fandom Library #2 (Japan) | 894 | 99.9% | 12 |  |  | flagged: blank-end |
-| Fandom Library #3 (Japan) | 894 | 99.9% | 12 |  |  | flagged: blank-end |
-| Jigsaw Set (Japan) | 857 | 95.3% | 168 |  |  | flagged: frozen |
-| Mars II (Japan) | 9 | 90% | 4 |  |  | flagged: blank-end |
-| Othello (Japan) | 1 | 0.1% | 4 |  |  | flagged: frozen |
-| Rise Out from Dungeons (Japan) | 896 | 99.7% | 12 |  |  | flagged: blank-end |
-| Sewer Sam (Japan) | 896 | 99.9% | 4 |  |  | flagged: blank-end |
-| Skooter (Japan) | 86 | 91.5% | 16 |  |  | flagged: blank-end |
-| Warp & Warp (Japan) | 898 | 99.9% | 4 |  |  | flagged: frozen |
-| Adven' Chuta! (Japan) | 70 | 7.8% | 332 |  |  | ok |
-| Alcazar - The Forgotten Fortress (Japan) | 885 | 99.9% | 56 |  |  | ok |
-| Aquattack (Japan) | 869 | 99.9% | 4 |  |  | ok |
-| B.C.'s Quest (Japan) | 872 | 99.9% | 4 |  |  | ok |
-| Blagger MSX (Europe) (Converted from Tape) | 752 | 99.9% | 4 |  |  | ok |
-| Bosconian (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Bouncing Block (Spain) | 898 | 99.9% | 4 |  |  | ok |
-| Butam Pants (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Casio Worldopen (Japan) | 103 | 11.5% | 4 |  |  | ok |
-| Challenge Derby (Japan) | 1 | 0.1% | 4 |  |  | ok |
-| Crusader (Japan) | 6 | 0.7% | 4 |  |  | ok |
-| Dawn Patrol (Japan) | 74 | 9% | 284 |  |  | ok |
-| Dig Dug (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Dr. Copy (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Dragon Attack (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Elevator Action (Japan) | 714 | 82.4% | 660 |  |  | ok |
-| Fathom (Japan) | 886 | 99.9% | 4 |  |  | ok |
-| Final Justice (Japan) | 1 | 0.1% | 4 |  |  | ok |
-| Front Line (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Fruit Search (Japan) | 1 | 0.1% | 4 |  |  | ok |
-| Galaga (Japan) | 149 | 16.7% | 32 |  |  | ok |
-| Game Land (Japan) | 896 | 99.7% | 12 |  |  | ok |
-| Gojira vs 3 Daikaijuu (Japan) | 897 | 99.9% | 8 |  |  | ok |
-| Gokiburi Daisakusen - Bug Bomb (Japan) | 879 | 97.8% | 4 |  |  | ok |
-| Grog's Revenge (Japan) | 875 | 99.9% | 4 |  |  | ok |
-| Guardic (Japan) | 1 | 0.1% | 4 |  |  | ok |
-| Heavy Boxing (Japan) | 1 | 0.1% | 4 |  |  | ok |
-| Helitank (Japan) | 895 | 99.9% | 8 |  |  | ok |
-| Hopper (Europe) | 751 | 99.7% | 8 |  |  | ok |
-| Juno First (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Keystone Kapers (Japan) | 894 | 99.9% | 8 |  |  | ok |
-| Kick It (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| King & Balloon (Japan) | 894 | 99.9% | 20 |  |  | ok |
-| Legendly Knight (Korea) | 147 | 17% | 16 |  |  | ok |
-| M36 - A Life Planet (Japan) | 877 | 99.9% | 4 |  |  | ok |
-| Mac Attack (Europe) | 722 | 95.9% | 124 |  |  | ok |
-| Mappy (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Midway (Japan) | 1 | 0.1% | 4 |  |  | ok |
-| Mobile-Suit Gundam - Last Shooting (Japan) | 886 | 99.9% | 4 |  |  | ok |
-| Moonsweeper (Japan) | 874 | 99.9% | 4 |  |  | ok |
-| Mouser (Japan) | 205 | 23.1% | 24 |  |  | ok |
-| MSX Baseball (Japan) | 896 | 99.9% | 4 |  |  | ok |
-| MSX Baseball II National (Japan) | 30 | 3.3% | 4 |  |  | ok |
-| MSX Rugby (Japan) | 31 | 3.5% | 4 |  |  | ok |
-| MSX Soccer (Japan) | 868 | 99.9% | 124 |  |  | ok |
-| Nessen Koushiyen (Japan) | 30 | 3.4% | 4 |  |  | ok |
-| Ninjakun (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Oil's Well (Japan) | 5 | 0.6% | 4 |  |  | ok |
-| Pac-Man (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Pai Panic (Japan) | 896 | 99.9% | 8 |  |  | ok |
-| Peetan (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Pico Pico (Japan) | 743 | 82.6% | 4 |  |  | ok |
-| Picture Puzzle (Japan) | 1 | 0.2% | 4 |  |  | ok |
-| Pillbox (Japan) | 65 | 7.3% | 4 |  |  | ok |
-| Pipi (Japan) | 207 | 23.3% | 24 |  |  | ok |
-| Pitfall! (Japan) | 650 | 72.4% | 996 |  |  | ok |
-| Rally-X (Japan) | 896 | 99.9% | 12 |  |  | ok |
-| River Raid (Japan) | 779 | 99.9% | 8 |  |  | ok |
-| Sky Galdo (Japan) | 166 | 18.5% | 4 |  |  | ok |
-| Snake It (Europe) | 752 | 99.9% | 4 |  |  | ok |
-| Soukoban (Japan) | 897 | 99.8% | 8 |  |  | ok |
-| Space Maze Attack (Japan) | 897 | 99.8% | 8 |  |  | ok |
-| Space Trouble (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Space Walk (Europe) | 749 | 99.5% | 16 |  |  | ok |
-| Sparkie (Japan) | 53 | 5.9% | 4 |  |  | ok |
-| Spy vs Spy II - The Island Caper (Europe) | 1 | 0.1% | 16 |  |  | ok |
-| Squish'em (Japan) | 892 | 99.7% | 12 |  |  | ok |
-| Step Up (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Suparobo (Japan) | 854 | 99.9% | 36 |  |  | ok |
-| Super Golf (Japan) | 879 | 97.8% | 80 |  |  | ok |
-| Super Snake (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Tank Battalion (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Tension (Spain) | 743 | 82.6% | 624 |  |  | ok |
-| Turmoil (Japan) (Alt) | 1 | 0.1% | 12 |  |  | ok |
-| Ultraman (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Yab Yum (Netherlands) | 898 | 99.9% | 4 |  |  | ok |
-| Zaxxon (Japan) | 129 | 14.4% | 112 |  |  | ok |
-
-## TMS graphics II
-
-437 games.
-
-| Title | Frames | Share | From frame | Shown | Holes | Status |
-|---|---|---|---|---|---|---|
-| Animal Land (Japan) | 876 | 99.9% | 4 |  |  | flagged: frozen |
-| Batten Tanuki no Daibouken (Japan) (v1.03) | 894 | 99.8% | 8 |  |  | flagged: frozen |
-| Beach-Head (Europe) | 715 | 99.9% | 4 |  |  | flagged: frozen |
-| Car-Race (Japan) | 897 | 99.8% | 8 |  |  | flagged: frozen |
-| Chess (Japan) | 890 | 99% | 36 |  |  | flagged: frozen |
-| Choro Q (Japan) | 892 | 99.9% | 28 |  |  | flagged: frozen |
-| Cosmo (Japan) | 890 | 99.6% | 16 |  |  | flagged: frozen |
-| Courageous Perseus (Japan) | 5 | 62.5% | 4 |  |  | flagged: blank-end |
-| Crazy Cars (Europe) | 751 | 99.7% | 8 |  |  | flagged: frozen |
-| Dip Dip (Spain) | 891 | 99.8% | 8 |  |  | flagged: frozen |
-| Erika (Japan) | 898 | 99.9% | 4 |  |  | flagged: frozen |
-| Exerion (Japan) | 898 | 99.9% | 4 |  |  | flagged: frozen |
-| Exerion II - Zorni (Japan) | 898 | 99.9% | 4 |  |  | flagged: frozen |
-| Exoide-Z (Japan) | 896 | 99.9% | 12 |  |  | flagged: blank-end |
-| Final Mahjong (Japan) | 898 | 99.9% | 4 |  |  | flagged: frozen |
-| Flappy - Limited 85 (Japan) | 898 | 99.9% | 4 |  |  | flagged: frozen |
-| Game Master II (Japan) | 866 | 96.3% | 132 |  |  | flagged: frozen |
-| Gunjin Shougi Mars (Japan) | 29 | 96.7% | 8 |  |  | flagged: blank-end |
-| Hanafuta (Japan) | 880 | 98.1% | 68 |  |  | flagged: frozen |
-| Harryfox MSX Special (Japan) | 156 | 17.4% | 4 |  |  | flagged: no-start |
-| Heist, The (Japan) | 814 | 99.9% | 20 |  |  | flagged: frozen |
-| Hudson 3D Golf (Japan) | 898 | 99.9% | 4 |  |  | flagged: frozen |
-| Janka (Japan) | 898 | 99.9% | 4 |  |  | flagged: frozen |
-| Jigsaw Set (Japan) | 42 | 4.7% | 4 |  |  | flagged: frozen |
-| Jissen - 4-nin Mahjong (Japan) | 898 | 99.9% | 4 |  |  | flagged: frozen |
-| Karuizawa (Japan) | 898 | 99.9% | 4 |  |  | flagged: frozen |
-| King Knight (Japan) | 4 | 0.4% | 4 |  |  | flagged: no-start |
-| Leonard (Spain) | 898 | 99.9% | 4 |  |  | flagged: frozen |
-| Master Chess (Europe) | 1 | 50% | 4 |  |  | flagged: blank-end |
-| Meikyuu Shinwa (Japan) | 896 | 99.9% | 4 |  |  | flagged: frozen |
-| Mil Caras (Spain) | 898 | 99.9% | 4 |  |  | flagged: frozen |
-| Mirai - Future (Japan) | 871 | 99.9% | 4 |  |  | flagged: frozen |
-| Ninjakun Majou (Japan) | 895 | 99.9% | 4 |  |  | flagged: blank-end |
-| Othello (Japan) | 881 | 99.8% | 72 |  |  | flagged: frozen |
-| Professional Mahjong (Japan) | 898 | 99.9% | 4 |  |  | flagged: blank-end |
-| Robo Wres 2001 (Japan) | 894 | 99.9% | 4 |  |  | flagged: frozen |
-| Sangokushi (Japan) | 897 | 99.8% | 8 |  |  | flagged: frozen |
-| Scion (Japan) | 898 | 99.9% | 4 |  |  | flagged: frozen |
-| Senjyo (Japan) | 897 | 99.8% | 8 |  |  | flagged: frozen |
-| Skooter (Japan) | 7 | 7.4% | 4 |  |  | flagged: blank-end |
-| Star Force (Japan) | 898 | 99.9% | 4 |  |  | flagged: blank-end |
-| Star Trap (Japan) | 898 | 99.9% | 4 |  |  | flagged: frozen |
-| Strange Loop (Japan) | 897 | 99.8% | 4 |  |  | flagged: blank-end |
-| Super Laydock - Mission Striker (Japan) | 1 | 50% | 4 |  |  | flagged: blank-end |
-| Tensidachino Gogo (Japan) | 898 | 99.9% | 4 |  |  | flagged: frozen |
-| Vaxol - Heavy Armed Storm Vehicle (Japan) | 26 | 96.3% | 12 |  |  | flagged: blank-end |
-| Venus Fire (Japan) | 890 | 99.9% | 4 |  |  | flagged: frozen |
-| Wing Man 2 (Japan) | 872 | 99.9% | 4 |  |  | flagged: frozen |
-| 10-Yard Fight (Japan) | 893 | 99.9% | 4 |  |  | ok |
-| 1942 (Japan) | 825 | 99.9% | 4 |  |  | ok |
-| A.E. (Japan) | 885 | 99.3% | 36 |  |  | ok |
-| Actman (Japan) | 887 | 98.7% | 48 |  |  | ok |
-| Adven' Chuta! (Japan) | 829 | 92.2% | 4 |  |  | ok |
-| Albatros (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Alibaba and 40 Thieves (Japan) | 871 | 99.8% | 20 |  |  | ok |
-| Alien 8 (Japan) | 894 | 99.9% | 20 |  |  | ok |
-| Aliens - Alien 2 (Japan) | 897 | 99.8% | 8 |  |  | ok |
-| Alpha Roid (Japan) | 872 | 99.5% | 16 |  |  | ok |
-| Alpha Squadron (Japan) | 853 | 99.8% | 20 |  |  | ok |
-| American Truck (Japan) | 894 | 99.9% | 4 |  |  | ok |
-| Anaza - Kaleidoscope Special (Japan) | 866 | 99.9% | 12 |  |  | ok |
-| Angelo (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Antarctic Adventure (Europe) | 752 | 99.9% | 4 |  |  | ok |
-| Anty (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Aqua Polis SOS (Japan) | 876 | 99.8% | 92 |  |  | ok |
-| Aramo (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Arkanoid (Japan) | 892 | 99.9% | 4 |  |  | ok |
-| Athletic Ball (Japan) | 897 | 99.9% | 4 |  |  | ok |
-| Athletic Land (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Attack Four Volley Ball (Japan) | 896 | 99.9% | 4 |  |  | ok |
-| Back Gammon (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Back to the Future (Japan) | 894 | 99.9% | 20 |  |  | ok |
-| Backgammon (Europe) | 739 | 99.5% | 4 |  |  | ok |
-| Balance (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Banana (Japan) | 893 | 99.7% | 16 |  |  | ok |
-| Bank Panic (Japan) | 885 | 99.9% | 12 |  |  | ok |
-| Batman (Japan) | 878 | 99.9% | 84 |  |  | ok |
-| Battle Cross (Japan) | 840 | 99.9% | 16 |  |  | ok |
-| Battleship Clapton II (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Becky (Japan) | 895 | 99.9% | 16 |  |  | ok |
-| Bee & Flower (Japan) | 890 | 99% | 36 |  |  | ok |
-| Bifamu (Japan) | 894 | 99.9% | 20 |  |  | ok |
-| Binary Land (Japan) | 897 | 99.8% | 8 |  |  | ok |
-| Black Onyx II, The - Search for the Fire Crystal (Japan) | 897 | 99.9% | 4 |  |  | ok |
-| Black Onyx, The (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Boggy '84 (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Boing Boing (Spain) | 898 | 99.9% | 4 |  |  | ok |
-| Bokosuka Wars (Japan) | 868 | 99.9% | 4 |  |  | ok |
-| Bomberman (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Bomberman Special (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Boogie Woogi Jungle (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Boomerang (Japan) | 891 | 99.9% | 4 |  |  | ok |
-| Borfesu (Japan) | 892 | 99.9% | 4 |  |  | ok |
-| Bouken Roman - Dota (Japan) | 890 | 99.9% | 4 |  |  | ok |
-| Boulder Dash (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Break In (Japan) | 846 | 95.7% | 152 |  |  | ok |
-| Bruce Lee (Japan) | 674 | 78.2% | 640 |  |  | ok |
-| Buru To Marty Kikiippatsu - Inspecteur Z (Japan) | 884 | 99.9% | 24 |  |  | ok |
-| C-So! (Japan) | 888 | 99.9% | 44 |  |  | ok |
-| Cabbage Patch Kids (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Candoo Ninja (Japan) | 895 | 99.6% | 16 |  |  | ok |
-| Cannon Ball (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Cannon Fighter (Japan) | 893 | 99.3% | 24 |  |  | ok |
-| Captain Chef (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Car Fighter (Japan) | 883 | 99.9% | 24 |  |  | ok |
-| Casio Daishogai Keiba - Exciting Jockey (Japan) | 891 | 99.9% | 16 |  |  | ok |
-| Casio Pachinko-U.F.O. (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Casio Ski Command (Japan) | 18 | 81.8% | 4 |  |  | ok |
-| Casio Worldopen (Japan) | 795 | 88.4% | 368 |  |  | ok |
-| Castle Excellent (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Castle, The (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Challenge Derby (Japan) | 887 | 99.8% | 36 |  |  | ok |
-| Champion Boxing (Japan) | 881 | 99.9% | 68 |  |  | ok |
-| Champion Ice Hockey (Japan) | 833 | 98% | 124 |  |  | ok |
-| Champion Kendou (Japan) | 863 | 98.2% | 76 |  |  | ok |
-| Champion Pro Wrestling (Japan) | 878 | 98.2% | 76 |  |  | ok |
-| Champion Soccer (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Championship Lode Runner (Japan) | 892 | 99.9% | 28 |  |  | ok |
-| Checkers in Tantan Tanuki (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Choplifter (Japan) | 897 | 99.9% | 8 |  |  | ok |
-| Circus Charlie (Japan) (Wii U Virtual Console) | 894 | 99.4% | 20 |  |  | ok |
-| City Connection (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Coaster Race (Japan) | 897 | 99.8% | 8 |  |  | ok |
-| Color Ball (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Come On! Picot (Japan) | 822 | 99.5% | 16 |  |  | ok |
-| Comecocos (Spain) | 898 | 99.9% | 4 |  |  | ok |
-| Comic Bakery (Japan) | 894 | 99.4% | 20 |  |  | ok |
-| Computer Billiards (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Computer Othello (Japan) | 879 | 99.1% | 52 |  |  | ok |
-| Computer Pachinko (Japan) | 848 | 99.9% | 204 |  |  | ok |
-| Con-Dori (Japan) | 886 | 99.9% | 52 |  |  | ok |
-| Confused (Europe) | 752 | 99.9% | 4 |  |  | ok |
-| Cosmo-Explorer (Japan) | 864 | 99.9% | 12 |  |  | ok |
-| Crazy Train (Japan) | 896 | 99.9% | 12 |  |  | ok |
-| Cross Blaim (Japan) | 854 | 99.8% | 8 |  |  | ok |
-| Crusader (Japan) | 850 | 99.2% | 64 |  |  | ok |
-| D-Day (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Daiva Story 4 - Asura's Bloodfeud (Japan) | 896 | 99.9% | 4 |  |  | ok |
-| David II (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Dawn Patrol (Japan) | 746 | 90.9% | 4 |  |  | ok |
-| Decathlon (Japan) | 893 | 99.7% | 20 |  |  | ok |
-| Deep Dungeon (Japan) | 896 | 99.9% | 4 |  |  | ok |
-| Deep Dungeon II (Japan) | 891 | 99.9% | 4 |  |  | ok |
-| Demonia I (Europe) | 589 | 94.4% | 140 |  |  | ok |
-| Devil's Heaven (Japan) | 892 | 99.3% | 28 |  |  | ok |
-| Digital Devil Monogatari Megami Tensei (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Doki Doki Penguin Land (Japan) | 885 | 99.9% | 24 |  |  | ok |
-| Doordoor (Japan) | 896 | 99.9% | 4 |  |  | ok |
-| Dorodon (Japan) | 877 | 99.9% | 12 |  |  | ok |
-| Dragon Quest (Japan) | 891 | 99.9% | 4 |  |  | ok |
-| Dragon Quest II (Japan) | 869 | 99.9% | 28 |  |  | ok |
-| Dragon Slayer (Japan) | 888 | 99.9% | 4 |  |  | ok |
-| Dragon Slayer II - Xanadu (Japan) | 881 | 99.9% | 4 |  |  | ok |
-| Dragon Slayer IV - Drasle Family (Japan) | 833 | 99.8% | 8 |  |  | ok |
-| Dragon Slayer Jr. - Romancia (Japan) | 893 | 99.9% | 4 |  |  | ok |
-| Drainer (Japan) | 882 | 99.9% | 4 |  |  | ok |
-| Druaga no Tou (Japan) | 892 | 99.9% | 4 |  |  | ok |
-| Dungeon Hunter (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Dungeon Master (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Dunk Shot (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Dynamite Bowl (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Eggerland Mystery (Japan) | 893 | 99.9% | 4 |  |  | ok |
-| Elevator Action (Japan) | 150 | 17.3% | 8 |  |  | ok |
-| Exa Innova (Japan) | 896 | 99.9% | 12 |  |  | ok |
-| Exoide-Z Area 5 (Japan) | 886 | 99.9% | 24 |  |  | ok |
-| F-1 Spirit - The Way to Formula-1 (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| F16 Fighting Falcon (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Fairy (Japan) | 881 | 99.9% | 20 |  |  | ok |
-| Fairy Land Story, The (Japan) | 883 | 99.5% | 16 |  |  | ok |
-| Fantasy Zone (Japan) | 895 | 99.9% | 4 |  |  | ok |
-| Final Justice (Japan) | 886 | 99.9% | 4 |  |  | ok |
-| Final Zone Wolf (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Fire Rescue (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Flappy (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Flash Splash (Japan) | 897 | 99.9% | 4 |  |  | ok |
-| Flicky (Japan) | 874 | 99.8% | 16 |  |  | ok |
-| Flics, Les (France) | 873 | 99.5% | 32 |  |  | ok |
-| Flight Deck (Japan) | 748 | 83.2% | 604 |  |  | ok |
-| Flipper Slipper (Japan) | 888 | 99.9% | 44 |  |  | ok |
-| Formation Z (Japan) | 879 | 99.9% | 4 |  |  | ok |
-| Frogger (Japan) | 896 | 99.9% | 12 |  |  | ok |
-| Fruit Search (Japan) | 887 | 99.8% | 48 |  |  | ok |
-| Funky Mouse (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Futbol (Spain) | 371 | 41.4% | 2104 |  |  | ok |
-| Fuun Takeshijyou (Japan) | 892 | 99.9% | 4 |  |  | ok |
-| Galaga (Japan) | 742 | 83.2% | 628 |  |  | ok |
-| Galaxian (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Gambler Jiko Chuushinha (Japan) | 837 | 99.5% | 8 |  |  | ok |
-| Game Master (Europe) | 745 | 98.9% | 32 |  |  | ok |
-| Gate of Labyrinth (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Genghis Khan (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Ghostbusters (Europe) | 749 | 99.9% | 16 |  |  | ok |
-| Glider (Japan) | 886 | 99.9% | 20 |  |  | ok |
-| Gojira-kun (Japan) | 868 | 99.9% | 48 |  |  | ok |
-| Golvellius (Japan) | 875 | 99.9% | 44 |  |  | ok |
-| Gomok Narabe - Omo Go (Japan) | 887 | 99% | 48 |  |  | ok |
-| Goonies, The (Japan) | 897 | 99.8% | 8 |  |  | ok |
-| GP World (Japan) | 881 | 98.1% | 68 |  |  | ok |
-| Green Beret (Europe) | 715 | 99.9% | 16 |  |  | ok |
-| Guardic (Japan) | 848 | 99.8% | 60 |  |  | ok |
-| Gulkave (Japan) | 880 | 99.9% | 60 |  |  | ok |
-| Gun Fright (Japan) | 894 | 99.9% | 20 |  |  | ok |
-| Gyrodine (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| H.E.R.O. (Japan) | 887 | 99.9% | 36 |  |  | ok |
-| Hades no Monsho (Japan) | 878 | 99.9% | 28 |  |  | ok |
-| Hafanuda Koi Koi - Gostop Godori (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Haja No Fuin (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Hang-On (Japan) | 861 | 99.9% | 132 |  |  | ok |
-| Harapeko Pakkun (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Haunted Boynight (Japan) | 875 | 99.9% | 24 |  |  | ok |
-| Heavy Boxing (Japan) | 888 | 99.8% | 44 |  |  | ok |
-| High Way Star (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Hisya (Japan) | 892 | 99.4% | 20 |  |  | ok |
-| Hitsuji Yai - Preety Sheep (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Hole in One (Japan) | 888 | 99.9% | 4 |  |  | ok |
-| Hole in One Professional (Japan) | 869 | 99.8% | 8 |  |  | ok |
-| Honkball (Japan) | 896 | 99.9% | 4 |  |  | ok |
-| Hustle! Chumy (Japan) | 872 | 99.8% | 108 |  |  | ok |
-| Hydlide (Japan) | 895 | 99.9% | 4 |  |  | ok |
-| Hydlide 3 - The Space Memories (Japan) | 892 | 99.9% | 4 |  |  | ok |
-| Hydlide II - Shine of Darkness (Japan) | 895 | 99.8% | 8 |  |  | ok |
-| Hyper Rally (Japan) | 896 | 99.7% | 12 |  |  | ok |
-| Hyper Sports 1 (Japan) | 894 | 99.4% | 20 |  |  | ok |
-| Hyper Sports 2 (Japan) (Wii U Virtual Console) | 894 | 99.4% | 20 |  |  | ok |
-| Hyper Sports 3 (Japan) | 896 | 99.7% | 12 |  |  | ok |
-| Ice World (Japan) | 885 | 99.9% | 28 |  |  | ok |
-| Iga Ninpouten - Small Ninja (Japan) | 879 | 99.9% | 20 |  |  | ok |
-| Iga Ninpouten 2 - Small Ninja 2 (Japan) | 884 | 99.9% | 24 |  |  | ok |
-| Indian no Bouken (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Iriegas - Theseus (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Issunhoushi No Donnamondai (Japan) | 882 | 99.9% | 28 |  |  | ok |
-| J.P. Winkle (Japan) | 889 | 99.9% | 24 |  |  | ok |
-| Jagur (Japan) | 875 | 99.8% | 28 |  |  | ok |
-| Jet Set Willy (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Jump (Japan) | 892 | 99.9% | 28 |  |  | ok |
-| Jump Coaster (Japan) | 892 | 99.9% | 28 |  |  | ok |
-| Jump Land (Japan) | 839 | 93.3% | 240 |  |  | ok |
-| Jumping Rabbit (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Jyan Friend (Japan) | 897 | 99.8% | 4 |  |  | ok |
-| Jyankyo (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Jyanyuu (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Kage no Densetsu - Legend of Kage, The (Japan) | 896 | 99.9% | 4 |  |  | ok |
-| King's Valley (Japan, Europe) (En) | 894 | 99.4% | 20 |  |  | ok |
-| King's Valley II (Japan, Europe) (En) | 887 | 99.6% | 16 |  |  | ok |
-| Kinnikuman - Muscle Man (Japan) | 886 | 99.9% | 4 |  |  | ok |
-| Knight Lore (Japan) | 894 | 99.9% | 20 |  |  | ok |
-| Knightmare II - The Maze of Galious (Japan) | 895 | 99.6% | 16 |  |  | ok |
-| Knightmare III - Shalom (Japan) | 896 | 99.7% | 12 |  |  | ok |
-| Knither Special (Japan) | 895 | 99.9% | 4 |  |  | ok |
-| Konami's Baseball (Japan) | 890 | 99% | 36 |  |  | ok |
-| Konami's Billiards (Europe) | 752 | 99.9% | 4 |  |  | ok |
-| Konami's Boxing (Japan) | 889 | 99.4% | 20 |  |  | ok |
-| Konami's Football (Europe) | 751 | 99.7% | 8 |  |  | ok |
-| Konami's Golf (Japan) | 892 | 99.2% | 28 |  |  | ok |
-| Konami's Mahjong (Japan) | 894 | 99.4% | 20 |  |  | ok |
-| Konami's Ping-Pong (Japan) | 897 | 99.8% | 8 |  |  | ok |
-| Konami's Tennis (Japan) | 891 | 99.1% | 32 |  |  | ok |
-| Koneko no Daibouken - Catboy (Japan) | 876 | 99.9% | 24 |  |  | ok |
-| Kung Fu Acho (Japan) | 891 | 99.1% | 32 |  |  | ok |
-| Kung Fu Master (Japan) | 888 | 98.8% | 44 |  |  | ok |
-| Laptick 2 (Japan) | 892 | 99.9% | 4 |  |  | ok |
-| Le Mans 2 (Europe) | 739 | 99.9% | 4 |  |  | ok |
-| Legendly Knight (Korea) | 717 | 82.8% | 644 |  |  | ok |
-| Light Corridor, The (Europe) | 752 | 99.9% | 4 |  |  | ok |
-| Lode Runner (Japan) | 893 | 99.9% | 24 |  |  | ok |
-| Lode Runner II (Japan) | 883 | 99.9% | 12 |  |  | ok |
-| Lunar Ball (Japan) | 897 | 99.9% | 8 |  |  | ok |
-| Mac Attack (Europe) | 25 | 3.3% | 24 |  |  | ok |
-| Machinegun Joe vs The Mafia (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Macross (Japan) | 879 | 99.9% | 32 |  |  | ok |
-| Magical Kid Wiz (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Magical Tree (Japan) | 894 | 99.4% | 20 |  |  | ok |
-| Magnum Prohibition 1931 (Japan) | 820 | 99.9% | 4 |  |  | ok |
-| Manes (Japan) | 894 | 99.9% | 20 |  |  | ok |
-| Marchen Veil I (Japan) | 896 | 99.9% | 4 |  |  | ok |
-| Mashou no Tachi Goblin (Japan) | 841 | 99.9% | 4 |  |  | ok |
-| Megalopolis SOS (Japan) | 876 | 99.8% | 92 |  |  | ok |
-| Midnight Brothers (Japan) | 894 | 99.9% | 20 |  |  | ok |
-| Midnight Building (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Midway (Japan) | 897 | 99.8% | 8 |  |  | ok |
-| Mini Golf (Japan) | 889 | 99.9% | 24 |  |  | ok |
-| Mitsumega Toohru - Three-Eyed One Comes Here, The (Japan) | 848 | 99.9% | 60 |  |  | ok |
-| Moai no Hibou (Japan) | 884 | 99.9% | 20 |  |  | ok |
-| Mobile Planet Suthirus - Approach from the Westgate (Japan) | 881 | 99.9% | 24 |  |  | ok |
-| Mokarimakka (Japan) | 896 | 99.9% | 4 |  |  | ok |
-| Mole Mole 2 (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Monkey Academy (Japan) | 893 | 99.9% | 24 |  |  | ok |
-| Monster's Fair (Japan) | 896 | 99.9% | 4 |  |  | ok |
-| Moon Patrol (Japan) | 880 | 99.9% | 12 |  |  | ok |
-| Mopiranger (Japan) | 897 | 99.8% | 8 |  |  | ok |
-| Mouser (Japan) | 676 | 76.3% | 888 |  |  | ok |
-| Mr. Chin (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Mr. Do (Japan) | 893 | 99.3% | 24 |  |  | ok |
-| Mr. Do vs Unicorns (Japan) | 891 | 99.9% | 32 |  |  | ok |
-| Mr. Do's Wild Ride (Japan) | 883 | 99.9% | 4 |  |  | ok |
-| MSX Baseball II National (Japan) | 866 | 96.5% | 124 |  |  | ok |
-| MSX Rugby (Japan) | 865 | 96.5% | 124 |  |  | ok |
-| Mugen Senshi Valis - The Fantasm Soldier (Japan) | 792 | 99.9% | 4 |  |  | ok |
-| Nemesis (Japan, Europe) (En) | 896 | 99.7% | 12 |  |  | ok |
-| Nemesis 2 (Japan, Europe) (En) (Alt) | 896 | 99.7% | 12 |  |  | ok |
-| Nemesis 3 - The Eve of Destruction (Japan, Europe) (En) | 894 | 99.4% | 20 |  |  | ok |
-| Nessen Koushiyen (Japan) | 864 | 96.5% | 124 |  |  | ok |
-| Night Shade (Japan) | 894 | 99.9% | 20 |  |  | ok |
-| Ninja Jajamaru-kun (Japan) | 883 | 99.9% | 4 |  |  | ok |
-| Ninja Princess (Japan) | 890 | 99.4% | 36 |  |  | ok |
-| Ninjya Kage (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Nobunaga no Yabou - Zenkoku Ban (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Nyan Nyan Pro Wrestling (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Nyorols (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| O'Mac Farmer (Japan) | 888 | 99.9% | 20 |  |  | ok |
-| Oil's Well (Japan) | 892 | 99.4% | 20 |  |  | ok |
-| Okami no Su (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Oyoide Tango (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Pachi Com (Japan) | 835 | 99.9% | 128 |  |  | ok |
-| Panther (Japan) | 893 | 99.9% | 8 |  |  | ok |
-| Parodius (Japan) (Alt) | 895 | 99.6% | 16 |  |  | ok |
-| Pastfinder (Japan) | 888 | 99.9% | 16 |  |  | ok |
-| Pay Load (Japan) | 883 | 99.9% | 20 |  |  | ok |
-| Pegasus (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Penguin Adventure (Japan, Europe) (En) | 896 | 99.7% | 12 |  |  | ok |
-| Penguin-kun Wars (Japan) | 890 | 99.9% | 36 |  |  | ok |
-| Picture Puzzle (Japan) | 643 | 99.7% | 1024 |  |  | ok |
-| Pillbox (Japan) | 834 | 93.1% | 8 |  |  | ok |
-| Pinball Blaster (Europe) | 741 | 98.9% | 32 |  |  | ok |
-| Pine Applin (Japan) | 888 | 99.9% | 4 |  |  | ok |
-| Pingball Maker (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Pinky Chase (Japan) | 897 | 99.8% | 8 |  |  | ok |
-| Pipi (Japan) | 679 | 76.5% | 880 |  |  | ok |
-| Pippols (Japan) | 896 | 99.7% | 12 |  |  | ok |
-| Pitfall II - Lost Caverns (Japan) | 885 | 99.9% | 56 |  |  | ok |
-| Pitfall! (Japan) | 243 | 27.1% | 20 |  |  | ok |
-| Play Ball (Japan) | 867 | 99.9% | 4 |  |  | ok |
-| Police Story, The (Japan) | 816 | 99.9% | 4 |  |  | ok |
-| Pooyan (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Poppaq the Fish (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Price of Magik, The (Europe) | 744 | 98.8% | 36 |  |  | ok |
-| Professional Baseball (Japan) | 893 | 99.8% | 24 |  |  | ok |
-| Protector, The (Japan) | 893 | 99.9% | 4 |  |  | ok |
-| Psychic War - Cosmic Soldier 2 (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Puzzle Panic (Japan) | 892 | 99.9% | 8 |  |  | ok |
-| Pyramid Warp (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Q-bert (Japan) | 897 | 99.8% | 8 |  |  | ok |
-| Queen's Golf (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Raid on Bungeling Bay (Japan) | 887 | 99.9% | 4 |  |  | ok |
-| Rambo (Japan) | 869 | 99.9% | 4 |  |  | ok |
-| Real Tennis (Japan) | 892 | 99.9% | 28 |  |  | ok |
-| Red Zone (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Relics (Japan) | 897 | 99.9% | 8 |  |  | ok |
-| Road Fighter (Japan) (Alt) | 896 | 99.7% | 12 |  |  | ok |
-| Robofrog (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Rock'n Bolt (Japan) | 890 | 99.9% | 36 |  |  | ok |
-| Roger Rubbish (Europe) | 752 | 99.9% | 4 |  |  | ok |
-| Roller Ball (Japan) | 883 | 99.8% | 8 |  |  | ok |
-| Salamander (Japan) (Wii U Virtual Console) | 896 | 99.7% | 12 |  |  | ok |
-| Sasa (Japan) | 879 | 99.9% | 64 |  |  | ok |
-| Saurus Land (Japan) | 884 | 99.5% | 16 |  |  | ok |
-| Scarlet 7 - The Mightiest Women (Japan) | 894 | 99.9% | 4 |  |  | ok |
-| Scramble Eggs (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Sea Hunter (Europe) | 751 | 99.7% | 8 |  |  | ok |
-| Senjo no Ookami (Japan) | 895 | 99.9% | 16 |  |  | ok |
-| Shougi (Japan) | 874 | 99.9% | 4 |  |  | ok |
-| Shougi 2 (Japan) | 897 | 99.8% | 4 |  |  | ok |
-| Shougi Game (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Shougi Meijin (Japan) | 890 | 99.9% | 4 |  |  | ok |
-| Shout Match (Japan) | 895 | 99.8% | 8 |  |  | ok |
-| Sinbad (Japan) | 884 | 99.9% | 4 |  |  | ok |
-| Sky Galdo (Japan) | 734 | 81.6% | 624 |  |  | ok |
-| Sky Jaguar (Japan) (Wii U Virtual Console) | 895 | 99.6% | 16 |  |  | ok |
-| Slapshot (Spain) | 441 | 49.2% | 1824 |  |  | ok |
-| Sofia (Japan) | 896 | 99.9% | 4 |  |  | ok |
-| Space Camp (Japan) | 897 | 99.9% | 4 |  |  | ok |
-| Space Invaders (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Sparkie (Japan) | 846 | 94.1% | 212 |  |  | ok |
-| Spelunker (Japan) | 870 | 99.9% | 4 |  |  | ok |
-| Spider, The (Japan) | 897 | 99.8% | 8 |  |  | ok |
-| Spy vs Spy II - The Island Caper (Europe) | 749 | 99.5% | 16 |  |  | ok |
-| Square Dancer (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Squish'em (Japan) | 1 | 0.1% | 16 |  |  | ok |
-| Star Blazer (Japan) | 893 | 99.9% | 24 |  |  | ok |
-| Star Soldier (Japan) | 875 | 99.9% | 20 |  |  | ok |
-| Starship Simulator (Japan) | 845 | 99.6% | 12 |  |  | ok |
-| Stepper (Japan) | 886 | 98.6% | 52 |  |  | ok |
-| Stone of Wisdom, The (Japan) | 871 | 99.9% | 24 |  |  | ok |
-| Super Cobra (Japan) | 894 | 99.4% | 20 |  |  | ok |
-| Super Columns (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Super Cross Force (Europe) | 744 | 99.7% | 24 |  |  | ok |
-| Super Drinker (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Super Pachinko (Japan) | 879 | 99.9% | 80 |  |  | ok |
-| Super Pierrot (Japan) | 886 | 99.9% | 4 |  |  | ok |
-| Super Soccer (Japan) | 887 | 99.9% | 4 |  |  | ok |
-| Super Tennis (Japan) | 874 | 99.5% | 4 |  |  | ok |
-| Super Tripper (Spain) | 888 | 99.8% | 44 |  |  | ok |
-| Sweet Acorn (Japan) | 892 | 99.9% | 28 |  |  | ok |
-| Swing (Japan) | 885 | 99.9% | 56 |  |  | ok |
-| Syougun (Japan) | 890 | 99.9% | 4 |  |  | ok |
-| Tanigawa Kouji no Shogi Shinan (Japan) | 891 | 99.9% | 4 |  |  | ok |
-| Tatica (Japan) | 895 | 99.6% | 16 |  |  | ok |
-| Tawara-kun (Japan) | 856 | 99.9% | 112 |  |  | ok |
-| Tear of Nile (Japan) | 895 | 99.9% | 4 |  |  | ok |
-| Telebunnie (Japan) | 895 | 99.6% | 16 |  |  | ok |
-| Tensai Rabbian Daifunsen (Japan) | 897 | 99.9% | 4 |  |  | ok |
-| Tension (Spain) | 149 | 16.6% | 32 |  |  | ok |
-| Tetra Horror (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Tetsuman (Japan) | 868 | 99.9% | 4 |  |  | ok |
-| Thexder (Japan) | 894 | 99.9% | 20 |  |  | ok |
-| Thunder Ball (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Time Pilot (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Toobin (Europe) | 752 | 99.9% | 4 |  |  | ok |
-| Top Roller! (Japan) | 821 | 99.9% | 4 |  |  | ok |
-| Topple Zip (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Track & Field 1 (Europe) | 747 | 99.2% | 24 |  |  | ok |
-| Track & Field 2 (Europe) | 747 | 99.2% | 24 |  |  | ok |
-| Traffic (Japan) | 893 | 99.9% | 4 |  |  | ok |
-| Trick Boy (Japan) | 896 | 99.7% | 12 |  |  | ok |
-| Tritorn (Japan) | 896 | 99.9% | 4 |  |  | ok |
-| Turboat (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Turmoil (Japan) (Alt) | 893 | 99.6% | 24 |  |  | ok |
-| Twin Bee (Japan) (Alt 3) | 896 | 99.7% | 12 |  |  | ok |
-| Twin Hammer (Europe) | 752 | 99.9% | 4 |  |  | ok |
-| TZR - Grand Prix Rider (Japan) | 882 | 99.9% | 4 |  |  | ok |
-| Volguard (Japan) | 845 | 99.9% | 4 |  |  | ok |
-| Warroid (Japan) | 887 | 99.9% | 28 |  |  | ok |
-| Water Driver (Japan) | 888 | 99.8% | 24 |  |  | ok |
-| Wonder Boy (Japan) | 859 | 99.9% | 4 |  |  | ok |
-| Wrangler (Spain) | 895 | 99.9% | 4 |  |  | ok |
-| Wreck, The (Europe) | 745 | 99.9% | 4 |  |  | ok |
-| Xyxolog (Japan) | 896 | 99.9% | 12 |  |  | ok |
-| Yellow Submarine (Japan) | 885 | 98.4% | 56 |  |  | ok |
-| Yie Ar Kung-Fu (Japan) (Alt) | 897 | 99.8% | 8 |  |  | ok |
-| Yie Ar Kung-Fu II - The Emperor Yie-Gah (Japan) | 897 | 99.8% | 8 |  |  | ok |
-| Yokai Tanken Chimachima (Japan) | 843 | 99.9% | 4 |  |  | ok |
-| Young Sherlock - The Legacy of Doyle (Japan) | 898 | 99.9% | 4 |  |  | ok |
-| Zaider - Battle of Peguss (Japan) | 883 | 99.7% | 12 |  |  | ok |
-| Zanac (Japan) (v2) | 873 | 99.9% | 56 |  |  | ok |
-| Zaxxon (Japan) | 740 | 82.6% | 624 |  |  | ok |
-| Zexas Limited (Japan) | 890 | 99.9% | 4 |  |  | ok |
-| Zoom 909 (Japan) | 888 | 99.9% | 24 |  |  | ok |
+| Chess Game, The (Europe) | 746 | 99.2% | 27 |  |  | flagged: blank-end |
+| Dam Busters, The (Japan) | 898 | 100% | 3 |  |  | flagged: frozen |
+| Fandom Library #1 (Japan) | 894 | 100% | 3 |  |  | flagged: blank-end |
+| Fandom Library #2 (Japan) | 894 | 100% | 3 |  |  | flagged: blank-end |
+| Fandom Library #3 (Japan) | 894 | 100% | 3 |  |  | flagged: blank-end |
+| Jigsaw Set (Japan) | 856 | 95.3% | 171 |  |  | flagged: frozen |
+| Morita Kazuo no Othello (Japan) | 1 | 0.1% | 3 |  |  | flagged: frozen |
+| Othello (Japan) | 1 | 0.1% | 3 |  |  | flagged: frozen |
+| Rise Out from Dungeons (Japan) | 896 | 99.8% | 11 |  |  | flagged: blank-end |
+| Sewer Sam (Japan) | 897 | 100% | 3 |  |  | flagged: blank-end |
+| Adven' Chuta! (Japan) | 69 | 7.7% | 335 |  |  | ok |
+| Alcazar - The Forgotten Fortress (Japan) | 885 | 100% | 55 |  |  | ok |
+| Aquattack (Japan) | 866 | 100% | 7 |  |  | ok |
+| B.C.'s Quest (Japan) | 873 | 100% | 3 |  |  | ok |
+| Bee & Flower (Japan) | 1 | 0.1% | 35 |  |  | ok |
+| Blagger MSX (Europe) (Converted from Tape) | 752 | 100% | 3 |  |  | ok |
+| Blockade Runner (Japan) | 882 | 100% | 3 |  |  | ok |
+| Bosconian (Japan) | 898 | 100% | 3 |  |  | ok |
+| Bouncing Block (Spain) | 897 | 99.9% | 7 |  |  | ok |
+| Brain, The (Japan) | 833 | 92.8% | 3 |  |  | ok |
+| Break Out (Japan) | 893 | 99.4% | 23 |  |  | ok |
+| Burgertime (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Butam Pants (Japan) | 898 | 100% | 3 |  |  | ok |
+| Casio Worldopen (Japan) | 103 | 11.5% | 3 |  |  | ok |
+| Challenge Derby (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Comet Tail (Japan) | 898 | 100% | 3 |  |  | ok |
+| Craze (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Crazy Bullet (Japan) | 654 | 72.8% | 979 |  |  | ok |
+| Crusader (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Dawn Patrol (Japan) | 74 | 8.3% | 283 |  |  | ok |
+| Demon Crystal, The (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Dig Dug (Japan) | 898 | 100% | 3 |  |  | ok |
+| Dr. Copy (Japan) | 302 | 33.6% | 3 |  |  | ok |
+| Dragon Attack (Japan) | 898 | 100% | 3 |  |  | ok |
+| Elevator Action (Japan) | 714 | 82.5% | 659 |  |  | ok |
+| Fathom (Japan) | 886 | 100% | 3 |  |  | ok |
+| Final Justice (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Front Line (Japan) | 897 | 99.9% | 7 |  |  | ok |
+| Fruit Search (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Galaga (Japan) | 148 | 16.6% | 35 |  |  | ok |
+| Game Land (Japan) | 896 | 99.8% | 11 |  |  | ok |
+| Gojira vs 3 Daikaijuu (Japan) | 896 | 100% | 7 |  |  | ok |
+| Gokiburi Daisakusen - Bug Bomb (Japan) | 874 | 97.3% | 3 |  |  | ok |
+| Golf Game (Japan) | 2 | 0.2% | 7 |  |  | ok |
+| Grog's Revenge (Japan) | 875 | 100% | 3 |  |  | ok |
+| Heavy Boxing (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Helitank (Japan) | 886 | 100% | 7 |  |  | ok |
+| Hopper (Europe) | 751 | 99.9% | 7 |  |  | ok |
+| Juno First (Japan) | 897 | 99.9% | 7 |  |  | ok |
+| Kage no Densetsu - Legend of Kage, The (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Keystone Kapers (Japan) | 894 | 100% | 7 |  |  | ok |
+| Kick It (Japan) | 898 | 100% | 3 |  |  | ok |
+| King & Balloon (Japan) | 894 | 100% | 19 |  |  | ok |
+| Legendly Knight (Korea) | 146 | 16.9% | 19 |  |  | ok |
+| Lord Over (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| M36 - A Life Planet (Japan) | 877 | 100% | 3 |  |  | ok |
+| Mac Attack (Europe) | 722 | 96% | 123 |  |  | ok |
+| Mappy (Japan) | 898 | 100% | 3 |  |  | ok |
+| Mars II (Japan) | 9 | 1% | 3 |  |  | ok |
+| Midway (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Mobile-Suit Gundam - Last Shooting (Japan) | 887 | 100% | 3 |  |  | ok |
+| Moon Landing (Japan) | 148 | 16.5% | 3 |  |  | ok |
+| Moonsweeper (Japan) | 876 | 100% | 3 |  |  | ok |
+| Mouser (Japan) | 205 | 23.1% | 23 |  |  | ok |
+| MSX 21 (Japan) | 2 | 0.2% | 631 |  |  | ok |
+| MSX Baseball (Japan) | 896 | 100% | 3 |  |  | ok |
+| MSX Baseball II National (Japan) | 30 | 3.3% | 3 |  |  | ok |
+| MSX Derby (Japan) | 898 | 100% | 3 |  |  | ok |
+| MSX Rugby (Japan) | 31 | 3.5% | 3 |  |  | ok |
+| MSX Soccer (Japan) | 868 | 96.7% | 123 |  |  | ok |
+| Nessen Koushiyen (Japan) | 30 | 3.4% | 3 |  |  | ok |
+| Ninjakun (Japan) | 898 | 100% | 3 |  |  | ok |
+| Oil's Well (Japan) | 5 | 0.6% | 3 |  |  | ok |
+| Pac-Man (Japan) | 898 | 100% | 3 |  |  | ok |
+| Pai Panic (Japan) | 894 | 100% | 11 |  |  | ok |
+| Pairs (Japan) | 16 | 1.8% | 11 |  |  | ok |
+| Pass Ball (Japan) | 521 | 58% | 11 |  |  | ok |
+| Peetan (Japan) | 898 | 100% | 3 |  |  | ok |
+| Pico Pico (Japan) | 742 | 82.6% | 627 |  |  | ok |
+| Picture Puzzle (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Pillbox (Japan) | 59 | 6.6% | 3 |  |  | ok |
+| Pipi (Japan) | 207 | 23.3% | 27 |  |  | ok |
+| Pitfall! (Japan) | 649 | 72.4% | 999 |  |  | ok |
+| Poiny X Senryosakusen - Operation Thanksgiving (Japan) | 897 | 99.9% | 7 |  |  | ok |
+| Rally-X (Japan) | 896 | 100% | 11 |  |  | ok |
+| River Raid (Japan) | 776 | 100% | 7 |  |  | ok |
+| Rotors (Japan) | 16 | 1.8% | 11 |  |  | ok |
+| Scope On - Fight in Space (Japan) | 154 | 17.1% | 11 |  |  | ok |
+| Skooter (Japan) | 87 | 9.7% | 15 |  |  | ok |
+| Sky Galdo (Japan) | 162 | 18% | 3 |  |  | ok |
+| Snake It (Europe) | 752 | 100% | 3 |  |  | ok |
+| Soukoban (Japan) | 896 | 99.8% | 11 |  |  | ok |
+| Space Maze Attack (Japan) | 897 | 99.9% | 7 |  |  | ok |
+| Space Trouble (Japan) | 898 | 100% | 3 |  |  | ok |
+| Space Walk (Europe) | 750 | 99.7% | 11 |  |  | ok |
+| Sparkie (Japan) | 53 | 5.9% | 3 |  |  | ok |
+| Spy vs Spy II - The Island Caper (Europe) | 1 | 0.1% | 15 |  |  | ok |
+| Squish'em (Japan) | 891 | 99.7% | 11 |  |  | ok |
+| Step Up (Japan) | 898 | 100% | 3 |  |  | ok |
+| Suparobo (Japan) | 856 | 100% | 39 |  |  | ok |
+| Super Golf (Japan) | 878 | 97.9% | 83 |  |  | ok |
+| Super Snake (Japan) | 898 | 100% | 3 |  |  | ok |
+| Tank Battalion (Japan) | 897 | 99.9% | 7 |  |  | ok |
+| Tension (Spain) | 742 | 82.6% | 627 |  |  | ok |
+| Thunderbolt (Japan) | 878 | 99.9% | 83 |  |  | ok |
+| Trial Ski (Japan) | 20 | 2.2% | 11 |  |  | ok |
+| Turmoil (Japan) (Alt) | 1 | 0.1% | 11 |  |  | ok |
+| Ultraman (Japan) | 898 | 100% | 3 |  |  | ok |
+| Warp & Warp (Japan) | 898 | 100% | 3 |  |  | ok |
+| Warrior (Japan) | 9 | 1% | 11 |  |  | ok |
+| Yab Yum (Netherlands) | 898 | 100% | 3 |  |  | ok |
+| Zaxxon (Japan) | 129 | 14.4% | 111 |  |  | ok |
 
 ## TMS text mode
 
-545 games.
+215 games.
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| 3-D Golf Simulation (Japan) | 899 | 100% | 0 |  |  | flagged: no-start |
-| 3D Tennis (Japan) | 899 | 100% | 0 |  |  | flagged: no-start |
-| Animal Land (Japan) | 1 | 0.1% | 0 |  |  | flagged: frozen |
-| Batten Tanuki no Daibouken (Japan) (v1.03) | 2 | 0.2% | 0 |  |  | flagged: frozen |
-| Beach-Head (Europe) | 1 | 0.1% | 0 |  |  | flagged: frozen |
-| Beam Rider (Japan) | 899 | 100% | 0 |  |  | flagged: blank-end |
-| Blockade Runner (Japan) | 1 | 0.1% | 0 |  |  | flagged: frozen |
-| Bomber King (Japan) | 1 | 100% | 0 |  |  | flagged: blank-end |
-| Brain, The (Japan) | 899 | 100% | 0 |  |  | flagged: no-start |
-| Break Out (Japan) | 899 | 100% | 0 |  |  | flagged: no-start |
-| Burgertime (Japan) | 899 | 100% | 0 |  |  | flagged: no-start |
-| Car Jamboree (Japan) | 1 | 100% | 0 |  |  | flagged: blank-end |
-| Car-Race (Japan) | 2 | 0.2% | 0 |  |  | flagged: frozen |
-| Chack'n Pop (Japan) | 4 | 100% | 0 |  |  | flagged: blank-end |
-| Chess (Japan) | 9 | 1% | 0 |  |  | flagged: frozen |
-| Chess Game, The (Europe) | 6 | 0.8% | 0 |  |  | flagged: blank-end |
-| Choro Q (Japan) | 1 | 0.1% | 0 |  |  | flagged: frozen |
-| Chugaku Hisshu Eibunpo 1 (Japan) | 899 | 100% | 0 |  |  | flagged: no-start |
-| Comet Tail (Japan) | 899 | 100% | 0 |  |  | flagged: no-start |
-| Cosmo (Japan) | 5 | 0.6% | 0 |  |  | flagged: frozen |
-| Courageous Perseus (Japan) | 3 | 37.5% | 0 |  |  | flagged: blank-end |
-| Craze (Japan) | 1 | 100% | 0 |  |  | flagged: blank-end |
-| Crazy Bullet (Japan) | 899 | 100% | 0 |  |  | flagged: no-start |
-| Crazy Cars (Europe) | 2 | 0.3% | 0 |  |  | flagged: frozen |
-| Daidasso (Japan) | 899 | 100% | 0 |  |  | flagged: no-start |
-| Dam Busters, The (Japan) | 1 | 0.1% | 0 |  |  | flagged: frozen |
-| Danger X4 (Japan) | 899 | 100% | 0 |  |  | flagged: no-start |
-| Demon Crystal, The (Japan) | 899 | 100% | 0 |  |  | flagged: no-start |
-| Dip Dip (Spain) | 2 | 0.2% | 0 |  |  | flagged: frozen |
-| Eagle Fighter (Japan) | 899 | 100% | 0 |  |  | flagged: blank-end |
-| Erika (Japan) | 1 | 0.1% | 0 |  |  | flagged: frozen |
-| Exchanger (Japan) | 899 | 100% | 0 |  |  | flagged: no-start |
-| Exerion (Japan) | 1 | 0.1% | 0 |  |  | flagged: frozen |
-| Exerion II - Zorni (Japan) | 1 | 0.1% | 0 |  |  | flagged: frozen |
-| Exoide-Z (Japan) | 1 | 0.1% | 0 |  |  | flagged: blank-end |
-| Fandom Library #1 (Japan) | 1 | 0.1% | 0 |  |  | flagged: blank-end |
-| Fandom Library #2 (Japan) | 1 | 0.1% | 0 |  |  | flagged: blank-end |
-| Fandom Library #3 (Japan) | 1 | 0.1% | 0 |  |  | flagged: blank-end |
-| Final Mahjong (Japan) | 1 | 0.1% | 0 |  |  | flagged: frozen |
-| Flappy - Limited 85 (Japan) | 1 | 0.1% | 0 |  |  | flagged: frozen |
-| Flight Simulator (Japan) | 1 | 100% | 0 |  |  | flagged: blank-end |
-| Gall Force - Defense of Chaos (Japan) | 899 | 100% | 0 |  |  | flagged: frozen |
-| Game Master II (Japan) | 33 | 3.7% | 0 |  |  | flagged: frozen |
-| Gang Master (Japan) | 899 | 100% | 0 |  |  | flagged: no-start |
-| Golf Game (Japan) | 899 | 100% | 0 |  |  | flagged: no-start |
-| Gunjin Shougi Mars (Japan) | 1 | 3.3% | 0 |  |  | flagged: blank-end |
-| Hanafuta (Japan) | 18 | 2% | 0 |  |  | flagged: frozen |
-| Harryfox MSX Special (Japan) | 738 | 82.6% | 0 |  |  | flagged: no-start |
-| Harryfox Yki No Maoh (Japan) | 899 | 100% | 0 |  |  | flagged: no-start |
-| Heist, The (Japan) | 1 | 0.1% | 0 |  |  | flagged: frozen |
-| Hudson 3D Golf (Japan) | 1 | 0.1% | 0 |  |  | flagged: frozen |
-| Iriegas (Japan) | 899 | 100% | 0 |  |  | flagged: no-start |
-| Janka (Japan) | 1 | 0.1% | 0 |  |  | flagged: frozen |
-| Jigsaw Set (Japan) | 1 | 0.1% | 0 |  |  | flagged: frozen |
-| Jissen - 4-nin Mahjong (Japan) | 1 | 0.1% | 0 |  |  | flagged: frozen |
-| Karamaru (Japan) | 899 | 100% | 0 |  |  | flagged: no-start |
-| Karuizawa (Japan) | 1 | 0.1% | 0 |  |  | flagged: frozen |
-| King Knight (Japan) | 895 | 99.6% | 0 |  |  | flagged: no-start |
-| Kung Fu Taigun (Japan) | 1 | 100% | 0 |  |  | flagged: blank-end |
-| Ladder Building (Japan) | 899 | 100% | 0 |  |  | flagged: no-start |
-| Leonard (Spain) | 1 | 0.1% | 0 |  |  | flagged: frozen |
-| Lord Over (Japan) | 899 | 100% | 0 |  |  | flagged: no-start |
-| Lot Lot (Japan) | 899 | 100% | 0 |  |  | flagged: blank-end |
-| Marine Battle (Japan) | 899 | 100% | 0 |  |  | flagged: no-start |
-| Mars II (Japan) | 1 | 10% | 0 |  |  | flagged: blank-end |
-| Master Chess (Europe) | 1 | 50% | 0 |  |  | flagged: blank-end |
-| Meikyuu Shinwa (Japan) | 1 | 0.1% | 0 |  |  | flagged: frozen |
-| Mil Caras (Spain) | 1 | 0.1% | 0 |  |  | flagged: frozen |
-| Mirai - Future (Japan) | 1 | 0.1% | 0 |  |  | flagged: frozen |
-| Mole (Japan) | 899 | 100% | 0 |  |  | flagged: no-start |
-| Moon Landing (Japan) | 899 | 100% | 0 |  |  | flagged: no-start |
-| Morita Kazuo no Othello (Japan) | 899 | 100% | 0 |  |  | flagged: no-start |
-| MSX 21 (Japan) | 899 | 100% | 0 |  |  | flagged: no-start |
-| MSX Derby (Japan) | 899 | 100% | 0 |  |  | flagged: no-start |
-| Nausicaa (Japan) | 899 | 100% | 0 |  |  | flagged: no-start |
-| Ninjakun Majou (Japan) | 2 | 0.2% | 0 |  |  | flagged: blank-end |
-| Othello (Japan) | 1 | 0.1% | 0 |  |  | flagged: frozen |
-| Pairs (Japan) | 899 | 100% | 0 |  |  | flagged: no-start |
-| Pass Ball (Japan) | 899 | 100% | 0 |  |  | flagged: no-start |
-| Poiny X Senryosakusen - Operation Thanksgiving (Japan) | 899 | 100% | 0 |  |  | flagged: no-start |
-| Professional Mahjong (Japan) | 8 | 0.9% | 0 |  |  | flagged: blank-end |
-| R-Type (Japan) | 899 | 100% | 0 |  |  | flagged: no-start |
-| Renju & Ojama Dogs (Japan) | 899 | 100% | 0 |  |  | flagged: no-start |
-| Rise Out from Dungeons (Japan) | 3 | 0.3% | 0 |  |  | flagged: blank-end |
-| Robo Wres 2001 (Japan) | 1 | 0.1% | 0 |  |  | flagged: frozen |
-| Rotors (Japan) | 899 | 100% | 0 |  |  | flagged: no-start |
-| Sangokushi (Japan) | 2 | 0.2% | 0 |  |  | flagged: frozen |
-| Scion (Japan) | 1 | 0.1% | 0 |  |  | flagged: frozen |
-| Scope On - Fight in Space (Japan) | 899 | 100% | 0 |  |  | flagged: no-start |
-| Senjyo (Japan) | 2 | 0.2% | 0 |  |  | flagged: frozen |
-| Sewer Sam (Japan) | 1 | 0.1% | 0 |  |  | flagged: blank-end |
-| Skooter (Japan) | 1 | 1.1% | 0 |  |  | flagged: blank-end |
-| Star Command (Japan) | 899 | 100% | 0 |  |  | flagged: no-start |
-| Star Force (Japan) | 1 | 0.1% | 0 |  |  | flagged: blank-end |
-| Star Trap (Japan) | 1 | 0.1% | 0 |  |  | flagged: frozen |
-| Strange Loop (Japan) | 2 | 0.2% | 0 |  |  | flagged: blank-end |
-| Super Billiards (Japan) | 899 | 100% | 0 |  |  | flagged: no-start |
-| Super Laydock - Mission Striker (Japan) | 1 | 50% | 0 |  |  | flagged: blank-end |
-| Tensidachino Gogo (Japan) | 1 | 0.1% | 0 |  |  | flagged: frozen |
-| Thunderbolt (Japan) | 899 | 100% | 0 |  |  | flagged: blank-end |
-| Trial Ski (Japan) | 899 | 100% | 0 |  |  | flagged: no-start |
-| Trumpaid (Japan) | 899 | 100% | 0 |  |  | flagged: no-start |
-| Tumego 120 (Japan) | 899 | 100% | 0 |  |  | flagged: no-start |
-| Vaxol - Heavy Armed Storm Vehicle (Japan) | 1 | 3.7% | 0 |  |  | flagged: blank-end |
-| Venus Fire (Japan) | 1 | 0.1% | 0 |  |  | flagged: frozen |
-| Warp & Warp (Japan) | 1 | 0.1% | 0 |  |  | flagged: frozen |
-| Warrior (Japan) | 899 | 100% | 0 |  |  | flagged: no-start |
-| Wing Man 2 (Japan) | 1 | 0.1% | 0 |  |  | flagged: frozen |
-| Zenji (Japan) | 899 | 100% | 0 |  |  | flagged: blank-end |
-| 10-Yard Fight (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| 1942 (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| A.E. (Japan) | 6 | 0.7% | 0 |  |  | ok |
-| Actman (Japan) | 12 | 1.3% | 0 |  |  | ok |
-| Adven' Chuta! (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Albatros (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Alcazar - The Forgotten Fortress (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Alibaba and 40 Thieves (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Alien 8 (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Aliens - Alien 2 (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Alpha Roid (Japan) | 4 | 0.5% | 0 |  |  | ok |
-| Alpha Squadron (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| American Truck (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Anaza - Kaleidoscope Special (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Angelo (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Antarctic Adventure (Europe) | 1 | 0.1% | 0 |  |  | ok |
-| Anty (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Aqua Polis SOS (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Aquattack (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Aramo (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Arkanoid (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Athletic Ball (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Athletic Land (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Attack Four Volley Ball (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| B.C.'s Quest (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Back Gammon (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Back to the Future (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Backgammon (Europe) | 4 | 0.5% | 0 |  |  | ok |
-| Balance (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Banana (Japan) | 3 | 0.3% | 0 |  |  | ok |
-| Bank Panic (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Batman (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Battle Cross (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Battleship Clapton II (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Becky (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Bee & Flower (Japan) | 9 | 1% | 0 |  |  | ok |
-| Bifamu (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Binary Land (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Black Onyx II, The - Search for the Fire Crystal (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Black Onyx, The (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Blagger MSX (Europe) (Converted from Tape) | 1 | 0.1% | 0 |  |  | ok |
-| Boggy '84 (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Boing Boing (Spain) | 1 | 0.1% | 0 |  |  | ok |
-| Bokosuka Wars (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Bomberman (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Bomberman Special (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Boogie Woogi Jungle (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Boomerang (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Borfesu (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Bosconian (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Bouken Roman - Dota (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Boulder Dash (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Bouncing Block (Spain) | 2 | 0.2% | 0 |  |  | ok |
-| Break In (Japan) | 38 | 4.3% | 0 |  |  | ok |
-| Bruce Lee (Japan) | 188 | 21.8% | 0 |  |  | ok |
-| Buru To Marty Kikiippatsu - Inspecteur Z (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Butam Pants (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| C-So! (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Cabbage Patch Kids (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Candoo Ninja (Japan) | 4 | 0.4% | 0 |  |  | ok |
-| Cannon Ball (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Cannon Fighter (Japan) | 6 | 0.7% | 0 |  |  | ok |
-| Captain Chef (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Car Fighter (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Casio Daishogai Keiba - Exciting Jockey (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Casio Pachinko-U.F.O. (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Casio Ski Command (Japan) | 6 | 27.3% | 0 |  |  | ok |
-| Casio Worldopen (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Castle Excellent (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Castle, The (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Challenge Derby (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Champion Boxing (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Champion Ice Hockey (Japan) | 17 | 2% | 0 |  |  | ok |
-| Champion Kendou (Japan) | 16 | 1.8% | 0 |  |  | ok |
-| Champion Pro Wrestling (Japan) | 16 | 1.8% | 0 |  |  | ok |
-| Champion Soccer (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Championship Lode Runner (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Checkers in Tantan Tanuki (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Choplifter (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Circus Charlie (Japan) (Wii U Virtual Console) | 5 | 0.6% | 0 |  |  | ok |
-| City Connection (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Coaster Race (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Color Ball (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Come On! Picot (Japan) | 4 | 0.5% | 0 |  |  | ok |
-| Comecocos (Spain) | 2 | 0.2% | 0 |  |  | ok |
-| Comic Bakery (Japan) | 5 | 0.6% | 0 |  |  | ok |
-| Computer Billiards (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Computer Othello (Japan) | 8 | 0.9% | 0 |  |  | ok |
-| Computer Pachinko (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Con-Dori (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Confused (Europe) | 1 | 0.1% | 0 |  |  | ok |
-| Cosmo-Explorer (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Crazy Train (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Cross Blaim (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Crusader (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| D-Day (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Daiva Story 4 - Asura's Bloodfeud (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| David II (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Dawn Patrol (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Decathlon (Japan) | 3 | 0.3% | 0 |  |  | ok |
-| Deep Dungeon (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Deep Dungeon II (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Demonia I (Europe) | 1 | 0.2% | 0 |  |  | ok |
-| Devil's Heaven (Japan) | 6 | 0.7% | 0 |  |  | ok |
-| Dig Dug (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Digital Devil Monogatari Megami Tensei (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Doki Doki Penguin Land (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Doordoor (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Dorodon (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Dr. Copy (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Dragon Attack (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Dragon Quest (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Dragon Quest II (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Dragon Slayer (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Dragon Slayer II - Xanadu (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Dragon Slayer IV - Drasle Family (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Dragon Slayer Jr. - Romancia (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Drainer (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Druaga no Tou (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Dungeon Hunter (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Dungeon Master (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Dunk Shot (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Dynamite Bowl (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Eggerland Mystery (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Elevator Action (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Exa Innova (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Exoide-Z Area 5 (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| F-1 Spirit - The Way to Formula-1 (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| F16 Fighting Falcon (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Fairy (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Fairy Land Story, The (Japan) | 5 | 0.6% | 0 |  |  | ok |
-| Fantasy Zone (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Fathom (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Final Justice (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Final Zone Wolf (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Fire Rescue (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Flappy (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Flash Splash (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Flicky (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Flics, Les (France) | 4 | 0.5% | 0 |  |  | ok |
-| Flight Deck (Japan) | 151 | 16.8% | 0 |  |  | ok |
-| Flipper Slipper (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Formation Z (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Frogger (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Front Line (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Fruit Search (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Funky Mouse (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Futbol (Spain) | 526 | 58.6% | 0 |  |  | ok |
-| Fuun Takeshijyou (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Galaga (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Galaxian (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Gambler Jiko Chuushinha (Japan) | 4 | 0.5% | 0 |  |  | ok |
-| Game Land (Japan) | 3 | 0.3% | 0 |  |  | ok |
-| Game Master (Europe) | 8 | 1.1% | 0 |  |  | ok |
-| Gate of Labyrinth (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Genghis Khan (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Ghostbusters (Europe) | 1 | 0.1% | 0 |  |  | ok |
-| Glider (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Gojira vs 3 Daikaijuu (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Gojira-kun (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Gokiburi Daisakusen - Bug Bomb (Japan) | 49 | 5.5% | 0 |  |  | ok |
-| Golvellius (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Gomok Narabe - Omo Go (Japan) | 9 | 1% | 0 |  |  | ok |
-| Goonies, The (Japan) | 3 | 0.3% | 0 |  |  | ok |
-| GP World (Japan) | 17 | 1.9% | 0 |  |  | ok |
-| Green Beret (Europe) | 1 | 0.1% | 0 |  |  | ok |
-| Grog's Revenge (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Guardic (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Gulkave (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Gun Fright (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Gyrodine (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| H.E.R.O. (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Hades no Monsho (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Hafanuda Koi Koi - Gostop Godori (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Haja No Fuin (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Hang-On (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Harapeko Pakkun (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Haunted Boynight (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Heavy Boxing (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Helitank (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| High Way Star (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Hisya (Japan) | 5 | 0.6% | 0 |  |  | ok |
-| Hitsuji Yai - Preety Sheep (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Hole in One (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Hole in One Professional (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Honkball (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Hopper (Europe) | 2 | 0.3% | 0 |  |  | ok |
-| Hustle! Chumy (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Hydlide (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Hydlide 3 - The Space Memories (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Hydlide II - Shine of Darkness (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Hyper Rally (Japan) | 3 | 0.3% | 0 |  |  | ok |
-| Hyper Sports 1 (Japan) | 5 | 0.6% | 0 |  |  | ok |
-| Hyper Sports 2 (Japan) (Wii U Virtual Console) | 5 | 0.6% | 0 |  |  | ok |
-| Hyper Sports 3 (Japan) | 3 | 0.3% | 0 |  |  | ok |
-| Ice World (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Iga Ninpouten - Small Ninja (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Iga Ninpouten 2 - Small Ninja 2 (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Indian no Bouken (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Iriegas - Theseus (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Issunhoushi No Donnamondai (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| J.P. Winkle (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Jagur (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Jet Set Willy (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Jump (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Jump Coaster (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Jump Land (Japan) | 60 | 6.7% | 0 |  |  | ok |
-| Jumping Rabbit (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Juno First (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Jyan Friend (Japan) | 3 | 0.3% | 0 |  |  | ok |
-| Jyankyo (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Jyanyuu (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Kage no Densetsu - Legend of Kage, The (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Keystone Kapers (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Kick It (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| King & Balloon (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| King's Valley (Japan, Europe) (En) | 5 | 0.6% | 0 |  |  | ok |
-| King's Valley II (Japan, Europe) (En) | 5 | 0.6% | 0 |  |  | ok |
-| Kinnikuman - Muscle Man (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Knight Lore (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Knightmare II - The Maze of Galious (Japan) | 5 | 0.6% | 0 |  |  | ok |
-| Knightmare III - Shalom (Japan) | 3 | 0.3% | 0 |  |  | ok |
-| Knither Special (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Konami's Baseball (Japan) | 9 | 1% | 0 |  |  | ok |
-| Konami's Billiards (Europe) | 1 | 0.1% | 0 |  |  | ok |
-| Konami's Boxing (Japan) | 6 | 0.7% | 0 |  |  | ok |
-| Konami's Football (Europe) | 3 | 0.4% | 0 |  |  | ok |
-| Konami's Golf (Japan) | 7 | 0.8% | 0 |  |  | ok |
-| Konami's Mahjong (Japan) | 5 | 0.6% | 0 |  |  | ok |
-| Konami's Ping-Pong (Japan) | 3 | 0.3% | 0 |  |  | ok |
-| Konami's Tennis (Japan) | 8 | 0.9% | 0 |  |  | ok |
-| Koneko no Daibouken - Catboy (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Kung Fu Acho (Japan) | 8 | 0.9% | 0 |  |  | ok |
-| Kung Fu Master (Japan) | 11 | 1.2% | 0 |  |  | ok |
-| Laptick 2 (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Le Mans 2 (Europe) | 1 | 0.1% | 0 |  |  | ok |
-| Legendly Knight (Korea) | 2 | 0.2% | 0 |  |  | ok |
-| Light Corridor, The (Europe) | 1 | 0.1% | 0 |  |  | ok |
-| Lode Runner (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Lode Runner II (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Lunar Ball (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| M36 - A Life Planet (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Mac Attack (Europe) | 6 | 0.8% | 0 |  |  | ok |
-| Machinegun Joe vs The Mafia (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Macross (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Magical Kid Wiz (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Magical Tree (Japan) | 5 | 0.6% | 0 |  |  | ok |
-| Magnum Prohibition 1931 (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Manes (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Mappy (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Marchen Veil I (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Mashou no Tachi Goblin (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Megalopolis SOS (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Midnight Brothers (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Midnight Building (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Midway (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Mini Golf (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Mitsumega Toohru - Three-Eyed One Comes Here, The (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Moai no Hibou (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Mobile Planet Suthirus - Approach from the Westgate (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Mobile-Suit Gundam - Last Shooting (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Mokarimakka (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Mole Mole 2 (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Monkey Academy (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Monster's Fair (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Moon Patrol (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Moonsweeper (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Mopiranger (Japan) | 3 | 0.3% | 0 |  |  | ok |
-| Mouser (Japan) | 5 | 0.6% | 0 |  |  | ok |
-| Mr. Chin (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Mr. Do (Japan) | 6 | 0.7% | 0 |  |  | ok |
-| Mr. Do vs Unicorns (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Mr. Do's Wild Ride (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| MSX Baseball (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| MSX Baseball II National (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| MSX Rugby (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| MSX Soccer (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Mugen Senshi Valis - The Fantasm Soldier (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Nemesis (Japan, Europe) (En) | 3 | 0.3% | 0 |  |  | ok |
-| Nemesis 2 (Japan, Europe) (En) (Alt) | 3 | 0.3% | 0 |  |  | ok |
-| Nemesis 3 - The Eve of Destruction (Japan, Europe) (En) | 5 | 0.6% | 0 |  |  | ok |
-| Nessen Koushiyen (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Night Shade (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Ninja Jajamaru-kun (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Ninja Princess (Japan) | 5 | 0.6% | 0 |  |  | ok |
-| Ninjakun (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Ninjya Kage (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Nobunaga no Yabou - Zenkoku Ban (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Nyan Nyan Pro Wrestling (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Nyorols (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| O'Mac Farmer (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Oil's Well (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Okami no Su (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Oyoide Tango (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Pac-Man (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Pachi Com (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Pai Panic (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Panther (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Parodius (Japan) (Alt) | 5 | 0.6% | 0 |  |  | ok |
-| Pastfinder (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Pay Load (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Peetan (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Pegasus (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Penguin Adventure (Japan, Europe) (En) | 3 | 0.3% | 0 |  |  | ok |
-| Penguin-kun Wars (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Pico Pico (Japan) | 157 | 17.5% | 0 |  |  | ok |
-| Picture Puzzle (Japan) | 1 | 0.2% | 0 |  |  | ok |
-| Pillbox (Japan) | 25 | 2.8% | 0 |  |  | ok |
-| Pinball Blaster (Europe) | 8 | 1.1% | 0 |  |  | ok |
-| Pine Applin (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Pingball Maker (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Pinky Chase (Japan) | 3 | 0.3% | 0 |  |  | ok |
-| Pipi (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Pippols (Japan) | 3 | 0.3% | 0 |  |  | ok |
-| Pitfall II - Lost Caverns (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Pitfall! (Japan) | 5 | 0.6% | 0 |  |  | ok |
-| Play Ball (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Police Story, The (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Pooyan (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Poppaq the Fish (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Price of Magik, The (Europe) | 9 | 1.2% | 0 |  |  | ok |
-| Professional Baseball (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Protector, The (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Psychic War - Cosmic Soldier 2 (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Puzzle Panic (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Pyramid Warp (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Q-bert (Japan) | 3 | 0.3% | 0 |  |  | ok |
-| Queen's Golf (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Raid on Bungeling Bay (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Rally-X (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Rambo (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Real Tennis (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Red Zone (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Relics (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| River Raid (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Road Fighter (Japan) (Alt) | 3 | 0.3% | 0 |  |  | ok |
-| Robofrog (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Rock'n Bolt (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Roger Rubbish (Europe) | 2 | 0.3% | 0 |  |  | ok |
-| Roller Ball (Japan) | 3 | 0.3% | 0 |  |  | ok |
-| Salamander (Japan) (Wii U Virtual Console) | 3 | 0.3% | 0 |  |  | ok |
-| Sasa (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Saurus Land (Japan) | 5 | 0.6% | 0 |  |  | ok |
-| Scarlet 7 - The Mightiest Women (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Scramble Eggs (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Sea Hunter (Europe) | 2 | 0.3% | 0 |  |  | ok |
-| Senjo no Ookami (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Shougi (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Shougi 2 (Japan) | 4 | 0.4% | 0 |  |  | ok |
-| Shougi Game (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Shougi Meijin (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Shout Match (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Sinbad (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Sky Galdo (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Sky Jaguar (Japan) (Wii U Virtual Console) | 4 | 0.4% | 0 |  |  | ok |
-| Slapshot (Spain) | 456 | 50.8% | 0 |  |  | ok |
-| Snake It (Europe) | 1 | 0.1% | 0 |  |  | ok |
-| Sofia (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Soukoban (Japan) | 3 | 0.3% | 0 |  |  | ok |
-| Space Camp (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Space Invaders (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Space Maze Attack (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Space Trouble (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Space Walk (Europe) | 4 | 0.5% | 0 |  |  | ok |
-| Sparkie (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Spelunker (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Spider, The (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Spy vs Spy II - The Island Caper (Europe) | 4 | 0.5% | 0 |  |  | ok |
-| Square Dancer (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Squish'em (Japan) | 3 | 0.3% | 0 |  |  | ok |
-| Star Blazer (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Star Soldier (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Starship Simulator (Japan) | 4 | 0.5% | 0 |  |  | ok |
-| Step Up (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Stepper (Japan) | 13 | 1.4% | 0 |  |  | ok |
-| Stone of Wisdom, The (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Suparobo (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Super Cobra (Japan) | 5 | 0.6% | 0 |  |  | ok |
-| Super Columns (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Super Cross Force (Europe) | 2 | 0.3% | 0 |  |  | ok |
-| Super Drinker (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Super Golf (Japan) | 20 | 2.2% | 0 |  |  | ok |
-| Super Pachinko (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Super Pierrot (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Super Snake (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Super Soccer (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Super Tennis (Japan) | 5 | 0.6% | 0 |  |  | ok |
-| Super Tripper (Spain) | 2 | 0.2% | 0 |  |  | ok |
-| Sweet Acorn (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Swing (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Syougun (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Tanigawa Kouji no Shogi Shinan (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Tank Battalion (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Tatica (Japan) | 4 | 0.4% | 0 |  |  | ok |
-| Tawara-kun (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Tear of Nile (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Telebunnie (Japan) | 5 | 0.6% | 0 |  |  | ok |
-| Tensai Rabbian Daifunsen (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Tension (Spain) | 8 | 0.9% | 0 |  |  | ok |
-| Tetra Horror (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Tetsuman (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Thexder (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Thunder Ball (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Time Pilot (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Toobin (Europe) | 1 | 0.1% | 0 |  |  | ok |
-| Top Roller! (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Topple Zip (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Track & Field 1 (Europe) | 6 | 0.8% | 0 |  |  | ok |
-| Track & Field 2 (Europe) | 6 | 0.8% | 0 |  |  | ok |
-| Traffic (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Trick Boy (Japan) | 3 | 0.3% | 0 |  |  | ok |
-| Tritorn (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Turboat (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Turmoil (Japan) (Alt) | 3 | 0.3% | 0 |  |  | ok |
-| Twin Bee (Japan) (Alt 3) | 3 | 0.3% | 0 |  |  | ok |
-| Twin Hammer (Europe) | 1 | 0.1% | 0 |  |  | ok |
-| TZR - Grand Prix Rider (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Ultraman (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Volguard (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Warroid (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Water Driver (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Wonder Boy (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Wrangler (Spain) | 1 | 0.1% | 0 |  |  | ok |
-| Wreck, The (Europe) | 1 | 0.1% | 0 |  |  | ok |
-| Xyxolog (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Yab Yum (Netherlands) | 1 | 0.1% | 0 |  |  | ok |
-| Yellow Submarine (Japan) | 14 | 1.6% | 0 |  |  | ok |
-| Yie Ar Kung-Fu (Japan) (Alt) | 3 | 0.3% | 0 |  |  | ok |
-| Yie Ar Kung-Fu II - The Emperor Yie-Gah (Japan) | 3 | 0.3% | 0 |  |  | ok |
-| Yokai Tanken Chimachima (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Young Sherlock - The Legacy of Doyle (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Zaider - Battle of Peguss (Japan) | 3 | 0.3% | 0 |  |  | ok |
-| Zanac (Japan) (v2) | 1 | 0.1% | 0 |  |  | ok |
-| Zaxxon (Japan) | 28 | 3.1% | 0 |  |  | ok |
-| Zexas Limited (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Zoom 909 (Japan) | 1 | 0.1% | 0 |  |  | ok |
+| Batten Tanuki no Daibouken (Japan) (v1.03) | 2 | 0.2% | 3 |  |  | flagged: frozen |
+| Beam Rider (Japan) | 898 | 100% | 3 |  |  | flagged: blank-end |
+| Chack'n Pop (Japan) | 3 | 75% | 3 |  |  | flagged: blank-end |
+| Chess (Japan) | 9 | 1% | 3 |  |  | flagged: frozen |
+| Chess Game, The (Europe) | 6 | 0.8% | 3 |  |  | flagged: blank-end |
+| Chugaku Hisshu Eibunpo 1 (Japan) | 898 | 100% | 3 |  |  | flagged: no-start |
+| Cosmo (Japan) | 4 | 0.4% | 3 |  |  | flagged: frozen |
+| Courageous Perseus (Japan) | 562 | 62.6% | 3 |  |  | flagged: blank-end |
+| Daidasso (Japan) | 898 | 100% | 3 |  |  | flagged: no-start |
+| Dip Dip (Spain) | 1 | 0.1% | 3 |  |  | flagged: frozen |
+| Hanafuta (Japan) | 17 | 1.9% | 3 |  |  | flagged: frozen |
+| Harryfox Yki No Maoh (Japan) | 549 | 61.1% | 3 |  |  | fails: basic-error |
+| Karamaru (Japan) | 898 | 100% | 3 |  |  | flagged: blank-end |
+| Ninjakun Majou (Japan) | 1 | 0.1% | 3 |  |  | flagged: blank-end |
+| Professional Mahjong (Japan) | 7 | 0.8% | 259 |  |  | flagged: blank-end |
+| Rise Out from Dungeons (Japan) | 2 | 0.2% | 3 |  |  | flagged: blank-end |
+| Strange Loop (Japan) | 1 | 0.1% | 59 |  |  | flagged: blank-end |
+| Super Billiards (Japan) | 898 | 100% | 3 |  |  | flagged: blank-end |
+| Trumpaid (Japan) | 2 | 0.2% | 3 |  |  | flagged: frozen |
+| Zenji (Japan) | 898 | 100% | 3 |  |  | flagged: blank-end |
+| 3-D Golf Simulation (Japan) | 300 | 33.4% | 3 |  |  | ok |
+| 3D Tennis (Japan) | 2 | 0.2% | 3 |  |  | ok |
+| A.E. (Japan) | 5 | 0.6% | 3 |  |  | ok |
+| Actman (Japan) | 11 | 1.2% | 3 |  |  | ok |
+| Alibaba and 40 Thieves (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Aliens - Alien 2 (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Alpha Roid (Japan) | 3 | 0.3% | 3 |  |  | ok |
+| Alpha Squadron (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Aqua Polis SOS (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Backgammon (Europe) | 1 | 0.1% | 611 |  |  | ok |
+| Balance (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Banana (Japan) | 3 | 0.3% | 3 |  |  | ok |
+| Bee & Flower (Japan) | 9 | 1% | 3 |  |  | ok |
+| Binary Land (Japan) | 2 | 0.2% | 3 |  |  | ok |
+| Boing Boing (Spain) | 1 | 0.1% | 3 |  |  | ok |
+| Bouncing Block (Spain) | 1 | 0.1% | 3 |  |  | ok |
+| Break In (Japan) | 37 | 4.2% | 3 |  |  | ok |
+| Break Out (Japan) | 6 | 0.7% | 3 |  |  | ok |
+| Bruce Lee (Japan) | 187 | 21.8% | 19 |  |  | ok |
+| Candoo Ninja (Japan) | 4 | 0.4% | 3 |  |  | ok |
+| Cannon Fighter (Japan) | 6 | 0.7% | 3 |  |  | ok |
+| Car-Race (Japan) | 2 | 0.2% | 3 |  |  | ok |
+| Casio Ski Command (Japan) | 12 | 37.5% | 435 |  |  | ok |
+| Champion Ice Hockey (Japan) | 17 | 2% | 3 |  |  | ok |
+| Champion Kendou (Japan) | 16 | 1.8% | 3 |  |  | ok |
+| Champion Pro Wrestling (Japan) | 16 | 1.8% | 3 |  |  | ok |
+| Circus Charlie (Japan) (Wii U Virtual Console) | 5 | 0.6% | 3 |  |  | ok |
+| Coaster Race (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Come On! Picot (Japan) | 3 | 0.4% | 3 |  |  | ok |
+| Comecocos (Spain) | 1 | 0.1% | 3 |  |  | ok |
+| Comic Bakery (Japan) | 5 | 0.6% | 3 |  |  | ok |
+| Computer Othello (Japan) | 8 | 0.9% | 3 |  |  | ok |
+| Crazy Bullet (Japan) | 2 | 0.2% | 3 |  |  | ok |
+| Crazy Cars (Europe) | 1 | 0.1% | 3 |  |  | ok |
+| Cross Blaim (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Crusader (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| D-Day (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Decathlon (Japan) | 2 | 0.2% | 3 |  |  | ok |
+| Devil's Heaven (Japan) | 5 | 0.6% | 3 |  |  | ok |
+| Dig Dug (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Dr. Copy (Japan) | 596 | 66.4% | 1211 |  |  | ok |
+| Dragon Attack (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Dragon Quest (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Dragon Slayer (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Dragon Slayer IV - Drasle Family (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Dungeon Hunter (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Elevator Action (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Exa Innova (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| F-1 Spirit - The Way to Formula-1 (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Fairy Land Story, The (Japan) | 2 | 0.2% | 3 |  |  | ok |
+| Flicky (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Flics, Les (France) | 2 | 0.2% | 3 |  |  | ok |
+| Flight Deck (Japan) | 150 | 16.7% | 3 |  |  | ok |
+| Front Line (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Fruit Search (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Futbol (Spain) | 549 | 61.3% | 3 |  |  | ok |
+| Galaga (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Gambler Jiko Chuushinha (Japan) | 2 | 0.2% | 3 |  |  | ok |
+| Game Land (Japan) | 2 | 0.2% | 3 |  |  | ok |
+| Game Master (Europe) | 6 | 0.8% | 3 |  |  | ok |
+| Game Master II (Japan) | 32 | 3.6% | 3 |  |  | ok |
+| Gokiburi Daisakusen - Bug Bomb (Japan) | 39 | 4.3% | 63 |  |  | ok |
+| Gomok Narabe - Omo Go (Japan) | 9 | 1% | 3 |  |  | ok |
+| Goonies, The (Japan) | 2 | 0.2% | 3 |  |  | ok |
+| GP World (Japan) | 17 | 1.9% | 3 |  |  | ok |
+| Harryfox MSX Special (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Heavy Boxing (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Hisya (Japan) | 5 | 0.6% | 3 |  |  | ok |
+| Hole in One Professional (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Hopper (Europe) | 1 | 0.1% | 3 |  |  | ok |
+| Hustle! Chumy (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Hydlide II - Shine of Darkness (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Hyper Rally (Japan) | 2 | 0.2% | 3 |  |  | ok |
+| Hyper Sports 1 (Japan) | 5 | 0.6% | 3 |  |  | ok |
+| Hyper Sports 2 (Japan) (Wii U Virtual Console) | 5 | 0.6% | 3 |  |  | ok |
+| Hyper Sports 3 (Japan) | 2 | 0.2% | 3 |  |  | ok |
+| Iriegas - Theseus (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Jagur (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Jump Land (Japan) | 59 | 6.6% | 3 |  |  | ok |
+| Jumping Rabbit (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Juno First (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| King's Valley (Japan, Europe) (En) | 5 | 0.6% | 3 |  |  | ok |
+| King's Valley II (Japan, Europe) (En) | 2 | 0.2% | 3 |  |  | ok |
+| Knightmare II - The Maze of Galious (Japan) | 2 | 0.2% | 3 |  |  | ok |
+| Knightmare III - Shalom (Japan) | 3 | 0.3% | 3 |  |  | ok |
+| Knither Special (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Konami's Baseball (Japan) | 9 | 1% | 3 |  |  | ok |
+| Konami's Boxing (Japan) | 5 | 0.6% | 3 |  |  | ok |
+| Konami's Football (Europe) | 2 | 0.3% | 3 |  |  | ok |
+| Konami's Golf (Japan) | 7 | 0.8% | 3 |  |  | ok |
+| Konami's Mahjong (Japan) | 5 | 0.6% | 3 |  |  | ok |
+| Konami's Ping-Pong (Japan) | 2 | 0.2% | 3 |  |  | ok |
+| Konami's Tennis (Japan) | 7 | 0.8% | 3 |  |  | ok |
+| Kung Fu Acho (Japan) | 7 | 0.8% | 3 |  |  | ok |
+| Kung Fu Master (Japan) | 11 | 1.2% | 3 |  |  | ok |
+| Laptick 2 (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Legendly Knight (Korea) | 1 | 0.1% | 3 |  |  | ok |
+| Lot Lot (Japan) | 2 | 0.2% | 3 |  |  | ok |
+| M36 - A Life Planet (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Mac Attack (Europe) | 5 | 0.7% | 3 |  |  | ok |
+| Magical Tree (Japan) | 5 | 0.6% | 3 |  |  | ok |
+| Magnum Prohibition 1931 (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Marine Battle (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Megalopolis SOS (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Monster's Fair (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Moon Landing (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Mopiranger (Japan) | 2 | 0.2% | 3 |  |  | ok |
+| Mouser (Japan) | 4 | 0.5% | 3 |  |  | ok |
+| Mr. Chin (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Mr. Do (Japan) | 6 | 0.7% | 3 |  |  | ok |
+| MSX 21 (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Nemesis (Japan, Europe) (En) | 2 | 0.2% | 3 |  |  | ok |
+| Nemesis 2 (Japan, Europe) (En) (Alt) | 2 | 0.2% | 3 |  |  | ok |
+| Nemesis 3 - The Eve of Destruction (Japan, Europe) (En) | 3 | 0.3% | 3 |  |  | ok |
+| Ninja Princess (Japan) | 4 | 0.4% | 3 |  |  | ok |
+| Oil's Well (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Pac-Man (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Pairs (Japan) | 2 | 0.2% | 3 |  |  | ok |
+| Parodius (Japan) (Alt) | 2 | 0.2% | 3 |  |  | ok |
+| Pass Ball (Japan) | 1 | 0.1% | 7 |  |  | ok |
+| Penguin Adventure (Japan, Europe) (En) | 2 | 0.2% | 3 |  |  | ok |
+| Pico Pico (Japan) | 156 | 17.4% | 3 |  |  | ok |
+| Picture Puzzle (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Pillbox (Japan) | 26 | 2.9% | 51 |  |  | ok |
+| Pinball Blaster (Europe) | 7 | 0.9% | 3 |  |  | ok |
+| Pinky Chase (Japan) | 2 | 0.2% | 3 |  |  | ok |
+| Pipi (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Pippols (Japan) | 2 | 0.2% | 3 |  |  | ok |
+| Pitfall! (Japan) | 4 | 0.4% | 3 |  |  | ok |
+| Poiny X Senryosakusen - Operation Thanksgiving (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Pooyan (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Price of Magik, The (Europe) | 8 | 1.1% | 3 |  |  | ok |
+| Professional Baseball (Japan) | 2 | 0.2% | 3 |  |  | ok |
+| Protector, The (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Q-bert (Japan) | 2 | 0.2% | 3 |  |  | ok |
+| Renju & Ojama Dogs (Japan) | 2 | 0.2% | 3 |  |  | ok |
+| Road Fighter (Japan) (Alt) | 2 | 0.2% | 3 |  |  | ok |
+| Roger Rubbish (Europe) | 1 | 0.1% | 3 |  |  | ok |
+| Roller Ball (Japan) | 2 | 0.2% | 3 |  |  | ok |
+| Rotors (Japan) | 2 | 0.2% | 3 |  |  | ok |
+| Salamander (Japan) (Wii U Virtual Console) | 2 | 0.2% | 3 |  |  | ok |
+| Sangokushi (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Saurus Land (Japan) | 4 | 0.5% | 3 |  |  | ok |
+| Scope On - Fight in Space (Japan) | 2 | 0.2% | 3 |  |  | ok |
+| Sea Hunter (Europe) | 1 | 0.1% | 3 |  |  | ok |
+| Senjyo (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Shougi 2 (Japan) | 2 | 0.2% | 3 |  |  | ok |
+| Shougi Meijin (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Shout Match (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Sinbad (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Sky Jaguar (Japan) (Wii U Virtual Console) | 2 | 0.2% | 3 |  |  | ok |
+| Slapshot (Spain) | 455 | 50.8% | 3 |  |  | ok |
+| Soukoban (Japan) | 2 | 0.2% | 3 |  |  | ok |
+| Space Camp (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Space Maze Attack (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Space Walk (Europe) | 2 | 0.3% | 3 |  |  | ok |
+| Spider, The (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Spy vs Spy II - The Island Caper (Europe) | 3 | 0.4% | 3 |  |  | ok |
+| Squish'em (Japan) | 2 | 0.2% | 3 |  |  | ok |
+| Star Blazer (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Star Command (Japan) | 750 | 83.5% | 3 |  |  | ok |
+| Starship Simulator (Japan) | 3 | 0.4% | 3 |  |  | ok |
+| Step Up (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Stepper (Japan) | 13 | 1.4% | 3 |  |  | ok |
+| Super Cobra (Japan) | 4 | 0.4% | 3 |  |  | ok |
+| Super Cross Force (Europe) | 1 | 0.1% | 3 |  |  | ok |
+| Super Drinker (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Super Golf (Japan) | 19 | 2.1% | 3 |  |  | ok |
+| Super Tennis (Japan) | 5 | 0.6% | 379 |  |  | ok |
+| Super Tripper (Spain) | 1 | 0.1% | 3 |  |  | ok |
+| Swing (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Tank Battalion (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Tatica (Japan) | 4 | 0.4% | 3 |  |  | ok |
+| Tear of Nile (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Telebunnie (Japan) | 4 | 0.4% | 3 |  |  | ok |
+| Tension (Spain) | 7 | 0.8% | 3 |  |  | ok |
+| Tetsuman (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Thunderbolt (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Track & Field 1 (Europe) | 6 | 0.8% | 3 |  |  | ok |
+| Track & Field 2 (Europe) | 6 | 0.8% | 3 |  |  | ok |
+| Trial Ski (Japan) | 2 | 0.2% | 3 |  |  | ok |
+| Trick Boy (Japan) | 2 | 0.2% | 3 |  |  | ok |
+| Tumego 120 (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Turmoil (Japan) (Alt) | 2 | 0.2% | 3 |  |  | ok |
+| Twin Bee (Japan) (Alt 3) | 2 | 0.2% | 3 |  |  | ok |
+| Twin Hammer (Europe) | 1 | 0.1% | 3 |  |  | ok |
+| Warrior (Japan) | 2 | 0.2% | 3 |  |  | ok |
+| Water Driver (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Yab Yum (Netherlands) | 1 | 0.1% | 3 |  |  | ok |
+| Yellow Submarine (Japan) | 13 | 1.4% | 3 |  |  | ok |
+| Yie Ar Kung-Fu (Japan) (Alt) | 2 | 0.2% | 3 |  |  | ok |
+| Yie Ar Kung-Fu II - The Emperor Yie-Gah (Japan) | 2 | 0.2% | 3 |  |  | ok |
+| Zaider - Battle of Peguss (Japan) | 2 | 0.2% | 3 |  |  | ok |
+| Zaxxon (Japan) | 27 | 3% | 3 |  |  | ok |
+| Zoom 909 (Japan) | 1 | 0.1% | 3 |  |  | ok |
+
+## TMS graphics II
+
+478 games.
+
+| Title | Frames | Share | From frame | Shown | Holes | Status |
+|---|---|---|---|---|---|---|
+| Animal Land (Japan) | 876 | 100% | 3 |  |  | flagged: frozen |
+| Batten Tanuki no Daibouken (Japan) (v1.03) | 893 | 99.8% | 11 |  |  | flagged: frozen |
+| Chack'n Pop (Japan) | 1 | 25% | 19 |  |  | flagged: blank-end |
+| Chess (Japan) | 889 | 99% | 39 |  |  | flagged: frozen |
+| Choro Q (Japan) | 892 | 100% | 27 |  |  | flagged: frozen |
+| Cosmo (Japan) | 888 | 99.6% | 43 |  |  | flagged: frozen |
+| Courageous Perseus (Japan) | 539 | 60% | 3 |  |  | flagged: blank-end |
+| Dip Dip (Spain) | 890 | 99.9% | 7 |  |  | flagged: frozen |
+| Erika (Japan) | 898 | 100% | 3 |  |  | flagged: frozen |
+| Final Mahjong (Japan) | 898 | 100% | 3 |  |  | flagged: frozen |
+| Flappy - Limited 85 (Japan) | 898 | 100% | 3 |  |  | flagged: frozen |
+| Gunjin Shougi Mars (Japan) | 28 | 100% | 11 |  |  | flagged: blank-end |
+| Hanafuta (Japan) | 878 | 98.1% | 83 |  |  | flagged: frozen |
+| Harryfox Yki No Maoh (Japan) | 350 | 39% | 3 |  |  | fails: basic-error |
+| Heist, The (Japan) | 812 | 100% | 23 |  |  | flagged: frozen |
+| Jigsaw Set (Japan) | 42 | 4.7% | 3 |  |  | flagged: frozen |
+| Jissen - 4-nin Mahjong (Japan) | 898 | 100% | 3 |  |  | flagged: frozen |
+| Karamaru (Japan) | 1 | 0.1% | 19 |  |  | flagged: blank-end |
+| Karuizawa (Japan) | 898 | 100% | 3 |  |  | flagged: frozen |
+| Leonard (Spain) | 898 | 100% | 3 |  |  | flagged: frozen |
+| Master Chess (Europe) | 752 | 100% | 3 |  |  | flagged: frozen |
+| Meikyuu Shinwa (Japan) | 896 | 100% | 3 |  |  | flagged: frozen |
+| Mil Caras (Spain) | 898 | 100% | 3 |  |  | flagged: frozen |
+| Mirai - Future (Japan) | 870 | 100% | 3 |  |  | flagged: frozen |
+| Morita Kazuo no Othello (Japan) | 897 | 99.9% | 7 |  |  | flagged: frozen |
+| Ninjakun Majou (Japan) | 894 | 99.9% | 19 |  |  | flagged: blank-end |
+| Othello (Japan) | 881 | 99.9% | 71 |  |  | flagged: frozen |
+| Professional Mahjong (Japan) | 891 | 99.2% | 3 |  |  | flagged: blank-end |
+| Robo Wres 2001 (Japan) | 894 | 100% | 3 |  |  | flagged: frozen |
+| Star Force (Japan) | 898 | 100% | 3 |  |  | flagged: blank-end |
+| Star Trap (Japan) | 898 | 100% | 3 |  |  | flagged: frozen |
+| Strange Loop (Japan) | 898 | 100% | 3 |  |  | flagged: blank-end |
+| Tensidachino Gogo (Japan) | 898 | 100% | 3 |  |  | flagged: frozen |
+| Trumpaid (Japan) | 896 | 99.8% | 11 |  |  | flagged: frozen |
+| 10-Yard Fight (Japan) | 893 | 100% | 3 |  |  | ok |
+| 1942 (Japan) | 802 | 100% | 3 |  |  | ok |
+| 3-D Golf Simulation (Japan) | 598 | 66.6% | 1203 |  |  | ok |
+| 3D Tennis (Japan) | 881 | 99.9% | 7 |  |  | ok |
+| A.E. (Japan) | 884 | 99.4% | 39 |  |  | ok |
+| Actman (Japan) | 887 | 98.8% | 47 |  |  | ok |
+| Adven' Chuta! (Japan) | 830 | 92.4% | 3 |  |  | ok |
+| Albatros (Japan) | 898 | 100% | 3 |  |  | ok |
+| Alibaba and 40 Thieves (Japan) | 873 | 99.9% | 19 |  |  | ok |
+| Alien 8 (Japan) | 894 | 100% | 19 |  |  | ok |
+| Aliens - Alien 2 (Japan) | 897 | 99.9% | 7 |  |  | ok |
+| Alpha Roid (Japan) | 880 | 99.7% | 15 |  |  | ok |
+| Alpha Squadron (Japan) | 853 | 99.9% | 19 |  |  | ok |
+| American Truck (Japan) | 893 | 100% | 3 |  |  | ok |
+| Anaza - Kaleidoscope Special (Japan) | 865 | 100% | 11 |  |  | ok |
+| Angelo (Japan) | 898 | 100% | 3 |  |  | ok |
+| Antarctic Adventure (Europe) | 752 | 100% | 3 |  |  | ok |
+| Anty (Japan) | 898 | 100% | 3 |  |  | ok |
+| Aqua Polis SOS (Japan) | 875 | 99.9% | 95 |  |  | ok |
+| Aramo (Japan) | 898 | 100% | 3 |  |  | ok |
+| Arkanoid (Japan) | 892 | 100% | 3 |  |  | ok |
+| Athletic Ball (Japan) | 897 | 100% | 3 |  |  | ok |
+| Athletic Land (Japan) | 898 | 100% | 3 |  |  | ok |
+| Attack Four Volley Ball (Japan) | 896 | 100% | 3 |  |  | ok |
+| Back Gammon (Japan) | 898 | 100% | 3 |  |  | ok |
+| Back to the Future (Japan) | 894 | 100% | 19 |  |  | ok |
+| Backgammon (Europe) | 738 | 100% | 3 |  |  | ok |
+| Balance (Japan) | 898 | 100% | 3 |  |  | ok |
+| Banana (Japan) | 893 | 99.7% | 15 |  |  | ok |
+| Bank Panic (Japan) | 884 | 100% | 11 |  |  | ok |
+| Batman (Japan) | 877 | 100% | 87 |  |  | ok |
+| Battle Cross (Japan) | 839 | 100% | 19 |  |  | ok |
+| Battleship Clapton II (Japan) | 898 | 100% | 3 |  |  | ok |
+| Beach-Head (Europe) | 716 | 100% | 3 |  |  | ok |
+| Becky (Japan) | 894 | 100% | 19 |  |  | ok |
+| Bee & Flower (Japan) | 890 | 99.1% | 35 |  |  | ok |
+| Bifamu (Japan) | 894 | 100% | 19 |  |  | ok |
+| Binary Land (Japan) | 897 | 99.9% | 7 |  |  | ok |
+| Black Onyx II, The - Search for the Fire Crystal (Japan) | 896 | 100% | 3 |  |  | ok |
+| Black Onyx, The (Japan) | 898 | 100% | 3 |  |  | ok |
+| Boggy '84 (Japan) | 898 | 100% | 3 |  |  | ok |
+| Boing Boing (Spain) | 898 | 100% | 3 |  |  | ok |
+| Bokosuka Wars (Japan) | 868 | 100% | 3 |  |  | ok |
+| Bomber King (Japan) | 897 | 100% | 7 |  |  | ok |
+| Bomberman (Japan) | 898 | 100% | 3 |  |  | ok |
+| Bomberman Special (Japan) | 898 | 100% | 3 |  |  | ok |
+| Boogie Woogi Jungle (Japan) | 898 | 100% | 3 |  |  | ok |
+| Boomerang (Japan) | 891 | 100% | 3 |  |  | ok |
+| Borfesu (Japan) | 892 | 100% | 3 |  |  | ok |
+| Bouken Roman - Dota (Japan) | 889 | 100% | 3 |  |  | ok |
+| Boulder Dash (Japan) | 898 | 100% | 3 |  |  | ok |
+| Brain, The (Japan) | 66 | 7.3% | 31 |  |  | ok |
+| Break In (Japan) | 847 | 95.8% | 151 |  |  | ok |
+| Bruce Lee (Japan) | 672 | 78.3% | 19 |  |  | ok |
+| Burgertime (Japan) | 895 | 99.9% | 15 |  |  | ok |
+| Buru To Marty Kikiippatsu - Inspecteur Z (Japan) | 871 | 100% | 23 |  |  | ok |
+| C-So! (Japan) | 888 | 100% | 43 |  |  | ok |
+| Cabbage Patch Kids (Japan) | 898 | 100% | 3 |  |  | ok |
+| Candoo Ninja (Japan) | 894 | 99.6% | 19 |  |  | ok |
+| Cannon Ball (Japan) | 898 | 100% | 3 |  |  | ok |
+| Cannon Fighter (Japan) | 893 | 99.4% | 23 |  |  | ok |
+| Captain Chef (Japan) | 898 | 100% | 3 |  |  | ok |
+| Car Fighter (Japan) | 879 | 100% | 23 |  |  | ok |
+| Car-Race (Japan) | 896 | 99.8% | 11 |  |  | ok |
+| Casio Daishogai Keiba - Exciting Jockey (Japan) | 890 | 100% | 19 |  |  | ok |
+| Casio Pachinko-U.F.O. (Japan) | 898 | 100% | 3 |  |  | ok |
+| Casio Ski Command (Japan) | 26 | 81.2% | 3 |  |  | ok |
+| Casio Worldopen (Japan) | 795 | 88.5% | 367 |  |  | ok |
+| Castle Excellent (Japan) | 898 | 100% | 3 |  |  | ok |
+| Castle, The (Japan) | 898 | 100% | 3 |  |  | ok |
+| Challenge Derby (Japan) | 885 | 99.9% | 35 |  |  | ok |
+| Champion Boxing (Japan) | 880 | 100% | 71 |  |  | ok |
+| Champion Ice Hockey (Japan) | 831 | 98.1% | 67 |  |  | ok |
+| Champion Kendou (Japan) | 862 | 98.2% | 75 |  |  | ok |
+| Champion Pro Wrestling (Japan) | 878 | 98.2% | 75 |  |  | ok |
+| Champion Soccer (Japan) | 897 | 100% | 3 |  |  | ok |
+| Championship Lode Runner (Japan) | 891 | 100% | 31 |  |  | ok |
+| Checkers in Tantan Tanuki (Japan) | 898 | 100% | 3 |  |  | ok |
+| Choplifter (Japan) | 896 | 100% | 11 |  |  | ok |
+| Circus Charlie (Japan) (Wii U Virtual Console) | 894 | 99.6% | 19 |  |  | ok |
+| City Connection (Japan) | 898 | 100% | 3 |  |  | ok |
+| Coaster Race (Japan) | 897 | 99.9% | 7 |  |  | ok |
+| Color Ball (Japan) | 898 | 100% | 3 |  |  | ok |
+| Come On! Picot (Japan) | 854 | 99.6% | 15 |  |  | ok |
+| Comecocos (Spain) | 897 | 99.9% | 7 |  |  | ok |
+| Comic Bakery (Japan) | 894 | 99.6% | 19 |  |  | ok |
+| Computer Billiards (Japan) | 898 | 100% | 3 |  |  | ok |
+| Computer Othello (Japan) | 879 | 99.1% | 51 |  |  | ok |
+| Computer Pachinko (Japan) | 848 | 100% | 203 |  |  | ok |
+| Con-Dori (Japan) | 896 | 100% | 11 |  |  | ok |
+| Confused (Europe) | 752 | 100% | 3 |  |  | ok |
+| Cosmo-Explorer (Japan) | 864 | 100% | 11 |  |  | ok |
+| Craze (Japan) | 892 | 99.9% | 7 |  |  | ok |
+| Crazy Bullet (Japan) | 242 | 26.9% | 11 |  |  | ok |
+| Crazy Cars (Europe) | 751 | 99.9% | 7 |  |  | ok |
+| Crazy Train (Japan) | 896 | 100% | 11 |  |  | ok |
+| Cross Blaim (Japan) | 853 | 99.9% | 7 |  |  | ok |
+| Crusader (Japan) | 867 | 99.9% | 43 |  |  | ok |
+| D-Day (Japan) | 898 | 100% | 3 |  |  | ok |
+| Daiva Story 4 - Asura's Bloodfeud (Japan) | 895 | 100% | 3 |  |  | ok |
+| Danger X4 (Japan) | 896 | 100% | 3 |  |  | ok |
+| David II (Japan) | 898 | 100% | 3 |  |  | ok |
+| Dawn Patrol (Japan) | 817 | 91.9% | 3 |  |  | ok |
+| Decathlon (Japan) | 891 | 99.8% | 23 |  |  | ok |
+| Deep Dungeon (Japan) | 896 | 100% | 3 |  |  | ok |
+| Deep Dungeon II (Japan) | 892 | 100% | 3 |  |  | ok |
+| Demon Crystal, The (Japan) | 884 | 99.9% | 19 |  |  | ok |
+| Demonia I (Europe) | 589 | 94.5% | 139 |  |  | ok |
+| Devil's Heaven (Japan) | 891 | 99.4% | 31 |  |  | ok |
+| Digital Devil Monogatari Megami Tensei (Japan) | 898 | 100% | 3 |  |  | ok |
+| Doki Doki Penguin Land (Japan) | 885 | 100% | 23 |  |  | ok |
+| Doordoor (Japan) | 897 | 100% | 3 |  |  | ok |
+| Dorodon (Japan) | 876 | 100% | 15 |  |  | ok |
+| Dragon Quest (Japan) | 889 | 99.9% | 7 |  |  | ok |
+| Dragon Quest II (Japan) | 868 | 100% | 95 |  |  | ok |
+| Dragon Slayer (Japan) | 887 | 99.9% | 7 |  |  | ok |
+| Dragon Slayer II - Xanadu (Japan) | 881 | 100% | 3 |  |  | ok |
+| Dragon Slayer IV - Drasle Family (Japan) | 834 | 99.9% | 7 |  |  | ok |
+| Dragon Slayer Jr. - Romancia (Japan) | 893 | 100% | 3 |  |  | ok |
+| Drainer (Japan) | 882 | 100% | 3 |  |  | ok |
+| Druaga no Tou (Japan) | 892 | 100% | 3 |  |  | ok |
+| Dungeon Hunter (Japan) | 897 | 99.9% | 7 |  |  | ok |
+| Dungeon Master (Japan) | 897 | 100% | 3 |  |  | ok |
+| Dunk Shot (Japan) | 898 | 100% | 3 |  |  | ok |
+| Dynamite Bowl (Japan) | 898 | 100% | 3 |  |  | ok |
+| Eagle Fighter (Japan) | 890 | 100% | 23 |  |  | ok |
+| Eggerland Mystery (Japan) | 892 | 100% | 3 |  |  | ok |
+| Elevator Action (Japan) | 150 | 17.3% | 7 |  |  | ok |
+| Exa Innova (Japan) | 897 | 100% | 3 |  |  | ok |
+| Exchanger (Japan) | 898 | 100% | 3 |  |  | ok |
+| Exerion (Japan) | 898 | 100% | 3 |  |  | ok |
+| Exerion II - Zorni (Japan) | 898 | 100% | 3 |  |  | ok |
+| Exoide-Z (Japan) | 876 | 100% | 19 |  |  | ok |
+| Exoide-Z Area 5 (Japan) | 886 | 100% | 27 |  |  | ok |
+| F-1 Spirit - The Way to Formula-1 (Japan) | 897 | 99.9% | 7 |  |  | ok |
+| F16 Fighting Falcon (Japan) | 898 | 100% | 3 |  |  | ok |
+| Fairy (Japan) | 885 | 100% | 19 |  |  | ok |
+| Fairy Land Story, The (Japan) | 884 | 99.8% | 11 |  |  | ok |
+| Fantasy Zone (Japan) | 895 | 100% | 3 |  |  | ok |
+| Final Justice (Japan) | 885 | 99.9% | 55 |  |  | ok |
+| Final Zone Wolf (Japan) | 898 | 100% | 3 |  |  | ok |
+| Fire Rescue (Japan) | 898 | 100% | 3 |  |  | ok |
+| Flappy (Japan) | 898 | 100% | 3 |  |  | ok |
+| Flash Splash (Japan) | 896 | 100% | 3 |  |  | ok |
+| Flicky (Japan) | 878 | 99.9% | 19 |  |  | ok |
+| Flics, Les (France) | 886 | 99.8% | 31 |  |  | ok |
+| Flight Deck (Japan) | 748 | 83.3% | 603 |  |  | ok |
+| Flight Simulator (Japan) | 898 | 100% | 3 |  |  | ok |
+| Flipper Slipper (Japan) | 888 | 100% | 43 |  |  | ok |
+| Formation Z (Japan) | 883 | 100% | 3 |  |  | ok |
+| Frogger (Japan) | 896 | 100% | 11 |  |  | ok |
+| Fruit Search (Japan) | 897 | 99.9% | 7 |  |  | ok |
+| Funky Mouse (Japan) | 898 | 100% | 3 |  |  | ok |
+| Futbol (Spain) | 347 | 38.7% | 2199 |  |  | ok |
+| Fuun Takeshijyou (Japan) | 893 | 100% | 3 |  |  | ok |
+| Galaga (Japan) | 744 | 83.4% | 3 |  |  | ok |
+| Galaxian (Japan) | 898 | 100% | 3 |  |  | ok |
+| Gall Force - Defense of Chaos (Japan) | 864 | 100% | 3 |  |  | ok |
+| Gambler Jiko Chuushinha (Japan) | 835 | 99.8% | 7 |  |  | ok |
+| Game Master (Europe) | 746 | 99.2% | 27 |  |  | ok |
+| Game Master II (Japan) | 866 | 96.4% | 131 |  |  | ok |
+| Gang Master (Japan) | 898 | 100% | 3 |  |  | ok |
+| Gate of Labyrinth (Japan) | 898 | 100% | 3 |  |  | ok |
+| Genghis Khan (Japan) | 898 | 100% | 3 |  |  | ok |
+| Ghostbusters (Europe) | 749 | 100% | 15 |  |  | ok |
+| Glider (Japan) | 886 | 100% | 19 |  |  | ok |
+| Gojira-kun (Japan) | 868 | 100% | 47 |  |  | ok |
+| Golf Game (Japan) | 881 | 99.9% | 3 |  |  | ok |
+| Golvellius (Japan) | 875 | 100% | 47 |  |  | ok |
+| Gomok Narabe - Omo Go (Japan) | 887 | 99% | 47 |  |  | ok |
+| Goonies, The (Japan) | 896 | 99.8% | 11 |  |  | ok |
+| GP World (Japan) | 881 | 98.2% | 67 |  |  | ok |
+| Green Beret (Europe) | 716 | 100% | 3 |  |  | ok |
+| Guardic (Japan) | 847 | 100% | 63 |  |  | ok |
+| Gulkave (Japan) | 879 | 100% | 59 |  |  | ok |
+| Gun Fright (Japan) | 894 | 100% | 19 |  |  | ok |
+| Gyrodine (Japan) | 898 | 100% | 3 |  |  | ok |
+| H.E.R.O. (Japan) | 885 | 100% | 39 |  |  | ok |
+| Hades no Monsho (Japan) | 869 | 100% | 27 |  |  | ok |
+| Hafanuda Koi Koi - Gostop Godori (Japan) | 898 | 100% | 3 |  |  | ok |
+| Haja No Fuin (Japan) | 898 | 100% | 3 |  |  | ok |
+| Hang-On (Japan) | 862 | 100% | 131 |  |  | ok |
+| Harapeko Pakkun (Japan) | 898 | 100% | 3 |  |  | ok |
+| Harryfox MSX Special (Japan) | 888 | 99.9% | 7 |  |  | ok |
+| Haunted Boynight (Japan) | 881 | 100% | 23 |  |  | ok |
+| Heavy Boxing (Japan) | 897 | 99.9% | 7 |  |  | ok |
+| High Way Star (Japan) | 898 | 100% | 3 |  |  | ok |
+| Hisya (Japan) | 892 | 99.6% | 19 |  |  | ok |
+| Hitsuji Yai - Preety Sheep (Japan) | 898 | 100% | 3 |  |  | ok |
+| Hole in One (Japan) | 888 | 100% | 3 |  |  | ok |
+| Hole in One Professional (Japan) | 870 | 99.9% | 7 |  |  | ok |
+| Honkball (Japan) | 894 | 100% | 3 |  |  | ok |
+| Hudson 3D Golf (Japan) | 898 | 100% | 3 |  |  | ok |
+| Hustle! Chumy (Japan) | 872 | 99.9% | 107 |  |  | ok |
+| Hydlide (Japan) | 895 | 100% | 3 |  |  | ok |
+| Hydlide 3 - The Space Memories (Japan) | 892 | 100% | 3 |  |  | ok |
+| Hydlide II - Shine of Darkness (Japan) | 896 | 99.9% | 7 |  |  | ok |
+| Hyper Rally (Japan) | 896 | 99.8% | 11 |  |  | ok |
+| Hyper Sports 1 (Japan) | 894 | 99.6% | 19 |  |  | ok |
+| Hyper Sports 2 (Japan) (Wii U Virtual Console) | 894 | 99.6% | 19 |  |  | ok |
+| Hyper Sports 3 (Japan) | 896 | 99.8% | 11 |  |  | ok |
+| Ice World (Japan) | 885 | 100% | 31 |  |  | ok |
+| Iga Ninpouten - Small Ninja (Japan) | 877 | 100% | 23 |  |  | ok |
+| Iga Ninpouten 2 - Small Ninja 2 (Japan) | 877 | 100% | 23 |  |  | ok |
+| Indian no Bouken (Japan) | 898 | 100% | 3 |  |  | ok |
+| Iriegas - Theseus (Japan) | 898 | 100% | 3 |  |  | ok |
+| Issunhoushi No Donnamondai (Japan) | 876 | 100% | 27 |  |  | ok |
+| J.P. Winkle (Japan) | 878 | 100% | 27 |  |  | ok |
+| Jagur (Japan) | 874 | 99.9% | 27 |  |  | ok |
+| Janka (Japan) | 898 | 100% | 3 |  |  | ok |
+| Jet Set Willy (Japan) | 898 | 100% | 3 |  |  | ok |
+| Jump (Japan) | 892 | 100% | 27 |  |  | ok |
+| Jump Coaster (Japan) | 891 | 100% | 31 |  |  | ok |
+| Jump Land (Japan) | 839 | 93.4% | 239 |  |  | ok |
+| Jumping Rabbit (Japan) | 897 | 99.9% | 7 |  |  | ok |
+| Jyan Friend (Japan) | 894 | 100% | 3 |  |  | ok |
+| Jyankyo (Japan) | 898 | 100% | 3 |  |  | ok |
+| Jyanyuu (Japan) | 898 | 100% | 3 |  |  | ok |
+| Kage no Densetsu - Legend of Kage, The (Japan) | 895 | 100% | 3 |  |  | ok |
+| King Knight (Japan) | 898 | 100% | 3 |  |  | ok |
+| King's Valley (Japan, Europe) (En) | 893 | 99.4% | 23 |  |  | ok |
+| King's Valley II (Japan, Europe) (En) | 889 | 99.8% | 11 |  |  | ok |
+| Kinnikuman - Muscle Man (Japan) | 872 | 100% | 3 |  |  | ok |
+| Knight Lore (Japan) | 894 | 100% | 19 |  |  | ok |
+| Knightmare II - The Maze of Galious (Japan) | 896 | 99.8% | 11 |  |  | ok |
+| Knightmare III - Shalom (Japan) | 896 | 99.8% | 11 |  |  | ok |
+| Knither Special (Japan) | 894 | 100% | 3 |  |  | ok |
+| Konami's Baseball (Japan) | 890 | 99.1% | 35 |  |  | ok |
+| Konami's Billiards (Europe) | 752 | 100% | 3 |  |  | ok |
+| Konami's Boxing (Japan) | 888 | 99.4% | 31 |  |  | ok |
+| Konami's Football (Europe) | 750 | 99.7% | 11 |  |  | ok |
+| Konami's Golf (Japan) | 891 | 99.2% | 31 |  |  | ok |
+| Konami's Mahjong (Japan) | 894 | 99.6% | 19 |  |  | ok |
+| Konami's Ping-Pong (Japan) | 896 | 99.8% | 11 |  |  | ok |
+| Konami's Tennis (Japan) | 891 | 99.2% | 31 |  |  | ok |
+| Koneko no Daibouken - Catboy (Japan) | 869 | 100% | 23 |  |  | ok |
+| Kung Fu Acho (Japan) | 891 | 99.2% | 31 |  |  | ok |
+| Kung Fu Master (Japan) | 887 | 98.8% | 47 |  |  | ok |
+| Kung Fu Taigun (Japan) | 898 | 100% | 3 |  |  | ok |
+| Ladder Building (Japan) | 883 | 100% | 3 |  |  | ok |
+| Laptick 2 (Japan) | 892 | 100% | 3 |  |  | ok |
+| Le Mans 2 (Europe) | 741 | 100% | 3 |  |  | ok |
+| Legendly Knight (Korea) | 717 | 83% | 643 |  |  | ok |
+| Light Corridor, The (Europe) | 752 | 100% | 3 |  |  | ok |
+| Lode Runner (Japan) | 893 | 100% | 23 |  |  | ok |
+| Lode Runner II (Japan) | 880 | 100% | 31 |  |  | ok |
+| Lord Over (Japan) | 890 | 99.9% | 35 |  |  | ok |
+| Lot Lot (Japan) | 891 | 99.8% | 23 |  |  | ok |
+| Lunar Ball (Japan) | 896 | 100% | 11 |  |  | ok |
+| Mac Attack (Europe) | 25 | 3.3% | 23 |  |  | ok |
+| Machinegun Joe vs The Mafia (Japan) | 898 | 100% | 3 |  |  | ok |
+| Macross (Japan) | 872 | 100% | 35 |  |  | ok |
+| Magical Kid Wiz (Japan) | 898 | 100% | 3 |  |  | ok |
+| Magical Tree (Japan) | 894 | 99.6% | 19 |  |  | ok |
+| Magnum Prohibition 1931 (Japan) | 840 | 100% | 3 |  |  | ok |
+| Manes (Japan) | 893 | 100% | 23 |  |  | ok |
+| Marchen Veil I (Japan) | 896 | 100% | 3 |  |  | ok |
+| Marine Battle (Japan) | 897 | 99.9% | 7 |  |  | ok |
+| Mars II (Japan) | 889 | 99% | 39 |  |  | ok |
+| Mashou no Tachi Goblin (Japan) | 841 | 100% | 3 |  |  | ok |
+| Megalopolis SOS (Japan) | 875 | 99.9% | 95 |  |  | ok |
+| Midnight Brothers (Japan) | 893 | 100% | 23 |  |  | ok |
+| Midnight Building (Japan) | 898 | 100% | 3 |  |  | ok |
+| Midway (Japan) | 897 | 99.9% | 7 |  |  | ok |
+| Mini Golf (Japan) | 890 | 100% | 23 |  |  | ok |
+| Mitsumega Toohru - Three-Eyed One Comes Here, The (Japan) | 849 | 100% | 59 |  |  | ok |
+| Moai no Hibou (Japan) | 883 | 100% | 19 |  |  | ok |
+| Mobile Planet Suthirus - Approach from the Westgate (Japan) | 881 | 100% | 23 |  |  | ok |
+| Mokarimakka (Japan) | 890 | 100% | 3 |  |  | ok |
+| Mole (Japan) | 807 | 89.9% | 3 |  |  | ok |
+| Mole Mole 2 (Japan) | 898 | 100% | 3 |  |  | ok |
+| Monkey Academy (Japan) | 893 | 100% | 23 |  |  | ok |
+| Monster's Fair (Japan) | 895 | 99.9% | 15 |  |  | ok |
+| Moon Landing (Japan) | 751 | 83.6% | 95 |  |  | ok |
+| Moon Patrol (Japan) | 877 | 100% | 11 |  |  | ok |
+| Mopiranger (Japan) | 896 | 99.8% | 11 |  |  | ok |
+| Mouser (Japan) | 678 | 76.4% | 883 |  |  | ok |
+| Mr. Chin (Japan) | 898 | 100% | 3 |  |  | ok |
+| Mr. Do (Japan) | 893 | 99.4% | 23 |  |  | ok |
+| Mr. Do vs Unicorns (Japan) | 891 | 100% | 31 |  |  | ok |
+| Mr. Do's Wild Ride (Japan) | 883 | 100% | 3 |  |  | ok |
+| MSX 21 (Japan) | 896 | 99.8% | 7 |  |  | ok |
+| MSX Baseball II National (Japan) | 866 | 96.7% | 123 |  |  | ok |
+| MSX Rugby (Japan) | 864 | 96.5% | 127 |  |  | ok |
+| MSX Soccer (Japan) | 30 | 3.3% | 3 |  |  | ok |
+| Mugen Senshi Valis - The Fantasm Soldier (Japan) | 839 | 100% | 3 |  |  | ok |
+| Nausicaa (Japan) | 898 | 100% | 3 |  |  | ok |
+| Nemesis (Japan, Europe) (En) | 896 | 99.8% | 11 |  |  | ok |
+| Nemesis 2 (Japan, Europe) (En) (Alt) | 896 | 99.8% | 11 |  |  | ok |
+| Nemesis 3 - The Eve of Destruction (Japan, Europe) (En) | 896 | 99.8% | 11 |  |  | ok |
+| Nessen Koushiyen (Japan) | 864 | 96.6% | 123 |  |  | ok |
+| Night Shade (Japan) | 894 | 100% | 19 |  |  | ok |
+| Ninja Jajamaru-kun (Japan) | 883 | 100% | 3 |  |  | ok |
+| Ninja Princess (Japan) | 889 | 99.6% | 39 |  |  | ok |
+| Ninjya Kage (Japan) | 898 | 100% | 3 |  |  | ok |
+| Nobunaga no Yabou - Zenkoku Ban (Japan) | 898 | 100% | 3 |  |  | ok |
+| Nyan Nyan Pro Wrestling (Japan) | 898 | 100% | 3 |  |  | ok |
+| Nyorols (Japan) | 898 | 100% | 3 |  |  | ok |
+| O'Mac Farmer (Japan) | 885 | 100% | 23 |  |  | ok |
+| Oil's Well (Japan) | 890 | 99.4% | 23 |  |  | ok |
+| Okami no Su (Japan) | 898 | 100% | 3 |  |  | ok |
+| Oyoide Tango (Japan) | 898 | 100% | 3 |  |  | ok |
+| Pachi Com (Japan) | 834 | 100% | 131 |  |  | ok |
+| Pairs (Japan) | 880 | 98% | 75 |  |  | ok |
+| Panther (Japan) | 892 | 100% | 15 |  |  | ok |
+| Parodius (Japan) (Alt) | 896 | 99.8% | 11 |  |  | ok |
+| Pass Ball (Japan) | 376 | 41.9% | 3 |  |  | ok |
+| Pastfinder (Japan) | 887 | 100% | 15 |  |  | ok |
+| Pay Load (Japan) | 882 | 100% | 23 |  |  | ok |
+| Pegasus (Japan) | 898 | 100% | 3 |  |  | ok |
+| Penguin Adventure (Japan, Europe) (En) | 896 | 99.8% | 11 |  |  | ok |
+| Penguin-kun Wars (Japan) | 890 | 100% | 35 |  |  | ok |
+| Picture Puzzle (Japan) | 897 | 99.9% | 7 |  |  | ok |
+| Pillbox (Japan) | 834 | 93.3% | 7 |  |  | ok |
+| Pinball Blaster (Europe) | 740 | 99.1% | 31 |  |  | ok |
+| Pine Applin (Japan) | 888 | 100% | 3 |  |  | ok |
+| Pingball Maker (Japan) | 898 | 100% | 3 |  |  | ok |
+| Pinky Chase (Japan) | 896 | 99.8% | 11 |  |  | ok |
+| Pipi (Japan) | 679 | 76.6% | 879 |  |  | ok |
+| Pippols (Japan) | 896 | 99.8% | 11 |  |  | ok |
+| Pitfall II - Lost Caverns (Japan) | 885 | 100% | 55 |  |  | ok |
+| Pitfall! (Japan) | 243 | 27.1% | 19 |  |  | ok |
+| Play Ball (Japan) | 858 | 100% | 3 |  |  | ok |
+| Police Story, The (Japan) | 816 | 100% | 3 |  |  | ok |
+| Pooyan (Japan) | 898 | 100% | 3 |  |  | ok |
+| Poppaq the Fish (Japan) | 898 | 100% | 3 |  |  | ok |
+| Price of Magik, The (Europe) | 744 | 98.9% | 35 |  |  | ok |
+| Professional Baseball (Japan) | 892 | 99.8% | 27 |  |  | ok |
+| Protector, The (Japan) | 895 | 100% | 3 |  |  | ok |
+| Psychic War - Cosmic Soldier 2 (Japan) | 898 | 100% | 3 |  |  | ok |
+| Puzzle Panic (Japan) | 892 | 100% | 7 |  |  | ok |
+| Pyramid Warp (Japan) | 898 | 100% | 3 |  |  | ok |
+| Q-bert (Japan) | 896 | 99.8% | 11 |  |  | ok |
+| Queen's Golf (Japan) | 898 | 100% | 3 |  |  | ok |
+| R-Type (Japan) | 746 | 100% | 15 |  |  | ok |
+| Raid on Bungeling Bay (Japan) | 886 | 100% | 3 |  |  | ok |
+| Rambo (Japan) | 860 | 100% | 3 |  |  | ok |
+| Real Tennis (Japan) | 892 | 100% | 27 |  |  | ok |
+| Red Zone (Japan) | 898 | 100% | 3 |  |  | ok |
+| Relics (Japan) | 892 | 100% | 7 |  |  | ok |
+| Renju & Ojama Dogs (Japan) | 896 | 99.8% | 11 |  |  | ok |
+| Road Fighter (Japan) (Alt) | 896 | 99.8% | 11 |  |  | ok |
+| Robofrog (Japan) | 898 | 100% | 3 |  |  | ok |
+| Rock'n Bolt (Japan) | 890 | 100% | 35 |  |  | ok |
+| Roger Rubbish (Europe) | 751 | 99.9% | 7 |  |  | ok |
+| Roller Ball (Japan) | 882 | 99.8% | 11 |  |  | ok |
+| Rotors (Japan) | 880 | 98% | 75 |  |  | ok |
+| Salamander (Japan) (Wii U Virtual Console) | 896 | 99.8% | 11 |  |  | ok |
+| Sangokushi (Japan) | 897 | 99.9% | 7 |  |  | ok |
+| Sasa (Japan) | 879 | 100% | 63 |  |  | ok |
+| Saurus Land (Japan) | 883 | 99.5% | 63 |  |  | ok |
+| Scarlet 7 - The Mightiest Women (Japan) | 894 | 100% | 3 |  |  | ok |
+| Scion (Japan) | 898 | 100% | 3 |  |  | ok |
+| Scope On - Fight in Space (Japan) | 742 | 82.6% | 627 |  |  | ok |
+| Scramble Eggs (Japan) | 898 | 100% | 3 |  |  | ok |
+| Sea Hunter (Europe) | 751 | 99.9% | 7 |  |  | ok |
+| Senjo no Ookami (Japan) | 895 | 100% | 15 |  |  | ok |
+| Senjyo (Japan) | 897 | 99.9% | 7 |  |  | ok |
+| Shougi (Japan) | 874 | 100% | 3 |  |  | ok |
+| Shougi 2 (Japan) | 896 | 99.8% | 7 |  |  | ok |
+| Shougi Game (Japan) | 898 | 100% | 3 |  |  | ok |
+| Shougi Meijin (Japan) | 889 | 100% | 3 |  |  | ok |
+| Shout Match (Japan) | 894 | 99.9% | 11 |  |  | ok |
+| Sinbad (Japan) | 883 | 100% | 3 |  |  | ok |
+| Skooter (Japan) | 807 | 90.4% | 3 |  |  | ok |
+| Sky Galdo (Japan) | 736 | 82% | 627 |  |  | ok |
+| Sky Jaguar (Japan) (Wii U Virtual Console) | 896 | 99.8% | 11 |  |  | ok |
+| Slapshot (Spain) | 441 | 49.2% | 1823 |  |  | ok |
+| Sofia (Japan) | 895 | 100% | 3 |  |  | ok |
+| Space Camp (Japan) | 896 | 99.9% | 11 |  |  | ok |
+| Space Invaders (Japan) | 898 | 100% | 3 |  |  | ok |
+| Sparkie (Japan) | 845 | 94.1% | 215 |  |  | ok |
+| Spelunker (Japan) | 868 | 100% | 3 |  |  | ok |
+| Spider, The (Japan) | 897 | 99.9% | 7 |  |  | ok |
+| Spy vs Spy II - The Island Caper (Europe) | 748 | 99.5% | 19 |  |  | ok |
+| Square Dancer (Japan) | 898 | 100% | 3 |  |  | ok |
+| Squish'em (Japan) | 1 | 0.1% | 15 |  |  | ok |
+| Star Blazer (Japan) | 893 | 99.9% | 23 |  |  | ok |
+| Star Command (Japan) | 148 | 16.5% | 35 |  |  | ok |
+| Star Soldier (Japan) | 877 | 100% | 19 |  |  | ok |
+| Starship Simulator (Japan) | 844 | 99.6% | 15 |  |  | ok |
+| Stepper (Japan) | 885 | 98.6% | 55 |  |  | ok |
+| Stone of Wisdom, The (Japan) | 872 | 100% | 23 |  |  | ok |
+| Super Cobra (Japan) | 894 | 99.6% | 19 |  |  | ok |
+| Super Columns (Japan) | 898 | 100% | 3 |  |  | ok |
+| Super Cross Force (Europe) | 744 | 99.9% | 23 |  |  | ok |
+| Super Drinker (Japan) | 898 | 100% | 3 |  |  | ok |
+| Super Laydock - Mission Striker (Japan) | 896 | 100% | 3 |  |  | ok |
+| Super Pachinko (Japan) | 879 | 100% | 79 |  |  | ok |
+| Super Pierrot (Japan) | 882 | 100% | 3 |  |  | ok |
+| Super Soccer (Japan) | 887 | 100% | 3 |  |  | ok |
+| Super Tennis (Japan) | 877 | 99.9% | 3 |  |  | ok |
+| Super Tripper (Spain) | 889 | 99.9% | 7 |  |  | ok |
+| Sweet Acorn (Japan) | 889 | 100% | 27 |  |  | ok |
+| Swing (Japan) | 885 | 99.9% | 55 |  |  | ok |
+| Syougun (Japan) | 890 | 100% | 3 |  |  | ok |
+| Tanigawa Kouji no Shogi Shinan (Japan) | 892 | 100% | 3 |  |  | ok |
+| Tatica (Japan) | 895 | 99.7% | 15 |  |  | ok |
+| Tawara-kun (Japan) | 856 | 100% | 111 |  |  | ok |
+| Tear of Nile (Japan) | 895 | 100% | 3 |  |  | ok |
+| Telebunnie (Japan) | 894 | 99.6% | 19 |  |  | ok |
+| Tensai Rabbian Daifunsen (Japan) | 896 | 100% | 3 |  |  | ok |
+| Tension (Spain) | 149 | 16.6% | 31 |  |  | ok |
+| Tetra Horror (Japan) | 898 | 100% | 3 |  |  | ok |
+| Tetsuman (Japan) | 884 | 100% | 3 |  |  | ok |
+| Thexder (Japan) | 894 | 100% | 19 |  |  | ok |
+| Thunder Ball (Japan) | 898 | 100% | 3 |  |  | ok |
+| Time Pilot (Japan) | 898 | 100% | 3 |  |  | ok |
+| Toobin (Europe) | 752 | 100% | 3 |  |  | ok |
+| Top Roller! (Japan) | 821 | 100% | 3 |  |  | ok |
+| Topple Zip (Japan) | 898 | 100% | 3 |  |  | ok |
+| Track & Field 1 (Europe) | 747 | 99.3% | 23 |  |  | ok |
+| Track & Field 2 (Europe) | 747 | 99.3% | 23 |  |  | ok |
+| Traffic (Japan) | 892 | 100% | 3 |  |  | ok |
+| Trial Ski (Japan) | 879 | 97.9% | 71 |  |  | ok |
+| Trick Boy (Japan) | 896 | 99.8% | 11 |  |  | ok |
+| Tritorn (Japan) | 896 | 100% | 3 |  |  | ok |
+| Tumego 120 (Japan) | 897 | 99.9% | 7 |  |  | ok |
+| Turboat (Japan) | 898 | 100% | 3 |  |  | ok |
+| Turmoil (Japan) (Alt) | 893 | 99.7% | 23 |  |  | ok |
+| Twin Bee (Japan) (Alt 3) | 896 | 99.8% | 11 |  |  | ok |
+| Twin Hammer (Europe) | 752 | 100% | 3 |  |  | ok |
+| TZR - Grand Prix Rider (Japan) | 881 | 100% | 3 |  |  | ok |
+| Vaxol - Heavy Armed Storm Vehicle (Japan) | 805 | 100% | 11 |  |  | ok |
+| Venus Fire (Japan) | 889 | 100% | 3 |  |  | ok |
+| Volguard (Japan) | 845 | 100% | 3 |  |  | ok |
+| Warrior (Japan) | 888 | 98.9% | 43 |  |  | ok |
+| Warroid (Japan) | 887 | 100% | 27 |  |  | ok |
+| Water Driver (Japan) | 887 | 99.9% | 27 |  |  | ok |
+| Wing Man 2 (Japan) | 870 | 100% | 3 |  |  | ok |
+| Wonder Boy (Japan) | 854 | 100% | 3 |  |  | ok |
+| Wrangler (Spain) | 895 | 100% | 3 |  |  | ok |
+| Wreck, The (Europe) | 745 | 100% | 3 |  |  | ok |
+| Xyxolog (Japan) | 896 | 100% | 11 |  |  | ok |
+| Yellow Submarine (Japan) | 885 | 98.6% | 55 |  |  | ok |
+| Yie Ar Kung-Fu (Japan) (Alt) | 896 | 99.8% | 11 |  |  | ok |
+| Yie Ar Kung-Fu II - The Emperor Yie-Gah (Japan) | 896 | 99.8% | 11 |  |  | ok |
+| Yokai Tanken Chimachima (Japan) | 830 | 100% | 3 |  |  | ok |
+| Young Sherlock - The Legacy of Doyle (Japan) | 898 | 100% | 3 |  |  | ok |
+| Zaider - Battle of Peguss (Japan) | 884 | 99.8% | 11 |  |  | ok |
+| Zanac (Japan) (v2) | 873 | 100% | 55 |  |  | ok |
+| Zaxxon (Japan) | 739 | 82.6% | 639 |  |  | ok |
+| Zexas Limited (Japan) | 890 | 100% | 3 |  |  | ok |
+| Zoom 909 (Japan) | 888 | 100% | 3 |  |  | ok |
 

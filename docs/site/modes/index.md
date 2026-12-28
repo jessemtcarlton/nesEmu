@@ -15,12 +15,12 @@ The sweeps log the rarely used priority, mixing, blending and window modes each 
 | [Atari Lynx](lynx.md) | 2026-12-27 | 74 | 8 |
 | [C64](c64.md) | 2026-12-22 | 229 | 9 |
 | [Famicom Disk System](fds.md) | 2026-12-28 | 200 | 4 |
-| [Game Boy](gb.md) | 2026-12-22 | 1049 | 5 |
+| [Game Boy](gb.md) | 2026-12-28 | 1049 | 4 |
 | [Game Boy Advance](gba.md) | 2026-12-22 | 300 | 14 |
-| [Game Boy Color](gbc.md) | 2026-12-22 | 922 | 5 |
+| [Game Boy Color](gbc.md) | 2026-12-28 | 922 | 5 |
 | [Game Gear](gg.md) | 2026-12-28 | 354 | 9 |
-| [MSX](msx.md) | 2026-12-22 | 545 | 4 |
-| [MSX2](msx2.md) | 2026-12-22 | 149 | 11 |
+| [MSX](msx.md) | 2026-12-28 | 545 | 4 |
+| [MSX2](msx2.md) | 2026-12-28 | 149 | 11 |
 | [Master System / Mark III](sms.md) | 2026-12-28 | 348 | 10 |
 | [Mega Drive / Genesis](md.md) | 2026-12-28 | 931 | 7 |
 | [NES / Famicom](nes.md) | 2026-12-28 | 1385 | 6 |

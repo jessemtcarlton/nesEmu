@@ -31,10 +31,10 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **Rumble not felt.** MBC5 rumble is exposed by the core but the apps do not use it. (`src/GbCore/GameBoy.cs`)
 - **DMG wave RAM starts at zero.** The power-on pattern of wave RAM is not modelled. (`src/GbCore/GbApu.cs`)
 - **Camera sensor registers simplified.** Gain, offset and Vref have no effect; the picture is written at the end of the capture. (`docs/cleanroom/GBSENSORS.md`)
-- **55 test ROM failures.** gbtest reports 55 failures that are not listed in the repository. (`commit 3ec274f`)
+- **33 test ROM failures.** gbtest fails blargg oam_bug 7-timing_effect and 32 Mealybug Tearoom pictures (18 DMG, 14 CGB), mostly a few pixels at the edge of a mid-line write's effect; the window cases (WX 0-6, WX or LCDC bit 5 changed mid-line) are not modelled. The list is in the core page. (`NesTest gbtest, branch gb-fixes, 2026-12-28`)
 - **Hidden-layer check false alarms (looked at).** Mikeneko Holmes no Kishidou (Game Boy) and Bakukyuu Renpatsu!! Super B-Daman: Gekitan! Rising Valkyrie!! (Game Boy Color) draw their pictures in the window and sprites and leave the BG at colour 0 for the first 30 s, so the check says layer-missing: BG; seen again on 2026-12-28 and put in the check's explained list (tools/NesTest/LayerCheck.cs, layercheck.md). (`docs/site/layercheck.md`)
-- **Sweep, Game Boy.** 0 fail, 2 unsupported, 1 flagged of 1051 (2026-12-27): [list](compat/gb.md).
-- **Sweep, Game Boy Color.** 0 fail, 6 unsupported, 4 flagged of 928 (2026-12-27): [list](compat/gb.md).
+- **Sweep, Game Boy.** 0 fail, 2 unsupported, 1 flagged of 1051 (2026-12-28): [list](compat/gb.md).
+- **Sweep, Game Boy Color.** 0 fail, 6 unsupported, 4 flagged of 928 (2026-12-28): [list](compat/gb.md).
 
 ## Super NES / Super Famicom
 
@@ -195,12 +195,12 @@ Every known gap, per platform, with where it is documented in the code or the cl
 
 ## MSX / MSX2
 
-- **BASIC cartridges that still stop on the built-in BASIC.** Super Billiards' and Karamaru's own CALL statements jump into the inside of the original BASIC ROM (Super Billiards to 1C3Ah, not a documented entry; Karamaru unverified), so they need the original ROMs. Super Load Runner's machine code (called through USR) waits with interrupts off; the others hold a still picture in the sweep, likely waiting for keys its script does not press (unverified). (`src/MsxCore/MsxBios.Basic.cs; compat sweeps on branch partials-1`)
-- **Games that end on the built-in start screen.** No cartridge took over: R-Type's board and a few others are not started by the built-in BIOS (cause not yet found). (`compat sweeps on branch msx`)
-- **Japanese text in the BIOS font.** The built-in font has no kana or graphic characters of the Japanese character set, so games that print Japanese through the BIOS show other glyphs. (`src/MsxCore/MsxFont.cs`)
-- **Blank or still pictures after 60 s.** Some wait in menus for keys the sweep's script does not press; others stop on a blank screen (causes not yet found: likely BIOS calls behaving differently from the originals, mapper guesses such as Aleste's and Fantasy Zone II's, and page-0 starters like Beam Rider; unverified). (`compat sweeps on branch msx`)
-- **Sweep, MSX.** 0 fail, 0 unsupported, 71 flagged of 545 (2026-12-27): [list](compat/msx.md).
-- **Sweep, MSX2.** 0 fail, 0 unsupported, 27 flagged of 149 (2026-12-27): [list](compat/msx.md).
+- **BASIC cartridges that still stop on the built-in BASIC.** Super Billiards' and Karamaru's own CALL statements jump into the inside of the original BASIC ROM (Super Billiards to 1C3Ah, not a documented entry; Karamaru unverified), so they need the original ROMs. Chugaku Hisshu Eibunpo 1 is a BASIC extension (it calls CALBAS) that expects BASIC's direct mode, which the built-in BASIC does not have; the Fandom Library cartridges hook H.STKE, H.ERRP and H.DIRD and wait for direct mode the same way (unverified). Harryfox Yki No Maoh's title shows, then its BASIC program stops at line 3880 on a statement the built-in BASIC does not take. Trumpaid holds a still picture (likely waiting for keys; unverified). (`src/MsxCore/MsxBios.Basic.cs; compat sweeps on branch msx-fixes`)
+- **MegaROM boards not emulated.** Hal Note's board (Halnote) and Super Load Runner's (bank writes at 0000h) are listed on the msx.org wiki's "MegaROM Mappers" page but not built yet; both stay on a blank screen. (`src/MsxCore/MsxCartridge.cs`)
+- **Japanese text in the BIOS font.** The built-in font has no kana or graphic characters of the Japanese character set, so games that print Japanese through the BIOS show other glyphs (Animal Land's menu, for one). No public text table of the set was found; msx.org shows it only as a picture. (`src/MsxCore/MsxFont.cs`)
+- **Blank or still pictures after 60 s.** Some wait in menus for keys the sweep's script does not press (Animal Land, Batten Tanuki, Cosmo, Hanafuta, The Heist, Mil Caras, Mirai and Morita Kazuo no Othello go on when RETURN or F1 is pressed after their menus, seen in a trial sweep with those keys; Othello (Japan) starts when WRTPSG / RDPSG enable interrupts, which stops Replicart, so that is left out; Gambler Jiko Chuushinha then jumps into its own variables at DDC9h after the confirm question, cause not found). Others stop on a blank screen: Koronis Rift and The Eidolon copy themselves to RAM and then run through empty memory into the work area at F300h on frame 14 (msxshot --trace: "slides through 00h bytes"); Daidasso jumps to 0004h with no hooks set; Star Force loops on GTTRIG and the VDP status with the screen blank; Strange Loop and Zenji crash early. Causes not yet found; likely BIOS calls behaving differently from the originals (unverified). (`compat sweeps on branch msx-fixes; NesTest msxshot --trace`)
+- **Sweep, MSX.** 1 fail, 0 unsupported, 46 flagged of 545 (2026-12-28): [list](compat/msx.md).
+- **Sweep, MSX2.** 0 fail, 0 unsupported, 17 flagged of 149 (2026-12-28): [list](compat/msx.md).
 
 ## Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx
 

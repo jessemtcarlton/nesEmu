@@ -18,17 +18,26 @@ static partial class MsxTest
         int _subSlots;
         bool _ramRun;
         long _lastFrame = -1;
-        int _workRuns;
+        int _workRuns, _iffChanges, _nops, _slides, _slideAt;
+        string _slideFrom = "";
+        bool _iff;
         string _hooks = "";
 
         readonly HashSet<int> _lowReads = [];
+        readonly Dictionary<int, int> _ins = [];
         Msx? _m;
+        int _watchWrites;
+
+        /// <summary>An address whose writes are listed (--watch), -1 for none.</summary>
+        public int Watch = -1;
 
         /// <summary>The bus: OUT to the slot register and the game's reads of the BIOS's first bytes (data, not code).</summary>
         public void Bus(int a, int v)
         {
             var m = _m!;
             ushort pc = m.Cpu.PC;
+            if (a >= 0x20000) { _ins.TryGetValue(a & 0xFF, out int n); _ins[a & 0xFF] = n + 1; return; }
+            if (v >= 0 && a == Watch && _watchWrites++ < 8) Add(m.Frames, $"write to {a:X4} at PC {pc:X4} (slot of its page {m.SlotOfPage(a >> 14):X})");
             if (a == 0x100A8) Add(m.Frames, $"OUT A8h,{v:X2} at PC {pc:X4}");
             else if (a == 0xFFFF && v >= 0 && pc >= 0x4000) Add(m.Frames, $"subslot write {v:X2} at PC {pc:X4}");
             else if (v < 0 && a < 0x0160 && pc >= 0x4000 && m.SlotOfPage(0) == 0 && _lowReads.Add(a))
@@ -54,6 +63,12 @@ static partial class MsxTest
                 _calls[pc] = (c.Count + 1, c.Count == 0 ? frame : c.First);
                 if (c.Count == 0) Add(frame, $"first call of {pc:X4} (SP {m.Cpu.SP:X4}) after {Recent(8)}");
             }
+            if (m.Cpu.Iff1 != _iff && _iffChanges < 60 && frame > 0)
+            {
+                _iffChanges++;
+                Add(frame, $"interrupts {(m.Cpu.Iff1 ? "on" : "off")} at PC {pc:X4} after {Recent(6)}");
+            }
+            _iff = m.Cpu.Iff1;
             if (frame != _lastFrame)
             {
                 _lastFrame = frame;
@@ -63,13 +78,23 @@ static partial class MsxTest
                 string hooks = string.Join(" ", set);
                 if (hooks != _hooks) { _hooks = hooks; Add(frame, "hooks set: " + (hooks.Length == 0 ? "none" : hooks)); }
             }
-            if (pc != _prevPc) { _ring[_ringAt] = pc; _ringAt = (_ringAt + 1) % _ring.Length; }
-            _prevPc = pc;
             if (pc is >= 0xF300 and < 0xF400 && _prevPc is < 0xF300 or >= 0xF400 && _workRuns < 8)
             {
                 _workRuns++;
                 Add(frame, $"runs in the work area at {pc:X4} (SP {m.Cpu.SP:X4}) after {Recent(8)}");
             }
+            // a slide through empty memory (opcode 00h, NOP, 32 in a row): where it began and what ran before it
+            if (pc != _prevPc)
+            {
+                if (m.Peek(pc) == 0)
+                {
+                    if (_nops++ == 0) { _slideAt = pc; _slideFrom = Recent(8); }
+                    if (_nops == 32 && _slides++ < 8) Add(frame, $"slides through 00h bytes from {_slideAt:X4} (SP {m.Cpu.SP:X4}) after {_slideFrom}");
+                }
+                else _nops = 0;
+            }
+            if (pc != _prevPc) { _ring[_ringAt] = pc; _ringAt = (_ringAt + 1) % _ring.Length; }
+            _prevPc = pc;
             if (!_ramRun && pc >= 0xC000) { _ramRun = true; Add(frame, $"first run in page 3 at {pc:X4}"); }
             if (m.PrimarySlots != _slots || m.SubSlots[3] != _subSlots)
             {
@@ -101,6 +126,7 @@ static partial class MsxTest
             Console.WriteLine("BIOS entries called from the game (entry: count, first frame):");
             foreach (var (pc, c) in _calls.OrderBy(k => k.Key))
                 Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"  {pc:X4}: {c.Count} (f{c.First})"));
+            Console.WriteLine("I/O reads (port: count): " + string.Join(" ", _ins.OrderBy(k => k.Key).Select(k => string.Create(CultureInfo.InvariantCulture, $"{k.Key:X2}:{k.Value}"))));
             Console.WriteLine("events:");
             foreach (var e in _events) Console.WriteLine(e);
             var last = new List<string>();

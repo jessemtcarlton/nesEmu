@@ -36,6 +36,7 @@ static partial class MsxTest
         Tape();
         VramRoutineRegisters();
         ScreenModeR1();
+        SnsmatEnablesInterrupts();
         VramRoutineFlags();
         Basic();
         Fixture();
@@ -126,6 +127,29 @@ static partial class MsxTest
         c.CopyTo(r, 0x10);
         "HELLO MSX\0"u8.CopyTo(r.AsSpan(0x100));
         return r;
+    }
+
+    /// <summary>SNSMAT returns with interrupts enabled, like the VDP routines: Exoide-Z disables them, reads the keyboard through
+    /// SNSMAT and then waits for the counter its interrupt routine steps (docs/site/errata.md). LD A,I copies IFF2 to P/V.</summary>
+    static void SnsmatEnablesInterrupts()
+    {
+        var r = new byte[0x4000];
+        r[0] = (byte)'A'; r[1] = (byte)'B'; r[2] = 0x10; r[3] = 0x40;
+        byte[] c =
+        [
+            0xF3, 0x31, 0x00, 0xF0,       // DI / LD SP,F000h
+            0x3E, 0x08, 0xCD, 0x41, 0x01, // LD A,8 / CALL SNSMAT
+            0xED, 0x57, 0xF3,             // LD A,I / DI
+            0xF5, 0xE1, 0x22, 0x00, 0xE0, // PUSH AF / POP HL / LD (E000h),HL
+            0x18, 0xFE,
+        ];
+        c.CopyTo(r, 0x10);
+        foreach (var model in new[] { MsxModel.Msx1, MsxModel.Msx2 })
+        {
+            var m = Machine(model, r, "snsmat.rom");
+            Frames(m, 60);
+            Check((m.Peek(0xE000) & 0x04) != 0, $"{N(model)}: SNSMAT returns with interrupts enabled (F {m.Peek(0xE000):X2})");
+        }
     }
 
     /// <summary>R1 after the screen-mode routines, as the original BIOS leaves it (seen by running it, not by reading it): the
@@ -402,13 +426,14 @@ static partial class MsxTest
 
 static partial class MsxTest
 {
-    /// <summary>msxshot &lt;file&gt; &lt;out.png&gt; [--frames N] [--press] [--mapper board] [--trace]: runs a game and saves the
+    /// <summary>msxshot &lt;file&gt; &lt;out.png&gt; [--frames N] [--press] [--mapper board] [--trace] [--watch hhhh]: runs a game and saves the
     /// picture; prints the slot of each page, the PC and the screen mode. --press gives it the compat sweep's input
     /// (CompatTest.MsxScript); --mapper forces a cartridge board (an <see cref="MsxMapper"/> name); --trace prints the BIOS entries
-    /// called, the bank and slot changes and the last addresses run (MsxTest.Trace.cs).</summary>
+    /// called, the bank and slot changes and the last addresses run (MsxTest.Trace.cs); --watch adds the PCs of the first writes to
+    /// an address.</summary>
     public static int ShotCmd(string[] a)
     {
-        if (a.Length < 3) { Console.WriteLine("msxshot <file> <out.png> [--frames N] [--press] [--mapper board] [--trace]"); return 2; }
+        if (a.Length < 3) { Console.WriteLine("msxshot <file> <out.png> [--frames N] [--press] [--mapper board] [--trace] [--watch hhhh]"); return 2; }
         int frames = 600;
         bool press = false;
         MsxMapper? board = null;
@@ -418,7 +443,8 @@ static partial class MsxTest
             if (a[i] == "--frames") frames = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
             else if (a[i] == "--press") press = true;
             else if (a[i] == "--mapper") board = Enum.Parse<MsxMapper>(a[++i], true);
-            else if (a[i] == "--trace") trace = new Trace();
+            else if (a[i] == "--trace") trace ??= new Trace();
+            else if (a[i] == "--watch") (trace ??= new Trace()).Watch = Convert.ToInt32(a[++i], 16);
         }
         var m = Boot(a[1], board);
         trace?.Attach(m);

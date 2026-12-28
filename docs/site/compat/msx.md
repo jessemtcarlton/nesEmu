@@ -8,13 +8,13 @@ Titles are the No-Intro names of the files in the set that was swept. No game da
 
 ## MSX
 
-Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
+Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
 
 | Status | Titles | Share |
 |---|---|---|
-| ok | 474 | 87.0% |
-| flagged | 71 | 13.0% |
-| fails | 0 | 0.0% |
+| ok | 498 | 91.4% |
+| flagged | 46 | 8.4% |
+| fails | 1 | 0.2% |
 | unsupported | 0 | 0.0% |
 | total | 545 | |
 
@@ -22,76 +22,52 @@ Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: Nes
 
 | Title | Status | Check | Notes |
 |---|---|---|---|
-| 3-D Golf Simulation (Japan) | flagged | frozen | picture unchanged since frame 128; known issue: BASIC cartridges that still stop on the built-in BASIC |
+| Harryfox Yki No Maoh (Japan) | fails | basic-error | Undefined line number in 3880; known issue: BASIC cartridges that still stop on the built-in BASIC |
 | Animal Land (Japan) | flagged | frozen | picture unchanged since frame 491; known issue: Blank or still pictures after 60 s |
 | Batten Tanuki no Daibouken (Japan) (v1.03) | flagged | frozen | picture unchanged since frame 135; known issue: Blank or still pictures after 60 s |
-| Beach-Head (Europe) | flagged | frozen | picture unchanged since frame 202; known issue: Blank or still pictures after 60 s |
 | Beam Rider (Japan) | flagged | blank-end | one colour since frame 116; known issue: Blank or still pictures after 60 s |
-| Bomber King (Japan) | flagged | blank-end | one colour since frame 2; known issue: Blank or still pictures after 60 s |
 | Car Jamboree (Japan) | flagged | blank-end | one colour since frame 2; known issue: Blank or still pictures after 60 s |
-| Car-Race (Japan) | flagged | frozen | picture unchanged since frame 18; known issue: Blank or still pictures after 60 s |
 | Chack'n Pop (Japan) | flagged | blank-end | one colour since frame 13; known issue: Blank or still pictures after 60 s |
 | Chess (Japan) | flagged | frozen | picture unchanged since frame 138; known issue: Blank or still pictures after 60 s |
 | Chess Game, The (Europe) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
 | Choro Q (Japan) | flagged | frozen | picture unchanged since frame 28; known issue: Blank or still pictures after 60 s |
-| Chugaku Hisshu Eibunpo 1 (Japan) | flagged | no-start | Insert a cartridge, a disk or a tape.; known issue: Games that end on the built-in start screen |
+| Chugaku Hisshu Eibunpo 1 (Japan) | flagged | no-start | Insert a cartridge, a disk or a tape.; known issue: BASIC cartridges that still stop on the built-in BASIC |
 | Cosmo (Japan) | flagged | frozen | picture unchanged since frame 40; known issue: Blank or still pictures after 60 s |
 | Courageous Perseus (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
-| Craze (Japan) | flagged | blank-end | one colour since frame 4; known issue: Blank or still pictures after 60 s |
-| Crazy Cars (Europe) | flagged | frozen | picture unchanged since frame 28; known issue: Blank or still pictures after 60 s |
-| Daidasso (Japan) | flagged | no-start | Insert a cartridge, a disk or a tape.; known issue: Games that end on the built-in start screen |
+| Daidasso (Japan) | flagged | no-start | Insert a cartridge, a disk or a tape.; known issue: Blank or still pictures after 60 s |
 | Dam Busters, The (Japan) | flagged | frozen | picture unchanged since frame 4; known issue: Blank or still pictures after 60 s |
 | Dip Dip (Spain) | flagged | frozen | picture unchanged since frame 37; known issue: Blank or still pictures after 60 s |
 | Erika (Japan) | flagged | frozen | picture unchanged since frame 151; known issue: Blank or still pictures after 60 s |
-| Exoide-Z (Japan) | flagged | blank-end | one colour since frame 3; known issue: Blank or still pictures after 60 s |
-| Fandom Library #1 (Japan) | flagged | blank-end | one colour since frame 1204; known issue: Blank or still pictures after 60 s |
-| Fandom Library #2 (Japan) | flagged | blank-end | one colour since frame 1204; known issue: Blank or still pictures after 60 s |
-| Fandom Library #3 (Japan) | flagged | blank-end | one colour since frame 1204; known issue: Blank or still pictures after 60 s |
+| Fandom Library #1 (Japan) | flagged | blank-end | one colour since frame 1204; known issue: BASIC cartridges that still stop on the built-in BASIC |
+| Fandom Library #2 (Japan) | flagged | blank-end | one colour since frame 1204; known issue: BASIC cartridges that still stop on the built-in BASIC |
+| Fandom Library #3 (Japan) | flagged | blank-end | one colour since frame 1204; known issue: BASIC cartridges that still stop on the built-in BASIC |
 | Final Mahjong (Japan) | flagged | frozen | picture unchanged since frame 469; known issue: Blank or still pictures after 60 s |
 | Flappy - Limited 85 (Japan) | flagged | frozen | picture unchanged since frame 14; known issue: Blank or still pictures after 60 s |
-| Gall Force - Defense of Chaos (Japan) | flagged | frozen | picture unchanged since frame 2; known issue: Blank or still pictures after 60 s |
-| Game Master II (Japan) | flagged | frozen | picture unchanged since frame 251; known issue: Blank or still pictures after 60 s |
-| Golf Game (Japan) | flagged | frozen | picture unchanged since frame 231; known issue: BASIC cartridges that still stop on the built-in BASIC |
 | Gunjin Shougi Mars (Japan) | flagged | blank-end | one colour since frame 121; known issue: Blank or still pictures after 60 s |
 | Hanafuta (Japan) | flagged | frozen | picture unchanged since frame 324; known issue: Blank or still pictures after 60 s |
-| Harryfox MSX Special (Japan) | flagged | no-start | Insert a cartridge, a disk or a tape.; known issue: Games that end on the built-in start screen |
-| Harryfox Yki No Maoh (Japan) | flagged | no-start | Insert a cartridge, a disk or a tape.; known issue: Games that end on the built-in start screen |
 | Heist, The (Japan) | flagged | frozen | picture unchanged since frame 479; known issue: Blank or still pictures after 60 s |
-| Hudson 3D Golf (Japan) | flagged | frozen | picture unchanged since frame 356; known issue: Blank or still pictures after 60 s |
-| Janka (Japan) | flagged | frozen | picture unchanged since frame 6; known issue: Blank or still pictures after 60 s |
 | Jigsaw Set (Japan) | flagged | frozen | picture unchanged since frame 171; known issue: Blank or still pictures after 60 s |
 | Jissen - 4-nin Mahjong (Japan) | flagged | frozen | picture unchanged since frame 535; known issue: Blank or still pictures after 60 s |
-| Jyan Friend (Japan) | flagged | frozen | picture unchanged since frame 19; known issue: Blank or still pictures after 60 s |
 | Karamaru (Japan) | flagged | blank-end | one colour since frame 1; known issue: BASIC cartridges that still stop on the built-in BASIC |
 | Karuizawa (Japan) | flagged | frozen | picture unchanged since frame 304; known issue: Blank or still pictures after 60 s |
-| King Knight (Japan) | flagged | frozen | picture unchanged since frame 16; known issue: Blank or still pictures after 60 s |
 | Leonard (Spain) | flagged | frozen | picture unchanged since frame 33; known issue: Blank or still pictures after 60 s |
 | Master Chess (Europe) | flagged | frozen | picture unchanged since frame 26; known issue: Blank or still pictures after 60 s |
 | Meikyuu Shinwa (Japan) | flagged | frozen | picture unchanged since frame 155; known issue: Blank or still pictures after 60 s |
 | Mil Caras (Spain) | flagged | frozen | picture unchanged since frame 547; known issue: Blank or still pictures after 60 s |
 | Mirai - Future (Japan) | flagged | frozen | picture unchanged since frame 531; known issue: Blank or still pictures after 60 s |
-| Mole (Japan) | flagged | frozen | picture unchanged since frame 46; known issue: BASIC cartridges that still stop on the built-in BASIC |
-| Morita Kazuo no Othello (Japan) | flagged | frozen | picture unchanged since frame 31; known issue: BASIC cartridges that still stop on the built-in BASIC |
+| Morita Kazuo no Othello (Japan) | flagged | frozen | picture unchanged since frame 31; known issue: Blank or still pictures after 60 s |
 | Ninjakun Majou (Japan) | flagged | blank-end | one colour since frame 5; known issue: Blank or still pictures after 60 s |
 | Othello (Japan) | flagged | frozen | picture unchanged since frame 495; known issue: Blank or still pictures after 60 s |
-| Poiny X Senryosakusen - Operation Thanksgiving (Japan) | flagged | frozen | picture unchanged since frame 373; known issue: BASIC cartridges that still stop on the built-in BASIC |
 | Professional Mahjong (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
-| R-Type (Japan) | flagged | no-start | Insert a cartridge, a disk or a tape.; known issue: Games that end on the built-in start screen |
 | Rise Out from Dungeons (Japan) | flagged | blank-end | one colour since frame 16; known issue: Blank or still pictures after 60 s |
 | Robo Wres 2001 (Japan) | flagged | frozen | picture unchanged since frame 24; known issue: Blank or still pictures after 60 s |
-| Sangokushi (Japan) | flagged | frozen | picture unchanged since frame 17; known issue: Blank or still pictures after 60 s |
 | Sewer Sam (Japan) | flagged | blank-end | one colour since frame 652; known issue: Blank or still pictures after 60 s |
 | Star Force (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
 | Star Trap (Japan) | flagged | frozen | picture unchanged since frame 20; known issue: Blank or still pictures after 60 s |
 | Strange Loop (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
 | Super Billiards (Japan) | flagged | blank-end | one colour since frame 1; known issue: BASIC cartridges that still stop on the built-in BASIC |
-| Super Laydock - Mission Striker (Japan) | flagged | blank-end | one colour since frame 5; known issue: Blank or still pictures after 60 s |
 | Tensidachino Gogo (Japan) | flagged | frozen | picture unchanged since frame 151; known issue: Blank or still pictures after 60 s |
 | Trumpaid (Japan) | flagged | frozen | picture unchanged since frame 55; known issue: BASIC cartridges that still stop on the built-in BASIC |
-| Tumego 120 (Japan) | flagged | no-start | Insert a cartridge, a disk or a tape.; known issue: Games that end on the built-in start screen |
-| Vaxol - Heavy Armed Storm Vehicle (Japan) | flagged | blank-end | one colour since frame 113; known issue: Blank or still pictures after 60 s |
-| Venus Fire (Japan) | flagged | frozen | picture unchanged since frame 500; known issue: Blank or still pictures after 60 s |
-| Wing Man 2 (Japan) | flagged | frozen | picture unchanged since frame 112; known issue: Blank or still pictures after 60 s |
 | Zenji (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
 
 ### All titles (545)
@@ -100,7 +76,7 @@ Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: Nes
 |---|---|---|---|
 | 10-Yard Fight (Japan) | ok | ok |  |
 | 1942 (Japan) | ok | ok |  |
-| 3-D Golf Simulation (Japan) | flagged | frozen | picture unchanged since frame 128; known issue: BASIC cartridges that still stop on the built-in BASIC |
+| 3-D Golf Simulation (Japan) | ok | ok |  |
 | 3D Tennis (Japan) | ok | ok |  |
 | A.E. (Japan) | ok | ok |  |
 | Actman (Japan) | ok | ok |  |
@@ -136,7 +112,7 @@ Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Batten Tanuki no Daibouken (Japan) (v1.03) | flagged | frozen | picture unchanged since frame 135; known issue: Blank or still pictures after 60 s |
 | Battle Cross (Japan) | ok | ok |  |
 | Battleship Clapton II (Japan) | ok | ok |  |
-| Beach-Head (Europe) | flagged | frozen | picture unchanged since frame 202; known issue: Blank or still pictures after 60 s |
+| Beach-Head (Europe) | ok | ok |  |
 | Beam Rider (Japan) | flagged | blank-end | one colour since frame 116; known issue: Blank or still pictures after 60 s |
 | Becky (Japan) | ok | ok |  |
 | Bee & Flower (Japan) | ok | ok |  |
@@ -149,7 +125,7 @@ Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Boggy '84 (Japan) | ok | ok |  |
 | Boing Boing (Spain) | ok | ok |  |
 | Bokosuka Wars (Japan) | ok | ok |  |
-| Bomber King (Japan) | flagged | blank-end | one colour since frame 2; known issue: Blank or still pictures after 60 s |
+| Bomber King (Japan) | ok | ok |  |
 | Bomberman (Japan) | ok | ok |  |
 | Bomberman Special (Japan) | ok | ok |  |
 | Boogie Woogi Jungle (Japan) | ok | ok |  |
@@ -174,7 +150,7 @@ Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Captain Chef (Japan) | ok | ok |  |
 | Car Fighter (Japan) | ok | ok |  |
 | Car Jamboree (Japan) | flagged | blank-end | one colour since frame 2; known issue: Blank or still pictures after 60 s |
-| Car-Race (Japan) | flagged | frozen | picture unchanged since frame 18; known issue: Blank or still pictures after 60 s |
+| Car-Race (Japan) | ok | ok |  |
 | Casio Daishogai Keiba - Exciting Jockey (Japan) | ok | ok |  |
 | Casio Pachinko-U.F.O. (Japan) | ok | ok |  |
 | Casio Ski Command (Japan) | ok | ok | one colour for the last 90 frames (a fade) |
@@ -194,7 +170,7 @@ Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Chess Game, The (Europe) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
 | Choplifter (Japan) | ok | ok |  |
 | Choro Q (Japan) | flagged | frozen | picture unchanged since frame 28; known issue: Blank or still pictures after 60 s |
-| Chugaku Hisshu Eibunpo 1 (Japan) | flagged | no-start | Insert a cartridge, a disk or a tape.; known issue: Games that end on the built-in start screen |
+| Chugaku Hisshu Eibunpo 1 (Japan) | flagged | no-start | Insert a cartridge, a disk or a tape.; known issue: BASIC cartridges that still stop on the built-in BASIC |
 | Circus Charlie (Japan) (Wii U Virtual Console) | ok | ok |  |
 | City Connection (Japan) | ok | ok |  |
 | Coaster Race (Japan) | ok | ok |  |
@@ -211,14 +187,14 @@ Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Cosmo (Japan) | flagged | frozen | picture unchanged since frame 40; known issue: Blank or still pictures after 60 s |
 | Cosmo-Explorer (Japan) | ok | ok |  |
 | Courageous Perseus (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
-| Craze (Japan) | flagged | blank-end | one colour since frame 4; known issue: Blank or still pictures after 60 s |
+| Craze (Japan) | ok | ok |  |
 | Crazy Bullet (Japan) | ok | ok |  |
-| Crazy Cars (Europe) | flagged | frozen | picture unchanged since frame 28; known issue: Blank or still pictures after 60 s |
+| Crazy Cars (Europe) | ok | ok |  |
 | Crazy Train (Japan) | ok | ok |  |
 | Cross Blaim (Japan) | ok | ok |  |
 | Crusader (Japan) | ok | ok |  |
 | D-Day (Japan) | ok | ok |  |
-| Daidasso (Japan) | flagged | no-start | Insert a cartridge, a disk or a tape.; known issue: Games that end on the built-in start screen |
+| Daidasso (Japan) | flagged | no-start | Insert a cartridge, a disk or a tape.; known issue: Blank or still pictures after 60 s |
 | Daiva Story 4 - Asura's Bloodfeud (Japan) | ok | ok |  |
 | Dam Busters, The (Japan) | flagged | frozen | picture unchanged since frame 4; known issue: Blank or still pictures after 60 s |
 | Danger X4 (Japan) | ok | ok |  |
@@ -243,7 +219,7 @@ Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Dragon Slayer (Japan) | ok | ok |  |
 | Dragon Slayer II - Xanadu (Japan) | ok | ok |  |
 | Dragon Slayer IV - Drasle Family (Japan) | ok | ok |  |
-| Dragon Slayer Jr. - Romancia (Japan) | ok | ok | known issue: Blank or still pictures after 60 s |
+| Dragon Slayer Jr. - Romancia (Japan) | ok | ok |  |
 | Drainer (Japan) | ok | ok |  |
 | Druaga no Tou (Japan) | ok | ok |  |
 | Dungeon Hunter (Japan) | ok | ok |  |
@@ -258,15 +234,15 @@ Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Exchanger (Japan) | ok | ok |  |
 | Exerion (Japan) | ok | ok |  |
 | Exerion II - Zorni (Japan) | ok | ok |  |
-| Exoide-Z (Japan) | flagged | blank-end | one colour since frame 3; known issue: Blank or still pictures after 60 s |
+| Exoide-Z (Japan) | ok | ok |  |
 | Exoide-Z Area 5 (Japan) | ok | ok |  |
 | F-1 Spirit - The Way to Formula-1 (Japan) | ok | ok |  |
 | F16 Fighting Falcon (Japan) | ok | ok |  |
 | Fairy (Japan) | ok | ok | one colour for the last 5 frames (a fade) |
 | Fairy Land Story, The (Japan) | ok | ok |  |
-| Fandom Library #1 (Japan) | flagged | blank-end | one colour since frame 1204; known issue: Blank or still pictures after 60 s |
-| Fandom Library #2 (Japan) | flagged | blank-end | one colour since frame 1204; known issue: Blank or still pictures after 60 s |
-| Fandom Library #3 (Japan) | flagged | blank-end | one colour since frame 1204; known issue: Blank or still pictures after 60 s |
+| Fandom Library #1 (Japan) | flagged | blank-end | one colour since frame 1204; known issue: BASIC cartridges that still stop on the built-in BASIC |
+| Fandom Library #2 (Japan) | flagged | blank-end | one colour since frame 1204; known issue: BASIC cartridges that still stop on the built-in BASIC |
+| Fandom Library #3 (Japan) | flagged | blank-end | one colour since frame 1204; known issue: BASIC cartridges that still stop on the built-in BASIC |
 | Fantasy Zone (Japan) | ok | ok |  |
 | Fathom (Japan) | ok | ok |  |
 | Final Justice (Japan) | ok | ok |  |
@@ -290,11 +266,11 @@ Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Fuun Takeshijyou (Japan) | ok | ok |  |
 | Galaga (Japan) | ok | ok |  |
 | Galaxian (Japan) | ok | ok |  |
-| Gall Force - Defense of Chaos (Japan) | flagged | frozen | picture unchanged since frame 2; known issue: Blank or still pictures after 60 s |
+| Gall Force - Defense of Chaos (Japan) | ok | ok |  |
 | Gambler Jiko Chuushinha (Japan) | ok | ok |  |
 | Game Land (Japan) | ok | ok |  |
 | Game Master (Europe) | ok | ok |  |
-| Game Master II (Japan) | flagged | frozen | picture unchanged since frame 251; known issue: Blank or still pictures after 60 s |
+| Game Master II (Japan) | ok | ok |  |
 | Gang Master (Japan) | ok | ok |  |
 | Gate of Labyrinth (Japan) | ok | ok |  |
 | Genghis Khan (Japan) | ok | ok |  |
@@ -303,7 +279,7 @@ Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Gojira vs 3 Daikaijuu (Japan) | ok | ok |  |
 | Gojira-kun (Japan) | ok | ok |  |
 | Gokiburi Daisakusen - Bug Bomb (Japan) | ok | ok | one colour for the last 18 frames (a fade) |
-| Golf Game (Japan) | flagged | frozen | picture unchanged since frame 231; known issue: BASIC cartridges that still stop on the built-in BASIC |
+| Golf Game (Japan) | ok | ok |  |
 | Golvellius (Japan) | ok | ok |  |
 | Gomok Narabe - Omo Go (Japan) | ok | ok |  |
 | Goonies, The (Japan) | ok | ok |  |
@@ -322,8 +298,8 @@ Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Hanafuta (Japan) | flagged | frozen | picture unchanged since frame 324; known issue: Blank or still pictures after 60 s |
 | Hang-On (Japan) | ok | ok |  |
 | Harapeko Pakkun (Japan) | ok | ok |  |
-| Harryfox MSX Special (Japan) | flagged | no-start | Insert a cartridge, a disk or a tape.; known issue: Games that end on the built-in start screen |
-| Harryfox Yki No Maoh (Japan) | flagged | no-start | Insert a cartridge, a disk or a tape.; known issue: Games that end on the built-in start screen |
+| Harryfox MSX Special (Japan) | ok | ok |  |
+| Harryfox Yki No Maoh (Japan) | fails | basic-error | Undefined line number in 3880; known issue: BASIC cartridges that still stop on the built-in BASIC |
 | Haunted Boynight (Japan) | ok | ok |  |
 | Heavy Boxing (Japan) | ok | ok |  |
 | Heist, The (Japan) | flagged | frozen | picture unchanged since frame 479; known issue: Blank or still pictures after 60 s |
@@ -335,7 +311,7 @@ Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Hole in One Professional (Japan) | ok | ok |  |
 | Honkball (Japan) | ok | ok |  |
 | Hopper (Europe) | ok | ok |  |
-| Hudson 3D Golf (Japan) | flagged | frozen | picture unchanged since frame 356; known issue: Blank or still pictures after 60 s |
+| Hudson 3D Golf (Japan) | ok | ok |  |
 | Hustle! Chumy (Japan) | ok | ok |  |
 | Hydlide (Japan) | ok | ok |  |
 | Hydlide 3 - The Space Memories (Japan) | ok | ok |  |
@@ -346,14 +322,14 @@ Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Hyper Sports 3 (Japan) | ok | ok |  |
 | Ice World (Japan) | ok | ok |  |
 | Iga Ninpouten - Small Ninja (Japan) | ok | ok |  |
-| Iga Ninpouten 2 - Small Ninja 2 (Japan) | ok | ok |  |
+| Iga Ninpouten 2 - Small Ninja 2 (Japan) | ok | ok | one colour for the last 6 frames (a fade) |
 | Indian no Bouken (Japan) | ok | ok |  |
 | Iriegas (Japan) | ok | ok |  |
 | Iriegas - Theseus (Japan) | ok | ok |  |
 | Issunhoushi No Donnamondai (Japan) | ok | ok |  |
 | J.P. Winkle (Japan) | ok | ok |  |
 | Jagur (Japan) | ok | ok |  |
-| Janka (Japan) | flagged | frozen | picture unchanged since frame 6; known issue: Blank or still pictures after 60 s |
+| Janka (Japan) | ok | ok |  |
 | Jet Set Willy (Japan) | ok | ok |  |
 | Jigsaw Set (Japan) | flagged | frozen | picture unchanged since frame 171; known issue: Blank or still pictures after 60 s |
 | Jissen - 4-nin Mahjong (Japan) | flagged | frozen | picture unchanged since frame 535; known issue: Blank or still pictures after 60 s |
@@ -362,7 +338,7 @@ Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Jump Land (Japan) | ok | ok |  |
 | Jumping Rabbit (Japan) | ok | ok |  |
 | Juno First (Japan) | ok | ok |  |
-| Jyan Friend (Japan) | flagged | frozen | picture unchanged since frame 19; known issue: Blank or still pictures after 60 s |
+| Jyan Friend (Japan) | ok | ok |  |
 | Jyankyo (Japan) | ok | ok |  |
 | Jyanyuu (Japan) | ok | ok |  |
 | Kage no Densetsu - Legend of Kage, The (Japan) | ok | ok |  |
@@ -371,7 +347,7 @@ Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Keystone Kapers (Japan) | ok | ok |  |
 | Kick It (Japan) | ok | ok |  |
 | King & Balloon (Japan) | ok | ok |  |
-| King Knight (Japan) | flagged | frozen | picture unchanged since frame 16; known issue: Blank or still pictures after 60 s |
+| King Knight (Japan) | ok | ok |  |
 | King's Valley (Japan, Europe) (En) | ok | ok |  |
 | King's Valley II (Japan, Europe) (En) | ok | ok |  |
 | Kinnikuman - Muscle Man (Japan) | ok | ok |  |
@@ -408,7 +384,7 @@ Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Macross (Japan) | ok | ok |  |
 | Magical Kid Wiz (Japan) | ok | ok |  |
 | Magical Tree (Japan) | ok | ok |  |
-| Magnum Prohibition 1931 (Japan) | ok | ok | one colour for the last 48 frames (a fade) |
+| Magnum Prohibition 1931 (Japan) | ok | ok |  |
 | Manes (Japan) | ok | ok |  |
 | Mappy (Japan) | ok | ok |  |
 | Marchen Veil I (Japan) | ok | ok |  |
@@ -429,7 +405,7 @@ Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Mobile Planet Suthirus - Approach from the Westgate (Japan) | ok | ok |  |
 | Mobile-Suit Gundam - Last Shooting (Japan) | ok | ok |  |
 | Mokarimakka (Japan) | ok | ok |  |
-| Mole (Japan) | flagged | frozen | picture unchanged since frame 46; known issue: BASIC cartridges that still stop on the built-in BASIC |
+| Mole (Japan) | ok | ok |  |
 | Mole Mole 2 (Japan) | ok | ok |  |
 | Monkey Academy (Japan) | ok | ok |  |
 | Monster's Fair (Japan) | ok | ok |  |
@@ -437,7 +413,7 @@ Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Moon Patrol (Japan) | ok | ok |  |
 | Moonsweeper (Japan) | ok | ok |  |
 | Mopiranger (Japan) | ok | ok |  |
-| Morita Kazuo no Othello (Japan) | flagged | frozen | picture unchanged since frame 31; known issue: BASIC cartridges that still stop on the built-in BASIC |
+| Morita Kazuo no Othello (Japan) | flagged | frozen | picture unchanged since frame 31; known issue: Blank or still pictures after 60 s |
 | Mouser (Japan) | ok | ok |  |
 | Mr. Chin (Japan) | ok | ok |  |
 | Mr. Do (Japan) | ok | ok |  |
@@ -456,7 +432,7 @@ Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Nemesis 3 - The Eve of Destruction (Japan, Europe) (En) | ok | ok |  |
 | Nessen Koushiyen (Japan) | ok | ok |  |
 | Night Shade (Japan) | ok | ok |  |
-| Ninja Jajamaru-kun (Japan) | ok | ok | one colour for the last 168 frames (a fade) |
+| Ninja Jajamaru-kun (Japan) | ok | ok | one colour for the last 181 frames (a fade) |
 | Ninja Princess (Japan) | ok | ok |  |
 | Ninjakun (Japan) | ok | ok |  |
 | Ninjakun Majou (Japan) | flagged | blank-end | one colour since frame 5; known issue: Blank or still pictures after 60 s |
@@ -493,8 +469,8 @@ Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Pippols (Japan) | ok | ok |  |
 | Pitfall II - Lost Caverns (Japan) | ok | ok |  |
 | Pitfall! (Japan) | ok | ok |  |
-| Play Ball (Japan) | ok | ok | one colour for the last 10 frames (a fade) |
-| Poiny X Senryosakusen - Operation Thanksgiving (Japan) | flagged | frozen | picture unchanged since frame 373; known issue: BASIC cartridges that still stop on the built-in BASIC |
+| Play Ball (Japan) | ok | ok |  |
+| Poiny X Senryosakusen - Operation Thanksgiving (Japan) | ok | ok |  |
 | Police Story, The (Japan) | ok | ok |  |
 | Pooyan (Japan) | ok | ok |  |
 | Poppaq the Fish (Japan) | ok | ok |  |
@@ -507,7 +483,7 @@ Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Pyramid Warp (Japan) | ok | ok |  |
 | Q-bert (Japan) | ok | ok |  |
 | Queen's Golf (Japan) | ok | ok |  |
-| R-Type (Japan) | flagged | no-start | Insert a cartridge, a disk or a tape.; known issue: Games that end on the built-in start screen |
+| R-Type (Japan) | ok | ok |  |
 | Raid on Bungeling Bay (Japan) | ok | ok |  |
 | Rally-X (Japan) | ok | ok |  |
 | Rambo (Japan) | ok | ok |  |
@@ -525,7 +501,7 @@ Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Roller Ball (Japan) | ok | ok |  |
 | Rotors (Japan) | ok | ok |  |
 | Salamander (Japan) (Wii U Virtual Console) | ok | ok |  |
-| Sangokushi (Japan) | flagged | frozen | picture unchanged since frame 17; known issue: Blank or still pictures after 60 s |
+| Sangokushi (Japan) | ok | ok |  |
 | Sasa (Japan) | ok | ok |  |
 | Saurus Land (Japan) | ok | ok |  |
 | Scarlet 7 - The Mightiest Women (Japan) | ok | ok |  |
@@ -577,7 +553,7 @@ Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Super Cross Force (Europe) | ok | ok |  |
 | Super Drinker (Japan) | ok | ok |  |
 | Super Golf (Japan) | ok | ok |  |
-| Super Laydock - Mission Striker (Japan) | flagged | blank-end | one colour since frame 5; known issue: Blank or still pictures after 60 s |
+| Super Laydock - Mission Striker (Japan) | ok | ok |  |
 | Super Pachinko (Japan) | ok | ok |  |
 | Super Pierrot (Japan) | ok | ok |  |
 | Super Snake (Japan) | ok | ok |  |
@@ -607,26 +583,26 @@ Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Topple Zip (Japan) | ok | ok |  |
 | Track & Field 1 (Europe) | ok | ok | one colour for the last 48 frames (a fade) |
 | Track & Field 2 (Europe) | ok | ok | one colour for the last 43 frames (a fade) |
-| Traffic (Japan) | ok | ok |  |
+| Traffic (Japan) | ok | ok | one colour for the last 6 frames (a fade) |
 | Trial Ski (Japan) | ok | ok |  |
 | Trick Boy (Japan) | ok | ok |  |
 | Tritorn (Japan) | ok | ok |  |
 | Trumpaid (Japan) | flagged | frozen | picture unchanged since frame 55; known issue: BASIC cartridges that still stop on the built-in BASIC |
-| Tumego 120 (Japan) | flagged | no-start | Insert a cartridge, a disk or a tape.; known issue: Games that end on the built-in start screen |
+| Tumego 120 (Japan) | ok | ok |  |
 | Turboat (Japan) | ok | ok |  |
 | Turmoil (Japan) (Alt) | ok | ok |  |
 | Twin Bee (Japan) (Alt 3) | ok | ok |  |
 | Twin Hammer (Europe) | ok | ok |  |
 | TZR - Grand Prix Rider (Japan) | ok | ok |  |
 | Ultraman (Japan) | ok | ok |  |
-| Vaxol - Heavy Armed Storm Vehicle (Japan) | flagged | blank-end | one colour since frame 113; known issue: Blank or still pictures after 60 s |
-| Venus Fire (Japan) | flagged | frozen | picture unchanged since frame 500; known issue: Blank or still pictures after 60 s |
+| Vaxol - Heavy Armed Storm Vehicle (Japan) | ok | ok |  |
+| Venus Fire (Japan) | ok | ok |  |
 | Volguard (Japan) | ok | ok |  |
 | Warp & Warp (Japan) | ok | ok |  |
 | Warrior (Japan) | ok | ok |  |
 | Warroid (Japan) | ok | ok |  |
 | Water Driver (Japan) | ok | ok |  |
-| Wing Man 2 (Japan) | flagged | frozen | picture unchanged since frame 112; known issue: Blank or still pictures after 60 s |
+| Wing Man 2 (Japan) | ok | ok |  |
 | Wonder Boy (Japan) | ok | ok |  |
 | Wrangler (Spain) | ok | ok |  |
 | Wreck, The (Europe) | ok | ok |  |
@@ -646,12 +622,12 @@ Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: Nes
 
 ## MSX2
 
-Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
+Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
 
 | Status | Titles | Share |
 |---|---|---|
-| ok | 122 | 81.9% |
-| flagged | 27 | 18.1% |
+| ok | 132 | 88.6% |
+| flagged | 17 | 11.4% |
 | fails | 0 | 0.0% |
 | unsupported | 0 | 0.0% |
 | total | 149 | |
@@ -660,32 +636,22 @@ Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: Nes
 
 | Title | Status | Check | Notes |
 |---|---|---|---|
-| A Ressha de Ikou MSX (Japan) | flagged | frozen | picture unchanged since frame 60; known issue: BASIC cartridges that still stop on the built-in BASIC |
 | AcroJet (Japan) | flagged | blank-end | one colour since frame 181; known issue: Blank or still pictures after 60 s |
-| Aleste (Japan) | flagged | blank-end | one colour since frame 4; known issue: Blank or still pictures after 60 s |
-| Aoki Ookami to Shiroki Mejika - Genghis Khan (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
 | Double Vision (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
-| Dragon Slayer Jr. - Romancia (Japan) | flagged | blank-end | one colour since frame 1212; known issue: Blank or still pictures after 60 s |
 | Eidolon, The (Europe) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
-| Fantasy Zone II - The Tears of Opa-Opa (Japan) | flagged | blank-end | one colour since frame 15; known issue: Blank or still pictures after 60 s |
-| Fleet Commander II - Koukon no Kaiiki (Japan) | flagged | blank-end | one colour since frame 1893; known issue: Blank or still pictures after 60 s |
+| Fantasy Zone II - The Tears of Opa-Opa (Japan) | flagged | frozen | picture unchanged since frame 24; known issue: Blank or still pictures after 60 s |
 | Garakuta (Japan) | flagged | blank-end | one colour since frame 375; known issue: Blank or still pictures after 60 s |
 | Girly Block (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
 | Hacker (Japan) | flagged | frozen | picture unchanged since frame 49; known issue: Blank or still pictures after 60 s |
-| Hal Note (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
+| Hal Note (Japan) | flagged | blank-end | one colour since frame 1; known issue: MegaROM boards not emulated |
 | Koronis Rift (Europe) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
 | Mirai (Japan) | flagged | blank-end | one colour since frame 2; known issue: Blank or still pictures after 60 s |
-| Penguin-kun Wars 2 (Japan) | flagged | blank-end | one colour since frame 45; known issue: Blank or still pictures after 60 s |
 | Pro Yakyuu Family Stadium - Pennant Race (Japan) | flagged | frozen | picture unchanged since frame 70; known issue: Blank or still pictures after 60 s |
-| Professional Mahjong Gokuu (Japan) | flagged | frozen | picture unchanged since frame 529; known issue: Blank or still pictures after 60 s |
-| Sangokushi (Japan) | flagged | frozen | picture unchanged since frame 334; known issue: Blank or still pictures after 60 s |
 | Shiryou Sensen - War of the Dead (Japan) | flagged | frozen | picture unchanged since frame 67; known issue: Blank or still pictures after 60 s |
 | Space Manbow (Japan) (Wii U Virtual Console) | flagged | blank-end | one colour since frame 1418; known issue: Blank or still pictures after 60 s |
-| Strategic Mars (Japan) | flagged | blank-end | one colour since frame 864; known issue: Blank or still pictures after 60 s |
 | Super Daisenryaku (Japan) | flagged | frozen | picture unchanged since frame 302; known issue: Blank or still pictures after 60 s |
-| Super Load Runner (Japan) | flagged | blank-end | one colour since frame 1; known issue: BASIC cartridges that still stop on the built-in BASIC |
+| Super Load Runner (Japan) | flagged | blank-end | one colour since frame 1; known issue: MegaROM boards not emulated |
 | Taiyou no Shinden - Asteka II (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
-| Tsurikichi Sanpei - Blue Marine Hen (Japan) | flagged | frozen | picture unchanged since frame 128; known issue: Blank or still pictures after 60 s |
 | Wizardry (Japan) | flagged | frozen | picture unchanged since frame 2; known issue: Blank or still pictures after 60 s |
 
 ### All titles (149)
@@ -693,13 +659,13 @@ Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Title | Status | Check | Notes |
 |---|---|---|---|
 | 1942 (Japan) | ok | ok |  |
-| A Ressha de Ikou MSX (Japan) | flagged | frozen | picture unchanged since frame 60; known issue: BASIC cartridges that still stop on the built-in BASIC |
+| A Ressha de Ikou MSX (Japan) | ok | ok |  |
 | AcroJet (Japan) | flagged | blank-end | one colour since frame 181; known issue: Blank or still pictures after 60 s |
-| Aleste (Japan) | flagged | blank-end | one colour since frame 4; known issue: Blank or still pictures after 60 s |
+| Aleste (Japan) | ok | ok |  |
 | Alges no Yoku (Japan) | ok | ok |  |
 | American Soccer (Japan) | ok | ok |  |
 | Aoki Ookami to Shiroki Mejika - Genchou Hishi (Japan) | ok | ok |  |
-| Aoki Ookami to Shiroki Mejika - Genghis Khan (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
+| Aoki Ookami to Shiroki Mejika - Genghis Khan (Japan) | ok | ok |  |
 | Arctic - Active Rail Playing (Japan) | ok | ok | one colour for the last 196 frames (a fade) |
 | Arkanoid II - Revenge of Doh (Japan) | ok | ok |  |
 | AshGuine - Densetsu no Seisenshi (Japan) | ok | ok |  |
@@ -719,7 +685,7 @@ Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Dragon Quest (Japan) | ok | ok |  |
 | Dragon Quest II (Japan) | ok | ok |  |
 | Dragon Slayer IV - Drasle Family (Japan) | ok | ok |  |
-| Dragon Slayer Jr. - Romancia (Japan) | flagged | blank-end | one colour since frame 1212; known issue: Blank or still pictures after 60 s |
+| Dragon Slayer Jr. - Romancia (Japan) | ok | ok |  |
 | Druid (Japan) | ok | ok |  |
 | Dynamite Bowl (Japan) | ok | ok |  |
 | Eidolon, The (Europe) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
@@ -730,21 +696,21 @@ Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Famicle Parodic (Japan) | ok | ok |  |
 | Family Billiards (Japan) | ok | ok |  |
 | Family Boxing - MSX Title Match (Japan) | ok | ok |  |
-| Fantasy Zone II - The Tears of Opa-Opa (Japan) | flagged | blank-end | one colour since frame 15; known issue: Blank or still pictures after 60 s |
+| Fantasy Zone II - The Tears of Opa-Opa (Japan) | flagged | frozen | picture unchanged since frame 24; known issue: Blank or still pictures after 60 s |
 | Final Mystery Murder Club - Satsujin Club (Japan) | ok | ok |  |
 | Fire Ball (Japan) | ok | ok |  |
-| Fleet Commander II - Koukon no Kaiiki (Japan) | flagged | blank-end | one colour since frame 1893; known issue: Blank or still pictures after 60 s |
+| Fleet Commander II - Koukon no Kaiiki (Japan) | ok | ok |  |
 | Gakuen Monogatari - High School Story (Japan) | ok | ok |  |
 | Gambler Jiko Chuushinha 2 - Jishou! Kyougou Janshi Hen (Japan) | ok | ok |  |
 | Ganbare Goemon! - Karakuri Douchuu (Japan) (Wii U Virtual Console) | ok | ok |  |
 | Garakuta (Japan) | flagged | blank-end | one colour since frame 375; known issue: Blank or still pictures after 60 s |
 | Garyuu Ou (Japan) | ok | ok |  |
-| Gekitotsu Pennant Race - Pro Yakyuu, The (Japan) | ok | ok | one colour for the last 42 frames (a fade) |
+| Gekitotsu Pennant Race - Pro Yakyuu, The (Japan) | ok | ok |  |
 | Gekitotsu Pennant Race 2 (Japan) (English Menu) | ok | ok |  |
 | Girly Block (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
 | Hacker (Japan) | flagged | frozen | picture unchanged since frame 49; known issue: Blank or still pictures after 60 s |
 | Hai no Majutsushi (Japan) | ok | ok |  |
-| Hal Note (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
+| Hal Note (Japan) | flagged | blank-end | one colour since frame 1; known issue: MegaROM boards not emulated |
 | Han Seimei Senki Andorogynus (Japan) | ok | ok |  |
 | Hard Ball (Japan) | ok | ok |  |
 | Heroes of the Lance (Japan) | ok | ok |  |
@@ -788,11 +754,11 @@ Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Out Run (Japan) | ok | ok |  |
 | Pac-Mania (Japan) | ok | ok |  |
 | Pachi Pro Densetsu (Japan) | ok | ok |  |
-| Penguin-kun Wars 2 (Japan) | flagged | blank-end | one colour since frame 45; known issue: Blank or still pictures after 60 s |
+| Penguin-kun Wars 2 (Japan) | ok | ok |  |
 | Predator (Japan) | ok | ok |  |
 | Pro Yakyuu Family Stadium - Pennant Race (Japan) | flagged | frozen | picture unchanged since frame 70; known issue: Blank or still pictures after 60 s |
 | Pro Yakyuu Fan - Telenet Stadium (Japan) | ok | ok |  |
-| Professional Mahjong Gokuu (Japan) | flagged | frozen | picture unchanged since frame 529; known issue: Blank or still pictures after 60 s |
+| Professional Mahjong Gokuu (Japan) | ok | ok |  |
 | Project A2 - Shijousaidai no Hyouteki (Japan) | ok | ok |  |
 | Quarth (Japan) (Wii U Virtual Console) | ok | ok |  |
 | Quinpl (Japan) | ok | ok |  |
@@ -803,7 +769,7 @@ Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Return of Jelda (Japan) | ok | ok |  |
 | Rick to Mick no Daibouken (Japan) | ok | ok |  |
 | Royal Blood (Japan) | ok | ok |  |
-| Sangokushi (Japan) | flagged | frozen | picture unchanged since frame 334; known issue: Blank or still pictures after 60 s |
+| Sangokushi (Japan) | ok | ok |  |
 | Sangokushi II (Japan) | ok | ok |  |
 | Scramble Formation (Japan) | ok | ok |  |
 | Seikima II Special - Akuma no Gyakushuu (Japan) | ok | ok |  |
@@ -811,10 +777,10 @@ Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Shiryou Sensen - War of the Dead (Japan) | flagged | frozen | picture unchanged since frame 67; known issue: Blank or still pictures after 60 s |
 | Space Manbow (Japan) (Wii U Virtual Console) | flagged | blank-end | one colour since frame 1418; known issue: Blank or still pictures after 60 s |
 | Star Virgin (Japan) | ok | ok |  |
-| Strategic Mars (Japan) | flagged | blank-end | one colour since frame 864; known issue: Blank or still pictures after 60 s |
+| Strategic Mars (Japan) | ok | ok |  |
 | Suikoden - Tenmei no Chikai (Japan) | ok | ok |  |
 | Super Daisenryaku (Japan) | flagged | frozen | picture unchanged since frame 302; known issue: Blank or still pictures after 60 s |
-| Super Load Runner (Japan) | flagged | blank-end | one colour since frame 1; known issue: BASIC cartridges that still stop on the built-in BASIC |
+| Super Load Runner (Japan) | flagged | blank-end | one colour since frame 1; known issue: MegaROM boards not emulated |
 | Super Rambo Special (Japan) | ok | ok |  |
 | Super Runner (Japan) | ok | ok |  |
 | Super Tritorn (Japan) | ok | ok |  |
@@ -825,7 +791,7 @@ Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Tetris (Japan) | ok | ok |  |
 | Topple Zip (Japan) | ok | ok |  |
 | Treasure of Usas, The (Japan, Europe) (En) | ok | ok |  |
-| Tsurikichi Sanpei - Blue Marine Hen (Japan) | flagged | frozen | picture unchanged since frame 128; known issue: Blank or still pictures after 60 s |
+| Tsurikichi Sanpei - Blue Marine Hen (Japan) | ok | ok |  |
 | Tsurikichi Sanpei - Tsuri Sennin Hen (Japan) | ok | ok |  |
 | Ultima Exodus (Japan) | ok | ok |  |
 | Urusei Yatsura - Koi no Survival Birthday (Japan) | ok | ok |  |

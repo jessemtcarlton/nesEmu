@@ -141,6 +141,7 @@ More in [What the app does](app.md).
 
 ## MSX / MSX2
 
+- **More MegaROM cartridges start.** R-Type's board keeps its fixed page at 4000h as the msx.org wiki gives it (it had the pages swapped); the Harry Fox board is new; 16 cartridges whose bank stores the detector cannot see get their board by CRC-32 (MsxCartridge.Boards.cs; found black-box with NesTest msxshot --mapper). A BASIC cartridge with an INIT runs its program after INIT and H.STKE; SNSMAT returns with interrupts enabled (errata). MSX set 474 -> 498 of 545, MSX2 122 -> 132 of 149.
 - **Layer switches (View > Layers).** Hide layers, draw one in front, change priority rules; only the picture changes, the emulated state stays the same (NesTest layerview). BG and sprites on the TMS9918A and the V9938; either in front (src/MsxCore/V9938.View.cs, src/SmsCore/SmsVdp.View.cs).
 - **Chip debugger and chip studio.** The AY-3-8910 in the chip debugger (Debug > Chip Debugger: registers, the write log, capture and a loop on the chip alone) and the chip studio's AY-3-8910 tracks (docs/site/tools/chip-studio.md; src/MusicCore/Studio).
 - **PSG tones at the data sheet's pitch.** The AY-3-8910's tone counters now run at the clock / 8, so a tone of period TP is clock / (16 TP) as the General Instrument data sheet gives it; they had run at half that, an octave low (found by measuring the chip's output in NesTest chipstudio --part pitch; msxtest's PSG check follows). Noise and envelope rates are unchanged (src/MsxCore/Ay8910.cs).
