@@ -501,7 +501,8 @@ FM's (an assumption). A sub-CPU write to a PCM register first brings the sound u
 image view at 080000h-0BFFFFh with the underwrite / overwrite priority modes, the cell image view at 220000h on the main side)
 are modelled; the 1M banks are the even and odd words of the 2M block (assumed). In 1M mode RET shows DMNA 1 for 100 sub
 clocks, and the main CPU's write of DMNA 0 reads 1 until the sub CPU writes RET (fitted to The Terminator and Time Gal;
-assumed). The sub CPU's interrupts 1-6 (ASIC, main
+assumed). In 2M mode the main CPU's DMNA hands Word RAM over after 20 sub clocks, RET 1 DMNA 0 until then (fitted to Silpheed
+and Lunar: The Silver Star under the built-in BIOS and Lunar: Eternal Blue under Sega's; assumed). The sub CPU's interrupts 1-6 (ASIC, main
 CPU's level 2 request, timer, drive, decoder, subcode) have their mask bits in FF8032h and are autovectored. Communication
 flags, the eight command and eight status words, program RAM banking and write protection, the stopwatch, the font
 generator and the fader are there.
@@ -514,9 +515,16 @@ the Z80 running; games wait for its bus). The sub CPU's BIOS image has the docum
 (5F0Ah-5FFFh: _CDBIOS, _BURAM, _CDBOOT, the user calls, the level 2-6 and trap entries) whose entries are line-A stubs; the
 calls are implemented natively: the drive and CD-DA functions (MSC*, DRV*, ROM*), the decoder (CDCSTART, CDCREAD, CDCTRN,
 CDCACK, CDCSTAT, with a five-frame queue), subcode (SCD*), fader, LEDs, the 32-byte status table, and the backup RAM
-functions (BRMINIT ... BRMVERIFY, in BeamRacer's own layout). The boot ROM's routines at 340h, 35Ch and 368h (the calls a game's
-IP makes by address) run BeamRacer's code, and an entry not yet known returns at once (docs/cleanroom/SEGACD.md, "Boot ROM
-routines"; unverified). The original BIOS (one 128 KB file per region, `McdBios`, `McdBiosFile`) is optional and runs as a
+functions (BRMINIT ... BRMVERIFY, in BeamRacer's own layout). A read (ROMREAD*, CDCSTART) turns the decoder's interrupt and
+level 5 on, as Sega's BIOS does; CDCREAD passes over a sector read and not acknowledged; DRVINIT reads the table of contents
+again with the disc in (CDBSTAT shows 2xxxh meanwhile, CDBCHK the request taken). The boot ROM's routines that games' IPs call
+by address run BeamRacer's code, each written from what Sega's BIOS was seen to do on a game's own call: 298h (both pads into
+FFFE20h-FFFE23h), 2ACh / 2B0h (the VDP registers from a table, with the copy at FFFDB4h), 2D8h / 2DCh (display on / off),
+308h (wait for line 224), 340h, 344h (the command and status words traded with the sub CPU, its level 2), 350h / 358h / 35Ch
+(D0 and D1 to command words), 360h (the sub CPU's level 2) and 368h; an entry not yet known (280h-3FFh) returns at once. The
+jump table's FFFDAEh, the main CPU's backup RAM call, answers "no RAM" (docs/cleanroom/SEGACD.md, "Boot ROM routines";
+unverified). A disc whose IP holds the US security block (its CRC32) boots as a US console whatever its header's region
+(Snatcher's names only Japan). The original BIOS (one 128 KB file per region, `McdBios`, `McdBiosFile`) is optional and runs as a
 black box, its identity in states (`Md.BiosId`). Under it a backup RAM with no file in it (all zero, or BeamRacer's layout
 with no file) is given the empty layout Sega's BIOS formats (its own FORMAT writes the same), so games find it initialized;
 the built-in BIOS does the same for a RAM with nothing but that empty layout. The two layouts differ, so files saved under
@@ -534,10 +542,11 @@ and the first 128 KB of Word RAM (rcheevos' regions; the byte order of the last 
 
 **Not emulated.** Mode 1 (a cartridge using the CD hardware), the CD 32X combination, CD+G subcode, the CD player and backup
 RAM manager screens of the original BIOS, zipped images and parent CHDs. **Commercial discs** (the 62 in the user's
-collection, 60 s each, 2026-12-23): with Sega's BIOS the automatic check accepts 51 and 11 end blank
-(`docs/site/data/compat/segacd-bios.json`); with the built-in BIOS it accepts 14, 30 end frozen and 18 end blank
-(`docs/site/data/compat/segacd.json`); see the known issues. `NesTest scdprobe` shows where a disc stops (both CPUs, the
-drive, the registers each side touches, `--calls` for the BIOS calls, `--watch` for program RAM); `NesTest scdref --cdd`
+collection, 60 s each, 2026-12-28): with Sega's BIOS the automatic check accepts 50 and 12 end blank
+(`docs/site/data/compat/segacd-bios.json`); with the built-in BIOS it accepts 35 (14 on 2026-12-23), 10 end frozen and 17 end
+blank (`docs/site/data/compat/segacd.json`); see the known issues. `NesTest scdprobe` shows where a disc stops (both CPUs, the
+drive, the registers each side touches, `--calls` for the BIOS calls, `--watch` for program RAM, `--romdiff` for what a boot ROM
+routine changes on a game's own call); `NesTest scdref --cdd`
 puts the drive's command and status nibbles next to the reference core's.
 
 ## Improvements on the original hardware

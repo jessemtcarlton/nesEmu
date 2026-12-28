@@ -251,6 +251,29 @@ tools\NesTest\baselines\32x-set.json --roms <ROM-set root>`.
 
 ---
 
+## Sega CD: details the BIOS manual leaves open
+
+These come from discs of the user's collection run under the user's own Sega BIOS files as black boxes (only effects watched:
+the IO registers, the work RAM, the sub CPU's program RAM data area; no BIOS code read) and under BeamRacer's built-in BIOS
+(details in `docs/cleanroom/SEGACD.md`). Repeat with `NesTest scdprobe "<disc>" --bios "<BIOS dir>" --frames <n> --calls
+--watch 5E80` and `NesTest compat "<disc dir>" --recursive --mcdbios "<BIOS dir>"`.
+
+- **Document**: Mega-CD BIOS Manual (Ver 2.00, Feb. 24 '92), CDBCHK. **Says**: the summary table "Check to see request command
+  has been received", the function's FUNC line "Checks to see if request commands to the CD-BIOS control (DRIVE, CD-DA, CD-ROM
+  related) have been completed". **Shown**: after DRVINIT with the disc in, Sega's US BIOS 1.10 cleared CDBCHK's carry at once
+  while CDBSTAT's bios_status showed 2xxxh (reading TOC) for about ten more frames; Flink waits for CDBCHK, then for 2xxxh to
+  appear and then to end, so a CDBCHK that waits for the read's end hangs it. **Proposed correction**: "Checks whether the
+  CD-BIOS has taken the last drive, CD-DA or CD-ROM request. A request still being carried out (a TOC read, a seek) is shown by
+  CDBSTAT's bios_status, not by CDBCHK." **In BeamRacer**: `src/MdCore/MegaCd.Hle.cs` (CDBCHK, `DriveInit`). **Confidence**:
+  likely (one game, the manual's two lines disagree). **Status**: drafted (2026-12-28).
+- **Gap**: the main CPU's boot ROM routines games call by address (298h-368h) and the jump table slot FFFDAEh (a backup RAM
+  call with _BURAM's function numbers, called from the main CPU) are not in the BIOS manual; games from several publishers
+  use them (Final Fight CD, Lords of Thunder, Panic!, Dune, Snatcher, Shining Force CD and others). What each was seen to do is
+  in `docs/cleanroom/SEGACD.md` ("Boot ROM routines"). **Confidence**: confirmed for 298h, 344h, 360h and FFFDAEh (several
+  games), likely for the rest. **Status**: drafted (2026-12-28).
+
+---
+
 ## SuperGrafx: VPC priority settings 01b and 10b are swapped
 
 - **Document**: sgxtech.txt (Charles MacDonald, "SuperGrafx technical documentation"), the HuC6202 VPC's priority field.

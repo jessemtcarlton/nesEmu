@@ -3,12 +3,13 @@ using NesCore.Media;
 
 /// <summary>
 /// scdprobe &lt;disc&gt; [--bios builtin|dir] [--frames n] [--trace from-frame] [--dump addr] [--mdump addr] [--skip addr] [--cdd] [--watch addr]
-/// [--pcs addr [n]] [--ring n] [--press frame:buttons] [--shot png] [--bram out] [--bramin file]: runs a Sega CD disc and prints, once a second, both CPUs'
+/// [--pcs addr [n]] [--ring n] [--romdiff addr [--romfrom frame] [--romcalls n]] [--press frame:buttons] [--shot png] [--bram out] [--bramin file]: runs a Sega CD disc and prints, once a second, both CPUs'
 /// PCs, the drive's state and position, and the shared registers each side touched (counts); with --trace the register
 /// accesses from that frame on (the last 1500, less the --skip addresses), --dump 64 bytes of the sub CPU's program RAM at an
 /// address, --cdd every change of the CDD command with the status the BIOS saw, --pcs the sub CPU's last PCs (--ring of them)
 /// before it reaches an address the n-th time, --press pad 1 buttons (hex) for 6 frames, --shot the last picture, --bram the
-/// internal backup RAM at the end (8 KB), --bramin backup RAM to start with. A tool for
+/// internal backup RAM at the end (8 KB), --bramin backup RAM to start with, --romdiff what a main-CPU boot ROM routine changed
+/// (work RAM, VDP registers, the shared registers it read and wrote) on each of its first --romcalls calls. A tool for
 /// finding where a disc stops. Under an original BIOS (--bios dir) the dumps are limited to the data area: program RAM from 5400h
 /// (--dump), main work RAM from FF0000h (--mdump), and --pcs lists no PC inside the BIOS image.
 /// </summary>
@@ -36,6 +37,8 @@ static class ScdProbe
         int pcHit = 1, pcRing = 400;
         bool cddLog = false, calls = false;
         uint mainStop = uint.MaxValue;
+        uint romDiff = uint.MaxValue; // --romdiff addr: what a boot ROM routine changed, each of its first calls from frame --romfrom
+        int romFrom = 0, romLeft = 3;
         string? bramOut = null, bramIn = null;
         for (int i = 2; i < args.Length; i++)
         {
@@ -54,6 +57,9 @@ static class ScdProbe
                 case "--press": { var p = args[++i].Split(':'); presses.Add((int.Parse(p[0]), Convert.ToUInt16(p[1], 16))); break; }
                 case "--cdd": cddLog = true; break;
                 case "--calls": calls = true; break;
+                case "--romdiff": romDiff = Convert.ToUInt32(args[++i], 16); break;
+                case "--romfrom": romFrom = int.Parse(args[++i]); break;
+                case "--romcalls": romLeft = int.Parse(args[++i]); break;
                 case "--mpcs": mainStop = Convert.ToUInt32(args[++i], 16); break;
                 case "--ring": pcRing = int.Parse(args[++i]); break;
                 case "--pcs": pcStop = Convert.ToUInt32(args[++i], 16); if (i + 1 < args.Length && int.TryParse(args[i + 1], out int h)) { pcHit = h; i++; } break;
@@ -134,6 +140,48 @@ static class ScdProbe
                 while (mpcs.Count > pcRing) mpcs.Dequeue();
                 if (mainStop == 1 ? (c.SR & 0x2000) == 0 : c.PC == mainStop) mDump = [.. mpcs];
             };
+        if (romDiff != uint.MaxValue)
+        {
+            // the routine's effects only (work RAM, VDP registers, the shared registers it touched), never its code
+            var ramView = md.Memory.First(m => m.Name == "ram");
+            byte[]? before = null; byte[] vdpBefore = [];
+            uint ret = uint.MaxValue;
+            var io = new List<string>();
+            var prevIo = mcd.IoTrace;
+            mcd.IoTrace = (a, v, w) => { prevIo?.Invoke(a, v, w); if (ret != uint.MaxValue && a >= 0xA12000 && a < 0xA12040) io.Add($"{(w ? "W" : "R")} {a:X6}={v:X4}"); };
+            var prevStep = md.StepHook;
+            md.StepHook = () =>
+            {
+                prevStep?.Invoke();
+                var c = md.Cpu;
+                if (ret == uint.MaxValue)
+                {
+                    if (c.PC != romDiff || frame < romFrom || romLeft <= 0) return;
+                    uint sp = c.A[7];
+                    ret = (uint)(ramView.Peek((int)(sp & 0xFFFF)) << 24 | ramView.Peek((int)((sp + 1) & 0xFFFF)) << 16 | ramView.Peek((int)((sp + 2) & 0xFFFF)) << 8 | ramView.Peek((int)((sp + 3) & 0xFFFF)));
+                    before = new byte[0x10000];
+                    for (int i = 0; i < before.Length; i++) before[i] = ramView.Peek(i);
+                    vdpBefore = (byte[])md.Vdp.Regs.Clone();
+                    io.Clear();
+                    Console.WriteLine($"f{frame} call {romDiff:X6} from {ret:X6} SR {c.SR:X4} D {string.Join(' ', c.D.Select(x => x.ToString("X8")))} A {string.Join(' ', c.A.Select(x => x.ToString("X8")))}");
+                    return;
+                }
+                if (c.PC != ret) return;
+                Console.WriteLine($"f{frame} returned: D {string.Join(' ', c.D.Select(x => x.ToString("X8")))} A {string.Join(' ', c.A.Select(x => x.ToString("X8")))} SR {c.SR:X4}");
+                for (int i = 0; i < 24; i++) if (md.Vdp.Regs[i] != vdpBefore[i]) Console.WriteLine($"  VDP reg {i:X2}: {vdpBefore[i]:X2} -> {md.Vdp.Regs[i]:X2}");
+                for (int i = 0; i < 0x10000;)
+                {
+                    if (ramView.Peek(i) == before![i]) { i++; continue; }
+                    int j = i;
+                    while (j < 0x10000 && (ramView.Peek(j) != before[j] || j + 1 < 0x10000 && ramView.Peek(j + 1) != before[j + 1])) j++;
+                    Console.WriteLine($"  RAM FF{i:X4}-FF{j - 1:X4}: {string.Join(' ', Enumerable.Range(i, Math.Min(j - i, 32)).Select(k => before[k].ToString("X2") + ">" + ramView.Peek(k).ToString("X2")))}");
+                    i = j;
+                }
+                foreach (var l in io) Console.WriteLine("  io " + l);
+                ret = uint.MaxValue;
+                romLeft--;
+            };
+        }
         if (cddLog)
         {
             string last = "";
@@ -151,6 +199,9 @@ static class ScdProbe
         var romCalls = new SortedDictionary<uint, int>();
         mcd.UnknownRomCall = a => romCalls[a] = romCalls.GetValueOrDefault(a) + 1;
         Console.WriteLine($"bios {(mcd.Bios.Hle ? "built-in" : mcd.Bios.Id.ToString("X8"))}");
+        // the CRC32s of the IP's first 156h / 56Eh / 584h bytes (the security block sizes of Japan, Europe, the USA): fingerprints
+        // of the block the disc carries, never its bytes
+        Console.WriteLine($"ip crc 156h {MegaCd.IpCrc(mcd.Disc!, 0x156):X8} 56Eh {MegaCd.IpCrc(mcd.Disc!, 0x56E):X8} 584h {MegaCd.IpCrc(mcd.Disc!, 0x584):X8}, region {md.RegionName}");
         for (frame = 0; frame < frames; frame++)
         {
             ushort buttons = 0;
