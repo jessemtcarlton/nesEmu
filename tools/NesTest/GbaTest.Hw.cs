@@ -3,7 +3,7 @@ using GbaCore;
 /// <summary>
 /// gbatest's hardware part: rules that real games showed and that are checked here with small programs: the interrupt
 /// synchronizer's delay, the BIOS's IntrWait registers and stack, the decompressors'
-/// refusal of some sources, the green swap bit, vertical mosaic on a bitmap background, and the refusal of a cartridge that is not a GBA game.
+/// refusal of some sources, the green swap bit, vertical mosaic on a bitmap background, byte writes to registers kept apart from the I/O array, and the refusal of a cartridge that is not a GBA game.
 /// </summary>
 static partial class GbaTest
 {
@@ -196,6 +196,24 @@ static partial class GbaTest
             bool ok = true;
             for (int y = 0; y < rows.Length; y++) ok &= fb[y * 240] == lcd[rows[y - y % 4]];
             HwCheck(ok, $"vertical mosaic repeats a bitmap background's first line of each block ({string.Join(" ", Enumerable.Range(0, rows.Length).Select(y => (fb[y * 240] & 0xFFFFFF).ToString("X6")))})");
+        }
+
+        // An 8-bit write to one byte of IE, WAITCNT, IME or KEYCNT leaves the other byte as it was (Konchuu Monster - Battle
+        // Master / Battle Stadium set IE's upper byte with STRB after the title; clearing the lower byte took away VBlank and the
+        // game waited for a V-blank count forever)
+        {
+            var g = NewBiosGba(bios);
+            g.Write16(0x04000200, 0x0081, false);
+            g.Write8(0x04000201, 0x21, false);
+            uint ie = g.Read16(0x04000200, false);
+            g.Write16(0x04000204, 0x4317, false);
+            g.Write8(0x04000205, 0x40, false);
+            uint wait = g.Read16(0x04000204, false);
+            g.Write16(0x04000132, 0x0003, false);
+            g.Write8(0x04000133, 0x40, false);
+            uint keycnt = g.Read16(0x04000132, false);
+            HwCheck(ie == 0x2181 && wait == 0x4017 && keycnt == 0x4003,
+                $"a byte write to IE, WAITCNT or KEYCNT keeps the other byte (IE {ie:X4}, WAITCNT {wait:X4}, KEYCNT {keycnt:X4})");
         }
 
         // Daigassou! Band-Brothers - Request Selection is a DS expansion cartridge (game code ZBBJ): refused, not run

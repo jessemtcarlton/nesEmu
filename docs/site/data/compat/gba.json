@@ -8933,7 +8933,7 @@
           "BG2": {
             "on": 99.1,
             "shown": 97,
-            "drawn": 13247942,
+            "drawn": 13240295,
             "big": 443,
             "hidden": 0
           },
@@ -8947,14 +8947,14 @@
           "OBJ": {
             "on": 99.1,
             "shown": 100,
-            "drawn": 1012655,
-            "big": 210,
+            "drawn": 1012764,
+            "big": 211,
             "hidden": 0
           }
         },
         "pictured": 443,
         "bare": 52,
-        "frontFrames": 210,
+        "frontFrames": 211,
         "holedFrames": 0,
         "holes": 0,
         "modes": [
@@ -21844,33 +21844,40 @@
       "status": "ok",
       "check": "boots",
       "layers": {
-        "sampled": 430,
+        "sampled": 412,
         "layers": {
           "BG0": {
             "on": 100,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "shown": 99.6,
+            "drawn": 452078,
+            "big": 174,
+            "hidden": 0
+          },
+          "BG2": {
+            "on": 76.9,
+            "shown": 96,
+            "drawn": 1876894,
+            "big": 251,
             "hidden": 0
           },
           "BG3": {
             "on": 100,
-            "shown": 98.6,
-            "drawn": 16444224,
-            "big": 430,
+            "shown": 84.5,
+            "drawn": 15752271,
+            "big": 412,
             "hidden": 0
           },
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 233628,
-            "big": 48,
+            "drawn": 197203,
+            "big": 70,
             "hidden": 0
           }
         },
-        "pictured": 430,
+        "pictured": 412,
         "bare": 0,
-        "frontFrames": 429,
+        "frontFrames": 411,
         "holedFrames": 0,
         "holes": 0,
         "modes": [
@@ -27611,33 +27618,47 @@
       "status": "ok",
       "check": "boots",
       "layers": {
-        "sampled": 409,
+        "sampled": 397,
         "layers": {
           "BG0": {
             "on": 100,
             "shown": 100,
-            "drawn": 228351,
-            "big": 309,
+            "drawn": 452108,
+            "big": 258,
+            "hidden": 0
+          },
+          "BG1": {
+            "on": 48.9,
+            "shown": 92.2,
+            "drawn": 4469760,
+            "big": 194,
+            "hidden": 0
+          },
+          "BG2": {
+            "on": 52.1,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
             "hidden": 0
           },
           "BG3": {
             "on": 100,
-            "shown": 96.2,
-            "drawn": 15701622,
-            "big": 409,
+            "shown": 86.5,
+            "drawn": 10771062,
+            "big": 397,
             "hidden": 0
           },
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 373353,
-            "big": 75,
+            "drawn": 1351067,
+            "big": 249,
             "hidden": 0
           }
         },
-        "pictured": 409,
+        "pictured": 397,
         "bare": 0,
-        "frontFrames": 75,
+        "frontFrames": 326,
         "holedFrames": 0,
         "holes": 0,
         "modes": [
@@ -27657,14 +27678,14 @@
         "layers": {
           "BG0": {
             "on": 100,
-            "shown": 99.9,
-            "drawn": 85008,
-            "big": 22,
+            "shown": 100,
+            "drawn": 281261,
+            "big": 240,
             "hidden": 0
           },
           "BG1": {
             "on": 90.6,
-            "shown": 100,
+            "shown": 92.3,
             "drawn": 5829120,
             "big": 253,
             "hidden": 0
@@ -27678,7 +27699,7 @@
           },
           "BG3": {
             "on": 100,
-            "shown": 59.7,
+            "shown": 53.4,
             "drawn": 15825912,
             "big": 426,
             "hidden": 0
@@ -27686,14 +27707,14 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 966135,
-            "big": 132,
+            "drawn": 2222108,
+            "big": 366,
             "hidden": 0
           }
         },
         "pictured": 426,
         "bare": 0,
-        "frontFrames": 154,
+        "frontFrames": 389,
         "holedFrames": 0,
         "holes": 0,
         "modes": [
@@ -27709,54 +27730,55 @@
       "status": "ok",
       "check": "boots",
       "layers": {
-        "sampled": 355,
+        "sampled": 340,
         "layers": {
           "BG0": {
             "on": 100,
             "shown": 100,
-            "drawn": 384001,
-            "big": 128,
+            "drawn": 324517,
+            "big": 113,
             "hidden": 0
           },
           "BG1": {
-            "on": 54.1,
+            "on": 52.1,
             "shown": 0,
             "drawn": 0,
             "big": 0,
             "hidden": 0
           },
           "BG2": {
-            "on": 18.9,
+            "on": 19.7,
             "shown": 86.6,
             "drawn": 1574400,
             "big": 41,
             "hidden": 0
           },
           "BG3": {
-            "on": 90.1,
-            "shown": 78.4,
-            "drawn": 12163320,
-            "big": 320,
+            "on": 89.7,
+            "shown": 77.9,
+            "drawn": 11567400,
+            "big": 305,
             "hidden": 41
           },
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 922217,
+            "drawn": 918987,
             "big": 211,
             "hidden": 0
           }
         },
-        "pictured": 351,
+        "pictured": 336,
         "bare": 35,
-        "frontFrames": 299,
+        "frontFrames": 280,
         "holedFrames": 0,
         "holes": 0,
         "modes": [
           "brightness down",
           "brightness up",
           "window 0",
-          "window 1"
+          "window 1",
+          "window hides OBJ"
         ]
       }
     },
@@ -33391,47 +33413,47 @@
       "status": "ok",
       "check": "boots",
       "layers": {
-        "sampled": 424,
+        "sampled": 392,
         "layers": {
           "BG0": {
             "on": 100,
             "shown": 100,
-            "drawn": 416402,
-            "big": 343,
+            "drawn": 342390,
+            "big": 261,
             "hidden": 0
           },
           "BG1": {
             "on": 100,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "shown": 93.4,
+            "drawn": 3470400,
+            "big": 241,
             "hidden": 0
           },
           "BG2": {
-            "on": 100,
-            "shown": 87.1,
-            "drawn": 13171200,
-            "big": 343,
+            "on": 95.9,
+            "shown": 87.2,
+            "drawn": 2073600,
+            "big": 54,
             "hidden": 0
           },
           "BG3": {
             "on": 100,
-            "shown": 15.1,
-            "drawn": 16281600,
-            "big": 424,
-            "hidden": 343
+            "shown": 56.9,
+            "drawn": 15042720,
+            "big": 392,
+            "hidden": 54
           },
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 1943669,
-            "big": 423,
+            "drawn": 1097304,
+            "big": 188,
             "hidden": 0
           }
         },
-        "pictured": 424,
+        "pictured": 392,
         "bare": 0,
-        "frontFrames": 423,
+        "frontFrames": 294,
         "holedFrames": 0,
         "holes": 0,
         "modes": [
@@ -33444,47 +33466,47 @@
       "status": "ok",
       "check": "boots",
       "layers": {
-        "sampled": 419,
+        "sampled": 404,
         "layers": {
           "BG0": {
             "on": 100,
-            "shown": 99.7,
-            "drawn": 856548,
-            "big": 252,
+            "shown": 99.8,
+            "drawn": 312956,
+            "big": 192,
             "hidden": 0
           },
           "BG1": {
             "on": 100,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "shown": 71.7,
+            "drawn": 2440426,
+            "big": 184,
             "hidden": 0
           },
           "BG2": {
-            "on": 39.9,
-            "shown": 100,
-            "drawn": 92235,
-            "big": 43,
+            "on": 86.9,
+            "shown": 82.7,
+            "drawn": 2554650,
+            "big": 227,
             "hidden": 0
           },
           "BG3": {
             "on": 100,
-            "shown": 89.1,
-            "drawn": 16089600,
-            "big": 419,
+            "shown": 78.2,
+            "drawn": 12222351,
+            "big": 404,
             "hidden": 0
           },
           "OBJ": {
             "on": 100,
-            "shown": 100,
-            "drawn": 862684,
-            "big": 124,
+            "shown": 99.9,
+            "drawn": 1837456,
+            "big": 304,
             "hidden": 0
           }
         },
-        "pictured": 419,
+        "pictured": 404,
         "bare": 0,
-        "frontFrames": 376,
+        "frontFrames": 357,
         "holedFrames": 0,
         "holes": 0,
         "modes": [
@@ -35140,47 +35162,47 @@
       "status": "ok",
       "check": "boots",
       "layers": {
-        "sampled": 421,
+        "sampled": 393,
         "layers": {
           "BG0": {
             "on": 100,
             "shown": 100,
-            "drawn": 207636,
-            "big": 363,
+            "drawn": 463141,
+            "big": 299,
             "hidden": 0
           },
           "BG1": {
             "on": 100,
-            "shown": 97.9,
-            "drawn": 89516,
-            "big": 14,
+            "shown": 86.2,
+            "drawn": 3799784,
+            "big": 205,
             "hidden": 0
           },
           "BG2": {
-            "on": 89.5,
-            "shown": 87.1,
-            "drawn": 211568,
-            "big": 14,
+            "on": 84.5,
+            "shown": 77.4,
+            "drawn": 2313956,
+            "big": 143,
             "hidden": 0
           },
           "BG3": {
             "on": 100,
-            "shown": 96.3,
-            "drawn": 16166400,
-            "big": 421,
-            "hidden": 0
+            "shown": 68.4,
+            "drawn": 13023960,
+            "big": 393,
+            "hidden": 45
           },
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 119686,
-            "big": 14,
+            "drawn": 657896,
+            "big": 185,
             "hidden": 0
           }
         },
-        "pictured": 421,
+        "pictured": 393,
         "bare": 0,
-        "frontFrames": 14,
+        "frontFrames": 306,
         "holedFrames": 0,
         "holes": 0,
         "modes": [
@@ -35196,55 +35218,57 @@
       "status": "ok",
       "check": "boots",
       "layers": {
-        "sampled": 411,
+        "sampled": 366,
         "layers": {
           "BG0": {
             "on": 100,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "shown": 100,
+            "drawn": 258595,
+            "big": 188,
             "hidden": 0
           },
           "BG1": {
             "on": 100,
-            "shown": 100,
-            "drawn": 31045,
-            "big": 35,
+            "shown": 71.9,
+            "drawn": 2389777,
+            "big": 218,
             "hidden": 0
           },
           "BG2": {
-            "on": 15.1,
-            "shown": 87.4,
-            "drawn": 644900,
-            "big": 62,
+            "on": 85,
+            "shown": 79,
+            "drawn": 3355988,
+            "big": 245,
             "hidden": 0
           },
           "BG3": {
-            "on": 100,
-            "shown": 94.3,
-            "drawn": 15782400,
-            "big": 411,
-            "hidden": 0
+            "on": 99.2,
+            "shown": 74.5,
+            "drawn": 10777080,
+            "big": 363,
+            "hidden": 1
           },
           "OBJ": {
             "on": 100,
-            "shown": 100,
-            "drawn": 304996,
-            "big": 34,
+            "shown": 99.9,
+            "drawn": 1307730,
+            "big": 213,
             "hidden": 0
           }
         },
-        "pictured": 411,
-        "bare": 0,
-        "frontFrames": 34,
+        "pictured": 366,
+        "bare": 8,
+        "frontFrames": 269,
         "holedFrames": 0,
         "holes": 0,
         "modes": [
           "alpha blending",
+          "brightness down",
           "brightness up",
           "semi-transparent OBJ",
           "window 0",
-          "window 1"
+          "window 1",
+          "window hides OBJ"
         ]
       }
     },
@@ -35419,24 +35443,23 @@
     },
     {
       "title": "Konchuu Monster - Battle Master (Japan)",
-      "status": "flagged",
-      "check": "layer-missing",
-      "reason": "layer-missing: BG0",
+      "status": "ok",
+      "check": "boots",
       "layers": {
-        "sampled": 427,
+        "sampled": 415,
         "layers": {
           "BG0": {
             "on": 100,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "shown": 100,
+            "drawn": 282817,
+            "big": 239,
             "hidden": 0
           },
           "BG1": {
             "on": 100,
-            "shown": 97.8,
-            "drawn": 7980800,
-            "big": 344,
+            "shown": 93.8,
+            "drawn": 7702400,
+            "big": 332,
             "hidden": 0
           },
           "BG2": {
@@ -35448,27 +35471,24 @@
           },
           "BG3": {
             "on": 100,
-            "shown": 88,
-            "drawn": 2928192,
-            "big": 83,
+            "shown": 67.2,
+            "drawn": 8722752,
+            "big": 359,
             "hidden": 0
           },
           "OBJ": {
             "on": 100,
-            "shown": 100,
-            "drawn": 722359,
-            "big": 400,
+            "shown": 99.3,
+            "drawn": 1664593,
+            "big": 386,
             "hidden": 0
           }
         },
-        "pictured": 427,
-        "bare": 345,
-        "frontFrames": 400,
+        "pictured": 415,
+        "bare": 57,
+        "frontFrames": 386,
         "holedFrames": 0,
         "holes": 0,
-        "flags": [
-          "layer-missing: BG0"
-        ],
         "modes": [
           "brightness up"
         ]
@@ -35476,28 +35496,27 @@
     },
     {
       "title": "Konchuu Monster - Battle Stadium (Japan)",
-      "status": "flagged",
-      "check": "layer-missing",
-      "reason": "layer-missing: BG0",
+      "status": "ok",
+      "check": "boots",
       "layers": {
-        "sampled": 426,
+        "sampled": 404,
         "layers": {
           "BG0": {
             "on": 100,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "shown": 99.8,
+            "drawn": 334940,
+            "big": 225,
             "hidden": 0
           },
           "BG1": {
             "on": 100,
-            "shown": 97.3,
-            "drawn": 7980800,
-            "big": 344,
+            "shown": 94,
+            "drawn": 5312800,
+            "big": 229,
             "hidden": 0
           },
           "BG2": {
-            "on": 100,
+            "on": 95,
             "shown": 100,
             "drawn": 55770,
             "big": 26,
@@ -35505,29 +35524,28 @@
           },
           "BG3": {
             "on": 100,
-            "shown": 90.3,
-            "drawn": 2743808,
-            "big": 82,
+            "shown": 89.4,
+            "drawn": 7602176,
+            "big": 288,
             "hidden": 0
           },
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 833371,
-            "big": 400,
+            "drawn": 1126882,
+            "big": 284,
             "hidden": 0
           }
         },
-        "pictured": 426,
-        "bare": 344,
-        "frontFrames": 400,
+        "pictured": 404,
+        "bare": 189,
+        "frontFrames": 357,
         "holedFrames": 0,
         "holes": 0,
-        "flags": [
-          "layer-missing: BG0"
-        ],
         "modes": [
-          "brightness up"
+          "brightness down",
+          "brightness up",
+          "window 0"
         ]
       }
     },
@@ -35536,20 +35554,20 @@
       "status": "ok",
       "check": "boots",
       "layers": {
-        "sampled": 415,
+        "sampled": 413,
         "layers": {
           "BG0": {
             "on": 100,
-            "shown": 99.4,
-            "drawn": 131112,
-            "big": 24,
+            "shown": 99.9,
+            "drawn": 540297,
+            "big": 322,
             "hidden": 0
           },
           "BG1": {
             "on": 100,
-            "shown": 100,
-            "drawn": 7393401,
-            "big": 344,
+            "shown": 94.1,
+            "drawn": 7347321,
+            "big": 342,
             "hidden": 0
           },
           "BG2": {
@@ -35562,21 +35580,21 @@
           "BG3": {
             "on": 100,
             "shown": 76.8,
-            "drawn": 8430560,
-            "big": 415,
+            "drawn": 8399840,
+            "big": 413,
             "hidden": 0
           },
           "OBJ": {
             "on": 100,
             "shown": 96.7,
-            "drawn": 1239744,
-            "big": 336,
+            "drawn": 1256721,
+            "big": 333,
             "hidden": 0
           }
         },
-        "pictured": 415,
+        "pictured": 413,
         "bare": 0,
-        "frontFrames": 386,
+        "frontFrames": 383,
         "holedFrames": 0,
         "holes": 0,
         "modes": [
@@ -40206,47 +40224,47 @@
       "status": "ok",
       "check": "boots",
       "layers": {
-        "sampled": 437,
+        "sampled": 410,
         "layers": {
           "BG0": {
             "on": 100,
-            "shown": 99.9,
-            "drawn": 1683324,
-            "big": 437,
+            "shown": 100,
+            "drawn": 385587,
+            "big": 155,
             "hidden": 0
           },
           "BG1": {
             "on": 100,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "shown": 98.8,
+            "drawn": 3840000,
+            "big": 250,
             "hidden": 0
           },
           "BG2": {
             "on": 100,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "shown": 87.2,
+            "drawn": 302770,
+            "big": 276,
             "hidden": 0
           },
           "BG3": {
             "on": 100,
-            "shown": 89.5,
-            "drawn": 16780800,
-            "big": 437,
+            "shown": 70.8,
+            "drawn": 14784000,
+            "big": 410,
             "hidden": 0
           },
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 74290,
-            "big": 0,
+            "drawn": 829816,
+            "big": 113,
             "hidden": 0
           }
         },
-        "pictured": 437,
+        "pictured": 410,
         "bare": 0,
-        "frontFrames": 437,
+        "frontFrames": 383,
         "holedFrames": 0,
         "holes": 0,
         "modes": [
@@ -40259,47 +40277,47 @@
       "status": "ok",
       "check": "boots",
       "layers": {
-        "sampled": 419,
+        "sampled": 386,
         "layers": {
           "BG0": {
             "on": 100,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "shown": 100,
+            "drawn": 241513,
+            "big": 240,
             "hidden": 0
           },
           "BG1": {
             "on": 100,
-            "shown": 100,
-            "drawn": 5606400,
-            "big": 365,
+            "shown": 94.1,
+            "drawn": 4439040,
+            "big": 289,
             "hidden": 0
           },
           "BG2": {
-            "on": 100,
-            "shown": 93,
-            "drawn": 555234,
-            "big": 54,
+            "on": 84.7,
+            "shown": 94.4,
+            "drawn": 695469,
+            "big": 77,
             "hidden": 0
           },
           "BG3": {
             "on": 100,
-            "shown": 92.4,
-            "drawn": 10483200,
-            "big": 419,
+            "shown": 78.9,
+            "drawn": 10383360,
+            "big": 386,
             "hidden": 0
           },
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 283500,
-            "big": 28,
+            "drawn": 1557639,
+            "big": 240,
             "hidden": 0
           }
         },
-        "pictured": 419,
+        "pictured": 386,
         "bare": 0,
-        "frontFrames": 28,
+        "frontFrames": 283,
         "holedFrames": 0,
         "holes": 0,
         "modes": [
@@ -46691,17 +46709,17 @@
         "sampled": 447,
         "layers": {
           "BG0": {
-            "on": 20.8,
+            "on": 21,
             "shown": 93.2,
-            "drawn": 3571200,
-            "big": 93,
+            "drawn": 3572571,
+            "big": 94,
             "hidden": 2
           },
           "BG2": {
-            "on": 32.9,
+            "on": 33.1,
             "shown": 100,
-            "drawn": 4758516,
-            "big": 147,
+            "drawn": 4794087,
+            "big": 148,
             "hidden": 0
           },
           "BG3": {
@@ -46712,15 +46730,15 @@
             "hidden": 0
           },
           "OBJ": {
-            "on": 78.5,
+            "on": 78.7,
             "shown": 100,
-            "drawn": 950716,
-            "big": 239,
+            "drawn": 951858,
+            "big": 240,
             "hidden": 0
           }
         },
-        "pictured": 443,
-        "bare": 88,
+        "pictured": 444,
+        "bare": 87,
         "frontFrames": 245,
         "holedFrames": 0,
         "holes": 0,
@@ -49874,52 +49892,54 @@
       "status": "ok",
       "check": "boots",
       "layers": {
-        "sampled": 428,
+        "sampled": 415,
         "layers": {
           "BG0": {
             "on": 100,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "shown": 100,
+            "drawn": 340478,
+            "big": 164,
             "hidden": 0
           },
           "BG1": {
-            "on": 6.1,
-            "shown": 99.7,
-            "drawn": 204230,
-            "big": 26,
+            "on": 22.9,
+            "shown": 99.9,
+            "drawn": 548115,
+            "big": 80,
             "hidden": 0
           },
           "BG2": {
-            "on": 86,
-            "shown": 98.2,
-            "drawn": 5637247,
-            "big": 368,
+            "on": 85.5,
+            "shown": 88.4,
+            "drawn": 4962417,
+            "big": 355,
             "hidden": 0
           },
           "BG3": {
             "on": 100,
-            "shown": 93.3,
-            "drawn": 10815360,
-            "big": 428,
-            "hidden": 0
+            "shown": 83,
+            "drawn": 11670720,
+            "big": 415,
+            "hidden": 9
           },
           "OBJ": {
             "on": 100,
-            "shown": 100,
-            "drawn": 195353,
-            "big": 60,
-            "hidden": 0
+            "shown": 89.4,
+            "drawn": 403542,
+            "big": 149,
+            "hidden": 8
           }
         },
-        "pictured": 428,
-        "bare": 79,
-        "frontFrames": 75,
+        "pictured": 415,
+        "bare": 91,
+        "frontFrames": 256,
         "holedFrames": 0,
         "holes": 0,
         "modes": [
           "brightness up",
-          "window 0"
+          "window 0",
+          "window 1",
+          "window hides OBJ"
         ]
       }
     },
@@ -49928,40 +49948,40 @@
       "status": "ok",
       "check": "boots",
       "layers": {
-        "sampled": 421,
+        "sampled": 411,
         "layers": {
           "BG0": {
             "on": 100,
-            "shown": 99.4,
-            "drawn": 1758614,
-            "big": 338,
+            "shown": 99.6,
+            "drawn": 519181,
+            "big": 187,
             "hidden": 0
           },
           "BG2": {
-            "on": 80.3,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "on": 79.8,
+            "shown": 95.9,
+            "drawn": 1857846,
+            "big": 249,
             "hidden": 0
           },
           "BG3": {
             "on": 100,
-            "shown": 88.1,
-            "drawn": 16100130,
-            "big": 421,
+            "shown": 84.2,
+            "drawn": 15715383,
+            "big": 411,
             "hidden": 0
           },
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 181617,
+            "drawn": 187892,
             "big": 47,
             "hidden": 0
           }
         },
-        "pictured": 421,
+        "pictured": 411,
         "bare": 0,
-        "frontFrames": 420,
+        "frontFrames": 410,
         "holedFrames": 0,
         "holes": 0,
         "modes": [
@@ -49977,47 +49997,47 @@
       "status": "ok",
       "check": "boots",
       "layers": {
-        "sampled": 422,
+        "sampled": 414,
         "layers": {
           "BG0": {
             "on": 100,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "shown": 100,
+            "drawn": 111910,
+            "big": 174,
             "hidden": 0
           },
           "BG1": {
-            "on": 100,
-            "shown": 100,
-            "drawn": 4516005,
-            "big": 298,
+            "on": 67.1,
+            "shown": 96.2,
+            "drawn": 2027685,
+            "big": 154,
             "hidden": 0
           },
           "BG2": {
-            "on": 89.6,
-            "shown": 92.1,
-            "drawn": 2657978,
-            "big": 125,
+            "on": 89.4,
+            "shown": 93.8,
+            "drawn": 5008058,
+            "big": 261,
             "hidden": 0
           },
           "BG3": {
             "on": 100,
-            "shown": 73.9,
-            "drawn": 12318720,
-            "big": 422,
+            "shown": 68.7,
+            "drawn": 12134400,
+            "big": 414,
             "hidden": 24
           },
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 137350,
-            "big": 20,
+            "drawn": 808913,
+            "big": 172,
             "hidden": 0
           }
         },
-        "pictured": 422,
+        "pictured": 414,
         "bare": 0,
-        "frontFrames": 98,
+        "frontFrames": 283,
         "holedFrames": 0,
         "holes": 0,
         "modes": [
@@ -50033,48 +50053,52 @@
       "status": "ok",
       "check": "boots",
       "layers": {
-        "sampled": 442,
+        "sampled": 427,
         "layers": {
           "BG0": {
             "on": 100,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "shown": 100,
+            "drawn": 651538,
+            "big": 343,
             "hidden": 0
           },
           "BG1": {
             "on": 100,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "shown": 91.1,
+            "drawn": 8925356,
+            "big": 383,
             "hidden": 0
           },
           "BG2": {
             "on": 100,
-            "shown": 100,
-            "drawn": 16972800,
-            "big": 442,
+            "shown": 92,
+            "drawn": 2104700,
+            "big": 89,
             "hidden": 0
           },
           "BG3": {
             "on": 100,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "shown": 49.6,
+            "drawn": 6557344,
+            "big": 383,
             "hidden": 0
           },
           "OBJ": {
             "on": 100,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "shown": 82.1,
+            "drawn": 2962778,
+            "big": 381,
             "hidden": 0
           }
         },
-        "pictured": 442,
+        "pictured": 427,
         "bare": 0,
+        "frontFrames": 381,
+        "holedFrames": 0,
+        "holes": 0,
         "modes": [
           "alpha blending",
+          "brightness up",
           "window 0",
           "window 1"
         ]
@@ -53515,44 +53539,44 @@
         "sampled": 446,
         "layers": {
           "BG0": {
-            "on": 81.8,
+            "on": 82.5,
             "shown": 64.5,
-            "drawn": 12558950,
-            "big": 365,
-            "hidden": 85
+            "drawn": 12669497,
+            "big": 368,
+            "hidden": 86
           },
           "BG1": {
-            "on": 26,
-            "shown": 23.6,
-            "drawn": 3171212,
-            "big": 116,
-            "hidden": 85
+            "on": 26.2,
+            "shown": 23.4,
+            "drawn": 3200952,
+            "big": 117,
+            "hidden": 86
           },
           "BG2": {
-            "on": 33.2,
+            "on": 33.4,
             "shown": 100,
-            "drawn": 465565,
-            "big": 148,
+            "drawn": 467222,
+            "big": 149,
             "hidden": 0
           },
           "BG3": {
-            "on": 19.1,
+            "on": 19.3,
             "shown": 67,
-            "drawn": 2826722,
-            "big": 85,
+            "drawn": 2859126,
+            "big": 86,
             "hidden": 0
           },
           "OBJ": {
-            "on": 89,
+            "on": 89.7,
             "shown": 100,
-            "drawn": 2379535,
-            "big": 297,
+            "drawn": 2397240,
+            "big": 299,
             "hidden": 0
           }
         },
-        "pictured": 428,
-        "bare": 140,
-        "frontFrames": 324,
+        "pictured": 431,
+        "bare": 137,
+        "frontFrames": 327,
         "holedFrames": 0,
         "holes": 0,
         "modes": [
@@ -53993,47 +54017,47 @@
       "status": "ok",
       "check": "boots",
       "layers": {
-        "sampled": 421,
+        "sampled": 407,
         "layers": {
           "BG0": {
             "on": 100,
             "shown": 99.4,
-            "drawn": 1592118,
-            "big": 306,
+            "drawn": 249943,
+            "big": 47,
             "hidden": 0
           },
           "BG1": {
             "on": 100,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "shown": 100,
+            "drawn": 369408,
+            "big": 222,
             "hidden": 0
           },
           "BG2": {
-            "on": 27.3,
-            "shown": 100,
-            "drawn": 862170,
-            "big": 61,
+            "on": 88.5,
+            "shown": 90.7,
+            "drawn": 4491030,
+            "big": 306,
             "hidden": 0
           },
           "BG3": {
             "on": 100,
-            "shown": 85.5,
-            "drawn": 15920640,
-            "big": 421,
+            "shown": 70.3,
+            "drawn": 15383040,
+            "big": 407,
             "hidden": 0
           },
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 116437,
-            "big": 37,
+            "drawn": 118843,
+            "big": 56,
             "hidden": 0
           }
         },
-        "pictured": 421,
+        "pictured": 407,
         "bare": 0,
-        "frontFrames": 343,
+        "frontFrames": 103,
         "holedFrames": 0,
         "holes": 0,
         "modes": [
@@ -54539,47 +54563,47 @@
       "status": "ok",
       "check": "boots",
       "layers": {
-        "sampled": 399,
+        "sampled": 391,
         "layers": {
           "BG0": {
             "on": 100,
-            "shown": 99.9,
-            "drawn": 818522,
-            "big": 242,
+            "shown": 100,
+            "drawn": 418507,
+            "big": 215,
             "hidden": 0
           },
           "BG1": {
-            "on": 67.2,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "on": 66.5,
+            "shown": 92,
+            "drawn": 1729576,
+            "big": 127,
             "hidden": 0
           },
           "BG2": {
             "on": 100,
-            "shown": 100,
-            "drawn": 57915,
-            "big": 27,
+            "shown": 51.8,
+            "drawn": 3411515,
+            "big": 158,
             "hidden": 0
           },
           "BG3": {
             "on": 100,
-            "shown": 89.2,
-            "drawn": 15163130,
-            "big": 399,
+            "shown": 68.8,
+            "drawn": 14855930,
+            "big": 391,
             "hidden": 0
           },
           "OBJ": {
             "on": 100,
-            "shown": 100,
-            "drawn": 757322,
-            "big": 130,
+            "shown": 99,
+            "drawn": 870976,
+            "big": 184,
             "hidden": 0
           }
         },
-        "pictured": 399,
+        "pictured": 391,
         "bare": 26,
-        "frontFrames": 346,
+        "frontFrames": 261,
         "holedFrames": 0,
         "holes": 0,
         "modes": [
@@ -63582,36 +63606,36 @@
         "layers": {
           "BG0": {
             "on": 91.7,
-            "shown": 65.7,
-            "drawn": 15462283,
+            "shown": 65.8,
+            "drawn": 15462331,
             "big": 410,
             "hidden": 50
           },
           "BG1": {
             "on": 26.6,
-            "shown": 48.5,
-            "drawn": 2089661,
+            "shown": 48.7,
+            "drawn": 2086109,
             "big": 118,
             "hidden": 16
           },
           "BG2": {
             "on": 26.2,
-            "shown": 81.7,
-            "drawn": 2253120,
+            "shown": 81.6,
+            "drawn": 2258880,
             "big": 117,
             "hidden": 8
           },
           "BG3": {
             "on": 20.1,
             "shown": 100,
-            "drawn": 1987200,
+            "drawn": 1977600,
             "big": 86,
             "hidden": 0
           },
           "OBJ": {
             "on": 79.6,
-            "shown": 80.8,
-            "drawn": 1540658,
+            "shown": 80.1,
+            "drawn": 1558470,
             "big": 267,
             "hidden": 47
           }
@@ -65284,49 +65308,52 @@
       "status": "ok",
       "check": "boots",
       "layers": {
-        "sampled": 442,
+        "sampled": 430,
         "layers": {
           "BG0": {
             "on": 100,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "shown": 100,
+            "drawn": 198241,
+            "big": 380,
             "hidden": 0
           },
           "BG1": {
-            "on": 100,
-            "shown": 99.6,
-            "drawn": 10947456,
-            "big": 442,
+            "on": 96,
+            "shown": 96.8,
+            "drawn": 1729332,
+            "big": 367,
             "hidden": 0
           },
           "BG2": {
-            "on": 100,
-            "shown": 100,
-            "drawn": 3196544,
-            "big": 442,
+            "on": 85.3,
+            "shown": 99.3,
+            "drawn": 2271712,
+            "big": 367,
             "hidden": 0
           },
           "BG3": {
             "on": 100,
-            "shown": 16.7,
-            "drawn": 16972800,
-            "big": 442,
+            "shown": 82.4,
+            "drawn": 14022639,
+            "big": 430,
             "hidden": 0
           },
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 41548,
-            "big": 0,
+            "drawn": 452953,
+            "big": 319,
             "hidden": 0
           }
         },
-        "pictured": 442,
+        "pictured": 430,
         "bare": 0,
-        "frontFrames": 442,
+        "frontFrames": 395,
         "holedFrames": 0,
-        "holes": 0
+        "holes": 0,
+        "modes": [
+          "brightness up"
+        ]
       }
     },
     {
@@ -70163,8 +70190,8 @@
         "layers": {
           "BG0": {
             "on": 70,
-            "shown": 68.3,
-            "drawn": 11831249,
+            "shown": 68.2,
+            "drawn": 11805449,
             "big": 312,
             "hidden": 0
           },
@@ -70178,14 +70205,14 @@
           "BG2": {
             "on": 35.9,
             "shown": 99.7,
-            "drawn": 5133521,
+            "drawn": 5134362,
             "big": 158,
             "hidden": 0
           },
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 2569616,
+            "drawn": 2573832,
             "big": 304,
             "hidden": 0
           }
@@ -70211,44 +70238,44 @@
         "sampled": 446,
         "layers": {
           "BG0": {
-            "on": 39.2,
-            "shown": 66.9,
-            "drawn": 1050776,
-            "big": 174,
+            "on": 39.5,
+            "shown": 66.8,
+            "drawn": 1053956,
+            "big": 175,
             "hidden": 0
           },
           "BG1": {
             "on": 17,
             "shown": 100,
-            "drawn": 990960,
-            "big": 40,
+            "drawn": 990336,
+            "big": 41,
             "hidden": 0
           },
           "BG2": {
-            "on": 56.5,
-            "shown": 86.6,
-            "drawn": 266619,
+            "on": 56.7,
+            "shown": 87,
+            "drawn": 255699,
             "big": 49,
             "hidden": 0
           },
           "BG3": {
-            "on": 98.4,
-            "shown": 85.6,
-            "drawn": 16855200,
-            "big": 439,
-            "hidden": 24
+            "on": 98.9,
+            "shown": 85.7,
+            "drawn": 16905120,
+            "big": 441,
+            "hidden": 23
           },
           "OBJ": {
             "on": 100,
             "shown": 83.5,
-            "drawn": 1394480,
-            "big": 378,
+            "drawn": 1396393,
+            "big": 380,
             "hidden": 20
           }
         },
-        "pictured": 440,
-        "bare": 7,
-        "frontFrames": 378,
+        "pictured": 442,
+        "bare": 6,
+        "frontFrames": 380,
         "holedFrames": 0,
         "holes": 0,
         "modes": [
@@ -70867,20 +70894,17 @@
           },
           "OBJ": {
             "on": 100,
-            "shown": 23.4,
-            "drawn": 4969856,
+            "shown": 60.1,
+            "drawn": 5619548,
             "big": 387,
-            "hidden": 234
+            "hidden": 37
           }
         },
         "pictured": 421,
-        "bare": 242,
+        "bare": 45,
         "frontFrames": 371,
         "holedFrames": 0,
         "holes": 0,
-        "explained": [
-          "layer-missing: BG0"
-        ],
         "modes": [
           "brightness down",
           "brightness up",
@@ -71462,48 +71486,52 @@
       "status": "ok",
       "check": "boots",
       "layers": {
-        "sampled": 442,
+        "sampled": 430,
         "layers": {
           "BG0": {
             "on": 100,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "shown": 100,
+            "drawn": 312893,
+            "big": 265,
             "hidden": 0
           },
           "BG1": {
             "on": 100,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "shown": 94.1,
+            "drawn": 4677266,
+            "big": 368,
             "hidden": 0
           },
           "BG2": {
             "on": 100,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "shown": 74.4,
+            "drawn": 1458973,
+            "big": 75,
             "hidden": 0
           },
           "BG3": {
             "on": 100,
-            "shown": 100,
-            "drawn": 16972800,
-            "big": 442,
+            "shown": 59.8,
+            "drawn": 16512000,
+            "big": 430,
             "hidden": 0
           },
           "OBJ": {
             "on": 100,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "shown": 94.6,
+            "drawn": 886153,
+            "big": 162,
             "hidden": 0
           }
         },
-        "pictured": 442,
+        "pictured": 430,
         "bare": 0,
+        "frontFrames": 284,
+        "holedFrames": 0,
+        "holes": 0,
         "modes": [
           "alpha blending",
+          "brightness up",
           "window 0",
           "window 1"
         ]
@@ -71514,48 +71542,52 @@
       "status": "ok",
       "check": "boots",
       "layers": {
-        "sampled": 442,
+        "sampled": 420,
         "layers": {
           "BG0": {
             "on": 100,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "shown": 100,
+            "drawn": 258452,
+            "big": 275,
             "hidden": 0
           },
           "BG1": {
             "on": 100,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "shown": 96,
+            "drawn": 8970994,
+            "big": 377,
             "hidden": 0
           },
           "BG2": {
             "on": 100,
-            "shown": 100,
-            "drawn": 16972800,
-            "big": 442,
+            "shown": 91.2,
+            "drawn": 2013375,
+            "big": 83,
             "hidden": 0
           },
           "BG3": {
             "on": 100,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "shown": 60.6,
+            "drawn": 6351056,
+            "big": 377,
             "hidden": 0
           },
           "OBJ": {
             "on": 100,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "shown": 89.1,
+            "drawn": 1764159,
+            "big": 355,
             "hidden": 0
           }
         },
-        "pictured": 442,
+        "pictured": 420,
         "bare": 0,
+        "frontFrames": 367,
+        "holedFrames": 0,
+        "holes": 0,
         "modes": [
           "brightness down",
+          "brightness up",
           "window 0",
           "window 1"
         ]
@@ -71566,46 +71598,49 @@
       "status": "ok",
       "check": "boots",
       "layers": {
-        "sampled": 440,
+        "sampled": 423,
         "layers": {
           "BG0": {
             "on": 100,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "shown": 100,
+            "drawn": 236516,
+            "big": 250,
             "hidden": 0
           },
           "BG1": {
             "on": 100,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "shown": 93.7,
+            "drawn": 3660545,
+            "big": 223,
             "hidden": 0
           },
           "BG2": {
-            "on": 12.3,
-            "shown": 100,
-            "drawn": 57915,
-            "big": 27,
+            "on": 88.7,
+            "shown": 90.1,
+            "drawn": 1770555,
+            "big": 250,
             "hidden": 0
           },
           "BG3": {
             "on": 100,
-            "shown": 99.7,
-            "drawn": 16896000,
-            "big": 440,
+            "shown": 85.4,
+            "drawn": 10129280,
+            "big": 364,
             "hidden": 0
           },
           "OBJ": {
             "on": 100,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "shown": 98.5,
+            "drawn": 1461187,
+            "big": 246,
             "hidden": 0
           }
         },
-        "pictured": 440,
-        "bare": 0,
+        "pictured": 423,
+        "bare": 60,
+        "frontFrames": 289,
+        "holedFrames": 0,
+        "holes": 0,
         "modes": [
           "alpha blending",
           "brightness up",
@@ -71619,51 +71654,56 @@
       "status": "ok",
       "check": "boots",
       "layers": {
-        "sampled": 437,
+        "sampled": 386,
         "layers": {
           "BG0": {
             "on": 100,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "shown": 100,
+            "drawn": 413971,
+            "big": 231,
             "hidden": 0
           },
           "BG1": {
-            "on": 94.1,
+            "on": 67.6,
             "shown": 0,
             "drawn": 0,
             "big": 0,
             "hidden": 0
           },
           "BG2": {
-            "on": 5.9,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "on": 18.7,
+            "shown": 86.9,
+            "drawn": 1749120,
+            "big": 46,
             "hidden": 0
           },
           "BG3": {
             "on": 100,
-            "shown": 100,
-            "drawn": 16780800,
-            "big": 437,
-            "hidden": 0
+            "shown": 79.4,
+            "drawn": 14802480,
+            "big": 386,
+            "hidden": 46
           },
           "OBJ": {
             "on": 100,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "shown": 100,
+            "drawn": 1111295,
+            "big": 144,
             "hidden": 0
           }
         },
-        "pictured": 437,
+        "pictured": 386,
         "bare": 0,
+        "frontFrames": 158,
+        "holedFrames": 0,
+        "holes": 0,
         "modes": [
           "alpha blending",
+          "brightness down",
           "brightness up",
           "window 0",
-          "window 1"
+          "window 1",
+          "window hides OBJ"
         ]
       }
     },
@@ -71672,46 +71712,49 @@
       "status": "ok",
       "check": "boots",
       "layers": {
-        "sampled": 439,
+        "sampled": 427,
         "layers": {
           "BG0": {
             "on": 100,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "shown": 100,
+            "drawn": 535294,
+            "big": 293,
             "hidden": 0
           },
           "BG1": {
             "on": 100,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "shown": 88.8,
+            "drawn": 4316160,
+            "big": 281,
             "hidden": 0
           },
           "BG2": {
-            "on": 12.1,
+            "on": 89,
             "shown": 100,
-            "drawn": 57915,
-            "big": 27,
+            "drawn": 2292795,
+            "big": 224,
             "hidden": 0
           },
           "BG3": {
             "on": 100,
-            "shown": 99.7,
-            "drawn": 16857600,
-            "big": 439,
-            "hidden": 0
+            "shown": 56.9,
+            "drawn": 16396800,
+            "big": 427,
+            "hidden": 16
           },
           "OBJ": {
             "on": 100,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "shown": 100,
+            "drawn": 405170,
+            "big": 45,
             "hidden": 0
           }
         },
-        "pictured": 439,
+        "pictured": 427,
         "bare": 0,
+        "frontFrames": 45,
+        "holedFrames": 0,
+        "holes": 0,
         "modes": [
           "alpha blending",
           "brightness up",
@@ -71725,20 +71768,20 @@
       "status": "ok",
       "check": "boots",
       "layers": {
-        "sampled": 440,
+        "sampled": 424,
         "layers": {
           "BG0": {
             "on": 100,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "shown": 100,
+            "drawn": 349901,
+            "big": 303,
             "hidden": 0
           },
           "BG1": {
             "on": 100,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "shown": 91.1,
+            "drawn": 4270080,
+            "big": 278,
             "hidden": 0
           },
           "BG2": {
@@ -71750,21 +71793,24 @@
           },
           "BG3": {
             "on": 100,
-            "shown": 99.7,
-            "drawn": 16896000,
-            "big": 440,
+            "shown": 84.9,
+            "drawn": 11998080,
+            "big": 424,
             "hidden": 0
           },
           "OBJ": {
             "on": 100,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "shown": 100,
+            "drawn": 1784682,
+            "big": 320,
             "hidden": 0
           }
         },
-        "pictured": 440,
+        "pictured": 424,
         "bare": 0,
+        "frontFrames": 320,
+        "holedFrames": 0,
+        "holes": 0,
         "modes": [
           "alpha blending",
           "brightness up",
@@ -71778,13 +71824,13 @@
       "status": "ok",
       "check": "boots",
       "layers": {
-        "sampled": 441,
+        "sampled": 407,
         "layers": {
           "BG0": {
-            "on": 100,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "on": 98.3,
+            "shown": 100,
+            "drawn": 359348,
+            "big": 324,
             "hidden": 0
           },
           "BG1": {
@@ -71803,26 +71849,30 @@
           },
           "BG3": {
             "on": 100,
-            "shown": 99.7,
-            "drawn": 16934400,
-            "big": 441,
+            "shown": 90.8,
+            "drawn": 15628800,
+            "big": 407,
             "hidden": 0
           },
           "OBJ": {
             "on": 100,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "shown": 100,
+            "drawn": 1006605,
+            "big": 296,
             "hidden": 0
           }
         },
-        "pictured": 441,
+        "pictured": 407,
         "bare": 0,
+        "frontFrames": 327,
+        "holedFrames": 0,
+        "holes": 0,
         "modes": [
           "alpha blending",
           "brightness up",
           "window 0",
-          "window 1"
+          "window 1",
+          "window hides OBJ"
         ]
       }
     },
@@ -73915,51 +73965,53 @@
       "status": "ok",
       "check": "boots",
       "layers": {
-        "sampled": 437,
+        "sampled": 408,
         "layers": {
           "BG0": {
             "on": 100,
-            "shown": 99.9,
-            "drawn": 1602042,
-            "big": 437,
+            "shown": 100,
+            "drawn": 747982,
+            "big": 262,
             "hidden": 0
           },
           "BG1": {
             "on": 100,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "shown": 92.9,
+            "drawn": 462229,
+            "big": 43,
             "hidden": 0
           },
           "BG2": {
-            "on": 100,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "on": 79.7,
+            "shown": 70,
+            "drawn": 1368370,
+            "big": 125,
             "hidden": 0
           },
           "BG3": {
             "on": 100,
-            "shown": 90,
-            "drawn": 16780800,
-            "big": 437,
-            "hidden": 0
+            "shown": 86.1,
+            "drawn": 15340800,
+            "big": 408,
+            "hidden": 26
           },
           "OBJ": {
             "on": 100,
-            "shown": 100,
-            "drawn": 74290,
-            "big": 0,
+            "shown": 99.9,
+            "drawn": 328831,
+            "big": 127,
             "hidden": 0
           }
         },
-        "pictured": 437,
+        "pictured": 408,
         "bare": 0,
-        "frontFrames": 437,
+        "frontFrames": 356,
         "holedFrames": 0,
         "holes": 0,
         "modes": [
-          "brightness up"
+          "alpha blending",
+          "brightness up",
+          "window 0"
         ]
       }
     },
