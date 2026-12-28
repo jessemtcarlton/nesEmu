@@ -96,6 +96,16 @@ public sealed class Settings
     public int AutoSaveMinutes { get; set; } = NesCore.AutoStates.DefaultIntervalMinutes;
     /// <summary>Draw more than 8 sprites per scanline (reduces flicker; flags/timing unchanged).</summary>
     public bool RemoveSpriteLimit { get; set; }
+    /// <summary>The IDE debug server (Debug Adapter Protocol, 127.0.0.1 only) starts with the app. Off by default.</summary>
+    public bool DebugServer { get; set; }
+    /// <summary>Its port.</summary>
+    public int DebugServerPort { get; set; } = 4711;
+    /// <summary>The GDB remote serial protocol server (127.0.0.1 only) starts with the app. Off by default.</summary>
+    public bool GdbServer { get; set; }
+    /// <summary>Its port.</summary>
+    public int GdbServerPort { get; set; } = 2345;
+    /// <summary>Strict-hardware mode: warnings for what real hardware punishes and emulators forgive. Off by default.</summary>
+    public bool StrictHardware { get; set; }
     /// <summary>Use Mesen-format HD packs (HdPacks/&lt;rom name&gt;/hires.txt or .zip next to the exe, in the settings folder or next to the ROM).</summary>
     public bool UseHdPacks { get; set; } = true;
     /// <summary>HD packs chosen by hand (View > Load HD pack...), by game identity (rom name, or "rom + patch").</summary>

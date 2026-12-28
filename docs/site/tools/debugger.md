@@ -4,7 +4,8 @@
 
 The NES debugger: a 6502 debugger with breakpoints, read/write watchpoints, conditions, hit counts, logpoints, symbols, a trace log and a
 code/data logger, plus the status viewer. The other systems have a processor debugger (below), and the viewers work on most of
-them: see [Viewers](viewers.md).
+them: see [Viewers](viewers.md). To debug from VS Code, Visual Studio, GDB or Ghidra with your source lines, see
+[Debugging from an IDE](ide-debugging.md).
 
 Code: `src/NesCore/Debugger.cs`, `src/NesCore/DebugExpr.cs` (expressions), `src/NesCore/Symbols.cs`, `src/NesCore/Cdl.cs`; the
 processor debugger `src/NesCore/Inspect/Cpu/` (hooks, conditions, the shared disassemblers) and each core's `*.Debug.cs`;
@@ -30,7 +31,10 @@ debugger on the NES.
 ## The processor debugger (systems other than the NES)
 
 **Debug > Debugger…** (Ctrl+D) on a system in the table above opens the processor debugger. It is a window of its own, simpler
-than the NES's: no symbols, logpoints, hit-count limits or code/data logger yet.
+than the NES's: no logpoints, hit-count limits or code/data logger yet. With a symbol file beside the game (`game.dbg`,
+`game.elf`, `game.sym`, `game.map`, `game.noi`, `game.cdb`: see [Debugging from an IDE](ide-debugging.md#symbols-and-source-lines))
+the disassembly names the labels (`; name`) and a source pane under it shows the lines around the one the processor is on
+(unverified on screen: built, not looked at).
 
 | Control | What it does |
 |---|---|

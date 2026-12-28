@@ -353,6 +353,7 @@ public sealed partial class MainForm : Form
         dbg.DropDownItems.Add(NesOnly(new ToolStripMenuItem("CPU / PPU &Status", null, (_, _) => ShowStatus()) { ToolTipText = "CPU registers and PPU state, updated live." }));
         dbg.DropDownItems.Add(ForSystemsWhere(new ToolStripMenuItem("&Audio Viewer", null, (_, _) => ShowAudio()) { ToolTipText = "Each sound channel's wave; mute or solo channels." }, r => r == null || Host.Core is NesCore.Inspect.ISoundInspector));
         dbg.DropDownItems.Add(BuildChipDebuggerItem()); // MainForm.ChipStudio.cs
+        dbg.DropDownItems.AddRange(BuildIdeDebugItems()); // MainForm.IdeDebug.cs: the IDE and GDB servers, strict hardware mode
 
         var input = new ToolStripMenuItem("&Input");
         input.DropDownItems.Add(new ToolStripMenuItem("&Controllers, buttons && hotkeys…", null, (_, _) => ShowControllers()));

@@ -200,6 +200,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "inspecttest" => InspectTest.Run(args),
     "disasmtest" => DisasmTest.Run(args),
     "cpudebugtest" => CpuDebugTest.Run(args),
+    "idedebugtest" => IdeDebugTest.Run(args),
     "debugmutetest" => DebugMuteHostTest.Run(args),
     "gbboot" => GbBootTest.Run(args),
     "sneschips" => SnesChipTest.Run(args),
