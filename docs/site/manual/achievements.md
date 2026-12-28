@@ -10,12 +10,12 @@ hash skips a 512-byte copier header), plus plugin platforms that declare a Retro
 
 ## Logging in
 
-- Desktop: **Tools > RetroAchievements > Log in...** opens "RetroAchievements login" with **Username:** and **Password:**.
+- Desktop: **Tools > RetroAchievements > Log in…** opens "RetroAchievements login" with **Username** and **Password**.
   "Your password is sent once to retroachievements.org to get a login token; only the token is saved."
-- Android: ☰ > **RetroAchievements** > **Log in...**.
+- Android: ☰ > **RetroAchievements** > **Log in…**.
 - When logged in the menu reads "RetroAchievements: <user>", and its first line "Logged in as <user> - hardcore - <points>
   points (<n> softcore)".
-- **Log out**, and **Switch user...**: "Log out and log in as someone else. Unlocks still waiting to be sent stay with the
+- **Log out**, and **Switch user…**: "Log out and log in as someone else. Unlocks still waiting to be sent stay with the
   user who earned them."
 - If the token expires: "RetroAchievements: please log in again (...)". Without a connection: "RetroAchievements: offline
   (...)". Unlocks earned offline are queued (`achievements\pending.json` in the data folder) and sent later.
@@ -52,7 +52,7 @@ hardcore]".
 
 ## The achievements window
 
-**Tools > RetroAchievements > Achievements & leaderboards...** (Android: **Achievements...**).
+**Tools > RetroAchievements > Achievements & leaderboards…** (Android: **Achievements…**).
 
 ![The achievements window: the game's achievements with their status and points, and the leaderboards tab](../img/manual/achievements-window.png)
 

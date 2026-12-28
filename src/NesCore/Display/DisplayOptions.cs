@@ -4,8 +4,19 @@ using NesCore.Systems;
 namespace NesCore.Display;
 
 public enum AspectMode { Square = 0, Ntsc87 = 1, Stretch43 = 2 }
-/// <summary>Picture filter. SharpBilinear (integer prescale + bilinear) is drawn by the GPU renderers; CPU paths approximate it.</summary>
+/// <summary>
+/// The screen stage: how the picture (the console's RGB, or the decoded TV signal of <see cref="SignalMode"/>) is drawn on the
+/// screen. SharpBilinear (integer prescale + bilinear) is drawn by the GPU renderers; CPU paths approximate it. <see cref="FilterMode.Ntsc"/>
+/// is the old composite choice of settings made before the signal stage: <see cref="DisplayOptions.Normalize"/> turns it into
+/// <see cref="SignalMode.Composite"/> with <see cref="FilterMode.Nearest"/>, and no renderer sees it.
+/// </summary>
 public enum FilterMode { Nearest = 0, Smooth = 1, Scanlines = 2, Crt = 3, Ntsc = 4, SharpBilinear = 5 }
+/// <summary>
+/// The signal stage: the cable between the console and the TV, run before the screen stage (<see cref="FilterMode"/>). Rgb is
+/// the console's pixels untouched; S-Video carries luma and chroma on separate wires (soft colour, no crosstalk); Composite
+/// puts both on one wire (colour bleed, rainbow fringes, dot crawl); RF adds the aerial's noise and softness on top.
+/// </summary>
+public enum SignalMode { Rgb = 0, SVideo = 1, Composite = 2, Rf = 3 }
 /// <summary>
 /// Retro TV set (or handheld console) drawn around the picture, with any filter (see <see cref="TvFrame"/>). The handhelds
 /// (5..7) are our own designs that evoke the portable consoles of the late 80s to early 2000s; see TvFrame.Handheld.cs.
@@ -55,8 +66,39 @@ public sealed class DisplayOptions
     public int CrtMaskStrength { get; set; } = 100;
     /// <summary>CRT filter: which phosphor mask (Auto = the TV frame's era, the aperture grille without a frame).</summary>
     public CrtMaskChoice CrtMaskType { get; set; } = CrtMaskChoice.Auto;
-    /// <summary>NTSC filter: blend the two alternating carrier phases as a CRT viewer perceives them (off = single raw field, stronger dot crawl).</summary>
+    /// <summary>The signal stage (<see cref="SignalMode"/>): RGB, S-Video, composite or RF, decoded before the screen stage draws it.</summary>
+    public SignalMode Signal { get; set; } = SignalMode.Rgb;
+    /// <summary>Signal stage: blend the two alternating carrier phases as a CRT viewer perceives them (off = single raw field, stronger dot crawl).</summary>
     public bool NtscMergeFields { get; set; } = true;
+    /// <summary>Signal stage (S-Video, composite, RF): the TV's tint knob, degrees -45..45 (0 = as decoded).</summary>
+    public int SignalHue { get; set; }
+    /// <summary>Signal stage: the TV's colour knob, percent 0..200 (100 = as decoded).</summary>
+    public int SignalSaturation { get; set; } = 100;
+    /// <summary>Signal stage: the TV's sharpness knob, percent 0..100: how much fine luma detail (and with it the carrier, the dot
+    /// crawl) passes the luma notch. 50 is the original composite look.</summary>
+    public int SignalSharpness { get; set; } = 50;
+    /// <summary>The signal stage changes the picture (any signal but RGB).</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public bool SignalActive => Signal != SignalMode.Rgb;
+    /// <summary>The NES's own composite signal is decoded from the PPU's palette indices (composite and RF of the NES picture).</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public bool WantsNesIndices => Signal is SignalMode.Composite or SignalMode.Rf && System == ConsoleSystem.Nes && NesSource;
+    /// <summary>The screen stage draws scanlines (Scanlines or CRT).</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public bool ScanlineScreen => Filter is FilterMode.Scanlines or FilterMode.Crt;
+    /// <summary>The picture needs a CPU pass before a plain scaler can draw it (<see cref="FrameFilter.Apply"/>): a TV signal, the
+    /// scanline screens, sharp bilinear's prescale or a turn.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public bool NeedsCpuPass =>
+        SignalActive || Filter is FilterMode.Scanlines or FilterMode.Crt or FilterMode.Ntsc or FilterMode.SharpBilinear || QuarterTurns != 0;
+    /// <summary>
+    /// These options with the old composite screen choice (<see cref="FilterMode.Ntsc"/>, settings made before the signal stage)
+    /// read as <see cref="Normalize"/> reads it: the composite signal on the plain screen. Itself when it is not that choice.
+    /// </summary>
+    public DisplayOptions WithSignalStage()
+    {
+        if (Filter != FilterMode.Ntsc) return this;
+        var o = Clone();
+        o.Filter = FilterMode.Nearest;
+        o.Signal = SignalMode.Composite;
+        return o;
+    }
     /// <summary>CRT filter: barrel curvature of the tube (GPU renderers only; pointer aiming follows it, see <see cref="DisplayGeometry.ViewToNes"/>).</summary>
     public bool CrtCurvature { get; set; } = true;
     /// <summary>The TV set drawn around the picture (<see cref="TvFrameStyle.None"/> = picture only), with any filter.</summary>
@@ -98,7 +140,7 @@ public sealed class DisplayOptions
     /// <summary>The console whose picture this is (not a setting: <see cref="ForSource(int, int, ConsoleSystem)"/> sets it): picks
     /// the frame (<see cref="SystemFrames.For"/>).</summary>
     [System.Text.Json.Serialization.JsonIgnore] public ConsoleSystem System { get; set; } = ConsoleSystem.Nes;
-    /// <summary>The picture is the NES's 256x240 (NES-only parts apply: crop, 8:7 pixels, NTSC composite filter).</summary>
+    /// <summary>The picture is the NES's 256x240 (NES-only parts apply: crop, 8:7 pixels, the composite signal from palette indices).</summary>
     public bool NesSource => SourceWidth == Ppu.Width && SourceHeight == Ppu.Height && SourceStretch == 1;
     /// <summary>Console pixels per front-buffer pixel across (not a setting: <see cref="ForSystem"/> sets it). 1, except for a
     /// picture wider than the 256-pixel front buffer (the Virtual Boy's 384 or 768): it is squeezed into it
@@ -116,12 +158,13 @@ public sealed class DisplayOptions
     /// <summary>
     /// These options for <paramref name="system"/>'s picture of <paramref name="width"/> x <paramref name="height"/> (top-left of
     /// the 256x240 frame). The NES's own options return this instance. Another size gets a copy without crop, with square pixels
-    /// instead of the NES's 8:7 or its 4:3 TV stretch (a Game Boy's LCD is 10:9), and the nearest filter instead of the NES
-    /// composite one (it decodes NES palette indices). Under a handheld frame the LCD replaces the tube: the Scanlines, CRT and
-    /// NTSC filters draw as Nearest (the frame lays the LCD's pixel grid over the picture instead).
+    /// instead of the NES's 8:7 or its 4:3 TV stretch (a Game Boy's LCD is 10:9); its TV signal goes through the RGB encoder
+    /// (<see cref="RgbSignal"/>). Under a handheld frame the LCD replaces the tube and its cable: the Scanlines and CRT filters
+    /// draw as Nearest and the signal is RGB (the frame lays the LCD's pixel grid over the picture instead).
     /// </summary>
     public DisplayOptions ForSource(int width, int height, ConsoleSystem system)
     {
+        if (Filter == FilterMode.Ntsc) return WithSignalStage().ForSource(width, height, system);
         width = Math.Clamp(width, 1, Ppu.Width); height = Math.Clamp(height, 1, Ppu.Height);
         bool nes = width == Ppu.Width && height == Ppu.Height;
         if (nes && NesSource && System == system && !LcdReplacesFilter(this)) return this;
@@ -131,14 +174,20 @@ public sealed class DisplayOptions
         {
             o.CropTop = o.CropBottom = o.CropLeft = o.CropRight = 0;
             o.Aspect = AspectMode.Square;
-            if (o.Filter == FilterMode.Ntsc) o.Filter = FilterMode.Nearest;
         }
-        if (LcdReplacesFilter(o)) o.Filter = FilterMode.Nearest;
+        if (LcdReplacesFilter(o)) LcdReplaces(o);
         return o;
     }
 
+    /// <summary>Under a handheld frame the LCD replaces the tube and its cable: no scanlines, CRT or TV signal.</summary>
     static bool LcdReplacesFilter(DisplayOptions o) =>
-        Display.TvFrame.IsHandheld(o.ActiveTvFrame) && o.Filter is FilterMode.Scanlines or FilterMode.Crt or FilterMode.Ntsc;
+        Display.TvFrame.IsHandheld(o.ActiveTvFrame) && (o.Filter is FilterMode.Scanlines or FilterMode.Crt || o.SignalActive);
+
+    static void LcdReplaces(DisplayOptions o)
+    {
+        if (o.Filter is FilterMode.Scanlines or FilterMode.Crt) o.Filter = FilterMode.Nearest;
+        o.Signal = SignalMode.Rgb;
+    }
 
     /// <summary>A copy that draws no frame at all (TV or handheld): captures of the picture alone, recordings of the console's pixels.</summary>
     public DisplayOptions WithoutFrame()
@@ -153,23 +202,23 @@ public sealed class DisplayOptions
     /// Game Boy as <see cref="ForSource(int, int, ConsoleSystem)"/>. The Super NES is shown at its low-resolution size (256 x 224 or 239; a hi-res or
     /// interlaced frame is a 2x picture of it, see <see cref="FrontFrame.CopyHalf"/>) with the user's aspect choice, which means for
     /// it what it means for the NES (both draw 256-pixel lines with 8:7 pixels for a 4:3 TV), but no crop (its 224 lines are the
-    /// picture already) and no NTSC filter (that decodes NES palette indices). The Game Boy family, the Advance included, gets the
+    /// picture already); its TV signal goes through the RGB encoder. The Game Boy family, the Advance included, gets the
     /// handheld frame <see cref="SystemFrames.For"/> picks for it. The Virtual Boy's 384 / 768-pixel lines and the Game &amp; Watch's
     /// 288 are squeezed into the 256-pixel front (<see cref="SourceStretch"/>).
     /// </summary>
     public DisplayOptions ForSystem(Systems.ConsoleSystem system, int width, int height)
     {
+        if (Filter == FilterMode.Ntsc) return WithSignalStage().ForSystem(system, width, height);
         if (width > Ppu.Width && system is Systems.ConsoleSystem.Nes or Systems.ConsoleSystem.MasterSystem)
         {
             // a 3-D glasses game's two eyes side by side (StereoComposer): squeezed into the front like the Virtual Boy's, each
-            // eye keeping the console's pixel shape; no crop (it would cut one eye only), no NTSC filter (no palette indices)
+            // eye keeping the console's pixel shape; no crop (it would cut one eye only); the signal through the RGB encoder
             var o = Clone();
             o.System = system;
             o.SourceWidth = Ppu.Width;
             o.SourceHeight = Math.Clamp(height, 1, Ppu.Height);
             o.SourceStretch = Math.Min(width, FrontFrame.MaxWideWidth) / (double)Ppu.Width;
             o.CropTop = o.CropBottom = o.CropLeft = o.CropRight = 0;
-            if (o.Filter == FilterMode.Ntsc) o.Filter = FilterMode.SharpBilinear;
             return o;
         }
         switch (system)
@@ -184,7 +233,6 @@ public sealed class DisplayOptions
                 o.SourceHeight = Math.Clamp(height, 1, Ppu.Height);
                 o.SourceStretch = 1;
                 o.CropTop = o.CropBottom = o.CropLeft = o.CropRight = 0;
-                if (o.Filter == FilterMode.Ntsc) o.Filter = FilterMode.SharpBilinear;
                 return o;
             }
             case Systems.ConsoleSystem.VirtualBoy:
@@ -202,7 +250,6 @@ public sealed class DisplayOptions
                 o.SourceStretch = width > Ppu.Width ? Math.Min(width, FrontFrame.MaxWideWidth) / (double)Ppu.Width : 1;
                 o.CropTop = o.CropBottom = o.CropLeft = o.CropRight = 0;
                 o.Aspect = AspectMode.Square;
-                if (o.Filter == FilterMode.Ntsc) o.Filter = FilterMode.SharpBilinear;
                 return o;
             }
             case Systems.ConsoleSystem.SuperNes:
@@ -227,7 +274,6 @@ public sealed class DisplayOptions
                 o.SourceHeight = Math.Clamp(height > Ppu.Height ? height / 2 : height, 1, Ppu.Height);
                 o.SourceStretch = 1;
                 o.CropTop = o.CropBottom = o.CropLeft = o.CropRight = 0;
-                if (o.Filter == FilterMode.Ntsc) o.Filter = FilterMode.SharpBilinear;
                 return o;
             }
             default:
@@ -243,7 +289,7 @@ public sealed class DisplayOptions
     /// A plugin platform's picture (docs/PLUGINS.md, Display): a picture wider than 256 or taller than 240 is shown as the Super NES's
     /// and the Mega Drive's are (256 front pixels across, double-resolution lines halved; the sharp picture through the HD path) with
     /// the user's aspect choice; a smaller one with square pixels, or with the aspect choice for <see cref="BeamRacer.Sdk.PixelShape.Television"/>.
-    /// Never the NES's crop or composite filter; no scanlines or CRT on a platform that says its picture is not for a tube.
+    /// Never the NES's crop; no scanlines, CRT or TV signal on a platform that says its picture is not for a tube.
     /// </summary>
     DisplayOptions ForPlugin(BeamRacer.Sdk.DisplayInfo d, Systems.ConsoleSystem system, int width, int height)
     {
@@ -261,9 +307,8 @@ public sealed class DisplayOptions
             o.SourceHeight = Math.Clamp(height, 1, Ppu.Height);
             if (d.Pixels == BeamRacer.Sdk.PixelShape.Square) o.Aspect = AspectMode.Square;
         }
-        if (o.Filter == FilterMode.Ntsc) o.Filter = d.CrtFilters ? FilterMode.SharpBilinear : FilterMode.Nearest;
-        if (!d.CrtFilters && o.Filter is FilterMode.Scanlines or FilterMode.Crt) o.Filter = FilterMode.Nearest;
-        if (LcdReplacesFilter(o)) o.Filter = FilterMode.Nearest;
+        if (!d.CrtFilters) LcdReplaces(o); // not a tube's picture: no scanlines, CRT or TV signal
+        if (LcdReplacesFilter(o)) LcdReplaces(o);
         return o;
     }
     public DisplayOptions Clone() => (DisplayOptions)MemberwiseClone();
@@ -273,6 +318,13 @@ public sealed class DisplayOptions
     {
         Aspect = Enum.IsDefined(Aspect) ? Aspect : AspectMode.Square;
         Filter = Enum.IsDefined(Filter) ? Filter : FilterMode.Nearest;
+        Signal = Enum.IsDefined(Signal) ? Signal : SignalMode.Rgb;
+        // settings made before the signal stage: the composite filter was a screen choice of its own, drawn sharp bilinear
+        // without scanlines; it becomes the composite signal on the plain screen, so the picture looks as it did
+        if (Filter == FilterMode.Ntsc) { Signal = SignalMode.Composite; Filter = FilterMode.Nearest; }
+        SignalHue = Math.Clamp(SignalHue, -45, 45);
+        SignalSaturation = Math.Clamp(SignalSaturation, 0, 200);
+        SignalSharpness = Math.Clamp(SignalSharpness, 0, 100);
         TvFrame = Enum.IsDefined(TvFrame) && TvFrame != TvFrameStyle.PlatformFrame ? TvFrame : TvFrameStyle.None;
         HandheldFrame = Enum.IsDefined(HandheldFrame) ? HandheldFrame : HandheldFrameChoice.Auto;
         HandheldShell = Enum.IsDefined(HandheldShell) ? HandheldShell : HandheldShell.Indigo;
@@ -307,7 +359,7 @@ public sealed class DisplayOptions
 
     /// <summary>Compact "key=value;..." form (Android SharedPreferences).</summary>
     public string Serialize() => string.Create(CultureInfo.InvariantCulture,
-        $"a={(int)Aspect};i={(IntegerScaling ? 1 : 0)};f={(int)Filter};s={ScanlineStrength};t={CropTop};b={CropBottom};l={CropLeft};r={CropRight};m={(NtscMergeFields ? 1 : 0)};c={(CrtCurvature ? 1 : 0)};v={(int)TvFrame};g={(TvGlass ? 1 : 0)};cb={CrtBloom};cm={CrtMaskStrength};ct={(int)CrtMaskType};gp={(int)GameBoyPalette};ro={(int)Rotation};tu={(int)Tube};hf={(int)HandheldFrame};hs={(int)HandheldShell};hl={(HandheldBacklight ? 1 : 0)}");
+        $"a={(int)Aspect};i={(IntegerScaling ? 1 : 0)};f={(int)Filter};s={ScanlineStrength};t={CropTop};b={CropBottom};l={CropLeft};r={CropRight};m={(NtscMergeFields ? 1 : 0)};c={(CrtCurvature ? 1 : 0)};v={(int)TvFrame};g={(TvGlass ? 1 : 0)};cb={CrtBloom};cm={CrtMaskStrength};ct={(int)CrtMaskType};gp={(int)GameBoyPalette};ro={(int)Rotation};tu={(int)Tube};hf={(int)HandheldFrame};hs={(int)HandheldShell};hl={(HandheldBacklight ? 1 : 0)};sg={(int)Signal};sh={SignalHue};ss={SignalSaturation};sp={SignalSharpness}");
 
     public static DisplayOptions Parse(string? s, DisplayOptions defaults)
     {
@@ -340,6 +392,10 @@ public sealed class DisplayOptions
                 case "hf": o.HandheldFrame = (HandheldFrameChoice)v; break;
                 case "hs": o.HandheldShell = (HandheldShell)v; break;
                 case "hl": o.HandheldBacklight = v != 0; break;
+                case "sg": o.Signal = (SignalMode)v; break;
+                case "sh": o.SignalHue = v; break;
+                case "ss": o.SignalSaturation = v; break;
+                case "sp": o.SignalSharpness = v; break;
             }
         }
         return o.Normalize();

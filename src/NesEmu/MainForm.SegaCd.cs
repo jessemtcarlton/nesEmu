@@ -29,7 +29,7 @@ public sealed partial class MainForm
         foreach (var (region, index) in McdRegions)
         {
             int r = index;
-            bios.DropDownItems.Add(new ToolStripMenuItem($"Set the {region} BIOS...", null, (_, _) => LocateMcdBios(false, null, r)));
+            bios.DropDownItems.Add(new ToolStripMenuItem($"Set the {region} BIOS…", null, (_, _) => LocateMcdBios(false, null, r)));
         }
         bios.DropDownOpening += (_, _) => { foreach (var (m, it) in choices) { it.Checked = m == McdBiosFile.Mode; if (m == McdBiosMode.Library) MarkLibraryChoice(it, "segacd"); } };
         menu.DropDownItems.Add(bios);

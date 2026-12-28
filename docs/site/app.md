@@ -16,7 +16,29 @@ Windows and Android apps. Its status and parity checklist: [AVALONIA.md](../AVAL
 The tables mark what is system-neutral (works on every core that implements the interface) and what is NES-only today.
 The [user manual](manual/index.md) explains how to use each one.
 
+## How it fits together
+
+The pictures below are drawn by `NesTest diagrams` from the text sources in [`diagrams/`](diagrams/); each lists the code it
+was drawn from. Each core's own diagram is at the top of its page (for example [NES](cores/nes.md), [Mega Drive](cores/md.md));
+which shared parts and host features each platform uses is in [How we build cores](how-we-build-cores.md#where-the-cores-hook-together).
+
+![How BeamRacer is built: four front ends, the desktop, Android and libretro hosts, the NesCore services, the core contract and the cores that implement it, built in or through the plugin SDK](img/diagrams/app-overview.png)
+
+![How a core plugs in: built-in cores implement the IConsoleCore family directly; plugin platforms implement IPlatformCore from BeamRacer.Sdk and run behind PluginConsoleCore](img/diagrams/core-plugin.png)
+
+### One frame
+
+A host frame starts with the input (pads, netplay, Lua, movies, freezes) and the core's `RunFrame`, then hands the picture and
+the samples to their own chains. Rewind, run-ahead and rollback netplay all work through the core's raw snapshots
+([Time travel](#time-travel)).
+
+![One frame, part 1: pads, netplay, Lua and movies feed the input hub; freezes and ApplyInput; then the host runs the frame, with run-ahead around core.RunFrame](img/diagrams/frame-input.png)
+
+![One frame, part 2: after RunFrame the bookkeeping, rewind capture and netplay end the frame; the picture goes through the front picture, HD pack, VR feed and display chain; the samples through the speed and rate stages to the audio device](img/diagrams/frame-output.png)
+
 ## Time travel
+
+![Rewind, run-ahead and rollback netplay: three features over one mechanism, the core's raw snapshot (SaveStateRaw / LoadStateRaw)](img/diagrams/time-travel.png)
 
 | Feature | What it does | Systems | Code |
 |---|---|---|---|
@@ -75,7 +97,7 @@ exact list from the code). On Windows, unlocks can be Windows notifications.
 |---|---|
 | Presentation | Direct3D 11 on Windows (GDI fallback), OpenGL ES on Android; HDR displays get the SDR picture converted the way Windows shows SDR apps, so it looks the same |
 | Scaling | Aspect (the console's pixel shape: 8:7 for the NES, Super NES, Master System and Mega Drive; square for the handhelds), integer scaling, stretch, overscan crop (NES) |
-| Filters | Nearest, sharp bilinear, smooth, scanlines, CRT (curvature, glass), shader presets; the NTSC composite filter and palettes for the NES |
+| Filters | Video signal (RGB, S-Video, composite, RF; every console, the NES's from its palette indices) under any filter: nearest, sharp bilinear, smooth, scanlines, CRT (curvature, glass), shader presets; palettes for the NES |
 | TV frames | A 70s wood console, an 80s silver portable, a 90s black TV or an arcade cabinet, drawn procedurally around the picture (`Display/TvFrame*.cs`) |
 | Handheld frames | Game Boy, Color and Advance games in handheld cases of BeamRacer's own design (no makers' names or logos), with an LCD pixel grid; Auto picks the matching one per system (`Display/SystemFrames.cs`) |
 | Rotation | 0, 90, 180, 270 degrees, with the tube's mounting (`PictureRotation`) |
@@ -142,4 +164,8 @@ exact list from the code). On Windows, unlocks can be Windows notifications.
 ## Look and feel
 
 One theme source (`src/NesCore/Branding/Theme.cs`, "Night Drive") serves both apps and this site's HTML build. Its text and
-control colours are checked against WCAG 2.2 AA contrast by `NesTest frontendtest`.
+control colours are checked against WCAG 2.2 AA contrast by `NesTest frontendtest`. Every standard control (buttons, tabs,
+text boxes, text areas, sliders, drop-downs, check boxes, up-downs, list headers) takes its height, outline, focus ring and
+state colours from one set of control tokens (`src/NesCore/Branding/ControlTokens.cs`), also checked by `frontendtest`; on the
+desktop the selftest fails on a window with a control left in Windows' own look, and labels are centred on the control beside
+them. Android controls are at least 48 dp high.

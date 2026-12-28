@@ -37,6 +37,7 @@ public partial class MainActivity
         _host.MdLowPassSetting = Store.GetBoolean(PrefMdLowPass, true);
         _host.MdLadderSetting = Store.GetBoolean(PrefMdLadder, true);
         LoadSegaCdPrefs(); // MainActivity.SegaCd.cs
+        LoadEnhancementPrefs(); // MainActivity.Enhancements.cs
         _host.PceTurboGrafxSetting = Store.GetString(PrefPceRegion, "auto") switch { "pce" => false, "tg16" => true, _ => null };
         _host.PceMultitapSetting = Store.GetBoolean(PrefPceTap, true);
         _host.PceSixButtonSetting = Store.GetBoolean(PrefPceSix, false);
@@ -57,7 +58,7 @@ public partial class MainActivity
         // the running platform's own commands (the Atari consoles' switches: difficulty, TV type)
         if (_host.RunningPlatform is { Commands.Count: > 0 } platform)
         {
-            Section(platform.Name);
+            Section(MenuScope.PlatformCommands, platform.Name);
             foreach (var command in platform.Commands)
                 Row(PanelButton(command.Label, () =>
                 {
@@ -65,20 +66,22 @@ public partial class MainActivity
                     else Toast.MakeText(this, command.Label + ": done", ToastLength.Short)!.Show();
                 }));
         }
-        SectionFor("Super NES", NesCore.Systems.SystemScope.SuperNes); // each system's rows: only the running system's while a game is loaded
+        Section(MenuScope.SuperNes); // each system's rows: only the running system's while a game is loaded
         Choice("Video standard", new[] { "Auto", "NTSC (60 Hz)", "PAL (50 Hz)" },
             () => _host.SnesRegionSetting switch { false => 1, true => 2, _ => 0 }, SetSnesRegion, () => !_host.NetplayActive);
         Caption(() => "Auto: the one the cartridge was made for. A change restarts a running Super NES game.");
         BuildAddOnRows(); // MainActivity.SnesAddOn.cs
+        EnhancementRows(NesCore.Systems.EnhancementFamily.SuperNes); // MainActivity.Enhancements.cs
 
-        SectionFor("Game Boy Advance", NesCore.Systems.SystemScope.GameBoyAdvance);
+        Section(MenuScope.Gba);
         Choice("BIOS", new[] { "Auto", "Built-in", "gba_bios.bin", "Library" }, () => (int)GbaBiosFile.Mode, i => { if (LibraryFirmwareOk(i == 3, "gba")) SetGbaBiosMode((GbaBiosMode)i); }, () => !_host.NetplayActive);
         var pick = PanelButton("Import gba_bios.bin…", Leave(PickGbaBios));
         _panelRefresh.Add(() => pick.Text = "Import gba_bios.bin" + (_host.HasGbaBios ? " (set)" : "") + "…");
         Row(pick);
         Caption(() => "Auto: your gba_bios.bin when imported, else BeamRacer's built-in BIOS. A change restarts a running GBA game.");
+        EnhancementRows(NesCore.Systems.EnhancementFamily.GameBoyAdvance);
 
-        SectionFor("Master System / Game Gear", NesCore.Systems.SystemScope.Sega8);
+        Section(MenuScope.Sega8);
         Choice("Video standard", new[] { "Auto", "NTSC (60 Hz)", "PAL (50 Hz)" },
             () => _host.SmsPalSetting switch { false => 1, true => 2, _ => 0 }, i => SetSega(PrefSmsVideo, i, "ntsc", "pal"), () => !_host.NetplayActive);
         Choice("Console region", new[] { "Auto", "Japan", "Export" },
@@ -90,8 +93,9 @@ public partial class MainActivity
             if (_host.SmsActive) _host.ApplyConsoleSettings();
         }, () => !_host.NetplayActive);
         Caption(() => "Auto: PAL for European releases, the region by the game. The FM unit plays FM music in Japanese games that support it. A change restarts a running game.");
+        EnhancementRows(NesCore.Systems.EnhancementFamily.Sega8);
 
-        SectionFor("Virtual Boy", NesCore.Systems.SystemScope.VirtualBoy);
+        Section(MenuScope.VirtualBoy);
         Choice("Display", new[] { "Anaglyph", "Left eye", "Side by side", "Cross-eye" }, () => (int)_host.VbDisplayModeSetting, i =>
         {
             Store.Edit()!.PutString(PrefVbDisplay, VbDisplayKeys[Math.Clamp(i, 0, VbDisplayKeys.Length - 1)])!.Apply();
@@ -99,9 +103,8 @@ public partial class MainActivity
         }, () => true, 2);
         Caption(() => "Anaglyph: both eyes in one picture for red / cyan glasses. Left eye: one eye in red on black. Side by side and "
             + "cross-eye: both pictures next to each other (twice as wide) for parallel or crossed viewing. Takes effect at once.");
-        BuildStereoRows(); // 3-D glasses games and the Cardboard view (MainActivity.Cardboard.cs)
 
-        SectionFor("Pokémon Mini", NesCore.Systems.SystemScope.PokemonMini);
+        Section(MenuScope.PokemonMini);
         Choice("BIOS", new[] { "Auto", "Built-in", "bios.min", "Library" }, () => (int)PmCore.PmBios.Mode, i => { if (LibraryFirmwareOk(i == 3, "pm")) SetPmBiosMode((PmCore.PmBiosMode)i); }, () => !_host.NetplayActive);
         var pickPm = PanelButton("Import bios.min…", Leave(PickPmBios));
         _panelRefresh.Add(() => pickPm.Text = "Import bios.min" + (_host.HasPmBios ? " (set)" : "") + "…");
@@ -120,7 +123,7 @@ public partial class MainActivity
         Caption(() => (_host.Motion?.Available == false ? "This device has no accelerometer: use the SHAKE button. " : "")
             + "Games with a shock sensor react to a firm flick of the phone or the on-screen SHAKE button (a controller key can be bound in Controllers).");
 
-        SectionFor("Mega Drive / Genesis", NesCore.Systems.SystemScope.MegaDrive);
+        Section(MenuScope.MegaDrive);
         Choice("Console", new[] { "Auto", "USA (60 Hz)", "Japan (60 Hz)", "Europe (50 Hz)" },
             () => Math.Max(0, Array.IndexOf(MdRegionKeys, Store.GetString(PrefMdRegion, "auto"))),
             i => { Store.Edit()!.PutString(PrefMdRegion, MdRegionKeys[Math.Clamp(i, 0, 3)])!.Apply(); MdChanged(true); }, () => !_host.NetplayActive);
@@ -128,16 +131,18 @@ public partial class MainActivity
         Toggle("Low-pass filter (Model 1 sound)", () => _host.MdLowPassSetting, v => { Store.Edit()!.PutBoolean(PrefMdLowPass, v)!.Apply(); MdChanged(false); });
         Toggle("Ladder effect (Model 1 FM)", () => _host.MdLadderSetting, v => { Store.Edit()!.PutBoolean(PrefMdLadder, v)!.Apply(); MdChanged(false); });
         Caption(() => "Auto: the console the game's header allows (its file name's region first, then USA, Japan, Europe). Three-button pads suit the few games that misread a six-button pad. Console and pads restart a running game.");
+        EnhancementRows(NesCore.Systems.EnhancementFamily.MegaDrive); // the 32X and the Sega CD use these too
 
-        SectionFor("PC Engine / TurboGrafx-16", NesCore.Systems.SystemScope.PcEngine);
+        Section(MenuScope.PcEngine);
         Choice("Console", new[] { "Auto", "PC Engine (Japan)", "TurboGrafx-16 (USA)" },
             () => Math.Max(0, Array.IndexOf(PceRegionKeys, Store.GetString(PrefPceRegion, "auto"))),
             i => { Store.Edit()!.PutString(PrefPceRegion, PceRegionKeys[Math.Clamp(i, 0, 2)])!.Apply(); PceChanged(); }, () => !_host.NetplayActive);
         Toggle("Multitap (5 players)", () => _host.PceMultitapSetting, v => { Store.Edit()!.PutBoolean(PrefPceTap, v)!.Apply(); PceChanged(); }, () => !_host.NetplayActive);
         Toggle("Six-button pads", () => _host.PceSixButtonSetting, v => { Store.Edit()!.PutBoolean(PrefPceSix, v)!.Apply(); PceChanged(); }, () => !_host.NetplayActive);
         Caption(() => "Auto: a \"(Japan)\" game on a PC Engine, others on a TurboGrafx-16. Six-button pads add III-VI for the games that use them; two-button pads suit every game. A change restarts a running game.");
+        EnhancementRows(NesCore.Systems.EnhancementFamily.PcEngine);
 
-        SectionFor("32X", NesCore.Systems.SystemScope.Sega32X);
+        Section(MenuScope.Mars);
         Choice("BIOS", new[] { "Auto", "Built-in", "Original files", "Library" }, () => (int)MdCore.MarsBiosFile.Mode, i => { if (LibraryFirmwareOk(i == 3, "32x")) SetMarsBiosMode((MdCore.MarsBiosMode)i); }, () => !_host.NetplayActive);
         var mpick = PanelButton("Import the 32X BIOS files…", Leave(PickMarsBios));
         _panelRefresh.Add(() => mpick.Text = "Import the 32X BIOS files" + (_host.HasMarsBios ? " (set)" : "") + "…");

@@ -60,13 +60,14 @@ public sealed partial class CdImage : IDisposable
         fileName != null && Extensions.Contains(Path.GetExtension(fileName).ToLowerInvariant());
 
     /// <summary>
-    /// Opens a .cue, .ccd, .iso or .chd file. <paramref name="resolve"/> opens a file the cue sheet names (by its name as written; seekable, read
+    /// Opens a .cue, .ccd, .iso or .chd file, or a .zip holding one with its track files. <paramref name="resolve"/> opens a file the cue sheet names (by its name as written; seekable, read
     /// only); without it the files are opened next to the cue sheet. Throws <see cref="InvalidDataException"/> with a message for the
     /// user when the image cannot be used (a missing track file, an unknown track type, a file too short for its tracks).
     /// </summary>
     public static CdImage Open(string path, Func<string, Stream>? resolve = null)
     {
         ArgumentNullException.ThrowIfNull(path);
+        if (IsZipName(path)) return OpenZip(path, resolve); // a disc kept in a zip, read in place (CdImage.Zip.cs)
         string dir = Path.GetDirectoryName(Path.GetFullPath(path)) ?? ".";
         resolve ??= name => OpenBeside(dir, name);
         if (Path.GetExtension(path).Equals(".chd", StringComparison.OrdinalIgnoreCase))

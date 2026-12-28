@@ -104,7 +104,7 @@ public sealed unsafe partial class EmulatorHost
     string? LuaRewind(int seconds)
     {
         if (Hardcore) return "disabled in RetroAchievements hardcore mode";
-        if (Nes.Debugger != null || Movies.Active || Netplay != null || Nsf != null) return "not available while the debugger is attached, a movie plays or records, or during netplay";
+        if (Nes.Debugger != null || Movies.Active || Netplay != null || MusicMode) return "not available while the debugger is attached, a movie plays or records, or during netplay";
         if (!RewindEnabled || _rewind == null || _rewind.Count < 2) return "no rewind history (turn rewind on in the settings)";
         _rewind.RewindSeconds(Nes, seconds);
         Nes.Apu.ReadSamples(_sampleBuf); // drop stale audio

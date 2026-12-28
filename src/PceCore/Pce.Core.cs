@@ -166,7 +166,7 @@ public sealed partial class Pce : ICartridgeCore
             throw new InvalidDataException("Save state is from another build");
         if (BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(16)) != ConsoleFlags) throw new InvalidDataException("Save state is for another console");
         uint bios = BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(20));
-        if (Cd != null && bios != Cd.BiosId && !Cd.CanUseBios(bios))
+        if (Cd != null && bios != Cd.BiosId && !PceCd.CanUseBios(bios))
             throw new InvalidDataException(BiosIds.Missing(ConsoleSystem.PcEngineCd, bios, "save state"));
         using var raw = new MemoryStream();
         try
@@ -185,11 +185,9 @@ public sealed partial class Pce : ICartridgeCore
         StateSnapshot.Save(this, undo, Excluded);
         try
         {
-            StateSnapshot.Load(this, raw.ToArray(), Excluded);
-            if (!StateIsConsistent()) throw new InvalidDataException("Save state values out of range");
+            StateSnapshot.Load(this, raw.ToArray(), Excluded, StateIsConsistent);
         }
-        catch (Exception e) when (e is InvalidDataException or EndOfStreamException or IndexOutOfRangeException or ArgumentException
-            or NullReferenceException or InvalidCastException) // a damaged body can null an array the check then reads
+        catch (Exception e) // any failure of the reader (also OOM, NullReference) restores the undo copy first
         {
             StateSnapshot.Load(this, undo.ToArray(), Excluded);
             AfterStateLoad();

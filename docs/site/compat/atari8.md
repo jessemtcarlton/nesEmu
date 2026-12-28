@@ -524,7 +524,7 @@ Swept 2026-12-21 with NesTest compat, 60 s per game, scripted input. Source: Nes
 
 ## Atari 5200
 
-Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
+Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
 
 | Status | Titles | Share |
 |---|---|---|
@@ -621,7 +621,7 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 
 ## Atari 7800
 
-Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
+Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
 
 | Status | Titles | Share |
 |---|---|---|
@@ -706,7 +706,7 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 
 ## Atari Lynx
 
-Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
+Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
 
 | Status | Titles | Share |
 |---|---|---|
@@ -803,32 +803,38 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 
 ## Atari 400/800/XL/XE
 
-Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
+Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
 
 | Status | Titles | Share |
 |---|---|---|
-| ok | 3 | 60.0% |
-| flagged | 0 | 0.0% |
-| fails | 2 | 40.0% |
+| ok | 3 | 37.5% |
+| flagged | 2 | 25.0% |
+| fails | 3 | 37.5% |
 | unsupported | 0 | 0.0% |
-| total | 5 | |
+| total | 8 | |
 
 ### Not ok
 
 | Title | Status | Check | Notes |
 |---|---|---|---|
-| A.E. (USA) (Side A) | fails | jam | CPU jammed at frame 87 PC=$0707; known issue: 400/800/XL/XE: no BASIC, copy-protected A.E. |
-| Air Rescue I (USA) | fails | jam | CPU jammed at frame 1093 PC=$0056; known issue: 400/800/XL/XE: no BASIC, copy-protected A.E. |
+| A.E. (USA) (Side A) | fails | jam | CPU jammed at frame 87 PC=$0707; known issue: 400/800/XL/XE: no BASIC, copy-protected disks |
+| Air Rescue I (USA) | fails | jam | CPU jammed at frame 1093 PC=$0056; known issue: 400/800/XL/XE: no BASIC, copy-protected disks |
+| Sargon III - Great Games and Chess Problems (USA) (5.25 inch) | fails | jam | CPU jammed at frame 3087 PC=$04AE; known issue: 400/800/XL/XE: no BASIC, copy-protected disks |
+| Sargon III (USA) (Opening Book Disk) (5.25 inch) | flagged | memo-pad | nothing booted |
+| Sargon III (USA) (Program Disk) (5.25 inch) | flagged | memo-pad | nothing booted |
 
-### All titles (5)
+### All titles (8)
 
 | Title | Status | Check | Notes |
 |---|---|---|---|
 | 3-D Tic-Tac-Toe (USA) | ok | ok |  |
-| A.E. (USA) (Side A) | fails | jam | CPU jammed at frame 87 PC=$0707; known issue: 400/800/XL/XE: no BASIC, copy-protected A.E. |
+| A.E. (USA) (Side A) | fails | jam | CPU jammed at frame 87 PC=$0707; known issue: 400/800/XL/XE: no BASIC, copy-protected disks |
 | Acey-Deucey (USA) | ok | ok |  |
-| Air Rescue I (USA) | fails | jam | CPU jammed at frame 1093 PC=$0056; known issue: 400/800/XL/XE: no BASIC, copy-protected A.E. |
+| Air Rescue I (USA) | fails | jam | CPU jammed at frame 1093 PC=$0056; known issue: 400/800/XL/XE: no BASIC, copy-protected disks |
 | Centipede (Europe) | ok | ok |  |
+| Sargon III (USA) (Opening Book Disk) (5.25 inch) | flagged | memo-pad | nothing booted |
+| Sargon III (USA) (Program Disk) (5.25 inch) | flagged | memo-pad | nothing booted |
+| Sargon III - Great Games and Chess Problems (USA) (5.25 inch) | fails | jam | CPU jammed at frame 3087 PC=$04AE; known issue: 400/800/XL/XE: no BASIC, copy-protected disks |
 
 ## Compared with reference libretro cores
 

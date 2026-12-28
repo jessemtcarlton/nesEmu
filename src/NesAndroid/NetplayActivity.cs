@@ -56,7 +56,7 @@ public class NetplayActivity : Activity
 
         var title = UiUtil.TitleText(this, "", 22);
         title.Text = "Netplay (rollback, 2-5 players)";
-        root.AddView(title);
+        root.AddView(HelpActivity.TitleRow(this, title, NesCore.Help.HelpTopics.AndroidNetplay)); // context help
 
         var modes = new LinearLayout(this) { Orientation = Orientation.Horizontal };
         _hostBtn = UiUtil.Btn(this, "Host");
@@ -73,12 +73,14 @@ public class NetplayActivity : Activity
         root.AddView(_info);
 
         _addr = new EditText(this) { Hint = "Host address, e.g. 192.168.1.20:" + NetplaySession.DefaultPort, Text = prefs.GetString(PrefAddr, "") };
+        UiUtil.StyleInput(this, _addr); // the control tokens (NesCore.Branding.ControlTokens)
         _addr.SetTextColor(UiUtil.Fg); _addr.SetHintTextColor(UiUtil.Dim);
         _addr.InputType = InputTypes.ClassText | InputTypes.TextVariationUri;
         _addr.SetSingleLine(true);
         root.AddView(_addr);
 
         _port = new EditText(this) { Hint = "Port", Text = prefs.GetInt(PrefPort, NetplaySession.DefaultPort).ToString(CultureInfo.InvariantCulture) };
+        UiUtil.StyleInput(this, _port); // the control tokens (NesCore.Branding.ControlTokens)
         _port.SetTextColor(UiUtil.Fg); _port.SetHintTextColor(UiUtil.Dim);
         _port.InputType = InputTypes.ClassNumber;
         root.AddView(_port);

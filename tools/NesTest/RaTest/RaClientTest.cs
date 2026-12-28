@@ -162,7 +162,7 @@ static class RaNesMemoryTest
 
 static class RaClientTest
 {
-    const string UA = "BeamRacer/1.0 (Windows 11) rcheevos/12.5.0";
+    internal const string UA = "BeamRacer/1.0 (Windows 11) rcheevos/12.5.0";
 
     static string GameJson(uint gameId, string rp = "Display:\\nLives @Number(0xH0013)") => $$"""
         {"Success":true,"GameId":{{gameId}},"Title":"Test Game","ConsoleId":7,"ImageIconUrl":"","RichPresenceGameId":{{gameId}},
@@ -179,7 +179,7 @@ static class RaClientTest
            ]}]}
         """;
 
-    static (int, string) DefaultHandler(Dictionary<string, string> f) => f.GetValueOrDefault("r") switch
+    internal static (int, string) DefaultHandler(Dictionary<string, string> f) => f.GetValueOrDefault("r") switch
     {
         "login2" when f.GetValueOrDefault("p") == "hunter2" || f.GetValueOrDefault("t") == "TOKEN123"
             => (200, """{"Success":true,"User":"Tester","Token":"TOKEN123","Score":100,"SoftcoreScore":7,"Messages":0}"""),

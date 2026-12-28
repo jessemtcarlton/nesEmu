@@ -8,8 +8,14 @@ using System.Text.RegularExpressions;
 /// <c>.byte</c> / <c>.word</c> / <c>.res n[,fill]</c>, <c>.include "file"</c>, <c>.assert expr, "message"</c>; <c>a:</c> forces
 /// absolute addressing; expressions take <c>$hex %bin 'c' decimal</c>, <c>+ - * / &amp; | ^ &lt;&lt; &gt;&gt;</c>, unary
 /// <c>&lt; &gt; - ~</c> and parentheses; <c>*</c> alone is the current address.
+/// <para>With <c>huc6280: true</c> it assembles for the PC Engine's HuC6280 (the built-in System Card, src/PceCore/SystemCard): the
+/// 65C02 additions (<c>(zp)</c>, <c>stz</c>, <c>bra</c>, <c>phx</c>, <c>trb</c> / <c>tsb</c>, <c>jmp (abs,x)</c>, <c>inc a</c>...), the
+/// Rockwell <c>rmbN</c> / <c>smbN zp</c> and <c>bbrN</c> / <c>bbsN zp, label</c>, and the HuC6280's own <c>tam</c> / <c>tma #n</c>,
+/// <c>st0</c> / <c>st1</c> / <c>st2 #n</c>, <c>tst #n, addr[, x]</c>, <c>tii</c> / <c>tdd</c> / <c>tin</c> / <c>tia</c> / <c>tai src, dst, len</c>,
+/// <c>bsr</c>, <c>sax</c> / <c>say</c> / <c>sxy</c>, <c>cla</c> / <c>clx</c> / <c>cly</c>, <c>csl</c> / <c>csh</c>, <c>set</c>. Zero page is
+/// logical 2000h-20FFh: an operand there (or below 100h) takes the zero-page form.</para>
 /// </summary>
-sealed partial class Asm6502
+sealed partial class Asm6502(bool huc6280 = false)
 {
     sealed class AsmException(string msg) : Exception(msg);
 
@@ -174,6 +180,90 @@ sealed partial class Asm6502
     enum Mode { Imp, Acc, Imm, Zp, ZpX, ZpY, Abs, AbsX, AbsY, Ind, IndX, IndY, Rel }
 
     static readonly Dictionary<string, Dictionary<Mode, byte>> Ops = BuildOps();
+    static readonly Dictionary<string, Dictionary<Mode, byte>> HuOps = BuildHuOps();
+
+    Dictionary<string, Dictionary<Mode, byte>> OpTable => huc6280 ? HuOps : Ops;
+
+    /// <summary>The HuC6280's table: the 6502's plus the 65C02's, the Rockwell bit instructions and its own.</summary>
+    static Dictionary<string, Dictionary<Mode, byte>> BuildHuOps()
+    {
+        var t = BuildOps();
+        void A(string n, Mode m, byte o) { if (!t.TryGetValue(n, out var d)) t[n] = d = new(); d[m] = o; }
+        foreach (var (n, b) in new[] { ("ora", 0x00), ("and", 0x20), ("eor", 0x40), ("adc", 0x60), ("sta", 0x80), ("lda", 0xA0), ("cmp", 0xC0), ("sbc", 0xE0) })
+            A(n, Mode.Ind, (byte)(b + 0x12));
+        A("bit", Mode.Imm, 0x89); A("bit", Mode.ZpX, 0x34); A("bit", Mode.AbsX, 0x3C);
+        A("stz", Mode.Zp, 0x64); A("stz", Mode.ZpX, 0x74); A("stz", Mode.Abs, 0x9C); A("stz", Mode.AbsX, 0x9E);
+        A("trb", Mode.Zp, 0x14); A("trb", Mode.Abs, 0x1C); A("tsb", Mode.Zp, 0x04); A("tsb", Mode.Abs, 0x0C);
+        A("inc", Mode.Acc, 0x1A); A("dec", Mode.Acc, 0x3A);
+        A("bra", Mode.Rel, 0x80); A("bsr", Mode.Rel, 0x44);
+        foreach (var (n, o) in new[] { ("phx", 0xDA), ("plx", 0xFA), ("phy", 0x5A), ("ply", 0x7A), ("cla", 0x62), ("clx", 0x82), ("cly", 0xC2),
+            ("sax", 0x22), ("say", 0x42), ("sxy", 0x02), ("csl", 0x54), ("csh", 0xD4), ("set", 0xF4) })
+            A(n, Mode.Imp, (byte)o);
+        // zero-page-only immediate forms
+        A("tam", Mode.Imm, 0x53); A("tma", Mode.Imm, 0x43); A("st0", Mode.Imm, 0x03); A("st1", Mode.Imm, 0x13); A("st2", Mode.Imm, 0x23);
+        return t;
+    }
+
+    /// <summary>The HuC6280's instructions with operand forms of their own; true when <paramref name="op"/> was one.</summary>
+    bool HuSpecial(string op, string arg)
+    {
+        if (op.Length == 4 && op[3] is >= '0' and <= '7' && op[..3] is "rmb" or "smb" or "bbr" or "bbs")
+        {
+            int bit = op[3] - '0';
+            var p = SplitArgs(arg);
+            int zp = Zp(Eval(p[0], false));
+            switch (op[..3])
+            {
+                case "rmb": Emit(bit << 4 | 0x07); Emit(zp); return true;
+                case "smb": Emit(bit << 4 | 0x87); Emit(zp); return true;
+            }
+            if (p.Count != 2) throw new AsmException(op + " takes a zero-page address and a label");
+            int target = Eval(p[1], false), d = target - (_pc + 3);
+            if (_pass == 2 && (d < -128 || d > 127)) throw new AsmException($"branch out of range ({d})");
+            Emit((op[2] == 'r' ? 0x0F : 0x8F) | bit << 4); Emit(zp); Emit(d & 0xFF);
+            return true;
+        }
+        if (op is "tii" or "tdd" or "tin" or "tia" or "tai")
+        {
+            var p = SplitArgs(arg);
+            if (p.Count != 3) throw new AsmException(op + " takes a source, a destination and a length");
+            Emit(op switch { "tii" => 0x73, "tdd" => 0xC3, "tin" => 0xD3, "tia" => 0xE3, _ => 0xF3 });
+            foreach (var e in p) { int v = Eval(e, false); Emit(v & 0xFF); Emit((v >> 8) & 0xFF); }
+            return true;
+        }
+        if (op == "tst")
+        {
+            var p = SplitArgs(arg);
+            if (p.Count is < 2 or > 3 || !p[0].StartsWith('#')) throw new AsmException("tst takes #value, address[, x]");
+            int imm = Byte(Eval(p[0][1..], false));
+            bool x = p.Count == 3 && p[2] is "x" or "X";
+            string key = _where + "#tst";
+            if (_pass == 1) _zpDecision[key] = TryEval(p[1]) is { } k && IsZp(k);
+            int a = Eval(p[1], false);
+            bool z = _zpDecision[key];
+            Emit(z ? (x ? 0xA3 : 0x83) : (x ? 0xB3 : 0x93)); Emit(imm);
+            Emit(z ? a & 0xFF : a & 0xFF);
+            if (!z) Emit((a >> 8) & 0xFF);
+            return true;
+        }
+        if (op == "jmp" && Regex.IsMatch(arg, @"^\((.*),\s*[xX]\)$"))
+        {
+            int v = Eval(Regex.Match(arg, @"^\((.*),\s*[xX]\)$").Groups[1].Value, false);
+            Emit(0x7C); Emit(v & 0xFF); Emit((v >> 8) & 0xFF);
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>A zero-page operand: below 100h, or (HuC6280) in the zero page at logical 2000h-20FFh.</summary>
+    // the HuC6280's zero page is logical 2000h-20FFh: there an address below 100h is the I/O page's (the VDC at 0000h), never the zero page
+    bool IsZp(int v) => huc6280 ? (v & 0xFF00) == 0x2000 : v is >= 0 and < 0x100;
+
+    int Zp(int v)
+    {
+        if (_pass == 2 && !IsZp(v)) throw new AsmException($"${v:X4} is not in the zero page");
+        return v & 0xFF;
+    }
 
     static Dictionary<string, Dictionary<Mode, byte>> BuildOps()
     {
@@ -213,7 +303,8 @@ sealed partial class Asm6502
 
     void Instruction(string op, string arg)
     {
-        if (!Ops.TryGetValue(op, out var modes)) throw new AsmException("unknown instruction " + op);
+        if (huc6280 && HuSpecial(op, arg)) return;
+        if (!OpTable.TryGetValue(op, out var modes)) throw new AsmException("unknown instruction " + op);
         string key = _where;
         if (arg.Length == 0 || arg.Equals("a", StringComparison.OrdinalIgnoreCase))
         {
@@ -233,13 +324,17 @@ sealed partial class Asm6502
             Emit(oi); Emit(Byte(Eval(arg[1..], false))); return;
         }
         var mx = Regex.Match(arg, @"^\((.*),\s*[xX]\)$");
-        if (mx.Success) { Emit(Need(modes, Mode.IndX, op)); Emit(Byte(Eval(mx.Groups[1].Value, false))); return; }
+        if (mx.Success) { Emit(Need(modes, Mode.IndX, op)); Emit(Zp(Eval(mx.Groups[1].Value, false))); return; }
         var my = Regex.Match(arg, @"^\((.*)\),\s*[yY]$");
-        if (my.Success) { Emit(Need(modes, Mode.IndY, op)); Emit(Byte(Eval(my.Groups[1].Value, false))); return; }
+        if (my.Success) { Emit(Need(modes, Mode.IndY, op)); Emit(Zp(Eval(my.Groups[1].Value, false))); return; }
+        if (huc6280 && op != "jmp" && arg.StartsWith('(') && arg.EndsWith(')') && modes.TryGetValue(Mode.Ind, out var ind))
+        {
+            Emit(ind); Emit(Zp(Eval(arg[1..^1], false))); return;
+        }
         if (op == "jmp" && arg.StartsWith('(') && arg.EndsWith(')'))
         {
             int v = Eval(arg[1..^1], false);
-            if (_pass == 2 && (v & 0xFF) == 0xFF) throw new AsmException("JMP ($xxFF) wraps within the page");
+            if (_pass == 2 && !huc6280 && (v & 0xFF) == 0xFF) throw new AsmException("JMP ($xxFF) wraps within the page");
             Emit(0x6C); Emit(v & 0xFF); Emit((v >> 8) & 0xFF); return;
         }
         Mode zp = Mode.Zp, ab = Mode.Abs;
@@ -256,7 +351,7 @@ sealed partial class Asm6502
         if (_pass == 1)
         {
             int? known = TryEval(e);
-            _zpDecision[key] = !forceAbs && known is >= 0 and < 0x100 && modes.ContainsKey(zp);
+            _zpDecision[key] = !forceAbs && known is { } kv && IsZp(kv) && modes.ContainsKey(zp);
         }
         int val = Eval(e, false);
         if (_zpDecision[key] && modes.TryGetValue(zp, out var oz)) { Emit(oz); Emit(val & 0xFF); }

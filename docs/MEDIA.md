@@ -48,6 +48,31 @@ The layer reads bytes; the cores understand formats. Plain sector images (`.d64`
 is at most 64 MiB in memory; a CD is read from its files instead (see "CD images" below: the bay's image for a disc holds its
 identity, the core reads sectors through `CdImage`).
 
+## Music files and playlists
+
+The music player's rips and playlists (`src/NesCore/Music`, `src/MusicCore`; manual: docs/site/manual/music-player.md) are not
+media, but they follow the same hostile-input rules. `MusicLimits` caps them: a file 32 MiB, an inflated VGZ or GSF program
+32 MiB, a playlist 1 MiB and 10000 entries, a line 4096 characters, a tag 512 characters, 256 tracks a file, 2 hours a track,
+4 levels of PSF `_lib`, and per GSF open 16 libraries loaded (each name once) and 64 MiB read and inflated for them
+(`MusicLimits.MaxLibLoads`, `MaxLibBytes`). A VGM's chip clock above its chip's range is refused (`VgmEngine.MaxClocks`), and a DAC stream's frequency (90h-95h) is held to
+1 MHz (`VgmEngine.MaxStreamHz`), so a stream costs the same work a sample whatever the log says. Every
+parser checks lengths against the bytes it has before it copies or allocates, every loop over file data has a bound, and a
+damaged file is refused with `InvalidDataException` (`MusicEngines.Open` turns a parser's slip into that too). A player whose
+engine throws in `Start` or `Render` ends that entry with its message and plays on.
+
+Playlist lines and `_lib` names resolve only inside the list's folder through **`PathRules.PlaylistFile`** (`src/NesCore/Media`,
+shared): no rooted, network or colon names, no `..` or empty parts, the extension the caller gives, a regular file, not a link
+and not reached through one (every folder on the way is checked: a junction or a directory symbolic link in the middle is
+refused, which the last-part check alone missed), and the caller's size cap if it has one. `MusicPlaylist.ResolveFile` passes
+the music extensions and `MusicLimits.MaxFileBytes`; the disk lists' `MediaSet.PlaylistFile` calls the same helper with its slot's
+extensions plus `.zip` and no size cap (a CD is read in place). On Android a list finds its names in its library folder (the
+documents, through their ids): `PathRules.IsRelativeName` checks the text first and `MusicPlaylist.Bind` finds each file, so a name
+that breaks the rules or is not there is kept as a missing entry. `MusicPlaylist.Text` writes a list back for the desktop and the
+Android app alike. There is one copy of these rules, in `PathRules`: the helper's
+message says "which is not a {what}", so the caller passes what the file has to be ("NES image", or the slot's extensions). `NesTest musictest`
+mutates each format's synthetic rip and playlists (bounded, with an allocation budget of 8 MB) and checks that a steady
+`Render` call allocates nothing after warm-up; its junction tests make and remove their own links.
+
 ## How a core adopts it
 
 ```csharp
@@ -139,8 +164,9 @@ and how much they may hold, in one place:
 
 - **Zips.** The images of one zip share a byte budget (`ZipBudget`, 256 MiB: `ZipLimits.MaxZipBytes`) and a count (16 images:
   `ZipLimits.MaxZipImages`). An entry that does not fit stops the reading there; the images before it stay, and the set's
-  `Problems` says how many were read (the apps show it). A damaged entry (bad deflate data, a size or CRC its header does not
-  match, more data than the header claims) is an `InvalidDataException`, never a cut. Each entry is also capped at one image (64 MiB).
+  `Problems` says how many were read (the apps show it). A damaged entry (bad deflate data or a CRC that does not match; an entry
+  holding more than its header says fails its CRC) is an `InvalidDataException`, never a cut. An entry holding less than its header
+  claims is read as it is (.NET stops at the data) and is accepted. Each entry is also capped at one image (64 MiB).
   The cores' zips (MSX, Commodore, Atari 8-bit) read through the same budget.
 - **Copy on write.** `MediaImage` keeps the original file's bytes and makes its working copy (`Data`) at the first write. Until then
   `Data` is the original's array; after a write it is the working copy, so a holder of the array from before the write reads the

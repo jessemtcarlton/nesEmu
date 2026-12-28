@@ -1,0 +1,7765 @@
+{
+  "set": "gba",
+  "name": "Game Boy Advance",
+  "date": "2026-12-27",
+  "tool": "NesTest gbatest --part library, 30 s per game, scripted input",
+  "source": "NesTest gbatest --json",
+  "games": [
+    {
+      "title": "007 - Everything or Nothing (USA, Europe) (En,Fr,De)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "007 - NightFire (USA, Europe) (En,Fr,De)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "2 Game Pack! - Matchbox Missions - Emergency Response + Air, Land and Sea Rescue (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "2 Game Pack! - Uno + Skip-Bo (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "2 Games in One! - Dr. Mario + Puzzle League (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "2 Games in One! - Gauntlet + Rampart (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "2 Games in One! - Marble Madness + Klax (USA)",
+      "status": "fails",
+      "check": "black",
+      "reason": "(pc 00000150, 37 different pictures)"
+    },
+    {
+      "title": "2 Games in One! - Paperboy + Rampage (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "2 Games in One! - Spy Hunter + Super Sprint (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "2006 FIFA World Cup - Germany 2006 (USA, Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "2K Sports - Major League Baseball 2K7 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "3 Game Pack! - Candy Land + Chutes and Ladders + Original Memory Game (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "3 Game Pack! - Ker Plunk! + Toss Across + Tip It (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "3 Game Pack! - Mouse Trap + Simon + Operation (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "3 Game Pack! - The Game of Life + Payday + Yahtzee (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "3 Games in One - Darts + Roll-a-Ball + Shuffle Bowl (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "3 Games in One! - Breakout + Centipede + Warlords (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "3 Games in One! - Super Breakout + Millipede + Lunar Lander (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "3 Games in One! - Yars' Revenge + Asteroids + Pong (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ace Combat Advance (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ace Lightning (Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Action Man - Robot Atak (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Activision Anthology (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Advance Guardian Heroes (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Advance Wars (USA) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Advance Wars 2 - Black Hole Rising (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Adventure of Tokyo Disney Sea (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Adventures of Jimmy Neutron Boy Genius vs. Jimmy Negatron, The (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Adventures of Jimmy Neutron Boy Genius, The - Attack of the Twonkies (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Adventures of Jimmy Neutron Boy Genius, The - Jet Fusion (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Aero the Acro-Bat (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Agassi Tennis Generation (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Agent Hugo - Roborumble (Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da,Fi)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Aggressive Inline (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "AirForce Delta Storm (USA) (En,Ja,Fr,De)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Aka-chan Doubutsuen (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Aladdin (USA) (En,Fr,De,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Aleck Bordon Adventure - Tower & Shaft Advance (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Alex Rider - Stormbreaker (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Alien Hominid (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Alienators - Evolution Continues (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "All Grown Up! - Express Yourself (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "All-Star Baseball 2003 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "All-Star Baseball 2004 Featuring Derek Jeter (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Altered Beast - Guardian of the Realms (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Amazing Virtual Sea-Monkeys, The (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "American Bass Challenge (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "American Dragon - Jake Long - Rise of the Huntsclan (USA, Europe) (En,Fr,De,Es,It)",
+      "status": "fails",
+      "check": "black",
+      "reason": "(pc 00000184, 35 different pictures)"
+    },
+    {
+      "title": "American Idol (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "American Tail, An - Fievel's Gold Rush (USA) (En,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Angel Collection - Mezase! Gakuen no Fashion Leader (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Angel Collection 2 - Pichimo ni Narou (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Angelique (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Animal Mania - Dokidoki Aishou Check (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Animal Snap - Rescue Them 2 by 2 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Animal Yokochou - Doki Doki Kyuushutsu Daisakusen! no Maki (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Animal Yokochou - Doki Doki Shinkyuu Shiken! no Maki (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Animaniacs - Lights, Camera, Action! (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ant Bully, The (USA) (En,Fr)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Antz - Extreme Racing (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ao-Zora to Nakama-tachi - Yume no Bouken (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Archer Maclean's 3D Pool (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Arctic Tale (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Army Men - Operation Green (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Army Men - Turf Wars (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Army Men Advance (USA, Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Around the World in 80 Days (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Arthur and the Invisibles (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ashita no Joe - Makka ni Moeagare! (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Asterix & Obelix - Bash Them All! (Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Asterix & Obelix XXL (Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Astro Boy - Omega Factor (USA) (En,Ja,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Atari Anniversary Advance (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Atlantis - The Lost Empire (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Atomic Betty (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "ATV - Quad Power Racing (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "ATV - Thunder Ridge Riders (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Avatar - The Last Airbender (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Avatar - The Last Airbender - The Burning Earth (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Azumanga Daiou Advance (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Babar to the Rescue (USA) (En,Fr,Es)",
+      "status": "fails",
+      "check": "black",
+      "reason": "(pc 0801BBC0, 52 different pictures)"
+    },
+    {
+      "title": "Back to Stone (USA) (En,Fr)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Back Track (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Backyard Baseball (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Backyard Baseball 2006 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Backyard Basketball (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Backyard Football (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Backyard Football 2006 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Backyard Hockey (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Backyard Skateboarding (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Backyard Sports - Baseball 2007 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Backyard Sports - Basketball 2007 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Backyard Sports - Football 2007 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Bakuten Shoot Beyblade - Gekitou! Saikyou Blader (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Bakuten Shoot Beyblade 2002 - Gekisen! Team Battle!! Kouryuu no Shou - Daichi Hen (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Bakuten Shoot Beyblade 2002 - Gekisen! Team Battle!! Seiryuu no Shou - Takao Hen (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Bakuten Shoot Beyblade 2002 - Ikuze! Bakutou! Chou Jiryoku Battle!! (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Baldur's Gate - Dark Alliance (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ballistic - Ecks vs. Sever (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Banjo-Kazooie - Grunty's Revenge (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Banjo-Pilot (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Barbie - The Princess and the Pauper (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Barbie and the Magic of Pegasus (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Barbie as The Island Princess (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Barbie Diaries, The - High School Mystery (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Barbie Horse Adventures - Blue Ribbon Race (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Barbie in the 12 Dancing Princesses (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Barbie Software - Groovy Games (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Barnyard (USA)",
+      "status": "fails",
+      "check": "black",
+      "reason": "(pc 0808DEF8, 35 different pictures)"
+    },
+    {
+      "title": "Baseball Advance (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Bass Tsuri Shiyouze! - Tournament wa Senryaku da! (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Batman - Rise of Sin Tzu (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Batman - Vengeance (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Batman Begins (USA, Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Battle B-Daman (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Battle B-Daman - Fire Spirits! (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Battle X Battle - Kyodai Gyo Densetsu (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "BattleBots - Beyond the BattleBox (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "BattleBots - Design & Destroy (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "BB Ball (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Beast Shooter - Mezase Beast King! (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Bee Game, The (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Berenstain Bears and the Spooky Old Tree, The (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Best Play Pro Yakyuu (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Beyblade G-Revolution (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Beyblade V-Force - Ultimate Blader Jam (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Bibi Blocksberg - Der Magische Hexenkreis (Germany)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Bibi und Tina - Ferien auf dem Martinshof (Germany) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Bible Game, The (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Big Mutha Truckers (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Bionicle (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Bionicle - Matoran Adventures (USA, Europe) (En,Fr,De,Es,It,Nl,Sv,Da)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Bionicle - Maze of Shadows (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Bionicle Heroes (USA) (En,Fr,De,Es,It,Da)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "bit Generations - Boundish (Japan) (En)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "bit Generations - Coloris (Japan) (En)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "bit Generations - Dialhex (Japan) (En)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "bit Generations - Digidrive (Japan) (En)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "bit Generations - Dotstream (Japan) (En)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "bit Generations - Orbital (Japan) (En)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "bit Generations - Soundvoyager (Japan) (En)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Black Belt Challenge (Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Black Black - Bura Bura (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Black Matrix Zero (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Blackthorne (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Blades of Thunder (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Bleach Advance - Kurenai ni Somaru Soul Society (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Blender Bros. (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "BMX Trick Racer (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Board Game Classics (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Boboboubo Boubobo - 9 Kyoku Senshi Gag Yuugou (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Boboboubo Boubobo - Bakutou Hajike Taisen (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Boboboubo Boubobo - Maji de!! Shinken Battle (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Boboboubo Boubobo - Ougi 87.5 Bakuretsu Hanage Shinken (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Boktai - The Sun Is in Your Hand (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "[This game's solar sensor is not emulated (the gauge stays dark)]"
+    },
+    {
+      "title": "Boktai 2 - Solar Boy Django (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "[This game's solar sensor is not emulated (the gauge stays dark)]"
+    },
+    {
+      "title": "Boku wa Koukuu Kanseikan (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Bomberman Jetters - Densetsu no Bomberman (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Bomberman Jetters - Game Collection (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Bomberman Max 2 - Blue Advance (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Bomberman Max 2 - Red Advance (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Bomberman Tournament (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Bookworm (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Bouken Yuuki Pluster World - Densetsu no Plust Gate (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Bouken Yuuki Pluster World - Densetsu no Plust Gate EX (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Bouken Yuuki Pluster World - Pluston GP (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Bouken-ou Beet - Busters Road (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Boukyaku no Senritsu (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Boulder Dash EX (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Boxing Fever (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Bratz (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Bratz - Babyz (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Bratz - Forever Diamondz (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Bratz - Rock Angelz (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Bratz - The Movie (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Breath of Fire (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Breath of Fire II (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Britney's Dance Beat (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Broken Sword - The Shadow of the Templars (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Brother Bear (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Bruce Lee - Return of the Legend (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Bubble Bobble - Old & New (USA)",
+      "status": "fails",
+      "check": "black",
+      "reason": "(pc 00000184, 2 different pictures)"
+    },
+    {
+      "title": "Buffy the Vampire Slayer - Wrath of the Darkhul King (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Butt-Ugly Martians - B.K.M. Battles (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Cabbage Patch Kids - The Patch Puppy Rescue (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Cabela's Big Game Hunter (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Cabela's Big Game Hunter - 2005 Adventures (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Caesars Palace Advance - Millennium Gold Edition (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Calciobit (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Camp Lazlo - Leaky Lake Games (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Capcom Classics Mini Mix (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Captain Tsubasa - Eikou no Kiseki (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Car Battler Joe (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Card Party (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Cardcaptor Sakura - Sakura Card de Mini Game (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Cardcaptor Sakura - Sakura Card Hen - Sakura to Card to Otomodachi (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Care Bears - The Care Quest (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Carrera Power Slide (Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Cars (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Cars - Mater-National Championship (USA) (En,Fr)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Cartoon Network Block Party (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Cartoon Network Speedway (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Casper (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Castlevania - Aria of Sorrow (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Castlevania - Circle of the Moon (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Castlevania - Harmony of Dissonance (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Cat in the Hat, The (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Catwoman (USA, Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Catz (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Charlie and the Chocolate Factory (USA) (En,Fr,Es,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Charlotte's Web (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Cheetah Girls, The (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Chessmaster (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Chicken Little (USA, Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Chicken Shoot (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Chicken Shoot 2 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Chobits for Game Boy Advance - Atashi Dake no Hito (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Chocobo Land - A Game of Dice (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Chronicles of Narnia, The - The Lion, the Witch and the Wardrobe (USA, Europe) (En,Fr,De,Es,It,Nl,Sv,Da)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "ChuChu Rocket! (USA) (En,Ja,Fr,De,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "CIMA - The Enemy (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Cinderella - Magical Dreams (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Cinnamon Game Series 2 - Yume no Daibouken (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Cinnamon Game Series 3 - Fuwafuwa Daisakusen (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Cinnamoroll - Koko ni Iru yo (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Classic NES Series - Bomberman (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Classic NES Series - Castlevania (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Classic NES Series - Donkey Kong (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Classic NES Series - Dr. Mario (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Classic NES Series - Excitebike (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Classic NES Series - Ice Climber (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Classic NES Series - Metroid (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Classic NES Series - Pac-Man (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Classic NES Series - Super Mario Bros. (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Classic NES Series - The Legend of Zelda (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Classic NES Series - Xevious (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Classic NES Series - Zelda II - The Adventure of Link (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Cocoto - Kart Racer (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Cocoto - Platform Jumper (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Codename - Kids Next Door - Operation S.O.D.A. (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Colin McRae Rally 2.0 (USA) (En,Fr,De)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Columns Crown (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Combat Choro Q - Advance Daisakusen (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Comix Zone (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Contra Advance - The Alien Wars EX (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Corvette (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Crash Bandicoot - The Huge Adventure (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Crash Bandicoot 2 - N-Tranced (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Crash Bandicoot Purple - Ripto's Rampage (USA) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Crash Nitro Kart (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Crash of the Titans (USA) (En,Fr)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Crayon Shin-chan - Arashi o Yobu Cinemaland no Daibouken! (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Crayon Shin-chan - Densetsu o Yobu Omake no Miyako Shockgaan! (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Crazy Chase (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Crazy Frog Racer (Europe) (En,Fr,De,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Crazy Taxi - Catch a Ride (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Creatures (Europe) (En,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Croket! - Yume no Banker Survival! (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Croket! 2 - Yami no Bank to Banqueen (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Croket! 3 - Granu Oukoku no Nazo (Japan)",
+      "status": "fails",
+      "check": "black",
+      "reason": "(pc 080BDCE6, 42 different pictures)"
+    },
+    {
+      "title": "Croket! 4 - Bank no Mori no Mamorigami (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Croket! Great - Toki no Boukensha (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Crouching Tiger, Hidden Dragon (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Cruis'n Velocity (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Crushed Baseball (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "CT Special Forces (USA) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "CT Special Forces 2 - Back in the Trenches (USA) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "CT Special Forces 3 - Bioterror (Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "fails",
+      "check": "black",
+      "reason": "(pc 00000184, 19 different pictures)"
+    },
+    {
+      "title": "Cubix - Robots for Everyone - Clash 'N Bash (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Curious George (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Custom Robo GX (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Cyberdrive Zoids - Kijuu no Senshi Hyuu (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dai-mahjong. (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Daigassou! Band-Brothers - Request Selection (Japan) (DS Expansion Cartridge)",
+      "status": "fails",
+      "check": "blank",
+      "reason": "(pc 08AECB94, 1 different pictures)"
+    },
+    {
+      "title": "Daisenryaku for Game Boy Advance (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Daisuki Teddy (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dan Doh!! Tobase Shouri no Smile Shot (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dan Doh!! Xi (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dancing Sword - Senkou (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Danny Phantom - The Ultimate Enemy (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Danny Phantom - Urban Jungle (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Daredevil (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Darius R (Japan) (En)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dark Arena (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dave Mirra Freestyle BMX 2 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dave Mirra Freestyle BMX 3 (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "David Beckham Soccer (USA) (En,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Davis Cup (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dead to Rights (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Deal or No Deal (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Defender (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Defender of the Crown (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "DemiKids - Dark Version (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "DemiKids - Light Version (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Demon Driver - Time to Burn Rubber! (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Denki Blocks! (USA) (En,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Densetsu no Stafy (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Densetsu no Stafy 2 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Densetsu no Stafy 3 (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Derby Stallion Advance (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Desert Strike Advance (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dexter's Laboratory - Chess Challenge (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dexter's Laboratory - Deesaster Strikes! (USA) (En,Fr,De,Es,It) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Di Gi Charat - DigiCommunication (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Diadroids World - Evil Teikoku no Yabou (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "DigiCommunication Nyo - Datou! Black Gemagema Dan (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Digimon - Battle Spirit (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Digimon - Battle Spirit 2 (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Digimon Racing (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dinotopia - The Timestone Pirates (USA, Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Disney Princess (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Disney Princess - Royal Adventure (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Disney Sports - Basketball (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Disney Sports - Football (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Disney Sports - Motocross (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Disney Sports - Skateboarding (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Disney Sports - Snowboarding (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Disney Sports - Soccer (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Disney's Game + TV Episode - Lizzie McGuire 2 - Lizzie Diaries (USA) (En,Fr)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Disney's Party (USA, Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "DK - King of Swing (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dogz (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dogz - Fashion (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dogz 2 (USA) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dokapon - Monster Hunter (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dokidoki Cooking Series 1 - Komugi-chan no Happy Cake (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dokidoki Cooking Series 2 - Gourmet Kitchen - Suteki na Obentou (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dokodemo Taikyoku - Yakuman Advance (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Domo-kun no Fushigi Television (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Don-chan Puzzle - Hanabi de Doon! Advance (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Donald Duck Advance (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Donkey Kong Country (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Donkey Kong Country 2 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Donkey Kong Country 3 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Doom (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Doom II (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dora the Explorer - Dora's World Adventure! (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dora the Explorer - Super Spies (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dora the Explorer - Super Star Adventures! (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dora the Explorer - The Search for the Pirate Pig's Treasure (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Doraemon - Dokodemo Walker (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Doraemon - Midori no Wakusei Dokidoki Daikyuushutsu! (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Double Dragon Advance (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Doubutsu-jima no Chobigurumi (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Doubutsu-jima no Chobigurumi 2 - Tama-chan Monogatari (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Downforce (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dr. Muto (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dr. Seuss' The Cat in the Hat (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dr. Sudoku (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dragon Ball - Advanced Adventure (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dragon Ball GT - Transformation (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dragon Ball Z - Buu's Fury (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dragon Ball Z - Collectible Card Game (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dragon Ball Z - Supersonic Warriors (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dragon Ball Z - Taiketsu (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dragon Ball Z - The Legacy of Goku (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dragon Ball Z - The Legacy of Goku II (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dragon Drive - World D Break (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dragon Quest Characters - Torneko no Daibouken 2 Advance - Fushigi no Dungeon (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dragon Quest Characters - Torneko no Daibouken 3 Advance - Fushigi no Dungeon (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dragon Quest Monsters - Caravan Heart (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dragon Tales - Dragon Adventures (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dragon's Rock (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Drake & Josh (USA) (En,Fr)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Drill Dozer (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "[This game's rumble is not emulated]"
+    },
+    {
+      "title": "Driv3r (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Driven (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Driver 2 Advance (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Drome Racers (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Droopy's Tennis Open (Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dual Blades (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Duel Masters (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Duel Masters - Kaijudo Showdown (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Duel Masters - Sempai Legends (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Duel Masters - Shadow of the Code (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Duel Masters 2 - Invincible Advance (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Duel Masters 2 - Kirifuda Shoubu Ver. (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Duel Masters 3 (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Duke Nukem Advance (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dungeons & Dragons - Eye of the Beholder (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Dynasty Warriors Advance (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "E.T. - The Extra-Terrestrial (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Earthworm Jim (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Earthworm Jim 2 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ecks vs Sever (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ed, Edd n Eddy - Jawbreakers! (USA) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ed, Edd n Eddy - The Mis-Edventures (USA) (En,Fr)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Egg Mania (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Elemix! (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Elevator Action - Old & New (Japan)",
+      "status": "fails",
+      "check": "black",
+      "reason": "(pc 00000184, 2 different pictures)"
+    },
+    {
+      "title": "Elf - The Movie (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Elf Bowling 1 & 2 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Enchanted - Once Upon Andalasia (USA) (En,Fr)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Eragon (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Erementar Gerad - Tozasareshi Uta (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "ESPN Final Round Golf 2002 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "ESPN Great Outdoor Games - Bass 2002 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "ESPN International Winter Sports 2002 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "ESPN Winter X-Games Snowboarding 2002 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "ESPN X-Games Skateboarding (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "European Super League (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "everGirl (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "EX Monopoly (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Extreme Ghostbusters - Code Ecto-1 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Extreme Skate Adventure (USA) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Eyeshield 21 - DevilBats DevilDays (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "EZ-Talk - Shokyuu Hen 1 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "EZ-Talk - Shokyuu Hen 2 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "EZ-Talk - Shokyuu Hen 3 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "EZ-Talk - Shokyuu Hen 4 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "EZ-Talk - Shokyuu Hen 5 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "EZ-Talk - Shokyuu Hen 6 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "F-14 Tomcat (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "F-Zero - Climax (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "F-Zero - GP Legend (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "F-Zero - Maximum Velocity (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "F1 2002 (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "F24 Stealth Fighter (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Fairly OddParents!, The - Breakin' da Rules (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Fairly OddParents!, The - Clash with the Anti-World (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Fairly OddParents!, The - Enter the Cleft (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Fairly OddParents!, The - Shadow Showdown (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Famicom Mini 08 - Mappy (Japan) (En)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Famicom Mini 10 - Star Soldier (Japan) (En)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Famicom Mini 11 - Mario Bros. (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Famicom Mini 12 - Clu Clu Land (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Famicom Mini 13 - Balloon Fight (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Famicom Mini 14 - Wrecking Crew (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Famicom Mini 16 - Dig Dug (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Famicom Mini 17 - Takahashi Meijin no Bouken-jima (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Famicom Mini 18 - Makaimura (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Famicom Mini 19 - Twin Bee (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Famicom Mini 20 - Ganbare Goemon! - Karakuri Douchuu (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Famicom Mini 21 - Super Mario Bros. 2 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Famicom Mini 22 - Nazo no Murasame Jou (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Famicom Mini 24 - Hikari Shinwa - Palthena no Kagami (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Famicom Mini 26 - Famicom Mukashibanashi - Shin Onigashima - Zen, Kouhen (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Famicom Mini 27 - Famicom Tantei Club - Kieta Koukeisha - Zen, Kouhen (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Famicom Mini 28 - Famicom Tantei Club Part II - Ushiro ni Tatsu Shoujo - Zen, Kouhen (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Famicom Mini 30 - SD Gundam World - Gachapon Senshi Scramble Wars (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Family Feud (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Family Tennis Advance (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Famista Advance (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Fancy Pocket (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Fantastic 4 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Fantastic 4 - Flame On (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Fantastic Children (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Fantastic Maerchen - Cake-ya-san Monogatari + Doubutsu Chara Navi Uranai - Kosei Shinri Gaku (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Fear Factor - Unleashed (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Field of Nine - Digital Edition 2001 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "FIFA Soccer 06 (USA, Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "FIFA Soccer 07 (USA, Europe) (En,Fr,De,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "FIFA Soccer 2003 (USA, Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "FIFA Soccer 2004 (USA, Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "FIFA Soccer 2005 (USA, Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "FightBox (Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "FILA Decathlon (Europe) (En,Fr,De,Es,It,Sv)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Final Fantasy I & II - Dawn of Souls (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Final Fantasy IV Advance (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Final Fantasy Tactics Advance (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Final Fantasy V Advance (USA)",
+      "status": "fails",
+      "check": "black",
+      "reason": "(pc 00000150, 37 different pictures)"
+    },
+    {
+      "title": "Final Fantasy VI Advance (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Final Fight One (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Finding Nemo (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Finding Nemo - The Continuing Adventures (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Fire Emblem (USA, Australia)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Fire Emblem - Fuuin no Tsurugi (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Fire Emblem - The Sacred Stones (USA, Australia)",
+      "status": "fails",
+      "check": "black",
+      "reason": "(pc 00000184, 40 different pictures)"
+    },
+    {
+      "title": "Fire Pro Wrestling (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Fire Pro Wrestling 2 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Flintstones, The - Big Trouble in Bedrock (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Flushed Away (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ford Racing 3 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Formation Soccer 2002 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Fortress (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Foster's Home for Imaginary Friends (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Franklin the Turtle (USA) (En,Fr,De,Es,It,Sv,No,Da,Fi)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Franklin's Great Adventures (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Freekstyle (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Frogger Advance - The Great Quest (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Frogger's Adventures - Temple of the Frog (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Frogger's Adventures 2 - The Lost Wand (USA) (En,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Frogger's Journey - The Forgotten Relic (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "From TV Animation One Piece - Mezase! King of Berry (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "From TV Animation One Piece - Nanatsu-jima no Daihihou (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Fruits Mura no Doubutsu-tachi (Japan) (Rev 2)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Fushigi no Kuni no Alice (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Fushigi no Kuni no Angelique (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Futari wa Pretty Cure - Arienaai! Yume no Sono wa Daimeikyuu (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Futari wa Pretty Cure Max Heart - Maji Maji! Fight de IN Janai (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Gachasute! Dino Device - Blue (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Gachasute! Dino Device - Red (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Gachasute! Dino Device 2 - Dragon (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Gachasute! Dino Device 2 - Phoenix (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Gachinko Pro Yakyuu (Japan)",
+      "status": "fails",
+      "check": "black",
+      "reason": "(pc 08089BB6, 36 different pictures)"
+    },
+    {
+      "title": "Gadget Racers (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Gakkou no Kaidan - Hyakuyoubako no Fuuin (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Gakkou o Tsukurou!! Advance (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Gakuen Alice - Dokidoki Fushigi Taiken (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Gakuen Senki Muryou (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Galaxy Angel Game Boy Advance - Moridakusan Tenshi no Full-Course - Okawari Jiyuu (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Galidor - Defenders of the Outer Dimension (USA) (En,Fr,De,Es,It,Nl,Sv,Da)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Gambler Densetsu Tetsuya - Yomigaeru Densetsu (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Game & Watch Gallery 4 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Game Boy Wars Advance 1+2 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Games Explosion! (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ganbare! Dodge Fighters (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Garfield - The Search for Pooky (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Garfield and His Nine Lives (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Gauntlet - Dark Legacy (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Gegege no Kitarou - Kikiippatsu! Youkai Rettou (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Gekido Advance - Kintaro's Revenge (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Gekitou Densetsu Noah - Dream Management (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Gem Smashers (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Genseishin Justirisers - Souchaku! Hoshi no Senshi-tachi (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Gensou Maden Saiyuuki - Hangyaku no Toushin-taishi (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Gensou Suikoden - Card Stories (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Get Ride! Amdriver - Senkou no Hero Tanjou! (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Get Ride! Amdriver - Shutsugeki! Battle Party (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Get! - Boku no Mushi Tsukamaete (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "GetBackers Dakkanya - Jagan Fuuin! (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "GetBackers Dakkanya - Jigoku no Scaramouche (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "GetBackers Dakkanya - Metropolis Dakkan Sakusen! (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ghost Rider (USA, Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ghost Trap (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Global Star - Sudoku Fever (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Glucoboy (Australia)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Go! Go! Beckham! - Adventure on Soccer Island (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Godzilla - Domination! (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Goemon - New Age Shutsudou! (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Golden Nugget Casino (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Golden Sun (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Golden Sun - The Lost Age (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Gradius Galaxies (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Grand Theft Auto (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Green Eggs and Ham by Dr. Seuss (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Greg Hastings' Tournament Paintball Max'd (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Gremlins - Stripe vs Gizmo (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Grim Adventures of Billy & Mandy, The (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Groove Adventure Rave - Hikari to Yami no Daikessen (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "GT Advance - Championship Racing (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "GT Advance 2 - Rally Racing (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "GT Advance 3 - Pro Concept Racing (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "GT Racers (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Guilty Gear X - Advance Edition (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Gumby vs. the Astrobots (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Gunstar Super Heroes (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Guranbo (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Guru Logic Champ (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Gyakuten Saiban (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Gyakuten Saiban 2 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Gyakuten Saiban 3 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hachiemon (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hagane no Renkinjutsushi - Meisou no Rondo (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hagane no Renkinjutsushi - Omoide no Sonata (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hajime no Ippo - The Fighting! (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hamepane - Tokyo Mew Mew (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hamster Club 4 - Shigetchi Daidassou (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hamster Monogatari 2 GBA (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hamster Monogatari 3 GBA (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hamster Monogatari 3EX 4 Special (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hamster Monogatari Collection (Japan)",
+      "status": "fails",
+      "check": "blank",
+      "reason": "(pc 08002A42, 13 different pictures)"
+    },
+    {
+      "title": "Hamster Paradise - Pure Heart (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hamster Paradise Advanchu (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hamtaro - Ham-Ham Games (Japan, USA) (En,Ja)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hamtaro - Ham-Ham Heartbreak (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hamtaro - Rainbow Rescue (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hanabi Hyakkei Advance (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hanafuda Trump Mahjong - Depachika Wayouchuu (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Happy Feet (USA) (En,Fr)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hardcore Pinball (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hardcore Pool (Europe) (En,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Harlem Globetrotters - World Tour (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Harobots - Robo Hero Battling!! (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Harry Potter - Quidditch World Cup (USA, Europe) (En,Fr,De,Es,It,Nl,Da)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Harry Potter and the Chamber of Secrets (USA, Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Harry Potter and the Goblet of Fire (USA, Europe) (En,Fr,De,Es,It,Nl,Da)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Harry Potter and the Order of the Phoenix (USA, Europe) (En,Fr,De,Es,It,Nl,Da)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Harry Potter and the Prisoner of Azkaban (USA, Europe) (En,Fr,De,Es,It,Nl,Da)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Harry Potter and the Sorcerer's Stone (USA, Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Harvest Moon - Friends of Mineral Town (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Harvest Moon - More Friends of Mineral Town (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hatena Satena (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Heidi - The Game (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hello Kitty - Happy Party Pals (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hello Kitty Collection - Miracle Fashion Maker (Japan)",
+      "status": "fails",
+      "check": "black",
+      "reason": "(pc 080427CA, 2 different pictures)"
+    },
+    {
+      "title": "Hello! Idol Debut - Kids Idol Ikusei Game (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Herbie - Fully Loaded (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hey Arnold! - The Movie (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hi Hi Puffy AmiYumi - Kaznapped! (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Higanbana (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "High Heat Major League Baseball 2002 (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "High Heat Major League Baseball 2003 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "High School Musical - Livin' the Dream (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hikaru no Go (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hikaru no Go 2 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hime Kishi Monogatari - Princess Blue (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hobbit, The - The Prelude to the Lord of the Rings (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Home on the Range (USA) (En,Fr)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Horsez (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hot Potato! (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hot Wheels - All Out (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hot Wheels - Burnin' Rubber (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hot Wheels - Stunt Track Challenge (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hot Wheels - Velocity X (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hot Wheels - World Race (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hudson Best Collection Vol. 1 - Bomberman Collection (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hudson Best Collection Vol. 2 - Lode Runner Collection (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hudson Best Collection Vol. 3 - Action Collection (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hudson Best Collection Vol. 4 - Nazotoki Collection (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hudson Best Collection Vol. 5 - Shooting Collection (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hudson Best Collection Vol. 6 - Bouken-jima Collection (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hugo - Bukkazoom! (Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da,Fi,Pl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hugo - The Evil Mirror (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Hunter X Hunter - Minna Tomodachi Daisakusen!! (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "I Spy Challenger! (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ice Age (USA) (En,Fr,Es)",
+      "status": "fails",
+      "check": "black",
+      "reason": "(pc 08013458, 18 different pictures)"
+    },
+    {
+      "title": "Ice Age 2 - The Meltdown (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ice Nine (USA, Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ignition Collection - Volume 1 (Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "IK+ (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Incredible Hulk, The (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Incredibles, The (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Incredibles, The - Rise of the Underminer (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Initial D - Another Stage (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Inspector Gadget - Advance Mission (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Inspector Gadget Racing (Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "International Karate Advanced (Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "International Superstar Soccer (Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "International Superstar Soccer Advance (Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Inukko Club (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Inuyasha - Naraku no Wana! Mayoi no Mori no Shoutaijou (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Invader (Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Invincible Iron Man, The (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Iridion 3D (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Iridion II (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Iron Kid (Korea)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Island Xtreme Stunts (USA, Europe) (En,Fr,De,Es,It,Nl,Sv,Da)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Isseki Hatchou - Kore 1ppon de 8shurui! (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "It's Mr. Pants (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "J.League Pocket (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "J.League Pocket 2 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "J.League Pro Soccer Club o Tsukurou! Advance (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "J.League Winning Eleven Advance 2002 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Jackie Chan Adventures - Legend of the Dark Hand (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Jajamaru Jr. Denshouki - Jalecolle mo Arisourou (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "James Pond - Codename Robocod (USA) (En,Fr,Es,Pt)",
+      "status": "fails",
+      "check": "black",
+      "reason": "(pc 0800CB46, 8 different pictures)"
+    },
+    {
+      "title": "Jazz Jackrabbit (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Jet Grind Radio (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Jimmy Neutron - Boy Genius (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Jinsei Game Advance (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Jissen Pachi-Slot Hisshouhou! - Juuou Advance (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Jonny Moseley Mad Trix (USA, Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Juka and the Monophonic Menace (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Jungle Book, The (USA) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Jurassic Park III - Island Attack (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Jurassic Park III - Park Builder (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Jurassic Park III - The DNA Factor (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Jurassic Park Institute Tour - Dinosaur Rescue (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Justice League - Chronicles (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Justice League - Injustice for All (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Justice League Heroes - The Flash (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "K-1 Pocket Grand Prix (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "K-1 Pocket Grand Prix 2 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Kaeru B Back (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Kaiketsu Zorori to Mahou no Yuuenchi - Ohimesama o Sukue! (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Kamaitachi no Yoru Advance (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Kami no Kijutsu - Illusion of the Evil Eyes (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "KAO the Kangaroo (USA) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Kappa no Kai-kata - Kaatan Daibouken! (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Karnaaj Rally (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Kawa no Nushi Tsuri 3 & 4 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Kawa no Nushi Tsuri 5 - Fushigi no Mori kara (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Kawaii Pet Game Gallery (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Kawaii Pet Game Gallery 2 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Kawaii Pet Shop Monogatari 3 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Keitai Denjuu Telefang 2 - Power (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Keitai Denjuu Telefang 2 - Speed (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Kelly Slater's Pro Surfer (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Keroro Gunsou - Taiketsu! Gekisou Keronprix Daisakusen de Arimasu!! (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Kessaku Sen! - Ganbare Goemon 1, 2 - Yuki Hime to Magginesu (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Kid Paddle (Europe) (Fr,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Kid's Cards (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Kidou Gekidan Haro Ichiza - Haro no Puyo Puyo (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Kidou Senshi Gundam - Seed Destiny (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Kidou Senshi Gundam Seed - Tomo to Kimi to Koko de. (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Kidou Tenshi Angelic Layer - Misaki to Yume no Tenshi-tachi (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Kill Switch (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Killer 3D Pool (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Kim Possible - Revenge of Monkey Fist (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Kim Possible 2 - Drakken's Demise (USA) (En,Fr)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Kim Possible 3 - Team Possible (USA) (En,Fr)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "King of Fighters EX 2, The - Howling Blood (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "King of Fighters EX, The - NeoBlood (USA) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Kingdom Hearts - Chain of Memories (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Kinniku Banzuke - Kimero! Kiseki no Kanzen Seiha (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Kinniku Banzuke - Kongou-kun no Daibouken! (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Kirby & The Amazing Mirror (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Kirby - Nightmare in Dream Land (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Kisekko Gurumii - Chesty to Nuigurumi-tachi no Mahou no Bouken (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Kiss x Kiss - Seirei Gakuen (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Kiwame Mahjong Deluxe - Mirai Senshi 21 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Klonoa - Empire of Dreams (USA)",
+      "status": "fails",
+      "check": "black",
+      "reason": "(pc 000001A4, 39 different pictures)"
+    },
+    {
+      "title": "Klonoa 2 - Dream Champ Tournament (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Klonoa Heroes - Densetsu no Star Medal (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Knights' Kingdom (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Koala Brothers - Outback Adventures (USA) (En,Fr,De,Es,It,Nl,Pt,Da)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Koinu to Issho - Aijou Monogatari (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Koinu to Issho 2 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Koinu-chan no Hajimete no Osanpo - Koinu no Kokoro Ikusei Game (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Konami Collector's Series - Arcade Advanced (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Konami Krazy Racers (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Konchuu Monster - Battle Master (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Konchuu Monster - Battle Stadium (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Konchuu no Mori no Daibouken - Fushigi na Sekai no Juunin-tachi (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Kong - King of Atlantis (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Kong - The 8th Wonder of the World (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Kong - The Animated Series (USA) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Konjiki no Gashbell!! - Makai no Bookmark (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Konjiki no Gashbell!! - Unare! Yuujou no Zakeru 2 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Konjiki no Gashbell!! The Card Battle for GBA (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Konjiki no Gashbell!! Yuujou no Zakeru - Dream Tag Tournament (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Korokoro Puzzle - Happy Panecchu! (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "[This game's tilt sensor is not emulated]"
+    },
+    {
+      "title": "Kotoba no Puzzle - Mojipittan Advance (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Kouchuu Ouja Mushiking - Greatest Champion e no Michi (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Koukou Juken Advance Series Eigo Koubun Hen - 26 Units Shuuroku (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Koukou Juken Advance Series Eijukugo Hen - 650 Phrases Shuuroku (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Koukou Juken Advance Series Eitango Hen - 2000 Words Shuuroku (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Kunio-kun Nekketsu Collection 1 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Kunio-kun Nekketsu Collection 2 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Kunio-kun Nekketsu Collection 3 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Kurohige no Golf Shiyouyo (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Kurohige no Kurutto Jintori (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Kurukuru Kururin (Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Kururin Paradise (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Lady Sia (USA) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Land Before Time, The (USA) (En,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Land Before Time, The - Into the Mysterious Beyond (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Lara Croft Tomb Raider - Legend (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Lara Croft Tomb Raider - The Prophecy (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Legend of Dynamic - Goushouden - Houkai no Rondo (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Legend of Spyro, The - A New Beginning (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Legend of Spyro, The - The Eternal Night (USA) (En,Fr)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Legend of Zelda, The - A Link to the Past & Four Swords (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Legend of Zelda, The - The Minish Cap (USA)",
+      "status": "fails",
+      "check": "black",
+      "reason": "(pc 00000184, 55 different pictures)"
+    },
+    {
+      "title": "Legends of Wrestling II (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Legendz - Sign of Nekuromu (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Legendz - Yomigaeru Shiren no Shima (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "LEGO Bionicle (USA) (En,Fr)",
+      "status": "fails",
+      "check": "black",
+      "reason": "(pc 0801A4DC, 41 different pictures)"
+    },
+    {
+      "title": "LEGO Island 2 - The Brickster's Revenge (USA) (En,Fr)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "LEGO Racers 2 (USA) (En,Fr)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "LEGO Star Wars - The Video Game (USA, Europe) (En,Fr,De,Es,It,Nl,Da)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "LEGO Star Wars II - The Original Trilogy (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Lemony Snicket's A Series of Unfortunate Events (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Let's Ride! - Dreamer (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Let's Ride! - Friends Forever (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Let's Ride! - Sunshine Stables (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Licca-chan no Oshare Nikki (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Lilliput Oukoku - Lillimoni to Issho Puni! (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Lilo & Stitch (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Lilo & Stitch 2 - Haemsterviel Havoc (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Lion King 1 1-2, The (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Little Buster Q (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Little Einsteins (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Little League Baseball 2002 (USA) (En,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Little Mermaid, The - Magic in Two Kingdoms (USA, Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Little Patissier - Cake no Oshiro (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Lizzie McGuire - On the Go! (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Lizzie McGuire 3 - Homecoming Havoc (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Lode Runner (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Looney Tunes - Back in Action (USA, Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Looney Tunes Double Pack (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Lord of the Rings, The - The Fellowship of the Ring (USA) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Lord of the Rings, The - The Return of the King (USA, Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Lord of the Rings, The - The Third Age (USA, Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Lord of the Rings, The - The Two Towers (USA, Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Lost Vikings, The (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Love Hina Advance - Shukufuku no Kane wa Naru Kana (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Lucky Luke - Wanted! (Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Lufia - The Ruins of Lore (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Lunar Legend (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "M&M's - Blast! (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "M&M's - Break' Em (USA) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Madagascar (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Madagascar - Operation Penguin (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Madden NFL 06 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Madden NFL 07 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Madden NFL 2002 (USA)",
+      "status": "fails",
+      "check": "black",
+      "reason": "(pc 0800365A, 34 different pictures)"
+    },
+    {
+      "title": "Madden NFL 2003 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Madden NFL 2004 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Madden NFL 2005 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "MAER Heaven - Knockin' on Heaven's Door (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Magi Nation (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Magical Houshin (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Magical Quest 2 Starring Mickey & Minnie (USA) (En,Fr,De)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Magical Quest 3 Starring Mickey & Donald (USA) (En,Fr,De)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Magical Quest Starring Mickey & Minnie (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Magical Vacation (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Mahjong Keiji (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Mahou Sensei Negima! - Private Lesson - Damedesuu Toshokan-jima (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Mahou Sensei Negima! - Private Lesson 2 - Ojamashimasuu Parasite de Chuu (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Mail de Cute (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Majesco's Sports Pack (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Majokko Cream-chan no Gokko Series 1 - Wannyan Idol Gakuen (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Majokko Cream-chan no Gokko Series 2 - Kisekae Angel (Japan)",
+      "status": "fails",
+      "check": "blank",
+      "reason": "(pc 08002B20, 8 different pictures)"
+    },
+    {
+      "title": "Manga-ka Debut Monogatari - Akogare! Manga Ka Ikusei Game! (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Manic Miner (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "March of the Penguins (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Marie, Elie & Anis no Atelier - Soyokaze kara no Dengon (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Mario & Luigi - Superstar Saga (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Mario Golf - Advance Tour (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Mario Kart - Super Circuit (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Mario Party Advance (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Mario Pinball Land (USA, Australia)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Mario Tennis - Power Tour (USA, Australia) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Mario vs. Donkey Kong (USA, Australia)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Marvel - Ultimate Alliance (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Mary-Kate and Ashley - Girls Night Out (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Mary-Kate and Ashley - Sweet 16 - Licensed to Drive (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Masters of the Universe - He-Man - Power of Grayskull (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Mat Hoffman's Pro BMX (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Mat Hoffman's Pro BMX 2 (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Matantei Loki Ragnarok - Gensou no Labyrinth (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Matchbox Cross Town Heroes (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Math Patrol - The Kleptoid Threat (USA)",
+      "status": "fails",
+      "check": "black",
+      "reason": "(pc 00000184, 45 different pictures)"
+    },
+    {
+      "title": "Max Payne (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Maya the Bee - Sweet Gold (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Maya the Bee - The Great Adventure (Europe) (En,Fr,De,Es,It)",
+      "status": "fails",
+      "check": "black",
+      "reason": "(pc 030065F6, 54 different pictures)"
+    },
+    {
+      "title": "Mazes of Fate (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Mech Platoon (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Medabots - Metabee (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Medabots - Rokusho (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Medabots AX - Metabee Ver. (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Medabots AX - Rokusho Ver. (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Medal of Honor - Infiltrator (USA, Europe) (En,Fr,De)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Medal of Honor - Underground (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Medarot Navi - Kabuto (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Medarot Navi - Kuwagata (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Meet the Robinsons (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Megaman & Bass (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Megaman - Battle Chip Challenge (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Megaman - Battle Network (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Megaman - Battle Network 2 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Megaman - Battle Network 3 - Blue Version (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Megaman - Battle Network 3 - White Version (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Megaman - Battle Network 4 - Blue Moon (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Megaman - Battle Network 4 - Red Sun (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Megaman - Battle Network 5 - Team Colonel (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Megaman - Battle Network 5 - Team Protoman (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Megaman - Battle Network 6 - Cybeast Falzar (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Megaman - Battle Network 6 - Cybeast Gregar (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Megaman Zero (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Megaman Zero 2 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Megaman Zero 3 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Megaman Zero 4 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Meitantei Conan - Akatsuki no Monument (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Meitantei Conan - Nerawareta Tantei (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Men in Black - The Series (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Mermaid Melody - Pichi Pichi Pitch (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Mermaid Melody - Pichi Pichi Pitch - Pichi Pichi Party (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Mermaid Melody - Pichi Pichi Pitch - Pichi Pichitto Live Start! (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Metal Max 2 Kai (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Metal Slug Advance (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Metalgun Slinger (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Metroid - Zero Mission (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Metroid Fusion (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Mezase! Koushien (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Micro Machines (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Midnight Club - Street Racing (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Midway's Greatest Arcade Hits (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Mighty Beanz - Pocket Puzzles (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Mijn Dierenpraktijk (Netherlands) (En,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Mike Tyson Boxing (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Minami no Umi no Odyssey (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Mini Moni. - Mika no Happy Morning Chatty (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Mini Moni. - Onegai Ohoshi-sama! (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Minna no Ouji-sama (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Minna no Shiiku Series - Boku no Kabuto, Kuwagata (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Minna no Shiiku Series 1 - Boku no Kabutomushi (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Minna no Shiiku Series 2 - Boku no Kuwagata (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Minna no Soft Series - Happy Trump 20 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Minna no Soft Series - Hyokkori Hyoutan-jima - Don Gabacho Daikatsuyaku no Maki (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Minna no Soft Series - Minna no Mahjong (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Minna no Soft Series - Minna no Shougi (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Minna no Soft Series - Shanghai (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Minna no Soft Series - Tetris Advance (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Minority Report - Everybody Runs (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Mirakuru! Panzou - 7-tsu no Hoshi no Uchuu Kaizoku (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Mission Impossible - Operation Surma (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "MLB SlugFest 2004 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Mobile Pro Yakyuu - Kantoku no Saihai (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Mobile Suit Gundam Seed - Battle Assault (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Moero!! Jaleco Collection (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Momotarou Dentetsu G - Gold Deck o Tsukure! (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Momotarou Matsuri (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Monopoly (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Monster Force (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Monster Gate (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Monster Gate - Ooinaru Dungeon - Fuuin no Orb (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Monster Guardians (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Monster House (USA) (En,Fr)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Monster Jam - Maximum Destruction (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Monster Maker 4 - Flash Card (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Monster Maker 4 - Killer Dice (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Monster Rancher Advance (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Monster Rancher Advance 2 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Monster Summoner (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Monster Truck Madness (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Monster Trucks (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Monster Trucks Mayhem (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Monster! Bass Fishing (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Monsters, Inc. (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Moorhen 3 - The Chicken Chase! (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Morita Shougi Advance (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Mortal Kombat - Deadly Alliance (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Mortal Kombat - Tournament Edition (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Mortal Kombat Advance (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Mother 1+2 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Mother 3 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Moto Racer Advance (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Motocross Maniacs Advance (USA) (En,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "MotoGP (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Mr Nutz (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Mr. Driller 2 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Mr. Driller A - Fushigi na Pacteria (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ms. Pac-Man - Maze Madness (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Mucha Lucha! - Mascaritas of the Lost Code (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Mugenborg (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Mummy, The (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Muppet Pinball Mayhem (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Muppets, The - On with the Show! (USA, Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Music Recorder MP3 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Mutsu - Water Looper Mutsu (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "MX 2002 Featuring Ricky Carmichael (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "My Animal Centre in Africa (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "My Little Pony - Crystal Princess - The Runaway Rainbow (USA)",
+      "status": "fails",
+      "check": "black",
+      "reason": "(pc 00000150, 27 different pictures)"
+    },
+    {
+      "title": "Nakayoshi Mahjong - KabuReach (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Nakayoshi Pet Advance Series 1 - Kawaii Hamster (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Nakayoshi Pet Advance Series 2 - Kawaii Koinu (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Nakayoshi Pet Advance Series 4 - Kawaii Koinu Mini - Wanko to Asobou!! Kogata-ken (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Nakayoshi Youchien - Sukoyaka Enji Ikusei Game (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Namco Museum (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Namco Museum - 50th Anniversary (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Nancy Drew - Message in a Haunted Mansion (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Napoleon (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Narikiri Jockey Game - Yuushun Rhapsody (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Naruto - Konoha Senki (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Naruto - Ninja Council (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Naruto - Ninja Council 2 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Naruto RPG - Uketsugareshi Hi no Ishi (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "NASCAR Heat 2002 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Natural 2 - Duo (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "NBA Jam 2002 (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Need for Speed - Carbon - Own the City (USA, Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Need for Speed - Most Wanted (USA, Europe) (En,Fr,De,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Need for Speed - Porsche Unleashed (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Need for Speed - Underground (USA, Europe) (En,Fr,De,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Need for Speed - Underground 2 (USA, Europe) (En,Fr,De,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Neoromance Game - Harukanaru Toki no Naka de (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Next Generation Tennis (Europe) (En,Fr,De,Es,It,Pt)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "NFL Blitz 2002 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "NFL Blitz 2003 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "NHL 2002 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "NHL Hitz 2003 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Nicktoons - Attack of the Toybots (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Nicktoons - Battle for Volcano Island (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Nicktoons - Freeze Frame Frenzy (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Nicktoons Racing (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Nicktoons Unite! (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Nihon Pro Mahjong Renmei Kounin - Tetsuman Advance - Menkyo Kaiden Series (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ninja Five-0 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "No No No Puzzle Chailien (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "No Rules - Get Phat (USA, Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Nobunaga Ibun (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Nobunaga no Yabou (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Noddy - A Day in Toyland (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Nyan Nyan Nyanko no NyanCollection (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ochaken Kururin - Honwaka Puzzle de Hotto Shiyo (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ochaken no Bouken-jima - Honwaka Yume no Island (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ochaken no Heya (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ochaken no Yume Bouken (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Oddworld - Munch's Oddysee (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ohanaya-san Monogatari GBA - Iyashikei Ohanaya-san Ikusei Game (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ojarumaru - Gekkouchou Sanpo de Ojaru (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Okumanchouja Game - Nottori Daisakusen! (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "One Piece (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "One Piece - Dragon Dream (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "One Piece - Going Baseball - Kaizoku Yakyuu (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Onimusha Tactics (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Onmyou Taisenki - Zeroshiki (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Open Season (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Operation Armored Liberty (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Oriental Blue - Ao no Tengai (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Oshaberi Inko Club (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Oshare Princess (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Oshare Princess 2 + Doubutsu Kyaranabi Uranai (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Oshare Princess 3 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Oshare Princess 5 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ottifanten Pinball (Germany)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Over the Hedge (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Over the Hedge - Hammy Goes Nuts! (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ozzy & Drix (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Pac-Man Collection (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Pac-Man Pinball Advance (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Pac-Man World (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Pac-Man World 2 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Paws & Claws - Best Friends - Dogs & Cats (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Paws & Claws - Pet Resort (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Paws & Claws - Pet Vet (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Payback (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Peter Pan - Return to Neverland (USA) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Peter Pan - The Motion Picture Event (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Petz - Hamsterz Life 2 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Petz Vet (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Phalanx (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Phantasy Star Collection (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Phil of the Future (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Pia Carrot e Youkoso!! 3.3 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Piglet's Big Game (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Pikapika Nurse Monogatari - Nurse Ikusei Game (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Pinball Advance (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Pinball Challenge Deluxe (Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Pinball of the Dead, The (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Pinball Tycoon (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Pink Panther - Pinkadelic Pursuit (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Pinky and the Brain - The Master Plan (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Pinky Monkey Town (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Pinobee & Phoebee (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Pinobee - Wings of Adventure (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Pirates of the Caribbean - Dead Man's Chest (USA, Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Pirates of the Caribbean - The Curse of the Black Pearl (USA) (En,Fr,De,Es,It)",
+      "status": "fails",
+      "check": "black",
+      "reason": "(pc 0801240E, 30 different pictures)"
+    },
+    {
+      "title": "Pitfall - The Lost Expedition (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Pitfall - The Mayan Adventure (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Pixeline i Pixieland (Denmark)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Planet Monsters (USA) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Planet of the Apes (USA) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Play Novel - Silent Hill (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Pocket Dogs (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Pocket Music (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Pocket Professor - Kwik Notes - Volume One (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Pocky & Rocky with Becky (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Pokemon - Emerald Version (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Pokemon - FireRed Version (USA, Europe) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Pokemon - LeafGreen Version (USA, Europe) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Pokemon - Ruby Version (USA, Europe) (Rev 2)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Pokemon - Sapphire Version (USA, Europe) (Rev 2)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Pokemon Mystery Dungeon - Red Rescue Team (USA, Australia)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Pokemon Pinball - Ruby & Sapphire (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Polar Express, The (USA, Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Polarium Advance (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Polly Pocket! - Super Splash Island (USA) (DSI)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Popeye - Rush for Spinach (USA, Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Postman Pat and the Greendale Rocket (Europe) (En,No,Da)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Power Poke Dash (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Power Pro Kun Pocket 1, 2 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Power Pro Kun Pocket 3 (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Power Pro Kun Pocket 4 (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Power Pro Kun Pocket 5 (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Power Pro Kun Pocket 6 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Power Pro Kun Pocket 7 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Power Rangers - Dino Thunder (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Power Rangers - Ninja Storm (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Power Rangers - Time Force (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Power Rangers - Wild Force (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Power Rangers S.P.D. (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Powerpuff Girls, The - Him and Seek (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Powerpuff Girls, The - Mojo Jojo A-Go-Go (USA) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Prehistorik Man (USA, Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Premier Action Soccer (Europe) (En,Fr,De,Es,It)",
+      "status": "fails",
+      "check": "black",
+      "reason": "(pc 03001D54, 48 different pictures)"
+    },
+    {
+      "title": "Premier Manager 2003-04 (Europe) (En,Fr,De,It) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Premier Manager 2004-2005 (Europe) (En,Fr,De,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Premier Manager 2005-2006 (Europe) (En,Fr,De,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Prince of Persia - The Sands of Time (USA) (En,Fr,Es) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Princess Natasha - Student, Secret Agent, Princess (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Pro Mahjong Tsuwamono GBA (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Pro Yakyuu Team o Tsukurou! Advance (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Proud Family, The (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "PukuPuku Tennen Kairanban (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "PukuPuku Tennen Kairanban - Koi no Cupid Daisakusen (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "PukuPuku Tennen Kairanban - Youkoso! Illusion Land he (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Punch King - Arcade Boxing (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Puppy Luv - Spa and Resort (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Puyo Pop (USA) (En,Ja)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Puyo Pop Fever (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Puzzle & Tantei Collection (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Pyuu to Fuku! Jaguar - Byoo to Deru! Megane-kun (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Quad Desert Fury (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "R-Type III - The Third Lightning (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Racing Fever (Europe) (En,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Racing Gears Advance (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Rampage - Puzzle Attack (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Rapala Pro Fishing (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ratatouille (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Rave Master - Special Attack Force! (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Rayman - 10th Anniversary (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Rayman - Hoodlum's Revenge (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Rayman - Raving Rabbids (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Rayman 3 (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Rayman Advance (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Razor Freestyle Scooter (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ready 2 Rumble Boxing - Round 2 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Rebelstar - Tactical Command (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Recca no Honoo - The Game (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Reign of Fire (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Relaxuma na Mainichi (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Rescue Heroes - Billy Blazes! (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Revenge of Shinobi, The (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Revenge of the Smurfs, The (Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Rhythm Tengoku (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ripping Friends, The - The World's Most Manly Men! (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "River City Ransom EX (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Riviera - The Promised Land (USA)",
+      "status": "fails",
+      "check": "black",
+      "reason": "(pc FFFFFFF2, 5 different pictures)"
+    },
+    {
+      "title": "Road Rash - Jailbreak (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Robopon 2 - Cross Version (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Robopon 2 - Ring Version (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Robot Wars - Advanced Destruction (USA)",
+      "status": "fails",
+      "check": "black",
+      "reason": "(pc 08001E40, 21 different pictures)"
+    },
+    {
+      "title": "Robot Wars - Extreme Destruction (Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Robotech - The Macross Saga (USA, Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Robots (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Rock 'N Roll Racing (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Rock'em Sock'em Robots (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Rocket Power - Beach Bandits (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Rocket Power - Dream Scheme (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Rocket Power - Zero Gravity Zone (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Rockman EXE 4.5 - Real Operation (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Rocky (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "RPG Tsukuru Advance (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Rugrats - Castle Capers (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Rugrats - Go Wild (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Rugrats - I Gotta Go Party (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Sabre Wulf (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Sabrina the Teenage Witch - Potion Commotion (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Saibara Rieko no Dendou Mahjong (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Sakura Momoko no UkiUki Carnival (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Salt Lake 2002 (USA) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Samsara Naga 1x2 (Japan) (Rev 2)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Samurai Deeper Kyo (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Samurai Evolution - Oukoku Geist (Japan)",
+      "status": "fails",
+      "check": "blank",
+      "reason": "(pc FFF2BF33, 9 different pictures)"
+    },
+    {
+      "title": "Samurai Jack - The Amulet of Time (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Sangokushi (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Sangokushi - Eiketsuden (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Sangokushi - Koumeiden (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Sanrio Puroland - All Characters (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Santa Claus Jr. Advance (Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Santa Claus Saves the Earth (Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Santa Clause 3, The - The Escape Clause (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Scan Hunter - Sennen Kaigyo o Oe! (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Scooby-Doo (USA)",
+      "status": "fails",
+      "check": "black",
+      "reason": "(pc 00000184, 30 different pictures)"
+    },
+    {
+      "title": "Scooby-Doo 2 - Monsters Unleashed (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Scooby-Doo and the Cyber Chase (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Scooby-Doo! - Mystery Mayhem (USA) (En,Fr)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Scooby-Doo! - Unmasked (USA) (En,Fr)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Scorpion King, The - Sword of Osiris (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Scrabble (Europe) (En,Fr,De,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Scrabble Blast! (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Scurge - Hive (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "SD Gundam Force (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "SD Gundam G Generation Advance (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Sea Trader - Rise of Taipan (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Secret Agent Barbie - Royal Jewels Mission (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "SEGA Arcade Gallery (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "SEGA Rally Championship (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "SEGA Smash Pack (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Sengoku Kakumei Gaiden (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Sennen Kazoku (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Sentouin Yamada Hajime (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Serious Sam Advance (USA) (En,Fr,De)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Shaman King - Legacy of the Spirits - Soaring Hawk (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Shaman King - Legacy of the Spirits - Sprinting Wolf (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Shaman King - Master of Spirits (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Shaman King - Master of Spirits 2 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Shaman King Card Game - Chou Senjiryakketsu 2 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Shaman King Card Game - Chou Senjiryakketsu 3 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Shamu's Deep Sea Adventures (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Shanghai Advance (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Shark Tale (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Shaun Palmer's Pro Snowboarder (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Sheep (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Shifting Gears - Road Trip (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Shikakui Atama o Maruku Suru. Advance - Kanji, Keisan (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Shikakui Atama o Maruku Suru. Advance - Kokugo, Sansuu, Shakai, Rika (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Shimura Ken no Baka Tonosama - Bakushou Tenka Touitsu Game (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Shin Bokura no Taiyou - Gyakushuu no Sabata (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "[This game's solar sensor is not emulated (the gauge stays dark)]"
+    },
+    {
+      "title": "Shin Kisekae Monogatari (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Shin Megami Tensei (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Shin Megami Tensei - Devil Children - Honoo no Sho (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Shin Megami Tensei - Devil Children - Koori no Sho (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Shin Megami Tensei - Devil Children - Messiah Riser (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Shin Megami Tensei - Devil Children - Puzzle de Call! (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Shin Megami Tensei II (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Shin Nihon Pro Wrestling - Toukon Retsuden Advance (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Shingata Medarot - Kabuto Version (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Shingata Medarot - Kuwagata Version (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Shining Force - Resurrection of the Dark Dragon (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Shining Soul (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Shining Soul II (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Shiren Monsters - Netsal (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Shrek - Hassle at the Castle (USA) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Shrek - Reekin' Havoc (USA) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Shrek - Smash n' Crash Racing (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Shrek - Super Slam (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Shrek - Swamp Kart Speedway (USA) (En,Fr,De,Es,It,Nl) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Shrek 2 (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Shrek 2 - Beg for Mercy (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Shrek the Third (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Sigma Star Saga (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Silent Scope (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Silk to Cotton (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "SimCity 2000 (USA) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Simple 2960 Tomodachi Series Vol. 1 - The Table Game Collection - Mahjong, Shougi, Hanafuda, Reversi (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Simple 2960 Tomodachi Series Vol. 2 - The Block Kuzushi (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Simple 2960 Tomodachi Series Vol. 3 - The Itsudemo Puzzle - Massugu Soroete Straws (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Simple 2960 Tomodachi Series Vol. 4 - The Trump - Minna de Asoberu 12 Shurui no Trump Game (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Simpsons, The - Road Rage (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Sims 2, The (USA, Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Sims 2, The - Pets (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Sims, The - Bustin' Out (USA) (En,Fr,De,Es,It,Nl) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Sister Princess - RePure (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Sitting Ducks (USA) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Sky Dancers - They Magically Fly! (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Slime Morimori Dragon Quest - Shougeki no Shippo Dan (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Slot! Pro 2 Advance - GoGo Juggler & New Tairyou (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Slot! Pro Advance - Takarabune & Ooedo Sakurafubuki 2 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Smashing Drive (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Smuggler's Run (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Snap Kid's (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Snood (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Snood 2 - On Vacation (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Soccer Kid (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Soccer Mania (USA, Europe) (En,Fr,De,Es,It,Nl,Sv,Da)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Sonic Advance (USA) (En,Ja)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Sonic Advance 2 (USA) (En,Ja,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Sonic Advance 3 (USA) (En,Ja,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Sonic Battle (USA) (En,Ja,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Sonic Pinball Party (USA) (En,Ja,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Sonic The Hedgehog - Genesis (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Sound of Thunder, A (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Space Channel 5 - Ulala's Cosmic Attack (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Space Hexcite - Maetel Legend EX (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Space Invaders (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Speedball 2 (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Spider-Man (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Spider-Man - Battle for New York (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Spider-Man - Mysterio's Menace (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Spider-Man 2 (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Spider-Man 3 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Spirit - Stallion of the Cimarron - Search for Homeland (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Spirits & Spells (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "SpongeBob SquarePants - Battle for Bikini Bottom (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "SpongeBob SquarePants - Creature from the Krusty Krab (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "SpongeBob SquarePants - Lights, Camera, Pants! (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "SpongeBob SquarePants - Revenge of the Flying Dutchman (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "SpongeBob SquarePants - SuperSponge (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "SpongeBob SquarePants Movie, The (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "SpongeBob's Atlantis SquarePantis (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Sports Illustrated for Kids - Baseball (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Sports Illustrated for Kids - Football (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Spy Hunter (USA) (En,Ja,Fr,De,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Spy Kids 3-D - Game Over (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Spy Kids Challenger (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Spy Muppets - License to Croak (USA) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Spyro - Attack of the Rhynocs (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Spyro - Season of Ice (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Spyro 2 - Season of Flame (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Spyro Orange - The Cortex Conspiracy (USA) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "SSX 3 (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "SSX Tricky (USA, Europe) (En,Fr,De)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Stadium Games (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Star Wars - Episode II - Attack of the Clones (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Star Wars - Episode III - Revenge of the Sith (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Star Wars - Flight of the Falcon (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Star Wars - Jedi Power Battles (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Star Wars - The New Droid Army (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Star Wars Trilogy - Apprentice of the Force (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Star X (USA) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Starsky & Hutch (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Steel Empire (Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Strawberry Shortcake - Ice Cream Island - Riding Camp (Europe) (En,Fr,De,Es,It,Nl,Pt,Da) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Strawberry Shortcake - Summertime Adventure (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Strawberry Shortcake - Summertime Adventure - Special Edition (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Strawberry Shortcake - Sweet Dreams (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Street Fighter Alpha 3 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Street Jam Basketball (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Street Racing Syndicate (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Strike Force Hydra (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Stuart Little 2 (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Stuntman (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Sugar Sugar Rune - Heart Ga Ippai! Moegi Gakuen (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Suite Life of Zack & Cody, The - Tipton Caper (USA) (En,Fr)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Sum of All Fears, The (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Summon Night - Craft Sword Monogatari - Hajimari no Ishi (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Summon Night - Swordcraft Story (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Summon Night - Swordcraft Story 2 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Super Army War (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Super Bubble Pop (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Super Bust-A-Move (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Super Chinese 1, 2 Advance (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Super Collapse! II (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Super Dodge Ball Advance (USA) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Super Dropzone - Intergalactic Rescue Mission (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Super Duper Sumos (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Super Ghouls'n Ghosts (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Super Hornet FA 18F (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Super Mario Advance (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Super Mario Advance 2 - Super Mario World (USA, Australia)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Super Mario Advance 3 - Yoshi's Island (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Super Mario Advance 4 - Super Mario Bros. 3 (USA, Australia) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Super Monkey Ball Jr. (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Super Puzzle Fighter II (USA) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Super Real Mahjong Dousoukai (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Super Robot Taisen - Original Generation (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Super Robot Taisen - Original Generation 2 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Super Robot Taisen A (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Super Robot Taisen D (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Super Robot Taisen J (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Super Robot Taisen R (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Super Street Fighter II Turbo - Revival (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Superman - Countdown to Apokolips (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Superman Returns - Fortress of Solitude (USA, Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Surf's Up (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Sutakomi - Star Communicator (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Sweet Cookie Pie (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Sword of Mana (USA, Australia)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Sylvanian Families - Fashion Designer ni Naritai! - Kurumi-risu no Onnanoko (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Sylvanian Families - Yousei no Stick to Fushigi no Ki - Marron-inu no Onnanoko (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Sylvanian Families 4 - Meguru Kisetsu no Tapestry (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tactics Ogre - The Knight of Lodis (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Taiketsu! Ultra Hero (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tak - The Great Juju Challenge (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tak 2 - The Staff of Dreams (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tak and the Power of Juju (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tales of Phantasia (USA, Australia)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tales of the World - Narikiri Dungeon 2 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tales of the World - Narikiri Dungeon 3 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tales of the World - Summoner's Lineage (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tanbi Musou - Meine Liebe (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tang Tang (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tantei Gakuen Q - Kyuukyoku Trick ni Idome! (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tantei Gakuen Q - Meitantei wa Kimi da! (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tantei Jinguuji Saburou - Shiroi Kage no Shoujo (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tarzan - Return to the Jungle (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Taxi 3 (France)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Teen Titans (USA) (En,Fr)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Teen Titans 2 (USA) (En,Fr)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Teenage Mutant Ninja Turtles (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Teenage Mutant Ninja Turtles 2 - Battle Nexus (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tekken Advance (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ten Pin Alley 2 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tennis Masters Series 2003 (Europe) (En,Fr,De,Es,It,Pt)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tennis no Ouji-sama - Aim at the Victory! (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tennis no Ouji-sama - Genius Boys Academy (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tennis no Ouji-sama 2003 - Cool Blue (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tennis no Ouji-sama 2003 - Passion Red (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tennis no Ouji-sama 2004 - Glorious Gold (Japan)",
+      "status": "fails",
+      "check": "blank",
+      "reason": "(pc 030003FC, 1 different pictures)"
+    },
+    {
+      "title": "Tennis no Ouji-sama 2004 - Stylish Silver (Japan)",
+      "status": "fails",
+      "check": "blank",
+      "reason": "(pc 030003FC, 1 different pictures)"
+    },
+    {
+      "title": "Terminator 3 - Rise of the Machines (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tetris Worlds (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Texas Hold 'em Poker (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "That's So Raven (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "That's So Raven 2 - Supernatural Style (USA) (En,Fr)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Three Stooges, The (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Three-in-One Pack - Connect Four + Perfection + Trouble (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Three-in-One Pack - Risk + Battleship + Clue (USA) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Three-in-One Pack - Sorry! + Aggravation + Scrabble Junior (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Thunder Alley (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Thunderbirds (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Thunderbirds - International Rescue (Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tiger Woods PGA Tour 2004 (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tiger Woods PGA Tour Golf (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tim Burton's The Nightmare Before Christmas - The Pumpkin King (USA, Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tiny Toon Adventures - Scary Dreams (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tiny Toon Adventures - Wacky Stackers (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tir et But - Edition Champions du Monde (France)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Titeuf - Mega Compet (France)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Titeuf - Ze Gag Machine (France)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "TMNT (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "TOCA World Touring Cars (Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tokimeki Yume Series 1 - Ohanaya-san ni Narou! (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tokyo Majin Gakuen - Fuju Houroku (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tokyo Xtreme Racer Advance (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tom and Jerry - The Magic Ring (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tom and Jerry in Infurnal Escape (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tom and Jerry Tales (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tom Clancy's Rainbow Six - Rogue Spear (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tom Clancy's Splinter Cell (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tom Clancy's Splinter Cell - Pandora Tomorrow (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tomato Adventure (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tonka - On the Job (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tony Hawk's American Sk8land (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tony Hawk's Downhill Jam (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tony Hawk's Pro Skater 2 (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tony Hawk's Pro Skater 3 (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tony Hawk's Pro Skater 4 (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tony Hawk's Underground (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tony Hawk's Underground 2 (USA, Europe)",
+      "status": "fails",
+      "check": "black",
+      "reason": "(pc 08021C42, 21 different pictures)"
+    },
+    {
+      "title": "Top Gear GT Championship (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Top Gear Rally (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Top Gun - Combat Zones (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Top Gun - Firestorm Advance (USA, Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Top Spin 2 (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Total Soccer 2002 (Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Total Soccer Manager (Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Totally Spies! (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Totally Spies! 2 - Undercover (USA) (En,Fr)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Touhai Densetsu Akagi - Yami ni Mai Orita Tensai (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Toukon Heat (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tower SP, The (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Toy Robo Force (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Treasure Planet (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Trick Star (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tringo (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Trollz - Hair Affair! (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tron 2.0 - Killer App (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Turbo Turtle Adventure (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Turok - Evolution (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Tweety and the Magic Gems (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Twin Series 1 - Mezase Debut! - Fashion Designer Monogatari + Kawaii Pet Game Gallery 2 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Twin Series 2 - Oshare Princess 4 + Renai Uranai Daisakusen! + Renai Party Game - Sweet Heart (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Twin Series 3 - Konchuu Monster - Ouja Ketteisen + Super Chinese Labyrinth (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Twin Series 4 - Hamu Hamu Monster EX - Hamster Monogatari RPG + Fantasy Puzzle - Hamster Monogatari - Mahou no Meikyuu 1.2.3 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Twin Series 5 - Mahou no Kuni no Cake-ya-san Monogatari + Wanwan Meitantei EX (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Twin Series 6 - Wannyan Idol Gakuen + Koinu to Issho Special (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Twin Series 7 - Twin Puzzle - Kisekae Wanko EX + Nyaa to Chuu no Rainbow Magic 2 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ty the Tasmanian Tiger 2 - Bush Rescue (USA, Europe) (En,Fr,De)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ty the Tasmanian Tiger 3 - Night of the Quinkan (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Uchuu Daisakusen Choco Vader - Uchuu kara no Shinryakusha (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Uchuu no Stellvia (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ueki no Housoku - Jingi Sakuretsu! Nouryokusha Battle (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ui-Ire - World Soccer Winning Eleven (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ultimate Arcade Games (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ultimate Beach Soccer (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ultimate Brain Games (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ultimate Card Games (USA) (Rev 2)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ultimate Muscle - The Kinnikuman Legacy - The Path of the Superhero (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ultimate Puzzle Games (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ultimate Spider-Man (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ultimate Winter Games (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Ultra Keibitai - Monster Attack (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Unfabulous (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Uno - Free Fall (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Uno 52 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Urban Yeti! (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Urbz, The - Sims in the City (USA, Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "V-Master Cross (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "V-Rally 3 (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "V.I.P. (Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Van Helsing (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Vattroller X (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "VeggieTales - LarryBoy and the Bad Apple (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Virtua Tennis (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Virtual Kasparov (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "W.i.t.c.h. (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Wade Hixton's Counter Punch (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Wagamama Fairy Mirumo de Pon! - 8 Nin no Toki no Yousei (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Wagamama Fairy Mirumo de Pon! - Dokidoki Memorial Panic (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Wagamama Fairy Mirumo de Pon! - Nazo no Kagi to Shinjitsu no Tobira (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Wagamama Fairy Mirumo de Pon! - Ougon Maracas no Densetsu (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Wagamama Fairy Mirumo de Pon! - Taisen Mahoudama (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Wagamama Fairy Mirumo de Pon! - Yume no Kakera (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Wakeboarding Unleashed Featuring Shaun Murray (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Wanko de Kururin! Wancle (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Wanko Mix Chiwanko World (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Wannyan Doubutsu Byouin - Doubutsu no Oishasan Ikusei Game (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Wanwan Meitantei (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Wario Land 4 (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "WarioWare - Twisted! (USA, Australia)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "[This game's gyro sensor and rumble are not emulated]"
+    },
+    {
+      "title": "WarioWare, Inc. - Mega Microgame$! (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Whac-A-Mole (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Whistle! - Dai-37-kai Tokyo-to Chuugakkou Sougou Taiiku Soccer Taikai (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Who Wants to Be a Millionaire (Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Who Wants to Be a Millionaire - 2nd Edition (Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Who Wants to Be a Millionaire Junior (Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Wild Thornberrys Movie, The (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Wild Thornberrys, The - Chimp Chase (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Wild, The (USA, Europe) (En,Fr,De,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Wilden Fussball-Kerle, Die - Entscheidung im Teufelstopf (Germany)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Wilden Fussball-Kerle, Die - Gefahr im Wilde Kerle Land (Germany)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Wing Commander - Prophecy (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Wings (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Winnie the Pooh's Rumbly Tumbly Adventure (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Winning Post for Game Boy Advance (Japan) (Rev 2)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Winter Sports (Europe) (En,Fr,De,Es,It)",
+      "status": "fails",
+      "check": "black",
+      "reason": "(pc 08002322, 8 different pictures)"
+    },
+    {
+      "title": "WinX Club (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "WinX Club - Quest for the Codex (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Wizardry Summoner (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Wolfenstein 3D (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Woody Woodpecker in Crazy Castle 5 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Word Safari - The Friendship Totems (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "World Advance Soccer - Shouri e no Michi (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "World Championship Poker (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "World Poker Tour (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "World Tennis Stars (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Worms - World Party (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Worms Blast (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "WTA Tour Tennis (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "WWE - Road to WrestleMania X8 (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "WWE - Survivor Series (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "WWF - Road to WrestleMania (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "X-Bladez - Inline Skater (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "X-Men - Reign of Apocalypse (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "X-Men - The Official Game (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "X2 - Wolverine's Revenge (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "XS Moto (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "xXx (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Yggdra Union - We'll Never Fight Alone (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Yoshi Topsy-Turvy (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "[This game's tilt sensor is not emulated]"
+    },
+    {
+      "title": "Youkaidou (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Yu Yu Hakusho - Ghostfiles - Spirit Detective (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Yu Yu Hakusho - Ghostfiles - Tournament Tactics (USA, Europe)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Yu-Gi-Oh! - 7 Trials to Glory - World Championship Tournament 2005 (USA) (En,Ja,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Yu-Gi-Oh! - Destiny Board Traveler (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Yu-Gi-Oh! - Dungeon Dice Monsters (USA) (En,Es)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Yu-Gi-Oh! - Reshef of Destruction (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Yu-Gi-Oh! - The Eternal Duelist Soul (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Yu-Gi-Oh! - The Sacred Cards (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Yu-Gi-Oh! - Ultimate Masters - World Championship Tournament 2006 (USA) (En,Ja,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Yu-Gi-Oh! - World Championship Tournament 2004 (USA) (En,Ja,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Yu-Gi-Oh! - Worldwide Edition - Stairway to the Destined Duel (USA) (En,Ja,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Yu-Gi-Oh! Double Pack (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Yu-Gi-Oh! Double Pack 2 (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Yu-Gi-Oh! Duel Monsters 6 Expert 2 (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Yu-Gi-Oh! GX - Duel Academy (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Yumemi-chan no Naritai Series 3 - Watashi no Makesalon (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Yuujou no Victory Goal 4v4 Arashi - Get the Goal!! (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Yuureiyashiki no Nijuuyojikan (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Zapper - One Wicked Cricket! (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Zatchbell! - Electric Arena (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Zen-Nihon Shounen Soccer Taikai 2 - Mezase Nihon-ichi! (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Zero One (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Zero One SP (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Zero-Tours (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Zettaizetsumei Dangerous Jiisan - Naki no 1-kai - Zettaifukujuu Violence Kouchou - Wagahai ga 1-ban Erainjai!! (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Zettaizetsumei Dangerous Jiisan - Shijou Saikyou no Dogeza (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Zettaizetsumei Dangerous Jiisan 3 - Hateshinaki Mamonogatari (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Zettaizetsumei Dangerous Jiisan Tsuu - Ikari no Oshioki Blues (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Zidane - Football Generation 2002 (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Zoey 101 (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Zoids - Legacy (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Zoids Saga (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Zoids Saga - Fuzors (Japan)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Zone of the Enders - The Fist of Mars (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "ZooCube (USA)",
+      "status": "ok",
+      "check": "boots"
+    },
+    {
+      "title": "Zooo - Action Puzzle Game (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots"
+    }
+  ]
+}

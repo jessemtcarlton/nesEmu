@@ -274,7 +274,7 @@ static class AndroidInputTest
             // conflicts
             s.Pad[0].Set((int)GameAction.B, 0, new Binding(InputRef.Key(AKey.R1)), true);
             var c = s.Conflicts(2);
-            Check("conflict: hotkey input that is also a game button", c.Any(x => x.Contains("Fast forward") && x.Contains("P1 B")), string.Join(" | ", c));
+            Check("conflict: hotkey input that is also a game button", c.Any(x => x.Contains("Fast-forward") && x.Contains("P1 B")), string.Join(" | ", c));
             Check("conflict note per hotkey row", s.HotkeyConflict((int)HotkeyAction.FastForward, 2) != null && s.HotkeyConflict((int)HotkeyAction.Screenshot, 2) == null);
         }
 
@@ -383,6 +383,7 @@ static class AndroidInputTest
         }
 
         fail += SnesGba();
+        fail += MenuScopeTest.Run(); // the in-game menu shows only the running system's sections (MenuScopeTest.cs)
 
         Console.WriteLine(fail == 0 ? "androidinputtest: all passed" : $"androidinputtest: {fail} FAILED");
         return fail == 0 ? 0 : 1;

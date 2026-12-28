@@ -60,6 +60,11 @@ The app's own parts:
   `WriteableBitmap`, and Avalonia (Skia) scales it with nearest or smooth sampling.
 - `LibraryWindow`: the library from `NesCore.Library` (`RomIndex`, `ScanCache`): the cached list at once, then a background
   rescan, with the cache saved in the data folder. Filter by title or system; Enter or a double click plays.
+- `HelpWindow`: Help > BeamRacer help (F1): the built-in help (`NesCore.Help` reads the pages that `src/Help.props` embeds in
+  `BeamRacer.Host`): the contents tree, search, Back and Forward (Alt+Left, Alt+Right, the mouse's side buttons), the page
+  drawn as Avalonia text, tables, code and pictures, and Tab / Shift+Tab through the links with Enter to follow one.
+  `ContextHelp` gives F1 its page from the shared map in `NesCore.Help.HelpTopics` (the Library window opens the
+  cross-platform section, the main window the start of the manual).
 - `SelfTest`: the headless check (below).
 
 ## Libraries
@@ -105,12 +110,13 @@ unverified until someone runs it), **shared** (works through the shared host wit
 | Exit auto state ("on close") | built |
 | Multi-disc, FDS sides, Sega CD / FM Towns media menus | FDS "next side" hotkey only; no media menus |
 | NSF player view | no (NSF files play through the host; the player view is missing) |
+| Music player view (GBS, VGM, SPC, SID, HES, KSS, SAP, GSF, playlists), Add to playlist | no (the shared host opens and plays them: `EmulatorHost.Music.cs`; the Windows app's `MusicPlayerView` has no Avalonia counterpart yet, so there is no list, transport or editing) |
 
 ### Picture
 
 | Feature | Status |
 |---|---|
-| CPU path: Nearest, Smooth, Sharp bilinear, Scanlines, CRT, NTSC (NES) | done (selftest: every filter composes a picture that is not blank) |
+| CPU path: Nearest, Smooth, Sharp bilinear, Scanlines, CRT, under any video signal (View > Video signal: RGB, S-Video, composite, RF) | done (selftest: every filter composes a picture that is not blank; composite under scanlines for every console) |
 | Integer scaling, aspect modes | built (menu); the geometry is the shared `DisplayGeometry` |
 | Crop, rotation, Game Boy palette | crop and rotation follow the settings (no menu); Game Boy colours in the menu |
 | HD packs | the composer has the HD path; loading packs needs the HD pack menu (no) |
@@ -151,6 +157,7 @@ unverified until someone runs it), **shared** (works through the shared host wit
 | Fast forward (hold and toggle), slow motion, speed | built |
 | Rewind (hold the key) | built (the rewind itself is shared host code) |
 | Run-ahead, reduce slowdown, 50 Hz at 60 Hz | shared (settings apply; only "50 Hz at 60 Hz" is in the menu) |
+| Enhancements of the other consoles (sprite limit, overclock, colour correction; docs/site/manual/enhancements.md) | built (Emulation > *system*: enhancements, one submenu per family, shown for its systems; the same `Settings.Enhancements` as the Windows app; the host applies them, `EnhancementGate`) |
 | Vsync-locked pacing | no (timer pacing: no compositor clock) |
 
 ### Everything else
@@ -158,6 +165,7 @@ unverified until someone runs it), **shared** (works through the shared host wit
 | Feature | Status |
 |---|---|
 | Screenshots (PNG) | built |
+| Built-in help (contents, search, pages, Back and Forward, links by keyboard, F1 context help) | done: the selftest opens the window headless (Avalonia.Headless with Skia), checks the search box's hint contrast, the context targets, Back, Forward, Alt+Left and Alt+Right, Tab between links and Enter on one, and F1 in the Library, and saves screenshots |
 | Video recording | no (Media Foundation is Windows-only; see below) |
 | Movies, TAS editor | no |
 | Netplay | no (the protocol is shared; the dialogs are missing) |

@@ -65,6 +65,7 @@ public sealed partial class Gba
         Gpio.Configure(cart.HasRtc, RtcStartTime ?? DateTimeOffset.UtcNow.ToUnixTimeSeconds());
         _romCrc = Crc32(rom);
         SetBios(userBios);
+        ApplyEnhancements(); // Gba.Enhance.cs
         PowerOn();
     }
 
@@ -131,6 +132,7 @@ public sealed partial class Gba
         while (!_frameDone)
         {
             StepInstruction();
+            if (_holdArmed) RunExtraTime(); // overclock (Gba.Enhance.cs)
             // a frame always ends (stop mode with the display off would otherwise never return)
             if (_now >= limit) break;
         }

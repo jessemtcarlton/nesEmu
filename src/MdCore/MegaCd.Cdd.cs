@@ -14,6 +14,9 @@ public enum CddState : byte
     TrayOpen,
     NoDisc,
     ReadingToc,
+    /// <summary>Stopped with the table of contents read, spinning: the mechanism controller reports 9 and answers reports (the drive
+    /// Sega's BIOS boots from; docs/cleanroom/SEGACD.md). Only the original BIOS's command nibbles lead here.</summary>
+    TocReady,
 }
 
 // The CD drive. It runs on its own 75 Hz clock (one sector each tick at single speed): each tick it seeks on, delivers the
@@ -45,6 +48,15 @@ public sealed partial class MegaCd
     int _cddReport;
     /// <summary>Ticks left of a tray movement or table-of-contents read.</summary>
     int _cddBusy;
+    /// <summary>The mechanism controller was reset and has not moved the head since: its position reports (absolute time,
+    /// relative time, track) are all zero.</summary>
+    bool _cddNoPosition;
+    /// <summary>The state the drive goes to when its table-of-contents read ends: stop, or play when asked to during the read.</summary>
+    CddState _cddAfterToc = CddState.Stopped;
+    /// <summary>After the next status the drive reads the table of contents again (after a stop or a periphery reset).</summary>
+    bool _cddReread;
+    /// <summary>Ticks a table-of-contents read takes after a stop or a reset (the disc already spinning; an assumption).</summary>
+    const int RereadTicks = 13;
 
     // CD-DA output: a ring of stereo samples the drive fills a sector at a time and the mixer empties at 44.1 kHz
     const int CddaRing = 2352 * 2;
@@ -74,9 +86,50 @@ public sealed partial class MegaCd
         _cddScanDir = 0;
         _playEnd = _disc?.LeadOut ?? 0; _playStart = 0; _playRepeat = false;
         Array.Clear(_cddStatus); Array.Clear(_cddCommand);
-        _cddControl = 0; _cddReport = 0;
+        _cddControl = 0; _cddReport = 0; _cddNoPosition = false; _cddAfterToc = CddState.Stopped; _cddReread = false;
         Array.Clear(_cdda); _cddaHead = _cddaCount = 0;
         Array.Clear(_subcode); _subcodeAddr = 0;
+    }
+
+    /// <summary>The periphery reset (ERES) resets the mechanism controller: it stops, and its first status reports stop with
+    /// every position nibble zero (Sega's BIOS takes any other first status after a reset as a failed drive and starts again).
+    /// The table of contents it read when the disc went in is kept: with it zeroed Sega's BIOS says there is no disc
+    /// (docs/cleanroom/SEGACD.md).</summary>
+    void ResetDrive()
+    {
+        _cddaCount = 0;
+        _cddReport = 0;
+        _playRepeat = false;
+        if (_disc == null) { _cddState = CddState.NoDisc; return; }
+        if (_cddState == CddState.TrayOpen) return;
+        if (_cddState == CddState.ReadingToc) { _cddAfterToc = CddState.Stopped; return; }
+        _cddState = CddState.Stopped;
+        _cddNoPosition = true;
+        _cddReread = true;
+    }
+
+    /// <summary>The stop command: the drive reports stop once, then reads the table of contents again (status 9, report F) and
+    /// waits in <see cref="CddState.TocReady"/>.</summary>
+    void CddStopCommand()
+    {
+        if (_disc == null || _cddState is CddState.TrayOpen or CddState.NoDisc) return; // during a table-of-contents read too: it starts again
+        _cddState = CddState.Stopped;
+        _cddaCount = 0;
+        _cddReport = 0xF;
+        _cddReread = true;
+    }
+
+    /// <summary>The pause command: also after a stop, where Sega's BIOS sends it before the seek of a read (MSCSTOP, then
+    /// ROMREADN) and waits for status 4: the drive pauses where the head is (an assumption; docs/cleanroom/SEGACD.md).</summary>
+    void CddPauseCommand()
+    {
+        switch (_cddState)
+        {
+            case CddState.TocReady: _cddState = CddState.Paused; _cddaCount = 0; break;
+            case CddState.Stopped: SeekTo(_cddLba, CddState.Paused); break;
+            case CddState.ReadingToc: _cddAfterToc = CddState.Paused; break;
+            default: DrivePause(); break;
+        }
     }
 
     void ResetFader()
@@ -114,9 +167,11 @@ public sealed partial class MegaCd
             case CddState.ReadingToc:
                 if (--_cddBusy <= 0)
                 {
-                    _cddState = CddState.Stopped;
                     _cddLba = 0;
                     _playEnd = _disc?.LeadOut ?? 0;
+                    if (_cddAfterToc == CddState.Playing) SeekTo(0, CddState.Playing);
+                    else _cddState = _cddAfterToc is CddState.TocReady or CddState.Paused ? _cddAfterToc : CddState.Stopped;
+                    _cddAfterToc = CddState.Stopped;
                 }
                 break;
             case CddState.Seeking:
@@ -135,7 +190,18 @@ public sealed partial class MegaCd
         }
         _bios.DriveTick(this);
         UpdateCddStatus();
-        if ((_cddControl & 4) != 0) Raise(4);
+        if ((_cddControl & 4) != 0)
+        {
+            Raise(4);
+            // the stop has been reported: the drive reads the table of contents again
+            if (_cddReread && _cddState == CddState.Stopped)
+            {
+                _cddState = CddState.ReadingToc;
+                _cddBusy = RereadTicks;
+                _cddAfterToc = CddState.TocReady;
+            }
+            _cddReread = false;
+        }
     }
 
     void PlaySector()
@@ -189,18 +255,19 @@ public sealed partial class MegaCd
     static int SeekTicks(int from, int to, bool spinUp)
     {
         int d = Math.Abs(to - from);
-        int t = 4 + (int)(30 * Math.Sqrt(d / 270000.0));
+        int t = 11 + (int)(30 * Math.Sqrt(d / 270000.0));
         return spinUp ? t + 75 : t;
     }
 
     void SeekTo(int lba, CddState after)
     {
         if (_disc == null) { _cddState = CddState.NoDisc; return; }
-        lba = Math.Clamp(lba, 0, Math.Max(0, _disc.LeadOut - 1));
-        bool spin = _cddState is CddState.Stopped or CddState.ReadingToc;
+        lba = Math.Clamp(lba, -Msf.LeadInOffset, Math.Max(0, _disc.LeadOut - 1)); // a seek may aim into the lead-in (Sega's BIOS seeks 5 frames before a track)
+        bool spin = _cddState is CddState.Stopped; // during and after a table-of-contents read the disc spins
         _cddSeekTicks = SeekTicks(_cddLba, lba, spin);
         _cddTarget = lba;
         _cddAfterSeek = after;
+        _cddNoPosition = false;
         _cddState = CddState.Seeking;
         _cddaCount = 0;
     }
@@ -232,7 +299,8 @@ public sealed partial class MegaCd
     {
         if (_cddState is CddState.Paused or CddState.Scanning) _cddState = CddState.Playing;
         else if (_cddState == CddState.Seeking) _cddAfterSeek = CddState.Playing;
-        else if (_cddState == CddState.Stopped && _disc != null) SeekTo(_cddLba, CddState.Playing);
+        else if (_cddState == CddState.ReadingToc) _cddAfterToc = CddState.Playing; // plays from the disc's start (X'Eye manual)
+        else if (_cddState is CddState.Stopped or CddState.TocReady && _disc != null) SeekTo(_cddLba, CddState.Playing);
     }
 
     internal void DriveStop()
@@ -267,7 +335,8 @@ public sealed partial class MegaCd
 
     // ---------------------------------------------------------------- the command and status nibbles
 
-    ushort CddControl() => (ushort)(_cddControl & 0x0004 | (_cddState == CddState.Playing && _disc?.TrackAt(_cddLba) is { IsData: false } ? 0x100 : 0));
+    // D/M (bit 8): 1 = ROM data, including stop and pause; 0 = music (Hardware Manual, FF8036h)
+    ushort CddControl() => (ushort)(_cddControl & 0x0004 | (_cddState == CddState.Playing && _disc?.TrackAt(_cddLba) is { IsData: false } ? 0 : 0x100));
 
     void WriteCddControl(ushort v, int byteMask)
     {
@@ -284,16 +353,17 @@ public sealed partial class MegaCd
         int sum = 0;
         for (int i = 0; i < 9; i++) sum += c[i];
         if ((~sum & 0x0F) != (c[9] & 0x0F)) return; // a bad checksum is ignored
+        CddCommandTrace?.Invoke(c, _cddStatus);
         switch (c[0])
         {
             case 0x0: break; // status
-            case 0x1: DriveStop(); break;
+            case 0x1: CddStopCommand(); break;
             case 0x2: _cddReport = c[3] & 0x0F; if (_cddReport == 5) _cddReportTrack = Nib(c, 4) * 10 + Nib(c, 5); break;
             case 0x3:
                 if (_disc != null) DrivePlay(MsfLba(c, 2), _disc.LeadOut, false);
                 break;
             case 0x4: if (_disc != null) DriveSeek(MsfLba(c, 2)); break;
-            case 0x6: DrivePause(); break;
+            case 0x6: CddPauseCommand(); break;
             case 0x7: DriveResume(); break;
             case 0x8: DriveScan(1); break;
             case 0x9: DriveScan(-1); break;
@@ -303,6 +373,9 @@ public sealed partial class MegaCd
     }
 
     int _cddReportTrack = 1;
+
+    /// <summary>Debug hook: every CDD command with a good checksum, with the status the BIOS saw when it sent it.</summary>
+    [NonState] public Action<byte[], byte[]>? CddCommandTrace;
 
     int CddStatusCode() => _cddState switch
     {
@@ -335,9 +408,12 @@ public sealed partial class MegaCd
         var st = _cddStatus;
         Array.Clear(st);
         st[0] = (byte)CddStatusCode();
-        st[1] = (byte)_cddReport;
+        // while it reads the table of contents or seeks the drive has no report ready: report code F, the rest zero
+        bool notReady = _cddState is CddState.ReadingToc or CddState.Seeking;
+        st[1] = (byte)(notReady ? 0xF : _cddReport);
         var disc = _disc;
-        if (disc != null && _cddState is not (CddState.TrayOpen or CddState.NoDisc or CddState.ReadingToc))
+        if (disc != null && !notReady && _cddState is not (CddState.TrayOpen or CddState.NoDisc or CddState.ReadingToc)
+            && !(_cddReport <= 2 && _cddNoPosition))
         {
             var track = disc.TrackAt(_cddLba);
             switch (_cddReport)
@@ -399,5 +475,5 @@ public sealed partial class MegaCd
     internal int MasterVolume => _masterVolume;
 
     bool CddConsistent() => _cddStatus.Length == 10 && _cddCommand.Length == 10 && _cdda.Length == CddaRing && _cddaHead is >= 0 and < CddaRing
-        && _cddaCount is >= 0 and <= CddaRing && _subcode.Length == 0x80 && Enum.IsDefined(_cddState) && Enum.IsDefined(_cddAfterSeek);
+        && _cddaCount is >= 0 and <= CddaRing && _subcode.Length == 0x80 && Enum.IsDefined(_cddState) && Enum.IsDefined(_cddAfterSeek) && Enum.IsDefined(_cddAfterToc);
 }

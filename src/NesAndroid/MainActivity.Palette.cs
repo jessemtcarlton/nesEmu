@@ -87,7 +87,7 @@ public partial class MainActivity
         var labels = new TextView[2];
         void Update()
         {
-            labels[0].Text = $"Hue {cur.Hue:0} deg";
+            labels[0].Text = $"Hue {cur.Hue:0}°";
             labels[1].Text = $"Saturation {cur.Saturation * 100:0}%";
             Palettes.NtscSettings = cur;
             Palettes.Select(Palettes.Ntsc);
@@ -96,6 +96,7 @@ public partial class MainActivity
         {
             labels[slot] = new TextView(this);
             var sb = new SeekBar(this) { Max = max, Progress = value };
+            UiUtil.StyleSeek(this, sb); // the control tokens (NesCore.Branding.ControlTokens)
             sb.ProgressChanged += (_, e) => { if (e.FromUser) { set(e.Progress); Update(); } };
             layout.AddView(labels[slot]);
             layout.AddView(sb);
@@ -116,7 +117,7 @@ public partial class MainActivity
         if (vs == null) return;
         var names = Enumerable.Range(1, 8).Select(i => "DIP " + i).ToArray();
         var state = Enumerable.Range(0, 8).Select(i => (vs.Dip & (1 << i)) != 0).ToArray();
-        new AlertDialog.Builder(this)!.SetTitle("Vs. DIP switches")!
+        new AlertDialog.Builder(this)!.SetTitle("Vs. System DIP switches")!
             .SetMultiChoiceItems(names, state, (_, e) => state[e.Which] = e.IsChecked)!
             .SetPositiveButton("OK", (_, _) =>
             {

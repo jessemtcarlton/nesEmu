@@ -191,13 +191,21 @@ public sealed class AtxDisk : AtariDisk
         int track = (sector - 1) / spt, number = (sector - 1) % spt + 1;
         int seek = track == HeadTrack ? 0 : Math.Abs(track - HeadTrack) * StepCycles + SettleCycles;
         HeadTrack = track;
-        var copies = _tracks[track].Where(s => s.Number == number).ToList();
-        // not there: the controller gives up after looking for it for two turns
-        if (copies.Count == 0) return new(false, 0x10, ToControllerCycles + seek + (int)(2 * CyclesPerTurn));
-        // the copy that comes under the head first from where the disk is once the head is there
+        // the copy that comes under the head first from where the disk is once the head is there (the first of equals, as the
+        // list order gives; loops, not LINQ: a read runs many times a frame and the allocations showed in consolebench)
         long start = cycle + ToControllerCycles + seek;
         int now = (int)(start % (long)CyclesPerTurn * PositionsPerTurn / (long)CyclesPerTurn);
-        var s = copies.OrderBy(c => (c.Position - now + PositionsPerTurn) % PositionsPerTurn).First();
+        Sector? best = null;
+        int bestAhead = 0;
+        foreach (var c in _tracks[track])
+        {
+            if (c.Number != number) continue;
+            int ahead = (c.Position - now + PositionsPerTurn) % PositionsPerTurn;
+            if (best == null || ahead < bestAhead) { best = c; bestAhead = ahead; }
+        }
+        // not there: the controller gives up after looking for it for two turns
+        if (best == null) return new(false, 0x10, ToControllerCycles + seek + (int)(2 * CyclesPerTurn));
+        var s = best.Value;
         int wait = ToControllerCycles + seek + (int)((long)((s.Position - now + PositionsPerTurn) % PositionsPerTurn) * (long)CyclesPerTurn / PositionsPerTurn) + ReadSectorCycles;
         var data = _image.Data;
         if ((s.Status & 0x10) != 0 || s.Offset < 0 || s.Offset > data.Length) return new(false, (byte)(s.Status | 0x10), wait);

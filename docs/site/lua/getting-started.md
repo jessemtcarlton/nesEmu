@@ -4,15 +4,15 @@
 
 ## Opening the Lua window
 
-**Desktop.** Load an NES game, then choose **Tools > Lua Script Window...** or press **Ctrl+L**. The menu item (and its
+**Desktop.** Load an NES game, then choose **Tools > Lua Script Window…** or press **Ctrl+L**. The menu item (and its
 shortcut) is hidden while a game for another system runs, and loading such a game closes the window. The window has the script editor on top and the console below it (see
-[The script editor](editor.md)). Open a `.lua` file with **Open...** (Ctrl+O): it is loaded into the editor and started.
+[The script editor](editor.md)). Open a `.lua` file with **Open…** (Ctrl+O): it is loaded into the editor and started.
 You can also drop a `.lua` file on the window, or pick one from the recent list in the path box.
 
-**Android.** Load an NES game, open the menu and choose **Game > Lua script...**. The dialog shows the console and has
-**Load...** (pick a file with the system's document picker; the script starts), **Restart** (reads the last loaded file
+**Android.** Load an NES game, open the menu and choose **Game > Lua script…**. The dialog shows the console and has
+**Load…** (pick a file with the system's document picker; the script starts), **Restart** (reads the last loaded file
 again and restarts it), **Stop**, **Edit script** (a full-screen editor for the loaded script) and **New script** (an
-editor with a starting script that runs without being saved). The **Lua script...** button is only shown for NES games.
+editor with a starting script that runs without being saved). The **Lua script…** button is only shown for NES games.
 
 On both, the Lua window is closed and the script stopped when RetroAchievements hardcore mode is turned on; while hardcore
 mode is on the window cannot be opened.

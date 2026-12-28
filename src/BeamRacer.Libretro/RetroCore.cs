@@ -185,6 +185,7 @@ public sealed unsafe class RetroCore : IDisposable
             Frontend.Log(3, $"{fileName}: {e.Message}");
             return false;
         }
+        CoreFactory.ApplyEnhancements(core, fam.Id, Option);
         try { Current = new RetroCore(core); }
         catch { (core as IDisposable)?.Dispose(); throw; }
         Current.Describe();
@@ -238,6 +239,9 @@ public sealed unsafe class RetroCore : IDisposable
         _raw.Dispose();
 #if LR_MD
         if (_core is MdCore.Md md) md.CloseDiscs(); // a Sega CD game's track files
+#endif
+#if LR_SNES
+        if (_core is SnesCore.Snes snes) snes.CloseMsu(); // a Super NES game's MSU-1 files (closed on unload, as the Sega CD tracks are)
 #endif
         (_core as IDisposable)?.Dispose();
     }

@@ -82,6 +82,7 @@ public sealed partial class Pce : IHuC6280Bus
     public void Load(byte[] image, bool superGrafx, string? regionName = null)
     {
         var cart = PceCartridge.Load(image, superGrafx);
+        CloseCd();
         _cart = cart;
         _rom = cart.Rom;
         _romCrc = Cartridge.Crc32Of(cart.Rom);
@@ -92,6 +93,7 @@ public sealed partial class Pce : IHuC6280Bus
         _bramUsed = false;
         TurboGrafx = TurboGrafxOverride ?? (cart.WasBitReversed || IsExportName(regionName));
         _memory = null;
+        ApplyEnhancements(); // Pce.Enhance.cs
         PowerOn();
     }
 
@@ -126,6 +128,7 @@ public sealed partial class Pce : IHuC6280Bus
         Cpu.A = Cpu.X = Cpu.Y = 0; Cpu.S = 0xFF;
         Array.Clear(Cpu.Mpr);
         FrameCount = 0;
+        Cd?.PowerOn();
         ResetCommon();
     }
 
@@ -141,6 +144,7 @@ public sealed partial class Pce : IHuC6280Bus
     {
         _lineClock = 0; _timerClock = 0; _timerReload = 0; _timerCounter = 0; _timerOn = false; _ioBuffer = 0;
         Cpu.IrqLines = 0;
+        Cd?.Reset();
         ResetInput();
         ResetAudio();
         Remap();
@@ -204,7 +208,7 @@ public sealed partial class Pce : IHuC6280Bus
     {
         if (page == 0xFF) return ReadIo(off);
         if (page == 0xF7) return off < 0x800 && _bramUnlocked ? _bram[off] : (byte)0xFF;
-        return ReadCdPage(page, off);
+        return ReadCdPage(page);
     }
 
     void WriteSlow(int page, int off, byte v)
@@ -221,7 +225,7 @@ public sealed partial class Pce : IHuC6280Bus
             if (bank != _sf2Bank) { _sf2Bank = bank; Remap(); }
             return;
         }
-        WriteCdPage(page, off, v);
+        WriteCdPage(page, v);
     }
 
     /// <summary>Reads without side effects (RAM search, achievements, the bus view).</summary>
@@ -231,13 +235,13 @@ public sealed partial class Pce : IHuC6280Bus
         var m = _readMap[page];
         if (m != null) return m[_readOff[page] + off];
         if (page == 0xF7) return off < 0x800 ? _bram[off] : (byte)0xFF;
-        return PeekCdPage(page, off);
+        return PeekCdPage(page);
     }
 
     // CD-ROM² pages and registers (Pce.Cd.cs when a CD is attached)
-    byte ReadCdPage(int page, int off) => Cd != null ? Cd.ReadPage(page, off) : (byte)0xFF;
-    void WriteCdPage(int page, int off, byte v) => Cd?.WritePage(page, off, v);
-    byte PeekCdPage(int page, int off) => Cd != null ? Cd.PeekPage(page, off) : (byte)0xFF;
+    byte ReadCdPage(int page) => Cd != null ? Cd.ReadPage(page) : (byte)0xFF;
+    void WriteCdPage(int page, byte v) => Cd?.WritePage(page, v);
+    byte PeekCdPage(int page) => Cd != null ? Cd.PeekPage(page) : (byte)0xFF;
 
     // ---------------------------------------------------------------- running
 
@@ -266,8 +270,10 @@ public sealed partial class Pce : IHuC6280Bus
         RunCpu(renderAt);
         RenderLine(line);
         RunCpu(irqAt);
-        Vdc1.LineEvents();
-        if (SuperGrafx) Vdc2.LineEvents();
+        RunExtraTime(); // overclock, before the vertical blank interrupt (Pce.Enhance.cs)
+        bool syncNext = line + 1 == Vce.LinesPerFrame; // the VCE's sync comes before the next line
+        Vdc1.LineEvents(syncNext);
+        if (SuperGrafx) Vdc2.LineEvents(syncNext);
         UpdateIrq();
         RunCpu(LineClocks);
         _lineClock -= LineClocks;
@@ -315,6 +321,7 @@ public sealed partial class Pce : IHuC6280Bus
     }
 
     /// <summary>The CD-ROM² unit, when a CD game is loaded.</summary>
+    [field: StateNullable]
     public PceCd? Cd { get; private set; }
 
     /// <summary>The CD unit asks for an interrupt or drops it (called by <see cref="PceCd"/>).</summary>

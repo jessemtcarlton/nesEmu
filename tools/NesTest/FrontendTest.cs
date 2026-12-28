@@ -8,7 +8,7 @@ using NesCore.Sync;
 /// sidecars / per-game runs), box-art naming and the download cache (NesCore.Library.BoxArt / BoxArtCache, with a mocked
 /// fetcher: no network), the OSD text (NesCore.Osd) and the input display (FrontendTest.InputDisplay.cs), the desktop data folder choice (NesEmu.Settings.PickInstalledDir), the
 /// Android hold-or-lock fast-forward / rewind buttons (NesAndroid.TouchLatch) and the slowdown indicator (NesCore.Pacing.SlowdownMonitor,
-/// NesCore.Display.SlowdownMark).
+/// NesCore.Display.SlowdownMark), and the desktop host's HD picture of a narrow Game &amp; Watch artwork (FrontendTest.GwHost.cs).
 /// </summary>
 static partial class FrontendTest
 {
@@ -28,7 +28,46 @@ static partial class FrontendTest
             double r = NesCore.Branding.Theme.Contrast(fg, bg);
             Check($"contrast: {what} {r:0.00}:1 (at least {min}:1)", r >= min);
         }
+        // every control state (NesCore.Branding.ControlTokens: both apps draw their controls from these)
+        foreach (var (what, fg, bg, min) in NesCore.Branding.ControlTokens.StatePairs)
+        {
+            double r = NesCore.Branding.Theme.Contrast(fg, bg);
+            Check($"contrast: {what} {r:0.00}:1 (at least {min}:1)", r >= min);
+        }
+        Check("control tokens: one-line controls are at least the 23 px Windows default", NesCore.Branding.ControlTokens.DesktopHeight >= 23);
+        Check("control tokens: Android touch targets are at least 48 dp", NesCore.Branding.ControlTokens.AndroidTarget >= 48);
         Check("contrast: black on white is 21:1", Math.Abs(NesCore.Branding.Theme.Contrast(0xFF000000, 0xFFFFFFFF) - 21) < 0.01);
+    }
+
+    /// <summary>The About version is stamped from git: the build number is the commit count and the commit the short hash of
+    /// HEAD (checked against git when it can be asked; a build outside a git checkout says build 0, commit unknown).</summary>
+    static void BuildStamp()
+    {
+        string v = NesCore.BuildInfo.Version, c = NesCore.BuildInfo.Commit;
+        Check("about: the version is 1.0.<build>", System.Text.RegularExpressions.Regex.IsMatch(v, @"^1\.0\.\d+$"), v);
+        Check("about: the line names the version, build and commit", NesCore.BuildInfo.Line == $"BeamRacer {v} (build {NesCore.BuildInfo.Build}, commit {c})", NesCore.BuildInfo.Line);
+        string? Git(string a)
+        {
+            try
+            {
+                using var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("git", a) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, WorkingDirectory = Environment.CurrentDirectory });
+                if (p == null) return null;
+                string o = p.StandardOutput.ReadToEnd().Trim();
+                p.WaitForExit(10000);
+                return p.ExitCode == 0 && o.Length > 0 ? o : null;
+            }
+            catch (System.ComponentModel.Win32Exception) { return null; }
+        }
+        // the test build is stamped like the apps (NesCore's assembly): its build number is the commit count of the commit it names
+        // (asked of that commit, not HEAD, so a build made before a later commit still checks)
+        string hash = c.Replace("-modified", "", StringComparison.Ordinal);
+        if (NesCore.BuildInfo.HasCommit && Git($"rev-list --count {hash}") is { } count)
+        {
+            Check("about: the build number is the git commit count of the stamped commit", NesCore.BuildInfo.Build.ToString(System.Globalization.CultureInfo.InvariantCulture) == count, $"{NesCore.BuildInfo.Build} vs {count}");
+            Check("about: the stamped commit is a short hash git knows", Git($"rev-parse --short=7 {hash}") == hash, hash);
+            Check("about: the commit link names the hash", NesCore.BuildInfo.CommitUrl?.EndsWith("/commit/" + hash, StringComparison.Ordinal) == true, NesCore.BuildInfo.CommitUrl ?? "(none)");
+        }
+        else Console.WriteLine("frontendtest: about: no git here; build " + NesCore.BuildInfo.Build + ", commit " + c);
     }
 
     public static int Run(string[] args)
@@ -36,6 +75,7 @@ static partial class FrontendTest
         string tmp = Path.Combine(Path.GetTempPath(), "nesfrontend_" + Environment.ProcessId);
         try
         {
+            BuildStamp();
             Contrast();
             Thumbnails(tmp);
             Sync(tmp);
@@ -50,6 +90,8 @@ static partial class FrontendTest
             TouchLatchTest();
             SlowdownTest();
             Consoles();
+            AnaglyphTests(); // FrontendTest.Anaglyph.cs
+            GwHostNarrowHd(tmp); // FrontendTest.GwHost.cs
         }
         finally { try { Directory.Delete(tmp, true); } catch { } }
         Console.WriteLine($"frontendtest: {_pass} passed, {_fail} failed");
@@ -86,8 +128,9 @@ static partial class FrontendTest
         // display options: the Super NES at its low-resolution size with the aspect choice and the TV frame, the GBA in its handheld
         var o = new NesCore.Display.DisplayOptions { Aspect = NesCore.Display.AspectMode.Ntsc87, CropTop = 8, TvFrame = NesCore.Display.TvFrameStyle.BlackTv, Filter = NesCore.Display.FilterMode.Ntsc };
         var so = o.ForSystem(NesCore.Systems.ConsoleSystem.SuperNes, 512, 448);
-        Check("Super NES hi-res interlaced frame drawn as 256x224, 8:7 kept, no crop, no NTSC decode",
-            so.SourceWidth == 256 && so.SourceHeight == 224 && so.Aspect == NesCore.Display.AspectMode.Ntsc87 && so.CropTop == 0 && so.Filter != NesCore.Display.FilterMode.Ntsc);
+        Check("Super NES hi-res interlaced frame drawn as 256x224, 8:7 kept, no crop, the old NTSC choice as the composite signal",
+            so.SourceWidth == 256 && so.SourceHeight == 224 && so.Aspect == NesCore.Display.AspectMode.Ntsc87 && so.CropTop == 0 && so.Filter == NesCore.Display.FilterMode.Nearest
+            && so.Signal == NesCore.Display.SignalMode.Composite && !so.WantsNesIndices);
         Eq("Super NES overscan frame drawn 239 high", o.ForSystem(NesCore.Systems.ConsoleSystem.SuperNes, 256, 239).SourceHeight, 239);
         var go = o.ForSystem(NesCore.Systems.ConsoleSystem.GameBoyAdvance, 240, 160);
         Check("GBA drawn 240x160, square pixels, in the wide handheld (not the TV frame)", go.SourceWidth == 240 && go.SourceHeight == 160
@@ -108,7 +151,7 @@ static partial class FrontendTest
         Eq("content: TMR SEGA header, Game Gear region", NesCore.Systems.RomFiles.Detect(tmr, "game.bin"), NesCore.Systems.ConsoleSystem.GameGear);
         var mo = o.ForSystem(NesCore.Systems.ConsoleSystem.MasterSystem, 256, 192);
         Check("Master System drawn 256x192, 8:7 kept, no crop, in the TV frame", mo.SourceWidth == 256 && mo.SourceHeight == 192
-            && mo.Aspect == NesCore.Display.AspectMode.Ntsc87 && mo.CropTop == 0 && mo.ActiveTvFrame == NesCore.Display.TvFrameStyle.BlackTv && mo.Filter != NesCore.Display.FilterMode.Ntsc);
+            && mo.Aspect == NesCore.Display.AspectMode.Ntsc87 && mo.CropTop == 0 && mo.ActiveTvFrame == NesCore.Display.TvFrameStyle.BlackTv && mo.Filter != NesCore.Display.FilterMode.Ntsc && !mo.WantsNesIndices);
         var ggo = o.ForSystem(NesCore.Systems.ConsoleSystem.GameGear, 160, 144);
         Check("Game Gear drawn 160x144, square pixels, no frame (none drawn for it yet)", ggo.SourceWidth == 160 && ggo.SourceHeight == 144
             && ggo.ActiveTvFrame == NesCore.Display.TvFrameStyle.None && ggo.Aspect == NesCore.Display.AspectMode.Square);
@@ -131,6 +174,26 @@ static partial class FrontendTest
         Eq("content: a 32X header in a .bin", NesCore.Systems.RomFiles.Detect(marsImg, "game.bin"), NesCore.Systems.ConsoleSystem.Sega32X);
         Eq("content: a 32X header in an .md", NesCore.Systems.RomFiles.Detect(marsImg, "game.md"), NesCore.Systems.ConsoleSystem.Sega32X);
         Check("content: a .bin without a Mega Drive header is not a Mega Drive game", NesCore.Systems.RomFiles.Detect(new byte[0x10000], "game.bin") != NesCore.Systems.ConsoleSystem.MegaDrive);
+        // a music playlist is the Music system (no libretro core plays it), and the Android load path refuses it with the desktop message;
+        // a playlist of disk images is not music and is refused by neither
+        byte[] musicBytes = System.Text.Encoding.UTF8.GetBytes("a.nsf::NSF,1\nb.kss\n");
+        Eq("a music playlist is the Music system", NesCore.Systems.RomFiles.Detect(musicBytes, "list.m3u"), NesCore.Systems.ConsoleSystem.Music);
+        Check("a music playlist has no libretro core (CoreFactory.SystemOf is null)", BeamRacer.Libretro.CoreFactory.SystemOf(musicBytes, "list.m3u") == null);
+        string musicList = "";
+        try { NesCore.Systems.RomFiles.RefuseMusicPlaylist(musicBytes, "list.m3u"); }
+        catch (InvalidDataException e) { musicList = e.Message; }
+        Check("Android refuses a music playlist on a load without its folder, and says to open it from its library folder", musicList.Contains("list.m3u", StringComparison.Ordinal) && musicList.Contains("Open it from that library folder", StringComparison.Ordinal), musicList);
+        bool diskList = false;
+        byte[] diskBytes = System.Text.Encoding.UTF8.GetBytes("disk1.d64\ndisk2.d64\n");
+        try { NesCore.Systems.RomFiles.RefuseMusicPlaylist(diskBytes, "set.m3u"); }
+        catch (InvalidDataException) { diskList = true; }
+        Check("a playlist of disk images is not refused as a music playlist", !diskList && NesCore.Systems.RomFiles.Detect(diskBytes, "set.m3u") != NesCore.Systems.ConsoleSystem.Music);
+        // S5: the Android library lists a music playlist under Music (it opens from the library folder its files are in: the playlist
+        // rules are checked when it opens, MusicTest "Lists"); a rip is listed under its console and Music, a disc playlist under its console
+        Check("the library lists a music playlist under Music, a rip under its console and Music, and a disc playlist under its console only",
+            NesCore.Library.RomIndex.ShowsUnder(new NesCore.Library.RomEntry { File = "list.m3u", System = NesCore.Systems.ConsoleSystem.Music }, NesCore.Systems.ConsoleSystem.Music)
+            && NesCore.Library.RomIndex.ShowsUnder(new NesCore.Library.RomEntry { File = "a.spc", System = NesCore.Systems.ConsoleSystem.SuperNes, IsMusic = true }, NesCore.Systems.ConsoleSystem.Music)
+            && NesCore.Library.RomIndex.ShowsUnder(new NesCore.Library.RomEntry { File = "set.m3u", System = NesCore.Systems.ConsoleSystem.Nes }, NesCore.Systems.ConsoleSystem.Nes));
         var swapped = new byte[mdImg.Length];
         for (int i = 0; i < swapped.Length; i += 2) { swapped[i] = mdImg[i + 1]; swapped[i + 1] = mdImg[i]; }
         Eq("content: a byte-swapped image in a .bin", NesCore.Systems.RomFiles.Detect(swapped, "game.bin"), NesCore.Systems.ConsoleSystem.MegaDrive);
@@ -183,7 +246,7 @@ static partial class FrontendTest
         var vo = o.ForSystem(NesCore.Systems.ConsoleSystem.VirtualBoy, 384, 224);
         Check("Virtual Boy drawn 384x224 (256 squeezed, stretch 1.5), square pixels, no crop, in the TV frame", vo.SourceWidth == 256 && vo.SourceHeight == 224
             && Math.Abs(vo.SourceStretch - 1.5) < 1e-9 && vo.Aspect == NesCore.Display.AspectMode.Square && vo.CropTop == 0 && vo.CropLeft == 0
-            && vo.ActiveTvFrame == NesCore.Display.TvFrameStyle.BlackTv && vo.Filter != NesCore.Display.FilterMode.Ntsc
+            && vo.ActiveTvFrame == NesCore.Display.TvFrameStyle.BlackTv && vo.Filter != NesCore.Display.FilterMode.Ntsc && !vo.WantsNesIndices
             && Math.Abs(NesCore.Display.DisplayGeometry.DisplayAspect(vo) - 384.0 / 224) < 1e-6);
         var vs = o.ForSystem(NesCore.Systems.ConsoleSystem.VirtualBoy, 768, 224);
         Check("Virtual Boy side by side drawn 768x224", Math.Abs(vs.SourceStretch - 3) < 1e-9 && Math.Abs(NesCore.Display.DisplayGeometry.DisplayAspect(vs) - 768.0 / 224) < 1e-6);
@@ -233,6 +296,18 @@ static partial class FrontendTest
         Check("Game & Watch: 64 Hz, no battery, no achievements", NesCore.Systems.ConsoleSystems.NominalFrameRate(NesCore.Systems.ConsoleSystem.GameAndWatch) == 64
             && !new GwCore.Gw().HasBattery && !NesCore.Achievements.AchievementSession.SupportsSystem(NesCore.Systems.ConsoleSystem.GameAndWatch)
             && NesCore.Achievements.AchievementSession.SupportsSystem(NesCore.Systems.ConsoleSystem.PokemonMini));
+        {
+            // a system with no achievements console id is never looked up (it used to fall through to the NES id and hash)
+            var jag = NesCore.Systems.Platforms.Find(AtariCore.JaguarPlatform.Id) ?? NesCore.Systems.Platforms.Register(new AtariCore.JaguarPlatform(), new AtariCore.AtariPlugin().Info, null);
+            Check("achievements: the Jaguar (no console id declared) is not supported", !NesCore.Achievements.AchievementSession.SupportsSystem(jag.System), jag.System.ToString());
+            var noId = NesCore.Systems.Platforms.All.Where(e => e.Info != null && e.Info.Achievements == null && NesCore.Systems.Platforms.IsPlugin(e.System)).Select(e => e.System).ToList();
+            Check("achievements: no NES fallback for PC Engine CD or for platforms without a console id",
+                !NesCore.Achievements.AchievementSession.SupportsSystem(NesCore.Systems.ConsoleSystem.PcEngineCd)
+                && NesCore.Achievements.AchievementSession.SupportsSystem(NesCore.Systems.ConsoleSystem.Nes)
+                && NesCore.Achievements.AchievementSession.SupportsSystem(NesCore.Systems.ConsoleSystem.SuperNes)
+                && noId.All(s => !NesCore.Achievements.AchievementSession.SupportsSystem(s)),
+                $"{noId.Count} platforms without an id: " + string.Join(", ", noId));
+        }
         Check("Game & Watch keys from the NES rows", GwCore.GwNesPad.FromNesPad(NesCore.Controller.A | NesCore.Controller.B | NesCore.Controller.Start | NesCore.Controller.Select | NesCore.Controller.Up, true)
             == (GwCore.GwInputLayout.Action | GwCore.GwInputLayout.Time | GwCore.GwInputLayout.GameA | GwCore.GwInputLayout.GameB | GwCore.GwInputLayout.Up | GwCore.GwInputLayout.Alarm));
         {

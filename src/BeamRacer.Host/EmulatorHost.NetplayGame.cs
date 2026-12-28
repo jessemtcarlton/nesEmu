@@ -28,6 +28,7 @@ public sealed partial class EmulatorHost
         {
             image = GameImage ?? throw new NetplayException("Load a ROM first");
             crc = _core.ContentCrc; system = _core.System;
+            if (SnesActive && Snes.Msu != null) throw new NetplayException(Snes.MsuMedia!.NetplayRefusal); // EmulatorHost.SnesMsu.cs
         }
         byte[]? file = null, patchBytes = null;
         try
@@ -48,6 +49,12 @@ public sealed partial class EmulatorHost
     /// game matched in the library keeps that file's identity (and a kept patch's), so its saves are its own; an ephemeral one gets
     /// none. Returns the core that runs it. Throws like <see cref="LoadRom"/>.</summary>
     public IConsoleCore LoadNetplayGame(NetplayGameLoad load, string? keptPatchPath)
+    {
+        try { return LoadNetplayGameFile(load, keptPatchPath); }
+        finally { RaiseFaultNotice(); } // as LoadRom: a fault notice the pre-saves recorded is raised even when the load throws
+    }
+
+    IConsoleCore LoadNetplayGameFile(NetplayGameLoad load, string? keptPatchPath)
     {
         ArgumentNullException.ThrowIfNull(load);
         var o = load.Offer;
@@ -70,7 +77,7 @@ public sealed partial class EmulatorHost
         }
         if (o.System == ConsoleSystem.SuperNes)
         {
-            InstallSnes(load.Image, null, path, patchPath, eph, null); // the video standard comes with the host's state
+            InstallSnes(load.Image, null, path, patchPath, eph, null, netplay: true); // the video standard comes with the host's state; no MSU-1 files (SnesMsu.cs)
             return Snes;
         }
         if (o.System == ConsoleSystem.GameBoyAdvance)

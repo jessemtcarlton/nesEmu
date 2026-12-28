@@ -237,7 +237,7 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
     {
         var f = _gf;
         f.Options = o;
-        bool ntsc = o.Filter == FilterMode.Ntsc;
+        bool ntsc = o.WantsNesIndices;
         if (_host.NesActive) _host.Nes.Ppu.CaptureIndices = ntsc || _host.VideoWantsIndices;
         int phase = 0;
         bool idxValid;
@@ -246,6 +246,7 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
             Buffer.BlockCopy(_host.Front, 0, f.Frame, 0, f.Frame.Length * 4);
             idxValid = ntsc && _host.FrontIdxValid;
             if (idxValid) { Buffer.BlockCopy(_host.FrontIdx, 0, _gpuIdx, 0, _gpuIdx.Length * 2); phase = _host.FrontPhase; }
+            _gpuFilter.Frame = _host.FrontFrameNumber;
             if (_host.HdShownWith(o))
             {
                 int n = _host.HdW * _host.HdH;
@@ -256,11 +257,12 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
             else f.HdScale = 0;
         }
         f.Hd = f.HdScale == 0 ? null : _gpuHd;
-        if (f.Hd != null) idxValid = false; // no NTSC decode for an HD picture
-        f.Ntsc = null;
-        if (idxValid && _gpuFilter.Apply(o, f.Frame, _gpuIdx, phase, 1, turn: false)) // the shader turns it
+        // the signal stage on the CPU (not for an HD picture); the shaders draw the screen stage over it and turn it
+        f.Signal = null;
+        _gpuFilter.Timing = _host.SignalTiming;
+        if (f.Hd == null && _gpuFilter.RenderSignal(o, f.Frame, idxValid ? _gpuIdx : null, phase))
         {
-            f.Ntsc = _gpuFilter.Output; f.NtscW = _gpuFilter.OutW; f.NtscH = _gpuFilter.OutH;
+            f.Signal = _gpuFilter.Signal; f.SignalW = _gpuFilter.SignalWidth; f.SignalH = _gpuFilter.SignalHeight;
         }
 
         // TV frame around the picture (CRT filter), generated in the background when the style, view size or layout changes:
@@ -278,7 +280,7 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
         else if (live && _host.AlertActive)
         {
             if (f.Hd != null) MarkAlert(f.Hd, f.HdW, f.HdH, o);
-            else if (f.Ntsc != null) MarkAlert(f.Ntsc, f.NtscW, f.NtscH, o);
+            else if (f.Signal != null) MarkAlert(f.Signal, f.SignalW, f.SignalH, o);
             else MarkAlert(f.Frame, Ppu.Width, Ppu.Height, o);
         }
 

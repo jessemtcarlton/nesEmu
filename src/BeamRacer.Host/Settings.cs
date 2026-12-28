@@ -54,6 +54,9 @@ public sealed class Settings
     public bool StereoAudio { get; set; } = true;
     /// <summary>"Run 50 Hz games at 60 Hz": PAL / Dendy consoles paced at the NTSC rate (NesCore.Pacing.HostRate). Off by default.</summary>
     public bool Pal60 { get; set; }
+    /// <summary>Enhancements per system family (NesCore.Systems.EnhancementSet.Key -> Enhancements.ToText: "sprites oc=50 colour").
+    /// Missing families are off (the real console).</summary>
+    public Dictionary<string, string> Enhancements { get; set; } = new();
     /// <summary>Frameskip 0-9, -1 = auto.</summary>
     public int FrameSkip { get; set; }
     /// <summary>Run-ahead frames 0-4 (input-lag reduction). Default 1: nearly every NES game polls input at least one frame
@@ -164,6 +167,9 @@ public sealed class Settings
     public int PmBios { get; set; }
     /// <summary>The Pokémon Mini's rumble motor runs player 1's controller's motors.</summary>
     public bool PmRumble { get; set; } = true;
+    /// <summary>Emulation &gt; Game &amp; Watch &gt; Artwork folder: searched first for a game's .mgw package (empty: only the game's
+    /// folder and the library).</summary>
+    public string GwArtworkFolder { get; set; } = "";
     /// <summary>The Mega Drive's region: "auto" (by the header and file name), "japan", "usa" or "europe" (PAL).</summary>
     public string MdRegion { get; set; } = "auto";
     /// <summary>Commodore (Emulation &gt; Commodore): video standard (auto / ntsc / pal), firmware (auto / builtin / original), the

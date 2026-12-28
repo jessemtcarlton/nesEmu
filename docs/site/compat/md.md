@@ -8,12 +8,12 @@ Titles are the No-Intro names of the files in the set that was swept. No game da
 
 ## Mega Drive / Genesis (No-Intro)
 
-Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
+Swept 2026-12-20 with NesTest compat, 60 s per game, scripted input. Source: earlier NesTest compat --csv run, imported.
 
 | Status | Titles | Share |
 |---|---|---|
-| ok | 921 | 98.8% |
-| flagged | 8 | 0.9% |
+| ok | 923 | 99.0% |
+| flagged | 6 | 0.6% |
 | fails | 2 | 0.2% |
 | unsupported | 1 | 0.1% |
 | total | 932 | |
@@ -30,9 +30,7 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Lemmings 2 - The Tribes (USA) | flagged | blank-end | one colour since frame 1 |
 | Outback Joey (USA) | flagged | blank-end | one colour since frame 1 display off at end |
 | Puyo Puyo Tsuu (Japan) (Rev A) | flagged | blank-end | one colour since frame 1160 display off at end |
-| Raiden Trad (Japan, USA) (En) | flagged | hidden-layer | hidden-layer: sprites |
 | Sesame Street Counting Cafe (USA) | flagged | blank-end | one colour since frame 113 display off at end |
-| VS Puyo Puyo Sun (USA, Europe) (Mega Drive Mini 2, Genesis Mini 2) | flagged | hidden-layer | hidden-layer: sprites |
 
 ### All titles (932)
 
@@ -670,7 +668,7 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | R.B.I. Baseball 4 (USA) | ok | ok |  |
 | Race Drivin' (USA) | ok | ok |  |
 | Radical Rex (USA) | ok | ok | display off at end |
-| Raiden Trad (Japan, USA) (En) | flagged | hidden-layer | hidden-layer: sprites |
+| Raiden Trad (Japan, USA) (En) | ok | ok |  |
 | Rainbow Islands Extra (Japan) | ok | ok |  |
 | Rambo III (USA, Europe, Korea) (En) (Rev A) | ok | ok |  |
 | Rampart (USA) | ok | ok |  |
@@ -910,7 +908,7 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Virtual Pinball (USA, Europe) | ok | ok |  |
 | Vixen 357 (Japan) | ok | ok |  |
 | VR Troopers (USA, Europe) | ok | ok |  |
-| VS Puyo Puyo Sun (USA, Europe) (Mega Drive Mini 2, Genesis Mini 2) | flagged | hidden-layer | hidden-layer: sprites |
+| VS Puyo Puyo Sun (USA, Europe) (Mega Drive Mini 2, Genesis Mini 2) | ok | ok |  |
 | Wacky Worlds Creativity Studio (USA) | ok | ok |  |
 | Wani Wani World (Japan) | ok | ok |  |
 | Wardner (USA) | ok | ok |  |
@@ -971,9 +969,9 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Zoom! (World) | ok | ok | display off at end |
 | Zoop (USA) | ok | ok |  |
 
-## 32X (No-Intro)
+## 32X
 
-Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
+Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
 
 | Status | Titles | Share |
 |---|---|---|
@@ -987,89 +985,267 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 
 | Title | Status | Check | Notes |
 |---|---|---|---|
-| After Burner Complete (Japan, USA) (En) | ok | ok | 32X mode 01 master 060082D2 slave 06000390 |
+| After Burner Complete (Japan, USA) (En) | ok | ok | 32X mode 01 master 060069FE slave 060003E2 |
 | Amazing Spider-Man, The - Web of Fire (USA) | ok | ok | 32X mode 81 master 06003F6C slave 06004B68 |
-| BC Racers (USA) | ok | ok | 32X mode 81 master 06032AE8 slave 0603267E |
-| Blackthorne (USA) | ok | ok | 32X mode 02 master 0206EC9E slave 0206C928 |
+| BC Racers (USA) | ok | ok | 32X mode 81 master 06032AEC slave 060025D8 |
+| Blackthorne (USA) | ok | ok | 32X mode 02 master 0206ECAA slave 0206C67A |
 | Brutal - Above the Claw (USA) | ok | ok | 32X mode 01 master 060003FE slave 06003B36 |
-| Cosmic Carnage (Japan, USA) (En) | ok | ok | 32X mode 01 master 06001C86 slave 0600061C |
+| Cosmic Carnage (Japan, USA) (En) | ok | ok | display off at end 32X mode 01 master 060005EE slave 0600061C |
 | Darxide (Europe) (En,Fr,De,Es) | ok | ok | display off at end 32X mode 81 master 0204B2F0 slave 021EDD5C |
-| Doom (Japan, USA) (En) | ok | ok | 32X mode 01 master 02039260 slave 0203612A |
+| Doom (Japan, USA) (En) | ok | ok | 32X mode 01 master 02036B72 slave 0203612A |
 | FIFA Soccer 96 (Europe) (En,Fr,De,Es,It,Sv) | ok | ok | one colour for the last 547 frames (a fade) 32X mode 01 master 06003624 slave 06001244 |
-| Golf Magazine Presents - 36 Great Holes Starring Fred Couples (Japan, USA) (En) | ok | ok | 32X mode 02 master 0600036C slave 0600034E |
-| Knuckles' Chaotix (Japan, USA) (En) | ok | ok | 32X mode 81 master 060008FA slave 060002F8 |
-| Kolibri (USA, Europe) | ok | ok | 32X mode 01 master 06000B9A slave 06000388 |
+| Golf Magazine Presents - 36 Great Holes Starring Fred Couples (Japan, USA) (En) | ok | ok | 32X mode 02 master 06000370 slave 0600034E |
+| Knuckles' Chaotix (Japan, USA) (En) | ok | ok | 32X mode 81 master 060008FC slave 060002FA |
+| Kolibri (USA, Europe) | ok | ok | 32X mode 01 master 06000B9A slave 060002F0 |
 | Metal Head (Japan, USA) (En,Ja) | ok | ok | 32X mode 81 master 06000540 slave 06000BD4 |
-| Mortal Kombat II (Japan, USA) (En) | ok | ok | 32X mode 01 master 06000A4E slave 0600517A |
+| Mortal Kombat II (Japan, USA) (En) | ok | ok | 32X mode 01 master 06000A4E slave 06004E2A |
 | Motocross Championship (USA) | ok | ok | 32X mode 82 master 02029D74 slave 02028868 |
-| NBA Jam - Tournament Edition (World) | ok | ok | 32X mode 01 master 06004D54 slave 06000D6E |
-| NFL Quarterback Club (World) | ok | ok | 32X mode 82 master 06000CAE slave 06004588 |
-| Pitfall - The Mayan Adventure (USA) | ok | ok | 32X mode 81 master 06005DD0 slave 06000B7A |
-| Primal Rage (USA, Europe) | ok | ok | 32X mode 01 master 06000DFA slave 06003210 |
+| NBA Jam - Tournament Edition (World) | ok | ok | 32X mode 01 master 06004D5A slave 06000D70 |
+| NFL Quarterback Club (World) | ok | ok | 32X mode 82 master 06000CAE slave 0600458C |
+| Pitfall - The Mayan Adventure (USA) | ok | ok | 32X mode 81 master 06005DA8 slave 06000B7A |
+| Primal Rage (USA, Europe) | ok | ok | 32X mode 01 master 06000DFA slave 0600320E |
 | RBI Baseball '95 (USA) | ok | ok | 32X mode 01 master 06000896 slave 06001674 |
 | Sangokushi IV (Japan) | ok | ok | 32X mode 81 master 060006FC slave 060002F4 |
-| Space Harrier (Japan, USA) (En) | ok | ok | 32X mode 02 master 0600A078 slave 0600016E |
+| Space Harrier (Japan, USA) (En) | ok | ok | 32X mode 02 master 0600A07A slave 0600016E |
 | Star Trek - Starfleet Academy - Starship Bridge Simulator (USA) | ok | ok | 32X mode 82 master 020B7318 slave 06001746 |
-| Star Wars Arcade (USA) | ok | ok | 32X mode 01 master 0600103A slave 0600075C |
+| Star Wars Arcade (USA) | ok | ok | 32X mode 01 master 06000E20 slave 0600051C |
 | Stellar Assault (USA, Europe) | ok | ok | 32X mode 41 master 06000F78 slave 06018EE2 |
-| T-MEK (USA, Europe) | ok | ok | 32X mode 01 master 060165CA slave 06018382 |
+| T-MEK (USA, Europe) | ok | ok | 32X mode 01 master 060165CA slave 060183C0 |
 | Tempo (Japan, USA) (En) | ok | ok | 32X mode 01 master 06002634 slave 0600062A |
-| Toughman Contest (USA, Europe) | ok | ok | 32X mode 00 master 060006B6 slave 0600229A |
-| Virtua Fighter (Japan, USA) (En) | ok | ok | 32X mode 01 master C0000076 slave 06007AE6 |
-| Virtua Racing Deluxe (USA) | ok | ok | 32X mode 01 master 06000462 slave 0600060E |
-| World Series Baseball Starring Deion Sanders (USA) | ok | ok | 32X mode 01 master 06004A7C slave 06000654 |
-| WWF Raw (World) | ok | ok | 32X mode 81 master 023E6E5A slave 06007E52 |
-| WWF WrestleMania - The Arcade Game (USA) | ok | ok | 32X mode 81 master 060006D2 slave 060022A8 |
-| Zaxxon's Motherbase 2000 (Japan, USA) (En) | ok | ok | 32X mode 81 master 0600163E slave 0603E310 |
+| Toughman Contest (USA, Europe) | ok | ok | 32X mode 00 master 060006B6 slave 0600229C |
+| Virtua Fighter (Japan, USA) (En) | ok | ok | 32X mode 01 master C0000090 slave 06007B3E |
+| Virtua Racing Deluxe (USA) | ok | ok | 32X mode 01 master 06000460 slave 0600060A |
+| World Series Baseball Starring Deion Sanders (USA) | ok | ok | 32X mode 01 master 06004A7E slave 060050F4 |
+| WWF Raw (World) | ok | ok | 32X mode 81 master 023E6E56 slave 06007E52 |
+| WWF WrestleMania - The Arcade Game (USA) | ok | ok | 32X mode 81 master 060006D6 slave 060022A6 |
+| Zaxxon's Motherbase 2000 (Japan, USA) (En) | ok | ok | 32X mode 81 master 06001644 slave 0603E310 |
 
-## Sega CD / Mega-CD (14 CHD discs, built-in BIOS)
+## Sega CD / Mega-CD
 
-Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
+Swept 2026-12-23 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
 
 | Status | Titles | Share |
 |---|---|---|
-| ok | 1 | 7.1% |
-| flagged | 13 | 92.9% |
+| ok | 14 | 22.6% |
+| flagged | 48 | 77.4% |
 | fails | 0 | 0.0% |
 | unsupported | 0 | 0.0% |
-| total | 14 | |
+| total | 62 | |
 
 ### Not ok
 
 | Title | Status | Check | Notes |
 |---|---|---|---|
-| Adventures of Batman & Robin, The | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 001030 1.85 ms/frame (worst 16.3) |
-| Dragon's Lair | flagged | blank-end | one colour since frame 126 bios built-in sub PC 009354 1.75 ms/frame (worst 17.6) |
-| Final Fight CD (Enhanced Colors) | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 005F46 1.45 ms/frame (worst 18.5) |
-| Lunar - Eternal Blue | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 01D660 1.88 ms/frame (worst 17.8) |
-| Lunar - Eternal Blue (Unworked) | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 01D660 1.94 ms/frame (worst 14.8) |
-| Lunar - The Silver Star | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 00608A 2.00 ms/frame (worst 19.7) |
-| Pitfall - The Mayan Adventure | flagged | blank-end | one colour since frame 202 display off at end bios built-in sub PC BCE3CDF2 1.41 ms/frame (worst 9.1) |
-| Prize Fighter (Disc 2) | flagged | blank-end | one colour since frame 116 bios built-in sub PC 007A7A 1.75 ms/frame (worst 20.0); known issue: Sega CD: most commercial discs stop before their game |
-| Shining Force CD | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 006406 1.62 ms/frame (worst 18.8) |
-| Sonic the Hedgehog CD | flagged | blank-end | one colour since frame 138 display off at end bios built-in sub PC 00C02A 1.17 ms/frame (worst 12.7); known issue: Sega CD: most commercial discs stop before their game |
-| Sonic the Hedgehog CD++ | flagged | blank-end | one colour since frame 138 display off at end bios built-in sub PC 00C02A 1.34 ms/frame (worst 19.0) |
-| Terminator, The | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 006D2E 1.79 ms/frame (worst 13.7) |
-| Time Gal | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 006082 2.11 ms/frame (worst 27.0) |
+| Advanced Dungeons & Dragons - Eye of the Beholder | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 00104C 1.29 ms/frame (worst 20.0) |
+| Adventures of Batman & Robin, The | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 001030 1.80 ms/frame (worst 12.0) |
+| Adventures of Willy Beamish, The | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 00C220 1.80 ms/frame (worst 8.7) |
+| Amazing Spider-Man vs. The Kingpin, The | flagged | blank-end | one colour since frame 232 bios built-in sub PC 00C39E 1.91 ms/frame (worst 3.1) |
+| Championship Soccer '94 | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 006334 1.71 ms/frame (worst 2.5) |
+| Demolition Man | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 001030 1.87 ms/frame (worst 2.3) |
+| Dragon's Lair | flagged | blank-end | one colour since frame 137 bios built-in sub PC 00934E 1.84 ms/frame (worst 2.8); known issue: Sega CD with Sega's BIOS: Dragon's Lair and Batman & Robin stay black |
+| Dune | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 006D22 1.66 ms/frame (worst 6.1) |
+| Dungeon Explorer | flagged | blank-end | one colour since frame 90 display off at end bios built-in sub PC 00104C 0.72 ms/frame (worst 1.1) |
+| Earthworm Jim - Special Edition | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 007874 1.80 ms/frame (worst 2.4) |
+| Ecco - The Tides of Time | flagged | blank-end | one colour since frame 134 bios built-in sub PC 005F22 1.61 ms/frame (worst 2.5) |
+| Ecco the Dolphin | flagged | blank-end | one colour since frame 129 bios built-in sub PC 001030 1.74 ms/frame (worst 3.2) |
+| Eternal Champions - Challenge from the Dark Side | flagged | blank-end | one colour since frame 626 display off at end bios built-in sub PC 005F7C 1.03 ms/frame (worst 2.4) |
+| Final Fight CD | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 00623E 1.86 ms/frame (worst 2.6) |
+| Final Fight CD (Enhanced Colors) | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 005F46 1.63 ms/frame (worst 9.7) |
+| Flashback - The Quest for Identity | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 001030 1.77 ms/frame (worst 2.3) |
+| Flink | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 001042 1.48 ms/frame (worst 2.8) |
+| Formula One World Championship - Beyond the Limit | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 00621C 1.68 ms/frame (worst 2.4) |
+| Heart of the Alien - Out of This World Parts I and II | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 001030 1.42 ms/frame (worst 2.5) |
+| Keio Flying Squadron | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 0061E6 1.67 ms/frame (worst 11.1) |
+| Lords of Thunder | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 00621C 1.80 ms/frame (worst 12.0) |
+| Lunar - Eternal Blue | flagged | blank-end | one colour since frame 341 display off at end bios built-in sub PC 01D6AC 1.46 ms/frame (worst 6.6); known issue: Sega CD: most commercial discs stop before their game with the built-in BIOS |
+| Lunar - Eternal Blue (Unworked) | flagged | blank-end | one colour since frame 341 display off at end bios built-in sub PC 01D6AC 1.40 ms/frame (worst 5.2) |
+| Lunar - The Silver Star | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 00608A 2.16 ms/frame (worst 4.4) |
+| Mickey Mania - The Timeless Adventures of Mickey Mouse | flagged | blank-end | one colour since frame 148 bios built-in sub PC 00A36A 1.41 ms/frame (worst 3.4) |
+| Mortal Kombat | flagged | frozen | picture unchanged since frame 91 bios built-in sub PC 001030 1.72 ms/frame (worst 3.8) |
+| NHL '94 | flagged | blank-end | one colour since frame 843 bios built-in sub PC 00EE9E 1.84 ms/frame (worst 2.4) |
+| Night Trap (Disc 1) | flagged | blank-end | one colour since frame 209 display off at end bios built-in sub PC 0077FC 1.55 ms/frame (worst 2.2) |
+| Night Trap (Disc 2) | flagged | blank-end | one colour since frame 209 display off at end bios built-in sub PC 0077FC 1.55 ms/frame (worst 2.3) |
+| Panic! | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 006214 1.70 ms/frame (worst 3.4) |
+| Pitfall - The Mayan Adventure | flagged | blank-end | one colour since frame 214 display off at end bios built-in sub PC FC9E2701 1.11 ms/frame (worst 2.3) |
+| Popful Mail | flagged | frozen | picture unchanged since frame 153 bios built-in sub PC 006E8C 1.63 ms/frame (worst 2.2) |
+| Prize Fighter (Disc 1) | flagged | blank-end | one colour since frame 122 bios built-in sub PC 007A5E 1.63 ms/frame (worst 2.2) |
+| Prize Fighter (Disc 2) | flagged | blank-end | one colour since frame 122 bios built-in sub PC 007A5E 1.62 ms/frame (worst 2.3) |
+| Rise of the Dragon | flagged | frozen | picture unchanged since frame 337 bios built-in sub PC 00614A 1.76 ms/frame (worst 6.9) |
+| Road Avenger | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 009750 1.69 ms/frame (worst 2.3) |
+| Road Rash | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 008A04 1.63 ms/frame (worst 2.9) |
+| Robo Aleste | flagged | blank-end | one colour since frame 210 bios built-in sub PC 021D5C 1.49 ms/frame (worst 2.6) |
+| Shining Force CD | flagged | blank-end | one colour since frame 184 bios built-in sub PC 00613C 1.61 ms/frame (worst 5.7); known issue: Sega CD: most commercial discs stop before their game with the built-in BIOS |
+| Silpheed | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 00608A 2.10 ms/frame (worst 2.4) |
+| Snatcher | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 00604A 1.64 ms/frame (worst 2.3) |
+| Sol-Feace | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 009868 1.67 ms/frame (worst 2.3) |
+| Terminator, The | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 005F46 1.69 ms/frame (worst 4.2) |
+| Third World War | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 006736 1.61 ms/frame (worst 6.1) |
+| Time Gal | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 009198 1.68 ms/frame (worst 2.2); known issue: Sega CD: most commercial discs stop before their game with the built-in BIOS |
+| Vay | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 00608E 1.70 ms/frame (worst 2.0) |
+| Wing Commander | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 00608A 1.84 ms/frame (worst 2.4) |
+| Wonder Dog | flagged | blank-end | one colour since frame 142 display off at end bios built-in sub PC 02C034 1.71 ms/frame (worst 2.1) |
 
-### All titles (14)
+### All titles (62)
 
 | Title | Status | Check | Notes |
 |---|---|---|---|
-| Adventures of Batman & Robin, The | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 001030 1.85 ms/frame (worst 16.3) |
-| Dragon's Lair | flagged | blank-end | one colour since frame 126 bios built-in sub PC 009354 1.75 ms/frame (worst 17.6) |
-| Fatal Fury Special | ok | ok | bios built-in sub PC 005F7C 2.02 ms/frame (worst 21.2) |
-| Final Fight CD (Enhanced Colors) | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 005F46 1.45 ms/frame (worst 18.5) |
-| Lunar - Eternal Blue | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 01D660 1.88 ms/frame (worst 17.8) |
-| Lunar - Eternal Blue (Unworked) | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 01D660 1.94 ms/frame (worst 14.8) |
-| Lunar - The Silver Star | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 00608A 2.00 ms/frame (worst 19.7) |
-| Pitfall - The Mayan Adventure | flagged | blank-end | one colour since frame 202 display off at end bios built-in sub PC BCE3CDF2 1.41 ms/frame (worst 9.1) |
-| Prize Fighter (Disc 2) | flagged | blank-end | one colour since frame 116 bios built-in sub PC 007A7A 1.75 ms/frame (worst 20.0); known issue: Sega CD: most commercial discs stop before their game |
-| Shining Force CD | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 006406 1.62 ms/frame (worst 18.8) |
-| Sonic the Hedgehog CD | flagged | blank-end | one colour since frame 138 display off at end bios built-in sub PC 00C02A 1.17 ms/frame (worst 12.7); known issue: Sega CD: most commercial discs stop before their game |
-| Sonic the Hedgehog CD++ | flagged | blank-end | one colour since frame 138 display off at end bios built-in sub PC 00C02A 1.34 ms/frame (worst 19.0) |
-| Terminator, The | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 006D2E 1.79 ms/frame (worst 13.7) |
-| Time Gal | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 006082 2.11 ms/frame (worst 27.0) |
+| Advanced Dungeons & Dragons - Eye of the Beholder | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 00104C 1.29 ms/frame (worst 20.0) |
+| Adventures of Batman & Robin, The | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 001030 1.80 ms/frame (worst 12.0) |
+| Adventures of Willy Beamish, The | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 00C220 1.80 ms/frame (worst 8.7) |
+| After Burner III | ok | ok | bios built-in sub PC 00B340 2.00 ms/frame (worst 3.8) |
+| AH-3 Thunderstrike | ok | ok | bios built-in sub PC 001030 1.83 ms/frame (worst 3.5) |
+| Amazing Spider-Man vs. The Kingpin, The | flagged | blank-end | one colour since frame 232 bios built-in sub PC 00C39E 1.91 ms/frame (worst 3.1) |
+| Android Assault - The Revenge of Bari-Arm | ok | ok | bios built-in sub PC 0061F0 1.95 ms/frame (worst 3.1) |
+| Batman Returns | ok | ok | display off at end bios built-in sub PC 064EFE 2.05 ms/frame (worst 4.3) |
+| Championship Soccer '94 | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 006334 1.71 ms/frame (worst 2.5) |
+| Dark Wizard | ok | ok | bios built-in sub PC 006B7A 1.48 ms/frame (worst 2.1) |
+| Demolition Man | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 001030 1.87 ms/frame (worst 2.3) |
+| Dragon's Lair | flagged | blank-end | one colour since frame 137 bios built-in sub PC 00934E 1.84 ms/frame (worst 2.8); known issue: Sega CD with Sega's BIOS: Dragon's Lair and Batman & Robin stay black |
+| Dune | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 006D22 1.66 ms/frame (worst 6.1) |
+| Dungeon Explorer | flagged | blank-end | one colour since frame 90 display off at end bios built-in sub PC 00104C 0.72 ms/frame (worst 1.1) |
+| Dungeon Master II - Skullkeep | ok | ok | bios built-in sub PC 01000A 1.97 ms/frame (worst 3.1) |
+| Earthworm Jim - Special Edition | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 007874 1.80 ms/frame (worst 2.4) |
+| Ecco - The Tides of Time | flagged | blank-end | one colour since frame 134 bios built-in sub PC 005F22 1.61 ms/frame (worst 2.5) |
+| Ecco the Dolphin | flagged | blank-end | one colour since frame 129 bios built-in sub PC 001030 1.74 ms/frame (worst 3.2) |
+| Eternal Champions - Challenge from the Dark Side | flagged | blank-end | one colour since frame 626 display off at end bios built-in sub PC 005F7C 1.03 ms/frame (worst 2.4) |
+| Fatal Fury Special | ok | ok | bios built-in sub PC 005F7C 1.93 ms/frame (worst 2.9) |
+| Final Fight CD | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 00623E 1.86 ms/frame (worst 2.6) |
+| Final Fight CD (Enhanced Colors) | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 005F46 1.63 ms/frame (worst 9.7) |
+| Flashback - The Quest for Identity | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 001030 1.77 ms/frame (worst 2.3) |
+| Flink | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 001042 1.48 ms/frame (worst 2.8) |
+| Formula One World Championship - Beyond the Limit | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 00621C 1.68 ms/frame (worst 2.4) |
+| Heart of the Alien - Out of This World Parts I and II | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 001030 1.42 ms/frame (worst 2.5) |
+| Keio Flying Squadron | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 0061E6 1.67 ms/frame (worst 11.1) |
+| Lords of Thunder | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 00621C 1.80 ms/frame (worst 12.0) |
+| Lunar - Eternal Blue | flagged | blank-end | one colour since frame 341 display off at end bios built-in sub PC 01D6AC 1.46 ms/frame (worst 6.6); known issue: Sega CD: most commercial discs stop before their game with the built-in BIOS |
+| Lunar - Eternal Blue (Unworked) | flagged | blank-end | one colour since frame 341 display off at end bios built-in sub PC 01D6AC 1.40 ms/frame (worst 5.2) |
+| Lunar - The Silver Star | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 00608A 2.16 ms/frame (worst 4.4) |
+| Mickey Mania - The Timeless Adventures of Mickey Mouse | flagged | blank-end | one colour since frame 148 bios built-in sub PC 00A36A 1.41 ms/frame (worst 3.4) |
+| Mortal Kombat | flagged | frozen | picture unchanged since frame 91 bios built-in sub PC 001030 1.72 ms/frame (worst 3.8) |
+| NBA Jam | ok | ok | bios built-in sub PC 0060D2 1.94 ms/frame (worst 3.2) |
+| NHL '94 | flagged | blank-end | one colour since frame 843 bios built-in sub PC 00EE9E 1.84 ms/frame (worst 2.4) |
+| Night Trap (Disc 1) | flagged | blank-end | one colour since frame 209 display off at end bios built-in sub PC 0077FC 1.55 ms/frame (worst 2.2) |
+| Night Trap (Disc 2) | flagged | blank-end | one colour since frame 209 display off at end bios built-in sub PC 0077FC 1.55 ms/frame (worst 2.3) |
+| Panic! | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 006214 1.70 ms/frame (worst 3.4) |
+| Pitfall - The Mayan Adventure | flagged | blank-end | one colour since frame 214 display off at end bios built-in sub PC FC9E2701 1.11 ms/frame (worst 2.3) |
+| Popful Mail | flagged | frozen | picture unchanged since frame 153 bios built-in sub PC 006E8C 1.63 ms/frame (worst 2.2) |
+| Prize Fighter (Disc 1) | flagged | blank-end | one colour since frame 122 bios built-in sub PC 007A5E 1.63 ms/frame (worst 2.2) |
+| Prize Fighter (Disc 2) | flagged | blank-end | one colour since frame 122 bios built-in sub PC 007A5E 1.62 ms/frame (worst 2.3) |
+| Rise of the Dragon | flagged | frozen | picture unchanged since frame 337 bios built-in sub PC 00614A 1.76 ms/frame (worst 6.9) |
+| Road Avenger | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 009750 1.69 ms/frame (worst 2.3) |
+| Road Rash | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 008A04 1.63 ms/frame (worst 2.9) |
+| Robo Aleste | flagged | blank-end | one colour since frame 210 bios built-in sub PC 021D5C 1.49 ms/frame (worst 2.6) |
+| Samurai Shodown | ok | ok | bios built-in sub PC 009D6A 1.97 ms/frame (worst 3.0) |
+| Secret of Monkey Island, The | ok | ok | bios built-in sub PC 027034 1.93 ms/frame (worst 2.7) |
+| Shining Force CD | flagged | blank-end | one colour since frame 184 bios built-in sub PC 00613C 1.61 ms/frame (worst 5.7); known issue: Sega CD: most commercial discs stop before their game with the built-in BIOS |
+| Silpheed | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 00608A 2.10 ms/frame (worst 2.4) |
+| Snatcher | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 00604A 1.64 ms/frame (worst 2.3) |
+| Sol-Feace | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 009868 1.67 ms/frame (worst 2.3) |
+| Sonic the Hedgehog CD | ok | ok | bios built-in sub PC 001030 2.01 ms/frame (worst 3.1) |
+| Sonic the Hedgehog CD++ | ok | ok | bios built-in sub PC 005F34 2.04 ms/frame (worst 3.1) |
+| Soul Star | ok | ok | display off at end bios built-in sub PC 0064FC 1.66 ms/frame (worst 2.8) |
+| Terminator, The | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 005F46 1.69 ms/frame (worst 4.2) |
+| Third World War | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 006736 1.61 ms/frame (worst 6.1) |
+| Time Gal | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 009198 1.68 ms/frame (worst 2.2); known issue: Sega CD: most commercial discs stop before their game with the built-in BIOS |
+| Vay | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 00608E 1.70 ms/frame (worst 2.0) |
+| Wing Commander | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 00608A 1.84 ms/frame (worst 2.4) |
+| Wonder Dog | flagged | blank-end | one colour since frame 142 display off at end bios built-in sub PC 02C034 1.71 ms/frame (worst 2.1) |
+| WWF Rage in the Cage | ok | ok | bios built-in sub PC 00848E 1.75 ms/frame (worst 2.5) |
+
+## Sega CD / Mega-CD (the user's BIOS files: bios_CD_U/E/J.bin)
+
+Swept 2026-12-23 with NesTest compat, 60 s per game, scripted input, --mcdbios (the user's BIOS files). Source: NesTest compat --json.
+
+| Status | Titles | Share |
+|---|---|---|
+| ok | 51 | 82.3% |
+| flagged | 11 | 17.7% |
+| fails | 0 | 0.0% |
+| unsupported | 0 | 0.0% |
+| total | 62 | |
+
+### Not ok
+
+| Title | Status | Check | Notes |
+|---|---|---|---|
+| Adventures of Batman & Robin, The | flagged | blank-end | one colour since frame 1106 bios C6D10268 sub PC 000604 1.69 ms/frame (worst 2.3) |
+| Android Assault - The Revenge of Bari-Arm | flagged | blank-end | one colour since frame 2575 bios C6D10268 sub PC 0061EC 1.71 ms/frame (worst 2.6) |
+| Dragon's Lair | flagged | blank-end | one colour since frame 1126 bios C6D10268 sub PC 009332 1.88 ms/frame (worst 38.8); known issue: Sega CD with Sega's BIOS: Dragon's Lair and Batman & Robin stay black |
+| Dune | flagged | blank-end | one colour since frame 1031 bios C6D10268 sub PC 0005EE 2.54 ms/frame (worst 199.1) |
+| Dungeon Master II - Skullkeep | flagged | blank-end | one colour since frame 2008 bios C6D10268 sub PC 00C788 1.78 ms/frame (worst 12.4) |
+| Ecco - The Tides of Time | flagged | blank-end | one colour since frame 2692 bios C6D10268 sub PC 00060E 1.95 ms/frame (worst 9.6) |
+| Night Trap (Disc 2) | flagged | blank-end | one colour since frame 1801 display off at end bios C6D10268 sub PC 0012AE 1.70 ms/frame (worst 2.7) |
+| Panic! | flagged | blank-end | one colour since frame 2406 bios C6D10268 sub PC 006214 1.71 ms/frame (worst 2.8) |
+| Shining Force CD | flagged | blank-end | one colour since frame 1144 bios C6D10268 sub PC 00060E 1.64 ms/frame (worst 6.5); known issue: Sega CD: most commercial discs stop before their game with the built-in BIOS |
+| Sonic the Hedgehog CD | flagged | blank-end | one colour since frame 2123 display off at end bios C6D10268 sub PC 007704 1.71 ms/frame (worst 3.4) |
+| Sonic the Hedgehog CD++ | flagged | blank-end | one colour since frame 2123 display off at end bios C6D10268 sub PC 007704 1.67 ms/frame (worst 2.8) |
+
+### All titles (62)
+
+| Title | Status | Check | Notes |
+|---|---|---|---|
+| Advanced Dungeons & Dragons - Eye of the Beholder | ok | ok | bios C6D10268 sub PC 005F7C 2.20 ms/frame (worst 11.7) |
+| Adventures of Batman & Robin, The | flagged | blank-end | one colour since frame 1106 bios C6D10268 sub PC 000604 1.69 ms/frame (worst 2.3) |
+| Adventures of Willy Beamish, The | ok | ok | one colour for the last 594 frames (a fade) bios C6D10268 sub PC 002E2A 1.82 ms/frame (worst 3.0) |
+| After Burner III | ok | ok | bios C6D10268 sub PC 0101DE 1.73 ms/frame (worst 2.7) |
+| AH-3 Thunderstrike | ok | ok | one colour for the last 574 frames (a fade) display off at end bios C6D10268 sub PC 00602A 1.53 ms/frame (worst 2.8) |
+| Amazing Spider-Man vs. The Kingpin, The | ok | ok | bios C6D10268 sub PC 000600 1.88 ms/frame (worst 3.0) |
+| Android Assault - The Revenge of Bari-Arm | flagged | blank-end | one colour since frame 2575 bios C6D10268 sub PC 0061EC 1.71 ms/frame (worst 2.6) |
+| Batman Returns | ok | ok | display off at end bios C6D10268 sub PC 064F06 2.05 ms/frame (worst 3.1) |
+| Championship Soccer '94 | ok | ok | bios C6D10268 sub PC 0081DA 1.64 ms/frame (worst 2.7) |
+| Dark Wizard | ok | ok | bios C6D10268 sub PC 04892C 1.65 ms/frame (worst 2.9) |
+| Demolition Man | ok | ok | bios C6D10268 sub PC 00060E 2.08 ms/frame (worst 19.2) |
+| Dragon's Lair | flagged | blank-end | one colour since frame 1126 bios C6D10268 sub PC 009332 1.88 ms/frame (worst 38.8); known issue: Sega CD with Sega's BIOS: Dragon's Lair and Batman & Robin stay black |
+| Dune | flagged | blank-end | one colour since frame 1031 bios C6D10268 sub PC 0005EE 2.54 ms/frame (worst 199.1) |
+| Dungeon Explorer | ok | ok | bios C6D10268 sub PC 001CE6 1.70 ms/frame (worst 14.3) |
+| Dungeon Master II - Skullkeep | flagged | blank-end | one colour since frame 2008 bios C6D10268 sub PC 00C788 1.78 ms/frame (worst 12.4) |
+| Earthworm Jim - Special Edition | ok | ok | bios C6D10268 sub PC 006074 1.88 ms/frame (worst 7.1) |
+| Ecco - The Tides of Time | flagged | blank-end | one colour since frame 2692 bios C6D10268 sub PC 00060E 1.95 ms/frame (worst 9.6) |
+| Ecco the Dolphin | ok | ok | one colour for the last 562 frames (a fade) bios C6D10268 sub PC 009B7A 2.00 ms/frame (worst 14.6) |
+| Eternal Champions - Challenge from the Dark Side | ok | ok | bios C6D10268 sub PC 00C622 1.77 ms/frame (worst 12.2) |
+| Fatal Fury Special | ok | ok | bios C6D10268 sub PC 00891A 1.87 ms/frame (worst 9.3) |
+| Final Fight CD | ok | ok | bios C6D10268 sub PC 006834 1.93 ms/frame (worst 4.3) |
+| Final Fight CD (Enhanced Colors) | ok | ok | bios 550F30BB sub PC 008E28 1.92 ms/frame (worst 3.0) |
+| Flashback - The Quest for Identity | ok | ok | bios C6D10268 sub PC 001CFA 1.82 ms/frame (worst 3.7) |
+| Flink | ok | ok | bios C6D10268 sub PC 014910 1.78 ms/frame (worst 3.3) |
+| Formula One World Championship - Beyond the Limit | ok | ok | bios C6D10268 sub PC 00621C 1.89 ms/frame (worst 4.1) |
+| Heart of the Alien - Out of This World Parts I and II | ok | ok | bios C6D10268 sub PC 00B18A 1.89 ms/frame (worst 2.8) |
+| Keio Flying Squadron | ok | ok | bios C6D10268 sub PC 005F34 2.07 ms/frame (worst 12.7) |
+| Lords of Thunder | ok | ok | bios C6D10268 sub PC 0061C2 1.87 ms/frame (worst 3.1) |
+| Lunar - Eternal Blue | ok | ok | display off at end bios C6D10268 sub PC 01D6AC 1.52 ms/frame (worst 2.7); known issue: Sega CD: most commercial discs stop before their game with the built-in BIOS |
+| Lunar - Eternal Blue (Unworked) | ok | ok | display off at end bios C6D10268 sub PC 00EFE8 1.91 ms/frame (worst 2.8) |
+| Lunar - The Silver Star | ok | ok | bios C6D10268 sub PC 01019C 1.43 ms/frame (worst 2.5) |
+| Mickey Mania - The Timeless Adventures of Mickey Mouse | ok | ok | bios C6D10268 sub PC 008946 1.82 ms/frame (worst 2.8) |
+| Mortal Kombat | ok | ok | bios C6D10268 sub PC 00060A 1.68 ms/frame (worst 2.8) |
+| NBA Jam | ok | ok | bios C6D10268 sub PC 0060C0 1.73 ms/frame (worst 3.1) |
+| NHL '94 | ok | ok | one colour for the last 574 frames (a fade) bios C6D10268 sub PC 00060E 1.81 ms/frame (worst 3.4) |
+| Night Trap (Disc 1) | ok | ok | display off at end bios C6D10268 sub PC 0012C6 1.66 ms/frame (worst 3.1) |
+| Night Trap (Disc 2) | flagged | blank-end | one colour since frame 1801 display off at end bios C6D10268 sub PC 0012AE 1.70 ms/frame (worst 2.7) |
+| Panic! | flagged | blank-end | one colour since frame 2406 bios C6D10268 sub PC 006214 1.71 ms/frame (worst 2.8) |
+| Pitfall - The Mayan Adventure | ok | ok | bios C6D10268 sub PC 00602C 1.73 ms/frame (worst 3.0) |
+| Popful Mail | ok | ok | bios C6D10268 sub PC 006E94 1.37 ms/frame (worst 2.9) |
+| Prize Fighter (Disc 1) | ok | ok | bios C6D10268 sub PC 007A82 1.63 ms/frame (worst 26.1) |
+| Prize Fighter (Disc 2) | ok | ok | bios C6D10268 sub PC 007A82 1.72 ms/frame (worst 39.7) |
+| Rise of the Dragon | ok | ok | bios C6D10268 sub PC 006056 2.66 ms/frame (worst 229.7) |
+| Road Avenger | ok | ok | bios C6D10268 sub PC 00060E 1.74 ms/frame (worst 9.0) |
+| Road Rash | ok | ok | one colour for the last 93 frames (a fade) bios C6D10268 sub PC 001D2A 1.86 ms/frame (worst 9.7) |
+| Robo Aleste | ok | ok | display off at end bios C6D10268 sub PC 010BCE 1.89 ms/frame (worst 6.6) |
+| Samurai Shodown | ok | ok | bios C6D10268 sub PC 009976 1.74 ms/frame (worst 12.3) |
+| Secret of Monkey Island, The | ok | ok | bios C6D10268 sub PC 0234EE 1.76 ms/frame (worst 6.4) |
+| Shining Force CD | flagged | blank-end | one colour since frame 1144 bios C6D10268 sub PC 00060E 1.64 ms/frame (worst 6.5); known issue: Sega CD: most commercial discs stop before their game with the built-in BIOS |
+| Silpheed | ok | ok | display off at end bios C6D10268 sub PC 011EDA 1.68 ms/frame (worst 18.8) |
+| Snatcher | ok | ok | bios 550F30BB sub PC 006156 1.98 ms/frame (worst 10.6) |
+| Sol-Feace | ok | ok | bios C6D10268 sub PC 00060E 1.83 ms/frame (worst 4.3) |
+| Sonic the Hedgehog CD | flagged | blank-end | one colour since frame 2123 display off at end bios C6D10268 sub PC 007704 1.71 ms/frame (worst 3.4) |
+| Sonic the Hedgehog CD++ | flagged | blank-end | one colour since frame 2123 display off at end bios C6D10268 sub PC 007704 1.67 ms/frame (worst 2.8) |
+| Soul Star | ok | ok | display off at end bios C6D10268 sub PC 0064FC 1.80 ms/frame (worst 3.4) |
+| Terminator, The | ok | ok | bios C6D10268 sub PC 00633E 1.86 ms/frame (worst 3.2) |
+| Third World War | ok | ok | bios C6D10268 sub PC 006734 1.93 ms/frame (worst 3.1) |
+| Time Gal | ok | ok | bios C6D10268 sub PC 00060E 1.76 ms/frame (worst 2.4); known issue: Sega CD: most commercial discs stop before their game with the built-in BIOS |
+| Vay | ok | ok | bios C6D10268 sub PC 007462 1.88 ms/frame (worst 2.7) |
+| Wing Commander | ok | ok | display off at end bios C6D10268 sub PC 013052 1.84 ms/frame (worst 2.7) |
+| Wonder Dog | ok | ok | bios C6D10268 sub PC 02274E 1.34 ms/frame (worst 2.7) |
+| WWF Rage in the Cage | ok | ok | bios C6D10268 sub PC 00060E 1.80 ms/frame (worst 2.4) |
 
 ## Compared with reference libretro cores
 
@@ -1081,73 +1257,73 @@ Run 2026-12-22 with NesTest lrcompare, 1800 frames per game from power-on, compa
 
 Findings:
 
-- 9 match, 10 close: the same screens, a few frames apart.
+- 14 match, 6 close: the same screens, a few frames apart.
+- Paperboy stayed on its menu through Start: a VRAM word took one access slot during the picture instead of two (fixed: the menu polls the pad every tenth frame and its loop ran fast).
 
 | Result | Titles |
 |---|---|
-| match | 9 |
-| close | 10 |
-| diverges | 1 |
+| match | 14 |
+| close | 6 |
 
 | Title | Result | Picture | Frame offset | RAM | Sound | Verdict | Note |
 |---|---|---|---|---|---|---|---|
-| Deadly Moves (USA) | match | 0.994 | 1 | 0.993 | 0.963 |  |  |
-| Formula One (USA) | match | 0.983 | 4 | 0.991 | 0.9 |  |  |
-| Hellfire (USA) | match | 0.988 | 2 | 0.963 | 0.884 |  |  |
-| Lion King, The (World) | match | 0.981 | 9 | 0.986 | 0.88 |  |  |
-| Micro Machines (USA) (Rev 1) | match | 0.977 | 1 | 0.991 | 0.959 |  |  |
-| NewZealand Story, The (Japan) | match | 0.993 | 1 | 0.995 | 0.933 |  |  |
-| Prince of Persia (USA) | match | 0.994 | 2 | 0.969 | 0.929 |  |  |
-| Tecmo Super Hockey (USA) | match | 0.97 | 10 | 0.99 | 0.929 |  |  |
-| Troy Aikman NFL Football (USA) | match | 0.992 | 1 | 0.995 | 0.917 |  |  |
-| 16t (Japan) (SegaNet) | close | 0.941 | 1 | 0.993 | 0.821 |  |  |
-| Asterix and the Great Rescue (USA) | close | 0.966 | 0 | 0.993 | 0.986 |  |  |
-| Blockbuster World Video Game Championship II (USA) | close | 0.95 | 2 | 0.873 | 0.967 |  |  |
-| Chester Cheetah - Wild Wild Quest (USA) | close | 0.961 | 6 | 0.992 | 0.856 |  |  |
-| Eliminate Down (Japan) | close | 0.951 | 1 | 0.987 | 0.887 |  |  |
-| Joe Montana II - Sports Talk Football (World) (Rev A) | close | 0.977 | 3 | 0.882 | 0.932 |  |  |
-| Road Rash 3 (USA, Europe) | close | 0.97 | 3 | 0.955 | 0.927 |  |  |
-| Simpsons, The - Bart vs. the Space Mutants (USA, Europe) (Rev A) | close | 0.989 | 0 | 0.896 | 0.988 |  |  |
-| Street Fighter II' - Special Champion Edition (USA) | close | 0.995 | 0 | 0.911 | 0.946 |  |  |
-| Where in Time Is Carmen Sandiego (USA, Europe) (En,Fr,De,Es,It) | close | 0.966 | 0 | 0.954 | 0.98 |  |  |
-| Paperboy (USA, Europe) | diverges | 0.541 | 0 | 0.959 | 0.531 | ours | BeamRacer stays on the menu through the Start presses; Genesis Plus GX starts a game (known issue) |
+| Asterix and the Great Rescue (USA) | match | 0.983 | 0 | 0.995 | 0.988 |  |  |
+| Chester Cheetah - Wild Wild Quest (USA) | match | 0.988 | 2 | 0.994 | 0.876 |  |  |
+| Deadly Moves (USA) | match | 0.997 | 1 | 0.995 | 0.962 |  |  |
+| Eliminate Down (Japan) | match | 0.972 | 0 | 0.988 | 0.916 |  |  |
+| Formula One (USA) | match | 0.986 | 1 | 0.992 | 0.984 |  |  |
+| Hellfire (USA) | match | 0.995 | 0 | 0.963 | 0.903 |  |  |
+| Lion King, The (World) | match | 0.992 | 3 | 0.992 | 0.895 |  |  |
+| Micro Machines (USA) (Rev 1) | match | 0.992 | 1 | 0.993 | 0.973 |  |  |
+| NewZealand Story, The (Japan) | match | 0.995 | 0 | 0.997 | 0.962 |  |  |
+| Paperboy (USA, Europe) | match | 0.994 | 0 | 0.959 | 0.976 |  |  |
+| Prince of Persia (USA) | match | 0.994 | 0 | 0.969 | 0.98 |  |  |
+| Tecmo Super Hockey (USA) | match | 0.994 | 3 | 0.995 | 0.938 |  |  |
+| Troy Aikman NFL Football (USA) | match | 0.995 | 1 | 0.996 | 0.927 |  |  |
+| Where in Time Is Carmen Sandiego (USA, Europe) (En,Fr,De,Es,It) | match | 0.978 | 1 | 0.957 | 0.952 |  |  |
+| 16t (Japan) (SegaNet) | close | 0.958 | 1 | 0.991 | 0.811 |  |  |
+| Blockbuster World Video Game Championship II (USA) | close | 0.995 | 0 | 0.876 | 0.998 |  |  |
+| Joe Montana II - Sports Talk Football (World) (Rev A) | close | 0.985 | 2 | 0.882 | 0.887 |  |  |
+| Road Rash 3 (USA, Europe) | close | 0.987 | 0 | 0.913 | 0.928 |  |  |
+| Simpsons, The - Bart vs. the Space Mutants (USA, Europe) (Rev A) | close | 0.996 | -1 | 0.896 | 0.957 |  |  |
+| Street Fighter II' - Special Champion Edition (USA) | close | 0.997 | 0 | 0.912 | 0.947 |  |  |
 
 ### 32X against PicoDrive 2.05-dbdec26
 
-Run 2026-12-22 with NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±10 frames; 20 titles spread over the set.
+Run 2026-12-22 with NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±60 frames; 20 titles spread over the set.
 
 Findings:
 
-- PicoDrive is the only 32X reference; several offsets reach the ±10-frame edge (start-up timing differs by more), so most differences are not yet triaged.
-- Two to look at: in Virtua Fighter the attract mode's HUD (from the Mega Drive VDP) is missing in BeamRacer at frame 1799, and in Knuckles' Chaotix the title's searchlight beams and stars differ. Both concern how the Mega Drive and 32X pictures are layered; whose behaviour it is is unknown.
+- PicoDrive is the only 32X reference and starts the games 20-60 frames sooner than BeamRacer's built-in boot program, which sums the cartridge first (as the 32X boot is documented to); offsets are searched within ±60 frames, and a scripted press often lands on different screens.
+- The two earlier questions about layering are answered: Virtua Fighter's missing HUD was PicoDrive in a game and BeamRacer in attract mode (with --idle both show the attract fight without a HUD), and Knuckles' Chaotix's beams and stars are the same intro at different moments. No composition difference was found.
 
 | Result | Titles |
 |---|---|
-| close | 7 |
-| diverges | 13 |
+| close | 9 |
+| diverges | 11 |
 
 | Title | Result | Picture | Frame offset | RAM | Sound | Verdict | Note |
 |---|---|---|---|---|---|---|---|
-| Blackthorne (USA) | close | 0.912 | 0 | 0.997 | 0.813 |  |  |
-| Cosmic Carnage (Japan, USA) (En) | close | 0.935 | 0 | 0.924 | 0.828 |  |  |
-| Mortal Kombat II (Japan, USA) (En) | close | 0.952 | 0 | 0.846 | 0.893 |  |  |
-| Pitfall - The Mayan Adventure (USA) | close | 0.877 | 6 | 0.983 | 0.801 |  |  |
-| Primal Rage (USA, Europe) | close | 0.924 | 0 | 0.988 | 0.88 |  |  |
-| Toughman Contest (USA, Europe) | close | 0.927 | 1 | 0.947 | 0.777 |  |  |
-| World Series Baseball Starring Deion Sanders (USA) | close | 0.939 | 1 | 0.925 | 0.917 |  |  |
-| After Burner Complete (Japan, USA) (En) | diverges | 0.801 | 3 | 0.846 | 0.939 |  |  |
+| Blackthorne (USA) | close | 0.913 | -3 | 0.997 | 0.848 |  |  |
+| Cosmic Carnage (Japan, USA) (En) | close | 0.936 | 0 | 0.924 | 0.821 |  |  |
+| Kolibri (USA, Europe) | close | 0.95 | -43 | 0.996 | 0.907 |  |  |
+| Mortal Kombat II (Japan, USA) (En) | close | 0.953 | 1 | 0.846 | 0.889 |  |  |
+| Pitfall - The Mayan Adventure (USA) | close | 0.876 | 5 | 0.985 | 0.799 |  |  |
+| Primal Rage (USA, Europe) | close | 0.924 | 1 | 0.988 | 0.869 |  |  |
+| Sangokushi IV (Japan) | close | 0.861 | -42 | 0.993 | 0.891 |  |  |
+| Toughman Contest (USA, Europe) | close | 0.931 | 1 | 0.938 | 0.778 |  |  |
+| World Series Baseball Starring Deion Sanders (USA) | close | 0.938 | 0 | 0.925 | 0.909 |  |  |
+| After Burner Complete (Japan, USA) (En) | diverges | 0.796 | 2 | 0.92 | 0.932 |  |  |
 | Amazing Spider-Man, The - Web of Fire (USA) | diverges | 0.736 | 1 | 0.879 | 0.84 |  |  |
-| Darxide (Europe) (En,Fr,De,Es) | diverges | 0.62 | 5 | 0.985 | 0.981 |  |  |
-| FIFA Soccer 96 (Europe) (En,Fr,De,Es,It,Sv) | diverges | 0.767 | 0 | 0.978 | 0.839 |  |  |
-| Knuckles' Chaotix (Japan, USA) (En) | diverges | 0.751 | 3 | 0.881 | 0.842 | unknown | title: searchlight beams shown by BeamRacer, stars by PicoDrive |
-| Kolibri (USA, Europe) | diverges | 0.85 | -10 | 0.989 | 0.808 |  |  |
-| NBA Jam - Tournament Edition (World) | diverges | 0.792 | -8 | 0.987 | 0.917 |  |  |
-| Sangokushi IV (Japan) | diverges | 0.842 | -10 | 0.986 | 0.982 |  |  |
+| Darxide (Europe) (En,Fr,De,Es) | diverges | 0.654 | 22 | 0.985 | 0.923 |  |  |
+| FIFA Soccer 96 (Europe) (En,Fr,De,Es,It,Sv) | diverges | 0.768 | 1 | 0.977 | 0.837 |  |  |
+| Knuckles' Chaotix (Japan, USA) (En) | diverges | 0.758 | -22 | 0.881 | 0.861 | boot | the same intro city with searchlight beams on both sides (lrcompare --idle); BeamRacer runs about 22-58 frames later, so the frames compared are at different points of the fade and the beams' sweep |
+| NBA Jam - Tournament Edition (World) | diverges | 0.843 | -41 | 0.994 | 0.917 |  |  |
 | Star Trek - Starfleet Academy - Starship Bridge Simulator (USA) | diverges | 0.731 | 2 | 0.992 | 0.415 |  |  |
-| Star Wars Arcade (USA) | diverges | 0.806 | 3 | 0.97 | 0.936 |  |  |
-| T-MEK (USA, Europe) | diverges | 0.543 | -10 | 0.98 | 0.697 |  |  |
-| Virtua Fighter (Japan, USA) (En) | diverges | 0.499 | -10 | 0.962 | 0.555 | unknown | no HUD over the fight in BeamRacer's attract mode at frame 1799; a different attract fight |
-| WWF WrestleMania - The Arcade Game (USA) | diverges | 0.421 | -10 | 0.687 | 0.563 | unknown | PicoDrive has taken the menu input into a match; BeamRacer is on the title select |
+| Star Wars Arcade (USA) | diverges | 0.822 | -28 | 0.98 | 0.886 |  |  |
+| T-MEK (USA, Europe) | diverges | 0.578 | -33 | 0.98 | 0.901 |  |  |
+| Virtua Fighter (Japan, USA) (En) | diverges | 0.577 | -45 | 0.971 | 0.556 | boot | PicoDrive took the Start at frame 600 into a game (its HUD); BeamRacer, about 45 frames later from its boot, was still before the title and stays in attract mode. With no input (--idle) both show attract fights without a HUD |
+| WWF WrestleMania - The Arcade Game (USA) | diverges | 0.377 | -16 | 0.692 | 0.561 | unknown | PicoDrive has taken the menu input into a match; BeamRacer is on the title select |
 
 ### Sega CD against Genesis Plus GX v1.7.4 51348f6
 

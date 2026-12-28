@@ -41,7 +41,7 @@ motion keep the original pitch (time-stretched). Off: muted."
 
 ## Channels and mixing (NES)
 
-The NES APU's channels can be watched in **Debug > Audio Viewer**. In the [NSF player](nsf-player.md), "Channels (untick to
+The NES APU's channels (and the Game Boy's four) can be watched in **Debug > Audio Viewer**, which can also mute a channel for the host's output (refused in hardcore mode and during netplay). In the [NSF player](nsf-player.md), "Channels (untick to
 mute)" mutes single channels.
 
 ## Latency

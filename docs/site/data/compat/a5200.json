@@ -1,7 +1,7 @@
 {
   "set": "a5200",
   "name": "Atari 5200",
-  "date": "2026-12-22",
+  "date": "2026-12-27",
   "tool": "NesTest compat, 60 s per game, scripted input",
   "source": "NesTest compat --json",
   "games": [

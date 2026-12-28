@@ -9,10 +9,9 @@ public sealed partial class MainForm
     {
         var menu = new ToolStripMenuItem("Reduce slo&wdown")
         {
-            ToolTipText = "Gives games extra processing time so they slow down less than on a real NES. The picture, music and frame rate are unchanged.\n"
-                + "Adaptive adds time only while a game is slowing down; the fixed amounts add it to every frame.\n"
-                + "Off for netplay, movies, the TAS editor and hardcore achievements.",
+            ToolTipText = "More CPU time per frame: NES games slow down less. Off in hardcore mode, netplay, movies.",
         };
+        MarkHardcoreOff(menu);
         var choices = new[]
         {
             (SlowdownReduction.Off, "Off (real NES)"),

@@ -56,6 +56,13 @@ public sealed partial class Towns
         CdLaterWait = 0;
     }
 
+    /// <summary>Queues a status packet as if the drive sent it (the investigation tools' experiments).</summary>
+    public void CdInjectStatus(byte a, byte b, byte c, byte d, bool irq)
+    {
+        CdPushStatus(a, b, c, d);
+        if (irq) CdSubIrq = true;
+    }
+
     void CdPushStatus(byte a, byte b = 0, byte c = 0, byte d = 0)
     {
         if (CdStatusCount + 4 > CdStatus.Length) return;
@@ -234,10 +241,14 @@ public sealed partial class Towns
         CdLaterWait = us;
     }
 
+    /// <summary>A sector has gone to the program. 04C6h starts the transfer of one sector: the next one waits for its own start
+    /// (a drive that went on with the last transfer mode sent each sector to the previous one's DMA address before the program
+    /// had set the channel up for it: found black-box with games' CD drivers, docs/cleanroom/FMTOWNS.md).</summary>
     void CdSectorDone()
     {
         CdSectorReady = false;
         CdSectorPos = 2048;
+        CdDmaMode = CdSoftMode = false;
         if (CdReadLba > CdReadEnd)
         {
             CdReadEnd = -1;
@@ -260,9 +271,11 @@ public sealed partial class Towns
 
     void CdTick(int us)
     {
-        // a status packet still queued after the program acknowledged the interrupt raises it again (the drive hands its
-        // statuses over one interrupt each: a sector's "ready" and the read's "done" can be queued together)
-        if (!CdSubIrq && CdStatusCount >= 4 && (CdCommand & 0x40) != 0) CdSubIrq = true;
+        // a second status packet queued behind the one the program acknowledged raises the interrupt again (the drive hands its
+        // statuses over one interrupt each: a sector's "ready" and the read's "done" can be queued together). The packet being
+        // read does not: a drive that raised it again for that one left an interrupt with no status behind it, and the CD
+        // drivers of games wait in their handler for the status that never comes (found black-box, docs/cleanroom/FMTOWNS.md)
+        if (!CdSubIrq && CdStatusCount >= 8 && (CdCommand & 0x40) != 0) CdSubIrq = true;
         if (CdLaterWait > 0 && (CdLaterWait -= us) <= 0)
         {
             CdLaterWait = 0;

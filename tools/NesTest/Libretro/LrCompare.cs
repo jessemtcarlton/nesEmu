@@ -31,9 +31,10 @@ static class LrCompare
     /// for the reference core, firmware it needs (a zip on X: and the name it is copied as into the temp system directory). Pattern: the
     /// game files (cue sheets for discs, searched in subfolders too); Tree: a folder copied whole into the system directory (a
     /// reference core's own machine files); Window: the frame offsets searched, when the reference core runs a boot animation
-    /// longer than the command's window (0: the command's).</summary>
+    /// longer than the command's window (0: the command's); RamRegion: our memory space the reference core's SYSTEM_RAM is the start
+    /// of, where its size alone would pick another (mGBA's 32 KB SYSTEM_RAM is the start of EWRAM, not IWRAM).</summary>
     internal sealed record LrSystem(string Id, string Name, string Core, string[] Folders, string[] Options, (string Zip, string As)[] Firmware,
-        string Pattern = "*.zip", string? Tree = null, int Window = 0);
+        string Pattern = "*.zip", string? Tree = null, int Window = 0, string? RamRegion = null);
 
     const string Console_ = @"X:\Emulators\Console";
     const string SegaCdBios = @"X:\Emulators\Roms\cylums-sega-cd-rom-collection\Cylum's Sega CD ROM Collection (02-19-2021)\BIOS Files";
@@ -44,13 +45,13 @@ static class LrCompare
         new("gb", "Game Boy", "gambatte", ["Nintendo - Game Boy"], [], []),
         new("gbc", "Game Boy Color", "sameboy", ["Nintendo - Game Boy Color"], ["sameboy_color_correction_mode=off"], [], Window: 240), // SameBoy runs its boot ROM's animation
         new("snes", "Super NES", "bsnes", ["Nintendo - Super Nintendo Entertainment System"], [], []),
-        new("gba", "Game Boy Advance", "mgba", ["Nintendo - Game Boy Advance"], [], []),
+        new("gba", "Game Boy Advance", "mgba", ["Nintendo - Game Boy Advance"], [], [], RamRegion: "ewram"), // its SYSTEM_RAM: EWRAM's first 32 KB
         new("sms", "Master System", "genesis_plus_gx", ["Sega - Master System - Mark III"],
             ["genesis_plus_gx_ym2413=disabled", "beamracer_sms_fm=off"], []), // its "auto" gives export consoles the FM unit too: compare the PSG
         new("gg", "Game Gear", "genesis_plus_gx", ["Sega - Game Gear"], [], []),
         new("sg1000", "SG-1000", "genesis_plus_gx", ["Sega - SG-1000"], [], []),
         new("md", "Mega Drive", "genesis_plus_gx", ["Sega - Mega Drive - Genesis"], [], []),
-        new("32x", "32X", "picodrive", ["Sega - 32X"], [], []),
+        new("32x", "32X", "picodrive", ["Sega - 32X"], [], [], Window: 60), // the built-in boot program sums the cartridge first: up to ~45 frames later than PicoDrive
         new("pce", "PC Engine", "mednafen_pce", ["NEC - PC Engine - TurboGrafx-16"], [], []),
         new("sgx", "SuperGrafx", "mednafen_supergrafx", ["NEC - PC Engine SuperGrafx"], [], []),
         new("vb", "Virtual Boy", "mednafen_vb", ["Nintendo - Virtual Boy"], ["beamracer_vb_view=left", "vb_cpu_emulation=accurate"], []), // its default shows the left eye only
@@ -63,8 +64,8 @@ static class LrCompare
             [(SegaCdBios + @"\bios_CD_U.bin", "bios_CD_U.bin"), (SegaCdBios + @"\bios_CD_E.bin", "bios_CD_E.bin"), (SegaCdBios + @"\bios_CD_J.bin", "bios_CD_J.bin")], "*.cue"),
         new("msx", "MSX", "bluemsx", [@"F:\beamracer_tmp\lrsets\Microsoft - MSX"], ["bluemsx_msxtype=MSX", "bluemsx_rtc_source=fixed epoch", "bluemsx_vdp_synctype=60Hz"], [], Tree: @"F:\beamracer_tmp\lrcores\bluemsx-system", Window: 300),
         new("msx2", "MSX2", "bluemsx", [@"F:\beamracer_tmp\lrsets\Microsoft - MSX2"], ["beamracer_msx_model=msx2", "bluemsx_msxtype=MSX2", "bluemsx_rtc_source=fixed epoch", "bluemsx_vdp_synctype=60Hz"], [], Tree: @"F:\beamracer_tmp\lrcores\bluemsx-system", Window: 300),
-        new("c64", "Commodore 64", "vice_x64", [Console_ + @"\Commodore - 64"], ["beamracer_cbm_video=pal", "vice_drive_sound_emulation=disabled"], []),
-        new("vic20", "VIC-20", "vice_xvic", [Console_ + @"\Commodore - VIC-20"], ["beamracer_cbm_video=pal", "vice_drive_sound_emulation=disabled"], []),
+        new("c64", "Commodore 64", "vice_x64", [Console_ + @"\Commodore - 64"], ["beamracer_cbm_video=ntsc", "vice_c64_model=C64 NTSC", "vice_drive_sound_emulation=disabled"], []),
+        new("vic20", "VIC-20", "vice_xvic", [Console_ + @"\Commodore - VIC-20"], ["beamracer_cbm_video=ntsc", "vice_vic20_model=VIC20 NTSC", "vice_drive_sound_emulation=disabled"], []),
     ];
 
     public static int Run(string[] a)
@@ -72,17 +73,18 @@ static class LrCompare
         if (a.Length > 1 && a[1] == "capture") return LrCapture.Run(a);
         if (a.Length > 4 && a[1] == "pair")
         {
-            var r = Compare(a[2], a[3], a[4], Path.GetFileName(a[2]), 10);
+            var r = Compare(a[2], a[3], a[4], Path.GetFileName(a[2]), 10, Arg(a, "--ram-region"));
             Console.WriteLine(r.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
             return 0;
         }
-        if (a.Length < 2 || a[1] != "run") { Console.WriteLine("usage: lrcompare run [--system id,...] [--count N] [--frames N] [--jobs N] ..."); return 2; }
+        if (a.Length < 2 || a[1] != "run") { Console.WriteLine("usage: lrcompare run [--system id,...] [--count N] [--game words|words] [--idle] [--frames N] [--jobs N] ..."); return 2; }
         string outRoot = Arg(a, "--out") ?? @"F:\beamracer_tmp\lrcompare";
         string cores = Arg(a, "--cores") ?? @"F:\beamracer_tmp\lrcores";
         string roms = Arg(a, "--roms") ?? @"X:\Emulators\Roms";
         string? json = Arg(a, "--json");
         int count = Int(a, "--count", 20), frames = Int(a, "--frames", 1800), jobs = Math.Min(2, Int(a, "--jobs", 2)), window = Int(a, "--window", 10);
         bool keep = a.Contains("--keep");
+        NoInput = a.Contains("--idle");
         var oursOpts = new List<string>();
         for (int i = 0; i < a.Length - 1; i++) if (a[i] == "--ours-opt") oursOpts.Add(a[i + 1]);
         var want = (Arg(a, "--system") ?? "all").Split(',');
@@ -96,6 +98,9 @@ static class LrCompare
             Directory.CreateDirectory(sysOut);
             if (!StageFirmware(sys, sysDir)) { Console.WriteLine($"{sys.Id}: firmware the reference core needs is missing; skipped"); continue; }
             var games = Pick(sys, roms, count);
+            // --game: titles containing these words only (a rerun of one game; best with its own --out)
+            if (Arg(a, "--game") is { } only)
+                games = Pick(sys, roms, int.MaxValue).Where(g => only.Split('|').Any(o => Path.GetFileName(g).Contains(o, StringComparison.OrdinalIgnoreCase))).ToList();
             Console.WriteLine($"{sys.Id}: {games.Count} games against {sys.Core}, {frames} frames, {jobs} workers");
             int win = sys.Window > 0 ? sys.Window : window;
             var results = new List<JsonObject>();
@@ -116,9 +121,13 @@ static class LrCompare
     static string? Arg(string[] a, string n) { int i = Array.IndexOf(a, n); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
     static int Int(string[] a, string n, int d) => Arg(a, n) is { } s ? int.Parse(s, System.Globalization.CultureInfo.InvariantCulture) : d;
 
+    /// <summary>--idle: no input on either side (to compare attract modes, which the scripted presses would leave).</summary>
+    internal static bool NoInput;
+
     /// <summary>The compat sweep's script as a RetroPad bitmask (NES A / B on RetroPad A / B).</summary>
     public static uint ScriptPad(int f)
     {
+        if (NoInput) return 0;
         byte b = CompatTest.ScriptedInput(f);
         uint p = 0;
         if ((b & NesCore.Controller.A) != 0) p |= 1u << (int)RetroDevice.A;
@@ -197,13 +206,15 @@ static class LrCompare
             var oursArgs = new List<string> { "lrcompare", "capture", "--side", "ours", "--rom", rom, "--frames", frames.ToString(System.Globalization.CultureInfo.InvariantCulture), "--out", oursDir, "--sysdir", sysDir };
             foreach (var o in sys.Options) { oursArgs.Add("--opt"); oursArgs.Add(o); } // ours takes the beamracer_* ones
             foreach (var o in oursOpts) { oursArgs.Add("--opt"); oursArgs.Add(o); }
+            if (NoInput) oursArgs.Add("--idle");
             Child([.. oursArgs]);
             var oursMeta = Meta(oursDir);
             var args = new List<string> { "lrcompare", "capture", "--side", "ref", "--core", dll, "--rom", rom, "--frames", frames.ToString(System.Globalization.CultureInfo.InvariantCulture),
                 "--out", refDir, "--sysdir", sysDir, "--names", (string?)oursMeta?["names"] ?? "" };
             foreach (var o in sys.Options) { args.Add("--opt"); args.Add(o); }
+            if (NoInput) args.Add("--idle");
             Child([.. args]);
-            result = Compare(oursDir, refDir, sysOut, title, window);
+            result = Compare(oursDir, refDir, sysOut, title, window, sys.RamRegion);
         }
         catch (Exception e) when (e is IOException or InvalidDataException or JsonException or TimeoutException)
         {
@@ -316,7 +327,7 @@ static class LrCompare
 
     // ------------------------------------------------------------------ comparison
 
-    internal static JsonObject Compare(string oursDir, string refDir, string outDir, string title, int window)
+    internal static JsonObject Compare(string oursDir, string refDir, string outDir, string title, int window, string? ramRegion = null)
     {
         var res = new JsonObject { ["title"] = title };
         // pictures of nearly the same size (within 25% on an axis) are compared at the same pixel scale, centred on the larger;
@@ -371,7 +382,7 @@ static class LrCompare
 
         // RAM
         int ramDiv = -1;
-        var ram = RamCompare(ours, theirs, n, window, out ramDiv);
+        var ram = RamCompare(ours, theirs, n, window, ramRegion, out ramDiv);
         res["ram"] = ram;
 
         // audio
@@ -467,7 +478,7 @@ static class LrCompare
         return (false, true);
     }
 
-    static JsonObject RamCompare(Capture ours, Capture theirs, int n, int window, out int divergence)
+    static JsonObject RamCompare(Capture ours, Capture theirs, int n, int window, string? ramRegion, out int divergence)
     {
         divergence = -1;
         var o = new JsonObject { ["refSource"] = (string?)theirs.Meta["ramSource"], ["refSize"] = theirs.RamSize };
@@ -478,7 +489,11 @@ static class LrCompare
         int acc = 0;
         foreach (var (name, size, b) in layout)
         {
-            if (size == theirs.RamSize && len == 0) { off = acc; len = size; baseAddr = b; region = name; }
+            if (ramRegion != null ? name == ramRegion && len == 0 : size == theirs.RamSize && len == 0)
+            {
+                off = acc; len = Math.Min(size, theirs.RamSize); baseAddr = b;
+                region = size == len ? name : name + $" (first {len} bytes)";
+            }
             acc += size;
         }
         if (len == 0 && acc == theirs.RamSize) { off = 0; len = acc; region = string.Join('+', layout.Select(l => l.Item1)); baseAddr = layout[0].Item3; }

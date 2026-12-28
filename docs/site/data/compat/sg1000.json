@@ -1,960 +1,375 @@
 {
   "set": "sg1000",
-  "name": "SG-1000 (No-Intro)",
-  "date": "2026-12-22",
+  "name": "SG-1000",
+  "date": "2026-12-27",
   "tool": "NesTest compat, 60 s per game, scripted input",
   "source": "NesTest compat --json",
   "games": [
     {
       "title": "007 James Bond (Japan) (Othello Multivision)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 788,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics I"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Bank Panic (Japan)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 873,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Black Onyx, The (Japan)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 870,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Bomb Jack (Japan, Australia) (Ja)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 859,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Borderline (Japan, Europe, Australia, New Zealand) (En)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 880,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Castle, The (Japan)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 879,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Chack'n Pop (Japan)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 862,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Challenge Derby (Japan) (Rev 1) (Othello Multivision)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 876,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Champion Baseball (Japan, Australia, New Zealand) (Ja)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 886,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics I"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Champion Billiards (Japan)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 860,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Champion Boxing (Japan, New Zealand) (Ja)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 880,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Champion Golf (Japan, Europe, Australia, New Zealand) (Ja)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 884,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics I"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Champion Ice Hockey (Japan)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 847,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Champion Kendou (Japan)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 865,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Champion Pro Wrestling (Japan)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 883,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Champion Soccer (Japan, Europe) (Ja)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 879,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics I",
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Champion Tennis (Japan, Europe, Australia, New Zealand) (Ja)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 874,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Championship Lode Runner (Japan, Australia) (Ja)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 884,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Choplifter (Japan, Australia) (Ja)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 888,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Congo Bongo (Japan, Europe, Australia, New Zealand) (En) (Rev 1)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 884,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "C_So! (Japan)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 872,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Doki Doki Penguin Land (Japan)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 877,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Dragon Wang (Japan) (Rev 1)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 875,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Drol (Japan, Australia) (Ja)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 874,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Elevator Action (Japan)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 86 frames (a fade)",
-      "layers": {
-        "sampled": 805,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "reason": "one colour for the last 86 frames (a fade)"
     },
     {
       "title": "Exerion (Japan, Europe, Australia, New Zealand) (En)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 892,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Flicky (Japan, New Zealand) (Ja)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 870,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Girl's Garden (Japan, Australia) (Ja)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 875,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Golgo 13 (Japan)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 875,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "GP World (Japan) (Rev 1)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 883,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Gulkave (Japan)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 857,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Guzzler (Japan) (Othello Multivision)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 877,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "H.E.R.O. (Japan)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 877,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Hang On II (Japan, Australia) (Ja)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 867,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Home Mahjong (Japan) (Rev 1)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 868,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Hustle Chumy (Japan)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 879,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Hyper Sports (Japan)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 889,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Lode Runner (Japan, Europe, Australia) (En)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 883,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Mahjong (Japan) (Rev 1)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 875,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Monaco GP (Japan, Europe) (Ja) (Rev 2)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 876,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "N-Sub (Japan, Europe, Australia, New Zealand) (Ja)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 891,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Ninja Princess (Japan, Australia) (Ja)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 888,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Okamoto Ayako no Match Play Golf (Japan) (Rev 1) (Othello Multivision)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 847,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Orguss (Japan, Europe, Australia, New Zealand) (En)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 881,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Othello (Japan)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 894,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Pacar (Japan, Europe, Australia, New Zealand) (En)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 882,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Pachinko (Japan)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 879,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Pachinko II (Japan)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 875,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Pitfall II - The Lost Caverns (Japan) (Rev 1)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 877,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Pop Flamer (Japan, Europe, Australia, New Zealand) (En)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 891,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics I"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Q-bert (Japan) (Othello Multivision)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 890,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Rock n' Bolt (Japan)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 875,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Safari Hunting (Japan, Europe, Australia, New Zealand) (Ja)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 884,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Safari Race (Japan, Europe, Australia, New Zealand) (Ja)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 872,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "San-nin Mahjong (Japan) (Othello Multivision)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 863,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Sega Flipper (Japan, Europe, Australia, New Zealand) (En)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 889,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Sega-Galaga (Japan, Australia) (Ja)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 875,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Serizawa Hachidan no Tsumeshougi (Japan)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 883,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics I"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Shinnyushain Tooru-kun (Japan)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 875,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Sindbad Mystery (Japan, Europe, Australia, New Zealand) (En)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 884,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Soukoban (Japan, Australia) (Ja)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 876,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Space Armor (Japan) (Rev 1) (Othello Multivision)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 831,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Space Invaders (Japan)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 881,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Space Mountain (Japan) (Othello Multivision)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 884,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Space Slalom (Japan)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 889,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Star Force (Japan, Australia) (Ja)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 861,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Star Jacker (Japan, Europe) (En) (Rev 2)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 871,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Super Tank (Japan)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 856,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Wonder Boy (Japan, Australia) (Ja)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 887,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Yamato (Japan, Europe, Australia, New Zealand) (En)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 872,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Zaxxon (Japan)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 873,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Zippy Race (Japan, Australia) (Ja)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 875,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Zoom 909 (Japan)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 872,
-        "layers": {},
-        "pictured": 0,
-        "modes": [
-          "TMS graphics II"
-        ]
-      }
+      "check": "ok"
     }
   ]
 }

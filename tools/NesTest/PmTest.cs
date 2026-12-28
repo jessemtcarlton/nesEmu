@@ -3,7 +3,7 @@ using System.Diagnostics;
 using NesCore.Systems;
 using PmCore;
 
-// pmtest [--part cpu|games|state] [--roms dir] [--shots dir] [--frames n] [--jobs n]
+// pmtest [--part cpu|games|state] [--roms dir] [--shots dir] [--frames n] [--jobs n] [--json <compat data file>]
 //   The Pokémon Mini core: CPU instruction checks (tiny programs assembled into a test cartridge and run on the built-in BIOS;
 //   expectations from the pokemon-mini.net instruction set and the S1C88 core CPU manual), a sweep of the No-Intro set (read in
 //   place from the zips; per game ok / blank / static / exception, a PNG of the last frame), determinism, save state and raw
@@ -14,7 +14,7 @@ static class PmTest
 
     public static int Run(string[] a)
     {
-        string? part = null, roms = null, shots = null;
+        string? part = null, roms = null, shots = null, json = null;
         int frames = 3000, jobs = 2;
         for (int i = 1; i < a.Length; i++)
         {
@@ -23,6 +23,7 @@ static class PmTest
                 case "--part": part = a[++i]; break;
                 case "--roms": roms = a[++i]; break;
                 case "--shots": shots = a[++i]; break;
+                case "--json": json = a[++i]; break;
                 case "--frames": frames = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); break;
                 case "--jobs": jobs = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); break;
             }
@@ -31,7 +32,7 @@ static class PmTest
         int fails = 0;
         if (part is null or "cpu") fails += CpuChecks();
         if (part is null or "state") fails += StateChecks(roms);
-        if (part is null or "games") fails += Sweep(roms, shots, frames, jobs);
+        if (part is null or "games") fails += Sweep(roms, shots, frames, jobs, json);
         Console.WriteLine(fails == 0 ? "pmtest: all passed" : $"pmtest: {fails} failure(s)");
         return fails == 0 ? 0 : 1;
     }
@@ -520,7 +521,7 @@ static class PmTest
 
     sealed record GameResult(string Name, string Title, string Verdict, int LitFrames, int Changes, bool Sound, long Ms, string Error);
 
-    static int Sweep(string dir, string? shots, int frames, int jobs)
+    static int Sweep(string dir, string? shots, int frames, int jobs, string? json = null)
     {
         if (!Directory.Exists(dir)) { Console.WriteLine($"games: {dir} not found, skipped"); return 0; }
         var files = Directory.EnumerateFiles(dir, "*.zip").OrderBy(p => p, StringComparer.Ordinal).ToList();
@@ -540,6 +541,13 @@ static class PmTest
         }
         int ok = results.Count(r => r.Verdict == "ok");
         Console.WriteLine($"games: {ok}/{results.Count} ok, {bad} blank or failed");
+        // --json: the documentation site's compat data; ok, blank (never lit), static (fewer than 4 picture changes),
+        // blank-end (lit, then blank at the end), exception
+        if (json != null)
+            CompatJson.Write(json, "pokemini", "Pok\u00e9mon Mini (No-Intro)", $"NesTest pmtest --part games, {frames} frames per game, scripted input",
+                "NesTest pmtest --json", null,
+                results.Select(r => new CompatJson.Entry(r.Name, r.Verdict,
+                    r.Verdict == "exception" ? r.Error : $"lit {r.LitFrames}, picture changes {r.Changes}, sound {(r.Sound ? "yes" : "no")}")));
         return bad;
     }
 

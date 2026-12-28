@@ -14,16 +14,21 @@ using NesCore;
 //   NesTest nsfwav <file.nsf> <track> <seconds> <out.wav> [--rate <hz>]   (render one NSF track (1-based) to a WAV)
 //   NesTest audiotest                                               (poke expansion-audio chips, check frequencies)
 //   NesTest accuracycoin <AccuracyCoin.nes> [--quiet] [--only <name>] [--shot out.png]   (all AccuracyCoin tests)
+//   NesTest musictest [--sweep <dir>]                             (music player: playlists, path rules, every format's engine, hostile rips; MusicTest*.cs)
 //   NesTest nsftest [--root <dir with testroms/>]                  (NSF/NSFe/NSF2 player: fixtures + blargg NSF builds)
 //   NesTest testsuite [--root <dir with testroms/>] [--serial]     (every machine-checkable test ROM, CI summary)
 //   NesTest ratest [--verbose]                                     (RetroAchievements runtime port vs rcheevos test vectors, hash, client)
 //   NesTest tvframetest [--out dir] [--rom file] [--frames n]       (TV frames for the CRT filter: layout, alpha, cache, previews)
 //   NesTest rotationtest                                           (picture rotation and the tube's mounting: layout, aiming, CPU filters)
+//   NesTest signaltest [rom]                                       (the signal stage: RGB / S-Video / composite / RF under every screen)
 //   NesTest pal60test [palRom] [ntscRom] [--seconds N]             ("Run 50 Hz games at 60 Hz": rates, lock, identity, audio)
 //   NesTest slowdowntest [romDir] [--frames N]                    ("Reduce slowdown": identity when off, lag frames, audio, blocking)
 //   NesTest gbtest [--root <dir with testroms/>] [--only <text>] [--verbose]   (Game Boy core: test ROMs in testroms/gb, states, determinism)
 //   NesTest gbboot [build | shot <dir>] [--verbose] [--original <dmg.bin> <cgb.bin>]   (built-in Game Boy boot programs, GbBootTest.cs)
 //   NesTest sneschips [sweep <dir> <outdir> [--seconds S]]   (Super NES enhancement-chip replacements, SnesChipTest.cs)
+//   NesTest msutest   (the Super NES MSU-1 add-on on synthetic files: registers, tracks, loop, volume, mixing, zip, save states; SnesMsuTest.cs)
+//   NesTest snesscrolltest [--roms <dir>]   (Super NES BGnHOFS write-twice and HDMA started mid-frame, synthetic ROMs; --roms Aladdin and Earthworm Jim; SnesScrollTest.cs)
+//   NesTest statelayouts <dir> [--state <rom> <stem>]   (an earlier build's Super NES save-state layouts, or a fixture state of it; scripts/snes-state-layouts.sh)
 //   NesTest gbframes <rom> [frames] [--model dmg|cgb]; gbshot <rom> <frames> <out.png>   (Game Boy speed, screenshot)
 //   NesTest gbsensortest [--verbose]; gbsensorshot <rom|zip> <script> <outdir> [--model dmg|cgb] [--picture png]   (Game Boy Camera / MBC7 tilt, GbSensorTest.cs)
 //   NesTest scoreboard [--root <dir with testroms/>] [--mesen <Mesen.exe>] [--out md]   (docs/accuracy/scoreboard.md, see Scoreboard.cs)
@@ -38,22 +43,28 @@ using NesCore;
 //   NesTest vrtest [--part stereo|cardboard|qr|xr|layout] [--vb <rom|zip>] [--shots dir]   (3-D glasses, stereo views, Cardboard, QR reader, OpenXR session, VrTest.cs)
 //   NesTest pmtest [--part cpu|games|state] [--roms dir] [--shots dir] [--frames n] [--jobs n]   (Pokémon Mini core)
 //   NesTest gwtest [--part cpu|games|state] [--roms dir] [--shots dir] [--frames n]   (Game & Watch core)
+//   NesTest gwarttest [--part bzip2|rle|mgw|map|builtin|compose|fallback] [--mgw dir] [--roms dir] [--shots dir] [--frames n] [--map draft.gwart]...; gwarttest --segments <rom|zip> [--hold <button>@<from>-<to>]... [--line <hex>@<from>-<to>] [--levels]   (Game & Watch artwork from .mgw packages, GwArtTest.cs)
 //   NesTest mos6502test [--root <dir with testroms/>] [--set 6502|synertek65c02|wdc65c02|rockwell65c02] [--only <file>] [--part ss|dormann] [--max N] [--verbose]   (6502 family: SingleStepTests 65x02, Dormann functional / decimal)
 //   NesTest ym2612test   (Mega Drive FM chip alone: pitch, scale, DAC, timers, busy, release, spam, state, speed)
 //   NesTest m68ktest [--root <dir with testroms/>] [--only <file>] [--max N] [--jobs N] [--show N] [--verbose]   (68000: SingleStepTests 680x0 JSON)
 //   NesTest marstest <rom> [--frames N] [--trace] [--shot <png>] [--input]   (one 32X game: SH-2 / 68000 state, timing, MarsTest.cs)
 //   NesTest marsboot [build]   (the built-in 32X boot programs: committed bytes = assembled sources, MarsBootTest.cs)
 //   NesTest x86test [--dir <MOO folder>] [--only <file>|extra] [--max N] [--jobs N] [--show N]   (80386: SingleStepTests 80386 real mode + protected-mode checks, X86Test.cs)
+//   NesTest fmtownsprobe --roms <folder> --disc <image> [--frames N] [--png N] [--io] [--dma] [--irqs F0-F1] [--inject ...]   (FM Towns: the CD drive investigation tool, FmTownsProbe.cs)
+//   NesTest fmtownssweep <folder> --roms <folder> [--seconds N] [--jobs 1|2] [--json <file>]   (FM Towns: boots every disc image in a folder, no pictures kept; FmTownsProbe.cs)
 //   NesTest fmtownstest [--roms <folder or zip>]   (FM Towns: chips, floppy and CD images, input; with the user's ROMs a self-written boot floppy, states, determinism, FmTownsTest.cs)
 //   NesTest sh2test [--root <dir with testroms/>] [--only <file>|extra] [--max N] [--show N] [--bench]   (SH-2: SH-4 single-step data + hand-written, Sh2Test.cs)
 //   NesTest mdtest [--part units|roms|state|audio] [--sets <ROM-set root>] [--shots dir]; mdshot <rom|zip> <frames> <out.png>; mdbench <rom|zip>... [--frames N]   (Mega Drive core)
 //   NesTest smstest [--root <dir with testroms/>] [--part roms|state] [--shots dir]; smsshot <rom|zip> <frames> <out.png> [--model sg|sms|gg]   (Sega 8-bit core)
 //   NesTest familybasictest [--part unit|real] [--cart <rom|zip>] [--tape <wav|zip>] [--seconds n] [--shots dir]   (Family BASIC keyboard and Data Recorder)
 //   NesTest coretest                                               (system-neutral services on a non-NES test core, CoreTest.cs)
+//   NesTest statewalk [gb] [gbc] [snes] [gba] [pce] [md] [sms]     (hostile state-file walk of the cores alone, CoreTest.StateWalk.cs)
 //   NesTest keyboardtest                                           (emulated keyboards: typing, bindings, movies, netplay, display, Lua; KeyboardTest.cs)
 //   NesTest mediatest                                              (removable media: commands, bay, overlays, states, sets, CD images and CHD; MediaTest.cs)
 //   NesTest chdverify <file.chd|dir>... [--extract <dir>]          (decode every hunk of CHDs, check CRCs and SHA-1s, speed; ChdVerify.cs)
 //   NesTest scdprobe <disc> [--bios builtin|dir] [--frames n] [--trace f] [--dump hex]   (where a Sega CD disc stops; ScdProbe.cs)
+//   NesTest scdromcall <disc> <bios dir> <hex addr> [--frames n] [--a1 hex ...]         (a black-box call of a boot ROM routine on an original BIOS; ScdProbe.cs)
+//   NesTest scdref <cue> <bios dir> <out dir> [--frames n] [--at f,f] [--press f] [--side ref|ours|both] [--cdd]   (Sega's BIOS on the reference core and BeamRacer side by side; ScdRef.cs)
 //   NesTest cbmdisktest [--sets <dir>] [--rom <1541 zip>]           (Commodore disks: GCR, D64/G64/NIB, CBM DOS, virtual drive and 1541 on the IEC bus)
 //   NesTest playstationtest                                        (DualShock 4 / DualSense reports, button names, motion to tilt)
 //   NesTest videotest [--out dir] [--rom nes] [--gbrom gb] [--frames n]; videotest check <file.mp4> [--seconds s]   (video recording, VideoTest.cs)
@@ -62,7 +73,9 @@ using NesCore;
 //   NesTest layertest [--roms dir] | layertest game <rom> [--seconds S] [--documented-vpc] [--film dir [--every N]] | layertest sheet <dir> <prefix>   (hidden-layer check: SuperGrafx regression, per-layer table, films; LayerTest.cs)
 //   NesTest lrtest [--dll dir] [--frames N] [--sets dir] [--only fam,...]   (libretro binding, host, exported cores vs the direct cores; Libretro/LrTest.cs)
 //   NesTest lrcompare run [--system id,...] [--count 20] [--frames 1800] [--jobs 2] [--json docs/site/data/compare]   (BeamRacer vs reference libretro cores; Libretro/LrCompare.cs)
+//   NesTest helptest [--root <repo>] [--verbose]   (the in-app help: every embedded page parsed, links, anchors, pictures, context topics, search; HelpTest.cs)
 //   NesTest docsite [--html <outdir>]; docsite import <file> --set <id> ...   (documentation site pages from docs/site/data, DocSite.cs, CompatJson.cs)
+//   NesTest diagrams [--root <repo>] [--check] [--only <name>]   (block diagrams: docs/site/diagrams/*.txt drawn to docs/site/img/diagrams/*.png and .svg; Diagrams/)
 //   NesTest baseline record|check <file.json> [--set <folder under --roms>] ...   (regression hashes, Baseline.cs; baselines/*.json)
 
 Limits.Init();
@@ -89,6 +102,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "frames" => Bench(args),
     "statetest" => StateTest(args),
     "statecompat" => StateCompatTest.Run(args),
+    "statelayouts" => SnesStateLayouts.Run(args),
     "ziptest" => ZipTest(args),
     "jamtrace" => CompatTest.JamTrace(args),
     "dump" => Dump(args),
@@ -115,9 +129,11 @@ return args.Length == 0 ? Usage() : args[0] switch
     "dbcheck" => DbGen.Check(args),
     "baseline" => Baseline.Run(args),
     "docsite" => DocSite.Run(args),
+    "diagrams" => DocDiagrams.DiagramsCommand.Run(args),
     "zappertest" => ZapperTest.Run(),
     "tvframetest" => TvFrameTest.Run(args),
     "rotationtest" => RotationTest.Run(),
+    "signaltest" => SignalTest.Run(args),
     "palettetest" => PaletteTest.Run(args),
     "pc10test" => PaletteTest.RunPc10(),
     "cheattest" => CheatTest.Run(args),
@@ -126,6 +142,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "chtdbtest" => CheatDbTool.Test(args),
     "ramsearchtest" => RamSearchTest.Run(args),
     "spritetest" => SpriteLimitTest.Run(args),
+    "enhancetest" => EnhanceTest.Run(args),
     "patchtest" => PatchTest.Run(args),
     "filterbench" => FilterTest.Bench(args),
     "filtershots" => FilterTest.Shots(args),
@@ -149,10 +166,13 @@ return args.Length == 0 ? Usage() : args[0] switch
     "shaders" => ShaderDump.Run(args),
     "runaheadtest" => RunAheadTest.Run(args),
     "coretest" => CoreTest.Run(args),
+    "statewalk" => CoreTest.RunStateWalk(args),
     "keyboardtest" => KeyboardTest.Run(args),
     "mediatest" => MediaTest.Run(args),
     "chdverify" => ChdVerify.Run(args),
     "scdprobe" => ScdProbe.Run(args),
+    "scdromcall" => ScdProbe.RomCall(args),
+    "scdref" => ScdRef.Run(args),
     "cbmdisktest" => CbmDiskTest.Run(args),
     "plugintest" => CoreTest.RunPlugins(args),
     "videotest" => VideoTest.Run(args),
@@ -164,9 +184,16 @@ return args.Length == 0 ? Usage() : args[0] switch
     "ratest" => global::NesTest.RaTest.Run(args),
     "libtest" => LibraryTest.Run(args),
     "frontendtest" => FrontendTest.Run(args),
+    "helptest" => HelpTest.Run(args),
+    "anaglyphprobe" => FrontendTest.AnaglyphProbe(args),
+    "anaglyphsweep" => FrontendTest.AnaglyphSweep(args),
+    "menuaudit" => MenuScopeTest.Audit(args),
     "nsftest" => NsfTest.Run(args),
+    "musictest" => MusicTest.Run(args),
     "nsfprobe" => NsfTest.Probe(args),
     "gbtest" => GbTest.Run(args),
+    "inspecttest" => InspectTest.Run(args),
+    "debugmutetest" => DebugMuteHostTest.Run(args),
     "gbboot" => GbBootTest.Run(args),
     "sneschips" => SnesChipTest.Run(args),
     "gbframes" => GbTest.Frames(args),
@@ -174,7 +201,11 @@ return args.Length == 0 ? Usage() : args[0] switch
     "gbsensortest" => GbSensorTest.Run(args),
     "gbsensorshot" => GbSensorTest.Shot(args),
     "snestest" => SnesTest.Run(args),
+    "gsutest" => SuperFxTest.Run(args),
+    "sa1test" => SnesSa1Test.Run(args),
     "addontest" => SnesAddOnTest.Run(args),
+    "msutest" => SnesMsuTest.Run(args),
+    "snesscrolltest" => SnesScrollTest.Run(args),
     "gbatest" => GbaTest.Run(args),
     "z80test" => Z80Test.Run(args),
     "mos6502test" => Mos6502Test.Run(args),
@@ -186,16 +217,23 @@ return args.Length == 0 ? Usage() : args[0] switch
     "a26probe" => A26Probe.Run(args),
     "a78probe" => A78Probe.Run(args),
     "a52probe" => A52Probe.Run(args),
+    "jagprobe" => JaguarProbe.Run(args),
+    "jaguartest" => JaguarTest.Run(args),
     "ym2612test" => Ym2612Test.Run(args),
     "m68ktest" => M68kTest.Run(args),
     "sh2test" => Sh2Test.Run(args),
     "x86test" => X86Test.Run(args),
     "fmtownstest" => FmTownsTest.Run(args),
+    "fmtownsprobe" => FmTownsProbe.Run(args),
+    "fmtownssweep" => FmTownsSweep.Run(args, (path, list) => CompatJson.Write(path, "fmtowns", "FM Towns", "NesTest fmtownssweep, 60 s per disc, original ROMs",
+        "NesTest fmtownssweep --json", null, list.Select(r => new CompatJson.Entry(r.Title, r.Check, r.Reason)))),
     "marsboot" => MarsBootTest.Run(args),
     "marstest" => MarsTest.Run(args),
     "mdtest" => MdTest.Run(args),
     "segacdtest" => SegaCdTest.Run(args),
+    "compatjsontest" => CompatJsonTest.Run(args),
     "cbmtest" => CbmTest.Run(args),
+    "cbmprobe" => CbmTest.Probe(args),
     "msxtest" => MsxTest.Run(args),
     "msxshot" => MsxTest.ShotCmd(args),
     "cbmshot" => CbmTest.ShotCmd(args),
@@ -204,12 +242,14 @@ return args.Length == 0 ? Usage() : args[0] switch
     "mdbench" => MdTest.Bench(args),
     "smstest" => SmsTest.Run(args),
     "pcetest" => PceTest.Run(args),
+    "pcecdtest" => PceCdTest.Run(args),
     "smsshot" => SmsTest.Shot(args),
     "vbtest" => VbTest.Run(args),
     "vrtest" => VrTest.Run(args),
     "vbshot" => VbTest.Shot(args),
     "pmtest" => PmTest.Run(args),
     "gwtest" => GwTest.Run(args),
+    "gwarttest" => GwArtTest.Run(args),
     "consolebench" => ConsoleBench.Run(args),
     "snesrun" => SnesTest.Boot(args),
     "snessweep" => SnesTest.Sweep(args),

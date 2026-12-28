@@ -2,7 +2,7 @@ using NesCore.Display;
 
 namespace NesEmu;
 
-/// <summary>View > Display settings: aspect, filter, integer scaling, rotation and the tube's mounting, TV frame and its glass, the handheld games' frame, overscan crop, CRT layers and the
+/// <summary>View > Display settings: aspect, the video signal (RGB, S-Video, composite, RF) and its TV knobs, the filter (the screen), integer scaling, rotation and the tube's mounting, TV frame and its glass, the handheld games' frame, overscan crop, CRT layers and the
 /// monochrome Game Boy colours, and the input display's look (mode, corner, size, opacity; View > On-screen display turns it on).
 /// Applies live; Cancel reverts.</summary>
 public sealed class DisplayDialog : Form
@@ -11,7 +11,21 @@ public sealed class DisplayDialog : Form
     readonly Action<DisplayOptions> _apply;
     readonly ComboBox _aspect = new() { DropDownStyle = ComboBoxStyle.DropDownList };
     readonly ComboBox _filter = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+    readonly ComboBox _signal = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+    /// <summary>The filter drop-down's choices in order (the screen stage; the old composite filter is the signal now).</summary>
+    static readonly FilterMode[] Filters = { FilterMode.Nearest, FilterMode.Smooth, FilterMode.Scanlines, FilterMode.Crt, FilterMode.SharpBilinear };
+    readonly TrackBar _hue = new() { Minimum = -45, Maximum = 45, TickFrequency = 15, Width = 280, Margin = new Padding(0, 3, 3, 3) };
+    readonly Label _hueLabel = new() { AutoSize = true };
+    readonly TrackBar _sat = new() { Minimum = 0, Maximum = 200, TickFrequency = 25, Width = 280, Margin = new Padding(0, 3, 3, 3) };
+    readonly Label _satLabel = new() { AutoSize = true };
+    readonly TrackBar _sharp = new() { Minimum = 0, Maximum = 100, TickFrequency = 10, Width = 280, Margin = new Padding(0, 3, 3, 3) };
+    readonly Label _sharpLabel = new() { AutoSize = true };
+    readonly CheckBox _merge = new() { Text = "Blend alternate fields (as seen on a CRT; off = stronger dot crawl)", AutoSize = true };
     readonly ComboBox _gbPalette = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+    // one tooltip for the dialog: made with it, disposed with it
+    readonly ToolTip _tips = Tips.Track(new ToolTip { InitialDelay = 400, AutoPopDelay = 15000 });
+    /// <summary>The tip of the aspect ratio drop-down (selftest: the dialog's tooltips are there).</summary>
+    internal string? AspectTip => _tips.GetToolTip(_aspect);
     readonly CheckBox _integer = new() { Text = "Integer scaling (largest whole multiple, black bars)", AutoSize = true };
     readonly ComboBox _tvFrame = new() { DropDownStyle = ComboBoxStyle.DropDownList };
     readonly ComboBox _rotation = new() { DropDownStyle = ComboBoxStyle.DropDownList };
@@ -21,21 +35,28 @@ public sealed class DisplayDialog : Form
     readonly ComboBox _shell = new() { DropDownStyle = ComboBoxStyle.DropDownList };
     readonly CheckBox _backlight = new() { Text = "Backlit screen (pocket and wide handhelds)", AutoSize = true };
     readonly NumericUpDown _top = Crop(), _bottom = Crop(), _left = Crop(), _right = Crop();
-    readonly TrackBar _scan = new() { Minimum = 0, Maximum = 100, TickFrequency = 10, Width = 220 };
+    readonly TrackBar _scan = new() { Minimum = 0, Maximum = 100, TickFrequency = 10, Width = 280, Margin = new Padding(0, 3, 3, 3) };
     readonly Label _scanLabel = new() { AutoSize = true };
-    readonly TrackBar _bloom = new() { Minimum = 0, Maximum = 100, TickFrequency = 10, Width = 220 };
+    readonly TrackBar _bloom = new() { Minimum = 0, Maximum = 100, TickFrequency = 10, Width = 280, Margin = new Padding(0, 3, 3, 3) };
     readonly Label _bloomLabel = new() { AutoSize = true };
-    readonly TrackBar _mask = new() { Minimum = 0, Maximum = 100, TickFrequency = 10, Width = 220 };
+    readonly TrackBar _mask = new() { Minimum = 0, Maximum = 100, TickFrequency = 10, Width = 280, Margin = new Padding(0, 3, 3, 3) };
     readonly Label _maskLabel = new() { AutoSize = true };
     readonly ComboBox _maskType = new() { DropDownStyle = ComboBoxStyle.DropDownList };
     readonly ComboBox _idMode = new() { DropDownStyle = ComboBoxStyle.DropDownList };
     readonly ComboBox _idCorner = new() { DropDownStyle = ComboBoxStyle.DropDownList };
     readonly ComboBox _idSize = new() { DropDownStyle = ComboBoxStyle.DropDownList };
-    readonly TrackBar _idOpacity = new() { Minimum = 10, Maximum = 100, TickFrequency = 10, SmallChange = 5, LargeChange = 10, Width = 220 };
+    readonly TrackBar _idOpacity = new() { Minimum = 10, Maximum = 100, TickFrequency = 10, SmallChange = 5, LargeChange = 10, Width = 280, Margin = new Padding(0, 3, 3, 3) };
     readonly Label _idOpacityLabel = new() { AutoSize = true };
     NesCore.InputDisplayOptions _input;
     readonly Action<NesCore.InputDisplayOptions>? _applyInput;
     bool _loading = true;
+
+    static FlowLayoutPanel Slider(TrackBar bar, Label label)
+    {
+        var p = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(3, 0, 0, 0) };
+        p.Controls.Add(bar); p.Controls.Add(label);
+        return p;
+    }
 
     static NumericUpDown Crop() => new() { Minimum = 0, Maximum = DisplayOptions.MaxCrop, Width = 60 };
 
@@ -55,18 +76,20 @@ public sealed class DisplayDialog : Form
         Padding = new Padding(10);
 
         _aspect.Items.AddRange(new object[] { "Square pixels (1:1)", "NTSC pixel aspect (8:7)", "4:3 stretch" });
-        _filter.Items.AddRange(new object[] { "Nearest (sharp)", "Smooth (bilinear)", "Scanlines", "CRT (scanlines + bloom + phosphor mask)", "NTSC composite (artifacts / dot crawl)", "Sharp bilinear (clean, even pixels)" });
+        _filter.Items.AddRange(new object[] { "Nearest (sharp)", "Smooth (bilinear)", "Scanlines", "CRT (scanlines + bloom + phosphor mask)", "Sharp bilinear (clean, even pixels)" });
+        _signal.Items.AddRange(new object[] { "RGB (the console's pixels)", "S-Video (soft colour)", "Composite (colour bleed, dot crawl)", "RF (composite with aerial noise)" });
         foreach (var s in Enum.GetValues<TvFrameStyle>()) _tvFrame.Items.Add(TvFrame.Name(s));
         _rotation.Items.AddRange(new object[] { "None", "90\u00b0 clockwise (vertical arcade games)", "180\u00b0 (upside down)", "270\u00b0 clockwise (90\u00b0 anticlockwise)" });
         _tube.Items.AddRange(new object[] { "Standing (scanlines across the screen)", "On its side (scanlines down the screen)" });
         _handheld.Items.AddRange(SystemFrames.ChoiceNames);
         _shell.Items.AddRange(SystemFrames.ShellNames);
-        _aspect.Width = _filter.Width = _tvFrame.Width = _gbPalette.Width = _rotation.Width = _tube.Width = _handheld.Width = _shell.Width = 280;
+        _aspect.Width = _filter.Width = _signal.Width = _tvFrame.Width = _gbPalette.Width = _rotation.Width = _tube.Width = _handheld.Width = _shell.Width = 280;
         _gbPalette.Items.AddRange(new object[] { "Greyscale", "Classic green (the original screen)" });
 
         var t = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Dock = DockStyle.Fill };
         void Row(string label, Control c) { t.Controls.Add(new Label { Text = label, AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(3, 6, 12, 3) }); t.Controls.Add(c); }
         Row("Aspect ratio", _aspect);
+        Row("Video signal", _signal);
         Row("Filter", _filter);
         t.Controls.Add(new Label()); t.Controls.Add(_integer);
         Row("Rotation", _rotation);
@@ -76,10 +99,12 @@ public sealed class DisplayDialog : Form
         Row("Handheld games' frame", _handheld);
         Row("Handheld shell", _shell);
         t.Controls.Add(new Label()); t.Controls.Add(_backlight);
-        var crop = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
+        // two pairs a line, within the drop-downs' column: a slider's track and a drop-down end at the same right edge
+        var crop = new FlowLayoutPanel { AutoSize = true, WrapContents = true, MaximumSize = new Size(286, 0), Margin = new Padding(3, 0, 0, 0) };
         foreach (var (n, c) in new[] { ("Top", _top), ("Bottom", _bottom), ("Left", _left), ("Right", _right) })
         {
-            crop.Controls.Add(new Label { Text = n, AutoSize = true, Margin = new Padding(0, 6, 2, 0) });
+            crop.Controls.Add(new Label { Text = n, AutoSize = false, Width = 64, Height = 23, TextAlign = ContentAlignment.MiddleLeft, Margin = new Padding(0, 3, 0, 3) });
+            c.Margin = new Padding(0, 3, 15, 3);
             crop.Controls.Add(c);
         }
         Row("Overscan crop (px)", crop);
@@ -92,18 +117,22 @@ public sealed class DisplayDialog : Form
         tv2.Click += (_, _) => SetCrop(8, 8, 8, 8);
         presets.Controls.AddRange(new Control[] { none, tv, tv2 });
         t.Controls.Add(new Label()); t.Controls.Add(presets);
-        var scan = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
+        var scan = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(3, 0, 0, 0) };
         scan.Controls.Add(_scan); scan.Controls.Add(_scanLabel);
         Row("Scanline darkness", scan);
-        var bloom = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
+        var bloom = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(3, 0, 0, 0) };
         bloom.Controls.Add(_bloom); bloom.Controls.Add(_bloomLabel);
         Row("CRT glow (bloom)", bloom);
-        var mask = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
+        var mask = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(3, 0, 0, 0) };
         mask.Controls.Add(_mask); mask.Controls.Add(_maskLabel);
         Row("CRT mask strength", mask);
         _maskType.Items.AddRange(new object[] { "Auto (the TV frame's era)", "Aperture grille", "Slot mask", "Dot (shadow mask)", "None" });
         _maskType.Width = 280;
         Row("CRT phosphor mask", _maskType);
+        Row("TV tint", Slider(_hue, _hueLabel));
+        Row("TV colour", Slider(_sat, _satLabel));
+        Row("TV sharpness", Slider(_sharp, _sharpLabel));
+        t.Controls.Add(new Label()); t.Controls.Add(_merge);
         Row("Game Boy colours", _gbPalette);
         if (_applyInput != null)
         {
@@ -114,13 +143,40 @@ public sealed class DisplayDialog : Form
             Row("Input display", _idMode);
             Row("Input display corner", _idCorner);
             Row("Input display size", _idSize);
-            var op = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
+            var op = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(3, 0, 0, 0) };
             op.Controls.Add(_idOpacity); op.Controls.Add(_idOpacityLabel);
             Row("Input display opacity", op);
         }
 
+        Disposed += (_, _) => _tips.Dispose();
+        _tips.SetToolTip(_aspect, "8:7: the NES's own pixel shape. 4:3: fill a TV-shaped picture.");
+        _tips.SetToolTip(_filter, "How the screen draws the picture; the same choice as View > Filter. Works with any video signal.");
+        _tips.SetToolTip(_signal, "The cable between the console and the TV; the same choice as View > Video signal. Works with any filter.");
+        foreach (var c in new Control[] { _hue, _sat, _sharp }) _tips.SetToolTip(c, "S-Video, composite and RF only: the TV's knob.");
+        _tips.SetToolTip(_merge, "Composite and RF only.");
+        _tips.SetToolTip(_tube, "Scanlines and CRT filters only: the tube on its side, for vertical arcade games.");
+        _tips.SetToolTip(_tvFrame, "A TV around the picture; works with any filter.");
+        _tips.SetToolTip(_glass, "Reflections and the LCD grid over the picture. Off: pure pixels.");
+        _tips.SetToolTip(_handheld, "Which handheld frames Game Boy, Color and Advance games.");
+        _tips.SetToolTip(_shell, "Pocket and wide handhelds only.");
+        _tips.SetToolTip(_backlight, "Pocket and wide handhelds: a lit screen. The brick and tiny handhelds are never lit.");
+        foreach (var edge in new[] { _top, _bottom, _left, _right }) _tips.SetToolTip(edge, "Hide this edge of the picture, where many games draw garbage (pixels).");
+        _tips.SetToolTip(_scan, "Scanlines and CRT filters only.");
+        _tips.SetToolTip(_bloom, "CRT filter only.");
+        _tips.SetToolTip(_mask, "CRT filter only.");
+        _tips.SetToolTip(_maskType, "CRT filter only. Auto follows the TV frame's era.");
+        _tips.SetToolTip(_gbPalette, "Original Game Boy games: grey or the green of its screen.");
+        if (_applyInput != null)
+            foreach (var c in new Control[] { _idMode, _idCorner, _idSize, _idOpacity }) _tips.SetToolTip(c, "Shown when View > On-screen display > Input display is on.");
         var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, AutoSize = true };
         var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, AutoSize = true };
+        _tips.SetToolTip(_integer, "Scale the picture by the largest whole number that fits; black bars fill the rest.");
+        _tips.SetToolTip(_rotation, "Turn the picture a quarter, half or three quarters round, for games made for a screen on its side.");
+        _tips.SetToolTip(none, "Show every edge of the picture.");
+        _tips.SetToolTip(tv, "Hide 8 pixels at the top and the bottom, as most TVs did.");
+        _tips.SetToolTip(tv2, "Hide 8 pixels on every side.");
+        _tips.SetToolTip(ok, "Keep these settings.");
+        _tips.SetToolTip(cancel, "Put the settings back as they were when the window opened.");
         var buttons = new FlowLayoutPanel { FlowDirection = FlowDirection.RightToLeft, Dock = DockStyle.Fill, AutoSize = true };
         buttons.Controls.Add(cancel); buttons.Controls.Add(ok);
         t.Controls.Add(new Label()); t.Controls.Add(buttons);
@@ -128,7 +184,10 @@ public sealed class DisplayDialog : Form
         AcceptButton = ok; CancelButton = cancel;
 
         _aspect.SelectedIndex = (int)_o.Aspect;
-        _filter.SelectedIndex = (int)_o.Filter;
+        _filter.SelectedIndex = Math.Max(0, Array.IndexOf(Filters, _o.Filter));
+        _signal.SelectedIndex = (int)_o.Signal;
+        _hue.Value = _o.SignalHue; _sat.Value = _o.SignalSaturation; _sharp.Value = _o.SignalSharpness;
+        _merge.Checked = _o.NtscMergeFields;
         _integer.Checked = _o.IntegerScaling;
         _tvFrame.SelectedIndex = (int)_o.TvFrame;
         _rotation.SelectedIndex = (int)_o.Rotation;
@@ -155,6 +214,9 @@ public sealed class DisplayDialog : Form
 
         _aspect.SelectedIndexChanged += (_, _) => Changed();
         _filter.SelectedIndexChanged += (_, _) => Changed();
+        _signal.SelectedIndexChanged += (_, _) => Changed();
+        foreach (var bar in new[] { _hue, _sat, _sharp }) bar.ValueChanged += (_, _) => Changed();
+        _merge.CheckedChanged += (_, _) => Changed();
         _integer.CheckedChanged += (_, _) => Changed();
         _tvFrame.SelectedIndexChanged += (_, _) => Changed();
         _rotation.SelectedIndexChanged += (_, _) => Changed();
@@ -190,6 +252,9 @@ public sealed class DisplayDialog : Form
         _scanLabel.Text = _scan.Value + "%";
         _bloomLabel.Text = _bloom.Value + "%";
         _maskLabel.Text = _mask.Value + "%";
+        _hueLabel.Text = (_hue.Value > 0 ? "+" : "") + _hue.Value + "\u00b0";
+        _satLabel.Text = _sat.Value + "%";
+        _sharpLabel.Text = _sharp.Value + "%";
         _idOpacityLabel.Text = _idOpacity.Value + "%";
     }
 
@@ -209,7 +274,10 @@ public sealed class DisplayDialog : Form
     {
         if (_loading) return;
         _o.Aspect = (AspectMode)Math.Max(0, _aspect.SelectedIndex);
-        _o.Filter = (FilterMode)Math.Max(0, _filter.SelectedIndex);
+        _o.Filter = Filters[Math.Clamp(_filter.SelectedIndex, 0, Filters.Length - 1)];
+        _o.Signal = (SignalMode)Math.Max(0, _signal.SelectedIndex);
+        _o.SignalHue = _hue.Value; _o.SignalSaturation = _sat.Value; _o.SignalSharpness = _sharp.Value;
+        _o.NtscMergeFields = _merge.Checked;
         _o.IntegerScaling = _integer.Checked;
         _o.TvFrame = (TvFrameStyle)Math.Max(0, _tvFrame.SelectedIndex);
         _o.Rotation = (PictureRotation)Math.Max(0, _rotation.SelectedIndex);

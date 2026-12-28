@@ -12,14 +12,14 @@ public sealed class RamSearchForm : ViewerForm
 {
     static readonly (string Label, ScanCompare Cmp)[] FirstKinds =
     {
-        ("Exact value", ScanCompare.Equal), ("Unknown initial value", ScanCompare.Unknown), ("Greater than...", ScanCompare.Greater),
-        ("Less than...", ScanCompare.Less), ("Between...", ScanCompare.Between), ("Not equal to...", ScanCompare.NotEqual),
+        ("Exact value", ScanCompare.Equal), ("Unknown initial value", ScanCompare.Unknown), ("Greater than…", ScanCompare.Greater),
+        ("Less than…", ScanCompare.Less), ("Between…", ScanCompare.Between), ("Not equal to…", ScanCompare.NotEqual),
     };
     static readonly (string Label, ScanCompare Cmp)[] NextKinds =
     {
-        ("Exact value", ScanCompare.Equal), ("Not equal to...", ScanCompare.NotEqual), ("Greater than...", ScanCompare.Greater), ("Less than...", ScanCompare.Less),
-        ("Between...", ScanCompare.Between), ("Increased", ScanCompare.Increased), ("Decreased", ScanCompare.Decreased),
-        ("Increased by...", ScanCompare.IncreasedBy), ("Decreased by...", ScanCompare.DecreasedBy), ("Changed", ScanCompare.Changed),
+        ("Exact value", ScanCompare.Equal), ("Not equal to…", ScanCompare.NotEqual), ("Greater than…", ScanCompare.Greater), ("Less than…", ScanCompare.Less),
+        ("Between…", ScanCompare.Between), ("Increased", ScanCompare.Increased), ("Decreased", ScanCompare.Decreased),
+        ("Increased by…", ScanCompare.IncreasedBy), ("Decreased by…", ScanCompare.DecreasedBy), ("Changed", ScanCompare.Changed),
         ("Unchanged", ScanCompare.Unchanged), ("Equal to first scan", ScanCompare.EqualToFirst), ("Different from first scan", ScanCompare.NotEqualToFirst),
     };
     static readonly (string Label, int Size, bool BE)[] Sizes =
@@ -35,7 +35,7 @@ public sealed class RamSearchForm : ViewerForm
     readonly CheckBox _hex = new() { Text = "Hex", AutoSize = true };
     readonly CheckBox _prg = new() { Text = "Include PRG-RAM ($6000)", AutoSize = true };
     readonly TextBox _v1 = new() { Width = 80 }, _v2 = new() { Width = 80 };
-    readonly Button _first = new() { Text = "First Scan", AutoSize = true }, _next = new() { Text = "Next Scan", AutoSize = true };
+    readonly Button _first = new() { Text = "First scan", AutoSize = true }, _next = new() { Text = "Next scan", AutoSize = true };
     readonly Button _undo = new() { Text = "Undo", AutoSize = true }, _reset = new() { Text = "Reset", AutoSize = true };
     readonly Label _info = new() { AutoSize = true, Margin = new Padding(12, 6, 0, 0) };
     readonly ListView _results = new()
@@ -49,7 +49,7 @@ public sealed class RamSearchForm : ViewerForm
         SelectionMode = DataGridViewSelectionMode.FullRowSelect, BackgroundColor = Theme.Void, AutoGenerateColumns = false,
         EditMode = DataGridViewEditMode.EditOnKeystrokeOrF2,
     };
-    readonly TextBox _addAddr = new() { Width = 60, PlaceholderText = "addr $" };
+    readonly TextBox _addAddr = new() { Width = 120, PlaceholderText = "Address ($00D2)" };
     readonly ToolStripStatusLabel _status = new();
 
     RamSearch? _search;
@@ -61,8 +61,21 @@ public sealed class RamSearchForm : ViewerForm
     bool _updatingGrid;
 
 
+    readonly ToolTip _tips = Tips.Track(new ToolTip());
+
     public RamSearchForm(EmulatorHost host) : base(host, "RAM Search")
     {
+        Disposed += (_, _) => _tips.Dispose(); // the window's one ToolTip
+        _tips.SetToolTip(_undo, "Back to the previous result.");
+        _tips.SetToolTip(_reset, "Forget the search.");
+        _tips.SetToolTip(_kind, "How each address's value is compared: with the values typed, or with its value at the last scan.");
+        _tips.SetToolTip(_size, "How many bytes make one value, and their order.");
+        _tips.SetToolTip(_signed, "Read values as signed numbers (-128 to 127 for one byte).");
+        _tips.SetToolTip(_bcd, "Read values as decimal digits, one per nibble, as many games keep scores.");
+        _tips.SetToolTip(_hex, "Type and show values in hexadecimal.");
+        _tips.SetToolTip(_prg, "Search the cartridge's work RAM at $6000-$7FFF as well as the console's RAM.");
+        _tips.SetToolTip(_first, "Start a search: every address that matches is a result (Enter).");
+        _tips.SetToolTip(_next, "Keep only the results that still match (Enter).");
         ClientSize = new Size(860, 640);
         MinimumSize = new Size(760, 480);
 
@@ -70,16 +83,17 @@ public sealed class RamSearchForm : ViewerForm
         _size.SelectedIndex = 0;
 
         var row1 = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(4, 4, 0, 0), WrapContents = true };
-        row1.Controls.Add(Lbl("Scan type:")); row1.Controls.Add(_kind);
-        row1.Controls.Add(Lbl("Value:")); row1.Controls.Add(_v1);
+        row1.Controls.Add(Lbl("Scan type")); row1.Controls.Add(_kind);
+        row1.Controls.Add(Lbl("Value")); row1.Controls.Add(_v1);
         row1.Controls.Add(Lbl("and")); row1.Controls.Add(_v2);
         row1.Controls.Add(_first); row1.Controls.Add(_next); row1.Controls.Add(_undo); row1.Controls.Add(_reset);
         var row2 = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(4, 0, 0, 2), WrapContents = true };
-        row2.Controls.Add(Lbl("Value type:")); row2.Controls.Add(_size);
+        row2.Controls.Add(Lbl("Value type")); row2.Controls.Add(_size);
         row2.Controls.Add(_signed); row2.Controls.Add(_bcd); row2.Controls.Add(_hex); row2.Controls.Add(_prg); row2.Controls.Add(_info);
 
         _results.Columns.Add("Address", 95); _results.Columns.Add("Value", 110); _results.Columns.Add("Previous", 110); _results.Columns.Add("First scan", 120);
-        DpiUi.ScaleColumns(_results);
+        Tips.Columns(_results, _tips, "Where the value is in memory.", "The value now, updated while the game runs.",
+            "The value at the last scan.", "The value at the first scan.");
 
         // address list
         _grid.Columns.Add(new DataGridViewCheckBoxColumn { HeaderText = "Freeze", Width = 50, Name = "freeze" });
@@ -90,6 +104,11 @@ public sealed class RamSearchForm : ViewerForm
         _grid.Columns.Add(typeCol);
         _grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Value (editable)", Width = 140, Name = "value" });
         _grid.Columns["addr"]!.ReadOnly = true;
+        _grid.Columns["freeze"]!.ToolTipText = "Tick to hold the value: it is written back at the start of every frame.";
+        _grid.Columns["desc"]!.ToolTipText = "Your name for the value; double-click to edit.";
+        _grid.Columns["addr"]!.ToolTipText = "Where the value is in memory.";
+        _grid.Columns["type"]!.ToolTipText = "How the value is read: its size, byte order and number format.";
+        _grid.Columns["value"]!.ToolTipText = "The value now; type a new one to write it into memory.";
         DpiUi.ScaleColumns(_grid);
         _grid.DefaultCellStyle.Font = new Font("Consolas", 9.5f);
 
@@ -99,6 +118,10 @@ public sealed class RamSearchForm : ViewerForm
         var toCheat = new Button { Text = "Add to cheat list", AutoSize = true };
         var del = new Button { Text = "Remove", AutoSize = true };
         addRow.Controls.Add(new Label { Text = "Address list", AutoSize = true, Font = new Font(Font, FontStyle.Bold), Margin = new Padding(0, 6, 12, 0) });
+        _tips.SetToolTip(addSel, "Put the selected results in the address list (Enter or double-click).");
+        _tips.SetToolTip(addMan, "Put the address typed beside it in the address list (Enter).");
+        _tips.SetToolTip(toCheat, "Add the selected rows to the game's cheat list as RAM codes (NES games).");
+        _tips.SetToolTip(del, "Remove the selected rows from the address list (Delete).");
         addRow.Controls.Add(addSel); addRow.Controls.Add(_addAddr); addRow.Controls.Add(addMan); addRow.Controls.Add(toCheat); addRow.Controls.Add(del);
 
         var top = new Panel { Dock = DockStyle.Fill };
@@ -210,7 +233,7 @@ public sealed class RamSearchForm : ViewerForm
         var c = CurCompare();
         _v1.Enabled = NeedsValue(c);
         _v2.Enabled = c == ScanCompare.Between;
-        _first.Text = active ? "New Scan" : "First Scan";
+        _first.Text = active ? "New scan" : "First scan";
         _next.Enabled = active;
         _undo.Enabled = _search is { CanUndo: true };
         _reset.Enabled = active;
@@ -231,7 +254,7 @@ public sealed class RamSearchForm : ViewerForm
     void DoFirst()
     {
         if (!Host.IsLoaded) { _status.Text = "Load a ROM first."; return; }
-        if (_search is { Active: true }) { DoReset(); return; } // "New Scan"
+        if (_search is { Active: true }) { DoReset(); return; } // "New scan"
         var fmt = CurFormat();
         var c = CurCompare();
         if (!ParseValues(fmt, c, out long v1, out long v2)) return;
@@ -269,7 +292,7 @@ public sealed class RamSearchForm : ViewerForm
         if (_search == null) return;
         _results.VirtualListSize = _search.Count;
         _results.Invalidate();
-        _info.Text = _search.Active ? $"{_search.Count:N0} result(s) after scan {_search.ScanCount}" : "";
+        _info.Text = _search.Active ? $"{_search.Count:N0} {(_search.Count == 1 ? "result" : "results")} after scan {_search.ScanCount}" : "";
         _status.Text = _search.Count == 0 ? "No matches. Undo, or Reset and start a new scan." : "";
         UpdateEnabled();
     }

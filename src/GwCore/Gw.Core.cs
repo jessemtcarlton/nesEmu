@@ -5,7 +5,7 @@ using NesCore.Systems;
 namespace GwCore;
 
 /// <summary>The Game &amp; Watch as an <see cref="IConsoleCore"/>: rewind, run-ahead, movies and RAM search. Picture 288 x 152
-/// (a generic segment grid), 64 frames a second. Sound: the buzzer, the same on both sides of interleaved stereo.</summary>
+/// (a generic segment grid) or the unit's artwork at up to 768 x 240 (<see cref="Artwork"/>), 64 frames a second. Sound: the buzzer, the same on both sides of interleaved stereo.</summary>
 public sealed partial class Gw : ICartridgeCore
 {
     [NonState] int _specDepth;
@@ -19,8 +19,8 @@ public sealed partial class Gw : ICartridgeCore
     public uint ContentCrc => _romCrc;
     public double FrameRate => DisplayRate;
     public string RegionName => "";
-    int IConsoleCore.FrameWidth => FrameWidth;
-    int IConsoleCore.FrameHeight => FrameHeight;
+    int IConsoleCore.FrameWidth => PictureWidth;
+    int IConsoleCore.FrameHeight => PictureHeight;
     uint[] IConsoleCore.FrameBuffer => FrameBuffer;
 
     /// <summary>Output sample rate the host wants.</summary>
@@ -149,10 +149,9 @@ public sealed partial class Gw : ICartridgeCore
         StateSnapshot.Save(this, undo, Excluded);
         try
         {
-            StateSnapshot.Load(this, raw.ToArray(), Excluded);
-            if (!StateIsConsistent()) throw new InvalidDataException("Save state values out of range");
+            StateSnapshot.Load(this, raw.ToArray(), Excluded, StateIsConsistent);
         }
-        catch (Exception e) when (e is InvalidDataException or EndOfStreamException or IndexOutOfRangeException or ArgumentException)
+        catch (Exception e) // any failure of the reader (also OOM, NullReference) restores the undo copy first
         {
             StateSnapshot.Load(this, undo.ToArray(), Excluded);
             AfterStateLoad();

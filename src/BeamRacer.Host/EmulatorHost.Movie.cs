@@ -1,4 +1,5 @@
 using NesCore;
+using NesCore.Inspect;
 
 namespace NesEmu;
 
@@ -32,6 +33,7 @@ public sealed partial class EmulatorHost
             StopMovieLocked();
             Tas?.Stop(Nes); Tas = null;
             Movies.StartRecording(_core, fromPowerOn, author);
+            if (Movies.Movie is { } recording) recording.MsuChip = SnesActive && Snes.Msu != null;
             MoviePath = path;
             ResetRewind();
             Paused = false;
@@ -49,6 +51,9 @@ public sealed partial class EmulatorHost
             StopMovieLocked();
             Tas?.Stop(Nes); Tas = null;
             Movies.StartPlayback(_core, movie, readOnly);
+            if (SnesActive && movie.MsuChip != (Snes.Msu != null))
+                Notice?.Invoke(movie.MsuChip ? "This movie was recorded with the game's MSU-1 files, which are not beside the game: the music will differ."
+                                             : "This game has MSU-1 files beside it; the movie was recorded without them: the music will differ.");
             MoviePath = path;
             ResetRewind();
             Paused = false;
@@ -133,7 +138,7 @@ public sealed partial class EmulatorHost
         try
         {
             var (h, p) = NetplayAddress.Parse(address);
-            status($"Connecting to {h}:{p}...");
+            status($"Connecting to {h}:{p}…");
             var ep = await Task.Run(() => NetplayAddress.Resolve(h, p), ct);
             t = new UdpTransport(0, ep.AddressFamily);
             var tr = t;
@@ -155,6 +160,7 @@ public sealed partial class EmulatorHost
             IsFastForwarding = false; FastForwardLocked = false;
             Paused = false;
             Netplay = ses;
+            DebugMutes.ClearIfRestricted(_core, Hardcore, true); // a netplay session starts with no debug mute (DebugMutes.cs)
             lock (FrontLock) CopyCoreFrame();
         }
         ClearAudio();

@@ -8,16 +8,16 @@ Every key the apps respond to outside the game's own buttons, from the code: `sr
 
 ## Desktop hotkeys
 
-Rebind them in **Input > Controllers, buttons & hotkeys... > Hotkeys**. Each hotkey has two key slots and can also be a
+Rebind them in **Input > Controllers, buttons & hotkeys… > Hotkeys**. Each hotkey has two key slots and can also be a
 mouse button or a controller button or combination (hold the first button, press the second, for example Back + RB).
 Keys may use Ctrl, Alt and Shift. "Held hotkeys act while held; the others fire on press." Menus show the current
 binding next to their items.
 
 | Hotkey (as named in the dialog) | Default | Notes |
 |---|---|---|
-| Fast forward (hold) | Tab | speed from Emulation > Speed > Fast-forward speed |
+| Fast-forward (hold) | Tab | speed from Emulation > Speed > Fast-forward speed |
 | Rewind (hold) | Backspace | when Emulation > Rewind is on; refused in hardcore |
-| Toggle fast forward | ` (backtick), Shift+Tab | |
+| Toggle fast-forward | ` (backtick), Shift+Tab | |
 | Toggle slow motion | \\ (backslash) | refused in hardcore |
 | Pause / resume | P | |
 | Frame advance | F6 | pauses first; hold to repeat; refused in hardcore |
@@ -74,11 +74,12 @@ These are not in the hotkey list and cannot be rebound.
 | Key | Action |
 |---|---|
 | Esc | leave fullscreen |
-| Ctrl+O | File > Open ROM... |
-| Ctrl+Shift+O | File > Library... |
-| Ctrl+F | Tools > RAM Search... |
-| Ctrl+L | Tools > Lua Script Window... (NES) |
-| Ctrl+D | Debug > Debugger... (NES) |
+| F1 | Help > BeamRacer Help…; in another window, that window's help page (a hotkey bound to F1 wins in the main window) |
+| Ctrl+O | File > Open ROM… |
+| Ctrl+Shift+O | File > Library… |
+| Ctrl+F | Tools > RAM Search… |
+| Ctrl+L | Tools > Lua Script Window… (NES) |
+| Ctrl+D | Debug > Debugger… (NES) |
 | Alt + underlined letter | open a menu (File, Emulation, ...) |
 | 1 ... 9 in File > Recent ROMs | open that recent game |
 
@@ -95,7 +96,7 @@ off-screen for the light guns). See [Controls](controls.md#light-guns-paddles-an
 | F5 | reload the folder |
 | Ctrl+F, F3 | search box |
 | Esc | clear the search; with an empty search, close the window; in the Systems view, back to the list |
-| Ctrl+1 | the Systems view (a tile per system) |
+| Ctrl+1 | the Systems view (the System button's tiles, a tile per system): the library's system filter |
 | Ctrl+2 ... Ctrl+9 | select a view (Favourites, Recent, All, categories) |
 | Arrows, Tab, Enter, Space | in the Systems view: move between tiles, choose one |
 
@@ -157,15 +158,15 @@ The main window's hotkeys (frame advance, rewind, pause, ...) work in the TAS ed
 
 ## Android
 
-Hotkeys work from every controller and keyboard. Rebind them in ☰ > Input > **Controllers / remap...** > **Hotkeys**. A
+Hotkeys work from every controller and keyboard. Rebind them in ☰ > Input > **Controllers / remap…** > **Hotkeys**. A
 hotkey can be a combination (for example Select + R1): "the first button still reaches the game until the combo is
 complete".
 
 | Hotkey | Default |
 |---|---|
 | Open menu | Mode (the controller's Home / PS / Xbox button), or L3 + R3 (both sticks pressed in) |
-| Fast forward (hold) | R1 |
-| Fast forward (toggle) | (none) |
+| Fast-forward (hold) | R1 |
+| Fast-forward (toggle) | (none) |
 | Rewind (hold) | L1 |
 | Pause / resume | (none) |
 | Save state | (none) |

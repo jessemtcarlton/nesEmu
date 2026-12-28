@@ -22,7 +22,11 @@ public sealed partial class SnesPpu
     [NonState] readonly byte[] _objPrio = new byte[256];
     [NonState] readonly bool[] _objMath = new bool[256];
     [NonState] readonly byte[] _window = new byte[256];
-    [NonState] readonly int[] _range = new int[32];
+    [NonState] readonly int[] _range = new int[128];
+
+    /// <summary>Enhancement (a host setting, not console state): draw every sprite of a line, past the chip's 32 in range and
+    /// 34 tiles. Range over and time over (STAT77) still come from what the chip would fetch; only the picture changes.</summary>
+    [NonState] public bool NoSpriteLimit;
     [NonState] readonly byte[] _rowPix = new byte[8];
     [NonState] readonly byte[] _chan = new byte[16 * 32];
 
@@ -79,6 +83,10 @@ public sealed partial class SnesPpu
         }
         int bgWidth = mode is 5 or 6 ? 512 : 256;
         int layers = Tm | Ts;
+        // the layers drawn on this line (OBJ always): a layer the mode does not have (BG4 outside mode 0, BG3 outside modes 0
+        // and 1, BG2 in mode 6 and in mode 7 without EXTBG) is transparent even when TM or TS enables it, and its row buffer
+        // still holds an earlier line's pixels, which a save state does not carry
+        int drawn = 0x10;
         for (int bg = 0; bg < 4; bg++)
         {
             if ((layers >> bg & 1) == 0) continue;
@@ -86,11 +94,14 @@ public sealed partial class SnesPpu
             {
                 if (bg == 0) RenderMode7(v, false);
                 else if (bg == 1 && (Setini & 0x40) != 0) RenderMode7(v, true);
+                else continue;
+                drawn |= 1 << bg;
                 continue;
             }
             int bpp = Bpp[mode][bg];
             if (bpp == 0) continue;
             RenderBg(bg, bpp, v, mode, bgWidth);
+            drawn |= 1 << bg;
         }
         RenderObj(v);
         ComputeWindows();
@@ -108,7 +119,7 @@ public sealed partial class SnesPpu
             int mainLayer = 5, mainZ = -1;
             ushort mainColor = backdrop;
             int bgx = bgWidth == 512 ? x * 2 + 1 : x;
-            int mainMask = Tm & ~(Tmw & win);
+            int mainMask = Tm & drawn & ~(Tmw & win);
             Pick(mainMask, bgx, x, z, bg3Top, ref mainLayer, ref mainZ, ref mainColor);
             ushort subColor = fixedColor;
             int subLayer = 5;
@@ -117,7 +128,7 @@ public sealed partial class SnesPpu
             {
                 int subZ = -1;
                 ushort sc = hires ? backdrop : fixedColor;
-                int subMask = Ts & ~(Tsw & win);
+                int subMask = Ts & drawn & ~(Tsw & win);
                 Pick(subMask, bgWidth == 512 ? x * 2 : x, x, z, bg3Top, ref subLayer, ref subZ, ref sc);
                 subColor = sc;
                 subBackdrop = subLayer == 5;
@@ -240,14 +251,14 @@ public sealed partial class SnesPpu
         int y = v;
         if (mosaicSize > 1) y = v - (v - 1) % mosaicSize;
         bool opt = mode is 2 or 4 or 6 && bg < 2;
-        int baseH = hires ? Hofs[bg] * 2 : Hofs[bg];
+        int baseH = (Hofs[bg] & 0x3FF) * (hires ? 2 : 1);
         int fine = baseH & 7;
         int wordsPerTile = bpp * 4;
         for (int c = 0; ; c++)
         {
             int x0 = c * 8 - fine;
             if (x0 >= width) break;
-            int hs = Hofs[bg], vs = Vofs[bg];
+            int hs = Hofs[bg] & 0x3FF, vs = Vofs[bg];
             if (opt && c > 0) ApplyOffsetPerTile(bg, c, mode, ref hs, ref vs);
             int xs = hires ? hs * 2 : hs;
             int xx = (xs & ~7) + c * 8; // BG-space x of the column's first pixel (OPT keeps the fine scroll)
@@ -300,7 +311,7 @@ public sealed partial class SnesPpu
         int sc = BgSc[2];
         int mapBase = (sc & 0xFC) << 8;
         bool w64 = (sc & 1) != 0;
-        int tx = ((Hofs[2] >> 3) + c - 1) & (w64 ? 63 : 31);
+        int tx = (((Hofs[2] & 0x3FF) >> 3) + c - 1) & (w64 ? 63 : 31);
         int ty = (Vofs[2] >> 3) & 31;
         int addr = mapBase + (ty << 5) + (tx & 31) + (tx >= 32 ? 0x400 : 0);
         ushort bit = (ushort)(bg == 0 ? 0x2000 : 0x4000);
@@ -388,7 +399,7 @@ public sealed partial class SnesPpu
         Array.Clear(_objColor);
         int sizeSel = Obsel >> 5;
         int first = OamPriority ? (OamAddr >> 2) & 0x7F : 0;
-        int count = 0;
+        int count = 0, hwCount = -1;
         for (int i = 0; i < 128; i++)
         {
             int n = (first + i) & 127;
@@ -400,14 +411,24 @@ public sealed partial class SnesPpu
             int row = (v - 1 - Oam[n * 4 + 1]) & 0xFF;
             if (row >= h) continue;
             if (xs != -256 && xs + w <= 0) continue;
-            if (count == 32) { RangeOver = true; break; }
+            if (count == 32 && hwCount < 0)
+            {
+                RangeOver = true;
+                hwCount = 32; // the chip stops here; with NoSpriteLimit the rest are drawn too
+                if (!NoSpriteLimit) break;
+            }
             _range[count++] = n;
         }
+        if (hwCount < 0) hwCount = count;
         if (count == 0) return;
         int nameBase = (Obsel & 7) << 13, gap = ((Obsel >> 3 & 3) + 1) << 12;
         int tiles = 0;
+        bool timeOver = false;
         for (int j = count - 1; j >= 0; j--)
         {
+            // the chip fetches its range from the last sprite back and stops after 34 tiles; sprites past its range (j >= hwCount)
+            // and tiles past time over are the enhancement's: drawn, not counted
+            bool hw = j < hwCount;
             int n = _range[j];
             int hi = Oam[0x200 + (n >> 2)] >> ((n & 3) * 2);
             bool large = (hi & 2) != 0;
@@ -424,8 +445,16 @@ public sealed partial class SnesPpu
             {
                 int tx = xs + t * 8;
                 if (tx <= -8 || tx >= 256) continue;
-                if (tiles == 34) { TimeOver = true; return; }
-                tiles++;
+                if (hw && !timeOver)
+                {
+                    if (tiles == 34)
+                    {
+                        TimeOver = true;
+                        if (!NoSpriteLimit) return;
+                        timeOver = true;
+                    }
+                    else tiles++;
+                }
                 int c = hf ? w / 8 - 1 - t : t;
                 int tile = (((t0 & 0x0F) + c) & 0x0F) | (((t0 & 0xF0) + ((row >> 3) << 4)) & 0xF0);
                 int word = nameBase + ((attr & 1) != 0 ? gap : 0) + tile * 16 + (row & 7);

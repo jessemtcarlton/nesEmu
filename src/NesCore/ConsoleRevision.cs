@@ -170,7 +170,7 @@ public static class ConsoleRevisions
     /// <summary>One-line description of what the revision changes in this emulator (UI tooltips / test output).</summary>
     public static string Describe(PpuRevision r)
     {
-        if (r == PpuRevision.Auto) return "Emulator default: 2C02G behaviour with the cartridge's region (Vs./PlayChoice: palette from the header)";
+        if (r == PpuRevision.Auto) return "Emulator default: 2C02G for the region; Vs. and PlayChoice palettes from the header.";
         var t = Ppu(r);
         var p = new List<string>();
         var region = ImpliedRegion(r);

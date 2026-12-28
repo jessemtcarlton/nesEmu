@@ -84,6 +84,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         _tv.Ready += () => _redraw = true; // a TV frame finished in the background: show it, also while paused (EmulatorHost.TvFrame.cs)
         _input = input;
         _saveDir = saveDir;
+        _saves = new NesCore.Sync.StagedSaves(m => Notice?.Invoke(m));
         _core = Nes;
         Lua = new NesCore.Scripting.LuaHost(Nes, new LuaEnv(this));
     }
@@ -118,6 +119,8 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         StopVsync();
         DisconnectNetplay();
         lock (EmuLock) { StopMovieLocked(); SaveBattery(); AttachHdPackLocked(null); }
+        _saves.Flush(all: true);
+        RaiseFaultNotice();
         ReleaseAudio();
     }
 
@@ -147,6 +150,8 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     public string SaveFileFor(string saveBase, NesCore.Systems.ConsoleSystem system = NesCore.Systems.ConsoleSystem.Nes) =>
         System.IO.Path.Combine(_saveDir, saveBase + NesCore.Systems.RomFiles.BatteryExtension(system));
 
+    /// <summary>Stages the running game's battery save (and disk, overlays): the writes happen in <see cref="NesCore.Sync.StagedSaves.Flush"/>,
+    /// after EmuLock is let go. Call under EmuLock.</summary>
     void SaveBattery()
     {
         try
@@ -155,14 +160,18 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             SaveDisk();
             var cart = Nes.Cart;
             if (cart == null || !cart.HasBattery || _saveFile == null) return;
-            Directory.CreateDirectory(_saveDir);
-            NesCore.Sync.SaveSync.WriteAtomic(_saveFile, cart.Mapper.SaveRam); // atomic: the save sync may read it from another thread
-            _lastSaved = (byte[])cart.Mapper.SaveRam.Clone();
+            var ram = (byte[])cart.Mapper.SaveRam.Clone(); // the file's bytes: the emulation keeps running on SaveRam
+            _saves.Stage(_saveFile, ram);
+            _lastSaved = ram;
         }
-        catch { }
+        catch (PluginFaultException ex)
+        {
+            // a plugin's save RAM failed: its game stops, as on any other fault, instead of the failure reaching the emulation thread or the UI
+            StopFaultedPluginLocked(ex.Message); // EmulatorHost.Plugins.cs (the notice waits for RaiseFaultNotice, after the lock)
+        }
     }
 
-    public void SaveBatteryLocked() { lock (EmuLock) SaveBattery(); }
+    public void SaveBatteryLocked() { lock (EmuLock) SaveBattery(); _saves.Flush(all: true); RaiseFaultNotice(); }
 
     /// <summary>Loads a ROM image, optionally with an explicit IPS / UPS / BPS patch (a separate game identity, see <see cref="SaveBase"/>).
     /// Throws on failure, including a patch that does not fit the ROM (InvalidDataException); the running game is untouched then.
@@ -173,9 +182,16 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     /// (either of the two set) uses no HD pack: the host's image must stay exactly as it is.</summary>
     public void LoadRom(byte[] data, string displayName, byte[]? patch = null, string? patchName = null, string? ephemeralName = null, GbCore.GbModel? gbModel = null, string? identityName = null)
     {
+        NesCore.Systems.RomFiles.RefuseMusicPlaylist(data, displayName); // a playlist opens from its library folder (MainActivity.Playlists.cs), not by a plain load
+        try { LoadRomFile(data, displayName, patch, patchName, ephemeralName, gbModel, identityName); }
+        finally { RaiseFaultNotice(); } // a save fault the load's pre-save recorded is raised even when the load throws
+    }
+
+    void LoadRomFile(byte[] data, string displayName, byte[]? patch, string? patchName, string? ephemeralName, GbCore.GbModel? gbModel, string? identityName)
+    {
         var system = NesCore.Systems.RomFiles.Detect(data, displayName);
-        if (DiscSource != null && NesCore.Systems.RomFiles.IsCdName(displayName)) system = DiscSystem(); // the disc says (EmulatorHost.FmTowns.cs)
-        if (system != NesCore.Systems.ConsoleSystem.Nes) { LoadCartridgeGame(system, data, displayName, patch, patchName, ephemeralName, gbModel, identityName); return; } // EmulatorHost.System.cs
+        if (DiscSource != null && (NesCore.Systems.RomFiles.IsCdName(displayName) || NesCore.Media.CdImage.IsZipName(displayName))) system = DiscSystem(); // the disc says (EmulatorHost.FmTowns.cs)
+        if (system != NesCore.Systems.ConsoleSystem.Nes) { LoadCartridgeGame(system, data, displayName, patch, patchName, ephemeralName, gbModel, identityName); lock (EmuLock) AnaglyphLoaded(null); return; } // EmulatorHost.System.cs
         Cartridge cart;
         lock (EmuLock) cart = Cartridge.Load(Nes, data, displayName, patch, patchName);
         NesCore.HdPacks.HdPack? hdPack = null;
@@ -193,6 +209,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             ApplyRevisionsForLoad(cart);
             AttachHdPackLocked(null);
             Nes.LoadCartridge(cart);
+            AnaglyphLoaded(cart); // the Auto list and the detector (EmulatorHost.Stereo.cs)
             AttachHdPackLocked(hdPack);
             _lastRom = ephemeralName == null ? (data, displayName, patch, patchName) : null; // a game from the host is not kept for a reload
             NsfAfterLoad(cart);
@@ -212,9 +229,8 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             LoadWatch();
             try
             {
-                if (cart.HasBattery && _saveFile != null && File.Exists(_saveFile))
+                if (cart.HasBattery && _saveFile != null && _saves.Read(_saveFile) is { } sav) // as staged, if a write is pending
                 {
-                    var sav = File.ReadAllBytes(_saveFile);
                     Array.Copy(sav, cart.Mapper.SaveRam, Math.Min(sav.Length, cart.Mapper.SaveRam.Length));
                 }
             }
@@ -225,6 +241,8 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             new Span<uint>(_pix, W * H).Clear();
             _redraw = true;
         }
+        _saves.Flush(all: true); // the battery save staged above, written outside EmuLock
+        RaiseFaultNotice();
         AchievementsRomLoaded(ephemeralName == null ? cart.Image : null); // a game from a netplay host is not looked up anywhere
     }
 
@@ -275,27 +293,40 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     /// callbacks are not told about). False when the file does not exist.</summary>
     bool LoadStateFile(string f, int slot)
     {
-        lock (EmuLock)
+        lock (EmuLock) if (!_core.IsLoaded) throw new InvalidOperationException("No ROM loaded");
+        if (!File.Exists(f)) return false;
+        byte[] data = File.ReadAllBytes(f); // read off the emulation lock
+        var marker = ReadMarker(f);
+        // a music state whose track's file is not open yet (after a restart, or a track not played since): the file opens here, on this
+        // thread and off the lock, and the load runs again; twice at most, then the core refuses the state with its message
+        for (int attempt = 0; ; attempt++)
         {
-            if (!_core.IsLoaded) throw new InvalidOperationException("No ROM loaded");
-            if (!File.Exists(f)) return false;
-            if (Netplay != null) throw new InvalidOperationException("Save states are not available during netplay");
-            if (Hardcore) throw new InvalidOperationException("Loading save states is disabled in RetroAchievements hardcore mode");
-            var marker = ReadMarker(f);
-            var why = Movies.ValidateLoad(marker);
-            if (why != null) throw new InvalidOperationException(why);
-            uint? bios = (_core as IBiosCore)?.BiosId;
-            _core.LoadState(File.ReadAllBytes(f));
-            if (BiosIds.SwitchNote(_core, bios) is { } note) Notice?.Invoke(note); // made with the other GBA / FDS BIOS
-            Movies.CommitLoad(marker);
-            ResetRewind();
-            _input.ReleaseLocks();
-            if (_hd != null) _hd.Capture.Valid = false; // the recording is of the frame before the load
-            Achievements?.OnStateLoaded(); // softcore: hit counts restart on the loaded timeline
-            ConvertFrame();
-            if (slot >= 0) Lua.NotifyStateLoaded(slot);
-            _redraw = true;
-            return true;
+            (NesCore.Music.MusicPlayer Player, string Path)? open = null;
+            lock (EmuLock)
+            {
+                if (!_core.IsLoaded) throw new InvalidOperationException("No ROM loaded");
+                if (Netplay != null) throw new InvalidOperationException("Save states are not available during netplay");
+                if (Hardcore) throw new InvalidOperationException("Loading save states is disabled in RetroAchievements hardcore mode");
+                var why = Movies.ValidateLoad(marker);
+                if (why != null) throw new InvalidOperationException(why);
+                open = attempt < 2 && MusicActive ? Music.StateFileToOpen(data) : null;
+                if (open == null)
+                {
+                    uint? bios = (_core as IBiosCore)?.BiosId;
+                    _core.LoadState(data);
+                    if (BiosIds.SwitchNote(_core, bios) is { } note) Notice?.Invoke(note); // made with the other GBA / FDS BIOS
+                    Movies.CommitLoad(marker);
+                    ResetRewind();
+                    _input.ReleaseLocks();
+                    if (_hd != null) _hd.Capture.Valid = false; // the recording is of the frame before the load
+                    Achievements?.OnStateLoaded(); // softcore: hit counts restart on the loaded timeline
+                    ConvertFrame();
+                    if (slot >= 0) Lua.NotifyStateLoaded(slot);
+                    _redraw = true;
+                    return true;
+                }
+            }
+            open.Value.Player.OpenAhead(open.Value.Path); // the music file, off the lock; the next round loads the state
         }
     }
 
@@ -450,7 +481,13 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
 
     void ConvertFrame()
     {
-        if (!NesActive) { ConvertCoreFrame(); _ntscValid = false; return; } // EmulatorHost.System.cs
+        ConvertFrameOnly();
+        FeedAnaglyph(); // red / blue 3-D pictures (EmulatorHost.Stereo.cs)
+    }
+
+    void ConvertFrameOnly()
+    {
+        if (!NesActive) { ConvertCoreFrame(); ConvertDisplayExtras(); return; } // EmulatorHost.System.cs; the signal stage (EmulatorHost.Display.cs)
         if (ConvertGlassesFrame()) { _ntscValid = false; return; } // a Famicom 3D System game in a 3-D view (EmulatorHost.Stereo.cs)
         // Ppu.FrameBuffer is 0xAARRGGBB; Android ARGB_8888 memory order is R,G,B,A = 0xAABBGGRR as a little-endian uint.
         var src = Nes.Ppu.FrameBuffer;
@@ -567,6 +604,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                 _slowArmed = false;
                 if (_alertShown && !AlertLit) _redraw = true; // paused on a frame with the slowdown mark: take it off once it expires
                 if (_redraw && !LifecyclePaused) { _redraw = false; Present(); }
+                _saves.Flush(); // saves staged by a pause or a close are written while idle too
                 Thread.Sleep(16);
                 next = sw.ElapsedTicks; fpsStart = next; fpsCount = 0;
                 continue;
@@ -598,7 +636,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                 {
                     if (np != null && Netplay != np) continue; // disconnected meanwhile
                     // Rewind is suspended while a debugger is attached (its re-render would hit breakpoints) and during movies / netplay.
-                    if (NesDebugger == null && np == null && !Movies.Active && Nsf == null && RewindTick())
+                    if (NesDebugger == null && np == null && !Movies.Active && !MusicMode && RewindTick())
                     {
                         // the rewind sound: this frame's samples reversed, by frame so left stays left (EmulatorHost.Rewind.cs)
                         n = AudioFrames.Read(_core, _sampleBuf, out ch);
@@ -613,13 +651,14 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                         if (frameDone) { if (np == null) Movies.AfterFrame(_core); Lua.AfterFrame(); FramesRun++; AchievementsFrame(); NsfTick(); } // movie lag log (TAS), as on desktop
                         if (frameDone && np == null) AutoSaveTick(); // periodic autosave (EmulatorHost.Close.cs)
                         if (np != null) np.EndFrame();
-                        else if (frameDone && !Movies.Active && Nsf == null) RewindCapture();
+                        else if (frameDone && !Movies.Active && !MusicMode) RewindCapture();
                         FdsTick();
                         n = AudioFrames.Read(_core, _sampleBuf, out ch); // frames: mono, or left/right pairs from a stereo console
                         if (frameDone) RecordVideoFrame(n, ch); // the console's own samples, before speed / latency processing (EmulatorHost.Video.cs)
-                        present = Nsf == null && (!frameDone || (_pacer.Locked ? ShowLocked() : ShouldPresent(sw.ElapsedTicks, next, freq, ff || speed == 0 || speed > 100))); // NSF: the player screen covers the picture. Above 100%: show at most one frame per refresh (the display cannot take more; waiting on it would cap the speed)
+                        present = !MusicMode && (!frameDone || (_pacer.Locked ? ShowLocked() : ShouldPresent(sw.ElapsedTicks, next, freq, ff || speed == 0 || speed > 100))); // NSF: the player screen covers the picture. Above 100%: show at most one frame per refresh (the display cannot take more; waiting on it would cap the speed)
                     }
                     if (present) ConvertFrame(); // frameskip: skipped frames cost neither the conversion nor the Present
+                    else if (frameDone && NesActive) FeedAnaglyph(); // a skipped NES frame still reaches the 3-D detector (EmulatorHost.Stereo.cs)
                 }
             }
             catch (PluginFaultException ex)

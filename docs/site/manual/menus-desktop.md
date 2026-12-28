@@ -8,7 +8,11 @@ access-key markers. Shortcuts shown in the menus follow your bindings; the defau
 (the Game Boy menu, "NES only" items, ...) hide while another system's game runs and all show with no game loaded (see
 [Items that hide per system](#items-that-hide-per-system)).
 
-The menu bar: **File, Emulation, Disk** (NES only), **View, Input, Tools, Netplay, Debug** (NES only), **Help**.
+The menu bar: **File, Emulation, Disk** (NES only), **View, Input, Tools, Netplay, Debug**, **Help**.
+
+In the windows and dialogs the menus open, every button, check box, slider and drop-down, and every list's column
+heading, shows a tooltip saying what it does when you rest the pointer on it (the selftest lists any that has none). Menu
+items show their description in the status line instead.
 
 In fullscreen the menu bar is hidden until the mouse touches the top edge of the screen.
 
@@ -16,9 +20,9 @@ In fullscreen the menu bar is hidden until the mouse touches the top edge of the
 
 | Item | Shortcut | What it does |
 |---|---|---|
-| Open ROM... | Ctrl+O | open a game ([Opening games](opening-games.md)) |
+| Open ROM… | Ctrl+O | open a game ([Opening games](opening-games.md)) |
 | Patch | | submenu, below |
-| Library... | Ctrl+Shift+O | the Library window ([The library](library.md)) |
+| Library… | Ctrl+Shift+O | the Library window ([The library](library.md)) |
 | Recent ROMs | | the last games, `1` to `9` numbered; "(missing)" for files that are gone; **Clear list** at the end. Greyed out when empty |
 | Close game | Ctrl+W | close the running game and go back to the library, on its Systems view when the library holds more than one system ([Close game](saves-and-states.md#close-game)). Greyed out with no game |
 | Save State | F5 | save to the current slot |
@@ -30,8 +34,8 @@ In fullscreen the menu bar is hidden until the mouse touches the top edge of the
 | Screenshot | F12 | save the game's picture as PNG |
 | Screenshot (filtered) | Shift+F12 | save the picture as displayed (filter, frame) |
 | Open screenshots folder | | |
-| Record video... / Stop video recording | Ctrl+F12 (the hotkey records to the videos folder without asking) | [Recording](recording.md) |
-| Render movie to video... | | play a movie into an MP4 as fast as possible |
+| Record video… / Stop video recording | Ctrl+F12 (the hotkey records to the videos folder without asking) | [Recording](recording.md) |
+| Render movie to video… | | play a movie into an MP4 as fast as possible |
 | Video options | | submenu, below |
 | Open videos folder | | |
 | Exit | | |
@@ -42,8 +46,8 @@ The items depend on whether a game is running:
 
 | Item | When |
 |---|---|
-| Open ROM with patch... | no game running: choose the ROM, then the patch |
-| Apply patch... | a game is running: restart it with an IPS / UPS / BPS patch |
+| Open ROM with patch… | no game running: choose the ROM, then the patch |
+| Apply patch… | a game is running: restart it with an IPS / UPS / BPS patch |
 | Remove patch (<patch name>) | the game runs with a patch |
 | Remembered patches of this ROM: (label), then one item per remembered patch | the ROM has patched games; "(patch missing)" if a file is gone |
 | Tip: drop a patch file on the window to apply it (label) | always |
@@ -64,10 +68,10 @@ The items depend on whether a game is running:
 
 | Item | What it does |
 |---|---|
-| Export... | save the game's battery RAM to a file ("This game has no battery save" otherwise) |
-| Import... | load a `.sav` / `.srm` into the game (asks, then resets the game); the size must match |
+| Export… | save the game's battery RAM to a file ("This game has no battery save" otherwise) |
+| Import… | load a `.sav` / `.srm` into the game (asks, then resets the game); the size must match |
 | Open saves folder | |
-| Sync folder... / Sync folder: <path>... | choose the folder to mirror saves and states with |
+| Sync folder… / Sync folder: <path>... | choose the folder to mirror saves and states with |
 | Sync now | sync at once (greyed out without a folder) |
 | Stop syncing | forget the sync folder |
 
@@ -75,15 +79,15 @@ The items depend on whether a game is running:
 
 | Item | Shortcut | What it does |
 |---|---|---|
-| Record from power on... | | record a `.nesmov` from a power cycle |
-| Record from now... | | record from the current state |
-| Play (.nesmov / FCEUX .fm2 / BizHawk .bk2)... | | play a movie |
+| Record from power on… | | record a `.nesmov` from a power cycle |
+| Record from now… | | record from the current state |
+| Play (.nesmov / FCEUX .fm2 / BizHawk .bk2)… | | play a movie |
 | Play from start | Ctrl+Shift+P | replay the last movie (or the TAS editor's) from its start |
 | Stop | | stop recording or playback |
 | Read-only | Ctrl+Shift+R | playback stays read-only; off = loading a state during playback continues recording (rerecording) |
-| Export last movie as FCEUX .fm2... | | |
-| Export last movie as BizHawk .bk2... | | |
-| TAS Editor... | Ctrl+Shift+T | NES only |
+| Export last movie as FCEUX .fm2… | | |
+| Export last movie as BizHawk .bk2… | | |
+| TAS Editor… | Ctrl+Shift+T | NES only |
 
 Movies, recording and playback are not available during netplay ("Not available during netplay").
 
@@ -99,7 +103,7 @@ file**, **Quality: Good**, **Quality: High**, **Quality: Best**, and **Record so
 |---|---|---|
 | Pause / Resume | P | the caption shows what a click does |
 | Reset | Ctrl+R | soft reset |
-| Power Cycle | (none by default) | power off and on |
+| Power cycle | (none by default) | power off and on |
 | Frame advance | F6 | pauses, then steps one frame per press; holding repeats |
 | Frame rewind (step back one frame) | Shift+F6 | |
 | Speed | | submenu, below |
@@ -107,7 +111,7 @@ file**, **Quality: Good**, **Quality: High**, **Quality: Best**, and **Record so
 | Rewind (hold Backspace) | | check item: rewind on or off. The caption names the bound key, or "(hotkey not bound)" |
 | Sound | | Stereo, Mono (one speaker) |
 | Console revision | | NES only; submenu, below |
-| Vs. System DIP switches... | | NES only; greyed out unless a Vs. System game runs |
+| Vs. System DIP switches… | | NES only; greyed out unless a Vs. System game runs |
 | Game Boy | | submenu, below |
 | Super NES | | Auto (the cartridge's region), NTSC (60 Hz), PAL (50 Hz) |
 | Game Boy Advance | | BIOS submenu, below |
@@ -130,8 +134,8 @@ them with no game loaded ([Items that hide per system](#items-that-hide-per-syst
 | 25% (slow motion), 50% (slow motion), 75% (slow motion), 100%, 200%, Unlimited | radio; slow motion is refused in RetroAchievements hardcore |
 | Fast-forward speed | 2x, 3x, 4x, 8x, Unlimited (default Unlimited) |
 | Frameskip | Auto, 0 ... 9 (default 0) |
-| Toggle fast forward | ` (backtick) or Shift+Tab |
-| Hold Tab = fast forward | label showing the hold key ("Fast forward (hold): not bound" when unbound) |
+| Toggle fast-forward | ` (backtick) or Shift+Tab |
+| Hold Tab = fast-forward | label showing the hold key ("Fast-forward (hold): no hotkey" when unbound) |
 | Pitch-corrected audio at non-1x speed | on by default. "On: fast-forward / slow motion keep the original pitch (time-stretched). Off: muted." |
 | Run 50 Hz games at 60 Hz | off by default; during netplay a guest sees "(netplay: set by the host)" and cannot change it |
 | Toggle slow motion | \\ (backslash): between 100% and the last slow-motion speed (50% at first) |
@@ -150,18 +154,23 @@ See [Speed](speed.md).
 - **Use the game's suggested revisions**: with CPU and PPU on Auto, Vs. System games get the RGB PPU their header names and
   Dendy-only games the Dendy chips. Off by default.
 
-A change power-cycles the game. A chip that exists in one region only also sets the timing.
+A change restarts the game. A chip that exists in one region only also sets the timing.
+
+Each console's menu below ends with its enhancements (off by default): **Remove sprite limit (less flicker)**, **Overclock
+CPU (reduce slowdown)** (Off (the real console), +25% CPU time, +50% CPU time, +100% CPU time) and, for the Game Boy and the
+Game Boy Advance, **Colour correction (LCD colours)**. The overclock is greyed out in RetroAchievements hardcore mode; the
+sprite limit and the overclock are greyed out during netplay and while a movie records or plays. See [Enhancements](enhancements.md).
 
 ### Emulation > Game Boy
 
 - **Auto (Game Boy Color for Color games)**, **Game Boy**, **Game Boy Color**: the model. A change restarts a running
   Game Boy game.
 - **Start games without a boot ROM** (default) / **Start games with BeamRacer's own boot intro**.
-- **Original Game Boy boot ROM (none)...** and **Original Game Boy Color boot ROM (none)...**: pick a 256-byte or
+- **Original Game Boy boot ROM (none)…** and **Original Game Boy Color boot ROM (none)…**: pick a 256-byte or
   2304-byte boot ROM; the caption shows the chosen file's name.
-- **Camera**: Webcam, Picture file..., Test pattern, then Webcam device (a list), Mirror the webcam picture, Switch the
+- **Camera**: Webcam, Picture file…, Test pattern, then Webcam device (a list), Mirror the webcam picture, Switch the
   webcam off while minimised. For the Game Boy Camera.
-- **Tilt controls...**: keys, a controller stick or the mouse tilt Kirby Tilt 'n' Tumble and other tilt cartridges.
+- **Tilt controls…**: keys, a controller stick or the mouse tilt Kirby Tilt 'n' Tumble and other tilt cartridges.
 - **Tilt with the controller's motion sensor**: a PlayStation controller driving player 1 tilts the cartridge.
 - **Set controller level**: hold the controller the way you want to play, then choose this.
 
@@ -173,7 +182,7 @@ Every BIOS menu's **From library** item is greyed out, with a tooltip saying why
 ### Emulation > Game Boy Advance > BIOS
 
 **Automatic (gba_bios.bin if found, else built-in)**, **Built-in (BeamRacer's own)**, **Original gba_bios.bin only**,
-**From library (the copy found in the library folders)**, then **Set gba_bios.bin...**. A change restarts a running GBA game.
+**From library (the copy found in the library folders)**, then **Set gba_bios.bin…**. A change restarts a running GBA game.
 
 ### Emulation > Master System / Game Gear
 
@@ -183,13 +192,24 @@ Every BIOS menu's **From library** item is greyed out, with a tooltip saying why
 - **Light Phaser on port 1 (mouse)**: Master System light gun games; aim with the mouse, left click fires, right click
   fires off-screen.
 
-Changing the video standard, region or FM unit power-cycles a running game.
+Changing the video standard, region or FM unit restarts a running game.
 
 ### Emulation > Virtual Boy > Display
 
 **Anaglyph (red / cyan glasses)** (default), **Left eye only (red on black)**, **Side by side (parallel viewing)**,
 **Cross-eye (crossed viewing)**. Takes effect at once; the two side-by-side modes make the window twice as wide. In a VR
 headset the Virtual Boy is always shown in 3-D, whatever is chosen here.
+
+### Emulation > Game & Watch
+
+| Item | What it does |
+|---|---|
+| Artwork folder… | The folder searched first for a game's `.mgw` file (the unit's pictures, see [Opening games](opening-games.md#game--watch-artwork-mgw)). Applies at the next start of the game |
+| Clear the artwork folder | Search only the game's folder and the library folder |
+| Folder: … | The folder set, and what the running game shows (artwork from which file, or why not) |
+
+The Avalonia app has the same two settings in its Emulation menu ("Game & Watch: artwork folder…", "Game & Watch: clear the
+artwork folder").
 
 ### Emulation > 3-D glasses
 
@@ -206,7 +226,7 @@ game); the window changes shape when it starts or stops. Recordings, movies and 
 - **Low-pass filter (Model 1 sound)** (on by default).
 - **Ladder effect (Model 1 FM)** (on by default).
 
-Console and pads power-cycle a running game; the two sound options apply at once. The 32X uses these settings too.
+Console and pads restart a running game; the two sound options apply at once. The 32X uses these settings too.
 
 ### Emulation > PC Engine / TurboGrafx-16
 
@@ -215,18 +235,18 @@ Console and pads power-cycle a running game; the two sound options apply at once
 - **Multitap (5 players)** (on by default): players 2-5 answer only with it.
 - **Six-button pads** (off by default): Avenue Pad 6 pads (buttons III-VI). Off: two-button pads, which every game reads.
 
-Each change power-cycles a running game. The SuperGrafx uses these settings too.
+Each change restarts a running game. The SuperGrafx uses these settings too.
 
 ### Emulation > 32X > BIOS
 
 **Automatic (the original files if found, else built-in)**, **Built-in (BeamRacer's own)**, **Original files only**,
-**From library (all three files found in the library folders)**, then **Set the 32X BIOS files...** (select all three files). A change restarts a running 32X game.
+**From library (all three files found in the library folders)**, then **Set the 32X BIOS files…** (select all three files). A change restarts a running 32X game.
 
 ### Emulation > Sega CD
 
 - **BIOS**: **Automatic (the original for the disc's region if found, else built-in)**, **Built-in (BeamRacer's own)**,
-  **Original files only**, **From library (the disc's region first)**, then **Set the USA (Sega CD) BIOS...**, **Set the Europe (Mega-CD) BIOS...**, **Set the Japan
-  (Mega-CD) BIOS...** (a 128 KB file, copied into the data folder as `bios_CD_U.bin`, `bios_CD_E.bin` or `bios_CD_J.bin`).
+  **Original files only**, **From library (the disc's region first)**, then **Set the USA (Sega CD) BIOS…**, **Set the Europe (Mega-CD) BIOS…**, **Set the Japan
+  (Mega-CD) BIOS…** (a 128 KB file, copied into the data folder as `bios_CD_U.bin`, `bios_CD_E.bin` or `bios_CD_J.bin`).
 - **RAM cartridge**: **None**, **8 KB**, **32 KB**, **128 KB**, **512 KB**: the backup RAM cartridge in the cartridge slot.
   Its contents are saved with the console's own 8 KB backup RAM in the game's save file.
 
@@ -236,14 +256,14 @@ A change restarts a running disc. The Sega CD uses the Mega Drive's region and p
 
 - **Video standard**: Auto (by the file name: PAL for European releases), NTSC (60 Hz), PAL (50 Hz).
 - **Firmware**: Automatic (the originals if set, else built-in), Built-in (BeamRacer's own), Original ROMs only; **Set VIC-20 ROMs
-  (zip or folder)...**, **Set C64 ROMs (zip or folder)...**, **Set 1541 drive ROM (zip or file)...**, **Forget the original
+  (zip or folder)…**, **Set C64 ROMs (zip or folder)…**, **Set 1541 drive ROM (zip or file)…**, **Forget the original
   ROMs**. See [Firmware](firmware.md).
 - **C64 SID**: 6581 (original), 8580 (later C64s).
 - **VIC-20 memory**: Auto (the expansion the program or cartridge needs), None (5 KB), 3 KB, 8 KB, 16 KB, 24 KB, 32 KB (with BLK5).
 - **Border**: Normal (as a TV showed it), Full, None (the picture only).
 - **Joystick in port 1 (C64)**: most C64 games read port 2; turn this on for the few that read port 1.
 
-Every item except the joystick port power-cycles a running game.
+Every item except the joystick port restarts a running game.
 
 ### Emulation > MSX / MSX2
 
@@ -252,16 +272,16 @@ Every item except the joystick port power-cycles a running game.
   (international keyboard). It sets the keyboard layout the game reads and, with Video on Auto, 50 Hz for Europe.
 - **Video**: Auto (by the region), 60 Hz, 50 Hz.
 - **BIOS**: Automatic (the originals if set, else built-in), Built-in (BeamRacer's own), Original ROMs only, From library (the ROMs found in the library folders); **Set main ROM
-  (32 KB)...**, **Set MSX2 SUB-ROM (16 KB)...**, **Set disk ROM (16 KB)...**, **Forget the original ROMs**. See [Firmware](firmware.md).
+  (32 KB)…**, **Set MSX2 SUB-ROM (16 KB)…**, **Set disk ROM (16 KB)…**, **Forget the original ROMs**. See [Firmware](firmware.md).
 - **FM unit (MSX-MUSIC)**: the YM2413 sound cartridge (on by default).
 - **Mouse in port 1 (MSX2)**: a mouse instead of joystick 1, moved by the PC mouse while the keyboard is captured.
 
-Every item power-cycles a running MSX game.
+Every item restarts a running MSX game.
 
 ### Emulation > FM Towns
 
 - **Firmware**: Automatic (your ROMs, else the library's), Original ROMs only, From the library; **Set the FM Towns ROMs (folder
-  or zip)...**, **Forget the ROMs**. BeamRacer has no FM Towns boot ROM of its own yet, so a game needs the ROMs. See [Firmware](firmware.md).
+  or zip)…**, **Forget the ROMs**. BeamRacer has no FM Towns boot ROM of its own yet, so a game needs the ROMs. See [Firmware](firmware.md).
 - **Mouse in pad port 2**: the Towns mouse in the second pad port. It follows your mouse while the keyboard is captured
   (**Scroll Lock**); the pointer is then hidden and held in the picture.
 
@@ -271,13 +291,15 @@ Every item power-cycles a running MSX game.
 - **Video standard**: Auto (by the file name), NTSC (60 Hz), PAL (50 Hz).
 - **Operating system**: Automatic (your originals if set, else the library's, else built-in), Built-in (BeamRacer's own),
   From the library (the OS and BASIC the library scan found); **Set the original ROMs
-  (zip, folder or file)...**, **Forget the original ROMs**. See [Firmware](firmware.md).
+  (zip, folder or file)…**, **Forget the original ROMs**. See [Firmware](firmware.md).
+- **Overclock CPU (reduce slowdown)**: Off (the real computer), +25%, +50%, +100% CPU time; greyed out in hardcore mode and
+  during netplay and while a movie records or plays. Applies at once. See [Enhancements](enhancements.md).
 
-Every item power-cycles a running game.
+Every other item restarts a running game.
 
 ### Emulation > Platforms
 
-Hidden when no plugin platform is loaded, and while another system's game runs. One **<platform> settings...** item per
+Hidden when no plugin platform is loaded, and while another system's game runs. One **<platform> settings…** item per
 plugin platform (a settings window built from the plugin's settings; while a plugin platform's game runs, its own only),
 then the commands of the running plugin platform, with their shortcuts (plugin
 shortcuts always need Ctrl, Alt or Shift).
@@ -288,7 +310,7 @@ Shown while a VIC-20, C64, MSX, Atari computer or Sega CD game runs. For the Seg
 disc opened and its "(Disc n)" siblings), **Next disk** and **Eject**; a swap opens and closes the drive's tray.
 For the computers: One submenu per drive (the datasette, disk drive 8 or the MSX's drive A or the Atari's disk drive 1 and program recorder, the cartridge port): the images of
 the game's set (pick one to insert it), **Next disk**, the sides of a two-sided disk, **Eject**, **Write protect** and **Revert
-disk to the original...**. Disk writes go to a copy kept with the game's saves, never into your image; Revert throws that copy
+disk to the original…**. Disk writes go to a copy kept with the game's saves, never into your image; Revert throws that copy
 away. In netplay only the host changes disks; during a movie the changes come from the movie. **Next disk** is also the Switch
 disk side hotkey.
 
@@ -301,7 +323,7 @@ Rebuilt each time it opens:
 | Eject disk | | checked while no disk is in the drive |
 | Insert disk 1 side A, Insert disk 1 side B, ... | | one item per side of the loaded disk image |
 | Switch side / next disk | F9 | |
-| FDS BIOS | | Automatic (disksys.rom if found, else built-in), Built-in (BeamRacer's own), Original disksys.rom only, From library (the copy found in the library folders), then Set disksys.rom... |
+| FDS BIOS | | Automatic (disksys.rom if found, else built-in), Built-in (BeamRacer's own), Original disksys.rom only, From library (the copy found in the library folders), then Set disksys.rom… |
 
 The FDS BIOS choice applies from the next disk game loaded.
 
@@ -314,18 +336,19 @@ The FDS BIOS choice applies from the next disk game loaded.
 | Show FPS | | |
 | On-screen display | | submenu, below |
 | Aspect ratio | | Square pixels (1:1), NTSC pixel aspect (8:7), 4:3 stretch |
-| Filter | | Nearest (sharp), Sharp bilinear (clean, even pixels), Smooth (bilinear), Scanlines, CRT (scanlines + bloom + phosphor mask), NTSC composite (artifacts / dot crawl); then NTSC: blend alternate fields (as seen on a CRT), CRT: curved screen (Direct3D) |
+| Video signal | | RGB (the console's pixels), S-Video (soft colour), Composite (colour bleed, artifacts, dot crawl), RF (composite with aerial noise); then Blend alternate fields (as seen on a CRT) |
+| Filter | | Nearest (sharp), Sharp bilinear (clean, even pixels), Smooth (bilinear), Scanlines, CRT (scanlines + bloom + phosphor mask); then CRT: curved screen (Direct3D) |
 | Rotation | | None, 90° clockwise (vertical arcade games), 180° (upside down), 270° clockwise (90° anticlockwise); then Monitor on its side (scanlines and phosphor mask run down the screen) |
 | TV frame | | None, 70s wood console, 80s silver portable, 90s black TV, Arcade cabinet, Grey brick handheld, Pocket colour handheld, Wide handheld, The platform's own frame; Glass over the picture (off = pure pixels); Handheld games (Game Boy, Color, Advance) submenu |
-| Display settings (overscan, scanlines, Game Boy colours)... | | the Display settings dialog ([Settings](settings.md#display-settings)) |
+| Display settings (overscan, scanlines, Game Boy colours)… | | the Display settings dialog ([Settings](settings.md#display-settings)) |
 | Fullscreen | F11, Alt+Enter | Esc also leaves fullscreen |
 | Renderer | | submenu, below |
 | Palette | | NES only, below |
-| Remove sprite limit (reduce flicker) | | NES only |
+| Remove sprite limit (less flicker) | | NES only |
 | Emulate OAM corruption (hardware-accurate sprite glitches) | | NES only |
 | HD pack | | NES only, below |
 | VR headset | | starts or ends the VR view ([VR and Cardboard](vr.md)) |
-| VR settings... | | screen width, distance, height, head-locked, dim room, TV frame, light scanlines |
+| VR settings… | | screen width, distance, height, head-locked, dim room, TV frame, light scanlines |
 | Recenter VR view | Ctrl+Shift+R | puts the screen straight in front of you again |
 
 **TV frame > Handheld games (Game Boy, Color, Advance)**: Auto (the matching handheld), None, Same as the TV frame, Grey
@@ -341,7 +364,7 @@ Lime, Clear purple, Clear smoke; **Backlit screen (pocket and wide handhelds)**.
 | Input display | , (comma) |
 | Rerecord count | Shift+, |
 | Movie mode (REC / PLAY RO / RW) | / (on by default) |
-| Input display look | submenu: Text (button names), Diagram (controller drawing) (Ctrl+,), Corner (Top left, Top right, Bottom left, Bottom right), Size (Small, Medium, Large), Opacity (100%, 75%, 50%, 25%), Players (Player 1 ... Player 5), Display settings... |
+| Input display look | submenu: Text (button names), Diagram (controller drawing) (Ctrl+,), Corner (Top left, Top right, Bottom left, Bottom right), Size (Small, Medium, Large), Opacity (100%, 75%, 50%, 25%), Players (Player 1 ... Player 5), Display settings… |
 
 ### View > Renderer
 
@@ -364,23 +387,23 @@ The sync and HDR items need Direct3D. See [Display](display.md) and [Troubleshoo
 ### View > Palette (NES only)
 
 Default (2C02), NTSC composite (generated), RGB 2C03/2C05, RGB 2C04-0001, RGB 2C04-0002, RGB 2C04-0003, RGB 2C04-0004,
-Greyscale, Classic green, Custom: (none) (enabled once a file is loaded), **Load .pal file...**, **NTSC adjust...** (Hue,
+Greyscale, Classic green, Custom: (none) (enabled once a file is loaded), **Load .pal file…**, **NTSC adjust…** (Hue,
 Saturation, Brightness, Contrast, Gamma).
 
 ### View > HD pack (NES only)
 
-**Use HD pack** (on by default), **Load HD pack for this game...**, **Forget chosen pack (use the HdPacks folder)**, a
+**Use HD pack** (on by default), **Load HD pack for this game…**, **Forget chosen pack (use the HdPacks folder)**, a
 status line ("No HD pack active" or "Active: <name> (<n>x, last frame <ms> ms)"), **Open HdPacks folder**.
 
 ## Input
 
 | Item | What it does |
 |---|---|
-| Controllers, buttons & hotkeys... | the Controllers dialog ([Controls](controls.md)) |
+| Controllers, buttons & hotkeys… | the Controllers dialog ([Controls](controls.md)) |
 | Port 1, Port 2 | NES only: Controller, Zapper (mouse: left = shoot, right = shoot off-screen), Arkanoid paddle (mouse X, left click = button), Power Pad side A (keys 1-4 / Q-R / A-F), Power Pad side B (keys 1-4 / Q-R / A-F) |
 | Expansion port (Famicom) | NES only: None, Famicom 4-player adapter (players 3/4), Arkanoid paddle (Famicom) |
 | Four Score (4 players, NES) | NES only |
-| Auto-select devices from ROM | NES only; on by default |
+| Choose devices by the game | NES only; on by default |
 | Turbo rate (player 1: turbo A = S; turbo B = A) | 30, 20, 15, 10 presses / second (default 15). The caption names player 1's turbo bindings |
 | Autofire / autohold (TAS) | Autohold (held every frame) and Autofire (pressed every other frame), each with Player 1 ... (A, B, Select, Start, Up, Down, Left, Right); Autofire on odd frames (instead of even); Clear all |
 | Microphone: hold M (Famicom player 2 mic) | NES only: label naming the microphone key |
@@ -394,10 +417,10 @@ status line ("No HD pack active" or "Active: <name> (<n>x, last frame <ms> ms)")
 | Item | Shortcut | Notes |
 |---|---|---|
 | RetroAchievements | | submenu, below. Reads "RetroAchievements: <user>" when logged in |
-| Cheats... | | NES only; blocked in hardcore |
-| RAM Search... | Ctrl+F | all systems; blocked in hardcore |
-| Lua Script Window... | Ctrl+L | NES only; blocked in hardcore |
-| TAS Editor... | Ctrl+Shift+T | NES only; blocked in hardcore |
+| Cheats… | | NES only; blocked in hardcore |
+| RAM Search… | Ctrl+F | all systems; blocked in hardcore |
+| Lua Script Window… | Ctrl+L | NES only; blocked in hardcore |
+| TAS Editor… | Ctrl+Shift+T | NES only; blocked in hardcore |
 
 See the [tool tutorials](../tools/index.md) and the [Lua manual](../lua/index.md).
 
@@ -406,14 +429,14 @@ See the [tool tutorials](../tools/index.md) and the [Lua manual](../lua/index.md
 | Item | Notes |
 |---|---|
 | Not logged in / Logged in as <user> - hardcore - <points> | greyed-out status line |
-| Log in... / Log out | |
-| Switch user... | "Unlocks still waiting to be sent stay with the user who earned them." |
+| Log in… / Log out | |
+| Switch user… | "Unlocks still waiting to be sent stay with the user who earned them." |
 | Your profile on RetroAchievements.org | |
 | Game page on RetroAchievements.org | |
 | Hardcore mode | turning it on restarts the game |
 | Unlock sound | on by default |
 | Notifications | Windows notifications (default), In the game window, Both; Remove Windows notification registration |
-| Achievements & leaderboards... | the achievements window |
+| Achievements & leaderboards… | the achievements window |
 
 See [RetroAchievements](achievements.md).
 
@@ -421,34 +444,69 @@ See [RetroAchievements](achievements.md).
 
 | Item | Notes |
 |---|---|
-| Host game... | needs a game loaded |
-| Join game... | |
+| Host game… | needs a game loaded |
+| Join game… | |
 | Disconnect | |
 | Session speed | 50%, 75%, 100%, 125%, 150%, 200%, 250%, 300%; host only; below 100% refused if a player is in hardcore |
-| Statistics... | live window: player, ping, input delay, netcode, session speed, rollbacks |
+| Statistics… | live window: player, ping, input delay, netcode, session speed, rollbacks |
 | Allow sending games to players (host) | on by default; shows the "send the game" box in the Host dialog |
-| Game names from No-Intro DATs... | a folder of No-Intro `.dat` files for naming games |
+| Game names from No-Intro DATs… | a folder of No-Intro `.dat` files for naming games |
 
 See [Netplay](netplay.md).
 
-## Debug (NES only)
+## Debug
 
-| Item | Shortcut | Notes |
-|---|---|---|
-| Debugger... | Ctrl+D | blocked in hardcore and during netplay |
-| Code/Data Logger... | | blocked in hardcore and during netplay |
-| Memory Viewer | | blocked in hardcore |
-| Pattern Tables & Sprites | | |
-| Nametable (Background) Viewer | | |
-| CPU / PPU Status | | |
-| Audio Viewer | | |
+| Item | Shortcut | Systems | Notes |
+|---|---|---|---|
+| Debugger… | Ctrl+D | NES | blocked in hardcore and during netplay |
+| Code/Data Logger… | | NES | blocked in hardcore and during netplay |
+| Memory Viewer | | every core that lists its memory | blocked in hardcore |
+| Pattern Tables & Sprites | | NES, Game Boy, Game Boy Color | the tiles, the palettes and the sprites; the Game Boy's second VRAM bank too |
+| Nametable (Background) Viewer | | NES, Game Boy, Game Boy Color | the NES's four nametables; the Game Boy's background and window (a Layer box) |
+| CPU / PPU Status | | NES | |
+| Audio Viewer | | NES, Game Boy, Game Boy Color | one row per channel, with Mute and Solo; muting is refused in hardcore mode and during netplay |
+
+A viewer is listed only for a running system that offers it (with no game loaded, all of them are listed). See
+[Debugger and viewers](../tools/debugger.md).
 
 ## Help
 
+A menu item's description shows in the status line at the bottom of the window while the pointer is on it (beside the
+menu in full screen), so it never covers the items under it.
+
 | Item | What it does |
 |---|---|
-| Licences... | BeamRacer's MIT licence and the third-party notices |
-| Plugins... | the Plugins window: loaded plugins (Name, Version, Author, Platforms, State), the built-in platforms, **Switch off** / **Switch on** (applies at the next start), **Open plugins folder** |
+| BeamRacer Help… (F1) | the help window: this user manual, the tool tutorials and the Lua manual, with search; works offline (see [BeamRacer help](#beamracer-help) below) |
+| Licences… | BeamRacer's MIT licence and the third-party notices |
+| Plugins… | the Plugins window: loaded plugins (Name, Version, Author, Platforms, State), the built-in platforms, **Switch off** / **Switch on** (applies at the next start), **Open plugins folder** |
+| About BeamRacer… | the version, build and commit: **BeamRacer 1.0.587** is build 587, the 587th commit of the repository, and the commit (such as c30bed5) is the exact source it was built from (-modified when built with uncommitted changes); **Copy** puts "BeamRacer 1.0.587 (build 587, commit c30bed5)" on the clipboard for a bug report, **View commit** opens it on GitHub |
+
+### BeamRacer help
+
+The help window shows the pages of this manual, the [tool tutorials](../tools/index.md) and the [Lua manual](../lua/index.md),
+built into the app, so it works offline and always matches the version you run.
+
+- **Contents** (left): the three parts in their own order, each page with its sections. Click a page or section to open it.
+  The tree never scrolls sideways: a title too long for the pane ends in "…" and shows whole when you point at it (drag
+  the divider to widen the pane).
+- **Search**: type words in the search box (Ctrl+F or F3 goes there) and press Enter, or pause typing. Every result holds
+  all the words and shows its page, its section and a snippet with the words in bold. Click a result to open it.
+- **Back** and **Forward** (Alt+Left, Alt+Right, Backspace, or the mouse's back and forward buttons) walk the pages you
+  opened; **Contents** (Alt+Home) goes to the start of the manual.
+- Links: a link to another page or section opens it in the window. A link to a web address shows the address in the
+  status line and opens in your browser only when you click it.
+- Keys in the page: Tab and Shift+Tab move between links and Enter follows one; the arrows, Page Up, Page Down, Space,
+  Home and End scroll; Ctrl+C copies the page's text. Right-click for **Copy code**, **Copy link address** and **Copy page
+  text**. Esc closes the window.
+
+**Context help**: F1 in a window opens the help at that window's page. In Controllers it opens the page of the tab on show
+(Players, Buttons, Hotkeys, Keyboard); in the Library, the library page (or the systems view's section); in the main
+window while the NSF player or music player shows, the player's page; elsewhere, the start of the manual. The windows
+with their own page are Controllers, Library, Cheats, the cheat database, RAM Search, the Debugger, the Code/Data Logger,
+the memory, pattern, nametable, audio and status viewers, the Lua window and its canvases, the TAS editor, Netplay (host,
+join, statistics), RetroAchievements and its login, Render to video, Display, NTSC adjust, Tilt controls, Vs. System DIP
+switches, platform settings, Plugins and VR settings. While a window captures keys (a button being set in Controllers,
+or the computer keyboard captured for a game), F1 goes there instead.
 
 ## Items that hide per system
 
@@ -465,6 +523,7 @@ item is tagged with the systems it belongs to (`ForSystems` in the code); a fami
 | Emulation > Virtual Boy | Virtual Boy |
 | Emulation > 3-D glasses | NES, Master System |
 | Emulation > Pokémon Mini | Pokémon Mini |
+| Emulation > Game & Watch | Game & Watch |
 | Emulation > Mega Drive / Genesis | Mega Drive, 32X, Sega CD |
 | Emulation > PC Engine / TurboGrafx-16 | PC Engine, SuperGrafx, PC Engine CD |
 | Emulation > 32X | 32X |
@@ -476,27 +535,28 @@ item is tagged with the systems it belongs to (`ForSystems` in the code); a fami
 | Input > Keyboard capture, Type characters, Paste text, Stop typing | systems with a keyboard |
 | the items below | NES only |
 
-When a game of another system than the NES runs, the NES-only windows (memory, pattern, nametable, status and audio
-viewers, the debugger, the code/data logger, the Lua window, the TAS editor) close. The RAM Search window stays open.
+When a game of another system starts, the Debugger, the code/data logger and the CPU / PPU status windows close at once.
+The shared viewers (memory, pattern, nametable and audio) close at their next refresh on any change of system, and the
+audio viewer unmutes its channels when it closes. The RAM Search window stays open.
 NES only:
 
-- the **Disk** and **Debug** menus
+- the **Disk** menu, and the Debug items for the debugger, the code/data logger and the CPU / PPU status
 - Emulation > Speed > **Reduce slowdown**
 - Emulation > **Console revision**
-- View > **Palette**, **Remove sprite limit (reduce flicker)**, **Emulate OAM corruption (hardware-accurate sprite glitches)**, **HD pack**
-- Tools > **Cheats...**, **Lua Script Window...**, **TAS Editor...**
-- File > Movie > **TAS Editor...**
-- Input > **Port 1**, **Port 2**, **Expansion port (Famicom)**, **Four Score (4 players, NES)**, **Auto-select devices from ROM**,
+- View > **Palette**, **Remove sprite limit (less flicker)**, **Emulate OAM corruption (hardware-accurate sprite glitches)**, **HD pack**
+- Tools > **Cheats…**, **Lua Script Window…**, **TAS Editor…**
+- File > Movie > **TAS Editor…**
+- Input > **Port 1**, **Port 2**, **Expansion port (Famicom)**, **Four Score (4 players, NES)**, **Choose devices by the game**,
   **Microphone**, the Family BASIC keyboard mode and **Tape**
-- Emulation > **Vs. System DIP switches...** (greyed out unless a Vs. System game runs)
+- Emulation > **Vs. System DIP switches…** (greyed out unless a Vs. System game runs)
 
 ![The main window while a Mega Drive game runs: the menu bar has File, Emulation, View, Input, Tools, Netplay and Help](../img/manual/main-window-mega-drive.png)
 
 ## Other windows' menus
 
 - **TAS editor**: File (New project (from power on), New project from the current state, New project from the last movie
-  (Movie menu), Open movie (.nesmov / .fm2 / .bk2)... Ctrl+O, Save Ctrl+S, Save as..., Export FCEUX .fm2..., Export BizHawk
-  .bk2..., Close), Edit, Markers, Branches, Options (Pause at the end of the input log, Re-sync the emulation after editing
+  (Movie menu), Open movie (.nesmov / .fm2 / .bk2)… Ctrl+O, Save Ctrl+S, Save as…, Export FCEUX .fm2…, Export BizHawk
+  .bk2…, Close), Edit, Markers, Branches, Options (Pause at the end of the input log, Re-sync the emulation after editing
   the past (auto-restore), Greenzone memory 128 MB ... 2048 MB, Autosave Off / Every 1, 2, 5, 10 min). Keys in
   [Hotkeys](hotkeys.md#tas-editor).
 - **Library**: see [The library](library.md).

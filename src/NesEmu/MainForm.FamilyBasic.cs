@@ -16,11 +16,11 @@ public sealed partial class MainForm
     {
         _kbModeItem.Click += (_, _) => ToggleKeyboardMode();
         var tape = new ToolStripMenuItem("Family BASIC &tape");
-        var load = new ToolStripMenuItem("&Load tape (.wav, .zip)...", null, (_, _) => LoadTapeDialog());
+        var load = new ToolStripMenuItem("&Load tape (.wav, .zip)…", null, (_, _) => LoadTapeDialog());
         var play = new ToolStripMenuItem("&Play", null, (_, _) => TapeAction(Host.PlayTape, "Tape playing"));
         var stop = new ToolStripMenuItem("&Stop", null, (_, _) => StopTape());
         var rewind = new ToolStripMenuItem("&Rewind", null, (_, _) => TapeAction(Host.RewindTape, "Tape rewound"));
-        var record = new ToolStripMenuItem("R&ecord to file...", null, (_, _) => RecordTapeDialog());
+        var record = new ToolStripMenuItem("R&ecord to file…", null, (_, _) => RecordTapeDialog());
         tape.DropDownItems.AddRange(new ToolStripItem[] { load, new ToolStripSeparator(), play, stop, rewind, new ToolStripSeparator(), record });
         tape.DropDownOpening += (_, _) =>
         {

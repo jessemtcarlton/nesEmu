@@ -343,6 +343,40 @@ static class PceTest
     {
         _fails = 0;
         {
+            // a display that runs past the VCE's sync (VDS 23, 240 lines: lines 28-267 of a 262-line frame) with RCR on the count
+            // the line after the frame's last would have: the sync ends the display with the vertical blank and the raster
+            // compare stays quiet (Snatcher parks RCR at 12Ah after its opening wipe and waits for a vertical blank of its own);
+            // one count earlier still matches on the frame's last line
+            (int rr, int vd, bool together) Frame(int rcr)
+            {
+                var v = new Vdc();
+                v.Regs[12] = 0x1702;
+                v.Regs[13] = 0x00EF;
+                v.Regs[14] = 0x000C;
+                v.Regs[5] = 0x000C;
+                v.Regs[6] = (ushort)rcr;
+                int rr = -1, vd = -1;
+                bool together = false;
+                for (int f = 0; f < 2; f++)
+                    for (int line = 0; line < 262; line++)
+                    {
+                        if (line == 0) v.Vsync();
+                        v.BeginLine();
+                        v.LineEvents(line + 1 == 262);
+                        byte st = v.Status;
+                        if (f == 1 && (st & Vdc.StatusRr) != 0) rr = line;
+                        if (f == 1 && (st & Vdc.StatusVd) != 0 && vd < 0) vd = line;
+                        if ((st & (Vdc.StatusRr | Vdc.StatusVd)) == (Vdc.StatusRr | Vdc.StatusVd)) together = true;
+                        v.Status = 0;
+                    }
+                return (rr, vd, together);
+            }
+            var parked = Frame(0x12A);
+            Check(parked.rr < 0 && !parked.together, $"RCR past a display cut by the sync: no raster match (line {parked.rr})");
+            var last = Frame(0x129);
+            Check(last.rr == 260 && !last.together, $"RCR on the frame's last line: a match there (line {last.rr})");
+        }
+        {
             var card = TinyCard();
             var head = new byte[512 + card.Length];
             card.CopyTo(head, 512);

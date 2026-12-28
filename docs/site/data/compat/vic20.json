@@ -1,9 +1,9 @@
 {
   "set": "vic20",
   "name": "Commodore VIC-20",
-  "date": "2026-12-21",
+  "date": "2026-12-24",
   "tool": "NesTest compat, 60 s per game, scripted input",
-  "source": "NesTest compat over the No-Intro VIC-20 set, built-in firmware",
+  "source": "NesTest compat --json, built-in firmware",
   "games": [
     {
       "title": "A.E. (World)",
@@ -12,9 +12,8 @@
     },
     {
       "title": "Adventureland Adventure (World) (SYS 32592)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 5"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Aggressor (Europe)",
@@ -49,12 +48,14 @@
     {
       "title": "Amazing Maze (World)",
       "status": "flagged",
-      "check": "basic-ready"
+      "check": "basic-ready",
+      "reason": "3581 BYTES FREE"
     },
     {
       "title": "Amazing Maze (World) (Alt)",
       "status": "flagged",
-      "check": "basic-ready"
+      "check": "basic-ready",
+      "reason": "3581 BYTES FREE"
     },
     {
       "title": "Amidar (Europe)",
@@ -128,8 +129,7 @@
     {
       "title": "Attack of the Mutant Camels (World)",
       "status": "ok",
-      "check": "ok",
-      "reason": "one colour for the last 517 frames (a fade)"
+      "check": "ok"
     },
     {
       "title": "Avenger (Japan, USA)",
@@ -149,9 +149,9 @@
     },
     {
       "title": "BASIC 4.0 (World) (Program)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 126"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC)"
     },
     {
       "title": "BASIC V5 (World) (Program)",
@@ -161,9 +161,8 @@
     },
     {
       "title": "Battlezone (Japan, USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 6"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Black Hole (Europe)",
@@ -187,8 +186,9 @@
     },
     {
       "title": "Buti Toolkit (World) (Program)",
-      "status": "flagged",
-      "check": "basic-ready"
+      "status": "fails",
+      "check": "basic-error",
+      "reason": "BASIC's pointers broken: no line can be stored (TXTTAB 0000h, MEMSIZ 0000h)"
     },
     {
       "title": "Cannonball Blitz (Japan, USA)",
@@ -213,9 +213,8 @@
     },
     {
       "title": "Catch-a-Snatch (Europe)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 0"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Cave-in (World)",
@@ -313,9 +312,8 @@
     },
     {
       "title": "Count Adventure, The (World) (SYS 32592)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 5"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Creepy Corridors (Japan, USA)",
@@ -403,20 +401,21 @@
     },
     {
       "title": "E.T. - The Extra Terrestrial (Europe)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 2"
+      "status": "fails",
+      "check": "blank",
+      "reason": "never more than one colour"
     },
     {
       "title": "E.T. - The Extra Terrestrial (Europe) (Alt)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 360"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 184 frames (a fade)"
     },
     {
       "title": "ExBASIC Level II (World) (Program)",
-      "status": "flagged",
-      "check": "basic-ready"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC)"
     },
     {
       "title": "Face Maker (World)",
@@ -447,9 +446,9 @@
     },
     {
       "title": "Flipper 1.0 (Japan, USA)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 5"
+      "status": "fails",
+      "check": "blank",
+      "reason": "never more than one colour"
     },
     {
       "title": "Fourth Encounter, The (World)",
@@ -527,13 +526,14 @@
     {
       "title": "HesWriter (World) (v1.1) (Program)",
       "status": "flagged",
-      "check": "basic-ready"
+      "check": "basic-ready",
+      "reason": "RROR IN 190"
     },
     {
       "title": "Hires Toolkit (World) (SYS 45056) (Program)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "SYS45056"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC)"
     },
     {
       "title": "Home Babysitter (World)",
@@ -547,15 +547,13 @@
     },
     {
       "title": "IFR (Flight Simulator) (World)",
-      "status": "fails",
-      "check": "basic-error",
-      "reason": "?SYNTAX  ERROR########"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "IFR (Flight Simulator) (World) (Alt)",
-      "status": "fails",
-      "check": "basic-error",
-      "reason": "?SYNTAX  ERROR########"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "In the Chips (Japan, USA)",
@@ -590,9 +588,8 @@
     },
     {
       "title": "K-Razy Antiks (Europe)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 1"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "K-Star Patrol (Europe)",
@@ -606,8 +603,8 @@
     },
     {
       "title": "Kindercomp (World)",
-      "status": "flagged",
-      "check": "basic-ready"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Lazer Zone (World)",
@@ -653,21 +650,18 @@
     },
     {
       "title": "Menagerie (World)",
-      "status": "fails",
-      "check": "jam",
-      "reason": "CPU jammed at frame 0 PC=$B102"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Menagerie (World) (Alt 2)",
-      "status": "fails",
-      "check": "jam",
-      "reason": "CPU jammed at frame 0 PC=$B102"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Menagerie (World) (Alt)",
-      "status": "fails",
-      "check": "jam",
-      "reason": "CPU jammed at frame 0 PC=$B102"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Meteor Run (Europe)",
@@ -682,21 +676,18 @@
     },
     {
       "title": "Miner 2049'er (Europe)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 0"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Miner 2049'er (Europe) (Alt)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 0"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Mission Impossible Adventure (World) (SYS 32592)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 4"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Mole Attack (Japan, USA)",
@@ -736,9 +727,8 @@
     },
     {
       "title": "Moon Patrol (Japan, USA)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 6"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Mosquito Infestation (Europe)",
@@ -757,9 +747,8 @@
     },
     {
       "title": "Ms. Pac-Man (Japan, USA)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 6"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Mutant Herd (Europe)",
@@ -845,9 +834,8 @@
     },
     {
       "title": "Pirate's Cove Adventure (World) (SYS 32592)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 5"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Poker (Japan, USA)",
@@ -976,13 +964,15 @@
     },
     {
       "title": "Robot Panic (World)",
-      "status": "ok",
-      "check": "ok"
+      "status": "fails",
+      "check": "basic-error",
+      "reason": "?SYNTAX  ERROR#,###£##"
     },
     {
       "title": "Robot Panic (World) (Alt)",
-      "status": "ok",
-      "check": "ok"
+      "status": "fails",
+      "check": "basic-error",
+      "reason": "?SYNTAX  ERROR#,###£##"
     },
     {
       "title": "Sargon II Chess (Japan, USA)",
@@ -1024,8 +1014,8 @@
     {
       "title": "Scram 20 (World)",
       "status": "fails",
-      "check": "jam",
-      "reason": "CPU jammed at frame 18 PC=$0103"
+      "check": "blank",
+      "reason": "never more than one colour"
     },
     {
       "title": "Screen Master (World) (Program)",
@@ -1192,8 +1182,9 @@
     },
     {
       "title": "Super Expander (World) (Program)",
-      "status": "flagged",
-      "check": "basic-ready"
+      "status": "fails",
+      "check": "basic-error",
+      "reason": "BASIC's pointers broken: no line can be stored (TXTTAB 0000h, MEMSIZ 0000h)"
     },
     {
       "title": "Super Smash (Europe)",
@@ -1217,8 +1208,9 @@
     },
     {
       "title": "Tank Atak (Europe)",
-      "status": "ok",
-      "check": "ok"
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 0"
     },
     {
       "title": "Terraguard (Europe)",
@@ -1232,8 +1224,9 @@
     },
     {
       "title": "Threshold (Japan, USA)",
-      "status": "ok",
-      "check": "ok"
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 3"
     },
     {
       "title": "Titan (World)",
@@ -1242,9 +1235,8 @@
     },
     {
       "title": "Tomarc the Barbarian (World)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 0"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Tooth Invaders (Japan, USA)",
@@ -1260,7 +1252,7 @@
       "title": "Trashman (World)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 2"
+      "reason": "picture unchanged since frame 29"
     },
     {
       "title": "Turmoil (Japan, USA)",
@@ -1270,17 +1262,20 @@
     {
       "title": "Turtle Graphics (World) (Alt 2) (Program)",
       "status": "flagged",
-      "check": "basic-ready"
+      "check": "frozen",
+      "reason": "picture unchanged since frame 192"
     },
     {
       "title": "Turtle Graphics (World) (Alt) (Program)",
       "status": "flagged",
-      "check": "basic-ready"
+      "check": "frozen",
+      "reason": "picture unchanged since frame 192"
     },
     {
       "title": "Turtle Graphics (World) (Program)",
       "status": "flagged",
-      "check": "basic-ready"
+      "check": "frozen",
+      "reason": "picture unchanged since frame 192"
     },
     {
       "title": "Tutankham (World)",
@@ -1306,22 +1301,26 @@
     {
       "title": "VC Song-Cartridge - Inventio-Pac (Germany) (Program) [b]",
       "status": "flagged",
-      "check": "basic-ready"
+      "check": "basic-ready",
+      "reason": "3581 BYTES FREE"
     },
     {
       "title": "VC Song-Cartridge - The Mad Boogy (Germany) (Alt) (Program)",
       "status": "flagged",
-      "check": "basic-ready"
+      "check": "basic-ready",
+      "reason": "3581 BYTES FREE"
     },
     {
       "title": "VC Song-Cartridge - The Mad Boogy (Germany) (Program)",
       "status": "flagged",
-      "check": "basic-ready"
+      "check": "basic-ready",
+      "reason": "3581 BYTES FREE"
     },
     {
       "title": "VC Song-Cartridge - The Synthe-Song (Germany) (Program)",
       "status": "flagged",
-      "check": "basic-ready"
+      "check": "basic-ready",
+      "reason": "3581 BYTES FREE"
     },
     {
       "title": "VC-20 Diagnostic (Europe) (Program)",
@@ -1331,9 +1330,9 @@
     },
     {
       "title": "VIC 20 Micromon (World) (v1.2) (Program)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 0"
+      "status": "fails",
+      "check": "blank",
+      "reason": "never more than one colour"
     },
     {
       "title": "VIC Color Test (Germany) (Program)",
@@ -1360,7 +1359,7 @@
       "title": "VIC Graph (World) (Program)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 0"
+      "reason": "picture unchanged since frame 1"
     },
     {
       "title": "VIC Music Composer, The (Japan, USA) (Alt) (Program)",
@@ -1397,8 +1396,9 @@
     },
     {
       "title": "VIC Stat (World) (Program)",
-      "status": "flagged",
-      "check": "basic-ready"
+      "status": "fails",
+      "check": "basic-error",
+      "reason": "?SYNTAX  ERROR IN 2"
     },
     {
       "title": "VIC Super Lander (Japan, USA)",
@@ -1419,21 +1419,18 @@
     },
     {
       "title": "VICMon (World) (SYS 24576) (Program)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 3"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "VICMon (World) (SYS 45056) (Program)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 3"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "VICMon 2 (World) (SYS 24576) (Program)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 3"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Victerm 40 (World) (Program)",
@@ -1443,9 +1440,9 @@
     },
     {
       "title": "VicTool (World) (SYS 45056) (Program)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "SYS45056"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC)"
     },
     {
       "title": "Video Vermin (World)",
@@ -1479,9 +1476,8 @@
     },
     {
       "title": "Voodoo Castle Adventure (World) (SYS 32592)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 5"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "W&T Parallel-Interface (World) (Program)",
@@ -1524,33 +1520,33 @@
     },
     {
       "title": "[BIOS] Commodore 1540 (World)",
-      "status": "fails",
-      "check": "loadfail",
-      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+      "status": "firmware",
+      "check": "firmware",
+      "reason": "firmware dump (KERNAL, BASIC or drive ROM), not a program"
     },
     {
       "title": "[BIOS] Commodore VIC-1001 (Japan)",
-      "status": "fails",
-      "check": "loadfail",
-      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+      "status": "firmware",
+      "check": "firmware",
+      "reason": "firmware dump (KERNAL, BASIC or drive ROM), not a program"
     },
     {
       "title": "[BIOS] Commodore VIC-20 (Europe)",
-      "status": "fails",
-      "check": "loadfail",
-      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+      "status": "firmware",
+      "check": "firmware",
+      "reason": "firmware dump (KERNAL, BASIC or drive ROM), not a program"
     },
     {
       "title": "[BIOS] Commodore VIC-20 (Sweden)",
-      "status": "fails",
-      "check": "loadfail",
-      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+      "status": "firmware",
+      "check": "firmware",
+      "reason": "firmware dump (KERNAL, BASIC or drive ROM), not a program"
     },
     {
       "title": "[BIOS] Commodore VIC-20 (USA)",
-      "status": "fails",
-      "check": "loadfail",
-      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+      "status": "firmware",
+      "check": "firmware",
+      "reason": "firmware dump (KERNAL, BASIC or drive ROM), not a program"
     }
   ]
 }

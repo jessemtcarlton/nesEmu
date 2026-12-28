@@ -46,6 +46,7 @@ static partial class CompatTest
         }
         catch (Exception ex) { status = "exception"; detail = ex.GetType().Name + ": " + ex.Message; }
         if (status is "ok" or "frozen" && MsxTest.OnStartScreen(m)) { status = "no-start"; detail = MsxTest.ScreenLine(m, 2); }
+        if (status is "ok" or "frozen" && m.Bios.BasicStopped is { } basicError) { status = "basic-error"; detail = basicError; }
         return Finish(rom, sysName, hw, m.ContentCrc, m.Cart is { } c ? (int)c.Mapper : -1, status, detail, m.FrameBuffer, m.FrameWidth, m.FrameHeight, p, frames, shots, sw, layers);
     }
 }

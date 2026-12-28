@@ -74,6 +74,9 @@ public class DebugActivity : Activity
         var ctl = portrait ? new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal } : bar;
         ctl.AddView(_runBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent) { LeftMargin = (int)((portrait ? 0 : 12) * d), RightMargin = (int)(4 * d) });
         ctl.AddView(step);
+        var help = UiUtil.Btn(this, "Help");
+        help.Click += (_, _) => HelpActivity.Open(this, _tab == RamSearchTab ? NesCore.Help.HelpTopics.RamSearch : NesCore.Help.HelpTopics.AndroidDebugger); // context help
+        ctl.AddView(help, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent) { RightMargin = (int)(4 * d) });
         var hs = new HorizontalScrollView(this) { HorizontalScrollBarEnabled = false };
         hs.AddView(bar);
 
@@ -200,7 +203,7 @@ public class DebugActivity : Activity
             bool loaded = _host.IsLoaded && (_host.NesActive || panel is RamSearchPanel); // NES panels: not for a Game Boy game
             panel.Loaded = loaded;
             if (loaded)
-                lock (_host.EmuLock) panel.Capture(_host.Nes); // between frames: the emulation thread holds EmuLock while running a frame
+                lock (_host.EmuLock) { panel.MutesRestricted = _host.Hardcore || _host.NetplayActive; panel.Capture(_host.Nes); } // between frames: the emulation thread holds EmuLock while running a frame
             panel.Render();
         }
         catch { }

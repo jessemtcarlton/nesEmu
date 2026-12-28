@@ -220,6 +220,7 @@ static partial class NetplayTest
     // netplaytest [rom]
     public static int Run(string[] a)
     {
+        if (DebugMuteHostTest.Run(a) != 0) return 1; // a mute set before a session is cleared when it starts
         string rom = a.Length > 1 ? a[1] : "testroms/other/nestest.nes";
         Scenario("lockstep loopback", rom, 2, 600, 2, 0);
         Scenario("lockstep auto delay", rom, 2, 300, -1, 0);

@@ -6,7 +6,7 @@ namespace NesAndroid;
 public sealed unsafe partial class EmulatorHost
 {
     RewindBuffer? _rewind;
-    bool _wasRewinding;
+    bool _wasRewinding, _rewindRefusalSaid;
 
     /// <summary>Master switch (persisted by MainActivity). When off nothing is captured and the button is ignored.</summary>
     public volatile bool RewindEnabled = true;
@@ -30,7 +30,9 @@ public sealed unsafe partial class EmulatorHost
     /// <summary>If the rewind button is held, steps back one frame and returns true (caller skips normal emulation).</summary>
     bool RewindTick()
     {
-        if (RewindEnabled && _rewind != null && _input.RewindHeld && !Hardcore)
+        bool held = RewindEnabled && _input.RewindHeld;
+        if (RewindRefusal.Notice(held, Hardcore, ref _rewindRefusalSaid)) HardcoreBlocks("Rewind");
+        if (held && _rewind != null && !Hardcore)
         {
             // false = at oldest snapshot: keep showing it (silent). Otherwise the APU holds the re-rendered frame's sound, which
             // the loop plays reversed: the rewind sound (EmulatorHost.cs)

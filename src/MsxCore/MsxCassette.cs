@@ -41,6 +41,18 @@ public sealed class MsxCassette
         return false;
     }
 
+    /// <summary>The bytes from <see cref="Position"/> up to the next header mark (or the end), consumed.</summary>
+    public byte[] ReadBlock()
+    {
+        if (_data == null) return [];
+        int end = _data.Length;
+        for (int i = Position; i + Mark.Length <= _data.Length; i++)
+            if (_data.AsSpan(i, Mark.Length).SequenceEqual(Mark)) { end = i; break; }
+        var r = _data.AsSpan(Position, end - Position).ToArray();
+        Position = end;
+        return r;
+    }
+
     /// <summary>The next byte, or -1 at the end.</summary>
     public int ReadByte() => _data != null && Position < _data.Length ? _data[Position++] : -1;
 

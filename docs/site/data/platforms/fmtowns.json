@@ -5,7 +5,7 @@
   "maker": "Fujitsu",
   "status": "partial",
   "branch": "fmtowns",
-  "summary": "An 80386 + 387 interpreter (src/X86Core) and the original FM Towns board: memory map, two 8259s, two 8253s, the uPD71071 DMAC, the RTC, CRTC and two-layer / 256-colour video with sprites, YM2612 and RF5C68 sound, the MB8877A floppy controller, the CD-ROM drive as far as its protocol is known, keyboard, pads and mouse. Runs the user's original ROMs: floppies boot (MS-DOS 6.2 to its prompt); CD games stop after their IPL's first reads.",
+  "summary": "An 80386 + 387 interpreter (src/X86Core) and the original FM Towns board: memory map, two 8259s, two 8253s, the uPD71071 DMAC, the RTC, CRTC and two-layer / 256-colour video with sprites, YM2612 and RF5C68 sound, the MB8877A floppy controller, the CD-ROM drive (its unpublished protocol worked out black-box), keyboard, pads and mouse. Runs the user's original ROMs: floppies boot (MS-DOS 6.2 to its prompt) and CD games start from the disc to their title screens and into play, with CD-DA (7 of the 9 discs at hand; the other 2 have no boot sector the boot ROM starts).",
   "core": "cores/fmtowns.md",
   "cleanroom": [
     "../cleanroom/FMTOWNS.md"
@@ -23,7 +23,7 @@
     {
       "name": "FM Towns (Model 1 / 2 class) with the original ROMs",
       "status": "partial",
-      "notes": "boot ROM logo, floppy boot (MS-DOS 6.2 runs commands)"
+      "notes": "boot ROM logo, floppy boot (MS-DOS 6.2 runs commands), CD boot of games to their title screens; the boot ROM's own status line at the bottom of its logo shows the wrong glyphs (cause not found)"
     },
     {
       "name": "Floppy images .d88 / .d77 / .hdm / .xdf, writes to overlay files",
@@ -31,13 +31,13 @@
     },
     {
       "name": "CD-ROM (.cue / .ccd / .iso / .chd through the shared CD layer) and CD-DA",
-      "status": "in progress",
-      "notes": "the drive's protocol is unpublished; the commands the firmware was seen to accept work, games stop after their first reads. A .chd opens at load like an .iso (not in the media bay); booting one with the original ROMs is (unverified): no FM Towns ROMs were at hand when the CHD reader came"
+      "status": "done",
+      "notes": "the drive's protocol is unpublished: the commands and replies here were worked out by running the original ROMs and games black-box (docs/cleanroom/FMTOWNS.md). Every sector of a read waits for its own transfer start at 04C6h, and an acknowledged status is not raised again; with those, 7 of the 9 discs at hand start (title screens, play, CD-DA in Image Fight and Nova). A game's user disk beside its disc goes in drive A at the start. Commands the games were not seen to send (sub-channel Q replies, error statuses) are (unverified)"
     },
     {
       "name": "JIS keyboard, two Towns pads, mouse",
       "status": "partial",
-      "notes": "keyboard main block verified against MS-DOS; other keys unverified"
+      "notes": "main block, cursor keys, Home, PF1 / PF3, CAPS and カタカナ verified at MS-DOS 6.2's prompt; the other editing, PF and kana / kanji keys follow the FM-series layout (unverified)"
     },
     {
       "name": "BeamRacer boot ROM (no original firmware)",
@@ -64,7 +64,7 @@
       "source": "x86test run on branch fmtowns (commit 61d8af4)"
     },
     {
-      "suite": "FM Towns chips, floppy and CD images, input; boot of a floppy the test writes (with the user's ROMs)",
+      "suite": "FM Towns chips, floppy and CD images, the CD drive's handshakes, input; boot of a floppy the test writes (with the user's ROMs)",
       "command": "NesTest fmtownstest --roms <folder>",
       "result": "all passed",
       "source": "tools/NesTest/FmTownsTest.cs"
@@ -74,15 +74,30 @@
       "command": "NesTest coretest",
       "result": "all passed",
       "source": "tools/NesTest/CoreTest.FmTowns.cs"
+    },
+    {
+      "suite": "Boot sweep of the user's FM Towns discs (60 s each, original ROMs, no pictures kept)",
+      "command": "NesTest fmtownssweep <folder> --roms <folder> --json docs/site/data/compat/fmtowns.json",
+      "result": "7 of 9 started",
+      "passed": 7,
+      "total": 9,
+      "source": "tools/NesTest/FmTownsProbe.cs"
     }
   ],
-  "compat": [],
+  "compat": [
+    "fmtowns"
+  ],
   "improvements": [],
   "knownIssues": [
     {
-      "title": "CD games stop early",
-      "detail": "The CD-ROM drive's command set is unpublished; after the commands seen so far (seek, read, table of contents) games wait for a status the core does not give (command 80h with parameter 08h).",
-      "source": "src/FmTownsCore/Towns.Cd.cs"
+      "title": "Two discs do not start",
+      "detail": "Deep and Sensual Angels have no IPL4 boot sector at the start of the disc, so the original boot ROM goes on to the floppy drives and loops (whether a real FM Towns starts them, from a Towns OS floppy for instance, is unverified).",
+      "source": "docs/site/data/compat/fmtowns.json"
+    },
+    {
+      "title": "Boot ROM status line",
+      "detail": "The line of text the boot ROM prints under its logo while it looks for a boot device shows the wrong glyphs (games' own Japanese text is right).",
+      "source": "src/FmTownsCore/Towns.Io.cs"
     },
     {
       "title": "No BeamRacer boot ROM",

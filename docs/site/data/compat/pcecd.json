@@ -1,0 +1,153 @@
+{
+  "set": "pcecd",
+  "name": "PC Engine CD-ROM² / TurboGrafx-CD (built-in System Card)",
+  "date": "2026-12-27",
+  "tool": "NesTest compat, 60 s per game, scripted input",
+  "source": "NesTest compat --json",
+  "games": [
+    {
+      "title": "Akumajou Dracula X - Chi no Rondo (Japan) (FABT, FACT)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240 cdda 2842 adpcm 0 PC=$808E bios [cd_basex2 cd_readx16 cd_playx1 cd_statx1 cd_fadex1 ad_transx1 ad_stopx1 ad_statx3405 bm_readx1 ex_getverx1 ex_setvecx2 ex_getfntx123 ex_joysnsx3385 ex_scrsizx2 ex_dotmodx1 ex_scrmodx1 ex_satclrx1 ma_mul8ux4 ex_memopenx1] drive [08x19 D8x1 D9x1 DEx7]"
+    },
+    {
+      "title": "Bishoujo Senshi Sailor Moon Collection (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240 cdda 1035 adpcm 600 PC=$FA86 bios [cd_basex1 cd_readx16 cd_playx1 cd_statx645 cd_fadex3 ad_transx4 ad_playx4 ad_stopx6 ad_statx583 bm_freex1 bm_readx2 bm_writex2 ex_getverx1 ex_scrsizx1 ex_dotmodx1 ex_scrmodx1 ex_hmodex1 ex_vsyncx1552 ex_rcroffx1 ex_irqonx1 ex_dsponx4 ex_dspoffx5 ex_sprdmax6 ma_mul16ux3582 ma_div16ux6764 psg_biosx14 ex_memopenx1] drive [08x23 D8x1 D9x1 DEx17]"
+    },
+    {
+      "title": "Double Dragon II - The Revenge (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240 cdda 2877 adpcm 393 PC=$4423 bios [cd_basex1 cd_readx10 cd_playx1 cd_fadex2 ad_transx2 ad_playx25 ad_stopx1 ex_getverx1 ex_setvecx1 ex_scrsizx1 ex_scrmodx1 psg_biosx5 ex_memopenx1] drive [08x14 D8x1 D9x1 DEx6]"
+    },
+    {
+      "title": "Mugen Senshi Valis - The Legend of a Fantasm Soldier (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 263 frames (a fade) 256x240 cdda 3080 adpcm 213 PC=$50D2 bios [cd_readx8 cd_execx1 cd_playx1 cd_fadex2 ad_resetx3 ad_transx1 ad_writex1 ad_playx1 ex_getverx1 ex_setvecx2 ex_scrsizx1 ex_rcroffx2 ex_irqonx7 ex_irqoffx9 ex_dspoffx2 ex_memopenx2] drive [08x13 D8x1 D9x1 DEx5]"
+    },
+    {
+      "title": "Patlabor - Chapter of Griffon (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240 cdda 275 adpcm 1985 PC=$E209 bios [cd_basex2 cd_readx16 cd_playx1 cd_pausex1 cd_fadex3 ad_resetx34 ad_writex2 ad_playx2 ad_cplayx1 ad_stopx36 ad_statx2678004 bm_freex6 bm_readx6 ex_getverx2 ex_setvecx6 ex_getfntx102 ex_joysnsx405 ex_scrsizx5 ex_dotmodx3 ex_scrmodx3 ex_imodex26 ex_hmodex14 ex_vsyncx1247 ex_rcronx3 ex_rcroffx5 ex_irqonx2 ex_bgonx2 ex_spronx3 ex_sproffx3 ex_dsponx1 ex_dspoffx5 ex_dmamodx314 ex_sprdmax3 ex_satclrx6 ex_sprputx254 ex_setrcrx3 ex_setwrtx51 ex_binbcdx2 ma_mul8ux228 ma_mul16ux27 ma_div16sx480 ma_div16ux4 psg_biosx21 ex_memopenx3] drive [08x20 D8x1 D9x1 DAx1 DEx7]"
+    },
+    {
+      "title": "Puyo Puyo CD (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "342x240 cdda 1448 adpcm 97 PC=$726A bios [cd_basex1 cd_readx10 cd_playx2 cd_searchx2 cd_pausex1 cd_statx1 cd_subqx1 cd_fadex5 ad_resetx2 ad_transx2 ad_playx2 ad_stopx2 bm_freex2 bm_readx1 bm_writex2 bm_deletex2 ex_getverx1 ex_setvecx5 ex_scrsizx8 ex_dotmodx3 ex_scrmodx8 ex_hmodex5 ex_vsyncx1124 ex_rcronx1 ex_rcroffx10 ex_irqonx4 ex_irqoffx5 ex_dsponx6 ex_dspoffx11 ex_dmamodx9 ex_sprdmax8 ex_satclrx7 ex_setrcrx56 ex_setwrtx142 ex_binbcdx3 ex_rndx3944 ma_mul16ux89 ma_div16ux3 ma_sinx44 ma_cosx44 ex_memopenx4] drive [00x1 08x14 D8x4 D9x2 DAx1 DDx1 DEx6]"
+    },
+    {
+      "title": "Puyo Puyo CD Tsuu (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "342x240 cdda 792 adpcm 0 PC=$61F2 bios [cd_basex1 cd_playx1 cd_fadex2 ad_readx4 bm_freex8 bm_readx1 bm_writex8 bm_deletex8 ex_getverx1 ex_setvecx2 ex_scrsizx13 ex_dotmodx13 ex_scrmodx13 ex_vsyncx88 ex_rcroffx3 ex_irqonx2 ex_irqoffx1 ex_dsponx12 ex_dspoffx10 ex_dmamodx10 ex_sprdmax2 ex_satclrx11 ex_rndx4340 ma_div16ux8 psg_biosx40 ex_memopenx3] drive [08x7 D8x1 D9x1 DEx6]"
+    },
+    {
+      "title": "R-Type Complete CD (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 9 frames (a fade) 342x240 cdda 2772 adpcm 0 PC=$DDDA bios [cd_resetx1 cd_basex1 cd_readx4 cd_playx5 cd_pausex1 cd_statx1 ad_resetx4 ad_readx1 ad_writex1 ex_getverx1 ex_setvecx9 ex_joysnsx1581 ex_scrsizx2 ex_dotmodx2 ex_scrmodx2 ex_imodex2 ex_hmodex2 ex_rcronx1 ex_irqonx1 ex_bgonx8 ex_dsponx1 ex_dspoffx5 ex_dmamodx2 ex_sprdmax1579 ex_satclrx1581 ex_memopenx4] drive [00x1 08x6 D8x5 D9x5 DAx1 DEx5]"
+    },
+    {
+      "title": "Record of Lodoss War (Japan) (Rev 2)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240 cdda 2828 adpcm 0 PC=$4657 bios [cd_basex2 cd_playx1 cd_fadex1 ad_transx3 ad_readx167 ad_statx10 bm_freex1 bm_readx8 ex_getverx1 ex_setvecx11 ex_getfntx35 ex_scrsizx3 ex_dotmodx1 ex_scrmodx1 ex_vsyncx5 ex_rcronx5 ex_rcroffx1 ex_irqonx5 ex_spronx1 ex_dsponx2 ex_dspoffx1 ex_sprdmax1 ex_satclrx1 ex_setwrtx70 ex_binbcdx2 psg_biosx13] drive [08x6 D8x1 D9x1 DEx7]"
+    },
+    {
+      "title": "Record of Lodoss War II (Japan) (Rev 2)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240 cdda 2553 adpcm 0 PC=$49E0 bios [cd_basex1 cd_readx9 cd_playx1 cd_fadex3 ad_resetx9 ad_transx1 ad_readx6 bm_freex1 bm_readx12 bm_filesx1 ex_getverx1 ex_setvecx2 ex_getfntx526 ex_joysnsx3466 psg_biosx12 ex_memopenx2 psg_driverx3110] drive [08x12 D8x1 D9x1 DEx6]"
+    },
+    {
+      "title": "ROM ROM Stadium (Japan) (Rev 3)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240 cdda 287 adpcm 472 PC=$2B10 bios [cd_basex1 cd_readx4 cd_playx1 cd_pausex11 ad_transx6 ad_playx5 ad_stopx11 ad_statx11 bm_freex1 bm_readx4 bm_writex1 ex_getfntx148 ex_scrsizx85 ex_vsyncx3385 ex_dsponx1 ex_dmamodx1 ex_sprdmax1 ex_satclrx9 ex_setredx1184 ex_setwrtx30405 psg_biosx10] drive [08x12 D8x1 D9x1 DAx11 DEx5]"
+    },
+    {
+      "title": "Sexy Idol Mahjong - Fashion Monogatari (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240 cdda 3012 adpcm 338 PC=$F8F8 bios [cd_basex1 cd_readx59 cd_playx3 cd_fadex5 ad_transx1 ad_playx44 ad_stopx32 ad_statx77 bm_freex2 bm_readx1 bm_writex1 bm_deletex1 ex_getverx2 ex_setvecx2 ex_getfntx93 ex_scrsizx6 ex_dotmodx1 ex_scrmodx1 ex_vsyncx2975 ex_rcronx1 ex_rcroffx6 ex_irqonx1 ex_dsponx6 ex_dspoffx1 ex_dmamodx1 ex_sprdmax1 ex_satclrx1 ex_sprputx58324 ex_setrcrx1 ex_setredx294 ex_setwrtx3467 ex_rndx1424 ex_memopenx1] drive [08x62 D8x3 D9x3 DEx5]"
+    },
+    {
+      "title": "Snatcher CD-ROMantic (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240 cdda 554 adpcm 491 PC=$9016 bios [cd_basex2 cd_readx14 cd_seekx2 cd_playx2 cd_searchx2 cd_pausex15 cd_statx3240 cd_subqx6 cd_fadex6 ad_resetx1 ad_transx2 ad_playx2 ad_statx3542 bm_freex1 bm_filesx2 ex_getverx1 ex_setvecx2 ex_getfntx127 ex_joysnsx3554 ex_scrsizx902 ex_dotmodx2 ex_scrmodx3 ex_rcroffx1 ex_irqonx2 ex_sproffx1 ex_dsponx1 ex_sprdmax1 ex_satclrx1 ex_setrcrx2518 ex_binbcdx4 ma_mul8ux99 ex_memopenx1] drive [08x19 D8x4 D9x2 DAx15 DDx6 DEx7]"
+    },
+    {
+      "title": "Super CD-ROM^2 Taiken Soft Shuu (Japan)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 901 256x240 cdda 0 adpcm 0 PC=$0000 bios [cd_basex1 cd_readx8 ad_transx1 ad_readx34 ad_writex1 ex_getverx2 ex_setvecx3 ex_joysnsx507 ex_scrsizx4 ex_dotmodx2 ex_scrmodx4 ex_hmodex3 ex_vsyncx263 ex_rcroffx3 ex_irqonx2 ex_bgoffx1 ex_sproffx1 ex_dspoffx4 ex_sprdmax1 ex_satclrx1 ex_setwrtx3 ex_memopenx3 ex_colorcmdx23] drive [08x11 DEx6]"
+    },
+    {
+      "title": "Valis II (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240 cdda 2636 adpcm 0 PC=$FA8C bios [cd_readx13 cd_execx1 cd_playx1 cd_searchx4 cd_pausex4 cd_fadex5 ad_resetx5 ad_transx6 bm_readx1 ex_setvecx5 ex_joysnsx1 ex_scrsizx6 ex_dotmodx1 ex_scrmodx1 ex_imodex2112 ex_hmodex2 ex_vsyncx3261 ex_rcronx1 ex_rcroffx5 ex_irqonx3 ex_irqoffx1 ex_bgonx2 ex_sproffx2 ex_dsponx6 ex_dspoffx16 ex_dmamodx1 ex_sprdmax1431 ex_satclrx11 ex_sprputx3139 ex_setrcrx1 ex_setwrtx130 ex_binbcdx3 ex_rndx6 ma_div16ux2070] drive [08x25 D8x5 D9x1 DAx4 DEx5]"
+    },
+    {
+      "title": "Valis II (Japan) (Alt)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240 cdda 2636 adpcm 0 PC=$FA8C bios [cd_readx13 cd_execx1 cd_playx1 cd_searchx4 cd_pausex4 cd_fadex5 ad_resetx5 ad_transx6 bm_readx1 ex_setvecx5 ex_joysnsx1 ex_scrsizx6 ex_dotmodx1 ex_scrmodx1 ex_imodex2112 ex_hmodex2 ex_vsyncx3261 ex_rcronx1 ex_rcroffx5 ex_irqonx3 ex_irqoffx1 ex_bgonx2 ex_sproffx2 ex_dsponx6 ex_dspoffx16 ex_dmamodx1 ex_sprdmax1431 ex_satclrx11 ex_sprputx3139 ex_setrcrx1 ex_setwrtx130 ex_binbcdx3 ex_rndx6 ma_div16ux2070] drive [08x25 D8x5 D9x1 DAx4 DEx5]"
+    },
+    {
+      "title": "Valis III (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 2 frames (a fade) 256x240 cdda 2786 adpcm 0 PC=$F8F8 bios [cd_basex10 cd_readx11 cd_execx3 cd_searchx4 cd_pausex7 cd_fadex3 ad_resetx3 ad_transx3 ad_readx7 bm_readx1 bm_writex1 ex_setvecx7 ex_getfntx81 ex_joysnsx1 ex_scrsizx5 ex_dotmodx1 ex_scrmodx5 ex_hmodex17104 ex_vsyncx3577 ex_rcronx1 ex_rcroffx7 ex_irqonx3 ex_irqoffx9 ex_bgonx1 ex_dsponx9 ex_dspoffx17 ex_dmamodx1 ex_sprdmax557 ex_satclrx7 ex_sprputx17103 ex_setwrtx293] drive [08x22 D8x4 DAx7 DEx15]"
+    },
+    {
+      "title": "Valis III (Japan) (Alt)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 2 frames (a fade) 256x240 cdda 2786 adpcm 0 PC=$F8F8 bios [cd_basex10 cd_readx11 cd_execx3 cd_searchx4 cd_pausex7 cd_fadex3 ad_resetx3 ad_transx3 ad_readx7 bm_readx1 bm_writex1 ex_setvecx7 ex_getfntx81 ex_joysnsx1 ex_scrsizx5 ex_dotmodx1 ex_scrmodx5 ex_hmodex17104 ex_vsyncx3577 ex_rcronx1 ex_rcroffx7 ex_irqonx3 ex_irqoffx9 ex_bgonx1 ex_dsponx9 ex_dspoffx17 ex_dmamodx1 ex_sprdmax557 ex_satclrx7 ex_sprputx17103 ex_setwrtx293] drive [08x22 D8x4 DAx7 DEx15]"
+    },
+    {
+      "title": "Valis IV (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240 cdda 2883 adpcm 0 PC=$F8FB bios [cd_basex5 cd_readx10 cd_execx1 cd_playx3 cd_pausex2 cd_statx1 cd_fadex7 ad_resetx1 ad_transx2 ad_readx3 ad_writex1 bm_readx1 bm_writex1 ex_getverx3 ex_setvecx5 ex_getfntx156 ex_scrsizx3 ex_dotmodx2 ex_scrmodx6 ex_imodex1004 ex_hmodex2 ex_vsyncx3469 ex_rcronx2 ex_rcroffx2 ex_irqonx2 ex_irqoffx6 ex_bgonx2 ex_dsponx5 ex_dspoffx10 ex_sprdmax1132 ex_satclrx3 ex_setrcrx1 ex_setwrtx305 ex_binbcdx4] drive [08x18 D8x3 D9x3 DAx2 DEx10]"
+    },
+    {
+      "title": "Ys Book I & II (USA) (Rev 2)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 3 frames (a fade) 256x240 cdda 1030 adpcm 234 PC=$F8FB bios [cd_basex2 cd_readx4 cd_playx2 cd_fadex6 ad_transx5 ad_readx371 ad_playx1 ad_statx5 bm_freex1 bm_filesx2 ex_getverx372 ex_setvecx2 ex_getfntx8 ex_joysnsx478 ex_scrsizx2 ex_dotmodx4 ex_scrmodx8 ex_hmodex2 ex_vsyncx2925 ex_rcroffx2 ex_irqonx2 ex_bgonx1 ex_spronx1 ex_dsponx8 ex_dspoffx12 ex_sprdmax2925 ex_satclrx2925 ex_sprputx23840 ex_setredx9 ex_setwrtx324 ex_binbcdx2 ma_div16sx10264 ma_div16ux1] drive [08x11 D8x2 D9x2 DEx6]"
+    },
+    {
+      "title": "Ys I & II (Japan) (Rev 6)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "342x240 cdda 1156 adpcm 234 PC=$4B16 bios [cd_basex2 cd_readx6 cd_playx2 cd_fadex6 ad_transx6 ad_readx439 ad_playx1 ad_statx6 bm_freex1 bm_filesx2 ex_getverx440 ex_setvecx6 ex_getfntx4 ex_joysnsx1585 ex_scrsizx3 ex_dotmodx4 ex_scrmodx7 ex_imodex10 ex_hmodex13 ex_vsyncx1885 ex_rcronx1 ex_rcroffx2 ex_irqonx3 ex_bgonx1 ex_spronx1 ex_dsponx8 ex_dspoffx16 ex_sprdmax2766 ex_satclrx1887 ex_sprputx20366 ex_setredx2768 ex_setwrtx2671 ex_binbcdx2 ex_rndx38 ma_mul8ux34 ma_div16sx6924 ma_div16ux1 psg_biosx11 ex_colorcmdx1023] drive [08x14 D8x2 D9x2 DEx6]"
+    },
+    {
+      "title": "Ys III (Japan) (Rev 9)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "342x240 cdda 947 adpcm 0 PC=$4B70 bios [cd_basex2 cd_readx8 cd_playx3 cd_fadex6 ad_transx4 ad_readx170 ad_statx4 bm_freex2 bm_readx5 bm_filesx2 ex_getverx171 ex_setvecx7 ex_getfntx257 ex_joysnsx3095 ex_scrsizx4 ex_dotmodx4 ex_scrmodx4 ex_hmodex2 ex_vsyncx889 ex_rcronx2 ex_rcroffx2 ex_irqonx2 ex_bgoffx1 ex_spronx1 ex_dsponx4 ex_dspoffx8 ex_sprdmax3014 ex_satclrx2 ex_sprputx8 ex_setrcrx1 ex_setredx1095 ex_setwrtx7862 ex_binbcdx3 ma_mul8ux432 ma_div16ux1 psg_biosx267 ex_colorcmdx3097] drive [08x14 D8x3 D9x3 DEx6]"
+    },
+    {
+      "title": "Ys III - Wanderers from Ys (USA) (Rev 1)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "342x240 cdda 948 adpcm 0 PC=$4B73 bios [cd_basex2 cd_readx8 cd_playx3 cd_fadex6 ad_transx4 ad_readx173 ad_statx4 bm_freex2 bm_readx5 bm_filesx2 ex_getverx174 ex_setvecx7 ex_joysnsx3095 ex_scrsizx4 ex_dotmodx4 ex_scrmodx4 ex_hmodex2 ex_vsyncx890 ex_rcronx2 ex_rcroffx2 ex_irqonx2 ex_bgoffx1 ex_spronx1 ex_dsponx4 ex_dspoffx8 ex_sprdmax3025 ex_satclrx2 ex_sprputx8 ex_setrcrx1 ex_setredx1309 ex_setwrtx9706 ex_binbcdx3 ma_mul8ux434 ma_div16ux1 psg_biosx311 ex_colorcmdx3097] drive [08x14 D8x3 D9x3 DEx6]"
+    },
+    {
+      "title": "Ys IV - The Dawn of Ys (Japan) (Rev 3)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240 cdda 0 adpcm 2282 PC=$4863 bios [cd_basex1 cd_readx7 cd_searchx1 cd_pausex1 cd_fadex2 ad_resetx1 ad_transx2 ad_readx272 ad_cplayx1 ad_stopx275 ad_statx302 bm_freex1 bm_readx2 bm_filesx1 ex_getverx1 ex_setvecx2 ex_joysnsx2 ex_vsyncx1 ex_irqoffx2 ex_dspoffx1 ex_binbcdx2 ma_mul8ux6 ma_mul16ux1 psg_biosx22 ex_memopenx1] drive [08x12 D8x1 DAx1 DEx6]"
+    }
+  ]
+}

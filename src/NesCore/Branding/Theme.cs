@@ -64,6 +64,10 @@ public static class Theme
         ("disabled text on panels", Muted, Night, 4.5), ("disabled text on buttons", Muted, Raised, 4.5),
         ("disabled text on the background", Muted, Void, 4.5),
         ("cyan text on panels", Cyan, Night, 4.5), ("cyan text on hover", Cyan, Mix(Raised, Rim, 0.6f), 4.5),
+        ("a menu section's title on its band", Cyan, Raised, 4.5),
+        ("the pinned section band's edge on panels", Edge, Night, 3.0),
+        ("the letter picker's letters", Ink, Void, 4.5), ("the letter picker's empty letters", Muted, Void, 4.5),
+        ("the letter picker's chosen letter", Void, Cyan, 4.5),
         ("cyan text on a selected row", Cyan, Selection, 3.0),
         ("warning text on panels", Amber, Night, 4.5), ("success text on panels", Green, Night, 4.5),
         ("error text on panels", Red, Night, 4.5), ("error text on buttons", Red, Raised, 4.5),
@@ -75,6 +79,10 @@ public static class Theme
         ("focus inner ring in a selected (cyan) chip", Void, Cyan, 3.0), ("focus inner ring on the beam button", Void, Magenta, 3.0),
         ("faded (disabled) text on buttons", Mix(Raised, Ink, DisabledAlpha), Raised, 4.5),
         ("faded (disabled) text on panels", Mix(Night, Ink, DisabledAlpha), Night, 4.5),
+        ("help: bold text on the page", Hot, Void, 4.5), ("help: bold text in a table cell", Hot, Night, 4.5),
+        ("help: a link on the page", Cyan, Void, 4.5), ("help: a link in a table header", Cyan, Raised, 4.5),
+        ("help: a hovered or focused link", Hot, Void, 4.5), ("help: code text on its background", Ink, Raised, 4.5),
+        ("help: a picture's caption", Dim, Void, 4.5),
     ];
 
     /// <summary>WCAG relative luminance of a colour (alpha ignored).</summary>

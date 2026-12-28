@@ -31,10 +31,9 @@ public sealed partial class GameBoy
         byte[] undo = SaveStateRaw();
         try
         {
-            StateSnapshot.Load(this, data.ToArray(), Excluded);
-            if (!StateIsConsistent()) throw new InvalidDataException("Save state values out of range");
+            StateSnapshot.Load(this, data.ToArray(), Excluded, StateIsConsistent);
         }
-        catch (Exception e) when (e is InvalidDataException or EndOfStreamException or IndexOutOfRangeException or ArgumentException)
+        catch (Exception e) // any failure of the reader (also OOM, NullReference) restores the undo copy first
         {
             StateSnapshot.Load(this, undo, Excluded);
             throw e as InvalidDataException ?? new InvalidDataException("Bad save state", e);

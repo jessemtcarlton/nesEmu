@@ -34,7 +34,7 @@ sealed class GameView : Control
     }
 
     /// <summary>The text shown while no game is loaded.</summary>
-    public string Message { get; set; } = "No game loaded.\nFile > Open game... or File > Library...";
+    public string Message { get; set; } = "No game loaded.\nFile > Open game… or File > Library…";
 
     void OnFrameReady()
     {

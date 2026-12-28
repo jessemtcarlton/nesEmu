@@ -1,4 +1,5 @@
 using MsxCore;
+using NesCore.Media;
 using NesCore.Systems;
 
 /// <summary>
@@ -23,6 +24,9 @@ static partial class MsxTest
             Boot(model, shots);
             Typing(model);
             States(model);
+            BiosRefusals(model);
+            BrotliBomb(model);
+            LargeDisks(model);
         }
         Psg();
         Mappers();
@@ -30,6 +34,10 @@ static partial class MsxTest
         V9938Commands();
         V9938Sprites();
         Tape();
+        VramRoutineRegisters();
+        ScreenModeR1();
+        VramRoutineFlags();
+        Basic();
         Fixture();
         Console.WriteLine(_fail == 0 ? "msxtest: all passed" : $"msxtest: {_fail} FAILED");
         return _fail == 0 ? 0 : 1;
@@ -60,6 +68,30 @@ static partial class MsxTest
             Console.WriteLine("wrote " + path);
         }
         Check(File.ReadAllBytes(path).AsSpan().SequenceEqual(rom), "fixtures: msx/hello.rom is the test cartridge");
+    }
+
+    /// <summary>Sixteen 720 KB disks written all over (incompressible) in the MSX's disk drive media: the state holds them all, and a load
+    /// into a new machine brings each back as saved. The console's own part of a state is about 8 MB, so this passes only when the disks
+    /// count toward the state's limit.</summary>
+    static void LargeDisks(MsxModel model)
+    {
+        string n = model == MsxModel.Msx1 ? "MSX1" : "MSX2";
+        const int count = 16, size = 720 * 1024;
+        var imgs = RandomDisks.Empty(count, size, ".dsk");
+        var src = new Msx(model, MsxRegion.Europe, false) { SampleRate = 44100 };
+        src.Load("test.rom", TestCartridge(), new MediaSet(imgs));
+        RandomDisks.Fill(new Random(count + size), imgs);
+        byte[] file;
+        try { file = src.SaveState(); }
+        catch (Exception e) { Check(false, $"{n}: {count} disks of 720 KB written all over are saved ({e.GetType().Name}: {e.Message})"); return; }
+        var dsts = RandomDisks.Empty(count, size, ".dsk");
+        var dst = new Msx(model, MsxRegion.Europe, false) { SampleRate = 44100 };
+        dst.Load("test.rom", TestCartridge(), new MediaSet(dsts));
+        string got;
+        try { dst.LoadState(file); got = "loaded"; }
+        catch (Exception e) { got = e.GetType().Name + ": " + e.Message; }
+        Check(got == "loaded" && RandomDisks.Same(dsts, imgs),
+            $"{n}: {count} disks of 720 KB written all over load back as saved ({file.Length >> 20} MB compressed, {got})");
     }
 
     /// <summary>A 16 KB cartridge at 4000h: SCREEN 1 (INIT32), "HELLO MSX" through CHPUT, then a loop that stores GTSTCK(0) at
@@ -94,6 +126,110 @@ static partial class MsxTest
         c.CopyTo(r, 0x10);
         "HELLO MSX\0"u8.CopyTo(r.AsSpan(0x100));
         return r;
+    }
+
+    /// <summary>R1 after the screen-mode routines, as the original BIOS leaves it (seen by running it, not by reading it): the
+    /// SETxxx routines change only the mode bits, keeping display, interrupt enable and sprite size; the MSX1's INIxxx routines also
+    /// turn the display on, the MSX2's INIxxx set R1 = 60h | mode | sprite size. Jyan Friend turns the VDP interrupt off, calls
+    /// SETGRP and INIGRP, and sets up its work area before it turns the interrupt on: with the interrupt turned on by SETGRP its
+    /// frame handler ran on an unset work area, nested every frame and left the screen black.</summary>
+    static void ScreenModeR1()
+    {
+        var r = new byte[0x4000];
+        r[0] = (byte)'A'; r[1] = (byte)'B'; r[2] = 0x10; r[3] = 0x40;
+        var c = new List<byte>();
+        void B(params int[] b) { foreach (int x in b) c.Add((byte)x); }
+        // WRTVDP R1 = v, DI, CALL routine, DI, then the VDP's R1 as RG1SAV (F3E0h) holds it stored at an address
+        void Call(int v, int routine, int at) => B(0x06, v, 0x0E, 0x01, 0xCD, 0x47, 0x00, 0xF3, 0xCD, routine, 0x00, 0xF3, 0x3A, 0xE0, 0xF3, 0x32, at & 255, at >> 8);
+        B(0xF3, 0x31, 0x00, 0xF0);
+        Call(0x82, 0x7E, 0xE000); // SETGRP
+        Call(0xE3, 0x78, 0xE001); // SETTXT
+        Call(0x82, 0x81, 0xE002); // SETMLT
+        Call(0x82, 0x72, 0xE003); // INIGRP
+        Call(0x80, 0x6C, 0xE004); // INITXT
+        B(0x18, 0xFE);
+        c.CopyTo(r, 0x10);
+        foreach (var model in new[] { MsxModel.Msx1, MsxModel.Msx2 })
+        {
+            var m = Machine(model, r, "r1.rom");
+            Frames(m, 300);
+            string got = string.Join(" ", Enumerable.Range(0, 5).Select(i => m.Peek((ushort)(0xE000 + i)).ToString("X2", System.Globalization.CultureInfo.InvariantCulture)));
+            string want = model == MsxModel.Msx1 ? "82 F3 8A C2 D0" : "82 F3 8A 62 70";
+            Check(got == want, $"{N(model)}: SETGRP / SETTXT / SETMLT keep R1's other bits, INIGRP / INITXT as the original ({got}, want {want})");
+        }
+    }
+
+    /// <summary>The registers the BIOS's VRAM routines return, as the original MSX BIOS returns them (seen by running it, not by
+    /// reading it): LDIRVM leaves HL = the VRAM address, DE past the source, BC and A 0 (Moai no Hibou steps HL by 800h to fill
+    /// the next third of its tables); LDIRMV DE past the destination; FILVRM BC 0; SETWRT A the address's high bits | 40h.</summary>
+    static void VramRoutineRegisters()
+    {
+        var r = new byte[0x4000];
+        r[0] = (byte)'A'; r[1] = (byte)'B'; r[2] = 0x10; r[3] = 0x40;
+        var c = new List<byte>();
+        void B(params int[] b) { foreach (int x in b) c.Add((byte)x); }
+        // stores HL, DE, BC, AF (L H E D C B F A) at an address
+        void Store(int at) { B(0x22, at & 255, at >> 8, 0xED, 0x53, (at + 2) & 255, (at + 2) >> 8, 0xED, 0x43, (at + 4) & 255, (at + 4) >> 8, 0xF5, 0xE1, 0x22, (at + 6) & 255, (at + 6) >> 8); }
+        B(0xF3, 0x31, 0x00, 0xF0);                                                        // DI / LD SP,F000h
+        B(0x21, 0x00, 0xC0, 0x11, 0x34, 0x12, 0x01, 0x10, 0x00, 0x3E, 0x55, 0xCD, 0x5C, 0x00); Store(0xE000); // LDIRVM C000h -> 1234h, 16
+        B(0x21, 0x34, 0x12, 0x11, 0x00, 0xC1, 0x01, 0x10, 0x00, 0x3E, 0x55, 0xCD, 0x59, 0x00); Store(0xE008); // LDIRMV 1234h -> C100h, 16
+        B(0x21, 0x00, 0x13, 0x11, 0x77, 0x66, 0x01, 0x10, 0x00, 0x3E, 0xAA, 0xCD, 0x56, 0x00); Store(0xE010); // FILVRM 1300h, 16 x AAh
+        B(0x21, 0x00, 0x13, 0xCD, 0x53, 0x00); Store(0xE018);                                                 // SETWRT 1300h
+        B(0x21, 0x00, 0x13, 0xCD, 0x50, 0x00); Store(0xE020);                                                 // SETRD 1300h
+        B(0x18, 0xFE);
+        c.CopyTo(r, 0x10);
+        foreach (var model in new[] { MsxModel.Msx1, MsxModel.Msx2 })
+        {
+            var m = Machine(model, r, "regs.rom");
+            Frames(m, 120);
+            int W(int a) => m.Peek((ushort)a) | m.Peek((ushort)(a + 1)) << 8;
+            Check(W(0xE000) == 0x1234 && W(0xE002) == 0xC010 && W(0xE004) == 0 && m.Peek(0xE007) == 0,
+                $"{N(model)}: LDIRVM returns HL = the VRAM address, DE past the source, BC and A 0 (HL {W(0xE000):X4} DE {W(0xE002):X4} BC {W(0xE004):X4} A {m.Peek(0xE007):X2})");
+            Check(W(0xE008) == 0x1234 && W(0xE00A) == 0xC110 && W(0xE00C) == 0 && m.Peek(0xE00F) == 0,
+                $"{N(model)}: LDIRMV returns DE past the destination, BC and A 0 (HL {W(0xE008):X4} DE {W(0xE00A):X4} BC {W(0xE00C):X4})");
+            Check(W(0xE010) == 0x1300 && W(0xE014) == 0 && m.Peek(0xE017) == 0xAA, $"{N(model)}: FILVRM returns BC 0, A and HL kept");
+            Check(m.Peek(0xE01F) == 0x53, $"{N(model)}: SETWRT returns A = the address's high bits | 40h ({m.Peek(0xE01F):X2})");
+            Check(m.Peek(0xE027) == 0x13, $"{N(model)}: SETRD returns A = the address's high bits ({m.Peek(0xE027):X2})");
+            Check(m.Peek(0xE006) == 0x44 && m.Peek(0xE00E) == 0x44,
+                $"{N(model)}: LDIRVM and LDIRMV leave F = 44h (Z and P/V) ({m.Peek(0xE006):X2} {m.Peek(0xE00E):X2}; FILVRM: VramRoutineFlags)");
+            Check(m.Vdp.Vram[0x1300] == 0xAA && m.Peek(0xC100) == m.Peek(0xC000), $"{N(model)}: the copies and the fill reached their places");
+        }
+    }
+
+    /// <summary>The flags after the VRAM block routines, with the flags they start from set to 00h and to FFh (POP AF): LDIRVM and
+    /// LDIRMV leave 44h on both models; FILVRM leaves 43h on the MSX2 and the starting flags on the MSX1 (the original BIOS, black
+    /// box). Starting from one value alone hid the FILVRM case, since LDIRMV had just left 44h.</summary>
+    static void VramRoutineFlags()
+    {
+        var r = new byte[0x4000];
+        r[0] = (byte)'A'; r[1] = (byte)'B'; r[2] = 0x10; r[3] = 0x40;
+        var c = new List<byte>();
+        void B(params int[] b) { foreach (int x in b) c.Add((byte)x); }
+        // stores HL, DE, BC, AF (L H E D C B F A) at an address
+        void Store(int at) { B(0x22, at & 255, at >> 8, 0xED, 0x53, (at + 2) & 255, (at + 2) >> 8, 0xED, 0x43, (at + 4) & 255, (at + 4) >> 8, 0xF5, 0xE1, 0x22, (at + 6) & 255, (at + 6) >> 8); }
+        void SetF(int f) => B(0x21, f, 0x00, 0xE5, 0xF1); // LD HL,f / PUSH HL / POP AF: F = f
+        B(0xF3, 0x31, 0x00, 0xF0);                  // DI / LD SP,F000h
+        int at = 0xE100;
+        foreach (int f in new[] { 0x00, 0xFF })
+        {
+            SetF(f); B(0x21, 0x00, 0xC0, 0x11, 0x34, 0x12, 0x01, 0x10, 0x00, 0x3E, 0x55, 0xCD, 0x5C, 0x00); Store(at); at += 8;
+            SetF(f); B(0x21, 0x34, 0x12, 0x11, 0x00, 0xC1, 0x01, 0x10, 0x00, 0x3E, 0x55, 0xCD, 0x59, 0x00); Store(at); at += 8;
+            SetF(f); B(0x21, 0x00, 0x13, 0x11, 0x77, 0x66, 0x01, 0x10, 0x00, 0x3E, 0xAA, 0xCD, 0x56, 0x00); Store(at); at += 8;
+        }
+        B(0x18, 0xFE);
+        c.CopyTo(r, 0x10);
+        foreach (var model in new[] { MsxModel.Msx1, MsxModel.Msx2 })
+        {
+            var m = Machine(model, r, "flags.rom");
+            Frames(m, 120);
+            // six results: LDIRVM, LDIRMV, FILVRM from 00h, then from FFh; each stored at E100h + 8 n, F at +6
+            int F(int n) => m.Peek((ushort)(0xE100 + 8 * n + 6));
+            bool msx2 = model == MsxModel.Msx2;
+            Check(F(0) == 0x44 && F(1) == 0x44 && F(3) == 0x44 && F(4) == 0x44,
+                $"{N(model)}: LDIRVM and LDIRMV leave F = 44h whatever F was ({F(0):X2} {F(1):X2} {F(3):X2} {F(4):X2})");
+            Check(F(2) == (msx2 ? 0x43 : 0x00) && F(5) == (msx2 ? 0x43 : 0xFF),
+                $"{N(model)}: FILVRM leaves F = {(msx2 ? "43h" : "as it was")} ({F(2):X2} from 00h, {F(5):X2} from FFh)");
+        }
     }
 
     internal static Msx Machine(MsxModel model, byte[]? rom = null, string name = "test.rom")
@@ -168,6 +304,50 @@ static partial class MsxTest
         Frames(m, 3, _ => pad);
         Check(m.Peek(0xC000) == 3, $"{N(model)}: GTSTCK reads pad 1's right as direction 3 ({m.Peek(0xC000)})");
         Check(m.Peek(0xC001) == 0xFF, $"{N(model)}: GTTRIG(0) reads the space bar ({m.Peek(0xC001):X2})");
+    }
+
+    /// <summary>A refused state that names the other firmware leaves the firmware in use alone (the switch is made only after the
+    /// load has gone through): the machine on its originals stays on them, and a good state from the built-in firmware switches.</summary>
+    static void BiosRefusals(MsxModel model)
+    {
+        var fromBuiltIn = Machine(model);
+        Frames(fromBuiltIn, 20);
+        byte[] good = fromBuiltIn.SaveState();
+        var on = new Msx(model, MsxRegion.Europe, false) { SampleRate = 44100, FirmwareChoice = MsxFirmwareChoice.Original };
+        on.SetOriginals(new MsxRoms(Enumerable.Repeat((byte)0xEA, 0x8000).ToArray(), null, null)); // a stand-in: never the real ROM
+        on.Load("test.rom", TestCartridge());
+        Frames(on, 20);
+        uint? want = on.BiosId;
+        string got;
+        try { on.LoadState(good[..^16]); got = "loaded"; } // cut short in its body: refused after the switch would have been made
+        catch (InvalidDataException) { got = "refused"; }
+        catch (Exception e) { got = "threw " + e.GetType().Name; }
+        Check(got == "refused" && on.BiosId == want && want != BiosIds.BuiltIn,
+            $"{N(model)}: a refused state naming the built-in firmware leaves the originals in use ({got}, BiosId {on.BiosId:X8} before {want:X8})");
+        try { on.LoadState(good); Check(on.BiosId == BiosIds.BuiltIn, $"{N(model)}: a good state from the built-in firmware loads and switches to it"); }
+        catch (Exception e) { Check(false, $"{N(model)}: a good state from the built-in firmware loads ({e.GetType().Name}: {e.Message})"); }
+    }
+
+    /// <summary>A state whose Brotli body inflates to 64 MB is refused with a bounded allocation (the body is read up to the cap).</summary>
+    static void BrotliBomb(MsxModel model)
+    {
+        var m = Machine(model);
+        byte[] file = m.SaveState();
+        using var bomb = new MemoryStream();
+        bomb.Write(file, 0, 24);
+        using (var z = new System.IO.Compression.BrotliStream(bomb, System.IO.Compression.CompressionLevel.Fastest, true))
+        {
+            var zeros = new byte[1 << 20];
+            for (int i = 0; i < 64; i++) z.Write(zeros);
+        }
+        byte[] evil = bomb.ToArray();
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        string got;
+        try { m.LoadState(evil); got = "loaded"; }
+        catch (InvalidDataException) { got = "refused"; }
+        catch (Exception e) { got = "threw " + e.GetType().Name; }
+        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        Check(got == "refused" && allocated < 64L << 20, $"{N(model)}: a 64 MB Brotli bomb in a {evil.Length >> 10} KB state is refused ({got}, {allocated >> 20} MB allocated)");
     }
 
     static void States(MsxModel model)

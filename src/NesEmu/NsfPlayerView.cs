@@ -38,6 +38,7 @@ sealed class NsfPlayerView : UserControl
     readonly ComboBox _repeat = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 150 };
     readonly Button _export = new() { Text = "Export WAV…", AutoSize = true };
     readonly Button _viewer = new() { Text = "Audio viewer…", AutoSize = true };
+    readonly Button _addToList = new() { Text = "Add to playlist…", AutoSize = true };
     readonly Label _time = new() { AutoSize = true, Font = new Font("Consolas", 11f), Anchor = AnchorStyles.Left, Margin = new Padding(8, 6, 8, 0) };
     readonly Timeline _timeline = new() { Dock = DockStyle.Fill, Margin = new Padding(8, 4, 8, 0) };
     readonly Button _ab = new() { Text = "A–B", AutoSize = true };
@@ -47,7 +48,7 @@ sealed class NsfPlayerView : UserControl
         Text = "CLIP", AutoSize = false, TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 8f, FontStyle.Bold),
         ForeColor = Color.FromArgb(0x90, 0x90, 0x90), BackColor = Color.FromArgb(0x30, 0x34, 0x3C),
     };
-    readonly ToolTip _tips = new();
+    readonly ToolTip _tips = Tips.Track(new ToolTip());
     readonly List<float> _outPeaks = new();
     readonly List<int> _outClips = new();
     int _lastClipCount;
@@ -56,7 +57,7 @@ sealed class NsfPlayerView : UserControl
     readonly FlowLayoutPanel _channels = new() { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true };
     readonly Scope _scope = new() { Dock = DockStyle.Fill };
     readonly System.Windows.Forms.Timer _timer = new() { Interval = 33 };
-    readonly ToolTip _tip = new();
+    readonly ToolTip _tip = Tips.Track(new ToolTip());
     Font? _boldTrack;
     readonly AudioTap _tap = new();
     readonly float[] _raw = new float[AudioTap.Size];
@@ -88,6 +89,7 @@ sealed class NsfPlayerView : UserControl
         _tracks.Columns.Add("#", 36, HorizontalAlignment.Right);
         _tracks.Columns.Add("Title", 300);
         _tracks.Columns.Add("Length", 64, HorizontalAlignment.Right);
+        Tips.Columns(_tracks, _tips, "The song's number in the file.", "The song's title, when the file names it.", "How long the song plays, when the file says.");
         _tracks.ItemActivate += (_, _) => { if (_tracks.SelectedIndices.Count > 0) _host.NsfPlay(_tracks.SelectedIndices[0]); };
         _tracks.Resize += (_, _) => FitColumns();
 
@@ -122,22 +124,27 @@ sealed class NsfPlayerView : UserControl
         };
         _export.Click += (_, _) => ExportWav();
         _viewer.Click += (_, _) => _showAudioViewer();
+        _addToList.Click += (_, _) => AddToPlaylist();
         transport.Controls.Add(_prev, 0, 0); transport.Controls.Add(_play, 1, 0); transport.Controls.Add(_next, 2, 0);
         transport.Controls.Add(_time, 3, 0); transport.Controls.Add(_repeat, 5, 0);
         var more = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0) };
         more.Controls.Add(_export); more.Controls.Add(_viewer);
         transport.Controls.Add(more, 6, 0);
+        // one row: every control centred in it with the same margins (the theme gives the buttons the drop-down's height)
+        foreach (Control c in transport.Controls) { c.Anchor = AnchorStyles.Left; c.Margin = new Padding(3); }
 
-        // scrub bar row: the bar, then the A-B / clip controls and the clip light at its right end
-        var scrubRow = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 4, RowCount = 1, Margin = new Padding(0), Padding = new Padding(0, 0, 8, 0) };
+        // scrub bar row: the bar, then the A-B / clip controls, the clip light and Add to playlist at its right end (the
+        // transport row below has no room left for another button at the default window size)
+        var scrubRow = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 5, RowCount = 1, Margin = new Padding(0), Padding = new Padding(0, 0, 8, 0) };
         scrubRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        for (int i = 0; i < 3; i++) scrubRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-        _ab.Anchor = _exportClip.Anchor = AnchorStyles.Left;
+        for (int i = 0; i < 4; i++) scrubRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        _ab.Anchor = _exportClip.Anchor = _addToList.Anchor = AnchorStyles.Left;
+        _addToList.Margin = new Padding(12, 3, 3, 3);
         _clipLight.Anchor = AnchorStyles.Left;
         _clipLight.Size = new Size(40, 22); // logical size: the view is DPI-scaled with the form
         _clipLight.Margin = new Padding(6, 0, 0, 0);
         scrubRow.Controls.Add(_timeline, 0, 0); scrubRow.Controls.Add(_ab, 1, 0); scrubRow.Controls.Add(_exportClip, 2, 0); scrubRow.Controls.Add(_clipLight, 3, 0);
-        _repeat.Margin = new Padding(3, 5, 3, 3);
+        scrubRow.Controls.Add(_addToList, 4, 0);
 
         _ab.Click += (_, _) => CycleAb();
         _exportClip.Click += (_, _) => { if (_host.Nsf is { Looping: true } lp) ExportWav(lp.LoopA, lp.LoopB); };
@@ -154,7 +161,14 @@ sealed class NsfPlayerView : UserControl
         _timeline.ClearAb += () => { _host.NsfDoQuiet(p => p.ClearLoop()); Tick(); };
         _timeline.ExportAb += () => { if (_host.Nsf is { Looping: true } lp) ExportWav(lp.LoopA, lp.LoopB); };
         _tips.SetToolTip(_ab, "A–B loop: first click sets A at the current position, the second sets B, the third clears.\nRight-click the bar to set A / B anywhere.");
-        _tips.SetToolTip(_exportClip, "Save the A–B part of the track as a WAV file");
+        _tips.SetToolTip(_exportClip, "Save the A–B part of the track as a WAV file.");
+        _tips.SetToolTip(_prev, "Play the previous song of the file.");
+        _tips.SetToolTip(_play, "Pause or resume the song.");
+        _tips.SetToolTip(_next, "Play the next song of the file.");
+        _tips.SetToolTip(_repeat, "After a song: stop at the end of the file, play the file again, or play the same song again.");
+        _tips.SetToolTip(_export, "Write the song that is playing to a WAV file.");
+        _tips.SetToolTip(_viewer, "Open the audio viewer: each sound channel's wave and level.");
+        _tips.SetToolTip(_addToList, "Add the song that is playing to a playlist file (.m3u): an existing one or a new one.");
         _tips.SetToolTip(_timeline, "Click or drag to seek. Right-click: set loop points. Arrow keys: ±5 s.\nRed marks: the output clips there.");
 
         var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4 };
@@ -241,6 +255,7 @@ sealed class NsfPlayerView : UserControl
         panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         row.On = new CheckBox { Text = name, Checked = true, AutoSize = true, Anchor = AnchorStyles.Left };
         row.On.CheckedChanged += (_, _) => { if (!_syncing) ApplyMutes(); };
+        _tips.SetToolTip(row.On, "Untick to mute this sound channel.");
         panel.Controls.Add(row.On, 0, 0);
         if (meter)
         {
@@ -355,6 +370,31 @@ sealed class NsfPlayerView : UserControl
         Tick();
     }
 
+    /// <summary>Adds the playing track to a playlist (.m3u, new or existing) in the music player's extended format: the NSF's
+    /// file, the song (1-based in the line, as NSF lines are), its title, length and fade.</summary>
+    void AddToPlaylist()
+    {
+        var p = _host.Nsf;
+        string? rom = _host.RomPath;
+        if (p == null || rom == null) return;
+        int song = p.Song;
+        using var dlg = new SaveFileDialog
+        {
+            Filter = "Playlist (*.m3u)|*.m3u", Title = "Add the track to a playlist (choose an existing list or name a new one)",
+            OverwritePrompt = false, InitialDirectory = Path.GetDirectoryName(rom) ?? "", FileName = "Playlist.m3u",
+        };
+        if (dlg.ShowDialog(FindForm()) != DialogResult.OK) return;
+        try
+        {
+            _host.AddToPlaylist(dlg.FileName, rom, song, p.File.TrackLabel(song), p.HasKnownLength(song) ? p.LengthMs(song) : -1, p.File.TrackFade(song));
+            _status($"Added \"{p.File.TrackLabel(song)}\" to {Path.GetFileName(dlg.FileName)}");
+        }
+        catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException)
+        {
+            MessageBox.Show(FindForm(), ex.Message, "Add to playlist", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+    }
+
     /// <summary>Exports the current track as WAV; with <paramref name="fromMs"/> / <paramref name="toMs"/> only that clip (the A-B part).</summary>
     void ExportWav(double? fromMs = null, double? toMs = null)
     {
@@ -376,14 +416,14 @@ sealed class NsfPlayerView : UserControl
         int rate = 44100;
         var cts = _exportCts = new CancellationTokenSource();
         _export.Text = "Cancel export";
-        _status($"Exporting \"{label}\"...");
+        _status($"Exporting \"{label}\"…");
         Task.Run(() =>
         {
             int lastPct = -1;
             var samples = NsfPlayer.Render(data, song, rate, muteMask: apuMute, chipMute: chipMute, progress: f =>
             {
                 int pct = (int)(f * 100);
-                if (pct != lastPct) { lastPct = pct; BeginInvokeSafe(() => _status($"Exporting \"{label}\"... {pct}%")); }
+                if (pct != lastPct) { lastPct = pct; BeginInvokeSafe(() => _status($"Exporting \"{label}\"… {pct}%")); }
                 return !cts.IsCancellationRequested;
             }, fromMs: fromMs ?? -1, toMs: toMs ?? -1);
             if (cts.IsCancellationRequested) return "Export cancelled";

@@ -10,6 +10,13 @@ namespace NesCore;
 [AttributeUsage(AttributeTargets.Field)]
 public sealed class NonStateAttribute : Attribute { }
 
+/// <summary>Marks a class or array field that the console may legitimately not have (set to null by a load, a power-on or an
+/// unload in normal operation, e.g. a cartridge's optional chip). A save state may null any other such field only if the live
+/// console has it null already: a null in a field the console always has is refused (InvalidDataException) before the console
+/// changes, since the next frame would fail on it.</summary>
+[AttributeUsage(AttributeTargets.Field)]
+public sealed class StateNullableAttribute : Attribute { }
+
 /// <summary>Marks another emulation core's assembly (GbCore) whose classes and structs the save-state walker may serialize
 /// like NesCore's own (see <see cref="StateSnapshot"/>).</summary>
 [AttributeUsage(AttributeTargets.Assembly)]
@@ -75,6 +82,63 @@ sealed class StateSerializer
     }
 
     void Mix(string s) { foreach (char c in s) _sig = (_sig ^ c) * 16777619; _sig = (_sig ^ 0xFF) * 16777619; }
+
+    /// <summary>A raw load that failed: the class fields it set to null (by owner and field), kept for the undo load that follows
+    /// on the same root. The state cannot rebuild an object, so without them the undo meets a null field with data for it and
+    /// leaves the console broken. Cleared by the next load that succeeds.</summary>
+    [ThreadStatic] static (object Root, Dictionary<(object Owner, FieldInfo Field), object> Nulled)? _failedLoad;
+    /// <summary>Class fields the load in progress on this thread set to null (read path only; null until one is). Thread-static,
+    /// not a field of the serializer: a load makes one serializer, and a serializer is kept as small as it was.</summary>
+    [ThreadStatic] static Dictionary<(object Owner, FieldInfo Field), object>? _nulled;
+    /// <summary>The nulled fields of a failed load on the same root, handed back to the load in progress (see <see cref="_failedLoad"/>).</summary>
+    [ThreadStatic] static Dictionary<(object Owner, FieldInfo Field), object>? _revive;
+
+    /// <summary>The owner and field of a nulled field, compared by reference (an object's own Equals is not what decides which
+    /// object a state means).</summary>
+    sealed class OwnerField : IEqualityComparer<(object Owner, FieldInfo Field)>
+    {
+        public static readonly OwnerField Instance = new();
+        public bool Equals((object Owner, FieldInfo Field) x, (object Owner, FieldInfo Field) y) => ReferenceEquals(x.Owner, y.Owner) && ReferenceEquals(x.Field, y.Field);
+        public int GetHashCode((object Owner, FieldInfo Field) k) => HashCode.Combine(System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(k.Owner), System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(k.Field));
+    }
+
+    /// <summary>Reads a raw snapshot into <paramref name="root"/>. <paramref name="valid"/> runs after the walk, inside the same
+    /// transaction: false refuses the load (InvalidDataException). A failure, whatever its cause, keeps what it nulled for the
+    /// undo load (see <see cref="_failedLoad"/>); a failed undo keeps nothing, so no console stays alive on this thread.</summary>
+    public void RunLoad(object root, Func<bool>? valid = null)
+    {
+        var failed = _failedLoad;
+        _failedLoad = null;
+        _revive = failed is { } f && ReferenceEquals(f.Root, root) ? f.Nulled : null;
+        _nulled = null;
+        try
+        {
+            Run(root);
+            if (valid != null && !valid()) throw new InvalidDataException("Save state values out of range");
+        }
+        catch
+        {
+            if (_nulled != null && _revive == null) _failedLoad = (root, _nulled);
+            throw;
+        }
+        finally
+        {
+            _nulled = null;
+            _revive = null;
+        }
+    }
+
+    /// <summary>A named-format load nulled <paramref name="owner"/>.<paramref name="f"/> (a field that may be null, see
+    /// <see cref="StateNullableAttribute"/>): the object is kept for the undo load on the same root, as a failed raw load keeps it.</summary>
+    internal static void KeepForUndo(object root, object owner, FieldInfo f, object old)
+    {
+        var nulled = _failedLoad is { } p && ReferenceEquals(p.Root, root) ? p.Nulled : new Dictionary<(object Owner, FieldInfo Field), object>(OwnerField.Instance);
+        nulled[(owner, f)] = old;
+        _failedLoad = (root, nulled);
+    }
+
+    /// <summary>A named-format load succeeded: nothing is left to undo.</summary>
+    internal static void ClearUndo() => _failedLoad = null;
 
     /// <summary>Walks the graph from <paramref name="root"/>. Once per serializer.</summary>
     public void Run(object root)
@@ -240,9 +304,19 @@ sealed class StateSerializer
             }
             var cur = f.GetValue(o);
             var kind = kinds[i];
+            // a field a failed load nulled gets its object back: the state has data for it, and the object holds the undo's values
+            bool revived = false;
+            if (!Writing && cur == null && kind is Kind.Class or Kind.Array && _revive != null && _revive.Remove((o, f), out var old)) { cur = old; revived = true; }
             var nv = Process(kind, f.FieldType, cur, f);
+            if (!Writing && cur != null && nv == null && kind is Kind.Class or Kind.Array)
+            {
+                // the state empties a field the console has: the next frame would fail on it unless the field may be null
+                if (!f.IsDefined(typeof(StateNullableAttribute), false))
+                    throw new InvalidDataException($"Save state is corrupt: {f.DeclaringType!.Name}.{f.Name} is empty in the state, but the console always has it");
+                (_nulled ??= new(OwnerField.Instance))[(o, f)] = cur;
+            }
             // writing changes nothing; a read stores values (boxed copies) and replaced arrays back
-            if (!Writing && (!ReferenceEquals(nv, cur) || kind is Kind.Enum or Kind.Primitive or Kind.Struct)) f.SetValue(o, nv);
+            if (!Writing && (revived || !ReferenceEquals(nv, cur) || kind is Kind.Enum or Kind.Primitive or Kind.Struct)) f.SetValue(o, nv);
         }
     }
 
@@ -319,20 +393,64 @@ sealed class StateSerializer
         if (tag == TagNull) return null;
         if (tag == TagSeen || tag == TagExcluded) return cur;
         int len = _r.ReadInt32();
+        // The length comes from the file or a netplay peer: check it against the bytes left before anything is allocated
+        // (a 0x7FFFFFFF length would be gigabytes). Every element of a non-primitive array takes at least one byte.
+        long left = _r.BaseStream.Length - _r.BaseStream.Position;
+        if (len < 0 || (et.IsPrimitive ? (long)len * PrimitiveSize(et) : len) > left)
+            throw new InvalidDataException($"Save state is truncated or corrupt: array length {len} in {ctx?.DeclaringType}.{ctx?.Name} does not fit the data");
         if (cur == null || cur.Length != len) cur = Array.CreateInstance(et, len);
         _seen.Add(cur);
         if (et.IsPrimitive)
         {
             var bytes = RawBytes(cur);
-            for (int got = 0, n; got < bytes.Length; got += n) if ((n = _r.Read(bytes[got..])) == 0) break;
+            for (int got = 0, n; got < bytes.Length; got += n)
+                if ((n = _r.Read(bytes[got..])) == 0) throw new EndOfStreamException("Save state ends inside an array");
         }
         else
         {
             var ek = KindOf(et);
-            for (int i = 0; i < len; i++) cur.SetValue(Process(ek, et, cur.GetValue(i), ctx), i);
+            // an array of arrays marked [StateNullable] may hold empty items (drive channels, open files): the state may empty one the console
+            // has, and the item is kept for the undo load. An array of objects keeps its items: a state that empties one is refused.
+            for (int i = 0; i < len; i++)
+            {
+                var old = cur.GetValue(i);
+                if (!Writing && old == null && ek == Kind.Array && _revive != null
+                    && _revive.TryGetValue((cur, ctx!), out var kept) && kept is List<(int Index, object Item)> kepts)
+                {
+                    // no lambda here: a closure over the loop variable would be allocated for every item of every array
+                    int pos = -1;
+                    for (int q = 0; q < kepts.Count && pos < 0; q++) if (kepts[q].Index == i) pos = q;
+                    if (pos >= 0)
+                    {
+                        old = kepts[pos].Item; // the undo of a failed load gives the item back
+                        kepts.RemoveAt(pos);
+                    }
+                    if (kepts.Count == 0) _revive.Remove((cur, ctx!));
+                }
+                var nv = Process(ek, et, old, ctx);
+                if (!Writing && old != null && nv == null && ek is Kind.Class or Kind.Array)
+                {
+                    if (ek == Kind.Class || ctx == null || !ctx.IsDefined(typeof(StateNullableAttribute), false)) // read only here: a reflection call allocates
+                        throw new InvalidDataException($"Save state is corrupt: an item of {ctx?.DeclaringType?.Name}.{ctx?.Name} is empty in the state, but the console has it");
+                    var nulled = _nulled ??= new(OwnerField.Instance);
+                    if (!nulled.TryGetValue((cur, ctx!), out var list)) nulled[(cur, ctx!)] = list = new List<(int Index, object Item)>();
+                    ((List<(int Index, object Item)>)list).Add((i, old));
+                }
+                cur.SetValue(nv, i);
+            }
         }
         return cur;
     }
+
+    /// <summary>Bytes one element of a primitive array takes in a state (bool is one byte here, not the marshalling size).</summary>
+    static int PrimitiveSize(Type t) => Type.GetTypeCode(t) switch
+    {
+        TypeCode.Boolean or TypeCode.Byte or TypeCode.SByte => 1,
+        TypeCode.Char or TypeCode.Int16 or TypeCode.UInt16 => 2,
+        TypeCode.Int32 or TypeCode.UInt32 or TypeCode.Single => 4,
+        TypeCode.Int64 or TypeCode.UInt64 or TypeCode.Double => 8,
+        _ => throw new NotSupportedException($"Save state: unsupported primitive {t}"),
+    };
 
     /// <summary>The bytes of an array of primitives, in place (no copy).</summary>
     static Span<byte> RawBytes(Array a)
@@ -464,6 +582,7 @@ public sealed partial class Nes
             undoPicture.CopyTo(Ppu.FrameBuffer, 0);
             throw;
         }
+        StateSerializer.ClearUndo(); // the named load went through: the nulled fields it kept are not needed
         Apu.SampleRate = sampleRate;
         AfterStateLoad(reg, cpuRev, ppuRev);
         Apu.ClearAudioBuffer();
@@ -488,7 +607,7 @@ public sealed partial class Nes
         using var br = new BinaryReader(seg);
         int sampleRate = Apu.SampleRate;
         var (reg, cpuRev, ppuRev) = (Region, CpuRevision, PpuRevision);
-        new StateSerializer(br, StateExcludedArrays().Cast<Array>().Append(Ppu.FrameBuffer)).Run(this);
+        new StateSerializer(br, StateExcludedArrays().Cast<Array>().Append(Ppu.FrameBuffer)).RunLoad(this);
         Apu.SampleRate = sampleRate;
         AfterStateLoad(reg, cpuRev, ppuRev);
         if (!keepAudio) Apu.ClearAudioBuffer();

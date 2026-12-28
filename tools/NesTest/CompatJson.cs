@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using MdCore;
 
 /// <summary>
 /// The documentation site's compatibility data (docs/site/data/compat/&lt;set&gt;.json): one file per game set, the status of every
@@ -10,7 +11,8 @@ using System.Text.Json.Nodes;
 /// `gbatest --part library --json &lt;file&gt;`) and by `docsite import` from older sweep outputs; read by `docsite`.
 /// Site statuses: ok, flagged (the automatic check saw something worth a look: a blank or frozen picture at the end, clipped
 /// audio; often a game waiting on a black screen), fails (did not load, crashed, hung, never showed a picture), unsupported
-/// (needs a mapper, chip or cartridge type that is not emulated; the app says so).
+/// (needs a mapper, chip or cartridge type that is not emulated; the app says so), utility (a computer's BASIC extension, freezer
+/// or other utility that took over and came up at its READY.: not a game, counted apart from ok).
 /// </summary>
 static class CompatJson
 {
@@ -22,7 +24,9 @@ static class CompatJson
     public static string Map(string check) => check.ToLowerInvariant() switch
     {
         "ok" or "boots" => "ok",
+        "utility" => "utility",
         "unsupported" => "unsupported",
+        "firmware" => "firmware",
         "blank-end" or "frozen" or "audio-nan" or "audio-clip" or "boots (blank at the end)" or "static" or "basic-ready" or "no-start" or "memo-pad"
             or "cutout" or "hidden-layer" or "layer-missing" => "flagged",
         _ => "fails",
@@ -46,11 +50,15 @@ static class CompatJson
         "5200" => ("a5200", "Atari 5200"),
         "7800" => ("a7800", "Atari 7800"),
         "Lynx" => ("lynx", "Atari Lynx"),
+        "Jaguar" => ("jaguar", "Atari Jaguar"),
         "A8" => ("atari8bit", "Atari 400/800/XL/XE"),
         "PCE" => ("pce", "PC Engine / TurboGrafx-16"),
         "SGX" => ("sgx", "SuperGrafx"),
         "VB" => ("vb", "Virtual Boy"),
-        "SCD" => ("segacd", "Sega CD / Mega-CD"),
+        "PCECD" => ("pcecd", "PC Engine CD-ROM² / TurboGrafx-CD (built-in System Card)"),
+        "SCD" => ("segacd", "Sega CD / Mega-CD (built-in BIOS)"),
+        "C64" => ("c64", "Commodore 64 (cartridges)"),
+        "VIC20" => ("vic20", "Commodore VIC-20"),
         _ => (system.ToLowerInvariant(), system),
     };
 
@@ -81,15 +89,50 @@ static class CompatJson
         Console.WriteLine($"compat data: {path} ({list.Count} titles)");
     }
 
-    /// <summary>`compat --json &lt;dir&gt;`: one file per system found in the run.</summary>
-    public static void WriteSystems(string dir, IEnumerable<CompatTest.Result> results, string tool)
+    /// <summary>`compat --json &lt;dir&gt;`: one file per system found in the run. A file that holds more than twice the titles the run
+    /// found is not replaced unless <paramref name="replace"/> is set: a partial run must not erase a whole set. Returns false when
+    /// a file was refused.</summary>
+    public static bool WriteSystems(string dir, IEnumerable<CompatTest.Result> results, string tool, bool replace = false)
     {
+        bool allWritten = true;
         foreach (var sys in results.GroupBy(r => r.System))
         {
             var (id, name) = SetOf(sys.Key);
-            Write(Path.Combine(dir, id + ".json"), id, name, tool, "NesTest compat --json", null,
-                sys.Select(r => new Entry(Path.GetFileNameWithoutExtension(r.Rom), r.Status, r.Detail, r.Layers?.ToJson())));
+            string setTool = tool;
+            if (sys.Key == "SCD")
+            {
+                // a Sega CD sweep with the user's BIOS files is its own set: segacd-bios beside the built-in BIOS's segacd
+                if (McdBiosFile.Mode == McdBiosMode.Original)
+                {
+                    id = "segacd-bios";
+                    name = "Sega CD / Mega-CD (the user's BIOS files: bios_CD_U/E/J.bin)";
+                    setTool = tool + ", --mcdbios (the user's BIOS files)";
+                }
+                else setTool = tool + ", built-in BIOS";
+            }
+            string file = Path.Combine(dir, id + ".json");
+            var games = sys.Select(r => new Entry(Path.GetFileNameWithoutExtension(r.Rom), r.Status, r.Detail, r.Layers?.ToJson())).ToList();
+            int held = TitlesHeld(file);
+            if (!replace && held > 0 && games.Count * 2 < held)
+            {
+                Console.WriteLine($"compat data: {file} not written: this run found {games.Count} titles and the file holds {held}; pass --replace to replace it");
+                allWritten = false;
+                continue;
+            }
+            // the Commodore sweeps name the firmware they judged: the built-in, or the original ROMs when NES_CBM_ROMS is set
+            string source = sys.Key is "C64" or "VIC20"
+                ? "NesTest compat --json, " + (Environment.GetEnvironmentVariable("NES_CBM_ROMS") is { Length: > 0 } ? "the original ROMs" : "built-in firmware")
+                : "NesTest compat --json";
+            Write(file, id, name, setTool, source, null, games);
         }
+        return allWritten;
+    }
+
+    /// <summary>The number of titles a compat file holds (0 when there is no such file or it does not read).</summary>
+    static int TitlesHeld(string file)
+    {
+        try { return File.Exists(file) && JsonNode.Parse(File.ReadAllText(file)) is JsonObject obj && obj["games"] is JsonArray games ? games.Count : 0; }
+        catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException) { return 0; }
     }
 
     /// <summary>

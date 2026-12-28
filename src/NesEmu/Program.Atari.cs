@@ -14,8 +14,8 @@ static partial class Program
     {
         int fail = 0;
         void Check(bool ok, string what) { if (!ok) { fail++; Console.Error.WriteLine("selftest: atari: FAIL " + what); } }
-        // the 2600's, 5200's and 7800's 320-wide pictures: the window's front is 256 wide (the full width goes through the HD picture, as the Mega Drive's)
-        foreach (var (id, file, w, h) in new[] { ("atari.2600", "bars2600.a26", 256, 228), ("atari.5200", "box5200.a52", 256, 240), ("atari.7800", "box7800.a78", 256, 240), ("atari.lynx", "box_lynx.lnx", 160, 102) })
+        // the 2600's, 5200's, 7800's and the Jaguar test program's 320-wide pictures: the window's front is 256 wide (the full width goes through the HD picture, as the Mega Drive's)
+        foreach (var (id, file, w, h) in new[] { ("atari.2600", "bars2600.a26", 256, 228), ("atari.5200", "box5200.a52", 256, 240), ("atari.7800", "box7800.a78", 256, 240), ("atari.lynx", "box_lynx.lnx", 160, 102), ("atari.jaguar", "box_jaguar.abs", 256, 231) })
         {
             var platform = Platforms.Find(id);
             var rom = FindUp(Path.Combine("tools", "NesTest", "fixtures", "atari", file));
@@ -45,6 +45,22 @@ static partial class Program
                 host.LoadState(9);
                 Check(host.FrameCounter == saved, $"{name}: load state restores the frame");
                 if (platform.Commands.Count > 0) Check(host.RunPluginCommand(platform.Commands[0]) == null, $"{name}: the console switch command runs");
+                // the Platforms menu built with hardcore mode on: a command that changes the game is greyed out with the suffix
+                if (platform.Commands.Any(c => c.ChangesEmulation))
+                {
+                    form.HardcoreForTest = true;
+                    var platformsMenu = FindMenuItem(form.MenuRootsForTest, "Platforms");
+                    platformsMenu?.ShowDropDown();
+                    foreach (var cmd in platform.Commands.Where(c => c.ChangesEmulation))
+                    {
+                        string label = platform.Text(cmd.Label, System.Globalization.CultureInfo.CurrentUICulture.Name);
+                        var item = platformsMenu?.DropDownItems.OfType<ToolStripMenuItem>().FirstOrDefault(m => (m.Text ?? "").Contains(label, StringComparison.Ordinal));
+                        Check(item is { Enabled: false } && (item.Text ?? "").EndsWith(NesCore.Achievements.HardcoreRules.MenuSuffix, StringComparison.Ordinal),
+                            $"{name}: \"{label}\" changes the game and is greyed out with its reason in hardcore mode, from the Platforms menu");
+                    }
+                    platformsMenu?.HideDropDown();
+                    form.HardcoreForTest = null;
+                }
                 Check(_selftestErrors.Count == 0, $"{name}: no errors");
             }
             finally { form.TestAnswer = null; _selftestErrors = null; host.Paused = true; }

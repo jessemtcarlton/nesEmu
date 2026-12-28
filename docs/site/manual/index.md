@@ -22,7 +22,7 @@ be checked against the code it is marked "(unverified)".
 | Game Boy Advance | yes | yes | [GBA core](../cores/gba.md) | [GBA](../compat/gba.md) |
 | SG-1000, Master System, Game Gear | yes | yes | [Sega 8-bit core](../cores/sega8.md) | [Sega 8-bit](../compat/sega8.md) |
 | Mega Drive / Genesis, 32X, Sega CD / Mega-CD | yes | yes | [Mega Drive core](../cores/md.md) | [Mega Drive](../compat/md.md) |
-| PC Engine / TurboGrafx-16, SuperGrafx (HuCards; no CD yet) | yes | yes | [PC Engine core](../cores/pce.md) | [PC Engine](../compat/pce.md) |
+| PC Engine / TurboGrafx-16, SuperGrafx, CD-ROM² / TurboGrafx-CD | yes | yes | [PC Engine core](../cores/pce.md) | [PC Engine](../compat/pce.md) |
 | Plugin platforms | yes (DLLs in `plugins\`) | built in at build time only | see the [SDK guide](../sdk.md) | - |
 
 No games are included. Use your own legally obtained game backups.
@@ -48,6 +48,7 @@ Reference
 Using the app
 
 - [Saves and states](saves-and-states.md): battery saves, state slots and thumbnails, the save sync folder, compatibility across versions
+- [Enhancements](enhancements.md): the other consoles' sprite limit, CPU overclock and LCD colours (all off by default)
 - [Speed](speed.md): rewind, fast-forward, slow motion, frame advance, run-ahead, Reduce slowdown, Run 50 Hz games at 60 Hz
 - [Display](display.md): filters, CRT, NTSC, palettes, TV and handheld frames, rotation, scaling, HDR, HD packs
 - [VR and Cardboard](vr.md): Virtual Boy and 3-D glasses games in 3-D, a VR headset on the desktop (OpenXR), a Cardboard viewer on Android
@@ -58,6 +59,7 @@ Using the app
 - [Netplay](netplay.md): hosting, joining, rollback, input delay, game matching, patches, session speed
 - [Recording](recording.md): video recording, screenshots, rendering a movie to video
 - [NSF player](nsf-player.md): NES music files
+- [Music player](music-player.md): the other systems' music rips (GBS, VGM, SPC, SID, HES, KSS, SAP, GSF) and playlists
 - [Troubleshooting](troubleshooting.md): the red slowdown mark, pacing, audio crackle, controllers, BIOS and unsupported-cartridge messages
 
 Elsewhere on this site
@@ -70,10 +72,10 @@ Elsewhere on this site
 
 ## Conventions
 
-- Menu paths are written with `>`: **File > Battery Save > Sync folder...** means the File menu, its Battery Save
-  submenu, and the item "Sync folder...".
+- Menu paths are written with `>`: **File > Battery Save > Sync folder…** means the File menu, its Battery Save
+  submenu, and the item "Sync folder…".
 - Desktop menu captions are quoted without the `&` access-key markers the code uses (the code's `S&tate Slot` is shown
   as "State Slot"; underlined letters still work with Alt).
-- Default keys are the defaults. Almost every key can be rebound in **Input > Controllers, buttons & hotkeys...**
-  (desktop) or **Input > Controllers / remap...** (Android); the menus always show the current binding.
+- Default keys are the defaults. Almost every key can be rebound in **Input > Controllers, buttons & hotkeys…**
+  (desktop) or **Input > Controllers / remap…** (Android); the menus always show the current binding.
 - Keyboard capture for home computer systems (typing on an emulated keyboard) is planned; it is not in this version.

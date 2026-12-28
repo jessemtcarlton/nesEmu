@@ -35,7 +35,7 @@ static class PaletteUi
         menu.DropDownItems.Add(custom);
         custom.Click += (_, _) => Choose(Palettes.Custom);
         menu.DropDownItems.Add(new ToolStripSeparator());
-        menu.DropDownItems.Add(new ToolStripMenuItem("&Load .pal file...", null, (_, _) =>
+        menu.DropDownItems.Add(new ToolStripMenuItem("&Load .pal file…", null, (_, _) =>
         {
             using var dlg = new OpenFileDialog { Filter = "Palette files (*.pal)|*.pal|All files|*.*", Title = "Load palette" };
             if (dlg.ShowDialog(owner) != DialogResult.OK) return;
@@ -49,7 +49,7 @@ static class PaletteUi
             }
             catch (Exception ex) { MessageBox.Show(owner, ex.Message, "Load palette", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         }));
-        menu.DropDownItems.Add(new ToolStripMenuItem("NTSC &adjust...", null, (_, _) =>
+        menu.DropDownItems.Add(new ToolStripMenuItem("NTSC &adjust…", null, (_, _) =>
         {
             using var dlg = new NtscAdjustForm(s);
             if (dlg.ShowDialog(owner) == DialogResult.OK) Choose(Palettes.Ntsc);
@@ -66,11 +66,11 @@ static class PaletteUi
 
     public static ToolStripMenuItem BuildVsItem(IWin32Window owner, Func<VsSystem?> vs)
     {
-        var it = new ToolStripMenuItem("Vs. System &DIP switches...", null, (_, _) =>
+        var it = new ToolStripMenuItem("Vs. System &DIP switches…", null, (_, _) =>
         {
             var v = vs();
             if (v == null) return;
-            using var dlg = new Form { Text = "Vs. DIP switches (F2/F3 = coin 1/2, F4 = service)", FormBorderStyle = FormBorderStyle.FixedDialog, StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(420, 90), MaximizeBox = false, MinimizeBox = false };
+            using var dlg = new Form { Text = "Vs. System DIP switches (F2/F3 = coin 1/2, F4 = service)", FormBorderStyle = FormBorderStyle.FixedDialog, StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(420, 90), MaximizeBox = false, MinimizeBox = false };
             var boxes = new CheckBox[8];
             for (int i = 0; i < 8; i++)
             {
@@ -79,6 +79,9 @@ static class PaletteUi
             }
             var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, Location = new Point(250, 50) };
             var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, Location = new Point(330, 50) };
+            Tips.Of(dlg).SetToolTip(ok, "Set the switches as ticked (they act as the arcade board's DIP switches).");
+            Tips.Of(dlg).SetToolTip(cancel, "Close without changing the switches.");
+            for (int i = 0; i < 8; i++) Tips.Of(dlg).SetToolTip(boxes[i], $"DIP switch {i + 1}: ticked is on. What it does depends on the game.");
             dlg.Controls.Add(ok); dlg.Controls.Add(cancel);
             dlg.AcceptButton = ok; dlg.CancelButton = cancel;
             Theme.Apply(dlg);
@@ -129,6 +132,17 @@ sealed class NtscAdjustForm : Form
         reset.Click += (_, _) => { _hue.Value = 0; _sat.Value = 100; _bri.Value = 0; _con.Value = 100; _gam.Value = 100; };
         var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, Location = new Point(240, 318) };
         var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, Location = new Point(325, 318) };
+        // one tooltip for the dialog, disposed with it
+        var tips = Tips.Track(new ToolTip { InitialDelay = 400, AutoPopDelay = 15000 });
+        Disposed += (_, _) => tips.Dispose();
+        tips.SetToolTip(_hue, "Turns every colour around the colour wheel, in degrees.");
+        tips.SetToolTip(_sat, "How vivid the colours are.");
+        tips.SetToolTip(_bri, "The overall brightness.");
+        tips.SetToolTip(_con, "The difference between light and dark.");
+        tips.SetToolTip(_gam, "Mid-tone brightness.");
+        tips.SetToolTip(reset, "Set every slider back to its default.");
+        tips.SetToolTip(ok, "Keep these colours.");
+        tips.SetToolTip(cancel, "Put the colours back as they were when the window opened.");
         Controls.AddRange(new Control[] { reset, ok, cancel });
         AcceptButton = ok; CancelButton = cancel;
         ok.Click += (_, _) => { _s.NtscHue = Cur.Hue; _s.NtscSaturation = Cur.Saturation; _s.NtscBrightness = Cur.Brightness; _s.NtscContrast = Cur.Contrast; _s.NtscGamma = Cur.Gamma; };
@@ -144,7 +158,7 @@ sealed class NtscAdjustForm : Form
     void Changed()
     {
         var c = Cur;
-        _labels[0].Text = $"{_hue.Value} deg"; _labels[1].Text = $"{_sat.Value}%"; _labels[2].Text = $"{_bri.Value}%"; _labels[3].Text = $"{_con.Value}%"; _labels[4].Text = $"{c.Gamma:0.00}";
+        _labels[0].Text = $"{_hue.Value}°"; _labels[1].Text = $"{_sat.Value}%"; _labels[2].Text = $"{_bri.Value}%"; _labels[3].Text = $"{_con.Value}%"; _labels[4].Text = $"{c.Gamma:0.00}";
         Palettes.NtscSettings = c;
         Palettes.Select(Palettes.Ntsc); // live preview in the emulator window as well
         var t = Palettes.ActiveTable;

@@ -95,7 +95,7 @@ public sealed partial class NetplaySession
         {
             if (Role != NetplayRole.Host || _phase != Phase.Lobby) return 0;
             foreach (var p in _order.Where(p => p.Joined && !p.Hello).ToList()) { SendReject(p.Ep, "The host turned you away"); DropPeer(p); n++; }
-            if (n > 0) Say($"Turned away {n} waiting player{(n > 1 ? "s" : "")} - waiting for players...");
+            if (n > 0) Say($"Turned away {n} waiting player{(n > 1 ? "s" : "")} - waiting for players…");
         }
         FlushEvents();
         return n;
@@ -117,14 +117,14 @@ public sealed partial class NetplaySession
         {
             SendReject(peer.Ep, err);
             DropPeer(peer);
-            Say("Rejected a player: " + err + " - waiting for players...");
+            Say("Rejected a player: " + err + " - waiting for players…");
             return;
         }
         peer.Joined = true; peer.Hardcore = hardcore; peer.CanReceiveRom = (caps & 1) != 0; peer.Name = name.Length > 0 ? name : "A player";
         peer.Cookie = BitConverter.ToUInt64(System.Security.Cryptography.RandomNumberGenerator.GetBytes(8));
         peer.Deadline = now + _opt.LobbyJoinSeconds * 1000;
         SendReliable(peer, Pack(w => { w.Write(MGame); w.Write(peer.Cookie); _game.Offer.Write(w); }));
-        Say($"{peer.Name} is looking for {_game.Offer.Describe()}...");
+        Say($"{peer.Name} is looking for {_game.Offer.Describe()}…");
     }
 
     /// <summary>Host: the cookie a Request or Hello echoes. Wrong (a spoofed or confused peer): dropped without an answer.</summary>
@@ -132,7 +132,7 @@ public sealed partial class NetplaySession
     {
         if (r.ReadUInt64() == peer.Cookie) { peer.Proven = true; return true; }
         DropPeer(peer);
-        Say("Ignored a player who did not answer the game announcement - waiting for players...");
+        Say("Ignored a player who did not answer the game announcement - waiting for players…");
         return false;
     }
 
@@ -155,12 +155,12 @@ public sealed partial class NetplaySession
         {
             SendReject(peer.Ep, err);
             DropPeer(peer);
-            Say("Rejected a player: " + err + " - waiting for players...");
+            Say("Rejected a player: " + err + " - waiting for players…");
             return;
         }
         peer.Hello = true;
         int have = _order.Count(p => p.Hello);
-        Say($"{peer.Name} joined ({have + 1}/{PlayerCount} players)" + (have < PlayerCount - 1 ? ", waiting for more..." : ", synchronizing..."));
+        Say($"{peer.Name} joined ({have + 1}/{PlayerCount} players)" + (have < PlayerCount - 1 ? ", waiting for more…" : ", synchronizing…"));
     }
 
     void OnRequest(Peer peer, BinaryReader r, double now)
@@ -172,13 +172,13 @@ public sealed partial class NetplaySession
         {
             SendReject(peer.Ep, "Asked the host for a file it does not send");
             DropPeer(peer);
-            Say("Rejected a player: asked for a file the host does not send - waiting for players...");
+            Say("Rejected a player: asked for a file the host does not send - waiting for players…");
             return;
         }
         peer.Send = new Outgoing { Kind = kind, Data = data };
         peer.SentKinds |= 1 << kind;
         peer.Deadline = Math.Max(peer.Deadline, now + TransferAllowanceMs(data.Length) + _opt.LobbyJoinSeconds * 1000);
-        Say($"Sending {What(kind)} to {peer.Name} ({SizeText(data.Length)})...");
+        Say($"Sending {What(kind)} to {peer.Name} ({SizeText(data.Length)})…");
     }
 
     static string What(byte kind) => kind == ChunkPatch ? "the patch" : "the game";
@@ -195,7 +195,7 @@ public sealed partial class NetplaySession
                     // a place held too long: a stranger that never joined, or a player that never got ready
                     if (p.Joined) SendReject(p.Ep, "Took too long to get the game ready");
                     DropPeer(p);
-                    if (p.Joined) Say($"{p.Name} took too long to get the game ready - waiting for players...");
+                    if (p.Joined) Say($"{p.Name} took too long to get the game ready - waiting for players…");
                 }
             foreach (var p in _order)
             {
@@ -210,7 +210,7 @@ public sealed partial class NetplaySession
                 }
                 int tenth = (int)((o.Queued - Math.Min(o.Queued, p.Out.Count * (long)FragSize)) * 10 / o.Data.Length);
                 if (tenth != o.ShownTenth && tenth < 10) { o.ShownTenth = tenth; Say($"Sending {What(o.Kind)} to {p.Name}: {tenth * 10}%"); }
-                if (o.Queued >= o.Data.Length && p.Out.Count == 0) { p.Send = null; Say($"{p.Name} received {What(o.Kind)} - waiting for players..."); }
+                if (o.Queued >= o.Data.Length && p.Out.Count == 0) { p.Send = null; Say($"{p.Name} received {What(o.Kind)} - waiting for players…"); }
             }
         }
         else
@@ -268,7 +268,7 @@ public sealed partial class NetplaySession
         if (host == null) return;
         var sha = imageSha is { Length: 32 } ? imageSha : new byte[32];
         SendReliable(host, Pack(w => { w.Write(MHello); w.Write(_cookie); w.Write(crc); Platforms.WriteSystem(w, system); w.Write(sha); }));
-        Say("Synchronizing with the host...");
+        Say("Synchronizing with the host…");
     }
 
     void SayNow(string s)
@@ -296,7 +296,7 @@ public sealed partial class NetplaySession
             if (load != null)
             {
                 ct.ThrowIfCancellationRequested();
-                SayNow($"Loading {offer.Describe()}...");
+                SayNow($"Loading {offer.Describe()}…");
                 core = pv.Load(load);
             }
             ct.ThrowIfCancellationRequested();
@@ -342,11 +342,11 @@ public sealed partial class NetplaySession
         NetplayMatch? m = null;
         if (offer.HasContent)
         {
-            SayNow($"Looking for {offer.Describe()} in your library and recent files...");
+            SayNow($"Looking for {offer.Describe()} in your library and recent files…");
             int shown = -1;
             m = await Task.Run(() => NetplayGameMatcher.Find(offer, pv.Candidates(offer, ct), (i, n) =>
             {
-                if (n >= 50 && i * 10 / n != shown) { shown = i * 10 / n; SayNow($"Looking for {offer.Describe()}: {i} of {n} files checked..."); }
+                if (n >= 50 && i * 10 / n != shown) { shown = i * 10 / n; SayNow($"Looking for {offer.Describe()}: {i} of {n} files checked…"); }
             }, ct), ct).ConfigureAwait(false);
         }
         if (m != null)
@@ -365,7 +365,7 @@ public sealed partial class NetplaySession
                 throw new NetplayException($"The host's patch \"{pi.Name}\" makes {offer.Describe()} {SizeText(offer.ImageSize)}, more than the {SizeText(max)} netplay accepts for the {ConsoleSystems.Name(offer.System)}: not started.");
             bool resized = offer.ImageSize > 2L * raw.Length || 2L * offer.ImageSize < raw.Length;
             if (resized && !pv.CanReceiveRom) throw new NetplayException(RewriteMessage(offer, pi));
-            SayNow($"Found {m.Candidate.Name}. Receiving the host's patch \"{pi.Name}\" ({SizeText(pi.Size)})...");
+            SayNow($"Found {m.Candidate.Name}. Receiving the host's patch \"{pi.Name}\" ({SizeText(pi.Size)})…");
             var patch = await ReceiveAsync(ChunkPatch, pi.Size, pi.Sha256, $"the patch \"{pi.Name}\"", ct).ConfigureAwait(false);
             int header = snes && RomImage.HasCopierHeader(raw) ? RomImage.CopierHeaderSize : 0;
             if (RomPatcher.DeclaredOutputSize(raw.Length, patch) is var declared && declared > offer.ImageSize + header)
@@ -391,7 +391,7 @@ public sealed partial class NetplaySession
         if (offer.RomOffered && pv.CanReceiveRom)
         {
             if (!await Ask(pv.AcceptRomAsync(offer, ct), ct).ConfigureAwait(false)) throw new NetplayException(offer.NeedMessage(datName) + " You declined the host's copy.");
-            SayNow($"Receiving {offer.Describe()} from the host ({SizeText(offer.ImageSize)})...");
+            SayNow($"Receiving {offer.Describe()} from the host ({SizeText(offer.ImageSize)})…");
             var img = await ReceiveAsync(ChunkRom, offer.ImageSize, offer.ImageSha256, "the game", ct).ConfigureAwait(false);
             return new NetplayGameLoad { Offer = offer, Image = img, Received = true };
         }

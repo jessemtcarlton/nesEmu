@@ -8,12 +8,12 @@ Titles are the No-Intro names of the files in the set that was swept. No game da
 
 ## MSX
 
-Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
+Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
 
 | Status | Titles | Share |
 |---|---|---|
-| ok | 436 | 80.0% |
-| flagged | 109 | 20.0% |
+| ok | 474 | 87.0% |
+| flagged | 71 | 13.0% |
 | fails | 0 | 0.0% |
 | unsupported | 0 | 0.0% |
 | total | 545 | |
@@ -22,113 +22,75 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 
 | Title | Status | Check | Notes |
 |---|---|---|---|
-| 3-D Golf Simulation (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
-| 3D Tennis (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
+| 3-D Golf Simulation (Japan) | flagged | frozen | picture unchanged since frame 128; known issue: BASIC cartridges that still stop on the built-in BASIC |
 | Animal Land (Japan) | flagged | frozen | picture unchanged since frame 491; known issue: Blank or still pictures after 60 s |
 | Batten Tanuki no Daibouken (Japan) (v1.03) | flagged | frozen | picture unchanged since frame 135; known issue: Blank or still pictures after 60 s |
 | Beach-Head (Europe) | flagged | frozen | picture unchanged since frame 202; known issue: Blank or still pictures after 60 s |
 | Beam Rider (Japan) | flagged | blank-end | one colour since frame 116; known issue: Blank or still pictures after 60 s |
-| Blockade Runner (Japan) | flagged | frozen | picture unchanged since frame 450; known issue: Blank or still pictures after 60 s |
 | Bomber King (Japan) | flagged | blank-end | one colour since frame 2; known issue: Blank or still pictures after 60 s |
-| Brain, The (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
-| Break Out (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
-| Burgertime (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
 | Car Jamboree (Japan) | flagged | blank-end | one colour since frame 2; known issue: Blank or still pictures after 60 s |
 | Car-Race (Japan) | flagged | frozen | picture unchanged since frame 18; known issue: Blank or still pictures after 60 s |
 | Chack'n Pop (Japan) | flagged | blank-end | one colour since frame 13; known issue: Blank or still pictures after 60 s |
 | Chess (Japan) | flagged | frozen | picture unchanged since frame 138; known issue: Blank or still pictures after 60 s |
 | Chess Game, The (Europe) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
 | Choro Q (Japan) | flagged | frozen | picture unchanged since frame 28; known issue: Blank or still pictures after 60 s |
-| Chugaku Hisshu Eibunpo 1 (Japan) | flagged | no-start | There is no BASIC interpreter built i; known issue: Games that end on the built-in start screen |
-| Comet Tail (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
+| Chugaku Hisshu Eibunpo 1 (Japan) | flagged | no-start | Insert a cartridge, a disk or a tape.; known issue: Games that end on the built-in start screen |
 | Cosmo (Japan) | flagged | frozen | picture unchanged since frame 40; known issue: Blank or still pictures after 60 s |
-| Courageous Perseus (Japan) | flagged | blank-end | one colour since frame 29; known issue: Blank or still pictures after 60 s |
+| Courageous Perseus (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
 | Craze (Japan) | flagged | blank-end | one colour since frame 4; known issue: Blank or still pictures after 60 s |
-| Crazy Bullet (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
-| Crazy Cars (Europe) | flagged | frozen | picture unchanged since frame 30; known issue: Blank or still pictures after 60 s |
-| Daidasso (Japan) | flagged | no-start | There is no BASIC interpreter built i; known issue: Games that end on the built-in start screen |
-| Dam Busters, The (Japan) | flagged | frozen | picture unchanged since frame 6; known issue: Blank or still pictures after 60 s |
-| Danger X4 (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
-| Demon Crystal, The (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
+| Crazy Cars (Europe) | flagged | frozen | picture unchanged since frame 28; known issue: Blank or still pictures after 60 s |
+| Daidasso (Japan) | flagged | no-start | Insert a cartridge, a disk or a tape.; known issue: Games that end on the built-in start screen |
+| Dam Busters, The (Japan) | flagged | frozen | picture unchanged since frame 4; known issue: Blank or still pictures after 60 s |
 | Dip Dip (Spain) | flagged | frozen | picture unchanged since frame 37; known issue: Blank or still pictures after 60 s |
-| Eagle Fighter (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
 | Erika (Japan) | flagged | frozen | picture unchanged since frame 151; known issue: Blank or still pictures after 60 s |
-| Exchanger (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
-| Exerion (Japan) | flagged | frozen | picture unchanged since frame 8; known issue: Blank or still pictures after 60 s |
-| Exerion II - Zorni (Japan) | flagged | frozen | picture unchanged since frame 8; known issue: Blank or still pictures after 60 s |
 | Exoide-Z (Japan) | flagged | blank-end | one colour since frame 3; known issue: Blank or still pictures after 60 s |
 | Fandom Library #1 (Japan) | flagged | blank-end | one colour since frame 1204; known issue: Blank or still pictures after 60 s |
 | Fandom Library #2 (Japan) | flagged | blank-end | one colour since frame 1204; known issue: Blank or still pictures after 60 s |
 | Fandom Library #3 (Japan) | flagged | blank-end | one colour since frame 1204; known issue: Blank or still pictures after 60 s |
 | Final Mahjong (Japan) | flagged | frozen | picture unchanged since frame 469; known issue: Blank or still pictures after 60 s |
 | Flappy - Limited 85 (Japan) | flagged | frozen | picture unchanged since frame 14; known issue: Blank or still pictures after 60 s |
-| Flight Simulator (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
 | Gall Force - Defense of Chaos (Japan) | flagged | frozen | picture unchanged since frame 2; known issue: Blank or still pictures after 60 s |
 | Game Master II (Japan) | flagged | frozen | picture unchanged since frame 251; known issue: Blank or still pictures after 60 s |
-| Gang Master (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
-| Golf Game (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
+| Golf Game (Japan) | flagged | frozen | picture unchanged since frame 231; known issue: BASIC cartridges that still stop on the built-in BASIC |
 | Gunjin Shougi Mars (Japan) | flagged | blank-end | one colour since frame 121; known issue: Blank or still pictures after 60 s |
 | Hanafuta (Japan) | flagged | frozen | picture unchanged since frame 324; known issue: Blank or still pictures after 60 s |
-| Harryfox MSX Special (Japan) | flagged | no-start | There is no BASIC interpreter built i; known issue: Games that end on the built-in start screen |
-| Harryfox Yki No Maoh (Japan) | flagged | no-start | There is no BASIC interpreter built i; known issue: Games that end on the built-in start screen |
+| Harryfox MSX Special (Japan) | flagged | no-start | Insert a cartridge, a disk or a tape.; known issue: Games that end on the built-in start screen |
+| Harryfox Yki No Maoh (Japan) | flagged | no-start | Insert a cartridge, a disk or a tape.; known issue: Games that end on the built-in start screen |
 | Heist, The (Japan) | flagged | frozen | picture unchanged since frame 479; known issue: Blank or still pictures after 60 s |
 | Hudson 3D Golf (Japan) | flagged | frozen | picture unchanged since frame 356; known issue: Blank or still pictures after 60 s |
-| Iriegas (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
 | Janka (Japan) | flagged | frozen | picture unchanged since frame 6; known issue: Blank or still pictures after 60 s |
 | Jigsaw Set (Japan) | flagged | frozen | picture unchanged since frame 171; known issue: Blank or still pictures after 60 s |
 | Jissen - 4-nin Mahjong (Japan) | flagged | frozen | picture unchanged since frame 535; known issue: Blank or still pictures after 60 s |
-| Karamaru (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
+| Jyan Friend (Japan) | flagged | frozen | picture unchanged since frame 19; known issue: Blank or still pictures after 60 s |
+| Karamaru (Japan) | flagged | blank-end | one colour since frame 1; known issue: BASIC cartridges that still stop on the built-in BASIC |
 | Karuizawa (Japan) | flagged | frozen | picture unchanged since frame 304; known issue: Blank or still pictures after 60 s |
-| King Knight (Japan) | flagged | no-start | There is no BASIC interpreter built i; known issue: Games that end on the built-in start screen |
-| Kung Fu Taigun (Japan) | flagged | blank-end | one colour since frame 610; known issue: Blank or still pictures after 60 s |
-| Ladder Building (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
+| King Knight (Japan) | flagged | frozen | picture unchanged since frame 16; known issue: Blank or still pictures after 60 s |
 | Leonard (Spain) | flagged | frozen | picture unchanged since frame 33; known issue: Blank or still pictures after 60 s |
-| Lord Over (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
-| Lot Lot (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
-| Marine Battle (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
-| Mars II (Japan) | flagged | blank-end | one colour since frame 2; known issue: Blank or still pictures after 60 s |
-| Master Chess (Europe) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
+| Master Chess (Europe) | flagged | frozen | picture unchanged since frame 26; known issue: Blank or still pictures after 60 s |
 | Meikyuu Shinwa (Japan) | flagged | frozen | picture unchanged since frame 155; known issue: Blank or still pictures after 60 s |
 | Mil Caras (Spain) | flagged | frozen | picture unchanged since frame 547; known issue: Blank or still pictures after 60 s |
 | Mirai - Future (Japan) | flagged | frozen | picture unchanged since frame 531; known issue: Blank or still pictures after 60 s |
-| Mole (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
-| Moon Landing (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
-| Morita Kazuo no Othello (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
-| MSX 21 (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
-| MSX Derby (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
-| Nausicaa (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
+| Mole (Japan) | flagged | frozen | picture unchanged since frame 46; known issue: BASIC cartridges that still stop on the built-in BASIC |
+| Morita Kazuo no Othello (Japan) | flagged | frozen | picture unchanged since frame 31; known issue: BASIC cartridges that still stop on the built-in BASIC |
 | Ninjakun Majou (Japan) | flagged | blank-end | one colour since frame 5; known issue: Blank or still pictures after 60 s |
 | Othello (Japan) | flagged | frozen | picture unchanged since frame 495; known issue: Blank or still pictures after 60 s |
-| Pairs (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
-| Pass Ball (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
-| Poiny X Senryosakusen - Operation Thanksgiving (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
+| Poiny X Senryosakusen - Operation Thanksgiving (Japan) | flagged | frozen | picture unchanged since frame 373; known issue: BASIC cartridges that still stop on the built-in BASIC |
 | Professional Mahjong (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
-| R-Type (Japan) | flagged | no-start | There is no BASIC interpreter built i; known issue: Games that end on the built-in start screen |
-| Renju & Ojama Dogs (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
+| R-Type (Japan) | flagged | no-start | Insert a cartridge, a disk or a tape.; known issue: Games that end on the built-in start screen |
 | Rise Out from Dungeons (Japan) | flagged | blank-end | one colour since frame 16; known issue: Blank or still pictures after 60 s |
 | Robo Wres 2001 (Japan) | flagged | frozen | picture unchanged since frame 24; known issue: Blank or still pictures after 60 s |
-| Rotors (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
 | Sangokushi (Japan) | flagged | frozen | picture unchanged since frame 17; known issue: Blank or still pictures after 60 s |
-| Scion (Japan) | flagged | frozen | picture unchanged since frame 289; known issue: Blank or still pictures after 60 s |
-| Scope On - Fight in Space (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
-| Senjyo (Japan) | flagged | frozen | picture unchanged since frame 11; known issue: Blank or still pictures after 60 s |
 | Sewer Sam (Japan) | flagged | blank-end | one colour since frame 652; known issue: Blank or still pictures after 60 s |
-| Skooter (Japan) | flagged | blank-end | one colour since frame 673; known issue: Blank or still pictures after 60 s |
-| Star Command (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
 | Star Force (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
 | Star Trap (Japan) | flagged | frozen | picture unchanged since frame 20; known issue: Blank or still pictures after 60 s |
 | Strange Loop (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
-| Super Billiards (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
+| Super Billiards (Japan) | flagged | blank-end | one colour since frame 1; known issue: BASIC cartridges that still stop on the built-in BASIC |
 | Super Laydock - Mission Striker (Japan) | flagged | blank-end | one colour since frame 5; known issue: Blank or still pictures after 60 s |
 | Tensidachino Gogo (Japan) | flagged | frozen | picture unchanged since frame 151; known issue: Blank or still pictures after 60 s |
-| Thunderbolt (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
-| Trial Ski (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
-| Trumpaid (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
-| Tumego 120 (Japan) | flagged | no-start | There is no BASIC interpreter built i; known issue: Games that end on the built-in start screen |
+| Trumpaid (Japan) | flagged | frozen | picture unchanged since frame 55; known issue: BASIC cartridges that still stop on the built-in BASIC |
+| Tumego 120 (Japan) | flagged | no-start | Insert a cartridge, a disk or a tape.; known issue: Games that end on the built-in start screen |
 | Vaxol - Heavy Armed Storm Vehicle (Japan) | flagged | blank-end | one colour since frame 113; known issue: Blank or still pictures after 60 s |
 | Venus Fire (Japan) | flagged | frozen | picture unchanged since frame 500; known issue: Blank or still pictures after 60 s |
-| Warp & Warp (Japan) | flagged | frozen | picture unchanged since frame 4; known issue: Blank or still pictures after 60 s |
-| Warrior (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
 | Wing Man 2 (Japan) | flagged | frozen | picture unchanged since frame 112; known issue: Blank or still pictures after 60 s |
 | Zenji (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
 
@@ -138,8 +100,8 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 |---|---|---|---|
 | 10-Yard Fight (Japan) | ok | ok |  |
 | 1942 (Japan) | ok | ok |  |
-| 3-D Golf Simulation (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
-| 3D Tennis (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
+| 3-D Golf Simulation (Japan) | flagged | frozen | picture unchanged since frame 128; known issue: BASIC cartridges that still stop on the built-in BASIC |
+| 3D Tennis (Japan) | ok | ok |  |
 | A.E. (Japan) | ok | ok |  |
 | Actman (Japan) | ok | ok |  |
 | Adven' Chuta! (Japan) | ok | ok |  |
@@ -166,7 +128,7 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | B.C.'s Quest (Japan) | ok | ok |  |
 | Back Gammon (Japan) | ok | ok |  |
 | Back to the Future (Japan) | ok | ok |  |
-| Backgammon (Europe) | ok | ok | one colour for the last 539 frames (a fade) |
+| Backgammon (Europe) | ok | ok | one colour for the last 70 frames (a fade) |
 | Balance (Japan) | ok | ok |  |
 | Banana (Japan) | ok | ok |  |
 | Bank Panic (Japan) | ok | ok |  |
@@ -183,7 +145,7 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Black Onyx II, The - Search for the Fire Crystal (Japan) | ok | ok |  |
 | Black Onyx, The (Japan) | ok | ok |  |
 | Blagger MSX (Europe) (Converted from Tape) | ok | ok |  |
-| Blockade Runner (Japan) | flagged | frozen | picture unchanged since frame 450; known issue: Blank or still pictures after 60 s |
+| Blockade Runner (Japan) | ok | ok |  |
 | Boggy '84 (Japan) | ok | ok |  |
 | Boing Boing (Spain) | ok | ok |  |
 | Bokosuka Wars (Japan) | ok | ok |  |
@@ -197,11 +159,11 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Bouken Roman - Dota (Japan) | ok | ok |  |
 | Boulder Dash (Japan) | ok | ok |  |
 | Bouncing Block (Spain) | ok | ok |  |
-| Brain, The (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
+| Brain, The (Japan) | ok | ok |  |
 | Break In (Japan) | ok | ok |  |
-| Break Out (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
+| Break Out (Japan) | ok | ok |  |
 | Bruce Lee (Japan) | ok | ok |  |
-| Burgertime (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
+| Burgertime (Japan) | ok | ok |  |
 | Buru To Marty Kikiippatsu - Inspecteur Z (Japan) | ok | ok |  |
 | Butam Pants (Japan) | ok | ok |  |
 | C-So! (Japan) | ok | ok |  |
@@ -215,7 +177,7 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Car-Race (Japan) | flagged | frozen | picture unchanged since frame 18; known issue: Blank or still pictures after 60 s |
 | Casio Daishogai Keiba - Exciting Jockey (Japan) | ok | ok |  |
 | Casio Pachinko-U.F.O. (Japan) | ok | ok |  |
-| Casio Ski Command (Japan) | ok | ok | one colour for the last 399 frames (a fade) |
+| Casio Ski Command (Japan) | ok | ok | one colour for the last 90 frames (a fade) |
 | Casio Worldopen (Japan) | ok | ok |  |
 | Castle Excellent (Japan) | ok | ok |  |
 | Castle, The (Japan) | ok | ok |  |
@@ -232,14 +194,14 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Chess Game, The (Europe) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
 | Choplifter (Japan) | ok | ok |  |
 | Choro Q (Japan) | flagged | frozen | picture unchanged since frame 28; known issue: Blank or still pictures after 60 s |
-| Chugaku Hisshu Eibunpo 1 (Japan) | flagged | no-start | There is no BASIC interpreter built i; known issue: Games that end on the built-in start screen |
+| Chugaku Hisshu Eibunpo 1 (Japan) | flagged | no-start | Insert a cartridge, a disk or a tape.; known issue: Games that end on the built-in start screen |
 | Circus Charlie (Japan) (Wii U Virtual Console) | ok | ok |  |
 | City Connection (Japan) | ok | ok |  |
 | Coaster Race (Japan) | ok | ok |  |
 | Color Ball (Japan) | ok | ok |  |
 | Come On! Picot (Japan) | ok | ok |  |
 | Comecocos (Spain) | ok | ok |  |
-| Comet Tail (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
+| Comet Tail (Japan) | ok | ok |  |
 | Comic Bakery (Japan) | ok | ok |  |
 | Computer Billiards (Japan) | ok | ok |  |
 | Computer Othello (Japan) | ok | ok |  |
@@ -248,25 +210,25 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Confused (Europe) | ok | ok |  |
 | Cosmo (Japan) | flagged | frozen | picture unchanged since frame 40; known issue: Blank or still pictures after 60 s |
 | Cosmo-Explorer (Japan) | ok | ok |  |
-| Courageous Perseus (Japan) | flagged | blank-end | one colour since frame 29; known issue: Blank or still pictures after 60 s |
+| Courageous Perseus (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
 | Craze (Japan) | flagged | blank-end | one colour since frame 4; known issue: Blank or still pictures after 60 s |
-| Crazy Bullet (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
-| Crazy Cars (Europe) | flagged | frozen | picture unchanged since frame 30; known issue: Blank or still pictures after 60 s |
+| Crazy Bullet (Japan) | ok | ok |  |
+| Crazy Cars (Europe) | flagged | frozen | picture unchanged since frame 28; known issue: Blank or still pictures after 60 s |
 | Crazy Train (Japan) | ok | ok |  |
 | Cross Blaim (Japan) | ok | ok |  |
 | Crusader (Japan) | ok | ok |  |
 | D-Day (Japan) | ok | ok |  |
-| Daidasso (Japan) | flagged | no-start | There is no BASIC interpreter built i; known issue: Games that end on the built-in start screen |
+| Daidasso (Japan) | flagged | no-start | Insert a cartridge, a disk or a tape.; known issue: Games that end on the built-in start screen |
 | Daiva Story 4 - Asura's Bloodfeud (Japan) | ok | ok |  |
-| Dam Busters, The (Japan) | flagged | frozen | picture unchanged since frame 6; known issue: Blank or still pictures after 60 s |
-| Danger X4 (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
+| Dam Busters, The (Japan) | flagged | frozen | picture unchanged since frame 4; known issue: Blank or still pictures after 60 s |
+| Danger X4 (Japan) | ok | ok |  |
 | David II (Japan) | ok | ok |  |
 | Dawn Patrol (Japan) | ok | ok |  |
 | Decathlon (Japan) | ok | ok |  |
 | Deep Dungeon (Japan) | ok | ok |  |
 | Deep Dungeon II (Japan) | ok | ok |  |
-| Demon Crystal, The (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
-| Demonia I (Europe) | ok | ok | one colour for the last 79 frames (a fade) |
+| Demon Crystal, The (Japan) | ok | ok |  |
+| Demonia I (Europe) | ok | ok |  |
 | Devil's Heaven (Japan) | ok | ok |  |
 | Dig Dug (Japan) | ok | ok |  |
 | Digital Devil Monogatari Megami Tensei (Japan) | ok | ok |  |
@@ -281,21 +243,21 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Dragon Slayer (Japan) | ok | ok |  |
 | Dragon Slayer II - Xanadu (Japan) | ok | ok |  |
 | Dragon Slayer IV - Drasle Family (Japan) | ok | ok |  |
-| Dragon Slayer Jr. - Romancia (Japan) | ok | ok |  |
+| Dragon Slayer Jr. - Romancia (Japan) | ok | ok | known issue: Blank or still pictures after 60 s |
 | Drainer (Japan) | ok | ok |  |
 | Druaga no Tou (Japan) | ok | ok |  |
 | Dungeon Hunter (Japan) | ok | ok |  |
 | Dungeon Master (Japan) | ok | ok |  |
 | Dunk Shot (Japan) | ok | ok |  |
 | Dynamite Bowl (Japan) | ok | ok |  |
-| Eagle Fighter (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
+| Eagle Fighter (Japan) | ok | ok |  |
 | Eggerland Mystery (Japan) | ok | ok |  |
 | Elevator Action (Japan) | ok | ok |  |
 | Erika (Japan) | flagged | frozen | picture unchanged since frame 151; known issue: Blank or still pictures after 60 s |
 | Exa Innova (Japan) | ok | ok |  |
-| Exchanger (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
-| Exerion (Japan) | flagged | frozen | picture unchanged since frame 8; known issue: Blank or still pictures after 60 s |
-| Exerion II - Zorni (Japan) | flagged | frozen | picture unchanged since frame 8; known issue: Blank or still pictures after 60 s |
+| Exchanger (Japan) | ok | ok |  |
+| Exerion (Japan) | ok | ok |  |
+| Exerion II - Zorni (Japan) | ok | ok |  |
 | Exoide-Z (Japan) | flagged | blank-end | one colour since frame 3; known issue: Blank or still pictures after 60 s |
 | Exoide-Z Area 5 (Japan) | ok | ok |  |
 | F-1 Spirit - The Way to Formula-1 (Japan) | ok | ok |  |
@@ -317,7 +279,7 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Flicky (Japan) | ok | ok |  |
 | Flics, Les (France) | ok | ok |  |
 | Flight Deck (Japan) | ok | ok |  |
-| Flight Simulator (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
+| Flight Simulator (Japan) | ok | ok |  |
 | Flipper Slipper (Japan) | ok | ok |  |
 | Formation Z (Japan) | ok | ok |  |
 | Frogger (Japan) | ok | ok |  |
@@ -333,7 +295,7 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Game Land (Japan) | ok | ok |  |
 | Game Master (Europe) | ok | ok |  |
 | Game Master II (Japan) | flagged | frozen | picture unchanged since frame 251; known issue: Blank or still pictures after 60 s |
-| Gang Master (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
+| Gang Master (Japan) | ok | ok |  |
 | Gate of Labyrinth (Japan) | ok | ok |  |
 | Genghis Khan (Japan) | ok | ok |  |
 | Ghostbusters (Europe) | ok | ok |  |
@@ -341,7 +303,7 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Gojira vs 3 Daikaijuu (Japan) | ok | ok |  |
 | Gojira-kun (Japan) | ok | ok |  |
 | Gokiburi Daisakusen - Bug Bomb (Japan) | ok | ok | one colour for the last 18 frames (a fade) |
-| Golf Game (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
+| Golf Game (Japan) | flagged | frozen | picture unchanged since frame 231; known issue: BASIC cartridges that still stop on the built-in BASIC |
 | Golvellius (Japan) | ok | ok |  |
 | Gomok Narabe - Omo Go (Japan) | ok | ok |  |
 | Goonies, The (Japan) | ok | ok |  |
@@ -360,8 +322,8 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Hanafuta (Japan) | flagged | frozen | picture unchanged since frame 324; known issue: Blank or still pictures after 60 s |
 | Hang-On (Japan) | ok | ok |  |
 | Harapeko Pakkun (Japan) | ok | ok |  |
-| Harryfox MSX Special (Japan) | flagged | no-start | There is no BASIC interpreter built i; known issue: Games that end on the built-in start screen |
-| Harryfox Yki No Maoh (Japan) | flagged | no-start | There is no BASIC interpreter built i; known issue: Games that end on the built-in start screen |
+| Harryfox MSX Special (Japan) | flagged | no-start | Insert a cartridge, a disk or a tape.; known issue: Games that end on the built-in start screen |
+| Harryfox Yki No Maoh (Japan) | flagged | no-start | Insert a cartridge, a disk or a tape.; known issue: Games that end on the built-in start screen |
 | Haunted Boynight (Japan) | ok | ok |  |
 | Heavy Boxing (Japan) | ok | ok |  |
 | Heist, The (Japan) | flagged | frozen | picture unchanged since frame 479; known issue: Blank or still pictures after 60 s |
@@ -386,7 +348,7 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Iga Ninpouten - Small Ninja (Japan) | ok | ok |  |
 | Iga Ninpouten 2 - Small Ninja 2 (Japan) | ok | ok |  |
 | Indian no Bouken (Japan) | ok | ok |  |
-| Iriegas (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
+| Iriegas (Japan) | ok | ok |  |
 | Iriegas - Theseus (Japan) | ok | ok |  |
 | Issunhoushi No Donnamondai (Japan) | ok | ok |  |
 | J.P. Winkle (Japan) | ok | ok |  |
@@ -400,16 +362,16 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Jump Land (Japan) | ok | ok |  |
 | Jumping Rabbit (Japan) | ok | ok |  |
 | Juno First (Japan) | ok | ok |  |
-| Jyan Friend (Japan) | ok | ok |  |
+| Jyan Friend (Japan) | flagged | frozen | picture unchanged since frame 19; known issue: Blank or still pictures after 60 s |
 | Jyankyo (Japan) | ok | ok |  |
 | Jyanyuu (Japan) | ok | ok |  |
 | Kage no Densetsu - Legend of Kage, The (Japan) | ok | ok |  |
-| Karamaru (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
+| Karamaru (Japan) | flagged | blank-end | one colour since frame 1; known issue: BASIC cartridges that still stop on the built-in BASIC |
 | Karuizawa (Japan) | flagged | frozen | picture unchanged since frame 304; known issue: Blank or still pictures after 60 s |
 | Keystone Kapers (Japan) | ok | ok |  |
 | Kick It (Japan) | ok | ok |  |
 | King & Balloon (Japan) | ok | ok |  |
-| King Knight (Japan) | flagged | no-start | There is no BASIC interpreter built i; known issue: Games that end on the built-in start screen |
+| King Knight (Japan) | flagged | frozen | picture unchanged since frame 16; known issue: Blank or still pictures after 60 s |
 | King's Valley (Japan, Europe) (En) | ok | ok |  |
 | King's Valley II (Japan, Europe) (En) | ok | ok |  |
 | Kinnikuman - Muscle Man (Japan) | ok | ok |  |
@@ -428,8 +390,8 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Koneko no Daibouken - Catboy (Japan) | ok | ok |  |
 | Kung Fu Acho (Japan) | ok | ok |  |
 | Kung Fu Master (Japan) | ok | ok |  |
-| Kung Fu Taigun (Japan) | flagged | blank-end | one colour since frame 610; known issue: Blank or still pictures after 60 s |
-| Ladder Building (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
+| Kung Fu Taigun (Japan) | ok | ok |  |
+| Ladder Building (Japan) | ok | ok |  |
 | Laptick 2 (Japan) | ok | ok |  |
 | Le Mans 2 (Europe) | ok | ok |  |
 | Legendly Knight (Korea) | ok | ok |  |
@@ -437,8 +399,8 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Light Corridor, The (Europe) | ok | ok |  |
 | Lode Runner (Japan) | ok | ok |  |
 | Lode Runner II (Japan) | ok | ok |  |
-| Lord Over (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
-| Lot Lot (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
+| Lord Over (Japan) | ok | ok |  |
+| Lot Lot (Japan) | ok | ok |  |
 | Lunar Ball (Japan) | ok | ok |  |
 | M36 - A Life Planet (Japan) | ok | ok |  |
 | Mac Attack (Europe) | ok | ok |  |
@@ -446,14 +408,14 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Macross (Japan) | ok | ok |  |
 | Magical Kid Wiz (Japan) | ok | ok |  |
 | Magical Tree (Japan) | ok | ok |  |
-| Magnum Prohibition 1931 (Japan) | ok | ok |  |
+| Magnum Prohibition 1931 (Japan) | ok | ok | one colour for the last 48 frames (a fade) |
 | Manes (Japan) | ok | ok |  |
 | Mappy (Japan) | ok | ok |  |
 | Marchen Veil I (Japan) | ok | ok |  |
-| Marine Battle (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
-| Mars II (Japan) | flagged | blank-end | one colour since frame 2; known issue: Blank or still pictures after 60 s |
+| Marine Battle (Japan) | ok | ok |  |
+| Mars II (Japan) | ok | ok |  |
 | Mashou no Tachi Goblin (Japan) | ok | ok |  |
-| Master Chess (Europe) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
+| Master Chess (Europe) | flagged | frozen | picture unchanged since frame 26; known issue: Blank or still pictures after 60 s |
 | Megalopolis SOS (Japan) | ok | ok |  |
 | Meikyuu Shinwa (Japan) | flagged | frozen | picture unchanged since frame 155; known issue: Blank or still pictures after 60 s |
 | Midnight Brothers (Japan) | ok | ok |  |
@@ -467,34 +429,34 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Mobile Planet Suthirus - Approach from the Westgate (Japan) | ok | ok |  |
 | Mobile-Suit Gundam - Last Shooting (Japan) | ok | ok |  |
 | Mokarimakka (Japan) | ok | ok |  |
-| Mole (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
+| Mole (Japan) | flagged | frozen | picture unchanged since frame 46; known issue: BASIC cartridges that still stop on the built-in BASIC |
 | Mole Mole 2 (Japan) | ok | ok |  |
 | Monkey Academy (Japan) | ok | ok |  |
 | Monster's Fair (Japan) | ok | ok |  |
-| Moon Landing (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
+| Moon Landing (Japan) | ok | ok |  |
 | Moon Patrol (Japan) | ok | ok |  |
 | Moonsweeper (Japan) | ok | ok |  |
 | Mopiranger (Japan) | ok | ok |  |
-| Morita Kazuo no Othello (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
+| Morita Kazuo no Othello (Japan) | flagged | frozen | picture unchanged since frame 31; known issue: BASIC cartridges that still stop on the built-in BASIC |
 | Mouser (Japan) | ok | ok |  |
 | Mr. Chin (Japan) | ok | ok |  |
 | Mr. Do (Japan) | ok | ok |  |
 | Mr. Do vs Unicorns (Japan) | ok | ok |  |
 | Mr. Do's Wild Ride (Japan) | ok | ok |  |
-| MSX 21 (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
+| MSX 21 (Japan) | ok | ok |  |
 | MSX Baseball (Japan) | ok | ok |  |
 | MSX Baseball II National (Japan) | ok | ok |  |
-| MSX Derby (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
+| MSX Derby (Japan) | ok | ok |  |
 | MSX Rugby (Japan) | ok | ok |  |
 | MSX Soccer (Japan) | ok | ok |  |
 | Mugen Senshi Valis - The Fantasm Soldier (Japan) | ok | ok |  |
-| Nausicaa (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
+| Nausicaa (Japan) | ok | ok |  |
 | Nemesis (Japan, Europe) (En) | ok | ok |  |
 | Nemesis 2 (Japan, Europe) (En) (Alt) | ok | ok |  |
 | Nemesis 3 - The Eve of Destruction (Japan, Europe) (En) | ok | ok |  |
 | Nessen Koushiyen (Japan) | ok | ok |  |
 | Night Shade (Japan) | ok | ok |  |
-| Ninja Jajamaru-kun (Japan) | ok | ok | one colour for the last 100 frames (a fade) |
+| Ninja Jajamaru-kun (Japan) | ok | ok | one colour for the last 168 frames (a fade) |
 | Ninja Princess (Japan) | ok | ok |  |
 | Ninjakun (Japan) | ok | ok |  |
 | Ninjakun Majou (Japan) | flagged | blank-end | one colour since frame 5; known issue: Blank or still pictures after 60 s |
@@ -510,10 +472,10 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Pac-Man (Japan) | ok | ok |  |
 | Pachi Com (Japan) | ok | ok |  |
 | Pai Panic (Japan) | ok | ok |  |
-| Pairs (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
+| Pairs (Japan) | ok | ok |  |
 | Panther (Japan) | ok | ok |  |
 | Parodius (Japan) (Alt) | ok | ok |  |
-| Pass Ball (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
+| Pass Ball (Japan) | ok | ok |  |
 | Pastfinder (Japan) | ok | ok |  |
 | Pay Load (Japan) | ok | ok |  |
 | Peetan (Japan) | ok | ok |  |
@@ -531,8 +493,8 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Pippols (Japan) | ok | ok |  |
 | Pitfall II - Lost Caverns (Japan) | ok | ok |  |
 | Pitfall! (Japan) | ok | ok |  |
-| Play Ball (Japan) | ok | ok |  |
-| Poiny X Senryosakusen - Operation Thanksgiving (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
+| Play Ball (Japan) | ok | ok | one colour for the last 10 frames (a fade) |
+| Poiny X Senryosakusen - Operation Thanksgiving (Japan) | flagged | frozen | picture unchanged since frame 373; known issue: BASIC cartridges that still stop on the built-in BASIC |
 | Police Story, The (Japan) | ok | ok |  |
 | Pooyan (Japan) | ok | ok |  |
 | Poppaq the Fish (Japan) | ok | ok |  |
@@ -545,14 +507,14 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Pyramid Warp (Japan) | ok | ok |  |
 | Q-bert (Japan) | ok | ok |  |
 | Queen's Golf (Japan) | ok | ok |  |
-| R-Type (Japan) | flagged | no-start | There is no BASIC interpreter built i; known issue: Games that end on the built-in start screen |
+| R-Type (Japan) | flagged | no-start | Insert a cartridge, a disk or a tape.; known issue: Games that end on the built-in start screen |
 | Raid on Bungeling Bay (Japan) | ok | ok |  |
 | Rally-X (Japan) | ok | ok |  |
 | Rambo (Japan) | ok | ok |  |
 | Real Tennis (Japan) | ok | ok |  |
 | Red Zone (Japan) | ok | ok |  |
 | Relics (Japan) | ok | ok |  |
-| Renju & Ojama Dogs (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
+| Renju & Ojama Dogs (Japan) | ok | ok |  |
 | Rise Out from Dungeons (Japan) | flagged | blank-end | one colour since frame 16; known issue: Blank or still pictures after 60 s |
 | River Raid (Japan) | ok | ok |  |
 | Road Fighter (Japan) (Alt) | ok | ok |  |
@@ -561,18 +523,18 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Rock'n Bolt (Japan) | ok | ok |  |
 | Roger Rubbish (Europe) | ok | ok |  |
 | Roller Ball (Japan) | ok | ok |  |
-| Rotors (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
+| Rotors (Japan) | ok | ok |  |
 | Salamander (Japan) (Wii U Virtual Console) | ok | ok |  |
 | Sangokushi (Japan) | flagged | frozen | picture unchanged since frame 17; known issue: Blank or still pictures after 60 s |
 | Sasa (Japan) | ok | ok |  |
 | Saurus Land (Japan) | ok | ok |  |
 | Scarlet 7 - The Mightiest Women (Japan) | ok | ok |  |
-| Scion (Japan) | flagged | frozen | picture unchanged since frame 289; known issue: Blank or still pictures after 60 s |
-| Scope On - Fight in Space (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
+| Scion (Japan) | ok | ok |  |
+| Scope On - Fight in Space (Japan) | ok | ok |  |
 | Scramble Eggs (Japan) | ok | ok |  |
 | Sea Hunter (Europe) | ok | ok |  |
 | Senjo no Ookami (Japan) | ok | ok |  |
-| Senjyo (Japan) | flagged | frozen | picture unchanged since frame 11; known issue: Blank or still pictures after 60 s |
+| Senjyo (Japan) | ok | ok |  |
 | Sewer Sam (Japan) | flagged | blank-end | one colour since frame 652; known issue: Blank or still pictures after 60 s |
 | Shougi (Japan) | ok | ok |  |
 | Shougi 2 (Japan) | ok | ok | one colour for the last 98 frames (a fade) |
@@ -580,7 +542,7 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Shougi Meijin (Japan) | ok | ok |  |
 | Shout Match (Japan) | ok | ok |  |
 | Sinbad (Japan) | ok | ok |  |
-| Skooter (Japan) | flagged | blank-end | one colour since frame 673; known issue: Blank or still pictures after 60 s |
+| Skooter (Japan) | ok | ok |  |
 | Sky Galdo (Japan) | ok | ok |  |
 | Sky Jaguar (Japan) (Wii U Virtual Console) | ok | ok |  |
 | Slapshot (Spain) | ok | ok |  |
@@ -599,7 +561,7 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Square Dancer (Japan) | ok | ok |  |
 | Squish'em (Japan) | ok | ok |  |
 | Star Blazer (Japan) | ok | ok |  |
-| Star Command (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
+| Star Command (Japan) | ok | ok |  |
 | Star Force (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
 | Star Soldier (Japan) | ok | ok |  |
 | Star Trap (Japan) | flagged | frozen | picture unchanged since frame 20; known issue: Blank or still pictures after 60 s |
@@ -609,7 +571,7 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Stone of Wisdom, The (Japan) | ok | ok |  |
 | Strange Loop (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
 | Suparobo (Japan) | ok | ok |  |
-| Super Billiards (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
+| Super Billiards (Japan) | flagged | blank-end | one colour since frame 1; known issue: BASIC cartridges that still stop on the built-in BASIC |
 | Super Cobra (Japan) | ok | ok |  |
 | Super Columns (Japan) | ok | ok |  |
 | Super Cross Force (Europe) | ok | ok |  |
@@ -638,7 +600,7 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Tetsuman (Japan) | ok | ok |  |
 | Thexder (Japan) | ok | ok |  |
 | Thunder Ball (Japan) | ok | ok |  |
-| Thunderbolt (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
+| Thunderbolt (Japan) | ok | ok |  |
 | Time Pilot (Japan) | ok | ok |  |
 | Toobin (Europe) | ok | ok |  |
 | Top Roller! (Japan) | ok | ok |  |
@@ -646,11 +608,11 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Track & Field 1 (Europe) | ok | ok | one colour for the last 48 frames (a fade) |
 | Track & Field 2 (Europe) | ok | ok | one colour for the last 43 frames (a fade) |
 | Traffic (Japan) | ok | ok |  |
-| Trial Ski (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
+| Trial Ski (Japan) | ok | ok |  |
 | Trick Boy (Japan) | ok | ok |  |
 | Tritorn (Japan) | ok | ok |  |
-| Trumpaid (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
-| Tumego 120 (Japan) | flagged | no-start | There is no BASIC interpreter built i; known issue: Games that end on the built-in start screen |
+| Trumpaid (Japan) | flagged | frozen | picture unchanged since frame 55; known issue: BASIC cartridges that still stop on the built-in BASIC |
+| Tumego 120 (Japan) | flagged | no-start | Insert a cartridge, a disk or a tape.; known issue: Games that end on the built-in start screen |
 | Turboat (Japan) | ok | ok |  |
 | Turmoil (Japan) (Alt) | ok | ok |  |
 | Twin Bee (Japan) (Alt 3) | ok | ok |  |
@@ -660,8 +622,8 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Vaxol - Heavy Armed Storm Vehicle (Japan) | flagged | blank-end | one colour since frame 113; known issue: Blank or still pictures after 60 s |
 | Venus Fire (Japan) | flagged | frozen | picture unchanged since frame 500; known issue: Blank or still pictures after 60 s |
 | Volguard (Japan) | ok | ok |  |
-| Warp & Warp (Japan) | flagged | frozen | picture unchanged since frame 4; known issue: Blank or still pictures after 60 s |
-| Warrior (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
+| Warp & Warp (Japan) | ok | ok |  |
+| Warrior (Japan) | ok | ok |  |
 | Warroid (Japan) | ok | ok |  |
 | Water Driver (Japan) | ok | ok |  |
 | Wing Man 2 (Japan) | flagged | frozen | picture unchanged since frame 112; known issue: Blank or still pictures after 60 s |
@@ -684,12 +646,12 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 
 ## MSX2
 
-Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
+Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
 
 | Status | Titles | Share |
 |---|---|---|
-| ok | 121 | 81.2% |
-| flagged | 28 | 18.8% |
+| ok | 122 | 81.9% |
+| flagged | 27 | 18.1% |
 | fails | 0 | 0.0% |
 | unsupported | 0 | 0.0% |
 | total | 149 | |
@@ -698,23 +660,22 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 
 | Title | Status | Check | Notes |
 |---|---|---|---|
-| A Ressha de Ikou MSX (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
+| A Ressha de Ikou MSX (Japan) | flagged | frozen | picture unchanged since frame 60; known issue: BASIC cartridges that still stop on the built-in BASIC |
 | AcroJet (Japan) | flagged | blank-end | one colour since frame 181; known issue: Blank or still pictures after 60 s |
 | Aleste (Japan) | flagged | blank-end | one colour since frame 4; known issue: Blank or still pictures after 60 s |
 | Aoki Ookami to Shiroki Mejika - Genghis Khan (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
-| Arctic - Active Rail Playing (Japan) | flagged | blank-end | one colour since frame 689; known issue: Blank or still pictures after 60 s |
 | Double Vision (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
+| Dragon Slayer Jr. - Romancia (Japan) | flagged | blank-end | one colour since frame 1212; known issue: Blank or still pictures after 60 s |
 | Eidolon, The (Europe) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
 | Fantasy Zone II - The Tears of Opa-Opa (Japan) | flagged | blank-end | one colour since frame 15; known issue: Blank or still pictures after 60 s |
 | Fleet Commander II - Koukon no Kaiiki (Japan) | flagged | blank-end | one colour since frame 1893; known issue: Blank or still pictures after 60 s |
 | Garakuta (Japan) | flagged | blank-end | one colour since frame 375; known issue: Blank or still pictures after 60 s |
 | Girly Block (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
-| Hacker (Japan) | flagged | blank-end | one colour since frame 10; known issue: Blank or still pictures after 60 s |
-| Hai no Majutsushi (Japan) | flagged | no-start | There is no BASIC interpreter built i; known issue: Games that end on the built-in start screen |
+| Hacker (Japan) | flagged | frozen | picture unchanged since frame 49; known issue: Blank or still pictures after 60 s |
 | Hal Note (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
 | Koronis Rift (Europe) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
 | Mirai (Japan) | flagged | blank-end | one colour since frame 2; known issue: Blank or still pictures after 60 s |
-| Penguin-kun Wars 2 (Japan) | flagged | blank-end | one colour since frame 52; known issue: Blank or still pictures after 60 s |
+| Penguin-kun Wars 2 (Japan) | flagged | blank-end | one colour since frame 45; known issue: Blank or still pictures after 60 s |
 | Pro Yakyuu Family Stadium - Pennant Race (Japan) | flagged | frozen | picture unchanged since frame 70; known issue: Blank or still pictures after 60 s |
 | Professional Mahjong Gokuu (Japan) | flagged | frozen | picture unchanged since frame 529; known issue: Blank or still pictures after 60 s |
 | Sangokushi (Japan) | flagged | frozen | picture unchanged since frame 334; known issue: Blank or still pictures after 60 s |
@@ -722,7 +683,7 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Space Manbow (Japan) (Wii U Virtual Console) | flagged | blank-end | one colour since frame 1418; known issue: Blank or still pictures after 60 s |
 | Strategic Mars (Japan) | flagged | blank-end | one colour since frame 864; known issue: Blank or still pictures after 60 s |
 | Super Daisenryaku (Japan) | flagged | frozen | picture unchanged since frame 302; known issue: Blank or still pictures after 60 s |
-| Super Load Runner (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
+| Super Load Runner (Japan) | flagged | blank-end | one colour since frame 1; known issue: BASIC cartridges that still stop on the built-in BASIC |
 | Taiyou no Shinden - Asteka II (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
 | Tsurikichi Sanpei - Blue Marine Hen (Japan) | flagged | frozen | picture unchanged since frame 128; known issue: Blank or still pictures after 60 s |
 | Wizardry (Japan) | flagged | frozen | picture unchanged since frame 2; known issue: Blank or still pictures after 60 s |
@@ -732,14 +693,14 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Title | Status | Check | Notes |
 |---|---|---|---|
 | 1942 (Japan) | ok | ok |  |
-| A Ressha de Ikou MSX (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
+| A Ressha de Ikou MSX (Japan) | flagged | frozen | picture unchanged since frame 60; known issue: BASIC cartridges that still stop on the built-in BASIC |
 | AcroJet (Japan) | flagged | blank-end | one colour since frame 181; known issue: Blank or still pictures after 60 s |
 | Aleste (Japan) | flagged | blank-end | one colour since frame 4; known issue: Blank or still pictures after 60 s |
 | Alges no Yoku (Japan) | ok | ok |  |
 | American Soccer (Japan) | ok | ok |  |
 | Aoki Ookami to Shiroki Mejika - Genchou Hishi (Japan) | ok | ok |  |
 | Aoki Ookami to Shiroki Mejika - Genghis Khan (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
-| Arctic - Active Rail Playing (Japan) | flagged | blank-end | one colour since frame 689; known issue: Blank or still pictures after 60 s |
+| Arctic - Active Rail Playing (Japan) | ok | ok | one colour for the last 196 frames (a fade) |
 | Arkanoid II - Revenge of Doh (Japan) | ok | ok |  |
 | AshGuine - Densetsu no Seisenshi (Japan) | ok | ok |  |
 | AshGuine Story II - Kokuu no Gajou (Japan) | ok | ok |  |
@@ -758,14 +719,14 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Dragon Quest (Japan) | ok | ok |  |
 | Dragon Quest II (Japan) | ok | ok |  |
 | Dragon Slayer IV - Drasle Family (Japan) | ok | ok |  |
-| Dragon Slayer Jr. - Romancia (Japan) | ok | ok | one colour for the last 30 frames (a fade) |
+| Dragon Slayer Jr. - Romancia (Japan) | flagged | blank-end | one colour since frame 1212; known issue: Blank or still pictures after 60 s |
 | Druid (Japan) | ok | ok |  |
 | Dynamite Bowl (Japan) | ok | ok |  |
 | Eidolon, The (Europe) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
 | Elthlead (Japan) | ok | ok |  |
 | Empereur, L' (Japan) | ok | ok |  |
 | Europe Sensen (Japan) | ok | ok |  |
-| F-15 Strike Eagle (Japan) | ok | ok | one colour for the last 482 frames (a fade) |
+| F-15 Strike Eagle (Japan) | ok | ok |  |
 | Famicle Parodic (Japan) | ok | ok |  |
 | Family Billiards (Japan) | ok | ok |  |
 | Family Boxing - MSX Title Match (Japan) | ok | ok |  |
@@ -781,8 +742,8 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Gekitotsu Pennant Race - Pro Yakyuu, The (Japan) | ok | ok | one colour for the last 42 frames (a fade) |
 | Gekitotsu Pennant Race 2 (Japan) (English Menu) | ok | ok |  |
 | Girly Block (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
-| Hacker (Japan) | flagged | blank-end | one colour since frame 10; known issue: Blank or still pictures after 60 s |
-| Hai no Majutsushi (Japan) | flagged | no-start | There is no BASIC interpreter built i; known issue: Games that end on the built-in start screen |
+| Hacker (Japan) | flagged | frozen | picture unchanged since frame 49; known issue: Blank or still pictures after 60 s |
+| Hai no Majutsushi (Japan) | ok | ok |  |
 | Hal Note (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
 | Han Seimei Senki Andorogynus (Japan) | ok | ok |  |
 | Hard Ball (Japan) | ok | ok |  |
@@ -827,7 +788,7 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Out Run (Japan) | ok | ok |  |
 | Pac-Mania (Japan) | ok | ok |  |
 | Pachi Pro Densetsu (Japan) | ok | ok |  |
-| Penguin-kun Wars 2 (Japan) | flagged | blank-end | one colour since frame 52; known issue: Blank or still pictures after 60 s |
+| Penguin-kun Wars 2 (Japan) | flagged | blank-end | one colour since frame 45; known issue: Blank or still pictures after 60 s |
 | Predator (Japan) | ok | ok |  |
 | Pro Yakyuu Family Stadium - Pennant Race (Japan) | flagged | frozen | picture unchanged since frame 70; known issue: Blank or still pictures after 60 s |
 | Pro Yakyuu Fan - Telenet Stadium (Japan) | ok | ok |  |
@@ -853,7 +814,7 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Strategic Mars (Japan) | flagged | blank-end | one colour since frame 864; known issue: Blank or still pictures after 60 s |
 | Suikoden - Tenmei no Chikai (Japan) | ok | ok |  |
 | Super Daisenryaku (Japan) | flagged | frozen | picture unchanged since frame 302; known issue: Blank or still pictures after 60 s |
-| Super Load Runner (Japan) | flagged | no-start | This cartridge is a BASIC program.; known issue: BASIC cartridges need the original ROMs |
+| Super Load Runner (Japan) | flagged | blank-end | one colour since frame 1; known issue: BASIC cartridges that still stop on the built-in BASIC |
 | Super Rambo Special (Japan) | ok | ok |  |
 | Super Runner (Japan) | ok | ok |  |
 | Super Tritorn (Japan) | ok | ok |  |
@@ -891,34 +852,34 @@ Run 2026-12-22 with NesTest lrcompare, 1800 frames per game from power-on, compa
 
 Findings:
 
-- blueMSX starts through its machine's own BIOS, about 272 frames (its logo) before the cartridge runs, where BeamRacer's built-in BIOS starts the cartridge at once; the offsets are searched within ±300 frames. The scripted presses then land at different moments, and blueMSX publishes no input descriptors, so whether its pad reads the script as BeamRacer's does is not known. Pictures line up where no input matters (Lode Runner 0.97, Queen's Golf 0.96); RAM 0.94-0.98.
-- Moai no Hibou is garbled in BeamRacer from the first frames: a bug of ours, listed as a known issue.
+- blueMSX starts through its machine's own BIOS, about 272 frames (its logo) before the cartridge runs, where BeamRacer's built-in BIOS starts the cartridge at once (blueMSX has no option to skip it); the offsets are searched within ±300 frames, and the scripted presses then land at different moments. blueMSX's joystick is now matched by its descriptor names ("Joy Up", "1 / Coleco but.1" as trigger 1) and its keys through the keyboard device. Pictures line up where no input matters; RAM 0.94-0.98.
+- Moai no Hibou was garbled in BeamRacer from the first frames: the built-in BIOS's LDIRVM did not return HL = the VRAM address (fixed; docs/site/errata.md).
 
 | Result | Titles |
 |---|---|
-| close | 3 |
-| diverges | 17 |
+| close | 4 |
+| diverges | 16 |
 
 | Title | Result | Picture | Frame offset | RAM | Sound | Verdict | Note |
 |---|---|---|---|---|---|---|---|
+| Boogie Woogi Jungle (Japan) | close | 0.98 | 287 | 0.979 | 0.042 |  |  |
 | Doordoor (Japan) | close | 0.888 | 271 | 0.968 | 0.4 |  |  |
 | Lode Runner (Japan) | close | 0.973 | 298 | 0.976 | 0.76 |  |  |
-| Queen's Golf (Japan) | close | 0.963 | 300 | 0.975 | 0.033 |  |  |
-| 10-Yard Fight (Japan) | diverges | 0.502 | 272 | 0.964 | 0.96 | boot | BeamRacer took the Start press into the game; blueMSX is still on the menu (presses land at different moments) |
-| B.C.'s Quest (Japan) | diverges | 0.585 | -276 | 0.969 | 0.422 |  |  |
-| Boogie Woogi Jungle (Japan) | diverges | 0.617 | 287 | 0.978 | 0.012 |  |  |
-| Castle Excellent (Japan) | diverges | 0.81 | 271 | 0.973 | 0.43 |  |  |
-| Confused (Europe) | diverges | 0.305 | 299 | 0.939 | 0.96 |  |  |
+| Queen's Golf (Japan) | close | 0.974 | 300 | 0.976 | 0.088 |  |  |
+| 10-Yard Fight (Japan) | diverges | 0.783 | 272 | 0.967 | 1 | boot | BeamRacer took the Start press into the game; blueMSX is still on the menu (presses land at different moments) |
+| B.C.'s Quest (Japan) | diverges | 0.586 | -276 | 0.97 | 0.432 |  |  |
+| Castle Excellent (Japan) | diverges | 0.817 | 271 | 0.975 | 0.635 |  |  |
+| Confused (Europe) | diverges | 0.304 | 299 | 0.939 | 0.96 |  |  |
 | F16 Fighting Falcon (Japan) | diverges | 0.436 | 72 | 0.97 | 1 |  |  |
 | Galaga (Japan) | diverges | 0.769 | 256 | 0.971 | 0.381 |  |  |
-| Hades no Monsho (Japan) | diverges | 0.346 | 274 | 0.964 | 0.117 |  |  |
-| Hyper Sports 3 (Japan) | diverges | 0.441 | 296 | 0.968 | 0.248 |  |  |
+| Hades no Monsho (Japan) | diverges | 0.33 | 298 | 0.957 | 0.259 |  |  |
+| Hyper Sports 3 (Japan) | diverges | 0.442 | 296 | 0.968 | 0.248 |  |  |
 | King & Balloon (Japan) | diverges | 0.8 | 286 | 0.967 | 0.246 |  |  |
-| Moai no Hibou (Japan) | diverges | 0.143 | 273 | 0.953 | 0.178 | ours | garbled screen from the first frames on the built-in BIOS (known issue) |
-| Nemesis 2 (Japan, Europe) (En) (Alt) | diverges | 0.501 | 298 | 0.949 | 0.45 |  |  |
-| Pegasus (Japan) | diverges | 0.751 | -2 | 0.975 | 0.647 |  |  |
-| Senjyo (Japan) | diverges | 0.559 | 93 | 0.964 | 1 |  |  |
-| Star Command (Japan) | diverges | 0.211 | -300 | 0.936 | 0.8 |  |  |
+| Moai no Hibou (Japan) | diverges | 0.798 | 288 | 0.97 | 0.119 | boot | fixed: LDIRVM now returns the registers the original BIOS returns, and the title is drawn as in blueMSX; the rest is blueMSX's slower BIOS start (offset 288) |
+| Nemesis 2 (Japan, Europe) (En) (Alt) | diverges | 0.622 | 298 | 0.949 | 0.453 |  |  |
+| Pegasus (Japan) | diverges | 0.759 | -2 | 0.975 | 0.714 |  |  |
+| Senjyo (Japan) | diverges | 0.588 | 72 | 0.966 | 1 |  |  |
+| Star Command (Japan) | diverges | 0.213 | -300 | 0.938 | 0.92 |  |  |
 | Tank Battalion (Japan) | diverges | 0.833 | 299 | 0.969 | 0.2 |  |  |
 | Twin Bee (Japan) (Alt 3) | diverges | 0.552 | 90 | 0.958 | 0.234 |  |  |
 
@@ -928,33 +889,33 @@ Run 2026-12-22 with NesTest lrcompare, 1800 frames per game from power-on, compa
 
 Findings:
 
-- As for the MSX: blueMSX's BIOS start takes about 272 frames more and the presses land at different moments; not triaged further.
+- As for the MSX: blueMSX's BIOS start takes about 272 frames more and the presses land at different moments; its joystick is now matched by name. Not triaged further.
 
 | Result | Titles |
 |---|---|
-| close | 2 |
-| diverges | 18 |
+| close | 5 |
+| diverges | 15 |
 
 | Title | Result | Picture | Frame offset | RAM | Sound | Verdict | Note |
 |---|---|---|---|---|---|---|---|
+| Cockpit, The (Japan) | close | 0.935 | 299 | 0.985 | 0.629 |  |  |
+| Dynamite Bowl (Japan) | close | 0.967 | 284 | 0.986 | 0.102 |  |  |
 | Hal Note (Japan) | close | 0.865 | 277 | 0.879 | 1 |  |  |
-| Hole in One Special (Japan) | close | 0.853 | 298 | 0.981 | 0.036 |  |  |
-| 1942 (Japan) | diverges | 0.653 | 298 | 0.977 | 0.655 |  |  |
-| Aoki Ookami to Shiroki Mejika - Genghis Khan (Japan) | diverges | 0.226 | 118 | 0.841 | 0.179 |  |  |
-| Cockpit, The (Japan) | diverges | 0.509 | 299 | 0.983 | 0.325 |  |  |
+| Hole in One Special (Japan) | close | 0.945 | 298 | 0.983 | 0.038 |  |  |
+| Tsurikichi Sanpei - Tsuri Sennin Hen (Japan) | close | 0.969 | 283 | 0.986 | 0.846 |  |  |
+| 1942 (Japan) | diverges | 0.653 | 298 | 0.977 | 0.654 |  |  |
+| Aoki Ookami to Shiroki Mejika - Genghis Khan (Japan) | diverges | 0.227 | 92 | 0.841 | 0.214 |  |  |
 | Double Vision (Japan) | diverges | 0.231 | -300 | 0.89 | 0.4 |  |  |
-| Dynamite Bowl (Japan) | diverges | 0.584 | 283 | 0.985 | 0.117 |  |  |
-| Family Boxing - MSX Title Match (Japan) | diverges | 0.643 | -6 | 0.977 | 0.167 |  |  |
-| Ganbare Goemon! - Karakuri Douchuu (Japan) (Wii U Virtual Console) | diverges | 0.441 | 283 | 0.981 | 0.587 |  |  |
-| Kempelen Chess (Japan) | diverges | 0.286 | 298 | 0.976 | 0.222 |  |  |
-| Lupin Sansei - Babylon no Ougon Densetsu (Japan) | diverges | 0.599 | 298 | 0.982 | 0.247 |  |  |
+| Family Boxing - MSX Title Match (Japan) | diverges | 0.795 | -6 | 0.981 | 0.134 |  |  |
+| Ganbare Goemon! - Karakuri Douchuu (Japan) (Wii U Virtual Console) | diverges | 0.447 | 279 | 0.975 | 0.72 |  |  |
+| Kempelen Chess (Japan) | diverges | 0.72 | 298 | 0.976 | 0.28 |  |  |
+| Lupin Sansei - Babylon no Ougon Densetsu (Japan) | diverges | 0.701 | -11 | 0.983 | 0.127 |  |  |
 | Metal Gear 2 - Solid Snake (Japan) | diverges | 0.45 | 283 | 0.963 | 0.84 |  |  |
-| Nobunaga no Yabou - Sengoku Gunyuuden (Japan) | diverges | 0.841 | 283 | 0.875 | 0.24 |  |  |
-| Penguin-kun Wars 2 (Japan) | diverges | 0.194 | -30 | 0.944 | 0.241 |  |  |
+| Nobunaga no Yabou - Sengoku Gunyuuden (Japan) | diverges | 0.844 | 283 | 0.858 | 0.24 |  |  |
+| Penguin-kun Wars 2 (Japan) | diverges | 0.197 | -23 | 0.943 | 0.207 |  |  |
 | Rastan Saga (Japan) | diverges | 0.239 | 282 | 0.985 | 0.96 |  |  |
 | Sangokushi (Japan) | diverges | 0.799 | 291 | 0.986 | 0.296 |  |  |
 | Strategic Mars (Japan) | diverges | 0.182 | -300 | 0.943 | 0.16 |  |  |
-| Taiyou no Shinden - Asteka II (Japan) | diverges | 0.217 | 81 | 0.986 | 0.679 |  |  |
-| Tsurikichi Sanpei - Tsuri Sennin Hen (Japan) | diverges | 0.695 | 283 | 0.984 | 0.406 |  |  |
-| Xevious - Fardraut Saga (Japan) | diverges | 0.435 | 295 | 0.983 | 0.36 |  |  |
+| Taiyou no Shinden - Asteka II (Japan) | diverges | 0.196 | -300 | 0.979 | 0.76 |  |  |
+| Xevious - Fardraut Saga (Japan) | diverges | 0.721 | 300 | 0.984 | 0.784 |  |  |
 

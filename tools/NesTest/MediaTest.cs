@@ -36,6 +36,7 @@ static class MediaTest
         StateCopies();
         Files();
         _fail += MediaCdTest.Run();
+        _fail += MediaMusicStateTest.Run(Path.Combine(Path.GetTempPath(), "BeamRacer-mediatest-music-" + Environment.ProcessId));
         Console.WriteLine(_fail == 0 ? "mediatest: all passed" : $"mediatest: {_fail} FAILED");
         return _fail == 0 ? 0 : 1;
     }

@@ -11,8 +11,8 @@ Code: `src/NesEmu/Viewers/TasEditorForm.cs` (window), `src/NesEmu/Viewers/PianoR
 
 ## Where and which systems
 
-- **Desktop only, NES only.** Tools > TAS Editor..., File > Movie > TAS Editor..., or the hotkey **Ctrl+Shift+T** ("TAS
-  Editor" in Input > Controllers, buttons & hotkeys...). With another system loaded the hotkey says "The TAS editor is for NES
+- **Desktop only, NES only.** Tools > TAS Editor…, File > Movie > TAS Editor…, or the hotkey **Ctrl+Shift+T** ("TAS
+  Editor" in Input > Controllers, buttons & hotkeys…). With another system loaded the hotkey says "The TAS editor is for NES
   games" and the menu entries are hidden. Window title: "TAS Editor - <file>" ("(new project)" before the first save, `*` when
   there are unsaved changes).
 - Not available in RetroAchievements hardcore mode ("The TAS editor is disabled in RetroAchievements hardcore mode"), and not
@@ -29,10 +29,10 @@ otherwise it starts a new power-on project.
 
 | Menu | Items (shortcut) |
 |---|---|
-| **File** | New project (from power on) - New project from the current state - New project from the last movie (Movie menu) - Open movie (.nesmov / .fm2 / .bk2)... (Ctrl+O) - Save (Ctrl+S) - Save as... - Export FCEUX .fm2... - Export BizHawk .bk2... - Close |
-| **Edit** | Undo (Ctrl+Z) - Redo (Ctrl+Y) - Copy (Ctrl+C) - Paste (overwrite) (Ctrl+V) - Paste insert (Ctrl+Shift+V) - Cut (Ctrl+X) - Insert frame(s) (Insert) - Insert # frames... - Delete frame(s) (Ctrl+Delete) - Clone frame(s) (Ctrl+Insert) - Clear input (Delete) - Truncate movie after selection - Set marker... - Seek here - Select all (Ctrl+A) |
-| **Markers** | Set marker / edit note... (Ctrl+M) - Remove marker - Next marker (Ctrl+PageDown) - Previous marker (Ctrl+PageUp) |
-| **Branches** | Save branch... (Ctrl+B) - Load selected branch - Delete selected branch |
+| **File** | New project (from power on) - New project from the current state - New project from the last movie (Movie menu) - Open movie (.nesmov / .fm2 / .bk2)… (Ctrl+O) - Save (Ctrl+S) - Save as… - Export FCEUX .fm2… - Export BizHawk .bk2… - Close |
+| **Edit** | Undo (Ctrl+Z) - Redo (Ctrl+Y) - Copy (Ctrl+C) - Paste (overwrite) (Ctrl+V) - Paste insert (Ctrl+Shift+V) - Cut (Ctrl+X) - Insert frame(s) (Insert) - Insert # frames… - Delete frame(s) (Ctrl+Delete) - Clone frame(s) (Ctrl+Insert) - Clear input (Delete) - Truncate movie after selection - Set marker… - Seek here - Select all (Ctrl+A) |
+| **Markers** | Set marker / edit note… (Ctrl+M) - Remove marker - Next marker (Ctrl+PageDown) - Previous marker (Ctrl+PageUp) |
+| **Branches** | Save branch… (Ctrl+B) - Load selected branch - Delete selected branch |
 | **Options** | Pause at the end of the input log (on) - Re-sync the emulation after editing the past (auto-restore) (on) - Greenzone memory (128 / 256 / 512 / 1024 / 2048 MB; default 512 MB) - Autosave (Off / Every 1 / 2 / 5 / 10 min; default every 2 min) |
 
 Undo and Redo name the step they undo (for example "Undo Draw input"). The same editing items are on the grid's right-click
@@ -41,7 +41,7 @@ menu.
 ### Toolbar
 
 `|◀ Start` (pause and seek to frame 0) - `◀ Frame` (frame rewind) - **Play** / **Pause** - `Frame ▶` (pause and advance one
-frame) - **Frame:** box and **Seek** (or Enter) - **Record** - **P1**..**P4** (which pads recording overwrites; P3/P4 only with
+frame) - **Frame** box and **Seek** (or Enter) - **Record** - **P1**..**P4** (which pads recording overwrites; P3/P4 only with
 a Four Score) - **Follow cursor** (keep the playback cursor in view).
 
 The main window's hotkeys keep working while the editor has the focus (except while typing in a text box): Pause **P**, Frame
@@ -87,7 +87,7 @@ Use any NES ROM you may use freely, for example a homebrew game or one of the pu
 6. Press **Ctrl+B** to save a branch ("Branch 1"): it keeps the input log and the state at the cursor.
 7. Try a variant: change the A presses, play it, compare. Load the first attempt again from the **Branches** tab (double-click
    it, or **Load**).
-8. **Ctrl+S** saves the project as `<rom>.nesmov`. **File > Export FCEUX .fm2...** or **Export BizHawk .bk2...** for other
+8. **Ctrl+S** saves the project as `<rom>.nesmov`. **File > Export FCEUX .fm2…** or **Export BizHawk .bk2…** for other
    emulators.
 
 Autosave writes `<rom>.autosave.nesmov` in the saves folder every 2 minutes by default ("Autosaved ... at ...").
@@ -96,9 +96,9 @@ Autosave writes `<rom>.autosave.nesmov` in the saves folder every 2 minutes by d
 
 | Format | Open in the editor | Save / export | Movie menu (File > Movie) |
 |---|---|---|---|
-| `.nesmov` (BeamRacer) | yes | Save / Save as | Record from power on... / Record from now... / Play |
-| `.fm2` (FCEUX) | yes | Export FCEUX .fm2... | Play; Export last movie as FCEUX .fm2... |
-| `.bk2` (BizHawk) | yes | Export BizHawk .bk2... | Play; Export last movie as BizHawk .bk2... |
+| `.nesmov` (BeamRacer) | yes | Save / Save as | Record from power on… / Record from now… / Play |
+| `.fm2` (FCEUX) | yes | Export FCEUX .fm2… | Play; Export last movie as FCEUX .fm2… |
+| `.bk2` (BizHawk) | yes | Export BizHawk .bk2… | Play; Export last movie as BizHawk .bk2… |
 
 `.nesmov` version 2 stores markers, lag flags and branches (version 1 files still load). Opening an fm2 or bk2 lists any
 warnings in the status bar. A project opened from fm2 / bk2 is saved as `.nesmov` (Save asks for a name).

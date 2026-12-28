@@ -31,6 +31,7 @@ public static class ConsoleSystems
         ConsoleSystem.Msx2 => "MSX2",
         ConsoleSystem.FmTowns => "FM Towns",
         ConsoleSystem.Test => "Test core",
+        ConsoleSystem.Music => "Music",
         _ => Platforms.Find(s)?.Name ?? "Unknown system",
     };
 

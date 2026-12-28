@@ -14,12 +14,19 @@ BeamRacer keeps two kinds of save:
   also writes it when the game is closed, another game opens, or the app exits.
 - File: `saves\<game>.sav` in the data folder (`.srm` for Super NES games; plugin platforms may use their own extension).
   A changed Famicom Disk System disk is kept as `<game>.fds.sav`; the original `.fds` file is never written.
+- A Sega CD save file can be in the built-in BIOS's layout or Sega's. When a save changes from one layout to the other, the
+  file as it was is kept beside it: `<game>.sav.sega.bak` for Sega's layout, `<game>.sav.beamracer.bak` for the built-in one.
+  There is one copy per layout, and a change back never replaces the copy of the other layout. An earlier version kept one `<game>.sav.bak` for every layout; this version neither reads nor changes it, so keep it or delete it by hand.
+- If a save cannot be written (a file locked by another program, a full disk, a backup that cannot be copied), the app shows
+  one notice for each file that fails, and keeps trying every few seconds while it runs. Closing a game, opening another or quitting
+  writes what is pending at once. The save is written once the write works.
+  See [Troubleshooting](troubleshooting.md#a-save-could-not-be-written).
 - A patched game (ROM + patch chosen in the menu or library) has its own battery save, under the patched game's name.
-- **File > Battery Save > Export...** writes the current game's save to a file of your choice; **Import...** loads a `.sav`
+- **File > Battery Save > Export…** writes the current game's save to a file of your choice; **Import…** loads a `.sav`
   or `.srm` file into it. Import checks the size ("the size must match"), asks before overwriting and resets the game.
   **Open saves folder** opens `saves`.
-- Android: ☰ > **Game** > **Battery saves**: **Export battery save...**, **Import battery save...**, and **Export all saves
-  (.zip)...** / **Import all saves (.zip)...** for moving everything to another phone.
+- Android: ☰ > **Game** > **Battery saves**: **Export battery save…**, **Import battery save…**, and **Export all saves
+  (.zip)…** / **Import all saves (.zip)…** for moving everything to another phone.
 - In netplay, a game received from the host keeps its battery save in memory for the session only.
 
 ## Save states
@@ -52,9 +59,13 @@ Not available:
 | System | Rule (from the code) |
 |---|---|
 | NES / Famicom / FDS | Versioned format: states from older versions load; a state from a newer version is refused ("This save state was made by a newer version of the emulator"). |
-| Game Boy, Super NES, GBA, Master System / Game Gear, Mega Drive / 32X / Sega CD | The state records its layout; a state made by a build whose layout differs is refused ("Save state is from another build"). |
+| Super NES | Versioned format, as for the NES: states from older versions load, back to the first Super NES states (checked with a state of each of the 11 earlier save-state layouts; the game then runs on as this version runs it, which can differ from the version that saved it where the timing was fixed); a state from a newer version loads too, without what that version added, unless its format version is newer ("This save state was made by a newer version of the emulator"). |
+| Game Boy, GBA, Master System / Game Gear, Mega Drive / 32X / Sega CD | The state records its layout; a state made by a build whose layout differs is refused ("Save state is from another build"). |
 | Plugin platforms | A state from a newer plugin version is refused ("This save state was made by a newer ... plugin (...): update the plugin"). |
 | All | A state of another game is refused ("Save state is for another game" / "This save state belongs to a different ROM"). |
+
+A Sega CD state made by a build from before the drive and decoder change does not load, auto states included: it is refused
+with "This Sega CD save state was made by an earlier build". The game's battery save is kept, so the game's own saves still load.
 
 Battery saves do not change between versions. Before updating BeamRacer in the middle of a game, make sure the game's own
 save is up to date; do not rely on states to carry progress across updates.
@@ -78,8 +89,10 @@ Besides the ten slots, BeamRacer keeps automatic states of each game, in files o
 
 They are ordinary states: the same format, versioned the same way, with the same thumbnail, written through a temporary
 file that then replaces the old one, so a failed write keeps the previous state. None is written in RetroAchievements
-hardcore, as a netplay guest, while a movie plays, for NES music (NSF) or a game kept in memory only; Close game then says
-why ("No auto state: ...").
+hardcore, as a netplay guest, while a movie plays, for an NSF file (it plays in the NSF player, which keeps no states) or a
+game kept in memory only; Close game then says why ("No auto state: ..."). A music file in the music player has them like
+any other game: its auto states keep the track and the position, and Resume loads them (a playlist's state names the entry
+and the track, so it also resumes after the app restarts).
 
 ## Close game
 
@@ -98,8 +111,8 @@ Desktop **File > Close game** (Ctrl+W); Android ☰ > **Game** > **Close game**.
 Mirrors battery saves and states with a folder you choose, for example a Google Drive, OneDrive or Syncthing folder,
 so two PCs, or a PC and a phone, share saves.
 
-- Desktop: **File > Battery Save > Sync folder...**, **Sync now**, **Stop syncing**.
-- Android: ☰ > **Sync & box art** > **Choose sync folder...**, **Sync now**, **Stop syncing** (the folder is granted through
+- Desktop: **File > Battery Save > Sync folder…**, **Sync now**, **Stop syncing**.
+- Android: ☰ > **Sync & box art** > **Choose sync folder…**, **Sync now**, **Stop syncing** (the folder is granted through
   the Android folder picker).
 
 What it does:

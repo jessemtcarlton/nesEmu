@@ -44,11 +44,26 @@ disk interface (or the FM unit), 3 = 64 KB RAM; MSX2 0 = BIOS, 1 = cartridge, 3 
 **Built-in firmware.** The BIOS image holds the documented jump table (each entry a `JP` to a small stub whose first byte is the
 trap) and the real Z80 interrupt handler at 0038h (it calls H.KEYI and, on the VDP's frame interrupt, H.TIMI, then the key scan
 and the timer). Before each CPU step the machine runs the C# routine of a trap address in a firmware ROM the CPU sees. A trap is
-skipped while an interrupt will be accepted, so the order of events stays what it is on the hardware. There is no BASIC
-interpreter: once the cartridges' INIT routines have run, the BIOS shows its own start screen ("There is no BASIC interpreter
-built in"). If a tape holds a machine-code file, the BIOS loads and runs it (what `BLOAD"CAS:",R` does). If a disk is in, its
-boot sector runs, or BeamRacer DOS starts the program named in AUTOEXEC.BAT, or the disk's only .COM file. Disks that start a
-BASIC program say so on the start screen.
+skipped while an interrupt will be accepted, so the order of events stays what it is on the hardware. Once the cartridges'
+INIT routines have run, a BASIC cartridge runs in the built-in MSX-BASIC; otherwise the tape's first file starts (a BASIC
+program as `RUN"CAS:"` would run it, machine code as `BLOAD"CAS:",R` does), or the BIOS shows its own start screen. If a disk
+is in, its boot sector runs, or BeamRacer DOS starts the program named in AUTOEXEC.BAT, or the disk's only .COM file, or
+AUTOEXEC.BAS runs in the built-in BASIC.
+
+**Built-in MSX-BASIC.** Written from the MSX-BASIC reference manuals' statement and function descriptions, the MSX Technical
+Handbook's description of the program text (the token table, the number forms 0Bh-1Fh, the line links), of the variable and
+array layouts and of the work area's BASIC pointers (TXTTAB, VARTAB, ARYTAB, STREND, FRETOP, MEMSIZ, STKTOP), and of what a
+cartridge's CALL handler is given (PROCNM, HL at the text, CHRGTR and SYNCHR, carry for "not mine"). No BASIC ROM was read or
+run to write it. What games showed, and what is assumed:
+
+- String constants and DATA strings are not copied: the variable's descriptor points into the program text, as programs that
+  assign many literals with little string space (Renju & Ojama Dogs, Gang Master) need.
+- `INTERVAL` is not a token: the tokenizer finds INT and VAL inside it, so it is stored as INT, "ER", VAL; `OUTPUT` is OUT, PUT.
+  Seen in Pairs, Rotors and Scope On.
+- `@` in PRINT USING is a whole-string field like `&` (Scope On's score line; unverified beyond that game).
+- CINT and integer conversion truncate (unverified); each statement's cost in Z80 cycles is an estimate (unverified).
+- Cartridge CALL handlers that jump into the original BASIC ROM's interior (Super Billiards jumps to 1C3Ah, which is not a
+  documented entry) cannot run: those games need the original ROMs.
 
 **V9938.** Commands run in the CPU's time, one byte or dot per unit, each unit costing the CPU cycles that Grauw's measured
 throughput implies for that command (sprites on, off, screen off). LINE, SRCH, PSET and POINT are estimates (unverified). The
@@ -56,8 +71,19 @@ picture is 256 wide, or 512 when any line of the frame is in a 512-dot mode (TEX
 are then doubled, the way the PC Engine core makes mixed-width frames. 192 or 212 lines, 424 with interlace and alternate pages.
 
 **Settled by games** (docs/site/errata.md): the BIOS's VDP routines (WRTVDP, SETRD, SETWRT, RDVRM, WRTVRM, FILVRM, LDIRMV,
-LDIRVM, DISSCR, ENASCR) end with interrupts enabled; INIT is called the way CALSLT calls, so a cartridge whose INIT lies in
+LDIRVM, DISSCR, ENASCR) end with interrupts enabled; LDIRVM returns HL = the VRAM address and DE past the source (Moai no
+Hibou steps through the pattern table with them), LDIRMV / FILVRM return BC = 0, LDIRVM and LDIRMV leave F = 44h, FILVRM leaves
+F = 43h on the MSX2 and F as it was on the MSX1 (black-box runs of the MSX1 BIOS A317E6B4, the MSX2 main ROM with SUB-ROM
+CE4C43DD and the Japanese MSX2 with SUB-ROM 72E67D23 agree on the registers except FILVRM's F), SETRD / SETWRT the address port's last byte
+in A (values seen by running the original MSX1 BIOS as a black box); the SETxxx screen routines change only R1's mode bits, keeping the display, the
+interrupt enable and the sprite bits, the MSX1's INIxxx turn the display on as well, the MSX2's INIxxx and CHGMOD set R1 = 60h |
+mode | sprite bits (seen the same way; Jyan Friend turns the VDP interrupt off around SETGRP); INIT is called the way CALSLT calls, so a cartridge whose INIT lies in
 page 0 starts there (Sparkie, Crazy Train), with a plain cartridge shown again in page 0.
+
+The msx-set re-record that came with FILVRM's MSX1 flags (9 titles, RAM hashes only) changes no game's path: run in lockstep
+against the old 44h for 3000 frames, no bus read differs in any of the 9; the first differing write is a saved copy of F, pushed by
+the built-in BIOS's interrupt handler (8 titles) or by the game's own PUSH AF (Formation Z), so a stale stack byte enters the
+RAM hash.
 
 **Unverified details** (marked in the code): the line interrupt's place in the line and its use of R23; sprites following R23;
 GRAPHIC 5's sprite colour split; GRAPHIC 7's fixed sprite colours; the command unit costs of LINE, SRCH, PSET and POINT; the

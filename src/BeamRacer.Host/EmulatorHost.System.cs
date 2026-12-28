@@ -51,6 +51,8 @@ public sealed partial class EmulatorHost
     byte[]? _pmBios;
     /// <summary>Battery RAM as last written to the save file (EmuLock): the Game Boy's clock alone does not make a save due.</summary>
     byte[]? _cartSaved;
+    /// <summary>The layout of the Sega CD save on disk (EmuLock): a write in another layout keeps the old file as .bak.</summary>
+    readonly NesCore.Sync.SaveLayoutGuard _cartLayout = MegaCd.NewLayoutGuard();
 
     /// <summary>Game Boy model for the next Game Boy game (Emulation settings).</summary>
     public volatile GbModel GbModelSetting = GbModel.Auto;
@@ -153,6 +155,8 @@ public sealed partial class EmulatorHost
 
     void CopyShownFrame()
     {
+        HdShownNarrow = (0, 0); // set again below while a narrow artwork's HD picture is shown
+        FrontFrameNumber = Interlocked.Read(ref FramesRun); // the signal stage's frame (EmulatorHost.Display.cs)
         if (CopyGlassesFrame()) return; // a 3-D glasses game in a 3-D view (EmulatorHost.Stereo.cs)
         if (NesActive)
         {
@@ -196,16 +200,33 @@ public sealed partial class EmulatorHost
         if (w > Ppu.Width)
         {
             // the Virtual Boy's 384 / 768-pixel lines: squeezed into Front (the scanline and CRT filters draw that, one scanline
-            // per console line) and exact at 3x in the HD picture, which the renderers draw over the same area
+            // per console line) and exact at 3x in the HD picture, which the renderers draw over the same area; a Game & Watch
+            // unit's artwork brings its own HD picture, resampled from the full-size pictures (GwArtwork)
             const int Hw = FrontFrame.MaxWideWidth, Hh = Ppu.Height * FrontFrame.WideScale;
             if (HdFront.Length != Hw * Hh) HdFront = new uint[Hw * Hh];
             var front = System.Runtime.InteropServices.MemoryMarshal.Cast<int, uint>(Front.AsSpan());
-            FrontFrame.SqueezeWide(c.FrameBuffer, w, h, front, HdFront);
+            var artHd = ReferenceEquals(c, Gw) ? Gw.ArtworkHd : null;
+            FrontFrame.SqueezeWide(c.FrameBuffer, w, h, front, artHd != null ? default : HdFront);
+            if (artHd != null) artHd.AsSpan(0, Math.Min(artHd.Length, HdFront.Length)).CopyTo(HdFront);
             HdW = Hw; HdH = Hh; HdScale = FrontFrame.WideScale; HdValid = true; HdIsConsolePicture = true;
             return;
         }
-        HdValid = false;
         FrontFrame.Copy(c.FrameBuffer, w, h, Front);
+        // a narrow Game & Watch unit's artwork (Multi Screen, 194 wide) brings an HD picture at 3x its own size: placed where the
+        // front's columns are, the renderers show it sharp at the picture's aspect
+        if (ReferenceEquals(c, Gw) && Gw.ArtworkHd is { } narrowHd)
+        {
+            const int Hw = FrontFrame.MaxWideWidth, Hh = Ppu.Height * FrontFrame.WideScale;
+            if (HdFront.Length != Hw * Hh) HdFront = new uint[Hw * Hh];
+            var placed = FrontFrame.PlaceNarrowHd(narrowHd, Gw.ArtworkHdWidth, HdFront);
+            if (placed.H > 0)
+            {
+                HdW = Hw; HdH = Hh; HdScale = FrontFrame.WideScale; HdValid = true; HdIsConsolePicture = true;
+                HdShownNarrow = placed;
+                return;
+            }
+        }
+        HdValid = false;
     }
 
     /// <summary>Emulation &gt; Virtual Boy: how the two eyes are shown. The running picture is composed again at once (so a paused
@@ -303,8 +324,9 @@ public sealed partial class EmulatorHost
         if (system == ConsoleSystem.Atari8Bit) { InstallA8(path, patchPath); return; } // EmulatorHost.Atari8.cs
         if (RomFiles.IsMsx(system)) { InstallMsx(system, path, patchPath); return; } // cartridges, tapes, disks: EmulatorHost.Msx.cs
         if (system == ConsoleSystem.SegaCd) { InstallMcd(path); return; } // a disc (no patches): EmulatorHost.SegaCd.cs
-        if (system == ConsoleSystem.PcEngineCd) throw new InvalidDataException("PC Engine CD-ROM discs are not emulated yet.");
+        if (system == ConsoleSystem.PcEngineCd) { InstallPceCd(path); return; } // a disc on BeamRacer's System Card: EmulatorHost.PceCd.cs
         if (system == ConsoleSystem.FmTowns) { InstallTowns(path, null); return; } // CD and floppy images: EmulatorHost.FmTowns.cs
+        if (system == ConsoleSystem.Music) { InstallMusic(path); return; } // music rips and playlists: EmulatorHost.Music.cs
         var file = RomImage.Read(File.ReadAllBytes(path), path, RomFiles.Extensions(system), patchPath == null ? null : File.ReadAllBytes(patchPath),
             patchPath == null ? null : Path.GetFileName(patchPath), system == ConsoleSystem.SuperNes);
         switch (system)
@@ -358,14 +380,18 @@ public sealed partial class EmulatorHost
         InstallCartCore(Gb, () => { Gb.RequestedModel = model; Gb.Load(image, boot); }, image, path, patchPath, ephemeralName, patchStatus);
 
     /// <summary>Starts a Super NES game (<paramref name="pal"/>: the video standard, null = the cartridge's).</summary>
-    void InstallSnes(byte[] image, bool? pal, string? path, string? patchPath, string? ephemeralName, string? patchStatus)
+    /// <summary><paramref name="netplay"/>: a joiner's game runs without its MSU-1 files (EmulatorHost.NetplayGame.cs: the host's
+    /// game has none, and netplay can't check that both players have the same files).</summary>
+    void InstallSnes(byte[] image, bool? pal, string? path, string? patchPath, string? ephemeralName, string? patchStatus, bool netplay = false)
     {
         // a Sufami Turbo or Satellaview game: its BIOS and slot B game (EmulatorHost.SnesAddOn.cs); slot B stays empty in netplay
         var (bios, slotB, slotBName) = SnesAddOnFor(image, path, ephemeralName == null);
         InstallCartCore(Snes, () =>
         {
             Snes.RegionOverride = pal; Snes.AddOnBios = bios; Snes.SufamiSlotB = slotB;
+            Snes.MsuMedia = netplay || path == null ? null : SnesMsuMedia.ForPath(path); // the MSU-1 files beside the game (SnesCore/SnesMsuMedia.cs)
             Snes.Load(image);
+            if (Snes.MsuMedia?.Refusal is { } refusal) Notice?.Invoke(refusal); // an MSU-1 file too big to read (SnesCore/SnesMsuMedia.cs)
             _slotBName = slotB == null ? null : slotBName;
         }, image, path, patchPath, ephemeralName, patchStatus);
     }
@@ -396,9 +422,14 @@ public sealed partial class EmulatorHost
         lock (EmuLock) _pmBios = bios;
     }
 
-    /// <summary>Starts a Game &amp; Watch program (no BIOS, no battery: the unit forgets everything when its batteries come out).</summary>
-    void InstallGw(byte[] image, string? path, string? patchPath, string? ephemeralName, string? patchStatus) =>
-        InstallCartCore(Gw, () => Gw.Load(image), image, path, patchPath, ephemeralName, patchStatus);
+    /// <summary>Starts a Game &amp; Watch program (no BIOS, no battery: the unit forgets everything when its batteries come out), with
+    /// the unit's artwork when its .mgw package is found (EmulatorHost.GameAndWatch.cs).</summary>
+    void InstallGw(byte[] image, string? path, string? patchPath, string? ephemeralName, string? patchStatus)
+    {
+        var art = FindGwArtwork(image, path);
+        InstallCartCore(Gw, () => Gw.Load(image, art), image, path, patchPath, ephemeralName, patchStatus);
+        if (GwArtworkMapped) Notice?.Invoke(GwArtworkStatus); // a game without a map shows the grid without a word
+    }
 
     /// <summary>Starts a Mega Drive game. <paramref name="regionName"/>: the file name the region rules read when the header allows
     /// several regions. The image is kept as the 68000 sees it (an .smd dump de-interleaved): what RetroAchievements hashes.</summary>
@@ -481,6 +512,8 @@ public sealed partial class EmulatorHost
             Paused = false;
             Interlocked.Exchange(ref FramesRun, 0);
         }
+        _saves.Flush(all: true); // the battery save staged above, written outside EmuLock
+        RaiseFaultNotice();
         ClearAudio();
         if (ephemeralName == null) AchievementsRomLoaded();
         else Achievements?.UnloadGame();
@@ -502,6 +535,7 @@ public sealed partial class EmulatorHost
         AttachKeyboard();
         _gameImage = null; _cartSaved = null; _gbaBios = null; _pmBios = null;
         Md.CloseDiscs(); // a Sega CD game's files
+        Snes.CloseMsu(); // a Super NES game's MSU-1 files (SnesCore/SnesMsuMedia.cs)
         lock (FrontLock) HdValid = false;
     }
 
@@ -518,9 +552,9 @@ public sealed partial class EmulatorHost
         try
         {
             var p = SavePathFor(RomName, c.System);
-            if (c.HasBattery && RomPath != null && File.Exists(p))
+            if (c.HasBattery && RomPath != null && _saves.Read(p) is { } save) // as staged, if a write is pending (the same lock)
             {
-                c.LoadBatteryRam(File.ReadAllBytes(p));
+                c.LoadBatteryRam(save);
                 if (c is GameBoy gb)
                 {
                     long saved = gb.BatterySavedUnixTime, now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
@@ -541,8 +575,10 @@ public sealed partial class EmulatorHost
         SaveCbmMedia();
         SaveSlotBBattery();
         if (!c.HasBattery || RomPath == null || c.GetBatteryRam() is not { } data) return;
-        Directory.CreateDirectory(Settings.SaveDir);
-        NesCore.Sync.SaveSync.WriteAtomic(SavePathFor(RomName, c.System), data);
+        string path = SavePathFor(RomName, c.System);
+        var copy = (byte[])data.Clone(); // staged: the write happens outside EmuLock, from this copy
+        if (c.System == ConsoleSystem.SegaCd) _saves.Stage(path, copy, _cartLayout, (int)MegaCd.LayoutOf(copy));
+        else _saves.Stage(path, copy);
         _cartSaved = (byte[]?)c.BatteryRam?.Clone();
     }
 

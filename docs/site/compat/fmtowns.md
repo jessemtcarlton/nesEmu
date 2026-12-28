@@ -6,5 +6,36 @@
 
 Titles are the No-Intro names of the files in the set that was swept. No game data is stored here. See [compatibility statuses](../index.md#compatibility-statuses) for what each status means.
 
-Not yet swept.
+## FM Towns
+
+Swept 2026-12-27 with NesTest fmtownssweep, 60 s per disc, original ROMs. Source: NesTest fmtownssweep --json.
+
+| Status | Titles | Share |
+|---|---|---|
+| ok | 7 | 77.8% |
+| flagged | 2 | 22.2% |
+| fails | 0 | 0.0% |
+| unsupported | 0 | 0.0% |
+| total | 9 | |
+
+### Not ok
+
+| Title | Status | Check | Notes |
+|---|---|---|---|
+| Deep (Japan) | flagged | no-start | no IPL4 boot sector at the disc's start: the boot ROM goes on to the floppy drives |
+| Sensual Angels (Japan) | flagged | no-start | no IPL4 boot sector at the disc's start: the boot ROM goes on to the floppy drives |
+
+### All titles (9)
+
+| Title | Status | Check | Notes |
+|---|---|---|---|
+| CG Syndicate Vol. 1 - Lisa Northpoint (Japan) (EnJa) | ok | ok | started; 35 pictures in the last 30 s |
+| Deep (Japan) | flagged | no-start | no IPL4 boot sector at the disc's start: the boot ROM goes on to the floppy drives |
+| Image Fight (1990)(Ving)(Jp-En) | ok | ok | started; 14 pictures in the last 30 s, CD-DA played |
+| Libido7 (1994)(Libido)(Jp) | ok | ok | started; 32 pictures in the last 30 s |
+| Nova - Miirareta Shitai (Japan) | ok | ok | started; 2 pictures in the last 30 s |
+| Secre Volume I - Naoko Iijima (Japan) | ok | ok | started; a still picture that answered the mouse |
+| Sensual Angels (Japan) | flagged | no-start | no IPL4 boot sector at the disc's start: the boot ROM goes on to the floppy drives |
+| Wrestle Angels Special (1994)(Great)(Jp) | ok | ok | started; 27 pictures in the last 30 s |
+| Youju Senki AD2048 (Adult)(19xx)(DO)(Jp) | ok | ok | started; a still picture that answered the mouse |
 

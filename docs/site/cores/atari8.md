@@ -12,6 +12,18 @@ documents and black-box observation only; provenance and sources: [`docs/cleanro
 The 400/800/XL/XE computers (`A8/Atari8*.cs`) are a built-in system (`ConsoleSystem.Atari8Bit`), not a plugin platform,
 because they need the shared keyboard and media layers the plugin SDK does not carry (as the Commodore machines).
 
+![Atari 2600 and 7800: the shared 6502 core with the TIA, RIOT and cartridges, MARIA and POKEY on the 7800, registered through AtariPlugin](../img/diagrams/core-atari-tia.png)
+
+Diagram source: [`diagrams/core-atari-tia.txt`](../diagrams/core-atari-tia.txt); the code it was drawn from is listed under the picture.
+
+![Atari 5200 and 400/800/XL/XE: the AnticMachine (6502, ANTIC, GTIA, POKEY) shared by both, with the 5200 cartridge and firmware and the computers' OS, cartridges, disk drive and recorder](../img/diagrams/core-atari-antic.png)
+
+Diagram source: [`diagrams/core-atari-antic.txt`](../diagrams/core-atari-antic.txt); the code it was drawn from is listed under the picture.
+
+![Atari Lynx: the 65SC02 on 64 KB of RAM with Suzy, Mikey and its sound, the boot ROM and the cartridge read through Suzy](../img/diagrams/core-lynx.png)
+
+Diagram source: [`diagrams/core-lynx.txt`](../diagrams/core-lynx.txt); the code it was drawn from is listed under the picture.
+
 ## At a glance
 
 | Item | 2600 | 5200 | 7800 | Lynx |
@@ -63,7 +75,12 @@ slot, XEGS 32-128 KB; `.car` headers or raw dumps by size). The keyboard (`Atari
 the frame's key bits are scanned the way POKEY does (key code, Shift, Control, debounce, the keyboard and Break interrupts);
 START / SELECT / OPTION reach CONSOL. The media layer holds disk drive 1 and the program recorder (`MediaBay`): disks are
 `.atr` (writes go to the overlay) and `.atx` track images (`AtariDisk.cs`: phantom sectors by the angle of the disk, missing
-sectors, weak bytes, the head's track), tapes `.cas`; `.xex` binary load files are loaded by the OS.
+sectors, weak bytes, the head's track), tapes `.cas`; `.xex` binary load files are loaded by the OS. A zip of KryoFlux flux
+dumps ("NN.S.raw" track files, the preservation sets' "(Kryoflux)" zips) opens as the disk it holds: `AtariFlux.cs` decodes
+each track's FM recording (ID and data marks, CRCs, the 810's complemented data bytes) over all the dump's turns into an
+`.atx` track image in memory, so each sector keeps its angle, a sector whose CRC fails on every turn reads as a CRC error and
+one that reads differently from turn to turn as weak. A 96 tpi dump's half tracks are left out by their IDs. Enhanced
+density (MFM, the 1050) is not decoded.
 
 The OS is BeamRacer's (`Atari8Os.cs` builds the 16 KB image; `Atari8.Os.cs`, `Atari8.Cio.cs` are its routines, run as traps):
 the documented vectors and RAM variables, the cold / warm start, the boot (cartridge init, disk boot through the boot header,
@@ -74,7 +91,16 @@ handler loaded from disk is called as 6502 code), and its handlers: E: (the scre
 control characters, insert / delete, the record on Return), S: (graphics 0-15 with the text window; PLOT, LOCATE, DRAWTO
 (XIO 17); XIO 18 fill is drawn as a line), K: (ATASCII with Caps and inverse), C: (reading records), P: (absent). The
 vertical blank keeps the shadows, the clock, the five timers and key repeat. There is no BASIC; the original OS and BASIC
-can be set (unverified).
+can be set (unverified: no original ROM was at hand). A BASIC of BeamRacer's own (the tokenised program format SAVE writes,
+the statements and the BCD floating point the manuals document) is feasible clean-room, as the C64's is, but only one title of
+the sets at hand needs it (Air Rescue I), so it is not built yet.
+
+Optional enhancement, off by default ([manual](../manual/enhancements.md)): **Overclock CPU** (`Atari8.Enhance.cs`,
+`AnticMachine.RunHeldTime`). At the start of line 248 (before the VBI) the 6502 runs on for 25, 50 or 100% of a frame's
+cycles while time stands still: bus cycles do not tick ANTIC, GTIA or POKEY, and neither ANTIC's DMA nor WSYNC stalls the
+CPU. It ends at a WSYNC write, a pending NMI or a jammed CPU; not in the first 180 frames; refused in hardcore mode. There is
+no sprite-limit option: GTIA draws its four players and four missiles on every line, so there is no per-line limit to lift.
+The 5200 shares `AnticMachine` but has no enhancement (it is a plugin platform, outside the hosts' enhancement settings).
 
 ## 7800
 

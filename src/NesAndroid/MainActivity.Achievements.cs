@@ -122,7 +122,7 @@ public partial class MainActivity
         }
         if (on && _host.IsLoaded && s.GameId != 0)
             new AlertDialog.Builder(this)!.SetTitle("Hardcore mode")!
-                .SetMessage("Turning on hardcore mode restarts the game. Unsaved progress is lost.")!
+                .SetMessage(HardcoreRules.Caption + " Unsaved progress is lost.")!
                 .SetPositiveButton("Restart", (_, _) => Apply())!
                 .SetNegativeButton("Cancel", (_, _) => RefreshPanel())!.Show();
         else Apply();

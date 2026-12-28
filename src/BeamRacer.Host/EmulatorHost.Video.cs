@@ -43,7 +43,7 @@ public sealed partial class EmulatorHost
         {
             if (!_core.IsLoaded) throw new InvalidOperationException("No game loaded");
             if (_video != null) throw new InvalidOperationException("A recording is already running");
-            if (Nsf != null) throw new InvalidOperationException("The NSF player has no picture to record");
+            if (MusicMode) throw new InvalidOperationException("The music player has no picture to record");
             fps = VideoTiming.ExactFrameRate(_core);
             rate = _core.SampleRate;
             channels = _core.AudioChannels; // the console's own sound: stereo for the Game Boy, Super NES and GBA, whatever the Mono setting
@@ -115,6 +115,7 @@ public sealed partial class EmulatorHost
         ArgumentNullException.ThrowIfNull(movie);
         IConsoleCore core = MakeRenderCore(movie);
         using var owned = core as PluginConsoleCore; // a plugin platform's copy is the render's own (the built-in cores hold nothing to free)
+        using var msuRelease = core is SnesCore.Snes snesRender ? new SnesRenderRelease(snesRender) : null; // the render's MSU-1 files
         var (w, h) = (core.FrameWidth, core.FrameHeight);
         if (core.System == ConsoleSystem.SuperNes || RomFiles.HasWidePicture(core.System) || (core is PluginConsoleCore && (w > Ppu.Width || h > Ppu.Height)))
             (w, h) = (Ppu.Width, h > Ppu.Height ? h / 2 : h); // hi-res / 320-wide frames: at 256
@@ -140,8 +141,14 @@ public sealed partial class EmulatorHost
         catch (UnauthorizedAccessException) { }
     }
 
+    /// <summary>Closes a render's MSU-1 files when the render is done (the render's core is its own, not the game on screen).</summary>
+    sealed class SnesRenderRelease(SnesCore.Snes snes) : IDisposable
+    {
+        public void Dispose() => snes.CloseMsu();
+    }
+
     /// <summary>A new core with the running game loaded (from its file), for <see cref="RenderMovie"/>.</summary>
-    IConsoleCore MakeRenderCore(Movie movie)
+    internal IConsoleCore MakeRenderCore(Movie movie)
     {
         string? rom, patch;
         ConsoleSystem running;
@@ -153,7 +160,7 @@ public sealed partial class EmulatorHost
         lock (EmuLock)
         {
             if (!_core.IsLoaded) throw new InvalidOperationException("No game loaded");
-            if (Nsf != null) throw new InvalidOperationException("Movies of the NSF player cannot be rendered");
+            if (MusicMode) throw new InvalidOperationException("Movies of the music player cannot be rendered");
             rom = RomPath; patch = PatchPath; running = _core.System; model = Gb.RequestedModel; image = _gameImage; gbaBios = _gbaBios; pmBios = _pmBios;
             spriteLimit = Nes.Ppu.RemoveSpriteLimit; oam = Nes.Ppu.EmulateOamCorruption; snesPal = Snes.IsPal;
             smsPal = Sms.Pal; smsJapan = Sms.Japanese; smsFm = Sms.FmUnit;
@@ -175,9 +182,18 @@ public sealed partial class EmulatorHost
             switch (running)
             {
                 case ConsoleSystem.SuperNes:
-                    var s = new SnesCore.Snes { SampleRate = 48000, RegionOverride = snesPal };
+                {
+                    // the game's MSU-1 files, as live playback has them: the render must have the chip exactly when the movie did
+                    var s = new SnesCore.Snes { SampleRate = 48000, RegionOverride = snesPal, MsuMedia = rom == null ? null : SnesCore.SnesMsuMedia.ForPath(rom) };
                     s.Load(image);
+                    if ((s.Msu != null) != movie.MsuChip)
+                    {
+                        s.CloseMsu();
+                        throw new InvalidDataException("This movie was recorded " + (movie.MsuChip ? "with" : "without") + " the game's MSU-1 files, and the files beside the game now differ: " +
+                                                       "the render would not match the movie.");
+                    }
                     return s;
+                }
                 case ConsoleSystem.GameBoyAdvance:
                     var a = new GbaCore.Gba { SampleRate = 48000 };
                     a.Load(image, gbaBios);
@@ -219,6 +235,18 @@ public sealed partial class EmulatorHost
                     cd.LoadDiscs(discs, names, first, rom);
                     cd.SixButton[0] = cd.SixButton[1] = mdSix;
                     return cd;
+                }
+                case ConsoleSystem.PcEngineCd:
+                {
+                    // the disc from its files, on BeamRacer's System Card
+                    if (rom == null) throw new InvalidOperationException("This game is held in memory only (received over netplay): it cannot be rendered");
+                    var pcd = new PceCore.Pce { SampleRate = 48000, TurboGrafxOverride = pceTg };
+                    var disc = NesCore.Media.CdImage.Open(rom);
+                    try { pcd.LoadCd(disc, Path.GetFileName(rom)); }
+                    catch { disc.Dispose(); throw; }
+                    pcd.Multitap = pceTap;
+                    Array.Fill(pcd.SixButton, pceSix);
+                    return pcd;
                 }
                 case ConsoleSystem.PcEngine:
                 case ConsoleSystem.SuperGrafx:

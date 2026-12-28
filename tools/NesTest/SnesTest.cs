@@ -1,13 +1,18 @@
 using System.Diagnostics;
 
-// snestest [--root <dir containing testroms/>] [--only <text>] [--part cpu|spc|roms|state] [--max N] [--verbose]
-//   Super NES core: SingleStepTests for the 65C816 and SPC700, then test ROMs, save states and determinism.
+// snestest [--root <dir containing testroms/>] [--only <text>] [--part cpu|spc|roms|state|joypad|ports|nmi|irq|games] [--max N] [--verbose]
+//   [--roms <Super NES folder>]
+//   Super NES core: SingleStepTests for the 65C816 and SPC700, then test ROMs, save states and determinism, the auto-joypad
+//   read's timing (a synthetic program, SnesTest.Joypad.cs), when the CPU sees the SPC700's port writes (SnesTest.Ports.cs),
+//   when an NMI enabled during the vblank is taken (SnesTest.Nmi.cs), when a write to $4200 or VTIME raises the timer IRQ
+//   (SnesTest.Irq.cs);
+//   with --roms, games that depend on timing (opt-in).
 static partial class SnesTest
 {
     public static int Run(string[] a)
     {
         string root = "testroms";
-        string? only = null, part = null;
+        string? only = null, part = null, roms = null;
         bool verbose = false;
         int max = int.MaxValue;
         for (int i = 1; i < a.Length; i++)
@@ -17,6 +22,7 @@ static partial class SnesTest
             else if (a[i] == "--part") part = a[++i];
             else if (a[i] == "--max") max = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
             else if (a[i] == "--verbose") verbose = true;
+            else if (a[i] == "--roms") roms = a[++i];
         }
         string snes = Path.Combine(root, "snes");
         int failed = 0;
@@ -44,7 +50,16 @@ static partial class SnesTest
             else Console.WriteLine($"missing {d}: run scripts/fetch-snes-testroms.sh");
         }
         if (part is null or "roms") failed += RunRoms(snes, only, verbose);
-        if (part is null or "state") failed += RunStateChecks(snes);
+        if (part is null or "state") failed += RunLayerChecks() + RunStateChecks(snes);
+        if (part is null or "joypad") failed += RunJoypadTiming();
+        if (part is null or "ports") failed += RunPortTiming();
+        if (part is null or "nmi") failed += RunNmiTiming();
+        if (part is null or "irq") failed += RunIrqTiming();
+        if (part == "games" || (part == null && roms != null))
+        {
+            if (roms == null) { Console.WriteLine("  FAIL --part games needs --roms <Super NES folder>"); failed++; }
+            else failed += RunGameChecks(roms);
+        }
         Console.WriteLine($"snestest: {failed} failed, {sw.Elapsed.TotalSeconds:F0} s");
         return failed == 0 ? 0 : 1;
     }

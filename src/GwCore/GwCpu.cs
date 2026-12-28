@@ -63,8 +63,8 @@ public sealed partial class GwCpu
     public int Bp;
     /// <summary>Instruction cycles since power on.</summary>
     public long Cycles;
-    /// <summary>K lines that read 1 at the first KTA after ACL, whatever the keys (0 for most units; see
-    /// <see cref="GwKeyMap.AclKeys"/>). KTA clears it.</summary>
+    /// <summary>K lines that read 1 at the next KTA, whatever the keys; KTA clears it. Nothing sets it any more (it served a
+    /// Parachute workaround that the SM-5A LB correction made unneeded, GWCORE.md); kept so saved states keep their layout.</summary>
     public int AclKeys;
 
     // ---------------------------------------------------------------- inputs (set by the console before each frame)

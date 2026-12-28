@@ -22,6 +22,10 @@ public abstract class DebugPanel
     public abstract void Render();
     /// <summary>Called (under EmuLock) when the panel stops being shown; release any emulator-side hooks.</summary>
     public virtual void Detach(Nes nes) { }
+
+    /// <summary>Set by the debug screen before each Capture: true while RetroAchievements hardcore or a netplay session applies,
+    /// when a sound mute is refused and cleared (<see cref="NesCore.Inspect.DebugMutes"/>).</summary>
+    public bool MutesRestricted { get; set; }
 }
 
 /// <summary>A bitmap backed by a direct buffer so pixels are written without per-refresh array allocations.</summary>

@@ -17,7 +17,7 @@ sealed class PlatformSettingsForm : Form
     readonly string? _game;
     readonly ComboBox _scope = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 320 };
     readonly TableLayoutPanel _table = new() { Dock = DockStyle.Fill, AutoScroll = true, ColumnCount = 2, Padding = new Padding(8) };
-    readonly ToolTip _tips = new() { AutoPopDelay = 20000 };
+    readonly ToolTip _tips = Tips.Track(new ToolTip { AutoPopDelay = 20000 });
     readonly List<(SettingDef Def, Func<string> Read, Action<string> Write, CheckBox? Own, Control Editor)> _rows = [];
 
     /// <summary>The settings whose stored value changed (with their apply rule), after OK.</summary>
@@ -43,13 +43,17 @@ sealed class PlatformSettingsForm : Form
         _scope.Enabled = _scope.Items.Count > 1;
         _scope.SelectedIndexChanged += (_, _) => LoadValues();
         var top = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(8, 8, 8, 0) };
-        top.Controls.Add(new Label { Text = "Settings for:", AutoSize = true, Padding = new Padding(0, 6, 0, 0) });
+        top.Controls.Add(new Label { Text = "Settings for", AutoSize = true, Padding = new Padding(0, 6, 0, 0) });
         top.Controls.Add(_scope);
         Build();
         var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, AutoSize = true };
         var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, AutoSize = true };
         var defaults = new Button { Text = "&Defaults", AutoSize = true };
         defaults.Click += (_, _) => { foreach (var r in _rows) { r.Write(PluginSettings.Normalize(r.Def, null)); if (r.Own != null) r.Own.Checked = false; } };
+        _tips.SetToolTip(ok, "Keep these settings.");
+        _tips.SetToolTip(cancel, "Close without changing anything.");
+        _tips.SetToolTip(defaults, "Set every setting back to its default (OK keeps it).");
+        _tips.SetToolTip(_scope, "Change the settings for every game of the platform, or for this game only.");
         ok.Click += (_, _) => Store();
         var buttons = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(8) };
         buttons.Controls.AddRange([cancel, ok, defaults]);
@@ -121,7 +125,7 @@ sealed class PlatformSettingsForm : Form
                 break;
             default: // a file or a folder: a path and Browse
                 var path = new TextBox { Width = 230 };
-                var browse = new Button { Text = "Browse...", AutoSize = true };
+                var browse = new Button { Text = "Browse…", AutoSize = true };
                 bool folder = d.Kind == SettingKind.Folder;
                 browse.Click += (_, _) =>
                 {

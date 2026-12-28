@@ -25,7 +25,7 @@ public sealed class BindingDiagramControl : Control
     int _hover = -1, _focus, _capturing = -1;
     Bitmap? _pad;
     uint[] _buf = [];
-    readonly ToolTip _tip = new() { InitialDelay = 300, ReshowDelay = 100, AutoPopDelay = 15000 };
+    readonly ToolTip _tip = Tips.Track(new ToolTip { InitialDelay = 300, ReshowDelay = 100, AutoPopDelay = 15000 });
 
     /// <summary>A button (index into the names given to <see cref="SetButtons"/>) was clicked or chosen with Enter / Space.</summary>
     public event Action<int>? ButtonActivated;
@@ -161,7 +161,7 @@ public sealed class BindingDiagramControl : Control
             var textRect = new Rectangle(nameRect.Right + pad, box.Y, box.Right - nameRect.Right - 2 * pad, box.Height);
             const TextFormatFlags f = TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis;
             TextRenderer.DrawText(g, c.Name, Font, nameRect, held ? Theme.Cyan : Theme.Dim, f);
-            TextRenderer.DrawText(g, capturing ? "Press..." : _short[i], Font, textRect, Theme.Ink, f);
+            TextRenderer.DrawText(g, capturing ? "Press…" : _short[i], Font, textRect, Theme.Ink, f);
         }
     }
 

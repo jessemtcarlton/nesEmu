@@ -32,6 +32,11 @@ sealed class MainWindow : Window, IAppUi
         _session = session;
         _startupGame = startupGame;
         _commands = new AppCommands(session, this);
+        // the host's notices (a zip cut by its limits, a movie saved, hardware the core does not emulate) go to the status line,
+        // as the Windows app shows them; Status posts to the UI thread, so the emulation thread may raise them
+        session.Host.Notice += Status;
+        session.Host.Error += Status;
+        Closed += (_, _) => { session.Host.Notice -= Status; session.Host.Error -= Status; }; // the host outlives this window
         _view = new GameView(session);
         Title = "BeamRacer (cross-platform preview)";
         Width = 800;
@@ -103,6 +108,7 @@ sealed class MainWindow : Window, IAppUi
         keys.Set(vk, hid, true);
         if (_menu.IsOpen) return;
         if (!repeat && vk > 0 && MatchHotkey(vk, e.KeyModifiers) is int h and >= 0) { _commands.RunHotkey((Hotkey)h); e.Handled = true; return; }
+        if (!repeat && e.Key == Key.F1 && e.KeyModifiers == KeyModifiers.None) { ShowHelp(ContextHelp.TopicFor(this)); e.Handled = true; return; } // as the Windows app: a hotkey bound to F1 wins
         // a game's keys must not move the focus or open the menu (Alt, F10, arrows, Tab)
         if (_session.Host.IsLoaded) e.Handled = true;
     }
@@ -166,7 +172,38 @@ sealed class MainWindow : Window, IAppUi
         }
     }
 
+    public async void ChooseGwArtworkFolder()
+    {
+        try
+        {
+            var picked = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = "Folder with Game & Watch .mgw files (read only)", AllowMultiple = false }).ConfigureAwait(true);
+            if (picked.Count > 0 && picked[0].TryGetLocalPath() is { } path) _commands.SetGwArtworkFolder(path);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            Status("Artwork folder: " + e.Message);
+        }
+    }
+
     public void ShowLibrary() => new LibraryWindow(_session, _commands).Show(this);
+
+    HelpWindow? _help;
+
+    /// <summary>One help window: shown again (at the target) when it is open.</summary>
+    public void ShowHelp(string target)
+    {
+        if (_help == null)
+        {
+            _help = new HelpWindow(target);
+            _help.Closed += (_, _) => _help = null;
+            _help.Show(this);
+        }
+        else
+        {
+            if (target.Length > 0) _help.Navigate(target);
+            _help.Activate();
+        }
+    }
 
     public void Exit() => Close();
 

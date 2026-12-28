@@ -5,7 +5,7 @@
   "maker": "ASCII / Microsoft standard",
   "status": "partial",
   "branch": "msx",
-  "summary": "The MSX1 and MSX2 on BeamRacer's Z80: the Sega core's TMS9918A (MSX1), a new V9938 (all screen modes, sprite mode 2, the command engine in CPU time, interlace, 512-dot frames), the AY-3-8910, slots and subslots, the memory mapper, the RP5C01, MegaROM mappers with detection, Konami's SCC, the FM unit (YM2413), .cas tapes, a WD2793 disk interface, the keyboard in JIS or international layout, and BeamRacer's own BIOS / SUB-ROM / disk ROM / DOS (no BASIC). Original ROMs optional.",
+  "summary": "The MSX1 and MSX2 on BeamRacer's Z80: the Sega core's TMS9918A (MSX1), a new V9938 (all screen modes, sprite mode 2, the command engine in CPU time, interlace, 512-dot frames), the AY-3-8910, slots and subslots, the memory mapper, the RP5C01, MegaROM mappers with detection, Konami's SCC, the FM unit (YM2413), .cas tapes, a WD2793 disk interface, the keyboard in JIS or international layout, and BeamRacer's own BIOS / MSX-BASIC / SUB-ROM / disk ROM / DOS. Original ROMs optional.",
   "core": "cores/msx.md",
   "cleanroom": [
     "../cleanroom/MSX.md",
@@ -34,7 +34,12 @@
     {
       "name": "Tapes (.cas) and disks (.dsk, WD2793 interface)",
       "status": "partial",
-      "notes": "machine-code tapes and disk boot / .COM programs start with the built-in BIOS; BASIC programs need the original ROMs; WAV tapes not supported"
+      "notes": "machine-code and BASIC tapes (CSAVE and ASCII files), disk boot sectors, .COM programs and AUTOEXEC.BAS start with the built-in BIOS; BASIC on tape and disk is tested on synthetic tapes and disks only (no MSX tape or disk sets were available); WAV tapes not supported"
+    },
+    {
+      "name": "Built-in MSX-BASIC",
+      "status": "partial",
+      "notes": "runs BASIC cartridges, tape and disk programs (RUN / LOAD / CLOAD / BLOAD of further files); no direct mode (no Ok prompt to type at); CALL extensions that use the original BASIC ROM's interior do not run; statement costs are estimates (unverified)"
     },
     {
       "name": "FM unit (MSX-MUSIC)",
@@ -62,15 +67,15 @@
   ],
   "firmware": {
     "summary": "Built-in, original optional",
-    "builtIn": "BeamRacer's own BIOS (the documented jump table with C# routines behind trap stubs, the work area, a real interrupt handler), MSX2 SUB-ROM, disk ROM and DOS (src/MsxCore/MsxBios*.cs, MsxDos.cs). No BASIC interpreter: cartridges, machine-code tapes and disk programs start; otherwise a start screen says so.",
-    "original": "The user's main ROM (32 KB), MSX2 SUB-ROM (16 KB) and disk ROM (16 KB) (Auto / Built-in / Original / From library: copies the library scan found by their hashes, an MSX2 main ROM first; Auto uses them when none of the user's is set); their CRC is the IBiosCore identity in states and netplay. Not tested here: no original ROM was available (unverified)."
+    "builtIn": "BeamRacer's own BIOS (the documented jump table with C# routines behind trap stubs, the work area, a real interrupt handler), MSX2 SUB-ROM, disk ROM and DOS (src/MsxCore/MsxBios*.cs, MsxDos.cs), and MSX-BASIC as a C# interpreter of the tokenized program (MsxBios.Basic*.cs, MsxBasicText.cs): cartridges, BASIC cartridges, tapes (BASIC or machine code) and disk programs (.COM, AUTOEXEC.BAS) start; otherwise a start screen says so.",
+    "original": "The user's main ROM (32 KB), MSX2 SUB-ROM (16 KB) and disk ROM (16 KB) (Auto / Built-in / Original / From library: copies the library scan found by their hashes, an MSX2 main ROM first; Auto uses them when none of the user's is set); their CRC is the IBiosCore identity in states and netplay. Run here as black boxes for the VRAM routines' registers (MSX1 BIOS A317E6B4, MSX2 main + SUB-ROM CE4C43DD, Japanese MSX2 + SUB-ROM 72E67D23); games on the original ROMs are not tested here (unverified)."
   },
   "tests": [
     {
-      "suite": "MSX machine, BIOS, PSG, mappers, V9938 ports / interrupts / commands / sprites, tape",
+      "suite": "MSX machine, BIOS, BASIC (statements, tokenizer, CALL, tape and disk programs), PSG, mappers, V9938 ports / interrupts / commands / sprites, tape",
       "command": "NesTest msxtest",
       "result": "all passed",
-      "source": "tools/NesTest/MsxTest.cs, MsxTest.Chips.cs"
+      "source": "tools/NesTest/MsxTest.cs, MsxTest.Chips.cs, MsxTest.Basic.cs"
     },
     {
       "suite": "Core contract: determinism, rewind, run-ahead, netplay, movies, RAM search, achievements map",
@@ -90,9 +95,10 @@
     "msx2"
   ],
   "improvements": [
+    { "title": "KSS music rips in the music player", "detail": "KSS rips (.kss) play on the Z80 with the AY-3-8910, SCC and FM-PAC (MSX-AUDIO not played); also AY-3-8910 and SCC logs in VGM files (src/MusicCore/KssEngine.cs; manual: music-player.md)." },
     {
       "title": "Runs without MSX ROMs",
-      "detail": "The built-in BIOS starts cartridges, machine-code tapes and disk programs; the MSX2's SUB-ROM is built in too."
+      "detail": "The built-in BIOS starts cartridges, tapes and disk programs, and runs BASIC programs in its own MSX-BASIC; the MSX2's SUB-ROM is built in too."
     },
     {
       "title": "Mapper detection learns from the game",
@@ -105,68 +111,37 @@
     {
       "title": "Movies, netplay, rewind and run-ahead with the keyboard",
       "detail": "Keys travel in the 32-byte input frame."
-    }
+    },
+    { "title": "Remove sprite limit (optional)", "detail": "Draws every sprite past the 4 a line (MSX2 sprite mode 2: 8); the fifth-sprite and collision flags stay the chip's (V9938.Sprites.cs). Off by default." },
+    { "title": "CPU overclock (optional)", "detail": "Extra Z80 time after the last display line (Msx.Enhance.cs). Off by default." }
   ],
   "knownIssues": [
     {
-      "title": "Moai no Hibou: garbled screen",
-      "detail": "In the libretro comparison (NesTest lrcompare, docs/site/data/compare/msx.json) Moai no Hibou (Japan) shows striped garbage from the first frames and a garbled title screen on BeamRacer's built-in BIOS, where blueMSX shows the title and the game. Not yet tried with the original BIOS; cause not yet found.",
-      "source": "docs/site/data/compare/msx.json"
-    },
-    {
-      "title": "BASIC cartridges need the original ROMs",
-      "detail": "Cartridges that hold a BASIC program (their header's TEXT entry) cannot run on the built-in BIOS, which has no BASIC; the start screen says so.",
-      "source": "src/MsxCore/MsxBios.cs",
+      "title": "BASIC cartridges that still stop on the built-in BASIC",
+      "detail": "Super Billiards' and Karamaru's own CALL statements jump into the inside of the original BASIC ROM (Super Billiards to 1C3Ah, not a documented entry; Karamaru unverified), so they need the original ROMs. Super Load Runner's machine code (called through USR) waits with interrupts off; the others hold a still picture in the sweep, likely waiting for keys its script does not press (unverified).",
+      "source": "src/MsxCore/MsxBios.Basic.cs; compat sweeps on branch partials-1",
       "games": [
         "3-D Golf Simulation (Japan)",
-        "3D Tennis (Japan)",
         "A Ressha de Ikou MSX (Japan)",
-        "Brain, The (Japan)",
-        "Break Out (Japan)",
-        "Burgertime (Japan)",
-        "Comet Tail (Japan)",
-        "Crazy Bullet (Japan)",
-        "Danger X4 (Japan)",
-        "Demon Crystal, The (Japan)",
-        "Exchanger (Japan)",
-        "Gang Master (Japan)",
         "Golf Game (Japan)",
-        "Iriegas (Japan)",
         "Karamaru (Japan)",
-        "Ladder Building (Japan)",
-        "Lord Over (Japan)",
-        "MSX 21 (Japan)",
-        "MSX Derby (Japan)",
-        "Marine Battle (Japan)",
         "Mole (Japan)",
-        "Moon Landing (Japan)",
         "Morita Kazuo no Othello (Japan)",
-        "Nausicaa (Japan)",
-        "Pairs (Japan)",
-        "Pass Ball (Japan)",
         "Poiny X Senryosakusen - Operation Thanksgiving (Japan)",
-        "Renju & Ojama Dogs (Japan)",
-        "Rotors (Japan)",
-        "Scope On - Fight in Space (Japan)",
-        "Star Command (Japan)",
         "Super Billiards (Japan)",
         "Super Load Runner (Japan)",
-        "Trial Ski (Japan)",
-        "Trumpaid (Japan)",
-        "Warrior (Japan)"
+        "Trumpaid (Japan)"
       ]
     },
     {
       "title": "Games that end on the built-in start screen",
-      "detail": "No cartridge took over: R-Type and King Knight's boards, and a few others, are not started by the built-in BIOS (cause not yet found).",
+      "detail": "No cartridge took over: R-Type's board and a few others are not started by the built-in BIOS (cause not yet found).",
       "source": "compat sweeps on branch msx",
       "games": [
         "Chugaku Hisshu Eibunpo 1 (Japan)",
         "Daidasso (Japan)",
-        "Hai no Majutsushi (Japan)",
         "Harryfox MSX Special (Japan)",
         "Harryfox Yki No Maoh (Japan)",
-        "King Knight (Japan)",
         "R-Type (Japan)",
         "Tumego 120 (Japan)"
       ]
@@ -185,11 +160,9 @@
         "Aleste (Japan)",
         "Animal Land (Japan)",
         "Aoki Ookami to Shiroki Mejika - Genghis Khan (Japan)",
-        "Arctic - Active Rail Playing (Japan)",
         "Batten Tanuki no Daibouken (Japan) (v1.03)",
         "Beach-Head (Europe)",
         "Beam Rider (Japan)",
-        "Blockade Runner (Japan)",
         "Bomber King (Japan)",
         "Car Jamboree (Japan)",
         "Car-Race (Japan)",
@@ -204,11 +177,9 @@
         "Dam Busters, The (Japan)",
         "Dip Dip (Spain)",
         "Double Vision (Japan)",
-        "Eagle Fighter (Japan)",
+        "Dragon Slayer Jr. - Romancia (Japan)",
         "Eidolon, The (Europe)",
         "Erika (Japan)",
-        "Exerion (Japan)",
-        "Exerion II - Zorni (Japan)",
         "Exoide-Z (Japan)",
         "Fandom Library #1 (Japan)",
         "Fandom Library #2 (Japan)",
@@ -217,7 +188,6 @@
         "Final Mahjong (Japan)",
         "Flappy - Limited 85 (Japan)",
         "Fleet Commander II - Koukon no Kaiiki (Japan)",
-        "Flight Simulator (Japan)",
         "Gall Force - Defense of Chaos (Japan)",
         "Game Master II (Japan)",
         "Garakuta (Japan)",
@@ -231,12 +201,11 @@
         "Janka (Japan)",
         "Jigsaw Set (Japan)",
         "Jissen - 4-nin Mahjong (Japan)",
+        "Jyan Friend (Japan)",
         "Karuizawa (Japan)",
+        "King Knight (Japan)",
         "Koronis Rift (Europe)",
-        "Kung Fu Taigun (Japan)",
         "Leonard (Spain)",
-        "Lot Lot (Japan)",
-        "Mars II (Japan)",
         "Master Chess (Europe)",
         "Meikyuu Shinwa (Japan)",
         "Mil Caras (Spain)",
@@ -252,11 +221,8 @@
         "Robo Wres 2001 (Japan)",
         "Sangokushi (Japan)",
         "Sangokushi (Japan)",
-        "Scion (Japan)",
-        "Senjyo (Japan)",
         "Sewer Sam (Japan)",
         "Shiryou Sensen - War of the Dead (Japan)",
-        "Skooter (Japan)",
         "Space Manbow (Japan) (Wii U Virtual Console)",
         "Star Force (Japan)",
         "Star Trap (Japan)",
@@ -266,11 +232,9 @@
         "Super Laydock - Mission Striker (Japan)",
         "Taiyou no Shinden - Asteka II (Japan)",
         "Tensidachino Gogo (Japan)",
-        "Thunderbolt (Japan)",
         "Tsurikichi Sanpei - Blue Marine Hen (Japan)",
         "Vaxol - Heavy Armed Storm Vehicle (Japan)",
         "Venus Fire (Japan)",
-        "Warp & Warp (Japan)",
         "Wing Man 2 (Japan)",
         "Wizardry (Japan)",
         "Zenji (Japan)"

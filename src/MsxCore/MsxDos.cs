@@ -256,6 +256,17 @@ public sealed class MsxDos
         return firstCluster;
     }
 
+    /// <summary>A whole file of the disk by its name ("NAME.EXT"); null when it is not there.</summary>
+    public byte[]? ReadWholeFile(string name)
+    {
+        if (Find(Name11(name)) is not { } f) return null;
+        int size = f.entry[28] | f.entry[29] << 8 | f.entry[30] << 16;
+        int cluster = f.entry[26] | f.entry[27] << 8;
+        var data = new byte[Math.Min(size, 0x10000)];
+        int got = ReadFile(cluster, data.Length, 0, data);
+        return got == data.Length ? data : data[..got];
+    }
+
     // ------------------------------------------------------------------ the start
 
     /// <summary>After the boot: the disk's program under DOS, or the screen that says what the disk needs.</summary>
@@ -265,8 +276,9 @@ public sealed class MsxDos
         var bios = _m.Bios;
         if (program == null)
         {
-            bool basic = Find(Name11("AUTOEXEC.BAS")) != null || HasBas();
-            bios.DiskScreen(basic ? "This disk starts a BASIC program.\r\nBASIC is not built in." : "There is no program to start on\r\nthis disk.");
+            // AUTOEXEC.BAS runs in the built-in BASIC
+            if (ReadWholeFile("AUTOEXEC.BAS") is { } auto && bios.StartDiskBasic(auto)) return;
+            bios.DiskScreen(HasBas() ? "This disk has BASIC programs and no\r\nAUTOEXEC.BAS to start one." : "There is no program to start on\r\nthis disk.");
             return;
         }
         var f = Find(Name11(program));

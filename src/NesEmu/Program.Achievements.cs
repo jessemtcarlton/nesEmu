@@ -92,6 +92,7 @@ static partial class Program
             {
                 f.DrawToBitmap(bmp, new Rectangle(0, 0, f.Width, f.Height));
                 bmp.Save(Path.Combine(outDir, "ra-window.png"), ImageFormat.Png);
+                AuditShot(f, "ra-window", bmp);
             }
             Check(f.UserText.StartsWith("Tester - hardcore - ", StringComparison.Ordinal) && f.UserText.Contains("points", StringComparison.Ordinal) && f.UserText.Contains("softcore", StringComparison.Ordinal),
                 $"user line \"{f.UserText}\"");
@@ -133,12 +134,13 @@ static partial class Program
             f.Controls.OfType<TableLayoutPanel>().First().Controls.OfType<FlowLayoutPanel>().First().Controls.OfType<Button>().Last().PerformClick();
             Pump(50);
             Check(logouts == 1 && !session.IsLoggedIn && session.Token == null, "Log out button logs out");
-            Check(f.UserText == "Not logged in" && f.LogInOutText == "Log in..." && !f.ProfileLinkShown && f.AchievementList.Items.Count == 0 && !f.HasAvatar,
+            Check(f.UserText == "Not logged in" && f.LogInOutText == "Log in…" && !f.ProfileLinkShown && f.AchievementList.Items.Count == 0 && !f.HasAvatar,
                 $"window after logout: \"{f.UserText}\", button \"{f.LogInOutText}\", {f.AchievementList.Items.Count} rows");
             using (var bmp = new Bitmap(f.Width, f.Height))
             {
                 f.DrawToBitmap(bmp, new Rectangle(0, 0, f.Width, f.Height));
                 bmp.Save(Path.Combine(outDir, "ra-window-logged-out.png"), ImageFormat.Png);
+                AuditShot(f, "ra-window-logged-out", bmp);
             }
             f.Close();
             Console.WriteLine($"selftest: achievements window: user header, {want.Length} links, logout " + (fail == 0 ? "ok" : fail + " failures"));

@@ -1,5 +1,11 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Input;
+using Avalonia.Threading;
+using NesCore.Help;
 using NesCore.Display;
 using NesCore.Systems;
 using NesEmu;
@@ -11,8 +17,10 @@ namespace BeamRacer.CrossPlatform;
 /// there is no display (a Linux build machine). It starts the same session as the window (settings in a throwaway folder,
 /// plugins, the host, SDL sound on its silent "dummy" driver, SDL controllers read-only), checks the menus' per-system scope,
 /// then for each game: opens it, runs frames, checks the sound reaches the device (and that some game is not silent), draws the picture through every CPU filter, saves
-/// a state, runs 60 frames, loads it and checks the same 60 frames give the same picture, and closes the game. Exit code 0 =
-/// every check passed. Never drives the screen or the GPU.
+/// a state, runs 60 frames, loads it and checks the same 60 frames give the same picture, and closes the game. Before the
+/// games, the windows are drawn off screen on Avalonia's headless platform (<see cref="Windows"/>): the help window (shots,
+/// context targets, F1, Back and Forward, the keyboard walk through links, the search hint), the library and the main window.
+/// Exit code 0 = every check passed. Never drives the screen or the GPU.
 /// </summary>
 static class SelfTest
 {
@@ -49,6 +57,12 @@ static class SelfTest
         var commands = new AppCommands(session, ui);
         var menus = AppMenus.Build(commands);
         MenuScope(menus, null);
+        // the help: the embedded pages read, and the menu item that opens them (the window itself needs a display)
+        var lib = NesEmu.HelpContent.Library;
+        Check(lib.Files.Count > 20 && lib.Page(NesCore.Help.HelpLibrary.Home) != null && lib.Contents.Count == 3 && lib.Search("rewind").Count > 0,
+            $"help: {lib.Files.Count} embedded files, {lib.Contents.Count} parts, the contents and search work");
+        Check(menus.SelectMany(m => m.All()).Any(n => n.Text == "BeamRacer _help…" && n.Click != null), "help: Help > BeamRacer help is in the menus");
+        Windows(session, commands, ui, outDir);
         host.SpeedPercent = 0; // as fast as it goes
         foreach (var game in new[] { rom }.Concat(also)) RunGame(session, commands, ui, menus, capture, game, outDir);
         Check(_heard > 0, $"sound not silent in {_heard} of {also.Count + 1} games");
@@ -91,10 +105,11 @@ static class SelfTest
         if (Interlocked.Read(ref host.FramesRun) > frames + 30) Console.WriteLine($"selftest: {tag}: picture lit after {Interlocked.Read(ref host.FramesRun)} frames");
 
         // every CPU filter at a 4x view, picture not blank
+        // (Ntsc here: the composite signal under the scanline screen, every console's picture through the signal stage)
         foreach (var f in Enum.GetValues<FilterMode>())
         {
-            if (f == FilterMode.Ntsc && system != ConsoleSystem.Nes) continue;
-            display.Filter = f;
+            display.Filter = f == FilterMode.Ntsc ? FilterMode.Scanlines : f;
+            display.Signal = f == FilterMode.Ntsc ? SignalMode.Composite : SignalMode.Rgb;
             var o = session.View;
             bool composed = composer.Compose(host, o, 1024, 960);
             var src = composer.Source;
@@ -103,6 +118,7 @@ static class SelfTest
             if (f == FilterMode.Nearest && composed) SavePng(composer, Path.Combine(outDir, "selftest-" + Path.GetFileNameWithoutExtension(rom) + ".png"));
         }
         display.Filter = FilterMode.Nearest;
+        display.Signal = SignalMode.Rgb;
 
         // save state, 60 frames, load, the same 60 frames
         host.SetPausedSynced(true);
@@ -123,6 +139,129 @@ static class SelfTest
         commands.CloseGame();
         Check(!host.IsLoaded, $"{tag}: closed ({ui.Last})");
         MenuScope(menus, null);
+    }
+
+    /// <summary>
+    /// The windows, drawn off screen on Avalonia's headless platform with Skia (no display, no GPU): the help window opened at
+    /// the contents (avalonia-help-contents.png), every context target at its heading, F1 in the library window, Back and
+    /// Forward with the buttons and Alt+Left / Alt+Right, Tab from one link to the next and Enter following it, the search
+    /// box's hint readable on its fill, and the contents tree without a sideways scroll bar; then the library
+    /// (avalonia-library.png) and the main window (avalonia-main.png) shots for the eye.
+    /// </summary>
+    static void Windows(AppSession session, AppCommands commands, TestUi ui, string outDir)
+    {
+        AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
+        void Pump() { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); Dispatcher.UIThread.RunJobs(); }
+        Avalonia.Media.Imaging.WriteableBitmap? Shot(Window w, string name)
+        {
+            Pump();
+            var frame = w.CaptureRenderedFrame();
+            frame?.Save(Path.Combine(outDir, name + ".png"));
+            return frame;
+        }
+        object? Focused(Window w) => TopLevel.GetTopLevel(w)?.FocusManager?.GetFocusedElement();
+
+        var help = new HelpWindow("");
+        help.Show();
+        Pump();
+        Check(help.Current == HelpLibrary.Home && help.LinkCount > 0, $"help window opens at the contents ({help.Current}, {help.LinkCount} links)");
+        using (var shot = Shot(help, "avalonia-help-contents"))
+        {
+            double hint = shot == null ? 0 : HintContrast(shot, help.SearchBox, help);
+            Check(hint >= 4.5, $"help: the search box's hint \"{help.SearchBox.Watermark}\" reads at {hint:0.0}:1 on its fill");
+        }
+        Check(!help.TreeScrollsSideways, "help: the contents tree has no sideways scroll bar (long titles end in an ellipsis)");
+        foreach (var target in ContextHelp.Targets)
+        {
+            help.Navigate(target);
+            Pump();
+            string anchor = target.Contains('#', StringComparison.Ordinal) ? target[(target.IndexOf('#', StringComparison.Ordinal) + 1)..] : "";
+            Check(help.Current == target && (anchor.Length == 0 || help.HasAnchor(anchor)), $"help: context target {target} opens at its heading");
+        }
+        // Back and Forward, with the buttons' methods and with the keys
+        help.Navigate("manual/controls.md");
+        help.Navigate("manual/hotkeys.md");
+        help.Go(-1);
+        Pump();
+        Check(help.Current == "manual/controls.md" && help.CanGo.Forward && help.CanGo.Back, $"help: Back goes to the page before ({help.Current}), Forward is offered");
+        help.KeyPress(Key.Right, RawInputModifiers.Alt, PhysicalKey.ArrowRight, null);
+        Pump();
+        Check(help.Current == "manual/hotkeys.md" && !help.CanGo.Forward, $"help: Alt+Right goes forward again ({help.Current})");
+        help.KeyPress(Key.Left, RawInputModifiers.Alt, PhysicalKey.ArrowLeft, null);
+        Pump();
+        Check(help.Current == "manual/controls.md", $"help: Alt+Left goes back ({help.Current})");
+        // the keyboard walk: Tab from a link to the next, Enter follows it
+        help.Navigate(HelpLibrary.Home);
+        Pump();
+        var libr = NesEmu.HelpContent.Library;
+        bool IsPage(int i) => libr.Resolve(HelpLibrary.Home, help.LinkHref(i)) is { Kind: HelpTargetKind.Page } t && libr.Page(t.Path) != null;
+        int from = Enumerable.Range(0, Math.Max(0, help.LinkCount - 1)).FirstOrDefault(i => IsPage(i + 1), -1);
+        if (from >= 0)
+        {
+            help.FocusLink(from);
+            Pump();
+            help.KeyPress(Key.Tab, RawInputModifiers.None, PhysicalKey.Tab, null);
+            Pump();
+            Check(help.FocusedLink == from + 1, $"help: Tab moves from link {from} to the next one (on {help.FocusedLink}, focus on {Focused(help)?.GetType().Name})");
+            string before = help.Current, href = help.LinkHref(from + 1);
+            using (Shot(help, "avalonia-help-link-focus")) { }
+            help.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+            Pump();
+            Check(help.Current != before && help.Current == libr.Resolve(HelpLibrary.Home, href).PageAndAnchor, $"help: Enter follows the focused link {href} ({help.Current})");
+        }
+        else Check(false, "help: the contents page has two links in a row, the second to a page of the help");
+        help.Navigate("manual/controls.md#players");
+        Pump();
+        using (Shot(help, "avalonia-help-page")) { }
+        help.Navigate("search:rewind hardcore");
+        Pump();
+        using (Shot(help, "avalonia-help-search")) { }
+
+        // F1 in the library window opens its own page (an empty folder: nothing is scanned)
+        string empty = Path.Combine(outDir, "avalonia-empty-library");
+        Directory.CreateDirectory(empty);
+        string? keepFolder = session.Settings.Library.Folder;
+        session.Settings.Library.Folder = empty;
+        var lib = new LibraryWindow(session, commands);
+        lib.Show();
+        Pump();
+        lib.KeyPress(Key.F1, RawInputModifiers.None, PhysicalKey.F1, null);
+        Pump();
+        Check(ui.HelpTarget == HelpTopics.CrossPlatform, $"F1 in the library opens {HelpTopics.CrossPlatform} (got {ui.HelpTarget})");
+        using (Shot(lib, "avalonia-library")) { }
+        lib.Close();
+        session.Settings.Library.Folder = keepFolder;
+        help.Close();
+        Pump();
+
+        var main = new MainWindow(session, null);
+        main.Show();
+        Pump();
+        using (Shot(main, "avalonia-main")) { }
+        main.Close();
+        Pump();
+    }
+
+    /// <summary>The best contrast inside a text box's area of a shot against the box's own fill (sampled at its right end, where
+    /// a hint never reaches): the hint must reach WCAG AA.</summary>
+    static double HintContrast(Avalonia.Media.Imaging.WriteableBitmap shot, TextBox box, Visual root)
+    {
+        if (box.TranslatePoint(default, root) is not { } at) return 0;
+        using var fb = shot.Lock();
+        int w = fb.Size.Width, h = fb.Size.Height;
+        var px = new int[w * h];
+        for (int y = 0; y < h; y++) Marshal.Copy(fb.Address + y * fb.RowBytes, px, y * w, w);
+        double scale = w / root.Bounds.Width;
+        int x0 = (int)(at.X * scale) + 3, y0 = (int)(at.Y * scale) + 3, x1 = (int)((at.X + box.Bounds.Width) * scale) - 3, y1 = (int)((at.Y + box.Bounds.Height) * scale) - 3;
+        if (x1 <= x0 || y1 <= y0 || x1 > w || y1 > h) return 0;
+        uint Argb(int v) => fb.Format == Avalonia.Platform.PixelFormat.Rgba8888
+            ? 0xFF000000u | (uint)((v & 0xFF) << 16) | (uint)(v & 0xFF00) | (uint)((v >> 16) & 0xFF)
+            : 0xFF000000u | (uint)v;
+        uint bg = Argb(px[(y0 + y1) / 2 * w + x1 - 4]);
+        double best = 1;
+        for (int y = y0; y < y1; y++)
+            for (int x = x0; x < x1; x++) best = Math.Max(best, NesCore.Branding.Theme.Contrast(Argb(px[y * w + x]), bg));
+        return best;
     }
 
     /// <summary>Frame advance <paramref name="n"/> times (paused), then the picture's hash.</summary>
@@ -174,10 +313,14 @@ static class SelfTest
     sealed class TestUi : IAppUi
     {
         public string Last { get; private set; } = "";
+        /// <summary>The help page last asked for (F1).</summary>
+        public string? HelpTarget { get; private set; }
         public void OpenGameDialog(ConsoleSystem? asSystem = null) { }
         public void ShowLibrary() { }
+        public void ShowHelp(string target) => HelpTarget = target;
         public void Exit() { }
         public void Status(string text) { Last = text; Console.WriteLine("selftest: status: " + text); }
+        public void ChooseGwArtworkFolder() { }
     }
 
     /// <summary>The sound device with a tap: the loudest sample queued since <see cref="Reset"/>.</summary>

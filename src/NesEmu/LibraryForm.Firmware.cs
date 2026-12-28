@@ -39,7 +39,8 @@ public sealed partial class LibraryForm
                 if (cts.IsCancellationRequested || IsDisposed) return;
                 FirmwareIndex.Current = idx;
                 FirmwareScanned = true;
-                if (DropFirmwareGames()) { _patchedDirty = true; BuildViews(); }
+                if (DropFirmwareGames()) _patchedDirty = true;
+                BuildViews(); // the tiles: a system with only its BIOS in the folder gets one
                 Refilter();
             });
         }) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "Library firmware scan" };
@@ -59,7 +60,7 @@ public sealed partial class LibraryForm
     /// <summary>The section for the system the list is filtered to; hidden without one, or when none of its firmware was found.</summary>
     void UpdateFirmwareBox()
     {
-        var lines = L.System >= 0 && !_systemsPanel.Visible ? FirmwareReport.Lines((ConsoleSystem)L.System, FirmwareIndex.Current) : [];
+        var lines = ShownSystem >= 0 && !_systemsPanel.Visible ? FirmwareReport.Lines((ConsoleSystem)ShownSystem, FirmwareIndex.Current) : [];
         if (lines.Count == 0) { _firmwareBox.Visible = false; return; }
         _firmwareBox.Text = "BIOS / firmware in the library\n" + string.Join("\n", lines.Select(l => l.Text));
         _firmwareBox.Height = (lines.Count + 1) * (_firmwareBox.Font.Height + 1) + _firmwareBox.Padding.Vertical;

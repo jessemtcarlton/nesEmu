@@ -1,7 +1,7 @@
 {
   "set": "a7800",
   "name": "Atari 7800",
-  "date": "2026-12-22",
+  "date": "2026-12-27",
   "tool": "NesTest compat, 60 s per game, scripted input",
   "source": "NesTest compat --json",
   "games": [
@@ -9,1645 +9,301 @@
       "title": "32 in 1 (Australia)",
       "status": "fails",
       "check": "blank",
-      "reason": "never more than one colour",
-      "layers": {
-        "sampled": 0,
-        "layers": {},
-        "pictured": 0
-      }
+      "reason": "never more than one colour"
     },
     {
       "title": "Ace of Aces (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 889,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 96.6,
-            "drawn": 16714798,
-            "big": 889,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 100,
-            "drawn": 476501,
-            "big": 75,
-            "hidden": 0
-          }
-        },
-        "pictured": 889,
-        "modes": [
-          "160A / 160B",
-          "320A / 320C",
-          "kangaroo mode"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Alien Brigade (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 899,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 96.5,
-            "drawn": 688626,
-            "big": 104,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 98.4,
-            "drawn": 33254500,
-            "big": 799,
-            "hidden": 0
-          }
-        },
-        "pictured": 874,
-        "modes": [
-          "160A / 160B",
-          "holey DMA",
-          "two-byte characters"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Asteroids (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 899,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 99.2,
-            "drawn": 964454,
-            "big": 856,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 100,
-            "drawn": 70592,
-            "big": 0,
-            "hidden": 0
-          }
-        },
-        "pictured": 856,
-        "modes": [
-          "160A / 160B",
-          "holey DMA"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Ballblazer (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 887,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 100,
-            "drawn": 23758970,
-            "big": 886,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 100,
-            "drawn": 823020,
-            "big": 790,
-            "hidden": 0
-          }
-        },
-        "pictured": 887,
-        "modes": [
-          "160A / 160B",
-          "320A / 320C",
-          "holey DMA"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Barnyard Blaster (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 894,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 100,
-            "drawn": 44458620,
-            "big": 894,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 100,
-            "drawn": 669606,
-            "big": 0,
-            "hidden": 0
-          }
-        },
-        "pictured": 894,
-        "modes": [
-          "160A / 160B",
-          "320A / 320C"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Basketbrawl (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 884,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 92.3,
-            "drawn": 12726678,
-            "big": 817,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 76.8,
-            "drawn": 6092074,
-            "big": 448,
-            "hidden": 0
-          }
-        },
-        "pictured": 884,
-        "modes": [
-          "160A / 160B"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Centipede (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 899,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 99.5,
-            "drawn": 6116698,
-            "big": 899,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 100,
-            "drawn": 1124239,
-            "big": 822,
-            "hidden": 0
-          }
-        },
-        "pictured": 899,
-        "modes": [
-          "160A / 160B",
-          "320A / 320C",
-          "holey DMA"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Choplifter! (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 885,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 94.3,
-            "drawn": 9957818,
-            "big": 882,
-            "hidden": 0
-          }
-        },
-        "pictured": 882,
-        "modes": [
-          "160A / 160B",
-          "holey DMA"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Commando (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 897,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 98.9,
-            "drawn": 4906320,
-            "big": 669,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 96.8,
-            "drawn": 19834845,
-            "big": 787,
-            "hidden": 0
-          }
-        },
-        "pictured": 860,
-        "modes": [
-          "160A / 160B",
-          "320A / 320C",
-          "holey DMA",
-          "two-byte characters"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Crack'ed (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 892,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 86,
-            "drawn": 32934772,
-            "big": 892,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 98.7,
-            "drawn": 576364,
-            "big": 74,
-            "hidden": 0
-          }
-        },
-        "pictured": 892,
-        "modes": [
-          "160A / 160B",
-          "holey DMA"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Crossbow (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 899,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 92.6,
-            "drawn": 21653008,
-            "big": 898,
-            "hidden": 0
-          }
-        },
-        "pictured": 898,
-        "modes": [
-          "160A / 160B"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Dark Chambers (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 899,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 99.7,
-            "drawn": 3032244,
-            "big": 650,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 99.6,
-            "drawn": 15931380,
-            "big": 680,
-            "hidden": 0
-          }
-        },
-        "pictured": 899,
-        "modes": [
-          "160A / 160B",
-          "holey DMA"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Desert Falcon (USA)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 3",
-      "layers": {
-        "sampled": 899,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 91,
-            "drawn": 2490230,
-            "big": 899,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 80.3,
-            "drawn": 3799174,
-            "big": 899,
-            "hidden": 0
-          }
-        },
-        "pictured": 899,
-        "modes": [
-          "320A / 320C",
-          "holey DMA"
-        ]
-      }
+      "reason": "picture unchanged since frame 3"
     },
     {
       "title": "Dig Dug (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 899,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 99.1,
-            "drawn": 2524016,
-            "big": 893,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 98,
-            "drawn": 33380954,
-            "big": 819,
-            "hidden": 0
-          }
-        },
-        "pictured": 893,
-        "modes": [
-          "160A / 160B",
-          "holey DMA",
-          "two-byte characters"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Donkey Kong (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 884,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 99.5,
-            "drawn": 2452138,
-            "big": 883,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 99.2,
-            "drawn": 10454544,
-            "big": 884,
-            "hidden": 0
-          }
-        },
-        "pictured": 884,
-        "modes": [
-          "160A / 160B",
-          "holey DMA",
-          "two-byte characters"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Donkey Kong Junior (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 879,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 99.7,
-            "drawn": 2937900,
-            "big": 876,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 99.3,
-            "drawn": 13929310,
-            "big": 879,
-            "hidden": 0
-          }
-        },
-        "pictured": 879,
-        "modes": [
-          "160A / 160B",
-          "holey DMA",
-          "two-byte characters"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Double Dragon (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 899,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 91.1,
-            "drawn": 25964276,
-            "big": 899,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 100,
-            "drawn": 640942,
-            "big": 150,
-            "hidden": 0
-          }
-        },
-        "pictured": 899,
-        "modes": [
-          "160A / 160B",
-          "320A / 320C"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "F-18 Hornet (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 857,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 97.9,
-            "drawn": 26397328,
-            "big": 857,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 100,
-            "drawn": 716874,
-            "big": 584,
-            "hidden": 0
-          }
-        },
-        "pictured": 857,
-        "modes": [
-          "160A / 160B",
-          "320A / 320C",
-          "holey DMA"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Fatal Run (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 893,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 94.5,
-            "drawn": 33277956,
-            "big": 891,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 99.2,
-            "drawn": 3330648,
-            "big": 891,
-            "hidden": 0
-          }
-        },
-        "pictured": 891,
-        "modes": [
-          "160A / 160B",
-          "holey DMA",
-          "two-byte characters"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Fight Night (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 899,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 92.6,
-            "drawn": 25710462,
-            "big": 673,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 100,
-            "drawn": 24576,
-            "big": 0,
-            "hidden": 0
-          }
-        },
-        "pictured": 673,
-        "modes": [
-          "160A / 160B",
-          "320A / 320C"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Food Fight (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 898,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 99.6,
-            "drawn": 3264626,
-            "big": 893,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 100,
-            "drawn": 1443614,
-            "big": 770,
-            "hidden": 0
-          }
-        },
-        "pictured": 893,
-        "modes": [
-          "160A / 160B",
-          "holey DMA",
-          "two-byte characters"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Galaga (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 899,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 98.2,
-            "drawn": 1086398,
-            "big": 623,
-            "hidden": 0
-          }
-        },
-        "pictured": 623,
-        "modes": [
-          "160A / 160B",
-          "holey DMA"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Hat Trick (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 898,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 91.5,
-            "drawn": 14508444,
-            "big": 896,
-            "hidden": 0
-          }
-        },
-        "pictured": 896,
-        "modes": [
-          "160A / 160B"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Ikari Warriors (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 851,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 98.9,
-            "drawn": 13191818,
-            "big": 849,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 100,
-            "drawn": 369826,
-            "big": 318,
-            "hidden": 0
-          }
-        },
-        "pictured": 849,
-        "modes": [
-          "160A / 160B",
-          "holey DMA"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Impossible Mission (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 866,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 92.9,
-            "drawn": 33033800,
-            "big": 866,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 99.8,
-            "drawn": 3290831,
-            "big": 416,
-            "hidden": 0
-          }
-        },
-        "pictured": 866,
-        "modes": [
-          "160A / 160B",
-          "320A / 320C",
-          "holey DMA"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Jinks (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 893,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 100,
-            "drawn": 5000424,
-            "big": 141,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 100,
-            "drawn": 504272,
-            "big": 7,
-            "hidden": 0
-          }
-        },
-        "pictured": 148,
-        "modes": [
-          "160A / 160B",
-          "320A / 320C",
-          "320B / 320D",
-          "holey DMA"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Joust (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 899,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 94.2,
-            "drawn": 9000012,
-            "big": 899,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 100,
-            "drawn": 1908540,
-            "big": 75,
-            "hidden": 0
-          }
-        },
-        "pictured": 899,
-        "modes": [
-          "160A / 160B",
-          "holey DMA"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Karateka (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 891,
-        "layers": {
-          "objects (characters)": {
-            "on": 0,
-            "shown": 100,
-            "drawn": 225298,
-            "big": 0,
-            "hidden": 0
-          }
-        },
-        "pictured": 0,
-        "modes": [
-          "160A / 160B",
-          "two-byte characters"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Kung-Fu Master (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 899,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 88.6,
-            "drawn": 25239422,
-            "big": 899,
-            "hidden": 0
-          }
-        },
-        "pictured": 899,
-        "modes": [
-          "160A / 160B",
-          "320A / 320C"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Mario Bros. (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 884,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 100,
-            "drawn": 391682,
-            "big": 72,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 99.7,
-            "drawn": 10375320,
-            "big": 884,
-            "hidden": 0
-          }
-        },
-        "pictured": 884,
-        "modes": [
-          "160A / 160B",
-          "holey DMA",
-          "two-byte characters"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Mat Mania Challenge (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 899,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 89.4,
-            "drawn": 17125948,
-            "big": 593,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 97.5,
-            "drawn": 15928102,
-            "big": 518,
-            "hidden": 0
-          }
-        },
-        "pictured": 899,
-        "modes": [
-          "160A / 160B",
-          "320A / 320C",
-          "holey DMA"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Mean 18 Ultimate Golf (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 898,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 83.3,
-            "drawn": 5640604,
-            "big": 883,
-            "hidden": 0
-          }
-        },
-        "pictured": 883,
-        "modes": [
-          "160A / 160B",
-          "320A / 320C",
-          "holey DMA"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Meltdown (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 899,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 85.7,
-            "drawn": 17646638,
-            "big": 898,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 100,
-            "drawn": 437356,
-            "big": 31,
-            "hidden": 0
-          }
-        },
-        "pictured": 898,
-        "modes": [
-          "160A / 160B",
-          "320A / 320C",
-          "holey DMA"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Midnight Mutants (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 889,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 99.9,
-            "drawn": 5345306,
-            "big": 663,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 97.2,
-            "drawn": 35356968,
-            "big": 865,
-            "hidden": 0
-          }
-        },
-        "pictured": 865,
-        "modes": [
-          "160A / 160B",
-          "320A / 320C",
-          "colour kill",
-          "holey DMA",
-          "two-byte characters"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Motor Psycho (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 899,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 93.9,
-            "drawn": 5416855,
-            "big": 875,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 99.6,
-            "drawn": 4855739,
-            "big": 800,
-            "hidden": 0
-          }
-        },
-        "pictured": 875,
-        "modes": [
-          "160A / 160B",
-          "320A / 320C",
-          "two-byte characters"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Ms. Pac-Man (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 898,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 99.2,
-            "drawn": 6222018,
-            "big": 898,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 99.9,
-            "drawn": 10388608,
-            "big": 895,
-            "hidden": 0
-          }
-        },
-        "pictured": 898,
-        "modes": [
-          "160A / 160B"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Ninja Golf (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 892,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 97.2,
-            "drawn": 27055968,
-            "big": 887,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 100,
-            "drawn": 292188,
-            "big": 197,
-            "hidden": 0
-          }
-        },
-        "pictured": 887,
-        "modes": [
-          "160A / 160B"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "One-on-One Basketball (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 894,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 93.2,
-            "drawn": 10831103,
-            "big": 441,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 100,
-            "drawn": 2709750,
-            "big": 449,
-            "hidden": 0
-          }
-        },
-        "pictured": 890,
-        "modes": [
-          "320A / 320C"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Pete Rose Baseball (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 899,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 88.6,
-            "drawn": 27182204,
-            "big": 899,
-            "hidden": 0
-          }
-        },
-        "pictured": 899,
-        "modes": [
-          "160A / 160B",
-          "320A / 320C",
-          "holey DMA"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Planet Smashers (USA)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 108 frames (a fade)",
-      "layers": {
-        "sampled": 886,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 99.9,
-            "drawn": 6077752,
-            "big": 652,
-            "hidden": 0
-          }
-        },
-        "pictured": 652,
-        "modes": [
-          "160A / 160B",
-          "320A / 320C",
-          "holey DMA",
-          "two-byte characters"
-        ]
-      }
+      "reason": "one colour for the last 108 frames (a fade)"
     },
     {
       "title": "Pole Position II (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 898,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 92.8,
-            "drawn": 18513190,
-            "big": 898,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 100,
-            "drawn": 534670,
-            "big": 38,
-            "hidden": 0
-          }
-        },
-        "pictured": 898,
-        "modes": [
-          "160A / 160B",
-          "320A / 320C"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Rampage (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 890,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 95.5,
-            "drawn": 32945726,
-            "big": 883,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 96.8,
-            "drawn": 5635152,
-            "big": 503,
-            "hidden": 0
-          }
-        },
-        "pictured": 883,
-        "modes": [
-          "160A / 160B",
-          "holey DMA",
-          "kangaroo mode",
-          "two-byte characters"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "RealSports Baseball (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 892,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 97.5,
-            "drawn": 13873384,
-            "big": 892,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 96.2,
-            "drawn": 932232,
-            "big": 892,
-            "hidden": 0
-          }
-        },
-        "pictured": 892,
-        "modes": [
-          "160A / 160B",
-          "holey DMA"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Robotron - 2084 (USA)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 303",
-      "layers": {
-        "sampled": 898,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 100,
-            "drawn": 660968,
-            "big": 74,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 100,
-            "drawn": 232368,
-            "big": 0,
-            "hidden": 0
-          }
-        },
-        "pictured": 74,
-        "modes": [
-          "160A / 160B",
-          "holey DMA"
-        ]
-      }
+      "reason": "picture unchanged since frame 303"
     },
     {
       "title": "Scrapyard Dog (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 898,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 100,
-            "drawn": 22460776,
-            "big": 898,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 100,
-            "drawn": 3256597,
-            "big": 449,
-            "hidden": 0
-          }
-        },
-        "pictured": 898,
-        "modes": [
-          "160A / 160B",
-          "320A / 320C"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Sentinel (Europe)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 744,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 98.3,
-            "drawn": 16836437,
-            "big": 744,
-            "hidden": 0
-          }
-        },
-        "pictured": 744,
-        "modes": [
-          "160A / 160B",
-          "320A / 320C",
-          "two-byte characters"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Summer Games (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 894,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 91.9,
-            "drawn": 1421476,
-            "big": 71,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 99.9,
-            "drawn": 1478277,
-            "big": 819,
-            "hidden": 0
-          }
-        },
-        "pictured": 890,
-        "modes": [
-          "160A / 160B",
-          "320A / 320C",
-          "holey DMA"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Super Huey UH-IX (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 899,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 91.3,
-            "drawn": 49114596,
-            "big": 898,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 100,
-            "drawn": 368600,
-            "big": 79,
-            "hidden": 0
-          }
-        },
-        "pictured": 898,
-        "modes": [
-          "160A / 160B",
-          "holey DMA"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Super Skateboardin' (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 899,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 89.9,
-            "drawn": 28525814,
-            "big": 899,
-            "hidden": 0
-          }
-        },
-        "pictured": 899,
-        "modes": [
-          "160A / 160B",
-          "holey DMA"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Tank Command (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 899,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 99.4,
-            "drawn": 10002450,
-            "big": 899,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 100,
-            "drawn": 2426318,
-            "big": 899,
-            "hidden": 0
-          }
-        },
-        "pictured": 899,
-        "modes": [
-          "160A / 160B",
-          "holey DMA"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Title Match Pro Wrestling (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 882,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 90.7,
-            "drawn": 29198752,
-            "big": 882,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 100,
-            "drawn": 35184,
-            "big": 0,
-            "hidden": 0
-          }
-        },
-        "pictured": 882,
-        "modes": [
-          "160A / 160B"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Tomcat - The F-14 Fighter Simulator (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 897,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 73.5,
-            "drawn": 57277536,
-            "big": 897,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 100,
-            "drawn": 1043342,
-            "big": 684,
-            "hidden": 0
-          }
-        },
-        "pictured": 897,
-        "modes": [
-          "160A / 160B"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Touchdown Football (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 892,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 71.6,
-            "drawn": 35281648,
-            "big": 892,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 100,
-            "drawn": 601104,
-            "big": 74,
-            "hidden": 0
-          }
-        },
-        "pictured": 892,
-        "modes": [
-          "160A / 160B",
-          "320A / 320C"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Tower Toppler (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 898,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 32.3,
-            "drawn": 53330778,
-            "big": 898,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 85.7,
-            "drawn": 2801636,
-            "big": 898,
-            "hidden": 0
-          }
-        },
-        "pictured": 898,
-        "modes": [
-          "320A / 320C"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Water Ski (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 899,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 98.2,
-            "drawn": 11901690,
-            "big": 899,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 100,
-            "drawn": 3074814,
-            "big": 899,
-            "hidden": 0
-          }
-        },
-        "pictured": 899,
-        "modes": [
-          "160A / 160B",
-          "holey DMA"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Winter Games (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 894,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 100,
-            "drawn": 5970,
-            "big": 0,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 100,
-            "drawn": 267692,
-            "big": 0,
-            "hidden": 0
-          }
-        },
-        "pictured": 0,
-        "modes": [
-          "160A / 160B",
-          "320A / 320C",
-          "holey DMA"
-        ]
-      }
+      "check": "ok"
     },
     {
       "title": "Xenophobe (USA)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 308",
-      "layers": {
-        "sampled": 899,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 100,
-            "drawn": 6696390,
-            "big": 899,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 100,
-            "drawn": 1123160,
-            "big": 898,
-            "hidden": 0
-          }
-        },
-        "pictured": 899,
-        "modes": [
-          "160A / 160B",
-          "320A / 320C",
-          "holey DMA"
-        ]
-      }
+      "reason": "picture unchanged since frame 308"
     },
     {
       "title": "Xevious (USA)",
       "status": "ok",
-      "check": "ok",
-      "layers": {
-        "sampled": 872,
-        "layers": {
-          "objects (direct)": {
-            "on": 0,
-            "shown": 99.9,
-            "drawn": 12192252,
-            "big": 872,
-            "hidden": 0
-          },
-          "objects (characters)": {
-            "on": 0,
-            "shown": 98.8,
-            "drawn": 41418368,
-            "big": 872,
-            "hidden": 0
-          }
-        },
-        "pictured": 872,
-        "modes": [
-          "160A / 160B",
-          "holey DMA",
-          "two-byte characters"
-        ]
-      }
+      "check": "ok"
     }
   ]
 }

@@ -16,6 +16,14 @@ attached when a disc is loaded (`Md.LoadDiscs` in `src/MdCore/Md.Mcd.cs`); the c
 described in "The Sega CD" below and in [SEGACD.md](../../cleanroom/SEGACD.md). Without a disc, the 68000 range it uses
 (000000h-7FFFFFh outside the cartridge) is the cartridge's, as before.
 
+![Mega Drive core: the shared 68000 on its 24-bit bus with the VDP, SN76489, I/O chip, cartridge, work RAM, the 32X and Sega CD add-ons and the Z80 sound subsystem with the YM2612](../img/diagrams/core-md.png)
+
+Diagram source: [`diagrams/core-md.txt`](../diagrams/core-md.txt); the code it was drawn from is listed under the picture.
+
+![32X: two SH-2 cores (src/Sh2Core) on the SH-2 bus with the boot ROMs, system registers, 32X VDP frame buffers, SDRAM and the cartridge window; PWM sound and the Mega Drive side](../img/diagrams/core-32x.png)
+
+Diagram source: [`diagrams/core-32x.txt`](../diagrams/core-32x.txt). The Sega CD's diagram is in [The Sega CD](#the-sega-cd).
+
 ## At a glance
 
 | | Mega Drive / Genesis | 32X add-on |
@@ -64,12 +72,16 @@ sample every 1008 master clocks (144 68000 clocks).
 - A DMA from the 68000's bus (mode 1) takes the 68000 off the bus until the transfer ends. `Run68k` sees
   `Vdp.CpuBlocked`, runs the DMA to its end or to the line end, and moves the 68000's clock forward.
 - VRAM fill and VRAM copy run while the 68000 keeps going (`MdVdp.RunDma`).
-- DMA moves a fixed number of units per line, from the documented bandwidth table (`MdVdp.DmaPerLine`). 68000 to VDP: 18 per
-  active line and 205 per blank line in H40, 16 and 167 in H32. Fill: 17 / 204 (H40), 15 / 166 (H32). Copy: 9 / 102 (H40),
-  8 / 83 (H32).
+- DMA moves a fixed number of access slots per line, from the documented bandwidth table (`MdVdp.DmaPerLine`; read as bytes,
+  **unverified**: nothing in the repository shows the table's units). 68000 to VDP: 18 per active line and 205 per blank line in
+  H40, 16 and 167 in H32. Fill: 17 / 204 (H40), 15 / 166 (H32). Copy: 9 / 102 (H40), 8 / 83 (H32). VRAM is written a byte at a
+  time, so a 68000 transfer takes two slots a word to VRAM, in the picture and in the blank alike (**unverified** for the blank;
+  `MdVdp.DmaCost`); CRAM and VSRAM take one. Decision: whole master clocks, so an H40 line moves 9 words to VRAM and 18 to CRAM in
+  the picture, and 103 VRAM words and 213 CRAM words in the blank, against the table's 102.5 and 205. The clocks: 33 a VRAM word
+  (two slots; from 33.4) and 16 a CRAM word (from 16.7). Exact per-unit timing from `LineStart` is a follow-up.
 - The data port has a 4-entry write FIFO (`MdVdp.FifoPush`). During the active picture, writes leave the FIFO at access
-  slots: 18 a line in H40 (190 master clocks apart), 16 in H32. A fifth write stalls the 68000 until the oldest entry has gone
-  (`Md.Stall`). A data-port read waits for the FIFO to drain first.
+  slots: 18 a line in H40 (190 master clocks apart), 16 in H32; a VRAM word takes two of them, a CRAM or VSRAM word one. A fifth
+  write stalls the 68000 until the oldest entry has gone (`Md.Stall`). A data-port read waits for the FIFO to drain first.
 
 **The 32X** adds a second loop. With a 32X attached, `RunCpu` runs the 68000 in slices of a quarter line (`MarsSlice` = 855
 master clocks). After each slice `Mars.CatchUp` runs both SH-2s up to the 68000's time. Inside the catch-up, the two SH-2s
@@ -439,6 +451,10 @@ The test data is fetched, never committed: `scripts/fetch-md-testroms.sh` (68000
 
 ## The Sega CD
 
+![Sega CD: the main 68000 and the shared sub 68000 with the BIOS on the shared bus, program and Word RAM, graphics ASIC, PCM and backup RAM; the CD controller and drive reading discs through the shared CD layer](../img/diagrams/core-segacd.png)
+
+Diagram source: [`diagrams/core-segacd.txt`](../diagrams/core-segacd.txt); the code it was drawn from is listed under the picture.
+
 **Structure.** `MegaCd` holds the sub 68000 (a second `M68k` at 12.5 MHz, `MegaCd.SubClock`), 512 KB of program RAM, 256 KB
 of Word RAM, the 8 KB backup RAM, the PCM chip (`Rf5c164`, 64 KB of wave RAM), the CD controller (`MegaCd.Cdc.cs`, an LC8951
 with its 16 KB buffer), the CD drive (`MegaCd.Cdd.cs`), the graphics ASIC (`MegaCd.Gfx.cs`), the RAM cartridge
@@ -452,13 +468,16 @@ to the same time (`MegaCd.CatchUp`: sub clocks = master x 12.5 MHz / master cloc
 instructions. A halted or stopped sub CPU skips ahead to its next event. A register access from either side sees the other
 caught up to the slice, not to the instruction.
 
-**Drive and decoder.** The drive ticks 75 times a second. Reading the table of contents or closing the tray takes 75 ticks;
-a seek takes 4 + 30 x sqrt(distance / 270,000) ticks, plus 75 to spin up from a stop (an assumption: no figure in the
-manuals). While playing, each tick reads the next sector: a data sector goes to the decoder (2352 bytes at its write address,
-the header pointer at its header, the decoder interrupt, level 5), an audio sector's 588 samples to the CD-DA output.
-Transfers from the decoder's buffer go to the main or sub CPU's host data register, PCM RAM, program RAM or Word RAM. The
-drive's command and status nibbles (FF8038h-FF8049h) and the level 4 interrupt are modelled for an original BIOS; their
-command codes are assumptions.
+**Drive and decoder.** The drive ticks 75 times a second. Reading the table of contents or closing the tray takes 75 ticks
+(13 after a stop or a periphery reset, when the disc is already spinning: unverified); a seek takes 11 + 30 x sqrt(distance / 270,000)
+ticks, plus 75 to spin up from a stop (fitted to the black-box reference core: about 9 frames for a short seek; not
+measured on hardware). While playing, each tick reads the next sector: a data sector goes to the decoder (from its header
+on at the write address WA, the header pointer PT = WA, WA on by 2352, both counting over 16 bits (unverified); the decoder interrupt,
+level 5), an audio sector's 588 samples to the CD-DA output. Transfers from the decoder's buffer go to the main or sub CPU's
+host data register, PCM RAM, program RAM or Word RAM. The drive's command and status nibbles (FF8038h-FF8049h), RES0, HOCK
+and the level 4 interrupt follow what Sega's BIOS sends and waits for (docs/cleanroom/SEGACD.md, "The CDD under Sega's
+BIOS"): stop reported once after a reset or a stop, then status 9 while the table of contents is read again, report F
+while not ready, seeks into the lead-in, pause after a stop. A real drive may do more (unverified on hardware).
 
 **Graphics ASIC.** Writing the image buffer's V size starts an operation: the stamps of the stamp map are drawn through the
 trace vector table into the image buffer in Word RAM (16x16 or 32x32 stamps, 1x1 or 16x16-screen maps, repeat, the four
@@ -471,7 +490,9 @@ FM's (an assumption). A sub-CPU write to a PCM register first brings the sound u
 
 **Word RAM, interrupts, registers.** 2M mode (one CPU owns all 256 KB; DMNA / RET hand-over) and 1M mode (two banks, the dot
 image view at 080000h-0BFFFFh with the underwrite / overwrite priority modes, the cell image view at 220000h on the main side)
-are modelled; the 1M banks are the even and odd words of the 2M block (assumed). The sub CPU's interrupts 1-6 (ASIC, main
+are modelled; the 1M banks are the even and odd words of the 2M block (assumed). In 1M mode RET shows DMNA 1 for 100 sub
+clocks, and the main CPU's write of DMNA 0 reads 1 until the sub CPU writes RET (fitted to The Terminator and Time Gal;
+assumed). The sub CPU's interrupts 1-6 (ASIC, main
 CPU's level 2 request, timer, drive, decoder, subcode) have their mask bits in FF8032h and are autovectored. Communication
 flags, the eight command and eight status words, program RAM banking and write protection, the stopwatch, the font
 generator and the fader are there.
@@ -479,24 +500,36 @@ generator and the fader are there.
 **The built-in BIOS** (`MegaCd.Hle.cs`). The main CPU's boot ROM is a few instructions around one line-A opcode that the core
 answers natively: it draws BeamRacer's boot screen, waits for the drive, loads the disc's IP (to 68000 RAM at FF0000h) and SP
 (to program RAM at 6000h), installs the main CPU's jump table at FFFD00h (the V interrupt entry at FFFD06h) and starts the IP
-after the security block, which is never run or included. The sub CPU's BIOS image has the documented jump table
+after the security block, which is never run or included, with the Z80 started on a loop of its own (Sega's BIOS leaves
+the Z80 running; games wait for its bus). The sub CPU's BIOS image has the documented jump table
 (5F0Ah-5FFFh: _CDBIOS, _BURAM, _CDBOOT, the user calls, the level 2-6 and trap entries) whose entries are line-A stubs; the
 calls are implemented natively: the drive and CD-DA functions (MSC*, DRV*, ROM*), the decoder (CDCSTART, CDCREAD, CDCTRN,
 CDCACK, CDCSTAT, with a five-frame queue), subcode (SCD*), fader, LEDs, the 32-byte status table, and the backup RAM
-functions (BRMINIT ... BRMVERIFY, in BeamRacer's own layout). The original BIOS (one 128 KB file per region, `McdBios`,
-`McdBiosFile`) is optional and runs as a black box, its identity in states (`Md.BiosId`).
+functions (BRMINIT ... BRMVERIFY, in BeamRacer's own layout). The boot ROM's routines at 340h, 35Ch and 368h (the calls a game's
+IP makes by address) run BeamRacer's code, and an entry not yet known returns at once (docs/cleanroom/SEGACD.md, "Boot ROM
+routines"; unverified). The original BIOS (one 128 KB file per region, `McdBios`, `McdBiosFile`) is optional and runs as a
+black box, its identity in states (`Md.BiosId`). Under it a backup RAM with no file in it (all zero, or BeamRacer's layout
+with no file) is given the empty layout Sega's BIOS formats (its own FORMAT writes the same), so games find it initialized;
+the built-in BIOS does the same for a RAM with nothing but that empty layout. The two layouts differ, so files saved under
+one BIOS are not seen under the other. The built-in BIOS's file calls (BRMSERCH to BRMVERIFY) find no file in a RAM in Sega's
+layout and write nothing. Its BRMFORMAT is refused in a Sega-layout RAM that holds a save (carry set, nothing written), so a
+game's format cannot erase an original BIOS's saves; a blank RAM and Sega's empty layout still format. NBA Jam and AH-3
+Thunderstrike call BRMFORMAT (`scdprobe --calls`, 2026-12-23), so under the built-in BIOS those games cannot save into such a
+RAM. What Sega's BIOS does with the same call was not watched (open).
 
 **Save, states, front end.** The battery save is the 8 KB backup RAM followed by the RAM cartridge's. A state holds both CPUs,
-every memory and the drive position (about 1 MB raw, a few KB compressed; the desktop and Android rewind keep every second frame in twice the
+every memory and the drive position (about 1 MB raw, a few KB compressed; a Sega CD state is version 2, and a version 1 state made by an earlier build is refused with a message; the desktop and Android rewind keep every second frame in twice the
 memory, as for the 32X); a disc is named by its identity (`CdImage.Id`, the core's content CRC). The Media menu swaps discs
 through the input frame. RAM search has "prgram", "wordram" and "bram"; the RetroAchievements map is 68000 RAM, program RAM
 and the first 128 KB of Word RAM (rcheevos' regions; the byte order of the last two is assumed).
 
 **Not emulated.** Mode 1 (a cartridge using the CD hardware), the CD 32X combination, CD+G subcode, the CD player and backup
-RAM manager screens of the original BIOS, zipped images and parent CHDs. **Commercial discs**: of the 14 discs in the
-user's collection (`docs/site/data/compat/segacd.json`, 60 s each with the built-in BIOS) Fatal Fury Special reaches its
-fights and the others stop before their game; with Sega's own BIOS every disc stops on the logo (the drive protocol is an
-assumption). `NesTest scdprobe` shows where a disc stops (both CPUs, the drive, the registers each side touches).
+RAM manager screens of the original BIOS, zipped images and parent CHDs. **Commercial discs** (the 62 in the user's
+collection, 60 s each, 2026-12-23): with Sega's BIOS the automatic check accepts 51 and 11 end blank
+(`docs/site/data/compat/segacd-bios.json`); with the built-in BIOS it accepts 14, 30 end frozen and 18 end blank
+(`docs/site/data/compat/segacd.json`); see the known issues. `NesTest scdprobe` shows where a disc stops (both CPUs, the
+drive, the registers each side touches, `--calls` for the BIOS calls, `--watch` for program RAM); `NesTest scdref --cdd`
+puts the drive's command and status nibbles next to the reference core's.
 
 ## Improvements on the original hardware
 
@@ -513,5 +546,8 @@ assumption). `NesTest scdprobe` shows where a disc stops (both CPUs, the drive, 
 - **Front-end features through `IConsoleCore`** (`Md.Core.cs`, tested by `coretest`): save states with identity checks,
   rewind, run-ahead, rollback netplay, movies, RAM search over 68000 RAM, Z80 RAM and 32X SDRAM, and RetroAchievements memory
   maps.
-- **Not changed:** the sprite-per-line and dot limits are kept as on hardware. There is no option to remove them
-  (`MdVdp.Render.cs`).
+- **Optional enhancements** ([manual](../manual/enhancements.md)), off by default: "Remove sprite limit" draws the sprites
+  past the per-line sprite and dot limits (also for the 32X and Sega CD) while the overflow and collision flags and sprite
+  masking follow the chip; a line whose budget is at least half spent on sprites wholly off the picture keeps the limit,
+  as games use that to hide sprites (Sonic the Hedgehog's title screen) (`MdVdp.DrawSprites`, `MdVdp.LimitMeant`).
+  "Overclock CPU" gives the 68000 held extra time before the vertical interrupt in cartridge games (`Md.Enhance.cs`).

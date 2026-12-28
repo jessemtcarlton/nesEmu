@@ -59,15 +59,273 @@ hardware's constants (facts, not code); fullsnes is credited as the source.
 
 - NTSC master clock 945/44 MHz = 21.477272 MHz; a frame is 262 lines of 1364 clocks, and every second non-interlaced frame
   has one 1360-clock line (line 240 of field 1), so frames average 357366 clocks: **60.0988 Hz**.
+- The DRAM refresh holds the CPU for 40 clocks from where the access that crossed dot 536 ended. The H/V timer is taken
+  to keep counting through it (the refresh stops the CPU, not the dot counters; inferred, unverified on hardware), so an
+  HTIME position inside it raises the IRQ at the refresh's end: HTIME 83h-8Ch always, up to about 8Fh depending on the
+  crossing access. Shown by the gsutest check "an HTIME inside the DRAM refresh raises the H/V IRQ once a frame"
+  (HTIME 8Ch) and by Ring ni Kakero (HTIME 8Eh), whose baseline result changed with the fix.
+- A write to $4200 or VTIME ($4209 / $420A) that makes the V-only timer's condition true raises the IRQ there. The
+  condition is taken to hold from H=2.5 of line VTIME to the line's end, so turning the V-only IRQ on, or setting VTIME to
+  the current line, after H=2.5 raises it at the write; a write that leaves it true raises nothing more. fullsnes and the
+  Development Manual describe only the counters reaching VTIME ("H=2.5, V=VTIME V-IRQ"; "when the coordinate counter
+  becomes the count value set, the IRQ will be applied") and that turning the timer off acknowledges; the write case is
+  inferred from two games, like fullsnes' NMI rule ("[4200h].7 AND [4210h].7 changes from 0-to-1"), and unverified on
+  hardware ([errata](../site/errata.md)). The H and H+V modes are left as they were: their condition holds for one dot, and
+  nothing here shows what a write in it does. **What was wrong:** RoboCop versus The Terminator (USA) splits the screen with
+  V-IRQs at lines 8, 31 and 32, and its line-8 handler turns the screen on. The line-31 handler sets VTIME to 32, waits for
+  the H-blank flag (BIT $4212, at H=274), writes three PPU registers and acknowledges with $4200 = 81h, then A1h: 308 clocks
+  after the flag, at H=10 and H=22 of line 32, after that line's IRQ (H=2.5). The 81h write cleared it and the A1h write
+  raised nothing, so the line-32 handler ran in the next frame, set VTIME to 8 after line 8 had passed, and that frame stayed
+  in forced blank: every second frame was black in play (found with frame pictures and a log of the $2100, $4200, $4209 and
+  $4211 accesses with their line and dot). The game's timing is not marginal: its handler is tied to the H-blank flag, and
+  only an H-blank flag at least 30 clocks earlier than fullsnes' H=274 would let the write come before H=2.5. Checked by
+  `snestest --part irq` (a program polling TIMEUP on line VTIME) and `snestest --roms` (RoboCop shows a picture in every
+  frame from 2200 to 3000). The game is not known to flicker on consoles (unverified). F-1 Grand Prix (Japan) reaches the
+  VTIME case: in its race demo the line-8 handler sometimes ends in line 9 and sets VTIME to 9 about 62 dots into it;
+  before, that frame's later splits were lost and the speedometer and lap panel were missing from its picture. Of 40
+  games compared with `snesrun --frames 2400 --start` on main 619524a and this branch, only these two changed.
+- The auto-joypad read starts where fullsnes ("SNES Controllers I/O Ports - Automatic Reading") puts it: "between H=32.5
+  and H=95.5 of the first V-Blank scanline ... at H=74.5 on the first frame, and thereafter some multiple of 256 cycles after
+  the start of the previous read that falls within the observed range", and lasts 4224 clocks. The core keeps the reads on
+  the 256-clock grid from the first (reset is H=0 of line 0, so the first read is 225 x 1364 + 298 clocks after it) and takes
+  the first grid point at or after H=32.5 (130 clocks into the line). Every line is 1364, 1360 or 1368 clocks long, so
+  each starts on a multiple of 4 clocks; the first read, 298 clocks into its line, is 2 mod 4, and the grid keeps every
+  read 2 mod 4 clocks into its line. The one grid point in clocks 130-385 of the line is then in 130-382, H=32.5 to
+  H=95.5: exactly the range fullsnes gives, so the grid and the range leave no choice. An NTSC frame is 248 (or 244)
+  clocks past a multiple of 256, so the start moves 8 or 12 clocks earlier a frame through all 64 places and wraps back to
+  H=95.5 from the low end; a PAL frame is 96 clocks past one, and the start takes 8 places, H=34.5 to H=90.5
+  (`snestest --part joypad` prints them over 2000 frames of each). **What was wrong:** the read started 520
+  clocks (H=130) into line 225 every frame, past the range. Aero the Acro-Bat (USA) stayed on its Iguana logo for good: its
+  NMI handler waits for the read's end, and the logo's 16-bit countdown at $09 is decremented by both the NMI handler and
+  the main loop, which stops it only when its own decrement reaches zero. A decompression of about 109 frames runs between
+  the two; with 134-390 clocks lost in every NMI it ended 11 lines into frame 1453's vblank instead of 12 lines before it
+  (frame 1452), after the NMI rather than before, so the NMI's decrement reached zero and the main loop, seeing only odd
+  values from then on, never does. Found with `snesrun --watch-bus 7E0009` and `--stop-at 84A3E3 --stop-from 1345`; the
+  sound ports were idle (no SPC700 handshake was involved). The margin in this core is thin: with the read fixed at H=74.5
+  every frame (no grid) the game still hangs here, and the decompression now ends only 12 lines before the vblank (other
+  timing in the core could still move it; unverified on hardware). Checked by `snestest --part joypad` (the read's edges,
+  latched with $2137) and `snestest --roms <Super NES folder>` (Aero the Acro-Bat 1 and 2 go on past frame 1500).
+- An NMI raised by enabling it ($4200 bit 7) while the vblank flag is set is taken after the instruction that follows the
+  write: fullsnes ("4210h - RDNMI") says the CPU's internal NMI flag "gets set when [4200h].7 AND [4210h].7 changes from
+  0-to-1, and gets cleared when the NMI gets executed (which should happen around after the next opcode)". **What was
+  wrong:** the core took it straight after the write. Mega Man Soccer (USA) enables the NMI with STA $4200 and saves the
+  value to its copy at $34 with the next instruction; its NMI handler writes $4200 from $34, so an NMI between the two
+  switched the NMI off and the game waited for it for good. The game met that case only once the port timing below moved
+  its code (found in the baseline pictures: one picture from frame 1920; `snesrun --trace` showed the last $4200 write,
+  $01, from the handler). Checked by `snestest --part nmi`. A write to $4200 can also come while the CPU waits in WAI: an
+  HDMA channel set to B-to-A with $4200 as its A-bus address writes it at a line start (the core's A bus reaches $4200;
+  whether hardware DMA can is unverified). No instruction follows then, so the NMI is taken as the wait ends.
 - PAL master clock 21.28137 MHz; 312 lines of 1364 clocks = 425568 clocks: **50.0070 Hz**.
 - The sound module runs from its own 24.576 MHz crystal: the SPC700 at 1.024 MHz, one DSP sample per 32 SPC700 clocks
   (32000 Hz). The ratio to the master clock is 5632 / 118125 (NTSC) and 102400 / 2128137 (PAL).
+- The console runs the SPC700 exactly up to its own time before each read of $2140-$2143, stopping partway through the
+  instruction crossing that moment if need be (see the next items but two). A write to $F4-$F7 is seen by the console only
+  from the SPC700 cycle the write is made in; the cycle order inside each instruction is the one the SPC700
+  SingleStepTests check (`snestest --part spc`), for MOV dp,dp the write in the fifth and last cycle. **What was wrong:**
+  the console saw such a write from the instruction's start, up to four cycles early. Parlor! Mini 6 and Sankyo Fever!
+  Fever! (Japan) stream sound data three bytes per acknowledgement: the SPC700 acknowledges through port 0 and reads ports 2
+  and 3 three and six cycles later, and the console writes the next bytes once it sees the acknowledgement. Seen early, the
+  console's write to $2143 came before the SPC700's read of $F7, the sound program ran off into its data (a command byte $FE
+  sent it through a jump table to $E8FC and on to $0000), and the console waited for it for good. (The first fix kept each
+  port's value before the SPC700's last write and that write's cycle, `SnesApu.ReadPortOut`, while the instruction still ran
+  whole; it is kept for states of those builds.) Their transfers had
+  survived by chance before the auto-joypad fix above moved them; found with `snesrun --ports-from 384` (the SPC700's place
+  at each write) and `--spctrace`. Checked by `snestest --part ports` (a CPU loop reading $2140 against an SPC700 loop
+  writing $F4; a read inside the writing instruction must see the old value) and `snestest --roms` (both games still run
+  after frame 2200).
+- The other way, a console write to $2140-$2143 is seen by the SPC700 from the SPC700 cycle it falls in, also by the
+  instruction crossing it (`SnesApu.WritePortIn` queues the write with its cycle; `ReadPortIn` makes the queued writes of
+  earlier cycles visible). **What was wrong:** the SPC700 was run up to the write first and the port written after, so that instruction read
+  the old value even in its cycles after the write. Dream Basketball - Dunk & Hoop (Japan) uploads with a copy of the boot
+  ROM's loop that takes a carry from CMP Y,$F4 for "next index" where the boot ROM uses the sign: about 20 SPC700 cycles
+  after acknowledging the last byte of a page it checks twice for the index 00, and with a late index it took the block as
+  ended, ran the next bytes as a new address and kick, and the console waited for an echo for good (frame 2203 with the
+  baseline's input; found with `snesrun --ports-from 1` and `--spctrace`). It had worked before the fix above only
+  because the console then saw the acknowledgement early.
+- Two details of the same: SPC700 cycle N spans the time from N-1 to N and its access takes place at the end of the
+  cycle, at N. A console write is stamped with its moment rounded down to whole SPC700 cycles, so a write stamped N (made
+  after N-1) comes after the access of cycle N and is seen from cycle N+1. And the catch-ups at the end of each line and
+  frame stop short of the CPU's time (`SnesApu.RunBefore`, by the longest instruction, DIV's 12 cycles), so that they run
+  no SPC700 read before the console's next write is known. **What was wrong** (found in the baseline after the fixes above):
+  The Lost Vikings and The Lost Vikings 2 (USA) answer a sound request by writing 00 to port 0, then the next byte about ten
+  SPC700 cycles later; the sound program echoes the request and checks port 0 for 00 every nine cycles. With the write
+  counted inside the read's cycle (The Lost Vikings) or the check run ahead by the end-of-line catch-up (The Lost Vikings
+  2), the 00 was missed and both sides waited for good from the start (found with `snesrun --ports` with SPC700 and CPU
+  cycle numbers, and `--spctrace`). Checked by `snestest --part ports` (a CPU loop writing $2140 every 15 or so SPC700
+  cycles against an SPC700 loop reading $F4: every read must see the last write before its cycle, and none may be run
+  before the write it follows was made) and `snestest --roms`.
+- A console read of $2140-$2143 stops the SPC700 at the CPU's moment, also partway through an instruction
+  (`Snes.CatchUpApu`, `SnesApu.RunTo`, `Spc700.StepWithin`). An instruction stopped after k bus cycles has made those k
+  accesses for real and keeps its read values; the registers stay as they were before it. To go on, it runs again from its
+  start, takes its first k cycles from what it kept without touching the bus, and makes the rest. That works because an
+  instruction makes the same bus cycles in the same order for the same read values (the SingleStepTests' cycle lists; snestest
+  --part spc stops each of the 254000 tests after every one of its cycles and goes on, at once or a cycle at a time, and checks
+  the same cycles, registers and memory). **What was wrong:** the read ran the SPC700 through the whole instruction crossing
+  the CPU's moment, so that instruction's reads of $F4-$F7 in its later cycles were made before a console write within those
+  cycles was known, and saw the old value: `snestest --part ports` counted 329 of 9390 SPC700 reads run ahead of a write with
+  a console that reads port 0 before each write; it now checks that none is, and that at each console read the SPC700 stands
+  exactly at the console's moment. A review probe had found 10 of 90 games reaching it by 1-2 cycles, none of them hung
+  (unverified here). The catch-ups at the end of each line and frame and before a console write still run whole instructions
+  and stop short of the CPU's time (`SnesApu.RunBefore`, above); an instruction stopped by a read is finished by the next
+  catch-up. A save state keeps a stopped instruction (`Spc700._made` and `_madeReads`, new fields; a state of an earlier build
+  has none and loads with their power-on value, no instruction in progress).
+  Compared with the build before (`snesrun --frames 2400 --start --audio` on 42 games), 31 run the same: their pictures,
+  CPU and sound program are unchanged, and only the SPC700 cycle each frame ends at differs, by a few cycles (the old build
+  had run ahead), which moves a DSP sample over a frame boundary now and then and shows the SPC700's PC at the start of a
+  stopped instruction. The other 11 have SPC700 port reads that now see a CPU write made inside their instruction
+  (`snesrun --substep`, from 3 reads in 2400 frames in Madden NFL 96 to about 30000 in The Death and Return of Superman and
+  Justice League Task Force); 9 of them then follow another course from the first such read on (The Lost Vikings 1 and
+  2, Harvest Moon, The Lion King, The Death and Return of Superman, Justice League Task Force, Street Hockey '95, Madden
+  NFL 96, Earthworm Jim), all still running, with the music's level within 1.2% of the old build's; in the other 2
+  (Trinea, Mecarobot Golf) the reads changed nothing further.
+- A clear of the ports by the SPC700 ($F1 bits 4 and 5) clears the console writes due before its cycle with the port; a
+  write stamped with the clear's cycle or later stays queued and is seen after it (`SnesApu.ClearPortIn`; not stated by
+  fullsnes, which gives no order inside a cycle: it follows the rule above). Checked by `snestest --part ports`.
+- The queue holds 64 writes: a DMA to the ports, the fastest writer, makes about 2.6 a cycle, so at most 34 wait in the
+  13 or so cycles the SPC700 is behind; the due ones are dropped after each run of the SPC700, so `PortIn` is what it
+  sees. A loaded state's queue is checked (`SnesApu.StateIsConsistent`: its count, a port 0-3 for each write).
+  `snestest --part ports` runs a DMA of 256 bytes to $2140 again and again: at most 33 writes wait (with 16 entries the
+  queue overflowed and 3439 SPC700 reads saw a write early).
+
+## Problems found in the SNES set baseline, causes not found
+
+- Marko's Magic Football (Europe): with the baseline's input the CPU runs into data (bank B4, then garbage) about frame
+  1130, on main e96937b and on this build alike; after the crash the two builds show different pictures (unverified).
+
+## Save states
+
+- Version 2 states use NesCore's named format (`StateFormat.cs`): a table of each saved type's fields (declaring type,
+  name, kind), then the values, so a state is applied by field name. A field the state lacks gets its power-on value
+  (when one is missing, the console is powered on before the values are applied), and a field this build lacks is
+  skipped: a state of a later build loads, its new fields ignored. A later format version is refused ("made by a newer version of the emulator"), and so
+  is a state whose class no longer fits a field's ("does not fit this version").
+- Version 1 states (raw, with only a hash of the layout) load through the layouts of the builds that wrote them: the 59
+  commits on main that changed src/SnesCore or src/NesCore since Super NES states began (d6013bf) were built and their
+  layouts dumped by reflection over the built assemblies (`StateLayout.Of`, the field order the raw walker uses), giving
+  11 distinct builds in `src/SnesCore/Resources/state-layouts.txt.gz`. `scripts/snes-state-layouts.sh` remakes it (and
+  `NesTest statelayouts` dumps one build); `src/SnesCore/Resources/state-layouts.md` lists the commits each layout covers.
+  The script also has each layout's build save the statecompat ROM at frame 600 (`fixtures/States/snes/v1`), and statecompat
+  loads all 11 with the state hash that build had, so every layout is checked with a real state. A version 1 state of a build not among them (a
+  local build of a branch) is refused ("an incompatible emulator build"). A version 1 state of these builds lacks the
+  port queue and `NmiAfterNext`: they load at their power-on values (the queue empty, each port's last SPC700 write at
+  cycle 0 so the current value is used, no NMI waiting).
+- The body carries the game's CRC too (`_romCrc`): a body whose CRC differs from the loaded game's, under a header that
+  names it, is refused with the console unchanged (statewalk).
+- The MSU-1 part follows as before, now named (magic `MSS2`, then the chip's named body); a version 1 file's raw part
+  (`MSS1`, its layout hash, its length) loads through the same recovered layouts.
+- A version 1 state loads with every value it holds, but where this build runs differently (the timing fixes above), it
+  runs on differently from the build that made it: the statecompat fixture caff61c is checked by its state hash at the
+  load (`caff61c.loaded.txt`), and the chip games' states of main e96937b (`fixtures/States/snes/chips`) the same way.
+
+## Scroll registers and HDMA started mid-frame
+
+- BGnHOFS follows fullsnes' formula `(Current<<8) | (Prev&~7) | ((Reg>>8)&7)` with Reg kept whole between writes: the high
+  byte's write takes the low three bits from bits 8-10 of what the low byte's write left. fullsnes calls the registers 10
+  bits wide; cut to 10 bits after each write, bit 2 of the low byte was lost before the high byte came (inferred from the
+  formula and shown by Earthworm Jim, Super Mario World and Aladdin, whose scroll stepped back every 4 pixels; [errata](../site/errata.md)).
+- A channel enabled in HDMAEN outside vertical blank is not set up again; the frame's first channel (HDMAEN still 0) begins by
+  counting its line counter down, one added beside running channels begins with a transfer (fullsnes "Starting HDMA
+  midframe", its cases 1 and 2; case 2 is marked there as needing more research). Aladdin enables its foreground channel
+  from an IRQ at line 8 and needs case 1. Both are checked by `NesTest snesscrolltest` on synthetic ROMs, with the channel
+  already running left alone.
+- Open points, chosen without a test: fullsnes' lead-in says the starting point "seems to depend on whether any HDMA channels
+  were already active in the current frame", but the cases are named by 420Ch's value, and the code uses HDMAEN's value at
+  the write; a game that clears HDMAEN mid-frame and enables a channel again in the same frame is treated as case 1. Whether
+  case 1's first line counts down or fetches an entry at once is not stated; the recipe's "42xAh=01h ;remain count" is the
+  basis for counting down first.
 
 ## Picture size and aspect
 
 `FrameWidth` is 256, or 512 when any line of the frame used hi-res (modes 5 / 6, pseudo hi-res; normal lines are then doubled),
 and `FrameHeight` is 224 or 239 (overscan), doubled when interlaced. Hosts should show the picture at 4:3 (the standard pixel
-aspect ratio of a 256-pixel line is 8:7).
+aspect ratio of a 256-pixel line is 8:7). A frame smaller than the last clears `FrameBuffer` past its end, so the buffer does not
+depend on frames a save state does not carry.
+
+The layers each BG mode has are fullsnes's "BG Modes" table: BG4 only in mode 0, BG3 in modes 0 and 1, BG2 in all but mode 6
+and (without EXTBG) mode 7. A layer the mode does not have is transparent even when TM or TS enables it (unverified:
+fullsnes does not say what such an enable bit shows, and its EXTBG passage, "replacing BG2???", leaves mode 7's BG2 open;
+the evidence is the games' pictures, listed in SNESCHIPS.md, and the gap is an entry in docs/site/errata.md). The renderer
+once showed its row buffer's last line there instead (found with Yoshi's Island's save-state check, SNESCHIPS.md).
+
+## MSU-1 (the add-on chip, `SnesMsu1*.cs`, `SnesMsuMedia.cs`, `ZipEntryStream.cs`)
+
+The MSU-1 chip is the cartridge add-on that plays a data file and CD-quality PCM tracks. It was written from the published
+MSU-1 description below and nothing else. No emulator source was read, and no game's files were copied or printed.
+
+**Document used.** "Programming the MSU1", https://helmet.kafuka.org/msu1.htm, "Working draft, revision 2 — May 25, 2012",
+which credits byuu as the MSU1's designer and cites http://byuu.org/msu1/. Read: the page's content is recorded here from the
+round-2 brief, which quotes it. This agent did not open the page. A reviewer (Proof, round 2) read the page and found that the
+stated list below matches it; the wording and the revision date are as the brief gives them (unverified).
+
+**Where the chip differs from the page (deliberate):** the page describes a cartridge: its game's database entry (gamename.xml)
+declares the chip, and the files sit in a folder (program.rom, msu1.rom, track-#.pcm). This core does neither: the chip is on
+whenever a "<game>.msu" file is beside the game (or in its zip folder), and the folder layout is not read. The chip's tracks are the
+"<game>-<n>.pcm" files, as the page's file naming gives them.
+
+**Stated by the page (as the brief quotes it):**
+
+- Writes $2000-$2003: the 32-bit data seek address, $2000 the lowest byte. "Writing to $2003 will trigger the seek, setting the
+  'data busy' bit."
+- Read $2001: returns the next data byte and increments the address. Reads "have no effect if the 'data busy' bit is set".
+- Reads $2002-$2007 return "S-MSU1".
+- Writes $2004/$2005: the 16-bit track number. "Writing to $2005 will trigger the track change, setting the 'audio busy' bit ...
+  The currently playing track is stopped."
+- Status $2000: bit 7 data busy, bit 6 audio busy, bit 5 audio repeat, bit 4 audio playing, bit 3 track missing, bits 0-2 the
+  revision (1).
+- Volume $2006: a "linear scale": 0 silent, 127 50%, 255 100%.
+- Control $2007: bit 0 play, bit 1 repeat; the upper six bits are reserved and must be zero; writes are ignored while the audio
+  busy bit is set; play clear pauses.
+- Files: "<game>.msu" (the data file) and "<game>-<n>.pcm" (track n) beside the game.
+- .pcm: an 8-byte header, the signature "MSU1" then a 32-bit unsigned loop point in samples (4 bytes); then the samples, 44.1 kHz,
+  16-bit stereo, left channel first, little-endian. The page says "unsigned PCM" (see the chosen items).
+- The loop point is used when the repeat bit is set.
+
+**Not stated by the page (chosen or inferred; each marked (unverified) in the code and here):**
+
+- Busy times: a data seek sets the data-busy bit for 3 ms (96 sound samples); a track select sets the audio-busy bit for 10 ms
+  (320 sound samples). Estimates of a slow medium (unverified).
+- Data reads while busy: the page says "no effect"; the value such a read returns is not stated, and the chip returns 0 and does not
+  move the pointer (unverified).
+- Behaviour at the end of a track that does not repeat: the play bit clears and the track stays at its end (unverified).
+- Power-on values: volume 0 (silent) and no track selected (unverified).
+- Reset button effect on the chip: the chip returns to its power-on state (unverified).
+- Pointer width: the address is 32 bits, so a read at $FFFFFFFF wraps to 0 (unverified).
+- Samples: signed 16-bit is read, where the page says "unsigned PCM". Sound PCM is signed in the WAV and CD formats the tracks
+  come from, and the test tracks written here are signed; the page's wording may refer only to the header (unverified).
+- Volume: the gain is reached over 5 ms (a ramp, so a change does not click) and mixed linearly; the sum of the chip and the
+  S-DSP is bent smoothly above 0.9 of full scale rather than clipped (unverified: a sound-quality choice, not a rule of the format).
+- No resume bit (the page states none); the chip ignores bit 2 (unverified).
+- A track select stops the playing track, as the page says; a repeat change keeps the place on the track (unverified: the position
+  is taken before the setting changes).
+- A loop point at or past the track's end loops from the start of the track (unverified).
+- A missing, unreadable or damaged track (a deflated entry that breaks off) sets the error bit and plays silence; the play bit still
+  shows as set (unverified: a choice; the page does not say what a missing track does to the play bit).
+- A deflated track is inflated once, when it opens, into memory; a loop or a rewind inside it is then a seek in that copy. Deflated
+  tracks over 8 MiB uncompressed are refused (the copy's size is the cap; the number is a choice, about 47 s of audio), and the zip
+  should store the tracks uncompressed: a stored track is read in place, with no cap (unverified: a design choice).
+- Netplay: the chip's files are not checked against the peer's (the netplay offer has no field for them), so a host with them
+  refuses to host the game, and a joiner's copy runs without them. A design decision, not a property of the format.
+
+**Save states.** The chip's registers and playback position are a section after the console's own snapshot, written only for a game
+with the chip, so states of games without the chip (made before the chip existed) load as before (the named format since: see
+"Save states" above). A state with the section loads only into a game that has the files; without them it is refused with the reason.
+A state without the section, loaded into a game with the chip, leaves the chip at its power-on state.
+
+**How it was checked.** `NesTest msutest` runs the chip on synthetic files the test writes (never a game's): the ID and status; the
+data seek across the window edge, the busy bit, the reads while busy, the end of the file and the 32-bit wrap; the track select
+and its busy bit; the stop by a track select and the control write ignored while busy; the loop point arithmetic, the stop at the
+end, a repeat change keeping the place, a loop point past the end; the error bit and silence for a missing track; the ramped and
+linear volume scale; the level of a 441 Hz sine after resampling to 48 kHz (A / sqrt 2) and no step larger than the sine's
+steepest where the track wraps; the soft limit; a zip with a stored and a deflated entry read in any order; a 6 MB deflated track
+played to its end (time per second and allocation), a deflated track over the cap refused, a damaged deflated track that breaks
+off mid-file (through `RunFrame`, no exception); the bus at $2000 through the CPU; a save state taken mid-track, loaded into a fresh
+console, and loaded into a game without the files (refused with the reason); the state hash with the chip's registers; a game loaded
+without the files drops the chip; the library; the host (the netplay refusal, the movie render against live play, the movie flag,
+closing the game frees the .msu). `statecompat` loads a SNES state written by the build before the chip (fixtures/States/snes), and
+the MSU-1 game's state of main e96937b (fixtures/States/snes/chips), whose raw chip section it also damages five ways (each refused).
+
+**Open questions for the next reader:** the busy times, the data read value while busy, the reset effect, the end-of-track rule, the
+32-bit wrap, the sample signedness and the volume curve are the points to check against the page text (and the byuu page it cites).
 
 ## Errata
 

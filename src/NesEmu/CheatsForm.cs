@@ -7,8 +7,11 @@ public sealed class CheatsForm : Form
 {
     readonly EmulatorHost _host;
     readonly ListView _list = new() { View = View.Details, CheckBoxes = true, FullRowSelect = true, MultiSelect = false, Dock = DockStyle.Fill, HideSelection = false };
-    readonly TextBox _code = new() { Width = 150, PlaceholderText = "SXIOPO / 8123:AD / 0075=09" };
+    readonly TextBox _code = new() { Width = 200, PlaceholderText = "SXIOPO / 8123:AD / 0075=09" };
     readonly TextBox _desc = new() { Width = 200, PlaceholderText = "Description (optional)" };
+    /// <summary>The tip of the code box (selftest: the dialog's tooltips are there).</summary>
+    internal string? CodeTip => _tips.GetToolTip(_code);
+    readonly ToolTip _tips = Tips.Track(new ToolTip { InitialDelay = 400, AutoPopDelay = 15000 }); // the dialog's one tooltip
     readonly Label _error = new() { AutoSize = true, ForeColor = Theme.Amber, Text = "" };
     bool _loading;
 
@@ -24,7 +27,6 @@ public sealed class CheatsForm : Form
         _list.Columns.Add("Code", 110);
         _list.Columns.Add("Decoded", 230);
         _list.Columns.Add("Description", 280);
-        DpiUi.ScaleColumns(_list);
         _list.ItemChecked += (_, e) =>
         {
             if (_loading || e.Item?.Tag is not Cheat c) return;
@@ -37,17 +39,32 @@ public sealed class CheatsForm : Form
         var remove = new Button { Text = "Remove", AutoSize = true };
         remove.Click += (_, _) => RemoveSelected();
         var close = new Button { Text = "Close", AutoSize = true, DialogResult = DialogResult.OK };
-        var import = new Button { Text = "Import .cht...", AutoSize = true };
+        var import = new Button { Text = "Import .cht…", AutoSize = true };
         import.Click += (_, _) => ImportFile();
-        var paste = new Button { Text = "Paste list...", AutoSize = true };
+        var paste = new Button { Text = "Paste list…", AutoSize = true };
         paste.Click += (_, _) => PasteList();
-        var browse = new Button { Text = "Browse cheat database...", AutoSize = true };
+        var browse = new Button { Text = "Browse cheat database…", AutoSize = true };
         browse.Click += (_, _) => BrowseDatabase();
         _code.KeyDown += (_, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; AddCheat(); } };
         _desc.KeyDown += (_, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; AddCheat(); } };
 
         var row = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, Padding = new Padding(6) };
-        row.Controls.AddRange(new Control[] { new Label { Text = "Code:", AutoSize = true, Margin = new Padding(0, 6, 0, 0) }, _code, _desc, add, remove, close });
+        // one tooltip for the dialog, disposed with it
+        Disposed += (_, _) => _tips.Dispose();
+        _tips.SetToolTip(_code, "Game Genie (6 or 8 letters); ROM AAAA:VV or AAAA?CC:VV at $8000-$FFFF; RAM AAAA=VV at $0000-$1FFF or $6000-$7FFF.");
+        _tips.SetToolTip(_desc, "An optional name for the code.");
+        _tips.SetToolTip(add, "Add the code to the list for this game.");
+        _tips.SetToolTip(remove, "Remove the selected code from the list.");
+        _tips.SetToolTip(import, "Add the codes from a RetroArch .cht file.");
+        _tips.SetToolTip(paste, "Paste a list of codes, one per line.");
+        _tips.SetToolTip(browse, "Open the cheat database to add codes.");
+        _tips.SetToolTip(close, "Close the window; the codes and their ticks are kept.");
+        Tips.Columns(_list, _tips, "The code as typed. Tick it to turn it on.", "What the code changes: the address, the value and the compare value.",
+            "Your name for the code.");
+        row.Controls.AddRange(new Control[] { new Label { Text = "Code", AutoSize = true, Margin = new Padding(0, 6, 0, 0) }, _code, _desc, add, remove });
+        // Close on its own row at the right, away from Remove
+        var closeRow = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(6, 0, 6, 6) };
+        closeRow.Controls.Add(close);
         var row2 = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, Padding = new Padding(6, 0, 6, 0) };
         row2.Controls.AddRange(new Control[] { browse, import, paste });
         var errRow = new Panel { Dock = DockStyle.Bottom, Height = 22, Padding = new Padding(8, 2, 0, 0) };
@@ -57,12 +74,13 @@ public sealed class CheatsForm : Form
         Controls.Add(errRow);
         Controls.Add(row2);
         Controls.Add(row);
+        Controls.Add(closeRow);
         AcceptButton = null;
         CancelButton = close;
         _list.KeyDown += (_, e) => { if (e.KeyCode == Keys.Delete) RemoveSelected(); };
         Refill();
 
-        if (!host.IsLoaded) { _code.Enabled = _desc.Enabled = add.Enabled = remove.Enabled = import.Enabled = paste.Enabled = browse.Enabled = false; _error.Text = "Load a ROM first."; }
+        if (!host.IsLoaded) { _code.Enabled = _desc.Enabled = add.Enabled = remove.Enabled = import.Enabled = paste.Enabled = browse.Enabled = false; _error.Text = "Open a game first."; }
         Theme.Apply(this);
         this.AutoScale96();
     }
@@ -149,7 +167,8 @@ public sealed class CheatsForm : Form
 public sealed class CheatPasteForm : Form
 {
     readonly TextBox _text = new() { Multiline = true, ScrollBars = ScrollBars.Both, AcceptsReturn = true, AcceptsTab = true, WordWrap = false, Dock = DockStyle.Fill, Font = new Font(FontFamily.GenericMonospace, 9f) };
-    readonly Label _info = new() { AutoSize = true, Margin = new Padding(0, 6, 12, 0), Text = "Paste codes: one per line, description before or after (Game Genie, AAAA:VV, AAAA=VV, PAR 00AAAAVV)." };
+    readonly Label _info = new() { AutoSize = true, Margin = new Padding(0, 6, 12, 0), Text = "Paste codes: one per line, description before or after (Game Genie, AAAA:VV, AAAA?CC:VV, AAAA=VV, PAR 00AAAAVV)." };
+    readonly ToolTip _tips = Tips.Track(new ToolTip { InitialDelay = 400, AutoPopDelay = 15000 }); // the dialog's one tooltip
     public CheatImportResult? Result { get; private set; }
 
     public CheatPasteForm()
@@ -161,6 +180,9 @@ public sealed class CheatPasteForm : Form
         ShowInTaskbar = false;
         var ok = new Button { Text = "Import", AutoSize = true, DialogResult = DialogResult.OK };
         var cancel = new Button { Text = "Cancel", AutoSize = true, DialogResult = DialogResult.Cancel };
+        _tips.SetToolTip(ok, "Add the codes read from the text to the game's cheat list.");
+        _tips.SetToolTip(cancel, "Close without adding anything.");
+        Disposed += (_, _) => _tips.Dispose();
         ok.Click += (_, _) => Result = CheatImport.Parse(_text.Text);
         _text.TextChanged += (_, _) =>
         {

@@ -24,17 +24,21 @@
   },
   "tests": [
     { "suite": "SingleStepTests ARM7TDMI (about 2.25 million cases)", "command": "NesTest gbatest --part cpu", "result": "14288 differ, all in the multiply carry flag", "source": "docs/cleanroom/GBACORE.md" },
-    { "suite": "jsmolka (13), FuzzARM (5), ARMWrestler, BIOS A/B, saves, states", "command": "NesTest gbatest", "result": "no totals recorded; jsmolka's bios test passes on the built-in BIOS", "source": "docs/cleanroom/GBACORE.md" }
+    { "suite": "jsmolka (13), FuzzARM (5), ARMWrestler, BIOS A/B, saves, states", "command": "NesTest gbatest", "result": "no totals recorded; jsmolka's bios test passes on the built-in BIOS", "source": "docs/cleanroom/GBACORE.md" },
+    { "suite": "Library sweep (No-Intro Game Boy Advance set, 1543 games, 30 s each, scripted Start / A)", "command": "NesTest gbatest --part library --dir <set folder> --sample 100000 --jobs 2 --json docs/site/data/compat/gba.json", "result": "1509 boot, 28 black, 6 blank at 30 s; 11 of those 34 stay black or blank at both 40 s and 60 s (the rest were caught in a fade or a load)", "passed": 1509, "total": 1543, "source": "gbatest run on branch real-rom-sweeps, 2026-12-27" }
   ],
   "compat": ["gba"],
   "improvements": [
+    { "title": "GSF music rips in the music player", "detail": "GSF and miniGSF rips (PSF container, _lib libraries in the file's folder) play on this core, multiboot programs too (src/MusicCore/GsfEngine.cs; manual: music-player.md)." },
     { "title": "No BIOS file needed, instant boot", "detail": "The built-in BIOS starts the game directly (Gba.Bios.cs Boot)." },
     { "title": "Automatic save type", "detail": "From the ID string, the first access or a .sav file's size (GbaSave.cs)." },
     { "title": "Clock that replays", "detail": "The RTC starts from the host clock and is kept in states, so netplay and replays see the same time (GbaGpio.cs)." },
-    { "title": "Clean sound output", "detail": "Resampled to the host rate with a DC-removing high-pass (GbaApu.Output.cs)." }
+    { "title": "Clean sound output", "detail": "Resampled to the host rate with a DC-removing high-pass (GbaApu.Output.cs)." },
+    { "title": "Remove sprite limit (optional)", "detail": "Draws every sprite past the line's sprite cycle budget (GbaPpu.Render.cs). Off by default." },
+    { "title": "CPU overclock (optional)", "detail": "Extra ARM7 time after the last visible line (Gba.Enhance.cs). Off by default." },
+    { "title": "Colour correction (optional)", "detail": "GBA colours darkened and mixed like the unlit screen (LcdColours.Gba: BeamRacer's own model, unverified against measurements). Off by default." }
   ],
   "knownIssues": [
-    { "title": "Classic NES Series - Metroid: stays on the title screen", "detail": "In the libretro comparison (docs/site/data/compare/gba.json) the game stays on its title screen through the Start presses at frames 600 and 1200; in mGBA the same input starts the game. The Classic NES Series games are known to depend on fine timing; cause not yet found.", "source": "docs/site/data/compare/gba.json" },
     { "title": "Line renderer", "detail": "Register changes in the middle of a line show from the next line.", "source": "src/GbaCore/GbaPpu.cs" },
     { "title": "Approximate prefetch buffer", "detail": "The cartridge prefetch is approximate; CPU/PPU VRAM contention is not modelled.", "source": "src/GbaCore/Gba.Bus.cs" },
     { "title": "DMA not interleaved", "detail": "A DMA runs to completion between instructions.", "source": "docs/cleanroom/GBACORE.md" },
@@ -45,6 +49,11 @@
     { "title": "Multiply carry flag", "detail": "Multiplies with S leave C unchanged.", "source": "docs/cleanroom/GBACORE.md" },
     { "title": "Built-in BIOS gaps", "detail": "Sound-driver calls do nothing, MultiBoot fails, division by zero returns, ArcTan / ArcTan2 / MidiKey2Freq are exact where the console's BIOS is slightly off, function timings are fixed.", "source": "src/GbaCore/Gba.Bios.cs" },
     { "title": "Cartridge sensors", "detail": "Solar, tilt, gyro and rumble are missing; e-Reader is refused; Game Boy Player detection and Play-Yan are not emulated.", "source": "src/GbaCore/GbaCartridge.cs" },
-    { "title": "Save writes are instant", "detail": "Flash and EEPROM writes finish at once.", "source": "src/GbaCore/GbaSave.cs" }
+    { "title": "Save writes are instant", "detail": "Flash and EEPROM writes finish at once.", "source": "src/GbaCore/GbaSave.cs" },
+    { "title": "Games that hang at a black screen", "detail": "Bubble Bobble - Old & New and Elevator Action - Old & New wait in the BIOS's interrupt wait with the screen black (2 pictures in 60 s); Hello Kitty Collection - Miracle Fashion Maker, James Pond - Codename Robocod and Winter Sports stop at a black screen too. Cause not known (unverified).", "source": "docs/site/data/compat/gba.json", "games": ["Bubble Bobble - Old & New (USA)", "Elevator Action - Old & New (Japan)", "Hello Kitty Collection - Miracle Fashion Maker (Japan)", "James Pond - Codename Robocod (USA) (En,Fr,Es,Pt)", "Winter Sports (Europe) (En,Fr,De,Es,It)"] },
+    { "title": "Games that jump to unmapped memory", "detail": "Riviera - The Promised Land (program counter near FFFFFFF0) and Samurai Evolution - Oukoku Geist (FFF2BF33) end on a black or flat screen after the intro. Cause not known (unverified).", "source": "docs/site/data/compat/gba.json", "games": ["Riviera - The Promised Land (USA)", "Samurai Evolution - Oukoku Geist (Japan)"] },
+    { "title": "Games that never show a picture", "detail": "Both Tennis no Ouji-sama 2004 games loop in internal work RAM with one flat colour from the start; Majokko Cream-chan no Gokko Series 2 - Kisekae Angel stops on a white screen. Cause not known (unverified).", "source": "docs/site/data/compat/gba.json", "games": ["Tennis no Ouji-sama 2004 - Glorious Gold (Japan)", "Tennis no Ouji-sama 2004 - Stylish Silver (Japan)", "Majokko Cream-chan no Gokko Series 2 - Kisekae Angel (Japan)"] },
+    { "title": "Madden NFL 06 and 07 show vertical stripes", "detail": "Their menus come up as vertical bars with only the cursor arrow drawn properly, at 30, 40 and 60 s; the sweep counts them as booting because the picture is not flat. Cause not known (unverified).", "source": "docs/site/data/compat/gba.json", "games": ["Madden NFL 06 (USA)", "Madden NFL 07 (USA)"] },
+    { "title": "DS expansion cartridge", "detail": "Daigassou! Band-Brothers - Request Selection is a Nintendo DS expansion cartridge, not a GBA game; it shows a flat screen.", "source": "docs/site/data/compat/gba.json", "games": ["Daigassou! Band-Brothers - Request Selection (Japan) (DS Expansion Cartridge)"] }
   ]
 }

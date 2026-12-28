@@ -38,6 +38,7 @@ static partial class CoreTest
         Netplay(2, 10, 6, 0.05, 1);
         Netplay(2, 40, 25, 0.10, 2);
         Movies();
+        StateLengths(); // CoreTest.StateHostile.cs
         Memory();
         Pacing();
         NesAdapter();

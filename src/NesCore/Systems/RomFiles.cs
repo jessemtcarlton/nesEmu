@@ -223,21 +223,29 @@ public static class RomFiles
     }
 
     /// <summary>A disc console named by a folder the file is in, for a disc its boot sector does not tell (an FM Towns CD that is
-    /// not bootable, started from a Towns OS floppy): a library set folder ("Fujitsu - FM Towns", <see cref="Library.RomIndex.FolderHint"/>)
-    /// or a folder whose name has "FM Towns" in it.</summary>
-    static ConsoleSystem? CdFolderSystem(string path)
+    /// not bootable, started from a Towns OS floppy) or that the library lists without opening it (a disc in a zip): a library set
+    /// folder ("Fujitsu - FM Towns", "NEC - PC Engine CD-ROM2", <see cref="Library.RomIndex.FolderHint"/>) or a folder whose name has
+    /// "FM Towns", or "PC Engine" / "PC_Engine" / "TurboGrafx" with "CD" in it.</summary>
+    static ConsoleSystem? CdFolderSystem(string path) => CdFolderOf(Path.GetFullPath(path));
+
+    /// <summary><see cref="CdFolderSystem"/> for a path as given ('/' or '\\' separated; the library's relative paths).</summary>
+    public static ConsoleSystem? CdFolderOf(string path)
     {
-        var parts = Path.GetFullPath(path).Split('/', '\\');
+        ArgumentNullException.ThrowIfNull(path);
+        var parts = path.Split('/', '\\');
         for (int i = parts.Length - 2; i >= 0; i--)
         {
-            if (Library.RomIndex.FolderHint(parts[i]).System is { } s && s is ConsoleSystem.SegaCd or ConsoleSystem.PcEngineCd or ConsoleSystem.FmTowns) return s;
-            if (parts[i].Contains("FM Towns", StringComparison.OrdinalIgnoreCase) || parts[i].Contains("FMTowns", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.FmTowns;
+            string p = parts[i];
+            if (Library.RomIndex.FolderHint(p).System is { } s && s is ConsoleSystem.SegaCd or ConsoleSystem.PcEngineCd or ConsoleSystem.FmTowns) return s;
+            if (p.Contains("FM Towns", StringComparison.OrdinalIgnoreCase) || p.Contains("FMTowns", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.FmTowns;
+            if ((p.Contains("PC Engine", StringComparison.OrdinalIgnoreCase) || p.Contains("PC_Engine", StringComparison.OrdinalIgnoreCase)
+                || p.Contains("TurboGrafx", StringComparison.OrdinalIgnoreCase)) && p.Contains("CD", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.PcEngineCd;
         }
         return null;
     }
 
-    /// <summary>The console of a CD image file on disk: by its first data sector, else by its folder; the Sega CD when it cannot be
-    /// told (the loader then says what is wrong).</summary>
+    /// <summary>The console of a CD image file on disk (or of a zip holding one): by its first data sector, else by its folder; the
+    /// Sega CD when it cannot be told (the loader then says what is wrong).</summary>
     public static ConsoleSystem DetectCdFile(string path)
     {
         try
@@ -338,6 +346,7 @@ public static class RomFiles
     /// damaged zip (NES then, whose loader reports the problem).</summary>
     public static ConsoleSystem Detect(string path)
     {
+        if (IsMusicPlayerFile(path)) return ConsoleSystem.Music;
         if (IsCdName(path)) return DetectCdFile(path);
         var s = SystemOfName(path);
         if (s is { } msx && IsMsx(msx) && CommodoreFolder(path) is { } cbm) return cbm; // a Commodore cartridge named .rom
@@ -377,12 +386,19 @@ public static class RomFiles
                 return SystemOfContent(head, fs.Length) ?? Platforms.Probe(head, path, fs.Length) ?? ConsoleSystem.Nes;
             }
             var z = DetectZip(fs);
+            if (z == ConsoleSystem.SegaCd) { fs.Dispose(); return DetectCdFile(path); } // a disc in a zip: by its data track (CdImage.Zip.cs)
             if (IsMsx(z)) return CommodoreFolder(path) ?? MsxFolder(path) ?? z; // a .rom in a Commodore folder; an MSX2 folder's zips
             // a zip of a raw ROM with a generic extension (.bin) in a folder named for a Commodore machine
             return z is ConsoleSystem.Nes or ConsoleSystem.MegaDrive && CommodoreFolder(path) is { } f ? f : z;
         }
         catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException) { return ConsoleSystem.Nes; }
     }
+
+    /// <summary>A file the music player opens: a rip of a format other than NSF (single NSF files play on the NES core's NSF
+    /// player), or an .m3u playlist of music files (Music.MusicPlaylist.IsMusicPlaylist; disc lists stay with their console).</summary>
+    public static bool IsMusicPlayerFile(string path) =>
+        Music.MusicFormats.IsPlayerName(path)
+        || (Path.GetExtension(path).Equals(".m3u", StringComparison.OrdinalIgnoreCase) && Music.MusicPlaylist.IsMusicPlaylist(path));
 
     static ConsoleSystem? CommodoreFolder(string path)
     {
@@ -393,10 +409,31 @@ public static class RomFiles
         return null;
     }
 
-    /// <summary>The system of an image already in memory (a zip is looked into); <paramref name="fileName"/> gives the extension.</summary>
+    /// <summary>The message for a music playlist that a load path gets without its folder (the Android load path, which opens a playlist from
+    /// its library folder: the playlist's files are that folder's). The shown text says what the user does.</summary>
+    public static string PlaylistOpensFromFolder(string playlistName) =>
+        $"{playlistName} names music files in its own folder. Open it from that library folder: its files are read from there.";
+
+    /// <summary>A music playlist: a .m3u whose lines name music files (its lines name files in its folder).</summary>
+    public static bool IsMusicPlaylist(byte[] data, string fileName) =>
+        data.Length <= Music.MusicLimits.MaxPlaylistBytes && Path.GetExtension(fileName).Equals(".m3u", StringComparison.OrdinalIgnoreCase)
+        && Music.MusicPlaylist.IsMusicText(Music.MusicPlaylist.Decode(data));
+
+    /// <summary>Refuses a music playlist on a load path that has no folder for its files (a plain document load on Android): the playlist is
+    /// opened from its library folder instead. Only that path calls it; the system of a playlist is <see cref="ConsoleSystem.Music"/>.</summary>
+    public static void RefuseMusicPlaylist(byte[] data, string fileName)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        if (IsMusicPlaylist(data, fileName)) throw new InvalidDataException(PlaylistOpensFromFolder(Path.GetFileName(fileName)));
+    }
+
+    /// <summary>The system of an image already in memory (a zip is looked into); <paramref name="fileName"/> gives the extension.
+    /// A music playlist is <see cref="ConsoleSystem.Music"/> (no libretro core plays it: CoreFactory.SystemOf gives null).</summary>
     public static ConsoleSystem Detect(byte[] data, string fileName)
     {
         ArgumentNullException.ThrowIfNull(data);
+        if (Music.MusicFormats.IsPlayerName(fileName)) return ConsoleSystem.Music;
+        if (IsMusicPlaylist(data, fileName)) return ConsoleSystem.Music;
         if (IsZip(data))
         {
             try { return DetectZip(new MemoryStream(data, false)); }

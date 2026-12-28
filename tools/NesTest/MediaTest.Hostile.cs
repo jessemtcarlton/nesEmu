@@ -58,13 +58,16 @@ static class MediaHostileTest
         CueMutator(work);
         ZipBudgetTest(work);
         ZipCounts();
+        MsxZipEntries();
         ZipDamage();
         Playlists(work);
+        PlaylistBudget(work);
         DiscPlaylists(work);
         Junctions(work);
         BayState();
         Overlays(work);
         OverlayRenameRefused(work);
+        OverlayHeldWhenUnreadable(work);
         ReceivedGame(work);
         ReceivedNetplayGames(work);
         return _fail;
@@ -287,6 +290,26 @@ static class MediaHostileTest
         Check(small.Count == ZipLimits.MaxZipImages, $"zip: at most {ZipLimits.MaxZipImages} images of a zip ({small.Count} of 40)");
     }
 
+    /// <summary>A playlist shares one byte budget and the set's count: 70 lines naming one small disk give 64 images and a problem;
+    /// five lines naming a 64 MB disk give four (256 MB together) and a problem.</summary>
+    static void PlaylistBudget(string work)
+    {
+        string dir = Path.Combine(work, "budget");
+        Directory.CreateDirectory(dir);
+        File.WriteAllBytes(Path.Combine(dir, "Small.d64"), new byte[300]);
+        File.WriteAllLines(Path.Combine(dir, "many.m3u"), Enumerable.Repeat("Small.d64", 70));
+        var many = MediaSet.Open(Path.Combine(dir, "many.m3u"), [".d64"]);
+        Check(many.Count == MediaSet.MaxImages && many.Problems.Count == 1,
+            $"playlist: 70 lines naming one disk give {MediaSet.MaxImages} images and one problem ({many.Count} images, {many.Problems.Count} problem)");
+
+        using (var f = File.Create(Path.Combine(dir, "Big.d64"))) f.SetLength(64 << 20);
+        File.WriteAllLines(Path.Combine(dir, "five.m3u"), Enumerable.Repeat("Big.d64", 5));
+        var big = MediaSet.Open(Path.Combine(dir, "five.m3u"), [".d64"]);
+        long held = big.Images.Sum(i => (long)i.Length);
+        Check(big.Count == 4 && big.Problems.Count == 1 && held <= ZipLimits.MaxZipBytes,
+            $"playlist: five lines naming a 64 MB disk give 4 images and one problem ({big.Count} images, {held >> 20} MB held, {big.Problems.Count} problem)");
+    }
+
     /// <summary>Playlist lines: only bare names and relative paths in the list's folder, of the slot's formats (or a zip), plain
     /// files. Each refused line is refused alone; a good line is taken.</summary>
     static void Playlists(string work)
@@ -496,6 +519,66 @@ static class MediaHostileTest
         // the MSX's own "holds no disk" refusal is an InvalidDataException too: the damage must be the one named, not that
         Check(m != null && !m.StartsWith("OTHER", StringComparison.Ordinal) && !m.Contains("holds no MSX", StringComparison.Ordinal),
             $"zip: a damaged disk throws its own InvalidDataException through MsxContent.Open, not the zip-holds-no-disk one ({m})");
+
+        // the data reads fine, the CRC in the central directory does not match it
+        var crc = CrcFlipZip("Game (Disk 1 of 2).d64");
+        string? f = Refuse(() => MediaSet.AddBytes(new MediaSet(), crc, "game.zip", [".d64"]));
+        Check(f != null && !f.StartsWith("OTHER", StringComparison.Ordinal), $"zip: an entry whose CRC does not match is refused as InvalidDataException ({f})");
+    }
+
+    /// <summary>A zip with one stored-then-deflated entry of 64 KiB whose CRC (in the central directory) is flipped.</summary>
+    static byte[] CrcFlipZip(string name)
+    {
+        var data = new byte[64 << 10];
+        new Random(7).NextBytes(data);
+        var ms = new MemoryStream();
+        using (var z = new ZipArchive(ms, ZipArchiveMode.Create, true))
+        using (var s = z.CreateEntry(name, CompressionLevel.Optimal).Open()) s.Write(data);
+        byte[] zip = ms.ToArray();
+        // the central directory entry: its signature, then the CRC-32 at offset 16
+        int cd = zip.AsSpan().IndexOf(new byte[] { 0x50, 0x4B, 0x01, 0x02 });
+        zip[cd + 16] ^= 0x01;
+        return zip;
+    }
+
+    /// <summary>The MSX zip's cartridges and tapes are not disks: 17 disks sorted before a .rom do not hide the cartridge, and a
+    /// tape past the zip's byte budget is left out and the problem says so.</summary>
+    static void MsxZipEntries()
+    {
+        var disks = new MemoryStream();
+        using (var z = new ZipArchive(disks, ZipArchiveMode.Create, true))
+        {
+            for (int i = 1; i <= 17; i++) using (var s = z.CreateEntry($"Disk {i:D2}.dsk").Open()) s.Write(new byte[1024]);
+            using (var s = z.CreateEntry("Game.rom").Open()) s.Write(new byte[32 << 10]);
+        }
+        var found = MsxCore.MsxContent.Open(disks.ToArray(), "mixed.zip");
+        // a cartridge is the zip's content: the disks it comes with are ignored, so they are not reported either
+        Check(found.FileName == "Game.rom" && found.Data.Length == 32 << 10 && found.Media == null && found.Problems.Count == 0,
+            $"MSX zip: 17 disks sorted before a .rom do not hide the cartridge, and are not reported ({found.FileName}, {found.Problems.Count} problems)");
+
+        // only the zip's first cartridge is read: the others are neither read nor reported
+        var tapes = new MemoryStream();
+        using (var z = new ZipArchive(tapes, ZipArchiveMode.Create, true))
+        {
+            for (int i = 1; i <= 3; i++) using (var s = z.CreateEntry($"A{i}.rom").Open()) s.Write(new byte[1024]);
+            using (var s = z.CreateEntry("Z Tape.cas").Open()) s.Write(new byte[1024]);
+        }
+        var tape = MsxCore.MsxContent.Open(tapes.ToArray(), "tapes.zip");
+        Check(tape.FileName == "A1.rom" && tape.Problems.Count == 0,
+            $"MSX zip: only the first cartridge of a zip is read ({tape.FileName}, {tape.Problems.Count} problems)");
+
+        // a cartridge past the largest image is refused by the entry, and the message names it and its size
+        var big = new MemoryStream();
+        using (var z = new ZipArchive(big, ZipArchiveMode.Create, true))
+        {
+            var zeros = new byte[1 << 20];
+            using var s = z.CreateEntry("Huge.rom", CompressionLevel.Fastest).Open();
+            for (int w = 0; w < (256 << 20) + 1; w += zeros.Length) s.Write(zeros);
+        }
+        string refusal = "not refused";
+        try { MsxCore.MsxContent.Open(big.ToArray(), "huge.zip"); }
+        catch (InvalidDataException e) { refusal = e.Message; }
+        Check(refusal.Contains("Huge.rom", StringComparison.Ordinal) && refusal.Contains("too large", StringComparison.Ordinal), $"MSX zip: a cartridge past the largest image is refused, and the message names it ({refusal})");
     }
 
     /// <summary>The counts and the byte budget of the cores' zips: an MSX zip of 40 disks gives its first 16 and says so; disks past the
@@ -545,6 +628,39 @@ static class MediaHostileTest
         string? why2 = Refuse(() => refused = MediaOverlay.LoadAll(saveBase2, new MediaSet([second]), (_, _) => throw new UnauthorizedAccessException("access denied (test)")));
         Check(why2 == null && refused is { Count: 1 } && refused[0].Contains("could not be used", StringComparison.Ordinal) && !refused[0].Contains("kept as", StringComparison.Ordinal) && File.Exists(ovl2),
             $"overlay: a rename refused for a permission is reported and the file stays ({why2 ?? string.Join(" | ", refused ?? [])})");
+    }
+
+    /// <summary>An overlay that cannot be read (a file locked by another program) is not damage: it is left as it is, and this session writes
+    /// no overlay for that image, so the original's blocks never replace the saved changes. (The read is a test seam that throws the
+    /// IOException a sharing violation gives.)</summary>
+    static void OverlayHeldWhenUnreadable(string work)
+    {
+        string dir = Path.Combine(work, "ovl-held");
+        Directory.CreateDirectory(dir);
+        string saveBase = Path.Combine(dir, "Game");
+        var img = new MediaImage("Disk", "Disk.d64", new byte[1000]);
+        string ovl = MediaOverlay.PathFor(saveBase, img);
+        byte[] saved = [1, 2, 3, 4];
+        File.WriteAllBytes(ovl, saved);
+        var set = new MediaSet([img]);
+        var problems = MediaOverlay.LoadAll(saveBase, set, read: _ => throw new IOException("the file is locked by another program (test)"));
+        Check(problems.Count == 1 && problems[0].Contains("could not be read", StringComparison.Ordinal) && img.OverlayHeld && !img.Modified,
+            $"overlay: a read that fails is reported and holds the image's overlay ({(problems.Count > 0 ? problems[0] : "none")})");
+        Check(File.Exists(ovl) && File.ReadAllBytes(ovl).AsSpan().SequenceEqual(saved) && !File.Exists(ovl + ".bad"),
+            "overlay: a locked overlay is left as it is, not set aside as damaged");
+        img.Write(300, 7);
+        MediaOverlay.SaveModified(saveBase, set);
+        var writes = MediaOverlay.TakeModified(saveBase, set);
+        Check(writes.Count == 0 && File.ReadAllBytes(ovl).AsSpan().SequenceEqual(saved),
+            $"overlay: a held image writes nothing, so the locked file is not replaced by the original ({writes.Count} writes)");
+
+        // a read refused for a permission (UnauthorizedAccessException) is not damage either: held the same way, the file stays
+        var refused = new MediaImage("Disk", "Disk.d64", new byte[1000]);
+        List<string>? refusedProblems = null;
+        string? why = Refuse(() => refusedProblems = MediaOverlay.LoadAll(saveBase, new MediaSet([refused]), read: _ => throw new UnauthorizedAccessException("access denied (test)")));
+        Check(why == null && refusedProblems is { Count: 1 } && refusedProblems[0].Contains("could not be read", StringComparison.Ordinal) && refused.OverlayHeld
+            && !File.Exists(ovl + ".bad") && File.ReadAllBytes(ovl).AsSpan().SequenceEqual(saved),
+            $"overlay: a read refused for a permission is held too, not set aside ({why ?? string.Join(" | ", refusedProblems ?? [])})");
     }
 
     /// <summary>A game received over netplay (no file here) is loaded as the sent image alone: its set has one image holding the sent
@@ -599,7 +715,7 @@ static class MediaHostileTest
 
     /// <summary>A host platform with no keys, pads, sound, camera or window: what the netplay loader reads from the host, and nothing
     /// more.</summary>
-    sealed class HeadlessPlatform : IHostPlatform
+    internal sealed class HeadlessPlatform : IHostPlatform
     {
         public KeyReader Keys { get; } = new NoKeys();
         public bool AppActive() => false;

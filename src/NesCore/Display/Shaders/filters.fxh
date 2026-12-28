@@ -10,10 +10,12 @@
 //   uParams   x = scanline strength 0..1, y = CRT curvature 0..1; CRT: z = phosphor mask type (whole part, CrtMask) plus
 //             its strength 0..1 (fraction, scaled by 0.999), w = bloom 0..1 (0.5 = the original amount)
 //   uOrient   x = quarter turns (clockwise) of the picture inside the tube, y = 1 when the tube is on its side (the screen is
-//             the tube turned a quarter clockwise: vertical scanlines)
+//             the tube turned a quarter clockwise: vertical scanlines); z, w = texels per console pixel across and down the
+//             source (1, 1 for the console's own pixels; the decoded TV signal has about 2.7 columns per pixel)
 //   FETCH(int2 texel) unfiltered texel, TEX_LINEAR(float2 uv) bilinear sample (normalized coordinates)
-// FILTER selects the program: 0 nearest, 1 smooth (bilinear), 2 scanlines, 3 CRT, 4 NTSC (the CPU-decoded composite image,
-// scaled with sharp bilinear), 5 sharp bilinear, 9 overlay (premultiplied RGBA at output resolution).
+// FILTER selects the program: 0 nearest, 1 smooth (bilinear), 2 scanlines, 3 CRT, 4 the old composite choice (sharp
+// bilinear), 5 sharp bilinear, 9 overlay (premultiplied RGBA at output resolution). Programs 0-5 draw the console's pixels or
+// the signal stage's decoded picture (made on the CPU, NesCore FrameFilter.RenderSignal).
 
 // Orientation. Every filter works in the tube's own frame: its rows are the scanlines, its phosphor mask and curvature
 // belong to it. A tube on its side is the screen turned a quarter clockwise. The picture in the tube is the cropped source
@@ -39,6 +41,15 @@ float2 Unturn(float2 p)
 
 // position inside the picture in texels (0..w, 0..h) for a uv over the tube
 float2 SrcPos(float2 t) { return t * PicSize(); }
+
+// texels per console pixel of the picture in the tube, across and down the tube (uOrient.zw turned with the picture)
+float2 PixTexels()
+{
+    bool side = (uOrient.x > 0.5 && uOrient.x < 1.5) || uOrient.x > 2.5;
+    return max(side ? uOrient.wz : uOrient.zw, float2(0.001, 0.001));
+}
+// console lines down the tube: one scanline each, however many texels a decoded signal gives them
+float Lines() { return PicSize().y / PixTexels().y; }
 
 // texel at a picture position, clamped to the picture (the crop)
 float4 FetchCropped(float2 p)
@@ -79,9 +90,11 @@ float3 Scanlines(float2 t)
 {
     float2 p = SrcPos(t);
     float2 sc = SharpCoord(p, Prescale());
-    float3 c = Bilinear(float2(sc.x, floor(p.y) + 0.5));
-    float k = TubeOut().y / PicSize().y;
-    float f = frac(p.y);
+    float ty = PixTexels().y;
+    float ly = p.y / ty; // in console lines
+    float3 c = Bilinear(float2(sc.x, (floor(ly) + 0.5) * ty));
+    float k = TubeOut().y / Lines();
+    float f = frac(ly);
     float w;
     if (k < 2.5)
     {
@@ -119,13 +132,21 @@ float3 ToSrgb(float3 c) { return float3(ToSrgb1(c.r), ToSrgb1(c.g), ToSrgb1(c.b)
 
 // nearest texel at pos (0..1 over the picture) offset by whole texels, in linear light. With SRGB_TEXTURE the texture
 // is an sRGB one, which the GPU decodes to linear on fetch (exactly, and for free), so no pow() is needed here.
+// Across, offsets are in texels; down, in console lines (a decoded signal's texel rows are its lines unless the picture is
+// turned in the tube, when its wide columns run down it: each line is then read at its centre).
+float2 CrtTexel(float2 pos, float2 off)
+{
+    float2 p = pos * PicSize();
+    float ty = PixTexels().y;
+    return float2(p.x + off.x, (floor(p.y / ty) + off.y + 0.5) * ty);
+}
 #ifdef SRGB_TEXTURE
-float3 CrtFetch(float2 pos, float2 off) { return FetchCropped(pos * PicSize() + off).rgb; }
+float3 CrtFetch(float2 pos, float2 off) { return FetchCropped(CrtTexel(pos, off)).rgb; }
 #else
-float3 CrtFetch(float2 pos, float2 off) { return ToLinear(FetchCropped(pos * PicSize() + off).rgb); }
+float3 CrtFetch(float2 pos, float2 off) { return ToLinear(FetchCropped(CrtTexel(pos, off)).rgb); }
 #endif
-// distance to the nearest texel centre, in texels
-float2 CrtDist(float2 pos) { float2 p = pos * PicSize(); return -((p - floor(p)) - float2(0.5, 0.5)); }
+// distance to the nearest texel centre across, to the nearest line centre down
+float2 CrtDist(float2 pos) { float2 p = pos * PicSize() / float2(1.0, PixTexels().y); return -((p - floor(p)) - float2(0.5, 0.5)); }
 // exp2(scale * |pos|^2) (Lottes' 'shape' = 2)
 float Gaus(float pos, float scale) { return exp2(scale * pos * pos); }
 
@@ -230,7 +251,7 @@ float3 Crt(float2 t)
     float2 pos = Warp(t, uParams.y);
     if (pos.x < 0.0 || pos.y < 0.0 || pos.x > 1.0 || pos.y > 1.0) return float3(0.0, 0.0, 0.0);
     float3 c = TriBloom(pos);
-    float k = TubeOut().y / PicSize().y;
+    float k = TubeOut().y / Lines();
     float3 mask = lerp(float3(1.0, 1.0, 1.0), Mask(t * TubeOut()), saturate(k - 2.0) * frac(uParams.z) / 0.999);
     return ToSrgb(saturate(c * mask));
 }

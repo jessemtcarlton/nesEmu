@@ -137,9 +137,10 @@ public sealed partial class Sms : ICartridgeCore
 
     /// <summary>Values a state could carry that the core would index with.</summary>
     bool StateIsConsistent() =>
-        Vdp.Cram.Length == (Model == SmsModel.GameGear ? 64 : 32) && Vdp.Line >= 0 && Vdp.Line < Vdp.TotalLines
+        Vdp.Vram.Length == 0x4000 && Vdp.Cram.Length == (Model == SmsModel.GameGear ? 64 : 32) && Vdp.Line >= 0 && Vdp.Line < Vdp.TotalLines
         && (!_mapperOpen || _mapper == SmsMapper.Sega) && Enum.IsDefined(_mapper) && Enum.IsDefined(Model)
-        && _psgPhase is >= 0 and < 16 && _samplePhase is >= 0 and < CyclesPerSample && Fm.IsConsistent();
+        && _psgPhase is >= 0 and < 16 && _samplePhase is >= 0 and < CyclesPerSample && Fm.IsConsistent()
+        && Vdp.IsConsistent() && Psg.IsConsistent();
 
     const uint StateMagic = 0x53534D53; // "SMSS"
     const int StateVersion = 1;
@@ -194,10 +195,9 @@ public sealed partial class Sms : ICartridgeCore
         StateSnapshot.Save(this, undo, Excluded);
         try
         {
-            StateSnapshot.Load(this, raw.ToArray(), Excluded);
-            if (!StateIsConsistent()) throw new InvalidDataException("Save state values out of range");
+            StateSnapshot.Load(this, raw.ToArray(), Excluded, StateIsConsistent);
         }
-        catch (Exception e) when (e is InvalidDataException or EndOfStreamException or IndexOutOfRangeException or ArgumentException)
+        catch (Exception e) // any failure of the reader (also OOM, NullReference) restores the undo copy first
         {
             StateSnapshot.Load(this, undo.ToArray(), Excluded);
             AfterStateLoad();

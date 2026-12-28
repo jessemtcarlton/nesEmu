@@ -14,8 +14,8 @@ BeamRacer's colour rules keep red for this one meaning ("red only ever means the
 theme `src/NesCore/Branding/Theme.cs`): red is never decoration, and the desktop app shows error text in amber.
 So when you see the red mark, the emulation, not the game, slowed down. Video recording's REC label is magenta for that
 reason. (The one other red on screen is the optional lag counter, which turns red on a frame where the game itself lagged.)
-A game that slows down by itself, as on a real console, does not light the mark; the lag counter (View > On-screen display
-> Lag counter) shows those frames.
+A game that slows down by itself, as on a real console, does not light the mark; the lag counter
+(View > On-screen display > Lag counter) shows those frames.
 
 - Turn it on or off: **View > Renderer > Flash a red mark when the emulation slows down or drops time** (desktop), ☰ >
   **Display & palette** > the same caption (Android). On by default. The counters run either way.
@@ -24,7 +24,7 @@ A game that slows down by itself, as on a real console, does not light the mark;
 If it lights often:
 
 1. Lower **Run-ahead** (Emulation > Run-ahead): each frame of run-ahead costs one more emulated frame.
-2. Use a lighter filter: **NTSC composite** is the heaviest (it decodes the video signal on the CPU every frame); CRT
+2. Use a lighter picture: a **Video signal** other than RGB is the heaviest (it decodes the signal on the CPU every frame); CRT
    curvature and HD packs cost too.
 3. Turn off **Reduce slowdown**'s fixed amounts (or use Adaptive).
 4. Close other heavy programs; on a laptop, plug in and choose a performance power mode.
@@ -59,7 +59,7 @@ If it lights often:
 
 ## Controller not detected
 
-- Open **Input > Controllers, buttons & hotkeys... > Players** (Android: ☰ > Input > **Controllers / remap...**) and press
+- Open **Input > Controllers, buttons & hotkeys… > Players** (Android: ☰ > Input > **Controllers / remap…**) and press
   buttons: the device's row lights up in the device list. If no row lights, Windows (or Android) does not see the
   controller: reconnect it, check its batteries or pairing.
 - Check which device drives each player. "Any unassigned controller" takes the first free one; a player set to a specific
@@ -82,10 +82,10 @@ use BeamRacer's own BIOS, or point it at your file. See [Firmware](firmware.md).
 
 | Message | Fix |
 |---|---|
-| "BeamRacer - FDS BIOS required" | Disk > FDS BIOS > Set disksys.rom..., or put `disksys.rom` next to `BeamRacer.exe` or the game |
-| "BeamRacer - Game Boy Advance BIOS required" | Emulation > Game Boy Advance > BIOS > Set gba_bios.bin... (Android: Game Boy Advance > Import gba_bios.bin...) |
-| "BeamRacer - 32X BIOS required" | Emulation > 32X > BIOS > Set the 32X BIOS files... (all three files) |
-| a plugin's "... needs ... (file): choose it in ... or put it next to the game." | the platform's settings (Emulation > Platforms > ... settings...) |
+| "BeamRacer - FDS BIOS required" | Disk > FDS BIOS > Set disksys.rom…, or put `disksys.rom` next to `BeamRacer.exe` or the game |
+| "BeamRacer - Game Boy Advance BIOS required" | Emulation > Game Boy Advance > BIOS > Set gba_bios.bin… (Android: Game Boy Advance > Import gba_bios.bin…) |
+| "BeamRacer - 32X BIOS required" | Emulation > 32X > BIOS > Set the 32X BIOS files… (all three files) |
+| a plugin's "... needs ... (file): choose it in ... or put it next to the game." | the platform's settings (Emulation > Platforms > ... settings…) |
 | a state refused because of the BIOS | the state was made with another BIOS; install that BIOS file, or use a state made with yours |
 
 ## Games that cannot run
@@ -93,7 +93,7 @@ use BeamRacer's own BIOS, or point it at your file. See [Firmware](firmware.md).
 | Message | Meaning |
 |---|---|
 | "This ROM uses an unsupported mapper." | an NES cartridge board BeamRacer does not emulate. See the [NES compatibility page](../compat/nes.md). |
-| "This Super NES game cannot run in BeamRacer yet." ("BeamRacer - enhancement chip not supported") with "... needs the <chip>, which this Super NES core does not emulate yet" | the cartridge has an enhancement chip the core lacks. Supported: DSP-1, DSP-2, Cx4, ST010. Not supported: DSP-3, DSP-4, ST011, ST018, Super FX, SA-1, OBC1, S-DD1, S-RTC, SPC7110, and the Super Game Boy, Satellaview and Sufami Turbo adapters. See the [Super NES compatibility page](../compat/snes.md). |
+| "This Super NES game cannot run in BeamRacer yet." ("BeamRacer - enhancement chip not supported") with "... needs the <chip>, which this Super NES core does not emulate yet" | the cartridge has an enhancement chip the core lacks. Supported: DSP-1, DSP-2, Cx4, ST010, Super FX, SA-1. Not supported: DSP-3, DSP-4, ST011, ST018, OBC1, S-DD1, S-RTC, SPC7110, and the Super Game Boy, Satellaview and Sufami Turbo adapters. See the [Super NES compatibility page](../compat/snes.md). |
 | "This Game Boy Advance cartridge cannot run in BeamRacer." | for example the e-Reader: "The e-Reader needs its card scanner, which is not emulated". See the [GBA compatibility page](../compat/gba.md). |
 | "Could not load ..." | the file is damaged, not a game, or of a type BeamRacer does not run. |
 | "Patch not applied: ..." (status bar) | an automatic same-name or in-zip patch did not fit this ROM; the game runs unpatched. |
@@ -109,7 +109,11 @@ running.
 | "Save state is for another game" / "This save state belongs to a different ROM" | the state was made with another game or ROM version |
 | "This save state was made by a newer version of the emulator" | update BeamRacer |
 | "Save state is from another build" | states of systems other than the NES do not carry across BeamRacer versions; use the game's own save |
+| "This Sega CD save state was made by an earlier build (the drive and decoder changed); it cannot be loaded" | a Sega CD state made before this build does not load, auto states included. The game's battery save is kept, so its saves still load |
 | "Loading save states is disabled in RetroAchievements hardcore mode" | turn off hardcore to load states |
+| "Save state does not match this machine: the 1541 drive is on here ..." (VIC-20 or C64) | this machine runs the original firmware with a 1541 drive ROM, and the state was made without the drive: set the Firmware setting to the one the state was made with |
+| "Save state does not match this machine: the 1541 drive is off here ..." (VIC-20 or C64) | the state was made with the 1541 drive, and this machine runs the built-in firmware or has no 1541 drive ROM: set the Firmware setting to the one the state was made with, and import the 1541 drive ROM (Firmware, Set 1541 drive ROM on the desktop; Import 1541 drive ROM on Android) if none is set |
+| "This save state was made with ..., which was not found here. To use it, set those ROMs in the Firmware setting ..." (Commodore) | the state needs the original KERNAL, BASIC and character ROMs, which are not set here: set them (Firmware, Set C64 ROMs or Set VIC-20 ROMs on the desktop; Import C64 ROM set or Import VIC-20 ROM set on Android) |
 
 See [Saves and states](saves-and-states.md#states-across-versions).
 
@@ -117,6 +121,19 @@ See [Saves and states](saves-and-states.md#states-across-versions).
 
 See [Netplay](netplay.md#what-is-refused). The most common: the host has not forwarded UDP port 7845 on its router, or the
 two apps are different versions ("Protocol version mismatch").
+
+## A save could not be written
+
+The app says "Could not write <file>: <reason>" once, then keeps trying every few seconds while it runs. The usual causes:
+
+- another program has the file open without sharing it (a sync tool, an antivirus scan, another emulator, a Windows Explorer
+  preview); close it, and the next try writes the save;
+- a Sega CD save's backup (`<game>.sav.sega.bak` or `<game>.sav.beamracer.bak`) is locked: the save is not written until the
+  backup can be copied, so the save file keeps its old contents for then;
+- the disk is full or read-only.
+
+The app does not give up on the save while it runs. If you close the app while the save still cannot be written, the save
+from that last try is lost, so keep a copy of the file (**File > Battery Save > Export…**) if the game matters.
 
 ## Where are my files?
 

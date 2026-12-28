@@ -25,6 +25,7 @@ static class LrCapture
         var opts = new Dictionary<string, string>();
         for (int i = 0; i < a.Length - 1; i++)
             if (a[i] == "--opt" && a[i + 1].Split('=', 2) is [var k, var v]) opts[k] = v;
+        LrCompare.NoInput = a.Contains("--idle");
         Directory.CreateDirectory(outDir);
         var meta = new JsonObject { ["side"] = side, ["rom"] = Path.GetFileName(rom), ["frames"] = frames };
         try
@@ -78,7 +79,11 @@ static class LrCapture
 
     static void CaptureRef(string dll, string entry, byte[] data, string? disc, int frames, string outDir, string sysDir, string names, Dictionary<string, string> opts, JsonObject meta)
     {
-        string content = disc ?? Path.Combine(outDir, "content", entry); // a disc stays beside its track files
+        // VICE takes PAL or NTSC from region words in the file name, over its model option: with an NTSC model asked for, the
+        // copy it loads is named without them ("(USA, Europe)" -> "(USA)")
+        string staged = opts.Any(kv => kv.Key.StartsWith("vice_", StringComparison.Ordinal) && kv.Value.Contains("NTSC", StringComparison.Ordinal))
+            ? NtscName(entry) : entry;
+        string content = disc ?? Path.Combine(outDir, "content", staged); // a disc stays beside its track files
         if (disc == null)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(content)!);
@@ -149,6 +154,15 @@ static class LrCapture
         meta["log"] = Log(host.Log);
     }
 
+    /// <summary>The name without PAL region words, and with "(USA)" added where none of USA / Japan / NTSC is left (VICE ran
+    /// "Titan (World)" at 50 Hz).</summary>
+    static string NtscName(string name)
+    {
+        string n = System.Text.RegularExpressions.Regex.Replace(name, @", ?(Europe|PAL)|(Europe|PAL), ?|\s?\((Europe|PAL)\)", "");
+        if (!System.Text.RegularExpressions.Regex.IsMatch(n, "USA|Japan|NTSC")) n = Path.GetFileNameWithoutExtension(n) + " (USA)" + Path.GetExtension(n);
+        return n;
+    }
+
     static JsonArray Log(List<string> log) => new([.. log.Take(40).Select(l => (JsonNode)l)]);
 
     /// <summary>A computer's keys from the script: Return where the pad script presses Start, Space for Select.</summary>
@@ -168,6 +182,12 @@ static class LrCapture
             s = s.ToLowerInvariant();
             int p = s.IndexOf('(', StringComparison.Ordinal);
             if (p > 0) s = s[..p];
+            // blueMSX: "1 / Coleco but.1" is the MSX joystick's trigger 1 (A), "Joy Up" its Up
+            p = s.IndexOf('/', StringComparison.Ordinal);
+            if (p > 0) s = s[..p];
+            s = s.Trim();
+            if (s.StartsWith("joy ", StringComparison.Ordinal)) s = s[4..];
+            s = s switch { "trigger a" => "1", "trigger b" => "2", _ => s };
             // "Console Reset" (ProSystem) is the console's Reset switch
             return s.Replace("button", "", StringComparison.Ordinal).Replace("d-pad", "", StringComparison.Ordinal).Replace("console ", "", StringComparison.Ordinal).Trim();
         }

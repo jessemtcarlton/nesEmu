@@ -187,6 +187,49 @@ static class MdTest
         Report($"HV counter: H40 line starts at {hStart:X2}, ends at {hEnd:X2}, mid-line {hMid:X2}; H32 starts at {h32:X2}; NTSC V counter EAh -> {v.VCounter(0xEB):X3}; status {md.Read16(0xC00004):X4}",
             hStart == 0xA5 && hEnd == 0xA4 && h32 == 0x85 && v.VCounter(0xEA) == 0xEA && v.VCounter(0xEB) == 0x1E5 && (md.Read16(0xC00004) & 0x3400) == 0x3400, ref failed);
 
+        // during the picture a VRAM word takes two access slots (the VRAM is written a byte at a time), a CRAM word one: twelve
+        // words written at once leave the CPU waiting until the eighth has gone, twice as long for VRAM (Paperboy's menu, which
+        // polls the pad every tenth frame, keeps its pace only so)
+        long start = v.LineStart + 10_000_000;
+        long FifoWait(ushort code, ushort second = 0x0000)
+        {
+            long at = (start += 1_000_000); // the FIFO long empty
+            v.WriteControl(0x8144, at); v.WriteControl(0x8C81, at); v.WriteControl(0x8F02, at); // display on, mode 5, H40, +2
+            v.Line = 100; v.LineStart = at - 10;
+            v.WriteControl(code, at); v.WriteControl(second, at);
+            long resume = 0;
+            for (int i = 0; i < 12; i++) resume = Math.Max(resume, v.WriteData(0x1111, at));
+            return resume - at;
+        }
+        long vramWait = FifoWait(0x4000), cramWait = FifoWait(0xC000), vsramWait = FifoWait(0x4000, 0x0010);
+        Report($"FIFO during the picture: a VRAM word takes two slots, a CRAM or VSRAM word one (CPU waits {vramWait} / {cramWait} / {vsramWait} clocks)",
+            cramWait > 0 && vramWait == 2 * cramWait && vsramWait == cramWait, ref failed);
+        // the same during a 68000 transfer: a line of H40 (18 slots of 190 clocks) moves nine words to VRAM and eighteen to CRAM.
+        // In the blank (the vertical blank, or the display off) the table's 205 slots a line apply, and a VRAM word takes two of
+        // them too (unverified: the table read as bytes gives 205 bytes = 102.5 words). Clocks are whole: a VRAM word (two slots)
+        // costs 2 x 3420 / 205 = 33.4 clocks, cut to 33, and a CRAM word 3420 / 205 = 16.7, cut to 16, so a blank line moves
+        // 103 and 213 words
+        int DmaLine(ushort code, int line, ushort display)
+        {
+            long at = (start += 1_000_000);
+            v.WriteControl(display, at); v.WriteControl(0x8C81, at); v.WriteControl(0x8F02, at); // display, DMA enable, mode 5, H40, +2
+            v.WriteControl(0x9300, at); v.WriteControl(0x9402, at); // 512 words: longer than any line moves
+            v.WriteControl(0x9500, at); v.WriteControl(0x9600, at); v.WriteControl(0x9700, at); // from 0000h, transfer from the bus
+            v.Line = line; v.LineStart = at;
+            v.WriteControl(code, at); v.WriteControl(0x0080, at);
+            v.RunDma(at + MdVdp.LineClocks);
+            return 512 - (v.Regs[19] | v.Regs[20] << 8);
+        }
+        int dmaVram = DmaLine(0x4000, 100, 0x8174), dmaCram = DmaLine(0xC000, 100, 0x8174);
+        Report($"68000 DMA during the picture: a VRAM word takes two slots, a CRAM word one (a line moves {dmaVram} / {dmaCram} words)",
+            dmaCram == 18 && dmaVram == 9, ref failed);
+        int blankVram = DmaLine(0x4000, v.PictureLines + 5, 0x8174), blankCram = DmaLine(0xC000, v.PictureLines + 5, 0x8174);
+        Report($"68000 DMA in the vertical blank: the 205 slots, a VRAM word two of them ({blankVram} / {blankCram} words)",
+            blankCram == 213 && blankVram == 103, ref failed);
+        int offVram = DmaLine(0x4000, 100, 0x8134), offCram = DmaLine(0xC000, 100, 0x8134);
+        Report($"68000 DMA with the display off: the blank's slots apply ({offVram} / {offCram} words)",
+            offCram == 213 && offVram == 103, ref failed);
+
         // EEPROM: write 3 bytes at 05h, read them back
         var e = new MdEeprom();
         void Bit(bool b) { e.Write(false, b); e.Write(true, b); e.Write(false, b); }

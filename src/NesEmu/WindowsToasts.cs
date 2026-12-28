@@ -76,7 +76,7 @@ static unsafe class WindowsToasts
     {
         var chars = s.Where(c => c is '\t' or '\n' or (>= ' ' and < '\uD800') or (> '\uDFFF' and < '￾')).ToArray();
         var t = new string(chars).Trim();
-        return t.Length > 300 ? t[..300] + "..." : t;
+        return t.Length > 300 ? t[..300] + "…" : t;
     }
 
     // ------------------------------------------------------------------ registration (HKCU only)

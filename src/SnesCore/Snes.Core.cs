@@ -30,7 +30,6 @@ public sealed partial class Snes : ICartridgeCore
     [NonState] bool _specDiscard;
     [NonState] MemorySpace[]? _memory;
     [NonState] SnesCartridge? _memoryFor;
-    [NonState] MemoryStream? _stateBody;
 
     ConsoleSystem IConsoleCore.System => ConsoleSystem.SuperNes;
     public bool IsLoaded => Cart != null;
@@ -92,78 +91,134 @@ public sealed partial class Snes : ICartridgeCore
     {
         ArgumentNullException.ThrowIfNull(body);
         if (Cart == null) throw new InvalidOperationException("No cartridge loaded");
-        StateSnapshot.Save(this, body, Excluded);
+        WriteBody(body);
     }
 
     public void LoadStateRaw(ReadOnlyMemory<byte> data, bool keepAudio = false)
     {
         if (Cart == null) throw new InvalidOperationException("No cartridge loaded");
-        StateSnapshot.Load(this, data, Excluded);
-        Board?.AfterStateLoad();
+        ApplyBody(data, null);
         if (!keepAudio) Apu.ClearAudio();
     }
 
     const uint StateMagic = 0x53534E53; // "SNSS"
-    const int StateVersion = 1;
+    /// <summary>2: the named format (NesCore's StateFormat.cs), which later builds load by field name. 1: the raw format, which
+    /// carried only a hash of its layout; it loads through the layouts of the builds that wrote it (Resources/state-layouts.txt.gz,
+    /// recovered from the git history).</summary>
+    const int StateVersion = 2;
     const int MaxState = 8 << 20;
+    /// <summary>The MSU-1 chip's part of a version 2 state: this magic, then the chip's named body.</summary>
+    const uint MsuNamedMagic = 0x3253534D; // "MSS2"
+    const string EarlierLayouts = "SnesCore.state-layouts.txt.gz";
 
-    /// <summary>A save-state file: header (magic, version, ROM CRC, layout signature) then the Brotli-compressed raw state.</summary>
+    /// <summary>A save-state file: header (magic, version, ROM CRC, this build's layout signature) then the Brotli-compressed
+    /// body: the length of the console's named body, that body, and the MSU-1 chip's part when the game has the chip.</summary>
     public byte[] SaveState()
     {
         if (Cart == null) throw new InvalidOperationException("No cartridge loaded");
-        _stateBody ??= new MemoryStream();
-        StateSnapshot.Save(this, _stateBody, Excluded);
+        byte[] main = StateSnapshot.SaveNamed(this, Excluded, out uint signature);
+        using var body = new MemoryStream();
+        using (var bw = new BinaryWriter(body, System.Text.Encoding.UTF8, true))
+        {
+            bw.Write(main.Length);
+            bw.Write(main);
+            if (Msu != null)
+            {
+                bw.Write(MsuNamedMagic);
+                bw.Write(StateSnapshot.SaveNamed(Msu, Array.Empty<Array>(), out _));
+            }
+        }
         using var ms = new MemoryStream();
         Span<byte> head = stackalloc byte[16];
         BinaryPrimitives.WriteUInt32LittleEndian(head, StateMagic);
         BinaryPrimitives.WriteInt32LittleEndian(head[4..], StateVersion);
         BinaryPrimitives.WriteUInt32LittleEndian(head[8..], _romCrc);
-        BinaryPrimitives.WriteUInt32LittleEndian(head[12..], StateSnapshot.LayoutSignature(this, Excluded));
+        BinaryPrimitives.WriteUInt32LittleEndian(head[12..], signature);
         ms.Write(head);
         using (var br = new System.IO.Compression.BrotliStream(ms, System.IO.Compression.CompressionLevel.Fastest, true))
-            br.Write(_stateBody.GetBuffer(), 0, (int)_stateBody.Length);
+            br.Write(body.GetBuffer(), 0, (int)body.Length);
         return ms.ToArray();
     }
 
-    /// <summary>Loads a file from <see cref="SaveState"/>; throws <see cref="InvalidDataException"/> for another game, another
-    /// build's layout or a damaged file (the console is then unchanged).</summary>
+    /// <summary>Loads a file from <see cref="SaveState"/> of this or an earlier build: values are matched by field name, a field
+    /// this build no longer has is skipped and one the state lacks gets its power-on value. A state of a later build loads the
+    /// same way (its new fields are skipped); one with a later format version is refused. Throws
+    /// <see cref="InvalidDataException"/> for another game, a later format or a damaged file (the console is then unchanged).</summary>
     public void LoadState(byte[] data)
     {
         ArgumentNullException.ThrowIfNull(data);
         if (Cart == null) throw new InvalidOperationException("No cartridge loaded");
         if (data.Length < 16 || BinaryPrimitives.ReadUInt32LittleEndian(data) != StateMagic) throw new InvalidDataException("Not a Super NES save state");
-        if (BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(4)) != StateVersion) throw new InvalidDataException("Unsupported save state version");
+        int version = BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(4));
+        if (version > StateVersion) throw new InvalidDataException("This save state was made by a newer version of the emulator");
+        if (version < 1) throw new InvalidDataException("Unsupported save state version");
         if (BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(8)) != _romCrc) throw new InvalidDataException("Save state is for another game");
-        if (BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(12)) != StateSnapshot.LayoutSignature(this, Excluded))
-            throw new InvalidDataException("Save state is from another build");
-        using var raw = new MemoryStream();
-        try
-        {
-            using var br = new System.IO.Compression.BrotliStream(new MemoryStream(data, 16, data.Length - 16), System.IO.Compression.CompressionMode.Decompress);
-            var buf = new byte[81920];
-            int n;
-            while ((n = br.Read(buf)) > 0)
-            {
-                raw.Write(buf, 0, n);
-                if (raw.Length > MaxState) throw new InvalidDataException("Save state too large");
-            }
-        }
-        catch (Exception e) when (e is IOException or InvalidOperationException) { throw new InvalidDataException("Damaged save state", e); }
+        uint signature = BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(12));
+        byte[] raw = StateSnapshot.InflateBody(data, 16, MaxState);
+        // the whole file is parsed before the console changes
+        var (main, chip) = version == 1 ? ParseEarlier(raw, signature) : ParseNamed(raw);
         var undo = new MemoryStream();
-        StateSnapshot.Save(this, undo, Excluded);
+        WriteBody(undo);
+        uint crc = _romCrc;
         try
         {
-            StateSnapshot.Load(this, raw.ToArray(), Excluded);
+            main.Apply(this, PowerOn);
+            // the header's CRC was checked above; the body carries its own, which must agree (else the console would go on with
+            // another game's CRC: enhancements, saves and netplay go by it)
+            if (_romCrc != crc) throw new InvalidDataException("Save state is for another game");
             if (!StateIsConsistent()) throw new InvalidDataException("Save state values out of range");
+            Board?.AfterStateLoad();
+            if (Msu != null)
+            {
+                // a state without the chip's part (made before the chip, or without its files) leaves the chip at power on
+                if (chip != null) chip.Apply(Msu, Msu.Reset);
+                else Msu.Reset();
+                if (!Msu.StateIsConsistent()) throw new InvalidDataException("Save state values out of range (the MSU-1 part)");
+                Apu.Msu = Msu;
+                Msu.AfterStateLoad();
+            }
             AddOnStateLoaded();
         }
-        catch (Exception e) when (e is InvalidDataException or EndOfStreamException or IndexOutOfRangeException or ArgumentException)
+        catch (Exception e) // any failure (also OOM, NullReference) restores the undo copy first
         {
-            StateSnapshot.Load(this, undo.ToArray(), Excluded);
-            Board?.AfterStateLoad();
+            ApplyBody(undo.ToArray(), null);
             throw e as InvalidDataException ?? new InvalidDataException("Bad save state", e);
         }
+        StateSnapshot.NamedLoadSucceeded();
         Apu.ClearAudio();
+    }
+
+    /// <summary>A version 2 body: the console's named body, then the chip's part.</summary>
+    (NamedState Main, NamedState? Chip) ParseNamed(byte[] raw)
+    {
+        if (raw.Length < 4) throw new InvalidDataException("Damaged save state");
+        int length = BinaryPrimitives.ReadInt32LittleEndian(raw);
+        if (length < 0 || length > raw.Length - 4) throw new InvalidDataException("Damaged save state");
+        var main = StateSnapshot.ReadNamed(raw.AsSpan(4, length).ToArray(), typeof(Snes));
+        int rest = 4 + length;
+        if (rest == raw.Length) return (main, null);
+        if (raw.Length - rest < 4 || BinaryPrimitives.ReadUInt32LittleEndian(raw.AsSpan(rest)) != MsuNamedMagic)
+            throw new InvalidDataException("Damaged save state (the MSU-1 part)");
+        if (Msu == null) throw new InvalidDataException(MsuFilesMissing);
+        return (main, StateSnapshot.ReadNamed(raw.AsSpan(rest + 4).ToArray(), typeof(SnesMsu1)));
+    }
+
+    /// <summary>A version 1 body: the console's raw body with this file's layout signature, then the chip's raw part with its own
+    /// signature (<see cref="MsuSectionMagic"/>, signature, length, body). Both are read with the layouts of the builds that
+    /// wrote version 1 states.</summary>
+    (NamedState Main, NamedState? Chip) ParseEarlier(byte[] raw, uint signature)
+    {
+        var asm = typeof(Snes).Assembly;
+        var main = StateSnapshot.ReadEarlier(raw, signature, this, asm, EarlierLayouts, out int used, exact: false);
+        if (used == raw.Length) return (main, null);
+        var rest = raw.AsSpan(used);
+        if (rest.Length < 12 || BinaryPrimitives.ReadUInt32LittleEndian(rest) != MsuSectionMagic)
+            throw new InvalidDataException("Damaged save state (the MSU-1 part)");
+        uint chipSignature = BinaryPrimitives.ReadUInt32LittleEndian(rest[4..]);
+        int length = BinaryPrimitives.ReadInt32LittleEndian(rest[8..]);
+        if (length != rest.Length - 12) throw new InvalidDataException("Damaged save state (the MSU-1 part)");
+        if (Msu == null) throw new InvalidDataException(MsuFilesMissing);
+        return (main, StateSnapshot.ReadEarlier(rest[12..].ToArray(), chipSignature, Msu, asm, EarlierLayouts));
     }
 
     /// <summary>FNV-1a over the emulated state: both CPUs, the clocks, every RAM and the PPU registers that shape the picture
@@ -180,7 +235,14 @@ public sealed partial class Snes : ICartridgeCore
         var s = Apu.Smp;
         B(s.A); B(s.X); B(s.Y); B(s.SP); B(s.Psw); W(s.PC); W(Apu.Cycles);
         A(_wram); A(_sram); A(Ppu.Vram); A(Ppu.Oam); A(Ppu.Cgram); A(Apu.Ram); A(Apu.Dsp.Regs);
+        if (Msu != null) W(Msu.HashKey);
         B(Ppu.Inidisp); B(Ppu.Bgmode); B(Ppu.Tm); B(Ppu.Ts);
+        if (_sa1 != null)
+        {
+            var sc = _sa1.Cpu;
+            W(sc.A); W(sc.X); W(sc.Y); W(sc.S); W(sc.D); W(sc.PC); B(sc.DBR); B(sc.PBR); B(sc.P); B(sc.E ? (byte)1 : (byte)0); W(_sa1.Clock);
+            A(_sa1.IRam);
+        }
         return h;
     }
 
@@ -204,7 +266,7 @@ public sealed partial class Snes : ICartridgeCore
 
     /// <summary>Super NES address spaces: "bus" (the CPU's 24-bit space, peeked without side effects for RAM and ROM),
     /// "wram" (128 KiB at $7E0000, searchable), "sram" (cartridge RAM, searchable), "vram", "cgram", "oam", "aram" (the
-    /// sound module's 64 KiB) and "achievements" (the RetroAchievements Super NES map: work RAM at 0, cartridge RAM at $20000).</summary>
+    /// sound module's 64 KiB), "iram" (the SA-1's 2 KiB, searchable, on SA-1 cartridges) and "achievements" (the RetroAchievements Super NES map: work RAM at 0, cartridge RAM at $20000).</summary>
     public IReadOnlyList<MemorySpace> Memory
     {
         get
@@ -220,6 +282,7 @@ public sealed partial class Snes : ICartridgeCore
             list.Add(MemorySpace.OfArray("cgram", MemoryKind.Palette, Ppu.Cgram));
             list.Add(MemorySpace.OfArray("oam", MemoryKind.Oam, Ppu.Oam));
             list.Add(MemorySpace.OfArray("aram", MemoryKind.Other, Apu.Ram));
+            if (_sa1 != null) list.Add(MemorySpace.OfArray("iram", MemoryKind.Other, _sa1.IRam, 0x3000, searchable: true));
             list.Add(new MemorySpace("achievements", MemoryKind.Achievements, 0x20000 + _sram.Length,
                 a => a < 0x20000 ? _wram[a] : _sram[a - 0x20000], (a, v) => { if (a < 0x20000) _wram[a] = v; else _sram[a - 0x20000] = v; }));
             _memoryFor = Cart;
@@ -234,13 +297,14 @@ public sealed partial class Snes : ICartridgeCore
         uint addr = (uint)address & 0xFFFFFF;
         uint bank = addr >> 16;
         int a = (int)(addr & 0xFFFF);
+        if (Coprocessor is SnesSuperFx fx && Cart.KindAt(addr) == SnesCartridge.PageChip) return fx.Peek(Cart.ChipRegisterAt(addr), _mdr);
         if ((bank & 0x40) == 0)
         {
             if (a < 0x2000) return _wram[a];
-            if (a < 0x6000) return _mdr;
+            if (a < 0x6000) return _sa1 != null ? _sa1.Peek(addr, _mdr) : _mdr;
         }
         else if ((bank & 0xFE) == 0x7E) return _wram[(int)(addr & 0x1FFFF)];
-        return Board != null ? Board.Peek(addr, _mdr) : Cart.Read(addr, _mdr);
+        return Board != null ? Board.Peek(addr, _mdr) : _sa1 != null ? _sa1.Peek(addr, _mdr) : Cart.Read(addr, _mdr);
     }
 
     /// <summary>Changes RAM at a CPU address (work RAM and cartridge RAM only).</summary>
@@ -253,6 +317,7 @@ public sealed partial class Snes : ICartridgeCore
         if ((bank & 0x40) == 0 && a < 0x2000) _wram[a] = value;
         else if ((bank & 0xFE) == 0x7E) _wram[(int)(addr & 0x1FFFF)] = value;
         else if (Board != null) Board.Poke(addr, value);
+        else if (_sa1 != null) _sa1.Poke(addr, value);
         else if (Cart.KindAt(addr) == SnesCartridge.PageSram) Cart.Write(addr, value);
     }
 }

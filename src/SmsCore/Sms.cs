@@ -129,6 +129,7 @@ public sealed partial class Sms : IZ80Bus
         // the picture's size from the start (the hosts size the window and the display for it on load, before a frame is run)
         Array.Clear(FrameBuffer);
         (FrameWidth, FrameHeight) = model == SmsModel.GameGear ? (160, 144) : (256, 192);
+        ApplyEnhancements(); // Sms.Enhance.cs
         PowerOn();
     }
 
@@ -205,6 +206,7 @@ public sealed partial class Sms : IZ80Bus
             else if (Cpu.Cycles >= Vdp.LineFlagAt && !Cpu.IrqLine) UpdateIrq();
         }
         RunAudio(Cpu.Cycles);
+        RunExtraTime(); // overclock (Sms.Enhance.cs)
         FrameCount++;
     }
 

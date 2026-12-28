@@ -31,7 +31,7 @@ public partial class MainActivity
 
     void BuildMsxRows()
     {
-        SectionFor("MSX / MSX2", NesCore.Systems.SystemScope.Msx);
+        Section(MenuScope.Msx);
         Choice("Machine", new[] { "Auto", "MSX", "MSX2" }, () => Store.GetInt(PrefMsxMachine, 0),
             i => { Store.Edit()!.PutInt(PrefMsxMachine, i)!.Apply(); MsxChanged(); }, () => !_host.NetplayActive);
         Choice("Region (keyboard)", new[] { "Auto", "Japan", "Europe", "USA" }, () => Store.GetInt(PrefMsxRegion, 0),
@@ -51,6 +51,7 @@ public partial class MainActivity
         Toggle("FM unit (MSX-MUSIC)", () => _host.MsxFmSetting, v => { Store.Edit()!.PutBoolean(PrefMsxFm, v)!.Apply(); MsxChanged(); });
         Toggle("Mouse in port 1 (MSX2)", () => _host.MsxMouseSetting, v => { Store.Edit()!.PutBoolean(PrefMsxMouse, v)!.Apply(); MsxChanged(); });
         Caption(() => "Auto machine: MSX2 for games in an MSX2 folder or named .mx2. The built-in BIOS has no BASIC: cartridges, machine-code tapes and disk programs start; BASIC programs need your original ROMs. Changes restart a running game.");
+        EnhancementRows(NesCore.Systems.EnhancementFamily.Msx); // MainActivity.Enhancements.cs
     }
 
     void MsxChanged()

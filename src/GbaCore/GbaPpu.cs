@@ -38,6 +38,8 @@ public sealed partial class GbaPpu
 
     /// <summary>Bitmap modes 3-5 (OBJ tiles start at 0x14000).</summary>
     public bool BitmapMode => (_dispcnt & 7) >= 3;
+    /// <summary>DISPCNT's forced blank (bit 7).</summary>
+    public bool ForcedBlank => (_dispcnt & 0x80) != 0;
 
     /// <summary>When the next line phase begins (absolute cycle).</summary>
     internal long NextEventTime => _lineStart + (_inHBlank ? LineCycles : HBlankStart);
@@ -71,6 +73,7 @@ public sealed partial class GbaPpu
             if ((_dispstat & 0x10) != 0) _gba.RaiseIrq(Gba.IrqHBlank);
             if (VCount < VisibleLines) _gba.DmaTrigger(2);
             _gba.DmaVideoCapture(VCount);
+            if (VCount == VisibleLines - 1) _gba.ArmExtraTime(); // overclock (Gba.Enhance.cs)
             return _lineStart + LineCycles;
         }
         _inHBlank = false;

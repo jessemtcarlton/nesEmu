@@ -204,8 +204,14 @@ public sealed class AchievementSession : IDisposable
     public int PendingSubmissionsAllUsers => _queue.Count;
 
     /// <summary>RetroAchievements console ids (rcheevos' RC_CONSOLE_* numbers) of the systems BeamRacer runs.</summary>
-    public static uint ConsoleId(ConsoleSystem system) => system switch
+    public static uint ConsoleId(ConsoleSystem system) => BuiltInConsoleId(system)
+        ?? (Platforms.Find(system)?.Info?.Achievements is { } ra ? (uint)ra.ConsoleId : RC_CONSOLE_NINTENDO);
+
+    /// <summary>The console id of a system BeamRacer itself runs, or null for one it doesn't (a plugin platform declares its
+    /// own).</summary>
+    static uint? BuiltInConsoleId(ConsoleSystem system) => system switch
     {
+        ConsoleSystem.Nes => RC_CONSOLE_NINTENDO,
         ConsoleSystem.GameBoy => 4,
         ConsoleSystem.GameBoyColor => 6,
         ConsoleSystem.SuperNes => 3,
@@ -224,16 +230,19 @@ public sealed class AchievementSession : IDisposable
         ConsoleSystem.Vic20 => 34,
         ConsoleSystem.Msx or ConsoleSystem.Msx2 => 29,
         ConsoleSystem.FmTowns => 58,
-        _ when Platforms.Find(system)?.Info?.Achievements is { } ra => (uint)ra.ConsoleId,
-        _ => RC_CONSOLE_NINTENDO,
+        _ => null,
     };
 
     /// <summary>RetroAchievements has achievement sets for <paramref name="system"/>'s games. The Game &amp; Watch has none: rcheevos
     /// names a console id for it (60) but docs.retroachievements.org lists no emulator support and no game hash method for it
     /// ("Emulator Support and Issues", "Game Identification"). The FM Towns likewise: rcheevos names console 58 (rc_consoles.h)
     /// but "Game Identification" gives no hash method for its discs or floppies. The Atari 400/800/XL/XE are left out
-    /// too: no console id for them was verified in rcheevos.</summary>
-    public static bool SupportsSystem(ConsoleSystem system) => system is not (ConsoleSystem.GameAndWatch or ConsoleSystem.FmTowns or ConsoleSystem.Atari8Bit);
+    /// too: no console id for them was verified in rcheevos. PC Engine CD discs have no hash method here yet (<see cref="GameHash"/>
+    /// would fall back to the NES one). A platform BeamRacer does not run itself is supported only when it declares an
+    /// achievements console id (otherwise its games would be looked up as NES games).</summary>
+    public static bool SupportsSystem(ConsoleSystem system) =>
+        system is not (ConsoleSystem.GameAndWatch or ConsoleSystem.FmTowns or ConsoleSystem.Atari8Bit or ConsoleSystem.PcEngineCd)
+        && (BuiltInConsoleId(system) != null || Platforms.Find(system)?.Info?.Achievements != null);
 
     /// <summary>The game hash RetroAchievements identifies a ROM by: NES and FDS images without their 16-byte header
     /// (rc_hash_nes); Game Boy, Game Boy Color, Game Boy Advance, SG-1000, Master System, Game Gear, Virtual Boy and Pokémon Mini the MD5 of the whole ROM file; Super NES the MD5 of the file

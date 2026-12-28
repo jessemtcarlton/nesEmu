@@ -22,10 +22,10 @@ These cores are experimental. They are not published as downloads yet: build the
 | `beamracer_pce_libretro.dll` | PC Engine / TurboGrafx-16, SuperGrafx (HuCards) | pce, sgx | - |
 | `beamracer_vb_libretro.dll` | Virtual Boy | vb, vboy | - |
 | `beamracer_pm_libretro.dll` | Pokémon Mini | min | `bios.min` |
-| `beamracer_gw_libretro.dll` | Game & Watch (program dumps) | bin | - |
+| `beamracer_gw_libretro.dll` | Game & Watch (program dumps) | bin | - (optional: a mapped game's `.mgw` beside the game or in the system folder gives the unit's artwork, see [Opening games](opening-games.md#game--watch-artwork-mgw)) |
 | `beamracer_cbm_libretro.dll` | Commodore 64, VIC-20 | prg, crt, d64, g64, t64, tap, p00, 20, 40, 60, a0, b0 | - (BeamRacer's own KERNAL and BASIC) |
 | `beamracer_msx_libretro.dll` | MSX, MSX2 | rom, mx1, mx2, cas, dsk | `MSX.ROM`; `MSX2.ROM` and `MSX2EXT.ROM`; `DISK.ROM` |
-| `beamracer_atari_libretro.dll` | Atari 2600, 7800, 5200, Lynx | a26, a78, a52, lnx, lyx | `5200.rom`, `lynxboot.img` |
+| `beamracer_atari_libretro.dll` | Atari 2600, 7800, 5200, Lynx, Jaguar | a26, a78, a52, lnx, lyx, j64, jag, abs | `5200.rom`, `lynxboot.img`, `jagboot.rom` |
 
 One DLL per family keeps each core small: the build leaves out the other systems' code. Each DLL has a `.info` file of the
 same name (`src/BeamRacer.Libretro/info`) that tells the frontend its name, file types and firmware.
@@ -62,18 +62,25 @@ The cores were tested through BeamRacer's own libretro test host (`NesTest lrtes
 | Sprite limit (8 per line) (NES) | on, off | next game load |
 | FDS BIOS | auto, builtin, original | next game load |
 | Model (Game Boy) | auto, dmg, cgb | next game load |
+| Sprite limit, Colour correction (Game Boy) | on / off; off / on | next game load |
 | Region (Super NES) | auto, ntsc, pal | next game load |
+| Sprite limit (Super NES) | on, off | next game load |
 | BIOS (GBA) | auto, builtin, original | next game load |
-| Video standard, FM sound unit (Sega 8-bit) | auto / ntsc / pal; on / off | next game load |
-| Region, Six-button pads, Sega CD BIOS (Mega Drive) | auto / usa / japan / europe; on / off; auto / builtin / original | next game load |
-| Console, Six-button pads, Multitap (PC Engine) | auto / pce / tg16; off / on; off / on | next game load |
+| Sprite limit, Colour correction (GBA) | on / off; off / on | next game load |
+| Video standard, FM sound unit, Sprite limit (Sega 8-bit) | auto / ntsc / pal; on / off; on / off | next game load |
+| Region, Six-button pads, Sega CD BIOS, Sprite limit (Mega Drive) | auto / usa / japan / europe; on / off; auto / builtin / original; on / off | next game load |
+| Console, Six-button pads, Multitap, Sprite limit (PC Engine) | auto / pce / tg16; off / on; off / on; on / off | next game load |
 | 3-D view (Virtual Boy) | anaglyph, left, side-by-side, cross-eye | next game load |
 | BIOS (Pokémon Mini) | auto, builtin, original | next game load |
 | Machine, Video standard, C64 SID (Commodore) | auto / c64 / vic20; auto / pal / ntsc; 6581 / 8580 | next game load |
-| Machine, BIOS, FM unit (MSX) | auto / msx1 / msx2; auto / builtin / original; on / off | next game load |
+| Machine, BIOS, FM unit, Sprite limit (MSX) | auto / msx1 / msx2; auto / builtin / original; on / off; on / off | next game load |
 
 "auto" for a BIOS uses the original file when it is in the system directory, else the built-in one; "original" refuses to
 start without it.
+
+"Sprite limit" off and "Colour correction" on are the apps' [enhancements](enhancements.md) of the same names (picture only;
+games on the sprite-limit exception list keep the limit). The apps' "Overclock CPU" is not a core option: it changes how a
+game runs, and a libretro core cannot tell when the frontend is in RetroAchievements hardcore mode, where BeamRacer refuses it.
 
 ## What works
 
@@ -98,6 +105,8 @@ start without it.
 - The Game Boy's real-time clock is not exposed as `RETRO_MEMORY_RTC`.
 - Options apply when a game is loaded, not while it runs.
 - Commodore and MSX disks and tapes run from the file given; a second disk of a set (disk control) is not offered.
+- Super NES MSU-1 files (`Game.msu`, `Game-n.pcm`) beside the game are read as in the desktop app. A frontend's own netplay can't
+  refuse a game with those files, so both players must have the same files (the desktop and Android apps refuse such a host).
 - Sega CD discs are opened from their file (a .cue or .ccd with its track files, an .iso or a .chd): the core asks the frontend
   for the path (`cue\|ccd\|iso\|chd` need the full path). A CHD that needs a parent CHD is not read.
 - The Sega CD core in a libretro frontend has no RAM cartridge option yet.

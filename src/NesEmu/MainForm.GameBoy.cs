@@ -21,8 +21,7 @@ public sealed partial class MainForm
 
         var menu = new ToolStripMenuItem("&Game Boy")
         {
-            ToolTipText = "The console Game Boy and Game Boy Color games run on. Auto = the Game Boy Color for games made for it, the original\n"
-                + "Game Boy for the rest. Changing it power-cycles a running Game Boy game.",
+            ToolTipText = "Auto: Game Boy Color for games made for it, else the original. Changing it restarts.",
         };
         var models = new List<(GbModel, ToolStripMenuItem)>();
         foreach (var (m, name) in new[] { (GbModel.Auto, "&Auto (Game Boy Color for Color games)"), (GbModel.Dmg, "Game &Boy"), (GbModel.Cgb, "Game Boy &Color") })
@@ -48,8 +47,7 @@ public sealed partial class MainForm
         var noBoot = new ToolStripMenuItem("Start games &without a boot ROM", null, (_, _) => NoFiles(false));
         var intro = new ToolStripMenuItem("Start games with BeamRacer's own boot &intro", null, (_, _) => NoFiles(true))
         {
-            ToolTipText = "A short start-up of BeamRacer's own before each game (no original boot ROM needed). An original boot ROM,\n"
-                + "when one is chosen below, runs instead for its console.",
+            ToolTipText = "A short BeamRacer start-up before each game; a boot ROM chosen below runs instead.",
         };
         menu.DropDownItems.Add(noBoot);
         menu.DropDownItems.Add(intro);
@@ -59,12 +57,13 @@ public sealed partial class MainForm
         menu.DropDownOpening += (_, _) =>
         {
             foreach (var (m, it) in models) it.Checked = m == Host.GbModelSetting;
-            dmgBoot.Text = "Original Game Boy boot ROM" + BootName(_settings.GameBoyBootRom) + "...";
-            cgbBoot.Text = "Original Game Boy Color boot ROM" + BootName(_settings.GameBoyColorBootRom) + "...";
+            dmgBoot.Text = "Original Game Boy boot ROM" + BootName(_settings.GameBoyBootRom) + "…";
+            cgbBoot.Text = "Original Game Boy Color boot ROM" + BootName(_settings.GameBoyColorBootRom) + "…";
             bool noFiles = _settings.GameBoyBootRom.Length == 0 && _settings.GameBoyColorBootRom.Length == 0;
             noBoot.Checked = noFiles && !_settings.GameBoyBootIntro;
             intro.Checked = noFiles && _settings.GameBoyBootIntro;
         };
+        AddEnhancementItems(menu, NesCore.Systems.EnhancementFamily.GameBoy); // MainForm.Enhancements.cs
         return menu;
     }
 
@@ -111,7 +110,7 @@ public sealed partial class MainForm
         ApplySystemScope(); // MainForm.SystemMenus.cs: only the running system's menus while a game is loaded
         if (!nes)
         {
-            foreach (var v in OpenViewers.Where(v => v != _ramSearch).ToList()) v.Close(); // PPU, APU, memory viewers and the debugger read the NES
+            foreach (var v in OpenViewers.Where(v => v is Viewers.DebuggerForm or Viewers.StatusForm or Viewers.CdlForm).ToList()) v.Close(); // the NES's own debugger, status and logger (the shared viewers close with their system)
             if (_luaForm is { IsDisposed: false }) _luaForm.Close();
             if (_tas is { IsDisposed: false }) _tas.Close();
         }

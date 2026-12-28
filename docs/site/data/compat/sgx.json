@@ -1,7 +1,7 @@
 {
   "set": "sgx",
   "name": "SuperGrafx",
-  "date": "2026-12-22",
+  "date": "2026-12-27",
   "tool": "NesTest compat, 60 s per game, scripted input",
   "source": "NesTest compat --json",
   "games": [
@@ -9,306 +9,31 @@
       "title": "1941 - Counter Attack (Japan)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 1 frames (a fade) 256x240",
-      "layers": {
-        "sampled": 901,
-        "layers": {
-          "VDC1 BG": {
-            "on": 83.2,
-            "shown": 93.1,
-            "drawn": 9344896,
-            "big": 711,
-            "hidden": 0
-          },
-          "VDC1 sprites": {
-            "on": 98.3,
-            "shown": 100,
-            "drawn": 2775031,
-            "big": 836,
-            "hidden": 0
-          },
-          "VDC1 sprites (behind BG)": {
-            "on": 98.3,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
-            "hidden": 0
-          },
-          "VDC2 BG": {
-            "on": 83.2,
-            "shown": 70.7,
-            "drawn": 37793280,
-            "big": 703,
-            "hidden": 0
-          },
-          "VDC2 sprites": {
-            "on": 96,
-            "shown": 96.9,
-            "drawn": 1387799,
-            "big": 603,
-            "hidden": 0
-          },
-          "VDC2 sprites (behind BG)": {
-            "on": 96,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
-            "hidden": 0
-          }
-        },
-        "pictured": 883,
-        "frontFrames": 837,
-        "holedFrames": 0,
-        "holes": 0,
-        "modes": [
-          "VPC VDC 2 off",
-          "VPC priority 01b"
-        ]
-      }
+      "reason": "one colour for the last 1 frames (a fade) 256x240"
     },
     {
       "title": "Aldynes - The Misson Code for Rage Crisis (Japan)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 2 frames (a fade) 256x240",
-      "layers": {
-        "sampled": 901,
-        "layers": {
-          "VDC1 BG": {
-            "on": 73.7,
-            "shown": 86.2,
-            "drawn": 9115762,
-            "big": 660,
-            "hidden": 0
-          },
-          "VDC1 sprites": {
-            "on": 98.1,
-            "shown": 100,
-            "drawn": 1407722,
-            "big": 161,
-            "hidden": 0
-          },
-          "VDC1 sprites (behind BG)": {
-            "on": 98.1,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
-            "hidden": 0
-          },
-          "VDC2 BG": {
-            "on": 45.3,
-            "shown": 60.1,
-            "drawn": 18410764,
-            "big": 408,
-            "hidden": 0
-          },
-          "VDC2 sprites": {
-            "on": 98.1,
-            "shown": 75.8,
-            "drawn": 1906112,
-            "big": 410,
-            "hidden": 0
-          },
-          "VDC2 sprites (behind BG)": {
-            "on": 98.1,
-            "shown": 87.3,
-            "drawn": 3171,
-            "big": 0,
-            "hidden": 0
-          }
-        },
-        "pictured": 666,
-        "frontFrames": 527,
-        "holedFrames": 0,
-        "holes": 0,
-        "modes": [
-          "VPC VDC 2 off",
-          "VPC priority 01b"
-        ]
-      }
+      "reason": "one colour for the last 2 frames (a fade) 256x240"
     },
     {
       "title": "Battle Ace (Japan)",
       "status": "ok",
       "check": "ok",
-      "reason": "256x240",
-      "layers": {
-        "sampled": 901,
-        "layers": {
-          "VDC1 BG": {
-            "on": 98.2,
-            "shown": 98.6,
-            "drawn": 16508164,
-            "big": 850,
-            "hidden": 0
-          },
-          "VDC1 sprites": {
-            "on": 98.2,
-            "shown": 100,
-            "drawn": 292191,
-            "big": 63,
-            "hidden": 0
-          },
-          "VDC1 sprites (behind BG)": {
-            "on": 98.2,
-            "shown": 88.7,
-            "drawn": 192857,
-            "big": 84,
-            "hidden": 0
-          },
-          "VDC2 BG": {
-            "on": 98.2,
-            "shown": 62.6,
-            "drawn": 47626797,
-            "big": 803,
-            "hidden": 0
-          },
-          "VDC2 sprites": {
-            "on": 98.2,
-            "shown": 76.8,
-            "drawn": 3096894,
-            "big": 649,
-            "hidden": 0
-          },
-          "VDC2 sprites (behind BG)": {
-            "on": 98.2,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
-            "hidden": 0
-          }
-        },
-        "pictured": 885,
-        "frontFrames": 633,
-        "holedFrames": 0,
-        "holes": 0,
-        "modes": [
-          "VPC VDC 2 off"
-        ]
-      }
+      "reason": "256x240"
     },
     {
       "title": "Daimakaimura (Japan)",
       "status": "ok",
       "check": "ok",
-      "reason": "342x240",
-      "layers": {
-        "sampled": 901,
-        "layers": {
-          "VDC1 BG": {
-            "on": 94.8,
-            "shown": 93.3,
-            "drawn": 14097875,
-            "big": 761,
-            "hidden": 0
-          },
-          "VDC1 sprites": {
-            "on": 92.5,
-            "shown": 100,
-            "drawn": 877245,
-            "big": 522,
-            "hidden": 0
-          },
-          "VDC1 sprites (behind BG)": {
-            "on": 92.5,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
-            "hidden": 0
-          },
-          "VDC2 BG": {
-            "on": 92.5,
-            "shown": 77.2,
-            "drawn": 38553600,
-            "big": 502,
-            "hidden": 0
-          },
-          "VDC2 sprites": {
-            "on": 92.5,
-            "shown": 90.7,
-            "drawn": 1053103,
-            "big": 565,
-            "hidden": 0
-          },
-          "VDC2 sprites (behind BG)": {
-            "on": 92.5,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
-            "hidden": 0
-          }
-        },
-        "pictured": 761,
-        "frontFrames": 765,
-        "holedFrames": 0,
-        "holes": 0,
-        "modes": [
-          "VPC VDC 2 off",
-          "VPC priority 01b",
-          "VPC window 2"
-        ]
-      }
+      "reason": "342x240"
     },
     {
       "title": "Madou King Granzort (Japan)",
       "status": "ok",
       "check": "ok",
-      "reason": "256x240",
-      "layers": {
-        "sampled": 901,
-        "layers": {
-          "VDC1 BG": {
-            "on": 99.7,
-            "shown": 85.3,
-            "drawn": 9719735,
-            "big": 736,
-            "hidden": 0
-          },
-          "VDC1 sprites": {
-            "on": 99.8,
-            "shown": 100,
-            "drawn": 3488346,
-            "big": 400,
-            "hidden": 0
-          },
-          "VDC1 sprites (behind BG)": {
-            "on": 99.8,
-            "shown": 99.4,
-            "drawn": 27584,
-            "big": 35,
-            "hidden": 0
-          },
-          "VDC2 BG": {
-            "on": 99.7,
-            "shown": 50.4,
-            "drawn": 18514284,
-            "big": 849,
-            "hidden": 39
-          },
-          "VDC2 sprites": {
-            "on": 99.8,
-            "shown": 100,
-            "drawn": 18281,
-            "big": 16,
-            "hidden": 0
-          },
-          "VDC2 sprites (behind BG)": {
-            "on": 99.8,
-            "shown": 77.8,
-            "drawn": 40911048,
-            "big": 666,
-            "hidden": 0
-          }
-        },
-        "pictured": 868,
-        "frontFrames": 403,
-        "holedFrames": 0,
-        "holes": 0,
-        "modes": [
-          "VPC VDC 2 off",
-          "VPC priority 01b"
-        ]
-      }
+      "reason": "256x240"
     }
   ]
 }

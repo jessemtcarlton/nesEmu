@@ -133,14 +133,31 @@ public static class BatteryTransfer
             {
                 Directory.CreateDirectory(host.SaveDir);
                 string? cur = host.BatteryFile == null ? null : System.IO.Path.GetFileName(host.BatteryFile);
-                bool reload = false;
+                bool reloaded = false;
+                int skipped = 0;
+                string? skipReason = null;
                 foreach (var (name, data) in entries)
                 {
-                    File.WriteAllBytes(System.IO.Path.Combine(host.SaveDir, name), data);
-                    if (string.Equals(name, cur, StringComparison.OrdinalIgnoreCase)) reload = true;
+                    // the running game's save: staged and loaded into RAM under one lock (nothing of the old RAM is written after it)
+                    if (string.Equals(name, cur, StringComparison.OrdinalIgnoreCase))
+                    {
+                        try { if (host.ImportRunningSave(data)) { reloaded = true; continue; } }
+                        catch (InvalidOperationException) when (!host.IsLoaded)
+                        {
+                            // the running game's save RAM failed and the game was stopped: the file is written all the same
+                        }
+                        catch (Exception ex) when (ex is InvalidDataException or InvalidOperationException)
+                        {
+                            // the file does not fit the running game (or its save RAM failed): that file is skipped, the others still import
+                            skipped++; skipReason = ex.Message; continue;
+                        }
+                    }
+                    string path = System.IO.Path.Combine(host.SaveDir, name);
+                    host.DiscardStaged(path); // a save staged for this file is older than the import: it must not be written over it
+                    File.WriteAllBytes(path, data);
                 }
-                bool reloaded = reload && host.ReloadBatteryFromDisk();
-                Toast.MakeText(a, "Imported " + entries.Count + " save file(s)" + (reloaded ? "; game reset" : ""), ToastLength.Long)!.Show();
+                string note = skipped == 0 ? "" : "; " + skipped + " skipped for the running game: " + skipReason;
+                Toast.MakeText(a, "Imported " + (entries.Count - skipped) + " save file(s)" + (reloaded ? "; game reset" : "") + note, ToastLength.Long)!.Show();
             }
             catch (Exception ex) { Toast.MakeText(a, "Import failed: " + ex.Message, ToastLength.Long)!.Show(); }
         });

@@ -81,7 +81,7 @@ BeginSpeculation() / EndSpeculation()       run-ahead and rollback frames
 SettingsChanged(view)       for "apply immediately" settings
 ```
 
-The app calls a core from one thread at a time. Pictures can be up to 256 x 240, 320 wide or 512 wide (up to 480 lines).
+The app calls a core from one thread at a time. Pictures can be 1 to 512 wide and up to 480 lines; a picture wider than 256 fills the same 4:3 frame (512 wide is taken as the Super NES's hi-res).
 Audio can be any rate from 8 to 192 kHz, mono or stereo; the app resamples it.
 
 The app wraps every plugin core in `PluginConsoleCore` (`src/NesCore/Systems`), the same internal interface the built-in
@@ -119,6 +119,13 @@ error in a core call stops that game with a message ("*Name* (plugin) stopped: .
 | RetroAchievements | `AchievementsInfo.ConsoleId` and a memory region of kind `Achievements` |
 | Menu commands with shortcuts | `IPlatform.Commands` (`PlatformCommand`; those that change emulation are refused in netplay, movies and hardcore) |
 | Translations | `IPlatform.Translate` |
+
+![How a core plugs in: plugin platforms implement IPlatformCore from BeamRacer.Sdk and run behind PluginConsoleCore, which the host sees as an ICartridgeCore](img/diagrams/core-plugin.png)
+
+Which shared parts and host features the platforms already in BeamRacer use (the Atari plugin's 2600, 5200, 7800, Lynx and
+Jaguar among them) is drawn in [How we build cores](how-we-build-cores.md#where-the-cores-hook-together):
+
+![Host features by platform: netplay, achievements, enhancements, 3-D eyes, firmware choice, graphics and sound viewers, Lua and the libretro cores](img/diagrams/hooks-features.png)
 
 ## Where it is stored and sent
 

@@ -71,6 +71,7 @@ public sealed partial class Snes : IBiosCore
         Pal = RegionOverride ?? false; // both add-ons were sold in Japan only
         _romCrc = crc;
         if (_sram.Length > 0) Array.Fill(_sram, (byte)0xFF);
+        ApplyEnhancements(); // Snes.Enhance.cs
         PowerOn();
         return true;
     }

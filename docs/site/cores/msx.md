@@ -5,6 +5,10 @@
 SG-1000 mode) and the FM unit the Sega core's YM2413. Everything was written from public documents only; the sources are listed in
 [`docs/cleanroom/MSX.md`](../../cleanroom/MSX.md). Compatibility (both sets): [`../compat/msx.md`](../compat/msx.md). General method: [`../how-we-build-cores.md`](../how-we-build-cores.md).
 
+![MSX core: the shared Z80 and firmware on the slots and I/O ports, with RAM, cartridges, disk interface and SCC in the slots and the VDP, PSG, YM2413 and PPI on the ports](../img/diagrams/core-msx.png)
+
+Diagram source: [`diagrams/core-msx.txt`](../diagrams/core-msx.txt); the code it was drawn from is listed under the picture.
+
 ## At a glance
 
 | Part | Class | Notes |
@@ -59,9 +63,21 @@ The built-in BIOS is a ROM image holding the documented jump table, the system w
 real Z80 interrupt handler at 0038h (H.KEYI, the VDP status, H.TIMI, the key scan into the key buffer, JIFFY), and small stubs
 whose addresses the machine traps: before each CPU step, an address that is a trap in a firmware ROM the CPU sees runs a C#
 routine (`MsxBios*.cs`). Inter-slot calls (RDSLT, WRSLT, CALSLT, ENASLT, CALLF) switch the slots as documented, including
-page 0. After the cartridges' INIT routines, the BIOS shows its own start screen; there is no BASIC interpreter. A tape's
-machine-code file is loaded and run; a disk boots from its boot sector, or BeamRacer DOS (MSX-DOS 1 system calls) starts the
-`.COM` program its AUTOEXEC.BAT names. The MSX2 SUB-ROM implements the calls games use (screen modes, palette, clock, VDP
+page 0. After the cartridges' INIT routines, a BASIC cartridge (its header's TEXT entry) runs in the built-in MSX-BASIC; with
+nothing else to run, the tape's first file is started (a BASIC program, or machine code as `BLOAD"CAS:",R` would load it), or
+the BIOS shows its own start screen. A disk boots from its boot sector, or BeamRacer DOS (MSX-DOS 1 system calls) starts the
+`.COM` program its AUTOEXEC.BAT names, or AUTOEXEC.BAS runs in the built-in BASIC.
+
+The built-in MSX-BASIC (`MsxBios.Basic*.cs`, `MsxBasicText.cs`) interprets the tokenized program text where it is (a
+cartridge's ROM, or RAM from 8001h for a program from a file), one statement per trap of a small loop in the BIOS, so the
+interrupt handler, the key scan and ON ... GOSUB traps run between statements. Variables, arrays, strings and the stacks live
+in the documented work area's pointers (VARTAB, ARYTAB, STREND, FRETOP), in the MSX's own layouts (numbers in BCD), so USR
+routines, VARPTR and PEEKs into them see what the original keeps. It has the statements and functions games use: the screen
+(SCREEN, COLOR, LOCATE, PRINT USING, WIDTH), graphics (PSET, LINE, CIRCLE, PAINT, DRAW, PUT SPRITE, SPRITE$), sound (PLAY on
+the PSG with its queues, SOUND, BEEP), the traps (ON INTERVAL / KEY / STOP / SPRITE / STRIG GOSUB, ON ERROR), DEF FN, DEF USR
+and USR, CALL (the cartridges' STATEMENT handlers, with CHRGTR and SYNCHR for them), and the files: RUN / LOAD / CLOAD /
+BLOAD from the tape or the disk, OPEN "GRP:" for text on the graphic screens. There is no direct mode: the program's END or
+an error shows Ok. Each statement costs a fixed estimate of Z80 cycles (unverified against the original's speed). The MSX2 SUB-ROM implements the calls games use (screen modes, palette, clock, VDP
 command helpers). The user's original ROMs run instead when chosen; their CRC is the firmware identity in states and netplay.
 
 ## Input
@@ -86,3 +102,9 @@ and restores states, and unit-tests the PSG, the mappers (including detection), 
 commands (results and timing) and sprites, and the tape loader. `NesTest coretest` runs the core contract checks (determinism,
 rewind, run-ahead, rollback netplay, movies, RAM search, achievements map) on both machines. `NesTest msxshot <file> <png>` runs
 a game and saves its picture. The desktop selftest runs the test cartridge through the main window.
+
+## Enhancements
+
+Optional, off by default ([manual](../manual/enhancements.md)): "Remove sprite limit" draws the sprites past the 4 a line
+(sprite mode 2: 8) while the fifth-sprite and collision flags follow the chip (`V9938.Sprites.cs`, `TmsVdp`); "Overclock CPU"
+gives the Z80 extra time after the last display line (`Msx.Enhance.cs`).

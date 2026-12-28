@@ -108,7 +108,7 @@ static partial class DocSite
         td.s-ok, td.s-done { color: {{Hex(Theme.Green)}}; }
         td.s-flagged, td.s-partial, td.s-in-progress { color: {{Hex(Theme.Amber)}}; }
         td.s-fails { color: {{Hex(Theme.Orange)}}; }
-        td.s-unsupported, td.s-not-supported, td.s-queued, td.s-not-yet-swept { color: {{Hex(Theme.Dim)}}; }
+        td.s-unsupported, td.s-utility, td.s-not-supported, td.s-queued, td.s-not-yet-swept { color: {{Hex(Theme.Dim)}}; }
         hr { border: 0; border-top: 1px solid {{Hex(Theme.Rim)}}; margin: 2em 0; }
         img { max-width: 100%; height: auto; }
         strong { color: {{Hex(Theme.Hot)}}; }
@@ -133,7 +133,7 @@ static partial class DocSite
         static readonly Regex AutoLinkRx = new(@"&lt;(https?://[^\s&]+)&gt;");
         static readonly Regex BoldRx = new(@"\*\*(.+?)\*\*");
         static readonly Regex ItalicRx = new(@"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])");
-        static readonly string[] StatusWords = ["ok", "done", "partial", "flagged", "fails", "unsupported", "not supported", "in progress", "queued", "not yet swept"];
+        static readonly string[] StatusWords = ["ok", "done", "partial", "flagged", "fails", "unsupported", "utility", "not supported", "in progress", "queued", "not yet swept"];
 
         public string Render(string[] lines) => Blocks(lines.Select(l => l.TrimEnd()).ToList());
 

@@ -35,28 +35,37 @@ public sealed partial class Spc700
     {
         A = X = Y = 0; SP = 0xEF; Psw = 0x02;
         Halted = false;
+        _made = 0;
         PC = (ushort)(_bus.Read(0xFFFE) | _bus.Read(0xFFFF) << 8);
     }
 
-    /// <summary>Runs one instruction (or one idle cycle while halted).</summary>
+    /// <summary>Runs one instruction (or one idle cycle while halted), the rest of it when <see cref="StepWithin"/> stopped
+    /// partway through.</summary>
     public void Step()
     {
+        if (_made != 0) { StepWithin(int.MaxValue); return; }
         if (Halted) { _bus.Idle(); return; }
+        StepHook?.Invoke();
         Execute(Fetch());
     }
 
-    byte Fetch() => _bus.Read(PC++);
+    /// <summary>Diagnostics: called before every instruction when set (snesrun --spctrace); once per instruction, also one
+    /// run in parts by <see cref="StepWithin"/>.</summary>
+    [NonState] public Action? StepHook;
+
+    byte Fetch() => Read(PC++);
     ushort Fetch16()
     {
         byte lo = Fetch();
         return (ushort)(lo | Fetch() << 8);
     }
 
-    byte Read(int a) => _bus.Read((ushort)a);
-    void Write(int a, byte v) => _bus.Write((ushort)a, v);
-    void Idle() => _bus.Idle();
+    // Every bus cycle of an instruction goes through these three, so that StepWithin can stop it at any cycle (Spc700.Stop.cs).
+    byte Read(int a) => _bounded ? BoundedRead(a) : _bus.Read((ushort)a);
+    void Write(int a, byte v) { if (_bounded) BoundedWrite(a, v); else _bus.Write((ushort)a, v); }
+    void Idle() { if (_bounded) BoundedIdle(); else _bus.Idle(); }
     /// <summary>The dummy read of the byte after the opcode that one-byte instructions do.</summary>
-    void DummyFetch() => _bus.Read(PC);
+    void DummyFetch() => Read(PC);
 
     int Page => (Psw & FlagP) != 0 ? 0x100 : 0;
     int Dp(int off) => Page | (off & 0xFF);

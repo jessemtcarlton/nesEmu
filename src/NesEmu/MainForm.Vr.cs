@@ -22,9 +22,7 @@ public sealed partial class MainForm
         Host.SetGlassesView(ParseGlassesView(_settings.GlassesView));
         var menu = new ToolStripMenuItem("3-D &glasses")
         {
-            ToolTipText = "For games made for the Famicom 3D System or the Master System 3-D glasses (they show the left and right\n"
-                + "eye's pictures on alternate frames). Off shows them as they come; the other views show both eyes at once.\n"
-                + "Used only while a game drives the glasses (3D mode chosen in the game).",
+            ToolTipText = "Famicom 3D System and Master System 3-D games: how both eyes' pictures are shown.",
         };
         var items = new List<(string Key, ToolStripMenuItem Item)>();
         void Add(string key, string name)
@@ -61,12 +59,10 @@ public sealed partial class MainForm
         view.DropDownItems.Add(new ToolStripSeparator());
         _vrItem = new ToolStripMenuItem("&VR headset", null, (_, _) => ToggleVr())
         {
-            ToolTipText = "Shows the game on a big screen in a VR headset (OpenXR: SteamVR, Windows Mixed Reality, Oculus...).\n"
-                + "3-D games (Virtual Boy, 3-D glasses) show in true 3-D. Play with the gamepad or keyboard; a controller's\n"
-                + "menu button pauses.",
+            ToolTipText = "Play on a big screen in a VR headset (SteamVR, Windows Mixed Reality, Oculus).",
         };
         view.DropDownItems.Add(_vrItem);
-        view.DropDownItems.Add(new ToolStripMenuItem("VR &settings...", null, (_, _) => ShowVrSettings()));
+        view.DropDownItems.Add(new ToolStripMenuItem("VR &settings…", null, (_, _) => ShowVrSettings()));
         view.DropDownItems.Add(new ToolStripMenuItem("&Recenter VR view", null, (_, _) => _vr?.Recenter()) { ShortcutKeys = Keys.Control | Keys.Shift | Keys.R });
         view.DropDownOpening += (_, _) => _vrItem.Checked = _vr != null;
     }
@@ -82,7 +78,7 @@ public sealed partial class MainForm
         if (_vr != null)
         {
             _vr.Stop();
-            _statusLabel.Text = "Leaving VR...";
+            _statusLabel.Text = "Leaving VR…";
             return;
         }
         var vr = new VrSession(Host, VrSettingsFromSettings(),
@@ -99,7 +95,7 @@ public sealed partial class MainForm
         });
         _vr = vr;
         vr.SetDisplay(_display.DrawnOptions.Clone());
-        _statusLabel.Text = "Starting VR...";
+        _statusLabel.Text = "Starting VR…";
         vr.Start();
     }
 
@@ -114,7 +110,7 @@ public sealed partial class MainForm
         vr?.Dispose();
     }
 
-    void ShowVrSettings()
+    internal void ShowVrSettings()
     {
         using var f = new Form
         {
@@ -122,6 +118,8 @@ public sealed partial class MainForm
             StartPosition = FormStartPosition.CenterParent, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ShowInTaskbar = false,
         };
         var t = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Padding = new Padding(10), Dock = DockStyle.Fill };
+        var tips = Tips.Track(new ToolTip { InitialDelay = 400, AutoPopDelay = 15000 }); // one for the dialog, disposed with it
+        f.Disposed += (_, _) => tips.Dispose();
         NumericUpDown Num(string label, double value, double min, double max, string tip)
         {
             var n = new NumericUpDown
@@ -130,7 +128,7 @@ public sealed partial class MainForm
                 Value = (decimal)Math.Clamp(value, min, max),
             };
             var l = new Label { Text = label, AutoSize = true, Anchor = AnchorStyles.Left };
-            new ToolTip().SetToolTip(l, tip);
+            tips.SetToolTip(l, tip);
             t.Controls.Add(l);
             t.Controls.Add(n);
             return n;
@@ -151,6 +149,12 @@ public sealed partial class MainForm
         var crt = Check("Light scanlines (CRT-lite)", _settings.VrCrtLite);
         var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, AutoSize = true };
         var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, AutoSize = true };
+        tips.SetToolTip(head, "The screen moves with your head; off: it stays in place in the room.");
+        tips.SetToolTip(dim, "A dim room behind the screen; off: black.");
+        tips.SetToolTip(frame, "The TV or handheld frame around the virtual screen.");
+        tips.SetToolTip(crt, "Faint scanlines across the virtual screen.");
+        tips.SetToolTip(ok, "Keep these settings.");
+        tips.SetToolTip(cancel, "Close without changing anything.");
         var buttons = new FlowLayoutPanel { FlowDirection = FlowDirection.RightToLeft, AutoSize = true, Dock = DockStyle.Fill };
         buttons.Controls.Add(cancel);
         buttons.Controls.Add(ok);
@@ -159,6 +163,8 @@ public sealed partial class MainForm
         f.Controls.Add(t);
         f.AcceptButton = ok;
         f.CancelButton = cancel;
+        Theme.Apply(f); // it was the one dialog left in Windows' light look
+        f.AutoScale96();
         if (f.ShowDialog(this) != DialogResult.OK) return;
         _settings.VrScreenWidth = (double)width.Value;
         _settings.VrDistance = (double)dist.Value;

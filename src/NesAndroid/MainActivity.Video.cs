@@ -29,7 +29,7 @@ public partial class MainActivity
 
     void BuildVideoRows()
     {
-        Section("Video recording");
+        Section(MenuScope.Video);
         var rec = PanelButton("Record video", ToggleVideo, () => _host.IsLoaded && !_videoBusy, primary: true);
         _panelRefresh.Add(() => rec.Text = _host.Video is { } v ? "Stop recording (" + VideoTiming.Clock(v.Seconds) + ")" : _videoBusy ? "Saving…" : "Record video");
         Row(rec);
@@ -40,7 +40,7 @@ public partial class MainActivity
         Toggle("Record sound", () => _videoOptions.Audio, on => { _videoOptions.Audio = on; SaveVideoOptions(); }, Idle);
         Caption(() => "Saved to Movies/BeamRacer as MP4 when you stop. One video frame per game frame: fast-forward and slow motion "
             + "play back at normal speed; rewinding and pauses are left out. \"As displayed\" uses the filter, crop and TV frame "
-            + "(not the curved CRT glass); HD packs and Lua drawing are not recorded. Leaving the app stops the recording.");
+            + "(not the curved CRT glass); " + (Shows(MenuScope.NesPicture) ? "HD packs and Lua drawing are" : "Lua drawing is") + " not recorded. Leaving the app stops the recording.");
     }
 
     /// <summary>Menu button and hotkey: starts a recording or stops and saves the running one (off the UI thread).</summary>

@@ -26,6 +26,7 @@ public sealed partial class SnesPpu
     byte _oamLatch;
     internal readonly byte[] BgSc = new byte[4];
     internal byte Bg12Nba, Bg34Nba;
+    /// <summary>BGnHOFS as written, all 16 bits (the picture uses the low 10; see the write to 210Dh-2114h); BGnVOFS, 10 bits.</summary>
     internal readonly ushort[] Hofs = new ushort[4], Vofs = new ushort[4];
     byte _scrollPrev, _m7Prev;
     internal byte Vmain;
@@ -143,8 +144,10 @@ public sealed partial class SnesPpu
                     if ((reg & 1) == 1) M7Hofs = m; else M7Vofs = m;
                     _m7Prev = v;
                 }
+                // fullsnes "BGnHOFS = (Current<<8) | (Prev&~7) | ((Reg>>8)&7)": the second write takes the low three bits from
+                // bits 8-10 of what the first write left, so the register is kept whole here and cut to 10 bits where it is drawn
                 if ((reg & 1) == 1)
-                    Hofs[bg] = (ushort)((v << 8 | (_scrollPrev & ~7) | (Hofs[bg] >> 8 & 7)) & 0x3FF);
+                    Hofs[bg] = (ushort)(v << 8 | (_scrollPrev & ~7) | (Hofs[bg] >> 8 & 7));
                 else
                     Vofs[bg] = (ushort)((v << 8 | _scrollPrev) & 0x3FF);
                 _scrollPrev = v;

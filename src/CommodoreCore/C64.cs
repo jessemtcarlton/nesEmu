@@ -76,22 +76,28 @@ public sealed partial class C64 : CbmMachine, IMos6502Bus, IVicIIBus
             Cart = new C64Cartridge(crt);
             return true;
         }
-        if (ext is ".bin" or ".rom" or ".80" && data.Length is 0x2000 or 0x4000)
+        if ((ext is ".bin" or ".rom" or ".80") && C64Cartridge.RawImage(data) is { } image)
         {
-            Cart = C64Cartridge.FromBin(data);
+            Cart = C64Cartridge.FromBin(image);
             return true;
         }
         return false;
     }
 
-    protected override void PowerOnChips()
+    protected override void SelectRoms()
     {
         if (UseBuiltIn) { _kernal = BuiltIn.Kernal; _basic = BuiltIn.Basic; _chargen = CbmFont.Rom; }
         else { _kernal = Originals!.Kernal; _basic = Originals.Basic; _chargen = Originals.Chargen; }
+    }
+
+    protected override void PowerOnChips()
+    {
+        SelectRoms();
         Array.Clear(ColorRam);
         PortDdr = 0; PortData = 0;
         _sidPending = 0;
-        TrueDrive = !UseBuiltIn && UseTrueDrive && (_driveRom ?? Originals?.Drive) is { Length: 0x4000 } dr ? new Drive1541(dr) : null;
+        // a 1571 or 1581 disk is served by the drive written in C# (its DOS is the 1571's or 1581's): the 1541 cannot read it
+        TrueDrive = !UseBuiltIn && UseTrueDrive && !WideDisk && (_driveRom ?? Originals?.Drive) is { Length: 0x4000 } dr ? new Drive1541(dr) : null;
         TrueDrive?.Attach(Iec);
         TrueDrive?.PowerOn();
         Drive8.Reset();
@@ -106,12 +112,21 @@ public sealed partial class C64 : CbmMachine, IMos6502Bus, IVicIIBus
         Cia1.Reset();
         Cia2.Reset();
         Cart?.Reset();
-        PortDdr = 0; PortData = 0;
+        // the reset clears the processor port's direction register (all inputs, the pull-ups map the ROMs in); its output latch
+        // holds 1s in LORAM / HIRAM: Pitfall II sets the direction to 2Fh before it writes 01h and keeps running from its ROM, which
+        // needs those two bits only. The latch as a whole is 37h, the value IOINIT writes (unverified beyond LORAM / HIRAM; see
+        // docs/cleanroom/COMMODORE.md)
+        PortDdr = 0; PortData = 0x37;
         Iec.ComputerAtn = Iec.ComputerClk = Iec.ComputerData = false;
         TrueDrive?.Reset();
         Drive8.Reset();
         Tape.Motor = false;
     }
+
+    protected override bool HasTrueDrive => TrueDrive != null;
+
+    /// <summary>The disk in the drive at power-on is a 1571 or 1581 one (.d71, .d81).</summary>
+    bool WideDisk => Media?.Image(SlotDisk) is { } img && CbmGeometry.Of(img.Length, out _) is { Kind: not CbmGeometry.DriveKind.D1541 };
 
     protected override void DiskChanged()
     {
@@ -130,19 +145,31 @@ public sealed partial class C64 : CbmMachine, IMos6502Bus, IVicIIBus
         TrueDrive?.AfterStateLoad(img, wp);
     }
 
-    public override void InitIo()
+    public override void InitVideo()
     {
-        // the VIC-II: 25 rows, screen on, 40 columns, screen at 0400h and characters at 1000h (the ROM), our colours
+        // the VIC-II: 25 rows, screen on, 40 columns, screen at 0400h and characters at 1000h (the ROM); the documented power-on
+        // colours, light blue border on blue (programs that print in black or blue rely on them)
         Write(0xD011, 0x1B); Write(0xD016, 0xC8); Write(0xD018, 0x14);
-        Write(0xD020, 6); Write(0xD021, 0);
+        Write(0xD020, 14); Write(0xD021, 6);
         Write(0xD015, 0); Write(0xD01A, 0); Write(0xD019, 0xFF);
-        // the SID silent
-        for (int r = 0; r < 25; r++) Write((ushort)(0xD400 + r), 0);
-        // CIA 1: keyboard columns out, rows in; timer A for the 60 Hz interrupt
-        Write(0xDC02, 0xFF); Write(0xDC03, 0); Write(0xDC00, 0x7F);
+    }
+
+    public override void StartIrqTimer()
+    {
+        // CIA 1's timer A, continuous, its interrupt enabled
         int t = _pal ? 0x4025 : 0x4295;
         Write(0xDC0D, 0x7F); Write(0xDC04, (byte)t); Write(0xDC05, (byte)(t >> 8));
         Write(0xDC0D, 0x81); Write(0xDC0E, 0x11);
+    }
+
+    public override void InitIo()
+    {
+        // the SID silent
+        for (int r = 0; r < 25; r++) Write((ushort)(0xD400 + r), 0);
+        // CIA 1: keyboard columns out, rows in
+        Write(0xDC02, 0xFF); Write(0xDC03, 0); Write(0xDC00, 0x7F);
+        StartIrqTimer();
+        InitVideo();
         // CIA 2: VIC bank 0, the serial lines released, NMIs off
         Write(0xDD0D, 0x7F); Write(0xDD02, 0x3F); Write(0xDD00, 0x07); Write(0xDD03, 0);
         // the processor port
@@ -216,9 +243,13 @@ public sealed partial class C64 : CbmMachine, IMos6502Bus, IVicIIBus
             // Ultimax: only the first 4 KB of RAM, the I/O and the cartridge are mapped
             if (page == 0xD) IoWrite(a, v);
             else if (page == 0) Ram[a] = v;
+            else if (page is 8 or 9) Cart?.WriteRomL(a, v);
             return;
         }
         if (page == 0xD && CharEn && (LoRam || HiRam)) { IoWrite(a, v); return; }
+        // a cartridge's RAM at 8000h (Action Replay) takes the write; the C64's RAM below it gets it too
+        if (page is 8 or 9 && Cart != null && (Cart.Exrom && LoRam && HiRam)) Cart.WriteRomL(a, v);
+        if (page is 0xA or 0xB && Cart is { Exrom: true, Game: true } && HiRam) Cart.WriteRomH(a, v);
         Ram[a] = v;
     }
 

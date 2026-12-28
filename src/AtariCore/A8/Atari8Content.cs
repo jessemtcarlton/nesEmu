@@ -9,7 +9,8 @@ namespace AtariCore;
 /// What an Atari 400/800/XL/XE file opens as: a disk or tape with the other images of its set (a zip's images, or "(Disk n of
 /// m)" files next to it), or one program or cartridge file (a patch applied). <see cref="Image"/> is what RetroAchievements
 /// and netplay use: the first disk's or the file's bytes. A "disk" that holds no disk header but a cartridge's size (the No-Intro
-/// set names some 8 KB cartridges .atx) opens as the cartridge.
+/// set names some 8 KB cartridges .atx) opens as the cartridge. A zip of KryoFlux track files ("NN.S.raw") opens as the disk it
+/// holds (<see cref="AtariFlux"/>).
 /// </summary>
 public sealed record Atari8Content(string FileName, byte[] Data, MediaSet? Media)
 {
@@ -17,6 +18,9 @@ public sealed record Atari8Content(string FileName, byte[] Data, MediaSet? Media
 
     /// <summary>What the apps tell the user about the file's set (a zip cut by its budget or its image count); empty when none.</summary>
     public IReadOnlyList<string> Problems => Media?.Problems ?? [];
+
+    /// <summary>The largest KryoFlux track file read (a track of five turns is about 250 KB).</summary>
+    const int MaxFluxTrackBytes = 4 << 20;
 
     static readonly string[] MediaExtensions = [.. Atari8.DiskExtensions, .. Atari8.TapeExtensions];
     static readonly string[] Others = [.. Atari8.ProgramExtensions, .. Atari8.CartExtensions];
@@ -41,6 +45,17 @@ public sealed record Atari8Content(string FileName, byte[] Data, MediaSet? Media
         using var za = new ZipArchive(new MemoryStream(zip, false), ZipArchiveMode.Read);
         var entries = za.Entries.Where(e => e.Length > 0 && !RomPatcher.IsPatchName(e.Name)).ToList();
         string Ext(ZipArchiveEntry e) => Path.GetExtension(e.Name).ToLowerInvariant();
+        if (AtariFlux.LooksLikeDump(entries.Select(e => e.FullName)))
+        {
+            // a KryoFlux dump of one disk: its side-0 track files decoded into a track image
+            var files = new List<(int, int, byte[])>();
+            foreach (var e in entries)
+                if (KryoFluxStream.IsTrackName(e.FullName, out int track, out int side) && side == 0 && e.Length <= MaxFluxTrackBytes)
+                    files.Add((track, side, ZipLimits.ReadAll(e, MaxFluxTrackBytes)));
+            var atx = AtariFlux.ToAtx(files) ?? throw new InvalidDataException("This flux dump holds no Atari 810 (single density) sectors");
+            string name = Path.GetFileNameWithoutExtension(path) + ".atx";
+            return new Atari8Content(name, [], new MediaSet([new MediaImage(MediaSet.DisplayName(name), name, atx) { ReadOnly = true }]));
+        }
         var media = entries.Where(e => MediaExtensions.Contains(Ext(e))).OrderBy(e => e.FullName, Comparer<string>.Create(MediaSet.CompareNames)).ToList();
         if (media.Count > 0)
         {

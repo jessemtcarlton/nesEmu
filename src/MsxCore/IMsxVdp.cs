@@ -41,6 +41,12 @@ public interface IMsxVdp
     byte[] Vram { get; }
     /// <summary>A control register as last written (the BIOS's RDVDP, debuggers).</summary>
     byte Register(int r);
+    /// <summary>Lines of the picture (192, or 212 in the MSX2's tall modes): the frame flag rises as the next one starts.</summary>
+    int ActiveLines { get; }
+    /// <summary>The display is on (register 1 bit 6).</summary>
+    bool DisplayOn { get; }
+    /// <summary>Enhancement: every sprite of a line is drawn (a host setting; the flags keep the chip's limit).</summary>
+    bool NoSpriteLimit { get; set; }
 }
 
 /// <summary>The MSX1's TMS9918A (TMS9929A for 50 Hz): the Sega core's <see cref="SmsVdp"/> in its TMS9918A mode, 16 KB of VRAM,
@@ -68,4 +74,7 @@ public sealed class TmsVdp : IMsxVdp
     public void EndFrame() => Array.Copy(Chip.Screen, _frame, _frame.Length);
     public byte[] Vram => Chip.Vram;
     public byte Register(int r) => Chip.Regs[r & 7];
+    public int ActiveLines => 192;
+    public bool DisplayOn => Chip.DisplayOn;
+    public bool NoSpriteLimit { get => Chip.NoSpriteLimit; set => Chip.NoSpriteLimit = value; }
 }

@@ -14,14 +14,14 @@ public sealed partial class MainForm
     void AddSyncMenu(ToolStripMenuItem battery)
     {
         battery.DropDownItems.Add(new ToolStripSeparator());
-        var choose = new ToolStripMenuItem("&Sync folder...", null, (_, _) => ChooseSyncFolder());
+        var choose = new ToolStripMenuItem("&Sync folder…", null, (_, _) => ChooseSyncFolder());
         _syncNow = new ToolStripMenuItem("Sync &now", null, (_, _) => SyncNow());
         _syncOff = new ToolStripMenuItem("Stop s&yncing", null, (_, _) => { _settings.SyncFolder = null; _settings.Save(); _statusLabel.Text = "Save sync off"; });
         battery.DropDownItems.AddRange(new ToolStripItem[] { choose, _syncNow, _syncOff });
         battery.DropDownOpening += (_, _) =>
         {
             bool on = SyncFolder != null;
-            choose.Text = on ? "&Sync folder: " + _settings.SyncFolder + "..." : "&Sync folder...";
+            choose.Text = on ? "&Sync folder: " + _settings.SyncFolder + "…" : "&Sync folder…";
             _syncNow.Enabled = _syncOff.Enabled = on;
         };
     }
@@ -93,7 +93,7 @@ public sealed partial class MainForm
 
     void SyncNow()
     {
-        if (SyncFolder == null) { _statusLabel.Text = "No sync folder (File > Battery Save > Sync folder...)"; return; }
+        if (SyncFolder == null) { _statusLabel.Text = "No sync folder (File > Battery Save > Sync folder…)"; return; }
         Host.GetBatteryBytes(); // the file on disk = the running game's battery RAM
         var rep = RunSync(null)!;
         _statusLabel.Text = "Save sync: " + rep.Summary;

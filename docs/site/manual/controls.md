@@ -13,7 +13,7 @@ d-pad also works the cursor keys, which many MSX games read instead of the joyst
 ## Desktop keyboard defaults
 
 BeamRacer has two keyboard profiles. Player 1 uses profile 1. Two players can share one keyboard by giving player 2
-profile 2 (Input > Controllers, buttons & hotkeys... > Players).
+profile 2 (Input > Controllers, buttons & hotkeys… > Players).
 
 The button names are the NES ones; the other systems map their buttons onto them (see [Per-system buttons](#per-system-buttons)).
 
@@ -73,6 +73,7 @@ rows it needs. The Buttons tab's **Console** list shows the rows under each syst
 | Atari 5200 | controller: Bottom button, Top button, Start, Pause, Reset, keypad 1-9, *, 0, # (four controllers; 3 and 4 have keypad 1-7) | Bottom = A, Top = B, Start = Start, Pause = Select, Reset = the Super NES X row, keypad 1 / 2 / 3 = the Y, L and R rows; the other keys can be bound in the controller setup |
 | Atari 7800 | joystick: left button, right button, console Select, Reset, Pause | left = A, right = B, Select = Select, Reset = Start, Pause = the Super NES X row |
 | Atari Lynx | A, B, Option 1, Option 2, Pause | A, B, Option 1 = Select, Option 2 = the Super NES X row, Pause = Start |
+| Atari Jaguar | controller: A, B, C, Pause, Option, keypad 1-9, *, 0, # (two controllers) | A = the Super NES Y row, B = A, C = B, Pause = Select, Option = Start, keypad 1 / 2 / 3 = the L, R and X rows; the other keys can be bound in the controller setup |
 | PC Engine / TurboGrafx-16, SuperGrafx | I, II, Select, Run (+ III, IV, V, VI with six-button pads) | I / II on the Super NES A / B rows; III / IV on the Super NES Y / X rows; V / VI on L / R; Run on Start |
 | Plugin platforms | the plugin's own buttons | mapped by the plugin onto the same rows |
 
@@ -91,7 +92,7 @@ carry all five pads.
 
 ## The Controllers dialog
 
-**Input > Controllers, buttons & hotkeys...** has three tabs.
+**Input > Controllers, buttons & hotkeys…** has three tabs.
 
 ![The Players tab: console ports, Four Score, auto-select, the player list with Swap, and the live device list](../img/manual/controllers-players.png)
 
@@ -102,7 +103,7 @@ carry all five pads.
   Famicom 4-player adapter (players 3/4), Arkanoid paddle (Famicom)), **Four Score (4 players)** and **Auto-select
   devices from the ROM**.
 - **Players: which device drives each player**: for each player a controller ("Any unassigned controller", a specific
-  pad or none) and a keyboard profile (Keyboard 1, Keyboard 2 or none). **Press a button...** assigns the next device you
+  pad or none) and a keyboard profile (Keyboard 1, Keyboard 2 or none). **Press a button…** assigns the next device you
   press; **Swap** exchanges two players.
 - **Devices: press a button and watch its row light up**: every connected device. **Identify (rumble)** shakes the
   selected Xbox-compatible or PlayStation controller.
@@ -122,9 +123,10 @@ hidden, you choose which of the two drives a player.
 - A drawing of the controller: click a button on it, or a binding in the table, then press the key or controller button.
   "Esc cancels, Delete clears." Each row has keyboard and controller columns.
 - Keyboard columns edit the player's keyboard profile, shared by every player that uses it.
+- **Keyboard** tab: click a key, then press the PC key for it. Esc cancels; every PC key binds, Delete and the Menu key included. Right-click a key for **Clear** (no PC key) or **Default**. With no key waiting, the Menu key or Shift+F10 does the same for the key under the pointer.
 - Controller names follow the pad: PlayStation pads show Cross, Circle, Square, Triangle, L1, R1, Options, Create /
   Share, PS, the touchpad click and (DualSense) the mute button.
-- **Reset keyboard to defaults**, **Reset controller to defaults**, **Stick deadzone:** (percent).
+- **Reset keyboard 1** (**Reset keyboard: none** with no profile), **Reset controller to defaults**, **Stick deadzone** (percent).
 
 ### Hotkeys
 
@@ -152,7 +154,7 @@ PlayStation or Nintendo), setup uses that family's button names; with a mix, gen
 
 **Tilt cartridges** (Kirby Tilt 'n' Tumble, Command Master and other Game Boy tilt cartridges):
 
-- Desktop, **Emulation > Game Boy > Tilt controls...** ("Keys, a controller stick or the mouse tilt Kirby Tilt 'n'
+- Desktop, **Emulation > Game Boy > Tilt controls…** ("Keys, a controller stick or the mouse tilt Kirby Tilt 'n'
   Tumble and other tilt cartridges."): keys Tilt up (top edge down) = I, Tilt down = K, Tilt left = J, Tilt right = L;
   Controller stick: Right stick (default), Left stick or None; "Mouse tilts while held" (a key or mouse button, none by
   default); "Full tilt (g)" (default 1.0); "Mouse travel for full tilt (px)" (default 200).
@@ -164,12 +166,12 @@ PlayStation or Nintendo), setup uses that family's button names; with a mix, gen
 
 **Game Boy Camera**:
 
-- Desktop, **Emulation > Game Boy > Camera**: Webcam, Picture file..., Test pattern; Webcam device; Mirror the webcam
+- Desktop, **Emulation > Game Boy > Camera**: Webcam, Picture file…, Test pattern; Webcam device; Mirror the webcam
   picture; Switch the webcam off while minimised. "The webcam is only switched on while a camera game takes pictures." The
   status bar shows "Camera in use" while it is on. "Pictures stay in the game's save memory; nothing is uploaded or saved
   elsewhere."
 - Android: ☰ > **Game Boy** > **Camera sees** (Phone camera, Picture, Test pattern), **Which camera** (Front, Back),
-  **Mirror the front camera**, **Choose picture...**. Android asks for camera permission the first time.
+  **Mirror the front camera**, **Choose picture…**. Android asks for camera permission the first time.
 - During netplay every player's game sees the test pattern.
 
 ## Light guns, paddles and mats
@@ -182,7 +184,7 @@ PlayStation or Nintendo), setup uses that family's button names; with a mix, gen
 | Famicom microphone | Famicom | hold M (player 2's mic) | the MIC touch button (☰ > Input > Microphone button) |
 | Light Phaser | Master System | Emulation > Master System / Game Gear > Light Phaser on port 1 (mouse): aim with the mouse, left click fires, right click fires off-screen | not offered |
 
-With **Auto-select devices from ROM** on (the default), NES games that need a Zapper, paddle, Power Pad or Four Score
+With **Choose devices by the game** on (the default), NES games that need a Zapper, paddle, Power Pad or Four Score
 get it when they load. While a Power Pad is plugged in, the digit keys and Q-R / A-F go to the mat, not to hotkeys.
 
 ## Computer keyboards
@@ -264,7 +266,7 @@ hotkeys."
 
 ### Android controller setup
 
-☰ > Input > **Controllers / remap...**. Tabs:
+☰ > Input > **Controllers / remap…**. Tabs:
 
 - **Players**: which controller and which keyboard / mouse drive each player ("Controller: any unassigned controller"),
   detection ("press any button on the controller or a key on the keyboard that should be player N"), **Swap with**,

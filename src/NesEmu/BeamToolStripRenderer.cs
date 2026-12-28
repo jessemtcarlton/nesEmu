@@ -130,13 +130,14 @@ sealed class BeamToolStripRenderer : ToolStripProfessionalRenderer
         var item = e.Item;
         bool on = item is ToolStripButton { Checked: true };
         if (!item.Selected && !item.Pressed && !on) return;
-        using var fill = new SolidBrush(item.Pressed ? Theme.Rim : Theme.Raised);
+        // a toggle that is on (or the view shown) has the controls' "on" fill, as toggle buttons do: a cyan outline is the focus's
+        using var fill = new SolidBrush(item.Pressed ? Theme.Rim : on ? Theme.C(NesCore.Branding.ControlTokens.FillOn) : Theme.Raised);
         var r = new Rectangle(Point.Empty, item.Size);
         e.Graphics.FillRectangle(fill, r);
         if (on)
         {
-            using var cyan = new Pen(Theme.Cyan);
-            e.Graphics.DrawRectangle(cyan, 0, 0, r.Width - 1, r.Height - 1);
+            using var edge = new Pen(Theme.C(NesCore.Branding.ControlTokens.Edge));
+            e.Graphics.DrawRectangle(edge, 0, 0, r.Width - 1, r.Height - 1);
         }
     }
 

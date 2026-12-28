@@ -3,6 +3,14 @@
 How the code is organised, what may depend on what, where that's not true yet, and the plan to get there. House rules for
 writing code are in [STYLE.md](STYLE.md).
 
+![How BeamRacer is built: front ends, hosts, NesCore services, the core contract and the cores](site/img/diagrams/app-overview.png)
+
+![How a core plugs in, built in or as a plugin platform](site/img/diagrams/core-plugin.png)
+
+The diagrams are drawn by `NesTest diagrams` from [`site/diagrams/`](site/diagrams/) (more in [the app page](site/app.md#how-it-fits-together):
+one frame's path, time travel, each core, and which shared parts each platform uses). `NesTest docsite` fails when a picture is
+older than its source.
+
 ## Projects
 
 | Project | What it is | Size |
@@ -16,6 +24,7 @@ writing code are in [STYLE.md](STYLE.md).
 | `src/SmsCore` | The Sega 8-bit core (`SmsCore.Sms`): SG-1000, Master System / Mark III and Game Gear as three models of one core (VDP, SN76489, YM2413, mappers). References `NesCore` and `Z80Core`. | ~2.3k lines |
 | `src/M68kCore` | A self-contained Motorola 68000 (`M68kCore.M68k` driven through `IM68kBus`: byte / word reads and writes, interrupt acknowledge, the RESET line), every instruction and addressing mode, exceptions with the group 0 frame, the prefetch queue, cycle counts with bus waits. No dependencies besides `NesCore`'s `[NonState]`; for the Mega Drive and, later, the 32X. Clean room: `docs/cleanroom/MDCORE.md`. | ~3k lines |
 | `src/MdCore` | The Mega Drive / Genesis core (`MdCore.Md`): VDP (line renderer, DMA, FIFO slots, HV counter), YM2612, the SN76489 from `SmsCore`, the Z80 subsystem, I/O with 3- / 6-button pads, cartridges (save RAM, serial EEPROM, the SSF2 mapper, .smd de-interleave). References `NesCore`, `M68kCore`, `Z80Core`, `SmsCore` and `Sh2Core`. Its 68000 bus is a plain address decoder in `Md.cs` (cartridge below 400000h, system A00000h-A1FFFFh, VDP C00000h, RAM E00000h+). The 32X add-on is part of it (`Mars*.cs`, `Md.Mars.cs`; `ConsoleSystem.Sega32X` when a 32X cartridge is loaded): two SH-2s with their memory maps, the system registers, communication ports, DREQ FIFO, interrupts, the frame buffers and palette composed over the VDP's lines, the PWM mixed into the Mega Drive's stereo, and BeamRacer's own boot ROMs (`MarsBoot/*.s`, assembled by `NesTest marsboot build` into `MarsBios.Data.cs`; the originals selectable as files). The Sega CD is part of it too (`MegaCd*.cs`, `Md.Mcd.cs`, `Rf5c164.cs`, `McdBios.cs`; `ConsoleSystem.SegaCd` when a disc is loaded): the sub 68000 caught up every quarter line, program and Word RAM (2M / 1M), the CD controller and drive reading discs through `NesCore.Media.Cd.CdImage`, the graphics ASIC, the RF5C164 PCM and CD audio in the stereo mix, backup RAM and the RAM cartridge, the discs as a media bay, and a high-level built-in BIOS (`MegaCd.Hle.cs`; originals selectable as files). Clean room: `docs/cleanroom/MDCORE.md`, `docs/cleanroom/32X.md`, `docs/cleanroom/SEGACD.md`. | ~7.5k lines |
+| `src/MusicCore` | The music player's core (`MusicCore.MusicConsole`, `ConsoleSystem.Music`): the rip formats' engines on the other cores' chips and processors (NSF on the NES core, GBS on the Game Boy, SPC on the Super NES's SPC700 / S-DSP, SID on the Commodore core's 6510 and SID, VGM / VGZ on the chips of the Sega, MSX, PC Engine, Atari, NES and Game Boy cores, HES on the HuC6280, KSS on the Z80 with the MSX and Sega chips, SAP on the 6502 and POKEY, GSF on the Game Boy Advance) and `MusicEngines.Open`. The formats-independent parts (playlists, the player with gapless track changes, fades, shuffle and repeat, the limits) are in `src/NesCore/Music`. Clean room: `docs/cleanroom/MUSIC.md`. | ~2k lines (and ~1k in `NesCore/Music`) |
 | `src/Sh2Core` | A self-contained Hitachi SH-2 (SH7604: `Sh2Core.Sh2` driven through `ISh2Bus`): the whole instruction set with delay slots and timing, exceptions and interrupts, and the on-chip modules (cache control with the data array as RAM, interrupt controller, division unit, DMA controller with external requests, free-running timer, watchdog, serial port linked to another SH-2). No dependencies besides `NesCore`'s `[NonState]`; for the 32X. Tested by `NesTest sh2test`. Clean room: `docs/cleanroom/32X.md`. | ~1.3k lines |
 | `src/PceCore` | The PC Engine / TurboGrafx-16 and SuperGrafx core (`PceCore.Pce`): the HuC6280 CPU as its own class (`HuC6280`: the 65C02 set, block transfers, MPR banking, T flag, both speeds) with the timer, interrupt controller and PSG, the HuC6270 VDC (`Vdc`), the HuC6260 VCE (`Vce`), the SuperGrafx's second VDC and HuC6202 mixer, HuCards (plain, Street Fighter II, Populous, bit-reversed and headered images), backup RAM, the joypad port (multitap, six-button pads, turbo) and `PceTestCard`, BeamRacer's own test program. A line-based scheduler: the CPU runs to the display's start, the line is drawn at its dot clock, the raster / vertical blanking events come at the display's end. References `NesCore` only. Clean room: `docs/cleanroom/PCENGINE.md`. | ~3k lines |
 | `src/CommodoreCore` | The Commodore VIC-20 and C64 (`CommodoreCore.Vic20`, `CommodoreCore.C64` on the shared `CbmMachine`): the VIC 6560 / 6561, VIC-II, SID, VIA 6522, CIA 6526, the 6510 port and PLA, cartridges, the datasette, the IEC bus with a virtual drive and a true 1541 (its own 6502, VIAs and GCR head), and BeamRacer's own KERNAL / BASIC V2 / character set (`CbmFirmware*`, `CbmFont`; the user's original ROMs run instead when chosen). References `NesCore` and `Mos6502Core`. Clean room: `docs/cleanroom/COMMODORE*.md`. | ~15k lines |
@@ -34,11 +43,14 @@ One theme source serves both apps: `src/NesCore/Branding/Theme.cs` holds the pal
 Cyan for anything interactive, the Magenta-Orange-Amber-Hot beam gradient for decoration, Amber for warnings, Green for
 success), the shape constants (cut corners, slant) and the font file names; the fonts and their OFL licences are in
 `src/NesCore/Branding/Fonts`. **Red is reserved for the slowdown mark** and is not used for anything else.
+`src/NesCore/Branding/ControlTokens.cs` holds the one look of every standard control in both apps: heights (a one-line
+control is a text box's height on the desktop, 48 dp touch targets on Android), gaps, border and focus ring, and the colour
+of each state (rest, hover, pressed, on, disabled, focus); `frontendtest` checks every state against WCAG AA.
 
 | Platform | Where the theme is applied |
 |---|---|
-| Desktop | `src/NesEmu/Theme.cs` maps the palette to WinForms (fonts embedded and loaded with `PrivateFontCollection`, dark title bar, a per-control-type `Theme.Apply(form)` walk called before `AutoScale96`); `BeamToolStripRenderer.cs` draws every menu, drop-down and the status bar (set once as `ToolStripManager.Renderer`). Hex views and the piano roll stay light on purpose. |
-| Android | `src/NesAndroid/UiUtil.cs` (colours, fonts from assets, cut-corner `CutDrawable`, chips, the gradient primary button, switches, dialogs, `BeamLine`, `PanelRim`); `Resources/values/styles.xml` gives every activity the dark `BeamRacer` theme; the slide-out "Pit stop" menu is `MainActivity.Menu.cs`, the gamepad `TouchControlsView.cs`. |
+| Desktop | `src/NesEmu/Theme.cs` maps the palette to WinForms (fonts embedded and loaded with `PrivateFontCollection`, dark title bar, a per-control-type `Theme.Apply(form)` walk called before `AutoScale96`); `Theme.Controls.cs` applies the control tokens (drop-downs, text box outlines, up-downs, sliders, check boxes and radio buttons drawn in the theme; tabs repainted whole) and `AlignRows`, which centres every label on the control beside it when a form loads; the selftest's `Theme.Audit` fails on any standard control the walk missed or left without the theme's drawing, a drop-down not as high as a text box, or a label off the centre of its control. `BeamToolStripRenderer.cs` draws every menu, drop-down and the status bar (set once as `ToolStripManager.Renderer`). Hex views and the piano roll stay light on purpose. |
+| Android | `src/NesAndroid/UiUtil.cs` (colours, fonts from assets, cut-corner `CutDrawable`, chips, the gradient primary button, switches, dialogs, `BeamLine`, `PanelRim`; the control tokens through `Btn` / `StyleBtn`, `FilterChip`, `StyleInput`, `StyleSeek`, `StyleCheck`, `StyleSpinner` and `RowParams`, at least 48 dp each); `Resources/values/styles.xml` gives every activity the dark `BeamRacer` theme; the slide-out "Pit stop" menu is `MainActivity.Menu.cs`, the gamepad `TouchControlsView.cs`. |
 | Art | `tools/branding/make_brand.py` copies the same hex values and draws the icons, launcher layers and store art. |
 
 ## Layers inside NesCore
@@ -59,7 +71,7 @@ success), the shape constants (cut corners, slant) and the font file names; the 
  ├──────────────────────────────────────────────────────────────────────────────────────┤
  │ Media and formats                                                                     │
  │  Cartridge (iNES/NES2/UNIF/FDS/NSF/zip)  RomPatcher  GameDb  FdsDisk  Nsf/*            │
- │  SaveState + StateFormat   HdPacks/*   Display/* (palettes, NTSC filter, PNG, shaders) │
+ │  SaveState + StateFormat   HdPacks/*   Display/* (palettes, TV signal, PNG, shaders)  │
  ├──────────────────────────────────────────────────────────────────────────────────────┤
  │ Console                                                                               │
  │  Nes (bus, clock, DMA)  Cpu  Ppu  Apu  Mapper + Mappers/*  Audio/* (expansion chips)  │
@@ -150,7 +162,7 @@ netplay, battery saves, achievements, RAM search, pacing) go through `_core`. NE
 `NesActive`; the windows hide NES-only menus while another core runs (desktop `MainForm.GameBoy.cs`, Android
 `MainActivity.Menu.cs`; Super NES and GBA items in desktop `MainForm.Consoles.cs`, Android `MainActivity.Consoles.cs`). The
 picture buffer stays 256x240 (stride 256): a smaller picture sits in its top-left corner and `DisplayOptions.ForSystem(system, w, h)`
-gives the renderers the options for it (`ForSource`: no overscan crop, square pixels, no NTSC filter) and records the
+gives the renderers the options for it (`ForSource`: no overscan crop, square pixels, the TV signal through the RGB encoder) and records the
 system, from which `SystemFrames.For` picks the frame: the TV frame setting for home consoles, the handheld frame setting (Auto =
 the matching handheld) for the Game Boy, Color and Advance. That one function is where a new system gets its frame. The Super NES keeps the
 aspect choice (8:7 pixels at 256 wide, like the NES) and the TV frame and CRT; its 512-wide and interlaced (448 / 478 high)
@@ -164,6 +176,11 @@ crop horizontally by `HdW / 256`, vertically by the HD scale; 480 lines for doub
 take the same path: their pictures (up to 420 dots wide with the full border) are cropped to at most 240 lines by the machine and
 narrowed into the front buffer like the Mega Drive's. The GBA is
 shown 240x160 with square pixels (3:2) in the wide handheld frame by default (a 4:3 television's glass would letterbox it).
+
+**Debug viewers.** Sprites, tiles, background layers, palettes and sound channels reach a console through the optional
+interfaces in `NesCore.Inspect` (`ISpriteInspector`, `ITileInspector`, `ILayerInspector`, `IPaletteInspector`, `ISoundInspector`;
+memory regions are the `Memory` list above). They are read-only, leave the state alone and cost nothing while no viewer is open.
+The NES, Game Boy and Game Boy Color implement them; the Super NES does not yet. The rules and the status per system are in docs/DEBUG.md.
 
 **Input per console.** The NES, Game Boy and GBA share the D-pad, A, B, Select and Start bindings; the Super NES adds X, Y, L and
 R (desktop `NesButton.SnesA..R`, Android `GameAction.SnesA..R`) and the GBA uses L and R. Defaults: keyboard A / B / X / Y / L / R on X / Z / S / A / Q / W
@@ -194,8 +211,8 @@ when it lacks that file (protocol 10, so an older joiner is told to update rathe
 does not carry the BIOS: the start state already does, and the joiner checks it before the first frame. Game Boy games start directly,
 through BeamRacer's own boot programs (`GbBootRoms`, an intro setting) or through the user's original boot ROM. The Super NES
 DSP-1 runs as a high-level replacement of its firmware (`SnesDsp1`, a `SnesCoprocessor` the console reaches through the cartridge
-map's chip pages and saves with its state). Games that need an enhancement chip the core lacks (Super FX, SA-1, Cx4, DSP-2/3/4,
-ST01x, ...) or an unsupported GBA cartridge stop with a message naming it instead of a black screen.
+map's chip pages and saves with its state); the Super FX (`SnesSuperFx`) runs the game's own GSU program, caught up to the master
+clock after every CPU step. Games that need an enhancement chip the core lacks (S-DD1, DSP-3/4, ST011/018, ...) or an unsupported GBA cartridge stop with a message naming it instead of a black screen.
 
 Netplay sends the system in Hello (protocol 7; protocol 9 added the Super NES and GBA, 15 plugin platforms by id, 16 the 32X (13 and 14 were left to other
 branches), 19 the Sufami Turbo, Satellaview, Virtual Boy, Pokémon Mini and Game & Watch (17-18 are other branches'), 20 the PC Engine and five players (its multitap), 24 the Sega CD, whose disc is never sent but matched by its identity (21-22 added computer keyboards, media commands, the Commodore and Atari platforms; 23 the Atari 5200), and a version mismatch tells the older side to update; both sides build a Super NES image as the apps run it, `RomImage.Prepare`) and the host refuses a peer on another system or model. Protocol 8 adds the game
@@ -338,6 +355,19 @@ apps; the cross-platform app (`src/BeamRacer.Avalonia`, preview) has no per-feat
 | `EmulatorHost.Battery/Cheats/Fds/HdPack/Nsf/Rewind/RunAhead/Tas/RamSearch/Achievements/Lua/Console/Display/Pacing.cs` | same names | one feature each |
 | `EmulatorHost.Video.cs` + `Video/MfVideoWriter.cs` (Media Foundation) | `EmulatorHost.Video.cs` + `VideoSink.cs` (MediaCodec) | video recording: the host hands each finished frame and its samples to `NesCore.Video.VideoRecorder`, which composes (`VideoComposer`), times (`VideoTiming`) and feeds an `IVideoSink` on its own thread |
 
+### Built-in help
+
+The help is the documentation site's own Markdown: `src/Help.props` embeds `docs/site/manual`, `tools` and `lua` (and the
+pictures in `docs/site/img`) as resources named `BeamRacer.Help/<path>` in `BeamRacer.Host` and in the Android app, at
+build time, so it never drifts from the docs. `src/NesCore/Help` reads it with no dependency: `HelpMarkdown` (the subset the
+docs use: headings, paragraphs, emphasis, code, fences and indented code, nested lists, pipe tables, links, pictures;
+anything else is reported as a problem), `HelpLibrary` (pages, the contents from each part's `index.md`, link resolution,
+search) and `HelpTopics` (the one map from a window or screen to its page and heading). Each app draws the platform-free
+blocks with its own UI: `src/NesEmu/Controls/HelpView.cs` and `HelpForm.cs` (with `ContextHelp.cs` for F1 in every
+window), `src/NesAndroid/HelpActivity.cs`, `src/BeamRacer.Avalonia/HelpWindow.cs` (with its own `ContextHelp.cs` for F1).
+`NesTest helptest` checks every page,
+link, anchor, picture and context target, and the search.
+
 ### Per-system menus (adding a system)
 
 Every system-specific menu item is tagged with the systems it belongs to; while a game is loaded only the running system's items
@@ -351,8 +381,13 @@ in `NesCore/Systems/SystemScope.cs` (`SystemScope.MegaDrive` = Mega Drive, 32X a
   `ApplySystemScope()` runs on every system change (`UpdateSystemUi`). The selftest checks in every system pass that no other
   system's item is visible or enabled and none of its own is hidden (`Program.CloseGame.cs`, `SystemMenusScoped`): a new system's
   pass gets the check by calling `SystemMenusScoped(form, host, out var why)`.
-- Android (`MainActivity.Menu.cs`): start the system's section with `SectionFor("MSX", SystemScope.X)` instead of `Section(...)`;
-  its rows are left out while another system's game runs. `ShowsFor(...)` answers the same question for a single row.
+- Android (`MainActivity.Menu.cs`): every section of the in-game menu is declared in `src/NesAndroid/MenuScope.cs` with the
+  systems it is for (`MenuScope.Msx = S("MSX / MSX2", SystemScope.Msx)`), and is started with `Section(MenuScope.Msx)`: its
+  band and rows are left out while another system's game runs. A system's rows inside a shared section are declared there too
+  (`MenuScope.NesPicture`) and guarded with `if (Shows(MenuScope.NesPicture))`. androidinputtest compiles MenuScope.cs and
+  checks that no section or row names another system than the ones it shows for and that no `Section("...")` is typed in
+  place; `NesTest menuaudit <logcat dump>` checks what the app really showed (the `menu_dump` test hook,
+  [Android menu](site/manual/menus-android.md#checking-the-menu)).
 
 ### Close game and auto states
 

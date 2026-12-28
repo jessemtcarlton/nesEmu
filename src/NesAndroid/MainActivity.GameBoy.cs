@@ -36,7 +36,7 @@ public partial class MainActivity
 
     void BuildGameBoyRows()
     {
-        SectionFor("Game Boy", NesCore.Systems.SystemScope.GameBoy); // MainActivity.Menu.cs: shown for the running system only
+        Section(MenuScope.GameBoy); // MainActivity.Menu.cs: shown for the running system only
         Choice("Model", new[] { "Auto", "Game Boy", "Game Boy Color" }, () => (int)_host.GbModelSetting, i => SetGbModel((GbModel)i), () => !_host.NetplayActive);
         Caption(() => "Auto: the Game Boy Color for games made for it, the original Game Boy for the rest. A change restarts a running Game Boy game.");
         Choice("Start-up", new[] { "Start the game", "BeamRacer intro" }, () => _host.GbBootIntro ? 1 : 0, i => SetGbBootIntro(i == 1), () => !_host.NetplayActive);
@@ -51,6 +51,7 @@ public partial class MainActivity
         Row(dmg, cgb);
         Row(PanelButton("Forget the original boot ROMs", ClearBootRoms, () => _host.GbBootRomDmg != null || _host.GbBootRomCgb != null));
         Caption(() => "Optional: a console's own boot ROM runs instead of the choice above for its games.");
+        EnhancementRows(NesCore.Systems.EnhancementFamily.GameBoy); // MainActivity.Enhancements.cs
         BuildSensorRows(); // camera and tilt (MainActivity.GameBoySensors.cs)
     }
 

@@ -9,9 +9,13 @@ interface IAppUi
     /// <summary>The Open game dialog; <paramref name="asSystem"/> opens the file as that system (a raw cartridge dump).</summary>
     void OpenGameDialog(NesCore.Systems.ConsoleSystem? asSystem = null);
     void ShowLibrary();
+    /// <summary>The help window at a page ("manual/controls.md#players"; "" = the contents).</summary>
+    void ShowHelp(string target);
     void Exit();
     /// <summary>A short message in the status line.</summary>
     void Status(string text);
+    /// <summary>Asks for the Game &amp; Watch artwork folder (the folder of .mgw files) and keeps it.</summary>
+    void ChooseGwArtworkFolder();
 }
 
 /// <summary>
@@ -85,7 +89,7 @@ sealed class AppCommands(AppSession session, IAppUi ui)
     public void ToggleFastForward()
     {
         Host.FastForwardLocked = !Host.FastForwardLocked;
-        ui.Status(Host.FastForwardLocked ? "Fast forward on" : "Fast forward off");
+        ui.Status(Host.FastForwardLocked ? "Fast-forward on" : "Fast-forward off");
     }
 
     public void ToggleSlowMotion() => SetSpeed(Host.SpeedPercent is > 0 and < 100 ? 100 : SlowMotionPercent);
@@ -118,6 +122,14 @@ sealed class AppCommands(AppSession session, IAppUi ui)
         change(session.Settings);
         apply?.Invoke(Host, session.Settings);
         session.Settings.Save();
+    }
+
+    /// <summary>Emulation &gt; Game &amp; Watch artwork folder: searched first for a game's .mgw package, from the next start of a
+    /// game (empty: the game's folder and the library only), as in the Windows app.</summary>
+    public void SetGwArtworkFolder(string path)
+    {
+        Set(x => x.GwArtworkFolder = path, (h, x) => h.GwArtworkFolderSetting = x.GwArtworkFolder);
+        ui.Status(path.Length > 0 ? "Game & Watch artwork from " + path + " (at the next start of a game)" : "Game & Watch artwork: the game's folder and the library only");
     }
 
     /// <summary>Changes an Atari computer setting; a running Atari computer power-cycles into it, as in the Windows app.</summary>

@@ -81,7 +81,7 @@ public sealed class MsxCartridge : MsxSlotDevice
     public int RomSize => _rom.Length;
 
     /// <summary>Where a plain cartridge sits: its "AB" header at 4000h (most), 8000h (BASIC cartridges whose header comes later)
-    /// or 0000h for 48 / 64 KB images whose header is at 4000h.</summary>
+    /// or 0000h for 48 / 64 KB images, and 32 KB ones, whose header is at 4000h (unless that header points into page 2).</summary>
     static int PlainAddress(byte[] rom)
     {
         bool Ab(int at) => rom.Length >= at + 2 && rom[at] == (byte)'A' && rom[at + 1] == (byte)'B';
@@ -93,7 +93,13 @@ public sealed class MsxCartridge : MsxSlotDevice
             if (rom.Length <= 0x4000 && (init >= 0x8000 && init < 0xC000 || init == 0 && text >= 0x8000 && text < 0xC000)) return 0x8000;
             return 0x4000;
         }
-        if (rom.Length == 0x8000 && Ab(0x4000)) return 0x0000;
+        if (rom.Length == 0x8000 && Ab(0x4000))
+        {
+            // the second half's header: INIT or TEXT in 8000h-BFFFh puts it at 8000h (BASIC cartridges such as Demon Crystal and
+            // Poiny X: their first 16 KB at 4000h has no header); otherwise the cartridge starts in page 0 with its header at 4000h
+            int init = rom[0x4002] | rom[0x4003] << 8, text = rom[0x4008] | rom[0x4009] << 8;
+            return init is >= 0x8000 and < 0xC000 || text is >= 0x8000 and < 0xC000 ? 0x4000 : 0x0000;
+        }
         return 0x4000;
     }
 

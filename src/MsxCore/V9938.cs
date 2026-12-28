@@ -88,7 +88,8 @@ public sealed partial class V9938 : IMsxVdp
     static int Interleave(int a) => ((a & 1) << 16) | ((a >> 1) & 0xFFFF);
     int CpuAddress(int a) => Interleaved ? Interleave(a) : a;
 
-    bool DisplayOn => (Regs[1] & 0x40) != 0;
+    /// <summary>The display is on (register 1 bit 6).</summary>
+    public bool DisplayOn => (Regs[1] & 0x40) != 0;
     bool Tall => (Regs[9] & 0x80) != 0;
     public int ActiveLines => Tall ? 212 : 192;
     public int TotalLines => (Regs[9] & 0x02) != 0 ? 313 : 262;

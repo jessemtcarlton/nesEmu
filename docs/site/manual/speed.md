@@ -21,7 +21,7 @@ Rewind, fast-forward, slow motion, frame advance, run-ahead and the two NES-era 
 ## Fast-forward
 
 - Hold **Tab** (desktop), hold the fast-forward touch button or **R1** (Android).
-- Toggle: **`** (backtick) or **Shift+Tab** (desktop, "Toggle fast forward"); **Fast forward (toggle)** on Android
+- Toggle: **`** (backtick) or **Shift+Tab** (desktop, "Toggle fast-forward"); **Fast-forward (toggle)** on Android
   (unbound by default).
 - Speed: **Emulation > Speed > Fast-forward speed**: 2x, 3x, 4x, 8x, Unlimited (default Unlimited). Android: ☰ > **Speed &
   audio** > **Fast-forward speed (hold)**: 2x, 3x, 4x, Max.
@@ -61,6 +61,10 @@ frame. Off in netplay, fast-forward and while debugging."
 - Each run-ahead frame costs one more emulated frame per displayed frame (N + 1 in all), so it needs a faster CPU. If you
   see the red slowdown mark, lower it.
 
+How rewind, run-ahead and rollback netplay use the same snapshots of the running game:
+
+![Rewind, run-ahead and rollback netplay: three features over one mechanism, the core's raw snapshot](../img/diagrams/time-travel.png)
+
 ## Reduce slowdown (NES)
 
 Gives NES games extra processing time so they slow down less than on a real NES. Off by default.
@@ -74,6 +78,9 @@ frame rate stay as they were. Adaptive adds time only while the game is lagging 
 Games whose logic runs at 30 frames a second by design cannot be helped. It is turned off for netplay, movies, the TAS
 editor, RetroAchievements hardcore, the NSF player and the debugger. The fixed amounts cost CPU (and battery) on every
 frame; Adaptive only while a game slows down.
+
+The other consoles have the same kind of help as **Overclock CPU (reduce slowdown)** in their own menus: see
+[Enhancements](enhancements.md#overclock-cpu-reduce-slowdown).
 
 ## Run 50 Hz games at 60 Hz
 

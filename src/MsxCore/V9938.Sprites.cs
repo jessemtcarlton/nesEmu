@@ -28,11 +28,9 @@ public sealed partial class V9938
             if (sy == 208) break;
             int dy = (y - sy - 1) & 0xFF;
             if (dy >= h) continue;
-            if (++count > 4)
-            {
-                if (!_fifthFlag) { _fifthFlag = true; _fifth = i; }
-                break;
-            }
+            bool extra = ++count > 4; // past the chip's four: drawn only with NoSpriteLimit, and never collides
+            if (count == 5 && !_fifthFlag) { _fifthFlag = true; _fifth = i; }
+            if (extra && !_noSpriteLimit) break;
             int sx = VramData[(a + 1) & 0x1FFFF];
             int pat = VramData[(a + 2) & 0x1FFFF];
             byte attr = VramData[(a + 3) & 0x1FFFF];
@@ -48,7 +46,7 @@ public sealed partial class V9938
                 int x = sx + px;
                 if ((uint)x >= 256) continue;
                 if ((bits & (0x8000 >> (px >> mag))) == 0) continue;
-                if (_sprite[x] >= 0 || _sprite[x] == -2) { Collide(x, y); continue; }
+                if (_sprite[x] >= 0 || _sprite[x] == -2) { if (!extra) Collide(x, y); continue; }
                 _sprite[x] = colour == 0 ? (short)-2 : (short)colour; // -2: a transparent pixel (it still collides)
                 any |= colour != 0;
             }
@@ -69,7 +67,12 @@ public sealed partial class V9938
     }
 
     [NonState] readonly short[] _owner = new short[256];
-    [NonState] readonly int[] _visible = new int[8];
+    [NonState] readonly int[] _visible = new int[32];
+
+    /// <summary>Enhancement (a host setting, not console state): draw every sprite of a line, past the chip's 4 (mode 1) or 8
+    /// (mode 2). The fifth / ninth sprite flag and number and the collision flag still come from the sprites the chip draws.</summary>
+    [NonState] bool _noSpriteLimit;
+    public bool NoSpriteLimit { get => _noSpriteLimit; set => _noSpriteLimit = value; }
 
     /// <summary>Mode 2.</summary>
     bool Sprites2(int y)
@@ -79,20 +82,22 @@ public sealed partial class V9938
         int h = SpriteHeight, mag = Regs[1] & 1, big = (Regs[1] & 2) != 0 ? 1 : 0;
         Array.Fill(_sprite, (short)-1);
         Array.Fill(_owner, (short)-1);
-        int count = 0;
+        int count = 0, hw = -1;
         for (int i = 0; i < 32; i++)
         {
             int sy = VramData[(sat + i * 4) & 0x1FFFF];
             if (sy == 216) break;
             int dy = (y - sy - 1) & 0xFF;
             if (dy >= h) continue;
-            if (count == 8)
+            if (count == 8 && hw < 0)
             {
                 if (!_fifthFlag) { _fifthFlag = true; _fifth = i; }
-                break;
+                hw = 8; // the chip stops here; with NoSpriteLimit the rest are drawn too, without collisions
+                if (!_noSpriteLimit) break;
             }
             _visible[count++] = i;
         }
+        if (hw < 0) hw = count;
         if (!_fifthFlag) _fifth = 31;
         bool any = false;
         int baseK = -1;
@@ -126,7 +131,7 @@ public sealed partial class V9938
                     else if (owner < 0) { _owner[x] = (short)baseK; _sprite[x] = (short)colour; }
                 }
                 else if (owner < 0) { _owner[x] = (short)(k | (ic ? 0x100 : 0)); _sprite[x] = (short)colour; }
-                else if (!ic && (owner & 0x100) == 0) Collide(x, y);
+                else if (!ic && (owner & 0x100) == 0 && k < hw) Collide(x, y);
                 any = true;
             }
         }

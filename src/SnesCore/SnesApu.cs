@@ -33,10 +33,31 @@ public sealed class SnesApu : ISpcBus
     public readonly byte[] Ram = new byte[0x10000];
     public readonly Spc700 Smp;
     public readonly SnesDsp Dsp;
-    /// <summary>Ports written by the main CPU ($2140-$2143), read by the SPC700 at $F4-$F7.</summary>
+    /// <summary>Ports written by the main CPU ($2140-$2143, through <see cref="WritePortIn"/>), read by the SPC700 at $F4-$F7:
+    /// the values the SPC700 sees by its current cycle; later writes wait in the queue below.</summary>
     public readonly byte[] PortIn = new byte[4];
-    /// <summary>Ports written by the SPC700, read by the main CPU.</summary>
+    /// <summary>The main CPU's port writes the SPC700 has not reached yet, oldest first: the SPC700 cycle of each, the port and
+    /// the value. The SPC700 never runs past the CPU's time: it runs a little behind (<see cref="RunBefore"/>), or exactly up
+    /// to it for a CPU read of the ports, stopping partway through an instruction if need be (<see cref="RunTo"/>), so a write
+    /// is known before the SPC700 reaches its cycle, and a read sees it from that cycle on.</summary>
+    readonly long[] _portInAt = new long[PortQueue];
+    readonly byte[] _portInPort = new byte[PortQueue];
+    readonly byte[] _portInValue = new byte[PortQueue];
+    int _portInCount;
+    /// <summary>The queue holds the writes of the 13 or so SPC700 cycles the SPC700 is behind (the due ones are dropped after
+    /// each run). The fastest writer is a DMA to the ports, one write every 8 master clocks, about 2.6 an SPC700 cycle, so 34
+    /// at most; the CPU's own stores make fewer (16-bit stores from fast ROM, 1.4 a cycle). Were it full, the oldest write
+    /// would be made visible early.</summary>
+    const int PortQueue = 64;
+    const int LongestInstruction = Spc700.LongestInstruction;
+    /// <summary>Ports written by the SPC700, read by the main CPU (through <see cref="ReadPortOut"/>).</summary>
     public readonly byte[] PortOut = new byte[4];
+    /// <summary>Each port's value before the SPC700's last write to it, and the SPC700 cycle of that write. Since the SPC700
+    /// stops at the console's moment (<see cref="RunTo"/>) no write is ever later than a CPU read; kept for a state of a build
+    /// that ran the instruction crossing a CPU read whole, where a write it made in a later cycle than that read must not be
+    /// seen yet (see <see cref="ReadPortOut"/>).</summary>
+    readonly byte[] _portOutBefore = new byte[4];
+    readonly long[] _portOutAt = new long[4];
 
     byte _control = 0xB0, _dspAddr;
     readonly byte[] _timerTarget = new byte[3];
@@ -63,6 +84,8 @@ public sealed class SnesApu : ISpcBus
     [NonState] public int SampleRate = 48000;
     /// <summary>Drop all output (speculative frames, headless tests).</summary>
     [NonState] public bool DiscardOutput;
+    /// <summary>The MSU-1 chip of the game (its track is mixed into the output; null for a game without one).</summary>
+    [NonState] public SnesMsu1? Msu;
 
     public SnesApu()
     {
@@ -74,7 +97,8 @@ public sealed class SnesApu : ISpcBus
     public void Reset()
     {
         _control = 0xB0; _dspAddr = 0;
-        Array.Clear(PortIn); Array.Clear(PortOut);
+        Array.Clear(PortIn); Array.Clear(PortOut); Array.Clear(_portOutBefore); Array.Clear(_portOutAt);
+        Array.Clear(_portInAt); Array.Clear(_portInPort); Array.Clear(_portInValue); _portInCount = 0;
         Array.Clear(_timerTarget); Array.Clear(_timerStage); Array.Clear(_timerOut);
         _dspDiv = 0;
         Cycles = 0;
@@ -83,10 +107,91 @@ public sealed class SnesApu : ISpcBus
         Smp.Reset();
     }
 
-    /// <summary>Runs the SPC700 until <see cref="Cycles"/> reaches <paramref name="target"/>.</summary>
+    /// <summary>Port <paramref name="p"/> as the main CPU sees it at SPC700 cycle <paramref name="at"/>, after
+    /// <see cref="RunTo"/>(<paramref name="at"/>): the value before the SPC700's last write if that write's cycle comes later
+    /// (only after loading a state of an earlier build, see <see cref="_portOutBefore"/>). Seen a few cycles early, a
+    /// handshake acknowledged in the last cycle of an instruction broke two games: Parlor!
+    /// Mini 6 and Sankyo Fever! Fever! stream sound data three bytes per acknowledgement and read ports 2 and 3 right after
+    /// acknowledging, before the console overwrites them; seeing the acknowledgement early let the console's writes win the
+    /// race and the sound program ran off into its data (docs/cleanroom/SNESCORE.md "Timing constants").</summary>
+    public byte ReadPortOut(int p, long at) => _portOutAt[p] > at ? _portOutBefore[p] : PortOut[p];
+
+    /// <summary>The main CPU writes port <paramref name="p"/> at SPC700 cycle <paramref name="at"/>: queued, and seen by the
+    /// SPC700 from that cycle on, also by the instruction that crosses it. Run up to the write first and written after, that
+    /// instruction read the old value even in its cycles after the write: Dream Basketball - Dunk &amp; Hoop uploads with a
+    /// copy of the boot ROM's loop that checks for the next index twice, about 20 cycles after acknowledging the last byte of
+    /// a page, and took a write that came in time as the end of the block (docs/cleanroom/SNESCORE.md "Timing constants").</summary>
+    public void WritePortIn(int p, byte v, long at)
+    {
+        if (_portInCount == PortQueue) ApplyPortIn(1); // not reached (see PortQueue); if it were, the oldest is seen early
+        _portInAt[_portInCount] = at;
+        _portInPort[_portInCount] = (byte)p;
+        _portInValue[_portInCount] = v;
+        _portInCount++;
+        RunBefore(at);
+    }
+
+    /// <summary>The SPC700 reads port <paramref name="p"/> in its current cycle, <see cref="Cycles"/>. SPC700 cycle N spans
+    /// the time from N-1 to N and its access takes place at the end of the cycle, at N; a CPU write queued at <c>at</c> (its
+    /// moment rounded down to whole SPC700 cycles) is seen when <c>at</c> is before N. A write in cycle N itself, made after
+    /// N-1, counts as after the read: The Lost Vikings missed a 00 on port 0 when it was seen.</summary>
+    byte ReadPortIn(int p)
+    {
+        ApplyDue();
+        SpcPortRead?.Invoke(p, PortIn[p]);
+        return PortIn[p];
+    }
+
+    /// <summary>Diagnostics: called for every SPC700 read of $F4-$F7 (port, value; the cycle is <see cref="Cycles"/>) when
+    /// set (snesrun --substep).</summary>
+    [NonState] public Action<int, byte>? SpcPortRead;
+
+    /// <summary>Makes the queued writes of the cycles before the current one visible.</summary>
+    void ApplyDue()
+    {
+        int n = 0;
+        while (n < _portInCount && _portInAt[n] < Cycles) n++;
+        if (n > 0) ApplyPortIn(n);
+    }
+
+    /// <summary>Makes the first <paramref name="n"/> queued writes visible and drops them from the queue.</summary>
+    void ApplyPortIn(int n)
+    {
+        for (int i = 0; i < n; i++) PortIn[_portInPort[i]] = _portInValue[i];
+        for (int i = n; i < _portInCount; i++)
+        {
+            _portInAt[i - n] = _portInAt[i];
+            _portInPort[i - n] = _portInPort[i];
+            _portInValue[i - n] = _portInValue[i];
+        }
+        _portInCount -= n;
+    }
+
+    /// <summary>Runs the SPC700 while a whole instruction surely ends by <paramref name="target"/>. Used where the console
+    /// only needs the sound module to keep up (a port write, the end of a line or frame): an instruction run past the console's
+    /// time would read the ports before the console's next write is known. Lost Vikings 2 acknowledges a request through port
+    /// 0 and checks it for 00; the end-of-line catch-up ran that check past the console's write of 00, and both sides waited
+    /// for good.</summary>
+    public void RunBefore(long target)
+    {
+        while (Cycles + LongestInstruction <= target) Smp.Step();
+        ApplyDue(); // PortIn shows what the SPC700 sees now (the debugger, a state), and the queue keeps only writes to come
+    }
+
+    /// <summary>Runs the SPC700 until <see cref="Cycles"/> is exactly <paramref name="target"/>, for a CPU read of the ports:
+    /// the instruction crossing it stops at that cycle (<see cref="Spc700.StepWithin"/>) and goes on in the next run. Its
+    /// later cycles, among them reads of $F4-$F7, are made only once the console has got there, so they see the CPU's writes
+    /// made in between; and the CPU sees exactly the SPC700's writes made by its moment. Run whole, the instruction read the
+    /// ports up to 11 cycles early (snestest --part ports measured 329 of 9390 reads of one test run ahead).</summary>
     public void RunTo(long target)
     {
-        while (Cycles < target) Smp.Step();
+        while (Cycles < target)
+        {
+            long left = target - Cycles;
+            if (left >= LongestInstruction && !Smp.InInstruction) Smp.Step();
+            else Smp.StepWithin((int)Math.Min(left, LongestInstruction));
+        }
+        ApplyDue();
     }
 
     void Tick()
@@ -105,6 +210,7 @@ public sealed class SnesApu : ISpcBus
         {
             _dspDiv = 0;
             Dsp.Sample();
+            Msu?.Advance();
             Output(Dsp.OutL, Dsp.OutR);
         }
     }
@@ -120,6 +226,13 @@ public sealed class SnesApu : ISpcBus
 
     public void Idle() => Tick();
 
+    /// <summary>A clear by the SPC700 (control bits 4 and 5) before a CPU write that is still to come leaves that write.</summary>
+    void ClearPortIn(int p)
+    {
+        ReadPortIn(p); // the writes made before this cycle are cleared; later ones stay queued
+        PortIn[p] = 0;
+    }
+
     public byte Read(ushort a)
     {
         Tick();
@@ -129,7 +242,7 @@ public sealed class SnesApu : ISpcBus
             {
                 case 0xF2: return _dspAddr;
                 case 0xF3: return Dsp.Read(_dspAddr);
-                case >= 0xF4 and <= 0xF7: return PortIn[a - 0xF4];
+                case >= 0xF4 and <= 0xF7: return ReadPortIn(a - 0xF4);
                 case 0xF8: case 0xF9: return Ram[a];
                 case >= 0xFD:
                 {
@@ -155,13 +268,20 @@ public sealed class SnesApu : ISpcBus
                 case 0xF1:
                     for (int t = 0; t < 3; t++)
                         if ((v >> t & 1) != 0 && (_control >> t & 1) == 0) { _timerStage[t] = 0; _timerOut[t] = 0; }
-                    if ((v & 0x10) != 0) { PortIn[0] = 0; PortIn[1] = 0; }
-                    if ((v & 0x20) != 0) { PortIn[2] = 0; PortIn[3] = 0; }
+                    if ((v & 0x10) != 0) { ClearPortIn(0); ClearPortIn(1); }
+                    if ((v & 0x20) != 0) { ClearPortIn(2); ClearPortIn(3); }
                     _control = v;
                     break;
                 case 0xF2: _dspAddr = v; break;
                 case 0xF3: Dsp.Write(_dspAddr, v); break;
-                case >= 0xF4 and <= 0xF7: PortOut[a - 0xF4] = v; break;
+                case >= 0xF4 and <= 0xF7:
+                {
+                    int p = a - 0xF4;
+                    _portOutBefore[p] = PortOut[p];
+                    _portOutAt[p] = Cycles; // the cycle this write takes place in (Tick ran above)
+                    PortOut[p] = v;
+                    break;
+                }
                 case >= 0xFA and <= 0xFC: _timerTarget[a - 0xFA] = v; break;
             }
         }
@@ -187,6 +307,7 @@ public sealed class SnesApu : ISpcBus
             _resample -= 32000;
             double frac = 1.0 - (double)_resample / rate; // where this host sample falls between the previous DSP sample and this one
             float fl = (float)((_accL + (l - _accL) * frac) / 32768.0), fr = (float)((_accR + (r - _accR) * frac) / 32768.0);
+            Msu?.Mix(frac, ref fl, ref fr);
             lock (_lock)
             {
                 int tail = (_ringHead + _ringCount) % RingFrames;
@@ -227,5 +348,17 @@ public sealed class SnesApu : ISpcBus
         lock (_lock) { _ringHead = _ringCount = 0; }
     }
 
-    internal bool StateIsConsistent() => _dspDiv is >= 0 and < 32 && Dsp.StateIsConsistent();
+    internal bool StateIsConsistent() => _dspDiv is >= 0 and < 32 && Smp.StateIsConsistent() && Dsp.StateIsConsistent() && PortsAreConsistent();
+
+    /// <summary>The port queue of a loaded state: its count within the queue and each queued write for one of the four ports
+    /// (ApplyPortIn indexes PortIn by it), the arrays of their sizes.</summary>
+    bool PortsAreConsistent()
+    {
+        if (PortIn.Length != 4 || PortOut.Length != 4 || _portOutBefore.Length != 4 || _portOutAt.Length != 4) return false;
+        if (_portInAt.Length != PortQueue || _portInPort.Length != PortQueue || _portInValue.Length != PortQueue) return false;
+        if (_portInCount is < 0 or > PortQueue) return false;
+        for (int i = 0; i < _portInCount; i++)
+            if (_portInPort[i] > 3) return false;
+        return true;
+    }
 }

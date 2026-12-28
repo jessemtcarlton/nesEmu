@@ -23,7 +23,7 @@ public sealed class InputState
     public volatile bool Mic;
     /// <summary>Microphone hotkey held on a controller / keyboard.</summary>
     public volatile bool PadMic;
-    /// <summary>Fast-forward toggled on by the "Fast forward (toggle)" hotkey.</summary>
+    /// <summary>Fast-forward toggled on by the "Fast-forward (toggle)" hotkey.</summary>
     public volatile bool FastForwardLatched;
     /// <summary>Power Pad mat buttons held on the on-screen grid (bit n = button n+1).</summary>
     public volatile int PowerPad;

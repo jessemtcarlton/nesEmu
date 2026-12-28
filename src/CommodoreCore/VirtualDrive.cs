@@ -25,9 +25,9 @@ public sealed partial class VirtualDrive
     // channels: 0 closed, 1 read, 2 write, 3 direct-access buffer; data, length, position; write channels keep the file's name, type and "@" flag
     const byte Closed = 0, Reading = 1, Writing = 2, Buffer = 3;
     readonly byte[] _mode = new byte[16];
-    readonly byte[]?[] _data = new byte[16][];
+    [StateNullable] readonly byte[]?[] _data = new byte[16][]; // an item is null while its channel is closed
     readonly int[] _length = new int[16], _position = new int[16];
-    readonly byte[]?[] _fileName = new byte[16][];
+    [StateNullable] readonly byte[]?[] _fileName = new byte[16][];
     readonly byte[] _fileType = new byte[16];
     readonly bool[] _replace = new bool[16];
 
@@ -70,7 +70,8 @@ public sealed partial class VirtualDrive
         ResetBus();
     }
 
-    /// <summary>Puts a disk in (null = empty). A D64 is used directly; a G64 or NIB is decoded into sectors and is read only.
+    /// <summary>Puts a disk in (null = empty). A D64, D71 or D81 is used directly (the drive is then a 1541, 1571 or 1581 as far as
+    /// its DOS goes); a G64 or NIB is decoded into sectors and is read only.
     /// Open files are closed (without writing them).</summary>
     public void Insert(MediaImage? image, bool writeProtected)
     {
@@ -94,7 +95,7 @@ public sealed partial class VirtualDrive
             _disk = new CbmDisk(new MediaImage(image.Name, Path.ChangeExtension(image.FileName, ".d64"), d64) { ReadOnly = true }) { WriteProtected = true };
             return;
         }
-        if (D64Format.Tracks(image.Length, out _) == 0) return; // not a disk this drive can read: as if empty
+        if (CbmGeometry.Of(image.Length, out _) == null) return; // not a disk this drive can read: as if empty
         _disk = new CbmDisk(image) { WriteProtected = writeProtected || image.ReadOnly };
     }
 
@@ -327,7 +328,7 @@ public sealed partial class VirtualDrive
         else if (write)
         {
             if (_disk.WriteProtected) { SetStatus(new CbmStatus(26, t, s)); return; }
-            int o = D64Format.Offset(t, s, _disk.Tracks);
+            int o = _disk.Offset(t, s);
             _disk.Image.Write(o, buf);
             SetStatus(CbmStatus.Ok);
         }

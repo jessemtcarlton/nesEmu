@@ -412,7 +412,7 @@ public sealed class InputMap
     };
     public static string HotkeyName(Hotkey h) => h switch
     {
-        Hotkey.FastForward => "Fast forward (hold)", Hotkey.Rewind => "Rewind (hold)", Hotkey.ToggleFastForward => "Toggle fast forward",
+        Hotkey.FastForward => "Fast-forward (hold)", Hotkey.Rewind => "Rewind (hold)", Hotkey.ToggleFastForward => "Toggle fast-forward",
         Hotkey.ToggleSlowMotion => "Toggle slow motion", Hotkey.Pause => "Pause / resume", Hotkey.FrameAdvance => "Frame advance",
         Hotkey.Reset => "Reset", Hotkey.PowerCycle => "Power cycle", Hotkey.SaveState => "Save state", Hotkey.LoadState => "Load state",
         Hotkey.NextSlot => "Next state slot", Hotkey.PreviousSlot => "Previous state slot",

@@ -50,10 +50,11 @@ public sealed partial class EmulatorHost
 
     void InstallTowns(string path, string? ephemeralName)
     {
+        lock (EmuLock) SaveBattery(); // the running game's disk changes are staged first: the overlay read below sees them
         var t = new FmTowns();
         ConfigureTowns(t);
         var media = FmTowns.OpenMedia(path);
-        if (media.Count > 0 && ephemeralName == null) MediaOverlay.LoadAll(Path.Combine(Settings.SaveDir, RomNameFor(path, null)), media);
+        if (media.Count > 0 && ephemeralName == null) MediaOverlay.LoadAll(Path.Combine(Settings.SaveDir, RomNameFor(path, null)), media, read: _saves.Read);
         // a disc's "image" is its identity (netplay offers and matches discs by it, as the Sega CD's); a floppy's is the file
         byte[] image;
         if (RomFiles.IsCdName(path)) { using var disc = CdImage.Open(path); image = disc.Identity(); }

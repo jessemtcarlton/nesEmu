@@ -101,11 +101,15 @@ public sealed partial class Atari8 : AnticMachine, ICartridgeCore, IBiosCore, IM
 
     public uint? BiosId => UseBuiltInOs ? BiosIds.BuiltIn : Cartridge.Crc32Of(_originalOs!) is var c && c != 0 ? c : 1;
 
+    /// <summary>The operating system <paramref name="id"/> is here to switch to (the built-in one, or the user's original).</summary>
+    public bool CanUseBios(uint id) => id == BiosIds.BuiltIn || _originalOs != null && Cartridge.Crc32Of(_originalOs) == id;
+
     public bool UseBios(uint id)
     {
-        if (id == BiosIds.BuiltIn) { UseBuiltInOs = true; _os = Atari8Os.Image; return true; }
-        if (_originalOs != null && Cartridge.Crc32Of(_originalOs) == id) { PreferOriginal = true; SelectOs(); return true; }
-        return false;
+        if (!CanUseBios(id)) return false;
+        if (id == BiosIds.BuiltIn) { UseBuiltInOs = true; _os = Atari8Os.Image; }
+        else { PreferOriginal = true; SelectOs(); }
+        return true;
     }
 
     // ---------------------------------------------------------------- loading
@@ -510,6 +514,9 @@ public sealed partial class Atari8 : AnticMachine, ICartridgeCore, IBiosCore, IM
 
     const uint StateMagic = 0x38495441; // "ATI8"
     const int StateVersion = 1;
+    const int FixedState = 8 << 20; // the console's own state (a few hundred KB); the media's overlays are added to it
+    /// <summary>The most a state body may inflate to: the console's own state and the media's overlays at worst. A Brotli bomb is small and is refused here.</summary>
+    int StateLimit => (int)global::System.Math.Min(int.MaxValue / 2, FixedState + _media.MaxStateBytes);
 
     public byte[] SaveState()
     {
@@ -517,6 +524,7 @@ public sealed partial class Atari8 : AnticMachine, ICartridgeCore, IBiosCore, IM
         _stateBody ??= new MemoryStream();
         _stateBody.SetLength(0);
         SaveStateRaw(_stateBody);
+        if (_stateBody.Length > StateLimit) throw new InvalidOperationException("The state is larger than it can be loaded: the media are larger than a state allows");
         using var ms = new MemoryStream();
         Span<byte> head = stackalloc byte[28];
         BinaryPrimitives.WriteUInt32LittleEndian(head, StateMagic);
@@ -542,23 +550,19 @@ public sealed partial class Atari8 : AnticMachine, ICartridgeCore, IBiosCore, IM
         if (BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(12)) != StateSnapshot.LayoutSignature(this, Excluded)) throw new InvalidDataException("Save state is from another build");
         if (BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(16)) != (int)Model) throw new InvalidDataException("Save state is for another computer model");
         if (BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(24)) != (Pal ? 1 : 0)) throw new InvalidDataException("Save state is for another video standard");
+        // the operating system it was made with is checked here and switched to after the load has gone through: a refused state leaves it alone
         uint bios = BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(20));
-        if (bios != (BiosId ?? 0) && !UseBios(bios)) throw new InvalidDataException($"This state was made with {BiosIds.Describe(System, bios)}, which is not available here");
-        using var raw = new MemoryStream();
-        try
-        {
-            using var br = new global::System.IO.Compression.BrotliStream(new MemoryStream(data, 28, data.Length - 28), global::System.IO.Compression.CompressionMode.Decompress);
-            br.CopyTo(raw);
-        }
-        catch (Exception e) when (e is IOException or InvalidOperationException) { throw new InvalidDataException("Damaged save state", e); }
+        if (bios != (BiosId ?? 0) && !CanUseBios(bios)) throw new InvalidDataException($"This state was made with {BiosIds.Describe(System, bios)}, which is not available here");
+        byte[] raw = StateSnapshot.InflateBody(data, 28, StateLimit);
         var undo = new MemoryStream();
         SaveStateRaw(undo);
-        try { LoadStateRaw(raw.ToArray()); }
-        catch (Exception e) when (e is InvalidDataException or EndOfStreamException or IndexOutOfRangeException or ArgumentException)
+        try { LoadStateRaw(raw); }
+        catch (Exception e) // any failure of the reader (also OOM, NullReference) restores the undo copy first
         {
             LoadStateRaw(undo.ToArray());
             throw e as InvalidDataException ?? new InvalidDataException("Bad save state", e);
         }
+        if (bios != (BiosId ?? 0)) UseBios(bios);
         ClearAudio();
     }
 

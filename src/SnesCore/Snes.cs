@@ -25,6 +25,8 @@ public sealed partial class Snes : ICpuBus
     [NonState] public SnesCartridge? Cart;
     /// <summary>The cartridge's enhancement chip (null for none); its state is saved with the console's.</summary>
     public SnesCoprocessor? Coprocessor;
+    /// <summary><see cref="Coprocessor"/> when it is the SA-1, which runs beside the CPU (set at power on).</summary>
+    [NonState] SnesSa1? _sa1;
     public readonly Cpu65816 Cpu;
     public readonly SnesPpu Ppu;
     public readonly SnesApu Apu;
@@ -34,6 +36,9 @@ public sealed partial class Snes : ICpuBus
     /// <summary>The picture of the last completed frame (rows of <see cref="FrameWidth"/>).</summary>
     [NonState] public readonly uint[] FrameBuffer = new uint[MaxWidth * MaxHeight];
     [NonState] public int FrameWidth = 256, FrameHeight = 224;
+    /// <summary>How much of <see cref="FrameBuffer"/> the last frames have written: a smaller frame clears the rest, so the buffer
+    /// past the picture holds nothing of an earlier, larger frame (a save state does not carry the picture).</summary>
+    [NonState] int _frameBufferUsed;
 
     internal bool Pal;
     // timing
@@ -89,22 +94,29 @@ public sealed partial class Snes : ICpuBus
     public void Load(byte[] rom)
     {
         ArgumentNullException.ThrowIfNull(rom);
-        if (LoadAddOn(rom)) return;
+        _superFx = null;
+        if (LoadAddOn(rom)) { ClearMsu(); return; }
         var cart = SnesCartridge.Parse(rom);
+        var chip = OpenMsuChip(); // before the cartridge changes: a failed open leaves the previous game as it was
         Board = null;
         Cart = cart;
+        AttachMsu(chip);
         Coprocessor = cart.Chip switch
         {
             SnesChip.Dsp => new SnesDsp1(),
             SnesChip.Cx4 => new SnesCx4(cart),
             SnesChip.Dsp2 => new SnesDsp2(),
             SnesChip.St010 => new SnesSt010(cart),
+            SnesChip.SuperFx => new SnesSuperFx(cart, this),
+            SnesChip.Sa1 => new SnesSa1(this, cart),
             _ => null,
         };
+        _superFx = Coprocessor as SnesSuperFx;
         _sram = cart.Sram;
         Pal = RegionOverride ?? cart.Pal;
         _romCrc = Crc32(rom);
         if (_sram.Length > 0) Array.Fill(_sram, (byte)0xFF);
+        ApplyEnhancements(); // Snes.Enhance.cs
         PowerOn();
     }
 
@@ -130,6 +142,8 @@ public sealed partial class Snes : ICpuBus
         // the 65C816 forces S into page 1 at reset and leaves the low byte as it was; at power on it is taken as $FF (some games
         // never set S, and a low value would put their stack into the direct page they clear)
         Cpu.S = 0x01FF;
+        _sa1 = Coprocessor as SnesSa1;
+        _sa1?.PowerOn();
         Reset();
     }
 
@@ -142,6 +156,7 @@ public sealed partial class Snes : ICpuBus
         _nmiFlag = _irqFlag = false; InVblank = false; _wramAddr = 0;
         _joyLatch = false; Array.Clear(_joy); Array.Clear(_shift); _autoJoyStart = _autoJoyEnd = 0; _frameDone = false;
         _mdmaPending = 0;
+        Msu?.Reset();
         Array.Clear(_dma); Array.Fill(_dma, (byte)0xFF);
         Array.Clear(_hdmaDo); Array.Clear(_hdmaDone);
         Ppu.Reset();
@@ -163,8 +178,11 @@ public sealed partial class Snes : ICpuBus
             StepHook?.Invoke();
             Cpu.Step();
             if (_mdmaPending != 0) RunGpDma();
+            if (_superFx != null) CatchUpSuperFx(); // per instruction, so a STOP's IRQ is seen in time (Snes.SuperFx.cs)
+            if (_sa1 != null) RunSa1();
+            if (_holdArmed) RunExtraTime(); // overclock (Snes.Enhance.cs)
         }
-        CatchUpApu();
+        Apu.RunBefore(ApuTime());
     }
 
     /// <summary>Diagnostics: called before every CPU instruction when set.</summary>
@@ -183,14 +201,33 @@ public sealed partial class Snes : ICpuBus
 
     // ---------------------------------------------------------------- time
 
-    void CatchUpApu()
+    /// <summary>The master clock (the SA-1 runs up to it).</summary>
+    internal long Clock => _clock;
+
+    /// <summary>After each CPU instruction: the SA-1 runs up to the CPU's time, and its IRQ joins the IRQ timer's on the CPU's
+    /// line (both are levels; the CPU samples the line before its next instruction).</summary>
+    void RunSa1()
     {
-        long target = Pal ? _clock * 102400 / 2128137 : _clock * 5632 / 118125;
-        Apu.RunTo(target);
+        _sa1!.RunTo(_clock);
+        Cpu.IrqLine = _irqFlag || _sa1.SnesIrq;
     }
+
+    /// <summary>Runs the sound module up to the CPU's time, for a CPU read of $2140-$2143; returns that time in SPC700 cycles.
+    /// The instruction crossing that time stops there (<see cref="SnesApu.RunTo"/>), so its later reads of $F4-$F7 wait for
+    /// the CPU's writes in between (snestest --part ports checks both directions).</summary>
+    long CatchUpApu()
+    {
+        long target = ApuTime();
+        Apu.RunTo(target);
+        return target;
+    }
+
+    /// <summary>The CPU's time in SPC700 cycles.</summary>
+    long ApuTime() => Pal ? _clock * 102400 / 2128137 : _clock * 5632 / 118125;
 
     void Tick(int n)
     {
+        if (_holdLeft > 0) { _holdLeft -= n; return; } // overclock: time stands still (Snes.Enhance.cs)
         int from = _h;
         _h += n;
         _clock += n;
@@ -215,6 +252,11 @@ public sealed partial class Snes : ICpuBus
         }
     }
 
+    /// <summary>Whether the V-only timer's condition holds at this moment: from H=2.5 of line VTIME to the line's end. The H
+    /// and H+V modes' condition holds for one dot (fullsnes: 4-8 master clocks); no game or test here shows what a write in that
+    /// dot does, so they are left out (false).</summary>
+    bool IrqConditionNow() => (_nmitimen & 0x30) == 0x20 && _v == _vtime && _h >= 10;
+
     static readonly int[] EventPos = [24, 536, 600, 1112];
 
     void RunEvents()
@@ -229,10 +271,14 @@ public sealed partial class Snes : ICpuBus
                     if (_v == 0) HdmaInit();
                     break;
                 case 1:
-                    // DRAM refresh: the CPU is held for 40 clocks
+                {
+                    // DRAM refresh: the CPU is held for 40 clocks; the H/V timer keeps counting, so an HTIME in them still fires
+                    int from = _h;
                     _h += 40;
                     _clock += 40;
+                    if ((_nmitimen & 0x30) != 0) CheckIrq(from, _h);
                     break;
+                }
                 case 2:
                 {
                     int visible = Ppu.Overscan ? 239 : 224;
@@ -245,6 +291,7 @@ public sealed partial class Snes : ICpuBus
                 }
                 case 3:
                     if (_v < VblankStartLine) HdmaLine();
+                    if (_v == VblankStartLine - 1) ArmExtraTime(); // overclock (Snes.Enhance.cs)
                     break;
                 default:
                     _h -= _lineLength;
@@ -281,7 +328,7 @@ public sealed partial class Snes : ICpuBus
         _lineLength = 1364;
         if (!Pal && !Ppu.Interlace && Field && _v == 240) _lineLength = 1360;
         if (Pal && Ppu.Interlace && Field && _v == 311) _lineLength = 1368;
-        CatchUpApu();
+        Apu.RunBefore(ApuTime()); // short of the CPU's time, so that this catch-up runs no port read before the CPU's next write
     }
 
     void ComposeFrame()
@@ -306,11 +353,14 @@ public sealed partial class Snes : ICpuBus
                     FrameBuffer[d + x * 2 + 1] = c;
                 }
         }
+        int used = w * rows;
+        if (_frameBufferUsed > used) Array.Clear(FrameBuffer, used, _frameBufferUsed - used);
+        _frameBufferUsed = used;
     }
 
     void AutoJoypad()
     {
-        _autoJoyStart = _clock + 520;
+        _autoJoyStart = AutoJoypadStart(_clock - _h);
         _autoJoyEnd = _autoJoyStart + 4224;
         for (int p = 0; p < 2; p++)
         {
@@ -319,6 +369,28 @@ public sealed partial class Snes : ICpuBus
         }
         _joy[2] = _joy[3] = 0;
         _joyPolled = true;
+    }
+
+    /// <summary>Master clocks from reset to the first auto-joypad read: H=74.5 of line 225 (fullsnes "Automatic Reading").</summary>
+    const long AutoJoypadFirst = 225 * 1364 + 298;
+
+    /// <summary>
+    /// Where the auto-joypad read of the vblank line that started at <paramref name="lineStart"/> begins. fullsnes ("SNES
+    /// Controllers I/O Ports - Automatic Reading"): the read "begins between H=32.5 and H=95.5 of the first V-Blank scanline ...
+    /// Specifically, it begins at H=74.5 on the first frame, and thereafter some multiple of 256 cycles after the start of the
+    /// previous read that falls within the observed range." The reads are kept on that 256-clock grid from the first one, taking
+    /// the first grid point at or after H=32.5 (130 clocks). An NTSC frame is 357368 clocks (248 mod 256; 357364 with the short
+    /// line), so the start moves 8 or 12 clocks earlier each frame and jumps back by 256 at the low end. (It used to start 520
+    /// clocks, H=130, into the line, past the range, so a game that waits for the read in its NMI handler lost 134-390 clocks a
+    /// frame. Aero the Acro-Bat's Iguana logo counts frames with one counter in the NMI handler and one in its main loop, and the
+    /// lost time put the end of a decompression on the wrong side of an NMI, so its countdown stepped over zero and the logo
+    /// stayed for good: docs/cleanroom/SNESCORE.md, "Timing constants".)
+    /// </summary>
+    static long AutoJoypadStart(long lineStart)
+    {
+        long earliest = lineStart + 130;
+        if (earliest <= AutoJoypadFirst) return AutoJoypadFirst;
+        return AutoJoypadFirst + (earliest - AutoJoypadFirst + 255) / 256 * 256;
     }
 
     static ushort Reverse16(ushort v)
@@ -369,9 +441,12 @@ public sealed partial class Snes : ICpuBus
         if ((bank & 0x40) == 0)
         {
             if (a < 0x2000) return _wram[a];
-            if (a < 0x2100) return _mdr;
+            if (a < 0x2100) return a < 0x2000 + SnesMsu1.RegisterCount && Msu != null ? Msu.Read(a - 0x2000) : _mdr;
             if (a < 0x2200) return ReadB(a & 0xFF);
-            if (a < 0x4000) return _mdr;
+            // the SA-1 answers 2200-3FFF (its map has no chip pages there); otherwise the Super FX's window at 3000-3FFF
+            if (a < 0x4000)
+                return _sa1 != null ? _sa1.Read((int)addr, _mdr)
+                    : a >= 0x3000 && Coprocessor != null && Cart!.KindAt(addr) == SnesCartridge.PageChip ? Coprocessor.Read(Cart.ChipRegisterAt(addr), _mdr) : _mdr;
             if (a < 0x4400) return ReadIo(a);
             if (a < 0x6000) return Board != null ? Board.ReadLow(addr, _mdr) : _mdr;
         }
@@ -388,9 +463,18 @@ public sealed partial class Snes : ICpuBus
         if ((bank & 0x40) == 0)
         {
             if (a < 0x2000) { _wram[a] = v; return; }
-            if (a < 0x2100) return;
+            if (a < 0x2100)
+            {
+                if (a < 0x2000 + SnesMsu1.RegisterCount) Msu?.Write(a - 0x2000, v);
+                return;
+            }
             if (a < 0x2200) { WriteB(a & 0xFF, v); return; }
-            if (a < 0x4000) return;
+            if (a < 0x4000)
+            {
+                if (_sa1 != null) _sa1.Write((int)addr, v);
+                else if (a >= 0x3000 && Coprocessor != null && Cart!.KindAt(addr) == SnesCartridge.PageChip) Coprocessor.Write(Cart.ChipRegisterAt(addr), v); // the Super FX's window
+                return;
+            }
             if (a < 0x4400) { WriteIo(a, v); return; }
             if (a < 0x6000) { Board?.WriteLow(addr, v); return; }
         }
@@ -408,9 +492,9 @@ public sealed partial class Snes : ICpuBus
     {
         if (reg is >= 0x40 and < 0x80)
         {
-            CatchUpApu();
-            ApuPortLog?.Invoke(reg, Apu.PortOut[reg & 3], false);
-            return Apu.PortOut[reg & 3];
+            byte v = Apu.ReadPortOut(reg & 3, CatchUpApu());
+            ApuPortLog?.Invoke(reg, v, false);
+            return v;
         }
         if (reg == 0x80)
         {
@@ -427,9 +511,8 @@ public sealed partial class Snes : ICpuBus
         if (reg < 0x34) Ppu.Write(reg, v);
         else if (reg is >= 0x40 and < 0x80)
         {
-            CatchUpApu();
             ApuPortLog?.Invoke(reg, v, true);
-            Apu.PortIn[reg & 3] = v;
+            Apu.WritePortIn(reg & 3, v, ApuTime());
         }
         else switch (reg)
         {
@@ -470,6 +553,9 @@ public sealed partial class Snes : ICpuBus
                 byte v = (byte)((_irqFlag ? 0x80 : 0) | (_mdr & 0x7F));
                 _irqFlag = false;
                 Cpu.IrqLine = false;
+                // a pending Super FX IRQ keeps the line up (Snes.SuperFx.cs); this matters only in the overclock's extra time
+                // (Snes.Enhance.cs), where no per-step catch-up restores the line before the next instruction
+                SuperFxIrqChanged();
                 return v;
             }
             case 0x4212:
@@ -497,6 +583,23 @@ public sealed partial class Snes : ICpuBus
 
     void WriteIo(int a, byte v)
     {
+        // A write to NMITIMEN or VTIME that makes the V-only timer's condition true raises the IRQ there, as the condition
+        // becoming true does when the counters reach it (fullsnes and the Development Manual give only that case). RoboCop versus
+        // The Terminator needs it: its line-31 handler sets VTIME to 32, then acknowledges by writing $4200 off and on again
+        // about 20 dots into line 32, after that line's IRQ was raised; its line-32 handler must still run in that frame, or the
+        // next frame's line-8 IRQ, which turns the screen on, is never set and every second frame is black.
+        bool timer = a is 0x4200 or 0x4209 or 0x420A;
+        bool wasTrue = timer && IrqConditionNow();
+        WriteIoRegister(a, v);
+        if (timer && !wasTrue && IrqConditionNow())
+        {
+            _irqFlag = true;
+            Cpu.IrqLine = true;
+        }
+    }
+
+    void WriteIoRegister(int a, byte v)
+    {
         switch (a)
         {
             case 0x4016:
@@ -505,9 +608,9 @@ public sealed partial class Snes : ICpuBus
                     for (int p = 0; p < 2; p++) _shift[p] = _pad[p] | 0xFFFF0000u; // 12 buttons, 4 zero bits, then ones
                 break;
             case 0x4200:
-                if ((v & 0x80) != 0 && (_nmitimen & 0x80) == 0 && _nmiFlag) Cpu.NmiPending = true;
+                if ((v & 0x80) != 0 && (_nmitimen & 0x80) == 0 && _nmiFlag) Cpu.NmiAfterNext = true; // after the next instruction
                 _nmitimen = v;
-                if ((v & 0x30) == 0) { _irqFlag = false; Cpu.IrqLine = false; }
+                if ((v & 0x30) == 0) { _irqFlag = false; Cpu.IrqLine = false; SuperFxIrqChanged(); } // as at 4211h
                 break;
             case 0x4201:
                 if ((Wrio & 0x80) != 0 && (v & 0x80) == 0) Ppu.LatchCounters();
@@ -531,8 +634,16 @@ public sealed partial class Snes : ICpuBus
             case 0x4209: _vtime = (ushort)((_vtime & 0x100) | v); break;
             case 0x420A: _vtime = (ushort)((_vtime & 0xFF) | (v & 1) << 8); break;
             case 0x420B: _mdmaPending = v; break;
-            case 0x420C: _hdmaen = v; break;
-            case 0x420D: _memsel = v; break;
+            case 0x420C:
+                // fullsnes "Starting HDMA midframe": a channel started outside vertical blank isn't set up again (its table address
+                // and line counter are as the program left them); when it is the frame's first (HDMAEN still 0) it begins by counting
+                // its line counter down, and when other channels already run it begins with a transfer
+                if (!InVblank)
+                    for (int c = 0; c < 8; c++)
+                        if (((v & ~_hdmaen) >> c & 1) != 0) _hdmaDo[c] = _hdmaen != 0;
+                _hdmaen = v;
+                break;
+            case 0x420D: _memsel = _sa1 != null ? (byte)0 : v; break; // SA-1 boards have no 3.58 MHz mode (Development Manual book II 3.3.6.1, page 1-3-3)
             case >= 0x4300 and < 0x4380:
                 if ((a & 0xF) <= 0xB) _dma[a & 0x7F] = v;
                 else if ((a & 0xF) == 0xF) _dma[(a & 0x70) | 0xB] = v;
@@ -542,5 +653,6 @@ public sealed partial class Snes : ICpuBus
 
     internal bool StateIsConsistent() =>
         _h >= 0 && _h < 1400 && _v >= 0 && _v < 314 && _evStage is >= 0 and <= 4 && _wramAddr is >= 0 and < 0x20000
-        && Ppu.StateIsConsistent() && Apu.StateIsConsistent();
+        && Ppu.StateIsConsistent() && Apu.StateIsConsistent() && (_superFx == null || _superFx.StateIsConsistent(_clock))
+        && (_sa1 == null || _sa1.StateIsConsistent()) && (Msu?.StateIsConsistent() ?? true);
 }

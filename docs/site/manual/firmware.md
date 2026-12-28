@@ -16,12 +16,14 @@ for the project from public documentation. You can still give it the console's o
 | SG-1000, Master System, Game Gear | none | - | - |
 | Mega Drive / Genesis | none | - | - |
 | PC Engine / TurboGrafx-16, SuperGrafx (HuCards) | none | - | - |
+| PC Engine CD-ROM² / TurboGrafx-CD | the System Card | built in only: BeamRacer's own System Card (3.0, with the Super CD-ROM² RAM and the Arcade Card) is always used; the library's BIOS section lists original cards it finds as not used | - |
 | 32X | three boot ROMs | optional: built-in boot programs are included | `32X_G_BIOS.BIN` (68000 vectors, 256 bytes), `32X_M_BIOS.BIN` (master SH-2), `32X_S_BIOS.BIN` (slave SH-2) |
-| Sega CD / Mega-CD | the BIOS ROM (128 KB) | optional: a built-in BIOS is included | one per region: `bios_CD_U.bin` (USA), `bios_CD_E.bin` (Europe), `bios_CD_J.bin` (Japan); also found as `segacd_bios_us.bin`, `mega-cd_bios_eu.bin`, `mega-cd_bios_jp.bin` and similar |
+| Sega CD / Mega-CD | the BIOS ROM (128 KB) | optional: a built-in BIOS is included | one per region: `bios_CD_U.bin` (USA), `bios_CD_E.bin` (Europe), `bios_CD_J.bin` (Japan); also found as `segacd_bios_us.bin`, `segacd_us.bin`, `mega-cd_bios_eu.bin`, `megacd_eu.bin`, `mega-cd_bios_jp.bin`, `megacd_jp.bin`; and as `us_scd1_9210.bin`, `eu_mcd1_9210.bin`, `jp_mcd1_9112.bin`, which are used only when the file's size and CRC32 match a known Sega CD BIOS (the match is unverified). These names are looked for in the settings folder (the data folder on desktop), BeamRacer's folder and the disc's folder |
 | VIC-20 | KERNAL, BASIC and character ROM | optional: BeamRacer's own KERNAL, BASIC and font are included | a zip or folder of the three ROMs (8 KB KERNAL, 8 KB BASIC, 4 KB characters); a 1541 drive ROM (16 KB) for the true drive |
 | Commodore 64 | KERNAL, BASIC and character ROM | optional, as above | a zip or folder of the three ROMs (8 KB each, 4 KB characters); a 1541 drive ROM (16 KB) |
 | Atari 400/800/XL/XE | the OS ROM; BASIC | optional: BeamRacer's own OS is included (no BASIC) | a zip, folder or file: the 10 KB 400/800 OS, the 16 KB XL/XE OS, the 8 KB BASIC (told apart by size; unverified with real ROMs) |
-| MSX, MSX2 | main ROM (BIOS and BASIC), MSX2 SUB-ROM, disk ROM | optional: BeamRacer's own BIOS, SUB-ROM, disk ROM and DOS are included (no BASIC) | the 32 KB main ROM; for the MSX2 the 16 KB SUB-ROM; a 16 KB disk ROM for the WD2793 interface |
+| Atari Jaguar | the boot ROM (128 KB) | optional: a built-in boot is included (it starts the cartridge with the state the boot ROM leaves; no logo or cartridge check) | `jagboot.rom`; with the original, the console's logo and cartridge check run first |
+| MSX, MSX2 | main ROM (BIOS and BASIC), MSX2 SUB-ROM, disk ROM | optional: BeamRacer's own BIOS, BASIC, SUB-ROM, disk ROM and DOS are included | the 32 KB main ROM; for the MSX2 the 16 KB SUB-ROM; a 16 KB disk ROM for the WD2793 interface |
 | FM Towns | system ROM, OS ROM, font ROM (and dictionary ROM) | **required**: BeamRacer has no FM Towns boot ROM of its own yet | a zip or folder with `fmt_sys.rom` (256 KB), `fmt_dos.rom` (512 KB), `fmt_fnt.rom` (256 KB), optionally `fmt_dic.rom` (512 KB) |
 | Plugin platforms | as the plugin declares | depends on the plugin: some have a built-in replacement, some need the file | the plugin's file name |
 
@@ -38,17 +40,17 @@ The FDS, GBA, Super NES add-ons (Sufami Turbo, Satellaview), Pokémon Mini, 32X 
 | From library | From library (the copy found in the library folders) | Library | only a copy the library scan found ([BIOS files in the library](#bios-files-in-the-library)); the game does not start without it |
 
 Automatic also uses a copy found in the library when no file of yours is found, before the built-in one. **From library** is
-greyed out on the desktop (with a tooltip saying why) while the library holds no usable copy; on Android choosing it then
+greyed out on the desktop (its label says why) while the library holds no usable copy; on Android choosing it then
 shows a note and keeps the old choice.
 
 Where the settings are:
 
-- FDS: desktop **Disk > FDS BIOS**; Android ☰ > **Game** > **FDS BIOS** and **Set disksys.rom...**.
+- FDS: desktop **Disk > FDS BIOS**; Android ☰ > **Game** > **FDS BIOS** and **Set disksys.rom…**.
 - GBA: desktop **Emulation > Game Boy Advance > BIOS**; Android ☰ > **Game Boy Advance** > **BIOS** and **Import
-  gba_bios.bin...**.
-- 32X: desktop **Emulation > 32X > BIOS**; Android ☰ > **32X** > **BIOS** and **Import the 32X BIOS files...**.
-- Sega CD: desktop **Emulation > Sega CD > BIOS** (with **Set the USA / Europe / Japan BIOS...**); Android ☰ > **Sega CD /
-  Mega-CD** > **BIOS** and the three **Import a Sega CD BIOS (...)...** buttons. Automatic uses your BIOS for the disc's
+  gba_bios.bin…**.
+- 32X: desktop **Emulation > 32X > BIOS**; Android ☰ > **32X** > **BIOS** and **Import the 32X BIOS files…**.
+- Sega CD: desktop **Emulation > Sega CD > BIOS** (with **Set the USA / Europe / Japan BIOS…**); Android ☰ > **Sega CD /
+  Mega-CD** > **BIOS** and the three **Import a Sega CD BIOS (...)…** buttons. Automatic uses your BIOS for the disc's
   region, else another region's, else the built-in one.
 
 - VIC-20 and C64: desktop **Emulation > Commodore > Firmware**; Android ☰ > **Commodore VIC-20 / 64** > **Firmware** and
@@ -64,8 +66,8 @@ and cassette (C:) handlers, SIO and the disk interface, the vertical blank and i
 is DOS's own). It has no BASIC: programs written in BASIC need the original BASIC ROM, and programs that call undocumented OS
 routines need the original OS.
 - FM Towns: desktop **Emulation > FM Towns > Firmware** (Automatic, Original ROMs only, From the library; **Set the FM Towns
-  ROMs (folder or zip)...**, **Forget the ROMs**); Android ☰ > **FM Towns** > **Firmware** (Auto, Original ROMs, From library)
-  and **Import FM Towns ROM set (zip)...**. Automatic uses your set, else the one the library found. Every choice needs the
+  ROMs (folder or zip)…**, **Forget the ROMs**); Android ☰ > **FM Towns** > **Firmware** (Auto, Original ROMs, From library)
+  and **Import FM Towns ROM set (zip)…**. Automatic uses your set, else the one the library found. Every choice needs the
   original ROMs for now.
 
 BeamRacer's own Commodore firmware loads and runs cartridges, programs (`.prg`), tapes and disks and has a small BASIC
@@ -78,9 +80,11 @@ and netplay.
   buttons.
 
 BeamRacer's own MSX BIOS starts cartridges, machine-code tapes (`.cas`: what `BLOAD"CAS:",R` loads) and disks (a disk's own
-boot program, or BeamRacer DOS running the `.COM` program named in `AUTOEXEC.BAT` or the disk's only `.COM`). There is no BASIC
-interpreter: a BASIC game (on tape or disk) needs your original ROMs, and when nothing takes over the BIOS shows its own start
-screen saying so. The MSX2 SUB-ROM is BeamRacer's own too (the screen modes, palette, clock and graphics calls games use).
+boot program, or BeamRacer DOS running the `.COM` program named in `AUTOEXEC.BAT` or the disk's only `.COM`). BASIC is built
+in too: BASIC cartridges, BASIC programs on tape (the tape's first file is run, as `RUN"CAS:"` would) and a disk's
+`AUTOEXEC.BAS` run in it, and their `BLOAD`, `LOAD` and `RUN` of further files work. It has no direct mode (no Ok prompt to type
+at), and a few cartridges whose own BASIC extensions (CALL) use the inside of the original BASIC ROM still need your original
+ROMs. When nothing takes over, the BIOS shows its own start screen. The MSX2 SUB-ROM is BeamRacer's own too (the screen modes, palette, clock and graphics calls games use).
 
 A change restarts a running GBA, 32X or Sega CD game; the FDS choice applies from the next disk game loaded.
 
@@ -135,8 +139,13 @@ starts the game the way the original BIOS does: it loads the disc's initial prog
 program for the sub 68000, and answers the BIOS calls games make (CD drive, CD audio, the CD-ROM decoder, subcode, backup
 RAM). It has no CD player or backup RAM manager screen: a music CD or a disc without a game shows a message. Its backup
 RAM layout is BeamRacer's own, so saves made with the original BIOS and with the built-in one do not see each other (use
-the same BIOS setting for a game). It was tested only with BeamRacer's own test disc, not with commercial games
-(unverified).
+the same BIOS setting for a game).
+
+An empty save memory (no saves in it) takes the layout of the BIOS that uses it next: the built-in BIOS formats it in its own
+layout, an original BIOS in Sega's. A game's own format under one BIOS would erase the other BIOS's saves, so the built-in BIOS
+refuses a format while saves in Sega's layout are present, and games then cannot save under the built-in BIOS. When a write
+changes the layout of a Sega CD's save file, the file as it was is kept beside it as `<game>.sav.sega.bak` (Sega's layout) or
+`<game>.sav.beamracer.bak` (the built-in BIOS's), one copy per layout (see [Saves and states](saves-and-states.md)).
 
 ## When the original is required but missing
 
@@ -148,15 +157,15 @@ With "Original only" chosen and no file found:
 - Android: "Cannot run this game", for example "...Import it in the menu (Game Boy Advance > Import gba_bios.bin), or
   choose Auto or Built-in." For the FDS the app asks for the BIOS file.
 - A plugin platform: "<platform> needs <description> (<file>): choose it in Emulation > Platform settings > <platform>, or
-  put it next to the game." (The desktop menu is actually **Emulation > Platforms > <platform> settings...**.)
+  put it next to the game." (The desktop menu is actually **Emulation > Platforms > <platform> settings…**.)
 
 ## Game Boy boot ROMs
 
 - **Emulation > Game Boy > Start games without a boot ROM** (default): the game starts at once, as after the boot ROM.
 - **Start games with BeamRacer's own boot intro**: BeamRacer's own start-up animation.
-- **Original Game Boy boot ROM (none)...** / **Original Game Boy Color boot ROM (none)...**: choose the original file (256
-  or 2304 bytes); the caption then names it. Android: **Original Game Boy boot ROM...**, **Original Game Boy Color boot
-  ROM...**, **Forget the original boot ROMs**.
+- **Original Game Boy boot ROM (none)…** / **Original Game Boy Color boot ROM (none)…**: choose the original file (256
+  or 2304 bytes); the caption then names it. Android: **Original Game Boy boot ROM…**, **Original Game Boy Color boot
+  ROM…**, **Forget the original boot ROMs**.
 
 ## How BIOS identity travels
 

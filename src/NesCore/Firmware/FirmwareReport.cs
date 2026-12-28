@@ -8,8 +8,9 @@ public sealed record FirmwareLine(string Text, bool Heading, bool Ok);
 
 /// <summary>
 /// The library's "BIOS / firmware" section for a system (both apps): per firmware platform, each role with the variants found and
-/// where, verified or not; a set platform says whether its set is complete and what is missing. Empty (the section hidden) when
-/// nothing was found for the system.
+/// where, verified or not; a set platform says whether its set is complete and what is missing; a platform that runs only on
+/// BeamRacer's own firmware (the PC Engine CD's System Card) says so. Empty (the section hidden) when nothing was found for the
+/// system and it has no built-in-only firmware.
 /// </summary>
 public static class FirmwareReport
 {
@@ -21,6 +22,16 @@ public static class FirmwareReport
         foreach (var p in FirmwareCatalog.ForSystem(system))
         {
             var roles = index.Roles(p);
+            if (p.BuiltInOnly != null)
+            {
+                // the one choice there is: the built-in firmware; originals found are listed as not used
+                lines.Add(new(p.Name + " - built-in", true, true));
+                lines.Add(new("    \u2713 " + p.BuiltInOnly, false, true));
+                foreach (var r in roles)
+                    foreach (var f in r.Found.OrderBy(f => f.Variant, StringComparer.Ordinal))
+                        lines.Add(new("    " + r.Role.Name + (f.Variant.Length > 0 ? " [" + f.Variant + "]" : "") + " - " + Where(f.Location) + " (not used: originals are not supported yet)", false, true));
+                continue;
+            }
             if (!roles.Exists(r => r.Present)) continue;
             var missing = index.Missing(p);
             string state = missing.Count == 0 ? "complete" : (p.Coupling == FirmwareCoupling.Set ? "incomplete set, not used" : "incomplete")
@@ -44,6 +55,7 @@ public static class FirmwareReport
         string? best = null;
         foreach (var p in FirmwareCatalog.ForSystem(system))
         {
+            if (p.BuiltInOnly != null) return "BIOS: built-in";
             var roles = index.Roles(p);
             if (!roles.Exists(r => r.Present)) continue;
             var req = roles.Where(r => r.Role.Required).ToList();

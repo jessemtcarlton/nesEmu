@@ -13,6 +13,10 @@ Game Boy and Game Boy Color games do **not** run on this core. A GBA cartridge m
 ARM branch at the entry point (`GbaCartridge.Parse`). GB/GBC games run on the Game Boy core, whose models are only `Auto`, `Dmg`
 and `Cgb` (`src/GbCore/GameBoy.cs`, `enum GbModel`). No GBA-mode (AGB) behaviour of Game Boy games is emulated.
 
+![Game Boy Advance core: the ARM7TDMI, BIOS and DMA on the bus with work RAM, I/O, PPU, APU and the cartridge (ROM, save memory, clock)](../img/diagrams/core-gba.png)
+
+Diagram source: [`diagrams/core-gba.txt`](../diagrams/core-gba.txt); the code it was drawn from is listed under the picture.
+
 ## At a glance
 
 | Item | Value | Source |
@@ -90,7 +94,12 @@ times are in cycles for a 16-bit (32-bit) access.
 - **Open bus** (`Gba.OpenBus`). In ARM state it is the last fetched opcode. In THUMB state the value depends on the PC's region:
   BIOS and OAM combine two halfwords of the fetched word, IWRAM combines the previous and last fetch, and other regions repeat
   the last halfword. While a DMA runs, open bus is the last value the DMA moved (`_dmaLatch`).
-- **ROM past its end** reads the halfword address, because the address lines double as data lines (`RomRead16`).
+- **ROM past its end** reads the halfword address, because the address lines double as data lines (`RomRead16`), except on
+  the Classic NES Series and Famicom Mini (game code starting with F, a power-of-two ROM): their 8 Mbit mask ROM ignores the
+  upper address lines, so the ROM repeats through the pak area (`GbaCartridge.Mirrored`, applied in `RomRead16` and
+  `PeekByte`, so the memory viewer and the BIOS see what the CPU sees). Classic NES Series - Metroid needs it: it takes the pad
+  only when a ROM byte equals the one 3 MB above it. The board is from the gbhwdb database (MR27V810F), not from GBATEK, which
+  lists cartridges as not mirrored (errata entry drafted in `docs/site/errata.md`).
 - **EEPROM addressing.** ROMs of 16 MiB or less answer the EEPROM anywhere in 0D000000-0DFFFFFF. Larger ones answer only in the
   top 256 bytes (`GbaCartridge.IsEepromAddress`).
 - **I/O register model** (`src/GbaCore/Gba.Io.cs`). Every 8/16/32-bit access becomes halfword accesses with a byte mask. Those
@@ -283,7 +292,7 @@ All of these live in `tools/NesTest`. The ROMs are fetched by `scripts/fetch-gba
 | `NesTest gbatest --part roms` | jsmolka gba-tests (`arm`, `thumb`, `memory`, `bios`, `unsafe`, `nes`, `save/none`, `save/sram`, `save/flash64`, `save/flash128`, `ppu/hello`, `ppu/shades`, `ppu/stripes`), FuzzARM (5 ROMs, by picture hash) and ARMWrestler (5 pages, by hash). With `--bios <file>` it also runs on the original BIOS |
 | `NesTest gbatest --part bios [--bios <file>]` | Built-in BIOS functions through real SWIs. With a user BIOS, an A/B comparison of results, registers left behind, interrupt servicing and cycle counts |
 | `NesTest gbatest --part save` / `--part state` | Save-type detection and `.sav` round trips; save states and determinism |
-| `NesTest gbatest --part library --dir <zips> [--dat] [--sample 300] [--seconds 30] [--out]` | Library smoke test, not run by default. Sorts games into boots / blank / black / crash / unsupported |
+| `NesTest gbatest --part library --dir <zips> [--dat] [--sample 300] [--seconds 30] [--out] [--json] [--jobs N] [--list <file>]` | Library smoke test, not run by default. Sorts games into boots / static (the picture never changed: often a hang) / blank / black / crash / unsupported; `--list` runs only the zips named in a file |
 | `NesTest coretest` | The GBA through `IConsoleCore` (`CoreTest.Gba.cs`): determinism, rewind, run-ahead, rollback netplay, movies, RAM search and the achievements map. `CoreTest.Bios.cs` checks that the BIOS id travels with states, movies and netplay |
 
 **Stated results.** GBACORE.md says that 14288 of about 2.25 million single-step tests differ, and only in the multiply C flag.
@@ -316,6 +325,9 @@ Not emulated:
 
 ## Improvements on the original hardware
 
+- **Optional enhancements** ([manual](../manual/enhancements.md)), off by default: "Remove sprite limit" ignores the line's
+  sprite cycle budget (`GbaPpu.Render.cs`); "Overclock CPU" gives the ARM7 extra time after the last visible line
+  (`Gba.Enhance.cs`); "Colour correction" (`LcdColours.Gba`, BeamRacer's own model, unverified against measurements).
 - **No BIOS needed, and faster boot.** The built-in clean-room BIOS skips the logo intro and starts the game at once
   (`Gba.Bios.cs` `Boot`). The user's original BIOS can be used optionally (`GbaBiosFile`).
 - **Automatic save type.** The save type comes from the library ID string. Without one, it is detected from the first access, or

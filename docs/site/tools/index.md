@@ -23,7 +23,8 @@ Back to the [documentation index](../index.md) - [User manual](../manual/index.m
 
 | Tutorial | What it covers | Systems |
 |---|---|---|
-| [Debugger](debugger.md) | Breakpoints, watchpoints, conditions and logpoints, stepping keys, trace log, symbols, code/data logger, memory and PPU viewers | NES only (desktop window; Android debug screen) |
+| [Debugger](debugger.md) | Breakpoints, watchpoints, conditions and logpoints, stepping keys, trace log, symbols, code/data logger, status and the NES's PPU viewers | NES only (desktop window; Android debug screen) |
+| [Viewers](viewers.md) | Memory, pattern and sprite, nametable or background layer, and audio viewers, for every system that offers them | NES, Game Boy, Game Boy Color (desktop) |
 
 ## Playing with others
 
@@ -52,13 +53,14 @@ while another system's game runs.
 
 | Tool | Desktop menu | Android | Systems |
 |---|---|---|---|
-| RAM Search | Tools > RAM Search... (Ctrl+F) | Menu > Game > RAM search… | All (searchable memory) |
-| Cheats | Tools > Cheats... | Menu > Game > Cheats… | NES |
-| Lua | Tools > Lua Script Window... (Ctrl+L) | Menu > Game > Lua script… | NES |
-| TAS Editor | Tools > TAS Editor... and File > Movie > TAS Editor... (hotkey Ctrl+Shift+T) | none | NES |
+| RAM Search | Tools > RAM Search… (Ctrl+F) | Menu > Game > RAM search… | All (searchable memory) |
+| Cheats | Tools > Cheats… | Menu > Game > Cheats… | NES |
+| Lua | Tools > Lua Script Window… (Ctrl+L) | Menu > Game > Lua script… | NES |
+| TAS Editor | Tools > TAS Editor… and File > Movie > TAS Editor… (hotkey Ctrl+Shift+T) | none | NES |
 | Movies | File > Movie | Menu > Movie & netplay | All (fm2 / bk2: see [TAS editor](tas-editor.md)) |
-| Debugger and viewers | Debug menu (Debugger... Ctrl+D) | Menu > Debug > Debugger / viewers… | NES |
+| Debugger | Debug > Debugger… (Ctrl+D) | Menu > Debug > Debugger / viewers… | NES |
+| Viewers | Debug > Memory, Pattern, Nametable and Audio viewers | Menu > Debug > Debugger / viewers… (NES) | NES, Game Boy, Game Boy Color (desktop) |
 | Netplay | Netplay menu | Menu > Movie & netplay > Netplay… | See [Netplay](netplay.md) |
 | RetroAchievements | Tools > RetroAchievements | Menu > RetroAchievements | See [RetroAchievements](achievements.md) |
-| Library | File > Library... (Ctrl+Shift+O) | Menu > Game > Library… | All |
+| Library | File > Library… (Ctrl+Shift+O) | Menu > Game > Library… | All |
 | Patches | File > Patch | Menu > Game > Patch (IPS / UPS / BPS) | All loaded through the ROM loader |

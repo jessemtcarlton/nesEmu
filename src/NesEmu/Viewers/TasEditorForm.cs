@@ -33,8 +33,14 @@ public sealed class TasEditorForm : ViewerForm
     public TasEditor? Editor => Host.Tas;
     public string? ProjectPath => _path;
 
+    readonly ToolTip _tips = Tips.Track(new ToolTip());
+
     public TasEditorForm(EmulatorHost host, Settings settings, Func<bool>? onClose = null) : base(host, "TAS Editor")
     {
+        Disposed += (_, _) => _tips.Dispose(); // the window's one ToolTip
+        _tips.SetToolTip(_record, "On: buttons you press are written at the cursor; off: the input log only plays.");
+        _tips.SetToolTip(_follow, "Keep the playing frame in view.");
+        _tips.SetToolTip(_play, "Play or pause.");
         _settings = settings;
         _closeTas = onClose;
         _roll = new PianoRoll(host) { Dock = DockStyle.Fill };
@@ -46,12 +52,12 @@ public sealed class TasEditorForm : ViewerForm
         file.DropDownItems.Add(new ToolStripMenuItem("&New project (from power on)", null, (_, _) => NewProject(false)));
         file.DropDownItems.Add(new ToolStripMenuItem("New project from the current &state", null, (_, _) => NewProject(true)));
         file.DropDownItems.Add(new ToolStripMenuItem("New project from the last &movie (Movie menu)", null, (_, _) => { if (ConfirmDiscard()) FromLastMovie(); }));
-        file.DropDownItems.Add(new ToolStripMenuItem("&Open movie (.nesmov / .fm2 / .bk2)...", null, (_, _) => OpenProject()) { ShortcutKeys = Keys.Control | Keys.O });
+        file.DropDownItems.Add(new ToolStripMenuItem("&Open movie (.nesmov / .fm2 / .bk2)…", null, (_, _) => OpenProject()) { ShortcutKeys = Keys.Control | Keys.O });
         file.DropDownItems.Add(new ToolStripMenuItem("&Save", null, (_, _) => Save(false)) { ShortcutKeys = Keys.Control | Keys.S });
-        file.DropDownItems.Add(new ToolStripMenuItem("Save &as...", null, (_, _) => Save(true)));
+        file.DropDownItems.Add(new ToolStripMenuItem("Save &as…", null, (_, _) => Save(true)));
         file.DropDownItems.Add(new ToolStripSeparator());
-        file.DropDownItems.Add(new ToolStripMenuItem("Export FCEUX .&fm2...", null, (_, _) => Export(false)));
-        file.DropDownItems.Add(new ToolStripMenuItem("Export BizHawk .&bk2...", null, (_, _) => Export(true)));
+        file.DropDownItems.Add(new ToolStripMenuItem("Export FCEUX .&fm2…", null, (_, _) => Export(false)));
+        file.DropDownItems.Add(new ToolStripMenuItem("Export BizHawk .&bk2…", null, (_, _) => Export(true)));
         file.DropDownItems.Add(new ToolStripSeparator());
         file.DropDownItems.Add(new ToolStripMenuItem("&Close", null, (_, _) => Close()));
 
@@ -63,13 +69,13 @@ public sealed class TasEditorForm : ViewerForm
         edit.DropDownOpening += (_, _) => UpdateUndoItems();
 
         var markers = new ToolStripMenuItem("&Markers");
-        markers.DropDownItems.Add(new ToolStripMenuItem("&Set marker / edit note...", null, (_, _) => EditMarker()) { ShortcutKeys = Keys.Control | Keys.M });
+        markers.DropDownItems.Add(new ToolStripMenuItem("&Set marker / edit note…", null, (_, _) => EditMarker()) { ShortcutKeys = Keys.Control | Keys.M });
         markers.DropDownItems.Add(new ToolStripMenuItem("&Remove marker", null, (_, _) => Do(e => e.RemoveMarker(_roll.SelMin))));
         markers.DropDownItems.Add(new ToolStripMenuItem("&Next marker", null, (_, _) => JumpMarker(true)) { ShortcutKeys = Keys.Control | Keys.PageDown });
         markers.DropDownItems.Add(new ToolStripMenuItem("&Previous marker", null, (_, _) => JumpMarker(false)) { ShortcutKeys = Keys.Control | Keys.PageUp });
 
         var branches = new ToolStripMenuItem("&Branches");
-        branches.DropDownItems.Add(new ToolStripMenuItem("&Save branch...", null, (_, _) => SaveBranch()) { ShortcutKeys = Keys.Control | Keys.B });
+        branches.DropDownItems.Add(new ToolStripMenuItem("&Save branch…", null, (_, _) => SaveBranch()) { ShortcutKeys = Keys.Control | Keys.B });
         branches.DropDownItems.Add(new ToolStripMenuItem("&Load selected branch", null, (_, _) => LoadBranch()));
         branches.DropDownItems.Add(new ToolStripMenuItem("&Delete selected branch", null, (_, _) => DeleteBranch()));
 
@@ -100,9 +106,13 @@ public sealed class TasEditorForm : ViewerForm
         // toolbar: transport, seek, recording
         var bar = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, WrapContents = true, Padding = new Padding(4, 2, 4, 2) };
         var back = new Button { Text = "◀ Frame", AutoSize = true };
+        _tips.SetToolTip(back, "One frame back.");
         var fwd = new Button { Text = "Frame ▶", AutoSize = true };
+        _tips.SetToolTip(fwd, "One frame forward.");
         var start = new Button { Text = "|◀ Start", AutoSize = true };
+        _tips.SetToolTip(start, "Go to frame 0.");
         var go = new Button { Text = "Seek", AutoSize = true };
+        _tips.SetToolTip(go, "Go to the frame typed beside it.");
         back.Click += (_, _) => { var t = Host.FrameRewind(); if (t.Length > 0) _status.Text = t; };
         fwd.Click += (_, _) => { Host.Paused = true; Host.StepFrame(); };
         start.Click += (_, _) => { Host.Paused = true; Host.TasSeek(0); };
@@ -111,11 +121,12 @@ public sealed class TasEditorForm : ViewerForm
         _seekBox.KeyDown += (_, e) => { if (e.KeyCode == Keys.Enter) { SeekFromBox(); e.SuppressKeyPress = true; } };
         _record.CheckedChanged += (_, _) => { lock (Host.EmuLock) if (Editor != null) Editor.Recording = _record.Checked; };
         _follow.CheckedChanged += (_, _) => _roll.FollowCursor = _follow.Checked;
-        bar.Controls.AddRange(new Control[] { start, back, _play, fwd, new Label { Text = "Frame:", AutoSize = true, Margin = new Padding(10, 7, 0, 0) }, _seekBox, go, _record });
+        bar.Controls.AddRange(new Control[] { start, back, _play, fwd, new Label { Text = "Frame", AutoSize = true, Margin = new Padding(10, 7, 0, 0) }, _seekBox, go, _record });
         for (int i = 0; i < 4; i++)
         {
             int p = i;
             _recPad[i] = new CheckBox { Text = "P" + (i + 1), AutoSize = true, Checked = true, Margin = new Padding(4, 6, 0, 0) };
+            _tips.SetToolTip(_recPad[i], $"Record player {i + 1}'s buttons; untick to keep what the log has for them.");
             _recPad[i].CheckedChanged += (_, _) => { lock (Host.EmuLock) if (Editor != null) Editor.RecordPads = _recPad[p].Checked ? Editor.RecordPads | 1 << p : Editor.RecordPads & ~(1 << p); };
             bar.Controls.Add(_recPad[i]);
         }
@@ -130,6 +141,9 @@ public sealed class TasEditorForm : ViewerForm
         var bSave = new Button { Text = "Save", AutoSize = true }; bSave.Click += (_, _) => SaveBranch();
         var bLoad = new Button { Text = "Load", AutoSize = true }; bLoad.Click += (_, _) => LoadBranch();
         var bDel = new Button { Text = "Delete", AutoSize = true }; bDel.Click += (_, _) => DeleteBranch();
+        _tips.SetToolTip(bSave, "Keep the input log and the state at the cursor as a new branch.");
+        _tips.SetToolTip(bLoad, "Go back to the selected branch: its input log and its state (double-click).");
+        _tips.SetToolTip(bDel, "Delete the selected branch.");
         bbar.Controls.AddRange(new Control[] { bSave, bLoad, bDel });
         tb.Controls.Add(_branches); tb.Controls.Add(bbar);
         tabs.TabPages.Add(tm); tabs.TabPages.Add(tb);
@@ -180,13 +194,13 @@ public sealed class TasEditorForm : ViewerForm
         items.Add(I("Cu&t", () => { CopySel(); Do(e => e.Delete(_roll.SelMin, _roll.SelCount)); }, Keys.Control | Keys.X));
         items.Add(new ToolStripSeparator());
         items.Add(I("&Insert frame(s)", () => Do(e => e.Insert(_roll.SelMin, _roll.SelCount)), Keys.Insert));
-        items.Add(I("Insert # frames...", InsertNumber));
+        items.Add(I("Insert # frames…", InsertNumber));
         items.Add(I("&Delete frame(s)", () => Do(e => e.Delete(_roll.SelMin, _roll.SelCount)), Keys.Control | Keys.Delete));
         items.Add(I("Clo&ne frame(s)", () => Do(e => e.Clone(_roll.SelMin, _roll.SelCount)), Keys.Control | Keys.Insert));
         items.Add(I("C&lear input", () => Do(e => e.Clear(_roll.SelMin, _roll.SelCount)), Keys.Delete));
         items.Add(I("&Truncate movie after selection", () => Do(e => e.Truncate(_roll.SelMax + 1))));
         items.Add(new ToolStripSeparator());
-        items.Add(I("Set &marker...", EditMarker));
+        items.Add(I("Set &marker…", EditMarker));
         items.Add(I("Seek &here", () => Host.TasSeek(_roll.SelEnd)));
         items.Add(I("Select &all", () => { int n; lock (Host.EmuLock) n = Editor?.Length ?? 0; _roll.SelStart = 0; _roll.SelEnd = Math.Max(0, n - 1); _roll.Invalidate(); }, Keys.Control | Keys.A));
     }
@@ -445,7 +459,7 @@ public sealed class TasEditorForm : ViewerForm
         try { t = Clipboard.GetText(); } catch { return; }
         int n = 0;
         Do(e => n = e.Paste(_roll.SelMin, t, insert));
-        _status.Text = n > 0 ? $"Pasted {n} frame(s)" : "Clipboard has no input rows (fm2 \"|0|RLDUTSBA|...\" or bk2 \"|..|UDLRSsBA|...\")";
+        _status.Text = n > 0 ? $"Pasted {n} frame(s)" : "Clipboard has no input rows (fm2 \"|0|RLDUTSBA|…\" or bk2 \"|..|UDLRSsBA|…\")";
     }
 
     void InsertNumber()
@@ -524,6 +538,8 @@ public sealed class TasEditorForm : ViewerForm
         var cancel = new Button { Text = "Cancel", Left = 295, Top = 76, Width = 75, DialogResult = DialogResult.Cancel };
         f.Controls.AddRange(new Control[] { l, tb, ok, cancel });
         f.AcceptButton = ok; f.CancelButton = cancel;
+        Tips.Of(f).SetToolTip(ok, "Use the name typed (Enter).");
+        Tips.Of(f).SetToolTip(cancel, "Close without saving anything (Esc).");
         Theme.Apply(f);
         f.AutoScale96();
         return f.ShowDialog(this) == DialogResult.OK ? tb.Text : null;

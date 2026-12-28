@@ -1,0 +1,42 @@
+# The Pokémon Mini core.
+title: Pokémon Mini core
+subtitle: src/PmCore: the Minx CPU (S1C88) on a 24-bit bus; the PRC draws the picture into the LCD controller's RAM
+source: src/PmCore/Pm.cs, Pm.Core.cs, Pm.Memory.cs, Pm.Bios.cs, Pm.Prc.cs, Pm.Lcd.cs, Pm.Timers.cs, Pm.Irq.cs, Pm.Audio.cs, Pm.Eeprom.cs,
+source: Pm.Input.cs, Minx*.cs, PmBios.cs, PmBuiltInBios.cs, PmInputLayout.cs, PmNesPad.cs
+legend iface: where the app plugs in
+legend bios: BIOS (built in, or bios.min)
+
+row
+cpu: Minx CPU | `Minx*.cs` | Epson S1C88, 4 MHz {cpu w=160}
+bios: BIOS (000000h) | `PmBuiltInBios.cs` built in, or the user's bios.min {bios w=200}
+
+row
+bus bus: 24-bit bus: Pm.Memory.cs {memory}
+
+row
+ram: RAM (001000h) | 4 KB, shared with the PRC {memory w=120}
+cart: Cartridge (002100h) | ROM {cart w=120}
+prc: PRC | `Pm.Prc.cs` | map, sprites, frame copy; holds the CPU off the bus {video w=150}
+lcd: LCD controller | `Pm.Lcd.cs` at 20FEh | SED1565-like, 96 x 64 shown, the last 6 frames averaged {video w=160}
+
+row
+group regs: Registers (002000h-0020FFh) {io}
+row
+tim: Timers, interrupts | `Pm.Timers.cs`, `Pm.Irq.cs` | 3 timers, 256 Hz timer, second counter {io w=170}
+snd: Sound | `Pm.Audio.cs` | one square wave from timer 3 {sound w=130}
+port: I/O port | `Pm.Eeprom.cs` | EEPROM saves, rumble, IR (no partner) {io w=150}
+keys: Keys, shock sensor | `Pm.Input.cs` | the input frame's Shake bit is one shake {io w=160}
+end
+
+row fill
+icore: ICartridgeCore | `Pm.Core.cs` | frame, input, states, memory spaces {iface}
+ibios: IBiosCore | `Pm.Bios.cs` | BIOS identity in states, movies and netplay {iface}
+
+cpu -- bus
+bios -- bus
+ram -- bus
+prc -- bus
+lcd -- bus
+regs -- bus
+cart -- bus
+prc -> lcd

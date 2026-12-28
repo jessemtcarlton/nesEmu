@@ -18,15 +18,22 @@ public sealed class CdlForm : ViewerForm
     int _statTick;
     string _statText = "";
 
+    readonly ToolTip _tips = Tips.Track(new ToolTip());
+
     public CdlForm(EmulatorHost host) : base(host, "Code/Data Logger")
     {
+        Disposed += (_, _) => _tips.Dispose(); // the window's one ToolTip
         ClientSize = new Size(780, 520);
         _dbg = DebuggerHub.Acquire(host);
 
         var bar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 38, Padding = new Padding(4, 4, 0, 0) };
         var reset = new Button { Text = "Reset", AutoSize = true };
-        var save = new Button { Text = "Save...", AutoSize = true };
-        var load = new Button { Text = "Load...", AutoSize = true };
+        _tips.SetToolTip(reset, "Forget what was logged so far.");
+        var save = new Button { Text = "Save…", AutoSize = true };
+        var load = new Button { Text = "Load…", AutoSize = true };
+        _tips.SetToolTip(_toggle, "Mark each byte of the game as code or data as the game runs it or reads it.");
+        _tips.SetToolTip(save, "Save the log to a .cdl file.");
+        _tips.SetToolTip(load, "Load a log saved before (.cdl).");
         bar.Controls.AddRange(new Control[] { _toggle, reset, save, load });
         _toggle.Click += (_, _) => Toggle();
         reset.Click += (_, _) => { lock (Host.EmuLock) _dbg.Cdl?.Reset(); _statTick = 0; SafeRefresh(); };
@@ -92,7 +99,7 @@ public sealed class CdlForm : ViewerForm
             DrawMap(cdl);
         }
         _stats.Text = (on ? "LOGGING\n" : "Stopped\n") + _statText;
-        if (_status.Text.Length == 0 || _status.Text == "Idle") _status.Text = on ? "Logging..." : "Stopped";
+        if (_status.Text.Length == 0 || _status.Text == "Idle") _status.Text = on ? "Logging…" : "Stopped";
     }
 
     void DrawMap(Cdl cdl)

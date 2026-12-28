@@ -87,9 +87,12 @@ public sealed partial class GwCpu
                     Skip = s > 15;
                     break;
                 }
-            case >= 0x40 and <= 0x4F:                           // LB: BL3, BL2 <- I3 xor I2; BL1, BL0 <- I3, I2; BM1, BM0 <- I1, I0
+            case >= 0x40 and <= 0x4F:                           // LB: BL3, BL2 <- I3 or I2; BL1, BL0 <- I3, I2; BM1, BM0 <- I1, I0
                 {
-                    int i3 = (op >> 3) & 1, i2 = (op >> 2) & 1, x = i3 ^ i2;
+                    // The data book's circled plus is read as OR (words 0, D, E, F), not XOR (0, D, E, 3): Turtle Bridge's ACL clear
+                    // runs each file down from the word LB E gives, and only with F does it clear whole files, as it does file 7
+                    // with LBL; with 3, Turtle Bridge, Oil Panic and Rain Shower never start a game (GWCORE.md).
+                    int i3 = (op >> 3) & 1, i2 = (op >> 2) & 1, x = i3 | i2;
                     Bl = (x << 3) | (x << 2) | (i3 << 1) | i2;
                     Bm = (Bm & 4) | (op & 3);
                     break;

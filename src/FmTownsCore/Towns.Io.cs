@@ -29,10 +29,13 @@ public sealed partial class Towns
 
     /// <summary>Sees every byte port access (port, value, write): the investigation tools' trace; null normally.</summary>
     [NonState] public Action<ushort, byte, bool>? IoTrace;
+    /// <summary>Replaces what a port read returns (the investigation tools' experiments; null normally).</summary>
+    [NonState] public Func<ushort, byte, byte>? InFilter;
 
     public byte In8(ushort port)
     {
         byte v = InPort(port);
+        if (InFilter != null) v = InFilter(port, v);
         IoTrace?.Invoke(port, v, false);
         return v;
     }

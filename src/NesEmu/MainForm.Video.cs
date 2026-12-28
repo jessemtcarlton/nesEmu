@@ -8,7 +8,7 @@ namespace NesEmu;
 /// and the REC indicator in the status bar.</summary>
 public sealed partial class MainForm
 {
-    readonly ToolStripMenuItem _videoItem = new("Record &video...");
+    readonly ToolStripMenuItem _videoItem = new("Record &video…");
     readonly ToolStripMenuItem _videoOptions = new("Video &options");
     /// <summary>"REC 1:23" while recording (magenta: red is the slowdown mark's alone).</summary>
     readonly ToolStripStatusLabel _recLabel = new() { Text = "", ForeColor = Theme.Magenta, Visible = false };
@@ -17,12 +17,12 @@ public sealed partial class MainForm
     {
         _videoItem.Click += (_, _) => { if (Host.RecordingVideo) StopVideo(); else RecordVideoAs(); };
         file.DropDownItems.Add(_videoItem);
-        file.DropDownItems.Add(new ToolStripMenuItem("Render &movie to video...", null, (_, _) => RenderMovieToVideo()));
+        file.DropDownItems.Add(new ToolStripMenuItem("Render &movie to video…", null, (_, _) => RenderMovieToVideo()));
         BuildVideoOptions();
         file.DropDownItems.Add(_videoOptions);
         file.DropDownItems.Add(new ToolStripMenuItem("Open videos folder", null, (_, _) =>
         {
-            try { var d = VideoDir(); Directory.CreateDirectory(d); System.Diagnostics.Process.Start("explorer.exe", d); } catch { } // cosmetic: nothing to report
+            ShellOpen.Folder(VideoDir(), create: true);
         }));
         file.DropDownItems.Add(new ToolStripSeparator());
         file.DropDownOpening += (_, _) => RefreshVideoUi();
@@ -118,7 +118,7 @@ public sealed partial class MainForm
     void RefreshVideoUi()
     {
         bool rec = Host.RecordingVideo;
-        _videoItem.Text = rec ? "Stop &video recording" : "Record &video...";
+        _videoItem.Text = rec ? "Stop &video recording" : "Record &video…";
         _videoItem.ShortcutKeyDisplayString = _inputMap.HotkeyText(Hotkey.RecordVideo);
         _videoOptions.Enabled = !rec;
         UpdateRecLabel();
@@ -133,7 +133,7 @@ public sealed partial class MainForm
         if (_recLabel.Text != t) _recLabel.Text = t;
         _recLabel.ToolTipText = Host.VideoPath + (v.DroppedFrames > 0 ? "\nFrames were dropped: the encoder could not keep up (try a smaller size or Raw pixels)" : "");
         _recLabel.ForeColor = v.DroppedFrames > 0 ? Theme.Amber : Theme.Magenta;
-        _recLabel.Visible = true;
+        _recLabel.Visible = !HintHoldsStatusLine; // a menu description that holds the status line hides the REC field too (MenuHints)
     }
 
     // ------------------------------------------------------------------ movie to video

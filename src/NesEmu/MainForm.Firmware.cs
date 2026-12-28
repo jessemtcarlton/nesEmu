@@ -13,10 +13,22 @@ public sealed partial class MainForm
         bool usable = FirmwareReport.HasUsable(platform, idx);
         item.Enabled = usable || item.Checked; // a chosen source stays selectable, so the menu shows what is set
         var p = FirmwareCatalog.Platform(platform);
-        item.ToolTipText = usable ? "Found in the library folders (File > Library)."
+        // the reason is in the label: a disabled item shows no tooltip (MenuHints)
+        // a chosen source that is not usable stays selectable, and its label says why it is not usable
+        SetReason(item, usable ? null
             : p != null && idx.Missing(p) is { Count: > 0 } missing && idx.For(platform).Count > 0
-                ? "The library holds an incomplete set: missing " + string.Join(", ", missing.Select(m => m.Name)) + "."
-                : "No copy was found in the library folders: open File > Library to scan them.";
+                ? "incomplete set, missing " + string.Join(", ", missing.Select(m => m.Name))
+                : "no copy in the library folders (File > Library scans them)");
+        item.ToolTipText = "The copy from the library folders (File > Library).";
+    }
+
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ToolStripItem, string> LabelBases = new();
+
+    /// <summary>Puts a reason after an item's label, or takes it off. The label the item had first is the base.</summary>
+    static void SetReason(ToolStripItem item, string? reason)
+    {
+        string text = LabelBases.GetValue(item, i => i.Text ?? "");
+        item.Text = reason == null ? text : text + " - " + reason;
     }
 
     /// <summary>Whether a platform's "From library" choice would be enabled now (selftest).</summary>

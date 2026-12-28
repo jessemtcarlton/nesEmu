@@ -5,12 +5,27 @@
   "maker": "Nintendo",
   "status": "done",
   "summary": "Clean-room S1C88 CPU, PRC, timers, sound, EEPROM and a built-in BIOS; in both apps with BIOS choice, rumble, shake and a small handheld frame.",
+  "core": "cores/pokemini.md",
   "variants": [
     {
       "name": "Pokémon Mini",
       "status": "done"
     }
   ],
-  "compat": [],
-  "compare": ["pm"]
+  "compat": [
+    "pokemini"
+  ],
+  "compare": [
+    "pm"
+  ],
+  "tests": [
+    {
+      "suite": "Game sweep (No-Intro Pokémon Mini set, 16 games, 3000 frames each, scripted A / C / Right)",
+      "command": "NesTest pmtest --part games --roms <dir> --json docs/site/data/compat/pokemini.json",
+      "result": "16 / 16 ok (lit, picture changing, sound)",
+      "passed": 16,
+      "total": 16,
+      "source": "pmtest run on branch real-rom-sweeps, 2026-12-27"
+    }
+  ]
 }

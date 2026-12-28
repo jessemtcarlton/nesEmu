@@ -1,0 +1,381 @@
+{
+  "set": "segacd-bios",
+  "name": "Sega CD / Mega-CD (the user's BIOS files: bios_CD_U/E/J.bin)",
+  "date": "2026-12-23",
+  "tool": "NesTest compat, 60 s per game, scripted input, --mcdbios (the user's BIOS files)",
+  "source": "NesTest compat --json",
+  "games": [
+    {
+      "title": "Advanced Dungeons & Dragons - Eye of the Beholder",
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios C6D10268 sub PC 005F7C 2.20 ms/frame (worst 11.7)"
+    },
+    {
+      "title": "Adventures of Batman & Robin, The",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 1106 bios C6D10268 sub PC 000604 1.69 ms/frame (worst 2.3)"
+    },
+    {
+      "title": "Adventures of Willy Beamish, The",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 594 frames (a fade) bios C6D10268 sub PC 002E2A 1.82 ms/frame (worst 3.0)"
+    },
+    {
+      "title": "After Burner III",
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios C6D10268 sub PC 0101DE 1.73 ms/frame (worst 2.7)"
+    },
+    {
+      "title": "AH-3 Thunderstrike",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 574 frames (a fade) display off at end bios C6D10268 sub PC 00602A 1.53 ms/frame (worst 2.8)"
+    },
+    {
+      "title": "Amazing Spider-Man vs. The Kingpin, The",
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios C6D10268 sub PC 000600 1.88 ms/frame (worst 3.0)"
+    },
+    {
+      "title": "Android Assault - The Revenge of Bari-Arm",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 2575 bios C6D10268 sub PC 0061EC 1.71 ms/frame (worst 2.6)"
+    },
+    {
+      "title": "Batman Returns",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end bios C6D10268 sub PC 064F06 2.05 ms/frame (worst 3.1)"
+    },
+    {
+      "title": "Championship Soccer '94",
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios C6D10268 sub PC 0081DA 1.64 ms/frame (worst 2.7)"
+    },
+    {
+      "title": "Dark Wizard",
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios C6D10268 sub PC 04892C 1.65 ms/frame (worst 2.9)"
+    },
+    {
+      "title": "Demolition Man",
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios C6D10268 sub PC 00060E 2.08 ms/frame (worst 19.2)"
+    },
+    {
+      "title": "Dragon's Lair",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 1126 bios C6D10268 sub PC 009332 1.88 ms/frame (worst 38.8)"
+    },
+    {
+      "title": "Dune",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 1031 bios C6D10268 sub PC 0005EE 2.54 ms/frame (worst 199.1)"
+    },
+    {
+      "title": "Dungeon Explorer",
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios C6D10268 sub PC 001CE6 1.70 ms/frame (worst 14.3)"
+    },
+    {
+      "title": "Dungeon Master II - Skullkeep",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 2008 bios C6D10268 sub PC 00C788 1.78 ms/frame (worst 12.4)"
+    },
+    {
+      "title": "Earthworm Jim - Special Edition",
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios C6D10268 sub PC 006074 1.88 ms/frame (worst 7.1)"
+    },
+    {
+      "title": "Ecco - The Tides of Time",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 2692 bios C6D10268 sub PC 00060E 1.95 ms/frame (worst 9.6)"
+    },
+    {
+      "title": "Ecco the Dolphin",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 562 frames (a fade) bios C6D10268 sub PC 009B7A 2.00 ms/frame (worst 14.6)"
+    },
+    {
+      "title": "Eternal Champions - Challenge from the Dark Side",
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios C6D10268 sub PC 00C622 1.77 ms/frame (worst 12.2)"
+    },
+    {
+      "title": "Fatal Fury Special",
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios C6D10268 sub PC 00891A 1.87 ms/frame (worst 9.3)"
+    },
+    {
+      "title": "Final Fight CD",
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios C6D10268 sub PC 006834 1.93 ms/frame (worst 4.3)"
+    },
+    {
+      "title": "Final Fight CD (Enhanced Colors)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios 550F30BB sub PC 008E28 1.92 ms/frame (worst 3.0)"
+    },
+    {
+      "title": "Flashback - The Quest for Identity",
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios C6D10268 sub PC 001CFA 1.82 ms/frame (worst 3.7)"
+    },
+    {
+      "title": "Flink",
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios C6D10268 sub PC 014910 1.78 ms/frame (worst 3.3)"
+    },
+    {
+      "title": "Formula One World Championship - Beyond the Limit",
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios C6D10268 sub PC 00621C 1.89 ms/frame (worst 4.1)"
+    },
+    {
+      "title": "Heart of the Alien - Out of This World Parts I and II",
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios C6D10268 sub PC 00B18A 1.89 ms/frame (worst 2.8)"
+    },
+    {
+      "title": "Keio Flying Squadron",
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios C6D10268 sub PC 005F34 2.07 ms/frame (worst 12.7)"
+    },
+    {
+      "title": "Lords of Thunder",
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios C6D10268 sub PC 0061C2 1.87 ms/frame (worst 3.1)"
+    },
+    {
+      "title": "Lunar - Eternal Blue",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end bios C6D10268 sub PC 01D6AC 1.52 ms/frame (worst 2.7)"
+    },
+    {
+      "title": "Lunar - Eternal Blue (Unworked)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end bios C6D10268 sub PC 00EFE8 1.91 ms/frame (worst 2.8)"
+    },
+    {
+      "title": "Lunar - The Silver Star",
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios C6D10268 sub PC 01019C 1.43 ms/frame (worst 2.5)"
+    },
+    {
+      "title": "Mickey Mania - The Timeless Adventures of Mickey Mouse",
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios C6D10268 sub PC 008946 1.82 ms/frame (worst 2.8)"
+    },
+    {
+      "title": "Mortal Kombat",
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios C6D10268 sub PC 00060A 1.68 ms/frame (worst 2.8)"
+    },
+    {
+      "title": "NBA Jam",
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios C6D10268 sub PC 0060C0 1.73 ms/frame (worst 3.1)"
+    },
+    {
+      "title": "NHL '94",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 574 frames (a fade) bios C6D10268 sub PC 00060E 1.81 ms/frame (worst 3.4)"
+    },
+    {
+      "title": "Night Trap (Disc 1)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end bios C6D10268 sub PC 0012C6 1.66 ms/frame (worst 3.1)"
+    },
+    {
+      "title": "Night Trap (Disc 2)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 1801 display off at end bios C6D10268 sub PC 0012AE 1.70 ms/frame (worst 2.7)"
+    },
+    {
+      "title": "Panic!",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 2406 bios C6D10268 sub PC 006214 1.71 ms/frame (worst 2.8)"
+    },
+    {
+      "title": "Pitfall - The Mayan Adventure",
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios C6D10268 sub PC 00602C 1.73 ms/frame (worst 3.0)"
+    },
+    {
+      "title": "Popful Mail",
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios C6D10268 sub PC 006E94 1.37 ms/frame (worst 2.9)"
+    },
+    {
+      "title": "Prize Fighter (Disc 1)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios C6D10268 sub PC 007A82 1.63 ms/frame (worst 26.1)"
+    },
+    {
+      "title": "Prize Fighter (Disc 2)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios C6D10268 sub PC 007A82 1.72 ms/frame (worst 39.7)"
+    },
+    {
+      "title": "Rise of the Dragon",
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios C6D10268 sub PC 006056 2.66 ms/frame (worst 229.7)"
+    },
+    {
+      "title": "Road Avenger",
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios C6D10268 sub PC 00060E 1.74 ms/frame (worst 9.0)"
+    },
+    {
+      "title": "Road Rash",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 93 frames (a fade) bios C6D10268 sub PC 001D2A 1.86 ms/frame (worst 9.7)"
+    },
+    {
+      "title": "Robo Aleste",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end bios C6D10268 sub PC 010BCE 1.89 ms/frame (worst 6.6)"
+    },
+    {
+      "title": "Samurai Shodown",
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios C6D10268 sub PC 009976 1.74 ms/frame (worst 12.3)"
+    },
+    {
+      "title": "Secret of Monkey Island, The",
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios C6D10268 sub PC 0234EE 1.76 ms/frame (worst 6.4)"
+    },
+    {
+      "title": "Shining Force CD",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 1144 bios C6D10268 sub PC 00060E 1.64 ms/frame (worst 6.5)"
+    },
+    {
+      "title": "Silpheed",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end bios C6D10268 sub PC 011EDA 1.68 ms/frame (worst 18.8)"
+    },
+    {
+      "title": "Snatcher",
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios 550F30BB sub PC 006156 1.98 ms/frame (worst 10.6)"
+    },
+    {
+      "title": "Sol-Feace",
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios C6D10268 sub PC 00060E 1.83 ms/frame (worst 4.3)"
+    },
+    {
+      "title": "Sonic the Hedgehog CD",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 2123 display off at end bios C6D10268 sub PC 007704 1.71 ms/frame (worst 3.4)"
+    },
+    {
+      "title": "Sonic the Hedgehog CD++",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 2123 display off at end bios C6D10268 sub PC 007704 1.67 ms/frame (worst 2.8)"
+    },
+    {
+      "title": "Soul Star",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end bios C6D10268 sub PC 0064FC 1.80 ms/frame (worst 3.4)"
+    },
+    {
+      "title": "Terminator, The",
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios C6D10268 sub PC 00633E 1.86 ms/frame (worst 3.2)"
+    },
+    {
+      "title": "Third World War",
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios C6D10268 sub PC 006734 1.93 ms/frame (worst 3.1)"
+    },
+    {
+      "title": "Time Gal",
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios C6D10268 sub PC 00060E 1.76 ms/frame (worst 2.4)"
+    },
+    {
+      "title": "Vay",
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios C6D10268 sub PC 007462 1.88 ms/frame (worst 2.7)"
+    },
+    {
+      "title": "Wing Commander",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end bios C6D10268 sub PC 013052 1.84 ms/frame (worst 2.7)"
+    },
+    {
+      "title": "Wonder Dog",
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios C6D10268 sub PC 02274E 1.34 ms/frame (worst 2.7)"
+    },
+    {
+      "title": "WWF Rage in the Cage",
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios C6D10268 sub PC 00060E 1.80 ms/frame (worst 2.4)"
+    }
+  ]
+}
