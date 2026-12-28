@@ -31,8 +31,16 @@ public abstract class StrictRules
     /// (it is then not a read of uninitialised RAM). Asked before <see cref="Access"/> is told of the same read.</summary>
     public virtual bool DummyRead(int cpu, long address) => false;
 
+    /// <summary>The monitor stops: a rule that hooked its core (to see writes the processor's hook does not) lets go here.</summary>
+    public virtual void Detach() { }
+
     /// <summary>A frame has ended (sprite limits and other per-frame checks).</summary>
     public virtual void Frame(StrictMonitor m) { }
+
+    /// <summary>The opcode at <paramref name="pc"/> of processor <paramref name="cpu"/> decodes to <paramref name="text"/>: true when it
+    /// is to be reported as undefined or unofficial. The default asks <see cref="IsIllegal"/>; a core whose own firmware uses an
+    /// undefined opcode on purpose (an emulator trap) leaves it out here.</summary>
+    public virtual bool IsIllegalAt(int cpu, long pc, string text) => IsIllegal(text);
 
     /// <summary>An opcode decodes to <paramref name="text"/>: true when it is undefined or unofficial.
     /// The default knows the shared disassemblers' marks ("db", "*" for the 6502's unofficial opcodes, "DC.W", "ILLEGAL").</summary>
@@ -41,9 +49,10 @@ public abstract class StrictRules
         || text.StartsWith("ILLEGAL", StringComparison.Ordinal) || text.StartsWith("UND", StringComparison.Ordinal);
 
     /// <summary>Counts the sprites on each line from <paramref name="sprites"/> and reports each line above
-    /// <paramref name="limit"/> (the first such line of the frame only, so a busy scene gives one warning; each line once). Lines outside
-    /// 0..<paramref name="height"/>-1 do not count.</summary>
-    protected static void SpriteLines(StrictMonitor m, ISpriteInspector sprites, int height, int limit, string chip)
+    /// <paramref name="limit"/> as information, since many games flicker their sprites by design (the first such line of the frame
+    /// only, so a busy scene gives one warning; each line once). Lines outside 0..<paramref name="height"/>-1 do not count, nor
+    /// sprites <paramref name="listed"/> says the chip never reaches (past the end of the sprite table, out of the link list).</summary>
+    protected static void SpriteLines(StrictMonitor m, ISpriteInspector sprites, int height, int limit, string chip, Func<int, bool>? listed = null)
     {
         ArgumentNullException.ThrowIfNull(m);
         ArgumentNullException.ThrowIfNull(sprites);
@@ -52,6 +61,7 @@ public abstract class StrictRules
         int n = sprites.SpriteCount;
         for (int i = 0; i < n; i++)
         {
+            if (listed != null && !listed(i)) continue;
             sprites.GetSprite(i, out var s);
             if (s.Height <= 0) continue;
             int top = Math.Max(0, s.Y), bottom = Math.Min(lines.Length, s.Y + s.Height);
@@ -61,7 +71,7 @@ public abstract class StrictRules
         {
             if (lines[y] <= limit) continue;
             if (m.IsNew(StrictKind.SpriteLimit, 0, -1, y))
-                m.Report(StrictKind.SpriteLimit, 0, -1, y, $"{lines[y]} sprites on line {y}: the {chip} draws {limit}, the rest are not drawn");
+                m.Report(StrictKind.SpriteLimit, 0, -1, y, $"{lines[y]} sprites on line {y}: the {chip} draws {limit}, the rest are not drawn", info: true);
             return;
         }
     }

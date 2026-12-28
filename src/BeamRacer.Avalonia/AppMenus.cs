@@ -43,6 +43,8 @@ static partial class AppMenus
         file.Items.Add(new MenuNode { Text = "Screens_hot", Click = c.Screenshot, Enabled = Loaded, Shortcut = () => Key(Hotkey.Screenshot) });
         file.Items.Add(MovieMenu(c));
         file.Items.Add(MenuNode.Separator());
+        VideoItems(c, file); // AppMenus.Video.cs
+        file.Items.Add(MenuNode.Separator());
         file.Items.Add(new MenuNode { Text = "E_xit", Click = c.Ui.Exit });
 
         var emu = new MenuNode { Text = "_Emulation" };
@@ -79,6 +81,7 @@ static partial class AppMenus
         emu.Items.Add(MenuNode.Separator());
         emu.Items.Add(Toggle(c, "NES: emulate OAM corruption", SystemScope.Nes, x => x.EmulateOamCorruption, (x, v) => x.EmulateOamCorruption = v, (h, x) => h.EmulateOamCorruption = x.EmulateOamCorruption));
         emu.Items.Add(Toggle(c, "Game Boy: boot intro", SystemScope.GameBoy, x => x.GameBoyBootIntro, (x, v) => x.GameBoyBootIntro = v, (h, x) => h.GbBootIntro = x.GameBoyBootIntro));
+        emu.Items.Add(GameBoySensorsMenu(c));
         emu.Items.Add(Toggle(c, "Master System: FM sound unit", SystemScope.Sega8, x => x.SmsFm, (x, v) => x.SmsFm = v, (h, x) => h.SmsFmSetting = x.SmsFm));
         emu.Items.Add(Toggle(c, "Master System: Light Phaser", SystemScope.Sega8, x => x.SmsPhaser, (x, v) => x.SmsPhaser = v, (h, x) => { h.SmsPhaserSetting = x.SmsPhaser; c.RefreshPointer(); }));
         emu.Items.Add(Toggle(c, "Mega Drive: six-button pad", SystemScope.MegaDrive, x => x.MdSixButton, (x, v) => x.MdSixButton = v, (h, x) => h.MdSixButtonSetting = x.MdSixButton));
@@ -137,11 +140,19 @@ static partial class AppMenus
         }
         view.Items.Add(gbPalette);
         view.Items.Add(TvFrameMenu(c));
+        view.Items.Add(new MenuNode { Text = DisplaySettingsModel.MenuText.Replace('&', '_'), Click = c.Ui.ShowDisplaySettings, Description = DisplaySettingsModel.MenuDescription });
         var renderer = new MenuNode { Text = "_Renderer" };
         renderer.Items.Add(new MenuNode { Text = "_GPU shaders (Skia, preview)", Checked = () => s.Settings.SkiaShaders, Click = () => c.SetRenderer(true),
             Description = "The Windows app's filter shaders, run by Skia on the GPU (the CPU filters without one)." });
         renderer.Items.Add(new MenuNode { Text = "_CPU filters", Checked = () => !s.Settings.SkiaShaders, Click = () => c.SetRenderer(false),
             Description = "The CPU filters, scaled by the window." });
+        renderer.Items.Add(MenuNode.Separator());
+        foreach (var (mode, name) in EmulatorHost.SyncChoices)
+        {
+            var m = mode;
+            renderer.Items.Add(new MenuNode { Text = name, Checked = () => host.Sync == m, Click = () => c.SetSync(m),
+                Enabled = () => m != EmulatorHost.SyncMode.Display || VBlankPresenter.Supported, DisabledReason = () => " - no display clock on this system yet" });
+        }
         view.Items.Add(renderer);
         view.Items.Add(new MenuNode { Text = "Show _FPS", Checked = () => s.Settings.ShowFps, Click = c.ToggleFps, Description = "The frames per second in the picture's top-left corner." });
         view.Items.Add(OsdMenu(c));
@@ -155,12 +166,14 @@ static partial class AppMenus
         tools.Items.Add(new MenuNode { Text = "_Restart the Lua script", Click = c.RestartLua, Enabled = () => c.LuaPath != null && !host.Hardcore });
         tools.Items.Add(new MenuNode { Text = "_Stop the Lua script", Click = c.StopLua, Enabled = () => host.Lua.Running });
         tools.Items.Add(MenuNode.Separator());
+        foreach (var item in CheatTools(c)) tools.Items.Add(item); // AppMenus.Tools.cs
+        tools.Items.Add(MenuNode.Separator());
         tools.Items.Add(AchievementsMenu(c));
 
         var help = new MenuNode { Text = "_Help" };
         help.Items.Add(new MenuNode { Text = "BeamRacer _help…", Click = () => c.Ui.ShowHelp(""), Shortcut = () => "F1" }); // HelpWindow.cs, offline
         help.Items.Add(new MenuNode { Text = "_About BeamRacer", Click = () => c.Ui.Status($"{NesCore.BuildInfo.Line}, cross-platform preview on {Environment.OSVersion.Platform}, {s.Host.AudioInfo}") });
-        return [file, emu, view, input, tools, NetplayMenu(c), help];
+        return [file, emu, view, input, tools, DebugMenu(c), NetplayMenu(c), help];
     }
 
     /// <summary>View &gt; TV frame: the styles, the glass, and the handheld games' own frame (shell colour, backlight), as the
@@ -319,10 +332,52 @@ static partial class AppMenus
         ra.Items.Add(MenuNode.Separator());
         ra.Items.Add(new MenuNode { Text = "_Hardcore mode", Checked = () => c.Session.Settings.RaHardcore, Click = c.RaToggleHardcore, Enabled = () => h.Achievements != null, DisabledReason = () => Off,
             Description = "Unlocks count as hardcore; loading states, rewind, cheats and the debugger are off." });
+        var notify = new MenuNode { Text = AchievementToasts.MenuText.Replace('&', '_') };
+        for (int i = 0; i < AchievementToasts.Choices.Length; i++)
+        {
+            int mode = i;
+            notify.Items.Add(new MenuNode { Text = AchievementToasts.Choices[i].Replace('&', '_'), Checked = () => c.Toasts.Mode == mode, Click = () => c.RaSetNotify(mode),
+                Enabled = () => AchievementToasts.Offered || mode == NesEmu.Settings.RaNotifyInGame, DisabledReason = () => " - " + AchievementToasts.NotWindows,
+                Description = mode == 0 ? AchievementToasts.WindowsTip : null });
+        }
+        notify.Items.Add(MenuNode.Separator());
+        notify.Items.Add(new MenuNode { Text = AchievementToasts.UnregisterText.Replace('&', '_'), Click = c.RaRemoveToastRegistration, Enabled = AchievementToasts.IsRegistered,
+            DisabledReason = () => " - " + (AchievementToasts.Offered ? AchievementToasts.NothingRegistered : AchievementToasts.NotWindows), Description = AchievementToasts.UnregisterTip });
+        ra.Items.Add(notify);
         ra.Items.Add(MenuNode.Separator());
         ra.Items.Add(new MenuNode { Text = "_Achievements & leaderboards…", Click = c.Ui.ShowAchievements, Enabled = () => h.Achievements != null, DisabledReason = () => Off,
             Description = "This game's achievements and leaderboards, and your RetroAchievements login." });
         return ra;
+    }
+
+    /// <summary>Emulation &gt; Game Boy: camera and tilt, as the Windows app's Game Boy menu (the shared GbSensorsModel's texts).</summary>
+    static MenuNode GameBoySensorsMenu(AppCommands c)
+    {
+        var p = c.Session.Settings.GameBoySensors;
+        static string U(string t) => t.Replace('&', '_');
+        var m = new MenuNode { Text = "Game Boy: camera and _tilt", Systems = SystemScope.GameBoy };
+        var camera = new MenuNode { Text = U(GbSensorsModel.CameraMenu), Systems = SystemScope.GameBoy, Description = GbSensorsModel.CameraTip };
+        camera.Items.Add(new MenuNode { Text = U(GbSensorsModel.WebcamItem), Checked = () => p.CameraSource == "camera", Click = () => c.SetCameraSource("camera"),
+            Enabled = () => OperatingSystem.IsWindows(), DisabledReason = () => " - " + GbSensorsModel.NoWebcamHere });
+        camera.Items.Add(new MenuNode { Text = "_Picture file…", Label = () => U(c.Sensors.PictureItem), Checked = () => p.CameraSource == "image", Click = c.PickCameraImage });
+        camera.Items.Add(new MenuNode { Text = U(GbSensorsModel.PatternItem), Checked = () => p.CameraSource == "pattern", Click = () => c.SetCameraSource("pattern") });
+        camera.Items.Add(MenuNode.Separator());
+        camera.Items.Add(new MenuNode
+        {
+            Text = "Webcam _device", LiveText = () => U(GbSensorsModel.DevicesText(GbSensorsModel.Webcams())),
+            Dynamic = () =>
+            {
+                var list = GbSensorsModel.Webcams();
+                return list.Count < 2 ? [] : list.Select(d => new MenuNode { Text = d.Name.Replace("_", "__", StringComparison.Ordinal), Checked = () => c.Sensors.IsDevice(d, list), Click = () => c.SetCameraDevice(d.Id) });
+            },
+        });
+        camera.Items.Add(new MenuNode { Text = U(GbSensorsModel.MirrorItem), Checked = () => p.CameraMirror, Click = c.ToggleCameraMirror });
+        camera.Items.Add(new MenuNode { Text = U(GbSensorsModel.ReleaseItem), Checked = () => p.ReleaseCameraWhenMinimised, Click = c.ToggleCameraRelease });
+        m.Items.Add(camera);
+        m.Items.Add(new MenuNode { Text = U(GbSensorsModel.TiltItem), Systems = SystemScope.GameBoy, Click = c.Ui.ShowTiltControls, Description = GbSensorsModel.TiltTip });
+        m.Items.Add(new MenuNode { Text = U(GbSensorsModel.MotionItem), Systems = SystemScope.GameBoy, Checked = () => p.TiltControllerMotion, Click = c.ToggleTiltMotion, Description = GbSensorsModel.MotionTip });
+        m.Items.Add(new MenuNode { Text = U(GbSensorsModel.LevelItem), Systems = SystemScope.GameBoy, Click = () => c.Session.Host.PadMotion.RequestLevel(), Description = "Hold the controller the way you want to play, then choose this." });
+        return m;
     }
 
     /// <summary>Netplay, as the Windows app's menu.</summary>

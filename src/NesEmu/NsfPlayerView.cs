@@ -1,6 +1,5 @@
 using NesCore;
 using NesCore.Nsf;
-using System.Globalization;
 
 namespace NesEmu;
 
@@ -13,7 +12,6 @@ namespace NesEmu;
 /// </summary>
 sealed class NsfPlayerView : UserControl
 {
-    static readonly string[] ApuNames = { "Pulse 1", "Pulse 2", "Triangle", "Noise", "DMC" };
     static readonly Color[] MeterColors =
     {
         Color.FromArgb(0xE0, 0x50, 0x50), Color.FromArgb(0xE0, 0x90, 0x40), Color.FromArgb(0x50, 0xC0, 0x60),
@@ -21,6 +19,7 @@ sealed class NsfPlayerView : UserControl
     };
 
     readonly EmulatorHost _host;
+    readonly NsfPlayerModel _m;
     readonly Action _togglePause, _showAudioViewer;
     readonly Action<string> _status;
     readonly Label _title = new() { AutoSize = true, Font = new Font("Segoe UI", 16f, FontStyle.Bold), Margin = new Padding(0, 0, 0, 2) };
@@ -79,6 +78,7 @@ sealed class NsfPlayerView : UserControl
     public NsfPlayerView(EmulatorHost host, Action togglePause, Action showAudioViewer, Action<string> status)
     {
         _host = host; _togglePause = togglePause; _showAudioViewer = showAudioViewer; _status = status;
+        _m = new NsfPlayerModel(host);
         Font = Theme.UiFont;
         BackColor = Theme.Night;
         ForeColor = Theme.Ink;
@@ -86,10 +86,11 @@ sealed class NsfPlayerView : UserControl
         var head = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, Padding = new Padding(10, 8, 10, 4) };
         head.Controls.AddRange(new Control[] { _title, _artist, _copyright, _info });
 
-        _tracks.Columns.Add("#", 36, HorizontalAlignment.Right);
-        _tracks.Columns.Add("Title", 300);
-        _tracks.Columns.Add("Length", 64, HorizontalAlignment.Right);
-        Tips.Columns(_tracks, _tips, "The song's number in the file.", "The song's title, when the file names it.", "How long the song plays, when the file says.");
+        var cols = NsfPlayerModel.Columns;
+        _tracks.Columns.Add(cols[0].Header, (int)cols[0].Width, HorizontalAlignment.Right);
+        _tracks.Columns.Add(cols[1].Header, (int)cols[1].Width);
+        _tracks.Columns.Add(cols[2].Header, (int)cols[2].Width, HorizontalAlignment.Right);
+        Tips.Columns(_tracks, _tips, cols[0].Tip, cols[1].Tip, cols[2].Tip);
         _tracks.ItemActivate += (_, _) => { if (_tracks.SelectedIndices.Count > 0) _host.NsfPlay(_tracks.SelectedIndices[0]); };
         _tracks.Resize += (_, _) => FitColumns();
 
@@ -112,16 +113,12 @@ sealed class NsfPlayerView : UserControl
 
         var transport = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 7, RowCount = 1, AutoSize = true, Padding = new Padding(6, 4, 6, 6) };
         for (int i = 0; i < 7; i++) transport.ColumnStyles.Add(i == 4 ? new ColumnStyle(SizeType.Percent, 100) : new ColumnStyle(SizeType.AutoSize));
-        _repeat.Items.AddRange(new object[] { "Play list once", "Repeat list", "Repeat track" });
+        _repeat.Items.AddRange([.. MusicPlayerModel.RepeatNames]);
         _repeat.SelectedIndex = (int)host.NsfRepeatMode;
         _repeat.SelectedIndexChanged += (_, _) => { if (!_syncing) _host.SetNsfRepeat((NsfRepeat)_repeat.SelectedIndex); };
         _prev.Click += (_, _) => _host.NsfPrevious();
         _next.Click += (_, _) => _host.NsfNext();
-        _play.Click += (_, _) =>
-        {
-            if (_host.Nsf is { Stopped: true } p) _host.NsfPlay(p.Index == p.Order.Length - 1 ? 0 : p.Index);
-            else _togglePause();
-        };
+        _play.Click += (_, _) => _m.PlayPause(_togglePause);
         _export.Click += (_, _) => ExportWav();
         _viewer.Click += (_, _) => _showAudioViewer();
         _addToList.Click += (_, _) => AddToPlaylist();
@@ -160,16 +157,16 @@ sealed class NsfPlayerView : UserControl
         _timeline.SetB += ms => { _host.NsfDoQuiet(p => p.SetLoopB(ms)); Tick(); };
         _timeline.ClearAb += () => { _host.NsfDoQuiet(p => p.ClearLoop()); Tick(); };
         _timeline.ExportAb += () => { if (_host.Nsf is { Looping: true } lp) ExportWav(lp.LoopA, lp.LoopB); };
-        _tips.SetToolTip(_ab, "A–B loop: first click sets A at the current position, the second sets B, the third clears.\nRight-click the bar to set A / B anywhere.");
-        _tips.SetToolTip(_exportClip, "Save the A–B part of the track as a WAV file.");
-        _tips.SetToolTip(_prev, "Play the previous song of the file.");
-        _tips.SetToolTip(_play, "Pause or resume the song.");
-        _tips.SetToolTip(_next, "Play the next song of the file.");
-        _tips.SetToolTip(_repeat, "After a song: stop at the end of the file, play the file again, or play the same song again.");
-        _tips.SetToolTip(_export, "Write the song that is playing to a WAV file.");
-        _tips.SetToolTip(_viewer, "Open the audio viewer: each sound channel's wave and level.");
-        _tips.SetToolTip(_addToList, "Add the song that is playing to a playlist file (.m3u): an existing one or a new one.");
-        _tips.SetToolTip(_timeline, "Click or drag to seek. Right-click: set loop points. Arrow keys: ±5 s.\nRed marks: the output clips there.");
+        _tips.SetToolTip(_ab, NsfPlayerModel.AbTip);
+        _tips.SetToolTip(_exportClip, NsfPlayerModel.ClipExportTip);
+        _tips.SetToolTip(_prev, NsfPlayerModel.PrevTip);
+        _tips.SetToolTip(_play, NsfPlayerModel.PlayTip);
+        _tips.SetToolTip(_next, NsfPlayerModel.NextTip);
+        _tips.SetToolTip(_repeat, NsfPlayerModel.RepeatTip);
+        _tips.SetToolTip(_export, NsfPlayerModel.ExportTip);
+        _tips.SetToolTip(_viewer, NsfPlayerModel.ViewerTip);
+        _tips.SetToolTip(_addToList, NsfPlayerModel.AddTip);
+        _tips.SetToolTip(_timeline, NsfPlayerModel.TimelineTip);
 
         var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4 };
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100)); // the view's width, not the widest row's (the transport row would push it past the window)
@@ -204,28 +201,18 @@ sealed class NsfPlayerView : UserControl
         _player = p;
         _shownIndex = -1;
         var f = p.File;
-        _title.Text = f.Title.Length > 0 ? f.Title : Path.GetFileNameWithoutExtension(_host.RomPath ?? "NSF");
-        _artist.Text = f.Artist.Length > 0 ? f.Artist : "Unknown artist";
-        _copyright.Text = f.Copyright + (f.Ripper.Length > 0 ? $"   (ripped by {f.Ripper})" : "");
-        var chips = Enum.GetValues<NsfChips>().Where(c => c != NsfChips.None && c != NsfChips.Vt02 && (f.Chips & c) != 0).Select(ChipName).ToList();
-        _info.Text = $"{(f.IsNsfe ? "NSFe" : f.Version >= 2 ? "NSF2" : "NSF")} · {f.SongCount} song{(f.SongCount == 1 ? "" : "s")} · "
-            + $"{(_host.Nes.Region == NesCore.Region.Pal ? "PAL" : "NTSC")}{(f.Dual ? " (dual)" : "")} · play {1_000_000.0 / f.SpeedFor(_host.Nes.Region):0.##} Hz"
-            + (chips.Count > 0 ? " · " + string.Join(" + ", chips) : " · 2A03 only");
-        _tip.SetToolTip(_info, f.Text.Length > 0 ? f.Text : ""); // one ToolTip for the view: a new one per file leaked a native window each time
-        _tip.SetToolTip(_title, f.Text.Length > 0 ? f.Text : "");
+        var (title, artist, copyright, info, notes) = _m.Header(p);
+        _title.Text = title;
+        _artist.Text = artist;
+        _copyright.Text = copyright;
+        _info.Text = info;
+        _tip.SetToolTip(_info, notes); // one ToolTip for the view: a new one per file leaked a native window each time
+        _tip.SetToolTip(_title, notes);
 
         _tracks.BeginUpdate();
         _tracks.Items.Clear();
-        for (int i = 0; i < p.Order.Length; i++)
-        {
-            int song = p.Order[i];
-            string label = f.TrackLabel(song);
-            string? author = song < f.TrackAuthors.Length ? f.TrackAuthors[song] : null;
-            if (!string.IsNullOrWhiteSpace(author)) label += " — " + author;
-            if (f.SoundEffects?.Contains(song) == true) label += " (SFX)";
-            string len = p.HasKnownLength(song) ? NsfPlayer.FormatTime(p.LengthMs(song)) : "";
-            _tracks.Items.Add(new ListViewItem(new[] { (i + 1).ToString(CultureInfo.InvariantCulture), label, len }) { ToolTipText = $"Song {song + 1}" });
-        }
+        var rows = NsfPlayerModel.Tracks(p);
+        for (int i = 0; i < rows.Count; i++) _tracks.Items.Add(new ListViewItem(rows[i]) { ToolTipText = $"Song {p.Order[i] + 1}" });
         _tracks.EndUpdate();
         _tracks.ShowItemToolTips = true;
         FitColumns();
@@ -234,14 +221,7 @@ sealed class NsfPlayerView : UserControl
         foreach (Control c in _channels.Controls) c.Dispose();
         _channels.Controls.Clear();
         _rows.Clear();
-        for (int i = 0; i < ApuNames.Length; i++) AddRow(ApuNames[i], i, NsfChips.None, MeterColors[i], true);
-        bool first = true;
-        foreach (var c in Enum.GetValues<NsfChips>())
-        {
-            if (c == NsfChips.None || c == NsfChips.Vt02 || (f.Chips & c) == 0) continue;
-            AddRow(ChipName(c), -1, c, MeterColors[5], first); // one meter for the expansion sum (on the first chip row)
-            first = false;
-        }
+        foreach (var c in NsfPlayerModel.Channels(f)) AddRow(c.Name, c.ApuBit, c.Chip, MeterColors[c.TapChannel], c.Meter); // one meter for the expansion sum (on the first chip row)
         _channels.ResumeLayout();
         _repeat.SelectedIndex = (int)p.Repeat;
         Tick();
@@ -255,7 +235,7 @@ sealed class NsfPlayerView : UserControl
         panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         row.On = new CheckBox { Text = name, Checked = true, AutoSize = true, Anchor = AnchorStyles.Left };
         row.On.CheckedChanged += (_, _) => { if (!_syncing) ApplyMutes(); };
-        _tips.SetToolTip(row.On, "Untick to mute this sound channel.");
+        _tips.SetToolTip(row.On, NsfPlayerModel.ChannelTip);
         panel.Controls.Add(row.On, 0, 0);
         if (meter)
         {
@@ -265,12 +245,6 @@ sealed class NsfPlayerView : UserControl
         _channels.Controls.Add(panel);
         _rows.Add(row);
     }
-
-    static string ChipName(NsfChips c) => c switch
-    {
-        NsfChips.Vrc6 => "VRC6", NsfChips.Vrc7 => "VRC7", NsfChips.Fds => "FDS", NsfChips.Mmc5 => "MMC5",
-        NsfChips.N163 => "Namco 163", NsfChips.Sunsoft5B => "Sunsoft 5B", _ => c.ToString(),
-    };
 
     void ApplyMutes()
     {
@@ -313,15 +287,13 @@ sealed class NsfPlayerView : UserControl
             it.Selected = true; it.Focused = true;
             it.EnsureVisible();
         }
-        double el = p.ElapsedMs, total = p.TotalMs(p.Song);
+        double el = p.ElapsedMs, total = NsfPlayerModel.TotalMs(p);
         var scan = p.Scan;
-        if (scan is { Done: true, EndMs: > 0 }) total = Math.Max(total, scan.EndMs);
-        bool loopOne = p.Repeat == NsfRepeat.One;
-        _time.Text = NsfPlayer.FormatTime(_timeline.Dragging ? _timeline.DragMs : el) + (loopOne ? " / ∞" : " / " + NsfPlayer.FormatTime(total));
+        _time.Text = NsfPlayerModel.TimeText(p, _timeline.Dragging ? _timeline.DragMs : null, total);
         int buckets = scan?.CopyOutline(_outPeaks, _outClips) ?? 0;
         if (scan == null) { _outPeaks.Clear(); _outClips.Clear(); }
         _timeline.Update(total, el, p.LoopA, p.LoopB, _outPeaks, _outClips, buckets);
-        _ab.Text = p.Looping ? "Clear A–B" : p.LoopA != null ? "Set B" : "A–B";
+        _ab.Text = NsfPlayerModel.AbText(p);
         _exportClip.Enabled = p.Looping && _exportCts == null;
 
         // clip light: lit for 1.5 s after the output clipped
@@ -331,11 +303,9 @@ sealed class NsfPlayerView : UserControl
         bool lit = nowMs < _clipLitUntil;
         var back = lit ? Color.FromArgb(0xE0, 0x30, 0x30) : Color.FromArgb(0x30, 0x34, 0x3C);
         if (_clipLight.BackColor != back) { _clipLight.BackColor = back; _clipLight.ForeColor = lit ? Color.White : Color.FromArgb(0x90, 0x90, 0x90); }
-        string clipTip = p.ClipCount == 0 ? "Clip light: lights when the output goes past full scale (no clipping in this track so far)"
-            : $"Clip light: {p.ClipCount:N0} clipped sample{(p.ClipCount == 1 ? "" : "s")} in this track, last at {NsfPlayer.FormatTime(p.LastClipMs)}"
-              + (scan is { TotalClips: > 0 } ? $"\nWhole track: {scan.TotalClips:N0} (red marks on the bar)" : "");
+        string clipTip = NsfPlayerModel.ClipTip(p);
         if (_tips.GetToolTip(_clipLight) != clipTip) _tips.SetToolTip(_clipLight, clipTip);
-        string playText = _host.Paused || p.Stopped ? "▶ Play" : "⏸ Pause";
+        string playText = _m.PlayText(p);
         if (_play.Text != playText) _play.Text = playText;
 
         // meters + scope from the APU tap
@@ -360,13 +330,7 @@ sealed class NsfPlayerView : UserControl
 
     void CycleAb()
     {
-        _host.NsfDoQuiet(p =>
-        {
-            if (p.Looping) p.ClearLoop();
-            else if (p.LoopA == null) p.SetLoopA(p.ElapsedMs);
-            else p.SetLoopB(p.ElapsedMs);
-        });
-        if (_host.Nsf is { LoopA: not null, LoopB: null } q && q.ElapsedMs <= q.LoopA) _status("Loop point B must be after A");
+        if (_m.CycleAb() is { } said) _status(said);
         Tick();
     }
 
@@ -374,21 +338,14 @@ sealed class NsfPlayerView : UserControl
     /// file, the song (1-based in the line, as NSF lines are), its title, length and fade.</summary>
     void AddToPlaylist()
     {
-        var p = _host.Nsf;
-        string? rom = _host.RomPath;
-        if (p == null || rom == null) return;
-        int song = p.Song;
+        if (_host.Nsf == null || _host.RomPath == null) return;
         using var dlg = new SaveFileDialog
         {
-            Filter = "Playlist (*.m3u)|*.m3u", Title = "Add the track to a playlist (choose an existing list or name a new one)",
-            OverwritePrompt = false, InitialDirectory = Path.GetDirectoryName(rom) ?? "", FileName = "Playlist.m3u",
+            Filter = "Playlist (*.m3u)|*.m3u", Title = NsfPlayerModel.AddTitle,
+            OverwritePrompt = false, InitialDirectory = _m.PlaylistFolder ?? "", FileName = "Playlist.m3u",
         };
         if (dlg.ShowDialog(FindForm()) != DialogResult.OK) return;
-        try
-        {
-            _host.AddToPlaylist(dlg.FileName, rom, song, p.File.TrackLabel(song), p.HasKnownLength(song) ? p.LengthMs(song) : -1, p.File.TrackFade(song));
-            _status($"Added \"{p.File.TrackLabel(song)}\" to {Path.GetFileName(dlg.FileName)}");
-        }
+        try { _status(_m.AddToPlaylist(dlg.FileName)); }
         catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException)
         {
             MessageBox.Show(FindForm(), ex.Message, "Add to playlist", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -399,42 +356,21 @@ sealed class NsfPlayerView : UserControl
     void ExportWav(double? fromMs = null, double? toMs = null)
     {
         if (_exportCts != null) { _exportCts.Cancel(); return; }
-        var p = _host.Nsf;
-        if (p == null) return;
-        int song = p.Song, pos = p.Index;
-        bool clip = fromMs is double && toMs is double;
-        string label = p.File.TrackLabel(song);
-        string baseName = $"{(p.File.Title.Length > 0 ? p.File.Title : Path.GetFileNameWithoutExtension(_host.RomPath ?? "nsf"))} - {pos + 1:00} {label}";
-        if (clip) baseName += $" ({NsfPlayer.FormatTime(fromMs!.Value).Replace(':', '.')}-{NsfPlayer.FormatTime(toMs!.Value).Replace(':', '.')})";
-        foreach (char c in Path.GetInvalidFileNameChars()) baseName = baseName.Replace(c, '_');
-        using var dlg = new SaveFileDialog { Filter = "WAV audio (*.wav)|*.wav", FileName = baseName + ".wav", Title = clip ? "Export A–B clip as WAV" : "Export track as WAV" };
+        if (_m.Export(clip: fromMs is double && toMs is double) is not { } job) return;
+        bool clip = job.FromMs != null;
+        using var dlg = new SaveFileDialog { Filter = "WAV audio (*.wav)|*.wav", FileName = job.FileName, Title = clip ? "Export A–B clip as WAV" : "Export track as WAV" };
         if (dlg.ShowDialog(FindForm()) != DialogResult.OK) return;
         string path = dlg.FileName;
-        byte[] data = p.File.Raw;
-        int apuMute, chipMute;
-        lock (_host.EmuLock) { apuMute = _host.Nes.Apu.MuteMask & 0x1F; chipMute = p.Mapper.ChipMuteMask; }
-        int rate = 44100;
         var cts = _exportCts = new CancellationTokenSource();
         _export.Text = "Cancel export";
-        _status($"Exporting \"{label}\"…");
-        Task.Run(() =>
-        {
-            int lastPct = -1;
-            var samples = NsfPlayer.Render(data, song, rate, muteMask: apuMute, chipMute: chipMute, progress: f =>
+        _status(NsfPlayerModel.ExportingText(job, 0));
+        Task.Run(() => NsfPlayerModel.RunExport(job, path, pct => BeginInvokeSafe(() => _status(NsfPlayerModel.ExportingText(job, pct))), cts.Token))
+            .ContinueWith(t => BeginInvokeSafe(() =>
             {
-                int pct = (int)(f * 100);
-                if (pct != lastPct) { lastPct = pct; BeginInvokeSafe(() => _status($"Exporting \"{label}\"… {pct}%")); }
-                return !cts.IsCancellationRequested;
-            }, fromMs: fromMs ?? -1, toMs: toMs ?? -1);
-            if (cts.IsCancellationRequested) return "Export cancelled";
-            using (var fs = File.Create(path)) NsfPlayer.WriteWav(fs, samples, rate);
-            return $"Exported {NsfPlayer.FormatTime(samples.Length * 1000.0 / rate)} to {Path.GetFileName(path)}";
-        }).ContinueWith(t => BeginInvokeSafe(() =>
-        {
-            _exportCts = null;
-            _export.Text = "Export WAV…";
-            _status(t.IsFaulted ? "Export failed: " + t.Exception!.GetBaseException().Message : t.Result);
-        }), TaskScheduler.Default);
+                _exportCts = null;
+                _export.Text = "Export WAV…";
+                _status(t.IsFaulted ? "Export failed: " + t.Exception!.GetBaseException().Message : t.Result);
+            }), TaskScheduler.Default);
     }
 
     void BeginInvokeSafe(Action a)

@@ -122,6 +122,7 @@ static class CompatJson
             // the Commodore sweeps name the firmware they judged: the built-in, or the original ROMs when NES_CBM_ROMS is set
             string source = sys.Key is "C64" or "VIC20"
                 ? "NesTest compat --json, " + (Environment.GetEnvironmentVariable("NES_CBM_ROMS") is { Length: > 0 } ? "the original ROMs" : "built-in firmware")
+                : sys.Key == "FDS" ? "NesTest compat --json, FDS BIOS setting " + NesCore.FdsBios.Choice + ": " + (NesCore.FdsBios.IsBuiltIn(NesCore.FdsBios.Find(sys.First().Rom)) ? "the built-in BIOS" : "the user's disksys.rom")
                 : "NesTest compat --json";
             Write(file, id, name, setTool, source, null, games);
         }

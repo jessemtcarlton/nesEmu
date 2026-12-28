@@ -82,7 +82,9 @@ Android shows achievement popups in the game screen.
 
 The cross-platform desktop app (preview) has **Tools > RetroAchievements** with the user line, **Log in…** / **Log out**,
 **Switch user…**, the profile and game pages, **Hardcore mode** and **Achievements & leaderboards…** (the same window as the
-Windows app's). Its popups always show in the game window: it has no **Notifications** submenu and no **Unlock sound**.
+Windows app's) and **Notifications**, the same three choices and **Remove Windows notification registration**. On Windows
+its notifications are the same Windows notifications; on Linux and macOS popups show in the game window (the other choices
+say "Windows only"). It has no **Unlock sound**.
 
 ## Netplay
 

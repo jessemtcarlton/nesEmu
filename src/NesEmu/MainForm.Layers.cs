@@ -4,7 +4,7 @@ namespace NesEmu;
 
 // View > Layers: the running system's layer switches (NesCore.Systems.ILayerControl, the user's choice in Host.Layers): a check
 // box per layer, the layer drawn in front, the priority options, "Reset all", and the sprite limit of the running system (the
-// NES's own setting, or its family's enhancement). Built each time the menu opens, from the running core's lists. Off in netplay,
+// NES's own setting, or its family's enhancement). The layer hotkeys (Hotkey.ToggleLayer1-8, ResetLayers) are MainForm.Input.cs's. Built each time the menu opens, from the running core's lists. Off in netplay,
 // movies, the TAS editor and hardcore mode, where the picture must be the console's.
 public sealed partial class MainForm
 {
@@ -51,6 +51,7 @@ public sealed partial class MainForm
                     Checked = !view.Hides(i),
                     Enabled = locked == null,
                     ToolTipText = "Shows or hides this layer in the picture.",
+                    ShortcutKeyDisplayString = i < 8 ? _inputMap.HotkeyText(Hotkey.ToggleLayer1 + i) : null, // unbound: ""
                 };
                 menu.DropDownItems.Add(it);
             }
@@ -83,6 +84,7 @@ public sealed partial class MainForm
             {
                 Enabled = locked == null && !view.IsDefault,
                 ToolTipText = "Shows every layer in the console's own order.",
+                ShortcutKeyDisplayString = _inputMap.HotkeyText(Hotkey.ResetLayers),
             });
         }
         if (SpriteLimitItem() is { } sprites)

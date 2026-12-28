@@ -4,10 +4,11 @@ using NesCore.Display;
 using NesCore.Systems;
 using VbCore;
 
-// vbtest [--part cpu|games|state] [--roms dir] [--shots dir] [--frames n] [--jobs n]
+// vbtest [--part cpu|games|state] [--roms dir] [--shots dir] [--frames n] [--jobs n] [--json <compat data file>]
 //   The Virtual Boy core: CPU instruction checks (tiny programs assembled into a test game pak, expectations from the Sacred Tech
 //   Scroll's instruction tables), a sweep of the No-Intro set (read in place from the zips; per game ok / blank / static /
-//   exception, a PNG of the last frame), determinism, save state and raw state round trips and a rewind-style replay.
+//   exception, a PNG of the last frame; --json writes the documentation site's compat data), determinism, save state and raw
+//   state round trips and a rewind-style replay.
 // vbshot <rom|zip> <frames> <out.png> [--mode anaglyph|left|sbs|cross]
 //   Runs a game headless with the sweep's scripted input and saves the last picture.
 static class VbTest
@@ -16,7 +17,7 @@ static class VbTest
 
     public static int Run(string[] a)
     {
-        string? part = null, roms = null, shots = null;
+        string? part = null, roms = null, shots = null, json = null;
         int frames = 3000, jobs = 2;
         for (int i = 1; i < a.Length; i++)
         {
@@ -27,13 +28,14 @@ static class VbTest
                 case "--shots": shots = a[++i]; break;
                 case "--frames": frames = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); break;
                 case "--jobs": jobs = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); break;
+                case "--json": json = a[++i]; break;
             }
         }
         roms ??= Environment.GetEnvironmentVariable("NES_ROMSETS") is { } r ? Path.Combine(r, "Nintendo - Virtual Boy") : DefaultSet;
         int fails = 0;
         if (part is null or "cpu") fails += CpuChecks();
         if (part is null or "state") fails += StateChecks(roms);
-        if (part is null or "games") fails += Sweep(roms, shots, frames, jobs);
+        if (part is null or "games") fails += Sweep(roms, shots, frames, jobs, json);
         Console.WriteLine(fails == 0 ? "vbtest: all passed" : $"vbtest: {fails} failure(s)");
         return fails == 0 ? 0 : 1;
     }
@@ -559,7 +561,7 @@ static class VbTest
 
     sealed record GameResult(string Name, string Title, string Verdict, int LitFrames, int Changes, bool Sound, long Ms, string Error);
 
-    static int Sweep(string dir, string? shots, int frames, int jobs)
+    static int Sweep(string dir, string? shots, int frames, int jobs, string? json = null)
     {
         if (!Directory.Exists(dir)) { Console.WriteLine($"games: {dir} not found, skipped"); return 0; }
         var files = Directory.EnumerateFiles(dir, "*.zip").OrderBy(p => p, StringComparer.Ordinal).ToList();
@@ -579,6 +581,13 @@ static class VbTest
         }
         int ok = results.Count(r => r.Verdict == "ok");
         Console.WriteLine($"games: {ok}/{results.Count} ok, {bad} blank or failed");
+        // --json: the documentation site's compat data; ok, blank (never lit), static (fewer than 4 picture changes),
+        // blank-end (lit, then dark at the end: the sweep's dark-end), exception
+        if (json != null)
+            CompatJson.Write(json, "vb", "Virtual Boy (No-Intro)", $"NesTest vbtest --part games, {frames} frames per game, scripted input",
+                "NesTest vbtest --json", null,
+                results.Select(r => new CompatJson.Entry(r.Name, r.Verdict == "dark-end" ? "blank-end" : r.Verdict,
+                    r.Error.Length > 0 ? r.Error : $"lit {r.LitFrames}, picture changes {r.Changes}, sound {(r.Sound ? "yes" : "no")}")));
         return bad;
     }
 

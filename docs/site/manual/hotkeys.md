@@ -53,6 +53,9 @@ binding next to their items.
 | Keyboard mode on / off (Family BASIC; a computer's keyboard capture) | Scroll Lock | on a computer it turns [keyboard capture](controls.md#computer-keyboards) on and off; on the NES the Family BASIC keyboard mode |
 | Computers: keyboard capture on / off | (none) | the same as Scroll Lock on a computer, for a second key |
 | Computers: paste text into the machine | Ctrl+Shift+V | types the clipboard's text on the emulated keyboard |
+| Pokémon Mini: shake (hold) | V | the Pokémon Mini's shock sensor |
+| Layers: show / hide layer 1 ... Layers: show / hide layer 8 | (none) | the running system's first eight layers in [View > Layers](menus-desktop.md#view--layers)' order (layer 1 is the top item); the status line names the layer; refused in netplay, movies and hardcore mode, and for a layer the system does not have |
+| Layers: reset all | (none) | View > Layers > Reset all: every layer shown, in the console's order |
 
 Platform commands (Emulation > Platforms, desktop) have fixed shortcuts while their platform's game runs; they change the
 game, so they are refused during netplay, movies and hardcore mode:

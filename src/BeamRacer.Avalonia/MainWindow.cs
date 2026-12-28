@@ -18,11 +18,24 @@ sealed class MainWindow : Window, IAppUi
     readonly AppSession _session;
     readonly AppCommands _commands;
     readonly GameView _view;
+    readonly MusicPlayerPanel _music;
+    readonly NsfPlayerPanel _nsf;
+    /// <summary>The display's vblank clock for Sync: lock to display refresh (Windows; Platform/VBlankPresenter.cs).</summary>
+    readonly VBlankPresenter? _vblank = VBlankPresenter.Supported ? new() : null;
 
     /// <summary>The game view (selftest).</summary>
     internal GameView View => _view;
+    internal MusicPlayerPanel Music => _music;
+    internal NsfPlayerPanel NsfPanel => _nsf;
+
+    /// <summary>The selftest: one step of the window's timer.</summary>
+    internal void TestTick() => Tick();
     readonly Menu _menu = new();
     readonly TextBlock _status = new() { Margin = new Avalonia.Thickness(8, 2), FontSize = 12 };
+    /// <summary>"● REC 1:23" while recording (magenta; amber once frames were dropped), as the Windows app's status bar.</summary>
+    readonly TextBlock _camera = new() { Text = GbSensorsModel.InUseText, Margin = new Avalonia.Thickness(8, 2), FontSize = 12, IsVisible = false,
+        Foreground = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.FromUInt32(NesCore.Branding.Theme.Amber)) };
+    readonly TextBlock _rec = new() { Margin = new Avalonia.Thickness(8, 2), FontSize = 12, IsVisible = false };
     readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(16) };
     readonly List<MenuNode> _menus;
     readonly string? _startupGame;
@@ -37,6 +50,11 @@ sealed class MainWindow : Window, IAppUi
         _commands = new AppCommands(session, this);
         if (!session.Settings.NoSave) _commands.InitAchievements(); // a test run has no network session (its selftest uses a stand-in)
         _commands.HookNetplay();
+        _commands.ApplySensors(); // the Game Boy camera and tilt settings
+        PropertyChanged += (_, e) => // the webcam goes off while the window is minimised (the setting)
+        {
+            if (e.Property == WindowStateProperty && WindowState == WindowState.Minimized && session.Settings.GameBoySensors.ReleaseCameraWhenMinimised) session.Host.ReleaseCamera();
+        };
         // the host's notices (a zip cut by its limits, a movie saved, hardware the core does not emulate) go to the status line,
         // as the Windows app shows them; Status posts to the UI thread, so the emulation thread may raise them
         session.Host.Notice += Status;
@@ -60,10 +78,24 @@ sealed class MainWindow : Window, IAppUi
         foreach (var n in _menus) _menu.Items.Add(MenuBuilder.Make(n, Running));
         var dock = new DockPanel();
         DockPanel.SetDock(_menu, Dock.Top);
-        DockPanel.SetDock(_status, Dock.Bottom);
+        var statusBar = new DockPanel();
+        DockPanel.SetDock(_rec, Dock.Right);
+        statusBar.Children.Add(_rec);
+        ToolTip.SetTip(_camera, GbSensorsModel.InUseTip);
+        DockPanel.SetDock(_camera, Dock.Right);
+        statusBar.Children.Add(_camera);
+        statusBar.Children.Add(_status);
+        DockPanel.SetDock(statusBar, Dock.Bottom);
         dock.Children.Add(_menu);
-        dock.Children.Add(_status);
-        dock.Children.Add(_view);
+        dock.Children.Add(statusBar);
+        // the music player shows instead of the picture while it runs (MusicPlayerPanel.cs)
+        _music = new MusicPlayerPanel(session.Host, this, _commands.TogglePause) { IsVisible = false };
+        _nsf = new NsfPlayerPanel(session.Host, this, _commands.TogglePause) { IsVisible = false };
+        var middle = new Panel();
+        middle.Children.Add(_view);
+        middle.Children.Add(_music);
+        middle.Children.Add(_nsf);
+        dock.Children.Add(middle);
         Content = dock;
 
         // tunnel: keys reach the emulator before the menu or focus navigation can take them
@@ -87,6 +119,8 @@ sealed class MainWindow : Window, IAppUi
         Closing += (_, _) =>
         {
             _timer.Stop();
+            if (session.Host.Presenter == _vblank) session.Host.Presenter = null;
+            _vblank?.Dispose();
             session.Host.SaveExitState(); // the "on close" auto state, as the Windows app writes it at exit
         };
     }
@@ -96,6 +130,8 @@ sealed class MainWindow : Window, IAppUi
     void Tick()
     {
         var host = _session.Host;
+        bool nsf = host.Nsf != null, music = host.MusicActive && !nsf;
+        if (_music.IsVisible != music || _nsf.IsVisible != nsf) { _music.IsVisible = music; _nsf.IsVisible = nsf; _view.IsVisible = !music && !nsf; }
         // controller hotkeys (polled: they have no key events)
         ulong fired = _controllersOpen ? 0 : host.Input.PollPadHotkeys(); // the Controllers window reads the pads itself
         for (int h = 0; fired != 0; h++, fired >>= 1) if ((fired & 1) != 0) _commands.RunHotkey((Hotkey)h);
@@ -109,16 +145,48 @@ sealed class MainWindow : Window, IAppUi
             _view.InvalidateVisual();
         }
         host.PumpAchievementNotifications();
+        UpdateRec(host);
+        if (_camera.IsVisible != host.CameraInUse) _camera.IsVisible = host.CameraInUse;
         if (host.IsLoaded && host.Paused && _view.HudLive) _view.InvalidateVisual(); // counters and popups change while paused too
         long now = Environment.TickCount64;
         if (now >= _titleAt)
         {
             _titleAt = now + 500;
+            FollowDisplay(host);
             Title = host.IsLoaded
                 ? $"BeamRacer (preview) - {host.RomName} [{ConsoleSystems.Name(host.RunningSystem)}, {host.Fps:0.0} fps{(host.Paused ? ", paused" : "")}]"
                 : "BeamRacer (cross-platform preview)";
         }
     }
+
+    /// <summary>Sync: lock to display refresh hands the host the window's vblank clock; any other choice takes it away again (the
+    /// host then paces by its timer, as before).</summary>
+    void FollowDisplay(EmulatorHost host)
+    {
+        if (_vblank == null) return;
+        bool want = host.Sync == EmulatorHost.SyncMode.Display;
+        if (want) _vblank.Follow(this);
+        IFramePresenter? p = want ? _vblank : null;
+        if (host.Presenter != p) host.Presenter = p;
+    }
+
+    /// <summary>The selftest: the clock the host paces by (null: its timer).</summary>
+    internal IFramePresenter? HostPresenter => _session.Host.Presenter;
+    internal void TestFollowDisplay() => FollowDisplay(_session.Host);
+
+    void UpdateRec(EmulatorHost host)
+    {
+        string t = host.VideoRecText();
+        if (t.Length == 0) { _rec.IsVisible = false; return; }
+        if (_rec.Text != t) _rec.Text = t;
+        bool dropped = host.Video?.DroppedFrames > 0;
+        _rec.Foreground = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.FromUInt32(dropped ? NesCore.Branding.Theme.Amber : NesCore.Branding.Theme.Magenta));
+        ToolTip.SetTip(_rec, "Recording to " + Path.GetFileName(host.VideoPath) + "." + (dropped ? " Frames were dropped: try a smaller size or Raw pixels." : ""));
+        _rec.IsVisible = true;
+    }
+
+    /// <summary>The selftest: the REC field's text ("" when hidden).</summary>
+    internal string RecText => _rec.IsVisible ? _rec.Text ?? "" : "";
 
     void OnKeyDown(object? sender, KeyEventArgs e)
     {
@@ -229,17 +297,38 @@ sealed class MainWindow : Window, IAppUi
     /// <summary>One library window: brought to the front when it is open.</summary>
     bool _controllersOpen;
 
+    /// <summary>Emulation &gt; Game Boy &gt; Tilt controls: modal; OK keeps the keys, stick and strengths.</summary>
+    public async void ShowTiltControls() => await new TiltControlsWindow(_commands.Sensors, _session.Settings).ShowDialog(this).ConfigureAwait(true);
+
+    bool _displayOpen;
+
+    /// <summary>View &gt; Display settings: modal; every change shows at once, Cancel puts them back; OK saves them.</summary>
+    public async void ShowDisplaySettings()
+    {
+        if (_displayOpen) return;
+        _displayOpen = true;
+        try
+        {
+            var w = new DisplaySettingsWindow(_session.Settings.Display, o => _commands.SetDisplayOptions(o, save: false), _session.Settings.InputDisplay, _commands.SetInputDisplay);
+            await w.ShowDialog(this).ConfigureAwait(true);
+            _commands.SetDisplayOptions(_session.Settings.Display, save: true);
+        }
+        finally { _displayOpen = false; }
+    }
+
     /// <summary>Input &gt; Controllers: modal; OK applies the bindings, devices and auto-select choice.</summary>
     public async void ShowControllers()
     {
         if (_controllersOpen) return;
         var h = _session.Host;
-        var dlg = new ControllersWindow(_session.Platform.Pads, _session.Map, h.Nes.InputConfig, _session.Settings.AutoDevices, ConsoleSystems.InputFamily(h.RunningSystem));
+        var kb = h.Core.Input.Keyboard;
+        var dlg = new ControllersWindow(_session.Platform.Pads, _session.Map, h.Nes.InputConfig, _session.Settings.AutoDevices, ConsoleSystems.InputFamily(h.RunningSystem),
+            kb, kb != null && _session.Settings.KeyboardMaps.TryGetValue(EmulatorHost.SystemIdOf(h.RunningSystem), out var kt) ? NesCore.KeyboardBindings.Parse(kt) : null);
         _controllersOpen = true;
         try
         {
             await dlg.ShowDialog(this);
-            if (dlg.Accepted) _commands.ApplyControllers(dlg.Map, dlg.Config, dlg.AutoDevices);
+            if (dlg.Accepted) { _commands.ApplyKeyboard(dlg.KeyboardBindings); _commands.ApplyControllers(dlg.Map, dlg.Config, dlg.AutoDevices); }
         }
         finally { _controllersOpen = false; }
     }
@@ -278,6 +367,21 @@ sealed class MainWindow : Window, IAppUi
     }
 
     NetplayStatsWindow? _npStats;
+    readonly Dictionary<ToolWindow, Window> _tools = [];
+
+    public async void ShowTool(ToolWindow tool)
+    {
+        var h = _session.Host;
+        if (ToolWindows.HardcoreName(tool) is { } feature && h.HardcoreBlocks(feature)) return;
+        if (!ToolWindows.Offered(tool, h)) { Status(tool is ToolWindow.Cheats or ToolWindow.Tas ? (tool == ToolWindow.Cheats ? "Cheats are" : "The TAS editor is") + " for NES games." : "Load a game the window can show first."); return; }
+        if (_tools.TryGetValue(tool, out var open)) { open.Activate(); return; }
+        if (tool == ToolWindow.Tas && h.Netplay != null) { Status("The TAS editor is off during netplay."); return; }
+        var w = ToolWindows.Create(tool, _session, this);
+        if (tool == ToolWindow.Cheats) { await w.ShowDialog(this).ConfigureAwait(true); return; }
+        _tools[tool] = w;
+        w.Closed += (_, _) => _tools.Remove(tool);
+        w.Show(this);
+    }
 
     public void ShowNetplayStats()
     {
@@ -341,6 +445,16 @@ sealed class MainWindow : Window, IAppUi
     void MenuHint(string? text) => _status.Text = text ?? _statusText;
 
     public void Warn(string title, string text) => _ = Dialogs.Tell(this, title, text);
+
+    public void OpenFolder(string path) => _ = Launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(path));
+
+    public async Task<string?> RenderMovie(NesCore.Movie movie, string path, string movieName)
+    {
+        var w = new VideoRenderWindow(_session.Host, movie, path, movieName, _session.Settings.Video.Clone(), _session.View);
+        await w.ShowDialog(this).ConfigureAwait(true);
+        Status(w.Result);
+        return w.Error;
+    }
 
     public Task<bool> Ask(string title, string text) => Dialogs.Ask(this, title, text, "Yes");
 

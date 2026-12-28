@@ -121,7 +121,7 @@ static partial class CompatTest
         }
         var unsup = list.Where(r => r.Status == "unsupported").GroupBy(r => (r.System, r.Mapper)).OrderByDescending(g => g.Count()).ToList();
         if (unsup.Count > 0)
-            Console.WriteLine("unsupported: " + string.Join(", ", unsup.Select(g => $"{g.Key.System} {(g.Key.System == "NES" ? g.Key.Mapper.ToString() : "0x" + g.Key.Mapper.ToString("X2"))} (x{g.Count()})")));
+            Console.WriteLine("unsupported: " + string.Join(", ", unsup.Select(g => $"{g.Key.System} {(g.Key.System is "NES" or "FDS" ? g.Key.Mapper.ToString() : "0x" + g.Key.Mapper.ToString("X2"))} (x{g.Count()})")));
         Console.WriteLine($"compat: {list.Count} ROMs in {sw.Elapsed.TotalMinutes:F1} min");
         return jsonWritten ? 0 : 1;
     }
@@ -159,7 +159,7 @@ static partial class CompatTest
             foreach (var g in sys.Where(r => r.Status != "ok").GroupBy(r => r.Status).OrderBy(g => Array.IndexOf(Order, g.Key)))
             {
                 sb.Append($"\n## {sys.Key}: {g.Key} ({g.Count()})\n\n");
-                foreach (var r in g) sb.Append($"- {Path.GetFileNameWithoutExtension(r.Rom)} ({r.Hw}{(r.Mapper >= 0 ? (r.System == "NES" ? $", mapper {r.Mapper}" : $", type 0x{r.Mapper:X2}") : "")}){(r.Detail.Length > 0 ? ": " + r.Detail : "")}\n");
+                foreach (var r in g) sb.Append($"- {Path.GetFileNameWithoutExtension(r.Rom)} ({r.Hw}{(r.Mapper >= 0 ? (r.System is "NES" or "FDS" ? $", mapper {r.Mapper}" : $", type 0x{r.Mapper:X2}") : "")}){(r.Detail.Length > 0 ? ": " + r.Detail : "")}\n");
             }
         return sb.ToString();
     }
@@ -298,7 +298,7 @@ static partial class CompatTest
         }
         catch (Exception ex) { status = "exception"; detail = ex.GetType().Name + ": " + ex.Message; }
         p.Clips += nes.Apu.TakeClips();
-        return Finish(rom, "NES", hw, cart.Crc, mapper, status, detail, nes.Ppu.FrameBuffer, 256, 240, p, frames, shots, sw, layers);
+        return Finish(rom, cart.IsFds ? "FDS" : "NES", hw, cart.Crc, mapper, status, detail, nes.Ppu.FrameBuffer, 256, 240, p, frames, shots, sw, layers);
     }
 
     static Result RunGb(string rom, int frames, double seconds, string? shots, Stopwatch sw)
@@ -365,7 +365,9 @@ static partial class CompatTest
         }
         if (layers != null)
         {
-            // the picture's layers: a game that runs and draws can still hide a layer or cut holes in its sprites
+            // the picture's layers: a game that runs and draws can still hide a layer or cut holes in its sprites (less the flags
+            // looked at by eye for this game)
+            layers.Title ??= Path.GetFileNameWithoutExtension(rom);
             var flags = layers.Flags();
             if (status == "ok" && LayerCheck.Kind(flags) is { } kind) status = kind;
             if (flags.Count > 0) detail = (detail + " " + string.Join("; ", flags)).Trim();

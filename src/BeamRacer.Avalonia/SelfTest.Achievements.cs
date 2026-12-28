@@ -53,6 +53,16 @@ static partial class SelfTest
         bool loaded = PumpUntil(() => s.GameId == 4321);
         bool popup = PumpUntil(() => { h.PumpAchievementNotifications(); return h.AchievementOsdLines().Count > 0; });
         Check(loaded && popup, $"achievements: the running game's set is fetched and its popup shows in the game window ({s.GameTitle}; {string.Join(" | ", h.AchievementOsdLines().Select(l => l.Text))})");
+        var notify = ra.Items.First(n => n.Text == "_Notifications");
+        var unlock = new NesCore.Achievements.RaNotification(NesCore.Achievements.RaNotificationKind.Unlocked, "t", "x");
+        int before = session.Settings.RaNotify;
+        notify.Items[2].Click!();
+        bool both = commands.Toasts.Mode == NesEmu.Settings.RaNotifyBoth && notify.Items[2].Checked!() && !notify.Items[0].Checked!();
+        notify.Items[before].Click!();
+        var remove = notify.Items[^1];
+        Check(notify.Items.Count == 5 && both && notify.Items[0].Enabled!() == OperatingSystem.IsWindows() && !commands.Toasts.WantsToast(unlock) && h.ShowAchievementOnScreen?.Invoke(unlock) == true
+            && (remove.Enabled!() || remove.DisabledReason!().Length > 3),
+            $"achievements: Notifications offers Windows, the game window and Both (Both checked when chosen; a test run never shows a toast, so the game window shows it; Remove says why it is off: {remove.DisabledReason!()})");
         Check(ra.LiveText!() == "Retro_Achievements: Tester" && ra.Items[0].LiveText!().StartsWith("Tester - softcore - ", StringComparison.Ordinal), $"achievements: the menu shows the user ({ra.Items[0].LiveText!()})");
 
         var opened = new List<string>();

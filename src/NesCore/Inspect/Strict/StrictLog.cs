@@ -33,14 +33,14 @@ public sealed class StrictLog
         }
     }
 
-    /// <summary>Adds a warning that <see cref="IsNew"/> said is new.</summary>
-    public void Add(StrictKind kind, int cpu, string cpuName, long pc, long address, long frame, string text)
+    /// <summary>Adds a warning that <see cref="IsNew"/> said is new (<paramref name="info"/>: <see cref="StrictWarning.Info"/>).</summary>
+    public void Add(StrictKind kind, int cpu, string cpuName, long pc, long address, long frame, string text, bool info = false)
     {
         lock (_lock)
         {
             var key = (kind, cpu, pc, address);
             if (_seen.ContainsKey(key) || _list.Count >= MaxWarnings) return;
-            var w = new StrictWarning(_next++, kind, cpuName, pc, address, frame, text);
+            var w = new StrictWarning(_next++, kind, cpuName, pc, address, frame, text) { Info = info };
             _seen[key] = w;
             _list.Add(w);
         }

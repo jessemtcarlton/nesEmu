@@ -27,9 +27,9 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 6 partial, 2 in progress, 1 queued |
 | Core and CPU projects | 19 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 326,213 in 1,810 files |
-| Test commands | 166 `NesTest` commands (`tools/NesTest/Program.cs`) |
-| Games checked by sweeps | 11,496 titles in 34 sets, 10,745 ok (93.5%) |
+| Source lines (non-blank C# and assembly) | 336,219 in 1,868 files |
+| Test commands | 168 `NesTest` commands (`tools/NesTest/Program.cs`) |
+| Games checked by sweeps | 11,677 titles in 36 sets, 10,909 ok (93.4%) |
 
 ## Platforms
 
@@ -37,20 +37,20 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 
 | Platform | Status | Coverage | vs reference cores | Firmware | Code lines | Known issues | Pages |
 |---|---|---|---|---|---|---|---|
-| [NES / Famicom](#nes--famicom) | done | NES / Famicom (No-Intro, headered): 1379 of 1392 ok, 6 flagged, 2026-12-22 | 20 match, 0 close of 20 | None for cartridges; FDS built-in, original optional | 13,828 | 10 | [core](cores/nes.md), [compat](compat/nes.md) |
-| [Game Boy / Game Boy Color](#game-boy--game-boy-color) | done | Game Boy (No-Intro): 1047 of 1051 ok, 1 flagged, 2026-12-19<br>Game Boy Color (No-Intro): 916 of 928 ok, 4 flagged, 2026-12-19 | gb: 14 match, 5 close of 20; gbc: 0 match, 6 close of 20 | Built-in; original optional | 5,240 | 9 | [core](cores/gb.md), [compat](compat/gb.md) |
-| [Super NES / Super Famicom](#super-nes--super-famicom) | done | Super NES / Super Famicom (No-Intro): 1570 of 1746 ok, 158 flagged, 2026-12-28<br>Satellaview (branch nintendo-odd, not merged): 177 of 212 ok, 5 flagged, 2026-12-20<br>Super NES / Super Famicom, Super FX games: 9 of 9 ok, 2026-12-27<br>Super NES / Super Famicom, SA-1 games: 33 of 34 ok, 1 flagged, 2026-12-27 | 7 match, 10 close of 20 | Built-in; none needed | 9,889 | 27 | [core](cores/snes.md), [compat](compat/snes.md) |
-| [Game Boy Advance](#game-boy-advance) | done | Game Boy Advance: 1518 of 1543 ok, 2026-12-27 | 10 match, 8 close of 20 | Built-in; original optional | 5,597 | 14 | [core](cores/gba.md), [compat](compat/gba.md) |
-| [SG-1000 / Master System / Game Gear](#sg-1000--master-system--game-gear) | done | SG-1000: 73 of 73 ok, 2026-12-27<br>Master System / Mark III (No-Intro): 347 of 348 ok, 2026-12-22<br>Game Gear (No-Intro): 353 of 354 ok, 2026-12-22 | sg1000: 3 match, 17 close of 20; sms: 18 match, 2 close of 20; gg: 20 match, 0 close of 20 | None needed | 3,746 | 10 | [core](cores/sega8.md), [compat](compat/sega8.md) |
-| [Mega Drive / Genesis / 32X / Sega CD](#mega-drive--genesis--32x--sega-cd) | done | Mega Drive / Genesis (No-Intro): 921 of 932 ok, 8 flagged, 2026-12-22<br>32X: 34 of 34 ok, 2026-12-27<br>Sega CD / Mega-CD: 14 of 62 ok, 48 flagged, 2026-12-23<br>Sega CD / Mega-CD (the user's BIOS files: bios_CD_U/E/J.bin): 51 of 62 ok, 11 flagged, 2026-12-23 | md: 14 match, 6 close of 20; 32x: 0 match, 9 close of 20; segacd: 0 match, 0 close of 6 | None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional | 13,040 | 14 | [core](cores/md.md), [compat](compat/md.md) |
-| [Virtual Boy](#virtual-boy) | done | Virtual Boy (branch nintendo-odd, not merged): 22 of 22 ok, 2026-12-20 | 4 match, 16 close of 20 | - | - | 0 | [core](cores/vb.md), [compat](compat/vb.md) |
+| [NES / Famicom](#nes--famicom) | done | NES / Famicom: 1379 of 1392 ok, 6 flagged, 2026-12-28<br>Famicom Disk System: 197 of 200 ok, 3 flagged, 2026-12-28 | 20 match, 0 close of 20 | None for cartridges; FDS built-in, original optional | 13,864 | 12 | [core](cores/nes.md), [compat](compat/nes.md) |
+| [Game Boy / Game Boy Color](#game-boy--game-boy-color) | done | Game Boy: 1048 of 1051 ok, 1 flagged, 2026-12-27<br>Game Boy Color: 918 of 928 ok, 4 flagged, 2026-12-27 | gb: 14 match, 5 close of 20; gbc: 0 match, 6 close of 20 | Built-in; original optional | 5,258 | 10 | [core](cores/gb.md), [compat](compat/gb.md) |
+| [Super NES / Super Famicom](#super-nes--super-famicom) | done | Super NES / Super Famicom (No-Intro): 1570 of 1746 ok, 158 flagged, 2026-12-28<br>Satellaview (BS-X) (built-in BIOS): 178 of 212 ok, 5 flagged, 2026-12-27<br>Sufami Turbo (built-in BIOS): 12 of 13 ok, 2026-12-27<br>Super NES / Super Famicom, Super FX games: 9 of 9 ok, 2026-12-27<br>Super NES / Super Famicom, SA-1 games: 33 of 34 ok, 1 flagged, 2026-12-27 | 7 match, 10 close of 20 | Built-in; none needed | 9,945 | 32 | [core](cores/snes.md), [compat](compat/snes.md) |
+| [Game Boy Advance](#game-boy-advance) | done | Game Boy Advance: 1518 of 1543 ok, 2026-12-27 | 10 match, 8 close of 20 | Built-in; original optional | 5,615 | 14 | [core](cores/gba.md), [compat](compat/gba.md) |
+| [SG-1000 / Master System / Game Gear](#sg-1000--master-system--game-gear) | done | SG-1000: 73 of 73 ok, 2026-12-27<br>Master System / Mark III: 347 of 348 ok, 2026-12-28<br>Game Gear: 353 of 354 ok, 2026-12-28 | sg1000: 3 match, 17 close of 20; sms: 18 match, 2 close of 20; gg: 20 match, 0 close of 20 | None needed | 3,755 | 10 | [core](cores/sega8.md), [compat](compat/sega8.md) |
+| [Mega Drive / Genesis / 32X / Sega CD](#mega-drive--genesis--32x--sega-cd) | done | Mega Drive / Genesis: 924 of 932 ok, 5 flagged, 2026-12-28<br>32X: 34 of 34 ok, 2026-12-27<br>Sega CD / Mega-CD (built-in BIOS): 14 of 62 ok, 48 flagged, 2026-12-27<br>Sega CD / Mega-CD (the user's BIOS files: bios_CD_U/E/J.bin): 50 of 62 ok, 12 flagged, 2026-12-27 | md: 14 match, 6 close of 20; 32x: 0 match, 9 close of 20; segacd: 0 match, 0 close of 6 | None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional | 13,045 | 16 | [core](cores/md.md), [compat](compat/md.md) |
+| [Virtual Boy](#virtual-boy) | done | Virtual Boy (No-Intro): 22 of 22 ok, 2026-12-27 | 4 match, 16 close of 20 | - | - | 0 | [core](cores/vb.md), [compat](compat/vb.md) |
 | [Pokémon Mini](#pokémon-mini) | done | Pokémon Mini (No-Intro): 16 of 16 ok, 2026-12-27 | 0 match, 9 close of 16 | - | - | 0 | [core](cores/pokemini.md), [compat](compat/pokemini.md) |
 | [Game & Watch](#game--watch) | partial | Game & Watch (No-Intro program ROM dumps): 12 of 12 ok, 2026-12-27 | - | - | 2,241 | 6 | [core](cores/gameandwatch.md), [compat](compat/gameandwatch.md) |
-| [PC Engine / TurboGrafx-16](#pc-engine--turbografx-16) | partial | PC Engine / TurboGrafx-16: 290 of 297 ok, 6 flagged, 2026-12-22<br>SuperGrafx: 5 of 5 ok, 2026-12-27<br>PC Engine CD-ROM² / TurboGrafx-CD (built-in System Card): 23 of 24 ok, 1 flagged, 2026-12-27 | pce: 16 match, 1 close of 20; sgx: 3 match, 2 close of 5 | None for HuCards; CD games use the built-in System Card | 10,129 | 4 | [core](cores/pce.md), [compat](compat/pce.md) |
-| [Commodore 64](#commodore-64) | partial | Commodore 64 (cartridges): 206 of 304 ok, 68 flagged, 2026-12-27<br>Commodore 64 (Tapes): 124 of 154 ok, 4 flagged (sample 154 of 1684 (every 11th, firmware zips left out)), 2026-12-21<br>Commodore 64 (PP, Preservation Project .nib disks): 79 of 152 ok, 56 flagged (sample 152 of 1665 (every 11th, firmware zips left out)), 2026-12-21 | 0 match, 5 close of 20 | Built-in, original optional | 10,478 | 15 | [core](cores/c64.md), [compat](compat/c64.md) |
+| [PC Engine / TurboGrafx-16](#pc-engine--turbografx-16) | partial | PC Engine / TurboGrafx-16: 290 of 297 ok, 6 flagged, 2026-12-28<br>SuperGrafx: 5 of 5 ok, 2026-12-27<br>PC Engine CD-ROM² / TurboGrafx-CD (built-in System Card): 23 of 24 ok, 1 flagged, 2026-12-27 | pce: 16 match, 1 close of 20; sgx: 3 match, 2 close of 5 | None for HuCards; CD games use the built-in System Card | 10,129 | 4 | [core](cores/pce.md), [compat](compat/pce.md) |
+| [Commodore 64](#commodore-64) | partial | Commodore 64 (cartridges): 206 of 304 ok, 68 flagged, 2026-12-27<br>Commodore 64 (Tapes): 94 of 153 ok, 33 flagged (sample 153 of the 154 tapes sampled on 2026-12-21 (every 11th, firmware zips left out); Storm Warrior is now named (Budget) in the set of 1654), 2026-12-27<br>Commodore 64 (PP, Preservation Project .nib disks): 58 of 121 ok, 50 flagged (sample 121 of the 152 disks sampled on 2026-12-21 (every 11th, firmware zips left out) that keep their names in the current set of 1310), 2026-12-27 | 0 match, 5 close of 20 | Built-in, original optional | 10,478 | 16 | [core](cores/c64.md), [compat](compat/c64.md) |
 | [Commodore VIC-20](#commodore-vic-20) | partial | Commodore VIC-20: 209 of 287 ok, 58 flagged, 2026-12-24 | 0 match, 0 close of 20 | Built-in, original optional | 10,478 | 13 | [core](cores/vic20.md), [compat](compat/vic20.md) |
-| [MSX / MSX2](#msx--msx2) | partial | MSX: 474 of 545 ok, 71 flagged, 2026-12-27<br>MSX2: 122 of 149 ok, 27 flagged, 2026-12-27 | msx: 0 match, 4 close of 20; msx2: 0 match, 5 close of 20 | Built-in, original optional | 12,862 | 4 | [core](cores/msx.md), [compat](compat/msx.md) |
-| [Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx](#atari-2600--5200--7800--8-bit-computers--lynx) | in progress | Atari 2600: 470 of 482 ok, 8 flagged, 2026-12-21<br>Atari 5200: 67 of 71 ok, 3 flagged, 2026-12-27<br>Atari 7800: 55 of 59 ok, 3 flagged, 2026-12-27<br>Atari Lynx: 73 of 74 ok, 1 flagged, 2026-12-27<br>Atari 400/800/XL/XE: 3 of 8 ok, 2 flagged, 2026-12-27 | a2600: 0 match, 6 close of 20; a5200: 0 match, 5 close of 20; a7800: 0 match, 2 close of 20; lynx: 0 match, 9 close of 20 | None for the 2600; built-in firmware for the 5200, 7800, the Lynx and the 400/800/XL/XE (OS only, no BASIC), originals optional | 12,581 | 14 | [core](cores/atari8.md), [compat](compat/atari8.md) |
+| [MSX / MSX2](#msx--msx2) | partial | MSX: 474 of 545 ok, 71 flagged, 2026-12-27<br>MSX2: 122 of 149 ok, 27 flagged, 2026-12-27 | msx: 0 match, 4 close of 20; msx2: 0 match, 5 close of 20 | Built-in, original optional | 12,871 | 4 | [core](cores/msx.md), [compat](compat/msx.md) |
+| [Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx](#atari-2600--5200--7800--8-bit-computers--lynx) | in progress | Atari 2600: 470 of 482 ok, 8 flagged, 2026-12-27<br>Atari 5200: 67 of 71 ok, 3 flagged, 2026-12-27<br>Atari 7800: 55 of 59 ok, 3 flagged, 2026-12-27<br>Atari Lynx: 73 of 74 ok, 1 flagged, 2026-12-27<br>Atari 400/800/XL/XE: 3 of 8 ok, 2 flagged, 2026-12-27 | a2600: 0 match, 6 close of 20; a5200: 0 match, 5 close of 20; a7800: 0 match, 2 close of 20; lynx: 0 match, 9 close of 20 | None for the 2600; built-in firmware for the 5200, 7800, the Lynx and the 400/800/XL/XE (OS only, no BASIC), originals optional | 12,581 | 14 | [core](cores/atari8.md), [compat](compat/atari8.md) |
 | [FM Towns](#fm-towns) | partial | FM Towns: 7 of 9 ok, 2 flagged, 2026-12-27 | - | Original only (for now) | 7,382 | 6 | [core](cores/fmtowns.md), [compat](compat/fmtowns.md) |
 | [Atari Jaguar](#atari-jaguar) | in progress | Atari Jaguar: 46 of 46 ok, 2026-12-27 | - | Built-in boot; the original boot ROM optional | 4,447 | 3 | [core](cores/jaguar.md), [compat](compat/jaguar.md) |
 | [Atari ST](#atari-st) | queued | - | - | - | - | 0 | - |
@@ -92,7 +92,7 @@ Nintendo. Status: **done**. One SM83 core with a dot-based PPU (pixel FIFO), ste
 | Cartridges: ROM only, MBC1 (+multicart), MBC2, MBC3 + clock (+MBC30), MBC5 + rumble, HuC1 | done |  |
 | Game Boy Camera, MBC7 tilt | done | webcam / picture file / test pattern; tilt from keys, stick, mouse, phone or PlayStation pad motion |
 | HuC3, TAMA5, MBC6, MMM01 cartridges | not supported | the game stops with a message naming the cartridge type |
-| Debug views: sprites, both VRAM tile banks, background and window maps, palettes, sound channels with history and a debug mute, memory | partial | the desktop Pattern, Nametable, Audio and Memory viewers work on the Game Boy (Debug menu), and the processor debugger (SM83: breakpoints, steps, trace; Debug > Debugger); Android shows the shared viewers on its Debug screen (no processor debugger there yet); the mute is refused in hardcore mode and during netplay; the per-layer hide is not yet |
+| Debug views: sprites, both VRAM tile banks, background and window maps, palettes, sound channels with history and a debug mute, memory | partial | the desktop Pattern, Nametable, Audio and Memory viewers work on the Game Boy (Debug menu), and the processor debugger (SM83: breakpoints, steps, trace; Debug > Debugger); Android shows the shared viewers and the processor debugger (the Debugger tab) on its Debug screen; the mute is refused in hardcore mode and during netplay; the per-layer hide is not yet |
 | Super Game Boy (borders, palettes, packets) | not supported |  |
 | DMG0, Pocket (MGB), CGB0, GBA-mode (AGB) models | not supported |  |
 | Link cable, printer, infrared partner | not supported |  |
@@ -118,7 +118,7 @@ Nintendo. Status: **done**. 65C816 counted in master clocks with per-address mem
 | S-DD1, SPC7110, DSP-3, DSP-4, ST011, ST018, OBC1, S-RTC, Super Game Boy | not supported | refused with a message naming the chip |
 | MSU-1 (data file and PCM tracks beside the game, or in its zip) | done | register map and file formats from "Programming the MSU1" (working draft rev 2, 2012, helmet.kafuka.org/msu1.htm; the page does not name its author and credits byuu as the MSU1's designer; a reviewer read it, the author of this code did not); busy times, the data read while busy, the volume ramp and the 32-bit wrap are estimates (unverified); netplay refuses a host game with the files, a joiner plays without them; a deflated file over 8 MB is refused |
 | Sufami Turbo (slot A and B), Satellaview (memory packs booted directly) | done | clean-room BIOS replacements; Sufami Turbo 12/13 on the built-in BIOS, Satellaview 177/212 |
-| Debug viewers (sprites, tiles at 2/4/8 bits per pixel, BG1-BG4 and mode 7 layers, palettes, the DSP's eight voices with history and a debug mute, memory) and the processor debugger (main 65816, SPC700, SA-1) | done | desktop: the shared Pattern, Nametable, Audio and Memory viewers and Debug > Debugger (breakpoints with conditions, step into / over / out, run to cursor, trace); Android: the shared viewers on the Debug screen, no processor debugger yet; the other coprocessors (Super FX, DSP-n, Cx4, SPC7110) are not in the debugger |
+| Debug viewers (sprites, tiles at 2/4/8 bits per pixel, BG1-BG4 and mode 7 layers, palettes, the DSP's eight voices with history and a debug mute, memory) and the processor debugger (main 65816, SPC700, SA-1) | done | desktop: the shared Pattern, Nametable, Audio and Memory viewers and Debug > Debugger (breakpoints with conditions, step into / over / out, run to cursor, trace); Android: the shared viewers and the processor debugger (the Debugger tab) on the Debug screen; the other coprocessors (Super FX, DSP-n, Cx4, SPC7110) are not in the debugger |
 | Multitap, mouse, Super Scope | not supported | two standard pads |
 
 Firmware: The SPC700 boot program is replaced by an original 64-byte program; the DSP-1, DSP-2 and ST010 programs are replaced by computing each command; the Cx4 data ROM is rebuilt from formulas. Not needed and not loadable.
@@ -139,7 +139,7 @@ Nintendo. Status: **done**. ARM7TDMI with per-region wait states and an event ta
 | Daigassou! Band-Brothers DS expansion cartridge | not supported | song data for a DS game, not a GBA program; refused with a message |
 | Link cable | not supported |  |
 | Game Boy / Color games in GBA mode | not supported | they run on the Game Boy core instead |
-| Debug viewers (sprites with affine transforms, background and sprite tiles, BG0-BG3 text, affine and bitmap layers, palettes, the six sound channels with history and a debug mute, memory) and the processor debugger (ARM7TDMI, ARM and Thumb) | done | desktop: the shared viewers and Debug > Debugger; Android: the shared viewers on the Debug screen, no processor debugger yet |
+| Debug viewers (sprites with affine transforms, background and sprite tiles, BG0-BG3 text, affine and bitmap layers, palettes, the six sound channels with history and a debug mute, memory) and the processor debugger (ARM7TDMI, ARM and Thumb) | done | desktop: the shared viewers and Debug > Debugger; Android: the shared viewers and the processor debugger (the Debugger tab) on the Debug screen |
 
 Firmware: A hand-assembled ARM image whose functions are done in C# behind traps (src/GbaCore/Gba.Bios.cs); boots straight into the game. Optional: gba_bios.bin (16 KB), Auto / Built-in / Original / From library (a copy the library scan found by its hashes). Its intro is not shown. The BIOS identity travels with states, movies and netplay.
 
@@ -162,7 +162,7 @@ Sega. Status: **done**. One Z80-driven core with three models. The VDP is caught
 | Light Phaser | done |  |
 | 3-D glasses (SegaScope 3-D) | done | writes to FFF8h-FFFBh pick the eye; shown as anaglyph, one eye, side by side, cross-eye, in a VR headset or Cardboard |
 | Paddle, Sports Pad, link partner | not supported |  |
-| Debug viewers (sprites, VRAM tiles, the background in mode 4 and the TMS modes, palettes, the four PSG channels with history and a debug mute, memory) and the processor debugger (Z80) | done | desktop: the shared viewers and Debug > Debugger; Android: the shared viewers on the Debug screen, no processor debugger yet; the Japanese FM unit is not listed in the sound viewer |
+| Debug viewers (sprites, VRAM tiles, the background in mode 4 and the TMS modes, palettes, the four PSG channels with history and a debug mute, memory) and the processor debugger (Z80) | done | desktop: the shared viewers and Debug > Debugger; Android: the shared viewers and the processor debugger (the Debugger tab) on the Debug screen; the Japanese FM unit is not listed in the sound viewer |
 
 Firmware: Games boot directly in the state the BIOS leaves (IM 1, stack, port 3Eh, banks, VDP registers); no logo, no header check. Not used: original BIOS images cannot be loaded.
 
@@ -188,7 +188,7 @@ Sega. Status: **done**. 68000 stepped an instruction at a time against master-cl
 | Sega CD mode 1 (cartridge using the CD hardware) | not supported |  |
 | Sega CD + 32X (CD 32X games) | not supported |  |
 | CHD disc images (v5; cdlz, cdzl, cdfl, zlib, lzma) | done | clean-room reader learned from chdman's output (docs/cleanroom/CHD.md); parent CHDs and zstd are refused with a message |
-| Debug viewers (80 sprites with the link order, VRAM tiles, plane A, plane B and the window, palettes, YM2612 and PSG channels with history and a debug mute, memory) and the processor debugger (main 68000, Z80) | done | desktop: the shared viewers and Debug > Debugger; Android: the shared viewers on the Debug screen, no processor debugger yet; the 32X's SH-2s and frame buffer and the Sega CD's 68000 and graphics are not in the viewers or the debugger |
+| Debug viewers (80 sprites with the link order, VRAM tiles, plane A, plane B and the window, palettes, YM2612 and PSG channels with history and a debug mute, memory) and the processor debugger (main 68000, Z80) | done | desktop: the shared viewers and Debug > Debugger; Android: the shared viewers and the processor debugger (the Debugger tab) on the Debug screen; the 32X's SH-2s and frame buffer and the Sega CD's 68000 and graphics are not in the viewers or the debugger |
 
 Firmware: The Mega Drive reports version 0 (no TMSS), so no licence screen and no BIOS. The 32X runs BeamRacer's own three boot ROMs (src/MdCore/MarsBoot/*.s), with no security check. The Sega CD runs BeamRacer's high-level BIOS (src/MdCore/MegaCd.Hle.cs): its own boot screen, the IP / SP boot of the disc, the sub CPU's BIOS calls (CD drive, CD-DA, decoder, subcode, backup RAM in its own layout); no CD player or backup RAM manager. 32X: Sega's 32X_G/M/S_BIOS.BIN optional (Auto / Built-in / Original / From library, the three only as a complete set); their identity travels with states and netplay. Sega CD: bios_CD_U/E/J.bin (one per region) optional, likewise; from the library the disc's region is picked first.
 
@@ -239,7 +239,7 @@ NEC / Hudson. Status: **partial** (branch `pcengine`). HuC6280 stepped an instru
 | Backup RAM (Tennokoe Bank / backup booster) as a battery save | done |  |
 | Two- and six-button pads, turbo switches, multitap (5 players) | done |  |
 | CD-ROM² / TurboGrafx-CD, Super CD-ROM², Arcade Card, BeamRacer's own System Card | partial | Discs as .cue / .bin / .iso / .chd or zips read in place. 23 of the 24 Redump discs present pass the 60 s sweep (2026-12-27); with CD-DA playing, Valis II and III reach their title screens and Valis II, Valis IV, Double Dragon II, Puyo Puyo CD and R-Type Complete CD their game; Snatcher reaches its first scene with kanji text, Akumajou Dracula X, Record of Lodoss War and Patlabor play their intros and ROM ROM Stadium its menus; the PSG driver now plays PSG notes for Record of Lodoss War II, ROM ROM Stadium, Ys I & II, Puyo Puyo CD Tsuu and Sailor Moon Collection (pictures checked by hand, sound by the channels' activity and levels, not by ear). The Super CD-ROM² Taiken Soft Shuu stops. A few System Card routines no disc calls are not implemented (logged); the kanji font is the public-domain Shinonome font |
-| Debug viewers (64 sprites per VDC, VRAM as background tiles and sprite cells, each VDC's background map, palettes, the six PSG channels with history and a debug mute, memory) and the processor debugger (HuC6280, logical addresses through the MPRs) | done | desktop: the shared viewers and Debug > Debugger; Android: the shared viewers on the Debug screen, no processor debugger yet; CD audio and ADPCM are not listed in the sound viewer; VRAM and the palette are read only in the memory viewer |
+| Debug viewers (64 sprites per VDC, VRAM as background tiles and sprite cells, each VDC's background map, palettes, the six PSG channels with history and a debug mute, memory) and the processor debugger (HuC6280, logical addresses through the MPRs) | done | desktop: the shared viewers and Debug > Debugger; Android: the shared viewers and the processor debugger (the Debugger tab) on the Debug screen; CD audio and ADPCM are not listed in the sound viewer; VRAM and the palette are read only in the memory viewer |
 
 Firmware: BeamRacer's own System Card (src/PceCore/SystemCard, HuC6280 assembly written from NEC's Hu7 CD System BIOS Manual) is built into the core; the library's BIOS section lists it as built-in. Not used: an original System Card image is not loaded.
 
@@ -442,7 +442,7 @@ As stated in the repository (the source column says where); `docsite` does not r
 | Commodore 64 | VIC-II alone | `NesTest viciitest` | all passed | tools/NesTest/VicIITest.cs |
 | Commodore 64 | SID alone | `NesTest sidtest` | all passed | tools/NesTest/SidTest.cs |
 | Commodore 64 | Disks, GCR and the 1541; 1571 / 1581 disks (.d71, .d81) on the virtual drive | `NesTest cbmdisktest` | all passed (74 checks) | cbmdisktest run on branch partials-1 |
-| Commodore 64 | Regression baselines | `NesTest baseline check tools/NesTest/baselines/c64-set.json (c64-tapes.json) --roms <dir>` | c64-set 327 same, c64-tapes 154 same, 0 changed | tools/NesTest/baselines |
+| Commodore 64 | Regression baselines | `NesTest baseline check tools/NesTest/baselines/c64-set.json (c64-tapes.json) --roms <dir>` | c64-set 327 same, 0 changed; c64-tapes 153 same, 0 changed, 1 missing (Storm Warrior renamed in the current set) (2026-12-27) | tools/NesTest/baselines |
 | Commodore VIC-20 | Commodore machines: boot, BASIC, keyboard, loading, autostart, states, original ROMs | `NesTest cbmtest --roms <dir>` | all passed | cbmtest run on branch cbm-compat2-r3 (built-in, and with --roms; 166 and 252 checks) |
 | Commodore VIC-20 | Core contract: state, rewind, run-ahead, movies | `NesTest coretest` | all passed | coretest run on branch commodore |
 | Commodore VIC-20 | Disks, GCR and the 1541 | `NesTest cbmdisktest` | all passed | tools/NesTest/CbmDiskTest.cs |
@@ -476,28 +476,28 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | Project | Files | Lines |
 |---|---|---|
 | `src/AtariCore` | 79 | 11,818 |
-| `src/BeamRacer.Avalonia` | 48 | 6,954 |
-| `src/BeamRacer.Host` | 89 | 10,977 |
+| `src/BeamRacer.Avalonia` | 76 | 11,530 |
+| `src/BeamRacer.Host` | 103 | 13,513 |
 | `src/BeamRacer.Libretro` | 23 | 1,469 |
 | `src/BeamRacer.Sdk` | 42 | 788 |
 | `src/CommodoreCore` | 54 | 9,715 |
 | `src/FmTownsCore` | 18 | 3,474 |
-| `src/GbCore` | 47 | 5,240 |
-| `src/GbaCore` | 32 | 5,597 |
+| `src/GbCore` | 47 | 5,258 |
+| `src/GbaCore` | 32 | 5,615 |
 | `src/GwCore` | 12 | 1,304 |
 | `src/M68kCore` | 8 | 1,718 |
-| `src/MdCore` | 43 | 7,991 |
+| `src/MdCore` | 43 | 7,996 |
 | `src/Mos6502Core` | 6 | 763 |
 | `src/MsxCore` | 41 | 9,116 |
-| `src/MusicCore` | 50 | 6,188 |
-| `src/NesAndroid` | 128 | 22,661 |
-| `src/NesCore` | 415 | 66,375 |
-| `src/NesEmu` | 157 | 29,861 |
+| `src/MusicCore` | 51 | 6,380 |
+| `src/NesAndroid` | 139 | 25,275 |
+| `src/NesCore` | 421 | 67,245 |
+| `src/NesEmu` | 151 | 27,869 |
 | `src/PceCore` | 38 | 10,129 |
 | `src/PmCore` | 23 | 2,501 |
 | `src/Sh2Core` | 5 | 1,251 |
-| `src/SmsCore` | 25 | 2,872 |
-| `src/SnesCore` | 56 | 9,889 |
+| `src/SmsCore` | 25 | 2,881 |
+| `src/SnesCore` | 56 | 9,945 |
 | `src/VbCore` | 18 | 2,347 |
 | `src/X86Core` | 13 | 3,908 |
 | `src/Z80Core` | 6 | 874 |
@@ -505,8 +505,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `tools/Feasibility` | 3 | 470 |
 | `tools/FeasibilityAndroid` | 1 | 61 |
 | `tools/FeasibilityKernels` | 30 | 5,005 |
-| `tools/NesTest` | 295 | 84,313 |
-| total | 1,810 | 326,213 |
+| `tools/NesTest` | 299 | 85,417 |
+| total | 1,868 | 336,219 |
 
 ## Compatibility statuses
 

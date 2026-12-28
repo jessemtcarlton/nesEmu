@@ -131,6 +131,9 @@ public sealed partial class MdVdp
     // ---------------------------------------------------------------- sprites
 
     /// <summary>Where sprite <paramref name="n"/> comes in the link list from sprite 0 (0 first), or -1 when the list does not reach it.</summary>
+    /// <summary>True when sprite <paramref name="n"/> is in the link list, so the VDP looks at it (strict mode's sprite limit).</summary>
+    internal bool InspectListed(int n) => InspectLinkPosition(n) >= 0;
+
     int InspectLinkPosition(int n)
     {
         int max = H40 ? 80 : 64, idx = 0;

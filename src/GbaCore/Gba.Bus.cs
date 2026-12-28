@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Runtime.CompilerServices;
+using NesCore;
 
 namespace GbaCore;
 
@@ -183,13 +184,17 @@ public sealed partial class Gba
         }
     }
 
+    /// <summary>Strict mode (Gba.Strict.cs): work RAM written by anything, the DMA and the built-in BIOS's own routines included,
+    /// which the processor's access hook does not see (address and size). Emulation thread.</summary>
+    [NonState] internal Action<uint, int>? StrictWrote;
+
     public void Write32(uint a, uint v, bool seq)
     {
         uint ua = a; a &= ~3u;
         switch (a >> 24)
         {
-            case 0x02: Tick(_ewram32); BinaryPrimitives.WriteUInt32LittleEndian(_ewram.AsSpan((int)(a & 0x3FFFC)), v); return;
-            case 0x03: Tick(1); BinaryPrimitives.WriteUInt32LittleEndian(_iwram.AsSpan((int)(a & 0x7FFC)), v); return;
+            case 0x02: Tick(_ewram32); BinaryPrimitives.WriteUInt32LittleEndian(_ewram.AsSpan((int)(a & 0x3FFFC)), v); StrictWrote?.Invoke(a, 4); return;
+            case 0x03: Tick(1); BinaryPrimitives.WriteUInt32LittleEndian(_iwram.AsSpan((int)(a & 0x7FFC)), v); StrictWrote?.Invoke(a, 4); return;
             case 0x04:
                 Tick(1);
                 IoWrite16(a, (ushort)v, 0xFFFF);
@@ -218,8 +223,8 @@ public sealed partial class Gba
         uint ua = a; a &= ~1u;
         switch (a >> 24)
         {
-            case 0x02: Tick(_ewram16); BinaryPrimitives.WriteUInt16LittleEndian(_ewram.AsSpan((int)(a & 0x3FFFE)), v); return;
-            case 0x03: Tick(1); BinaryPrimitives.WriteUInt16LittleEndian(_iwram.AsSpan((int)(a & 0x7FFE)), v); return;
+            case 0x02: Tick(_ewram16); BinaryPrimitives.WriteUInt16LittleEndian(_ewram.AsSpan((int)(a & 0x3FFFE)), v); StrictWrote?.Invoke(a, 2); return;
+            case 0x03: Tick(1); BinaryPrimitives.WriteUInt16LittleEndian(_iwram.AsSpan((int)(a & 0x7FFE)), v); StrictWrote?.Invoke(a, 2); return;
             case 0x04: Tick(1); IoWrite16(a, v, 0xFFFF); return;
             case 0x05: Tick(1); BinaryPrimitives.WriteUInt16LittleEndian(Ppu.Palette.AsSpan((int)(a & 0x3FE)), v); return;
             case 0x06: Tick(1); BinaryPrimitives.WriteUInt16LittleEndian(Ppu.Vram.AsSpan(VramOffset(a)), v); return;
@@ -242,8 +247,8 @@ public sealed partial class Gba
     {
         switch (a >> 24)
         {
-            case 0x02: Tick(_ewram16); _ewram[a & 0x3FFFF] = v; return;
-            case 0x03: Tick(1); _iwram[a & 0x7FFF] = v; return;
+            case 0x02: Tick(_ewram16); _ewram[a & 0x3FFFF] = v; StrictWrote?.Invoke(a, 1); return;
+            case 0x03: Tick(1); _iwram[a & 0x7FFF] = v; StrictWrote?.Invoke(a, 1); return;
             case 0x04: Tick(1); IoWrite8(a, v); return;
             case 0x05:
                 // 8-bit writes to palette RAM write the byte to both halves of the halfword

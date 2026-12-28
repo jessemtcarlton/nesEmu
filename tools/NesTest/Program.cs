@@ -39,8 +39,8 @@ using NesCore;
 //   NesTest mos6502test [--root <dir with testroms/>] [--set 6502|synertek65c02|wdc65c02|rockwell65c02] [--only <file>] [--part ss|dormann] [--max N] [--verbose]   (6502 family: SingleStepTests 65x02, Dormann functional / decimal)
 //   NesTest vic6560test [--verbose]                               (VIC-20 video / sound chip 6560 / 6561 alone, Vic6560Test.cs)
 //   NesTest viciitest                                              (Commodore 64 VIC-II: timing, modes, sprites, borders; VicIITest.cs)
-//   NesTest addontest [--part unit|st|bs|probe|trace] [--sets dir] [--st-bios f] [--bs-bios f] [--frames n] [--shots dir]   (Sufami Turbo / Satellaview)
-//   NesTest vbtest [--part cpu|games|state] [--roms dir] [--shots dir] [--frames n] [--jobs n]; vbshot <rom|zip> <frames> <out.png> [--mode anaglyph|left|sbs|cross]   (Virtual Boy core)
+//   NesTest addontest [--part unit|st|bs|probe|trace] [--sets dir] [--st-bios f] [--bs-bios f] [--frames n] [--shots dir] [--jobs n] [--json dir]   (Sufami Turbo / Satellaview)
+//   NesTest vbtest [--part cpu|games|state] [--roms dir] [--shots dir] [--frames n] [--jobs n] [--json file]; vbshot <rom|zip> <frames> <out.png> [--mode anaglyph|left|sbs|cross]   (Virtual Boy core)
 //   NesTest vrtest [--part stereo|cardboard|qr|xr|layout] [--vb <rom|zip>] [--shots dir]   (3-D glasses, stereo views, Cardboard, QR reader, OpenXR session, VrTest.cs)
 //   NesTest pmtest [--part cpu|games|state] [--roms dir] [--shots dir] [--frames n] [--jobs n]   (Pokémon Mini core)
 //   NesTest gwtest [--part cpu|games|state] [--roms dir] [--shots dir] [--frames n]   (Game & Watch core)
@@ -72,7 +72,8 @@ using NesCore;
 //   NesTest gamerig <profile> <rom> --out <dir> [--frames N] [--shot-every N]   (plays a game with cheats + an input policy: movie, per-level states, shots; GameRig.cs)
 //   NesTest compat <dir|rom|@list>... [--seconds 60] [--jobs N] [--csv f] [--md f] [--shots dir]   (library sweep, NES, Game Boy, Sega; --json writes the docs site's compat data; CompatTest.cs)
 //   NesTest layertest [--roms dir] | layertest game <rom> [--seconds S] [--documented-vpc] [--film dir [--every N]] | layertest sheet <dir> <prefix>   (hidden-layer check: SuperGrafx regression, per-layer table, films; LayerTest.cs)
-//   NesTest layerview [--roms dir] [--games N] | layerview game <rom> [--every N]   (the layer switches: each layer hidden, alone, in front, on every covered set; the save state unchanged; locks on a host; Lua; LayerViewTest.cs)
+//   NesTest layerview [--roms dir] [--games N] [--bookkeeping] | layerview game <rom> [--every N]   (the layer switches: each layer hidden, alone, in front, on every covered set; the save state unchanged; locks on a host; Lua; the layer hotkeys; LayerViewTest.cs)
+//   NesTest strictsweep <set dir>... [--sample 100] [--seconds 20] [--jobs 2] [--examples K] [--tsv f] [--match text] [--context]   (strict-hardware mode on licensed games: warnings per rule, a survey, StrictSweep.cs)
 //   NesTest lrtest [--dll dir] [--frames N] [--sets dir] [--only fam,...]   (libretro binding, host, exported cores vs the direct cores; Libretro/LrTest.cs)
 //   NesTest lrcompare run [--system id,...] [--count 20] [--frames 1800] [--jobs 2] [--json docs/site/data/compare]   (BeamRacer vs reference libretro cores; Libretro/LrCompare.cs)
 //   NesTest helptest [--root <repo>] [--verbose]   (the in-app help: every embedded page parsed, links, anchors, pictures, context topics, search; HelpTest.cs)
@@ -202,6 +203,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "cpudebugtest" => CpuDebugTest.Run(args),
     "androidtoolstest" => AndroidToolsTest.Run(args),
     "idedebugtest" => IdeDebugTest.Run(args),
+    "strictsweep" => StrictSweep.Run(args),
     "debugmutetest" => DebugMuteHostTest.Run(args),
     "gbboot" => GbBootTest.Run(args),
     "sneschips" => SnesChipTest.Run(args),

@@ -7,7 +7,7 @@ using NesCore;
 static partial class LuaTest
 {
     /// <summary>Walks up from the test binary and the working folder until <paramref name="relative"/> exists.</summary>
-    static string? FindUp(string relative)
+    internal static string? FindUp(string relative)
     {
         foreach (var start in new[] { AppContext.BaseDirectory, Directory.GetCurrentDirectory() })
             for (var d = new DirectoryInfo(start); d != null; d = d.Parent)

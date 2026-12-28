@@ -170,22 +170,53 @@ idedebugtest` with a client of our own; the real GDB, CLion, Ghidra and IDA are 
 
 Debug > Strict hardware mode (also `!strict on` in the IDE's debug console, `monitor strict on` in GDB, or `"strict": true` in
 launch.json) watches the game for things real hardware punishes and emulators forgive. Each warning is given once, with how often
-it happened; they go to Debug > Strict hardware warnings & profiler and to the connected IDE's debug console.
+it happened; they go to Debug > Strict hardware warnings & profiler and to the connected IDE's debug console. Warnings marked
+`[strict info]` are information: the hardware does something defined and harmless there (a sprite past the line's limit is
+not drawn, a write to ROM does nothing), and licensed games do it often; `[strict]` warnings are hazards, things that
+differ between consoles, are lost, or land somewhere else.
 
 | Warning | Systems |
 |---|---|
 | a read of RAM nothing wrote since power-on (after a state is loaded this check is off until the next power-on) | NES, Game Boy, Super NES, GBA, Mega Drive, Master System |
-| VRAM, OAM or palette accesses while the video chip draws | NES ($2004, $2007 writes), Game Boy (VRAM in mode 3, OAM in modes 2-3, CGB palette writes in mode 3), Super NES ($2104, $2118/9, $2122 outside vblank and forced blank) |
-| reads of write-only registers or of nothing (open bus) | NES (PPU and APU registers, $6000-$7FFF without RAM), Game Boy (FEA0-FEFF), Super NES (PPU write-only registers), GBA (unused regions, the BIOS from outside it) |
-| DMA races | NES (the DMC fetch against $2007 and controller reads; OAM DMA while drawing), Game Boy (anything but HRAM during OAM DMA) |
-| more sprites on a line than the video chip draws | NES (8), Game Boy (10), Super NES (32), Mega Drive (20 or 16), Master System (8) |
-| writes to ROM | NES (NROM), Game Boy (no MBC), GBA, Mega Drive |
-| mapper misuse | Game Boy (cartridge RAM while disabled), Mega Drive (Z80 area without its bus) |
+| VRAM, OAM or palette accesses while the video chip draws | NES ($2004, $2007 writes), Game Boy (VRAM, OAM and CGB palettes while the PPU holds them: the PPU's own lock windows, which begin or end an M-cycle apart from STAT's mode), Super NES ($2104 and $2118/9 outside vblank and forced blank, $2122 also allowed in hblank) |
+| reads of write-only registers or of nothing (open bus) | NES (PPU and APU registers, $6000-$7FFF without RAM), Game Boy (FEA0-FEFF; writes there are information), Super NES (PPU write-only registers), GBA (unused regions; reads of the BIOS from outside it are information) |
+| DMA races | NES (the DMC fetch against $2007; against controller reads as information; OAM DMA while drawing), Game Boy (OAM DMA: on the DMG anything but HRAM, on the Color only OAM and the bus the DMA reads from) |
+| more sprites on a line than the video chip draws (information) | NES (8), Game Boy (10), Super NES (32, counting the sprites in range as the PPU does), Mega Drive (20 or 16, only sprites on the link list), Master System (8 in mode 4, up to the Y = $D0 end of the table in the 192-line mode; 4 in the TMS9918A modes) |
+| writes to ROM (information) | NES (NROM), Game Boy (no MBC), GBA, Mega Drive |
+| mapper misuse | Game Boy (cartridge RAM while disabled; writes to a cartridge with no RAM are information), Mega Drive (Z80 area without its bus) |
 | misaligned accesses | GBA (by access size; 8-bit writes to palette, VRAM and OAM), Mega Drive (68000 word and long at odd addresses) |
-| undefined or unofficial opcodes | every system with the processor debugger, and the NES |
+| undefined or unofficial opcodes | every system with the processor debugger (not the built-in GBA BIOS's own traps), and the NES |
+
+The 6502's dummy reads (an indexed store's read of the uncorrected address, a page crossing's, zp,X's read of the base, the
+stack reads of JSR, RTS, RTI, PLA and PLP) are bus cycles the program never sees, so they count as no read of RAM or open bus.
+Work RAM written by DMA, by the Super NES's $2180 port or by the built-in GBA BIOS counts as written.
 
 The rules follow the public hardware documents named in each core's `*.Strict.cs`. They are warnings about the program, not
 changes to the emulation: the game runs exactly as it does with the mode off.
+
+### Which rules licensed games break
+
+`NesTest strictsweep <set folder>... --sample 100 --seconds 30` runs an even sample of a set's licensed games (no unlicensed,
+prototype, beta, demo, hack or homebrew dumps) with the mode on, pressing buttons as the compatibility sweeps do, and counts the
+games and warnings of each rule (`--context` shows the instructions before each rule's first warning, `--tsv` writes the counts).
+On 100 games of each set for 30 seconds, after the corrections above (December 2026):
+
+| Set | Games with warnings | Most common |
+|---|---|---|
+| NES | 77 | uninitialised RAM (56 games), sprites past 8 (40, information), controller read during DMC (13, information) |
+| Game Boy | 61 | uninitialised RAM (43), VRAM writes while locked (14), sprites past 10 (9, information) |
+| Game Boy Color | 77 | uninitialised RAM (49), palette writes in mode 3 (19), FEA0-FEFF writes (13, information), VRAM writes while locked (11) |
+| Super NES | 83 | uninitialised RAM (67), sprites past 32 (53, information), VRAM writes while drawing (6) |
+| GBA | 78 | uninitialised RAM (62), BIOS reads from outside (35, information), open bus of unused regions (16), misaligned (16) |
+| Mega Drive | 65 | uninitialised RAM (57), sprites past the line limit (7, information), writes to ROM (4, information) |
+| Master System | 88 | sprites past 8 (67, information), uninitialised RAM (59) |
+
+The warnings that remain are kept as warnings because the hardware does differ there. The uninitialised reads looked at were
+warm-boot or power-on checks (Mega Drive games reading $FFFFFC; Master System games such as Great Volleyball and Alien Syndrome
+summing $C000-$CFFF at power-on; Doraemon no Study Boy 1 reading work RAM from $C000 at start-up) and reads of variables or
+buffers before their first store (Where's Waldo, Prince of Persia, Ishido). That the power-on checks only decide whether RAM is
+cleared, so the games work whatever RAM holds, is unverified. The Game Boy VRAM writes looked at were clears of VRAM at start-up
+with the LCD on (Tiny Toon Adventures - Buster Saves the Day, Centipede); whether those games lose anything by it is unverified.
 
 ## Android: strict mode and the profiler
 

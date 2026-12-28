@@ -55,7 +55,7 @@ public sealed class StrictTools
         if (!on)
         {
             _wanted = false;
-            lock (_host.Lock) { _strict = null; ApplyObserver(); }
+            lock (_host.Lock) { _strict?.Detach(); _strict = null; ApplyObserver(); }
             ReleaseTargetIfIdle();
             return true;
         }
@@ -152,7 +152,7 @@ public sealed class StrictTools
     public void StopAll()
     {
         _wanted = false;
-        lock (_host.Lock) { _strict = null; _profiler = null; ApplyObserver(); }
+        lock (_host.Lock) { _strict?.Detach(); _strict = null; _profiler = null; ApplyObserver(); }
         ReleaseTargetIfIdle();
     }
 
@@ -171,6 +171,7 @@ public sealed class StrictTools
             if (_wanted)
             {
                 var rules = core is IStrictHardware sh ? sh.CreateStrictRules() : new DefaultStrictRules();
+                _strict?.Detach();
                 _strict = new StrictMonitor(rules, t.Cpus, _log);
             }
             if (_profiler != null) _profiler = new CycleProfiler(t.Cpus.Count, core as IRomMapping);

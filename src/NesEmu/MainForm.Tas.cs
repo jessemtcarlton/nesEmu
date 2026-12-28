@@ -254,19 +254,7 @@ public sealed partial class MainForm
 
     // ------------------------------------------------------------------ bk2
     /// <summary>A .bk2 of a movie for the loaded ROM (game name + BizHawk's SHA1 of the ROM without header). Call under EmuLock.</summary>
-    internal static byte[] Bk2Bytes(EmulatorHost host, Movie m)
-    {
-        string? sha1 = null;
-        var cart = host.Nes.Cart;
-        if (cart != null && cart.Prg.Length > 0)
-        {
-            var all = new byte[cart.Prg.Length + (cart.ChrIsRam ? 0 : cart.Chr.Length)];
-            Buffer.BlockCopy(cart.Prg, 0, all, 0, cart.Prg.Length);
-            if (!cart.ChrIsRam) Buffer.BlockCopy(cart.Chr, 0, all, cart.Prg.Length, cart.Chr.Length);
-            sha1 = Convert.ToHexString(System.Security.Cryptography.SHA1.HashData(all));
-        }
-        return m.ToBk2(host.RomName, sha1);
-    }
+    internal static byte[] Bk2Bytes(EmulatorHost host, Movie m) => host.Bk2Bytes(m);
 
     void ExportBk2()
     {

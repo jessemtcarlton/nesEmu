@@ -69,6 +69,15 @@ sealed partial class AppCommands
         Ui.Status("Controllers: the bindings are saved");
     }
 
+    /// <summary>The Controllers window's Keyboard tab: the running machine's PC keys (defaults are not stored); null = no tab.</summary>
+    public void ApplyKeyboard(NesCore.KeyboardBindings? kb)
+    {
+        if (kb == null) return;
+        string id = EmulatorHost.SystemIdOf(Host.RunningSystem);
+        if (kb.IsDefault) Session.Settings.KeyboardMaps.Remove(id); else Session.Settings.KeyboardMaps[id] = kb.ToString();
+        Host.ReloadKeyboardBindings();
+    }
+
     /// <summary>Input &gt; Turbo rate.</summary>
     public void SetTurbo(int hz)
     {

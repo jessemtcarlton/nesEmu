@@ -514,18 +514,17 @@ public sealed class ControllersForm : Form
     // ================================================================ keyboard tab (computers)
     TabPage BuildKeyboardTab(InputKeyboard keyboard, KeyboardBindings? bindings, ConsoleSystem console)
     {
-        var page = new TabPage("Keyboard");
+        var page = new TabPage(KeyboardBindingEditor.TabName);
         var help = new Label
         {
             Left = 10, Top = 10, Width = 770, Height = 44,
-            Text = $"The {ConsoleSystems.Name(console)} keyboard: each key shows the PC keys that press it (by position on the PC keyboard). Click a key and press "
-                + "the PC key for it; right-click (or, with no key waiting, the Menu key or Shift+F10) clears a key or goes back to its default. Keys bound to pads or hotkeys only reach the machine while the keyboard is captured (Scroll Lock).",
+            Text = KeyboardBindingEditor.Help(console),
         };
         _kbControl = new KeyboardBindingControl(keyboard, bindings ?? NesCore.KeyboardBindings.Defaults) { Left = 10, Top = 60, Width = 770, Height = 560 };
         _kbControl.Status += t => { _status.ForeColor = Theme.Ink; _status.Text = t; };
-        _kbTip.SetToolTip(_kbControl, "Click, then press the PC key for it; every key binds, Menu key included. Esc cancels. Right-click a key, or press the Menu key over it while no key waits, to clear it or reset it.");
+        _kbTip.SetToolTip(_kbControl, KeyboardBindingEditor.ViewTip);
         var reset = new Button { Text = ResetComputerKeyboardText, Left = 10, Top = 630, Width = ResetComputerKeyboardWidth, Height = 28 };
-        _kbTip.SetToolTip(reset, "Put every key of the computer keyboard back to its default.");
+        _kbTip.SetToolTip(reset, KeyboardBindingEditor.ResetTip);
         reset.Click += (_, _) => _kbControl.ResetAll();
         page.Controls.AddRange(new Control[] { help, _kbControl, reset });
         return page;

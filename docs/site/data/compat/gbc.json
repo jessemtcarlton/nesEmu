@@ -1,9 +1,9 @@
 {
   "set": "gbc",
-  "name": "Game Boy Color (No-Intro)",
-  "date": "2026-12-19",
+  "name": "Game Boy Color",
+  "date": "2026-12-27",
   "tool": "NesTest compat, 60 s per game, scripted input",
-  "source": "earlier NesTest compat --csv run, imported",
+  "source": "NesTest compat --json",
   "games": [
     {
       "title": "007 - The World Is Not Enough (USA, Europe)",
@@ -628,9 +628,8 @@
     },
     {
       "title": "Command Master (Japan)",
-      "status": "unsupported",
-      "check": "unsupported",
-      "reason": "Unsupported Game Boy cartridge type 0x22"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Commander Keen (USA, Europe)",
@@ -1963,9 +1962,8 @@
     },
     {
       "title": "Kirby - Tilt 'n' Tumble (USA)",
-      "status": "unsupported",
-      "check": "unsupported",
-      "reason": "Unsupported Game Boy cartridge type 0x22"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Kirikou (Europe) (En,Fr,De,Es,It,Pt)",

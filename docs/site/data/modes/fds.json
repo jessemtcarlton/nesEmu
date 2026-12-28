@@ -1,0 +1,1706 @@
+{
+  "set": "fds",
+  "name": "Famicom Disk System",
+  "date": "2026-12-28",
+  "tool": "NesTest compat, 60 s per game, scripted input",
+  "games": 200,
+  "sampleEvery": 4,
+  "modes": [
+    {
+      "mode": "8x16 sprites",
+      "games": [
+        {
+          "title": "Ai Senshi Nicol (Japan)",
+          "frames": 682,
+          "share": 75.7,
+          "first": 795,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100,
+            "sprites (behind BG)": 97.2
+          },
+          "holes": 0
+        },
+        {
+          "title": "Akumajou Dracula (Japan) (Rev 2) (Disk Writer)",
+          "frames": 601,
+          "share": 66.7,
+          "first": 1191,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Armana no Kiseki (Japan)",
+          "frames": 683,
+          "share": 75.8,
+          "first": 815,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.2,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Backgammon (Japan)",
+          "frames": 666,
+          "share": 73.9,
+          "first": 839,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.8,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Big Challenge! Dogfight Spirit (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 671,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Bio Miracle Bokutte Upa (Japan)",
+          "frames": 614,
+          "share": 68.1,
+          "first": 1115,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.4,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Bubble Bobble (Japan)",
+          "frames": 720,
+          "share": 79.9,
+          "first": 723,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100,
+            "sprites (behind BG)": 89.1
+          },
+          "holes": 0
+        },
+        {
+          "title": "BurgerTime (Japan) (Disk Writer)",
+          "frames": 525,
+          "share": 58.3,
+          "first": 1367,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.2,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Dig Dug (Japan) (Disk Writer)",
+          "frames": 731,
+          "share": 81.1,
+          "first": 679,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 98.1,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Dig Dug II (Japan) (Disk Writer)",
+          "frames": 725,
+          "share": 80.5,
+          "first": 683,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 98.7,
+            "sprites": 100,
+            "sprites (behind BG)": 0
+          },
+          "holes": 0
+        },
+        {
+          "title": "Doremikko (Japan)",
+          "frames": 557,
+          "share": 61.8,
+          "first": 739,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Dracula II - Noroi no Fuuin (Japan)",
+          "frames": 523,
+          "share": 58,
+          "first": 1507,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.9,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Egger Land (Japan)",
+          "frames": 709,
+          "share": 78.7,
+          "first": 747,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.8,
+            "sprites": 100,
+            "sprites (behind BG)": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Egger Land - Souzou e no Tabidachi (Japan) (Disk Writer)",
+          "frames": 736,
+          "share": 81.7,
+          "first": 663,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Exciting Basket (Japan)",
+          "frames": 598,
+          "share": 66.4,
+          "first": 731,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100,
+            "sprites (behind BG)": 59.7
+          },
+          "holes": 0
+        },
+        {
+          "title": "Exciting Soccer - Konami Cup (Japan)",
+          "frames": 83,
+          "share": 9.2,
+          "first": 743,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Falsion (Japan)",
+          "frames": 145,
+          "share": 16.1,
+          "first": 751,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Famimaga Disk Vol. 5 - Puyo Puyo (Japan) (Disk Writer)",
+          "frames": 727,
+          "share": 80.7,
+          "first": 679,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Final Command - Akai Yousai (Japan)",
+          "frames": 108,
+          "share": 12,
+          "first": 1451,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Fire Bam (Japan)",
+          "frames": 717,
+          "share": 79.6,
+          "first": 731,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Galaga (Japan) (Disk Writer)",
+          "frames": 732,
+          "share": 81.2,
+          "first": 679,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.8,
+            "sprites": 100,
+            "sprites (behind BG)": 99.6
+          },
+          "holes": 0
+        },
+        {
+          "title": "Golf - Japan Course (Japan) (DV 2)",
+          "frames": 599,
+          "share": 66.5,
+          "first": 1211,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 98.7,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Gyruss (Japan)",
+          "frames": 723,
+          "share": 80.2,
+          "first": 715,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Halley Wars (Japan)",
+          "frames": 273,
+          "share": 30.3,
+          "first": 711,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites (behind BG)": 86.6
+          }
+        },
+        {
+          "title": "Kamen Rider Black - Taiketsu Shadow Moon (Japan)",
+          "frames": 656,
+          "share": 72.8,
+          "first": 731,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.2,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Kinnikuman - Kinnikusei Oui Soudatsusen (Japan) (Rev 1) (Disk Writer)",
+          "frames": 606,
+          "share": 67.3,
+          "first": 727,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites (behind BG)": 96.5
+          }
+        },
+        {
+          "title": "Link no Bouken - The Legend of Zelda 2 (Japan) (Rev 1) (Collector's Edition)",
+          "frames": 716,
+          "share": 79.5,
+          "first": 735,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.3,
+            "sprites": 100,
+            "sprites (behind BG)": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Meikyuu Jiin Dababa (Japan)",
+          "frames": 651,
+          "share": 72.3,
+          "first": 751,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 96.4,
+            "sprites": 100,
+            "sprites (behind BG)": 57.2
+          },
+          "holes": 0
+        },
+        {
+          "title": "Moero TwinBee - Cinnamon Hakase wo Sukue! (Japan) (Rev 1)",
+          "frames": 489,
+          "share": 54.3,
+          "first": 739,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 98.5,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Nazo no Kabe - Block Kuzushi (Japan)",
+          "frames": 598,
+          "share": 66.4,
+          "first": 851,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.6,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Nazoler Land - Daisangou (Japan)",
+          "frames": 599,
+          "share": 66.5,
+          "first": 1211,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100,
+            "sprites (behind BG)": 95.9
+          },
+          "holes": 0
+        },
+        {
+          "title": "Nazoler Land Special!! - Quiz Ou wo Sagase (Japan)",
+          "frames": 596,
+          "share": 66.1,
+          "first": 1207,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Otocky (Japan)",
+          "frames": 729,
+          "share": 80.9,
+          "first": 691,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Pro Wres (Japan) (En)",
+          "frames": 472,
+          "share": 52.4,
+          "first": 743,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 97.5,
+            "sprites": 100,
+            "sprites (behind BG)": 87.6
+          },
+          "holes": 0
+        },
+        {
+          "title": "Professional Mahjong Gokuu (Japan)",
+          "frames": 743,
+          "share": 82.5,
+          "first": 635,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Risa no Yousei Densetsu (Japan)",
+          "frames": 627,
+          "share": 69.6,
+          "first": 751,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.8,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "SD Gundam World - Gachapon Senshi - Scramble Wars (Japan) (Rev 1)",
+          "frames": 714,
+          "share": 79.2,
+          "first": 723,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.6,
+            "sprites": 100,
+            "sprites (behind BG)": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "SD Gundam World - Gachapon Senshi - Scramble Wars - Map Collection (Japan) (Disk Writer)",
+          "frames": 712,
+          "share": 79,
+          "first": 731,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.6,
+            "sprites": 100,
+            "sprites (behind BG)": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Section-Z (Japan)",
+          "frames": 625,
+          "share": 69.4,
+          "first": 1107,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Seiken Psychocalibur - Majuu no Mori Densetsu (Japan)",
+          "frames": 595,
+          "share": 66,
+          "first": 1219,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Solomon no Kagi (Japan) (Disk Writer)",
+          "frames": 718,
+          "share": 79.7,
+          "first": 707,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.7,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Tantei Jinguuji Saburou - Kiken na Futari - Zenpen (Japan)",
+          "frames": 702,
+          "share": 77.9,
+          "first": 731,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 85.4,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Tantei Jinguuji Saburou - Shinjuku Chuuou Kouen Satsujin Jiken (Japan) (Rev 1) (Disk Writer)",
+          "frames": 718,
+          "share": 79.7,
+          "first": 731,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Transformers - The Headmasters (Japan)",
+          "frames": 723,
+          "share": 80.2,
+          "first": 715,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "TwinBee (Japan) (Disk Writer)",
+          "frames": 678,
+          "share": 75.2,
+          "first": 835,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 98.1,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Yume Koujou - Doki Doki Panic (Japan) (DV 2)",
+          "frames": 472,
+          "share": 52.4,
+          "first": 1219,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.8,
+            "sprites": 100,
+            "sprites (behind BG)": 23.1
+          },
+          "holes": 0
+        },
+        {
+          "title": "Yuu Maze (Japan)",
+          "frames": 490,
+          "share": 54.4,
+          "first": 723,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Zanac (Japan)",
+          "frames": 714,
+          "share": 79.2,
+          "first": 751,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 98.8,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Zelda no Densetsu - The Hyrule Fantasy (Japan) (Collector's Edition)",
+          "frames": 735,
+          "share": 81.6,
+          "first": 663,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 96.6,
+            "sprites": 100
+          },
+          "holes": 0
+        }
+      ]
+    },
+    {
+      "mode": "colour emphasis",
+      "games": [
+        {
+          "title": "Bubble Bobble (Japan)",
+          "frames": 720,
+          "share": 79.9,
+          "first": 723,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100,
+            "sprites (behind BG)": 89.1
+          },
+          "holes": 0
+        },
+        {
+          "title": "Famimaga Disk Vol. 6 - Janken Disk Jou (Japan) (Disk Writer)",
+          "frames": 12,
+          "share": 1.3,
+          "first": 1303,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.9,
+            "sprites": 100
+          },
+          "holes": 0
+        }
+      ]
+    },
+    {
+      "mode": "left 8 pixels hidden",
+      "games": [
+        {
+          "title": "Akuu Senki Raijin (Japan) (Disk Writer)",
+          "frames": 687,
+          "share": 76.2,
+          "first": 727,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100,
+            "sprites (behind BG)": 67.4
+          },
+          "holes": 0
+        },
+        {
+          "title": "Armana no Kiseki (Japan)",
+          "frames": 683,
+          "share": 75.8,
+          "first": 815,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.2,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Baseball (Japan)",
+          "frames": 757,
+          "share": 84,
+          "first": 579,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 98.5,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Big Challenge! Dogfight Spirit (Japan)",
+          "frames": 120,
+          "share": 13.3,
+          "first": 687,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Big Challenge! Juudou Senshuken (Japan)",
+          "frames": 117,
+          "share": 13,
+          "first": 735,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Bio Miracle Bokutte Upa (Japan)",
+          "frames": 86,
+          "share": 9.5,
+          "first": 767,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Breeder (Japan)",
+          "frames": 738,
+          "share": 81.9,
+          "first": 655,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100,
+            "sprites (behind BG)": 93.2
+          },
+          "holes": 0
+        },
+        {
+          "title": "BurgerTime (Japan) (Disk Writer)",
+          "frames": 654,
+          "share": 72.6,
+          "first": 875,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.3,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Cleopatra no Mahou (Japan)",
+          "frames": 74,
+          "share": 8.2,
+          "first": 1551,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Dandy - Zeuon no Fukkatsu (Japan)",
+          "frames": 646,
+          "share": 71.7,
+          "first": 735,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Doremikko (Japan)",
+          "frames": 555,
+          "share": 61.6,
+          "first": 751,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Dr. Chaos - Jigoku no Tobira (Japan)",
+          "frames": 79,
+          "share": 8.8,
+          "first": 1203,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Druid - Kyoufu no Tobira (Japan)",
+          "frames": 378,
+          "share": 42,
+          "first": 903,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Electrician (Japan)",
+          "frames": 703,
+          "share": 78,
+          "first": 727,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.9,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Exciting Baseball (Japan)",
+          "frames": 443,
+          "share": 49.2,
+          "first": 1211,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Exciting Basket (Japan)",
+          "frames": 56,
+          "share": 6.2,
+          "first": 1291,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Exciting Billiard (Japan)",
+          "frames": 308,
+          "share": 34.2,
+          "first": 827,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Fairytale (Japan)",
+          "frames": 422,
+          "share": 46.8,
+          "first": 1915,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Falsion (Japan)",
+          "frames": 567,
+          "share": 62.9,
+          "first": 1339,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Famicom Grand Prix II - 3D Hot Rally (Japan) (DV 8) (Disk Writer) (Famicom 3D System)",
+          "frames": 724,
+          "share": 80.4,
+          "first": 707,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.1,
+            "sprites": 100,
+            "sprites (behind BG)": 0
+          },
+          "holes": 0
+        },
+        {
+          "title": "Famicom Mukashibanashi - Shin Onigashima - Kouhen (Japan)",
+          "frames": 721,
+          "share": 80,
+          "first": 723,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Famicom Mukashibanashi - Shin Onigashima - Zenpen (Japan) (DV 2, 3) (Disk Writer)",
+          "frames": 714,
+          "share": 79.2,
+          "first": 743,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.9,
+            "sprites": 100,
+            "sprites (behind BG)": 69.9
+          },
+          "holes": 0
+        },
+        {
+          "title": "Famicom Mukashibanashi - Yuuyuuki - Kouhen (Japan)",
+          "frames": 719,
+          "share": 79.8,
+          "first": 731,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Famicom Mukashibanashi - Yuuyuuki - Zenpen (Japan)",
+          "frames": 708,
+          "share": 78.6,
+          "first": 767,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.4,
+            "sprites": 100,
+            "sprites (behind BG)": 79
+          },
+          "holes": 0
+        },
+        {
+          "title": "Famimaga Disk Vol. 3 - All 1 (Japan) (Disk Writer)",
+          "frames": 309,
+          "share": 34.3,
+          "first": 751,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.9,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Famimaga Disk Vol. 4 - Clox (Japan) (Disk Writer)",
+          "frames": 664,
+          "share": 73.7,
+          "first": 755,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.9,
+            "sprites": 100,
+            "sprites (behind BG)": 73.1
+          },
+          "holes": 0
+        },
+        {
+          "title": "Famimaga Disk Vol. 6 - Janken Disk Jou (Japan) (Disk Writer)",
+          "frames": 342,
+          "share": 38,
+          "first": 2239,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Final Command - Akai Yousai (Japan)",
+          "frames": 591,
+          "share": 65.6,
+          "first": 787,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Fuuun Shourin Ken - Ankoku no Maou (Japan) (Famicom 3D System)",
+          "frames": 641,
+          "share": 71.1,
+          "first": 731,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 98.7,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Gall Force - Eternal Story (Japan)",
+          "frames": 716,
+          "share": 79.5,
+          "first": 731,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites (behind BG)": 96.9
+          }
+        },
+        {
+          "title": "German Tanteidan MarinGumi - Maruhi Jigomar Sousa File (Japan)",
+          "frames": 720,
+          "share": 79.9,
+          "first": 727,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites (behind BG)": 0
+          }
+        },
+        {
+          "title": "Golf (Japan) (Rev 1)",
+          "frames": 756,
+          "share": 83.9,
+          "first": 579,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.2,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Green Beret (Japan)",
+          "frames": 702,
+          "share": 77.9,
+          "first": 799,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Halley Wars (Japan)",
+          "frames": 723,
+          "share": 80.2,
+          "first": 711,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites (behind BG)": 86.6
+          }
+        },
+        {
+          "title": "I Am a Teacher - Super Mario no Sweater (Japan)",
+          "frames": 739,
+          "share": 82,
+          "first": 651,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.5,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "I Am a Teacher - Teami no Kiso (Japan)",
+          "frames": 633,
+          "share": 70.4,
+          "first": 731,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.9,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Kick Challenger - Air Foot - Yasai no Kuni no Ashi Senshi (Japan)",
+          "frames": 633,
+          "share": 70.3,
+          "first": 731,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Kieta Princess (Japan)",
+          "frames": 724,
+          "share": 80.4,
+          "first": 699,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Kiki Kaikai - Dotou Hen (Japan) (Rev 1) (Disk Writer)",
+          "frames": 542,
+          "share": 60.2,
+          "first": 731,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Knight Move (Japan) (Rev 1) (Disk Writer)",
+          "frames": 151,
+          "share": 16.8,
+          "first": 2403,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Koneko Monogatari - The Adventures of Chatran (Japan)",
+          "frames": 721,
+          "share": 80,
+          "first": 723,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Madou Senki - Deep Dungeon (Japan) (Rev 1)",
+          "frames": 126,
+          "share": 14,
+          "first": 699,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Maerchen Veil (Japan)",
+          "frames": 633,
+          "share": 72.7,
+          "first": 1075,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Magma Project - Hacker (Japan)",
+          "frames": 85,
+          "share": 9.4,
+          "first": 715,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Mahjong (Japan)",
+          "frames": 313,
+          "share": 34.7,
+          "first": 1803,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Matou no Houkai - The Hero of Babel (Japan)",
+          "frames": 656,
+          "share": 72.8,
+          "first": 763,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Meikyuu Jiin Dababa (Japan)",
+          "frames": 62,
+          "share": 6.9,
+          "first": 3359,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Moero TwinBee - Cinnamon Hakase wo Sukue! (Japan) (Rev 1)",
+          "frames": 709,
+          "share": 78.8,
+          "first": 739,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 98.5,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Moonball Magic (Japan) (Disk Writer)",
+          "frames": 611,
+          "share": 67.8,
+          "first": 1163,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Namida no Soukoban Special (Japan)",
+          "frames": 719,
+          "share": 79.8,
+          "first": 719,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 98.5,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Nazo no Kabe - Block Kuzushi (Japan)",
+          "frames": 87,
+          "share": 9.7,
+          "first": 1563,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Nazo no Murasamejou (Japan)",
+          "frames": 734,
+          "share": 81.5,
+          "first": 663,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Neunzehn - 19 (Japan)",
+          "frames": 434,
+          "share": 48.2,
+          "first": 1871,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Omoikkiri Tanteidan HaadoGumi - Matenrou no Chousenjou (Japan)",
+          "frames": 86,
+          "share": 9.5,
+          "first": 731,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Otocky (Japan)",
+          "frames": 729,
+          "share": 80.9,
+          "first": 691,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Pachicom (Japan) (Disk Writer)",
+          "frames": 735,
+          "share": 81.6,
+          "first": 663,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.4,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Patlabor - The Mobile Police - Daini Shoutai Shutsudou seyo! (Japan) (Disk Writer)",
+          "frames": 700,
+          "share": 77.9,
+          "first": 707,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Putt Putt Golf (Japan)",
+          "frames": 76,
+          "share": 8.4,
+          "first": 731,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Risa no Yousei Densetsu (Japan)",
+          "frames": 213,
+          "share": 23.6,
+          "first": 751,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.5,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Roger Rabbit (Japan)",
+          "frames": 724,
+          "share": 80.4,
+          "first": 687,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 97.9,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Samurai Sword (Japan)",
+          "frames": 721,
+          "share": 80,
+          "first": 723,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "SD Gundam World - Gachapon Senshi - Scramble Wars (Japan) (Rev 1)",
+          "frames": 714,
+          "share": 79.2,
+          "first": 723,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.6,
+            "sprites": 100,
+            "sprites (behind BG)": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "SD Gundam World - Gachapon Senshi - Scramble Wars - Map Collection (Japan) (Disk Writer)",
+          "frames": 712,
+          "share": 79,
+          "first": 731,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.6,
+            "sprites": 100,
+            "sprites (behind BG)": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Section-Z (Japan)",
+          "frames": 642,
+          "share": 71.3,
+          "first": 763,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Soccer (Japan)",
+          "frames": 733,
+          "share": 81.4,
+          "first": 663,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.9,
+            "sprites": 100,
+            "sprites (behind BG)": 18.4
+          },
+          "holes": 0
+        },
+        {
+          "title": "Suishou no Dragon (Japan)",
+          "frames": 210,
+          "share": 23.3,
+          "first": 1147,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Time Twist - Rekishi no Katasumi de... - Kouhen (Japan)",
+          "frames": 721,
+          "share": 80,
+          "first": 723,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Time Twist - Rekishi no Katasumi de... - Zenpen (Japan)",
+          "frames": 710,
+          "share": 78.8,
+          "first": 755,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Tobidase Daisakusen (Japan) (Famicom 3D System)",
+          "frames": 656,
+          "share": 72.8,
+          "first": 743,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Topple Zip (Japan)",
+          "frames": 715,
+          "share": 79.4,
+          "first": 723,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "TwinBee (Japan) (Disk Writer)",
+          "frames": 678,
+          "share": 75.2,
+          "first": 835,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 98.1,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Ultraman Club - Chikyuu Dakkan Sakusen (Japan) (Rev 1)",
+          "frames": 440,
+          "share": 48.8,
+          "first": 1823,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Volleyball (Japan)",
+          "frames": 728,
+          "share": 80.8,
+          "first": 675,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 97.7,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Vs. Excitebike (Japan) (En)",
+          "frames": 696,
+          "share": 77.2,
+          "first": 787,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Winter Games (Japan)",
+          "frames": 709,
+          "share": 78.7,
+          "first": 763,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Yuushi no Monshou - Deep Dungeon (Japan) (Rev 1) (Disk Writer)",
+          "frames": 77,
+          "share": 8.5,
+          "first": 1247,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        }
+      ]
+    },
+    {
+      "mode": "sprites without BG",
+      "games": [
+        {
+          "title": "Akuu Senki Raijin (Japan) (Disk Writer)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 727,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "sprites (behind BG)": 100
+          }
+        },
+        {
+          "title": "BurgerTime (Japan) (Disk Writer)",
+          "frames": 47,
+          "share": 5.2,
+          "first": 1243,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Exciting Soccer - Konami Cup (Japan)",
+          "frames": 83,
+          "share": 9.2,
+          "first": 743,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Family Composer (Japan) (Disk Writer)",
+          "frames": 7,
+          "share": 0.8,
+          "first": 699,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Kick Challenger - Air Foot - Yasai no Kuni no Ashi Senshi (Japan)",
+          "frames": 520,
+          "share": 57.7,
+          "first": 731,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Suishou no Dragon (Japan)",
+          "frames": 40,
+          "share": 4.4,
+          "first": 1147,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Ultraman Club - Chikyuu Dakkan Sakusen (Japan) (Rev 1)",
+          "frames": 83,
+          "share": 9.2,
+          "first": 667,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Zanac (Japan)",
+          "frames": 20,
+          "share": 2.2,
+          "first": 1203,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "sprites": 100
+          },
+          "holes": 0
+        }
+      ]
+    }
+  ]
+}
