@@ -26,6 +26,11 @@ public abstract class DebugCpu
     /// <summary>Register <paramref name="index"/>'s value.</summary>
     public abstract long GetRegister(int index);
 
+    /// <summary>Sets register <paramref name="index"/> while the console is stopped (an IDE's register edit); false when the
+    /// processor does not allow it (a register a pipeline or a prefetch has already used, such as the ARM's and the 68000's PC).
+    /// The value is cut to the register's width.</summary>
+    public virtual bool SetRegister(int index, long value) => false;
+
     /// <summary>Hex digits the debugger shows register <paramref name="index"/> with.</summary>
     public virtual int RegisterDigits(int index) => (AddressBits + 3) / 4;
 

@@ -1,0 +1,74 @@
+{
+  "name": "beamracer-debug",
+  "displayName": "BeamRacer Debug",
+  "description": "Debug NES, SNES, Game Boy, GBA, Mega Drive, Master System and PC Engine programs in the BeamRacer emulator: source breakpoints from ca65, RGBDS, WLA-DX, SDCC and ELF/DWARF symbols, registers, memory, disassembly and strict-hardware warnings.",
+  "version": "0.1.0",
+  "publisher": "beamracer",
+  "license": "MIT",
+  "engines": { "vscode": "^1.80.0" },
+  "categories": ["Debuggers"],
+  "keywords": ["emulator", "nes", "snes", "gameboy", "gba", "megadrive", "6502", "assembly", "retro"],
+  "main": "./out/extension.js",
+  "activationEvents": ["onDebugResolve:beamracer", "onDebugDynamicConfigurations:beamracer"],
+  "contributes": {
+    "breakpoints": [
+      { "language": "ca65" }, { "language": "asm" }, { "language": "asm6502" }, { "language": "rgbds" },
+      { "language": "gbz80" }, { "language": "wla" }, { "language": "arm" }, { "language": "m68k" },
+      { "language": "z80" }, { "language": "c" }, { "language": "cpp" }, { "language": "rust" }
+    ],
+    "debuggers": [
+      {
+        "type": "beamracer",
+        "label": "BeamRacer",
+        "languages": ["ca65", "asm", "rgbds", "c", "cpp"],
+        "configurationAttributes": {
+          "attach": {
+            "properties": {
+              "port": { "type": "number", "description": "The port of BeamRacer's IDE debug server (Debug > IDE debug server, or --debug-server <port>).", "default": 4711 },
+              "symbols": { "type": ["string", "array"], "description": "Symbol files to read as well as the ones beside the game (.dbg, .elf, .sym, .map, .noi, .cdb)." },
+              "stopOnEntry": { "type": "boolean", "description": "Stop as soon as the IDE is attached.", "default": false },
+              "cpu": { "type": "number", "description": "The processor source breakpoints and expressions use (0: the main one; 1 for the SNES's SPC700 or the Mega Drive's Z80...).", "default": 0 },
+              "strict": { "type": "boolean", "description": "Turn on strict-hardware mode: warnings in the debug console for what real hardware punishes.", "default": false }
+            }
+          },
+          "launch": {
+            "required": ["program"],
+            "properties": {
+              "program": { "type": "string", "description": "The game to open (the ROM your build makes)." },
+              "beamracer": { "type": "string", "description": "BeamRacer.exe, to start it if no debug server is listening. Leave out to attach to a running BeamRacer only." },
+              "port": { "type": "number", "description": "The debug server's port.", "default": 4711 },
+              "symbols": { "type": ["string", "array"], "description": "Symbol files to read as well as the ones beside the game." },
+              "stopOnEntry": { "type": "boolean", "default": true, "description": "Stop as soon as the game starts." },
+              "cpu": { "type": "number", "default": 0, "description": "The processor source breakpoints and expressions use." },
+              "strict": { "type": "boolean", "default": false, "description": "Turn on strict-hardware mode." }
+            }
+          }
+        },
+        "initialConfigurations": [
+          { "type": "beamracer", "request": "launch", "name": "BeamRacer: debug the game", "program": "${workspaceFolder}/build/game.nes", "stopOnEntry": true, "port": 4711 }
+        ],
+        "configurationSnippets": [
+          {
+            "label": "BeamRacer: Launch",
+            "description": "Open a game in BeamRacer and debug it.",
+            "body": { "type": "beamracer", "request": "launch", "name": "BeamRacer: debug the game", "program": "^\"\\${workspaceFolder}/build/game.nes\"", "beamracer": "C:/Tools/BeamRacer/BeamRacer.exe", "port": 4711, "stopOnEntry": true }
+          },
+          {
+            "label": "BeamRacer: Attach",
+            "description": "Attach to the game running in BeamRacer (Debug > IDE debug server on).",
+            "body": { "type": "beamracer", "request": "attach", "name": "BeamRacer: attach", "port": 4711 }
+          }
+        ]
+      }
+    ]
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "package": "vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^18.0.0",
+    "@types/vscode": "^1.80.0",
+    "typescript": "^5.0.0"
+  }
+}

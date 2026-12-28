@@ -24,6 +24,7 @@ Back to the [documentation index](../index.md) - [User manual](../manual/index.m
 | Tutorial | What it covers | Systems |
 |---|---|---|
 | [Debugger](debugger.md) | Breakpoints, watchpoints, conditions and logpoints, stepping keys, trace log, symbols, code/data logger, status and the NES's PPU viewers | NES only (desktop window; Android debug screen) |
+| [Debugging from an IDE](ide-debugging.md) | VS Code (Debug Adapter Protocol), Visual Studio, GDB, CLion, Ghidra and IDA; source lines from ca65, ELF/DWARF, RGBDS, WLA-DX, SDCC symbols; strict-hardware mode and the cycle profiler | Desktop; the systems of the debugger |
 | [Viewers](viewers.md) | Memory, pattern and sprite, nametable or background layer, and audio viewers, for every system that offers them | NES, Game Boy, Game Boy Color (desktop) |
 | [Chip studio](chip-studio.md) | The chip debugger (registers, writes, capture and loop), the chip studio tracker with its mixer and exports, and MIDI import | Desktop; the chips of the NES (and its expansions), Game Boy, Master System, Mega Drive, PC Engine, Super NES, MSX, C64 and Atari |
 

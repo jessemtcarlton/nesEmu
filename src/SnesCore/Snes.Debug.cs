@@ -28,7 +28,8 @@ public sealed partial class Snes : ICpuDebugger
             new DebugCpuOf("SPC700", DisasmSpc700.Instance, 16, ["A", "X", "Y", "SP", "PSW", "PC"],
                 i => i switch { 0 => Apu.Smp.A, 1 => Apu.Smp.X, 2 => Apu.Smp.Y, 3 => 0x100 | Apu.Smp.SP, 4 => Apu.Smp.Psw, _ => Apu.Smp.PC },
                 () => Apu.Smp.PC, () => 0x100 | Apu.Smp.SP, () => Apu.Cycles, a => Apu.PeekAram((int)(a & 0xFFFF)), h => Apu.Smp.Debug = h,
-                flags: () => DebugCpuOf.Flags(Apu.Smp.Psw, "nvphbizc"), digits: [2, 2, 2, 4, 2, 4]),
+                flags: () => DebugCpuOf.Flags(Apu.Smp.Psw, "nvphbizc"), digits: [2, 2, 2, 4, 2, 4],
+                setRegister: SetSpcRegister),
         };
         if (_sa1 != null)
         {
@@ -43,5 +44,38 @@ public sealed partial class Snes : ICpuDebugger
             i => i switch { 0 => c.A, 1 => c.X, 2 => c.Y, 3 => c.S, 4 => c.D, 5 => c.DBR, 6 => c.PBR, 7 => c.P, 8 => c.E ? 1 : 0, _ => c.PC },
             () => (long)c.PBR << 16 | c.PC, () => c.S, cycles, peek, h => c.Debug = h,
             mode: () => c.E ? 7 : (c.P & Cpu65816.FlagM) != 0 ? 1 | ((c.P & Cpu65816.FlagX) != 0 ? 2 : 0) : (c.P & Cpu65816.FlagX) != 0 ? 2 : 0,
-            flags: () => (c.E ? "E " : "") + DebugCpuOf.Flags(c.P, "nvmxdizc"), digits: [4, 4, 4, 4, 4, 2, 2, 2, 1, 4]);
+            flags: () => (c.E ? "E " : "") + DebugCpuOf.Flags(c.P, "nvmxdizc"), digits: [4, 4, 4, 4, 4, 2, 2, 2, 1, 4],
+            setRegister: (i, v) => Set65816(c, i, v));
+
+    static bool Set65816(Cpu65816 c, int i, long v)
+    {
+        switch (i)
+        {
+            case 0: c.A = (ushort)v; break;
+            case 1: c.X = (ushort)v; break;
+            case 2: c.Y = (ushort)v; break;
+            case 3: c.S = (ushort)v; break;
+            case 4: c.D = (ushort)v; break;
+            case 5: c.DBR = (byte)v; break;
+            case 6: c.PBR = (byte)v; break;
+            case 9: c.PC = (ushort)v; break;
+            default: return false; // P and E change the register widths the core keeps in step with them
+        }
+        return true;
+    }
+
+    bool SetSpcRegister(int i, long v)
+    {
+        var s = Apu.Smp;
+        switch (i)
+        {
+            case 0: s.A = (byte)v; break;
+            case 1: s.X = (byte)v; break;
+            case 2: s.Y = (byte)v; break;
+            case 3: s.SP = (byte)v; break;
+            case 4: s.Psw = (byte)v; break;
+            default: s.PC = (ushort)v; break;
+        }
+        return true;
+    }
 }

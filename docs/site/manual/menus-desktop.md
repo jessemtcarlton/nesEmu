@@ -467,6 +467,10 @@ See [Netplay](netplay.md).
 | Nametable (Background) Viewer | | the systems of Pattern Tables & Sprites | the NES's four nametables; other systems' layers in a Layer box (BG1-BG4 and mode 7, the GBA's BG0-BG3, the Mega Drive's planes and window) |
 | CPU / PPU Status | | NES | |
 | Audio Viewer | | the systems of Pattern Tables & Sprites | one row per channel, with Mute and Solo; muting is refused in hardcore mode and during netplay |
+| IDE debug server | | the systems of the Debugger | the Debug Adapter Protocol for VS Code and other IDEs, on 127.0.0.1 only (port 4711, `DebugServerPort`); off until turned on, remembered; the status bar shows it while on; blocked in hardcore and during netplay ([Debugging from an IDE](../tools/ide-debugging.md)) |
+| GDB server | | the systems of the Debugger | GDB's remote protocol for GDB, Visual Studio, CLion, Ghidra, IDA, on 127.0.0.1 only (port 2345, `GdbServerPort`); as above |
+| Strict hardware mode | | the systems of the Debugger | warnings about what real hardware punishes (uninitialised RAM, video writes while drawing, open bus, DMA races, sprite limits, ROM writes, misaligned accesses, unofficial opcodes); remembered; blocked in hardcore and during netplay |
+| Strict hardware warnings & profiler… | | the systems of the Debugger | the warnings, and the cycle profiler by function |
 | Chip Debugger | | NES (with its expansion chip), Game Boy / Color, Master System / Game Gear, Mega Drive, PC Engine, Super NES, MSX, C64, Atari 8-bit and 5200 | the sound chip's registers and writes; capture the writes and play them in a loop on the chip alone ([Chip studio](../tools/chip-studio.md#the-chip-debugger)) |
 
 A viewer is listed only for a running system that offers it (with no game loaded, all of them are listed). See

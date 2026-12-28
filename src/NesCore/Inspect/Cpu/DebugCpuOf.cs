@@ -10,6 +10,7 @@ public sealed class DebugCpuOf : DebugCpu
     readonly Func<int>? _mode;
     readonly Func<string>? _flags;
     readonly int[]? _digits;
+    readonly Func<int, long, bool>? _setRegister;
 
     /// <param name="name">The processor's name in the console.</param>
     /// <param name="disassembler">Its instruction set.</param>
@@ -24,10 +25,12 @@ public sealed class DebugCpuOf : DebugCpu
     /// <param name="mode">The disassembler's mode bits now (null: 0).</param>
     /// <param name="flags">The flags as text (null: none).</param>
     /// <param name="digits">Hex digits per register (null: by the address width).</param>
+    /// <param name="setRegister">Sets a register by index; false when that register cannot be set (null: none can).</param>
     public DebugCpuOf(string name, IDisassembler disassembler, int addressBits, string[] registers, Func<int, long> register,
         Func<long> pc, Func<long> sp, Func<long> cycles, Func<long, byte> peek, Action<CpuDebugHook?> setHook,
-        Func<int>? mode = null, Func<string>? flags = null, int[]? digits = null)
+        Func<int>? mode = null, Func<string>? flags = null, int[]? digits = null, Func<int, long, bool>? setRegister = null)
     {
+        _setRegister = setRegister;
         Name = name;
         Disassembler = disassembler;
         AddressBits = addressBits;
@@ -48,6 +51,7 @@ public sealed class DebugCpuOf : DebugCpu
     public override int AddressBits { get; }
     public override IReadOnlyList<string> RegisterNames { get; }
     public override long GetRegister(int index) { InspectGuard.Index(index, RegisterNames.Count); return _register(index); }
+    public override bool SetRegister(int index, long value) { InspectGuard.Index(index, RegisterNames.Count); return _setRegister != null && _setRegister(index, value); }
     public override int RegisterDigits(int index) => _digits != null && (uint)index < (uint)_digits.Length ? _digits[index] : base.RegisterDigits(index);
     public override long Pc => _pc();
     public override long StackPointer => _sp();
