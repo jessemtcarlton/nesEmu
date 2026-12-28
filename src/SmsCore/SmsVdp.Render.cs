@@ -38,7 +38,9 @@ public sealed partial class SmsVdp
         }
         DrawMode4Background(line);
         if (Layers != null) Array.Copy(_bg, _bgBefore, 256);
+        if (_viewEdit) ViewMode4Before(backdrop); // the layer switches (SmsVdp.View.cs): picture only
         DrawMode4Sprites(line, lineStart, sprites);
+        if (_viewEdit) ViewMode4After();
         if ((Regs[0] & 0x20) != 0) for (int x = 0; x < 8; x++) _bg[x] = (byte)backdrop;
         if (Layers != null) Mode4LayerLine(sprites);
         for (int x = 0; x < 256; x++) dst[x] = Colour(_bg[x]);
@@ -188,6 +190,7 @@ public sealed partial class SmsVdp
                 byte pat = Vram[(patBase + name * 8 + (line & 7)) & 0x3FFF];
                 for (int b = 0; b < 6; b++) dst[8 + col * 6 + b] = (pat & (0x80 >> b)) != 0 && fg != 0 ? TmsColour(fg) : backdrop;
             }
+            if (_viewEdit && _view.Hides(0)) dst.Fill(backdrop);
             return;
         }
         int nb = (Regs[2] & 0x0F) << 10;
@@ -231,7 +234,9 @@ public sealed partial class SmsVdp
             uint f = fore == 0 ? backdrop : TmsColour(fore), bk = back == 0 ? backdrop : TmsColour(back);
             for (int b = 0; b < 8; b++) dst[col * 8 + b] = (pattern & (0x80 >> b)) != 0 ? f : bk;
         }
+        if (_viewEdit) ViewTmsBefore(dst, backdrop);
         DrawTmsSprites(line, lineStart, sprites, dst);
+        if (_viewEdit) ViewTmsAfter(dst, backdrop);
     }
 
     /// <summary>The TMS sprites on a line: at most 4 (the fifth sets bit 6 and its number goes to bits 4-0); a Y of D0h ends the

@@ -114,6 +114,10 @@
   ],
   "improvements": [
     {
+      "title": "Layer switches (View > Layers)",
+      "detail": "Hide layers, draw one in front, change priority rules; only the picture changes, the emulated state stays the same (NesTest layerview). 2600: playfield, ball, players, missiles; 7800: direct and character objects (a copy of MARIA's line buffer); 5200 and 400 / 800 / XL / XE: playfield, players, missiles. The collision registers are set before the switches apply (src/AtariCore/A2600/Tia.View.cs, A7800/Maria.View.cs, A8/Gtia.View.cs). The Lynx has none: Suzy draws its sprites into RAM."
+    },
+    {
       "title": "SAP music rips in the music player",
       "detail": "SAP rips (.sap, types B and C, mono and stereo) play on the 6502 and this core's POKEY; also POKEY logs in VGM files (src/MusicCore/SapEngine.cs; manual: music-player.md)."
     },

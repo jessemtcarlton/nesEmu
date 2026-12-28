@@ -36,6 +36,7 @@
   ],
   "compat": ["pce", "sgx", "pcecd"],
   "improvements": [
+    { "title": "Layer switches (View > Layers)", "detail": "Hide layers, draw one in front, change priority rules; only the picture changes, the emulated state stays the same (NesTest layerview). BG and sprites, per VDC on the SuperGrafx; any in front; the SuperGrafx's VDC 2 in front of VDC 1 (src/PceCore/Pce.View.cs, Vdc.cs)." },
     { "title": "HES music rips in the music player", "detail": "HES rips (.hes) play on this core's HuC6280 and PSG, with the timer and the VDC's vertical-blank interrupt; also HuC6280 logs in VGM files (src/MusicCore/HesEngine.cs; manual: music-player.md)." },
     { "title": "Region switch", "detail": "Any game runs as a PC Engine or a TurboGrafx-16 (Auto by the file name's region tag), so region-locked HuCards start (Pce.TurboGrafxOverride)." },
     { "title": "Odd images load", "detail": "Copier headers and bit-reversed TurboGrafx-16 dumps are fixed on load (PceCartridge.cs)." },

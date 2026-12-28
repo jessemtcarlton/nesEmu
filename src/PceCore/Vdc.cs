@@ -58,6 +58,13 @@ public sealed partial class Vdc
     /// chose between them: <see cref="LayerBg"/> an opaque background pixel, <see cref="LayerSpriteFront"/> /
     /// <see cref="LayerSpriteBack"/> an opaque sprite pixel in front of / behind the background.</summary>
     [NonState] public byte[]? LayerCodes;
+
+    /// <summary>The layer switches (a display choice, not state; set by <see cref="Pce"/>'s layer view): the view is not the
+    /// console's picture; the background or the sprites left out; the layer drawn in front (0 background, 1 sprites, -1 the
+    /// sprites' priority bit).</summary>
+    [NonState] public bool ViewEdit, ViewHideBg, ViewHideSprites;
+    /// <summary>See <see cref="ViewEdit"/>.</summary>
+    [NonState] public int ViewOnTop = -1;
     /// <summary>Bits of <see cref="LayerCodes"/>.</summary>
     public const byte LayerBg = 1, LayerSpriteFront = 2, LayerSpriteBack = 4;
 
@@ -298,6 +305,16 @@ public sealed partial class Vdc
         }
         bool bg = (cr & 0x80) != 0, spr = (cr & 0x40) != 0;
         int sprites = spr ? FetchSprites(line) : 0;
+        // the layer switches (Pce.View.cs), for the picture only: the sprites are still fetched and still collide
+        bool showSpr = true;
+        int frontAttr = 0x80, frontForce = 0;
+        if (ViewEdit)
+        {
+            bg &= !ViewHideBg;
+            showSpr = !ViewHideSprites;
+            if (ViewOnTop == 0) frontAttr = 0;
+            else if (ViewOnTop == 1) frontForce = 0x80;
+        }
         int mwr = Regs[MWR];
         int wMask = ((mwr >> 4 & 3) switch { 0 => 32, 1 => 64, _ => 128 }) - 1;
         int hMask = ((mwr & 0x40) != 0 ? 64 : 32) - 1;
@@ -366,8 +383,8 @@ public sealed partial class Vdc
                 if (found >= 0)
                 {
                     int attr = _sprAttr[found];
-                    bool front = (attr & 0x80) != 0;
-                    if (front || bgPix == 0) outCode = (ushort)(SpriteBit | (attr & 0xF) << 4 | foundPix);
+                    bool front = ((attr & frontAttr) | frontForce) != 0;
+                    if (showSpr && (front || bgPix == 0)) outCode = (ushort)(SpriteBit | (attr & 0xF) << 4 | foundPix);
                     if (lc != null) lc[i] |= front ? LayerSpriteFront : LayerSpriteBack;
                 }
             }

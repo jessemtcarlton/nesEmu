@@ -19,3 +19,7 @@ Diagram source: [`diagrams/core-vb.txt`](../diagrams/core-vb.txt), drawn from `s
 | Sound | `Vsu` | five wave channels (32-sample, 6-bit waveforms; channel 5 with sweep and modulation) and a noise channel, stereo, run in steps of 480 CPU cycles |
 | Hardware | `Vb.Io.cs` | the 20 µs timer, the game pad read (16 bits), the link port (no partner), the wait control |
 | Host side | `Vb.Core.cs` | `ICartridgeCore` and `IStereoCore`: `EyePicture(left / right)` feeds the host's stereo views (`StereoView`: anaglyph, left eye only, side by side, cross-eye) and the VR feed |
+
+## Layer switches
+
+View > Layers: the normal, H-bias, affine and object worlds, object worlds in front, and the world order reversed (`Vip.View.cs`). The VIP draws into the frame buffers, which games can read, so with a switch set `Vip.Draw.cs` draws each group a second time into a `[NonState]` copy that the display shows; the frame buffers and the state stay the console's.

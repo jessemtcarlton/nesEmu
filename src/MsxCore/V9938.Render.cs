@@ -89,8 +89,8 @@ public sealed partial class V9938
         int y = (line + Regs[23]) & 0xFF;
         switch (mode)
         {
-            case ScreenMode.Text1: Text1(o, y); if (Layers != null) LayerLine(o, mode, false); return;
-            case ScreenMode.Text2: Text2(o, y); if (Layers != null) LayerLine(o, mode, false); return;
+            case ScreenMode.Text1: Text1(o, y); if (_viewEdit) ViewText(o, wide); if (Layers != null) LayerLine(o, mode, false); return;
+            case ScreenMode.Text2: Text2(o, y); if (_viewEdit) ViewText(o, wide); if (Layers != null) LayerLine(o, mode, false); return;
             case ScreenMode.Graphic1: Graphic1(o, y); break;
             case ScreenMode.Graphic2: case ScreenMode.Graphic3: Graphic2(o, y); break;
             case ScreenMode.Multicolour: Multicolour(o, y); break;
@@ -99,6 +99,7 @@ public sealed partial class V9938
         }
         bool any = !SpritesOff && (mode is ScreenMode.Graphic1 or ScreenMode.Graphic2 or ScreenMode.Multicolour ? Sprites1(y) : Sprites2(y));
         if (Layers != null) LayerLine(o, mode, any);
+        if (_viewEdit) { ViewLine(o, wide, any, mode); return; } // the layer switches (V9938.View.cs): picture only
         if (any) DrawSprites(o, mode);
     }
 

@@ -44,6 +44,7 @@
   ],
   "compat": ["md", "32x", "segacd", "segacd-bios"],
   "improvements": [
+    { "title": "Layer switches (View > Layers)", "detail": "Hide layers, draw one in front, change priority rules; only the picture changes, the emulated state stays the same (NesTest layerview). Plane A, plane B, window, sprites (all, low and high priority), shadow / highlight, and the 32X layer; ignore the priority bits, plane B in front of plane A, 32X behind the Mega Drive (src/MdCore/MdVdp.View.cs, Md.View.cs)." },
     { "title": "VGM logs in the music player", "detail": "VGM / VGZ logs of the YM2612 (with its DAC and the DAC streams) and the SN76489 play on this core's chips, with GD3 tags (src/MusicCore/VgmEngine.cs; manual: music-player.md)." },
     { "title": "No TMSS screen", "detail": "Games boot straight in (Md.Version in Md.Io.cs)." },
     { "title": "Region-free", "detail": "Auto region from the header, plus a forced-region setting (MdRegion.cs)." },

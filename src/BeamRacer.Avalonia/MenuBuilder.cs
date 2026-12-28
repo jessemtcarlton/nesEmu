@@ -27,7 +27,8 @@ static class MenuBuilder
     {
         ArgumentNullException.ThrowIfNull(item);
         if (item.Tag is not MenuNode node) return;
-        item.IsVisible = node.ShowsFor(running);
+        item.IsVisible = node.ShowsFor(running) && (node.Visible?.Invoke() ?? true);
+        if (node.Label != null) item.Header = node.Label();
         item.IsEnabled = node.Enabled?.Invoke() ?? true;
         if (node.Checked != null) item.IsChecked = node.Checked();
         if (node.Shortcut?.Invoke() is { } key) item.InputGesture = Gesture(key);

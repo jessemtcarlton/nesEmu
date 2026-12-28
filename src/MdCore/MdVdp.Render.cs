@@ -106,6 +106,7 @@ public sealed partial class MdVdp
         }
         else DrawPlane(_lineA, ntA, hsA, 0, lineY, pw, ph, im2, 0, width);
         DrawSprites(lineY, im2, width);
+        if (_viewEdit) ViewLine(width, wx0, wx1, ref sh); // the layer switches (MdVdp.View.cs): picture only
         bool track = Layers != null;
 
         for (int x = 0; x < width; x++)

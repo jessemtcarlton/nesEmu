@@ -22,6 +22,7 @@ whole API; on the other systems a script gets the parts that do not depend on th
 | `savestate.*`, `memorysavestate.*`, `emu.framecount`, `emu.frameadvance`, `emu.pause`, `emu.reset`, `emu.getsystemid`, `emu.lagged` | yes | yes (the core's own state and frame counter) |
 | `gui.*`, canvases, `inputdisplay.*`, `input.layout()`, `emu.register*` (before / after frame, exit) | yes | yes; `gui.*` draws in the system's picture pixels (`gui.screenwidth()` / `screenheight()` give its size) |
 | `memory.registerwrite` / `registerread` / `registerexec`, `event.onmemory*`, Mesen memory callbacks | yes | the Game Boy and Game Boy Color only; elsewhere they raise `<name>: memory and execution hooks are not on <system> (read memory each frame instead)` |
+| `layers.*` | yes | yes, on every system with layer switches (empty lists elsewhere) |
 | `ppu.*`, `oam.*`, `debugger.*`, `zapper.*`, `sound.*`, `rom.*`, the 6502 registers (`emu.getregisters`, `memory.getregister` / `setregister`), `emu.lagcount`, the NES parts of the Mesen API | yes | raise `<name> is only on the NES (this script runs on <system>)` |
 
 The Lua menus open for every system's game (desktop, cross-platform app and Android). Loading another game of the same
@@ -374,6 +375,31 @@ What the script sees of the movie or TAS editor project (FCEUX and BizHawk names
 
 On Android the host does not report movies to scripts, so `movie.active()` is always false there (unverified in a running
 app; the Android host does not provide the movie information the desktop host does).
+
+## layers
+
+The running game's layer switches, the same ones as **View > Layers** ([Display > Layers](../manual/display.md#layers) lists
+each system's): only the picture changes, never the game. Names are the menu's (`"BG"`, `"sprites"`, `"plane A"`, `"OBJ
+(priority 2)"`...), case ignored. A change is refused, not raised: the call returns `false` and the reason, for an unknown
+name, on a system without switches, and in netplay, while a movie records or plays and in hardcore mode (then the picture is
+the console's whatever the script set). A change made by a script stays when the script stops, as one made in the menu.
+
+| function | description |
+|---|---|
+| `layers.list()` -> table | One entry per layer, in the console's order: `{name=, shown=, top=, cantop=}` (`top`: drawn in front now; `cantop`: may be put in front). |
+| `layers.options()` -> table | The system's priority options: `{name=, on=}`. |
+| `layers.set(name, shown)` -> true, or false and the reason | Shows (`true`, or no second argument) or hides a layer. |
+| `layers.priority(option, on)` -> true, or false and the reason | Turns a priority option on (`true`, or no second argument) or off. `layers.priority("top", layer)` is `layers.top(layer)`. |
+| `layers.top(layer)` -> true, or false and the reason | Draws that layer in front of all others; `layers.top(nil)` goes back to the console's order. |
+| `layers.reset()` -> true, or false and the reason | Every layer shown, the console's order, every option off. |
+| `layers.locked()` -> string or nil | Why the switches are off now (`"off in netplay"`, `"off while a movie records or plays"`, `"off in hardcore mode"`), or `nil`. |
+
+```lua
+layers.set("sprites", false)      -- the background alone
+local ok, why = layers.set("BG4", false)
+if not ok then print(why) end     -- on the NES: no layer named "BG4" (layers.list() names them)
+layers.reset()
+```
 
 ## Lag counter
 

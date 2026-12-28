@@ -19,5 +19,11 @@
   ],
   "compat": [
     "vb"
+  ],
+  "improvements": [
+    {
+      "title": "Layer switches (View > Layers)",
+      "detail": "Hide layers, draw one in front, change priority rules; only the picture changes, the emulated state stays the same (NesTest layerview). Normal, H-bias, affine and object worlds; object worlds in front; the world order reversed. The VIP draws into the frame buffers games read, so the switches draw a copy the display shows (src/VbCore/Vip.View.cs)."
+    }
   ]
 }

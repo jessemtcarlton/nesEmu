@@ -376,7 +376,6 @@ public partial class MainActivity
         if (Shows(MenuScope.NesPicture))
         {
             Label("NES picture and palette");
-            Toggle("Remove sprite limit (less flicker)", () => _host.RemoveSpriteLimit, SetRemoveSpriteLimit, help: "Draws every sprite past the console's limit: less flicker. Only the picture changes.");
             Toggle("Emulate OAM corruption (accurate sprite glitches)", () => _host.EmulateOamCorruption, SetOamCorruption);
             Toggle("Use HD pack", () => _host.UseHdPacks, SetHdPacks);
             Row(PanelButton("Load HD pack (zip)…", Leave(PickHdPack), () => _host.IsLoaded && _host.NesActive));
@@ -385,6 +384,9 @@ public partial class MainActivity
             Dropdown("Palette", palNames, () => Palettes.ActiveId, SelectPalette);
             Row(PanelButton("Load .pal file…", Leave(PickPalFile)), PanelButton("NTSC adjust…", Leave(ShowNtscDialog)));
         }
+
+        // ---- Layers (MainActivity.Layers.cs): the running core's layer switches and its sprite limit
+        BuildLayerRows();
 
         // ---- Cardboard and 3-D (MainActivity.Cardboard.cs): every system can use the Cardboard view
         BuildStereoRows();

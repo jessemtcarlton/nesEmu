@@ -116,13 +116,57 @@ and **8 on all sides**. Many NES games draw garbage at the edges that a TV hid.
 
 ## NES picture options
 
-- **View > Remove sprite limit (less flicker)**: draws all sprites on a line instead of the hardware's 8, removing
-  flicker in many games (and some intended effects).
+- **View > Layers > Remove sprite limit (less flicker)** (☰ > Layers on Android): draws all sprites on a line instead of
+  the hardware's 8, removing flicker in many games (and some intended effects).
 - **View > Emulate OAM corruption (hardware-accurate sprite glitches)**: reproduces a real-console sprite glitch a few
   games show.
 
 The other consoles' sprite limit and the Game Boy Color and Game Boy Advance colour correction are in each system's menu:
 see [Enhancements](enhancements.md).
+
+## Layers
+
+**View > Layers** (desktop, both apps) and **☰ > Layers** (Android) are the old emulators' layer switches: hide a
+background or the sprites, draw one layer in front of all others, or change a priority rule, to see how a game builds its
+picture, find a hidden item or take a screenshot without the status bar. Only the picture changes. The game reads the same
+sprite 0 hit, collision and overflow flags as on the console and runs exactly the same; save states, movies and netplay are
+unchanged (a state saved with a layer hidden shows that picture when loaded, until the game draws its next frame). The switches are not saved: they are kept for each system until the app closes, and **Reset all** gives the
+console's picture. Lua scripts use the same switches ([layers](../lua/reference.md#layers)).
+
+| System | Layers | In front | Priority options |
+|---|---|---|---|
+| NES / Famicom | BG, sprites | either | |
+| Super NES | BG1-BG4, OBJ, OBJ (priority 0-3), colour math, windows | BG1-BG4, OBJ | ignore BG tile priority, ignore mode 1 BG3 priority |
+| Game Boy / Color | BG, window, OBJ | any | ignore OBJ behind-BG bit, ignore Color BG tile priority |
+| Game Boy Advance | BG0-BG3, OBJ, OBJ (priority 0-3), windows, blending | BG0-BG3, OBJ | BG order by number (ignore BG priority) |
+| Mega Drive / Genesis, Sega CD | plane A, plane B, window, sprites, sprites (low / high priority), shadow / highlight | plane A, plane B, window, sprites | ignore priority bits, plane B in front of plane A |
+| 32X | the Mega Drive's, and 32X | the same, and 32X | the same, and 32X behind the Mega Drive |
+| Master System, Game Gear | BG, sprites | either | ignore BG tile priority |
+| SG-1000, MSX | BG, sprites | either | |
+| MSX2 | BG, sprites | either | |
+| PC Engine | BG, sprites | either | |
+| SuperGrafx | VDC 1 BG, VDC 1 sprites, VDC 2 BG, VDC 2 sprites | any | VDC 2 in front of VDC 1 |
+| Virtual Boy | normal, H-bias, affine and object worlds | object worlds | reverse world order (0 in front) |
+| Atari 2600 | playfield, ball, player 0, player 1, missile 0, missile 1 | any | |
+| Atari 7800 | direct objects, character objects | | |
+| Atari 5200, 400 / 800 / XL / XE | playfield, players, missiles | playfield, players | |
+| Commodore 64 | graphics, sprites | either | |
+| VIC-20 | characters | | |
+| FM Towns | layer 0, layer 1 (and sprites) | either | |
+
+A hidden layer shows what is behind it (the next layer, or the backdrop colour). **In front** draws that layer's pixels over
+every other layer wherever it has one. A hidden sprite group (OBJ priority 0-3 on the Super NES and the Game Boy Advance, the
+Mega Drive's low and high priority sprites) hides only the sprites of that priority. **colour math**, **blending** and
+**shadow / highlight** off show the layers without the colour effects; **windows** off draws every layer over the whole
+screen.
+
+The Lynx, Jaguar, Pokémon Mini and Game & Watch have no switches: their chips draw the picture into the console's memory,
+which games read back, so a layer cannot be left out without changing the game (and the Game & Watch has no layers, only
+its LCD segments).
+
+The switches are greyed out ("- off in netplay", "- off while a movie records or plays", "- off in hardcore mode") in a
+netplay session, while a movie or the TAS editor records or plays, and in RetroAchievements hardcore mode: the picture is then
+the console's, and the choice comes back afterwards.
 
 ## Renderer and sync (desktop)
 

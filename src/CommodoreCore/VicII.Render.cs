@@ -140,7 +140,7 @@ public sealed partial class VicII
         bool wide = (_ctrl2 & 0x08) != 0, tall = (_ctrl1 & 0x08) != 0, den = (_ctrl1 & 0x10) != 0;
         int left = wide ? 0x18 : 0x1F, right = wide ? 0x158 : 0x14F;
         int top = tall ? 0x33 : 0x37, bottom = tall ? 0xFB : 0xF7;
-        bool track = Layers != null;
+        bool track = Layers != null, view = _viewEdit;
         byte[] colors = _colors;
         for (int k = 0; k < 8; k++)
         {
@@ -210,7 +210,7 @@ public sealed partial class VicII
             }
             if (_gPos < 8) _gPos++;
 
-            int lHits = 0; bool lBehind = false;
+            int lHits = 0, vSprite = -1; bool lBehind = false;
             if (active != 0)
             {
                 int spriteColor = -1, hits = 0;
@@ -260,11 +260,13 @@ public sealed partial class VicII
                         if (_dataCollision == 0) _irqLatch |= 0x02;
                         _dataCollision |= (byte)hits;
                     }
-                    if (!(behind && fg)) color = spriteColor;
+                    if (view) { vSprite = spriteColor; lBehind = behind; }
+                    else if (!(behind && fg)) color = spriteColor;
                     if (track) { lHits = hits; lBehind = behind; }
                 }
             }
 
+            if (view) color = ViewPixel(color, vSprite, lBehind, fg); // the layer switches (VicII.View.cs): picture only
             if (_mainBorder) color = colors[0];
             _pixels[k] = (byte)color;
             if (track) LayerPixel(fg, lHits, lBehind, mode);

@@ -305,10 +305,8 @@ public sealed partial class MainForm : Form
         view.DropDownItems.Add(BuildOsdMenu());
         BuildDisplayMenu(view);
         view.DropDownItems.Add(NesOnly(PaletteUi.BuildMenu(this, _settings)));
-        var noLimit = new ToolStripMenuItem("Remove sprite &limit (less flicker)") { CheckOnClick = true, Checked = _settings.RemoveSpriteLimit };
         Host.RemoveSpriteLimit = _settings.RemoveSpriteLimit;
-        noLimit.Click += (_, _) => { Host.RemoveSpriteLimit = _settings.RemoveSpriteLimit = noLimit.Checked; };
-        view.DropDownItems.Add(NesOnly(noLimit));
+        view.DropDownItems.Add(BuildLayersMenu()); // the layer switches and the sprite limit (MainForm.Layers.cs)
         var oamCorrupt = new ToolStripMenuItem("Emulate &OAM corruption (hardware-accurate sprite glitches)") { CheckOnClick = true, Checked = _settings.EmulateOamCorruption };
         Host.EmulateOamCorruption = _settings.EmulateOamCorruption;
         oamCorrupt.Click += (_, _) => { Host.EmulateOamCorruption = _settings.EmulateOamCorruption = oamCorrupt.Checked; };

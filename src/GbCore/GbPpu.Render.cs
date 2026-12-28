@@ -318,7 +318,7 @@ public sealed partial class GbPpu
             int k = _lcdHead;
             byte ob = _lcdOb[k];
             if (_exCount > 0 && (ob & 3) == 0) ob = ExtraPixel(_lcdX[k]);
-            _back[_line * Width + _lcdX[k]] = Mix(_lcdBg[k], ob);
+            _back[_line * Width + _lcdX[k]] = _viewEdit ? ViewMix(_lcdBg[k], ob, _lcdX[k]) : Mix(_lcdBg[k], ob);
             if (Layers != null) LayerPixel(_lcdBg[k], ob, _lcdX[k]);
             _lcdHead = (_lcdHead + 1) & 7;
             _lcdCount--;

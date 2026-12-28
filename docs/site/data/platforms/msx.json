@@ -95,6 +95,7 @@
     "msx2"
   ],
   "improvements": [
+    { "title": "Layer switches (View > Layers)", "detail": "Hide layers, draw one in front, change priority rules; only the picture changes, the emulated state stays the same (NesTest layerview). BG and sprites on the TMS9918A and the V9938; either in front (src/MsxCore/V9938.View.cs, src/SmsCore/SmsVdp.View.cs)." },
     { "title": "KSS music rips in the music player", "detail": "KSS rips (.kss) play on the Z80 with the AY-3-8910, SCC and FM-PAC (MSX-AUDIO not played); also AY-3-8910 and SCC logs in VGM files (src/MusicCore/KssEngine.cs; manual: music-player.md)." },
     {
       "title": "Runs without MSX ROMs",

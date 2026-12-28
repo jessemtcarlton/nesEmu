@@ -177,7 +177,7 @@ public sealed partial class Atari7800 : IPlatformCore, IMos6502Bus
             // a display list interrupt: the NMI edge as the DMA ends
             if (Maria.Nmi) { Maria.Nmi = false; Cpu.NmiPending = true; }
         }
-        else if (Line >= FirstDmaLine && Line <= LastDmaLine) Array.Clear(Maria.Buffer);
+        else if (Line >= FirstDmaLine && Line <= LastDmaLine) Maria.ClearLine();
     }
 
     void TakeAudio()
@@ -315,7 +315,7 @@ public sealed partial class Atari7800 : IPlatformCore, IMos6502Bus
         uint[] pal = Pal ? AtariPalettes.Pal16 : AtariPalettes.Ntsc16;
         bool kill = Maria.ColourKill;
         int d = y * Maria.Width;
-        var buf = Maria.Buffer;
+        var buf = Maria.ShownBuffer; // the line buffer, or the layer switches' copy of it (Maria.View.cs)
         if (!Maria.DmaOn)
         {
             uint bg = pal[kill ? Maria.Backgrnd & 0x0F : Maria.Backgrnd];

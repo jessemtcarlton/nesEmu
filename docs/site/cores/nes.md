@@ -343,6 +343,7 @@ Re-runs are not recorded in the repository (unverified for the current build).
 - **Hooks for the app.** Debugger and script bus hooks cost nothing when unused (`IBusHooks`, `DbgWatch`). There are PPU
   hooks for frame end, input poll, sprite-0 and VRAM. The PPU can capture the 9-bit colour index for the composite video signal. HD
   pack capture is in `Ppu.Hd.cs`, and lag frames are counted (`Nes.Lag.cs`).
+- **Layer switches.** `Ppu.View.cs`: one branch in `DrawPixel` after the sprite 0 hit is decided (`_viewEdit`, `[NonState]`) hides the BG or the sprites or puts one in front; the hit, overflow and the state are the hardware's. HD packs draw from their own capture and ignore a hidden BG (unverified with every pack).
 
 ## Variants
 

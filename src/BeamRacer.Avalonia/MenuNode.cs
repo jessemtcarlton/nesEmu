@@ -10,6 +10,10 @@ namespace BeamRacer.CrossPlatform;
 sealed class MenuNode
 {
     public string Text { get; init; } = "";
+    /// <summary>The text as it is now, read when the menu opens (null = <see cref="Text"/>): items whose label follows the game.</summary>
+    public Func<string>? Label { get; init; }
+    /// <summary>Shown now (null = always, within <see cref="Systems"/>): the slots of a list that follows the game.</summary>
+    public Func<bool>? Visible { get; init; }
     /// <summary>The key shown beside the item (the hotkey bound to the same action), or null.</summary>
     public Func<string?>? Shortcut { get; init; }
     public Action? Click { get; init; }

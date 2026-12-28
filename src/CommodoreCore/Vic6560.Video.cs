@@ -146,6 +146,12 @@ public sealed partial class Vic6560
         int x = Cycle * 4 - 4;
         uint bg = Palette[Regs[15] >> 4], fg = Palette[_color & 7];
         if (Layers != null) LayerCell(pattern);
+        if (_viewEdit)
+        {
+            // the layer switches (Vic6560.View.cs): the characters hidden, the cell in the background colour
+            for (int i = 0; i < 8; i++) Plot(fy, x + i, bg);
+            return;
+        }
         if ((_color & 8) == 0)
         {
             // High resolution: 1 bits in the character colour, 0 bits in the background; register 15 bit 3 clear swaps them.

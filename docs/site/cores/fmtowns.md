@@ -109,6 +109,10 @@ power cycle goes back to the state right after loading. Netplay runs FM Towns ga
 RetroAchievements names a console id for the FM Towns (58, rc_consoles.h) but publishes no hash method for its discs or
 floppies, so achievements are off for it (`AchievementSession.SupportsSystem`).
 
+## Layer switches
+
+View > Layers: layer 0 and layer 1 (with the sprites), either in front (`Towns.View.cs`), at the mix of the two video layers.
+
 ## Known gaps
 
 - The CD-ROM commands no game at hand was seen to rely on (sub-channel Q replies, error statuses) are guesses. Two discs with

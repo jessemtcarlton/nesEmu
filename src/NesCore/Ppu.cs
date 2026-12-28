@@ -630,6 +630,7 @@ public sealed partial class Ppu
                     }
                 }
             }
+            if (_viewEdit) ViewPixel(ref bgPix, ref sprPix, ref sprAttr); // the layer switches (Ppu.View.cs): picture only
             if (sprPix != 0 && (bgPix == 0 || (sprAttr & 0x20) == 0)) idx = 0x10 | ((sprAttr & 3) << 2) | sprPix;
             else if (bgPix != 0) idx = (bgPal << 2) | bgPix;
             else idx = 0;

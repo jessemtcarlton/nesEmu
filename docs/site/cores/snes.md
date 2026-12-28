@@ -467,3 +467,4 @@ Test ROMs are fetched by `scripts/fetch-snes-testroms.sh` into `testroms/snes`. 
 - **Safe save states:** a state from another game, a later format version or a build whose layout is not known, or a
   damaged one, is refused and the console is left unchanged; states of earlier builds load (version 1, through the recovered
   layouts) and so do those of later builds (named fields).
+- **Layer switches.** `SnesPpu.View.cs`: BG1-BG4, OBJ and its four priority groups, colour math and windows, per line before the compose loop (on local copies of the window and colour math registers); a BG or OBJ in front, the BG tile priority and the mode 1 BG3 priority bit ignored. Hi-res and pseudo-hi-res combinations are unverified.
