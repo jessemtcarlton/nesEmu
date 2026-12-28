@@ -26,12 +26,17 @@ public enum StrictKind
 }
 
 /// <summary>One warning: the kind, the processor and the instruction (its PC) that caused it, the address, the frame and the text.
-/// <see cref="Count"/> is how many times the same kind, instruction and address have been met (only the first is reported).</summary>
+/// <see cref="Count"/> is how many times the same kind, instruction and address have been met (only the first is reported).
+/// <see cref="Info"/> marks what the hardware does but games commonly get away with (sprites over the line limit, a write the board
+/// ignores): worth knowing, not a bug by itself.</summary>
 public sealed record StrictWarning(long Sequence, StrictKind Kind, string Cpu, long Pc, long Address, long Frame, string Text)
 {
+    /// <summary>Information rather than a warning (see the record's summary).</summary>
+    public bool Info { get; init; }
+
     /// <summary>Times met (written under the log's lock).</summary>
     public int Count { get; internal set; } = 1;
 
     public override string ToString() =>
-        $"[strict] {Kind}: {Text} ({(Pc >= 0 ? $"{Cpu} at PC ${Pc:X}, address ${Address:X}, " : "")}frame {Frame}){(Count > 1 ? $" x{Count}" : "")}";
+        $"[strict{(Info ? " info" : "")}] {Kind}: {Text} ({(Pc >= 0 ? $"{Cpu} at PC ${Pc:X}, address ${Address:X}, " : "")}frame {Frame}){(Count > 1 ? $" x{Count}" : "")}";
 }

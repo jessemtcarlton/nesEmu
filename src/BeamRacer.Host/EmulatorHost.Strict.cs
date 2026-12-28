@@ -32,7 +32,7 @@ public sealed partial class EmulatorHost
         if (!on)
         {
             _strictWanted = false;
-            lock (EmuLock) { _strict = null; ApplyObserver(); }
+            lock (EmuLock) { _strict?.Detach(); _strict = null; ApplyObserver(); }
             ReleaseStrictTargetIfIdle();
             return true;
         }
@@ -118,7 +118,7 @@ public sealed partial class EmulatorHost
     void StopStrictAndProfiler()
     {
         _strictWanted = false;
-        lock (EmuLock) { _strict = null; _profiler = null; ApplyObserver(); }
+        lock (EmuLock) { _strict?.Detach(); _strict = null; _profiler = null; ApplyObserver(); }
         ReleaseStrictTargetIfIdle();
     }
 
@@ -135,6 +135,7 @@ public sealed partial class EmulatorHost
             if (_strictWanted)
             {
                 var rules = _core is IStrictHardware sh ? sh.CreateStrictRules() : new DefaultStrictRules();
+                _strict?.Detach();
                 _strict = new StrictMonitor(rules, t.Cpus, _strictLog);
             }
             if (_profiler != null) _profiler = new CycleProfiler(t.Cpus.Count, _core as NesCore.Inspect.Cpu.IRomMapping);
