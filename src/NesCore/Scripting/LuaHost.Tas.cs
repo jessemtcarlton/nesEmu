@@ -22,7 +22,7 @@ public sealed partial class LuaHost
     {
         var emu = g.Get("emu").Table ?? NewTable();
         g["emu"] = emu;
-        Fn(emu, "lagged", a => B(_nes.LagFrame));
+        Fn(emu, "lagged", a => B(OnNes ? _nes.LagFrame : Core.LagFrame));
         emu["islagged"] = emu["lagged"];
         Fn(emu, "lagcount", a => D(_nes.LagCount));
         Fn(emu, "setlagflag", a => { _nes.LagFrame = a[0].CastToBool(); return DynValue.Nil; });
@@ -39,7 +39,7 @@ public sealed partial class LuaHost
         Fn(t, "ispoweron", a => B(Active() && !M().FromSavestate));
         Fn(t, "isfromsavestate", a => B(Active() && M().FromSavestate));
         Fn(t, "mode", a => Active() ? DynValue.NewString(M().Mode) : DynValue.Nil);
-        Fn(t, "framecount", a => D(Active() ? M().Frame : _nes.Ppu.FrameCount));
+        Fn(t, "framecount", a => D(Active() ? M().Frame : CoreFrameCount()));
         Fn(t, "length", a => D(M().Length));
         t["getlength"] = t["length"];
         Fn(t, "rerecordcount", a => D(M().Rerecords));

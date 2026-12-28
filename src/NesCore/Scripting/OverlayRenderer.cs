@@ -26,6 +26,11 @@ public static class OverlayRenderer
         {
             if (c.Space == OverlaySpace.Nes)
                 r.SetClip(v.DestX, v.DestY, v.DestX + v.DestW, v.DestY + v.DestH);
+            else if (ScriptMargins.IsMargin(c.Space))
+            {
+                var bar = ScriptMargins.Bar(v, c.Space);
+                r.SetClip(bar.X, bar.Y, bar.Right, bar.Bottom);
+            }
             else
                 r.SetClip(0, 0, v.ViewW, v.ViewH);
             switch (c.Kind)
@@ -100,12 +105,14 @@ public static class OverlayRenderer
     static float MapX(in OverlayCmd c, float x, in OverlayView v)
     {
         if (c.Space == OverlaySpace.Nes) return v.DestX + (x - v.CropLeft) * v.ScaleX;
+        if (ScriptMargins.IsMargin(c.Space)) { var bar = ScriptMargins.Bar(v, c.Space); return bar.X + (x < 0 ? bar.W + x : x); }
         return x < 0 ? v.ViewW + x : x;
     }
 
     static float MapY(in OverlayCmd c, float y, in OverlayView v)
     {
         if (c.Space == OverlaySpace.Nes) return v.DestY + (y - v.CropTop) * v.ScaleY;
+        if (ScriptMargins.IsMargin(c.Space)) { var bar = ScriptMargins.Bar(v, c.Space); return bar.Y + (y < 0 ? bar.H + y : y); }
         return y < 0 ? v.ViewH + y : y;
     }
 
@@ -140,7 +147,7 @@ public static class OverlayRenderer
             f = unit * size;
             ox = MapX(c, c.X1, v); oy = MapY(c, c.Y1, v);
         }
-        else if (c.Space == OverlaySpace.Screen)
+        else if (c.Space == OverlaySpace.Screen || ScriptMargins.IsMargin(c.Space))
         {
             f = size;
             ox = MapX(c, c.X1, v); oy = MapY(c, c.Y1, v);

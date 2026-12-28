@@ -122,7 +122,8 @@ unverified until someone runs it), **shared** (works through the shared host wit
 | HD packs | the composer has the HD path; loading packs needs the HD pack menu (no) |
 | Slowdown indicator | built |
 | GPU shaders (CRT and frame shaders), HDR | no: see "Shaders" below |
-| On-screen messages, input display, Lua overlays | no |
+| On-screen messages, input display | no |
+| Lua overlays | yes (GameView.DrawScriptOverlay) |
 | VR (OpenXR) | no |
 
 ### Sound
@@ -170,7 +171,7 @@ unverified until someone runs it), **shared** (works through the shared host wit
 | Movies, TAS editor | no |
 | Netplay | no (the protocol is shared; the dialogs are missing) |
 | RetroAchievements | no (the session is shared; the login and lists are missing) |
-| Lua scripting | no |
+| Lua scripting | partly: Tools > Run a Lua script…, Restart, Stop (no editor or console window) |
 | Debugger, memory / pattern / nametable viewers, RAM search, cheats, CDL | no |
 | Patches (IPS / BPS / UPS) | no |
 | Pocket Camera, Game Boy sensors | no camera (`NoCamera`); tilt from the controller only |

@@ -155,6 +155,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "leaktest" => LeakTest.Run(args),
     "luatest" => LuaTest.Run(args),
     "luashot" => LuaTest.Shot(args),
+    "luarun" => LuaRun.Run(args),
     "pacingsim" => PacingSim.Run(args),
     "pal60test" => Pal60Test.Run(args),
     "shaders" => ShaderDump.Run(args),

@@ -319,6 +319,7 @@ static class SelfTest
         public void Exit() { }
         public void Status(string text) { Last = text; Console.WriteLine("selftest: status: " + text); }
         public void ChooseGwArtworkFolder() { }
+        public void OpenLuaDialog() { }
     }
 
     /// <summary>The sound device with a tap: the loudest sample queued since <see cref="Reset"/>.</summary>

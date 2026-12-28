@@ -418,7 +418,7 @@ status line ("No HD pack active" or "Active: <name> (<n>x, last frame <ms> ms)")
 | RetroAchievements | | submenu, below. Reads "RetroAchievements: <user>" when logged in |
 | Cheats… | | NES only; blocked in hardcore |
 | RAM Search… | Ctrl+F | all systems; blocked in hardcore |
-| Lua Script Window… | Ctrl+L | NES only; blocked in hardcore |
+| Lua Script Window… | Ctrl+L | all systems (the NES-only functions raise an error elsewhere); blocked in hardcore |
 | TAS Editor… | Ctrl+Shift+T | NES only; blocked in hardcore |
 
 See the [tool tutorials](../tools/index.md) and the [Lua manual](../lua/index.md).

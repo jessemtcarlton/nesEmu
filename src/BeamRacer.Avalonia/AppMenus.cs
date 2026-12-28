@@ -116,10 +116,15 @@ static class AppMenus
         view.Items.Add(new MenuNode { Text = "_Slowdown indicator", Checked = () => s.Settings.ShowSlowdownIndicator,
             Click = () => c.Set(x => x.ShowSlowdownIndicator = !x.ShowSlowdownIndicator, (h, x) => h.ShowSlowdownIndicator = x.ShowSlowdownIndicator) });
 
+        var tools = new MenuNode { Text = "_Tools" };
+        tools.Items.Add(new MenuNode { Text = "Run a _Lua script…", Click = c.Ui.OpenLuaDialog, Enabled = () => !host.Hardcore });
+        tools.Items.Add(new MenuNode { Text = "_Restart the Lua script", Click = c.RestartLua, Enabled = () => c.LuaPath != null && !host.Hardcore });
+        tools.Items.Add(new MenuNode { Text = "_Stop the Lua script", Click = c.StopLua, Enabled = () => host.Lua.Running });
+
         var help = new MenuNode { Text = "_Help" };
         help.Items.Add(new MenuNode { Text = "BeamRacer _help…", Click = () => c.Ui.ShowHelp(""), Shortcut = () => "F1" }); // HelpWindow.cs, offline
         help.Items.Add(new MenuNode { Text = "_About BeamRacer", Click = () => c.Ui.Status($"{NesCore.BuildInfo.Line}, cross-platform preview on {Environment.OSVersion.Platform}, {s.Host.AudioInfo}") });
-        return [file, emu, view, help];
+        return [file, emu, view, tools, help];
     }
 
     /// <summary>Emulation &gt; Atari computers: model, video standard and OS, as the Windows app's MainForm.Atari8.cs (choosing the

@@ -241,7 +241,7 @@ public sealed partial class EmulatorHost : IDisposable
         {
             StopMovieLocked();
             Tas?.Stop(Nes); Tas = null;
-            Lua.Stop();
+            Lua.GameLoading(NesCore.Systems.ConsoleSystem.Nes); // a running script carries on with another NES game
             SaveBattery();
             if (!NesActive) LeaveCartCore();
             ApplyRevisionsForLoad(cart);

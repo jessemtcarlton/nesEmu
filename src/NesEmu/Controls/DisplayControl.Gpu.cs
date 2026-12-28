@@ -286,6 +286,7 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
         // shown changed or the view changed; the input display is the same object while the input is). Screenshots leave the
         // input display out, like the HUD.
         var lua = _host.Lua.Overlay;
+        if (live && viewW > 0 && viewH > 0) ScriptMargins.Report(OverlayView.From(o, viewW, viewH)); // gui.margin sizes
         var input = live || _captureInputDisplay ? _host.InputDisplay.Frame(_host.Core, o) : OverlayFrame.Empty;
         if ((lua.IsEmpty && input.IsEmpty) || viewW <= 0 || viewH <= 0) { f.Overlay = null; _gpuOvFrame = _gpuOvInput = null; }
         else

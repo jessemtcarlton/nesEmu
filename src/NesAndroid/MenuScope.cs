@@ -76,7 +76,7 @@ public static class MenuScope
     public static readonly Item About = S("Help & about");
 
     // ---------------------------------------------------------------- rows of shared sections that belong to some systems
-    public static readonly Item NesTools = R("NES cheats and Lua script", SystemScope.Nes);
+    public static readonly Item NesTools = R("NES cheats", SystemScope.Nes);
     public static readonly Item FdsBios = R("FDS BIOS (disksys.rom)", SystemScope.Nes);
     public static readonly Item NesPorts = R("NES ports, Four Score, expansion port, Family BASIC", SystemScope.Nes);
     public static readonly Item Microphone = R("NES microphone button (Famicom pad 2)", SystemScope.Nes);

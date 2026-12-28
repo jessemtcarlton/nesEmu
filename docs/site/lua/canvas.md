@@ -47,6 +47,45 @@ pixel, as in the NES space.
 In screen space the text `size` counts screen pixels per font pixel and defaults to 2; in NES space it counts NES pixels
 per font pixel and defaults to 1.
 
+### Drawing beside the picture: margins
+
+When the window is wider (or taller) than the picture, the picture has empty bars beside it. `gui.margin(side)` gives a
+surface for one of them (`"left"`, `"right"`, `"top"` or `"bottom"`):
+
+| method | does |
+|---|---|
+| `m:size()` -> w, h; `m:width()`, `m:height()` | the bar's size in output pixels, as the app last drew the window (0 x 0 before the first draw and in headless runs without `--view`) |
+| `m:text(x, y, s, [color], [back], [size])`, `m:textbox`, `m:box` / `m:rect`, `m:drawrect`, `m:line`, `m:pixel`, `m:circle`, `m:graph`, `m:measure`, `m:inputdisplay` | the `gui.*` function of the same name, in the bar: output pixels from the bar's top-left corner, negative coordinates from its right / bottom edge, clipped to the bar; text size counts output pixels per font pixel and defaults to 2, as in screen space |
+| `m.side` | the side's name |
+
+The left and right bars run the full height of the view, the top and bottom bars its full width. The drawing is placed
+when the frame is drawn, so it follows a resized window or a turned phone at once; read `m:size()` each frame to lay text
+out. `gui.view()` returns the whole view: `width`, `height`, and the picture's `x`, `y`, `picturewidth`, `pictureheight`.
+
+`gui.reserve(side, px)` shrinks the picture so that the bar on that side is at least `px` output pixels wide (or high);
+`gui.reserve(side, 0)` gives the room back, `gui.reserve()` clears every side, and stopping the script clears them too.
+With a TV or handheld frame on, the frame's artwork fixes where the picture goes: the reserve is ignored and the margins
+are the artwork beside the picture, which margin drawing covers. With integer scaling the picture may shrink by a whole
+step to make the room.
+
+```lua
+gui.reserve("left", 220)
+local left = gui.margin("left")
+while true do
+  local w, h = left:size()
+  left:box(0, 0, w - 1, h - 1, "#000000C0", "clear")
+  left:text(8, 8, "Player 1", "yellow")
+  emu.frameadvance()
+end
+```
+
+Screenshots and recordings show the picture only: margin drawing is not in them (there is no setting to include it yet).
+`NesTest luarun ... --view WxH` saves pictures of a whole W x H window with the margins (see
+[Getting started](getting-started.md)). The desktop app (Direct3D and GDI), the cross-platform app and Android (canvas
+and OpenGL drawing, both orientations) all report their view and place margin drawing the same way, through the shared
+renderer. The renderer's placement and clipping are tested (`NesTest luatest`) and the pictures were checked in `luarun`;
+margin drawing has not yet been looked at in the apps' own windows (unverified).
+
 ### Text
 
 Text uses an embedded 5x7 pixel font: each character is 6 font pixels wide and each line 8 font pixels high, `\n` starts a
@@ -133,6 +172,7 @@ end
 | Android screenshot | included (burned in at 4x the console resolution) | no | no |
 | Video recording (desktop and Android) | **no**: the recorder takes the console's own frame | no | no |
 | `NesTest luashot` | included | saved as separate PNG files | no |
+| `NesTest luarun` | included; with `--view WxH` the whole window with the margins | no | no |
 | Mesen `emu.takeScreenshot()` | no: the console's frame only | no | no |
 
 For a raw desktop screenshot (the 256x240 frame) the overlay is burned in at 4x so that its text stays sharp; a filtered

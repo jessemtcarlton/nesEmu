@@ -490,7 +490,7 @@ public sealed partial class EmulatorHost
         {
             StopMovieLocked();
             Tas?.Stop(Nes); Tas = null;
-            Lua.Stop();
+            Lua.GameLoading(core.System); // a running script carries on with another game of its system
             SaveBattery();
             core.SampleRate = Nes.Apu.SampleRate;
             load();

@@ -373,11 +373,18 @@ public static class DisplayGeometry
 
     /// <summary>
     /// Destination rectangle of the cropped picture inside a viewW x viewH view (centred, black bars around). With a TV frame
-    /// (<see cref="DisplayOptions.ActiveTvFrame"/>) the picture sits in the frame's screen opening (<see cref="TvFrame.Layout"/>).
+    /// (<see cref="DisplayOptions.ActiveTvFrame"/>) the picture sits in the frame's screen opening (<see cref="TvFrame.Layout"/>); without one, room
+    /// a script reserved beside the picture (gui.reserve, <see cref="Scripting.ScriptMargins"/>) is left out of the view first.
     /// </summary>
     public static IntRect ComputeDestRect(DisplayOptions o, int viewW, int viewH)
     {
         if (o.ActiveTvFrame != TvFrameStyle.None && TvFrame.Layout(o.ActiveTvFrame, o, viewW, viewH) is { Valid: true } tv) return tv.Picture;
+        if (Scripting.ScriptMargins.Any)
+        {   // a script made room beside the picture (gui.reserve): fit it into the rest of the view
+            var (l, t, r, b) = Scripting.ScriptMargins.Reserve;
+            int w = viewW - l - r, h = viewH - t - b;
+            if (w >= 16 && h >= 16) { var f = FitRect(o, w, h); return f with { X = f.X + l, Y = f.Y + t }; }
+        }
         return FitRect(o, viewW, viewH);
     }
 

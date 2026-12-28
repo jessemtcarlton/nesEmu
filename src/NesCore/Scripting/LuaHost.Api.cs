@@ -71,7 +71,7 @@ public sealed partial class LuaHost
                         {
                             byte nv = (byte)(long)r.Number;
                             if (!write) value = nv;
-                            else if (nv != value && (addr < 0x2000 || addr is >= 0x6000 and < 0x8000)) { Wr(addr, nv); value = nv; }
+                            else if (nv != value && OnNes && (addr < 0x2000 || addr is >= 0x6000 and < 0x8000)) { Wr(addr, nv); value = nv; }
                         }
                         break;
                     }
@@ -94,7 +94,7 @@ public sealed partial class LuaHost
             foreach (var h in _ex)
             {
                 if (pc < h.Lo || pc > h.Hi) continue;
-                bool ok = h.Style == HookStyle.Mesen ? CallFn(h.Fn, false, D(pc - h.Offset), D(Rd(pc))) : CallFn(h.Fn, false, D(pc));
+                bool ok = h.Style == HookStyle.Mesen ? CallFn(h.Fn, false, D(pc - h.Offset), D(HookPeek(pc))) : CallFn(h.Fn, false, D(pc));
                 if (!ok) break;
             }
         }
@@ -104,13 +104,12 @@ public sealed partial class LuaHost
     void UpdateHooks()
     {
         _bus = _wr.Length > 0 || _rd.Length > 0 || _counters != null;
-        bool any = _bus || _execCount > 0;
-        if (any) { if (!ReferenceEquals(_nes.Hooks, this)) _nes.Hooks = this; _nes.HooksChanged(); }
-        else if (ReferenceEquals(_nes.Hooks, this)) _nes.Hooks = null;
+        AttachHooks(_bus || _execCount > 0); // the NES's hook slot or another core's (LuaHost.Systems.cs)
     }
 
     void AddHook(ref Hook[] list, int bit, int lo, int hi, DynValue fn)
     {
+        RequireBusHooks(bit == 1 ? "memory.registerread" : "memory.registerwrite");
         lo = Math.Clamp(lo, 0, 0xFFFF); hi = Math.Clamp(hi, lo, 0xFFFF);
         if (fn.IsNil())
         {   // unregister every hook with this exact range
@@ -134,6 +133,7 @@ public sealed partial class LuaHost
 
     void AddExec(int lo, int hi, DynValue fn)
     {
+        RequireBusHooks("memory.registerexec");
         lo = Math.Clamp(lo, 0, 0xFFFF); hi = Math.Clamp(hi, lo, 0xFFFF);
         if (fn.IsNil()) _ex = _ex.Where(h => !(h.Lo == lo && h.Hi == hi)).ToArray();
         else { var l = _ex.ToList(); l.Add(new Hook { Lo = (ushort)lo, Hi = (ushort)hi, Fn = fn }); _ex = l.ToArray(); }
@@ -305,7 +305,7 @@ public sealed partial class LuaHost
     {
         var t = NewTable();
         g["emu"] = t;
-        Fn(t, "framecount", a => D(_nes.Ppu.FrameCount));
+        Fn(t, "framecount", a => D(CoreFrameCount()));
         Fn(t, "frameadvance", a =>
         {
             if (!_inMain) throw new ScriptRuntimeException("emu.frameadvance() can only be called from the script's main body, not from callbacks");
@@ -335,12 +335,10 @@ public sealed partial class LuaHost
         Fn(t, "getregisters", a => DynValue.NewTable(Registers()));
         Fn(t, "getscreenpixel", a =>
         {
-            int x = Int(a, 0, "getscreenpixel"), y = Int(a, 1, "getscreenpixel");
-            if ((uint)x >= Ppu.Width || (uint)y >= Ppu.Height) throw new ScriptRuntimeException("getscreenpixel: coordinates out of range");
-            uint c = _nes.Ppu.FrameBuffer[y * Ppu.Width + x];
+            uint c = PicturePixel(Int(a, 0, "getscreenpixel"), Int(a, 1, "getscreenpixel"), "getscreenpixel");
             return DynValue.NewTuple(D((c >> 16) & 255), D((c >> 8) & 255), D(c & 255));
         });
-        Fn(t, "reset", a => { RequireWritable("emu.reset"); _nes.Reset(); return DynValue.Nil; });
+        Fn(t, "reset", a => { RequireWritable("emu.reset"); Core.Reset(); return DynValue.Nil; });
         Fn(t, "isnetplay", a => B(_env.NetplayActive));
 
         var dbg = NewTable();
@@ -406,39 +404,33 @@ public sealed partial class LuaHost
     {
         var t = NewTable();
         g["memory"] = t;
-        Fn(t, "readbyte", a => D(Rd(Int(a, 0, "readbyte"))));
-        t["readbyteunsigned"] = t["readbyte"]; t["read_u8"] = t["readbyte"]; t["peek"] = t["readbyte"];
-        Fn(t, "readbytesigned", a => D((sbyte)Rd(Int(a, 0, "readbytesigned"))));
-        t["read_s8"] = t["readbytesigned"];
-        Fn(t, "readword", a => { int ad = Int(a, 0, "readword"); return D(Rd(ad) | (Rd(ad + 1) << 8)); });
-        t["readwordunsigned"] = t["readword"]; t["read_u16_le"] = t["readword"];
-        Fn(t, "readwordsigned", a => { int ad = Int(a, 0, "readwordsigned"); return D((short)(Rd(ad) | (Rd(ad + 1) << 8))); });
-        t["read_s16_le"] = t["readwordsigned"];
-        Fn(t, "readwordbe", a => { int ad = Int(a, 0, "readwordbe"); return D((Rd(ad) << 8) | Rd(ad + 1)); });
-        Fn(t, "readdword", a => { int ad = Int(a, 0, "readdword"); return D((uint)(Rd(ad) | (Rd(ad + 1) << 8) | (Rd(ad + 2) << 16) | (Rd(ad + 3) << 24))); });
+        // FCEUX names, with BizHawk's optional domain argument last (memory.readbyte(addr, "WRAM")); without it the current domain
+        // (memory.usememorydomain), which starts as the system bus (LuaHost.Systems.cs)
+        Fn(t, "readbyte", a => D(MemDom(a, 1, "readbyte").Read(Int(a, 0, "readbyte"))));
+        t["readbyteunsigned"] = t["readbyte"]; t["peek"] = t["readbyte"];
+        Fn(t, "readbytesigned", a => D((sbyte)MemDom(a, 1, "readbytesigned").Read(Int(a, 0, "readbytesigned"))));
+        Fn(t, "readword", a => { var d = MemDom(a, 1, "readword"); int ad = Int(a, 0, "readword"); return D(d.Read(ad) | (d.Read(ad + 1) << 8)); });
+        t["readwordunsigned"] = t["readword"];
+        Fn(t, "readwordsigned", a => { var d = MemDom(a, 1, "readwordsigned"); int ad = Int(a, 0, "readwordsigned"); return D((short)(d.Read(ad) | (d.Read(ad + 1) << 8))); });
+        Fn(t, "readwordbe", a => { var d = MemDom(a, 1, "readwordbe"); int ad = Int(a, 0, "readwordbe"); return D((d.Read(ad) << 8) | d.Read(ad + 1)); });
+        Fn(t, "readdword", a => { var d = MemDom(a, 1, "readdword"); int ad = Int(a, 0, "readdword"); return D((uint)(d.Read(ad) | (d.Read(ad + 1) << 8) | (d.Read(ad + 2) << 16) | (d.Read(ad + 3) << 24))); });
         Fn(t, "readbyterange", a =>
         {
+            var d = MemDom(a, 2, "readbyterange");
             int ad = Int(a, 0, "readbyterange"), n = Math.Clamp(Int(a, 1, "readbyterange"), 0, 0x10000);
             var r = NewTable();
-            for (int i = 0; i < n; i++) r[i + 1] = D(Rd(ad + i));
+            for (int i = 0; i < n; i++) r[i + 1] = D(d.Read(ad + i));
             return DynValue.NewTable(r);
         });
-        Fn(t, "writebyte", a => { RequireWritable("memory.writebyte"); Wr(Int(a, 0, "writebyte"), Int(a, 1, "writebyte")); return DynValue.Nil; });
-        t["write_u8"] = t["writebyte"];
-        Fn(t, "writeword", a =>
-        {
-            RequireWritable("memory.writeword");
-            int ad = Int(a, 0, "writeword"), v = Int(a, 1, "writeword");
-            Wr(ad, v); Wr(ad + 1, v >> 8);
-            return DynValue.Nil;
-        });
-        t["write_u16_le"] = t["writeword"];
+        Fn(t, "writebyte", a => { MemWrite(MemDom(a, 2, "writebyte"), Int(a, 0, "writebyte"), Int(a, 1, "writebyte"), 1, "memory.writebyte"); return DynValue.Nil; });
+        Fn(t, "writeword", a => { MemWrite(MemDom(a, 2, "writeword"), Int(a, 0, "writeword"), Int(a, 1, "writeword"), 2, "memory.writeword"); return DynValue.Nil; });
         Fn(t, "writebyterange", a =>
         {
+            var d = MemDom(a, 2, "writebyterange");
             RequireWritable("memory.writebyterange");
             int ad = Int(a, 0, "writebyterange");
             var tb = a[1].Type == DataType.Table ? a[1].Table : throw BadArg(1, "writebyterange", "table", a[1]);
-            for (int i = 1; i <= tb.Length; i++) Wr(ad + i - 1, (int)(tb.Get(i).CastToNumber() ?? 0));
+            for (int i = 1; i <= tb.Length; i++) MemWrite(d, ad + i - 1, (int)(tb.Get(i).CastToNumber() ?? 0), 1, "memory.writebyterange");
             return DynValue.Nil;
         });
         Fn(t, "getregister", a => GetRegister(Str(a, 0, "getregister")));
@@ -560,9 +552,9 @@ public sealed partial class LuaHost
         t["object"] = t["create"];
         Fn(t, "save", a =>
         {
-            if (!_nes.IsLoaded) throw new ScriptRuntimeException("no ROM loaded");
+            if (!Core.IsLoaded) throw new ScriptRuntimeException("no ROM loaded");
             int id = Int(a, 0, "save");
-            _states[id] = _nes.SaveState();
+            _states[id] = Core.SaveState();
             foreach (var f in _onSave.ToArray()) CallFn(f, false, D(id));
             return DynValue.Nil;
         });
@@ -574,7 +566,7 @@ public sealed partial class LuaHost
             if (why != null) throw new ScriptRuntimeException("savestate.load: " + why);
             int id = Int(a, 0, "load");
             if (!_states.TryGetValue(id, out var data)) throw new ScriptRuntimeException("savestate.load: that state was never saved");
-            _nes.LoadState(data);
+            Core.LoadState(data);
             _env.StateLoaded();
             foreach (var f in _onLoad.ToArray()) CallFn(f, false, D(id));
             return DynValue.Nil;
@@ -617,7 +609,7 @@ public sealed partial class LuaHost
             string s = Str(a, 2, "text");
             uint fg = Col(a, 3, "text", White);
             uint bg = a[4].IsNil() ? ApplyOpacity(Black) : Col(a, 4, "text", 0);
-            float size = (float)Num(a, 5, "text", _space == OverlaySpace.Screen ? 2 : 1);
+            float size = (float)Num(a, 5, "text", _space != OverlaySpace.Nes ? 2 : 1);
             Add(OverlayKind.Text, x, y, 0, 0, fg, bg, size, s);
             return DynValue.Nil;
         });
@@ -627,7 +619,7 @@ public sealed partial class LuaHost
             string s = Str(a, 2, "textbox");
             uint fg = Col(a, 3, "textbox", White);
             uint back = Col(a, 4, "textbox", 0xB0000000);
-            float size = (float)Num(a, 5, "textbox", _space == OverlaySpace.Screen ? 2 : 1);
+            float size = (float)Num(a, 5, "textbox", _space != OverlaySpace.Nes ? 2 : 1);
             Add(OverlayKind.Text, x, y, 0, 0, fg, 0, size, s, back);
             return DynValue.Nil;
         });
@@ -705,17 +697,16 @@ public sealed partial class LuaHost
         });
         Fn(t, "getpixel", a =>
         {
-            int x = Int(a, 0, "getpixel"), y = Int(a, 1, "getpixel");
-            if ((uint)x >= Ppu.Width || (uint)y >= Ppu.Height) throw new ScriptRuntimeException("getpixel: coordinates out of range");
-            uint c = _nes.Ppu.FrameBuffer[y * Ppu.Width + x];
+            uint c = PicturePixel(Int(a, 0, "getpixel"), Int(a, 1, "getpixel"), "getpixel");
             return DynValue.NewTuple(D((c >> 16) & 255), D((c >> 8) & 255), D(c & 255));
         });
-        Fn(t, "screenwidth", a => D(Ppu.Width));
-        Fn(t, "screenheight", a => D(Ppu.Height));
+        Fn(t, "screenwidth", a => D(PictureWidth));
+        Fn(t, "screenheight", a => D(PictureHeight));
 
         // graph(id, value, x, y, w, h, [min], [max], [color], [label])
         Fn(t, "graph", a => { GraphCall(a); return DynValue.Nil; });
         Fn(t, "graphreset", a => { if (a[0].IsNil()) _graphs.Clear(); else _graphs.Remove(Str(a, 0, "graphreset")); return DynValue.Nil; });
+        RegisterMargins(t); // LuaHost.Margins.cs: gui.margin, gui.reserve
     }
 
     void Box(CallbackArguments a, string fn, bool _)
