@@ -59,7 +59,9 @@ public static class HelpTopics
     public const string AndroidCheats = "tools/cheat-codes.md#entering-a-code-android";
     public const string AndroidAchievements = "manual/achievements.md";
     public const string AndroidLibrary = "manual/library.md#android-the-library-screen";
-    public const string AndroidDebugger = "tools/debugger.md";
+    public const string AndroidDebugger = "tools/debugger.md#android";
+    public const string AndroidChipStudio = "tools/chip-studio.md#android";
+    public const string AndroidStrict = "tools/ide-debugging.md#android-strict-mode-and-the-profiler";
     public const string AndroidLua = "lua/editor.md#android";
     public const string AndroidTv = "manual/tv.md";
 

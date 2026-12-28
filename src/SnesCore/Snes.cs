@@ -498,6 +498,14 @@ public sealed partial class Snes : ICpuBus
     /// <summary>Diagnostics: called for every access to the sound ports (register, value, write) when set.</summary>
     [NonState] public Action<int, byte, bool>? ApuPortLog;
 
+    /// <summary>Strict mode (Snes.Strict.cs): work RAM written through the $2180 port (a WRAM offset, 0-1FFFF) or by a DMA's A-bus
+    /// side (a CPU address), writes the main processor's access hook does not see. Emulation thread.</summary>
+    [NonState] internal Action<int>? StrictWramWrote;
+    [NonState] internal Action<uint>? StrictDmaWrote;
+
+    /// <summary>The H counter is in horizontal blank (as $4212 bit 6 reports it).</summary>
+    internal bool InHblank => _h >= 1096 || _h < 4;
+
     /// <summary>B bus ($21xx) read.</summary>
     byte ReadB(int reg)
     {
@@ -527,7 +535,7 @@ public sealed partial class Snes : ICpuBus
         }
         else switch (reg)
         {
-            case 0x80: _wram[_wramAddr] = v; _wramAddr = (_wramAddr + 1) & 0x1FFFF; break;
+            case 0x80: _wram[_wramAddr] = v; StrictWramWrote?.Invoke(_wramAddr); _wramAddr = (_wramAddr + 1) & 0x1FFFF; break;
             case 0x81: _wramAddr = (_wramAddr & 0x1FF00) | v; break;
             case 0x82: _wramAddr = (_wramAddr & 0x100FF) | v << 8; break;
             case 0x83: _wramAddr = (_wramAddr & 0x0FFFF) | (v & 1) << 16; break;
@@ -571,7 +579,7 @@ public sealed partial class Snes : ICpuBus
             }
             case 0x4212:
             {
-                bool hblank = _h >= 1096 || _h < 4;
+                bool hblank = InHblank;
                 bool busy = _clock >= _autoJoyStart && _clock < _autoJoyEnd;
                 return (byte)((InVblank ? 0x80 : 0) | (hblank ? 0x40 : 0) | (busy ? 1 : 0) | (_mdr & 0x3E));
             }

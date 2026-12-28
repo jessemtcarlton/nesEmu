@@ -365,7 +365,9 @@ static partial class CompatTest
         }
         if (layers != null)
         {
-            // the picture's layers: a game that runs and draws can still hide a layer or cut holes in its sprites
+            // the picture's layers: a game that runs and draws can still hide a layer or cut holes in its sprites (less the flags
+            // looked at by eye for this game)
+            layers.Title ??= Path.GetFileNameWithoutExtension(rom);
             var flags = layers.Flags();
             if (status == "ok" && LayerCheck.Kind(flags) is { } kind) status = kind;
             if (flags.Count > 0) detail = (detail + " " + string.Join("; ", flags)).Trim();

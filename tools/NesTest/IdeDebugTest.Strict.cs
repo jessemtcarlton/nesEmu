@@ -71,5 +71,6 @@ static partial class IdeDebugTest
         Check(MdHas(StrictKind.MapperMisuse, 0xA00000, a.AddressOf("z80")), "strict (MD): the Z80's RAM without its bus");
         Check(MdHas(StrictKind.RomWrite, 0x400, a.AddressOf("rom")), "strict (MD): a write to ROM");
         Check(MdHas(StrictKind.Misaligned, 0xFF0011, a.AddressOf("odd")), $"strict (MD): a word write at an odd address (an address error):\n  {mdAll}");
+        StrictRules(); // IdeDebugTest.StrictRules.cs
     }
 }

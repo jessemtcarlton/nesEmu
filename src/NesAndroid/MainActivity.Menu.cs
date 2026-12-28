@@ -480,7 +480,8 @@ public partial class MainActivity
         // ---- debugger and viewers (the NES's, and the shared viewers of the other systems: Debug/InspectPanels.cs)
         Section(MenuScope.Debug);
         Row(PanelButton("Debugger / viewers…", () => { if (!HardcoreBlocked("The debugger")) Leave(OpenDebug)(); }, () => !_host.Hardcore));
-        Caption(() => _host.Hardcore ? "Off in hardcore mode." : "");
+        Caption(() => _host.Hardcore ? "Off in hardcore mode." : "Processor debugger, chip debugger and strict mode are tabs of the Debug screen.");
+        Row(PanelButton("Chip studio…", Leave(() => StartActivity(new Intent(this, typeof(Studio.ChipStudioActivity)))))); // a tracker for any emulated chip (Studio/)
 
         // ---- Help & about
         Section(MenuScope.About);

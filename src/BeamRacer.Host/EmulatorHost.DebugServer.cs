@@ -1,4 +1,5 @@
 using System.Net.Sockets;
+using NesCore.Inspect.Cpu;
 using NesCore.Inspect.Strict;
 using NesEmu.DebugServer;
 
@@ -91,7 +92,7 @@ public sealed partial class EmulatorHost
     void DebugServerFrame()
     {
         StrictFrame(); // EmulatorHost.Strict.cs
-        if ((_dapServer != null || _gdbServer != null || _strict != null || _profiler != null) && DebugRefusal != null)
+        if ((_dapServer != null || _gdbServer != null || StrictWatching) && DebugRefusal != null)
             ThreadPool.QueueUserWorkItem(_ =>
             {
                 StopDebugServer();

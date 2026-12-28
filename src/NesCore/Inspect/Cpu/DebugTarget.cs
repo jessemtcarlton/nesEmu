@@ -1,8 +1,7 @@
-using NesCore.Inspect.Cpu;
 using NesCore.Inspect.Source;
 using NesCore.Systems;
 
-namespace NesEmu.DebugServer;
+namespace NesCore.Inspect.Cpu;
 
 /// <summary>Why the console stopped, in the words the debug protocols use.</summary>
 public enum StopCause

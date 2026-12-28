@@ -203,6 +203,7 @@ public sealed partial class GameBoy
         Tick();
         if (!_cgbHardware && addr >= 0xFE00 && addr < 0xFF00 && Ppu.OamBugRowActive) { Ppu.OamBugReadIncDec(); return 0xFF; }
         byte v = Read(addr);
+        if (Cpu.Debug is { WatchesAccess: true } d) d.Access(addr, v, false); // LD A,(HL+) and the like: watchpoints and strict mode
         return _hookAccess ? HookRead(addr, v) : v;
     }
 

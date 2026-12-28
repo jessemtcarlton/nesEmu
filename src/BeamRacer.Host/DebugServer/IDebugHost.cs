@@ -1,3 +1,4 @@
+using NesCore.Inspect.Cpu;
 using NesCore.Inspect.Strict;
 
 namespace NesEmu.DebugServer;
