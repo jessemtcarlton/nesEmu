@@ -1,12 +1,15 @@
-namespace DocDiagrams;
+namespace NesCore.Text;
 
 /// <summary>
 /// A small reader for TrueType outline fonts (the "glyf" flavour of the bundled fonts in src/NesCore/Branding/Fonts): the
 /// character map (formats 4 and 12), advance widths and the quadratic outlines, simple and composite glyphs. No hinting and
-/// no kerning; enough to measure and draw the diagrams' labels with the app's own fonts. Written from the OpenType
-/// specification's table descriptions (cmap, head, hhea, hmtx, loca, glyf, maxp).
+/// no kerning; enough to measure and draw the documentation diagrams' labels (NesTest diagrams) and the Lua overlay's smooth
+/// text (<see cref="Scripting.SmoothFont"/>) with the app's own fonts. Written from the OpenType specification's table
+/// descriptions (cmap, head, hhea, hmtx, loca, glyf, maxp). Only the bundled fonts are read: offsets are not checked
+/// against the file's size, so a damaged font throws <see cref="IndexOutOfRangeException"/> rather than being refused.
+/// Not thread-safe (outlines are cached): callers that share one lock it.
 /// </summary>
-sealed class TtfFont
+public sealed class TtfFont
 {
     readonly byte[] _d;
     readonly int _glyf, _loca, _hmtx;
@@ -20,6 +23,8 @@ sealed class TtfFont
     /// <summary>Ascender and descender (negative) in design units.</summary>
     public int Ascender { get; }
     public int Descender { get; }
+    /// <summary>Extra space between lines in design units (hhea lineGap).</summary>
+    public int LineGap { get; }
 
     public TtfFont(byte[] data)
     {
@@ -39,6 +44,7 @@ sealed class TtfFont
         _longLoca = S16(head + 50) != 0;
         Ascender = S16(hhea + 4);
         Descender = S16(hhea + 6);
+        LineGap = S16(hhea + 8);
         _numHMetrics = U16(hhea + 34);
         _numGlyphs = U16(tables["maxp"] + 4);
         _hmtx = tables["hmtx"]; _loca = tables["loca"]; _glyf = tables["glyf"];
@@ -195,4 +201,54 @@ sealed class TtfFont
     }
 
     float F2Dot14(int o) => S16(o) / 16384f;
+
+    /// <summary>A contour's quadratic curves as short lines (design units), <paramref name="steps"/> lines per curve. Two
+    /// off-curve points in a row imply an on-curve point half way between them.</summary>
+    public static List<(float X, float Y)> Flatten(List<(float X, float Y, bool On)> c, int steps)
+    {
+        var res = new List<(float, float)>();
+        int n = c.Count;
+        if (n == 0) return res;
+        int first = c.FindIndex(p => p.On);
+        (float X, float Y) start;
+        if (first < 0) { start = Mid(c[0], c[1 % n]); first = 0; }
+        else start = (c[first].X, c[first].Y);
+        res.Add(start);
+        var prev = start;
+        (float X, float Y)? ctrl = null;
+        for (int k = 1; k <= n; k++)
+        {
+            var p = c[(first + k) % n];
+            if (p.On)
+            {
+                var pt = (p.X, p.Y);
+                if (ctrl is { } q) { Quad(res, prev, q, pt, steps); ctrl = null; }
+                else res.Add(pt);
+                prev = pt;
+            }
+            else
+            {
+                if (ctrl is { } q)
+                {
+                    var mid = Mid((q.X, q.Y, false), p);
+                    Quad(res, prev, q, mid, steps);
+                    prev = mid;
+                }
+                ctrl = (p.X, p.Y);
+            }
+        }
+        if (ctrl is { } last) Quad(res, prev, last, start, steps);
+        return res;
+    }
+
+    static (float X, float Y) Mid((float X, float Y, bool On) a, (float X, float Y, bool On) b) => ((a.X + b.X) / 2, (a.Y + b.Y) / 2);
+
+    static void Quad(List<(float, float)> res, (float X, float Y) p0, (float X, float Y) p1, (float X, float Y) p2, int steps)
+    {
+        for (int i = 1; i <= steps; i++)
+        {
+            float t = (float)i / steps, u = 1 - t;
+            res.Add((u * u * p0.X + 2 * u * t * p1.X + t * t * p2.X, u * u * p0.Y + 2 * u * t * p1.Y + t * t * p2.Y));
+        }
+    }
 }

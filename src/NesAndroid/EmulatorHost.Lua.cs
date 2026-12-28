@@ -56,7 +56,7 @@ public sealed unsafe partial class EmulatorHost
             int k = AndroidKey(vk);
             return k > 0 && k < _h._keys.Length && _h._keys[k];
         }
-        public override LuaMouse Mouse => new(LuaPointer.X, LuaPointer.Y, LuaPointer.Left, LuaPointer.Right, LuaPointer.Middle);
+        public override LuaMouse Mouse => new(LuaPointer.X, LuaPointer.Y, LuaPointer.Left, LuaPointer.Right, LuaPointer.Middle, LuaPointer.ViewX, LuaPointer.ViewY);
         public override string? DataFolder => _h._saveDir;
     }
 
@@ -196,5 +196,7 @@ public sealed unsafe partial class EmulatorHost
 public static class LuaPointer
 {
     public static volatile int X = -1, Y = -1;
+    /// <summary>The pointer in the game surface's pixels, the overlay's own (gui.mouse, the bars' m:mouse()); -1 when none.</summary>
+    public static volatile int ViewX = -1, ViewY = -1;
     public static volatile bool Left, Right, Middle;
 }

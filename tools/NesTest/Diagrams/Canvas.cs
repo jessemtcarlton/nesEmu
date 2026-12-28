@@ -1,9 +1,10 @@
+using NesCore.Text;
+
 namespace DocDiagrams;
 
 /// <summary>
-/// An opaque 0xAARRGGBB picture with anti-aliased filling of polygons (signed-area coverage accumulation: each edge adds
-/// the area it covers to the cells of its rows, a running sum along the row gives the coverage), so shapes and text use
-/// one fill routine. Everything is plain floating-point arithmetic with no trigonometry, so a picture is the same on
+/// An opaque 0xAARRGGBB picture with anti-aliased filling of polygons (signed-area coverage accumulation,
+/// <see cref="Coverage"/>), so shapes and text use one fill routine. Everything is plain floating-point arithmetic with no trigonometry, so a picture is the same on
 /// every machine.
 /// </summary>
 sealed class Canvas
@@ -37,7 +38,7 @@ sealed class Canvas
             for (int i = 0; i < c.Count; i++)
             {
                 var a = c[i]; var b = c[(i + 1) % c.Count];
-                Line(acc, w, h, a.X - x0, a.Y - y0, b.X - x0, b.Y - y0);
+                Coverage.AddEdge(acc, w, h, a.X - x0, a.Y - y0, b.X - x0, b.Y - y0);
             }
         float alpha = (color >> 24) / 255f;
         for (int y = 0; y < h; y++)
@@ -63,58 +64,6 @@ sealed class Canvas
     }
 
     static uint Mix(uint d, uint s, float a) => (uint)Math.Clamp((int)(d + (s - (float)d) * a + 0.5f), 0, 255);
-
-    /// <summary>Adds one edge's signed area to the accumulation buffer (x may not go below 0; the buffer has 2 spare columns).</summary>
-    static void Line(float[] acc, int w, int h, float px0, float py0, float px1, float py1)
-    {
-        if (py0 == py1) return;
-        float dir = 1;
-        if (py0 > py1) { (px0, px1) = (px1, px0); (py0, py1) = (py1, py0); dir = -1; }
-        px0 = Math.Max(0, px0); px1 = Math.Max(0, px1);
-        float dxdy = (px1 - px0) / (py1 - py0);
-        float x = px0;
-        if (py0 < 0) x -= py0 * dxdy;
-        int yStart = Math.Max(0, (int)py0), yEnd = Math.Min(h, (int)Math.Ceiling(py1));
-        for (int y = yStart; y < yEnd; y++)
-        {
-            int line = y * w;
-            float dy = Math.Min(y + 1, py1) - Math.Max(y, py0);
-            float xNext = x + dxdy * dy;
-            float d = dy * dir;
-            float xa = Math.Min(x, xNext), xb = Math.Max(x, xNext);
-            float xaFloor = MathF.Floor(xa);
-            int xai = (int)xaFloor;
-            float xbCeil = MathF.Ceiling(xb);
-            int xbi = (int)xbCeil;
-            if (xai >= w - 1) { acc[line + w - 1] += d; x = xNext; continue; }
-            if (xbi <= xai + 1)
-            {
-                float xmf = 0.5f * (x + xNext) - xaFloor;
-                acc[line + xai] += d - d * xmf;
-                acc[line + xai + 1] += d * xmf;
-            }
-            else
-            {
-                float s = 1 / (xb - xa);
-                float xaf = xa - xaFloor;
-                float a0 = 0.5f * s * (1 - xaf) * (1 - xaf);
-                float xbf = xb - xbCeil + 1;
-                float am = 0.5f * s * xbf * xbf;
-                acc[line + xai] += d * a0;
-                if (xbi == xai + 2) acc[line + xai + 1] += d * (1 - a0 - am);
-                else
-                {
-                    float a1 = s * (1.5f - xaf);
-                    acc[line + xai + 1] += d * (a1 - a0);
-                    for (int xi = xai + 2; xi < xbi - 1 && xi < w; xi++) acc[line + xi] += d * s;
-                    float a2 = a1 + (xbi - xai - 3) * s;
-                    if (xbi - 1 < w) acc[line + xbi - 1] += d * (1 - a2 - am);
-                }
-                if (xbi < w) acc[line + xbi] += d * am;
-            }
-            x = xNext;
-        }
-    }
 
     /// <summary>A filled axis-aligned rectangle.</summary>
     public void Rect(float x, float y, float w, float h, uint color) =>
