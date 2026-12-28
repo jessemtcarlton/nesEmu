@@ -196,16 +196,25 @@ public sealed partial class MdVdp
             case 3: { int v2 = v << 1 | (OddField ? 1 : 0); vc = (v2 & 0xFE) | (v2 >> 8 & 1); break; }
             default: vc = v & 0xFF; break;
         }
-        return (ushort)(vc << 8 | HCounterAt(now));
+        ushort hv = (ushort)(vc << 8 | HCounterAt(now));
+        HvTrace?.Invoke(hv);
+        return hv;
     }
+
+    /// <summary>Debug hook: each HV counter read and the value given (NesTest mdprobe).</summary>
+    [NonState] public Action<ushort>? HvTrace;
 
     // ---------------------------------------------------------------- status
 
     /// <summary>Status register: FIFO empty (9) / full (8), V interrupt pending (7), sprite overflow (6), collision (5), odd
     /// field (4), vertical blank (3), horizontal blank (2), DMA busy (1), PAL (0). Reading clears the overflow and collision
     /// flags and the half-written command.</summary>
+    /// <summary>Debug hook: each status read (NesTest mdprobe counts them).</summary>
+    [NonState] public Action? StatusTrace;
+
     public ushort ReadStatus(long now)
     {
+        StatusTrace?.Invoke();
         RunDma(now);
         _pending = false;
         int s = 0x3400; // the unused high bits read as the bus left them; this is the value most often seen (a NOP's high bits)
@@ -226,9 +235,16 @@ public sealed partial class MdVdp
 
     // ---------------------------------------------------------------- control port
 
+    /// <summary>Debug hook: each word written to the control port (NesTest scdprobe --romdiff).</summary>
+    [NonState] public Action<ushort>? ControlTrace;
+
+    /// <summary>Debug hook: each word written to the data port (NesTest scdprobe --romdiff counts them).</summary>
+    [NonState] public Action<ushort>? DataTrace;
+
     /// <summary>A word written to the control port at master clock <paramref name="now"/>.</summary>
     public void WriteControl(ushort w, long now)
     {
+        ControlTrace?.Invoke(w);
         RunDma(now);
         if (_pending)
         {
@@ -261,6 +277,7 @@ public sealed partial class MdVdp
     /// <paramref name="now"/> when the FIFO is full during the picture).</summary>
     public long WriteData(ushort w, long now)
     {
+        DataTrace?.Invoke(w);
         RunDma(now);
         _pending = false;
         long resume = FifoPush(now, (_code & 0x0F) == 0x1 ? 2 : 1);
@@ -410,7 +427,8 @@ public sealed partial class MdVdp
         long lineEnd = LineStart + LineClocks;
         if (until > lineEnd) until = lineEnd;
         if (_dmaAt < LineStart) _dmaAt = LineStart;
-        long cost = DmaCost(!DisplayOn || InVblank);
+        bool blank = !DisplayOn || InVblank;
+        long cost = DmaCost(blank);
         int len = DmaLength;
         while (_dmaAt + cost <= until && len > 0)
         {
@@ -420,6 +438,7 @@ public sealed partial class MdVdp
                 case 1:
                     {
                         uint src = (uint)((Regs[23] & 0x7F) << 17 | Regs[22] << 9 | Regs[21] << 1);
+                        DmaTrace?.Invoke(_dmaCode, blank);
                         Store(_dmaCode, _addr, _md.DmaRead(src));
                         // the source wraps within its 128 KB window
                         int low = (Regs[21] | Regs[22] << 8) + 1;
@@ -446,6 +465,10 @@ public sealed partial class MdVdp
         if (len == 0) { _dmaMode = 0; return true; }
         return false;
     }
+
+    /// <summary>Debug hook: each word a DMA from the 68000's bus moves (the target code, true in the blank; NesTest scdprobe
+    /// --dmastat).</summary>
+    [NonState] public Action<int, bool>? DmaTrace;
 
     /// <summary>Master clock at which the running DMA ends if nothing changes (for the 68000's stall), at most the line's end.</summary>
     public long DmaRunsTo => _dmaAt;

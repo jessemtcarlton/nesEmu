@@ -55,7 +55,7 @@ using NesCore;
 //   NesTest fmtownssweep <folder> --roms <folder> [--seconds N] [--jobs 1|2] [--json <file>]   (FM Towns: boots every disc image in a folder, no pictures kept; FmTownsProbe.cs)
 //   NesTest fmtownstest [--roms <folder or zip>]   (FM Towns: chips, floppy and CD images, input; with the user's ROMs a self-written boot floppy, states, determinism, FmTownsTest.cs)
 //   NesTest sh2test [--root <dir with testroms/>] [--only <file>|extra] [--max N] [--show N] [--bench]   (SH-2: SH-4 single-step data + hand-written, Sh2Test.cs)
-//   NesTest mdtest [--part units|roms|state|audio] [--sets <ROM-set root>] [--shots dir]; mdshot <rom|zip> <frames> <out.png>; mdbench <rom|zip>... [--frames N]   (Mega Drive core)
+//   NesTest mdtest [--part units|roms|state|audio] [--sets <ROM-set root>] [--shots dir]; mdshot <rom|zip> <frames> <out.png>; mdprobe <rom|zip> [--frames n] [--pc lo-hi] [--watch addr] [--vdpregs] [--trail] ... (where a cartridge stops, MdProbe.cs); mdbench <rom|zip>... [--frames N]   (Mega Drive core)
 //   NesTest smstest [--root <dir with testroms/>] [--part roms|state] [--shots dir]; smsshot <rom|zip> <frames> <out.png> [--model sg|sms|gg]   (Sega 8-bit core)
 //   NesTest familybasictest [--part unit|real] [--cart <rom|zip>] [--tape <wav|zip>] [--seconds n] [--shots dir]   (Family BASIC keyboard and Data Recorder)
 //   NesTest coretest                                               (system-neutral services on a non-NES test core, CoreTest.cs)
@@ -63,7 +63,7 @@ using NesCore;
 //   NesTest keyboardtest                                           (emulated keyboards: typing, bindings, movies, netplay, display, Lua; KeyboardTest.cs)
 //   NesTest mediatest                                              (removable media: commands, bay, overlays, states, sets, CD images and CHD; MediaTest.cs)
 //   NesTest chdverify <file.chd|dir>... [--extract <dir>]          (decode every hunk of CHDs, check CRCs and SHA-1s, speed; ChdVerify.cs)
-//   NesTest scdprobe <disc> [--bios builtin|dir] [--frames n] [--trace f] [--dump hex]   (where a Sega CD disc stops; ScdProbe.cs)
+//   NesTest scdprobe <disc> [--bios builtin|dir] [--frames n] [--trace f] [--romdiff hex] [--wmap] ...  (where a Sega CD disc stops; ScdProbe.cs)
 //   NesTest scdromcall <disc> <bios dir> <hex addr> [--frames n] [--a1 hex ...]         (a black-box call of a boot ROM routine on an original BIOS; ScdProbe.cs)
 //   NesTest scdref <cue> <bios dir> <out dir> [--frames n] [--at f,f] [--press f] [--side ref|ours|both] [--cdd]   (Sega's BIOS on the reference core and BeamRacer side by side; ScdRef.cs)
 //   NesTest cbmdisktest [--sets <dir>] [--rom <1541 zip>]           (Commodore disks: GCR, D64/G64/NIB, CBM DOS, virtual drive and 1541 on the IEC bus)
@@ -251,6 +251,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "cbmshot" => CbmTest.ShotCmd(args),
     "cbmdebug" => CbmTest.DebugCmd(args),
     "mdshot" => MdTest.Shot(args),
+    "mdprobe" => MdProbe.Run(args),
     "mdbench" => MdTest.Bench(args),
     "smstest" => SmsTest.Run(args),
     "pcetest" => PceTest.Run(args),
