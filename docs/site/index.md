@@ -27,9 +27,9 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 6 partial, 2 in progress, 1 queued |
 | Core and CPU projects | 19 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 336,543 in 1,868 files |
+| Source lines (non-blank C# and assembly) | 336,825 in 1,869 files |
 | Test commands | 168 `NesTest` commands (`tools/NesTest/Program.cs`) |
-| Games checked by sweeps | 11,677 titles in 36 sets, 10,930 ok (93.6%) |
+| Games checked by sweeps | 11,677 titles in 36 sets, 10,951 ok (93.8%) |
 
 ## Platforms
 
@@ -38,9 +38,9 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 | Platform | Status | Coverage | vs reference cores | Firmware | Code lines | Known issues | Pages |
 |---|---|---|---|---|---|---|---|
 | [NES / Famicom](#nes--famicom) | done | NES / Famicom: 1379 of 1392 ok, 6 flagged, 2026-12-28<br>Famicom Disk System: 197 of 200 ok, 3 flagged, 2026-12-28 | 20 match, 0 close of 20 | None for cartridges; FDS built-in, original optional | 13,864 | 12 | [core](cores/nes.md), [compat](compat/nes.md) |
-| [Game Boy / Game Boy Color](#game-boy--game-boy-color) | done | Game Boy: 1048 of 1051 ok, 1 flagged, 2026-12-27<br>Game Boy Color: 918 of 928 ok, 4 flagged, 2026-12-27 | gb: 14 match, 5 close of 20; gbc: 0 match, 6 close of 20 | Built-in; original optional | 5,258 | 10 | [core](cores/gb.md), [compat](compat/gb.md) |
+| [Game Boy / Game Boy Color](#game-boy--game-boy-color) | done | Game Boy: 1048 of 1051 ok, 1 flagged, 2026-12-28<br>Game Boy Color: 918 of 928 ok, 4 flagged, 2026-12-28 | gb: 14 match, 5 close of 20; gbc: 0 match, 6 close of 20 | Built-in; original optional | 5,382 | 10 | [core](cores/gb.md), [compat](compat/gb.md) |
 | [Super NES / Super Famicom](#super-nes--super-famicom) | done | Super NES / Super Famicom (No-Intro): 1570 of 1746 ok, 158 flagged, 2026-12-28<br>Satellaview (BS-X) (built-in BIOS): 178 of 212 ok, 5 flagged, 2026-12-27<br>Sufami Turbo (built-in BIOS): 12 of 13 ok, 2026-12-27<br>Super NES / Super Famicom, Super FX games: 9 of 9 ok, 2026-12-27<br>Super NES / Super Famicom, SA-1 games: 33 of 34 ok, 1 flagged, 2026-12-27 | 7 match, 10 close of 20 | Built-in; none needed | 9,945 | 32 | [core](cores/snes.md), [compat](compat/snes.md) |
-| [Game Boy Advance](#game-boy-advance) | done | Game Boy Advance: 1518 of 1543 ok, 2026-12-27 | 10 match, 8 close of 20 | Built-in; original optional | 5,615 | 14 | [core](cores/gba.md), [compat](compat/gba.md) |
+| [Game Boy Advance](#game-boy-advance) | done | Game Boy Advance: 1539 of 1543 ok, 2 flagged, 2026-12-28 | 10 match, 8 close of 20 | Built-in; original optional | 5,635 | 15 | [core](cores/gba.md), [compat](compat/gba.md) |
 | [SG-1000 / Master System / Game Gear](#sg-1000--master-system--game-gear) | done | SG-1000: 73 of 73 ok, 2026-12-27<br>Master System / Mark III: 347 of 348 ok, 2026-12-28<br>Game Gear: 353 of 354 ok, 2026-12-28 | sg1000: 3 match, 17 close of 20; sms: 18 match, 2 close of 20; gg: 20 match, 0 close of 20 | None needed | 3,755 | 10 | [core](cores/sega8.md), [compat](compat/sega8.md) |
 | [Mega Drive / Genesis / 32X / Sega CD](#mega-drive--genesis--32x--sega-cd) | done | Mega Drive / Genesis: 924 of 932 ok, 5 flagged, 2026-12-28<br>32X: 34 of 34 ok, 2026-12-27<br>Sega CD / Mega-CD (built-in BIOS): 35 of 62 ok, 27 flagged, 2026-12-28<br>Sega CD / Mega-CD (the user's BIOS files: bios_CD_U/E/J.bin): 50 of 62 ok, 12 flagged, 2026-12-28 | md: 14 match, 6 close of 20; 32x: 0 match, 9 close of 20; segacd: 0 match, 0 close of 6 | None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional | 13,192 | 16 | [core](cores/md.md), [compat](compat/md.md) |
 | [Virtual Boy](#virtual-boy) | done | Virtual Boy (No-Intro): 22 of 22 ok, 2026-12-27 | 4 match, 16 close of 20 | - | - | 0 | [core](cores/vb.md), [compat](compat/vb.md) |
@@ -375,7 +375,7 @@ As stated in the repository (the source column says where); `docsite` does not r
 | NES / Famicom | Regression baselines | `NesTest baseline check tools/NesTest/baselines/nes-set.json (testroms.json, library.json)` | 1392 + 290 + 300 entries | tools/NesTest/baselines |
 | Game Boy / Game Boy Color | inspecttest: viewer interfaces (reads leave state and picture unchanged, fixed DMG and Color scenes exact, acid2 sprites decode, sound mute and history, host mute rules, zero allocation without viewers) | `NesTest inspecttest` | inspecttest: all checks passed | tools/NesTest/InspectTest.cs, run on branch debug-viewers |
 | Game Boy / Game Boy Color | Desktop selftest: the memory, pattern, nametable and audio viewers open on the Game Boy and on the NES, with screenshots | `BeamRacer.exe --selftest testroms/other/nestest.nes --out <folder>` | selftest: viewers pass ok | src/NesEmu/Program.Viewers.cs, run on branch debug-viewers |
-| Game Boy / Game Boy Color | gbtest: blargg, Mooneye (acceptance, emulator-only, misc), dmg/cgb-acid2, Mealybug DMG and CGB C, states, MBCs, sensors | `NesTest gbtest` | 55 failures (not itemised in the repo) | commit 3ec274f message |
+| Game Boy / Game Boy Color | gbtest: blargg, Mooneye (acceptance, emulator-only, misc), dmg/cgb-acid2, Mealybug DMG and CGB C, post-boot VRAM, states, MBCs, sensors | `NesTest gbtest` | 358 checks, 33 failed: blargg oam_bug 7/8 (7-timing_effect), Mooneye acceptance 66/66, emulator-only 28/28, misc 5/5, acid2 3/3, Mealybug DMG 6/24, Mealybug CGB 13/27 (4 placeholder pictures skipped), boot VRAM 6/6, everything else passes; before: 352 checks, 55 failed (Mooneye acceptance 65/66, Mealybug DMG 2/24, CGB 0/31) | run on branch gb-fixes, 2026-12-28 (failing tests listed in cores/gb.md) |
 | Game Boy / Game Boy Color | Built-in boot programs against 8 header cases | `NesTest gbboot` | match apart from documented differences | commit 3ec274f message |
 | Game Boy / Game Boy Color | Regression baselines (RAM + picture hashes at frames 600/1800/3000) | `NesTest baseline check tools/NesTest/baselines/gb-library.json (and gbc-library.json)` | 1051 GB + 928 GBC entries | tools/NesTest/baselines |
 | Super NES / Super Famicom | inspecttest: the viewer interfaces (memory spaces, reads leave state and picture unchanged, recorded image hashes, 120 frames viewed against a twin run, bad indexes refused, mute rules) | `NesTest inspecttest` | inspecttest: all checks passed (413 checks over every system with test ROMs and the ROM sets present) | tools/NesTest/InspectTest.Systems.cs, InspectTest.Others.cs, run on branch debug-viewers-2, 2026-12-27 |
@@ -404,9 +404,9 @@ As stated in the repository (the source column says where); `docsite` does not r
 | Game Boy Advance | inspecttest: the viewer interfaces (memory spaces, reads leave state and picture unchanged, recorded image hashes, 120 frames viewed against a twin run, bad indexes refused, mute rules) | `NesTest inspecttest` | inspecttest: all checks passed (413 checks over every system with test ROMs and the ROM sets present) | tools/NesTest/InspectTest.Systems.cs, InspectTest.Others.cs, run on branch debug-viewers-2, 2026-12-27 |
 | Game Boy Advance | disasmtest: the shared disassemblers' instruction lengths against the data sheets' tables, chosen instructions, assembler round trips | `NesTest disasmtest` | disasmtest: all passed | tools/NesTest/DisasmTest.cs, run on branch debug-viewers-2, 2026-12-27 |
 | Game Boy Advance | SingleStepTests ARM7TDMI (about 2.25 million cases) | `NesTest gbatest --part cpu` | 14288 differ, all in the multiply carry flag | docs/cleanroom/GBACORE.md |
-| Game Boy Advance | jsmolka (13), FuzzARM (5), ARMWrestler, BIOS A/B, hardware rules, saves, states | `NesTest gbatest [--bios <file>]` | 0 failed, with the built-in BIOS and with the original (jsmolka, FuzzARM, ARMWrestler and the hardware rules on both) | gbatest run on branch gba-fixes, 2026-12-27 |
-| Game Boy Advance | Hardware rules games showed (12 checks) | `NesTest gbatest --part hw [--bios <file>]` | all pass on the built-in BIOS and on the original: IRQ synchronizer delay and its count (3 cycles, the TRM's Tsyncmin; unverified on a console), IntrWait r11/r12, stack frame and stack pointer, decompressor refusals, DS expansion cartridge refused | tools/NesTest/GbaTest.Hw.cs |
-| Game Boy Advance | Library sweep (No-Intro Game Boy Advance set, 1543 games, 30 s each, scripted Start / A) | `NesTest gbatest --part library --dir <set folder> --sample 100000 --jobs 2 --json docs/site/data/compat/gba.json` | 1518 boot, 24 black, 1 unsupported (the DS expansion cartridge) at 30 s; only Hello Kitty Collection - Miracle Fashion Maker stays black at both 40 s and 60 s (the rest were caught in a fade or a load) | gbatest run on branch gba-fixes, 2026-12-27 |
+| Game Boy Advance | jsmolka (13), FuzzARM (5), ARMWrestler, BIOS A/B, hardware rules, saves, states | `NesTest gbatest [--bios <file>]` | 0 failed, with the built-in BIOS and with the original (jsmolka, FuzzARM, ARMWrestler and the hardware rules on both) | gbatest --bios run on branch gba-fixes-3, 2026-12-28 |
+| Game Boy Advance | Hardware rules games showed, and PPU rules from GBATEK (14 checks) | `NesTest gbatest --part hw [--bios <file>]` | all pass on the built-in BIOS and on the original: IRQ synchronizer delay and its count (3 cycles, the TRM's Tsyncmin; unverified on a console), IntrWait r11/r12, stack frame and stack pointer, decompressor refusals, green swap, vertical mosaic on a bitmap background, DS expansion cartridge refused | tools/NesTest/GbaTest.Hw.cs |
+| Game Boy Advance | Library sweep (No-Intro Game Boy Advance set, 1543 games, 30 s each, scripted Start / A) | `NesTest gbatest --part library --dir <set folder> --sample 100000 --jobs 2 --json docs/site/data/compat/gba.json` | 1539 boot, 2 flagged (Konchuu Monster - Battle Master and Battle Stadium, layer-missing: BG0, stopped after the title), 1 black (Hello Kitty Collection - Miracle Fashion Maker), 1 unsupported (the DS expansion cartridge). 23 games whose picture was black or one colour at 30 s (fades and loads, looked at on their films) show a picture within the extra time the sweep now gives (1 to 426 frames). Was 1518 boot, 24 black on 2026-12-27; no game worse | gbatest run on branch gba-fixes-3, 2026-12-28 |
 | SG-1000 / Master System / Game Gear | inspecttest: the viewer interfaces (memory spaces, reads leave state and picture unchanged, recorded image hashes, 120 frames viewed against a twin run, bad indexes refused, mute rules) | `NesTest inspecttest` | inspecttest: all checks passed (413 checks over every system with test ROMs and the ROM sets present) | tools/NesTest/InspectTest.Systems.cs, InspectTest.Others.cs, run on branch debug-viewers-2, 2026-12-27 |
 | SG-1000 / Master System / Game Gear | disasmtest: the shared disassemblers' instruction lengths against the data sheets' tables, chosen instructions, assembler round trips | `NesTest disasmtest` | disasmtest: all passed | tools/NesTest/DisasmTest.cs, run on branch debug-viewers-2, 2026-12-27 |
 | SG-1000 / Master System / Game Gear | SingleStepTests Z80 | `NesTest z80test` | 1,604,000 / 1,604,000 | commit d319e31 |
@@ -482,8 +482,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/BeamRacer.Sdk` | 42 | 788 |
 | `src/CommodoreCore` | 54 | 9,715 |
 | `src/FmTownsCore` | 18 | 3,474 |
-| `src/GbCore` | 47 | 5,258 |
-| `src/GbaCore` | 32 | 5,615 |
+| `src/GbCore` | 48 | 5,382 |
+| `src/GbaCore` | 32 | 5,635 |
 | `src/GwCore` | 12 | 1,304 |
 | `src/M68kCore` | 8 | 1,718 |
 | `src/MdCore` | 43 | 8,143 |
@@ -505,8 +505,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `tools/Feasibility` | 3 | 470 |
 | `tools/FeasibilityAndroid` | 1 | 61 |
 | `tools/FeasibilityKernels` | 30 | 5,005 |
-| `tools/NesTest` | 299 | 85,594 |
-| total | 1,868 | 336,543 |
+| `tools/NesTest` | 299 | 85,732 |
+| total | 1,869 | 336,825 |
 
 ## Compatibility statuses
 
