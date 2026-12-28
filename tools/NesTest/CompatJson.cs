@@ -27,7 +27,7 @@ static class CompatJson
         "utility" => "utility",
         "unsupported" => "unsupported",
         "firmware" => "firmware",
-        "blank-end" or "frozen" or "audio-nan" or "audio-clip" or "boots (blank at the end)" or "static" or "basic-ready" or "no-start" or "memo-pad"
+        "blank-end" or "frozen" or "audio-nan" or "audio-clip" or "boots (blank at the end)" or "static" or "basic-ready" or "loading" or "no-start" or "memo-pad"
             or "cutout" or "hidden-layer" or "layer-missing" => "flagged",
         _ => "fails",
     };

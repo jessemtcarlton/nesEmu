@@ -27,9 +27,9 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 6 partial, 2 in progress, 1 queued |
 | Core and CPU projects | 19 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 330,524 in 1,829 files |
+| Source lines (non-blank C# and assembly) | 330,988 in 1,832 files |
 | Test commands | 168 `NesTest` commands (`tools/NesTest/Program.cs`) |
-| Games checked by sweeps | 11,677 titles in 36 sets, 10,909 ok (93.4%) |
+| Games checked by sweeps | 11,677 titles in 36 sets, 10,936 ok (93.7%) |
 
 ## Platforms
 
@@ -47,8 +47,8 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 | [Pokémon Mini](#pokémon-mini) | done | Pokémon Mini (No-Intro): 16 of 16 ok, 2026-12-27 | 0 match, 9 close of 16 | - | - | 0 | [core](cores/pokemini.md), [compat](compat/pokemini.md) |
 | [Game & Watch](#game--watch) | partial | Game & Watch (No-Intro program ROM dumps): 12 of 12 ok, 2026-12-27 | - | - | 2,241 | 6 | [core](cores/gameandwatch.md), [compat](compat/gameandwatch.md) |
 | [PC Engine / TurboGrafx-16](#pc-engine--turbografx-16) | partial | PC Engine / TurboGrafx-16: 290 of 297 ok, 6 flagged, 2026-12-28<br>SuperGrafx: 5 of 5 ok, 2026-12-27<br>PC Engine CD-ROM² / TurboGrafx-CD (built-in System Card): 23 of 24 ok, 1 flagged, 2026-12-27 | pce: 16 match, 1 close of 20; sgx: 3 match, 2 close of 5 | None for HuCards; CD games use the built-in System Card | 10,129 | 4 | [core](cores/pce.md), [compat](compat/pce.md) |
-| [Commodore 64](#commodore-64) | partial | Commodore 64 (cartridges): 206 of 304 ok, 68 flagged, 2026-12-27<br>Commodore 64 (Tapes): 94 of 153 ok, 33 flagged (sample 153 of the 154 tapes sampled on 2026-12-21 (every 11th, firmware zips left out); Storm Warrior is now named (Budget) in the set of 1654), 2026-12-27<br>Commodore 64 (PP, Preservation Project .nib disks): 58 of 121 ok, 50 flagged (sample 121 of the 152 disks sampled on 2026-12-21 (every 11th, firmware zips left out) that keep their names in the current set of 1310), 2026-12-27 | 0 match, 5 close of 20 | Built-in, original optional | 10,478 | 16 | [core](cores/c64.md), [compat](compat/c64.md) |
-| [Commodore VIC-20](#commodore-vic-20) | partial | Commodore VIC-20: 209 of 287 ok, 58 flagged, 2026-12-24 | 0 match, 0 close of 20 | Built-in, original optional | 10,478 | 13 | [core](cores/vic20.md), [compat](compat/vic20.md) |
+| [Commodore 64](#commodore-64) | partial | Commodore 64 (cartridges): 205 of 304 ok, 69 flagged, 2026-12-28<br>Commodore 64 (Tapes): 124 of 153 ok, 4 flagged (sample 153 of the 154 tapes sampled on 2026-12-21 (every 11th, firmware zips left out); Storm Warrior is now named (Budget) in the set of 1654), 2026-12-28<br>Commodore 64 (PP, Preservation Project .nib disks): 56 of 121 ok, 52 flagged (sample 121 of the 152 disks sampled on 2026-12-21 (every 11th, firmware zips left out) that keep their names in the current set of 1310), 2026-12-28 | 0 match, 5 close of 20 | Built-in, original optional | 10,496 | 15 | [core](cores/c64.md), [compat](compat/c64.md) |
+| [Commodore VIC-20](#commodore-vic-20) | partial | Commodore VIC-20: 209 of 287 ok, 57 flagged, 2026-12-28 | 0 match, 0 close of 20 | Built-in, original optional | 10,496 | 13 | [core](cores/vic20.md), [compat](compat/vic20.md) |
 | [MSX / MSX2](#msx--msx2) | partial | MSX: 474 of 545 ok, 71 flagged, 2026-12-27<br>MSX2: 122 of 149 ok, 27 flagged, 2026-12-27 | msx: 0 match, 4 close of 20; msx2: 0 match, 5 close of 20 | Built-in, original optional | 12,871 | 4 | [core](cores/msx.md), [compat](compat/msx.md) |
 | [Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx](#atari-2600--5200--7800--8-bit-computers--lynx) | in progress | Atari 2600: 470 of 482 ok, 8 flagged, 2026-12-27<br>Atari 5200: 67 of 71 ok, 3 flagged, 2026-12-27<br>Atari 7800: 55 of 59 ok, 3 flagged, 2026-12-27<br>Atari Lynx: 73 of 74 ok, 1 flagged, 2026-12-27<br>Atari 400/800/XL/XE: 3 of 8 ok, 2 flagged, 2026-12-27 | a2600: 0 match, 6 close of 20; a5200: 0 match, 5 close of 20; a7800: 0 match, 2 close of 20; lynx: 0 match, 9 close of 20 | None for the 2600; built-in firmware for the 5200, 7800, the Lynx and the 400/800/XL/XE (OS only, no BASIC), originals optional | 12,581 | 14 | [core](cores/atari8.md), [compat](compat/atari8.md) |
 | [FM Towns](#fm-towns) | partial | FM Towns: 7 of 9 ok, 2 flagged, 2026-12-27 | - | Original only (for now) | 7,382 | 6 | [core](cores/fmtowns.md), [compat](compat/fmtowns.md) |
@@ -401,6 +401,7 @@ As stated in the repository (the source column says where); `docsite` does not r
 | Super NES / Super Famicom | Save states across builds (version 1 fixture, chip games' states of main e96937b, states saved with a port write queued or an NMI waiting, layout changes) | `NesTest statecompat` | 98 / 98 for all cores: Super NES caff61c loads with that build's values; the nine chip games' states of e96937b (SA-1, Super FX, DSP-1, DSP-2, Cx4, ST010, Sufami Turbo, Satellaview, MSU-1) load with every value and this build's run on identically; a later build's unknown field is skipped; a changed class and a later version are refused; the MSU-1 game's version 1 chip section damaged five ways is refused; this build's version 2 fixture 4ca41bb runs on to its stored hash; a state made by each of the 11 builds whose layouts version 1 states are read with loads with that build's hash | branch snes-aero-hang |
 | Super NES / Super Famicom | Hostile Super NES states | `NesTest statewalk snes` | all pass: lengths, an emptied PPU, 40 mutants of the named body, a port queue count of 65 or -1 or a write to port 4, and a body with another game's CRC under this game's header, refused with the console unchanged | branch snes-aero-hang |
 | Super NES / Super Famicom | Library sweep (No-Intro Super NES set, all 1746 games, 30 s each, scripted Start / A) | `NesTest snessweep <set folder> --count 1746 --jobs 2 --json docs/site/data/compat/snes.json` | 1570 boot, 149 blank at the end, 9 flagged by the hidden-layer check (8 layer-missing, 1 hidden-layer; the same 9 on the build without this branch's core change: they come from the check, new in this sweep), 17 unsupported (12 need a chip the core lacks, 5 other hardware), 1 not a game (the Sufami Turbo BIOS), none black or frozen; of the 149, 5 still do not boot at 40 s and 60 s (9 before branch snes-fixes-2): Bill Walsh College Football, FIFA Soccer 97, HardBall III, Famicom Tantei Club Part II and Touge Densetsu, looked at (attract modes and a dim text adventure). Against main a046dd5's sweep no game got worse: Kishin Douji Zenki - Tenchi Meidou (black) and Rendering Ranger R2 boot with the port clear at the end of its cycle; Dunzarv and Madara 2 are false alarms looked at; The Death and Return of Superman, Marvel Super Heroes in War of the Gems, Soukou Kihei Votoms and Super Bomberman 4 are in a black interlude at the 30 s mark with the change (their sound driver's course moved) and show pictures at 40 and 60 s; Gionbana, Iron Commando, The Lost Vikings, Magical Pop'n and SOS went from blank to boots | snessweep run on branch snes-fixes-2, 2026-12-28, 70 min with 2 workers |
+| Super NES / Super Famicom | Regression baselines: Satellaview and Sufami Turbo sets | `NesTest baseline check tools/NesTest/baselines/bs-set.json (st-set.json)` | re-recorded on 2026-12-28 after the SPC700 timing changes (147 of 212 Satellaview and 12 of 13 Sufami Turbo entries had changed, mostly in work RAM only); sample pictures at frame 1800 compared with the 781f306d build show the same screens a few frames apart, with no regression seen; the hidden-layer flags were recorded too | tools/NesTest/baselines |
 | Game Boy Advance | inspecttest: the viewer interfaces (memory spaces, reads leave state and picture unchanged, recorded image hashes, 120 frames viewed against a twin run, bad indexes refused, mute rules) | `NesTest inspecttest` | inspecttest: all checks passed (413 checks over every system with test ROMs and the ROM sets present) | tools/NesTest/InspectTest.Systems.cs, InspectTest.Others.cs, run on branch debug-viewers-2, 2026-12-27 |
 | Game Boy Advance | disasmtest: the shared disassemblers' instruction lengths against the data sheets' tables, chosen instructions, assembler round trips | `NesTest disasmtest` | disasmtest: all passed | tools/NesTest/DisasmTest.cs, run on branch debug-viewers-2, 2026-12-27 |
 | Game Boy Advance | SingleStepTests ARM7TDMI (about 2.25 million cases) | `NesTest gbatest --part cpu` | 14288 differ, all in the multiply carry flag | docs/cleanroom/GBACORE.md |
@@ -437,12 +438,12 @@ As stated in the repository (the source column says where); `docsite` does not r
 | PC Engine / TurboGrafx-16 | CD-ROM² unit and System Card: assembler and card build, zipped discs, drive protocol and timing, ADPCM decoding and DMA, the IPL booting a test disc whose program checks the BIOS calls, the PSG driver's register writes and sound, EX_GETFNT's font, AD_CPLAY's streaming, CD_PCMRD, EX_SATCLR / EX_SPRPUT beside a game's control register | `NesTest pcecdtest` | 160 / 160 checks | tools/NesTest/PceCdTest.cs, PceCdTest.Units.cs, PceCdTest.Ipl.cs, PceCdTest.Psg.cs, PceCdTest.CdBios.cs |
 | PC Engine / TurboGrafx-16 | Core checks: state round trip, determinism, rewind, run-ahead, 5-player netplay and movies, damaged states | `NesTest coretest` | all passed | tools/NesTest/CoreTest.Pce.cs |
 | PC Engine / TurboGrafx-16 | Regression baselines | `NesTest baseline check tools/NesTest/baselines/pce-set.json (sgx-set.json)` | 297 + 5 entries | tools/NesTest/baselines |
-| Commodore 64 | Commodore machines: boot, BASIC, keyboard, loading, autostart, states, original ROMs | `NesTest cbmtest --roms <dir>` | all passed | cbmtest run on branch partials-1 (built-in, 193 checks, with the utility cartridges' banking); with --roms on branch cbm-compat2-r3 (252 checks) |
+| Commodore 64 | Commodore machines: boot, BASIC, keyboard, loading, autostart, states, original ROMs, the sweep's screen judging | `NesTest cbmtest --roms <dir>` | all passed | cbmtest run on branch c64-fixes (built-in, 236 checks, with the sweep judging's fixture states and the held-read tape loops; with --roms 357 checks) |
 | Commodore 64 | Core contract: state, rewind, run-ahead, movies | `NesTest coretest` | all passed | coretest run on branch commodore |
 | Commodore 64 | VIC-II alone | `NesTest viciitest` | all passed | tools/NesTest/VicIITest.cs |
 | Commodore 64 | SID alone | `NesTest sidtest` | all passed | tools/NesTest/SidTest.cs |
 | Commodore 64 | Disks, GCR and the 1541; 1571 / 1581 disks (.d71, .d81) on the virtual drive | `NesTest cbmdisktest` | all passed (74 checks) | cbmdisktest run on branch partials-1 |
-| Commodore 64 | Regression baselines | `NesTest baseline check tools/NesTest/baselines/c64-set.json (c64-tapes.json) --roms <dir>` | c64-set 327 same, 0 changed; c64-tapes 153 same, 0 changed, 1 missing (Storm Warrior renamed in the current set) (2026-12-27) | tools/NesTest/baselines |
+| Commodore 64 | Regression baselines | `NesTest baseline check tools/NesTest/baselines/c64-set.json (c64-tapes.json) --roms <dir>` | c64-set 316 same, 11 changed (the held-read fix: Toki and Moondust show the same picture as the 781f306d build at frame 3000, Shadow of the Beast is a few seconds further on; re-recorded); c64-tapes 152 same, 1 changed (Ghostbusters 2, still loading in both builds), 1 missing (Storm Warrior renamed), re-recorded on the 153 tapes in the sample (2026-12-28) | tools/NesTest/baselines |
 | Commodore VIC-20 | Commodore machines: boot, BASIC, keyboard, loading, autostart, states, original ROMs | `NesTest cbmtest --roms <dir>` | all passed | cbmtest run on branch cbm-compat2-r3 (built-in, and with --roms; 166 and 252 checks) |
 | Commodore VIC-20 | Core contract: state, rewind, run-ahead, movies | `NesTest coretest` | all passed | coretest run on branch commodore |
 | Commodore VIC-20 | Disks, GCR and the 1541 | `NesTest cbmdisktest` | all passed | tools/NesTest/CbmDiskTest.cs |
@@ -480,7 +481,7 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/BeamRacer.Host` | 86 | 10,480 |
 | `src/BeamRacer.Libretro` | 23 | 1,469 |
 | `src/BeamRacer.Sdk` | 42 | 788 |
-| `src/CommodoreCore` | 54 | 9,715 |
+| `src/CommodoreCore` | 54 | 9,733 |
 | `src/FmTownsCore` | 18 | 3,474 |
 | `src/GbCore` | 47 | 5,258 |
 | `src/GbaCore` | 32 | 5,615 |
@@ -505,8 +506,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `tools/Feasibility` | 3 | 470 |
 | `tools/FeasibilityAndroid` | 1 | 61 |
 | `tools/FeasibilityKernels` | 30 | 5,005 |
-| `tools/NesTest` | 299 | 85,417 |
-| total | 1,829 | 330,524 |
+| `tools/NesTest` | 302 | 85,863 |
+| total | 1,832 | 330,988 |
 
 ## Compatibility statuses
 

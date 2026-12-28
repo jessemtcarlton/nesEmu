@@ -62,10 +62,10 @@
   },
   "tests": [
     {
-      "suite": "Commodore machines: boot, BASIC, keyboard, loading, autostart, states, original ROMs",
+      "suite": "Commodore machines: boot, BASIC, keyboard, loading, autostart, states, original ROMs, the sweep's screen judging",
       "command": "NesTest cbmtest --roms <dir>",
       "result": "all passed",
-      "source": "cbmtest run on branch partials-1 (built-in, 193 checks, with the utility cartridges' banking); with --roms on branch cbm-compat2-r3 (252 checks)"
+      "source": "cbmtest run on branch c64-fixes (built-in, 236 checks, with the sweep judging's fixture states and the held-read tape loops; with --roms 357 checks)"
     },
     {
       "suite": "Core contract: state, rewind, run-ahead, movies",
@@ -94,7 +94,7 @@
     {
       "suite": "Regression baselines",
       "command": "NesTest baseline check tools/NesTest/baselines/c64-set.json (c64-tapes.json) --roms <dir>",
-      "result": "c64-set 327 same, 0 changed; c64-tapes 153 same, 0 changed, 1 missing (Storm Warrior renamed in the current set) (2026-12-27)",
+      "result": "c64-set 316 same, 11 changed (the held-read fix: Toki and Moondust show the same picture as the 781f306d build at frame 3000, Shadow of the Beast is a few seconds further on; re-recorded); c64-tapes 152 same, 1 changed (Ghostbusters 2, still loading in both builds), 1 missing (Storm Warrior renamed), re-recorded on the 153 tapes in the sample (2026-12-28)",
       "source": "tools/NesTest/baselines"
     }
   ],
@@ -104,9 +104,26 @@
     "c64-pp"
   ],
   "improvements": [
-    { "title": "Layer switches (View > Layers)", "detail": "Hide layers, draw one in front, change priority rules; only the picture changes, the emulated state stays the same (NesTest layerview). Graphics and sprites, either in front; the collision registers are set before the switches apply (src/CommodoreCore/VicII.View.cs)." },
-    { "title": "Chip debugger and chip studio", "detail": "The SID (6581 or 8580) in the chip debugger (Debug > Chip Debugger: registers, the write log, capture and a loop on the chip alone) and the chip studio's SID tracks (docs/site/tools/chip-studio.md; src/MusicCore/Studio)." },
-    { "title": "SID tunes in the music player", "detail": "PSID and RSID tunes (.sid) play on this core's 6510 and SID in a small C64 of the player's own: subtunes, 6581 / 8580, PAL / NTSC, up to three SIDs (src/MusicCore/SidEngine.cs; manual: music-player.md)." },
+    {
+      "title": "Fixed: a held CPU read cleared the CIA's ICR",
+      "detail": "While the VIC-II holds the 6510 (RDY low, AEC still high) its read is not performed (Bauer 2.4.3: the held \"p\" accesses are only performed if they are writes); the held cycles used to read with side effects, so a turbo loader polling DC0Dh with the screen on lost a FLAG edge that fell just before one (Silent Service: one edge in 4,000, its checksum failed and the loader reset the machine). Fixed on branch c64-fixes; NesTest cbmtest checks that loops of 9 to 15 cycles see every FLAG edge of a synthetic tape (the 15-cycle loop lost 14 of 6,000 before the fix; src/CommodoreCore/C64.cs). With it 124 of the 153 sampled tapes run after 60 s (110 with the new judging alone)."
+    },
+    {
+      "title": "Sweep judges what the VIC-II shows",
+      "detail": "The compat sweep reads READY. and BASIC's errors from the text the video chip actually shows (mode bits, video matrix and bank, character ROM, colours, sprites in front), never types RUN while a loader is at work (cassette interrupt, 1541 motor, moved IRQ / NMI vector, code outside the ROMs: flagged loading), and names a reset during the run (tools/NesTest/CompatTest.CbmScreen.cs; cbmprobe prints the shown text)."
+    },
+    {
+      "title": "Layer switches (View > Layers)",
+      "detail": "Hide layers, draw one in front, change priority rules; only the picture changes, the emulated state stays the same (NesTest layerview). Graphics and sprites, either in front; the collision registers are set before the switches apply (src/CommodoreCore/VicII.View.cs)."
+    },
+    {
+      "title": "Chip debugger and chip studio",
+      "detail": "The SID (6581 or 8580) in the chip debugger (Debug > Chip Debugger: registers, the write log, capture and a loop on the chip alone) and the chip studio's SID tracks (docs/site/tools/chip-studio.md; src/MusicCore/Studio)."
+    },
+    {
+      "title": "SID tunes in the music player",
+      "detail": "PSID and RSID tunes (.sid) play on this core's 6510 and SID in a small C64 of the player's own: subtunes, 6581 / 8580, PAL / NTSC, up to three SIDs (src/MusicCore/SidEngine.cs; manual: music-player.md)."
+    },
     {
       "title": "Runs without Commodore's ROMs",
       "detail": "The built-in KERNAL and BASIC load and run cartridges, programs, tapes and disks."
@@ -154,19 +171,29 @@
     },
     {
       "title": "Tapes need the original KERNAL",
-      "detail": "Most commercial tapes start a turbo loader from their first block. With the built-in firmware 77 of a 154-tape sample stopped with a BASIC error and many more at READY; with Commodore's KERNAL 124 of the same 154 were loading or running after 60 s on 2026-12-21 (tape loads take minutes, so many were still loading). The 2026-12-27 re-sweep of 153 of them counts 94 ok: the 30 fewer are the sweep's stricter READY. check, not a change in the core (see \"Commodore sweep: READY. read from screen memory\").",
-      "source": "compat sweeps of the Tapes set on branch commodore (built-in, then NES_CBM_ROMS); docs/site/data/compat/c64-tapes.json"
-    },
-    {
-      "title": "Commodore sweep: READY. read from screen memory",
-      "detail": "The compat sweep reads READY. from the text at the KERNAL's screen address (0288h) whatever the VIC-II shows, and at READY. after the app's LOAD / RUN it types RUN again. In the 2026-12-27 re-sweeps 29 tapes and 5 disks that were ok on 2026-12-21 are flagged basic-ready or frozen. On the contact sheet the tapes flagged with LOADING (Wizball, Orion, 007 - A View to a Kill and others) show their loader's or title's picture over a stale LOADING / READY. in screen memory, so those flags are false. Those flagged with RUN (Silent Service, Last Ninja Remix, Golden Axe disk and others) end at RUN / READY. after the sweep's second RUN: the typed RUN may have broken off a loader that runs on the interrupt while BASIC waits (unverified). The c64-tapes baseline (no typing) is unchanged, 153 same.",
-      "source": "tools/NesTest/CompatTest.Cbm.cs, tools/NesTest/CbmTest.cs (Screen), docs/site/data/compat/c64-tapes.json, c64-pp.json",
-      "games": ["Wizball (Europe)", "Orion (Europe)", "Silent Service (Europe)", "Last Ninja Remix (Europe)", "Golden Axe (Europe)", "Ikari Warriors (USA)", "Spy Hunter (USA, Europe)"]
+      "detail": "Most commercial tapes start a turbo loader from their first block. With the built-in firmware 77 of a 154-tape sample stopped with a BASIC error and many more at READY. With Commodore's KERNAL, on the 153 of them still in the set, 124 are loading or running after 60 s on 2026-12-28 (94 on 2026-12-27, before the sweep judged what the VIC-II shows and before the held-read fix, see \"Fixed: a held CPU read cleared the CIA's ICR\"). Of the rest, 20 are still on the KERNAL's blanked loading screen and 4 go blank later with the tape still playing (tape loads take minutes), and 5 jam after their turbo loader (Fist II, Ninja Scooter Simulator, Robozone, Slimey's Mine, Viz; causes not traced).",
+      "source": "compat sweeps of the Tapes set (built-in, then NES_CBM_ROMS); docs/site/data/compat/c64-tapes.json",
+      "games": [
+        "Fist II (Europe)",
+        "Ninja Scooter Simulator (Europe)",
+        "Robozone (Europe)",
+        "Slimey's Mine (Europe)",
+        "Viz (Europe)"
+      ]
     },
     {
       "title": "Disk loads outlast the sweep",
-      "detail": "On a 152-disk sample of the Preservation Project set (original KERNAL, true 1541) 79 were running after 60 s on 2026-12-21; the 2026-12-27 re-sweep of the 121 of them still in the current set counts 58 ok (5 fewer of those 121 by the stricter READY. check, see \"Commodore sweep: READY. read from screen memory\"); on the contact sheet many of the rest are still at SEARCHING / LOADING with the KERNAL's slow serial loader, some report FILE NOT FOUND or stop on a jam (cause not yet found: copy protection, a second disk side or drive timing, unverified).",
-      "source": "compat sweep of the PP set on branch commodore"
+      "detail": "On a 152-disk sample of the Preservation Project set (original KERNAL, true 1541) 79 were running after 60 s on 2026-12-21. The 2026-12-28 re-sweep of the 121 of them still in the set counts 56 ok. The old count read READY. from screen memory: L.E.D. Storm, Wonderboy, Mainframe and Golden Axe are reset during the run (their pictures show the power-on screen; cause not traced) and now say so; Maverick Parameters' own menu is reached and the sweep's SPACE takes its \"exit to BASIC\", a SYS 64738; Spy Hunter and Breakthru show READY. with the 1541's motor still on and are flagged loading (no RUN typed over them). On the contact sheet many of the rest are still at SEARCHING / LOADING with the KERNAL's slow serial loader (frozen or blank-end with the 1541's motor on), some report FILE NOT FOUND or stop on a jam (cause not yet found: copy protection, a second disk side or drive timing, unverified).",
+      "source": "compat sweep of the PP set (NES_CBM_ROMS); docs/site/data/compat/c64-pp.json",
+      "games": [
+        "L.E.D. Storm - Lazer Enhanced Destruction (Europe)",
+        "Wonderboy (USA, Europe)",
+        "Maverick Parameters 5-7 (USA, Europe) (v7.02) (Addon)",
+        "Mainframe (USA, Europe)",
+        "Golden Axe (Europe)",
+        "Spy Hunter (USA, Europe)",
+        "Breakthru (USA)"
+      ]
     },
     {
       "title": "Action Replay Professional (Europe) (v3): a raw dump, not a cartridge image (fails)",
@@ -213,7 +240,7 @@
     },
     {
       "title": "Frozen pictures",
-      "detail": "The picture stops changing within the sweep's 60 s. Some wait for a key the script does not press; Paint Brush waits for SPACE and gets a shifted character from its own key handling (cause unverified); Fun Play's menu jams with the original KERNAL too; the Adventure cartridges stop at their first picture (the sweep no longer types RUN for cartridges); the others are not yet traced.",
+      "detail": "The picture stops changing within the sweep's 60 s. Some wait for a key the script does not press; Paint Brush waits for SPACE and gets a shifted character from its own key handling (cause unverified); Fun Play's menu jams with the original KERNAL too; the Adventure cartridges stop at their first picture (the sweep no longer types RUN for cartridges); the others are not yet traced. Calc Result Advanced shows a screen of random characters (its video matrix points at other memory, READY. is left in the KERNAL's screen memory under it).",
       "source": "compat sweep of the C64 set on branch cbm-compat2 (built-in firmware), traces with NesTest cbmprobe",
       "games": [
         "Action Cartridge Plus (Germany) (v6.0) (Program)",
@@ -224,6 +251,7 @@
         "Black Box (USA, Europe) (v2.0) (Program)",
         "Bug Crusher (USA, Europe)",
         "C-64 Import Test Diag (USA, Europe) (Program)",
+        "Calc Result - The Spread Sheet - Advanced (USA, Europe) (Program)",
         "Conrad Disk Booster (Germany) (Program)",
         "Crisis Mountain (USA, Europe)",
         "Dance Fantasy (USA, Europe)",
@@ -253,13 +281,12 @@
     },
     {
       "title": "Jams, blank screens, READY and BASIC errors",
-      "detail": "A jam opcode (The Expert and Format- und Hardcopymodul are freezer types the core maps as plain ROMs), a screen of one colour from the start or at the end, READY. on the last line (cartridges that never take over the machine with the built-in firmware, among them the Rechenlowe series and Park Patrol; for programs the sweep types RUN, as the app's autostart does, and judges a fresh 60 s), or a BASIC error (Viking Raider: ?FILE NOT FOUND; Epyx Fast Load: ?OUT OF MEMORY); causes not yet traced unless named.",
+      "detail": "A jam opcode (The Expert and Format- und Hardcopymodul are freezer types the core maps as plain ROMs), a screen of one colour from the start or at the end, READY. on the last line (cartridges that never take over the machine with the built-in firmware, among them the Rechenlowe series and Park Patrol; for programs the sweep types RUN, as the app's autostart does, and judges a fresh 60 s), or a BASIC error (Viking Raider: ?FILE NOT FOUND; Epyx Fast Load: ?OUT OF MEMORY); causes not yet traced unless named. Since 2026-12-28 the sweep reads READY. from what the VIC-II shows (MINI BASIC I's READY. in its own font counts; Nordic Power v7.2 with the built-in firmware shows a black screen).",
       "source": "compat sweep of the C64 set on branch cbm-compat2 (built-in firmware), traces with NesTest cbmprobe",
       "games": [
         "64MON (USA, Europe) (v1.03) (Program)",
         "C64-FORTH (USA, Europe) (Program)",
         "COMAL 80 (USA, Europe) (Program)",
-        "Calc Result - The Spread Sheet - Advanced (USA, Europe) (Program)",
         "Calc Result - The Spread Sheet - Easy (USA, Europe) (Alt) (Program)",
         "Calc Result - The Spread Sheet - Easy (USA, Europe) (Program)",
         "Dela S-4-Modul (USA, Europe) (Program)",
@@ -275,11 +302,13 @@
         "Juice! (USA, Europe)",
         "Kung-Fu Master (USA, Europe)",
         "MAX BASIC (Japan) (MAX)",
+        "MINI BASIC I (Japan) (MAX)",
         "Magic Desk I - Type and File (USA, Europe) (CCS) (Program)",
         "Magic Desk I - Type and File (USA, Europe) (VICE) (Program)",
         "Magic Voice (USA, Europe) (Program)",
         "Muistio 64 (Finland) (Program)",
         "Myth (Europe)",
+        "Nordic Power Action Cartridge (USA, Europe) (v7.2) (Program)",
         "Park Patrol (USA, Europe)",
         "REX-Ramfloppy (USA, Europe) (v4.0) (Program)",
         "Rechenlowe, Der - Fit in Addition und Subtraktion - 2.-3. Schuljahr (Germany)",

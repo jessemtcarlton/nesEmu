@@ -76,6 +76,8 @@ static partial class CbmTest
         }
         Harness();
         HarnessVectors();
+        HarnessScreen();
+        HeldReads();
         GuardUnitTests();
         // the output of the run with the original ROMs (the guard below) is captured as it is printed
         var printed = new StringBuilder();
@@ -96,6 +98,7 @@ static partial class CbmTest
             _fwVic = CbmRomFiles.Read(Path.Combine(roms, @"Commodore - VIC-20\[BIOS] Commodore VIC-20 (USA).zip"), CbmKind.Vic20, null);
             if (_fwC64 != null && _fwVic != null)
             {
+                HarnessScreen(_fwC64, _fwVic);
                 _fwTag = "(original ROMs) ";
                 Cartridge();
                 _fwTag = "";
@@ -423,24 +426,26 @@ static partial class CbmTest
         Check(b.StateHash() == h2, $"{n}: raw snapshot (rewind / run-ahead) round trip");
     }
 
-    /// <summary>NesTest cbmprobe &lt;file&gt; [frames] [--trace N] [--at hex] [--original dir]: runs a file the way the compat sweep does (the same
+    /// <summary>NesTest cbmprobe &lt;file&gt; [frames] [--trace N] [--at hex] [--before hex N F] [--original dir]: runs a file the way the compat sweep does (the same
     /// pad script on both ports) and prints the CPU's PC, the raster, the IRQ lines and the VIC-II's control registers every few
     /// frames, to see what a picture that does not change is waiting for. --trace N prints the first N instructions from reset
     /// (PC, opcode bytes, registers, the processor port 00h / 01h and the cartridge's EXROM / GAME lines); --at hex dumps RAM
-    /// 0000h-03FFh the first time the CPU reaches that address; --original runs the user's original ROMs (the [BIOS] zips under
+    /// 0000h-03FFh the first time the CPU reaches that address; --before hex N F prints the last N instructions before the CPU first
+    /// reaches that address at or after frame F (what led to a reset or a jam); --original runs the user's original ROMs (the [BIOS] zips under
     /// dir) as a black box instead of the built-in firmware. The text on the screen at the end follows. With --original nothing of the ROMs is printed (the clean room): the
     /// trace leaves the bytes and A, X and Y out wherever they fall in a firmware ROM's address range (<see cref="FirmwareRange"/>), and the
-    /// frame lines leave out the hardware IRQ vector.</summary>
+    /// frame lines leave out the hardware IRQ vector. Last, the text the video chip shows (what the compat sweep's READY. check reads).</summary>
     public static int Probe(string[] a)
     {
         string path = a[1];
-        int frames = 600, trace = 0, at = -1;
+        int frames = 600, trace = 0, at = -1, before = -1, ring = 0, from = 0;
         string? original = null;
         for (int i = 2; i < a.Length; i++)
         {
             if (a[i] == "--trace") trace = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
             else if (a[i] == "--original") original = a[++i];
             else if (a[i] == "--at") at = Convert.ToInt32(a[++i], 16);
+            else if (a[i] == "--before") { before = Convert.ToInt32(a[++i], 16); ring = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); from = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); }
             else frames = int.Parse(a[i], System.Globalization.CultureInfo.InvariantCulture);
         }
         CbmRoms? roms = null;
@@ -452,8 +457,39 @@ static partial class CbmTest
             if (roms == null) { Console.WriteLine("cbmprobe: the original ROM set was not found or not recognized"); return 2; }
         }
         var m = Boot(path, roms != null ? CbmFirmwareChoice.Original : CbmFirmwareChoice.BuiltIn, roms);
+        if (before >= 0 && ring > 0) BeforeAddress(m, before, ring, from, roms != null, Console.Out);
         Probe(m, frames, trace, at, roms != null, Console.Out);
+        // the text the sweep's READY. check reads: what the video chip shows (CompatTest.Shown)
+        var (shown, why) = CompatTest.Shown(m);
+        Console.WriteLine("shown by the video chip" + (shown == null ? $": no text screen ({why})" : ":"));
+        if (shown != null) Console.Write(shown);
         return 0;
+    }
+
+    /// <summary>cbmprobe --before hex N F: keeps the last <paramref name="n"/> instructions and prints them the first time the CPU reaches
+    /// <paramref name="address"/> at or after frame <paramref name="from"/> (what led to a reset or a jam), with the trace's rules for
+    /// the original ROMs.</summary>
+    static void BeforeAddress(CbmMachine m, int address, int n, int from, bool original, TextWriter o)
+    {
+        var last = new Queue<string>(n);
+        m.BeforeInstruction = x =>
+        {
+            var c = x.Cpu;
+            ushort pc = c.PC;
+            if (pc == address && x.Frames >= from)
+            {
+                o.WriteLine($"the {last.Count} instructions before ${pc:X4} at frame {x.Frames}:");
+                foreach (string l in last) o.WriteLine(l);
+                x.BeforeInstruction = null;
+                return;
+            }
+            if (x.Frames + 2 < from) return;
+            bool blank = original && (FirmwareRange(x.Kind, pc) || FirmwareRange(x.Kind, (ushort)(pc + 2)));
+            string bytes = blank ? "        " : $"{x.Peek(pc):X2} {x.Peek((ushort)(pc + 1)):X2} {x.Peek((ushort)(pc + 2)):X2}";
+            string regs = blank ? "A -- X -- Y --" : $"A {c.A:X2} X {c.X:X2} Y {c.Y:X2}";
+            if (last.Count == n) last.Dequeue();
+            last.Enqueue($"{x.Frames,5} {c.Cycles,10} ${pc:X4}  {bytes}  {regs} S {c.S:X2} P {c.P:X2}");
+        };
     }
 
     /// <summary>One row of the --at dump: 32 bytes of RAM, or with the original ROMs a note in place of the row (the original firmware's data is not printed).</summary>
@@ -1444,14 +1480,14 @@ static partial class CbmTest
             }
             else Console.WriteLine("SKIP  cbmprobe --at (VIC-20): the VIC-20 ROM set is missing");
         }
-        // the compat judgement on the original ROMs: the Final Cartridge III (a type the core runs as a plain ROM) left at the
-        // original's READY. (the stick on port 1 typing under it) is not ok; Checkers, which the app starts without typing, is
-        // judged on what its own autostart does
+        // the compat judgement on the original ROMs: the Final Cartridge III (type 3) goes to its desktop, a bitmap picture, under
+        // the sweep's stick (its fire), with READY. left in screen memory under it: judged by the picture the VIC-II shows, not
+        // by that READY.; Checkers, which the app starts without typing, is judged on what its own autostart does
         string fc3 = Path.Combine(root, @"Commodore - 64\Final Cartridge III, The (USA, Europe) (Dec 88) (Program).zip");
         if (File.Exists(fc3))
         {
             var r = JudgeFile(fc3, 60, c64);
-            Check(r.Status != "ok" && CompatJson.Map(r.Status) != "ok", $"compat (original ROMs): the Final Cartridge III at READY. is not ok ({r.Status}: {r.Detail})");
+            Check(r.Status == "ok", $"compat (original ROMs): the Final Cartridge III's desktop (bitmap mode) is judged by its picture, not by the READY. in screen memory ({r.Status}: {r.Detail})");
         }
         // States and Capitals Tutorial and Kindercomp run their BASIC program through BASIC's cold start in parts (the check above);
         // Checkers returns from its start code with RTS onto the power-on stack and is not started by the built-in firmware

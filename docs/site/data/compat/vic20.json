@@ -1,1522 +1,5924 @@
 {
   "set": "vic20",
   "name": "Commodore VIC-20",
-  "date": "2026-12-24",
+  "date": "2026-12-28",
   "tool": "NesTest compat, 60 s per game, scripted input",
   "source": "NesTest compat --json, built-in firmware",
   "games": [
     {
       "title": "A.E. (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 5537412,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904,
+        "modes": [
+          "8x16 characters",
+          "inverted colours"
+        ]
+      }
     },
     {
       "title": "Adventureland Adventure (World) (SYS 32592)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 30139,
+            "big": 1,
+            "hidden": 0
+          }
+        },
+        "pictured": 1,
+        "bare": 904
+      }
     },
     {
       "title": "Aggressor (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1193700,
+            "big": 746,
+            "hidden": 0
+          }
+        },
+        "pictured": 746,
+        "bare": 750,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Aggressor (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1404533,
+            "big": 899,
+            "hidden": 0
+          }
+        },
+        "pictured": 899,
+        "bare": 904,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Alien (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 24099965,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Alien Blitz (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 903,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1905110,
+            "big": 903,
+            "hidden": 0
+          }
+        },
+        "pictured": 903,
+        "bare": 903
+      }
     },
     {
       "title": "Alien Sidestep (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 897,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1174016,
+            "big": 889,
+            "hidden": 0
+          }
+        },
+        "pictured": 889,
+        "bare": 897,
+        "modes": [
+          "8x16 characters"
+        ]
+      }
     },
     {
       "title": "Alphabet Zoo (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 6036239,
+            "big": 903,
+            "hidden": 0
+          }
+        },
+        "pictured": 903,
+        "bare": 904,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Amazing Maze (World)",
       "status": "flagged",
       "check": "basic-ready",
-      "reason": "3581 BYTES FREE"
+      "reason": "3581 BYTES FREE",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1032392,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Amazing Maze (World) (Alt)",
       "status": "flagged",
       "check": "basic-ready",
-      "reason": "3581 BYTES FREE"
+      "reason": "3581 BYTES FREE",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1032392,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Amidar (Europe)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 1"
+      "reason": "picture unchanged since frame 1",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 3382500,
+            "big": 750,
+            "hidden": 0
+          }
+        },
+        "pictured": 750,
+        "bare": 750
+      }
     },
     {
       "title": "Amok! (World)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 4"
+      "reason": "picture unchanged since frame 4",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 5832562,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Ape Escape (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 6475041,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Ape Escape (World) (Alt)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 6359673,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Apple Panic (Japan, USA)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 295 frames (a fade)"
+      "reason": "one colour for the last 295 frames (a fade)",
+      "layers": {
+        "sampled": 546,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1030052,
+            "big": 530,
+            "hidden": 0
+          }
+        },
+        "pictured": 530,
+        "bare": 546
+      }
     },
     {
       "title": "Arachnoid (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1215424,
+            "big": 900,
+            "hidden": 0
+          }
+        },
+        "pictured": 900,
+        "bare": 904,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Arcadia (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 689602,
+            "big": 748,
+            "hidden": 0
+          }
+        },
+        "pictured": 748,
+        "bare": 750,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Artillery Duel (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 17018088,
+            "big": 892,
+            "hidden": 0
+          }
+        },
+        "pictured": 892,
+        "bare": 725,
+        "modes": [
+          "8x16 characters",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Assam (World) (SYS 700) (Program)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "*** ASSEMBLING ***"
+      "status": "fails",
+      "check": "blank",
+      "reason": "never more than one colour",
+      "layers": {
+        "sampled": 0,
+        "layers": {},
+        "pictured": 0,
+        "bare": 0
+      }
     },
     {
       "title": "Astroblitz (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 3812168,
+            "big": 750,
+            "hidden": 0
+          }
+        },
+        "pictured": 750,
+        "bare": 750
+      }
     },
     {
       "title": "Astroblitz (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 4634290,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Atlantis (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 745,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 20606002,
+            "big": 745,
+            "hidden": 0
+          }
+        },
+        "pictured": 745,
+        "bare": 744,
+        "modes": [
+          "8x16 characters",
+          "inverted colours",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Atlantis (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 24800584,
+            "big": 898,
+            "hidden": 0
+          }
+        },
+        "pictured": 898,
+        "bare": 897,
+        "modes": [
+          "8x16 characters",
+          "inverted colours",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Attack of the Mutant Camels (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 7328688,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Avenger (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 2464854,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Bandits (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 903,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 2075909,
+            "big": 902,
+            "hidden": 0
+          }
+        },
+        "pictured": 902,
+        "bare": 903,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Bank Robber (World)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 122"
+      "reason": "picture unchanged since frame 122",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 2008920,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "BASIC 4.0 (World) (Program)",
       "status": "unsupported",
       "check": "unsupported",
-      "reason": "hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC)"
+      "reason": "hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC)",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1053120,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "BASIC V5 (World) (Program)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 0"
+      "reason": "picture unchanged since frame 0",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 561384,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Battlezone (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 903,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1385352,
+            "big": 898,
+            "hidden": 0
+          }
+        },
+        "pictured": 898,
+        "bare": 903,
+        "modes": [
+          "8x16 characters"
+        ]
+      }
     },
     {
       "title": "Black Hole (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 802335,
+            "big": 750,
+            "hidden": 0
+          }
+        },
+        "pictured": 750,
+        "bare": 750,
+        "modes": [
+          "8x16 characters"
+        ]
+      }
     },
     {
       "title": "Black Hole (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 965907,
+            "big": 903,
+            "hidden": 0
+          }
+        },
+        "pictured": 903,
+        "bare": 904,
+        "modes": [
+          "8x16 characters"
+        ]
+      }
     },
     {
       "title": "Buck Rogers - Planet of Zoom (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 24949537,
+            "big": 877,
+            "hidden": 0
+          }
+        },
+        "pictured": 877,
+        "bare": 750,
+        "modes": [
+          "8x16 characters",
+          "inverted colours",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Bug Crusher (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1977834,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Buti Toolkit (World) (Program)",
       "status": "fails",
       "check": "basic-error",
-      "reason": "BASIC's pointers broken: no line can be stored (TXTTAB 0000h, MEMSIZ 0000h)"
+      "reason": "BASIC's pointers broken: no line can be stored (TXTTAB 0000h, MEMSIZ 0000h)",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 156440,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 0,
+        "bare": 904
+      }
     },
     {
       "title": "Cannonball Blitz (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 903,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 3857588,
+            "big": 900,
+            "hidden": 0
+          }
+        },
+        "pictured": 900,
+        "bare": 903,
+        "modes": [
+          "8x16 characters",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Capture the Flag (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 21861003,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 895,
+        "modes": [
+          "8x16 characters",
+          "inverted colours",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Capture the Flag (Japan, USA) (Alt)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 21861003,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 895,
+        "modes": [
+          "8x16 characters",
+          "inverted colours",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Cassette Turbo (World) (Program)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 0"
+      "reason": "picture unchanged since frame 0",
+      "layers": {
+        "sampled": 904,
+        "layers": {},
+        "pictured": 0,
+        "bare": 904
+      }
     },
     {
       "title": "Catch-a-Snatch (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 749,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 3246032,
+            "big": 749,
+            "hidden": 0
+          }
+        },
+        "pictured": 749,
+        "bare": 749,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Cave-in (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1951318,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Cave-in (World) (Alt)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1951318,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Centipede (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 2119682,
+            "big": 897,
+            "hidden": 0
+          }
+        },
+        "pictured": 897,
+        "bare": 904,
+        "modes": [
+          "8x16 characters"
+        ]
+      }
     },
     {
       "title": "Choplifter (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 20526595,
+            "big": 750,
+            "hidden": 0
+          }
+        },
+        "pictured": 750,
+        "bare": 563,
+        "modes": [
+          "8x16 characters"
+        ]
+      }
     },
     {
       "title": "Choplifter (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 24694118,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 707,
+        "modes": [
+          "8x16 characters"
+        ]
+      }
     },
     {
       "title": "Choplifter (Japan, USA) (Alt)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 24694118,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 707,
+        "modes": [
+          "8x16 characters"
+        ]
+      }
     },
     {
       "title": "Chuck Norris Superkicks (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 18326946,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Cloudburst (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1624069,
+            "big": 749,
+            "hidden": 0
+          }
+        },
+        "pictured": 749,
+        "bare": 750,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Clowns (Japan, USA) (Joystick)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 7634950,
+            "big": 902,
+            "hidden": 0
+          }
+        },
+        "pictured": 902,
+        "bare": 904
+      }
     },
     {
       "title": "Clowns (Japan, USA) (Paddle)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 7783886,
+            "big": 902,
+            "hidden": 0
+          }
+        },
+        "pictured": 902,
+        "bare": 904
+      }
     },
     {
       "title": "Combasic (World) (SYS 45056) (Program)",
       "status": "flagged",
       "check": "basic-ready",
-      "reason": "SYS45056"
+      "reason": "SYS45056",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1336080,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Commodore Artist (Japan, USA) (Program)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 85"
+      "reason": "picture unchanged since frame 85",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 879340,
+            "big": 903,
+            "hidden": 0
+          }
+        },
+        "pictured": 903,
+        "bare": 904,
+        "modes": [
+          "8x16 characters"
+        ]
+      }
     },
     {
       "title": "Computer War (World)",
       "status": "fails",
       "check": "blank",
-      "reason": "never more than one colour"
+      "reason": "never more than one colour",
+      "layers": {
+        "sampled": 0,
+        "layers": {},
+        "pictured": 0,
+        "bare": 0
+      }
     },
     {
       "title": "Congo Bongo (Japan, USA)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 118"
+      "reason": "picture unchanged since frame 118",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 27525546,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 0,
+        "modes": [
+          "inverted colours"
+        ]
+      }
     },
     {
       "title": "Cosmic Cruncher (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 2182429,
+            "big": 535,
+            "hidden": 0
+          }
+        },
+        "pictured": 535,
+        "bare": 904
+      }
     },
     {
       "title": "Cosmic Cruncher (World) (Alt 2)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 2193551,
+            "big": 535,
+            "hidden": 0
+          }
+        },
+        "pictured": 535,
+        "bare": 904
+      }
     },
     {
       "title": "Cosmic Cruncher (World) (Alt)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 2182429,
+            "big": 535,
+            "hidden": 0
+          }
+        },
+        "pictured": 535,
+        "bare": 904
+      }
     },
     {
       "title": "Cosmic Jailbreak (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 3698686,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Count Adventure, The (World) (SYS 32592)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 30203,
+            "big": 1,
+            "hidden": 0
+          }
+        },
+        "pictured": 1,
+        "bare": 904
+      }
     },
     {
       "title": "Creepy Corridors (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 20158362,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 765,
+        "modes": [
+          "8x16 characters"
+        ]
+      }
     },
     {
       "title": "Crossfire (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 4315417,
+            "big": 747,
+            "hidden": 0
+          }
+        },
+        "pictured": 747,
+        "bare": 750,
+        "modes": [
+          "8x16 characters",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Crossfire (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 5155660,
+            "big": 899,
+            "hidden": 0
+          }
+        },
+        "pictured": 899,
+        "bare": 904,
+        "modes": [
+          "8x16 characters",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Cyclon (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1772522,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Dancing Bear, The (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 7324701,
+            "big": 845,
+            "hidden": 0
+          }
+        },
+        "pictured": 845,
+        "bare": 904,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Deadly Duck (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 4015927,
+            "big": 750,
+            "hidden": 0
+          }
+        },
+        "pictured": 750,
+        "bare": 750,
+        "modes": [
+          "8x16 characters",
+          "inverted colours",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Deadly Skies (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 2199590,
+            "big": 750,
+            "hidden": 0
+          }
+        },
+        "pictured": 750,
+        "bare": 750
+      }
     },
     {
       "title": "Defender (World) (v1.1)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 11"
+      "reason": "picture unchanged since frame 11",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 2987776,
+            "big": 903,
+            "hidden": 0
+          }
+        },
+        "pictured": 903,
+        "bare": 904,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Demon Attack (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 745,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 21561580,
+            "big": 745,
+            "hidden": 0
+          }
+        },
+        "pictured": 745,
+        "bare": 745,
+        "modes": [
+          "8x16 characters",
+          "inverted colours",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Demon Attack (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 898,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 25900569,
+            "big": 898,
+            "hidden": 0
+          }
+        },
+        "pictured": 898,
+        "bare": 898,
+        "modes": [
+          "8x16 characters",
+          "inverted colours",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Dig Dug (Japan, USA)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 6"
+      "reason": "picture unchanged since frame 6",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1750917,
+            "big": 903,
+            "hidden": 0
+          }
+        },
+        "pictured": 903,
+        "bare": 904,
+        "modes": [
+          "8x16 characters",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Donkey Kong (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 903,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 4974866,
+            "big": 896,
+            "hidden": 0
+          }
+        },
+        "pictured": 896,
+        "bare": 903,
+        "modes": [
+          "8x16 characters",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Dot Gobbler (Japan, USA)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 3"
+      "reason": "picture unchanged since frame 3",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 5059688,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Dot Gobbler (Japan, USA) (Alt)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 3"
+      "reason": "picture unchanged since frame 3",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 5059688,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Dragonfire (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 897,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 23867312,
+            "big": 891,
+            "hidden": 0
+          }
+        },
+        "pictured": 891,
+        "bare": 897,
+        "modes": [
+          "8x16 characters",
+          "inverted colours",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Droids (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 903,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 4719788,
+            "big": 903,
+            "hidden": 0
+          }
+        },
+        "pictured": 903,
+        "bare": 903,
+        "modes": [
+          "8x16 characters",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "E.T. - The Extra Terrestrial (Europe)",
       "status": "fails",
       "check": "blank",
-      "reason": "never more than one colour"
+      "reason": "never more than one colour",
+      "layers": {
+        "sampled": 0,
+        "layers": {},
+        "pictured": 0,
+        "bare": 0
+      }
     },
     {
       "title": "E.T. - The Extra Terrestrial (Europe) (Alt)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 184 frames (a fade)"
+      "reason": "one colour for the last 184 frames (a fade)",
+      "layers": {
+        "sampled": 0,
+        "layers": {},
+        "pictured": 0,
+        "bare": 0
+      }
     },
     {
       "title": "ExBASIC Level II (World) (Program)",
       "status": "unsupported",
       "check": "unsupported",
-      "reason": "hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC)"
+      "reason": "hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC)",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 156440,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 0,
+        "bare": 904
+      }
     },
     {
       "title": "Face Maker (World)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 497"
+      "reason": "picture unchanged since frame 497",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 4238643,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Face Maker (World) (Alt)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 497"
+      "reason": "picture unchanged since frame 497",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 4238643,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Fast Eddie (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 5008623,
+            "big": 898,
+            "hidden": 0
+          }
+        },
+        "pictured": 898,
+        "bare": 904,
+        "modes": [
+          "8x16 characters",
+          "inverted colours",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Final Orbit + Bumper Bash (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 903,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 10332562,
+            "big": 903,
+            "hidden": 0
+          }
+        },
+        "pictured": 903,
+        "bare": 903,
+        "modes": [
+          "8x16 characters",
+          "inverted colours",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Final Orbit + Bumper Bash (Japan, USA) (Alt)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 903,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 10332007,
+            "big": 903,
+            "hidden": 0
+          }
+        },
+        "pictured": 903,
+        "bare": 903,
+        "modes": [
+          "8x16 characters",
+          "inverted colours",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Flipper 1.0 (Japan, USA)",
       "status": "fails",
       "check": "blank",
-      "reason": "never more than one colour"
+      "reason": "never more than one colour",
+      "layers": {
+        "sampled": 0,
+        "layers": {},
+        "pictured": 0,
+        "bare": 0
+      }
     },
     {
       "title": "Fourth Encounter, The (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1116187,
+            "big": 829,
+            "hidden": 0
+          }
+        },
+        "pictured": 829,
+        "bare": 904
+      }
     },
     {
       "title": "Frogger (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 15047213,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Fun with Music (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 2396439,
+            "big": 887,
+            "hidden": 0
+          }
+        },
+        "pictured": 887,
+        "bare": 897
+      }
     },
     {
       "title": "Galaxian (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1209052,
+            "big": 889,
+            "hidden": 0
+          }
+        },
+        "pictured": 889,
+        "bare": 904,
+        "modes": [
+          "8x16 characters",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Garden Wars (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 13579872,
+            "big": 903,
+            "hidden": 0
+          }
+        },
+        "pictured": 903,
+        "bare": 879,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Garden Wars (Japan, USA) (Alt)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 13579872,
+            "big": 903,
+            "hidden": 0
+          }
+        },
+        "pictured": 903,
+        "bare": 879,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Ghost Manor (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 10952533,
+            "big": 903,
+            "hidden": 0
+          }
+        },
+        "pictured": 903,
+        "bare": 904,
+        "modes": [
+          "8x16 characters",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Gold Fever (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 6297896,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Gorf (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1244021,
+            "big": 901,
+            "hidden": 0
+          }
+        },
+        "pictured": 901,
+        "bare": 904,
+        "modes": [
+          "8x16 characters",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Gridrunner (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 4494230,
+            "big": 750,
+            "hidden": 0
+          }
+        },
+        "pictured": 750,
+        "bare": 750
+      }
     },
     {
       "title": "Gridrunner (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 5696800,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Handy Toolkit (Netherlands) (Program)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 0"
+      "reason": "picture unchanged since frame 0",
+      "layers": {
+        "sampled": 750,
+        "layers": {},
+        "pictured": 0,
+        "bare": 750
+      }
     },
     {
       "title": "HesMon (World) (v1.1) (Alt) (Program)",
       "status": "fails",
       "check": "jam",
-      "reason": "CPU jammed at frame 2 PC=$4202"
+      "reason": "CPU jammed at frame 2 PC=$4202",
+      "layers": {
+        "sampled": 0,
+        "layers": {},
+        "pictured": 0,
+        "bare": 0
+      }
     },
     {
       "title": "HesMon (World) (v1.1) (Program)",
       "status": "fails",
       "check": "jam",
-      "reason": "CPU jammed at frame 2 PC=$4202"
+      "reason": "CPU jammed at frame 2 PC=$4202",
+      "layers": {
+        "sampled": 0,
+        "layers": {},
+        "pictured": 0,
+        "bare": 0
+      }
     },
     {
       "title": "HesWriter (World) (v1.1) (Program)",
       "status": "flagged",
       "check": "basic-ready",
-      "reason": "RROR IN 190"
+      "reason": "RROR IN 190",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 771120,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Hires Toolkit (World) (SYS 45056) (Program)",
       "status": "unsupported",
       "check": "unsupported",
-      "reason": "hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC)"
+      "reason": "hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC)",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1336464,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Home Babysitter (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 3369763,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Household Finance (World) (Program)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 2659060,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "IFR (Flight Simulator) (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 3344611,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "IFR (Flight Simulator) (World) (Alt)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 3344611,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "In the Chips (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 14252645,
+            "big": 875,
+            "hidden": 0
+          }
+        },
+        "pictured": 875,
+        "bare": 904,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Jawbreaker II (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 6944444,
+            "big": 750,
+            "hidden": 0
+          }
+        },
+        "pictured": 750,
+        "bare": 750,
+        "modes": [
+          "8x16 characters",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Jawbreaker II (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 8396085,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904,
+        "modes": [
+          "8x16 characters",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Jelly Monsters (Japan, USA)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 3"
+      "reason": "picture unchanged since frame 3",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 4089696,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Jungle Hunt (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 10745667,
+            "big": 899,
+            "hidden": 0
+          }
+        },
+        "pictured": 899,
+        "bare": 897,
+        "modes": [
+          "8x16 characters",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Jupiter Lander (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 6443591,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "K-Razy Antiks (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 2582993,
+            "big": 749,
+            "hidden": 0
+          }
+        },
+        "pictured": 749,
+        "bare": 750
+      }
     },
     {
       "title": "K-Star Patrol (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 12038125,
+            "big": 750,
+            "hidden": 0
+          }
+        },
+        "pictured": 750,
+        "bare": 750,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Kids on Keys (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 3535461,
+            "big": 902,
+            "hidden": 0
+          }
+        },
+        "pictured": 902,
+        "bare": 904
+      }
     },
     {
       "title": "Kindercomp (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 4782288,
+            "big": 903,
+            "hidden": 0
+          }
+        },
+        "pictured": 903,
+        "bare": 904
+      }
     },
     {
       "title": "Lazer Zone (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1537232,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Lode Runner (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 9412932,
+            "big": 897,
+            "hidden": 0
+          }
+        },
+        "pictured": 897,
+        "bare": 884
+      }
     },
     {
       "title": "Lunar Leeper (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 903,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 4108193,
+            "big": 900,
+            "hidden": 0
+          }
+        },
+        "pictured": 900,
+        "bare": 903,
+        "modes": [
+          "8x16 characters",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Mastertype (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 2607070,
+            "big": 903,
+            "hidden": 0
+          }
+        },
+        "pictured": 903,
+        "bare": 904,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Maze (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 5970523,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Maze (Japan, USA) (Alt)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 5970523,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Medieval Joust (World)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 7"
+      "reason": "picture unchanged since frame 7",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 2701776,
+            "big": 903,
+            "hidden": 0
+          }
+        },
+        "pictured": 903,
+        "bare": 904
+      }
     },
     {
       "title": "Medieval Joust (World) (Alt)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 7"
+      "reason": "picture unchanged since frame 7",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 2701776,
+            "big": 903,
+            "hidden": 0
+          }
+        },
+        "pictured": 903,
+        "bare": 904
+      }
     },
     {
       "title": "Menagerie (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 4073171,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Menagerie (World) (Alt 2)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 4073171,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Menagerie (World) (Alt)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 4073171,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Meteor Run (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 543083,
+            "big": 741,
+            "hidden": 0
+          }
+        },
+        "pictured": 741,
+        "bare": 750,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Mine Madness (Japan, USA)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 488"
+      "reason": "picture unchanged since frame 488",
+      "layers": {
+        "sampled": 903,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 14268006,
+            "big": 903,
+            "hidden": 0
+          }
+        },
+        "pictured": 903,
+        "bare": 903
+      }
     },
     {
       "title": "Miner 2049'er (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 2046836,
+            "big": 750,
+            "hidden": 0
+          }
+        },
+        "pictured": 750,
+        "bare": 750,
+        "modes": [
+          "8x16 characters",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Miner 2049'er (Europe) (Alt)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 2046836,
+            "big": 750,
+            "hidden": 0
+          }
+        },
+        "pictured": 750,
+        "bare": 750,
+        "modes": [
+          "8x16 characters",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Mission Impossible Adventure (World) (SYS 32592)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 30203,
+            "big": 1,
+            "hidden": 0
+          }
+        },
+        "pictured": 1,
+        "bare": 904
+      }
     },
     {
       "title": "Mole Attack (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 4711903,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Mole Attack (Japan, USA) (Alt)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 4711828,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Money Wars (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 6583726,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Money Wars (Japan, USA) (Alt 2)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 6583726,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Money Wars (Japan, USA) (Alt 3)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 6583726,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Money Wars (Japan, USA) (Alt)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 6583726,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Monster Maze (World)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 1"
+      "reason": "picture unchanged since frame 1",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 2156040,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Moon Patrol (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 903,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 9420968,
+            "big": 896,
+            "hidden": 0
+          }
+        },
+        "pictured": 896,
+        "bare": 903,
+        "modes": [
+          "8x16 characters",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Mosquito Infestation (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 5381807,
+            "big": 737,
+            "hidden": 0
+          }
+        },
+        "pictured": 737,
+        "bare": 750,
+        "modes": [
+          "8x16 characters"
+        ]
+      }
     },
     {
       "title": "Motocross Racer (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 9916551,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 901,
+        "modes": [
+          "8x16 characters",
+          "inverted colours",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Mountain King (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 892,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 2597120,
+            "big": 883,
+            "hidden": 0
+          }
+        },
+        "pictured": 883,
+        "bare": 892,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Ms. Pac-Man (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 903,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 5031651,
+            "big": 896,
+            "hidden": 0
+          }
+        },
+        "pictured": 896,
+        "bare": 903,
+        "modes": [
+          "8x16 characters",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Mutant Herd (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 3048548,
+            "big": 750,
+            "hidden": 0
+          }
+        },
+        "pictured": 750,
+        "bare": 750
+      }
     },
     {
       "title": "Mutant Herd (Europe) (Alt)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 3025596,
+            "big": 750,
+            "hidden": 0
+          }
+        },
+        "pictured": 750,
+        "bare": 750
+      }
     },
     {
       "title": "Number Crunch (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 5935648,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Number Nabber, Shape Grabber (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 9811965,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Omega Race (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 660566,
+            "big": 896,
+            "hidden": 0
+          }
+        },
+        "pictured": 896,
+        "bare": 904,
+        "modes": [
+          "8x16 characters"
+        ]
+      }
     },
     {
       "title": "Outworld (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 4377488,
+            "big": 750,
+            "hidden": 0
+          }
+        },
+        "pictured": 750,
+        "bare": 750,
+        "modes": [
+          "8x16 characters",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Outworld (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 903,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 5197523,
+            "big": 902,
+            "hidden": 0
+          }
+        },
+        "pictured": 902,
+        "bare": 903,
+        "modes": [
+          "8x16 characters",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Pac-Man (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 3162707,
+            "big": 901,
+            "hidden": 0
+          }
+        },
+        "pictured": 901,
+        "bare": 904
+      }
     },
     {
       "title": "Pac-Man (World) (Alt)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 3162707,
+            "big": 901,
+            "hidden": 0
+          }
+        },
+        "pictured": 901,
+        "bare": 904
+      }
     },
     {
       "title": "Personal Finance (World) (Program)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 2652460,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "PET Loader (Europe) (Program)",
       "status": "fails",
       "check": "jam",
-      "reason": "CPU jammed at frame 5 PC=$3201"
+      "reason": "CPU jammed at frame 5 PC=$3201",
+      "layers": {
+        "sampled": 1,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 5845,
+            "big": 1,
+            "hidden": 0
+          }
+        },
+        "pictured": 1,
+        "bare": 1
+      }
     },
     {
       "title": "Pharaoh's Curse (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 7673702,
+            "big": 888,
+            "hidden": 0
+          }
+        },
+        "pictured": 888,
+        "bare": 904,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Pharaoh's Curse (World) (Alt)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 7673702,
+            "big": 888,
+            "hidden": 0
+          }
+        },
+        "pictured": 888,
+        "bare": 904,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Pinball (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 6399157,
+            "big": 705,
+            "hidden": 0
+          }
+        },
+        "pictured": 705,
+        "bare": 750,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Pinball Spectacular (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 903,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 7516699,
+            "big": 870,
+            "hidden": 0
+          }
+        },
+        "pictured": 870,
+        "bare": 903,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Pipes (Japan, USA)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 306 frames (a fade)"
+      "reason": "one colour for the last 306 frames (a fade)",
+      "layers": {
+        "sampled": 543,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1657271,
+            "big": 528,
+            "hidden": 0
+          }
+        },
+        "pictured": 528,
+        "bare": 543
+      }
     },
     {
       "title": "Pirate's Cove Adventure (World) (SYS 32592)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 30139,
+            "big": 1,
+            "hidden": 0
+          }
+        },
+        "pictured": 1,
+        "bare": 904
+      }
     },
     {
       "title": "Poker (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 21452536,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 841
+      }
     },
     {
       "title": "Poker (Japan, USA) (Alt)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 21452536,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 841
+      }
     },
     {
       "title": "Polaris (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 3811375,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904,
+        "modes": [
+          "8x16 characters"
+        ]
+      }
     },
     {
       "title": "Pole Position (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 903,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 9221441,
+            "big": 900,
+            "hidden": 0
+          }
+        },
+        "pictured": 900,
+        "bare": 903,
+        "modes": [
+          "8x16 characters",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Predator (Europe)",
       "status": "fails",
       "check": "jam",
-      "reason": "CPU jammed at frame 9 PC=$FFA4"
+      "reason": "CPU jammed at frame 9 PC=$FFA4",
+      "layers": {
+        "sampled": 2,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 3320,
+            "big": 1,
+            "hidden": 0
+          }
+        },
+        "pictured": 1,
+        "bare": 2,
+        "modes": [
+          "8x16 characters",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Predator (Japan, USA)",
       "status": "fails",
       "check": "jam",
-      "reason": "CPU jammed at frame 12 PC=$FFA4"
+      "reason": "CPU jammed at frame 12 PC=$FFA4",
+      "layers": {
+        "sampled": 3,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 6728,
+            "big": 1,
+            "hidden": 0
+          }
+        },
+        "pictured": 1,
+        "bare": 3,
+        "modes": [
+          "8x16 characters",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Princess and Frog (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 903,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 4392455,
+            "big": 903,
+            "hidden": 0
+          }
+        },
+        "pictured": 903,
+        "bare": 903,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Programmer's Aid Cartridge (World) (SYS 28681) (Program)",
       "status": "flagged",
       "check": "basic-ready",
-      "reason": "SYS28681"
+      "reason": "SYS28681",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 3083896,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Protector (World)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 2714"
+      "reason": "one colour since frame 2714",
+      "layers": {
+        "sampled": 681,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 6999704,
+            "big": 681,
+            "hidden": 0
+          }
+        },
+        "pictured": 681,
+        "bare": 680
+      }
     },
     {
       "title": "Q-bert (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 11059930,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Quackers (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 4219048,
+            "big": 749,
+            "hidden": 0
+          }
+        },
+        "pictured": 749,
+        "bare": 750,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Quackers (Europe) (Alt)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 4219048,
+            "big": 749,
+            "hidden": 0
+          }
+        },
+        "pictured": 749,
+        "bare": 750,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Quick Brown Fox (World) (SYS 32692) (Program)",
       "status": "fails",
       "check": "jam",
-      "reason": "CPU jammed at frame 3 PC=$7FBA"
+      "reason": "CPU jammed at frame 3 PC=$7FBA",
+      "layers": {
+        "sampled": 1,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1290,
+            "big": 1,
+            "hidden": 0
+          }
+        },
+        "pictured": 1,
+        "bare": 1
+      }
     },
     {
       "title": "Raid on Fort Knox (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 14871422,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Raid on Fort Knox (World) (Alt)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 14871422,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Rat Hotel (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 23565158,
+            "big": 902,
+            "hidden": 0
+          }
+        },
+        "pictured": 902,
+        "bare": 904,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Rat Hotel (Japan, USA) (Alt)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 20479889,
+            "big": 902,
+            "hidden": 0
+          }
+        },
+        "pictured": 902,
+        "bare": 904,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Renaissance (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 6045704,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "River Rescue (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 14717298,
+            "big": 901,
+            "hidden": 0
+          }
+        },
+        "pictured": 901,
+        "bare": 901,
+        "modes": [
+          "8x16 characters",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "River Rescue (World) (Alt)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 10144927,
+            "big": 901,
+            "hidden": 0
+          }
+        },
+        "pictured": 901,
+        "bare": 901,
+        "modes": [
+          "8x16 characters",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Road Race (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 5342886,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Road Race (Japan, USA) (Alt 2)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 5342886,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Road Race (Japan, USA) (Alt)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 5342886,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Robin Hood (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 4878710,
+            "big": 902,
+            "hidden": 0
+          }
+        },
+        "pictured": 902,
+        "bare": 904,
+        "modes": [
+          "8x16 characters",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Robot Panic (World)",
       "status": "fails",
       "check": "basic-error",
-      "reason": "?SYNTAX  ERROR#,###£##"
+      "reason": "?SYNTAX  ERROR#,###£##",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 14411831,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Robot Panic (World) (Alt)",
       "status": "fails",
       "check": "basic-error",
-      "reason": "?SYNTAX  ERROR#,###£##"
+      "reason": "?SYNTAX  ERROR#,###£##",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 14411831,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Sargon II Chess (Japan, USA)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 2"
+      "reason": "picture unchanged since frame 2",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 27613584,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 0
+      }
     },
     {
       "title": "Sargon II Chess (Japan, USA) (Alt)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 2"
+      "reason": "picture unchanged since frame 2",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 27613584,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 0
+      }
     },
     {
       "title": "Satellite Patrol (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 7469474,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904,
+        "modes": [
+          "8x16 characters",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Satellites and Meteorites! (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1553215,
+            "big": 745,
+            "hidden": 0
+          }
+        },
+        "pictured": 745,
+        "bare": 750
+      }
     },
     {
       "title": "Satellites and Meteorites! (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1984381,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Scorpion (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 8200391,
+            "big": 750,
+            "hidden": 0
+          }
+        },
+        "pictured": 750,
+        "bare": 750,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Scorpion (Europe) (Alt)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 8200361,
+            "big": 750,
+            "hidden": 0
+          }
+        },
+        "pictured": 750,
+        "bare": 750,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Scram 20 (World)",
       "status": "fails",
       "check": "blank",
-      "reason": "never more than one colour"
+      "reason": "never more than one colour",
+      "layers": {
+        "sampled": 0,
+        "layers": {},
+        "pictured": 0,
+        "bare": 0
+      }
     },
     {
       "title": "Screen Master (World) (Program)",
       "status": "flagged",
-      "check": "basic-ready"
+      "check": "basic-ready",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 156440,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 0,
+        "bare": 904
+      }
     },
     {
       "title": "Sea Wolf (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 3654733,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Seafox (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1858021,
+            "big": 899,
+            "hidden": 0
+          }
+        },
+        "pictured": 899,
+        "bare": 904,
+        "modes": [
+          "8x16 characters"
+        ]
+      }
     },
     {
       "title": "Serpentine (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 492,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 3131946,
+            "big": 492,
+            "hidden": 0
+          }
+        },
+        "pictured": 492,
+        "bare": 492,
+        "modes": [
+          "8x16 characters",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Serpentine (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 530,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 3132723,
+            "big": 529,
+            "hidden": 0
+          }
+        },
+        "pictured": 529,
+        "bare": 528,
+        "modes": [
+          "8x16 characters",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Shamus (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 2827408,
+            "big": 901,
+            "hidden": 0
+          }
+        },
+        "pictured": 901,
+        "bare": 904,
+        "modes": [
+          "8x16 characters"
+        ]
+      }
     },
     {
       "title": "Sir Lancelot (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 5549032,
+            "big": 888,
+            "hidden": 0
+          }
+        },
+        "pictured": 888,
+        "bare": 904,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Skibbereen (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 5357592,
+            "big": 750,
+            "hidden": 0
+          }
+        },
+        "pictured": 750,
+        "bare": 750,
+        "modes": [
+          "8x16 characters",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Skibbereen (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 6459619,
+            "big": 903,
+            "hidden": 0
+          }
+        },
+        "pictured": 903,
+        "bare": 904,
+        "modes": [
+          "8x16 characters",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Skyblazer (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 2092614,
+            "big": 897,
+            "hidden": 0
+          }
+        },
+        "pictured": 897,
+        "bare": 904,
+        "modes": [
+          "8x16 characters",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Snake Byte (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 5370352,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904,
+        "modes": [
+          "8x16 characters",
+          "inverted colours",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Space Ric-O-Shay (Japan, USA) [b]",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 0"
+      "reason": "picture unchanged since frame 0",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 14326592,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Space Snake (Netherlands)",
       "status": "flagged",
-      "check": "basic-ready"
+      "check": "basic-ready",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 129566,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 0,
+        "bare": 750
+      }
     },
     {
       "title": "Speed Math & Bingo Math (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 6544962,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Speed Math & Bingo Math (Japan, USA) (Alt)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 6544962,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Spider City (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 8687485,
+            "big": 901,
+            "hidden": 0
+          }
+        },
+        "pictured": 901,
+        "bare": 901,
+        "modes": [
+          "8x16 characters",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Spider City (Japan, USA) (Alt)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 9161090,
+            "big": 901,
+            "hidden": 0
+          }
+        },
+        "pictured": 901,
+        "bare": 901,
+        "modes": [
+          "8x16 characters",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Spiders of Mars (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1009468,
+            "big": 748,
+            "hidden": 0
+          }
+        },
+        "pictured": 748,
+        "bare": 750,
+        "modes": [
+          "8x16 characters",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Spike's Peak (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 5267712,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904,
+        "modes": [
+          "8x16 characters",
+          "inverted colours",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Spills & Fills (Japan, USA)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 172 frames (a fade)"
+      "reason": "one colour for the last 172 frames (a fade)",
+      "layers": {
+        "sampled": 559,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 767749,
+            "big": 532,
+            "hidden": 0
+          }
+        },
+        "pictured": 532,
+        "bare": 559,
+        "modes": [
+          "8x16 characters",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Springer (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 903,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 3084680,
+            "big": 814,
+            "hidden": 0
+          }
+        },
+        "pictured": 814,
+        "bare": 903,
+        "modes": [
+          "8x16 characters"
+        ]
+      }
     },
     {
       "title": "Squish'Em (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 903,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 24409904,
+            "big": 902,
+            "hidden": 0
+          }
+        },
+        "pictured": 902,
+        "bare": 903,
+        "modes": [
+          "8x16 characters",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Star Battle (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 2199710,
+            "big": 903,
+            "hidden": 0
+          }
+        },
+        "pictured": 903,
+        "bare": 904,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Star Post (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 16661346,
+            "big": 901,
+            "hidden": 0
+          }
+        },
+        "pictured": 901,
+        "bare": 901,
+        "modes": [
+          "8x16 characters",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Star Trek - Strategic Operations Simulator (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 20328315,
+            "big": 902,
+            "hidden": 0
+          }
+        },
+        "pictured": 902,
+        "bare": 873,
+        "modes": [
+          "8x16 characters",
+          "inverted colours",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Star Trek - Strategic Operations Simulator (World) (Alt)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 20328271,
+            "big": 902,
+            "hidden": 0
+          }
+        },
+        "pictured": 902,
+        "bare": 873,
+        "modes": [
+          "8x16 characters",
+          "inverted colours",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Story Machine (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1641366,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Story Machine (World) (Alt)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1641366,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Sub Chase (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 4926983,
+            "big": 750,
+            "hidden": 0
+          }
+        },
+        "pictured": 750,
+        "bare": 750,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Submarine Commander (World)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 2"
+      "reason": "one colour since frame 2",
+      "layers": {
+        "sampled": 0,
+        "layers": {},
+        "pictured": 0,
+        "bare": 0
+      }
     },
     {
       "title": "Super Amok (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 31057478,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 381
+      }
     },
     {
       "title": "Super Amok (Japan, USA) (Alt)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 31057478,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 381
+      }
     },
     {
       "title": "Super Expander (World) (Program)",
       "status": "fails",
       "check": "basic-error",
-      "reason": "BASIC's pointers broken: no line can be stored (TXTTAB 0000h, MEMSIZ 0000h)"
+      "reason": "BASIC's pointers broken: no line can be stored (TXTTAB 0000h, MEMSIZ 0000h)",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 156360,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 0,
+        "bare": 904
+      }
     },
     {
       "title": "Super Smash (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 8652562,
+            "big": 750,
+            "hidden": 0
+          }
+        },
+        "pictured": 750,
+        "bare": 750
+      }
     },
     {
       "title": "Super Smash (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 10522018,
+            "big": 902,
+            "hidden": 0
+          }
+        },
+        "pictured": 902,
+        "bare": 904,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Super Smash (Japan, USA) (Alt)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 10522018,
+            "big": 902,
+            "hidden": 0
+          }
+        },
+        "pictured": 902,
+        "bare": 904,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Synthesound (World) (Program)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 5480201,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Tank Atak (Europe)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 0"
+      "reason": "picture unchanged since frame 0",
+      "layers": {
+        "sampled": 750,
+        "layers": {},
+        "pictured": 0,
+        "bare": 750
+      }
     },
     {
       "title": "Terraguard (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 749,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 3392572,
+            "big": 714,
+            "hidden": 0
+          }
+        },
+        "pictured": 714,
+        "bare": 749,
+        "modes": [
+          "8x16 characters",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Terraguard (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 857,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 3972776,
+            "big": 854,
+            "hidden": 0
+          }
+        },
+        "pictured": 854,
+        "bare": 857,
+        "modes": [
+          "8x16 characters",
+          "inverted colours",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Threshold (Japan, USA)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 3"
+      "reason": "picture unchanged since frame 3",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 800040,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904,
+        "modes": [
+          "8x16 characters"
+        ]
+      }
     },
     {
       "title": "Titan (World)",
       "status": "flagged",
-      "check": "basic-ready"
+      "check": "basic-ready",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 108204,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 0,
+        "bare": 904,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Tomarc the Barbarian (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 23123158,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 747,
+        "modes": [
+          "8x16 characters",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Tooth Invaders (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 26995992,
+            "big": 891,
+            "hidden": 0
+          }
+        },
+        "pictured": 891,
+        "bare": 904,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Topper (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 5186053,
+            "big": 901,
+            "hidden": 0
+          }
+        },
+        "pictured": 901,
+        "bare": 904,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Trashman (World)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 29"
+      "reason": "picture unchanged since frame 29",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1060364,
+            "big": 897,
+            "hidden": 0
+          }
+        },
+        "pictured": 897,
+        "bare": 904
+      }
     },
     {
       "title": "Turmoil (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 25331294,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 1,
+        "modes": [
+          "8x16 characters",
+          "inverted colours",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Turtle Graphics (World) (Alt 2) (Program)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 192"
+      "reason": "picture unchanged since frame 192",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 3608663,
+            "big": 896,
+            "hidden": 0
+          }
+        },
+        "pictured": 896,
+        "bare": 904
+      }
     },
     {
       "title": "Turtle Graphics (World) (Alt) (Program)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 192"
+      "reason": "picture unchanged since frame 192",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 3557544,
+            "big": 896,
+            "hidden": 0
+          }
+        },
+        "pictured": 896,
+        "bare": 904
+      }
     },
     {
       "title": "Turtle Graphics (World) (Program)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 192"
+      "reason": "picture unchanged since frame 192",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 3557544,
+            "big": 896,
+            "hidden": 0
+          }
+        },
+        "pictured": 896,
+        "bare": 904
+      }
     },
     {
       "title": "Tutankham (World)",
       "status": "flagged",
-      "check": "basic-ready"
+      "check": "basic-ready",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 156688,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 0,
+        "bare": 904
+      }
     },
     {
       "title": "Type Attack (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 2147613,
+            "big": 901,
+            "hidden": 0
+          }
+        },
+        "pictured": 901,
+        "bare": 904,
+        "modes": [
+          "8x16 characters",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Typo (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 954764,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "VC Extra (World) (Program)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 0"
+      "reason": "picture unchanged since frame 0",
+      "layers": {
+        "sampled": 904,
+        "layers": {},
+        "pictured": 0,
+        "bare": 904
+      }
     },
     {
       "title": "VC Song-Cartridge - Inventio-Pac (Germany) (Program) [b]",
       "status": "flagged",
       "check": "basic-ready",
-      "reason": "3581 BYTES FREE"
+      "reason": "3581 BYTES FREE",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 856284,
+            "big": 750,
+            "hidden": 0
+          }
+        },
+        "pictured": 750,
+        "bare": 750
+      }
     },
     {
       "title": "VC Song-Cartridge - The Mad Boogy (Germany) (Alt) (Program)",
       "status": "flagged",
       "check": "basic-ready",
-      "reason": "3581 BYTES FREE"
+      "reason": "3581 BYTES FREE",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 856284,
+            "big": 750,
+            "hidden": 0
+          }
+        },
+        "pictured": 750,
+        "bare": 750
+      }
     },
     {
       "title": "VC Song-Cartridge - The Mad Boogy (Germany) (Program)",
       "status": "flagged",
       "check": "basic-ready",
-      "reason": "3581 BYTES FREE"
+      "reason": "3581 BYTES FREE",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 856284,
+            "big": 750,
+            "hidden": 0
+          }
+        },
+        "pictured": 750,
+        "bare": 750
+      }
     },
     {
       "title": "VC Song-Cartridge - The Synthe-Song (Germany) (Program)",
       "status": "flagged",
       "check": "basic-ready",
-      "reason": "3581 BYTES FREE"
+      "reason": "3581 BYTES FREE",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 856284,
+            "big": 750,
+            "hidden": 0
+          }
+        },
+        "pictured": 750,
+        "bare": 750
+      }
     },
     {
       "title": "VC-20 Diagnostic (Europe) (Program)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 195"
+      "reason": "picture unchanged since frame 195",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1245305,
+            "big": 750,
+            "hidden": 0
+          }
+        },
+        "pictured": 750,
+        "bare": 750
+      }
     },
     {
       "title": "VIC 20 Micromon (World) (v1.2) (Program)",
       "status": "fails",
       "check": "blank",
-      "reason": "never more than one colour"
+      "reason": "never more than one colour",
+      "layers": {
+        "sampled": 0,
+        "layers": {},
+        "pictured": 0,
+        "bare": 0
+      }
     },
     {
       "title": "VIC Color Test (Germany) (Program)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 1"
+      "reason": "picture unchanged since frame 1",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 10965750,
+            "big": 750,
+            "hidden": 0
+          }
+        },
+        "pictured": 750,
+        "bare": 750
+      }
     },
     {
       "title": "VIC Debug 98 (World) (SYS 40960) (Program)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 988890,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "VIC Forth (World) (v1.0) (Program)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 829505,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "VIC Forth (World) (v1.1) (Program)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 815945,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "VIC Graph (World) (Program)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 1"
+      "reason": "picture unchanged since frame 1",
+      "layers": {
+        "sampled": 904,
+        "layers": {},
+        "pictured": 0,
+        "bare": 904
+      }
     },
     {
       "title": "VIC Music Composer, The (Japan, USA) (Alt) (Program)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 121"
+      "reason": "picture unchanged since frame 121",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 465068,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "VIC Music Composer, The (Japan, USA) (Program)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 121"
+      "reason": "picture unchanged since frame 121",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 465068,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "VIC Rabbit (World) (Program) [b]",
       "status": "flagged",
       "check": "basic-ready",
-      "reason": "3581 BYTES FREE"
+      "reason": "3581 BYTES FREE",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1032392,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "VIC Radar Rat Race (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 13250909,
+            "big": 750,
+            "hidden": 0
+          }
+        },
+        "pictured": 750,
+        "bare": 746,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "VIC Radar Rat Race (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 15922443,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 902,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "VIC Radar Rat Race (Japan, USA) (Alt)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 16052647,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 902,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "VIC Stat (World) (Program)",
       "status": "fails",
       "check": "basic-error",
-      "reason": "?SYNTAX  ERROR IN 2"
+      "reason": "?SYNTAX  ERROR IN 2",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1585584,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "VIC Super Lander (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 6677723,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "VIC Super Slot (Japan, USA)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 1"
+      "reason": "picture unchanged since frame 1",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 3884488,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "VIC Super Slot (Japan, USA) (Alt)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 1"
+      "reason": "picture unchanged since frame 1",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 3878160,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "VICMon (World) (SYS 24576) (Program)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1886522,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "VICMon (World) (SYS 45056) (Program)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1914546,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "VICMon 2 (World) (SYS 24576) (Program)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1886522,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Victerm 40 (World) (Program)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 8"
+      "reason": "picture unchanged since frame 8",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 4473753,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "VicTool (World) (SYS 45056) (Program)",
       "status": "unsupported",
       "check": "unsupported",
-      "reason": "hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC)"
+      "reason": "hooks BASIC's vectors (0300h-030Bh), which the built-in BASIC does not use (needs the original BASIC)",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1336464,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Video Vermin (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 902,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 2638008,
+            "big": 902,
+            "hidden": 0
+          }
+        },
+        "pictured": 902,
+        "bare": 902
+      }
     },
     {
       "title": "Videomania (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 299054,
+            "big": 576,
+            "hidden": 0
+          }
+        },
+        "pictured": 576,
+        "bare": 750,
+        "modes": [
+          "8x16 characters"
+        ]
+      }
     },
     {
       "title": "Videomania (Japan, USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 341642,
+            "big": 846,
+            "hidden": 0
+          }
+        },
+        "pictured": 846,
+        "bare": 904,
+        "modes": [
+          "8x16 characters"
+        ]
+      }
     },
     {
       "title": "Visible Solar System, The (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 4170673,
+            "big": 903,
+            "hidden": 0
+          }
+        },
+        "pictured": 903,
+        "bare": 904,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Visible Solar System, The (World) (Alt 2)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 4170673,
+            "big": 903,
+            "hidden": 0
+          }
+        },
+        "pictured": 903,
+        "bare": 904,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Visible Solar System, The (World) (Alt)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 4170673,
+            "big": 903,
+            "hidden": 0
+          }
+        },
+        "pictured": 903,
+        "bare": 904,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Voodoo Castle Adventure (World) (SYS 32592)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 30203,
+            "big": 1,
+            "hidden": 0
+          }
+        },
+        "pictured": 1,
+        "bare": 904
+      }
     },
     {
       "title": "W&T Parallel-Interface (World) (Program)",
       "status": "flagged",
       "check": "basic-ready",
-      "reason": "3581 BYTES FREE"
+      "reason": "3581 BYTES FREE",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1032392,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Wacky Waiters (Europe) (SYS 48896)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 750,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 3237673,
+            "big": 750,
+            "hidden": 0
+          }
+        },
+        "pictured": 750,
+        "bare": 750,
+        "modes": [
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Wordcraft 20 (World) (Alt 2) (Program)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 4"
+      "reason": "picture unchanged since frame 4",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 14326592,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Wordcraft 20 (World) (Alt) (Program)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 4"
+      "reason": "picture unchanged since frame 4",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 14326592,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "Wordcraft 20 (World) (Program)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 4"
+      "reason": "picture unchanged since frame 4",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 11357856,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 904
+      }
     },
     {
       "title": "World at War, A (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 904,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 26853004,
+            "big": 904,
+            "hidden": 0
+          }
+        },
+        "pictured": 904,
+        "bare": 0,
+        "modes": [
+          "inverted colours",
+          "multicolour characters"
+        ]
+      }
     },
     {
       "title": "Write Now! (World) (SYS 41000) (Program)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 897,
+        "layers": {
+          "characters": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 312415,
+            "big": 32,
+            "hidden": 0
+          }
+        },
+        "pictured": 32,
+        "bare": 897
+      }
     },
     {
       "title": "[BIOS] Commodore 1540 (World)",
