@@ -128,6 +128,7 @@ static unsafe class DisplayTiming
     /// </summary>
     public static (double Min, double Max) VrrRange(IntPtr hwnd)
     {
+        if (!OperatingSystem.IsWindows()) return (0, 0); // the EDID is read from the Windows registry
         try
         {
             if (!FindPath(hwnd, out var p, out _)) return (0, 0);

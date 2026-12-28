@@ -12,13 +12,13 @@ public sealed partial class MainForm
     readonly ToolStripMenuItem _raLogin = new("&Log in…"), _raSwitch = new("&Switch user…"), _raProfile = new("Your &profile on RetroAchievements.org");
     readonly ToolStripMenuItem _raGamePage = new("&Game page on RetroAchievements.org");
     readonly ToolStripMenuItem _raHardcore = new("&Hardcore mode"), _raSound = new("Unlock &sound") { CheckOnClick = true };
-    readonly ToolStripMenuItem[] _raNotifyItems =
-        [new("&Windows notifications"), new("In the &game window"), new("&Both")];
-    readonly ToolStripMenuItem _raUnregister = new("&Remove Windows notification registration");
+    readonly ToolStripMenuItem[] _raNotifyItems = [.. AchievementToasts.Choices.Select(c => new ToolStripMenuItem(c))];
+    readonly ToolStripMenuItem _raUnregister = new(AchievementToasts.UnregisterText);
     AchievementsForm? _raForm;
     RaImageCache? _raBadges, _raAvatars;
     string _raHudKey = "";
-    bool _raToastRegistered, _raToastFailed;
+    AchievementToasts? _raToasts;
+    AchievementToasts RaToasts => _raToasts ??= new AchievementToasts(Host, _settings, t => { if (!IsDisposed) _statusLabel.Text = t; });
 
     /// <summary>User-Agent for RetroAchievements: product/version (numeric, rising with each release) + OS + runtime version.</summary>
     internal static string RaUserAgent()
@@ -47,23 +47,23 @@ public sealed partial class MainForm
         _raSound.Checked = _settings.RaSound;
         _raSound.Click += (_, _) => { _settings.RaSound = _raSound.Checked; _settings.Save(); };
         ra.DropDownItems.Add(_raSound);
-        var notify = new ToolStripMenuItem("&Notifications");
+        var notify = new ToolStripMenuItem(AchievementToasts.MenuText);
         for (int i = 0; i < _raNotifyItems.Length; i++)
         {
             int mode = i;
             _raNotifyItems[i].Click += (_, _) => RaSetNotify(mode);
             notify.DropDownItems.Add(_raNotifyItems[i]);
         }
-        _raNotifyItems[0].ToolTipText = "Unlocks as Windows notifications; progress stays in the game window.";
+        _raNotifyItems[0].ToolTipText = AchievementToasts.WindowsTip;
         notify.DropDownItems.Add(new ToolStripSeparator());
-        _raUnregister.ToolTipText = "Remove what Windows notifications registered; popups then show in the game window.";
+        _raUnregister.ToolTipText = AchievementToasts.UnregisterTip;
         _raUnregister.Click += (_, _) => RaRemoveToastRegistration();
         notify.DropDownItems.Add(_raUnregister);
         notify.DropDownOpening += (_, _) =>
         {
-            bool registered = SafeIsRegistered();
+            bool registered = AchievementToasts.IsRegistered();
             _raUnregister.Enabled = registered;
-            _raUnregister.Text = "&Remove Windows notification registration" + (registered ? "" : " - nothing registered");
+            _raUnregister.Text = AchievementToasts.UnregisterText + (registered ? "" : " - " + AchievementToasts.NothingRegistered);
         };
         ra.DropDownItems.Add(notify);
         ra.DropDownItems.Add(new ToolStripSeparator());
@@ -87,13 +87,13 @@ public sealed partial class MainForm
             _settings.RaToken = "";
             _settings.Save();
         });
-        Host.ShowAchievementOnScreen = RaOnScreen;
+        Host.ShowAchievementOnScreen = RaToasts.OnScreen;
         Host.AchievementNotification += n =>
         {
             if (n.Kind is RaNotificationKind.Unlocked or RaNotificationKind.Mastered && _settings.RaSound)
                 try { System.Media.SystemSounds.Asterisk.Play(); } catch { }
             if (n.Kind is RaNotificationKind.Error or RaNotificationKind.Info) BeginInvokeSafe(() => _statusLabel.Text = n.Title + ": " + n.Text);
-            if (RaWantsToast(n)) BeginInvokeSafe(() => _ = RaToastAsync(n));
+            if (RaToasts.WantsToast(n)) BeginInvokeSafe(() => _ = RaToasts.ToastAsync(n, _raBadges));
         };
         _raTimer.Tick += (_, _) =>
         {
@@ -261,87 +261,17 @@ public sealed partial class MainForm
 
     // ------------------------------------------------------------------ where popups go
 
-    /// <summary>Popups that become Windows notifications: what the player earned and the game summary. Progress and leaderboard
-    /// attempts are moment-to-moment and stay in the game window, as do status and error lines.</summary>
-    static bool RaToastKind(RaNotification n) =>
-        n.Kind is RaNotificationKind.Unlocked or RaNotificationKind.Mastered or RaNotificationKind.LeaderboardSubmitted or RaNotificationKind.GameLoaded;
-
-    /// <summary>Test runs never write the registry or show toasts; otherwise the setting decides.</summary>
-    bool RaWantsToast(RaNotification n) => RaToastKind(n) && _settings.RaNotify != Settings.RaNotifyInGame && !_raToastFailed && !_settings.NoSave;
-
-    /// <summary>EmulatorHost.ShowAchievementOnScreen: in the game window unless it went to Windows instead. While Windows holds
-    /// notifications back (full-screen game, Do not disturb) the popup is shown in the game window as well.</summary>
-    bool RaOnScreen(RaNotification n) => !RaWantsToast(n) || _settings.RaNotify == Settings.RaNotifyBoth || !WindowsToasts.AcceptsNotifications();
-
-    async Task RaToastAsync(RaNotification n)
-    {
-        string? badge = null;
-        if (n.BadgeUrl != null && _raBadges != null)
-        {
-            try { badge = await _raBadges.GetFileAsync(n.BadgeUrl).WaitAsync(TimeSpan.FromSeconds(4)); }
-            catch (TimeoutException) { /* slow network: the toast goes without its picture */ }
-        }
-        if (IsDisposed) return;
-        string? error = RaEnsureToastRegistration();
-        error ??= WindowsToasts.Show(WindowsToasts.AppId, WindowsToasts.BuildXml(n, badge));
-        if (error == null) return;
-        // no toasts here (old Windows, notifications off, policy): this popup and the rest go to the game window; say so once
-        Host.AddAchievementPopup(n);
-        if (_raToastFailed) return;
-        _raToastFailed = true;
-        System.Diagnostics.Debug.WriteLine("RetroAchievements: Windows notifications unavailable: " + error);
-        _statusLabel.Text = "Windows notifications unavailable (" + error + "); achievements show in the game window";
-    }
-
-    /// <summary>Registers the AppUserModelID once per run (and again if the icon moved with a portable copy). Null on success.</summary>
-    string? RaEnsureToastRegistration()
-    {
-        if (_raToastRegistered) return null;
-        try
-        {
-            string icon = Path.Combine(Settings.AchievementsDir, "toast-icon.png");
-            if (!File.Exists(icon)) WindowsToasts.WriteIcon(icon);
-            WindowsToasts.Register(WindowsToasts.AppId, "BeamRacer", icon);
-            _raToastRegistered = true;
-            return null;
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException or ArgumentException or System.Runtime.InteropServices.ExternalException)
-        {
-            return "registration failed: " + e.Message;
-        }
-    }
-
     void RaSetNotify(int mode)
     {
-        _settings.RaNotify = Math.Clamp(mode, 0, 2);
-        _settings.Save();
-        _raToastFailed = false; // try Windows again (the user may have turned notifications back on)
-        if (mode == Settings.RaNotifyInGame && SafeIsRegistered()) RaRemoveToastRegistration();
+        RaToasts.SetMode(mode);
         RaUpdateMenu();
     }
 
     /// <summary>Deletes BeamRacer's toast registration (and its notifications); popups go to the game window from now on.</summary>
     void RaRemoveToastRegistration()
     {
-        try
-        {
-            WindowsToasts.Unregister(WindowsToasts.AppId);
-            File.Delete(Path.Combine(Settings.AchievementsDir, "toast-icon.png"));
-            _statusLabel.Text = "Windows notification registration removed; achievements show in the game window";
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException)
-        {
-            _statusLabel.Text = "Could not remove the Windows notification registration: " + e.Message;
-        }
-        _raToastRegistered = false;
-        if (_settings.RaNotify != Settings.RaNotifyInGame) { _settings.RaNotify = Settings.RaNotifyInGame; _settings.Save(); }
+        RaToasts.RemoveRegistration();
         RaUpdateMenu();
-    }
-
-    static bool SafeIsRegistered()
-    {
-        try { return WindowsToasts.IsRegistered(WindowsToasts.AppId); }
-        catch (System.Security.SecurityException) { return false; }
     }
 
     void ShowAchievements()

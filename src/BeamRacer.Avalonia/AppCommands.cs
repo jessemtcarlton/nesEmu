@@ -13,6 +13,10 @@ interface IAppUi
 
     /// <summary>Input &gt; Controllers, buttons and hotkeys.</summary>
     void ShowControllers();
+    /// <summary>View &gt; Display settings.</summary>
+    void ShowDisplaySettings();
+    /// <summary>Emulation &gt; Game Boy &gt; Tilt controls.</summary>
+    void ShowTiltControls();
     /// <summary>The help window at a page ("manual/controls.md#players"; "" = the contents).</summary>
     void ShowHelp(string target);
     void Exit();
@@ -270,6 +274,15 @@ sealed partial class AppCommands(AppSession session, IAppUi ui)
         ui.Status("Renderer: " + (!gpu ? "CPU filters" : GpuPicture.NoGpu ? "GPU shaders asked for, but Skia has no GPU here: the CPU filters draw" : "GPU shaders (Skia)"));
     }
 
+    /// <summary>Display settings: the options as a whole (live while the window is open; saved when <paramref name="save"/>).</summary>
+    public void SetDisplayOptions(DisplayOptions o, bool save)
+    {
+        ArgumentNullException.ThrowIfNull(o);
+        session.Settings.Display = o.Clone().Normalize();
+        Host.SetGbPalette(o.GameBoyPalette == GameBoyPalette.ClassicGreen);
+        if (save) session.Settings.Save();
+    }
+
     public void SetDisplay(Action<DisplayOptions> change) => Set(s => { ArgumentNullException.ThrowIfNull(change); change(s.Display); s.Display.Normalize(); });
 
     /// <summary>
@@ -295,6 +308,7 @@ sealed partial class AppCommands(AppSession session, IAppUi ui)
             case Hotkey.Screenshot or Hotkey.ScreenshotFiltered: Screenshot(); break;
             case Hotkey.CloseGame: CloseGame(); break;
             case Hotkey.RecordVideo: ToggleVideoHotkey(); break;
+            case Hotkey.TasEditor: if (!Host.NesActive) ui.Status("The TAS editor is for NES games"); else ui.ShowTool(ToolWindow.Tas); break;
             case Hotkey.LoadAutoState: LoadAutoState(); break;
             case Hotkey.PlayMovieFromStart: PlayMovieFromStart(); break;
             case Hotkey.ToggleReadOnly: ui.Status(Host.ToggleReadOnly()); break;

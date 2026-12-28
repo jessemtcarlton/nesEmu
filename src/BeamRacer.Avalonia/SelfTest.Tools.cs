@@ -19,7 +19,7 @@ static partial class SelfTest
         var h = session.Host;
         var all = menus.SelectMany(m => m.All()).ToList();
         foreach (var (text, tool) in new[] { ("_Cheats…", ToolWindow.Cheats), ("_RAM search…", ToolWindow.RamSearch), ("_Memory viewer", ToolWindow.Memory),
-            ("_Pattern tables & sprites", ToolWindow.Tiles), ("_Nametable (background) viewer", ToolWindow.Layers) })
+            ("_Pattern tables & sprites", ToolWindow.Tiles), ("_Nametable (background) viewer", ToolWindow.Layers), ("_TAS editor…", ToolWindow.Tas) })
         {
             var node = all.FirstOrDefault(n => n.Text == text);
             node?.Click?.Invoke();
@@ -30,6 +30,70 @@ static partial class SelfTest
         CheatChecks(h, ui);
         MemoryChecks(h);
         PictureViewerChecks(h);
+        TasChecks(session, ui);
+    }
+
+    /// <summary>The TAS editor: a project opens with the window; a button painted down five rows in the piano roll is one undo
+    /// step (undone and redone); the shared demo (input, a marker, a branch, seeks) shows in the side lists and the status line;
+    /// rows copied and pasted, a paste without rows refused; the project saved, opened again and exported as .fm2 and .bk2;
+    /// a shot and tips; closing ends the project in the host.</summary>
+    static void TasChecks(AppSession session, TestUi ui)
+    {
+        var h = session.Host;
+        bool paused = h.Paused;
+        h.Paused = true;
+        var w = new TasEditorWindow(session, ui);
+        w.Show();
+        Pump();
+        try
+        {
+            var p = w.Project;
+            Check(p.Editor != null && h.Tas == p.Editor, $"TAS editor: a project opens with the window ({w.StatusText})");
+            if (p.Editor is not { } e) return;
+            var roll = w.Roll;
+            roll.PressCell(5, 7, false); // pad 1, A
+            for (int r = 6; r <= 9; r++) roll.Drag(r);
+            roll.Release();
+            bool painted;
+            lock (h.EmuLock) painted = Enumerable.Range(5, 5).All(f => e.GetButton(f, 0, NesCore.Controller.A)) && !e.GetButton(10, 0, NesCore.Controller.A);
+            string undo = p.UndoText;
+            p.Do(x => x.Undo());
+            bool undone;
+            lock (h.EmuLock) undone = !e.GetButton(5, 0, NesCore.Controller.A) && !e.GetButton(9, 0, NesCore.Controller.A);
+            p.Do(x => x.Redo());
+            Check(painted && undo.Contains("Draw input", StringComparison.Ordinal) && undone && e.GetButton(7, 0, NesCore.Controller.A),
+                $"TAS editor: a button painted down five rows is one undo step ({undo}), undone and redone");
+            string demo = p.Demo();
+            w.SafeRefresh();
+            Check(w.MarkerRows == 1 && w.BranchRows == 1 && w.StatusText.StartsWith("Frame 180 / ", StringComparison.Ordinal) && w.RefreshFailures == 0,
+                $"TAS editor: the demo's marker, branch and frame show ({demo}; {w.StatusText})");
+            int len = p.Length;
+            string copied = p.Copy(100, 10);
+            string pasted = p.Paste(len, copied, insert: true);
+            string refused = p.Paste(0, "not input", insert: false);
+            Check(pasted == "Pasted 10 frame(s)" && p.Length == len + 10 && refused == TasProject.NoInputRows, $"TAS editor: ten rows copied and pasted at the end ({pasted}), text without rows refused");
+            string file = Path.Combine(NesEmu.Settings.DataDir, "avalonia-tas.nesmov");
+            string saved = p.Save(file);
+            string fm2 = Path.ChangeExtension(file, ".fm2"), bk2 = Path.ChangeExtension(file, ".bk2");
+            p.Export(fm2, bk2: false);
+            p.Export(bk2, bk2: true);
+            int length = p.Length;
+            string opened = p.Open(file);
+            int fm2Length = NesEmu.MovieFiles.Load(fm2, []).Length, bk2Length = NesEmu.MovieFiles.Load(bk2, []).Length;
+            w.SafeRefresh();
+            Check(!p.Dirty && p.Length == length && fm2Length == length && bk2Length == length && p.Path == file,
+                $"TAS editor: saved, opened again and exported ({saved}; {opened}; fm2 {fm2Length}, bk2 {bk2Length} frames)");
+            Pump();
+            using (var shot = Shot(w, "avalonia-tas-editor")) Check(shot != null && DarkCorner(shot), "TAS editor: drawn in the dark theme");
+            TipsAudit(w, "TAS editor");
+        }
+        finally
+        {
+            w.Close();
+            Pump();
+            h.Paused = paused;
+        }
+        Check(h.Tas == null, "TAS editor: closing the window ends the project");
     }
 
     static byte Ram(EmulatorHost h, int a) { lock (h.EmuLock) return h.Nes.Ram[a]; }

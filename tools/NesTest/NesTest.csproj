@@ -16,12 +16,7 @@
   <!-- the desktop front end's shared half: settings model (patchtest's settings.json round trips), input mapping
        (inputmaptest), the plugin loader and its trust settings (plugintest), PlayStation pad reports and motion (playstationtest) -->
   <ItemGroup><ProjectReference Include="..\..\src\BeamRacer.Host\BeamRacer.Host.csproj" /></ItemGroup>
-  <!-- the desktop app's video writer (Windows Media Foundation, no WinForms), for videotest: it records and decodes real files -->
-  <ItemGroup>
-    <Compile Include="..\..\src\NesEmu\Video\MediaFoundation.cs" Link="NesEmu\Video\MediaFoundation.cs" />
-    <Compile Include="..\..\src\NesEmu\Video\MfVideoWriter.cs" Link="NesEmu\Video\MfVideoWriter.cs" />
-    <Compile Include="..\..\src\NesEmu\Video\MfMediaReader.cs" Link="NesEmu\Video\MfMediaReader.cs" />
-  </ItemGroup>
+  <!-- videotest uses the desktop apps' Media Foundation writer and reader, which live in BeamRacer.Host (src/BeamRacer.Host/Video) -->
   <!-- the Android app's controller mapping model (plain C#, no Android types), for androidinputtest -->
   <ItemGroup>
     <Compile Include="..\..\src\NesAndroid\InputMap.cs" Link="NesAndroid\InputMap.cs" />

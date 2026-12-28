@@ -26,6 +26,13 @@ static partial class AppMenus
             Text = "_RAM search…", Click = () => c.Ui.ShowTool(ToolWindow.RamSearch), Enabled = () => !host.Hardcore && host.IsLoaded,
             DisabledReason = () => host.Hardcore ? HardcoreOff : NoGame, Description = "Find the memory address of a value (lives, time).",
         };
+        yield return new MenuNode
+        {
+            Text = "_TAS editor…", Systems = SystemScope.Nes, Click = () => c.Ui.ShowTool(ToolWindow.Tas), Shortcut = () => MenuKey(c, Hotkey.TasEditor),
+            Enabled = () => !host.Hardcore && host.NesActive && host.Netplay == null,
+            DisabledReason = () => host.Hardcore ? HardcoreOff : host.Netplay != null ? " - not during netplay" : NoGame,
+            Description = "Edit a movie's input frame by frame, with markers, branches and undo.",
+        };
     }
 
     /// <summary>The Debug menu: the viewers that work on any system that has what they read.</summary>
@@ -58,7 +65,7 @@ static class ToolWindows
     /// <summary>The running core has what the window reads.</summary>
     public static bool Offered(ToolWindow tool, EmulatorHost host) => tool switch
     {
-        ToolWindow.Cheats => host.NesActive,
+        ToolWindow.Cheats or ToolWindow.Tas => host.NesActive,
         ToolWindow.Tiles => host.Core is ISpriteInspector and ITileInspector and IPaletteInspector,
         ToolWindow.Layers => host.Core is ILayerInspector,
         _ => host.IsLoaded,
@@ -70,16 +77,18 @@ static class ToolWindows
         ToolWindow.Cheats => "Cheats",
         ToolWindow.RamSearch => "RAM search",
         ToolWindow.Memory => "The memory viewer",
+        ToolWindow.Tas => "The TAS editor",
         _ => null,
     };
 
     /// <summary>A new window for <paramref name="tool"/>.</summary>
-    public static Window Create(ToolWindow tool, EmulatorHost host, IAppUi ui) => tool switch
+    public static Window Create(ToolWindow tool, AppSession session, IAppUi ui) => tool switch
     {
-        ToolWindow.Cheats => new CheatsWindow(host, ui),
-        ToolWindow.RamSearch => new RamSearchWindow(host),
-        ToolWindow.Memory => new MemoryWindow(host),
-        ToolWindow.Tiles => new TilesWindow(host),
-        _ => new LayersViewerWindow(host),
+        ToolWindow.Tas => new TasEditorWindow(session, ui),
+        ToolWindow.Cheats => new CheatsWindow(session.Host, ui),
+        ToolWindow.RamSearch => new RamSearchWindow(session.Host),
+        ToolWindow.Memory => new MemoryWindow(session.Host),
+        ToolWindow.Tiles => new TilesWindow(session.Host),
+        _ => new LayersViewerWindow(session.Host),
     };
 }

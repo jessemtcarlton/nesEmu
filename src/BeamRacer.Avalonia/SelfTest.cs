@@ -73,6 +73,9 @@ static partial class SelfTest
         if (commands.OpenGame(rom)) VideoChecks(session, commands, ui, menus, outDir); // SelfTest.Video.cs
         if (commands.OpenGame(rom)) SyncChecks(session, commands, menus); // SelfTest.Video.cs
         if (commands.OpenGame(rom)) MusicChecks(session, commands, rom, outDir); // SelfTest.Music.cs
+        if (commands.OpenGame(rom)) NsfChecks(session, commands, rom, outDir); // SelfTest.Nsf.cs
+        DisplaySettingsChecks(session, commands); // SelfTest.Display.cs
+        SensorChecks(session, commands, ui, menus, outDir); // SelfTest.Sensors.cs
         Check(_heard > 0, $"sound not silent in {_heard} of {also.Count + 1} games (a silent NES test ROM counts when its APU tone is heard)");
         Console.WriteLine(_fail == 0 ? $"selftest ok: out={Path.GetFullPath(outDir)}" : $"selftest: {_fail} failure(s)");
         return _fail == 0 ? 0 : 1;
@@ -267,6 +270,7 @@ static partial class SelfTest
 
         LibraryChecks(session, commands, ui, rom, outDir, Pump, (w, name) => { using (Shot(w, name)) { } });
         ControllersChecks(session, commands);
+        KeyboardTabChecks(session); // SelfTest.Keyboard.cs
 
         var main = new MainWindow(session, null);
         main.Show();
@@ -410,6 +414,8 @@ static partial class SelfTest
         public void OpenGameDialog(ConsoleSystem? asSystem = null) { }
         public void ShowLibrary(bool systemsIfMany = false) { }
         public void ShowControllers() { }
+        public void ShowDisplaySettings() { }
+        public void ShowTiltControls() { }
         public void ShowHelp(string target) => HelpTarget = target;
         public void Exit() { }
         public void Status(string text) { Last = text; Console.WriteLine("selftest: status: " + text); }

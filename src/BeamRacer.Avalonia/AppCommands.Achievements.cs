@@ -5,8 +5,8 @@ using NesEmu;
 namespace BeamRacer.CrossPlatform;
 
 // Tools > RetroAchievements, as the Windows app's MainForm.Achievements.cs: the session (shared NesCore.Achievements, run by the
-// host), the login kept as a token in the settings, hardcore mode, and the window. Popups show in the game window (the HUD);
-// Windows notifications are the Windows app's.
+// host), the login kept as a token in the settings, hardcore mode, Notifications (Windows toasts, the game window or both: the
+// shared AchievementToasts; off Windows the game window), and the window.
 sealed partial class AppCommands
 {
     NesEmu.Settings Prefs => session.Settings;
@@ -25,12 +25,23 @@ sealed partial class AppCommands
         s.Changed += () => Dispatcher.UIThread.Post(() => AchievementsChanged?.Invoke());
         // a logout (from the menu, the window, or the server refusing the token): the stored token goes too
         s.LoggedOut += _ => Dispatcher.UIThread.Post(() => { if (Prefs.RaToken.Length > 0) { Prefs.RaToken = ""; Prefs.Save(); } });
+        Host.ShowAchievementOnScreen = Toasts.OnScreen;
         Host.AchievementNotification += n =>
         {
             if (n.Kind is RaNotificationKind.Error or RaNotificationKind.Info) ui.Status(n.Title + ": " + n.Text);
+            if (Toasts.WantsToast(n)) Dispatcher.UIThread.Post(() => _ = Toasts.ToastAsync(n, session.RaBadges));
         };
         if (Prefs.RaUser.Length > 0 && Prefs.RaToken.Length > 0) _ = ResumeLogin(s, Prefs.RaUser, Prefs.RaToken);
     }
+
+    AchievementToasts? _toasts;
+
+    /// <summary>Where popups go (Tools &gt; RetroAchievements &gt; Notifications).</summary>
+    public AchievementToasts Toasts => _toasts ??= new AchievementToasts(Host, Prefs, t => Dispatcher.UIThread.Post(() => ui.Status(t)));
+
+    public void RaSetNotify(int mode) => Toasts.SetMode(mode);
+
+    public void RaRemoveToastRegistration() => Toasts.RemoveRegistration();
 
     /// <summary>Raised on the UI thread when the session changes (login, game set, unlocks).</summary>
     public event Action? AchievementsChanged;

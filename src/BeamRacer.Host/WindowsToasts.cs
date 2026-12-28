@@ -24,6 +24,7 @@ namespace NesEmu;
 /// disturb, so the app also shows the popup in the game window when <see cref="AcceptsNotifications"/> is false.
 /// </para>
 /// </summary>
+[System.Runtime.Versioning.SupportedOSPlatform("windows")]
 static unsafe class WindowsToasts
 {
     /// <summary>BeamRacer's AppUserModelID for toasts.</summary>
@@ -116,18 +117,39 @@ static unsafe class WindowsToasts
         Registry.CurrentUser.DeleteSubKeyTree(key, throwOnMissingSubKey: false);
     }
 
-    /// <summary>Writes the app icon as a PNG for the registration's IconUri.</summary>
+    /// <summary>Writes the app icon as a PNG for the registration's IconUri: the icon file's 256 px image, which an icon keeps
+    /// as PNG data (no System.Drawing, so the host stays free of it).</summary>
     public static string WriteIcon(string file)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(file)!);
         using var s = typeof(WindowsToasts).Assembly.GetManifestResourceStream("BeamRacer.ico");
         if (s == null) return file;
-        using var ico = new Icon(s, 256, 256);
-        using var bmp = ico.ToBitmap();
+        using var ms = new MemoryStream();
+        s.CopyTo(ms);
+        byte[]? png = LargestPng(ms.ToArray());
+        if (png == null) return file;
         string tmp = file + ".tmp";
-        bmp.Save(tmp, System.Drawing.Imaging.ImageFormat.Png);
+        File.WriteAllBytes(tmp, png);
         File.Move(tmp, file, overwrite: true);
         return file;
+    }
+
+    /// <summary>The largest image of an icon file stored as PNG data, or null (the ICONDIR / ICONDIRENTRY layout).</summary>
+    internal static byte[]? LargestPng(byte[] ico)
+    {
+        if (ico.Length < 6) return null;
+        int count = BitConverter.ToUInt16(ico, 4), best = -1, bestSize = 0;
+        for (int i = 0; i < count && 6 + 16 * (i + 1) <= ico.Length; i++)
+        {
+            int e = 6 + 16 * i, w = ico[e] == 0 ? 256 : ico[e];
+            int size = BitConverter.ToInt32(ico, e + 8), off = BitConverter.ToInt32(ico, e + 12);
+            if (off < 0 || size < 8 || (long)off + size > ico.Length) continue;
+            bool isPng = ico[off] == 0x89 && ico[off + 1] == (byte)'P' && ico[off + 2] == (byte)'N' && ico[off + 3] == (byte)'G';
+            if (isPng && w > bestSize) { best = i; bestSize = w; }
+        }
+        if (best < 0) return null;
+        int be = 6 + 16 * best;
+        return ico.AsSpan(BitConverter.ToInt32(ico, be + 12), BitConverter.ToInt32(ico, be + 8)).ToArray();
     }
 
     // ------------------------------------------------------------------ showing (UI thread: COM is initialised there)

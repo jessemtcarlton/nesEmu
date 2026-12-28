@@ -17,6 +17,11 @@ Code: `src/NesEmu/Viewers/TasEditorForm.cs` (window), `src/NesEmu/Viewers/PianoR
   there are unsaved changes).
 - Not available in RetroAchievements hardcore mode ("The TAS editor is disabled in RetroAchievements hardcore mode"), and not
   during netplay ("Not available during netplay").
+- The cross-platform desktop app (preview) has the same editor under Tools > TAS editor… and the same hotkey: the same
+  menus, toolbar, piano roll, markers, branches, greenzone and autosave choices (the project, its files and its texts are
+  shared, `src/BeamRacer.Host/TasProject.cs`). Two differences: closing or replacing a project with unsaved changes asks
+  "Discard the changes...?" (File > Save keeps them) instead of offering to save, and there is no File > Movie > TAS Editor
+  item there. Copy and paste use the system clipboard (unverified on Linux and macOS).
 - Android has movies and TAS helpers (frame counter, lag counter, input display, Pause, Frame advance, an on-screen
   pause / frame-advance bar under Menu > TAS tools) but no piano roll.
 

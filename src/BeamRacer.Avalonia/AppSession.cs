@@ -111,6 +111,7 @@ sealed class AppSession : IDisposable
         h.RunAhead = Math.Clamp(s.RunAhead, 0, 4);
         h.ReduceSlowdown = (SlowdownReduction)Math.Clamp(s.ReduceSlowdown, 0, (int)SlowdownReduction.Fixed100);
         h.InputDisplay.Options = s.InputDisplay;
+        h.KeyboardBindingsFor = id => Settings.KeyboardMaps.TryGetValue(id, out var t) ? NesCore.KeyboardBindings.Parse(t) : null; // the Keyboard tab's PC keys
         ManualInput = InputSetup.Manual(s);
         h.SetInputConfig(ManualInput);
         InputSetup.SetTurbo(h, s, s.TurboRate);
