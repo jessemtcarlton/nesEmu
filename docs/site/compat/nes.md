@@ -8,27 +8,20 @@ Titles are the No-Intro names of the files in the set that was swept. No game da
 
 ## NES / Famicom (No-Intro, headered)
 
-Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
+Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
 
 | Status | Titles | Share |
 |---|---|---|
-| ok | 1379 | 99.1% |
+| ok | 1386 | 99.6% |
 | flagged | 6 | 0.4% |
 | fails | 0 | 0.0% |
-| unsupported | 7 | 0.5% |
+| unsupported | 0 | 0.0% |
 | total | 1392 | |
 
 ### Not ok
 
 | Title | Status | Check | Notes |
 |---|---|---|---|
-| Idemitsu - Space College - Kikenbutsu no Yasashii Butsuri to Kagaku (Japan) | unsupported | unsupported | Mapper 547 not supported |
-| Karaoke Studio (Japan) | unsupported | unsupported | Mapper 188 not supported |
-| Karaoke Studio Senyou Cassette - Top Hit 20 Vol. 1 (Japan) | unsupported | unsupported | Mapper 188 not supported |
-| Karaoke Studio Senyou Cassette - Top Hit 20 Vol. 2 (Japan) | unsupported | unsupported | Mapper 188 not supported |
-| NHK Gakuen - Space School - Sansu 5 Nen (Jou) (Japan) | unsupported | unsupported | Mapper 547 not supported |
-| NHK Gakuen - Space School - Sansu 6 Nen (Ge) (Japan) | unsupported | unsupported | Mapper 547 not supported |
-| NHK Gakuen - Space School - Sansu 6 Nen (Jou) (Japan) | unsupported | unsupported | Mapper 547 not supported |
 | Battle Rush - Build Up Robot Tournament (Japan) (Datach) | flagged | blank-end | one colour since frame 2446 |
 | Ide Yousuke Meijin no Jissen Mahjong (Japan) (Rev 1) | flagged | frozen | picture unchanged since frame 60 |
 | Ide Yousuke Meijin no Jissen Mahjong II (Japan) | flagged | frozen | picture unchanged since frame 44 |
@@ -601,7 +594,7 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Ice Hockey (USA) | ok | ok |  |
 | Ide Yousuke Meijin no Jissen Mahjong (Japan) (Rev 1) | flagged | frozen | picture unchanged since frame 60 |
 | Ide Yousuke Meijin no Jissen Mahjong II (Japan) | flagged | frozen | picture unchanged since frame 44 |
-| Idemitsu - Space College - Kikenbutsu no Yasashii Butsuri to Kagaku (Japan) | unsupported | unsupported | Mapper 547 not supported |
+| Idemitsu - Space College - Kikenbutsu no Yasashii Butsuri to Kagaku (Japan) | ok | ok |  |
 | Idol Hakkenden (Japan) | ok | ok |  |
 | Igo - Kyuu Roban Taikyoku (Japan) | ok | ok |  |
 | Igo Meikan (Japan) | ok | ok |  |
@@ -681,9 +674,9 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Kamen Rider SD - Granshocker no Yabou (Japan) | ok | ok |  |
 | Kanshakudama Nage Kantarou no Toukaidou Gojuusan Tsugi (Japan) | ok | ok |  |
 | Karakuri Kengou Den Musashi Lord - Karakuribito Hashiru (Japan) | ok | ok |  |
-| Karaoke Studio (Japan) | unsupported | unsupported | Mapper 188 not supported |
-| Karaoke Studio Senyou Cassette - Top Hit 20 Vol. 1 (Japan) | unsupported | unsupported | Mapper 188 not supported |
-| Karaoke Studio Senyou Cassette - Top Hit 20 Vol. 2 (Japan) | unsupported | unsupported | Mapper 188 not supported |
+| Karaoke Studio (Japan) | ok | ok |  |
+| Karaoke Studio Senyou Cassette - Top Hit 20 Vol. 1 (Japan) | ok | ok |  |
+| Karaoke Studio Senyou Cassette - Top Hit 20 Vol. 2 (Japan) | ok | ok |  |
 | Karate Champ (USA) (Rev 1) | ok | ok |  |
 | Karate Kid, The (USA) | ok | ok |  |
 | Karateka (Japan) | ok | ok |  |
@@ -904,9 +897,9 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | NES Play Action Football (USA) | ok | ok |  |
 | New Ghostbusters II (Europe) | ok | ok |  |
 | NFL (USA) | ok | ok |  |
-| NHK Gakuen - Space School - Sansu 5 Nen (Jou) (Japan) | unsupported | unsupported | Mapper 547 not supported |
-| NHK Gakuen - Space School - Sansu 6 Nen (Ge) (Japan) | unsupported | unsupported | Mapper 547 not supported |
-| NHK Gakuen - Space School - Sansu 6 Nen (Jou) (Japan) | unsupported | unsupported | Mapper 547 not supported |
+| NHK Gakuen - Space School - Sansu 5 Nen (Jou) (Japan) | ok | ok |  |
+| NHK Gakuen - Space School - Sansu 6 Nen (Ge) (Japan) | ok | ok |  |
+| NHK Gakuen - Space School - Sansu 6 Nen (Jou) (Japan) | ok | ok |  |
 | Nichibutsu Mahjong III - Mahjong G Men (Japan) | ok | ok |  |
 | Nigel Mansell's World Championship Racing (USA) | ok | ok |  |
 | Nightmare on Elm Street, A (USA) | ok | ok |  |
@@ -1432,6 +1425,231 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Zombie Hunter (Japan) | ok | ok |  |
 | Zombie Nation (USA) | ok | ok | one colour for the last 18 frames (a fade) |
 | Zunou Senkan Galg (Japan) (En) | ok | ok |  |
+
+## Famicom Disk System (No-Intro)
+
+Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input, BIOS Auto (the original disksys.rom beside the set). Source: NesTest compat --json.
+
+| Status | Titles | Share |
+|---|---|---|
+| ok | 197 | 98.5% |
+| flagged | 3 | 1.5% |
+| fails | 0 | 0.0% |
+| unsupported | 0 | 0.0% |
+| total | 200 | |
+
+### Not ok
+
+| Title | Status | Check | Notes |
+|---|---|---|---|
+| Konamic Ice Hockey (Japan) | flagged | frozen | picture unchanged since frame 572 |
+| Tanigawa Kouji no Shougi Shinan II - Meijin e no Michi - Shinban Tsumeshougi - Tsugi no Itte (Japan) (Disk Writer) | flagged | frozen | picture unchanged since frame 337 |
+| Tantei Jinguuji Saburou - Kiken na Futari - Kouhen (Japan) | flagged | frozen | picture unchanged since frame 337 |
+
+### All titles (200)
+
+| Title | Status | Check | Notes |
+|---|---|---|---|
+| Adian no Tsue (Japan) | ok | ok |  |
+| Ai Senshi Nicol (Japan) | ok | ok | one colour for the last 5 frames (a fade) |
+| Akumajou Dracula (Japan) (Rev 2) (Disk Writer) | ok | ok |  |
+| Akuu Senki Raijin (Japan) (Disk Writer) | ok | ok |  |
+| All Night Nippon Super Mario Bros. (Japan) (Promo) | ok | ok |  |
+| Apple Town Monogatari - Little Computer People (Japan) | ok | ok |  |
+| Armana no Kiseki (Japan) | ok | ok | one colour for the last 4 frames (a fade) |
+| Aspic - Majaou no Noroi (Japan) | ok | ok |  |
+| Backgammon (Japan) | ok | ok |  |
+| Bakutoushi Patton-kun (Japan) | ok | ok |  |
+| Baseball (Japan) | ok | ok |  |
+| Big Challenge! Dogfight Spirit (Japan) | ok | ok |  |
+| Big Challenge! Go! Go! Bowling (Japan) | ok | ok |  |
+| Big Challenge! Gun Fighter (Japan) | ok | ok |  |
+| Big Challenge! Juudou Senshuken (Japan) | ok | ok |  |
+| Bio Miracle Bokutte Upa (Japan) | ok | ok |  |
+| Bomberman (Japan) (Disk Writer) | ok | ok |  |
+| Breeder (Japan) | ok | ok |  |
+| Bubble Bobble (Japan) | ok | ok |  |
+| BurgerTime (Japan) (Disk Writer) | ok | ok |  |
+| Chitei Tairiku Ordola (Japan) | ok | ok |  |
+| Cleopatra no Mahou (Japan) | ok | ok |  |
+| Clu Clu Land (Japan) (En) (Disk Writer) | ok | ok |  |
+| Cocona World (Japan) | ok | ok |  |
+| Dandy - Zeuon no Fukkatsu (Japan) | ok | ok |  |
+| Dead Zone (Japan) | ok | ok |  |
+| Dig Dug (Japan) (Disk Writer) | ok | ok |  |
+| Dig Dug II (Japan) (Disk Writer) | ok | ok |  |
+| Dirty Pair - Project Eden (Japan) (Rev 1) (Disk Writer) | ok | ok |  |
+| Donkey Kong (Japan) (Disk Writer) | ok | ok |  |
+| Donkey Kong Jr. (Japan) (Disk Writer) | ok | ok |  |
+| Doremikko (Japan) | ok | ok |  |
+| Dr. Chaos - Jigoku no Tobira (Japan) | ok | ok |  |
+| Dracula II - Noroi no Fuuin (Japan) | ok | ok |  |
+| Druid - Kyoufu no Tobira (Japan) | ok | ok |  |
+| Egger Land (Japan) | ok | ok |  |
+| Egger Land - Souzou e no Tabidachi (Japan) (Disk Writer) | ok | ok |  |
+| Electrician (Japan) | ok | ok |  |
+| Esper Dream (Japan) (Rev 1) (Disk Writer) | ok | ok |  |
+| Exciting Baseball (Japan) | ok | ok |  |
+| Exciting Basket (Japan) | ok | ok |  |
+| Exciting Billiard (Japan) | ok | ok |  |
+| Exciting Soccer - Konami Cup (Japan) | ok | ok |  |
+| Fairytale (Japan) | ok | ok |  |
+| Falsion (Japan) | ok | ok |  |
+| Famicom Grand Prix - F1 Race (Japan) (DV 1) (Disk Writer) | ok | ok | one colour for the last 5 frames (a fade) |
+| Famicom Grand Prix II - 3D Hot Rally (Japan) (DV 8) (Disk Writer) (Famicom 3D System) | ok | ok |  |
+| Famicom Mukashibanashi - Shin Onigashima - Kouhen (Japan) | ok | ok |  |
+| Famicom Mukashibanashi - Shin Onigashima - Zenpen (Japan) (DV 2, 3) (Disk Writer) | ok | ok |  |
+| Famicom Mukashibanashi - Yuuyuuki - Kouhen (Japan) | ok | ok |  |
+| Famicom Mukashibanashi - Yuuyuuki - Zenpen (Japan) | ok | ok |  |
+| Famicom Tantei Club - Kieta Koukeisha - Kouhen (Japan) | ok | ok |  |
+| Famicom Tantei Club - Kieta Koukeisha - Zenpen (Japan) (DV 1, 3) | ok | ok |  |
+| Famicom Tantei Club Part II - Ushiro ni Tatsu Shoujo - Kouhen (Japan) (DV 3, 4) | ok | ok |  |
+| Famicom Tantei Club Part II - Ushiro ni Tatsu Shoujo - Zenpen (Japan) | ok | ok |  |
+| Family Composer (Japan) (Disk Writer) | ok | ok |  |
+| Famimaga Disk Vol. 1 - Hong Kong (Japan) | ok | ok |  |
+| Famimaga Disk Vol. 2 - Panic Space (Japan) (Disk Writer) | ok | ok |  |
+| Famimaga Disk Vol. 3 - All 1 (Japan) (Disk Writer) | ok | ok |  |
+| Famimaga Disk Vol. 4 - Clox (Japan) (Disk Writer) | ok | ok |  |
+| Famimaga Disk Vol. 5 - Puyo Puyo (Japan) (Disk Writer) | ok | ok |  |
+| Famimaga Disk Vol. 6 - Janken Disk Jou (Japan) (Disk Writer) | ok | ok |  |
+| Final Command - Akai Yousai (Japan) | ok | ok |  |
+| Fire Bam (Japan) | ok | ok |  |
+| Fire Rock (Japan) | ok | ok |  |
+| Fuuun Shourin Ken (Japan) | ok | ok |  |
+| Fuuun Shourin Ken - Ankoku no Maou (Japan) (Famicom 3D System) | ok | ok |  |
+| Galaga (Japan) (Disk Writer) | ok | ok |  |
+| Galaxian (Japan) (Disk Writer) | ok | ok |  |
+| Gall Force - Eternal Story (Japan) | ok | ok |  |
+| German Tanteidan MarinGumi - Maruhi Jigomar Sousa File (Japan) | ok | ok |  |
+| Ginga Denshou - Galaxy Odyssey (Japan) | ok | ok |  |
+| Gokuraku Yuugi - Game Tengoku (Japan) | ok | ok |  |
+| Golf (Japan) (Rev 1) | ok | ok |  |
+| Golf - Japan Course (Japan) (DV 2) | ok | ok |  |
+| Golf - US Course (Japan) (DV 2) (Disk Writer) | ok | ok |  |
+| Goonies (Japan) (Disk Writer) | ok | ok |  |
+| Green Beret (Japan) | ok | ok |  |
+| Gun.Smoke (Japan) | ok | ok | one colour for the last 6 frames (a fade) |
+| Gyruss (Japan) | ok | ok |  |
+| Halley Wars (Japan) | ok | ok |  |
+| Hao-kun no Fushigi na Tabi (Japan) | ok | ok |  |
+| Hikari Shinwa - Palthena no Kagami (Japan) (Rev 1) | ok | ok |  |
+| Hikaru Genji - Roller Panic (Japan) | ok | ok |  |
+| I Am a Teacher - Super Mario no Sweater (Japan) | ok | ok |  |
+| I Am a Teacher - Teami no Kiso (Japan) | ok | ok | one colour for the last 3 frames (a fade) |
+| Ice Climber (Japan) (Disk Writer) | ok | ok |  |
+| Ice Hockey (Japan) | ok | ok |  |
+| Idol Hotline - Nakayama Miho no Tokimeki High School (Japan) (DV 13) (Disk Writer) | ok | ok |  |
+| Igo - Kyuu Roban Taikyoku (Japan) | ok | ok |  |
+| Ishidou (Japan) (Disk Writer) | ok | ok |  |
+| Jikai Shounen Met Mag (Japan) | ok | ok |  |
+| Kaettekita Mario Bros. (Japan) (Disk Writer) | ok | ok |  |
+| Kalin no Tsurugi (Japan) | ok | ok |  |
+| Kamen Rider Black - Taiketsu Shadow Moon (Japan) | ok | ok |  |
+| Karate Champ (Japan) | ok | ok |  |
+| Kattobi! Douji (Japan) | ok | ok |  |
+| Kick and Run (Japan) | ok | ok |  |
+| Kick Challenger - Air Foot - Yasai no Kuni no Ashi Senshi (Japan) | ok | ok |  |
+| Kieta Princess (Japan) | ok | ok |  |
+| Kiki Kaikai - Dotou Hen (Japan) (Rev 1) (Disk Writer) | ok | ok |  |
+| Kinnikuman - Kinnikusei Oui Soudatsusen (Japan) (Rev 1) (Disk Writer) | ok | ok |  |
+| Knight Lore - Majou no Ookami Otoko (Japan) | ok | ok |  |
+| Knight Move (Japan) (Rev 1) (Disk Writer) | ok | ok |  |
+| Konamic Ice Hockey (Japan) | flagged | frozen | picture unchanged since frame 572 |
+| Konamic Tennis (Japan) | ok | ok | one colour for the last 4 frames (a fade) |
+| Koneko Monogatari - The Adventures of Chatran (Japan) | ok | ok |  |
+| Link no Bouken - The Legend of Zelda 2 (Japan) (Rev 1) (Collector's Edition) | ok | ok |  |
+| Lutter (Japan) (Disk Writer) | ok | ok |  |
+| Madou Senki - Deep Dungeon (Japan) (Rev 1) | ok | ok |  |
+| Maerchen Veil (Japan) | ok | ok |  |
+| Magma Project - Hacker (Japan) | ok | ok |  |
+| Mahjong (Japan) | ok | ok |  |
+| Mahjong Kazoku (Japan) | ok | ok |  |
+| Matou no Houkai - The Hero of Babel (Japan) | ok | ok |  |
+| Meikyuu Jiin Dababa (Japan) | ok | ok |  |
+| Metroid (Japan) (Rev 3) | ok | ok |  |
+| Michael English Daibouken (Japan) | ok | ok |  |
+| Moero TwinBee - Cinnamon Hakase wo Sukue! (Japan) (Rev 1) | ok | ok |  |
+| Monitor Puzzle Kineko, The - Kinetic Connection (Japan) | ok | ok |  |
+| Monitor Puzzle Kineko, The - Kinetic Connection II (Japan) (Disk Writer) | ok | ok |  |
+| Monty on the Run - Monty no Doki Doki Dai Dassou (Japan) | ok | ok |  |
+| Moonball Magic (Japan) (Disk Writer) | ok | ok | one colour for the last 4 frames (a fade) |
+| Namida no Soukoban Special (Japan) | ok | ok |  |
+| Nankin no Adventure (Japan) (Disk Writer) | ok | ok |  |
+| Nazo no Kabe - Block Kuzushi (Japan) | ok | ok |  |
+| Nazo no Murasamejou (Japan) | ok | ok |  |
+| Nazoler Land - Dainigou (Japan) | ok | ok |  |
+| Nazoler Land - Daisangou (Japan) | ok | ok |  |
+| Nazoler Land - Soukangou (Japan) | ok | ok |  |
+| Nazoler Land Special!! - Quiz Ou wo Sagase (Japan) | ok | ok |  |
+| Neunzehn - 19 (Japan) | ok | ok |  |
+| Omoikkiri Tanteidan HaadoGumi - Matenrou no Chousenjou (Japan) | ok | ok |  |
+| Othello (Japan) (DV 3, 5) (Disk Writer) | ok | ok |  |
+| Otocky (Japan) | ok | ok |  |
+| Pac-Man (Japan) (Disk Writer) | ok | ok |  |
+| Pachicom (Japan) (Disk Writer) | ok | ok |  |
+| Pachinko Grand Prix (Japan) | ok | ok |  |
+| Patlabor - The Mobile Police - Daini Shoutai Shutsudou seyo! (Japan) (Disk Writer) | ok | ok |  |
+| Pinball (Japan) (Disk Writer) | ok | ok |  |
+| Pro Golfer Saru - Kage no Tournament (Japan) | ok | ok |  |
+| Pro Wres (Japan) (En) | ok | ok |  |
+| Professional Mahjong Gokuu (Japan) | ok | ok |  |
+| Pulsar no Hikari - Space Wars Simulation (Japan) | ok | ok |  |
+| Putt Putt Golf (Japan) | ok | ok |  |
+| Puzzle Boys (Japan) (Disk Writer) | ok | ok |  |
+| Radical Bomber!! Jirai-kun (Japan) (Disk Writer) | ok | ok | one colour for the last 5 frames (a fade) |
+| Reflect World (Japan) | ok | ok |  |
+| Relics - Ankoku Yousai (Japan) | ok | ok |  |
+| Replicart (Japan) | ok | ok |  |
+| Risa no Yousei Densetsu (Japan) | ok | ok |  |
+| Roger Rabbit (Japan) | ok | ok |  |
+| Samurai Sword (Japan) | ok | ok |  |
+| Santa Claus no Takarabako (Japan) | ok | ok |  |
+| SD Gundam World - Gachapon Senshi - Scramble Wars (Japan) (Rev 1) | ok | ok |  |
+| SD Gundam World - Gachapon Senshi - Scramble Wars - Map Collection (Japan) (Disk Writer) | ok | ok |  |
+| Section-Z (Japan) | ok | ok |  |
+| Seiken Psychocalibur - Majuu no Mori Densetsu (Japan) | ok | ok |  |
+| Silviana - Ai Ippai no Little Angel (Japan) | ok | ok |  |
+| Smash Ping Pong (Japan) | ok | ok |  |
+| Soccer (Japan) | ok | ok |  |
+| Solomon no Kagi (Japan) (Disk Writer) | ok | ok |  |
+| Suishou no Dragon (Japan) | ok | ok |  |
+| Super Boy Allan (Japan) | ok | ok |  |
+| Super Lode Runner (Japan) | ok | ok |  |
+| Super Lode Runner II (Japan) (Disk Writer) | ok | ok |  |
+| Super Mario Bros. (Japan) | ok | ok | one colour for the last 5 frames (a fade) |
+| Super Mario Bros. 2 (Japan) (En) (DV 2) | ok | ok |  |
+| Super Mario Bros. 2 (Japan) (En) (Game & Watch - Super Mario Bros.) | ok | ok |  |
+| Tama & Friends - Sanchoume Daibouken (Japan) | ok | ok |  |
+| Tanigawa Kouji no Shougi Shinan II - Meijin e no Michi (Japan) | ok | ok |  |
+| Tanigawa Kouji no Shougi Shinan II - Meijin e no Michi - Shinban Tsumeshougi - Tsugi no Itte (Japan) (Disk Writer) | flagged | frozen | picture unchanged since frame 337 |
+| Tantei Jinguuji Saburou - Kiken na Futari - Kouhen (Japan) | flagged | frozen | picture unchanged since frame 337 |
+| Tantei Jinguuji Saburou - Kiken na Futari - Zenpen (Japan) | ok | ok |  |
+| Tantei Jinguuji Saburou - Shinjuku Chuuou Kouen Satsujin Jiken (Japan) (Rev 1) (Disk Writer) | ok | ok |  |
+| Tarot Uranai (Japan) | ok | ok |  |
+| Tennis (Japan) | ok | ok |  |
+| Time Twist - Rekishi no Katasumi de... - Kouhen (Japan) | ok | ok |  |
+| Time Twist - Rekishi no Katasumi de... - Zenpen (Japan) | ok | ok |  |
+| Titanic Mystery - Ao no Senritsu (Japan) | ok | ok |  |
+| Tobidase Daisakusen (Japan) (Famicom 3D System) | ok | ok |  |
+| Tooyama no Kinsan Space Chou - Mr. Gold (Japan) | ok | ok |  |
+| Topple Zip (Japan) | ok | ok |  |
+| Transformers - The Headmasters (Japan) | ok | ok |  |
+| TwinBee (Japan) (Disk Writer) | ok | ok |  |
+| Ultraman - Kaijuu Teikoku no Gyakushuu (Japan) (Disk Writer) | ok | ok |  |
+| Ultraman 2 - Shutsugeki Katokutai (Japan) | ok | ok |  |
+| Ultraman Club - Chikyuu Dakkan Sakusen (Japan) (Rev 1) | ok | ok |  |
+| Volleyball (Japan) | ok | ok |  |
+| Vs. Excitebike (Japan) (En) | ok | ok |  |
+| Wardner no Mori (Japan) | ok | ok | one colour for the last 2 frames (a fade) |
+| Winter Games (Japan) | ok | ok |  |
+| Wrecking Crew (Japan) (Disk Writer) | ok | ok |  |
+| Xevious (Japan) (Disk Writer) | ok | ok |  |
+| Youkai Yashiki (Japan) | ok | ok |  |
+| Yume Koujou - Doki Doki Panic (Japan) (DV 2) | ok | ok |  |
+| Yuu Maze (Japan) | ok | ok | one colour for the last 16 frames (a fade) |
+| Yuushi no Monshou - Deep Dungeon (Japan) (Rev 1) (Disk Writer) | ok | ok |  |
+| Zanac (Japan) | ok | ok |  |
+| Zelda no Densetsu - The Hyrule Fantasy (Japan) (Collector's Edition) | ok | ok |  |
 
 ## Compared with reference libretro cores
 
