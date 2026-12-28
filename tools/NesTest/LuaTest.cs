@@ -426,6 +426,7 @@ static partial class LuaTest
         CanvasTests(New);
         EditorTests(New);
         InputDisplayTests(New); // LuaTest.InputDisplay.cs
+        BarcodeTests(New);      // LuaTest.Barcode.cs: barcode.* on a Datach board
         DocsExampleTests();     // LuaTest.Docs.cs: the Lua manual's examples on nestest
         SystemTests();          // LuaTest.Systems.cs: Lua on the other systems
         MarginTests(New);       // LuaTest.Margins.cs: gui.margin, gui.reserve

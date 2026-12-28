@@ -27,7 +27,7 @@ public enum PadPartKind : byte { Case, Capsule, Screen, Cross }
 /// <summary>
 /// A simple, original vector drawing of one controller for the input display, per system: the NES pad (a rectangle), the Super NES
 /// pad (a capsule with four coloured face buttons and two shoulders), the Game Boy's button cluster, the Game Boy Advance
-/// (a wide capsule with shoulders), the Master System pad, the Game Gear, the Mega Drive six-button pad, the Virtual Boy pad, the Pokémon Mini, the Game &amp; Watch, the PC Engine pad and the MSX joystick. Buttons are placed by name (<see cref="Slots"/>); a button of the layout that the drawing has no
+/// (a wide capsule with shoulders), the Master System pad, the Game Gear, the Mega Drive six-button pad, the Virtual Boy pad, the Pokémon Mini, the Game &amp; Watch, the PC Engine pad, the MSX joystick and the Jissen Mahjong controller. Buttons are placed by name (<see cref="Slots"/>); a button of the layout that the drawing has no
 /// place for is drawn as a labelled pill under it, so any layout can be shown. No logos, no trademarks.
 /// </summary>
 public sealed class InputDisplayShape
@@ -166,6 +166,16 @@ public sealed class InputDisplayShape
          new("Space", PadSlotKind.Pill, 26, 27, 14, 4, "Space"), new("Return", PadSlotKind.Pill, 44, 27, 14, 4, "Ret")],
         26, 4);
 
+    /// <summary>The Jissen Mahjong controller (a generic drawing of its layout, NESdev wiki "Jissen Mahjong controller"): the 14
+    /// tile buttons A-N in a row along the top, Select and Start as small keys under the left end and the five calls (Kan, Pon,
+    /// Chii, Riichi, Ron: "KA", "PO", "CH", "RI", "RO") along the bottom row.</summary>
+    public static readonly InputDisplayShape JissenMahjong = new("Jissen Mahjong", 120, 31,
+        [new(PadPartKind.Case, 0, 0, 120, 31)],
+        [.. Enumerable.Range(0, 14).Select(i => new PadSlot(((char)('A' + i)).ToString(), PadSlotKind.Tab, 4 + i * 8, 4, 7, 9, ((char)('A' + i)).ToString())),
+         new("Select", PadSlotKind.Pill, 8, 21, 8, 4), new("Start", PadSlotKind.Pill, 20, 21, 8, 4),
+         new("Kan", PadSlotKind.Tab, 36, 18, 12, 9, "KA"), new("Pon", PadSlotKind.Tab, 50, 18, 12, 9, "PO"), new("Chii", PadSlotKind.Tab, 64, 18, 12, 9, "CH"),
+         new("Riichi", PadSlotKind.Tab, 78, 18, 12, 9, "RI"), new("Ron", PadSlotKind.Tab, 92, 18, 12, 9, "RO")]);
+
     /// <summary>A drawing described elsewhere (a plugin platform's <c>ControllerDrawing</c>).</summary>
     public static InputDisplayShape Custom(string name, float width, float height, PadPart[] parts, PadSlot[] slots, float labelX = float.NaN, float labelY = float.NaN) =>
         new(name, Math.Clamp(width, 1, 400), Math.Clamp(height, 1, 400), parts, slots, labelX, labelY);
@@ -185,9 +195,10 @@ public sealed class InputDisplayShape
         ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X or ConsoleSystem.SegaCd => MegaDrive,
         ConsoleSystem.PcEngine or ConsoleSystem.SuperGrafx or ConsoleSystem.PcEngineCd => PcEngine,
         ConsoleSystem.Msx or ConsoleSystem.Msx2 => Msx,
+        NesCore.JissenMahjong.SetupId => JissenMahjong,
         _ => Platforms.Find(system)?.Drawing,
     };
 
     /// <summary>Every drawing (tests).</summary>
-    public static IReadOnlyList<InputDisplayShape> All => [Nes, SuperNes, GameBoy, GameBoyAdvance, MasterSystem, GameGear, MegaDrive, VirtualBoy, PokemonMini, GameAndWatch, PcEngine, Msx];
+    public static IReadOnlyList<InputDisplayShape> All => [Nes, SuperNes, GameBoy, GameBoyAdvance, MasterSystem, GameGear, MegaDrive, VirtualBoy, PokemonMini, GameAndWatch, PcEngine, Msx, JissenMahjong];
 }

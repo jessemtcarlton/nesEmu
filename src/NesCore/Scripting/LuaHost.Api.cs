@@ -300,6 +300,7 @@ public sealed partial class LuaHost
         RegisterInputDisplay(g); // LuaHost.InputDisplay.cs (before the canvases, which offer gui.inputdisplay as a method)
         RegisterCanvas(g);  // LuaHost.Canvas.cs
         RegisterLayers(g);  // LuaHost.Layers.cs
+        RegisterBarcode(g); // LuaHost.Barcode.cs
     }
 
     void RegisterEmu(Table g)

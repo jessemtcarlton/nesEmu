@@ -189,25 +189,31 @@ public sealed class Mapper019 : BankedMapper
 }
 
 /// <summary>Bandai FCG / LZ93D50 (mapper 16, 159; NESdev "Bandai FCG board"). The LZ93D50 boards with a battery save to a
-/// serial EEPROM on an I2C bus: an X24C01 (128 bytes, mapper 159) or a 24C02 (256 bytes, mapper 16). The CPU drives SCL and SDA
-/// with $800D bits 5 and 6 and reads the EEPROM's SDA as bit 4 of $6000-$7FFF; the contents are kept in the first bytes of
-/// <see cref="Mapper.SaveRam"/>, so they are saved like battery RAM. Mapper 157 is the Datach Joint ROM System: unbanked CHR RAM
-/// and the main unit's 24C02; its barcode reader and Battle Rush's second EEPROM are not emulated. Mapper 153 (Famicom Jump II):
-/// 8 KiB battery WRAM enabled by $800D bit 5, unbanked CHR RAM, and $8000-$8003 bit 0 selecting the 256 KiB half of the PRG ROM.</summary>
+/// serial EEPROM on an I2C bus (<see cref="I2cEeprom"/>): an X24C01 (128 bytes, mapper 159) or a 24C02 (256 bytes, mapper 16).
+/// The CPU drives SCL and SDA with $800D bits 5 and 6 and reads the EEPROM's SDA as bit 4 of $6000-$7FFF; the contents are kept
+/// in the first bytes of <see cref="Mapper.SaveRam"/>, so they are saved like battery RAM. Mapper 157 is the Datach Joint ROM
+/// System (NESdev "INES Mapper 157"): unbanked CHR RAM, the main unit's 24C02, the barcode reader on bit 3 of $6000-$7FFF
+/// (<see cref="DatachBarcode"/>) and, on Battle Rush (NES 2.0 PRG-NVRAM of 128 bytes), the cartridge's X24C01 with its own
+/// SCL ($8000-$8003 bit 3), the SDA line shared, the two outputs ANDed; it is kept in the save after the main unit's 256 bytes.
+/// Mapper 153 (Famicom Jump II): 8 KiB battery WRAM enabled by $800D bit 5, unbanked CHR RAM, and $8000-$8003 bit 0 selecting
+/// the 256 KiB half of the PRG ROM.</summary>
 public sealed class Mapper016 : BankedMapper
 {
     int _latch, _counter;
     bool _enabled, _pending;
 
-    // the EEPROM: 0 none, 128 (X24C01: the first byte after a start is the word address and R/W) or 256 (24C02: a device byte
-    // 1010xxx R/W comes first, a write's next byte is the word address)
-    readonly int _eeprom;
     readonly bool _datach, _sram;
     int _inner, _outer;
-    bool _scl = true, _sda = true, _out = true;
-    int _phase, _bit, _shift, _address;
-    const int Idle = 0, Device = 1, Word = 2, Write = 3, Read = 4, Ignore = 5;
-    bool _ackClock, _sendingAck;
+    [StateNullable] readonly I2cEeprom? _eeprom;
+    /// <summary>Battle Rush's X24C01 on the cartridge (Datach only).</summary>
+    [StateNullable] readonly I2cEeprom? _external;
+    bool _sda = true, _extScl = true;
+
+    /// <summary>The Datach unit's barcode reader (mapper 157 only).</summary>
+    [StateNullable] public readonly DatachBarcode? Barcode;
+
+    /// <summary>Where the cartridge's X24C01 lives in <see cref="Mapper.SaveRam"/>: after the Datach unit's 24C02.</summary>
+    public const int ExternalEepromOffset = 256;
 
     public Mapper016(Nes nes, Cartridge cart) : base(nes, cart)
     {
@@ -219,20 +225,33 @@ public sealed class Mapper016 : BankedMapper
         // NESdev: Famicom Jump II freezes on a black screen when its WRAM is all zeros, as a new emulated save would be; real
         // SRAM that never held a save is not, so it starts at 0xFF (a loaded save replaces it)
         if (_sram) { UpdatePrg(); Array.Fill(PrgRam, (byte)0xFF); }
-        _eeprom = cart.MapperNumber == 159 ? 128 : _datach || (cart.HasBattery && cart.SubMapper != 4) ? 256 : 0;
+        int size = cart.MapperNumber == 159 ? 128 : _datach || (cart.HasBattery && cart.SubMapper != 4) ? 256 : 0;
+        if (size > 0) _eeprom = new I2cEeprom(size, 0);
+        if (_datach)
+        {
+            Barcode = new DatachBarcode();
+            if (cart.PrgNvramSize == 128) _external = new I2cEeprom(128, ExternalEepromOffset);
+        }
     }
     public override string Name => "Bandai FCG";
     public override bool Irq => _pending;
 
     public override void CpuCycle()
     {
+        Barcode?.Tick();
         if (!_enabled) return;
         if (_counter == 0) _pending = true;
         _counter = (_counter - 1) & 0xFFFF;
     }
 
     public override int CpuRead(ushort addr)
-        => _sram ? base.CpuRead(addr) : addr >= 0x6000 && addr < 0x8000 ? _eeprom == 0 ? 0x10 : (Nes.OpenBus & 0xEF) | (_out ? 0x10 : 0) : base.CpuRead(addr);
+    {
+        if (_sram || addr < 0x6000 || addr >= 0x8000) return base.CpuRead(addr);
+        if (_eeprom == null) return 0x10;
+        bool sda = _eeprom.Out && (_external?.Out ?? true);
+        if (Barcode == null) return (Nes.OpenBus & 0xEF) | (sda ? 0x10 : 0);
+        return (Nes.OpenBus & 0xE7) | (sda ? 0x10 : 0) | Barcode.Level << 3;
+    }
     public override int CpuPeek(ushort addr) => CpuRead(addr);
 
     protected override void WriteLowReg(ushort addr, byte value)
@@ -253,6 +272,12 @@ public sealed class Mapper016 : BankedMapper
             case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7:
                 if (_sram) { if ((addr & 4) == 0) { _outer = value & 1; UpdatePrg(); } }
                 else if (!_datach) SetChr1(addr & 7, value);
+                else if ((addr & 4) == 0 && _external != null)
+                {
+                    // the cartridge EEPROM's SCL is bit 3 of $8000-$8003 (the CHR A13 line of the board's CHR registers)
+                    _extScl = (value & 0x08) != 0;
+                    _external.Bus(_extScl, _sda, PrgRam);
+                }
                 break;
             case 8:
                 if (_sram) { _inner = value & 0xF; UpdatePrg(); }
@@ -264,76 +289,14 @@ public sealed class Mapper016 : BankedMapper
             case 0xC: _latch = (_latch & 0x00FF) | (value << 8); break;
             case 0xD:
                 if (_sram) PrgRamEnabled = (value & 0x20) != 0;
-                else if (_eeprom != 0) Bus((value & 0x20) != 0, (value & 0x40) != 0);
+                else if (_eeprom != null)
+                {
+                    _sda = (value & 0x40) != 0;
+                    _eeprom.Bus((value & 0x20) != 0, _sda, PrgRam);
+                    _external?.Bus(_extScl, _sda, PrgRam); // SDA is shared: a change of it with the cartridge's SCL high is a start or stop there
+                }
                 break;
         }
-    }
-
-    /// <summary>One change of the I2C lines. SDA falling while SCL is high is a start, rising while SCL is high a stop; data
-    /// moves MSB first, sampled while SCL rises and changed while it is low; the receiver pulls SDA low in the ninth clock to
-    /// acknowledge (the I2C protocol of the 24Cxx data sheets).</summary>
-    void Bus(bool scl, bool sda)
-    {
-        if (_scl && scl && _sda && !sda) { _phase = _eeprom == 128 ? Word : Device; _bit = 0; _shift = 0; _out = true; _ackClock = false; }
-        else if (_scl && scl && !_sda && sda) { _phase = Idle; _out = true; }
-        else if (!_scl && scl) Rise(sda);
-        else if (_scl && !scl) Fall();
-        _scl = scl; _sda = sda;
-    }
-
-    void Rise(bool sda)
-    {
-        if (_phase is Idle or Ignore) return;
-        if (_ackClock)
-        {
-            // in a read the master acknowledges each byte; without it the EEPROM stops sending
-            if (!_sendingAck && _phase == Read && sda) _phase = Ignore;
-            return;
-        }
-        if (_phase != Read && _bit < 8) { _shift = (_shift << 1) | (sda ? 1 : 0); _bit++; }
-    }
-
-    void Fall()
-    {
-        if (_phase is Idle or Ignore) { _out = true; return; }
-        var mem = PrgRam;
-        if (_ackClock)
-        {
-            // the ninth clock is over: release SDA, start the next byte
-            _ackClock = false; _out = true; _bit = 0; _shift = 0;
-            if (_phase == Read) { _shift = mem[_address]; _out = (_shift & 0x80) != 0; _bit = 1; }
-            return;
-        }
-        if (_phase == Read)
-        {
-            if (_bit < 8) { _out = (_shift & (0x80 >> _bit)) != 0; _bit++; }
-            else { _out = true; _ackClock = true; _sendingAck = false; _address = (_address + 1) % _eeprom; }
-            return;
-        }
-        if (_bit < 8) return;
-        // a whole byte received: act on it and acknowledge
-        int b = _shift & 0xFF;
-        bool ack = true;
-        switch (_phase)
-        {
-            case Device:
-                if ((b & 0xF0) != 0xA0) { ack = false; _phase = Ignore; }
-                else _phase = (b & 1) != 0 ? Read : Word;
-                break;
-            case Word when _eeprom == 128:
-                _address = (b >> 1) & 0x7F; _phase = (b & 1) != 0 ? Read : Write;
-                break;
-            case Word:
-                _address = b; _phase = Write;
-                break;
-            case Write:
-                mem[_address] = (byte)b;
-                int page = _eeprom == 128 ? 4 : 8; // a write wraps inside its page
-                _address = (_address & ~(page - 1)) | ((_address + 1) & (page - 1));
-                break;
-        }
-        if (ack) { _out = false; _ackClock = true; _sendingAck = true; }
-        else _out = true;
     }
 }
 
