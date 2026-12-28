@@ -3,8 +3,9 @@
 [Lua manual](index.md) | [API reference](reference.md) | [Mesen compatibility](reference-mesen.md) | [Documentation home](../index.md)
 
 Common scripts written for BizHawk or FCEUX run unchanged through the aliases and shims on this page
-(`src/NesCore/Scripting/LuaHost.Compat.cs` and `LuaHost.Tas.cs`). Like the rest of the API they address the **NES only**
-(see [Which systems](reference.md#which-systems)).
+(`src/NesCore/Scripting/LuaHost.Compat.cs` and `LuaHost.Tas.cs`). On the NES they address the NES as described here; on
+the other systems the memory, joypad, savestate and emu functions use that system's memory domains, buttons and state, and
+the NES-only parts raise "only on the NES" (see [Which systems](reference.md#which-systems)).
 
 ## mainmemory
 

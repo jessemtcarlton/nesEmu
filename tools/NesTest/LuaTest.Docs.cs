@@ -66,6 +66,10 @@ static partial class LuaTest
                 case "canvas.lua":
                     ok &= canvases == 1;
                     break;
+                case "fighting-moves.lua":
+                case "smrpg-battle.lua": // written for one console's games: on nestest they say so and end
+                    ok &= r.Out.Any(l => l.Contains("nothing to do here", StringComparison.Ordinal));
+                    break;
                 default:
                     break;
             }

@@ -63,11 +63,46 @@ sealed class GameView : Control
         var dest = new Rect(d.X / scale, d.Y / scale, d.W / scale, d.H / scale);
         using (context.PushRenderOptions(new RenderOptions { BitmapInterpolationMode = _composer.Smooth ? BitmapInterpolationMode.HighQuality : BitmapInterpolationMode.None }))
             context.DrawImage(_bitmap!, new Rect(0, 0, src.W, src.H), dest);
+        DrawScriptOverlay(context, host, o, (int)(bounds.Width * scale), (int)(bounds.Height * scale), scale);
         if (host.AlertActive)
         {
             double px = dest.Height / Math.Max(1, NesCore.Display.DisplayGeometry.ScreenRows(o));
             context.FillRectangle(AlertBrush, new Rect(dest.X, dest.Y, AlertSize * px, AlertSize * px));
         }
+    }
+
+    WriteableBitmap? _overlayBitmap;
+    uint[] _overlayPx = [];
+    NesCore.Scripting.OverlayFrame? _overlayDrawn;
+    int _overlayKey;
+
+    /// <summary>A Lua script's drawing over the picture (any system), rendered by the shared CPU renderer at the view's device
+    /// pixels, so text stays sharp; drawn again only when the script publishes a new frame or the view changes.</summary>
+    unsafe void DrawScriptOverlay(DrawingContext context, EmulatorHost host, NesCore.Display.DisplayOptions o, int vw, int vh, double scale)
+    {
+        var frame = host.Lua.Overlay;
+        if (vw <= 0 || vh <= 0) return;
+        var view = NesCore.Scripting.OverlayView.From(o, vw, vh);
+        NesCore.Scripting.ScriptMargins.Report(view); // gui.margin sizes
+        if (frame.IsEmpty) return;
+        int key = HashCode.Combine(vw, vh, view.DestX, view.DestY, view.DestW, view.DestH, view.CropLeft, view.CropTop);
+        if (_overlayBitmap == null || _overlayBitmap.PixelSize.Width != vw || _overlayBitmap.PixelSize.Height != vh)
+        {
+            _overlayBitmap?.Dispose();
+            _overlayBitmap = new WriteableBitmap(new PixelSize(vw, vh), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul);
+            _overlayDrawn = null;
+        }
+        if (!ReferenceEquals(frame, _overlayDrawn) || key != _overlayKey)
+        {
+            if (_overlayPx.Length != vw * vh) _overlayPx = new uint[vw * vh];
+            NesCore.Scripting.OverlayRenderer.Render(frame, view, _overlayPx);
+            using (var fb = _overlayBitmap.Lock())
+                for (int y = 0; y < vh; y++)
+                    new ReadOnlySpan<uint>(_overlayPx, y * vw, vw).CopyTo(new Span<uint>((byte*)fb.Address + (long)y * fb.RowBytes, vw));
+            _overlayDrawn = frame;
+            _overlayKey = key;
+        }
+        context.DrawImage(_overlayBitmap, new Rect(0, 0, vw, vh), new Rect(0, 0, vw / scale, vh / scale));
     }
 
     /// <summary>Copies the composer's source rectangle into the bitmap (opaque BGRA: 0xFFRRGGBB as little-endian words).</summary>
@@ -95,6 +130,8 @@ sealed class GameView : Control
         _session.Host.FrameReady -= OnFrameReady;
         _bitmap?.Dispose();
         _bitmap = null;
+        _overlayBitmap?.Dispose();
+        _overlayBitmap = null;
         base.OnDetachedFromVisualTree(e);
     }
 }

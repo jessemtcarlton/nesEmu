@@ -2,11 +2,14 @@
 
 [Lua manual](index.md) | [API reference](reference.md) | [Documentation home](../index.md)
 
-Seven scripts in [examples/](examples/), each showing one kind of tool. They are written for any NES game and set up for
+Nine scripts in [examples/](examples/). Seven show one kind of tool each; they are written for any NES game and set up for
 **nestest** (a widely used 6502 CPU test ROM with a menu), because that is the ROM the test suite runs them on:
 `NesTest luatest` loads every `examples/*.lua` against `testroms/other/nestest.nes`, runs 300 to 360 frames with a little
 controller input, stops the script and fails if a Lua error occurred or a script did not produce its expected result
-(listed under each example). Change the addresses at the top of a script to use it with another game.
+(listed under each example). Change the addresses at the top of a script to use it with another game. The other two are
+complete helpers for particular games: [smrpg-battle.lua](#smrpg-battlelua-a-battle-helper-for-super-mario-rpg) for one
+Super NES game, and [fighting-moves.lua](#fighting-moveslua-move-lists-beside-the-picture) for twelve fighting games on
+the Super NES and the Mega Drive.
 
 To try one: open the Lua window (Tools > Lua Script Window, or Game > Lua script… on Android), open the file, and it starts.
 
@@ -141,6 +144,93 @@ search: start is accepted after 0 frame(s), i.e. on frame 21 (accepted delays: 0
 ```
 
 Test: runs 360 frames; the `search: start is accepted after` line must be printed.
+
+## smrpg-battle.lua: a battle helper for Super Mario RPG
+
+[smrpg-battle.lua](examples/smrpg-battle.lua) is written for one game: **Super Mario RPG: Legend of the Seven Stars** (Super
+NES, USA). Load the game, open the Lua window and open the script; it checks the cartridge's title and does nothing on any
+other game. It only reads memory, so it changes nothing in the game.
+
+During a battle it draws:
+
+* **a panel at the top left**, under Mario's HP box, over the back wall: one line per party member (`Mario 20/20`), the
+  party's flower points (`FP 10/10`), then two lines per enemy: `E1 10/10` (HP and max HP; orange, red below a quarter, grey
+  when defeated) and ` A1 D8 M0/1 S10 E0` (attack, defence, magic attack / magic defence, speed, evade %). The game's
+  damage is attack minus defence before the timed-hit bonus: Mario's attack 20 against a Terrapin's defence 8 is the 12 on
+  screen.
+* **a timed-hit cue at the top right**: a flashing **PRESS A** while the timing window of a timed hit is open, then the
+  game's own result: **PERFECT! x2**, **Timed hit! x1.5** or **missed**.
+
+How the cue works: the game records the joypad in a ring buffer in the cartridge's BW-RAM (`$40:3E00`) and checks it when
+the hit lands; it restarts the ring (the index at I-RAM `$4C`, `$304C` on the bus, back to 0) when the window opens and
+again when the hit lands. The script shows **PRESS A** from the first restart to the second and then reads the result byte
+(`$7E00B0`: `$FF` none, `$00` good, `$01` perfect).
+
+What was checked, in BeamRacer with the USA cartridge, driving the first battle in Bowser's Keep (three Terrapins) with
+`NesTest luarun` and a driver script that presses A on a chosen frame, and looking at the saved pictures:
+
+| press A | damage on screen | result byte | the script shows |
+|---|---|---|---|
+| in the middle of the window (its 9th to 15th frame of 23) | 24 | `$01` | PERFECT! x2 |
+| early in the window (first to 8th frame) or late (16th to 23rd) | 18 | `$00` | Timed hit! x1.5 |
+| before the window or after the hit | 12 | `$FF` | missed |
+
+HP values were checked against the hits (a Terrapin from 10 to 0, Mario from 20 to 19 and 18), the battle flag
+(`$7E000F` = `$C2`) through a whole battle and back to the field, where the script draws nothing.
+
+Left out or not checked (marked in the script's header): timed blocks while an enemy attacks (the game does not restart the
+ring then, and the early enemies' 1-point hits cannot show a block), the special attacks and the other characters' weapons
+(the cue should work for any timed action that uses the ring, but only Mario's punch was tested), and the names of party
+members other than Mario.
+
+Test: `NesTest luatest` runs it on nestest like the other examples, where it prints that it is for Super Mario RPG and ends.
+
+## fighting-moves.lua: move lists beside the picture
+
+[fighting-moves.lua](examples/fighting-moves.lua) shows the special moves of both players' characters while you play a
+fighting game: player 1's list in the bar to the left of the picture, player 2's in the bar to the right, drawn with
+`gui.margin`. It asks the app for bars at least 200 pixels wide on both sides with `gui.reserve` (in a window that is not
+wide enough the picture shrinks a little; the room is given back when the script stops). It reads the character numbers
+every frame, so the lists change when a player picks another character, and they stay with the player when the fighters
+cross sides. With a TV or handheld frame on, or a window too narrow for text, it shows only the two names over the
+picture. It only reads memory.
+
+It finds the game by the name in the cartridge header (Super NES `$00FFC0`, Mega Drive `$000150`); on another game it says
+so and ends.
+
+| system | game (cartridge tested) | P1 / P2 character byte | characters seen with their number |
+|---|---|---|---|
+| Super NES | Street Fighter II (USA) | `$7E0CD1` / `$7E0ED1` | Ryu, E.Honda, Blanka, Guile, Ken, Dhalsim |
+| Super NES | Street Fighter II Turbo (USA) (Rev 1) | `$7E05D1` / `$7E07D1` | all 12 (as player 1; player 2 only Zangief) |
+| Super NES | Super Street Fighter II (USA) (Rev 1) | `$7E05D1` / `$7E0811` | 12 of 16 |
+| Super NES | Mortal Kombat (USA) (Rev 1) | `$7E0026` / `$7E0028` | 6 of 7 (not Liu Kang) |
+| Super NES | Mortal Kombat II (USA) (Rev 1) | `$7E3332` / `$7E3334` | 7 of 12 |
+| Super NES | Mortal Kombat 3 (USA) | `$7E39AC` / `$7E39AE` | 12 of 15 (not Sub-Zero, Nightwolf, Smoke) |
+| Super NES | Ultimate Mortal Kombat 3 (USA) | `$7E52C8` / `$7E52CA` | 13 (the select screen's top two rows) |
+| Super NES | Killer Instinct (USA) (Rev 1) | `$7E024E` / `$7E0252` | all 10 |
+| Mega Drive | Street Fighter II' Special Champion Edition (USA) | `$FF81DB` / `$FF845B` | 9 of 12 |
+| Mega Drive | Mortal Kombat (World) | `$FFABCD` / `$FFABCF` | all 7 |
+| Mega Drive | Mortal Kombat II (World) | `$FFAB87` / `$FFAB89` | 10 of 12 |
+| Mega Drive | Mortal Kombat 3 (USA) | `$FF9F19` / `$FF9F1B` | 10 |
+
+How the bytes were found, black-box in BeamRacer: `NesTest luarun` with a driver script that steps through the menus with
+`joypad.set`, picks characters by moving the cursor (player 2 joins with Start in the 2-player modes), waits for the fight
+and prints all of work RAM; a small comparison of the dumps kept the byte that matched the names in the game's health bars
+in every fight. The table in the script's header lists, for each game, which numbers were seen and which follow the same
+numbering in a sibling game (the Street Fighter games number their fighters alike, Mega Drive MK3 and Super NES UMK3
+alike; Super NES MK3 numbers them differently). A character whose number is not in the table is shown as
+`character n (not in the table)`.
+
+The move lists are ours, written in short form from the games' best-known special moves; they were not each tried in the
+games (unverified), and a list holds only the moves of that game's edition (Chun-Li's fireball from Turbo on, for
+example). Directions are for a character facing right. Each bar ends with a key to the notation.
+
+Not supported: Street Fighter Alpha 2 and the Mega Drive Super Street Fighter II and Ultimate Mortal Kombat 3 (not looked
+at); bosses (Goro, Shao Kahn, Eyedol and the like), hidden characters and the MK3 / UMK3 fighters whose numbers were not
+seen.
+
+Test: `NesTest luatest` runs it on nestest like the other examples, where it prints that this is not a supported game and
+ends. The pictures of the twelve games were checked by eye in `NesTest luarun ... --view 1280x720` runs.
 
 ## Writing your own
 

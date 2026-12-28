@@ -203,7 +203,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         lock (EmuLock)
         {
             StopMovieLocked();
-            Lua.Stop();
+            Lua.GameLoading(NesCore.Systems.ConsoleSystem.Nes); // a running script carries on with another NES game
             SaveBattery();
             if (!NesActive) LeaveCartCore();
             ApplyRevisionsForLoad(cart);
@@ -525,7 +525,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     {
         if (NesActive) { Nes.ApplyInput(Movies.Process(Lua.BeforeFrame(FillSampler()))); return; }
         Nes.Watch.ApplyTo(_core, Netplay != null || Hardcore); // RAM search freezes (the NES applies its own)
-        ApplyCoreInput(Movies.Process(ForCore(FillSampler())));
+        ApplyCoreInput(Movies.Process(Lua.BeforeFrame(ForCore(FillSampler())))); // scripts run on every system
     }
 
     PortInput FillSampler()

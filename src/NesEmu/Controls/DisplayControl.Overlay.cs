@@ -19,8 +19,9 @@ public sealed unsafe partial class DisplayControl
     {
         var frame = _host.Lua.Overlay;
         var input = _host.InputDisplay.Frame(_host.Core, o); // cached per input state: the same object while nothing changes
-        if (frame.IsEmpty && input.IsEmpty) return;
         int w = ClientSize.Width, h = ClientSize.Height;
+        if (w > 0 && h > 0) ScriptMargins.Report(OverlayView.From(o, w, h)); // gui.margin sizes
+        if (frame.IsEmpty && input.IsEmpty) return;
         if (w <= 0 || h <= 0) return;
         int key = HashCode.Combine(o.Aspect, o.IntegerScaling, o.CropLeft, o.CropTop, o.CropRight, o.CropBottom, o.Rotation);
         if (!ReferenceEquals(frame, _ovFrame) || !ReferenceEquals(input, _ovInput) || w != _ovW || h != _ovH || key != _ovKey || _ovBmp == null)

@@ -332,6 +332,7 @@ public sealed unsafe partial class EmulatorHost
     {
         var frame = Lua.Overlay;
         var input = InputDisplay.Frame(_core, o); // the input display, drawn like a script's overlay (cached per input state)
+        if (sw > 0 && sh > 0) ScriptMargins.Report(OverlayView.From(o, sw, sh)); // gui.margin sizes
         if (frame.IsEmpty && input.IsEmpty) return;
         int key = HashCode.Combine(o.Aspect, o.IntegerScaling, o.CropLeft, o.CropTop, o.CropRight, o.CropBottom, o.ActiveTvFrame, o.Rotation);
         if (!ReferenceEquals(frame, _glOvFrame) || !ReferenceEquals(input, _glOvInput) || sw != _luaW || sh != _luaH || key != _glOvKey || _luaBuf == null)

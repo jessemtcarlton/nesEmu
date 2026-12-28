@@ -192,7 +192,8 @@ public sealed partial class GameBoy
     {
         Tick();
         if (addr == 0xFF00) _joypadPolled = true;
-        return Read(addr);
+        byte v = Read(addr);
+        return _hookAccess ? HookRead(addr, v) : v; // Lua (GameBoy.Scripting.cs)
     }
 
     /// <summary>A read cycle whose address register is also incremented or decremented in the same cycle (DMG OAM bug).</summary>
@@ -200,13 +201,15 @@ public sealed partial class GameBoy
     {
         Tick();
         if (!_cgbHardware && addr >= 0xFE00 && addr < 0xFF00 && Ppu.OamBugRowActive) { Ppu.OamBugReadIncDec(); return 0xFF; }
-        return Read(addr);
+        byte v = Read(addr);
+        return _hookAccess ? HookRead(addr, v) : v;
     }
 
     internal void CpuWrite(ushort addr, byte value)
     {
         Tick();
         Write(addr, value);
+        if (_hookAccess) HookWrite(addr, value);
     }
 
     internal void CpuIdle() => Tick();

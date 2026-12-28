@@ -81,15 +81,17 @@ Remove Windows notification registration** first: it deletes the one registry ke
 it opens games (File > Open game…, File > Library…, or a game on the command line), runs the games through the same
 emulation host, cores and settings as the Windows app (its selftest has run the NES, Game Boy, Mega Drive, Sega CD, PC
 Engine, Super NES, Game Boy Advance, Atari 800XL and Atari 2600; the other systems are unverified in this app), and has the
-File, Emulation, View and Help menus: save states and slots, the auto state, Close game, pause, frame advance, reset, fast
+File, Emulation, View, Tools and Help menus: save states and slots, the auto state, Close game, pause, frame advance, reset, fast
 forward, slow motion, speed, rewind, the picture filters and scaling, the Atari computers' model, video and OS choices,
-and Help > BeamRacer help (F1): the same built-in help as the Windows app, with its contents, search, links, **Back** and
+Tools > Run a Lua script… (pick a `.lua` file; the script runs on any system and draws over the picture; errors go to the
+status line), Restart and Stop the Lua script (see [Lua: getting started](../lua/getting-started.md); there is no script
+editor or console window here), and Help > BeamRacer help (F1): the same built-in help as the Windows app, with its contents, search, links, **Back** and
 **Forward** (Alt+Left, Alt+Right or the mouse's back and forward buttons; Alt+Home goes to the contents, Ctrl+F to the
 search box). Tab and Shift+Tab move between the page's links and Enter follows one. F1 in the Library opens this section;
 elsewhere it opens the start of the manual.
 Keys and controller buttons follow the bindings in the settings; SDL gamepads are read, with rumble (unverified: no
 controller tested yet). It has no dialogs for controllers, display, sound or firmware yet, no netplay, movies, achievements,
-Lua, debugger or video recording.
+Lua editor, debugger or video recording.
 
 Build it with the .NET 11 SDK from the repository root (`-r linux-x64`, `-r osx-arm64` or `-r win-x64`):
 

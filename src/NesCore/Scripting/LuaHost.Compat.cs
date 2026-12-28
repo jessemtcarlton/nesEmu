@@ -12,6 +12,8 @@ public sealed partial class LuaHost
     sealed class Domain
     {
         public string Name = "";
+        /// <summary>The memory space's own name ("wram") on systems other than the NES.</summary>
+        public string Raw = "";
         public int Size;
         public Func<int, byte> Read = _ => 0;
         public Action<int, byte>? Write;
@@ -25,6 +27,7 @@ public sealed partial class LuaHost
     readonly Dictionary<string, byte[]> _memStates = new();
     Domain[] _domains = Array.Empty<Domain>();
     Domain _domain = null!;
+    Domain? _mainDomain;
     bool _warnedImage;
 
     void ResetCompat()
@@ -116,14 +119,14 @@ public sealed partial class LuaHost
             if (!_inMain) throw new ScriptRuntimeException("emu.yield() can only be called from the script's main body");
             return DynValue.NewYieldReq(new[] { DynValue.NewString(FrameTag) });
         });
-        Fn(emu, "getsystemid", a => DynValue.NewString("NES"));
-        Fn(emu, "getdisplaytype", a => DynValue.NewString(_nes.Cart?.Region == Region.Pal ? "PAL" : "NTSC"));
+        Fn(emu, "getsystemid", a => DynValue.NewString(BizSystemId(Core.System)));
+        Fn(emu, "getdisplaytype", a => DynValue.NewString(OnNes ? (_nes.Cart?.Region == Region.Pal ? "PAL" : "NTSC") : Core.FrameRate < 55 ? "PAL" : "NTSC"));
         Fn(emu, "totalexecutedcycles", a => D(_nes.CycleCount));
-        Fn(emu, "softreset", a => { RequireWritable("emu.softreset"); _nes.Reset(); return DynValue.Nil; });
-        Fn(emu, "poweron", a => { RequireWritable("emu.poweron"); _nes.PowerOn(); return DynValue.Nil; });
+        Fn(emu, "softreset", a => { RequireWritable("emu.softreset"); Core.Reset(); return DynValue.Nil; });
+        Fn(emu, "poweron", a => { RequireWritable("emu.poweron"); Core.PowerOn(); return DynValue.Nil; });
         foreach (var noop in new[] { "limitframerate", "minimizeframeskip", "setrenderplanes", "frameskip", "displayvsync", "setrenderplanes" })
             Fn(emu, noop, a => DynValue.Nil);
-        Fn(emu, "emulating", a => B(_nes.IsLoaded));
+        Fn(emu, "emulating", a => B(Core.IsLoaded));
 
         // ---------------------------------------------------------------- memory domains (BizHawk)
         BuildDomains();
@@ -146,9 +149,10 @@ public sealed partial class LuaHost
         mem["register"] = mem["registerwrite"]; // FCEUX 2.0 name
         var main = NewTable();
         g["mainmemory"] = main;
-        RegisterBizMemory(main, _domains[0]);
-        Fn(main, "getname", a => DynValue.NewString(_domains[0].Name));
-        Fn(main, "getcurrentmemorydomainsize", a => D(_domains[0].Size));
+        var mainDom = OnNes ? _domains[0] : _mainDomain ?? _domain; // BizHawk: the console's main RAM
+        RegisterBizMemory(main, mainDom);
+        Fn(main, "getname", a => DynValue.NewString(mainDom.Name));
+        Fn(main, "getcurrentmemorydomainsize", a => D(mainDom.Size));
 
         // ---------------------------------------------------------------- event (BizHawk)
         var ev = NewTable();
@@ -184,8 +188,8 @@ public sealed partial class LuaHost
         Fn(client, "unpause", a => { _env.Paused = false; return DynValue.Nil; });
         Fn(client, "togglepause", a => { _env.Paused = !_env.Paused; return DynValue.Nil; });
         Fn(client, "ispaused", a => B(_env.Paused));
-        Fn(client, "screenwidth", a => D(Ppu.Width));
-        Fn(client, "screenheight", a => D(Ppu.Height));
+        Fn(client, "screenwidth", a => D(PictureWidth));
+        Fn(client, "screenheight", a => D(PictureHeight));
         client["bufferwidth"] = client["screenwidth"]; client["bufferheight"] = client["screenheight"];
         Fn(client, "getversion", a => DynValue.NewString("BeamRacer"));
         Fn(client, "speedmode", a => { _env.SpeedPercent = Math.Clamp(Int(a, 0, "speedmode"), 0, 1000); return DynValue.Nil; });
@@ -273,9 +277,9 @@ public sealed partial class LuaHost
         g["memorysavestate"] = ms;
         Fn(ms, "savecorestate", a =>
         {
-            if (!_nes.IsLoaded) throw new ScriptRuntimeException("no ROM loaded");
+            if (!Core.IsLoaded) throw new ScriptRuntimeException("no ROM loaded");
             string id = Guid.NewGuid().ToString();
-            _memStates[id] = _nes.SaveState();
+            _memStates[id] = Core.SaveState();
             return DynValue.NewString(id);
         });
         Fn(ms, "loadcorestate", a =>
@@ -285,7 +289,7 @@ public sealed partial class LuaHost
             var why = _env.StateLoadBlocked();
             if (why != null) throw new ScriptRuntimeException("loadcorestate: " + why);
             if (!_memStates.TryGetValue(Str(a, 0, "loadcorestate"), out var data)) throw new ScriptRuntimeException("loadcorestate: unknown state id");
-            _nes.LoadState(data);
+            Core.LoadState(data);
             _env.StateLoaded();
             return DynValue.Nil;
         });
@@ -473,6 +477,7 @@ public sealed partial class LuaHost
 
     void BuildDomains()
     {
+        if (!OnNes) { BuildCoreDomains(); return; } // the running core's memory spaces (LuaHost.Systems.cs)
         var list = new List<Domain>
         {
             new() { Name = "RAM", Size = 0x800, Read = a => _nes.Ram[a & 0x7FF], Write = (a, v) => _nes.Ram[a & 0x7FF] = v },
@@ -491,6 +496,13 @@ public sealed partial class LuaHost
     Domain? FindDomain(string name)
     {
         string n = name.Trim();
+        if (!OnNes)
+        {
+            if (n.Equals("Main RAM", StringComparison.OrdinalIgnoreCase)) return _mainDomain;
+            if (n.Equals("bus", StringComparison.OrdinalIgnoreCase) || n.Equals("cpu", StringComparison.OrdinalIgnoreCase)) n = "System Bus";
+            if (n.Equals("CARTRAM", StringComparison.OrdinalIgnoreCase) || n.Equals("Battery RAM", StringComparison.OrdinalIgnoreCase) || n.Equals("SAVE", StringComparison.OrdinalIgnoreCase)) n = "SRAM";
+            return _domains.FirstOrDefault(d => d.Name.Equals(n, StringComparison.OrdinalIgnoreCase) || d.Raw.Equals(n, StringComparison.OrdinalIgnoreCase));
+        }
         if (n.Equals("Battery RAM", StringComparison.OrdinalIgnoreCase) || n.Equals("PRG RAM", StringComparison.OrdinalIgnoreCase) || n.Equals("SRAM", StringComparison.OrdinalIgnoreCase)) n = "WRAM";
         if (n.Equals("Main RAM", StringComparison.OrdinalIgnoreCase)) n = "RAM";
         if (n.Equals("CIRAM", StringComparison.OrdinalIgnoreCase)) n = "CIRAM (nametables)";
@@ -586,11 +598,12 @@ public sealed partial class LuaHost
     /// <summary>event.onmemorywrite/read/execute(fn, [address], [name], [domain]); a nil address = every address.</summary>
     string AddBusEvent(CallbackArguments a, string fnName, int bit)
     {
+        RequireBusHooks("event." + fnName);
         var fn = Callable(a, 0, fnName);
         int lo = 0, hi = 0xFFFF;
         if (!a[1].IsNil()) { lo = hi = Int(a, 1, fnName) & 0xFFFF; }
         string? name = OptName(a, 2);
-        if (a[3].Type == DataType.String)
+        if (a[3].Type == DataType.String && OnNes)
         {
             var d = FindDomain(a[3].String);
             if (d?.Name == "WRAM") { lo += 0x6000; hi = Math.Min(hi + 0x6000, 0x7FFF); }
@@ -605,6 +618,7 @@ public sealed partial class LuaHost
 
     string AddExecAll(CallbackArguments a)
     {
+        RequireBusHooks("event.onmemoryexecuteany");
         var fn = Callable(a, 0, "onmemoryexecuteany");
         var h = new Hook { Lo = 0, Hi = 0xFFFF, Fn = fn };
         _ex = _ex.Append(h).ToArray(); RebuildExec();
@@ -625,6 +639,7 @@ public sealed partial class LuaHost
     /// <summary>Buttons of a port: FCEUX keys (A B select start up down left right), BizHawk capitalised keys, optional "P1 " prefix.</summary>
     Table PadTable(int port, string prefix, bool capsOnly = false)
     {
+        if (!OnNes) return CorePadTable(port, prefix, capsOnly); // the system's own button names (LuaHost.Systems.cs)
         byte b = _nes.Pads[port - 1].Buttons;
         var t = NewTable();
         for (int i = 0; i < 8; i++)
@@ -641,6 +656,7 @@ public sealed partial class LuaHost
     {
         if (_env.NetplayActive) throw new ScriptRuntimeException("joypad.set is disabled during netplay");
         if (_env.WriteBlocked() is { } why) throw new ScriptRuntimeException("joypad.set is " + why);
+        if (!OnNes) { CoreJoypadSet(a); return; } // LuaHost.Systems.cs
         Table tb; int port;
         if (a[0].Type == DataType.Table) { tb = a[0].Table; port = a[1].IsNil() ? 1 : Math.Clamp(Int(a, 1, "set"), 1, 4); }
         else { port = Math.Clamp(Int(a, 0, "set"), 1, 4); tb = a[1].Type == DataType.Table ? a[1].Table : throw BadArg(1, "set", "table", a[1]); }

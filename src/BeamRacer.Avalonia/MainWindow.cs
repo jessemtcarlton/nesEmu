@@ -185,6 +185,24 @@ sealed class MainWindow : Window, IAppUi
         }
     }
 
+    public async void OpenLuaDialog()
+    {
+        try
+        {
+            var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                Title = "Run a Lua script",
+                AllowMultiple = false,
+                FileTypeFilter = [new FilePickerFileType("Lua script (*.lua)") { Patterns = ["*.lua"] }, FilePickerFileTypes.All],
+            }).ConfigureAwait(true);
+            if (files.Count > 0 && files[0].TryGetLocalPath() is { } path) _commands.RunLua(path);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            Status("Lua script: " + e.Message);
+        }
+    }
+
     public void ShowLibrary() => new LibraryWindow(_session, _commands).Show(this);
 
     HelpWindow? _help;

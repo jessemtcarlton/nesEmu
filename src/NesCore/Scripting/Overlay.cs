@@ -3,7 +3,9 @@ namespace NesCore.Scripting;
 public enum OverlayKind : byte { Rect, Line, Pixel, Circle, Text, Image }
 
 /// <summary>Coordinate space of an overlay command: NES pixels (follow crop/scale), view pixels (negative = from the right/bottom edge), or an anchor inside the picture.</summary>
-public enum OverlaySpace : byte { Nes, Screen, Hud }
+/// <summary>Where a command's coordinates are: the console's picture, the whole view (output pixels), the HUD anchors, or one
+/// of the bars beside the picture (output pixels from the bar's top-left; <see cref="ScriptMargins"/>).</summary>
+public enum OverlaySpace : byte { Nes, Screen, Hud, MarginLeft, MarginRight, MarginTop, MarginBottom }
 
 /// <summary>Hud anchors (<see cref="OverlayCmd.Anchor"/>): consecutive commands with the same anchor stack automatically.</summary>
 public enum HudAnchor : byte { None, TopLeft, TopRight, BottomLeft, BottomRight, Top, Bottom, Center }
