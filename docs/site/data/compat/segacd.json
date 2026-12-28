@@ -1,381 +1,381 @@
 {
   "set": "segacd",
-  "name": "Sega CD / Mega-CD",
-  "date": "2026-12-23",
-  "tool": "NesTest compat, 60 s per game, scripted input",
+  "name": "Sega CD / Mega-CD (built-in BIOS)",
+  "date": "2026-12-28",
+  "tool": "NesTest compat, 60 s per game, scripted input, built-in BIOS",
   "source": "NesTest compat --json",
   "games": [
     {
       "title": "Advanced Dungeons & Dragons - Eye of the Beholder",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 90 bios built-in sub PC 00104C 1.29 ms/frame (worst 20.0)"
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios built-in sub PC 005F7C 2.23 ms/frame (worst 27.2)"
     },
     {
       "title": "Adventures of Batman & Robin, The",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 90 bios built-in sub PC 001030 1.80 ms/frame (worst 12.0)"
+      "reason": "picture unchanged since frame 90 bios built-in sub PC 001030 2.11 ms/frame (worst 10.4)"
     },
     {
       "title": "Adventures of Willy Beamish, The",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 90 bios built-in sub PC 00C220 1.80 ms/frame (worst 8.7)"
+      "reason": "picture unchanged since frame 90 bios built-in sub PC 00C220 1.99 ms/frame (worst 16.4)"
     },
     {
       "title": "After Burner III",
       "status": "ok",
       "check": "ok",
-      "reason": "bios built-in sub PC 00B340 2.00 ms/frame (worst 3.8)"
+      "reason": "bios built-in sub PC 010006 2.22 ms/frame (worst 24.2)"
     },
     {
       "title": "AH-3 Thunderstrike",
       "status": "ok",
       "check": "ok",
-      "reason": "bios built-in sub PC 001030 1.83 ms/frame (worst 3.5)"
+      "reason": "bios built-in sub PC 001030 1.98 ms/frame (worst 23.1)"
     },
     {
       "title": "Amazing Spider-Man vs. The Kingpin, The",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 232 bios built-in sub PC 00C39E 1.91 ms/frame (worst 3.1)"
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios built-in sub PC 00C39A 2.53 ms/frame (worst 32.1)"
     },
     {
       "title": "Android Assault - The Revenge of Bari-Arm",
       "status": "ok",
       "check": "ok",
-      "reason": "bios built-in sub PC 0061F0 1.95 ms/frame (worst 3.1)"
+      "reason": "bios built-in sub PC 0061EC 2.18 ms/frame (worst 28.1)"
     },
     {
       "title": "Batman Returns",
       "status": "ok",
       "check": "ok",
-      "reason": "display off at end bios built-in sub PC 064EFE 2.05 ms/frame (worst 4.3)"
+      "reason": "display off at end bios built-in sub PC 064F06 2.22 ms/frame (worst 13.7)"
     },
     {
       "title": "Championship Soccer '94",
       "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 90 bios built-in sub PC 006334 1.71 ms/frame (worst 2.5)"
+      "check": "blank-end",
+      "reason": "one colour since frame 156 bios built-in sub PC 00A760 1.62 ms/frame (worst 2.7)"
     },
     {
       "title": "Dark Wizard",
       "status": "ok",
       "check": "ok",
-      "reason": "bios built-in sub PC 006B7A 1.48 ms/frame (worst 2.1)"
+      "reason": "bios built-in sub PC 006B7A 1.51 ms/frame (worst 2.6)"
     },
     {
       "title": "Demolition Man",
       "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 90 bios built-in sub PC 001030 1.87 ms/frame (worst 2.3)"
+      "check": "blank-end",
+      "reason": "one colour since frame 2117 bios built-in sub PC 005F34 2.02 ms/frame (worst 12.6)"
     },
     {
       "title": "Dragon's Lair",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 137 bios built-in sub PC 00934E 1.84 ms/frame (worst 2.8)"
+      "reason": "one colour since frame 137 bios built-in sub PC 009354 1.95 ms/frame (worst 21.0)"
     },
     {
       "title": "Dune",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 90 bios built-in sub PC 006D22 1.66 ms/frame (worst 6.1)"
+      "reason": "picture unchanged since frame 90 bios built-in sub PC 006D22 2.38 ms/frame (worst 262.5)"
     },
     {
       "title": "Dungeon Explorer",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 90 display off at end bios built-in sub PC 00104C 0.72 ms/frame (worst 1.1)"
+      "reason": "one colour since frame 90 display off at end bios built-in sub PC 00104C 0.70 ms/frame (worst 3.8)"
     },
     {
       "title": "Dungeon Master II - Skullkeep",
       "status": "ok",
       "check": "ok",
-      "reason": "bios built-in sub PC 01000A 1.97 ms/frame (worst 3.1)"
+      "reason": "bios built-in sub PC 010006 2.47 ms/frame (worst 64.3)"
     },
     {
       "title": "Earthworm Jim - Special Edition",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 90 bios built-in sub PC 007874 1.80 ms/frame (worst 2.4)"
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios built-in sub PC 01AABC 2.33 ms/frame (worst 60.2)"
     },
     {
       "title": "Ecco - The Tides of Time",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 134 bios built-in sub PC 005F22 1.61 ms/frame (worst 2.5)"
+      "reason": "one colour since frame 134 bios built-in sub PC 001042 1.80 ms/frame (worst 19.8)"
     },
     {
       "title": "Ecco the Dolphin",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 129 bios built-in sub PC 001030 1.74 ms/frame (worst 3.2)"
+      "reason": "one colour since frame 129 bios built-in sub PC 001030 1.99 ms/frame (worst 54.9)"
     },
     {
       "title": "Eternal Champions - Challenge from the Dark Side",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 626 display off at end bios built-in sub PC 005F7C 1.03 ms/frame (worst 2.4)"
+      "reason": "one colour since frame 626 display off at end bios built-in sub PC 005F7C 1.12 ms/frame (worst 43.5)"
     },
     {
       "title": "Fatal Fury Special",
       "status": "ok",
       "check": "ok",
-      "reason": "bios built-in sub PC 005F7C 1.93 ms/frame (worst 2.9)"
+      "reason": "bios built-in sub PC 008E16 2.36 ms/frame (worst 180.8)"
     },
     {
       "title": "Final Fight CD",
       "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 90 bios built-in sub PC 00623E 1.86 ms/frame (worst 2.6)"
+      "check": "blank-end",
+      "reason": "one colour since frame 385 bios built-in sub PC 00858A 2.20 ms/frame (worst 8.9)"
     },
     {
       "title": "Final Fight CD (Enhanced Colors)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 90 bios built-in sub PC 005F46 1.63 ms/frame (worst 9.7)"
+      "reason": "picture unchanged since frame 90 bios built-in sub PC 001056 1.70 ms/frame (worst 24.8)"
     },
     {
       "title": "Flashback - The Quest for Identity",
       "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 90 bios built-in sub PC 001030 1.77 ms/frame (worst 2.3)"
+      "check": "blank-end",
+      "reason": "one colour since frame 161 display off at end bios built-in sub PC 00B020 1.10 ms/frame (worst 18.4)"
     },
     {
       "title": "Flink",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 90 bios built-in sub PC 001042 1.48 ms/frame (worst 2.8)"
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios built-in sub PC 014910 2.06 ms/frame (worst 25.9)"
     },
     {
       "title": "Formula One World Championship - Beyond the Limit",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 90 bios built-in sub PC 00621C 1.68 ms/frame (worst 2.4)"
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios built-in sub PC 006218 2.19 ms/frame (worst 17.0)"
     },
     {
       "title": "Heart of the Alien - Out of This World Parts I and II",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 90 bios built-in sub PC 001030 1.42 ms/frame (worst 2.5)"
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios built-in sub PC 00A896 1.99 ms/frame (worst 19.7)"
     },
     {
       "title": "Keio Flying Squadron",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 90 bios built-in sub PC 0061E6 1.67 ms/frame (worst 11.1)"
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios built-in sub PC 006036 1.81 ms/frame (worst 14.3)"
     },
     {
       "title": "Lords of Thunder",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 90 bios built-in sub PC 00621C 1.80 ms/frame (worst 12.0)"
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios built-in sub PC 0061C2 2.17 ms/frame (worst 24.3)"
     },
     {
       "title": "Lunar - Eternal Blue",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 341 display off at end bios built-in sub PC 01D6AC 1.46 ms/frame (worst 6.6)"
+      "reason": "one colour since frame 340 display off at end bios built-in sub PC 001042 1.23 ms/frame (worst 2.9)"
     },
     {
       "title": "Lunar - Eternal Blue (Unworked)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 341 display off at end bios built-in sub PC 01D6AC 1.40 ms/frame (worst 5.2)"
+      "reason": "one colour since frame 340 display off at end bios built-in sub PC 001042 1.23 ms/frame (worst 3.0)"
     },
     {
       "title": "Lunar - The Silver Star",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 90 bios built-in sub PC 00608A 2.16 ms/frame (worst 4.4)"
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios built-in sub PC 009244 1.79 ms/frame (worst 27.8)"
     },
     {
       "title": "Mickey Mania - The Timeless Adventures of Mickey Mouse",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 148 bios built-in sub PC 00A36A 1.41 ms/frame (worst 3.4)"
+      "reason": "one colour since frame 190 bios built-in sub PC 00618A 1.69 ms/frame (worst 12.3)"
     },
     {
       "title": "Mortal Kombat",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 91 bios built-in sub PC 001030 1.72 ms/frame (worst 3.8)"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 276 frames (a fade) bios built-in sub PC 001030 2.15 ms/frame (worst 20.8)"
     },
     {
       "title": "NBA Jam",
       "status": "ok",
       "check": "ok",
-      "reason": "bios built-in sub PC 0060D2 1.94 ms/frame (worst 3.2)"
+      "reason": "bios built-in sub PC 0060E0 2.09 ms/frame (worst 22.3)"
     },
     {
       "title": "NHL '94",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 843 bios built-in sub PC 00EE9E 1.84 ms/frame (worst 2.4)"
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios built-in sub PC 022038 2.10 ms/frame (worst 12.2)"
     },
     {
       "title": "Night Trap (Disc 1)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 209 display off at end bios built-in sub PC 0077FC 1.55 ms/frame (worst 2.2)"
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end bios built-in sub PC 0080D8 1.90 ms/frame (worst 62.7)"
     },
     {
       "title": "Night Trap (Disc 2)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 209 display off at end bios built-in sub PC 0077FC 1.55 ms/frame (worst 2.3)"
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end bios built-in sub PC 00943C 1.76 ms/frame (worst 17.0)"
     },
     {
       "title": "Panic!",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 90 bios built-in sub PC 006214 1.70 ms/frame (worst 3.4)"
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios built-in sub PC 006210 2.09 ms/frame (worst 22.4)"
     },
     {
       "title": "Pitfall - The Mayan Adventure",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 214 display off at end bios built-in sub PC FC9E2701 1.11 ms/frame (worst 2.3)"
+      "reason": "one colour since frame 214 display off at end bios built-in sub PC 00610A 1.43 ms/frame (worst 9.4)"
     },
     {
       "title": "Popful Mail",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 153 bios built-in sub PC 006E8C 1.63 ms/frame (worst 2.2)"
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios built-in sub PC 006E94 1.95 ms/frame (worst 18.6)"
     },
     {
       "title": "Prize Fighter (Disc 1)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 122 bios built-in sub PC 007A5E 1.63 ms/frame (worst 2.2)"
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios built-in sub PC 007A92 1.85 ms/frame (worst 9.1)"
     },
     {
       "title": "Prize Fighter (Disc 2)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 122 bios built-in sub PC 007A5E 1.62 ms/frame (worst 2.3)"
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios built-in sub PC 007A96 1.88 ms/frame (worst 8.9)"
     },
     {
       "title": "Rise of the Dragon",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 337 bios built-in sub PC 00614A 1.76 ms/frame (worst 6.9)"
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios built-in sub PC 006122 2.39 ms/frame (worst 160.3)"
     },
     {
       "title": "Road Avenger",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 90 bios built-in sub PC 009750 1.69 ms/frame (worst 2.3)"
+      "reason": "picture unchanged since frame 90 bios built-in sub PC 009750 1.98 ms/frame (worst 260.6)"
     },
     {
       "title": "Road Rash",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 90 bios built-in sub PC 008A04 1.63 ms/frame (worst 2.9)"
+      "reason": "picture unchanged since frame 90 bios built-in sub PC 0088F6 2.03 ms/frame (worst 75.4)"
     },
     {
       "title": "Robo Aleste",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 210 bios built-in sub PC 021D5C 1.49 ms/frame (worst 2.6)"
+      "reason": "one colour since frame 211 bios built-in sub PC 021D58 1.77 ms/frame (worst 54.1)"
     },
     {
       "title": "Samurai Shodown",
       "status": "ok",
       "check": "ok",
-      "reason": "bios built-in sub PC 009D6A 1.97 ms/frame (worst 3.0)"
+      "reason": "bios built-in sub PC 00A250 2.29 ms/frame (worst 89.7)"
     },
     {
       "title": "Secret of Monkey Island, The",
       "status": "ok",
       "check": "ok",
-      "reason": "bios built-in sub PC 027034 1.93 ms/frame (worst 2.7)"
+      "reason": "bios built-in sub PC 027036 2.18 ms/frame (worst 57.8)"
     },
     {
       "title": "Shining Force CD",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 184 bios built-in sub PC 00613C 1.61 ms/frame (worst 5.7)"
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios built-in sub PC 00613C 2.34 ms/frame (worst 124.7)"
     },
     {
       "title": "Silpheed",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 90 bios built-in sub PC 00608A 2.10 ms/frame (worst 2.4)"
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios built-in sub PC 010122 2.15 ms/frame (worst 45.5)"
     },
     {
       "title": "Snatcher",
       "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 90 bios built-in sub PC 00604A 1.64 ms/frame (worst 2.3)"
+      "check": "blank-end",
+      "reason": "one colour since frame 1810 bios built-in sub PC 005F34 1.76 ms/frame (worst 7.8)"
     },
     {
       "title": "Sol-Feace",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 90 bios built-in sub PC 009868 1.67 ms/frame (worst 2.3)"
+      "reason": "picture unchanged since frame 90 bios built-in sub PC 00986E 1.75 ms/frame (worst 20.1)"
     },
     {
       "title": "Sonic the Hedgehog CD",
       "status": "ok",
       "check": "ok",
-      "reason": "bios built-in sub PC 001030 2.01 ms/frame (worst 3.1)"
+      "reason": "bios built-in sub PC 0100A2 2.19 ms/frame (worst 23.9)"
     },
     {
       "title": "Sonic the Hedgehog CD++",
       "status": "ok",
       "check": "ok",
-      "reason": "bios built-in sub PC 005F34 2.04 ms/frame (worst 3.1)"
+      "reason": "bios built-in sub PC 0100A2 2.21 ms/frame (worst 14.8)"
     },
     {
       "title": "Soul Star",
       "status": "ok",
       "check": "ok",
-      "reason": "display off at end bios built-in sub PC 0064FC 1.66 ms/frame (worst 2.8)"
+      "reason": "display off at end bios built-in sub PC 00650E 1.69 ms/frame (worst 10.8)"
     },
     {
       "title": "Terminator, The",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 90 bios built-in sub PC 005F46 1.69 ms/frame (worst 4.2)"
+      "reason": "picture unchanged since frame 90 bios built-in sub PC 005F30 1.89 ms/frame (worst 18.7)"
     },
     {
       "title": "Third World War",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 90 bios built-in sub PC 006736 1.61 ms/frame (worst 6.1)"
+      "reason": "picture unchanged since frame 90 bios built-in sub PC 006734 1.97 ms/frame (worst 5.0)"
     },
     {
       "title": "Time Gal",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 90 bios built-in sub PC 009198 1.68 ms/frame (worst 2.2)"
+      "reason": "picture unchanged since frame 90 bios built-in sub PC 00919E 1.78 ms/frame (worst 2.8)"
     },
     {
       "title": "Vay",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 90 bios built-in sub PC 00608E 1.70 ms/frame (worst 2.0)"
+      "status": "ok",
+      "check": "ok",
+      "reason": "bios built-in sub PC 007462 1.94 ms/frame (worst 13.5)"
     },
     {
       "title": "Wing Commander",
       "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 90 bios built-in sub PC 00608A 1.84 ms/frame (worst 2.4)"
+      "check": "blank-end",
+      "reason": "one colour since frame 340 display off at end bios built-in sub PC 001042 1.14 ms/frame (worst 2.7)"
     },
     {
       "title": "Wonder Dog",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 142 display off at end bios built-in sub PC 02C034 1.71 ms/frame (worst 2.1)"
+      "reason": "one colour since frame 163 display off at end bios built-in sub PC 02C02E 1.77 ms/frame (worst 9.8)"
     },
     {
       "title": "WWF Rage in the Cage",
       "status": "ok",
       "check": "ok",
-      "reason": "bios built-in sub PC 00848E 1.75 ms/frame (worst 2.5)"
+      "reason": "bios built-in sub PC 001030 1.89 ms/frame (worst 26.8)"
     }
   ]
 }
