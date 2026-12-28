@@ -23,7 +23,7 @@ whole API; on the other systems a script gets the parts that do not depend on th
 | `gui.*`, canvases, `inputdisplay.*`, `input.layout()`, `emu.register*` (before / after frame, exit) | yes | yes; `gui.*` draws in the system's picture pixels (`gui.screenwidth()` / `screenheight()` give its size) |
 | `memory.registerwrite` / `registerread` / `registerexec`, `event.onmemory*`, Mesen memory callbacks | yes | the Game Boy and Game Boy Color only; elsewhere they raise `<name>: memory and execution hooks are not on <system> (read memory each frame instead)` |
 | `layers.*` | yes | yes, on every system with layer switches (empty lists elsewhere) |
-| `ppu.*`, `oam.*`, `debugger.*`, `zapper.*`, `sound.*`, `rom.*`, the 6502 registers (`emu.getregisters`, `memory.getregister` / `setregister`), `emu.lagcount`, the NES parts of the Mesen API | yes | raise `<name> is only on the NES (this script runs on <system>)` |
+| `ppu.*`, `oam.*`, `debugger.*`, `zapper.*`, `barcode.*`, `sound.*`, `rom.*`, the 6502 registers (`emu.getregisters`, `memory.getregister` / `setregister`), `emu.lagcount`, the NES parts of the Mesen API | yes | raise `<name> is only on the NES (this script runs on <system>)` |
 
 The Lua menus open for every system's game (desktop, cross-platform app and Android). Loading another game of the same
 system keeps the script running (its memory domains are found again); loading a game for another system stops it with
@@ -198,6 +198,26 @@ end
 
 While a movie plays its input replaces the script's; while one records, the script's buttons are recorded.
 
+## barcode
+
+The Datach Joint ROM System's barcode reader (mapper 157 games; see [Datach barcodes](../manual/controls.md#datach-barcodes)).
+A number is 13 or 8 digits; spaces and dashes are dropped, and a 12- or 7-digit number gets its check digit.
+
+| function | description |
+|---|---|
+| `barcode.swipe(number)` -> boolean, [reason] | Starts passing the barcode through the reader (it takes a few frames; the game reads it as it passes). `true`, or `false` and the reason: `no barcode reader: the game is not a Datach game`, or why the number is refused (for example `The last digit (the check digit) of 4901234567890 should be 4.`). Raises the netplay and hardcore errors, as `joypad.set`. |
+| `barcode.busy()` -> boolean | `true` while a swipe is passing the reader. |
+| `barcode.check(number)` -> string or nil, [reason] | The number made whole (`barcode.check('490123456789')` is `'4901234567894'`), or `nil` and why it is refused. Changes nothing. |
+
+```lua
+-- swipe a card when the game shows its "swipe" screen (here: a frame number found by watching)
+emu.registerbefore(function()
+  if emu.framecount() == 1200 then print(barcode.swipe('4901234567894')) end
+end)
+```
+
+`NesTest luatest` checks the swipe, `busy`, `check`, the refusals and the netplay block on a mapper 157 board.
+
 ## savestate
 
 States made by the script live in memory (they are not files and disappear when the script stops).
@@ -307,7 +327,7 @@ A device given a position without its "aimed" control is drawn as aimed.
 ```
 
 Button names and order are the system's own (Super NES: `B Y Select Start Up Down Left Right A X L R`). The test suite checks
-the NES (4 ports; devices Zapper and three more), Game Boy (1 port, 1 device), Super NES (2 ports) and Game Boy Advance
+the NES (4 ports; devices Zapper and four more, the last the Jissen Mahjong controller), Game Boy (1 port, 1 device), Super NES (2 ports) and Game Boy Advance
 (1 port) layouts. The `input` table also holds the [mouse stubs](reference-compat.md#stubs) `input.get`, `input.read`,
 `input.getmouse` and `input.update`.
 

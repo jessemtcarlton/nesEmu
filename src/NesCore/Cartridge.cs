@@ -13,6 +13,8 @@ public sealed partial class Cartridge
     public MirrorMode Mirroring;
     public bool HasBattery;
     public int PrgRamSize = 0x2000;
+    /// <summary>The battery-backed part of the PRG RAM the NES 2.0 header gives (byte 10, high nibble), in bytes; 0 when none or not NES 2.0.</summary>
+    [NonState] public int PrgNvramSize;
     /// <summary>
     /// False when the board has no PRG-RAM at $6000-$7FFF: reads there return open bus and writes are ignored
     /// (BankedMapper / NROM). Cleared for NES 2.0 headers that declare no PRG-RAM and for the iNES 1.0 dumps in
@@ -164,6 +166,7 @@ public sealed partial class Cartridge
             int prgRamShift = data[10] & 0x0F, prgNvShift = data[10] >> 4;
             int ram = (prgRamShift > 0 ? 64 << prgRamShift : 0) + (prgNvShift > 0 ? 64 << prgNvShift : 0);
             c.PrgRamSize = Math.Max(ram, 0x2000);
+            c.PrgNvramSize = prgNvShift > 0 ? 64 << prgNvShift : 0;
             c.HasPrgRam = ram > 0;
         }
         else

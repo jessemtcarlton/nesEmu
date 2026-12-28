@@ -4549,37 +4549,36 @@
     },
     {
       "title": "Battle Rush - Build Up Robot Tournament (Japan) (Datach)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 2446",
+      "status": "ok",
+      "check": "ok",
       "layers": {
         "sampled": 901,
         "layers": {
           "BG": {
-            "on": 27.9,
-            "shown": 98.2,
-            "drawn": 1856394,
-            "big": 212,
+            "on": 90.8,
+            "shown": 99.8,
+            "drawn": 28080707,
+            "big": 779,
             "hidden": 0
           },
           "sprites": {
-            "on": 27.9,
+            "on": 90.8,
             "shown": 100,
-            "drawn": 139829,
-            "big": 67,
+            "drawn": 74058,
+            "big": 0,
             "hidden": 0
           },
           "sprites (behind BG)": {
-            "on": 27.9,
+            "on": 90.8,
             "shown": 0,
             "drawn": 0,
             "big": 0,
             "hidden": 0
           }
         },
-        "pictured": 212,
+        "pictured": 779,
         "bare": 901,
-        "frontFrames": 67,
+        "frontFrames": 238,
         "holedFrames": 0,
         "holes": 0
       }
@@ -5886,7 +5885,7 @@
           "BG": {
             "on": 89.2,
             "shown": 99.2,
-            "drawn": 32019767,
+            "drawn": 32022902,
             "big": 803,
             "hidden": 0
           },
@@ -5900,9 +5899,9 @@
           "sprites (behind BG)": {
             "on": 89.2,
             "shown": 2,
-            "drawn": 155968,
-            "big": 84,
-            "hidden": 84
+            "drawn": 153745,
+            "big": 83,
+            "hidden": 83
           }
         },
         "pictured": 803,
@@ -8073,7 +8072,7 @@
           "BG": {
             "on": 99.8,
             "shown": 99.6,
-            "drawn": 27511262,
+            "drawn": 27509391,
             "big": 899,
             "hidden": 0
           },
@@ -11808,8 +11807,8 @@
           },
           "sprites (behind BG)": {
             "on": 98.1,
-            "shown": 37.5,
-            "drawn": 8,
+            "shown": 16.7,
+            "drawn": 18,
             "big": 0,
             "hidden": 0
           }
@@ -12797,8 +12796,8 @@
           },
           "sprites (behind BG)": {
             "on": 66.5,
-            "shown": 67,
-            "drawn": 112562,
+            "shown": 69.8,
+            "drawn": 113423,
             "big": 62,
             "hidden": 12
           }
@@ -21252,74 +21251,72 @@
     },
     {
       "title": "Ide Yousuke Meijin no Jissen Mahjong (Japan) (Rev 1)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 60",
+      "status": "ok",
+      "check": "ok",
       "layers": {
         "sampled": 901,
         "layers": {
           "BG": {
-            "on": 99.9,
-            "shown": 96.3,
-            "drawn": 5136450,
-            "big": 898,
+            "on": 99.7,
+            "shown": 98.8,
+            "drawn": 8160968,
+            "big": 894,
             "hidden": 0
           },
           "sprites": {
-            "on": 99.9,
+            "on": 99.7,
             "shown": 100,
-            "drawn": 295754,
-            "big": 0,
+            "drawn": 372276,
+            "big": 127,
             "hidden": 0
           },
           "sprites (behind BG)": {
-            "on": 99.9,
-            "shown": 0,
-            "drawn": 0,
+            "on": 99.7,
+            "shown": 100,
+            "drawn": 59,
             "big": 0,
             "hidden": 0
           }
         },
-        "pictured": 898,
+        "pictured": 894,
         "bare": 901,
-        "frontFrames": 898,
+        "frontFrames": 836,
         "holedFrames": 0,
         "holes": 0
       }
     },
     {
       "title": "Ide Yousuke Meijin no Jissen Mahjong II (Japan)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 44",
+      "status": "ok",
+      "check": "ok",
       "layers": {
         "sampled": 901,
         "layers": {
           "BG": {
-            "on": 99,
-            "shown": 97.8,
-            "drawn": 5824760,
-            "big": 892,
+            "on": 98.3,
+            "shown": 99.8,
+            "drawn": 24813327,
+            "big": 886,
             "hidden": 0
           },
           "sprites": {
-            "on": 99,
+            "on": 98.3,
             "shown": 100,
-            "drawn": 156992,
+            "drawn": 71552,
             "big": 0,
             "hidden": 0
           },
           "sprites (behind BG)": {
-            "on": 99,
+            "on": 98.3,
             "shown": 0,
             "drawn": 0,
             "big": 0,
             "hidden": 0
           }
         },
-        "pictured": 892,
+        "pictured": 886,
         "bare": 901,
-        "frontFrames": 892,
+        "frontFrames": 300,
         "holedFrames": 0,
         "holes": 0
       }
@@ -33535,36 +33532,38 @@
     },
     {
       "title": "Nintendo World Championships 1990 (USA) (Competition Cart)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 16",
+      "status": "ok",
+      "check": "ok",
       "layers": {
         "sampled": 901,
         "layers": {
           "BG": {
-            "on": 99.6,
-            "shown": 100,
-            "drawn": 10203375,
-            "big": 897,
+            "on": 97.1,
+            "shown": 99.7,
+            "drawn": 13016352,
+            "big": 875,
             "hidden": 0
           },
           "sprites": {
-            "on": 99.6,
-            "shown": 0,
-            "drawn": 0,
+            "on": 97.1,
+            "shown": 100,
+            "drawn": 105121,
             "big": 0,
             "hidden": 0
           },
           "sprites (behind BG)": {
-            "on": 99.6,
-            "shown": 0,
-            "drawn": 0,
+            "on": 97.1,
+            "shown": 62.5,
+            "drawn": 4456,
             "big": 0,
             "hidden": 0
           }
         },
-        "pictured": 897,
-        "bare": 901
+        "pictured": 875,
+        "bare": 901,
+        "frontFrames": 582,
+        "holedFrames": 0,
+        "holes": 0
       }
     },
     {
@@ -42806,28 +42805,27 @@
     },
     {
       "title": "Space Shadow (Japan)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 6",
+      "status": "ok",
+      "check": "ok",
       "layers": {
         "sampled": 901,
         "layers": {
           "BG": {
             "on": 99.9,
-            "shown": 100,
-            "drawn": 25605000,
+            "shown": 99.9,
+            "drawn": 37991342,
             "big": 900,
             "hidden": 0
           },
           "sprites": {
-            "on": 99.9,
-            "shown": 0,
-            "drawn": 0,
+            "on": 94.8,
+            "shown": 100,
+            "drawn": 168934,
             "big": 0,
             "hidden": 0
           },
           "sprites (behind BG)": {
-            "on": 99.9,
+            "on": 94.8,
             "shown": 0,
             "drawn": 0,
             "big": 0,
@@ -42835,7 +42833,13 @@
           }
         },
         "pictured": 900,
-        "bare": 901
+        "bare": 901,
+        "frontFrames": 671,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
       }
     },
     {
@@ -44454,7 +44458,7 @@
           "BG": {
             "on": 99.2,
             "shown": 99.6,
-            "drawn": 34385004,
+            "drawn": 34385012,
             "big": 894,
             "hidden": 0
           },
@@ -49736,35 +49740,34 @@
     },
     {
       "title": "Vegas Connection - Casino kara Ai o Komete (Japan)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 312",
+      "status": "ok",
+      "check": "ok",
       "layers": {
         "sampled": 901,
         "layers": {
           "BG": {
-            "on": 99.4,
+            "on": 98.9,
             "shown": 100,
-            "drawn": 4041031,
-            "big": 888,
+            "drawn": 4779972,
+            "big": 869,
             "hidden": 0
           },
           "sprites": {
-            "on": 99.4,
+            "on": 98.9,
             "shown": 100,
-            "drawn": 14814,
+            "drawn": 14130,
             "big": 0,
             "hidden": 0
           },
           "sprites (behind BG)": {
-            "on": 99.4,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "on": 98.9,
+            "shown": 81.2,
+            "drawn": 63407,
+            "big": 51,
             "hidden": 0
           }
         },
-        "pictured": 888,
+        "pictured": 869,
         "bare": 901,
         "holes": 0
       }

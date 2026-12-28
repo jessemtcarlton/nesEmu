@@ -604,6 +604,30 @@ gain is zeroed, the wave accumulator and the mod counter are held at 0 and the o
 writes are taken (a gain or counter written meanwhile is zeroed again on the next cycle). Both BIOSes write $00 then $83 at
 reset. Tests: fdstest ("$4023 bit 1 = 0 ...").
 
+## 7d. Jissen Mahjong controller (`src/NesCore/JissenMahjong.cs`, NES 2.0 expansion device $15)
+
+Source: NESdev wiki "Jissen Mahjong controller". A write to $4016 sets the strobe (D0) and the row (D1-D2); while the strobe is
+high the row's buttons are loaded into a shift register, and each $4017 read returns its next bit on D1 (1 = held), then 1s
+after the eighth read. Row 1 = buttons I-N and two empty bits, row 2 = A-H, row 3 = Select, Start, Kan, Pon, Chii, Riichi, Ron
+and one empty bit, row 0 = rows 1 and 2 together (the wiki's "any of A-N"). The wiki lists each row's reads ("Row 2 returns: H, G, ... A"):
+BeamRacer reads them in that order (H, the two empty bits of row 1 and the empty bit of row 3 first). Both games start only
+with this order (Start is row 3's seventh read; with the reverse order they stay on their title screens, the sweep of
+2026-12-28). Nothing on $4016's data lines; player
+2's controller still answers on $4017 D0. In the apps player 1's bindings drive it while it is plugged in (its Select and
+Start are the NES rows). Tests: inputtest ("Jissen Mahjong ...").
+
+## 7e. Datach Joint ROM System (`src/NesCore/Mappers/Misc.cs` `Mapper016`, `I2cEeprom.cs`, `DatachBarcode.cs`, mapper 157)
+
+Source: NESdev wiki "INES Mapper 157" and "Bandai FCG board". The FCG banking and IRQ of mapper 16; $8000-$8003 D3 is the
+cartridge X24C01's SCL (Battle Rush only: NES 2.0 PRG-NVRAM 128 bytes); $800D D5 = the unit's 24C02 SCL, D6 = SDA (shared), D7
+= direction; reads of $6000-$7FFF give D4 = SDA out (the two chips' outputs ANDed), D3 = the barcode reader's line, the rest
+open bus. The 24C02 lives in the first 256 bytes of the battery RAM, the X24C01 in the next 128. The barcode is an EAN-13 or
+EAN-8 (GS1 symbology: the L, G and R digit codes, the first digit chosen by the L / G pattern of the left half, the 101 and
+01010 guards, the check digit from weights 3 and 1). The wiki gives no timing or polarity for the reader's line; swiping at the games showed
+D3 = 1 for light, 0 for a bar and 0 with no card, a module of about 1700-4500 CPU cycles (BeamRacer: 2500) and a light quiet
+zone of more than 5 modules before the bars (BeamRacer: 12), either direction (errata "Datach barcode reader"; `NesTest
+datachtest`). Tests: mappertest ("157 ..."), luatest ("barcode.*").
+
 ## 8. Cross-cutting test commands
 
 All run from `C:\repos\nes` with at most 8 threads at below-normal priority (NesTest sets this itself; set

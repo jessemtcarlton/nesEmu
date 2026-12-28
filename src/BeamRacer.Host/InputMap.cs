@@ -17,6 +17,9 @@ public enum NesButton
     Up, Down, Left, Right, A, B, Select, Start, TurboA, TurboB, SnesA, SnesB, SnesX, SnesY, L, R,
     /// <summary>The Virtual Boy's right d-pad (its left one is <see cref="Up"/> ... <see cref="Right"/>).</summary>
     VbRightUp, VbRightDown, VbRightLeft, VbRightRight,
+    /// <summary>The Jissen Mahjong controller's tile buttons A-N and its call buttons (its Select and Start are the
+    /// <see cref="Select"/> and <see cref="Start"/> rows); <see cref="JissenMahjong.SetupId"/> lists them.</summary>
+    MjA, MjB, MjC, MjD, MjE, MjF, MjG, MjH, MjI, MjJ, MjK, MjL, MjM, MjN, MjKan, MjPon, MjChii, MjRiichi, MjRon,
 }
 
 /// <summary>Emulator hotkeys. Append only.</summary>
@@ -303,6 +306,9 @@ public sealed class InputMap
         NesButton.SnesA => "Super NES A", NesButton.SnesB => "Super NES B", NesButton.SnesX => "Super NES X", NesButton.SnesY => "Super NES Y",
         NesButton.VbRightUp => "Right d-pad Up", NesButton.VbRightDown => "Right d-pad Down", NesButton.VbRightLeft => "Right d-pad Left",
         NesButton.VbRightRight => "Right d-pad Right",
+        >= NesButton.MjA and <= NesButton.MjN => "Mahjong " + (char)('A' + (b - NesButton.MjA)),
+        NesButton.MjKan => "Mahjong Kan", NesButton.MjPon => "Mahjong Pon", NesButton.MjChii => "Mahjong Chii",
+        NesButton.MjRiichi => "Mahjong Riichi", NesButton.MjRon => "Mahjong Ron",
         _ => b.ToString(),
     };
 
@@ -357,8 +363,19 @@ public sealed class InputMap
             NesButton.TurboA => "Turbo Action", NesButton.TurboB => "Alarm",
             _ => ButtonName(b),
         },
+        // the Jissen Mahjong controller: its own names (the tile letters, the calls), Select and Start as they are
+        JissenMahjong.SetupId => b is >= NesButton.MjA and <= NesButton.MjRon ? JissenMahjong.Names[MahjongBit(b)] : ButtonName(b),
         _ when Platforms.Find(system) is { IsBuiltIn: false } p => PluginLabel(p, b) ?? ButtonName(b),
         _ => ButtonName(b),
+    };
+
+    /// <summary>The <see cref="JissenMahjong.Buttons"/> bit a row sets (-1: none).</summary>
+    public static int MahjongBit(NesButton b) => b switch
+    {
+        >= NesButton.MjA and <= NesButton.MjN => b - NesButton.MjA,
+        NesButton.Select => JissenMahjong.Select, NesButton.Start => JissenMahjong.Start,
+        >= NesButton.MjKan and <= NesButton.MjRon => JissenMahjong.Kan + (b - NesButton.MjKan),
+        _ => -1,
     };
 
     /// <summary>A plugin platform's own name for the button a row plays (player 1's port), or null when none has that role.</summary>
@@ -390,6 +407,10 @@ public sealed class InputMap
     static readonly NesButton[] VbRows = [NesButton.Up, NesButton.Down, NesButton.Left, NesButton.Right,
         NesButton.VbRightUp, NesButton.VbRightDown, NesButton.VbRightLeft, NesButton.VbRightRight,
         NesButton.SnesA, NesButton.SnesB, NesButton.L, NesButton.R, NesButton.Select, NesButton.Start];
+    // the Jissen Mahjong controller in the order its buttons sit: the tiles, then Select, Start and the calls
+    static readonly NesButton[] MahjongRows = [NesButton.MjA, NesButton.MjB, NesButton.MjC, NesButton.MjD, NesButton.MjE, NesButton.MjF, NesButton.MjG,
+        NesButton.MjH, NesButton.MjI, NesButton.MjJ, NesButton.MjK, NesButton.MjL, NesButton.MjM, NesButton.MjN, NesButton.Select, NesButton.Start,
+        NesButton.MjKan, NesButton.MjPon, NesButton.MjChii, NesButton.MjRiichi, NesButton.MjRon];
 
     /// <summary>The actions a console reads, in the order the setup screen lists them: the NES and Game Boy the NES pad with turbo;
     /// the Super NES the D-pad, A B X Y, L R, Select, Start (its face buttons are rows of their own, so their defaults can sit
@@ -402,12 +423,14 @@ public sealed class InputMap
         ConsoleSystem.MegaDrive => MdRows,
         ConsoleSystem.PcEngine => PceRows,
         ConsoleSystem.VirtualBoy => VbRows,
+        JissenMahjong.SetupId => MahjongRows,
         _ when Platforms.Find(system) is { IsBuiltIn: false } p => p.FourFaceButtons ? SnesRows : GbaRows, // a plugin platform: by the roles it declared
         _ => NesRows,
     };
 
     /// <summary>Consoles reading an action (bit 0 the NES and Game Boy, 1 the Super NES, 2 the GBA, 3 the Mega Drive, 4 the Virtual
-    /// Boy, 5 the PC Engine): two actions on one key only clash when one console reads both.</summary>
+    /// Boy, 5 the PC Engine, 6 the Jissen Mahjong controller, which player 1's bindings drive instead of pad 1 while it is plugged
+    /// in): two actions on one key only clash when one console reads both.</summary>
     public static int ConsolesOf(NesButton b) => b switch
     {
         NesButton.A or NesButton.B => 1 | 4,
@@ -416,6 +439,8 @@ public sealed class InputMap
         NesButton.SnesX or NesButton.SnesY => 2 | 8 | 32,
         NesButton.L or NesButton.R => 2 | 4 | 8 | 16 | 32,
         NesButton.VbRightUp or NesButton.VbRightDown or NesButton.VbRightLeft or NesButton.VbRightRight => 16,
+        >= NesButton.MjA and <= NesButton.MjRon => 64,
+        NesButton.Select or NesButton.Start => 127,
         _ => 63,
     };
     public static string HotkeyName(Hotkey h) => h switch
@@ -458,6 +483,10 @@ public sealed class InputMap
             // Virtual Boy: the right d-pad on I / K / J / L (the arrows are the left one)
             Set(t, (int)NesButton.VbRightUp, K('I')); Set(t, (int)NesButton.VbRightDown, K('K'));
             Set(t, (int)NesButton.VbRightLeft, K('J')); Set(t, (int)NesButton.VbRightRight, K('L'));
+            // the Jissen Mahjong controller: each tile on its letter, but M (the microphone's key) on O; the calls on Q W T R U
+            for (int i = 0; i < 14; i++) Set(t, (int)NesButton.MjA + i, K(i == 12 ? 'O' : 'A' + i));
+            Set(t, (int)NesButton.MjKan, K('Q')); Set(t, (int)NesButton.MjPon, K('W')); Set(t, (int)NesButton.MjChii, K('T'));
+            Set(t, (int)NesButton.MjRiichi, K('R')); Set(t, (int)NesButton.MjRon, K('U'));
         }
         else
         {
@@ -811,7 +840,8 @@ public sealed class InputResolver
     /// </summary>
     public int Resolve(int player, KeyReader? keys, ulong padElems, bool powerPad, ConsoleSystem system = ConsoleSystem.Nes)
     {
-        int rows = ResolveRows(player, keys, padElems, powerPad, system), r = 0;
+        long rows = ResolveRows(player, keys, padElems, powerPad, system);
+        int r = 0;
         var map = system switch { ConsoleSystem.SuperNes => SnesBits, ConsoleSystem.GameBoyAdvance => GbaBits, ConsoleSystem.MegaDrive => MdBits, ConsoleSystem.VirtualBoy => VbBits, ConsoleSystem.PcEngine => PceBits, _ when Platforms.IsPlugin(system) => PluginBits, _ => NesBits };
         for (int b = 0; b < map.Length; b++) if ((rows >> b & 1) != 0) r |= map[b];
         return r;
@@ -830,26 +860,33 @@ public sealed class InputResolver
     // the Virtual Boy pad (VbCore.VbInputLayout bit order: left d-pad, right d-pad, A, B, L, R, Start, Select)
     static readonly int[] VbBits = [1 << 0, 1 << 1, 1 << 2, 1 << 3, 0, 0, 1 << 13, 1 << 12, 0, 0, 1 << 8, 1 << 9, 0, 0, 1 << 10, 1 << 11, 1 << 4, 1 << 5, 1 << 6, 1 << 7];
     // the rows each console reads, as masks (bit n = NesButton n): resolving allocates nothing
-    static readonly int NesUse = RowMask(ConsoleSystem.Nes), SnesUse = RowMask(ConsoleSystem.SuperNes), GbaUse = RowMask(ConsoleSystem.GameBoyAdvance),
-        MdUse = RowMask(ConsoleSystem.MegaDrive), VbUse = RowMask(ConsoleSystem.VirtualBoy), PceUse = RowMask(ConsoleSystem.PcEngine);
-    static int RowMask(ConsoleSystem system)
+    static readonly long NesUse = RowMask(ConsoleSystem.Nes), SnesUse = RowMask(ConsoleSystem.SuperNes), GbaUse = RowMask(ConsoleSystem.GameBoyAdvance),
+        MdUse = RowMask(ConsoleSystem.MegaDrive), VbUse = RowMask(ConsoleSystem.VirtualBoy), PceUse = RowMask(ConsoleSystem.PcEngine),
+        MahjongUse = RowMask(JissenMahjong.SetupId);
+    static long RowMask(ConsoleSystem system)
     {
-        int m = 0;
-        foreach (var b in InputMap.RowsFor(system)) m |= 1 << (int)b;
+        long m = 0;
+        foreach (var b in InputMap.RowsFor(system)) m |= 1L << (int)b;
         return m;
+    }
+
+    /// <summary>The Jissen Mahjong controller's buttons (<see cref="JissenMahjong.Buttons"/> bits) held in a
+    /// <see cref="ResolveRows"/> result for <see cref="JissenMahjong.SetupId"/>.</summary>
+    public static int MahjongButtons(long rows)
+    {
+        int r = 0;
+        for (int b = 0; b < InputMap.Buttons; b++)
+            if ((rows >> b & 1) != 0 && InputMap.MahjongBit((NesButton)b) is var bit and >= 0) r |= 1 << bit;
+        return r;
     }
     static readonly int[] GbaBits = [1 << 6, 1 << 7, 1 << 5, 1 << 4, 1 << 0, 1 << 1, 1 << 2, 1 << 3, 0, 0, 0, 0, 0, 0, 1 << 9, 1 << 8, 0, 0, 0, 0];
 
     /// <summary>The player's held actions on a console: bit n = <see cref="NesButton"/> n (only the rows the console reads).</summary>
-    public int ResolveRows(int player, KeyReader? keys, ulong padElems, bool powerPad, ConsoleSystem system = ConsoleSystem.Nes)
+    public long ResolveRows(int player, KeyReader? keys, ulong padElems, bool powerPad, ConsoleSystem system = ConsoleSystem.Nes)
     {
-        int r = 0, nb = _buttons;
-        int use = system switch
-        {
-            ConsoleSystem.SuperNes => SnesUse, ConsoleSystem.GameBoyAdvance => GbaUse, ConsoleSystem.MegaDrive => MdUse, ConsoleSystem.VirtualBoy => VbUse, ConsoleSystem.PcEngine => PceUse,
-            _ when Platforms.IsPlugin(system) && Platforms.Find(system) is { } p => p.FourFaceButtons ? SnesUse : GbaUse,
-            _ => NesUse,
-        };
+        long r = 0;
+        int nb = _buttons;
+        long use = UseOf(system);
         int prof = _kbProfile[player];
         if (keys != null && prof > 0)
         {
@@ -858,7 +895,7 @@ public sealed class InputResolver
                 for (int s = 0; s < InputMap.Slots; s++)
                 {
                     int vk = _keys[baseK + b * InputMap.Slots + s];
-                    if ((use >> b & 1) != 0 && vk != 0 && !(powerPad && Vk.IsPowerPadKey(vk)) && keys.Down(vk)) { r |= 1 << b; break; }
+                    if ((use >> b & 1) != 0 && vk != 0 && !(powerPad && Vk.IsPowerPadKey(vk)) && keys.Down(vk)) { r |= 1L << b; break; }
                 }
         }
         if (padElems != 0 && _hasPad[player])
@@ -868,7 +905,7 @@ public sealed class InputResolver
                 for (int s = 0; s < InputMap.Slots; s++)
                 {
                     int e = _pad[baseP + b * InputMap.Slots + s];
-                    if ((use >> b & 1) != 0 && e >= 0 && (padElems >> e & 1) != 0) { r |= 1 << b; break; }
+                    if ((use >> b & 1) != 0 && e >= 0 && (padElems >> e & 1) != 0) { r |= 1L << b; break; }
                 }
         }
         return r;
@@ -950,7 +987,8 @@ public sealed class InputResolver
     {
         var c = _shoulders;
         if (c != null && c.System == system) return c.Masks;
-        int use = UseOf(system), nb = _buttons;
+        long use = UseOf(system);
+        int nb = _buttons;
         bool Free(int e)
         {
             for (int p = 0; p < InputMap.Players; p++)
@@ -977,9 +1015,10 @@ public sealed class InputResolver
         return m;
     }
 
-    static int UseOf(ConsoleSystem system) => system switch
+    static long UseOf(ConsoleSystem system) => system switch
     {
         ConsoleSystem.SuperNes => SnesUse, ConsoleSystem.GameBoyAdvance => GbaUse, ConsoleSystem.MegaDrive => MdUse, ConsoleSystem.VirtualBoy => VbUse, ConsoleSystem.PcEngine => PceUse,
+        JissenMahjong.SetupId => MahjongUse,
         _ when Platforms.IsPlugin(system) && Platforms.Find(system) is { } p => p.FourFaceButtons ? SnesUse : GbaUse,
         _ => NesUse,
     };

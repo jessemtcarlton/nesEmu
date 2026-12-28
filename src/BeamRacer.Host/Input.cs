@@ -104,7 +104,8 @@ public sealed class Input
 
     /// <summary>
     /// Fills the frame sampler: pads 1-4 and their turbo buttons from the bindings, microphone, Power Pad key grid (fixed keys
-    /// 1-4 / Q-R / A-F) and the Arkanoid button (mouse button or player 1's A). Aim / paddle position come from the mouse.
+    /// 1-4 / Q-R / A-F), the Arkanoid button (mouse button or player 1's A) and the Jissen Mahjong controller (player 1's
+    /// bindings while it is plugged in). Aim / paddle position come from the mouse.
     /// </summary>
     public void Apply(InputSampler s, InputConfig cfg, bool mouseButton, ConsoleSystem system = ConsoleSystem.Nes)
     {
@@ -115,6 +116,9 @@ public sealed class Input
         _typing = familyKeyboard && KeyboardMode;
         var keys = Keys(active);
         bool powerPad = cfg.Port1 is PortDevice.PowerPadA or PortDevice.PowerPadB || cfg.Port2 is PortDevice.PowerPadA or PortDevice.PowerPadB;
+        bool mahjong = system == ConsoleSystem.Nes && cfg.Expansion == ExpansionDevice.JissenMahjong;
+        s.MahjongPlugged = mahjong;
+        if (!mahjong) s.Mahjong = 0;
         var devs = PollPads(r, active || r.Background);
         EnsureAssignment(r, devs);
         int turbo = 0, p1 = 0;
@@ -140,6 +144,12 @@ public sealed class Input
                 else if (p == 1 && system is not (ConsoleSystem.GameBoyAdvance or ConsoleSystem.VirtualBoy)) { s.Pad3 = c & 0xFF; s.Pad4 = c >> 8; }
                 else if (p == 1) s.Pad3 = s.Pad4 = 0;
                 continue;
+            }
+            if (p == 0 && mahjong)
+            {
+                // the Jissen Mahjong controller takes player 1's bindings (its own rows); pad 1 is left alone
+                s.Mahjong = InputResolver.MahjongButtons(r.ResolveRows(0, keys, m, powerPad, JissenMahjong.SetupId));
+                v = 0;
             }
             if (p == 0) p1 = v;
             byte b = InputResolver.Clean(v);

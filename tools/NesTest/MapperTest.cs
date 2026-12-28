@@ -1,4 +1,5 @@
 using NesCore;
+using NesCore.Mappers;
 
 /// <summary>
 /// "mappertest": builds fake cartridges (every 8KB PRG bank / 1KB CHR bank carries its own index in its first two bytes),
@@ -16,7 +17,7 @@ static class MapperTest
         public readonly Cartridge C;
         public Mapper M => C.Mapper;
 
-        public Rig(int mapper, int prg8, int chr1, int sub = 0, MirrorMode mir = MirrorMode.Vertical, bool chrRam = false, bool battery = false)
+        public Rig(int mapper, int prg8, int chr1, int sub = 0, MirrorMode mir = MirrorMode.Vertical, bool chrRam = false, bool battery = false, int byte10 = 0)
         {
             var d = new byte[16 + prg8 * 0x2000 + (chrRam ? 0 : chr1 * 0x400)];
             d[0] = (byte)'N'; d[1] = (byte)'E'; d[2] = (byte)'S'; d[3] = 0x1A;
@@ -25,6 +26,7 @@ static class MapperTest
             d[6] = (byte)(((mapper & 0xF) << 4) | (mir == MirrorMode.FourScreen ? 8 : mir == MirrorMode.Vertical ? 1 : 0) | (battery ? 2 : 0));
             d[7] = (byte)((mapper & 0xF0) | 0x08);
             d[8] = (byte)((sub << 4) | (mapper >> 8));
+            d[10] = (byte)byte10;
             for (int i = 0; i < prg8; i++) { d[16 + i * 0x2000] = (byte)i; d[16 + i * 0x2000 + 1] = (byte)(i >> 8); }
             if (!chrRam)
                 for (int i = 0; i < chr1; i++) { int o = 16 + prg8 * 0x2000 + i * 0x400; d[o] = (byte)i; d[o + 1] = (byte)(i >> 8); }
@@ -59,11 +61,11 @@ static class MapperTest
     }
 
     static void Case(string name, int mapper, int prg8, int chr1, Action<Rig> body, int sub = 0, MirrorMode mir = MirrorMode.Vertical, bool chrRam = false,
-        bool battery = false)
+        bool battery = false, int byte10 = 0)
     {
         _case = name;
         int failBefore = _fail;
-        try { body(new Rig(mapper, prg8, chr1, sub, mir, chrRam, battery)); }
+        try { body(new Rig(mapper, prg8, chr1, sub, mir, chrRam, battery, byte10)); }
         catch (Exception e) { _fail++; Console.WriteLine($"FAIL  [{name}] exception {e.GetType().Name}: {e.Message}\n{e.StackTrace}"); }
         if (_fail == failBefore) Console.WriteLine($"ok    {name}");
     }
@@ -744,9 +746,17 @@ static class MapperTest
 
     /// <summary>An I2C master on the Bandai LZ93D50's $800D (bit 5 SCL, bit 6 SDA, bit 7 read) and $6000 bit 4 (the EEPROM's SDA),
     /// as the 24Cxx data sheets describe the bus: start, bytes MSB first with an acknowledge clock each, stop.</summary>
-    sealed class I2c(Rig r)
+    sealed class I2c(Rig r, bool external = false)
     {
-        void Lines(bool scl, bool sda, bool read = false) => r.W(0x800D, (scl ? 0x20 : 0) | (sda ? 0x40 : 0) | (read ? 0x80 : 0));
+        // the Datach cartridge's EEPROM: SCL on $8000 bit 3, SDA on $800D (the main unit's SCL kept low); SCL goes low before SDA
+        // changes and SDA changes before SCL rises, so only the changes meant as start and stop are seen as one
+        void Lines(bool scl, bool sda, bool read = false)
+        {
+            if (!external) { r.W(0x800D, (scl ? 0x20 : 0) | (sda ? 0x40 : 0) | (read ? 0x80 : 0)); return; }
+            if (!scl) r.W(0x8000, 0);
+            r.W(0x800D, (sda ? 0x40 : 0) | (read ? 0x80 : 0));
+            if (scl) r.W(0x8000, 0x08);
+        }
         bool Sda => (r.M.CpuRead(0x6000) & 0x10) != 0;
         public void Start() { Lines(false, true); Lines(true, true); Lines(true, false); Lines(false, false); }
         public void Stop() { Lines(false, false); Lines(true, false); Lines(true, true); }
@@ -812,6 +822,68 @@ static class MapperTest
             bus.Start();
             Eq("157 main unit 24C02 answers", bus.Send(0xA0), true);
             bus.Stop();
+        }, chrRam: true);
+        Case("157 Battle Rush's second EEPROM", 157, 16, 8, r =>
+        {
+            // NESdev "INES Mapper 157": the cartridge's X24C01 has its own SCL ($8000-$8003 bit 3) and shares SDA ($800D bit 6);
+            // $6000 bit 4 is the two outputs ANDed. It answers any start, so the main unit's clock stays low meanwhile.
+            var ext = new I2c(r, external: true);
+            Eq("157 idle line high", r.M.CpuRead(0x6000) & 0x10, 0x10);
+            ext.Start();
+            Eq("157 X24C01 address+write acked", ext.Send(0x21 << 1), true);
+            Eq("157 X24C01 data acked", ext.Send(0x6B), true);
+            ext.Stop();
+            Eq("157 X24C01 byte after the main unit's 256", (r.M.SaveRam[Mapper016.ExternalEepromOffset + 0x21], r.M.SaveRam[0x21]), ((byte)0x6B, (byte)0));
+            ext.Start();
+            Eq("157 X24C01 address+read acked", ext.Send(0x21 << 1 | 1), true);
+            Eq("157 X24C01 read", ext.Receive(false), 0x6B);
+            ext.Stop();
+            var main = new I2c(r);
+            main.Start();
+            Eq("157 main unit still answers", main.Send(0xA0), true);
+            Eq("157 main unit word address", main.Send(0x21), true);
+            Eq("157 main unit data", main.Send(0x99), true);
+            main.Stop();
+            Eq("157 main unit byte in its own place", (r.M.SaveRam[0x21], r.M.SaveRam[Mapper016.ExternalEepromOffset + 0x21]), ((byte)0x99, (byte)0x6B));
+        }, chrRam: true, battery: true, byte10: 0x10);
+        Case("157 without the second EEPROM", 157, 16, 8, r =>
+        {
+            var ext = new I2c(r, external: true);
+            ext.Start();
+            Eq("157 no X24C01 without PRG-NVRAM 128", ext.Send(0x21 << 1), false);
+        }, chrRam: true, battery: true);
+        Case("157 barcode reader", 157, 16, 8, r =>
+        {
+            var bc = ((Mapper016)r.M).Barcode!;
+            int Bit() => r.M.CpuRead(0x6000) >> 3 & 1;
+            Eq("157 reader idle reads 0 (no card)", Bit(), 0);
+            Eq("157 other bits open bus", r.M.CpuRead(0x6000) & 0xE7, r.N.OpenBus & 0xE7);
+            bc.Swipe("96385074");
+            Eq("157 the quiet zone reads light (1) at once", Bit(), 1);
+            // the modules as they pass (1 = dark here, the reader's 0), one every CyclesPerModule cycles, after the quiet zone
+            var seen = new System.Text.StringBuilder();
+            int total = (67 + 2 * DatachBarcode.QuietModules) * DatachBarcode.CyclesPerModule;
+            int firstDark = -1;
+            for (int c = 0; c < total; c++)
+            {
+                int b = Bit();
+                if (b == 0 && firstDark < 0) firstDark = c;
+                if (c % DatachBarcode.CyclesPerModule == DatachBarcode.CyclesPerModule / 2) seen.Append(b == 1 ? '0' : '1');
+                r.M.CpuCycle();
+            }
+            Eq("157 the first bar after the quiet zone", firstDark, DatachBarcode.QuietModules * DatachBarcode.CyclesPerModule);
+            string q = new('0', DatachBarcode.QuietModules);
+            Eq("157 EAN-8 96385074 as it passes", seen.ToString(), q + "101" + "0001011" + "0101111" + "0111101" + "0110111" + "01010"
+                + "1001110" + "1110010" + "1000100" + "1011100" + "101" + q);
+            Eq("157 swipe over", bc.Busy, false);
+            Eq("157 no card after it reads 0", Bit(), 0);
+            // check digits: weights 3 and 1 from the right (4006381333931 is the usual EAN-13 example; 1 and 3 would give 7)
+            Eq("157 check digit of 400638133393", DatachBarcode.CheckDigit("400638133393"), 1);
+            Eq("157 EAN-8 5901234 made whole", DatachBarcode.Normalize("5901234"), "59012344");
+            var ean13 = DatachBarcode.Encode("4901234567894");
+            Eq("157 EAN-13 is 95 modules", ean13.Length, 95);
+            Eq("157 EAN-13 4901234567894 left half (first digit 4: L G L L G G)", string.Concat(ean13.Skip(3).Take(42)),
+                "0001011" + "0100111" + "0011001" + "0010011" + "0100001" + "0011101");
         }, chrRam: true);
         Case("153 Famicom Jump II", 153, 64, 8, r =>
         {

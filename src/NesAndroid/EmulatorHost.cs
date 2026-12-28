@@ -539,6 +539,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     {
         var s = Sampler;
         s.FamilyKeyboard = FamilyKeyboardPlugged; // the key bytes come from the on-screen / physical keyboard (MainActivity.FamilyBasic.cs)
+        s.MahjongPlugged = false; // the NES's own frame sets it below
         s.WidePads = PceActive;
         if (PceActive)
         {
@@ -556,6 +557,8 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             return s.Sample();
         }
         s.Pad1 = _input.Combined & 0xFF; s.Pad2 = _input.Pad2; s.Pad3 = _input.Pad3; s.Pad4 = _input.Pad4;
+        s.MahjongPlugged = Nes.InputConfig.Expansion == ExpansionDevice.JissenMahjong;
+        s.Mahjong = _input.Mahjong;
         s.Turbo = _input.Turbo;
         s.Mic = _input.Mic || _input.PadMic || PhoneShaken; // the Pokémon Mini reads the microphone flag as its shake (PmCore.PmNesPad)
         s.PowerPad = _input.PowerPad;

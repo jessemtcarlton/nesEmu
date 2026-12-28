@@ -60,7 +60,9 @@ public sealed class ControllersForm : Form
     readonly NumericUpDown _threshold = new() { Left = 670, Top = 638, Width = 56, Minimum = 5, Maximum = 95 };
     readonly Button _resetKb = new() { Left = 120, Top = 636, Width = ResetKeyboardWidth, Height = 26 }, _resetPad = new() { Left = 350, Top = 636, Width = 200, Height = 26, Text = "Reset controller to defaults" };
     /// <summary>The console's controller with each button's binding (Controls/BindingDiagramControl.cs); click a button to rebind it.</summary>
-    readonly BindingDiagramControl _diagram = new() { Left = 10, Top = 428, Width = BindingDiagramControl.DesignWidth, Height = BindingDiagramControl.DesignHeight };
+    readonly BindingDiagramControl _diagram = new() { Left = 10, Top = 362, Width = BindingDiagramControl.DesignWidth, Height = 266 };
+    /// <summary>The binding rows, scrolled when a console has more than fit (the Jissen Mahjong controller's 21).</summary>
+    readonly Panel _rowsPanel = new() { Left = 0, Top = 58, Width = 796, Height = 300, AutoScroll = true };
     int _capDiagram = -1; // the row being rebound from the diagram (a key goes to the keyboard profile, a button to the controller)
 
     // hotkeys tab
@@ -271,11 +273,12 @@ public sealed class ControllersForm : Form
             page.Controls.Add(_colHead[c]);
         }
         page.Controls.Add(new Label { Text = "Live", Left = 724, Top = 42, Width = 60 });
+        page.Controls.Add(_rowsPanel);
         for (int b = 0; b < ShownRows; b++)
         {
-            int y = 60 + b * 26;
+            int y = 2 + b * 26;
             _rowNames[b] = new Label { Left = 10, Top = y + 4, Width = 100 };
-            page.Controls.Add(_rowNames[b]);
+            _rowsPanel.Controls.Add(_rowNames[b]);
             for (int c = 0; c < 4; c++)
             {
                 int row = b, col = c;
@@ -283,10 +286,10 @@ public sealed class ControllersForm : Form
                 _kbTip.SetToolTip(btn, "Click, then press the key or button for this action.");
                 btn.Click += (_, _) => { if (RowAction(row) >= 0) StartCapture(btn, ButtonTarget(RowAction(row), col)); };
                 _bindBtn[b, c] = btn;
-                page.Controls.Add(btn);
+                _rowsPanel.Controls.Add(btn);
             }
             _lights[b] = new Label { Left = 724, Top = y + 2, Width = 56, Height = 20, BorderStyle = BorderStyle.FixedSingle, TextAlign = ContentAlignment.MiddleCenter };
-            page.Controls.Add(_lights[b]);
+            _rowsPanel.Controls.Add(_lights[b]);
         }
         _resetKb.Click += (_, _) =>
         {
@@ -588,7 +591,7 @@ public sealed class ControllersForm : Form
         var assign = _ed.Assign(devs);
         ulong m = 0;
         foreach (int i in assign[p]) m |= masks[i];
-        int v = _cap != null ? 0 : _liveRes.ResolveRows(p, Win32Keys.AppActive() ? Win32Keys.Instance : null, m, false, ShownConsole);
+        long v = _cap != null ? 0 : _liveRes.ResolveRows(p, Win32Keys.AppActive() ? Win32Keys.Instance : null, m, false, ShownConsole);
         for (int b = 0; b < ShownRows; b++)
         {
             int action = RowAction(b);
@@ -608,7 +611,7 @@ public sealed class ControllersForm : Form
         _diagram.SetBindings(shortText, full);
     }
 
-    uint DiagramHeld(int actions) => ControllersEditor.DiagramHeld(ShownConsole, actions);
+    uint DiagramHeld(long actions) => ControllersEditor.DiagramHeld(ShownConsole, actions);
 
     void StartDiagramCapture(int row)
     {

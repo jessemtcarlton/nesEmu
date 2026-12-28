@@ -71,6 +71,7 @@ using NesCore;
 //   NesTest videotest [--out dir] [--rom nes] [--gbrom gb] [--frames n]; videotest check <file.mp4> [--seconds s]   (video recording, VideoTest.cs)
 //   NesTest gamerig <profile> <rom> --out <dir> [--frames N] [--shot-every N]   (plays a game with cheats + an input policy: movie, per-level states, shots; GameRig.cs)
 //   NesTest compat <dir|rom|@list>... [--seconds 60] [--jobs N] [--csv f] [--md f] [--shots dir]   (library sweep, NES, Game Boy, Sega; --json writes the docs site's compat data; CompatTest.cs)
+//   NesTest datachtest <NES set dir>    (the Datach games take a barcode swipe at their card prompt; DatachTest.cs)
 //   NesTest layertest [--roms dir] | layertest game <rom> [--seconds S] [--documented-vpc] [--film dir [--every N]] | layertest sheet <dir> <prefix>   (hidden-layer check: SuperGrafx regression, per-layer table, films; LayerTest.cs)
 //   NesTest layerview [--roms dir] [--games N] [--bookkeeping] | layerview game <rom> [--every N]   (the layer switches: each layer hidden, alone, in front, on every covered set; the save state unchanged; locks on a host; Lua; the layer hotkeys; LayerViewTest.cs)
 //   NesTest strictsweep <set dir>... [--sample 100] [--seconds 20] [--jobs 2] [--examples K] [--tsv f] [--match text] [--context]   (strict-hardware mode on licensed games: warnings per rule, a survey, StrictSweep.cs)
@@ -124,6 +125,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "rewindtest" => RewindTest.Run(args),
     "debugtest" => DebugTest.Run(args),
     "compat" => CompatTest.Run(args),
+    "datachtest" => DatachTest.Run(args),
     "layertest" => LayerTest.Run(args),
     "layerview" => LayerViewTest.Run(args),
     "lrtest" => LrTest.Run(args),

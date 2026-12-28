@@ -85,7 +85,13 @@ public sealed class Binding : IEquatable<Binding>
 /// NES and the Game Boy the first ten, the Super NES its own face buttons and L / R, the Game Boy Advance A / B and L / R, the Virtual
 /// Boy the D-pad as its left d-pad, its right d-pad, the Super NES's A / B, L / R). Saved by id, so the order may change; append new
 /// ones at the end.</summary>
-public enum GameAction { Up, Down, Left, Right, A, B, Select, Start, TurboA, TurboB, SnesA, SnesB, SnesX, SnesY, L, R, VbRightUp, VbRightDown, VbRightLeft, VbRightRight, PmShake }
+public enum GameAction
+{
+    Up, Down, Left, Right, A, B, Select, Start, TurboA, TurboB, SnesA, SnesB, SnesX, SnesY, L, R, VbRightUp, VbRightDown, VbRightLeft, VbRightRight, PmShake,
+    /// <summary>The Jissen Mahjong controller's tiles A-N and its calls (its Select and Start are <see cref="Select"/> and
+    /// <see cref="Start"/>); <see cref="JissenMahjong.SetupId"/> lists them.</summary>
+    MjA, MjB, MjC, MjD, MjE, MjF, MjG, MjH, MjI, MjJ, MjK, MjL, MjM, MjN, MjKan, MjPon, MjChii, MjRiichi, MjRon,
+}
 
 /// <summary>Global hotkeys (from any controller / keyboard).</summary>
 public enum HotkeyAction { Menu, FastForward, FastForwardToggle, Rewind, Pause, SaveState, LoadState, NextSlot, PrevSlot, Screenshot, Reset, VsCoin, Microphone, RecordVideo }
@@ -211,9 +217,12 @@ public sealed class InputSettings
     public const int Version = 2;
 
     public static readonly string[] ActionIds = { "up", "down", "left", "right", "a", "b", "select", "start", "turboa", "turbob", "snesa", "snesb", "snesx", "snesy", "l", "r",
-        "vbrup", "vbrdown", "vbrleft", "vbrright", "pmshake" };
+        "vbrup", "vbrdown", "vbrleft", "vbrright", "pmshake",
+        "mja", "mjb", "mjc", "mjd", "mje", "mjf", "mjg", "mjh", "mji", "mjj", "mjk", "mjl", "mjm", "mjn", "mjkan", "mjpon", "mjchii", "mjriichi", "mjron" };
     public static readonly string[] ActionNames = { "Up", "Down", "Left", "Right", "A", "B", "Select", "Start", "Turbo A", "Turbo B", "Super NES A", "Super NES B", "Super NES X", "Super NES Y", "L", "R",
-        "Right d-pad Up", "Right d-pad Down", "Right d-pad Left", "Right d-pad Right", "Shake (Pokémon Mini)" };
+        "Right d-pad Up", "Right d-pad Down", "Right d-pad Left", "Right d-pad Right", "Shake (Pokémon Mini)",
+        "Mahjong A", "Mahjong B", "Mahjong C", "Mahjong D", "Mahjong E", "Mahjong F", "Mahjong G", "Mahjong H", "Mahjong I", "Mahjong J",
+        "Mahjong K", "Mahjong L", "Mahjong M", "Mahjong N", "Mahjong Kan", "Mahjong Pon", "Mahjong Chii", "Mahjong Riichi", "Mahjong Ron" };
 
     static readonly GameAction[] NesRows = [GameAction.Up, GameAction.Down, GameAction.Left, GameAction.Right, GameAction.A, GameAction.B, GameAction.Select, GameAction.Start, GameAction.TurboA, GameAction.TurboB];
     static readonly GameAction[] SnesRows = [GameAction.Up, GameAction.Down, GameAction.Left, GameAction.Right, GameAction.SnesA, GameAction.SnesB, GameAction.SnesX, GameAction.SnesY, GameAction.L, GameAction.R, GameAction.Select, GameAction.Start];
@@ -229,6 +238,10 @@ public sealed class InputSettings
         GameAction.VbRightUp, GameAction.VbRightDown, GameAction.VbRightLeft, GameAction.VbRightRight,
         GameAction.SnesA, GameAction.SnesB, GameAction.L, GameAction.R, GameAction.Select, GameAction.Start];
     static readonly GameAction[] PmRows = [.. NesRows, GameAction.PmShake];
+    // the Jissen Mahjong controller in the order its buttons sit: the tiles, then Select, Start and the calls
+    static readonly GameAction[] MahjongRows = [GameAction.MjA, GameAction.MjB, GameAction.MjC, GameAction.MjD, GameAction.MjE, GameAction.MjF, GameAction.MjG,
+        GameAction.MjH, GameAction.MjI, GameAction.MjJ, GameAction.MjK, GameAction.MjL, GameAction.MjM, GameAction.MjN, GameAction.Select, GameAction.Start,
+        GameAction.MjKan, GameAction.MjPon, GameAction.MjChii, GameAction.MjRiichi, GameAction.MjRon];
 
     /// <summary>The buttons a console reads, in the order the setup screen lists them: the NES and Game Boy the NES pad with turbo;
     /// the Super NES the D-pad, A B X Y, L R, Select, Start (its face buttons are rows of their own, so their defaults sit where
@@ -244,7 +257,17 @@ public sealed class InputSettings
         ConsoleSystem.PokemonMini => PmRows,
         ConsoleSystem.MegaDrive => MdRows,
         ConsoleSystem.PcEngine => PceRows,
+        JissenMahjong.SetupId => MahjongRows,
         _ => NesRows,
+    };
+
+    /// <summary>The <see cref="JissenMahjong.Buttons"/> bit a button sets (-1: none).</summary>
+    public static int MahjongBit(int a) => a switch
+    {
+        >= (int)GameAction.MjA and <= (int)GameAction.MjN => a - (int)GameAction.MjA,
+        (int)GameAction.Select => JissenMahjong.Select, (int)GameAction.Start => JissenMahjong.Start,
+        >= (int)GameAction.MjKan and <= (int)GameAction.MjRon => JissenMahjong.Kan + (a - (int)GameAction.MjKan),
+        _ => -1,
     };
 
     /// <summary>A button's name on a console's own pad ("A" for <see cref="GameAction.SnesA"/> on the Super NES). The Sega 8-bit
@@ -252,6 +275,7 @@ public sealed class InputSettings
     /// Start (SmsCore.SegaInput).</summary>
     public static string ActionLabel(int a, ConsoleSystem system)
     {
+        if (system == JissenMahjong.SetupId && MahjongBit(a) is var mj and >= 0) return JissenMahjong.Names[mj];
         if (system == ConsoleSystem.SuperNes && a is >= (int)GameAction.SnesA and <= (int)GameAction.SnesY) return ActionNames[a][^1..];
         if (system == ConsoleSystem.VirtualBoy) // the Virtual Boy pad's own names (VbCore.VbInputLayout)
             switch (a)
@@ -323,7 +347,8 @@ public sealed class InputSettings
     }
 
     /// <summary>Consoles reading a button (bit 0 the NES and Game Boy (and the consoles that read the NES pad: the Sega 8-bit ones,
-    /// the Pokémon Mini, whose shake counts with them), 1 the Super NES, 2 the GBA, 3 the Mega Drive, 4 the Virtual Boy, 5 the PC Engine).</summary>
+    /// the Pokémon Mini, whose shake counts with them), 1 the Super NES, 2 the GBA, 3 the Mega Drive, 4 the Virtual Boy, 5 the PC Engine,
+    /// 6 the Jissen Mahjong controller, which player 1's bindings drive instead of pad 1 while it is plugged in).</summary>
     static int ConsolesOf(int a) => a switch
     {
         (int)GameAction.A or (int)GameAction.B => 1 | 4,
@@ -333,6 +358,8 @@ public sealed class InputSettings
         (int)GameAction.L or (int)GameAction.R => 2 | 4 | 8 | 16 | 32,
         >= (int)GameAction.VbRightUp and <= (int)GameAction.VbRightRight => 16,
         (int)GameAction.PmShake => 1,
+        >= (int)GameAction.MjA and <= (int)GameAction.MjRon => 64,
+        (int)GameAction.Select or (int)GameAction.Start => 127,
         _ => 63,
     };
 
@@ -427,6 +454,13 @@ public sealed class InputSettings
         t[(int)GameAction.VbRightLeft].Add(B(K(AKey.J)));
         t[(int)GameAction.VbRightRight].Add(B(K(AKey.L)));
         t[(int)GameAction.PmShake].Add(B(K(AKey.V))); // the Pokémon Mini's shake (as on the desktop; V is the Super NES's X too)
+        // the Jissen Mahjong controller as on the desktop: each tile on its letter but M on O; the calls on Q W T R U
+        for (int i = 0; i < 14; i++) t[(int)GameAction.MjA + i].Add(B(K(AKey.A + (i == 12 ? 'O' - 'A' : i))));
+        t[(int)GameAction.MjKan].Add(B(K(AKey.A + ('Q' - 'A'))));
+        t[(int)GameAction.MjPon].Add(B(K(AKey.A + ('W' - 'A'))));
+        t[(int)GameAction.MjChii].Add(B(K(AKey.A + ('T' - 'A'))));
+        t[(int)GameAction.MjRiichi].Add(B(K(AKey.A + ('R' - 'A'))));
+        t[(int)GameAction.MjRon].Add(B(K(AKey.A + ('U' - 'A'))));
         return t;
     }
 
@@ -835,7 +869,7 @@ public sealed class InputDev
     internal readonly HashSet<int> RestNegative = new();
     internal readonly List<(Binding b, int hot)> Active = new();
     /// <summary>Buttons this device currently presses on the running console (for the live view): bit n = <see cref="GameAction"/> n.</summary>
-    public int Buttons;
+    public long Buttons;
     public bool IsKeyboardLike => Kind != DevKind.Pad;
     /// <summary>A TV remote (a keyboard-class device with a D-pad but no letter keys, <see cref="TvMode.IsRemote"/>): it drives
     /// player 1 through <see cref="InputSettings.RemotePad"/> when <see cref="InputSettings.RemoteAsPad"/> is on, else nothing.</summary>
@@ -845,6 +879,8 @@ public sealed class InputDev
 public struct InputOutput
 {
     public int P1, P2, P3, P4;
+    /// <summary>The Jissen Mahjong controller's held buttons (<see cref="JissenMahjong.Buttons"/> bits; with <see cref="InputRouter.Mahjong"/>).</summary>
+    public int Mahjong;
     /// <summary>Turbo A/B held per player (2 bits per player, P1 in bits 0-1).</summary>
     public int Turbo;
     public bool FastForward, Rewind, Mic;
@@ -872,6 +908,10 @@ public sealed class InputRouter
     public int PlayerCount = 2;
     /// <summary>The running console: which buttons count and the bits <see cref="Output"/> holds (<see cref="InputSettings.ActionBit(int, ConsoleSystem)"/>).</summary>
     public ConsoleSystem System { get => _system; set { if (_system == value) return; _system = value; Recompute(); } }
+    /// <summary>The Jissen Mahjong controller is plugged in (an NES game): player 1's bindings drive it (<see cref="InputOutput.Mahjong"/>)
+    /// instead of pad 1.</summary>
+    public bool Mahjong { get => _mahjong; set { if (_mahjong == value) return; _mahjong = value; Recompute(); } }
+    bool _mahjong;
     ConsoleSystem _system = ConsoleSystem.Nes;
     /// <summary>Setup screen: inputs are tracked (live view, slot claims) but hotkeys and "pad used" do not fire.</summary>
     public bool Monitoring;
@@ -1167,9 +1207,9 @@ public sealed class InputRouter
     }
 
     /// <summary>The buttons of <paramref name="rows"/> the device holds: bit n = <see cref="GameAction"/> n.</summary>
-    public static int Held(BindingTable t, InputDev d, IReadOnlyList<GameAction> rows)
+    public static long Held(BindingTable t, InputDev d, IReadOnlyList<GameAction> rows)
     {
-        int held = 0;
+        long held = 0;
         foreach (var row in rows)
         {
             int a = (int)row;
@@ -1178,14 +1218,14 @@ public sealed class InputRouter
                 if (!b.HeldIn(d.Held)) continue;
                 bool sup = false;
                 foreach (var p in b.Parts) if (d.Suppressed.Contains(p)) { sup = true; break; }
-                if (!sup) { held |= 1 << a; break; }
+                if (!sup) { held |= 1L << a; break; }
             }
         }
         return held;
     }
 
     /// <summary>The console's bits for a held-button mask.</summary>
-    static int Bits(int held, ConsoleSystem system)
+    static int Bits(long held, ConsoleSystem system)
     {
         int bits = 0;
         for (int a = 0; held >> a != 0; a++) if ((held >> a & 1) != 0) bits |= InputSettings.ActionBit(a, system);
@@ -1198,6 +1238,9 @@ public sealed class InputRouter
         var o = new InputOutput();
         var sys = _system;
         var rows = InputSettings.RowsFor(sys);
+        bool mahjong = _mahjong && sys == ConsoleSystem.Nes;
+        var mjRows = InputSettings.RowsFor(JissenMahjong.SetupId);
+        long mj = 0;
         foreach (var d in _devs.Values)
         {
             foreach (var (_, h) in d.Active)
@@ -1216,6 +1259,7 @@ public sealed class InputRouter
             {
                 int p = PadPlayer(d, false);
                 if (p < 0) continue;
+                if (p == 0 && mahjong) { d.Buttons = Held(S.Pad[p], d, mjRows); mj |= d.Buttons; continue; }
                 d.Buttons = Held(S.Pad[p], d, rows);
                 m[p] |= Bits(d.Buttons, sys);
             }
@@ -1228,7 +1272,8 @@ public sealed class InputRouter
             else
                 foreach (int p in KbPlayers(d))
                 {
-                    int b = Held(S.Kb[p], d, rows);
+                    if (p == 0 && mahjong) { long k = Held(S.Kb[p], d, mjRows); d.Buttons |= k; mj |= k; continue; }
+                    long b = Held(S.Kb[p], d, rows);
                     d.Buttons |= b;
                     m[p] |= Bits(b, sys);
                 }
@@ -1244,6 +1289,7 @@ public sealed class InputRouter
             if ((m[0] & ShakeBit) != 0) o.Mic = true; // the Pokémon Mini's shake travels as the microphone flag (PmCore.PmNesPad)
             for (int i = 0; i < m.Length; i++) o.Turbo |= ((m[i] >> 8) & 3) << (i * 2);
         }
+        for (int a = 0; mj >> a != 0; a++) if ((mj >> a & 1) != 0 && InputSettings.MahjongBit(a) is var bit and >= 0) o.Mahjong |= 1 << bit;
         Output = o;
     }
 }

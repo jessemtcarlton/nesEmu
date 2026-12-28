@@ -92,6 +92,35 @@ static class InputTest
         Latch(nes);
         Check("hyper shot: player 1 still on $4016 D0", Bits(nes, 0x4016, 0, 8) == 0x83);
 
+        // Jissen Mahjong controller (NESdev wiki): $4016 bits 1-2 pick the row, $4017 D1 returns it in the order the wiki lists
+        // it (row 2: H..A, row 1: two empty bits then N..I, row 3: empty, Ron, Riichi, Chii, Pon, Kan, Start, Select; row 0 = 1 | 2),
+        // 1 = held, ones after the eighth read
+        nes.InputConfig = InputConfig.FromHeader(0x15) ?? default;
+        Check("header 0x15 = Jissen Mahjong controller", nes.InputConfig.Expansion == ExpansionDevice.JissenMahjong);
+        var mj = new PortInput { Pad1 = 0x08 };
+        int held = 1 << 0 | 1 << 2 | 1 << 7 | 1 << 8 | 1 << 13 | 1 << JissenMahjong.Select | 1 << JissenMahjong.Ron; // A, C, H, I, N, Select, Ron
+        JissenMahjong.ToInput(ref mj, held);
+        nes.ApplyInput(mj);
+        uint Row(int row)
+        {
+            nes.CpuWrite(0x4016, (byte)(1 | row << 1)); nes.CpuRead(0); nes.CpuWrite(0x4016, (byte)(row << 1)); nes.CpuRead(0);
+            return Bits(nes, 0x4017, 1, 10);
+        }
+        Check("mahjong: row 2 = H..A (H first, A eighth)", Row(2) == (0x0A1 | 0x300), $"{Row(2):X3}");
+        Check("mahjong: row 1 = two empty bits, then N..I", Row(1) == (0x084 | 0x300), $"{Row(1):X3}");
+        Check("mahjong: row 3 = empty, Ron second ... Select eighth", Row(3) == (0x082 | 0x300), $"{Row(3):X3}");
+        Check("mahjong: row 0 = rows 1 and 2 ORed", Row(0) == (0x0A5 | 0x300), $"{Row(0):X3}");
+        Check("mahjong: no buttons on $4016 D1", (Bits(nes, 0x4016, 1, 8) & 0xFF) == 0);
+        Latch(nes);
+        Check("mahjong: player 1 still on $4016 D0", Bits(nes, 0x4016, 0, 8) == 0x08);
+        nes.CpuWrite(0x4016, 5); // strobe high: the row is reloaded on every read
+        Check("mahjong: strobe high keeps returning the first button (H)", Bits(nes, 0x4017, 1, 3) == 0x7);
+        nes.InputConfig = default;
+        nes.ApplyInput(mj);
+        Check("mahjong unplugged: $4017 D1 silent", (Row(2) & 0xFF) == 0);
+        var smp = new InputSampler { MahjongPlugged = true, Mahjong = held };
+        Check("sampler: the mahjong buttons ride in the frame", JissenMahjong.FromInput(smp.Sample()) == held);
+
         // Arkanoid (NES, port 2)
         nes.InputConfig = new InputConfig { Port2 = PortDevice.Arkanoid };
         var pi = new PortInput { Paddle = 0 };

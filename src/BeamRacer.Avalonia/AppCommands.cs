@@ -13,6 +13,8 @@ interface IAppUi
 
     /// <summary>Input &gt; Controllers, buttons and hotkeys.</summary>
     void ShowControllers();
+    /// <summary>Input &gt; Datach barcode: the barcode window (Datach games).</summary>
+    void ShowBarcode();
     /// <summary>View &gt; Display settings.</summary>
     void ShowDisplaySettings();
     /// <summary>Emulation &gt; Game Boy &gt; Tilt controls.</summary>

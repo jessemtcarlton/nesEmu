@@ -422,6 +422,7 @@ static partial class SelfTest
         public void OpenGameDialog(ConsoleSystem? asSystem = null) { }
         public void ShowLibrary(bool systemsIfMany = false) { }
         public void ShowControllers() { }
+        public void ShowBarcode() { }
         public void ShowDisplaySettings() { }
         public void ShowTiltControls() { }
         public void ShowHelp(string target) => HelpTarget = target;

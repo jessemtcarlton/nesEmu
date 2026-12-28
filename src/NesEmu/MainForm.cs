@@ -372,7 +372,7 @@ public sealed partial class MainForm : Form
             input.DropDownItems.Add(NesOnly(sub));
         }
         var exp = new ToolStripMenuItem("Expansion port (Famicom)");
-        foreach (var (e, name) in new[] { (0, "None"), (1, "Famicom 4-player adapter (players 3/4)"), (2, "Arkanoid paddle (Famicom)"), (3, "Family BASIC keyboard and Data Recorder"), (4, "Bandai Hyper Shot (with the Zapper in port 2)") })
+        foreach (var (e, name) in new[] { (0, "None"), (1, "Famicom 4-player adapter (players 3/4)"), (2, "Arkanoid paddle (Famicom)"), (3, "Family BASIC keyboard and Data Recorder"), (4, "Bandai Hyper Shot (with the Zapper in port 2)"), (5, "Jissen Mahjong controller") })
         {
             int ev = e;
             var it = new ToolStripMenuItem(name, null, (_, _) => { var c = Host.Nes.InputConfig; c.Expansion = (ExpansionDevice)ev; SetInputConfig(c, true); });
@@ -386,7 +386,10 @@ public sealed partial class MainForm : Form
         _autoDevices.Checked = _settings.AutoDevices;
         input.DropDownItems.Add(NesOnly(_autoDevices));
         input.DropDownItems.AddRange(BuildFamilyBasicItems()); // keyboard mode, Tape (MainForm.FamilyBasic.cs)
-        input.DropDownOpening += (_, _) => RefreshKeyboardModeItem();
+        var barcode = new ToolStripMenuItem("Datach &barcode…", null, (_, _) => ShowBarcode())
+        { ToolTipText = "Type or pick a barcode number and swipe it through the Datach reader." };
+        input.DropDownItems.Add(NesOnly(barcode));
+        input.DropDownOpening += (_, _) => { RefreshKeyboardModeItem(); barcode.Enabled = Host.HasBarcodeReader; };
         input.DropDownItems.Add(new ToolStripSeparator());
         var turbo = _turboMenu;
         foreach (int hz in new[] { 30, 20, 15, 10 })

@@ -12,6 +12,10 @@ public sealed partial class Nes
     public readonly FamilyKeyboard FamilyKeyboard = new();
     /// <summary>The Data Recorder behind the Family BASIC keyboard; the host inserts tapes and works the deck.</summary>
     public readonly FamilyTape Tape;
+    /// <summary>The Jissen Mahjong controller (<see cref="ExpansionDevice.JissenMahjong"/>).</summary>
+    public readonly JissenMahjong Mahjong = new();
+    /// <summary>The Datach Joint ROM System's barcode reader when a Datach game (mapper 157) is in, else null.</summary>
+    public DatachBarcode? Barcode => Cart?.Mapper is Mappers.Mapper016 m ? m.Barcode : null;
     bool _mic;
     /// <summary>The microphone key is held this frame (the Famicom's player-2 microphone, also the Karaoke Studio unit's).</summary>
     public bool MicrophoneOn => _mic;
@@ -71,6 +75,9 @@ public sealed partial class Nes
                 // the gun's built-in controller on $4016 D1 (its shift register is pad 3's, fed from player 1 in ApplyInput)
                 if (line == 0) { var p = Pads[2]; v |= (byte)((peek ? p.Peek() : p.Read()) << 1 & 0x02); }
                 break;
+            case ExpansionDevice.JissenMahjong:
+                if (line == 1) v |= (byte)(Mahjong.Read(peek) << 1);
+                break;
             case ExpansionDevice.FamilyBasicKeyboard:
                 // $4016 D1 = the tape (0 while the keyboard is disabled), $4017 D1-D4 = the selected matrix row and column
                 if (line == 0) { if (FamilyKeyboard.Enabled && Tape.Level()) v |= 0x02; }
@@ -91,6 +98,7 @@ public sealed partial class Nes
         PowerPad.Strobe(level);
         FourScore.Strobe(level);
         FamilyKeyboard.Write(value);
+        Mahjong.Write(value);
         if (_inputConfig.Expansion == ExpansionDevice.FamilyBasicKeyboard) Tape.Output(level);
     }
 
@@ -111,6 +119,13 @@ public sealed partial class Nes
             p.Flags &= unchecked((byte)~PortInput.FlagZapperAim);
         }
         else FamilyKeyboard.Update(default);
+        if (_inputConfig.Expansion == ExpansionDevice.JissenMahjong)
+        {
+            // these bytes carry the controller's buttons, not pads 3/4 or the paddle
+            Mahjong.Buttons = JissenMahjong.FromInput(p);
+            p.Pad3 = p.Pad4 = 0; p.Paddle = 0;
+        }
+        else Mahjong.Buttons = 0;
         bool turboOn = p.TurboOn(Ppu.FrameCount);
         for (int i = 0; i < 4; i++)
         {

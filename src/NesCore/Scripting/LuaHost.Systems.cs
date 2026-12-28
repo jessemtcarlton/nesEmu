@@ -127,7 +127,7 @@ public sealed partial class LuaHost
     // ------------------------------------------------------------------ the NES-only API
 
     /// <summary>Tables that are the NES's own: every function in them raises "only on the NES" on another system.</summary>
-    static readonly string[] NesTables = ["ppu", "oam", "debugger", "zapper", "sound", "rom"];
+    static readonly string[] NesTables = ["ppu", "oam", "debugger", "zapper", "sound", "rom", "barcode"];
 
     /// <summary>NES-only functions in shared tables.</summary>
     static readonly (string Table, string Name)[] NesFunctions =

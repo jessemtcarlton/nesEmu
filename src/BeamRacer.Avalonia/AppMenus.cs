@@ -239,6 +239,9 @@ static partial class AppMenus
             Description = "Four controllers on the NES through the Four Score adapter." });
         input.Items.Add(new MenuNode { Text = "_Auto-select devices for known games", Systems = SystemScope.Nes, Checked = () => s.AutoDevices,
             Click = () => c.Set(x => x.AutoDevices = !x.AutoDevices), Description = "Plugs in the Zapper, Power Pad or keyboard a game needs when it opens." });
+        input.Items.Add(new MenuNode { Text = "Datach _barcode…", Systems = SystemScope.Nes, Click = c.Ui.ShowBarcode, Enabled = () => host.HasBarcodeReader,
+            DisabledReason = () => "Only Datach games have a barcode reader.",
+            Description = "Type or pick a barcode number and swipe it through the Datach reader." });
         foreach (var n in FamilyBasicItems(c)) input.Items.Add(n); // AppMenus.Keyboard.cs
         foreach (var n in KeyboardMenuItems(c)) input.Items.Add(n);
         input.Items.Add(MenuNode.Separator());
