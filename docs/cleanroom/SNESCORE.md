@@ -47,8 +47,15 @@ The console's 64-byte IPL ROM is Nintendo's program and is not included, and no 
 documented ports and addresses: it clears $01-$EF, sets SP = $EF, writes $AA / $BB to ports 0 / 1, waits for $CC, then runs
 transfer commands (address from ports 2 / 3, acknowledgement through port 0, index counting with the same "next command when the
 port-0 value moves ahead" rule) and jumps to the entry point with A = X = Y = 0 when port 1 is zero. It starts at $FFC0 (games
-jump there to restart the uploader). Entering the original ROM at another address (one homebrew demo uses $FFC9) is not
-supported.
+jump there to restart the uploader). Its signature code starts at $FFC9, the address fullsnes' "Boot ROM" listing gives
+for the "notify Main CPU that APU is ready" step: sound drivers that hand control back without clearing RAM call $FFC9 and
+wait for $BBAA on ports 0/1 (Young Merlin, Champions World Class Soccer). Only that address was taken from the listing, as a
+fact about where code must start; the program around it is still original (its RAM clear was rearranged to end at $FFC8,
+and a NOP after the signature code keeps the rest at the addresses of earlier builds, so their save states made while the
+SPC700 waits in it still run: `statecompat`'s 4ca41bb state changed without it).
+Before, $FFC9 fell inside the clear loop's branch, the program wrote $0000 to the ports, and both games waited for good on
+a black screen. Entering the original ROM at other addresses is not supported. `snestest --part boards` sends the SPC700
+to $FFC9 and checks for $AA/$BB.
 
 ## Gaussian interpolation table
 
@@ -187,10 +194,53 @@ hardware's constants (facts, not code); fullsnes is credited as the source.
   `snestest --part ports` runs a DMA of 256 bytes to $2140 again and again: at most 33 writes wait (with 16 entries the
   queue overflowed and 3439 SPC700 reads saw a write early).
 
+## Causes found by the whole-set sweep (branch `snes-fixes`)
+
+The sweep of the whole set (1746 titles) left 7 games black, about a dozen black at the end of 40 and 60 s, one frozen and
+one crashed. Grouped by cause (each found with `snesrun --trace`, `--ports` and `--spctrace`, never by reading another
+emulator's code):
+
+- **The boot program's $FFC9 entry** (see "The IPL boot ROM"): Young Merlin (USA) and Champions - World Class Soccer (USA);
+  the whole-set sweep afterwards found Bebe's Kids (USA) and Street Sports - Street Hockey '95 (USA) fixed by it too (black
+  at the end of 30 s before, booting after; each reverted fix built on its own showed which).
+- **SpecialLoROM** (fullsnes "SNES Cart Data Pack Slots", "LoROM/SpecialLoROM Mapping Notes"): Derby Stallion 96 and Sound
+  Novel Tsukuru are 3 MiB boards with a Data Pack slot whose ROM sits in banks 00-1F (1st MiB), 20-3F and A0-BF (2nd), 80-9F
+  (3rd), with the RAM in 70-71 and the pack's FLASH in C0-DF. Read as a plain 3 MiB LoROM, bank 80 held the 2nd MiB and both
+  games ran into zeros at their first long jump (BRK, then a stack walking down from $01FF). `SnesCartridge.SpecialLoRom`
+  picks the map by the header's "Z" game code ($FFB2) and extended header ($FFDA = 33h) on a 3 MiB LoROM; the Data Pack
+  slot is left empty (open bus). `snestest --part boards` reads every part of the map.
+- **An NMI raised during a DMA** is taken after the instruction that follows the DMA (fullsnes "4210h - RDNMI": "around
+  after the next opcode", "somewhere after the DMA"; the exact place is inferred, [errata](../site/errata.md)). Popful
+  Mail fills 48 KiB of VRAM from its NMI handler, a DMA longer than a frame, and clears the request with the next
+  instruction; taken before it, the NMI started the fill again, nesting until the stack ran through the direct page. Zool
+  went from black to running with the same change, and Chibi Maruko-chan - Harikiri 365-nichi no Maki (Japan) from black
+  at the end to booting (seen in the sweep afterwards). `snestest --part nmi` runs a 64 KiB DMA across the vblank.
+- **An IRQ waiting at a CLI** is taken after the next instruction, as on the 6502 family (neither fullsnes nor the
+  Development Manual says; unverified on the 65C816, [errata](../site/errata.md)). Marko's Magic Football (Europe) ends its
+  NMI handler with PLP, CLI, RTI; an H-IRQ that came during the handler was taken before the RTI with the main program's
+  data bank (7Fh), so its handler read 7F:4211 (work RAM) instead of TIMEUP, never acknowledged, and was taken again at its
+  own CLI, four stack bytes lower each time, until the CPU ran into data about frame 1130 (the "crash" the earlier baseline
+  noted with its cause not found). `snestest --part irq` holds an IRQ waiting through three frames and then clears I.
+
+Checked against the games with `snestest --part games --roms` (all seven run to frame 2400 with the sweep's input).
+
 ## Problems found in the SNES set baseline, causes not found
 
-- Marko's Magic Football (Europe): with the baseline's input the CPU runs into data (bank B4, then garbage) about frame
-  1130, on main e96937b and on this build alike; after the crash the two builds show different pictures (unverified).
+- Kishin Douji Zenki - Tenchi Meidou (Japan): its sound driver's start-up clears the input ports (CONTROL bits 4-5) and waits
+  for all four to read 0, while the console writes 10h to port 1 every 126 master clocks (6 SPC700 cycles) waiting for $AA
+  on port 0. The SPC700 reads port 1 8 cycles (168 clocks) after the clear, so with the CPU's loop as the core times it
+  (FastROM, the DRAM refresh adding 40 clocks once a line) a write always comes in between and both sides wait for good.
+  The game ran on the build of commit 34516c2 (a CPU write seen a cycle later); what lets the SPC700 through on a console
+  is not known (unverified).
+- Rendering Ranger R2 (Japan): streams sound data four bytes at a time with the SPC700 showing FFh on port 0 for about five
+  of its cycles; it goes black after about frame 900 with both sides waiting, and has been black or stopped on every build
+  since at least commit 00e44c4. Cause not found.
+- Ryuukiheidan Dunzarv (Japan): stays on one map scene with the sweep's Start and A presses; its main loop runs every frame
+  (it turns the NMI on, the NMI is taken in each vblank and the loop goes on), so it waits for something else, perhaps
+  other buttons. Cause not found (probably not a fault, unverified).
+- Bill Walsh College Football, FIFA Soccer 97, Touge Densetsu, Famicom Tantei Club Part II, HardBall III, Mouryou Senki
+  Madara 2: in `snesrun --start` runs their attract modes and menus cycle through black fades, and the sweep's last picture
+  can fall in one; unchanged on every build since commit 00e44c4 (probably not faults, unverified).
 
 ## Save states
 

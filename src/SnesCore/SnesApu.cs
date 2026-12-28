@@ -10,15 +10,18 @@ namespace SnesCore;
 /// original 64-byte SPC700 program, written for this core, that implements the same documented upload protocol at the same
 /// addresses and ports (fullsnes "Uploader": $BBAA ready signature, $CC kick, block transfers acknowledged through port 0,
 /// a zero command to jump to the entry point with A = X = Y = 0, SP = $EF) and starts at $FFC0, where games jump to restart
-/// it. Code that enters the original ROM at another address than $FFC0 is not supported.</para>
+/// it. Its signature code starts at $FFC9: sound drivers that hand control back without clearing RAM call $FFC9 and wait for
+/// $BBAA on ports 0/1 (Young Merlin and Champions World Class Soccer; entered mid-instruction there, the program wrote $0000
+/// and both games waited for good). Code that enters the original ROM at other addresses is not supported.</para>
 /// </summary>
 public sealed class SnesApu : ISpcBus
 {
     /// <summary>The boot program (see the class notes), mapped at $FFC0-$FFFF while CONTROL bit 7 is set.</summary>
     static readonly byte[] BootRom =
     [
-        0xE8, 0x00, 0xCD, 0xEF, 0xBD, 0xD4, 0x00, 0x1D, 0xD0, 0xFB, // clear $01-$EF, SP = $EF
-        0xE8, 0xAA, 0x8D, 0xBB, 0xDA, 0xF4,                         // ports 0/1 = $AA/$BB
+        0xE8, 0x00, 0xCD, 0xEF, 0xBD, 0xC6, 0x1D, 0xD0, 0xFC,       // clear $01-$EF, SP = $EF
+        0xE8, 0xAA, 0x8D, 0xBB, 0xDA, 0xF4,                         // $FFC9: ports 0/1 = $AA/$BB (games call it, see above)
+        0x00,                                                       // NOP: the rest stays where earlier builds had it (their states)
         0xE8, 0xCC, 0x2E, 0xF4, 0xFD,                               // wait for the $CC kick
         0xBA, 0xF6, 0xDA, 0x00,                                     // cmd: address from ports 2/3 to $00/$01
         0xFA, 0xF4, 0xF4,                                           // acknowledge the kick

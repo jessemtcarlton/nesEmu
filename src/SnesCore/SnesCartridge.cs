@@ -46,6 +46,11 @@ public sealed partial class SnesCartridge
     /// <summary>Offset of the internal header in the ROM (0x7FC0, 0xFFC0 or 0x40FFC0).</summary>
     public int HeaderOffset { get; }
 
+    /// <summary>The 3 MiB "SpecialLoROM" board with a Data Pack slot (fullsnes "SNES Cart Data Pack Slots"): a LoROM header
+    /// whose game code starts with "Z" (FFB2h) in an extended header (FFDAh = 33h).</summary>
+    public bool SpecialLoRom => Mapping == SnesMapping.LoRom && HeaderOffset == 0x7FC0 && Rom.Length == 0x300000
+        && Rom[HeaderOffset - 0x0E] == (byte)'Z' && Rom[HeaderOffset + 0x1A] == 0x33;
+
     /// <summary>Per 4 KiB page of the 24-bit space: kind and the byte offset of the page's start in ROM or SRAM.</summary>
     readonly byte[] _pageKind = new byte[4096];
     readonly int[] _pageBase = new int[4096];
@@ -345,6 +350,21 @@ public sealed partial class SnesCartridge
     {
         switch (Mapping)
         {
+            case SnesMapping.LoRom when SpecialLoRom:
+                // fullsnes "LoROM/SpecialLoROM Mapping Notes" (Derby Stallion 96, Sound Novel Tsukuru): the 1st MiB in banks 00-1F,
+                // the 2nd in 20-3F and A0-BF, the 3rd in 80-9F, the RAM in 70-71 (lower halves); C0-DF hold the Data Pack slot's
+                // FLASH, left empty (no pack inserted). Mapped as a plain 3 MiB LoROM, bank 80 held the 2nd MiB's start and
+                // both games ran into zeros at their first long jump.
+                SetPages(0x00, 0x1F, 0x8000, 0x10000, PageRom, (b, a) => b * 0x8000 + (a - 0x8000));
+                SetPages(0x20, 0x3F, 0x8000, 0x10000, PageRom, (b, a) => b * 0x8000 + (a - 0x8000));
+                SetPages(0xA0, 0xBF, 0x8000, 0x10000, PageRom, (b, a) => (b - 0x80) * 0x8000 + (a - 0x8000));
+                SetPages(0x80, 0x9F, 0x8000, 0x10000, PageRom, (b, a) => 0x200000 + (b - 0x80) * 0x8000 + (a - 0x8000));
+                if (Sram.Length > 0)
+                {
+                    SetPages(0x70, 0x71, 0x0000, 0x8000, PageSram, (b, a) => ((b & 1) * 0x8000) + a);
+                    SetPages(0xF0, 0xF1, 0x0000, 0x8000, PageSram, (b, a) => ((b & 1) * 0x8000) + a);
+                }
+                break;
             case SnesMapping.LoRom:
                 SetPages(0x00, 0x7D, 0x8000, 0x10000, PageRom, (b, a) => (b & 0x7F) * 0x8000 + (a - 0x8000));
                 SetPages(0x80, 0xFF, 0x8000, 0x10000, PageRom, (b, a) => (b & 0x7F) * 0x8000 + (a - 0x8000));

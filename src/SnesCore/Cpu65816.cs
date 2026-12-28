@@ -47,6 +47,12 @@ public sealed partial class Cpu65816
     public bool IrqLine;
     /// <summary>An ABORT was requested for the next instruction boundary (unused on the Super NES, kept for completeness).</summary>
     public bool AbortPending;
+    /// <summary>The instruction just run was CLI: an IRQ is taken only after the next one, as the 6502 family looks at the I
+    /// flag before the instruction that clears it takes effect (unverified for the 65C816: neither fullsnes nor the Development
+    /// Manual says). Marko's Magic Football ends its NMI handler with PLP, CLI, RTI; an IRQ that came during the handler was
+    /// taken before the RTI, with the main program's data bank, so the IRQ handler missed $4211, was taken again at every CLI
+    /// and ran the stack down until the CPU ran into data (snestest --part irq).</summary>
+    public bool IrqAfterCli;
 
     [NonState] readonly ICpuBus _bus;
 
@@ -73,7 +79,7 @@ public sealed partial class Cpu65816
         D = 0; DBR = 0; PBR = 0;
         S = (ushort)(0x100 | (S & 0xFF));
         X &= 0xFF; Y &= 0xFF;
-        Stopped = false; Waiting = false; NmiPending = false; NmiAfterNext = false; AbortPending = false;
+        Stopped = false; Waiting = false; NmiPending = false; NmiAfterNext = false; AbortPending = false; IrqAfterCli = false;
         // the reset sequence spends cycles like an interrupt whose pushes are reads
         _bus.Idle(); _bus.Idle(); _bus.Idle(); _bus.Idle(); _bus.Idle();
         byte lo = _bus.Read(0xFFFC), hi = _bus.Read(0xFFFD);
@@ -85,6 +91,8 @@ public sealed partial class Cpu65816
     {
         if (Stopped) { _bus.Idle(); return; }
         bool armed = NmiAfterNext; // set by an earlier instruction (a write to $4200): taken once this one has run
+        bool cliJust = IrqAfterCli;
+        IrqAfterCli = false;
         if (Waiting)
         {
             // A write to $4200 while the CPU waits: an HDMA channel set to B-to-A with $4200 as its A-bus address writes it at a
@@ -96,7 +104,7 @@ public sealed partial class Cpu65816
             _bus.Idle();
         }
         if (NmiPending) { NmiPending = false; NmiAfterNext = false; Interrupt(E ? 0xFFFAu : 0xFFEAu, false); return; } // one NMI flag
-        if (IrqLine && (P & FlagI) == 0) { Interrupt(E ? 0xFFFEu : 0xFFEEu, false); return; }
+        if (IrqLine && (P & FlagI) == 0 && !cliJust) { Interrupt(E ? 0xFFFEu : 0xFFEEu, false); return; }
         if (AbortPending) { AbortPending = false; Interrupt(E ? 0xFFF8u : 0xFFE8u, false); return; }
         Execute(Fetch8());
         if (armed) { NmiAfterNext = false; NmiPending = true; }

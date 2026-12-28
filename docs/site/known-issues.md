@@ -38,11 +38,10 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **Interlace fields.** BG/OBJ interlace is not drawn per field (reading of the code, unverified on a game). (`src/SnesCore/SnesPpu.Render.cs`)
 - **OAM/CGRAM writes during display.** Accepted; only VRAM is limited to blanking. (`src/SnesCore/SnesPpu.cs`)
 - **Timing margins.** Aero the Acro-Bat leaves its Iguana logo only because a 109-frame decompression ends 12 lines before a vblank; with the auto-joypad read at a fixed H=74.5 it ended after it and the logo stayed. Other small timing errors in the core could move it back (unverified on hardware). Parlor! Mini 6 and Sankyo Fever! Fever! stream sound data in a race decided by a few SPC700 cycles; it is right since the port writes are seen from their cycle, both ways; Dream Basketball - Dunk & Hoop's uploader and the Lost Vikings games' sound requests have margins of a few cycles too. (`docs/cleanroom/SNESCORE.md`)
-- **Marko's Magic Football crashes.** With the baseline's input the CPU runs into data (bank B4, then garbage) about frame 1130, on main e96937b and with the port and joypad timing fixes alike; after the crash the two builds show different pictures. The cause was not found (unverified). (`docs/cleanroom/SNESCORE.md (snesrun --trace)`)
 - **Instant multiply/divide.** Results are ready at once instead of after 8/16 cycles. (`src/SnesCore/Snes.cs`)
 - **DMA start.** General-purpose DMA starts after the instruction that wrote $420B, not on the write cycle. (`src/SnesCore/Snes.cs`)
 - **S-DSP per sample.** Emulated per sample, not per DSP cycle; the APU TEST register is ignored. (`src/SnesCore/SnesDsp.cs`)
-- **IPL entry.** Only entry at $FFC0 is supported. (`docs/cleanroom/SNESCORE.md`)
+- **IPL entry.** Entry at $FFC0 and $FFC9 (the $BBAA signature) is supported; other addresses are not. (`docs/cleanroom/SNESCORE.md`)
 - **DSP-1 details.** Last-bit rounding may differ; Pilotwings' plane banks and circles without input; Ace o Nerae! is on a black screen at 60 s. (`docs/cleanroom/SNESCHIPS.md`)
 - **DSP-2 command 0D.** No public description; done as nearest-pixel scaling. (`docs/cleanroom/SNESCHIPS.md`)
 - **ST010 computer cars.** Command 05 does nothing, so the computer cars do not race. (`src/SnesCore/SnesSt010.cs`)
@@ -63,7 +62,7 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **Games black at the end of every sweep length.** They show pictures, then are black at 30, 40 and 60 s; some may be waiting on a black screen for input the script does not give, some may hang (unverified). (`docs/site/data/compat/snes.json`)
 - **Ryuukiheidan Dunzarv frozen.** Its map is drawn but the picture changed only once in 60 s although the script kept pressing Start and A (unverified: it may be waiting for other input). (`docs/site/data/compat/snes.json`)
 - **Sweep false alarms: few-colour menus and special hardware.** Looked at by eye: Brain Lord, Paladin's Quest and Hokuto no Ken 5 show their menus in 3 colours, below the sweep's 4-colour line; Ganso Pachinko Ou asks for its pachinko controller and Get in the Hole for its sensor mat (not emulated); Super Famicom Box 4S Attraction and the PowerFest 94 and Campus Challenge 1992 competition cartridges stay black (they were made for other hardware or settings, unverified). (`docs/site/data/compat/snes.json`)
-- **Sweep, Super NES / Super Famicom (No-Intro).** 13 fail, 12 unsupported, 160 flagged of 1746 (2026-12-27): [list](compat/snes.md).
+- **Sweep, Super NES / Super Famicom (No-Intro).** 2 fail, 17 unsupported, 153 flagged of 1746 (2026-12-27): [list](compat/snes.md).
 - **Sweep, Satellaview (branch nintendo-odd, not merged).** 30 fail, 0 unsupported, 5 flagged of 212 (2026-12-20): [list](compat/snes.md).
 - **Sweep, Super NES / Super Famicom, SA-1 games.** 0 fail, 0 unsupported, 1 flagged of 34 (2026-12-27): [list](compat/snes.md).
 

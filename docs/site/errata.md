@@ -491,6 +491,54 @@ sources in `docs/cleanroom/FMTOWNS.md`).
   measurement).
 - **Status**: drafted, not offered (2026-12-26).
 
+## Super NES: an NMI raised during a DMA waits for the instruction after it
+
+- **Document**: fullsnes, "SNES PPU Interrupts", 4210h RDNMI.
+- **Says**: the NMI is executed "around after the next opcode", and "if a DMA transfer is in progress, then it is somewhere
+  after the DMA". Where exactly is left open.
+- **Shown**: an NMI whose vblank starts while a general-purpose DMA runs is taken after the instruction that follows the
+  $420B write, not between the DMA and that instruction. Popful Mail (Japan) fills 48 KiB of VRAM from its NMI handler (a
+  DMA of 393216 master clocks, longer than a frame) and clears its fill request with the next instruction (STZ). Taken
+  between the DMA and the STZ, the next NMI found the request still set and started the same fill again, for ever; the
+  stack ran down through the direct page and the game never showed a picture. With the NMI taken after the STZ, the game
+  runs. Zool (USA) went from black to running with the same change, and Chibi Maruko-chan - Harikiri 365-nichi no Maki
+  (Japan) from black at the end of the 30 s sweep to booting. Seen with an instruction trace and the stack pointer's
+  path (never by reading another emulator's code).
+- **Evidence**: `NesTest snestest --part nmi` (a synthetic 64 KiB DMA across the vblank: the NMI handler must see the next
+  instruction's count) and `NesTest snestest --part games --roms <Super NES set>` (Popful Mail and Zool run to frame 2400);
+  `NesTest snesrun "Popful Mail (Japan).zip" --frames 200 --trace 3000000 --stop-at 00F6CE --stop-from 62` shows the nesting.
+- **Proposed correction**: add to 4210h: "An NMI that becomes pending during a DMA started by 420Bh is executed after the
+  opcode that follows the 420Bh write (the CPU looks for it at the end of that opcode)."
+- **In BeamRacer**: `src/SnesCore/Snes.Dma.cs` (`RunGpDma`); clean-room note in `docs/cleanroom/SNESCORE.md`.
+- **Confidence**: likely (three games need it; no game of the whole set (1746) got worse with it).
+- **Status**: drafted, not offered (2026-12-27).
+
+---
+
+## Super NES: the 65C816 takes an IRQ waiting at a CLI after the next instruction
+
+- **Document**: fullsnes, "CPU 65XX Microprocessor" opcode lists (CLI: "I=0").
+- **Says**: nothing about when a cleared I flag lets a waiting IRQ in.
+- **Shown**: as on the 6502 family, an IRQ already waiting when CLI runs is taken after the instruction that follows the CLI.
+  Marko's Magic Football (Europe) ends its NMI handler with PLP, CLI, RTI. An H-IRQ that came during the handler was
+  taken between the CLI and the RTI, with the main program's data bank (7Fh) still set; its IRQ handler then read 7F:4211
+  (work RAM) instead of TIMEUP, did not acknowledge, and was taken again at its own CLI before its RTI, four stack bytes
+  lower each time, until the stack ran out of page 1 and the CPU ran into data (around frame 1130). With the IRQ taken
+  after the RTI, the game plays on. Seen with an instruction trace (never by reading another emulator's code).
+- **Evidence**: `NesTest snestest --part irq` (an IRQ waiting through three frames with I set: after CLI, the handler must
+  see the next instruction's count) and `NesTest snestest --part games --roms <Super NES set>` (Marko's Magic Football runs
+  to frame 2400); `NesTest snesrun "Marko's Magic Football (Europe) (En,Fr,De,Es).zip" --frames 1140 --start --trace
+  3000000` shows the descent.
+- **Proposed correction**: add to the CLI description: "As on the 6502, an IRQ that is already pending is recognised only
+  after the opcode that follows CLI." Whether PLP and REP behave alike on the 65C816 is not known (no game seen to depend
+  on it).
+- **In BeamRacer**: `src/SnesCore/Cpu65816.cs` (`IrqAfterCli`, `Step`); clean-room note in `docs/cleanroom/SNESCORE.md`.
+- **Confidence**: likely (one game needs it, the 6502 family is documented to behave so, and no game of the whole set
+  (1746) got worse with it).
+- **Status**: drafted, not offered (2026-12-27).
+
+---
+
 ## Atari Jaguar: the CRY pixel's intensity is the low byte
 
 - **Document**: the Markdown transcription of the Jaguar manuals in the public `asterick/jag-docs` repository, its colour
