@@ -323,10 +323,13 @@ static partial class GbaTest
         Cmp("BgAffineSet", 0x0E, 0x02010000, 0x02007000, 2, 0xA5A50000, 0x02007000, 32);
         WriteBytes(a, 0x02010100, [8, 0, 1, 4, 3, 0, 0, 0]); WriteBytes(b, 0x02010100, [8, 0, 1, 4, 3, 0, 0, 0]);
         Cmp("BitUnPack", 0x10, 0x02000000, 0x02007400, 0x02010100, 0xA5A50000, 0x02007400, 32);
-        // decompression from the BIOS region (Super Mario Advance 3 does it): refused
-        foreach (int fn in new[] { 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x18 })
-            foreach (uint at in new uint[] { 0, 0x1C0, 0x3FFC })
+        // decompression from the BIOS region (Super Mario Advance 3 does it), unused memory, addresses whose bits 25-27 are clear
+        // and a source whose end wraps (Riviera - The Promised Land): refused
+        foreach (int fn in new[] { 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18 })
+            foreach (uint at in new uint[] { 0, 0x1C0, 0x3FFC, 0x4000, 0x01000000, 0x10000000, 0xF0000000 })
                 Cmp($"FromBios{fn:X2}", fn, at, 0x02007800, fn == 0x10 ? 0x02010100u : 0, 0xA5A50000, 0x02007800, 64);
+        foreach (int fn in new[] { 0x10, 0x11, 0x12, 0x14, 0x15, 0x16, 0x17, 0x18 })
+            Cmp($"FromEnd{fn:X2}", fn, 0xFFFFFFFF, 0x02007800, fn == 0x10 ? 0x02010100u : 0, 0xA5A50000, 0x02007800, 64);
         Cmp("CpuSetBios", 0x0B, 0x00000100, 0x02003000, 16 | 1u << 26, 0xA5A50000, 0x02003000, 64);
         Cmp("GetBiosChecksum", 0x0D, 0);
         Console.WriteLine($"   A/B against the original BIOS: {calls} calls, {valueDiff} with different results; cycles built-in {cyclesA}, original {cyclesB}");
