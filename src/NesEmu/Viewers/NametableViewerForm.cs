@@ -115,11 +115,14 @@ public sealed class NametableViewerForm : ViewerForm
         _view.Flush();
         _mirror.Text = _info0.Note ?? "";
         _renaming = true;
-        for (int i = 0; i < _layer.Items.Count && i < _layers.LayerCount; i++)
+        try
         {
-            _layers.GetLayer(i, out var other);
-            if ((string)_layer.Items[i] != other.Name) _layer.Items[i] = other.Name;
+            for (int i = 0; i < _layer.Items.Count && i < _layers.LayerCount; i++)
+            {
+                _layers.GetLayer(i, out var other);
+                if (_layer.Items[i] as string != other.Name) _layer.Items[i] = other.Name;
+            }
         }
-        _renaming = false;
+        finally { _renaming = false; }
     }
 }

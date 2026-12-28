@@ -391,6 +391,15 @@ single region always gets that region. The header's Asia bit counts as the PAL c
 - **Hash:** `Md.StateHash` is an FNV-1a over the emulated state, for determinism checks.
 - **After load:** `AfterStateLoad` rebuilds derived tables (the VDP palette) and re-attaches the CPUs to their buses.
 
+## Viewers and debugger
+
+The shared viewer interfaces of `src/NesCore/Inspect` ([Viewers](../tools/viewers.md)) are implemented in `Md.Inspect.cs`, `MdVdp.Inspect.cs` and `Ym2612.Inspect.cs`: they read
+the console without side effects (no register reads, no open bus or latch changes), and a debug mute changes only what is mixed,
+never the chip's state. The processor debugger ([Debugger](../tools/debugger.md#the-processor-debugger-systems-other-than-the-nes))
+sees the main 68000 and the Z80 through `Md.Debug.cs`, `M68k.Debug.cs` and `Z80.Debug.cs`: each processor calls its hook (`CpuDebugHook`) before an instruction and, while a read or write
+breakpoint is set, on each data access; with no debugger open the hook is null and costs one test an instruction. None of this is in
+the save state. `NesTest inspecttest`, `cpudebugtest` and `disasmtest` check it.
+
 ## Testing
 
 All tests are in `tools/NesTest`. The list below gives commands and their scope. Results are given only where the repository

@@ -17,9 +17,9 @@ public sealed class CpuDebuggerForm : ViewerForm
     readonly CpuDebugSession? _session;
     readonly ComboBox _cpu = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 200 };
     readonly ListBox _disasm = new() { Dock = DockStyle.Fill, Font = new Font("Consolas", 10f), IntegralHeight = false, BorderStyle = BorderStyle.FixedSingle };
-    readonly TextBox _regs = new() { Multiline = true, ReadOnly = true, Dock = DockStyle.Top, Height = 190, Font = new Font("Consolas", 10f), BorderStyle = BorderStyle.FixedSingle };
+    readonly TextBox _regs = new() { Multiline = true, ReadOnly = true, Dock = DockStyle.Top, Height = 260, Font = new Font("Consolas", 10f), BorderStyle = BorderStyle.FixedSingle, ScrollBars = ScrollBars.Vertical, WordWrap = false };
     readonly ListView _list = new() { View = View.Details, CheckBoxes = true, FullRowSelect = true, HideSelection = false, Dock = DockStyle.Fill, Font = new Font("Consolas", 9.5f) };
-    readonly ComboBox _kind = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 70 };
+    readonly ComboBox _kind = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 100 };
     readonly TextBox _addr = new() { Width = 150, Font = new Font("Consolas", 10f), PlaceholderText = "addr[-addr] (hex)" };
     readonly TextBox _cond = new() { Width = 200, Font = new Font("Consolas", 10f), PlaceholderText = "condition, e.g. A == $10" };
     readonly TextBox _goto = new() { Width = 110, Font = new Font("Consolas", 10f), PlaceholderText = "go to (hex)" };
@@ -59,6 +59,10 @@ public sealed class CpuDebuggerForm : ViewerForm
         add.Click += (_, _) => AddBreakpoint();
         var remove = new Button { Text = "Remove", AutoSize = true };
         remove.Click += (_, _) => RemoveSelected();
+        _tips.SetToolTip(add, "Add the breakpoint: the kind, the address or range and the condition (empty: always).");
+        _tips.SetToolTip(remove, "Remove the selected breakpoints.");
+        _tips.SetToolTip(_kind, "exec: stops before an instruction at the address; read / write: stops after the instruction that reads or writes it.");
+        _tips.SetToolTip(_cpu, "The processor to show and step.");
         _tips.SetToolTip(_cond, "Registers by name, $hex or decimal numbers, [address] for a byte of memory, and C operators (== != < > && || & | + -).");
         _tips.SetToolTip(_addr, "A hex address, or first-last.");
         _tips.SetToolTip(_goto, "Show the disassembly from this hex address (empty: follow the PC).");
@@ -69,10 +73,16 @@ public sealed class CpuDebuggerForm : ViewerForm
             _viewAt = TryHex(_goto.Text.Trim(), out long a) ? a : null;
             SafeRefresh();
         };
-        var addRow = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 32, WrapContents = false };
-        addRow.Controls.AddRange([_kind, _addr, _cond, add, remove]);
+        FitHint(_addr); FitHint(_cond); FitHint(_goto);
+        var addRow = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, WrapContents = true };
+        addRow.Controls.AddRange([_kind, _addr, add, remove]);
+        addRow.SetFlowBreak(remove, true);
+        addRow.Controls.Add(_cond);
         _list.Columns.Add("Breakpoint", 330);
         _list.Columns.Add("Hits", 60);
+        _list.Resize += (_, _) => FitColumns();
+        Tips.Columns(_list, _tips, "The breakpoint: its kind, its address or range and its condition. Tick it to enable it.",
+            "How many times it has stopped the console.");
         _list.ItemChecked += (_, e) =>
         {
             if (_session == null || e.Item.Tag is not CpuBreakpoint bp) return;
@@ -101,6 +111,20 @@ public sealed class CpuDebuggerForm : ViewerForm
         else _status.Text = refusal ?? "No processor debugger";
         FormClosed += (_, _) => { if (_session != null && ReferenceEquals(Host.CpuDebug, _session)) Host.CloseCpuDebug(); };
         Theme.Apply(this, keepFont: true);
+    }
+
+    void FitColumns()
+    {
+        int hits = TextRenderer.MeasureText("Hits 00000", _list.Font).Width;
+        _list.Columns[1].Width = hits;
+        _list.Columns[0].Width = Math.Max(80, _list.ClientSize.Width - hits - 4);
+    }
+
+    /// <summary>Makes a hint box wide enough for its hint (the theme audit checks it).</summary>
+    static void FitHint(TextBox tb)
+    {
+        int w = TextRenderer.MeasureText(tb.PlaceholderText, tb.Font, Size.Empty, TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width;
+        tb.Width = Math.Max(tb.Width, w + 24);
     }
 
     CpuDebugHook? Hook => _session != null && _cpu.SelectedIndex >= 0 && _cpu.SelectedIndex < _session.Hooks.Count ? _session.Hooks[_cpu.SelectedIndex] : null;
@@ -221,12 +245,19 @@ public sealed class CpuDebuggerForm : ViewerForm
         // registers
         var sb = new StringBuilder();
         var names = cpu.RegisterNames;
+        // as many registers a row as the box is wide for (each cell: the name, the value, a gap)
+        int cell = 0;
+        for (int i = 0; i < names.Count; i++) cell = Math.Max(cell, Math.Max(5, names[i].Length + 1) + cpu.RegisterDigits(i) + 3);
+        int charW = Math.Max(1, TextRenderer.MeasureText("0000000000", _regs.Font).Width / 10);
+        int perRow = Math.Max(1, (_regs.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 8) / (charW * cell));
         for (int i = 0; i < names.Count; i++)
         {
-            sb.Append(names[i].PadRight(5)).Append(cpu.GetRegister(i).ToString("X" + cpu.RegisterDigits(i), CultureInfo.InvariantCulture));
-            sb.Append(i % 3 == 2 ? "\r\n" : "   ");
+            string text = names[i].PadRight(Math.Max(5, names[i].Length + 1)) + cpu.GetRegister(i).ToString("X" + cpu.RegisterDigits(i), CultureInfo.InvariantCulture);
+            bool last = i % perRow == perRow - 1 || i == names.Count - 1;
+            sb.Append(last ? text : text.PadRight(cell));
+            if (last) sb.Append("\r\n");
         }
-        if (cpu.FlagsText.Length > 0) sb.Append("\r\nflags ").Append(cpu.FlagsText);
+        if (cpu.FlagsText.Length > 0) sb.Append("flags ").Append(cpu.FlagsText);
         sb.Append("\r\ncycles ").Append(cpu.Cycles.ToString(CultureInfo.InvariantCulture));
         if (_regs.Text != sb.ToString()) _regs.Text = sb.ToString();
         // disassembly from the PC (or where the user moved it)

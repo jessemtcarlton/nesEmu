@@ -66,13 +66,24 @@ public sealed partial class HuC6280
     /// <summary>Physical address of logical address <paramref name="a"/>.</summary>
     public int Physical(int a) => Mpr[(a >> 13) & 7] << 13 | (a & 0x1FFF);
 
-    byte Read(int a) => _bus.Read(Mpr[(a >> 13) & 7] << 13 | (a & 0x1FFF));
-    void Write(int a, byte v) => _bus.Write(Mpr[(a >> 13) & 7] << 13 | (a & 0x1FFF), v);
+    byte Read(int a)
+    {
+        byte v = _bus.Read(Mpr[(a >> 13) & 7] << 13 | (a & 0x1FFF));
+        if (Debug is { WatchesAccess: true } d) d.Access(a & 0xFFFF, v, false); // HuC6280.Debug.cs: read breakpoints
+        return v;
+    }
+    void Write(int a, byte v)
+    {
+        if (Debug is { WatchesAccess: true } d) d.Access(a & 0xFFFF, v, true);
+        _bus.Write(Mpr[(a >> 13) & 7] << 13 | (a & 0x1FFF), v);
+    }
+    // opcode and operand bytes: not data reads (no read breakpoint stops on them)
+    byte ReadCode(int a) => _bus.Read(Mpr[(a >> 13) & 7] << 13 | (a & 0x1FFF));
     byte ReadZp(int z) => Read(0x2000 | (z & 0xFF));
     void Push(byte v) { Write(0x2100 | S, v); S--; }
     byte Pull() { S++; return Read(0x2100 | S); }
-    byte Fetch() => Read(PC++);
-    int Fetch16() { int lo = Read(PC++); return lo | Read(PC++) << 8; }
+    byte Fetch() => ReadCode(PC++);
+    int Fetch16() { int lo = ReadCode(PC++); return lo | ReadCode(PC++) << 8; }
     int ZpPointer(int z) => ReadZp(z) | ReadZp(z + 1) << 8;
 
     void SetNz(int v)
@@ -85,6 +96,13 @@ public sealed partial class HuC6280
     /// including the bus's penalty cycles. The console multiplies by 3 (high speed) or 12 (low speed) for master clocks.
     /// </summary>
     public int Step()
+    {
+        int cycles = StepOnce();
+        Cycles += cycles;
+        return cycles;
+    }
+
+    int StepOnce()
     {
         Penalty = 0;
         Tracer?.Invoke(this);
@@ -102,6 +120,7 @@ public sealed partial class HuC6280
             PC = (ushort)(Read(vector) | Read(vector + 1) << 8);
             return 8 + Penalty;
         }
+        Debug?.Exec(PC); // HuC6280.Debug.cs: breakpoints, stepping, the trace
         byte op = Fetch();
         bool t = (P & FlagT) != 0;
         P &= unchecked((byte)~FlagT); // T applies to the one instruction after SET (or after a PLP / RTI that loaded it)

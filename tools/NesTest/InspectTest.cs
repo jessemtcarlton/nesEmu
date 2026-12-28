@@ -118,7 +118,7 @@ static partial class InspectTest
     {
         var sink = new byte[0x10000];
         var sprite = new uint[128 * 128]; // the largest: a GBA double-size 64x64 object
-        var sheet = new uint[128 * 256];
+        var sheet = new uint[256 * 256]; // the largest: a PC Engine sheet of 256 sprite cells
         var map = new uint[1024 * 1024]; // the largest: a Super NES mode 7 plane, a 64x64 map of 16x16 tiles
         var reads = new List<(string What, Action Read)>();
         foreach (var space in core.Memory) { var m = space; reads.Add(($"memory {m.Name}", () => m.PeekBlock(0, sink))); }

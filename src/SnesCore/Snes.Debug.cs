@@ -8,8 +8,17 @@ namespace SnesCore;
 public sealed partial class Snes : ICpuDebugger
 {
     [NonState] DebugCpu[]? _debugCpus;
+    [NonState] SnesSa1? _debugSa1;
 
-    public IReadOnlyList<DebugCpu> DebugCpus => _debugCpus ??= MakeDebugCpus();
+    /// <summary>Made again when the cartridge's SA-1 changes (another game loaded into this console).</summary>
+    public IReadOnlyList<DebugCpu> DebugCpus
+    {
+        get
+        {
+            if (_debugCpus == null || !ReferenceEquals(_debugSa1, _sa1)) { _debugSa1 = _sa1; _debugCpus = MakeDebugCpus(); }
+            return _debugCpus;
+        }
+    }
 
     DebugCpu[] MakeDebugCpus()
     {

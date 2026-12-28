@@ -58,7 +58,7 @@ static partial class InspectTest
                 HistoryFollowsTheViewer(g);
             }
         }
-        foreach (var sys in new[] { ConsoleSystem.SuperNes, ConsoleSystem.GameBoyAdvance, ConsoleSystem.MegaDrive })
+        foreach (var sys in new[] { ConsoleSystem.SuperNes, ConsoleSystem.GameBoyAdvance, ConsoleSystem.MegaDrive, ConsoleSystem.MasterSystem })
             Check(seen.Contains(sys), $"{ConsoleSystems.Name(sys)}: at least one game ran the viewer checks");
     }
 
@@ -211,7 +211,7 @@ static partial class InspectTest
         var si = (ISoundInspector)core;
         Refuses($"{name}: sprite {sp.SpriteCount}", () => sp.GetSprite(sp.SpriteCount, out _));
         Refuses($"{name}: tile sheet {ti.TileSheetCount}", () => ti.GetTileSheet(ti.TileSheetCount, out _));
-        Refuses($"{name}: palette {pi.PaletteCount} for a sheet", () => ti.RenderTileSheet(0, pi.PaletteCount, new uint[128 * 256]));
+        Refuses($"{name}: palette {pi.PaletteCount} for a sheet", () => ti.RenderTileSheet(0, pi.PaletteCount, new uint[256 * 256]));
         Refuses($"{name}: layer {li.LayerCount}", () => li.GetLayer(li.LayerCount, out _));
         Refuses($"{name}: colour {pi.ColorsPerPalette}", () => pi.PaletteColor(0, pi.ColorsPerPalette));
         Refuses($"{name}: channel {si.SoundChannelCount}", () => si.SoundChannelName(si.SoundChannelCount));

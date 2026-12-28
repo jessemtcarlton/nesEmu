@@ -220,7 +220,7 @@ static class DisasmTest
             1133312111323321
             1131312111313121
             2111112121311121
-            2111112122311121
+            2111112121311121
             """);
         Lengths("SM83", d, 0, len);
         Lengths("SM83 (CB prefix)", d, 0, Enumerable.Repeat(2, 256).ToArray(), prefix: 0xCB);

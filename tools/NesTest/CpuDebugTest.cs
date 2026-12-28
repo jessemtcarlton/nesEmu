@@ -7,7 +7,7 @@ using NesCore.Inspect.Cpu;
 /// and step over, write and read breakpoints, a condition, the cycle count at a conditional stop against the 68000's documented
 /// instruction times, the trace log, and that releasing the session leaves the console running as if it had never been there.
 /// </summary>
-static class CpuDebugTest
+static partial class CpuDebugTest
 {
     static int _fail;
 
@@ -73,6 +73,7 @@ static class CpuDebugTest
         Check(!thread.IsAlive, "mega drive: releasing the session lets the stopped console run on and finish");
         Check(md.Cpu.Debug == null && md.Z80.Debug == null, "mega drive: releasing the session takes every processor's hook away");
         Untouched(rom);
+        Pce(); // CpuDebugTest.Pce.cs
         Console.WriteLine(_fail == 0 ? "cpudebugtest: all passed" : $"cpudebugtest: {_fail} check(s) FAILED");
         return _fail == 0 ? 0 : 1;
     }
@@ -110,9 +111,10 @@ static class CpuDebugTest
         long atLoop = cpu.Cycles;
         hook.Add(CpuBreakKind.Exec, asm.AddressOf("mid"), asm.AddressOf("mid"), "D0 == 5");
         s.Continue();
+        bool condStop = Stopped();
         // from loop: five ADDQ.L #1,Dn (8 clocks each), four NOP (4) and four taken BRA.W (10): M68000 PRM, table 8-4 / 8-9
         long clocks = cpu.Cycles - atLoop;
-        Check(Stopped() && cpu.Pc == asm.AddressOf("mid") && D(0) == 5 && clocks == 5 * 8 + 4 * (4 + 10),
+        Check(condStop && cpu.Pc == asm.AddressOf("mid") && D(0) == 5 && clocks == 5 * 8 + 4 * (4 + 10),
             $"68000: a conditional breakpoint (D0 == 5) stops at its fifth pass, {clocks} clocks on as the instruction times add up to {5 * 8 + 4 * 14}");
         Check(hook.Breakpoints[0].Hits == 1, "68000: the breakpoint counts its hit (the passes that failed the condition do not count)");
         hook.Remove(hook.Breakpoints[0]);

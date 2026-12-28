@@ -20,10 +20,12 @@ processor debugger `src/NesCore/Inspect/Cpu/` (hooks, conditions, the shared dis
 | Game Boy Advance | the processor debugger | ARM7TDMI (ARM and Thumb) | no |
 | Mega Drive | the processor debugger | Main 68000, Z80 | no |
 | Master System, Game Gear, SG-1000 | the processor debugger | Z80 | no |
+| PC Engine, SuperGrafx (HuCards and CD) | the processor debugger | HuC6280 (logical addresses, through the MPRs; the MPRs are listed with the registers) | no |
 | Other cores | not yet | | no |
 
-The memory, pattern, nametable and audio viewers work on more systems: see [Viewers](viewers.md). The Android "Debug" section of
-the menu appears only for NES games.
+The memory, pattern, nametable and audio viewers work on more systems: see [Viewers](viewers.md). On Android the processor
+debugger is not built yet: the Debug screen shows the shared viewers on the systems of the viewers' table (below), and the 6502
+debugger on the NES.
 
 ## The processor debugger (systems other than the NES)
 
@@ -35,7 +37,7 @@ than the NES's: no symbols, logpoints, hit-count limits or code/data logger yet.
 | Processor box | Picks the processor the window shows and steps ("Main 68000", "Z80", "SPC700"...). A stop on another processor switches to it. |
 | Continue (F6) | Runs on until the next breakpoint. |
 | Break | Stops at the next instruction of any processor. |
-| Step Into (F11) | Runs one instruction of the chosen processor (the others run alongside it, as on the console). |
+| Step Into (F11) | Runs one instruction of the chosen processor (the others run alongside it, as on the console). A processor the game holds (the Mega Drive's Z80 while the 68000 keeps it in reset or off the bus) runs no instruction, so the console runs on until it does: press **Break** to stop. |
 | Step Over (F10) | On a call (JSR, JSL, BSR, CALL, BL, RST, TRAP, SWI...), runs the whole call and stops after it; else a step. |
 | Step Out (Shift+F11) | Runs until a return leaves the stack above where it was. |
 | Run to Cursor (F4) | Runs until the chosen processor reaches the selected line. |
@@ -49,7 +51,9 @@ disable; Hits counts the stops) and a row to add one: **exec**, **read** or **wr
 `R13`, `CPSR`...), numbers (`$FF`, `0xFF`, `255`), `[address]` for a byte of memory, and the C operators
 (`|| && | ^ & == != < > <= >= << >> + - * / % ! ~ -`). An execute breakpoint stops before its instruction; a read or write
 breakpoint stops after the instruction that made the access. On the SM83 and the SPC700 a read breakpoint also sees the
-processor's instruction fetches.
+processor's instruction fetches; on the 65816, the 68000, the ARM, the Z80 and the HuC6280 it sees data reads only. The HuC6280's
+breakpoints take logical addresses (`0000-FFFF`, as the disassembly shows them), so a breakpoint follows whatever bank the MPRs
+map there.
 
 While the window is open, rewind and run-ahead are off (their re-run frames would stop at breakpoints). A stop parks the
 console inside the frame: the viewers keep working and show the console at that instruction. Loading a state or resetting runs a
@@ -65,9 +69,11 @@ and is not available during netplay. With the window closed the processors carry
 4. Press **Step Over** on a `JSR` to run the subroutine whole; **Step Into** to go inside it and **Step Out** to come back.
 5. Pick **Z80** in the processor box to see the sound program; a breakpoint there stops the whole console in the same way.
 
-The repository's test of this (`NesTest cpudebugtest`) builds a small 68000 program with `tools/NesTest/Asm68k.cs` and checks
-each of these steps, and that a conditional breakpoint stops after exactly the clocks the 68000's documented instruction times
-add up to.
+The repository's test of this (`NesTest cpudebugtest`) builds a small 68000 program with `tools/NesTest/Asm68k.cs` and a HuCard
+program with `tools/NesTest/Asm6502.cs`, and checks each of these steps on both, and that a conditional breakpoint stops after
+exactly the clocks the documented instruction times add up to (the 68000's, and the HuC6280's). A trace started at a stop begins
+with the instruction stopped at. `NesTest disasmtest` checks the shared disassemblers' instruction lengths against the data
+sheets' tables and round-trips the 6502, HuC6280 and SM83 sets through the repository's assemblers.
 
 ## Opening the tools (desktop)
 
@@ -85,9 +91,11 @@ Which systems each viewer offers: [Viewers](viewers.md).
 
 The debugger and the code/data logger are not available during netplay ("Not available during netplay").
 
-Android: Menu > Debug > Debugger / viewers… opens the Debug screen with the tabs "CPU/PPU", "Memory", "Patterns", "Nametables",
-"Sprites", "Audio", "Debugger" and "RAM search", a **Pause** / **Run** button and **Step frame**. The whole screen is blocked in
-hardcore mode.
+Android: Menu > Debugger and viewers > Debugger / viewers… opens the Debug screen. On the NES its tabs are "CPU/PPU", "Memory",
+"Patterns", "Nametables", "Sprites", "Audio", "Debugger" and "RAM search"; on the Game Boy, Super NES, GBA, Mega Drive (with the
+32X and Sega CD), Master System, Game Gear, SG-1000 and PC Engine they are the shared viewers "Tiles", "Layers", "Sprites",
+"Palettes", "Audio", "Memory" and "RAM search" (see [Viewers](viewers.md#android)). Both have a **Pause** / **Run** button and
+**Step frame**. The whole screen is blocked in hardcore mode.
 
 ## The debugger window
 

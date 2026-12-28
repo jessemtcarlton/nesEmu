@@ -278,6 +278,15 @@ sees the same time (`GbaGpio` class notes).
 - **Rewind, run-ahead, rollback netplay and movies** are supported through `IConsoleCore`. During speculation the audio is
   discarded.
 
+## Viewers and debugger
+
+The shared viewer interfaces of `src/NesCore/Inspect` ([Viewers](../tools/viewers.md)) are implemented in `Gba.Inspect.cs`, `GbaPpu.Inspect.cs` and `GbaApu.Inspect.cs`: they read
+the console without side effects (no register reads, no open bus or latch changes), and a debug mute changes only what is mixed,
+never the chip's state. The processor debugger ([Debugger](../tools/debugger.md#the-processor-debugger-systems-other-than-the-nes))
+sees the ARM7TDMI (ARM and Thumb, the disassembly following the T bit) through `Gba.Debug.cs` and `Arm7.Debug.cs`: each processor calls its hook (`CpuDebugHook`) before an instruction and, while a read or write
+breakpoint is set, on each data access; with no debugger open the hook is null and costs one test an instruction. None of this is in
+the save state. `NesTest inspecttest`, `cpudebugtest` and `disasmtest` check it.
+
 ## Testing
 
 All of these live in `tools/NesTest`. The ROMs are fetched by `scripts/fetch-gba-testroms.sh`.

@@ -186,6 +186,15 @@ the ADPCM streaming pair). There is no kanji font: EX_GETFNT gives blank charact
 None for HuCards. CD games use the built-in System Card above; an original System Card image is not used (the library's
 BIOS section lists the built-in one).
 
+## Viewers and debugger
+
+The shared viewer interfaces of `src/NesCore/Inspect` ([Viewers](../tools/viewers.md)) are implemented in `Pce.Inspect.cs`, `Vdc.Inspect.cs` and `Psg.Inspect.cs`: they read
+the console without side effects (no register reads, no open bus or latch changes), and a debug mute changes only what is mixed,
+never the chip's state. The processor debugger ([Debugger](../tools/debugger.md#the-processor-debugger-systems-other-than-the-nes))
+sees the HuC6280, by logical address (the MPRs map it as the program sees it; the MPRs are listed with the registers) through `Pce.Debug.cs` and `HuC6280.Debug.cs`: each processor calls its hook (`CpuDebugHook`) before an instruction and, while a read or write
+breakpoint is set, on each data access (not the opcode and operand fetches); the debugger's cycle count is the CPU's own, penalties included; with no debugger open the hook is null and costs one test an instruction. None of this is in
+the save state. `NesTest inspecttest`, `cpudebugtest` and `disasmtest` check it.
+
 ## Tests
 
 - `NesTest pcetest`: the 65C02 opcodes the HuC6280 shares with the 65C02 against the SingleStepTests 65x02 data

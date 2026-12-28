@@ -457,7 +457,7 @@ See [Netplay](netplay.md).
 
 | Item | Shortcut | Systems | Notes |
 |---|---|---|---|
-| Debugger… | Ctrl+D | NES; the processor debugger on the Super NES, Game Boy, Game Boy Color, GBA, Mega Drive, Master System, Game Gear, SG-1000 | blocked in hardcore and during netplay; rewind and run-ahead are off while it is open |
+| Debugger… | Ctrl+D | NES; the processor debugger on the Super NES, Game Boy, Game Boy Color, GBA, Mega Drive, Master System, Game Gear, SG-1000, PC Engine, SuperGrafx | blocked in hardcore and during netplay; rewind and run-ahead are off while it is open |
 | Code/Data Logger… | | NES | blocked in hardcore and during netplay |
 | Memory Viewer | | every core that lists its memory | blocked in hardcore |
 | Pattern Tables & Sprites | | NES, Game Boy, Game Boy Color, Super NES, GBA, Mega Drive, Master System, Game Gear, SG-1000, PC Engine, SuperGrafx | the tiles, the palettes and the sprites; two Sheet boxes on systems with more than two sheets |

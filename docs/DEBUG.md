@@ -66,13 +66,14 @@ Images are 0xAARRGGBB, row-major, and sized by the info struct the viewer asked 
 
 The desktop Pattern, Nametable, Audio and Memory viewers read only these interfaces, so they work for every core that has them
 (the Debug menu shows each one only for a running core that offers it). The NES keeps its own debugger, status
-and code/data logger; the other systems with a CPU debug interface (below) get the processor debugger. The Android Debug screens
-still read the NES directly.
+and code/data logger; the other systems with a CPU debug interface (below) get the processor debugger. On Android the Debug screen
+reads the NES directly on the NES, and shows the shared viewers through these interfaces on the other systems
+(`src/NesAndroid/Debug/InspectPanels.cs`); the processor debugger is desktop only.
 
 ## The processor debugger (`NesCore.Inspect.Cpu`)
 
 A core whose processors can be debugged implements `ICpuDebugger`: `DebugCpus` lists one `DebugCpu` per processor, by the name
-the window shows ("Main 65816", "SPC700", "SA-1", "ARM7TDMI", "SM83", "Main 68000", "Z80").
+the window shows ("Main 65816", "SPC700", "SA-1", "ARM7TDMI", "SM83", "Main 68000", "Z80", "HuC6280").
 
 | Type | What it is |
 |---|---|
@@ -86,15 +87,15 @@ the window shows ("Main 65816", "SPC700", "SA-1", "ARM7TDMI", "SM83", "Main 6800
 Rules:
 
 - **No cost without a session.** With the window closed every hook is null: the processors pay one null test per instruction
-  and per memory access (measured with `consolebench`, see the report of the branch that added it).
+  and per memory access (not measured yet: unverified).
 - **Watches see what the processor's own funnel sees.** On the SM83 and the SPC700 the funnel also carries the instruction fetches,
-  so a read breakpoint on code fires on its fetch; on the 65816, 68000, ARM7 and Z80 the opcode fetches do not go through the
-  watch.
+  so a read breakpoint on code fires on its fetch; on the 65816, 68000, ARM7, Z80 and HuC6280 the opcode fetches do not go through the
+  watch. The HuC6280's addresses are logical (as the program sees them through the MPRs).
 - **The host keeps a stop consistent.** Rewind and run-ahead are off while a session is open (their re-run frames would stop at
   breakpoints); a state load or a reset resumes the parked thread first and keeps the session; a game change, hardcore mode, a
   netplay session and closing the app release it. A save state taken while stopped is taken at an instruction boundary, and a
   processor fetches its opcode only after `Exec` returns, so a state loaded while parked runs on correctly.
-- **Not yet:** the processors of the other cores (the HuC6280, V810, Jaguar RISC, x86, the Sega CD and 32X processors, the
+- **Not yet:** the processors of the other cores (the V810, Jaguar RISC, x86, the Sega CD and 32X processors, the
   Super FX), symbols, logpoints, hit-count limits and a code/data logger outside the NES.
 
 ## Tests

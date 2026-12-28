@@ -72,6 +72,25 @@ a screenshot of each.
 2. In a bitmap mode (3, 4 or 5) BG2 is the bitmap itself, frame 0 or 1 as the display control picks.
 3. An affine sprite is drawn transformed inside its box (doubled when the double-size bit is set); its list line says "affine group n" (the parameter group it uses).
 
+## Android
+
+Menu > Debugger and viewers > Debugger / viewers… opens the Debug screen. On a system of the table above other than the NES it
+shows the same interfaces as the desktop viewers, in tabs:
+
+| Tab | What it shows |
+|---|---|
+| Tiles | One tile sheet, drawn with one palette: **‹ ›** pick the sheet and the palette. Transparent pixels show as a dark checker. |
+| Layers | One background layer's whole map, its scroll and its note (mode, map size, matrix...): **‹ ›** pick the layer. |
+| Sprites | Every sprite as a line: number, position, size, tile, palette, flips, priority and the system's note (link order, affine group...). |
+| Palettes | Every palette as a row of swatches. |
+| Audio | Each sound channel's name, state and level, with **Mute** / **Unmute** (refused in hardcore mode and during netplay; the mutes end when the tab is left), then the sound chip's whole state as text. |
+| Memory | Each memory space the core lists, 256 bytes a page: **‹ ›** pick the space and the page, **+16 pages** jumps. Read only. |
+| RAM search | As on the NES ([RAM search](ram-search.md)). |
+
+The processor debugger is desktop only for now. Code: `src/NesAndroid/Debug/InspectPanels.cs`. Checked by hand on the Android
+emulator with the Mega Drive 240p test suite (every tab, and a channel muted and unmuted); the other systems use the same panels
+but were not opened on a device (unverified).
+
 ## Rules that hold for every system
 
 - Looking never changes the emulated console: the save state, the picture and the timing are the same after any read.

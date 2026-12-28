@@ -92,35 +92,42 @@ public sealed class CpuDebugHook
     internal void ClearStep() => _step = StepMode.None;
 
     /// <summary>The processor is about to run the instruction at <paramref name="pc"/>. May stop the console here (the call then
-    /// returns when the debugger resumes it).</summary>
+    /// returns when the debugger resumes it). The trace logs the instruction after any stop, as it is about to run, so a trace
+    /// started at a stop begins with the instruction stopped at.</summary>
     public void Exec(long pc)
     {
-        if (_session.Tracing) _session.Trace(this, pc);
         if (_accessHit != null)
         {
             var b = _accessHit;
             _accessHit = null;
             b.Hits++;
             _session.Stop(this, pc, $"{(_accessWrite ? "write" : "read")} of ${_accessAddress:X} ({b})");
-            return;
         }
-        if (_step != StepMode.None && StepDone(pc))
+        else if (_step != StepMode.None && StepDone(pc))
         {
             _step = StepMode.None;
             _session.Stop(this, pc, "step");
-            return;
         }
+        else if (ExecHit(pc) is { } b)
+        {
+            b.Hits++;
+            _session.Stop(this, pc, $"breakpoint {b}");
+        }
+        else if (_session.BreakRequested) _session.Stop(this, pc, "break");
+        if (_session.Tracing) _session.Trace(this, pc);
+    }
+
+    CpuBreakpoint? ExecHit(long pc)
+    {
         var exec = _exec;
         for (int i = 0; i < exec.Length; i++)
         {
             var b = exec[i];
             if (pc < b.Start || pc > b.End) continue;
             if (b.Compiled != null && !b.Compiled.Holds(Cpu)) continue;
-            b.Hits++;
-            _session.Stop(this, pc, $"breakpoint {b}");
-            return;
+            return b;
         }
-        if (_session.BreakRequested) _session.Stop(this, pc, "break");
+        return null;
     }
 
     bool StepDone(long pc)
