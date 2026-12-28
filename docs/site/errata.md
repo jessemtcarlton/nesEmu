@@ -112,6 +112,34 @@ These are gaps rather than errors; the original BIOS was run as a black box (`Ne
 
 ---
 
+## Game Boy: the VRAM the boot ROMs leave, and SCY in the tile data fetch
+
+- **Document**: Pan Docs, "Power Up Sequence" ("The monochrome boot ROMs read the logo from the header, unpack it into VRAM")
+  and "Pixel FIFO", "Get Tile" ("(currentScanline + SCY) & 255").
+- **Says**: that the logo is unpacked into VRAM, but not where, in which bitplane, or that the ® mark is left there too; and
+  SCY is only named in the "Get Tile" step, so a reader takes the tile row once per tile.
+- **Shown**: (1) test programs that use the boot ROM's leftovers: Mealybug Tearoom's objects all use tile 0x19 and show the ®
+  mark; its pictures show the mark's pattern in tile 0x19 in colour 1 (bitplane 0 only): `m3_scx_low_3_bits` shows it
+  through BGP = 0xFC and `m3_obp0_change` shows it light grey through OBP0 = 0x04 (colour 1 = shade 1). The logo itself
+  goes in tiles 1-24 (24 tiles = the 48-byte logo doubled both ways). (2) SCY is read again for each bitplane: a write
+  between the two reads mixes rows of the tile (`m3_scy_change`, `m3_scy_change2`; Mealybug's own notes say the same for
+  DMG and CGB up to CPU CGB C).
+- **Evidence**: `NesTest gbtest --only mealybug` with the Mealybug ROMs pinned in `scripts/fetch-gb-testroms.sh`: without
+  the ® tile 7 more of its pictures differ; with the row taken only at "Get Tile", `m3_scy_change2` (CGB) fails and
+  `m3_scy_change` differs in 6221 pixels instead of 495 (CGB) and 7472 instead of 855 (DMG). `NesTest gbtest --only boot`
+  checks the unpacked tiles.
+- **Proposed correction**: (1) add to "Power Up Sequence": "The logo is left in VRAM at 8010h-818Fh (tiles 1-24, each
+  nibble doubled to a byte and each row written twice, in bitplane 0 only), followed by the ® mark in tile 19h (8190h-819Fh,
+  bitplane 0: 3C 42 B9 A5 B9 A5 42 3C)." (2) add to "Get Tile Data Low" and "Get Tile Data High": "On DMG and CGB up to
+  revision C the tile row is computed again from SCY in this step."
+- **In BeamRacer**: `src/GbCore/GameBoy.Boot.cs` (`UnpackLogo`), `src/GbCore/GbPpu.Render.cs` (`TileDataAddress`); clean-room
+  note in `docs/cleanroom/GBCORE.md`.
+- **Confidence**: likely (test pictures from one author, made with his emulator and checked against photos of hardware; the
+  order of the doubled rows within a tile and the logo's tile map are not shown by them: unverified).
+- **Status**: drafted, not offered (2026-12-28).
+
+---
+
 ## Game Boy Advance BIOS: details GBATEK leaves open
 
 These are gaps rather than errors; they were measured by running the user's own BIOS as a black box with the same calls on

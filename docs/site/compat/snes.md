@@ -61,14 +61,14 @@ Swept 2026-12-28 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Chou Aniki - Bakuretsu Rantou Hen (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 26/60 pictures 20 LoRom |
 | Clock Tower (Japan) | flagged | boots (blank at the end) | 256x224 colours 3 lively 10/60 pictures 20 HiRom |
 | Cool World (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 30/60 pictures 27 LoRom |
-| Daikaijuu Monogatari (Japan) (Rev 1) | flagged | boots (blank at the end) | 256x224 colours 1 lively 37/60 pictures 24 HiRom layer-missing: BG3 |
+| Daikaijuu Monogatari (Japan) (Rev 1) | flagged | boots (blank at the end) | 256x224 colours 1 lively 37/60 pictures 24 HiRom layer-missing: BG3; known issue: Hidden-layer check false alarms (looked at) |
 | Death and Return of Superman, The (USA) (Rev 1) | flagged | boots (blank at the end) | 256x224 colours 1 lively 22/60 pictures 14 LoRom |
 | Donkey Kong Country 3 - Dixie Kong's Double Trouble! (USA) (En,Fr) | flagged | boots (blank at the end) | 256x224 colours 1 lively 46/60 pictures 45 HiRom |
 | Doraemon 3 - Nobita to Toki no Hougyoku (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 15/60 pictures 15 HiRom |
 | DoReMi Fantasy - Milon no Dokidoki Daibouken (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 23/60 pictures 22 HiRom |
 | Drift King Shutokou Battle 2 - Tsuchiya Keiichi & Bandou Masaaki (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 26/60 pictures 17 HiRom |
 | Earth Defense Force (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 32/60 pictures 32 LoRom |
-| Elfaria II - The Quest of the Meld (Japan) | flagged | layer-missing | 256x224 colours 64 lively 38/60 pictures 27 HiRom layer-missing: BG3 |
+| Elfaria II - The Quest of the Meld (Japan) | flagged | layer-missing | 256x224 colours 64 lively 38/60 pictures 27 HiRom layer-missing: BG3; known issue: Hidden-layer check false alarms (looked at) |
 | ESPN Baseball Tonight (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 49/60 pictures 38 LoRom |
 | ESPN National Hockey Night (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 35/60 pictures 23 LoRom |
 | ESPN Speedworld (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 45/60 pictures 25 LoRom |
@@ -79,7 +79,7 @@ Swept 2026-12-28 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | FIFA Soccer 97 (USA) (En,Fr,De,Es,It,Sv) | flagged | boots (blank at the end) | 256x224 colours 1 lively 43/60 pictures 27 LoRom; known issue: Games black at the end of every sweep length |
 | Final Stretch (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 34/60 pictures 28 HiRom |
 | Fishing Koushien (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 36/60 pictures 36 LoRom |
-| Genghis Khan II - Clan of the Gray Wolf (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 38/60 pictures 17 HiRom layer-missing: BG3 |
+| Genghis Khan II - Clan of the Gray Wolf (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 38/60 pictures 17 HiRom layer-missing: BG3; known issue: Hidden-layer check false alarms (looked at) |
 | Gerry Anderson's Thunderbirds - Kokusai Kyuujotai Shutsudou Seyo!! (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 30/60 pictures 31 LoRom |
 | Gokinjo Boukentai (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 38/60 pictures 29 HiRom |
 | Hakunetsu Pro Yakyuu '93 - Ganba League (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 44/60 pictures 33 LoRom |
@@ -113,7 +113,7 @@ Swept 2026-12-28 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Madden NFL '94 (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 49/60 pictures 38 HiRom |
 | Magical Quest Starring Mickey Mouse, The (USA) (Rev 1) | flagged | boots (blank at the end) | 256x224 colours 1 lively 37/60 pictures 36 LoRom |
 | Makeruna! Makendou 2 - Kimero! Youkai Souridaijin (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 29/60 pictures 18 LoRom |
-| Mario Paint (Japan, USA) (En) | flagged | layer-missing | 256x224 colours 14 lively 56/60 pictures 45 LoRom layer-missing: BG1; layer-missing: BG2 |
+| Mario Paint (Japan, USA) (En) | flagged | layer-missing | 256x224 colours 14 lively 56/60 pictures 45 LoRom layer-missing: BG1; layer-missing: BG2; known issue: Hidden-layer check false alarms (looked at) |
 | Marvel Super Heroes in War of the Gems (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 44/60 pictures 25 HiRom |
 | Metal Warriors (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 26/60 pictures 22 LoRom |
 | Michael Andretti's Indy Car Challenge (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 34/60 pictures 13 HiRom |
@@ -133,7 +133,7 @@ Swept 2026-12-28 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Olivia no Mystery (Japan) | flagged | boots (blank at the end) | 256x224 colours 3 lively 8/60 pictures 52 LoRom |
 | Otoboke Ninja Colosseum (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 31/60 pictures 30 LoRom |
 | Pachinko Wars II (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 53/60 pictures 38 LoRom |
-| Paladin's Quest (USA) | flagged | layer-missing | looked at: a 3-colour menu; 256x224 colours 3 lively 0/60 pictures 10 LoRom layer-missing: BG1; layer-missing: BG2; known issue: Sweep false alarms: few-colour menus and special hardware |
+| Paladin's Quest (USA) | flagged | layer-missing | looked at: a 3-colour menu; 256x224 colours 3 lively 0/60 pictures 10 LoRom layer-missing: BG1; layer-missing: BG2; known issue: Hidden-layer check false alarms (looked at) |
 | Phalanx (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 36/60 pictures 33 LoRom |
 | Phantom 2040 (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 25/60 pictures 17 LoRom |
 | Pirates of Dark Water, The (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 30/60 pictures 29 LoRom |
@@ -155,15 +155,15 @@ Swept 2026-12-28 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Shin Mahjong (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 41/60 pictures 27 LoRom |
 | Shin Momotarou Densetsu (Japan) (Rev 1) | flagged | boots (blank at the end) | 256x224 colours 3 lively 20/60 pictures 26 HiRom |
 | Shin Nihon Pro Wrestling Kounin - '95 Tokyo Dome Battle 7 (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 36/60 pictures 18 LoRom |
-| Shiroi Ring e - Twinkle Little Star (Japan) | flagged | layer-missing | 256x224 colours 17 lively 31/60 pictures 26 LoRom layer-missing: BG1; layer-missing: BG3 |
+| Shiroi Ring e - Twinkle Little Star (Japan) | flagged | layer-missing | 256x224 colours 17 lively 31/60 pictures 26 LoRom layer-missing: BG1; layer-missing: BG3; known issue: Hidden-layer check false alarms (looked at) |
 | Shougi Club (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 27/60 pictures 14 HiRom |
 | Shougi Zanmai (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 41/60 pictures 27 LoRom |
 | SimEarth - The Living Planet (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 18/60 pictures 18 LoRom |
 | Sougou Kakutougi Rings - Astral Bout 3 (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 30/60 pictures 27 LoRom |
 | Soukou Kihei Votoms - The Battling Road (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 30/60 pictures 17 HiRom |
-| Spanky's Quest (USA) | flagged | layer-missing | 256x224 colours 18 lively 56/60 pictures 30 LoRom layer-missing: BG3 |
+| Spanky's Quest (USA) | flagged | layer-missing | 256x224 colours 18 lively 56/60 pictures 30 LoRom layer-missing: BG3; known issue: Hidden-layer check false alarms (looked at) |
 | Spider-Man (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 49/60 pictures 16 LoRom |
-| Super Back to the Future Part II (Japan) | flagged | layer-missing | 256x224 colours 15 lively 35/60 pictures 29 LoRom layer-missing: BG2 |
+| Super Back to the Future Part II (Japan) | flagged | layer-missing | 256x224 colours 15 lively 35/60 pictures 29 LoRom layer-missing: BG2; known issue: Hidden-layer check false alarms (looked at) |
 | Super Bomberman 3 (Europe) | flagged | boots (blank at the end) | 256x224 colours 1 lively 34/60 pictures 34 HiRom |
 | Super Bomberman 4 (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 39/60 pictures 31 HiRom |
 | Super Drift Out - World Rally Championships (Japan) (En) | flagged | boots (blank at the end) | 256x224 colours 1 lively 33/60 pictures 23 LoRom |
@@ -179,7 +179,7 @@ Swept 2026-12-28 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Terminator, The (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 46/60 pictures 40 LoRom |
 | Tick, The (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 44/60 pictures 7 LoRom |
 | Timeslip (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 19/60 pictures 16 LoRom |
-| Tintin - Prisoners of the Sun (Europe) (En,Fr,De,Es) | flagged | layer-missing | 256x224 colours 17 lively 57/60 pictures 36 LoRom layer-missing: BG1 |
+| Tintin - Prisoners of the Sun (Europe) (En,Fr,De,Es) | flagged | layer-missing | 256x224 colours 17 lively 57/60 pictures 36 LoRom layer-missing: BG1; known issue: Hidden-layer check false alarms (looked at) |
 | Tiny Toon Adventures - Wacky Sports Challenge (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 40/60 pictures 32 LoRom |
 | Touge Densetsu - Saisoku Battle (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 31/60 pictures 25 LoRom; known issue: Games black at the end of every sweep length |
 | Toy Story (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 23/60 pictures 8 HiRom |
@@ -189,11 +189,11 @@ Swept 2026-12-28 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Wakataka Oozumou - Yume no Kyoudai Taiketsu (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 27/60 pictures 22 LoRom |
 | WCW Super Brawl Wrestling (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 39/60 pictures 20 LoRom |
 | Wild Guns (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 44/60 pictures 31 LoRom |
-| Wizardry V - Heart of the Maelstrom (USA) | flagged | hidden-layer | 256x224 colours 17 lively 15/60 pictures 18 LoRom hidden-layer: OBJ (priority 3) |
+| Wizardry V - Heart of the Maelstrom (USA) | flagged | hidden-layer | 256x224 colours 17 lively 15/60 pictures 18 LoRom hidden-layer: OBJ (priority 3); known issue: Hidden-layer check false alarms (looked at) |
 | Wonder Project J - Kikai no Shounen Pino (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 33/60 pictures 30 HiRom |
 | World Heroes 2 (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 42/60 pictures 41 LoRom |
 | WWF Raw (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 45/60 pictures 38 HiRom |
-| Yadamon - Wonderland Dreams (Japan) | flagged | layer-missing | 256x224 colours 62 lively 52/60 pictures 7 LoRom layer-missing: BG3 |
+| Yadamon - Wonderland Dreams (Japan) | flagged | layer-missing | 256x224 colours 62 lively 52/60 pictures 7 LoRom layer-missing: BG3; known issue: Hidden-layer check false alarms (looked at) |
 | Yam Yam (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 51/60 pictures 43 HiRom |
 | Yokoyama Mitsuteru Sangokushi 2 (Japan) | flagged | boots (blank at the end) | 256x239 colours 1 lively 41/60 pictures 29 LoRom |
 | Yuuyu no Quiz de Go! Go! (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 32/60 pictures 28 LoRom |
@@ -449,7 +449,7 @@ Swept 2026-12-28 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Daibakushou Jinsei Gekijou - Dokidoki Seishun Hen (Japan) | ok | boots | 256x224 colours 25 lively 52/60 pictures 13 LoRom |
 | Daibakushou Jinsei Gekijou - Ooedo Nikki (Japan) | ok | boots | 256x224 colours 64 lively 49/60 pictures 17 HiRom |
 | Daibakushou Jinsei Gekijou - Zukkoke Salaryman Hen (Japan) (Rev 1) (NP) | ok | boots | 256x224 colours 39 lively 47/60 pictures 15 HiRom |
-| Daikaijuu Monogatari (Japan) (Rev 1) | flagged | boots (blank at the end) | 256x224 colours 1 lively 37/60 pictures 24 HiRom layer-missing: BG3 |
+| Daikaijuu Monogatari (Japan) (Rev 1) | flagged | boots (blank at the end) | 256x224 colours 1 lively 37/60 pictures 24 HiRom layer-missing: BG3; known issue: Hidden-layer check false alarms (looked at) |
 | Daikaijuu Monogatari II (Japan) | unsupported | unsupported | "DAIKAIJYUMONOGATARI2" needs the S-RTC clock chip, which this Super NES core does not emulate yet; known issue: Unsupported chips |
 | Daisenryaku Expert (Japan) | ok | boots | 256x239 colours 4 lively 47/60 pictures 22 LoRom |
 | Daisenryaku Expert WWII - War in Europe (Japan) | ok | boots | 256x224 colours 59 lively 38/60 pictures 19 LoRom |
@@ -546,7 +546,7 @@ Swept 2026-12-28 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Eek! The Cat (USA) | ok | boots | 256x224 colours 50 lively 48/60 pictures 15 LoRom |
 | Eien no Filerna (Japan) | ok | boots | 256x224 colours 64 lively 28/60 pictures 31 LoRom |
 | Elfaria - The Isle of the Blest (Japan) | ok | boots | 256x224 colours 11 lively 32/60 pictures 16 LoRom |
-| Elfaria II - The Quest of the Meld (Japan) | flagged | layer-missing | 256x224 colours 64 lively 38/60 pictures 27 HiRom layer-missing: BG3 |
+| Elfaria II - The Quest of the Meld (Japan) | flagged | layer-missing | 256x224 colours 64 lively 38/60 pictures 27 HiRom layer-missing: BG3; known issue: Hidden-layer check false alarms (looked at) |
 | Elite Soccer (USA) | ok | boots | 256x224 colours 38 lively 42/60 pictures 32 HiRom |
 | Emerald Dragon (Japan) | ok | boots | 256x224 colours 16 lively 40/60 pictures 19 HiRom |
 | Emit Vol. 1 - Toki no Maigo (Japan) | ok | boots | 256x224 colours 19 lively 58/60 pictures 11 HiRom |
@@ -655,7 +655,7 @@ Swept 2026-12-28 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Gekitotsu Dangan Jidousha Kessen - Battle Mobile (Japan) (En) | ok | boots | 256x224 colours 35 lively 48/60 pictures 34 LoRom |
 | Gekitou Burning Pro Wres (Japan) | ok | boots | 256x224 colours 15 lively 48/60 pictures 44 HiRom |
 | Gemfire (USA) | ok | boots | 256x224 colours 22 lively 46/60 pictures 29 LoRom |
-| Genghis Khan II - Clan of the Gray Wolf (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 38/60 pictures 17 HiRom layer-missing: BG3 |
+| Genghis Khan II - Clan of the Gray Wolf (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 38/60 pictures 17 HiRom layer-missing: BG3; known issue: Hidden-layer check false alarms (looked at) |
 | Genjuu Ryodan (Japan) (NP) | ok | boots | 256x224 colours 32 lively 47/60 pictures 48 LoRom |
 | Genocide 2 (Japan) | ok | boots | 256x224 colours 62 lively 55/60 pictures 43 LoRom |
 | George Foreman's KO Boxing (USA) (Rev 1) | ok | boots | 256x224 colours 64 lively 42/60 pictures 34 LoRom |
@@ -1012,7 +1012,7 @@ Swept 2026-12-28 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Manchester United Championship Soccer (Europe) | ok | boots | 256x224 colours 22 lively 52/60 pictures 9 LoRom |
 | Mario Is Missing! (USA) | ok | boots | 256x224 colours 55 lively 44/60 pictures 22 LoRom |
 | Mario no Super Picross (Japan) | ok | boots | 512x224 colours 64 lively 33/60 pictures 28 HiRom |
-| Mario Paint (Japan, USA) (En) | flagged | layer-missing | 256x224 colours 14 lively 56/60 pictures 45 LoRom layer-missing: BG1; layer-missing: BG2 |
+| Mario Paint (Japan, USA) (En) | flagged | layer-missing | 256x224 colours 14 lively 56/60 pictures 45 LoRom layer-missing: BG1; layer-missing: BG2; known issue: Hidden-layer check false alarms (looked at) |
 | Mario to Wario (Japan) (En) | ok | boots | 256x224 colours 64 lively 47/60 pictures 14 LoRom |
 | Mario's Early Years - Fun with Letters (USA) | ok | boots | 256x224 colours 64 lively 50/60 pictures 47 HiRom |
 | Mario's Early Years - Fun with Numbers (USA) | ok | boots | 256x224 colours 64 lively 50/60 pictures 47 HiRom |
@@ -1214,7 +1214,7 @@ Swept 2026-12-28 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Pachio-kun Special 3 (Japan) | ok | boots | 256x224 colours 61 lively 53/60 pictures 32 LoRom |
 | Packy & Marlon (USA) (En,Fr,Es) | ok | boots | 256x224 colours 35 lively 51/60 pictures 45 LoRom |
 | Pagemaster, The (USA) | ok | boots | 256x239 colours 64 lively 42/60 pictures 10 LoRom |
-| Paladin's Quest (USA) | flagged | layer-missing | looked at: a 3-colour menu; 256x224 colours 3 lively 0/60 pictures 10 LoRom layer-missing: BG1; layer-missing: BG2; known issue: Sweep false alarms: few-colour menus and special hardware |
+| Paladin's Quest (USA) | flagged | layer-missing | looked at: a 3-colour menu; 256x224 colours 3 lively 0/60 pictures 10 LoRom layer-missing: BG1; layer-missing: BG2; known issue: Hidden-layer check false alarms (looked at) |
 | Panic in Nakayoshi World (Japan) | ok | boots | 256x224 colours 8 lively 48/60 pictures 44 LoRom |
 | Paperboy 2 (USA) | ok | boots | 256x224 colours 30 lively 57/60 pictures 32 LoRom |
 | Parlor! Mini - Pachinko Jikki Simulation Game (Japan) (Rev 1) | ok | boots | 256x224 colours 64 lively 48/60 pictures 39 HiRom |
@@ -1417,7 +1417,7 @@ Swept 2026-12-28 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Shinseiki Odysselya (Japan) | ok | boots | 256x239 colours 47 lively 34/60 pictures 38 LoRom |
 | Shinseiki Odysselya II (Japan) | ok | boots | 256x224 colours 36 lively 43/60 pictures 41 LoRom |
 | Shinzui Taikyoku Igo - Go Sennin (Japan) | ok | boots | 256x224 colours 64 lively 49/60 pictures 21 LoRom |
-| Shiroi Ring e - Twinkle Little Star (Japan) | flagged | layer-missing | 256x224 colours 17 lively 31/60 pictures 26 LoRom layer-missing: BG1; layer-missing: BG3 |
+| Shiroi Ring e - Twinkle Little Star (Japan) | flagged | layer-missing | 256x224 colours 17 lively 31/60 pictures 26 LoRom layer-missing: BG1; layer-missing: BG3; known issue: Hidden-layer check false alarms (looked at) |
 | Shodai Nekketsu Kouha Kunio-kun (Japan) (Rev 1) | ok | boots | 256x224 colours 4 lively 55/60 pictures 15 LoRom |
 | Shodan Morita Shougi (Japan) | ok | boots | 256x239 colours 32 lively 57/60 pictures 12 LoRom |
 | Shodani Nintei - Shodan Pro Mahjong (Japan) | ok | boots | 256x224 colours 64 lively 48/60 pictures 39 LoRom |
@@ -1468,7 +1468,7 @@ Swept 2026-12-28 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Space Football - One on One (USA) | ok | boots | 256x224 colours 64 lively 52/60 pictures 39 LoRom |
 | Space Invaders (USA) | ok | boots | 256x224 colours 27 lively 52/60 pictures 44 LoRom |
 | Space Megaforce (USA) | ok | boots | 256x224 colours 63 lively 41/60 pictures 40 LoRom |
-| Spanky's Quest (USA) | flagged | layer-missing | 256x224 colours 18 lively 56/60 pictures 30 LoRom layer-missing: BG3 |
+| Spanky's Quest (USA) | flagged | layer-missing | 256x224 colours 18 lively 56/60 pictures 30 LoRom layer-missing: BG3; known issue: Hidden-layer check false alarms (looked at) |
 | Spark World (Japan) | ok | boots | 256x224 colours 64 lively 38/60 pictures 26 LoRom |
 | Sparkster (USA) | ok | boots | 256x224 colours 64 lively 49/60 pictures 30 LoRom |
 | Spectre (USA) | ok | boots | 256x224 colours 38 lively 48/60 pictures 34 LoRom |
@@ -1518,7 +1518,7 @@ Swept 2026-12-28 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Super Air Diver 2 (Japan) (En) | ok | boots | 256x224 colours 57 lively 45/60 pictures 43 HiRom |
 | Super Alfred Chicken (USA) | ok | boots | 256x224 colours 37 lively 33/60 pictures 26 LoRom |
 | Super Aquatic Games Starring the Aquabats, The (USA) | ok | boots | 256x224 colours 59 lively 50/60 pictures 39 LoRom |
-| Super Back to the Future Part II (Japan) | flagged | layer-missing | 256x224 colours 15 lively 35/60 pictures 29 LoRom layer-missing: BG2 |
+| Super Back to the Future Part II (Japan) | flagged | layer-missing | 256x224 colours 15 lively 35/60 pictures 29 LoRom layer-missing: BG2; known issue: Hidden-layer check false alarms (looked at) |
 | Super Baken Ou '95 (Japan) | ok | boots | 256x224 colours 27 lively 49/60 pictures 12 LoRom |
 | Super Baseball 2020 (USA) | ok | boots | 256x224 colours 48 lively 53/60 pictures 54 HiRom |
 | Super Baseball Simulator 1.000 (USA) | ok | boots | 256x239 colours 37 lively 46/60 pictures 37 LoRom |
@@ -1761,7 +1761,7 @@ Swept 2026-12-28 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Timon & Pumbaa's Jungle Games (USA) | ok | boots | 256x224 colours 64 lively 45/60 pictures 30 HiRom |
 | Tin Star (USA) | ok | boots | 256x224 colours 38 lively 37/60 pictures 27 LoRom |
 | Tinhead (World) (QUByte Classics) | ok | boots | 256x224 colours 41 lively 47/60 pictures 33 LoRom |
-| Tintin - Prisoners of the Sun (Europe) (En,Fr,De,Es) | flagged | layer-missing | 256x224 colours 17 lively 57/60 pictures 36 LoRom layer-missing: BG1 |
+| Tintin - Prisoners of the Sun (Europe) (En,Fr,De,Es) | flagged | layer-missing | 256x224 colours 17 lively 57/60 pictures 36 LoRom layer-missing: BG1; known issue: Hidden-layer check false alarms (looked at) |
 | Tintin in Tibet (Europe) (En,Es,Sv) | ok | boots | 256x224 colours 49 lively 43/60 pictures 31 LoRom |
 | Tiny Toon Adventures - Buster Busts Loose! (USA) | ok | boots | 256x224 colours 64 lively 36/60 pictures 22 LoRom |
 | Tiny Toon Adventures - Wacky Sports Challenge (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 40/60 pictures 32 LoRom |
@@ -1877,7 +1877,7 @@ Swept 2026-12-28 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Wizard of Oz, The (USA) | ok | boots | 256x224 colours 64 lively 43/60 pictures 35 LoRom |
 | Wizardry Gaiden IV - Taima no Kodou (Japan) (Rev 1) | ok | boots | 256x224 colours 64 lively 38/60 pictures 27 LoRom |
 | Wizardry I-II-III - Story of Llylgamyn (Japan) (En,Ja) (NP) | ok | boots | 256x224 colours 18 lively 30/60 pictures 25 LoRom |
-| Wizardry V - Heart of the Maelstrom (USA) | flagged | hidden-layer | 256x224 colours 17 lively 15/60 pictures 18 LoRom hidden-layer: OBJ (priority 3) |
+| Wizardry V - Heart of the Maelstrom (USA) | flagged | hidden-layer | 256x224 colours 17 lively 15/60 pictures 18 LoRom hidden-layer: OBJ (priority 3); known issue: Hidden-layer check false alarms (looked at) |
 | Wizardry VI - Kindan no Mahitsu (Japan) | ok | boots | 256x224 colours 64 lively 37/60 pictures 25 LoRom |
 | Wolfchild (USA) | ok | boots | 256x224 colours 35 lively 26/60 pictures 12 LoRom |
 | Wolfenstein 3-D (USA) | ok | boots | 256x224 colours 64 lively 53/60 pictures 19 HiRom |
@@ -1904,7 +1904,7 @@ Swept 2026-12-28 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | X-Men - Mutant Apocalypse (USA) | ok | boots | 256x224 colours 5 lively 50/60 pictures 31 HiRom |
 | Xak - The Art of Visual Stage (Japan) | ok | boots | 256x224 colours 64 lively 50/60 pictures 36 LoRom |
 | Xardion (USA) | ok | boots | 256x224 colours 26 lively 50/60 pictures 51 LoRom |
-| Yadamon - Wonderland Dreams (Japan) | flagged | layer-missing | 256x224 colours 62 lively 52/60 pictures 7 LoRom layer-missing: BG3 |
+| Yadamon - Wonderland Dreams (Japan) | flagged | layer-missing | 256x224 colours 62 lively 52/60 pictures 7 LoRom layer-missing: BG3; known issue: Hidden-layer check false alarms (looked at) |
 | Yakouchuu (Japan) | ok | boots | 256x224 colours 17 lively 45/60 pictures 36 LoRom |
 | Yam Yam (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 51/60 pictures 43 HiRom |
 | Yokoyama Mitsuteru Sangokushi (Japan) (Rev 1) | ok | boots | 256x239 colours 41 lively 28/60 pictures 22 LoRom |

@@ -213,8 +213,9 @@ static class GbBootTest
     /// <summary>Not part of the hand-over state: memory contents (the intro's tiles, its variables; Pan Docs leaves RAM
     /// undefined), counters since power on, and the sound mixer's output phase.</summary>
     /// <summary>Fields left out of the comparison: memory the intro draws in (VRAM, OAM, the picture) and work RAM, run
-    /// counters, the boot image itself (kept but unmapped), the PPU's pixel pipeline left over from the last visible line (reset at
-    /// the next line, which starts before a game can look), the LYC flag and window-line latch (both recomputed on the next dot),
+    /// counters, the boot image itself (kept but unmapped), the PPU's pixel pipeline and its place in the register history left
+    /// over from the last visible line (reset at the next line, which starts before a game can look), the LYC flag and
+    /// window-line latch (both recomputed on the next dot),
     /// the LCD position 2 dots off (only positions 2 mod 4 can be reached from a program, docs/cleanroom/GBBOOT.md), and the sound
     /// channels' internal timers, which the chime leaves running and the next trigger reloads (the channels are silent).</summary>
     static bool Ignored(string k) =>
@@ -225,7 +226,7 @@ static class GbBootTest
         || k is "GameBoy.CycleCount" or "GameBoy.FrameCount" or "GameBoy._dotsSinceFrame" or "GameBoy._lagFrame" or "GameBoy._joypadPolled"
         || k.StartsWith("GameBoy.Ppu._lcdX", StringComparison.Ordinal) || k.StartsWith("GameBoy.Ppu._fetch", StringComparison.Ordinal)
         || k is "GameBoy.Ppu._cx" or "GameBoy.Ppu._x" or "GameBoy.Ppu._lastObjTile" or "GameBoy.Ppu.FrameReady" or "GameBoy.Ppu._dot"
-            or "GameBoy.Ppu._lycEqual" or "GameBoy.Ppu._wyMatched"
+            or "GameBoy.Ppu._lycEqual" or "GameBoy.Ppu._wyMatched" or "GameBoy.Ppu._histPos"
         || k.StartsWith("GameBoy.Apu._acc", StringComparison.Ordinal) || k.StartsWith("GameBoy.Apu._hp", StringComparison.Ordinal)
         || k.StartsWith("GameBoy.Apu._sampleClock", StringComparison.Ordinal) || k.StartsWith("GameBoy.Apu._samples", StringComparison.Ordinal)
         || k.StartsWith("GameBoy.Apu._ring", StringComparison.Ordinal)
