@@ -65,9 +65,14 @@ public sealed class SnesDsp
         return Regs[a];
     }
 
+    /// <summary>The chip debugger's listener (NesCore.ChipStudio): told every register write while attached. Not state.</summary>
+    [NonState] public NesCore.ChipStudio.IChipWriteSink? WriteSink;
+
+    /// <summary>A write to DSP register <paramref name="a"/> (through $F2 / $F3).</summary>
     public void Write(int a, byte v)
     {
         if (a >= 0x80) return;
+        WriteSink?.ChipWrite(a, v);
         Regs[a] = v;
         if (a == 0x4C) _konPending = v;
         else if (a == 0x7C) Regs[0x7C] = 0;

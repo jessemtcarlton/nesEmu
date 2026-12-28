@@ -42,10 +42,14 @@ public sealed class SmsPsg
     /// table with them, and a state file can hold any value in either).</summary>
     public bool IsConsistent() => _latched is >= 0 and < 4 && Array.TrueForAll(_volume, v => v is >= 0 and <= 15);
 
+    /// <summary>The chip debugger's listener (NesCore.ChipStudio): told every register write while attached. Not state.</summary>
+    [NesCore.NonState] public NesCore.ChipStudio.IChipWriteSink? WriteSink;
+
     /// <summary>A byte from the CPU: a latch byte (bit 7 set: channel, register type, low 4 bits of data) or a data byte (for a
     /// tone period the high 6 bits, otherwise the low 4 bits of the latched register).</summary>
     public void Write(byte v)
     {
+        WriteSink?.ChipWrite(0, v);
         if ((v & 0x80) != 0)
         {
             _latched = (v >> 5) & 3;
