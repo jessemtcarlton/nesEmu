@@ -66,9 +66,16 @@ static partial class SelfTest
             $"help: {lib.Files.Count} embedded files, {lib.Contents.Count} parts, the contents and search work");
         Check(menus.SelectMany(m => m.All()).Any(n => n.Text == "BeamRacer _help…" && n.Click != null), "help: Help > BeamRacer help is in the menus");
         DescriptionAudit(menus);
+        HeaderRules();
         Windows(session, commands, ui, rom, outDir);
         host.SpeedPercent = 0; // as fast as it goes
         foreach (var game in new[] { rom }.Concat(also)) RunGame(session, commands, ui, menus, capture, game, outDir);
+        if (commands.OpenGame(rom)) VideoChecks(session, commands, ui, menus, outDir); // SelfTest.Video.cs
+        if (commands.OpenGame(rom)) SyncChecks(session, commands, menus); // SelfTest.Video.cs
+        if (commands.OpenGame(rom)) MusicChecks(session, commands, rom, outDir); // SelfTest.Music.cs
+        if (commands.OpenGame(rom)) NsfChecks(session, commands, rom, outDir); // SelfTest.Nsf.cs
+        DisplaySettingsChecks(session, commands); // SelfTest.Display.cs
+        SensorChecks(session, commands, ui, menus, outDir); // SelfTest.Sensors.cs
         Check(_heard > 0, $"sound not silent in {_heard} of {also.Count + 1} games (a silent NES test ROM counts when its APU tone is heard)");
         Console.WriteLine(_fail == 0 ? $"selftest ok: out={Path.GetFullPath(outDir)}" : $"selftest: {_fail} failure(s)");
         return _fail == 0 ? 0 : 1;
@@ -167,6 +174,7 @@ static partial class SelfTest
         finally { host.SetPausedSynced(false); }
 
         LayersMenuCheck(host, menus, tag);
+        if (!_toolsChecked && host.NesActive) ToolChecks(session, ui, menus, tag); // SelfTest.Tools.cs
 
         // Close game: back to no game, the menus show every system again
         commands.CloseGame();
@@ -262,6 +270,7 @@ static partial class SelfTest
 
         LibraryChecks(session, commands, ui, rom, outDir, Pump, (w, name) => { using (Shot(w, name)) { } });
         ControllersChecks(session, commands);
+        KeyboardTabChecks(session); // SelfTest.Keyboard.cs
 
         var main = new MainWindow(session, null);
         main.Show();
@@ -319,6 +328,22 @@ static partial class SelfTest
         }
         var o = host.OptionsForRunning(new DisplayOptions());
         return composer.Compose(host, o, 512, 480) ? composer.SourceHash() : 0;
+    }
+
+    /// <summary>MenuBuilder's one header per item: a label (or the text) with the reason after it while disabled, and the live
+    /// text over both.</summary>
+    static void HeaderRules()
+    {
+        bool on = false;
+        var labelled = new MenuNode { Text = "_Plain", Label = () => "_Labelled", Enabled = () => on, DisabledReason = () => " - why" };
+        var item = (MenuItem)MenuBuilder.Make(labelled, () => null);
+        string off = item.Header as string ?? "";
+        on = true; MenuBuilder.Refresh(item, null);
+        string onText = item.Header as string ?? "";
+        var plain = (MenuItem)MenuBuilder.Make(new MenuNode { Text = "_Plain", Enabled = () => false, DisabledReason = () => " - why" }, () => null);
+        var live = (MenuItem)MenuBuilder.Make(new MenuNode { Text = "_Plain", LiveText = () => "Live", Label = () => "_Labelled" }, () => null);
+        Check(off == "_Labelled - why" && onText == "_Labelled" && (plain.Header as string) == "_Plain - why" && (live.Header as string) == "Live",
+            $"menus: a disabled item's reason follows its label ({off} / {onText} / {plain.Header} / {live.Header})");
     }
 
     /// <summary>View > Layers for the running game: one shown slot per layer of its core, named as the core names it; clicking the
@@ -389,6 +414,8 @@ static partial class SelfTest
         public void OpenGameDialog(ConsoleSystem? asSystem = null) { }
         public void ShowLibrary(bool systemsIfMany = false) { }
         public void ShowControllers() { }
+        public void ShowDisplaySettings() { }
+        public void ShowTiltControls() { }
         public void ShowHelp(string target) => HelpTarget = target;
         public void Exit() { }
         public void Status(string text) { Last = text; Console.WriteLine("selftest: status: " + text); }
@@ -408,12 +435,19 @@ static partial class SelfTest
         public List<bool> NetplayShown { get; } = [];
         public void ShowNetplay(bool host) => NetplayShown.Add(host);
         public void ShowNetplayStats() { }
+        public List<ToolWindow> Tools { get; } = [];
+        public void ShowTool(ToolWindow tool) => Tools.Add(tool);
         public Task<string?> PickFolder(string title) => Task.FromResult(Files.Count > 0 ? Files.Dequeue() : null);
         public void ShowRaLogin() => RaLogins++;
         public void ShowAchievements() { }
         public List<string> Opened { get; } = [];
         public Task<bool> OpenUrl(string url) { Opened.Add(url); return Task.FromResult(true); }
         public Task<string?> PickSaveFile(string title, (string Name, string[] Patterns) type, string suggestedName) => Task.FromResult(Files.Count > 0 ? Files.Dequeue() : null);
+        public List<string> Folders { get; } = [];
+        public void OpenFolder(string path) => Folders.Add(path);
+        /// <summary>Render movie to video: the real progress window, shown headless; its result goes to the status line.</summary>
+        public Func<NesCore.Movie, string, string, Task<string?>>? Render { get; set; }
+        public Task<string?> RenderMovie(NesCore.Movie movie, string path, string movieName) => Render?.Invoke(movie, path, movieName) ?? Task.FromResult<string?>("no renderer");
     }
 
     /// <summary>The sound device with a tap: the loudest sample queued since <see cref="Reset"/>.</summary>

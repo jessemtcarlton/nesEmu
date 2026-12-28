@@ -26,22 +26,23 @@ public sealed class TasEditorForm : ViewerForm
     readonly System.Windows.Forms.Timer _autosave = new();
     readonly ContextMenuStrip _ctx = new();
     ToolStripMenuItem? _undoItem, _redoItem, _pauseAtEnd, _autoRestore;
-    string? _path;
+    readonly TasProject _p;
     int _markerVersion = -1, _lastLength = -1, _lastCursor = -1;
     readonly Func<bool>? _closeTas;
 
     public TasEditor? Editor => Host.Tas;
-    public string? ProjectPath => _path;
+    public string? ProjectPath => _p.Path;
 
     readonly ToolTip _tips = Tips.Track(new ToolTip());
 
     public TasEditorForm(EmulatorHost host, Settings settings, Func<bool>? onClose = null) : base(host, "TAS Editor")
     {
         Disposed += (_, _) => _tips.Dispose(); // the window's one ToolTip
-        _tips.SetToolTip(_record, "On: buttons you press are written at the cursor; off: the input log only plays.");
-        _tips.SetToolTip(_follow, "Keep the playing frame in view.");
-        _tips.SetToolTip(_play, "Play or pause.");
+        _tips.SetToolTip(_record, TasProject.RecordTip);
+        _tips.SetToolTip(_follow, TasProject.FollowTip);
+        _tips.SetToolTip(_play, TasProject.PlayTip);
         _settings = settings;
+        _p = new TasProject(host, settings);
         _closeTas = onClose;
         _roll = new PianoRoll(host) { Dock = DockStyle.Fill };
         ShowIcon = false;
@@ -85,34 +86,34 @@ public sealed class TasEditorForm : ViewerForm
         options.DropDownItems.Add(_pauseAtEnd);
         options.DropDownItems.Add(_autoRestore);
         var budget = new ToolStripMenuItem("&Greenzone memory");
-        foreach (int mb in new[] { 128, 256, 512, 1024, 2048 })
+        foreach (int mb in TasProject.GreenzoneChoicesMb)
         {
             int v = mb;
-            var it = new ToolStripMenuItem(mb + " MB", null, (_, _) => { _settings.TasGreenzoneMb = v; lock (Host.EmuLock) if (Editor != null) { Editor.Greenzone.MemoryBudget = v * 1024L * 1024; Editor.Greenzone.Prune(Editor.Frame); } });
+            var it = new ToolStripMenuItem(mb + " MB", null, (_, _) => _p.SetGreenzoneMb(v));
             budget.DropDownItems.Add(it);
         }
         budget.DropDownOpening += (_, _) => { foreach (ToolStripMenuItem it in budget.DropDownItems) it.Checked = it.Text == _settings.TasGreenzoneMb + " MB"; };
         options.DropDownItems.Add(budget);
         var autosave = new ToolStripMenuItem("&Autosave");
-        foreach (int min in new[] { 0, 1, 2, 5, 10 })
+        foreach (int min in TasProject.AutosaveChoicesMin)
         {
             int v = min;
-            autosave.DropDownItems.Add(new ToolStripMenuItem(min == 0 ? "Off" : "Every " + min + " min", null, (_, _) => { _settings.TasAutosaveMinutes = v; StartAutosave(); }));
+            autosave.DropDownItems.Add(new ToolStripMenuItem(TasProject.AutosaveName(v), null, (_, _) => { _p.SetAutosaveMinutes(v); StartAutosave(); }));
         }
-        autosave.DropDownOpening += (_, _) => { int i = 0; foreach (ToolStripMenuItem it in autosave.DropDownItems) it.Checked = new[] { 0, 1, 2, 5, 10 }[i++] == _settings.TasAutosaveMinutes; };
+        autosave.DropDownOpening += (_, _) => { int i = 0; foreach (ToolStripMenuItem it in autosave.DropDownItems) it.Checked = TasProject.AutosaveChoicesMin[i++] == _settings.TasAutosaveMinutes; };
         options.DropDownItems.Add(autosave);
         menu.Items.AddRange(new ToolStripItem[] { file, edit, markers, branches, options });
 
         // toolbar: transport, seek, recording
         var bar = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, WrapContents = true, Padding = new Padding(4, 2, 4, 2) };
         var back = new Button { Text = "◀ Frame", AutoSize = true };
-        _tips.SetToolTip(back, "One frame back.");
+        _tips.SetToolTip(back, TasProject.BackTip);
         var fwd = new Button { Text = "Frame ▶", AutoSize = true };
-        _tips.SetToolTip(fwd, "One frame forward.");
+        _tips.SetToolTip(fwd, TasProject.ForwardTip);
         var start = new Button { Text = "|◀ Start", AutoSize = true };
-        _tips.SetToolTip(start, "Go to frame 0.");
+        _tips.SetToolTip(start, TasProject.StartTip);
         var go = new Button { Text = "Seek", AutoSize = true };
-        _tips.SetToolTip(go, "Go to the frame typed beside it.");
+        _tips.SetToolTip(go, TasProject.SeekTip);
         back.Click += (_, _) => { var t = Host.FrameRewind(); if (t.Length > 0) _status.Text = t; };
         fwd.Click += (_, _) => { Host.Paused = true; Host.StepFrame(); };
         start.Click += (_, _) => { Host.Paused = true; Host.TasSeek(0); };
@@ -126,7 +127,7 @@ public sealed class TasEditorForm : ViewerForm
         {
             int p = i;
             _recPad[i] = new CheckBox { Text = "P" + (i + 1), AutoSize = true, Checked = true, Margin = new Padding(4, 6, 0, 0) };
-            _tips.SetToolTip(_recPad[i], $"Record player {i + 1}'s buttons; untick to keep what the log has for them.");
+            _tips.SetToolTip(_recPad[i], TasProject.PadTip(i));
             _recPad[i].CheckedChanged += (_, _) => { lock (Host.EmuLock) if (Editor != null) Editor.RecordPads = _recPad[p].Checked ? Editor.RecordPads | 1 << p : Editor.RecordPads & ~(1 << p); };
             bar.Controls.Add(_recPad[i]);
         }
@@ -141,13 +142,13 @@ public sealed class TasEditorForm : ViewerForm
         var bSave = new Button { Text = "Save", AutoSize = true }; bSave.Click += (_, _) => SaveBranch();
         var bLoad = new Button { Text = "Load", AutoSize = true }; bLoad.Click += (_, _) => LoadBranch();
         var bDel = new Button { Text = "Delete", AutoSize = true }; bDel.Click += (_, _) => DeleteBranch();
-        _tips.SetToolTip(bSave, "Keep the input log and the state at the cursor as a new branch.");
-        _tips.SetToolTip(bLoad, "Go back to the selected branch: its input log and its state (double-click).");
-        _tips.SetToolTip(bDel, "Delete the selected branch.");
+        _tips.SetToolTip(bSave, TasProject.BranchSaveTip);
+        _tips.SetToolTip(bLoad, TasProject.BranchLoadTip);
+        _tips.SetToolTip(bDel, TasProject.BranchDeleteTip);
         bbar.Controls.AddRange(new Control[] { bSave, bLoad, bDel });
         tb.Controls.Add(_branches); tb.Controls.Add(bbar);
         tabs.TabPages.Add(tm); tabs.TabPages.Add(tb);
-        _markers.DoubleClick += (_, _) => { if (_markers.SelectedItem is MarkerItem mi) { SelectRow(mi.Frame); Host.TasSeek(mi.Frame); } };
+        _markers.DoubleClick += (_, _) => { if (_markers.SelectedItem is TasProject.MarkerItem mi) { SelectRow(mi.Frame); Host.TasSeek(mi.Frame); } };
         _branches.DoubleClick += (_, _) => LoadBranch();
 
         var statusBar = new StatusStrip { SizingGrip = true };
@@ -176,8 +177,6 @@ public sealed class TasEditorForm : ViewerForm
         FormClosed += (_, _) => { host.TasSeekDone -= OnSeekDone; _autosave.Dispose(); };
         Attach();
     }
-
-    sealed record MarkerItem(int Frame, string Note) { public override string ToString() => Frame + ": " + Note; }
 
     void AddEditItems(ToolStripItemCollection items, bool shortcuts)
     {
@@ -228,10 +227,7 @@ public sealed class TasEditorForm : ViewerForm
     /// <summary>Connects the grid to the host's current project (creates a new power-on project if none is open).</summary>
     void Attach()
     {
-        if (Host.Tas == null && Host.IsLoaded)
-        {
-            try { if (!FromLastMovie()) NewProjectFrom(BlankMovie(), null); } catch (Exception ex) { _status.Text = ex.Message; }
-        }
+        if (Host.Tas == null && Host.IsLoaded) _status.Text = _p.OpenDefault();
         _roll.Editor = Host.Tas;
         SyncOptions();
         _roll.UpdateScroll();
@@ -251,50 +247,31 @@ public sealed class TasEditorForm : ViewerForm
         }
     }
 
-    Movie BlankMovie()
-    {
-        lock (Host.EmuLock)
-        {
-            var nes = Host.Nes;
-            if (!nes.IsLoaded) throw new InvalidOperationException("Load a ROM first");
-            return new Movie { RomCrc = nes.Cart!.Crc, Region = nes.Region, CpuRevision = nes.CpuRevision, PpuRevision = nes.PpuRevision, InputConfig = nes.InputConfig };
-        }
-    }
-
     /// <summary>Opens a copy of the movie session's (current or last) movie, if there is one for this ROM.</summary>
-    bool FromLastMovie()
+    void FromLastMovie()
     {
-        Movie? copy; string? path;
-        lock (Host.EmuLock)
-        {
-            var m = Host.Movies.Movie;
-            if (m == null || (m.RomCrc != 0 && m.RomCrc != Host.Nes.Cart?.Crc)) { _status.Text = "No movie for this game in the movie session"; return false; }
-            copy = Movie.FromBytes(m.ToBytes()); path = Host.MoviePath;
-        }
-        try { NewProjectFrom(copy, path); _status.Text = $"Opened the movie session's movie ({copy.Length} frames)"; return true; }
-        catch (Exception ex) { _status.Text = ex.Message; return false; }
+        _status.Text = _p.FromLastMovie();
+        AfterOpen();
     }
 
     void NewProject(bool fromState)
     {
         if (!ConfirmDiscard()) return;
-        try
-        {
-            var m = BlankMovie();
-            if (fromState) lock (Host.EmuLock) m.StartState = Host.Nes.SaveState();
-            NewProjectFrom(m, null);
-            _status.Text = fromState ? "New project starting from the current state" : "New project from power on";
-        }
-        catch (Exception ex) { MessageBox.Show(this, ex.Message, "TAS Editor", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+        try { _status.Text = _p.NewProject(fromState); AfterOpen(); }
+        catch (InvalidOperationException ex) { MessageBox.Show(this, ex.Message, "TAS Editor", MessageBoxButtons.OK, MessageBoxIcon.Error); }
     }
 
     /// <summary>Opens a movie as the project (also used by the main window and the selftest).</summary>
     public void NewProjectFrom(Movie m, string? path)
     {
-        var ed = new TasEditor(m);
-        Host.OpenTas(ed, _settings.TasGreenzoneMb * 1024L * 1024);
-        _path = path;
-        _roll.Editor = ed;
+        _p.NewFrom(m, path);
+        AfterOpen();
+    }
+
+    /// <summary>The grid and the options follow the project just opened.</summary>
+    void AfterOpen()
+    {
+        _roll.Editor = Host.Tas;
         _roll.SelStart = _roll.SelEnd = 0;
         _roll.TopRow = 0;
         _markerVersion = -1;
@@ -309,15 +286,9 @@ public sealed class TasEditorForm : ViewerForm
         if (!ConfirmDiscard()) return;
         using var dlg = new OpenFileDialog { Filter = "Movies (*.nesmov;*.fm2;*.bk2)|*.nesmov;*.fm2;*.bk2|All files (*.*)|*.*", Title = "Open movie in the TAS editor" };
         if (dlg.ShowDialog(this) != DialogResult.OK) return;
-        try
-        {
-            var warnings = new List<string>();
-            var m = LoadMovieFile(dlg.FileName, warnings);
-            bool native = dlg.FileName.EndsWith(Movie.Extension, StringComparison.OrdinalIgnoreCase);
-            NewProjectFrom(m, native ? dlg.FileName : null);
-            _status.Text = $"Opened {Path.GetFileName(dlg.FileName)}: {m.Length} frames" + (warnings.Count > 0 ? " - " + string.Join("; ", warnings) : "");
-        }
-        catch (Exception ex) { MessageBox.Show(this, ex.Message, "TAS Editor", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+        try { _status.Text = _p.Open(dlg.FileName); AfterOpen(); }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or FormatException or UnauthorizedAccessException or InvalidOperationException)
+        { MessageBox.Show(this, ex.Message, "TAS Editor", MessageBoxButtons.OK, MessageBoxIcon.Error); }
     }
 
     /// <summary>.nesmov, FCEUX .fm2 or BizHawk .bk2.</summary>
@@ -327,24 +298,20 @@ public sealed class TasEditorForm : ViewerForm
     {
         var e = Editor;
         if (e == null) return false;
-        string? path = _path;
+        string? path = _p.Path;
         if (saveAs || path == null)
         {
-            using var dlg = new SaveFileDialog { Filter = "BeamRacer movie (*.nesmov)|*.nesmov", Title = "Save TAS project", FileName = (Host.RomName.Length > 0 ? Host.RomName : "movie") + ".nesmov" };
+            using var dlg = new SaveFileDialog { Filter = "BeamRacer movie (*.nesmov)|*.nesmov", Title = "Save TAS project", FileName = _p.DefaultName(".nesmov") };
             if (dlg.ShowDialog(this) != DialogResult.OK) return false;
             path = dlg.FileName;
         }
         try
         {
-            byte[] data;
-            lock (Host.EmuLock) { data = e.ToBytes(); e.Dirty = false; }
-            File.WriteAllBytes(path, data);
-            _path = path;
-            _status.Text = "Saved " + Path.GetFileName(path);
+            _status.Text = _p.Save(path);
             UpdateTitle();
             return true;
         }
-        catch (Exception ex) { MessageBox.Show(this, ex.Message, "TAS Editor", MessageBoxButtons.OK, MessageBoxIcon.Error); return false; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { MessageBox.Show(this, ex.Message, "TAS Editor", MessageBoxButtons.OK, MessageBoxIcon.Error); return false; }
     }
 
     void Export(bool bk2)
@@ -354,23 +321,11 @@ public sealed class TasEditorForm : ViewerForm
         using var dlg = new SaveFileDialog
         {
             Filter = bk2 ? "BizHawk movie (*.bk2)|*.bk2" : "FCEUX movie (*.fm2)|*.fm2", Title = "Export movie",
-            FileName = (Host.RomName.Length > 0 ? Host.RomName : "movie") + (bk2 ? ".bk2" : ".fm2"),
+            FileName = _p.DefaultName(bk2 ? ".bk2" : ".fm2"),
         };
         if (dlg.ShowDialog(this) != DialogResult.OK) return;
-        try
-        {
-            if (bk2) { byte[] d; lock (Host.EmuLock) d = MainForm.Bk2Bytes(Host, e.Movie); File.WriteAllBytes(dlg.FileName, d); }
-            else { string t; lock (Host.EmuLock) t = e.Movie.ToFm2(); File.WriteAllText(dlg.FileName, t); }
-            _status.Text = "Exported " + Path.GetFileName(dlg.FileName);
-        }
-        catch (Exception ex) { MessageBox.Show(this, ex.Message, "TAS Editor", MessageBoxButtons.OK, MessageBoxIcon.Error); }
-    }
-
-    string AutosavePath()
-    {
-        if (_path != null) return _path;
-        Directory.CreateDirectory(Settings.SaveDir);
-        return Path.Combine(Settings.SaveDir, (Host.RomName.Length > 0 ? Host.RomName : "movie") + ".autosave.nesmov");
+        try { _status.Text = _p.Export(dlg.FileName, bk2); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { MessageBox.Show(this, ex.Message, "TAS Editor", MessageBoxButtons.OK, MessageBoxIcon.Error); }
     }
 
     void StartAutosave()
@@ -383,18 +338,7 @@ public sealed class TasEditorForm : ViewerForm
 
     void Autosave()
     {
-        var e = Editor;
-        if (e == null || !e.Dirty) return;
-        try
-        {
-            byte[] data;
-            lock (Host.EmuLock) data = e.ToBytes();
-            var p = AutosavePath();
-            File.WriteAllBytes(p, data);
-            if (p == _path) lock (Host.EmuLock) e.Dirty = false;
-            _status.Text = "Autosaved " + Path.GetFileName(p) + " at " + DateTime.Now.ToShortTimeString();
-        }
-        catch (Exception ex) { _status.Text = "Autosave failed: " + ex.Message; }
+        if (_p.Autosave() is { } said) _status.Text = said;
     }
 
     bool ConfirmDiscard()
@@ -413,8 +357,7 @@ public sealed class TasEditorForm : ViewerForm
 
     void UpdateTitle()
     {
-        var e = Editor;
-        string t = "TAS Editor" + (_path != null ? " - " + Path.GetFileName(_path) : e != null ? " - (new project)" : "") + (e?.Dirty == true ? " *" : "");
+        string t = _p.Title;
         if (Text != t) Text = t;
     }
 
@@ -454,7 +397,7 @@ public sealed class TasEditorForm : ViewerForm
         try { t = Clipboard.GetText(); } catch { return; }
         int n = 0;
         Do(e => n = e.Paste(_roll.SelMin, t, insert));
-        _status.Text = n > 0 ? $"Pasted {n} frame(s)" : "Clipboard has no input rows (fm2 \"|0|RLDUTSBA|…\" or bk2 \"|..|UDLRSsBA|…\")";
+        _status.Text = n > 0 ? $"Pasted {n} frame(s)" : TasProject.NoInputRows;
     }
 
     void InsertNumber()
@@ -491,10 +434,9 @@ public sealed class TasEditorForm : ViewerForm
     {
         var e = Editor;
         if (e == null) return;
-        int n; lock (Host.EmuLock) n = e.Movie.Branches.Count;
-        var name = Prompt("Save branch", "Branch name (saves the input log and the state at the cursor):", "Branch " + (n + 1));
+        var name = Prompt("Save branch", "Branch name (saves the input log and the state at the cursor):", _p.NextBranchName);
         if (name == null) return;
-        Do(ed => { var b = ed.SaveBranch(Host.Nes, name); _status.Text = $"Branch \"{b.Name}\" saved at frame {b.Frame}"; });
+        _status.Text = _p.SaveBranch(name);
         _markerVersion = -1;
     }
 
@@ -503,14 +445,8 @@ public sealed class TasEditorForm : ViewerForm
         var e = Editor;
         if (e == null || _branches.SelectedIndex < 0) return;
         int i = _branches.SelectedIndex;
-        Do(ed =>
-        {
-            if (i >= ed.Movie.Branches.Count) return;
-            var b = ed.Movie.Branches[i];
-            ed.LoadBranch(Host.Nes, b);
-            lock (Host.FrontLock) Buffer.BlockCopy(Host.Nes.Ppu.FrameBuffer, 0, Host.Front, 0, Host.Front.Length * 4);
-            _status.Text = $"Branch \"{b.Name}\" loaded (frame {b.Frame})";
-        });
+        _status.Text = _p.LoadBranch(i);
+        _roll.Invalidate();
         Host.Paused = true;
         (Owner as MainForm)?.GameView.Redraw();
         _markerVersion = -1;
@@ -533,8 +469,8 @@ public sealed class TasEditorForm : ViewerForm
         var cancel = new Button { Text = "Cancel", Left = 295, Top = 76, Width = 75, DialogResult = DialogResult.Cancel };
         f.Controls.AddRange(new Control[] { l, tb, ok, cancel });
         f.AcceptButton = ok; f.CancelButton = cancel;
-        Tips.Of(f).SetToolTip(ok, "Use the name typed (Enter).");
-        Tips.Of(f).SetToolTip(cancel, "Close without saving anything (Esc).");
+        Tips.Of(f).SetToolTip(ok, TasProject.PromptOkTip);
+        Tips.Of(f).SetToolTip(cancel, TasProject.PromptCancelTip);
         Theme.Apply(f);
         f.AutoScale96();
         return f.ShowDialog(this) == DialogResult.OK ? tb.Text : null;
@@ -550,34 +486,23 @@ public sealed class TasEditorForm : ViewerForm
         var e = Editor;
         if (!ReferenceEquals(e, _roll.Editor)) { _roll.Editor = e; _markerVersion = -1; SyncOptions(); }
         if (e == null) { _status.Text = Host.IsLoaded ? "No project (File > New project)" : "Load a ROM first"; return; }
-        int frame, len, gzCount, markerHash, lag; long gzBytes; uint rr; bool seeking, rec;
-        List<MarkerItem>? mk = null; List<string>? br = null;
-        lock (Host.EmuLock)
+        var v = _p.View(_markerVersion);
+        int frame = v.Cursor, len = e.Length;
+        if (v.Markers != null)
         {
-            frame = e.Seeking ? e.SeekTarget : e.Frame; len = e.Length; gzCount = e.Greenzone.Count; gzBytes = e.Greenzone.MemoryUsed;
-            rr = e.Movie.Rerecords; seeking = e.Seeking; rec = e.Recording; lag = e.Movie.LagFrameCount;
-            markerHash = HashCode.Combine(e.Movie.Markers.Count, e.Movie.Branches.Count, e.Movie.Markers.Count > 0 ? e.Movie.Markers.Last().GetHashCode() : 0);
-            if (markerHash != _markerVersion)
-            {
-                mk = e.Movie.Markers.Select(kv => new MarkerItem(kv.Key, kv.Value)).ToList();
-                br = e.Movie.Branches.Select(b => $"{b.Name}  (frame {b.Frame}, {b.Time.LocalDateTime:t})").ToList();
-            }
-        }
-        if (mk != null)
-        {
-            _markerVersion = markerHash;
-            _markers.BeginUpdate(); _markers.Items.Clear(); foreach (var m in mk) _markers.Items.Add(m); _markers.EndUpdate();
+            _markerVersion = v.Version;
+            _markers.BeginUpdate(); _markers.Items.Clear(); foreach (var m in v.Markers) _markers.Items.Add(m); _markers.EndUpdate();
             int sel = _branches.SelectedIndex;
-            _branches.BeginUpdate(); _branches.Items.Clear(); foreach (var b in br!) _branches.Items.Add(b); _branches.EndUpdate();
+            _branches.BeginUpdate(); _branches.Items.Clear(); foreach (var b in v.Branches!) _branches.Items.Add(b); _branches.EndUpdate();
             if (sel >= 0 && sel < _branches.Items.Count) _branches.SelectedIndex = sel;
         }
         if (len != _lastLength) { _lastLength = len; _roll.UpdateScroll(); }
         if (_roll.FollowCursor && (frame != _lastCursor || !Host.Paused)) _roll.EnsureVisible(frame);
         _lastCursor = frame;
-        _record.Checked = rec;
+        _record.Checked = v.Recording;
         _play.Text = Host.Paused ? "Play" : "Pause";
-        _status.Text = (seeking ? "Seeking to " : "Frame ") + frame + " / " + len + $"   lag {lag}   rerecords {rr}" + (rec ? "   RECORDING" : "");
-        _gzLabel.Text = $"Greenzone: {gzCount} states, {gzBytes / (1024.0 * 1024):0.0} MB";
+        _status.Text = v.Status;
+        _gzLabel.Text = v.Greenzone;
         UpdateTitle();
         _roll.Invalidate();
     }
@@ -586,19 +511,8 @@ public sealed class TasEditorForm : ViewerForm
     /// <summary>--selftest: draws some input, sets a marker, saves a branch and seeks (synchronously).</summary>
     public string Demo()
     {
-        var e = Editor ?? throw new InvalidOperationException("no project");
-        lock (Host.EmuLock)
-        {
-            for (int f = 0; f < 240; f++) if (f % 40 > 30) e.SetButtons(f, 0, Controller.Start, f % 80 > 70);
-            for (int f = 100; f < 200; f++) e.SetButtons(f, 0, f % 3 == 0 ? Controller.Right : Controller.A, true);
-            e.SetMarker(120, "selftest marker");
-            e.SeekTo(Host.Nes, 150);
-            e.SaveBranch(Host.Nes, "selftest branch");
-            e.SetButtons(140, 1, Controller.B, true);
-            e.SeekTo(Host.Nes, 180);
-            lock (Host.FrontLock) Buffer.BlockCopy(Host.Nes.Ppu.FrameBuffer, 0, Host.Front, 0, Host.Front.Length * 4);
-            SelectRow(150);
-            return $"frame {e.Frame}/{e.Length}, greenzone {e.Greenzone.Count} states, lag {e.Movie.LagFrameCount}, branches {e.Movie.Branches.Count}, undo '{e.UndoName}'";
-        }
+        string said = _p.Demo();
+        SelectRow(150);
+        return said;
     }
 }

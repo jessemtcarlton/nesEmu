@@ -5,7 +5,8 @@
 BeamRacer's cheat list takes Game Genie codes, raw ROM codes, RAM codes and Pro Action Replay RAM writes, alone or joined into
 multi-code cheats. Code: `src/NesCore/Cheats.cs` (decoding and applying), `src/NesCore/CheatImport.cs` (lenient parsing,
 `.cht` and pasted lists), `src/NesCore/CheatDatabase.cs` (built-in database), `src/NesEmu/CheatsForm.cs`,
-`src/NesEmu/CheatDbForm.cs`, `src/NesAndroid/CheatsActivity.cs`.
+`src/NesEmu/CheatDbForm.cs`, `src/NesAndroid/CheatsActivity.cs`. Both desktop apps share `src/BeamRacer.Host/CheatEditing.cs`;
+the cross-platform app's window is `src/BeamRacer.Avalonia/CheatsWindow.cs` (same buttons; Space or a click on the tick turns a code on).
 
 ## Which systems
 

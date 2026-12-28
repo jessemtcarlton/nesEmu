@@ -52,6 +52,10 @@ listed under Music as their own entries (desktop and Android).
   5 s of silence.
 - Rewind, run-ahead, Reduce slowdown and video recording do not apply to the music player.
 
+The cross-platform desktop app (preview) shows the same player, with the same buttons, list, edit dialog, seek bar and
+transport (both apps share `src/BeamRacer.Host/MusicPlayerModel.cs`). Add files picks one file at a time there. Its selftest
+plays a generated SAP rip and its playlist on Windows; Linux and macOS are unverified.
+
 In the [NSF player](nsf-player.md), **Add to playlist...** adds the playing NSF track (its song number, name, length and fade)
 to a playlist: pick an existing `.m3u` to add to it, or type a new name. Open the playlist to play NSF tracks mixed with
 other formats.

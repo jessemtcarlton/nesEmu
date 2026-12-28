@@ -84,7 +84,9 @@ sealed class ControllersWindow : Window
     static SolidColorBrush B(uint c) => new(Color.FromUInt32(c));
     static readonly uint Waiting = Brand.Mix(Brand.Raised, Brand.Amber, 0.35f), Lit = Brand.Mix(Brand.Raised, Brand.Green, 0.4f);
 
-    public ControllersWindow(IPadBackend pads, InputMap map, InputConfig config, bool autoDevices, ConsoleSystem console)
+    /// <param name="keyboard">The running machine's keyboard, or null for no Keyboard tab; <paramref name="keyboardBindings"/> its PC keys (null = defaults).</param>
+    public ControllersWindow(IPadBackend pads, InputMap map, InputConfig config, bool autoDevices, ConsoleSystem console,
+        InputKeyboard? keyboard = null, KeyboardBindings? keyboardBindings = null)
     {
         _pads = pads;
         _ed = new ControllersEditor(map, config, autoDevices);
@@ -100,6 +102,7 @@ sealed class ControllersWindow : Window
         _tabs.Items.Add(new TabItem { Header = "Players", Content = BuildPlayersTab() });
         _tabs.Items.Add(new TabItem { Header = "Buttons", Content = BuildButtonsTab() });
         _tabs.Items.Add(new TabItem { Header = "Hotkeys", Content = BuildHotkeysTab() });
+        if (keyboard != null) _tabs.Items.Add(new TabItem { Header = KeyboardBindingEditor.TabName, Content = BuildKeyboardTab(keyboard, keyboardBindings, console) });
         var ok = new Button { Content = "OK", Width = 80, IsDefault = true };
         var cancel = new Button { Content = "Cancel", Width = 80, IsCancel = true };
         ToolTip.SetTip(ok, "Keep the changes.");
@@ -557,8 +560,29 @@ sealed class ControllersWindow : Window
     }
 
     // ================================================================ keys and the live view
+    /// <summary>The Keyboard tab: the machine's keyboard with the PC keys of each key, and Reset all.</summary>
+    Control BuildKeyboardTab(InputKeyboard keyboard, KeyboardBindings? bindings, ConsoleSystem console)
+    {
+        _kbView = new KeyboardBindingView(new KeyboardBindingEditor(keyboard, bindings)) { Height = 520 };
+        _kbView.Status += t => _status.Text = t;
+        var reset = new Button { Content = ControllersEditor.ResetComputerKeyboardText };
+        ToolTip.SetTip(reset, KeyboardBindingEditor.ResetTip);
+        reset.Click += (_, _) => { _status.Text = _kbView.Editor.ResetAll(); _kbView.InvalidateVisual(); };
+        var page = new StackPanel { Margin = new Thickness(10), Spacing = 8 };
+        page.Children.Add(new TextBlock { Text = KeyboardBindingEditor.Help(console), TextWrapping = TextWrapping.Wrap });
+        page.Children.Add(_kbView);
+        page.Children.Add(reset);
+        return page;
+    }
+
+    KeyboardBindingView? _kbView;
+
+    /// <summary>The Keyboard tab's bindings as edited, or null when the window has no Keyboard tab.</summary>
+    public KeyboardBindings? KeyboardBindings => _kbView?.Editor.Bindings;
+
     void OnKey(object? sender, KeyEventArgs e)
     {
+        if (_kbView?.Editor.Waiting != null && _kbView.TakeKey(e.Key == Key.Escape, AvaloniaKeys.ToHid(e.PhysicalKey))) { e.Handled = true; return; } // the keyboard tab waits for a key
         _keys.Set(AvaloniaKeys.ToVk(e.Key, e.PhysicalKey), AvaloniaKeys.ToHid(e.PhysicalKey), true);
         if (_cap != null) { e.Handled = true; Tick(); } // every key goes to the capture
     }
@@ -635,6 +659,7 @@ sealed class ControllersWindow : Window
     internal bool TestKeysLive;
     internal uint? TestHeld;
     internal void TestSelectTab(int i) => _tabs.SelectedIndex = i;
+    internal KeyboardBindingView? TestKeyboardView => _kbView;
     internal string SelectedTabName => (_tabs.SelectedItem as TabItem)?.Header as string ?? "";
     internal void TestShowConsole(ConsoleSystem s) => _console.SelectedIndex = Math.Max(0, Array.FindIndex(ControllersEditor.Consoles, c => c.System == s));
     internal void TestSelectPlayer(int p) => _player.SelectedIndex = p;

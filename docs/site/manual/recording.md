@@ -35,6 +35,9 @@ screen.
 - **File > Open videos folder**.
 - Windows N and KN editions need the Media Feature Pack for the H.264 encoder; without it BeamRacer says "Windows has no
   encoder for ... On Windows N / KN editions install the Media Feature Pack".
+- The cross-platform desktop app (preview) has the same File menu items, hotkey, REC field and Render movie to video on
+  Windows, with the same Media Foundation encoder. On Linux and macOS it has no video encoder yet: the items are greyed out
+  with " - no video encoder on this system yet" (unverified: those builds are not run here).
 
 ### Android
 
