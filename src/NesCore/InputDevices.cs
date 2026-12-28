@@ -13,6 +13,10 @@ public enum ExpansionDevice : byte
     /// <summary>Family BASIC keyboard with its Data Recorder (<see cref="NesCore.FamilyKeyboard"/>, <see cref="NesCore.FamilyTape"/>).
     /// Its held keys travel in the <see cref="PortInput"/> bytes listed at <see cref="NesCore.FamilyKeyboard.SetKeys"/>.</summary>
     FamilyBasicKeyboard,
+    /// <summary>Bandai Hyper Shot (NESdev wiki "Bandai Hyper Shot"): a light gun read like a Zapper on $4017 (D3 light, D4 trigger;
+    /// pair it with <see cref="PortDevice.Zapper"/> in port 2) with a controller built in, read on $4016 D1. The built-in
+    /// controller's buttons are player 1's; its A never registers (the wiki).</summary>
+    HyperShot,
 }
 
 /// <summary>Which devices are plugged in. A user setting (not part of save states / recordings).</summary>
@@ -42,6 +46,7 @@ public struct InputConfig : IEquatable<InputConfig>
         0x07 or 0x08 or 0x09 => new InputConfig { Port2 = PortDevice.Zapper },
         0x0B or 0x0D => new InputConfig { Port2 = PortDevice.PowerPadA },
         0x0C or 0x0E => new InputConfig { Port2 = PortDevice.PowerPadB },
+        0x0A => new InputConfig { Port2 = PortDevice.Zapper, Expansion = ExpansionDevice.HyperShot },
         0x0F => new InputConfig { Port2 = PortDevice.Arkanoid },
         0x10 => new InputConfig { Expansion = ExpansionDevice.ArkanoidFamicom },
         0x20 or 0x23 => new InputConfig { Expansion = ExpansionDevice.FamilyBasicKeyboard }, // Data Recorder alone / keyboard + recorder

@@ -100,7 +100,8 @@ carry all five pads.
 
 - **Console ports** (NES): Port 1 and Port 2 (Controller, Zapper (mouse: left = shoot, right = shoot off-screen),
   Arkanoid paddle (mouse X, left click = button), Power Pad side A / side B (keys 1-4 / Q-R / A-F)), Expansion (None,
-  Famicom 4-player adapter (players 3/4), Arkanoid paddle (Famicom)), **Four Score (4 players)** and **Auto-select
+  Famicom 4-player adapter (players 3/4), Arkanoid paddle (Famicom), Family BASIC keyboard and Data Recorder, Bandai Hyper Shot
+  (with the Zapper in port 2)), **Four Score (4 players)** and **Auto-select
   devices from the ROM**.
 - **Players: which device drives each player**: for each player a controller ("Any unassigned controller", a specific
   pad or none) and a keyboard profile (Keyboard 1, Keyboard 2 or none). **Press a button…** assigns the next device you
@@ -184,11 +185,12 @@ PlayStation or Nintendo), setup uses that family's button names; with a mix, gen
 |---|---|---|---|
 | Zapper | NES | Input > Port 1 / Port 2 > Zapper: aim with the mouse, left click shoots, right click shoots off-screen | Port 1 / Port 2 > Zapper (tap to shoot) |
 | Arkanoid paddle | NES / Famicom | Port > Arkanoid paddle, or Expansion port (Famicom) > Arkanoid paddle (Famicom): mouse X, left click = button | Arkanoid paddle (drag, tap) |
+| Bandai Hyper Shot | Famicom | Expansion port (Famicom) > Bandai Hyper Shot with Port 2 > Zapper: the gun is the Zapper (mouse), its built-in controller is player 1's buttons (its A never registers) | Expansion port > Hyper Shot with Port 2 > Zapper |
 | Power Pad | NES | Power Pad side A / side B: keys 1-4, Q-R, A-F (12 pads) | a touch grid |
 | Famicom microphone | Famicom | hold M (player 2's mic) | the MIC touch button (☰ > Input > Microphone button) |
 | Light Phaser | Master System | Emulation > Master System / Game Gear > Light Phaser on port 1 (mouse): aim with the mouse, left click fires, right click fires off-screen | not offered |
 
-With **Choose devices by the game** on (the default), NES games that need a Zapper, paddle, Power Pad or Four Score
+With **Choose devices by the game** on (the default), NES games that need a Zapper, paddle, Power Pad, Hyper Shot or Four Score
 get it when they load. While a Power Pad is plugged in, the digit keys and Q-R / A-F go to the mat, not to hotkeys.
 
 ## Computer keyboards

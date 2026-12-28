@@ -372,7 +372,7 @@ public sealed partial class MainForm : Form
             input.DropDownItems.Add(NesOnly(sub));
         }
         var exp = new ToolStripMenuItem("Expansion port (Famicom)");
-        foreach (var (e, name) in new[] { (0, "None"), (1, "Famicom 4-player adapter (players 3/4)"), (2, "Arkanoid paddle (Famicom)"), (3, "Family BASIC keyboard and Data Recorder") })
+        foreach (var (e, name) in new[] { (0, "None"), (1, "Famicom 4-player adapter (players 3/4)"), (2, "Arkanoid paddle (Famicom)"), (3, "Family BASIC keyboard and Data Recorder"), (4, "Bandai Hyper Shot (with the Zapper in port 2)") })
         {
             int ev = e;
             var it = new ToolStripMenuItem(name, null, (_, _) => { var c = Host.Nes.InputConfig; c.Expansion = (ExpansionDevice)ev; SetInputConfig(c, true); });
