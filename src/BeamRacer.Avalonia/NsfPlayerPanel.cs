@@ -14,8 +14,7 @@ namespace BeamRacer.CrossPlatform;
 /// The main window's NSF player, shown instead of the game picture while an NSF plays, as the Windows app's NsfPlayerView: the
 /// header, the track list, the channel switches with their level meters, the scrub bar (level outline, clip marks, A–B loop),
 /// transport, repeat, A–B, the clip light, Add to playlist and WAV export (the track or its A–B part). The lines, texts and
-/// actions are the shared <see cref="NsfPlayerModel"/>. The Windows app's Audio viewer button is not here (no audio viewer
-/// in this app yet).
+/// actions are the shared <see cref="NsfPlayerModel"/>; Audio viewer… opens Debug > Audio viewer on the music.
 /// </summary>
 sealed class NsfPlayerPanel : UserControl
 {
@@ -87,7 +86,8 @@ sealed class NsfPlayerPanel : UserControl
         channelsBox.Children.Add(channelsHead);
         channelsBox.Children.Add(new ScrollViewer { Content = _channels });
         var scrubRow = new DockPanel { Height = 44, Margin = new Thickness(8, 4) };
-        var scrubButtons = Row(_ab, _exportClip, _clipLight, Btn("Add to playlist…", NsfPlayerModel.AddTip, AddToPlaylist));
+        var scrubButtons = Row(_ab, _exportClip, _clipLight, Btn("Add to playlist…", NsfPlayerModel.AddTip, AddToPlaylist),
+            Btn("Audio viewer…", NsfPlayerModel.ViewerTip, () => _ui.ShowTool(ToolWindow.Audio)));
         DockPanel.SetDock(scrubButtons, Dock.Right);
         scrubRow.Children.Add(scrubButtons);
         scrubRow.Children.Add(_timeline);

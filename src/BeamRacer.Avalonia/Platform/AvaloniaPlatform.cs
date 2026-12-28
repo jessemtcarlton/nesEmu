@@ -24,6 +24,9 @@ sealed class AvaloniaPlatform : IHostPlatform, IDisposable
         Controllers = new SdlPads(allowDeviceOutput);
     }
 
+    /// <summary>A sound output of its own for the chip studio and the chip debugger's loop; null in a test run (no device).</summary>
+    public Func<int, IHostAudio>? ToolAudio => _allowDevices ? rate => new SdlAudio(rate) : null;
+
     public KeyReader Keys => KeyBoard;
     public bool AppActive() => KeyBoard.WindowActive;
     public bool CursorPosition(out int x, out int y) => KeyBoard.Cursor(out x, out y); // mouse tilt: moves from where the hold key went down

@@ -1,6 +1,5 @@
 using System.Runtime.InteropServices;
 using NesCore;
-using NesCore.Media;
 
 namespace NesEmu;
 
@@ -152,60 +151,26 @@ public sealed partial class MainForm
     void BuildMediaMenu()
     {
         _mediaMenu.DropDownItems.Clear();
-        var bay = Host.MediaBay;
-        if (bay == null) { _mediaMenu.DropDownItems.Add(new ToolStripMenuItem("(no drives)") { Enabled = false }); return; }
-        MediaSet set; int[] mounted, sides; bool[] protect;
-        lock (Host.EmuLock)
-        {
-            set = bay.Set;
-            mounted = Enumerable.Range(0, bay.Slots.Count).Select(bay.Mounted).ToArray();
-            sides = Enumerable.Range(0, bay.Slots.Count).Select(bay.Side).ToArray();
-            protect = Enumerable.Range(0, bay.Slots.Count).Select(bay.Protected).ToArray();
-        }
-        for (int s = 0; s < bay.Slots.Count; s++)
-        {
-            var slot = bay.Slots[s];
-            int si = s;
-            var sub = new ToolStripMenuItem(slot.Name + (mounted[s] >= 0 && mounted[s] < set.Count ? ": " + set[mounted[s]].Name : ": empty"));
-            for (int i = 0; i < set.Count; i++)
-            {
-                if (!slot.Takes(set[i].FileName)) continue;
-                int ii = i;
-                sub.DropDownItems.Add(new ToolStripMenuItem(set[i].Name, null, (_, _) => PostMedia(new MediaCommand(MediaAction.Insert, si, ii), "Inserted " + set[ii].Name)) { Checked = mounted[s] == i });
-            }
-            if (sub.DropDownItems.Count > 0) sub.DropDownItems.Add(new ToolStripSeparator());
-            sub.DropDownItems.Add(new ToolStripMenuItem("&Next disk", null, (_, _) => PostMedia(new MediaCommand(MediaAction.Next, si, 0), "Next disk")) { Enabled = set.Count > 1 || mounted[s] < 0 });
-            if (mounted[s] >= 0 && mounted[s] < set.Count && set[mounted[s]].Sides > 1)
-                for (int side = 0; side < set[mounted[s]].Sides; side++)
-                {
-                    int sd = side;
-                    sub.DropDownItems.Add(new ToolStripMenuItem("Side " + (char)('A' + side), null, (_, _) => PostMedia(new MediaCommand(MediaAction.Side, si, sd), "Side " + (char)('A' + sd))) { Checked = sides[s] == side });
-                }
-            if (slot.Removable) sub.DropDownItems.Add(new ToolStripMenuItem("&Eject", null, (_, _) => PostMedia(new MediaCommand(MediaAction.Eject, si, 0), "Ejected")) { Enabled = mounted[s] >= 0 });
-            if (slot.Writable)
-            {
-                sub.DropDownItems.Add(new ToolStripMenuItem("&Write protect", null, (_, _) => PostMedia(new MediaCommand(MediaAction.WriteProtect, si, protect[si] ? 0 : 1), protect[si] ? "Write protection off" : "Write protected")) { Checked = protect[s] });
-                sub.DropDownItems.Add(new ToolStripMenuItem("&Revert disk to the original…", null, (_, _) => RevertMedia(si)) { Enabled = mounted[s] >= 0 });
-            }
-            _mediaMenu.DropDownItems.Add(sub);
-        }
+        var items = MediaMenuModel.Bay(Host, text => _statusLabel.Text = text, RevertMedia);
+        if (items.Count == 0) { _mediaMenu.DropDownItems.Add(new ToolStripMenuItem(MediaMenuModel.NoDrives) { Enabled = false }); return; }
+        foreach (var it in items) _mediaMenu.DropDownItems.Add(MenuItemOf(it));
     }
 
-    void PostMedia(MediaCommand c, string status)
+    /// <summary>A Media or Disk menu item of the shared model (MediaMenuModel) as a menu item here.</summary>
+    internal static ToolStripItem MenuItemOf(MediaMenuItem it)
     {
-        if (Host.Movies.Mode == MovieMode.Playing) { _statusLabel.Text = "A movie is playing: media changes come from the movie"; return; }
-        if (Host.Netplay != null && Host.Netplay.PlayerIndex != 0) { _statusLabel.Text = "In netplay only the host changes disks"; return; }
-        Host.PostMedia(c);
-        _statusLabel.Text = status;
+        if (it.IsSeparator) return new ToolStripSeparator();
+        var m = new ToolStripMenuItem(it.Text) { Checked = it.Checked, Enabled = it.Enabled };
+        if (it.Click is { } click) m.Click += (_, _) => click();
+        if (it.Items != null) foreach (var sub in it.Items) m.DropDownItems.Add(MenuItemOf(sub));
+        return m;
     }
 
     void RevertMedia(int slot)
     {
-        if (Host.Netplay != null || Host.Movies.Active) { _statusLabel.Text = "Not during netplay or a movie"; return; }
-        var img = Host.MediaBay?.Image(slot);
-        if (img == null) return;
-        if (MessageBox.Show(this, $"Forget everything the machine wrote to {img.Name} and go back to the original image?", "Revert disk", MessageBoxButtons.OKCancel, MessageBoxIcon.Warning) != DialogResult.OK) return;
-        lock (Host.EmuLock) img.Revert();
-        _statusLabel.Text = img.Name + " is the original again";
+        if (MediaMenuModel.RevertRefusal(Host) is { } no) { _statusLabel.Text = no; return; }
+        if (MediaMenuModel.RevertQuestion(Host, slot) is not { } question) return;
+        if (MessageBox.Show(this, question, MediaMenuModel.RevertTitle, MessageBoxButtons.OKCancel, MessageBoxIcon.Warning) != DialogResult.OK) return;
+        _statusLabel.Text = MediaMenuModel.Revert(Host, slot);
     }
 }

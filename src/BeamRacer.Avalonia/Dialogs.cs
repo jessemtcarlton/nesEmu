@@ -24,6 +24,74 @@ static class Dialogs
     /// <summary>A one-line answer, or null for Cancel.</summary>
     public static Task<string?> Prompt(Window owner, string title, string label, string value) => Show(owner, title, label, "OK", "Cancel", value);
 
+    /// <summary>A question with several answers: the index of the button pressed, or -1 for Esc (the last button is Cancel).</summary>
+    public static async Task<int> Choose(Window owner, string title, string text, params string[] buttons)
+    {
+        ArgumentNullException.ThrowIfNull(owner);
+        ArgumentNullException.ThrowIfNull(buttons);
+        var w = new Window
+        {
+            Title = title, SizeToContent = SizeToContent.WidthAndHeight, CanResize = false, ShowInTaskbar = false,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner, MinWidth = 360,
+        };
+        var panel = new StackPanel { Margin = new Thickness(16), Spacing = 12 };
+        panel.Children.Add(new TextBlock { Text = text, TextWrapping = Avalonia.Media.TextWrapping.Wrap, MaxWidth = 600 });
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right };
+        for (int i = 0; i < buttons.Length; i++)
+        {
+            int index = i;
+            var b = new Button { Content = buttons[i], MinWidth = 80, IsDefault = i == 0, IsCancel = i == buttons.Length - 1, HorizontalContentAlignment = HorizontalAlignment.Center };
+            b.Click += (_, _) => w.Close((int?)index);
+            row.Children.Add(b);
+        }
+        panel.Children.Add(row);
+        w.Content = panel;
+        w.KeyDown += (_, e) => { if (e.Key == Key.Escape) { w.Close(null); e.Handled = true; } };
+        Last = w;
+        return await w.ShowDialog<int?>(owner).ConfigureAwait(true) ?? -1; // closed with its own button: as Cancel
+    }
+
+    /// <summary>Several one-line answers (the Windows app's PromptDialog with fields), or null for Cancel.</summary>
+    public static async Task<string[]?> Fields(Window owner, string title, params (string Label, string Value)[] fields)
+    {
+        ArgumentNullException.ThrowIfNull(owner);
+        var w = MakeFields(title, fields, out _);
+        Last = w;
+        return await w.ShowDialog<string[]?>(owner).ConfigureAwait(true);
+    }
+
+    /// <summary>The fields dialog (closes with the texts for OK, null for Cancel).</summary>
+    public static Window MakeFields(string title, (string Label, string Value)[] fields, out TextBox[] boxes)
+    {
+        ArgumentNullException.ThrowIfNull(fields);
+        var w = new Window
+        {
+            Title = title, SizeToContent = SizeToContent.WidthAndHeight, CanResize = false, ShowInTaskbar = false,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner, MinWidth = 380,
+        };
+        var panel = new StackPanel { Margin = new Thickness(16), Spacing = 6 };
+        var inputs = new TextBox[fields.Length];
+        for (int i = 0; i < fields.Length; i++)
+        {
+            panel.Children.Add(new TextBlock { Text = fields[i].Label });
+            inputs[i] = new TextBox { Text = fields[i].Value, MinWidth = 340, Margin = new Thickness(0, 0, 0, 6) };
+            panel.Children.Add(inputs[i]);
+        }
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right };
+        var ok = new Button { Content = "OK", IsDefault = true, MinWidth = 80, HorizontalContentAlignment = HorizontalAlignment.Center };
+        ok.Click += (_, _) => w.Close(inputs.Select(t => t.Text ?? "").ToArray());
+        var cancel = new Button { Content = "Cancel", IsCancel = true, MinWidth = 80, HorizontalContentAlignment = HorizontalAlignment.Center };
+        cancel.Click += (_, _) => w.Close(null);
+        buttons.Children.Add(ok);
+        buttons.Children.Add(cancel);
+        panel.Children.Add(buttons);
+        w.Content = panel;
+        w.KeyDown += (_, e) => { if (e.Key == Key.Escape) { w.Close(null); e.Handled = true; } };
+        w.Opened += (_, _) => { if (inputs.Length > 0) { inputs[0].Focus(); inputs[0].SelectAll(); } };
+        boxes = inputs;
+        return w;
+    }
+
     static async Task<string?> Show(Window owner, string title, string text, string ok, string? cancel, string? value)
     {
         ArgumentNullException.ThrowIfNull(owner);

@@ -32,6 +32,8 @@ sealed class MenuNode
     public string? Description { get; init; }
     /// <summary>Items made again each time the parent menu opens (the recent games), instead of <see cref="Items"/>.</summary>
     public Func<IEnumerable<MenuNode>>? Dynamic { get; init; }
+    /// <summary>A top-level menu whose <see cref="Dynamic"/> list is made again each time it opens (no parent menu does it).</summary>
+    public bool FillOnOpen { get; init; }
     public List<MenuNode> Items { get; } = [];
 
     /// <summary>A line between groups of items.</summary>

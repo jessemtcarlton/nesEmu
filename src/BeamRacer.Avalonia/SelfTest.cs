@@ -37,7 +37,7 @@ static partial class SelfTest
     public static int Run(string rom, List<string> also, string outDir)
     {
         Directory.CreateDirectory(outDir);
-        new Thread(() => { Thread.Sleep(240_000); Console.Error.WriteLine("selftest: hard timeout"); Environment.Exit(3); }) { IsBackground = true }.Start();
+        new Thread(() => { Thread.Sleep(360_000); Console.Error.WriteLine("selftest: hard timeout"); Environment.Exit(3); }) { IsBackground = true }.Start();
         Environment.SetEnvironmentVariable("SDL_AUDIO_DRIVER", "dummy"); // silent: a test never plays sound
         Console.WriteLine($"selftest: {RuntimeInformation.OSDescription}, {RuntimeInformation.RuntimeIdentifier}, .NET {Environment.Version}");
         CaptureAudio? capture = null;
@@ -76,6 +76,10 @@ static partial class SelfTest
         if (commands.OpenGame(rom)) NsfChecks(session, commands, rom, outDir); // SelfTest.Nsf.cs
         DisplaySettingsChecks(session, commands); // SelfTest.Display.cs
         SensorChecks(session, commands, ui, menus, outDir); // SelfTest.Sensors.cs
+        CpuDebuggerChecks(session, commands, ui, menus, rom); // SelfTest.Debug.cs
+        ChipStudioChecks(ui, outDir); // SelfTest.Chips.cs
+        LuaChecks(session, commands, ui, menus, rom, outDir); // SelfTest.Lua.cs
+        MediaChecks(session, commands, menus, rom, outDir); // SelfTest.Media.cs
         Check(_heard > 0, $"sound not silent in {_heard} of {also.Count + 1} games (a silent NES test ROM counts when its APU tone is heard)");
         Console.WriteLine(_fail == 0 ? $"selftest ok: out={Path.GetFullPath(outDir)}" : $"selftest: {_fail} failure(s)");
         return _fail == 0 ? 0 : 1;

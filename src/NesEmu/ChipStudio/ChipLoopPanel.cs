@@ -44,8 +44,8 @@ sealed class ChipLoopPanel : TableLayoutPanel
                 _mute[c].CheckedChanged += (_, _) => { if (!_updating) lock (Lock) _chip.SetMuted(ch, _mute[ch].Checked); Sync(); };
                 _solo[c] = new CheckBox { Text = "Solo", AutoSize = true, Anchor = AnchorStyles.Left };
                 _solo[c].CheckedChanged += (_, _) => { if (!_updating) lock (Lock) _chip.Solo(_solo[ch].Checked ? ch : -1); Sync(); };
-                tips.SetToolTip(_mute[c], "Stop hearing this channel (the registers are not changed).");
-                tips.SetToolTip(_solo[c], "Hear this channel alone.");
+                tips.SetToolTip(_mute[c], ChipToolsModel.MuteTip);
+                tips.SetToolTip(_solo[c], ChipToolsModel.SoloTip);
                 Controls.Add(_mute[c], 1, c);
                 Controls.Add(_solo[c], 2, c);
             }

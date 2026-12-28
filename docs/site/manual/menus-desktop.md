@@ -10,6 +10,12 @@ access-key markers. Shortcuts shown in the menus follow your bindings; the defau
 
 The menu bar: **File, Emulation, Disk** (NES only), **View, Input, Tools, Netplay, Debug**, **Help**.
 
+The cross-platform (Avalonia) app's menu bar is **File, Emulation, Media, View, Input, Tools, Debug, Netplay, Help**. Its
+**Media** menu holds the Famicom Disk System's sides (Eject disk, Insert disk n side A/B, Switch side / next disk) above the
+drives that the Windows app's Media menu lists; the FDS BIOS choice is not in its menus yet. Its Tools and Debug menus have
+the same tools as below (Lua Script Window… with a plain editor: no syntax colours or line-number gutter; Chip Studio…;
+Debugger…, Code/Data Logger…, CPU / PPU Status, Audio viewer, Chip Debugger, the IDE and GDB servers and strict hardware mode).
+
 In the windows and dialogs the menus open, every button, check box, slider and drop-down, and every list's column
 heading, shows a tooltip saying what it does when you rest the pointer on it (the selftest lists any that has none). Menu
 items show their description in the status line instead.

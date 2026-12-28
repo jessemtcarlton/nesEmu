@@ -12,8 +12,11 @@ BeamRacer's sound chips can be used on their own, without the game or the CPU ar
 
 Code: `src/MusicCore/Studio` (chips, drivers, player, files, MIDI, and `StudioEdit.cs`: the order list's edits, a cell's entry,
 the chips offered, shared by both apps), `src/NesCore/ChipStudio` (the register log and the cores' write tap),
-`src/NesEmu/ChipStudio` (the desktop windows), `src/NesAndroid/Debug/ChipDebugPanel.cs` and `src/NesAndroid/Studio/` (the
-Android screens). Tests: `NesTest chipstudio` (`tools/NesTest/ChipStudioTest*.cs`) and `NesTest androidtoolstest`.
+`src/NesEmu/ChipStudio` (the desktop windows), `src/BeamRacer.Host/ChipToolsModel.cs` and `StudioAudio.cs` (the desktop
+apps' texts, files, MIDI transcoding and sound output, shared), `src/BeamRacer.Avalonia/ChipStudioWindow.cs`,
+`PatternGridView.cs` and `ChipDebuggerWindow.cs` (the cross-platform app's windows, with the same menus, buttons and keys),
+`src/NesAndroid/Debug/ChipDebugPanel.cs` and `src/NesAndroid/Studio/` (the Android screens). Tests: `NesTest chipstudio`
+(`tools/NesTest/ChipStudioTest*.cs`), `NesTest androidtoolstest` and both desktop apps' `--selftest`.
 
 Both are on Android too, simplified for a phone: see [Android](#android).
 

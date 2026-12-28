@@ -84,8 +84,8 @@ public sealed class AudioViewerForm : ViewerForm
                 int idx = i;
                 _mute[i] = new CheckBox { Text = "Mute", AutoSize = true, Margin = new Padding(0) };
                 _solo[i] = new CheckBox { Text = "Solo", AutoSize = true, Margin = new Padding(0) };
-                _tips.SetToolTip(_mute[i], "Mute and Solo change the sound you hear until this window closes.");
-                _tips.SetToolTip(_solo[i], "Mute and Solo change the sound you hear until this window closes.");
+                _tips.SetToolTip(_mute[i], DebugToolsModel.MuteSoloTip);
+                _tips.SetToolTip(_solo[i], DebugToolsModel.MuteSoloTip);
                 _mute[i].CheckedChanged += (_, _) => Changed(idx, true);
                 _solo[i].CheckedChanged += (_, _) => Changed(idx, false);
                 flow.Controls.Add(_mute[i]); flow.Controls.Add(_solo[i]);
@@ -122,11 +122,9 @@ public sealed class AudioViewerForm : ViewerForm
         if (_updating) return;
         _updating = true;
         if (!mute && _solo[idx].Checked) _mute[idx].Checked = false;
-        // solo: every channel not soloed is muted (when any solo is active)
-        int solo = 0, m = 0;
-        for (int i = 0; i < _channels; i++) { if (_solo[i].Checked) solo |= 1 << i; if (_mute[i].Checked) m |= 1 << i; }
         _updating = false;
-        int mask = solo != 0 ? (~solo & ((1 << _channels) - 1)) : m;
+        // solo: every channel not soloed is muted (when any solo is active)
+        int mask = DebugToolsModel.MuteMask(_mute.Select(c => c.Checked).ToArray(), _solo.Select(c => c.Checked).ToArray());
         // the mask asked for is kept: the boxes are the request, and RefreshView unticks them when the core does not match
         _asked = mask;
         // one host call per click: a refused mute is reported once

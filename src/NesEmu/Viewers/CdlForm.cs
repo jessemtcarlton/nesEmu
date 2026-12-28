@@ -28,12 +28,12 @@ public sealed class CdlForm : ViewerForm
 
         var bar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 38, Padding = new Padding(4, 4, 0, 0) };
         var reset = new Button { Text = "Reset", AutoSize = true };
-        _tips.SetToolTip(reset, "Forget what was logged so far.");
+        _tips.SetToolTip(reset, DebugToolsModel.CdlResetTip);
         var save = new Button { Text = "Save…", AutoSize = true };
         var load = new Button { Text = "Load…", AutoSize = true };
-        _tips.SetToolTip(_toggle, "Mark each byte of the game as code or data as the game runs it or reads it.");
-        _tips.SetToolTip(save, "Save the log to a .cdl file.");
-        _tips.SetToolTip(load, "Load a log saved before (.cdl).");
+        _tips.SetToolTip(_toggle, DebugToolsModel.CdlToggleTip);
+        _tips.SetToolTip(save, DebugToolsModel.CdlSaveTip);
+        _tips.SetToolTip(load, DebugToolsModel.CdlLoadTip);
         bar.Controls.AddRange(new Control[] { _toggle, reset, save, load });
         _toggle.Click += (_, _) => Toggle();
         reset.Click += (_, _) => { lock (Host.EmuLock) _dbg.Cdl?.Reset(); _statTick = 0; SafeRefresh(); };
@@ -43,7 +43,7 @@ public sealed class CdlForm : ViewerForm
         var help = new Label
         {
             Dock = DockStyle.Bottom, Height = 34, ForeColor = Color.DimGray, Padding = new Padding(6, 2, 0, 0),
-            Text = "Logging runs through the debugger loop (rewind is suspended). The CDL also drives the debugger: known data is shown as .db.",
+            Text = DebugToolsModel.CdlHelp,
         };
         Controls.Add(_map);
         Controls.Add(help);
@@ -66,7 +66,7 @@ public sealed class CdlForm : ViewerForm
         SafeRefresh();
     }
 
-    string DefaultName => (Host.RomName.Length > 0 ? Host.RomName : "rom") + ".cdl";
+    string DefaultName => DebugToolsModel.CdlFileName(Host);
 
     void Save()
     {
@@ -91,7 +91,7 @@ public sealed class CdlForm : ViewerForm
         bool on = _dbg.CdlLogging;
         _toggle.Text = on ? "Stop logging" : "Start logging";
         if (!Nes.IsLoaded) { _stats.Text = "No ROM loaded"; return; }
-        if (cdl == null) { _stats.Text = "Not logging. Press Start, play the game, then save the .cdl."; _status.Text = "Idle"; return; }
+        if (cdl == null) { _stats.Text = DebugToolsModel.CdlIdle; _status.Text = "Idle"; return; }
         if (_statTick-- <= 0)
         {
             _statTick = on ? 8 : 1000000;
@@ -104,29 +104,17 @@ public sealed class CdlForm : ViewerForm
 
     void DrawMap(Cdl cdl)
     {
-        int len = cdl.Prg.Length;
-        if (len == 0) return;
-        const int cols = 128, cell = 4;
-        int bytesPerCell = Math.Max(64, len / (cols * 64));   // up to 64 rows
-        int cells = (len + bytesPerCell - 1) / bytesPerCell;
-        int rows = (cells + cols - 1) / cols;
+        var map = DebugToolsModel.CdlMap(cdl, out int rows);
+        if (rows == 0) return;
+        const int cols = DebugToolsModel.CdlMapColumns, cell = 4;
         var bmp = new Bitmap(cols * cell, rows * cell, PixelFormat.Format32bppArgb);
         using (var g = Graphics.FromImage(bmp))
         {
             g.Clear(Color.FromArgb(24, 24, 28));
-            for (int c = 0; c < cells; c++)
+            for (int c = 0; c < map.Length; c++)
             {
-                int code = 0, data = 0, st = c * bytesPerCell, en = Math.Min(len, st + bytesPerCell);
-                for (int i = st; i < en; i++)
-                {
-                    byte b = cdl.Prg[i];
-                    if ((b & (Cdl.Code | Cdl.IndirectCode)) != 0) code++;
-                    else if ((b & (Cdl.Data | Cdl.IndirectData | Cdl.Pcm)) != 0) data++;
-                }
-                if (code + data == 0) continue;
-                double cf = code / (double)(en - st), df = data / (double)(en - st);
-                var col = code >= data ? Color.FromArgb(40 + (int)(215 * Math.Min(1, cf * 1.5)), 200, 60) : Color.FromArgb(50, 120, 60 + (int)(195 * Math.Min(1, df * 1.5)));
-                using var br = new SolidBrush(col);
+                if (map[c] == 0) continue;
+                using var br = new SolidBrush(Color.FromArgb(unchecked((int)map[c])));
                 g.FillRectangle(br, (c % cols) * cell, (c / cols) * cell, cell - 1, cell - 1);
             }
         }

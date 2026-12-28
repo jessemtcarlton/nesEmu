@@ -25,7 +25,7 @@ public sealed class CpuDebuggerForm : ViewerForm
     readonly TextBox _cond = new() { Width = 200, Font = new Font("Consolas", 10f), PlaceholderText = "condition, e.g. A == $10" };
     readonly TextBox _goto = new() { Width = 110, Font = new Font("Consolas", 10f), PlaceholderText = "go to (hex)" };
     readonly Label _status = new() { Dock = DockStyle.Bottom, Height = 22, Font = new Font("Consolas", 10f), Padding = new Padding(4, 3, 0, 0), BackColor = Theme.Night };
-    readonly ToolStripButton _traceBtn = new("Trace…") { ToolTipText = "Log every instruction of every processor to a file." };
+    readonly ToolStripButton _traceBtn = new("Trace…") { ToolTipText = DebugToolsModel.CpuTraceTip };
     readonly ToolTip _tips = Tips.Track(new ToolTip());
     readonly List<long> _lineAddr = new();
     readonly ListBox _source = new() { Dock = DockStyle.Bottom, Height = 200, Font = new Font("Consolas", 10f), IntegralHeight = false, BorderStyle = BorderStyle.FixedSingle };
@@ -46,7 +46,7 @@ public sealed class CpuDebuggerForm : ViewerForm
 
         var tb = new ToolStrip { GripStyle = ToolStripGripStyle.Hidden };
         void B(string text, string tip, Action act) { var b = new ToolStripButton(text) { ToolTipText = tip }; b.Click += (_, _) => act(); tb.Items.Add(b); }
-        tb.Items.Add(new ToolStripControlHost(_cpu) { ToolTipText = "The processor to show and step." });
+        tb.Items.Add(new ToolStripControlHost(_cpu) { ToolTipText = DebugToolsModel.CpuChoiceTip });
         tb.Items.Add(new ToolStripSeparator());
         B("Continue", "Continue (F6)", Continue);
         B("Break", "Stop at the next instruction", () => _session?.RequestBreak());
@@ -65,13 +65,13 @@ public sealed class CpuDebuggerForm : ViewerForm
         add.Click += (_, _) => AddBreakpoint();
         var remove = new Button { Text = "Remove", AutoSize = true };
         remove.Click += (_, _) => RemoveSelected();
-        _tips.SetToolTip(add, "Add the breakpoint: the kind, the address or range and the condition (empty: always).");
-        _tips.SetToolTip(remove, "Remove the selected breakpoints.");
-        _tips.SetToolTip(_kind, "exec: stops before an instruction at the address; read / write: stops after the instruction that reads or writes it.");
-        _tips.SetToolTip(_cpu, "The processor to show and step.");
-        _tips.SetToolTip(_cond, "Registers by name, $hex or decimal numbers, [address] for a byte of memory, and C operators (== != < > && || & | + -).");
-        _tips.SetToolTip(_addr, "A hex address, or first-last.");
-        _tips.SetToolTip(_goto, "Show the disassembly from this hex address (empty: follow the PC).");
+        _tips.SetToolTip(add, DebugToolsModel.CpuAddTip);
+        _tips.SetToolTip(remove, DebugToolsModel.CpuRemoveTip);
+        _tips.SetToolTip(_kind, DebugToolsModel.CpuKindTip);
+        _tips.SetToolTip(_cpu, DebugToolsModel.CpuChoiceTip);
+        _tips.SetToolTip(_cond, DebugToolsModel.CpuConditionTip);
+        _tips.SetToolTip(_addr, DebugToolsModel.CpuAddressTip);
+        _tips.SetToolTip(_goto, DebugToolsModel.CpuGotoTip);
         _goto.KeyDown += (_, e) =>
         {
             if (e.KeyCode != Keys.Enter) return;
@@ -87,8 +87,7 @@ public sealed class CpuDebuggerForm : ViewerForm
         _list.Columns.Add("Breakpoint", 330);
         _list.Columns.Add("Hits", 60);
         _list.Resize += (_, _) => FitColumns();
-        Tips.Columns(_list, _tips, "The breakpoint: its kind, its address or range and its condition. Tick it to enable it.",
-            "How many times it has stopped the console.");
+        Tips.Columns(_list, _tips, DebugToolsModel.CpuListTip, DebugToolsModel.CpuHitsTip);
         _list.ItemChecked += (_, e) =>
         {
             if (_session == null || e.Item.Tag is not CpuBreakpoint bp) return;
@@ -110,7 +109,7 @@ public sealed class CpuDebuggerForm : ViewerForm
             {
                 left.Controls.Add(_sourceTitle);
                 left.Controls.Add(_source);
-                _tips.SetToolTip(_source, "The source line the processor is on, from the game's symbol file.");
+                _tips.SetToolTip(_source, DebugToolsModel.CpuSourceTip);
             }
         }
         Controls.Add(left);
@@ -155,7 +154,7 @@ public sealed class CpuDebuggerForm : ViewerForm
 
     void Step(Action<CpuDebugHook> step)
     {
-        if (_session is not { Broken: true } || Hook is not { } h) { _status.Text = "Stop the console first (Break or a breakpoint)"; return; }
+        if (_session is not { Broken: true } || Hook is not { } h) { _status.Text = DebugToolsModel.StopFirst; return; }
         _viewAt = null;
         step(h);
     }
