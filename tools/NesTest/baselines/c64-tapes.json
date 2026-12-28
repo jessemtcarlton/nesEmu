@@ -333,7 +333,8 @@
       "crc": "11bef13a",
       "600": "c755d682:5f3a8fac",
       "1800": "5ad7435e:c20d8cf4",
-      "3000": "4ec0e49f:fe48490b"
+      "3000": "4ec0e49f:fe48490b",
+      "layers": ""
     },
     "set:Commodore - 64 (Tapes)/Fist II (Europe).zip": {
       "system": "C64",

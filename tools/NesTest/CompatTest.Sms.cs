@@ -30,6 +30,7 @@ static partial class CompatTest
         catch (Exception ex) { return new Result(rom, sysName, "", 0, -1, "loadfail", ex.GetType().Name + ": " + ex.Message, 0, 0, 0, 0, 0, 0, 0, 0, sw.Elapsed.TotalSeconds); }
         string hw = (sms.Japanese ? "J-" : "") + (sms.Pal ? "PAL" : "NTSC") + "/" + sms.Mapper;
         if (frames <= 0) frames = (int)Math.Round(seconds * sms.FrameRate);
+        var layers = LayerCheck.For(sms);
         var p = new Probe();
         string status = "ok", detail = "";
         int stuckSince = -1;
@@ -38,7 +39,9 @@ static partial class CompatTest
             for (int f = 0; f < frames; f++)
             {
                 sms.SetButtons(0, SmsScriptedInput(f, sms.Model));
+                layers?.Before();
                 sms.RunFrame();
+                layers?.After();
                 p.After(sms.FrameBuffer, sms.FrameWidth * sms.FrameHeight, sms.ReadSamples, true);
                 bool stuck = sms.Cpu.Halted && !sms.Cpu.Iff1;
                 if (!stuck) stuckSince = -1;
@@ -47,6 +50,6 @@ static partial class CompatTest
         }
         catch (Exception ex) { status = "exception"; detail = ex.GetType().Name + ": " + ex.Message; }
         if (status == "ok" && stuckSince >= 0 && frames - stuckSince >= 300) { status = "hang"; detail = $"HALT with interrupts off since frame {stuckSince} PC=${sms.Cpu.PC:X4}"; }
-        return Finish(rom, sysName, hw, sms.ContentCrc, (int)sms.Mapper, status, detail, sms.FrameBuffer, sms.FrameWidth, sms.FrameHeight, p, frames, shots, sw);
+        return Finish(rom, sysName, hw, sms.ContentCrc, (int)sms.Mapper, status, detail, sms.FrameBuffer, sms.FrameWidth, sms.FrameHeight, p, frames, shots, sw, layers);
     }
 }

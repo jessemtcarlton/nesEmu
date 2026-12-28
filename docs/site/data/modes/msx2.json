@@ -1,0 +1,4201 @@
+{
+  "set": "msx2",
+  "name": "MSX2",
+  "date": "2026-12-22",
+  "tool": "NesTest compat, 60 s per game, scripted input",
+  "games": 149,
+  "sampleEvery": 4,
+  "modes": [
+    {
+      "mode": "colour 0 opaque (TP)",
+      "games": [
+        {
+          "title": "Bubble Bobble (Japan)",
+          "frames": 865,
+          "share": 99.5,
+          "first": 24,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.9,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Contra (Japan) (Wii U Virtual Console)",
+          "frames": 742,
+          "share": 99.6,
+          "first": 52,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Daikoukai Jidai (Japan)",
+          "frames": 811,
+          "share": 94.4,
+          "first": 192,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Dires - Giger Loop (Japan)",
+          "frames": 833,
+          "share": 92.7,
+          "first": 264,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Dragon Buster (Japan)",
+          "frames": 848,
+          "share": 99.6,
+          "first": 80,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 98.8,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Dragon Quest (Japan)",
+          "frames": 811,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.6,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Dragon Quest II (Japan)",
+          "frames": 888,
+          "share": 99.9,
+          "first": 40,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.8,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Dragon Slayer IV - Drasle Family (Japan)",
+          "frames": 898,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 97.1,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Famicle Parodic (Japan)",
+          "frames": 738,
+          "share": 88.2,
+          "first": 508,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Fire Ball (Japan)",
+          "frames": 471,
+          "share": 85.3,
+          "first": 324,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Gakuen Monogatari - High School Story (Japan)",
+          "frames": 869,
+          "share": 99.4,
+          "first": 120,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.6,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Han Seimei Senki Andorogynus (Japan)",
+          "frames": 898,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.6,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Heroes of the Lance (Japan)",
+          "frames": 891,
+          "share": 99.1,
+          "first": 32,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Hydlide 3 - The Space Memories (Japan)",
+          "frames": 847,
+          "share": 96.5,
+          "first": 208,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Ikari (Japan)",
+          "frames": 898,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.2,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Ishin no Arashi (Japan)",
+          "frames": 836,
+          "share": 94.9,
+          "first": 180,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Jansei (Japan)",
+          "frames": 875,
+          "share": 99.8,
+          "first": 68,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Kempelen Chess (Japan)",
+          "frames": 865,
+          "share": 99.4,
+          "first": 36,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.9,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Kitahei (Japan)",
+          "frames": 875,
+          "share": 97.3,
+          "first": 96,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Labyrinth (Japan)",
+          "frames": 869,
+          "share": 96.7,
+          "first": 120,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Mississippi Satsujinjiken (Japan)",
+          "frames": 863,
+          "share": 99.8,
+          "first": 48,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 98.6,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Moero!! Nettou Yakyuu '88 (Japan)",
+          "frames": 797,
+          "share": 99.7,
+          "first": 120,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.3,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Nobunaga no Yabou - Sengoku Gunyuuden (Japan)",
+          "frames": 850,
+          "share": 94.5,
+          "first": 196,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Pachi Pro Densetsu (Japan)",
+          "frames": 810,
+          "share": 99.5,
+          "first": 356,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Pro Yakyuu Family Stadium - Pennant Race (Japan)",
+          "frames": 881,
+          "share": 99.9,
+          "first": 72,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Pro Yakyuu Fan - Telenet Stadium (Japan)",
+          "frames": 680,
+          "share": 75.6,
+          "first": 632,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.1,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Professional Mahjong Gokuu (Japan)",
+          "frames": 874,
+          "share": 99.8,
+          "first": 32,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Quinpl (Japan)",
+          "frames": 717,
+          "share": 84.2,
+          "first": 728,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.9,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Rastan Saga (Japan)",
+          "frames": 840,
+          "share": 99.6,
+          "first": 64,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 98.9,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Rick to Mick no Daibouken (Japan)",
+          "frames": 897,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Sangokushi II (Japan)",
+          "frames": 859,
+          "share": 97,
+          "first": 108,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Scramble Formation (Japan)",
+          "frames": 664,
+          "share": 99.7,
+          "first": 60,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Shanghai (Japan)",
+          "frames": 893,
+          "share": 99.8,
+          "first": 24,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Space Manbow (Japan) (Wii U Virtual Console)",
+          "frames": 737,
+          "share": 84.6,
+          "first": 648,
+          "status": "flagged",
+          "check": "blank-end",
+          "shown": {
+            "BG": 96.3,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Star Virgin (Japan)",
+          "frames": 827,
+          "share": 99.6,
+          "first": 152,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Suikoden - Tenmei no Chikai (Japan)",
+          "frames": 836,
+          "share": 93,
+          "first": 252,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Tetris (Japan)",
+          "frames": 793,
+          "share": 99.6,
+          "first": 116,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Yuurei-kun (Japan)",
+          "frames": 839,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Zoids - Chuuou Tairiku no Tatakai (Japan)",
+          "frames": 871,
+          "share": 99.8,
+          "first": 112,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Zombie Hunter (Japan)",
+          "frames": 897,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        }
+      ]
+    },
+    {
+      "mode": "graphic 1 (SCREEN 1)",
+      "games": [
+        {
+          "title": "Dires - Giger Loop (Japan)",
+          "frames": 65,
+          "share": 7.2,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        }
+      ]
+    },
+    {
+      "mode": "graphic 2 (SCREEN 2)",
+      "games": [
+        {
+          "title": "American Soccer (Japan)",
+          "frames": 6,
+          "share": 0.7,
+          "first": 228,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Cockpit, The (Japan)",
+          "frames": 740,
+          "share": 83,
+          "first": 636,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "F-15 Strike Eagle (Japan)",
+          "frames": 826,
+          "share": 92.3,
+          "first": 108,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.9,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Famicle Parodic (Japan)",
+          "frames": 10,
+          "share": 1.2,
+          "first": 40,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Gambler Jiko Chuushinha 2 - Jishou! Kyougou Janshi Hen (Japan)",
+          "frames": 9,
+          "share": 1.3,
+          "first": 756,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Mirai (Japan)",
+          "frames": 1,
+          "share": 50,
+          "first": 4,
+          "status": "flagged",
+          "check": "blank-end",
+          "shown": {}
+        },
+        {
+          "title": "Nekketsu Juudou (Japan)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 28,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Ninja-kun - Asura no Shou (Japan)",
+          "frames": 7,
+          "share": 0.8,
+          "first": 48,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Project A2 - Shijousaidai no Hyouteki (Japan)",
+          "frames": 3,
+          "share": 0.4,
+          "first": 688,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Quinpl (Japan)",
+          "frames": 133,
+          "share": 15.6,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.9,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Super Runner (Japan)",
+          "frames": 12,
+          "share": 1.3,
+          "first": 40,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Ultima Exodus (Japan)",
+          "frames": 3,
+          "share": 0.4,
+          "first": 16,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Yuurei-kun (Japan)",
+          "frames": 62,
+          "share": 7.4,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        }
+      ]
+    },
+    {
+      "mode": "graphic 3 (SCREEN 4)",
+      "games": [
+        {
+          "title": "American Soccer (Japan)",
+          "frames": 717,
+          "share": 81.4,
+          "first": 712,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 97.6,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Fantasy Zone II - The Tears of Opa-Opa (Japan)",
+          "frames": 3,
+          "share": 0.3,
+          "first": 4,
+          "status": "flagged",
+          "check": "blank-end",
+          "shown": {}
+        },
+        {
+          "title": "Gekitotsu Pennant Race 2 (Japan) (English Menu)",
+          "frames": 778,
+          "share": 91,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Higemaru Makai Shima - Nanatsu no Shima Daibouken (Japan)",
+          "frames": 640,
+          "share": 72.5,
+          "first": 1036,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.2,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Moero!! Nettou Yakyuu '88 (Japan)",
+          "frames": 532,
+          "share": 66.6,
+          "first": 1468,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Nekketsu Juudou (Japan)",
+          "frames": 173,
+          "share": 19.5,
+          "first": 32,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Ninja-kun - Asura no Shou (Japan)",
+          "frames": 725,
+          "share": 82.7,
+          "first": 60,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 98.8,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Out Run (Japan)",
+          "frames": 715,
+          "share": 82.6,
+          "first": 672,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 94.4,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Project A2 - Shijousaidai no Hyouteki (Japan)",
+          "frames": 696,
+          "share": 82.2,
+          "first": 712,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 98.5,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Space Manbow (Japan) (Wii U Virtual Console)",
+          "frames": 737,
+          "share": 84.6,
+          "first": 648,
+          "status": "flagged",
+          "check": "blank-end",
+          "shown": {
+            "BG": 96.3,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Super Runner (Japan)",
+          "frames": 835,
+          "share": 93.8,
+          "first": 68,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 98.3,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Ultima Exodus (Japan)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 28,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Victorious Nine II - Koukou Yakyuu Hen (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        }
+      ]
+    },
+    {
+      "mode": "graphic 4 (SCREEN 5)",
+      "games": [
+        {
+          "title": "1942 (Japan)",
+          "frames": 858,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 98.8,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "AcroJet (Japan)",
+          "frames": 30,
+          "share": 3.4,
+          "first": 4,
+          "status": "flagged",
+          "check": "blank-end",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Aleste (Japan)",
+          "frames": 898,
+          "share": 99.9,
+          "first": 4,
+          "status": "flagged",
+          "check": "blank-end",
+          "shown": {}
+        },
+        {
+          "title": "Alges no Yoku (Japan)",
+          "frames": 898,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "American Soccer (Japan)",
+          "frames": 101,
+          "share": 11.5,
+          "first": 240,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Arkanoid II - Revenge of Doh (Japan)",
+          "frames": 811,
+          "share": 99.6,
+          "first": 128,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.3,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "AshGuine - Densetsu no Seisenshi (Japan)",
+          "frames": 816,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "AshGuine Story II - Kokuu no Gajou (Japan)",
+          "frames": 882,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 98.4,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "AshGuine Story III - Fukushuu no Honoo (Japan)",
+          "frames": 894,
+          "share": 99.7,
+          "first": 20,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Bubble Bobble (Japan)",
+          "frames": 866,
+          "share": 99.7,
+          "first": 12,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.9,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Contra (Japan) (Wii U Virtual Console)",
+          "frames": 744,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Crimson (Japan)",
+          "frames": 897,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Daisenryaku (Japan)",
+          "frames": 896,
+          "share": 99.8,
+          "first": 12,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Darwin 4078 (Japan)",
+          "frames": 739,
+          "share": 99.7,
+          "first": 284,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 98.8,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Deep Forest (Japan)",
+          "frames": 747,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 98.7,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Dragon Buster (Japan)",
+          "frames": 849,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 98.8,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Dragon Quest (Japan)",
+          "frames": 810,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.6,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Dragon Quest II (Japan)",
+          "frames": 888,
+          "share": 99.9,
+          "first": 40,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.8,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Dragon Slayer IV - Drasle Family (Japan)",
+          "frames": 898,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 97.1,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Dragon Slayer Jr. - Romancia (Japan)",
+          "frames": 817,
+          "share": 90.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Druid (Japan)",
+          "frames": 794,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 98.5,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Dynamite Bowl (Japan)",
+          "frames": 880,
+          "share": 99.9,
+          "first": 12,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Elthlead (Japan)",
+          "frames": 897,
+          "share": 99.9,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "F-15 Strike Eagle (Japan)",
+          "frames": 69,
+          "share": 7.7,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Famicle Parodic (Japan)",
+          "frames": 826,
+          "share": 98.7,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.9,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Family Billiards (Japan)",
+          "frames": 897,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Family Boxing - MSX Title Match (Japan)",
+          "frames": 820,
+          "share": 99.8,
+          "first": 52,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 97,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Fire Ball (Japan)",
+          "frames": 472,
+          "share": 85.5,
+          "first": 320,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Gakuen Monogatari - High School Story (Japan)",
+          "frames": 871,
+          "share": 99.7,
+          "first": 12,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.6,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Ganbare Goemon! - Karakuri Douchuu (Japan) (Wii U Virtual Console)",
+          "frames": 870,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 97.5,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Garyuu Ou (Japan)",
+          "frames": 788,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.1,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Gekitotsu Pennant Race - Pro Yakyuu, The (Japan)",
+          "frames": 796,
+          "share": 99.7,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 97.1,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Gekitotsu Pennant Race 2 (Japan) (English Menu)",
+          "frames": 75,
+          "share": 8.8,
+          "first": 492,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 85.5,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Hacker (Japan)",
+          "frames": 2,
+          "share": 66.7,
+          "first": 4,
+          "status": "flagged",
+          "check": "blank-end",
+          "shown": {}
+        },
+        {
+          "title": "Han Seimei Senki Andorogynus (Japan)",
+          "frames": 898,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.6,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Hard Ball (Japan)",
+          "frames": 868,
+          "share": 99.8,
+          "first": 92,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Heroes of the Lance (Japan)",
+          "frames": 898,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Higemaru Makai Shima - Nanatsu no Shima Daibouken (Japan)",
+          "frames": 241,
+          "share": 27.3,
+          "first": 32,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "High School! Kimengumi (Japan)",
+          "frames": 788,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.8,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Hinotori - Houou Hen (Japan)",
+          "frames": 747,
+          "share": 99.7,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.2,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Hydlide 3 - The Space Memories (Japan)",
+          "frames": 29,
+          "share": 3.3,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Ide Yousuke Meijin no Jissen Mahjong (Japan)",
+          "frames": 886,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Ikari (Japan)",
+          "frames": 336,
+          "share": 37.4,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 98.6,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Inemuriryuu Asada Tetsuya no A-kyuu Mahjong (Japan)",
+          "frames": 796,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Kempelen Chess (Japan)",
+          "frames": 865,
+          "share": 99.4,
+          "first": 12,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.9,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Kiki Kaikai (Japan)",
+          "frames": 820,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.3,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "King Kong 2 - Yomigaeru Densetsu (Japan)",
+          "frames": 868,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.6,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Labyrinth (Japan)",
+          "frames": 898,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Lupin Sansei - Babylon no Ougon Densetsu (Japan)",
+          "frames": 785,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.6,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Lupin Sansei - Cagliostro no Shiro (Japan)",
+          "frames": 844,
+          "share": 99.9,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 98.8,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Mad Rider (Japan)",
+          "frames": 869,
+          "share": 99.9,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.7,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Malaya no Hibou (Japan)",
+          "frames": 898,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.5,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Metal Gear (Europe)",
+          "frames": 728,
+          "share": 99.7,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.8,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Metal Gear 2 - Solid Snake (Japan)",
+          "frames": 862,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.9,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Mississippi Satsujinjiken (Japan)",
+          "frames": 864,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 98.6,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Moero!! Nettou Yakyuu '88 (Japan)",
+          "frames": 266,
+          "share": 33.3,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.8,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Monmon Kaibutsu (Japan)",
+          "frames": 799,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 98.4,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Nekketsu Juudou (Japan)",
+          "frames": 707,
+          "share": 79.5,
+          "first": 728,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Ninja-kun - Asura no Shou (Japan)",
+          "frames": 135,
+          "share": 15.4,
+          "first": 64,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Ogre (Japan)",
+          "frames": 864,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.9,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Ouke no Tani - El Giza no Fuuin (Japan)",
+          "frames": 819,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.4,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Out Run (Japan)",
+          "frames": 150,
+          "share": 17.3,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.1,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Pac-Mania (Japan)",
+          "frames": 898,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Pachi Pro Densetsu (Japan)",
+          "frames": 813,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Penguin-kun Wars 2 (Japan)",
+          "frames": 11,
+          "share": 1.2,
+          "first": 8,
+          "status": "flagged",
+          "check": "blank-end",
+          "shown": {
+            "BG": 100,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Predator (Japan)",
+          "frames": 898,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Pro Yakyuu Family Stadium - Pennant Race (Japan)",
+          "frames": 881,
+          "share": 99.9,
+          "first": 72,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Pro Yakyuu Fan - Telenet Stadium (Japan)",
+          "frames": 897,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.1,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Quarth (Japan) (Wii U Virtual Console)",
+          "frames": 784,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.7,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Quinpl (Japan)",
+          "frames": 718,
+          "share": 84.3,
+          "first": 536,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.9,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Rastan Saga (Japan)",
+          "frames": 841,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 98.9,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Relics (Japan)",
+          "frames": 799,
+          "share": 96.1,
+          "first": 132,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Replicart (Japan)",
+          "frames": 856,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Return of Ishtar, The (Japan)",
+          "frames": 897,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 98.8,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Scramble Formation (Japan)",
+          "frames": 664,
+          "share": 99.7,
+          "first": 60,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Seikima II Special - Akuma no Gyakushuu (Japan)",
+          "frames": 798,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 98.5,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Shiryou Sensen - War of the Dead (Japan)",
+          "frames": 882,
+          "share": 99.5,
+          "first": 68,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Space Manbow (Japan) (Wii U Virtual Console)",
+          "frames": 286,
+          "share": 32.8,
+          "first": 24,
+          "status": "flagged",
+          "check": "blank-end",
+          "shown": {
+            "BG": 96.7,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Star Virgin (Japan)",
+          "frames": 829,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Super Runner (Japan)",
+          "frames": 34,
+          "share": 3.8,
+          "first": 956,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Tanikawa Hiroshi no Shougi Shinan 2 (Japan)",
+          "frames": 824,
+          "share": 99.9,
+          "first": 244,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.6,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Tengoku Yoitoko (Japan)",
+          "frames": 855,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.6,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Topple Zip (Japan)",
+          "frames": 811,
+          "share": 99.9,
+          "first": 284,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Treasure of Usas, The (Japan, Europe) (En)",
+          "frames": 851,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 98.7,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Tsurikichi Sanpei - Blue Marine Hen (Japan)",
+          "frames": 873,
+          "share": 99.8,
+          "first": 104,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "BG": 100,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Tsurikichi Sanpei - Tsuri Sennin Hen (Japan)",
+          "frames": 898,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.4,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Ultima Exodus (Japan)",
+          "frames": 841,
+          "share": 99.4,
+          "first": 224,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Vampire Killer (Japan, Europe) (En)",
+          "frames": 847,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 98.4,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Victorious Nine II - Koukou Yakyuu Hen (Japan)",
+          "frames": 897,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Woody Poco (Japan)",
+          "frames": 872,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.1,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Xevious - Fardraut Saga (Japan)",
+          "frames": 811,
+          "share": 99.8,
+          "first": 60,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Yaksa (Japan)",
+          "frames": 884,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Yamamura Misa Suspense - Kyoto Ryuu no Tera Satsujinjiken (Japan)",
+          "frames": 891,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Yuurei-kun (Japan)",
+          "frames": 778,
+          "share": 92.5,
+          "first": 380,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Zanac Ex (Japan)",
+          "frames": 868,
+          "share": 99.9,
+          "first": 40,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.1,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Zoids - Chuuou Tairiku no Tatakai (Japan)",
+          "frames": 871,
+          "share": 99.8,
+          "first": 112,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Zombie Hunter (Japan)",
+          "frames": 898,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Zukkoke Yajikita Onmitsu Douchuu (Japan)",
+          "frames": 857,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99,
+            "sprites": 100
+          }
+        }
+      ]
+    },
+    {
+      "mode": "graphic 5 (SCREEN 6)",
+      "games": [
+        {
+          "title": "Arkanoid II - Revenge of Doh (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Dires - Giger Loop (Japan)",
+          "frames": 833,
+          "share": 92.7,
+          "first": 264,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Hard Ball (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Relics (Japan)",
+          "frames": 31,
+          "share": 3.7,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        }
+      ]
+    },
+    {
+      "mode": "graphic 6 (SCREEN 7)",
+      "games": [
+        {
+          "title": "Aoki Ookami to Shiroki Mejika - Genchou Hishi (Japan)",
+          "frames": 868,
+          "share": 96.6,
+          "first": 124,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Arctic - Active Rail Playing (Japan)",
+          "frames": 4,
+          "share": 40,
+          "first": 12,
+          "status": "flagged",
+          "check": "blank-end",
+          "shown": {}
+        },
+        {
+          "title": "Daikoukai Jidai (Japan)",
+          "frames": 812,
+          "share": 94.5,
+          "first": 188,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Empereur, L' (Japan)",
+          "frames": 839,
+          "share": 95.2,
+          "first": 168,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Europe Sensen (Japan)",
+          "frames": 852,
+          "share": 94.8,
+          "first": 188,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Final Mystery Murder Club - Satsujin Club (Japan)",
+          "frames": 862,
+          "share": 95.9,
+          "first": 148,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Fleet Commander II - Koukon no Kaiiki (Japan)",
+          "frames": 861,
+          "share": 95.8,
+          "first": 76,
+          "status": "flagged",
+          "check": "blank-end",
+          "shown": {}
+        },
+        {
+          "title": "Gambler Jiko Chuushinha 2 - Jishou! Kyougou Janshi Hen (Japan)",
+          "frames": 709,
+          "share": 98.6,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Garakuta (Japan)",
+          "frames": 859,
+          "share": 99.9,
+          "first": 4,
+          "status": "flagged",
+          "check": "blank-end",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Hai no Majutsushi (Japan)",
+          "frames": 712,
+          "share": 95.4,
+          "first": 8,
+          "status": "flagged",
+          "check": "no-start",
+          "shown": {
+            "BG": 97.3,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Hydlide 3 - The Space Memories (Japan)",
+          "frames": 848,
+          "share": 96.6,
+          "first": 124,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Inindou - Datou Nobunaga (Japan)",
+          "frames": 859,
+          "share": 95.6,
+          "first": 160,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Ishin no Arashi (Japan)",
+          "frames": 837,
+          "share": 95,
+          "first": 176,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Jansei (Japan)",
+          "frames": 875,
+          "share": 99.8,
+          "first": 68,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Kisei (Japan)",
+          "frames": 867,
+          "share": 99.9,
+          "first": 128,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Kitahei (Japan)",
+          "frames": 875,
+          "share": 97.3,
+          "first": 96,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Maison Ikkoku - Kanketsu Hen - Sayonara, Soshite... (Japan)",
+          "frames": 840,
+          "share": 93.4,
+          "first": 236,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Maison Ikkoku - Omoide no Photograph (Japan)",
+          "frames": 842,
+          "share": 93.7,
+          "first": 228,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Nobunaga no Yabou - Bushou Fuuun Roku (Japan)",
+          "frames": 858,
+          "share": 95.4,
+          "first": 164,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Nobunaga no Yabou - Sengoku Gunyuuden (Japan)",
+          "frames": 851,
+          "share": 94.7,
+          "first": 192,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Nobunaga no Yabou - Zenkoku Ban (Japan)",
+          "frames": 894,
+          "share": 99.4,
+          "first": 20,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Professional Mahjong Gokuu (Japan)",
+          "frames": 826,
+          "share": 94.3,
+          "first": 292,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Return of Jelda (Japan)",
+          "frames": 898,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Royal Blood (Japan)",
+          "frames": 883,
+          "share": 98.2,
+          "first": 64,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Sangokushi (Japan)",
+          "frames": 897,
+          "share": 99.8,
+          "first": 8,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Sangokushi II (Japan)",
+          "frames": 860,
+          "share": 97.1,
+          "first": 104,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Shanghai (Japan)",
+          "frames": 893,
+          "share": 99.8,
+          "first": 24,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Suikoden - Tenmei no Chikai (Japan)",
+          "frames": 837,
+          "share": 93.1,
+          "first": 248,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Super Daisenryaku (Japan)",
+          "frames": 872,
+          "share": 99.9,
+          "first": 4,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Super Rambo Special (Japan)",
+          "frames": 743,
+          "share": 82.6,
+          "first": 624,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Teitoku no Ketsudan (Japan)",
+          "frames": 808,
+          "share": 94.9,
+          "first": 172,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Tetris (Japan)",
+          "frames": 793,
+          "share": 99.6,
+          "first": 116,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Urusei Yatsura - Koi no Survival Birthday (Japan)",
+          "frames": 870,
+          "share": 96.8,
+          "first": 116,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100,
+            "sprites": 100
+          }
+        }
+      ]
+    },
+    {
+      "mode": "graphic 7 (SCREEN 8)",
+      "games": [
+        {
+          "title": "Cockpit, The (Japan)",
+          "frames": 151,
+          "share": 16.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Hole in One Special (Japan)",
+          "frames": 898,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Ikari (Japan)",
+          "frames": 562,
+          "share": 62.5,
+          "first": 1348,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.5,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Kempelen Chess (Japan)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 716,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Professional Mahjong Gokuu (Japan)",
+          "frames": 48,
+          "share": 5.5,
+          "first": 32,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Project A2 - Shijousaidai no Hyouteki (Japan)",
+          "frames": 147,
+          "share": 17.4,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Rick to Mick no Daibouken (Japan)",
+          "frames": 898,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Super Rambo Special (Japan)",
+          "frames": 154,
+          "share": 17.1,
+          "first": 12,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Super Tritorn (Japan)",
+          "frames": 864,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.9,
+            "sprites": 100
+          }
+        }
+      ]
+    },
+    {
+      "mode": "text 1 (SCREEN 0, 40 columns)",
+      "games": [
+        {
+          "title": "1942 (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "A Ressha de Ikou MSX (Japan)",
+          "frames": 899,
+          "share": 100,
+          "first": 0,
+          "status": "flagged",
+          "check": "no-start",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "AcroJet (Japan)",
+          "frames": 855,
+          "share": 96.7,
+          "first": 0,
+          "status": "flagged",
+          "check": "blank-end",
+          "shown": {}
+        },
+        {
+          "title": "Aleste (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "flagged",
+          "check": "blank-end",
+          "shown": {}
+        },
+        {
+          "title": "Alges no Yoku (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "American Soccer (Japan)",
+          "frames": 57,
+          "share": 6.5,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Aoki Ookami to Shiroki Mejika - Genchou Hishi (Japan)",
+          "frames": 31,
+          "share": 3.4,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Aoki Ookami to Shiroki Mejika - Genghis Khan (Japan)",
+          "frames": 899,
+          "share": 100,
+          "first": 0,
+          "status": "flagged",
+          "check": "blank-end",
+          "shown": {}
+        },
+        {
+          "title": "Arctic - Active Rail Playing (Japan)",
+          "frames": 7,
+          "share": 70,
+          "first": 0,
+          "status": "flagged",
+          "check": "blank-end",
+          "shown": {}
+        },
+        {
+          "title": "Arkanoid II - Revenge of Doh (Japan)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "AshGuine - Densetsu no Seisenshi (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "AshGuine Story II - Kokuu no Gajou (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "AshGuine Story III - Fukushuu no Honoo (Japan)",
+          "frames": 3,
+          "share": 0.3,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Bubble Bobble (Japan)",
+          "frames": 3,
+          "share": 0.3,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Cockpit, The (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Contra (Japan) (Wii U Virtual Console)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Crimson (Japan)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Daikoukai Jidai (Japan)",
+          "frames": 47,
+          "share": 5.5,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Daisenryaku (Japan)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Darwin 4078 (Japan)",
+          "frames": 2,
+          "share": 0.3,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Deep Forest (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Dires - Giger Loop (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Double Vision (Japan)",
+          "frames": 899,
+          "share": 100,
+          "first": 0,
+          "status": "flagged",
+          "check": "blank-end",
+          "shown": {}
+        },
+        {
+          "title": "Dragon Buster (Japan)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Dragon Quest (Japan)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Dragon Quest II (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Dragon Slayer IV - Drasle Family (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Dragon Slayer Jr. - Romancia (Japan)",
+          "frames": 82,
+          "share": 9.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Druid (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Dynamite Bowl (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Eidolon, The (Europe)",
+          "frames": 753,
+          "share": 100,
+          "first": 0,
+          "status": "flagged",
+          "check": "blank-end",
+          "shown": {}
+        },
+        {
+          "title": "Elthlead (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Empereur, L' (Japan)",
+          "frames": 42,
+          "share": 4.8,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Europe Sensen (Japan)",
+          "frames": 48,
+          "share": 5.3,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "F-15 Strike Eagle (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Famicle Parodic (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Family Billiards (Japan)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Family Boxing - MSX Title Match (Japan)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Fantasy Zone II - The Tears of Opa-Opa (Japan)",
+          "frames": 896,
+          "share": 99.7,
+          "first": 0,
+          "status": "flagged",
+          "check": "blank-end",
+          "shown": {}
+        },
+        {
+          "title": "Final Mystery Murder Club - Satsujin Club (Japan)",
+          "frames": 38,
+          "share": 4.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Fire Ball (Japan)",
+          "frames": 81,
+          "share": 14.7,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Fleet Commander II - Koukon no Kaiiki (Japan)",
+          "frames": 38,
+          "share": 4.2,
+          "first": 0,
+          "status": "flagged",
+          "check": "blank-end",
+          "shown": {}
+        },
+        {
+          "title": "Gakuen Monogatari - High School Story (Japan)",
+          "frames": 4,
+          "share": 0.5,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Gambler Jiko Chuushinha 2 - Jishou! Kyougou Janshi Hen (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Ganbare Goemon! - Karakuri Douchuu (Japan) (Wii U Virtual Console)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Garakuta (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "flagged",
+          "check": "blank-end",
+          "shown": {}
+        },
+        {
+          "title": "Garyuu Ou (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Gekitotsu Pennant Race - Pro Yakyuu, The (Japan)",
+          "frames": 2,
+          "share": 0.3,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Gekitotsu Pennant Race 2 (Japan) (English Menu)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Girly Block (Japan)",
+          "frames": 229,
+          "share": 100,
+          "first": 0,
+          "status": "flagged",
+          "check": "blank-end",
+          "shown": {}
+        },
+        {
+          "title": "Hacker (Japan)",
+          "frames": 1,
+          "share": 33.3,
+          "first": 0,
+          "status": "flagged",
+          "check": "blank-end",
+          "shown": {}
+        },
+        {
+          "title": "Hai no Majutsushi (Japan)",
+          "frames": 35,
+          "share": 4.7,
+          "first": 0,
+          "status": "flagged",
+          "check": "no-start",
+          "shown": {
+            "BG": 97.4,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Hal Note (Japan)",
+          "frames": 899,
+          "share": 100,
+          "first": 0,
+          "status": "flagged",
+          "check": "blank-end",
+          "shown": {}
+        },
+        {
+          "title": "Han Seimei Senki Andorogynus (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Hard Ball (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Heroes of the Lance (Japan)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Higemaru Makai Shima - Nanatsu no Shima Daibouken (Japan)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "High School! Kimengumi (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Hinotori - Houou Hen (Japan)",
+          "frames": 2,
+          "share": 0.3,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Hole in One Special (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Hydlide 3 - The Space Memories (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Ide Yousuke Meijin no Jissen Mahjong (Japan)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Ikari (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Inemuriryuu Asada Tetsuya no A-kyuu Mahjong (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Inindou - Datou Nobunaga (Japan)",
+          "frames": 40,
+          "share": 4.4,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Ishin no Arashi (Japan)",
+          "frames": 44,
+          "share": 5,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Jansei (Japan)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Kempelen Chess (Japan)",
+          "frames": 4,
+          "share": 0.5,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Kiki Kaikai (Japan)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "King Kong 2 - Yomigaeru Densetsu (Japan)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Kisei (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Kitahei (Japan)",
+          "frames": 24,
+          "share": 2.7,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Koronis Rift (Europe)",
+          "frames": 753,
+          "share": 100,
+          "first": 0,
+          "status": "flagged",
+          "check": "blank-end",
+          "shown": {}
+        },
+        {
+          "title": "Labyrinth (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Lupin Sansei - Babylon no Ougon Densetsu (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Lupin Sansei - Cagliostro no Shiro (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Mad Rider (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Maison Ikkoku - Kanketsu Hen - Sayonara, Soshite... (Japan)",
+          "frames": 60,
+          "share": 6.7,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Maison Ikkoku - Omoide no Photograph (Japan)",
+          "frames": 57,
+          "share": 6.3,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Malaya no Hibou (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Metal Gear (Europe)",
+          "frames": 2,
+          "share": 0.3,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Metal Gear 2 - Solid Snake (Japan)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Mirai (Japan)",
+          "frames": 1,
+          "share": 50,
+          "first": 0,
+          "status": "flagged",
+          "check": "blank-end",
+          "shown": {}
+        },
+        {
+          "title": "Mississippi Satsujinjiken (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Moero!! Nettou Yakyuu '88 (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Monmon Kaibutsu (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Nekketsu Juudou (Japan)",
+          "frames": 7,
+          "share": 0.8,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Ninja-kun - Asura no Shou (Japan)",
+          "frames": 12,
+          "share": 1.4,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Nobunaga no Yabou - Bushou Fuuun Roku (Japan)",
+          "frames": 42,
+          "share": 4.7,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Nobunaga no Yabou - Sengoku Gunyuuden (Japan)",
+          "frames": 48,
+          "share": 5.3,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Nobunaga no Yabou - Zenkoku Ban (Japan)",
+          "frames": 6,
+          "share": 0.7,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Ogre (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Ouke no Tani - El Giza no Fuuin (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Out Run (Japan)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Pac-Mania (Japan)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Pachi Pro Densetsu (Japan)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Penguin-kun Wars 2 (Japan)",
+          "frames": 888,
+          "share": 98.8,
+          "first": 0,
+          "status": "flagged",
+          "check": "blank-end",
+          "shown": {}
+        },
+        {
+          "title": "Predator (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Pro Yakyuu Family Stadium - Pennant Race (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {}
+        },
+        {
+          "title": "Pro Yakyuu Fan - Telenet Stadium (Japan)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Professional Mahjong Gokuu (Japan)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {}
+        },
+        {
+          "title": "Project A2 - Shijousaidai no Hyouteki (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Quarth (Japan) (Wii U Virtual Console)",
+          "frames": 2,
+          "share": 0.3,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Quinpl (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Rastan Saga (Japan)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Relics (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Replicart (Japan)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Return of Ishtar, The (Japan)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Return of Jelda (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Rick to Mick no Daibouken (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Royal Blood (Japan)",
+          "frames": 16,
+          "share": 1.8,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Sangokushi (Japan)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {}
+        },
+        {
+          "title": "Sangokushi II (Japan)",
+          "frames": 26,
+          "share": 2.9,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Scramble Formation (Japan)",
+          "frames": 2,
+          "share": 0.3,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Seikima II Special - Akuma no Gyakushuu (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Shanghai (Japan)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Shiryou Sensen - War of the Dead (Japan)",
+          "frames": 4,
+          "share": 0.5,
+          "first": 0,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {}
+        },
+        {
+          "title": "Space Manbow (Japan) (Wii U Virtual Console)",
+          "frames": 4,
+          "share": 0.5,
+          "first": 0,
+          "status": "flagged",
+          "check": "blank-end",
+          "shown": {}
+        },
+        {
+          "title": "Star Virgin (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Strategic Mars (Japan)",
+          "frames": 899,
+          "share": 100,
+          "first": 0,
+          "status": "flagged",
+          "check": "blank-end",
+          "shown": {}
+        },
+        {
+          "title": "Suikoden - Tenmei no Chikai (Japan)",
+          "frames": 62,
+          "share": 6.9,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Super Daisenryaku (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {}
+        },
+        {
+          "title": "Super Load Runner (Japan)",
+          "frames": 899,
+          "share": 100,
+          "first": 0,
+          "status": "flagged",
+          "check": "no-start",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Super Rambo Special (Japan)",
+          "frames": 3,
+          "share": 0.3,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Super Runner (Japan)",
+          "frames": 11,
+          "share": 1.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Super Tritorn (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Taiyou no Shinden - Asteka II (Japan)",
+          "frames": 899,
+          "share": 100,
+          "first": 0,
+          "status": "flagged",
+          "check": "blank-end",
+          "shown": {}
+        },
+        {
+          "title": "Tanikawa Hiroshi no Shougi Shinan 2 (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Teitoku no Ketsudan (Japan)",
+          "frames": 43,
+          "share": 5.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Tengoku Yoitoko (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Tetris (Japan)",
+          "frames": 3,
+          "share": 0.4,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Topple Zip (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Treasure of Usas, The (Japan, Europe) (En)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Tsurikichi Sanpei - Blue Marine Hen (Japan)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {}
+        },
+        {
+          "title": "Tsurikichi Sanpei - Tsuri Sennin Hen (Japan)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Ultima Exodus (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Urusei Yatsura - Koi no Survival Birthday (Japan)",
+          "frames": 29,
+          "share": 3.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Vampire Killer (Japan, Europe) (En)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Victorious Nine II - Koukou Yakyuu Hen (Japan)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Wizardry (Japan)",
+          "frames": 899,
+          "share": 100,
+          "first": 0,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Woody Poco (Japan)",
+          "frames": 3,
+          "share": 0.3,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Xevious - Fardraut Saga (Japan)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Yaksa (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Yamamura Misa Suspense - Kyoto Ryuu no Tera Satsujinjiken (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Yuurei-kun (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Zanac Ex (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Zoids - Chuuou Tairiku no Tatakai (Japan)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Zombie Hunter (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Zukkoke Yajikita Onmitsu Douchuu (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        }
+      ]
+    },
+    {
+      "mode": "vertical scroll (R23)",
+      "games": [
+        {
+          "title": "1942 (Japan)",
+          "frames": 663,
+          "share": 77.2,
+          "first": 832,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 98.7,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "AshGuine Story II - Kokuu no Gajou (Japan)",
+          "frames": 743,
+          "share": 84.1,
+          "first": 624,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 98.4,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Cockpit, The (Japan)",
+          "frames": 64,
+          "share": 7.2,
+          "first": 28,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Darwin 4078 (Japan)",
+          "frames": 735,
+          "share": 99.2,
+          "first": 284,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 98.7,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Dragon Quest II (Japan)",
+          "frames": 139,
+          "share": 15.6,
+          "first": 260,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 98.5,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Famicle Parodic (Japan)",
+          "frames": 11,
+          "share": 1.3,
+          "first": 40,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Fire Ball (Japan)",
+          "frames": 470,
+          "share": 85.1,
+          "first": 1716,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Gekitotsu Pennant Race - Pro Yakyuu, The (Japan)",
+          "frames": 80,
+          "share": 10,
+          "first": 2196,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 98.4,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Gekitotsu Pennant Race 2 (Japan) (English Menu)",
+          "frames": 36,
+          "share": 4.2,
+          "first": 492,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 60.8,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Han Seimei Senki Andorogynus (Japan)",
+          "frames": 466,
+          "share": 51.8,
+          "first": 1660,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.6,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Higemaru Makai Shima - Nanatsu no Shima Daibouken (Japan)",
+          "frames": 640,
+          "share": 72.5,
+          "first": 1036,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.2,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Hinotori - Houou Hen (Japan)",
+          "frames": 448,
+          "share": 59.8,
+          "first": 892,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.2,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Hole in One Special (Japan)",
+          "frames": 101,
+          "share": 11.2,
+          "first": 532,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Ikari (Japan)",
+          "frames": 555,
+          "share": 61.7,
+          "first": 1376,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.5,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Inemuriryuu Asada Tetsuya no A-kyuu Mahjong (Japan)",
+          "frames": 62,
+          "share": 7.8,
+          "first": 624,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Kisei (Japan)",
+          "frames": 14,
+          "share": 1.6,
+          "first": 128,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Lupin Sansei - Babylon no Ougon Densetsu (Japan)",
+          "frames": 96,
+          "share": 12.2,
+          "first": 1020,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Lupin Sansei - Cagliostro no Shiro (Japan)",
+          "frames": 79,
+          "share": 9.3,
+          "first": 328,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Pro Yakyuu Family Stadium - Pennant Race (Japan)",
+          "frames": 881,
+          "share": 99.9,
+          "first": 72,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Quarth (Japan) (Wii U Virtual Console)",
+          "frames": 619,
+          "share": 78.9,
+          "first": 1072,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99.7,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Rastan Saga (Japan)",
+          "frames": 8,
+          "share": 0.9,
+          "first": 84,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Relics (Japan)",
+          "frames": 30,
+          "share": 3.6,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Return of Ishtar, The (Japan)",
+          "frames": 65,
+          "share": 7.2,
+          "first": 368,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Scramble Formation (Japan)",
+          "frames": 359,
+          "share": 53.9,
+          "first": 1424,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 98.9,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Space Manbow (Japan) (Wii U Virtual Console)",
+          "frames": 716,
+          "share": 82.2,
+          "first": 360,
+          "status": "flagged",
+          "check": "blank-end",
+          "shown": {
+            "BG": 96.4,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Star Virgin (Japan)",
+          "frames": 71,
+          "share": 8.6,
+          "first": 348,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Strategic Mars (Japan)",
+          "frames": 897,
+          "share": 99.8,
+          "first": 8,
+          "status": "flagged",
+          "check": "blank-end",
+          "shown": {}
+        },
+        {
+          "title": "Ultima Exodus (Japan)",
+          "frames": 4,
+          "share": 0.5,
+          "first": 16,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Victorious Nine II - Koukou Yakyuu Hen (Japan)",
+          "frames": 92,
+          "share": 10.2,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 100
+          }
+        },
+        {
+          "title": "Xevious - Fardraut Saga (Japan)",
+          "frames": 603,
+          "share": 74.2,
+          "first": 1064,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 98.9,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Zanac Ex (Japan)",
+          "frames": 772,
+          "share": 88.8,
+          "first": 40,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 98.9,
+            "sprites": 100
+          }
+        }
+      ]
+    },
+    {
+      "mode": "zoomed sprites",
+      "games": [
+        {
+          "title": "Darwin 4078 (Japan)",
+          "frames": 93,
+          "share": 12.6,
+          "first": 284,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 91.5,
+            "sprites": 100
+          }
+        }
+      ]
+    }
+  ]
+}

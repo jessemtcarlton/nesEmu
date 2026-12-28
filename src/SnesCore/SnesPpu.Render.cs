@@ -111,6 +111,7 @@ public sealed partial class SnesPpu
         bool useSub = hires || (CgWSel & 0x02) != 0;
         ushort backdrop = Color(0);
         ushort fixedColor = (ushort)(FixedR | FixedG << 5 | FixedB << 10);
+        bool track = Layers != null;
         for (int x = 0; x < 256; x++)
         {
             byte win = _window[x];
@@ -121,10 +122,11 @@ public sealed partial class SnesPpu
             int mainMask = Tm & drawn & ~(Tmw & win);
             Pick(mainMask, bgx, x, z, bg3Top, ref mainLayer, ref mainZ, ref mainColor);
             ushort subColor = fixedColor;
+            int subLayer = 5;
             bool subBackdrop = true;
             if (useSub)
             {
-                int subLayer = 5, subZ = -1;
+                int subZ = -1;
                 ushort sc = hires ? backdrop : fixedColor;
                 int subMask = Ts & drawn & ~(Tsw & win);
                 Pick(subMask, bgWidth == 512 ? x * 2 : x, x, z, bg3Top, ref subLayer, ref subZ, ref sc);
@@ -145,6 +147,12 @@ public sealed partial class SnesPpu
                 bool half = (CgAdSub & 0x40) != 0 && !forceBlack && !((CgWSel & 0x02) != 0 && subBackdrop && !hires);
                 outMain = Blend(outMain, operand, (CgAdSub & 0x80) != 0, half);
             }
+            if (track)
+            {
+                _mainWin[x] = (byte)(forceBlack ? 6 : mainLayer);
+                // the sub screen reaches the picture through colour math (when it is the operand) or as the hi-res even pixel
+                _subWin[x] = (byte)(hires || (mathAllowed && layerMath && (CgWSel & 0x02) != 0 && !subBackdrop) ? subLayer : 5);
+            }
             if (hires)
             {
                 dst[x * 2] = ToArgb(subColor, bright);
@@ -152,6 +160,7 @@ public sealed partial class SnesPpu
             }
             else dst[x] = ToArgb(outMain, bright);
         }
+        if (track) LayerLine(bgWidth, mode, hires);
     }
 
     void Pick(int mask, int bgx, int x, byte[] z, bool bg3Top, ref int layer, ref int bestZ, ref ushort color)

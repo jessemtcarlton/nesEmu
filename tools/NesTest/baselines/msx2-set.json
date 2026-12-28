@@ -32,7 +32,8 @@
       "crc": "c29edd84",
       "600": "4e30b42a:90cbadc5",
       "1800": "cd542892:90cbadc5",
-      "3000": "913a38c7:90cbadc5"
+      "3000": "913a38c7:90cbadc5",
+      "layers": ""
     },
     "set:Microsoft - MSX2/Alges no Yoku (Japan).zip": {
       "system": "MSX2",
@@ -74,7 +75,8 @@
       "crc": "00d36af6",
       "600": "050cf7c7:cf62f75f",
       "1800": "cb809800:cf62f75f",
-      "3000": "8c0a5b6e:3708b7a0"
+      "3000": "8c0a5b6e:3708b7a0",
+      "layers": ""
     },
     "set:Microsoft - MSX2/AshGuine - Densetsu no Seisenshi (Japan).zip": {
       "system": "MSX2",
@@ -207,7 +209,8 @@
       "crc": "94982598",
       "600": "54f3fc30:2cef272e",
       "1800": "5e01a1d3:86116341",
-      "3000": "ce600d44:ca9abee1"
+      "3000": "ce600d44:ca9abee1",
+      "layers": ""
     },
     "set:Microsoft - MSX2/Dynamite Bowl (Japan).zip": {
       "system": "MSX2",
@@ -270,7 +273,8 @@
       "crc": "7030f2ab",
       "600": "f95892a0:8bc6d2df",
       "1800": "09436984:d0c36b82",
-      "3000": "144235c2:eee92dd0"
+      "3000": "144235c2:eee92dd0",
+      "layers": ""
     },
     "set:Microsoft - MSX2/Fantasy Zone II - The Tears of Opa-Opa (Japan).zip": {
       "system": "MSX2",
@@ -319,7 +323,8 @@
       "crc": "40e53ea3",
       "600": "c0c6f9c6:9939bd09",
       "1800": "8fd582db:849c1eb7",
-      "3000": "7fe03099:205898c6"
+      "3000": "7fe03099:205898c6",
+      "layers": ""
     },
     "set:Microsoft - MSX2/Garakuta (Japan).zip": {
       "system": "MSX2",
@@ -340,7 +345,8 @@
       "crc": "c08faf0e",
       "600": "00e5f615:d9e9957f",
       "1800": "03d7cf5a:cb430b0d",
-      "3000": "bc416623:02d6371e"
+      "3000": "bc416623:02d6371e",
+      "layers": ""
     },
     "set:Microsoft - MSX2/Gekitotsu Pennant Race 2 (Japan) (English Menu).zip": {
       "system": "MSX2",
@@ -389,7 +395,8 @@
       "crc": "1d7040af",
       "600": "108e0f50:1a36dc04",
       "1800": "1956753f:65791790",
-      "3000": "fe93c41e:65791790"
+      "3000": "fe93c41e:65791790",
+      "layers": ""
     },
     "set:Microsoft - MSX2/Heroes of the Lance (Japan).zip": {
       "system": "MSX2",
@@ -417,7 +424,8 @@
       "crc": "3ab5ae57",
       "600": "1f0692a3:90cbadc5",
       "1800": "02c1d5fd:908dc1b4",
-      "3000": "87cbcb0d:eb85a322"
+      "3000": "87cbcb0d:eb85a322",
+      "layers": ""
     },
     "set:Microsoft - MSX2/Hole in One Special (Japan).zip": {
       "system": "MSX2",
@@ -494,7 +502,8 @@
       "crc": "23b78a2d",
       "600": "a50c8d5e:39f6e625",
       "1800": "3d01a515:c68ef7b9",
-      "3000": "6a1ace4f:39fd1176"
+      "3000": "6a1ace4f:39fd1176",
+      "layers": ""
     },
     "set:Microsoft - MSX2/Kisei (Japan).zip": {
       "system": "MSX2",
@@ -522,21 +531,24 @@
       "crc": "9926f43c",
       "600": "b52b9000:90cbadc5",
       "1800": "bf256810:78274055",
-      "3000": "c2abbd74:143f2015"
+      "3000": "c2abbd74:143f2015",
+      "layers": ""
     },
     "set:Microsoft - MSX2/Lupin Sansei - Babylon no Ougon Densetsu (Japan).zip": {
       "system": "MSX2",
       "crc": "bfe150c4",
       "600": "6a9222e4:962e2a5f",
       "1800": "b3dae425:43039dc5",
-      "3000": "61affd53:43039dc5"
+      "3000": "61affd53:43039dc5",
+      "layers": ""
     },
     "set:Microsoft - MSX2/Lupin Sansei - Cagliostro no Shiro (Japan).zip": {
       "system": "MSX2",
       "crc": "c4096e6b",
       "600": "185085e9:115af065",
       "1800": "db04a615:382db375",
-      "3000": "9afc092d:a18ab95f"
+      "3000": "9afc092d:a18ab95f",
+      "layers": ""
     },
     "set:Microsoft - MSX2/Mad Rider (Japan).zip": {
       "system": "MSX2",
@@ -571,14 +583,16 @@
       "crc": "e85c5731",
       "600": "99b34896:2a9f1c70",
       "1800": "98a0e7d3:05624d07",
-      "3000": "43c64b76:8134206d"
+      "3000": "43c64b76:8134206d",
+      "layers": ""
     },
     "set:Microsoft - MSX2/Metal Gear 2 - Solid Snake (Japan).zip": {
       "system": "MSX2",
       "crc": "18b1f34b",
       "600": "fca2e1d9:90cbadc5",
       "1800": "663cc95a:59020763",
-      "3000": "3c600c85:1a5440ee"
+      "3000": "3c600c85:1a5440ee",
+      "layers": ""
     },
     "set:Microsoft - MSX2/Mirai (Japan).zip": {
       "system": "MSX2",
@@ -662,7 +676,8 @@
       "crc": "0a9f8d6c",
       "600": "5a3f095f:9f921f1b",
       "1800": "e7c731b9:ec0d3909",
-      "3000": "4d378048:0ef2083e"
+      "3000": "4d378048:0ef2083e",
+      "layers": ""
     },
     "set:Microsoft - MSX2/Pac-Mania (Japan).zip": {
       "system": "MSX2",
@@ -697,7 +712,8 @@
       "crc": "356b7d2a",
       "600": "b3a54579:75cc6b32",
       "1800": "b3a54579:75cc6b32",
-      "3000": "b3a54579:75cc6b32"
+      "3000": "b3a54579:75cc6b32",
+      "layers": ""
     },
     "set:Microsoft - MSX2/Pro Yakyuu Fan - Telenet Stadium (Japan).zip": {
       "system": "MSX2",
@@ -725,7 +741,8 @@
       "crc": "a0014e7f",
       "600": "b938fb47:c35f68dd",
       "1800": "064e38f4:890a56c8",
-      "3000": "adc931e2:6cb24e64"
+      "3000": "adc931e2:6cb24e64",
+      "layers": ""
     },
     "set:Microsoft - MSX2/Quinpl (Japan).zip": {
       "system": "MSX2",
@@ -753,7 +770,8 @@
       "crc": "6eee12c4",
       "600": "f945e62a:f5057dc5",
       "1800": "0ff0d8f3:eb2ec2b7",
-      "3000": "056fdc8d:f259c094"
+      "3000": "056fdc8d:f259c094",
+      "layers": ""
     },
     "set:Microsoft - MSX2/Return of Ishtar, The (Japan).zip": {
       "system": "MSX2",
@@ -830,7 +848,8 @@
       "crc": "27405eed",
       "600": "27140c69:9dee975d",
       "1800": "0aa92388:90cbadc5",
-      "3000": "0aa92388:90cbadc5"
+      "3000": "0aa92388:90cbadc5",
+      "layers": ""
     },
     "set:Microsoft - MSX2/Star Virgin (Japan).zip": {
       "system": "MSX2",
@@ -921,7 +940,8 @@
       "crc": "aa598dfd",
       "600": "892d2390:88c11dd5",
       "1800": "e4b6380c:dd25bed5",
-      "3000": "5664bc2f:a35ebd71"
+      "3000": "5664bc2f:a35ebd71",
+      "layers": ""
     },
     "set:Microsoft - MSX2/Topple Zip (Japan).zip": {
       "system": "MSX2",
@@ -970,14 +990,16 @@
       "crc": "5953d084",
       "600": "d2cf13bb:1996da82",
       "1800": "e548b354:4d0c40f8",
-      "3000": "b8b330b2:f09318bc"
+      "3000": "b8b330b2:f09318bc",
+      "layers": ""
     },
     "set:Microsoft - MSX2/Victorious Nine II - Koukou Yakyuu Hen (Japan).zip": {
       "system": "MSX2",
       "crc": "94ebc319",
       "600": "e1680a12:066b9f19",
       "1800": "082cec14:871933d5",
-      "3000": "44f09dd2:871933d5"
+      "3000": "44f09dd2:871933d5",
+      "layers": ""
     },
     "set:Microsoft - MSX2/Wizardry (Japan).zip": {
       "system": "MSX2",
@@ -998,7 +1020,8 @@
       "crc": "97591725",
       "600": "13a5e165:9d864a26",
       "1800": "2cfd7107:c5dbc9df",
-      "3000": "92abd35b:a7e1c848"
+      "3000": "92abd35b:a7e1c848",
+      "layers": ""
     },
     "set:Microsoft - MSX2/Yaksa (Japan).zip": {
       "system": "MSX2",
@@ -1019,28 +1042,32 @@
       "crc": "712ae3c6",
       "600": "cf35a016:39744f19",
       "1800": "111555fd:39744f19",
-      "3000": "c97171cd:39744f19"
+      "3000": "c97171cd:39744f19",
+      "layers": ""
     },
     "set:Microsoft - MSX2/Zanac Ex (Japan).zip": {
       "system": "MSX2",
       "crc": "d153b2f2",
       "600": "98392059:0c648b05",
       "1800": "30c8f6fc:a19ce154",
-      "3000": "0b444e0c:8cac9995"
+      "3000": "0b444e0c:8cac9995",
+      "layers": ""
     },
     "set:Microsoft - MSX2/Zoids - Chuuou Tairiku no Tatakai (Japan).zip": {
       "system": "MSX2",
       "crc": "2605031e",
       "600": "3761ce6f:fecd7723",
       "1800": "2473e155:4326b1d0",
-      "3000": "7b50af9c:30bbbfee"
+      "3000": "7b50af9c:30bbbfee",
+      "layers": ""
     },
     "set:Microsoft - MSX2/Zombie Hunter (Japan).zip": {
       "system": "MSX2",
       "crc": "a29e6ab4",
       "600": "43c8fdae:27447dc4",
       "1800": "9a8a0af7:6bc7c563",
-      "3000": "5c208e91:9255a36d"
+      "3000": "5c208e91:9255a36d",
+      "layers": ""
     },
     "set:Microsoft - MSX2/Zukkoke Yajikita Onmitsu Douchuu (Japan).zip": {
       "system": "MSX2",

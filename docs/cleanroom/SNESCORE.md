@@ -376,3 +376,8 @@ the MSU-1 game's state of main e96937b (fixtures/States/snes/chips), whose raw c
 
 **Open questions for the next reader:** the busy times, the data read value while busy, the reset effect, the end-of-track rule, the
 32-bit wrap, the sample signedness and the volume curve are the points to check against the page text (and the byuu page it cites).
+
+## Errata
+
+Where games showed a public document wrong or incomplete, the finding, its evidence and the proposed correction are in
+`docs/site/errata.md` ("Super NES and add-ons: details the documents leave open"). Nothing was sent to the documents' maintainers.

@@ -249,6 +249,7 @@ public sealed partial class Lynx : IPlatformCore, IMos6502Bus
             }
             Cpu.Step();
         }
+        if (Suzy.Layers != null) Suzy.LayerFrame();
         FrameCount++;
         if (!_speculating) Present();
     }

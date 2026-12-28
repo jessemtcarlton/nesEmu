@@ -46,7 +46,8 @@
       "crc": "e4dbcdbd",
       "600": "fcd4be3e:91a4e531",
       "1800": "3fb65f37:e0abc5f6",
-      "3000": "402da0b7:72c11899"
+      "3000": "402da0b7:72c11899",
+      "layers": ""
     },
     "set:Microsoft - MSX/Adven' Chuta! (Japan).zip": {
       "system": "MSX",
@@ -60,49 +61,56 @@
       "crc": "847fc6e2",
       "600": "202554be:3ae3891c",
       "1800": "f56f97da:729d9e39",
-      "3000": "49fd6834:3ae3891c"
+      "3000": "49fd6834:3ae3891c",
+      "layers": ""
     },
     "set:Microsoft - MSX/Alcazar - The Forgotten Fortress (Japan).zip": {
       "system": "MSX",
       "crc": "3ee454b0",
       "600": "f8c60ffa:545d03fc",
       "1800": "0c116223:5c349b7c",
-      "3000": "3cbe762a:213d255c"
+      "3000": "3cbe762a:213d255c",
+      "layers": ""
     },
     "set:Microsoft - MSX/Alibaba and 40 Thieves (Japan).zip": {
       "system": "MSX",
       "crc": "2f72b1e3",
       "600": "a69e224b:ca8919a9",
       "1800": "3295a84d:f7aeef23",
-      "3000": "f44756ee:4c860abc"
+      "3000": "f44756ee:4c860abc",
+      "layers": ""
     },
     "set:Microsoft - MSX/Alien 8 (Japan).zip": {
       "system": "MSX",
       "crc": "93a25be1",
       "600": "cb92404b:02a2a66d",
       "1800": "a5269bff:02a2a66d",
-      "3000": "0e7036d4:02a2a66d"
+      "3000": "0e7036d4:02a2a66d",
+      "layers": ""
     },
     "set:Microsoft - MSX/Aliens - Alien 2 (Japan).zip": {
       "system": "MSX",
       "crc": "c6fc7bd7",
       "600": "1963afff:8828de8d",
       "1800": "c1c9be14:ed439a0d",
-      "3000": "0049338c:ed439a0d"
+      "3000": "0049338c:ed439a0d",
+      "layers": ""
     },
     "set:Microsoft - MSX/Alpha Roid (Japan).zip": {
       "system": "MSX",
       "crc": "4ef7c4e7",
       "600": "75526ebe:f2bc0302",
       "1800": "aec6315b:a84aeebd",
-      "3000": "b6d6c04a:176ec1b7"
+      "3000": "b6d6c04a:176ec1b7",
+      "layers": ""
     },
     "set:Microsoft - MSX/Alpha Squadron (Japan).zip": {
       "system": "MSX",
       "crc": "055254e0",
       "600": "26f6c474:605bc764",
       "1800": "9383246b:43039dc5",
-      "3000": "ee845403:185c5dc5"
+      "3000": "ee845403:185c5dc5",
+      "layers": ""
     },
     "set:Microsoft - MSX/American Truck (Japan).zip": {
       "system": "MSX",
@@ -123,14 +131,16 @@
       "crc": "20143ec7",
       "600": "4807a132:48ebf74c",
       "1800": "53b22355:239654d4",
-      "3000": "a0c3a918:e0697602"
+      "3000": "a0c3a918:e0697602",
+      "layers": ""
     },
     "set:Microsoft - MSX/Animal Land (Japan).zip": {
       "system": "MSX",
       "crc": "15a0f98a",
       "600": "bdbdc2f0:87df8759",
       "1800": "313f6155:87df8759",
-      "3000": "88d10481:87df8759"
+      "3000": "88d10481:87df8759",
+      "layers": ""
     },
     "set:Microsoft - MSX/Antarctic Adventure (Europe).zip": {
       "system": "MSX",
@@ -144,7 +154,8 @@
       "crc": "b1ace0a0",
       "600": "f1ff826e:cd2af38b",
       "1800": "91a7dd04:351b44b6",
-      "3000": "9e91d061:c76827df"
+      "3000": "9e91d061:c76827df",
+      "layers": ""
     },
     "set:Microsoft - MSX/Aqua Polis SOS (Japan).zip": {
       "system": "MSX",
@@ -186,7 +197,8 @@
       "crc": "7b1acdea",
       "600": "15c181b3:43039dc5",
       "1800": "72141a83:4de2e681",
-      "3000": "fd73205b:4de2e681"
+      "3000": "fd73205b:4de2e681",
+      "layers": ""
     },
     "set:Microsoft - MSX/Attack Four Volley Ball (Japan).zip": {
       "system": "MSX",
@@ -214,7 +226,8 @@
       "crc": "dbdb64ac",
       "600": "1292f250:44df595e",
       "1800": "6eca0d00:c43fa3b9",
-      "3000": "cf1eaa5d:2acf8dc1"
+      "3000": "cf1eaa5d:2acf8dc1",
+      "layers": ""
     },
     "set:Microsoft - MSX/Backgammon (Europe).zip": {
       "system": "MSX",
@@ -235,35 +248,40 @@
       "crc": "6aa7cbe0",
       "600": "636507c6:b7efcd57",
       "1800": "99b348d2:7bf89388",
-      "3000": "80c9b9c7:e0e1124c"
+      "3000": "80c9b9c7:e0e1124c",
+      "layers": ""
     },
     "set:Microsoft - MSX/Bank Panic (Japan).zip": {
       "system": "MSX",
       "crc": "d5e18df0",
       "600": "009b520f:2db85255",
       "1800": "93a1468d:efdfd721",
-      "3000": "47df864c:efdfd721"
+      "3000": "47df864c:efdfd721",
+      "layers": ""
     },
     "set:Microsoft - MSX/Batman (Japan).zip": {
       "system": "MSX",
       "crc": "637f0494",
       "600": "a92ec565:69d3bbc3",
       "1800": "fda52b2b:419bfd77",
-      "3000": "fa4dc65a:da9bd9b7"
+      "3000": "fa4dc65a:da9bd9b7",
+      "layers": ""
     },
     "set:Microsoft - MSX/Batten Tanuki no Daibouken (Japan) (v1.03).zip": {
       "system": "MSX",
       "crc": "eba0738d",
       "600": "cf01b817:9887adc5",
       "1800": "b469020d:9887adc5",
-      "3000": "670b497e:9887adc5"
+      "3000": "670b497e:9887adc5",
+      "layers": ""
     },
     "set:Microsoft - MSX/Battle Cross (Japan).zip": {
       "system": "MSX",
       "crc": "25e675ea",
       "600": "05de47e5:c1af4de8",
       "1800": "94de93ad:9e8fab7b",
-      "3000": "2dccf907:f4b3a07d"
+      "3000": "2dccf907:f4b3a07d",
+      "layers": ""
     },
     "set:Microsoft - MSX/Battleship Clapton II (Japan).zip": {
       "system": "MSX",
@@ -284,14 +302,16 @@
       "crc": "1553e408",
       "600": "0e7f843c:818fddc5",
       "1800": "0e7f843c:818fddc5",
-      "3000": "0e7f843c:818fddc5"
+      "3000": "0e7f843c:818fddc5",
+      "layers": ""
     },
     "set:Microsoft - MSX/Becky (Japan).zip": {
       "system": "MSX",
       "crc": "a580b72a",
       "600": "79482399:f9779685",
       "1800": "50625142:d8b19b2a",
-      "3000": "9f660a8e:f060c238"
+      "3000": "9f660a8e:f060c238",
+      "layers": ""
     },
     "set:Microsoft - MSX/Bee & Flower (Japan).zip": {
       "system": "MSX",
@@ -305,7 +325,8 @@
       "crc": "f3c1119a",
       "600": "d225bfeb:43f5f2c5",
       "1800": "f4f2c388:900ca3d5",
-      "3000": "6f6e2335:14932995"
+      "3000": "6f6e2335:14932995",
+      "layers": ""
     },
     "set:Microsoft - MSX/Binary Land (Japan).zip": {
       "system": "MSX",
@@ -361,21 +382,24 @@
       "crc": "dd6d9aad",
       "600": "f1e51624:f5d4bb80",
       "1800": "739c1660:a8ddf2bf",
-      "3000": "c0e961db:ac71b0a7"
+      "3000": "c0e961db:ac71b0a7",
+      "layers": ""
     },
     "set:Microsoft - MSX/Bomber King (Japan).zip": {
       "system": "MSX",
       "crc": "8cf0e6c0",
       "600": "8a97166e:43039dc5",
       "1800": "8a97166e:43039dc5",
-      "3000": "8a97166e:43039dc5"
+      "3000": "8a97166e:43039dc5",
+      "layers": ""
     },
     "set:Microsoft - MSX/Bomberman (Japan).zip": {
       "system": "MSX",
       "crc": "9a5aef05",
       "600": "40798584:776a900b",
       "1800": "b7b81a5c:aefc8f8a",
-      "3000": "e75c8826:01aa0d4d"
+      "3000": "e75c8826:01aa0d4d",
+      "layers": ""
     },
     "set:Microsoft - MSX/Bomberman Special (Japan).zip": {
       "system": "MSX",
@@ -417,7 +441,8 @@
       "crc": "57efca5a",
       "600": "68f3deea:b8dce7a6",
       "1800": "97d80a25:1468dfa6",
-      "3000": "4e52f68e:1468dfa6"
+      "3000": "4e52f68e:1468dfa6",
+      "layers": ""
     },
     "set:Microsoft - MSX/Boulder Dash (Japan).zip": {
       "system": "MSX",
@@ -431,7 +456,8 @@
       "crc": "cf270c3b",
       "600": "0f66c41c:184a427b",
       "1800": "4b2fbe69:f2fa719c",
-      "3000": "863383cc:20a102c1"
+      "3000": "863383cc:20a102c1",
+      "layers": ""
     },
     "set:Microsoft - MSX/Brain, The (Japan).zip": {
       "system": "MSX",
@@ -501,14 +527,16 @@
       "crc": "b6ab6786",
       "600": "0454e3da:2b72d44c",
       "1800": "c01651da:2b72d44c",
-      "3000": "2e2d4c6e:2b72d44c"
+      "3000": "2e2d4c6e:2b72d44c",
+      "layers": ""
     },
     "set:Microsoft - MSX/Cannon Ball (Japan).zip": {
       "system": "MSX",
       "crc": "a667ad8a",
       "600": "4c03e3e4:a05d2c05",
       "1800": "0af7e910:3e69eba8",
-      "3000": "cc0add6d:004c6186"
+      "3000": "cc0add6d:004c6186",
+      "layers": ""
     },
     "set:Microsoft - MSX/Cannon Fighter (Japan).zip": {
       "system": "MSX",
@@ -536,14 +564,16 @@
       "crc": "94fc9169",
       "600": "01648a08:43039dc5",
       "1800": "01648a08:43039dc5",
-      "3000": "01648a08:43039dc5"
+      "3000": "01648a08:43039dc5",
+      "layers": ""
     },
     "set:Microsoft - MSX/Car-Race (Japan).zip": {
       "system": "MSX",
       "crc": "3f0db564",
       "600": "a7b3c11c:2610aae8",
       "1800": "e3e1bbad:2610aae8",
-      "3000": "e00cb158:2610aae8"
+      "3000": "e00cb158:2610aae8",
+      "layers": ""
     },
     "set:Microsoft - MSX/Casio Daishogai Keiba - Exciting Jockey (Japan).zip": {
       "system": "MSX",
@@ -578,14 +608,16 @@
       "crc": "90f38029",
       "600": "3b6b173c:3e8d4578",
       "1800": "33dd1599:dab7dfc8",
-      "3000": "4aa79a4f:d20be3c3"
+      "3000": "4aa79a4f:d20be3c3",
+      "layers": ""
     },
     "set:Microsoft - MSX/Castle, The (Japan).zip": {
       "system": "MSX",
       "crc": "2149c32d",
       "600": "61d91b21:11271faa",
       "1800": "595baa98:84f7ecef",
-      "3000": "32e0979c:b17d566c"
+      "3000": "32e0979c:b17d566c",
+      "layers": ""
     },
     "set:Microsoft - MSX/Chack'n Pop (Japan).zip": {
       "system": "MSX",
@@ -606,28 +638,32 @@
       "crc": "c4b7a5b9",
       "600": "8c55136d:82b32baa",
       "1800": "a7662555:8f25d216",
-      "3000": "07fe4f4e:0b61b24a"
+      "3000": "07fe4f4e:0b61b24a",
+      "layers": ""
     },
     "set:Microsoft - MSX/Champion Ice Hockey (Japan).zip": {
       "system": "MSX",
       "crc": "bf4b018f",
       "600": "9a9183f3:a1afd0d6",
       "1800": "03865c7d:673c5807",
-      "3000": "36a9e99c:120ed590"
+      "3000": "36a9e99c:120ed590",
+      "layers": ""
     },
     "set:Microsoft - MSX/Champion Kendou (Japan).zip": {
       "system": "MSX",
       "crc": "0103c767",
       "600": "91887754:cf7e1484",
       "1800": "57968e99:57be6680",
-      "3000": "b885384e:f0e77834"
+      "3000": "b885384e:f0e77834",
+      "layers": ""
     },
     "set:Microsoft - MSX/Champion Pro Wrestling (Japan).zip": {
       "system": "MSX",
       "crc": "6686c84e",
       "600": "939f0461:44ee27ae",
       "1800": "04c21a89:3bb84164",
-      "3000": "e18fa6bc:60f5ca97"
+      "3000": "e18fa6bc:60f5ca97",
+      "layers": ""
     },
     "set:Microsoft - MSX/Champion Soccer (Japan).zip": {
       "system": "MSX",
@@ -641,7 +677,8 @@
       "crc": "2f75e79c",
       "600": "44aafeba:631ab3dd",
       "1800": "9642bf93:cbc9b7e5",
-      "3000": "0f69f163:cbc9b7e5"
+      "3000": "0f69f163:cbc9b7e5",
+      "layers": ""
     },
     "set:Microsoft - MSX/Checkers in Tantan Tanuki (Japan).zip": {
       "system": "MSX",
@@ -655,21 +692,24 @@
       "crc": "11eed1c7",
       "600": "469f93cf:5fcfb185",
       "1800": "79b69634:5fcfb185",
-      "3000": "5db49c88:5fcfb185"
+      "3000": "5db49c88:5fcfb185",
+      "layers": ""
     },
     "set:Microsoft - MSX/Chess Game, The (Europe).zip": {
       "system": "MSX",
       "crc": "28277362",
       "600": "ec347fbd:818fddc5",
       "1800": "bdaad5bf:818fddc5",
-      "3000": "0af17923:818fddc5"
+      "3000": "0af17923:818fddc5",
+      "layers": ""
     },
     "set:Microsoft - MSX/Choplifter (Japan).zip": {
       "system": "MSX",
       "crc": "1f5eafc8",
       "600": "43090716:75386554",
       "1800": "3695b973:e07c840c",
-      "3000": "1d116d11:81c9ee8e"
+      "3000": "1d116d11:81c9ee8e",
+      "layers": ""
     },
     "set:Microsoft - MSX/Choro Q (Japan).zip": {
       "system": "MSX",
@@ -711,7 +751,8 @@
       "crc": "12552a1f",
       "600": "4bd69ca3:3996dd7f",
       "1800": "b4a11e9f:9224d77a",
-      "3000": "c8d153d5:886d8d43"
+      "3000": "c8d153d5:886d8d43",
+      "layers": ""
     },
     "set:Microsoft - MSX/Come On! Picot (Japan).zip": {
       "system": "MSX",
@@ -746,21 +787,24 @@
       "crc": "9098682d",
       "600": "c3fa509e:c9169c7b",
       "1800": "d57c7ad5:7cf81f1c",
-      "3000": "9ea81e41:6932eca8"
+      "3000": "9ea81e41:6932eca8",
+      "layers": ""
     },
     "set:Microsoft - MSX/Computer Othello (Japan).zip": {
       "system": "MSX",
       "crc": "6936c965",
       "600": "990cd3cd:f360746a",
       "1800": "6bc21cf8:c3b7d929",
-      "3000": "bf7bd05d:10c3420b"
+      "3000": "bf7bd05d:10c3420b",
+      "layers": ""
     },
     "set:Microsoft - MSX/Computer Pachinko (Japan).zip": {
       "system": "MSX",
       "crc": "1bd2c6b3",
       "600": "c892a46d:4cee2306",
       "1800": "d2dfc286:6e3a8286",
-      "3000": "fbf15aa5:6e3a8286"
+      "3000": "fbf15aa5:6e3a8286",
+      "layers": ""
     },
     "set:Microsoft - MSX/Con-Dori (Japan).zip": {
       "system": "MSX",
@@ -781,14 +825,16 @@
       "crc": "5780acfd",
       "600": "b4d936a1:00c6b3b2",
       "1800": "b4d936a1:00c6b3b2",
-      "3000": "16e49b1a:00c6b3b2"
+      "3000": "16e49b1a:00c6b3b2",
+      "layers": ""
     },
     "set:Microsoft - MSX/Cosmo-Explorer (Japan).zip": {
       "system": "MSX",
       "crc": "3f534824",
       "600": "9b77620c:e72be9af",
       "1800": "c31413e3:5f2a5d3b",
-      "3000": "0734c06a:9dbf00ed"
+      "3000": "0734c06a:9dbf00ed",
+      "layers": ""
     },
     "set:Microsoft - MSX/Courageous Perseus (Japan).zip": {
       "system": "MSX",
@@ -823,14 +869,16 @@
       "crc": "39e6ff25",
       "600": "534018cc:504394a9",
       "1800": "7452ea6a:419f15e5",
-      "3000": "7ca0aa7a:51bf56fd"
+      "3000": "7ca0aa7a:51bf56fd",
+      "layers": ""
     },
     "set:Microsoft - MSX/Cross Blaim (Japan).zip": {
       "system": "MSX",
       "crc": "47273220",
       "600": "46e22284:676803b5",
       "1800": "51aced9c:71806a16",
-      "3000": "67083155:deb79fac"
+      "3000": "67083155:deb79fac",
+      "layers": ""
     },
     "set:Microsoft - MSX/Crusader (Japan).zip": {
       "system": "MSX",
@@ -858,7 +906,8 @@
       "crc": "99198ed9",
       "600": "51bafc8d:c31a8284",
       "1800": "ce65dd8a:5f22aebe",
-      "3000": "b85146bb:0cfea0f1"
+      "3000": "b85146bb:0cfea0f1",
+      "layers": ""
     },
     "set:Microsoft - MSX/Dam Busters, The (Japan).zip": {
       "system": "MSX",
@@ -893,7 +942,8 @@
       "crc": "cd016b93",
       "600": "ebb262ea:c763d472",
       "1800": "8c460dbc:09bd9914",
-      "3000": "b652be49:45b4aa08"
+      "3000": "b652be49:45b4aa08",
+      "layers": ""
     },
     "set:Microsoft - MSX/Deep Dungeon (Japan).zip": {
       "system": "MSX",
@@ -949,14 +999,16 @@
       "crc": "9a2cc849",
       "600": "f63e17f4:9015e1d7",
       "1800": "fe4b9660:9015e1d7",
-      "3000": "3900c8e8:9015e1d7"
+      "3000": "3900c8e8:9015e1d7",
+      "layers": ""
     },
     "set:Microsoft - MSX/Doki Doki Penguin Land (Japan).zip": {
       "system": "MSX",
       "crc": "652d0e39",
       "600": "87d7b6a2:9bd731a4",
       "1800": "041dbb08:f7d454ae",
-      "3000": "82d235c6:6e4c35f8"
+      "3000": "82d235c6:6e4c35f8",
+      "layers": ""
     },
     "set:Microsoft - MSX/Doordoor (Japan).zip": {
       "system": "MSX",
@@ -970,14 +1022,16 @@
       "crc": "5aa63a76",
       "600": "202cf4e6:eedfdc75",
       "1800": "19b31195:2ca9e919",
-      "3000": "7230950d:92bff03a"
+      "3000": "7230950d:92bff03a",
+      "layers": ""
     },
     "set:Microsoft - MSX/Dr. Copy (Japan).zip": {
       "system": "MSX",
       "crc": "f7848700",
       "600": "83570abc:1fb46e02",
       "1800": "7bc66604:2cfe031e",
-      "3000": "fc0a4835:2782a395"
+      "3000": "fc0a4835:2782a395",
+      "layers": ""
     },
     "set:Microsoft - MSX/Dragon Attack (Japan).zip": {
       "system": "MSX",
@@ -991,14 +1045,16 @@
       "crc": "49f5478b",
       "600": "f86b8e7e:9acc23e1",
       "1800": "ea5190ac:8e110719",
-      "3000": "cd3383fd:8e110719"
+      "3000": "cd3383fd:8e110719",
+      "layers": ""
     },
     "set:Microsoft - MSX/Dragon Quest II (Japan).zip": {
       "system": "MSX",
       "crc": "8076fec6",
       "600": "341e283d:f6e64255",
       "1800": "8988a44a:57a59c4e",
-      "3000": "093160dd:57a59c4e"
+      "3000": "093160dd:57a59c4e",
+      "layers": ""
     },
     "set:Microsoft - MSX/Dragon Slayer (Japan).zip": {
       "system": "MSX",
@@ -1012,7 +1068,8 @@
       "crc": "d640deaf",
       "600": "9e987679:635e43e3",
       "1800": "a2ddce67:68d9fd50",
-      "3000": "fe83cf63:f11dd707"
+      "3000": "fe83cf63:f11dd707",
+      "layers": ""
     },
     "set:Microsoft - MSX/Dragon Slayer IV - Drasle Family (Japan).zip": {
       "system": "MSX",
@@ -1054,21 +1111,24 @@
       "crc": "33700744",
       "600": "58977d47:d3cef813",
       "1800": "a685a99f:1ba73627",
-      "3000": "f035e597:1ba73627"
+      "3000": "f035e597:1ba73627",
+      "layers": ""
     },
     "set:Microsoft - MSX/Dunk Shot (Japan).zip": {
       "system": "MSX",
       "crc": "6c366b32",
       "600": "802a1169:e370d500",
       "1800": "d7267cec:8b9b9446",
-      "3000": "b31daaf8:8b9b9446"
+      "3000": "b31daaf8:8b9b9446",
+      "layers": ""
     },
     "set:Microsoft - MSX/Dynamite Bowl (Japan).zip": {
       "system": "MSX",
       "crc": "47ec57da",
       "600": "61e5d5cb:ce57d3bc",
       "1800": "cebab650:d19f4986",
-      "3000": "0a10b969:d19f4986"
+      "3000": "0a10b969:d19f4986",
+      "layers": ""
     },
     "set:Microsoft - MSX/Eagle Fighter (Japan).zip": {
       "system": "MSX",
@@ -1096,7 +1156,8 @@
       "crc": "85ac5626",
       "600": "05787a52:c5ed4227",
       "1800": "4d248600:c5ed4227",
-      "3000": "2126a1ec:c5ed4227"
+      "3000": "2126a1ec:c5ed4227",
+      "layers": ""
     },
     "set:Microsoft - MSX/Exa Innova (Japan).zip": {
       "system": "MSX",
@@ -1159,7 +1220,8 @@
       "crc": "314728c3",
       "600": "99e7c3f5:8b1aa03f",
       "1800": "7e2ab192:60add0c8",
-      "3000": "20f603ab:8c3043bf"
+      "3000": "20f603ab:8c3043bf",
+      "layers": ""
     },
     "set:Microsoft - MSX/Fairy Land Story, The (Japan).zip": {
       "system": "MSX",
@@ -1208,28 +1270,32 @@
       "crc": "851ba4bb",
       "600": "0db5d0c5:5cbbe2f7",
       "1800": "a3834a2e:f1a17626",
-      "3000": "483fbfde:c6e9939a"
+      "3000": "483fbfde:c6e9939a",
+      "layers": ""
     },
     "set:Microsoft - MSX/Final Mahjong (Japan).zip": {
       "system": "MSX",
       "crc": "b120b314",
       "600": "f11908cf:92e2035a",
       "1800": "0a50a701:92e2035a",
-      "3000": "e2e748f5:92e2035a"
+      "3000": "e2e748f5:92e2035a",
+      "layers": ""
     },
     "set:Microsoft - MSX/Final Zone Wolf (Japan).zip": {
       "system": "MSX",
       "crc": "14e2efcc",
       "600": "3fd854ec:2606c662",
       "1800": "d1ffbea2:ae50aa21",
-      "3000": "405c9dd1:ae50aa21"
+      "3000": "405c9dd1:ae50aa21",
+      "layers": ""
     },
     "set:Microsoft - MSX/Fire Rescue (Japan).zip": {
       "system": "MSX",
       "crc": "8005a9ba",
       "600": "7fa7552a:ad91d440",
       "1800": "646ca1d9:6fd36c31",
-      "3000": "ea7696ab:6fd36c31"
+      "3000": "ea7696ab:6fd36c31",
+      "layers": ""
     },
     "set:Microsoft - MSX/Flappy (Japan).zip": {
       "system": "MSX",
@@ -1243,7 +1309,8 @@
       "crc": "4a4f3084",
       "600": "f8464473:4014050c",
       "1800": "e69c0c0a:4014050c",
-      "3000": "85daa260:4014050c"
+      "3000": "85daa260:4014050c",
+      "layers": ""
     },
     "set:Microsoft - MSX/Flash Splash (Japan).zip": {
       "system": "MSX",
@@ -1257,21 +1324,24 @@
       "crc": "88250e5d",
       "600": "d417e85a:43039dc5",
       "1800": "af6193ac:b3d658bb",
-      "3000": "92af737f:3edf834c"
+      "3000": "92af737f:3edf834c",
+      "layers": ""
     },
     "set:Microsoft - MSX/Flics, Les (France).zip": {
       "system": "MSX",
       "crc": "0304cd28",
       "600": "afa349c0:224f787e",
       "1800": "91ae39e2:6bfd785e",
-      "3000": "947b6d02:c4381932"
+      "3000": "947b6d02:c4381932",
+      "layers": ""
     },
     "set:Microsoft - MSX/Flight Deck (Japan).zip": {
       "system": "MSX",
       "crc": "a00526d0",
       "600": "766625a0:335ce9f5",
       "1800": "cacca408:335ce9f5",
-      "3000": "8ec1cdfb:335ce9f5"
+      "3000": "8ec1cdfb:335ce9f5",
+      "layers": ""
     },
     "set:Microsoft - MSX/Flight Simulator (Japan).zip": {
       "system": "MSX",
@@ -1292,14 +1362,16 @@
       "crc": "37b55d09",
       "600": "89e453c4:f8574178",
       "1800": "a894da73:abd3a83d",
-      "3000": "2bbcbc56:36a036ec"
+      "3000": "2bbcbc56:36a036ec",
+      "layers": ""
     },
     "set:Microsoft - MSX/Frogger (Japan).zip": {
       "system": "MSX",
       "crc": "97e2fcb4",
       "600": "7511c9a8:e695e4d9",
       "1800": "1bf0732d:43039dc5",
-      "3000": "5d465997:f9f8238c"
+      "3000": "5d465997:f9f8238c",
+      "layers": ""
     },
     "set:Microsoft - MSX/Front Line (Japan).zip": {
       "system": "MSX",
@@ -1320,7 +1392,8 @@
       "crc": "b5c0dace",
       "600": "82002de5:dce6dbb6",
       "1800": "485bd07c:2dacee26",
-      "3000": "9c7c752a:9b07a87f"
+      "3000": "9c7c752a:9b07a87f",
+      "layers": ""
     },
     "set:Microsoft - MSX/Futbol (Spain).zip": {
       "system": "MSX",
@@ -1348,21 +1421,24 @@
       "crc": "8856961d",
       "600": "fefea95c:b52884ff",
       "1800": "8452ed51:d998abd0",
-      "3000": "e7e3a27d:e241eedc"
+      "3000": "e7e3a27d:e241eedc",
+      "layers": ""
     },
     "set:Microsoft - MSX/Galaxian (Japan).zip": {
       "system": "MSX",
       "crc": "e223ffd1",
       "600": "021ae32a:ae7de066",
       "1800": "0a4dd1bf:eb490177",
-      "3000": "ae86c7cd:38b26a50"
+      "3000": "ae86c7cd:38b26a50",
+      "layers": ""
     },
     "set:Microsoft - MSX/Gall Force - Defense of Chaos (Japan).zip": {
       "system": "MSX",
       "crc": "99ef860e",
       "600": "49bd5a5f:e9dfe665",
       "1800": "49bd5a5f:e9dfe665",
-      "3000": "49bd5a5f:e9dfe665"
+      "3000": "49bd5a5f:e9dfe665",
+      "layers": ""
     },
     "set:Microsoft - MSX/Gambler Jiko Chuushinha (Japan).zip": {
       "system": "MSX",
@@ -1390,7 +1466,8 @@
       "crc": "084c5803",
       "600": "3c6b2bf3:05809940",
       "1800": "8947ff42:05809940",
-      "3000": "3a5bb9e9:05809940"
+      "3000": "3a5bb9e9:05809940",
+      "layers": ""
     },
     "set:Microsoft - MSX/Gang Master (Japan).zip": {
       "system": "MSX",
@@ -1418,7 +1495,8 @@
       "crc": "c9bcbe5a",
       "600": "3ddc65a0:dcf6a53b",
       "1800": "f2a0208b:ce4745cf",
-      "3000": "10d8efe0:05e3d1ff"
+      "3000": "10d8efe0:05e3d1ff",
+      "layers": ""
     },
     "set:Microsoft - MSX/Glider (Japan).zip": {
       "system": "MSX",
@@ -1439,14 +1517,16 @@
       "crc": "ed4a211d",
       "600": "e5b72409:2bf36875",
       "1800": "48316a6a:96de2de2",
-      "3000": "109cfaf1:bd84aa1d"
+      "3000": "109cfaf1:bd84aa1d",
+      "layers": ""
     },
     "set:Microsoft - MSX/Gokiburi Daisakusen - Bug Bomb (Japan).zip": {
       "system": "MSX",
       "crc": "69ecb2ed",
       "600": "2fe1eac9:21e580ed",
       "1800": "c563d05f:61cc9dc5",
-      "3000": "a89e0597:7660a230"
+      "3000": "a89e0597:7660a230",
+      "layers": ""
     },
     "set:Microsoft - MSX/Golf Game (Japan).zip": {
       "system": "MSX",
@@ -1467,7 +1547,8 @@
       "crc": "269f079f",
       "600": "54fa3301:920bacdb",
       "1800": "5d0a6be0:920bacdb",
-      "3000": "b1ea8a50:920bacdb"
+      "3000": "b1ea8a50:920bacdb",
+      "layers": ""
     },
     "set:Microsoft - MSX/Goonies, The (Japan).zip": {
       "system": "MSX",
@@ -1481,7 +1562,8 @@
       "crc": "61f41bcd",
       "600": "413551ec:1224b26f",
       "1800": "afa00d20:dab87774",
-      "3000": "9e73c49e:08554b92"
+      "3000": "9e73c49e:08554b92",
+      "layers": ""
     },
     "set:Microsoft - MSX/Grog's Revenge (Japan).zip": {
       "system": "MSX",
@@ -1502,14 +1584,16 @@
       "crc": "a02029d0",
       "600": "3e12b092:30eb9ddd",
       "1800": "6925911c:3baa8564",
-      "3000": "6d2b6e3c:3baa8564"
+      "3000": "6d2b6e3c:3baa8564",
+      "layers": ""
     },
     "set:Microsoft - MSX/Gun Fright (Japan).zip": {
       "system": "MSX",
       "crc": "f877b3d6",
       "600": "8a14b9b4:1e223684",
       "1800": "7e8495c6:1e223684",
-      "3000": "601c21ac:1e223684"
+      "3000": "601c21ac:1e223684",
+      "layers": ""
     },
     "set:Microsoft - MSX/Gunjin Shougi Mars (Japan).zip": {
       "system": "MSX",
@@ -1523,14 +1607,16 @@
       "crc": "0e89433b",
       "600": "38766cf1:e29fca27",
       "1800": "de0052cd:d009682f",
-      "3000": "0278bd2a:4dc898bb"
+      "3000": "0278bd2a:4dc898bb",
+      "layers": ""
     },
     "set:Microsoft - MSX/H.E.R.O. (Japan).zip": {
       "system": "MSX",
       "crc": "8fdad3af",
       "600": "dfd7fff7:2e0c7788",
       "1800": "beb2efce:9d36dbba",
-      "3000": "e55e0253:28598125"
+      "3000": "e55e0253:28598125",
+      "layers": ""
     },
     "set:Microsoft - MSX/Hades no Monsho (Japan).zip": {
       "system": "MSX",
@@ -1544,35 +1630,40 @@
       "crc": "17b160cb",
       "600": "038f42ac:1566a38e",
       "1800": "2903896f:6e96c5a9",
-      "3000": "6a20c73f:9d3b5dc5"
+      "3000": "6a20c73f:9d3b5dc5",
+      "layers": ""
     },
     "set:Microsoft - MSX/Haja No Fuin (Japan).zip": {
       "system": "MSX",
       "crc": "6a603b8c",
       "600": "286c3263:280906b5",
       "1800": "d0f2ce8c:280906b5",
-      "3000": "8c7be2e8:280906b5"
+      "3000": "8c7be2e8:280906b5",
+      "layers": ""
     },
     "set:Microsoft - MSX/Hanafuta (Japan).zip": {
       "system": "MSX",
       "crc": "5d6655c5",
       "600": "8ec7da58:7e85971e",
       "1800": "908e8e5b:7e85971e",
-      "3000": "189b71da:7e85971e"
+      "3000": "189b71da:7e85971e",
+      "layers": ""
     },
     "set:Microsoft - MSX/Hang-On (Japan).zip": {
       "system": "MSX",
       "crc": "48e7212c",
       "600": "82b9f583:4df28a17",
       "1800": "8d8d4153:0ed1c219",
-      "3000": "bf6cc3d6:e38d7b16"
+      "3000": "bf6cc3d6:e38d7b16",
+      "layers": ""
     },
     "set:Microsoft - MSX/Harapeko Pakkun (Japan).zip": {
       "system": "MSX",
       "crc": "145bb27b",
       "600": "027ade67:10f1b1ed",
       "1800": "e4ecba75:10f1b1ed",
-      "3000": "554f0177:10f1b1ed"
+      "3000": "554f0177:10f1b1ed",
+      "layers": ""
     },
     "set:Microsoft - MSX/Harryfox MSX Special (Japan).zip": {
       "system": "MSX",
@@ -1607,7 +1698,8 @@
       "crc": "04e454c5",
       "600": "cfbe39d9:39440d26",
       "1800": "875e6073:39440d26",
-      "3000": "c87ac86a:39440d26"
+      "3000": "c87ac86a:39440d26",
+      "layers": ""
     },
     "set:Microsoft - MSX/Helitank (Japan).zip": {
       "system": "MSX",
@@ -1621,7 +1713,8 @@
       "crc": "24851440",
       "600": "1405bfb7:29767025",
       "1800": "4840d0b1:bebbc212",
-      "3000": "6ad2abf1:4457bc02"
+      "3000": "6ad2abf1:4457bc02",
+      "layers": ""
     },
     "set:Microsoft - MSX/Hisya (Japan).zip": {
       "system": "MSX",
@@ -1635,21 +1728,24 @@
       "crc": "11502a96",
       "600": "b2ca0e48:1977d002",
       "1800": "4ad17883:405ac99d",
-      "3000": "236a472d:d059aa9c"
+      "3000": "236a472d:d059aa9c",
+      "layers": ""
     },
     "set:Microsoft - MSX/Hole in One (Japan).zip": {
       "system": "MSX",
       "crc": "98e7b01b",
       "600": "c328d1c7:9828a91a",
       "1800": "e38cadfb:d0907d12",
-      "3000": "3c9cd977:d0907d12"
+      "3000": "3c9cd977:d0907d12",
+      "layers": ""
     },
     "set:Microsoft - MSX/Hole in One Professional (Japan).zip": {
       "system": "MSX",
       "crc": "350ae107",
       "600": "9506466f:d1ffc168",
       "1800": "a31ecc3f:db94155f",
-      "3000": "3df4e083:db94155f"
+      "3000": "3df4e083:db94155f",
+      "layers": ""
     },
     "set:Microsoft - MSX/Honkball (Japan).zip": {
       "system": "MSX",
@@ -1670,7 +1766,8 @@
       "crc": "d83a6a3f",
       "600": "db0a4783:3f6a7738",
       "1800": "5c03374e:3f6a7738",
-      "3000": "83f04469:3f6a7738"
+      "3000": "83f04469:3f6a7738",
+      "layers": ""
     },
     "set:Microsoft - MSX/Hustle! Chumy (Japan).zip": {
       "system": "MSX",
@@ -1691,7 +1788,8 @@
       "crc": "00c5d5b5",
       "600": "ed32ac14:75e9336a",
       "1800": "e253bc47:75e9336a",
-      "3000": "7008c0fd:75e9336a"
+      "3000": "7008c0fd:75e9336a",
+      "layers": ""
     },
     "set:Microsoft - MSX/Hydlide II - Shine of Darkness (Japan).zip": {
       "system": "MSX",
@@ -1705,21 +1803,24 @@
       "crc": "f94d452e",
       "600": "4878bace:bff1f965",
       "1800": "46f7450d:e42bd424",
-      "3000": "9225202b:138fa923"
+      "3000": "9225202b:138fa923",
+      "layers": ""
     },
     "set:Microsoft - MSX/Hyper Sports 1 (Japan).zip": {
       "system": "MSX",
       "crc": "18db4ff2",
       "600": "82104dd2:4c0bb308",
       "1800": "7b7f70fb:a28c851d",
-      "3000": "3fc7e752:9d4cf974"
+      "3000": "3fc7e752:9d4cf974",
+      "layers": ""
     },
     "set:Microsoft - MSX/Hyper Sports 2 (Japan) (Wii U Virtual Console).zip": {
       "system": "MSX",
       "crc": "968fa8d6",
       "600": "27908d9b:2b52e87c",
       "1800": "04a8d5b7:360054ef",
-      "3000": "3ce2ea4f:1e6fbfc4"
+      "3000": "3ce2ea4f:1e6fbfc4",
+      "layers": ""
     },
     "set:Microsoft - MSX/Hyper Sports 3 (Japan).zip": {
       "system": "MSX",
@@ -1754,7 +1855,8 @@
       "crc": "3a550788",
       "600": "6df3bb72:665de4da",
       "1800": "fcac767b:db035ac3",
-      "3000": "5bda38b0:5c81193c"
+      "3000": "5bda38b0:5c81193c",
+      "layers": ""
     },
     "set:Microsoft - MSX/Iriegas (Japan).zip": {
       "system": "MSX",
@@ -1789,7 +1891,8 @@
       "crc": "d6465702",
       "600": "6981ab5f:52ee3579",
       "1800": "68e2066a:a767e515",
-      "3000": "31673cd1:3fb82316"
+      "3000": "31673cd1:3fb82316",
+      "layers": ""
     },
     "set:Microsoft - MSX/Janka (Japan).zip": {
       "system": "MSX",
@@ -1803,7 +1906,8 @@
       "crc": "9191c890",
       "600": "900db764:199b3e59",
       "1800": "41fac19c:0ad1216d",
-      "3000": "829b2249:eba0f78d"
+      "3000": "829b2249:eba0f78d",
+      "layers": ""
     },
     "set:Microsoft - MSX/Jigsaw Set (Japan).zip": {
       "system": "MSX",
@@ -1817,14 +1921,16 @@
       "crc": "e8df4aa8",
       "600": "60c9f85c:cd129bfa",
       "1800": "8225b052:cd129bfa",
-      "3000": "02d5e771:cd129bfa"
+      "3000": "02d5e771:cd129bfa",
+      "layers": ""
     },
     "set:Microsoft - MSX/Jump (Japan).zip": {
       "system": "MSX",
       "crc": "0599617b",
       "600": "2e480e47:936c722f",
       "1800": "9f67b135:ab76988f",
-      "3000": "9631b4e1:098ec15e"
+      "3000": "9631b4e1:098ec15e",
+      "layers": ""
     },
     "set:Microsoft - MSX/Jump Coaster (Japan).zip": {
       "system": "MSX",
@@ -1838,7 +1944,8 @@
       "crc": "0f8699ba",
       "600": "dd907800:fc51bce9",
       "1800": "094278f8:69b1e58a",
-      "3000": "d51e3897:f766241f"
+      "3000": "d51e3897:f766241f",
+      "layers": ""
     },
     "set:Microsoft - MSX/Jumping Rabbit (Japan).zip": {
       "system": "MSX",
@@ -1852,7 +1959,8 @@
       "crc": "d902be7c",
       "600": "8b81bfbb:51e8dc8c",
       "1800": "07923b68:d534647d",
-      "3000": "9d83ae2d:040f08c8"
+      "3000": "9d83ae2d:040f08c8",
+      "layers": ""
     },
     "set:Microsoft - MSX/Jyan Friend (Japan).zip": {
       "system": "MSX",
@@ -1894,14 +2002,16 @@
       "crc": "6a30c707",
       "600": "11b660cf:6478a236",
       "1800": "11b660cf:6478a236",
-      "3000": "b62576fc:6478a236"
+      "3000": "b62576fc:6478a236",
+      "layers": ""
     },
     "set:Microsoft - MSX/Keystone Kapers (Japan).zip": {
       "system": "MSX",
       "crc": "7ff117f9",
       "600": "2b856bcd:82474d99",
       "1800": "ba2fcd66:87600856",
-      "3000": "cea65279:1eaf4722"
+      "3000": "cea65279:1eaf4722",
+      "layers": ""
     },
     "set:Microsoft - MSX/Kick It (Japan).zip": {
       "system": "MSX",
@@ -1915,7 +2025,8 @@
       "crc": "2aba2253",
       "600": "d1696941:96648ef6",
       "1800": "e4f35f4e:83711738",
-      "3000": "7335714d:b9397ed6"
+      "3000": "7335714d:b9397ed6",
+      "layers": ""
     },
     "set:Microsoft - MSX/King Knight (Japan).zip": {
       "system": "MSX",
@@ -1929,7 +2040,8 @@
       "crc": "dfac2125",
       "600": "2164bdc2:42d148ae",
       "1800": "4454ad23:a84dcf1a",
-      "3000": "191af5d4:a34ff425"
+      "3000": "191af5d4:a34ff425",
+      "layers": ""
     },
     "set:Microsoft - MSX/King's Valley II (Japan, Europe) (En).zip": {
       "system": "MSX",
@@ -1950,7 +2062,8 @@
       "crc": "b575c44a",
       "600": "d382e224:5485017f",
       "1800": "0b0418e5:5485017f",
-      "3000": "0c34cbfb:5485017f"
+      "3000": "0c34cbfb:5485017f",
+      "layers": ""
     },
     "set:Microsoft - MSX/Knightmare II - The Maze of Galious (Japan).zip": {
       "system": "MSX",
@@ -1964,7 +2077,8 @@
       "crc": "cf60fa7d",
       "600": "588d4593:39ee99f5",
       "1800": "a167d873:23f70066",
-      "3000": "5ca4d0af:23f70066"
+      "3000": "5ca4d0af:23f70066",
+      "layers": ""
     },
     "set:Microsoft - MSX/Knither Special (Japan).zip": {
       "system": "MSX",
@@ -1992,14 +2106,16 @@
       "crc": "3a442408",
       "600": "da526ae2:5b457548",
       "1800": "689c959a:2d057bd2",
-      "3000": "931e24d9:e21af142"
+      "3000": "931e24d9:e21af142",
+      "layers": ""
     },
     "set:Microsoft - MSX/Konami's Football (Europe).zip": {
       "system": "MSX",
       "crc": "ba1b16fc",
       "600": "c75cdbd5:a5be2107",
       "1800": "0e29ca41:8af52790",
-      "3000": "63d672b3:466eae91"
+      "3000": "63d672b3:466eae91",
+      "layers": ""
     },
     "set:Microsoft - MSX/Konami's Golf (Japan).zip": {
       "system": "MSX",
@@ -2048,7 +2164,8 @@
       "crc": "08f23b3e",
       "600": "58c0dbd5:6ab914b4",
       "1800": "0524030b:6ab914b4",
-      "3000": "934de007:6ab914b4"
+      "3000": "934de007:6ab914b4",
+      "layers": ""
     },
     "set:Microsoft - MSX/Kung Fu Taigun (Japan).zip": {
       "system": "MSX",
@@ -2076,7 +2193,8 @@
       "crc": "82dddc34",
       "600": "ea2a6093:b2cba605",
       "1800": "79a3f606:76a37944",
-      "3000": "4074ca37:953082c4"
+      "3000": "4074ca37:953082c4",
+      "layers": ""
     },
     "set:Microsoft - MSX/Legendly Knight (Korea).zip": {
       "system": "MSX",
@@ -2090,7 +2208,8 @@
       "crc": "dda3c142",
       "600": "dc961fa5:58bf73be",
       "1800": "7fac3e85:58bf73be",
-      "3000": "1916ff97:58bf73be"
+      "3000": "1916ff97:58bf73be",
+      "layers": ""
     },
     "set:Microsoft - MSX/Light Corridor, The (Europe).zip": {
       "system": "MSX",
@@ -2132,7 +2251,8 @@
       "crc": "d8a116d8",
       "600": "3942851f:7d12bb23",
       "1800": "1f00aa71:9c8d5040",
-      "3000": "86cd8334:f77e7323"
+      "3000": "86cd8334:f77e7323",
+      "layers": ""
     },
     "set:Microsoft - MSX/M36 - A Life Planet (Japan).zip": {
       "system": "MSX",
@@ -2202,7 +2322,8 @@
       "crc": "6e742024",
       "600": "e66a7a05:1e58045d",
       "1800": "2b6d2be6:a8e0f269",
-      "3000": "d26fe370:58725b4b"
+      "3000": "d26fe370:58725b4b",
+      "layers": ""
     },
     "set:Microsoft - MSX/Magical Kid Wiz (Japan).zip": {
       "system": "MSX",
@@ -2230,7 +2351,8 @@
       "crc": "b7002f08",
       "600": "dd8503f6:ffc34948",
       "1800": "6d395a7f:a56e52fa",
-      "3000": "59c9fb41:0a8cf74b"
+      "3000": "59c9fb41:0a8cf74b",
+      "layers": ""
     },
     "set:Microsoft - MSX/Mappy (Japan).zip": {
       "system": "MSX",
@@ -2244,7 +2366,8 @@
       "crc": "44aa5422",
       "600": "31f579f8:db095aaa",
       "1800": "056ec451:05d74f74",
-      "3000": "bc5e602b:05d74f74"
+      "3000": "bc5e602b:05d74f74",
+      "layers": ""
     },
     "set:Microsoft - MSX/Marine Battle (Japan).zip": {
       "system": "MSX",
@@ -2265,7 +2388,8 @@
       "crc": "d34d74f7",
       "600": "8d2432df:ccce2142",
       "1800": "f4c282e2:b00c76de",
-      "3000": "122e9f06:834bdf47"
+      "3000": "122e9f06:834bdf47",
+      "layers": ""
     },
     "set:Microsoft - MSX/Master Chess (Europe).zip": {
       "system": "MSX",
@@ -2300,35 +2424,40 @@
       "crc": "7b5282e4",
       "600": "c2da8f67:f731ed44",
       "1800": "290c2d6b:a89a24e2",
-      "3000": "588ac050:02667d92"
+      "3000": "588ac050:02667d92",
+      "layers": ""
     },
     "set:Microsoft - MSX/Midway (Japan).zip": {
       "system": "MSX",
       "crc": "40e2f32a",
       "600": "72a0d5d7:fa2aff19",
       "1800": "7f599700:f32df5f3",
-      "3000": "6d41923f:cefbb05e"
+      "3000": "6d41923f:cefbb05e",
+      "layers": ""
     },
     "set:Microsoft - MSX/Mil Caras (Spain).zip": {
       "system": "MSX",
       "crc": "0deacd48",
       "600": "e6cafc3b:6dca2151",
       "1800": "457d5f31:6dca2151",
-      "3000": "5faca3d5:6dca2151"
+      "3000": "5faca3d5:6dca2151",
+      "layers": ""
     },
     "set:Microsoft - MSX/Mini Golf (Japan).zip": {
       "system": "MSX",
       "crc": "855ca028",
       "600": "1c4e6b89:95383e9f",
       "1800": "edcf9bc1:76131603",
-      "3000": "bbfc69c5:b529d54b"
+      "3000": "bbfc69c5:b529d54b",
+      "layers": ""
     },
     "set:Microsoft - MSX/Mirai - Future (Japan).zip": {
       "system": "MSX",
       "crc": "72eb9d0e",
       "600": "05c1888a:e1da96f8",
       "1800": "83401108:e1da96f8",
-      "3000": "ca5807fd:e1da96f8"
+      "3000": "ca5807fd:e1da96f8",
+      "layers": ""
     },
     "set:Microsoft - MSX/Mitsumega Toohru - Three-Eyed One Comes Here, The (Japan).zip": {
       "system": "MSX",
@@ -2356,14 +2485,16 @@
       "crc": "1d27d31f",
       "600": "5c63f971:e5adc3ba",
       "1800": "4cf1f890:dadeaef7",
-      "3000": "2e8443f9:d6513102"
+      "3000": "2e8443f9:d6513102",
+      "layers": ""
     },
     "set:Microsoft - MSX/Mokarimakka (Japan).zip": {
       "system": "MSX",
       "crc": "d40f481d",
       "600": "8067dc54:bff1cbd8",
       "1800": "e68c1c30:b4593fe4",
-      "3000": "c1144cab:9331cd04"
+      "3000": "c1144cab:9331cd04",
+      "layers": ""
     },
     "set:Microsoft - MSX/Mole (Japan).zip": {
       "system": "MSX",
@@ -2384,7 +2515,8 @@
       "crc": "98cd6912",
       "600": "32afd70f:476dc6e6",
       "1800": "5ca05551:c1229f98",
-      "3000": "6a7b456a:997113a3"
+      "3000": "6a7b456a:997113a3",
+      "layers": ""
     },
     "set:Microsoft - MSX/Monster's Fair (Japan).zip": {
       "system": "MSX",
@@ -2433,7 +2565,8 @@
       "crc": "06a64527",
       "600": "65f9a2d9:1aecf6e6",
       "1800": "63a8e50a:1aecf6e6",
-      "3000": "01fc9c34:1aecf6e6"
+      "3000": "01fc9c34:1aecf6e6",
+      "layers": ""
     },
     "set:Microsoft - MSX/Mr. Chin (Japan).zip": {
       "system": "MSX",
@@ -2447,7 +2580,8 @@
       "crc": "4098d71d",
       "600": "b8e75b70:839b1cdb",
       "1800": "f404e576:55d836a7",
-      "3000": "7664b01e:6ec76e72"
+      "3000": "7664b01e:6ec76e72",
+      "layers": ""
     },
     "set:Microsoft - MSX/Mr. Do vs Unicorns (Japan).zip": {
       "system": "MSX",
@@ -2482,7 +2616,8 @@
       "crc": "4d44255f",
       "600": "15b53b34:43039dc5",
       "1800": "15500306:b5691ef7",
-      "3000": "20a39cb9:de85d8b2"
+      "3000": "20a39cb9:de85d8b2",
+      "layers": ""
     },
     "set:Microsoft - MSX/Nemesis 2 (Japan, Europe) (En) (Alt).zip": {
       "system": "MSX",
@@ -2510,7 +2645,8 @@
       "crc": "72ddb449",
       "600": "7f416882:122341bf",
       "1800": "9c2cefd5:122341bf",
-      "3000": "c9c80e3e:122341bf"
+      "3000": "c9c80e3e:122341bf",
+      "layers": ""
     },
     "set:Microsoft - MSX/Ninja Jajamaru-kun (Japan).zip": {
       "system": "MSX",
@@ -2531,7 +2667,8 @@
       "crc": "d388cfd1",
       "600": "bbc6db5e:afc63ea5",
       "1800": "b43c238c:723c5422",
-      "3000": "c7a4cdc7:16516f42"
+      "3000": "c7a4cdc7:16516f42",
+      "layers": ""
     },
     "set:Microsoft - MSX/Ninjakun Majou (Japan).zip": {
       "system": "MSX",
@@ -2545,42 +2682,48 @@
       "crc": "b202f481",
       "600": "a5f513e0:29ce0ac8",
       "1800": "77a72202:8c67b75c",
-      "3000": "65eed258:49725257"
+      "3000": "65eed258:49725257",
+      "layers": ""
     },
     "set:Microsoft - MSX/Nobunaga no Yabou - Zenkoku Ban (Japan).zip": {
       "system": "MSX",
       "crc": "3aa33a30",
       "600": "ee40ece0:0e39aee8",
       "1800": "72b85ba0:612f8364",
-      "3000": "b0b54f56:612f8364"
+      "3000": "b0b54f56:612f8364",
+      "layers": ""
     },
     "set:Microsoft - MSX/Nyan Nyan Pro Wrestling (Japan).zip": {
       "system": "MSX",
       "crc": "02ae3eda",
       "600": "5daca838:cacc3960",
       "1800": "2a7f2fe7:cacc3960",
-      "3000": "61b19b61:cacc3960"
+      "3000": "61b19b61:cacc3960",
+      "layers": ""
     },
     "set:Microsoft - MSX/Nyorols (Japan).zip": {
       "system": "MSX",
       "crc": "6d81d863",
       "600": "db0c51d3:09ec4893",
       "1800": "05a35423:b4ab9d3b",
-      "3000": "a837af73:ce00b6b3"
+      "3000": "a837af73:ce00b6b3",
+      "layers": ""
     },
     "set:Microsoft - MSX/O'Mac Farmer (Japan).zip": {
       "system": "MSX",
       "crc": "b05ffed2",
       "600": "6601c672:c6157803",
       "1800": "6601c672:c6157803",
-      "3000": "6601c672:c6157803"
+      "3000": "6601c672:c6157803",
+      "layers": ""
     },
     "set:Microsoft - MSX/Oil's Well (Japan).zip": {
       "system": "MSX",
       "crc": "3c7f3767",
       "600": "4be3c893:addb54ba",
       "1800": "ea46e0e8:91036bc8",
-      "3000": "15c22d52:7de4119e"
+      "3000": "15c22d52:7de4119e",
+      "layers": ""
     },
     "set:Microsoft - MSX/Okami no Su (Japan).zip": {
       "system": "MSX",
@@ -2615,7 +2758,8 @@
       "crc": "ce7f6c91",
       "600": "e3b0a1ad:6309ba3a",
       "1800": "62ab59a2:976fe77d",
-      "3000": "c85740bd:bf53fa10"
+      "3000": "c85740bd:bf53fa10",
+      "layers": ""
     },
     "set:Microsoft - MSX/Pai Panic (Japan).zip": {
       "system": "MSX",
@@ -2636,7 +2780,8 @@
       "crc": "33b9968c",
       "600": "eaada1d9:e72b8807",
       "1800": "5ff14f8f:d4dbe32f",
-      "3000": "e897ecbd:6dc12855"
+      "3000": "e897ecbd:6dc12855",
+      "layers": ""
     },
     "set:Microsoft - MSX/Parodius (Japan) (Alt).zip": {
       "system": "MSX",
@@ -2657,7 +2802,8 @@
       "crc": "d6d8d1d7",
       "600": "88470984:c48dc661",
       "1800": "74c30c2b:3be42cca",
-      "3000": "3373f6fc:6a2bbcff"
+      "3000": "3373f6fc:6a2bbcff",
+      "layers": ""
     },
     "set:Microsoft - MSX/Pay Load (Japan).zip": {
       "system": "MSX",
@@ -2678,7 +2824,8 @@
       "crc": "c23fa0d5",
       "600": "48b4cc30:08a48dfc",
       "1800": "b482ab6b:f01b2368",
-      "3000": "90883839:f94bb7e5"
+      "3000": "90883839:f94bb7e5",
+      "layers": ""
     },
     "set:Microsoft - MSX/Penguin Adventure (Japan, Europe) (En).zip": {
       "system": "MSX",
@@ -2713,35 +2860,40 @@
       "crc": "436c3f29",
       "600": "1a2625a3:51cfe8f5",
       "1800": "372ebb69:c08d9a2d",
-      "3000": "69d82918:d661d301"
+      "3000": "69d82918:d661d301",
+      "layers": ""
     },
     "set:Microsoft - MSX/Pinball Blaster (Europe).zip": {
       "system": "MSX",
       "crc": "68fe9580",
       "600": "3d78e82c:9d7eb9d3",
       "1800": "2aa20d35:fb33e8b8",
-      "3000": "37cc8fa0:60e4c952"
+      "3000": "37cc8fa0:60e4c952",
+      "layers": ""
     },
     "set:Microsoft - MSX/Pine Applin (Japan).zip": {
       "system": "MSX",
       "crc": "7411c6f2",
       "600": "f84cb7a9:c1381804",
       "1800": "a376b1ca:6a69021d",
-      "3000": "042c418f:f3e72f08"
+      "3000": "042c418f:f3e72f08",
+      "layers": ""
     },
     "set:Microsoft - MSX/Pingball Maker (Japan).zip": {
       "system": "MSX",
       "crc": "2eff15e7",
       "600": "e56db7d2:906ca583",
       "1800": "521a1514:c3fa115b",
-      "3000": "15421157:2b0d4b1c"
+      "3000": "15421157:2b0d4b1c",
+      "layers": ""
     },
     "set:Microsoft - MSX/Pinky Chase (Japan).zip": {
       "system": "MSX",
       "crc": "b5b40df0",
       "600": "79d7da13:aa7a5211",
       "1800": "d82d3bea:ee78dd79",
-      "3000": "e0018b66:dda1f4f9"
+      "3000": "e0018b66:dda1f4f9",
+      "layers": ""
     },
     "set:Microsoft - MSX/Pipi (Japan).zip": {
       "system": "MSX",
@@ -2755,21 +2907,24 @@
       "crc": "be6a5e19",
       "600": "54a86d63:a354ac0a",
       "1800": "73f6fc54:941439c5",
-      "3000": "b41462fe:4143ad3c"
+      "3000": "b41462fe:4143ad3c",
+      "layers": ""
     },
     "set:Microsoft - MSX/Pitfall II - Lost Caverns (Japan).zip": {
       "system": "MSX",
       "crc": "d307a7b8",
       "600": "84a9415f:36ecca34",
       "1800": "46e59c9e:546a6398",
-      "3000": "ea4a1b85:8606af4f"
+      "3000": "ea4a1b85:8606af4f",
+      "layers": ""
     },
     "set:Microsoft - MSX/Pitfall! (Japan).zip": {
       "system": "MSX",
       "crc": "5a009c55",
       "600": "f26612e5:edb58a75",
       "1800": "31117a3f:cbf67847",
-      "3000": "9ea438cd:cbf67847"
+      "3000": "9ea438cd:cbf67847",
+      "layers": ""
     },
     "set:Microsoft - MSX/Play Ball (Japan).zip": {
       "system": "MSX",
@@ -2797,21 +2952,24 @@
       "crc": "558a09f6",
       "600": "f8169475:8885affd",
       "1800": "1b2377b7:a322d77a",
-      "3000": "b610c040:8885affd"
+      "3000": "b610c040:8885affd",
+      "layers": ""
     },
     "set:Microsoft - MSX/Poppaq the Fish (Japan).zip": {
       "system": "MSX",
       "crc": "bd387377",
       "600": "0a9414d0:a17de803",
       "1800": "105e3b7a:a17de803",
-      "3000": "2ee9ea49:bb76a40d"
+      "3000": "2ee9ea49:bb76a40d",
+      "layers": ""
     },
     "set:Microsoft - MSX/Price of Magik, The (Europe).zip": {
       "system": "MSX",
       "crc": "b43e7881",
       "600": "3a2f4a82:0519e6ec",
       "1800": "bae75418:0519e6ec",
-      "3000": "916961dc:0519e6ec"
+      "3000": "916961dc:0519e6ec",
+      "layers": ""
     },
     "set:Microsoft - MSX/Professional Baseball (Japan).zip": {
       "system": "MSX",
@@ -2825,7 +2983,8 @@
       "crc": "f1ec5e18",
       "600": "35a76968:818fddc5",
       "1800": "02ee7e8a:818fddc5",
-      "3000": "636222fc:818fddc5"
+      "3000": "636222fc:818fddc5",
+      "layers": ""
     },
     "set:Microsoft - MSX/Protector, The (Japan).zip": {
       "system": "MSX",
@@ -2881,21 +3040,24 @@
       "crc": "a87a666d",
       "600": "bf14ff03:39e3c250",
       "1800": "f7138906:0449813f",
-      "3000": "8a0f5cd7:282cb4f8"
+      "3000": "8a0f5cd7:282cb4f8",
+      "layers": ""
     },
     "set:Microsoft - MSX/Rally-X (Japan).zip": {
       "system": "MSX",
       "crc": "63413493",
       "600": "79a76f82:74ef353e",
       "1800": "f5207054:79fe4cbd",
-      "3000": "d411a834:8bfab250"
+      "3000": "d411a834:8bfab250",
+      "layers": ""
     },
     "set:Microsoft - MSX/Rambo (Japan).zip": {
       "system": "MSX",
       "crc": "6a2e3726",
       "600": "151241a3:b80dba81",
       "1800": "2bf07427:947af099",
-      "3000": "54a8d785:1fdfcab7"
+      "3000": "54a8d785:1fdfcab7",
+      "layers": ""
     },
     "set:Microsoft - MSX/Real Tennis (Japan).zip": {
       "system": "MSX",
@@ -2909,7 +3071,8 @@
       "crc": "e9b5b6ff",
       "600": "ffb69988:c03af9ab",
       "1800": "15e5cd65:829be51a",
-      "3000": "d88bdcbe:c48999b7"
+      "3000": "d88bdcbe:c48999b7",
+      "layers": ""
     },
     "set:Microsoft - MSX/Relics (Japan).zip": {
       "system": "MSX",
@@ -2937,35 +3100,40 @@
       "crc": "0f22a553",
       "600": "bc0ef7c6:a2022e53",
       "1800": "ccfb745a:91f8dfd6",
-      "3000": "02fde7df:91f8dfd6"
+      "3000": "02fde7df:91f8dfd6",
+      "layers": ""
     },
     "set:Microsoft - MSX/Road Fighter (Japan) (Alt).zip": {
       "system": "MSX",
       "crc": "cb82d8c9",
       "600": "12f25fef:b434ca1f",
       "1800": "2e157d99:3ae2e898",
-      "3000": "49306df3:cc8f0335"
+      "3000": "49306df3:cc8f0335",
+      "layers": ""
     },
     "set:Microsoft - MSX/Robo Wres 2001 (Japan).zip": {
       "system": "MSX",
       "crc": "788637d5",
       "600": "35ce7592:c622c763",
       "1800": "3a36aba9:c622c763",
-      "3000": "acba8ef9:c622c763"
+      "3000": "acba8ef9:c622c763",
+      "layers": ""
     },
     "set:Microsoft - MSX/Robofrog (Japan).zip": {
       "system": "MSX",
       "crc": "99ddb974",
       "600": "eef33b29:e5086e08",
       "1800": "dbba3186:e94d982e",
-      "3000": "c1406886:43039dc5"
+      "3000": "c1406886:43039dc5",
+      "layers": ""
     },
     "set:Microsoft - MSX/Rock'n Bolt (Japan).zip": {
       "system": "MSX",
       "crc": "430e5789",
       "600": "311e1b0d:2d99dec4",
       "1800": "4bf5c331:9994ca08",
-      "3000": "37a7e08b:bfc1560a"
+      "3000": "37a7e08b:bfc1560a",
+      "layers": ""
     },
     "set:Microsoft - MSX/Roger Rubbish (Europe).zip": {
       "system": "MSX",
@@ -3007,14 +3175,16 @@
       "crc": "7faf00c0",
       "600": "ff7522dc:545bbd23",
       "1800": "ff7522dc:545bbd23",
-      "3000": "ff7522dc:545bbd23"
+      "3000": "ff7522dc:545bbd23",
+      "layers": ""
     },
     "set:Microsoft - MSX/Saurus Land (Japan).zip": {
       "system": "MSX",
       "crc": "5f2fe556",
       "600": "7ca430ee:0df99a37",
       "1800": "d7fded86:bf874627",
-      "3000": "7c88482d:bf874627"
+      "3000": "7c88482d:bf874627",
+      "layers": ""
     },
     "set:Microsoft - MSX/Scarlet 7 - The Mightiest Women (Japan).zip": {
       "system": "MSX",
@@ -3056,7 +3226,8 @@
       "crc": "427b3f14",
       "600": "0d18f501:91b90d51",
       "1800": "330ff5f6:355d5222",
-      "3000": "71d75cf9:b14b65a5"
+      "3000": "71d75cf9:b14b65a5",
+      "layers": ""
     },
     "set:Microsoft - MSX/Senjyo (Japan).zip": {
       "system": "MSX",
@@ -3084,14 +3255,16 @@
       "crc": "a44495d5",
       "600": "a1dce841:a49b9dc5",
       "1800": "73e419b9:a49b9dc5",
-      "3000": "d8f73b16:a49b9dc5"
+      "3000": "d8f73b16:a49b9dc5",
+      "layers": ""
     },
     "set:Microsoft - MSX/Shougi Game (Japan).zip": {
       "system": "MSX",
       "crc": "18ad3380",
       "600": "0f02a6f7:6df7d56c",
       "1800": "0f02a6f7:6df7d56c",
-      "3000": "0f02a6f7:6df7d56c"
+      "3000": "0f02a6f7:6df7d56c",
+      "layers": ""
     },
     "set:Microsoft - MSX/Shougi Meijin (Japan).zip": {
       "system": "MSX",
@@ -3105,14 +3278,16 @@
       "crc": "729d2540",
       "600": "98573872:cd16f4bb",
       "1800": "2369eb22:bc274894",
-      "3000": "8581ed44:8f0e2455"
+      "3000": "8581ed44:8f0e2455",
+      "layers": ""
     },
     "set:Microsoft - MSX/Sinbad (Japan).zip": {
       "system": "MSX",
       "crc": "8273fd0e",
       "600": "f90da3d4:903eb0f6",
       "1800": "72a46cb8:09957dfa",
-      "3000": "eaa08cfb:7a6dda3d"
+      "3000": "eaa08cfb:7a6dda3d",
+      "layers": ""
     },
     "set:Microsoft - MSX/Skooter (Japan).zip": {
       "system": "MSX",
@@ -3147,21 +3322,24 @@
       "crc": "4a44bf23",
       "600": "8bd0d376:2b36e672",
       "1800": "3f57c206:79e4ac6f",
-      "3000": "2267f4da:1cd94e63"
+      "3000": "2267f4da:1cd94e63",
+      "layers": ""
     },
     "set:Microsoft - MSX/Sofia (Japan).zip": {
       "system": "MSX",
       "crc": "14811951",
       "600": "75c33f8c:93015b62",
       "1800": "d8dbd5b5:9e63eb5c",
-      "3000": "3215ed1b:862c3ece"
+      "3000": "3215ed1b:862c3ece",
+      "layers": ""
     },
     "set:Microsoft - MSX/Soukoban (Japan).zip": {
       "system": "MSX",
       "crc": "030ddf11",
       "600": "78190125:9c690ad8",
       "1800": "21993de0:9c690ad8",
-      "3000": "79e3f2be:dc4d33af"
+      "3000": "79e3f2be:dc4d33af",
+      "layers": ""
     },
     "set:Microsoft - MSX/Space Camp (Japan).zip": {
       "system": "MSX",
@@ -3203,7 +3381,8 @@
       "crc": "3e14b585",
       "600": "d423bb0c:91b4e081",
       "1800": "23c34b9e:fbeabcac",
-      "3000": "7317c9fe:70a64e7d"
+      "3000": "7317c9fe:70a64e7d",
+      "layers": ""
     },
     "set:Microsoft - MSX/Spelunker (Japan).zip": {
       "system": "MSX",
@@ -3224,7 +3403,8 @@
       "crc": "8f65c0f9",
       "600": "6f51d2b0:306459bc",
       "1800": "001c6ca5:1d5365d7",
-      "3000": "9a09d88a:1d5365d7"
+      "3000": "9a09d88a:1d5365d7",
+      "layers": ""
     },
     "set:Microsoft - MSX/Square Dancer (Japan).zip": {
       "system": "MSX",
@@ -3259,7 +3439,8 @@
       "crc": "c14e53a1",
       "600": "2552cfe7:818fddc5",
       "1800": "2552cfe7:818fddc5",
-      "3000": "2552cfe7:818fddc5"
+      "3000": "2552cfe7:818fddc5",
+      "layers": ""
     },
     "set:Microsoft - MSX/Star Soldier (Japan).zip": {
       "system": "MSX",
@@ -3308,14 +3489,16 @@
       "crc": "6554c0c5",
       "600": "8a189dfc:818fddc5",
       "1800": "56a53e11:818fddc5",
-      "3000": "d60895b6:818fddc5"
+      "3000": "d60895b6:818fddc5",
+      "layers": ""
     },
     "set:Microsoft - MSX/Suparobo (Japan).zip": {
       "system": "MSX",
       "crc": "483eddcc",
       "600": "5cb746e6:e3fc8779",
       "1800": "918d0669:f29b320b",
-      "3000": "8eb1fcbe:bcfa9f54"
+      "3000": "8eb1fcbe:bcfa9f54",
+      "layers": ""
     },
     "set:Microsoft - MSX/Super Billiards (Japan).zip": {
       "system": "MSX",
@@ -3329,7 +3512,8 @@
       "crc": "97425d70",
       "600": "41e957a9:8f5263d1",
       "1800": "54e09b81:f6aa67ef",
-      "3000": "b4609c5b:cacf8f2e"
+      "3000": "b4609c5b:cacf8f2e",
+      "layers": ""
     },
     "set:Microsoft - MSX/Super Columns (Japan).zip": {
       "system": "MSX",
@@ -3343,35 +3527,40 @@
       "crc": "f05a7f4e",
       "600": "c2cfdca3:86838f35",
       "1800": "c2cfdca3:86838f35",
-      "3000": "c2cfdca3:86838f35"
+      "3000": "c2cfdca3:86838f35",
+      "layers": ""
     },
     "set:Microsoft - MSX/Super Drinker (Japan).zip": {
       "system": "MSX",
       "crc": "3254017e",
       "600": "8644cfd2:1611a38b",
       "1800": "f4f5ca72:37d6b258",
-      "3000": "4a2db9ae:823ec599"
+      "3000": "4a2db9ae:823ec599",
+      "layers": ""
     },
     "set:Microsoft - MSX/Super Golf (Japan).zip": {
       "system": "MSX",
       "crc": "66aadfa8",
       "600": "eaf64bc6:f94762fc",
       "1800": "0911cbc5:2a8af8ad",
-      "3000": "8ef029ce:7a557c77"
+      "3000": "8ef029ce:7a557c77",
+      "layers": ""
     },
     "set:Microsoft - MSX/Super Laydock - Mission Striker (Japan).zip": {
       "system": "MSX",
       "crc": "5dc45624",
       "600": "c9f12ae2:43039dc5",
       "1800": "c9f12ae2:43039dc5",
-      "3000": "c9f12ae2:43039dc5"
+      "3000": "c9f12ae2:43039dc5",
+      "layers": ""
     },
     "set:Microsoft - MSX/Super Pachinko (Japan).zip": {
       "system": "MSX",
       "crc": "8aebddd2",
       "600": "a1a71565:c3a6c1d8",
       "1800": "fd06edc3:311c3e6c",
-      "3000": "a44628f6:1891526c"
+      "3000": "a44628f6:1891526c",
+      "layers": ""
     },
     "set:Microsoft - MSX/Super Pierrot (Japan).zip": {
       "system": "MSX",
@@ -3406,7 +3595,8 @@
       "crc": "0c36f5bd",
       "600": "7dc97c28:72e1a054",
       "1800": "9cc60c42:72e1a054",
-      "3000": "f737cacf:72e1a054"
+      "3000": "f737cacf:72e1a054",
+      "layers": ""
     },
     "set:Microsoft - MSX/Sweet Acorn (Japan).zip": {
       "system": "MSX",
@@ -3420,7 +3610,8 @@
       "crc": "c93fadf4",
       "600": "fbc3d0f5:6c538f45",
       "1800": "74624197:62140719",
-      "3000": "a8dcee34:04766fa6"
+      "3000": "a8dcee34:04766fa6",
+      "layers": ""
     },
     "set:Microsoft - MSX/Syougun (Japan).zip": {
       "system": "MSX",
@@ -3448,35 +3639,40 @@
       "crc": "f48a0c3b",
       "600": "9091c4b4:2f1e5ba5",
       "1800": "f22f2c9a:fab20cb0",
-      "3000": "00d4659d:8f18a092"
+      "3000": "00d4659d:8f18a092",
+      "layers": ""
     },
     "set:Microsoft - MSX/Tatica (Japan).zip": {
       "system": "MSX",
       "crc": "7914f7a6",
       "600": "af8f4a71:14780e34",
       "1800": "0d07920f:d7e8ec13",
-      "3000": "d450b5ba:327c9391"
+      "3000": "d450b5ba:327c9391",
+      "layers": ""
     },
     "set:Microsoft - MSX/Tawara-kun (Japan).zip": {
       "system": "MSX",
       "crc": "589ce03e",
       "600": "73215a69:cd715539",
       "1800": "9cae4868:6b20a0fd",
-      "3000": "2d6e5cbb:0f13cd91"
+      "3000": "2d6e5cbb:0f13cd91",
+      "layers": ""
     },
     "set:Microsoft - MSX/Tear of Nile (Japan).zip": {
       "system": "MSX",
       "crc": "867ba302",
       "600": "38a268e9:2670aa96",
       "1800": "dec2058f:f7ff524e",
-      "3000": "d519afa3:f7ff524e"
+      "3000": "d519afa3:f7ff524e",
+      "layers": ""
     },
     "set:Microsoft - MSX/Telebunnie (Japan).zip": {
       "system": "MSX",
       "crc": "377fefef",
       "600": "c6715bab:570240a0",
       "1800": "c6715bab:570240a0",
-      "3000": "c6715bab:570240a0"
+      "3000": "c6715bab:570240a0",
+      "layers": ""
     },
     "set:Microsoft - MSX/Tensai Rabbian Daifunsen (Japan).zip": {
       "system": "MSX",
@@ -3504,7 +3700,8 @@
       "crc": "e2d3377c",
       "600": "2c0d6c12:4674b64c",
       "1800": "2c0d6c12:4674b64c",
-      "3000": "2c0d6c12:4674b64c"
+      "3000": "2c0d6c12:4674b64c",
+      "layers": ""
     },
     "set:Microsoft - MSX/Tetsuman (Japan).zip": {
       "system": "MSX",
@@ -3539,7 +3736,8 @@
       "crc": "e4abe008",
       "600": "b802e7c9:846d41c7",
       "1800": "05a0eafc:feb8de33",
-      "3000": "72d356ea:43039dc5"
+      "3000": "72d356ea:43039dc5",
+      "layers": ""
     },
     "set:Microsoft - MSX/Toobin (Europe).zip": {
       "system": "MSX",
@@ -3553,7 +3751,8 @@
       "crc": "fc609730",
       "600": "91b484fb:addd43e9",
       "1800": "b9aaba5a:71c8cef7",
-      "3000": "a5b93072:97ea7079"
+      "3000": "a5b93072:97ea7079",
+      "layers": ""
     },
     "set:Microsoft - MSX/Topple Zip (Japan).zip": {
       "system": "MSX",
@@ -3623,7 +3822,8 @@
       "crc": "c7abc409",
       "600": "23a59833:570240a0",
       "1800": "23a59833:570240a0",
-      "3000": "23a59833:570240a0"
+      "3000": "23a59833:570240a0",
+      "layers": ""
     },
     "set:Microsoft - MSX/Turmoil (Japan) (Alt).zip": {
       "system": "MSX",
@@ -3637,7 +3837,8 @@
       "crc": "23260108",
       "600": "3949bb4e:dfba470a",
       "1800": "66c7bf61:bcd177e8",
-      "3000": "e6089b09:172ed55d"
+      "3000": "e6089b09:172ed55d",
+      "layers": ""
     },
     "set:Microsoft - MSX/Twin Hammer (Europe).zip": {
       "system": "MSX",
@@ -3665,7 +3866,8 @@
       "crc": "ee0b8452",
       "600": "49429a39:8641e752",
       "1800": "7a2f682f:8641e752",
-      "3000": "76f2b4c9:8641e752"
+      "3000": "76f2b4c9:8641e752",
+      "layers": ""
     },
     "set:Microsoft - MSX/Volguard (Japan).zip": {
       "system": "MSX",
@@ -3707,7 +3909,8 @@
       "crc": "5c9d8f62",
       "600": "dd09f8ed:e2c62883",
       "1800": "81729cd7:e2c62883",
-      "3000": "80ed1d8a:e2c62883"
+      "3000": "80ed1d8a:e2c62883",
+      "layers": ""
     },
     "set:Microsoft - MSX/Wonder Boy (Japan).zip": {
       "system": "MSX",
@@ -3721,14 +3924,16 @@
       "crc": "7185f5e8",
       "600": "6722a5da:35968d77",
       "1800": "b50f2a07:e60b276c",
-      "3000": "eb6d8756:5d3fab0e"
+      "3000": "eb6d8756:5d3fab0e",
+      "layers": ""
     },
     "set:Microsoft - MSX/Wreck, The (Europe).zip": {
       "system": "MSX",
       "crc": "7efde800",
       "600": "861b13a0:170289a9",
       "1800": "926dec21:27ba2a27",
-      "3000": "45ebf6e3:ac2442f2"
+      "3000": "45ebf6e3:ac2442f2",
+      "layers": ""
     },
     "set:Microsoft - MSX/Xyxolog (Japan).zip": {
       "system": "MSX",
@@ -3749,7 +3954,8 @@
       "crc": "71e6605f",
       "600": "98d86160:b46e5d82",
       "1800": "bfd0169d:42db44c0",
-      "3000": "bade03eb:b6978363"
+      "3000": "bade03eb:b6978363",
+      "layers": ""
     },
     "set:Microsoft - MSX/Yie Ar Kung-Fu (Japan) (Alt).zip": {
       "system": "MSX",
@@ -3770,14 +3976,16 @@
       "crc": "8d636963",
       "600": "76eab051:17e2f0ba",
       "1800": "363ae588:16726ab9",
-      "3000": "e3b6937e:d15f45ae"
+      "3000": "e3b6937e:d15f45ae",
+      "layers": ""
     },
     "set:Microsoft - MSX/Young Sherlock - The Legacy of Doyle (Japan).zip": {
       "system": "MSX",
       "crc": "bdf332f2",
       "600": "e7e0e138:40792b85",
       "1800": "bfb05eae:9ed4d5c5",
-      "3000": "19451d39:39cfb145"
+      "3000": "19451d39:39cfb145",
+      "layers": ""
     },
     "set:Microsoft - MSX/Zaider - Battle of Peguss (Japan).zip": {
       "system": "MSX",
@@ -3791,21 +3999,24 @@
       "crc": "8f1917d4",
       "600": "5e62685d:5a31badc",
       "1800": "6b11baea:e79208b9",
-      "3000": "90566384:d1fa1d3a"
+      "3000": "90566384:d1fa1d3a",
+      "layers": ""
     },
     "set:Microsoft - MSX/Zaxxon (Japan).zip": {
       "system": "MSX",
       "crc": "0b3ba595",
       "600": "422be6e4:47100666",
       "1800": "9d27a001:4a33e91e",
-      "3000": "a3512322:881aca2a"
+      "3000": "a3512322:881aca2a",
+      "layers": ""
     },
     "set:Microsoft - MSX/Zenji (Japan).zip": {
       "system": "MSX",
       "crc": "77b3b0b9",
       "600": "ef7a1dc5:818fddc5",
       "1800": "ef7a1dc5:818fddc5",
-      "3000": "ef7a1dc5:818fddc5"
+      "3000": "ef7a1dc5:818fddc5",
+      "layers": ""
     },
     "set:Microsoft - MSX/Zexas Limited (Japan).zip": {
       "system": "MSX",
@@ -3819,7 +4030,8 @@
       "crc": "64283863",
       "600": "3ef9d1c1:9bbac044",
       "1800": "8e3d44a7:de0bbc6b",
-      "3000": "1ea8116a:c6aafc9a"
+      "3000": "1ea8116a:c6aafc9a",
+      "layers": ""
     }
   }
 }

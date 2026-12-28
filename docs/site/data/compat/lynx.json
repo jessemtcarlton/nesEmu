@@ -8,373 +8,2261 @@
     {
       "title": "A.P.B. (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 310,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 98.7,
+            "shown": 84,
+            "drawn": 4464317,
+            "big": 304,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 89.7,
+            "shown": 90.3,
+            "drawn": 390062,
+            "big": 275,
+            "hidden": 0
+          }
+        },
+        "pictured": 307,
+        "bare": 123,
+        "modes": [
+          "type 1 background non-collide sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Awesome Golf (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 443,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 16.5,
+            "shown": 70.3,
+            "drawn": 1069050,
+            "big": 73,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.8,
+            "shown": 99.6,
+            "drawn": 379586,
+            "big": 171,
+            "hidden": 3
+          }
+        },
+        "pictured": 172,
+        "bare": 379,
+        "modes": [
+          "stretched / tilted sprites",
+          "type 1 background non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Baseball Heroes (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 738,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 72.6,
+            "shown": 39.9,
+            "drawn": 17195292,
+            "big": 536,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 79.4,
+            "shown": 85.9,
+            "drawn": 2681199,
+            "big": 586,
+            "hidden": 0
+          }
+        },
+        "pictured": 738,
+        "bare": 202,
+        "modes": [
+          "type 1 background non-collide sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Basketbrawl (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 556,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 53.6,
+            "shown": 63,
+            "drawn": 5251200,
+            "big": 298,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 58.3,
+            "drawn": 2926579,
+            "big": 556,
+            "hidden": 0
+          }
+        },
+        "pictured": 556,
+        "bare": 258,
+        "modes": [
+          "type 1 background non-collide sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Batman Returns (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 301,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 91.4,
+            "shown": 31.6,
+            "drawn": 4488000,
+            "big": 275,
+            "hidden": 183
+          },
+          "sprites": {
+            "on": 99.7,
+            "shown": 78.2,
+            "drawn": 4019857,
+            "big": 300,
+            "hidden": 0
+          }
+        },
+        "pictured": 301,
+        "bare": 24,
+        "modes": [
+          "type 1 background non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Battle Wheels (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 244,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 88.5,
+            "shown": 52.1,
+            "drawn": 3543008,
+            "big": 216,
+            "hidden": 30
+          },
+          "sprites": {
+            "on": 99.6,
+            "shown": 71.3,
+            "drawn": 1610261,
+            "big": 213,
+            "hidden": 0
+          }
+        },
+        "pictured": 224,
+        "bare": 70,
+        "modes": [
+          "type 0 background shadow sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Battlezone 2000 (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 183,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 98.9,
+            "shown": 93,
+            "drawn": 914736,
+            "big": 60,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 98.9,
+            "shown": 99.9,
+            "drawn": 63058,
+            "big": 57,
+            "hidden": 0
+          }
+        },
+        "pictured": 61,
+        "bare": 129,
+        "modes": [
+          "type 0 background shadow sprites",
+          "type 1 background non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Bill & Ted's Excellent Adventure (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 890,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 100,
+            "shown": 81.9,
+            "drawn": 4113219,
+            "big": 890,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.8,
+            "shown": 97.9,
+            "drawn": 2291475,
+            "big": 882,
+            "hidden": 0
+          }
+        },
+        "pictured": 890,
+        "bare": 667,
+        "modes": [
+          "type 1 background non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Block Out (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 321,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 100,
+            "shown": 83.2,
+            "drawn": 4744620,
+            "big": 321,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.1,
+            "shown": 96.8,
+            "drawn": 315976,
+            "big": 312,
+            "hidden": 0
+          }
+        },
+        "pictured": 321,
+        "bare": 278,
+        "modes": [
+          "type 1 background non-collide sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Blue Lightning (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 439,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 63.6,
+            "shown": 54.5,
+            "drawn": 3416247,
+            "big": 279,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 79.5,
+            "drawn": 1135492,
+            "big": 404,
+            "hidden": 0
+          }
+        },
+        "pictured": 439,
+        "bare": 364,
+        "modes": [
+          "stretched / tilted sprites",
+          "type 1 background non-collide sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Bubble Trouble (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 319,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 48.9,
+            "shown": 81.4,
+            "drawn": 2499600,
+            "big": 154,
+            "hidden": 4
+          },
+          "sprites": {
+            "on": 98.7,
+            "shown": 71.7,
+            "drawn": 1078073,
+            "big": 238,
+            "hidden": 0
+          }
+        },
+        "pictured": 310,
+        "bare": 167,
+        "modes": [
+          "type 1 background non-collide sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "California Games (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 656,
+        "layers": {
+          "sprites": {
+            "on": 100,
+            "shown": 89,
+            "drawn": 11933617,
+            "big": 656,
+            "hidden": 0
+          }
+        },
+        "pictured": 656,
+        "bare": 0,
+        "modes": [
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Checkered Flag (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 306,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 99.7,
+            "shown": 23.4,
+            "drawn": 5003341,
+            "big": 305,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.7,
+            "shown": 82.8,
+            "drawn": 4603088,
+            "big": 305,
+            "hidden": 0
+          }
+        },
+        "pictured": 306,
+        "bare": 1,
+        "modes": [
+          "type 0 background shadow sprites",
+          "type 1 background non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Chip's Challenge (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 423,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 69.3,
+            "shown": 91.3,
+            "drawn": 4781760,
+            "big": 293,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.8,
+            "shown": 46.1,
+            "drawn": 1694359,
+            "big": 419,
+            "hidden": 0
+          }
+        },
+        "pictured": 420,
+        "bare": 130,
+        "modes": [
+          "type 1 background non-collide sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Crystal Mines II (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 472,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 100,
+            "shown": 44.5,
+            "drawn": 11614809,
+            "big": 471,
+            "hidden": 28
+          },
+          "sprites": {
+            "on": 97,
+            "shown": 95.7,
+            "drawn": 987959,
+            "big": 451,
+            "hidden": 0
+          }
+        },
+        "pictured": 471,
+        "bare": 178,
+        "modes": [
+          "stretched / tilted sprites",
+          "type 1 background non-collide sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Desert Strike - Return to the Gulf (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 744,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 68.5,
+            "shown": 58.2,
+            "drawn": 6632448,
+            "big": 382,
+            "hidden": 81
+          },
+          "sprites": {
+            "on": 95.3,
+            "shown": 87.9,
+            "drawn": 5299634,
+            "big": 624,
+            "hidden": 0
+          }
+        },
+        "pictured": 664,
+        "bare": 294,
+        "modes": [
+          "type 0 background shadow sprites"
+        ]
+      }
     },
     {
       "title": "Dinolympics (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 156,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 70.5,
+            "shown": 64.7,
+            "drawn": 2162580,
+            "big": 110,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.4,
+            "shown": 97.4,
+            "drawn": 420551,
+            "big": 155,
+            "hidden": 0
+          }
+        },
+        "pictured": 156,
+        "bare": 46,
+        "modes": [
+          "type 1 background non-collide sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Dirty Larry - Renegade Cop (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 446,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 87,
+            "shown": 68.9,
+            "drawn": 7098889,
+            "big": 388,
+            "hidden": 56
+          },
+          "sprites": {
+            "on": 99.6,
+            "shown": 94.1,
+            "drawn": 1406086,
+            "big": 362,
+            "hidden": 0
+          }
+        },
+        "pictured": 436,
+        "bare": 72,
+        "modes": [
+          "type 0 background shadow sprites",
+          "type 1 background non-collide sprites",
+          "type 3 boundary sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Double Dragon (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 634,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 44.3,
+            "shown": 62.6,
+            "drawn": 4750861,
+            "big": 281,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 97.3,
+            "shown": 93.3,
+            "drawn": 1889572,
+            "big": 467,
+            "hidden": 0
+          }
+        },
+        "pictured": 484,
+        "bare": 353,
+        "modes": [
+          "type 0 background shadow sprites",
+          "type 1 background non-collide sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Dracula - The Undead (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 324,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 100,
+            "shown": 55.4,
+            "drawn": 9469528,
+            "big": 324,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 92.6,
+            "shown": 97.8,
+            "drawn": 33898,
+            "big": 19,
+            "hidden": 2
+          }
+        },
+        "pictured": 324,
+        "bare": 0,
+        "modes": [
+          "type 0 background shadow sprites",
+          "type 1 background non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Electrocop (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 132,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 46.2,
+            "shown": 86.8,
+            "drawn": 997501,
+            "big": 61,
+            "hidden": 3
+          },
+          "sprites": {
+            "on": 98.5,
+            "shown": 93.8,
+            "drawn": 284972,
+            "big": 107,
+            "hidden": 0
+          }
+        },
+        "pictured": 131,
+        "bare": 71,
+        "modes": [
+          "stretched / tilted sprites",
+          "type 1 background non-collide sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "European Soccer Challenge (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 647,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 96.8,
+            "shown": 72.3,
+            "drawn": 10541202,
+            "big": 626,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 67.4,
+            "shown": 71.3,
+            "drawn": 1444931,
+            "big": 427,
+            "hidden": 0
+          }
+        },
+        "pictured": 647,
+        "bare": 159,
+        "modes": [
+          "stretched / tilted sprites",
+          "type 0 background shadow sprites",
+          "type 1 background non-collide sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Fat Bobby (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 720,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 90,
+            "shown": 91.5,
+            "drawn": 9948817,
+            "big": 648,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 93.6,
+            "shown": 67.3,
+            "drawn": 1378212,
+            "big": 665,
+            "hidden": 0
+          }
+        },
+        "pictured": 717,
+        "bare": 140,
+        "modes": [
+          "type 1 background non-collide sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Fidelity Ultimate Chess Challenge, The (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 891,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 100,
+            "shown": 69.5,
+            "drawn": 14837319,
+            "big": 891,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 97,
+            "drawn": 4355232,
+            "big": 891,
+            "hidden": 0
+          }
+        },
+        "pictured": 891,
+        "bare": 0,
+        "modes": [
+          "type 0 background shadow sprites",
+          "type 1 background non-collide sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Gates of Zendocon (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 188,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 100,
+            "shown": 49.9,
+            "drawn": 3172555,
+            "big": 188,
+            "hidden": 45
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 68.8,
+            "drawn": 2137190,
+            "big": 188,
+            "hidden": 0
+          }
+        },
+        "pictured": 188,
+        "bare": 0,
+        "modes": [
+          "type 1 background non-collide sprites",
+          "type 3 boundary sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Gauntlet - The Third Encounter (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 806,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 83,
+            "shown": 79.1,
+            "drawn": 4096287,
+            "big": 669,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 55.2,
+            "drawn": 17958461,
+            "big": 806,
+            "hidden": 0
+          }
+        },
+        "pictured": 806,
+        "bare": 0,
+        "modes": [
+          "type 1 background non-collide sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Gordo 106 (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 355,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 62,
+            "shown": 17,
+            "drawn": 3998400,
+            "big": 220,
+            "hidden": 175
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 86.2,
+            "drawn": 4863476,
+            "big": 327,
+            "hidden": 0
+          }
+        },
+        "pictured": 355,
+        "bare": 79,
+        "modes": [
+          "type 0 background shadow sprites",
+          "type 1 background non-collide sprites",
+          "type 3 boundary sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Hard Drivin' (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 234,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 100,
+            "shown": 49,
+            "drawn": 5269301,
+            "big": 234,
+            "hidden": 72
+          },
+          "sprites": {
+            "on": 99.1,
+            "shown": 91.9,
+            "drawn": 1342952,
+            "big": 232,
+            "hidden": 0
+          }
+        },
+        "pictured": 234,
+        "bare": 0,
+        "modes": [
+          "stretched / tilted sprites",
+          "type 0 background shadow sprites",
+          "type 1 background non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Hockey (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 789,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 99.9,
+            "shown": 75.4,
+            "drawn": 14805066,
+            "big": 788,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 99.9,
+            "drawn": 1657499,
+            "big": 787,
+            "hidden": 0
+          }
+        },
+        "pictured": 788,
+        "bare": 1,
+        "modes": [
+          "stretched / tilted sprites",
+          "type 1 background non-collide sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Hydra (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 674,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 100,
+            "shown": 43.8,
+            "drawn": 22054730,
+            "big": 674,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 86.8,
+            "drawn": 1552850,
+            "big": 576,
+            "hidden": 0
+          }
+        },
+        "pictured": 674,
+        "bare": 0,
+        "modes": [
+          "type 0 background shadow sprites",
+          "type 1 background non-collide sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Ishido - The Way of Stones (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 411,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 91,
+            "shown": 85.7,
+            "drawn": 6103680,
+            "big": 374,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.8,
+            "shown": 99.9,
+            "drawn": 878262,
+            "big": 377,
+            "hidden": 1
+          },
+          "sprites (XOR)": {
+            "on": 1.5,
+            "shown": 100,
+            "drawn": 8478,
+            "big": 6,
+            "hidden": 0
+          }
+        },
+        "pictured": 383,
+        "bare": 37,
+        "modes": [
+          "type 0 background shadow sprites",
+          "type 6 XOR sprites"
+        ]
+      }
     },
     {
       "title": "Jimmy Connors' Tennis (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 298,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 75.8,
+            "shown": 41,
+            "drawn": 3557614,
+            "big": 226,
+            "hidden": 71
+          },
+          "sprites": {
+            "on": 86.9,
+            "shown": 92.9,
+            "drawn": 2163724,
+            "big": 242,
+            "hidden": 0
+          }
+        },
+        "pictured": 295,
+        "bare": 110,
+        "modes": [
+          "stretched / tilted sprites",
+          "type 0 background shadow sprites",
+          "type 1 background non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Joust (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 31,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 6.5,
+            "shown": 100,
+            "drawn": 32640,
+            "big": 2,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 93.5,
+            "shown": 89.4,
+            "drawn": 135256,
+            "big": 29,
+            "hidden": 0
+          }
+        },
+        "pictured": 31,
+        "bare": 29,
+        "modes": [
+          "type 1 background non-collide sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Klax (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 193,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 99.5,
+            "shown": 65.7,
+            "drawn": 3133440,
+            "big": 192,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.5,
+            "shown": 87.6,
+            "drawn": 1234181,
+            "big": 192,
+            "hidden": 0
+          }
+        },
+        "pictured": 193,
+        "bare": 1,
+        "modes": [
+          "type 0 background shadow sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Krazy Ace - Miniature Golf (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 869,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 23.4,
+            "shown": 35.2,
+            "drawn": 3478278,
+            "big": 203,
+            "hidden": 128
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 72.4,
+            "drawn": 17905969,
+            "big": 869,
+            "hidden": 0
+          }
+        },
+        "pictured": 869,
+        "bare": 0,
+        "modes": [
+          "stretched / tilted sprites",
+          "type 1 background non-collide sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Kung Food (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 179,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 100,
+            "shown": 64.6,
+            "drawn": 3447311,
+            "big": 179,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 96.6,
+            "shown": 74.4,
+            "drawn": 604658,
+            "big": 163,
+            "hidden": 0
+          }
+        },
+        "pictured": 179,
+        "bare": 16,
+        "modes": [
+          "type 1 background non-collide sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Lemmings (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 715,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 100,
+            "shown": 23.4,
+            "drawn": 24125393,
+            "big": 715,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 99.3,
+            "drawn": 6057629,
+            "big": 712,
+            "hidden": 0
+          }
+        },
+        "pictured": 715,
+        "bare": 0,
+        "modes": [
+          "type 1 background non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Lynx Casino (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 862,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 2.7,
+            "shown": 100,
+            "drawn": 375360,
+            "big": 23,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 97.3,
+            "shown": 67.5,
+            "drawn": 4513562,
+            "big": 764,
+            "hidden": 0
+          }
+        },
+        "pictured": 787,
+        "bare": 692,
+        "modes": [
+          "type 1 background non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Malibu Bikini Volleyball (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 300,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 30.3,
+            "shown": 38.1,
+            "drawn": 1469075,
+            "big": 85,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.7,
+            "shown": 81.2,
+            "drawn": 1978552,
+            "big": 179,
+            "hidden": 1
+          }
+        },
+        "pictured": 180,
+        "bare": 171,
+        "modes": [
+          "stretched / tilted sprites",
+          "type 0 background shadow sprites",
+          "type 1 background non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Ms. Pac-Man (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 561,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 99.6,
+            "shown": 48.9,
+            "drawn": 9122880,
+            "big": 559,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 97.2,
+            "drawn": 4798837,
+            "big": 558,
+            "hidden": 0
+          }
+        },
+        "pictured": 561,
+        "bare": 2,
+        "modes": [
+          "type 1 background non-collide sprites"
+        ]
+      }
     },
     {
       "title": "NFL Football (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 86,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 100,
+            "shown": 64.4,
+            "drawn": 2180054,
+            "big": 86,
+            "hidden": 0
+          }
+        },
+        "pictured": 86,
+        "bare": 0,
+        "modes": [
+          "type 1 background non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Ninja Gaiden (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 170,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 100,
+            "shown": 91.1,
+            "drawn": 2817374,
+            "big": 170,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 62.4,
+            "shown": 86.3,
+            "drawn": 240146,
+            "big": 105,
+            "hidden": 0
+          }
+        },
+        "pictured": 170,
+        "bare": 0,
+        "modes": [
+          "stretched / tilted sprites",
+          "type 1 background non-collide sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Ninja Gaiden III - The Ancient Ship of Doom (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 323,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 100,
+            "shown": 46.4,
+            "drawn": 8258992,
+            "big": 323,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 98.8,
+            "shown": 89.4,
+            "drawn": 1609575,
+            "big": 319,
+            "hidden": 0
+          }
+        },
+        "pictured": 323,
+        "bare": 0,
+        "modes": [
+          "type 0 background shadow sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Pac-Land (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 605,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 82,
+            "shown": 77.5,
+            "drawn": 7946880,
+            "big": 496,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 60.6,
+            "drawn": 3275396,
+            "big": 601,
+            "hidden": 0
+          }
+        },
+        "pictured": 601,
+        "bare": 109,
+        "modes": [
+          "type 0 background shadow sprites"
+        ]
+      }
     },
     {
       "title": "Paperboy (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 494,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 100,
+            "shown": 99.1,
+            "drawn": 5900248,
+            "big": 494,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 53.6,
+            "shown": 83.8,
+            "drawn": 138696,
+            "big": 259,
+            "hidden": 129
+          }
+        },
+        "pictured": 494,
+        "bare": 278,
+        "modes": [
+          "type 1 background non-collide sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Pinball Jam (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 181,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 90.1,
+            "shown": 67.7,
+            "drawn": 2158744,
+            "big": 162,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 68.5,
+            "shown": 85.5,
+            "drawn": 194424,
+            "big": 79,
+            "hidden": 0
+          },
+          "sprites (XOR)": {
+            "on": 0.6,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 164,
+        "bare": 93,
+        "modes": [
+          "stretched / tilted sprites",
+          "type 0 background shadow sprites",
+          "type 1 background non-collide sprites",
+          "type 2 boundary shadow sprites",
+          "type 3 boundary sprites",
+          "type 5 non-collide sprites",
+          "type 6 XOR sprites",
+          "type 7 shadow sprites"
+        ]
+      }
     },
     {
       "title": "Pit-Fighter (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 623,
+        "layers": {
+          "sprites": {
+            "on": 100,
+            "shown": 81.2,
+            "drawn": 5730276,
+            "big": 556,
+            "hidden": 0
+          }
+        },
+        "pictured": 556,
+        "bare": 361,
+        "modes": [
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Power Factor (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 341,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 96.8,
+            "shown": 94.7,
+            "drawn": 4877392,
+            "big": 330,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 81.5,
+            "shown": 91.6,
+            "drawn": 410576,
+            "big": 157,
+            "hidden": 0
+          }
+        },
+        "pictured": 337,
+        "bare": 185,
+        "modes": [
+          "type 0 background shadow sprites",
+          "type 1 background non-collide sprites"
+        ]
+      }
     },
     {
       "title": "QIX (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 360,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 88.6,
+            "shown": 80.2,
+            "drawn": 5706448,
+            "big": 319,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 86.9,
+            "shown": 97.2,
+            "drawn": 329129,
+            "big": 295,
+            "hidden": 0
+          }
+        },
+        "pictured": 359,
+        "bare": 63,
+        "modes": [
+          "stretched / tilted sprites",
+          "type 0 background shadow sprites",
+          "type 1 background non-collide sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Rampage (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 232,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 87.5,
+            "shown": 23.4,
+            "drawn": 3527360,
+            "big": 203,
+            "hidden": 32
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 68.1,
+            "drawn": 3770705,
+            "big": 228,
+            "hidden": 0
+          }
+        },
+        "pictured": 232,
+        "bare": 29,
+        "modes": [
+          "type 0 background shadow sprites"
+        ]
+      }
     },
     {
       "title": "Rampart (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 18,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 83.3,
+            "shown": 10.6,
+            "drawn": 244800,
+            "big": 15,
+            "hidden": 12
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 66.9,
+            "drawn": 347961,
+            "big": 18,
+            "hidden": 0
+          }
+        },
+        "pictured": 18,
+        "bare": 3,
+        "modes": [
+          "type 1 background non-collide sprites"
+        ]
+      }
     },
     {
       "title": "RoadBlasters (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 246,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 99.6,
+            "shown": 74.9,
+            "drawn": 4663662,
+            "big": 245,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 70.7,
+            "shown": 52.3,
+            "drawn": 173846,
+            "big": 174,
+            "hidden": 19
+          }
+        },
+        "pictured": 246,
+        "bare": 76,
+        "modes": [
+          "type 0 background shadow sprites",
+          "type 1 background non-collide sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Robo-Squash (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 830,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 99.9,
+            "shown": 77.4,
+            "drawn": 11067102,
+            "big": 829,
+            "hidden": 62
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 96.5,
+            "drawn": 2841879,
+            "big": 785,
+            "hidden": 0
+          }
+        },
+        "pictured": 830,
+        "bare": 478,
+        "modes": [
+          "stretched / tilted sprites",
+          "type 0 background shadow sprites",
+          "type 1 background non-collide sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Robotron 2084 (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 505,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 82.2,
+            "shown": 57.4,
+            "drawn": 6772807,
+            "big": 413,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 71.3,
+            "shown": 89.4,
+            "drawn": 747557,
+            "big": 270,
+            "hidden": 0
+          }
+        },
+        "pictured": 413,
+        "bare": 241,
+        "modes": [
+          "type 0 background shadow sprites",
+          "type 1 background non-collide sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Rygar (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 127,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 92.9,
+            "shown": 28.7,
+            "drawn": 1815360,
+            "big": 118,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 97.6,
+            "shown": 81.5,
+            "drawn": 1901601,
+            "big": 124,
+            "hidden": 0
+          }
+        },
+        "pictured": 127,
+        "bare": 0,
+        "modes": [
+          "type 0 background shadow sprites",
+          "type 1 background non-collide sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "S.T.U.N. Runner (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 790,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 94.8,
+            "shown": 70.5,
+            "drawn": 13601042,
+            "big": 749,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 94.8,
+            "shown": 36.1,
+            "drawn": 6606183,
+            "big": 749,
+            "hidden": 0
+          }
+        },
+        "pictured": 790,
+        "bare": 121,
+        "modes": [
+          "type 0 background shadow sprites",
+          "type 1 background non-collide sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Scrapyard Dog (USA, Europe)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 1203"
+      "reason": "one colour since frame 1203",
+      "layers": {
+        "sampled": 102,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 100,
+            "shown": 60.9,
+            "drawn": 1624320,
+            "big": 102,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99,
+            "shown": 82,
+            "drawn": 823202,
+            "big": 101,
+            "hidden": 0
+          }
+        },
+        "pictured": 102,
+        "bare": 0,
+        "modes": [
+          "type 0 background shadow sprites",
+          "type 1 background non-collide sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Shadow of the Beast (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 1,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 16320,
+            "big": 1,
+            "hidden": 0
+          }
+        },
+        "pictured": 1,
+        "bare": 0,
+        "modes": [
+          "type 1 background non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Shanghai (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 348,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 78.4,
+            "shown": 26.1,
+            "drawn": 4455360,
+            "big": 273,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 59,
+            "drawn": 5747991,
+            "big": 337,
+            "hidden": 0
+          }
+        },
+        "pictured": 337,
+        "bare": 74,
+        "modes": [
+          "type 1 background non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Steel Talons (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 14,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 100,
+            "shown": 56.7,
+            "drawn": 391433,
+            "big": 14,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 85.7,
+            "shown": 99.2,
+            "drawn": 6738,
+            "big": 12,
+            "hidden": 0
+          }
+        },
+        "pictured": 14,
+        "bare": 0,
+        "modes": [
+          "stretched / tilted sprites",
+          "type 0 background shadow sprites",
+          "type 1 background non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Super Asteroids, Missile Command (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 818,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 100,
+            "shown": 80.4,
+            "drawn": 13349760,
+            "big": 818,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 94.8,
+            "drawn": 2759693,
+            "big": 818,
+            "hidden": 0
+          }
+        },
+        "pictured": 818,
+        "bare": 0,
+        "modes": [
+          "stretched / tilted sprites",
+          "type 0 background shadow sprites",
+          "type 3 boundary sprites"
+        ]
+      }
     },
     {
       "title": "Super Off-Road (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 852,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 94.1,
+            "shown": 60,
+            "drawn": 15389537,
+            "big": 793,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 75.5,
+            "shown": 97.3,
+            "drawn": 3196450,
+            "big": 503,
+            "hidden": 0
+          }
+        },
+        "pictured": 852,
+        "bare": 123,
+        "modes": [
+          "type 0 background shadow sprites",
+          "type 1 background non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Super Skweek (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 293,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 100,
+            "shown": 65.4,
+            "drawn": 5287966,
+            "big": 293,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.7,
+            "shown": 92.5,
+            "drawn": 1432299,
+            "big": 292,
+            "hidden": 0
+          }
+        },
+        "pictured": 293,
+        "bare": 0,
+        "modes": [
+          "type 1 background non-collide sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Switchblade II (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 890,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 64.2,
+            "shown": 71.7,
+            "drawn": 11273504,
+            "big": 569,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.3,
+            "shown": 63.9,
+            "drawn": 585962,
+            "big": 346,
+            "hidden": 0
+          }
+        },
+        "pictured": 890,
+        "bare": 594,
+        "modes": [
+          "stretched / tilted sprites",
+          "type 0 background shadow sprites",
+          "type 1 background non-collide sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Todd's Adventures in Slime World (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 122,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 60.7,
+            "shown": 82,
+            "drawn": 1207680,
+            "big": 74,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 76.7,
+            "drawn": 511938,
+            "big": 102,
+            "hidden": 0
+          },
+          "sprites (XOR)": {
+            "on": 0.8,
+            "shown": 74.6,
+            "drawn": 63,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 115,
+        "bare": 48,
+        "modes": [
+          "type 1 background non-collide sprites",
+          "type 5 non-collide sprites",
+          "type 6 XOR sprites"
+        ]
+      }
     },
     {
       "title": "Toki (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 308,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 90.6,
+            "shown": 70,
+            "drawn": 4590624,
+            "big": 279,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 97.4,
+            "shown": 87.8,
+            "drawn": 572243,
+            "big": 175,
+            "hidden": 0
+          }
+        },
+        "pictured": 308,
+        "bare": 147,
+        "modes": [
+          "type 1 background non-collide sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Tournament Cyberball (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 853,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 100,
+            "shown": 12.5,
+            "drawn": 15687450,
+            "big": 853,
+            "hidden": 738
+          },
+          "sprites": {
+            "on": 94.3,
+            "shown": 93.8,
+            "drawn": 12745898,
+            "big": 804,
+            "hidden": 0
+          }
+        },
+        "pictured": 853,
+        "bare": 0,
+        "modes": [
+          "stretched / tilted sprites",
+          "type 1 background non-collide sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Turbo Sub (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 896,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 100,
+            "shown": 32.1,
+            "drawn": 23846445,
+            "big": 896,
+            "hidden": 17
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 73.1,
+            "drawn": 9539733,
+            "big": 896,
+            "hidden": 0
+          }
+        },
+        "pictured": 896,
+        "bare": 0,
+        "modes": [
+          "type 1 background non-collide sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Viking Child (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 389,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 84.1,
+            "shown": 76.3,
+            "drawn": 6386328,
+            "big": 327,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.7,
+            "shown": 87.7,
+            "drawn": 491215,
+            "big": 329,
+            "hidden": 0
+          }
+        },
+        "pictured": 351,
+        "bare": 66,
+        "modes": [
+          "type 1 background non-collide sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Warbirds (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 891,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 98,
+            "shown": 27.3,
+            "drawn": 15838178,
+            "big": 563,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.1,
+            "shown": 75.1,
+            "drawn": 8035686,
+            "big": 876,
+            "hidden": 0
+          }
+        },
+        "pictured": 884,
+        "bare": 356,
+        "modes": [
+          "stretched / tilted sprites",
+          "type 0 background shadow sprites",
+          "type 1 background non-collide sprites",
+          "type 5 non-collide sprites",
+          "type 7 shadow sprites"
+        ]
+      }
     },
     {
       "title": "World Class Soccer (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 341,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 77.1,
+            "shown": 78.5,
+            "drawn": 4292160,
+            "big": 263,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.7,
+            "shown": 86.2,
+            "drawn": 1180758,
+            "big": 340,
+            "hidden": 0
+          },
+          "sprites (XOR)": {
+            "on": 20.8,
+            "shown": 100,
+            "drawn": 102240,
+            "big": 71,
+            "hidden": 0
+          }
+        },
+        "pictured": 341,
+        "bare": 78,
+        "modes": [
+          "type 1 background non-collide sprites",
+          "type 5 non-collide sprites",
+          "type 6 XOR sprites"
+        ]
+      }
     },
     {
       "title": "Xenophobe (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 408,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 100,
+            "shown": 46.3,
+            "drawn": 7835945,
+            "big": 340,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 81.6,
+            "shown": 73.9,
+            "drawn": 1667689,
+            "big": 332,
+            "hidden": 0
+          },
+          "sprites (XOR)": {
+            "on": 36,
+            "shown": 90.4,
+            "drawn": 721172,
+            "big": 147,
+            "hidden": 0
+          }
+        },
+        "pictured": 340,
+        "bare": 76,
+        "modes": [
+          "type 0 background shadow sprites",
+          "type 6 XOR sprites"
+        ]
+      }
     },
     {
       "title": "Xybots (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 519,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 100,
+            "shown": 33.5,
+            "drawn": 10477870,
+            "big": 519,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 98.7,
+            "shown": 81.4,
+            "drawn": 6057817,
+            "big": 512,
+            "hidden": 0
+          }
+        },
+        "pictured": 519,
+        "bare": 0,
+        "modes": [
+          "type 0 background shadow sprites",
+          "type 1 background non-collide sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     },
     {
       "title": "Zarlor Mercenary (World)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 66,
+        "layers": {
+          "background (background-type sprites)": {
+            "on": 3,
+            "shown": 60.5,
+            "drawn": 13168,
+            "big": 2,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 100,
+            "shown": 80.8,
+            "drawn": 258729,
+            "big": 60,
+            "hidden": 0
+          }
+        },
+        "pictured": 60,
+        "bare": 65,
+        "modes": [
+          "type 0 background shadow sprites",
+          "type 5 non-collide sprites"
+        ]
+      }
     }
   ]
 }

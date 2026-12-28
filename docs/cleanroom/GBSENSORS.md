@@ -46,3 +46,8 @@ prose leaves something open the choice is listed below (the sample code was not 
 | EEPROM DO when high-impedance | reads 1 | Not documented (a pull-up). |
 | EEPROM programming time | none: ready as soon as CS rises again | The data sheet gives 4-16 ms; no game needs the wait to happen, and an instant ready is deterministic. |
 | EEPROM byte order in the save | word n: byte 2n = bits 15-8, byte 2n+1 = bits 7-0 | Pan Docs' "address 1 corresponds to bits 16-31, thus bytes 2-3" with data shifted most significant bit first. |
+
+## Errata
+
+Where games showed a public document wrong or incomplete, the finding, its evidence and the proposed correction are in
+`docs/site/errata.md` ("Game Boy Camera: where the picture is written"). Nothing was sent to the documents' maintainers.

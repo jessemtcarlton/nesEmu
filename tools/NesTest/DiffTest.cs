@@ -84,6 +84,8 @@ static class DiffTest
     {
         public uint[] Ram = Array.Empty<uint>(), Scr = Array.Empty<uint>(), Oam = Array.Empty<uint>();
         public byte[]? DumpRam, DumpOam, DumpPal; public ushort[]? DumpScr;
+        /// <summary>The layer check's flags when the run asked for it (null otherwise; "" for none).</summary>
+        public string? Flags;
         public List<string>? Trace, Regs;
         public int Mapper, SubMapper; public Region Region; public bool Jammed;
         /// <summary>CRC32 of the ROM without its iNES header (<see cref="Cartridge.Crc"/>).</summary>
@@ -111,7 +113,7 @@ static class DiffTest
     /// <summary>Runs <paramref name="frames"/> endFrame events (scanline 240 dot 0) and hashes RAM + screen indices at each one.
     /// Input for the frame after endFrame #k is input[k], applied at scanline 241 dot 0 (Mesen's inputPolled event, InputScanline 241).</summary>
     /// <param name="mesenAlign">Shift our PPU so its power-on phase relative to the CPU matches Mesen 2's (see <see cref="MesenPpuOffset"/>).</param>
-    public static OurRun RunOurs(string rom, Region? region, byte[] input, int frames, int dumpFrame = -1, bool trace = false, bool mesenAlign = false, ISet<int>? only = null)
+    public static OurRun RunOurs(string rom, Region? region, byte[] input, int frames, int dumpFrame = -1, bool trace = false, bool mesenAlign = false, ISet<int>? only = null, bool layers = false)
     {
         var nes = new Nes();
         var cart = Cartridge.Load(nes, rom);
@@ -122,6 +124,7 @@ static class DiffTest
         nes.LoadCartridge(cart);
         var r = new OurRun { Ram = new uint[frames + 1], Scr = new uint[frames + 1], Oam = new uint[frames + 1], Mapper = cart.MapperNumber, SubMapper = cart.SubMapper, Region = cart.Region, Crc = cart.Crc };
         nes.Ppu.CaptureIndices = true;
+        var lc = layers ? LayerCheck.For(nes) : null;
         int n = 0;
         bool tracing = false;
         RegHook? rh = null;
@@ -146,6 +149,7 @@ static class DiffTest
         var c = nes.Cpu;
         while (n < frames)
         {
+            lc?.Before();
             long fc = nes.Ppu.FrameCount;
             if (trace)
                 while (nes.Ppu.FrameCount == fc)
@@ -156,7 +160,9 @@ static class DiffTest
             else
                 while (nes.Ppu.FrameCount == fc) c.Step();
             if (c.Jammed) r.Jammed = true;
+            lc?.After();
         }
+        r.Flags = lc?.FlagText();
         return r;
     }
 

@@ -1,0 +1,9 @@
+{
+  "set": "pce",
+  "name": "PC Engine / TurboGrafx-16",
+  "date": "2026-12-22",
+  "tool": "NesTest compat, 60 s per game, scripted input",
+  "games": 297,
+  "sampleEvery": 4,
+  "modes": []
+}

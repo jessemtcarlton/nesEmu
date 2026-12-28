@@ -591,6 +591,7 @@ public sealed partial class Ppu
                 if (bgPix != 0) bgPal = (((_atHi >> sh) & 1) << 1) | ((_atLo >> sh) & 1);
             }
             int sprPix = 0, sprAttr = 0;
+            bool track = Layers != null, frontUnder = false;
             if (_sprLive != 0)
             {
                 bool show = (mask & 0x10) != 0 && (x >= 8 || (mask & 4) != 0), shift = _rend1;
@@ -607,6 +608,7 @@ public sealed partial class Ppu
                             if (i == 0 && _lineSprite0 && bgPix != 0 && x != 255 && (Status & 0x40) == 0) { Status |= 0x40; Sprite0Hook?.Invoke(); }
                         }
                     }
+                    else if (track && show && (_sprAttr[i] & 0x20) == 0 && (((hi >> 6) & 2) | (lo >> 7)) != 0) frontUnder = true; // the priority quirk's hidden sprite
                     if (shift)
                     {
                         lo = (byte)(lo << 1); hi = (byte)(hi << 1);
@@ -631,7 +633,9 @@ public sealed partial class Ppu
             if (sprPix != 0 && (bgPix == 0 || (sprAttr & 0x20) == 0)) idx = 0x10 | ((sprAttr & 3) << 2) | sprPix;
             else if (bgPix != 0) idx = (bgPal << 2) | bgPix;
             else idx = 0;
+            if (track) LayerPixel(bgPix, sprPix, sprAttr, frontUnder);
         }
+        if (x == 255 && Layers != null) LayerLine();
         if (_sprSkipStart) SkippedDotSpriteStart(sl, x);
         byte raw = PaletteRam[idx];
         _lineRaw[x] = raw; // bounds-checked on purpose: Dot and the array come from save states, which may be hostile

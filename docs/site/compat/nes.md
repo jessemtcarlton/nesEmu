@@ -8,12 +8,12 @@ Titles are the No-Intro names of the files in the set that was swept. No game da
 
 ## NES / Famicom (No-Intro, headered)
 
-Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: earlier NesTest compat --csv run, imported.
+Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
 
 | Status | Titles | Share |
 |---|---|---|
-| ok | 1262 | 90.7% |
-| flagged | 123 | 8.8% |
+| ok | 1379 | 99.1% |
+| flagged | 6 | 0.4% |
 | fails | 0 | 0.0% |
 | unsupported | 7 | 0.5% |
 | total | 1392 | |
@@ -29,129 +29,12 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | NHK Gakuen - Space School - Sansu 5 Nen (Jou) (Japan) | unsupported | unsupported | Mapper 547 not supported |
 | NHK Gakuen - Space School - Sansu 6 Nen (Ge) (Japan) | unsupported | unsupported | Mapper 547 not supported |
 | NHK Gakuen - Space School - Sansu 6 Nen (Jou) (Japan) | unsupported | unsupported | Mapper 547 not supported |
-| 1943 - The Battle of Midway (USA) | flagged | blank-end | one colour since frame 3603 |
-| Abadox - The Deadly Inner War (USA) | flagged | blank-end | one colour since frame 3602 |
-| Addams Family, The (USA) | flagged | blank-end | one colour since frame 3602 |
-| Adventures of Bayou Billy, The (USA) | flagged | blank-end | one colour since frame 3602 |
-| Adventures of Tom Sawyer (USA) | flagged | blank-end | one colour since frame 3601 |
-| Airwolf (USA) (Acclaim) | flagged | blank-end | one colour since frame 3604 |
-| Ankoku Shinwa - Yamato Takeru Densetsu (Japan) | flagged | blank-end | one colour since frame 3597 |
-| Arch Rivals - A Basketbrawl! (USA) | flagged | blank-end | one colour since frame 3600 |
-| Arkanoid (USA) | flagged | blank-end | one colour since frame 3601 |
-| Arkista's Ring (USA) | flagged | blank-end | one colour since frame 3591 |
-| Bad News Baseball (USA) | flagged | blank-end | one colour since frame 3601 |
-| Bakushou! Star Monomane Shitennou (Japan) | flagged | blank-end | one colour since frame 3605 |
-| Battle of Olympus, The (USA) | flagged | blank-end | one colour since frame 3601 |
 | Battle Rush - Build Up Robot Tournament (Japan) (Datach) | flagged | blank-end | one colour since frame 2446 |
-| Battletoads (USA) | flagged | blank-end | one colour since frame 3601 |
-| Binary Land (Japan) | flagged | blank-end | one colour since frame 3600 |
-| Bio Miracle Bokutte Upa (Japan) | flagged | blank-end | one colour since frame 3600 |
-| Bloody Warriors - Shan-Go no Gyakushuu (Japan) | flagged | blank-end | one colour since frame 3602 |
-| Captain Planet and the Planeteers (USA) | flagged | blank-end | one colour since frame 3600 |
-| Captain Silver (Japan) | flagged | blank-end | one colour since frame 3601 |
-| Chester Field - Ankoku Shin e no Chousen (Japan) | flagged | blank-end | one colour since frame 3604 |
-| Circus Charlie (Japan) | flagged | blank-end | one colour since frame 3601 |
-| Conan (USA) | flagged | blank-end | one colour since frame 3602 |
-| Conquest of the Crystal Palace (USA) | flagged | blank-end | one colour since frame 3601 |
-| Contra Force (USA) | flagged | blank-end | one colour since frame 3601 |
-| Cosmic Wars (Japan) | flagged | blank-end | one colour since frame 3600 |
-| Cosmo Police Galivan (Japan) | flagged | blank-end | one colour since frame 3601 |
-| Deadly Towers (USA) | flagged | blank-end | one colour since frame 3602 |
-| Die Hard (USA) | flagged | blank-end | one colour since frame 3604 |
-| Dirty Harry (USA) | flagged | blank-end | one colour since frame 3603 |
-| Elnark no Zaihou (Japan) | flagged | blank-end | one colour since frame 3602 |
-| Exciting Boxing (Japan) | flagged | blank-end | one colour since frame 3601 |
-| Family Tennis (Japan) | flagged | blank-end | one colour since frame 3604 |
-| Famista '89 - Kaimaku Ban!! (Japan) | flagged | blank-end | one colour since frame 3604 |
-| Fantasy Zone (Japan) (Sunsoft) | flagged | blank-end | one colour since frame 3605 |
-| Friday the 13th (USA) | flagged | blank-end | one colour since frame 3601 |
-| Ganbare Goemon! - Karakuri Douchuu (Japan) | flagged | blank-end | one colour since frame 3602 |
-| Garry Kitchen's Battletank (USA) | flagged | blank-end | one colour since frame 3602 |
-| Gemfire (USA) | flagged | blank-end | one colour since frame 3435 |
-| Genpei Touma Den - Computer Boardgame (Japan) | flagged | blank-end | one colour since frame 3602 |
-| Getsu Fuuma Den (Japan) | flagged | blank-end | one colour since frame 3600 |
-| Ghostbusters II (USA) | flagged | blank-end | one colour since frame 3581 |
-| Ghoul School (USA) | flagged | blank-end | one colour since frame 3601 |
-| Goal! (USA) | flagged | blank-end | one colour since frame 3602 |
-| Goonies (Japan) | flagged | blank-end | one colour since frame 3603 |
-| Goonies II, The (USA) | flagged | blank-end | one colour since frame 3601 |
-| Gradius (USA) | flagged | blank-end | one colour since frame 3601 |
-| Great Deal (Japan) (En) | flagged | blank-end | one colour since frame 3604 |
-| Gremlins 2 - The New Batch (USA) | flagged | blank-end | one colour since frame 3601 |
-| Gun.Smoke (USA) | flagged | blank-end | one colour since frame 3600 |
-| Hana no Star Kaidou (Japan) | flagged | blank-end | one colour since frame 3603 |
-| Heisei Tensai Bakabon (Japan) | flagged | blank-end | one colour since frame 3602 |
-| Home Alone 2 - Lost in New York (USA) | flagged | blank-end | one colour since frame 3601 |
-| Hyper Sports (Japan) (Rev 1) | flagged | blank-end | one colour since frame 3601 |
 | Ide Yousuke Meijin no Jissen Mahjong (Japan) (Rev 1) | flagged | frozen | picture unchanged since frame 60 |
 | Ide Yousuke Meijin no Jissen Mahjong II (Japan) | flagged | frozen | picture unchanged since frame 44 |
-| Ikari III - The Rescue (USA) | flagged | blank-end | one colour since frame 3569 |
-| Indora no Hikari (Japan) | flagged | blank-end | one colour since frame 3603 |
-| Jack Nicklaus' Greatest 18 Holes of Major Championship Golf (USA) | flagged | blank-end | one colour since frame 3602 |
-| Jackal (USA) | flagged | blank-end | one colour since frame 3601 |
-| Jackie Chan's Action Kung Fu (USA) | flagged | blank-end | one colour since frame 3596 |
-| Jumbo Ozaki no Hole in One Professional (Japan) | flagged | blank-end | one colour since frame 3603 |
-| King Kong 2 - Ikari no Megaton Punch (Japan) | flagged | blank-end | one colour since frame 3601 |
-| Konami Wai Wai World (Japan) | flagged | blank-end | one colour since frame 3600 |
-| Kung-Fu Heroes (USA) | flagged | blank-end | one colour since frame 3602 |
-| Kyoto Ryuu no Tera Satsujin Jiken (Japan) | flagged | blank-end | one colour since frame 3602 |
-| Laser Invasion (USA) | flagged | blank-end | one colour since frame 3601 |
-| Legendary Wings (USA) | flagged | blank-end | one colour since frame 3601 |
-| Life Force (USA) | flagged | blank-end | one colour since frame 3601 |
-| Majou Densetsu II - Daimashikyou Galious (Japan) | flagged | blank-end | one colour since frame 3601 |
-| Meikyuu no Tatsujin - Daimeiro (Japan) | flagged | blank-end | one colour since frame 3602 |
-| Mendel Palace (USA) | flagged | blank-end | one colour since frame 3602 |
-| Metal Gear (USA) | flagged | blank-end | one colour since frame 3602 |
-| Metro-Cross (Japan) | flagged | blank-end | one colour since frame 3601 |
-| Mickey Mousecapade (USA) | flagged | blank-end | one colour since frame 3601 |
-| Mission - Impossible (USA) | flagged | blank-end | one colour since frame 3602 |
-| Moon Crystal (Japan) | flagged | blank-end | one colour since frame 3604 |
-| Mugen Senshi Valis (Japan) | flagged | blank-end | one colour since frame 3601 |
-| Namco Classic II (Japan) | flagged | blank-end | one colour since frame 3602 |
-| Ninja Gaiden II - The Dark Sword of Chaos (USA) | flagged | blank-end | one colour since frame 3601 |
-| Ninja Gaiden III - The Ancient Ship of Doom (USA) | flagged | blank-end | one colour since frame 3601 |
-| Ninja Jajamaru - Ginga Daisakusen (Japan) | flagged | blank-end | one colour since frame 3593 |
 | Nintendo World Championships 1990 (USA) (Competition Cart) | flagged | frozen | picture unchanged since frame 16 |
-| Onyanko Town (Japan) | flagged | blank-end | one colour since frame 3566 |
-| Paperboy (USA) | flagged | blank-end | one colour since frame 3605 |
-| Peepar Time (Japan) | flagged | blank-end | one colour since frame 3601 |
-| Q-bert (USA) | flagged | blank-end | one colour since frame 3602 |
-| Racer Mini Yonku - Japan Cup (Japan) | flagged | blank-end | one colour since frame 3601 |
-| Radac Tailor-Made (Japan) | flagged | blank-end | one colour since frame 3604 |
-| Robo Warrior (USA) | flagged | blank-end | one colour since frame 3602 |
-| Romance of the Three Kingdoms II (USA) | flagged | blank-end | one colour since frame 3602 |
-| Rush'n Attack (USA) | flagged | blank-end | one colour since frame 3601 |
-| Rygar (USA) (Rev 1) | flagged | blank-end | one colour since frame 3601 |
-| Section-Z (USA) | flagged | blank-end | one colour since frame 3603 |
-| Seirei Gari (Japan) | flagged | blank-end | one colour since frame 3600 |
-| Solar Jetman - Hunt for the Golden Warpship (USA) | flagged | blank-end | one colour since frame 3601 |
 | Space Shadow (Japan) | flagged | frozen | picture unchanged since frame 6 |
-| Stinger (USA) | flagged | blank-end | one colour since frame 3601 |
-| Sukeban Deka III (Japan) | flagged | blank-end | one colour since frame 3600 |
-| Super Mario Bros. (World) | flagged | blank-end | one colour since frame 3601 |
-| Super Mario Bros. 2 (USA) (Rev 1) | flagged | blank-end | one colour since frame 3602 |
-| Takahashi Meijin no Bugutte Honey (Japan) | flagged | blank-end | one colour since frame 3605 |
-| Tecmo Baseball (USA) | flagged | blank-end | one colour since frame 3604 |
-| Tecmo Cup - Soccer Game (USA) | flagged | blank-end | one colour since frame 3600 |
-| Teenage Mutant Ninja Turtles (USA) | flagged | blank-end | one colour since frame 3603 |
-| Teenage Mutant Ninja Turtles III - The Manhattan Project (USA) | flagged | blank-end | one colour since frame 3601 |
-| Tokoro-san no Mamoru mo Semeru mo (Japan) | flagged | blank-end | one colour since frame 3601 |
-| Top Gun (USA) (Rev 1) | flagged | blank-end | one colour since frame 3601 |
-| Touchdown Fever (USA) | flagged | blank-end | one colour since frame 3605 |
-| TwinBee (Japan) | flagged | blank-end | one colour since frame 3604 |
-| TwinBee 3 - Poko Poko Daimaou (Japan) | flagged | blank-end | one colour since frame 3603 |
-| Uncanny X-Men, The (USA) | flagged | blank-end | one colour since frame 3601 |
 | Vegas Connection - Casino kara Ai o Komete (Japan) | flagged | frozen | picture unchanged since frame 312 |
-| Vice - Project Doom (USA) | flagged | blank-end | one colour since frame 3601 |
-| Volleyball (USA, Europe) | flagged | blank-end | one colour since frame 3602 |
-| Wagyan Land (Japan) | flagged | blank-end | one colour since frame 3601 |
-| Willow (USA) | flagged | blank-end | one colour since frame 3601 |
-| Woody Poko (Japan) | flagged | blank-end | one colour since frame 3602 |
-| Wurm - Journey to the Center of the Earth! (USA) | flagged | blank-end | one colour since frame 3602 |
-| Yasuda Fire & Marine - Safety Rally (Japan) (Not For Resale) | flagged | blank-end | one colour since frame 3601 |
-| Yie Ar Kung-Fu (Japan) (Rev 1.4) | flagged | blank-end | one colour since frame 3601 |
-| Yume Penguin Monogatari (Japan) | flagged | blank-end | one colour since frame 3601 |
-| Zombie Nation (USA) | flagged | blank-end | one colour since frame 3588 |
 
 ### All titles (1392)
 
@@ -160,7 +43,7 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | '89 Dennou Kyuusei Uranai (Japan) | ok | ok |  |
 | 10-Yard Fight (USA, Europe) | ok | ok |  |
 | 1942 (Japan, USA) (En) | ok | ok |  |
-| 1943 - The Battle of Midway (USA) | flagged | blank-end | one colour since frame 3603 |
+| 1943 - The Battle of Midway (USA) | ok | ok | one colour for the last 3 frames (a fade) |
 | 1999 - Hore, Mitakotoka! Seikimatsu (Japan) | ok | ok |  |
 | 3-D WorldRunner (USA) | ok | ok |  |
 | 4 Nin Uchi Mahjong (Japan) (Rev 1) | ok | ok |  |
@@ -168,8 +51,8 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | 8 Eyes (USA) | ok | ok |  |
 | A Ressha de Ikou (Japan) | ok | ok |  |
 | Aa Yakyuu Jinsei Icchokusen (Japan) | ok | ok |  |
-| Abadox - The Deadly Inner War (USA) | flagged | blank-end | one colour since frame 3602 |
-| Addams Family, The (USA) | flagged | blank-end | one colour since frame 3602 |
+| Abadox - The Deadly Inner War (USA) | ok | ok | one colour for the last 4 frames (a fade) |
+| Addams Family, The (USA) | ok | ok | one colour for the last 4 frames (a fade) |
 | Addams Family, The - Pugsley's Scavenger Hunt (USA) | ok | ok |  |
 | Advanced Dungeons & Dragons - Dragons of Flame (Japan) | ok | ok |  |
 | Advanced Dungeons & Dragons - DragonStrike (USA) | ok | ok |  |
@@ -180,7 +63,7 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Adventure Island 3 (USA) | ok | ok |  |
 | Adventure Island II (USA) | ok | ok |  |
 | Adventures in the Magic Kingdom (USA) | ok | ok |  |
-| Adventures of Bayou Billy, The (USA) | flagged | blank-end | one colour since frame 3602 |
+| Adventures of Bayou Billy, The (USA) | ok | ok | one colour for the last 4 frames (a fade) |
 | Adventures of Dino Riki (USA) | ok | ok |  |
 | Adventures of Gilligan's Island, The (USA) | ok | ok |  |
 | Adventures of Lolo (USA) | ok | ok |  |
@@ -188,13 +71,13 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Adventures of Lolo 3 (USA) | ok | ok |  |
 | Adventures of Rad Gravity, The (USA) | ok | ok |  |
 | Adventures of Rocky and Bullwinkle and Friends, The (USA) | ok | ok |  |
-| Adventures of Tom Sawyer (USA) | flagged | blank-end | one colour since frame 3601 |
+| Adventures of Tom Sawyer (USA) | ok | ok | one colour for the last 5 frames (a fade) |
 | After Burner (Japan) | ok | ok |  |
 | Ai Sensei no Oshiete - Watashi no Hoshi (Japan) | ok | ok |  |
 | Aigina no Yogen - Balubalouk no Densetsu Yori (Japan) | ok | ok |  |
 | Air Fortress (USA) | ok | ok |  |
 | Airwolf (Japan) (Kyugo) | ok | ok |  |
-| Airwolf (USA) (Acclaim) | flagged | blank-end | one colour since frame 3604 |
+| Airwolf (USA) (Acclaim) | ok | ok | one colour for the last 2 frames (a fade) |
 | Akagawa Jirou no Yuurei Ressha (Japan) | ok | ok |  |
 | Akira (Japan) | ok | ok |  |
 | Akuma-kun - Makai no Wana (Japan) | ok | ok |  |
@@ -212,16 +95,16 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | America Oudan Ultra Quiz - Shijou Saidai no Tatakai (Japan) (Rev 1) | ok | ok |  |
 | American Dream (Japan) | ok | ok |  |
 | American Gladiators (USA) | ok | ok |  |
-| Ankoku Shinwa - Yamato Takeru Densetsu (Japan) | flagged | blank-end | one colour since frame 3597 |
+| Ankoku Shinwa - Yamato Takeru Densetsu (Japan) | ok | ok | one colour for the last 9 frames (a fade) |
 | Anticipation (USA) | ok | ok |  |
 | Aoki Ookami to Shiroki Mejika - Genchou Hishi (Japan) | ok | ok |  |
-| Arch Rivals - A Basketbrawl! (USA) | flagged | blank-end | one colour since frame 3600 |
+| Arch Rivals - A Basketbrawl! (USA) | ok | ok | one colour for the last 6 frames (a fade) |
 | Archon (USA) | ok | ok |  |
 | Arctic (Japan) | ok | ok |  |
 | Argus (Japan) | ok | ok |  |
-| Arkanoid (USA) | flagged | blank-end | one colour since frame 3601 |
+| Arkanoid (USA) | ok | ok | one colour for the last 5 frames (a fade) |
 | Arkanoid II (Japan) (En) | ok | ok |  |
-| Arkista's Ring (USA) | flagged | blank-end | one colour since frame 3591 |
+| Arkista's Ring (USA) | ok | ok | one colour for the last 15 frames (a fade) |
 | Armadillo (Japan) | ok | ok |  |
 | Artelius (Japan) | ok | ok |  |
 | Asmik-kun Land (Japan) | ok | ok |  |
@@ -240,10 +123,10 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Back to the Future (USA) | ok | ok |  |
 | Back to the Future Part II & III (USA) | ok | ok |  |
 | Bad Dudes (USA) | ok | ok |  |
-| Bad News Baseball (USA) | flagged | blank-end | one colour since frame 3601 |
+| Bad News Baseball (USA) | ok | ok | one colour for the last 5 frames (a fade) |
 | Bad Street Brawler (USA) | ok | ok |  |
 | Baken Hisshou Gaku - Gate In (Japan) | ok | ok |  |
-| Bakushou! Star Monomane Shitennou (Japan) | flagged | blank-end | one colour since frame 3605 |
+| Bakushou! Star Monomane Shitennou (Japan) | ok | ok | one colour for the last 1 frames (a fade) |
 | Bakushou!! Ai no Gekijou (Japan) | ok | ok |  |
 | Bakushou!! Jinsei Gekijou (Japan) | ok | ok |  |
 | Bakushou!! Jinsei Gekijou 2 (Japan) | ok | ok |  |
@@ -276,13 +159,13 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Battle Baseball (Japan) | ok | ok |  |
 | Battle Chess (USA) | ok | ok |  |
 | Battle Fleet (Japan) | ok | ok |  |
-| Battle of Olympus, The (USA) | flagged | blank-end | one colour since frame 3601 |
+| Battle of Olympus, The (USA) | ok | ok | one colour for the last 5 frames (a fade) |
 | Battle Rush - Build Up Robot Tournament (Japan) (Datach) | flagged | blank-end | one colour since frame 2446 |
 | Battle Stadium - Senbatsu Pro Yakyuu (Japan) | ok | ok |  |
 | Battle Storm (Japan) | ok | ok |  |
 | BattleCity (Japan) | ok | ok |  |
 | Battleship (USA) | ok | ok |  |
-| Battletoads (USA) | flagged | blank-end | one colour since frame 3601 |
+| Battletoads (USA) | ok | ok | one colour for the last 5 frames (a fade) |
 | Battletoads-Double Dragon (USA) | ok | ok |  |
 | Be-Bop-Highschool - Koukousei Gokuraku Densetsu (Japan) | ok | ok |  |
 | Beauty and the Beast (Europe) | ok | ok |  |
@@ -297,8 +180,8 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Bikkuriman World - Gekitou Sei Senshi (Japan) | ok | ok |  |
 | Bill & Ted's Excellent Video Game Adventure (USA) | ok | ok |  |
 | Bill Elliott's NASCAR Challenge (USA) | ok | ok |  |
-| Binary Land (Japan) | flagged | blank-end | one colour since frame 3600 |
-| Bio Miracle Bokutte Upa (Japan) | flagged | blank-end | one colour since frame 3600 |
+| Binary Land (Japan) | ok | ok | one colour for the last 6 frames (a fade) |
+| Bio Miracle Bokutte Upa (Japan) | ok | ok | one colour for the last 6 frames (a fade) |
 | Bio Senshi Dan - Increaser Tono Tatakai (Japan) | ok | ok |  |
 | Bionic Commando (USA) | ok | ok |  |
 | Bird Week (Japan) | ok | ok |  |
@@ -307,7 +190,7 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Blades of Steel (USA) | ok | ok |  |
 | Blaster Master (USA) | ok | ok |  |
 | Blodia Land - Puzzle Quest (Japan) | ok | ok |  |
-| Bloody Warriors - Shan-Go no Gyakushuu (Japan) | flagged | blank-end | one colour since frame 3602 |
+| Bloody Warriors - Shan-Go no Gyakushuu (Japan) | ok | ok | one colour for the last 4 frames (a fade) |
 | Blue Marlin, The (USA) | ok | ok |  |
 | Blues Brothers, The (USA) | ok | ok |  |
 | Bo Jackson Baseball (USA) | ok | ok |  |
@@ -336,8 +219,8 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Capcom's Gold Medal Challenge '92 (USA) | ok | ok |  |
 | Captain America and the Avengers (USA) | ok | ok |  |
 | Captain ED (Japan) | ok | ok |  |
-| Captain Planet and the Planeteers (USA) | flagged | blank-end | one colour since frame 3600 |
-| Captain Silver (Japan) | flagged | blank-end | one colour since frame 3601 |
+| Captain Planet and the Planeteers (USA) | ok | ok | one colour for the last 6 frames (a fade) |
+| Captain Silver (Japan) | ok | ok | one colour for the last 5 frames (a fade) |
 | Captain Skyhawk (USA) (Rev 1) | ok | ok |  |
 | Captain Tsubasa II - Super Striker (Japan) | ok | ok |  |
 | Casino Derby (Japan) | ok | ok |  |
@@ -360,7 +243,7 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Championship Rally (Europe) | ok | ok |  |
 | Chaos World (Japan) | ok | ok |  |
 | Chessmaster, The (USA) (Rev 1) | ok | ok |  |
-| Chester Field - Ankoku Shin e no Chousen (Japan) | flagged | blank-end | one colour since frame 3604 |
+| Chester Field - Ankoku Shin e no Chousen (Japan) | ok | ok | one colour for the last 2 frames (a fade) |
 | Chibi Maruko-chan - Uki Uki Shopping (Japan) | ok | ok |  |
 | Chiisana Obake - Acchi Socchi Kocchi (Japan) | ok | ok |  |
 | Chip 'n Dale - Rescue Rangers (USA) | ok | ok |  |
@@ -376,7 +259,7 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Chuugoku Senseijutsu (Japan) | ok | ok |  |
 | Chuuka Taisen (Japan) | ok | ok |  |
 | Circus Caper (USA) | ok | ok |  |
-| Circus Charlie (Japan) | flagged | blank-end | one colour since frame 3601 |
+| Circus Charlie (Japan) | ok | ok | one colour for the last 5 frames (a fade) |
 | City Adventure Touch - Mystery of Triangle (Japan) | ok | ok |  |
 | City Connection (USA) | ok | ok |  |
 | Clash at Demonhead (USA) | ok | ok |  |
@@ -390,15 +273,15 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Color a Dinosaur (USA) | ok | ok |  |
 | Columbus - Ougon no Yoake (Japan) | ok | ok |  |
 | Commando (USA) | ok | ok |  |
-| Conan (USA) | flagged | blank-end | one colour since frame 3602 |
+| Conan (USA) | ok | ok | one colour for the last 4 frames (a fade) |
 | Conflict (USA) | ok | ok |  |
-| Conquest of the Crystal Palace (USA) | flagged | blank-end | one colour since frame 3601 |
+| Conquest of the Crystal Palace (USA) | ok | ok | one colour for the last 5 frames (a fade) |
 | Contra (USA) | ok | ok |  |
-| Contra Force (USA) | flagged | blank-end | one colour since frame 3601 |
+| Contra Force (USA) | ok | ok | one colour for the last 5 frames (a fade) |
 | Cool World (USA) | ok | ok |  |
 | Cosmic Epsilon (Japan) (Famicom 3D System) | ok | ok |  |
-| Cosmic Wars (Japan) | flagged | blank-end | one colour since frame 3600 |
-| Cosmo Police Galivan (Japan) | flagged | blank-end | one colour since frame 3601 |
+| Cosmic Wars (Japan) | ok | ok | one colour for the last 6 frames (a fade) |
+| Cosmo Police Galivan (Japan) | ok | ok | one colour for the last 5 frames (a fade) |
 | Cowboy Kid (USA) | ok | ok |  |
 | Crackout (Europe) | ok | ok |  |
 | Crash 'n' the Boys - Street Challenge (USA) | ok | ok |  |
@@ -426,7 +309,7 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Day Dreamin' Davey (USA) | ok | ok |  |
 | Days of Thunder (USA) | ok | ok |  |
 | De-Block (Japan) | ok | ok |  |
-| Deadly Towers (USA) | flagged | blank-end | one colour since frame 3602 |
+| Deadly Towers (USA) | ok | ok | one colour for the last 4 frames (a fade) |
 | Deep Dungeon III - Yuushi e no Tabi (Japan) | ok | ok |  |
 | Deep Dungeon IV - Kuro no Youjutsushi (Japan) | ok | ok |  |
 | Defender II (USA) | ok | ok |  |
@@ -441,13 +324,13 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Devil Man (Japan) | ok | ok |  |
 | Devil World (Europe) | ok | ok |  |
 | Dick Tracy (USA) | ok | ok |  |
-| Die Hard (USA) | flagged | blank-end | one colour since frame 3604 |
+| Die Hard (USA) | ok | ok | one colour for the last 2 frames (a fade) |
 | Dig Dug (Japan) | ok | ok |  |
 | Dig Dug II - Trouble in Paradise (USA) | ok | ok |  |
 | Digger T. Rock - The Legend of the Lost City (USA) | ok | ok |  |
 | Digital Devil Story - Megami Tensei (Japan) | ok | ok |  |
 | Digital Devil Story - Megami Tensei II (Japan) (Rev 1) | ok | ok |  |
-| Dirty Harry (USA) | flagged | blank-end | one colour since frame 3603 |
+| Dirty Harry (USA) | ok | ok | one colour for the last 3 frames (a fade) |
 | Dokuganryuu Masamune (Japan) | ok | ok |  |
 | Don Doko Don (Japan) | ok | ok |  |
 | Don Doko Don 2 (Japan) | ok | ok |  |
@@ -508,7 +391,7 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Elevator Action (USA) | ok | ok |  |
 | Eliminator Boat Duel (USA) | ok | ok |  |
 | Elite (Europe) (En,Fr,De) | ok | ok |  |
-| Elnark no Zaihou (Japan) | flagged | blank-end | one colour since frame 3602 |
+| Elnark no Zaihou (Japan) | ok | ok | one colour for the last 4 frames (a fade) |
 | Elysion (Japan) | ok | ok |  |
 | Emoyan no 10 Bai Pro Yakyuu (Japan) | ok | ok |  |
 | Empereur, L' (USA) | ok | ok |  |
@@ -516,7 +399,7 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Esper Bouken Tai (Japan) | ok | ok |  |
 | Esper Dream 2 - Aratanaru Tatakai (Japan) | ok | ok |  |
 | Excitebike (Japan, USA) (En) | ok | ok |  |
-| Exciting Boxing (Japan) | flagged | blank-end | one colour since frame 3601 |
+| Exciting Boxing (Japan) | ok | ok | one colour for the last 5 frames (a fade) |
 | Exerion (Japan) (En) | ok | ok |  |
 | F-117A Stealth Fighter (USA) | ok | ok |  |
 | F-15 Strike Eagle (USA) | ok | ok |  |
@@ -539,19 +422,19 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Family Mahjong II - Shanghai e no Michi (Japan) | ok | ok |  |
 | Family Quiz - 4-nin wa Rival (Japan) | ok | ok |  |
 | Family School (Japan) | ok | ok |  |
-| Family Tennis (Japan) | flagged | blank-end | one colour since frame 3604 |
+| Family Tennis (Japan) | ok | ok | one colour for the last 2 frames (a fade) |
 | Family Trainer 10 - Rairai Kyonsees (Japan) | ok | ok |  |
 | Family Trainer 4 - Jogging Race (Japan) | ok | ok |  |
 | Family Trainer 5 - Meiro Daisakusen (Japan) | ok | ok |  |
 | Family Trainer 8 - Totsugeki! Fuuun Takeshi-jou (Japan) | ok | ok |  |
 | Family Trainer 9 - Fuuun Takeshi-jou 2 (Japan) | ok | ok |  |
-| Famista '89 - Kaimaku Ban!! (Japan) | flagged | blank-end | one colour since frame 3604 |
+| Famista '89 - Kaimaku Ban!! (Japan) | ok | ok | one colour for the last 2 frames (a fade) |
 | Famista '90 (Japan) | ok | ok |  |
 | Famista '91 (Japan) | ok | ok |  |
 | Famista '92 (Japan) | ok | ok |  |
 | Famista '93 (Japan) | ok | ok |  |
 | Famista '94 (Japan) | ok | ok |  |
-| Fantasy Zone (Japan) (Sunsoft) | flagged | blank-end | one colour since frame 3605 |
+| Fantasy Zone (Japan) (Sunsoft) | ok | ok | one colour for the last 1 frames (a fade) |
 | Fantasy Zone II - Opa-Opa no Namida (Japan) | ok | ok |  |
 | Faria - A World of Mystery & Danger! (USA) | ok | ok |  |
 | Faxanadu (USA) (Rev 1) | ok | ok |  |
@@ -586,7 +469,7 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Fox's Peter Pan & the Pirates - The Revenge of Captain Hook (USA) | ok | ok |  |
 | Frankenstein - The Monster Returns (USA) | ok | ok |  |
 | Freedom Force (USA) | ok | ok |  |
-| Friday the 13th (USA) | flagged | blank-end | one colour since frame 3601 |
+| Friday the 13th (USA) | ok | ok | one colour for the last 5 frames (a fade) |
 | Front Line (Japan) | ok | ok |  |
 | Fun House (USA) | ok | ok |  |
 | Fushigi no Umi no Nadia (Japan) | ok | ok |  |
@@ -604,32 +487,32 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Ganbare Goemon 2 (Japan) | ok | ok |  |
 | Ganbare Goemon Gaiden - Kieta Ougon Kiseru (Japan) (Rev 1) | ok | ok |  |
 | Ganbare Goemon Gaiden 2 - Tenka no Zaihou (Japan) | ok | ok |  |
-| Ganbare Goemon! - Karakuri Douchuu (Japan) | flagged | blank-end | one colour since frame 3602 |
+| Ganbare Goemon! - Karakuri Douchuu (Japan) | ok | ok | one colour for the last 4 frames (a fade) |
 | Ganbare Pennant Race! (Japan) | ok | ok |  |
 | Ganso Saiyuuki - Super Monkey Daibouken (Japan) | ok | ok |  |
 | Garfield no Isshukan (Japan) (En) | ok | ok |  |
 | Gargoyle's Quest II (USA) | ok | ok |  |
-| Garry Kitchen's Battletank (USA) | flagged | blank-end | one colour since frame 3602 |
+| Garry Kitchen's Battletank (USA) | ok | ok | one colour for the last 4 frames (a fade) |
 | Gauntlet (USA) | ok | ok |  |
 | Gauntlet II (USA) | ok | ok |  |
 | Gegege no Kitarou 2 - Youkai Gundan no Chousen (Japan) | ok | ok |  |
 | Geimos (Japan) | ok | ok |  |
 | Gekitotsu Yonku Battle (Japan) | ok | ok |  |
-| Gemfire (USA) | flagged | blank-end | one colour since frame 3435 |
+| Gemfire (USA) | ok | ok | one colour for the last 171 frames (a fade) |
 | Genghis Khan (USA) | ok | ok |  |
-| Genpei Touma Den - Computer Boardgame (Japan) | flagged | blank-end | one colour since frame 3602 |
+| Genpei Touma Den - Computer Boardgame (Japan) | ok | ok | one colour for the last 4 frames (a fade) |
 | George Foreman's KO Boxing (USA) | ok | ok |  |
-| Getsu Fuuma Den (Japan) | flagged | blank-end | one colour since frame 3600 |
+| Getsu Fuuma Den (Japan) | ok | ok | one colour for the last 6 frames (a fade) |
 | Ghost Lion (USA) | ok | ok |  |
 | Ghostbusters (USA) | ok | ok |  |
-| Ghostbusters II (USA) | flagged | blank-end | one colour since frame 3581 |
+| Ghostbusters II (USA) | ok | ok | one colour for the last 25 frames (a fade) |
 | Ghosts'n Goblins (USA) | ok | ok |  |
-| Ghoul School (USA) | flagged | blank-end | one colour since frame 3601 |
+| Ghoul School (USA) | ok | ok | one colour for the last 5 frames (a fade) |
 | Gimmi a Break - Shijou Saikyou no Quiz Ou Ketteisen (Japan) | ok | ok |  |
 | Gimmi a Break - Shijou Saikyou no Quiz Ou Ketteisen 2 (Japan) | ok | ok |  |
 | Ginga Eiyuu Densetsu (Japan) | ok | ok |  |
 | Ginga no Sannin (Japan) | ok | ok |  |
-| Goal! (USA) | flagged | blank-end | one colour since frame 3602 |
+| Goal! (USA) | ok | ok | one colour for the last 4 frames (a fade) |
 | Goal! Two (USA) | ok | ok |  |
 | Godzilla - Monster of Monsters! (USA) | ok | ok |  |
 | Godzilla 2 - War of the Monsters (USA) | ok | ok |  |
@@ -640,39 +523,39 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Golfkko Open (Japan) | ok | ok |  |
 | Golgo 13 - Top Secret Episode (USA) | ok | ok |  |
 | Gomoku Narabe (Japan) | ok | ok |  |
-| Goonies (Japan) | flagged | blank-end | one colour since frame 3603 |
-| Goonies II, The (USA) | flagged | blank-end | one colour since frame 3601 |
+| Goonies (Japan) | ok | ok | one colour for the last 3 frames (a fade) |
+| Goonies II, The (USA) | ok | ok | one colour for the last 5 frames (a fade) |
 | Gorby no Pipeline Daisakusen (Japan) | ok | ok |  |
 | Gorilla Man, The (Japan) | ok | ok |  |
 | Gotcha! - The Sport! (USA) | ok | ok |  |
 | Gozonji - Yaji Kita Chin Douchuu (Japan) | ok | ok |  |
-| Gradius (USA) | flagged | blank-end | one colour since frame 3601 |
+| Gradius (USA) | ok | ok | one colour for the last 5 frames (a fade) |
 | Gradius II (Japan) (En) | ok | ok |  |
 | Grand Master (Japan) | ok | ok |  |
 | Great Battle Cyber (Japan) | ok | ok |  |
-| Great Deal (Japan) (En) | flagged | blank-end | one colour since frame 3604 |
+| Great Deal (Japan) (En) | ok | ok | one colour for the last 2 frames (a fade) |
 | Great Waldo Search, The (USA) | ok | ok |  |
 | Greg Norman's Golf Power (USA) | ok | ok |  |
-| Gremlins 2 - The New Batch (USA) | flagged | blank-end | one colour since frame 3601 |
+| Gremlins 2 - The New Batch (USA) | ok | ok | one colour for the last 5 frames (a fade) |
 | Guardian Legend, The (USA) | ok | ok |  |
 | Guerrilla War (USA) | ok | ok |  |
 | Gumshoe (USA, Europe) | ok | ok |  |
 | Gun Nac (USA) | ok | ok |  |
-| Gun.Smoke (USA) | flagged | blank-end | one colour since frame 3600 |
+| Gun.Smoke (USA) | ok | ok | one colour for the last 6 frames (a fade) |
 | Gunhed - Aratanaru Tatakai (Japan) | ok | ok |  |
 | Gyrodine (Japan) | ok | ok |  |
 | Gyromite (World) | ok | ok |  |
 | Gyruss (USA) | ok | ok |  |
 | Haja no Fuuin (Japan) | ok | ok |  |
 | Hammerin' Harry (Europe) | ok | ok |  |
-| Hana no Star Kaidou (Japan) | flagged | blank-end | one colour since frame 3603 |
+| Hana no Star Kaidou (Japan) | ok | ok | one colour for the last 3 frames (a fade) |
 | Hanjuku Hero (Japan) | ok | ok |  |
 | Harlem Globetrotters (USA) | ok | ok |  |
 | Hatris (USA) | ok | ok |  |
 | Hayauchi Super Igo (Japan) (Rev 1) | ok | ok |  |
 | Heavy Barrel (USA) | ok | ok |  |
 | Heavy Shreddin' (USA) | ok | ok |  |
-| Heisei Tensai Bakabon (Japan) | flagged | blank-end | one colour since frame 3602 |
+| Heisei Tensai Bakabon (Japan) | ok | ok | one colour for the last 4 frames (a fade) |
 | Hello Kitty no Ohanabatake (Japan) | ok | ok |  |
 | Hello Kitty World (Japan) | ok | ok |  |
 | Heracles no Eikou - Toujin Makyou Den (Japan) | ok | ok |  |
@@ -696,7 +579,7 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Hollywood Squares (USA) | ok | ok |  |
 | Holy Diver (Japan) | ok | ok |  |
 | Home Alone (USA) (Rev 1) | ok | ok |  |
-| Home Alone 2 - Lost in New York (USA) | flagged | blank-end | one colour since frame 3601 |
+| Home Alone 2 - Lost in New York (USA) | ok | ok | one colour for the last 5 frames (a fade) |
 | Honoo no Toukyuuji - Dodge Danpei (Japan) | ok | ok |  |
 | Honoo no Toukyuuji - Dodge Danpei 2 (Japan) | ok | ok |  |
 | Honshougi - Naitou 9 Dan Shougi Hiden (Japan) | ok | ok |  |
@@ -712,7 +595,7 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Hydlide (USA) | ok | ok |  |
 | Hydlide 3 - Yami kara no Houmonsha (Japan) | ok | ok |  |
 | Hyokkori Hyoutan-jima - Nazo no Kaizokusen (Japan) | ok | ok |  |
-| Hyper Sports (Japan) (Rev 1) | flagged | blank-end | one colour since frame 3601 |
+| Hyper Sports (Japan) (Rev 1) | ok | ok | one colour for the last 5 frames (a fade) |
 | I Love Softball (Japan) | ok | ok |  |
 | Ice Climber (USA, Europe, Korea) (En) | ok | ok |  |
 | Ice Hockey (USA) | ok | ok |  |
@@ -727,7 +610,7 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Igo Shinan '93 (Japan) | ok | ok |  |
 | Igo Shinan '94 (Japan) | ok | ok |  |
 | Igo Shinan (Japan) | ok | ok |  |
-| Ikari III - The Rescue (USA) | flagged | blank-end | one colour since frame 3569 |
+| Ikari III - The Rescue (USA) | ok | ok | one colour for the last 37 frames (a fade) |
 | Ikari Warriors (USA) (Rev 1) | ok | ok |  |
 | Ikari Warriors II - Victory Road (USA) | ok | ok |  |
 | Ike Ike! Nekketsu Hockey-bu - Subette Koronde Dairantou (Japan) | ok | ok |  |
@@ -739,7 +622,7 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Indiana Jones and the Last Crusade (USA) (Taito) | ok | ok |  |
 | Indiana Jones and the Last Crusade (USA) (UBI Soft) | ok | ok |  |
 | Indiana Jones and the Temple of Doom (USA) (Rev 1) | ok | ok |  |
-| Indora no Hikari (Japan) | flagged | blank-end | one colour since frame 3603 |
+| Indora no Hikari (Japan) | ok | ok | one colour for the last 3 frames (a fade) |
 | Infiltrator (USA) | ok | ok |  |
 | Insector X (Japan) | ok | ok |  |
 | International Cricket (Australia) | ok | ok |  |
@@ -753,9 +636,9 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | J.League Fighting Soccer - The King of Ace Strikers (Japan) | ok | ok |  |
 | J.League Super Top Players (Japan) (Datach) | ok | ok |  |
 | J.League Winning Goal (Japan) | ok | ok |  |
-| Jack Nicklaus' Greatest 18 Holes of Major Championship Golf (USA) | flagged | blank-end | one colour since frame 3602 |
-| Jackal (USA) | flagged | blank-end | one colour since frame 3601 |
-| Jackie Chan's Action Kung Fu (USA) | flagged | blank-end | one colour since frame 3596 |
+| Jack Nicklaus' Greatest 18 Holes of Major Championship Golf (USA) | ok | ok | one colour for the last 4 frames (a fade) |
+| Jackal (USA) | ok | ok | one colour for the last 5 frames (a fade) |
+| Jackie Chan's Action Kung Fu (USA) | ok | ok | one colour for the last 10 frames (a fade) |
 | Jajamaru Gekimaden - Maboroshi no Kinmajou (Japan) | ok | ok |  |
 | Jajamaru Ninpou Chou (Japan) | ok | ok |  |
 | Jajamaru no Daibouken (Japan) | ok | ok |  |
@@ -778,7 +661,7 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Journey to Silius (USA) | ok | ok |  |
 | Joust (USA) | ok | ok |  |
 | Joy Mech Fight (Japan) | ok | ok |  |
-| Jumbo Ozaki no Hole in One Professional (Japan) | flagged | blank-end | one colour since frame 3603 |
+| Jumbo Ozaki no Hole in One Professional (Japan) | ok | ok | one colour for the last 3 frames (a fade) |
 | Jumpin' Kid - Jack to Mame no Ki Monogatari (Japan) | ok | ok |  |
 | Jungle Book, The (USA) | ok | ok |  |
 | Jurassic Park (USA) | ok | ok |  |
@@ -820,7 +703,7 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Kid Kool and the Quest for the Seven Wonder Herbs (USA) | ok | ok |  |
 | Kid Niki - Radical Ninja (USA) (Rev 1) | ok | ok |  |
 | Kidou Senshi Z Gundam - Hot Scramble (Japan) (Final Version) | ok | ok |  |
-| King Kong 2 - Ikari no Megaton Punch (Japan) | flagged | blank-end | one colour since frame 3601 |
+| King Kong 2 - Ikari no Megaton Punch (Japan) | ok | ok | one colour for the last 5 frames (a fade) |
 | King of Kings (Japan) | ok | ok |  |
 | King's Knight (USA) | ok | ok |  |
 | King's Quest V (USA) | ok | ok |  |
@@ -832,7 +715,7 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Klax (Japan) | ok | ok |  |
 | Knight Rider (USA) | ok | ok |  |
 | Konami Hyper Soccer (Europe) | ok | ok |  |
-| Konami Wai Wai World (Japan) | flagged | blank-end | one colour since frame 3600 |
+| Konami Wai Wai World (Japan) | ok | ok | one colour for the last 6 frames (a fade) |
 | Kouryuu Densetsu Villgust Gaiden (Japan) | ok | ok |  |
 | Koushien (Japan) | ok | ok |  |
 | Krion Conquest, The (USA) | ok | ok |  |
@@ -840,12 +723,12 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Kujaku Ou (Japan) | ok | ok |  |
 | Kujaku Ou II (Japan) | ok | ok |  |
 | Kung Fu (Japan, USA) (En) | ok | ok |  |
-| Kung-Fu Heroes (USA) | flagged | blank-end | one colour since frame 3602 |
+| Kung-Fu Heroes (USA) | ok | ok | one colour for the last 4 frames (a fade) |
 | Kunio-kun no Nekketsu Soccer League (Japan) | ok | ok |  |
 | Kurogane Hiroshi no Yosou Daisuki! - Kachiuma Densetsu (Japan) | ok | ok |  |
 | Kyonshiizu 2 (Japan) | ok | ok |  |
 | Kyoto Hana no Misshitsu Satsujin Jiken (Japan) | ok | ok |  |
-| Kyoto Ryuu no Tera Satsujin Jiken (Japan) | flagged | blank-end | one colour since frame 3602 |
+| Kyoto Ryuu no Tera Satsujin Jiken (Japan) | ok | ok | one colour for the last 4 frames (a fade) |
 | Kyouryuu Sentai Zyuranger (Japan) | ok | ok |  |
 | Kyuukyoku Harikiri Koushien (Japan) | ok | ok |  |
 | Kyuukyoku Harikiri Stadium - '88 Senshu Shin Data Version (Japan) | ok | ok |  |
@@ -854,7 +737,7 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Labyrinth (Japan) | ok | ok |  |
 | Lagrange Point (Japan) | ok | ok |  |
 | Lasalle Ishii no Child's Quest (Japan) | ok | ok |  |
-| Laser Invasion (USA) | flagged | blank-end | one colour since frame 3601 |
+| Laser Invasion (USA) | ok | ok | one colour for the last 5 frames (a fade) |
 | Last Action Hero (USA) | ok | ok |  |
 | Last Armageddon (Japan) | ok | ok |  |
 | Last Ninja, The (USA) | ok | ok |  |
@@ -866,11 +749,11 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Legend of Kage, The (USA) | ok | ok |  |
 | Legend of Prince Valiant, The (Europe) | ok | ok |  |
 | Legend of Zelda, The (USA) (Rev 1) | ok | ok |  |
-| Legendary Wings (USA) | flagged | blank-end | one colour since frame 3601 |
+| Legendary Wings (USA) | ok | ok | one colour for the last 5 frames (a fade) |
 | Legends of the Diamond - The Baseball Championship Game (USA) | ok | ok |  |
 | Lemmings (USA) | ok | ok |  |
 | Lethal Weapon (USA) | ok | ok |  |
-| Life Force (USA) | flagged | blank-end | one colour since frame 3601 |
+| Life Force (USA) | ok | ok | one colour for the last 5 frames (a fade) |
 | Lion King, The (Europe) | ok | ok |  |
 | Little League Baseball - Championship Series (USA) | ok | ok |  |
 | Little Magic (Japan) | ok | ok |  |
@@ -913,7 +796,7 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Majaventure - Mahjong Senki (Japan) | ok | ok |  |
 | Major League (Japan) | ok | ok |  |
 | Major League Baseball (USA) (Rev 1) | ok | ok |  |
-| Majou Densetsu II - Daimashikyou Galious (Japan) | flagged | blank-end | one colour since frame 3601 |
+| Majou Densetsu II - Daimashikyou Galious (Japan) | ok | ok | one colour for the last 5 frames (a fade) |
 | Maniac Mansion (Japan) | ok | ok |  |
 | Maniac Mansion (USA) | ok | ok |  |
 | Mappy (Japan) | ok | ok |  |
@@ -936,23 +819,23 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Mega Man 5 (USA) | ok | ok |  |
 | Mega Man 6 (USA) | ok | ok |  |
 | Meiji Ishin (Japan) | ok | ok |  |
-| Meikyuu no Tatsujin - Daimeiro (Japan) | flagged | blank-end | one colour since frame 3602 |
+| Meikyuu no Tatsujin - Daimeiro (Japan) | ok | ok | one colour for the last 4 frames (a fade) |
 | Meimon! Daisan Yakyuubu (Japan) | ok | ok |  |
 | Meimon! Takonishi Ouendan - Kouha 6 Nin Shuu (Japan) | ok | ok |  |
 | Meitantei Holmes - Kiri no London Satsujin Jiken (Japan) | ok | ok |  |
 | Meitantei Holmes - M kara no Chousenjou (Japan) | ok | ok |  |
-| Mendel Palace (USA) | flagged | blank-end | one colour since frame 3602 |
-| Metal Gear (USA) | flagged | blank-end | one colour since frame 3602 |
+| Mendel Palace (USA) | ok | ok | one colour for the last 4 frames (a fade) |
+| Metal Gear (USA) | ok | ok | one colour for the last 4 frames (a fade) |
 | Metal Max (Japan) | ok | ok |  |
 | Metal Slader Glory (Japan) | ok | ok |  |
 | Metal Storm (USA) | ok | ok |  |
 | MetalMech - Man & Machine (USA) | ok | ok |  |
-| Metro-Cross (Japan) | flagged | blank-end | one colour since frame 3601 |
+| Metro-Cross (Japan) | ok | ok | one colour for the last 5 frames (a fade) |
 | Metroid (USA) | ok | ok |  |
 | Mezase Pachi Pro - Pachio-kun (Japan) | ok | ok |  |
 | Mezase! Top Pro - Green ni Kakeru Yume (Japan) | ok | ok |  |
 | Michael Andretti's World GP (USA) | ok | ok |  |
-| Mickey Mousecapade (USA) | flagged | blank-end | one colour since frame 3601 |
+| Mickey Mousecapade (USA) | ok | ok | one colour for the last 5 frames (a fade) |
 | Mickey's Adventure in Numberland (USA) | ok | ok |  |
 | Mickey's Safari in Letterland (USA) | ok | ok |  |
 | Might & Magic - Secret of the Inner Sanctum (USA) | ok | ok |  |
@@ -968,7 +851,7 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Miracle Piano Teaching System, The (USA) | ok | ok |  |
 | Miracle Ropit's - 2100 Nen no Daibouken (Japan) | ok | ok |  |
 | Mirai Shinwa Jarvas (Japan) | ok | ok |  |
-| Mission - Impossible (USA) | flagged | blank-end | one colour since frame 3602 |
+| Mission - Impossible (USA) | ok | ok | one colour for the last 4 frames (a fade) |
 | Mississippi Satsujin Jiken (Japan) (Rev 1) | ok | ok |  |
 | Mito Koumon - Sekai Manyuu Ki (Japan) | ok | ok |  |
 | Mitsume ga Tooru (Japan) | ok | ok |  |
@@ -984,7 +867,7 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Monster Maker - 7 Tsu no Hihou (Japan) | ok | ok |  |
 | Monster Party (USA) | ok | ok |  |
 | Monster Truck Rally (USA) | ok | ok |  |
-| Moon Crystal (Japan) | flagged | blank-end | one colour since frame 3604 |
+| Moon Crystal (Japan) | ok | ok | one colour for the last 2 frames (a fade) |
 | Morita Shougi (Japan) | ok | ok |  |
 | Motocross Champion (Japan) | ok | ok |  |
 | Motor City Patrol (USA) | ok | ok |  |
@@ -993,7 +876,7 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Mouryou Senki Madara (Japan) | ok | ok |  |
 | Mr. Gimmick (Europe) | ok | ok |  |
 | Ms. Pac-Man (USA) (Namco) | ok | ok |  |
-| Mugen Senshi Valis (Japan) | flagged | blank-end | one colour since frame 3601 |
+| Mugen Senshi Valis (Japan) | ok | ok | one colour for the last 5 frames (a fade) |
 | Muppet Adventure - Chaos at the Carnival (USA) | ok | ok |  |
 | Murder Club - Honkaku Mystery Adventure (Japan) | ok | ok |  |
 | Musashi no Bouken (Japan) | ok | ok |  |
@@ -1005,7 +888,7 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Nakajima Satoru Kanshuu - F-1 Hero 2 (Japan) | ok | ok |  |
 | Nakayoshi to Issho (Japan) | ok | ok |  |
 | Namco Classic (Japan) | ok | ok |  |
-| Namco Classic II (Japan) | flagged | blank-end | one colour since frame 3602 |
+| Namco Classic II (Japan) | ok | ok | one colour for the last 4 frames (a fade) |
 | Namco Prism Zone - Dream Master (Japan) | ok | ok |  |
 | Namcot Mahjong III - Mahjong Tengoku (Japan) | ok | ok |  |
 | Nangoku Shirei!! - Spy vs Spy (Japan) | ok | ok |  |
@@ -1032,10 +915,10 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Niji no Silk Road (Japan) | ok | ok |  |
 | Ninja Crusaders (USA) | ok | ok |  |
 | Ninja Gaiden (USA) | ok | ok |  |
-| Ninja Gaiden II - The Dark Sword of Chaos (USA) | flagged | blank-end | one colour since frame 3601 |
-| Ninja Gaiden III - The Ancient Ship of Doom (USA) | flagged | blank-end | one colour since frame 3601 |
+| Ninja Gaiden II - The Dark Sword of Chaos (USA) | ok | ok | one colour for the last 5 frames (a fade) |
+| Ninja Gaiden III - The Ancient Ship of Doom (USA) | ok | ok | one colour for the last 5 frames (a fade) |
 | Ninja Hattori-kun - Ninja wa Syugyou de Gozaru no Maki (Japan) | ok | ok |  |
-| Ninja Jajamaru - Ginga Daisakusen (Japan) | flagged | blank-end | one colour since frame 3593 |
+| Ninja Jajamaru - Ginga Daisakusen (Japan) | ok | ok | one colour for the last 13 frames (a fade) |
 | Ninja Jajamaru-kun (Japan) | ok | ok |  |
 | Ninja Kid (USA) | ok | ok |  |
 | Ninja-kun - Ashura no Shou (Japan) | ok | ok |  |
@@ -1056,7 +939,7 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Oeka Kids - Anpanman to Oekaki Shiyou!! (Japan) | ok | ok |  |
 | Oishinbo - Kyuukyoku no Menu Sanbon Shoubu (Japan) | ok | ok |  |
 | Okkotoshi Puzzle - Tonjan! (Japan) | ok | ok |  |
-| Onyanko Town (Japan) | flagged | blank-end | one colour since frame 3566 |
+| Onyanko Town (Japan) | ok | ok | one colour for the last 40 frames (a fade) |
 | Operation Wolf (USA) | ok | ok |  |
 | Orb-3D (USA) | ok | ok |  |
 | Osomatsu-kun - Back to the Me no Deppa no Maki (Japan) | ok | ok |  |
@@ -1081,14 +964,14 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Palamedes (USA) | ok | ok |  |
 | Palamedes II - Star Twinkle, Hoshi no Mabataki (Japan) | ok | ok |  |
 | Panic Restaurant (USA) | ok | ok |  |
-| Paperboy (USA) | flagged | blank-end | one colour since frame 3605 |
+| Paperboy (USA) | ok | ok | one colour for the last 1 frames (a fade) |
 | Paperboy 2 (USA) | ok | ok |  |
 | Parallel World (Japan) | ok | ok |  |
 | Parasol Henbee (Japan) | ok | ok |  |
 | Parasol Stars - Rainbow Islands II (Europe) | ok | ok |  |
 | Paris-Dakar Rally Special (Japan) | ok | ok |  |
 | Parodius (Europe) | ok | ok |  |
-| Peepar Time (Japan) | flagged | blank-end | one colour since frame 3601 |
+| Peepar Time (Japan) | ok | ok | one colour for the last 5 frames (a fade) |
 | Penguin-kun Wars (Japan) | ok | ok |  |
 | Pennant League!! - Home Run Nighter (Japan) | ok | ok |  |
 | Pennant League, The - Home Run Nighter '90 (Japan) | ok | ok |  |
@@ -1131,19 +1014,19 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Puzslot (Japan) | ok | ok |  |
 | Puzznic (USA) | ok | ok |  |
 | Pyokotan no Daimeiro (Japan) | ok | ok |  |
-| Q-bert (USA) | flagged | blank-end | one colour since frame 3602 |
+| Q-bert (USA) | ok | ok | one colour for the last 4 frames (a fade) |
 | QIX (USA) | ok | ok |  |
 | Quarter Back Scramble (Japan) | ok | ok |  |
 | Quarth (Japan) | ok | ok |  |
 | R.B.I. Baseball (USA) | ok | ok |  |
 | R.C. Pro-Am (USA) (Rev 1) | ok | ok |  |
 | R.C. Pro-Am II (USA) | ok | ok |  |
-| Racer Mini Yonku - Japan Cup (Japan) | flagged | blank-end | one colour since frame 3601 |
+| Racer Mini Yonku - Japan Cup (Japan) | ok | ok | one colour for the last 5 frames (a fade) |
 | Racket Attack (USA) | ok | ok |  |
 | Rackets & Rivals (Europe) | ok | ok |  |
 | Rad Racer (USA) | ok | ok |  |
 | Rad Racer II (USA) | ok | ok |  |
-| Radac Tailor-Made (Japan) | flagged | blank-end | one colour since frame 3604 |
+| Radac Tailor-Made (Japan) | ok | ok | one colour for the last 2 frames (a fade) |
 | Radia Senki - Reimei Hen (Japan) | ok | ok |  |
 | Raid on Bungeling Bay (USA) | ok | ok |  |
 | Rainbow Islands (USA) | ok | ok |  |
@@ -1163,7 +1046,7 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Road Fighter (Europe) | ok | ok |  |
 | RoadBlasters (USA) | ok | ok |  |
 | Robin Hood - Prince of Thieves (USA) (Rev 1) | ok | ok |  |
-| Robo Warrior (USA) | flagged | blank-end | one colour since frame 3602 |
+| Robo Warrior (USA) | ok | ok | one colour for the last 4 frames (a fade) |
 | Robocco Wars (Japan) | ok | ok |  |
 | RoboCop (USA) | ok | ok |  |
 | RoboCop 2 (USA) (Rev 1) | ok | ok |  |
@@ -1185,13 +1068,13 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Rollergames (USA) | ok | ok |  |
 | Rolling Thunder (Japan) | ok | ok |  |
 | Romance of the Three Kingdoms (USA) | ok | ok |  |
-| Romance of the Three Kingdoms II (USA) | flagged | blank-end | one colour since frame 3602 |
+| Romance of the Three Kingdoms II (USA) | ok | ok | one colour for the last 4 frames (a fade) |
 | Romancia (Japan) | ok | ok |  |
 | Roundball - 2-on-2 Challenge (USA) | ok | ok |  |
 | Route-16 Turbo (Japan) | ok | ok |  |
 | RPG Jinsei Game (Japan) | ok | ok |  |
-| Rush'n Attack (USA) | flagged | blank-end | one colour since frame 3601 |
-| Rygar (USA) (Rev 1) | flagged | blank-end | one colour since frame 3601 |
+| Rush'n Attack (USA) | ok | ok | one colour for the last 5 frames (a fade) |
+| Rygar (USA) (Rev 1) | ok | ok | one colour for the last 5 frames (a fade) |
 | S.C.A.T. - Special Cybernetic Attack Team (USA) | ok | ok |  |
 | Saint Seiya - Ougon Densetsu (Japan) | ok | ok |  |
 | Saint Seiya - Ougon Densetsu Kanketsu Hen (Japan) | ok | ok |  |
@@ -1224,10 +1107,10 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | SD Hero Soukessen - Taose! Aku no Gundan (Japan) | ok | ok |  |
 | SD Keiji - Blader (Japan) | ok | ok |  |
 | SD Sengoku Bushou Retsuden (Japan) | ok | ok |  |
-| Section-Z (USA) | flagged | blank-end | one colour since frame 3603 |
+| Section-Z (USA) | ok | ok | one colour for the last 3 frames (a fade) |
 | Seicross (USA) | ok | ok |  |
 | Seikima II - Akuma no Gyakushuu! (Japan) | ok | ok |  |
-| Seirei Gari (Japan) | flagged | blank-end | one colour since frame 3600 |
+| Seirei Gari (Japan) | ok | ok | one colour for the last 6 frames (a fade) |
 | Seiryaku Simulation - Inbou no Wakusei - Shancara (Japan) | ok | ok |  |
 | Sekiryuuou (Japan) | ok | ok |  |
 | Sesame Street - 123 (USA) | ok | ok |  |
@@ -1279,7 +1162,7 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Snow Brothers (USA) | ok | ok |  |
 | Soccer (Japan, USA) (En) | ok | ok |  |
 | Soccer League - Winner's Cup (Japan) | ok | ok |  |
-| Solar Jetman - Hunt for the Golden Warpship (USA) | flagged | blank-end | one colour since frame 3601 |
+| Solar Jetman - Hunt for the Golden Warpship (USA) | ok | ok | one colour for the last 5 frames (a fade) |
 | Solomon's Key (USA) | ok | ok |  |
 | Solstice - The Quest for the Staff of Demnos (USA) | ok | ok |  |
 | Son Son (Japan) (En) | ok | ok |  |
@@ -1315,12 +1198,12 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Stealth ATF (USA) | ok | ok |  |
 | STED - Iseki Wakusei no Yabou (Japan) | ok | ok |  |
 | Stick Hunter - Exciting Ice Hockey (Japan) | ok | ok |  |
-| Stinger (USA) | flagged | blank-end | one colour since frame 3601 |
+| Stinger (USA) | ok | ok | one colour for the last 5 frames (a fade) |
 | Street Cop (USA) | ok | ok |  |
 | Street Fighter 2010 - The Final Fight (USA) | ok | ok |  |
 | Strider (USA) | ok | ok |  |
 | Sugoro Quest - Dice no Senshitachi (Japan) | ok | ok |  |
-| Sukeban Deka III (Japan) | flagged | blank-end | one colour since frame 3600 |
+| Sukeban Deka III (Japan) | ok | ok | one colour for the last 6 frames (a fade) |
 | Summer Carnival '92 - Recca (Japan) (En) | ok | ok |  |
 | Super Arabian (Japan) | ok | ok |  |
 | Super Black Onyx (Japan) | ok | ok |  |
@@ -1331,8 +1214,8 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Super Dyna'mix Badminton (Japan) | ok | ok |  |
 | Super Glove Ball (USA) | ok | ok |  |
 | Super Jeopardy! (USA) | ok | ok |  |
-| Super Mario Bros. (World) | flagged | blank-end | one colour since frame 3601 |
-| Super Mario Bros. 2 (USA) (Rev 1) | flagged | blank-end | one colour since frame 3602 |
+| Super Mario Bros. (World) | ok | ok | one colour for the last 5 frames (a fade) |
+| Super Mario Bros. 2 (USA) (Rev 1) | ok | ok | one colour for the last 4 frames (a fade) |
 | Super Mario Bros. 3 (USA) (Rev 1) | ok | ok |  |
 | Super Mogura Tataki!! - Pokkun Mogurar (Japan) | ok | ok |  |
 | Super Momotarou Dentetsu (Japan) | ok | ok |  |
@@ -1359,7 +1242,7 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Taito Grand Prix - Eikou e no License (Japan) | ok | ok |  |
 | Taiyou no Yuusha - Fighbird (Japan) | ok | ok |  |
 | Takahashi Meijin no Bouken-jima IV (Japan) | ok | ok |  |
-| Takahashi Meijin no Bugutte Honey (Japan) | flagged | blank-end | one colour since frame 3605 |
+| Takahashi Meijin no Bugutte Honey (Japan) | ok | ok | one colour for the last 1 frames (a fade) |
 | Takeda Shingen (Japan) | ok | ok |  |
 | Takeshi no Chousenjou (Japan) | ok | ok |  |
 | Takeshi no Sengoku Fuuunji (Japan) | ok | ok |  |
@@ -1374,17 +1257,17 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Tashiro Masashi no Princess ga Ippai (Japan) | ok | ok |  |
 | Tatakae! Chou Robot Seimeitai Transformers - Convoy no Nazo (Japan) | ok | ok |  |
 | Tatakae!! Rahmen Man - Sakuretsu Choujin 102 Gei (Japan) | ok | ok |  |
-| Tecmo Baseball (USA) | flagged | blank-end | one colour since frame 3604 |
+| Tecmo Baseball (USA) | ok | ok | one colour for the last 2 frames (a fade) |
 | Tecmo Bowl (USA) (Rev 1) | ok | ok |  |
-| Tecmo Cup - Soccer Game (USA) | flagged | blank-end | one colour since frame 3600 |
+| Tecmo Cup - Soccer Game (USA) | ok | ok | one colour for the last 6 frames (a fade) |
 | Tecmo NBA Basketball (USA) (NES-BK) (Rev 1) | ok | ok |  |
 | Tecmo Super Bowl (USA) | ok | ok |  |
 | Tecmo World Cup Soccer (Europe) | ok | ok |  |
 | Tecmo World Wrestling (USA) | ok | ok |  |
-| Teenage Mutant Ninja Turtles (USA) | flagged | blank-end | one colour since frame 3603 |
+| Teenage Mutant Ninja Turtles (USA) | ok | ok | one colour for the last 3 frames (a fade) |
 | Teenage Mutant Ninja Turtles - Tournament Fighters (USA) | ok | ok |  |
 | Teenage Mutant Ninja Turtles II - The Arcade Game (USA) | ok | ok |  |
-| Teenage Mutant Ninja Turtles III - The Manhattan Project (USA) | flagged | blank-end | one colour since frame 3601 |
+| Teenage Mutant Ninja Turtles III - The Manhattan Project (USA) | ok | ok | one colour for the last 5 frames (a fade) |
 | Tenchi o Kurau II - Shokatsu Koumei Den (Japan) (Rev 1) | ok | ok |  |
 | Tenka no Goikenban - Mito Koumon (Japan) | ok | ok |  |
 | Tenkaichi Bushi - Keru Naguuru (Japan) | ok | ok |  |
@@ -1417,16 +1300,16 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | To the Earth (USA) | ok | ok |  |
 | Toki (USA) | ok | ok |  |
 | Toki no Tabibito - Time Stranger (Japan) | ok | ok |  |
-| Tokoro-san no Mamoru mo Semeru mo (Japan) | flagged | blank-end | one colour since frame 3601 |
+| Tokoro-san no Mamoru mo Semeru mo (Japan) | ok | ok | one colour for the last 5 frames (a fade) |
 | Tom & Jerry - The Ultimate Game of Cat and Mouse! (USA) | ok | ok |  |
 | Tombs & Treasure (USA) | ok | ok |  |
-| Top Gun (USA) (Rev 1) | flagged | blank-end | one colour since frame 3601 |
+| Top Gun (USA) (Rev 1) | ok | ok | one colour for the last 5 frames (a fade) |
 | Top Gun - The Second Mission (USA) | ok | ok |  |
 | Top Rider (Japan) | ok | ok |  |
 | Top Striker (Japan) | ok | ok |  |
 | Total Recall (USA) | ok | ok |  |
 | Totally Rad (USA) | ok | ok |  |
-| Touchdown Fever (USA) | flagged | blank-end | one colour since frame 3605 |
+| Touchdown Fever (USA) | ok | ok | one colour for the last 1 frames (a fade) |
 | Touhou Kenbun Roku (Japan) | ok | ok |  |
 | Toukon Club (Japan) | ok | ok |  |
 | Toukyou Pachi-Slot Adventure (Japan) (Rev 1) | ok | ok |  |
@@ -1446,8 +1329,8 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Tsuru Pika Hagemaru - Mezase! Tsuru Seko no Akashi (Japan) | ok | ok |  |
 | Twin Cobra (USA) | ok | ok |  |
 | Twin Eagle (USA) | ok | ok |  |
-| TwinBee (Japan) | flagged | blank-end | one colour since frame 3604 |
-| TwinBee 3 - Poko Poko Daimaou (Japan) | flagged | blank-end | one colour since frame 3603 |
+| TwinBee (Japan) | ok | ok | one colour for the last 2 frames (a fade) |
+| TwinBee 3 - Poko Poko Daimaou (Japan) | ok | ok | one colour for the last 3 frames (a fade) |
 | Uchuu Keibitai SDF (Japan) | ok | ok |  |
 | Uchuusen Cosmo Carrier (Japan) | ok | ok |  |
 | Ufouria - The Saga (Europe) | ok | ok |  |
@@ -1460,7 +1343,7 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Ultraman Club - Supokon Fight! (Japan) (Datach) | ok | ok |  |
 | Ultraman Club 2 - Kaettekita Ultraman Club (Japan) | ok | ok |  |
 | Ultraman Club 3 - Matamata Shutsugeki!! Ultra Kyoudai (Japan) | ok | ok |  |
-| Uncanny X-Men, The (USA) | flagged | blank-end | one colour since frame 3601 |
+| Uncanny X-Men, The (USA) | ok | ok | one colour for the last 5 frames (a fade) |
 | Uncharted Waters (USA) | ok | ok |  |
 | Uninvited (USA) | ok | ok |  |
 | Untouchables, The (USA) (Rev 2) | ok | ok |  |
@@ -1472,12 +1355,12 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Vegas Connection - Casino kara Ai o Komete (Japan) | flagged | frozen | picture unchanged since frame 312 |
 | Vegas Dream (USA) | ok | ok |  |
 | Venus Senki - Back the City (Japan) | ok | ok |  |
-| Vice - Project Doom (USA) | flagged | blank-end | one colour since frame 3601 |
+| Vice - Project Doom (USA) | ok | ok | one colour for the last 5 frames (a fade) |
 | Videomation (USA) | ok | ok |  |
 | Volguard II (Japan) (En) | ok | ok |  |
-| Volleyball (USA, Europe) | flagged | blank-end | one colour since frame 3602 |
+| Volleyball (USA, Europe) | ok | ok | one colour for the last 4 frames (a fade) |
 | Wacky Races (USA) | ok | ok |  |
-| Wagyan Land (Japan) | flagged | blank-end | one colour since frame 3601 |
+| Wagyan Land (Japan) | ok | ok | one colour for the last 5 frames (a fade) |
 | Wagyan Land 2 (Japan) | ok | ok |  |
 | Wagyan Land 3 (Japan) | ok | ok |  |
 | Wai Wai World 2 - SOS!! Paseri Jou (Japan) | ok | ok |  |
@@ -1498,7 +1381,7 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Whomp 'Em (USA) | ok | ok |  |
 | Widget (USA) | ok | ok |  |
 | Wild Gunman (Japan, USA) (En) | ok | ok |  |
-| Willow (USA) | flagged | blank-end | one colour since frame 3601 |
+| Willow (USA) | ok | ok | one colour for the last 5 frames (a fade) |
 | Wily & Right no Rockboard - That's Paradise (Japan) | ok | ok |  |
 | Win, Lose or Draw (USA) | ok | ok |  |
 | Winter Games (USA) (Rev 1) | ok | ok |  |
@@ -1509,14 +1392,14 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Wizards & Warriors (USA) (Rev 1) | ok | ok |  |
 | Wizards & Warriors III - Kuros...Visions of Power (USA) | ok | ok |  |
 | Wolverine (USA) | ok | ok |  |
-| Woody Poko (Japan) | flagged | blank-end | one colour since frame 3602 |
+| Woody Poko (Japan) | ok | ok | one colour for the last 4 frames (a fade) |
 | World Boxing (Japan) | ok | ok |  |
 | World Champ (USA) | ok | ok |  |
 | World Class Track Meet (USA) (Rev 1) | ok | ok |  |
 | World Games (USA) | ok | ok |  |
 | Wrath of the Black Manta (USA) (Rev 1) | ok | ok |  |
 | Wrecking Crew (World) | ok | ok |  |
-| Wurm - Journey to the Center of the Earth! (USA) | flagged | blank-end | one colour since frame 3602 |
+| Wurm - Journey to the Center of the Earth! (USA) | ok | ok | one colour for the last 4 frames (a fade) |
 | WWF King of the Ring (USA) | ok | ok |  |
 | WWF WrestleMania (USA) | ok | ok |  |
 | WWF WrestleMania - Challenge (USA) | ok | ok |  |
@@ -1525,8 +1408,8 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Xevious - The Avenger (USA) | ok | ok |  |
 | Xexyz (USA) | ok | ok |  |
 | Yamamura Misa Suspense Series - Kyoto Zai-Tech Satsujin Jiken (Japan) | ok | ok |  |
-| Yasuda Fire & Marine - Safety Rally (Japan) (Not For Resale) | flagged | blank-end | one colour since frame 3601 |
-| Yie Ar Kung-Fu (Japan) (Rev 1.4) | flagged | blank-end | one colour since frame 3601 |
+| Yasuda Fire & Marine - Safety Rally (Japan) (Not For Resale) | ok | ok | one colour for the last 5 frames (a fade) |
+| Yie Ar Kung-Fu (Japan) (Rev 1.4) | ok | ok | one colour for the last 5 frames (a fade) |
 | Yo! Noid (USA) | ok | ok |  |
 | Yoshi (USA) | ok | ok |  |
 | Yoshi's Cookie (USA) | ok | ok |  |
@@ -1537,7 +1420,7 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Ys II - Ancient Ys Vanished - The Final Chapter (Japan) | ok | ok |  |
 | Ys III - Wanderers from Ys (Japan) | ok | ok |  |
 | Yu Yu Hakusho - Bakutou Ankoku Bujutsukai (Japan) (Datach) | ok | ok |  |
-| Yume Penguin Monogatari (Japan) | flagged | blank-end | one colour since frame 3601 |
+| Yume Penguin Monogatari (Japan) | ok | ok | one colour for the last 5 frames (a fade) |
 | Zanac (USA) | ok | ok |  |
 | Zelda II - The Adventure of Link (USA) | ok | ok |  |
 | Zen - Intergalactic Ninja (USA) | ok | ok |  |
@@ -1547,7 +1430,7 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Zoids 2 - Zenebas no Gyakushuu (Japan) | ok | ok |  |
 | Zoids Mokushiroku (Japan) | ok | ok |  |
 | Zombie Hunter (Japan) | ok | ok |  |
-| Zombie Nation (USA) | flagged | blank-end | one colour since frame 3588 |
+| Zombie Nation (USA) | ok | ok | one colour for the last 18 frames (a fade) |
 | Zunou Senkan Galg (Japan) (En) | ok | ok |  |
 
 ## Compared with reference libretro cores

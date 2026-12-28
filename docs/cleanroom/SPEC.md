@@ -586,3 +586,8 @@ All run from `C:\repos\nes` with at most 8 threads at below-normal priority (Nes
 | `NesTest nsftest`, `NesTest fdstest` | 1, 2, 4, 5, 6 |
 | `NesTest baseline check tools\NesTest\baselines\testroms.json` | all (290 test ROMs, RAM + screen hashes at frames 600/1800/3000) |
 | `NesTest baseline check tools\NesTest\baselines\library.json` | all (300 games incl. 4 RAMBO-1); needs the ROM library, read-only |
+
+## Errata
+
+Where games showed a public document wrong or incomplete, the finding, its evidence and the proposed correction are in
+`docs/site/errata.md` ("NES: RAMBO-1 IRQ reload value"). Nothing was sent to the documents' maintainers.

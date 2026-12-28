@@ -434,7 +434,7 @@ Test ROMs are fetched by `scripts/fetch-snes-testroms.sh` into `testroms/snes`. 
   inferred from Marko's Magic Football (unverified, SNESCORE.md and the [errata](../errata.md)).
 - DSP-1: rounding may differ in the last bit or two; the projection commands are derived from the manual's figures;
   Pilotwings' plane banks and circles without input (attitude matrix order unsettled, open); Ace o Nerae! was on a black
-  screen at the 60 s mark (SNESCHIPS.md).
+  screen at the 60 s mark when SNESCHIPS.md was written; the 2026-12-22 sweep (30 s) has it ok (unverified at 60 s).
 - DSP-2 command 0D (row scaling) has no public description and is done as nearest-pixel scaling (SNESCHIPS.md).
 - ST010 command 05 does nothing, so computer cars do not race in F1 ROC II (SNESCHIPS.md, `SnesSt010.cs`).
 - Cx4: the chip's timing is not modelled; Mega Man X3's boss fights were not reached by the test script (SNESCHIPS.md).

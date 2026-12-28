@@ -301,6 +301,7 @@ public sealed partial class GbaPpu
         int effect = _bldcnt >> 6 & 3;
         int first = _bldcnt & 0x3F, second = _bldcnt >> 8 & 0x3F;
         int eva = Math.Min(16, _bldalpha & 0x1F), evb = Math.Min(16, _bldalpha >> 8 & 0x1F), evy = Math.Min(16, _bldy & 0x1F);
+        bool track = Layers != null;
         var rgb = _rgb;
         for (int x = 0; x < 240; x++)
         {
@@ -328,19 +329,22 @@ public sealed partial class GbaPpu
                 }
             }
             ushort outc = c1;
+            bool used2 = false;
             if ((mask & 0x20) != 0)
             {
                 bool secondOk = (second & (1 << l2)) != 0 && l1 != l2;
-                if (l1 == 4 && _objSemi[x] && secondOk) outc = Blend(c1, c2, eva, evb);
+                if (l1 == 4 && _objSemi[x] && secondOk) { outc = Blend(c1, c2, eva, evb); used2 = true; }
                 else if ((first & (1 << l1)) != 0)
                 {
-                    if (effect == 1 && secondOk) outc = Blend(c1, c2, eva, evb);
+                    if (effect == 1 && secondOk) { outc = Blend(c1, c2, eva, evb); used2 = true; }
                     else if (effect == 2) outc = Brighten(c1, evy);
                     else if (effect == 3) outc = Darken(c1, evy);
                 }
             }
+            if (track) { _gWin1[x] = (byte)l1; _gWin2[x] = (byte)(used2 ? l2 : 5); }
             dst[x] = rgb[outc];
         }
+        if (track) LayerLine(bgEnable, objOn);
     }
 
     static ushort Blend(ushort a, ushort b, int eva, int evb)

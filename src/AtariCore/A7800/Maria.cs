@@ -7,7 +7,7 @@ namespace AtariCore;
 /// write mode and CTRL's read mode, the 25 colour registers, kangaroo mode, colour kill and the DMA's cost in CPU time.
 /// A line's graphics are built while DMA runs on the line before (the line buffer), as on the chip.
 /// </summary>
-public sealed class Maria
+public sealed partial class Maria
 {
     public const int Width = 320;
 
@@ -85,6 +85,7 @@ public sealed class Maria
     public int RunLine()
     {
         Array.Clear(Buffer);
+        if (_owner != null) LayerLineStart();
         int clocks = 16; // start-up
         int dl = DlAddress;
         for (int guard = 0; guard < 64; guard++)
@@ -117,6 +118,7 @@ public sealed class Maria
                 clocks += 8;
                 writeMode = _writeMode;
             }
+            _lKind = indirect ? 1 : 0;
             int x = hpos;
             if (!indirect)
             {
@@ -154,6 +156,7 @@ public sealed class Maria
             if (ZoneDli) Nmi = true;
         }
         else ZoneOffset--;
+        if (_owner != null) LayerLineEnd();
         return Math.Min(clocks, 420);
     }
 
@@ -210,6 +213,7 @@ public sealed class Maria
         if (c == 0 && !Kangaroo) return;
         byte v = c == 0 ? (byte)0 : (byte)(pal * 4 + c);
         Buffer[x * 2] = v; Buffer[x * 2 + 1] = v;
+        if (_owner != null) Own(x * 2, 2, v);
     }
 
     void Put160Full(int x, int pal, int c) => Put160(x, pal, c);
@@ -220,6 +224,7 @@ public sealed class Maria
         if (x >= Width) return;
         if (c == 0 && !Kangaroo) return;
         Buffer[x] = c == 0 ? (byte)0 : (byte)(pal * 4 + c);
+        if (_owner != null) Own(x, 1, Buffer[x]);
     }
 
     /// <summary>The colour byte of a line buffer entry.</summary>
