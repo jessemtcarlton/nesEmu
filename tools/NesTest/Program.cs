@@ -14,6 +14,7 @@ using NesCore;
 //   NesTest nsfwav <file.nsf> <track> <seconds> <out.wav> [--rate <hz>]   (render one NSF track (1-based) to a WAV)
 //   NesTest audiotest                                               (poke expansion-audio chips, check frequencies)
 //   NesTest accuracycoin <AccuracyCoin.nes> [--quiet] [--only <name>] [--shot out.png]   (all AccuracyCoin tests)
+//   NesTest chipstudio [--part pitch|mute|registers|taps|loop|song|export|midi|hostile] (chip debugger, loop, studio, MIDI; ChipStudioTest*.cs)
 //   NesTest musictest [--sweep <dir>]                             (music player: playlists, path rules, every format's engine, hostile rips; MusicTest*.cs)
 //   NesTest nsftest [--root <dir with testroms/>]                  (NSF/NSFe/NSF2 player: fixtures + blargg NSF builds)
 //   NesTest testsuite [--root <dir with testroms/>] [--serial]     (every machine-checkable test ROM, CI summary)
@@ -188,6 +189,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "menuaudit" => MenuScopeTest.Audit(args),
     "nsftest" => NsfTest.Run(args),
     "musictest" => MusicTest.Run(args),
+    "chipstudio" => ChipStudioTest.Run(args),
     "nsfprobe" => NsfTest.Probe(args),
     "gbtest" => GbTest.Run(args),
     "inspecttest" => InspectTest.Run(args),
