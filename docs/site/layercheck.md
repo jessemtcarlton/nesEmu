@@ -60,6 +60,12 @@ three statuses, after the existing ones (a crash or a blank screen still wins):
   screens, adventure games without sprites, the 5200's players left empty). Layers the hardware has no switch for are never
   "on".
 
+A flag looked at by eye and shown to be the game's own picture is listed with its reason in `LayerCheck.Explained`
+(`tools/NesTest/LayerCheck.cs`), by the game's exact No-Intro title and the exact flag; the sweeps pass it over (the game keeps
+the status it has without it) and keep it in the compat data as `explained`. Another dump, another game or another flag of the
+same game is still reported, and the baselines report every flag (they name no game). The list and its evidence are under
+[Triage](#triage-of-2026-12-28) below.
+
 The numbers are kept in the compat data (`layers` per game in `data/compat/<set>.json`), the flags are on the compatibility
 pages, and the baselines keep each game's flags: `NesTest baseline check` reports a flag that appears or goes away as a change.
 
@@ -71,7 +77,9 @@ use it, how long, and whether those games are flagged, so a mode only a few game
 - `NesTest layertest`: the bookkeeping; the three rules on made-up frames, each threshold tested on both sides (a fake core feeds
   the check: a sprite layer drawing 5% with 0% shown is hidden-layer, at 20% shown it is not, a "(behind ...)" part and a
   background never are; an empty background under 20% backdrop is layer-missing, at 5% backdrop it is not, a sprite layer never;
-  50% holes in 10 sampled frames is cutout, at 40% or over 9 frames it is not); the baseline `--update-flags` decision; the
+  50% holes in 10 sampled frames is cutout, at 40% or over 9 frames it is not); the explained list (a listed game's listed flag
+  is passed over and kept as "explained", another title, another flag and a run naming no game are still flagged; every listed
+  game has a reason and an entry on this page); the baseline `--update-flags` decision; the
   SuperGrafx regression (1941 Counter Attack must be flagged "cutout" with the VPC order sgxtech.txt gives, through the
   test-only switch `Pce.DocumentedVpcOrder`, and not with the corrected one); a sampled frame starting clean (Commodore 64 and
   VIC-20: the frame after a reported one reports the same counts); the Mega Drive's high-priority sprite holes (none without a
@@ -85,7 +93,9 @@ use it, how long, and whether those games are flagged, so a mode only a few game
   of main eab1aac, a shared machine) it took 70 s with the zip-only sets skipped and 80 s with every covered set unpacked under
   `NES_EXTRA_SETS`; exit code 0 when everything passed, 1 otherwise.
 - `NesTest layertest game <rom> [--seconds S] [--documented-vpc] [--film <dir> [--every N]]`: one game as the sweep runs it,
-  with the per-layer table and the modes; `--film` writes a picture every N frames, named with that frame's holes and least-shown
+  with the per-layer table, the modes and the flags passed over as explained (Super NES games get `snessweep`'s buttons, Start
+  then A every two seconds from frame 180, so a sweep's flag shows here; Game Boy Advance games get the default script, not
+  `gbatest`'s); `--film` writes a picture every N frames, named with that frame's holes and least-shown
   layer, and a contact sheet.
 - `NesTest compat <set> --no-layers`: the sweep without the check (for speed comparisons).
 - `NesTest baseline check <baseline.json> --no-layers`: the baseline without the check, so no flags are compared; a hash change
@@ -143,12 +153,12 @@ that used a mode: unverified for every other game of those sets.
 |---|---|---|---|
 | Mega Drive | Raiden Trad | hidden-layer: sprites | The attract mode's low-priority sprites sit behind a high-priority full-screen window on the title. Removed by the rename of the sprite layer to "sprites (behind high planes)" on this branch; the compat data still has the flag until the sweep is re-run (unverified). |
 | Mega Drive | VS Puyo Puyo Sun | hidden-layer: sprites | Low-priority sprites behind high-priority planes on the title and tutorial; the pictures are right. Removed by the same rename (unverified: compat data not re-swept). |
-| Super NES | Elfaria II | layer-missing: BG3 | BG3 is the text layer; no text box opens in the first 30 s. |
-| Super NES | Super Back to the Future Part II | layer-missing: BG2 | The game switches every layer on (also the empty OBJ priorities 1 and 2); logos and title are complete. |
+| Super NES | Elfaria II | layer-missing: BG3 | BG3 is the text layer; no text box opens in the first 30 s. Explained since 2026-12-28. |
+| Super NES | Super Back to the Future Part II | layer-missing: BG2 | The game switches every layer on (also the empty OBJ priorities 1 and 2); logos and title are complete. Explained since 2026-12-28. |
 | Game Boy Advance | Classic NES Series / Famicom Mini (Bomberman, Ice Climber, Xevious, Clu Clu Land, Makaimura, Palthena no Kagami) | layer-missing: BG0 | Not shown by the data: no GBA compat file is committed and the 2026-12-22 mode log does not list these games (unverified; the earlier note that Nintendo's NES emulator keeps BG0 on and empty is also unverified). |
-| Game Boy Advance | Mega Man Battle Network 4 Blue Moon | layer-missing: BG0 | In the 2026-12-22 mode log (30 s run); no GBA compat file is committed (unverified). An empty text layer during the intro. |
-| Game Boy | Mikeneko Holmes no Kishidou | layer-missing: BG | In the 2026-12-22 mode log (30 s run); the gb compat file is 2026-12-19 without figures (unverified). For the first 30 s the BG shows only colour 0 beside the text window. |
-| Game Boy Color | Bakukyuu Renpatsu!! Super B-Daman: Gekitan! Rising Valkyrie!! | layer-missing: BG | In the 2026-12-22 mode log (30 s run); the gbc compat file is 2026-12-19 without figures (unverified). A name-entry screen and portrait in the window and sprites; the BG shows only colour 0 in the first 30 s. |
+| Game Boy Advance | Mega Man Battle Network 4 Blue Moon | layer-missing: BG0 | In the 2026-12-22 mode log (30 s run); no GBA compat file is committed (unverified). An empty text layer during the intro. Not flagged by `layertest game` (30 s, the default script, 2026-12-28), so not in the explained list. |
+| Game Boy | Mikeneko Holmes no Kishidou | layer-missing: BG | In the 2026-12-22 mode log (30 s run); the gb compat file is 2026-12-19 without figures. For the first 30 s the BG shows only colour 0 beside the text window. Seen again 2026-12-28 (below) and explained. |
+| Game Boy Color | Bakukyuu Renpatsu!! Super B-Daman: Gekitan! Rising Valkyrie!! | layer-missing: BG | In the 2026-12-22 mode log (30 s run); the gbc compat file is 2026-12-19 without figures. A name-entry screen and portrait in the window and sprites; the BG shows only colour 0 in the first 30 s. Seen again 2026-12-28 (below) and explained. |
 
 ### After the merge of main eab1aac (2026-12-27)
 
@@ -204,3 +214,36 @@ Flags the tuning removed (each checked on a contact sheet):
 - Lynx "hidden-layer: sprites" (Tournament Cyberball): background-type sprites are the background.
 - Game Boy Advance and Super NES "layer-missing" for empty layers under full-screen layers (Tringo, Legends of Wrestling II,
   Soreyuke Ebisumaru and others): the backdrop rule.
+
+## Triage of 2026-12-28
+
+Branch layer-triage looked at every flag in the compat data and the mode logs: the 11 layer flags of the Super NES sweep of
+branch snes-fixes-2 (300 games, 30 s, 2026-12-28; main's 1,746-game file has no layer figures), the two Mega Drive flags (stale,
+removed by the rename above) and the Game Boy, Game Boy Color and Game Boy Advance games of the mode logs. Each game was run with
+`layertest game --film` (the sweep's buttons; every flag of the sweep was reproduced) and looked at on its contact sheet; for
+each empty or hidden layer a probe outside the repository read the PPU's map and tile addresses and VRAM through the debug
+viewers' interface (`ILayerInspector`, `Ppu.Vram`) and counted the map entries, their priority bits and whether the tiles they
+name hold any data, and replayed frames with layers hidden or the mode 1 BG3 priority ignored (`LayerView`). The question for
+each was whether the layer has content the picture loses (a core bug) or has none to show (the game's picture). **No core bug
+was found**: every flag is the game's picture, and all are in the explained list.
+
+| Set | Game | Flag | Evidence | Verdict |
+|---|---|---|---|---|
+| Super NES | Wizardry V - Heart of the Maelstrom (USA) | hidden-layer: OBJ (priority 3) | The castle picture is priority-3 sprites. On the roster screens (frames 1050-1650) BG3 is a full-screen window: 960 of its 1,024 map entries have the priority bit, its tiles are opaque (black and white), and the mode is 1 with BG3 on top ($2105 bit 3). Hiding BG3, or ignoring the mode 1 BG3 priority (View > Layers), shows the whole castle under the roster. | False alarm. fullsnes and the SNES development manual put mode 1's BG3 priority tiles in front of every sprite when $2105 bit 3 is set; the game covers the picture instead of switching the sprites off. |
+| Super NES | Paladin's Quest (USA) | layer-missing: BG1, BG2 | Title, menu and intro text are BG3 alone. For 100 s of the sweep's buttons BG1's and BG2's maps hold only tile 0 and their tile area ($0000) is all zero. With the default script (New Game) both draw the world by frame 3000 (a town with a text box at frame 6000). | False alarm: the layers have nothing until the game starts. |
+| Super NES | Shiroi Ring e - Twinkle Little Star (Japan) | layer-missing: BG1, BG3 | BG1 (sub screen only) has an all-zero tile area throughout. BG3 is a text canvas: 724 map entries name different tiles, none with data, until the menu (途中から, はじめから, 対戦) is written at frame 1830, 30 frames after the sweep's 30 s; it shows correctly then. | False alarm. |
+| Super NES | Spanky's Quest (USA) | layer-missing: BG3 | BG3's 64 x 64 map is all tile 0, empty, on the title; in a 150 s run BG3 draws 14 million pixels, 92% shown. | False alarm: the title does not use BG3. |
+| Super NES | Tintin - Prisoners of the Sun (Europe) (En,Fr,De,Es) | layer-missing: BG1 | The sweep's buttons leave the game on its language menu (flags in BG2); BG1's map is all tile 0 there. With the default script the game goes on and BG1 draws (693 map entries with data, frame 1800). | False alarm. |
+| Super NES | Yadamon - Wonderland Dreams (Japan) | layer-missing: BG3 | The title waits for its hand pointer to be moved onto it and pressed (Start does nothing); BG3 is a canvas of 148 priority entries whose tiles are blank. Moving the pointer with the d-pad and pressing A opens the file screen (ゆめのいずみ, FILE 1-3), where BG3 draws. | False alarm. |
+| Super NES | Daikaijuu Monogatari (Japan) (Rev 1) | layer-missing: BG3 (status "boots (blank at the end)") | BG3's map is one blank tile with the priority bit in all 2,048 entries during the dark intro; it draws in a 150 s run. | False alarm. |
+| Super NES | Genghis Khan II - Clan of the Gray Wolf (USA) | layer-missing: BG3 (status "boots (blank at the end)") | Logos and title (PUSH START); BG3's map is all tile 0; it draws in a 150 s run. | False alarm. |
+| Super NES | Mario Paint (Japan, USA) (En) | layer-missing: BG1, BG2 | The title's letters and Mario are sprites on the white backdrop; the game needs the mouse to go on. The same as the bs-set entries below. | False alarm. |
+| Super NES | Elfaria II - The Quest of the Meld (Japan), Super Back to the Future Part II (Japan) | layer-missing: BG3, BG2 | As in the table above; the pictures of 2026-12-28 are the same. | False alarm. |
+| Game Boy | Mikeneko Holmes no Kishidou (Japan) | layer-missing: BG | Reproduced; the scenes and text are complete in the window. | False alarm. |
+| Game Boy Color | Bakukyuu Renpatsu!! Super B-Daman - Gekitan! Rising Valkyrie!! (Japan) (SGB Enhanced) (GB Compatible) | layer-missing: BG | Reproduced; portrait, text and name entry complete in the window and sprites. | False alarm. |
+| Mega Drive | Raiden Trad, VS Puyo Puyo Sun | hidden-layer: sprites | In `data/compat/md.json` (2026-12-22) only: the rename of the low-priority sprite layer removed these flags; the set was not swept again (unverified). | Not listed (not raised any more). |
+
+The Super NES flags were checked on main's core (the Super NES changes of snes-fixes-2 are in the sound processor, the DMA and
+the CPU, not the PPU). `snessweep --list` of the 11 games with the list in place: every flag is passed over and each game keeps
+its status without it (below). The SNES compat data on main is not replaced: main's file is the 1,746-game sweep without layer
+figures, and the next sweep with the check (after snes-fixes-2 merges) writes the `explained` field.

@@ -62,6 +62,7 @@
     { "title": "Rumble not felt", "detail": "MBC5 rumble is exposed by the core but the apps do not use it.", "source": "src/GbCore/GameBoy.cs" },
     { "title": "DMG wave RAM starts at zero", "detail": "The power-on pattern of wave RAM is not modelled.", "source": "src/GbCore/GbApu.cs" },
     { "title": "Camera sensor registers simplified", "detail": "Gain, offset and Vref have no effect; the picture is written at the end of the capture.", "source": "docs/cleanroom/GBSENSORS.md" },
-    { "title": "55 test ROM failures", "detail": "gbtest reports 55 failures that are not listed in the repository.", "source": "commit 3ec274f" }
+    { "title": "55 test ROM failures", "detail": "gbtest reports 55 failures that are not listed in the repository.", "source": "commit 3ec274f" },
+    {"title": "Hidden-layer check false alarms (looked at)", "detail": "Mikeneko Holmes no Kishidou (Game Boy) and Bakukyuu Renpatsu!! Super B-Daman: Gekitan! Rising Valkyrie!! (Game Boy Color) draw their pictures in the window and sprites and leave the BG at colour 0 for the first 30 s, so the check says layer-missing: BG; seen again on 2026-12-28 and put in the check's explained list (tools/NesTest/LayerCheck.cs, layercheck.md).", "source": "docs/site/layercheck.md", "games": ["Mikeneko Holmes no Kishidou (Japan)", "Bakukyuu Renpatsu!! Super B-Daman - Gekitan! Rising Valkyrie!! (Japan) (SGB Enhanced) (GB Compatible)"]}
   ]
 }

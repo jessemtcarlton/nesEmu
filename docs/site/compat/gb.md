@@ -585,7 +585,7 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Midori no Makibaou (Japan) (SGB Enhanced) | ok | ok |  |
 | Mighty Morphin Power Rangers (USA, Europe) (SGB Enhanced) | ok | ok |  |
 | Mighty Morphin Power Rangers - The Movie (USA, Europe) (SGB Enhanced) | ok | ok |  |
-| Mikeneko Holmes no Kishidou (Japan) | ok | ok |  |
+| Mikeneko Holmes no Kishidou (Japan) | ok | ok | known issue: Hidden-layer check false alarms (looked at) |
 | Milon's Secret Castle (USA, Europe) | ok | ok |  |
 | Miner 2049er Starring Bounty Bob (USA) | ok | ok |  |
 | Minesweeper - Soukaitei (Japan) | ok | ok |  |
@@ -1165,7 +1165,7 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Baby Felix - Halloween (Europe) (En,Fr,De,Es,It,Nl) | ok | ok |  |
 | Backgammon (Europe) (En,Fr,De,Es) (GB Compatible) | ok | ok |  |
 | Bad Badtz-Maru Robo Battle (Japan) | ok | ok |  |
-| Bakukyuu Renpatsu!! Super B-Daman - Gekitan! Rising Valkyrie!! (Japan) (SGB Enhanced) (GB Compatible) | ok | ok |  |
+| Bakukyuu Renpatsu!! Super B-Daman - Gekitan! Rising Valkyrie!! (Japan) (SGB Enhanced) (GB Compatible) | ok | ok | known issue: Hidden-layer check false alarms (looked at) |
 | Bakusou Dekotora Densetsu GB Special - Otoko Dokyou no Tenka Touitsu (Japan) | ok | ok |  |
 | Bakuten Shoot Beyblade (Japan) | ok | ok |  |
 | Ballistic (USA) (GB Compatible) | ok | ok |  |

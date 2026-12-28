@@ -540,6 +540,7 @@ static partial class SnesTest
                 }
                 int frames = seconds * 60, colorful = 0;
                 var layers = checks[i] = LayerCheck.For(s);
+                if (layers != null) layers.Title = name;
                 var pictures = new HashSet<uint>();
                 for (int f = 1; f <= frames; f++)
                 {
