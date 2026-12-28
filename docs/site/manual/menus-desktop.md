@@ -422,9 +422,10 @@ status line ("No HD pack active" or "Active: <name> (<n>x, last frame <ms> ms)")
 |---|---|
 | Controllers, buttons & hotkeys… | the Controllers dialog ([Controls](controls.md)) |
 | Port 1, Port 2 | NES only: Controller, Zapper (mouse: left = shoot, right = shoot off-screen), Arkanoid paddle (mouse X, left click = button), Power Pad side A (keys 1-4 / Q-R / A-F), Power Pad side B (keys 1-4 / Q-R / A-F) |
-| Expansion port (Famicom) | NES only: None, Famicom 4-player adapter (players 3/4), Arkanoid paddle (Famicom), Family BASIC keyboard and Data Recorder, Bandai Hyper Shot (with the Zapper in port 2) |
+| Expansion port (Famicom) | NES only: None, Famicom 4-player adapter (players 3/4), Arkanoid paddle (Famicom), Family BASIC keyboard and Data Recorder, Bandai Hyper Shot (with the Zapper in port 2), Jissen Mahjong controller |
 | Four Score (4 players, NES) | NES only |
 | Choose devices by the game | NES only; on by default |
+| Datach barcode… | NES only; greyed out unless a Datach game runs: the barcode window (number, Swipe, Made-up number, Close; the cross-platform app lists the numbers swiped before under the box, the Windows app in its drop-down) ([Datach barcodes](controls.md#datach-barcodes)) |
 | Turbo rate (player 1: turbo A = S; turbo B = A) | 30, 20, 15, 10 presses / second (default 15). The caption names player 1's turbo bindings |
 | Autofire / autohold (TAS) | Autohold (held every frame) and Autofire (pressed every other frame), each with Player 1 ... (A, B, Select, Start, Up, Down, Left, Right); Autofire on odd frames (instead of even); Clear all |
 | Microphone: hold M (Famicom player 2 mic) | NES only: label naming the microphone key |
@@ -576,7 +577,7 @@ NES only:
 - Tools > **Cheats…**, **Lua Script Window…**, **TAS Editor…**
 - File > Movie > **TAS Editor…**
 - Input > **Port 1**, **Port 2**, **Expansion port (Famicom)**, **Four Score (4 players, NES)**, **Choose devices by the game**,
-  **Microphone**, the Family BASIC keyboard mode and **Tape**
+  **Microphone**, the Family BASIC keyboard mode, **Tape** and **Datach barcode…**
 - Emulation > **Vs. System DIP switches…** (greyed out unless a Vs. System game runs)
 
 ![The main window while a Mega Drive game runs: the menu bar has File, Emulation, View, Input, Tools, Netplay and Help](../img/manual/main-window-mega-drive.png)

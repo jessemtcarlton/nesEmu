@@ -12,22 +12,11 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input. Source: Nes
 
 | Status | Titles | Share |
 |---|---|---|
-| ok | 1386 | 99.6% |
-| flagged | 6 | 0.4% |
+| ok | 1392 | 100.0% |
+| flagged | 0 | 0.0% |
 | fails | 0 | 0.0% |
 | unsupported | 0 | 0.0% |
 | total | 1392 | |
-
-### Not ok
-
-| Title | Status | Check | Notes |
-|---|---|---|---|
-| Battle Rush - Build Up Robot Tournament (Japan) (Datach) | flagged | blank-end | one colour since frame 2446 |
-| Ide Yousuke Meijin no Jissen Mahjong (Japan) (Rev 1) | flagged | frozen | picture unchanged since frame 60 |
-| Ide Yousuke Meijin no Jissen Mahjong II (Japan) | flagged | frozen | picture unchanged since frame 44 |
-| Nintendo World Championships 1990 (USA) (Competition Cart) | flagged | frozen | picture unchanged since frame 16 |
-| Space Shadow (Japan) | flagged | frozen | picture unchanged since frame 6 |
-| Vegas Connection - Casino kara Ai o Komete (Japan) | flagged | frozen | picture unchanged since frame 312 |
 
 ### All titles (1392)
 
@@ -153,7 +142,7 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Battle Chess (USA) | ok | ok |  |
 | Battle Fleet (Japan) | ok | ok |  |
 | Battle of Olympus, The (USA) | ok | ok | one colour for the last 5 frames (a fade) |
-| Battle Rush - Build Up Robot Tournament (Japan) (Datach) | flagged | blank-end | one colour since frame 2446 |
+| Battle Rush - Build Up Robot Tournament (Japan) (Datach) | ok | ok |  |
 | Battle Stadium - Senbatsu Pro Yakyuu (Japan) | ok | ok |  |
 | Battle Storm (Japan) | ok | ok |  |
 | BattleCity (Japan) | ok | ok |  |
@@ -592,8 +581,8 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | I Love Softball (Japan) | ok | ok |  |
 | Ice Climber (USA, Europe, Korea) (En) | ok | ok |  |
 | Ice Hockey (USA) | ok | ok |  |
-| Ide Yousuke Meijin no Jissen Mahjong (Japan) (Rev 1) | flagged | frozen | picture unchanged since frame 60 |
-| Ide Yousuke Meijin no Jissen Mahjong II (Japan) | flagged | frozen | picture unchanged since frame 44 |
+| Ide Yousuke Meijin no Jissen Mahjong (Japan) (Rev 1) | ok | ok |  |
+| Ide Yousuke Meijin no Jissen Mahjong II (Japan) | ok | ok |  |
 | Idemitsu - Space College - Kikenbutsu no Yasashii Butsuri to Kagaku (Japan) | ok | ok |  |
 | Idol Hakkenden (Japan) | ok | ok |  |
 | Igo - Kyuu Roban Taikyoku (Japan) | ok | ok |  |
@@ -917,7 +906,7 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Ninja-kun - Ashura no Shou (Japan) | ok | ok |  |
 | Ninja-kun - Majou no Bouken (Japan) (Rev 1) | ok | ok |  |
 | Ninjara Hoi! (Japan) | ok | ok |  |
-| Nintendo World Championships 1990 (USA) (Competition Cart) | flagged | frozen | picture unchanged since frame 16 |
+| Nintendo World Championships 1990 (USA) (Competition Cart) | ok | ok |  |
 | Nintendo World Cup (USA) (Rev 1) | ok | ok |  |
 | Nishimura Kyoutarou Mystery - Blue Train Satsujin Jiken (Japan) | ok | ok |  |
 | Nishimura Kyoutarou Mystery - Super Express Satsujin Jiken (Japan) | ok | ok |  |
@@ -1163,7 +1152,7 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Space Harrier (Japan) | ok | ok |  |
 | Space Hunter (Japan) | ok | ok |  |
 | Space Invaders (Japan) | ok | ok |  |
-| Space Shadow (Japan) | flagged | frozen | picture unchanged since frame 6 |
+| Space Shadow (Japan) | ok | ok |  |
 | Space Shuttle Project (USA) | ok | ok |  |
 | Spartan X 2 (Japan) | ok | ok |  |
 | Spelunker (USA) | ok | ok |  |
@@ -1345,7 +1334,7 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Ushio to Tora - Shinen no Taiyou (Japan) | ok | ok |  |
 | Utsurun Desu. - Kawauso Hawaii e Iku (Japan) | ok | ok |  |
 | Valkyrie no Bouken - Toki no Kagi Densetsu (Japan) | ok | ok |  |
-| Vegas Connection - Casino kara Ai o Komete (Japan) | flagged | frozen | picture unchanged since frame 312 |
+| Vegas Connection - Casino kara Ai o Komete (Japan) | ok | ok |  |
 | Vegas Dream (USA) | ok | ok |  |
 | Venus Senki - Back the City (Japan) | ok | ok |  |
 | Vice - Project Doom (USA) | ok | ok | one colour for the last 5 frames (a fade) |
@@ -1432,8 +1421,8 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input, BIOS Auto (
 
 | Status | Titles | Share |
 |---|---|---|
-| ok | 197 | 98.5% |
-| flagged | 3 | 1.5% |
+| ok | 198 | 99.0% |
+| flagged | 2 | 1.0% |
 | fails | 0 | 0.0% |
 | unsupported | 0 | 0.0% |
 | total | 200 | |
@@ -1442,7 +1431,6 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input, BIOS Auto (
 
 | Title | Status | Check | Notes |
 |---|---|---|---|
-| Konamic Ice Hockey (Japan) | flagged | frozen | picture unchanged since frame 572 |
 | Tanigawa Kouji no Shougi Shinan II - Meijin e no Michi - Shinban Tsumeshougi - Tsugi no Itte (Japan) (Disk Writer) | flagged | frozen | picture unchanged since frame 337 |
 | Tantei Jinguuji Saburou - Kiken na Futari - Kouhen (Japan) | flagged | frozen | picture unchanged since frame 337 |
 
@@ -1554,7 +1542,7 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input, BIOS Auto (
 | Kinnikuman - Kinnikusei Oui Soudatsusen (Japan) (Rev 1) (Disk Writer) | ok | ok |  |
 | Knight Lore - Majou no Ookami Otoko (Japan) | ok | ok |  |
 | Knight Move (Japan) (Rev 1) (Disk Writer) | ok | ok |  |
-| Konamic Ice Hockey (Japan) | flagged | frozen | picture unchanged since frame 572 |
+| Konamic Ice Hockey (Japan) | ok | ok |  |
 | Konamic Tennis (Japan) | ok | ok | one colour for the last 4 frames (a fade) |
 | Koneko Monogatari - The Adventures of Chatran (Japan) | ok | ok |  |
 | Link no Bouken - The Legend of Zelda 2 (Japan) (Rev 1) (Collector's Edition) | ok | ok |  |

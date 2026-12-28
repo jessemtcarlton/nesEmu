@@ -44,6 +44,50 @@ Each entry gives:
 
 ---
 
+## NES: the Datach barcode reader's level and speed
+
+- **Document**: NESdev wiki, "INES Mapper 157", the read register at $6000-$7FFF ("Serial data out from Barcode scanner").
+- **Says**: the scanner "just returns a sequence of light and dark periods from a one-dimesional barcode"; the page gives no
+  polarity, no level for an empty reader and no speed.
+- **Shown**: D3 reads 1 while light (a space or the quiet zone) is under the sensor and 0 while dark (a bar) is; with no card
+  it reads 0. With an empty reader reading 1 the games sit in their reading loop for good; with light as 0 they never answer a
+  swipe. The games take a module (the narrowest bar) of about 1700 to 4500 CPU cycles (Dragon Ball Z: not at 1500 or 5200),
+  either direction, and need a light quiet zone before the bars (8 modules work, 5 do not). Seen black-box: swipes of EAN-13
+  numbers at the games' card prompts, with these settings varied one at a time.
+- **Evidence**:
+  - Dragon Ball Z - Gekitou Tenkaichi Budoukai, SD Gundam - Gundam Wars, J.League Super Top Players, Ultraman Club - Supokon
+    Fight! and Yu Yu Hakusho - Bakutou Ankoku Bujutsukai show a character, team or schedule after a swipe at their card
+    prompt; each takes some numbers and ignores others (which numbers is not documented).
+  - Repeat: `NesTest datachtest <folder of the NES set>`; change `DatachBarcode.Level` (swap 1 and 0) or `CyclesPerModule`
+    (1500 or 5200) and the games stop answering.
+- **Proposed correction**: add "D3 is 1 while the sensor sees light (white) and 0 while it sees a bar; with no card in the
+  slot it reads 0. The games accept a swipe at roughly 1700-4500 CPU cycles per module, in either direction, with a light
+  quiet zone before the bars. (Seen in five Datach games; unverified on hardware.)"
+- **In BeamRacer**: `src/NesCore/DatachBarcode.cs` (`Level`, `CyclesPerModule = 2500`, `QuietModules = 12`); spec in
+  `docs/cleanroom/SPEC.md` section 7e.
+- **Confidence**: likely. Five games agree; no hardware measurement.
+- **Status**: drafted (2026-12-28).
+
+---
+
+## NES: the Jissen Mahjong controller's read order
+
+- **Document**: NESdev wiki, "Jissen Mahjong controller", the rows read from $4017 D1.
+- **Says**: "Row 2 returns: H, G, F, E, D, C, B, A" (and row 1 "<empty>, <empty>, N, ... I", row 3 "<empty>, Ron, ... Start,
+  Select"), without saying in words whether the list is in read order.
+- **Shown**: the lists are in read order: the first read of row 3 is the empty bit and Start is the seventh. Read the other way
+  round (Select first), neither Ide Yousuke Meijin no Jissen Mahjong game leaves its title screen on Start; read as listed,
+  both do. Seen black-box with the compat sweep's Start on the controller.
+- **Evidence**: `NesTest compat` on both games (the sweep notes press the controller's Start): "ok", the first game deals a
+  hand. `NesTest inputtest` ("mahjong: row 3 = empty, Ron second ... Select eighth") holds the order.
+- **Proposed correction**: add "Each list is in read order: the first $4017 read returns the first entry." (Rows 1 and 2 follow
+  by the same reading; only row 3 is confirmed by the games.)
+- **In BeamRacer**: `src/NesCore/JissenMahjong.cs` (`RowBits`); spec in `docs/cleanroom/SPEC.md` section 7d.
+- **Confidence**: likely (row 3 confirmed by two games; the tile rows unverified).
+- **Status**: drafted (2026-12-28).
+
+---
+
 ## NES: VRC5 kanji translation counts from $20
 
 - **Document**: NESdev wiki, "NES 2.0 Mapper 547", Character Translation Operation, the code comment on `row` and `col`.

@@ -32,11 +32,11 @@ static partial class CompatTest
     /// <summary>Per game (the file name without its extension): the start the scripted pad cannot do, and its source.</summary>
     static readonly Dictionary<string, (SweepStart Start, string Source)> NesSweepNotes = new(StringComparer.Ordinal)
     {
-        // its title screen waits for Start on controller 2 (seen in the game: Start on controller 1 does nothing there)
+        // its title screen waits for Start on controller 2 (its manual); with it Super Mario Bros. starts in the sweep
         ["Nintendo World Championships 1990 (USA) (Competition Cart)"] = (static (int f, Nes _, ref PortInput p) =>
         {
             if (f >= 240 && f % 600 < 8) p.Pad2 |= Controller.Start;
-        }, "the title screen; seen in the game"),
+        }, "its manual: Start on controller 2"),
         // its name screen wants a name registered and chosen (seen in the game): Start, STORY, Down to "register", A, one letter,
         // Down 4 and Right 7 to (END), A, then Up, A and A to choose it, Start; the scripted pad takes over after that
         ["Vegas Connection - Casino kara Ai o Komete (Japan)"] = (static (int f, Nes _, ref PortInput p) =>
