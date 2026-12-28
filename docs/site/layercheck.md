@@ -263,3 +263,35 @@ Series - Bomberman and Metroid and Back to Stone it also drew the whole map with
 | Back to Stone, Mario Tennis - Power Tour, Samurai Evolution - Oukoku Geist, Touhai Densetsu Akagi, Wizardry Summoner | layer-missing: one or two BGs | No cell in view names a tile with data at any of the three frames (Back to Stone's BG3 has tiles only below line 160). | False alarm (explained). |
 | Konchuu Monster - Battle Master, Battle Stadium | layer-missing: BG0 | After the title both stay for 90 s on a frame with an empty black window and an empty text box (also on the console's BIOS); BG0 names one blank tile. The game sits in a loop with only the game pak and DMA 0 interrupts enabled and the serial port in multiplayer mode. | Not explained: the flag points at a real stop. Its cause is not known (unverified). |
 
+The explained list holds these titles exactly as the set names them (the check matches each title on this page):
+
+- Classic NES Series - Bomberman
+- Classic NES Series - Castlevania
+- Classic NES Series - Donkey Kong
+- Classic NES Series - Dr. Mario
+- Classic NES Series - Excitebike
+- Classic NES Series - Ice Climber
+- Classic NES Series - Metroid
+- Classic NES Series - Pac-Man
+- Classic NES Series - Super Mario Bros.
+- Classic NES Series - The Legend of Zelda
+- Classic NES Series - Xevious
+- Classic NES Series - Zelda II - The Adventure of Link
+- Famicom Mini 08 - Mappy
+- Famicom Mini 11 - Mario Bros.
+- Famicom Mini 12 - Clu Clu Land
+- Famicom Mini 13 - Balloon Fight
+- Famicom Mini 14 - Wrecking Crew
+- Famicom Mini 16 - Dig Dug
+- Famicom Mini 17 - Takahashi Meijin no Bouken-jima
+- Famicom Mini 18 - Makaimura
+- Famicom Mini 21 - Super Mario Bros. 2
+- Famicom Mini 22 - Nazo no Murasame Jou
+- Famicom Mini 24 - Hikari Shinwa - Palthena no Kagami
+- Famicom Mini 27 - Famicom Tantei Club - Kieta Koukeisha - Zen, Kouhen
+- Famicom Mini 28 - Famicom Tantei Club Part II - Ushiro ni Tatsu Shoujo - Zen, Kouhen
+- Famicom Mini 30 - SD Gundam World - Gachapon Senshi Scramble Wars
+- Megaman - Battle Network 4 - Blue Moon
+- Megaman - Battle Network 4 - Red Sun
+- Touhai Densetsu Akagi - Yami ni Mai Orita Tensai
+
