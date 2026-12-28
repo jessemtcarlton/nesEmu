@@ -163,6 +163,13 @@ panel, OPTION, FORMAT, YES) formatted it. Watched: the sub CPU's writes to and r
   on a blank RAM returns carry set, d0 = 2, d1 = 1 (the BIOS manual's "not formatted").
 - BRMFORMAT (function 6) writes only the last 64 bytes: eleven `_` and 00 00 00 00 40, then 00 7D four times and eight
   zeros, then `SEGA_CD_ROM`, 00 01 00 00 00, then `RAM_CARTRIDGE___`. BRMSTAT then reports 7Dh (125) free blocks.
+- 2026-12-28, Eye of the Beholder's calls on that formatted RAM (`scdprobe --calls`, which prints the results and names the
+  display string at a1 when it is SEGA_CD_ROM or BEAMRACERRAM, without printing bytes): BRMINIT returns carry clear, d0 = 2,
+  d1 = 12 and SEGA_CD_ROM (and a 0) at a1; BRMSERCH of a missing file carry set, d0 = d1 = 0; BRMSTAT 7Dh (125) free blocks, no
+  file, SEGA_CD_ROM at a1. The built-in BIOS answered BRMINIT with d0 = 1, its own name at a1, BRMSERCH without touching d0 /
+  d1 and BRMSTAT with 120 blocks, and the game reported its internal RAM unformatted. It now gives Sega's answers (d0 = 2 is
+  the size in 4 KB units: a 64 KB RAM cartridge gave 10h, below; what d1 = 12 counts is open) and 125 blocks (BeamRacer's
+  layout, under "BeamRacer's own designs"); the game goes on to its intro.
 - So with an original BIOS a blank backup RAM is given that empty layout before the sub CPU's first read (`MegaCd.PrepareBram`),
   as a console's RAM is formatted once; otherwise Sonic CD, Shining Force CD and others stop on "backup RAM not
   initialized" and some games cannot reach the control panel. A RAM holding a file is never touched (a BeamRacer-layout RAM with
@@ -252,9 +259,12 @@ watched, and what is written here is what they showed (unverified on hardware).
     same. That matches the BIOS manual's BRMINIT answer "cs: no RAM" (_BURAM's function numbers, called from the main CPU),
     and the routine traded command words with the sub CPU while it ran. Which RAM it reaches (the internal one through the sub
     CPU, or a RAM cartridge; none was in) is open. The built-in BIOS answers every call that way (carry set, D0 = D1 = 0, the
-    other flags clear) and writes nothing, so these games cannot save through it under the built-in BIOS (Eye of the Beholder
-    then reports its internal backup RAM unformatted and offers to go on without saves). Before, the slot held an RTE and the
-    games crashed.
+    other flags clear) and writes nothing. Before, the slot held an RTE and the games crashed. 2026-12-28: with a 64 KB RAM
+    cartridge in (`scdprobe --cartram 64`) Eye of the Beholder's BRMINIT through FFFDAEh returned carry set, D0 = 10h and
+    D1 = 1 (the manual's "not formatted") after about 30 frames, A0 moved on: so FFFDAEh is the RAM cartridge's backup RAM
+    call, and with no cartridge "no RAM" is Sega's own answer. Eye of the Beholder's "internal backup RAM is not formatted"
+    came from the sub CPU's _BURAM answers, not from here (above, "Backup RAM under Sega's BIOS"). The built-in BIOS has no
+    RAM cartridge service yet: with a cartridge in it still answers "no RAM" (open).
 - **Other entries (280h-3FFh)**: the built-in BIOS answers them with a line-A opcode and returns at once, as if empty
   (`scdprobe` lists the ones a disc calls). 300h-33Fh hold the built-in BIOS's own RTE, 308h and default vertical interrupt.
   With the routines above no disc of the collection calls an entry the built-in BIOS lacks in its first 30 s (scdprobe's
@@ -337,8 +347,15 @@ The discs of the user's collection (read-only, never copied) were looked at as d
 ## BeamRacer's own designs
 
 - The backup RAM layout of the built-in BIOS (Sega's is not in these documents): 128 blocks of 64 bytes; block 127 holds the
-  signature "BEAMRACER-BRAM01"; blocks 120-126 a directory of 28 sixteen-byte entries (11-byte name, mode byte 00h / FFh,
-  first block, block count, big-endian); blocks 0-119 the files, packed on write. A protected-mode file keeps 32 bytes a block,
+  signature "BEAMRACER-BRAM02" and, in the byte after it, the directory's size in blocks (two at least); the directory's
+  sixteen-byte entries (11-byte name, mode byte 00h / FFh, first block, block count, big-endian) fill block 126, then 125 and
+  down, four a block; the files are packed from block 0 up to the directory. The ninth file's entry takes a third block from
+  the top of the data (the files are moved down first), and a block of four free entries at the bottom of the directory is
+  given back when a file is deleted. An empty RAM has 125 blocks free, the number Sega's BIOS reports for its own empty RAM:
+  Eye of the Beholder reports a RAM with fewer free blocks as "not formatted" (with 120, the first layout's count, it did;
+  with 125 it went on). The first layout ("BEAMRACER-BRAM01", until 2026-12-28: a fixed directory of 28 entries in blocks
+  120-126, 120 data blocks) is converted when the built-in BIOS first uses the RAM, its entries moved to the new directory
+  and its files left where they are; under an original BIOS such a RAM is treated as before. A protected-mode file keeps 32 bytes a block,
   written twice. An original BIOS sees this RAM as unformatted (and its files are not visible to the built-in BIOS). The
   built-in BIOS formats the RAM at power-on when it has no file in it: all zero, or Sega's empty layout (below) and nothing else.
   A RAM in Sega's layout with a save keeps it for Sega's BIOS, and the built-in BIOS's file calls find no file in it and write

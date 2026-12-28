@@ -338,6 +338,7 @@ public sealed partial class MegaCd
         _ledMode = 0; _lastHeader = 0; _hleStatusLow = 0;
         // a RAM with no file in it (all zero, or Sega's empty layout) gets BeamRacer's layout; one holding a save in Sega's
         // layout is left as it is for Sega's BIOS
+        BramUpgrade();
         if (!BramFormatted() && (BramBlank() || BramSegaEmpty())) BramFormat();
     }
 

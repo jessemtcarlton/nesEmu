@@ -218,6 +218,7 @@ static class SegaCdTest
             failed += SaveLayouts(dir, verbose);
             failed += SegaCdHostTest.Run(dir, verbose);
             failed += BootRoutines(dir, verbose);
+            failed += BuiltInBackupRam(dir, verbose);
         }
         finally
         {
@@ -352,7 +353,7 @@ static class SegaCdTest
             Array.Clear(cd.BackupRam);
             SegaTail.CopyTo(cd.BackupRam.AsSpan(0x1FC0));
             md.PowerOn();
-            Check(System.Text.Encoding.ASCII.GetString(cd.BackupRam, 0x1FC0, 16) == "BEAMRACER-BRAM01" && cd.BackupRam.AsSpan(0, 0x1FC0).IndexOfAnyExcept((byte)0) < 0,
+            Check(System.Text.Encoding.ASCII.GetString(cd.BackupRam, 0x1FC0, 16) == "BEAMRACER-BRAM02" && cd.BackupRam.AsSpan(0, 0x1FC0).IndexOfAnyExcept((byte)0) < 0,
                 "an empty RAM in Sega's layout is formatted for the built-in BIOS at power-on");
             md.CloseDiscs();
         }
@@ -408,7 +409,7 @@ static class SegaCdTest
             var cd = md.Mcd!;
             Array.Clear(cd.BackupRam);
             var (returned, carry, _) = CallBuram(md, 6);
-            Check(returned && !carry && System.Text.Encoding.ASCII.GetString(cd.BackupRam, 0x1FC0, 16) == "BEAMRACER-BRAM01",
+            Check(returned && !carry && System.Text.Encoding.ASCII.GetString(cd.BackupRam, 0x1FC0, 16) == "BEAMRACER-BRAM02",
                 "BRMFORMAT formats a blank backup RAM under the built-in BIOS");
             md.CloseDiscs();
         }
@@ -420,7 +421,7 @@ static class SegaCdTest
             Array.Clear(cd.BackupRam);
             SegaTail.CopyTo(cd.BackupRam.AsSpan(0x1FC0));
             var (returned, carry, _) = CallBuram(md, 6);
-            Check(returned && !carry && System.Text.Encoding.ASCII.GetString(cd.BackupRam, 0x1FC0, 16) == "BEAMRACER-BRAM01"
+            Check(returned && !carry && System.Text.Encoding.ASCII.GetString(cd.BackupRam, 0x1FC0, 16) == "BEAMRACER-BRAM02"
                 && cd.BackupRam.AsSpan(0, 0x1FC0).IndexOfAnyExcept((byte)0) < 0,
                 "BRMFORMAT formats Sega's empty layout under the built-in BIOS (nothing else in the RAM)");
             md.CloseDiscs();
@@ -510,6 +511,82 @@ static class SegaCdTest
         cpu.SetSR(0x2700); cpu.PC = 0x5F16; cpu.Refill(); cpu.Stopped = false;
         for (int f = 0; f < 5 && cpu.PC != park; f++) md.RunFrame();
         return (cpu.PC == park, (cpu.SR & 1) != 0, cpu.D[0]);
+    }
+
+    /// <summary>The built-in BIOS's _BURAM answers as Sega's BIOS gave them on Eye of the Beholder's calls (scdprobe --calls,
+    /// docs/cleanroom/SEGACD.md "Backup RAM"): BRMINIT d0 = 2 (8 KB), d1 = 12 and SEGA_CD_ROM at a1; BRMSTAT 125 free blocks on an
+    /// empty RAM; BRMSERCH of a missing file d0 = d1 = 0 with carry. BeamRacer's layout: a directory that takes one more block
+    /// from the data for the ninth file and gives it back when the file goes, and a RAM in the first layout (BRAM01) converted
+    /// with its file kept.</summary>
+    static int BuiltInBackupRam(string dir, bool verbose)
+    {
+        int failed = 0;
+        void Check(bool ok, string what)
+        {
+            if (!ok) failed++;
+            if (!ok || verbose) Console.WriteLine($"  {(ok ? "ok  " : "FAIL")} {what}");
+        }
+        using var disc = CdImage.Open(Path.Combine(dir, "BRTEST.iso"));
+        var md = new Md { DiscardOutput = true, McdBiosOverride = McdBios.BuiltIn };
+        md.LoadDisc(disc, "BRTEST.iso");
+        var cd = md.Mcd!;
+        CallBuram(md, 1); // the test program runs to its end first
+        var prg = cd.ProgramRam;
+        const uint nameAt = 0x7F000, bufAt = 0x7E000, dispAt = 0x7FD00;
+        (bool returned, bool carry, uint d0, uint d1) Call(uint fn, uint d1 = 0)
+        {
+            const uint park = 0x7FE00, stack = 0x7FF00;
+            prg[park] = 0x60; prg[park + 1] = 0xFE;
+            prg[stack] = 0x00; prg[stack + 1] = 0x07; prg[stack + 2] = 0xFE; prg[stack + 3] = 0x00;
+            var cpu = cd.Sub;
+            cpu.D[0] = fn; cpu.D[1] = d1; cpu.A[0] = nameAt; cpu.A[1] = fn is 0 or 1 ? dispAt : bufAt; cpu.A[7] = stack;
+            cpu.SetSR(0x2700); cpu.PC = 0x5F16; cpu.Refill(); cpu.Stopped = false;
+            for (int f = 0; f < 5 && cpu.PC != park; f++) md.RunFrame();
+            return (cpu.PC == park, (cpu.SR & 1) != 0, cpu.D[0], cpu.D[1]);
+        }
+        void Name(string n, int blocks)
+        {
+            var b = System.Text.Encoding.ASCII.GetBytes(n.PadRight(11, '\0'));
+            b.CopyTo(prg, (int)nameAt);
+            prg[nameAt + 11] = 0; prg[nameAt + 12] = (byte)(blocks >> 8); prg[nameAt + 13] = (byte)blocks;
+        }
+        Array.Clear(cd.BackupRam);
+        var fmt = Call(6);
+        var init = Call(0);
+        bool display = System.Text.Encoding.ASCII.GetString(prg, (int)dispAt, 12) == "SEGA_CD_ROM\0";
+        Check(fmt.returned && !fmt.carry && init.returned && !init.carry && (init.d0 & 0xFFFF) == 2 && (init.d1 & 0xFFFF) == 12 && display,
+            $"BRMINIT on a formatted RAM: d0 2, d1 12, SEGA_CD_ROM at a1 ({init.d0:X}, {init.d1:X}, display {(display ? "ok" : "other")})");
+        var stat = Call(1);
+        Check(stat.returned && !stat.carry && (stat.d0 & 0xFFFF) == 125 && (stat.d1 & 0xFFFF) == 0, $"BRMSTAT on an empty RAM: 125 blocks free, no file ({stat.d0 & 0xFFFF}, {stat.d1 & 0xFFFF})");
+        Name("NOSUCHFILE", 0);
+        var serch = Call(2, 0x1234);
+        Check(serch.returned && serch.carry && serch.d0 == 0 && (serch.d1 & 0xFFFF) == 0, $"BRMSERCH of a missing file: d0 0, d1 0, carry ({serch.d0:X}, {serch.d1:X})");
+        // nine files of 10 blocks: the ninth takes a third directory block
+        for (int i = 0; i < 10 * 64; i++) prg[bufAt + i] = unchecked((byte)(i * 7 + 1));
+        bool wrote = true;
+        for (int k = 0; k < 8; k++) { Name($"FILE{k}", 10); wrote &= !Call(4).carry; }
+        int free8 = (int)(Call(1).d0 & 0xFFFF);
+        Name("FILE8", 10); wrote &= !Call(4).carry;
+        int free9 = (int)(Call(1).d0 & 0xFFFF);
+        Check(wrote && free8 == 125 - 80 && free9 == 125 - 90 - 1, $"the ninth file takes a directory block from the data (free {free8}, then {free9})");
+        Name("FILE8", 0); bool del = !Call(5).carry;
+        int freeDel = (int)(Call(1).d0 & 0xFFFF);
+        Name("FILE3", 10); Array.Clear(prg, (int)bufAt, 640); bool read = !Call(3).carry && prg[bufAt + 5] == (byte)(5 * 7 + 1) && prg[bufAt + 639] == unchecked((byte)(639 * 7 + 1));
+        Check(del && freeDel == 125 - 80 && read, $"deleting the ninth gives the block back ({freeDel}), the others read back");
+        // the first layout, a fixed directory of 28 entries at block 120 and the data from block 0: converted at the first call
+        Array.Clear(cd.BackupRam);
+        var bram = cd.BackupRam;
+        "BEAMRACER-BRAM01"u8.CopyTo(bram.AsSpan(0x1FC0));
+        "OLDSAVE"u8.CopyTo(bram.AsSpan(120 * 64));
+        bram[120 * 64 + 13] = 3; bram[120 * 64 + 15] = 2; // blocks 3-4
+        for (int i = 0; i < 128; i++) bram[3 * 64 + i] = (byte)(0xA0 + i);
+        Name("OLDSAVE", 2); Array.Clear(prg, (int)bufAt, 128);
+        bool oldRead = !Call(3).carry && prg[bufAt] == 0xA0 && prg[bufAt + 127] == unchecked((byte)(0xA0 + 127));
+        var oldStat = Call(1);
+        Check(oldRead && System.Text.Encoding.ASCII.GetString(bram, 0x1FC0, 16) == "BEAMRACER-BRAM02" && (oldStat.d0 & 0xFFFF) == 123 && (oldStat.d1 & 0xFFFF) == 1,
+            $"a RAM in the first layout is converted, its file kept (free {oldStat.d0 & 0xFFFF}, files {oldStat.d1 & 0xFFFF})");
+        md.CloseDiscs();
+        return failed;
     }
 
     /// <summary>Sega's empty layout (the last 64 bytes of the internal RAM as Sega's BIOS formats it; the same bytes as

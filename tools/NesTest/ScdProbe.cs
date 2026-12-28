@@ -136,7 +136,8 @@ static class ScdProbe
         }
         // --calls: every sub-CPU call of the BIOS manual's entry points _BURAM (5F16h), _CDBOOT (5F1Ch), _CDBIOS (5F22h) with
         // d0-d1 / a0-a1, and _BURAM's results when it returns (d0, d1, carry) with the backup RAM it read
-        uint buramReturn = uint.MaxValue;
+        uint buramReturn = uint.MaxValue, buramA1 = 0;
+        int buramFn = -1;
         var bramReads = new SortedSet<uint>();
         if (calls && pcStop == uint.MaxValue)
         {
@@ -146,12 +147,20 @@ static class ScdProbe
                 var s = mcd.Sub;
                 if (pc == buramReturn)
                 {
-                    Console.WriteLine($"f{frame}   returns d0 {s.D[0]:X8} d1 {s.D[1]:X8} carry {s.SR & 1}; read {string.Join(' ', bramReads.Select(x => x.ToString("X6")).Take(40))}");
+                    // BRMINIT's 12-byte display string at a1, named when it is one of the two layouts' IDs (no bytes printed)
+                    string id = "";
+                    if (buramFn is 0 or 1)
+                    {
+                        var b = new byte[12];
+                        for (int k = 0; k < 12; k++) b[k] = (byte)mcd.Read8(buramA1 + (uint)k);
+                        id = b.AsSpan().SequenceEqual("SEGA_CD_ROM\0"u8) ? ", a1 holds SEGA_CD_ROM" : b.AsSpan().SequenceEqual("BEAMRACERRAM"u8) ? ", a1 holds BEAMRACERRAM" : ", a1 holds neither ID";
+                    }
+                    Console.WriteLine($"f{frame}   returns d0 {s.D[0]:X8} d1 {s.D[1]:X8} carry {s.SR & 1}{id}; read {string.Join(' ', bramReads.Select(x => x.ToString("X6")).Take(40))}");
                     buramReturn = uint.MaxValue;
                     bramReads.Clear();
                 }
                 if (pc is not (0x5F16 or 0x5F1C or 0x5F22)) return;
-                if (pc == 0x5F16) buramReturn = (uint)(mcd.Read16(s.A[7]) << 16 | mcd.Read16(s.A[7] + 2));
+                if (pc == 0x5F16) { buramReturn = (uint)(mcd.Read16(s.A[7]) << 16 | mcd.Read16(s.A[7] + 2)); buramFn = (int)(s.D[0] & 0xFFFF); buramA1 = s.A[1]; }
                 Console.WriteLine($"f{frame} {(pc == 0x5F16 ? "_BURAM" : pc == 0x5F22 ? "_CDBIOS" : "_CDBOOT")} d0 {s.D[0]:X4} d1 {s.D[1]:X8} a0 {s.A[0]:X6} a1 {s.A[1]:X6}");
             };
         }
@@ -253,6 +262,14 @@ static class ScdProbe
                     return found.Count == 0 ? ", not a register's value" : ": " + string.Join(", ", found.Distinct().Take(4));
                 }
                 Console.WriteLine($"f{frame} returned: D {string.Join(' ', c.D.Select(x => x.ToString("X8")))} A {string.Join(' ', c.A.Select(x => x.ToString("X8")))} SR {c.SR:X4}");
+                // the backup RAM call's display string at the call's A1, named when it is a layout's ID (no bytes printed)
+                if ((romDiff & 0xFFFFFF) == 0xFFFDAE && callRegs.Length > 1 && (callRegs[1] & 0xFFFFFF) >= 0xFF0000)
+                {
+                    int at = (int)(callRegs[1] & 0xFFFF);
+                    var b = new byte[12];
+                    for (int k = 0; k < 12; k++) b[k] = ramView.Peek((at + k) & 0xFFFF);
+                    Console.WriteLine(b.AsSpan().SequenceEqual("SEGA_CD_ROM\0"u8) ? "  A1 holds SEGA_CD_ROM" : b.AsSpan().SequenceEqual("RAM_CARTRIDG"u8) ? "  A1 holds RAM_CARTRIDG.." : "  A1 holds neither ID");
+                }
                 for (int i = 0; i < 24; i++) if (md.Vdp.Regs[i] != vdpBefore[i]) Console.WriteLine($"  VDP reg {i:X2}: {vdpBefore[i]:X2} -> {md.Vdp.Regs[i]:X2}");
                 for (int i = 0; i < 0x10000;)
                 {

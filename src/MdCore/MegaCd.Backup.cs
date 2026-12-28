@@ -6,14 +6,20 @@ namespace MdCore;
 // Backup RAM. The internal 8 KB (the sub CPU's FE0001h-FE3FFFh, odd bytes) and the optional RAM cartridge (the main CPU's
 // 400001h size code, 600001h-6FFFFFh data on odd bytes, 7FFFFFh bit 0 write enable). The built-in BIOS's _BURAM functions keep
 // files in BeamRacer's own layout of the internal RAM, written down in docs/cleanroom/SEGACD.md: 128 blocks of 64 bytes, the
-// last one a signature, the seven before it a directory of 28 entries (name, mode, first block, blocks), the rest data. A file in
-// protected mode keeps 32 bytes a block, written twice. Sega's own layout is not documented in the manuals BeamRacer follows, so
+// last one a signature and the directory's size, the blocks below it a directory of 16-byte entries (name, mode, first block,
+// blocks; two blocks at least, more taken from the top of the data as files are added), the rest data from block 0. An empty RAM
+// has 125 blocks free, as Sega's BIOS reports its own. A file in protected mode keeps 32 bytes a block, written twice. Sega's own layout is not documented in the manuals BeamRacer follows, so
 // files written here are not readable by an original BIOS's backup RAM manager and the other way round; a game sees only the
 // _BURAM functions and does not notice.
 public sealed partial class MegaCd
 {
-    const int BramBlock = 64, BramBlocks = 128, BramDirFirst = 120, BramDataBlocks = 120, BramEntries = 28;
-    static readonly byte[] BramSignature = "BEAMRACER-BRAM01"u8.ToArray();
+    const int BramBlock = 64, BramBlocks = 128, BramDirMin = 2;
+    /// <summary>The layout's signature at the start of block 127; the byte after it holds the directory's size in blocks.</summary>
+    static readonly byte[] BramSignature = "BEAMRACER-BRAM02"u8.ToArray();
+    /// <summary>The first layout (until 2026-12-28): a fixed directory of 28 entries in blocks 120-126, 120 data blocks. A RAM in it
+    /// is converted when the built-in BIOS first uses it (<see cref="BramUpgrade"/>), its files kept where they are.</summary>
+    static readonly byte[] BramSignatureV1 = "BEAMRACER-BRAM01"u8.ToArray();
+    const int BramSizeAt = (BramBlocks - 1) * BramBlock + 16;
 
     // the RAM cartridge
     byte[] _cartRam;
@@ -62,6 +68,21 @@ public sealed partial class MegaCd
     {
         Array.Clear(_bram);
         BramSignature.CopyTo(_bram, (BramBlocks - 1) * BramBlock);
+        _bram[BramSizeAt] = BramDirMin;
+    }
+
+    /// <summary>A RAM in the first layout (<see cref="BramSignatureV1"/>) to the current one: its used entries to the first
+    /// slots of the new directory, the data blocks (0-119) left as they are.</summary>
+    void BramUpgrade()
+    {
+        if (!_bram.AsSpan((BramBlocks - 1) * BramBlock, BramSignatureV1.Length).SequenceEqual(BramSignatureV1)) return;
+        var entries = new List<byte[]>();
+        for (int i = 0; i < 28; i++)
+            if (_bram[120 * BramBlock + i * 16] != 0) entries.Add(_bram.AsSpan(120 * BramBlock + i * 16, 16).ToArray());
+        Array.Clear(_bram, 120 * BramBlock, 8 * BramBlock);
+        BramSignature.CopyTo(_bram, (BramBlocks - 1) * BramBlock);
+        _bram[BramSizeAt] = (byte)Math.Max(BramDirMin, (entries.Count + 3) / 4);
+        for (int i = 0; i < entries.Count; i++) entries[i].CopyTo(_bram, EntryAt(i));
     }
 
     // ---------------------------------------------------------------- Sega's layout (an original BIOS)
@@ -92,7 +113,14 @@ public sealed partial class MegaCd
     }
 
     /// <summary>The RAM is in BeamRacer's layout with no file in it (a format, or the files deleted).</summary>
-    bool BramFormattedEmpty() => BramFormatted() && BramFiles() == 0;
+    bool BramFormattedEmpty()
+    {
+        if (BramFormatted()) return BramFiles() == 0;
+        // the first layout: its 28 entries at block 120
+        if (!_bram.AsSpan((BramBlocks - 1) * BramBlock, BramSignatureV1.Length).SequenceEqual(BramSignatureV1)) return false;
+        for (int i = 0; i < 28; i++) if (_bram[120 * BramBlock + i * 16] != 0) return false;
+        return true;
+    }
 
     /// <summary>With an original BIOS, a RAM with no file in it (all zero, or BeamRacer's layout with no file) gets Sega's empty
     /// layout when the sub CPU first reads it, as a console's RAM is formatted once (games otherwise stop on "backup RAM not
@@ -106,7 +134,15 @@ public sealed partial class MegaCd
         SegaBramEmpty.CopyTo(_bram, _bram.Length - SegaBramEmpty.Length);
     }
 
-    int EntryAt(int i) => BramDirFirst * BramBlock + i * 16;
+    /// <summary>The directory's size in blocks (at least two; the blocks below block 127).</summary>
+    int BramDirBlocks => Math.Clamp((int)_bram[BramSizeAt], BramDirMin, BramBlocks - 2);
+    /// <summary>The directory's entries: four a block.</summary>
+    int BramEntries => BramDirBlocks * 4;
+    /// <summary>The blocks the files can use (from block 0 up to the directory).</summary>
+    int BramDataBlocks => BramBlocks - 1 - BramDirBlocks;
+
+    /// <summary>Entry i: block 126 holds entries 0-3, block 125 entries 4-7 and so on down.</summary>
+    int EntryAt(int i) => (BramBlocks - 2 - i / 4) * BramBlock + i % 4 * 16;
     bool EntryUsed(int i) => _bram[EntryAt(i)] != 0;
     int EntryStart(int i) => _bram[EntryAt(i) + 12] << 8 | _bram[EntryAt(i) + 13];
     int EntryBlocks(int i) => _bram[EntryAt(i) + 14] << 8 | _bram[EntryAt(i) + 15];
@@ -154,6 +190,18 @@ public sealed partial class MegaCd
         }
     }
 
+    /// <summary>Gives the directory's lowest blocks back to the data while their four entries are all free (two blocks stay).</summary>
+    void BramShrinkDirectory()
+    {
+        while (BramDirBlocks > BramDirMin)
+        {
+            int first = BramEntries - 4;
+            if (EntryUsed(first) || EntryUsed(first + 1) || EntryUsed(first + 2) || EntryUsed(first + 3)) break;
+            Array.Clear(_bram, (BramBlocks - 1 - BramDirBlocks) * BramBlock, BramBlock);
+            _bram[BramSizeAt] = (byte)(BramDirBlocks - 1);
+        }
+    }
+
     int BramAllocate(int blocks)
     {
         if (blocks > BramFree()) return -1;
@@ -179,6 +227,7 @@ public sealed partial class MegaCd
         int fn = (int)(D(0) & 0xFFFF);
         uint a0 = Sub.A[0], a1 = Sub.A[1];
         Carry(false);
+        BramUpgrade();
         // in Sega's layout (an original BIOS's RAM, with its saves) a file call finds nothing and writes nothing
         if (fn is 2 or 3 or 4 or 5 or 7 or 8 && !BramFormatted())
         {
@@ -187,17 +236,21 @@ public sealed partial class MegaCd
             Carry(true);
             return;
         }
+        // BRMINIT's and BRMSTAT's 12-byte display string: Sega's BIOS gives SEGA_CD_ROM and a 0 there (scdprobe --calls, which
+        // names the ID without printing it), and Eye of the Beholder reports the RAM unformatted with any other
         void Display()
         {
-            var s = "BEAMRACERRAM"u8;
+            var s = "SEGA_CD_ROM\0"u8;
             for (int i = 0; i < 12; i++) Write8(a1 + (uint)i, s[i]);
         }
         switch (fn)
         {
-            case 0: // BRMINIT
+            case 0: // BRMINIT: d0 the RAM's size in 4 KB units (2 for the internal 8 KB, as Sega's BIOS answers: 10h for a 64 KB
+                    // cartridge), and when it is not formatted d1 = 1 and carry set
                 Display();
-                if (BramFormatted()) SetDw(0, 1);
-                else { SetDw(0, 0); SetDw(1, 1); Carry(true); }
+                SetDw(0, 2);
+                if (!BramFormatted()) { SetDw(1, 1); Carry(true); }
+                else SetDw(1, 12); // as Sega's BIOS left d1 on its formatted RAM (Eye of the Beholder's call; what 12 counts is open)
                 break;
             case 1: // BRMSTAT
                 Display();
@@ -208,7 +261,8 @@ public sealed partial class MegaCd
             case 2: // BRMSERCH
                 {
                     int i = FindEntry(ReadName(a0));
-                    if (i < 0) { Carry(true); break; }
+                    // not found: d0 and d1 0, carry set (Sega's BIOS, Eye of the Beholder's search on an empty RAM)
+                    if (i < 0) { SetDw(0, 0); SetDw(1, 0); Carry(true); break; }
                     SetDw(0, EntryBlocks(i));
                     SetD(1, D(1) & 0xFFFFFF00 | (EntryProtected(i) ? 0xFFu : 0u));
                     Sub.A[0] = 0xFE0001 + (uint)(EntryStart(i) * BramBlock * 2);
@@ -236,6 +290,14 @@ public sealed partial class MegaCd
                     if (old >= 0) Array.Clear(_bram, EntryAt(old), 16);
                     int slot = -1;
                     for (int i = 0; i < BramEntries; i++) if (!EntryUsed(i)) { slot = i; break; }
+                    // no free entry: the directory takes one more block from the top of the data (the files moved down first)
+                    if (slot < 0 && n > 0 && n + 1 <= BramFree() && name[0] != 0)
+                    {
+                        BramCompact();
+                        slot = BramEntries;
+                        _bram[BramSizeAt] = (byte)(BramDirBlocks + 1);
+                        Array.Clear(_bram, (BramBlocks - 1 - BramDirBlocks) * BramBlock, BramBlock);
+                    }
                     int start = n <= 0 || slot < 0 ? -1 : BramAllocate(n);
                     if (start < 0 || name[0] == 0) { Carry(true); break; }
                     int per = prot ? 32 : 64;
@@ -258,6 +320,7 @@ public sealed partial class MegaCd
                     int i = FindEntry(ReadName(a0));
                     if (i < 0) { Carry(true); break; }
                     Array.Clear(_bram, EntryAt(i), 16);
+                    BramShrinkDirectory();
                     break;
                 }
             case 6: // BRMFORMAT: a RAM in Sega's layout with anything in it holds an original BIOS's saves; this format would erase them
@@ -320,7 +383,8 @@ public sealed partial class MegaCd
         if (save.Length < size) return BramLayout.Other;
         var bram = save[..size];
         if (!bram.ContainsAnyExcept((byte)0)) return BramLayout.Blank;
-        if (bram.Slice((BramBlocks - 1) * BramBlock, BramSignature.Length).SequenceEqual(BramSignature)) return BramLayout.BeamRacer;
+        var sig = bram.Slice((BramBlocks - 1) * BramBlock, BramSignature.Length);
+        if (sig.SequenceEqual(BramSignature) || sig.SequenceEqual(BramSignatureV1)) return BramLayout.BeamRacer;
         if (bram[^16..].SequenceEqual("RAM_CARTRIDGE___"u8)) return BramLayout.Sega;
         return BramLayout.Other;
     }
