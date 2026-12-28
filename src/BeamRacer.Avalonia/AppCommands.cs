@@ -13,6 +13,8 @@ interface IAppUi
 
     /// <summary>Input &gt; Controllers, buttons and hotkeys.</summary>
     void ShowControllers();
+    /// <summary>Input &gt; Datach barcode: the barcode window (Datach games).</summary>
+    void ShowBarcode();
     /// <summary>The help window at a page ("manual/controls.md#players"; "" = the contents).</summary>
     void ShowHelp(string target);
     void Exit();

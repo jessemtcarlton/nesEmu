@@ -8,6 +8,8 @@ public sealed class Settings
 {
     /// <summary>Recent ROMs, newest first: a path, or "rom|patch" for a patched game (<see cref="PatchedGame.EncodeRecent"/>).</summary>
     public List<string> RecentFiles { get; set; } = new();
+    /// <summary>Barcode numbers swiped through the Datach reader, newest first (NesCore.DatachSwipe.AddRecent).</summary>
+    public List<string> RecentBarcodes { get; set; } = new();
     /// <summary>Remembered ROM + patch combinations (library entries of their own, separate saves), see <see cref="PatchedGame"/>.</summary>
     public List<PatchedGame> PatchedGames { get; set; } = new();
     public int Scale { get; set; } = 3;
@@ -340,7 +342,7 @@ public sealed class Settings
         try
         {
             if (File.Exists(path))
-                { var st = JsonSerializer.Deserialize<Settings>(File.ReadAllText(path)) ?? new Settings(); st.Display ??= new(); st.Display.Normalize(); st.InputDisplay = (st.InputDisplay ?? NesCore.InputDisplayOptions.Default).Normalize(); st.Video ??= new(); st.Video.Normalize(); st.Library ??= new(); st.Plugins ??= new(); st.PlatformSettings ??= new(); st.RecentFiles ??= new(); st.PatchedGames ??= new(); st.HdPackPaths ??= new(); st.KeyboardMaps ??= new(); return st; }
+                { var st = JsonSerializer.Deserialize<Settings>(File.ReadAllText(path)) ?? new Settings(); st.Display ??= new(); st.Display.Normalize(); st.InputDisplay = (st.InputDisplay ?? NesCore.InputDisplayOptions.Default).Normalize(); st.Video ??= new(); st.Video.Normalize(); st.Library ??= new(); st.Plugins ??= new(); st.PlatformSettings ??= new(); st.RecentFiles ??= new(); st.RecentBarcodes ??= new(); st.PatchedGames ??= new(); st.HdPackPaths ??= new(); st.KeyboardMaps ??= new(); return st; }
         }
         catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
         {

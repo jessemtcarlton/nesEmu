@@ -683,7 +683,7 @@ static partial class Program
         int fail = 0;
         void Check(bool ok, string what) { if (!ok) { fail++; Console.Error.WriteLine("selftest: controllers: FAIL diagram " + what); } }
         dlg.TestSelectTab(1);
-        foreach (var (sys, name, held) in new[] { (NesCore.Systems.ConsoleSystem.Nes, "nes", 0x91u), (NesCore.Systems.ConsoleSystem.SuperNes, "snes", 0x184u), (NesCore.Systems.ConsoleSystem.GameBoyAdvance, "gba", 0xA8u) })
+        foreach (var (sys, name, held) in new[] { (NesCore.Systems.ConsoleSystem.Nes, "nes", 0x91u), (NesCore.Systems.ConsoleSystem.SuperNes, "snes", 0x184u), (NesCore.Systems.ConsoleSystem.GameBoyAdvance, "gba", 0xA8u), (NesCore.JissenMahjong.SetupId, "mahjong", 0x10005u) })
         {
             dlg.TestShowConsole(sys);
             dlg.TestHeld = held;

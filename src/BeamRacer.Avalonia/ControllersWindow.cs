@@ -360,7 +360,10 @@ sealed class ControllersWindow : Window
         _resetKb.Content = ControllersEditor.ResetKeyboardText(k);
         _resetKb.IsEnabled = k > 0;
         var family = _ed.PlayerFamily(p, _pads.Connected);
-        _diagram.SetButtons(ShownConsole, ControllersEditor.DiagramNames(ShownConsole));
+        var names = ControllersEditor.DiagramNames(ShownConsole);
+        // two columns of boxes: a controller with many buttons (the Jissen Mahjong controller's 21) gets a taller drawing
+        _diagram.Height = Math.Max(BindingDiagramView.DesignHeight, (names.Length + 1) / 2 * (BindingDiagramView.BoxH + BindingDiagramView.Gap) + 8);
+        _diagram.SetButtons(ShownConsole, names);
         var (shortText, full) = _ed.DiagramTexts(p, ShownConsole, family);
         _diagram.SetBindings(shortText, full);
         for (int b = 0; b < ControllersEditor.ShownRows; b++)
@@ -620,7 +623,7 @@ sealed class ControllersWindow : Window
         var assign = _ed.Assign(devs);
         ulong m = 0;
         foreach (int i in assign[p]) m |= masks[i];
-        int v = _cap != null ? 0 : _liveRes.ResolveRows(p, IsActive || TestKeysLive ? _keys : null, m, false, ShownConsole);
+        long v = _cap != null ? 0 : _liveRes.ResolveRows(p, IsActive || TestKeysLive ? _keys : null, m, false, ShownConsole);
         for (int b = 0; b < ControllersEditor.ShownRows; b++)
         {
             int action = RowAction(b);

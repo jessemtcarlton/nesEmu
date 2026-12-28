@@ -244,6 +244,18 @@ sealed class MainWindow : Window, IAppUi
         finally { _controllersOpen = false; }
     }
 
+    BarcodeWindow? _barcode;
+
+    /// <summary>Input &gt; Datach barcode: one modeless window (brought to the front when it is open).</summary>
+    public void ShowBarcode()
+    {
+        if (!_session.Host.HasBarcodeReader) { Status("This game has no barcode reader (only Datach games do)"); return; }
+        if (_barcode != null) { _barcode.Activate(); return; }
+        _barcode = new BarcodeWindow(_session);
+        _barcode.Closed += (_, _) => _barcode = null;
+        _barcode.Show(this);
+    }
+
     AchievementsWindow? _ra;
 
     public async void ShowRaLogin()

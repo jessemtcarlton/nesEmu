@@ -42,7 +42,8 @@ public class ControllerSetupActivity : Activity
          (NesCore.Systems.ConsoleSystem.MasterSystem, "Master System"), (NesCore.Systems.ConsoleSystem.GameGear, "Game Gear"),
          (NesCore.Systems.ConsoleSystem.MegaDrive, "Mega Drive"),
          (NesCore.Systems.ConsoleSystem.VirtualBoy, "Virtual Boy"), (NesCore.Systems.ConsoleSystem.PokemonMini, "Pokémon Mini"),
-         (NesCore.Systems.ConsoleSystem.GameAndWatch, "Game & Watch"), (NesCore.Systems.ConsoleSystem.PcEngine, "PC Engine")];
+         (NesCore.Systems.ConsoleSystem.GameAndWatch, "Game & Watch"), (NesCore.Systems.ConsoleSystem.PcEngine, "PC Engine"),
+         (NesCore.JissenMahjong.SetupId, "Jissen Mahjong")];
     Mode _mode;
     int _detectPlayer, _capAction, _capSlot;
     bool _capHot;
@@ -399,7 +400,9 @@ public class ControllerSetupActivity : Activity
         var t = _kbProfile ? S.Kb[_player] : S.Pad[_player];
         DiagramRow(t);
         foreach (var a in InputSettings.RowsFor(_console)) BindingRow(t, (int)a, false);
-        if (_console != NesCore.Systems.ConsoleSystem.Nes && !_kbProfile)
+        if (_console == NesCore.JissenMahjong.SetupId)
+            Caption("While it is plugged in, player 1's buttons drive this controller; Select and Start are the NES ones.");
+        else if (_console != NesCore.Systems.ConsoleSystem.Nes && !_kbProfile)
             Caption("L and R are on the triggers (L2 / R2): L1 / R1 are the rewind and fast-forward hotkeys. Rebind them here, or change the hotkeys.");
         if (!_kbProfile)
         {
@@ -457,7 +460,7 @@ public class ControllerSetupActivity : Activity
     /// <summary>The buttons the selected player holds now on the console shown (bit n = row n), from every device driving it.</summary>
     uint DiagramHeld(IReadOnlyList<GameAction> rows)
     {
-        int held = 0;
+        long held = 0;
         foreach (var d in R.Devices)
         {
             if (d.Held.Count == 0) continue;

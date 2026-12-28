@@ -199,6 +199,7 @@ public static class GamepadInput
         _input.Pad2 = o.P2;
         _input.Pad3 = o.P3;
         _input.Pad4 = o.P4;
+        _input.Mahjong = o.Mahjong;
         _input.PadRewind = o.Rewind;
         _input.PadFastForward = o.FastForward;
         _input.PadMic = o.Mic;
