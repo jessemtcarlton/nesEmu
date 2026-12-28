@@ -1,0 +1,87 @@
+{
+  "set": "sufami",
+  "name": "Sufami Turbo (built-in BIOS)",
+  "date": "2026-12-27",
+  "tool": "NesTest addontest --part st, 1800 frames per game, scripted input",
+  "source": "NesTest addontest --json; static = the picture changed twice or less, blank = one colour",
+  "games": [
+    {
+      "title": "Bishoujo Senshi Sailor Moon Sailor Stars - Fuwafuwa Panic 2 (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "colours 323, picture changes 53"
+    },
+    {
+      "title": "Crayon Shin-chan - Nagagutsu Dobon!! (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "colours 23, picture changes 10"
+    },
+    {
+      "title": "Gegege no Kitarou - Youkai Donjara (Japan)",
+      "status": "fails",
+      "check": "blank",
+      "reason": "colours 1, picture changes 1"
+    },
+    {
+      "title": "Gekisou Sentai Carranger - Zenkai! Racer Senshi (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "colours 264, picture changes 39"
+    },
+    {
+      "title": "Poi Poi Ninja World (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "colours 202, picture changes 31"
+    },
+    {
+      "title": "SD Gundam Generation - Axis Senki (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "colours 29, picture changes 45"
+    },
+    {
+      "title": "SD Gundam Generation - Babylonia Kenkoku Senki (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "colours 29, picture changes 44"
+    },
+    {
+      "title": "SD Gundam Generation - Colony Kakutouki (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "colours 25, picture changes 12"
+    },
+    {
+      "title": "SD Gundam Generation - Gryps Senki (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "colours 27, picture changes 50"
+    },
+    {
+      "title": "SD Gundam Generation - Ichinen Sensouki (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "colours 25, picture changes 43"
+    },
+    {
+      "title": "SD Gundam Generation - Zanscare Senki (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "colours 28, picture changes 44"
+    },
+    {
+      "title": "SD Ultra Battle - Seven Densetsu (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "colours 232, picture changes 25"
+    },
+    {
+      "title": "SD Ultra Battle - Ultraman Densetsu (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "colours 268, picture changes 51"
+    }
+  ]
+}

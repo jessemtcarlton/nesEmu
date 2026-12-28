@@ -1950,15 +1950,15 @@ Swept 2026-12-28 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Zoop (USA) | ok | boots | 256x224 colours 8 lively 45/60 pictures 29 HiRom |
 | Zootto Mahjong! (Japan) (Rev 1) (NP) | ok | boots | 256x224 colours 60 lively 32/60 pictures 31 HiRom |
 
-## Satellaview (branch nintendo-odd, not merged)
+## Satellaview (BS-X) (built-in BIOS)
 
-Swept 2026-12-20 with NesTest addontest (branch nintendo-odd). Source: set sweep on branch nintendo-odd, imported; blank = no picture, static = unchanged picture.
+Swept 2026-12-27 with NesTest addontest --part bs, 1800 frames per game, scripted input. Source: NesTest addontest --json; static = the picture changed twice or less, blank = one colour.
 
 | Status | Titles | Share |
 |---|---|---|
-| ok | 177 | 83.5% |
+| ok | 178 | 84.0% |
 | flagged | 5 | 2.4% |
-| fails | 30 | 14.2% |
+| fails | 29 | 13.7% |
 | unsupported | 0 | 0.0% |
 | total | 212 | |
 
@@ -1966,258 +1966,293 @@ Swept 2026-12-20 with NesTest addontest (branch nintendo-odd). Source: set sweep
 
 | Title | Status | Check | Notes |
 |---|---|---|---|
-| Bakushow Mondai no Totsugeki! Star Pirates - Dai-1-wa (Japan) (SoundLink) | fails | blank |  |
-| Bakushow Mondai no Totsugeki! Star Pirates - Dai-3-wa (Japan) (SoundLink) | fails | blank |  |
-| BS Fire Emblem - Akaneia Senki Hen - Dai-1-wa - Palace Kanraku (Japan) (9-29) (SoundLink) | fails | blank |  |
-| BS Fire Emblem - Akaneia Senki Hen - Dai-2-wa - Akai Ryuu Kishi (Japan) (SoundLink) | fails | blank |  |
-| BS Fire Emblem - Akaneia Senki Hen - Dai-3-wa - Seigi no Touzokudan (Japan) (SoundLink) | fails | blank |  |
-| BS Fire Emblem - Akaneia Senki Hen - Dai-4-wa - Hajimari no Toki (Japan) (4-29) (SoundLink) | fails | blank |  |
-| BS Fuurai no Shiren - Surara o Sukue - Dai-2-shuu (Japan) (SoundLink) | fails | blank |  |
-| BS Fuurai no Shiren - Surara o Sukue - Dai-4-shuu (Japan) (SoundLink) | fails | blank |  |
-| BS KureKure Mou Race - 2 Tsuki-Gou (Japan) (Data Pack) | fails | blank |  |
-| DerbyStal 96 - Taiou 97-nendo Ban (Japan) (Data Pack) | fails | blank |  |
-| Kanaderu Score (5-7) + Yusuke Akamatsu Theater (5-7) (Japan) | fails | blank |  |
-| Kodomo Chousadan Mighty Pockets - Chousa 3 - Kyakusen Queen Patra no Nazo (Japan) (SoundLink) | fails | blank |  |
-| Konae-chan no Dokidoki Penguin Kazoku (Japan) | fails | blank |  |
-| Konae-chan no Dokidoki Penguin Kazoku - Event-ban (Japan) (1-4) | fails | blank |  |
-| Konae-chan no Dokidoki Penguin Kazoku - Event-ban (Japan) (1-7) | fails | blank |  |
-| Organic Stone - Honpen (Japan) (Data Pack) | fails | blank |  |
-| Ryouma de Yuku (Japan) (Data Pack) | fails | blank |  |
-| Same Game - Chara Cassette (Japan) (ROM) | fails | blank |  |
-| Same Game - Chara Data Shuu (Japan) (ROM) | fails | blank |  |
-| Satella Walker 2 - Dai-1-wa - Mokumoku Kemuri Panic (Japan) (SoundLink) | fails | blank |  |
-| Satella Walker 2 - Sate Bou o Sukuidase! (Japan) (SoundLink) | fails | blank |  |
-| SD Gundam G Next - Map Data (Japan) (2-15) (Data Pack) | fails | blank |  |
-| SD Gundam G Next - Map Data (Japan) (2-25) (Data Pack) | fails | blank |  |
-| SD Gundam G Next - Map Data (Japan) (2-9) (Data Pack) | fails | blank |  |
-| SD Gundam G Next - Map Data (Japan) (3-16) (Data Pack) | fails | blank |  |
-| SD Gundam G Next - Map Data (Japan) (3-25) (Data Pack) | fails | blank |  |
-| SD Gundam G Next - Unit & Map Collection (Japan) (ROM) | fails | blank |  |
-| Super Nazo Puyo Tsuu - Rulue no Tetsuwan Hanjouki (Japan) | fails | blank |  |
-| Undake 30 - Uragame Daisakusen (Japan) | fails | blank |  |
-| User Same Game (Japan) (Data Pack) | fails | blank |  |
-| BS F-Zero Grand Prix - Dai-1-shuu - Knight League (Japan) (11-1) (SoundLink) | flagged | static |  |
-| BS F-Zero Grand Prix - Dai-1-shuu - Knight League (Japan) (11-3) (SoundLink) | flagged | static |  |
-| BS F-Zero Grand Prix - Dai-2-shuu - Queen League (Japan) (SoundLink) | flagged | static |  |
-| BS F-Zero Grand Prix - Dai-3-shuu - King League (Japan) (SoundLink) | flagged | static |  |
-| BS F-Zero Grand Prix - Dai-4-shuu - Ace League (Japan) (SoundLink) | flagged | static |  |
+| Bakushow Mondai no Totsugeki! Star Pirates - Dai-1-wa (Japan) (SoundLink) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: SoundLink episodes black |
+| Bakushow Mondai no Totsugeki! Star Pirates - Dai-3-wa (Japan) (SoundLink) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: SoundLink episodes black |
+| BS Fire Emblem - Akaneia Senki Hen - Dai-1-wa - Palace Kanraku (Japan) (9-29) (SoundLink) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: SoundLink episodes black |
+| BS Fire Emblem - Akaneia Senki Hen - Dai-2-wa - Akai Ryuu Kishi (Japan) (SoundLink) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: SoundLink episodes black |
+| BS Fire Emblem - Akaneia Senki Hen - Dai-3-wa - Seigi no Touzokudan (Japan) (SoundLink) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: SoundLink episodes black |
+| BS Fire Emblem - Akaneia Senki Hen - Dai-4-wa - Hajimari no Toki (Japan) (4-29) (SoundLink) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: SoundLink episodes black |
+| BS Fuurai no Shiren - Surara o Sukue - Dai-2-shuu (Japan) (SoundLink) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: SoundLink episodes black |
+| BS Fuurai no Shiren - Surara o Sukue - Dai-4-shuu (Japan) (SoundLink) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: SoundLink episodes black |
+| BS KureKure Mou Race - 2 Tsuki-Gou (Japan) (Data Pack) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: data packs and add-on data black |
+| DerbyStal 96 - Taiou 97-nendo Ban (Japan) (Data Pack) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: data packs and add-on data black |
+| Kanaderu Score (5-7) + Yusuke Akamatsu Theater (5-7) (Japan) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: data packs and add-on data black |
+| Kodomo Chousadan Mighty Pockets - Chousa 3 - Kyakusen Queen Patra no Nazo (Japan) (SoundLink) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: SoundLink episodes black |
+| Konae-chan no Dokidoki Penguin Kazoku (Japan) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: data packs and add-on data black |
+| Konae-chan no Dokidoki Penguin Kazoku - Event-ban (Japan) (1-4) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: data packs and add-on data black |
+| Konae-chan no Dokidoki Penguin Kazoku - Event-ban (Japan) (1-7) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: data packs and add-on data black |
+| Organic Stone - Honpen (Japan) (Data Pack) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: data packs and add-on data black |
+| Ryouma de Yuku (Japan) (Data Pack) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: data packs and add-on data black |
+| Same Game - Chara Cassette (Japan) (ROM) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: data packs and add-on data black |
+| Same Game - Chara Data Shuu (Japan) (ROM) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: data packs and add-on data black |
+| Satella Walker 2 - Dai-1-wa - Mokumoku Kemuri Panic (Japan) (SoundLink) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: SoundLink episodes black |
+| Satella Walker 2 - Sate Bou o Sukuidase! (Japan) (SoundLink) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: SoundLink episodes black |
+| SD Gundam G Next - Map Data (Japan) (2-15) (Data Pack) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: data packs and add-on data black |
+| SD Gundam G Next - Map Data (Japan) (2-25) (Data Pack) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: data packs and add-on data black |
+| SD Gundam G Next - Map Data (Japan) (2-9) (Data Pack) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: data packs and add-on data black |
+| SD Gundam G Next - Map Data (Japan) (3-16) (Data Pack) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: data packs and add-on data black |
+| SD Gundam G Next - Map Data (Japan) (3-25) (Data Pack) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: data packs and add-on data black |
+| SD Gundam G Next - Unit & Map Collection (Japan) (ROM) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: data packs and add-on data black |
+| Undake 30 - Uragame Daisakusen (Japan) | fails | blank | colours 1, picture changes 3; known issue: Satellaview: data packs and add-on data black |
+| User Same Game (Japan) (Data Pack) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: data packs and add-on data black |
+| BS F-Zero Grand Prix - Dai-1-shuu - Knight League (Japan) (11-1) (SoundLink) | flagged | static | colours 61, picture changes 2; known issue: Satellaview: BS F-Zero Grand Prix static |
+| BS F-Zero Grand Prix - Dai-1-shuu - Knight League (Japan) (11-3) (SoundLink) | flagged | static | colours 61, picture changes 2; known issue: Satellaview: BS F-Zero Grand Prix static |
+| BS F-Zero Grand Prix - Dai-2-shuu - Queen League (Japan) (SoundLink) | flagged | static | colours 61, picture changes 2; known issue: Satellaview: BS F-Zero Grand Prix static |
+| BS F-Zero Grand Prix - Dai-3-shuu - King League (Japan) (SoundLink) | flagged | static | colours 61, picture changes 2; known issue: Satellaview: BS F-Zero Grand Prix static |
+| BS F-Zero Grand Prix - Dai-4-shuu - Ace League (Japan) (SoundLink) | flagged | static | colours 61, picture changes 2; known issue: Satellaview: BS F-Zero Grand Prix static |
 
 ### All titles (212)
 
 | Title | Status | Check | Notes |
 |---|---|---|---|
-| Actraiser (Japan) | ok | ok |  |
-| Air Management II - Koukuu Ou wo Mezase (Japan) (4-14) | ok | ok |  |
-| AK LIVE Hit Gang + Chrono Trigger Unknown Magazine (Japan) | ok | ok |  |
-| Albert Odyssey (Japan) | ok | ok |  |
-| Arkanoid - Doh It Again (Japan) | ok | ok |  |
-| Bakushow Mondai no Totsugeki! Star Pirates - Dai-1-wa (Japan) (SoundLink) | fails | blank |  |
-| Bakushow Mondai no Totsugeki! Star Pirates - Dai-3-wa (Japan) (SoundLink) | fails | blank |  |
-| Bokujou Monogatari - Dai-2-wa (Japan) (SoundLink) | ok | ok |  |
-| Bokujou Monogatari - Dai-4-wa (Japan) (SoundLink) | ok | ok |  |
-| Bounty Sword - Satellaview Special Time Attack Version (Japan) | ok | ok |  |
-| BS Dragon Quest I (Japan) (SoundLink) | ok | ok |  |
-| BS F-Zero Grand Prix - Dai-1-shuu - Knight League (Japan) (11-1) (SoundLink) | flagged | static |  |
-| BS F-Zero Grand Prix - Dai-1-shuu - Knight League (Japan) (11-3) (SoundLink) | flagged | static |  |
-| BS F-Zero Grand Prix - Dai-2-shuu - Queen League (Japan) (SoundLink) | flagged | static |  |
-| BS F-Zero Grand Prix - Dai-3-shuu - King League (Japan) (SoundLink) | flagged | static |  |
-| BS F-Zero Grand Prix - Dai-4-shuu - Ace League (Japan) (SoundLink) | flagged | static |  |
-| BS F-Zero Grand Prix 2 - Practice (Japan) (12-6) | ok | ok |  |
-| BS F-Zero Grand Prix 2 - Practice (Japan) (6-7) | ok | ok |  |
-| BS Fire Emblem - Akaneia Senki Hen - Dai-1-wa - Palace Kanraku (Japan) (9-29) (SoundLink) | fails | blank |  |
-| BS Fire Emblem - Akaneia Senki Hen - Dai-2-wa - Akai Ryuu Kishi (Japan) (SoundLink) | fails | blank |  |
-| BS Fire Emblem - Akaneia Senki Hen - Dai-3-wa - Seigi no Touzokudan (Japan) (SoundLink) | fails | blank |  |
-| BS Fire Emblem - Akaneia Senki Hen - Dai-4-wa - Hajimari no Toki (Japan) (4-29) (SoundLink) | fails | blank |  |
-| BS Fuurai no Shiren - Surara o Sukue - Dai-2-shuu (Japan) (SoundLink) | fails | blank |  |
-| BS Fuurai no Shiren - Surara o Sukue - Dai-4-shuu (Japan) (SoundLink) | fails | blank |  |
-| BS Ihatovo Monogatari - Dai-2-wa (Japan) (SoundLink) | ok | ok |  |
-| BS KureKure Mou Race - 2 Tsuki-Gou (Japan) (Data Pack) | fails | blank |  |
-| BS Marvelous - Time Athletic Course - Dai-1-shuu (Japan) (SoundLink) | ok | ok |  |
-| BS Nichibutsu Mahjong - Mahjong Taikai (Japan) (10-17) | ok | ok |  |
-| BS Nichibutsu Mahjong - Mahjong Taikai (Japan) (10-27) | ok | ok |  |
-| BS Nichibutsu Mahjong - Renshuu Mahjong - Ichimantou (Japan) (SoundLink) | ok | ok |  |
-| BS Nichibutsu Mahjong - Renshuu Mahjong - Nimantou (Japan) (SoundLink) | ok | ok |  |
-| BS Parlor! Parlor! - Dai-2-shuu (Japan) (5-13) (SoundLink) | ok | ok |  |
-| BS Shin Onigashima - Dai-1-wa (Japan) (SoundLink) | ok | ok |  |
-| BS Shin Onigashima - Dai-2-wa (Japan) (SoundLink) | ok | ok |  |
-| BS Shin Onigashima - Dai-3-wa (Japan) (1-24) (SoundLink) | ok | ok |  |
-| BS Shin Onigashima - Dai-3-wa (Japan) (1-27) (SoundLink) | ok | ok |  |
-| BS Shin Onigashima - Dai-4-wa (Japan) (1-31) (SoundLink) | ok | ok |  |
-| BS Shin Onigashima - Dai-4-wa (Japan) (2-1) (SoundLink) | ok | ok |  |
-| BS Sim City - Scenario 3 (Japan) (SoundLink) | ok | ok |  |
-| BS Super Mario Collection - Dai-3-shuu (Japan) (3-17) (SoundLink) | ok | ok |  |
-| BS Super Mario USA - Power Challenge - Dai-1-kai (Japan) (SoundLink) | ok | ok |  |
-| BS Super Mario USA - Power Challenge - Dai-2-kai (Japan) (SoundLink) | ok | ok |  |
-| BS Super Mario USA - Power Challenge - Dai-3-kai (Japan) (SoundLink) | ok | ok |  |
-| BS Super Mario USA - Power Challenge - Dai-4-kai (Japan) (SoundLink) | ok | ok |  |
-| BS Tantei Club - Yuki ni Kieta Kako - Chuuhen (Japan) (6-14) | ok | ok |  |
-| BS Tantei Club - Yuki ni Kieta Kako - Chuuhen (Japan) (6-20) (SoundLink) | ok | ok |  |
-| BS Tantei Club - Yuki ni Kieta Kako - Kouhen (Japan) (SoundLink) | ok | ok |  |
-| BS Tantei Club - Yuki ni Kieta Kako - Zenpen (Japan) (SoundLink) | ok | ok |  |
-| BS Zelda no Densetsu - Dai-1-wa (Japan) (Rerun) (SoundLink) | ok | ok |  |
-| BS Zelda no Densetsu - Dai-2-wa (Japan) (SoundLink) | ok | ok |  |
-| BS Zelda no Densetsu - Dai-3-wa (Japan) (SoundLink) | ok | ok |  |
-| BS Zelda no Densetsu - Dai-4-wa (Japan) (Rerun) (SoundLink) | ok | ok |  |
-| BS Zelda no Densetsu - Inishie no Sekiban - Dai-1-wa (Japan) (SoundLink) | ok | ok |  |
-| BS Zelda no Densetsu - Inishie no Sekiban - Dai-2-wa (Japan) (SoundLink) | ok | ok |  |
-| BS Zelda no Densetsu - Inishie no Sekiban - Dai-3-wa (Japan) (SoundLink) | ok | ok |  |
-| BS Zelda no Densetsu - Inishie no Sekiban - Dai-4-wa (Japan) (SoundLink) | ok | ok |  |
-| BS Zelda no Densetsu - Map 2 - Dai-1-wa (Japan) (SoundLink) | ok | ok |  |
-| Chou Aniki - Bakuretsu Rantou Hen (Japan) | ok | ok |  |
-| Chrono Trigger - Character Zukan (Japan) | ok | ok |  |
-| Chrono Trigger - Jet Bike Special (Japan) | ok | ok |  |
-| Chrono Trigger - Music Library (Japan) | ok | ok |  |
-| Cock-A-Doodle-Do (Japan) (Data Pack) | ok | ok |  |
-| Cu-On-Pa BS Ban (Japan) (10-27) | ok | ok |  |
-| Cu-On-Pa BS Ban (Japan) (5-31) | ok | ok |  |
-| Cu-On-Pa BS Ban (Japan) (6-15) | ok | ok |  |
-| Cu-On-Pa BS Ban (Japan) (6-25) | ok | ok |  |
-| Daibakushou Jinsei Gekijou (Japan) | ok | ok |  |
-| Darius Force (Japan) | ok | ok |  |
-| Derby Stallion BS (Japan) | ok | ok |  |
-| DerbyStal 96 - Taiou 97-nendo Ban (Japan) (Data Pack) | fails | blank |  |
-| Dezaemon BSX Version - BS-X Shooting (Japan) (En) | ok | ok |  |
-| Dezaemon BSX Version - Sugoi STG - Jintai (Japan) | ok | ok |  |
-| Dezaemon BSX Version - Sugoi STG 2 - Crystal Guardian (Japan) (En) | ok | ok |  |
-| Dokapon Gaiden - Honoo no Audition (Japan) | ok | ok |  |
-| Dr. Mario BS (Japan) (3-3) | ok | ok |  |
-| Dr. Mario BS (Japan) (4-3) | ok | ok |  |
-| Dr. Mario BS (Japan) (6-3) | ok | ok |  |
-| Dragon Slayer - Eiyuu Densetsu (Japan) | ok | ok |  |
-| Dynami Tracer (Japan) | ok | ok |  |
-| Estpolis Denki (Japan) | ok | ok |  |
-| Excitebike - Bunbun Mario Battle - Stadium 1 (Japan) (6-29) (SoundLink) | ok | ok |  |
-| Excitebike - Bunbun Mario Battle - Stadium 1 (Japan) (6-30) (SoundLink) | ok | ok |  |
-| Excitebike - Bunbun Mario Battle - Stadium 2 (Japan) (5-18) (SoundLink) | ok | ok |  |
-| Excitebike - Bunbun Mario Battle - Stadium 2 (Japan) (7-6) (SoundLink) | ok | ok |  |
-| Excitebike - Bunbun Mario Battle - Stadium 3 (Japan) (11-5) (SoundLink) | ok | ok |  |
-| Excitebike - Bunbun Mario Battle - Stadium 3 (Japan) (2-8) (SoundLink) | ok | ok |  |
-| Excitebike - Bunbun Mario Battle - Stadium 4 (Japan) (2-17) (SoundLink) | ok | ok |  |
-| Excitebike - Bunbun Mario Battle - Stadium 4 (Japan) (2-18) (SoundLink) | ok | ok |  |
-| F-Zero (Japan) (8-4) | ok | ok |  |
-| Firemen, The (Japan) | ok | ok |  |
-| Gambler Jiko Chuushinha 2 - Dorapon Quest (Japan) (12-19) | ok | ok |  |
-| Gambler Jiko Chuushinha 2 - Dorapon Quest (Japan) (12-20) | ok | ok |  |
-| Golf Daisuki! O.B. Club (Japan) | ok | ok |  |
-| Heisei Gunjin Shougi (Japan) | ok | ok |  |
-| Ikari no Yousai (Japan) | ok | ok |  |
-| Jewel of Live (Japan) | ok | ok |  |
-| Jewel of Live II (Japan) | ok | ok |  |
-| Jissen Pachi-Slot Hisshouhou! Twin (Japan) | ok | ok |  |
-| Jissen! Pachi-Slot Hisshouhou! Yamasa Densetsu (Japan) | ok | ok |  |
-| Kaizou Choujin Shubibinman Zero (Japan) | ok | ok |  |
-| Kanaderu Score (5-7) + Yusuke Akamatsu Theater (5-7) (Japan) | fails | blank |  |
-| Kessen! Dokapon Oukoku IV - Densetsu no Yuusha-tachi (Japan) | ok | ok |  |
-| Kid Klown no Crazy Chase (Japan) | ok | ok |  |
-| Kiki Kaikai - Nazo no Kuro Manteau (Japan) | ok | ok |  |
-| Kirby no Omochabako - Arrange Ball (Japan) | ok | ok |  |
-| Kirby no Omochabako - Ball Rally (Japan) | ok | ok |  |
-| Kirby no Omochabako - Baseball (Japan) (2-9) | ok | ok |  |
-| Kirby no Omochabako - Baseball (Japan) (3-13) | ok | ok |  |
-| Kirby no Omochabako - Cannon Ball (Japan) | ok | ok |  |
-| Kirby no Omochabako - Guruguru Ball (Japan) | ok | ok |  |
-| Kirby no Omochabako - Hoshi Kuzushi (Japan) | ok | ok |  |
-| Kirby no Omochabako - Pachinko (Japan) | ok | ok |  |
-| Kirby no Omochabako - Pinball (Japan) | ok | ok |  |
-| Kodomo Chousadan Mighty Pockets - Chousa 3 - Kyakusen Queen Patra no Nazo (Japan) (SoundLink) | fails | blank |  |
-| Koi wa Balance - Tatoeba K-kun no Tabou na Ichinichi Hen (Japan) | ok | ok |  |
-| Konae-chan no Dokidoki Penguin Kazoku (Japan) | fails | blank |  |
-| Konae-chan no Dokidoki Penguin Kazoku - Event-ban (Japan) (1-4) | fails | blank |  |
-| Konae-chan no Dokidoki Penguin Kazoku - Event-ban (Japan) (1-7) | fails | blank |  |
-| Kouryaku Casino Bar Kinyoubi - Slots (Japan) | ok | ok |  |
-| Kouryaku Casino Bar Mokuyoubi - Poker (Japan) | ok | ok |  |
-| Lemmings (Japan) (En) | ok | ok |  |
-| Let's Pachinko Nante Gindama 1 (Japan) | ok | ok |  |
-| Let's Pachinko Nante Gindama 2 (Japan) (11-13) | ok | ok |  |
-| Let's Pachinko Nante Gindama 2 (Japan) (11-8) | ok | ok |  |
-| Let's Pachinko Nante Gindama 3 (Japan) (11-18) | ok | ok |  |
-| Let's Pachinko Nante Gindama 3 (Japan) (9-15) | ok | ok |  |
-| Let's Pachinko Nante Gindama 4 (Japan) | ok | ok |  |
-| Let's Pachinko Nante Gindama 4 (Japan) (11-25) | ok | ok |  |
-| Let's Pachinko Nante Gindama 4 (Japan) (3-21) | ok | ok |  |
-| Logos Panic Goaisatsu BS Ban (Japan) | ok | ok |  |
-| Lord Monarch (Japan) | ok | ok |  |
-| Mario Paint - BS Ban (Japan) | ok | ok |  |
-| Mario Paint - Yuushou Naizou Ban (Japan) | ok | ok |  |
-| Monopoly 2 BS - Red Cup (Japan) | ok | ok |  |
-| Monopoly 2 BS - Yellow Cup (Japan) | ok | ok |  |
-| New 3D Golf Simulation - Waialae no Kiseki (Japan) | ok | ok |  |
-| New Yatterman - Nandai Kandai Yajirobee (Japan) | ok | ok |  |
-| Nintama Rantarou 2 (Japan) | ok | ok |  |
-| Nintama Rantarou Special (Japan) | ok | ok |  |
-| Organic Stone - Honpen (Japan) (Data Pack) | fails | blank |  |
-| Panel de Pon - Event '98 (Japan) (1-11) | ok | ok |  |
-| Panel de Pon - Event '98 (Japan) (12-28) | ok | ok |  |
-| Panel de Pon - Event Version 2 (Japan) | ok | ok |  |
-| Pico Pico Pirates (Japan) | ok | ok |  |
-| Radical Dreamers - Nusume Nai Houseki (Japan) (2-24) | ok | ok |  |
-| Ryouma de Yuku (Japan) (Data Pack) | fails | blank |  |
-| Same Game - Chara Cassette (Japan) (ROM) | fails | blank |  |
-| Same Game - Chara Data Shuu (Japan) (ROM) | fails | blank |  |
-| Same Game - Koma Editor 4 (Japan) | ok | ok |  |
-| Satella Walker 2 - Dai-1-wa - Mokumoku Kemuri Panic (Japan) (SoundLink) | fails | blank |  |
-| Satella Walker 2 - Sate Bou o Sukuidase! (Japan) (SoundLink) | fails | blank |  |
-| SD Gundam G Next - Map Data (Japan) (2-15) (Data Pack) | fails | blank |  |
-| SD Gundam G Next - Map Data (Japan) (2-25) (Data Pack) | fails | blank |  |
-| SD Gundam G Next - Map Data (Japan) (2-9) (Data Pack) | fails | blank |  |
-| SD Gundam G Next - Map Data (Japan) (3-16) (Data Pack) | fails | blank |  |
-| SD Gundam G Next - Map Data (Japan) (3-25) (Data Pack) | fails | blank |  |
-| SD Gundam G Next - Unit & Map Collection (Japan) (ROM) | fails | blank |  |
-| Shanghai - Banri no Choujou (Japan) (9-26) | ok | ok |  |
-| Sonic Blast Man (Japan) | ok | ok |  |
-| Soreyuke Ebisumaru Karakuri Meiro - Kieta Goemon no Nazo!! (Japan) | ok | ok |  |
-| Space Invaders - The Original Game (Japan) (3-2) | ok | ok |  |
-| Special Tee Shot (Japan) | ok | ok |  |
-| Spriggan Powered BS - Dai-3-wa (Japan) (SoundLink) | ok | ok |  |
-| Spriggan Powered BS - Prelude (Japan) (SoundLink) | ok | ok |  |
-| Star Soldier - 2 Minute Mode (Japan) (En) | ok | ok |  |
-| Sugoi RPG - Kouhen (Japan) | ok | ok |  |
-| Super Aleste (Japan) | ok | ok |  |
-| Super Bomberman (Japan) (En) (5-20) | ok | ok |  |
-| Super Bomberman 2 (Japan) | ok | ok |  |
-| Super E.D.F. (Japan) | ok | ok |  |
-| Super Famicom Wars BS Ban - Hagoromo-jima (Japan) | ok | ok |  |
-| Super Famicom Wars BS Ban - Tsukinowa-jima (Japan) | ok | ok |  |
-| Super Fire Pro Wrestling (Japan) | ok | ok |  |
-| Super Formation Soccer (Japan) | ok | ok |  |
-| Super Mahjong Taikai (Japan) | ok | ok |  |
-| Super Nazo Puyo - Rulue no Roux (Japan) | ok | ok |  |
-| Super Nazo Puyo Tsuu - Rulue no Tetsuwan Hanjouki (Japan) | fails | blank |  |
-| Super Ninja-kun (Japan) | ok | ok |  |
-| Super Puyo Puyo (Japan) | ok | ok |  |
-| Super Puyo Puyo Tsuu BS Ban (Japan) | ok | ok |  |
-| Super Soukoban (Japan) (2-8) | ok | ok |  |
-| Super Soukoban (Japan) (4-4) | ok | ok |  |
-| Super Tsumeshougi 1000 (Japan) | ok | ok |  |
-| Super Volley II (Japan) (11-3) | ok | ok |  |
-| Super Volley II (Japan) (12-10) | ok | ok |  |
-| Sutte Hakkun - 98 Fuyu Event Version (Japan) | ok | ok |  |
-| Sutte Hakkun - BS Version 2 (Japan) (10-6) | ok | ok |  |
-| Sutte Hakkun - BS Version 2 (Japan) (10-8) | ok | ok |  |
-| Sutte Hakkun - BS Version 2 (Japan) (6-3) | ok | ok |  |
-| Sutte Hakkun - Event Version (Japan) | ok | ok |  |
-| Table Game Daisyugo!! Shougi Mahjong Hanafuda (Japan) | ok | ok |  |
-| Tamori no Picross (Japan) (6-13) | ok | ok |  |
-| Tamori no Picross (Japan) (6-26) | ok | ok |  |
-| Treasure Conflix (Japan) | ok | ok |  |
-| Tsuri Tarou (Japan) | ok | ok |  |
-| Undake 30 - Uragame Daisakusen (Japan) | fails | blank |  |
-| User Same Game (Japan) (Data Pack) | fails | blank |  |
-| Waiwai Check 11-15 Saihousou (Japan) | ok | ok |  |
-| Wario no Mori - Event Version 2 (Japan) | ok | ok |  |
-| Wario no Mori - Futatabi (Japan) (5-26) | ok | ok |  |
-| Wario no Mori - Futatabi (Japan) (6-16) | ok | ok |  |
-| Wario no Mori - Futatabi (Japan) (8-11) | ok | ok |  |
-| Wild Guns (Japan) | ok | ok |  |
-| Wizardry V - Saika no Chuushin (Japan) | ok | ok |  |
-| Yoshi no Panepon - BS Ban (Japan) (En,Ja) (1-2) | ok | ok |  |
-| Yoshi no Panepon - BS Ban (Japan) (En,Ja) (6-14) | ok | ok |  |
-| Yoshi no Panepon - BS Ban (Japan) (En,Ja) (7-25) | ok | ok |  |
-| Yoshi no Panepon - BS Ban (Japan) (En,Ja) (7-3) | ok | ok |  |
-| Yoshi no Panepon - BS Ban (Japan) (En,Ja) (7-5) | ok | ok |  |
-| Zelda no Densetsu - Kamigami no Triforce (Japan) (11-30) | ok | ok |  |
-| Zelda no Densetsu - Kamigami no Triforce (Japan) (5-21) | ok | ok |  |
-| Zootto Mahjong! - Preview Ban (Japan) | ok | ok |  |
+| Actraiser (Japan) | ok | ok | colours 80, picture changes 36 |
+| Air Management II - Koukuu Ou wo Mezase (Japan) (4-14) | ok | ok | colours 73, picture changes 30 |
+| AK LIVE Hit Gang + Chrono Trigger Unknown Magazine (Japan) | ok | ok | colours 84, picture changes 15 |
+| Albert Odyssey (Japan) | ok | ok | colours 135, picture changes 29 |
+| Arkanoid - Doh It Again (Japan) | ok | ok | colours 111, picture changes 49 |
+| Bakushow Mondai no Totsugeki! Star Pirates - Dai-1-wa (Japan) (SoundLink) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: SoundLink episodes black |
+| Bakushow Mondai no Totsugeki! Star Pirates - Dai-3-wa (Japan) (SoundLink) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: SoundLink episodes black |
+| Bokujou Monogatari - Dai-2-wa (Japan) (SoundLink) | ok | ok | colours 119, picture changes 32 |
+| Bokujou Monogatari - Dai-4-wa (Japan) (SoundLink) | ok | ok | colours 107, picture changes 33 |
+| Bounty Sword - Satellaview Special Time Attack Version (Japan) | ok | ok | colours 64, picture changes 27 |
+| BS Dragon Quest I (Japan) (SoundLink) | ok | ok | colours 227, picture changes 8 |
+| BS F-Zero Grand Prix - Dai-1-shuu - Knight League (Japan) (11-1) (SoundLink) | flagged | static | colours 61, picture changes 2; known issue: Satellaview: BS F-Zero Grand Prix static |
+| BS F-Zero Grand Prix - Dai-1-shuu - Knight League (Japan) (11-3) (SoundLink) | flagged | static | colours 61, picture changes 2; known issue: Satellaview: BS F-Zero Grand Prix static |
+| BS F-Zero Grand Prix - Dai-2-shuu - Queen League (Japan) (SoundLink) | flagged | static | colours 61, picture changes 2; known issue: Satellaview: BS F-Zero Grand Prix static |
+| BS F-Zero Grand Prix - Dai-3-shuu - King League (Japan) (SoundLink) | flagged | static | colours 61, picture changes 2; known issue: Satellaview: BS F-Zero Grand Prix static |
+| BS F-Zero Grand Prix - Dai-4-shuu - Ace League (Japan) (SoundLink) | flagged | static | colours 61, picture changes 2; known issue: Satellaview: BS F-Zero Grand Prix static |
+| BS F-Zero Grand Prix 2 - Practice (Japan) (12-6) | ok | ok | colours 361, picture changes 35 |
+| BS F-Zero Grand Prix 2 - Practice (Japan) (6-7) | ok | ok | colours 361, picture changes 35 |
+| BS Fire Emblem - Akaneia Senki Hen - Dai-1-wa - Palace Kanraku (Japan) (9-29) (SoundLink) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: SoundLink episodes black |
+| BS Fire Emblem - Akaneia Senki Hen - Dai-2-wa - Akai Ryuu Kishi (Japan) (SoundLink) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: SoundLink episodes black |
+| BS Fire Emblem - Akaneia Senki Hen - Dai-3-wa - Seigi no Touzokudan (Japan) (SoundLink) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: SoundLink episodes black |
+| BS Fire Emblem - Akaneia Senki Hen - Dai-4-wa - Hajimari no Toki (Japan) (4-29) (SoundLink) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: SoundLink episodes black |
+| BS Fuurai no Shiren - Surara o Sukue - Dai-2-shuu (Japan) (SoundLink) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: SoundLink episodes black |
+| BS Fuurai no Shiren - Surara o Sukue - Dai-4-shuu (Japan) (SoundLink) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: SoundLink episodes black |
+| BS Ihatovo Monogatari - Dai-2-wa (Japan) (SoundLink) | ok | ok | colours 13, picture changes 60 |
+| BS KureKure Mou Race - 2 Tsuki-Gou (Japan) (Data Pack) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: data packs and add-on data black |
+| BS Marvelous - Time Athletic Course - Dai-1-shuu (Japan) (SoundLink) | ok | ok | colours 161, picture changes 53 |
+| BS Nichibutsu Mahjong - Mahjong Taikai (Japan) (10-17) | ok | ok | colours 84, picture changes 11 |
+| BS Nichibutsu Mahjong - Mahjong Taikai (Japan) (10-27) | ok | ok | colours 84, picture changes 11 |
+| BS Nichibutsu Mahjong - Renshuu Mahjong - Ichimantou (Japan) (SoundLink) | ok | ok | colours 71, picture changes 27 |
+| BS Nichibutsu Mahjong - Renshuu Mahjong - Nimantou (Japan) (SoundLink) | ok | ok | colours 74, picture changes 26 |
+| BS Parlor! Parlor! - Dai-2-shuu (Japan) (5-13) (SoundLink) | ok | ok | colours 196, picture changes 13 |
+| BS Shin Onigashima - Dai-1-wa (Japan) (SoundLink) | ok | ok | colours 72, picture changes 4 |
+| BS Shin Onigashima - Dai-2-wa (Japan) (SoundLink) | ok | ok | colours 72, picture changes 4 |
+| BS Shin Onigashima - Dai-3-wa (Japan) (1-24) (SoundLink) | ok | ok | colours 72, picture changes 4 |
+| BS Shin Onigashima - Dai-3-wa (Japan) (1-27) (SoundLink) | ok | ok | colours 72, picture changes 4 |
+| BS Shin Onigashima - Dai-4-wa (Japan) (1-31) (SoundLink) | ok | ok | colours 72, picture changes 4 |
+| BS Shin Onigashima - Dai-4-wa (Japan) (2-1) (SoundLink) | ok | ok | colours 72, picture changes 4 |
+| BS Sim City - Scenario 3 (Japan) (SoundLink) | ok | ok | colours 187, picture changes 55 |
+| BS Super Mario Collection - Dai-3-shuu (Japan) (3-17) (SoundLink) | ok | ok | colours 118, picture changes 5 |
+| BS Super Mario USA - Power Challenge - Dai-1-kai (Japan) (SoundLink) | ok | ok | colours 104, picture changes 43 |
+| BS Super Mario USA - Power Challenge - Dai-2-kai (Japan) (SoundLink) | ok | ok | colours 145, picture changes 44 |
+| BS Super Mario USA - Power Challenge - Dai-3-kai (Japan) (SoundLink) | ok | ok | colours 107, picture changes 44 |
+| BS Super Mario USA - Power Challenge - Dai-4-kai (Japan) (SoundLink) | ok | ok | colours 120, picture changes 44 |
+| BS Tantei Club - Yuki ni Kieta Kako - Chuuhen (Japan) (6-14) | ok | ok | colours 42, picture changes 58 |
+| BS Tantei Club - Yuki ni Kieta Kako - Chuuhen (Japan) (6-20) (SoundLink) | ok | ok | colours 42, picture changes 58 |
+| BS Tantei Club - Yuki ni Kieta Kako - Kouhen (Japan) (SoundLink) | ok | ok | colours 40, picture changes 59 |
+| BS Tantei Club - Yuki ni Kieta Kako - Zenpen (Japan) (SoundLink) | ok | ok | colours 33, picture changes 59 |
+| BS Zelda no Densetsu - Dai-1-wa (Japan) (Rerun) (SoundLink) | ok | ok | colours 38, picture changes 17 |
+| BS Zelda no Densetsu - Dai-2-wa (Japan) (SoundLink) | ok | ok | colours 41, picture changes 17 |
+| BS Zelda no Densetsu - Dai-3-wa (Japan) (SoundLink) | ok | ok | colours 40, picture changes 24 |
+| BS Zelda no Densetsu - Dai-4-wa (Japan) (Rerun) (SoundLink) | ok | ok | colours 38, picture changes 16 |
+| BS Zelda no Densetsu - Inishie no Sekiban - Dai-1-wa (Japan) (SoundLink) | ok | ok | colours 12, picture changes 54 |
+| BS Zelda no Densetsu - Inishie no Sekiban - Dai-2-wa (Japan) (SoundLink) | ok | ok | colours 14, picture changes 51 |
+| BS Zelda no Densetsu - Inishie no Sekiban - Dai-3-wa (Japan) (SoundLink) | ok | ok | colours 13, picture changes 54 |
+| BS Zelda no Densetsu - Inishie no Sekiban - Dai-4-wa (Japan) (SoundLink) | ok | ok | colours 8, picture changes 54 |
+| BS Zelda no Densetsu - Map 2 - Dai-1-wa (Japan) (SoundLink) | ok | ok | colours 35, picture changes 17 |
+| Chou Aniki - Bakuretsu Rantou Hen (Japan) | ok | ok | colours 163, picture changes 32 |
+| Chrono Trigger - Character Zukan (Japan) | ok | ok | colours 36, picture changes 4 |
+| Chrono Trigger - Jet Bike Special (Japan) | ok | ok | colours 77, picture changes 30 |
+| Chrono Trigger - Music Library (Japan) | ok | ok | colours 48, picture changes 60 |
+| Cock-A-Doodle-Do (Japan) (Data Pack) | ok | ok | colours 99, picture changes 24 |
+| Cu-On-Pa BS Ban (Japan) (10-27) | ok | ok | colours 272, picture changes 39 |
+| Cu-On-Pa BS Ban (Japan) (5-31) | ok | ok | colours 272, picture changes 39 |
+| Cu-On-Pa BS Ban (Japan) (6-15) | ok | ok | colours 272, picture changes 39 |
+| Cu-On-Pa BS Ban (Japan) (6-25) | ok | ok | colours 272, picture changes 39 |
+| Daibakushou Jinsei Gekijou (Japan) | ok | ok | colours 80, picture changes 54 |
+| Darius Force (Japan) | ok | ok | colours 212, picture changes 39 |
+| Derby Stallion BS (Japan) | ok | ok | colours 66, picture changes 7 |
+| DerbyStal 96 - Taiou 97-nendo Ban (Japan) (Data Pack) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: data packs and add-on data black |
+| Dezaemon BSX Version - BS-X Shooting (Japan) (En) | ok | ok | colours 72, picture changes 26 |
+| Dezaemon BSX Version - Sugoi STG - Jintai (Japan) | ok | ok | colours 77, picture changes 26 |
+| Dezaemon BSX Version - Sugoi STG 2 - Crystal Guardian (Japan) (En) | ok | ok | colours 75, picture changes 26 |
+| Dokapon Gaiden - Honoo no Audition (Japan) | ok | ok | colours 240, picture changes 40 |
+| Dr. Mario BS (Japan) (3-3) | ok | ok | colours 254, picture changes 58 |
+| Dr. Mario BS (Japan) (4-3) | ok | ok | colours 254, picture changes 58 |
+| Dr. Mario BS (Japan) (6-3) | ok | ok | colours 254, picture changes 58 |
+| Dragon Slayer - Eiyuu Densetsu (Japan) | ok | ok | colours 76, picture changes 42 |
+| Dynami Tracer (Japan) | ok | ok | colours 133, picture changes 54 |
+| Estpolis Denki (Japan) | ok | ok | colours 28, picture changes 34 |
+| Excitebike - Bunbun Mario Battle - Stadium 1 (Japan) (6-29) (SoundLink) | ok | ok | colours 81, picture changes 58 |
+| Excitebike - Bunbun Mario Battle - Stadium 1 (Japan) (6-30) (SoundLink) | ok | ok | colours 81, picture changes 58 |
+| Excitebike - Bunbun Mario Battle - Stadium 2 (Japan) (5-18) (SoundLink) | ok | ok | colours 81, picture changes 58 |
+| Excitebike - Bunbun Mario Battle - Stadium 2 (Japan) (7-6) (SoundLink) | ok | ok | colours 81, picture changes 58 |
+| Excitebike - Bunbun Mario Battle - Stadium 3 (Japan) (11-5) (SoundLink) | ok | ok | colours 158, picture changes 57 |
+| Excitebike - Bunbun Mario Battle - Stadium 3 (Japan) (2-8) (SoundLink) | ok | ok | colours 158, picture changes 57 |
+| Excitebike - Bunbun Mario Battle - Stadium 4 (Japan) (2-17) (SoundLink) | ok | ok | colours 81, picture changes 57 |
+| Excitebike - Bunbun Mario Battle - Stadium 4 (Japan) (2-18) (SoundLink) | ok | ok | colours 81, picture changes 57 |
+| F-Zero (Japan) (8-4) | ok | ok | colours 361, picture changes 35 |
+| Firemen, The (Japan) | ok | ok | colours 515, picture changes 47 |
+| Gambler Jiko Chuushinha 2 - Dorapon Quest (Japan) (12-19) | ok | ok | colours 112, picture changes 17 |
+| Gambler Jiko Chuushinha 2 - Dorapon Quest (Japan) (12-20) | ok | ok | colours 112, picture changes 17 |
+| Golf Daisuki! O.B. Club (Japan) | ok | ok | colours 115, picture changes 49 |
+| Heisei Gunjin Shougi (Japan) | ok | ok | colours 83, picture changes 19 |
+| Ikari no Yousai (Japan) | ok | ok | colours 363, picture changes 39 |
+| Jewel of Live (Japan) | ok | ok | colours 99, picture changes 24 |
+| Jewel of Live II (Japan) | ok | ok | colours 99, picture changes 24 |
+| Jissen Pachi-Slot Hisshouhou! Twin (Japan) | ok | ok | colours 299, picture changes 28 |
+| Jissen! Pachi-Slot Hisshouhou! Yamasa Densetsu (Japan) | ok | ok | colours 589, picture changes 52 |
+| Kaizou Choujin Shubibinman Zero (Japan) | ok | ok | colours 247, picture changes 42 |
+| Kanaderu Score (5-7) + Yusuke Akamatsu Theater (5-7) (Japan) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: data packs and add-on data black |
+| Kessen! Dokapon Oukoku IV - Densetsu no Yuusha-tachi (Japan) | ok | ok | colours 250, picture changes 43 |
+| Kid Klown no Crazy Chase (Japan) | ok | ok | colours 456, picture changes 38 |
+| Kiki Kaikai - Nazo no Kuro Manteau (Japan) | ok | ok | colours 240, picture changes 37 |
+| Kirby no Omochabako - Arrange Ball (Japan) | ok | ok | colours 322, picture changes 43 |
+| Kirby no Omochabako - Ball Rally (Japan) | ok | ok | colours 315, picture changes 48 |
+| Kirby no Omochabako - Baseball (Japan) (2-9) | ok | ok | colours 321, picture changes 48 |
+| Kirby no Omochabako - Baseball (Japan) (3-13) | ok | ok | colours 321, picture changes 48 |
+| Kirby no Omochabako - Cannon Ball (Japan) | ok | ok | colours 321, picture changes 47 |
+| Kirby no Omochabako - Guruguru Ball (Japan) | ok | ok | colours 321, picture changes 43 |
+| Kirby no Omochabako - Hoshi Kuzushi (Japan) | ok | ok | colours 265, picture changes 43 |
+| Kirby no Omochabako - Pachinko (Japan) | ok | ok | colours 309, picture changes 49 |
+| Kirby no Omochabako - Pinball (Japan) | ok | ok | colours 315, picture changes 43 |
+| Kodomo Chousadan Mighty Pockets - Chousa 3 - Kyakusen Queen Patra no Nazo (Japan) (SoundLink) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: SoundLink episodes black |
+| Koi wa Balance - Tatoeba K-kun no Tabou na Ichinichi Hen (Japan) | ok | ok | colours 215, picture changes 28 |
+| Konae-chan no Dokidoki Penguin Kazoku (Japan) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: data packs and add-on data black |
+| Konae-chan no Dokidoki Penguin Kazoku - Event-ban (Japan) (1-4) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: data packs and add-on data black |
+| Konae-chan no Dokidoki Penguin Kazoku - Event-ban (Japan) (1-7) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: data packs and add-on data black |
+| Kouryaku Casino Bar Kinyoubi - Slots (Japan) | ok | ok | colours 380, picture changes 33 |
+| Kouryaku Casino Bar Mokuyoubi - Poker (Japan) | ok | ok | colours 380, picture changes 33 |
+| Lemmings (Japan) (En) | ok | ok | colours 208, picture changes 17 |
+| Let's Pachinko Nante Gindama 1 (Japan) | ok | ok | colours 427, picture changes 25 |
+| Let's Pachinko Nante Gindama 2 (Japan) (11-13) | ok | ok | colours 434, picture changes 25 |
+| Let's Pachinko Nante Gindama 2 (Japan) (11-8) | ok | ok | colours 434, picture changes 25 |
+| Let's Pachinko Nante Gindama 3 (Japan) (11-18) | ok | ok | colours 431, picture changes 25 |
+| Let's Pachinko Nante Gindama 3 (Japan) (9-15) | ok | ok | colours 431, picture changes 25 |
+| Let's Pachinko Nante Gindama 4 (Japan) | ok | ok | colours 433, picture changes 25 |
+| Let's Pachinko Nante Gindama 4 (Japan) (11-25) | ok | ok | colours 433, picture changes 25 |
+| Let's Pachinko Nante Gindama 4 (Japan) (3-21) | ok | ok | colours 433, picture changes 25 |
+| Logos Panic Goaisatsu BS Ban (Japan) | ok | ok | colours 172, picture changes 31 |
+| Lord Monarch (Japan) | ok | ok | colours 225, picture changes 50 |
+| Mario Paint - BS Ban (Japan) | ok | ok | colours 14, picture changes 49 |
+| Mario Paint - Yuushou Naizou Ban (Japan) | ok | ok | colours 14, picture changes 49 |
+| Monopoly 2 BS - Red Cup (Japan) | ok | ok | colours 134, picture changes 41 |
+| Monopoly 2 BS - Yellow Cup (Japan) | ok | ok | colours 134, picture changes 41 |
+| New 3D Golf Simulation - Waialae no Kiseki (Japan) | ok | ok | colours 295, picture changes 34 |
+| New Yatterman - Nandai Kandai Yajirobee (Japan) | ok | ok | colours 403, picture changes 45 |
+| Nintama Rantarou 2 (Japan) | ok | ok | colours 70, picture changes 16 |
+| Nintama Rantarou Special (Japan) | ok | ok | colours 85, picture changes 31 |
+| Organic Stone - Honpen (Japan) (Data Pack) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: data packs and add-on data black |
+| Panel de Pon - Event '98 (Japan) (1-11) | ok | ok | colours 341, picture changes 48 |
+| Panel de Pon - Event '98 (Japan) (12-28) | ok | ok | colours 341, picture changes 48 |
+| Panel de Pon - Event Version 2 (Japan) | ok | ok | colours 234, picture changes 50 |
+| Pico Pico Pirates (Japan) | ok | ok | colours 210, picture changes 52 |
+| Radical Dreamers - Nusume Nai Houseki (Japan) (2-24) | ok | ok | colours 97, picture changes 33 |
+| Ryouma de Yuku (Japan) (Data Pack) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: data packs and add-on data black |
+| Same Game - Chara Cassette (Japan) (ROM) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: data packs and add-on data black |
+| Same Game - Chara Data Shuu (Japan) (ROM) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: data packs and add-on data black |
+| Same Game - Koma Editor 4 (Japan) | ok | ok | colours 81, picture changes 49 |
+| Satella Walker 2 - Dai-1-wa - Mokumoku Kemuri Panic (Japan) (SoundLink) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: SoundLink episodes black |
+| Satella Walker 2 - Sate Bou o Sukuidase! (Japan) (SoundLink) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: SoundLink episodes black |
+| SD Gundam G Next - Map Data (Japan) (2-15) (Data Pack) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: data packs and add-on data black |
+| SD Gundam G Next - Map Data (Japan) (2-25) (Data Pack) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: data packs and add-on data black |
+| SD Gundam G Next - Map Data (Japan) (2-9) (Data Pack) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: data packs and add-on data black |
+| SD Gundam G Next - Map Data (Japan) (3-16) (Data Pack) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: data packs and add-on data black |
+| SD Gundam G Next - Map Data (Japan) (3-25) (Data Pack) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: data packs and add-on data black |
+| SD Gundam G Next - Unit & Map Collection (Japan) (ROM) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: data packs and add-on data black |
+| Shanghai - Banri no Choujou (Japan) (9-26) | ok | ok | colours 131, picture changes 35 |
+| Sonic Blast Man (Japan) | ok | ok | colours 88, picture changes 48 |
+| Soreyuke Ebisumaru Karakuri Meiro - Kieta Goemon no Nazo!! (Japan) | ok | ok | colours 234, picture changes 39 |
+| Space Invaders - The Original Game (Japan) (3-2) | ok | ok | colours 72, picture changes 41 |
+| Special Tee Shot (Japan) | ok | ok | colours 162, picture changes 34 |
+| Spriggan Powered BS - Dai-3-wa (Japan) (SoundLink) | ok | ok | colours 176, picture changes 31 |
+| Spriggan Powered BS - Prelude (Japan) (SoundLink) | ok | ok | colours 124, picture changes 26 |
+| Star Soldier - 2 Minute Mode (Japan) (En) | ok | ok | colours 21, picture changes 59 |
+| Sugoi RPG - Kouhen (Japan) | ok | ok | colours 99, picture changes 24 |
+| Super Aleste (Japan) | ok | ok | colours 137, picture changes 47 |
+| Super Bomberman (Japan) (En) (5-20) | ok | ok | colours 228, picture changes 52 |
+| Super Bomberman 2 (Japan) | ok | ok | colours 195, picture changes 39 |
+| Super E.D.F. (Japan) | ok | ok | colours 293, picture changes 35 |
+| Super Famicom Wars BS Ban - Hagoromo-jima (Japan) | ok | ok | colours 162, picture changes 24 |
+| Super Famicom Wars BS Ban - Tsukinowa-jima (Japan) | ok | ok | colours 158, picture changes 22 |
+| Super Fire Pro Wrestling (Japan) | ok | ok | colours 87, picture changes 29 |
+| Super Formation Soccer (Japan) | ok | ok | colours 109, picture changes 29 |
+| Super Mahjong Taikai (Japan) | ok | ok | colours 38, picture changes 14 |
+| Super Nazo Puyo - Rulue no Roux (Japan) | ok | ok | colours 201, picture changes 50 |
+| Super Nazo Puyo Tsuu - Rulue no Tetsuwan Hanjouki (Japan) | ok | ok | colours 405, picture changes 29 |
+| Super Ninja-kun (Japan) | ok | ok | colours 511, picture changes 49 |
+| Super Puyo Puyo (Japan) | ok | ok | colours 184, picture changes 52 |
+| Super Puyo Puyo Tsuu BS Ban (Japan) | ok | ok | colours 143, picture changes 49 |
+| Super Soukoban (Japan) (2-8) | ok | ok | colours 172, picture changes 34 |
+| Super Soukoban (Japan) (4-4) | ok | ok | colours 172, picture changes 34 |
+| Super Tsumeshougi 1000 (Japan) | ok | ok | colours 74, picture changes 52 |
+| Super Volley II (Japan) (11-3) | ok | ok | colours 85, picture changes 17 |
+| Super Volley II (Japan) (12-10) | ok | ok | colours 85, picture changes 17 |
+| Sutte Hakkun - 98 Fuyu Event Version (Japan) | ok | ok | colours 548, picture changes 46 |
+| Sutte Hakkun - BS Version 2 (Japan) (10-6) | ok | ok | colours 663, picture changes 46 |
+| Sutte Hakkun - BS Version 2 (Japan) (10-8) | ok | ok | colours 663, picture changes 46 |
+| Sutte Hakkun - BS Version 2 (Japan) (6-3) | ok | ok | colours 663, picture changes 46 |
+| Sutte Hakkun - Event Version (Japan) | ok | ok | colours 706, picture changes 47 |
+| Table Game Daisyugo!! Shougi Mahjong Hanafuda (Japan) | ok | ok | colours 141, picture changes 47 |
+| Tamori no Picross (Japan) (6-13) | ok | ok | colours 381, picture changes 31 |
+| Tamori no Picross (Japan) (6-26) | ok | ok | colours 361, picture changes 31 |
+| Treasure Conflix (Japan) | ok | ok | colours 143, picture changes 50 |
+| Tsuri Tarou (Japan) | ok | ok | colours 302, picture changes 56 |
+| Undake 30 - Uragame Daisakusen (Japan) | fails | blank | colours 1, picture changes 3; known issue: Satellaview: data packs and add-on data black |
+| User Same Game (Japan) (Data Pack) | fails | blank | colours 1, picture changes 1; known issue: Satellaview: data packs and add-on data black |
+| Waiwai Check 11-15 Saihousou (Japan) | ok | ok | colours 376, picture changes 55 |
+| Wario no Mori - Event Version 2 (Japan) | ok | ok | colours 53, picture changes 14 |
+| Wario no Mori - Futatabi (Japan) (5-26) | ok | ok | colours 364, picture changes 32 |
+| Wario no Mori - Futatabi (Japan) (6-16) | ok | ok | colours 364, picture changes 32 |
+| Wario no Mori - Futatabi (Japan) (8-11) | ok | ok | colours 364, picture changes 32 |
+| Wild Guns (Japan) | ok | ok | colours 110, picture changes 23 |
+| Wizardry V - Saika no Chuushin (Japan) | ok | ok | colours 50, picture changes 17 |
+| Yoshi no Panepon - BS Ban (Japan) (En,Ja) (1-2) | ok | ok | colours 270, picture changes 53 |
+| Yoshi no Panepon - BS Ban (Japan) (En,Ja) (6-14) | ok | ok | colours 270, picture changes 53 |
+| Yoshi no Panepon - BS Ban (Japan) (En,Ja) (7-25) | ok | ok | colours 270, picture changes 53 |
+| Yoshi no Panepon - BS Ban (Japan) (En,Ja) (7-3) | ok | ok | colours 270, picture changes 53 |
+| Yoshi no Panepon - BS Ban (Japan) (En,Ja) (7-5) | ok | ok | colours 270, picture changes 53 |
+| Zelda no Densetsu - Kamigami no Triforce (Japan) (11-30) | ok | ok | colours 17, picture changes 25 |
+| Zelda no Densetsu - Kamigami no Triforce (Japan) (5-21) | ok | ok | colours 17, picture changes 25 |
+| Zootto Mahjong! - Preview Ban (Japan) | ok | ok | colours 295, picture changes 40 |
+
+## Sufami Turbo (built-in BIOS)
+
+Swept 2026-12-27 with NesTest addontest --part st, 1800 frames per game, scripted input. Source: NesTest addontest --json; static = the picture changed twice or less, blank = one colour.
+
+| Status | Titles | Share |
+|---|---|---|
+| ok | 12 | 92.3% |
+| flagged | 0 | 0.0% |
+| fails | 1 | 7.7% |
+| unsupported | 0 | 0.0% |
+| total | 13 | |
+
+### Not ok
+
+| Title | Status | Check | Notes |
+|---|---|---|---|
+| Gegege no Kitarou - Youkai Donjara (Japan) | fails | blank | colours 1, picture changes 1; known issue: Sufami Turbo: Gegege no Kitarou needs the original BIOS |
+
+### All titles (13)
+
+| Title | Status | Check | Notes |
+|---|---|---|---|
+| Bishoujo Senshi Sailor Moon Sailor Stars - Fuwafuwa Panic 2 (Japan) | ok | ok | colours 323, picture changes 53 |
+| Crayon Shin-chan - Nagagutsu Dobon!! (Japan) | ok | ok | colours 23, picture changes 10 |
+| Gegege no Kitarou - Youkai Donjara (Japan) | fails | blank | colours 1, picture changes 1; known issue: Sufami Turbo: Gegege no Kitarou needs the original BIOS |
+| Gekisou Sentai Carranger - Zenkai! Racer Senshi (Japan) | ok | ok | colours 264, picture changes 39 |
+| Poi Poi Ninja World (Japan) | ok | ok | colours 202, picture changes 31 |
+| SD Gundam Generation - Axis Senki (Japan) | ok | ok | colours 29, picture changes 45 |
+| SD Gundam Generation - Babylonia Kenkoku Senki (Japan) | ok | ok | colours 29, picture changes 44 |
+| SD Gundam Generation - Colony Kakutouki (Japan) | ok | ok | colours 25, picture changes 12 |
+| SD Gundam Generation - Gryps Senki (Japan) | ok | ok | colours 27, picture changes 50 |
+| SD Gundam Generation - Ichinen Sensouki (Japan) | ok | ok | colours 25, picture changes 43 |
+| SD Gundam Generation - Zanscare Senki (Japan) | ok | ok | colours 28, picture changes 44 |
+| SD Ultra Battle - Seven Densetsu (Japan) | ok | ok | colours 232, picture changes 25 |
+| SD Ultra Battle - Ultraman Densetsu (Japan) | ok | ok | colours 268, picture changes 51 |
 
 ## Super NES / Super Famicom, Super FX games
 

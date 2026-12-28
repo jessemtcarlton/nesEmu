@@ -38,7 +38,7 @@
     { "suite": "Differential run against MesenCE 2.2.1 (3000 frames)", "command": "NesTest diff", "result": "519 of 642 games identical", "source": "docs/accuracy/mesen-diff.md" },
     { "suite": "Regression baselines", "command": "NesTest baseline check tools/NesTest/baselines/nes-set.json (testroms.json, library.json)", "result": "1392 + 290 + 300 entries", "source": "tools/NesTest/baselines" }
   ],
-  "compat": ["nes"],
+  "compat": ["nes", "fds"],
   "improvements": [
     { "title": "Layer switches (View > Layers)", "detail": "Hide layers, draw one in front, change priority rules; only the picture changes, the emulated state stays the same (NesTest layerview). BG and sprites; either in front (src/NesCore/Ppu.View.cs)." },
     { "title": "Chip debugger and chip studio", "detail": "The 2A03 and the board's expansion chip (VRC6, MMC5, Namco 163, Sunsoft 5B, FDS) in the chip debugger (Debug > Chip Debugger: registers, the write log, capture and a loop on the chip alone) and the chip studio's 2A03 and expansion tracks (docs/site/tools/chip-studio.md; src/MusicCore/Studio). Songs export as NSF." },
@@ -62,6 +62,8 @@
     { "title": "Unimplemented mappers", "detail": "101, 129, 169, 245, 249 (a few dumps remapped by CRC) and others; such games stop with a message.", "source": "src/NesCore/Cartridge.cs" },
     { "title": "Power-on alignment", "detail": "The CPU/PPU alignment at power-on is fixed; it is random on hardware.", "source": "docs/cleanroom/SPEC.md" },
     { "title": "Differences from MesenCE", "detail": "123 of 642 games differ from MesenCE over 3000 frames, a few unexplained.", "source": "docs/accuracy/mesen-diff.md" },
-    { "title": "2C05-05 ID", "detail": "The $2002 ID of the RC2C05-05 is undocumented and left as open bus.", "source": "src/NesCore/ConsoleRevision.cs" }
+    { "title": "2C05-05 ID", "detail": "The $2002 ID of the RC2C05-05 is undocumented and left as open bus.", "source": "src/NesCore/ConsoleRevision.cs" },
+    {"title": "FDS sweep: a disk-swap prompt", "detail": "Konamic Ice Hockey asks for side B (PLEASE SET DISK B) and the sweep's script never turns the disk, so it is flagged frozen; a sweep limitation, not a fault seen in the core (last picture looked at, 2026-12-27).", "source": "docs/site/data/compat/fds.json", "games": ["Konamic Ice Hockey (Japan)"]},
+    {"title": "FDS sweep: BIOS disk errors", "detail": "With the user's disksys.rom, Tanigawa Kouji no Shougi Shinan II - Tsugi no Itte (Disk Writer) stops at the BIOS's ERR.07 (A,B SIDE) and Tantei Jinguuji Saburou - Kiken na Futari - Kouhen at ERR.08 (DISK NO.). Both may need another disk or side first (the Kouhen is the second part of a two-part game); unverified.", "source": "docs/site/data/compat/fds.json", "games": ["Tanigawa Kouji no Shougi Shinan II - Meijin e no Michi - Shinban Tsumeshougi - Tsugi no Itte (Japan) (Disk Writer)", "Tantei Jinguuji Saburou - Kiken na Futari - Kouhen (Japan)"]}
   ]
 }

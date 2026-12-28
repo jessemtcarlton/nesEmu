@@ -4,6 +4,7 @@ using NesCore.Systems;
 using SnesCore;
 
 // addontest [--sets <ROM-set root>] [--st-bios <file>] [--bs-bios <file>] [--frames N] [--shots <dir>] [--part unit|st|bs|probe]
+//           [--jobs N] [--json <compat data dir>]
 //   The Sufami Turbo and Satellaview on the Super NES core: the built-in BIOSes run small test programs (boot, the Sufami
 //   Turbo BIOS functions, the BS-X memory map), then a sweep of the No-Intro sets (read in place) with the built-in BIOS and,
 //   when given, the original one (black box). "probe" prints the CPU state the original Sufami Turbo BIOS starts a game with.
@@ -20,8 +21,8 @@ static class SnesAddOnTest
     public static int Run(string[] a)
     {
         string sets = Environment.GetEnvironmentVariable("NES_ROMSETS") ?? @"X:\Emulators\Roms";
-        string? stBios = null, bsBios = null, shots = null, part = null;
-        int frames = 1800;
+        string? stBios = null, bsBios = null, shots = null, part = null, json = null;
+        int frames = 1800, jobs = 2;
         for (int i = 1; i < a.Length; i++)
             switch (a[i])
             {
@@ -31,6 +32,8 @@ static class SnesAddOnTest
                 case "--frames": frames = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); break;
                 case "--shots": shots = a[++i]; break;
                 case "--part": part = a[++i]; break;
+                case "--jobs": jobs = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); break;
+                case "--json": json = a[++i]; break;
             }
         var sw = Stopwatch.StartNew();
         if (part is null or "unit") Unit();
@@ -38,10 +41,10 @@ static class SnesAddOnTest
         byte[]? stImage = stBios == null ? null : SnesAddOnBios.Check(SnesAddOn.SufamiTurbo, File.ReadAllBytes(stBios));
         if (part == "probe") { Probe(stDir, stImage); return 0; }
         if (part == "trace") { Trace(a[^1], stImage, frames); return 0; }
-        if (part is null or "st") Sweep(stDir, null, frames, shots, "st");
-        if (part is null or "st" && stImage != null) Sweep(stDir, stImage, frames, shots, "st-orig");
-        if (part is null or "bs") Sweep(bsDir, null, frames, shots, "bs");
-        if (part == "bs" && bsBios != null) Sweep(bsDir, SnesAddOnBios.Check(SnesAddOn.Satellaview, File.ReadAllBytes(bsBios)), frames, shots, "bs-orig");
+        if (part is null or "st") Sweep(stDir, null, frames, shots, "st", jobs, json);
+        if (part is null or "st" && stImage != null) Sweep(stDir, stImage, frames, shots, "st-orig", jobs, json);
+        if (part is null or "bs") Sweep(bsDir, null, frames, shots, "bs", jobs, json);
+        if (part == "bs" && bsBios != null) Sweep(bsDir, SnesAddOnBios.Check(SnesAddOn.Satellaview, File.ReadAllBytes(bsBios)), frames, shots, "bs-orig", jobs, json);
         Console.WriteLine($"addontest: {_failed} failed, {sw.Elapsed.TotalSeconds:F0} s");
         return _failed == 0 ? 0 : 1;
     }
@@ -201,15 +204,16 @@ static class SnesAddOnTest
         return b;
     }
 
-    static void Sweep(string dir, byte[]? bios, int frames, string? shots, string tag)
+    static void Sweep(string dir, byte[]? bios, int frames, string? shots, string tag, int jobs, string? json)
     {
         if (!Directory.Exists(dir)) { Console.WriteLine($"{tag}: {dir} not found, skipped"); return; }
         var files = Directory.GetFiles(dir, "*.zip").OrderBy(f => f, StringComparer.OrdinalIgnoreCase).ToList();
-        var counts = new Dictionary<string, int>();
         string ext = tag.StartsWith("st", StringComparison.Ordinal) ? ".st" : ".bs";
-        foreach (var file in files)
+        if (shots != null) Directory.CreateDirectory(shots);
+        var results = new System.Collections.Concurrent.ConcurrentDictionary<string, (string Check, string Reason)>();
+        Limits.ForEach(files, jobs, file =>
         {
-            string status;
+            string check, reason = "";
             var snes = new Snes { SampleRate = 48000, AddOnBios = bios };
             uint[]? last = null;
             try
@@ -230,21 +234,32 @@ static class SnesAddOnTest
                         for (int i = 0; i < snes.FrameWidth * snes.FrameHeight; i += 97) seen.Add(snes.FrameBuffer[i]);
                     }
                 }
-                status = seen.Count <= 1 ? "blank" : changed <= 2 ? "static" : "ok";
+                check = seen.Count <= 1 ? "blank" : changed <= 2 ? "static" : "ok";
+                reason = $"colours {seen.Count}, picture changes {changed}";
                 last = snes.FrameBuffer;
             }
-            catch (Exception e) when (e is InvalidDataException or NotSupportedException) { status = "refused: " + e.Message; }
-            catch (Exception e) when (e is InvalidOperationException or IndexOutOfRangeException) { status = "exception: " + e.Message; }
-            string key = status.Split(':')[0];
-            counts[key] = counts.GetValueOrDefault(key) + 1;
-            Console.WriteLine($"{tag,-7} {status,-8} {Path.GetFileNameWithoutExtension(file)}");
+            catch (Exception e) when (e is InvalidDataException or NotSupportedException) { check = "loadfail"; reason = "refused: " + e.Message; }
+            catch (Exception e) when (e is InvalidOperationException or IndexOutOfRangeException) { check = "exception"; reason = e.Message; }
+            string name = Path.GetFileNameWithoutExtension(file);
+            results[name] = (check, reason);
+            lock (results) Console.WriteLine($"{tag,-7} {check,-9} {name} {reason}");
             if (shots != null && last != null)
-            {
-                Directory.CreateDirectory(shots);
-                GbaTest.SavePng(Path.Combine(shots, tag + "-" + Path.GetFileNameWithoutExtension(file) + ".png"), last, snes.FrameWidth, snes.FrameHeight);
-            }
+                GbaTest.SavePng(Path.Combine(shots, tag + "-" + name + ".png"), last, snes.FrameWidth, snes.FrameHeight);
+        });
+        var counts = results.Values.GroupBy(r => r.Check).OrderBy(g => g.Key, StringComparer.Ordinal).Select(g => $"{g.Key} {g.Count()}");
+        Console.WriteLine($"{tag}: {files.Count} files: " + string.Join(", ", counts));
+        // --json: the documentation site's compat data, one file per set (bs.json, sufami.json; with the original BIOS
+        // bs-orig.json, sufami-orig.json); ok, static (two picture changes or fewer in the run), blank (one colour), loadfail, exception
+        if (json != null)
+        {
+            bool st = tag.StartsWith("st", StringComparison.Ordinal), orig = tag.EndsWith("-orig", StringComparison.Ordinal);
+            string set = (st ? "sufami" : "bs") + (orig ? "-orig" : "");
+            string name = (st ? "Sufami Turbo" : "Satellaview (BS-X)") + (orig ? " (the user's BIOS)" : " (built-in BIOS)");
+            CompatJson.Write(Path.Combine(json, set + ".json"), set, name,
+                $"NesTest addontest --part {(st ? "st" : "bs")}, {frames} frames per game, scripted input",
+                "NesTest addontest --json; static = the picture changed twice or less, blank = one colour", null,
+                results.Select(kv => new CompatJson.Entry(kv.Key, kv.Value.Check, kv.Value.Reason)));
         }
-        Console.WriteLine($"{tag}: {files.Count} files: " + string.Join(", ", counts.Select(kv => $"{kv.Key} {kv.Value}")));
     }
 
     /// <summary>Where the CPU spends its time in a game (diagnostics): the busiest addresses and the BIOS calls.</summary>
