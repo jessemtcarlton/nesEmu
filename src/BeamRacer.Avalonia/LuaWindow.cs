@@ -5,6 +5,9 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
+using AvaloniaEdit;
+using AvaloniaEdit.Document;
+using AvaloniaEdit.Rendering;
 using NesCore.Scripting;
 using NesEmu;
 using Brand = NesCore.Branding.Theme;
@@ -15,8 +18,8 @@ namespace BeamRacer.CrossPlatform;
 /// <summary>
 /// Tools > Lua Script Window, as the Windows app's LuaForm: a script editor above the console, with New / Open / Save / Save as,
 /// Save &amp; Run (F5), Stop (Shift+F5), Restart, the recent scripts, auto-reload when the file changes on disk, and the error's
-/// line selected. The files, the watcher and the error line are LuaScriptModel's, shared with the Windows app. The editor is a
-/// plain text box here: no syntax colouring or line-number gutter (the line and column are shown under it).
+/// line selected. The files, the watcher and the error line are LuaScriptModel's, shared with the Windows app. The editor is
+/// AvaloniaEdit's, with line numbers and the Windows app's colours from the shared lexer (NesCore.Scripting.LuaSyntax).
 /// </summary>
 sealed class LuaWindow : Window
 {
@@ -25,11 +28,14 @@ sealed class LuaWindow : Window
     readonly IAppUi _ui;
     readonly L _model;
     readonly AutoCompleteBox _path = new() { FilterMode = AutoCompleteFilterMode.Contains, MinimumPrefixLength = 0, Margin = new Thickness(0, 0, 4, 0) };
-    readonly TextBox _editor = new()
+    readonly TextEditor _editor = new()
     {
-        AcceptsReturn = true, AcceptsTab = true, FontFamily = DisasmView.Mono.FontFamily, TextWrapping = TextWrapping.NoWrap,
-        Background = new SolidColorBrush(Color.FromUInt32(Brand.Void)),
+        ShowLineNumbers = true, FontFamily = DisasmView.Mono.FontFamily, WordWrap = false, Padding = new Thickness(4, 2),
+        Background = new SolidColorBrush(Color.FromUInt32(LuaColours.Back)), Foreground = new SolidColorBrush(Color.FromUInt32(LuaColours.Fore)),
+        LineNumbersForeground = new SolidColorBrush(Color.FromUInt32(Brand.Dim)),
+        HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
     };
+    readonly LuaColorizer _colours = new();
     readonly TextBox _console = new() { IsReadOnly = true, AcceptsReturn = true, FontFamily = DisasmView.Mono.FontFamily, TextWrapping = TextWrapping.Wrap };
     readonly TextBlock _status = new() { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0) };
     readonly TextBlock _caret = new() { VerticalAlignment = VerticalAlignment.Center, Foreground = new SolidColorBrush(Color.FromUInt32(Brand.Dim)) };
@@ -103,8 +109,9 @@ sealed class LuaWindow : Window
         dock.Children.Add(split);
         Content = dock;
 
-        _editor.TextChanged += (_, _) => UpdateTitle();
-        _editor.PropertyChanged += (_, e) => { if (e.Property == TextBox.CaretIndexProperty) ShowCaret(); };
+        _editor.TextArea.TextView.LineTransformers.Add(_colours);
+        _editor.TextChanged += (_, _) => { _colours.Invalidate(); UpdateTitle(); };
+        _editor.TextArea.Caret.PositionChanged += (_, _) => ShowCaret();
         KeyDown += OnKey;
         DragDrop.SetAllowDrop(this, true);
         AddHandler(DragDrop.DropEvent, (_, e) =>
@@ -131,10 +138,10 @@ sealed class LuaWindow : Window
 
     void SetCode(string code, bool keepView = false)
     {
-        int caret = _editor.CaretIndex;
+        int caret = _editor.CaretOffset;
         _saved = code;
         _editor.Text = code;
-        _editor.CaretIndex = keepView ? Math.Min(caret, code.Length) : 0;
+        _editor.CaretOffset = keepView ? Math.Min(caret, code.Length) : 0;
         UpdateTitle();
         ShowCaret();
     }
@@ -143,10 +150,8 @@ sealed class LuaWindow : Window
 
     void ShowCaret()
     {
-        string t = _editor.Text ?? "";
-        int at = Math.Clamp(_editor.CaretIndex, 0, t.Length), line = 1, col = 1;
-        for (int i = 0; i < at; i++) if (t[i] == '\n') { line++; col = 1; } else col++;
-        _caret.Text = $"Ln {line}, Col {col}";
+        var c = _editor.TextArea.Caret;
+        _caret.Text = $"Ln {c.Line}, Col {c.Column}";
     }
 
     void OnKey(object? sender, KeyEventArgs e)
@@ -309,8 +314,8 @@ sealed class LuaWindow : Window
         int start = 0;
         for (int l = 1; l < ErrorLine && start < t.Length; l++) { int n = t.IndexOf('\n', start); if (n < 0) break; start = n + 1; }
         int end = t.IndexOf('\n', start);
-        _editor.SelectionStart = start;
-        _editor.SelectionEnd = end < 0 ? t.Length : end;
+        _editor.Select(start, (end < 0 ? t.Length : end) - start);
+        _editor.ScrollToLine(ErrorLine);
     }
 
     void UpdateStatus()
@@ -326,7 +331,10 @@ sealed class LuaWindow : Window
     internal string ConsoleText => _console.Text ?? "";
     internal string StatusText => _status.Text ?? "";
     internal string? FilePath => _model.File;
-    internal (int Start, int End) Selection => (_editor.SelectionStart, _editor.SelectionEnd);
+    internal (int Start, int End) Selection => (_editor.SelectionStart, _editor.SelectionStart + _editor.SelectionLength);
+    internal LuaColorizer Colours => _colours;
+    internal TextDocument Document => _editor.Document;
+    internal bool LineNumbers => _editor.ShowLineNumbers;
 }
 
 /// <summary>
@@ -388,4 +396,54 @@ sealed class LuaCanvasWindow : Window
     }
 
     internal int Shown => _shown;
+}
+
+/// <summary>The Lua editor's colours, the same as the Windows app's LuaEditor (0xAARRGGBB).</summary>
+static class LuaColours
+{
+    public const uint Back = 0xFF1E1E22, Fore = 0xFFDCDCDC;
+    /// <summary>By token kind: keyword, string, comment, number, API name.</summary>
+    public static readonly uint[] Kinds = [0xFF569CD6, 0xFFD69D85, 0xFF6A9955, 0xFFB5CEA8, 0xFF4EC9B0];
+}
+
+/// <summary>Colours the Lua editor's lines from the shared lexer (NesCore.Scripting.LuaSyntax, which NesTest luatest checks): the
+/// whole text is lexed once per change (long comments and strings opened above are known), then each line takes its tokens.</summary>
+sealed class LuaColorizer : DocumentColorizingTransformer
+{
+    static readonly IBrush[] Brushes = [.. LuaColours.Kinds.Select(c => (IBrush)new SolidColorBrush(Color.FromUInt32(c)))];
+    readonly List<LuaToken> _tokens = [];
+    bool _stale = true;
+
+    /// <summary>The text changed: lex again before the next line is drawn.</summary>
+    public void Invalidate() => _stale = true;
+
+    /// <summary>The tokens of the whole text (the selftest reads them).</summary>
+    internal IReadOnlyList<LuaToken> Tokens(TextDocument doc)
+    {
+        if (_stale)
+        {
+            _tokens.Clear();
+            string text = doc.Text;
+            LuaSyntax.Tokenize(text, 0, text.Length, _tokens);
+            _stale = false;
+        }
+        return _tokens;
+    }
+
+    protected override void ColorizeLine(DocumentLine line)
+    {
+        var tokens = Tokens(CurrentContext.Document);
+        int start = line.Offset, end = line.EndOffset;
+        // the first token that ends after the line starts (tokens are in order)
+        int lo = 0, hi = tokens.Count;
+        while (lo < hi) { int mid = (lo + hi) / 2; if (tokens[mid].Start + tokens[mid].Length <= start) lo = mid + 1; else hi = mid; }
+        for (int i = lo; i < tokens.Count && tokens[i].Start < end; i++)
+        {
+            var t = tokens[i];
+            int a = Math.Max(t.Start, start), b = Math.Min(t.Start + t.Length, end);
+            if (b <= a) continue;
+            var brush = Brushes[(int)t.Kind];
+            ChangeLinePart(a, b, e => e.TextRunProperties.SetForegroundBrush(brush));
+        }
+    }
 }

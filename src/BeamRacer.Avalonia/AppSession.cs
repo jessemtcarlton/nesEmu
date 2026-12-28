@@ -69,6 +69,7 @@ sealed class AppSession : IDisposable
         var s = Settings;
         var h = Host;
         Map = InputMap.FromSettings(s.InputMap);
+        HdPackModel.Init(h, s); // the remembered packs and the use setting, as the Windows app's View > HD pack
         h.Input.Resolver = new InputResolver(Map);
         h.SpeedPercent = s.Speed;
         h.Sync = (EmulatorHost.SyncMode)Math.Clamp(s.SyncMode, 0, 3);
@@ -82,6 +83,7 @@ sealed class AppSession : IDisposable
         h.Pal60 = s.Pal60;
         h.ShowSlowdownIndicator = s.ShowSlowdownIndicator;
         h.AutoStateOnClose = s.AutoStateOnClose;
+        h.AutoSave.IntervalMinutes = Array.IndexOf(NesCore.AutoStates.IntervalChoices, s.AutoSaveMinutes) >= 0 ? s.AutoSaveMinutes : NesCore.AutoStates.DefaultIntervalMinutes;
         h.RemoveSpriteLimit = s.RemoveSpriteLimit;
         h.EmulateOamCorruption = s.EmulateOamCorruption;
         h.UseSuggestedRevisions = s.UseSuggestedRevisions;
@@ -107,10 +109,12 @@ sealed class AppSession : IDisposable
         h.MsxMouseSetting = s.MsxMouse;
         h.TownsMouseSetting = s.TownsMouse;
         h.PlatformSettings = s.PlatformSettings;
+        NesEmu.SystemMenusModel.ApplySettings(s, h); // the per-system choices the Emulation menu sets (models, revisions, regions, ROM files)
         h.StereoAudio = s.StereoAudio;
         h.RunAhead = Math.Clamp(s.RunAhead, 0, 4);
         h.ReduceSlowdown = (SlowdownReduction)Math.Clamp(s.ReduceSlowdown, 0, (int)SlowdownReduction.Fixed100);
         h.InputDisplay.Options = s.InputDisplay;
+        KeyboardMenuModel.Apply(h, s); // symbolic typing (Input > Type characters)
         h.KeyboardBindingsFor = id => Settings.KeyboardMaps.TryGetValue(id, out var t) ? NesCore.KeyboardBindings.Parse(t) : null; // the Keyboard tab's PC keys
         ManualInput = InputSetup.Manual(s);
         h.SetInputConfig(ManualInput);

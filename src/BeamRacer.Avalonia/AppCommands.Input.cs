@@ -29,6 +29,7 @@ sealed partial class AppCommands
         var c = InputSetup.ForGame(Host, Session.Settings, out bool suggested);
         SetInputConfig(suggested ? c : Session.ManualInput, false);
         if (suggested) Ui.Status("Input devices: " + c);
+        if (suggested && c.Expansion == NesCore.ExpansionDevice.FamilyBasicKeyboard) Ui.Status(KeyboardMenuModel.PluggedText(Session.Map));
     }
 
     /// <summary>Which devices the mouse drives, after a setting that changes them (the Master System's Light Phaser).</summary>

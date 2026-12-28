@@ -19,6 +19,14 @@ interface IAppUi
     void ShowTiltControls();
     /// <summary>The help window at a page ("manual/controls.md#players"; "" = the contents).</summary>
     void ShowHelp(string target);
+    /// <summary>The clipboard's text, or null when it holds none (Input &gt; Paste text into the machine).</summary>
+    Task<string?> ClipboardText();
+    /// <summary>View &gt; Fullscreen: the picture alone on the screen (the menu shows while the mouse is at the top edge).</summary>
+    void ToggleFullscreen();
+    /// <summary>Fullscreen now.</summary>
+    bool IsFullscreen { get; }
+    /// <summary>Help &gt; Licences… and Help &gt; Plugins….</summary>
+    void ShowInfo(InfoWindow window);
     void Exit();
     /// <summary>A short message in the status line.</summary>
     void Status(string text);
@@ -77,6 +85,7 @@ sealed partial class AppCommands(AppSession session, IAppUi ui)
     {
         ArgumentNullException.ThrowIfNull(path);
         string name = Path.GetFileName(path);
+        SyncBeforeLoad(path, patch); // the newest battery save and states from the sync folder (AppCommands.Battery.cs)
         try { Host.LoadRom(path, patch, asSystem); }
         catch (InvalidDataException e) when (patch != null)
         {
@@ -93,9 +102,8 @@ sealed partial class AppCommands(AppSession session, IAppUi ui)
         catch (Exception e) when (e is NesCore.FdsBiosMissingException or GbaCore.GbaBiosMissingException or SnesCore.SnesAddOnBiosMissingException
                                      or PmCore.PmBiosMissingException or MdCore.MarsBiosMissingException or MdCore.McdBiosMissingException)
         {
-            // the Windows app asks for the file here; this app finds BIOS files through the library's firmware scan
-            ui.Warn("BeamRacer - BIOS needed", $"\"{name}\" needs its system's BIOS file:\n\n{e.Message}\n\n" +
-                "Put the BIOS file in your library folder (File > Library scans it for firmware), then open the game again.");
+            // as the Windows app: the BIOS is set to "original only" and none was found, so ask for the file, then open the game again
+            _ = LocateBiosAndOpen(e, path, asSystem, patch);
             return false;
         }
         catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException or NotSupportedException or InvalidOperationException
@@ -106,12 +114,49 @@ sealed partial class AppCommands(AppSession session, IAppUi ui)
             return false;
         }
         AutoSelectDevices(); // AppCommands.Input.cs
+        SyncInBackground(null); // the previous game's battery save was flushed by the load
         session.Settings.AddRecent(path, patch);
         if (patch != null) session.Settings.RememberPatched(path, patch, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
         else LibraryText.RecordPlayed(session.Settings, path);
         session.Settings.Save();
         ui.Status(Host.PatchStatus ?? "Loaded " + (patch != null ? session.Settings.DisplayName(path, patch) : name));
+        _ = OfferResume();
         return true;
+    }
+
+    /// <summary>After a game opened: its "on close" auto state is loaded, offered or left alone by File &gt; Auto states &gt; Resume
+    /// when a game opens (not when states cannot be loaded now: hardcore, netplay, a movie, a music file), as the Windows app.</summary>
+    async Task OfferResume()
+    {
+        var s = session.Settings;
+        if (s.AutoResume == "never" || Host.AutoStatePath(0) is not { } path || !File.Exists(path)) return;
+        if (Host.Hardcore || Host.NetplayActive || Host.Movies.Active || Host.Nsf != null) return;
+        if (s.AutoResume != "always")
+        {
+            DateTime when = File.GetLastWriteTime(path);
+            if (!await ui.Ask("BeamRacer - resume", $"Resume where you left off?\n\nThis game was closed on {when.ToString("f", System.Globalization.CultureInfo.CurrentCulture)}. " +
+                    "No starts it from power on; the auto state stays in File > Auto states.\n\n(File > Auto states > Resume when a game opens: Ask, Always or Never)").ConfigureAwait(true))
+                return;
+        }
+        LoadAutoState(0);
+    }
+
+    /// <summary>A game needs a BIOS the settings say must be the original, and none was found: the system's Set … BIOS question
+    /// and file dialog (SystemMenusModel, as the Windows app asks), then the game opens again when one was installed.</summary>
+    async Task LocateBiosAndOpen(Exception missing, string path, NesCore.Systems.ConsoleSystem? asSystem, string? patch)
+    {
+        var m = AppMenus.SystemModel(this);
+        bool installed = missing switch
+        {
+            NesCore.FdsBiosMissingException => await m.LocateFdsBios(true).ConfigureAwait(true),
+            GbaCore.GbaBiosMissingException => await m.LocateGbaBios(true).ConfigureAwait(true),
+            SnesCore.SnesAddOnBiosMissingException s => await m.LocateAddOnBios(s.AddOn, true).ConfigureAwait(true),
+            PmCore.PmBiosMissingException => await m.LocatePmBios(true).ConfigureAwait(true),
+            MdCore.MarsBiosMissingException => await m.LocateMarsBios(true).ConfigureAwait(true),
+            MdCore.McdBiosMissingException => await m.LocateMcdBios(true, missing.Message).ConfigureAwait(true),
+            _ => false,
+        };
+        if (installed) OpenGame(path, asSystem, patch);
     }
 
     /// <summary>File &gt; Recent games: the list, newest first (a patched game as its ROM and patch), with whether each is there.</summary>
@@ -147,7 +192,7 @@ sealed partial class AppCommands(AppSession session, IAppUi ui)
 
     public void SaveState()
     {
-        try { Host.SaveState(session.Slot); ui.Status($"Saved state {session.Slot}"); }
+        try { Host.SaveState(session.Slot); ui.Status($"Saved state {session.Slot}"); SyncInBackground(Host.RomName); } // AppCommands.Battery.cs
         catch (Exception e) when (e is InvalidOperationException or IOException or UnauthorizedAccessException) { ui.Status("Save state: " + e.Message); }
     }
 
@@ -162,9 +207,13 @@ sealed partial class AppCommands(AppSession session, IAppUi ui)
         catch (Exception e) when (e is InvalidOperationException or IOException or InvalidDataException or UnauthorizedAccessException) { ui.Status("Load state: " + e.Message); }
     }
 
-    public void LoadAutoState()
+    public void LoadAutoState() => LoadAutoState(0);
+
+    /// <summary>Loads one of the game's auto states (0: on close, 1.. the periodic ones; File &gt; Auto states).</summary>
+    public void LoadAutoState(int index)
     {
-        try { Host.LoadAutoState(0); ui.Status("Loaded the auto state"); }
+        DateTime? when = Host.AutoStatePath(index) is { } p && File.Exists(p) ? File.GetLastWriteTime(p) : null;
+        try { Host.LoadAutoState(index); ui.Status("Loaded " + NesCore.AutoStates.Label(index, when)); }
         catch (Exception e) when (e is InvalidOperationException or IOException or InvalidDataException or UnauthorizedAccessException) { ui.Status("Auto state: " + e.Message); }
     }
 
@@ -297,7 +346,12 @@ sealed partial class AppCommands(AppSession session, IAppUi ui)
             case Hotkey.ToggleFastForward: ToggleFastForward(); break;
             case Hotkey.ToggleSlowMotion: ToggleSlowMotion(); break;
             case Hotkey.Pause: TogglePause(); break;
-            case Hotkey.FrameAdvance: FrameAdvance(); break;
+            case Hotkey.FrameAdvance: FrameAdvancePressed(); break;
+            case Hotkey.FrameRewind: FrameRewindPressed(); break;
+            case Hotkey.KeyboardCapture: ToggleKeyboardCapture(); break;
+            case Hotkey.ToggleFamilyKeyboard: ToggleKeyboardKey(); break; // a computer's capture, else the Family BASIC keyboard mode
+            case Hotkey.PasteText: _ = PasteToMachine(); break;
+            case Hotkey.Fullscreen: ui.ToggleFullscreen(); break;
             case Hotkey.Reset: Reset(); break;
             case Hotkey.PowerCycle: PowerCycle(); break;
             case Hotkey.SaveState: SaveState(); break;

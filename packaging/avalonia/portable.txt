@@ -1,0 +1,2 @@
+This file switches BeamRacer to portable mode: settings, battery saves, save states and screenshots are kept in the UserData folder next to BeamRacer.Avalonia.exe instead of %AppData%\BeamRacer.
+Delete it to use %AppData%\BeamRacer.

@@ -36,11 +36,11 @@ static partial class AppMenus
             slots.Items.Add(new MenuNode { Text = "Slot " + slot, Click = () => c.SelectSlot(slot), Checked = () => s.Slot == slot });
         }
         file.Items.Add(slots);
-        file.Items.Add(new MenuNode { Text = "Load the _auto state", Click = c.LoadAutoState, Enabled = Loaded, Shortcut = () => Key(Hotkey.LoadAutoState) });
-        file.Items.Add(new MenuNode { Text = "Auto state when a game _closes", Checked = () => s.Settings.AutoStateOnClose,
-            Click = () => c.Set(x => x.AutoStateOnClose = !x.AutoStateOnClose, (h, x) => h.AutoStateOnClose = x.AutoStateOnClose) });
+        file.Items.Add(BatteryMenu(c)); // AppMenus.Battery.cs
+        file.Items.Add(AutoStatesMenu(c)); // AppMenus.Extras.cs
         file.Items.Add(MenuNode.Separator());
         file.Items.Add(new MenuNode { Text = "Screens_hot", Click = c.Screenshot, Enabled = Loaded, Shortcut = () => Key(Hotkey.Screenshot) });
+        file.Items.Add(ScreenshotsFolderItem(c));
         file.Items.Add(MovieMenu(c));
         file.Items.Add(MenuNode.Separator());
         VideoItems(c, file); // AppMenus.Video.cs
@@ -50,6 +50,7 @@ static partial class AppMenus
         var emu = new MenuNode { Text = "_Emulation" };
         emu.Items.Add(new MenuNode { Text = "_Pause", Click = c.TogglePause, Checked = () => host.Paused, Shortcut = () => Key(Hotkey.Pause) });
         emu.Items.Add(new MenuNode { Text = "_Frame advance", Click = c.FrameAdvance, Enabled = Loaded, Shortcut = () => Key(Hotkey.FrameAdvance) });
+        emu.Items.Add(FrameRewindItem(c));
         emu.Items.Add(new MenuNode { Text = "_Reset", Click = c.Reset, Enabled = Loaded, Shortcut = () => Key(Hotkey.Reset) });
         emu.Items.Add(new MenuNode { Text = "Power c_ycle", Click = c.PowerCycle, Enabled = Loaded, Shortcut = () => Key(Hotkey.PowerCycle) });
         emu.Items.Add(MenuNode.Separator());
@@ -61,7 +62,10 @@ static partial class AppMenus
             int pct = p;
             speed.Items.Add(new MenuNode { Text = pct == 0 ? "Unlimited" : pct + "%", Click = () => c.SetSpeed(pct), Checked = () => host.SpeedPercent == pct });
         }
+        speed.Items.Add(MenuNode.Separator());
+        foreach (var n in SpeedExtras(c)) speed.Items.Add(n);
         emu.Items.Add(speed);
+        emu.Items.Add(RunAheadMenu(c));
         emu.Items.Add(new MenuNode { Text = "Re_wind (hold the rewind key)", Checked = () => s.Settings.RewindEnabled,
             Click = () => c.Set(x => x.RewindEnabled = !x.RewindEnabled, (h, x) => h.RewindEnabled = x.RewindEnabled) });
         emu.Items.Add(RewindMenu(c));
@@ -80,32 +84,16 @@ static partial class AppMenus
             Click = () => c.Set(x => x.Pal60 = !x.Pal60, (h, x) => h.Pal60 = x.Pal60) });
         emu.Items.Add(MenuNode.Separator());
         emu.Items.Add(Toggle(c, "NES: emulate OAM corruption", SystemScope.Nes, x => x.EmulateOamCorruption, (x, v) => x.EmulateOamCorruption = v, (h, x) => h.EmulateOamCorruption = x.EmulateOamCorruption));
-        emu.Items.Add(Toggle(c, "Game Boy: boot intro", SystemScope.GameBoy, x => x.GameBoyBootIntro, (x, v) => x.GameBoyBootIntro = v, (h, x) => h.GbBootIntro = x.GameBoyBootIntro));
+        emu.Items.Add(FdsBiosMenu(c)); // the Windows app has it in its Disk menu, which shows without a game too
+        foreach (var n in SystemMenus(c)) emu.Items.Add(n); // AppMenus.Systems.cs: one submenu per system, as the Windows app
         emu.Items.Add(GameBoySensorsMenu(c));
-        emu.Items.Add(Toggle(c, "Master System: FM sound unit", SystemScope.Sega8, x => x.SmsFm, (x, v) => x.SmsFm = v, (h, x) => h.SmsFmSetting = x.SmsFm));
-        emu.Items.Add(Toggle(c, "Master System: Light Phaser", SystemScope.Sega8, x => x.SmsPhaser, (x, v) => x.SmsPhaser = v, (h, x) => { h.SmsPhaserSetting = x.SmsPhaser; c.RefreshPointer(); }));
-        emu.Items.Add(Toggle(c, "Mega Drive: six-button pad", SystemScope.MegaDrive, x => x.MdSixButton, (x, v) => x.MdSixButton = v, (h, x) => h.MdSixButtonSetting = x.MdSixButton));
-        emu.Items.Add(Toggle(c, "Mega Drive: low-pass filter", SystemScope.MegaDrive, x => x.MdLowPass, (x, v) => x.MdLowPass = v, (h, x) => h.MdLowPassSetting = x.MdLowPass));
-        emu.Items.Add(Toggle(c, "PC Engine: six-button pad", SystemScope.PcEngine, x => x.PceSixButton, (x, v) => x.PceSixButton = v, (h, x) => h.PceSixButtonSetting = x.PceSixButton));
-        emu.Items.Add(Toggle(c, "PC Engine: multitap", SystemScope.PcEngine, x => x.PceMultitap, (x, v) => x.PceMultitap = v, (h, x) => h.PceMultitapSetting = x.PceMultitap));
-        emu.Items.Add(Toggle(c, "Pokémon Mini: rumble", SystemScope.PokemonMini, x => x.PmRumble, (x, v) => x.PmRumble = v, (h, x) => h.PmRumbleSetting = x.PmRumble));
         emu.Items.Add(new MenuNode { Text = "Game & Watch: _artwork folder…", Systems = SystemScope.GameAndWatch, Click = () => c.Ui.ChooseGwArtworkFolder() });
         emu.Items.Add(new MenuNode { Text = "Game & Watch: clear the artwork folder", Systems = SystemScope.GameAndWatch, Enabled = () => c.Session.Settings.GwArtworkFolder.Length > 0, Click = () => c.SetGwArtworkFolder("") });
-        emu.Items.Add(Toggle(c, "C64: swap joysticks", [ConsoleSystem.Commodore64], x => x.C64SwapJoysticks, (x, v) => x.C64SwapJoysticks = v, (h, x) => h.C64SwapJoysticksSetting = x.C64SwapJoysticks));
-        emu.Items.Add(Toggle(c, "MSX: FM-PAC sound", SystemScope.Msx, x => x.MsxFm, (x, v) => x.MsxFm = v, (h, x) => h.MsxFmSetting = x.MsxFm));
-        emu.Items.Add(Toggle(c, "MSX: mouse", SystemScope.Msx, x => x.MsxMouse, (x, v) => x.MsxMouse = v, (h, x) => h.MsxMouseSetting = x.MsxMouse));
         emu.Items.Add(Atari8Menu(c));
-        emu.Items.Add(MenuNode.Separator());
-        foreach (var (family, name, systems) in new (EnhancementFamily, string, ConsoleSystem[])[]
-                 {
-                     (EnhancementFamily.Sega8, "Master System / Game Gear", SystemScope.Sega8), (EnhancementFamily.MegaDrive, "Mega Drive", SystemScope.MegaDrive),
-                     (EnhancementFamily.PcEngine, "PC Engine", SystemScope.PcEngine), (EnhancementFamily.GameBoy, "Game Boy", SystemScope.GameBoy),
-                     (EnhancementFamily.SuperNes, "Super NES", SystemScope.SuperNes), (EnhancementFamily.GameBoyAdvance, "Game Boy Advance", SystemScope.GameBoyAdvance),
-                     (EnhancementFamily.Msx, "MSX", SystemScope.Msx), (EnhancementFamily.Atari8, "Atari computers", SystemScope.Atari8),
-                 })
-            emu.Items.Add(EnhancementMenu(c, family, name, systems));
+        emu.Items.Add(EnhancementMenu(c, EnhancementFamily.Atari8, "Atari computers", SystemScope.Atari8));
 
         var view = new MenuNode { Text = "_View" };
+        view.Items.Add(FullscreenItem(c));
         var filter = new MenuNode { Text = "_Filter" };
         foreach (var (mode, name) in new[] { (FilterMode.Nearest, "Nearest"), (FilterMode.Smooth, "Smooth"), (FilterMode.SharpBilinear, "Sharp bilinear"),
                      (FilterMode.Scanlines, "Scanlines"), (FilterMode.Crt, "CRT") })
@@ -156,6 +144,7 @@ static partial class AppMenus
         view.Items.Add(renderer);
         view.Items.Add(new MenuNode { Text = "Show _FPS", Checked = () => s.Settings.ShowFps, Click = c.ToggleFps, Description = "The frames per second in the picture's top-left corner." });
         view.Items.Add(OsdMenu(c));
+        view.Items.Add(HdPackMenu(c));
         view.Items.Add(new MenuNode { Text = "_Slowdown indicator", Checked = () => s.Settings.ShowSlowdownIndicator,
             Click = () => c.Set(x => x.ShowSlowdownIndicator = !x.ShowSlowdownIndicator, (h, x) => h.ShowSlowdownIndicator = x.ShowSlowdownIndicator) });
 
@@ -177,6 +166,7 @@ static partial class AppMenus
 
         var help = new MenuNode { Text = "_Help" };
         help.Items.Add(new MenuNode { Text = "BeamRacer _help…", Click = () => c.Ui.ShowHelp(""), Shortcut = () => "F1" }); // HelpWindow.cs, offline
+        foreach (var n in HelpExtras(c)) help.Items.Add(n);
         help.Items.Add(new MenuNode { Text = "_About BeamRacer", Click = () => c.Ui.Status($"{NesCore.BuildInfo.Line}, cross-platform preview on {Environment.OSVersion.Platform}, {s.Host.AudioInfo}") });
         return [file, emu, MediaMenu(c), view, input, tools, DebugMenu(c), NetplayMenu(c), help];
     }
@@ -249,6 +239,8 @@ static partial class AppMenus
             Description = "Four controllers on the NES through the Four Score adapter." });
         input.Items.Add(new MenuNode { Text = "_Auto-select devices for known games", Systems = SystemScope.Nes, Checked = () => s.AutoDevices,
             Click = () => c.Set(x => x.AutoDevices = !x.AutoDevices), Description = "Plugs in the Zapper, Power Pad or keyboard a game needs when it opens." });
+        foreach (var n in FamilyBasicItems(c)) input.Items.Add(n); // AppMenus.Keyboard.cs
+        foreach (var n in KeyboardMenuItems(c)) input.Items.Add(n);
         input.Items.Add(MenuNode.Separator());
         var turbo = new MenuNode { Text = "_Turbo rate" };
         foreach (int hz in InputSetup.TurboRates)
@@ -257,6 +249,7 @@ static partial class AppMenus
             turbo.Items.Add(new MenuNode { Text = r + " presses / second", Checked = () => s.TurboRate == r, Click = () => c.SetTurbo(r) });
         }
         input.Items.Add(turbo);
+        input.Items.Add(AutofireMenu(c));
         return input;
     }
 
@@ -385,6 +378,31 @@ static partial class AppMenus
         return m;
     }
 
+    /// <summary>View > HD pack (NES), on the shared HdPackModel as the Windows app's: use packs, a pack chosen for this game,
+    /// forget it, the active pack's line, the HdPacks folder.</summary>
+    static MenuNode HdPackMenu(AppCommands c)
+    {
+        var h = c.Session.Host;
+        var s = c.Session.Settings;
+        static string U(string t) => t.Replace('&', '_');
+        var m = new MenuNode { Text = U(HdPackModel.MenuText), Systems = SystemScope.Nes, Description = "Replacement graphics for NES games (Mesen-style HD packs)." };
+        m.Items.Add(new MenuNode { Text = U(HdPackModel.UseText), Checked = () => s.UseHdPacks, Click = () => c.Ui.Status(HdPackModel.SetUse(h, s, !s.UseHdPacks)), Description = HdPackModel.UseTip });
+        m.Items.Add(new MenuNode
+        {
+            Text = U(HdPackModel.LoadText), Enabled = () => h.IsLoaded, DisabledReason = () => " - open a game first", Description = HdPackModel.LoadTip,
+            Click = async () =>
+            {
+                if (await c.Ui.PickFile(HdPackModel.PickTitle, [HdPackModel.PickType, ("All files", ["*.*"])], null).ConfigureAwait(true) is { } picked)
+                    c.Ui.Status(HdPackModel.Choose(h, s, picked));
+            },
+        });
+        m.Items.Add(new MenuNode { Text = U(HdPackModel.ForgetText), Enabled = () => HdPackModel.HasChoice(h, s), Click = () => c.Ui.Status(HdPackModel.Forget(h, s)) });
+        m.Items.Add(MenuNode.Separator());
+        m.Items.Add(new MenuNode { Text = "No HD pack active", LiveText = () => HdPackModel.Info(h), Enabled = () => false });
+        m.Items.Add(new MenuNode { Text = U(HdPackModel.FolderText), Click = () => { if (HdPackModel.EnsureFolder() is { } dir) c.Ui.OpenFolder(dir); }, Description = "Show the folder HD packs are looked for in first." });
+        return m;
+    }
+
     /// <summary>Media: the running game's drives (MediaMenuModel, shared with the Windows app's Media and Disk menus), and the
     /// Famicom Disk System's sides first, which the Windows app has in its NES Disk menu. Shown while the game has either.</summary>
     static MenuNode MediaMenu(AppCommands c)
@@ -412,6 +430,8 @@ static partial class AppMenus
             {
                 foreach (var it in MediaMenuModel.Fds(h)) list.Add(Node(it));
                 list[^1] = new MenuNode { Text = list[^1].Text, Click = list[^1].Click, Enabled = list[^1].Enabled, Shortcut = () => c.Session.Map.HotkeyText(Hotkey.SwitchDiskSide) is { Length: > 0 } k ? k : null };
+                list.Add(MenuNode.Separator());
+                list.Add(FdsBiosMenu(c));
             }
             var bay = MediaMenuModel.Bay(h, c.Ui.Status, Revert);
             if (list.Count > 0 && bay.Count > 0) list.Add(MenuNode.Separator());
