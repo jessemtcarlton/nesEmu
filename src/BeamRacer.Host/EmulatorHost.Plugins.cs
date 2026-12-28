@@ -111,6 +111,7 @@ public sealed partial class EmulatorHost
         if (_core is not PluginConsoleCore) return;
         Paused = true;
         StopMovieLocked();
+        Tas?.Stop(_core); Tas = null;
         LeaveCartCore();
         RomPath = null; PatchPath = null; EphemeralName = null; PatchStatus = null;
         _pluginView = null; _pluginBios = null;

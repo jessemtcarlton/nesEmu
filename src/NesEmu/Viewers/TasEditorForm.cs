@@ -17,7 +17,8 @@ public sealed class TasEditorForm : ViewerForm
     readonly ToolStripStatusLabel _status = new() { Spring = true, TextAlign = ContentAlignment.MiddleLeft };
     readonly ToolStripStatusLabel _gzLabel = new();
     readonly CheckBox _record = new() { Text = "Record", AutoSize = true, Appearance = Appearance.Button };
-    readonly CheckBox[] _recPad = new CheckBox[4];
+    readonly CheckBox[] _recPad = new CheckBox[TasProject.MaxRecordPads];
+    ToolStripMenuItem? _fm2Item;
     readonly CheckBox _follow = new() { Text = "Follow cursor", AutoSize = true, Checked = true };
     readonly TextBox _seekBox = new() { Width = 70 };
     readonly Button _play = new() { Text = "Play", AutoSize = true };
@@ -57,7 +58,14 @@ public sealed class TasEditorForm : ViewerForm
         file.DropDownItems.Add(new ToolStripMenuItem("&Save", null, (_, _) => Save(false)) { ShortcutKeys = Keys.Control | Keys.S });
         file.DropDownItems.Add(new ToolStripMenuItem("Save &as…", null, (_, _) => Save(true)));
         file.DropDownItems.Add(new ToolStripSeparator());
-        file.DropDownItems.Add(new ToolStripMenuItem("Export FCEUX .&fm2…", null, (_, _) => Export(false)));
+        _fm2Item = new ToolStripMenuItem("Export FCEUX .&fm2…", null, (_, _) => Export(false));
+        file.DropDownItems.Add(_fm2Item);
+        file.DropDownOpening += (_, _) =>
+        {
+            bool nes; lock (Host.EmuLock) nes = Editor?.Layout.IsNes != false;
+            _fm2Item.Enabled = nes;
+            _fm2Item.Text = "Export FCEUX .&fm2…" + (nes ? "" : TasProject.Fm2NesOnly);
+        };
         file.DropDownItems.Add(new ToolStripMenuItem("Export BizHawk .&bk2…", null, (_, _) => Export(true)));
         file.DropDownItems.Add(new ToolStripSeparator());
         file.DropDownItems.Add(new ToolStripMenuItem("&Close", null, (_, _) => Close()));
@@ -123,13 +131,14 @@ public sealed class TasEditorForm : ViewerForm
         _record.CheckedChanged += (_, _) => { lock (Host.EmuLock) if (Editor != null) Editor.Recording = _record.Checked; };
         _follow.CheckedChanged += (_, _) => _roll.FollowCursor = _follow.Checked;
         bar.Controls.AddRange(new Control[] { start, back, _play, fwd, new Label { Text = "Frame", AutoSize = true, Margin = new Padding(10, 7, 0, 0) }, _seekBox, go, _record });
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; i < _recPad.Length; i++)
         {
-            int p = i;
-            _recPad[i] = new CheckBox { Text = "P" + (i + 1), AutoSize = true, Checked = true, Margin = new Padding(4, 6, 0, 0) };
-            _tips.SetToolTip(_recPad[i], TasProject.PadTip(i));
-            _recPad[i].CheckedChanged += (_, _) => { lock (Host.EmuLock) if (Editor != null) Editor.RecordPads = _recPad[p].Checked ? Editor.RecordPads | 1 << p : Editor.RecordPads & ~(1 << p); };
-            bar.Controls.Add(_recPad[i]);
+            var box = new CheckBox { Text = "P" + (i + 1), AutoSize = true, Checked = true, Margin = new Padding(4, 6, 0, 0), Tag = i };
+            _recPad[i] = box;
+            _tips.SetToolTip(box, TasProject.PadTip(i));
+            // Tag: the port the box records (the controllers shown, SyncOptions)
+            box.CheckedChanged += (_, _) => { int p = (int)box.Tag!; lock (Host.EmuLock) if (Editor != null) Editor.RecordPads = box.Checked ? Editor.RecordPads | 1 << p : Editor.RecordPads & ~(1 << p); };
+            bar.Controls.Add(box);
         }
         _follow.Margin = new Padding(10, 6, 0, 0);
         bar.Controls.Add(_follow);
@@ -159,6 +168,14 @@ public sealed class TasEditorForm : ViewerForm
         _roll.ContextMenuStrip = _ctx;
         _roll.RowClicked += row => Host.TasSeek(row);
         _roll.SelectionChanged += () => { int s = _roll.SelEnd; _seekBox.Text = s.ToString(CultureInfo.InvariantCulture); };
+        TasColumn? tipCol = null;
+        _roll.MouseMove += (_, ev) =>
+        {
+            var c = _roll.ColumnUnder(ev.X);
+            if (c == tipCol) return;
+            tipCol = c;
+            _tips.SetToolTip(_roll, c == null ? "" : "P" + (c.Port + 1) + " " + c.Name);
+        };
 
         Controls.Add(_roll);
         Controls.Add(tabs);
@@ -229,9 +246,22 @@ public sealed class TasEditorForm : ViewerForm
     {
         if (Host.Tas == null && Host.IsLoaded) _status.Text = _p.OpenDefault();
         _roll.Editor = Host.Tas;
+        FitWidth();
         SyncOptions();
         _roll.UpdateScroll();
         UpdateTitle();
+    }
+
+    /// <summary>Widens the window for the system's columns (a Super NES pad has 12, the PC Engine's multitap 5 pads); shows what
+    /// is not a column.</summary>
+    void FitWidth()
+    {
+        string note;
+        lock (Host.EmuLock) note = Editor?.Layout.Note ?? "";
+        if (note.Length > 0 && string.IsNullOrEmpty(_status.Text)) _status.Text = note;
+        int want = _roll.PreferredGridWidth + this.Px(230);
+        var area = Screen.FromControl(this).WorkingArea;
+        if (ClientSize.Width < want) ClientSize = new Size(Math.Min(want, area.Width - this.Px(40)), ClientSize.Height);
     }
 
     void SyncOptions()
@@ -241,7 +271,16 @@ public sealed class TasEditorForm : ViewerForm
         lock (Host.EmuLock)
         {
             _record.Checked = e.Recording;
-            for (int i = 0; i < 4; i++) { _recPad[i].Checked = (e.RecordPads >> i & 1) != 0; _recPad[i].Visible = i < e.Pads; }
+            var groups = e.Layout.Groups;
+            for (int i = 0; i < _recPad.Length; i++)
+            {
+                int port = i < groups.Count ? groups[i].Port : i;
+                _recPad[i].Tag = port;
+                _recPad[i].Text = "P" + (port + 1);
+                _tips.SetToolTip(_recPad[i], TasProject.PadTip(port));
+                _recPad[i].Checked = (e.RecordPads >> port & 1) != 0;
+                _recPad[i].Visible = i < groups.Count;
+            }
             _pauseAtEnd!.Checked = e.PauseAtEnd;
             _autoRestore!.Checked = e.AutoRestore;
         }
@@ -272,6 +311,7 @@ public sealed class TasEditorForm : ViewerForm
     void AfterOpen()
     {
         _roll.Editor = Host.Tas;
+        FitWidth();
         _roll.SelStart = _roll.SelEnd = 0;
         _roll.TopRow = 0;
         _markerVersion = -1;
@@ -292,7 +332,7 @@ public sealed class TasEditorForm : ViewerForm
     }
 
     /// <summary>.nesmov, FCEUX .fm2 or BizHawk .bk2.</summary>
-    public static Movie LoadMovieFile(string path, List<string> warnings) => MovieFiles.Load(path, warnings); // shared with the cross-platform app
+    public static Movie LoadMovieFile(string path, List<string> warnings, EmulatorHost? host = null) => MovieFiles.Load(path, warnings, host); // shared with the cross-platform app
 
     bool Save(bool saveAs)
     {
@@ -325,7 +365,7 @@ public sealed class TasEditorForm : ViewerForm
         };
         if (dlg.ShowDialog(this) != DialogResult.OK) return;
         try { _status.Text = _p.Export(dlg.FileName, bk2); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { MessageBox.Show(this, ex.Message, "TAS Editor", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException) { MessageBox.Show(this, ex.Message, "TAS Editor", MessageBoxButtons.OK, MessageBoxIcon.Error); }
     }
 
     void StartAutosave()
@@ -397,7 +437,7 @@ public sealed class TasEditorForm : ViewerForm
         try { t = Clipboard.GetText(); } catch { return; }
         int n = 0;
         Do(e => n = e.Paste(_roll.SelMin, t, insert));
-        _status.Text = n > 0 ? $"Pasted {n} frame(s)" : TasProject.NoInputRows;
+        _status.Text = n > 0 ? $"Pasted {n} frame(s)" : _p.NoInputRowsText;
     }
 
     void InsertNumber()

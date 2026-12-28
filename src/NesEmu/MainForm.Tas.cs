@@ -203,7 +203,7 @@ public sealed partial class MainForm
                 if (NetBlocked()) return true;
                 try { _statusLabel.Text = Host.PlayMovieFromStart(); } catch (Exception ex) { _statusLabel.Text = ex.Message; }
                 UpdatePauseText(); _display.Redraw(); return true;
-            case Hotkey.TasEditor: if (!Host.NesActive) _statusLabel.Text = "The TAS editor is for NES games"; else if (!HardcoreBlocked("The TAS editor")) ShowTasEditor(); return true;
+            case Hotkey.TasEditor: if (Host.MusicMode) _statusLabel.Text = TasProject.NotForMusic; else if (!HardcoreBlocked("The TAS editor")) ShowTasEditor(); return true;
             case Hotkey.ToggleFrameCounter: ToggleOsd(OsdItems.FrameCounter); return true;
             case Hotkey.ToggleLagCounter: ToggleOsd(OsdItems.LagCounter); return true;
             case Hotkey.ToggleInputDisplay: ToggleOsd(OsdItems.InputDisplay); return true;
@@ -225,7 +225,10 @@ public sealed partial class MainForm
 
     // ------------------------------------------------------------------ bk2
     /// <summary>A .bk2 of a movie for the loaded ROM (game name + BizHawk's SHA1 of the ROM without header). Call under EmuLock.</summary>
-    internal static byte[] Bk2Bytes(EmulatorHost host, Movie m) => host.Bk2Bytes(m);
+    internal static byte[] Bk2Bytes(EmulatorHost host, Movie m, List<string>? warnings = null) => host.Bk2Bytes(m, warnings);
+
+    /// <summary>The TAS editor's menu items: every system with a game (not the music player).</summary>
+    T TasOffered<T>(T item) where T : ToolStripItem => ForSystemsWhere(item, s => s != NesCore.Systems.ConsoleSystem.Music);
 
     void ExportBk2()
     {
@@ -236,9 +239,10 @@ public sealed partial class MainForm
         try
         {
             byte[] data;
-            lock (Host.EmuLock) data = Bk2Bytes(Host, mv);
+            var warnings = new List<string>();
+            lock (Host.EmuLock) data = Bk2Bytes(Host, mv, warnings);
             File.WriteAllBytes(dlg.FileName, data);
-            _statusLabel.Text = "Exported " + Path.GetFileName(dlg.FileName);
+            _statusLabel.Text = "Exported " + Path.GetFileName(dlg.FileName) + (warnings.Count > 0 ? " - " + string.Join("; ", warnings) : "");
         }
         catch (Exception ex) { MessageBox.Show(this, ex.Message, "BeamRacer", MessageBoxButtons.OK, MessageBoxIcon.Error); }
     }

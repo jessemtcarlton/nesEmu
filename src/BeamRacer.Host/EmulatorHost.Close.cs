@@ -127,7 +127,7 @@ public sealed partial class EmulatorHost
         lock (EmuLock)
         {
             StopMovieLocked();
-            Tas?.Stop(Nes); Tas = null;
+            Tas?.Stop(_core); Tas = null;
             Lua.Stop();
             Nes.Cheats.Items.Clear(); Nes.Cheats.Changed();
             Nes.Watch.Items.Clear(); Nes.Watch.Changed();

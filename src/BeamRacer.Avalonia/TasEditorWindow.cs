@@ -26,7 +26,8 @@ sealed class TasEditorWindow : ViewerWindow
     readonly TextBlock _status = new() { Margin = new Thickness(8, 3), VerticalAlignment = VerticalAlignment.Center };
     readonly TextBlock _gz = new() { Margin = new Thickness(8, 3), Foreground = new SolidColorBrush(Color.FromUInt32(Brand.Dim)) };
     readonly ToggleButton _record = new() { Content = "Record" };
-    readonly CheckBox[] _recPad = new CheckBox[4];
+    readonly CheckBox[] _recPad = new CheckBox[TasProject.MaxRecordPads];
+    readonly int[] _recPort = [0, 1, 2, 3, 4]; // the port each Record box records (the controllers shown, SyncOptions)
     readonly CheckBox _follow;
     readonly TextBox _seekBox;
     readonly Button _play;
@@ -54,14 +55,15 @@ sealed class TasEditorWindow : ViewerWindow
             Btn("◀ Frame", TasProject.BackTip, () => { var t = Host.FrameRewind(); if (t.Length > 0) _status.Text = t; }),
             _play, Btn("Frame ▶", TasProject.ForwardTip, () => { Host.Paused = true; Host.StepFrame(); }),
             Lbl("Frame"), _seekBox, Btn("Seek", TasProject.SeekTip, SeekFromBox), _record);
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; i < _recPad.Length; i++)
         {
-            int pad = i;
+            int box = i;
             var c = _recPad[i] = Tick("P" + (i + 1), TasProject.PadTip(i));
             c.IsChecked = true;
             c.IsCheckedChanged += (_, _) =>
             {
                 if (_syncing) return;
+                int pad = _recPort[box];
                 lock (Host.EmuLock) if (_p.Editor is { } e) e.RecordPads = c.IsChecked == true ? e.RecordPads | 1 << pad : e.RecordPads & ~(1 << pad);
             };
             bar.Children.Add(c);
@@ -125,7 +127,11 @@ sealed class TasEditorWindow : ViewerWindow
         file.Items.Add(new MenuNode { Text = "_Save", Click = () => _ = Save(false), Shortcut = () => "Ctrl+S" });
         file.Items.Add(new MenuNode { Text = "Save _as…", Click = () => _ = Save(true) });
         file.Items.Add(MenuNode.Separator());
-        file.Items.Add(new MenuNode { Text = "Export FCEUX ._fm2…", Click = () => Export(false) });
+        file.Items.Add(new MenuNode
+        {
+            Text = "Export FCEUX ._fm2…", Click = () => Export(false), Enabled = () => { lock (Host.EmuLock) return _p.Editor?.Layout.IsNes != false; },
+            DisabledReason = () => TasProject.Fm2NesOnly,
+        });
         file.Items.Add(new MenuNode { Text = "Export BizHawk ._bk2…", Click = () => Export(true) });
         file.Items.Add(MenuNode.Separator());
         file.Items.Add(new MenuNode { Text = "_Close", Click = Close });
@@ -220,6 +226,10 @@ sealed class TasEditorWindow : ViewerWindow
         _roll.Editor = _p.Editor;
         _markerVersion = -1;
         SyncOptions();
+        string note;
+        lock (Host.EmuLock) note = _p.Editor?.Layout.Note ?? "";
+        if (note.Length > 0 && string.IsNullOrEmpty(_status.Text)) _status.Text = note;
+        if (_roll.GridWidth + 260 > Width) Width = Math.Min(_roll.GridWidth + 260, 1800);
         Title = _p.Title;
         _roll.InvalidateVisual();
     }
@@ -231,7 +241,16 @@ sealed class TasEditorWindow : ViewerWindow
         lock (Host.EmuLock)
         {
             _record.IsChecked = e.Recording;
-            for (int i = 0; i < 4; i++) { _recPad[i].IsChecked = (e.RecordPads >> i & 1) != 0; _recPad[i].IsVisible = i < e.Pads; }
+            var groups = e.Layout.Groups;
+            for (int i = 0; i < _recPad.Length; i++)
+            {
+                int port = i < groups.Count ? groups[i].Port : i;
+                _recPort[i] = port;
+                _recPad[i].Content = "P" + (port + 1);
+                ToolTip.SetTip(_recPad[i], TasProject.PadTip(port));
+                _recPad[i].IsChecked = (e.RecordPads >> port & 1) != 0;
+                _recPad[i].IsVisible = i < groups.Count;
+            }
         }
         _syncing = false;
     }
@@ -275,7 +294,7 @@ sealed class TasEditorWindow : ViewerWindow
         string? path = await _ui.PickSaveFile("Export movie", type, _p.DefaultName(bk2 ? ".bk2" : ".fm2")).ConfigureAwait(true);
         if (path == null) return;
         try { _status.Text = _p.Export(path, bk2); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _ui.Warn("TAS editor", e.Message); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException) { _ui.Warn("TAS editor", e.Message); }
     }
 
     void StartAutosave()

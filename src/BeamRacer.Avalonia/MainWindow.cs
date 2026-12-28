@@ -454,7 +454,7 @@ sealed class MainWindow : Window, IAppUi
     {
         var h = _session.Host;
         if (ToolWindows.HardcoreName(tool) is { } feature && h.HardcoreBlocks(feature)) return;
-        if (!ToolWindows.Offered(tool, h)) { Status(tool is ToolWindow.Cheats or ToolWindow.Tas ? (tool == ToolWindow.Cheats ? "Cheats are" : "The TAS editor is") + " for NES games." : "Load a game the window can show first."); return; }
+        if (!ToolWindows.Offered(tool, h)) { Status(tool == ToolWindow.Cheats ? "Cheats are for NES games." : tool == ToolWindow.Tas && h.MusicMode ? TasProject.NotForMusic + "." : "Load a game the window can show first."); return; }
         if (_tools.TryGetValue(tool, out var open)) { open.Activate(); return; }
         if (tool is ToolWindow.Tas or ToolWindow.Debugger or ToolWindow.Cdl or ToolWindow.Strict && h.Netplay != null) { Status((ToolWindows.HardcoreName(tool) ?? "The tool") + " is off during netplay."); return; }
         var w = ToolWindows.Create(tool, _session, this);

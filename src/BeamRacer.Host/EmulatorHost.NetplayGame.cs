@@ -161,7 +161,7 @@ public sealed partial class EmulatorHost
         {
             if (EphemeralName == null) return;
             StopMovieLocked();
-            Tas?.Stop(Nes); Tas = null;
+            Tas?.Stop(_core); Tas = null;
             Lua.Stop();
             if (!NesActive) LeaveCartCore(); // the NES was emptied when the other console's game came in
             else { AttachHdPackLocked(null); Nes.Eject(); }
