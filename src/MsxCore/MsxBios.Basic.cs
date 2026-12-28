@@ -180,8 +180,16 @@ public sealed partial class MsxBios
         if (_onError != 0 && !_inError)
         {
             _inError = true;
-            GotoLine(_onError);
-            return;
+            try
+            {
+                GotoLine(_onError);
+                return;
+            }
+            catch (BasicError e)
+            {
+                // the handler's line is not there: the original stops on that error instead
+                _errCode = code = e.Code;
+            }
         }
         if (TextMode == false) Totext();
         Print("\r\n" + ErrorText(code) + (_line != 0xFFFF ? $" in {_line}" : "") + "\r\n");

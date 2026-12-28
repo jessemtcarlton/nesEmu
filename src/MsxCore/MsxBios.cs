@@ -71,7 +71,7 @@ public sealed partial class MsxBios
         MainRom[address + 2] = (byte)(s >> 8);
     }
 
-    [NonState] int _waitKey, _idle, _callRet, _bootRet, _intEnd;
+    [NonState] int _waitKey, _idle, _callRet, _bootRet, _stkeRet, _intEnd;
 
     void BuildMain()
     {
@@ -224,6 +224,7 @@ public sealed partial class MsxBios
         _callRet = Stub(InterSlotReturn, MainTraps, MainRom);
         _bootRet = Stub(BootNext, MainTraps, MainRom);
         BuildBasicLoop();
+        _stkeRet = Stub(AfterStke, MainTraps, MainRom); // after the others, so their addresses (in saved states) stay
         if (_stub >= FontAddress) throw new InvalidOperationException("BIOS stubs overlap the font");
     }
 
@@ -338,7 +339,8 @@ public sealed partial class MsxBios
                     int init = _m.ReadSlot(slot, (ushort)(at + 2)) | _m.ReadSlot(slot, (ushort)(at + 3)) << 8;
                     int text = _m.ReadSlot(slot, (ushort)(at + 8)) | _m.ReadSlot(slot, (ushort)(at + 9)) << 8;
                     Poke(Sltatr + slot * 4 + page, (byte)((text != 0 ? 0x80 : 0) | 0x20));
-                    if (text != 0 && init == 0 && !_basicCart) { _basicCart = true; _basicSlot = slot; _basicText = text; }
+                    // a program in ROM runs once the INIT routines (and H.STKE) have returned, whether or not it has an INIT
+                    if (text != 0 && !_basicCart) { _basicCart = true; _basicSlot = slot; _basicText = text; }
                     list.Add(slot); list.Add(page); list.Add(init);
                 }
             }
@@ -376,13 +378,23 @@ public sealed partial class MsxBios
         Cpu.SP = 0xF376;
         if (Peek(HStke) != 0xC9)
         {
-            Push(_idle);
+            Push(_stkeRet);
             Cpu.PC = HStke;
             return;
         }
         // a BASIC cartridge: its program runs (the TEXT entry must point into page 2, 8000h-BFFFh)
         if (_basicCart && _basicText is >= 0x8000 and < 0xC000) { StartRomBasic(_basicSlot, _basicText); return; }
         NoBasicScreen();
+    }
+
+    /// <summary>H.STKE returned: a cartridge's BASIC program runs now (Harryfox Yki no Maoh's INIT hooks H.STKE and its
+    /// program follows); with none, the machine waits with the screen as the hook left it.</summary>
+    void AfterStke()
+    {
+        _m.SelectSlot(2, _m.RamSlot);
+        SyncSlotTable();
+        if (_basicCart && _basicText is >= 0x8000 and < 0xC000) { StartRomBasic(_basicSlot, _basicText); return; }
+        Cpu.PC = (ushort)_idle;
     }
 
     /// <summary>The slot ID byte of a slot (E000SSPP: bit 7 set for an expanded primary slot).</summary>

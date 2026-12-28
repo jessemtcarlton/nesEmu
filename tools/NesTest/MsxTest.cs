@@ -375,13 +375,14 @@ static partial class MsxTest
 {
     /// <summary>Opens a file the way the apps do: the machine by its name or folder (MSX2 folder: an MSX2), the region by the
     /// No-Intro name, zips looked into.</summary>
-    internal static Msx Boot(string path)
+    internal static Msx Boot(string path, MsxMapper? mapper = null)
     {
         var sys = RomFiles.Detect(path);
         var content = MsxContent.Open(File.ReadAllBytes(path), path);
         var (region, pal) = MsxContent.RegionOf(Path.GetFileName(path));
         var m = new Msx(sys == ConsoleSystem.Msx2 ? MsxModel.Msx2 : MsxModel.Msx1, region, pal) { SampleRate = 44100 };
-        content.LoadInto(m);
+        if (mapper is { } board) m.Load(content.FileName, content.Data, content.Media, board);
+        else content.LoadInto(m);
         return m;
     }
 
@@ -401,25 +402,30 @@ static partial class MsxTest
 
 static partial class MsxTest
 {
-    /// <summary>msxshot &lt;file&gt; &lt;out.png&gt; [--frames N] [--press]: runs a game (pressing SPACE / trigger now and then with
-    /// --press) and saves the picture; prints the slot of each page, the PC and the screen mode.</summary>
+    /// <summary>msxshot &lt;file&gt; &lt;out.png&gt; [--frames N] [--press] [--mapper board] [--trace]: runs a game and saves the
+    /// picture; prints the slot of each page, the PC and the screen mode. --press gives it the compat sweep's input
+    /// (CompatTest.MsxScript); --mapper forces a cartridge board (an <see cref="MsxMapper"/> name); --trace prints the BIOS entries
+    /// called, the bank and slot changes and the last addresses run (MsxTest.Trace.cs).</summary>
     public static int ShotCmd(string[] a)
     {
-        if (a.Length < 3) { Console.WriteLine("msxshot <file> <out.png> [--frames N] [--press]"); return 2; }
+        if (a.Length < 3) { Console.WriteLine("msxshot <file> <out.png> [--frames N] [--press] [--mapper board] [--trace]"); return 2; }
         int frames = 600;
         bool press = false;
+        MsxMapper? board = null;
+        Trace? trace = null;
         for (int i = 3; i < a.Length; i++)
         {
             if (a[i] == "--frames") frames = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
             else if (a[i] == "--press") press = true;
+            else if (a[i] == "--mapper") board = Enum.Parse<MsxMapper>(a[++i], true);
+            else if (a[i] == "--trace") trace = new Trace();
         }
-        var m = Boot(a[1]);
+        var m = Boot(a[1], board);
+        trace?.Attach(m);
         var sw = System.Diagnostics.Stopwatch.StartNew();
         Frames(m, frames, f =>
         {
-            var x = new InputFrame();
-            if (press) { byte b = DiffTest.DefaultInput(f); x[0] = b; x[1] = b; }
-            return x;
+            return press ? CompatTest.MsxScript(m, f) : new InputFrame();
         });
         double ms = sw.Elapsed.TotalMilliseconds / frames;
         CompatTest.Png.Save(m.FrameBuffer, a[2], m.FrameWidth, m.FrameHeight);
@@ -427,6 +433,7 @@ static partial class MsxTest
         Console.WriteLine("vdp: " + string.Join(" ", Enumerable.Range(0, 8).Select(r => m.Vdp.Register(r).ToString("X2", System.Globalization.CultureInfo.InvariantCulture)))
             + $" iff={m.Cpu.Iff1} im={m.Cpu.IM} halt={m.Cpu.Halted} sp={m.Cpu.SP:X4} hooks FD9A={m.Peek(0xFD9A):X2} FD9F={m.Peek(0xFD9F):X2}");
         Console.WriteLine("screen: " + ScreenLine(m, 0) + " | " + ScreenLine(m, 2) + " | " + ScreenLine(m, 3));
+        trace?.Print();
         return 0;
     }
 }

@@ -104,6 +104,24 @@ static partial class MsxTest
         m = Machine(MsxModel.Msx1, half, "half.rom");
         Check(m.ReadSlot(4, 0x4000) == (byte)'A', "basic: a 32 KB cartridge whose second-half header starts at 4010h sits at 0000h-7FFFh");
 
+        // a cartridge whose INIT hooks H.STKE and returns, with a program too (Harryfox Yki no Maoh): the hook runs, returns, and
+        // the program runs after it
+        var stke = BasicCartridge("10 PRINT \"STKE\";PEEK(&HD801)");
+        stke[2] = 0x30; stke[3] = 0x80; // INIT 8030h
+        // the hook at 8020h (LD A,77h / LD (D801h),A, then H.ISFL's RET), copied to H.STKE by INIT (LD HL,8020h / LD DE,FEDAh /
+        // LD BC,5 / LDIR / RET)
+        new byte[] { 0x3E, 0x77, 0x32, 0x01, 0xD8 }.CopyTo(stke, 0x20);
+        new byte[] { 0x21, 0x20, 0x80, 0x11, 0xDA, 0xFE, 0x01, 0x05, 0x00, 0xED, 0xB0, 0xC9 }.CopyTo(stke, 0x30);
+        m = Machine(MsxModel.Msx1, stke, "stke.rom");
+        Frames(m, 90);
+        Check(ScreenText(m).Contains("STKE 119", StringComparison.Ordinal),
+            $"basic: a cartridge's program runs after its INIT and its H.STKE hook return ({ScreenText(m).Trim()[..Math.Min(40, ScreenText(m).Trim().Length)]})");
+
+        // ON ERROR GOTO a line that is not there: the error stops the program (Undefined line number), nothing escapes
+        m = RunBasic("10 ON ERROR GOTO 900\n20 ERROR 5");
+        Check(ScreenText(m).Contains("Undefined line number in 20", StringComparison.Ordinal),
+            $"basic: ON ERROR GOTO a missing line stops with Undefined line number in 20 ({ScreenText(m).Trim()[..Math.Min(40, ScreenText(m).Trim().Length)]})");
+
         // a CALL nobody answers is a syntax error
         m = RunBasic("10 CALL NOBODY");
         Check(ScreenText(m).Contains("Syntax error in 10", StringComparison.Ordinal), "basic: CALL with no STATEMENT handler is Syntax error in 10");
