@@ -10,6 +10,8 @@ public sealed class CheatDbGame
 {
     /// <summary>Display name: the file name without ".cht" and without code-kind tags such as "(Game Genie)".</summary>
     public string Name = "";
+    /// <summary>The system whose database holds the game (its codes are read with that system's decoder).</summary>
+    public Systems.ConsoleSystem System;
     /// <summary>Source file names (without ".cht").</summary>
     public readonly List<string> Files = new();
     internal CheatNameKey Key = null!;
@@ -37,40 +39,85 @@ public sealed class CheatNameKey
 }
 
 /// <summary>
-/// The NES cheat files of libretro-database (CC-BY-SA 4.0, see Resources/CheatDb/LICENSE.txt), embedded as one gzip text bundle
-/// (Resources/CheatDb/nes-cheats.txt.gz, regenerated with <c>NesTest chtdbgen</c>). Lines <c>#@file NAME.cht</c> start each file,
-/// followed by the file's text. Loaded lazily; cheats of a game are parsed on demand with <see cref="CheatImport.ParseRetroArch"/>.
-/// Matching works on names: .cht files carry No-Intro names, ROMs may have GoodNES / No-Intro / plain names (see <see cref="Match"/>).
+/// The cheat files of libretro-database (CC-BY-SA 4.0, see Resources/CheatDb/LICENSE.txt), one embedded gzip text bundle per
+/// system (Resources/CheatDb/&lt;id&gt;-cheats.txt.gz, regenerated with <c>NesTest chtdbgen</c>; <see cref="BundleId"/>). Lines
+/// <c>#@file NAME.cht</c> start each file, followed by the file's text. Loaded lazily; cheats of a game are parsed on demand with
+/// <see cref="CheatImport.ParseRetroArch"/> and the game's system's decoder. Matching works on names: .cht files carry No-Intro
+/// names, ROMs may have GoodNES / No-Intro / plain names (see <see cref="Match(string?[])"/>). The overloads without a system are
+/// the NES's.
 /// </summary>
 public static class CheatDatabase
 {
     public const string ResourceName = "NesCore.nes-cheats.txt.gz";
     public const string Attribution = "Contains data from libretro-database (https://github.com/libretro/libretro-database), CC-BY-SA 4.0.";
 
-    static byte[]? _data;
-    static Dictionary<string, (int off, int len)>? _files;
-    static List<CheatDbGame>? _games;
+    sealed class Db
+    {
+        public byte[] Data = [];
+        public Dictionary<string, (int off, int len)> Files = new(StringComparer.OrdinalIgnoreCase);
+        public List<CheatDbGame> Games = [];
+    }
+
+    static readonly Dictionary<string, Db> _dbs = new(StringComparer.Ordinal);
     static readonly object _lock = new();
 
-    /// <summary>All games (sorted by name).</summary>
-    public static IReadOnlyList<CheatDbGame> Games { get { Ensure(); return _games!; } }
-
-    /// <summary>For tests / tools: load the bundle from a stream instead of the embedded resource.</summary>
-    public static void LoadFrom(Stream gz) { lock (_lock) Build(gz); }
-
-    static void Ensure()
+    /// <summary>The bundle a system's games are in (null: no database for it): the libretro-database folder of the same system.</summary>
+    public static string? BundleId(Systems.ConsoleSystem system) => system switch
     {
-        if (_games != null) return;
+        Systems.ConsoleSystem.Nes => "nes",
+        Systems.ConsoleSystem.GameBoy => "gb",
+        Systems.ConsoleSystem.GameBoyColor => "gbc",
+        Systems.ConsoleSystem.SuperNes => "snes",
+        Systems.ConsoleSystem.GameBoyAdvance => "gba",
+        Systems.ConsoleSystem.MegaDrive => "md",
+        Systems.ConsoleSystem.Sega32X => "32x",
+        Systems.ConsoleSystem.MasterSystem => "sms",
+        Systems.ConsoleSystem.GameGear => "gg",
+        Systems.ConsoleSystem.Sg1000 => "sg1000",
+        Systems.ConsoleSystem.PcEngine => "pce",
+        Systems.ConsoleSystem.SuperGrafx => "sgx",
+        Systems.ConsoleSystem.VirtualBoy => "vb",
+        _ => null,
+    };
+
+    /// <summary>The embedded resource of a bundle.</summary>
+    public static string ResourceOf(string bundleId) => "NesCore." + bundleId + "-cheats.txt.gz";
+
+    /// <summary>The system has a database with at least one game.</summary>
+    public static bool HasDatabase(Systems.ConsoleSystem system) => GamesOf(system).Count > 0;
+
+    /// <summary>All NES games (sorted by name).</summary>
+    public static IReadOnlyList<CheatDbGame> Games => GamesOf(Systems.ConsoleSystem.Nes);
+
+    /// <summary>All games of a system's database (sorted by name; empty when it has none).</summary>
+    public static IReadOnlyList<CheatDbGame> GamesOf(Systems.ConsoleSystem system) => For(system).Games;
+
+    /// <summary>For tests / tools: load the NES bundle from a stream instead of the embedded resource.</summary>
+    public static void LoadFrom(Stream gz) => LoadFrom(Systems.ConsoleSystem.Nes, gz);
+
+    /// <summary>For tests / tools: load a system's bundle from a stream instead of the embedded resource.</summary>
+    public static void LoadFrom(Systems.ConsoleSystem system, Stream gz)
+    {
+        string id = BundleId(system) ?? throw new ArgumentException("no cheat database for " + system, nameof(system));
+        var db = Build(gz, system);
+        lock (_lock) _dbs[id] = db;
+    }
+
+    static Db For(Systems.ConsoleSystem system)
+    {
+        string? id = BundleId(system);
+        if (id == null) return new Db();
         lock (_lock)
         {
-            if (_games != null) return;
-            using var s = typeof(CheatDatabase).Assembly.GetManifestResourceStream(ResourceName);
-            if (s == null) { _data = Array.Empty<byte>(); _files = new(); _games = new(); return; }
-            Build(s);
+            if (_dbs.TryGetValue(id, out var db)) return db;
+            using var s = typeof(CheatDatabase).Assembly.GetManifestResourceStream(ResourceOf(id));
+            db = s == null ? new Db() : Build(s, system);
+            _dbs[id] = db;
+            return db;
         }
     }
 
-    static void Build(Stream gzStream)
+    static Db Build(Stream gzStream, Systems.ConsoleSystem system)
     {
         using var gz = new GZipStream(gzStream, CompressionMode.Decompress);
         using var ms = new MemoryStream();
@@ -102,12 +149,10 @@ public static class CheatDatabase
             string display = name;
             foreach (var v in VariantTags) display = RemoveTag(display, v);
             string gk = key.Compact + "|" + key.Regions + "|" + key.Unofficial + "|" + key.Revision;
-            if (!groups.TryGetValue(gk, out var g)) groups[gk] = g = new CheatDbGame { Name = display, Key = key };
+            if (!groups.TryGetValue(gk, out var g)) groups[gk] = g = new CheatDbGame { Name = display, Key = key, System = system };
             g.Files.Add(name);
         }
-        _data = data;
-        _files = files;
-        _games = groups.Values.OrderBy(g => g.Name, StringComparer.OrdinalIgnoreCase).ToList();
+        return new Db { Data = data, Files = files, Games = groups.Values.OrderBy(g => g.Name, StringComparer.OrdinalIgnoreCase).ToList() };
     }
 
     /// <summary>File-name tags that only say which kind of codes a file holds; such files are merged with the game's other files.</summary>
@@ -119,11 +164,11 @@ public static class CheatDatabase
         return i < 0 ? s : (s[..i] + s[(i + tag.Length)..]).Replace("  ", " ").Trim();
     }
 
-    /// <summary>Raw .cht text of one source file (name without ".cht"), or null.</summary>
-    public static string? FileText(string name)
+    /// <summary>Raw .cht text of one source file (name without ".cht") of a system's database (the NES's by default), or null.</summary>
+    public static string? FileText(string name, Systems.ConsoleSystem system = Systems.ConsoleSystem.Nes)
     {
-        Ensure();
-        return _files!.TryGetValue(name, out var f) ? Encoding.UTF8.GetString(_data!, f.off, f.len) : null;
+        var db = For(system);
+        return db.Files.TryGetValue(name, out var f) ? Encoding.UTF8.GetString(db.Data, f.off, f.len) : null;
     }
 
     /// <summary>All cheats of a game (every source file; duplicates by code removed). None are enabled.</summary>
@@ -133,9 +178,9 @@ public static class CheatDatabase
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var f in game.Files)
         {
-            var text = FileText(f);
+            var text = FileText(f, game.System);
             if (text == null) continue;
-            foreach (var c in CheatImport.ParseRetroArch(text).Cheats)
+            foreach (var c in CheatImport.ParseRetroArch(text, game.System).Cheats)
             {
                 if (!seen.Add(c.Code)) continue;
                 c.Enabled = false;
@@ -146,12 +191,16 @@ public static class CheatDatabase
     }
 
     /// <summary>Games whose name contains every word of <paramref name="query"/> (case/punctuation-insensitive), best match first.</summary>
-    public static List<CheatDbGame> Search(string query, int max = 200)
+    public static List<CheatDbGame> Search(string query, int max = 200) => Search(Systems.ConsoleSystem.Nes, query, max);
+
+    /// <summary>The same in a system's database.</summary>
+    public static List<CheatDbGame> Search(Systems.ConsoleSystem system, string query, int max = 200)
     {
+        var games = GamesOf(system);
         var words = Fold(query).Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        if (words.Length == 0) return Games.Take(max).ToList();
+        if (words.Length == 0) return games.Take(max).ToList();
         var r = new List<CheatDbGame>();
-        foreach (var g in Games)
+        foreach (var g in games)
         {
             string f = Fold(g.Name);
             string squashed = f.Replace(" ", "");
@@ -172,14 +221,19 @@ public static class CheatDatabase
     /// subtitle ("1943" = "1943 - The Battle of Midway"); without a trailing " 1"; then a token-overlap fuzzy match that never accepts
     /// different numbers ("Mega Man 2" never matches "Mega Man 3"). Among equal titles the same region wins, then USA, then official releases.
     /// </summary>
-    public static List<MatchResult> Match(params string?[] names)
+    public static List<MatchResult> Match(params string?[] names) => Match(Systems.ConsoleSystem.Nes, names);
+
+    /// <summary>The same in a system's database.</summary>
+    public static List<MatchResult> Match(Systems.ConsoleSystem system, params string?[] names)
     {
+        ArgumentNullException.ThrowIfNull(names);
+        var games = GamesOf(system);
         var keys = names.Where(n => !string.IsNullOrWhiteSpace(n)).Select(n => ParseName(Path.GetFileName(n!.Trim()))).Where(k => k.Compact.Length > 0).ToList();
         var best = new Dictionary<CheatDbGame, MatchResult>();
         if (keys.Count == 0) return new();
         int regions = keys.Aggregate(0, (r, k) => r | k.Regions);
         bool unofficial = keys.Any(k => k.Unofficial);
-        foreach (var g in Games)
+        foreach (var g in games)
         {
             foreach (var q in keys)
             {
@@ -197,7 +251,7 @@ public static class CheatDatabase
         return best.Values.OrderByDescending(m => m.Score).ThenBy(m => m.Game.Name, StringComparer.OrdinalIgnoreCase).ToList();
     }
 
-    /// <summary>Best match or null (only matches at or above the fuzzy threshold are returned by <see cref="Match"/>).</summary>
+    /// <summary>Best match or null (only matches at or above the fuzzy threshold are returned by <see cref="Match(string?[])"/>).</summary>
     public static CheatDbGame? BestMatch(params string?[] names) => Match(names).FirstOrDefault().Game;
 
     static (int score, string how) TitleScore(CheatNameKey q, CheatNameKey g)

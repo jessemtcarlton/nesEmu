@@ -1,17 +1,33 @@
-NES cheat database (nes-cheats.txt.gz)
-======================================
+Cheat databases (<system>-cheats.txt.gz)
+=======================================
 
-Contains data from libretro-database.
+Contain data from libretro-database.
 
 Source:   https://github.com/libretro/libretro-database
-          folder cht/Nintendo - Nintendo Entertainment System
-          commit 78e7c2022fae3416dd02092ebe3c8b317f389998 (2026-12-13), downloaded 2026-12-15
 Licence:  Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
           https://creativecommons.org/licenses/by-sa/4.0/
 Authors:  the libretro-database contributors (see the repository history)
 
-Changes made: the .cht files were concatenated into one gzip-compressed text file, each file preceded by a line
-"#@file <original file name>", line endings normalised to LF. The "(Rumbles)" files (rumble triggers, not cheats)
-were left out. The cheat text itself is unchanged. This bundle is distributed under the same licence (CC BY-SA 4.0).
+Bundles and their source folders (cht/<folder>):
 
-To regenerate: NesTest chtdbgen "<libretro-database>/cht/Nintendo - Nintendo Entertainment System" nes-cheats.txt.gz "<source note>"
+  nes-cheats.txt.gz     Nintendo - Nintendo Entertainment System
+                        commit 78e7c2022fae3416dd02092ebe3c8b317f389998 (2026-12-13), downloaded 2026-12-15
+  gb-cheats.txt.gz      Nintendo - Game Boy
+  gbc-cheats.txt.gz     Nintendo - Game Boy Color
+  gba-cheats.txt.gz     Nintendo - Game Boy Advance
+  snes-cheats.txt.gz    Nintendo - Super Nintendo Entertainment System
+  vb-cheats.txt.gz      Nintendo - Virtual Boy
+  md-cheats.txt.gz      Sega - Mega Drive - Genesis
+  32x-cheats.txt.gz     Sega - 32X
+  sms-cheats.txt.gz     Sega - Master System - Mark III
+  gg-cheats.txt.gz      Sega - Game Gear
+  sg1000-cheats.txt.gz  Sega - SG-1000
+  pce-cheats.txt.gz     NEC - PC Engine - TurboGrafx 16
+  sgx-cheats.txt.gz     NEC - PC Engine SuperGrafx
+                        (all but the NES's) commit a5a2ece03e18ee4eab3bf176f24e86797524c7b4 (2026-12-28), downloaded 2026-12-28
+
+Changes made: each folder's .cht files were concatenated into one gzip-compressed text file, each file preceded by a line
+"#@file <original file name>", line endings normalised to LF. The "(Rumbles)" files (rumble triggers, not cheats) were left
+out. The cheat text itself is unchanged. These bundles are distributed under the same licence (CC BY-SA 4.0).
+
+To regenerate one: NesTest chtdbgen "<libretro-database>/cht/<folder>" <id>-cheats.txt.gz "<source note>"
