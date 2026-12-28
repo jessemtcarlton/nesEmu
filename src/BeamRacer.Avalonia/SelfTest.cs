@@ -66,6 +66,7 @@ static partial class SelfTest
             $"help: {lib.Files.Count} embedded files, {lib.Contents.Count} parts, the contents and search work");
         Check(menus.SelectMany(m => m.All()).Any(n => n.Text == "BeamRacer _help…" && n.Click != null), "help: Help > BeamRacer help is in the menus");
         DescriptionAudit(menus);
+        HeaderRules();
         Windows(session, commands, ui, rom, outDir);
         host.SpeedPercent = 0; // as fast as it goes
         foreach (var game in new[] { rom }.Concat(also)) RunGame(session, commands, ui, menus, capture, game, outDir);
@@ -319,6 +320,22 @@ static partial class SelfTest
         }
         var o = host.OptionsForRunning(new DisplayOptions());
         return composer.Compose(host, o, 512, 480) ? composer.SourceHash() : 0;
+    }
+
+    /// <summary>MenuBuilder's one header per item: a label (or the text) with the reason after it while disabled, and the live
+    /// text over both.</summary>
+    static void HeaderRules()
+    {
+        bool on = false;
+        var labelled = new MenuNode { Text = "_Plain", Label = () => "_Labelled", Enabled = () => on, DisabledReason = () => " - why" };
+        var item = (MenuItem)MenuBuilder.Make(labelled, () => null);
+        string off = item.Header as string ?? "";
+        on = true; MenuBuilder.Refresh(item, null);
+        string onText = item.Header as string ?? "";
+        var plain = (MenuItem)MenuBuilder.Make(new MenuNode { Text = "_Plain", Enabled = () => false, DisabledReason = () => " - why" }, () => null);
+        var live = (MenuItem)MenuBuilder.Make(new MenuNode { Text = "_Plain", LiveText = () => "Live", Label = () => "_Labelled" }, () => null);
+        Check(off == "_Labelled - why" && onText == "_Labelled" && (plain.Header as string) == "_Plain - why" && (live.Header as string) == "Live",
+            $"menus: a disabled item's reason follows its label ({off} / {onText} / {plain.Header} / {live.Header})");
     }
 
     /// <summary>View > Layers for the running game: one shown slot per layer of its core, named as the core names it; clicking the
