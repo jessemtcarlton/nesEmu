@@ -292,9 +292,35 @@ These are gaps rather than errors; they are settled by what games need (details 
   Confidence: confirmed (several games). Status: drafted (2026-12-22).
 - **HuC6270 raster compare**: matches the display's lines and the first line after it (that one a moment after the vertical
   blank interrupt), not further down the blank. Confidence: likely. Status: drafted (2026-12-22).
+- **HuC6270 status read in the instruction that runs across the vertical blank**: the read sees VD (and acknowledges it, so
+  the interrupt is not taken) when it falls after the display's end. Games that poll VD with "BIT 0000h / BEQ" (or "LDA,
+  AND #20h, BEQ") while the vertical blank interrupt is on depend on it: Dungeon Explorer, Busou Keiji - Cyber Cross and Lode
+  Runner - Lost Labyrinth wait so; with the interrupt always first they never leave the loop. Evidence anyone can repeat: run
+  one of these games in an emulator that raises the VDC's events only between instructions and it stops on its first
+  screen with the CPU in that loop (`NesTest pcetest --film <game>` prints the loop). Proposed addition to the VDC status
+  description: "The flags are set at the moment of the event; a status read in the same instruction, after the event, sees
+  them and clears them before the CPU can take the interrupt." Code: `Pce.CatchUpLineEvents`. Confidence: likely (the exact
+  cycle of the read within an instruction is BeamRacer's count of bus accesses). Status: drafted (2026-12-28).
+- **HuC6280 interrupt disable register (1402h)**: a write that unmasks a pending request is followed by one more instruction
+  before the interrupt is taken, as after CLI. After Burner II's timer handler unmasks its still-pending timer request and
+  acknowledges it in the next instruction (STZ 1403h); taken at once, the handler nests until the stack runs into data.
+  Proposed addition: "As with CLI, interrupts are polled before the write's last cycle: an interrupt unmasked by a write to
+  1402h is taken after the next instruction." Code: `HuC6280.PollBeforeWrite`, `Pce.WriteIo`. Confidence: likely. Status:
+  drafted (2026-12-28).
+- **HuC6280 timer, reload 0**: "PC-Engine Documentation", page "Joypad, Timer and IRQ" (pce_doc), says the timer "generates
+  the TIQ IRQ as soon as it reaches 0, and reloads the register immediately". Read literally a reload of 0 would mean 128
+  counts between interrupts (the counter starts at 0 and wraps to 7Fh first). Games show reload 0 as the fastest rate (one
+  interrupt per count, every 1024 cycles): 72 of the 297 HuCards of the set play D/A samples one per timer interrupt at
+  reload 0 (`NesTest pcetest --timer-census <folder>`). The counter is not always 0 at reload 0 though: Battle Royale starts
+  the timer with reload 0 and waits for a count that is not 0, which needs the wrap (7Fh) to show for a moment before the
+  reload. Proposed wording: "The counter counts down once per 1024 CPU cycles; passing 0 it raises TIQ and reloads, so the
+  interrupt comes every reload + 1 counts (reload 0: every count). The wrapped value (7Fh) can be read for a moment before
+  the reload." Code: `Pce.TimerTick`, `Pce.TimerCountAtRead`. Confidence: likely for the rate, open for how long 7Fh shows
+  (unverified). Status: drafted (2026-12-28).
 - **384 KB HuCards**: answer as three 128 KB parts (first 256 KB at banks 00h-1Fh, last 128 KB at 20h-3Fh, 40h-4Fh and
-  60h-6Fh, middle 128 KB again at 50h-5Fh and 70h-7Fh). Confidence: open (one layout breaks Dungeon Explorer). Status: drafted
-  (2026-12-22).
+  60h-6Fh, middle 128 KB again at 50h-5Fh and 70h-7Fh). Confidence: open. Dungeon Explorer's freeze, once blamed on the
+  layout, was its vertical blank poll (above); with that fixed, the documented two-chip layout gives the same pictures for
+  all 67 384 KB cards of the set over 60 s (2026-12-28), so no game seen tells the two apart. Status: drafted (2026-12-22).
 
 ---
 

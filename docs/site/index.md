@@ -27,9 +27,9 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 6 partial, 2 in progress, 1 queued |
 | Core and CPU projects | 19 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 330,315 in 1,829 files |
+| Source lines (non-blank C# and assembly) | 330,661 in 1,829 files |
 | Test commands | 168 `NesTest` commands (`tools/NesTest/Program.cs`) |
-| Games checked by sweeps | 11,496 titles in 34 sets, 10,745 ok (93.5%) |
+| Games checked by sweeps | 11,496 titles in 34 sets, 10,750 ok (93.5%) |
 
 ## Platforms
 
@@ -46,7 +46,7 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 | [Virtual Boy](#virtual-boy) | done | Virtual Boy (branch nintendo-odd, not merged): 22 of 22 ok, 2026-12-20 | 4 match, 16 close of 20 | - | - | 0 | [core](cores/vb.md), [compat](compat/vb.md) |
 | [Pokémon Mini](#pokémon-mini) | done | Pokémon Mini (No-Intro): 16 of 16 ok, 2026-12-27 | 0 match, 9 close of 16 | - | - | 0 | [core](cores/pokemini.md), [compat](compat/pokemini.md) |
 | [Game & Watch](#game--watch) | partial | Game & Watch (No-Intro program ROM dumps): 12 of 12 ok, 2026-12-27 | - | - | 2,241 | 6 | [core](cores/gameandwatch.md), [compat](compat/gameandwatch.md) |
-| [PC Engine / TurboGrafx-16](#pc-engine--turbografx-16) | partial | PC Engine / TurboGrafx-16: 290 of 297 ok, 6 flagged, 2026-12-22<br>SuperGrafx: 5 of 5 ok, 2026-12-27<br>PC Engine CD-ROM² / TurboGrafx-CD (built-in System Card): 23 of 24 ok, 1 flagged, 2026-12-27 | pce: 16 match, 1 close of 20; sgx: 3 match, 2 close of 5 | None for HuCards; CD games use the built-in System Card | 10,129 | 4 | [core](cores/pce.md), [compat](compat/pce.md) |
+| [PC Engine / TurboGrafx-16](#pc-engine--turbografx-16) | partial | PC Engine / TurboGrafx-16: 295 of 297 ok, 2 flagged, 2026-12-28<br>SuperGrafx: 5 of 5 ok, 2026-12-28<br>PC Engine CD-ROM² / TurboGrafx-CD (built-in System Card): 23 of 24 ok, 1 flagged, 2026-12-28 | pce: 16 match, 1 close of 20; sgx: 3 match, 2 close of 5 | None for HuCards; CD games use the built-in System Card | 10,187 | 4 | [core](cores/pce.md), [compat](compat/pce.md) |
 | [Commodore 64](#commodore-64) | partial | Commodore 64 (cartridges): 206 of 304 ok, 68 flagged, 2026-12-27<br>Commodore 64 (Tapes): 124 of 154 ok, 4 flagged (sample 154 of 1684 (every 11th, firmware zips left out)), 2026-12-21<br>Commodore 64 (PP, Preservation Project .nib disks): 79 of 152 ok, 56 flagged (sample 152 of 1665 (every 11th, firmware zips left out)), 2026-12-21 | 0 match, 5 close of 20 | Built-in, original optional | 10,478 | 15 | [core](cores/c64.md), [compat](compat/c64.md) |
 | [Commodore VIC-20](#commodore-vic-20) | partial | Commodore VIC-20: 209 of 287 ok, 58 flagged, 2026-12-24 | 0 match, 0 close of 20 | Built-in, original optional | 10,478 | 13 | [core](cores/vic20.md), [compat](compat/vic20.md) |
 | [MSX / MSX2](#msx--msx2) | partial | MSX: 474 of 545 ok, 71 flagged, 2026-12-27<br>MSX2: 122 of 149 ok, 27 flagged, 2026-12-27 | msx: 0 match, 4 close of 20; msx2: 0 match, 5 close of 20 | Built-in, original optional | 12,871 | 4 | [core](cores/msx.md), [compat](compat/msx.md) |
@@ -433,7 +433,7 @@ As stated in the repository (the source column says where); `docsite` does not r
 | PC Engine / TurboGrafx-16 | cpudebugtest: breakpoints, conditions, steps, trace and release on a program built with the repository's assembler | `NesTest cpudebugtest` | cpudebugtest: all passed | tools/NesTest/CpuDebugTest.cs, CpuDebugTest.Pce.cs, run on branch debug-viewers-2, 2026-12-27 |
 | PC Engine / TurboGrafx-16 | disasmtest: the shared disassemblers' instruction lengths against the data sheets' tables, chosen instructions, assembler round trips | `NesTest disasmtest` | disasmtest: all passed | tools/NesTest/DisasmTest.cs, run on branch debug-viewers-2, 2026-12-27 |
 | PC Engine / TurboGrafx-16 | SingleStepTests 65x02 (65C02 opcodes the HuC6280 shares) | `NesTest pcetest --part cpu` | 418,000 / 418,000 | NesTest pcetest run on branch pcengine |
-| PC Engine / TurboGrafx-16 | HuC6280 instructions, cartridge layouts, pads, states, test card | `NesTest pcetest --part ops / --part units` | 0 failed | tools/NesTest/PceTest.cs |
+| PC Engine / TurboGrafx-16 | HuC6280 instructions, cartridge layouts, pads, states, test card; a VDC status poll with its interrupt on, an unmasking write to 1402h, the timer's rate and its wrap at reload 0 | `NesTest pcetest --part ops / --part units` | 0 failed | tools/NesTest/PceTest.cs, run on branch pce-fixes, 2026-12-28 |
 | PC Engine / TurboGrafx-16 | CD-ROM² unit and System Card: assembler and card build, zipped discs, drive protocol and timing, ADPCM decoding and DMA, the IPL booting a test disc whose program checks the BIOS calls, the PSG driver's register writes and sound, EX_GETFNT's font, AD_CPLAY's streaming, CD_PCMRD, EX_SATCLR / EX_SPRPUT beside a game's control register | `NesTest pcecdtest` | 160 / 160 checks | tools/NesTest/PceCdTest.cs, PceCdTest.Units.cs, PceCdTest.Ipl.cs, PceCdTest.Psg.cs, PceCdTest.CdBios.cs |
 | PC Engine / TurboGrafx-16 | Core checks: state round trip, determinism, rewind, run-ahead, 5-player netplay and movies, damaged states | `NesTest coretest` | all passed | tools/NesTest/CoreTest.Pce.cs |
 | PC Engine / TurboGrafx-16 | Regression baselines | `NesTest baseline check tools/NesTest/baselines/pce-set.json (sgx-set.json)` | 297 + 5 entries | tools/NesTest/baselines |
@@ -493,7 +493,7 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/NesAndroid` | 139 | 25,275 |
 | `src/NesCore` | 421 | 67,245 |
 | `src/NesEmu` | 157 | 29,776 |
-| `src/PceCore` | 38 | 10,129 |
+| `src/PceCore` | 38 | 10,187 |
 | `src/PmCore` | 23 | 2,501 |
 | `src/Sh2Core` | 5 | 1,251 |
 | `src/SmsCore` | 25 | 2,881 |
@@ -505,8 +505,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `tools/Feasibility` | 3 | 470 |
 | `tools/FeasibilityAndroid` | 1 | 61 |
 | `tools/FeasibilityKernels` | 30 | 5,005 |
-| `tools/NesTest` | 299 | 85,208 |
-| total | 1,829 | 330,315 |
+| `tools/NesTest` | 299 | 85,496 |
+| total | 1,829 | 330,661 |
 
 ## Compatibility statuses
 

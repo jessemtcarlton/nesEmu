@@ -23,9 +23,9 @@ The sweeps log the rarely used priority, mixing, blending and window modes each 
 | [Master System / Mark III](sms.md) | 2026-12-22 | 348 | 10 |
 | [Mega Drive / Genesis](md.md) | 2026-12-22 | 931 | 7 |
 | [NES / Famicom](nes.md) | 2026-12-22 | 1385 | 6 |
-| [PC Engine / TurboGrafx-16](pce.md) | 2026-12-22 | 297 | 0 |
+| [PC Engine / TurboGrafx-16](pce.md) | 2026-12-28 | 297 | 0 |
 | [SG-1000](sg1000.md) | 2026-12-27 | 73 | 2 |
 | [Super NES / Super Famicom](snes.md) | 2026-12-28 | 1733 | 30 |
-| [SuperGrafx](sgx.md) | 2026-12-27 | 5 | 2 |
+| [SuperGrafx](sgx.md) | 2026-12-28 | 5 | 2 |
 | [VIC20](vic20.md) | 2026-12-22 | 173 | 3 |
 | [Virtual Boy](vb.md) | 2026-12-22 | 22 | 3 |
