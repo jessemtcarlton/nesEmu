@@ -68,6 +68,9 @@
       "source": "gwtest run on branch gw-maps-2"
     }
   ],
+  "improvements": [
+    { "title": "Cheat codes", "detail": "Tools > Cheats: raw RAM codes ADDR=V in the MCU's RAM as RAM search shows it (each RAM cell holds 4 bits), rewritten each frame. No cheat devices and no built-in database (src/NesCore/Cheats/CheatCodes.cs; NesTest cheatsystest)." }
+  ],
   "compat": [
     "gameandwatch"
   ],

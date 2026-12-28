@@ -115,7 +115,7 @@ error in a core call stops that game with a message ("*Name* (plugin) stopped: .
 | Frames around the picture | `DisplayInfo.Frame`, an optional `IFramePainter` (`Layout`, `Paint`; cached per view size) |
 | Save states with header, compression, game and BIOS checks | `SaveState` / `LoadState` / `StateVersion` |
 | Rewind, run-ahead, rollback netplay, movies | Determinism and complete states |
-| RAM search and its freezes, memory viewer, Lua memory | `Memory` (the contract also lists cheats by address, but the Cheats window is NES-only today: see [the cheat finder](tools/cheat-finder.md)) |
+| RAM search and its freezes, memory viewer, Lua memory, raw RAM cheat codes | `Memory` (cheat codes `ADDR=VV` are written through the `Bus` region: see [the cheat finder](tools/cheat-finder.md)) |
 | RetroAchievements | `AchievementsInfo.ConsoleId` and a memory region of kind `Achievements` |
 | Menu commands with shortcuts | `IPlatform.Commands` (`PlatformCommand`; those that change emulation are refused in netplay, movies and hardcore) |
 | Translations | `IPlatform.Translate` |

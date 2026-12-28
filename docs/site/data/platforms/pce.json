@@ -25,6 +25,8 @@
     "original": "Not used: an original System Card image is not loaded."
   },
   "tests": [
+    { "suite": "cheatsystest: every system's cheat decoders against the public format descriptions, cheat files and imports, ROM and RAM codes applied on the core with a synthetic cartridge, netplay / hardcore suspension, RAM search export, Lua addCheat (proven by ten mutations)", "command": "NesTest cheatsystest", "result": "cheatsystest: all 239 checks passed", "source": "tools/NesTest/CheatSystemsTest.cs, run on branch cheats-all, 2026-12-28" },
+    { "suite": "chtdbtest: the built-in cheat database bundles load and their codes read with the system's decoder", "command": "NesTest chtdbtest", "result": "chtdbtest: all passed", "source": "tools/NesTest/CheatDbTool.cs, run on branch cheats-all, 2026-12-28" },
     { "suite": "inspecttest: the viewer interfaces (memory spaces, reads leave state and picture unchanged, recorded image hashes, 120 frames viewed against a twin run, bad indexes refused, mute rules)", "command": "NesTest inspecttest", "result": "inspecttest: all checks passed (413 checks over every system with test ROMs and the ROM sets present)", "source": "tools/NesTest/InspectTest.Systems.cs, InspectTest.Others.cs, run on branch debug-viewers-2, 2026-12-27" },
     { "suite": "cpudebugtest: breakpoints, conditions, steps, trace and release on a program built with the repository's assembler", "command": "NesTest cpudebugtest", "result": "cpudebugtest: all passed", "source": "tools/NesTest/CpuDebugTest.cs, CpuDebugTest.Pce.cs, run on branch debug-viewers-2, 2026-12-27" },
     { "suite": "disasmtest: the shared disassemblers' instruction lengths against the data sheets' tables, chosen instructions, assembler round trips", "command": "NesTest disasmtest", "result": "disasmtest: all passed", "source": "tools/NesTest/DisasmTest.cs, run on branch debug-viewers-2, 2026-12-27" },
@@ -36,6 +38,7 @@
   ],
   "compat": ["pce", "sgx", "pcecd"],
   "improvements": [
+    { "title": "Cheat codes", "detail": "Tools > Cheats on the PC Engine and SuperGrafx: raw codes by physical address, RAM (1F0000-1F7FFF) rewritten each frame and HuCard ROM (below 100000) patched on the bus, with an optional compare; the libretro-database PC Engine and SuperGrafx cheat files built in (src/PceCore/Pce.Cheats.cs; NesTest cheatsystest)." },
     { "title": "Layer switches (View > Layers)", "detail": "Hide layers, draw one in front, change priority rules; only the picture changes, the emulated state stays the same (NesTest layerview). BG and sprites, per VDC on the SuperGrafx; any in front; the SuperGrafx's VDC 2 in front of VDC 1 (src/PceCore/Pce.View.cs, Vdc.cs)." },
     { "title": "Chip debugger and chip studio", "detail": "The HuC6280 PSG in the chip debugger (Debug > Chip Debugger: registers, the write log, capture and a loop on the chip alone) and the chip studio's HuC6280 tracks (docs/site/tools/chip-studio.md; src/MusicCore/Studio)." },
     { "title": "HES music rips in the music player", "detail": "HES rips (.hes) play on this core's HuC6280 and PSG, with the timer and the VDC's vertical-blank interrupt; also HuC6280 logs in VGM files (src/MusicCore/HesEngine.cs; manual: music-player.md)." },

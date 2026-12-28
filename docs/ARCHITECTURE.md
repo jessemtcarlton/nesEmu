@@ -142,9 +142,11 @@ on top of it), `NetplaySession` (NES extras in Welcome - sprite limit, OAM corru
 when `core is Nes`), `MovieSession` (the NES header fields only for a `Nes`; `Movie.System` is stored in a "system" block for
 other systems), `HostRate` frame-rate overloads, `RamSearch.ForCore`, `AchievementSession.DoFrame` (reads the core's
 `MemoryKind.Achievements` space). NES-only by nature: mappers and cartridge formats, FDS, Zapper/Arkanoid/Power Pad, Family BASIC keyboard and tape, Vs. System,
-NSF player, HD packs, PPU/APU viewers, debugger/disassembler/CDL, Game Genie and RAM cheats, the TAS editor and greenzone,
+NSF player, HD packs, PPU/APU viewers, debugger/disassembler/CDL, the NES Game Genie decoder and its bus-path cheat table, the TAS editor and greenzone,
 fm2/bk2 import, "Reduce slowdown", chip revisions. `WatchList` freezes are generic: the NES re-writes them in `RunFrame`, the
-hosts call `WatchList.ApplyTo(core)` before each frame of any other core. NES-only for now (could be generic later): Lua (the
+hosts call `WatchList.ApplyTo(core)` before each frame of any other core. Cheats are generic the same way: `CheatSet.ApplyTo(core,
+suspended)` writes the RAM codes before each frame of any other core and hands its ROM codes (`CheatPatches`) to cores that
+implement `ICheatCore`, which apply them in their cartridge read path; each system's code formats are in `Cheats/CheatCodes*.cs`. NES-only for now (could be generic later): Lua (the
 Mesen-compatible API is NES-shaped; `MemorySpace` is what a generic `memory.read` would use). The RetroAchievements game hash
 and console id come from the system (`AchievementSession.GameHash` / `ConsoleId`: `rc_hash_nes` rules for the NES, the MD5 of
 the whole file for the Game Boy, Color and GBA (consoles 4, 6, 5), the MD5 without a 512-byte copier header for the Super NES

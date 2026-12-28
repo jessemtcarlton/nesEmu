@@ -551,6 +551,9 @@ puts the drive's command and status nibbles next to the reference core's.
 
 ## Improvements on the original hardware
 
+- **Cheat codes** ([Cheat codes](../tools/cheat-codes.md#mega-drive--genesis-and-32x)): Action Replay RAM codes are written
+  before each frame; Game Genie and Action Replay ROM codes replace the cartridge words and bytes the 68000 reads
+  (`Md.Cheats.cs`, `Md.Cart.cs`).
 - **No TMSS licence screen:** the console reports version 0, so games boot straight in (`Md.Version` in `Md.Io.cs`).
 - **Region-free loading:** Auto region picks a console the header allows, so region-locked games start. The region can
   also be forced (`MdRegions.Pick`, `Md.RegionOverride`).

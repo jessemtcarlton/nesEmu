@@ -12,7 +12,7 @@ list (watch and test it), a freeze (prove it works), and **Add to cheat list** (
 | 2. Watch the candidates live | Address list | yes | yes |
 | 3. Test by poking and freezing | Value (editable), Freeze | yes | yes |
 | 4. Save permanently | Freeze (saved with the address list) | yes | yes |
-| 5. Save as a shareable code | Add to cheat list | yes | no ("Cheat codes are for NES games only.") |
+| 5. Save as a shareable code | Add to cheat list | yes | yes (raw RAM codes `ADDR=VV`) |
 | 6. Find the code that changes the value | Break on write (debugger watchpoint) | yes | no |
 
 ## Worked example: infinite lives in Super Mario Bros. (NES)

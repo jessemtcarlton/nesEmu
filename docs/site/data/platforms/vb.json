@@ -21,6 +21,7 @@
     "vb"
   ],
   "improvements": [
+    { "title": "Cheat codes", "detail": "Tools > Cheats on the Virtual Boy: raw RAM codes ADDR=VV in the CPU's address space, rewritten each frame; the libretro-database Virtual Boy cheat files built in (NesTest cheatsystest)." },
     {
       "title": "Layer switches (View > Layers)",
       "detail": "Hide layers, draw one in front, change priority rules; only the picture changes, the emulated state stays the same (NesTest layerview). Normal, H-bias, affine and object worlds; object worlds in front; the world order reversed. The VIP draws into the frame buffers games read, so the switches draw a copy the display shows (src/VbCore/Vip.View.cs)."

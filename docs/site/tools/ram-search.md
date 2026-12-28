@@ -147,7 +147,7 @@ Freezes:
 
 Example: freeze `$075A` at `8` to keep nine lives.
 
-## Turning an address into a cheat (NES)
+## Turning an address into a cheat
 
 Select rows in the address list and press **Add to cheat list**. For each byte of the value a RAM code `AAAA=VV` is added to
 the game's cheat list (Tools > Cheats), enabled, with the row's description (or "RAM search") and `[1/2]`, `[2/2]` for
@@ -156,7 +156,10 @@ the same address is replaced. The status line reports "Added N RAM cheat code(s)
 
 For `$075A` frozen at `8` this adds `075A=08`. See [Cheat codes](cheat-codes.md) for what that code means and how to share it.
 
-On other systems the button answers "Cheat codes are for NES games only."; use a freeze instead.
+On the other systems the same button adds raw RAM codes `ADDR=VV` with the row's address in the CPU's address space (a Game Boy
+row at `$C0A0` becomes `C0A0=05`, a Super NES row at `$7E0019` becomes `7E0019=05`). Rows outside that space are skipped;
+when nothing is added the status line says "Nothing exported (only RAM addresses can become cheats)." (Android: "Only RAM
+addresses can become cheats").
 
 ## Notes and limits
 

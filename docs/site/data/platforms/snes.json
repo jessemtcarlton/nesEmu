@@ -29,6 +29,8 @@
     "original": "Not needed and not loadable."
   },
   "tests": [
+    { "suite": "cheatsystest: every system's cheat decoders against the public format descriptions, cheat files and imports, ROM and RAM codes applied on the core with a synthetic cartridge, netplay / hardcore suspension, RAM search export, Lua addCheat (proven by ten mutations)", "command": "NesTest cheatsystest", "result": "cheatsystest: all 239 checks passed", "source": "tools/NesTest/CheatSystemsTest.cs, run on branch cheats-all, 2026-12-28" },
+    { "suite": "chtdbtest: the built-in cheat database bundles load and their codes read with the system's decoder", "command": "NesTest chtdbtest", "result": "chtdbtest: all passed", "source": "tools/NesTest/CheatDbTool.cs, run on branch cheats-all, 2026-12-28" },
     { "suite": "inspecttest: the viewer interfaces (memory spaces, reads leave state and picture unchanged, recorded image hashes, 120 frames viewed against a twin run, bad indexes refused, mute rules)", "command": "NesTest inspecttest", "result": "inspecttest: all checks passed (413 checks over every system with test ROMs and the ROM sets present)", "source": "tools/NesTest/InspectTest.Systems.cs, InspectTest.Others.cs, run on branch debug-viewers-2, 2026-12-27" },
     { "suite": "disasmtest: the shared disassemblers' instruction lengths against the data sheets' tables, chosen instructions, assembler round trips", "command": "NesTest disasmtest", "result": "disasmtest: all passed", "source": "tools/NesTest/DisasmTest.cs, run on branch debug-viewers-2, 2026-12-27" },
     { "suite": "SingleStepTests 65816", "command": "NesTest snestest --part cpu", "result": "5,080,136 / 5,080,400 (the rest: emulation-mode (dp,X) page wrap, following a hardware note)", "passed": 5080136, "total": 5080400, "source": "commit 8c6462a" },
@@ -55,6 +57,7 @@
   ],
   "compat": ["snes", "bs", "sufami", "snes-superfx", "snes-sa1"],
   "improvements": [
+    { "title": "Cheat codes", "detail": "Tools > Cheats on the Super NES: Pro Action Replay AAAAAADD (work RAM rewritten each frame, other addresses patched on the bus), Game Genie DDAA-AAAA, raw ROM and RAM codes; the libretro-database Super NES cheat files built in; RAM search's Add to cheat list and Lua emu.addCheat (src/NesCore/Cheats/CheatCodes.Nintendo.cs, src/SnesCore/Snes.Cheats.cs; NesTest cheatsystest)." },
     { "title": "Layer switches (View > Layers)", "detail": "Hide layers, draw one in front, change priority rules; only the picture changes, the emulated state stays the same (NesTest layerview). BG1-BG4, OBJ and its four priority groups, colour math, windows; a BG or OBJ in front; ignore BG tile priority, ignore the mode 1 BG3 priority bit (src/SnesCore/SnesPpu.View.cs)." },
     { "title": "Chip debugger and chip studio", "detail": "The S-DSP (registers and sound RAM read from the APU) in the chip debugger (Debug > Chip Debugger: registers, the write log, capture and a loop on the chip alone) and the chip studio's S-DSP tracks (docs/site/tools/chip-studio.md; src/MusicCore/Studio)." },
     { "title": "SPC music rips in the music player", "detail": "SPC snapshots (.spc, ID666 tags, length and fade) play on this core's SPC700 and S-DSP (src/MusicCore/SpcEngine.cs; manual: music-player.md)." },

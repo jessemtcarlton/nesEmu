@@ -307,6 +307,9 @@ locations (desktop Emulation > Game Boy, Android Menu > Game Boy).
 
 ## Improvements on the original hardware
 
+- **Cheat codes** ([Cheat codes](../tools/cheat-codes.md#game-boy-and-game-boy-color)): GameShark RAM codes are written before
+  each frame; Game Genie and raw ROM codes replace what the CPU and the OAM DMA read from the cartridge (`GameBoy.Cheats.cs`,
+  `GameBoy.Bus.cs`, `GameBoy.Dma.cs`), with no cost when none is on.
 - **Optional enhancements** ([manual](../manual/enhancements.md)), off by default: "Remove sprite limit" draws objects past
   the 10 a line (`GbPpu.ScanExtraObject`, `ExtraPixel`); "Overclock CPU" gives the CPU held extra time at line 143's HBlank,
   ending at an OAM DMA (`GameBoy.Enhance.cs`); "Colour correction" maps Color colours with the Pan Docs formula

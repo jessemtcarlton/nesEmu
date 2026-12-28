@@ -373,6 +373,8 @@ Not emulated:
 
 ## Improvements on the original hardware
 
+- **Cheat codes** ([Cheat codes](../tools/cheat-codes.md#game-boy-advance)): CodeBreaker, GameShark and Action Replay RAM codes
+  are written before each frame; ROM patches replace the game pak halfwords the bus reads (`Gba.Cheats.cs`, `Gba.Bus.cs`).
 - **Optional enhancements** ([manual](../manual/enhancements.md)), off by default: "Remove sprite limit" ignores the line's
   sprite cycle budget (`GbaPpu.Render.cs`); "Overclock CPU" gives the ARM7 extra time after the last visible line
   (`Gba.Enhance.cs`); "Colour correction" (`LcdColours.Gba`, BeamRacer's own model, unverified against measurements).

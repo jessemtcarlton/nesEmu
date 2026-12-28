@@ -23,6 +23,7 @@ whole API; on the other systems a script gets the parts that do not depend on th
 | `gui.*`, canvases, `inputdisplay.*`, `input.layout()`, `emu.register*` (before / after frame, exit) | yes | yes; `gui.*` draws in the system's picture pixels (`gui.screenwidth()` / `screenheight()` give its size) |
 | `memory.registerwrite` / `registerread` / `registerexec`, `event.onmemory*`, Mesen memory callbacks | yes | the Game Boy and Game Boy Color only; elsewhere they raise `<name>: memory and execution hooks are not on <system> (read memory each frame instead)` |
 | `layers.*` | yes | yes, on every system with layer switches (empty lists elsewhere) |
+| `emu.addCheat`, `emu.clearCheats` (Mesen) | yes | yes, with the system's own codes ([Cheats](reference-mesen.md#cheats)) |
 | `ppu.*`, `oam.*`, `debugger.*`, `zapper.*`, `sound.*`, `rom.*`, the 6502 registers (`emu.getregisters`, `memory.getregister` / `setregister`), `emu.lagcount`, the NES parts of the Mesen API | yes | raise `<name> is only on the NES (this script runs on <system>)` |
 
 The Lua menus open for every system's game (desktop, cross-platform app and Android). Loading another game of the same
