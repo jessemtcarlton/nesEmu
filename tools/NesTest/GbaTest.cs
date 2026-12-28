@@ -2,8 +2,8 @@ using System.Diagnostics;
 
 // gbatest [--root <dir containing testroms/>] [--only <text>] [--part cpu|roms|bios|hw|state|save] [--max N] [--verbose]
 //         [--bios <user gba_bios.bin>]  (also runs the test ROMs and an A/B comparison of the BIOS functions on it)
-// gbatest --part library --dir <folder of .zip ROMs> [--dat <No-Intro .dat>] [--sample 300] [--seconds 30] [--out <png dir>] [--json <compat data file>] [--jobs 1] [--list <file>]
-//   (--list: only the zips named in the file, one per line)
+// gbatest --part library --dir <folder of .zip ROMs> [--dat <No-Intro .dat>] [--sample 300] [--seconds 30] [--out <png dir>] [--json <compat data file>] [--jobs 1] [--list <file>] [--film N]
+//   (--list: only the zips named in the file, one per line; --film N: with --out, the picture every N frames and a contact sheet)
 //   smoke test over a ROM library (not part of the default run)
 //   Game Boy Advance core: SingleStepTests for the ARM7TDMI, then test ROMs, the built-in BIOS's functions, hardware rules
 //   that games showed (hw), save types,
@@ -14,7 +14,7 @@ static partial class GbaTest
     {
         string root = "testroms";
         string? only = null, part = null, bios = null, libDir = null, dat = null, outDir = null, json = null, list = null;
-        int sample = 300, seconds = 30, jobs = 1;
+        int sample = 300, seconds = 30, jobs = 1, film = 0;
         bool verbose = false;
         int max = int.MaxValue;
         for (int i = 1; i < a.Length; i++)
@@ -31,6 +31,7 @@ static partial class GbaTest
             else if (a[i] == "--json") json = a[++i];
             else if (a[i] == "--sample") sample = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
             else if (a[i] == "--list") list = a[++i];
+            else if (a[i] == "--film") film = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
             else if (a[i] == "--jobs") jobs = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
             else if (a[i] == "--seconds") seconds = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
         }
@@ -40,7 +41,7 @@ static partial class GbaTest
         if (part == "library")
         {
             if (libDir == null) { Console.WriteLine("gbatest --part library needs --dir <folder of zipped ROMs>"); return 1; }
-            return RunLibrary(libDir, dat, sample, seconds, outDir, bios == null ? null : File.ReadAllBytes(bios), json, jobs, list);
+            return RunLibrary(libDir, dat, sample, seconds, outDir, bios == null ? null : File.ReadAllBytes(bios), json, jobs, list, film);
         }
         if (part is null or "cpu")
         {
