@@ -31,6 +31,9 @@ sealed partial class AppCommands
         if (suggested) Ui.Status("Input devices: " + c);
     }
 
+    /// <summary>Which devices the mouse drives, after a setting that changes them (the Master System's Light Phaser).</summary>
+    public void RefreshPointer() { if (Host.Pointer.Refresh()) PointerChanged?.Invoke(); }
+
     /// <summary>Input &gt; Port 1 / Port 2: the device in a port (the Four Score comes out).</summary>
     public void SetPortDevice(int port, PortDevice d)
     {
@@ -54,6 +57,16 @@ sealed partial class AppCommands
         var c = Host.Nes.InputConfig;
         c.FourScore = !c.FourScore;
         SetInputConfig(c, true);
+    }
+
+    /// <summary>The Controllers window's OK: its bindings, devices and auto-select choice take effect and are kept.</summary>
+    public void ApplyControllers(InputMap map, InputConfig config, bool autoDevices)
+    {
+        Session.SetMap(map);
+        Session.Settings.AutoDevices = autoDevices;
+        if (!config.Equals(Host.Nes.InputConfig)) SetInputConfig(config, true);
+        Session.Settings.Save();
+        Ui.Status("Controllers: the bindings are saved");
     }
 
     /// <summary>Input &gt; Turbo rate.</summary>

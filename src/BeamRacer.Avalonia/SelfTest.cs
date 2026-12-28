@@ -233,6 +233,7 @@ static partial class SelfTest
         Pump();
 
         LibraryChecks(session, commands, ui, rom, outDir, Pump, (w, name) => { using (Shot(w, name)) { } });
+        ControllersChecks(session, commands);
 
         var main = new MainWindow(session, null);
         main.Show();
@@ -331,6 +332,7 @@ static partial class SelfTest
         public string? HelpTarget { get; private set; }
         public void OpenGameDialog(ConsoleSystem? asSystem = null) { }
         public void ShowLibrary(bool systemsIfMany = false) { }
+        public void ShowControllers() { }
         public void ShowHelp(string target) => HelpTarget = target;
         public void Exit() { }
         public void Status(string text) { Last = text; Console.WriteLine("selftest: status: " + text); }

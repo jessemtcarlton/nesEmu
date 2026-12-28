@@ -131,8 +131,8 @@ unverified until someone runs it), **shared** (works through the shared host wit
 | Feature | Status |
 |---|---|
 | Sound output | done (selftest: SDL stream open, the frames reach it; at least one game is not silent) |
-| Stereo / mono, pitch correction, the shared audio chain | shared (the settings apply at start-up; no menu) |
-| Device choice, latency setting, sound dialog | no |
+| Stereo / mono, pitch correction, the shared audio chain | done: Emulation > Sound > Stereo / Mono, as the Windows app; pitch correction and the audio chain are shared host code |
+| Device choice, latency setting, sound dialog | not applicable: the Windows app has none either (both play on the system's default device; the latency follows the host's pacing) |
 
 ### Input
 
@@ -146,7 +146,7 @@ unverified until someone runs it), **shared** (works through the shared host wit
 | DualSense / DualShock 4 extras (adaptive triggers, motion tilt, touchpad) | no |
 | Mouse buttons | built |
 | Light guns, mouse aim, paddles, mouse tilt | done: the shared `PointerDevices` (BeamRacer.Host) drives the Zapper, the Master System Light Phaser, the Arkanoid paddle and the scripts' mouse in both apps; Input > Port 1 / Port 2 / Expansion port / Four Score / Auto-select devices / Turbo rate (the shared `InputSetup`); mouse tilt reads the pointer's place (selftest: Zapper aim and off-screen shot, paddle travel, the turbo hotkey, the pointer's place) |
-| Controllers dialog (rebinding) | no: bindings made in the Windows app apply |
+| Controllers dialog (rebinding) | done: Input > Controllers, buttons & hotkeys, the Players, Buttons (with the controller diagram) and Hotkeys tabs over the shared `ControllersEditor` that the Windows app's dialog now uses too; keys from the window's own key events, SDL pads polled, the shared `CaptureTracker` (selftest: the three tabs shot, 217 tooltips, a key and a hotkey with Ctrl captured, Esc and Delete, a capture from the diagram, a conflict, swapping players, OK in effect and saved). The computer keyboard tab (Family BASIC, C64, MSX, FM Towns key maps) is not in this app yet: maps made in the Windows app apply |
 
 ### Time
 
@@ -157,7 +157,7 @@ unverified until someone runs it), **shared** (works through the shared host wit
 | Pause, frame advance, reset, power cycle | done (selftest uses pause and frame advance) |
 | Fast forward (hold and toggle), slow motion, speed | built |
 | Rewind (hold the key) | built (the rewind itself is shared host code) |
-| Rewind settings: speed, history length with its memory, save states that keep the history; shoulder-button roles | built (Emulation > Rewind settings; the shoulder roles are in that submenu, as the app has no controllers dialog yet) |
+| Rewind settings: speed, history length with its memory, save states that keep the history; shoulder-button roles | built (Emulation > Rewind settings; the shoulder roles are in that submenu and on the Controllers window's Hotkeys tab) |
 | Run-ahead, reduce slowdown, 50 Hz at 60 Hz | shared (settings apply; only "50 Hz at 60 Hz" is in the menu) |
 | Enhancements of the other consoles (sprite limit, overclock, colour correction; docs/site/manual/enhancements.md) | built (Emulation > *system*: enhancements, one submenu per family, shown for its systems; the same `Settings.Enhancements` as the Windows app; the host applies them, `EnhancementGate`) |
 | Vsync-locked pacing | no (timer pacing: no compositor clock) |

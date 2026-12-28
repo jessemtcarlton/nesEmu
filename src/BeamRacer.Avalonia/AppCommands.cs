@@ -10,6 +10,9 @@ interface IAppUi
     void OpenGameDialog(NesCore.Systems.ConsoleSystem? asSystem = null);
     /// <summary>The library window; <paramref name="systemsIfMany"/> opens it on its Systems view when it holds more than one system.</summary>
     void ShowLibrary(bool systemsIfMany = false);
+
+    /// <summary>Input &gt; Controllers, buttons and hotkeys.</summary>
+    void ShowControllers();
     /// <summary>The help window at a page ("manual/controls.md#players"; "" = the contents).</summary>
     void ShowHelp(string target);
     void Exit();

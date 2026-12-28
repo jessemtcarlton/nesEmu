@@ -61,6 +61,17 @@ static partial class AppMenus
         emu.Items.Add(new MenuNode { Text = "Re_wind (hold the rewind key)", Checked = () => s.Settings.RewindEnabled,
             Click = () => c.Set(x => x.RewindEnabled = !x.RewindEnabled, (h, x) => h.RewindEnabled = x.RewindEnabled) });
         emu.Items.Add(RewindMenu(c));
+        emu.Items.Add(new MenuNode
+        {
+            Text = "S_ound",
+            Items =
+            {
+                new MenuNode { Text = "_Stereo", Checked = () => s.Settings.StereoAudio, Click = () => c.Set(x => x.StereoAudio = true, (h, x) => h.StereoAudio = x.StereoAudio),
+                    Description = "Game Boy, Super NES and GBA sound with its left and right as the console made them." },
+                new MenuNode { Text = "_Mono (one speaker)", Checked = () => !s.Settings.StereoAudio, Click = () => c.Set(x => x.StereoAudio = false, (h, x) => h.StereoAudio = x.StereoAudio),
+                    Description = "Left and right mixed to the middle: nothing is lost on a single speaker." },
+            },
+        });
         emu.Items.Add(new MenuNode { Text = "Run 50 Hz games at 60 Hz", Checked = () => s.Settings.Pal60,
             Click = () => c.Set(x => x.Pal60 = !x.Pal60, (h, x) => h.Pal60 = x.Pal60) });
         emu.Items.Add(MenuNode.Separator());
@@ -68,7 +79,7 @@ static partial class AppMenus
         emu.Items.Add(Toggle(c, "NES: emulate OAM corruption", SystemScope.Nes, x => x.EmulateOamCorruption, (x, v) => x.EmulateOamCorruption = v, (h, x) => h.EmulateOamCorruption = x.EmulateOamCorruption));
         emu.Items.Add(Toggle(c, "Game Boy: boot intro", SystemScope.GameBoy, x => x.GameBoyBootIntro, (x, v) => x.GameBoyBootIntro = v, (h, x) => h.GbBootIntro = x.GameBoyBootIntro));
         emu.Items.Add(Toggle(c, "Master System: FM sound unit", SystemScope.Sega8, x => x.SmsFm, (x, v) => x.SmsFm = v, (h, x) => h.SmsFmSetting = x.SmsFm));
-        emu.Items.Add(Toggle(c, "Master System: Light Phaser", SystemScope.Sega8, x => x.SmsPhaser, (x, v) => x.SmsPhaser = v, (h, x) => h.SmsPhaserSetting = x.SmsPhaser));
+        emu.Items.Add(Toggle(c, "Master System: Light Phaser", SystemScope.Sega8, x => x.SmsPhaser, (x, v) => x.SmsPhaser = v, (h, x) => { h.SmsPhaserSetting = x.SmsPhaser; c.RefreshPointer(); }));
         emu.Items.Add(Toggle(c, "Mega Drive: six-button pad", SystemScope.MegaDrive, x => x.MdSixButton, (x, v) => x.MdSixButton = v, (h, x) => h.MdSixButtonSetting = x.MdSixButton));
         emu.Items.Add(Toggle(c, "Mega Drive: low-pass filter", SystemScope.MegaDrive, x => x.MdLowPass, (x, v) => x.MdLowPass = v, (h, x) => h.MdLowPassSetting = x.MdLowPass));
         emu.Items.Add(Toggle(c, "PC Engine: six-button pad", SystemScope.PcEngine, x => x.PceSixButton, (x, v) => x.PceSixButton = v, (h, x) => h.PceSixButtonSetting = x.PceSixButton));
@@ -147,6 +158,9 @@ static partial class AppMenus
         var host = c.Session.Host;
         var s = c.Session.Settings;
         var input = new MenuNode { Text = "_Input" };
+        input.Items.Add(new MenuNode { Text = "_Controllers, buttons & hotkeys…", Click = c.Ui.ShowControllers,
+            Description = "Which device drives each player, every button and hotkey, live." });
+        input.Items.Add(MenuNode.Separator());
         for (int port = 0; port < 2; port++)
         {
             int pt = port;

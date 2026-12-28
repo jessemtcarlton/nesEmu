@@ -91,7 +91,7 @@ sealed class MainWindow : Window, IAppUi
     {
         var host = _session.Host;
         // controller hotkeys (polled: they have no key events)
-        ulong fired = host.Input.PollPadHotkeys();
+        ulong fired = _controllersOpen ? 0 : host.Input.PollPadHotkeys(); // the Controllers window reads the pads itself
         for (int h = 0; fired != 0; h++, fired >>= 1) if ((fired & 1) != 0) _commands.RunHotkey((Hotkey)h);
         // the menus follow the running system (an item of another system is hidden)
         var running = Running();
@@ -220,6 +220,23 @@ sealed class MainWindow : Window, IAppUi
     LibraryWindow? _library;
 
     /// <summary>One library window: brought to the front when it is open.</summary>
+    bool _controllersOpen;
+
+    /// <summary>Input &gt; Controllers: modal; OK applies the bindings, devices and auto-select choice.</summary>
+    public async void ShowControllers()
+    {
+        if (_controllersOpen) return;
+        var h = _session.Host;
+        var dlg = new ControllersWindow(_session.Platform.Pads, _session.Map, h.Nes.InputConfig, _session.Settings.AutoDevices, ConsoleSystems.InputFamily(h.RunningSystem));
+        _controllersOpen = true;
+        try
+        {
+            await dlg.ShowDialog(this);
+            if (dlg.Accepted) _commands.ApplyControllers(dlg.Map, dlg.Config, dlg.AutoDevices);
+        }
+        finally { _controllersOpen = false; }
+    }
+
     public void ShowLibrary(bool systemsIfMany = false)
     {
         if (_library != null) _library.Activate();

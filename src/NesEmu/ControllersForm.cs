@@ -7,17 +7,18 @@ namespace NesEmu;
 /// <summary>
 /// Input > Controllers...: what is plugged into the console ports, which physical device drives which player (with live button
 /// activity so each pad can be told apart), button bindings per player and keyboard profile, and the hotkeys. Works on a copy:
-/// OK hands back <see cref="Map"/>, <see cref="Config"/> and <see cref="AutoDevices"/>.
+/// OK hands back <see cref="Map"/>, <see cref="Config"/> and <see cref="AutoDevices"/>. The model and every text are the shared
+/// <see cref="ControllersEditor"/> (BeamRacer.Host), which the cross-platform app's Controllers window uses too.
 /// </summary>
 public sealed class ControllersForm : Form
 {
     readonly Input _input;
     InputDevices Dev => (InputDevices)_input.Devices; // the Windows app's controllers (WindowsPlatform)
-    readonly InputMap _map;
-    public InputMap Map => _map;
-    InputConfig _config;
-    public InputConfig Config => _config;
-    public bool AutoDevices;
+    readonly ControllersEditor _ed;
+    public InputMap Map => _ed.Map;
+    public InputConfig Config => _ed.Config;
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public bool AutoDevices { get => _ed.AutoDevices; set => _ed.AutoDevices = value; }
 
     readonly TabControl _tabs = new() { Left = 8, Top = 8, Width = 804, Height = 782 };
     readonly System.Windows.Forms.Timer _timer = new() { Interval = 16 };
@@ -42,25 +43,19 @@ public sealed class ControllersForm : Form
     readonly ComboBox _player = Combo(64, 10, 110);
     readonly Label _kbInfo = new() { Left = 190, Top = 13, Width = 590, Height = 18 };
     readonly ToolTip _kbTip = Tips.Track(new ToolTip());
-    const int ShownRows = 14; // the most actions one console reads (the Virtual Boy)
+    const int ShownRows = ControllersEditor.ShownRows;
     readonly ComboBox _console = Combo(304, 10, 190);
     // hotkeys tab: what the shoulder buttons do on consoles without such buttons (InputMap.UpperShoulders / LowerShoulders)
     readonly ComboBox _upperRole = Combo(250, 2, 300), _lowerRole = Combo(250, 31, 300);
-    static readonly string[] RoleNames = ["Nothing", "Rewind (LB / LT) / fast-forward (RB / RT)", "Load state (LB / LT) / save state (RB / RT)"];
+    static string[] RoleNames => ControllersEditor.RoleNames;
     readonly Button[,] _bindBtn = new Button[ShownRows, 4];
     readonly Label[] _lights = new Label[ShownRows];
     readonly Label[] _rowNames = new Label[ShownRows];
-    static readonly (ConsoleSystem System, string Name)[] Consoles =
-        [(ConsoleSystem.Nes, "NES and Game Boy"), (ConsoleSystem.SuperNes, "Super NES"), (ConsoleSystem.GameBoyAdvance, "Game Boy Advance"),
-         (ConsoleSystem.MasterSystem, "Master System (NES buttons)"), (ConsoleSystem.GameGear, "Game Gear (NES buttons)"),
-         (ConsoleSystem.MegaDrive, "Mega Drive / Genesis"),
-         (ConsoleSystem.VirtualBoy, "Virtual Boy"), (ConsoleSystem.PokemonMini, "Pokémon Mini (NES buttons)"),
-         (ConsoleSystem.GameAndWatch, "Game & Watch (NES buttons)"),
-         (ConsoleSystem.PcEngine, "PC Engine / TurboGrafx-16")];
+    static (ConsoleSystem System, string Name)[] Consoles => ControllersEditor.Consoles;
     /// <summary>The console whose buttons the Buttons tab shows.</summary>
     ConsoleSystem ShownConsole => Consoles[Math.Max(0, _console.SelectedIndex)].System;
     /// <summary>The action shown in a row of the Buttons tab (-1: the row is not used by the console shown).</summary>
-    int RowAction(int row) { var r = InputMap.RowsFor(ShownConsole); return row < r.Count ? (int)r[row] : -1; }
+    int RowAction(int row) => ControllersEditor.RowAction(ShownConsole, row);
     readonly Label[] _colHead = new Label[4];
     readonly NumericUpDown _threshold = new() { Left = 670, Top = 638, Width = 56, Minimum = 5, Maximum = 95 };
     readonly Button _resetKb = new() { Left = 120, Top = 636, Width = ResetKeyboardWidth, Height = 26 }, _resetPad = new() { Left = 350, Top = 636, Width = 200, Height = 26, Text = "Reset controller to defaults" };
@@ -80,8 +75,8 @@ public sealed class ControllersForm : Form
     long _ignoreClickUntil;
     InputResolver? _liveRes;
 
-    static readonly string[] PortNames = { "Controller", "Zapper (mouse: left = shoot, right = shoot off-screen)", "Arkanoid paddle (mouse X, left click = button)", "Power Pad side A (keys 1-4 / Q-R / A-F)", "Power Pad side B (keys 1-4 / Q-R / A-F)" };
-    static readonly string[] ExpNames = { "None", "Famicom 4-player adapter (players 3/4)", "Arkanoid paddle (Famicom)", "Family BASIC keyboard and Data Recorder" };
+    static string[] PortNames => InputSetup.DeviceNames;
+    static IEnumerable<string> ExpNames => InputSetup.ExpansionNames.Select(e => e.Name);
 
     static ComboBox Combo(int x, int y, int w) => new() { Left = x, Top = y, Width = w, DropDownStyle = ComboBoxStyle.DropDownList };
 
@@ -90,20 +85,18 @@ public sealed class ControllersForm : Form
     KeyboardBindingControl? _kbControl;
 
     /// <summary>The widths of the two reset buttons and their texts (the selftest measures both states of each text).</summary>
-    internal const int ResetKeyboardWidth = 220, ResetComputerKeyboardWidth = 240;
-    internal static string ResetKeyboardText(int k) => k > 0 ? $"Reset keyboard {k}" : "Reset keyboard: none";
-    internal const string ResetComputerKeyboardText = "Reset computer keyboard";
+    internal const int ResetKeyboardWidth = ControllersEditor.ResetKeyboardWidth, ResetComputerKeyboardWidth = ControllersEditor.ResetComputerKeyboardWidth;
+    internal static string ResetKeyboardText(int k) => ControllersEditor.ResetKeyboardText(k);
+    internal const string ResetComputerKeyboardText = ControllersEditor.ResetComputerKeyboardText;
 
     public ControllersForm(Input input, InputMap map, InputConfig config, bool autoDevices, ConsoleSystem console = ConsoleSystem.Nes,
         InputKeyboard? keyboard = null, KeyboardBindings? keyboardBindings = null)
     {
         foreach (var (_, name) in Consoles) _console.Items.Add(name);
-        _console.SelectedIndex = Math.Max(0, Array.FindIndex(Consoles, c => c.System == (RomFiles.IsGameBoy(console) ? ConsoleSystem.Nes : console == ConsoleSystem.Sg1000 ? ConsoleSystem.MasterSystem : console)));
+        _console.SelectedIndex = ControllersEditor.ConsoleIndexFor(console);
         SuspendLayout();
         _input = input;
-        _map = map.Clone();
-        _config = config;
-        AutoDevices = autoDevices;
+        _ed = new ControllersEditor(map, config, autoDevices);
         Text = "Controllers";
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = MinimizeBox = false;
@@ -154,11 +147,11 @@ public sealed class ControllersForm : Form
         });
         foreach (var n in PortNames) { _port1.Items.Add(n); _port2.Items.Add(n); }
         foreach (var n in ExpNames) _exp.Items.Add(n);
-        _port1.SelectedIndexChanged += (_, _) => { if (!_loading) _config.Port1 = (PortDevice)_port1.SelectedIndex; };
-        _port2.SelectedIndexChanged += (_, _) => { if (!_loading) _config.Port2 = (PortDevice)_port2.SelectedIndex; };
-        _exp.SelectedIndexChanged += (_, _) => { if (!_loading) _config.Expansion = (ExpansionDevice)_exp.SelectedIndex; };
-        _four.CheckedChanged += (_, _) => { if (!_loading) _config.FourScore = _four.Checked; _port1.Enabled = _port2.Enabled = !_four.Checked; };
-        _auto.CheckedChanged += (_, _) => { if (!_loading) AutoDevices = _auto.Checked; };
+        _port1.SelectedIndexChanged += (_, _) => { if (!_loading) _ed.Config.Port1 = (PortDevice)_port1.SelectedIndex; };
+        _port2.SelectedIndexChanged += (_, _) => { if (!_loading) _ed.Config.Port2 = (PortDevice)_port2.SelectedIndex; };
+        _exp.SelectedIndexChanged += (_, _) => { if (!_loading) _ed.Config.Expansion = (ExpansionDevice)_exp.SelectedIndex; };
+        _four.CheckedChanged += (_, _) => { if (!_loading) _ed.Config.FourScore = _four.Checked; _port1.Enabled = _port2.Enabled = !_four.Checked; };
+        _auto.CheckedChanged += (_, _) => { if (!_loading) _ed.AutoDevices = _auto.Checked; };
 
         var players = new GroupBox { Text = "Players: which device drives each player", Left = 8, Top = 86, Width = 780, Height = 184 };
         players.Controls.Add(new Label { Text = "Keyboard", Left = 80, Top = 18, Width = 120 });
@@ -173,14 +166,13 @@ public sealed class ControllersForm : Form
             _kb[p] = Combo(80, y, 120);
             _kb[p].Items.AddRange(new object[] { "None", "Keyboard 1", "Keyboard 2" });
             _kbTip.SetToolTip(_kb[p], "The key set this player uses. Profiles 1 and 2 can be shared by players.");
-            _kb[p].SelectedIndexChanged += (_, _) => { if (_loading) return; _map.Player[pl].Keyboard = _kb[pl].SelectedIndex; Changed(); };
+            _kb[p].SelectedIndexChanged += (_, _) => { if (_loading) return; _ed.Map.Player[pl].Keyboard = _kb[pl].SelectedIndex; Changed(); };
             _pad[p] = Combo(210, y, 250);
             _kbTip.SetToolTip(_pad[p], "Any unassigned controller: the next free one. Pick one to keep it on this player.");
             _pad[p].SelectedIndexChanged += (_, _) =>
             {
-                if (_loading || _pad[pl].SelectedItem is not DevItem it) return;
-                _map.Player[pl].Controller = it.Id;
-                _map.Player[pl].ControllerName = it.Name;
+                if (_loading || _pad[pl].SelectedItem is not ControllersEditor.DevItem it) return;
+                _ed.SetController(pl, it);
                 Changed();
             };
             _detect[p] = new Button { Text = "Press a button…", Left = 466, Top = y - 1, Width = 122, Height = 25 }; // one line in the theme's wider font
@@ -214,14 +206,12 @@ public sealed class ControllersForm : Form
             if (_devList.SelectedItems.Count == 0 || _devList.SelectedItems[0].Tag is not PadDevice d) { _status.Text = "Select a controller in the list first."; return; }
             _status.Text = Dev.Identify(d) ? d.Name + " rumbles." : "Only Xbox-compatible and PlayStation controllers can rumble here; press a button on it and watch the list instead.";
         };
-        _background.CheckedChanged += (_, _) => { if (!_loading) { _map.BackgroundControllers = _background.Checked; Changed(); } };
-        _playerLights.CheckedChanged += (_, _) => { if (!_loading) { _map.PlayerLights = _playerLights.Checked; Changed(); } };
+        _background.CheckedChanged += (_, _) => { if (!_loading) { _ed.Map.BackgroundControllers = _background.Checked; Changed(); } };
+        _playerLights.CheckedChanged += (_, _) => { if (!_loading) { _ed.Map.PlayerLights = _playerLights.Checked; Changed(); } };
         devs.Controls.AddRange(new Control[] { _devList, identify, _background, _playerLights });
         page.Controls.AddRange(new Control[] { ports, players, devs });
         return page;
     }
-
-    sealed record DevItem(string Id, string Name, string Text) { public override string ToString() => Text; }
 
     void RebuildDeviceCombos()
     {
@@ -233,13 +223,9 @@ public sealed class ControllersForm : Form
             var c = _pad[p];
             c.BeginUpdate();
             c.Items.Clear();
-            c.Items.Add(new DevItem("", "", "None"));
-            c.Items.Add(new DevItem(InputMap.AnyController, "", "Any unassigned controller"));
-            foreach (var d in devs) c.Items.Add(new DevItem(d.Id, d.Name, d.Name));
-            var pl = _map.Player[p];
-            if (pl.Controller.Length > 0 && pl.Controller != InputMap.AnyController && !devs.Any(d => string.Equals(d.Id, pl.Controller, StringComparison.OrdinalIgnoreCase)))
-                c.Items.Add(new DevItem(pl.Controller, pl.ControllerName, (pl.ControllerName.Length > 0 ? pl.ControllerName : "Controller") + " (disconnected)"));
-            foreach (DevItem it in c.Items) if (string.Equals(it.Id, pl.Controller, StringComparison.OrdinalIgnoreCase)) { c.SelectedItem = it; break; }
+            var items = _ed.ControllerChoices(p, devs, out int sel);
+            foreach (var it in items) c.Items.Add(it);
+            if (sel >= 0) c.SelectedIndex = sel;
             c.EndUpdate();
         }
         _loading = was;
@@ -258,17 +244,7 @@ public sealed class ControllersForm : Form
     void SwapPlayers(int a, int b)
     {
         if (a == b) return;
-        // "any" players swap the controllers they have right now
-        var devs = Dev.Connected;
-        var assign = PadAssigner.Assign(devs.Select(d => d.Info).ToList(), _map);
-        foreach (int p in new[] { a, b })
-            if (_map.Player[p].Controller == InputMap.AnyController && assign[p].Length == 1)
-            {
-                var d = devs[assign[p][0]];
-                _map.Player[p].Controller = d.Id; _map.Player[p].ControllerName = d.Name;
-            }
-        (_map.Player[a], _map.Player[b]) = (_map.Player[b], _map.Player[a]);
-        _status.Text = $"Players {a + 1} and {b + 1} swapped.";
+        _status.Text = _ed.SwapPlayers(Dev.Connected, a, b);
         LoadAll();
         Changed();
     }
@@ -314,14 +290,12 @@ public sealed class ControllersForm : Form
         }
         _resetKb.Click += (_, _) =>
         {
-            int k = _map.Player[_player.SelectedIndex].Keyboard;
-            if (k == 0) return;
-            InputMap.DefaultKeyboard(k - 1, _map.Keyboard[k - 1]);
-            _status.Text = "Keyboard " + k + " reset to its defaults.";
+            if (_ed.Map.Player[_player.SelectedIndex].Keyboard == 0) return;
+            _status.Text = _ed.ResetKeyboard(_player.SelectedIndex);
             Changed();
         };
-        _resetPad.Click += (_, _) => { InputMap.DefaultPad(_map.Player[_player.SelectedIndex].Pad); _status.Text = "Player " + (_player.SelectedIndex + 1) + " controller buttons reset to the defaults."; Changed(); };
-        _threshold.ValueChanged += (_, _) => { if (!_loading) { _map.StickThreshold = (int)Math.Round((double)_threshold.Value * 327.67); Changed(); } };
+        _resetPad.Click += (_, _) => { _status.Text = _ed.ResetPad(_player.SelectedIndex); Changed(); };
+        _threshold.ValueChanged += (_, _) => { if (!_loading) { _ed.DeadZonePercent = (int)_threshold.Value; Changed(); } };
         _diagram.ButtonActivated += StartDiagramCapture;
         page.Controls.Add(_diagram);
         _kbTip.SetToolTip(_threshold, "How far a stick must move before it counts (5-95%).");
@@ -337,27 +311,19 @@ public sealed class ControllersForm : Form
         return page;
     }
 
-    BindTarget ButtonTarget(int row, int col)
-    {
-        int p = _player.SelectedIndex;
-        if (col < 2) return new BindTarget(Math.Max(0, _map.Player[p].Keyboard - 1), row, col);
-        return new BindTarget(BindTarget.Pad1 + p, row, col - 2);
-    }
+    BindTarget ButtonTarget(int row, int col) => _ed.ButtonTarget(_player.SelectedIndex, row, col);
 
     void RefreshBindings()
     {
         int p = _player.SelectedIndex;
         if (p < 0) return;
-        var pl = _map.Player[p];
+        var pl = _ed.Map.Player[p];
         int k = pl.Keyboard;
-        _colHead[0].Text = k > 0 ? "Keyboard " + k : "Keyboard (none)";
-        _colHead[1].Text = "";
-        _colHead[2].Text = pl.Controller.Length > 0 ? "Controller" : "Controller (none)";
-        _colHead[3].Text = "";
+        for (int c = 0; c < 4; c++) _colHead[c].Text = _ed.ColumnHead(p, c);
         // short on the line, the whole of it in the tooltip
-        _kbInfo.Text = (k > 0 ? $"Keyboard profile {k} (shared)" : "No keyboard") + (pl.Controller.Length > 0 ? "" : "; no controller");
-        _kbTip.SetToolTip(_kbInfo, (k > 0 ? $"Keyboard profile {k}: shared by every player that uses it" : "This player uses no keyboard: choose a profile on the Players tab") +
-                       (pl.Controller.Length > 0 ? "" : "; no controller"));
+        var (info, infoTip) = _ed.KeyboardInfo(p);
+        _kbInfo.Text = info;
+        _kbTip.SetToolTip(_kbInfo, infoTip);
         _resetKb.Text = ResetKeyboardText(k);
         _resetKb.Enabled = k > 0;
         var family = PlayerFamily(p);
@@ -374,26 +340,14 @@ public sealed class ControllersForm : Form
                 if (btn == _capButton || action < 0) continue;
                 bool kbCol = c < 2;
                 btn.Enabled = kbCol ? k > 0 : true;
-                var t = ButtonTarget(action, c);
-                var bind = kbCol && k == 0 ? default : InputConflicts.Table(_map, t.Table)[t.Row, t.Slot];
-                btn.Text = bind.IsNone ? "(none)" : kbCol ? bind.Display : PadLabels.Display(bind, family);
-                btn.ForeColor = bind.IsNone ? Theme.Dim : Theme.Ink; // an empty binding reads as empty, not as a key called "-"
+                btn.Text = _ed.BindingText(p, action, c, family, out bool none);
+                btn.ForeColor = none ? Theme.Dim : Theme.Ink; // an empty binding reads as empty, not as a key called "-"
             }
         }
     }
 
     /// <summary>Button names for a player's controller column: the controller driving it, else the one it is set to.</summary>
-    PadFamily PlayerFamily(int p)
-    {
-        var devs = Dev.Connected;
-        var assign = PadAssigner.Assign(devs.Select(d => d.Info).ToList(), _map);
-        if (assign[p].Length > 0) return PadLabels.Common(assign[p].Select(i => devs[i].Family));
-        string type = PadAssigner.TypeOfId(_map.Player[p].Controller);
-        if (type == "xinput") return PadFamily.Xbox;
-        if (type.Length == 13 && int.TryParse(type.AsSpan(4, 4), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out int vid) &&
-            int.TryParse(type.AsSpan(9, 4), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out int pid)) return PadFamilies.Of(vid, pid);
-        return PadLabels.Default;
-    }
+    PadFamily PlayerFamily(int p) => _ed.PlayerFamily(p, Dev.Connected);
 
     // ================================================================ hotkeys tab
     TabPage BuildHotkeysTab()
@@ -405,8 +359,8 @@ public sealed class ControllersForm : Form
         foreach (var c in new[] { _upperRole, _lowerRole }) { c.Items.AddRange(RoleNames); panel.Controls.Add(c); }
         _kbTip.SetToolTip(_upperRole, "What LB / RB do where the game's pad has no such button. A hotkey or game button on them wins.");
         _kbTip.SetToolTip(_lowerRole, "What LT / RT do where the game's pad has no such button. A hotkey or game button on them wins.");
-        _upperRole.SelectedIndexChanged += (_, _) => { if (!_loading && _upperRole.SelectedIndex >= 0) { _map.UpperShoulders = (ShoulderRole)_upperRole.SelectedIndex; Changed(); } };
-        _lowerRole.SelectedIndexChanged += (_, _) => { if (!_loading && _lowerRole.SelectedIndex >= 0) { _map.LowerShoulders = (ShoulderRole)_lowerRole.SelectedIndex; Changed(); } };
+        _upperRole.SelectedIndexChanged += (_, _) => { if (!_loading && _upperRole.SelectedIndex >= 0) { _ed.Map.UpperShoulders = (ShoulderRole)_upperRole.SelectedIndex; Changed(); } };
+        _lowerRole.SelectedIndexChanged += (_, _) => { if (!_loading && _lowerRole.SelectedIndex >= 0) { _ed.Map.LowerShoulders = (ShoulderRole)_lowerRole.SelectedIndex; Changed(); } };
         for (int h = 0; h < InputMap.HotkeyCount; h++)
         {
             int y = 66 + h * 29;
@@ -423,7 +377,7 @@ public sealed class ControllersForm : Form
         }
         var reset = new Button { Text = "Reset hotkeys to defaults", Left = 8, Top = 664, Width = 200, Height = 26 };
         _kbTip.SetToolTip(reset, "Put every hotkey back to its default keys and buttons.");
-        reset.Click += (_, _) => { InputMap.DefaultHotkeys(_map.Hotkeys); _status.Text = "Hotkeys reset to the defaults."; Changed(); };
+        reset.Click += (_, _) => { InputMap.DefaultHotkeys(_ed.Map.Hotkeys); _status.Text = "Hotkeys reset to the defaults."; Changed(); };
         page.Controls.AddRange(new Control[] { panel, reset, new Label
         {
             Left = 216, Top = 660, Width = 570, Height = 40, ForeColor = Theme.Dim,
@@ -439,9 +393,8 @@ public sealed class ControllersForm : Form
             for (int s = 0; s < 2; s++)
             {
                 if (_hotBtn[h, s] == _capButton) continue;
-                var b = _map.Hotkeys[h, s];
-                _hotBtn[h, s].Text = b.IsNone ? "(none)" : b.Display;
-                _hotBtn[h, s].ForeColor = b.IsNone ? Theme.Dim : Theme.Ink;
+                _hotBtn[h, s].Text = _ed.HotkeyText(h, s, out bool none);
+                _hotBtn[h, s].ForeColor = none ? Theme.Dim : Theme.Ink;
             }
     }
 
@@ -449,14 +402,14 @@ public sealed class ControllersForm : Form
     void LoadAll()
     {
         _loading = true;
-        _port1.SelectedIndex = (int)_config.Port1; _port2.SelectedIndex = (int)_config.Port2; _exp.SelectedIndex = (int)_config.Expansion;
-        _four.Checked = _config.FourScore; _port1.Enabled = _port2.Enabled = !_config.FourScore; _auto.Checked = AutoDevices;
-        for (int p = 0; p < 4; p++) _kb[p].SelectedIndex = Math.Clamp(_map.Player[p].Keyboard, 0, 2);
-        _background.Checked = _map.BackgroundControllers;
-        _playerLights.Checked = _map.PlayerLights;
-        _upperRole.SelectedIndex = (int)_map.UpperShoulders;
-        _lowerRole.SelectedIndex = (int)_map.LowerShoulders;
-        _threshold.Value = Math.Clamp((decimal)Math.Round(_map.StickThreshold / 327.67), _threshold.Minimum, _threshold.Maximum);
+        _port1.SelectedIndex = (int)_ed.Config.Port1; _port2.SelectedIndex = (int)_ed.Config.Port2; _exp.SelectedIndex = (int)_ed.Config.Expansion;
+        _four.Checked = _ed.Config.FourScore; _port1.Enabled = _port2.Enabled = !_ed.Config.FourScore; _auto.Checked = AutoDevices;
+        for (int p = 0; p < 4; p++) _kb[p].SelectedIndex = Math.Clamp(_ed.Map.Player[p].Keyboard, 0, 2);
+        _background.Checked = _ed.Map.BackgroundControllers;
+        _playerLights.Checked = _ed.Map.PlayerLights;
+        _upperRole.SelectedIndex = (int)_ed.Map.UpperShoulders;
+        _lowerRole.SelectedIndex = (int)_ed.Map.LowerShoulders;
+        _threshold.Value = _ed.DeadZonePercent;
         _loading = false;
         RebuildDeviceCombos();
         RefreshBindings();
@@ -472,21 +425,13 @@ public sealed class ControllersForm : Form
         RefreshConflicts();
     }
 
-    bool[] PadPlayers() => InputConflicts.PadPlayers(_map, Dev.Connected.Select(d => d.Info).ToList());
-
-    void RefreshConflicts()
-    {
-        var c = InputConflicts.All(_map, padPlayers: PadPlayers());
-        _conflicts.Text = c.Count == 0 ? "" : $"{c.Count} conflict{(c.Count > 1 ? "s" : "")}: " + string.Join("; ", c.Take(4)) + (c.Count > 4 ? "; …" : "");
-    }
+    void RefreshConflicts() => _conflicts.Text = _ed.ConflictText(Dev.Connected);
 
     PadDevice[] _maskDevs = Array.Empty<PadDevice>();
     ulong[] PadMasks()
     {
-        Dev.PollXInput();
-        _maskDevs = Dev.Connected;
-        var m = new ulong[_maskDevs.Length];
-        for (int i = 0; i < m.Length; i++) m[i] = _maskDevs[i].Connected ? _maskDevs[i].State.Active(_map.StickThreshold) : 0;
+        var m = _ed.PadMasks(Dev, out var devs);
+        _maskDevs = devs;
         return m;
     }
 
@@ -494,7 +439,7 @@ public sealed class ControllersForm : Form
     {
         if (Environment.TickCount64 < _ignoreClickUntil) return;
         EndCapture();
-        if (t.IsKeyboard && _map.Player[_player.SelectedIndex].Keyboard == 0) return;
+        if (t.IsKeyboard && _ed.Map.Player[_player.SelectedIndex].Keyboard == 0) return;
         var mode = t.IsHotkey ? CaptureTracker.Mode.Hotkey : t.IsKeyboard ? CaptureTracker.Mode.Keyboard : CaptureTracker.Mode.Pad;
         _cap = new CaptureTracker(mode, Win32Keys.Instance, PadMasks());
         _capDevs = _maskDevs;
@@ -546,41 +491,22 @@ public sealed class ControllersForm : Form
             return;
         }
         var t = _capTarget;
-        if (_capDiagram >= 0 && !DiagramTarget(cap, ref st, ref t)) { EndCapture(); Changed(); return; }
-        var table = InputConflicts.Table(_map, t.Table);
-        if (st == CaptureTracker.State.Cleared) { table[t.Row, t.Slot] = default; _status.Text = t.Describe() + ": cleared."; }
-        else if (st == CaptureTracker.State.Done)
+        if (_capDiagram >= 0)
         {
-            table[t.Row, t.Slot] = cap.Bind;
-            if (table[t.Row, 1 - t.Slot] == cap.Bind) table[t.Row, 1 - t.Slot] = default;
-            var uses = InputConflicts.UsesOf(_map, t, cap.Bind, PadPlayers());
-            var family = cap.PadIndex >= 0 && cap.PadIndex < _capDevs.Length ? _capDevs[cap.PadIndex].Family : PadLabels.Default;
-            _status.Text = t.Describe() + " = " + PadLabels.Display(cap.Bind, family) + (uses.Count > 0 ? "   (also used by: " + string.Join(", ", uses) + ")" : "");
-            _status.ForeColor = uses.Count > 0 ? Theme.Amber : Theme.Ink;
+            var dt = _ed.DiagramTarget(cap, _player.SelectedIndex, ShownConsole, _capDiagram, out string why);
+            if (dt == null) { _status.Text = why; EndCapture(); Changed(); return; }
+            t = dt.Value;
         }
-        else _status.Text = "Cancelled.";
+        _status.Text = _ed.Store(cap, t, _capDevs, out bool warn);
+        if (st == CaptureTracker.State.Done) _status.ForeColor = warn ? Theme.Amber : Theme.Ink;
         EndCapture();
         Changed();
     }
 
     void AssignDetected(int p, CaptureTracker cap)
     {
-        var pl = _map.Player[p];
-        if (cap.PadIndex >= 0 && cap.PadIndex < _capDevs.Length)
-        {
-            var d = _capDevs[cap.PadIndex];
-            for (int o = 0; o < 4; o++)
-                if (o != p && string.Equals(_map.Player[o].Controller, d.Id, StringComparison.OrdinalIgnoreCase)) _map.Player[o].Controller = InputMap.AnyController;
-            pl.Controller = d.Id;
-            pl.ControllerName = d.Name;
-            _status.Text = $"Player {p + 1} now uses {d.Name}.";
-        }
-        else if (cap.Bind.IsKey)
-        {
-            bool In(int k) { var t = _map.Keyboard[k]; for (int r = 0; r < InputMap.Buttons; r++) for (int s = 0; s < 2; s++) if (t[r, s].IsKey && t[r, s].Code == cap.Bind.Code) return true; return false; }
-            pl.Keyboard = In(1) && !In(0) ? 2 : 1;
-            _status.Text = $"Player {p + 1} now uses keyboard profile {pl.Keyboard}.";
-        }
+        string t = _ed.AssignDetected(p, cap, _capDevs);
+        if (t.Length > 0) _status.Text = t;
         _status.ForeColor = Theme.Ink;
         Changed();
     }
@@ -629,44 +555,25 @@ public sealed class ControllersForm : Form
 
     void UpdatePlayersLive(PadDevice[] devs, ulong[] masks)
     {
-        var assign = PadAssigner.Assign(devs.Select(d => d.Info).ToList(), _map);
-        var keys = Win32Keys.Instance;
-        bool active = Win32Keys.AppActive();
-        var down = new List<string>();
-        if (active) for (int vk = 8; vk < 256; vk++) if (!Vk.IsMouse(vk) && vk is not (0x10 or 0x11 or 0x12) && keys.Down(vk)) down.Add(Vk.Name(vk));
-        var mouse = new List<string>();
-        if (active) foreach (int vk in new[] { 1, 2, 4, 5, 6 }) if (keys.Down(vk)) mouse.Add(Vk.Name(vk));
+        var (rows, players) = _ed.Live(devs, masks, Win32Keys.AppActive() ? Win32Keys.Instance : null);
         foreach (ListViewItem it in _devList.Items)
         {
-            string drives = "", pressed = "";
-            if (it.Tag is "kb")
+            var row = it.Tag switch
             {
-                drives = string.Join(", ", Enumerable.Range(0, 4).Where(p => _map.Player[p].Keyboard > 0).Select(p => "P" + (p + 1) + " (kb " + _map.Player[p].Keyboard + ")"));
-                pressed = string.Join(" ", down);
-            }
-            else if (it.Tag is "mouse") pressed = string.Join(", ", mouse);
-            else if (it.Tag is PadDevice d)
-            {
-                int idx = Array.IndexOf(devs, d);
-                drives = string.Join(", ", Enumerable.Range(0, 4).Where(p => idx >= 0 && assign[p].Contains(idx)).Select(p => "Player " + (p + 1)));
-                if (drives.Length == 0) drives = "nobody";
-                if (idx >= 0) pressed = Pressed(masks[idx], d.Family);
-            }
-            Set(it, 1, drives);
-            Set(it, 2, pressed);
-            var bg = pressed.Length > 0 ? Theme.Lit : Theme.Void;
+                "kb" => rows[0],
+                "mouse" => rows[1],
+                PadDevice d => rows.FirstOrDefault(r => r.Pad == d),
+                _ => default,
+            };
+            if (row.Device == null) continue;
+            Set(it, 1, row.Drives);
+            Set(it, 2, row.Pressed);
+            var bg = row.Pressed.Length > 0 ? Theme.Lit : Theme.Void;
             if (it.BackColor != bg) it.BackColor = bg;
         }
         for (int p = 0; p < 4; p++)
         {
-            var parts = new List<string>();
-            var pl = _map.Player[p];
-            if (pl.Keyboard > 0) parts.Add("Keyboard " + pl.Keyboard);
-            bool lit = false;
-            foreach (int i in assign[p]) { parts.Add(devs[i].Name); lit |= masks[i] != 0; }
-            if (pl.Controller.Length > 0 && pl.Controller != InputMap.AnyController && !devs.Any(d => string.Equals(d.Id, pl.Controller, StringComparison.OrdinalIgnoreCase)) && assign[p].Length == 0)
-                parts.Add((pl.ControllerName.Length > 0 ? pl.ControllerName : "controller") + " (disconnected)");
-            string text = parts.Count == 0 ? "nothing" : string.Join(" + ", parts);
+            var (text, lit) = players[p];
             if (_now[p].Text != text) { _now[p].Text = text; }
             var bg = lit ? Theme.Lit : Theme.Night;
             if (_now[p].BackColor != bg) _now[p].BackColor = bg;
@@ -675,19 +582,11 @@ public sealed class ControllersForm : Form
 
     static void Set(ListViewItem it, int col, string text) { if (it.SubItems[col].Text != text) it.SubItems[col].Text = text; }
 
-    static string Pressed(ulong m, PadFamily family)
-    {
-        if (m == 0) return "";
-        var l = new List<string>();
-        for (int e = 0; e < PadElem.Count; e++) if ((m >> e & 1) != 0) l.Add(PadLabels.Name(e, family));
-        return string.Join(", ", l);
-    }
-
     void UpdateLights(PadDevice[] devs, ulong[] masks)
     {
-        _liveRes ??= new InputResolver(_map);
+        _liveRes ??= new InputResolver(_ed.Map);
         int p = _player.SelectedIndex;
-        var assign = PadAssigner.Assign(devs.Select(d => d.Info).ToList(), _map);
+        var assign = _ed.Assign(devs);
         ulong m = 0;
         foreach (int i in assign[p]) m |= masks[i];
         int v = _cap != null ? 0 : _liveRes.ResolveRows(p, Win32Keys.AppActive() ? Win32Keys.Instance : null, m, false, ShownConsole);
@@ -702,53 +601,21 @@ public sealed class ControllersForm : Form
     }
 
     // ================================================================ the diagram
-    /// <summary>The console's buttons in the table's order, named as on its pad.</summary>
-    string[] DiagramNames()
-    {
-        var rows = InputMap.RowsFor(ShownConsole);
-        var n = new string[rows.Count];
-        for (int i = 0; i < n.Length; i++) n[i] = InputMap.ButtonLabel(rows[i], ShownConsole);
-        return n;
-    }
-
     void RefreshDiagram(int p, int k, PadFamily family)
     {
-        var rows = InputMap.RowsFor(ShownConsole);
-        _diagram.SetButtons(ShownConsole, DiagramNames());
-        var shortText = new string[rows.Count];
-        var full = new string[rows.Count];
-        var pad = InputConflicts.Table(_map, BindTarget.Pad1 + p);
-        var kb = k > 0 ? InputConflicts.Table(_map, k - 1) : null;
-        for (int i = 0; i < rows.Count; i++)
-        {
-            int a = (int)rows[i];
-            string Pad(Bind b) => b.IsNone ? "" : PadLabels.Display(b, family) is var d && d.StartsWith("Pad ", StringComparison.Ordinal) ? d[4..] : PadLabels.Display(b, family);
-            string Both(string x, string y) => x.Length == 0 ? y : y.Length == 0 ? x : x + ", " + y;
-            string keys = kb == null ? "" : Both(kb[a, 0].IsNone ? "" : kb[a, 0].Display, kb[a, 1].IsNone ? "" : kb[a, 1].Display);
-            string pads = Both(Pad(pad[a, 0]), Pad(pad[a, 1]));
-            string first = kb == null || kb[a, 0].IsNone ? kb == null ? "" : kb[a, 1].IsNone ? "" : kb[a, 1].Display : kb[a, 0].Display;
-            string firstPad = !pad[a, 0].IsNone ? Pad(pad[a, 0]) : Pad(pad[a, 1]);
-            shortText[i] = first.Length == 0 && firstPad.Length == 0 ? "(none)" : first.Length == 0 ? firstPad : firstPad.Length == 0 ? first : first + "  \u00B7  " + firstPad;
-            full[i] = (k > 0 ? $"keyboard {k}: " + (keys.Length > 0 ? keys : "none") : "no keyboard") + "; controller: " + (pads.Length > 0 ? pads : "none") +
-                      ". Click to change: press a key or a controller button.";
-        }
+        _ = k;
+        _diagram.SetButtons(ShownConsole, ControllersEditor.DiagramNames(ShownConsole));
+        var (shortText, full) = _ed.DiagramTexts(p, ShownConsole, family);
         _diagram.SetBindings(shortText, full);
     }
 
-    /// <summary>Held actions (bit = <see cref="NesButton"/>) as the diagram's bits (bit = row).</summary>
-    uint DiagramHeld(int actions)
-    {
-        var rows = InputMap.RowsFor(ShownConsole);
-        uint m = 0;
-        for (int i = 0; i < rows.Count; i++) if ((actions >> (int)rows[i] & 1) != 0) m |= 1u << i;
-        return m;
-    }
+    uint DiagramHeld(int actions) => ControllersEditor.DiagramHeld(ShownConsole, actions);
 
     void StartDiagramCapture(int row)
     {
         if (Environment.TickCount64 < _ignoreClickUntil || RowAction(row) < 0) return;
         EndCapture();
-        bool keys = _map.Player[_player.SelectedIndex].Keyboard > 0;
+        bool keys = _ed.Map.Player[_player.SelectedIndex].Keyboard > 0;
         _cap = new CaptureTracker(keys ? CaptureTracker.Mode.AnyDevice : CaptureTracker.Mode.Pad, Win32Keys.Instance, PadMasks());
         _capDevs = _maskDevs;
         _capTarget = ButtonTarget(RowAction(row), keys ? 0 : 2);
@@ -758,30 +625,11 @@ public sealed class ControllersForm : Form
         _status.Text = $"Player {_player.SelectedIndex + 1}: press a {(keys ? "key or a " : "")}controller button for {InputMap.ButtonLabel((NesButton)RowAction(row), ShownConsole)} - Esc cancels, Delete clears.";
     }
 
-    /// <summary>A capture started from the diagram: a key goes to the player's keyboard profile, a controller button to the player's
-    /// controller (first column); Delete clears both. False when it is handled here (cleared or cancelled).</summary>
-    bool DiagramTarget(CaptureTracker cap, ref CaptureTracker.State st, ref BindTarget t)
-    {
-        int action = RowAction(_capDiagram);
-        if (action < 0) return false;
-        if (st == CaptureTracker.State.Cleared)
-        {
-            int p = _player.SelectedIndex, k = _map.Player[p].Keyboard;
-            if (k > 0) InputConflicts.Table(_map, k - 1)[action, 0] = default;
-            InputConflicts.Table(_map, BindTarget.Pad1 + p)[action, 0] = default;
-            _status.Text = $"Player {p + 1} {InputMap.ButtonLabel((NesButton)action, ShownConsole)}: first key and controller button cleared.";
-            return false;
-        }
-        if (st != CaptureTracker.State.Done) { _status.Text = "Cancelled."; return false; }
-        t = ButtonTarget(action, cap.Bind.IsKey ? 0 : 2);
-        return true;
-    }
-
     // ================================================================ selftest hooks
     internal void TestSelectTab(int i) => _tabs.SelectedIndex = i;
     /// <summary>The open tab's name ("Players", "Buttons", "Hotkeys", "Keyboard"): F1 opens its page (ContextHelp.cs).</summary>
     internal string SelectedTabName => _tabs.SelectedTab?.Text ?? "";
-    internal void TestSetBind(BindTarget t, Bind b) { InputConflicts.Table(_map, t.Table)[t.Row, t.Slot] = b; Changed(); }
+    internal void TestSetBind(BindTarget t, Bind b) { InputConflicts.Table(_ed.Map, t.Table)[t.Row, t.Slot] = b; Changed(); }
     internal string TestConflictText => _conflicts.Text;
     internal string TestBindText(int row, int col) => _bindBtn[row, col].Text;
     internal void TestOk() { DialogResult = DialogResult.OK; Close(); }

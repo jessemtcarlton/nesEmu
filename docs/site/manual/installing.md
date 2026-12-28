@@ -85,7 +85,8 @@ File, Emulation, View, Input, Tools and Help menus: the full Library (the System
 box, box art, filters and sorting), File > Recent games, File > Patch (IPS / BPS / UPS), save states and slots, the auto state, Close game, pause, frame advance, reset, fast
 forward, slow motion, speed, rewind, the picture filters and scaling, View > Show FPS and View > On-screen display (the
 counters and the input display, with their hotkeys), Input > Port 1 / Port 2 / Expansion port / Four Score (the Zapper, the
-Master System Light Phaser and the Arkanoid paddle follow the mouse), Auto-select devices and Turbo rate, the Atari computers' model, video and OS choices,
+Master System Light Phaser and the Arkanoid paddle follow the mouse), Auto-select devices and Turbo rate, Input > Controllers,
+buttons & hotkeys (the Players, Buttons and Hotkeys tabs as in the Windows app; no computer keyboard tab), Emulation > Sound, the Atari computers' model, video and OS choices,
 Tools > Run a Lua script… (pick a `.lua` file; the script runs on any system and draws over the picture; errors go to the
 status line), Restart and Stop the Lua script (see [Lua: getting started](../lua/getting-started.md); there is no script
 editor or console window here), and Help > BeamRacer help (F1): the same built-in help as the Windows app, with its contents, search, links, **Back** and
@@ -93,7 +94,7 @@ editor or console window here), and Help > BeamRacer help (F1): the same built-i
 search box). Tab and Shift+Tab move between the page's links and Enter follows one. F1 in the Library opens this section;
 elsewhere it opens the start of the manual.
 Keys and controller buttons follow the bindings in the settings; SDL gamepads are read, with rumble (unverified: no
-controller tested yet). It has no dialogs for controllers, display, sound or firmware yet, no netplay, movies, achievements,
+controller tested yet). It has no dialogs for display or firmware yet, no netplay, movies, achievements,
 Lua editor, debugger or video recording.
 
 Build it with the .NET 11 SDK from the repository root (`-r linux-x64`, `-r osx-arm64` or `-r win-x64`):

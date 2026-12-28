@@ -19,6 +19,15 @@ sealed class AppSession : IDisposable
     public EmulatorHost Host { get; }
     /// <summary>The bindings in effect (keys and controller buttons, hotkeys).</summary>
     public InputMap Map { get; private set; } = InputMap.Defaults();
+
+    /// <summary>New bindings in effect and kept in the settings (the Controllers window's OK).</summary>
+    public void SetMap(InputMap map)
+    {
+        ArgumentNullException.ThrowIfNull(map);
+        Map = map.Clone();
+        Settings.InputMap = Map.ToSettings();
+        Host.Input.Resolver = new InputResolver(Map);
+    }
     /// <summary>The on-screen display items shown (View &gt; On-screen display); the input display's choice goes to the host.</summary>
     public NesCore.OsdItems Osd
     {
