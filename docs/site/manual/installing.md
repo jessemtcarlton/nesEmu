@@ -88,7 +88,7 @@ counters and the input display, with their hotkeys), Input > Port 1 / Port 2 / E
 Master System Light Phaser and the Arkanoid paddle follow the mouse), Auto-select devices and Turbo rate, Input > Controllers,
 buttons & hotkeys (the Players, Buttons and Hotkeys tabs as in the Windows app; no computer keyboard tab), Emulation > Sound,
 View > TV frame, View > Renderer (the GPU shaders through Skia, a preview, or the CPU filters), File > Movie (no TAS editor or
-.bk2 export), Tools > RetroAchievements (popups in the game window), the Atari computers' model, video and OS choices,
+.bk2 export), Tools > RetroAchievements (popups in the game window), Netplay, the Atari computers' model, video and OS choices,
 Tools > Run a Lua script… (pick a `.lua` file; the script runs on any system and draws over the picture; errors go to the
 status line), Restart and Stop the Lua script (see [Lua: getting started](../lua/getting-started.md); there is no script
 editor or console window here), and Help > BeamRacer help (F1): the same built-in help as the Windows app, with its contents, search, links, **Back** and

@@ -101,6 +101,7 @@ static partial class SelfTest
         if (!_gpuChecked && host.NesActive) GpuChecks(session, commands, tag);
         if (!_inputChecked && host.NesActive) InputChecks(session, commands, tag);
         if (!_movieChecked && host.NesActive) MovieChecks(session, commands, ui, menus, tag, outDir);
+        if (!_netplayChecked && host.NesActive) NetplayChecks(session, commands, ui, menus, rom);
         if (!_raChecked && host.NesActive) AchievementChecks(session, commands, ui, menus);
 
         // a disc or a computer may still be booting with a black screen: run on (up to 1800 frames) until the picture lights
@@ -352,6 +353,10 @@ static partial class SelfTest
         public Queue<string> Files { get; } = new();
         public Task<string?> PickFile(string title, IReadOnlyList<(string Name, string[] Patterns)> types, string? folder) => Task.FromResult(Files.Count > 0 ? Files.Dequeue() : null);
         public int RaLogins { get; set; }
+        public List<bool> NetplayShown { get; } = [];
+        public void ShowNetplay(bool host) => NetplayShown.Add(host);
+        public void ShowNetplayStats() { }
+        public Task<string?> PickFolder(string title) => Task.FromResult(Files.Count > 0 ? Files.Dequeue() : null);
         public void ShowRaLogin() => RaLogins++;
         public void ShowAchievements() { }
         public List<string> Opened { get; } = [];

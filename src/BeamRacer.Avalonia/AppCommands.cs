@@ -33,6 +33,12 @@ interface IAppUi
     void ShowRaLogin();
     /// <summary>Tools &gt; RetroAchievements &gt; Achievements &amp; leaderboards.</summary>
     void ShowAchievements();
+    /// <summary>Netplay &gt; Host game (true) or Join game.</summary>
+    void ShowNetplay(bool host);
+    /// <summary>Netplay &gt; Statistics.</summary>
+    void ShowNetplayStats();
+    /// <summary>A folder (null: cancelled).</summary>
+    Task<string?> PickFolder(string title);
     /// <summary>Opens a web page in the browser.</summary>
     Task<bool> OpenUrl(string url);
     /// <summary>A file to write (null: cancelled), with a suggested name.</summary>

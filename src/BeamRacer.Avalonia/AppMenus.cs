@@ -160,7 +160,7 @@ static partial class AppMenus
         var help = new MenuNode { Text = "_Help" };
         help.Items.Add(new MenuNode { Text = "BeamRacer _help…", Click = () => c.Ui.ShowHelp(""), Shortcut = () => "F1" }); // HelpWindow.cs, offline
         help.Items.Add(new MenuNode { Text = "_About BeamRacer", Click = () => c.Ui.Status($"{NesCore.BuildInfo.Line}, cross-platform preview on {Environment.OSVersion.Platform}, {s.Host.AudioInfo}") });
-        return [file, emu, view, input, tools, help];
+        return [file, emu, view, input, tools, NetplayMenu(c), help];
     }
 
     /// <summary>View &gt; TV frame: the styles, the glass, and the handheld games' own frame (shell colour, backlight), as the
@@ -323,6 +323,35 @@ static partial class AppMenus
         ra.Items.Add(new MenuNode { Text = "_Achievements & leaderboards…", Click = c.Ui.ShowAchievements, Enabled = () => h.Achievements != null, DisabledReason = () => Off,
             Description = "This game's achievements and leaderboards, and your RetroAchievements login." });
         return ra;
+    }
+
+    /// <summary>Netplay, as the Windows app's menu.</summary>
+    static MenuNode NetplayMenu(AppCommands c)
+    {
+        var h = c.Session.Host;
+        var m = new MenuNode { Text = "_Netplay" };
+        m.Items.Add(new MenuNode { Text = "_Host game…", Click = () => c.Ui.ShowNetplay(true), Enabled = () => !h.NetplayActive && h.IsLoaded,
+            DisabledReason = () => h.NetplayActive ? " - a session is running" : " - open a game first",
+            Description = "Play this game with others over the network; you are player 1." });
+        m.Items.Add(new MenuNode { Text = "_Join game…", Click = () => c.Ui.ShowNetplay(false), Enabled = () => !h.NetplayActive, DisabledReason = () => " - a session is running",
+            Description = "Join a game someone hosts; your copy is found in the library or recent games." });
+        m.Items.Add(new MenuNode { Text = "_Disconnect", Click = c.DisconnectNetplay, Enabled = () => h.NetplayActive, DisabledReason = () => " - not in netplay" });
+        m.Items.Add(MenuNode.Separator());
+        var speed = new MenuNode { Text = "Session s_peed", Description = "Every player runs at this speed (the music keeps its pitch); only the host sets it." };
+        foreach (int pct in NetplayDialog.SessionSpeeds)
+        {
+            int p = pct;
+            speed.Items.Add(new MenuNode { Text = p + "%", Click = () => c.SetSessionSpeed(p), Checked = () => h.Netplay?.SpeedPercent == p,
+                Enabled = () => NetplayDialog.SessionSpeedBlock(h.Netplay, p).Length == 0, DisabledReason = () => NetplayDialog.SessionSpeedBlock(h.Netplay, p) });
+        }
+        m.Items.Add(speed);
+        m.Items.Add(new MenuNode { Text = "_Statistics…", Click = c.Ui.ShowNetplayStats, Description = "Ping, input delay, rollbacks and sync of the running session." });
+        m.Items.Add(MenuNode.Separator());
+        m.Items.Add(new MenuNode { Text = "Allow sending _games to players (host)", Checked = () => c.Session.Settings.NetplayRomSending, Click = c.ToggleNetplayRomSending,
+            Description = "Offer the game to players who lack it; you confirm each time that you may share it." });
+        m.Items.Add(new MenuNode { Text = "Game _names from No-Intro DATs…", Click = c.ChooseNetplayDatFolder,
+            Description = "A folder of No-Intro .dat files: netplay names games by them." });
+        return m;
     }
 
     static string? MenuKey(AppCommands c, Hotkey h) { string t = c.Session.Map.HotkeyText(h); return t.Length > 0 ? t : null; }

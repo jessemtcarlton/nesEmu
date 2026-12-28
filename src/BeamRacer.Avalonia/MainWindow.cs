@@ -36,6 +36,7 @@ sealed class MainWindow : Window, IAppUi
         _startupGame = startupGame;
         _commands = new AppCommands(session, this);
         if (!session.Settings.NoSave) _commands.InitAchievements(); // a test run has no network session (its selftest uses a stand-in)
+        _commands.HookNetplay();
         // the host's notices (a zip cut by its limits, a movie saved, hardware the core does not emulate) go to the status line,
         // as the Windows app shows them; Status posts to the UI thread, so the emulation thread may raise them
         session.Host.Notice += Status;
@@ -50,6 +51,7 @@ sealed class MainWindow : Window, IAppUi
             if (files is { Count: > 0 }) _ = _commands.OpenDropped(files);
         });
         _view = new GameView(session);
+        _commands.NetplayGameChanged += _view.InvalidateVisual;
         Title = "BeamRacer (cross-platform preview)";
         Width = 800;
         Height = 720;
@@ -265,6 +267,39 @@ sealed class MainWindow : Window, IAppUi
     }
 
     public Task<bool> OpenUrl(string url) => Launcher.LaunchUriAsync(new Uri(url));
+
+    public async void ShowNetplay(bool host)
+    {
+        var h = _session.Host;
+        if (host && !h.IsLoaded) { await Dialogs.Tell(this, "BeamRacer", "Load a ROM first.").ConfigureAwait(true); return; }
+        if (h.NetplayActive) { Status("A netplay session is running"); return; }
+        var w = new NetplayWindow(_commands, host, host && _session.Settings.NetplayRomSending && !h.EphemeralGame);
+        await w.ShowDialog<bool>(this).ConfigureAwait(true);
+    }
+
+    NetplayStatsWindow? _npStats;
+
+    public void ShowNetplayStats()
+    {
+        if (_npStats != null) { _npStats.Activate(); return; }
+        _npStats = new NetplayStatsWindow(_session.Host);
+        _npStats.Closed += (_, _) => _npStats = null;
+        _npStats.Show(this);
+    }
+
+    public async Task<string?> PickFolder(string title)
+    {
+        try
+        {
+            var picked = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = title, AllowMultiple = false }).ConfigureAwait(true);
+            return picked.Count > 0 ? picked[0].TryGetLocalPath() : null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            Status(title + ": " + e.Message);
+            return null;
+        }
+    }
 
     public void ShowLibrary(bool systemsIfMany = false)
     {
