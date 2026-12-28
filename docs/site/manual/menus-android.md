@@ -229,6 +229,9 @@ change restarts the game.
 | Sound | Stereo, Mono (the caption says whether the running system's sound is stereo) |
 | Run 50 Hz games at 60 Hz | toggle (a netplay guest follows the host) |
 | Rewind enabled | toggle |
+| Rewind speed | 1×, 2×, 4×, 8× |
+| Rewind length | 30 s, 1 min, 2 min, 5 min, 10 min; the caption says what the length takes for the running game |
+| Save states keep rewind history | toggle (off by default); the caption says what it adds to each state |
 
 See [Speed](speed.md) and [Sound](sound.md).
 

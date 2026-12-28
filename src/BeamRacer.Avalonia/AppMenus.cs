@@ -58,6 +58,7 @@ static partial class AppMenus
         emu.Items.Add(speed);
         emu.Items.Add(new MenuNode { Text = "Re_wind (hold the rewind key)", Checked = () => s.Settings.RewindEnabled,
             Click = () => c.Set(x => x.RewindEnabled = !x.RewindEnabled, (h, x) => h.RewindEnabled = x.RewindEnabled) });
+        emu.Items.Add(RewindMenu(c));
         emu.Items.Add(new MenuNode { Text = "Run 50 Hz games at 60 Hz", Checked = () => s.Settings.Pal60,
             Click = () => c.Set(x => x.Pal60 = !x.Pal60, (h, x) => h.Pal60 = x.Pal60) });
         emu.Items.Add(MenuNode.Separator());

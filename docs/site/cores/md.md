@@ -527,8 +527,8 @@ Thunderstrike call BRMFORMAT (`scdprobe --calls`, 2026-12-23), so under the buil
 RAM. What Sega's BIOS does with the same call was not watched (open).
 
 **Save, states, front end.** The battery save is the 8 KB backup RAM followed by the RAM cartridge's. A state holds both CPUs,
-every memory and the drive position (about 1 MB raw, a few KB compressed; a Sega CD state is version 2, and a version 1 state made by an earlier build is refused with a message; the desktop and Android rewind keep every second frame in twice the
-memory, as for the 32X); a disc is named by its identity (`CdImage.Id`, the core's content CRC). The Media menu swaps discs
+every memory and the drive position (about 1 MB raw, a few KB compressed; a Sega CD state is version 2, and a version 1 state made by an earlier build is refused with a message; rewind keeps every second frame on the desktop and every third on
+Android, as for the 32X, in the shared rewind budget: `NesCore.RewindPlan`); a disc is named by its identity (`CdImage.Id`, the core's content CRC). The Media menu swaps discs
 through the input frame. RAM search has "prgram", "wordram" and "bram"; the RetroAchievements map is 68000 RAM, program RAM
 and the first 128 KB of Word RAM (rcheevos' regions; the byte order of the last two is assumed).
 

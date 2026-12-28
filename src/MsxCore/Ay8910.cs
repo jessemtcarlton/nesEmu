@@ -61,12 +61,17 @@ public sealed class Ay8910
     }
 
     /// <summary>Selects the register (port A0h on the MSX).</summary>
+    /// <summary>The chip debugger's listener (NesCore.ChipStudio): told every register write while attached. Not state.</summary>
+    [NonState] public NesCore.ChipStudio.IChipWriteSink? WriteSink;
+
+    /// <summary>Selects the register the next data write goes to.</summary>
     public void WriteAddress(byte v) => Address = v & 0x0F;
 
     /// <summary>Writes the selected register (port A1h). The unused bits of the period and level registers are kept as written
     /// but ignored; writing R13 restarts the envelope.</summary>
     public void WriteData(byte v)
     {
+        WriteSink?.ChipWrite(Address, v);
         Regs[Address] = v;
         if (Address == 13) StartEnvelope();
     }
@@ -105,19 +110,21 @@ public sealed class Ay8910
 
     int EnvelopeLevel => _envAttack ? _envStep : 15 - _envStep;
 
-    /// <summary>Advances 16 chip clocks: the tone and noise counters count once, the envelope every 16 ticks.</summary>
+    /// <summary>Advances 16 chip clocks: the tone counters count twice (they run at the clock / 8, so a tone of period TP is
+    /// clock / (16 TP), the data sheet's formula), the noise counter once, the envelope every 16 ticks.</summary>
     public void Tick()
     {
-        for (int c = 0; c < 3; c++)
-        {
-            int period = Regs[c * 2] | (Regs[c * 2 + 1] & 0x0F) << 8;
-            if (period == 0) period = 1;
-            if (++_toneCount[c] >= period)
+        for (int half = 0; half < 2; half++)
+            for (int c = 0; c < 3; c++)
             {
-                _toneCount[c] = 0;
-                _toneOut[c] = !_toneOut[c];
+                int period = Regs[c * 2] | (Regs[c * 2 + 1] & 0x0F) << 8;
+                if (period == 0) period = 1;
+                if (++_toneCount[c] >= period)
+                {
+                    _toneCount[c] = 0;
+                    _toneOut[c] = !_toneOut[c];
+                }
             }
-        }
         // the noise generator runs at half the tone rate: its counter counts every tick, the shift register every second period
         int np = Regs[6] & 0x1F;
         if (np == 0) np = 1;

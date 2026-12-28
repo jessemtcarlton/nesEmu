@@ -14,6 +14,8 @@ sealed class MenuNode
     public Func<string>? Label { get; init; }
     /// <summary>Shown now (null = always, within <see cref="Systems"/>): the slots of a list that follows the game.</summary>
     public Func<bool>? Visible { get; init; }
+    /// <summary>Text worked out when the menu opens instead of <see cref="Text"/> (a measurement such as the rewind memory), or null.</summary>
+    public Func<string>? LiveText { get; init; }
     /// <summary>The key shown beside the item (the hotkey bound to the same action), or null.</summary>
     public Func<string?>? Shortcut { get; init; }
     public Action? Click { get; init; }

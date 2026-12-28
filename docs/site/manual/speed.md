@@ -12,9 +12,39 @@ Rewind, fast-forward, slow motion, frame advance, run-ahead and the two NES-era 
   stepping.
 - Android: hold the ◀◀ touch button (slide up off it to lock it on), or the L1 hotkey on a controller. ☰ > **Speed &
   audio** > **Rewind enabled**.
-- About 30 seconds of history, capped by a memory budget. Systems with large states (Super NES, GBA and the like) take a
-  snapshot every second or third frame instead of every frame, within a larger budget on the desktop.
-- Reverse playback shows the original pictures; the sound is muted while rewinding. The title bar shows "[rewinding]".
+- On a controller, the shoulder buttons a console has no use for can rewind too: by default LT / RT (L2 / R2) rewind and
+  fast-forward on the NES, Game Boy, Sega 8-bit consoles and the others whose pad has no L / R. See
+  [Shoulder buttons](controls.md#shoulder-buttons-on-consoles-without-them).
+- **Speed**: 1×, 2×, 4× or 8× (frames stepped back per frame shown; default 1×, as fast as the game ran). Holding
+  fast-forward while rewinding goes 4 times faster again (scrubbing): 8× with fast-forward held steps back 32 frames per
+  frame shown. While rewinding, fast-forward does not speed up the pace itself, only the steps.
+- **History length**: 30 s, 1 min, 2 min, 5 min or 10 min (default 30 s). A shorter length drops the oldest history and
+  keeps the rest. The menu shows what the length costs for the running game: "This game: about 12 MB for 5 min (snapshot
+  15 KB, 310 bytes each compressed)". Each frame of history is stored as what changed since the next frame (the newest
+  frame whole), so a NES game takes a few hundred bytes a frame instead of its whole state. The history may take at most
+  256 MB on the desktop and 96 MB on Android; past that the oldest history goes, and the line says how long the history can
+  be for that game ("capped at 256 MB: keeps about 3 min").
+- The 32X, Sega CD and FM Towns, whose states are near a megabyte, take a snapshot every second frame (desktop) or third
+  frame (Android; every third / fourth on the FM Towns), so their rewind goes faster than the game ran.
+- Desktop: **Emulation > Rewind settings** > **Speed**, **History length**, and the memory line under them. Android: ☰ >
+  **Speed & audio** > **Rewind speed**, **Rewind length**, and the caption under them.
+- Reverse playback shows the original pictures, and the sound plays backwards. The title bar shows "[rewinding]".
+
+### Save states that keep the rewind history
+
+**Save states keep rewind history** (desktop: **Emulation > Rewind settings**; Android: ☰ > **Speed & audio**; off by
+default) stores the rewind history in every save state you make. After loading such a state, rewind goes back past the
+moment it was saved: if you saved at a bad spot, load the state and rewind a minute or two. The line under the setting says
+what it adds to each state of the running game now ("Each state of this game adds up to 4.2 MB now"; the file is smaller,
+as the history is compressed once more).
+
+- Only the history the length setting keeps is stored, and loading keeps at most the length set when you load.
+- The history fits only the build of BeamRacer that made it (it holds the console's internal snapshots, not the portable
+  state). Another build, another console or a damaged file loads the state without its history and says so: "This state's
+  rewind history was not loaded: it was made by another build of BeamRacer".
+- Older states, and states made with the setting off, are unchanged. A state with history is the ordinary state followed
+  by a separate section, so a tool that reads only the state reads it as before.
+- Auto states (on close and the periodic ones) do not keep the history.
 - Not available in RetroAchievements hardcore, during netplay, during movie recording or playback, in the TAS editor (it
   has its own history) or while the debugger is attached.
 

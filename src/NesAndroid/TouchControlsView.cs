@@ -785,6 +785,10 @@ public sealed class TouchControlsView : View
         var action = e.ActionMasked;
         if (GameToNes(e.GetX(0), e.GetY(0), out int nx, out int ny)) { LuaPointer.X = nx; LuaPointer.Y = ny; }
         else if (hover || action == MotionEventActions.Down) { LuaPointer.X = LuaPointer.Y = -1; }
+        // the surface's own pixels (it sits at this view's origin, as GameToNes assumes): the bars beside the picture too
+        float vx = e.GetX(0), vy = e.GetY(0);
+        bool inView = vx >= 0 && vy >= 0 && vx < Width && vy < Height;
+        LuaPointer.ViewX = inView ? (int)vx : -1; LuaPointer.ViewY = inView ? (int)vy : -1;
         bool up = action is MotionEventActions.Up or MotionEventActions.Cancel || action == MotionEventActions.HoverExit;
         if (IsMouse(e))
         {
@@ -792,9 +796,9 @@ public sealed class TouchControlsView : View
             LuaPointer.Left = !up && (b & MotionEventButtonState.Primary) != 0;
             LuaPointer.Right = !up && (b & MotionEventButtonState.Secondary) != 0;
             LuaPointer.Middle = !up && (b & MotionEventButtonState.Tertiary) != 0;
-            if (action == MotionEventActions.HoverExit) LuaPointer.X = LuaPointer.Y = -1;
+            if (action == MotionEventActions.HoverExit) LuaPointer.X = LuaPointer.Y = LuaPointer.ViewX = LuaPointer.ViewY = -1;
         }
-        else if (!hover) LuaPointer.Left = !up && LuaPointer.X >= 0;
+        else if (!hover) LuaPointer.Left = !up && (LuaPointer.X >= 0 || LuaPointer.ViewX >= 0); // a tap in a bar is a click too
     }
 
     public override bool OnHoverEvent(MotionEvent? e)

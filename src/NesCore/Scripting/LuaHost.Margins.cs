@@ -26,6 +26,14 @@ public sealed partial class LuaHost
             ScriptMargins.SetReserve(side, a[1].IsNil() ? 0 : Int(a, 1, "reserve"));
             return DynValue.Nil;
         });
+        // the pointer in the view's output pixels (bars included): gui.mouse() -> {x, y, picturex, picturey, left, right, middle, inside}
+        Fn(gui, "mouse", a =>
+        {
+            var m = _env.Mouse;
+            var t = MouseTable(m.ViewX, m.ViewY, m);
+            t["picturex"] = D(m.X); t["picturey"] = D(m.Y);
+            return DynValue.NewTable(t);
+        });
         // the whole view as the front end last drew it: view size and the picture's rectangle, output pixels
         Fn(gui, "view", a =>
         {
@@ -45,6 +53,14 @@ public sealed partial class LuaHost
         t["size"] = DynValue.NewCallback((c, a) => { var (w, h) = Size(); return DynValue.NewTuple(D(w), D(h)); });
         t["width"] = DynValue.NewCallback((c, a) => D(Size().W));
         t["height"] = DynValue.NewCallback((c, a) => D(Size().H));
+        // the pointer in the bar's own output pixels: {x, y, inside, left, right, middle}; x = y = -1 when it is not over the bar
+        t["mouse"] = DynValue.NewCallback((c, a) =>
+        {
+            var m = _env.Mouse;
+            var bar = ScriptMargins.Bar(ScriptMargins.LastView, side);
+            bool inside = m.ViewX >= 0 && m.ViewY >= 0 && m.ViewX >= bar.X && m.ViewX < bar.Right && m.ViewY >= bar.Y && m.ViewY < bar.Bottom;
+            return DynValue.NewTable(MouseTable(inside ? m.ViewX - bar.X : -1, inside ? m.ViewY - bar.Y : -1, m));
+        });
         foreach (var fn in MarginDrawing)
         {
             string guiName = fn;
@@ -59,6 +75,14 @@ public sealed partial class LuaHost
                 finally { _space = space; }
             });
         }
+        return t;
+    }
+
+    Table MouseTable(int x, int y, LuaMouse m)
+    {
+        var t = NewTable();
+        t["x"] = D(x); t["y"] = D(y); t["inside"] = B(x >= 0 && y >= 0);
+        t["left"] = B(m.Left); t["right"] = B(m.Right); t["middle"] = B(m.Middle);
         return t;
     }
 }

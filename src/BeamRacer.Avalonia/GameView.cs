@@ -1,6 +1,7 @@
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
@@ -32,6 +33,30 @@ sealed class GameView : Control
         ClipToBounds = true;
         session.Host.FrameReady += OnFrameReady;
     }
+
+    // Scripts' mouse (emu.getMouseState, input.get, gui.mouse, the bars' m:mouse()): the pointer in the overlay's device
+    // pixels and, over the picture, in picture pixels, with the buttons held.
+    bool _left, _right, _middle;
+
+    void ReportLuaMouse(PointerEventArgs e, bool leave = false)
+    {
+        var host = _session.Host;
+        if (leave) { _left = _right = _middle = false; host.SetLuaMouse(-1, -1, false, false, false); return; }
+        var p = e.GetCurrentPoint(this);
+        _left = p.Properties.IsLeftButtonPressed; _right = p.Properties.IsRightButtonPressed; _middle = p.Properties.IsMiddleButtonPressed;
+        double scale = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
+        int vw = (int)(Bounds.Width * scale), vh = (int)(Bounds.Height * scale);
+        int vx = (int)(p.Position.X * scale), vy = (int)(p.Position.Y * scale);
+        bool inView = vx >= 0 && vy >= 0 && vx < vw && vy < vh;
+        var view = NesCore.Scripting.OverlayView.From(_session.View, Math.Max(1, vw), Math.Max(1, vh));
+        view.ToPicture(vx, vy, out int nx, out int ny);
+        host.SetLuaMouse(nx, ny, _left, _right, _middle, inView ? vx : -1, inView ? vy : -1);
+    }
+
+    protected override void OnPointerMoved(PointerEventArgs e) { base.OnPointerMoved(e); ReportLuaMouse(e); }
+    protected override void OnPointerPressed(PointerPressedEventArgs e) { base.OnPointerPressed(e); ReportLuaMouse(e); }
+    protected override void OnPointerReleased(PointerReleasedEventArgs e) { base.OnPointerReleased(e); ReportLuaMouse(e); }
+    protected override void OnPointerExited(PointerEventArgs e) { base.OnPointerExited(e); ReportLuaMouse(e, true); }
 
     /// <summary>The text shown while no game is loaded.</summary>
     public string Message { get; set; } = "No game loaded.\nFile > Open game… or File > Library…";

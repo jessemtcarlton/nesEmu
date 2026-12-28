@@ -49,9 +49,13 @@ public sealed partial class Psg
         Select = 0; MainBalance = 0; LfoFrequency = 0; LfoControl = 0; NoiseLfsr = 1; _lfoCounter = 0;
     }
 
+    /// <summary>The chip debugger's listener (NesCore.ChipStudio): told every register write while attached. Not state.</summary>
+    [NesCore.NonState] public NesCore.ChipStudio.IChipWriteSink? WriteSink;
+
     /// <summary>Writes register 0800h + <paramref name="reg"/>.</summary>
     public void Write(int reg, byte v)
     {
+        WriteSink?.ChipWrite(reg & 0xF, v);
         var c = Channels[Select < 6 ? Select : 0];
         bool valid = Select < 6;
         switch (reg & 0xF)

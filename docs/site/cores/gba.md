@@ -62,11 +62,13 @@ The core is **driven by the CPU, with an event table**. Time is counted in CPU c
   are in the game pak) (`src/GbaCore/Gba.Dma.cs`). Events due during a DMA run between channels.
 - **Interrupts** are checked between instructions (`Arm7.Step`: `IrqLine && !I && IrqReady`). `UpdateIrq` sets `IrqLine` from
   IME and (IE AND IF). Any pending (IE AND IF) bit clears `Halted`. A new request is taken only from 3 cycles after it was
-  raised (`IrqSyncCycles`, timed from the event that raised it), standing for the ARM7TDMI's interrupt synchronizer (ARM7TDMI
-  Technical Reference Manual, "Interrupt latencies"; the exact count on the GBA is BeamRacer's choice, unverified). An
-  instruction that starts inside that window still runs. James Pond - Codename Robocod, Winter Sports and Majokko Cream-chan
+  raised (`IrqSyncCycles`, timed from the event that raised it), standing for the ARM7TDMI's interrupt synchronizer: 3 is
+  the minimum the ARM7TDMI Technical Reference Manual gives (section 2.9, "Interrupt latencies": Tsyncmin + Tfiq = 5 cycles
+  with Tfiq = 2; Tsyncmax is 4). It was not measured on a console (unverified). An instruction that starts inside that window
+  still runs. James Pond - Codename Robocod, Winter Sports and Majokko Cream-chan
   no Gokko Series 2 - Kisekae Angel poll VCOUNT for 160 with the V-blank IRQ on and a handler that outlasts the vertical blank;
-  they get past the poll only because a read slips in before the IRQ. A CPU woken from halt takes the IRQ at once.
+  they get past the poll only because a read slips in before the IRQ (any delay from 1 to 12 cycles lets them through, so
+  they do not fix the count). A CPU woken from halt takes the IRQ at once.
 - **Wait states** come from WAITCNT (`SetWaitcnt`) and the internal memory control register at 4000800h (`SetMemoryControl`,
   which sets EWRAM waits). Game pak accesses are 16 bits wide. A 32-bit access costs an N or S half plus an S half, and an access
   at every 128 KiB boundary is non-sequential (`RomCycles`).
@@ -312,7 +314,7 @@ All of these live in `tools/NesTest`. The ROMs are fetched by `scripts/fetch-gba
 | `NesTest gbatest` (or `--part cpu`) | SingleStepTests ARM7TDMI. Each test compares registers and every bus transaction with its cycle. Reports `passed/total` and the known multiply-C divergences |
 | `NesTest gbatest --part roms` | jsmolka gba-tests (`arm`, `thumb`, `memory`, `bios`, `unsafe`, `nes`, `save/none`, `save/sram`, `save/flash64`, `save/flash128`, `ppu/hello`, `ppu/shades`, `ppu/stripes`), FuzzARM (5 ROMs, by picture hash) and ARMWrestler (5 pages, by hash). With `--bios <file>` it also runs on the original BIOS |
 | `NesTest gbatest --part bios [--bios <file>]` | Built-in BIOS functions through real SWIs. With a user BIOS, an A/B comparison of results, registers left behind, interrupt servicing and cycle counts |
-| `NesTest gbatest --part hw [--bios <file>]` | Rules games showed, with small programs: the IRQ synchronizer delay (a VCOUNT poll past a long V-blank handler), IntrWait's r11/r12 and stack frame, the decompressors' refused sources and the DS expansion cartridge. With a user BIOS the same checks also run on it |
+| `NesTest gbatest --part hw [--bios <file>]` | Rules games showed, with small programs: the IRQ synchronizer delay (a VCOUNT poll past a long V-blank handler, and the count: 3 cycles of 1-cycle instructions after a timer request), IntrWait's r11/r12 and stack frame, the decompressors' refused sources and the DS expansion cartridge. With a user BIOS the same checks also run on it |
 | `NesTest gbatest --part save` / `--part state` | Save-type detection and `.sav` round trips; save states and determinism |
 | `NesTest gbatest --part library --dir <zips> [--dat] [--sample 300] [--seconds 30] [--out] [--json] [--jobs N] [--list <file>]` | Library smoke test, not run by default. Sorts games into boots / static (the picture never changed: often a hang) / blank / black / crash / unsupported; `--list` runs only the zips named in a file |
 | `NesTest coretest` | The GBA through `IConsoleCore` (`CoreTest.Gba.cs`): determinism, rewind, run-ahead, rollback netplay, movies, RAM search and the achievements map. `CoreTest.Bios.cs` checks that the BIOS id travels with states, movies and netplay |
@@ -333,16 +335,26 @@ Approximations:
 - **Built-in BIOS** gaps: no sound driver SWIs, MultiBoot fails, exact maths, fixed timings. Source: `Gba.Bios.cs`, GBACORE.md.
 
 Open:
-- **Madden NFL 06 and 07** show vertical stripes on the coin-toss screen that follows the field scene. The game's H-blank DMA table
-  (channel 0, 14 words to 4000020h each line) has 160 rows, of which it writes 159; the transfer at line 159 copies the
-  unwritten row, so BG2PD is left 0, and the menu that follows changes only BG2PA. The picture is right in VRAM. Which part
-  of the DMA timing differs on the console is not known (unverified). Source: compat/gba.json.
-- **Hello Kitty Collection - Miracle Fashion Maker** stays black. It walks a linked list whose last "next" pointer is 0,
-  reads [0 + 1Ch] from the BIOS region (the BIOS latch, E55EC002h) and follows that pointer, so it polls E55EC016h and
-  E55EC01Eh until a field reads 0. GBATEK's memory map says the upper 4 address bits are unused, which would make those
-  palette RAM and end the walk; BeamRacer still reads open bus from 10000000h up, because decoding only bits 24-27 broke
-  Duel Masters (Japan) (it reads a ROM table pointer E8400804h) and The Powerpuff Girls - Mojo Jojo A-Go-Go (it follows the
-  BIOS latch E3A02004h into IWRAM and crashes), also on the console's BIOS. Which of these the console does is not known
+- **Madden NFL 06 and 07** show vertical stripes on the coin-toss screen that follows the field scene. The field scene
+  (mode 2) feeds BG2/BG3's rotation registers from a 160-row table in IWRAM (filled with CpuFastSet, 8C0h words) by channel
+  0 H-blank DMA, 14 words to 4000020h a line, restarted in every V-blank from row 1 with row 0 copied by DMA 3. When the scene
+  ends, the game clears its effect state just after a V-blank (so that V-blank had already restarted the DMA), fills VRAM
+  with a 19200-word CpuSet, then switches to the mode 3 coin-toss picture and writes BG2PA-PD = identity and BG2X/Y (at line
+  111 on the built-in BIOS, 94 on the console's). The DMA is still running: lines 111-159 write table rows over those
+  values, and the transfer at line 159 reads the 18h zero bytes past the table's end, leaving BG2PD = 0; the next V-blank
+  only stops the DMA. Written by hand, BG2PD = 100h and BG2Y = 0 give the right picture. So on the console either the DMA
+  has stopped by then or the identity is written after the next V-blank, which would need that stretch to take at least
+  60000 cycles longer. Tried and not the answer: no H-blank DMA on line 159 (dark screen), H-blank DMA in V-blank lines too
+  (breaks the field), one extra cycle on each VRAM access while a line is drawn (not enough). Open (unverified). Source:
+  compat/gba.json.
+- **Hello Kitty Collection - Miracle Fashion Maker** stays black. Its heap allocator (one "FREE" block of 30000h bytes at
+  02000010h) merges free blocks without checking for the end of the list: with the last block free it reads the "used"
+  word and the "next" pointer of block 0, which come from the BIOS region (the BIOS latch, E55EC002h after an IRQ), and
+  then follows that pointer: the loop ends only when [pointer + 1Ch] reads 0. Every BIOS opcode the latch can hold is
+  E0000000h or above, so on open bus (GBATEK, "Unpredictable Things") the loop never ends. Decoding only address bits 24-27
+  (GBATEK's memory map: "upper 4bits of address bus unused") reads palette RAM there, which is still 0, and the game runs
+  to its name entry; but that breaks Duel Masters (Japan) and The Powerpuff Girls - Mojo Jojo A-Go-Go, and reading 0 from
+  10000000h up resets The Powerpuff Girls (see the [errata](../errata.md)). Which the console does is not known
   (unverified).
 
 Rendering gaps:

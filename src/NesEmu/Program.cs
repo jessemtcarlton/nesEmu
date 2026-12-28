@@ -1091,6 +1091,7 @@ static partial class Program
         if (HardcoreMenusSelfTest(form, host, rom, gbRom) is int hcMenuFail and > 0) return hcMenuFail; // Program.HardcoreMenus.cs
         if (GameBoySelfTest(form, host, outDir, gbRom, Shot) is int gbFail and > 0) return gbFail; // Program.GameBoy.cs
         if (ViewersSelfTest(form, host, rom, gbRom, Shot) is int viewersFail and > 0) return viewersFail; // Program.Viewers.cs
+        if (ChipStudioSelfTest(form, host, rom, gbRom, Shot) is int chipFail and > 0) return chipFail; // Program.ChipStudio.cs
         if (SuperNesSelfTest(form, host, outDir, Shot) is int snesFail and > 0) return snesFail; // Program.Consoles.cs
         if (GbaSelfTest(form, host, outDir, Shot) is int gbaFail and > 0) return gbaFail;
         if (SegaSelfTest(form, host, outDir, Shot) is int segaFail and > 0) return segaFail; // Program.Sega.cs

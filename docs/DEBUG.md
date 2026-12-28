@@ -98,6 +98,12 @@ Rules:
 - **Not yet:** the processors of the other cores (the V810, Jaguar RISC, x86, the Sega CD and 32X processors, the
   Super FX), symbols, logpoints, hit-count limits and a code/data logger outside the NES.
 
+The chip debugger (Debug > Chip Debugger, `src/NesEmu/ChipStudio`) does not use these interfaces: it listens to the sound chip
+class itself. Each core's chip class has a `WriteSink` (`NesCore.ChipStudio.IChipWriteSink`, not state, a null check when no
+debugger is attached) told every register write; the NES has `Nes.SoundWriteSink`, told every CPU write, which
+`MusicCore.Studio.LiveChips` narrows to the 2A03 and the board's expansion chip. Its mute, solo and scopes act on a standalone
+copy of the chip playing a capture (`SoundChip`), never on the game. See [the chip studio tutorial](site/tools/chip-studio.md).
+
 ## Tests
 
 `NesTest inspecttest [--root <folder with testroms/>]` (run from the repository root, or pass `--root`): the NES checks (the
