@@ -71,6 +71,8 @@ public static class MapperRegistry
         243 => new Mapper243(nes, cart),
         246 => new Mapper246(nes, cart),
         250 => new Mapper250(nes, cart),
+        188 => new Mapper188(nes, cart),
+        547 => new Mapper547(nes, cart),
         _ => null,
     };
 }

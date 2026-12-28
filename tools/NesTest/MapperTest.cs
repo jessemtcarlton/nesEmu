@@ -80,6 +80,7 @@ static class MapperTest
         Misc();
         BandaiEeprom();
         NewBoards();
+        KaraokeAndQta();
         Smoke();
         Console.WriteLine($"\nmappertest: {_pass} checks passed, {_fail} failed");
         return _fail == 0 ? 0 : 1;
@@ -834,11 +835,84 @@ static class MapperTest
     }
 
     /// <summary>Every supported mapper: construct, hammer registers and bus reads with pseudo-random data, expect no exceptions.</summary>
+    /// <summary>Bandai Karaoke Studio (188) and the Konami QTa adapter's VRC5 (547), from the NESdev wiki pages "INES Mapper 188"
+    /// and "NES 2.0 Mapper 547".</summary>
+    static void KaraokeAndQta()
+    {
+        Case("188 Karaoke Studio with a song cartridge", 188, 32, 0, r =>
+        {
+            r.Prg("power-on: cartridge bank 0, internal last", 16, 17, 14, 15);
+            r.W(0x8000, 0x13); r.Prg("R=1 internal 3", 6, 7, 14, 15); r.Mir("X=0", V);
+            r.W(0xC123, 0x22); r.Prg("R=0 cartridge 2", 20, 21, 14, 15); r.Mir("X=1", H);
+            r.N.Pads[1].Buttons = Controller.A; r.N.OpenBus = 0xA8;
+            Eq("$6000: unit A pressed (0), B released (1), D3-D7 open bus", r.M.CpuRead(0x6000), 0xA8 | 0x02);
+            r.N.Pads[1].Buttons = Controller.B;
+            Eq("$7FFF: unit B pressed", r.M.CpuRead(0x7FFF), 0xA8 | 0x01);
+        }, chrRam: true);
+        Case("188 Karaoke Studio alone", 188, 16, 0, r =>
+        {
+            Eq("power-on: the empty slot is open bus", r.M.CpuRead(0x8000), -1);
+            Eq("$C000 internal last", r.PrgAt(2), 14);
+            r.W(0x8000, 0x15); r.Prg("R=1 internal 5", 10, 11, 14, 15);
+            r.W(0x8000, 0x01); Eq("R=0 open bus again", r.M.CpuRead(0xA000), -1);
+        }, chrRam: true);
+        Case("547 QTa banks, RAM, mirroring, QTRAM", 547, 80, 128, r =>
+        {
+            Eq("$E000 is the cartridge's last bank", r.PrgAt(3), 79);
+            r.W(0xD200, 0x05); r.W(0xD3FF, 0x47); r.W(0xD400, 0x7F);
+            r.Prg("adapter 5, cartridge 7 and 63", 5, 16 + 7, 16 + 63, 79);
+            r.W(0xD000, 0x00); r.W(0x6000, 0x11);
+            r.W(0xD000, 0x01); r.W(0x6000, 0x22);
+            r.W(0xD000, 0x10); r.W(0x6000, 0x33);
+            r.W(0xD100, 0x11); r.W(0x7001, 0x44);
+            Eq("cartridge RAM 4 KB bank 0", r.M.SaveRam[0], (byte)0x11);
+            Eq("cartridge RAM 4 KB bank 1", r.M.SaveRam[0x1000], (byte)0x22);
+            Eq("adapter RAM bank 0", r.M.SaveRam[0x2000], (byte)0x33);
+            Eq("$7000 window, adapter RAM bank 1", r.M.SaveRam[0x3001], (byte)0x44);
+            r.W(0xD000, 0x01); Eq("$6000 reads its bank back", r.M.CpuRead(0x6000), 0x22);
+            r.W(0xDA00, 0x02); r.Mir("M=1", H);
+            r.W(0xDA00, 0x00); r.Mir("M=0", V);
+            r.M.PpuWrite(0x2005, 0x77);
+            r.W(0xDA00, 0x01); r.M.PpuWrite(0x2005, 0x99);
+            Eq("Q=1 writes go to the QTRAM, not CIRAM", r.M.PpuPeek(0x2005), (byte)0x77);
+            var q = (NesCore.Mappers.Mapper547)r.M;
+            r.C.Chr[0x2800] = 0x11; r.C.Chr[0x2801] = 0x5A; r.C.Chr[0x2802] = 0x66; r.C.Chr[0x2810] = 0x3C;
+            Eq("kanji bank 5, tile 0 row 0", q.BackgroundPattern(0x45, 0x0000), (byte)0x11);
+            Eq("tile bit 0 to ROM A0", q.BackgroundPattern(0x45, 0x0010), (byte)0x5A);
+            Eq("row bit 0 to ROM A1", q.BackgroundPattern(0x45, 0x0001), (byte)0x66);
+            Eq("tile bit 1 to ROM A4", q.BackgroundPattern(0x45, 0x0020), (byte)0x3C);
+            Eq("second plane, D7 = 0: zeros", q.BackgroundPattern(0x45, 0x0008), (byte)0x00);
+            Eq("second plane, D7 = 1: ones", q.BackgroundPattern(0xC5, 0x0008), (byte)0xFF);
+            r.M.ChrWrite(0x1004, 0xAB);
+            Eq("D6 = 0: CHR RAM bank D0, A12 ignored", q.BackgroundPattern(0x01, 0x0004), (byte)0xAB);
+            r.W(0xD500, 0x01); Eq("$D500 = 1: sprites' $0000 is CHR RAM bank 1", r.M.PpuPeek(0x0004), (byte)0xAB);
+        });
+        Case("547 QTa kanji translation and IRQ", 547, 80, 128, r =>
+        {
+            // $DC00 = column, $DD00 = row; the grid is counted from $20 (see Mapper547.KanjiTile)
+            r.W(0xDC00, 0x21); r.W(0xDD00, 0x21); r.W(0xDB00, 0);
+            // (1, 1): 1 + 1 x 32 = 33, page 0: glyph 33, tile $84
+            Eq("JIS 2121: tile low", r.M.CpuRead(0xDC00), 0x84); Eq("JIS 2121: QTRAM byte", r.M.CpuRead(0xDD00), 0x40);
+            // row $30 (16), column $49 (41): 9 + 0 x 32 + 1 x 512 + 1 x 1536 = 2057, page 8 -> 6: glyph $609, tile $1824 + quarter 3
+            r.W(0xDD00, 0x30); r.W(0xDC00, 0x49); r.W(0xDB00, 7);
+            Eq("JIS 3049 quarter 3: tile low", r.M.CpuRead(0xDC00), 0x27); Eq("JIS 3049 alternate: QTRAM byte", r.M.CpuRead(0xDDFF), 0xD8);
+            // row $50 (48), column $7E (94): 30 + 0 + 2 x 512 + 3 x 1536 = 5662, page 22 -> 4: glyph $41E, tile $1078
+            r.W(0xDD00, 0x50); r.W(0xDC00, 0x7E); r.W(0xDB00, 0);
+            Eq("JIS 507E: tile low", r.M.CpuRead(0xDC00), 0x78); Eq("JIS 507E: QTRAM byte", r.M.CpuRead(0xDD00), 0x50);
+            r.W(0xD600, 0xFE); r.W(0xD700, 0xFF); r.W(0xD900, 0x02);
+            r.M.CpuCycle(); Eq("$FFFF: no IRQ yet", r.M.Irq, false);
+            r.M.CpuCycle(); Eq("wrap: IRQ", r.M.Irq, true);
+            r.M.CpuCycle(); r.M.CpuCycle(); Eq("reloaded from the latch: wraps again", r.M.Irq, true);
+            r.W(0xD800, 0); Eq("$D800 acknowledges", r.M.Irq, false);
+            r.M.CpuCycle(); r.M.CpuCycle(); Eq("E = A = 0: stopped", r.M.Irq, false);
+        });
+    }
+
     static void Smoke()
     {
         int[] all = { 0, 1, 2, 3, 4, 5, 7, 9, 10, 11, 15, 16, 19, 21, 22, 23, 24, 25, 26, 28, 33, 34, 41, 46, 48, 58, 61, 64, 65, 66, 68, 69, 70, 71, 72, 73, 75, 76, 77, 78, 79, 80,
             82, 85, 86, 87, 88, 89, 92, 93, 94, 95, 96, 97, 113, 118, 119, 140, 152, 154, 159, 180, 184, 185, 189, 191, 192, 194, 200, 201, 202, 203, 204, 205, 206, 207, 210, 212,
-            213, 225, 226, 227, 228, 229, 230, 231, 232, 233, 235, 240, 242, 243, 246, 250, 13, 18, 32, 37, 45, 47, 67, 105, 90, 91, 133, 144, 148, 151, 146, 193, 209, 211 };
+            213, 225, 226, 227, 228, 229, 230, 231, 232, 233, 235, 240, 242, 243, 246, 250, 13, 18, 32, 37, 45, 47, 67, 105, 90, 91, 133, 144, 148, 151, 146, 193, 209, 211, 188, 547 };
         _case = "smoke";
         int failBefore = _fail;
         foreach (int m in all)

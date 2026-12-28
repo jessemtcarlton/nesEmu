@@ -44,6 +44,29 @@ Each entry gives:
 
 ---
 
+## NES: VRC5 kanji translation counts from $20
+
+- **Document**: NESdev wiki, "NES 2.0 Mapper 547", Character Translation Operation, the code comment on `row` and `col`.
+- **Says**: "row" and "col" are the first and second 7-bit JIS X 0208 code byte, "each minus the $21 offset", before they are
+  packed into 32-column thirds and 16-row sixths. The page table's own comments count from $20 ("JIS X 0208 rows $20-$4F.
+  $20 is not a valid row number.").
+- **Shown**: with $20 subtracted, the student-number screen of all four QTa games reads right ("受講者番号を入力して下さい。"
+  with the digits 0-9 below it); with $21 subtracted the same screens show unrelated kanji, kana
+  and symbols (seen on Sansu 5 Nen (Jou) and 6 Nen (Jou)). The games write the JIS row to $DD00 and the column to $DC00, as
+  the register list says (seen by logging the games' writes: "RAM" is written as $2352, $2341, $234D).
+- **Evidence**:
+  - The four mapper 547 games of the No-Intro NES set (NHK Gakuen - Space School - Sansu 5 Nen (Jou), 6 Nen (Ge), 6 Nen (Jou),
+    Idemitsu - Space College), black-box: `NesTest shot "<game>.zip" 600 out.png`; change the offset in
+    `Mapper547.KanjiTile` to $21 and rebuild to see the other picture.
+  - `NesTest mappertest` (case "547 QTa kanji translation and IRQ" holds the $20 rule; with $21 five of its checks fail).
+- **Proposed correction**: "`row` and `col` are the first and second 7-bit JIS X 0208 code byte, respectively, each minus
+  $20 (so that the 32-column and 16-row groups start at $20, as the page table's comments count them)."
+- **In BeamRacer**: `src/NesCore/Mappers/Mapper547.cs` (`KanjiTile`); clean-room note in `docs/cleanroom/SPEC.md` section 7b.
+- **Confidence**: confirmed (four games' screens read right with $20; two checked with $21 do not).
+- **Status**: drafted (2026-12-28).
+
+---
+
 ## FDS BIOS: which loads below $2000 are kept
 
 - **Document**: NESdev wiki, "FDS BIOS", the file load ("dummy" loads).

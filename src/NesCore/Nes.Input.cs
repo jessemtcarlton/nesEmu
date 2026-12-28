@@ -13,6 +13,8 @@ public sealed partial class Nes
     /// <summary>The Data Recorder behind the Family BASIC keyboard; the host inserts tapes and works the deck.</summary>
     public readonly FamilyTape Tape;
     bool _mic;
+    /// <summary>The microphone key is held this frame (the Famicom's player-2 microphone, also the Karaoke Studio unit's).</summary>
+    public bool MicrophoneOn => _mic;
 
     [NonState] InputConfig _inputConfig;
     /// <summary>The last block passed to <see cref="ApplyInput"/> (raw, before turbo expansion).</summary>
