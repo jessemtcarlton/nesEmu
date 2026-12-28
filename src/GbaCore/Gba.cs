@@ -243,7 +243,9 @@ public sealed partial class Gba
         Cpu.IrqLine = line;
     }
 
-    /// <summary>Cycles from an interrupt request to the first instruction boundary where the CPU can take it.</summary>
+    /// <summary>Cycles from an interrupt request to the first instruction boundary where the CPU can take it: the TRM's
+    /// Tsyncmin ("Minimum interrupt latencies": Tsyncmin + Tfiq = 5 cycles, Tfiq = 2; Tsyncmax is 4). Not measured on a
+    /// console; the games above need at least 1.</summary>
     internal const int IrqSyncCycles = 3;
     /// <summary>The cycle from which the CPU takes the pending IRQ.</summary>
     long _irqReadyAt;

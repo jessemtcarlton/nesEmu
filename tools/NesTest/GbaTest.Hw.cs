@@ -66,6 +66,33 @@ static partial class GbaTest
             HwCheck(g.Read32(0x03006200, false) == 1, $"a VCOUNT = 160 poll gets past a VBlank IRQ whose handler outlasts the vertical blank ({(frames < 60 ? frames + " frames" : "never")})");
         }
 
+        // The synchronizer's count is the ARM7TDMI TRM's minimum (Tsyncmin = 3: "Minimum interrupt latencies", Tsyncmin + Tfiq =
+        // 5 cycles, Tfiq = 2): after a timer 0 overflow request, 1-cycle instructions from IWRAM keep running for 3 cycles
+        // before the IRQ is taken. BeamRacer's model of the TRM figure; not measured on a console (unverified)
+        {
+            var g = NewBiosGba(bios);
+            const uint code = 0x03007000;
+            g.Write32(code, 0xE3A05000, false); // mov r5, #0
+            for (uint i = 1; i <= 200; i++) g.Write32(code + i * 4, 0xE2855001, false); // add r5, r5, #1
+            g.Write32(code + 201 * 4, 0xEAFFFFFE, false); // b .
+            g.Write16(0x04000200, 8, false); // IE: timer 0
+            g.Write16(0x04000208, 1, false);
+            g.Write16(0x04000100, 0xFFC0, false); // overflow after 64 counts
+            var c = g.Cpu;
+            c.T = false; c.I = false;
+            c.Jump(code);
+            g.Write16(0x04000102, 0x00C0, false); // start, IRQ, prescaler 1
+            int atRequest = -1, atEntry = -1;
+            for (int i = 0; i < 1000 && atEntry < 0; i++)
+            {
+                g.StepInstruction();
+                if (atRequest < 0 && (g.PeekByte(0x04000202) & 8) != 0) atRequest = (int)c.R[5];
+                if (c.Mode == Arm7.ModeIrq) atEntry = (int)c.R[5];
+            }
+            int ran = atEntry - atRequest;
+            HwCheck(atRequest >= 0 && ran == 3, $"after an IRQ request the 1-cycle instructions that start in the next 3 cycles still run ({(atRequest < 0 ? "no request" : ran.ToString())})");
+        }
+
         // IntrWait: while it waits, r12 = 04000000h and r11 = 1Fh, and 16 bytes are kept below the caller's stack pointer
         // (Bubble Bobble - Old & New and Elevator Action - Old & New store through r12; Tennis no Ouji-sama 2004 reads a word
         // of that frame)

@@ -294,6 +294,38 @@ sources in `docs/cleanroom/FMTOWNS.md`).
 
 ---
 
+## GBA: reads from 10000000h up
+
+- **Document**: GBATEK, "GBA Memory Map" (problemkaputt.de/gbatek-gba-memory-map.htm) and "GBA Unpredictable Things"
+  (problemkaputt.de/gbatek-gba-unpredictable-things.htm).
+- **Says**: the memory map lists "10000000-FFFFFFFF Not used (upper 4bits of address bus unused)", which reads as the
+  addresses repeating 00000000h-0FFFFFFFh; "Unpredictable Things" says that accessing 10000000h-FFFFFFFFh "returns the
+  recently pre-fetched opcode" (open bus). The two do not agree, and neither says what writes there do.
+- **Shown**: three games need different answers, so neither statement alone fits them. Hello Kitty Collection - Miracle
+  Fashion Maker's heap allocator merges free blocks without checking for the end of the list: it reads block 0's fields
+  from the BIOS region (the BIOS latch, E55EC002h after an IRQ, as GBATEK's BIOS section describes) and follows that pointer
+  until [pointer + 1Ch] reads 0. Every opcode the BIOS latch can hold is E0000000h or above, so with open bus the loop never
+  ends and the game stays black; with the upper 4 bits ignored, E55EC01Eh is palette RAM, still 0, and the game runs. Duel
+  Masters (Japan) takes a pointer from past the end of a ROM table (E8400804h) and reads script bytes through it: with the
+  upper bits ignored they are ROM data at 08400804h and the game goes black after its name entry; with open bus it plays
+  on. The Powerpuff Girls - Mojo Jojo A-Go-Go starts its sound driver with a null work area, so it reads and writes
+  through the BIOS latch (E3A02004h after a SWI): with the upper bits ignored the writes land in IWRAM and the game goes
+  black entering the first level; if those reads return 0 (writes dropped) it resets; with open bus it plays on. Seen by
+  running the games with each rule on the built-in BIOS, whose BIOS latch values follow GBATEK (Duel Masters and The
+  Powerpuff Girls were also seen to break on the console's BIOS with the upper bits ignored).
+- **Evidence**: the three games in `NesTest gbatest --part library` (Hello Kitty Collection is the one game still black at
+  30, 40 and 60 s); the rule is in one place (`Gba.Bus.cs`, the `default` cases of the read and write switches), so each
+  variant is a one-line change to try.
+- **Proposed correction**: none yet. At most: "Which of the two applies is not settled; games have been found that need
+  E5xxxxxxh to read 0 (or palette RAM) and others that need E3xxxxxxh not to reach IWRAM and E8xxxxxxh not to read the
+  cartridge."
+- **In BeamRacer**: open bus from 10000000h up, writes ignored (`src/GbaCore/Gba.Bus.cs`); clean-room note in
+  `docs/cleanroom/GBACORE.md`.
+- **Confidence**: open (the games disagree; no measurement on a console).
+- **Status**: drafted (2026-12-27).
+
+---
+
 ## Super FX: FMULT with Dreg = R4 writes R4
 
 - **Document**: fullsnes (nocash, problemkaputt.de/fullsnes.htm), "GSU Multiply Opcodes".
