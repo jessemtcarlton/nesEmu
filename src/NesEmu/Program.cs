@@ -23,6 +23,7 @@ static partial class Program
         double pacingSecs = 0;
         string? renderer = null, sync = null, hdr = null;
         bool approvePlugins = false;
+        int? debugServer = null, gdbServer = null;
         for (int i = 0; i < args.Length; i++)
         {
             if (args[i] == "--selftest" && i + 1 < args.Length) selfTest = args[++i];
@@ -38,6 +39,8 @@ static partial class Program
             else if (args[i] == "--renderer" && i + 1 < args.Length) renderer = args[++i];
             else if (args[i] == "--sync" && i + 1 < args.Length) sync = args[++i];
             else if (args[i] == "--hdr" && i + 1 < args.Length) hdr = args[++i];
+            else if (args[i] == "--debug-server" && i + 1 < args.Length) debugServer = MainForm.PortArg(args[++i]) ?? throw new ArgumentException("--debug-server needs a port, 1-65535");
+            else if (args[i] == "--gdb-server" && i + 1 < args.Length) gdbServer = MainForm.PortArg(args[++i]) ?? throw new ArgumentException("--gdb-server needs a port, 1-65535");
             else if (args[i] == "--approve-plugins") approvePlugins = true; // test runs: load every plugin found without asking
             else if (args[i] == "--ui-only") _uiOnly = true; // selftest: only the windows and dialogs (shots and theme audit), no cores or GPU
             else if (!args[i].StartsWith("--", StringComparison.Ordinal)) rom ??= args[i];
@@ -63,6 +66,7 @@ static partial class Program
         if (pacingSecs > 0 && rom != null) return PacingTest(form, host, rom, pacingSecs);
         if (selfTest != null) { int rc = SelfTest(form, host, selfTest, outDir ?? ".", lua, hdPack, gbRom); return rc == 0 && SelfTestFatal > 0 ? 34 : rc; }
 
+        form.Shown += (_, _) => form.StartIdeServers(debugServer, gdbServer); // MainForm.IdeDebug.cs: off unless asked for
         if (Settings.LoadError is string settingsError)
             form.Shown += (_, _) => MessageBox.Show(form, settingsError, "BeamRacer settings", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         if (rom != null) form.Shown += (_, _) => form.BeginInvoke(() => { form.OpenRom(rom); if (lua != null) host.RunLuaScript(lua); });

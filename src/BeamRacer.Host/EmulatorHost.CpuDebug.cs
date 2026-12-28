@@ -9,6 +9,7 @@ namespace NesEmu;
 public sealed partial class EmulatorHost
 {
     volatile CpuDebugSession? _cpuDebug;
+    int _cpuDebugUsers; // the debugger window, the IDE servers and strict mode share one session (EmuLock)
 
     /// <summary>The open processor debugger session, or null.</summary>
     public CpuDebugSession? CpuDebug => _cpuDebug;
@@ -22,25 +23,33 @@ public sealed partial class EmulatorHost
         if (NetplayActive) { refusal = "The debugger is not available during netplay"; return null; }
         lock (EmuLock)
         {
-            if (_cpuDebug != null) return _cpuDebug;
+            if (_cpuDebug != null) { _cpuDebugUsers++; return _cpuDebug; }
             if (!_core.IsLoaded) { refusal = "No game is running"; return null; }
             if (_core is not ICpuDebugger dbg) { refusal = "This system has no processor debugger yet"; return null; }
             _cpuDebug = new CpuDebugSession(dbg, EmuLock);
+            _cpuDebugUsers = 1;
             ResetRewind();
             return _cpuDebug;
         }
     }
 
-    /// <summary>Closes the session: the processors lose their hooks and a stopped console runs on.</summary>
-    public void CloseCpuDebug()
+    /// <summary>Gives back a session <see cref="OpenCpuDebug"/> returned: the last user closes it (the processors lose their hooks
+    /// and a stopped console runs on). A session that already ended (another game) is left alone.</summary>
+    public void CloseCpuDebug(CpuDebugSession session)
     {
-        lock (EmuLock) ReleaseCpuDebugLocked();
+        lock (EmuLock)
+        {
+            if (!ReferenceEquals(session, _cpuDebug)) return;
+            if (--_cpuDebugUsers > 0) return;
+            ReleaseCpuDebugLocked();
+        }
     }
 
     void ReleaseCpuDebugLocked()
     {
         var s = _cpuDebug;
         _cpuDebug = null;
+        _cpuDebugUsers = 0;
         s?.Release();
     }
 
