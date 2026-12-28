@@ -2,12 +2,13 @@ using NesCore;
 
 namespace NesEmu;
 
-/// <summary>Tools > Cheats: Game Genie / raw ROM / RAM-freeze code list for the current ROM (saved to &lt;rom&gt;.cht).</summary>
+/// <summary>Tools > Cheats: the running game's code list on any system (Game Genie, GameShark, Action Replay, raw ROM and RAM
+/// codes; saved to &lt;rom&gt;.cht).</summary>
 public sealed class CheatsForm : Form
 {
     readonly EmulatorHost _host;
     readonly ListView _list = new() { View = View.Details, CheckBoxes = true, FullRowSelect = true, MultiSelect = false, Dock = DockStyle.Fill, HideSelection = false };
-    readonly TextBox _code = new() { Width = 200, PlaceholderText = CheatEditing.CodeHint };
+    readonly TextBox _code = new() { Width = 200 };
     readonly TextBox _desc = new() { Width = 200, PlaceholderText = CheatEditing.DescriptionHint };
     /// <summary>The tip of the code box (selftest: the dialog's tooltips are there).</summary>
     internal string? CodeTip => _tips.GetToolTip(_code);
@@ -19,6 +20,7 @@ public sealed class CheatsForm : Form
     {
         _host = host;
         Text = CheatEditing.Title(host);
+        _code.PlaceholderText = CheatEditing.CodeHintFor(host);
         StartPosition = FormStartPosition.CenterParent;
         ClientSize = new Size(660, 380);
         MinimumSize = new Size(520, 260);
@@ -50,7 +52,7 @@ public sealed class CheatsForm : Form
         var row = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, Padding = new Padding(6) };
         // one tooltip for the dialog, disposed with it
         Disposed += (_, _) => _tips.Dispose();
-        _tips.SetToolTip(_code, CheatEditing.CodeTip);
+        _tips.SetToolTip(_code, CheatEditing.CodeTipFor(host));
         _tips.SetToolTip(_desc, CheatEditing.DescriptionTip);
         _tips.SetToolTip(add, CheatEditing.AddTip);
         _tips.SetToolTip(remove, CheatEditing.RemoveTip);
@@ -78,7 +80,7 @@ public sealed class CheatsForm : Form
         _list.KeyDown += (_, e) => { if (e.KeyCode == Keys.Delete) RemoveSelected(); };
         Refill();
 
-        if (!host.IsLoaded) { _code.Enabled = _desc.Enabled = add.Enabled = remove.Enabled = import.Enabled = paste.Enabled = browse.Enabled = false; _error.Text = CheatEditing.NoGame; }
+        if (CheatEditing.Unavailable(host) is { } why) { _code.Enabled = _desc.Enabled = add.Enabled = remove.Enabled = import.Enabled = paste.Enabled = browse.Enabled = false; _error.Text = why; }
         Theme.Apply(this);
         this.AutoScale96();
     }
@@ -118,7 +120,7 @@ public sealed class CheatsForm : Form
     {
         using var dlg = new OpenFileDialog { Filter = "Cheat files (*.cht;*.txt)|*.cht;*.txt|All files (*.*)|*.*", Title = CheatEditing.ImportTitle };
         if (dlg.ShowDialog(this) != DialogResult.OK) return;
-        var read = CheatEditing.ReadFile(dlg.FileName, out string error);
+        var read = CheatEditing.ReadFile(dlg.FileName, CheatEditing.System(_host), out string error);
         if (read == null) { _error.Text = error; return; }
         AddImported(read, Path.GetFileName(dlg.FileName));
     }
@@ -128,7 +130,7 @@ public sealed class CheatsForm : Form
 
     void BrowseDatabase()
     {
-        using var f = new CheatDbForm(RomNames());
+        using var f = new CheatDbForm(CheatEditing.System(_host), RomNames());
         if (f.ShowDialog(this) != DialogResult.OK || f.Chosen.Count == 0) return;
         var r = new CheatImportResult();
         r.Cheats.AddRange(f.Chosen);
@@ -136,11 +138,11 @@ public sealed class CheatsForm : Form
     }
 
     /// <summary>Selftest: the database browser for the loaded ROM (shown modeless by the caller).</summary>
-    public CheatDbForm CreateDatabaseForm() => new(RomNames());
+    public CheatDbForm CreateDatabaseForm() => new(CheatEditing.System(_host), RomNames());
 
     void PasteList()
     {
-        using var f = new CheatPasteForm();
+        using var f = new CheatPasteForm(CheatEditing.System(_host), CheatEditing.PasteIntroFor(_host));
         if (f.ShowDialog(this) != DialogResult.OK || f.Result == null) return;
         AddImported(f.Result, "Pasted list");
     }
@@ -159,10 +161,16 @@ public sealed class CheatPasteForm : Form
     readonly TextBox _text = new() { Multiline = true, ScrollBars = ScrollBars.Both, AcceptsReturn = true, AcceptsTab = true, WordWrap = false, Dock = DockStyle.Fill, Font = new Font(FontFamily.GenericMonospace, 9f) };
     readonly Label _info = new() { AutoSize = true, Margin = new Padding(0, 6, 12, 0), Text = CheatEditing.PasteIntro };
     readonly ToolTip _tips = Tips.Track(new ToolTip { InitialDelay = 400, AutoPopDelay = 15000 }); // the dialog's one tooltip
+    readonly NesCore.Systems.ConsoleSystem _system;
     public CheatImportResult? Result { get; private set; }
 
-    public CheatPasteForm()
+    public CheatPasteForm() : this(NesCore.Systems.ConsoleSystem.Nes, CheatEditing.PasteIntro) { }
+
+    /// <summary>The paste box for a system's codes, with the first line of text <paramref name="intro"/>.</summary>
+    public CheatPasteForm(NesCore.Systems.ConsoleSystem system, string intro)
     {
+        _system = system;
+        _info.Text = intro;
         Text = CheatEditing.PasteTitle;
         StartPosition = FormStartPosition.CenterParent;
         ClientSize = new Size(620, 400);
@@ -173,8 +181,8 @@ public sealed class CheatPasteForm : Form
         _tips.SetToolTip(ok, CheatEditing.PasteImportTip);
         _tips.SetToolTip(cancel, CheatEditing.CancelTip);
         Disposed += (_, _) => _tips.Dispose();
-        ok.Click += (_, _) => Result = CheatImport.Parse(_text.Text);
-        _text.TextChanged += (_, _) => _info.Text = CheatEditing.PastePreview(_text.Text);
+        ok.Click += (_, _) => Result = CheatImport.Parse(_text.Text, _system);
+        _text.TextChanged += (_, _) => _info.Text = CheatEditing.PastePreview(_text.Text, _system);
         var row = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, Padding = new Padding(6), FlowDirection = FlowDirection.RightToLeft };
         row.Controls.AddRange(new Control[] { cancel, ok, _info });
         Controls.Add(_text);

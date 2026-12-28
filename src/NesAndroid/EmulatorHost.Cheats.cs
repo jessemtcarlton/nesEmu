@@ -10,6 +10,7 @@ public sealed unsafe partial class EmulatorHost
     /// <summary>Loads the per-ROM cheat list. Called from LoadRom under EmuLock.</summary>
     void LoadCheats()
     {
+        Nes.Cheats.System = _core.System; // the list holds this system's codes (decoded with CheatCodes)
         var msg = NesCore.Sync.GameListFile.Load(CheatFile, t => { Nes.Cheats.LoadText(t); return true; },
             () => { Nes.Cheats.Items.Clear(); Nes.Cheats.Changed(); }, "cheat list");
         if (msg != null) Notice?.Invoke(msg);
@@ -25,6 +26,9 @@ public sealed unsafe partial class EmulatorHost
             if (msg != null) Notice?.Invoke(msg);
         }
     }
+
+    /// <summary>The system whose codes the cheat list holds (the running game's).</summary>
+    public NesCore.Systems.ConsoleSystem CheatSystem { get { lock (EmuLock) return Nes.Cheats.System; } }
 
     /// <summary>Snapshot of the cheat list for the UI thread.</summary>
     public List<Cheat> CheatSnapshot() { lock (EmuLock) return Nes.Cheats.Items.ToList(); }

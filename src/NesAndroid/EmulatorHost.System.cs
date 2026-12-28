@@ -414,6 +414,7 @@ public sealed unsafe partial class EmulatorHost
             _saveFile = SaveBase == null ? null : SaveFileFor(SaveBase, system);
             PatchStatus = file?.PatchStatus;
             LoadWatch();
+            LoadCheats(); // the game's cheat list, read with its system's codes (EmulatorHost.Cheats.cs)
             LoadCartBattery();
             UserPaused = false;
             _core.ReadSamples(_sampleBuf); // drop stale audio

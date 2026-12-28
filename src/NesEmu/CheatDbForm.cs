@@ -19,8 +19,15 @@ public sealed class CheatDbForm : Form
     /// <summary>Cheats the user chose (set when the dialog closes with OK).</summary>
     public List<Cheat> Chosen { get; } = new();
 
-    public CheatDbForm(params string?[] romNames)
+    readonly NesCore.Systems.ConsoleSystem _system;
+
+    /// <summary>The NES database.</summary>
+    public CheatDbForm(params string?[] romNames) : this(NesCore.Systems.ConsoleSystem.Nes, romNames) { }
+
+    /// <summary>The database of <paramref name="system"/>, matched to the game by <paramref name="romNames"/>.</summary>
+    public CheatDbForm(NesCore.Systems.ConsoleSystem system, params string?[] romNames)
     {
+        _system = system;
         Text = CheatEditing.DbTitle;
         StartPosition = FormStartPosition.CenterParent;
         ClientSize = new Size(820, 480);
@@ -65,7 +72,7 @@ public sealed class CheatDbForm : Form
         var credit = new Label
         {
             Dock = DockStyle.Bottom, Height = 18, Padding = new Padding(8, 0, 0, 0), ForeColor = Theme.Dim,
-            Text = CheatEditing.DbCredit,
+            Text = CheatDatabase.HasDatabase(system) ? CheatEditing.DbCredit : "The cheat database has no " + NesCore.Systems.ConsoleSystems.Name(system) + " games.",
         };
 
         Controls.Add(right);
@@ -74,7 +81,7 @@ public sealed class CheatDbForm : Form
         Controls.Add(bottom);
         CancelButton = close;
 
-        _matches = CheatDatabase.Match(romNames);
+        _matches = CheatDatabase.Match(system, romNames);
         _search.TextChanged += (_, _) => FillGames();
         _games.SelectedIndexChanged += (_, _) => FillCheats();
         _cheats.ItemChecked += (_, _) => { if (!_filling) UpdateStatus(); };
@@ -104,7 +111,7 @@ public sealed class CheatDbForm : Form
     {
         _games.BeginUpdate();
         _games.Items.Clear();
-        foreach (var g in CheatEditing.DbGames(_matches, _search.Text)) _games.Items.Add(new GameItem(g, g.Name));
+        foreach (var g in CheatEditing.DbGames(_matches, _search.Text, _system)) _games.Items.Add(new GameItem(g, g.Name));
         _games.EndUpdate();
         if (_games.Items.Count > 0) _games.SelectedIndex = 0; else FillCheats();
     }

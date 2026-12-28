@@ -228,6 +228,35 @@ static partial class SelfTest
         Check(clear, $"{tag} audio viewer: closing clears the mutes");
     }
 
+    /// <summary>Tools > Cheats on the Game Boy: offered, the window hints the Game Boy's codes, a GameShark code writes the RAM
+    /// before each frame, and removing it leaves the list as it was.</summary>
+    static void GameBoyCheatChecks(EmulatorHost h, TestUi ui)
+    {
+        Check(ToolWindows.Offered(ToolWindow.Cheats, h) && CheatEditing.System(h) == NesCore.Systems.ConsoleSystem.GameBoy,
+            "cheats on the Game Boy: offered, and the list reads the Game Boy's codes");
+        var w = new CheatsWindow(h, ui);
+        w.Show();
+        Pump();
+        Check(w.CodeBox.Watermark == NesCore.CheatCodes.Hint(NesCore.Systems.ConsoleSystem.GameBoy), $"cheats on the Game Boy: the code box hints {w.CodeBox.Watermark}");
+        int before = CheatEditing.List(h).Length;
+        w.CodeBox.Text = "01A520C0";
+        w.DescriptionBox.Text = "selftest gb";
+        w.Add();
+        var added = CheatEditing.List(h).FirstOrDefault(c => c.Description == "selftest gb");
+        Check(added != null && w.Error.Length == 0, $"cheats on the Game Boy: a GameShark code is added ({added?.Describe()}{w.Error})");
+        if (added != null)
+        {
+            if (!added.Enabled) CheatEditing.SetEnabled(h, added, true);
+            WaitFrames(h, 3);
+            byte held;
+            lock (h.EmuLock) held = h.Core.Memory.First(m => m.Kind == NesCore.Systems.MemoryKind.Bus).Peek(0xC020);
+            CheatEditing.Remove(h, added);
+            Check(held == 0xA5 && CheatEditing.List(h).Length == before, $"cheats on the Game Boy: the code holds C020h (${held:X2}) and is removed");
+        }
+        w.Close();
+        Pump();
+    }
+
     /// <summary>The processor debugger on the Game Boy (dmg-acid2 next to the NES test ROM).</summary>
     static void CpuDebuggerChecks(AppSession session, AppCommands commands, TestUi ui, List<MenuNode> menus, string rom)
     {
@@ -235,6 +264,7 @@ static partial class SelfTest
         if (!File.Exists(gb)) { Console.WriteLine("selftest: processor debugger skipped (no testroms/gb/acid2/dmg-acid2.gb)"); return; }
         if (!commands.OpenGame(gb)) { Check(false, "processor debugger: dmg-acid2.gb opens"); return; }
         var h = session.Host;
+        GameBoyCheatChecks(h, ui);
         var node = menus.SelectMany(m => m.All()).FirstOrDefault(n => n.Text == "_Debugger…");
         Check(node != null && node.Visible?.Invoke() != false && ToolWindows.Offered(ToolWindow.Debugger, h), "processor debugger: Debug > Debugger is offered on the Game Boy");
         var w = new CpuDebuggerWindow(h, ui);

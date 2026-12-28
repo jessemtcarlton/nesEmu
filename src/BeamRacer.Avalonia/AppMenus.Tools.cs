@@ -18,8 +18,8 @@ static partial class AppMenus
         var host = c.Session.Host;
         yield return new MenuNode
         {
-            Text = "_Cheats…", Systems = SystemScope.Nes, Click = () => c.Ui.ShowTool(ToolWindow.Cheats), Enabled = () => !host.Hardcore,
-            DisabledReason = () => HardcoreOff, Description = "Game Genie and RAM codes for this game.",
+            Text = "_Cheats…", Click = () => c.Ui.ShowTool(ToolWindow.Cheats), Enabled = () => !host.Hardcore,
+            DisabledReason = () => HardcoreOff, Description = CheatEditing.MenuTip,
         };
         yield return new MenuNode
         {
@@ -121,7 +121,8 @@ static class ToolWindows
     /// <summary>The running core has what the window reads.</summary>
     public static bool Offered(ToolWindow tool, EmulatorHost host) => tool switch
     {
-        ToolWindow.Cheats or ToolWindow.Tas => host.NesActive,
+        ToolWindow.Cheats => true, // every system (the window says when there is no game)
+        ToolWindow.Tas => host.NesActive,
         ToolWindow.Tiles => host.Core is ISpriteInspector and ITileInspector and IPaletteInspector,
         ToolWindow.Layers => host.Core is ILayerInspector,
         ToolWindow.Debugger => host.NesActive || host.Core is NesCore.Inspect.Cpu.ICpuDebugger,

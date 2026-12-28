@@ -10,6 +10,7 @@ public sealed partial class EmulatorHost
     /// <summary>Loads the per-ROM cheat file (next to the battery saves). Called from LoadRom under EmuLock.</summary>
     void LoadCheats()
     {
+        Nes.Cheats.System = _core.System; // the list holds this system's codes (decoded with CheatCodes)
         var msg = NesCore.Sync.GameListFile.Load(CheatPath, t => { Nes.Cheats.LoadText(t); return true; },
             () => { Nes.Cheats.Items.Clear(); Nes.Cheats.Changed(); }, "cheat list");
         if (msg != null) Notice?.Invoke(msg);
