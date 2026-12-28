@@ -162,6 +162,11 @@ static partial class AppMenus
         var input = InputMenu(c);
 
         var tools = new MenuNode { Text = "_Tools" };
+        tools.Items.Add(new MenuNode
+        {
+            Text = "_Lua Script Window…", Click = () => c.Ui.ShowTool(ToolWindow.Lua), Shortcut = () => "Ctrl+L", Enabled = () => !host.Hardcore,
+            DisabledReason = () => " - off in hardcore mode", Description = LuaScriptModel.MenuTip,
+        });
         tools.Items.Add(new MenuNode { Text = "Run a _Lua script…", Click = c.Ui.OpenLuaDialog, Enabled = () => !host.Hardcore });
         tools.Items.Add(new MenuNode { Text = "_Restart the Lua script", Click = c.RestartLua, Enabled = () => c.LuaPath != null && !host.Hardcore });
         tools.Items.Add(new MenuNode { Text = "_Stop the Lua script", Click = c.StopLua, Enabled = () => host.Lua.Running });
@@ -173,7 +178,7 @@ static partial class AppMenus
         var help = new MenuNode { Text = "_Help" };
         help.Items.Add(new MenuNode { Text = "BeamRacer _help…", Click = () => c.Ui.ShowHelp(""), Shortcut = () => "F1" }); // HelpWindow.cs, offline
         help.Items.Add(new MenuNode { Text = "_About BeamRacer", Click = () => c.Ui.Status($"{NesCore.BuildInfo.Line}, cross-platform preview on {Environment.OSVersion.Platform}, {s.Host.AudioInfo}") });
-        return [file, emu, view, input, tools, DebugMenu(c), NetplayMenu(c), help];
+        return [file, emu, MediaMenu(c), view, input, tools, DebugMenu(c), NetplayMenu(c), help];
     }
 
     /// <summary>View &gt; TV frame: the styles, the glass, and the handheld games' own frame (shell colour, backlight), as the
@@ -378,6 +383,45 @@ static partial class AppMenus
         m.Items.Add(new MenuNode { Text = U(GbSensorsModel.MotionItem), Systems = SystemScope.GameBoy, Checked = () => p.TiltControllerMotion, Click = c.ToggleTiltMotion, Description = GbSensorsModel.MotionTip });
         m.Items.Add(new MenuNode { Text = U(GbSensorsModel.LevelItem), Systems = SystemScope.GameBoy, Click = () => c.Session.Host.PadMotion.RequestLevel(), Description = "Hold the controller the way you want to play, then choose this." });
         return m;
+    }
+
+    /// <summary>Media: the running game's drives (MediaMenuModel, shared with the Windows app's Media and Disk menus), and the
+    /// Famicom Disk System's sides first, which the Windows app has in its NES Disk menu. Shown while the game has either.</summary>
+    static MenuNode MediaMenu(AppCommands c)
+    {
+        var h = c.Session.Host;
+        // the model's & before an access key becomes Avalonia's _ (a name's own _ doubled, its doubled & single)
+        static string U(string t) => t.Replace("_", "__", StringComparison.Ordinal).Replace("&&", "\0", StringComparison.Ordinal).Replace('&', '_').Replace("\0", "&", StringComparison.Ordinal);
+        static MenuNode Node(MediaMenuItem it)
+        {
+            if (it.IsSeparator) return MenuNode.Separator();
+            bool on = it.Checked, enabled = it.Enabled;
+            var n = new MenuNode { Text = U(it.Text), Click = it.Click, Checked = on ? () => true : null, Enabled = () => enabled };
+            if (it.Items != null) foreach (var sub in it.Items) n.Items.Add(Node(sub));
+            return n;
+        }
+        async void Revert(int slot)
+        {
+            if (MediaMenuModel.RevertRefusal(h) is { } no) { c.Ui.Status(no); return; }
+            if (MediaMenuModel.RevertQuestion(h, slot) is { } q && await c.Ui.Ask(MediaMenuModel.RevertTitle, q).ConfigureAwait(true)) c.Ui.Status(MediaMenuModel.Revert(h, slot));
+        }
+        IEnumerable<MenuNode> Items()
+        {
+            var list = new List<MenuNode>();
+            if (h.DiskSides > 0)
+            {
+                foreach (var it in MediaMenuModel.Fds(h)) list.Add(Node(it));
+                list[^1] = new MenuNode { Text = list[^1].Text, Click = list[^1].Click, Enabled = list[^1].Enabled, Shortcut = () => c.Session.Map.HotkeyText(Hotkey.SwitchDiskSide) is { Length: > 0 } k ? k : null };
+            }
+            var bay = MediaMenuModel.Bay(h, c.Ui.Status, Revert);
+            if (list.Count > 0 && bay.Count > 0) list.Add(MenuNode.Separator());
+            list.AddRange(bay.Select(Node));
+            return list;
+        }
+        return new MenuNode
+        {
+            Text = "_Media", Dynamic = Items, FillOnOpen = true, Visible = () => h.MediaBay != null || h.DiskSides > 0, Description = MediaMenuModel.MenuTip,
+        };
     }
 
     /// <summary>Netplay, as the Windows app's menu.</summary>

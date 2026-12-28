@@ -1,4 +1,3 @@
-using System.Globalization;
 using MusicCore.Studio;
 using MusicCore.Studio.Midi;
 using NesCore.ChipStudio;
@@ -12,7 +11,7 @@ namespace NesEmu.ChipStudio;
 /// </summary>
 sealed class MidiImportForm : Form
 {
-    const int MaxRows = 48;
+    const int MaxRows = ChipToolsModel.MidiMaxRows;
     readonly MidiFile _midi;
     readonly List<(ChipKind Kind, int Variant)> _chips;
     readonly List<MidiPart> _parts;
@@ -36,23 +35,21 @@ sealed class MidiImportForm : Form
         ShowIcon = false;
         StartPosition = FormStartPosition.CenterParent;
         ClientSize = new Size(760, 560);
-        foreach (var (k, v) in _chips)
-            foreach (var t in ChipDriver.Layout(k, v)) _trackNames.Add($"{SoundChips.Name(k, v)}: {t.Name}");
+        _trackNames.AddRange(ChipToolsModel.TrackChoices(_chips).Skip(2));
         var table = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, AutoScroll = true, Padding = new Padding(6) };
         table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 60));
         table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 40));
         int row = 0;
         foreach (var p in _parts.Take(MaxRows))
         {
-            string text = string.Create(CultureInfo.InvariantCulture,
-                $"{(p.Name.Length > 0 ? p.Name : "Track " + p.Track)}, channel {p.Channel + 1}{(p.Drums ? " (drums)" : "")}: {p.Notes.Count} notes, {Cell.NoteText(Cell.NoteOfKey(p.LowKey))} to {Cell.NoteText(Cell.NoteOfKey(p.HighKey))}, {p.Polyphony} at once");
+            string text = ChipToolsModel.PartText(p);
             table.Controls.Add(new Label { Text = text, AutoSize = true, Anchor = AnchorStyles.Left }, 0, row);
             var map = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Dock = DockStyle.Fill };
             map.Items.Add("Auto");
             map.Items.Add("Leave out");
             foreach (var t in _trackNames) map.Items.Add(t);
             map.SelectedIndex = 0;
-            _tips.SetToolTip(map, "Where the part plays: Auto (by range), Leave out, or a track.");
+            _tips.SetToolTip(map, ChipToolsModel.MidiMapTip);
             _maps.Add(map);
             table.Controls.Add(map, 1, row);
             row++;
@@ -63,16 +60,16 @@ sealed class MidiImportForm : Form
         preview.Click += (_, _) => Make();
         opts.Controls.AddRange([new Label { Text = "Rows a beat", AutoSize = true, Anchor = AnchorStyles.Left }, _rowsPerBeat,
             new Label { Text = "Transpose", AutoSize = true, Anchor = AnchorStyles.Left }, _transpose, preview,
-            new Label { Text = string.Create(CultureInfo.InvariantCulture, $"{midi.Notes.Count} notes, {(midi.Notes.Count > 0 ? midi.Notes.Max(n => n.End) : 0):0.0} s, {midi.Bpm:0} BPM"), AutoSize = true, Anchor = AnchorStyles.Left }]);
+            new Label { Text = ChipToolsModel.MidiText(midi), AutoSize = true, Anchor = AnchorStyles.Left }]);
         var buttons = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(6) };
         var ok = new Button { Text = "Import", AutoSize = true, DialogResult = DialogResult.OK };
         var cancel = new Button { Text = "Cancel", AutoSize = true, DialogResult = DialogResult.Cancel };
         ok.Click += (_, _) => Make();
-        _tips.SetToolTip(preview, "Transcode with these choices and show the report.");
-        _tips.SetToolTip(ok, "Make the song and open it in the studio.");
-        _tips.SetToolTip(cancel, "Close without importing.");
-        _tips.SetToolTip(_rowsPerBeat, "Rows a quarter note (4: a row is a sixteenth).");
-        _tips.SetToolTip(_transpose, "Semitones added to every melodic note.");
+        _tips.SetToolTip(preview, ChipToolsModel.MidiPreviewTip);
+        _tips.SetToolTip(ok, ChipToolsModel.MidiImportTip);
+        _tips.SetToolTip(cancel, ChipToolsModel.MidiCancelTip);
+        _tips.SetToolTip(_rowsPerBeat, ChipToolsModel.MidiRowsTip);
+        _tips.SetToolTip(_transpose, ChipToolsModel.MidiTransposeTip);
         Disposed += (_, _) => _tips.Dispose();
         buttons.Controls.AddRange([cancel, ok]);
         AcceptButton = ok;
@@ -94,17 +91,9 @@ sealed class MidiImportForm : Form
     /// <summary>Transcodes with the dialog's choices (the selftest calls it).</summary>
     internal void Make()
     {
-        var o = new TranscodeOptions { RowsPerBeat = (int)_rowsPerBeat.Value, Transpose = (int)_transpose.Value };
-        for (int i = 0; i < _maps.Count; i++)
-        {
-            int sel = _maps[i].SelectedIndex;
-            if (sel == 1) o.Tracks[_parts[i].Index] = [];
-            else if (sel >= 2) o.Tracks[_parts[i].Index] = [sel - 2];
-        }
-        var (song, rep) = MidiTranscoder.Transcode(_midi, _chips, o);
-        if (song.Title.Length == 0) song.Title = _name;
+        var (song, summary, report) = ChipToolsModel.Transcode(_midi, _chips, _parts, [.. _maps.Select(m => m.SelectedIndex)], (int)_rowsPerBeat.Value, (int)_transpose.Value, _name, "\r\n");
         Result = song;
-        Summary = $"MIDI: {rep.NotesPlaced} of {rep.NotesIn} notes placed, {rep.NotesDropped} left out, {rep.NotesTransposed} moved by octaves";
-        _report.Text = Summary + "\r\n" + string.Join("\r\n", rep.Lines);
+        Summary = summary;
+        _report.Text = report;
     }
 }

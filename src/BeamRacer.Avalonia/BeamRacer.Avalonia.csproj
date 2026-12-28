@@ -25,6 +25,11 @@
   <ItemGroup>
     <ProjectReference Include="..\BeamRacer.Host\BeamRacer.Host.csproj" />
   </ItemGroup>
+  <!-- the selftest's Sega CD disc (BeamRacer's own 68000 programs), shared with BeamRacer.exe's selftest and NesTest -->
+  <ItemGroup>
+    <Compile Include="..\..\tools\NesTest\Asm68k.cs" Link="SelfTest\Asm68k.cs" />
+    <Compile Include="..\..\tools\NesTest\SegaCdTestDisc.cs" Link="SelfTest\SegaCdTestDisc.cs" />
+  </ItemGroup>
   <!-- the Atari consoles: a plugin built into the app from source, registered at start-up (docs/PLUGINS.md), as in BeamRacer.exe -->
   <ItemGroup><AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute"><_Parameter1>BeamRacerPlugin</_Parameter1><_Parameter2>AtariCore</_Parameter2></AssemblyAttribute></ItemGroup>
   <ItemGroup>

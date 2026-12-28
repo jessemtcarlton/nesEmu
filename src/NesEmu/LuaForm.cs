@@ -1,4 +1,3 @@
-using NesCore.Scripting;
 using NesEmu.Controls;
 
 namespace NesEmu;
@@ -10,10 +9,8 @@ namespace NesEmu;
 /// </summary>
 public sealed class LuaForm : Form
 {
-    const string UntitledName = "untitled.lua";
-    const string NewScript = "-- New script: runs once per frame. F5 = save & run.\n\nwhile true do\n  gui.text(8, 8, \"frame \" .. emu.framecount())\n  emu.frameadvance()\nend\n";
-
     readonly EmulatorHost _host;
+    readonly LuaScriptModel _model;
     readonly Settings _settings;
     readonly ComboBox _path = new() { Dock = DockStyle.Fill, DropDownStyle = ComboBoxStyle.DropDown };
     readonly LuaEditor _editor = new() { Dock = DockStyle.Fill };
@@ -25,20 +22,16 @@ public sealed class LuaForm : Form
     readonly SplitContainer _split = new() { Dock = DockStyle.Fill, Orientation = Orientation.Horizontal, SplitterWidth = 5 };
     readonly ToolStripLabel _status = new() { Alignment = ToolStripItemAlignment.Right };
     readonly ToolStripLabel _caret = new() { Alignment = ToolStripItemAlignment.Right, ForeColor = Theme.Dim };
-    readonly ToolStripButton _auto = new("Auto-reload") { CheckOnClick = true, ToolTipText = "Restart the script when its file changes on disk (an external editor saved it)" };
-    readonly ToolStripButton _shot = new("Overlay in screenshots") { CheckOnClick = true, ToolTipText = "Burn the script's drawing into screenshots" };
+    readonly ToolStripButton _auto = new("Auto-reload") { CheckOnClick = true, ToolTipText = LuaScriptModel.AutoTip };
+    readonly ToolStripButton _shot = new("Overlay in screenshots") { CheckOnClick = true, ToolTipText = LuaScriptModel.OverlayTip };
     readonly System.Windows.Forms.Timer _timer = new() { Interval = 150 };
     int _version = -1;
-    DateTime _stamp, _pendingStamp;
-    /// <summary>The file in the editor (null = untitled) and the file the running script was loaded from.</summary>
-    string? _file;
-    string _loadedPath = "";
-    bool _crlf = true;
     string? _shownError;
 
     public LuaForm(EmulatorHost host, Settings settings)
     {
         _host = host; _settings = settings;
+        _model = new LuaScriptModel(host, settings);
         StartPosition = FormStartPosition.Manual;
         ClientSize = new Size(780, 640);
         MinimumSize = new Size(480, 320);
@@ -49,24 +42,24 @@ public sealed class LuaForm : Form
         ToolStripButton Btn(string text, string tip, Action a) { var b = new ToolStripButton(text) { ToolTipText = tip }; b.Click += (_, _) => a(); return b; }
         tools.Items.AddRange(new ToolStripItem[]
         {
-            Btn("New", "New script (Ctrl+N)", NewFile),
-            Btn("Open…", "Open a script and run it (Ctrl+O)", Browse),
-            Btn("Save", "Save (Ctrl+S)", () => Save()),
-            Btn("Save as…", "Save under a new name (Ctrl+Shift+S)", () => SaveAs()),
+            Btn("New", LuaScriptModel.NewTip, NewFile),
+            Btn("Open…", LuaScriptModel.OpenTip, Browse),
+            Btn("Save", LuaScriptModel.SaveTip, () => Save()),
+            Btn("Save as…", LuaScriptModel.SaveAsTip, () => SaveAs()),
             new ToolStripSeparator(),
-            Btn("▶ Save && Run", "Save the script and (re)start it (F5); an untitled script runs without saving", SaveAndRun),
-            Btn("■ Stop", "Stop the script (Shift+F5)", () => { _host.StopLuaScript(); UpdateStatus(); }),
-            Btn("Restart", "Reload the file from disk and restart it", Restart),
+            Btn("▶ Save && Run", LuaScriptModel.RunTip, SaveAndRun),
+            Btn("■ Stop", LuaScriptModel.StopTip, () => { _host.StopLuaScript(); UpdateStatus(); }),
+            Btn("Restart", LuaScriptModel.RestartTip, Restart),
             new ToolStripSeparator(),
-            Btn("Clear console", "Clear the console", () => _host.Lua.ClearConsole()),
+            Btn("Clear console", LuaScriptModel.ClearTip, () => _host.Lua.ClearConsole()),
             _auto, _shot, _status, _caret,
         });
 
         var browse = new Button { Text = "Browse…", AutoSize = true, Dock = DockStyle.Right };
         browse.Click += (_, _) => Browse();
         var tips = Tips.Of(this);
-        tips.SetToolTip(browse, "Open a script and run it (Ctrl+O).");
-        tips.SetToolTip(_path, "The script file: type a path or pick a recent one, then Enter runs it.");
+        tips.SetToolTip(browse, LuaScriptModel.OpenTip);
+        tips.SetToolTip(_path, LuaScriptModel.PathTip);
         var top = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, ColumnCount = 2, Padding = new Padding(6, 4, 6, 4) };
         top.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         top.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
@@ -105,9 +98,8 @@ public sealed class LuaForm : Form
         Load += (_, _) => { _split.SplitterDistance = Math.Max(80, (int)(_split.Height * 0.68)); };
 
         // the last script (if any) is shown in the editor, not started
-        string? last = settings.LuaRecent.FirstOrDefault(File.Exists);
-        if (_host.Lua.Running && last != null && string.Equals(_host.Lua.ScriptName, Path.GetFileName(last), StringComparison.OrdinalIgnoreCase)) { _loadedPath = last; TryStamp(last); }
-        if (last != null) LoadIntoEditor(last); else { _editor.SetCode(NewScript); _file = null; }
+        string? last = _model.Last;
+        if (last != null) { _model.Adopt(last); LoadIntoEditor(last); } else _editor.SetCode(_model.New());
         UpdateTitle();
         Tick();
     }
@@ -133,15 +125,14 @@ public sealed class LuaForm : Form
 
     void UpdateTitle()
     {
-        string name = _file != null ? Path.GetFileName(_file) : UntitledName;
-        Text = "Lua Script - " + name + (_editor.Modified ? " *" : "");
+        Text = _model.Title(_editor.Modified);
     }
 
     /// <summary>Asks to save unsaved changes. False = the user cancelled.</summary>
     bool ConfirmDiscard()
     {
         if (!_editor.Modified) return true;
-        var r = MessageBox.Show(this, $"Save changes to {(_file != null ? Path.GetFileName(_file) : UntitledName)}?", "Lua Script",
+        var r = MessageBox.Show(this, $"Save changes to {_model.Name}?", LuaScriptModel.WindowName,
             MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
         if (r == DialogResult.Cancel) return false;
         if (r == DialogResult.Yes) return Save();
@@ -150,10 +141,7 @@ public sealed class LuaForm : Form
 
     void LoadIntoEditor(string path)
     {
-        string text = File.ReadAllText(path);
-        _crlf = text.Contains("\r\n") || !text.Contains('\n');
-        _editor.SetCode(text);
-        _file = path;
+        _editor.SetCode(_model.Read(path));
         _path.Text = path;
         UpdateTitle();
     }
@@ -163,9 +151,9 @@ public sealed class LuaForm : Form
     {
         if (path.Length == 0) { Browse(); return; }
         if (!File.Exists(path)) { _host.Lua.Print("File not found: " + path); return; }
-        if (!(_file != null && string.Equals(Path.GetFullPath(path), Path.GetFullPath(_file), StringComparison.OrdinalIgnoreCase) && !_editor.Modified))
+        if (!_model.Holds(path, _editor.Modified))
         {
-            if (!ConfirmDiscard()) { _path.Text = _file ?? ""; return; }
+            if (!ConfirmDiscard()) { _path.Text = _model.File ?? ""; return; }
             try { LoadIntoEditor(path); }
             catch (Exception ex) { _host.Lua.Print("Cannot read script: " + ex.Message); return; }
         }
@@ -176,9 +164,7 @@ public sealed class LuaForm : Form
     void NewFile()
     {
         if (!ConfirmDiscard()) return;
-        _editor.SetCode(NewScript);
-        _file = null;
-        _crlf = true;
+        _editor.SetCode(_model.New());
         _path.Text = "";
         UpdateTitle();
         _editor.Box.Focus();
@@ -187,7 +173,7 @@ public sealed class LuaForm : Form
     void Browse()
     {
         using var dlg = new OpenFileDialog { Filter = "Lua scripts (*.lua)|*.lua|All files|*.*", Title = "Open Lua script" };
-        try { if (_file != null && File.Exists(_file)) dlg.InitialDirectory = Path.GetDirectoryName(_file); } catch { }
+        try { if (_model.File != null && File.Exists(_model.File)) dlg.InitialDirectory = Path.GetDirectoryName(_model.File); } catch { }
         if (dlg.ShowDialog(this) != DialogResult.OK) return;
         OpenScript(dlg.FileName, run: true);
     }
@@ -195,19 +181,18 @@ public sealed class LuaForm : Form
     /// <summary>Saves the editor to its file (Save As for an untitled script). False when cancelled or failed.</summary>
     public bool Save()
     {
-        if (_file == null) return SaveAs();
-        return WriteFile(_file);
+        if (_model.File == null) return SaveAs();
+        return WriteFile(_model.File);
     }
 
     bool SaveAs()
     {
-        using var dlg = new SaveFileDialog { Filter = "Lua scripts (*.lua)|*.lua|All files|*.*", Title = "Save Lua script", DefaultExt = "lua", FileName = _file != null ? Path.GetFileName(_file) : UntitledName };
-        try { if (_file != null) dlg.InitialDirectory = Path.GetDirectoryName(_file); } catch { }
+        using var dlg = new SaveFileDialog { Filter = "Lua scripts (*.lua)|*.lua|All files|*.*", Title = "Save Lua script", DefaultExt = "lua", FileName = _model.Name };
+        try { if (_model.File != null) dlg.InitialDirectory = Path.GetDirectoryName(_model.File); } catch { }
         if (dlg.ShowDialog(this) != DialogResult.OK) return false;
         if (!WriteFile(dlg.FileName)) return false;
-        _file = dlg.FileName;
-        _path.Text = _file;
-        AddRecent(_file);
+        _path.Text = dlg.FileName;
+        AddRecent(dlg.FileName);
         UpdateTitle();
         return true;
     }
@@ -216,11 +201,7 @@ public sealed class LuaForm : Form
     {
         try
         {
-            string text = _editor.Code;
-            if (_crlf) text = text.Replace("\n", "\r\n");
-            File.WriteAllText(path, text);
-            // our own write: the auto-reload watcher must not restart the script a second time
-            if (string.Equals(path, _loadedPath, StringComparison.OrdinalIgnoreCase)) TryStamp(path);
+            _model.Write(path, _editor.Code);
             _editor.Modified = false;
             UpdateTitle();
             return true;
@@ -232,19 +213,11 @@ public sealed class LuaForm : Form
         }
     }
 
-    void TryStamp(string path)
-    {
-        try { _stamp = _pendingStamp = File.GetLastWriteTimeUtc(path); } catch { }
-    }
-
     void AddRecent(string path)
     {
-        _settings.LuaRecent.RemoveAll(p => string.Equals(p, path, StringComparison.OrdinalIgnoreCase));
-        _settings.LuaRecent.Insert(0, path);
-        if (_settings.LuaRecent.Count > 10) _settings.LuaRecent.RemoveRange(10, _settings.LuaRecent.Count - 10);
-        _settings.Save();
+        _model.AddRecent(path);
         _path.Items.Clear();
-        foreach (var p in _settings.LuaRecent) _path.Items.Add(p);
+        foreach (var p in _model.Recent) _path.Items.Add(p);
         _path.Text = path;
     }
 
@@ -253,46 +226,38 @@ public sealed class LuaForm : Form
     /// <summary>F5: save (if the script has a file) and (re)start it; an untitled script runs from the editor.</summary>
     public void SaveAndRun()
     {
-        if (_file == null)
+        if (_model.File == null)
         {
             _editor.ClearError();
             _shownError = null;
-            _host.Lua.ClearConsole();
-            _host.Lua.Print("--- " + UntitledName + " (not saved) ---");
-            _loadedPath = "";
-            _host.RunLuaCode(_editor.Code, UntitledName, null);
+            _model.RunUntitled(_editor.Code);
             UpdateStatus();
             return;
         }
         if (_editor.Modified && !Save()) return;
-        RunFile(_file);
+        RunFile(_model.File);
     }
 
     void Restart()
     {
-        if (_file == null) { SaveAndRun(); return; }
-        if (!_editor.Modified) { try { LoadIntoEditorKeepView(_file); } catch { } }
-        RunFile(_file);
+        if (_model.File == null) { SaveAndRun(); return; }
+        if (!_editor.Modified) { try { LoadIntoEditorKeepView(_model.File); } catch { } }
+        RunFile(_model.File);
     }
 
     void LoadIntoEditorKeepView(string path)
     {
-        string text = File.ReadAllText(path);
-        if (text.Replace("\r\n", "\n") == _editor.Code) return;
-        _crlf = text.Contains("\r\n") || !text.Contains('\n');
+        string text = _model.Read(path);
+        if (text == _editor.Code) return;
         _editor.SetCode(text, keepView: true);
         UpdateTitle();
     }
 
     void RunFile(string path)
     {
-        _loadedPath = path;
-        TryStamp(path);
         _editor.ClearError();
         _shownError = null;
-        _host.Lua.ClearConsole();
-        _host.Lua.Print("--- " + Path.GetFileName(path) + " ---");
-        _host.RunLuaScript(path);
+        _model.RunFile(path);
         UpdateStatus();
     }
 
@@ -302,38 +267,20 @@ public sealed class LuaForm : Form
         if (_version != lua.ConsoleVersion)
         {
             _version = lua.ConsoleVersion;
-            _console.Text = string.Join("\r\n", lua.ConsoleSnapshot());
+            _console.Text = _model.Console("\r\n");
             _console.SelectionStart = _console.TextLength;
             _console.ScrollToCaret();
         }
         UpdateStatus();
         ShowError(lua.LastError);
-        if (_auto.Checked && _loadedPath.Length > 0)
-        {
-            try
-            {
-                var t = File.GetLastWriteTimeUtc(_loadedPath);
-                if (t != _stamp)
-                {
-                    if (t == _pendingStamp) ExternalChange(); // unchanged for one more tick: the other editor finished writing
-                    else _pendingStamp = t;
-                }
-            }
-            catch { }
-        }
+        if (_model.ChangedOnDisk()) ExternalChange(); // changed, then unchanged for one more tick: the other editor finished writing
     }
 
     /// <summary>The running script's file was changed by another program: reload it into the editor (unless it has unsaved edits) and restart.</summary>
     void ExternalChange()
     {
-        string path = _loadedPath;
-        bool inEditor = _file != null && string.Equals(path, _file, StringComparison.OrdinalIgnoreCase);
-        if (inEditor && _editor.Modified)
-        {
-            TryStamp(path);
-            _host.Lua.Print("Note: " + Path.GetFileName(path) + " changed on disk, but the editor has unsaved changes: not reloaded (Save & Run uses the editor's text).");
-            return;
-        }
+        string path = _model.LoadedPath;
+        if (!_model.ExternalChange(_editor.Modified, out bool inEditor)) return;
         if (inEditor) { try { LoadIntoEditorKeepView(path); } catch { } }
         RunFile(path);
     }
@@ -344,18 +291,14 @@ public sealed class LuaForm : Form
         if (err == _shownError) return;
         _shownError = err;
         if (err == null) { _editor.ClearError(); return; }
-        if (!LuaSyntax.TryParseError(err, out string chunk, out int line, out _)) return;
-        string mine = _file != null ? Path.GetFileName(_file) : UntitledName;
-        bool same = string.Equals(chunk, mine, StringComparison.OrdinalIgnoreCase)
-                    && (_file == null ? _loadedPath.Length == 0 : string.Equals(_loadedPath, _file, StringComparison.OrdinalIgnoreCase));
-        if (same) _editor.GoToLine(line, error: true);
+        if (_model.ErrorLine(err) is int line and > 0) _editor.GoToLine(line, error: true);
     }
 
     void UpdateStatus()
     {
-        var l = _host.Lua;
-        _status.Text = l.Running ? "Running" + (l.ScriptName != null ? ": " + l.ScriptName : "") : l.Failed ? "Stopped (error)" : "Stopped";
-        _status.ForeColor = l.Running ? Theme.Green : l.Failed ? Theme.Amber : Theme.Dim;
+        var (text, colour) = _model.Status();
+        _status.Text = text;
+        _status.ForeColor = Color.FromArgb((int)colour);
     }
 
     /// <summary>Selftest screenshot: the window with the editor's text (DrawToBitmap leaves RichEdit text out).</summary>

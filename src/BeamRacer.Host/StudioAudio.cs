@@ -1,14 +1,15 @@
-namespace NesEmu.ChipStudio;
+namespace NesEmu;
 
 /// <summary>
-/// The chip studio's and the chip loop's own sound output: a thread that asks for 44 100 Hz stereo blocks and plays them at the
+/// The chip studio's and the chip loop's own sound output (both desktop apps; the device is the app's own, a WASAPI or an SDL
+/// output): a thread that asks for 44 100 Hz stereo blocks and plays them at the
 /// device's rate (linear resampling), keeping about the host's usual queue. The render callback runs on that thread: callers lock
 /// what it reads.
 /// </summary>
-sealed class StudioAudio : IDisposable
+public sealed class StudioAudio : IDisposable
 {
     const int Block = 512;
-    readonly AudioOutput _out;
+    readonly IHostAudio _out;
     readonly Action<float[]> _render;
     readonly Thread _thread;
     volatile bool _stop;
@@ -17,11 +18,13 @@ sealed class StudioAudio : IDisposable
     double _phase;
     float _lastL, _lastR;
 
-    /// <summary>Starts playing what <paramref name="render"/> writes (a block of interleaved stereo at 44 100 Hz each call).</summary>
-    public StudioAudio(Action<float[]> render)
+    /// <summary>Starts playing what <paramref name="render"/> writes (a block of interleaved stereo at 44 100 Hz each call) on the
+    /// output <paramref name="open"/> makes for a rate.</summary>
+    public StudioAudio(Func<int, IHostAudio> open, Action<float[]> render)
     {
+        ArgumentNullException.ThrowIfNull(open);
         _render = render;
-        _out = new AudioOutput(MusicCore.Studio.SoundChip.Rate);
+        _out = open(MusicCore.Studio.SoundChip.Rate);
         _thread = new Thread(Run) { IsBackground = true, Name = "Chip studio audio", Priority = ThreadPriority.AboveNormal };
         _thread.Start();
     }
@@ -31,7 +34,7 @@ sealed class StudioAudio : IDisposable
         double step = MusicCore.Studio.SoundChip.Rate / (double)_out.SampleRate;
         while (!_stop)
         {
-            if (_out.QueuedSamples >= AudioOutput.TargetSamples) { _out.Pump(); Thread.Sleep(2); continue; }
+            if (_out.QueuedSamples >= _out.TargetSamples) { _out.Pump(); Thread.Sleep(2); continue; }
             try { _render(_in); }
             catch (Exception e) when (e is InvalidOperationException or ArgumentException or IndexOutOfRangeException) { Array.Clear(_in); }
             int need = (int)Math.Ceiling(Block / step) + 2;
