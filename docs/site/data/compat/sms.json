@@ -1,9 +1,9 @@
 {
   "set": "sms",
-  "name": "Master System / Mark III (No-Intro)",
-  "date": "2026-12-20",
+  "name": "Master System / Mark III",
+  "date": "2026-12-27",
   "tool": "NesTest compat, 60 s per game, scripted input",
-  "source": "earlier NesTest compat --csv run over the three Sega 8-bit sets, imported",
+  "source": "NesTest compat --json",
   "games": [
     {
       "title": "20 em 1 (Brazil)",

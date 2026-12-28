@@ -1,9 +1,9 @@
 {
   "set": "gb",
-  "name": "Game Boy (No-Intro)",
-  "date": "2026-12-19",
+  "name": "Game Boy",
+  "date": "2026-12-27",
   "tool": "NesTest compat, 60 s per game, scripted input",
-  "source": "earlier NesTest compat --csv run, imported",
+  "source": "NesTest compat --json",
   "games": [
     {
       "title": "3 Choume no Tama - Tama and Friends - 3 Choume Obake Panic!! (Japan)",
@@ -3586,9 +3586,8 @@
     },
     {
       "title": "Pocket Camera (Japan) (Rev 1) (SGB Enhanced)",
-      "status": "unsupported",
-      "check": "unsupported",
-      "reason": "Unsupported Game Boy cartridge type 0xFC"
+      "status": "ok",
+      "check": "ok"
     },
     {
       "title": "Pocket Densha (Japan) (SGB Enhanced)",

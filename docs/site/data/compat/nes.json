@@ -1,9 +1,9 @@
 {
   "set": "nes",
-  "name": "NES / Famicom (No-Intro, headered)",
-  "date": "2026-12-19",
+  "name": "NES / Famicom",
+  "date": "2026-12-27",
   "tool": "NesTest compat, 60 s per game, scripted input",
-  "source": "earlier NesTest compat --csv run, imported",
+  "source": "NesTest compat --json",
   "games": [
     {
       "title": "'89 Dennou Kyuusei Uranai (Japan)",
@@ -22,9 +22,9 @@
     },
     {
       "title": "1943 - The Battle of Midway (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3603"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 3 frames (a fade)"
     },
     {
       "title": "1999 - Hore, Mitakotoka! Seikimatsu (Japan)",
@@ -63,15 +63,15 @@
     },
     {
       "title": "Abadox - The Deadly Inner War (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3602"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 4 frames (a fade)"
     },
     {
       "title": "Addams Family, The (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3602"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 4 frames (a fade)"
     },
     {
       "title": "Addams Family, The - Pugsley's Scavenger Hunt (USA)",
@@ -125,9 +125,9 @@
     },
     {
       "title": "Adventures of Bayou Billy, The (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3602"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 4 frames (a fade)"
     },
     {
       "title": "Adventures of Dino Riki (USA)",
@@ -166,9 +166,9 @@
     },
     {
       "title": "Adventures of Tom Sawyer (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "After Burner (Japan)",
@@ -197,9 +197,9 @@
     },
     {
       "title": "Airwolf (USA) (Acclaim)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3604"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 2 frames (a fade)"
     },
     {
       "title": "Akagawa Jirou no Yuurei Ressha (Japan)",
@@ -288,9 +288,9 @@
     },
     {
       "title": "Ankoku Shinwa - Yamato Takeru Densetsu (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3597"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 9 frames (a fade)"
     },
     {
       "title": "Anticipation (USA)",
@@ -304,9 +304,9 @@
     },
     {
       "title": "Arch Rivals - A Basketbrawl! (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3600"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 6 frames (a fade)"
     },
     {
       "title": "Archon (USA)",
@@ -325,9 +325,9 @@
     },
     {
       "title": "Arkanoid (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "Arkanoid II (Japan) (En)",
@@ -336,9 +336,9 @@
     },
     {
       "title": "Arkista's Ring (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3591"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 15 frames (a fade)"
     },
     {
       "title": "Armadillo (Japan)",
@@ -432,9 +432,9 @@
     },
     {
       "title": "Bad News Baseball (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "Bad Street Brawler (USA)",
@@ -448,9 +448,9 @@
     },
     {
       "title": "Bakushou! Star Monomane Shitennou (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3605"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 1 frames (a fade)"
     },
     {
       "title": "Bakushou!! Ai no Gekijou (Japan)",
@@ -614,9 +614,9 @@
     },
     {
       "title": "Battle of Olympus, The (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "Battle Rush - Build Up Robot Tournament (Japan) (Datach)",
@@ -646,9 +646,9 @@
     },
     {
       "title": "Battletoads (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "Battletoads-Double Dragon (USA)",
@@ -722,15 +722,15 @@
     },
     {
       "title": "Binary Land (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3600"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 6 frames (a fade)"
     },
     {
       "title": "Bio Miracle Bokutte Upa (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3600"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 6 frames (a fade)"
     },
     {
       "title": "Bio Senshi Dan - Increaser Tono Tatakai (Japan)",
@@ -774,9 +774,9 @@
     },
     {
       "title": "Bloody Warriors - Shan-Go no Gyakushuu (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3602"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 4 frames (a fade)"
     },
     {
       "title": "Blue Marlin, The (USA)",
@@ -920,15 +920,15 @@
     },
     {
       "title": "Captain Planet and the Planeteers (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3600"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 6 frames (a fade)"
     },
     {
       "title": "Captain Silver (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "Captain Skyhawk (USA) (Rev 1)",
@@ -1042,9 +1042,9 @@
     },
     {
       "title": "Chester Field - Ankoku Shin e no Chousen (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3604"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 2 frames (a fade)"
     },
     {
       "title": "Chibi Maruko-chan - Uki Uki Shopping (Japan)",
@@ -1123,9 +1123,9 @@
     },
     {
       "title": "Circus Charlie (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "City Adventure Touch - Mystery of Triangle (Japan)",
@@ -1194,9 +1194,9 @@
     },
     {
       "title": "Conan (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3602"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 4 frames (a fade)"
     },
     {
       "title": "Conflict (USA)",
@@ -1205,9 +1205,9 @@
     },
     {
       "title": "Conquest of the Crystal Palace (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "Contra (USA)",
@@ -1216,9 +1216,9 @@
     },
     {
       "title": "Contra Force (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "Cool World (USA)",
@@ -1232,15 +1232,15 @@
     },
     {
       "title": "Cosmic Wars (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3600"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 6 frames (a fade)"
     },
     {
       "title": "Cosmo Police Galivan (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "Cowboy Kid (USA)",
@@ -1379,9 +1379,9 @@
     },
     {
       "title": "Deadly Towers (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3602"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 4 frames (a fade)"
     },
     {
       "title": "Deep Dungeon III - Yuushi e no Tabi (Japan)",
@@ -1455,9 +1455,9 @@
     },
     {
       "title": "Die Hard (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3604"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 2 frames (a fade)"
     },
     {
       "title": "Dig Dug (Japan)",
@@ -1486,9 +1486,9 @@
     },
     {
       "title": "Dirty Harry (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3603"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 3 frames (a fade)"
     },
     {
       "title": "Dokuganryuu Masamune (Japan)",
@@ -1792,9 +1792,9 @@
     },
     {
       "title": "Elnark no Zaihou (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3602"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 4 frames (a fade)"
     },
     {
       "title": "Elysion (Japan)",
@@ -1833,9 +1833,9 @@
     },
     {
       "title": "Exciting Boxing (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "Exerion (Japan) (En)",
@@ -1949,9 +1949,9 @@
     },
     {
       "title": "Family Tennis (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3604"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 2 frames (a fade)"
     },
     {
       "title": "Family Trainer 10 - Rairai Kyonsees (Japan)",
@@ -1980,9 +1980,9 @@
     },
     {
       "title": "Famista '89 - Kaimaku Ban!! (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3604"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 2 frames (a fade)"
     },
     {
       "title": "Famista '90 (Japan)",
@@ -2011,9 +2011,9 @@
     },
     {
       "title": "Fantasy Zone (Japan) (Sunsoft)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3605"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 1 frames (a fade)"
     },
     {
       "title": "Fantasy Zone II - Opa-Opa no Namida (Japan)",
@@ -2187,9 +2187,9 @@
     },
     {
       "title": "Friday the 13th (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "Front Line (Japan)",
@@ -2278,9 +2278,9 @@
     },
     {
       "title": "Ganbare Goemon! - Karakuri Douchuu (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3602"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 4 frames (a fade)"
     },
     {
       "title": "Ganbare Pennant Race! (Japan)",
@@ -2304,9 +2304,9 @@
     },
     {
       "title": "Garry Kitchen's Battletank (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3602"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 4 frames (a fade)"
     },
     {
       "title": "Gauntlet (USA)",
@@ -2335,9 +2335,9 @@
     },
     {
       "title": "Gemfire (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3435"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 171 frames (a fade)"
     },
     {
       "title": "Genghis Khan (USA)",
@@ -2346,9 +2346,9 @@
     },
     {
       "title": "Genpei Touma Den - Computer Boardgame (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3602"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 4 frames (a fade)"
     },
     {
       "title": "George Foreman's KO Boxing (USA)",
@@ -2357,9 +2357,9 @@
     },
     {
       "title": "Getsu Fuuma Den (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3600"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 6 frames (a fade)"
     },
     {
       "title": "Ghost Lion (USA)",
@@ -2373,9 +2373,9 @@
     },
     {
       "title": "Ghostbusters II (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3581"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 25 frames (a fade)"
     },
     {
       "title": "Ghosts'n Goblins (USA)",
@@ -2384,9 +2384,9 @@
     },
     {
       "title": "Ghoul School (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "Gimmi a Break - Shijou Saikyou no Quiz Ou Ketteisen (Japan)",
@@ -2410,9 +2410,9 @@
     },
     {
       "title": "Goal! (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3602"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 4 frames (a fade)"
     },
     {
       "title": "Goal! Two (USA)",
@@ -2466,15 +2466,15 @@
     },
     {
       "title": "Goonies (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3603"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 3 frames (a fade)"
     },
     {
       "title": "Goonies II, The (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "Gorby no Pipeline Daisakusen (Japan)",
@@ -2498,9 +2498,9 @@
     },
     {
       "title": "Gradius (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "Gradius II (Japan) (En)",
@@ -2519,9 +2519,9 @@
     },
     {
       "title": "Great Deal (Japan) (En)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3604"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 2 frames (a fade)"
     },
     {
       "title": "Great Waldo Search, The (USA)",
@@ -2535,9 +2535,9 @@
     },
     {
       "title": "Gremlins 2 - The New Batch (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "Guardian Legend, The (USA)",
@@ -2561,9 +2561,9 @@
     },
     {
       "title": "Gun.Smoke (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3600"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 6 frames (a fade)"
     },
     {
       "title": "Gunhed - Aratanaru Tatakai (Japan)",
@@ -2597,9 +2597,9 @@
     },
     {
       "title": "Hana no Star Kaidou (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3603"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 3 frames (a fade)"
     },
     {
       "title": "Hanjuku Hero (Japan)",
@@ -2633,9 +2633,9 @@
     },
     {
       "title": "Heisei Tensai Bakabon (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3602"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 4 frames (a fade)"
     },
     {
       "title": "Hello Kitty no Ohanabatake (Japan)",
@@ -2754,9 +2754,9 @@
     },
     {
       "title": "Home Alone 2 - Lost in New York (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "Honoo no Toukyuuji - Dodge Danpei (Japan)",
@@ -2835,9 +2835,9 @@
     },
     {
       "title": "Hyper Sports (Japan) (Rev 1)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "I Love Softball (Japan)",
@@ -2914,9 +2914,9 @@
     },
     {
       "title": "Ikari III - The Rescue (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3569"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 37 frames (a fade)"
     },
     {
       "title": "Ikari Warriors (USA) (Rev 1)",
@@ -2975,9 +2975,9 @@
     },
     {
       "title": "Indora no Hikari (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3603"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 3 frames (a fade)"
     },
     {
       "title": "Infiltrator (USA)",
@@ -3046,21 +3046,21 @@
     },
     {
       "title": "Jack Nicklaus' Greatest 18 Holes of Major Championship Golf (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3602"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 4 frames (a fade)"
     },
     {
       "title": "Jackal (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "Jackie Chan's Action Kung Fu (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3596"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 10 frames (a fade)"
     },
     {
       "title": "Jajamaru Gekimaden - Maboroshi no Kinmajou (Japan)",
@@ -3174,9 +3174,9 @@
     },
     {
       "title": "Jumbo Ozaki no Hole in One Professional (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3603"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 3 frames (a fade)"
     },
     {
       "title": "Jumpin' Kid - Jack to Mame no Ki Monogatari (Japan)",
@@ -3388,9 +3388,9 @@
     },
     {
       "title": "King Kong 2 - Ikari no Megaton Punch (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "King of Kings (Japan)",
@@ -3449,9 +3449,9 @@
     },
     {
       "title": "Konami Wai Wai World (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3600"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 6 frames (a fade)"
     },
     {
       "title": "Kouryuu Densetsu Villgust Gaiden (Japan)",
@@ -3490,9 +3490,9 @@
     },
     {
       "title": "Kung-Fu Heroes (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3602"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 4 frames (a fade)"
     },
     {
       "title": "Kunio-kun no Nekketsu Soccer League (Japan)",
@@ -3516,9 +3516,9 @@
     },
     {
       "title": "Kyoto Ryuu no Tera Satsujin Jiken (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3602"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 4 frames (a fade)"
     },
     {
       "title": "Kyouryuu Sentai Zyuranger (Japan)",
@@ -3562,9 +3562,9 @@
     },
     {
       "title": "Laser Invasion (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "Last Action Hero (USA)",
@@ -3623,9 +3623,9 @@
     },
     {
       "title": "Legendary Wings (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "Legends of the Diamond - The Baseball Championship Game (USA)",
@@ -3644,9 +3644,9 @@
     },
     {
       "title": "Life Force (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "Lion King, The (Europe)",
@@ -3860,9 +3860,9 @@
     },
     {
       "title": "Majou Densetsu II - Daimashikyou Galious (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "Maniac Mansion (Japan)",
@@ -3976,9 +3976,9 @@
     },
     {
       "title": "Meikyuu no Tatsujin - Daimeiro (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3602"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 4 frames (a fade)"
     },
     {
       "title": "Meimon! Daisan Yakyuubu (Japan)",
@@ -4002,15 +4002,15 @@
     },
     {
       "title": "Mendel Palace (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3602"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 4 frames (a fade)"
     },
     {
       "title": "Metal Gear (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3602"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 4 frames (a fade)"
     },
     {
       "title": "Metal Max (Japan)",
@@ -4034,9 +4034,9 @@
     },
     {
       "title": "Metro-Cross (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "Metroid (USA)",
@@ -4060,9 +4060,9 @@
     },
     {
       "title": "Mickey Mousecapade (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "Mickey's Adventure in Numberland (USA)",
@@ -4141,9 +4141,9 @@
     },
     {
       "title": "Mission - Impossible (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3602"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 4 frames (a fade)"
     },
     {
       "title": "Mississippi Satsujin Jiken (Japan) (Rev 1)",
@@ -4222,9 +4222,9 @@
     },
     {
       "title": "Moon Crystal (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3604"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 2 frames (a fade)"
     },
     {
       "title": "Morita Shougi (Japan)",
@@ -4268,9 +4268,9 @@
     },
     {
       "title": "Mugen Senshi Valis (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "Muppet Adventure - Chaos at the Carnival (USA)",
@@ -4329,9 +4329,9 @@
     },
     {
       "title": "Namco Classic II (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3602"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 4 frames (a fade)"
     },
     {
       "title": "Namco Prism Zone - Dream Master (Japan)",
@@ -4468,15 +4468,15 @@
     },
     {
       "title": "Ninja Gaiden II - The Dark Sword of Chaos (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "Ninja Gaiden III - The Ancient Ship of Doom (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "Ninja Hattori-kun - Ninja wa Syugyou de Gozaru no Maki (Japan)",
@@ -4485,9 +4485,9 @@
     },
     {
       "title": "Ninja Jajamaru - Ginga Daisakusen (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3593"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 13 frames (a fade)"
     },
     {
       "title": "Ninja Jajamaru-kun (Japan)",
@@ -4592,9 +4592,9 @@
     },
     {
       "title": "Onyanko Town (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3566"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 40 frames (a fade)"
     },
     {
       "title": "Operation Wolf (USA)",
@@ -4718,9 +4718,9 @@
     },
     {
       "title": "Paperboy (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3605"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 1 frames (a fade)"
     },
     {
       "title": "Paperboy 2 (USA)",
@@ -4754,9 +4754,9 @@
     },
     {
       "title": "Peepar Time (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "Penguin-kun Wars (Japan)",
@@ -4970,9 +4970,9 @@
     },
     {
       "title": "Q-bert (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3602"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 4 frames (a fade)"
     },
     {
       "title": "QIX (USA)",
@@ -5006,9 +5006,9 @@
     },
     {
       "title": "Racer Mini Yonku - Japan Cup (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "Racket Attack (USA)",
@@ -5032,9 +5032,9 @@
     },
     {
       "title": "Radac Tailor-Made (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3604"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 2 frames (a fade)"
     },
     {
       "title": "Radia Senki - Reimei Hen (Japan)",
@@ -5133,9 +5133,9 @@
     },
     {
       "title": "Robo Warrior (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3602"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 4 frames (a fade)"
     },
     {
       "title": "Robocco Wars (Japan)",
@@ -5245,9 +5245,9 @@
     },
     {
       "title": "Romance of the Three Kingdoms II (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3602"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 4 frames (a fade)"
     },
     {
       "title": "Romancia (Japan)",
@@ -5271,15 +5271,15 @@
     },
     {
       "title": "Rush'n Attack (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "Rygar (USA) (Rev 1)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "S.C.A.T. - Special Cybernetic Attack Team (USA)",
@@ -5443,9 +5443,9 @@
     },
     {
       "title": "Section-Z (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3603"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 3 frames (a fade)"
     },
     {
       "title": "Seicross (USA)",
@@ -5459,9 +5459,9 @@
     },
     {
       "title": "Seirei Gari (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3600"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 6 frames (a fade)"
     },
     {
       "title": "Seiryaku Simulation - Inbou no Wakusei - Shancara (Japan)",
@@ -5720,9 +5720,9 @@
     },
     {
       "title": "Solar Jetman - Hunt for the Golden Warpship (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "Solomon's Key (USA)",
@@ -5902,9 +5902,9 @@
     },
     {
       "title": "Stinger (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "Street Cop (USA)",
@@ -5928,9 +5928,9 @@
     },
     {
       "title": "Sukeban Deka III (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3600"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 6 frames (a fade)"
     },
     {
       "title": "Summer Carnival '92 - Recca (Japan) (En)",
@@ -5984,15 +5984,15 @@
     },
     {
       "title": "Super Mario Bros. (World)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "Super Mario Bros. 2 (USA) (Rev 1)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3602"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 4 frames (a fade)"
     },
     {
       "title": "Super Mario Bros. 3 (USA) (Rev 1)",
@@ -6126,9 +6126,9 @@
     },
     {
       "title": "Takahashi Meijin no Bugutte Honey (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3605"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 1 frames (a fade)"
     },
     {
       "title": "Takeda Shingen (Japan)",
@@ -6202,9 +6202,9 @@
     },
     {
       "title": "Tecmo Baseball (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3604"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 2 frames (a fade)"
     },
     {
       "title": "Tecmo Bowl (USA) (Rev 1)",
@@ -6213,9 +6213,9 @@
     },
     {
       "title": "Tecmo Cup - Soccer Game (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3600"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 6 frames (a fade)"
     },
     {
       "title": "Tecmo NBA Basketball (USA) (NES-BK) (Rev 1)",
@@ -6239,9 +6239,9 @@
     },
     {
       "title": "Teenage Mutant Ninja Turtles (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3603"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 3 frames (a fade)"
     },
     {
       "title": "Teenage Mutant Ninja Turtles - Tournament Fighters (USA)",
@@ -6255,9 +6255,9 @@
     },
     {
       "title": "Teenage Mutant Ninja Turtles III - The Manhattan Project (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "Tenchi o Kurau II - Shokatsu Koumei Den (Japan) (Rev 1)",
@@ -6421,9 +6421,9 @@
     },
     {
       "title": "Tokoro-san no Mamoru mo Semeru mo (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "Tom & Jerry - The Ultimate Game of Cat and Mouse! (USA)",
@@ -6437,9 +6437,9 @@
     },
     {
       "title": "Top Gun (USA) (Rev 1)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "Top Gun - The Second Mission (USA)",
@@ -6468,9 +6468,9 @@
     },
     {
       "title": "Touchdown Fever (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3605"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 1 frames (a fade)"
     },
     {
       "title": "Touhou Kenbun Roku (Japan)",
@@ -6569,15 +6569,15 @@
     },
     {
       "title": "TwinBee (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3604"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 2 frames (a fade)"
     },
     {
       "title": "TwinBee 3 - Poko Poko Daimaou (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3603"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 3 frames (a fade)"
     },
     {
       "title": "Uchuu Keibitai SDF (Japan)",
@@ -6641,9 +6641,9 @@
     },
     {
       "title": "Uncanny X-Men, The (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "Uncharted Waters (USA)",
@@ -6703,9 +6703,9 @@
     },
     {
       "title": "Vice - Project Doom (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "Videomation (USA)",
@@ -6719,9 +6719,9 @@
     },
     {
       "title": "Volleyball (USA, Europe)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3602"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 4 frames (a fade)"
     },
     {
       "title": "Wacky Races (USA)",
@@ -6730,9 +6730,9 @@
     },
     {
       "title": "Wagyan Land (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "Wagyan Land 2 (Japan)",
@@ -6836,9 +6836,9 @@
     },
     {
       "title": "Willow (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "Wily & Right no Rockboard - That's Paradise (Japan)",
@@ -6892,9 +6892,9 @@
     },
     {
       "title": "Woody Poko (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3602"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 4 frames (a fade)"
     },
     {
       "title": "World Boxing (Japan)",
@@ -6928,9 +6928,9 @@
     },
     {
       "title": "Wurm - Journey to the Center of the Earth! (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3602"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 4 frames (a fade)"
     },
     {
       "title": "WWF King of the Ring (USA)",
@@ -6974,15 +6974,15 @@
     },
     {
       "title": "Yasuda Fire & Marine - Safety Rally (Japan) (Not For Resale)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "Yie Ar Kung-Fu (Japan) (Rev 1.4)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "Yo! Noid (USA)",
@@ -7036,9 +7036,9 @@
     },
     {
       "title": "Yume Penguin Monogatari (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3601"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
     },
     {
       "title": "Zanac (USA)",
@@ -7087,9 +7087,9 @@
     },
     {
       "title": "Zombie Nation (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 3588"
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 18 frames (a fade)"
     },
     {
       "title": "Zunou Senkan Galg (Japan) (En)",
