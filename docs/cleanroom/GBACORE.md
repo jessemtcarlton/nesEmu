@@ -135,7 +135,10 @@ averages. Its code was never read or printed.
 - DMA runs to completion between CPU instructions; timers count lazily and schedule their overflows; the PPU draws a whole line
   at the start of H-blank (changes to registers in the middle of a line show on the next line; the affine reference points
   advance per line as documented); sound is run up to the present on register access and mixed at 32768 Hz.
-- Vertical mosaic is not applied to rotation / scaling backgrounds; the green swap bit is ignored; tiles past the end of BG
+- Vertical mosaic on rotation / scaling and bitmap backgrounds shows the first line of each block, as GBATEK's "Mosaic
+  Function" says (a mosaic pixel takes the colour of the upper-left pixel it covers): the line's reference point is moved
+  back by PB / PD for each line since the block began, so a reference point rewritten inside a block is not undone. The
+  green swap bit (4000002h) exchanges the green of each pixel pair of the final picture (GBATEK "Green Swap"). Tiles past the end of BG
   VRAM are transparent.
 - Multiply instructions with S set leave C unchanged (the ARM manuals call it meaningless; the single-step data shows the
   hardware's value, which depends on the multiplier's internal steps; 14288 of 2.25 million single-step tests differ only there).

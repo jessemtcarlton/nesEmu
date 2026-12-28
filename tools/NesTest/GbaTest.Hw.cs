@@ -3,7 +3,7 @@ using GbaCore;
 /// <summary>
 /// gbatest's hardware part: rules that real games showed and that are checked here with small programs: the interrupt
 /// synchronizer's delay, the BIOS's IntrWait registers and stack, the decompressors'
-/// refusal of some sources, and the refusal of a cartridge that is not a GBA game.
+/// refusal of some sources, the green swap bit, vertical mosaic on a bitmap background, and the refusal of a cartridge that is not a GBA game.
 /// </summary>
 static partial class GbaTest
 {
@@ -151,6 +151,51 @@ static partial class GbaTest
             WriteBytes(g, 0x02010000, Lz77Compress(new byte[64]));
             CallSwi(g, 0x11, 0x02010000, 0x02020000);
             HwCheck(!untouched(), "LZ77 from work RAM still decodes");
+        }
+
+        // Green swap (4000002h bit 0, GBATEK "Undocumented - Green Swap"): the final picture goes out with the green of each two
+        // neighbouring pixels exchanged
+        {
+            var g = NewBiosGba(bios);
+            g.Write32(0x03007000, 0xEAFFFFFE, false); // b .
+            var c = g.Cpu;
+            c.T = false; c.I = true;
+            c.Jump(0x03007000);
+            g.Write16(0x06000000, 0x03E0, false); // pixel 0 green
+            g.Write16(0x06000002, 0x001F, false); // pixel 1 red
+            g.Write16(0x06000004, 0x7C1F, false); // pixel 2 magenta
+            g.Write16(0x06000006, 0x03E0, false); // pixel 3 green
+            g.Write16(0x04000000, 0x0403, false); // mode 3, BG2
+            g.RunFrame();
+            var lcd = NesCore.Display.LcdColours.Widened;
+            var fb = g.FrameBuffer;
+            bool plain = fb[0] == lcd[0x03E0] && fb[1] == lcd[0x001F];
+            g.Write16(0x04000002, 1, false);
+            g.RunFrame();
+            fb = g.FrameBuffer;
+            HwCheck(plain && fb[0] == lcd[0] && fb[1] == lcd[0x03FF] && fb[2] == lcd[0x7FFF] && fb[3] == lcd[0],
+                $"green swap exchanges the green of each pixel pair ({fb[0]:X6} {fb[1]:X6} {fb[2]:X6} {fb[3]:X6})");
+        }
+
+        // Vertical mosaic on a bitmap (rotation/scaling) background: each line of a block shows the block's first line (GBATEK
+        // "Mosaic Function": a mosaic pixel has the colour of the upper-left pixel it covers)
+        {
+            var g = NewBiosGba(bios);
+            g.Write32(0x03007000, 0xEAFFFFFE, false); // b .
+            var c = g.Cpu;
+            c.T = false; c.I = true;
+            c.Jump(0x03007000);
+            ushort[] rows = [0x001F, 0x03E0, 0x7C00, 0x7FFF, 0x03FF, 0x7C1F];
+            for (int y = 0; y < rows.Length; y++) g.Write16(0x06000000 + (uint)(y * 480), rows[y], false);
+            g.Write16(0x0400000C, 0x0040, false); // BG2CNT: mosaic
+            g.Write16(0x0400004C, 0x0030, false); // BG mosaic V-size 4 lines
+            g.Write16(0x04000000, 0x0403, false); // mode 3, BG2
+            g.RunFrame();
+            var lcd = NesCore.Display.LcdColours.Widened;
+            var fb = g.FrameBuffer;
+            bool ok = true;
+            for (int y = 0; y < rows.Length; y++) ok &= fb[y * 240] == lcd[rows[y - y % 4]];
+            HwCheck(ok, $"vertical mosaic repeats a bitmap background's first line of each block ({string.Join(" ", Enumerable.Range(0, rows.Length).Select(y => (fb[y * 240] & 0xFFFFFF).ToString("X6")))})");
         }
 
         // Daigassou! Band-Brothers - Request Selection is a DS expansion cartridge (game code ZBBJ): refused, not run
