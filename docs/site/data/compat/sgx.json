@@ -9,31 +9,304 @@
       "title": "1941 - Counter Attack (Japan)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 1 frames (a fade) 256x240"
+      "reason": "one colour for the last 1 frames (a fade) 256x240",
+      "layers": {
+        "sampled": 900,
+        "layers": {
+          "VDC1 BG": {
+            "on": 83.4,
+            "shown": 93.1,
+            "drawn": 9381271,
+            "big": 713,
+            "hidden": 0
+          },
+          "VDC1 sprites": {
+            "on": 98.7,
+            "shown": 100,
+            "drawn": 2754974,
+            "big": 835,
+            "hidden": 0
+          },
+          "VDC1 sprites (behind BG)": {
+            "on": 98.7,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "VDC2 BG": {
+            "on": 83.4,
+            "shown": 70.7,
+            "drawn": 37793280,
+            "big": 703,
+            "hidden": 0
+          },
+          "VDC2 sprites": {
+            "on": 96.3,
+            "shown": 96.5,
+            "drawn": 1398566,
+            "big": 604,
+            "hidden": 0
+          },
+          "VDC2 sprites (behind BG)": {
+            "on": 96.3,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 883,
+        "bare": 900,
+        "frontFrames": 837,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "VPC priority 01b"
+        ]
+      }
     },
     {
       "title": "Aldynes - The Misson Code for Rage Crisis (Japan)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 2 frames (a fade) 256x240"
+      "reason": "one colour for the last 2 frames (a fade) 256x240",
+      "layers": {
+        "sampled": 900,
+        "layers": {
+          "VDC1 BG": {
+            "on": 73.8,
+            "shown": 86.3,
+            "drawn": 9123954,
+            "big": 662,
+            "hidden": 0
+          },
+          "VDC1 sprites": {
+            "on": 98.1,
+            "shown": 100,
+            "drawn": 1401093,
+            "big": 161,
+            "hidden": 0
+          },
+          "VDC1 sprites (behind BG)": {
+            "on": 98.1,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "VDC2 BG": {
+            "on": 45.3,
+            "shown": 60.1,
+            "drawn": 18414450,
+            "big": 408,
+            "hidden": 0
+          },
+          "VDC2 sprites": {
+            "on": 98.1,
+            "shown": 75.6,
+            "drawn": 1882874,
+            "big": 406,
+            "hidden": 0
+          },
+          "VDC2 sprites (behind BG)": {
+            "on": 98.1,
+            "shown": 87,
+            "drawn": 3158,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 664,
+        "bare": 762,
+        "frontFrames": 526,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "VPC priority 01b"
+        ]
+      }
     },
     {
       "title": "Battle Ace (Japan)",
       "status": "ok",
       "check": "ok",
-      "reason": "256x240"
+      "reason": "256x240",
+      "layers": {
+        "sampled": 900,
+        "layers": {
+          "VDC1 BG": {
+            "on": 98.3,
+            "shown": 98.6,
+            "drawn": 16508164,
+            "big": 850,
+            "hidden": 0
+          },
+          "VDC1 sprites": {
+            "on": 98.3,
+            "shown": 100,
+            "drawn": 292226,
+            "big": 64,
+            "hidden": 0
+          },
+          "VDC1 sprites (behind BG)": {
+            "on": 98.3,
+            "shown": 88.4,
+            "drawn": 191985,
+            "big": 85,
+            "hidden": 0
+          },
+          "VDC2 BG": {
+            "on": 98.3,
+            "shown": 62.6,
+            "drawn": 47626797,
+            "big": 803,
+            "hidden": 0
+          },
+          "VDC2 sprites": {
+            "on": 98.3,
+            "shown": 76.7,
+            "drawn": 3099385,
+            "big": 649,
+            "hidden": 0
+          },
+          "VDC2 sprites (behind BG)": {
+            "on": 98.3,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 885,
+        "bare": 164,
+        "frontFrames": 634,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Daimakaimura (Japan)",
       "status": "ok",
       "check": "ok",
-      "reason": "342x240"
+      "reason": "342x240",
+      "layers": {
+        "sampled": 900,
+        "layers": {
+          "VDC1 BG": {
+            "on": 94.8,
+            "shown": 93.3,
+            "drawn": 14047655,
+            "big": 759,
+            "hidden": 0
+          },
+          "VDC1 sprites": {
+            "on": 92.4,
+            "shown": 100,
+            "drawn": 876174,
+            "big": 522,
+            "hidden": 0
+          },
+          "VDC1 sprites (behind BG)": {
+            "on": 92.4,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "VDC2 BG": {
+            "on": 92.4,
+            "shown": 77.2,
+            "drawn": 38553600,
+            "big": 502,
+            "hidden": 0
+          },
+          "VDC2 sprites": {
+            "on": 92.4,
+            "shown": 90.7,
+            "drawn": 1051927,
+            "big": 565,
+            "hidden": 0
+          },
+          "VDC2 sprites (behind BG)": {
+            "on": 92.4,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 759,
+        "bare": 398,
+        "frontFrames": 763,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "VPC priority 01b",
+          "VPC window 2"
+        ]
+      }
     },
     {
       "title": "Madou King Granzort (Japan)",
       "status": "ok",
       "check": "ok",
-      "reason": "256x240"
+      "reason": "256x240",
+      "layers": {
+        "sampled": 900,
+        "layers": {
+          "VDC1 BG": {
+            "on": 99.4,
+            "shown": 85.5,
+            "drawn": 9716808,
+            "big": 736,
+            "hidden": 0
+          },
+          "VDC1 sprites": {
+            "on": 99.9,
+            "shown": 100,
+            "drawn": 3525575,
+            "big": 398,
+            "hidden": 0
+          },
+          "VDC1 sprites (behind BG)": {
+            "on": 99.9,
+            "shown": 99.4,
+            "drawn": 28266,
+            "big": 36,
+            "hidden": 0
+          },
+          "VDC2 BG": {
+            "on": 99.4,
+            "shown": 50.5,
+            "drawn": 18525807,
+            "big": 850,
+            "hidden": 40
+          },
+          "VDC2 sprites": {
+            "on": 99.9,
+            "shown": 99.8,
+            "drawn": 18778,
+            "big": 17,
+            "hidden": 0
+          },
+          "VDC2 sprites (behind BG)": {
+            "on": 99.9,
+            "shown": 77.8,
+            "drawn": 40849620,
+            "big": 665,
+            "hidden": 0
+          }
+        },
+        "pictured": 868,
+        "bare": 39,
+        "frontFrames": 405,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "VPC priority 01b"
+        ]
+      }
     }
   ]
 }

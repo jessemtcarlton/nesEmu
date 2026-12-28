@@ -1,7 +1,7 @@
 {
   "set": "sg1000",
   "name": "SG-1000",
-  "date": "2026-12-22",
+  "date": "2026-12-27",
   "tool": "NesTest compat, 60 s per game, scripted input",
   "games": 73,
   "sampleEvery": 4,
@@ -11,9 +11,9 @@
       "games": [
         {
           "title": "007 James Bond (Japan) (Othello Multivision)",
-          "frames": 788,
+          "frames": 791,
           "share": 100,
-          "first": 100,
+          "first": 99,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -22,7 +22,7 @@
           "title": "Champion Baseball (Japan, Australia, New Zealand) (Ja)",
           "frames": 886,
           "share": 100,
-          "first": 52,
+          "first": 51,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -31,16 +31,7 @@
           "title": "Champion Golf (Japan, Europe, Australia, New Zealand) (Ja)",
           "frames": 884,
           "share": 100,
-          "first": 60,
-          "status": "ok",
-          "check": "ok",
-          "shown": {}
-        },
-        {
-          "title": "Champion Soccer (Japan, Europe) (Ja)",
-          "frames": 1,
-          "share": 0.1,
-          "first": 68,
+          "first": 59,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -49,7 +40,7 @@
           "title": "Pop Flamer (Japan, Europe, Australia, New Zealand) (En)",
           "frames": 891,
           "share": 100,
-          "first": 32,
+          "first": 31,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -58,7 +49,7 @@
           "title": "Serizawa Hachidan no Tsumeshougi (Japan)",
           "frames": 883,
           "share": 100,
-          "first": 64,
+          "first": 63,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -70,18 +61,18 @@
       "games": [
         {
           "title": "Bank Panic (Japan)",
-          "frames": 873,
+          "frames": 872,
           "share": 100,
-          "first": 32,
+          "first": 35,
           "status": "ok",
           "check": "ok",
           "shown": {}
         },
         {
           "title": "Black Onyx, The (Japan)",
-          "frames": 870,
+          "frames": 871,
           "share": 100,
-          "first": 92,
+          "first": 95,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -90,7 +81,7 @@
           "title": "Bomb Jack (Japan, Australia) (Ja)",
           "frames": 859,
           "share": 100,
-          "first": 124,
+          "first": 123,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -99,16 +90,16 @@
           "title": "Borderline (Japan, Europe, Australia, New Zealand) (En)",
           "frames": 880,
           "share": 100,
-          "first": 76,
+          "first": 75,
           "status": "ok",
           "check": "ok",
           "shown": {}
         },
         {
           "title": "Castle, The (Japan)",
-          "frames": 879,
+          "frames": 878,
           "share": 100,
-          "first": 80,
+          "first": 83,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -117,7 +108,7 @@
           "title": "Chack'n Pop (Japan)",
           "frames": 862,
           "share": 100,
-          "first": 96,
+          "first": 95,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -126,7 +117,7 @@
           "title": "Challenge Derby (Japan) (Rev 1) (Othello Multivision)",
           "frames": 876,
           "share": 100,
-          "first": 92,
+          "first": 91,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -135,79 +126,79 @@
           "title": "Champion Billiards (Japan)",
           "frames": 860,
           "share": 100,
-          "first": 80,
+          "first": 83,
           "status": "ok",
           "check": "ok",
           "shown": {}
         },
         {
           "title": "Champion Boxing (Japan, New Zealand) (Ja)",
-          "frames": 880,
+          "frames": 881,
           "share": 100,
-          "first": 68,
+          "first": 67,
           "status": "ok",
           "check": "ok",
           "shown": {}
         },
         {
           "title": "Champion Ice Hockey (Japan)",
-          "frames": 847,
+          "frames": 845,
           "share": 100,
-          "first": 84,
+          "first": 87,
           "status": "ok",
           "check": "ok",
           "shown": {}
         },
         {
           "title": "Champion Kendou (Japan)",
-          "frames": 865,
+          "frames": 866,
           "share": 100,
-          "first": 68,
+          "first": 67,
           "status": "ok",
           "check": "ok",
           "shown": {}
         },
         {
           "title": "Champion Pro Wrestling (Japan)",
-          "frames": 883,
+          "frames": 882,
           "share": 100,
-          "first": 64,
+          "first": 67,
           "status": "ok",
           "check": "ok",
           "shown": {}
         },
         {
           "title": "Champion Soccer (Japan, Europe) (Ja)",
-          "frames": 879,
+          "frames": 878,
           "share": 100,
-          "first": 68,
+          "first": 71,
           "status": "ok",
           "check": "ok",
           "shown": {}
         },
         {
           "title": "Champion Tennis (Japan, Europe, Australia, New Zealand) (Ja)",
-          "frames": 874,
+          "frames": 873,
           "share": 100,
-          "first": 100,
+          "first": 103,
           "status": "ok",
           "check": "ok",
           "shown": {}
         },
         {
           "title": "Championship Lode Runner (Japan, Australia) (Ja)",
-          "frames": 884,
+          "frames": 883,
           "share": 100,
-          "first": 48,
+          "first": 47,
           "status": "ok",
           "check": "ok",
           "shown": {}
         },
         {
           "title": "Choplifter (Japan, Australia) (Ja)",
-          "frames": 888,
+          "frames": 887,
           "share": 100,
-          "first": 32,
+          "first": 31,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -216,7 +207,7 @@
           "title": "Congo Bongo (Japan, Europe, Australia, New Zealand) (En) (Rev 1)",
           "frames": 884,
           "share": 100,
-          "first": 60,
+          "first": 59,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -225,7 +216,7 @@
           "title": "C_So! (Japan)",
           "frames": 872,
           "share": 100,
-          "first": 84,
+          "first": 83,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -234,16 +225,16 @@
           "title": "Doki Doki Penguin Land (Japan)",
           "frames": 877,
           "share": 100,
-          "first": 76,
+          "first": 75,
           "status": "ok",
           "check": "ok",
           "shown": {}
         },
         {
           "title": "Dragon Wang (Japan) (Rev 1)",
-          "frames": 875,
+          "frames": 876,
           "share": 100,
-          "first": 72,
+          "first": 71,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -252,43 +243,43 @@
           "title": "Drol (Japan, Australia) (Ja)",
           "frames": 874,
           "share": 100,
-          "first": 100,
+          "first": 99,
           "status": "ok",
           "check": "ok",
           "shown": {}
         },
         {
           "title": "Elevator Action (Japan)",
-          "frames": 805,
+          "frames": 803,
           "share": 100,
-          "first": 84,
+          "first": 87,
           "status": "ok",
           "check": "ok",
           "shown": {}
         },
         {
           "title": "Exerion (Japan, Europe, Australia, New Zealand) (En)",
-          "frames": 892,
+          "frames": 891,
           "share": 100,
-          "first": 28,
+          "first": 31,
           "status": "ok",
           "check": "ok",
           "shown": {}
         },
         {
           "title": "Flicky (Japan, New Zealand) (Ja)",
-          "frames": 870,
+          "frames": 871,
           "share": 100,
-          "first": 68,
+          "first": 67,
           "status": "ok",
           "check": "ok",
           "shown": {}
         },
         {
           "title": "Girl's Garden (Japan, Australia) (Ja)",
-          "frames": 875,
+          "frames": 876,
           "share": 100,
-          "first": 72,
+          "first": 71,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -297,7 +288,7 @@
           "title": "Golgo 13 (Japan)",
           "frames": 875,
           "share": 100,
-          "first": 72,
+          "first": 71,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -306,7 +297,7 @@
           "title": "GP World (Japan) (Rev 1)",
           "frames": 883,
           "share": 100,
-          "first": 64,
+          "first": 63,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -315,7 +306,7 @@
           "title": "Gulkave (Japan)",
           "frames": 857,
           "share": 100,
-          "first": 116,
+          "first": 115,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -324,34 +315,34 @@
           "title": "Guzzler (Japan) (Othello Multivision)",
           "frames": 877,
           "share": 100,
-          "first": 88,
+          "first": 87,
           "status": "ok",
           "check": "ok",
           "shown": {}
         },
         {
           "title": "H.E.R.O. (Japan)",
-          "frames": 877,
+          "frames": 875,
           "share": 100,
-          "first": 56,
+          "first": 59,
           "status": "ok",
           "check": "ok",
           "shown": {}
         },
         {
           "title": "Hang On II (Japan, Australia) (Ja)",
-          "frames": 867,
+          "frames": 866,
           "share": 100,
-          "first": 120,
+          "first": 119,
           "status": "ok",
           "check": "ok",
           "shown": {}
         },
         {
           "title": "Home Mahjong (Japan) (Rev 1)",
-          "frames": 868,
+          "frames": 867,
           "share": 100,
-          "first": 100,
+          "first": 99,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -360,7 +351,7 @@
           "title": "Hustle Chumy (Japan)",
           "frames": 879,
           "share": 100,
-          "first": 80,
+          "first": 79,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -369,7 +360,7 @@
           "title": "Hyper Sports (Japan)",
           "frames": 889,
           "share": 100,
-          "first": 40,
+          "first": 39,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -378,16 +369,16 @@
           "title": "Lode Runner (Japan, Europe, Australia) (En)",
           "frames": 883,
           "share": 100,
-          "first": 64,
+          "first": 63,
           "status": "ok",
           "check": "ok",
           "shown": {}
         },
         {
           "title": "Mahjong (Japan) (Rev 1)",
-          "frames": 875,
+          "frames": 874,
           "share": 100,
-          "first": 96,
+          "first": 99,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -396,7 +387,7 @@
           "title": "Monaco GP (Japan, Europe) (Ja) (Rev 2)",
           "frames": 876,
           "share": 100,
-          "first": 72,
+          "first": 71,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -405,16 +396,16 @@
           "title": "N-Sub (Japan, Europe, Australia, New Zealand) (Ja)",
           "frames": 891,
           "share": 100,
-          "first": 32,
+          "first": 31,
           "status": "ok",
           "check": "ok",
           "shown": {}
         },
         {
           "title": "Ninja Princess (Japan, Australia) (Ja)",
-          "frames": 888,
+          "frames": 887,
           "share": 100,
-          "first": 44,
+          "first": 47,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -423,7 +414,7 @@
           "title": "Okamoto Ayako no Match Play Golf (Japan) (Rev 1) (Othello Multivision)",
           "frames": 847,
           "share": 100,
-          "first": 184,
+          "first": 183,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -432,7 +423,7 @@
           "title": "Orguss (Japan, Europe, Australia, New Zealand) (En)",
           "frames": 881,
           "share": 100,
-          "first": 72,
+          "first": 71,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -441,7 +432,7 @@
           "title": "Othello (Japan)",
           "frames": 894,
           "share": 100,
-          "first": 20,
+          "first": 19,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -450,7 +441,7 @@
           "title": "Pacar (Japan, Europe, Australia, New Zealand) (En)",
           "frames": 882,
           "share": 100,
-          "first": 68,
+          "first": 67,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -459,7 +450,7 @@
           "title": "Pachinko (Japan)",
           "frames": 879,
           "share": 100,
-          "first": 80,
+          "first": 79,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -468,25 +459,25 @@
           "title": "Pachinko II (Japan)",
           "frames": 875,
           "share": 100,
-          "first": 96,
+          "first": 95,
           "status": "ok",
           "check": "ok",
           "shown": {}
         },
         {
           "title": "Pitfall II - The Lost Caverns (Japan) (Rev 1)",
-          "frames": 877,
+          "frames": 876,
           "share": 100,
-          "first": 88,
+          "first": 91,
           "status": "ok",
           "check": "ok",
           "shown": {}
         },
         {
           "title": "Q-bert (Japan) (Othello Multivision)",
-          "frames": 890,
+          "frames": 889,
           "share": 100,
-          "first": 36,
+          "first": 39,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -495,7 +486,7 @@
           "title": "Rock n' Bolt (Japan)",
           "frames": 875,
           "share": 100,
-          "first": 76,
+          "first": 75,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -504,7 +495,7 @@
           "title": "Safari Hunting (Japan, Europe, Australia, New Zealand) (Ja)",
           "frames": 884,
           "share": 100,
-          "first": 60,
+          "first": 59,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -513,7 +504,7 @@
           "title": "Safari Race (Japan, Europe, Australia, New Zealand) (Ja)",
           "frames": 872,
           "share": 100,
-          "first": 68,
+          "first": 67,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -522,7 +513,7 @@
           "title": "San-nin Mahjong (Japan) (Othello Multivision)",
           "frames": 863,
           "share": 100,
-          "first": 144,
+          "first": 143,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -531,16 +522,16 @@
           "title": "Sega Flipper (Japan, Europe, Australia, New Zealand) (En)",
           "frames": 889,
           "share": 100,
-          "first": 40,
+          "first": 39,
           "status": "ok",
           "check": "ok",
           "shown": {}
         },
         {
           "title": "Sega-Galaga (Japan, Australia) (Ja)",
-          "frames": 875,
+          "frames": 876,
           "share": 100,
-          "first": 84,
+          "first": 83,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -549,7 +540,7 @@
           "title": "Shinnyushain Tooru-kun (Japan)",
           "frames": 875,
           "share": 100,
-          "first": 80,
+          "first": 83,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -558,25 +549,25 @@
           "title": "Sindbad Mystery (Japan, Europe, Australia, New Zealand) (En)",
           "frames": 884,
           "share": 100,
-          "first": 60,
+          "first": 59,
           "status": "ok",
           "check": "ok",
           "shown": {}
         },
         {
           "title": "Soukoban (Japan, Australia) (Ja)",
-          "frames": 876,
+          "frames": 875,
           "share": 100,
-          "first": 80,
+          "first": 83,
           "status": "ok",
           "check": "ok",
           "shown": {}
         },
         {
           "title": "Space Armor (Japan) (Rev 1) (Othello Multivision)",
-          "frames": 831,
+          "frames": 832,
           "share": 100,
-          "first": 228,
+          "first": 227,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -585,7 +576,7 @@
           "title": "Space Invaders (Japan)",
           "frames": 881,
           "share": 100,
-          "first": 72,
+          "first": 71,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -594,34 +585,34 @@
           "title": "Space Mountain (Japan) (Othello Multivision)",
           "frames": 884,
           "share": 100,
-          "first": 60,
+          "first": 59,
           "status": "ok",
           "check": "ok",
           "shown": {}
         },
         {
           "title": "Space Slalom (Japan)",
-          "frames": 889,
+          "frames": 888,
           "share": 100,
-          "first": 40,
+          "first": 43,
           "status": "ok",
           "check": "ok",
           "shown": {}
         },
         {
           "title": "Star Force (Japan, Australia) (Ja)",
-          "frames": 861,
+          "frames": 860,
           "share": 100,
-          "first": 144,
+          "first": 143,
           "status": "ok",
           "check": "ok",
           "shown": {}
         },
         {
           "title": "Star Jacker (Japan, Europe) (En) (Rev 2)",
-          "frames": 871,
+          "frames": 874,
           "share": 100,
-          "first": 72,
+          "first": 71,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -630,16 +621,16 @@
           "title": "Super Tank (Japan)",
           "frames": 856,
           "share": 100,
-          "first": 36,
+          "first": 35,
           "status": "ok",
           "check": "ok",
           "shown": {}
         },
         {
           "title": "Wonder Boy (Japan, Australia) (Ja)",
-          "frames": 887,
+          "frames": 886,
           "share": 100,
-          "first": 48,
+          "first": 51,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -648,34 +639,34 @@
           "title": "Yamato (Japan, Europe, Australia, New Zealand) (En)",
           "frames": 872,
           "share": 100,
-          "first": 108,
+          "first": 107,
           "status": "ok",
           "check": "ok",
           "shown": {}
         },
         {
           "title": "Zaxxon (Japan)",
-          "frames": 873,
+          "frames": 872,
           "share": 100,
-          "first": 104,
+          "first": 107,
           "status": "ok",
           "check": "ok",
           "shown": {}
         },
         {
           "title": "Zippy Race (Japan, Australia) (Ja)",
-          "frames": 875,
+          "frames": 876,
           "share": 100,
-          "first": 84,
+          "first": 83,
           "status": "ok",
           "check": "ok",
           "shown": {}
         },
         {
           "title": "Zoom 909 (Japan)",
-          "frames": 872,
+          "frames": 873,
           "share": 100,
-          "first": 76,
+          "first": 71,
           "status": "ok",
           "check": "ok",
           "shown": {}

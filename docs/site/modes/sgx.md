@@ -4,13 +4,12 @@
 
 [All sets](index.md) · [hidden-layer check](../layercheck.md)
 
-Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input; the layer report was on for one frame in 4. Frames are sampled frames in which the mode was in effect on at least one line; share is of the game's sampled frames; shown is the share of each layer's opaque pixels that reached the screen while the mode was in effect, holes the share of front sprite pixels that showed a layer from behind. A game is flagged when the sweep's check found something (see the compatibility page).
+Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input; the layer report was on for one frame in 4. Frames are sampled frames in which the mode was in effect on at least one line; share is of the game's sampled frames; shown is the share of each layer's opaque pixels that reached the screen while the mode was in effect, holes the share of front sprite pixels that showed a layer from behind. A game is flagged when the sweep's check found something (see the compatibility page).
 
 | Mode | Games | Flagged |
 |---|---|---|
 | [VPC window 2](#vpc-window-2) | 1 | 0 |
 | [VPC priority 01b](#vpc-priority-01b) | 4 | 0 |
-| [VPC VDC 2 off](#vpc-vdc-2-off) | 5 | 0 |
 
 ## VPC window 2
 
@@ -18,7 +17,7 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input; the layer r
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| Daimakaimura (Japan) | 522 | 57.9% | 1516 | VDC1 BG 92.8%, VDC1 sprites 100%, VDC2 BG 77.2%, VDC2 sprites 85.3% | 0% | ok |
+| Daimakaimura (Japan) | 522 | 58% | 1515 | VDC1 BG 92.8%, VDC1 sprites 100%, VDC2 BG 77.2%, VDC2 sprites 85.3% | 0% | ok |
 
 ## VPC priority 01b
 
@@ -26,20 +25,8 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input; the layer r
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| 1941 - Counter Attack (Japan) | 900 | 99.9% | 4 | VDC1 BG 93.1%, VDC1 sprites 100%, VDC2 BG 70.7%, VDC2 sprites 96.9% | 0% | ok |
-| Aldynes - The Misson Code for Rage Crisis (Japan) | 452 | 50.2% | 644 | VDC1 BG 82.8%, VDC1 sprites 100%, VDC2 BG 60.1%, VDC2 sprites 96.5% | 0% | ok |
-| Daimakaimura (Japan) | 901 | 100% | 0 | VDC1 BG 93.3%, VDC1 sprites 100%, VDC2 BG 77.2%, VDC2 sprites 90.7% | 0% | ok |
-| Madou King Granzort (Japan) | 118 | 13.1% | 4 | VDC1 BG 84.1%, VDC1 sprites 100%, VDC2 BG 38.6%, VDC2 sprites 100% | 0% | ok |
-
-## VPC VDC 2 off
-
-5 games.
-
-| Title | Frames | Share | From frame | Shown | Holes | Status |
-|---|---|---|---|---|---|---|
-| 1941 - Counter Attack (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Aldynes - The Misson Code for Rage Crisis (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Battle Ace (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Daimakaimura (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Madou King Granzort (Japan) | 1 | 0.1% | 0 |  |  | ok |
+| 1941 - Counter Attack (Japan) | 900 | 100% | 3 | VDC1 BG 93.1%, VDC1 sprites 100%, VDC2 BG 70.7%, VDC2 sprites 96.5% | 0% | ok |
+| Aldynes - The Misson Code for Rage Crisis (Japan) | 450 | 50% | 643 | VDC1 BG 82.9%, VDC1 sprites 100%, VDC2 BG 60.1%, VDC2 sprites 97.7% | 0% | ok |
+| Daimakaimura (Japan) | 900 | 100% | 3 | VDC1 BG 93.3%, VDC1 sprites 100%, VDC2 BG 77.2%, VDC2 sprites 90.7% | 0% | ok |
+| Madou King Granzort (Japan) | 118 | 13.1% | 3 | VDC1 BG 85.3%, VDC1 sprites 100%, VDC2 BG 38.7%, VDC2 sprites 100% | 0% | ok |
 

@@ -8,11 +8,11 @@ The sweeps log the rarely used priority, mixing, blending and window modes each 
 
 | Set | Swept | Games | Modes |
 |---|---|---|---|
-| [32X](32x.md) | 2026-12-22 | 34 | 10 |
+| [32X](32x.md) | 2026-12-27 | 34 | 10 |
 | [Atari 400/800/XL/XE](atari8bit.md) | 2026-12-22 | 5 | 3 |
 | [Atari 5200](a5200.md) | 2026-12-22 | 71 | 8 |
-| [Atari 7800](a7800.md) | 2026-12-22 | 59 | 7 |
-| [Atari Lynx](lynx.md) | 2026-12-22 | 74 | 7 |
+| [Atari 7800](a7800.md) | 2026-12-27 | 59 | 7 |
+| [Atari Lynx](lynx.md) | 2026-12-27 | 74 | 8 |
 | [C64](c64.md) | 2026-12-22 | 229 | 9 |
 | [Game Boy](gb.md) | 2026-12-22 | 1049 | 5 |
 | [Game Boy Advance](gba.md) | 2026-12-22 | 300 | 14 |
@@ -24,8 +24,8 @@ The sweeps log the rarely used priority, mixing, blending and window modes each 
 | [Mega Drive / Genesis](md.md) | 2026-12-22 | 931 | 7 |
 | [NES / Famicom](nes.md) | 2026-12-22 | 1385 | 6 |
 | [PC Engine / TurboGrafx-16](pce.md) | 2026-12-22 | 297 | 0 |
-| [SG-1000](sg1000.md) | 2026-12-22 | 73 | 2 |
+| [SG-1000](sg1000.md) | 2026-12-27 | 73 | 2 |
 | [Super NES / Super Famicom](snes.md) | 2026-12-22 | 292 | 30 |
-| [SuperGrafx](sgx.md) | 2026-12-22 | 5 | 3 |
+| [SuperGrafx](sgx.md) | 2026-12-27 | 5 | 2 |
 | [VIC20](vic20.md) | 2026-12-22 | 173 | 3 |
 | [Virtual Boy](vb.md) | 2026-12-22 | 22 | 3 |

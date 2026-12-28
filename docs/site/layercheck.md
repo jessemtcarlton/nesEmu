@@ -78,6 +78,12 @@ use it, how long, and whether those games are flagged, so a mode only a few game
   32X); and, for one game of every covered set, the same pictures with the report on every frame as with it off. A set that is
   not unpacked, or whose core reports no layers, is printed as `skipped` with the reason. The zip-only sets (Microsoft MSX and
   MSX2, Commodore 64 and VIC-20, Atari 8-bit Family) are looked for unpacked under `NES_EXTRA_SETS`.
+
+  `layertest` is part of the normal test list ([STYLE.md](../STYLE.md#before-you-commit), [testing](how-we-build-cores.md#9-testing)):
+  run it after any change to a core's video mixing, priorities or windows. It needs no options; the ROM sets are read in
+  place (`NES_ROMSETS`, default `X:\Emulators\Roms`) and a missing set is skipped, never failed. On 2026-12-27 (after the merge
+  of main eab1aac, a shared machine) it took 70 s with the zip-only sets skipped and 80 s with every covered set unpacked under
+  `NES_EXTRA_SETS`; exit code 0 when everything passed, 1 otherwise.
 - `NesTest layertest game <rom> [--seconds S] [--documented-vpc] [--film <dir> [--every N]]`: one game as the sweep runs it,
   with the per-layer table and the modes; `--film` writes a picture every N frames, named with that frame's holes and least-shown
   layer, and a contact sheet.
@@ -139,6 +145,20 @@ that used a mode: unverified for every other game of those sets.
 | Game Boy Advance | Mega Man Battle Network 4 Blue Moon | layer-missing: BG0 | In the 2026-12-22 mode log (30 s run); no GBA compat file is committed (unverified). An empty text layer during the intro. |
 | Game Boy | Mikeneko Holmes no Kishidou | layer-missing: BG | In the 2026-12-22 mode log (30 s run); the gb compat file is 2026-12-19 without figures (unverified). For the first 30 s the BG shows only colour 0 beside the text window. |
 | Game Boy Color | Bakukyuu Renpatsu!! Super B-Daman: Gekitan! Rising Valkyrie!! | layer-missing: BG | In the 2026-12-22 mode log (30 s run); the gbc compat file is 2026-12-19 without figures (unverified). A name-entry screen and portrait in the window and sprites; the BG shows only colour 0 in the first 30 s. |
+
+### After the merge of main eab1aac (2026-12-27)
+
+main swept nine sets again on 2026-12-27 without the check (32X, Atari 7800, Atari 400/800/XL/XE, Lynx, MSX, MSX2, SG-1000,
+SuperGrafx and the Super NES, now 1,746 games). The merge keeps main's compat files for them. Five were swept again with the
+check after the merge (`compat --jobs 2 --json`, 60 s per game, 246 games in 16 minutes): SuperGrafx (5), Atari 7800 (59),
+Lynx (74), SG-1000 (73) and 32X (34). Every status is the same as in main's sweep, every game has its layer figures again, and
+no game is flagged. The other four (Atari 400/800/XL/XE, MSX, MSX2, Super NES) have main's newer statuses but no layer figures:
+their figures above are from the 2026-12-22 sweeps until they are swept again with the check (unverified for the current cores). main also re-recorded ten baselines (32x-set, bs-set, c64-set, c64-tapes, md-set, msx-set,
+msx2-set, segacd-set, st-set, vic20-set). An entry keeps its `layers` field only where its hashes are the same on main as when
+the flags were taken; 2,195 entries whose hashes main changed have no field, and `baseline check` compares no flags for an entry
+without one, until `baseline check --update-flags` is run on that set (not run in the merge: unverified). Eight flags of the
+table below went that way: the four bs-set entries, the st-set entry and the three md-set entries (which were stale already, see
+the table).
 
 ### Flags in the stored baselines
 

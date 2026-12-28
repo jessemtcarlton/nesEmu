@@ -4,35 +4,35 @@
 
 [All sets](index.md) · [hidden-layer check](../layercheck.md)
 
-Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input; the layer report was on for one frame in 4. Frames are sampled frames in which the mode was in effect on at least one line; share is of the game's sampled frames; shown is the share of each layer's opaque pixels that reached the screen while the mode was in effect, holes the share of front sprite pixels that showed a layer from behind. A game is flagged when the sweep's check found something (see the compatibility page).
+Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input; the layer report was on for one frame in 4. Frames are sampled frames in which the mode was in effect on at least one line; share is of the game's sampled frames; shown is the share of each layer's opaque pixels that reached the screen while the mode was in effect, holes the share of front sprite pixels that showed a layer from behind. A game is flagged when the sweep's check found something (see the compatibility page).
 
 | Mode | Games | Flagged |
 |---|---|---|
-| [type 7 shadow sprites](#type-7-shadow-sprites) | 1 | 0 |
-| [type 6 XOR sprites](#type-6-xor-sprites) | 3 | 0 |
+| [type 2 boundary shadow sprites](#type-2-boundary-shadow-sprites) | 1 | 0 |
+| [type 7 shadow sprites](#type-7-shadow-sprites) | 2 | 0 |
 | [type 3 boundary sprites](#type-3-boundary-sprites) | 5 | 0 |
+| [type 6 XOR sprites](#type-6-xor-sprites) | 5 | 0 |
 | [stretched / tilted sprites](#stretched--tilted-sprites) | 19 | 0 |
-| [type 0 background shadow sprites](#type-0-background-shadow-sprites) | 38 | 0 |
-| [type 5 non-collide sprites](#type-5-non-collide-sprites) | 51 | 0 |
+| [type 0 background shadow sprites](#type-0-background-shadow-sprites) | 36 | 0 |
+| [type 5 non-collide sprites](#type-5-non-collide-sprites) | 49 | 0 |
 | [type 1 background non-collide sprites](#type-1-background-non-collide-sprites) | 62 | 0 |
 
-## type 7 shadow sprites
+## type 2 boundary shadow sprites
 
 1 game.
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| Warbirds (USA, Europe) | 490 | 54.9% | 136 | background (background-type sprites) 55.6%, sprites 53.9% |  | ok |
+| Pinball Jam (USA, Europe) | 1 | 0.6% | 1279 | sprites 84.9% |  | ok |
 
-## type 6 XOR sprites
+## type 7 shadow sprites
 
-3 games.
+2 games.
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| Todd's Adventures in Slime World (World) | 1 | 0.8% | 12 | background (background-type sprites) 94.5%, sprites 74.3%, sprites (XOR) 76.3% |  | ok |
-| World Class Soccer (USA, Europe) | 45 | 11.3% | 1528 | background (background-type sprites) 58%, sprites 71.5%, sprites (XOR) 100% |  | ok |
-| Xenophobe (World) | 3 | 1.3% | 272 | background (background-type sprites) 65.7%, sprites 72%, sprites (XOR) 84.6% |  | ok |
+| Pinball Jam (USA, Europe) | 1 | 0.6% | 1279 | sprites 84.9% |  | ok |
+| Warbirds (USA, Europe) | 534 | 59.9% | 135 | background (background-type sprites) 53.6%, sprites 53.1% |  | ok |
 
 ## type 3 boundary sprites
 
@@ -40,11 +40,23 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input; the layer r
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| Dirty Larry - Renegade Cop (USA, Europe) | 24 | 5.4% | 1540 | background (background-type sprites) 40.7%, sprites 90% |  | ok |
-| Gates of Zendocon (World) | 187 | 100% | 24 | background (background-type sprites) 49.7%, sprites 68.8% |  | ok |
-| Gordo 106 (USA, Europe) | 53 | 28.6% | 1696 | background (background-type sprites) 50%, sprites 68.5% |  | ok |
-| Pinball Jam (USA, Europe) | 14 | 7.9% | 472 | background (background-type sprites) 77.2%, sprites 97.9% |  | ok |
-| Super Asteroids, Missile Command (USA, Europe) | 813 | 99.4% | 344 | background (background-type sprites) 80.4%, sprites 94.8% |  | ok |
+| Dirty Larry - Renegade Cop (USA, Europe) | 49 | 11% | 2423 | background (background-type sprites) 36.5%, sprites 89.2% |  | ok |
+| Gates of Zendocon (World) | 188 | 100% | 15 | background (background-type sprites) 49.9%, sprites 68.8% |  | ok |
+| Gordo 106 (USA, Europe) | 101 | 28.5% | 2403 | background (background-type sprites) 51.9%, sprites 68.8% |  | ok |
+| Pinball Jam (USA, Europe) | 14 | 7.7% | 475 | background (background-type sprites) 77%, sprites 97.9% |  | ok |
+| Super Asteroids, Missile Command (USA, Europe) | 813 | 99.4% | 343 | background (background-type sprites) 80.4%, sprites 94.8% |  | ok |
+
+## type 6 XOR sprites
+
+5 games.
+
+| Title | Frames | Share | From frame | Shown | Holes | Status |
+|---|---|---|---|---|---|---|
+| Ishido - The Way of Stones (USA, Europe) | 6 | 1.5% | 251 | sprites 74.9%, sprites (XOR) 100% |  | ok |
+| Pinball Jam (USA, Europe) | 1 | 0.6% | 1279 | sprites 84.9% |  | ok |
+| Todd's Adventures in Slime World (World) | 1 | 0.8% | 7 | background (background-type sprites) 94.9%, sprites 74%, sprites (XOR) 74.6% |  | ok |
+| World Class Soccer (USA, Europe) | 71 | 20.8% | 1535 | background (background-type sprites) 58%, sprites 69.9%, sprites (XOR) 100% |  | ok |
+| Xenophobe (World) | 147 | 36% | 287 | background (background-type sprites) 53.7%, sprites 63.9%, sprites (XOR) 90.4% |  | ok |
 
 ## stretched / tilted sprites
 
@@ -52,128 +64,124 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input; the layer r
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| Awesome Golf (USA, Europe) | 18 | 4% | 88 | background (background-type sprites) 75.9%, sprites 100% |  | ok |
-| Blue Lightning (World) | 269 | 99.6% | 916 | background (background-type sprites) 52.4%, sprites 78.8% |  | ok |
-| California Games (World) | 58 | 25.9% | 12 | background (background-type sprites) 61.2%, sprites 89.8% |  | ok |
-| Crystal Mines II (USA, Europe) | 28 | 5.9% | 16 | background (background-type sprites) 8.5%, sprites 92.3% |  | ok |
-| Electrocop (World) | 56 | 56% | 1728 | background (background-type sprites) 51.1%, sprites 38.4% |  | ok |
-| European Soccer Challenge (USA, Europe) | 37 | 4.7% | 3376 | background (background-type sprites) 51.2%, sprites 60.4% |  | ok |
-| Hard Drivin' (USA, Europe) | 15 | 6.7% | 1580 | background (background-type sprites) 40.5%, sprites 76.8% |  | ok |
-| Hockey (USA, Europe) | 22 | 2.6% | 3332 | background (background-type sprites) 58.7%, sprites 97.4% |  | ok |
-| Jimmy Connors' Tennis (USA, Europe) | 22 | 7.3% | 2744 | background (background-type sprites) 56.4%, sprites 90.2% |  | ok |
-| Krazy Ace - Miniature Golf (USA, Europe) | 129 | 14.8% | 388 | background (background-type sprites) 0.9%, sprites 56.6% |  | ok |
-| Malibu Bikini Volleyball (USA, Europe) | 23 | 8.3% | 2732 | background (background-type sprites) 46.2%, sprites 94.2% |  | ok |
-| Ninja Gaiden (USA, Europe) | 65 | 36.9% | 300 | background (background-type sprites) 97.7% |  | ok |
-| QIX (USA, Europe) | 36 | 7.1% | 2364 | background (background-type sprites) 49.3%, sprites 99.3% |  | ok |
-| Robo-Squash (World) | 478 | 59.1% | 1684 | background (background-type sprites) 86.1%, sprites 92% |  | ok |
-| Steel Talons (USA, Europe) | 14 | 93.3% | 1656 | background (background-type sprites) 52.8%, sprites 99.3% |  | ok |
-| Super Asteroids, Missile Command (USA, Europe) | 813 | 99.4% | 344 | background (background-type sprites) 80.4%, sprites 94.8% |  | ok |
-| Switchblade II (USA, Europe) | 5 | 0.6% | 336 | sprites 50.6% |  | ok |
-| Tournament Cyberball (USA, Europe) | 179 | 21.2% | 2724 | background (background-type sprites) 8.9%, sprites 89.3% |  | ok |
-| Warbirds (USA, Europe) | 456 | 51.1% | 1532 | background (background-type sprites) 56.5%, sprites 43.6% |  | ok |
+| Awesome Golf (USA, Europe) | 18 | 4.1% | 87 | background (background-type sprites) 76.4%, sprites 100% |  | ok |
+| Blue Lightning (World) | 269 | 61.3% | 911 | background (background-type sprites) 52.4%, sprites 78.4% |  | ok |
+| Crystal Mines II (USA, Europe) | 28 | 5.9% | 19 | background (background-type sprites) 8.5%, sprites 92.4% |  | ok |
+| Electrocop (World) | 59 | 44.7% | 1719 | sprites 91.7% |  | ok |
+| European Soccer Challenge (USA, Europe) | 37 | 5.7% | 3375 | background (background-type sprites) 51.3%, sprites 60.3% |  | ok |
+| Hard Drivin' (USA, Europe) | 23 | 9.8% | 1683 | background (background-type sprites) 42%, sprites 74.2% |  | ok |
+| Hockey (USA, Europe) | 42 | 5.3% | 3331 | background (background-type sprites) 57.9%, sprites 98.2% |  | ok |
+| Jimmy Connors' Tennis (USA, Europe) | 23 | 7.7% | 2739 | background (background-type sprites) 27.9%, sprites 89.3% |  | ok |
+| Krazy Ace - Miniature Golf (USA, Europe) | 128 | 14.7% | 391 | background (background-type sprites) 0.8%, sprites 56.6% |  | ok |
+| Malibu Bikini Volleyball (USA, Europe) | 24 | 8% | 2727 | background (background-type sprites) 46.3%, sprites 94.2% |  | ok |
+| Ninja Gaiden (USA, Europe) | 64 | 37.6% | 303 | background (background-type sprites) 97.7% |  | ok |
+| Pinball Jam (USA, Europe) | 1 | 0.6% | 1279 | sprites 84.9% |  | ok |
+| QIX (USA, Europe) | 38 | 10.6% | 2743 | background (background-type sprites) 49.3%, sprites 98.8% |  | ok |
+| Robo-Squash (World) | 478 | 57.6% | 1683 | background (background-type sprites) 86.1%, sprites 92% |  | ok |
+| Steel Talons (USA, Europe) | 12 | 85.7% | 1647 | background (background-type sprites) 52.7%, sprites 99.2% |  | ok |
+| Super Asteroids, Missile Command (USA, Europe) | 813 | 99.4% | 343 | background (background-type sprites) 80.4%, sprites 94.8% |  | ok |
+| Switchblade II (USA, Europe) | 6 | 0.7% | 327 | sprites 50.8% |  | ok |
+| Tournament Cyberball (USA, Europe) | 188 | 22% | 2719 | background (background-type sprites) 9%, sprites 89.6% |  | ok |
+| Warbirds (USA, Europe) | 458 | 51.4% | 907 | background (background-type sprites) 53.2%, sprites 44.5% |  | ok |
 
 ## type 0 background shadow sprites
 
-38 games.
+36 games.
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| Scrapyard Dog (USA, Europe) | 36 | 20.8% | 328 | background (background-type sprites) 74.8%, sprites 86.7% |  | flagged: blank-end |
-| Battle Wheels (USA, Europe) | 145 | 84.3% | 0 | background (background-type sprites) 43.2%, sprites 63% |  | ok |
-| Battlezone 2000 (USA, Europe) | 72 | 55.4% | 16 | background (background-type sprites) 89.2%, sprites 100% |  | ok |
-| Checkered Flag (USA, Europe) | 4 | 0.8% | 1508 | background (background-type sprites) 100% |  | ok |
-| Desert Strike - Return to the Gulf (USA, Europe) | 360 | 48.5% | 12 | background (background-type sprites) 35.2%, sprites 97.9% |  | ok |
-| Dirty Larry - Renegade Cop (USA, Europe) | 276 | 61.9% | 340 | background (background-type sprites) 71.3%, sprites 94.5% |  | ok |
-| Double Dragon (USA, Europe) | 215 | 37.1% | 8 | background (background-type sprites) 58.6%, sprites 91.6% |  | ok |
-| Dracula - The Undead (USA, Europe) | 325 | 99.1% | 20 | background (background-type sprites) 55.1%, sprites 100% |  | ok |
-| European Soccer Challenge (USA, Europe) | 483 | 61.5% | 948 | background (background-type sprites) 64.2%, sprites 66.4% |  | ok |
-| Fidelity Ultimate Chess Challenge, The (USA, Europe) | 891 | 100% | 8 | background (background-type sprites) 69.5%, sprites 97% |  | ok |
-| Gauntlet - The Third Encounter (World) | 25 | 15.4% | 28 | background (background-type sprites) 53.2%, sprites 100% |  | ok |
-| Gordo 106 (USA, Europe) | 18 | 9.7% | 12 | background (background-type sprites) 77.8%, sprites 99.3% |  | ok |
-| Hard Drivin' (USA, Europe) | 225 | 100% | 12 | background (background-type sprites) 48.8%, sprites 92.1% |  | ok |
-| Hydra (USA, Europe) | 891 | 100% | 8 | background (background-type sprites) 42.5%, sprites 71.2% |  | ok |
-| Ishido - The Way of Stones (USA, Europe) | 381 | 100% | 120 | background (background-type sprites) 85.7%, sprites 99.9% |  | ok |
-| Jimmy Connors' Tennis (USA, Europe) | 146 | 48.2% | 176 | background (background-type sprites) 58.7%, sprites 99% |  | ok |
-| Klax (World) | 123 | 96.9% | 0 | background (background-type sprites) 81.4%, sprites 99.1% |  | ok |
-| Malibu Bikini Volleyball (USA, Europe) | 25 | 9% | 416 | background (background-type sprites) 46.6%, sprites 94.2% |  | ok |
-| Ninja Gaiden III - The Ancient Ship of Doom (USA, Europe) | 321 | 100% | 28 | background (background-type sprites) 46.3%, sprites 89.4% |  | ok |
-| Pac-Land (USA, Europe) | 273 | 74.6% | 16 | background (background-type sprites) 65.2%, sprites 80% |  | ok |
-| Pinball Jam (USA, Europe) | 87 | 48.9% | 76 | background (background-type sprites) 66.3%, sprites 81.7% |  | ok |
-| Power Factor (USA, Europe) | 95 | 33.9% | 28 | background (background-type sprites) 93.4%, sprites 85.4% |  | ok |
-| QIX (USA, Europe) | 465 | 91.4% | 12 | background (background-type sprites) 83.1%, sprites 91% |  | ok |
-| Rampage (World) | 203 | 87.5% | 20 | background (background-type sprites) 23.2%, sprites 67.5% |  | ok |
-| RoadBlasters (World) | 189 | 71.3% | 300 | background (background-type sprites) 72.6%, sprites 47.2% |  | ok |
-| Robo-Squash (World) | 63 | 7.8% | 320 | background (background-type sprites) 0.3%, sprites 98.7% |  | ok |
-| Robotron 2084 (USA, Europe) | 162 | 42.2% | 308 | background (background-type sprites) 49.7% |  | ok |
-| Rygar (World) | 119 | 44.4% | 12 | background (background-type sprites) 28.7%, sprites 86.7% |  | ok |
-| S.T.U.N. Runner (USA, Europe) | 412 | 52.2% | 24 | background (background-type sprites) 64.1%, sprites 38.5% |  | ok |
-| Shadow of the Beast (USA, Europe) | 99 | 16.7% | 324 | background (background-type sprites) 64.5%, sprites 97.3% |  | ok |
-| Steel Talons (USA, Europe) | 15 | 100% | 8 | background (background-type sprites) 52.8%, sprites 99.6% |  | ok |
-| Super Asteroids, Missile Command (USA, Europe) | 818 | 100% | 324 | background (background-type sprites) 80.4%, sprites 94.8% |  | ok |
-| Super Off-Road (USA, Europe) | 212 | 24.9% | 940 | background (background-type sprites) 60.8%, sprites 99.7% |  | ok |
-| Switchblade II (USA, Europe) | 346 | 38.8% | 8 | background (background-type sprites) 73.4%, sprites 88.6% |  | ok |
-| Warbirds (USA, Europe) | 247 | 27.7% | 8 | background (background-type sprites) 53.1%, sprites 80.3% |  | ok |
-| Xenophobe (World) | 207 | 92% | 32 | background (background-type sprites) 59.6%, sprites 81.6%, sprites (XOR) 84.6% |  | ok |
-| Xybots (USA, Europe) | 790 | 100% | 8 | background (background-type sprites) 35.1%, sprites 80.4% |  | ok |
-| Zarlor Mercenary (World) | 231 | 28.8% | 328 | background (background-type sprites) 49.5%, sprites 30% |  | ok |
+| Scrapyard Dog (USA, Europe) | 37 | 36.3% | 7 | background (background-type sprites) 75.5%, sprites 86.7% |  | flagged: blank-end |
+| Battle Wheels (USA, Europe) | 216 | 88.5% | 7 | background (background-type sprites) 52.1%, sprites 70.8% |  | ok |
+| Battlezone 2000 (USA, Europe) | 1 | 0.5% | 307 | background (background-type sprites) 89.2%, sprites 100% |  | ok |
+| Checkered Flag (USA, Europe) | 5 | 1.6% | 1507 | background (background-type sprites) 48.6%, sprites 43.6% |  | ok |
+| Desert Strike - Return to the Gulf (USA, Europe) | 510 | 68.5% | 27 | background (background-type sprites) 58.2%, sprites 98.5% |  | ok |
+| Dirty Larry - Renegade Cop (USA, Europe) | 304 | 68.2% | 339 | background (background-type sprites) 65.1%, sprites 93.9% |  | ok |
+| Double Dragon (USA, Europe) | 281 | 44.3% | 7 | background (background-type sprites) 62.6%, sprites 92.9% |  | ok |
+| Dracula - The Undead (USA, Europe) | 324 | 100% | 23 | background (background-type sprites) 55.4%, sprites 97.8% |  | ok |
+| European Soccer Challenge (USA, Europe) | 422 | 65.2% | 931 | background (background-type sprites) 72.9%, sprites 52% |  | ok |
+| Fidelity Ultimate Chess Challenge, The (USA, Europe) | 891 | 100% | 7 | background (background-type sprites) 69.5%, sprites 97% |  | ok |
+| Gordo 106 (USA, Europe) | 165 | 46.5% | 7 | background (background-type sprites) 8.5%, sprites 95.6% |  | ok |
+| Hard Drivin' (USA, Europe) | 234 | 100% | 3 | background (background-type sprites) 49%, sprites 91.9% |  | ok |
+| Hydra (USA, Europe) | 674 | 100% | 3 | background (background-type sprites) 43.8%, sprites 86.8% |  | ok |
+| Ishido - The Way of Stones (USA, Europe) | 374 | 91% | 307 | background (background-type sprites) 85.7%, sprites 100% |  | ok |
+| Jimmy Connors' Tennis (USA, Europe) | 143 | 48% | 175 | background (background-type sprites) 58.1%, sprites 99% |  | ok |
+| Klax (World) | 192 | 99.5% | 23 | background (background-type sprites) 65.7%, sprites 87.6% |  | ok |
+| Malibu Bikini Volleyball (USA, Europe) | 23 | 7.7% | 2735 | background (background-type sprites) 46.3%, sprites 94.2% |  | ok |
+| Ninja Gaiden III - The Ancient Ship of Doom (USA, Europe) | 323 | 100% | 3 | background (background-type sprites) 46.4%, sprites 89.4% |  | ok |
+| Pac-Land (USA, Europe) | 496 | 82% | 311 | background (background-type sprites) 77.5%, sprites 63% |  | ok |
+| Pinball Jam (USA, Europe) | 89 | 49.2% | 79 | background (background-type sprites) 66.2%, sprites 81.7% |  | ok |
+| Power Factor (USA, Europe) | 215 | 63% | 27 | background (background-type sprites) 96.5%, sprites 87.6% |  | ok |
+| QIX (USA, Europe) | 319 | 88.6% | 11 | background (background-type sprites) 80.2%, sprites 99.2% |  | ok |
+| Rampage (World) | 203 | 87.5% | 11 | background (background-type sprites) 23.4%, sprites 67.5% |  | ok |
+| RoadBlasters (World) | 170 | 69.1% | 1207 | background (background-type sprites) 71.6%, sprites 46.6% |  | ok |
+| Robo-Squash (World) | 85 | 10.2% | 323 | background (background-type sprites) 7.9%, sprites 98.8% |  | ok |
+| Robotron 2084 (USA, Europe) | 272 | 53.9% | 19 | background (background-type sprites) 56.6%, sprites 88.6% |  | ok |
+| Rygar (World) | 118 | 92.9% | 11 | background (background-type sprites) 28.7%, sprites 86.7% |  | ok |
+| S.T.U.N. Runner (USA, Europe) | 411 | 52% | 19 | background (background-type sprites) 63.9%, sprites 38.4% |  | ok |
+| Steel Talons (USA, Europe) | 13 | 92.9% | 3 | background (background-type sprites) 54.8%, sprites 99.2% |  | ok |
+| Super Asteroids, Missile Command (USA, Europe) | 818 | 100% | 323 | background (background-type sprites) 80.4%, sprites 94.8% |  | ok |
+| Super Off-Road (USA, Europe) | 213 | 25% | 939 | background (background-type sprites) 60.9%, sprites 98.5% |  | ok |
+| Switchblade II (USA, Europe) | 296 | 33.3% | 11 | background (background-type sprites) 72.7%, sprites 77.6% |  | ok |
+| Warbirds (USA, Europe) | 535 | 60% | 7 | background (background-type sprites) 27.2%, sprites 92.2% |  | ok |
+| Xenophobe (World) | 408 | 100% | 19 | background (background-type sprites) 46.3%, sprites 73.9%, sprites (XOR) 90.4% |  | ok |
+| Xybots (USA, Europe) | 519 | 100% | 11 | background (background-type sprites) 33.5%, sprites 81.4% |  | ok |
+| Zarlor Mercenary (World) | 2 | 3% | 1703 | background (background-type sprites) 60.5%, sprites 34% |  | ok |
 
 ## type 5 non-collide sprites
 
-51 games.
+49 games.
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| Scrapyard Dog (USA, Europe) | 172 | 99.4% | 8 | background (background-type sprites) 65.9%, sprites 78.4% |  | flagged: blank-end |
-| A.P.B. (USA, Europe) | 274 | 89.5% | 44 | background (background-type sprites) 83.2%, sprites 90.2% |  | ok |
-| Baseball Heroes (USA, Europe) | 603 | 95.4% | 312 | background (background-type sprites) 37.4%, sprites 75.9% |  | ok |
-| Basketbrawl (USA, Europe) | 560 | 100% | 20 | background (background-type sprites) 63%, sprites 58.3% |  | ok |
-| Battle Wheels (USA, Europe) | 170 | 98.8% | 308 | background (background-type sprites) 42.7%, sprites 63.8% |  | ok |
-| Block Out (USA, Europe) | 323 | 98.5% | 1304 | background (background-type sprites) 82.7%, sprites 96.8% |  | ok |
-| Blue Lightning (World) | 270 | 100% | 8 | background (background-type sprites) 52.7%, sprites 78.8% |  | ok |
-| Bubble Trouble (USA, Europe) | 334 | 78% | 8 | background (background-type sprites) 84.1%, sprites 75% |  | ok |
-| California Games (World) | 74 | 33% | 12 | background (background-type sprites) 57.3%, sprites 89.2% |  | ok |
-| Chip's Challenge (World) | 423 | 99.5% | 52 | background (background-type sprites) 91.6%, sprites 46.3% |  | ok |
-| Crystal Mines II (USA, Europe) | 457 | 96.8% | 16 | background (background-type sprites) 43.5%, sprites 95.7% |  | ok |
-| Dinolympics (USA, Europe) | 236 | 99.6% | 4 | background (background-type sprites) 54.2%, sprites 97.1% |  | ok |
-| Dirty Larry - Renegade Cop (USA, Europe) | 397 | 89% | 24 | background (background-type sprites) 74.3%, sprites 94.3% |  | ok |
-| Double Dragon (USA, Europe) | 215 | 37.1% | 2164 | sprites 96.2% |  | ok |
-| Electrocop (World) | 67 | 67% | 124 | background (background-type sprites) 56.9%, sprites 40.1% |  | ok |
-| European Soccer Challenge (USA, Europe) | 529 | 67.3% | 428 | background (background-type sprites) 64.5%, sprites 66.9% |  | ok |
-| Fat Bobby (USA, Europe) | 676 | 95.5% | 20 | background (background-type sprites) 94.1%, sprites 62.8% |  | ok |
-| Fidelity Ultimate Chess Challenge, The (USA, Europe) | 667 | 74.9% | 928 | background (background-type sprites) 69.6%, sprites 96.2% |  | ok |
-| Gates of Zendocon (World) | 187 | 100% | 24 | background (background-type sprites) 49.7%, sprites 68.8% |  | ok |
-| Gauntlet - The Third Encounter (World) | 155 | 95.7% | 100 | background (background-type sprites) 50.2%, sprites 46.5% |  | ok |
-| Gordo 106 (USA, Europe) | 165 | 89.2% | 956 | background (background-type sprites) 33.8%, sprites 82% |  | ok |
-| Hockey (USA, Europe) | 842 | 100% | 8 | background (background-type sprites) 77.1%, sprites 99.6% |  | ok |
-| Hydra (USA, Europe) | 891 | 100% | 8 | background (background-type sprites) 42.5%, sprites 71.2% |  | ok |
-| Joust (USA, Europe) | 439 | 99.8% | 32 | background (background-type sprites) 82.6%, sprites 90.3% |  | ok |
-| Klax (World) | 73 | 57.5% | 1536 | background (background-type sprites) 74.6%, sprites 98.9% |  | ok |
-| Krazy Ace - Miniature Golf (USA, Europe) | 796 | 91.5% | 388 | background (background-type sprites) 0.9%, sprites 72.3% |  | ok |
-| Kung Food (USA, Europe) | 174 | 97.8% | 12 | background (background-type sprites) 63.7%, sprites 70.9% |  | ok |
-| Ninja Gaiden (USA, Europe) | 104 | 59.1% | 592 | background (background-type sprites) 86.8%, sprites 85.7% |  | ok |
-| Ninja Gaiden III - The Ancient Ship of Doom (USA, Europe) | 187 | 58.3% | 328 | background (background-type sprites) 62.4%, sprites 100% |  | ok |
-| Paperboy (World) | 289 | 78.3% | 352 | background (background-type sprites) 97.6%, sprites 85.1% |  | ok |
-| Pinball Jam (USA, Europe) | 120 | 67.4% | 76 | background (background-type sprites) 58.3%, sprites 85.7% |  | ok |
-| Pit-Fighter (USA, Europe) | 476 | 62.9% | 56 | sprites 78.6% |  | ok |
-| QIX (USA, Europe) | 390 | 76.6% | 372 | background (background-type sprites) 81.2%, sprites 90.5% |  | ok |
-| RoadBlasters (World) | 187 | 70.6% | 20 | background (background-type sprites) 69.6%, sprites 53.2% |  | ok |
-| Robo-Squash (World) | 670 | 82.8% | 916 | background (background-type sprites) 90.2%, sprites 92.6% |  | ok |
-| Robotron 2084 (USA, Europe) | 222 | 57.8% | 68 | background (background-type sprites) 98.1%, sprites 99% |  | ok |
-| Rygar (World) | 99 | 36.9% | 1036 | background (background-type sprites) 26.8%, sprites 85.6% |  | ok |
-| S.T.U.N. Runner (USA, Europe) | 40 | 5.1% | 2804 | background (background-type sprites) 76.5%, sprites 19.5% |  | ok |
-| Shadow of the Beast (USA, Europe) | 368 | 62.2% | 932 | background (background-type sprites) 73.9%, sprites 94.6% |  | ok |
-| Steel Talons (USA, Europe) | 1 | 6.7% | 8 | background (background-type sprites) 54.8%, sprites 100% |  | ok |
-| Super Skweek (USA, Europe) | 293 | 99.3% | 44 | background (background-type sprites) 65.5%, sprites 92.5% |  | ok |
-| Switchblade II (USA, Europe) | 882 | 99% | 12 | background (background-type sprites) 72.1%, sprites 68.9% |  | ok |
-| Todd's Adventures in Slime World (World) | 123 | 100% | 12 | background (background-type sprites) 81.4%, sprites 76.6%, sprites (XOR) 76.3% |  | ok |
-| Toki (USA, Europe) | 298 | 96.1% | 24 | background (background-type sprites) 69.3%, sprites 88.5% |  | ok |
-| Tournament Cyberball (USA, Europe) | 731 | 86.4% | 492 | background (background-type sprites) 2.4%, sprites 93.7% |  | ok |
-| Turbo Sub (USA, Europe) | 895 | 100% | 8 | background (background-type sprites) 32%, sprites 73.1% |  | ok |
-| Viking Child (USA, Europe) | 386 | 100% | 92 | background (background-type sprites) 76.4%, sprites 87.8% |  | ok |
-| Warbirds (USA, Europe) | 301 | 33.7% | 308 | sprites 100% |  | ok |
-| World Class Soccer (USA, Europe) | 398 | 99.7% | 92 | background (background-type sprites) 76.9%, sprites 88.9%, sprites (XOR) 100% |  | ok |
-| Xybots (USA, Europe) | 784 | 99.2% | 8 | background (background-type sprites) 35%, sprites 80.4% |  | ok |
-| Zarlor Mercenary (World) | 803 | 100% | 60 | background (background-type sprites) 49.5%, sprites 39.7% |  | ok |
+| Scrapyard Dog (USA, Europe) | 101 | 99% | 331 | background (background-type sprites) 60.5%, sprites 82% |  | flagged: blank-end |
+| A.P.B. (USA, Europe) | 278 | 89.7% | 43 | background (background-type sprites) 83.3%, sprites 90.3% |  | ok |
+| Baseball Heroes (USA, Europe) | 586 | 79.4% | 7 | background (background-type sprites) 35.8%, sprites 85.9% |  | ok |
+| Basketbrawl (USA, Europe) | 556 | 100% | 23 | background (background-type sprites) 63%, sprites 58.3% |  | ok |
+| Battle Wheels (USA, Europe) | 243 | 99.6% | 7 | background (background-type sprites) 51.9%, sprites 71.3% |  | ok |
+| Block Out (USA, Europe) | 318 | 99.1% | 1303 | background (background-type sprites) 83%, sprites 96.8% |  | ok |
+| Blue Lightning (World) | 439 | 100% | 15 | background (background-type sprites) 54.5%, sprites 79.5% |  | ok |
+| Bubble Trouble (USA, Europe) | 311 | 97.5% | 7 | background (background-type sprites) 83.3%, sprites 75% |  | ok |
+| California Games (World) | 656 | 100% | 971 | sprites 89% |  | ok |
+| Chip's Challenge (World) | 422 | 99.8% | 55 | background (background-type sprites) 91.3%, sprites 46.1% |  | ok |
+| Crystal Mines II (USA, Europe) | 458 | 97% | 19 | background (background-type sprites) 43.7%, sprites 95.7% |  | ok |
+| Dinolympics (USA, Europe) | 155 | 99.4% | 575 | background (background-type sprites) 64.4%, sprites 97.4% |  | ok |
+| Dirty Larry - Renegade Cop (USA, Europe) | 391 | 87.7% | 23 | background (background-type sprites) 69%, sprites 94% |  | ok |
+| Double Dragon (USA, Europe) | 253 | 39.9% | 2163 | background (background-type sprites) 68.6%, sprites 99.3% |  | ok |
+| Electrocop (World) | 83 | 62.9% | 27 | background (background-type sprites) 83.4%, sprites 93.7% |  | ok |
+| European Soccer Challenge (USA, Europe) | 435 | 67.2% | 427 | background (background-type sprites) 76.7%, sprites 71.3% |  | ok |
+| Fat Bobby (USA, Europe) | 674 | 93.6% | 19 | background (background-type sprites) 91%, sprites 67.3% |  | ok |
+| Fidelity Ultimate Chess Challenge, The (USA, Europe) | 667 | 74.9% | 927 | background (background-type sprites) 69.6%, sprites 96.2% |  | ok |
+| Gates of Zendocon (World) | 188 | 100% | 15 | background (background-type sprites) 49.9%, sprites 68.8% |  | ok |
+| Gauntlet - The Third Encounter (World) | 806 | 100% | 355 | background (background-type sprites) 79.1%, sprites 55.2% |  | ok |
+| Gordo 106 (USA, Europe) | 189 | 53.2% | 947 | background (background-type sprites) 33.8%, sprites 75.6% |  | ok |
+| Hockey (USA, Europe) | 789 | 100% | 7 | background (background-type sprites) 75.4%, sprites 99.9% |  | ok |
+| Hydra (USA, Europe) | 674 | 100% | 3 | background (background-type sprites) 43.8%, sprites 86.8% |  | ok |
+| Joust (USA, Europe) | 29 | 93.5% | 59 | sprites 89.4% |  | ok |
+| Klax (World) | 72 | 37.3% | 1535 | background (background-type sprites) 74.7%, sprites 98.9% |  | ok |
+| Krazy Ace - Miniature Golf (USA, Europe) | 794 | 91.4% | 391 | background (background-type sprites) 0.8%, sprites 72.3% |  | ok |
+| Kung Food (USA, Europe) | 173 | 96.6% | 11 | background (background-type sprites) 63.6%, sprites 74.4% |  | ok |
+| Ninja Gaiden (USA, Europe) | 101 | 59.4% | 599 | background (background-type sprites) 86.8%, sprites 86% |  | ok |
+| Ninja Gaiden III - The Ancient Ship of Doom (USA, Europe) | 185 | 57.3% | 379 | background (background-type sprites) 62.4%, sprites 100% |  | ok |
+| Paperboy (World) | 259 | 52.4% | 355 | background (background-type sprites) 98.2%, sprites 83.4% |  | ok |
+| Pinball Jam (USA, Europe) | 124 | 68.5% | 79 | background (background-type sprites) 58.1%, sprites 85.5% |  | ok |
+| Pit-Fighter (USA, Europe) | 493 | 79.1% | 51 | sprites 81.4% |  | ok |
+| QIX (USA, Europe) | 240 | 66.7% | 371 | background (background-type sprites) 75.2%, sprites 97.1% |  | ok |
+| RoadBlasters (World) | 171 | 69.5% | 603 | background (background-type sprites) 68.3%, sprites 52% |  | ok |
+| Robo-Squash (World) | 669 | 80.6% | 919 | background (background-type sprites) 89.6%, sprites 92.9% |  | ok |
+| Robotron 2084 (USA, Europe) | 270 | 53.5% | 19 | background (background-type sprites) 72.2%, sprites 89.4% |  | ok |
+| Rygar (World) | 99 | 78% | 1027 | background (background-type sprites) 26.8%, sprites 85.5% |  | ok |
+| S.T.U.N. Runner (USA, Europe) | 43 | 5.4% | 2795 | background (background-type sprites) 74.6%, sprites 20.1% |  | ok |
+| Super Skweek (USA, Europe) | 292 | 99.7% | 43 | background (background-type sprites) 65.3%, sprites 92.5% |  | ok |
+| Switchblade II (USA, Europe) | 884 | 99.3% | 11 | background (background-type sprites) 71.7%, sprites 63.9% |  | ok |
+| Todd's Adventures in Slime World (World) | 122 | 100% | 7 | background (background-type sprites) 82%, sprites 76.7%, sprites (XOR) 74.6% |  | ok |
+| Toki (USA, Europe) | 298 | 96.8% | 39 | background (background-type sprites) 69.4%, sprites 87.8% |  | ok |
+| Tournament Cyberball (USA, Europe) | 739 | 86.6% | 491 | background (background-type sprites) 2.5%, sprites 93.7% |  | ok |
+| Turbo Sub (USA, Europe) | 896 | 100% | 7 | background (background-type sprites) 32.1%, sprites 73.1% |  | ok |
+| Viking Child (USA, Europe) | 388 | 99.7% | 91 | background (background-type sprites) 76.2%, sprites 87.7% |  | ok |
+| Warbirds (USA, Europe) | 301 | 33.8% | 307 | background (background-type sprites) 12.6%, sprites 95.1% |  | ok |
+| World Class Soccer (USA, Europe) | 340 | 99.7% | 19 | background (background-type sprites) 78.4%, sprites 86.2%, sprites (XOR) 100% |  | ok |
+| Xybots (USA, Europe) | 512 | 98.7% | 11 | background (background-type sprites) 33.1%, sprites 81.4% |  | ok |
+| Zarlor Mercenary (World) | 66 | 100% | 55 | background (background-type sprites) 60.5%, sprites 80.8% |  | ok |
 
 ## type 1 background non-collide sprites
 
@@ -181,66 +189,66 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input; the layer r
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| Scrapyard Dog (USA, Europe) | 137 | 79.2% | 8 | background (background-type sprites) 62.5%, sprites 77.4% |  | flagged: blank-end |
-| A.P.B. (USA, Europe) | 302 | 98.7% | 44 | background (background-type sprites) 84%, sprites 90.2% |  | ok |
-| Awesome Golf (USA, Europe) | 74 | 16.6% | 16 | background (background-type sprites) 70.2%, sprites 99.6% |  | ok |
-| Baseball Heroes (USA, Europe) | 458 | 72.5% | 312 | background (background-type sprites) 38.3%, sprites 88.8% |  | ok |
-| Basketbrawl (USA, Europe) | 297 | 53% | 20 | background (background-type sprites) 63%, sprites 60.1% |  | ok |
-| Batman Returns (USA, Europe) | 347 | 93.3% | 4 | background (background-type sprites) 29.2%, sprites 79.8% |  | ok |
-| Battlezone 2000 (USA, Europe) | 55 | 42.3% | 324 | background (background-type sprites) 93.7%, sprites 100% |  | ok |
-| Bill & Ted's Excellent Adventure (USA, Europe) | 224 | 99.6% | 12 | background (background-type sprites) 83.4%, sprites 92.4% |  | ok |
-| Block Out (USA, Europe) | 328 | 100% | 1304 | background (background-type sprites) 82.7%, sprites 96.8% |  | ok |
-| Blue Lightning (World) | 255 | 94.4% | 8 | background (background-type sprites) 52.7%, sprites 79.4% |  | ok |
-| Bubble Trouble (USA, Europe) | 272 | 63.6% | 4 | background (background-type sprites) 62.5%, sprites 71.3% |  | ok |
-| California Games (World) | 224 | 100% | 12 | background (background-type sprites) 18.9%, sprites 87.9% |  | ok |
-| Checkered Flag (USA, Europe) | 517 | 98.3% | 0 | background (background-type sprites) 18.2%, sprites 69.4% |  | ok |
-| Chip's Challenge (World) | 299 | 70.4% | 52 | background (background-type sprites) 91.7%, sprites 49.5% |  | ok |
-| Crystal Mines II (USA, Europe) | 472 | 100% | 4 | background (background-type sprites) 44.4%, sprites 95.7% |  | ok |
-| Dinolympics (USA, Europe) | 191 | 80.6% | 4 | background (background-type sprites) 54.3%, sprites 97.4% |  | ok |
-| Dirty Larry - Renegade Cop (USA, Europe) | 116 | 26% | 24 | background (background-type sprites) 68.3%, sprites 92.6% |  | ok |
-| Double Dragon (USA, Europe) | 73 | 12.6% | 12 | background (background-type sprites) 86.7%, sprites 100% |  | ok |
-| Dracula - The Undead (USA, Europe) | 326 | 99.4% | 20 | background (background-type sprites) 55.1%, sprites 100% |  | ok |
-| Electrocop (World) | 88 | 88% | 124 | background (background-type sprites) 66.7%, sprites 41.4% |  | ok |
-| European Soccer Challenge (USA, Europe) | 484 | 61.6% | 28 | background (background-type sprites) 71.6%, sprites 92.6% |  | ok |
-| Fat Bobby (USA, Europe) | 286 | 40.4% | 460 | background (background-type sprites) 94.6%, sprites 76.6% |  | ok |
-| Fidelity Ultimate Chess Challenge, The (USA, Europe) | 90 | 10.1% | 8 | background (background-type sprites) 82.1%, sprites 100% |  | ok |
-| Gates of Zendocon (World) | 187 | 100% | 24 | background (background-type sprites) 49.7%, sprites 68.8% |  | ok |
-| Gauntlet - The Third Encounter (World) | 23 | 14.2% | 40 | background (background-type sprites) 51%, sprites 100% |  | ok |
-| Gordo 106 (USA, Europe) | 57 | 30.8% | 956 | background (background-type sprites) 35.4%, sprites 90.2% |  | ok |
-| Hard Drivin' (USA, Europe) | 137 | 60.9% | 356 | background (background-type sprites) 66.8%, sprites 100% |  | ok |
-| Hockey (USA, Europe) | 838 | 99.5% | 8 | background (background-type sprites) 77.1%, sprites 99.6% |  | ok |
-| Hydra (USA, Europe) | 818 | 91.8% | 308 | background (background-type sprites) 42.6%, sprites 68.9% |  | ok |
-| Jimmy Connors' Tennis (USA, Europe) | 193 | 63.7% | 360 | background (background-type sprites) 34.3%, sprites 89.6% |  | ok |
-| Joust (USA, Europe) | 440 | 100% | 32 | background (background-type sprites) 82.7%, sprites 90.3% |  | ok |
-| Krazy Ace - Miniature Golf (USA, Europe) | 203 | 23.3% | 8 | background (background-type sprites) 34.8%, sprites 56.8% |  | ok |
-| Kung Food (USA, Europe) | 168 | 94.4% | 48 | background (background-type sprites) 64.3%, sprites 71% |  | ok |
-| Lemmings (USA, Europe) | 716 | 100% | 212 | background (background-type sprites) 23.4%, sprites 99.3% |  | ok |
-| Lynx Casino (USA, Europe) | 23 | 2.6% | 24 | background (background-type sprites) 95.7%, sprites 100% |  | ok |
-| Malibu Bikini Volleyball (USA, Europe) | 68 | 24.5% | 20 | background (background-type sprites) 39.7%, sprites 86.1% |  | ok |
-| Ms. Pac-Man (World) | 349 | 100% | 0 | background (background-type sprites) 54%, sprites 97.5% |  | ok |
-| NFL Football (USA, Europe) | 82 | 100% | 8 | background (background-type sprites) 62.7% |  | ok |
-| Ninja Gaiden (USA, Europe) | 174 | 98.9% | 16 | background (background-type sprites) 91.1%, sprites 86% |  | ok |
-| Paperboy (World) | 366 | 99.2% | 8 | background (background-type sprites) 98.3%, sprites 85.2% |  | ok |
-| Pinball Jam (USA, Europe) | 155 | 87.1% | 76 | background (background-type sprites) 68%, sprites 83.2% |  | ok |
-| Power Factor (USA, Europe) | 50 | 17.9% | 228 | background (background-type sprites) 79.3%, sprites 97.2% |  | ok |
-| QIX (USA, Europe) | 73 | 14.3% | 12 | background (background-type sprites) 82.1%, sprites 100% |  | ok |
-| Rampart (USA, Europe) | 834 | 99.5% | 40 | background (background-type sprites) 32.4%, sprites 82.6% |  | ok |
-| RoadBlasters (World) | 208 | 78.5% | 20 | background (background-type sprites) 70.1%, sprites 53.4% |  | ok |
-| Robo-Squash (World) | 746 | 92.2% | 0 | background (background-type sprites) 87.9%, sprites 94.3% |  | ok |
-| Robotron 2084 (USA, Europe) | 128 | 33.3% | 348 | background (background-type sprites) 98.1%, sprites 96.7% |  | ok |
-| Rygar (World) | 116 | 43.3% | 1024 | background (background-type sprites) 26.8%, sprites 86.7% |  | ok |
-| S.T.U.N. Runner (USA, Europe) | 462 | 58.5% | 24 | background (background-type sprites) 65.8%, sprites 45.5% |  | ok |
-| Shadow of the Beast (USA, Europe) | 493 | 83.3% | 4 | background (background-type sprites) 71.6%, sprites 93.3% |  | ok |
-| Shanghai (World) | 349 | 82.7% | 0 | background (background-type sprites) 21%, sprites 63.7% |  | ok |
-| Super Off-Road (USA, Europe) | 727 | 85.5% | 8 | background (background-type sprites) 59.1%, sprites 97.3% |  | ok |
-| Super Skweek (USA, Europe) | 295 | 100% | 44 | background (background-type sprites) 65.7%, sprites 92.5% |  | ok |
-| Switchblade II (USA, Europe) | 545 | 61.2% | 328 | background (background-type sprites) 71.3% |  | ok |
-| Todd's Adventures in Slime World (World) | 74 | 60.2% | 12 | background (background-type sprites) 81.4%, sprites 78%, sprites (XOR) 76.3% |  | ok |
-| Toki (USA, Europe) | 282 | 91% | 24 | background (background-type sprites) 69.8%, sprites 92.9% |  | ok |
-| Tournament Cyberball (USA, Europe) | 846 | 100% | 0 | background (background-type sprites) 12.6%, sprites 93.8% |  | ok |
-| Turbo Sub (USA, Europe) | 895 | 100% | 8 | background (background-type sprites) 32%, sprites 73.1% |  | ok |
-| Viking Child (USA, Europe) | 319 | 82.6% | 92 | background (background-type sprites) 76.4%, sprites 87.7% |  | ok |
-| Warbirds (USA, Europe) | 505 | 56.6% | 1532 | background (background-type sprites) 56.5%, sprites 48.5% |  | ok |
-| World Class Soccer (USA, Europe) | 310 | 77.7% | 92 | background (background-type sprites) 77%, sprites 90.1%, sprites (XOR) 100% |  | ok |
-| Xybots (USA, Europe) | 74 | 9.4% | 8 | background (background-type sprites) 31.1%, sprites 98% |  | ok |
+| Scrapyard Dog (USA, Europe) | 65 | 63.7% | 859 | background (background-type sprites) 53.2%, sprites 80.4% |  | flagged: blank-end |
+| A.P.B. (USA, Europe) | 306 | 98.7% | 31 | background (background-type sprites) 84%, sprites 90.3% |  | ok |
+| Awesome Golf (USA, Europe) | 73 | 16.5% | 15 | background (background-type sprites) 70.3%, sprites 99.6% |  | ok |
+| Baseball Heroes (USA, Europe) | 536 | 72.6% | 7 | background (background-type sprites) 39.9%, sprites 87.5% |  | ok |
+| Basketbrawl (USA, Europe) | 298 | 53.6% | 23 | background (background-type sprites) 63%, sprites 60% |  | ok |
+| Batman Returns (USA, Europe) | 275 | 91.4% | 3 | background (background-type sprites) 31.6%, sprites 78% |  | ok |
+| Battlezone 2000 (USA, Europe) | 180 | 98.4% | 319 | background (background-type sprites) 93.1%, sprites 99.9% |  | ok |
+| Bill & Ted's Excellent Adventure (USA, Europe) | 890 | 100% | 7 | background (background-type sprites) 81.9%, sprites 97.9% |  | ok |
+| Block Out (USA, Europe) | 321 | 100% | 1303 | background (background-type sprites) 83.2%, sprites 96.8% |  | ok |
+| Blue Lightning (World) | 279 | 63.6% | 15 | background (background-type sprites) 54.5%, sprites 81.6% |  | ok |
+| Bubble Trouble (USA, Europe) | 156 | 48.9% | 7 | background (background-type sprites) 81.4%, sprites 61.1% |  | ok |
+| Checkered Flag (USA, Europe) | 304 | 99.3% | 3 | background (background-type sprites) 23.1%, sprites 82.9% |  | ok |
+| Chip's Challenge (World) | 293 | 69.3% | 51 | background (background-type sprites) 91.3%, sprites 48.9% |  | ok |
+| Crystal Mines II (USA, Europe) | 472 | 100% | 15 | background (background-type sprites) 44.5%, sprites 95.7% |  | ok |
+| Dinolympics (USA, Europe) | 110 | 70.5% | 3 | background (background-type sprites) 64.7%, sprites 97.7% |  | ok |
+| Dirty Larry - Renegade Cop (USA, Europe) | 133 | 29.8% | 23 | background (background-type sprites) 57.6%, sprites 91.8% |  | ok |
+| Double Dragon (USA, Europe) | 139 | 21.9% | 11 | background (background-type sprites) 82.1%, sprites 100% |  | ok |
+| Dracula - The Undead (USA, Europe) | 324 | 100% | 23 | background (background-type sprites) 55.4%, sprites 97.8% |  | ok |
+| Electrocop (World) | 61 | 46.2% | 27 | background (background-type sprites) 86.8%, sprites 95.4% |  | ok |
+| European Soccer Challenge (USA, Europe) | 487 | 75.3% | 31 | background (background-type sprites) 71.4%, sprites 92.7% |  | ok |
+| Fat Bobby (USA, Europe) | 648 | 90% | 19 | background (background-type sprites) 91.5%, sprites 68% |  | ok |
+| Fidelity Ultimate Chess Challenge, The (USA, Europe) | 90 | 10.1% | 7 | background (background-type sprites) 82.1%, sprites 100% |  | ok |
+| Gates of Zendocon (World) | 188 | 100% | 15 | background (background-type sprites) 49.9%, sprites 68.8% |  | ok |
+| Gauntlet - The Third Encounter (World) | 669 | 83% | 919 | background (background-type sprites) 79.1%, sprites 58.5% |  | ok |
+| Gordo 106 (USA, Europe) | 55 | 15.5% | 951 | background (background-type sprites) 34.6%, sprites 88.7% |  | ok |
+| Hard Drivin' (USA, Europe) | 137 | 58.5% | 355 | background (background-type sprites) 66.8%, sprites 100% |  | ok |
+| Hockey (USA, Europe) | 788 | 99.9% | 7 | background (background-type sprites) 75.4%, sprites 99.9% |  | ok |
+| Hydra (USA, Europe) | 599 | 88.9% | 311 | background (background-type sprites) 44%, sprites 97.4% |  | ok |
+| Jimmy Connors' Tennis (USA, Europe) | 189 | 63.4% | 355 | background (background-type sprites) 30.9%, sprites 89.8% |  | ok |
+| Joust (USA, Europe) | 2 | 6.5% | 19 | background (background-type sprites) 100% |  | ok |
+| Krazy Ace - Miniature Golf (USA, Europe) | 203 | 23.4% | 3 | background (background-type sprites) 35.2%, sprites 56.8% |  | ok |
+| Kung Food (USA, Europe) | 179 | 100% | 11 | background (background-type sprites) 64.6%, sprites 74.4% |  | ok |
+| Lemmings (USA, Europe) | 715 | 100% | 319 | background (background-type sprites) 23.4%, sprites 99.3% |  | ok |
+| Lynx Casino (USA, Europe) | 23 | 2.7% | 35 | background (background-type sprites) 100% |  | ok |
+| Malibu Bikini Volleyball (USA, Europe) | 91 | 30.3% | 19 | background (background-type sprites) 38.1%, sprites 84.2% |  | ok |
+| Ms. Pac-Man (World) | 559 | 99.6% | 3 | background (background-type sprites) 48.9%, sprites 97.2% |  | ok |
+| NFL Football (USA, Europe) | 86 | 100% | 3 | background (background-type sprites) 64.4% |  | ok |
+| Ninja Gaiden (USA, Europe) | 170 | 100% | 15 | background (background-type sprites) 91.1%, sprites 86.3% |  | ok |
+| Paperboy (World) | 494 | 100% | 3 | background (background-type sprites) 99.1%, sprites 83.8% |  | ok |
+| Pinball Jam (USA, Europe) | 160 | 88.4% | 79 | background (background-type sprites) 67.9%, sprites 84.1% |  | ok |
+| Power Factor (USA, Europe) | 121 | 35.5% | 331 | background (background-type sprites) 92.1%, sprites 96.6% |  | ok |
+| QIX (USA, Europe) | 73 | 20.3% | 11 | background (background-type sprites) 82.1%, sprites 100% |  | ok |
+| Rampart (USA, Europe) | 15 | 83.3% | 35 | background (background-type sprites) 10.6%, sprites 65.8% |  | ok |
+| RoadBlasters (World) | 188 | 76.4% | 1215 | background (background-type sprites) 68.7%, sprites 52% |  | ok |
+| Robo-Squash (World) | 744 | 89.6% | 3 | background (background-type sprites) 87.4%, sprites 94.5% |  | ok |
+| Robotron 2084 (USA, Europe) | 164 | 32.5% | 1211 | background (background-type sprites) 92%, sprites 97.2% |  | ok |
+| Rygar (World) | 115 | 90.6% | 1027 | background (background-type sprites) 26.8%, sprites 86.7% |  | ok |
+| S.T.U.N. Runner (USA, Europe) | 462 | 58.5% | 19 | background (background-type sprites) 65.6%, sprites 45.5% |  | ok |
+| Shadow of the Beast (USA, Europe) | 1 | 100% | 903 | background (background-type sprites) 100% |  | ok |
+| Shanghai (World) | 273 | 78.4% | 311 | background (background-type sprites) 26.1%, sprites 58.9% |  | ok |
+| Steel Talons (USA, Europe) | 1 | 7.1% | 319 | background (background-type sprites) 100% |  | ok |
+| Super Off-Road (USA, Europe) | 729 | 85.6% | 3 | background (background-type sprites) 59.1%, sprites 97.3% |  | ok |
+| Super Skweek (USA, Europe) | 293 | 100% | 35 | background (background-type sprites) 65.4%, sprites 92.5% |  | ok |
+| Switchblade II (USA, Europe) | 547 | 61.5% | 323 | background (background-type sprites) 71.3%, sprites 56.6% |  | ok |
+| Todd's Adventures in Slime World (World) | 74 | 60.7% | 7 | background (background-type sprites) 82%, sprites 78.5%, sprites (XOR) 74.6% |  | ok |
+| Toki (USA, Europe) | 279 | 90.6% | 7 | background (background-type sprites) 70%, sprites 92% |  | ok |
+| Tournament Cyberball (USA, Europe) | 853 | 100% | 7 | background (background-type sprites) 12.5%, sprites 93.8% |  | ok |
+| Turbo Sub (USA, Europe) | 896 | 100% | 7 | background (background-type sprites) 32.1%, sprites 73.1% |  | ok |
+| Viking Child (USA, Europe) | 327 | 84.1% | 59 | background (background-type sprites) 76.3%, sprites 87.7% |  | ok |
+| Warbirds (USA, Europe) | 499 | 56% | 1527 | background (background-type sprites) 56.2%, sprites 47.8% |  | ok |
+| World Class Soccer (USA, Europe) | 263 | 77.1% | 19 | background (background-type sprites) 78.5%, sprites 89.2%, sprites (XOR) 100% |  | ok |
+| Xybots (USA, Europe) | 74 | 14.3% | 11 | background (background-type sprites) 31.7%, sprites 98.1% |  | ok |
 

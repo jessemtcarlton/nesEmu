@@ -1,7 +1,7 @@
 {
   "set": "32x",
   "name": "32X",
-  "date": "2026-12-22",
+  "date": "2026-12-27",
   "tool": "NesTest compat, 60 s per game, scripted input",
   "games": 34,
   "sampleEvery": 4,
@@ -11,9 +11,9 @@
       "games": [
         {
           "title": "Pitfall - The Mayan Adventure (USA)",
-          "frames": 6,
-          "share": 0.7,
-          "first": 60,
+          "frames": 7,
+          "share": 0.8,
+          "first": 59,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -22,12 +22,12 @@
           "title": "Toughman Contest (USA, Europe)",
           "frames": 105,
           "share": 11.9,
-          "first": 640,
+          "first": 639,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "plane A": 92.7,
-            "plane B": 85.8,
+            "plane A": 92.8,
+            "plane B": 86,
             "sprites (high)": 100
           },
           "holes": 0
@@ -40,8 +40,8 @@
         {
           "title": "Blackthorne (USA)",
           "frames": 821,
-          "share": 92.2,
-          "first": 240,
+          "share": 92.5,
+          "first": 203,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -53,25 +53,25 @@
         },
         {
           "title": "Golf Magazine Presents - 36 Great Holes Starring Fred Couples (Japan, USA) (En)",
-          "frames": 766,
-          "share": 87.2,
-          "first": 488,
+          "frames": 767,
+          "share": 87.3,
+          "first": 487,
           "status": "ok",
           "check": "ok",
           "shown": {
             "plane A": 100,
             "plane A (high)": 98.9,
-            "sprites": 100,
+            "sprites (behind high planes)": 100,
             "sprites (high)": 100,
             "32X": 89.4
           },
-          "holes": 1.2
+          "holes": 1.1
         },
         {
           "title": "Motocross Championship (USA)",
           "frames": 866,
           "share": 97.2,
-          "first": 132,
+          "first": 131,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -81,9 +81,9 @@
         },
         {
           "title": "NBA Jam - Tournament Edition (World)",
-          "frames": 160,
-          "share": 18.1,
-          "first": 880,
+          "frames": 163,
+          "share": 18.4,
+          "first": 907,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -92,35 +92,35 @@
         },
         {
           "title": "NFL Quarterback Club (World)",
-          "frames": 668,
-          "share": 75.2,
-          "first": 640,
+          "frames": 663,
+          "share": 74.7,
+          "first": 655,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "sprites": 100,
+            "sprites (behind high planes)": 100,
             "32X": 99.9
           }
         },
         {
           "title": "Space Harrier (Japan, USA) (En)",
-          "frames": 737,
-          "share": 95.5,
-          "first": 32,
+          "frames": 736,
+          "share": 95.3,
+          "first": 31,
           "status": "ok",
           "check": "ok",
           "shown": {
             "plane A": 100,
-            "plane B": 64.3,
+            "plane B": 64.1,
             "window": 100,
-            "32X": 96.5
+            "32X": 96.4
           }
         },
         {
           "title": "Star Trek - Starfleet Academy - Starship Bridge Simulator (USA)",
           "frames": 891,
-          "share": 100,
-          "first": 32,
+          "share": 99.9,
+          "first": 31,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -136,39 +136,39 @@
       "games": [
         {
           "title": "After Burner Complete (Japan, USA) (En)",
-          "frames": 846,
-          "share": 94.8,
-          "first": 28,
+          "frames": 845,
+          "share": 94.7,
+          "first": 31,
           "status": "ok",
           "check": "ok",
           "shown": {
             "plane A": 100,
             "plane B": 73.2,
-            "sprites": 100,
+            "sprites (behind high planes)": 100,
             "32X": 97.2
           }
         },
         {
           "title": "Amazing Spider-Man, The - Web of Fire (USA)",
-          "frames": 834,
-          "share": 99,
-          "first": 88,
+          "frames": 835,
+          "share": 99.2,
+          "first": 87,
           "status": "ok",
           "check": "ok",
           "shown": {
             "plane A": 100,
             "plane A (high)": 100,
             "plane B": 18.4,
-            "sprites": 81,
+            "sprites (behind high planes)": 81,
             "32X": 80.1
           },
           "holes": 0
         },
         {
           "title": "BC Racers (USA)",
-          "frames": 886,
+          "frames": 885,
           "share": 100,
-          "first": 52,
+          "first": 55,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -179,17 +179,17 @@
         },
         {
           "title": "Brutal - Above the Claw (USA)",
-          "frames": 740,
-          "share": 83.4,
-          "first": 152,
+          "frames": 735,
+          "share": 82.9,
+          "first": 167,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "plane A": 97.2,
+            "plane A": 97,
             "plane A (high)": 100,
             "plane B": 100,
             "plane B (high)": 100,
-            "sprites": 100,
+            "sprites (behind high planes)": 100,
             "sprites (high)": 100,
             "32X": 99
           },
@@ -199,16 +199,15 @@
           "title": "Cosmic Carnage (Japan, USA) (En)",
           "frames": 888,
           "share": 100,
-          "first": 44,
+          "first": 43,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "plane A": 100,
+            "plane A": 99.2,
             "plane A (high)": 100,
             "plane B": 97.1,
-            "plane B (high)": 55.8,
+            "plane B (high)": 79.1,
             "window": 100,
-            "sprites": 92.6,
             "32X": 100
           }
         },
@@ -216,14 +215,14 @@
           "title": "Doom (Japan, USA) (En)",
           "frames": 889,
           "share": 100,
-          "first": 40,
+          "first": 39,
           "status": "ok",
           "check": "ok",
           "shown": {
             "plane A": 88.5,
             "plane B": 0,
             "sprites (high)": 100,
-            "32X": 85.6
+            "32X": 85.5
           },
           "holes": 0
         },
@@ -231,18 +230,18 @@
           "title": "FIFA Soccer 96 (Europe) (En,Fr,De,Es,It,Sv)",
           "frames": 708,
           "share": 96.2,
-          "first": 152,
+          "first": 151,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "32X": 157.3
+            "32X": 157.6
           }
         },
         {
           "title": "Knuckles' Chaotix (Japan, USA) (En)",
           "frames": 883,
           "share": 100,
-          "first": 64,
+          "first": 63,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -253,56 +252,56 @@
         },
         {
           "title": "Kolibri (USA, Europe)",
-          "frames": 884,
+          "frames": 883,
           "share": 99.4,
-          "first": 60,
+          "first": 63,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "32X": 100.2
+            "32X": 100.1
           }
         },
         {
           "title": "Metal Head (Japan, USA) (En,Ja)",
           "frames": 886,
-          "share": 99.8,
-          "first": 52,
+          "share": 99.9,
+          "first": 51,
           "status": "ok",
           "check": "ok",
           "shown": {
             "plane A": 100,
-            "plane A (high)": 84.8,
-            "plane B": 97.3,
-            "sprites": 99.3,
+            "plane A (high)": 85.1,
+            "plane B": 97.4,
+            "sprites (behind high planes)": 99.3,
             "sprites (high)": 100,
-            "32X": 99.7
+            "32X": 99.6
           },
           "holes": 0
         },
         {
           "title": "Mortal Kombat II (Japan, USA) (En)",
-          "frames": 845,
+          "frames": 844,
           "share": 95.5,
-          "first": 56,
+          "first": 219,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "plane A": 97.6,
+            "plane A": 97.8,
             "plane B": 99.7,
-            "sprites": 100,
-            "32X": 99
+            "sprites (behind high planes)": 100,
+            "32X": 98.7
           }
         },
         {
           "title": "NBA Jam - Tournament Edition (World)",
-          "frames": 456,
-          "share": 51.5,
-          "first": 1564,
+          "frames": 443,
+          "share": 50.1,
+          "first": 1611,
           "status": "ok",
           "check": "ok",
           "shown": {
             "plane B": 93.3,
-            "sprites": 100,
+            "sprites (behind high planes)": 100,
             "32X": 100
           }
         },
@@ -310,7 +309,7 @@
           "title": "Pitfall - The Mayan Adventure (USA)",
           "frames": 884,
           "share": 100,
-          "first": 60,
+          "first": 59,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -318,41 +317,41 @@
             "plane A (high)": 100,
             "plane B": 92.2,
             "plane B (high)": 100,
-            "sprites": 100,
+            "sprites (behind high planes)": 100,
             "32X": 100
           }
         },
         {
           "title": "Primal Rage (USA, Europe)",
-          "frames": 846,
-          "share": 95.6,
-          "first": 56,
+          "frames": 845,
+          "share": 95.5,
+          "first": 55,
           "status": "ok",
           "check": "ok",
           "shown": {
             "plane A": 100,
-            "plane B": 77.7,
+            "plane B": 88.1,
             "32X": 100
           }
         },
         {
           "title": "RBI Baseball '95 (USA)",
-          "frames": 636,
-          "share": 80.2,
-          "first": 52,
+          "frames": 639,
+          "share": 80.8,
+          "first": 55,
           "status": "ok",
           "check": "ok",
           "shown": {
             "plane A": 100,
             "plane B (high)": 100,
-            "32X": 85.8
+            "32X": 85.7
           }
         },
         {
           "title": "Sangokushi IV (Japan)",
-          "frames": 695,
-          "share": 89.3,
-          "first": 416,
+          "frames": 693,
+          "share": 89.2,
+          "first": 419,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -366,9 +365,9 @@
         },
         {
           "title": "Star Wars Arcade (USA)",
-          "frames": 698,
-          "share": 78.5,
-          "first": 44,
+          "frames": 697,
+          "share": 78.4,
+          "first": 47,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -376,9 +375,9 @@
             "plane A (high)": 88.1,
             "plane B": 0,
             "plane B (high)": 1.2,
-            "sprites": 81.7,
+            "sprites (behind high planes)": 82.1,
             "sprites (high)": 100,
-            "32X": 225.2
+            "32X": 223.8
           },
           "holes": 0
         },
@@ -386,7 +385,7 @@
           "title": "Stellar Assault (USA, Europe)",
           "frames": 686,
           "share": 100,
-          "first": 116,
+          "first": 115,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -402,7 +401,7 @@
           "title": "T-MEK (USA, Europe)",
           "frames": 889,
           "share": 100,
-          "first": 40,
+          "first": 39,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -412,54 +411,53 @@
         },
         {
           "title": "Tempo (Japan, USA) (En)",
-          "frames": 870,
+          "frames": 869,
           "share": 99.4,
-          "first": 116,
+          "first": 119,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "plane A": 95.4,
-            "plane A (high)": 100,
+            "plane A": 95.3,
             "plane B": 79.7,
             "window": 100,
-            "sprites": 100,
+            "sprites (behind high planes)": 100,
             "sprites (high)": 100,
-            "32X": 89.3
+            "32X": 89.5
           },
           "holes": 0
         },
         {
           "title": "Toughman Contest (USA, Europe)",
-          "frames": 322,
-          "share": 36.5,
-          "first": 196,
+          "frames": 321,
+          "share": 36.3,
+          "first": 199,
           "status": "ok",
           "check": "ok",
           "shown": {
             "plane A (high)": 100,
-            "plane B": 78.5,
-            "32X": 88
+            "plane B": 78.6,
+            "32X": 88.1
           }
         },
         {
           "title": "Virtua Fighter (Japan, USA) (En)",
-          "frames": 764,
-          "share": 99.9,
-          "first": 60,
+          "frames": 763,
+          "share": 99.7,
+          "first": 59,
           "status": "ok",
           "check": "ok",
           "shown": {
             "plane A": 100,
             "plane B": 100,
-            "sprites": 100,
+            "sprites (behind high planes)": 100,
             "32X": 97.7
           }
         },
         {
           "title": "Virtua Racing Deluxe (USA)",
-          "frames": 775,
-          "share": 88.9,
-          "first": 456,
+          "frames": 774,
+          "share": 88.8,
+          "first": 455,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -470,48 +468,48 @@
         },
         {
           "title": "World Series Baseball Starring Deion Sanders (USA)",
-          "frames": 890,
+          "frames": 889,
           "share": 100,
-          "first": 36,
+          "first": 39,
           "status": "ok",
           "check": "ok",
           "shown": {
             "plane A": 100,
-            "plane A (high)": 63.7,
-            "plane B": 99.5,
-            "sprites": 100,
+            "plane A (high)": 60.7,
+            "plane B": 100,
+            "sprites (behind high planes)": 100,
             "sprites (high)": 100,
-            "32X": 91.6
+            "32X": 91.7
           },
           "holes": 0
         },
         {
           "title": "WWF Raw (World)",
           "frames": 881,
-          "share": 99.8,
-          "first": 72,
+          "share": 99.9,
+          "first": 71,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "plane A": 80.4,
+            "plane A": 80.8,
             "plane A (high)": 100,
             "plane B (high)": 100,
-            "sprites": 100,
+            "sprites (behind high planes)": 100,
             "32X": 95
           }
         },
         {
           "title": "WWF WrestleMania - The Arcade Game (USA)",
-          "frames": 642,
-          "share": 72.6,
-          "first": 60,
+          "frames": 641,
+          "share": 72.5,
+          "first": 59,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "plane A": 35.1,
+            "plane A": 34.9,
             "plane A (high)": 100,
-            "plane B": 48.1,
-            "plane B (high)": 88.6,
+            "plane B": 48.7,
+            "plane B (high)": 88.9,
             "sprites (high)": 100,
             "32X": 100
           },
@@ -519,9 +517,9 @@
         },
         {
           "title": "Zaxxon's Motherbase 2000 (Japan, USA) (En)",
-          "frames": 874,
-          "share": 99.2,
-          "first": 56,
+          "frames": 872,
+          "share": 99.1,
+          "first": 59,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -541,25 +539,25 @@
       "games": [
         {
           "title": "Amazing Spider-Man, The - Web of Fire (USA)",
-          "frames": 834,
-          "share": 99,
-          "first": 88,
+          "frames": 835,
+          "share": 99.2,
+          "first": 87,
           "status": "ok",
           "check": "ok",
           "shown": {
             "plane A": 100,
             "plane A (high)": 100,
             "plane B": 18.4,
-            "sprites": 81,
+            "sprites (behind high planes)": 81,
             "32X": 80.1
           },
           "holes": 0
         },
         {
           "title": "BC Racers (USA)",
-          "frames": 886,
+          "frames": 885,
           "share": 100,
-          "first": 52,
+          "first": 55,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -572,7 +570,7 @@
           "title": "Knuckles' Chaotix (Japan, USA) (En)",
           "frames": 883,
           "share": 100,
-          "first": 64,
+          "first": 63,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -583,22 +581,22 @@
         },
         {
           "title": "Metal Head (Japan, USA) (En,Ja)",
-          "frames": 260,
-          "share": 29.3,
-          "first": 52,
+          "frames": 263,
+          "share": 29.7,
+          "first": 51,
           "status": "ok",
           "check": "ok",
           "shown": {
             "plane A": 100,
             "plane B": 100,
-            "32X": 97.3
+            "32X": 96.6
           }
         },
         {
           "title": "Motocross Championship (USA)",
           "frames": 866,
           "share": 97.2,
-          "first": 132,
+          "first": 131,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -608,22 +606,22 @@
         },
         {
           "title": "NBA Jam - Tournament Edition (World)",
-          "frames": 414,
-          "share": 46.8,
-          "first": 880,
+          "frames": 405,
+          "share": 45.8,
+          "first": 907,
           "status": "ok",
           "check": "ok",
           "shown": {
             "plane B": 93.3,
-            "sprites": 100,
+            "sprites (behind high planes)": 100,
             "32X": 100
           }
         },
         {
           "title": "NFL Quarterback Club (World)",
-          "frames": 591,
-          "share": 66.6,
-          "first": 640,
+          "frames": 595,
+          "share": 67,
+          "first": 655,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -634,7 +632,7 @@
           "title": "Pitfall - The Mayan Adventure (USA)",
           "frames": 884,
           "share": 100,
-          "first": 60,
+          "first": 59,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -642,15 +640,15 @@
             "plane A (high)": 100,
             "plane B": 92.2,
             "plane B (high)": 100,
-            "sprites": 100,
+            "sprites (behind high planes)": 100,
             "32X": 100
           }
         },
         {
           "title": "Sangokushi IV (Japan)",
-          "frames": 434,
-          "share": 55.8,
-          "first": 416,
+          "frames": 432,
+          "share": 55.6,
+          "first": 419,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -665,7 +663,7 @@
           "title": "Space Harrier (Japan, USA) (En)",
           "frames": 149,
           "share": 19.3,
-          "first": 612,
+          "first": 611,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -676,8 +674,8 @@
         {
           "title": "Star Trek - Starfleet Academy - Starship Bridge Simulator (USA)",
           "frames": 891,
-          "share": 100,
-          "first": 32,
+          "share": 99.9,
+          "first": 31,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -690,29 +688,29 @@
           "title": "T-MEK (USA, Europe)",
           "frames": 2,
           "share": 0.2,
-          "first": 40,
+          "first": 39,
           "status": "ok",
           "check": "ok",
           "shown": {}
         },
         {
           "title": "Toughman Contest (USA, Europe)",
-          "frames": 322,
-          "share": 36.5,
-          "first": 196,
+          "frames": 321,
+          "share": 36.3,
+          "first": 199,
           "status": "ok",
           "check": "ok",
           "shown": {
             "plane A (high)": 100,
-            "plane B": 78.5,
-            "32X": 88
+            "plane B": 78.6,
+            "32X": 88.1
           }
         },
         {
           "title": "Virtua Fighter (Japan, USA) (En)",
           "frames": 116,
           "share": 15.2,
-          "first": 60,
+          "first": 59,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -722,30 +720,30 @@
         {
           "title": "WWF Raw (World)",
           "frames": 667,
-          "share": 75.5,
-          "first": 928,
+          "share": 75.6,
+          "first": 927,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "plane A": 77.7,
+            "plane A": 78,
             "plane A (high)": 100,
             "plane B (high)": 100,
-            "sprites": 100,
+            "sprites (behind high planes)": 100,
             "32X": 95.4
           }
         },
         {
           "title": "WWF WrestleMania - The Arcade Game (USA)",
-          "frames": 642,
-          "share": 72.6,
-          "first": 60,
+          "frames": 641,
+          "share": 72.5,
+          "first": 59,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "plane A": 35.1,
+            "plane A": 34.9,
             "plane A (high)": 100,
-            "plane B": 48.1,
-            "plane B (high)": 88.6,
+            "plane B": 48.7,
+            "plane B (high)": 88.9,
             "sprites (high)": 100,
             "32X": 100
           },
@@ -753,9 +751,9 @@
         },
         {
           "title": "Zaxxon's Motherbase 2000 (Japan, USA) (En)",
-          "frames": 812,
-          "share": 92.2,
-          "first": 336,
+          "frames": 810,
+          "share": 92,
+          "first": 339,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -775,9 +773,9 @@
       "games": [
         {
           "title": "After Burner Complete (Japan, USA) (En)",
-          "frames": 34,
-          "share": 3.8,
-          "first": 56,
+          "frames": 35,
+          "share": 3.9,
+          "first": 59,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -786,9 +784,9 @@
         },
         {
           "title": "Brutal - Above the Claw (USA)",
-          "frames": 121,
-          "share": 13.6,
-          "first": 864,
+          "frames": 122,
+          "share": 13.8,
+          "first": 891,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -799,7 +797,7 @@
           "title": "Space Harrier (Japan, USA) (En)",
           "frames": 36,
           "share": 4.7,
-          "first": 40,
+          "first": 43,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -808,9 +806,9 @@
         },
         {
           "title": "Virtua Racing Deluxe (USA)",
-          "frames": 97,
-          "share": 11.1,
-          "first": 48,
+          "frames": 98,
+          "share": 11.2,
+          "first": 47,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -826,7 +824,7 @@
           "title": "Mortal Kombat II (Japan, USA) (En)",
           "frames": 40,
           "share": 4.5,
-          "first": 60,
+          "first": 59,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -836,21 +834,21 @@
         },
         {
           "title": "NFL Quarterback Club (World)",
-          "frames": 71,
-          "share": 8,
-          "first": 3080,
+          "frames": 72,
+          "share": 8.1,
+          "first": 3083,
           "status": "ok",
           "check": "ok",
           "shown": {
             "plane A": 100,
-            "plane B": 92.4
+            "plane B": 92.6
           }
         },
         {
           "title": "Primal Rage (USA, Europe)",
           "frames": 40,
           "share": 4.5,
-          "first": 60,
+          "first": 59,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -860,9 +858,9 @@
         },
         {
           "title": "Sangokushi IV (Japan)",
-          "frames": 83,
-          "share": 10.7,
-          "first": 80,
+          "frames": 84,
+          "share": 10.8,
+          "first": 79,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -873,12 +871,12 @@
           "title": "WWF WrestleMania - The Arcade Game (USA)",
           "frames": 177,
           "share": 20,
-          "first": 268,
+          "first": 267,
           "status": "ok",
           "check": "ok",
           "shown": {
             "plane A": 100,
-            "plane B": 88.7
+            "plane B": 88.9
           }
         }
       ]
@@ -888,25 +886,25 @@
       "games": [
         {
           "title": "Golf Magazine Presents - 36 Great Holes Starring Fred Couples (Japan, USA) (En)",
-          "frames": 583,
+          "frames": 584,
           "share": 66.4,
-          "first": 1220,
+          "first": 1219,
           "status": "ok",
           "check": "ok",
           "shown": {
             "plane A": 100,
             "plane A (high)": 98.9,
-            "sprites": 100,
+            "sprites (behind high planes)": 100,
             "sprites (high)": 100,
             "32X": 86
           },
-          "holes": 1.2
+          "holes": 1.1
         },
         {
           "title": "Mortal Kombat II (Japan, USA) (En)",
           "frames": 48,
           "share": 5.4,
-          "first": 1396,
+          "first": 1395,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -915,9 +913,9 @@
         },
         {
           "title": "Stellar Assault (USA, Europe)",
-          "frames": 241,
-          "share": 35.1,
-          "first": 1892,
+          "frames": 240,
+          "share": 35,
+          "first": 1895,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -929,14 +927,14 @@
         },
         {
           "title": "Toughman Contest (USA, Europe)",
-          "frames": 514,
-          "share": 58.2,
-          "first": 640,
+          "frames": 513,
+          "share": 58,
+          "first": 639,
           "status": "ok",
           "check": "ok",
           "shown": {
             "plane A": 60.2,
-            "plane B": 85.8,
+            "plane B": 86,
             "plane B (high)": 100,
             "sprites (high)": 100
           },
@@ -944,16 +942,16 @@
         },
         {
           "title": "World Series Baseball Starring Deion Sanders (USA)",
-          "frames": 731,
+          "frames": 730,
           "share": 82.1,
-          "first": 36,
+          "first": 39,
           "status": "ok",
           "check": "ok",
           "shown": {
             "plane A": 100,
             "plane A (high)": 100,
-            "plane B": 99.2,
-            "sprites": 100,
+            "plane B": 100,
+            "sprites (behind high planes)": 100,
             "sprites (high)": 100,
             "32X": 94.9
           },
@@ -961,16 +959,16 @@
         },
         {
           "title": "WWF WrestleMania - The Arcade Game (USA)",
-          "frames": 465,
-          "share": 52.6,
-          "first": 1580,
+          "frames": 464,
+          "share": 52.5,
+          "first": 1583,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "plane A": 28.2,
+            "plane A": 28,
             "plane A (high)": 100,
-            "plane B": 1.4,
-            "plane B (high)": 87.8,
+            "plane B": 0.3,
+            "plane B (high)": 88.1,
             "32X": 100
           }
         }
@@ -981,14 +979,14 @@
       "games": [
         {
           "title": "Toughman Contest (USA, Europe)",
-          "frames": 508,
-          "share": 57.5,
-          "first": 644,
+          "frames": 507,
+          "share": 57.4,
+          "first": 647,
           "status": "ok",
           "check": "ok",
           "shown": {
             "plane A": 59.7,
-            "plane B": 85.7,
+            "plane B": 85.9,
             "plane B (high)": 100,
             "sprites (high)": 100
           },
@@ -996,31 +994,31 @@
         },
         {
           "title": "World Series Baseball Starring Deion Sanders (USA)",
-          "frames": 111,
-          "share": 12.5,
-          "first": 1980,
+          "frames": 78,
+          "share": 8.8,
+          "first": 1983,
           "status": "ok",
           "check": "ok",
           "shown": {
             "plane A (high)": 100,
-            "sprites": 100,
+            "sprites (behind high planes)": 100,
             "sprites (high)": 100,
-            "32X": 79.7
+            "32X": 79.5
           },
           "holes": 0
         },
         {
           "title": "WWF WrestleMania - The Arcade Game (USA)",
-          "frames": 450,
-          "share": 50.9,
-          "first": 1608,
+          "frames": 448,
+          "share": 50.7,
+          "first": 1607,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "plane A": 27.8,
+            "plane A": 27.9,
             "plane A (high)": 100,
-            "plane B": 1.4,
-            "plane B (high)": 87.8,
+            "plane B": 0.3,
+            "plane B (high)": 88.1,
             "32X": 100
           }
         }
@@ -1031,9 +1029,9 @@
       "games": [
         {
           "title": "Blackthorne (USA)",
-          "frames": 616,
-          "share": 69.2,
-          "first": 40,
+          "frames": 617,
+          "share": 69.5,
+          "first": 39,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -1052,15 +1050,15 @@
           "title": "Cosmic Carnage (Japan, USA) (En)",
           "frames": 99,
           "share": 11.1,
-          "first": 3200,
+          "first": 3199,
           "status": "ok",
           "check": "ok",
           "shown": {
+            "plane A": 93.3,
             "plane A (high)": 100,
-            "plane B": 100,
-            "plane B (high)": 55.8,
+            "plane B": 89.7,
+            "plane B (high)": 79.1,
             "window": 100,
-            "sprites": 92.6,
             "32X": 100
           }
         },
@@ -1068,7 +1066,7 @@
           "title": "Space Harrier (Japan, USA) (En)",
           "frames": 149,
           "share": 19.3,
-          "first": 612,
+          "first": 611,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -1078,26 +1076,25 @@
         },
         {
           "title": "Tempo (Japan, USA) (En)",
-          "frames": 154,
-          "share": 17.6,
-          "first": 2452,
+          "frames": 152,
+          "share": 17.4,
+          "first": 2459,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "plane A": 93.6,
-            "plane A (high)": 100,
+            "plane A": 93.4,
             "window": 100,
-            "sprites": 100,
+            "sprites (behind high planes)": 100,
             "sprites (high)": 100,
-            "32X": 78.7
+            "32X": 79.1
           },
           "holes": 0
         },
         {
           "title": "Zaxxon's Motherbase 2000 (Japan, USA) (En)",
-          "frames": 881,
+          "frames": 880,
           "share": 100,
-          "first": 44,
+          "first": 43,
           "status": "ok",
           "check": "ok",
           "shown": {

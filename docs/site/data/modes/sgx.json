@@ -1,99 +1,49 @@
 {
   "set": "sgx",
   "name": "SuperGrafx",
-  "date": "2026-12-22",
+  "date": "2026-12-27",
   "tool": "NesTest compat, 60 s per game, scripted input",
   "games": 5,
   "sampleEvery": 4,
   "modes": [
-    {
-      "mode": "VPC VDC 2 off",
-      "games": [
-        {
-          "title": "1941 - Counter Attack (Japan)",
-          "frames": 1,
-          "share": 0.1,
-          "first": 0,
-          "status": "ok",
-          "check": "ok",
-          "shown": {}
-        },
-        {
-          "title": "Aldynes - The Misson Code for Rage Crisis (Japan)",
-          "frames": 1,
-          "share": 0.1,
-          "first": 0,
-          "status": "ok",
-          "check": "ok",
-          "shown": {}
-        },
-        {
-          "title": "Battle Ace (Japan)",
-          "frames": 1,
-          "share": 0.1,
-          "first": 0,
-          "status": "ok",
-          "check": "ok",
-          "shown": {}
-        },
-        {
-          "title": "Daimakaimura (Japan)",
-          "frames": 2,
-          "share": 0.2,
-          "first": 0,
-          "status": "ok",
-          "check": "ok",
-          "shown": {}
-        },
-        {
-          "title": "Madou King Granzort (Japan)",
-          "frames": 1,
-          "share": 0.1,
-          "first": 0,
-          "status": "ok",
-          "check": "ok",
-          "shown": {}
-        }
-      ]
-    },
     {
       "mode": "VPC priority 01b",
       "games": [
         {
           "title": "1941 - Counter Attack (Japan)",
           "frames": 900,
-          "share": 99.9,
-          "first": 4,
+          "share": 100,
+          "first": 3,
           "status": "ok",
           "check": "ok",
           "shown": {
             "VDC1 BG": 93.1,
             "VDC1 sprites": 100,
             "VDC2 BG": 70.7,
-            "VDC2 sprites": 96.9
-          },
-          "holes": 0
-        },
-        {
-          "title": "Aldynes - The Misson Code for Rage Crisis (Japan)",
-          "frames": 452,
-          "share": 50.2,
-          "first": 644,
-          "status": "ok",
-          "check": "ok",
-          "shown": {
-            "VDC1 BG": 82.8,
-            "VDC1 sprites": 100,
-            "VDC2 BG": 60.1,
             "VDC2 sprites": 96.5
           },
           "holes": 0
         },
         {
+          "title": "Aldynes - The Misson Code for Rage Crisis (Japan)",
+          "frames": 450,
+          "share": 50,
+          "first": 643,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "VDC1 BG": 82.9,
+            "VDC1 sprites": 100,
+            "VDC2 BG": 60.1,
+            "VDC2 sprites": 97.7
+          },
+          "holes": 0
+        },
+        {
           "title": "Daimakaimura (Japan)",
-          "frames": 901,
+          "frames": 900,
           "share": 100,
-          "first": 0,
+          "first": 3,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -108,13 +58,13 @@
           "title": "Madou King Granzort (Japan)",
           "frames": 118,
           "share": 13.1,
-          "first": 4,
+          "first": 3,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "VDC1 BG": 84.1,
+            "VDC1 BG": 85.3,
             "VDC1 sprites": 100,
-            "VDC2 BG": 38.6,
+            "VDC2 BG": 38.7,
             "VDC2 sprites": 100
           },
           "holes": 0
@@ -127,8 +77,8 @@
         {
           "title": "Daimakaimura (Japan)",
           "frames": 522,
-          "share": 57.9,
-          "first": 1516,
+          "share": 58,
+          "first": 1515,
           "status": "ok",
           "check": "ok",
           "shown": {
