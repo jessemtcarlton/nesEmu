@@ -50,7 +50,9 @@ port-0 value moves ahead" rule) and jumps to the entry point with A = X = Y = 0 
 jump there to restart the uploader). Its signature code starts at $FFC9, the address fullsnes' "Boot ROM" listing gives
 for the "notify Main CPU that APU is ready" step: sound drivers that hand control back without clearing RAM call $FFC9 and
 wait for $BBAA on ports 0/1 (Young Merlin, Champions World Class Soccer). Only that address was taken from the listing, as a
-fact about where code must start; the program around it is still original (its RAM clear was rearranged to end at $FFC8).
+fact about where code must start; the program around it is still original (its RAM clear was rearranged to end at $FFC8,
+and a NOP after the signature code keeps the rest at the addresses of earlier builds, so their save states made while the
+SPC700 waits in it still run: `statecompat`'s 4ca41bb state changed without it).
 Before, $FFC9 fell inside the clear loop's branch, the program wrote $0000 to the ports, and both games waited for good on
 a black screen. Entering the original ROM at other addresses is not supported. `snestest --part boards` sends the SPC700
 to $FFC9 and checks for $AA/$BB.
@@ -198,7 +200,9 @@ The sweep of the whole set (1746 titles) left 7 games black, about a dozen black
 one crashed. Grouped by cause (each found with `snesrun --trace`, `--ports` and `--spctrace`, never by reading another
 emulator's code):
 
-- **The boot program's $FFC9 entry** (see "The IPL boot ROM"): Young Merlin (USA) and Champions - World Class Soccer (USA).
+- **The boot program's $FFC9 entry** (see "The IPL boot ROM"): Young Merlin (USA) and Champions - World Class Soccer (USA);
+  the whole-set sweep afterwards found Bebe's Kids (USA) and Street Sports - Street Hockey '95 (USA) fixed by it too (black
+  at the end of 30 s before, booting after; each reverted fix built on its own showed which).
 - **SpecialLoROM** (fullsnes "SNES Cart Data Pack Slots", "LoROM/SpecialLoROM Mapping Notes"): Derby Stallion 96 and Sound
   Novel Tsukuru are 3 MiB boards with a Data Pack slot whose ROM sits in banks 00-1F (1st MiB), 20-3F and A0-BF (2nd), 80-9F
   (3rd), with the RAM in 70-71 and the pack's FLASH in C0-DF. Read as a plain 3 MiB LoROM, bank 80 held the 2nd MiB and both
@@ -209,7 +213,8 @@ emulator's code):
   after the next opcode", "somewhere after the DMA"; the exact place is inferred, [errata](../site/errata.md)). Popful
   Mail fills 48 KiB of VRAM from its NMI handler, a DMA longer than a frame, and clears the request with the next
   instruction; taken before it, the NMI started the fill again, nesting until the stack ran through the direct page. Zool
-  went from black to running with the same change. `snestest --part nmi` runs a 64 KiB DMA across the vblank.
+  went from black to running with the same change, and Chibi Maruko-chan - Harikiri 365-nichi no Maki (Japan) from black
+  at the end to booting (seen in the sweep afterwards). `snestest --part nmi` runs a 64 KiB DMA across the vblank.
 - **An IRQ waiting at a CLI** is taken after the next instruction, as on the 6502 family (neither fullsnes nor the
   Development Manual says; unverified on the 65C816, [errata](../site/errata.md)). Marko's Magic Football (Europe) ends its
   NMI handler with PLP, CLI, RTI; an H-IRQ that came during the handler was taken before the RTI with the main program's

@@ -57,7 +57,7 @@
       "title": "Aaahh!!! Real Monsters (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 33/60 pictures 32 LoRom"
+      "reason": "256x224 colours 64 lively 35/60 pictures 34 LoRom"
     },
     {
       "title": "ABC Monday Night Football (USA)",
@@ -483,7 +483,7 @@
       "title": "Ballz 3D - Fighting at Its Ballziest (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 42/60 pictures 29 HiRom"
+      "reason": "256x224 colours 64 lively 42/60 pictures 30 HiRom"
     },
     {
       "title": "Barbarossa (Japan)",
@@ -633,7 +633,7 @@
       "title": "Battle Tycoon - Flash Hiders SFX (Japan) (Rev 1)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 47/60 pictures 49 HiRom"
+      "reason": "256x224 colours 64 lively 48/60 pictures 50 HiRom"
     },
     {
       "title": "Battle Zeque Den (Japan)",
@@ -673,9 +673,9 @@
     },
     {
       "title": "Bebe's Kids (USA)",
-      "status": "flagged",
-      "check": "boots (blank at the end)",
-      "reason": "256x224 colours 1 lively 8/60 pictures 4 LoRom"
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 33 lively 40/60 pictures 23 LoRom"
     },
     {
       "title": "Beethoven - The Ultimate Canine Caper! (USA)",
@@ -789,7 +789,7 @@
       "title": "Bishoujo Senshi Sailor Moon S - Jougai Rantou! Shuyaku Soudatsusen (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 39/60 pictures 36 HiRom"
+      "reason": "256x224 colours 64 lively 38/60 pictures 35 HiRom"
     },
     {
       "title": "Bishoujo Senshi Sailor Moon S - Kondo wa Puzzle de Oshioki yo! (Japan)",
@@ -883,15 +883,15 @@
     },
     {
       "title": "Brain Lord (USA)",
-      "status": "flagged",
-      "check": "boots (blank at the end)",
-      "reason": "256x224 colours 3 lively 26/60 pictures 23 HiRom"
+      "status": "ok",
+      "check": "boots",
+      "reason": "looked at: a 3-colour menu; 256x224 colours 3 lively 26/60 pictures 23 HiRom"
     },
     {
       "title": "Brainies, The (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 40/60 pictures 41 LoRom"
+      "reason": "256x224 colours 64 lively 41/60 pictures 42 LoRom"
     },
     {
       "title": "Bram Stoker's Dracula (USA)",
@@ -951,7 +951,7 @@
       "title": "Brett Hull Hockey 95 (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 45 lively 44/60 pictures 32 LoRom"
+      "reason": "256x224 colours 64 lively 44/60 pictures 33 LoRom"
     },
     {
       "title": "Bronkie the Bronchiasaurus (USA) (En,Es)",
@@ -981,7 +981,7 @@
       "title": "Bubsy II (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 59 lively 44/60 pictures 45 HiRom"
+      "reason": "256x224 colours 59 lively 44/60 pictures 44 HiRom"
     },
     {
       "title": "Bubsy in - Claws Encounters of the Furred Kind (USA)",
@@ -999,7 +999,7 @@
       "title": "Bulls vs Blazers and the NBA Playoffs (USA) (Rev 1)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 58 lively 45/60 pictures 36 LoRom"
+      "reason": "256x224 colours 55 lively 45/60 pictures 36 LoRom"
     },
     {
       "title": "Burai - Hachigyoku no Yuushi Densetsu (Japan)",
@@ -1135,9 +1135,9 @@
     },
     {
       "title": "Champions - World Class Soccer (USA) (En,Fr,De,Es)",
-      "status": "fails",
-      "check": "black screen",
-      "reason": "256x224 colours 1 lively 0/60 pictures 1 LoRom"
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 44/60 pictures 36 LoRom"
     },
     {
       "title": "Championship Pool (USA)",
@@ -1177,9 +1177,9 @@
     },
     {
       "title": "Chibi Maruko-chan - Harikiri 365-nichi no Maki (Japan)",
-      "status": "flagged",
-      "check": "boots (blank at the end)",
-      "reason": "256x224 colours 1 lively 6/60 pictures 4 LoRom"
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 58/60 pictures 37 LoRom"
     },
     {
       "title": "Chibi Maruko-chan - Mezase! Minami no Island!! (Japan)",
@@ -1191,7 +1191,7 @@
       "title": "Chinhai (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 23 lively 45/60 pictures 30 LoRom"
+      "reason": "256x224 colours 26 lively 45/60 pictures 32 LoRom"
     },
     {
       "title": "Choplifter III - Rescue-Survive (USA)",
@@ -1563,7 +1563,7 @@
       "title": "Death and Return of Superman, The (USA) (Rev 1)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 7 lively 23/60 pictures 15 LoRom"
+      "reason": "256x224 colours 7 lively 23/60 pictures 17 LoRom"
     },
     {
       "title": "Death Brade (Japan)",
@@ -1581,7 +1581,7 @@
       "title": "Demolition Man (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 62 lively 40/60 pictures 41 LoRom"
+      "reason": "256x224 colours 62 lively 40/60 pictures 40 LoRom"
     },
     {
       "title": "Demon's Crest (USA)",
@@ -1609,9 +1609,9 @@
     },
     {
       "title": "Derby Stallion 96 (Japan)",
-      "status": "fails",
-      "check": "black screen",
-      "reason": "256x224 colours 3 lively 0/60 pictures 1 LoRom"
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x239 colours 14 lively 51/60 pictures 31 LoRom"
     },
     {
       "title": "Derby Stallion 98 (Japan) (NP)",
@@ -1707,7 +1707,7 @@
       "title": "Donald Duck no Mahou no Boushi (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 27/60 pictures 27 HiRom"
+      "reason": "256x224 colours 64 lively 26/60 pictures 27 HiRom"
     },
     {
       "title": "Donkey Kong Country (USA) (Rev 2)",
@@ -1869,7 +1869,7 @@
       "title": "Dragon Quest I & II (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x239 colours 57 lively 45/60 pictures 26 LoRom"
+      "reason": "256x239 colours 57 lively 45/60 pictures 27 LoRom"
     },
     {
       "title": "Dragon Quest III - Soshite Densetsu e... (Japan)",
@@ -1911,7 +1911,7 @@
       "title": "Dragon's Earth (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 33/60 pictures 31 LoRom"
+      "reason": "256x224 colours 52 lively 33/60 pictures 31 LoRom"
     },
     {
       "title": "Dragon's Lair (USA)",
@@ -1995,7 +1995,7 @@
       "title": "Dynamic Stadium (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 48/60 pictures 44 LoRom"
+      "reason": "256x224 colours 64 lively 48/60 pictures 45 LoRom"
     },
     {
       "title": "E.V.O. - Search for Eden (USA)",
@@ -2031,7 +2031,7 @@
       "title": "Earthworm Jim (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 46/60 pictures 29 HiRom"
+      "reason": "256x224 colours 64 lively 46/60 pictures 28 HiRom"
     },
     {
       "title": "Earthworm Jim 2 (USA)",
@@ -2073,7 +2073,7 @@
       "title": "Elite Soccer (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 35 lively 42/60 pictures 32 HiRom"
+      "reason": "256x224 colours 38 lively 42/60 pictures 32 HiRom"
     },
     {
       "title": "Emerald Dragon (Japan)",
@@ -2127,19 +2127,19 @@
       "title": "ESPN Baseball Tonight (USA)",
       "status": "flagged",
       "check": "boots (blank at the end)",
-      "reason": "256x224 colours 1 lively 23/60 pictures 13 LoRom"
+      "reason": "256x224 colours 1 lively 49/60 pictures 38 LoRom"
     },
     {
       "title": "ESPN National Hockey Night (USA)",
       "status": "flagged",
       "check": "boots (blank at the end)",
-      "reason": "256x224 colours 1 lively 33/60 pictures 20 LoRom"
+      "reason": "256x224 colours 1 lively 32/60 pictures 19 LoRom"
     },
     {
       "title": "ESPN Speedworld (USA)",
       "status": "flagged",
       "check": "boots (blank at the end)",
-      "reason": "256x224 colours 1 lively 45/60 pictures 25 LoRom"
+      "reason": "256x224 colours 1 lively 45/60 pictures 22 LoRom"
     },
     {
       "title": "ESPN Sunday Night NFL (USA)",
@@ -2163,7 +2163,7 @@
       "title": "F-1 Grand Prix (Japan)",
       "status": "flagged",
       "check": "boots (blank at the end)",
-      "reason": "256x224 colours 1 lively 29/60 pictures 18 LoRom"
+      "reason": "256x224 colours 1 lively 29/60 pictures 19 LoRom"
     },
     {
       "title": "F-1 Grand Prix - Part II (Japan)",
@@ -2187,7 +2187,7 @@
       "title": "F1 Pole Position (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 42/60 pictures 10 LoRom"
+      "reason": "256x224 colours 64 lively 42/60 pictures 11 LoRom"
     },
     {
       "title": "F1 Pole Position 2 (Europe)",
@@ -2247,7 +2247,7 @@
       "title": "Farland Story (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 50 lively 49/60 pictures 36 HiRom"
+      "reason": "256x224 colours 50 lively 50/60 pictures 36 HiRom"
     },
     {
       "title": "Farland Story 2 (Japan)",
@@ -2403,7 +2403,7 @@
       "title": "Fire Pro Joshi - All Star Dream Slam (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 47/60 pictures 43 HiRom"
+      "reason": "256x224 colours 64 lively 46/60 pictures 41 HiRom"
     },
     {
       "title": "Firemen, The (Europe) (En,Fr,De)",
@@ -2469,7 +2469,7 @@
       "title": "Football Fury (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 33 lively 50/60 pictures 30 LoRom"
+      "reason": "256x224 colours 33 lively 54/60 pictures 30 LoRom"
     },
     {
       "title": "Foreman for Real (USA)",
@@ -2487,7 +2487,7 @@
       "title": "Frank Thomas Big Hurt Baseball (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 28 lively 8/60 pictures 13 LoRom"
+      "reason": "256x224 colours 32 lively 8/60 pictures 13 LoRom"
     },
     {
       "title": "Frantic Flea (USA)",
@@ -2541,7 +2541,7 @@
       "title": "Fun 'n Games (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 36 lively 47/60 pictures 49 LoRom"
+      "reason": "256x224 colours 37 lively 47/60 pictures 49 LoRom"
     },
     {
       "title": "Funaki Masakatsu Hybrid Wrestler - Tougi Denshou (Japan)",
@@ -2677,9 +2677,9 @@
     },
     {
       "title": "Ganso Pachinko Ou (Japan)",
-      "status": "fails",
-      "check": "black screen",
-      "reason": "512x224 colours 2 lively 0/60 pictures 3 LoRom"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "asks for its pachinko controller (not emulated); 512x224 colours 2 lively 0/60 pictures 3 LoRom"
     },
     {
       "title": "Garry Kitchen's Super Battletank - War in the Gulf (USA) (Rev 1)",
@@ -2749,9 +2749,9 @@
     },
     {
       "title": "Get in the Hole (Japan)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "256x224 colours 8 lively 57/60 pictures 2 HiRom"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "asks for its sensor mat (not emulated); 256x224 colours 8 lively 57/60 pictures 2 HiRom"
     },
     {
       "title": "Getsumen no Anubis (Japan)",
@@ -2859,7 +2859,7 @@
       "title": "Goof Troop (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 61 lively 53/60 pictures 36 LoRom"
+      "reason": "256x224 colours 60 lively 53/60 pictures 37 LoRom"
     },
     {
       "title": "Gourmet Sentai Barayarou (Japan)",
@@ -2889,7 +2889,7 @@
       "title": "Gradius III (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 26 lively 38/60 pictures 28 LoRom"
+      "reason": "256x224 colours 26 lively 38/60 pictures 29 LoRom"
     },
     {
       "title": "Granhistoria - Genshi Sekaiki (Japan) (Rev 1)",
@@ -2901,7 +2901,7 @@
       "title": "Great Battle Gaiden 2, The - Matsuri da Wasshoi (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 63 lively 29/60 pictures 25 LoRom"
+      "reason": "256x224 colours 64 lively 29/60 pictures 26 LoRom"
     },
     {
       "title": "Great Battle II, The - Last Fighter Twin (Japan)",
@@ -3045,7 +3045,7 @@
       "title": "Harvest Moon (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 47 lively 25/60 pictures 20 LoRom"
+      "reason": "256x224 colours 47 lively 25/60 pictures 15 LoRom"
     },
     {
       "title": "Hashire Hebereke (Japan)",
@@ -3195,7 +3195,7 @@
       "title": "Hiryuu no Ken S - Golden Fighter (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 14 lively 48/60 pictures 14 LoRom"
+      "reason": "256x224 colours 14 lively 48/60 pictures 15 LoRom"
     },
     {
       "title": "Hissatsu Pachinko Collection (Japan)",
@@ -3253,9 +3253,9 @@
     },
     {
       "title": "Hokuto no Ken 5 - Tenma Ryuuseiden Ai Zetsu Shou (Japan)",
-      "status": "flagged",
-      "check": "boots (blank at the end)",
-      "reason": "512x224 colours 3 lively 19/60 pictures 39 LoRom"
+      "status": "ok",
+      "check": "boots",
+      "reason": "looked at: a 3-colour menu; 512x224 colours 3 lively 19/60 pictures 39 LoRom"
     },
     {
       "title": "Hokuto no Ken 6 - Gekitou Denshouken Haou e no Michi (Japan)",
@@ -3541,9 +3541,9 @@
     },
     {
       "title": "Iron Commando (World) (QUByte Classics)",
-      "status": "ok",
-      "check": "boots",
-      "reason": "256x224 colours 36 lively 50/60 pictures 28 LoRom"
+      "status": "flagged",
+      "check": "boots (blank at the end)",
+      "reason": "256x224 colours 3 lively 46/60 pictures 27 LoRom"
     },
     {
       "title": "Isozuri - Ritou Hen (Japan)",
@@ -3663,7 +3663,7 @@
       "title": "Jelly Boy (Europe)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 54/60 pictures 36 LoRom"
+      "reason": "256x224 colours 64 lively 54/60 pictures 37 LoRom"
     },
     {
       "title": "Jeopardy! (USA)",
@@ -3705,7 +3705,7 @@
       "title": "Jikkyou Powerful Pro Yakyuu '94 (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 45/60 pictures 44 LoRom"
+      "reason": "256x224 colours 64 lively 45/60 pictures 43 LoRom"
     },
     {
       "title": "Jikkyou Powerful Pro Yakyuu '96 - Kaimaku Ban (Japan) (Rev 1)",
@@ -3915,7 +3915,7 @@
       "title": "Justice League Task Force (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 8 lively 29/60 pictures 19 LoRom"
+      "reason": "256x224 colours 8 lively 30/60 pictures 19 LoRom"
     },
     {
       "title": "Jutei Senki (Japan)",
@@ -4017,7 +4017,7 @@
       "title": "Kawa no Nushi Tsuri 2 (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 24 lively 54/60 pictures 33 LoRom"
+      "reason": "256x224 colours 24 lively 54/60 pictures 32 LoRom"
     },
     {
       "title": "Kawasaki Caribbean Challenge (USA)",
@@ -4269,7 +4269,7 @@
       "title": "Kishin Douji Zenki - Denei Raibu (Japan)",
       "status": "flagged",
       "check": "boots (blank at the end)",
-      "reason": "256x224 colours 1 lively 31/60 pictures 29 HiRom"
+      "reason": "256x224 colours 1 lively 31/60 pictures 30 HiRom"
     },
     {
       "title": "Kishin Douji Zenki - Tenchi Meidou (Japan)",
@@ -4293,7 +4293,7 @@
       "title": "Konpeki no Kantai (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 16 lively 43/60 pictures 35 LoRom"
+      "reason": "256x224 colours 16 lively 43/60 pictures 36 LoRom"
     },
     {
       "title": "Kouryaku Casino Bar (Japan)",
@@ -4449,7 +4449,7 @@
       "title": "Lawnmower Man, The (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 43 lively 34/60 pictures 18 LoRom"
+      "reason": "256x224 colours 42 lively 34/60 pictures 18 LoRom"
     },
     {
       "title": "Leading Company (Japan)",
@@ -4551,7 +4551,7 @@
       "title": "Lion King, The (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 32 lively 51/60 pictures 24 HiRom"
+      "reason": "256x224 colours 32 lively 51/60 pictures 25 HiRom"
     },
     {
       "title": "Little Magic (Japan)",
@@ -4593,7 +4593,7 @@
       "title": "Logos Panic Goaisatsu (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 59 lively 53/60 pictures 38 LoRom"
+      "reason": "256x224 colours 59 lively 53/60 pictures 39 LoRom"
     },
     {
       "title": "Looney Tunes B-Ball (USA)",
@@ -4617,7 +4617,7 @@
       "title": "Lost Vikings 2 (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 30/60 pictures 30 LoRom"
+      "reason": "256x224 colours 64 lively 30/60 pictures 29 LoRom"
     },
     {
       "title": "Lost Vikings, The (USA)",
@@ -4629,7 +4629,7 @@
       "title": "Love Quest (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 18 lively 51/60 pictures 13 LoRom"
+      "reason": "256x224 colours 18 lively 51/60 pictures 12 LoRom"
     },
     {
       "title": "Lucky Luke (Europe) (En,Fr,De,Es)",
@@ -4903,9 +4903,9 @@
     },
     {
       "title": "Marko's Magic Football (Europe) (En,Fr,De,Es)",
-      "status": "flagged",
-      "check": "boots (blank at the end)",
-      "reason": "256x224 colours 1 lively 23/60 pictures 14 LoRom"
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 21 lively 42/60 pictures 31 LoRom"
     },
     {
       "title": "Marmalade Boy (Japan)",
@@ -5175,7 +5175,7 @@
       "title": "Mighty Morphin Power Rangers - The Movie (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 48/60 pictures 38 LoRom"
+      "reason": "256x224 colours 64 lively 48/60 pictures 37 LoRom"
     },
     {
       "title": "Milandra (Japan)",
@@ -5199,7 +5199,7 @@
       "title": "Miracle Casino Paradise (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 29 lively 47/60 pictures 30 LoRom"
+      "reason": "256x224 colours 29 lively 47/60 pictures 33 LoRom"
     },
     {
       "title": "Miracle Girls (Japan)",
@@ -5289,7 +5289,7 @@
       "title": "Mortal Kombat 3 (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 4 lively 34/60 pictures 29 HiRom"
+      "reason": "256x224 colours 4 lively 34/60 pictures 28 HiRom"
     },
     {
       "title": "Mortal Kombat II (USA) (Rev 1)",
@@ -5319,7 +5319,7 @@
       "title": "Mr. Do! (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 19 lively 47/60 pictures 38 LoRom"
+      "reason": "256x224 colours 20 lively 47/60 pictures 40 LoRom"
     },
     {
       "title": "Mr. Nutz (USA) (En,Fr)",
@@ -5457,7 +5457,7 @@
       "title": "NBA Jam - Tournament Edition (USA)",
       "status": "flagged",
       "check": "boots (blank at the end)",
-      "reason": "256x224 colours 2 lively 44/60 pictures 19 LoRom"
+      "reason": "256x224 colours 2 lively 44/60 pictures 20 LoRom"
     },
     {
       "title": "NBA Live 95 (USA)",
@@ -5499,13 +5499,13 @@
       "title": "NCAA Final Four Basketball (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 36 lively 54/60 pictures 49 LoRom"
+      "reason": "256x224 colours 38 lively 54/60 pictures 49 LoRom"
     },
     {
       "title": "NCAA Football (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 18 lively 51/60 pictures 41 LoRom"
+      "reason": "256x224 colours 18 lively 51/60 pictures 40 LoRom"
     },
     {
       "title": "Nekketsu Tairiku - Burning Heroes (Japan)",
@@ -5517,7 +5517,7 @@
       "title": "Neugier - Umi to Kaze no Kodou (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 49 lively 41/60 pictures 31 LoRom"
+      "reason": "256x224 colours 49 lively 41/60 pictures 33 LoRom"
     },
     {
       "title": "New 3D Golf Simulation - Harukanaru Augusta (Japan) (Rev 1)",
@@ -5553,7 +5553,7 @@
       "title": "NFL Quarterback Club (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 6 lively 44/60 pictures 18 LoRom"
+      "reason": "256x224 colours 7 lively 45/60 pictures 18 LoRom"
     },
     {
       "title": "NFL Quarterback Club 96 (USA)",
@@ -5643,7 +5643,7 @@
       "title": "Nigel Mansell's World Championship Racing (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 45/60 pictures 38 LoRom"
+      "reason": "256x224 colours 64 lively 45/60 pictures 32 LoRom"
     },
     {
       "title": "Ninja Gaiden Trilogy (USA)",
@@ -5895,7 +5895,7 @@
       "title": "Ou-chan no Oekaki Logic (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 41 lively 43/60 pictures 29 LoRom"
+      "reason": "256x224 colours 41 lively 43/60 pictures 28 LoRom"
     },
     {
       "title": "Out of This World (USA)",
@@ -6073,9 +6073,9 @@
     },
     {
       "title": "Paladin's Quest (USA)",
-      "status": "fails",
-      "check": "black screen",
-      "reason": "256x224 colours 3 lively 0/60 pictures 10 LoRom"
+      "status": "ok",
+      "check": "boots",
+      "reason": "looked at: a 3-colour menu; 256x224 colours 3 lively 0/60 pictures 10 LoRom"
     },
     {
       "title": "Panic in Nakayoshi World (Japan)",
@@ -6165,13 +6165,13 @@
       "title": "Parodius (Europe)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 50 lively 52/60 pictures 36 LoRom"
+      "reason": "256x224 colours 50 lively 52/60 pictures 34 LoRom"
     },
     {
       "title": "Peace Keepers, The (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 40 lively 47/60 pictures 40 HiRom"
+      "reason": "256x224 colours 40 lively 47/60 pictures 38 HiRom"
     },
     {
       "title": "Pebble Beach no Hatou New - Tournament Edition (Japan)",
@@ -6183,13 +6183,13 @@
       "title": "PGA European Tour (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 13 lively 50/60 pictures 17 LoRom"
+      "reason": "256x224 colours 32 lively 44/60 pictures 23 LoRom"
     },
     {
       "title": "PGA Tour 96 (USA) (Rev 1)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 15 lively 50/60 pictures 17 LoRom"
+      "reason": "256x224 colours 6 lively 50/60 pictures 19 LoRom"
     },
     {
       "title": "PGA Tour Golf (USA) (Rev 1)",
@@ -6367,9 +6367,9 @@
     },
     {
       "title": "Popful Mail (Japan)",
-      "status": "fails",
-      "check": "black screen",
-      "reason": "256x224 colours 1 lively 0/60 pictures 1 LoRom"
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 51 lively 46/60 pictures 28 LoRom"
     },
     {
       "title": "Populous (USA)",
@@ -6399,7 +6399,7 @@
       "title": "Power Instinct (USA)",
       "status": "flagged",
       "check": "boots (blank at the end)",
-      "reason": "256x224 colours 1 lively 23/60 pictures 23 HiRom"
+      "reason": "256x224 colours 1 lively 23/60 pictures 22 HiRom"
     },
     {
       "title": "Power Lode Runner (Japan) (NP)",
@@ -6439,9 +6439,9 @@
     },
     {
       "title": "PowerFest 94 (USA) (Competition Cart)",
-      "status": "fails",
-      "check": "black screen",
-      "reason": "256x224 colours 1 lively 0/60 pictures 1 LoRom"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "competition cartridge for event hardware or settings (unverified); 256x224 colours 1 lively 0/60 pictures 1 LoRom"
     },
     {
       "title": "PowerMonger (Europe)",
@@ -6483,7 +6483,7 @@
       "title": "Princess Minerva (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 29 lively 31/60 pictures 26 LoRom"
+      "reason": "256x224 colours 29 lively 31/60 pictures 27 LoRom"
     },
     {
       "title": "Pro Kishi Jinsei Simulation - Shougi no Hanamichi (Japan)",
@@ -6543,7 +6543,7 @@
       "title": "Psycho Dream (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 52 lively 40/60 pictures 45 HiRom"
+      "reason": "256x224 colours 51 lively 40/60 pictures 45 HiRom"
     },
     {
       "title": "Push-Over (USA)",
@@ -6681,7 +6681,7 @@
       "title": "Ren & Stimpy Show, The - Time Warp (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 28 lively 50/60 pictures 35 LoRom"
+      "reason": "256x224 colours 28 lively 49/60 pictures 35 LoRom"
     },
     {
       "title": "Ren & Stimpy Show, The - Veediots! (USA)",
@@ -6693,7 +6693,7 @@
       "title": "Rendering Ranger R2 (Japan) (En)",
       "status": "flagged",
       "check": "boots (blank at the end)",
-      "reason": "256x239 colours 1 lively 10/60 pictures 5 LoRom"
+      "reason": "256x239 colours 1 lively 24/60 pictures 13 LoRom"
     },
     {
       "title": "Res Arcana - Diana Ray - Uranai no Meikyuu (Japan)",
@@ -6775,9 +6775,9 @@
     },
     {
       "title": "RoboCop versus The Terminator (USA)",
-      "status": "flagged",
-      "check": "boots (blank at the end)",
-      "reason": "256x224 colours 1 lively 23/60 pictures 12 LoRom"
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 15 lively 37/60 pictures 18 LoRom"
     },
     {
       "title": "Robotrek (USA)",
@@ -6987,7 +6987,7 @@
       "title": "Sanspo Fishing - Keiryuu Ou (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 31/60 pictures 34 LoRom"
+      "reason": "256x224 colours 64 lively 31/60 pictures 33 LoRom"
     },
     {
       "title": "Saturday Night Slam Masters (USA)",
@@ -7059,7 +7059,7 @@
       "title": "SD The Great Battle - Aratanaru Chousen (Japan) (Rev 1)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 50 lively 26/60 pictures 35 LoRom"
+      "reason": "256x224 colours 50 lively 26/60 pictures 36 LoRom"
     },
     {
       "title": "seaQuest DSV (USA)",
@@ -7095,7 +7095,7 @@
       "title": "Sengoku Denshou (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 52 lively 53/60 pictures 33 LoRom"
+      "reason": "256x224 colours 58 lively 53/60 pictures 34 LoRom"
     },
     {
       "title": "Sengoku no Hasha - Tenkafubu e no Michi (Japan)",
@@ -7497,7 +7497,7 @@
       "title": "Song Master (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 15 lively 49/60 pictures 37 LoRom"
+      "reason": "256x224 colours 15 lively 48/60 pictures 37 LoRom"
     },
     {
       "title": "Sonic Blast Man (USA)",
@@ -7509,7 +7509,7 @@
       "title": "Sonic Blast Man II (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 38/60 pictures 27 HiRom"
+      "reason": "256x224 colours 64 lively 38/60 pictures 28 HiRom"
     },
     {
       "title": "Soreyuke Ebisumaru Karakuri Meiro - Kieta Goemon no Nazo!! (Japan)",
@@ -7567,9 +7567,9 @@
     },
     {
       "title": "Sound Novel Tsukuru (Japan)",
-      "status": "fails",
-      "check": "black screen",
-      "reason": "256x224 colours 1 lively 0/60 pictures 1 LoRom"
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 41 lively 33/60 pictures 30 LoRom"
     },
     {
       "title": "Space Ace (USA)",
@@ -7635,7 +7635,7 @@
       "title": "Spider-Man (USA)",
       "status": "flagged",
       "check": "boots (blank at the end)",
-      "reason": "256x224 colours 1 lively 49/60 pictures 15 LoRom"
+      "reason": "256x224 colours 1 lively 48/60 pictures 15 LoRom"
     },
     {
       "title": "Spider-Man - Venom - Maximum Carnage (USA)",
@@ -7803,13 +7803,13 @@
       "title": "Street Sports - Jammit (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 26 lively 56/60 pictures 4 LoRom"
+      "reason": "256x224 colours 44 lively 44/60 pictures 26 LoRom"
     },
     {
       "title": "Street Sports - Street Hockey '95 (USA)",
-      "status": "flagged",
-      "check": "boots (blank at the end)",
-      "reason": "256x224 colours 1 lively 8/60 pictures 6 HiRom"
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 34/60 pictures 25 HiRom"
     },
     {
       "title": "Strike Gunner S.T.G (USA)",
@@ -7851,7 +7851,7 @@
       "title": "Sunset Riders (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 60 lively 50/60 pictures 33 LoRom"
+      "reason": "256x224 colours 60 lively 50/60 pictures 31 LoRom"
     },
     {
       "title": "Supapoon (Japan)",
@@ -8007,7 +8007,7 @@
       "title": "Super Bomberman 4 (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 59 lively 42/60 pictures 32 HiRom"
+      "reason": "256x224 colours 58 lively 42/60 pictures 32 HiRom"
     },
     {
       "title": "Super Bomberman 5 (Japan)",
@@ -8019,7 +8019,7 @@
       "title": "Super Bombliss (Japan) (En)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 47/60 pictures 37 LoRom"
+      "reason": "256x224 colours 64 lively 47/60 pictures 36 LoRom"
     },
     {
       "title": "Super Bonk (USA)",
@@ -8151,13 +8151,13 @@
       "title": "Super F1 Circus Gaiden (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 45 lively 50/60 pictures 45 HiRom"
+      "reason": "256x224 colours 45 lively 50/60 pictures 44 HiRom"
     },
     {
       "title": "Super Famicom Box 4S Attraction (Japan)",
-      "status": "fails",
-      "check": "black screen",
-      "reason": "256x224 colours 1 lively 0/60 pictures 1 LoRom"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "made for the Super Famicom Box (unverified); 256x224 colours 1 lively 0/60 pictures 1 LoRom"
     },
     {
       "title": "Super Famicom Wars (Japan) (NP)",
@@ -8277,7 +8277,7 @@
       "title": "Super Formation Soccer II (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 45/60 pictures 26 LoRom"
+      "reason": "256x224 colours 64 lively 45/60 pictures 27 LoRom"
     },
     {
       "title": "Super Gachapon World - SD Gundam X (Japan)",
@@ -8337,13 +8337,13 @@
       "title": "Super Hanafuda (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 25 lively 47/60 pictures 39 LoRom"
+      "reason": "256x224 colours 27 lively 47/60 pictures 39 LoRom"
     },
     {
       "title": "Super Hanafuda 2 (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 18 lively 40/60 pictures 38 LoRom"
+      "reason": "256x224 colours 18 lively 40/60 pictures 37 LoRom"
     },
     {
       "title": "Super High Impact (USA)",
@@ -8379,7 +8379,7 @@
       "title": "Super International Cricket (Europe)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 51 lively 44/60 pictures 28 LoRom"
+      "reason": "256x224 colours 53 lively 44/60 pictures 27 LoRom"
     },
     {
       "title": "Super James Pond (USA)",
@@ -8611,9 +8611,9 @@
     },
     {
       "title": "Super Nintendo Campus Challenge 1992 (Japan) (En) (Competition Cart)",
-      "status": "fails",
-      "check": "black screen",
-      "reason": "256x224 colours 1 lively 0/60 pictures 1 LoRom"
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "competition cartridge for event hardware or settings (unverified); 256x224 colours 1 lively 0/60 pictures 1 LoRom"
     },
     {
       "title": "Super Nova (USA)",
@@ -8643,7 +8643,7 @@
       "title": "Super Oozumou - Nessen Ooichiban (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 47/60 pictures 40 LoRom"
+      "reason": "256x224 colours 64 lively 47/60 pictures 42 LoRom"
     },
     {
       "title": "Super Pachi-Slot Mahjong (Japan)",
@@ -8655,7 +8655,7 @@
       "title": "Super Pachinko Taisen (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 53/60 pictures 44 LoRom"
+      "reason": "256x224 colours 64 lively 52/60 pictures 44 LoRom"
     },
     {
       "title": "Super Pinball - Behind the Mask (USA) (Rev 1)",
@@ -8691,7 +8691,7 @@
       "title": "Super Power League 3 (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 51/60 pictures 49 HiRom"
+      "reason": "256x224 colours 64 lively 51/60 pictures 50 HiRom"
     },
     {
       "title": "Super Power League 4 (Japan)",
@@ -8721,7 +8721,7 @@
       "title": "Super Puyo Puyo Tsuu Remix (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 50 lively 42/60 pictures 38 LoRom"
+      "reason": "256x224 colours 44 lively 42/60 pictures 37 LoRom"
     },
     {
       "title": "Super R-Type (USA)",
@@ -8733,7 +8733,7 @@
       "title": "Super R.B.I. Baseball (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 25 lively 54/60 pictures 13 LoRom"
+      "reason": "256x224 colours 25 lively 53/60 pictures 12 LoRom"
     },
     {
       "title": "Super Real Mahjong PIV (Japan)",
@@ -8745,7 +8745,7 @@
       "title": "Super Real Mahjong PV Paradise - All-Star 4-nin Uchi (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 41/60 pictures 32 LoRom"
+      "reason": "256x224 colours 64 lively 41/60 pictures 33 LoRom"
     },
     {
       "title": "Super Robot Taisen EX (Japan)",
@@ -9021,7 +9021,7 @@
       "title": "Suzuka 8 Hours (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 25/60 pictures 21 HiRom"
+      "reason": "256x224 colours 64 lively 25/60 pictures 20 HiRom"
     },
     {
       "title": "SWAT Kats - The Radical Squadron (USA)",
@@ -9087,7 +9087,7 @@
       "title": "Taekwon-Do (Japan) (Ja,Ko)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 40 lively 52/60 pictures 49 LoRom"
+      "reason": "256x224 colours 21 lively 48/60 pictures 20 LoRom"
     },
     {
       "title": "Taikou Risshiden (Japan)",
@@ -9189,7 +9189,7 @@
       "title": "Teenage Mutant Ninja Turtles - Tournament Fighters (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 41/60 pictures 37 LoRom"
+      "reason": "256x224 colours 64 lively 41/60 pictures 34 LoRom"
     },
     {
       "title": "Teenage Mutant Ninja Turtles IV - Turtles in Time (USA)",
@@ -9213,7 +9213,7 @@
       "title": "Tenchi o Kurau - Sangokushi Gunyuuden (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 58/60 pictures 39 LoRom"
+      "reason": "256x224 colours 64 lively 57/60 pictures 39 LoRom"
     },
     {
       "title": "Tengai Makyou Zero (Japan)",
@@ -9531,19 +9531,19 @@
       "title": "Troy Aikman NFL Football (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 42/60 pictures 29 LoRom"
+      "reason": "256x224 colours 64 lively 43/60 pictures 30 LoRom"
     },
     {
       "title": "True Golf Classics - Pebble Beach Golf Links (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 8 lively 49/60 pictures 17 LoRom"
+      "reason": "256x224 colours 12 lively 49/60 pictures 17 LoRom"
     },
     {
       "title": "True Golf Classics - Waialae Country Club (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 10 lively 35/60 pictures 16 LoRom"
+      "reason": "256x224 colours 10 lively 35/60 pictures 17 LoRom"
     },
     {
       "title": "True Golf Classics - Wicked 18 (USA)",
@@ -9585,7 +9585,7 @@
       "title": "Tuff E Nuff (USA)",
       "status": "flagged",
       "check": "boots (blank at the end)",
-      "reason": "256x224 colours 1 lively 21/60 pictures 17 LoRom"
+      "reason": "256x224 colours 1 lively 21/60 pictures 18 LoRom"
     },
     {
       "title": "Turbo Toons (Europe)",
@@ -9657,7 +9657,7 @@
       "title": "Ultima - The Black Gate (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 53 lively 44/60 pictures 39 LoRom"
+      "reason": "256x224 colours 53 lively 44/60 pictures 40 LoRom"
     },
     {
       "title": "Ultima - The False Prophet (USA)",
@@ -9729,7 +9729,7 @@
       "title": "Umizuri Meijin - Suzuki Hen (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 42 lively 47/60 pictures 46 LoRom"
+      "reason": "256x224 colours 50 lively 47/60 pictures 46 LoRom"
     },
     {
       "title": "Uncharted Waters (USA)",
@@ -9795,7 +9795,7 @@
       "title": "Verne World (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 53/60 pictures 52 LoRom"
+      "reason": "256x224 colours 64 lively 53/60 pictures 51 LoRom"
     },
     {
       "title": "Virtual Bart (USA)",
@@ -9837,7 +9837,7 @@
       "title": "Wakuwaku Ski Wonder Spur (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 40/60 pictures 41 LoRom"
+      "reason": "256x224 colours 64 lively 39/60 pictures 40 LoRom"
     },
     {
       "title": "Wally o Sagase! - Ehon no Kuni no Daibouken (Japan)",
@@ -9891,13 +9891,13 @@
       "title": "Wayne Gretzky and the NHLPA All-Stars (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 37/60 pictures 26 LoRom"
+      "reason": "256x224 colours 64 lively 36/60 pictures 26 LoRom"
     },
     {
       "title": "Wayne's World (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 39 lively 32/60 pictures 15 LoRom"
+      "reason": "256x224 colours 27 lively 32/60 pictures 15 LoRom"
     },
     {
       "title": "WCW Super Brawl Wrestling (USA)",
@@ -9945,7 +9945,7 @@
       "title": "Where in Time Is Carmen Sandiego (USA) (En,Fr,De,Es,It)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 19 lively 36/60 pictures 34 LoRom"
+      "reason": "256x224 colours 19 lively 37/60 pictures 35 LoRom"
     },
     {
       "title": "Whirlo (Europe)",
@@ -10047,7 +10047,7 @@
       "title": "Wizardry I-II-III - Story of Llylgamyn (Japan) (En,Ja) (NP)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 17 lively 29/60 pictures 25 LoRom"
+      "reason": "256x224 colours 17 lively 29/60 pictures 26 LoRom"
     },
     {
       "title": "Wizardry V - Heart of the Maelstrom (USA)",
@@ -10173,7 +10173,7 @@
       "title": "WWF Super WrestleMania (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 41/60 pictures 39 LoRom"
+      "reason": "256x224 colours 64 lively 41/60 pictures 38 LoRom"
     },
     {
       "title": "WWF WrestleMania - The Arcade Game (USA)",
@@ -10197,7 +10197,7 @@
       "title": "X-Men - Mutant Apocalypse (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 5 lively 50/60 pictures 32 HiRom"
+      "reason": "256x224 colours 5 lively 50/60 pictures 33 HiRom"
     },
     {
       "title": "Xak - The Art of Visual Stage (Japan)",
@@ -10279,9 +10279,9 @@
     },
     {
       "title": "Young Merlin (USA)",
-      "status": "fails",
-      "check": "black screen",
-      "reason": "256x224 colours 1 lively 0/60 pictures 1 LoRom"
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 43/60 pictures 29 LoRom"
     },
     {
       "title": "Ys III - Wanderers from Ys (USA)",
@@ -10305,7 +10305,7 @@
       "title": "Yu Yu Hakusho (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 60 lively 40/60 pictures 41 LoRom"
+      "reason": "256x224 colours 57 lively 40/60 pictures 41 LoRom"
     },
     {
       "title": "Yu Yu Hakusho - Tokubetsu Hen (Japan)",
@@ -10389,13 +10389,13 @@
       "title": "Zen-Nihon Pro Wres (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 50/60 pictures 33 HiRom"
+      "reason": "256x224 colours 64 lively 50/60 pictures 31 HiRom"
     },
     {
       "title": "Zen-Nihon Pro Wres - Fight da Pon! (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 49 lively 36/60 pictures 31 HiRom"
+      "reason": "256x224 colours 49 lively 37/60 pictures 31 HiRom"
     },
     {
       "title": "Zen-Nihon Pro Wres 2 - 3-4 Budoukan (Japan)",
@@ -10419,7 +10419,7 @@
       "title": "Zenkoku Koukou Soccer (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 44 lively 58/60 pictures 41 LoRom"
+      "reason": "256x224 colours 43 lively 58/60 pictures 41 LoRom"
     },
     {
       "title": "Zenkoku Koukou Soccer 2 (Japan)",
@@ -10465,9 +10465,9 @@
     },
     {
       "title": "Zool - Ninja of the 'Nth' Dimension (USA)",
-      "status": "fails",
-      "check": "black screen",
-      "reason": "256x239 colours 1 lively 0/60 pictures 2 LoRom"
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 43/60 pictures 29 LoRom"
     },
     {
       "title": "Zoop (USA)",

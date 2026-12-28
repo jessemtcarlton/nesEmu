@@ -449,7 +449,8 @@ sources in `docs/cleanroom/FMTOWNS.md`).
   DMA of 393216 master clocks, longer than a frame) and clears its fill request with the next instruction (STZ). Taken
   between the DMA and the STZ, the next NMI found the request still set and started the same fill again, for ever; the
   stack ran down through the direct page and the game never showed a picture. With the NMI taken after the STZ, the game
-  runs. Zool (USA) went from black to running with the same change. Seen with an instruction trace and the stack pointer's
+  runs. Zool (USA) went from black to running with the same change, and Chibi Maruko-chan - Harikiri 365-nichi no Maki
+  (Japan) from black at the end of the 30 s sweep to booting. Seen with an instruction trace and the stack pointer's
   path (never by reading another emulator's code).
 - **Evidence**: `NesTest snestest --part nmi` (a synthetic 64 KiB DMA across the vblank: the NMI handler must see the next
   instruction's count) and `NesTest snestest --part games --roms <Super NES set>` (Popful Mail and Zool run to frame 2400);
@@ -457,7 +458,7 @@ sources in `docs/cleanroom/FMTOWNS.md`).
 - **Proposed correction**: add to 4210h: "An NMI that becomes pending during a DMA started by 420Bh is executed after the
   opcode that follows the 420Bh write (the CPU looks for it at the end of that opcode)."
 - **In BeamRacer**: `src/SnesCore/Snes.Dma.cs` (`RunGpDma`); clean-room note in `docs/cleanroom/SNESCORE.md`.
-- **Confidence**: likely (two games need it; none of the 40 games compared before and after contradicts it).
+- **Confidence**: likely (three games need it; no game of the whole set (1746) got worse with it).
 - **Status**: drafted, not offered (2026-12-27).
 
 ---
@@ -480,8 +481,8 @@ sources in `docs/cleanroom/FMTOWNS.md`).
   after the opcode that follows CLI." Whether PLP and REP behave alike on the 65C816 is not known (no game seen to depend
   on it).
 - **In BeamRacer**: `src/SnesCore/Cpu65816.cs` (`IrqAfterCli`, `Step`); clean-room note in `docs/cleanroom/SNESCORE.md`.
-- **Confidence**: likely (one game needs it, the 6502 family is documented to behave so, and none of the 40 games compared
-  contradicts it).
+- **Confidence**: likely (one game needs it, the 6502 family is documented to behave so, and no game of the whole set
+  (1746) got worse with it).
 - **Status**: drafted, not offered (2026-12-27).
 
 ---

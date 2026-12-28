@@ -335,7 +335,9 @@ own, not a cartridge board: `SnesMsu1` (`SnesMsu1.cs`, `SnesMsu1.Track.cs`) answ
 | Cx4 data ROM (3 KiB) | Rebuilt from fullsnes formulas; all 1024 entries equal a dump in an aggregate comparison (`NesTest sneschips cx4rom`) | Not used |
 
 Limits: code may enter the replacement at $FFC0 (the whole program) or $FFC9 (the $BBAA signature, then the uploader),
-where fullsnes' listing puts that step; Young Merlin and Champions World Class Soccer call $FFC9. Other entry addresses
+where fullsnes' listing puts that step; Young Merlin, Champions World Class Soccer, Bebe's Kids and Street Sports - Street
+Hockey '95 need it. A NOP after the signature code keeps the rest of the program at the addresses earlier builds had, so
+their save states made while the SPC700 waits in it still run. Other entry addresses
 are not supported.
 The DSP-1 data ROM dump command (1Fh) answers zeros; its memory test (0Fh) reports success. Since there is no firmware
 choice, nothing firmware-related travels with save states.

@@ -21,6 +21,7 @@ public sealed class SnesApu : ISpcBus
     [
         0xE8, 0x00, 0xCD, 0xEF, 0xBD, 0xC6, 0x1D, 0xD0, 0xFC,       // clear $01-$EF, SP = $EF
         0xE8, 0xAA, 0x8D, 0xBB, 0xDA, 0xF4,                         // $FFC9: ports 0/1 = $AA/$BB (games call it, see above)
+        0x00,                                                       // NOP: the rest stays where earlier builds had it (their states)
         0xE8, 0xCC, 0x2E, 0xF4, 0xFD,                               // wait for the $CC kick
         0xBA, 0xF6, 0xDA, 0x00,                                     // cmd: address from ports 2/3 to $00/$01
         0xFA, 0xF4, 0xF4,                                           // acknowledge the kick
@@ -29,7 +30,6 @@ public sealed class SnesApu : ISpcBus
         0x8D, 0x00, 0x7E, 0xF4, 0xD0, 0xFC,                         // wait for index 0
         0xE4, 0xF5, 0xCB, 0xF4, 0xD7, 0x00, 0xFC, 0xD0, 0x02, 0xAB, 0x01, // store a byte, acknowledge
         0x7E, 0xF4, 0xF0, 0xF1, 0x10, 0xFA, 0x2F, 0xD7,             // next byte, or a new command
-        0x00,                                                       // (not reached)
         0xC0, 0xFF,                                                 // reset vector
     ];
 
