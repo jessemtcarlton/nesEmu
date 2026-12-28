@@ -30,9 +30,15 @@ public sealed partial class HuC6280
     public byte IrqDisable;
     /// <summary>Cycles the bus added to the current instruction (the VDC / VCE access penalty); the console adds to it.</summary>
     [NonState] public int Penalty;
+    /// <summary>Bus accesses (code, data, stack) the current instruction has made so far: where in the instruction an access falls,
+    /// for the console's events that come during it (<see cref="Pce"/>'s VDC status reads).</summary>
+    [NonState] public int BusAccesses;
     /// <summary>CLI or PLP just cleared I: interrupts are polled before the flag changes, so the next instruction runs before one
     /// is taken (an interrupt handler's "CLI, read the VDC status" acknowledges the VDC before it can interrupt again).</summary>
     bool _irqDelay;
+    /// <summary>An instruction's last-cycle write unmasked an interrupt (the console's 1402h): as with CLI, interrupts were polled
+    /// before the write, so the next instruction runs before one is taken (<see cref="Pce"/>).</summary>
+    public void PollBeforeWrite() => _irqDelay = true;
     /// <summary>The value TMA #0 returns (the last value moved by TAM or TMA).</summary>
     byte _mprLatch;
 
@@ -68,17 +74,19 @@ public sealed partial class HuC6280
 
     byte Read(int a)
     {
+        BusAccesses++;
         byte v = _bus.Read(Mpr[(a >> 13) & 7] << 13 | (a & 0x1FFF));
         if (Debug is { WatchesAccess: true } d) d.Access(a & 0xFFFF, v, false); // HuC6280.Debug.cs: read breakpoints
         return v;
     }
     void Write(int a, byte v)
     {
+        BusAccesses++;
         if (Debug is { WatchesAccess: true } d) d.Access(a & 0xFFFF, v, true);
         _bus.Write(Mpr[(a >> 13) & 7] << 13 | (a & 0x1FFF), v);
     }
     // opcode and operand bytes: not data reads (no read breakpoint stops on them)
-    byte ReadCode(int a) => _bus.Read(Mpr[(a >> 13) & 7] << 13 | (a & 0x1FFF));
+    byte ReadCode(int a) { BusAccesses++; return _bus.Read(Mpr[(a >> 13) & 7] << 13 | (a & 0x1FFF)); }
     byte ReadZp(int z) => Read(0x2000 | (z & 0xFF));
     void Push(byte v) { Write(0x2100 | S, v); S--; }
     byte Pull() { S++; return Read(0x2100 | S); }
@@ -105,6 +113,7 @@ public sealed partial class HuC6280
     int StepOnce()
     {
         Penalty = 0;
+        BusAccesses = 0;
         Tracer?.Invoke(this);
         if (_blockOp != 0) return BlockStep() + Penalty;
         bool delay = _irqDelay;
