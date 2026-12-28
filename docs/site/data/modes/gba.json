@@ -3132,7 +3132,7 @@
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG0": 68.3,
+            "BG0": 68.2,
             "BG1": 98.9,
             "BG2": 92.8,
             "OBJ": 100
@@ -7493,12 +7493,13 @@
         },
         {
           "title": "Muppets, The - On with the Show! (USA, Europe) (En,Fr,De,Es,It,Nl)",
-          "frames": 147,
-          "share": 32.9,
-          "first": 15,
+          "frames": 148,
+          "share": 33.1,
+          "first": 11,
           "status": "ok",
           "check": "boots",
           "shown": {
+            "BG0": 100,
             "BG2": 100,
             "OBJ": 100
           },
@@ -12324,8 +12325,8 @@
         },
         {
           "title": "Bruce Lee - Return of the Legend (USA)",
-          "frames": 12,
-          "share": 2.7,
+          "frames": 13,
+          "share": 2.9,
           "first": 703,
           "status": "ok",
           "check": "boots",
@@ -14446,7 +14447,7 @@
         {
           "title": "Fantastic Maerchen - Cake-ya-san Monogatari + Doubutsu Chara Navi Uranai - Kosei Shinri Gaku (Japan)",
           "frames": 40,
-          "share": 9.3,
+          "share": 9.7,
           "first": 43,
           "status": "ok",
           "check": "boots",
@@ -15500,7 +15501,7 @@
         {
           "title": "Hamster Monogatari 3 GBA (Japan)",
           "frames": 31,
-          "share": 7.6,
+          "share": 7.8,
           "first": 43,
           "status": "ok",
           "check": "boots",
@@ -16970,7 +16971,7 @@
         {
           "title": "Koinu to Issho - Aijou Monogatari (Japan)",
           "frames": 36,
-          "share": 8.6,
+          "share": 9.2,
           "first": 23,
           "status": "ok",
           "check": "boots",
@@ -16980,13 +16981,14 @@
         },
         {
           "title": "Koinu to Issho 2 (Japan)",
-          "frames": 349,
-          "share": 84.9,
+          "frames": 32,
+          "share": 8.7,
           "first": 395,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG3": 100
+            "BG0": 100,
+            "BG3": 99.2
           }
         },
         {
@@ -19117,7 +19119,7 @@
         {
           "title": "Oshare Princess 2 + Doubutsu Kyaranabi Uranai (Japan)",
           "frames": 39,
-          "share": 9.3,
+          "share": 9.5,
           "first": 47,
           "status": "ok",
           "check": "boots",
@@ -19130,7 +19132,7 @@
         {
           "title": "Oshare Princess 3 (Japan)",
           "frames": 36,
-          "share": 8.5,
+          "share": 8.7,
           "first": 23,
           "status": "ok",
           "check": "boots",
@@ -19140,13 +19142,14 @@
         },
         {
           "title": "Oshare Princess 5 (Japan)",
-          "frames": 442,
-          "share": 100,
+          "frames": 36,
+          "share": 8.4,
           "first": 23,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG2": 100
+            "BG0": 100,
+            "BG2": 98.1
           }
         },
         {
@@ -19764,14 +19767,14 @@
         },
         {
           "title": "Powerpuff Girls, The - Him and Seek (USA)",
-          "frames": 105,
-          "share": 23.5,
+          "frames": 104,
+          "share": 23.3,
           "first": 731,
           "status": "ok",
           "check": "boots",
           "shown": {
             "BG0": 18.9,
-            "BG1": 4.5,
+            "BG1": 4.6,
             "BG2": 100,
             "BG3": 67.2,
             "OBJ": 100
@@ -22707,15 +22710,15 @@
         },
         {
           "title": "Tony Hawk's Pro Skater 3 (USA, Europe)",
-          "frames": 303,
-          "share": 67.9,
-          "first": 579,
+          "frames": 304,
+          "share": 68.2,
+          "first": 571,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG0": 65,
-            "BG2": 86.6,
-            "BG3": 91.3,
+            "BG0": 65.1,
+            "BG2": 87,
+            "BG3": 91.5,
             "OBJ": 100
           },
           "holes": 0
@@ -23010,68 +23013,74 @@
         },
         {
           "title": "Twin Series 1 - Mezase Debut! - Fashion Designer Monogatari + Kawaii Pet Game Gallery 2 (Japan)",
-          "frames": 442,
-          "share": 100,
+          "frames": 37,
+          "share": 8.6,
           "first": 23,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG3": 100
+            "BG0": 100,
+            "BG3": 97.1
           }
         },
         {
           "title": "Twin Series 3 - Konchuu Monster - Ouja Ketteisen + Super Chinese Labyrinth (Japan)",
-          "frames": 386,
-          "share": 87.7,
+          "frames": 40,
+          "share": 9.5,
           "first": 247,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG3": 100
+            "BG0": 100,
+            "BG3": 98.8
           }
         },
         {
           "title": "Twin Series 4 - Hamu Hamu Monster EX - Hamster Monogatari RPG + Fantasy Puzzle - Hamster Monogatari - Mahou no Meikyuu 1.2.3 (Japan)",
-          "frames": 385,
-          "share": 88.1,
+          "frames": 39,
+          "share": 10.1,
           "first": 251,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG3": 100
+            "BG0": 100,
+            "BG3": 98.8
           }
         },
         {
           "title": "Twin Series 5 - Mahou no Kuni no Cake-ya-san Monogatari + Wanwan Meitantei EX (Japan)",
-          "frames": 386,
-          "share": 87.9,
+          "frames": 39,
+          "share": 9.1,
           "first": 247,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG3": 100
+            "BG0": 100,
+            "BG3": 97.1
           }
         },
         {
           "title": "Twin Series 6 - Wannyan Idol Gakuen + Koinu to Issho Special (Japan)",
-          "frames": 386,
-          "share": 87.7,
+          "frames": 39,
+          "share": 9.2,
           "first": 247,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG3": 100
+            "BG0": 100,
+            "BG3": 98.3
           }
         },
         {
           "title": "Twin Series 7 - Twin Puzzle - Kisekae Wanko EX + Nyaa to Chuu no Rainbow Magic 2 (Japan)",
-          "frames": 414,
-          "share": 93.9,
+          "frames": 38,
+          "share": 9.3,
           "first": 135,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG3": 100
+            "BG0": 100,
+            "BG3": 98.7
           }
         },
         {
@@ -23470,6 +23479,22 @@
             "BG2": 100,
             "BG3": 91.5,
             "OBJ": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Wanwan Meitantei (Japan)",
+          "frames": 122,
+          "share": 29.9,
+          "first": 655,
+          "status": "ok",
+          "check": "boots",
+          "shown": {
+            "BG0": 100,
+            "BG1": 100,
+            "BG2": 100,
+            "BG3": 95.2,
+            "OBJ": 99.7
           },
           "holes": 0
         },
@@ -24801,15 +24826,15 @@
         },
         {
           "title": "Asterix & Obelix - Bash Them All! (Europe) (En,Fr,De,Es,It,Nl)",
-          "frames": 80,
-          "share": 18,
+          "frames": 79,
+          "share": 17.8,
           "first": 631,
           "status": "ok",
           "check": "boots",
           "shown": {
             "BG0": 7.5,
             "BG1": 71.7,
-            "BG2": 91.5,
+            "BG2": 91.9,
             "BG3": 99.7,
             "OBJ": 100
           },
@@ -25711,8 +25736,8 @@
         },
         {
           "title": "Bruce Lee - Return of the Legend (USA)",
-          "frames": 145,
-          "share": 32.4,
+          "frames": 146,
+          "share": 32.7,
           "first": 387,
           "status": "ok",
           "check": "boots",
@@ -28867,13 +28892,14 @@
         },
         {
           "title": "Hamster Monogatari Collection (Japan)",
-          "frames": 33,
-          "share": 9.3,
+          "frames": 34,
+          "share": 10,
           "first": 963,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG3": 96.7,
+            "BG0": 100,
+            "BG3": 96.5,
             "OBJ": 100
           },
           "holes": 0
@@ -30220,6 +30246,22 @@
           "holes": 0
         },
         {
+          "title": "Koinu to Issho 2 (Japan)",
+          "frames": 36,
+          "share": 9.8,
+          "first": 1647,
+          "status": "ok",
+          "check": "boots",
+          "shown": {
+            "BG0": 100,
+            "BG1": 100,
+            "BG2": 84.3,
+            "BG3": 84.7,
+            "OBJ": 99.6
+          },
+          "holes": 0
+        },
+        {
           "title": "Koinu-chan no Hajimete no Osanpo - Koinu no Kokoro Ikusei Game (Japan)",
           "frames": 350,
           "share": 78.3,
@@ -30246,6 +30288,20 @@
             "BG2": 83.3,
             "BG3": 39.2,
             "OBJ": 94.1
+          },
+          "holes": 0
+        },
+        {
+          "title": "Konchuu Monster - Battle Stadium (Japan)",
+          "frames": 61,
+          "share": 15.1,
+          "first": 1547,
+          "status": "ok",
+          "check": "boots",
+          "shown": {
+            "BG0": 100,
+            "BG3": 96.3,
+            "OBJ": 100
           },
           "holes": 0
         },
@@ -32356,13 +32412,14 @@
         },
         {
           "title": "Muppets, The - On with the Show! (USA, Europe) (En,Fr,De,Es,It,Nl)",
-          "frames": 297,
-          "share": 66.4,
-          "first": 271,
+          "frames": 298,
+          "share": 66.7,
+          "first": 267,
           "status": "ok",
           "check": "boots",
           "shown": {
             "BG0": 93.2,
+            "BG2": 100,
             "BG3": 90.1,
             "OBJ": 100
           },
@@ -33564,16 +33621,16 @@
         },
         {
           "title": "Powerpuff Girls, The - Him and Seek (USA)",
-          "frames": 128,
-          "share": 28.7,
+          "frames": 130,
+          "share": 29.1,
           "first": 263,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG0": 86.9,
-            "BG1": 40,
+            "BG0": 86.2,
+            "BG1": 37.6,
             "BG2": 100,
-            "BG3": 65.5,
+            "BG3": 65.3,
             "OBJ": 100
           },
           "holes": 0
@@ -35528,10 +35585,10 @@
           "check": "boots",
           "shown": {
             "BG0": 64.2,
-            "BG1": 48.5,
-            "BG2": 63.8,
+            "BG1": 48.7,
+            "BG2": 63.6,
             "BG3": 100,
-            "OBJ": 80.5
+            "OBJ": 79.8
           },
           "holes": 0
         },
@@ -36544,7 +36601,7 @@
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG0": 68.3,
+            "BG0": 68.2,
             "BG1": 98.9,
             "BG2": 99.6,
             "OBJ": 100
@@ -36765,14 +36822,33 @@
         },
         {
           "title": "Twin Series 2 - Oshare Princess 4 + Renai Uranai Daisakusen! + Renai Party Game - Sweet Heart (Japan)",
-          "frames": 442,
-          "share": 100,
+          "frames": 39,
+          "share": 9.3,
           "first": 23,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG2": 100
-          }
+            "BG0": 100,
+            "BG1": 100,
+            "BG2": 97.7,
+            "BG3": 39.5,
+            "OBJ": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Twin Series 4 - Hamu Hamu Monster EX - Hamster Monogatari RPG + Fantasy Puzzle - Hamster Monogatari - Mahou no Meikyuu 1.2.3 (Japan)",
+          "frames": 158,
+          "share": 40.9,
+          "first": 723,
+          "status": "ok",
+          "check": "boots",
+          "shown": {
+            "BG0": 100,
+            "BG3": 90.4,
+            "OBJ": 100
+          },
+          "holes": 0
         },
         {
           "title": "Ty the Tasmanian Tiger 2 - Bush Rescue (USA, Europe) (En,Fr,De)",
@@ -40087,13 +40163,15 @@
         },
         {
           "title": "Fantastic Maerchen - Cake-ya-san Monogatari + Doubutsu Chara Navi Uranai - Kosei Shinri Gaku (Japan)",
-          "frames": 390,
-          "share": 90.7,
+          "frames": 33,
+          "share": 8,
           "first": 203,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG3": 99.1,
+            "BG0": 99.5,
+            "BG2": 98.2,
+            "BG3": 94.4,
             "OBJ": 100
           },
           "holes": 0
@@ -40745,14 +40823,15 @@
         },
         {
           "title": "Hamster Monogatari 3 GBA (Japan)",
-          "frames": 32,
-          "share": 7.8,
+          "frames": 54,
+          "share": 13.6,
           "first": 167,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG0": 100,
-            "BG3": 92.9,
+            "BG0": 99.8,
+            "BG1": 100,
+            "BG3": 93.3,
             "OBJ": 100
           },
           "holes": 0
@@ -40774,15 +40853,15 @@
         },
         {
           "title": "Hamster Monogatari Collection (Japan)",
-          "frames": 66,
-          "share": 18.6,
+          "frames": 77,
+          "share": 22.6,
           "first": 27,
           "status": "ok",
           "check": "boots",
           "shown": {
             "BG0": 100,
             "BG2": 86.6,
-            "BG3": 73.2,
+            "BG3": 75.9,
             "OBJ": 100
           },
           "holes": 0
@@ -41321,31 +41400,33 @@
         },
         {
           "title": "Kawaii Pet Game Gallery (Japan)",
-          "frames": 318,
-          "share": 75,
+          "frames": 52,
+          "share": 13.3,
           "first": 163,
           "status": "ok",
           "check": "boots",
           "shown": {
             "BG0": 100,
-            "BG2": 87.1,
-            "BG3": 4.5,
+            "BG1": 91.9,
+            "BG2": 87.9,
+            "BG3": 60.3,
             "OBJ": 100
           },
           "holes": 0
         },
         {
           "title": "Kawaii Pet Game Gallery 2 (Japan)",
-          "frames": 52,
-          "share": 12.4,
+          "frames": 82,
+          "share": 20.3,
           "first": 19,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG0": 99.7,
-            "BG2": 100,
-            "BG3": 88.4,
-            "OBJ": 100
+            "BG0": 99.8,
+            "BG1": 76.3,
+            "BG2": 85,
+            "BG3": 81.4,
+            "OBJ": 99.9
           },
           "holes": 0
         },
@@ -41572,32 +41653,33 @@
         },
         {
           "title": "Koinu to Issho - Aijou Monogatari (Japan)",
-          "frames": 21,
-          "share": 5,
+          "frames": 61,
+          "share": 15.5,
           "first": 167,
           "status": "ok",
           "check": "boots",
           "shown": {
             "BG0": 100,
-            "BG1": 97.9,
-            "BG2": 87.1,
-            "BG3": 61.7,
+            "BG1": 88.9,
+            "BG2": 82.6,
+            "BG3": 61.6,
             "OBJ": 100
           },
           "holes": 0
         },
         {
           "title": "Koinu to Issho 2 (Japan)",
-          "frames": 22,
-          "share": 5.4,
+          "frames": 76,
+          "share": 20.8,
           "first": 19,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG1": 100,
-            "BG2": 86.8,
-            "BG3": 66.5,
-            "OBJ": 100
+            "BG0": 100,
+            "BG1": 79,
+            "BG2": 80.5,
+            "BG3": 74.9,
+            "OBJ": 99.9
           },
           "holes": 0
         },
@@ -41630,53 +41712,49 @@
         },
         {
           "title": "Konchuu Monster - Battle Master (Japan)",
-          "frames": 24,
-          "share": 5.6,
-          "first": 23,
-          "status": "flagged",
-          "check": "layer-missing",
-          "shown": {
-            "BG1": 97.8,
-            "BG2": 100,
-            "BG3": 90.1,
-            "OBJ": 100
-          },
-          "holes": 0,
-          "flags": [
-            "layer-missing: BG0"
-          ]
-        },
-        {
-          "title": "Konchuu Monster - Battle Stadium (Japan)",
-          "frames": 24,
-          "share": 5.6,
-          "first": 23,
-          "status": "flagged",
-          "check": "layer-missing",
-          "shown": {
-            "BG1": 97.3,
-            "BG2": 100,
-            "BG3": 91.3,
-            "OBJ": 100
-          },
-          "holes": 0,
-          "flags": [
-            "layer-missing: BG0"
-          ]
-        },
-        {
-          "title": "Konchuu no Mori no Daibouken - Fushigi na Sekai no Juunin-tachi (Japan)",
-          "frames": 38,
-          "share": 9.2,
+          "frames": 46,
+          "share": 11.1,
           "first": 23,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG0": 99.4,
-            "BG1": 100,
+            "BG0": 100,
+            "BG1": 95.5,
+            "BG2": 100,
+            "BG3": 85.5,
+            "OBJ": 99.9
+          },
+          "holes": 0
+        },
+        {
+          "title": "Konchuu Monster - Battle Stadium (Japan)",
+          "frames": 56,
+          "share": 13.9,
+          "first": 23,
+          "status": "ok",
+          "check": "boots",
+          "shown": {
+            "BG0": 99.5,
+            "BG1": 95.6,
+            "BG2": 100,
+            "BG3": 89,
+            "OBJ": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Konchuu no Mori no Daibouken - Fushigi na Sekai no Juunin-tachi (Japan)",
+          "frames": 49,
+          "share": 11.9,
+          "first": 23,
+          "status": "ok",
+          "check": "boots",
+          "shown": {
+            "BG0": 99.5,
+            "BG1": 97,
             "BG2": 90.9,
-            "BG3": 83,
-            "OBJ": 99.8
+            "BG3": 82.9,
+            "OBJ": 99.1
           },
           "holes": 0
         },
@@ -42273,29 +42351,32 @@
         },
         {
           "title": "Majokko Cream-chan no Gokko Series 1 - Wannyan Idol Gakuen (Japan)",
-          "frames": 2,
-          "share": 0.5,
+          "frames": 45,
+          "share": 11,
           "first": 43,
           "status": "ok",
           "check": "boots",
           "shown": {
             "BG0": 99.9,
-            "BG3": 89.5,
+            "BG1": 100,
+            "BG2": 98.1,
+            "BG3": 85,
             "OBJ": 100
           },
           "holes": 0
         },
         {
           "title": "Majokko Cream-chan no Gokko Series 2 - Kisekae Angel (Japan)",
-          "frames": 24,
-          "share": 5.7,
+          "frames": 68,
+          "share": 17.6,
           "first": 23,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG1": 100,
+            "BG0": 100,
+            "BG1": 96.9,
             "BG2": 95,
-            "BG3": 67.1,
+            "BG3": 82.7,
             "OBJ": 100
           },
           "holes": 0
@@ -43416,45 +43497,64 @@
         },
         {
           "title": "Oshare Princess (Japan)",
-          "frames": 93,
-          "share": 21.7,
+          "frames": 140,
+          "share": 33.7,
           "first": 27,
           "status": "ok",
           "check": "boots",
           "shown": {
+            "BG0": 100,
             "BG1": 100,
-            "BG2": 87.3,
-            "BG3": 82.3,
-            "OBJ": 100
+            "BG2": 91,
+            "BG3": 76.8,
+            "OBJ": 89.4
           },
           "holes": 0
         },
         {
           "title": "Oshare Princess 2 + Doubutsu Kyaranabi Uranai (Japan)",
-          "frames": 22,
-          "share": 5.2,
+          "frames": 32,
+          "share": 7.8,
           "first": 203,
           "status": "ok",
           "check": "boots",
           "shown": {
             "BG0": 99.4,
-            "BG3": 95.6,
+            "BG2": 98.2,
+            "BG3": 95.2,
             "OBJ": 100
           },
           "holes": 0
         },
         {
           "title": "Oshare Princess 3 (Japan)",
-          "frames": 60,
-          "share": 14.2,
+          "frames": 82,
+          "share": 19.8,
           "first": 167,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG1": 99.8,
-            "BG2": 88.9,
-            "BG3": 47.5,
+            "BG0": 100,
+            "BG1": 96.9,
+            "BG2": 89.4,
+            "BG3": 54.6,
             "OBJ": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Oshare Princess 5 (Japan)",
+          "frames": 32,
+          "share": 7.5,
+          "first": 167,
+          "status": "ok",
+          "check": "boots",
+          "shown": {
+            "BG0": 100,
+            "BG1": 83,
+            "BG2": 83.7,
+            "BG3": 35.1,
+            "OBJ": 90.2
           },
           "holes": 0
         },
@@ -43878,15 +43978,15 @@
         },
         {
           "title": "Pro Mahjong Tsuwamono GBA (Japan)",
-          "frames": 36,
-          "share": 8.6,
+          "frames": 58,
+          "share": 14.3,
           "first": 23,
           "status": "ok",
           "check": "boots",
           "shown": {
             "BG0": 99.4,
-            "BG2": 100,
-            "BG3": 83.1,
+            "BG2": 96,
+            "BG3": 72.3,
             "OBJ": 100
           },
           "holes": 0
@@ -43982,15 +44082,15 @@
         },
         {
           "title": "Puzzle & Tantei Collection (Japan)",
-          "frames": 52,
-          "share": 13,
+          "frames": 64,
+          "share": 16.4,
           "first": 23,
           "status": "ok",
           "check": "boots",
           "shown": {
             "BG0": 100,
             "BG2": 100,
-            "BG3": 89.4,
+            "BG3": 87.1,
             "OBJ": 100
           },
           "holes": 0
@@ -45109,6 +45209,22 @@
           "holes": 0
         },
         {
+          "title": "Super Chinese 1, 2 Advance (Japan)",
+          "frames": 32,
+          "share": 7.4,
+          "first": 167,
+          "status": "ok",
+          "check": "boots",
+          "shown": {
+            "BG0": 100,
+            "BG1": 98,
+            "BG2": 100,
+            "BG3": 77.8,
+            "OBJ": 100
+          },
+          "holes": 0
+        },
+        {
           "title": "Super Dodge Ball Advance (USA) (Rev 1)",
           "frames": 145,
           "share": 32.7,
@@ -45581,13 +45697,13 @@
         },
         {
           "title": "Touhai Densetsu Akagi - Yami ni Mai Orita Tensai (Japan)",
-          "frames": 253,
-          "share": 59,
+          "frames": 56,
+          "share": 13.1,
           "first": 23,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG1": 99,
+            "BG1": 90.7,
             "BG2": 100,
             "BG3": 93,
             "OBJ": 0
@@ -45715,63 +45831,114 @@
           "holes": 0
         },
         {
+          "title": "Twin Series 1 - Mezase Debut! - Fashion Designer Monogatari + Kawaii Pet Game Gallery 2 (Japan)",
+          "frames": 44,
+          "share": 10.2,
+          "first": 171,
+          "status": "ok",
+          "check": "boots",
+          "shown": {
+            "BG0": 100,
+            "BG1": 99.4,
+            "BG2": 76.4,
+            "BG3": 68.6,
+            "OBJ": 98.7
+          },
+          "holes": 0
+        },
+        {
+          "title": "Twin Series 2 - Oshare Princess 4 + Renai Uranai Daisakusen! + Renai Party Game - Sweet Heart (Japan)",
+          "frames": 42,
+          "share": 10,
+          "first": 163,
+          "status": "ok",
+          "check": "boots",
+          "shown": {
+            "BG0": 100,
+            "BG1": 89.7,
+            "BG2": 82.4,
+            "BG3": 37.2,
+            "OBJ": 95.2
+          },
+          "holes": 0
+        },
+        {
           "title": "Twin Series 3 - Konchuu Monster - Ouja Ketteisen + Super Chinese Labyrinth (Japan)",
-          "frames": 22,
-          "share": 5,
+          "frames": 74,
+          "share": 17.5,
           "first": 19,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG2": 100,
-            "BG3": 97.2
-          }
+            "BG0": 100,
+            "BG1": 96.2,
+            "BG2": 90.9,
+            "BG3": 92.9,
+            "OBJ": 99.2
+          },
+          "holes": 0
         },
         {
           "title": "Twin Series 4 - Hamu Hamu Monster EX - Hamster Monogatari RPG + Fantasy Puzzle - Hamster Monogatari - Mahou no Meikyuu 1.2.3 (Japan)",
-          "frames": 22,
-          "share": 5,
+          "frames": 65,
+          "share": 16.8,
           "first": 23,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG3": 100
-          }
+            "BG0": 99.8,
+            "BG2": 87.4,
+            "BG3": 77.8,
+            "OBJ": 100
+          },
+          "holes": 0
         },
         {
           "title": "Twin Series 5 - Mahou no Kuni no Cake-ya-san Monogatari + Wanwan Meitantei EX (Japan)",
-          "frames": 21,
-          "share": 4.8,
+          "frames": 53,
+          "share": 12.4,
           "first": 19,
           "status": "ok",
           "check": "boots",
           "shown": {
+            "BG0": 100,
+            "BG1": 92.8,
             "BG2": 100,
-            "BG3": 97.1
-          }
+            "BG3": 78.4,
+            "OBJ": 100
+          },
+          "holes": 0
         },
         {
           "title": "Twin Series 6 - Wannyan Idol Gakuen + Koinu to Issho Special (Japan)",
-          "frames": 22,
-          "share": 5,
+          "frames": 55,
+          "share": 13,
           "first": 19,
           "status": "ok",
           "check": "boots",
           "shown": {
+            "BG0": 100,
+            "BG1": 95.2,
             "BG2": 100,
-            "BG3": 97.2
-          }
+            "BG3": 90,
+            "OBJ": 100
+          },
+          "holes": 0
         },
         {
           "title": "Twin Series 7 - Twin Puzzle - Kisekae Wanko EX + Nyaa to Chuu no Rainbow Magic 2 (Japan)",
-          "frames": 11,
-          "share": 2.5,
+          "frames": 279,
+          "share": 68.6,
           "first": 19,
           "status": "ok",
           "check": "boots",
           "shown": {
+            "BG0": 100,
             "BG2": 100,
-            "BG3": 94.4
-          }
+            "BG3": 91.3,
+            "OBJ": 100
+          },
+          "holes": 0
         },
         {
           "title": "Ty the Tasmanian Tiger 2 - Bush Rescue (USA, Europe) (En,Fr,De)",
@@ -46023,15 +46190,17 @@
         },
         {
           "title": "Wanwan Meitantei (Japan)",
-          "frames": 3,
-          "share": 0.7,
+          "frames": 89,
+          "share": 21.8,
           "first": 43,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG0": 99.9,
-            "BG3": 90,
-            "OBJ": 100
+            "BG0": 100,
+            "BG1": 92.7,
+            "BG2": 67.2,
+            "BG3": 79.1,
+            "OBJ": 99.9
           },
           "holes": 0
         },
@@ -51071,7 +51240,7 @@
         {
           "title": "Kawaii Pet Game Gallery 2 (Japan)",
           "frames": 42,
-          "share": 10,
+          "share": 10.4,
           "first": 523,
           "status": "ok",
           "check": "boots",
@@ -51245,7 +51414,7 @@
         {
           "title": "Koinu to Issho 2 (Japan)",
           "frames": 26,
-          "share": 6.3,
+          "share": 7.1,
           "first": 139,
           "status": "ok",
           "check": "boots",
@@ -52907,13 +53076,13 @@
         },
         {
           "title": "Powerpuff Girls, The - Him and Seek (USA)",
-          "frames": 111,
-          "share": 24.9,
+          "frames": 113,
+          "share": 25.3,
           "first": 731,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG0": 88.1,
+            "BG0": 88.3,
             "OBJ": 100
           },
           "holes": 0
@@ -54569,9 +54738,9 @@
         },
         {
           "title": "Tony Hawk's Pro Skater 3 (USA, Europe)",
-          "frames": 202,
-          "share": 45.3,
-          "first": 803,
+          "frames": 204,
+          "share": 45.7,
+          "first": 795,
           "status": "ok",
           "check": "boots",
           "shown": {
@@ -56783,7 +56952,7 @@
         {
           "title": "Fantastic Maerchen - Cake-ya-san Monogatari + Doubutsu Chara Navi Uranai - Kosei Shinri Gaku (Japan)",
           "frames": 48,
-          "share": 11.2,
+          "share": 11.7,
           "first": 43,
           "status": "ok",
           "check": "boots",
@@ -57327,7 +57496,7 @@
         {
           "title": "Hamster Monogatari 3 GBA (Japan)",
           "frames": 39,
-          "share": 9.5,
+          "share": 9.8,
           "first": 43,
           "status": "ok",
           "check": "boots",
@@ -57352,13 +57521,14 @@
         },
         {
           "title": "Hamster Monogatari Collection (Japan)",
-          "frames": 129,
-          "share": 36.3,
+          "frames": 133,
+          "share": 39.1,
           "first": 479,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG3": 95.2,
+            "BG0": 100,
+            "BG3": 95,
             "OBJ": 100
           },
           "holes": 0
@@ -57930,7 +58100,7 @@
         {
           "title": "Koinu to Issho - Aijou Monogatari (Japan)",
           "frames": 44,
-          "share": 10.5,
+          "share": 11.2,
           "first": 23,
           "status": "ok",
           "check": "boots",
@@ -57940,14 +58110,19 @@
         },
         {
           "title": "Koinu to Issho 2 (Japan)",
-          "frames": 349,
-          "share": 84.9,
+          "frames": 76,
+          "share": 20.8,
           "first": 395,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG3": 100
-          }
+            "BG0": 100,
+            "BG1": 100,
+            "BG2": 84.3,
+            "BG3": 95.5,
+            "OBJ": 99.6
+          },
+          "holes": 0
         },
         {
           "title": "Konami Krazy Racers (USA)",
@@ -57960,6 +58135,20 @@
             "BG0": 59.9,
             "BG1": 63.3,
             "BG2": 88.4,
+            "OBJ": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Konchuu Monster - Battle Stadium (Japan)",
+          "frames": 61,
+          "share": 15.1,
+          "first": 1547,
+          "status": "ok",
+          "check": "boots",
+          "shown": {
+            "BG0": 100,
+            "BG3": 96.3,
             "OBJ": 100
           },
           "holes": 0
@@ -59089,23 +59278,24 @@
         },
         {
           "title": "Oshare Princess (Japan)",
-          "frames": 66,
-          "share": 15.4,
+          "frames": 92,
+          "share": 22.2,
           "first": 323,
           "status": "ok",
           "check": "boots",
           "shown": {
+            "BG0": 100,
             "BG1": 100,
-            "BG2": 84.9,
-            "BG3": 84.8,
-            "OBJ": 100
+            "BG2": 92.4,
+            "BG3": 78.3,
+            "OBJ": 89.3
           },
           "holes": 0
         },
         {
           "title": "Oshare Princess 2 + Doubutsu Kyaranabi Uranai (Japan)",
           "frames": 47,
-          "share": 11.2,
+          "share": 11.4,
           "first": 47,
           "status": "ok",
           "check": "boots",
@@ -59118,7 +59308,7 @@
         {
           "title": "Oshare Princess 3 (Japan)",
           "frames": 50,
-          "share": 11.8,
+          "share": 12.1,
           "first": 23,
           "status": "ok",
           "check": "boots",
@@ -59132,13 +59322,14 @@
         },
         {
           "title": "Oshare Princess 5 (Japan)",
-          "frames": 442,
-          "share": 100,
+          "frames": 44,
+          "share": 10.3,
           "first": 23,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG2": 100
+            "BG0": 100,
+            "BG2": 98
           }
         },
         {
@@ -60261,7 +60452,7 @@
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG0": 6.2,
+            "BG0": 6.3,
             "OBJ": 0
           }
         },
@@ -60944,15 +61135,15 @@
         },
         {
           "title": "Touhai Densetsu Akagi - Yami ni Mai Orita Tensai (Japan)",
-          "frames": 276,
-          "share": 64.3,
+          "frames": 79,
+          "share": 18.4,
           "first": 283,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG1": 97.9,
+            "BG1": 84.5,
             "BG3": 88.4,
-            "OBJ": 1.6
+            "OBJ": 13
           },
           "holes": 0
         },
@@ -60988,80 +61179,95 @@
         },
         {
           "title": "Twin Series 1 - Mezase Debut! - Fashion Designer Monogatari + Kawaii Pet Game Gallery 2 (Japan)",
-          "frames": 442,
-          "share": 100,
+          "frames": 45,
+          "share": 10.5,
           "first": 23,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG3": 100
+            "BG0": 100,
+            "BG3": 97.1
           }
         },
         {
           "title": "Twin Series 2 - Oshare Princess 4 + Renai Uranai Daisakusen! + Renai Party Game - Sweet Heart (Japan)",
-          "frames": 442,
-          "share": 100,
+          "frames": 47,
+          "share": 11.2,
           "first": 23,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG2": 100
-          }
+            "BG0": 100,
+            "BG1": 100,
+            "BG2": 97.7,
+            "BG3": 39.5,
+            "OBJ": 100
+          },
+          "holes": 0
         },
         {
           "title": "Twin Series 3 - Konchuu Monster - Ouja Ketteisen + Super Chinese Labyrinth (Japan)",
-          "frames": 386,
-          "share": 87.7,
+          "frames": 48,
+          "share": 11.3,
           "first": 247,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG3": 100
+            "BG0": 100,
+            "BG3": 98.8
           }
         },
         {
           "title": "Twin Series 4 - Hamu Hamu Monster EX - Hamster Monogatari RPG + Fantasy Puzzle - Hamster Monogatari - Mahou no Meikyuu 1.2.3 (Japan)",
-          "frames": 385,
-          "share": 88.1,
+          "frames": 274,
+          "share": 71,
           "first": 251,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG3": 100
-          }
+            "BG0": 100,
+            "BG3": 88.1,
+            "OBJ": 100
+          },
+          "holes": 0
         },
         {
           "title": "Twin Series 5 - Mahou no Kuni no Cake-ya-san Monogatari + Wanwan Meitantei EX (Japan)",
-          "frames": 386,
-          "share": 87.9,
+          "frames": 47,
+          "share": 11,
           "first": 247,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG3": 100
+            "BG0": 100,
+            "BG3": 97.1
           }
         },
         {
           "title": "Twin Series 6 - Wannyan Idol Gakuen + Koinu to Issho Special (Japan)",
-          "frames": 386,
-          "share": 87.7,
+          "frames": 47,
+          "share": 11.1,
           "first": 247,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG3": 100
+            "BG0": 100,
+            "BG3": 98.3
           }
         },
         {
           "title": "Twin Series 7 - Twin Puzzle - Kisekae Wanko EX + Nyaa to Chuu no Rainbow Magic 2 (Japan)",
-          "frames": 414,
-          "share": 93.9,
+          "frames": 283,
+          "share": 69.5,
           "first": 135,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG3": 100
-          }
+            "BG0": 100,
+            "BG3": 92.6,
+            "OBJ": 100
+          },
+          "holes": 0
         },
         {
           "title": "Ty the Tasmanian Tiger 2 - Bush Rescue (USA, Europe) (En,Fr,De)",
@@ -61252,6 +61458,22 @@
             "BG0": 96.7,
             "BG1": 74.1,
             "OBJ": 94.6
+          },
+          "holes": 0
+        },
+        {
+          "title": "Wanwan Meitantei (Japan)",
+          "frames": 122,
+          "share": 29.9,
+          "first": 655,
+          "status": "ok",
+          "check": "boots",
+          "shown": {
+            "BG0": 100,
+            "BG1": 100,
+            "BG2": 100,
+            "BG3": 95.2,
+            "OBJ": 99.7
           },
           "holes": 0
         },
@@ -62311,7 +62533,7 @@
         {
           "title": "Fantastic Maerchen - Cake-ya-san Monogatari + Doubutsu Chara Navi Uranai - Kosei Shinri Gaku (Japan)",
           "frames": 48,
-          "share": 11.2,
+          "share": 11.7,
           "first": 43,
           "status": "ok",
           "check": "boots",
@@ -62577,7 +62799,7 @@
         {
           "title": "Hamster Monogatari 3 GBA (Japan)",
           "frames": 39,
-          "share": 9.5,
+          "share": 9.8,
           "first": 43,
           "status": "ok",
           "check": "boots",
@@ -62602,13 +62824,14 @@
         },
         {
           "title": "Hamster Monogatari Collection (Japan)",
-          "frames": 41,
-          "share": 11.5,
+          "frames": 45,
+          "share": 13.2,
           "first": 963,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG3": 96.7,
+            "BG0": 100,
+            "BG3": 96.2,
             "OBJ": 100
           },
           "holes": 0
@@ -62852,7 +63075,7 @@
         {
           "title": "Koinu to Issho - Aijou Monogatari (Japan)",
           "frames": 44,
-          "share": 10.5,
+          "share": 11.2,
           "first": 23,
           "status": "ok",
           "check": "boots",
@@ -62862,14 +63085,19 @@
         },
         {
           "title": "Koinu to Issho 2 (Japan)",
-          "frames": 349,
-          "share": 84.9,
+          "frames": 47,
+          "share": 12.8,
           "first": 395,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG3": 100
-          }
+            "BG0": 100,
+            "BG1": 100,
+            "BG2": 84.3,
+            "BG3": 95.7,
+            "OBJ": 99.6
+          },
+          "holes": 0
         },
         {
           "title": "Konchuu no Mori no Daibouken - Fushigi na Sekai no Juunin-tachi (Japan)",
@@ -63362,9 +63590,24 @@
           "holes": 0
         },
         {
+          "title": "Oshare Princess (Japan)",
+          "frames": 23,
+          "share": 5.5,
+          "first": 1699,
+          "status": "ok",
+          "check": "boots",
+          "shown": {
+            "BG0": 100,
+            "BG2": 95.4,
+            "BG3": 56.9,
+            "OBJ": 65
+          },
+          "holes": 0
+        },
+        {
           "title": "Oshare Princess 2 + Doubutsu Kyaranabi Uranai (Japan)",
           "frames": 47,
-          "share": 11.2,
+          "share": 11.4,
           "first": 47,
           "status": "ok",
           "check": "boots",
@@ -63377,7 +63620,7 @@
         {
           "title": "Oshare Princess 3 (Japan)",
           "frames": 44,
-          "share": 10.4,
+          "share": 10.6,
           "first": 23,
           "status": "ok",
           "check": "boots",
@@ -63387,13 +63630,14 @@
         },
         {
           "title": "Oshare Princess 5 (Japan)",
-          "frames": 442,
-          "share": 100,
+          "frames": 44,
+          "share": 10.3,
           "first": 23,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG2": 100
+            "BG0": 100,
+            "BG2": 98
           }
         },
         {
@@ -64215,80 +64459,91 @@
         },
         {
           "title": "Twin Series 1 - Mezase Debut! - Fashion Designer Monogatari + Kawaii Pet Game Gallery 2 (Japan)",
-          "frames": 442,
-          "share": 100,
+          "frames": 45,
+          "share": 10.5,
           "first": 23,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG3": 100
+            "BG0": 100,
+            "BG3": 97.1
           }
         },
         {
           "title": "Twin Series 2 - Oshare Princess 4 + Renai Uranai Daisakusen! + Renai Party Game - Sweet Heart (Japan)",
-          "frames": 442,
-          "share": 100,
+          "frames": 43,
+          "share": 10.2,
           "first": 23,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG2": 100
+            "BG0": 100,
+            "BG2": 97.8
           }
         },
         {
           "title": "Twin Series 3 - Konchuu Monster - Ouja Ketteisen + Super Chinese Labyrinth (Japan)",
-          "frames": 386,
-          "share": 87.7,
+          "frames": 48,
+          "share": 11.3,
           "first": 247,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG3": 100
+            "BG0": 100,
+            "BG3": 98.8
           }
         },
         {
           "title": "Twin Series 4 - Hamu Hamu Monster EX - Hamster Monogatari RPG + Fantasy Puzzle - Hamster Monogatari - Mahou no Meikyuu 1.2.3 (Japan)",
-          "frames": 385,
-          "share": 88.1,
+          "frames": 216,
+          "share": 56,
           "first": 251,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG3": 100
-          }
+            "BG0": 100,
+            "BG3": 91.8,
+            "OBJ": 100
+          },
+          "holes": 0
         },
         {
           "title": "Twin Series 5 - Mahou no Kuni no Cake-ya-san Monogatari + Wanwan Meitantei EX (Japan)",
-          "frames": 386,
-          "share": 87.9,
+          "frames": 47,
+          "share": 11,
           "first": 247,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG3": 100
+            "BG0": 100,
+            "BG3": 97.1
           }
         },
         {
           "title": "Twin Series 6 - Wannyan Idol Gakuen + Koinu to Issho Special (Japan)",
-          "frames": 386,
-          "share": 87.7,
+          "frames": 47,
+          "share": 11.1,
           "first": 247,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG3": 100
+            "BG0": 100,
+            "BG3": 98.3
           }
         },
         {
           "title": "Twin Series 7 - Twin Puzzle - Kisekae Wanko EX + Nyaa to Chuu no Rainbow Magic 2 (Japan)",
-          "frames": 414,
-          "share": 93.9,
+          "frames": 283,
+          "share": 69.5,
           "first": 135,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG3": 100
-          }
+            "BG0": 100,
+            "BG3": 92.6,
+            "OBJ": 100
+          },
+          "holes": 0
         },
         {
           "title": "Ueki no Housoku - Jingi Sakuretsu! Nouryokusha Battle (Japan)",
@@ -65622,6 +65877,18 @@
           "holes": 0
         },
         {
+          "title": "Hamster Monogatari Collection (Japan)",
+          "frames": 3,
+          "share": 0.9,
+          "first": 1779,
+          "status": "ok",
+          "check": "boots",
+          "shown": {
+            "BG0": 100,
+            "BG3": 91.6
+          }
+        },
+        {
           "title": "Harry Potter and the Chamber of Secrets (USA, Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da)",
           "frames": 12,
           "share": 2.7,
@@ -65956,6 +66223,21 @@
           "shown": {
             "BG2": 58.3,
             "OBJ": 62.2
+          },
+          "holes": 0
+        },
+        {
+          "title": "Koinu to Issho 2 (Japan)",
+          "frames": 7,
+          "share": 1.9,
+          "first": 1643,
+          "status": "ok",
+          "check": "boots",
+          "shown": {
+            "BG1": 100,
+            "BG2": 84.3,
+            "BG3": 42.3,
+            "OBJ": 99.6
           },
           "holes": 0
         },
@@ -66547,6 +66829,20 @@
           "holes": 0
         },
         {
+          "title": "Oshare Princess (Japan)",
+          "frames": 13,
+          "share": 3.1,
+          "first": 1687,
+          "status": "ok",
+          "check": "boots",
+          "shown": {
+            "BG2": 100,
+            "BG3": 14.5,
+            "OBJ": 17.4
+          },
+          "holes": 0
+        },
+        {
           "title": "Over the Hedge - Hammy Goes Nuts! (USA)",
           "frames": 57,
           "share": 13.2,
@@ -67116,7 +67412,7 @@
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG0": 6.2,
+            "BG0": 6.3,
             "OBJ": 0
           }
         },
@@ -67521,15 +67817,15 @@
         },
         {
           "title": "Touhai Densetsu Akagi - Yami ni Mai Orita Tensai (Japan)",
-          "frames": 241,
-          "share": 56.2,
+          "frames": 44,
+          "share": 10.3,
           "first": 283,
           "status": "ok",
           "check": "boots",
           "shown": {
-            "BG1": 98.6,
+            "BG1": 87.7,
             "BG3": 88,
-            "OBJ": 0.2
+            "OBJ": 1.8
           },
           "holes": 0
         },
@@ -67560,6 +67856,32 @@
             "BG2": 35,
             "BG3": 21.9,
             "OBJ": 28
+          },
+          "holes": 0
+        },
+        {
+          "title": "Twin Series 4 - Hamu Hamu Monster EX - Hamster Monogatari RPG + Fantasy Puzzle - Hamster Monogatari - Mahou no Meikyuu 1.2.3 (Japan)",
+          "frames": 128,
+          "share": 33.2,
+          "first": 1279,
+          "status": "ok",
+          "check": "boots",
+          "shown": {
+            "BG0": 100,
+            "BG3": 93.9
+          }
+        },
+        {
+          "title": "Twin Series 7 - Twin Puzzle - Kisekae Wanko EX + Nyaa to Chuu no Rainbow Magic 2 (Japan)",
+          "frames": 208,
+          "share": 51.1,
+          "first": 959,
+          "status": "ok",
+          "check": "boots",
+          "shown": {
+            "BG0": 100,
+            "BG3": 91.8,
+            "OBJ": 100
           },
           "holes": 0
         },

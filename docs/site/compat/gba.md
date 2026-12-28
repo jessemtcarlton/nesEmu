@@ -12,8 +12,8 @@ Swept 2026-12-28 with NesTest gbatest --part library, 30 s per game, scripted in
 
 | Status | Titles | Share |
 |---|---|---|
-| ok | 1539 | 99.7% |
-| flagged | 2 | 0.1% |
+| ok | 1541 | 99.9% |
+| flagged | 0 | 0.0% |
 | fails | 1 | 0.1% |
 | unsupported | 1 | 0.1% |
 | total | 1543 | |
@@ -24,8 +24,6 @@ Swept 2026-12-28 with NesTest gbatest --part library, 30 s per game, scripted in
 |---|---|---|---|
 | Hello Kitty Collection - Miracle Fashion Maker (Japan) | fails | black | (pc 080427A6, 2 different pictures); known issue: Hello Kitty Collection - Miracle Fashion Maker stays black |
 | Daigassou! Band-Brothers - Request Selection (Japan) (DS Expansion Cartridge) | unsupported | unsupported | A Nintendo DS expansion cartridge (song data for Daigassou! Band-Brothers), not a Game Boy Advance game |
-| Konchuu Monster - Battle Master (Japan) | flagged | layer-missing | layer-missing: BG0; known issue: Konchuu Monster games stop after the title |
-| Konchuu Monster - Battle Stadium (Japan) | flagged | layer-missing | layer-missing: BG0; known issue: Konchuu Monster games stop after the title |
 
 ### All titles (1543)
 
@@ -743,8 +741,8 @@ Swept 2026-12-28 with NesTest gbatest --part library, 30 s per game, scripted in
 | Koinu-chan no Hajimete no Osanpo - Koinu no Kokoro Ikusei Game (Japan) | ok | boots |  |
 | Konami Collector's Series - Arcade Advanced (USA) | ok | boots |  |
 | Konami Krazy Racers (USA) | ok | boots |  |
-| Konchuu Monster - Battle Master (Japan) | flagged | layer-missing | layer-missing: BG0; known issue: Konchuu Monster games stop after the title |
-| Konchuu Monster - Battle Stadium (Japan) | flagged | layer-missing | layer-missing: BG0; known issue: Konchuu Monster games stop after the title |
+| Konchuu Monster - Battle Master (Japan) | ok | boots |  |
+| Konchuu Monster - Battle Stadium (Japan) | ok | boots |  |
 | Konchuu no Mori no Daibouken - Fushigi na Sekai no Juunin-tachi (Japan) | ok | boots |  |
 | Kong - King of Atlantis (USA) | ok | boots |  |
 | Kong - The 8th Wonder of the World (USA) (En,Fr,Es) | ok | boots |  |
