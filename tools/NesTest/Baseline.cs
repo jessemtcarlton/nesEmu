@@ -11,7 +11,7 @@ using NesCore.Systems;
 /// Regression baseline: per-ROM hashes of work RAM + picture at fixed frames under the diff harness's scripted input.
 ///   NesTest baseline record &lt;baseline.json&gt; [--list roms.txt | --set &lt;folder under the ROM-set root&gt;] [--frames 600,1800,3000]
 ///                           [--lib dir] [--testroms dir] [--roms dir] [--jobs N]
-///   NesTest baseline check  &lt;baseline.json&gt; [--lib dir] [--testroms dir] [--roms dir] [--jobs N] [--only lib|test|set] [--update-flags]
+///   NesTest baseline check  &lt;baseline.json&gt; [--lib dir] [--testroms dir] [--roms dir] [--jobs N] [--only lib|test|set] [--update-flags] [--no-layers]
 ///   NesTest baseline pick   &lt;roms.txt&gt; [--count 300] [--lib dir]        (choose a mapper-diverse game list from the library)
 ///   NesTest baseline testlist &lt;roms.txt&gt; [--testroms dir]                  (every .nes under the test ROM root)
 /// ROMs are named "lib:&lt;path relative to the library root&gt;", "test:&lt;path relative to the test ROM root&gt;" or
@@ -23,7 +23,8 @@ using NesCore.Systems;
 /// under the same name is reported as such instead of as a behaviour change. check exits 1 when any present ROM's hashes changed
 /// (or it now fails to load / loaded before). Entries also keep "layers", the hidden-layer check's flags over the run (LayerCheck.cs, sampled
 /// every fourth frame; "" for none): check reports a flag that appears or goes away as a change, and --update-flags writes the
-/// flags into a baseline whose hashes all held.
+/// flags into a baseline whose hashes all held. --no-layers runs without the check (no flags compared): a hash change seen both
+/// ways is not the check's doing.
 /// </summary>
 static class Baseline
 {
@@ -66,6 +67,7 @@ static class Baseline
                 case "--count": count = int.Parse(a[++i]); break;
                 case "--only": only = a[++i]; break;
                 case "--update-flags": updateFlags = true; break;
+                case "--no-layers": LayerCheck.Disabled = true; break;
             }
         }
         return cmd switch

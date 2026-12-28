@@ -88,6 +88,10 @@ use it, how long, and whether those games are flagged, so a mode only a few game
   with the per-layer table and the modes; `--film` writes a picture every N frames, named with that frame's holes and least-shown
   layer, and a contact sheet.
 - `NesTest compat <set> --no-layers`: the sweep without the check (for speed comparisons).
+- `NesTest baseline check <baseline.json> --no-layers`: the baseline without the check, so no flags are compared; a hash change
+  seen with and without it is not the check's doing. After the merge of main eab1aac, `st-set` shows 11 of 13 entries changed
+  both ways (the Super NES timing work main merged after it re-recorded that baseline on 2026-12-26 is the likely cause,
+  unverified: not run on a clean main build); `sgx-set` (5) and `pce-set` (297) hold with the check on.
 
 ## Speed
 
