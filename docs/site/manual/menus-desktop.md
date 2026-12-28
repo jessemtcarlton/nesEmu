@@ -12,9 +12,16 @@ The menu bar: **File, Emulation, Disk** (NES only), **View, Input, Tools, Netpla
 
 The cross-platform (Avalonia) app's menu bar is **File, Emulation, Media, View, Input, Tools, Debug, Netplay, Help**. Its
 **Media** menu holds the Famicom Disk System's sides (Eject disk, Insert disk n side A/B, Switch side / next disk) above the
-drives that the Windows app's Media menu lists; the FDS BIOS choice is not in its menus yet. Its Tools and Debug menus have
-the same tools as below (Lua Script Window… with a plain editor: no syntax colours or line-number gutter; Chip Studio…;
+drives that the Windows app's Media menu lists, and the **FDS BIOS** choice (also in **Emulation**, so it can be set before a
+disk game opens). Its **Emulation** menu has the Windows app's per-system submenus (Run-ahead, Console revision, Vs. System
+DIP switches as tick items, Game Boy, Super NES, Game Boy Advance, Master System / Game Gear, Virtual Boy, 3-D glasses,
+Pokémon Mini, Mega Drive, PC Engine, 32X, Sega CD, Commodore, MSX, FM Towns, Platforms), Frame rewind, and under **Speed** the
+fast-forward speed, frameskip and pitch correction. **File** has **Auto states** and **Open screenshots folder**; **View** has
+**Fullscreen** and **HD pack**; **Input** has the Family BASIC keyboard mode and tape, keyboard capture, symbolic typing,
+Paste text into the machine, Stop typing and Autofire / autohold (TAS); **Help** has **Licences…** and **Plugins…**. Its Tools
+and Debug menus have the same tools as below (Lua Script Window… with line numbers and the same syntax colours; Chip Studio…;
 Debugger…, Code/Data Logger…, CPU / PPU Status, Audio viewer, Chip Debugger, the IDE and GDB servers and strict hardware mode).
+What it still lacks is listed in the repository's docs/AVALONIA.md.
 
 In the windows and dialogs the menus open, every button, check box, slider and drop-down, and every list's column
 heading, shows a tooltip saying what it does when you rest the pointer on it (the selftest lists any that has none). Menu

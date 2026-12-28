@@ -6,31 +6,29 @@ namespace NesEmu;
 // binding or hotkey fires, except the toggle) and the Tape menu (load, play, stop, rewind, record to a .wav).
 public sealed partial class MainForm
 {
-    readonly ToolStripMenuItem _kbModeItem = new("Family BASIC &keyboard mode");
+    readonly ToolStripMenuItem _kbModeItem = new(KeyboardMenuModel.ModeText) { ToolTipText = KeyboardMenuModel.ModeTip };
 
-    bool KeyboardPlugged => Host.IsLoaded && Host.RunningSystem == NesCore.Systems.ConsoleSystem.Nes
-        && Host.Nes.InputConfig.Expansion == ExpansionDevice.FamilyBasicKeyboard;
+    bool KeyboardPlugged => KeyboardMenuModel.KeyboardPlugged(Host);
 
     /// <summary>The Input menu's Family BASIC items: keyboard mode and the Tape submenu.</summary>
     ToolStripItem[] BuildFamilyBasicItems()
     {
         _kbModeItem.Click += (_, _) => ToggleKeyboardMode();
-        var tape = new ToolStripMenuItem("Family BASIC &tape");
-        var load = new ToolStripMenuItem("&Load tape (.wav, .zip)…", null, (_, _) => LoadTapeDialog());
-        var play = new ToolStripMenuItem("&Play", null, (_, _) => TapeAction(Host.PlayTape, "Tape playing"));
-        var stop = new ToolStripMenuItem("&Stop", null, (_, _) => StopTape());
-        var rewind = new ToolStripMenuItem("&Rewind", null, (_, _) => TapeAction(Host.RewindTape, "Tape rewound"));
-        var record = new ToolStripMenuItem("R&ecord to file…", null, (_, _) => RecordTapeDialog());
+        var tape = new ToolStripMenuItem(KeyboardMenuModel.TapeMenuText) { ToolTipText = KeyboardMenuModel.TapeMenuTip };
+        var load = new ToolStripMenuItem(KeyboardMenuModel.TapeLoadText, null, (_, _) => LoadTapeDialog());
+        var play = new ToolStripMenuItem(KeyboardMenuModel.TapePlayText, null, (_, _) => _statusLabel.Text = KeyboardMenuModel.PlayTape(Host));
+        var stop = new ToolStripMenuItem(KeyboardMenuModel.TapeStopText, null, (_, _) => StopTape());
+        var rewind = new ToolStripMenuItem(KeyboardMenuModel.TapeRewindText, null, (_, _) => _statusLabel.Text = KeyboardMenuModel.RewindTape(Host));
+        var record = new ToolStripMenuItem(KeyboardMenuModel.TapeRecordText, null, (_, _) => RecordTapeDialog());
         tape.DropDownItems.AddRange(new ToolStripItem[] { load, new ToolStripSeparator(), play, stop, rewind, new ToolStripSeparator(), record });
         tape.DropDownOpening += (_, _) =>
         {
-            bool on = KeyboardPlugged && Host.TapeBlocked == null;
             var t = Host.Tape;
-            load.Enabled = on && !t.Recording;
-            play.Enabled = on && t.HasTape && !t.Playing && !t.Recording;
-            stop.Enabled = on && (t.Playing || t.Recording);
-            rewind.Enabled = on && t.HasTape && !t.Recording;
-            record.Enabled = on && !t.Recording;
+            load.Enabled = KeyboardMenuModel.CanLoadTape(Host);
+            play.Enabled = KeyboardMenuModel.CanPlayTape(Host);
+            stop.Enabled = KeyboardMenuModel.CanStopTape(Host);
+            rewind.Enabled = KeyboardMenuModel.CanRewindTape(Host);
+            record.Enabled = KeyboardMenuModel.CanRecordTape(Host);
             load.ToolTipText = t.HasTape ? "Inserted: " + t.Name : null;
         };
         return new ToolStripItem[] { NesOnly(_kbModeItem), NesOnly(tape) };
@@ -47,14 +45,10 @@ public sealed partial class MainForm
 
     void SetKeyboardMode(bool on)
     {
-        if (on && !KeyboardPlugged) { _statusLabel.Text = "Keyboard mode needs the Family BASIC keyboard (Input > Expansion port)"; on = false; }
-        if (Host.Input.KeyboardMode == on) { RefreshKeyboardModeItem(); return; }
-        Host.Input.KeyboardMode = on;
+        bool was = Host.Input.KeyboardMode;
+        if (KeyboardMenuModel.SetKeyboardMode(Host, _inputMap, on) is { } text) _statusLabel.Text = text;
         RefreshKeyboardModeItem();
-        string toggle = _inputMap.HotkeyText(Hotkey.ToggleFamilyKeyboard);
-        _statusLabel.Text = on ? "Keyboard mode: typing on the Family BASIC keyboard" + (toggle.Length > 0 ? " (" + toggle + " to leave)" : "")
-            : "Keyboard mode off";
-        UpdateInfo();
+        if (Host.Input.KeyboardMode != was) UpdateInfo();
     }
 
     /// <summary>A key in the main window while keyboard mode is on: only the toggle runs; everything else is typing (true = eaten).</summary>
@@ -76,50 +70,29 @@ public sealed partial class MainForm
     }
 
     /// <summary>The status bar's hint while keyboard mode is on ("" otherwise).</summary>
-    string KeyboardModeHint()
-    {
-        if (!Host.Input.KeyboardMode) return "";
-        string toggle = _inputMap.HotkeyText(Hotkey.ToggleFamilyKeyboard);
-        return "KEYBOARD MODE" + (toggle.Length > 0 ? " (" + toggle + " to leave)" : "");
-    }
-
-    void TapeAction(Action a, string done)
-    {
-        if (Host.TapeBlocked is { } why) { _statusLabel.Text = why; return; }
-        a();
-        _statusLabel.Text = done;
-    }
+    string KeyboardModeHint() => KeyboardMenuModel.ModeHint(Host, _inputMap);
 
     void LoadTapeDialog()
     {
-        using var dlg = new OpenFileDialog { Filter = "Family BASIC tape (*.wav;*.zip)|*.wav;*.zip|All files|*.*", Title = "Load tape" };
+        using var dlg = new OpenFileDialog { Filter = "Family BASIC tape (*.wav;*.zip)|*.wav;*.zip|All files|*.*", Title = KeyboardMenuModel.TapeLoadTitle };
         if (dlg.ShowDialog(this) != DialogResult.OK) return;
-        try { _statusLabel.Text = "Tape inserted: " + Host.LoadTape(dlg.FileName) + " (Tape > Play to start it)"; }
-        catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException or InvalidOperationException)
-        {
-            MessageBox.Show(this, ex.Message, "Load tape", MessageBoxButtons.OK, MessageBoxIcon.Error);
-        }
+        var (text, error) = KeyboardMenuModel.LoadTape(Host, dlg.FileName);
+        if (error) MessageBox.Show(this, text, KeyboardMenuModel.TapeLoadTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+        else _statusLabel.Text = text;
     }
 
     void RecordTapeDialog()
     {
-        using var dlg = new SaveFileDialog { Filter = "WAV tape (*.wav)|*.wav", Title = "Record tape to", FileName = Host.RomName + " tape.wav" };
+        using var dlg = new SaveFileDialog { Filter = "WAV tape (*.wav)|*.wav", Title = KeyboardMenuModel.TapeRecordTitle, FileName = KeyboardMenuModel.TapeFileName(Host) };
         if (dlg.ShowDialog(this) != DialogResult.OK) return;
-        try { Host.RecordTape(dlg.FileName); _statusLabel.Text = "Recording the tape output: type SAVE, then Tape > Stop to finish the file"; }
-        catch (InvalidOperationException ex) { _statusLabel.Text = ex.Message; }
+        _statusLabel.Text = KeyboardMenuModel.RecordTape(Host, dlg.FileName);
     }
 
     void StopTape()
     {
-        try
-        {
-            string? file = Host.StopTape();
-            _statusLabel.Text = file != null ? "Tape recording saved: " + Path.GetFileName(file) : "Tape stopped";
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            MessageBox.Show(this, ex.Message, "Save tape", MessageBoxButtons.OK, MessageBoxIcon.Error);
-        }
+        var (text, error) = KeyboardMenuModel.StopTape(Host);
+        if (error) MessageBox.Show(this, text, KeyboardMenuModel.TapeSaveTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+        else _statusLabel.Text = text;
     }
 
     InputConfig _fbSelfTestKeep;

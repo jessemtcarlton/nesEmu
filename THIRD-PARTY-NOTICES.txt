@@ -89,6 +89,12 @@ and others), listed in the THIRD-PARTY-NOTICES.txt of the SkiaSharp package:
 https://github.com/mono/SkiaSharp/blob/main/THIRD-PARTY-NOTICES.txt
 
 ==============================================================================
+AvaloniaEdit (the Lua Script Window's editor, BeamRacer.Avalonia only) - MIT
+License
+https://github.com/AvaloniaUI/AvaloniaEdit
+Copyright (c) 2017 Eli Arbel
+
+==============================================================================
 ppy.SDL3-CS (SDL 3 bindings, BeamRacer.Avalonia only) - MIT License
 https://github.com/ppy/SDL3-CS
 Copyright (c) 2024 ppy Pty Ltd

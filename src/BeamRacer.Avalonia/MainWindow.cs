@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
@@ -36,6 +37,12 @@ sealed class MainWindow : Window, IAppUi
     readonly TextBlock _camera = new() { Text = GbSensorsModel.InUseText, Margin = new Avalonia.Thickness(8, 2), FontSize = 12, IsVisible = false,
         Foreground = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.FromUInt32(NesCore.Branding.Theme.Amber)) };
     readonly TextBlock _rec = new() { Margin = new Avalonia.Thickness(8, 2), FontSize = 12, IsVisible = false };
+    /// <summary>"KEYBOARD" while a computer's keyboard is captured, the Family BASIC keyboard mode hint while it is on.</summary>
+    readonly TextBlock _kb = new() { Margin = new Avalonia.Thickness(8, 2), FontSize = 12, IsVisible = false,
+        Foreground = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.FromUInt32(NesCore.Branding.Theme.Cyan)) };
+    readonly DockPanel _statusBar = new();
+    bool _fullscreen;
+    WindowState _beforeFullscreen;
     readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(16) };
     readonly List<MenuNode> _menus;
     readonly string? _startupGame;
@@ -78,12 +85,14 @@ sealed class MainWindow : Window, IAppUi
         foreach (var n in _menus) _menu.Items.Add(MenuBuilder.Make(n, Running));
         var dock = new DockPanel();
         DockPanel.SetDock(_menu, Dock.Top);
-        var statusBar = new DockPanel();
+        var statusBar = _statusBar;
         DockPanel.SetDock(_rec, Dock.Right);
         statusBar.Children.Add(_rec);
         ToolTip.SetTip(_camera, GbSensorsModel.InUseTip);
         DockPanel.SetDock(_camera, Dock.Right);
         statusBar.Children.Add(_camera);
+        DockPanel.SetDock(_kb, Dock.Right);
+        statusBar.Children.Add(_kb);
         statusBar.Children.Add(_status);
         DockPanel.SetDock(statusBar, Dock.Bottom);
         dock.Children.Add(_menu);
@@ -100,10 +109,15 @@ sealed class MainWindow : Window, IAppUi
 
         // tunnel: keys reach the emulator before the menu or focus navigation can take them
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
+        AddHandler(TextInputEvent, OnTextInput, RoutingStrategies.Tunnel);
         AddHandler(KeyUpEvent, OnKeyUp, RoutingStrategies.Tunnel);
         _view.PointerPressed += (_, e) => { Mouse(e.GetCurrentPoint(_view).Properties, true); _view.PointerDown(e); };
         _view.PointerReleased += (_, e) => { Mouse(e.GetCurrentPoint(_view).Properties, false); _view.PointerUp(e); };
-        _view.PointerMoved += (_, e) => _view.PointerMove(e);
+        _view.PointerMoved += (_, e) =>
+        {
+            _view.PointerMove(e);
+            if (_fullscreen) _menu.IsVisible = e.GetPosition(this).Y < 24 || _menu.IsOpen; // fullscreen: the menu at the top edge
+        };
         _view.PointerExited += (_, _) => session.Host.Pointer.Leave();
         _commands.PointerChanged += _view.UpdateCursor;
         Activated += (_, _) => session.Platform.KeyBoard.WindowActive = true;
@@ -180,11 +194,15 @@ sealed class MainWindow : Window, IAppUi
         {
             _shownFor = running;
             _shownLoaded = host.IsLoaded;
+            _commands.KeyboardGameChanged();
             foreach (var item in _menu.Items.OfType<MenuItem>()) MenuBuilder.Refresh(item, running);
             _view.InvalidateVisual();
         }
         host.PumpAchievementNotifications();
         UpdateRec(host);
+        _commands.RepeatTick(); // frame advance / rewind held
+        string kb = KeyboardMenuModel.Indicator(host, _session.Map);
+        if (_kb.Text != kb) { _kb.Text = kb; _kb.IsVisible = kb.Length > 0; ToolTip.SetTip(_kb, kb == KeyboardMenuModel.IndicatorText ? KeyboardMenuModel.IndicatorTip(_session.Map) : null); }
         if (_camera.IsVisible != host.CameraInUse) _camera.IsVisible = host.CameraInUse;
         if (host.IsLoaded && host.Paused && _view.HudLive) _view.InvalidateVisual(); // counters and popups change while paused too
         long now = Environment.TickCount64;
@@ -234,6 +252,18 @@ sealed class MainWindow : Window, IAppUi
         bool repeat = vk > 0 && keys.Down(vk); // the system's key repeat: a hotkey fires once per press
         keys.Set(vk, hid, true);
         if (_menu.IsOpen) return;
+        var host = _session.Host;
+        // keyboard capture (as the Windows app's HandleCapturedKey): every key is the machine's, only the capture key gives them
+        // back; in symbolic mode a character key is left to become text (OnTextInput)
+        if (host.KeyboardCapture && host.HasKeyboard)
+        {
+            if (!repeat && vk > 0) _commands.CapturedKey(MatchHotkey(vk, e.KeyModifiers));
+            bool character = host.Keyboard.Symbolic && (e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Alt)) == 0 && NesCore.KeyboardInput.IsCharacterKey(hid);
+            if (!character) e.Handled = true;
+            return;
+        }
+        // the Family BASIC keyboard mode: every key types, only its toggle runs
+        if (host.Input.KeyboardMode && _commands.KeyboardModeKey(repeat || vk <= 0 ? -1 : MatchHotkey(vk, e.KeyModifiers))) { e.Handled = true; return; }
         if (!repeat && vk > 0 && MatchHotkey(vk, e.KeyModifiers) is int h and >= 0) { _commands.RunHotkey((Hotkey)h); e.Handled = true; return; }
         if (!repeat && e.Key == Key.F1 && e.KeyModifiers == KeyModifiers.None) { ShowHelp(ContextHelp.TopicFor(this)); e.Handled = true; return; } // as the Windows app: a hotkey bound to F1 wins
         // the menu shortcuts that are not hotkeys (the Windows app's ShortcutKeys)
@@ -243,6 +273,15 @@ sealed class MainWindow : Window, IAppUi
         if (!repeat && e.Key == Key.L && e.KeyModifiers == KeyModifiers.Control) { ShowTool(ToolWindow.Lua); e.Handled = true; return; }
         // a game's keys must not move the focus or open the menu (Alt, F10, arrows, Tab)
         if (_session.Host.IsLoaded) e.Handled = true;
+    }
+
+    /// <summary>Symbolic typing while the keyboard is captured: the characters typed are typed on the machine.</summary>
+    void OnTextInput(object? sender, TextInputEventArgs e)
+    {
+        var host = _session.Host;
+        if (!host.KeyboardCapture || !host.HasKeyboard || !host.Keyboard.Symbolic || string.IsNullOrEmpty(e.Text)) return;
+        foreach (char ch in e.Text) if (!char.IsControl(ch)) host.Keyboard.TypeChar(ch);
+        e.Handled = true;
     }
 
     void OnKeyUp(object? sender, KeyEventArgs e)
@@ -461,6 +500,35 @@ sealed class MainWindow : Window, IAppUi
     HelpWindow? _help;
 
     /// <summary>One help window: shown again (at the target) when it is open.</summary>
+    public async Task<string?> ClipboardText() => Clipboard is { } cb ? await cb.TryGetTextAsync().ConfigureAwait(true) : null;
+
+    public bool IsFullscreen => _fullscreen;
+
+    /// <summary>View &gt; Fullscreen (and its hotkey), as the Windows app: the menu and status bar go, the menu comes back while the
+    /// mouse is at the top edge.</summary>
+    public void ToggleFullscreen()
+    {
+        _fullscreen = !_fullscreen;
+        if (_fullscreen) { _beforeFullscreen = WindowState; WindowState = WindowState.FullScreen; }
+        else WindowState = _beforeFullscreen == WindowState.FullScreen ? WindowState.Normal : _beforeFullscreen;
+        _menu.IsVisible = !_fullscreen;
+        _statusBar.IsVisible = !_fullscreen;
+        _view.InvalidateVisual();
+    }
+
+    InfoWindowBase? _licences, _plugins;
+
+    /// <summary>Help &gt; Licences… and Plugins…: one window each, raised when open.</summary>
+    public void ShowInfo(InfoWindow window)
+    {
+        ref var w = ref window == InfoWindow.Licences ? ref _licences : ref _plugins;
+        if (w != null) { w.Activate(); return; }
+        var made = window == InfoWindow.Licences ? (InfoWindowBase)new LicencesWindow() : new PluginsWindow(_session.Settings);
+        made.Closed += (_, _) => { if (window == InfoWindow.Licences) _licences = null; else _plugins = null; };
+        w = made;
+        made.Show(this);
+    }
+
     public void ShowHelp(string target)
     {
         if (_help == null)

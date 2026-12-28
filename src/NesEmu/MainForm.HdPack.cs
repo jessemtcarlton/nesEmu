@@ -1,51 +1,30 @@
 namespace NesEmu;
 
-/// <summary>View > HD pack items: use packs on/off, choose a pack folder / zip for the running game, open the HdPacks folder.</summary>
+/// <summary>View > HD pack items: use packs on/off, choose a pack folder / zip for the running game, open the HdPacks folder
+/// (the actions and texts are the shared HdPackModel, as in the cross-platform app).</summary>
 public sealed partial class MainForm
 {
     ToolStripMenuItem BuildHdPackMenu()
     {
-        Host.HdPackChoice = name => _settings.HdPackPaths.TryGetValue(name, out var p) && (Directory.Exists(p) || File.Exists(p)) ? p : null;
-        Host.SetHdPacks(_settings.UseHdPacks);
-        var menu = new ToolStripMenuItem("&HD pack");
-        var use = new ToolStripMenuItem("&Use HD pack") { CheckOnClick = true, Checked = _settings.UseHdPacks,
-            ToolTipText = "HD packs in HdPacks\\<ROM name>\\ beside BeamRacer.exe, the settings folder or the ROM."};
+        HdPackModel.Init(Host, _settings);
+        var menu = new ToolStripMenuItem(HdPackModel.MenuText);
+        var use = new ToolStripMenuItem(HdPackModel.UseText) { CheckOnClick = true, Checked = _settings.UseHdPacks, ToolTipText = HdPackModel.UseTip };
         use.Click += (_, _) =>
         {
-            _settings.UseHdPacks = use.Checked;
-            _settings.Save();
-            Host.SetHdPacks(use.Checked);
-            _statusLabel.Text = Host.HdPackStatus ?? "";
+            _statusLabel.Text = HdPackModel.SetUse(Host, _settings, use.Checked);
             _display.Invalidate();
         };
-        var load = new ToolStripMenuItem("&Load HD pack for this game…", null, (_, _) => ChooseHdPack());
-        var forget = new ToolStripMenuItem("&Forget chosen pack (use the HdPacks folder)", null, (_, _) =>
-        {
-            if (Host.RomPath == null) return;
-            _settings.HdPackPaths.Remove(Host.RomName);
-            _settings.Save();
-            Host.SetHdPacks(_settings.UseHdPacks);
-            _statusLabel.Text = Host.HdPackStatus ?? "";
-        });
+        var load = new ToolStripMenuItem(HdPackModel.LoadText, null, (_, _) => ChooseHdPack()) { ToolTipText = HdPackModel.LoadTip };
+        var forget = new ToolStripMenuItem(HdPackModel.ForgetText, null, (_, _) => _statusLabel.Text = HdPackModel.Forget(Host, _settings));
         var info = new ToolStripMenuItem("") { Enabled = false };
-        var folder = new ToolStripMenuItem("Open HdPacks &folder", null, (_, _) =>
-        {
-            try
-            {
-                var dir = Path.Combine(Settings.DataDir, "HdPacks");
-                Directory.CreateDirectory(dir);
-                ShellOpen.Folder(dir);
-            }
-            catch { }
-        });
+        var folder = new ToolStripMenuItem(HdPackModel.FolderText, null, (_, _) => { if (HdPackModel.EnsureFolder() is { } dir) ShellOpen.Folder(dir); });
         menu.DropDownItems.AddRange([use, load, forget, new ToolStripSeparator(), info, folder]);
         menu.DropDownOpening += (_, _) =>
         {
             use.Checked = _settings.UseHdPacks;
             load.Enabled = Host.IsLoaded;
-            forget.Enabled = Host.RomPath != null && _settings.HdPackPaths.ContainsKey(Host.RomName);
-            var hd = Host.HdPack;
-            info.Text = hd == null ? "No HD pack active" : $"Active: {Path.GetFileName(hd.Pack.Location.TrimEnd('\\', '/'))} ({hd.Scale}x, last frame {hd.LastRenderMs:0.0} ms)";
+            forget.Enabled = HdPackModel.HasChoice(Host, _settings);
+            info.Text = HdPackModel.Info(Host);
         };
         return menu;
     }
@@ -55,16 +34,11 @@ public sealed partial class MainForm
         if (Host.RomPath == null) return;
         using var dlg = new OpenFileDialog
         {
-            Title = "Choose an HD pack (its hires.txt, or a .zip)",
+            Title = HdPackModel.PickTitle,
             Filter = "HD pack (hires.txt;*.zip)|hires.txt;*.zip|All files (*.*)|*.*",
         };
         if (dlg.ShowDialog(this) != DialogResult.OK) return;
-        string path = dlg.FileName.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) ? dlg.FileName : Path.GetDirectoryName(dlg.FileName)!;
-        _settings.HdPackPaths[Host.RomName] = path;
-        _settings.UseHdPacks = true;
-        _settings.Save();
-        Host.SetHdPacks(true);
-        _statusLabel.Text = (Host.HdPackStatus ?? "") + (Host.HdPack?.Pack.Patches.Count > 0 ? " (reload the ROM to apply the pack's patch)" : "");
+        _statusLabel.Text = HdPackModel.Choose(Host, _settings, dlg.FileName);
         _display.Invalidate();
     }
 }

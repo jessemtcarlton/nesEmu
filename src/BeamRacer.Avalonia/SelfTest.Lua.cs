@@ -18,7 +18,7 @@ static partial class SelfTest
         Check(item != null && item.Enabled?.Invoke() != false && ui.Tools.LastOrDefault() == ToolWindow.Lua, "Lua window: Tools > Lua Script Window opens it");
         string dir = Path.GetFullPath(outDir);
         string canvasScript = Path.Combine(dir, "avalonia-canvas.lua");
-        File.WriteAllText(canvasScript, "local c = gui.canvas(160, 90, 'selftest canvas')\r\nwhile true do\r\n  c:Clear(0xFF102030)\r\n  c:DrawText(4, 4, 'frame ' .. emu.framecount(), 'white')\r\n  print('frame ' .. emu.framecount())\r\n  emu.frameadvance()\r\nend\r\n");
+        File.WriteAllText(canvasScript, "-- the selftest's canvas\r\nlocal c = gui.canvas(160, 90, 'selftest canvas')\r\nwhile true do\r\n  c:Clear(0xFF102030)\r\n  c:DrawText(4, 4, 'frame ' .. emu.framecount(), 'white')\r\n  print('frame ' .. emu.framecount())\r\n  emu.frameadvance()\r\nend\r\n");
         string bad = Path.Combine(dir, "avalonia-error.lua");
         File.WriteAllText(bad, "-- selftest: a runtime error on line 6\nlocal t = nil\nlocal n = 0\nwhile n < 3 do n = n + 1; emu.frameadvance() end\ngui.text(8, 8, 'about to fail')\nprint(t.field)\n");
         var main = new MainWindow(session, null);
@@ -43,6 +43,9 @@ static partial class SelfTest
             Check(h.Lua.Running && w.StatusText.StartsWith("Running", StringComparison.Ordinal) && w.ConsoleText.Contains("frame ", StringComparison.Ordinal),
                 $"Lua window: the canvas script runs and prints ({w.StatusText}; {h.Lua.LastError})");
             Check(cw != null && cw.IsVisible && cw.Shown >= 0 && cw.Canvas.Width == 160, $"Lua window: the script's canvas opens in its own window and draws (version {cw?.Shown})");
+            var kinds = w.Colours.Tokens(w.Document).Select(t => t.Kind).ToHashSet();
+            Check(w.LineNumbers && kinds.SetEquals([NesCore.Scripting.LuaTokenKind.Keyword, NesCore.Scripting.LuaTokenKind.Api, NesCore.Scripting.LuaTokenKind.String, NesCore.Scripting.LuaTokenKind.Number, NesCore.Scripting.LuaTokenKind.Comment]),
+                $"Lua window: line numbers, and the shared lexer colours keywords, API names, strings, numbers and comments ({string.Join(", ", kinds)})");
             using (var shot = Shot(w, "avalonia-lua-editor")) Check(shot != null && DarkCorner(shot), "Lua window: drawn in the dark theme");
             if (cw != null) using (Shot(cw, "avalonia-lua-canvas")) { }
             TipsAudit(w, "Lua window");

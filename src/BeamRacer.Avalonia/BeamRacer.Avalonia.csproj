@@ -37,6 +37,8 @@
     <PackageReference Include="Avalonia" Version="11.3.24" />
     <PackageReference Include="Avalonia.Desktop" Version="11.3.24" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.24" />
+    <!-- the Lua Script Window's editor: line numbers, colouring from the shared Lua lexer (NesCore.Scripting.LuaSyntax) -->
+    <PackageReference Include="Avalonia.AvaloniaEdit" Version="11.4.1" />
     <!-- the selftest opens the help window off screen on Avalonia's headless platform (same project and licence) -->
     <PackageReference Include="Avalonia.Headless" Version="11.3.24" />
     <!-- SDL 3 (zlib) for sound and controllers through the ppy.SDL3-CS bindings (MIT, https://github.com/ppy/SDL3-CS), which

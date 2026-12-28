@@ -11,11 +11,11 @@ public sealed partial class MainForm
     [DllImport("imm32.dll")] static extern bool ImmAssociateContextEx(IntPtr hWnd, IntPtr hImc, uint dwFlags);
     const uint ImeDefault = 0x10;
 
-    readonly ToolStripStatusLabel _kbLabel = new("KEYBOARD") { Visible = false, ForeColor = Theme.Cyan, ToolTipText = "Keyboard capture: every key goes to the emulated machine. Scroll Lock (Input > Keyboard capture) gives the keys back." };
-    readonly ToolStripMenuItem _kbCapture = new("Keyboard &capture") { CheckOnClick = true, ToolTipText = "Every key goes to the emulated computer, by position, not to pads or hotkeys."};
-    readonly ToolStripMenuItem _kbSymbolic = new("&Type characters (symbolic keyboard)") { CheckOnClick = true, ToolTipText = "Type characters as written (\" is Shift+2 on a C64) instead of by key position."};
-    readonly ToolStripMenuItem _kbPaste = new("&Paste text into the machine");
-    readonly ToolStripMenuItem _kbStop = new("&Stop typing");
+    readonly ToolStripStatusLabel _kbLabel = new(KeyboardMenuModel.IndicatorText) { Visible = false, ForeColor = Theme.Cyan, ToolTipText = "Keyboard capture: every key goes to the emulated machine. Scroll Lock (Input > Keyboard capture) gives the keys back." };
+    readonly ToolStripMenuItem _kbCapture = new(KeyboardMenuModel.CaptureText) { CheckOnClick = true, ToolTipText = KeyboardMenuModel.CaptureTip };
+    readonly ToolStripMenuItem _kbSymbolic = new(KeyboardMenuModel.SymbolicText) { CheckOnClick = true, ToolTipText = KeyboardMenuModel.SymbolicTip };
+    readonly ToolStripMenuItem _kbPaste = new(KeyboardMenuModel.PasteText) { ToolTipText = KeyboardMenuModel.PasteTip };
+    readonly ToolStripMenuItem _kbStop = new(KeyboardMenuModel.StopText) { ToolTipText = KeyboardMenuModel.StopTip };
     readonly ToolStripMenuItem _mediaMenu = new("&Media") { Visible = false };
     bool _imeOff;
 
@@ -25,9 +25,9 @@ public sealed partial class MainForm
         _kbSymbolic.Checked = _settings.KeyboardSymbolic;
         Host.Keyboard.Symbolic = _settings.KeyboardSymbolic;
         _kbCapture.Click += (_, _) => SetKeyboardCapture(_kbCapture.Checked);
-        _kbSymbolic.Click += (_, _) => { _settings.KeyboardSymbolic = _kbSymbolic.Checked; Host.Keyboard.Symbolic = _kbSymbolic.Checked; _settings.Save(); };
+        _kbSymbolic.Click += (_, _) => _statusLabel.Text = KeyboardMenuModel.SetSymbolic(Host, _settings, _kbSymbolic.Checked);
         _kbPaste.Click += (_, _) => PasteToMachine();
-        _kbStop.Click += (_, _) => { Host.Keyboard.Typer.Cancel(); _statusLabel.Text = "Typing stopped"; };
+        _kbStop.Click += (_, _) => _statusLabel.Text = KeyboardMenuModel.StopTyping(Host);
         input.DropDownItems.Add(new ToolStripSeparator());
         // computers only: shown with no game loaded and while a system with a keyboard runs (MainForm.SystemMenus.cs)
         foreach (var it in new ToolStripItem[] { _kbCapture, _kbSymbolic, _kbPaste, _kbStop }) input.DropDownItems.Add(ForSystemsWhere(it, r => r == null || Host.HasKeyboard));
@@ -46,25 +46,14 @@ public sealed partial class MainForm
 
     [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
 
-    /// <summary>The keys that toggle capture: its own hotkey when bound, else the keyboard-mode key (Scroll Lock by default), which
-    /// toggles capture on a computer and the Family BASIC keyboard mode on the NES.</summary>
-    string CaptureHotkeyText()
-    {
-        string own = _inputMap.HotkeyText(Hotkey.KeyboardCapture);
-        return own.Length > 0 ? own : _inputMap.HotkeyText(Hotkey.ToggleFamilyKeyboard);
-    }
-
     /// <summary>Turns keyboard capture on or off (menu, hotkey).</summary>
     internal void SetKeyboardCapture(bool on)
     {
-        if (on && !Host.HasKeyboard) { _statusLabel.Text = "This system has no keyboard to capture"; on = false; }
-        Host.KeyboardCapture = on;
+        _statusLabel.Text = KeyboardMenuModel.SetCapture(Host, _inputMap, on);
+        on = Host.KeyboardCapture;
         _kbCapture.Checked = on;
         _kbLabel.Visible = on;
         SetIme(!on || Host.Keyboard.Symbolic); // positional capture: the IME would eat keys; symbolic typing takes composed text
-        string hk = CaptureHotkeyText();
-        _statusLabel.Text = on ? "Keyboard captured: every key goes to the machine" + (hk.Length > 0 ? " (" + hk + " to release)" : "")
-                               : "Keyboard released: keys drive pads and hotkeys again";
     }
 
     void SetIme(bool enabled)
@@ -84,14 +73,13 @@ public sealed partial class MainForm
 
     void PasteToMachine()
     {
-        if (!Host.HasKeyboard) { _statusLabel.Text = "This system has no keyboard"; return; }
-        string text;
-        try { text = Clipboard.ContainsText() ? Clipboard.GetText() : ""; }
-        catch (ExternalException) { text = ""; } // the clipboard is busy in another program
-        if (text.Length == 0) { _statusLabel.Text = "The clipboard holds no text"; return; }
-        int n = Host.TypeText(text);
-        _statusLabel.Text = n < text.Length ? $"Typing {n} of {text.Length} characters (the rest did not fit) - Input > Stop typing cancels"
-                                            : $"Typing {n} characters - Input > Stop typing cancels";
+        string? text = null;
+        if (Host.HasKeyboard)
+        {
+            try { text = Clipboard.ContainsText() ? Clipboard.GetText() : null; }
+            catch (ExternalException) { text = null; } // the clipboard is busy in another program: said as "no text"
+        }
+        _statusLabel.Text = KeyboardMenuModel.Paste(Host, text);
     }
 
     /// <summary>ProcessCmdKey while capturing: true = the key is the machine's (swallowed); false = let it through (the capture

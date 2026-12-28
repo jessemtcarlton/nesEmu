@@ -15,8 +15,8 @@ again and restarts it), **Stop**, **Edit script** (a full-screen editor for the 
 editor with a starting script that runs without being saved).
 
 **Cross-platform app (Avalonia).** **Tools > Lua Script Window…** (Ctrl+L) opens the same editor and console as the desktop
-app's, with the same buttons, keys, recent scripts, auto-reload and error line (the editor is plain text: no syntax colours or
-line numbers in the margin; the line and column are shown under it). A script's canvases open in windows of their own. **Tools
+app's, with the same buttons, keys, recent scripts, auto-reload and error line, line numbers in the margin and the same syntax colours (the
+line and column are shown under it). A script's canvases open in windows of their own. **Tools
 > Run a Lua script…** starts a `.lua` file without the window (its errors show on the status line); **Restart the Lua script**
 runs the last file again and **Stop the Lua script** stops it.
 

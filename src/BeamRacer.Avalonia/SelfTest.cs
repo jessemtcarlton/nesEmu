@@ -43,6 +43,7 @@ static partial class SelfTest
         CaptureAudio? capture = null;
         using var session = AppSession.Create(testRun: true, audio: rate => capture = new CaptureAudio(new SdlAudio(rate)));
         var host = session.Host;
+        session.Settings.AutoResume = "never"; // a game opened again must not ask to resume (ExtrasChecks asks on purpose)
         session.Settings.Library.ShowOnStartup = false; // the main window's shot must not open (and scan) a real library folder
         Console.WriteLine("selftest: audio " + host.AudioInfo);
         Check(capture != null && capture.Available, "SDL audio stream open (dummy driver)");
@@ -80,6 +81,8 @@ static partial class SelfTest
         ChipStudioChecks(ui, outDir); // SelfTest.Chips.cs
         LuaChecks(session, commands, ui, menus, rom, outDir); // SelfTest.Lua.cs
         MediaChecks(session, commands, menus, rom, outDir); // SelfTest.Media.cs
+        HdPackChecks(session, commands, ui, menus, rom, outDir); // SelfTest.HdPack.cs
+        ExtrasChecks(session, commands, ui, menus, rom); // SelfTest.Extras.cs
         Check(_heard > 0, $"sound not silent in {_heard} of {also.Count + 1} games (a silent NES test ROM counts when its APU tone is heard)");
         Console.WriteLine(_fail == 0 ? $"selftest ok: out={Path.GetFullPath(outDir)}" : $"selftest: {_fail} failure(s)");
         return _fail == 0 ? 0 : 1;
@@ -449,6 +452,13 @@ static partial class SelfTest
         public Task<string?> PickSaveFile(string title, (string Name, string[] Patterns) type, string suggestedName) => Task.FromResult(Files.Count > 0 ? Files.Dequeue() : null);
         public List<string> Folders { get; } = [];
         public void OpenFolder(string path) => Folders.Add(path);
+        /// <summary>The text the clipboard holds (Paste text into the machine).</summary>
+        public string? Clipboard { get; set; }
+        public Task<string?> ClipboardText() => Task.FromResult(Clipboard);
+        public bool IsFullscreen { get; private set; }
+        public void ToggleFullscreen() => IsFullscreen = !IsFullscreen;
+        public List<InfoWindow> Infos { get; } = [];
+        public void ShowInfo(InfoWindow window) => Infos.Add(window);
         /// <summary>Render movie to video: the real progress window, shown headless; its result goes to the status line.</summary>
         public Func<NesCore.Movie, string, string, Task<string?>>? Render { get; set; }
         public Task<string?> RenderMovie(NesCore.Movie movie, string path, string movieName) => Render?.Invoke(movie, path, movieName) ?? Task.FromResult<string?>("no renderer");
