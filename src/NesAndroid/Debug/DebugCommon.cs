@@ -23,6 +23,13 @@ public abstract class DebugPanel
     /// <summary>Called (under EmuLock) when the panel stops being shown; release any emulator-side hooks.</summary>
     public virtual void Detach(Nes nes) { }
 
+    /// <summary>True when the panel reads the running system: the NES's panels the NES (the default), the shared viewers and the
+    /// processor debugger the other systems, the RAM search, chip debugger and strict tabs any.</summary>
+    public virtual bool AppliesTo(bool nes) => nes;
+
+    /// <summary>The Debug screen is closing (UI thread): give back sessions and stop sound the panel started.</summary>
+    public virtual void Close() { }
+
     /// <summary>Set by the debug screen before each Capture: true while RetroAchievements hardcore or a netplay session applies,
     /// when a sound mute is refused and cleared (<see cref="NesCore.Inspect.DebugMutes"/>).</summary>
     public bool MutesRestricted { get; set; }

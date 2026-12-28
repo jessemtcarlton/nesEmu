@@ -1,9 +1,7 @@
 using System.Globalization;
-using NesCore;
-using NesCore.Inspect.Cpu;
 using NesCore.Systems;
 
-namespace NesEmu.DebugServer;
+namespace NesCore.Inspect.Cpu;
 
 /// <summary>The debug servers' view of the NES, through its own debugger (<see cref="Debugger"/>, shared with the debugger window):
 /// one processor, the 6502. A stop ends the frame early and the host's loop waits, rather than parking the emulation thread.</summary>

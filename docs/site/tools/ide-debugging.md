@@ -5,7 +5,8 @@
 BeamRacer can be the debug target of an IDE: VS Code (and any other Debug Adapter Protocol client), and GDB with everything
 built on it (Visual Studio's GDB attach, CLion, Ghidra's and IDA's GDB debuggers). You set breakpoints on your source lines, step
 by line or by instruction, look at registers, memory and the call stack, and read the game's own warnings about things real
-hardware punishes. Desktop only; the Android app has no debug servers.
+hardware punishes. The servers are desktop only; the Android app has strict-hardware mode and the profiler (see
+[Android](#android-strict-mode-and-the-profiler)) but no debug servers.
 
 Code: `src/BeamRacer.Host/DebugServer/` (the two servers), `src/BeamRacer.Host/EmulatorHost.DebugServer.cs` and
 `EmulatorHost.Strict.cs`, `src/NesCore/Inspect/Source/` (symbol files), `src/NesCore/Inspect/Strict/` (strict mode and the
@@ -185,6 +186,19 @@ it happened; they go to Debug > Strict hardware warnings & profiler and to the c
 
 The rules follow the public hardware documents named in each core's `*.Strict.cs`. They are warnings about the program, not
 changes to the emulation: the game runs exactly as it does with the mode off.
+
+## Android: strict mode and the profiler
+
+On Android both are the Debug screen's **Strict** tab (Menu > Debugger and viewers > Debugger / viewers…, then Strict), the same
+`NesCore.Inspect.Strict.StrictTools` as the desktop's (the desktop's `EmulatorHost.Strict.cs` and the Android app's are thin
+wrappers over it). **Warnings**: the **Strict hardware mode** switch, **Clear**, the count, and the warnings as above, each once.
+Strict mode stays on after the Debug screen closes, across games, until it is switched off. **Profiler**: **Start**, **Stop**,
+**Reset**, **‹ ›** for the processor, and a table of the busiest 60 functions (clocks, share, instructions, function), filled twice
+a second while it counts; the names come from the symbol file opened on the Debugger tab (**Symbols**), else addresses. Both are
+refused in RetroAchievements hardcore mode and netplay, and turned off when either starts. `NesTest androidtoolstest` checks
+the state machine headless (refusal, the monitor made on the next frame, the report by symbol, another game, off giving the
+debugger back). Looked at on the Android emulator: nestest's uninitialised RAM reads as warnings and its profile by address, and
+the Mega Drive 240p test suite with no warnings. Strict mode is kept in memory only: it is off again when the app restarts.
 
 ## The cycle profiler
 

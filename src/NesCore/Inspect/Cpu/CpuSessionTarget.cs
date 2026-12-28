@@ -1,7 +1,6 @@
-using NesCore.Inspect.Cpu;
 using NesCore.Systems;
 
-namespace NesEmu.DebugServer;
+namespace NesCore.Inspect.Cpu;
 
 /// <summary>The debug servers' view of a console with the processor debugger (<see cref="CpuDebugSession"/>): every system the
 /// debugger has except the NES.</summary>

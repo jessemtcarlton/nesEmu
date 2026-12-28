@@ -12,14 +12,17 @@ namespace NesAndroid.Debug;
     ScreenOrientation = ScreenOrientation.Unspecified)]
 public class DebugActivity : Activity
 {
-    static readonly string[] TabNames = { "CPU/PPU", "Memory", "Patterns", "Nametables", "Sprites", "Audio" };
+    static readonly string[] TabNames = { "CPU/PPU", "Memory", "Patterns", "Nametables", "Sprites", "Audio", "Debugger", "RAM search", "Chips", "Strict" };
     /// <summary>The tabs on the systems other than the NES (the RAM search keeps its index, <see cref="RamSearchTab"/>).</summary>
-    static readonly string[] CoreTabNames = { "Tiles", "Layers", "Sprites", "Palettes", "Audio", "Memory", "(none)", "RAM search" };
+    static readonly string[] CoreTabNames = { "Tiles", "Layers", "Sprites", "Palettes", "Audio", "Memory", "Debugger", "RAM search", "Chips", "Strict" };
     /// <summary>Index of the "RAM search" tab (menu Game > RAM search opens the screen on it via the "tab" intent extra).</summary>
     public const int RamSearchTab = 7;
-
-    // the Debugger tab is appended after whatever TabNames/_panels hold
-    static string[] AllTabs => TabNames.Append("Debugger").Append("RAM search").ToArray();
+    /// <summary>Index of the "Debugger" tab (the NES's 6502 debugger, or the processor debugger).</summary>
+    public const int DebuggerTab = 6;
+    /// <summary>Index of the "Chips" tab (the chip debugger).</summary>
+    public const int ChipsTab = 8;
+    /// <summary>Index of the "Strict" tab (strict-hardware mode and the profiler).</summary>
+    public const int StrictTab = 9;
 
     EmulatorHost? _host;
     DebugPanel[] _panels = null!;
@@ -49,15 +52,15 @@ public class DebugActivity : Activity
         string[] tabNames;
         if (nes)
         {
-            _panels = new DebugPanel[] { new CpuPanel(this), new MemoryPanel(this), new PatternPanel(this), new NametablePanel(this), new SpritesPanel(this), new AudioPanel(this) };
-            _panels = _panels.Append(new DebuggerPanel(this, _host)).Append(new RamSearchPanel(this, _host)).ToArray();
-            tabNames = AllTabs;
+            _panels = new DebugPanel[] { new CpuPanel(this), new MemoryPanel(this), new PatternPanel(this), new NametablePanel(this), new SpritesPanel(this), new AudioPanel(this),
+                new DebuggerPanel(this, _host), new RamSearchPanel(this, _host), new ChipDebugPanel(this, _host), new StrictPanel(this, _host) };
+            tabNames = TabNames;
         }
         else
         {
-            // the shared viewers (InspectPanels.cs); slot 6 is the NES's debugger and stays hidden here
-            var memory = new CoreMemoryPanel(this);
-            _panels = new DebugPanel[] { new CoreTilesPanel(this), new CoreLayersPanel(this), new CoreSpritesPanel(this), new CorePalettesPanel(this), new CoreAudioPanel(this), memory, memory, new RamSearchPanel(this, _host) };
+            // the shared viewers (InspectPanels.cs), the processor debugger (CpuDebugPanel.cs) and the tabs of every system
+            _panels = new DebugPanel[] { new CoreTilesPanel(this), new CoreLayersPanel(this), new CoreSpritesPanel(this), new CorePalettesPanel(this), new CoreAudioPanel(this), new CoreMemoryPanel(this),
+                new CpuDebugPanel(this, _host), new RamSearchPanel(this, _host), new ChipDebugPanel(this, _host), new StrictPanel(this, _host) };
             tabNames = CoreTabNames;
         }
 
@@ -73,11 +76,17 @@ public class DebugActivity : Activity
             bar.AddView(b, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent) { RightMargin = (int)(4 * d) });
         }
         _runBtn = UiUtil.Btn(this, "Pause");
-        _runBtn.Click += (_, _) => { _host.UserPaused = !_host.UserPaused; if (!_host.UserPaused) DebugSession.ContinueIfBroken(_host); UpdateRunButton(); };
+        _runBtn.Click += (_, _) =>
+        {
+            _host.UserPaused = !_host.UserPaused;
+            if (!_host.UserPaused) { DebugSession.ContinueIfBroken(_host); _host.CpuDebug?.Continue(); }
+            UpdateRunButton();
+        };
         var step = UiUtil.Btn(this, "Step frame");
         step.Click += (_, _) =>
         {
             if (!_host.IsLoaded) return;
+            if (_host.CpuDebug is { Broken: true }) { Toast.MakeText(this, "The processor debugger has the console stopped: Continue first", ToastLength.Short)!.Show(); return; }
             _host.UserPaused = true;
             UpdateRunButton();
             _host.StepFrame();
@@ -89,7 +98,13 @@ public class DebugActivity : Activity
         ctl.AddView(_runBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent) { LeftMargin = (int)((portrait ? 0 : 12) * d), RightMargin = (int)(4 * d) });
         ctl.AddView(step);
         var help = UiUtil.Btn(this, "Help");
-        help.Click += (_, _) => HelpActivity.Open(this, _tab == RamSearchTab ? NesCore.Help.HelpTopics.RamSearch : NesCore.Help.HelpTopics.AndroidDebugger); // context help
+        help.Click += (_, _) => HelpActivity.Open(this, _tab switch // context help
+        {
+            RamSearchTab => NesCore.Help.HelpTopics.RamSearch,
+            ChipsTab => NesCore.Help.HelpTopics.AndroidChipStudio,
+            StrictTab => NesCore.Help.HelpTopics.AndroidStrict,
+            _ => NesCore.Help.HelpTopics.AndroidDebugger,
+        });
         ctl.AddView(help, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent) { RightMargin = (int)(4 * d) });
         var hs = new HorizontalScrollView(this) { HorizontalScrollBarEnabled = false };
         hs.AddView(bar);
@@ -104,10 +119,8 @@ public class DebugActivity : Activity
         _handler = new Handler(Looper.MainLooper!);
         _tick = new Java.Lang.Runnable(Tick);
         _vsync = new VsyncCallback(OnVsync);
-        if (!nes) _tabButtons[6].Visibility = ViewStates.Gone;
         int first = savedInstanceState?.GetInt("tab", Intent?.GetIntExtra("tab", 0) ?? 0) ?? Intent?.GetIntExtra("tab", 0) ?? 0;
-        if (!nes && first == 6) first = 0;
-        SelectTab(first);
+        SelectTab(Math.Clamp(first, 0, _panels.Length - 1));
     }
 
     protected override void OnSaveInstanceState(Bundle outState)
@@ -121,8 +134,26 @@ public class DebugActivity : Activity
         if (_host != null && _panels != null && _host.IsLoaded && Applies(_panels[_tab])) lock (_host.EmuLock) _panels[_tab].Detach(_host.Nes);
     }
 
-    /// <summary>The NES's panels read the NES; the shared viewers (<see cref="CorePanel"/>) any other system; the RAM search both.</summary>
-    bool Applies(DebugPanel panel) => panel is RamSearchPanel || (panel is CorePanel ? !_host!.NesActive : _host!.NesActive);
+    /// <summary>The NES's panels read the NES; the shared viewers (<see cref="CorePanel"/>) and the processor debugger any other system;
+    /// the RAM search, chip debugger and strict tabs every system.</summary>
+    bool Applies(DebugPanel panel) => panel.AppliesTo(_host!.NesActive);
+
+    protected override void OnActivityResult(int requestCode, Result resultCode, Android.Content.Intent? data)
+    {
+        base.OnActivityResult(requestCode, resultCode, data);
+        if (resultCode != Result.Ok || data?.Data is not { } uri) return;
+        foreach (var p in _panels)
+        {
+            if (requestCode == CpuDebugPanel.RequestSymbols && p is CpuDebugPanel cp) cp.SymbolsPicked(uri);
+            if (requestCode == ChipDebugPanel.RequestOpen && p is ChipDebugPanel ch) ch.Opened(uri);
+        }
+    }
+
+    protected override void OnDestroy()
+    {
+        if (_panels != null) foreach (var p in _panels) p.Close(); // the processor debugger's session, the chip loop's sound
+        base.OnDestroy();
+    }
 
     void SelectTab(int i)
     {

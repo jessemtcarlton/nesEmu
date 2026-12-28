@@ -10,10 +10,12 @@ BeamRacer's sound chips can be used on their own, without the game or the CPU ar
   NSF and chip logs;
 - **MIDI import** turns a `.mid` file into a chip studio song, fitted to the chips' channels, ranges and volume steps.
 
-Code: `src/MusicCore/Studio` (chips, drivers, player, files, MIDI), `src/NesCore/ChipStudio` (the register log and the cores'
-write tap), `src/NesEmu/ChipStudio` (the desktop windows). Tests: `NesTest chipstudio` (`tools/NesTest/ChipStudioTest*.cs`).
+Code: `src/MusicCore/Studio` (chips, drivers, player, files, MIDI, and `StudioEdit.cs`: the order list's edits, a cell's entry,
+the chips offered, shared by both apps), `src/NesCore/ChipStudio` (the register log and the cores' write tap),
+`src/NesEmu/ChipStudio` (the desktop windows), `src/NesAndroid/Debug/ChipDebugPanel.cs` and `src/NesAndroid/Studio/` (the
+Android screens). Tests: `NesTest chipstudio` (`tools/NesTest/ChipStudioTest*.cs`) and `NesTest androidtoolstest`.
 
-Desktop only: the Android app has neither window yet (not done).
+Both are on Android too, simplified for a phone: see [Android](#android).
 
 ## The chips
 
@@ -143,6 +145,39 @@ song in the studio to edit, play and export.
 
 Each part gets an instrument of its own per chip (its MIDI program is in the name), so the sound of a part is changed in one
 place.
+
+## Android
+
+**The chip debugger** is the Debug screen's **Chips** tab (Menu > Debugger and viewers > Debugger / viewers…, then Chips), on
+every system whose chip it knows. **‹ ›** picks the chip (the Mega Drive has two). The left list is the register file (each
+register, the last value written, `--` until one is seen, and what it does); the right list is the newest writes with their
+times. **Capture** starts and stops a capture; the stretch then loads as the loop, and the rows under the lists give each
+channel a **Mute** and a **Solo** box and its scope, with the mix last. **Play loop** plays it on the chip alone and pauses the
+game until **Stop loop**. **Share log** and **Share VGM** send the capture through the share sheet as a `.chiplog` or a `.vgm`
+(VGM for the chips it has commands for); **Open…** plays a chip log or a VGM file from the device the same way. The tab gives the
+chip back when the Debug screen closes.
+
+**The chip studio**: Menu > Debugger and viewers > **Chip studio…** (any time, with or without a game). It has four pages:
+
+| Page | What is on it |
+|---|---|
+| Pattern | The grid: rows down the screen and as many tracks across as fit (one or two in portrait, more in landscape). Tap a cell's note, instrument, volume, effect or parameter to put the cursor there; drag up and down to scroll and sideways for the other tracks; tap a track's name to mute it (×). Under the grid: **Oct− / Oct+** (the octave the keys play), **Step** (rows the cursor moves after an entry, 0-4), **Inst** (the instrument notes are entered with), the cursor keys, **Off** (note off) and **Del** (empties the column; on the note, the cell). In the note column a two-octave keyboard (the upper octave marked `'`), in the other columns a hex pad 0-F. **‹ ›** at the top go through the order's patterns. |
+| Order | The order list (tap an entry to edit its pattern; ↻ marks the loop) and **New**, **Repeat**, **Copy**, **Remove**, **Up**, **Down**, **Loop here**, **Pattern +1**, **Pattern −1**, as on the desktop; **Speed**, **Ticks/s**, **Rows** (of the pattern shown) and **Title**. |
+| Instruments | The instruments (tap to choose), **Add** (for the chip of the cursor's track), **Copy**, **Rename**; the chosen one's settings with what each does, its volume envelope and arpeggio, and its wave on the chips that have one. |
+| Mixer | Each chip's **Mute**, volume (the middle is as it plays) and pan. |
+
+**Play** plays the song from the start (again to stop), **From row** from the cursor's row; the grid follows the player.
+**File…**: New song (for any of the chips of the table above), Open song and Save song (`.brsong`, through the file picker),
+Import MIDI (a file from the picker; each part goes to Auto, Leave out or a track; rows a beat and a transposition; the
+transcoder's report is shown after), Share as WAV, VGM or NSF, and Share chip logs (one `.chiplog`, or a `.zip` of one a chip).
+**Chips…** adds a chip (up to eight) or removes one. The song is kept in the app's folder each time the screen is left, so it is
+there next time.
+
+`NesTest androidtoolstest` checks the studio's shared edits (`StudioEdit`) and the phone editor's cursor and pad
+(`src/NesAndroid/Studio/StudioCursor.cs`) headless. Looked at on the Android emulator (no sound there): the Chips tab with the
+Mega Drive 240p test suite (its menu writes nothing, so the capture was empty), the studio's four pages, notes from the keys,
+Play, a MIDI import, Share as WAV and NSF, a chip added and the song kept after leaving. The sound on a device, Open song and
+Save song, a capture with writes and Play loop on a device are unverified.
 
 ## Tests
 

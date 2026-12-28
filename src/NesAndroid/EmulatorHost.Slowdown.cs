@@ -64,7 +64,7 @@ public sealed partial class EmulatorHost
     void ReleaseUnavailableLocks(bool netplay, bool hardcore)
     {
         if (netplay) _input.ReleaseLocks();
-        else if (_input.RewindLock && (hardcore || !RewindEnabled || Movies.Active || MusicMode || NesDebugger != null))
+        else if (_input.RewindLock && (hardcore || !RewindEnabled || Movies.Active || MusicMode || NesDebugger != null || CpuDebug != null))
             _input.ReleaseRewindLock();
     }
 
