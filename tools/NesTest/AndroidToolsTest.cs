@@ -81,7 +81,7 @@ static class AndroidToolsTest
         bool contiguous = true;
         for (int i = 1; i < rows.Count; i++) contiguous &= rows[i].Address == rows[i - 1].Address + rows[i - 1].Length;
         Check(contiguous, "view: each line follows the one before by its length");
-        Check(CpuDebugView.RowText(cpu, rows.First(r => r.Breakpoint)).StartsWith("● ", StringComparison.Ordinal)
+        Check(rows.FirstOrDefault(r => r.Breakpoint) is { Instruction: not null } marked && CpuDebugView.RowText(cpu, marked).StartsWith("● ", StringComparison.Ordinal)
               && CpuDebugView.RowText(cpu, rows[0]).StartsWith("  ▶ ", StringComparison.Ordinal), "view: the desktop's line marks the breakpoint and the PC");
         Check(!CpuDebugView.ToggleExec(hook, asm.AddressOf("after1")) && hook.Breakpoints.Count == 0, "view: toggling again removes the breakpoint");
         Check(CpuDebugView.AddTyped(hook, CpuBreakKind.Write, "zz", null)?.Contains("not hex", StringComparison.Ordinal) == true && hook.Breakpoints.Count == 0,
