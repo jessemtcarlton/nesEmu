@@ -27,9 +27,9 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 6 partial, 2 in progress, 1 queued |
 | Core and CPU projects | 19 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 345,293 in 1,910 files |
-| Test commands | 170 `NesTest` commands (`tools/NesTest/Program.cs`) |
-| Games checked by sweeps | 11,677 titles in 36 sets, 10,986 ok (94.1%) |
+| Source lines (non-blank C# and assembly) | 346,269 in 1,924 files |
+| Test commands | 171 `NesTest` commands (`tools/NesTest/Program.cs`) |
+| Games checked by sweeps | 11,677 titles in 36 sets, 10,993 ok (94.1%) |
 
 ## Platforms
 
@@ -37,7 +37,7 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 
 | Platform | Status | Coverage | vs reference cores | Firmware | Code lines | Known issues | Pages |
 |---|---|---|---|---|---|---|---|
-| [NES / Famicom](#nes--famicom) | done | NES / Famicom (No-Intro, headered): 1386 of 1392 ok, 6 flagged, 2026-12-28<br>Famicom Disk System: 197 of 200 ok, 3 flagged, 2026-12-28 | 20 match, 0 close of 20 | None for cartridges; FDS built-in, original optional | 14,105 | 14 | [core](cores/nes.md), [compat](compat/nes.md) |
+| [NES / Famicom](#nes--famicom) | done | NES / Famicom (No-Intro, headered): 1392 of 1392 ok, 2026-12-28<br>Famicom Disk System: 198 of 200 ok, 2 flagged, 2026-12-28 | 20 match, 0 close of 20 | None for cartridges; FDS built-in, original optional | 14,179 | 15 | [core](cores/nes.md), [compat](compat/nes.md) |
 | [Game Boy / Game Boy Color](#game-boy--game-boy-color) | done | Game Boy: 1048 of 1051 ok, 1 flagged, 2026-12-28<br>Game Boy Color: 918 of 928 ok, 4 flagged, 2026-12-28 | gb: 14 match, 5 close of 20; gbc: 0 match, 6 close of 20 | Built-in; original optional | 5,382 | 10 | [core](cores/gb.md), [compat](compat/gb.md) |
 | [Super NES / Super Famicom](#super-nes--super-famicom) | done | Super NES / Super Famicom (No-Intro): 1570 of 1746 ok, 158 flagged, 2026-12-28<br>Satellaview (BS-X) (built-in BIOS): 178 of 212 ok, 5 flagged, 2026-12-27<br>Sufami Turbo (built-in BIOS): 12 of 13 ok, 2026-12-27<br>Super NES / Super Famicom, Super FX games: 9 of 9 ok, 2026-12-27<br>Super NES / Super Famicom, SA-1 games: 33 of 34 ok, 1 flagged, 2026-12-27 | 7 match, 10 close of 20 | Built-in; none needed | 9,945 | 32 | [core](cores/snes.md), [compat](compat/snes.md) |
 | [Game Boy Advance](#game-boy-advance) | done | Game Boy Advance: 1518 of 1543 ok, 2026-12-27 | 10 match, 8 close of 20 | Built-in; original optional | 5,615 | 14 | [core](cores/gba.md), [compat](compat/gba.md) |
@@ -65,6 +65,8 @@ Nintendo. Status: **done**. Cycle-exact 2A03: every CPU bus access is one cycle 
 |---|---|---|
 | NES (NTSC) | done |  |
 | Famicom (4-player adapter, microphone, Family Trainer, Arkanoid, Bandai Hyper Shot) | done |  |
+| Datach Joint ROM System (barcode reader, both EEPROMs) | done | the reader's timing was measured on the games (unverified on hardware) |
+| Jissen Mahjong controller | done | the tile rows' read order unverified |
 | PAL NES | done |  |
 | Dendy (UMC famiclone timing) | done | never chosen automatically, only suggested |
 | Famicom Disk System | done |  |
@@ -364,6 +366,8 @@ As stated in the repository (the source column says where); `docsite` does not r
 
 | Platform | Suite | Command | Result | Source |
 |---|---|---|---|---|
+| NES / Famicom | datachtest: five Datach games (Dragon Ball Z, SD Gundam, J.League, Ultraman Club, Yu Yu Hakusho) show a card after a barcode swipe at their card prompt | `NesTest datachtest <NES set folder>` | datachtest: 5 of 5 games take a swipe | tools/NesTest/DatachTest.cs, run on branch nes-periph |
+| NES / Famicom | mappertest: mapper 157's two EEPROMs, the barcode bar stream and its timing, the EAN check digits | `NesTest mappertest` | mappertest: 1476 checks passed, 0 failed | tools/NesTest/MapperTest.cs, run on branch nes-periph |
 | NES / Famicom | inspecttest: NES viewer images equal main's viewer output for two ROMs, every memory space and viewer read leaves the state unchanged, the sound mute and history, the host's mute rules, zero allocation without viewers | `NesTest inspecttest` | inspecttest: all checks passed | tools/NesTest/InspectTest.cs, run on branch debug-viewers |
 | NES / Famicom | Desktop selftest: the viewers open on the NES and on the Game Boy, with screenshots | `BeamRacer.exe --selftest testroms/other/nestest.nes --out <folder>` | selftest: viewers pass ok | src/NesEmu/Program.Viewers.cs, run on branch debug-viewers |
 | NES / Famicom | Machine-checkable test ROMs (blargg, kevtris and newer suites) | `NesTest testsuite` | 375 / 375, no known failures | README, docs/cleanroom/BASELINE.md |
@@ -476,8 +480,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | Project | Files | Lines |
 |---|---|---|
 | `src/AtariCore` | 79 | 11,818 |
-| `src/BeamRacer.Avalonia` | 98 | 15,979 |
-| `src/BeamRacer.Host` | 118 | 16,229 |
+| `src/BeamRacer.Avalonia` | 99 | 16,070 |
+| `src/BeamRacer.Host` | 119 | 16,301 |
 | `src/BeamRacer.Libretro` | 23 | 1,469 |
 | `src/BeamRacer.Sdk` | 42 | 788 |
 | `src/CommodoreCore` | 54 | 9,715 |
@@ -490,9 +494,9 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/Mos6502Core` | 6 | 763 |
 | `src/MsxCore` | 42 | 9,210 |
 | `src/MusicCore` | 51 | 6,380 |
-| `src/NesAndroid` | 139 | 25,275 |
-| `src/NesCore` | 423 | 67,491 |
-| `src/NesEmu` | 150 | 27,387 |
+| `src/NesAndroid` | 141 | 25,404 |
+| `src/NesCore` | 428 | 67,823 |
+| `src/NesEmu` | 152 | 27,467 |
 | `src/PceCore` | 38 | 10,187 |
 | `src/PmCore` | 23 | 2,501 |
 | `src/Sh2Core` | 5 | 1,251 |
@@ -505,8 +509,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `tools/Feasibility` | 3 | 470 |
 | `tools/FeasibilityAndroid` | 1 | 61 |
 | `tools/FeasibilityKernels` | 30 | 5,005 |
-| `tools/NesTest` | 301 | 86,808 |
-| total | 1,910 | 345,293 |
+| `tools/NesTest` | 304 | 87,080 |
+| total | 1,924 | 346,269 |
 
 ## Compatibility statuses
 
