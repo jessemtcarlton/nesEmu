@@ -56,7 +56,7 @@ static partial class LuaTest
             driver.AfterFrame();
             lua.AfterFrame();
             if (wr.Peek(0x0C03) == 0x0C) special = true;
-            if (wr.Peek(0x0E5D) == 0xFF) thrown = true;
+            if (wr.Peek(0x0E60) == 0xFF) thrown = true;
         }
         driver.Start(Driver, "driver.lua");
         int guard = 0;
@@ -86,7 +86,7 @@ static partial class LuaTest
         Check(special && log.Any(l => l.EndsWith("Fireball: done", StringComparison.Ordinal)), $"fight: the click performed the Fireball (state $0C seen: {special})");
         for (int i = 0; i < 90; i++) Step();
 
-        // a throw from across the screen: Ryu walks in first (the X words close up) and Ken's thrown byte ($7E0E5D) reads FF
+        // a throw from across the screen: Ryu walks in first (the X words close up) and Ken's thrown byte ($7E0E60, the state byte + $5D) reads FF
         int gap0 = Math.Abs(wr.Peek(0x0C07) + wr.Peek(0x0C08) * 256 - (wr.Peek(0x0E07) + wr.Peek(0x0E08) * 256));
         thrown = false;
         Check(Click("Shoulder Throw"), "fight: clicked Shoulder Throw");
