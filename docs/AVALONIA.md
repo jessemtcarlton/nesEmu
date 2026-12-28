@@ -39,7 +39,7 @@ BeamRacer.exe (src/NesEmu, Windows)           BeamRacer.Avalonia (src/BeamRacer.
 | Member | Windows app | Cross-platform app |
 |---|---|---|
 | `Keys` (key state by Windows virtual-key code), `AppActive`, `PositionalKeys` (keys by USB HID usage, for computer keyboards) | `GetAsyncKeyState`, the foreground window, Raw Input keyboard (`HidKeyboard`) | `Platform/KeyState.cs`, fed by the window's key events. `Platform/AvaloniaKeys.cs` maps Avalonia's physical keys to HID usages and to the US-layout virtual keys that the bindings use. All keys are released when the window loses focus. |
-| `CursorPosition` | `GetCursorPos` (mouse tilt) | none yet |
+| `CursorPosition` | `GetCursorPos` (mouse tilt) | `Platform/KeyState.cs`: the pointer's last place over the game view, in device pixels |
 | `Pads` (`IPadBackend`: devices, poll, player lights, rumble) | `InputDevices` (XInput, Raw Input HID, DualSense / DualShock 4 reports) | `Platform/SdlPads.cs` (SDL 3 gamepads: buttons, sticks, triggers, rumble, light bar colours) |
 | `OpenAudio` (`IHostAudio`) | `AudioOutput` (WASAPI, waveOut) | `Platform/SdlAudio.cs` (an SDL 3 audio stream, float stereo, 50 ms target) |
 | `CreateCamera` (`IHostCamera`, Pocket Camera) | Media Foundation (`MfCamera`) | `NoCamera` (no picture) |
@@ -122,7 +122,7 @@ unverified until someone runs it), **shared** (works through the shared host wit
 | HD packs | the composer has the HD path; loading packs needs the HD pack menu (no) |
 | Slowdown indicator | built |
 | GPU shaders (CRT and frame shaders), HDR | no: see "Shaders" below |
-| On-screen messages, input display | no |
+| On-screen messages, input display | done: the HUD (FPS, frame and lag counters, re-record count, movie mode, achievement lines) is the shared `HudText` both apps draw; the input display (text or diagram, corner, size, opacity, players) is the shared `InputDisplayRenderer` overlay; View > On-screen display and its hotkeys (selftest: the lines, both looks, the hotkeys on and off, a shot) |
 | Lua overlays | yes (GameView.DrawScriptOverlay) |
 | VR (OpenXR) | no |
 
@@ -145,7 +145,7 @@ unverified until someone runs it), **shared** (works through the shared host wit
 | SDL gamepads: buttons, sticks, rumble, light bars | built |
 | DualSense / DualShock 4 extras (adaptive triggers, motion tilt, touchpad) | no |
 | Mouse buttons | built |
-| Light guns, mouse aim, paddles, mouse tilt | no (no cursor position yet) |
+| Light guns, mouse aim, paddles, mouse tilt | done: the shared `PointerDevices` (BeamRacer.Host) drives the Zapper, the Master System Light Phaser, the Arkanoid paddle and the scripts' mouse in both apps; Input > Port 1 / Port 2 / Expansion port / Four Score / Auto-select devices / Turbo rate (the shared `InputSetup`); mouse tilt reads the pointer's place (selftest: Zapper aim and off-screen shot, paddle travel, the turbo hotkey, the pointer's place) |
 | Controllers dialog (rebinding) | no: bindings made in the Windows app apply |
 
 ### Time

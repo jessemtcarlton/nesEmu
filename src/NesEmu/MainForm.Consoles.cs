@@ -200,13 +200,7 @@ public sealed partial class MainForm
 
     /// <summary>The mouse aims a light gun: the NES Zapper when the NES's input setup has one, the Light Phaser in a Master System
     /// game when it is plugged in (Emulation &gt; Master System / Game Gear).</summary>
-    void RefreshPointerDevice()
-    {
-        var c = Host.Nes.InputConfig;
-        bool nesZapper = !c.FourScore && (c.Port1 == NesCore.PortDevice.Zapper || c.Port2 == NesCore.PortDevice.Zapper);
-        bool want = Host.SmsActive ? _settings.SmsPhaser && Host.RunningSystem != NesCore.Systems.ConsoleSystem.GameGear : nesZapper;
-        if (_display.ZapperActive != want) _display.ZapperActive = want;
-    }
+    void RefreshPointerDevice() => _display.RefreshPointer(); // the shared rule: NesEmu.PointerDevices.Refresh
 
     void SegaSettingChanged()
     {

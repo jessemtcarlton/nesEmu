@@ -81,8 +81,11 @@ Remove Windows notification registration** first: it deletes the one registry ke
 it opens games (File > Open game…, File > Library…, or a game on the command line), runs the games through the same
 emulation host, cores and settings as the Windows app (its selftest has run the NES, Game Boy, Mega Drive, Sega CD, PC
 Engine, Super NES, Game Boy Advance, Atari 800XL and Atari 2600; the other systems are unverified in this app), and has the
-File, Emulation, View, Tools and Help menus: save states and slots, the auto state, Close game, pause, frame advance, reset, fast
-forward, slow motion, speed, rewind, the picture filters and scaling, the Atari computers' model, video and OS choices,
+File, Emulation, View, Input, Tools and Help menus: the full Library (the Systems view, favourites, recent games, the firmware
+box, box art, filters and sorting), File > Recent games, File > Patch (IPS / BPS / UPS), save states and slots, the auto state, Close game, pause, frame advance, reset, fast
+forward, slow motion, speed, rewind, the picture filters and scaling, View > Show FPS and View > On-screen display (the
+counters and the input display, with their hotkeys), Input > Port 1 / Port 2 / Expansion port / Four Score (the Zapper, the
+Master System Light Phaser and the Arkanoid paddle follow the mouse), Auto-select devices and Turbo rate, the Atari computers' model, video and OS choices,
 Tools > Run a Lua script… (pick a `.lua` file; the script runs on any system and draws over the picture; errors go to the
 status line), Restart and Stop the Lua script (see [Lua: getting started](../lua/getting-started.md); there is no script
 editor or console window here), and Help > BeamRacer help (F1): the same built-in help as the Windows app, with its contents, search, links, **Back** and

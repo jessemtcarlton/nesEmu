@@ -19,6 +19,17 @@ sealed class AppSession : IDisposable
     public EmulatorHost Host { get; }
     /// <summary>The bindings in effect (keys and controller buttons, hotkeys).</summary>
     public InputMap Map { get; private set; } = InputMap.Defaults();
+    /// <summary>The on-screen display items shown (View &gt; On-screen display); the input display's choice goes to the host.</summary>
+    public NesCore.OsdItems Osd
+    {
+        get => _osd;
+        set { _osd = value; Host.InputDisplay.UserEnabled = (value & NesCore.OsdItems.InputDisplay) != 0; }
+    }
+    NesCore.OsdItems _osd;
+
+    /// <summary>The NES input setup the user chose (Input menu); a game's suggestion replaces it only while that game runs.</summary>
+    public NesCore.InputConfig ManualInput { get; set; }
+
     /// <summary>The save-state slot the Save / Load state commands use (0-9).</summary>
     public int Slot { get; set; } = 1;
 
@@ -89,6 +100,11 @@ sealed class AppSession : IDisposable
         h.StereoAudio = s.StereoAudio;
         h.RunAhead = Math.Clamp(s.RunAhead, 0, 4);
         h.ReduceSlowdown = (SlowdownReduction)Math.Clamp(s.ReduceSlowdown, 0, (int)SlowdownReduction.Fixed100);
+        h.InputDisplay.Options = s.InputDisplay;
+        ManualInput = InputSetup.Manual(s);
+        h.SetInputConfig(ManualInput);
+        InputSetup.SetTurbo(h, s, s.TurboRate);
+        Osd = HudText.FromSettings(s);
         // the per-system model and firmware choices, mapped as the Windows window maps them (MainForm.Consoles.cs, .Msx.cs,
         // .Commodore.cs, .FmTowns.cs); to move into BeamRacer.Host with the Windows window's copies (docs/AVALONIA.md)
         h.SufamiSlotBPath = s.SufamiSlotB.Length > 0 ? s.SufamiSlotB : null;

@@ -25,6 +25,7 @@ namespace BeamRacer.CrossPlatform;
 static partial class SelfTest
 {
     static int _fail, _heard;
+    static bool _hudChecked;
 
     static void Check(bool ok, string what)
     {
@@ -96,6 +97,8 @@ static partial class SelfTest
             if (capture.Peak > 1e-4f) _heard++;
         }
         MenuScope(menus, system);
+        if (!_hudChecked) HudChecks(session, commands, tag);
+        if (!_inputChecked && host.NesActive) InputChecks(session, commands, tag);
 
         // a disc or a computer may still be booting with a black screen: run on (up to 1800 frames) until the picture lights
         var composer = new PictureComposer();
@@ -153,14 +156,7 @@ static partial class SelfTest
     static void Windows(AppSession session, AppCommands commands, TestUi ui, string rom, string outDir)
     {
         AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
-        void Pump() { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); Dispatcher.UIThread.RunJobs(); }
-        Avalonia.Media.Imaging.WriteableBitmap? Shot(Window w, string name)
-        {
-            Pump();
-            var frame = w.CaptureRenderedFrame();
-            frame?.Save(Path.Combine(outDir, name + ".png"));
-            return frame;
-        }
+        _outDir = outDir;
         object? Focused(Window w) => TopLevel.GetTopLevel(w)?.FocusManager?.GetFocusedElement();
 
         var help = new HelpWindow("");
@@ -244,6 +240,20 @@ static partial class SelfTest
         using (Shot(main, "avalonia-main")) { }
         main.Close();
         Pump();
+    }
+
+    static string _outDir = ".";
+
+    /// <summary>Runs the UI thread's queued work and one render tick (headless).</summary>
+    static void Pump() { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); Dispatcher.UIThread.RunJobs(); }
+
+    /// <summary>A window's picture as drawn off screen, saved as &lt;name&gt;.png in the out folder.</summary>
+    static Avalonia.Media.Imaging.WriteableBitmap? Shot(Window w, string name)
+    {
+        Pump();
+        var frame = w.CaptureRenderedFrame();
+        frame?.Save(Path.Combine(_outDir, name + ".png"));
+        return frame;
     }
 
     /// <summary>The best contrast inside a text box's area of a shot against the box's own fill (sampled at its right end, where

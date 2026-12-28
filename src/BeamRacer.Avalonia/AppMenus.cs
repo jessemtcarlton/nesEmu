@@ -123,8 +123,12 @@ static partial class AppMenus
                 Click = () => { c.SetDisplay(d => d.GameBoyPalette = p); host.SetGbPalette(p == GameBoyPalette.ClassicGreen); } });
         }
         view.Items.Add(gbPalette);
+        view.Items.Add(new MenuNode { Text = "Show _FPS", Checked = () => s.Settings.ShowFps, Click = c.ToggleFps, Description = "The frames per second in the picture's top-left corner." });
+        view.Items.Add(OsdMenu(c));
         view.Items.Add(new MenuNode { Text = "_Slowdown indicator", Checked = () => s.Settings.ShowSlowdownIndicator,
             Click = () => c.Set(x => x.ShowSlowdownIndicator = !x.ShowSlowdownIndicator, (h, x) => h.ShowSlowdownIndicator = x.ShowSlowdownIndicator) });
+
+        var input = InputMenu(c);
 
         var tools = new MenuNode { Text = "_Tools" };
         tools.Items.Add(new MenuNode { Text = "Run a _Lua script…", Click = c.Ui.OpenLuaDialog, Enabled = () => !host.Hardcore });
@@ -134,7 +138,108 @@ static partial class AppMenus
         var help = new MenuNode { Text = "_Help" };
         help.Items.Add(new MenuNode { Text = "BeamRacer _help…", Click = () => c.Ui.ShowHelp(""), Shortcut = () => "F1" }); // HelpWindow.cs, offline
         help.Items.Add(new MenuNode { Text = "_About BeamRacer", Click = () => c.Ui.Status($"{NesCore.BuildInfo.Line}, cross-platform preview on {Environment.OSVersion.Platform}, {s.Host.AudioInfo}") });
-        return [file, emu, view, tools, help];
+        return [file, emu, view, input, tools, help];
+    }
+
+    /// <summary>Input: the NES's devices (ports, expansion port, Four Score, auto-select) and the turbo rate, as the Windows app's Input menu.</summary>
+    static MenuNode InputMenu(AppCommands c)
+    {
+        var host = c.Session.Host;
+        var s = c.Session.Settings;
+        var input = new MenuNode { Text = "_Input" };
+        for (int port = 0; port < 2; port++)
+        {
+            int pt = port;
+            var sub = new MenuNode { Text = "Port _" + (port + 1), Systems = SystemScope.Nes };
+            for (int d = 0; d < InputSetup.DeviceNames.Length; d++)
+            {
+                var dev = (NesCore.PortDevice)d;
+                sub.Items.Add(new MenuNode
+                {
+                    Text = InputSetup.DeviceNames[d], Systems = SystemScope.Nes, Click = () => c.SetPortDevice(pt, dev),
+                    Checked = () => !host.Nes.InputConfig.FourScore && (pt == 0 ? host.Nes.InputConfig.Port1 : host.Nes.InputConfig.Port2) == dev,
+                });
+            }
+            input.Items.Add(sub);
+        }
+        var exp = new MenuNode { Text = "_Expansion port (Famicom)", Systems = SystemScope.Nes };
+        foreach (var (dev, name) in InputSetup.ExpansionNames)
+        {
+            var e = dev;
+            exp.Items.Add(new MenuNode { Text = name, Systems = SystemScope.Nes, Click = () => c.SetExpansion(e), Checked = () => host.Nes.InputConfig.Expansion == e });
+        }
+        input.Items.Add(exp);
+        input.Items.Add(new MenuNode { Text = "_Four Score (4 players, NES)", Systems = SystemScope.Nes, Checked = () => host.Nes.InputConfig.FourScore, Click = c.ToggleFourScore,
+            Description = "Four controllers on the NES through the Four Score adapter." });
+        input.Items.Add(new MenuNode { Text = "_Auto-select devices for known games", Systems = SystemScope.Nes, Checked = () => s.AutoDevices,
+            Click = () => c.Set(x => x.AutoDevices = !x.AutoDevices), Description = "Plugs in the Zapper, Power Pad or keyboard a game needs when it opens." });
+        input.Items.Add(MenuNode.Separator());
+        var turbo = new MenuNode { Text = "_Turbo rate" };
+        foreach (int hz in InputSetup.TurboRates)
+        {
+            int r = hz;
+            turbo.Items.Add(new MenuNode { Text = r + " presses / second", Checked = () => s.TurboRate == r, Click = () => c.SetTurbo(r) });
+        }
+        input.Items.Add(turbo);
+        return input;
+    }
+
+    /// <summary>View &gt; On-screen display: the counters, the input display and its look, as the Windows app's MainForm.Tas.cs.</summary>
+    static MenuNode OsdMenu(AppCommands c)
+    {
+        var s = c.Session;
+        string? Key(Hotkey h) { string t = s.Map.HotkeyText(h); return t.Length > 0 ? t : null; }
+        var m = new MenuNode { Text = "On-screen _display" };
+        foreach (var (item, text, key, desc) in new[]
+                 {
+                     (NesCore.OsdItems.FrameCounter, "_Frame counter", Hotkey.ToggleFrameCounter, "The frame number of the game or movie."),
+                     (NesCore.OsdItems.LagCounter, "_Lag counter (red on a lag frame)", Hotkey.ToggleLagCounter, "Frames in which the game did not read its controllers."),
+                     (NesCore.OsdItems.InputDisplay, "_Input display", Hotkey.ToggleInputDisplay, "The buttons held each frame, as text or a controller drawing."),
+                     (NesCore.OsdItems.Rerecords, "_Rerecord count", Hotkey.ToggleRerecordCount, "How many times the movie went back to record again."),
+                     (NesCore.OsdItems.MovieMode, "_Movie mode (REC / PLAY RO / RW)", Hotkey.ToggleMovieMode, "Whether a movie records, plays read-only or plays read-write."),
+                 })
+        {
+            var i = item;
+            var h = key;
+            m.Items.Add(new MenuNode { Text = text, Checked = () => (s.Osd & i) != 0, Click = () => c.ToggleOsd(i), Shortcut = () => Key(h), Description = desc });
+        }
+        var look = new MenuNode { Text = "Input display _look" };
+        MenuNode Choice(string text, Func<NesCore.InputDisplayOptions, bool> on, Func<NesCore.InputDisplayOptions, NesCore.InputDisplayOptions> change) =>
+            new() { Text = text, Checked = () => on(s.Settings.InputDisplay), Click = () => c.SetInputDisplay(change(s.Settings.InputDisplay)) };
+        look.Items.Add(Choice("_Text (button names)", o => o.Mode == NesCore.InputDisplayMode.Text, o => o with { Mode = NesCore.InputDisplayMode.Text }));
+        var diagram = Choice("_Diagram (controller drawing)", o => o.Mode == NesCore.InputDisplayMode.Diagram, o => o with { Mode = NesCore.InputDisplayMode.Diagram });
+        look.Items.Add(new MenuNode { Text = diagram.Text, Checked = diagram.Checked, Click = diagram.Click, Shortcut = () => Key(Hotkey.ToggleInputDisplayMode) });
+        look.Items.Add(MenuNode.Separator());
+        var corner = new MenuNode { Text = "_Corner" };
+        foreach (var (k, text) in new[] { (NesCore.InputDisplayCorner.TopLeft, "Top _left"), (NesCore.InputDisplayCorner.TopRight, "Top _right"), (NesCore.InputDisplayCorner.BottomLeft, "_Bottom left"), (NesCore.InputDisplayCorner.BottomRight, "Bottom ri_ght") })
+        {
+            var v = k;
+            corner.Items.Add(Choice(text, o => o.Corner == v, o => o with { Corner = v }));
+        }
+        var size = new MenuNode { Text = "_Size" };
+        foreach (var (z, text) in new[] { (NesCore.InputDisplaySize.Small, "_Small"), (NesCore.InputDisplaySize.Medium, "_Medium"), (NesCore.InputDisplaySize.Large, "_Large") })
+        {
+            var v = z;
+            size.Items.Add(Choice(text, o => o.Size == v, o => o with { Size = v }));
+        }
+        var opacity = new MenuNode { Text = "_Opacity" };
+        foreach (int p in new[] { 100, 75, 50, 25 })
+        {
+            int v = p;
+            opacity.Items.Add(Choice(v + "%", o => o.Opacity == v, o => o with { Opacity = v }));
+        }
+        var players = new MenuNode { Text = "_Players" };
+        for (int i = 0; i < 5; i++) // five: the PC Engine's multitap
+        {
+            int bit = 1 << i;
+            players.Items.Add(Choice("Player _" + (i + 1), o => (o.Players & bit) != 0, o => o with { Players = (o.Players ^ bit) == 0 ? o.Players : o.Players ^ bit })); // one stays on
+        }
+        look.Items.Add(corner);
+        look.Items.Add(size);
+        look.Items.Add(opacity);
+        look.Items.Add(players);
+        m.Items.Add(look);
+        return m;
     }
 
     /// <summary>File &gt; Recent games: the last ten games (a patched game by its name), 1-9 as access keys, then Clear the list.</summary>

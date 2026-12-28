@@ -63,8 +63,11 @@ sealed class MainWindow : Window, IAppUi
         // tunnel: keys reach the emulator before the menu or focus navigation can take them
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         AddHandler(KeyUpEvent, OnKeyUp, RoutingStrategies.Tunnel);
-        _view.PointerPressed += (_, e) => Mouse(e.GetCurrentPoint(_view).Properties, true);
-        _view.PointerReleased += (_, e) => Mouse(e.GetCurrentPoint(_view).Properties, false);
+        _view.PointerPressed += (_, e) => { Mouse(e.GetCurrentPoint(_view).Properties, true); _view.PointerDown(e); };
+        _view.PointerReleased += (_, e) => { Mouse(e.GetCurrentPoint(_view).Properties, false); _view.PointerUp(e); };
+        _view.PointerMoved += (_, e) => _view.PointerMove(e);
+        _view.PointerExited += (_, _) => session.Host.Pointer.Leave();
+        _commands.PointerChanged += _view.UpdateCursor;
         Activated += (_, _) => session.Platform.KeyBoard.WindowActive = true;
         Deactivated += (_, _) => session.Platform.KeyBoard.WindowActive = false;
         _timer.Tick += (_, _) => Tick();
@@ -99,6 +102,7 @@ sealed class MainWindow : Window, IAppUi
             foreach (var item in _menu.Items.OfType<MenuItem>()) MenuBuilder.Refresh(item, running);
             _view.InvalidateVisual();
         }
+        if (host.IsLoaded && host.Paused && _view.HudLive) _view.InvalidateVisual(); // counters and popups change while paused too
         long now = Environment.TickCount64;
         if (now >= _titleAt)
         {
@@ -150,14 +154,12 @@ sealed class MainWindow : Window, IAppUi
             if (p.IsLeftButtonPressed) keys.SetMouse(Vk.LButton, true);
             if (p.IsRightButtonPressed) keys.SetMouse(Vk.RButton, true);
             if (p.IsMiddleButtonPressed) keys.SetMouse(Vk.MButton, true);
-            _session.Host.MouseButton = p.IsLeftButtonPressed;
         }
         else
         {
             if (!p.IsLeftButtonPressed) keys.SetMouse(Vk.LButton, false);
             if (!p.IsRightButtonPressed) keys.SetMouse(Vk.RButton, false);
             if (!p.IsMiddleButtonPressed) keys.SetMouse(Vk.MButton, false);
-            _session.Host.MouseButton = p.IsLeftButtonPressed;
         }
     }
 

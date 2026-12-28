@@ -15,7 +15,7 @@ namespace BeamRacer.CrossPlatform;
 /// asks for one repaint on the UI thread; frames that arrive before it are folded into it. The slowdown indicator is drawn as
 /// in the Windows app: a red square at the picture's top left.
 /// </summary>
-sealed class GameView : Control
+sealed partial class GameView : Control
 {
     readonly AppSession _session;
     readonly PictureComposer _composer = new();
@@ -69,22 +69,24 @@ sealed class GameView : Control
             double px = dest.Height / Math.Max(1, NesCore.Display.DisplayGeometry.ScreenRows(o));
             context.FillRectangle(AlertBrush, new Rect(dest.X, dest.Y, AlertSize * px, AlertSize * px));
         }
+        DrawHud(context); // GameView.Hud.cs
     }
 
     WriteableBitmap? _overlayBitmap;
     uint[] _overlayPx = [];
-    NesCore.Scripting.OverlayFrame? _overlayDrawn;
+    NesCore.Scripting.OverlayFrame? _overlayDrawn, _inputDrawn;
     int _overlayKey;
 
-    /// <summary>A Lua script's drawing over the picture (any system), rendered by the shared CPU renderer at the view's device
+    /// <summary>A Lua script's drawing and the input display over the picture (any system), rendered by the shared CPU renderer at the view's device
     /// pixels, so text stays sharp; drawn again only when the script publishes a new frame or the view changes.</summary>
     unsafe void DrawScriptOverlay(DrawingContext context, EmulatorHost host, NesCore.Display.DisplayOptions o, int vw, int vh, double scale)
     {
         var frame = host.Lua.Overlay;
+        var input = host.InputDisplay.Frame(host.Core, o); // the input display: cached per input state, the same object while nothing changes
         if (vw <= 0 || vh <= 0) return;
         var view = NesCore.Scripting.OverlayView.From(o, vw, vh);
         NesCore.Scripting.ScriptMargins.Report(view); // gui.margin sizes
-        if (frame.IsEmpty) return;
+        if (frame.IsEmpty && input.IsEmpty) return;
         int key = HashCode.Combine(vw, vh, view.DestX, view.DestY, view.DestW, view.DestH, view.CropLeft, view.CropTop);
         if (_overlayBitmap == null || _overlayBitmap.PixelSize.Width != vw || _overlayBitmap.PixelSize.Height != vh)
         {
@@ -92,10 +94,12 @@ sealed class GameView : Control
             _overlayBitmap = new WriteableBitmap(new PixelSize(vw, vh), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul);
             _overlayDrawn = null;
         }
-        if (!ReferenceEquals(frame, _overlayDrawn) || key != _overlayKey)
+        if (!ReferenceEquals(frame, _overlayDrawn) || !ReferenceEquals(input, _inputDrawn) || key != _overlayKey)
         {
             if (_overlayPx.Length != vw * vh) _overlayPx = new uint[vw * vh];
             NesCore.Scripting.OverlayRenderer.Render(frame, view, _overlayPx);
+            NesCore.Scripting.OverlayRenderer.RenderOnto(input, view, _overlayPx);
+            _inputDrawn = input;
             using (var fb = _overlayBitmap.Lock())
                 for (int y = 0; y < vh; y++)
                     new ReadOnlySpan<uint>(_overlayPx, y * vw, vw).CopyTo(new Span<uint>((byte*)fb.Address + (long)y * fb.RowBytes, vw));

@@ -76,6 +76,7 @@ sealed partial class AppCommands(AppSession session, IAppUi ui)
             ui.Warn("BeamRacer", $"Could not load \"{name}\"{(patch != null ? " with the patch \"" + Path.GetFileName(patch) + "\"" : "")}:\n\n{e.Message}");
             return false;
         }
+        AutoSelectDevices(); // AppCommands.Input.cs
         session.Settings.AddRecent(path, patch);
         if (patch != null) session.Settings.RememberPatched(path, patch, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
         else LibraryText.RecordPlayed(session.Settings, path);
@@ -254,7 +255,21 @@ sealed partial class AppCommands(AppSession session, IAppUi ui)
             case Hotkey.Screenshot or Hotkey.ScreenshotFiltered: Screenshot(); break;
             case Hotkey.CloseGame: CloseGame(); break;
             case Hotkey.LoadAutoState: LoadAutoState(); break;
+            case Hotkey.CycleTurboRate:
+                int at = Array.IndexOf(InputSetup.TurboRates, session.Settings.TurboRate);
+                SetTurbo(InputSetup.TurboRates[(at + 1) % InputSetup.TurboRates.Length]);
+                break;
             case Hotkey.SwitchDiskSide: if (Host.DiskSides > 0) Host.NextDiskSide(); break;
+            case Hotkey.ToggleFrameCounter: ToggleOsd(NesCore.OsdItems.FrameCounter); break;
+            case Hotkey.ToggleLagCounter: ToggleOsd(NesCore.OsdItems.LagCounter); break;
+            case Hotkey.ToggleInputDisplay: ToggleOsd(NesCore.OsdItems.InputDisplay); break;
+            case Hotkey.ToggleRerecordCount: ToggleOsd(NesCore.OsdItems.Rerecords); break;
+            case Hotkey.ToggleMovieMode: ToggleOsd(NesCore.OsdItems.MovieMode); break;
+            case Hotkey.ToggleInputDisplayMode:
+                var io = session.Settings.InputDisplay;
+                SetInputDisplay(io with { Mode = io.Mode == NesCore.InputDisplayMode.Text ? NesCore.InputDisplayMode.Diagram : NesCore.InputDisplayMode.Text });
+                if ((session.Osd & NesCore.OsdItems.InputDisplay) == 0) ToggleOsd(NesCore.OsdItems.InputDisplay); // switching the look shows it
+                break;
             case Hotkey.FastForward or Hotkey.Rewind or Hotkey.VsCoin1 or Hotkey.VsCoin2 or Hotkey.VsService or Hotkey.Microphone or Hotkey.PokemonMiniShake:
                 break; // held: the emulation thread reads them
             default: ui.Status(h + ": not in the cross-platform app yet"); break;
