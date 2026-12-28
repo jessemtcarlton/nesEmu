@@ -63,7 +63,7 @@ using NesCore;
 //   NesTest keyboardtest                                           (emulated keyboards: typing, bindings, movies, netplay, display, Lua; KeyboardTest.cs)
 //   NesTest mediatest                                              (removable media: commands, bay, overlays, states, sets, CD images and CHD; MediaTest.cs)
 //   NesTest chdverify <file.chd|dir>... [--extract <dir>]          (decode every hunk of CHDs, check CRCs and SHA-1s, speed; ChdVerify.cs)
-//   NesTest scdprobe <disc> [--bios builtin|dir] [--frames n] [--trace f] [--dump hex]   (where a Sega CD disc stops; ScdProbe.cs)
+//   NesTest scdprobe <disc> [--bios builtin|dir] [--frames n] [--trace f] [--romdiff hex] [--wmap] ...  (where a Sega CD disc stops; ScdProbe.cs)
 //   NesTest scdromcall <disc> <bios dir> <hex addr> [--frames n] [--a1 hex ...]         (a black-box call of a boot ROM routine on an original BIOS; ScdProbe.cs)
 //   NesTest scdref <cue> <bios dir> <out dir> [--frames n] [--at f,f] [--press f] [--side ref|ours|both] [--cdd]   (Sega's BIOS on the reference core and BeamRacer side by side; ScdRef.cs)
 //   NesTest cbmdisktest [--sets <dir>] [--rom <1541 zip>]           (Commodore disks: GCR, D64/G64/NIB, CBM DOS, virtual drive and 1541 on the IEC bus)

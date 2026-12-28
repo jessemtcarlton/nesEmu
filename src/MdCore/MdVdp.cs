@@ -226,9 +226,16 @@ public sealed partial class MdVdp
 
     // ---------------------------------------------------------------- control port
 
+    /// <summary>Debug hook: each word written to the control port (NesTest scdprobe --romdiff).</summary>
+    [NonState] public Action<ushort>? ControlTrace;
+
+    /// <summary>Debug hook: each word written to the data port (NesTest scdprobe --romdiff counts them).</summary>
+    [NonState] public Action<ushort>? DataTrace;
+
     /// <summary>A word written to the control port at master clock <paramref name="now"/>.</summary>
     public void WriteControl(ushort w, long now)
     {
+        ControlTrace?.Invoke(w);
         RunDma(now);
         if (_pending)
         {
@@ -261,6 +268,7 @@ public sealed partial class MdVdp
     /// <paramref name="now"/> when the FIFO is full during the picture).</summary>
     public long WriteData(ushort w, long now)
     {
+        DataTrace?.Invoke(w);
         RunDma(now);
         _pending = false;
         long resume = FifoPush(now, (_code & 0x0F) == 0x1 ? 2 : 1);

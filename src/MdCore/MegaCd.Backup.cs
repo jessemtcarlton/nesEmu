@@ -30,8 +30,12 @@ public sealed partial class MegaCd
         if (_cartRam.Length != size) { _cartRam = new byte[size]; Array.Fill(_cartRam, (byte)0); }
     }
 
+    /// <summary>Debug hook: each main-CPU access to the RAM cartridge's area (address, true for a write; NesTest scdprobe).</summary>
+    [NonState] public Action<uint, bool>? CartRamTrace;
+
     ushort ReadCartRam(uint a)
     {
+        CartRamTrace?.Invoke(a, false);
         if (_cartRam.Length == 0) return 0xFFFF;
         if (a < 0x500000) return (ushort)(0xFF00 | (System.Numerics.BitOperations.Log2((uint)_cartRam.Length) - 13)); // size code: 8 KB << n
         if (a >= 0x7FFFFE) return (ushort)(0xFF00 | (_cartWrite ? 1 : 0));
@@ -41,6 +45,7 @@ public sealed partial class MegaCd
 
     void WriteCartRam(uint a, byte v, int byteMask)
     {
+        CartRamTrace?.Invoke(a, true);
         if (_cartRam.Length == 0 || (byteMask & 1) == 0) return;
         if (a >= 0x7FFFFE) { _cartWrite = (v & 1) != 0; return; }
         if (_cartWrite && a >= 0x600000 && a < 0x700000) _cartRam[(a - 0x600000) >> 1 & (_cartRam.Length - 1)] = v;

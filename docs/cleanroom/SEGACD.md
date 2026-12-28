@@ -205,11 +205,47 @@ watched, and what is written here is what they showed (unverified on hardware).
     Right Left Down Up, 1 = pressed; FFFE22h-FFFE23h the same for pad 2 (A5 ends at FFFE24h, A6 at A10005h, D6 and D7 0).
   - **2D8h / 2DCh** (Panic!): bit 6 of VDP register 1 set / cleared, in the register and in FFFDB7h (the low byte of the
     word 81xxh in a copy of the register words at FFFDB4h).
-  - **2B0h** (Dune): the 19 words at A1 (8000h-92xxh) written to the copy at FFFDB4h and to the VDP; A1 ends after them,
-    D0 = 0, D1 the last word. **2ACh** (Panic!, Formula One): the same from a table of the BIOS's own (A1 ends at 0AB6h).
-    The built-in table is the register copy Sega's BIOS left at FFFDB4h at the IP's start (8004h 8124h 8230h 8334h 8407h
-    855Ch, 0, 8700h, 0, 0, 8A00h 8B00h 8C81h 8D2Fh, 0, 8F02h 9011h 9100h 9200h; the zero words are kept in the copy and not
-    written to the VDP, an assumption).
+  - **2B0h** (Dune, Formula One; corrected 2026-12-28): the register words at A1 are written to the VDP while the next word
+    has bit 15 set; A1 ends at the first word that has not (Formula One's lists of 14, 8 and 5 words moved A1 by 1Ch, 10h and
+    0Ah), D0 = 0, D1 the last word written. Registers 0-18 also go to their own place in the copy at FFFDB4h (two bytes a
+    register; the bytes that changed were those of the registers written). The first reading (19 words, zero words kept in
+    the copy) was wrong: on Formula One's third list it read past the list into game code and wrote a CRAM address. **2ACh**
+    (Panic!, Formula One): the same from a table of the BIOS's own (A1 ends at 0AB6h). The built-in table holds the words of
+    the register copy Sega's BIOS left at FFFDB4h at the IP's start (8004h 8124h 8230h 8334h 8407h 855Ch 8700h 8A00h 8B00h
+    8C81h 8D2Fh 8F02h 9011h 9100h 9200h), then a 0.
+  - **The VDP register copy at the IP's start** (2026-12-28; `scdprobe --mapat FF0584-FF0600` on Keio Flying Squadron,
+    Panic! and Dune compares FFFDB4h-FFFDD9h with the built-in table and prints counts and bits only): 18 of the 19 words as
+    the table, register 1's copy with the display on (64h). The built-in BIOS now leaves that copy (register 1 = 8164h) when
+    it starts the IP. The routines that write register 1 put it back from this copy; with the copy zero (before) Keio Flying
+    Squadron's 2A0h call left the display and the vertical interrupt off and the game stopped on a black screen.
+  - **2CCh** (Panic!): D2 + 1 rows of D1 + 1 words from A1 to the VDP, each row at the command in D0, which moves on by
+    800000h (80h bytes, a 64-cell plane row) a row; A1 kept (one long pushed), D0 past the last row, D2 and D5 FFFFh.
+    **2C4h** (Panic!, 11 calls): the same with A1 left after the block, D3 the column counter, A5 and A6 the data and control
+    ports.
+  - **2D4h** (Panic!, Formula One): a 68000-to-VRAM DMA of D2 words from D1 to the address of the command in D0: register 15
+    = 2, register 1's copy with the DMA bit, registers 20 and 19 the length, 22, 21 and 23 the source + 2 in words (the VDP
+    reads Word RAM a word late), the command with its DMA bit, register 1 from the copy, the command again without the bit,
+    then two words written through the data port (`--romdiff` counts data-port writes; the VRAM ranges that changed are found
+    in Word RAM at the source), register 15 = 2. D1 ends as the swapped word source, D3 as registers 22's and 23's words, A6
+    C00004h. **2D0h** (Keio Flying Squadron, its source in work RAM): the same without the + 2, without register 15 and
+    without the data words.
+  - **2BCh** (Formula One): a VRAM fill by DMA of D1 + 1 bytes with 0 from the address of the command in D0 (register 15 = 1,
+    register 1's copy with DMA, the length, register 23 = 80h, the command with its DMA bit, a 0 written, the fill waited for,
+    register 1 back, register 15 = 2). **2A0h** (Panic!, Dune, Keio Flying Squadron): CRAM colour 0 and the 40 VSRAM words
+    cleared, then 2BCh's fill of all of VRAM (D0 40000080h, D1 FFFFh at the return); under Sega's BIOS it took up to six
+    frames with the display on. **2A8h** (Panic!): VSRAM cleared, D0 40000010h. **2B8h** (Formula One): D1 + 1 zero words
+    at the command in D0 (D1 7FFFh cleared VRAM).
+  - **378h** (Panic!): FFFDE0h-FFFDE3h get 0019h and D1's low word (D3 ends as that long), D0's low byte FFh. What the 19h
+    asks of the sub CPU is not known.
+  - **2E4h** (Keio Flying Squadron) and **2E8h** (Panic!, Formula One, Keio Flying Squadron; each frame): a palette buffer
+    at FFFB80h (64 colours) and a mark at FFFE29h. 2E4h reads a word at A1, the first colour (high byte) and the count - 1
+    (low byte), copies the colours to the buffer from that colour on and sets FFFE29h to 1; A1 ends past the colours, D0
+    0000FFFFh. Shown with `scdromcall 2E4` on lists of our own (headers 000Fh, 0203h, 1001h, 2000h, 0000h: A1 moved by 22h,
+    0Ah, 06h and 04h, the colours landing at FFFB80h + 2 x the first colour). 2E8h, when FFFE29h is set, sends the 64
+    colours to CRAM by DMA (register 1's copy with DMA, length 40h, source FFFB80h, the CRAM command C0000080h, register 1
+    back, C0000000h again and colour 0 written through the data port) and clears FFFE29h; D4 ends 81xxh, A4 C00004h.
+    With FFFE29h clear it changes nothing, as Panic!'s calls showed. Formula One's vertical interrupt calls it every frame
+    and fades its title in this way.
   - **FFFDAEh** (the jump table slot; Snatcher, Shining Force CD, Eye of the Beholder, Wing Commander, Rise of the Dragon
     call it with JSR): with D0 = 0 (BRMINIT's number), A0 a work area and A1 a 12-byte buffer, Sega's BIOS ran for about 30
     frames, wrote tables into the work area and the buffer, and returned with carry set and D0 = D1 = 0; D0 = 2 returned the
@@ -220,12 +256,12 @@ watched, and what is written here is what they showed (unverified on hardware).
     then reports its internal backup RAM unformatted and offers to go on without saves). Before, the slot held an RTE and the
     games crashed.
 - **Other entries (280h-3FFh)**: the built-in BIOS answers them with a line-A opcode and returns at once, as if empty
-  (`scdprobe` lists the ones called: 2A0h, 2A8h, 2B8h, 2BCh, 2C4h, 2CCh, 2D0h, 2D4h, 2E4h, 2E8h seen on the discs above). 300h-
-  33Fh hold the built-in BIOS's own RTE, 308h and default vertical interrupt. Seen under Sega's BIOS but not built: 2A0h (Dune:
-  six frames, a DMA command 40000080h in D0 and VDP register 17 written), 2CCh and 2D4h (VDP writes with DMA register values
-  in D3), 2E8h (Panic! calls it every frame; no change seen).
+  (`scdprobe` lists the ones a disc calls). 300h-33Fh hold the built-in BIOS's own RTE, 308h and default vertical interrupt.
+  With the routines above no disc of the collection calls an entry the built-in BIOS lacks in its first 30 s (scdprobe's
+  survey, 2026-12-28).
 
-The built-in BIOS checks these in `segacdtest` (`BootRoutines`): each routine's words after a call, and an unknown entry returning.
+The built-in BIOS checks these in `segacdtest` (`BootRoutines`, `BootVdpRoutines`): each routine's effects after a call, and an
+unknown entry returning; each check was seen to fail with its routine broken.
 
 ## Learned from commercial discs
 
@@ -238,6 +274,21 @@ The discs of the user's collection (read-only, never copied) were looked at as d
   run of disc bytes from 200h to the end of the header's IP area, loaded at FF0000h. The built-in BIOS had loaded only the
   header's area (from 800h), so every commercial disc started on zeros and stopped; BeamRacer's own test disc puts its IP at
   200h and did not show it.
+- **32 KB of IP, and Word RAM 1M when the SP starts** (fixed 2026-12-28): Time Gal, Sol-Feace and Road Avenger stopped on
+  their first screen under the built-in BIOS with bad Word RAM contents. `scdprobe --wmap` (a map of which disc sectors and
+  offsets are found in work RAM and Word RAM, no contents printed) under Sega's BIOS showed two things. Work RAM FF0000h-FF7FFFh
+  holds the disc's bytes 200h-81FFh, past the IP area every header names (800h + 800h): these games run code from there that
+  the header lists as the SP's. And just before the SP starts Sega's BIOS writes 05h to FF8003h (1M, RET 1) with WP 2Ah;
+  the three games' sub CPUs CDCTRN their main program to 0C0000h (1M's bank) before they set a mode. A survey of the
+  collection (`scdprobe` at the IP's first instruction) found 37 discs in 2M with RET 1 at that point (their SP had switched
+  already), 22 in 1M with RET 1, Night Trap and Prize Fighter in 1M with RET 0. The built-in BIOS now loads the 32 KB and
+  starts with 1M, RET 1 and WP 2Ah; BeamRacer's test disc's SP sets 2M itself.
+- **The main CPU's DMNA in 1M mode, then 2M** (2026-12-28, an assumption fitted to one game; unverified on hardware): with the
+  1M start Rise of the Dragon hung. Its main CPU writes DMNA 1 (A12003h) while Word RAM is still 1M, then its sub CPU writes
+  00h to FF8003h (2M, RET 0) and waits for Word RAM to be its own (DMNA 1, RET 0). Under Sega's BIOS the same game goes on
+  (`scdprobe` traces). The Hardware Manual's scan describes DMNA and RET for each mode, not a switch between them. BeamRacer
+  now keeps the main CPU's last DMNA bit when written in 1M mode, and a switch to 2M with RET 0 after it gives Word RAM to the
+  sub CPU (`MegaCd.WriteMemoryMode`).
 - **The IP runs with interrupts enabled** (fixed 2026-12-22): Sonic CD's IP code from disc 784h installs its vertical
   interrupt handler at FFFD08h, sets A12006h and then waits on a flag its handler sets, and nowhere lowers the 68000's
   interrupt mask; The Terminator's IP waited for ever with the mask at 7. So the IP is entered with SR = 2000h.
