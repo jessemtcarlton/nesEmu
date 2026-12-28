@@ -32,6 +32,9 @@ public sealed partial class Minx
     /// <summary>The last instruction wrote NB or SC: interrupts wait one instruction (S1C88 manual 3.5.3).</summary>
     public bool IrqInhibit;
 
+    /// <summary>The Lua hook (NesCore.Scripting); null when no script hooks this processor.</summary>
+    [NonState] public NesCore.Scripting.ScriptCpuHook? Script;
+
     /// <summary>The highest interrupt priority level requested now (0 = none, 1-3), and its vector number; set by the console.</summary>
     [NonState] public int IrqLevel;
     [NonState] public int IrqVector;
@@ -82,8 +85,16 @@ public sealed partial class Minx
         return (ushort)(lo | Fetch8() << 8);
     }
 
-    byte Read8(uint a) => _pm.CpuRead(a & 0xFFFFFF);
-    void Write8(uint a, byte v) => _pm.CpuWrite(a & 0xFFFFFF, v);
+    byte Read8(uint a)
+    {
+        byte v = _pm.CpuRead(a & 0xFFFFFF);
+        return Script is { Access: true } s ? (byte)s.Read(a & 0xFFFFFF, v) : v;
+    }
+    void Write8(uint a, byte v)
+    {
+        if (Script is { Access: true } s) s.Write(a & 0xFFFFFF, v);
+        _pm.CpuWrite(a & 0xFFFFFF, v);
+    }
 
     /// <summary>A 16-bit read: low byte first, the high byte at the next address of the same page.</summary>
     ushort Read16(uint a)
@@ -137,6 +148,7 @@ public sealed partial class Minx
         else
         {
             IrqInhibit = false;
+            if (!Halted) Script?.Exec(PhysicalPC); // Lua exec hooks (NesCore.Scripting), at the physical address
             c = Halted ? 16 : Execute(Fetch8());
         }
         Cycles += c;

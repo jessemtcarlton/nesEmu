@@ -43,6 +43,8 @@ public sealed class PluginConsoleCore : ICartridgeCore, IBiosCore, IDisposable
 
     /// <summary>The platform.</summary>
     public PlatformEntry Platform => _entry;
+    /// <summary>The plugin core's Lua services (processors, hooks, ROM, video state), when it offers them.</summary>
+    public Scripting.IScriptCore? ScriptCore => _core as Scripting.IScriptCore;
     /// <summary>The plugin's core (tests), or null before the first load.</summary>
     public IPlatformCore? Inner => _core;
     /// <summary>The plugin threw: the game is stopped (<see cref="FaultMessage"/> says why).</summary>

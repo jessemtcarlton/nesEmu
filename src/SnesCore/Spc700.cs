@@ -47,6 +47,7 @@ public sealed partial class Spc700
         if (Halted) { _bus.Idle(); return; }
         StepHook?.Invoke();
         Debug?.Exec(PC);
+        Script?.Exec(PC);
         Execute(Fetch());
     }
 
@@ -66,11 +67,13 @@ public sealed partial class Spc700
     {
         byte v = _bounded ? BoundedRead(a) : _bus.Read((ushort)a);
         if (Debug is { WatchesAccess: true } d) d.Access(a & 0xFFFF, v, false);
+        if (Script is { Access: true } s) v = (byte)s.Read(a & 0xFFFF, v);
         return v;
     }
     void Write(int a, byte v)
     {
         if (Debug is { WatchesAccess: true } d) d.Access(a & 0xFFFF, v, true);
+        if (Script is { Access: true } s) s.Write(a & 0xFFFF, v);
         if (_bounded) BoundedWrite(a, v); else _bus.Write((ushort)a, v);
     }
     void Idle() { if (_bounded) BoundedIdle(); else _bus.Idle(); }

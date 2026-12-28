@@ -26,6 +26,9 @@ public sealed partial class Mos6502
 
     public byte A, X, Y, S, P;
     public ushort PC;
+    /// <summary>The Lua hook (NesCore.Scripting); null when no script hooks this processor. Every bus read is reported (opcode
+    /// and dummy reads too), as on the NES.</summary>
+    [NonState] public NesCore.Scripting.ScriptCpuHook? Script;
     /// <summary>The maskable interrupt line, active when true (the OR of the devices that pull /IRQ low).</summary>
     public bool IrqLine;
     /// <summary>The non-maskable interrupt line, active when true; going active is latched as <see cref="NmiPending"/>.</summary>
@@ -122,6 +125,7 @@ public sealed partial class Mos6502
         }
         else
         {
+            Script?.Exec(PC); // Lua exec hooks (NesCore.Scripting)
             Execute(Fetch());
         }
         return (int)(Cycles - start);
@@ -140,12 +144,13 @@ public sealed partial class Mos6502
         Cycles++;
         byte v = _bus.Read(address);
         Poll();
-        return v;
+        return Script is { Access: true } s ? (byte)s.Read(address, v) : v;
     }
 
     void Write(ushort address, byte value)
     {
         Cycles++;
+        if (Script is { Access: true } s) s.Write(address, value);
         _bus.Write(address, value);
         Poll();
     }

@@ -36,6 +36,8 @@ public sealed partial class V810
     public uint Sr29, Sr31;
     /// <summary>CPU cycles since power on.</summary>
     public long Cycles;
+    /// <summary>The Lua hook (NesCore.Scripting); null when no script hooks this processor.</summary>
+    [NonState] public NesCore.Scripting.ScriptCpuHook? Script;
     /// <summary>HALT is waiting for an interrupt.</summary>
     public bool Halted;
     /// <summary>A fatal exception stopped the CPU until reset.</summary>
@@ -89,6 +91,7 @@ public sealed partial class V810
                 Cycles += 4;
                 continue;
             }
+            Script?.Exec(PC & 0x07FFFFFF); // Lua exec hooks (NesCore.Scripting)
             Execute();
         }
     }

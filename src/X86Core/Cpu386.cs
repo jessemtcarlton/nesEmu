@@ -50,6 +50,8 @@ public sealed partial class Cpu386
     public int Cpl;
     /// <summary>Clocks run since power on.</summary>
     public long Cycles;
+    /// <summary>The Lua hook (NesCore.Scripting); null when no script hooks this processor.</summary>
+    [NonState] public NesCore.Scripting.ScriptCpuHook? Script;
     /// <summary>The INTR line from the interrupt controller (level, sampled at instruction boundaries while IF is set).</summary>
     public bool Intr;
     /// <summary>HLT is waiting for an interrupt.</summary>
@@ -185,6 +187,7 @@ public sealed partial class Cpu386
         _startEip = Eip; _startEsp = Regs[ESP]; _startFlags = Eflags;
         _noTrap = false;
         StepHook?.Invoke();
+        Script?.Exec(SegBase[CS] + Eip); // Lua exec hooks (NesCore.Scripting), at linear addresses
         try
         {
             Execute();

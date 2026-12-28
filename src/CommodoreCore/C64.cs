@@ -21,6 +21,8 @@ public sealed partial class C64 : CbmMachine, IMos6502Bus, IVicIIBus
     public readonly IecBus Iec = new();
     public readonly VirtualDrive Drive8 = new(8);
     public Drive1541? TrueDrive;
+    /// <summary>The true drive's 6502 for Lua (CbmMachine.Scripting.cs) while it is on.</summary>
+    protected override Drive1541? ScriptDrive => UseTrueDrive ? TrueDrive : null;
     [NonState] readonly bool _pal;
     [NonState] byte[] _kernal = [], _basic = [], _chargen = [];
     [NonState] byte[]? _driveRom;
