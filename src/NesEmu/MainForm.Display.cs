@@ -342,8 +342,7 @@ public sealed partial class MainForm
         try
         {
             Directory.CreateDirectory(Settings.ScreenshotDir);
-            string name = string.Concat(Host.RomName.Select(c => Array.IndexOf(Path.GetInvalidFileNameChars(), c) >= 0 ? '_' : c));
-            string path = Path.Combine(Settings.ScreenshotDir, $"{name}_{DateTime.Now:yyyyMMdd_HHmmss_fff}{(filtered ? "_filtered" : "")}.png");
+            string path = LibraryText.ScreenshotPath(Host.RomName, filtered); // the name the library's preview reads back
             if (filtered)
             {
                 var px = _display.CaptureFilteredWithOverlay(_settings.LuaScreenshotOverlay, out int w, out int h);

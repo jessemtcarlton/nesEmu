@@ -36,7 +36,15 @@ sealed class MainWindow : Window, IAppUi
         // as the Windows app shows them; Status posts to the UI thread, so the emulation thread may raise them
         session.Host.Notice += Status;
         session.Host.Error += Status;
-        Closed += (_, _) => { session.Host.Notice -= Status; session.Host.Error -= Status; }; // the host outlives this window
+        MenuBuilder.Hint += MenuHint;
+        Closed += (_, _) => { session.Host.Notice -= Status; session.Host.Error -= Status; MenuBuilder.Hint -= MenuHint; }; // the host outlives this window
+        // a game or a patch dropped on the window (MainForm.Patch.cs's rule: AppCommands.OpenDropped)
+        DragDrop.SetAllowDrop(this, true);
+        AddHandler(DragDrop.DropEvent, (_, e) =>
+        {
+            var files = e.DataTransfer.TryGetFiles()?.Select(f => f.TryGetLocalPath()).OfType<string>().ToList();
+            if (files is { Count: > 0 }) _ = _commands.OpenDropped(files);
+        });
         _view = new GameView(session);
         Title = "BeamRacer (cross-platform preview)";
         Width = 800;
@@ -65,6 +73,7 @@ sealed class MainWindow : Window, IAppUi
             _timer.Start();
             _view.Focus();
             if (_startupGame != null) _commands.OpenGame(_startupGame);
+            else if (session.Settings.Library.ShowOnStartup && session.Settings.Library.EffectiveFolder != null) ShowLibrary(); // as the Windows app at start
         };
         Closing += (_, _) =>
         {
@@ -109,6 +118,9 @@ sealed class MainWindow : Window, IAppUi
         if (_menu.IsOpen) return;
         if (!repeat && vk > 0 && MatchHotkey(vk, e.KeyModifiers) is int h and >= 0) { _commands.RunHotkey((Hotkey)h); e.Handled = true; return; }
         if (!repeat && e.Key == Key.F1 && e.KeyModifiers == KeyModifiers.None) { ShowHelp(ContextHelp.TopicFor(this)); e.Handled = true; return; } // as the Windows app: a hotkey bound to F1 wins
+        // the menu shortcuts that are not hotkeys (the Windows app's ShortcutKeys)
+        if (!repeat && e.Key == Key.O && e.KeyModifiers == KeyModifiers.Control) { OpenGameDialog(); e.Handled = true; return; }
+        if (!repeat && e.Key == Key.O && e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift)) { ShowLibrary(); e.Handled = true; return; }
         // a game's keys must not move the focus or open the menu (Alt, F10, arrows, Tab)
         if (_session.Host.IsLoaded) e.Handled = true;
     }
@@ -203,7 +215,20 @@ sealed class MainWindow : Window, IAppUi
         }
     }
 
-    public void ShowLibrary() => new LibraryWindow(_session, _commands).Show(this);
+    LibraryWindow? _library;
+
+    /// <summary>One library window: brought to the front when it is open.</summary>
+    public void ShowLibrary(bool systemsIfMany = false)
+    {
+        if (_library != null) _library.Activate();
+        else
+        {
+            _library = new LibraryWindow(_session, _commands);
+            _library.Closed += (_, _) => _library = null;
+            _library.Show(this);
+        }
+        if (systemsIfMany) _library.ShowSystemsIfMany();
+    }
 
     HelpWindow? _help;
 
@@ -225,5 +250,35 @@ sealed class MainWindow : Window, IAppUi
 
     public void Exit() => Close();
 
-    public void Status(string text) => Dispatcher.UIThread.Post(() => _status.Text = text);
+    string _statusText = "";
+
+    public void Status(string text) => Dispatcher.UIThread.Post(() => _status.Text = _statusText = text);
+
+    /// <summary>A menu item's description in the status line while the pointer is on it; the last message comes back after.</summary>
+    void MenuHint(string? text) => _status.Text = text ?? _statusText;
+
+    public void Warn(string title, string text) => _ = Dialogs.Tell(this, title, text);
+
+    public Task<bool> Ask(string title, string text) => Dialogs.Ask(this, title, text, "Yes");
+
+    public async Task<string?> PickFile(string title, IReadOnlyList<(string Name, string[] Patterns)> types, string? folder)
+    {
+        try
+        {
+            var start = folder != null && Directory.Exists(folder) ? await StorageProvider.TryGetFolderFromPathAsync(folder).ConfigureAwait(true) : null;
+            var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                Title = title,
+                AllowMultiple = false,
+                SuggestedStartLocation = start,
+                FileTypeFilter = types.Select(t => new FilePickerFileType(t.Name) { Patterns = t.Patterns }).ToList(),
+            }).ConfigureAwait(true);
+            return files.Count > 0 ? files[0].TryGetLocalPath() : null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            Status(title + ": " + e.Message);
+            return null;
+        }
+    }
 }

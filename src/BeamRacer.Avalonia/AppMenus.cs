@@ -19,10 +19,12 @@ static partial class AppMenus
         bool Loaded() => host.IsLoaded;
 
         var file = new MenuNode { Text = "_File" };
-        file.Items.Add(new MenuNode { Text = "_Open game…", Click = () => c.Ui.OpenGameDialog() });
+        file.Items.Add(new MenuNode { Text = "_Open game…", Click = () => c.Ui.OpenGameDialog(), Shortcut = () => "Ctrl+O", Description = "Open a game, a disc image or a music file." });
         file.Items.Add(new MenuNode { Text = "Open an Atari computer _cartridge (.rom / .bin)…", Click = () => c.Ui.OpenGameDialog(ConsoleSystem.Atari8Bit) });
-        file.Items.Add(new MenuNode { Text = "_Library…", Click = c.Ui.ShowLibrary });
-        file.Items.Add(new MenuNode { Text = "_Close game", Click = c.CloseGame, Enabled = Loaded, Shortcut = () => Key(Hotkey.CloseGame) });
+        file.Items.Add(new MenuNode { Text = "_Patch", Dynamic = () => PatchItems(c) });
+        file.Items.Add(new MenuNode { Text = "_Library…", Click = () => c.Ui.ShowLibrary(), Shortcut = () => "Ctrl+Shift+O", Description = "Your games by system, with favourites, recent games and box art." });
+        file.Items.Add(new MenuNode { Text = "_Recent games", Dynamic = () => RecentItems(c) });
+        file.Items.Add(new MenuNode { Text = "_Close game", Click = () => c.CloseGame(), Enabled = Loaded, Shortcut = () => Key(Hotkey.CloseGame) });
         file.Items.Add(MenuNode.Separator());
         file.Items.Add(new MenuNode { Text = "_Save state", Click = c.SaveState, Enabled = Loaded, Shortcut = () => Key(Hotkey.SaveState) });
         file.Items.Add(new MenuNode { Text = "L_oad state", Click = c.LoadState, Enabled = Loaded, Shortcut = () => Key(Hotkey.LoadState) });
@@ -133,6 +135,73 @@ static partial class AppMenus
         help.Items.Add(new MenuNode { Text = "BeamRacer _help…", Click = () => c.Ui.ShowHelp(""), Shortcut = () => "F1" }); // HelpWindow.cs, offline
         help.Items.Add(new MenuNode { Text = "_About BeamRacer", Click = () => c.Ui.Status($"{NesCore.BuildInfo.Line}, cross-platform preview on {Environment.OSVersion.Platform}, {s.Host.AudioInfo}") });
         return [file, emu, view, tools, help];
+    }
+
+    /// <summary>File &gt; Recent games: the last ten games (a patched game by its name), 1-9 as access keys, then Clear the list.</summary>
+    static List<MenuNode> RecentItems(AppCommands c)
+    {
+        var list = new List<MenuNode>();
+        int n = 0;
+        foreach (var (rom, patch, label, exists) in c.RecentGames())
+        {
+            string r = rom;
+            string? p = patch;
+            n++;
+            list.Add(new MenuNode
+            {
+                Text = (n <= 9 ? "_" + n + " " : "") + label.Replace("_", "__", StringComparison.Ordinal) + (exists ? "" : " - missing"),
+                Enabled = () => exists, Click = () => c.OpenGame(r, null, p),
+                Description = Clip(p == null ? r : Path.GetFileName(r) + " patched with " + Path.GetFileName(p)),
+            });
+        }
+        if (list.Count > 0)
+        {
+            list.Add(MenuNode.Separator());
+            list.Add(new MenuNode { Text = "_Clear the list", Click = c.ClearRecent, Description = "Forgets the recent games; the files stay where they are." });
+        }
+        return list;
+    }
+
+    /// <summary>A path cut to a menu description's length (the start dropped: the file name matters most).</summary>
+    static string Clip(string path) => path.Length <= 90 ? path : "…" + path[^89..];
+
+    /// <summary>File &gt; Patch: apply a patch (or open a game with one), remove it, the remembered patches of the running game.</summary>
+    static List<MenuNode> PatchItems(AppCommands c)
+    {
+        var host = c.Session.Host;
+        bool loaded = c.CanPatch;
+        var list = new List<MenuNode>
+        {
+            new()
+            {
+                Text = loaded ? "_Apply a patch…" : "Open a game with a _patch…", Click = () => _ = c.ApplyPatchDialog(),
+                Description = loaded ? "Play this game with an IPS, UPS or BPS patch; it keeps its own saves." : "Choose the game, then the patch (IPS, UPS or BPS).",
+            },
+            new()
+            {
+                Text = "_Remove the patch" + (host.PatchPath != null ? " (" + Path.GetFileName(host.PatchPath).Replace("_", "__", StringComparison.Ordinal) + ")" : loaded ? " - no patch applied" : " - open a game first"),
+                Enabled = () => loaded && host.PatchPath != null, Click = () => _ = c.RemovePatch(),
+                Description = "Restarts the game without its patch, with the unpatched game's saves.",
+            },
+        };
+        var known = c.RememberedPatches();
+        if (known.Count > 0)
+        {
+            list.Add(MenuNode.Separator());
+            list.Add(new MenuNode { Text = "Remembered patches of this game:", Enabled = () => false });
+            foreach (var (g, current, exists) in known)
+            {
+                string patch = g.Patch;
+                list.Add(new MenuNode
+                {
+                    Text = g.Name.Replace("_", "__", StringComparison.Ordinal) + (exists ? "" : " - patch missing"), Checked = () => current, Enabled = () => exists,
+                    Click = () => { if (!current) _ = c.ApplyPatch(patch); }, Description = Clip(patch),
+                });
+            }
+        }
+        list.Add(MenuNode.Separator());
+        list.Add(new MenuNode { Text = "Tip: drop a patch file on the window to apply it", Enabled = () => false });
+        return list;
     }
 
     /// <summary>Emulation &gt; Atari computers: model, video standard and OS, as the Windows app's MainForm.Atari8.cs (choosing the

@@ -99,9 +99,9 @@ unverified until someone runs it), **shared** (works through the shared host wit
 | Open a game from a file dialog (file types from the registered platforms: every system, plugins, .chd and the other CD images, .zip) | built (the selftest checks the type list) |
 | Open a raw Atari computer cartridge (.rom / .bin) | built (File > Open an Atari computer cartridge...) |
 | Open a game from the command line (`BeamRacer.Avalonia game.nes`) | built |
-| Library: scan, cache, filter, play | built (the scan and cache code is the shared library code, tested by `libtest`) |
-| Library: box art, favourites, systems sidebar, firmware box, patches | no |
-| Recent files menu | no (opening a game records it in `RecentFiles`, as the Windows app does) |
+| Library: scan, cache, filter, play | done (selftest on a folder of its own: the scan, search, sort, Enter / double click; the scan and cache code is the shared library code, tested by `libtest`) |
+| Library: box art, favourites, systems sidebar, firmware box, patches | done (selftest: the Systems view's tiles with a firmware-only system, the system filter, the BIOS / firmware section, region and mapper filters, Favourites / Recent / All and folder views, Ctrl+1 to Ctrl+9, Ctrl+D, Esc, sortable columns, the preview from a screenshot, the right-click menu, a patched game's own entry, every tooltip; the box art download is the shared `BoxArtCache`, unverified here: the selftest never goes online) |
+| Recent files menu | done (File > Recent games, a patched game by its name, Clear the list; a missing game warns and leaves the list; selftest) |
 | Every built-in core | shared; selftest-checked: NES, Game Boy, Mega Drive, PC Engine, Super NES, Game Boy Advance |
 | Plugin platforms (built-in Atari plugin, plugin DLLs) | shared; the selftest checks that the Atari platforms are registered and runs the Atari 2600. Plugin DLLs load with no trust prompt (the Plugins dialog is missing): only plugins already allowed in the settings run. |
 | Firmware (BIOS) and model / region choices from the settings | shared (`HostStartup.ApplyFirmwareChoices`, `AppSession.ApplySettings`); no dialogs to pick files |
@@ -174,7 +174,7 @@ unverified until someone runs it), **shared** (works through the shared host wit
 | RetroAchievements | no (the session is shared; the login and lists are missing) |
 | Lua scripting | partly: Tools > Run a Lua script…, Restart, Stop (no editor or console window) |
 | Debugger, memory / pattern / nametable viewers, RAM search, cheats, CDL | no |
-| Patches (IPS / BPS / UPS) | no |
+| Patches (IPS / BPS / UPS) | done (File > Patch: apply, open a game with a patch, remove, the remembered patches of the game, the battery-save copy question, a patch dropped on the window; selftest opens a game with an IPS patch and removes it) |
 | Pocket Camera, Game Boy sensors | no camera (`NoCamera`); tilt from the controller only |
 | Windows toasts | Windows-only; an SDL or desktop notification later |
 | Themes, translations of the "Night Drive" look | Fluent dark theme for now |

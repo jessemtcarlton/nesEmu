@@ -22,7 +22,7 @@ namespace BeamRacer.CrossPlatform;
 /// context targets, F1, Back and Forward, the keyboard walk through links, the search hint), the library and the main window.
 /// Exit code 0 = every check passed. Never drives the screen or the GPU.
 /// </summary>
-static class SelfTest
+static partial class SelfTest
 {
     static int _fail, _heard;
 
@@ -41,6 +41,7 @@ static class SelfTest
         CaptureAudio? capture = null;
         using var session = AppSession.Create(testRun: true, audio: rate => capture = new CaptureAudio(new SdlAudio(rate)));
         var host = session.Host;
+        session.Settings.Library.ShowOnStartup = false; // the main window's shot must not open (and scan) a real library folder
         Console.WriteLine("selftest: audio " + host.AudioInfo);
         Check(capture != null && capture.Available, "SDL audio stream open (dummy driver)");
         session.Platform.Controllers.Poll();
@@ -62,7 +63,8 @@ static class SelfTest
         Check(lib.Files.Count > 20 && lib.Page(NesCore.Help.HelpLibrary.Home) != null && lib.Contents.Count == 3 && lib.Search("rewind").Count > 0,
             $"help: {lib.Files.Count} embedded files, {lib.Contents.Count} parts, the contents and search work");
         Check(menus.SelectMany(m => m.All()).Any(n => n.Text == "BeamRacer _help…" && n.Click != null), "help: Help > BeamRacer help is in the menus");
-        Windows(session, commands, ui, outDir);
+        DescriptionAudit(menus);
+        Windows(session, commands, ui, rom, outDir);
         host.SpeedPercent = 0; // as fast as it goes
         foreach (var game in new[] { rom }.Concat(also)) RunGame(session, commands, ui, menus, capture, game, outDir);
         Check(_heard > 0, $"sound not silent in {_heard} of {also.Count + 1} games");
@@ -148,7 +150,7 @@ static class SelfTest
     /// box's hint readable on its fill, and the contents tree without a sideways scroll bar; then the library
     /// (avalonia-library.png) and the main window (avalonia-main.png) shots for the eye.
     /// </summary>
-    static void Windows(AppSession session, AppCommands commands, TestUi ui, string outDir)
+    static void Windows(AppSession session, AppCommands commands, TestUi ui, string rom, string outDir)
     {
         AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
         void Pump() { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); Dispatcher.UIThread.RunJobs(); }
@@ -234,6 +236,8 @@ static class SelfTest
         help.Close();
         Pump();
 
+        LibraryChecks(session, commands, ui, rom, outDir, Pump, (w, name) => { using (Shot(w, name)) { } });
+
         var main = new MainWindow(session, null);
         main.Show();
         Pump();
@@ -316,12 +320,22 @@ static class SelfTest
         /// <summary>The help page last asked for (F1).</summary>
         public string? HelpTarget { get; private set; }
         public void OpenGameDialog(ConsoleSystem? asSystem = null) { }
-        public void ShowLibrary() { }
+        public void ShowLibrary(bool systemsIfMany = false) { }
         public void ShowHelp(string target) => HelpTarget = target;
         public void Exit() { }
         public void Status(string text) { Last = text; Console.WriteLine("selftest: status: " + text); }
         public void ChooseGwArtworkFolder() { }
         public void OpenLuaDialog() { }
+        /// <summary>The last warning shown.</summary>
+        public string? Warning { get; private set; }
+        public void Warn(string title, string text) { Warning = text; Console.WriteLine("selftest: warning: " + text.Split('\n')[0]); }
+        /// <summary>The answer to every question (and the questions asked).</summary>
+        public bool Answer { get; set; }
+        public List<string> Questions { get; } = [];
+        public Task<bool> Ask(string title, string text) { Questions.Add(text); return Task.FromResult(Answer); }
+        /// <summary>The files the next file dialogs return, in order (none left: cancelled).</summary>
+        public Queue<string> Files { get; } = new();
+        public Task<string?> PickFile(string title, IReadOnlyList<(string Name, string[] Patterns)> types, string? folder) => Task.FromResult(Files.Count > 0 ? Files.Dequeue() : null);
     }
 
     /// <summary>The sound device with a tap: the loudest sample queued since <see cref="Reset"/>.</summary>

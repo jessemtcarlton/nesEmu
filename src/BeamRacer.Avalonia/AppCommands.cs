@@ -8,7 +8,8 @@ interface IAppUi
 {
     /// <summary>The Open game dialog; <paramref name="asSystem"/> opens the file as that system (a raw cartridge dump).</summary>
     void OpenGameDialog(NesCore.Systems.ConsoleSystem? asSystem = null);
-    void ShowLibrary();
+    /// <summary>The library window; <paramref name="systemsIfMany"/> opens it on its Systems view when it holds more than one system.</summary>
+    void ShowLibrary(bool systemsIfMany = false);
     /// <summary>The help window at a page ("manual/controls.md#players"; "" = the contents).</summary>
     void ShowHelp(string target);
     void Exit();
@@ -18,13 +19,19 @@ interface IAppUi
     void ChooseGwArtworkFolder();
     /// <summary>Tools &gt; Run a Lua script: asks for a .lua file and runs it (<see cref="AppCommands.RunLua"/>).</summary>
     void OpenLuaDialog();
+    /// <summary>A message the user must see (a game that cannot open), with an OK button.</summary>
+    void Warn(string title, string text);
+    /// <summary>A yes / no question; true for yes.</summary>
+    Task<bool> Ask(string title, string text);
+    /// <summary>A file to open, or null; <paramref name="folder"/> is where the dialog starts (null: its own choice).</summary>
+    Task<string?> PickFile(string title, IReadOnlyList<(string Name, string[] Patterns)> types, string? folder);
 }
 
 /// <summary>
 /// The app's commands, for the menus and the hotkeys: one place for both, with no window types. Every command does what the
 /// Windows app's command of the same name does through the same host call.
 /// </summary>
-sealed class AppCommands(AppSession session, IAppUi ui)
+sealed partial class AppCommands(AppSession session, IAppUi ui)
 {
     public AppSession Session => session;
     public IAppUi Ui => ui;
@@ -32,26 +39,80 @@ sealed class AppCommands(AppSession session, IAppUi ui)
     /// <summary>Slow motion's speed (percent), as the Windows app's default.</summary>
     const int SlowMotionPercent = 50;
 
-    public void OpenGame(string path, NesCore.Systems.ConsoleSystem? asSystem = null)
+    /// <summary>
+    /// Opens a game (with an IPS / UPS / BPS <paramref name="patch"/>; <paramref name="asSystem"/>: the console to run a raw dump
+    /// on), as the Windows app's OpenRom: the recent files, the play history or the remembered patched game, and a message that
+    /// says why a game cannot run. False when it did not open (the running game keeps running).
+    /// </summary>
+    public bool OpenGame(string path, NesCore.Systems.ConsoleSystem? asSystem = null, string? patch = null)
     {
-        try
+        ArgumentNullException.ThrowIfNull(path);
+        string name = Path.GetFileName(path);
+        try { Host.LoadRom(path, patch, asSystem); }
+        catch (InvalidDataException e) when (patch != null)
         {
-            Host.LoadRom(path, null, asSystem);
-            session.Settings.AddRecent(path);
-            session.Settings.Save();
-            ui.Status("Loaded " + Path.GetFileName(path));
+            ui.Warn("BeamRacer - patch does not fit", $"The patch \"{Path.GetFileName(patch)}\" could not be applied to \"{name}\":\n\n{e.Message}\n\n" +
+                "Patches are made for one exact version of a game (region, revision, with or without the 16-byte header); check the patch's readme." +
+                (Host.IsLoaded ? "\n\nThe current game keeps running unchanged." : ""));
+            return false;
         }
-        catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException or NotSupportedException or InvalidOperationException or ArgumentException)
+        catch (SnesCore.SnesUnsupportedChipException e)
         {
-            ui.Status("Could not open the game: " + e.Message);
+            ui.Warn("BeamRacer - enhancement chip not supported", "This Super NES game cannot run in BeamRacer yet.\n\n" + e.Message + ".");
+            return false;
         }
+        catch (Exception e) when (e is NesCore.FdsBiosMissingException or GbaCore.GbaBiosMissingException or SnesCore.SnesAddOnBiosMissingException
+                                     or PmCore.PmBiosMissingException or MdCore.MarsBiosMissingException or MdCore.McdBiosMissingException)
+        {
+            // the Windows app asks for the file here; this app finds BIOS files through the library's firmware scan
+            ui.Warn("BeamRacer - BIOS needed", $"\"{name}\" needs its system's BIOS file:\n\n{e.Message}\n\n" +
+                "Put the BIOS file in your library folder (File > Library scans it for firmware), then open the game again.");
+            return false;
+        }
+        catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException or NotSupportedException or InvalidOperationException
+                                     or ArgumentException or GbaCore.GbaUnsupportedCartException)
+        {
+            if (e is FileNotFoundException or DirectoryNotFoundException) { session.Settings.RemoveRecent(path, patch); session.Settings.Save(); }
+            ui.Warn("BeamRacer", $"Could not load \"{name}\"{(patch != null ? " with the patch \"" + Path.GetFileName(patch) + "\"" : "")}:\n\n{e.Message}");
+            return false;
+        }
+        session.Settings.AddRecent(path, patch);
+        if (patch != null) session.Settings.RememberPatched(path, patch, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+        else LibraryText.RecordPlayed(session.Settings, path);
+        session.Settings.Save();
+        ui.Status(Host.PatchStatus ?? "Loaded " + (patch != null ? session.Settings.DisplayName(path, patch) : name));
+        return true;
     }
 
-    public void CloseGame()
+    /// <summary>File &gt; Recent games: the list, newest first (a patched game as its ROM and patch), with whether each is there.</summary>
+    public List<(string Rom, string? Patch, string Label, bool Exists)> RecentGames()
+    {
+        var list = new List<(string, string?, string, bool)>();
+        foreach (var item in session.Settings.RecentFiles.ToList())
+        {
+            var (rom, patch) = NesCore.Library.PatchedGame.DecodeRecent(item);
+            bool exists = File.Exists(rom) && (patch == null || File.Exists(patch));
+            list.Add((rom, patch, patch == null ? Path.GetFileName(rom) : session.Settings.DisplayName(rom, patch), exists));
+        }
+        return list;
+    }
+
+    /// <summary>File &gt; Recent games &gt; Clear the list.</summary>
+    public void ClearRecent()
+    {
+        session.Settings.RecentFiles.Clear();
+        session.Settings.Save();
+        ui.Status("Recent games cleared");
+    }
+
+    /// <summary>File &gt; Close game: the host ends everything of the game (auto state, saves...); then the library opens, on its
+    /// Systems view when it holds more than one system, as in the Windows app.</summary>
+    public void CloseGame(bool toLibrary = true)
     {
         if (!Host.IsLoaded) return;
         string? note = Host.CloseGame();
         ui.Status(note ?? "Game closed");
+        if (toLibrary) ui.ShowLibrary(true);
     }
 
     public void SaveState()
@@ -112,7 +173,7 @@ sealed class AppCommands(AppSession session, IAppUi ui)
             for (int y = 0; y < h; y++)
                 for (int x = 0; x < w; x++) px[y * w + x] = 0xFF000000u | (uint)Host.Front[y * NesCore.Ppu.Width + x];
         Directory.CreateDirectory(Settings.ScreenshotDir);
-        string path = Path.Combine(Settings.ScreenshotDir, $"{Host.RomName}-{DateTime.Now:yyyyMMdd-HHmmss}.png");
+        string path = LibraryText.ScreenshotPath(Host.RomName, false); // the name the library's preview reads back
         try { PngWriter.Save(path, px, w, h); ui.Status("Screenshot: " + path); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { ui.Status("Screenshot: " + e.Message); }
     }
