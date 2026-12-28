@@ -1,1023 +1,7405 @@
 {
   "set": "fds",
   "name": "Famicom Disk System",
-  "date": "2026-12-27",
+  "date": "2026-12-28",
   "tool": "NesTest compat, 60 s per game, scripted input",
   "source": "NesTest compat --json, FDS BIOS setting Auto: the user's disksys.rom",
   "games": [
     {
       "title": "Adian no Tsue (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 89.1,
+            "shown": 100,
+            "drawn": 5179987,
+            "big": 107,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 1.4,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 1.4,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 107,
+        "bare": 883
+      }
     },
     {
       "title": "Ai Senshi Nicol (Japan)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 5 frames (a fade)"
+      "reason": "one colour for the last 5 frames (a fade)",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 87.7,
+            "shown": 100,
+            "drawn": 10638575,
+            "big": 720,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 77.1,
+            "shown": 100,
+            "drawn": 500,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 77.1,
+            "shown": 97.2,
+            "drawn": 272073,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 720,
+        "bare": 889,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites"
+        ]
+      }
     },
     {
       "title": "Akumajou Dracula (Japan) (Rev 2) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 78.7,
+            "shown": 100,
+            "drawn": 10892448,
+            "big": 708,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 68.1,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 68.1,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 708,
+        "bare": 881,
+        "modes": [
+          "8x16 sprites"
+        ]
+      }
     },
     {
       "title": "Akuu Senki Raijin (Japan) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 88,
+            "shown": 100,
+            "drawn": 43582214,
+            "big": 793,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 46.6,
+            "shown": 100,
+            "drawn": 7568,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 46.6,
+            "shown": 66.1,
+            "drawn": 2559,
+            "big": 1,
+            "hidden": 0
+          }
+        },
+        "pictured": 793,
+        "bare": 240,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden",
+          "sprites without BG"
+        ]
+      }
     },
     {
       "title": "All Night Nippon Super Mario Bros. (Japan) (Promo)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 89.6,
+            "shown": 99.4,
+            "drawn": 14942116,
+            "big": 807,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 79,
+            "shown": 100,
+            "drawn": 149751,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 79,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 807,
+        "bare": 821,
+        "frontFrames": 697,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Apple Town Monogatari - Little Computer People (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.9,
+            "shown": 99.7,
+            "drawn": 15912509,
+            "big": 828,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 81.5,
+            "shown": 100,
+            "drawn": 142066,
+            "big": 83,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 81.5,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 828,
+        "bare": 887,
+        "frontFrames": 389,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Armana no Kiseki (Japan)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 4 frames (a fade)"
+      "reason": "one colour for the last 4 frames (a fade)",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 87.8,
+            "shown": 99.4,
+            "drawn": 23011243,
+            "big": 791,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 77.2,
+            "shown": 100,
+            "drawn": 658288,
+            "big": 283,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 77.2,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 791,
+        "bare": 880,
+        "frontFrames": 683,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites",
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Aspic - Majaou no Noroi (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 92.1,
+            "shown": 100,
+            "drawn": 6350307,
+            "big": 385,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 81.7,
+            "shown": 100,
+            "drawn": 98181,
+            "big": 37,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 81.7,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 385,
+        "bare": 890,
+        "frontFrames": 123,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Backgammon (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 85.8,
+            "shown": 99.8,
+            "drawn": 21966010,
+            "big": 773,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 75.4,
+            "shown": 100,
+            "drawn": 36643,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 75.4,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 773,
+        "bare": 822,
+        "frontFrames": 90,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites"
+        ]
+      }
     },
     {
       "title": "Bakutoushi Patton-kun (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 85.5,
+            "shown": 99.7,
+            "drawn": 10428309,
+            "big": 418,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 43.2,
+            "shown": 100,
+            "drawn": 64281,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 43.2,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 418,
+        "bare": 890,
+        "frontFrames": 122,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Baseball (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 96,
+            "shown": 98.6,
+            "drawn": 50227231,
+            "big": 865,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 85.5,
+            "shown": 100,
+            "drawn": 725084,
+            "big": 681,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 85.5,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 865,
+        "bare": 125,
+        "frontFrames": 757,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Big Challenge! Dogfight Spirit (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 92,
+            "shown": 100,
+            "drawn": 18989375,
+            "big": 756,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 1.6,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 1.6,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 756,
+        "bare": 889,
+        "modes": [
+          "8x16 sprites",
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Big Challenge! Go! Go! Bowling (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 93.5,
+            "shown": 97.5,
+            "drawn": 12570630,
+            "big": 242,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 49.6,
+            "shown": 100,
+            "drawn": 315824,
+            "big": 135,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 49.6,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 242,
+        "bare": 755,
+        "frontFrames": 135,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Big Challenge! Gun Fighter (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 92.7,
+            "shown": 99.2,
+            "drawn": 8043283,
+            "big": 244,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 16.8,
+            "shown": 100,
+            "drawn": 71697,
+            "big": 74,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 16.8,
+            "shown": 61.7,
+            "drawn": 559,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 244,
+        "bare": 889,
+        "frontFrames": 136,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Big Challenge! Juudou Senshuken (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.7,
+            "shown": 100,
+            "drawn": 12716042,
+            "big": 676,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 68.1,
+            "shown": 100,
+            "drawn": 2400,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 68.1,
+            "shown": 86,
+            "drawn": 48685,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 676,
+        "bare": 769,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Bio Miracle Bokutte Upa (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 89.7,
+            "shown": 99.5,
+            "drawn": 29443428,
+            "big": 808,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 69.6,
+            "shown": 100,
+            "drawn": 324409,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 69.6,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 808,
+        "bare": 889,
+        "frontFrames": 610,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites",
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Bomberman (Japan) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 94.5,
+            "shown": 99.9,
+            "drawn": 21815860,
+            "big": 728,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 40.1,
+            "shown": 100,
+            "drawn": 197910,
+            "big": 158,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 40.1,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 728,
+        "bare": 886,
+        "frontFrames": 348,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Breeder (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 93.8,
+            "shown": 100,
+            "drawn": 8174752,
+            "big": 243,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 83.4,
+            "shown": 100,
+            "drawn": 55760,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 83.4,
+            "shown": 92.9,
+            "drawn": 51767,
+            "big": 1,
+            "hidden": 1
+          }
+        },
+        "pictured": 243,
+        "bare": 883,
+        "frontFrames": 136,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Bubble Bobble (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.9,
+            "shown": 100,
+            "drawn": 6523354,
+            "big": 353,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 81.4,
+            "shown": 100,
+            "drawn": 76900,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 81.4,
+            "shown": 89,
+            "drawn": 241236,
+            "big": 120,
+            "hidden": 0
+          }
+        },
+        "pictured": 377,
+        "bare": 821,
+        "frontFrames": 451,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites",
+          "colour emphasis"
+        ]
+      }
     },
     {
       "title": "BurgerTime (Japan) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 85.9,
+            "shown": 99.6,
+            "drawn": 8528374,
+            "big": 758,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 64.9,
+            "shown": 100,
+            "drawn": 206309,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 64.9,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 758,
+        "bare": 890,
+        "frontFrames": 572,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites",
+          "left 8 pixels hidden",
+          "sprites without BG"
+        ]
+      }
     },
     {
       "title": "Chitei Tairiku Ordola (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 89.9,
+            "shown": 100,
+            "drawn": 4957205,
+            "big": 107,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 1.4,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 1.4,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 107,
+        "bare": 885
+      }
     },
     {
       "title": "Cleopatra no Mahou (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 69.3,
+            "shown": 99.9,
+            "drawn": 11473432,
+            "big": 549,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 44.5,
+            "shown": 100,
+            "drawn": 18486,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 44.5,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 549,
+        "bare": 889,
+        "frontFrames": 150,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Clu Clu Land (Japan) (En) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.1,
+            "shown": 99.9,
+            "drawn": 22654116,
+            "big": 821,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 80.7,
+            "shown": 100,
+            "drawn": 96631,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 80.7,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 821,
+        "bare": 822,
+        "frontFrames": 436,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Cocona World (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.8,
+            "shown": 99.3,
+            "drawn": 7309766,
+            "big": 377,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 31.3,
+            "shown": 100,
+            "drawn": 154606,
+            "big": 120,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 31.3,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 377,
+        "bare": 882,
+        "frontFrames": 120,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Dandy - Zeuon no Fukkatsu (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 83.6,
+            "shown": 100,
+            "drawn": 6739227,
+            "big": 565,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 52.3,
+            "shown": 100,
+            "drawn": 133906,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 52.3,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 565,
+        "bare": 887,
+        "frontFrames": 340,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Dead Zone (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.2,
+            "shown": 99.7,
+            "drawn": 8498138,
+            "big": 742,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 71.8,
+            "shown": 100,
+            "drawn": 192814,
+            "big": 115,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 71.8,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 742,
+        "bare": 889,
+        "frontFrames": 115,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Dig Dug (Japan) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 93.1,
+            "shown": 98.3,
+            "drawn": 23509031,
+            "big": 825,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 82.6,
+            "shown": 100,
+            "drawn": 731955,
+            "big": 600,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 82.6,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 825,
+        "bare": 901,
+        "frontFrames": 600,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites"
+        ]
+      }
     },
     {
       "title": "Dig Dug II (Japan) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 92.5,
+            "shown": 98.8,
+            "drawn": 25807546,
+            "big": 833,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 81.9,
+            "shown": 100,
+            "drawn": 390770,
+            "big": 352,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 81.9,
+            "shown": 5.4,
+            "drawn": 6357,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 833,
+        "bare": 901,
+        "frontFrames": 706,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites"
+        ]
+      }
     },
     {
       "title": "Dirty Pair - Project Eden (Japan) (Rev 1) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.8,
+            "shown": 100,
+            "drawn": 6206724,
+            "big": 827,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 81.4,
+            "shown": 100,
+            "drawn": 31200,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 81.4,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 827,
+        "bare": 881,
+        "holes": 0
+      }
     },
     {
       "title": "Donkey Kong (Japan) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 93.5,
+            "shown": 99.8,
+            "drawn": 13177898,
+            "big": 830,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 53.3,
+            "shown": 100,
+            "drawn": 209404,
+            "big": 109,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 53.3,
+            "shown": 60.6,
+            "drawn": 833,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 830,
+        "bare": 822,
+        "frontFrames": 350,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Donkey Kong Jr. (Japan) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 93.2,
+            "shown": 99.8,
+            "drawn": 14275483,
+            "big": 819,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 53.1,
+            "shown": 100,
+            "drawn": 150691,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 53.1,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 819,
+        "bare": 822,
+        "frontFrames": 330,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Doremikko (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 73.8,
+            "shown": 99.9,
+            "drawn": 5659164,
+            "big": 164,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 63.3,
+            "shown": 100,
+            "drawn": 58643,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 63.3,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 164,
+        "bare": 887,
+        "frontFrames": 347,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites",
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Dr. Chaos - Jigoku no Tobira (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91,
+            "shown": 99,
+            "drawn": 37973005,
+            "big": 741,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 71.7,
+            "shown": 100,
+            "drawn": 400313,
+            "big": 515,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 71.7,
+            "shown": 54.1,
+            "drawn": 2057,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 741,
+        "bare": 366,
+        "frontFrames": 559,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Dracula II - Noroi no Fuuin (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 89,
+            "shown": 100,
+            "drawn": 24652632,
+            "big": 630,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 59.5,
+            "shown": 100,
+            "drawn": 11428,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 59.5,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 630,
+        "bare": 890,
+        "frontFrames": 46,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites"
+        ]
+      }
     },
     {
       "title": "Druid - Kyoufu no Tobira (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.5,
+            "shown": 99.9,
+            "drawn": 8493009,
+            "big": 446,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 39,
+            "shown": 100,
+            "drawn": 102888,
+            "big": 6,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 39,
+            "shown": 91.3,
+            "drawn": 141185,
+            "big": 140,
+            "hidden": 0
+          }
+        },
+        "pictured": 446,
+        "bare": 889,
+        "frontFrames": 190,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Egger Land (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 90.7,
+            "shown": 99.9,
+            "drawn": 10297237,
+            "big": 817,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 80.1,
+            "shown": 100,
+            "drawn": 47777,
+            "big": 39,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 80.1,
+            "shown": 100,
+            "drawn": 521357,
+            "big": 480,
+            "hidden": 0
+          }
+        },
+        "pictured": 817,
+        "bare": 859,
+        "frontFrames": 70,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites"
+        ]
+      }
     },
     {
       "title": "Egger Land - Souzou e no Tabidachi (Japan) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 93.6,
+            "shown": 100,
+            "drawn": 4908511,
+            "big": 107,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 83.1,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 83.1,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 107,
+        "bare": 889,
+        "modes": [
+          "8x16 sprites"
+        ]
+      }
     },
     {
       "title": "Electrician (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 89.9,
+            "shown": 100,
+            "drawn": 8386077,
+            "big": 799,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 79.5,
+            "shown": 100,
+            "drawn": 84672,
+            "big": 53,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 79.5,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 799,
+        "bare": 886,
+        "frontFrames": 53,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Esper Dream (Japan) (Rev 1) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 89,
+            "shown": 100,
+            "drawn": 7660779,
+            "big": 203,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 78.5,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 78.5,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 203,
+        "bare": 889
+      }
     },
     {
       "title": "Exciting Baseball (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 86.8,
+            "shown": 100,
+            "drawn": 6301422,
+            "big": 339,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 27.1,
+            "shown": 100,
+            "drawn": 58683,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 27.1,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 339,
+        "bare": 881,
+        "frontFrames": 95,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Exciting Basket (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 84.5,
+            "shown": 100,
+            "drawn": 28824300,
+            "big": 704,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 67.8,
+            "shown": 100,
+            "drawn": 456101,
+            "big": 415,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 67.8,
+            "shown": 59.7,
+            "drawn": 77494,
+            "big": 19,
+            "hidden": 0
+          }
+        },
+        "pictured": 704,
+        "bare": 822,
+        "frontFrames": 415,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites",
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Exciting Billiard (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 72.3,
+            "shown": 100,
+            "drawn": 7809218,
+            "big": 343,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 27.5,
+            "shown": 100,
+            "drawn": 12220,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 27.5,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 343,
+        "bare": 888,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Exciting Soccer - Konami Cup (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 82,
+            "shown": 99.9,
+            "drawn": 9852873,
+            "big": 738,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 80.7,
+            "shown": 100,
+            "drawn": 105926,
+            "big": 94,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 80.7,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 821,
+        "bare": 881,
+        "frontFrames": 457,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites",
+          "sprites without BG"
+        ]
+      }
     },
     {
       "title": "Fairytale (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 88.7,
+            "shown": 99.5,
+            "drawn": 12345222,
+            "big": 799,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 31.3,
+            "shown": 100,
+            "drawn": 81924,
+            "big": 45,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 31.3,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 799,
+        "bare": 889,
+        "frontFrames": 200,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Falsion (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91,
+            "shown": 100,
+            "drawn": 5794555,
+            "big": 253,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 17.5,
+            "shown": 100,
+            "drawn": 6380,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 17.5,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 253,
+        "bare": 889,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites",
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Famicom Grand Prix - F1 Race (Japan) (DV 1) (Disk Writer)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 5 frames (a fade)"
+      "reason": "one colour for the last 5 frames (a fade)",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.5,
+            "shown": 100,
+            "drawn": 21387338,
+            "big": 822,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 81,
+            "shown": 100,
+            "drawn": 30240,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 81,
+            "shown": 98.9,
+            "drawn": 80471,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 822,
+        "bare": 880,
+        "frontFrames": 212,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Famicom Grand Prix II - 3D Hot Rally (Japan) (DV 8) (Disk Writer) (Famicom 3D System)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 92.3,
+            "shown": 99.6,
+            "drawn": 9022587,
+            "big": 533,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 81.8,
+            "shown": 100,
+            "drawn": 190340,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 81.8,
+            "shown": 33.8,
+            "drawn": 1014,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 533,
+        "bare": 883,
+        "frontFrames": 407,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Famicom Mukashibanashi - Shin Onigashima - Kouhen (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.9,
+            "shown": 100,
+            "drawn": 4383542,
+            "big": 107,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 81.5,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 81.5,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 107,
+        "bare": 890,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Famicom Mukashibanashi - Shin Onigashima - Zenpen (Japan) (DV 2, 3) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.2,
+            "shown": 99.9,
+            "drawn": 36695976,
+            "big": 822,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 80.7,
+            "shown": 100,
+            "drawn": 83277,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 80.7,
+            "shown": 69.9,
+            "drawn": 128897,
+            "big": 115,
+            "hidden": 0
+          }
+        },
+        "pictured": 822,
+        "bare": 828,
+        "frontFrames": 167,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Famicom Mukashibanashi - Yuuyuuki - Kouhen (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.8,
+            "shown": 100,
+            "drawn": 4428418,
+            "big": 108,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 81.2,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 81.2,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 108,
+        "bare": 889,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Famicom Mukashibanashi - Yuuyuuki - Zenpen (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 90.5,
+            "shown": 99.5,
+            "drawn": 37479214,
+            "big": 814,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 80,
+            "shown": 100,
+            "drawn": 217911,
+            "big": 109,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 80,
+            "shown": 78.6,
+            "drawn": 25435,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 814,
+        "bare": 890,
+        "frontFrames": 109,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Famicom Tantei Club - Kieta Koukeisha - Kouhen (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 98.1,
+            "shown": 100,
+            "drawn": 24111452,
+            "big": 884,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 1.4,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 1.4,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 884,
+        "bare": 901
+      }
     },
     {
       "title": "Famicom Tantei Club - Kieta Koukeisha - Zenpen (Japan) (DV 1, 3)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 89.5,
+            "shown": 98.2,
+            "drawn": 23769640,
+            "big": 796,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 79,
+            "shown": 100,
+            "drawn": 429263,
+            "big": 265,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 79,
+            "shown": 60.5,
+            "drawn": 582,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 796,
+        "bare": 888,
+        "frontFrames": 265,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Famicom Tantei Club Part II - Ushiro ni Tatsu Shoujo - Kouhen (Japan) (DV 3, 4)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 98.2,
+            "shown": 100,
+            "drawn": 24112220,
+            "big": 885,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 1.4,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 1.4,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 885,
+        "bare": 901
+      }
     },
     {
       "title": "Famicom Tantei Club Part II - Ushiro ni Tatsu Shoujo - Zenpen (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 90.8,
+            "shown": 100,
+            "drawn": 8153060,
+            "big": 752,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 80.2,
+            "shown": 100,
+            "drawn": 192399,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 80.2,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 752,
+        "bare": 880,
+        "frontFrames": 373,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Family Composer (Japan) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.8,
+            "shown": 100,
+            "drawn": 4753246,
+            "big": 232,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 82.1,
+            "shown": 100,
+            "drawn": 24625,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 82.1,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 232,
+        "bare": 890,
+        "frontFrames": 125,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "sprites without BG"
+        ]
+      }
     },
     {
       "title": "Famimaga Disk Vol. 1 - Hong Kong (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 89.3,
+            "shown": 99.9,
+            "drawn": 11802226,
+            "big": 660,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 78.9,
+            "shown": 100,
+            "drawn": 165354,
+            "big": 76,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 78.9,
+            "shown": 30.7,
+            "drawn": 8237,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 660,
+        "bare": 822,
+        "frontFrames": 307,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Famimaga Disk Vol. 2 - Panic Space (Japan) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 92.3,
+            "shown": 100,
+            "drawn": 5282126,
+            "big": 156,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 81.9,
+            "shown": 100,
+            "drawn": 2808,
+            "big": 4,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 81.9,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 156,
+        "bare": 882,
+        "frontFrames": 4,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Famimaga Disk Vol. 3 - All 1 (Japan) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 85.7,
+            "shown": 99.9,
+            "drawn": 30845116,
+            "big": 701,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 40.5,
+            "shown": 100,
+            "drawn": 71822,
+            "big": 76,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 40.5,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 701,
+        "bare": 536,
+        "frontFrames": 192,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Famimaga Disk Vol. 4 - Clox (Japan) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 85.7,
+            "shown": 100,
+            "drawn": 14402376,
+            "big": 700,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 44.3,
+            "shown": 100,
+            "drawn": 92902,
+            "big": 76,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 44.3,
+            "shown": 71.8,
+            "drawn": 5174,
+            "big": 6,
+            "hidden": 0
+          }
+        },
+        "pictured": 700,
+        "bare": 882,
+        "frontFrames": 224,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Famimaga Disk Vol. 5 - Puyo Puyo (Japan) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 92.7,
+            "shown": 100,
+            "drawn": 10595079,
+            "big": 391,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 82.1,
+            "shown": 100,
+            "drawn": 88876,
+            "big": 63,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 82.1,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 391,
+        "bare": 889,
+        "frontFrames": 200,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites"
+        ]
+      }
     },
     {
       "title": "Famimaga Disk Vol. 6 - Janken Disk Jou (Japan) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.1,
+            "shown": 99.9,
+            "drawn": 8005401,
+            "big": 479,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 80.6,
+            "shown": 100,
+            "drawn": 1097438,
+            "big": 526,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 80.6,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 821,
+        "bare": 889,
+        "frontFrames": 528,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "colour emphasis",
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Final Command - Akai Yousai (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 89.6,
+            "shown": 100,
+            "drawn": 5843093,
+            "big": 216,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 13.4,
+            "shown": 100,
+            "drawn": 38772,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 13.4,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 216,
+        "bare": 889,
+        "frontFrames": 108,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites",
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Fire Bam (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.5,
+            "shown": 100,
+            "drawn": 4742506,
+            "big": 821,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 81,
+            "shown": 100,
+            "drawn": 53,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 81,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 821,
+        "bare": 889,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites"
+        ]
+      }
     },
     {
       "title": "Fire Rock (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 92.7,
+            "shown": 100,
+            "drawn": 6493797,
+            "big": 835,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 1.4,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 1.4,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 835,
+        "bare": 888
+      }
     },
     {
       "title": "Fuuun Shourin Ken (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 92.2,
+            "shown": 98.9,
+            "drawn": 34233040,
+            "big": 831,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 81.7,
+            "shown": 100,
+            "drawn": 392347,
+            "big": 1,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 81.7,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 831,
+        "bare": 821,
+        "frontFrames": 723,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Fuuun Shourin Ken - Ankoku no Maou (Japan) (Famicom 3D System)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 83.1,
+            "shown": 99.3,
+            "drawn": 9376626,
+            "big": 288,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 21.4,
+            "shown": 100,
+            "drawn": 115458,
+            "big": 160,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 21.4,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 288,
+        "bare": 888,
+        "frontFrames": 160,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Galaga (Japan) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 93.2,
+            "shown": 99.9,
+            "drawn": 4402389,
+            "big": 826,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 82.7,
+            "shown": 100,
+            "drawn": 146601,
+            "big": 16,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 82.7,
+            "shown": 99.5,
+            "drawn": 128585,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 826,
+        "bare": 901,
+        "frontFrames": 375,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites"
+        ]
+      }
     },
     {
       "title": "Galaxian (Japan) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 93.2,
+            "shown": 100,
+            "drawn": 4830290,
+            "big": 812,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 82.7,
+            "shown": 100,
+            "drawn": 42680,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 82.7,
+            "shown": 93.2,
+            "drawn": 19312,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 812,
+        "bare": 901,
+        "frontFrames": 427,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Gall Force - Eternal Story (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.3,
+            "shown": 100,
+            "drawn": 7864294,
+            "big": 223,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 80.9,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 80.9,
+            "shown": 81.3,
+            "drawn": 1261,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 223,
+        "bare": 865,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "German Tanteidan MarinGumi - Maruhi Jigomar Sousa File (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.9,
+            "shown": 100,
+            "drawn": 5371544,
+            "big": 108,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 81.4,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 81.4,
+            "shown": 61.4,
+            "drawn": 559,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 108,
+        "bare": 879,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Ginga Denshou - Galaxy Odyssey (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 84.4,
+            "shown": 100,
+            "drawn": 7259423,
+            "big": 527,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 73.8,
+            "shown": 100,
+            "drawn": 162787,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 73.8,
+            "shown": 90.5,
+            "drawn": 3277,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 527,
+        "bare": 821,
+        "frontFrames": 431,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Gokuraku Yuugi - Game Tengoku (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.9,
+            "shown": 100,
+            "drawn": 4499254,
+            "big": 108,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 1.4,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 1.4,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 108,
+        "bare": 889
+      }
     },
     {
       "title": "Golf (Japan) (Rev 1)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 95.9,
+            "shown": 99.3,
+            "drawn": 40797155,
+            "big": 864,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 85.3,
+            "shown": 100,
+            "drawn": 963204,
+            "big": 720,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 85.3,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 864,
+        "bare": 880,
+        "frontFrames": 750,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Golf - Japan Course (Japan) (DV 2)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 92.3,
+            "shown": 98.9,
+            "drawn": 40891202,
+            "big": 832,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 81.8,
+            "shown": 100,
+            "drawn": 476748,
+            "big": 221,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 81.8,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 832,
+        "bare": 290,
+        "frontFrames": 221,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites"
+        ]
+      }
     },
     {
       "title": "Golf - US Course (Japan) (DV 2) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 92.1,
+            "shown": 99.7,
+            "drawn": 20831355,
+            "big": 829,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 81.7,
+            "shown": 100,
+            "drawn": 190122,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 81.7,
+            "shown": 67.8,
+            "drawn": 18701,
+            "big": 7,
+            "hidden": 0
+          }
+        },
+        "pictured": 830,
+        "bare": 888,
+        "frontFrames": 415,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Goonies (Japan) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 89.1,
+            "shown": 99.4,
+            "drawn": 24642017,
+            "big": 736,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 78.6,
+            "shown": 100,
+            "drawn": 202683,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 78.6,
+            "shown": 16.9,
+            "drawn": 2024,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 736,
+        "bare": 872,
+        "frontFrames": 489,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Green Beret (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 89.8,
+            "shown": 100,
+            "drawn": 4369874,
+            "big": 107,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 1.4,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 1.4,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 107,
+        "bare": 890,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Gun.Smoke (Japan)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 6 frames (a fade)"
+      "reason": "one colour for the last 6 frames (a fade)",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 89.7,
+            "shown": 99.2,
+            "drawn": 8644404,
+            "big": 638,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 79.2,
+            "shown": 100,
+            "drawn": 84591,
+            "big": 116,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 79.2,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 638,
+        "bare": 890,
+        "frontFrames": 116,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Gyruss (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 92.1,
+            "shown": 100,
+            "drawn": 4518201,
+            "big": 107,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 81.7,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 81.7,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 107,
+        "bare": 890,
+        "modes": [
+          "8x16 sprites"
+        ]
+      }
     },
     {
       "title": "Halley Wars (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 92.2,
+            "shown": 100,
+            "drawn": 6096215,
+            "big": 239,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 31.7,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 31.7,
+            "shown": 85.3,
+            "drawn": 10442,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 239,
+        "bare": 889,
+        "modes": [
+          "8x16 sprites",
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Hao-kun no Fushigi na Tabi (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 87,
+            "shown": 100,
+            "drawn": 7121673,
+            "big": 479,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 1.4,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 1.4,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 479,
+        "bare": 889
+      }
     },
     {
       "title": "Hikari Shinwa - Palthena no Kagami (Japan) (Rev 1)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 74,
+            "shown": 100,
+            "drawn": 7544579,
+            "big": 627,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 63.5,
+            "shown": 100,
+            "drawn": 318666,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 63.5,
+            "shown": 78.5,
+            "drawn": 11157,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 627,
+        "bare": 821,
+        "frontFrames": 519,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Hikaru Genji - Roller Panic (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 87,
+            "shown": 99.9,
+            "drawn": 33302911,
+            "big": 728,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 70.3,
+            "shown": 100,
+            "drawn": 164981,
+            "big": 105,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 70.3,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 728,
+        "bare": 534,
+        "frontFrames": 463,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "I Am a Teacher - Super Mario no Sweater (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 93.9,
+            "shown": 99.5,
+            "drawn": 49119682,
+            "big": 846,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 83.5,
+            "shown": 100,
+            "drawn": 234940,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 83.5,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 846,
+        "bare": 83,
+        "frontFrames": 621,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "I Am a Teacher - Teami no Kiso (Japan)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 3 frames (a fade)"
+      "reason": "one colour for the last 3 frames (a fade)",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "BG": {
+            "on": 82.4,
+            "shown": 99.9,
+            "drawn": 24049586,
+            "big": 722,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 71.9,
+            "shown": 100,
+            "drawn": 47712,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 71.9,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 722,
+        "bare": 677,
+        "frontFrames": 291,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Ice Climber (Japan) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 93,
+            "shown": 99.9,
+            "drawn": 16734628,
+            "big": 837,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 82.6,
+            "shown": 100,
+            "drawn": 250175,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 82.6,
+            "shown": 79.8,
+            "drawn": 89365,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 837,
+        "bare": 822,
+        "frontFrames": 718,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Ice Hockey (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 93.5,
+            "shown": 96.9,
+            "drawn": 25235441,
+            "big": 842,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 83,
+            "shown": 100,
+            "drawn": 829759,
+            "big": 525,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 83,
+            "shown": 34.5,
+            "drawn": 154861,
+            "big": 112,
+            "hidden": 0
+          }
+        },
+        "pictured": 842,
+        "bare": 885,
+        "frontFrames": 734,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Idol Hotline - Nakayama Miho no Tokimeki High School (Japan) (DV 13) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 89.7,
+            "shown": 100,
+            "drawn": 19518883,
+            "big": 724,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 64.5,
+            "shown": 100,
+            "drawn": 42284,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 64.5,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 724,
+        "bare": 890,
+        "frontFrames": 284,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Igo - Kyuu Roban Taikyoku (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 90,
+            "shown": 99.9,
+            "drawn": 30037018,
+            "big": 811,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 79.5,
+            "shown": 100,
+            "drawn": 76547,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 79.5,
+            "shown": 38.4,
+            "drawn": 3437,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 811,
+        "bare": 883,
+        "frontFrames": 334,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Ishidou (Japan) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 90.2,
+            "shown": 100,
+            "drawn": 10694524,
+            "big": 215,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 79.7,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 79.7,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 215,
+        "bare": 782
+      }
     },
     {
       "title": "Jikai Shounen Met Mag (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.8,
+            "shown": 100,
+            "drawn": 5414812,
+            "big": 151,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 1.4,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 1.4,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 151,
+        "bare": 884
+      }
     },
     {
       "title": "Kaettekita Mario Bros. (Japan) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.1,
+            "shown": 99.4,
+            "drawn": 21334652,
+            "big": 758,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 80.7,
+            "shown": 100,
+            "drawn": 207000,
+            "big": 209,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 80.7,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 762,
+        "bare": 822,
+        "frontFrames": 357,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Kalin no Tsurugi (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 89.9,
+            "shown": 100,
+            "drawn": 8830083,
+            "big": 742,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 29.7,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 29.7,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 742,
+        "bare": 887
+      }
     },
     {
       "title": "Kamen Rider Black - Taiketsu Shadow Moon (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 84.8,
+            "shown": 99.3,
+            "drawn": 38110513,
+            "big": 700,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 74.3,
+            "shown": 100,
+            "drawn": 389846,
+            "big": 264,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 74.3,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 764,
+        "bare": 366,
+        "frontFrames": 264,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites"
+        ]
+      }
     },
     {
       "title": "Karate Champ (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 93.5,
+            "shown": 100,
+            "drawn": 6502156,
+            "big": 829,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 82.9,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 82.9,
+            "shown": 60.6,
+            "drawn": 566,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 829,
+        "bare": 882
+      }
     },
     {
       "title": "Kattobi! Douji (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 84.2,
+            "shown": 100,
+            "drawn": 12651520,
+            "big": 636,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 60.3,
+            "shown": 100,
+            "drawn": 3780,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 60.3,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 636,
+        "bare": 882,
+        "holes": 0
+      }
     },
     {
       "title": "Kick and Run (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 95.4,
+            "shown": 100,
+            "drawn": 5952127,
+            "big": 254,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 85,
+            "shown": 100,
+            "drawn": 130077,
+            "big": 121,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 85,
+            "shown": 61.7,
+            "drawn": 559,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 254,
+        "bare": 890,
+        "frontFrames": 147,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Kick Challenger - Air Foot - Yasai no Kuni no Ashi Senshi (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 24.5,
+            "shown": 100,
+            "drawn": 6866946,
+            "big": 221,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 71.7,
+            "shown": 100,
+            "drawn": 194767,
+            "big": 69,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 71.7,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 290,
+        "bare": 885,
+        "frontFrames": 520,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden",
+          "sprites without BG"
+        ]
+      }
     },
     {
       "title": "Kieta Princess (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 92.3,
+            "shown": 100,
+            "drawn": 7304597,
+            "big": 754,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 73.1,
+            "shown": 100,
+            "drawn": 266296,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 73.1,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 754,
+        "bare": 883,
+        "frontFrames": 622,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Kiki Kaikai - Dotou Hen (Japan) (Rev 1) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.6,
+            "shown": 99.8,
+            "drawn": 5754663,
+            "big": 252,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 20.9,
+            "shown": 100,
+            "drawn": 57292,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 20.9,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 252,
+        "bare": 886,
+        "frontFrames": 142,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Kinnikuman - Kinnikusei Oui Soudatsusen (Japan) (Rev 1) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 88.5,
+            "shown": 100,
+            "drawn": 6035474,
+            "big": 348,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 68.7,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 68.7,
+            "shown": 96.3,
+            "drawn": 108986,
+            "big": 141,
+            "hidden": 0
+          }
+        },
+        "pictured": 348,
+        "bare": 888,
+        "modes": [
+          "8x16 sprites"
+        ]
+      }
     },
     {
       "title": "Knight Lore - Majou no Ookami Otoko (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 82.7,
+            "shown": 100,
+            "drawn": 6700443,
+            "big": 597,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 72.3,
+            "shown": 100,
+            "drawn": 475900,
+            "big": 598,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 72.3,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 745,
+        "bare": 885,
+        "frontFrames": 598,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Knight Move (Japan) (Rev 1) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.3,
+            "shown": 99.5,
+            "drawn": 31511893,
+            "big": 823,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 64.2,
+            "shown": 100,
+            "drawn": 172824,
+            "big": 115,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 64.2,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 823,
+        "bare": 587,
+        "frontFrames": 415,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Konamic Ice Hockey (Japan)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 572"
+      "reason": "picture unchanged since frame 572",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 96.1,
+            "shown": 100,
+            "drawn": 4512708,
+            "big": 108,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 1.4,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 1.4,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 108,
+        "bare": 889
+      }
     },
     {
       "title": "Konamic Tennis (Japan)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 4 frames (a fade)"
+      "reason": "one colour for the last 4 frames (a fade)",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 78.9,
+            "shown": 100,
+            "drawn": 8615334,
+            "big": 367,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 30.9,
+            "shown": 100,
+            "drawn": 6077,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 30.9,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 367,
+        "bare": 890,
+        "frontFrames": 27,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Koneko Monogatari - The Adventures of Chatran (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 92,
+            "shown": 100,
+            "drawn": 11226945,
+            "big": 829,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 1.4,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 1.4,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 829,
+        "bare": 884,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Link no Bouken - The Legend of Zelda 2 (Japan) (Rev 1) (Collector's Edition)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.3,
+            "shown": 99.6,
+            "drawn": 10921646,
+            "big": 823,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 80.9,
+            "shown": 100,
+            "drawn": 566702,
+            "big": 117,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 80.9,
+            "shown": 94,
+            "drawn": 3560,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 823,
+        "bare": 822,
+        "frontFrames": 716,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites"
+        ]
+      }
     },
     {
       "title": "Lutter (Japan) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.6,
+            "shown": 100,
+            "drawn": 5993907,
+            "big": 224,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 81,
+            "shown": 100,
+            "drawn": 680,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 81,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 224,
+        "bare": 889,
+        "frontFrames": 2,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Madou Senki - Deep Dungeon (Japan) (Rev 1)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 83.9,
+            "shown": 100,
+            "drawn": 5965842,
+            "big": 233,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 59.5,
+            "shown": 100,
+            "drawn": 13075,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 59.5,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 233,
+        "bare": 890,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Maerchen Veil (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 871,
+        "layers": {
+          "BG": {
+            "on": 85.1,
+            "shown": 100,
+            "drawn": 4922673,
+            "big": 140,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 1.5,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 1.5,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 140,
+        "bare": 859,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Magma Project - Hacker (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 92.1,
+            "shown": 100,
+            "drawn": 5728331,
+            "big": 721,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 72.1,
+            "shown": 100,
+            "drawn": 42378,
+            "big": 39,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 72.1,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 721,
+        "bare": 889,
+        "frontFrames": 82,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Mahjong (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 92.8,
+            "shown": 98.9,
+            "drawn": 10510573,
+            "big": 836,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 47.6,
+            "shown": 100,
+            "drawn": 132971,
+            "big": 40,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 47.6,
+            "shown": 98,
+            "drawn": 10763,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 836,
+        "bare": 884,
+        "frontFrames": 280,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Mahjong Kazoku (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.7,
+            "shown": 100,
+            "drawn": 4755728,
+            "big": 157,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 7,
+            "shown": 100,
+            "drawn": 9685,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 7,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 157,
+        "bare": 890,
+        "frontFrames": 50,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Matou no Houkai - The Hero of Babel (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 84.7,
+            "shown": 100,
+            "drawn": 7938385,
+            "big": 741,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 74.3,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 74.3,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 741,
+        "bare": 890,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Meikyuu Jiin Dababa (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.1,
+            "shown": 97.4,
+            "drawn": 19112466,
+            "big": 758,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 73.7,
+            "shown": 100,
+            "drawn": 967572,
+            "big": 515,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 73.7,
+            "shown": 57.2,
+            "drawn": 560452,
+            "big": 515,
+            "hidden": 0
+          }
+        },
+        "pictured": 758,
+        "bare": 884,
+        "frontFrames": 650,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites",
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Metroid (Japan) (Rev 3)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.3,
+            "shown": 100,
+            "drawn": 9416265,
+            "big": 823,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 80.9,
+            "shown": 100,
+            "drawn": 563659,
+            "big": 599,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 80.9,
+            "shown": 70,
+            "drawn": 45971,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 823,
+        "bare": 880,
+        "frontFrames": 599,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Michael English Daibouken (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.6,
+            "shown": 100,
+            "drawn": 25831067,
+            "big": 824,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 81,
+            "shown": 100,
+            "drawn": 17184,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 81,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 824,
+        "bare": 628,
+        "holes": 0
+      }
     },
     {
       "title": "Moero TwinBee - Cinnamon Hakase wo Sukue! (Japan) (Rev 1)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 900,
+        "layers": {
+          "BG": {
+            "on": 90.7,
+            "shown": 98.8,
+            "drawn": 25264558,
+            "big": 667,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 55.8,
+            "shown": 100,
+            "drawn": 382740,
+            "big": 227,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 55.8,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 667,
+        "bare": 605,
+        "frontFrames": 355,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites",
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Monitor Puzzle Kineko, The - Kinetic Connection (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 92.8,
+            "shown": 100,
+            "drawn": 4343206,
+            "big": 107,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 1.4,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 1.4,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 107,
+        "bare": 890
+      }
     },
     {
       "title": "Monitor Puzzle Kineko, The - Kinetic Connection II (Japan) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.7,
+            "shown": 100,
+            "drawn": 4392972,
+            "big": 108,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 1.4,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 1.4,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 108,
+        "bare": 889
+      }
     },
     {
       "title": "Monty on the Run - Monty no Doki Doki Dai Dassou (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.2,
+            "shown": 100,
+            "drawn": 5457220,
+            "big": 275,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 80.7,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 80.7,
+            "shown": 93.3,
+            "drawn": 3185,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 275,
+        "bare": 886
+      }
     },
     {
       "title": "Moonball Magic (Japan) (Disk Writer)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 4 frames (a fade)"
+      "reason": "one colour for the last 4 frames (a fade)",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 93.6,
+            "shown": 100,
+            "drawn": 5164575,
+            "big": 232,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 1.4,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 1.4,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 232,
+        "bare": 888,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Namida no Soukoban Special (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.8,
+            "shown": 99.5,
+            "drawn": 8020802,
+            "big": 742,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 72,
+            "shown": 100,
+            "drawn": 74279,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 72,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 742,
+        "bare": 880,
+        "frontFrames": 121,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Nankin no Adventure (Japan) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.3,
+            "shown": 100,
+            "drawn": 8312001,
+            "big": 227,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 80.8,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 80.8,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 227,
+        "bare": 889
+      }
     },
     {
       "title": "Nazo no Kabe - Block Kuzushi (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 88,
+            "shown": 99.7,
+            "drawn": 28582189,
+            "big": 706,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 67.8,
+            "shown": 100,
+            "drawn": 217780,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 67.8,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 706,
+        "bare": 886,
+        "frontFrames": 422,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites",
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Nazo no Murasamejou (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 93.3,
+            "shown": 100,
+            "drawn": 11035606,
+            "big": 841,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 82.9,
+            "shown": 100,
+            "drawn": 389015,
+            "big": 599,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 82.9,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 841,
+        "bare": 885,
+        "frontFrames": 633,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Nazoler Land - Dainigou (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91,
+            "shown": 99.9,
+            "drawn": 8898466,
+            "big": 820,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 80.5,
+            "shown": 100,
+            "drawn": 54366,
+            "big": 34,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 80.5,
+            "shown": 61.7,
+            "drawn": 559,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 820,
+        "bare": 889,
+        "frontFrames": 99,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Nazoler Land - Daisangou (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 90.9,
+            "shown": 98.6,
+            "drawn": 15082150,
+            "big": 819,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 80.4,
+            "shown": 100,
+            "drawn": 218540,
+            "big": 113,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 80.4,
+            "shown": 95.9,
+            "drawn": 2549413,
+            "big": 596,
+            "hidden": 0
+          }
+        },
+        "pictured": 819,
+        "bare": 889,
+        "frontFrames": 113,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites"
+        ]
+      }
     },
     {
       "title": "Nazoler Land - Soukangou (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 92.1,
+            "shown": 97.9,
+            "drawn": 7512249,
+            "big": 830,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 81.6,
+            "shown": 100,
+            "drawn": 324038,
+            "big": 121,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 81.6,
+            "shown": 60.8,
+            "drawn": 1206,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 830,
+        "bare": 889,
+        "frontFrames": 121,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Nazoler Land Special!! - Quiz Ou wo Sagase (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 90.9,
+            "shown": 99.8,
+            "drawn": 10158537,
+            "big": 785,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 80.5,
+            "shown": 100,
+            "drawn": 86267,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 80.5,
+            "shown": 8.7,
+            "drawn": 8782,
+            "big": 1,
+            "hidden": 0
+          }
+        },
+        "pictured": 785,
+        "bare": 890,
+        "frontFrames": 257,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites"
+        ]
+      }
     },
     {
       "title": "Neunzehn - 19 (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.6,
+            "shown": 97.9,
+            "drawn": 8911906,
+            "big": 823,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 32.9,
+            "shown": 100,
+            "drawn": 223873,
+            "big": 198,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 32.9,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 823,
+        "bare": 883,
+        "frontFrames": 282,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Omoikkiri Tanteidan HaadoGumi - Matenrou no Chousenjou (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.5,
+            "shown": 100,
+            "drawn": 27570562,
+            "big": 824,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 71.5,
+            "shown": 100,
+            "drawn": 63692,
+            "big": 30,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 71.5,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 824,
+        "bare": 795,
+        "frontFrames": 30,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Othello (Japan) (DV 3, 5) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 93.7,
+            "shown": 99.7,
+            "drawn": 36171878,
+            "big": 844,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 83.2,
+            "shown": 100,
+            "drawn": 102921,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 83.2,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 844,
+        "bare": 887,
+        "frontFrames": 370,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Otocky (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 92.8,
+            "shown": 100,
+            "drawn": 12415183,
+            "big": 836,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 82.4,
+            "shown": 100,
+            "drawn": 165984,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 82.4,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 836,
+        "bare": 884,
+        "frontFrames": 728,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites",
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Pac-Man (Japan) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 93.1,
+            "shown": 99.8,
+            "drawn": 24755431,
+            "big": 839,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 82.6,
+            "shown": 100,
+            "drawn": 360288,
+            "big": 446,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 82.6,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 839,
+        "bare": 848,
+        "frontFrames": 588,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Pachicom (Japan) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 93.5,
+            "shown": 99.6,
+            "drawn": 20786038,
+            "big": 818,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 80.4,
+            "shown": 100,
+            "drawn": 1354491,
+            "big": 711,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 80.4,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 818,
+        "bare": 881,
+        "frontFrames": 711,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Pachinko Grand Prix (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 92.6,
+            "shown": 100,
+            "drawn": 10075223,
+            "big": 700,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 82.1,
+            "shown": 100,
+            "drawn": 596519,
+            "big": 504,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 82.1,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 700,
+        "bare": 890,
+        "frontFrames": 504,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Patlabor - The Mobile Police - Daini Shoutai Shutsudou seyo! (Japan) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "BG": {
+            "on": 89.9,
+            "shown": 100,
+            "drawn": 10535363,
+            "big": 807,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 79.3,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 79.3,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 807,
+        "bare": 884,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Pinball (Japan) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "BG": {
+            "on": 94.9,
+            "shown": 100,
+            "drawn": 15235460,
+            "big": 853,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 84.3,
+            "shown": 100,
+            "drawn": 1019151,
+            "big": 745,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 84.3,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 853,
+        "bare": 819,
+        "frontFrames": 745,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Pro Golfer Saru - Kage no Tournament (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 92.8,
+            "shown": 99.3,
+            "drawn": 16598482,
+            "big": 760,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 82.4,
+            "shown": 100,
+            "drawn": 548797,
+            "big": 549,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 82.4,
+            "shown": 62.3,
+            "drawn": 81581,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 760,
+        "bare": 822,
+        "frontFrames": 698,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Pro Wres (Japan) (En)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 81,
+            "shown": 98.6,
+            "drawn": 23691765,
+            "big": 730,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 53.8,
+            "shown": 100,
+            "drawn": 548840,
+            "big": 297,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 53.8,
+            "shown": 87.5,
+            "drawn": 133778,
+            "big": 59,
+            "hidden": 0
+          }
+        },
+        "pictured": 730,
+        "bare": 886,
+        "frontFrames": 298,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites"
+        ]
+      }
     },
     {
       "title": "Professional Mahjong Gokuu (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 94.3,
+            "shown": 100,
+            "drawn": 6261000,
+            "big": 850,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 83.9,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 83.9,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 850,
+        "bare": 890,
+        "modes": [
+          "8x16 sprites"
+        ]
+      }
     },
     {
       "title": "Pulsar no Hikari - Space Wars Simulation (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 89.5,
+            "shown": 100,
+            "drawn": 11038961,
+            "big": 587,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 54.6,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 54.6,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 587,
+        "bare": 813
+      }
     },
     {
       "title": "Putt Putt Golf (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 83.8,
+            "shown": 99.7,
+            "drawn": 32310031,
+            "big": 755,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 64.9,
+            "shown": 100,
+            "drawn": 109345,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 64.9,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 755,
+        "bare": 886,
+        "frontFrames": 183,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Puzzle Boys (Japan) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.7,
+            "shown": 100,
+            "drawn": 11271673,
+            "big": 826,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 81.2,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 81.2,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 826,
+        "bare": 888
+      }
     },
     {
       "title": "Radical Bomber!! Jirai-kun (Japan) (Disk Writer)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 5 frames (a fade)"
+      "reason": "one colour for the last 5 frames (a fade)",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 85.7,
+            "shown": 99.7,
+            "drawn": 22329862,
+            "big": 730,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 64.5,
+            "shown": 100,
+            "drawn": 229171,
+            "big": 67,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 64.5,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 730,
+        "bare": 800,
+        "frontFrames": 402,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Reflect World (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 93.9,
+            "shown": 100,
+            "drawn": 10224827,
+            "big": 843,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 83.5,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 83.5,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 843,
+        "bare": 890
+      }
     },
     {
       "title": "Relics - Ankoku Yousai (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 90.7,
+            "shown": 100,
+            "drawn": 5148367,
+            "big": 213,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 80.2,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 80.2,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 213,
+        "bare": 890
+      }
     },
     {
       "title": "Replicart (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 82.6,
+            "shown": 100,
+            "drawn": 5748119,
+            "big": 154,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 72.1,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 72.1,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 154,
+        "bare": 881
+      }
     },
     {
       "title": "Risa no Yousei Densetsu (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 90.3,
+            "shown": 99.9,
+            "drawn": 27324510,
+            "big": 814,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 71,
+            "shown": 100,
+            "drawn": 69407,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 71,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 814,
+        "bare": 889,
+        "frontFrames": 133,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites",
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Roger Rabbit (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 92.3,
+            "shown": 98.2,
+            "drawn": 33025084,
+            "big": 830,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 81.8,
+            "shown": 100,
+            "drawn": 811911,
+            "big": 454,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 81.8,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 830,
+        "bare": 886,
+        "frontFrames": 498,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Samurai Sword (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 92,
+            "shown": 100,
+            "drawn": 9305365,
+            "big": 715,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 72.1,
+            "shown": 100,
+            "drawn": 83889,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 72.1,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 715,
+        "bare": 866,
+        "frontFrames": 221,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Santa Claus no Takarabako (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.7,
+            "shown": 100,
+            "drawn": 4275140,
+            "big": 107,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 81.2,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 81.2,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 107,
+        "bare": 890
+      }
     },
     {
       "title": "SD Gundam World - Gachapon Senshi - Scramble Wars (Japan) (Rev 1)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.1,
+            "shown": 99.9,
+            "drawn": 6274236,
+            "big": 656,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 80.7,
+            "shown": 100,
+            "drawn": 154781,
+            "big": 73,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 80.7,
+            "shown": 99.2,
+            "drawn": 28077,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 656,
+        "bare": 890,
+        "frontFrames": 508,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites",
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "SD Gundam World - Gachapon Senshi - Scramble Wars - Map Collection (Japan) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 90.9,
+            "shown": 99.9,
+            "drawn": 6408124,
+            "big": 650,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 80.5,
+            "shown": 100,
+            "drawn": 147099,
+            "big": 68,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 80.5,
+            "shown": 99.2,
+            "drawn": 28077,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 650,
+        "bare": 890,
+        "frontFrames": 503,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites",
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Section-Z (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 83.1,
+            "shown": 100,
+            "drawn": 5701899,
+            "big": 730,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 70.8,
+            "shown": 100,
+            "drawn": 84048,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 70.8,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 730,
+        "bare": 887,
+        "frontFrames": 600,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites",
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Seiken Psychocalibur - Majuu no Mori Densetsu (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 90.8,
+            "shown": 100,
+            "drawn": 9299286,
+            "big": 811,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 80.4,
+            "shown": 100,
+            "drawn": 264915,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 80.4,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 811,
+        "bare": 886,
+        "frontFrames": 595,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites"
+        ]
+      }
     },
     {
       "title": "Silviana - Ai Ippai no Little Angel (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 82.8,
+            "shown": 100,
+            "drawn": 5450893,
+            "big": 360,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 72.3,
+            "shown": 100,
+            "drawn": 246326,
+            "big": 99,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 72.3,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 360,
+        "bare": 889,
+        "frontFrames": 99,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Smash Ping Pong (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 90.7,
+            "shown": 99.8,
+            "drawn": 35341567,
+            "big": 817,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 80.2,
+            "shown": 100,
+            "drawn": 169181,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 80.2,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 817,
+        "bare": 884,
+        "frontFrames": 483,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Soccer (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 93.2,
+            "shown": 99.9,
+            "drawn": 14873968,
+            "big": 840,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 82.8,
+            "shown": 100,
+            "drawn": 581136,
+            "big": 447,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 82.8,
+            "shown": 20.4,
+            "drawn": 12285,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 840,
+        "bare": 887,
+        "frontFrames": 731,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Solomon no Kagi (Japan) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.6,
+            "shown": 99.8,
+            "drawn": 24623723,
+            "big": 748,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 81.1,
+            "shown": 100,
+            "drawn": 184953,
+            "big": 14,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 81.1,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 748,
+        "bare": 880,
+        "frontFrames": 494,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites"
+        ]
+      }
     },
     {
       "title": "Suishou no Dragon (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 69.7,
+            "shown": 100,
+            "drawn": 7467712,
+            "big": 557,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 31.2,
+            "shown": 100,
+            "drawn": 16500,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 31.2,
+            "shown": 72.9,
+            "drawn": 58925,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 557,
+        "bare": 884,
+        "frontFrames": 109,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden",
+          "sprites without BG"
+        ]
+      }
     },
     {
       "title": "Super Boy Allan (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.5,
+            "shown": 100,
+            "drawn": 4499286,
+            "big": 108,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 1.4,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 1.4,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 108,
+        "bare": 889
+      }
     },
     {
       "title": "Super Lode Runner (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 92,
+            "shown": 100,
+            "drawn": 7038441,
+            "big": 291,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 71.7,
+            "shown": 100,
+            "drawn": 4992,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 71.7,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 291,
+        "bare": 882,
+        "frontFrames": 24,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Super Lode Runner II (Japan) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 92.1,
+            "shown": 100,
+            "drawn": 7046609,
+            "big": 292,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 71.9,
+            "shown": 100,
+            "drawn": 4992,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 71.9,
+            "shown": 71,
+            "drawn": 255237,
+            "big": 184,
+            "hidden": 0
+          }
+        },
+        "pictured": 292,
+        "bare": 882,
+        "frontFrames": 24,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Super Mario Bros. (Japan)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 5 frames (a fade)"
+      "reason": "one colour for the last 5 frames (a fade)",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 89.7,
+            "shown": 99.6,
+            "drawn": 25059742,
+            "big": 808,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 79.1,
+            "shown": 100,
+            "drawn": 98804,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 79.1,
+            "shown": 62.4,
+            "drawn": 6157,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 808,
+        "bare": 821,
+        "frontFrames": 700,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Super Mario Bros. 2 (Japan) (En) (DV 2)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 90.5,
+            "shown": 99.7,
+            "drawn": 18145043,
+            "big": 815,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 79.9,
+            "shown": 100,
+            "drawn": 206430,
+            "big": 7,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 79.9,
+            "shown": 66.1,
+            "drawn": 12857,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 815,
+        "bare": 821,
+        "frontFrames": 706,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Super Mario Bros. 2 (Japan) (En) (Game & Watch - Super Mario Bros.)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 90.5,
+            "shown": 99.7,
+            "drawn": 18141133,
+            "big": 815,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 79.9,
+            "shown": 100,
+            "drawn": 206430,
+            "big": 7,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 79.9,
+            "shown": 66.1,
+            "drawn": 12857,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 815,
+        "bare": 821,
+        "frontFrames": 706,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Tama & Friends - Sanchoume Daibouken (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 89.8,
+            "shown": 98.7,
+            "drawn": 11765279,
+            "big": 809,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 22.1,
+            "shown": 100,
+            "drawn": 205493,
+            "big": 185,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 22.1,
+            "shown": 1.6,
+            "drawn": 20915,
+            "big": 29,
+            "hidden": 29
+          }
+        },
+        "pictured": 809,
+        "bare": 889,
+        "frontFrames": 185,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Tanigawa Kouji no Shougi Shinan II - Meijin e no Michi (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 92,
+            "shown": 100,
+            "drawn": 7118277,
+            "big": 153,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 6.4,
+            "shown": 100,
+            "drawn": 10756,
+            "big": 14,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 6.4,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 153,
+        "bare": 821,
+        "frontFrames": 14,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Tanigawa Kouji no Shougi Shinan II - Meijin e no Michi - Shinban Tsumeshougi - Tsugi no Itte (Japan) (Disk Writer)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 337"
+      "reason": "picture unchanged since frame 337",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 99.6,
+            "shown": 100,
+            "drawn": 24466755,
+            "big": 897,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 1.4,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 1.4,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 897,
+        "bare": 901
+      }
     },
     {
       "title": "Tantei Jinguuji Saburou - Kiken na Futari - Kouhen (Japan)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 337"
+      "reason": "picture unchanged since frame 337",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 99.6,
+            "shown": 100,
+            "drawn": 24466755,
+            "big": 897,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 1.4,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 1.4,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 897,
+        "bare": 901
+      }
     },
     {
       "title": "Tantei Jinguuji Saburou - Kiken na Futari - Zenpen (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 89.8,
+            "shown": 91.9,
+            "drawn": 11351216,
+            "big": 636,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 79.4,
+            "shown": 100,
+            "drawn": 1310599,
+            "big": 492,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 79.4,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 636,
+        "bare": 881,
+        "frontFrames": 492,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites"
+        ]
+      }
     },
     {
       "title": "Tantei Jinguuji Saburou - Shinjuku Chuuou Kouen Satsujin Jiken (Japan) (Rev 1) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.6,
+            "shown": 100,
+            "drawn": 9553522,
+            "big": 825,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 81.1,
+            "shown": 100,
+            "drawn": 19464,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 81.1,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 825,
+        "bare": 822,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites"
+        ]
+      }
     },
     {
       "title": "Tarot Uranai (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.1,
+            "shown": 100,
+            "drawn": 8351183,
+            "big": 821,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 80.7,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 80.7,
+            "shown": 97.7,
+            "drawn": 9965,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 821,
+        "bare": 881
+      }
     },
     {
       "title": "Tennis (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 900,
+        "layers": {
+          "BG": {
+            "on": 95.9,
+            "shown": 99.8,
+            "drawn": 30868522,
+            "big": 863,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 51.7,
+            "shown": 100,
+            "drawn": 133813,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 51.7,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 863,
+        "bare": 820,
+        "frontFrames": 297,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Time Twist - Rekishi no Katasumi de... - Kouhen (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 92,
+            "shown": 100,
+            "drawn": 4428970,
+            "big": 108,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 81.5,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 81.5,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 108,
+        "bare": 889,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Time Twist - Rekishi no Katasumi de... - Zenpen (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 90.7,
+            "shown": 100,
+            "drawn": 39349620,
+            "big": 817,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 80.2,
+            "shown": 100,
+            "drawn": 5565,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 80.2,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 817,
+        "bare": 292,
+        "frontFrames": 46,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Titanic Mystery - Ao no Senritsu (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.6,
+            "shown": 100,
+            "drawn": 7189427,
+            "big": 586,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 81,
+            "shown": 100,
+            "drawn": 514616,
+            "big": 360,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 81,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 586,
+        "bare": 889,
+        "frontFrames": 360,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Tobidase Daisakusen (Japan) (Famicom 3D System)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 84.8,
+            "shown": 100,
+            "drawn": 27116929,
+            "big": 762,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 1.4,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 1.4,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 762,
+        "bare": 889,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Tooyama no Kinsan Space Chou - Mr. Gold (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 83.9,
+            "shown": 100,
+            "drawn": 6760123,
+            "big": 568,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 73.5,
+            "shown": 100,
+            "drawn": 21772,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 73.5,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 568,
+        "bare": 881,
+        "frontFrames": 98,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Topple Zip (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.3,
+            "shown": 100,
+            "drawn": 4862042,
+            "big": 733,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 80.8,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 80.8,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 733,
+        "bare": 889,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Transformers - The Headmasters (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 92.1,
+            "shown": 100,
+            "drawn": 9621596,
+            "big": 830,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 81.7,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 81.7,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 830,
+        "bare": 822,
+        "modes": [
+          "8x16 sprites"
+        ]
+      }
     },
     {
       "title": "TwinBee (Japan) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 87.1,
+            "shown": 98.3,
+            "drawn": 37625471,
+            "big": 780,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 76.7,
+            "shown": 100,
+            "drawn": 644658,
+            "big": 423,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 76.7,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 780,
+        "bare": 295,
+        "frontFrames": 578,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites",
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Ultraman - Kaijuu Teikoku no Gyakushuu (Japan) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 85.9,
+            "shown": 99.7,
+            "drawn": 26331026,
+            "big": 636,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 68.9,
+            "shown": 100,
+            "drawn": 84009,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 68.9,
+            "shown": 2.8,
+            "drawn": 12197,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 636,
+        "bare": 884,
+        "frontFrames": 485,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Ultraman 2 - Shutsugeki Katokutai (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.7,
+            "shown": 100,
+            "drawn": 5741429,
+            "big": 227,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 81.1,
+            "shown": 100,
+            "drawn": 233844,
+            "big": 119,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 81.1,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 227,
+        "bare": 882,
+        "frontFrames": 119,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Ultraman Club - Chikyuu Dakkan Sakusen (Japan) (Rev 1)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 83.4,
+            "shown": 99.9,
+            "drawn": 37232256,
+            "big": 749,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 82,
+            "shown": 100,
+            "drawn": 78526,
+            "big": 26,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 82,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 749,
+        "bare": 449,
+        "frontFrames": 160,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden",
+          "sprites without BG"
+        ]
+      }
     },
     {
       "title": "Volleyball (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 92.7,
+            "shown": 98,
+            "drawn": 47649186,
+            "big": 835,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 82.2,
+            "shown": 100,
+            "drawn": 969377,
+            "big": 583,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 82.2,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 835,
+        "bare": 158,
+        "frontFrames": 714,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Vs. Excitebike (Japan) (En)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 89.2,
+            "shown": 100,
+            "drawn": 47766815,
+            "big": 804,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 78.7,
+            "shown": 100,
+            "drawn": 14208,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 78.7,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 804,
+        "bare": 125,
+        "frontFrames": 148,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Wardner no Mori (Japan)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 2 frames (a fade)"
+      "reason": "one colour for the last 2 frames (a fade)",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 87,
+            "shown": 98.9,
+            "drawn": 15089080,
+            "big": 450,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 57,
+            "shown": 100,
+            "drawn": 169072,
+            "big": 165,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 57,
+            "shown": 61.7,
+            "drawn": 559,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 450,
+        "bare": 889,
+        "frontFrames": 225,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Winter Games (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 90.7,
+            "shown": 100,
+            "drawn": 43107836,
+            "big": 817,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 1.4,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 1.4,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 817,
+        "bare": 239,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Wrecking Crew (Japan) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 93.3,
+            "shown": 99.7,
+            "drawn": 16081099,
+            "big": 841,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 82.8,
+            "shown": 100,
+            "drawn": 162068,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 82.8,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 841,
+        "bare": 821,
+        "frontFrames": 732,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Xevious (Japan) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 92.9,
+            "shown": 99.2,
+            "drawn": 35671288,
+            "big": 821,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 82.4,
+            "shown": 100,
+            "drawn": 355863,
+            "big": 288,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 82.4,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 821,
+        "bare": 901,
+        "frontFrames": 669,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Youkai Yashiki (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.7,
+            "shown": 99.6,
+            "drawn": 15614194,
+            "big": 375,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 31.2,
+            "shown": 100,
+            "drawn": 77496,
+            "big": 114,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 31.2,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 375,
+        "bare": 704,
+        "frontFrames": 114,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Yume Koujou - Doki Doki Panic (Japan) (DV 2)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 91.6,
+            "shown": 99.7,
+            "drawn": 33972405,
+            "big": 825,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 81.1,
+            "shown": 100,
+            "drawn": 199708,
+            "big": 140,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 81.1,
+            "shown": 34.6,
+            "drawn": 500367,
+            "big": 339,
+            "hidden": 187
+          }
+        },
+        "pictured": 825,
+        "bare": 888,
+        "frontFrames": 530,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites"
+        ]
+      }
     },
     {
       "title": "Yuu Maze (Japan)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 16 frames (a fade)"
+      "reason": "one colour for the last 16 frames (a fade)",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 80.2,
+            "shown": 100,
+            "drawn": 6601397,
+            "big": 468,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 55.8,
+            "shown": 100,
+            "drawn": 100028,
+            "big": 136,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 55.8,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 468,
+        "bare": 890,
+        "frontFrames": 153,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites"
+        ]
+      }
     },
     {
       "title": "Yuushi no Monshou - Deep Dungeon (Japan) (Rev 1) (Disk Writer)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 85.3,
+            "shown": 100,
+            "drawn": 4415348,
+            "big": 317,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 66.4,
+            "shown": 100,
+            "drawn": 33000,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 66.4,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 317,
+        "bare": 890,
+        "frontFrames": 75,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "left 8 pixels hidden"
+        ]
+      }
     },
     {
       "title": "Zanac (Japan)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 88.9,
+            "shown": 98.9,
+            "drawn": 40493272,
+            "big": 801,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 80.7,
+            "shown": 100,
+            "drawn": 492405,
+            "big": 341,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 80.7,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 801,
+        "bare": 364,
+        "frontFrames": 713,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites",
+          "sprites without BG"
+        ]
+      }
     },
     {
       "title": "Zelda no Densetsu - The Hyrule Fantasy (Japan) (Collector's Edition)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 93.6,
+            "shown": 97.8,
+            "drawn": 14296131,
+            "big": 827,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 83,
+            "shown": 100,
+            "drawn": 588483,
+            "big": 294,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 83,
+            "shown": 61.6,
+            "drawn": 557,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 827,
+        "bare": 883,
+        "frontFrames": 499,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites"
+        ]
+      }
     }
   ]
 }
