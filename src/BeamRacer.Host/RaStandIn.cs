@@ -9,7 +9,7 @@ namespace NesEmu;
 /// login, a small set (three achievements, one leaderboard) and a session; badges and the user picture are generated PNGs (a 404
 /// for "NoPic"). Use with <c>new RaApi("https://ra.selftest.invalid/dorequest.php", agent, handler)</c>.
 /// </summary>
-public sealed class FakeRaServer : HttpMessageHandler
+public sealed class RaStandIn : HttpMessageHandler
 {
     public const string Url = "https://ra.selftest.invalid/dorequest.php";
 

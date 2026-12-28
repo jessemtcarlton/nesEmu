@@ -284,7 +284,7 @@ static partial class Program
             NesCore.Palettes.NtscSettings = keepNtsc;
             NesCore.Palettes.Select(form.AppSettings.PaletteId);
             Modeless(new CheatPasteForm(), "cheat-paste");
-            using (var session = new NesCore.Achievements.AchievementSession(new NesCore.Achievements.RaApi(FakeRaServer.Url, MainForm.RaUserAgent(), new FakeRaServer()), null))
+            using (var session = new NesCore.Achievements.AchievementSession(new NesCore.Achievements.RaApi(RaStandIn.Url, MainForm.RaUserAgent(), new RaStandIn()), null))
                 Modeless(new RaLoginForm(session, "selftest"), "ra-login");
         }
         finally { Theme.ShownHook = null; }

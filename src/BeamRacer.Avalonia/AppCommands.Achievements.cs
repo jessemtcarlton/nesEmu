@@ -17,7 +17,7 @@ sealed partial class AppCommands
     {
         if (Host.Achievements != null) return;
         string agent = AchievementTexts.UserAgent(typeof(AppCommands).Assembly.GetName().Version, System.Runtime.InteropServices.RuntimeInformation.OSDescription);
-        var s = new AchievementSession(new RaApi(server == null ? RaApi.DefaultUrl : FakeRaServer.Url, agent, server),
+        var s = new AchievementSession(new RaApi(server == null ? RaApi.DefaultUrl : RaStandIn.Url, agent, server),
             server == null ? Path.Combine(NesEmu.Settings.AchievementsDir, "pending.json") : null) { HardcoreEnabled = Prefs.RaHardcore };
         Host.InitAchievements(s);
         session.RaBadges = new RaImageCache(Path.Combine(NesEmu.Settings.AchievementsDir, "badges"), agent, null, server);

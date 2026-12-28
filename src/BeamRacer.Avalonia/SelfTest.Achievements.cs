@@ -26,7 +26,7 @@ static partial class SelfTest
     {
         _raChecked = true;
         var h = session.Host;
-        commands.InitAchievements(new FakeRaServer());
+        commands.InitAchievements(new RaStandIn());
         var s = h.Achievements!;
         var ra = menus.SelectMany(m => m.All()).First(n => n.Text == "Retro_Achievements");
         var sw = ra.Items.First(n => n.Text == "_Switch user…");

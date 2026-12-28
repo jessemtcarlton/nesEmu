@@ -16,12 +16,12 @@ static partial class Program
         int fail = 0;
         void Check(bool ok, string what) { if (!ok) { fail++; Console.Error.WriteLine("selftest: achievements window: FAIL " + what); } }
         string cacheDir = Path.Combine(Settings.AchievementsDir, "ra-selftest");
-        var handler = new FakeRaServer(); // shared with the cross-platform app's selftest
+        var handler = new RaStandIn(); // shared with the cross-platform app's selftest
         var opened = new List<string>();
         AchievementsForm.OpenOverride = u => { opened.Add(u); return true; };
         try
         {
-            using var session = new AchievementSession(new RaApi(FakeRaServer.Url, MainForm.RaUserAgent(), handler), null);
+            using var session = new AchievementSession(new RaApi(RaStandIn.Url, MainForm.RaUserAgent(), handler), null);
             using var badges = new RaImageCache(Path.Combine(cacheDir, "badges"), MainForm.RaUserAgent(), null, handler);
             using var avatars = new RaImageCache(Path.Combine(cacheDir, "avatars"), MainForm.RaUserAgent(), TimeSpan.FromDays(1), handler);
             session.LoginAsync("Tester", "not-a-real-password").GetAwaiter().GetResult();
